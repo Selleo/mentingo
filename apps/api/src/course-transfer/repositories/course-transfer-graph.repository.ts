@@ -325,6 +325,8 @@ export class CourseTransferGraphRepository {
           attemptCooldown: values.attemptCooldown,
           timeLimitMinutes: values.timeLimitMinutes,
           feedbackMode: values.feedbackMode,
+          questionOrderMode: values.questionOrderMode,
+          answerOptionOrderMode: values.answerOptionOrderMode,
           baseLanguage: values.baseLanguage,
           availableLocales: values.availableLocales,
         },

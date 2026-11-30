@@ -255,6 +255,8 @@ export const mapLegacyQuizAuthoringInput = (
     quizCooldownInHours = null,
     timeLimitMinutes,
     feedbackMode,
+    questionOrderMode,
+    answerOptionOrderMode,
     feedbackRanges,
     questions,
   } = data;
@@ -274,6 +276,8 @@ export const mapLegacyQuizAuthoringInput = (
     quizCooldownInHours,
     timeLimitMinutes,
     feedbackMode,
+    questionOrderMode,
+    answerOptionOrderMode,
     feedbackRanges,
     displayOrder,
     language,

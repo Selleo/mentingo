@@ -3314,7 +3314,9 @@
           "feedbackRangeMax": "To (%)",
           "feedbackRangeMessage": "Message",
           "feedbackRangeAdd": "Add range",
-          "feedbackRangeReset": "Restore default ranges"
+          "feedbackRangeReset": "Restore default ranges",
+          "questionOrderRandom": "Show questions in random order",
+          "answerOptionOrderRandom": "Shuffle answer options"
         },
         "tooltip": {
           "switch": "If enabled, the student has a limited number of quiz attempts.",
@@ -3323,7 +3325,9 @@
           "quizCooldownInHours": "Duration of the quiz lock after all attempts are used.",
           "timeLimitMinutes": "Optional. When set, learners start the quiz explicitly and their answers are submitted automatically when time runs out. Leave empty for no time limit.",
           "feedbackMode": "Controls what learners see after submitting: the score and messages, only the score, or nothing.",
-          "feedbackRanges": "Ordered score bands shown to learners. Bands must cover 0-100% with no gaps or overlaps."
+          "feedbackRanges": "Ordered score bands shown to learners. Bands must cover 0-100% with no gaps or overlaps.",
+          "questionOrderRandom": "Each attempt shows the questions in a new random order. Reloading or reviewing the result keeps the same order.",
+          "answerOptionOrderRandom": "Each attempt shows the options of choice and true/false questions in a new random order."
         },
         "validation": {
           "optionTextRequired": "Option text is required",

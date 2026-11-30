@@ -309,6 +309,8 @@ export type AssessmentUpsertValues = Pick<
   | "attemptCooldown"
   | "timeLimitMinutes"
   | "feedbackMode"
+  | "questionOrderMode"
+  | "answerOptionOrderMode"
   | "baseLanguage"
   | "availableLocales"
 >;

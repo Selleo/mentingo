@@ -3313,7 +3313,9 @@
           "feedbackRangeMax": "Iki (%)",
           "feedbackRangeMessage": "Žinutė",
           "feedbackRangeAdd": "Pridėti intervalą",
-          "feedbackRangeReset": "Atkurti numatytuosius intervalus"
+          "feedbackRangeReset": "Atkurti numatytuosius intervalus",
+          "questionOrderRandom": "Rodyti klausimus atsitiktine tvarka",
+          "answerOptionOrderRandom": "Maišyti atsakymų variantus"
         },
         "tooltip": {
           "switch": "Jei įjungta, mokinys gali atlikti ribotą testų skaičių.",
@@ -3322,7 +3324,9 @@
           "quizCooldownInHours": "Viktorinos užrakto trukmė išnaudojus visus bandymus.",
           "timeLimitMinutes": "Neprivaloma. Nustačius, besimokantieji patys pradeda viktoriną, o jų atsakymai pateikiami automatiškai pasibaigus laikui. Palikite tuščią, jei laiko limito nereikia.",
           "feedbackMode": "Nustato, ką besimokantysis mato pateikęs: rezultatą ir žinutes, tik rezultatą arba nieko.",
-          "feedbackRanges": "Surikiuoti rezultatų intervalai, rodomi besimokantiesiems. Intervalai turi padengti 0-100% be tarpų ir persidengimų."
+          "feedbackRanges": "Surikiuoti rezultatų intervalai, rodomi besimokantiesiems. Intervalai turi padengti 0-100% be tarpų ir persidengimų.",
+          "questionOrderRandom": "Kiekvieno bandymo metu klausimai rodomi nauja atsitiktine tvarka. Perkrovus puslapį ar peržiūrint rezultatą tvarka nesikeičia.",
+          "answerOptionOrderRandom": "Kiekvieno bandymo metu pasirenkamųjų ir teisinga/neteisinga klausimų variantai rodomi nauja atsitiktine tvarka."
         },
         "validation": {
           "optionTextRequired": "Būtinas parinkties tekstas",

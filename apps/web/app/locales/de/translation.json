@@ -3313,7 +3313,9 @@
           "feedbackRangeMax": "Bis (%)",
           "feedbackRangeMessage": "Nachricht",
           "feedbackRangeAdd": "Bereich hinzufügen",
-          "feedbackRangeReset": "Standardbereiche wiederherstellen"
+          "feedbackRangeReset": "Standardbereiche wiederherstellen",
+          "questionOrderRandom": "Fragen in zufälliger Reihenfolge anzeigen",
+          "answerOptionOrderRandom": "Antwortoptionen mischen"
         },
         "tooltip": {
           "switch": "Wenn diese Option aktiviert ist, hat der Schüler eine begrenzte Anzahl von Quizversuchen.",
@@ -3322,7 +3324,9 @@
           "quizCooldownInHours": "Dauer der Quizsperre nach Ausschöpfung aller Versuche.",
           "timeLimitMinutes": "Optional. Wenn festgelegt, starten Lernende das Quiz ausdrücklich und ihre Antworten werden nach Ablauf der Zeit automatisch abgegeben. Leer lassen für kein Zeitlimit.",
           "feedbackMode": "Legt fest, was Lernende nach dem Absenden sehen: Ergebnis und Nachrichten, nur das Ergebnis oder nichts.",
-          "feedbackRanges": "Geordnete Ergebnisbereiche, die Lernenden angezeigt werden. Bereiche müssen 0-100% lückenlos und ohne Überschneidung abdecken."
+          "feedbackRanges": "Geordnete Ergebnisbereiche, die Lernenden angezeigt werden. Bereiche müssen 0-100% lückenlos und ohne Überschneidung abdecken.",
+          "questionOrderRandom": "Jeder Versuch zeigt die Fragen in einer neuen zufälligen Reihenfolge. Beim Neuladen und in der Ergebnisansicht bleibt die Reihenfolge gleich.",
+          "answerOptionOrderRandom": "Jeder Versuch zeigt die Optionen von Auswahl- und Richtig/Falsch-Fragen in einer neuen zufälligen Reihenfolge."
         },
         "validation": {
           "optionTextRequired": "Optionstext ist erforderlich",

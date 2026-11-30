@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import {
   ASSESSMENT_ATTEMPT_LIMIT_MODES,
   ASSESSMENT_FEEDBACK_MODES,
+  ASSESSMENT_ORDER_MODES,
   ASSESSMENT_TIME_LIMIT_MINUTES,
   ASSESSMENT_SCORING_MODES,
   LESSON_TYPES,
@@ -117,6 +118,8 @@ describe("QuizAuthoringService.saveCanonicalLesson", () => {
         attemptCooldown: "6 hours",
         timeLimitMinutes: null,
         feedbackMode: ASSESSMENT_FEEDBACK_MODES.FULL,
+        questionOrderMode: ASSESSMENT_ORDER_MODES.AUTHOR_ORDER,
+        answerOptionOrderMode: ASSESSMENT_ORDER_MODES.AUTHOR_ORDER,
         baseLanguage: language,
         availableLocales: [language],
       },

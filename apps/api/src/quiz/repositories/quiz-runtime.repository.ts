@@ -261,6 +261,7 @@ export class QuizRuntimeRepository {
         scorePercentage: assessmentAttempts.scorePercentage,
         gradingStatus: assessmentAttempts.gradingStatus,
         attemptNumber: assessmentAttempts.attemptNumber,
+        submissionStatus: assessmentAttempts.submissionStatus,
       })
       .from(assessmentAttempts)
       .where(

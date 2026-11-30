@@ -50,6 +50,8 @@ export const QUIZ_LESSON_FORM_HANDLES = {
   ROOT: "curriculum-quiz-lesson-form",
   TITLE_INPUT: "curriculum-quiz-lesson-title-input",
   TIME_LIMIT_INPUT: "curriculum-quiz-lesson-time-limit-input",
+  QUESTION_ORDER_RANDOM_SWITCH: "curriculum-quiz-lesson-question-order-random-switch",
+  ANSWER_OPTION_ORDER_RANDOM_SWITCH: "curriculum-quiz-lesson-answer-option-order-random-switch",
   SAVE_BUTTON: "curriculum-quiz-lesson-save-button",
   DELETE_BUTTON: "curriculum-quiz-lesson-delete-button",
   DELETE_CONFIRM_BUTTON: "curriculum-quiz-lesson-delete-confirm-button",

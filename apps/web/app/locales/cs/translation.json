@@ -3319,7 +3319,9 @@
           "feedbackRangeMax": "Do (%)",
           "feedbackRangeMessage": "Zpráva",
           "feedbackRangeAdd": "Přidat rozsah",
-          "feedbackRangeReset": "Obnovit výchozí rozsahy"
+          "feedbackRangeReset": "Obnovit výchozí rozsahy",
+          "questionOrderRandom": "Zobrazovat otázky v náhodném pořadí",
+          "answerOptionOrderRandom": "Zamíchat možnosti odpovědí"
         },
         "tooltip": {
           "switch": "Pokud je povoleno, má student omezený počet pokusů o kvíz.",
@@ -3328,7 +3330,9 @@
           "quizCooldownInHours": "Doba trvání zámku kvízu po použití všech pokusů.",
           "timeLimitMinutes": "Volitelné. Pokud je nastaveno, studenti kvíz výslovně spustí a jejich odpovědi se po uplynutí času odešlou automaticky. Ponechte prázdné bez časového limitu.",
           "feedbackMode": "Určuje, co student po odeslání uvidí: výsledek a zprávy, pouze výsledek, nebo nic.",
-          "feedbackRanges": "Seřazené rozsahy výsledku zobrazené studentům. Rozsahy musí pokrývat 0-100 % bez mezer a překryvů."
+          "feedbackRanges": "Seřazené rozsahy výsledku zobrazené studentům. Rozsahy musí pokrývat 0-100 % bez mezer a překryvů.",
+          "questionOrderRandom": "Každý pokus zobrazí otázky v novém náhodném pořadí. Po obnovení stránky a při zobrazení výsledku zůstane pořadí stejné.",
+          "answerOptionOrderRandom": "Každý pokus zobrazí možnosti výběrových otázek a otázek pravda/nepravda v novém náhodném pořadí."
         },
         "validation": {
           "optionTextRequired": "Text možnosti je povinný",

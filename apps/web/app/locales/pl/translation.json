@@ -3566,7 +3566,9 @@
           "feedbackRangeMax": "Do (%)",
           "feedbackRangeMessage": "Komunikat",
           "feedbackRangeAdd": "Dodaj zakres",
-          "feedbackRangeReset": "Przywróć domyślne zakresy"
+          "feedbackRangeReset": "Przywróć domyślne zakresy",
+          "questionOrderRandom": "Wyświetlaj pytania w losowej kolejności",
+          "answerOptionOrderRandom": "Losuj kolejność odpowiedzi"
         },
         "tooltip": {
           "switch": "Jeśli włączone, student ma ograniczoną liczbę podejść do quizu.",
@@ -3575,7 +3577,9 @@
           "quizCooldownInHours": "Czas trwania blokady quizu po wykorzystaniu wszystkich prób.",
           "timeLimitMinutes": "Opcjonalne. Po ustawieniu kursant rozpoczyna quiz samodzielnie, a jego odpowiedzi są wysyłane automatycznie po upływie czasu. Pozostaw puste, aby nie ograniczać czasu.",
           "feedbackMode": "Określa, co uczestnik widzi po przesłaniu: wynik i komunikaty, tylko wynik albo nic.",
-          "feedbackRanges": "Uporządkowane przedziały wyniku pokazywane uczestnikom. Przedziały muszą pokrywać 0-100% bez luk i nakładania się."
+          "feedbackRanges": "Uporządkowane przedziały wyniku pokazywane uczestnikom. Przedziały muszą pokrywać 0-100% bez luk i nakładania się.",
+          "questionOrderRandom": "Każde podejście wyświetla pytania w nowej, losowej kolejności. Po odświeżeniu strony i w podglądzie wyniku kolejność się nie zmienia.",
+          "answerOptionOrderRandom": "Każde podejście wyświetla odpowiedzi w pytaniach jednokrotnego i wielokrotnego wyboru oraz prawda/fałsz w nowej, losowej kolejności."
         },
         "validation": {
           "optionTextRequired": "Tekst opcji jest wymagany",

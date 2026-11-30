@@ -38,6 +38,7 @@ export type QuizTimedSubmissionOptions = {
 export type QuizAttemptFeedback = {
   attempt: {
     id: UUIDType;
+    attemptNumber: number;
     scorePercentage: string | null;
     gradingStatus: AssessmentAttemptGradingStatus;
   };
@@ -63,6 +64,13 @@ export type QuizAttemptFeedback = {
   openTextAnswers: Array<{ questionAnswerId: UUIDType; submittedText: string }>;
   latestReviews: Array<{ questionAnswerId: UUIDType; explanation: string }>;
   matchingAnswers: QuizMatchingAnswer[];
+};
+
+export type QuizAttemptOrderIdentity = {
+  assessmentId: UUIDType;
+  learnerId: UUIDType;
+  learningStateId: UUIDType | null;
+  attemptNumber: number;
 };
 
 export type QuizMatchingAnswer = {

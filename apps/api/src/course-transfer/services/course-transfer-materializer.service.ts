@@ -1096,6 +1096,8 @@ export class CourseTransferMaterializerService {
         attemptCooldown: sourceAssessment.attemptCooldown,
         timeLimitMinutes: sourceAssessment.timeLimitMinutes,
         feedbackMode: sourceAssessment.feedbackMode,
+        questionOrderMode: sourceAssessment.questionOrderMode,
+        answerOptionOrderMode: sourceAssessment.answerOptionOrderMode,
         baseLanguage: sourceAssessment.baseLanguage,
         availableLocales: sourceAssessment.availableLocales,
       });
@@ -1114,6 +1116,8 @@ export class CourseTransferMaterializerService {
       attemptCooldown: sourceAssessment.attemptCooldown,
       timeLimitMinutes: sourceAssessment.timeLimitMinutes,
       feedbackMode: sourceAssessment.feedbackMode,
+      questionOrderMode: sourceAssessment.questionOrderMode,
+      answerOptionOrderMode: sourceAssessment.answerOptionOrderMode,
       baseLanguage: sourceAssessment.baseLanguage,
       availableLocales: sourceAssessment.availableLocales,
     };
