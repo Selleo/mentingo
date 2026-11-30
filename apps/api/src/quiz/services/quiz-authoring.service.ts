@@ -402,6 +402,8 @@ export class QuizAuthoringService {
           prompt: question.prompt,
           title: question.title,
           description: question.description || null,
+          correctFeedback: question.correctFeedback || null,
+          incorrectFeedback: question.incorrectFeedback || null,
           photoS3Key:
             rows.promptImages.find((image) => image.questionId === question.id)?.reference ?? null,
           options: filterItemsByQuestionId(rows.choiceOptions, question.id).map((option) => ({
@@ -409,6 +411,7 @@ export class QuizAuthoringService {
             displayOrder: option.displayOrder,
             isCorrect: option.isCorrect,
             label: option.label,
+            feedback: option.feedback || null,
           })),
           trueFalseStatements: filterItemsByQuestionId(rows.trueFalseStatements, question.id).map(
             (statement) => ({

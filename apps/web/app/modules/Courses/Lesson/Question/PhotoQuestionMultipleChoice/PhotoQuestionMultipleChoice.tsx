@@ -25,6 +25,8 @@ export const PhotoQuestionMultipleChoice = ({
       title={question.title}
       questionType="multipleChoice"
       questionNumber={question.displayOrder}
+      questionId={question.id}
+      answerFeedback={question.answerFeedback}
     >
       {safePhotoUrl && (
         <img src={safePhotoUrl} alt="" className="h-auto w-full max-w-[960px] rounded-lg" />

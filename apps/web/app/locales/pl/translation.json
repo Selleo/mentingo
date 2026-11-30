@@ -3579,7 +3579,8 @@
           "feedbackMode": "Określa, co uczestnik widzi po przesłaniu: wynik i komunikaty, tylko wynik albo nic.",
           "feedbackRanges": "Uporządkowane przedziały wyniku pokazywane uczestnikom. Przedziały muszą pokrywać 0-100% bez luk i nakładania się.",
           "questionOrderRandom": "Każde podejście wyświetla pytania w nowej, losowej kolejności. Po odświeżeniu strony i w podglądzie wyniku kolejność się nie zmienia.",
-          "answerOptionOrderRandom": "Każde podejście wyświetla odpowiedzi w pytaniach jednokrotnego i wielokrotnego wyboru oraz prawda/fałsz w nowej, losowej kolejności."
+          "answerOptionOrderRandom": "Każde podejście wyświetla odpowiedzi w pytaniach jednokrotnego i wielokrotnego wyboru oraz prawda/fałsz w nowej, losowej kolejności.",
+          "answerFeedback": "Uczestnik zobaczy ją po ocenieniu odpowiedzi, jeśli quiz pokazuje wynik i komunikaty."
         },
         "validation": {
           "optionTextRequired": "Tekst opcji jest wymagany",
@@ -3617,7 +3618,8 @@
           "feedbackRangeBoundsReversed": "Początek zakresu nie może być większy niż jego koniec.",
           "feedbackRangesMustStartAtZero": "Zakresy muszą zaczynać się od 0%.",
           "feedbackRangesMustEndAtHundred": "Zakresy muszą kończyć się na 100%.",
-          "feedbackRangesGapOrOverlap": "Zakresy muszą pokrywać 0-100% bez luk i nakładania się."
+          "feedbackRangesGapOrOverlap": "Zakresy muszą pokrywać 0-100% bez luk i nakładania się.",
+          "optionFeedbackMaxLength": "Informacja zwrotna może mieć najwyżej {{max}} znaków"
         },
         "toast": {
           "lessonDisplayOrderUpdatedSuccessfully": "Kolejność wyświetlania lekcji została pomyślnie zaktualizowana",
@@ -3695,7 +3697,10 @@
           "includeFiles_few": "Dołącz maksymalnie {{ count }} pliki, poniżej {{maxSize}}, które będą używane jako kontekst w lekcjach",
           "includeFiles_many": "Dołącz maksymalnie {{ count }} plików, poniżej {{maxSize}}, które będą używane jako kontekst w lekcjach",
           "includeFiles_other": "Dołącz maksymalnie {{ count }} plików, poniżej {{maxSize}}, które będą używane jako kontekst w lekcjach",
-          "matchingScoring": "Punktacja"
+          "matchingScoring": "Punktacja",
+          "answerFeedback": "Informacja zwrotna do odpowiedzi",
+          "correctFeedback": "Gdy odpowiedź jest poprawna",
+          "incorrectFeedback": "Gdy odpowiedź jest niepoprawna"
         },
         "placeholder": {
           "title": "Podaj tytuł lekcji...",
@@ -3712,7 +3717,8 @@
           "taskDescription": "Opisz zadanie, które uczestnik ma zrealizować w trakcie tej lekcji.",
           "aiMentorTypes": "Mentor",
           "customTTSReference": "Wpisz niestandardowy identyfikator TTS...",
-          "passThreshold": "np. 70%"
+          "passThreshold": "np. 70%",
+          "optionFeedback": "Wyświetlana, gdy uczestnik wybierze tę odpowiedź"
         },
         "aiMentorConfiguration": {
           "cardTitle": "Zachowanie Mentora AI",
@@ -4324,7 +4330,8 @@
           "dragWord": "Przeciągnij słowo do zdania",
           "matchingScoringAllOrNothing": "Wszystkie pary muszą być poprawne",
           "matchingScoringPartial": "Punkty za każdą poprawną parę",
-          "requiresReview": "Oceniane przez recenzenta"
+          "requiresReview": "Oceniane przez recenzenta",
+          "optionFeedback": "Informacja zwrotna do tej odpowiedzi"
         }
       },
       "validation": {

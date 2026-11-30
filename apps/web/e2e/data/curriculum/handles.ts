@@ -70,6 +70,16 @@ export const QUIZ_LESSON_FORM_HANDLES = {
     `curriculum-quiz-question-add-option-button-${questionIndex}`,
   optionInput: (questionIndex: number, optionIndex: number) =>
     `curriculum-quiz-question-${questionIndex}-option-${optionIndex}-input`,
+  optionFeedbackToggle: (questionIndex: number, optionIndex: number) =>
+    `curriculum-quiz-question-${questionIndex}-option-${optionIndex}-feedback-toggle`,
+  questionAnswerFeedbackToggle: (questionIndex: number) =>
+    `curriculum-quiz-question-${questionIndex}-answer-feedback-toggle`,
+  optionFeedbackInput: (questionIndex: number, optionIndex: number) =>
+    `curriculum-quiz-question-${questionIndex}-option-${optionIndex}-feedback-input`,
+  questionCorrectFeedbackEditor: (questionIndex: number) =>
+    `curriculum-quiz-question-${questionIndex}-correct-feedback-editor`,
+  questionIncorrectFeedbackEditor: (questionIndex: number) =>
+    `curriculum-quiz-question-${questionIndex}-incorrect-feedback-editor`,
   matchingScoringSelect: (questionIndex: number) =>
     `curriculum-quiz-question-${questionIndex}-matching-scoring-select`,
   matchingScoringOption: (questionIndex: number, scoringMode: AssessmentScoringMode) =>

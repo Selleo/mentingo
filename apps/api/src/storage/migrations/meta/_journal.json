@@ -1877,6 +1877,13 @@
       "when": 1796038213821,
       "tag": "0267_add_assessment_order_modes",
       "breakpoints": true
+    },
+    {
+      "idx": 268,
+      "version": "7",
+      "when": 1796042023532,
+      "tag": "0268_add_quiz_answer_feedback",
+      "breakpoints": true
     }
   ]
 }

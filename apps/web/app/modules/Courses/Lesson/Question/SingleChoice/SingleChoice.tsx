@@ -18,6 +18,8 @@ export const SingleChoice = ({ question, isCompleted = false }: SingleChoiceProp
       title={question.title}
       questionType="singleChoice"
       questionNumber={question.displayOrder}
+      questionId={question.id}
+      answerFeedback={question.answerFeedback}
       data-testid="single-choice"
     >
       <SingleChoiceOptionList

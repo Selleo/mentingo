@@ -23,6 +23,7 @@ import { useQuizContext } from "~/modules/Courses/components/QuizContextProvider
 import { getBlankAnswerIds, getBlankCount } from "~/utils/blankAnswerMarkers";
 
 import { LEARNING_HANDLES } from "../../../../../../../e2e/data/learning/handles";
+import { QuestionAnswerFeedback } from "../../QuestionAnswerFeedback";
 import { getCorrectSentence } from "../correctSentence";
 
 import { BlankSelect, DRAG_ACTIVATION_DISTANCE } from "./BlankSelect";
@@ -516,6 +517,9 @@ export const FillInTheBlanksDnd: FC<FillInTheBlanksDndProps> = ({ question, isCo
             <Viewer content={correctSentence ?? ""} />
           </div>
         )}
+        <div className="mt-4">
+          <QuestionAnswerFeedback questionId={question.id} feedback={question.answerFeedback} />
+        </div>
       </DndContext>
     </div>
   );

@@ -3327,7 +3327,8 @@
           "feedbackMode": "Controls what learners see after submitting: the score and messages, only the score, or nothing.",
           "feedbackRanges": "Ordered score bands shown to learners. Bands must cover 0-100% with no gaps or overlaps.",
           "questionOrderRandom": "Each attempt shows the questions in a new random order. Reloading or reviewing the result keeps the same order.",
-          "answerOptionOrderRandom": "Each attempt shows the options of choice and true/false questions in a new random order."
+          "answerOptionOrderRandom": "Each attempt shows the options of choice and true/false questions in a new random order.",
+          "answerFeedback": "Learners see this after their answer is graded, when the quiz shows the score and messages."
         },
         "validation": {
           "optionTextRequired": "Option text is required",
@@ -3363,7 +3364,8 @@
           "feedbackRangeBoundsReversed": "A range's start cannot be greater than its end.",
           "feedbackRangesMustStartAtZero": "Ranges must start at 0%.",
           "feedbackRangesMustEndAtHundred": "Ranges must end at 100%.",
-          "feedbackRangesGapOrOverlap": "Ranges must cover 0-100% with no gaps or overlaps."
+          "feedbackRangesGapOrOverlap": "Ranges must cover 0-100% with no gaps or overlaps.",
+          "optionFeedbackMaxLength": "Feedback can have at most {{max}} characters"
         },
         "toast": {
           "lessonDisplayOrderUpdatedSuccessfully": "Lesson display order updated successfully",
@@ -3439,7 +3441,10 @@
           "customTTSReference": "Custom TTS Reference",
           "includeFiles_one": "Attach up to 1 file below {{maxSize}} to be used as context in lessons",
           "includeFiles_other": "Attach up to {{ count }} files below {{maxSize}} to be used as context in lessons",
-          "matchingScoring": "Scoring"
+          "matchingScoring": "Scoring",
+          "answerFeedback": "Answer feedback",
+          "correctFeedback": "When the answer is correct",
+          "incorrectFeedback": "When the answer is incorrect"
         },
         "placeholder": {
           "title": "Provide lesson title...",
@@ -3456,7 +3461,8 @@
           "taskDescription": "Describe the task the participant needs to complete...",
           "passThreshold": "e.g., 70%",
           "customTTSReference": "Enter custom TTS reference ID...",
-          "aiMentorTypes": "Mentor"
+          "aiMentorTypes": "Mentor",
+          "optionFeedback": "Shown when a learner picks this answer"
         },
         "aiMentorConfiguration": {
           "cardTitle": "AI Mentor behavior",
@@ -4066,7 +4072,8 @@
           "taskDescriptionTooltip": "Briefly describe what the participant should do during the conversation with the AI mentor.",
           "matchingScoringAllOrNothing": "All pairs must be correct",
           "matchingScoringPartial": "Points for each correct pair",
-          "requiresReview": "Graded by reviewer"
+          "requiresReview": "Graded by reviewer",
+          "optionFeedback": "Feedback for this answer"
         }
       }
     },
