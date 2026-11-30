@@ -114,6 +114,9 @@ export const BlankSelect = ({
             // No chevron or placeholder so it reads as a blank, not a dropdown; the border alone marks the
             // control, so neutral-600 keeps it at 3:1 (WCAG 1.4.11).
             "h-9 w-full min-w-0 rounded-md border-neutral-600 px-2 py-1 text-sm [&>svg]:hidden",
+            // The quiz disables its fieldset in preview, after time-up and while submitting; keep the
+            // blank looking like a blank there instead of the trigger's greyed-out disabled style.
+            "disabled:cursor-default disabled:opacity-100",
             wrapText && "h-auto min-h-9",
             dragId && "cursor-grab",
             isOver && "ring-2 ring-primary-400",
