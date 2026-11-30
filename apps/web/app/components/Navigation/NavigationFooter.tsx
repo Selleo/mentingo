@@ -1,5 +1,5 @@
 import { PERMISSIONS } from "@repo/shared";
-import { ChevronDown, CircleHelp } from "lucide-react";
+import { ChevronDown, CircleHelp, PersonStanding } from "lucide-react";
 import { type Dispatch, type SetStateAction, startTransition, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -9,9 +9,11 @@ import { Icon } from "~/components/Icon";
 import { Separator } from "~/components/ui/separator";
 import { usePermissions } from "~/hooks/usePermissions";
 import { cn } from "~/lib/utils";
+import { AccessibilitySettingsPopover } from "~/modules/Accessibility/AccessibilitySettingsPopover";
 import { NotificationsNavigationItem } from "~/modules/Notifications/components";
 import { HelpdeskLauncher } from "~/modules/SelfOnboarding/SelfOnboardingLauncher";
 
+import { ACCESSIBILITY_PANEL_HANDLES } from "../../../e2e/data/accessibility/handles";
 import { NAVIGATION_HANDLES } from "../../../e2e/data/navigation/handles";
 import {
   DropdownMenu,
@@ -41,6 +43,7 @@ export function NavigationFooter({
 }: NavigationFooterProps) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isHelpdeskOpen, setIsHelpdeskOpen] = useState(false);
+  const [isAccessibilityOpen, setIsAccessibilityOpen] = useState(false);
   const profileTriggerRef = useRef<HTMLButtonElement>(null);
   const helpdeskReturnFocusRef = useRef<HTMLButtonElement | null>(null);
 
@@ -122,7 +125,7 @@ export function NavigationFooter({
               sideOffset={isSidebarCollapsed ? 12 : 24}
               className="w-80 rounded-2xl border-neutral-200 bg-white p-1 shadow-xl"
               onCloseAutoFocus={(event) => {
-                if (isHelpdeskOpen) event.preventDefault();
+                if (isHelpdeskOpen || isAccessibilityOpen) event.preventDefault();
               }}
             >
               <div className="flex flex-col gap-2 p-1">
@@ -160,6 +163,18 @@ export function NavigationFooter({
                 >
                   <CircleHelp className="size-6" aria-hidden />
                   <span>{t("helpdesk.title")}</span>
+                </DropdownMenuItem>
+
+                <DropdownMenuItem
+                  data-testid={ACCESSIBILITY_PANEL_HANDLES.DESKTOP_TRIGGER}
+                  onSelect={() => {
+                    setIsDropdownOpen(false);
+                    setIsAccessibilityOpen(true);
+                  }}
+                  className="flex cursor-pointer items-center gap-x-3 rounded-lg border border-transparent px-4 py-3.5 text-neutral-900 outline-none hover:border-primary-200 focus:bg-primary-50 2xl:p-2 body-sm-md"
+                >
+                  <PersonStanding className="size-6" aria-hidden />
+                  <span>{t("accessibilitySettings.navigationLabel")}</span>
                 </DropdownMenuItem>
 
                 {canViewActivityLogs && (
@@ -210,6 +225,13 @@ export function NavigationFooter({
               </div>
             </DropdownMenuContent>
           </DropdownMenu>
+          <AccessibilitySettingsPopover
+            open={isAccessibilityOpen}
+            onOpenChange={setIsAccessibilityOpen}
+            onClosed={() => profileTriggerRef.current?.focus()}
+            sideOffset={isSidebarCollapsed ? 12 : 24}
+            anchorRef={profileTriggerRef}
+          />
         </div>
       </menu>
       <HelpdeskLauncher

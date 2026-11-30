@@ -1090,6 +1090,25 @@
       "chapterProgress": "Skyriaus eiga:"
     }
   },
+  "accessibilitySettings": {
+    "navigationLabel": "Prieinamumas",
+    "title": "Prieinamumo nustatymai",
+    "description": "Pakeitimai įsigalioja iš karto ir išsaugomi šioje naršyklėje.",
+    "close": "Uždaryti",
+    "reset": "Atkurti numatytuosius",
+    "textSize": {
+      "decrease": "Sumažinti tekstą",
+      "increase": "Padidinti tekstą"
+    },
+    "options": {
+      "textSize": "Teksto dydis",
+      "highContrast": "Didelis kontrastas",
+      "underlineLinks": "Pabraukti saitai",
+      "reduceMotion": "Mažiau animacijų",
+      "dyslexiaFont": "Disleksiją turintiems pritaikytas šriftas",
+      "grayscale": "Pilkų atspalvių režimas"
+    }
+  },
   "navigationSideBar": {
     "ai": "AI",
     "aiAssistant": "AI asistentas",
