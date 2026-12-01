@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import { BrowserRouter, MemoryRouter } from "react-router-dom";
 import { expect, it, vi } from "vitest";
 
 import { renderWith } from "~/utils/testUtils";
@@ -35,10 +35,6 @@ const initial: LiveCreatorSnapshot = {
   items: [],
   turns: [],
 };
-function LocationState() {
-  const { state } = useLocation();
-  return <output data-testid="navigation-state">{JSON.stringify(state)}</output>;
-}
 function Harness({
   start = initial,
   handoff = false,
@@ -60,21 +56,15 @@ function Harness({
       setSnapshot({ ...snapshot, revision: 2, sequence: 2, status: "idle" });
     callbacks.onSuccess();
   });
+  const Router = handoff ? BrowserRouter : MemoryRouter;
   return (
-    <MemoryRouter
-      initialEntries={
-        handoff
-          ? [{ pathname: "/creator", state: { sourceFocus: true, origin: "assistant" } }]
-          : undefined
-      }
-    >
-      {handoff && <LocationState />}
+    <Router>
       <LiveCreatorContext.Provider
         value={{ snapshot, edit: vi.fn(), editing: false, editFailed: false }}
       >
         <CreatorControls />
       </LiveCreatorContext.Provider>
-    </MemoryRouter>
+    </Router>
   );
 }
 
@@ -161,9 +151,19 @@ it("keeps a direct creator entry free of assistant history", async () => {
 });
 
 it("consumes attachment focus on the first handoff and preserves the other route state and prompt", async () => {
-  renderWith({ withQuery: true }).render(<Harness handoff />);
-  await waitFor(() =>
-    expect(screen.getByTestId("navigation-state")).toHaveTextContent('{"origin":"assistant"}'),
-  );
-  expect(await screen.findByTestId("live-creator-prompt")).toHaveValue(initial.brief);
+  const previous = window.history.state;
+  const entry = { key: "assistant-nav", idx: 3, usr: { sourceFocus: true, origin: "assistant" } };
+  window.history.replaceState(entry, "");
+  try {
+    const { unmount } = renderWith({ withQuery: true }).render(<Harness handoff />);
+    expect(await screen.findByRole("button", { name: "Add a file" })).toBeVisible();
+    expect(screen.getByTestId("live-creator-prompt")).toHaveValue(initial.brief);
+    expect(window.history.state).toEqual({ ...entry, usr: { origin: "assistant" } });
+    unmount();
+    renderWith({ withQuery: true }).render(<Harness handoff />);
+    expect(await screen.findByTestId("live-creator-prompt")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Add a file" })).toBeNull();
+  } finally {
+    window.history.replaceState(previous, "");
+  }
 });

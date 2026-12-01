@@ -62,13 +62,13 @@ function SessionControls({
   const [toolsOpen, setToolsOpen] = useState(initialFiles);
   useEffect(() => {
     if (!initialFiles) return;
-    const state = { ...location.state };
+    const entry = window.history.state;
+    if (entry?.key !== location.key || entry.usr?.sourceFocus !== true) return;
+    // Keep the mounted drawer and its focus. A router navigation revalidates the private session.
+    const state = { ...entry.usr };
     delete state.sourceFocus;
-    navigate(
-      { pathname: location.pathname, search: location.search, hash: location.hash },
-      { replace: true, preventScrollReset: true, state },
-    );
-  }, [initialFiles, location, navigate]);
+    window.history.replaceState({ ...entry, usr: state }, "");
+  }, [initialFiles, location.key]);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [text, setText] = useState(() => (snapshot.turns.length ? "" : snapshot.brief));
   const [research, setResearch] = useState<CreatorResearch>({
