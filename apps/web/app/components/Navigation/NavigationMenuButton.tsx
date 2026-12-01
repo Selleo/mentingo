@@ -1,6 +1,8 @@
-import { Icon } from "~/components/Icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { cn } from "~/lib/utils";
+
+import { NavigationIcon } from "./NavigationIcon";
+import { navigationItemClassName, navigationItemIconClassName } from "./navigationStyles";
 
 import type { IconName } from "~/types/shared";
 
@@ -33,12 +35,9 @@ export function NavigationMenuButton({
           <button
             type="button"
             onClick={onClick}
-            className={cn(
-              "flex w-full items-center gap-x-3 rounded-lg bg-white px-4 py-3.5 text-neutral-900 hover:bg-primary-700 hover:text-white 2xl:p-2",
-              className,
-            )}
+            className={cn(navigationItemClassName({}), className)}
           >
-            <Icon name={item.iconName} className="size-6" />
+            <NavigationIcon name={item.iconName} className={navigationItemIconClassName()} />
             <span
               className={cn("capitalize", labelClassName, {
                 "sr-only": hideLabel,

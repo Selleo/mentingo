@@ -6,11 +6,12 @@ import { useLogoutUser } from "~/api/mutations";
 import { cn } from "~/lib/utils";
 
 import { NAVIGATION_HANDLES } from "../../../e2e/data/navigation/handles";
-import { Icon } from "../Icon";
 import { Separator } from "../ui/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
+import { NavigationIcon } from "./NavigationIcon";
 import { NavigationMenuItem } from "./NavigationMenuItem";
+import { navigationItemClassName, navigationItemIconClassName } from "./navigationStyles";
 
 interface MobileNavigationFooterItemsProps {
   userId?: string;
@@ -41,9 +42,9 @@ export const MobileNavigationFooterItems = ({
         <button
           type="button"
           onClick={(event) => onOpenHelp(event.currentTarget)}
-          className="flex w-full items-center gap-x-3 rounded-lg border border-transparent bg-white px-4 py-3.5 text-neutral-900 hover:border-primary-200 body-sm-md"
+          className={navigationItemClassName({})}
         >
-          <CircleHelp className="size-6" aria-hidden />
+          <CircleHelp className={navigationItemIconClassName()} aria-hidden />
           <span>{t("helpdesk.title")}</span>
         </button>
       </li>
@@ -58,36 +59,34 @@ export const MobileNavigationFooterItems = ({
             testId: NAVIGATION_HANDLES.ACTIVITY_LOGS_LINK,
           }}
           setIsMobileNavOpen={setIsMobileNavOpen}
-          isFooter
         />
       )}
 
       <NavigationMenuItem
-        className="col-span-1 md:col-span-2 2xl:hidden"
+        className="col-span-4 md:col-span-8 2xl:hidden"
         item={{
           iconName: "Info",
           label: t("navigationSideBar.providerInformation"),
           link: "/provider-information",
         }}
         setIsMobileNavOpen={setIsMobileNavOpen}
-        isFooter
       />
 
       {!isSupportMode && (
         <NavigationMenuItem
-          className="col-span-1 md:col-span-2 2xl:hidden"
+          // Phones reach the profile from the bottom tab bar.
+          className="col-span-4 max-md:hidden md:col-span-8 2xl:hidden"
           item={{
             label: t("navigationSideBar.profile"),
             link: `/profile/${userId}`,
             iconName: "User",
           }}
           setIsMobileNavOpen={setIsMobileNavOpen}
-          isFooter
         />
       )}
 
       <NavigationMenuItem
-        className="col-span-1 md:col-span-2 2xl:hidden"
+        className="col-span-4 md:col-span-8 2xl:hidden"
         item={{
           iconName: "Settings",
           label: t("navigationSideBar.settings"),
@@ -95,14 +94,13 @@ export const MobileNavigationFooterItems = ({
         }}
         setIsMobileNavOpen={setIsMobileNavOpen}
         showBadge={hasConfigurationIssues}
-        isFooter
       />
 
       <li className="hidden 2xl:block">
         <Separator className="bg-neutral-200 2xl:h-px" />
       </li>
 
-      <li className="col-span-1 md:col-span-2 2xl:hidden">
+      <li className="col-span-4 md:col-span-8 2xl:hidden">
         <Tooltip>
           <TooltipTrigger asChild>
             <button
@@ -112,9 +110,9 @@ export const MobileNavigationFooterItems = ({
                   logout();
                 });
               }}
-              className="flex flex-col sm:flex-row gap-y-1 sm:gap-y-0 w-full items-center gap-x-3 rounded-lg bg-white px-4 py-3.5 text-neutral-900 2xl:p-2 body-sm-md"
+              className={navigationItemClassName({})}
             >
-              <Icon name="Logout" className="size-6" />
+              <NavigationIcon name="Logout" className={navigationItemIconClassName()} />
               <span
                 className={cn(
                   "line-clamp-1 truncate whitespace-nowrap 2xl:sr-only 3xl:not-sr-only",

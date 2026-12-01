@@ -1,4 +1,11 @@
 export const NAVIGATION_HANDLES = {
+  TAB_BAR: "navigation-tab-bar",
+  TAB_BAR_DASHBOARD_LINK: "navigation-tab-bar-dashboard-link",
+  TAB_BAR_COURSES_LINK: "navigation-tab-bar-courses-link",
+  TAB_BAR_ASSISTANT_LINK: "navigation-tab-bar-assistant-link",
+  TAB_BAR_ALERTS_LINK: "navigation-tab-bar-alerts-link",
+  TAB_BAR_ALERTS_BADGE: "navigation-tab-bar-alerts-badge",
+  TAB_BAR_PROFILE_LINK: "navigation-tab-bar-profile-link",
   PROFILE_FOOTER: "navigation-profile-footer",
   LOGOUT: "navigation-logout-button",
   DASHBOARD_LINK: "navigation-dashboard-link",

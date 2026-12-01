@@ -5,10 +5,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { renderWith } from "~/utils/testUtils";
 
+import { useNavigationStore } from "../Navigation/stores/navigationStore";
+
 import { useBreadcrumbsStore } from "./breadcrumbsStore";
 import { TopBar } from "./TopBar";
 
-vi.mock("~/hooks/useMediaQuery", () => ({ useMediaQuery: () => true }));
+const media = vi.hoisted(() => ({ isDesktop: true }));
+
+vi.mock("~/hooks/useMediaQuery", () => ({ useMediaQuery: () => media.isDesktop }));
 vi.mock("~/hooks/usePermissions", () => ({ usePermissions: () => ({ hasAccess: false }) }));
 vi.mock("~/components/Navigation/useHasConfigurationIssues", () => ({
   useHasConfigurationIssues: () => false,
@@ -31,6 +35,8 @@ const renderTopBar = () =>
 
 describe("TopBar", () => {
   afterEach(() => {
+    media.isDesktop = true;
+    useNavigationStore.setState({ isMobileNavOpen: false });
     useBreadcrumbsStore.setState({ breadcrumbs: [] });
     document.title = "";
   });
@@ -71,5 +77,20 @@ describe("TopBar", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(trigger).toHaveFocus();
     expect(document.body.style.pointerEvents).not.toBe("none");
+  });
+
+  it("is the only header below the 2xl breakpoint: it opens the menu drawer", async () => {
+    const user = userEvent.setup();
+    media.isDesktop = false;
+    renderTopBar();
+
+    const menuButton = screen.getByRole("button", { name: "Menu" });
+
+    expect(screen.queryByRole("button", { name: "Help" })).not.toBeInTheDocument();
+    expect(menuButton).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(menuButton);
+
+    expect(useNavigationStore.getState().isMobileNavOpen).toBe(true);
   });
 });

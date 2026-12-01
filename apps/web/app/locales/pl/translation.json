@@ -1103,6 +1103,7 @@
     "close": "Zamknij",
     "profile": "Profil",
     "dashboard": "Panel główny",
+    "dashboardShort": "Panel",
     "statistics": "Statystyki",
     "analytics": "Analityka",
     "progress": "Postępy",
@@ -1117,13 +1118,16 @@
     "providerInformation": "Informacje",
     "announcements": "Ogłoszenia",
     "notifications": "Powiadomienia",
+    "alerts": "Alerty",
     "promotionCodes": "Kody promocyjne",
     "manage": "Zarządzaj",
     "skipToContent": "Przejdź do treści",
+    "collapseMenu": "Zwiń menu",
     "ariaLabels": {
       "goToAvailableCourses": "Przejdź do dostępnych kursów",
       "collapseSidebar": "Zwiń pasek boczny",
-      "expandSidebar": "Rozwiń pasek boczny"
+      "expandSidebar": "Rozwiń pasek boczny",
+      "tabBar": "Menu dolne"
     },
     "qa": "Q&A",
     "articles": "Baza wiedzy",

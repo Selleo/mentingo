@@ -1,39 +1,52 @@
 import { createRemixStub } from "@remix-run/testing";
 import { screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TooltipProvider } from "~/components/ui/tooltip";
 import { renderWith } from "~/utils/testUtils";
 
 import { ExpandableNavigationMenu } from "./ExpandableNavigationMenu";
+import { useNavigationStore } from "./stores/navigationStore";
 
 vi.mock("~/components/Icon", () => ({ Icon: () => null }));
+
+const renderSection = ({ collapsed = false }: { collapsed?: boolean } = {}) => {
+  const RemixStub = createRemixStub([
+    {
+      path: "/",
+      Component: () => (
+        <TooltipProvider>
+          <ExpandableNavigationMenu
+            items={[
+              { label: "Courses", link: "/courses", iconName: "Info" },
+              { label: "Groups", link: "/groups", iconName: "Info" },
+            ]}
+            setIsMobileNavOpen={vi.fn()}
+            expandableLabel="Manage"
+            expandableIcon="Info"
+            isExpandable
+            showNavigationLabels={!collapsed}
+            shouldShowTooltips={collapsed}
+            isSidebarCollapsed={collapsed}
+          />
+        </TooltipProvider>
+      ),
+    },
+  ]);
+
+  return renderWith().render(<RemixStub />);
+};
+
+beforeEach(() => {
+  useNavigationStore.setState({ expandedMenus: [] });
+});
 
 describe("ExpandableNavigationMenu keyboard order", () => {
   it("gives the group trigger a single Tab stop", async () => {
     const user = userEvent.setup();
-    const RemixStub = createRemixStub([
-      {
-        path: "/",
-        Component: () => (
-          <TooltipProvider>
-            <ExpandableNavigationMenu
-              items={[{ label: "Courses", link: "/courses", iconName: "Info" }]}
-              setIsMobileNavOpen={vi.fn()}
-              expandableLabel="Manage"
-              expandableIcon="Info"
-              isExpandable
-              showNavigationLabels
-              shouldShowTooltips={false}
-              isSidebarCollapsed={false}
-            />
-          </TooltipProvider>
-        ),
-      },
-    ]);
 
-    renderWith().render(<RemixStub />);
+    renderSection();
 
     await user.tab();
 
@@ -42,5 +55,38 @@ describe("ExpandableNavigationMenu keyboard order", () => {
     await user.tab();
 
     expect(document.body).toHaveFocus();
+  });
+});
+
+describe("ExpandableNavigationMenu section", () => {
+  it("shows and hides every item of the section from its name", async () => {
+    const user = userEvent.setup();
+
+    renderSection();
+
+    const toggle = await screen.findByRole("button", { name: "Manage" });
+
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("link", { name: "Courses" })).not.toBeInTheDocument();
+
+    await user.click(toggle);
+
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("link", { name: "Courses" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Groups" })).toBeVisible();
+    expect(useNavigationStore.getState().expandedMenus).toEqual(["Info"]);
+
+    await user.click(toggle);
+
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(useNavigationStore.getState().expandedMenus).toEqual([]);
+  });
+
+  it("keeps every item reachable in the collapsed sidebar without a section toggle", async () => {
+    renderSection({ collapsed: true });
+
+    expect(await screen.findByRole("link", { name: "Courses" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Groups" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Manage" })).not.toBeInTheDocument();
   });
 });

@@ -1100,6 +1100,7 @@
     "close": "Uždaryti",
     "profile": "Profilis",
     "dashboard": "Prietaisų skydelis",
+    "dashboardShort": "Skydelis",
     "statistics": "Statistika",
     "analytics": "Analizė",
     "progress": "Pažanga",
@@ -1116,13 +1117,16 @@
     "providerInformation": "Informacija",
     "announcements": "Skelbimai",
     "notifications": "Pranešimai",
+    "alerts": "Įspėjimai",
     "promotionCodes": "Reklamos kodai",
     "manage": "Tvarkyti",
     "skipToContent": "Pereiti prie turinio",
+    "collapseMenu": "Sutraukti meniu",
     "ariaLabels": {
       "goToAvailableCourses": "Eikite į galimus kursus",
       "collapseSidebar": "Sutraukti šoninę juostą",
-      "expandSidebar": "Išskleisti šoninę juostą"
+      "expandSidebar": "Išskleisti šoninę juostą",
+      "tabBar": "Apatinis meniu"
     },
     "qa": "Klausimai ir atsakymai",
     "tenants": "Organizacijos",

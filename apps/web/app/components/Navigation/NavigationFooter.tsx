@@ -37,10 +37,11 @@ export function NavigationFooter({
 
   return (
     <>
-      <menu className="grid w-full grid-cols-4 gap-3 md:grid-cols-8 2xl:hidden">
+      <menu className="grid w-full grid-cols-4 gap-x-mds-8 gap-y-mds-4 md:grid-cols-8 2xl:hidden">
         {canViewAnnouncements && (
           <NotificationsNavigationItem
-            className="col-span-4 md:col-span-8"
+            // Phones reach notifications from the bottom tab bar (Alerts).
+            className="col-span-4 max-md:hidden md:col-span-8"
             showLabel={showNavigationLabels}
             onMobileNavigate={() => setIsMobileNavOpen(false)}
           />

@@ -26,7 +26,7 @@ const GroupManagerModernCoursesView = () => {
     <PageWrapper
       isBarebones
       className="w-full p-0 mb-4 overflow-x-hidden min-h-screen"
-      wrapperClassName="h-full"
+      wrapperClassName="min-h-full"
     >
       <div className="min-h-screen">
         <HeroBanner

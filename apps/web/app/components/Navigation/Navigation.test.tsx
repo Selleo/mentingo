@@ -5,10 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useCompetenciesConfiguration } from "~/api/queries/useCompetenciesConfiguration";
 import { usePhishingConfiguration } from "~/api/queries/usePhishingConfiguration";
 
+import { MobileMenuToggle } from "./MobileMenuToggle";
 import { Navigation } from "./Navigation";
 import { useNavigationStore } from "./stores/navigationStore";
 
-import type { Dispatch, RefObject, SetStateAction } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import type { PermissionKey } from "~/common/permissions/permission.utils";
 import type { LeafMenuItem } from "~/config/navigationConfig";
 
@@ -39,25 +40,7 @@ vi.mock("~/modules/Dashboard/Settings/Language/LanguageStore", () => ({
   useLanguageStore: () => "en",
 }));
 vi.mock("~/components/Icon", () => ({ Icon: () => null }));
-vi.mock("./NavigationHeader", () => ({
-  // Mirrors the real header: search below the 2xl breakpoint, a menu toggle that CSS hides at 2xl.
-  NavigationHeader: ({
-    is2xlBreakpoint,
-    setIsMobileNavOpen,
-    menuToggleRef,
-  }: {
-    is2xlBreakpoint: boolean;
-    setIsMobileNavOpen: Dispatch<SetStateAction<boolean>>;
-    menuToggleRef: RefObject<HTMLButtonElement>;
-  }) => (
-    <>
-      {!is2xlBreakpoint && <div data-testid="global-search" />}
-      <button ref={menuToggleRef} onClick={() => setIsMobileNavOpen((isOpen) => !isOpen)}>
-        navigationSideBar.menu
-      </button>
-    </>
-  ),
-}));
+vi.mock("./NavigationHeader", () => ({ NavigationHeader: () => null }));
 vi.mock("./NavigationFooter", () => ({ NavigationFooter: () => null }));
 vi.mock("./NavigationGlobalSearchWrapper", () => ({
   NavigationGlobalSearchWrapper: () => <div data-testid="global-search" />,
@@ -280,20 +263,15 @@ describe("global search mounting", () => {
     vi.restoreAllMocks();
   });
 
-  it("mounts a single search below the 2xl breakpoint so ⌘K opens one dialog", () => {
-    vi.spyOn(window, "innerWidth", "get").mockReturnValue(1024);
+  it("leaves the search to the top bar at every breakpoint", () => {
+    for (const width of [1024, 1440]) {
+      vi.spyOn(window, "innerWidth", "get").mockReturnValue(width);
 
-    render(<Navigation />);
+      const { unmount } = render(<Navigation />);
 
-    expect(screen.getAllByTestId("global-search")).toHaveLength(1);
-  });
-
-  it("leaves the search to the top bar at the 2xl breakpoint", () => {
-    vi.spyOn(window, "innerWidth", "get").mockReturnValue(1440);
-
-    render(<Navigation />);
-
-    expect(screen.queryByTestId("global-search")).not.toBeInTheDocument();
+      expect(screen.queryByTestId("global-search")).not.toBeInTheDocument();
+      unmount();
+    }
   });
 });
 
@@ -312,7 +290,7 @@ describe("sidebar collapse toggle", () => {
     render(<Navigation />);
 
     const toggle = await screen.findByRole("button", {
-      name: "navigationSideBar.ariaLabels.collapseSidebar",
+      name: "navigationSideBar.collapseMenu",
     });
 
     fireEvent.click(toggle);
@@ -351,36 +329,56 @@ describe("sidebar collapse toggle", () => {
     fireEvent.click(toggle);
 
     expect(
-      screen.getByRole("button", { name: "navigationSideBar.ariaLabels.collapseSidebar" }),
+      screen.getByRole("button", { name: "navigationSideBar.collapseMenu" }),
     ).toBeInTheDocument();
   });
 });
+
+// Below 2xl the menu toggle lives in the top bar; render it next to the drawer as the app does.
+const renderWithMenuToggle = (extra?: JSX.Element) =>
+  render(
+    <>
+      <MobileMenuToggle />
+      <Navigation />
+      {extra}
+    </>,
+  );
+
+const getDrawer = () => screen.getByRole("navigation", { hidden: true }).closest("aside");
 
 describe("mobile menu below the 2xl breakpoint", () => {
   beforeEach(() => {
     vi.spyOn(window, "innerWidth", "get").mockReturnValue(1366);
     state.permissions = [];
     state.roleSlugs = [SYSTEM_ROLE_SLUGS.STUDENT];
+    useNavigationStore.setState({ isMobileNavOpen: false });
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it("keeps the closed menu out of the focus order and opens it for keyboard users", () => {
-    render(<Navigation />);
+  it("keeps the closed drawer out of the focus order and opens it for keyboard users", () => {
+    renderWithMenuToggle();
 
-    const nav = screen.getByRole("navigation", { hidden: true });
-
-    expect(nav).toHaveAttribute("inert");
+    expect(getDrawer()).toHaveAttribute("inert");
 
     fireEvent.click(screen.getByRole("button", { name: "navigationSideBar.menu" }));
 
-    expect(nav).not.toHaveAttribute("inert");
+    expect(getDrawer()).not.toHaveAttribute("inert");
+  });
+
+  it("closes the drawer with Escape", () => {
+    renderWithMenuToggle();
+
+    fireEvent.click(screen.getByRole("button", { name: "navigationSideBar.menu" }));
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    expect(getDrawer()).toHaveAttribute("inert");
   });
 
   it("returns focus to the menu button when choosing an item closes the menu", () => {
-    render(<Navigation />);
+    renderWithMenuToggle();
     const menuButton = screen.getByRole("button", { name: "navigationSideBar.menu" });
 
     fireEvent.click(menuButton);
@@ -389,17 +387,12 @@ describe("mobile menu below the 2xl breakpoint", () => {
     item.focus();
     fireEvent.click(item);
 
-    expect(screen.getByRole("navigation", { hidden: true })).toHaveAttribute("inert");
+    expect(getDrawer()).toHaveAttribute("inert");
     expect(menuButton).toHaveFocus();
   });
 
-  it("keeps the page content out of the Tab order while the menu covers it", () => {
-    render(
-      <>
-        <Navigation />
-        <main data-testid="content" />
-      </>,
-    );
+  it("keeps the page content out of the Tab order while the drawer covers it", () => {
+    renderWithMenuToggle(<main data-testid="content" />);
     const content = screen.getByTestId("content");
 
     expect(content).not.toHaveAttribute("inert");
@@ -414,12 +407,7 @@ describe("mobile menu below the 2xl breakpoint", () => {
   });
 
   it("leaves focus alone when another surface took it before the menu closed", () => {
-    render(
-      <>
-        <Navigation />
-        <button type="button">helpdesk</button>
-      </>,
-    );
+    renderWithMenuToggle(<button type="button">helpdesk</button>);
     const menuButton = screen.getByRole("button", { name: "navigationSideBar.menu" });
 
     fireEvent.click(menuButton);
@@ -432,7 +420,7 @@ describe("mobile menu below the 2xl breakpoint", () => {
   });
 
   it("does not move focus to the hidden toggle when resizing to desktop closes the menu", () => {
-    render(<Navigation />);
+    renderWithMenuToggle();
     const menuButton = screen.getByRole("button", { name: "navigationSideBar.menu" });
 
     fireEvent.click(menuButton);
@@ -444,9 +432,7 @@ describe("mobile menu below the 2xl breakpoint", () => {
       window.dispatchEvent(new Event("resize"));
     });
 
-    const nav = screen.getByRole("navigation");
-
-    expect(nav).not.toHaveAttribute("inert");
+    expect(getDrawer()).not.toHaveAttribute("inert");
     expect(menuButton).not.toHaveFocus();
     expect(item).toHaveFocus();
   });

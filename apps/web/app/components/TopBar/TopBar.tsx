@@ -2,6 +2,7 @@ import { PERMISSIONS } from "@repo/shared";
 import { useRef, useState } from "react";
 
 import { AccountMenu } from "~/components/Navigation/AccountMenu";
+import { MobileMenuToggle } from "~/components/Navigation/MobileMenuToggle";
 import { NavigationGlobalSearchWrapper } from "~/components/Navigation/NavigationGlobalSearchWrapper";
 import { useHasConfigurationIssues } from "~/components/Navigation/useHasConfigurationIssues";
 import { useDocumentTitle } from "~/hooks/useDocumentTitle";
@@ -17,8 +18,8 @@ import { TopBarBreadcrumbs } from "./TopBarBreadcrumbs";
 
 import type { TopBarBreadcrumb } from "./TopBar.types";
 
-// Matches the sidebar breakpoint: below it the mobile header and menu hold search, help,
-// notifications and the account items, so the bar shows only the breadcrumbs.
+// Matches the sidebar breakpoint: below it the bar is the app's only header, with the menu
+// toggle and search; help, notifications and the account items live in the menu drawer.
 const DESKTOP_MEDIA_QUERY = "(min-width: 1440px)";
 
 /**
@@ -52,7 +53,12 @@ export function TopBar() {
   // popovers (z-50) still open above it. Height is 52px: the design system has no token for it.
   return (
     <header className="sticky top-0 z-40 flex h-[52px] shrink-0 items-center justify-between gap-mds-16 border-b border-mds-border bg-[color-mix(in_srgb,var(--mds-color-bg-page)_86%,transparent)] px-mds-16 backdrop-blur-[var(--mds-blur-hero)] md:px-mds-24 2xl:px-mds-32">
-      <TopBarBreadcrumbs breadcrumbs={breadcrumbs} />
+      <div className="flex min-w-0 items-center gap-mds-12">
+        {!isDesktop && <MobileMenuToggle hasConfigurationIssues={hasConfigurationIssues} />}
+        <TopBarBreadcrumbs breadcrumbs={breadcrumbs} />
+      </div>
+
+      {!isDesktop && <NavigationGlobalSearchWrapper containerClassName="shrink-0" />}
 
       {isDesktop && (
         <div className="flex shrink-0 items-center gap-mds-8">

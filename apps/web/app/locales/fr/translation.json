@@ -1099,6 +1099,7 @@
     "close": "Fermer",
     "profile": "Profil",
     "dashboard": "Tableau de bord",
+    "dashboardShort": "Accueil",
     "statistics": "Statistiques",
     "analytics": "Analyse",
     "progress": "Progrès",
@@ -1115,13 +1116,16 @@
     "providerInformation": "Informations",
     "announcements": "Annonces",
     "notifications": "Centre de notifications",
+    "alerts": "Alertes",
     "promotionCodes": "Codes promotionnels",
     "manage": "Gérer",
     "skipToContent": "Aller au contenu",
+    "collapseMenu": "Réduire le menu",
     "ariaLabels": {
       "goToAvailableCourses": "Aller aux cours disponibles",
       "collapseSidebar": "Réduire la barre latérale",
-      "expandSidebar": "Développer la barre latérale"
+      "expandSidebar": "Développer la barre latérale",
+      "tabBar": "Menu du bas"
     },
     "qa": "Questions et réponses",
     "tenants": "Organisations",

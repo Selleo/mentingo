@@ -1100,6 +1100,7 @@
     "close": "Schließen",
     "profile": "Profil",
     "dashboard": "Armaturenbrett",
+    "dashboardShort": "Start",
     "statistics": "Statistiken",
     "analytics": "Analytik",
     "progress": "Fortschritt",
@@ -1116,13 +1117,16 @@
     "providerInformation": "Information",
     "announcements": "Ankündigungen",
     "notifications": "Benachrichtigungen",
+    "alerts": "Hinweise",
     "promotionCodes": "Aktionscodes",
     "manage": "Verwalten",
     "skipToContent": "Zum Inhalt springen",
+    "collapseMenu": "Menü einklappen",
     "ariaLabels": {
       "goToAvailableCourses": "Gehen Sie zu den verfügbaren Kursen",
       "collapseSidebar": "Seitenleiste einklappen",
-      "expandSidebar": "Seitenleiste ausklappen"
+      "expandSidebar": "Seitenleiste ausklappen",
+      "tabBar": "Untere Navigation"
     },
     "qa": "Fragen und Antworten",
     "tenants": "Organisationen",

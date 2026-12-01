@@ -1100,6 +1100,7 @@
     "close": "Close",
     "profile": "Profile",
     "dashboard": "Dashboard",
+    "dashboardShort": "Home",
     "statistics": "Statistics",
     "analytics": "Analytics",
     "progress": "Progress",
@@ -1116,13 +1117,16 @@
     "providerInformation": "Information",
     "announcements": "Announcements",
     "notifications": "Notifications",
+    "alerts": "Alerts",
     "promotionCodes": "Promotion Codes",
     "manage": "Manage",
     "skipToContent": "Skip to content",
+    "collapseMenu": "Collapse menu",
     "ariaLabels": {
       "goToAvailableCourses": "Go to available courses",
       "collapseSidebar": "Collapse sidebar",
-      "expandSidebar": "Expand sidebar"
+      "expandSidebar": "Expand sidebar",
+      "tabBar": "Bottom menu"
     },
     "qa": "Q&A",
     "tenants": "Organizations",

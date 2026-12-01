@@ -492,7 +492,7 @@ const ModernCoursesView = () => {
   };
 
   return (
-    <PageWrapper isBarebones className="mb-4 min-h-screen w-full p-0" wrapperClassName="h-full">
+    <PageWrapper isBarebones className="mb-4 min-h-screen w-full p-0" wrapperClassName="min-h-full">
       <div className="relative min-h-screen" data-testid={COURSES_PAGE_HANDLES.MODERN_VIEW}>
         {canOpenCoursesTable && (
           <CoursesViewToggle

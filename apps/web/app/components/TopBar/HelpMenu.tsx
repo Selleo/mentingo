@@ -9,8 +9,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
+import { cn } from "~/lib/utils";
 
 import { NAVIGATION_HANDLES } from "../../../e2e/data/navigation/handles";
+import {
+  navigationItemClassName,
+  navigationItemIconClassName,
+} from "../Navigation/navigationStyles";
 
 type HelpMenuProps = {
   isHelpdeskOpen: boolean;
@@ -18,8 +23,12 @@ type HelpMenuProps = {
   onOpenHelpdesk: (returnFocusTarget: HTMLButtonElement | null) => void;
 };
 
-const MENU_ITEM_CLASS_NAME =
-  "flex cursor-pointer items-center gap-x-3 rounded-lg border border-transparent p-2 text-neutral-900 outline-none hover:border-primary-200 focus:bg-primary-50 body-sm-md";
+// Same look as the sidebar items; Radix marks the keyboard-highlighted item with data-highlighted.
+const MENU_ITEM_CLASS_NAME = cn(
+  navigationItemClassName({}),
+  "cursor-pointer outline-none data-[highlighted]:bg-mds-bg-page data-[highlighted]:text-mds-text",
+);
+const MENU_ICON_CLASS_NAME = navigationItemIconClassName();
 
 /** Top bar "?" menu: provider information, help and tutorials, and the assistant. */
 export function HelpMenu({ isHelpdeskOpen, onOpenHelpdesk }: HelpMenuProps) {
@@ -41,7 +50,7 @@ export function HelpMenu({ isHelpdeskOpen, onOpenHelpdesk }: HelpMenuProps) {
         align="end"
         side="bottom"
         sideOffset={8}
-        className="w-64 rounded-2xl border-neutral-200 bg-white p-2 shadow-mds-beautiful"
+        className="flex w-64 flex-col gap-y-mds-4 rounded-2xl border-mds-border bg-mds-bg-surface p-mds-8 shadow-mds-beautiful"
         onCloseAutoFocus={(event) => {
           if (isHelpdeskOpen) event.preventDefault();
         }}
@@ -51,7 +60,7 @@ export function HelpMenu({ isHelpdeskOpen, onOpenHelpdesk }: HelpMenuProps) {
             to="/provider-information"
             data-testid={NAVIGATION_HANDLES.PROVIDER_INFORMATION_LINK}
           >
-            <Info className="size-mds-icon-md" aria-hidden />
+            <Info className={MENU_ICON_CLASS_NAME} strokeWidth={2} aria-hidden />
             <span>{t("navigationSideBar.providerInformation")}</span>
           </Link>
         </DropdownMenuItem>
@@ -60,13 +69,13 @@ export function HelpMenu({ isHelpdeskOpen, onOpenHelpdesk }: HelpMenuProps) {
           className={MENU_ITEM_CLASS_NAME}
           onSelect={() => onOpenHelpdesk(triggerRef.current)}
         >
-          <LifeBuoy className="size-mds-icon-md" aria-hidden />
+          <LifeBuoy className={MENU_ICON_CLASS_NAME} strokeWidth={2} aria-hidden />
           <span>{t("helpdesk.title")}</span>
         </DropdownMenuItem>
 
         <DropdownMenuItem asChild className={MENU_ITEM_CLASS_NAME}>
           <Link to="/assistant">
-            <Sparkles className="size-mds-icon-md" aria-hidden />
+            <Sparkles className={MENU_ICON_CLASS_NAME} strokeWidth={2} aria-hidden />
             <span>{t("helpdesk.askAssistant")}</span>
           </Link>
         </DropdownMenuItem>

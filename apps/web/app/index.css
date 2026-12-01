@@ -21,6 +21,20 @@ body {
   font-family: var(--mds-font-display);
 }
 
+/* The phone tab bar floats over the page: keep room under the last content of the page's
+   scroll container (the outermost <main>) so nothing stays hidden behind it. */
+:root {
+  --mobile-tab-bar-space: calc(
+    var(--mds-space-64) + var(--mds-space-8) + var(--mds-space-16) + env(safe-area-inset-bottom)
+  );
+}
+
+@media (max-width: 767px) {
+  .has-mobile-tab-bar main:not(main main) {
+    padding-bottom: var(--mobile-tab-bar-space);
+  }
+}
+
 /* Smooth scrolling for better UX */
 html {
   scroll-behavior: smooth;

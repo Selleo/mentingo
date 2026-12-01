@@ -1106,6 +1106,7 @@
     "close": "Blízko",
     "profile": "Profil",
     "dashboard": "Dashboard",
+    "dashboardShort": "Panel",
     "statistics": "Statistika",
     "analytics": "Analytics",
     "progress": "Pokrok",
@@ -1122,13 +1123,16 @@
     "providerInformation": "Informace",
     "announcements": "Oznámení",
     "notifications": "Notifikace",
+    "alerts": "Upozornění",
     "promotionCodes": "Propagační kódy",
     "manage": "Spravovat",
     "skipToContent": "Přejít na obsah",
+    "collapseMenu": "Sbalit menu",
     "ariaLabels": {
       "goToAvailableCourses": "Přejděte na dostupné kurzy",
       "collapseSidebar": "Sbalit postranní panel",
-      "expandSidebar": "Rozbalit postranní panel"
+      "expandSidebar": "Rozbalit postranní panel",
+      "tabBar": "Spodní menu"
     },
     "qa": "Otázky a odpovědi",
     "tenants": "Organizace",
