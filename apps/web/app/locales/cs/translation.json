@@ -1096,6 +1096,25 @@
       "chapterProgress": "Průběh kapitoly:"
     }
   },
+  "accessibilitySettings": {
+    "navigationLabel": "Přístupnost",
+    "title": "Nastavení přístupnosti",
+    "description": "Změny se projeví okamžitě a uloží se v tomto prohlížeči.",
+    "close": "Zavřít",
+    "reset": "Obnovit výchozí",
+    "textSize": {
+      "decrease": "Zmenšit text",
+      "increase": "Zvětšit text"
+    },
+    "options": {
+      "textSize": "Velikost textu",
+      "highContrast": "Vysoký kontrast",
+      "underlineLinks": "Podtržené odkazy",
+      "reduceMotion": "Omezení animací",
+      "dyslexiaFont": "Písmo pro osoby s dyslexií",
+      "grayscale": "Odstíny šedi"
+    }
+  },
   "navigationSideBar": {
     "ai": "AI",
     "aiAssistant": "AI asistent",

@@ -16,7 +16,7 @@ import {
   Plus,
   SlidersHorizontal,
 } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -486,7 +486,7 @@ export const AuthoringToolsPopover = ({
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const [view, setView] = useState<ToolsView>(TOOLS_VIEW.ROOT);
   const [drawerPortalContainer, setDrawerPortalContainer] = useState<HTMLElement | null>(null);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useReducedMotionConfig();
   const popupListenerRef = useRef<{ element: HTMLDivElement; listener: () => void } | null>(null);
   const selectedCount = selectedTargetIds.length + selectedBlockIds.length;
   const open = controlledOpen ?? uncontrolledOpen;

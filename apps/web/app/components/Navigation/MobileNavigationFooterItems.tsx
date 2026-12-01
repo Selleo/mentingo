@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { useLogoutUser } from "~/api/mutations";
 import { cn } from "~/lib/utils";
+import { AccessibilitySettingsSheetItem } from "~/modules/Accessibility/AccessibilitySettingsSheetItem";
 
 import { NAVIGATION_HANDLES } from "../../../e2e/data/navigation/handles";
 import { Icon } from "../Icon";
@@ -47,6 +48,8 @@ export const MobileNavigationFooterItems = ({
           <span>{t("helpdesk.title")}</span>
         </button>
       </li>
+
+      <AccessibilitySettingsSheetItem className="col-span-4 md:col-span-8 2xl:hidden" />
 
       {canViewActivityLogs && (
         <NavigationMenuItem

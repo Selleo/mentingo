@@ -1090,6 +1090,25 @@
       "chapterProgress": "Kapitelfortschritt:"
     }
   },
+  "accessibilitySettings": {
+    "navigationLabel": "Barrierefreiheit",
+    "title": "Einstellungen zur Barrierefreiheit",
+    "description": "Änderungen gelten sofort und werden in diesem Browser gespeichert.",
+    "close": "Schließen",
+    "reset": "Standard wiederherstellen",
+    "textSize": {
+      "decrease": "Text verkleinern",
+      "increase": "Text vergrößern"
+    },
+    "options": {
+      "textSize": "Textgröße",
+      "highContrast": "Hoher Kontrast",
+      "underlineLinks": "Unterstrichene Links",
+      "reduceMotion": "Bewegung reduzieren",
+      "dyslexiaFont": "Legasthenie-freundliche Schrift",
+      "grayscale": "Graustufen"
+    }
+  },
   "navigationSideBar": {
     "ai": "AI",
     "aiAssistant": "KI-Assistent",

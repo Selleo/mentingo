@@ -1093,6 +1093,25 @@
       "chapterProgress": "Progreso del capítulo:"
     }
   },
+  "accessibilitySettings": {
+    "navigationLabel": "Accesibilidad",
+    "title": "Ajustes de accesibilidad",
+    "description": "Los cambios se aplican de inmediato y se guardan en este navegador.",
+    "close": "Cerrar",
+    "reset": "Restablecer valores predeterminados",
+    "textSize": {
+      "decrease": "Reducir el texto",
+      "increase": "Ampliar el texto"
+    },
+    "options": {
+      "textSize": "Tamaño del texto",
+      "highContrast": "Alto contraste",
+      "underlineLinks": "Enlaces subrayados",
+      "reduceMotion": "Reducir movimiento",
+      "dyslexiaFont": "Fuente para personas con dislexia",
+      "grayscale": "Escala de grises"
+    }
+  },
   "navigationSideBar": {
     "ai": "AI",
     "aiAssistant": "Asistente de IA",

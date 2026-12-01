@@ -1,5 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap");
 @import url("https://use.typekit.net/qqt7bjl.css");
+/* Dyslexia-friendly font for the accessibility setting; the font file loads only when it is used. */
+@import url("https://fonts.googleapis.com/css2?family=Lexend:wght@400..700&display=swap");
 
 @import url("./styles/overrides.css");
 
@@ -225,20 +227,21 @@ html {
 }
 
 @layer components {
+  /* rem, not px: the text size accessibility setting scales them with the root font size. */
   .h1 {
     @apply text-4xl font-semibold font-gothic leading-relaxed;
   }
   .h2 {
-    @apply text-[32px] font-semibold font-gothic leading-relaxed;
+    @apply text-[2rem] font-semibold font-gothic leading-relaxed;
   }
   .h3 {
-    @apply text-[29px] font-semibold font-gothic leading-relaxed;
+    @apply text-[1.8125rem] font-semibold font-gothic leading-relaxed;
   }
   .h4 {
-    @apply text-[26px] font-semibold font-gothic leading-relaxed;
+    @apply text-[1.625rem] font-semibold font-gothic leading-relaxed;
   }
   .h5 {
-    @apply text-[23px] font-semibold font-gothic leading-relaxed;
+    @apply text-[1.4375rem] font-semibold font-gothic leading-relaxed;
   }
   .h6 {
     @apply text-xl font-semibold font-gothic leading-relaxed;
@@ -546,9 +549,119 @@ input::-webkit-datetime-edit-fields-wrapper {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
+  html:not([data-a11y-reduce-motion="false"])::view-transition-group(*),
+  html:not([data-a11y-reduce-motion="false"])::view-transition-old(*),
+  html:not([data-a11y-reduce-motion="false"])::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+/* Accessibility settings (AccessibilityPanel): data attributes on <html>, set before first paint. */
+/* Percentages match TEXT_SIZE_STEPS in TextSizeSetting.tsx. */
+html[data-a11y-text-size="small"] {
+  font-size: 90%;
+}
+
+html[data-a11y-text-size="large"] {
+  font-size: 110%;
+}
+
+html[data-a11y-text-size="larger"] {
+  font-size: 120%;
+}
+
+html[data-a11y-text-size="largest"] {
+  font-size: 130%;
+}
+
+html[data-a11y-text-size] body {
+  overflow-wrap: break-word;
+}
+
+/* Muted text and light neutrals darken to reach 4.5:1 (text) and 3:1 (borders, tracks) on white.
+   Primary-tinted fills (--muted, --secondary) stay tenant-coloured. */
+html[data-a11y-high-contrast]:not(.dark) {
+  --muted-foreground: var(--color-black);
+  --border: var(--neutral-600);
+  /* Also the unchecked switch track: mid-dark, so off stays distinct from the primary "on" colour. */
+  --input: var(--neutral-300);
+  --ring: var(--color-black);
+  --neutral-200: #8a93ab;
+  --neutral-300: #6b7591;
+  --neutral-400: #454f6b;
+  --neutral-500: #323a53;
+  --neutral-600: #1f263b;
+  --neutral-700: #111727;
+  --neutral-800: #111727;
+  --neutral-900: var(--color-black);
+  --neutral-950: var(--color-black);
+}
+
+/* White halo in the offset gap keeps the black outline visible on dark surfaces (video, overlays);
+   Tailwind ring shadows are kept. <main> focused by the skip link stays without a frame. */
+html[data-a11y-high-contrast] :focus-visible:not(main[tabindex="-1"]) {
+  outline: 3px solid var(--color-black);
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--color-white),
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    var(--tw-shadow, 0 0 #0000);
+}
+
+/* Text links only: links styled as buttons (Button asChild: inline-flex) or nav items (flex) stay as they are. */
+html[data-a11y-underline-links] a:not(.flex, .inline-flex, .grid, [role="button"]) {
+  text-decoration-line: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Body and headings set their font families directly, so both are overridden here. */
+html[data-a11y-dyslexia-font],
+html[data-a11y-dyslexia-font] body,
+html[data-a11y-dyslexia-font] .font-gothic {
+  font-family: "Lexend", sans-serif;
+}
+
+html[data-a11y-dyslexia-font] {
+  letter-spacing: 0.02em;
+  word-spacing: 0.08em;
+}
+
+/* Tight tracking (e.g. card titles) would undo the wider spacing. */
+html[data-a11y-dyslexia-font] [class*="tracking-"] {
+  letter-spacing: inherit;
+}
+
+html[data-a11y-grayscale] {
+  filter: grayscale(1);
+}
+
+/* Reduce motion: explicit choice, or the system preference until the learner chooses. */
+html[data-a11y-reduce-motion="true"],
+html[data-a11y-reduce-motion="true"] *,
+html[data-a11y-reduce-motion="true"] *::before,
+html[data-a11y-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* View-transition pseudo-elements do not match "html *". */
+html[data-a11y-reduce-motion="true"]::view-transition-group(*),
+html[data-a11y-reduce-motion="true"]::view-transition-old(*),
+html[data-a11y-reduce-motion="true"]::view-transition-new(*) {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-a11y-reduce-motion="false"]),
+  html:not([data-a11y-reduce-motion="false"]) *,
+  html:not([data-a11y-reduce-motion="false"]) *::before,
+  html:not([data-a11y-reduce-motion="false"]) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

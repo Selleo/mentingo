@@ -1,4 +1,4 @@
-import { animate, useMotionValue, useReducedMotion } from "motion/react";
+import { animate, useMotionValue, useReducedMotionConfig } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 import { readAssistantSessionValue, writeAssistantSessionValue } from "./assistantSessionStorage";
@@ -49,7 +49,7 @@ export function useAssistantBubbleDrag(
 ) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useReducedMotionConfig();
   const [viewport, setViewport] = useState<BubbleViewport | null>(null);
   const [position, setPosition] = useState<BubblePoint>({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
