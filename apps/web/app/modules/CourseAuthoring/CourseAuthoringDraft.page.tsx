@@ -34,6 +34,7 @@ import {
 import { useVisibleAuthoringSession } from "./authoringSessionVisibility";
 import { AUTHORING_SESSION_STATUS } from "./courseAuthoring.constants";
 import { CourseGenerationSession } from "./CourseGenerationSession";
+import { readCourseHandoffAnchor, writeCourseHandoffAnchor } from "./courseHandoffAnchor";
 
 import type { MetaFunction } from "@remix-run/react";
 
@@ -53,6 +54,11 @@ const DraftWorkspace = ({ draftId, sessionId }: { draftId: string; sessionId: st
   const { data, error, refetch } = useCourseAuthoringSessionQuery(draftId, sessionId);
   useVisibleAuthoringSession(draftId, sessionId);
 
+  const anchor =
+    readCourseHandoffAnchor(params, sessionId) ??
+    (location.state?.threadId && location.state?.messageId
+      ? { threadId: location.state.threadId, messageId: location.state.messageId }
+      : undefined);
   const refetchDraft = useCallback(() => void refetch(), [refetch]);
   const attachedCourse = data && data.courseId !== draftId ? data : null;
   if (isCompletedAuthoringDraft(error) || (attachedCourse && !canEditCourse)) {
@@ -69,6 +75,7 @@ const DraftWorkspace = ({ draftId, sessionId }: { draftId: string; sessionId: st
   }
   if (attachedCourse) {
     const destination = new URLSearchParams({ sessionId, language: attachedCourse.language });
+    writeCourseHandoffAnchor(destination, sessionId, anchor);
     return (
       <Navigate
         replace
@@ -100,14 +107,14 @@ const DraftWorkspace = ({ draftId, sessionId }: { draftId: string; sessionId: st
     onSessionUnavailable: refetchDraft,
     onPermissionRevoked: refetchDraft,
   };
-  if (location.state?.threadId && location.state?.messageId)
+  if (anchor)
     return (
       <CourseHandoffDraft
         draft={draft}
-        threadId={location.state.threadId}
-        messageId={location.state.messageId}
-        brief={location.state.creatorBrief}
-        sourceFocus={location.state.sourceFocus === true}
+        threadId={anchor.threadId}
+        messageId={anchor.messageId}
+        brief={location.state?.creatorBrief}
+        sourceFocus={location.state?.sourceFocus === true}
       />
     );
   return (
@@ -157,6 +164,7 @@ function CourseHandoffDraft({
       {...draft}
       initialInstruction={brief}
       sourceFocus={sourceFocus}
+      handoffHistory={history.data}
       conversationSource={{ name, text }}
     />
   );
@@ -195,6 +203,7 @@ const StartDraft = () => {
         const destination = new URL(draftPath, window.location.origin);
         destination.searchParams.set("draftId", session.courseId);
         destination.searchParams.set("sessionId", session.sessionId);
+        writeCourseHandoffAnchor(destination.searchParams, session.sessionId, location.state);
         navigate(`${destination.pathname}${destination.search}`, {
           replace: true,
           state: location.state,

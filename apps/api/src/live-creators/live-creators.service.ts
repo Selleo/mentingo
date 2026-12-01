@@ -21,6 +21,7 @@ import { isAxiosError } from "axios";
 import { sql } from "drizzle-orm";
 
 import { AssistantRepository } from "src/assistant/assistant.repository";
+import { assistantHandoffHistorySchema } from "src/assistant/schemas/assistant.schema";
 import { CompetenciesService } from "src/competencies/competencies.service";
 import { courseAuthoringExportHash } from "src/luma/course-authoring-export-hash";
 import { LumaService } from "src/luma/luma.service";
@@ -31,6 +32,7 @@ import { CompetenciesCreatorService } from "./competencies-creator.service";
 import { LiveCreatorsRepository } from "./live-creators.repository";
 import {
   itemSchema,
+  type CreatorReadSnapshot,
   type CreatorApply,
   type CreatorCommand,
   type CreatorDomain,
@@ -132,6 +134,36 @@ export class LiveCreatorsService {
     return this.repository.owned(id, domain, actor);
   }
 
+  private async withHistory(
+    baseline: Record<string, unknown>,
+    actor: CurrentUserType,
+    request: (client: LumaCreatorsClient) => ReturnType<LumaCreatorsClient["get"]>,
+  ): Promise<CreatorReadSnapshot> {
+    const context = baseline.context;
+    const history =
+      typeof context === "object" && context !== null && "history" in context
+        ? context.history
+        : [];
+    const handoffHistory = Value.Check(assistantHandoffHistorySchema, history) ? history : [];
+    if (handoffHistory.length && !(await this.assistant.isAccountActive(actor))) {
+      throw new ForbiddenException("common.toast.noAccess");
+    }
+    const snapshot = await this.transport(request);
+    return {
+      ...snapshot,
+      items: snapshot.items.map((item) => ({
+        ...item,
+        baseRevision: item.baseRevision ?? undefined,
+      })),
+      handoffHistory,
+    };
+  }
+
+  async get(domain: CreatorDomain, id: string, actor: CurrentUserType) {
+    const session = await this.access(domain, id, actor);
+    return this.withHistory(session.baseline, actor, (client) => client.get(id, actor.userId));
+  }
+
   async open(domain: CreatorDomain, input: CreatorOpen, actor: CurrentUserType) {
     await this.authorize(domain, actor);
     if (Boolean(input.threadId) !== Boolean(input.messageId))
@@ -150,7 +182,7 @@ export class LiveCreatorsService {
       items,
       brief: input.brief,
     });
-    return this.transport((client) =>
+    return this.withHistory(session.baseline, actor, (client) =>
       client.open({
         sessionId: session.id,
         actorId: actor.userId,
@@ -175,12 +207,18 @@ export class LiveCreatorsService {
 
   async command(domain: CreatorDomain, id: string, actor: CurrentUserType, input: CreatorCommand) {
     const session = await this.access(domain, id, actor);
+    if (input.type === "stop") {
+      const { commandId, expectedRevision, type } = input;
+      return this.withHistory(session.baseline, actor, (client) =>
+        client.command(id, { actorId: actor.userId, commandId, expectedRevision, type }),
+      );
+    }
     if (input.type === "edit") {
       const original = sourceItems(session.baseline.items);
       const removed = new Set(input.removeIds ?? []);
       const deleted = original.filter((item) => removed.has(item.id));
       for (const item of deleted) removed.delete(item.id);
-      return this.transport((client) =>
+      return this.withHistory(session.baseline, actor, (client) =>
         client.command(id, {
           ...input,
           actorId: actor.userId,
@@ -205,7 +243,7 @@ export class LiveCreatorsService {
       ...history,
       input.text ?? "",
     ]);
-    return this.transport((client) =>
+    return this.withHistory(session.baseline, actor, (client) =>
       client.command(id, {
         ...input,
         actorId: actor.userId,

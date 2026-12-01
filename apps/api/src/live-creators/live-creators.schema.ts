@@ -1,5 +1,6 @@
 import { Type, type Static } from "@sinclair/typebox";
 
+import { assistantHandoffHistorySchema } from "src/assistant/schemas/assistant.schema";
 import { UUIDSchema } from "src/common";
 import { supportedLanguagesSchema } from "src/courses/schemas/course.schema";
 
@@ -49,7 +50,9 @@ export const snapshotSchema = Type.Object({
   brief: Type.String(),
   items: Type.Array(itemSchema),
   turns,
+  handoffHistory: assistantHandoffHistorySchema,
 });
+export type CreatorReadSnapshot = Static<typeof snapshotSchema>;
 export const eventPageSchema = Type.Object({
   events: Type.Array(
     Type.Object({
@@ -80,7 +83,7 @@ export const commandSchema = Type.Object(
   {
     commandId: UUIDSchema,
     expectedRevision: revision,
-    type: Type.Union([Type.Literal("generate"), Type.Literal("edit")]),
+    type: Type.Union([Type.Literal("generate"), Type.Literal("edit"), Type.Literal("stop")]),
     text: Type.Optional(text),
     items: Type.Optional(Type.Array(itemSchema, { maxItems: 2000 })),
     removeIds: Type.Optional(ids),

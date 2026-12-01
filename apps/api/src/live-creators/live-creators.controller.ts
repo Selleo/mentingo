@@ -38,6 +38,7 @@ import {
   type CreatorOpen,
   type CreatorSelection,
   type CreatorApply,
+  type CreatorReadSnapshot,
 } from "./live-creators.schema";
 import { LiveCreatorsService } from "./live-creators.service";
 
@@ -57,7 +58,7 @@ export class LiveCreatorsController {
     @Param("domain") domain: CreatorDomain,
     @Body() input: CreatorOpen,
     @CurrentUser() actor: CurrentUserType,
-  ) {
+  ): Promise<BaseResponse<CreatorReadSnapshot>> {
     return new BaseResponse(await this.creators.open(domain, input, actor));
   }
 
@@ -67,10 +68,8 @@ export class LiveCreatorsController {
     @Param("domain") domain: CreatorDomain,
     @Param("sessionId") id: string,
     @CurrentUser() actor: CurrentUserType,
-  ) {
-    return new BaseResponse(
-      await this.creators.call(domain, id, actor, (client) => client.get(id, actor.userId)),
-    );
+  ): Promise<BaseResponse<CreatorReadSnapshot>> {
+    return new BaseResponse(await this.creators.get(domain, id, actor));
   }
 
   @Get(":sessionId/events")
@@ -104,7 +103,7 @@ export class LiveCreatorsController {
     @Param("sessionId") id: string,
     @Body() input: CreatorCommand,
     @CurrentUser() actor: CurrentUserType,
-  ) {
+  ): Promise<BaseResponse<CreatorReadSnapshot>> {
     return new BaseResponse(await this.creators.command(domain, id, actor, input));
   }
 

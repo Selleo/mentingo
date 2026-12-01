@@ -2,7 +2,7 @@ import { useLocation, useNavigate } from "@remix-run/react";
 import { useIsMutating } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { ArrowLeft, CircleAlert, ListChecks, RotateCcw, Sparkles } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useApplyLiveCreator } from "~/api/mutations/liveCreators/useApplyLiveCreator";
@@ -20,6 +20,7 @@ import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/Language
 
 import { CreatorComposer } from "./CreatorComposer";
 import { CreatorDrawer } from "./CreatorDrawer";
+import { CreatorHandoffHistory } from "./CreatorHandoffHistory";
 import { CreatorReview } from "./CreatorReview";
 import { useLiveCreator } from "./liveCreatorContext";
 
@@ -59,6 +60,15 @@ function SessionControls({
       snapshot.status === "failed",
   );
   const [toolsOpen, setToolsOpen] = useState(initialFiles);
+  useEffect(() => {
+    if (!initialFiles) return;
+    const state = { ...location.state };
+    delete state.sourceFocus;
+    navigate(
+      { pathname: location.pathname, search: location.search, hash: location.hash },
+      { replace: true, preventScrollReset: true, state },
+    );
+  }, [initialFiles, location, navigate]);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [text, setText] = useState(() => (snapshot.turns.length ? "" : snapshot.brief));
   const [research, setResearch] = useState<CreatorResearch>({
@@ -219,7 +229,10 @@ function SessionControls({
       </div>
     </div>
   );
-  const hasWork = snapshot.turns.length > 0 || snapshot.items.length > 0;
+  const hasWork =
+    Boolean(snapshot.handoffHistory?.length) ||
+    snapshot.turns.length > 0 ||
+    snapshot.items.length > 0;
   const renderComposer = (compact: boolean) => (
     <CreatorComposer
       compact={compact}
@@ -316,6 +329,7 @@ function SessionControls({
             }
             history={
               <div className="space-y-4 pt-3">
+                <CreatorHandoffHistory history={snapshot.handoffHistory} />
                 {snapshot.turns
                   .filter(
                     (turn) =>

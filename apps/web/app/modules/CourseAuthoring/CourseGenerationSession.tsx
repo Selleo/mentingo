@@ -13,6 +13,7 @@ import { match } from "ts-pattern";
 
 import { useApplyCourseAuthoringProposals } from "~/api/mutations/useApplyCourseAuthoringProposals";
 import { useUploadCourseAuthoringSource } from "~/api/mutations/useUploadCourseAuthoringSource";
+import { useCourseHandoff } from "~/api/queries/liveCreators/useCourseHandoff";
 import { useCourseAuthoringApplicationQuery } from "~/api/queries/useCourseAuthoringApplicationQuery";
 import { authoringSessionKey } from "~/api/queries/useCourseAuthoringSessionQuery";
 import { useCourseAuthoringTurnHistoryQuery } from "~/api/queries/useCourseAuthoringTurnHistoryQuery";
@@ -24,6 +25,7 @@ import { Button } from "~/components/ui/button";
 import { Skeleton } from "~/components/ui/skeleton";
 import { useToast } from "~/components/ui/use-toast";
 import { cn } from "~/lib/utils";
+import { CreatorHandoffHistory } from "~/modules/LiveCreators/CreatorHandoffHistory";
 
 import { COURSE_AUTHORING_HANDLES } from "../../../e2e/data/curriculum/handles";
 
@@ -74,6 +76,7 @@ import {
   proposalDependencyClosure,
   projectWorkspaceRecords,
 } from "./courseAuthoring.records";
+import { readCourseHandoffAnchor } from "./courseHandoffAnchor";
 import { useCourseAuthoringChat } from "./hooks/useCourseAuthoringChat";
 import { useCourseAuthoringSession } from "./hooks/useCourseAuthoringSession";
 import { useCourseAuthoringSocket } from "./hooks/useCourseAuthoringSocket";
@@ -103,6 +106,7 @@ import type {
   SourcePolicy,
 } from "./courseAuthoring.types";
 import type { SupportedLanguages } from "@repo/shared";
+import type { HandoffTurn } from "~/modules/LiveCreators/liveCreator.types";
 
 /** Podcasts that still gate apply; an omitted terminally failed podcast no longer does. */
 const reviewPodcastAssets = (proposals: ProposalView[], omittedAssetIds: string[] = []) => [
@@ -232,11 +236,17 @@ const isDuplicateResearchTask = (task: AuthoringTask, toolTaskIds: Set<string>) 
   return isResearchTask && toolTaskIds.has(task.taskId) && !preservesRecoveryControls;
 };
 
+function RestoredHandoffHistory({ threadId, messageId }: { threadId: string; messageId: string }) {
+  const { data, isError } = useCourseHandoff(threadId, messageId);
+  return isError ? null : <CreatorHandoffHistory history={data} />;
+}
+
 /** Composes the authoring panels and routes commands through session hooks. */
 export const CourseGenerationSession = ({
   initialInstruction,
   sourceFocus,
   conversationSource,
+  handoffHistory,
   courseId: id,
   language,
   sessionId,
@@ -248,6 +258,7 @@ export const CourseGenerationSession = ({
   onPermissionRevoked,
 }: {
   initialInstruction?: string;
+  handoffHistory?: HandoffTurn[];
   sourceFocus?: boolean;
   conversationSource?: { name: string; text: string };
   courseId: string;
@@ -268,6 +279,10 @@ export const CourseGenerationSession = ({
   const [applyState, setApplyState] = useState<
     (typeof AUTHORING_APPLY_STATE)[keyof typeof AUTHORING_APPLY_STATE]
   >(AUTHORING_APPLY_STATE.IDLE);
+  const restoredHandoff =
+    !isDraft && typeof window !== "undefined"
+      ? readCourseHandoffAnchor(new URLSearchParams(window.location.search), sessionId)
+      : undefined;
   const [trackedApplication] = useState(() => readTrackedApplication(id, sessionId));
   const [exportId, setExportId] = useState<string | null>(
     trackedApplication?.confirmed ? null : (trackedApplication?.exportId ?? null),
@@ -1889,6 +1904,7 @@ export const CourseGenerationSession = ({
         <CourseGenerationInteraction
           hasExistingContent={Boolean(context?.chapters.length)}
           hasWork={
+            Boolean(handoffHistory?.length || restoredHandoff) ||
             projection.requests.length > 0 ||
             agentTasks.length > 0 ||
             projection.assistantMessages.length > 0 ||
@@ -1899,6 +1915,8 @@ export const CourseGenerationSession = ({
           activity={null}
           history={
             <>
+              <CreatorHandoffHistory history={handoffHistory} />
+              {restoredHandoff && <RestoredHandoffHistory {...restoredHandoff} />}
               {(olderPages?.at(-1)?.hasMore ?? session.hasMoreTurns) && (
                 <div className="flex justify-center py-2">
                   <Button

@@ -20,6 +20,8 @@ export type LiveCreatorItem = {
 
 export type DraftEdit = { items: LiveCreatorItem[]; removeIds?: string[] };
 
+export type HandoffTurn = { role: "user" | "assistant"; text: string };
+
 export type LiveCreatorSnapshot = {
   sessionId: string;
   actorId: string;
@@ -30,6 +32,7 @@ export type LiveCreatorSnapshot = {
   status: "idle" | "generating" | "failed";
   brief: string;
   items: LiveCreatorItem[];
+  handoffHistory?: HandoffTurn[];
   turns: { id: string; role: "user" | "assistant"; text: string }[];
 };
 

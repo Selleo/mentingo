@@ -18,12 +18,14 @@ export const assistantSourceSchema = Type.Object({
   entityType: Type.Optional(Type.Enum(ASSISTANT_SOURCE_TYPES)),
   description: Type.Optional(Type.String({ maxLength: 300 })),
 });
-const courseHandoffSchema = Type.Object({
-  history: Type.Array(
-    Type.Object({ role: Type.Enum(ASSISTANT_MESSAGE_ROLES), text: Type.String() }),
-    { maxItems: 100 },
+export const assistantHandoffHistorySchema = Type.Array(
+  Type.Object(
+    { role: Type.Enum(ASSISTANT_MESSAGE_ROLES), text: Type.String() },
+    { additionalProperties: false },
   ),
-});
+  { maxItems: 100 },
+);
+const courseHandoffSchema = Type.Object({ history: assistantHandoffHistorySchema });
 export const courseHandoffResponseSchema = baseResponse(courseHandoffSchema);
 export type CourseHandoff = Static<typeof courseHandoffSchema>;
 export const assistantRunSchema = Type.Object({

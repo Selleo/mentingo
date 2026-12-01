@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { expect, it, vi } from "vitest";
 
 import { renderWith } from "~/utils/testUtils";
@@ -35,7 +35,17 @@ const initial: LiveCreatorSnapshot = {
   items: [],
   turns: [],
 };
-function Harness({ start = initial }: { start?: LiveCreatorSnapshot }) {
+function LocationState() {
+  const { state } = useLocation();
+  return <output data-testid="navigation-state">{JSON.stringify(state)}</output>;
+}
+function Harness({
+  start = initial,
+  handoff = false,
+}: {
+  start?: LiveCreatorSnapshot;
+  handoff?: boolean;
+}) {
   const [snapshot, setSnapshot] = useState(start);
   send.mockImplementation((input, callbacks) => {
     if (input.type === "generate")
@@ -51,7 +61,14 @@ function Harness({ start = initial }: { start?: LiveCreatorSnapshot }) {
     callbacks.onSuccess();
   });
   return (
-    <MemoryRouter>
+    <MemoryRouter
+      initialEntries={
+        handoff
+          ? [{ pathname: "/creator", state: { sourceFocus: true, origin: "assistant" } }]
+          : undefined
+      }
+    >
+      {handoff && <LocationState />}
       <LiveCreatorContext.Provider
         value={{ snapshot, edit: vi.fn(), editing: false, editFailed: false }}
       >
@@ -110,4 +127,43 @@ it("translates a failed turn, keeps its original prompt and lets the author retr
     expect.objectContaining({ type: "generate", text: "Create a dock profile" }),
     expect.any(Object),
   );
+});
+
+it("restores the original assistant exchange before private automation edits without duplicating the brief", async () => {
+  const start: LiveCreatorSnapshot = {
+    ...initial,
+    domain: "automations",
+    handoffHistory: [
+      { role: "user", text: "Send a welcome email" },
+      { role: "assistant", text: "I will open the automation editor" },
+    ],
+  };
+  const { unmount } = renderWith({ withQuery: true }).render(<Harness start={start} />);
+  const history = await screen.findByTestId("creator-handoff-history");
+  expect(within(history).getByText("Send a welcome email")).toBeVisible();
+  expect(within(history).getByText("I will open the automation editor")).toBeVisible();
+  expect(within(history).queryByText(start.brief)).toBeNull();
+  unmount();
+  renderWith({ withQuery: true }).render(
+    <Harness
+      start={{ ...start, turns: [{ id: "edit", role: "user", text: "Use a shorter subject" }] }}
+    />,
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Open creator conversation" }));
+  expect(await screen.findByTestId("creator-handoff-history")).toBeVisible();
+  expect(screen.getByText("Use a shorter subject")).toBeVisible();
+});
+
+it("keeps a direct creator entry free of assistant history", async () => {
+  renderWith({ withQuery: true }).render(<Harness />);
+  expect(await screen.findByTestId("live-creator-prompt")).toBeVisible();
+  expect(screen.queryByTestId("creator-handoff-history")).toBeNull();
+});
+
+it("consumes attachment focus on the first handoff and preserves the other route state and prompt", async () => {
+  renderWith({ withQuery: true }).render(<Harness handoff />);
+  await waitFor(() =>
+    expect(screen.getByTestId("navigation-state")).toHaveTextContent('{"origin":"assistant"}'),
+  );
+  expect(await screen.findByTestId("live-creator-prompt")).toHaveValue(initial.brief);
 });
