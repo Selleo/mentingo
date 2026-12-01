@@ -1,6 +1,9 @@
 import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
+import { getTranslatedApiErrorMessage } from "~/api/utils/getTranslatedApiErrorMessage";
+import { Button } from "~/components/ui/button";
+
 import { LiveCreatorContext } from "./liveCreatorContext";
 import { changedItemId, projectDraft } from "./liveCreatorDraft";
 import { mergeLiveForm } from "./useLiveDraftForm";
@@ -25,7 +28,8 @@ export function CreatorSessionProvider({
 }) {
   const [pending, setPending] = useState<PendingEdit[]>([]);
   const { t } = useTranslation();
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<{ message: string; retry: () => void }>();
+  const lastIssued = useRef("");
   const queuedCount = useRef(0);
   const chain = useRef(Promise.resolve());
   const latest = useRef(snapshot);
@@ -44,31 +48,36 @@ export function CreatorSessionProvider({
     snapshot.items,
     pending.map((entry) => entry.change),
   );
-  function edit(change: DraftEdit) {
-    const id = crypto.randomUUID();
+  function edit(change: DraftEdit, id = crypto.randomUUID(), rebase = false) {
+    lastIssued.current = id;
     const requestedRevision = latest.current.revision;
     const queued = queuedCount.current > 0;
     queuedCount.current++;
-    setFailed(false);
+    setFailed(undefined);
     setPending((list) => [...list, { id, change }]);
     const task = chain.current.then(async () => {
       try {
         // Merge a queued keystroke into the last acknowledged item so a sibling AI field survives.
-        const patch = queued
-          ? {
-              ...change,
-              items: change.items.map((item) => {
-                const base = visibleItems.find((entry) => entry.id === item.id);
-                const current = latest.current.items.find((entry) => entry.id === item.id);
-                if (!base || !current || item.operation === "delete") return item;
-                return {
-                  ...current,
-                  ...item,
-                  value: mergeLiveForm(base.value, item.value, current.value) as typeof item.value,
-                };
-              }),
-            }
-          : change;
+        const patch =
+          queued || rebase
+            ? {
+                ...change,
+                items: change.items.map((item) => {
+                  const base = visibleItems.find((entry) => entry.id === item.id);
+                  const current = latest.current.items.find((entry) => entry.id === item.id);
+                  if (!base || !current || item.operation === "delete") return item;
+                  return {
+                    ...current,
+                    ...item,
+                    value: mergeLiveForm(
+                      base.value,
+                      item.value,
+                      current.value,
+                    ) as typeof item.value,
+                  };
+                }),
+              }
+            : change;
         const updated = await submitEdit(
           patch,
           id,
@@ -76,7 +85,17 @@ export function CreatorSessionProvider({
         );
         if (updated.sequence >= latest.current.sequence) latest.current = updated;
       } catch (error) {
-        setFailed(true);
+        if (lastIssued.current === id) {
+          setFailed({
+            message: getTranslatedApiErrorMessage(error, t, t("liveCreator.draftSaveFailed"), {
+              allowUntranslatedMessage: false,
+            }),
+            retry: () => {
+              const updated = latest.current.revision !== requestedRevision || queued;
+              void edit(change, updated ? crypto.randomUUID() : id, updated).catch(() => undefined);
+            },
+          });
+        }
         throw error;
       } finally {
         queuedCount.current--;
@@ -94,15 +113,21 @@ export function CreatorSessionProvider({
           items: visibleItems,
         },
         editing: pending.length > 0,
-        editFailed: failed,
+        editFailed: Boolean(failed),
         activeItemId,
         edit,
       }}
     >
       {failed && (
-        <p role="alert" className="px-4 py-2 text-sm text-error-700">
-          {t("liveCreator.failed")}
-        </p>
+        <div
+          role="alert"
+          className="flex items-center justify-center gap-3 bg-error-50 px-4 py-2 text-sm text-error-800"
+        >
+          {failed.message}
+          <Button variant="outline" size="sm" onClick={failed.retry}>
+            {t("competencies.retry")}
+          </Button>
+        </div>
       )}
       {children}
     </LiveCreatorContext.Provider>

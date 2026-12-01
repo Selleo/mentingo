@@ -1,7 +1,8 @@
-import { useNavigate } from "@remix-run/react";
+import { useLocation, useNavigate } from "@remix-run/react";
 import { useIsMutating } from "@tanstack/react-query";
-import { Sparkles } from "lucide-react";
-import { useState } from "react";
+import { isAxiosError } from "axios";
+import { ArrowLeft, CircleAlert, ListChecks, RotateCcw, Sparkles } from "lucide-react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useApplyLiveCreator } from "~/api/mutations/liveCreators/useApplyLiveCreator";
@@ -12,13 +13,17 @@ import { useCreatorSources } from "~/api/queries/liveCreators/useCreatorSources"
 import { useCompetencyOptions } from "~/api/queries/useCompetencyOptions";
 import { getTranslatedApiErrorMessage } from "~/api/utils/getTranslatedApiErrorMessage";
 import { Button } from "~/components/ui/button";
-import { Textarea } from "~/components/ui/textarea";
+import { AuthoringPendingIndicator } from "~/modules/CourseAuthoring/components/AuthoringPendingIndicator";
+import { CourseGenerationInteraction } from "~/modules/CourseAuthoring/components/CourseGenerationInteraction";
+import ChatMessage from "~/modules/Courses/Lesson/AiMentorLesson/components/ChatMessage";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 
+import { CreatorComposer } from "./CreatorComposer";
+import { CreatorDrawer } from "./CreatorDrawer";
 import { CreatorReview } from "./CreatorReview";
-import { CreatorSources } from "./CreatorSources";
 import { useLiveCreator } from "./liveCreatorContext";
 
+import type { CreatorResearch } from "./CreatorTools";
 import type { LiveCreatorSnapshot } from "./liveCreator.types";
 
 export function CreatorControls() {
@@ -43,172 +48,231 @@ function SessionControls({
   editFailed: boolean;
 }) {
   const { t } = useTranslation();
-
   const navigate = useNavigate();
+  const location = useLocation();
   const { domain, sessionId, revision } = snapshot;
-  const latestTurn = snapshot.turns.at(-1);
+  const title = t(`liveCreator.workspace.${domain}`);
+  const initialFiles = location.state?.sourceFocus === true;
+  const [open, setOpen] = useState(
+    initialFiles ||
+      (!snapshot.turns.length && snapshot.status !== "generating") ||
+      snapshot.status === "failed",
+  );
+  const [toolsOpen, setToolsOpen] = useState(initialFiles);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const [text, setText] = useState(() => (snapshot.turns.length ? "" : snapshot.brief));
-  const [research, setResearch] = useState(false);
-  const [publicTopic, setPublicTopic] = useState("");
-  const [urls, setUrls] = useState("");
+  const [research, setResearch] = useState<CreatorResearch>({
+    enabled: false,
+    query: "",
+    urls: "",
+  });
+  const [error, setError] = useState("");
+  const [retryingStop, setRetryingStop] = useState(false);
+  const [reviewBusy, setReviewBusy] = useState(false);
+  const [lastStatus, setLastStatus] = useState(snapshot.status);
+  if (lastStatus !== snapshot.status) {
+    setLastStatus(snapshot.status);
+    if (snapshot.status === "failed") {
+      setOpen(true);
+      setReviewOpen(false);
+    }
+  }
   const language = useLanguageStore((state) => state.language);
   const options = useCompetencyOptions({ language }, domain === "competencies");
   const files = useCreatorSources(snapshot);
-  const [error, setError] = useState("");
   const { mutate: send, isPending: sending } = useCreatorCommand(domain, sessionId);
   const { mutateAsync: preview } = usePreviewLiveCreator(domain, sessionId);
   const { mutateAsync: apply } = useApplyLiveCreator(domain, sessionId);
   const changingSources = useIsMutating({ mutationKey: sourcesKey(domain, sessionId) });
-  const [reviewBusy, setReviewBusy] = useState(false);
-  function generate() {
+  const working = snapshot.status === "generating";
+  const busy = editing || reviewBusy || sending || !!changingSources || working;
+  const urls = research.urls.split(/\s+/).filter(Boolean);
+  const mappingRequired = !!files.data?.some((file) => file.status === "mapping_required");
+  const sourceBlocked =
+    files.isPending ||
+    files.isError ||
+    mappingRequired ||
+    (research.enabled && (!research.query.trim() || urls.length > 5));
+  const pendingRequest = useRef<{
+    text: string;
+    research: string;
+    commandId: string;
+    revision: number;
+  }>();
+  const messageFor = (cause: unknown) =>
+    getTranslatedApiErrorMessage(cause, t, t("liveCreator.failed"), {
+      allowUntranslatedMessage: false,
+    });
+  function generate(instruction: string) {
+    const prompt = instruction.trim();
+    if (busy || sourceBlocked || !prompt) return;
+    const sourcePolicy = research.enabled ? { query: research.query.trim(), urls } : undefined;
+    const sourceKey = JSON.stringify(sourcePolicy ?? null);
+    // Reuse a command id after a transport error. A new accepted turn always gets a new id.
+    const previous = pendingRequest.current;
+    const request =
+      previous?.text === prompt && previous.research === sourceKey
+        ? previous
+        : { text: prompt, research: sourceKey, commandId: crypto.randomUUID(), revision };
+    pendingRequest.current = request;
+    setRetryingStop(false);
     setError("");
     send(
       {
-        commandId: crypto.randomUUID(),
-        expectedRevision: revision,
+        commandId: request.commandId,
+        expectedRevision: request.revision,
         type: "generate",
-        text: text.trim(),
-        research: research
-          ? { query: publicTopic.trim(), urls: urls.split(/\s+/).filter(Boolean) }
-          : undefined,
+        text: prompt,
+        research: sourcePolicy,
       },
       {
-        onSuccess: () => setText(""),
-        onError: (cause) =>
-          setError(
-            getTranslatedApiErrorMessage(cause, t, t("liveCreator.failed"), {
-              allowUntranslatedMessage: false,
-            }),
-          ),
+        onSuccess: () => {
+          pendingRequest.current = undefined;
+          setText("");
+          setToolsOpen(false);
+          setReviewOpen(false);
+          setOpen(false);
+        },
+        onError: (cause) => {
+          if (isAxiosError(cause) && cause.response) pendingRequest.current = undefined;
+          setError(messageFor(cause));
+        },
       },
     );
   }
-  const busy =
-    editing || reviewBusy || sending || !!changingSources || snapshot.status === "generating";
-  const canGenerate =
-    !busy &&
-    (!research || (!!publicTopic.trim() && urls.trim().split(/\s+/).filter(Boolean).length <= 5)) &&
-    !!text.trim() &&
-    !files.isPending &&
-    !files.isError &&
-    !files.data?.some((file) => file.status === "mapping_required");
+  function takeControl() {
+    setError("");
+    send(
+      { commandId: crypto.randomUUID(), expectedRevision: revision, type: "stop" },
+      {
+        onSuccess: () => {
+          setOpen(false);
+          setReviewOpen(false);
+        },
+        onError: (cause) => {
+          setError(messageFor(cause));
+          setRetryingStop(true);
+          setOpen(true);
+        },
+      },
+    );
+  }
   async function reviewAction<Result>(action: () => Promise<Result>) {
     setError("");
     setReviewBusy(true);
     try {
       return await action();
     } catch (cause) {
-      setError(
-        getTranslatedApiErrorMessage(cause, t, t("liveCreator.failed"), {
-          allowUntranslatedMessage: false,
-        }),
-      );
+      setError(messageFor(cause));
       throw cause;
     } finally {
       setReviewBusy(false);
     }
   }
-  let statusLabel = "liveCreator.draftSaved";
-  if (editing) statusLabel = "liveCreator.draftSaving";
-  if (editFailed) statusLabel = "liveCreator.draftSaveFailed";
-  return (
-    <section
-      aria-label={t("liveCreator.open")}
-      className="shrink-0 max-h-[45dvh] space-y-3 overflow-y-auto border-y bg-white p-3 sm:px-5"
+  const showReview = () => {
+    setError("");
+    setToolsOpen(false);
+    setRetryingStop(false);
+    setReviewOpen(true);
+    setOpen(true);
+  };
+  const latestUser = [...snapshot.turns].reverse().find((turn) => turn.role === "user");
+  const generationError = (turn: LiveCreatorSnapshot["turns"][number]) =>
+    turn.role === "assistant" &&
+    ["creator_generation_failed", "creator_worker_interrupted"].includes(turn.text);
+  let status = t("liveCreator.draftSaved");
+  if (editing) status = t("liveCreator.draftSaving");
+  if (working) status = t("liveCreator.writing");
+  if (editFailed) status = t("liveCreator.draftSaveFailed");
+  const onOpenChange = (opened: boolean) => {
+    setOpen(opened);
+    if (!opened) setToolsOpen(false);
+    if (opened) setReviewOpen(false);
+  };
+  const showError = error || snapshot.status === "failed";
+  const notice = showError && (
+    <div
+      role="alert"
+      className="flex items-start gap-2 rounded-xl border border-error-200 bg-error-50 p-3 text-sm text-error-800"
     >
-      <p role="status" className="text-xs font-medium text-neutral-700">
-        {t(statusLabel)}
-      </p>
-      {latestTurn?.role === "assistant" && (
-        <p className="whitespace-pre-wrap text-sm" role="status">
-          {latestTurn.text}
-        </p>
-      )}
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (canGenerate) generate();
-        }}
-        className="flex items-end gap-2"
-      >
-        <Textarea
-          className="min-h-10"
-          rows={1}
-          aria-label={t("liveCreator.prompt")}
-          placeholder={t("liveCreator.prompt")}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-        />
-        <Button type="submit" disabled={!canGenerate}>
-          <Sparkles className="size-4" />
-          {t("liveCreator.generate")}
-        </Button>
-      </form>
-      <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
-        <CreatorSources snapshot={snapshot} disabled={busy} />
-        {domain === "competencies" && (
-          <details className="text-sm">
-            <summary className="cursor-pointer py-2">{t("liveCreator.research")}</summary>
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={research}
-                onChange={(event) => setResearch(event.target.checked)}
-              />
-              {t("liveCreator.research")}
-            </label>
-            {research && (
-              <div className="space-y-2">
-                <label>
-                  {t("liveCreator.publicTopic")}
-                  <Textarea
-                    rows={1}
-                    maxLength={1000}
-                    value={publicTopic}
-                    onChange={(event) => setPublicTopic(event.target.value)}
-                  />
-                </label>
-                <label>
-                  {t("liveCreator.urls")}
-                  <Textarea
-                    rows={2}
-                    value={urls}
-                    onChange={(event) => setUrls(event.target.value)}
-                  />
-                </label>
-              </div>
-            )}
-          </details>
+      <CircleAlert className="mt-0.5 size-4 shrink-0" />
+      <div>
+        <p>{error || t("liveCreator.workspace.turnFailed")}</p>
+        {!reviewOpen && (!retryingStop || working) && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="mt-1 h-7 gap-1 px-1 text-error-800"
+            disabled={
+              retryingStop
+                ? sending || editing
+                : busy || sourceBlocked || !(text.trim() || latestUser?.text)
+            }
+            onClick={
+              retryingStop ? takeControl : () => generate(text.trim() || latestUser?.text || "")
+            }
+          >
+            <RotateCcw className="size-3" />
+            {t("competencies.retry")}
+          </Button>
         )}
-        {!!snapshot.turns.length && (
-          <details className="text-sm">
-            <summary className="cursor-pointer py-2">{t("liveCreator.conversation")}</summary>
-            <ol className="space-y-2">
-              {snapshot.turns.map((turn) => (
-                <li key={turn.id} className="whitespace-pre-wrap rounded border p-2">
-                  <strong>
-                    {t(
-                      turn.role === "assistant"
-                        ? "navigationSideBar.aiAssistant"
-                        : "liveCreator.you",
-                    )}
-                  </strong>
-                  <p>{turn.text}</p>
-                </li>
-              ))}
-            </ol>
-          </details>
-        )}
-        {!!snapshot.items.length && (
-          <details className="text-sm">
-            <summary className="cursor-pointer py-2">
-              {t("liveCreator.review")} ({snapshot.items.length})
-            </summary>
+      </div>
+    </div>
+  );
+  const hasWork = snapshot.turns.length > 0 || snapshot.items.length > 0;
+  const renderComposer = (compact: boolean) => (
+    <CreatorComposer
+      compact={compact}
+      snapshot={snapshot}
+      text={text}
+      setText={setText}
+      onSubmit={() => generate(text)}
+      busy={busy}
+      sending={sending}
+      sourceBlocked={sourceBlocked}
+      status={status}
+      toolsOpen={toolsOpen}
+      setToolsOpen={setToolsOpen}
+      research={research}
+      setResearch={setResearch}
+    />
+  );
+  return (
+    <CreatorDrawer
+      title={title}
+      composer={renderComposer(true)}
+      status={status}
+      working={working}
+      canStop={!sending && !editing}
+      open={open}
+      count={snapshot.items.length}
+      onOpenChange={onOpenChange}
+      onReview={showReview}
+      onTakeControl={takeControl}
+    >
+      {reviewOpen ? (
+        <section
+          data-testid="live-creator-review"
+          className="mx-auto flex h-full max-w-3xl flex-col px-4 py-3 md:px-6"
+        >
+          <div className="mb-3 flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t("liveCreator.conversation")}
+              onClick={() => setReviewOpen(false)}
+            >
+              <ArrowLeft className="size-4" />
+            </Button>
+            <h2 className="text-xl font-semibold tracking-tight">{t("liveCreator.review")}</h2>
+          </div>
+          <div className="min-h-0 flex-1 space-y-3 overflow-auto pb-5">
+            {notice}
             <CreatorReview
+              key={revision}
               labelForVerifier={(id) =>
                 options.data?.people.find((person) => person.id === id)?.name ?? id
               }
-              key={revision}
               items={snapshot.items}
               pending={busy}
               preview={(operationIds) =>
@@ -217,27 +281,83 @@ function SessionControls({
               apply={(input) =>
                 reviewAction(async () => {
                   const result = await apply({ ...input, expectedRevision: revision });
-                  const destination =
+                  navigate(
                     domain === "competencies"
                       ? "/competencies?tab=setup&section=competencies"
-                      : "/admin/automations/" + (result.targetId ?? "");
-                  navigate(destination, { replace: true });
+                      : "/admin/automations/" + (result.targetId ?? ""),
+                    { replace: true },
+                  );
                 })
               }
             />
-          </details>
-        )}
-      </div>
-      {snapshot.status === "generating" && (
-        <p className="text-sm text-primary-700" role="status">
-          {t("liveCreator.writing")}
-        </p>
+          </div>
+        </section>
+      ) : (
+        <div
+          data-testid="live-creator-conversation"
+          className="flex h-full min-h-0 flex-col px-4 pb-3 pt-1 md:px-6"
+        >
+          <CourseGenerationInteraction
+            hasExistingContent={false}
+            hasWork={hasWork}
+            activity={null}
+            welcome={
+              <div className="pb-2 pt-5">
+                <div className="mb-3 inline-flex size-10 items-center justify-center rounded-xl bg-primary-50 text-primary-700">
+                  <Sparkles className="size-5" />
+                </div>
+                <h2 className="text-2xl font-semibold tracking-tight text-neutral-950">
+                  {t(`liveCreator.workspace.${domain}Welcome`)}
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-neutral-600">
+                  {t(`liveCreator.workspace.${domain}Hint`)}
+                </p>
+              </div>
+            }
+            history={
+              <div className="space-y-4 pt-3">
+                {snapshot.turns
+                  .filter(
+                    (turn) =>
+                      !(
+                        snapshot.status === "failed" &&
+                        generationError(turn) &&
+                        turn.id === snapshot.turns.at(-1)?.id
+                      ),
+                  )
+                  .map((turn) => (
+                    <ChatMessage
+                      key={turn.id}
+                      id={turn.id}
+                      role={turn.role}
+                      content={
+                        generationError(turn) ? t("liveCreator.workspace.turnFailed") : turn.text
+                      }
+                      aiName={title}
+                      userName={t("liveCreator.you")}
+                    />
+                  ))}
+                {working && <AuthoringPendingIndicator label={t("liveCreator.writing")} />} {notice}
+              </div>
+            }
+            review={
+              snapshot.items.length > 0 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-2 rounded-lg"
+                  onClick={showReview}
+                >
+                  <ListChecks className="size-4" />
+                  {t("liveCreator.review")} ({snapshot.items.length})
+                </Button>
+              )
+            }
+            activityAndQuestions={null}
+            composer={renderComposer(false)}
+          />
+        </div>
       )}
-      {(error || snapshot.status === "failed") && (
-        <p role="alert" className="text-sm text-error-700">
-          {error || t("liveCreator.failed")}
-        </p>
-      )}
-    </section>
+    </CreatorDrawer>
   );
 }

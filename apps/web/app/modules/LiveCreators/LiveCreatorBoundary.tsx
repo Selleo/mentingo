@@ -1,10 +1,12 @@
 import { useSearchParams } from "@remix-run/react";
 import { isAxiosError } from "axios";
+import { LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { useCreatorCommand } from "~/api/mutations/liveCreators/useCreatorCommand";
 import { useCreatorSession } from "~/api/queries/liveCreators/useCreatorSession";
 import { useCurrentUser } from "~/api/queries/useCurrentUser";
+import { getTranslatedApiErrorMessage } from "~/api/utils/getTranslatedApiErrorMessage";
 import { Button } from "~/components/ui/button";
 
 import { CreatorSessionProvider } from "./CreatorSessionProvider";
@@ -43,15 +45,40 @@ function ConnectedSession({
   const { mutateAsync: send } = useCreatorCommand(domain, id);
   const denied =
     isAxiosError(query.error) && [401, 403, 404].includes(query.error.response?.status ?? 0);
-  if (!query.data || denied || query.data.actorId !== user.data?.id)
+  const actorMismatch = !!query.data && !user.isPending && query.data.actorId !== user.data?.id;
+  if (!query.data || denied || actorMismatch || !user.data) {
+    const unavailable = denied || actorMismatch;
+    const failure = query.error ?? user.error;
+    let message = t("automations.loading");
+    if (failure)
+      message = getTranslatedApiErrorMessage(failure, t, t("liveCreator.failed"), {
+        allowUntranslatedMessage: false,
+      });
+    if (unavailable) message = t("creator.sessionNotFound");
     return (
-      <div className="space-y-2 p-4" role="status">
-        {t(query.isError ? "liveCreator.failed" : "automations.loading")}
-        {query.isError && (
-          <Button onClick={() => void query.refetch()}>{t("competencies.retry")}</Button>
+      <div
+        role="status"
+        className="mx-auto flex min-h-32 max-w-3xl items-center justify-center gap-3 px-4 text-sm text-neutral-600"
+      >
+        {!failure && !unavailable && (
+          <LoaderCircle aria-hidden="true" className="size-4 motion-safe:animate-spin" />
+        )}
+        {message}
+        {failure && !unavailable && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              void query.refetch();
+              void user.refetch();
+            }}
+          >
+            {t("competencies.retry")}
+          </Button>
         )}
       </div>
     );
+  }
   return (
     <CreatorSessionProvider
       snapshot={query.data}

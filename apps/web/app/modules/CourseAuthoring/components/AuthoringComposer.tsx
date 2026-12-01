@@ -74,6 +74,9 @@ const VoiceRecordingPanel = ({ phase, level }: { phase: VoicePhase; level: numbe
 };
 
 type Props = {
+  compact?: boolean;
+  copy?: { label: string; placeholders: string[]; send: string };
+  testIds?: { input: string; submit: string };
   instruction: string;
   disabled?: boolean;
   isSubmitting?: boolean;
@@ -92,6 +95,9 @@ type Props = {
 /** Renders the instruction field, examples, and send affordance without owning request state. */
 export const AuthoringComposer = ({
   instruction,
+  compact = false,
+  copy,
+  testIds,
   disabled,
   isSubmitting,
   sendBlocked = false,
@@ -138,7 +144,7 @@ export const AuthoringComposer = ({
     textarea.style.height = `${Math.min(textarea.scrollHeight, maxHeight)}px`;
     textarea.style.overflowY = textarea.scrollHeight > maxHeight ? "auto" : "hidden";
   }, [instruction, isVoiceMode]);
-  const placeholders = useMemo(
+  const coursePlaceholders = useMemo(
     () => [
       t("courseAuthoring.composer.exampleOne"),
       t("courseAuthoring.composer.exampleTwo"),
@@ -146,6 +152,7 @@ export const AuthoringComposer = ({
     ],
     [t],
   );
+  const placeholders = copy?.placeholders ?? coursePlaceholders;
   const currentPlaceholder = placeholders[placeholderIndex] ?? placeholders[0] ?? "";
 
   useEffect(() => {
@@ -177,7 +184,10 @@ export const AuthoringComposer = ({
       onClick: () => onStopGeneration?.(),
       label: t("courseAuthoring.conversation.stop"),
     }))
-    .otherwise(() => ({ onClick: submit, label: t("courseAuthoring.composer.send") }));
+    .otherwise(() => ({
+      onClick: submit,
+      label: copy?.send ?? t("courseAuthoring.composer.send"),
+    }));
   const voicePhase = isRecording ? VOICE_PHASE.LISTENING : VOICE_PHASE.TRANSCRIBING;
   const modeTransition = {
     initial: shouldReduceMotion ? false : { opacity: 0, y: 6 },
@@ -188,14 +198,17 @@ export const AuthoringComposer = ({
 
   return (
     <form
-      className="rounded-2xl border border-neutral-200 bg-white px-3 py-3 shadow-md"
+      className={cn(
+        "rounded-2xl border border-neutral-200 bg-white px-3 py-3 shadow-md",
+        compact && "mt-1 rounded-xl border-0 bg-neutral-50 px-1.5 py-1 shadow-none",
+      )}
       onSubmit={(event) => {
         event.preventDefault();
         submit();
       }}
     >
       <label htmlFor={`authoring-instruction-${inputId}`} className="sr-only">
-        {t("courseAuthoring.composer.label")}
+        {copy?.label ?? t("courseAuthoring.composer.label")}
       </label>
       {attachments}
       <div className="grid grid-cols-[2rem_minmax(0,1fr)_auto_2rem_2rem] items-end gap-2">
@@ -225,14 +238,14 @@ export const AuthoringComposer = ({
           >
             <Textarea
               ref={textareaRef}
-              data-testid={COURSE_AUTHORING_HANDLES.BRIEF_INPUT}
+              data-testid={testIds?.input ?? COURSE_AUTHORING_HANDLES.BRIEF_INPUT}
               id={`authoring-instruction-${inputId}`}
               value={instruction}
               disabled={disabled || isSubmitting || voiceBusy}
               tabIndex={isVoiceMode ? -1 : undefined}
               maxLength={20_000}
               rows={1}
-              placeholder=""
+              placeholder={compact ? currentPlaceholder : ""}
               className="relative z-10 min-h-8 resize-none border-0 bg-transparent px-0 py-1 text-sm leading-6 shadow-none focus-visible:ring-0"
               onChange={(event) => onInstructionChange(event.target.value)}
               onFocus={() => setIsFocused(true)}
@@ -255,7 +268,7 @@ export const AuthoringComposer = ({
                 }
               }}
             />
-            {!instruction.trim() && (
+            {!compact && !instruction.trim() && (
               <div className="pointer-events-none absolute inset-0 overflow-hidden py-1">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span
@@ -326,7 +339,7 @@ export const AuthoringComposer = ({
           )}
         </div>
         <Button
-          data-testid={COURSE_AUTHORING_HANDLES.BRIEF_SUBMIT_BUTTON}
+          data-testid={testIds?.submit ?? COURSE_AUTHORING_HANDLES.BRIEF_SUBMIT_BUTTON}
           type="button"
           size="icon"
           variant="default"

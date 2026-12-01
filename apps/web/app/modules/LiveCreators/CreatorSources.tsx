@@ -3,19 +3,22 @@ import { Paperclip, X } from "lucide-react";
 import { useRef, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useChangeCreatorSource } from "~/api/mutations/liveCreators/useChangeCreatorSource";
 import { useCreatorSources } from "~/api/queries/liveCreators/useCreatorSources";
+import { getTranslatedApiErrorMessage } from "~/api/utils/getTranslatedApiErrorMessage";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 
 import type { LiveCreatorSnapshot } from "./liveCreator.types";
+import type { useChangeCreatorSource } from "~/api/mutations/liveCreators/useChangeCreatorSource";
 
 export function CreatorSources({
   snapshot,
   disabled,
+  mutation,
 }: {
   snapshot: LiveCreatorSnapshot;
   disabled: boolean;
+  mutation: ReturnType<typeof useChangeCreatorSource>;
 }) {
   const { t } = useTranslation();
   const files = useCreatorSources(snapshot);
@@ -27,7 +30,7 @@ export function CreatorSources({
   }, [location.key, location.state]);
   const fileInput = useRef<HTMLInputElement>(null);
   const [mapping, setMapping] = useState<Record<string, string>>({});
-  const { mutate, isPending, isError } = useChangeCreatorSource(snapshot);
+  const { mutate, isPending, error, variables } = mutation;
   return (
     <div className="space-y-2">
       <input
@@ -42,6 +45,7 @@ export function CreatorSources({
       />
       <Button
         size="sm"
+        type="button"
         ref={sourceButton}
         variant="ghost"
         disabled={disabled || isPending}
@@ -89,7 +93,30 @@ export function CreatorSources({
           )}
         </div>
       ))}
-      {(isError || files.isError) && <p role="alert">{t("liveCreator.failed")}</p>}
+      {(error || files.isError) && (
+        <div role="alert" className="space-y-2 text-sm text-error-700">
+          <p>
+            {getTranslatedApiErrorMessage(
+              error ?? files.error,
+              t,
+              t("liveCreator.workspace.sourcesFailed"),
+              { allowUntranslatedMessage: false },
+            )}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={disabled || isPending}
+            onClick={() => {
+              if (error && variables) mutate(variables);
+              else void files.refetch();
+            }}
+          >
+            {t("competencies.retry")}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
