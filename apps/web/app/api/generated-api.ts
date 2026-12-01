@@ -2824,10 +2824,13 @@ export interface GetBetaCourseByIdResponse {
             scaleAnswer?: number | null;
             /** @default "en" */
             language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+            feedback?: string | null;
           }[];
           /** @default "en" */
           language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
           scoringMode?: "all_or_nothing" | "partial";
+          correctFeedback?: string | null;
+          incorrectFeedback?: string | null;
         }[];
         aiMentor?: {
           /** @format uuid */
@@ -3582,10 +3585,13 @@ export type BetaCreateChapterBody = {
         scaleAnswer?: number | null;
         /** @default "en" */
         language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+        feedback?: string | null;
       }[];
       /** @default "en" */
       language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
       scoringMode?: "all_or_nothing" | "partial";
+      correctFeedback?: string | null;
+      incorrectFeedback?: string | null;
     }[];
     aiMentor?: {
       /** @format uuid */
@@ -3668,10 +3674,13 @@ export type UpdateChapterBody = ({
         scaleAnswer?: number | null;
         /** @default "en" */
         language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+        feedback?: string | null;
       }[];
       /** @default "en" */
       language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
       scoringMode?: "all_or_nothing" | "partial";
+      correctFeedback?: string | null;
+      incorrectFeedback?: string | null;
     }[];
     aiMentor?: {
       /** @format uuid */
@@ -3800,10 +3809,13 @@ export interface GetLessonByIdResponse {
           /** @format uuid */
           questionId?: string;
           matchedWord?: string | null;
+          feedback?: string | null;
         }[];
         /** @default "en" */
         language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
         scoringMode?: "all_or_nothing" | "partial";
+        correctFeedback?: string | null;
+        incorrectFeedback?: string | null;
         passQuestion: boolean | null;
         reviewerFeedback?: {
           awardedPoints: number;
@@ -3811,6 +3823,7 @@ export interface GetLessonByIdResponse {
           comment: string;
         };
         matchingTargets?: string[];
+        answerFeedback?: string | null;
       }[];
       questionCount: number;
       correctAnswerCount: number | null;
@@ -4044,10 +4057,13 @@ export type BetaCreateLessonBody = {
       scaleAnswer?: number | null;
       /** @default "en" */
       language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      feedback?: string | null;
     }[];
     /** @default "en" */
     language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
     scoringMode?: "all_or_nothing" | "partial";
+    correctFeedback?: string | null;
+    incorrectFeedback?: string | null;
   }[];
   aiMentor?: {
     /** @format uuid */
@@ -4236,10 +4252,13 @@ export type BetaCreateAiMentorLessonBody = {
       scaleAnswer?: number | null;
       /** @default "en" */
       language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      feedback?: string | null;
     }[];
     /** @default "en" */
     language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
     scoringMode?: "all_or_nothing" | "partial";
+    correctFeedback?: string | null;
+    incorrectFeedback?: string | null;
   }[];
   liveTrainingId?: string | null;
   updatedAt?: string;
@@ -4369,10 +4388,13 @@ export type BetaUpdateAiMentorLessonBody = ({
       scaleAnswer?: number | null;
       /** @default "en" */
       language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      feedback?: string | null;
     }[];
     /** @default "en" */
     language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
     scoringMode?: "all_or_nothing" | "partial";
+    correctFeedback?: string | null;
+    incorrectFeedback?: string | null;
   }[];
   liveTrainingId?: string | null;
   updatedAt?: string;
@@ -4456,10 +4478,13 @@ export type BetaCreateQuizLessonBody = {
       scaleAnswer?: number | null;
       /** @default "en" */
       language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      feedback?: string | null;
     }[];
     /** @default "en" */
     language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
     scoringMode?: "all_or_nothing" | "partial";
+    correctFeedback?: string | null;
+    incorrectFeedback?: string | null;
   }[];
 } & {
   /** @format uuid */
@@ -4539,10 +4564,13 @@ export type BetaUpdateQuizLessonBody = ({
       scaleAnswer?: number | null;
       /** @default "en" */
       language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      feedback?: string | null;
     }[];
     /** @default "en" */
     language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
     scoringMode?: "all_or_nothing" | "partial";
+    correctFeedback?: string | null;
+    incorrectFeedback?: string | null;
   }[];
 } & {
   /** @format uuid */
@@ -4601,10 +4629,13 @@ export type BetaUpdateLessonBody = ({
       scaleAnswer?: number | null;
       /** @default "en" */
       language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      feedback?: string | null;
     }[];
     /** @default "en" */
     language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
     scoringMode?: "all_or_nothing" | "partial";
+    correctFeedback?: string | null;
+    incorrectFeedback?: string | null;
   }[];
   aiMentor?: {
     /** @format uuid */

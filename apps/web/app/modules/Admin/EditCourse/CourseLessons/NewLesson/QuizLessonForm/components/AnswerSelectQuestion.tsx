@@ -13,8 +13,12 @@ import DeleteConfirmationModal from "~/modules/Admin/components/DeleteConfirmati
 import { DeleteContentType } from "~/modules/Admin/EditCourse/EditCourse.types";
 
 import { QUIZ_LESSON_FORM_HANDLES } from "../../../../../../../../e2e/data/curriculum/handles";
+import { useOptionFeedbackVisibility } from "../hooks/useOptionFeedbackVisibility";
 import { QuestionType } from "../QuizLessonForm.types";
 import { findBaseLanguageOption } from "../quizTranslationPlaceholders";
+
+import OptionFeedbackInput from "./OptionFeedbackInput";
+import OptionFeedbackToggle from "./OptionFeedbackToggle";
 
 import type { Question, QuestionOption } from "../QuizLessonForm.types";
 import type { QuizLessonFormValues } from "../validators/quizLessonFormSchema";
@@ -37,6 +41,8 @@ const AnswerSelectQuestion = ({
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const questionType = form.getValues(`questions.${questionIndex}.type`);
   const watchedOptions = form.watch(`questions.${questionIndex}.options`);
+  const { isOptionFeedbackOpen, toggleOptionFeedback } =
+    useOptionFeedbackVisibility(watchedOptions);
   const errors = form.formState.errors;
 
   const handleAddOption = useCallback(() => {
@@ -149,8 +155,8 @@ const AnswerSelectQuestion = ({
 
                   return (
                     <SortableList.Item id={item.sortableId}>
-                      <div className="mt-2">
-                        <div className="flex items-center space-x-2 rounded-xl border border-neutral-200 p-2 pr-3">
+                      <div className="mt-2 rounded-xl border border-neutral-200 p-2 pr-3">
+                        <div className="flex items-center space-x-2">
                           {!isStructureLocked && (
                             <SortableList.DragHandle>
                               <Icon name="DragAndDropIcon" className="ml-4 mr-3 cursor-move" />
@@ -211,6 +217,13 @@ const AnswerSelectQuestion = ({
                             >
                               {t("adminCourseView.curriculum.lesson.other.correct")}
                             </Label>
+                            <OptionFeedbackToggle
+                              questionIndex={questionIndex}
+                              optionIndex={index}
+                              isOpen={isOptionFeedbackOpen(item)}
+                              hasFeedback={Boolean(item.feedback)}
+                              onToggle={() => toggleOptionFeedback(item)}
+                            />
                             <TooltipProvider delayDuration={0}>
                               <Tooltip>
                                 {!isStructureLocked && (
@@ -235,6 +248,15 @@ const AnswerSelectQuestion = ({
                             </TooltipProvider>
                           </div>
                         </div>
+                        {isOptionFeedbackOpen(item) && (
+                          <OptionFeedbackInput
+                            form={form}
+                            questionIndex={questionIndex}
+                            optionIndex={index}
+                            option={item}
+                            baseLanguageOption={baseLanguageOption}
+                          />
+                        )}
                       </div>
                       {optionError && (
                         <p className="ml-16 mt-1 text-sm text-red-500">{optionError}</p>

@@ -104,6 +104,14 @@ export class QuizAuthoringRepository {
           assessmentQuestions.description,
           language,
         ),
+        correctFeedback: this.localizationService.getFieldByLanguage(
+          assessmentQuestions.correctFeedback,
+          language,
+        ),
+        incorrectFeedback: this.localizationService.getFieldByLanguage(
+          assessmentQuestions.incorrectFeedback,
+          language,
+        ),
       })
       .from(assessmentQuestions)
       .where(eq(assessmentQuestions.assessmentId, assessmentId))
@@ -469,6 +477,14 @@ export class QuizAuthoringRepository {
         title: buildJsonbField(language, sanitizeQuizQuestionTitle(question.title)),
         description:
           question.description == null ? null : buildJsonbField(language, question.description),
+        correctFeedback:
+          question.correctFeedback == null
+            ? null
+            : buildJsonbField(language, question.correctFeedback),
+        incorrectFeedback:
+          question.incorrectFeedback == null
+            ? null
+            : buildJsonbField(language, question.incorrectFeedback),
       })),
     );
   }
@@ -542,8 +558,31 @@ export class QuizAuthoringRepository {
                 true,
                 true,
               ),
+        correctFeedback: this.buildLocalizedFeedbackUpdate(
+          assessmentQuestions.correctFeedback,
+          language,
+          question.correctFeedback,
+        ),
+        incorrectFeedback: this.buildLocalizedFeedbackUpdate(
+          assessmentQuestions.incorrectFeedback,
+          language,
+          question.incorrectFeedback,
+        ),
       })
       .where(eq(assessmentQuestions.id, question.id));
+  }
+
+  private buildLocalizedFeedbackUpdate(
+    column:
+      | typeof assessmentQuestions.correctFeedback
+      | typeof assessmentQuestions.incorrectFeedback,
+    language: SupportedLanguages,
+    feedback: string | null | undefined,
+  ) {
+    if (feedback === undefined) return undefined;
+    if (feedback === null) return deleteJsonbField(column, language);
+
+    return setJsonbField(column, language, feedback, true, true);
   }
 
   async deleteChoiceOptions(questionIds: UUIDType[], ids: UUIDType[], trx: DatabasePg) {

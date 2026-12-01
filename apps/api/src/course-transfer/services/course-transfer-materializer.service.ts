@@ -989,6 +989,8 @@ export class CourseTransferMaterializerService {
               gradingMode: sourceQuestion.gradingMode,
               scoringMode: sourceQuestion.scoringMode,
               solutionExplanation: toNullableJsonbBuildObject(sourceQuestion.solutionExplanation),
+              correctFeedback: toNullableJsonbBuildObject(sourceQuestion.correctFeedback),
+              incorrectFeedback: toNullableJsonbBuildObject(sourceQuestion.incorrectFeedback),
               photoS3Key: getCopiedInternalReference(
                 params.resourceCollection,
                 COURSE_TRANSFER_RESOURCE_GROUPS.QUESTIONS,
@@ -1014,6 +1016,8 @@ export class CourseTransferMaterializerService {
         gradingMode: sourceQuestion.gradingMode,
         scoringMode: sourceQuestion.scoringMode,
         solutionExplanation: toNullableJsonbBuildObject(sourceQuestion.solutionExplanation),
+        correctFeedback: toNullableJsonbBuildObject(sourceQuestion.correctFeedback),
+        incorrectFeedback: toNullableJsonbBuildObject(sourceQuestion.incorrectFeedback),
         photoS3Key: getCopiedInternalReference(
           params.resourceCollection,
           COURSE_TRANSFER_RESOURCE_GROUPS.QUESTIONS,
@@ -1060,6 +1064,8 @@ export class CourseTransferMaterializerService {
           description: toNullableJsonbBuildObject(sourceQuestion.description),
           title: toJsonbBuildObject(sourceQuestion.title),
           solutionExplanation: toNullableJsonbBuildObject(sourceQuestion.solutionExplanation),
+          correctFeedback: toNullableJsonbBuildObject(sourceQuestion.correctFeedback),
+          incorrectFeedback: toNullableJsonbBuildObject(sourceQuestion.incorrectFeedback),
           photoS3Key: getCopiedInternalReference(
             params.resourceCollection,
             COURSE_TRANSFER_RESOURCE_GROUPS.QUESTIONS,
@@ -1187,6 +1193,7 @@ export class CourseTransferMaterializerService {
       displayOrder: sourceOption.displayOrder,
       matchedWord: toNullableJsonbBuildObject(sourceOption.matchedWord),
       scaleAnswer: sourceOption.scaleAnswer,
+      feedback: sourceOption.feedback,
     };
 
     if (!targetOptionId) return this.courseTransferGraphRepository.createTargetOption(values);

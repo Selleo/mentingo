@@ -3339,7 +3339,8 @@
           "feedbackMode": "Détermine ce que voient les apprenants après l'envoi : le score et les messages, le score seul ou rien.",
           "feedbackRanges": "Plages de score ordonnées affichées aux apprenants. Elles doivent couvrir 0-100 % sans trou ni chevauchement.",
           "questionOrderRandom": "Chaque tentative affiche les questions dans un nouvel ordre aléatoire. L'ordre reste le même après un rechargement et dans l'affichage du résultat.",
-          "answerOptionOrderRandom": "Chaque tentative affiche les options des questions à choix et vrai/faux dans un nouvel ordre aléatoire."
+          "answerOptionOrderRandom": "Chaque tentative affiche les options des questions à choix et vrai/faux dans un nouvel ordre aléatoire.",
+          "answerFeedback": "Les apprenants le voient une fois leur réponse notée, si le quiz affiche le score et les messages."
         },
         "validation": {
           "optionTextRequired": "Le texte de l'option est requis",
@@ -3375,7 +3376,8 @@
           "feedbackRangeBoundsReversed": "Le début d'une plage ne peut pas être supérieur à sa fin.",
           "feedbackRangesMustStartAtZero": "Les plages doivent commencer à 0 %.",
           "feedbackRangesMustEndAtHundred": "Les plages doivent se terminer à 100 %.",
-          "feedbackRangesGapOrOverlap": "Les plages doivent couvrir 0-100 % sans trou ni chevauchement."
+          "feedbackRangesGapOrOverlap": "Les plages doivent couvrir 0-100 % sans trou ni chevauchement.",
+          "optionFeedbackMaxLength": "Le commentaire peut contenir au maximum {{max}} caractères"
         },
         "toast": {
           "lessonDisplayOrderUpdatedSuccessfully": "L'ordre d'affichage des leçons a été mis à jour avec succès",
@@ -3451,7 +3453,10 @@
           "customTTSReference": "Référence TTS personnalisée",
           "includeFiles_one": "Joignez jusqu'à 1 fichier inférieur à {{maxSize}} à utiliser comme contexte dans les leçons.",
           "includeFiles_other": "Joignez jusqu'à {{ count }} fichiers inférieurs à {{maxSize}} à utiliser comme contexte dans les leçons.",
-          "matchingScoring": "Notation"
+          "matchingScoring": "Notation",
+          "answerFeedback": "Commentaire sur la réponse",
+          "correctFeedback": "Quand la réponse est correcte",
+          "incorrectFeedback": "Quand la réponse est incorrecte"
         },
         "placeholder": {
           "title": "Donnez le titre de la leçon...",
@@ -3468,7 +3473,8 @@
           "taskDescription": "Décrivez la tâche que le participant doit accomplir...",
           "passThreshold": "par exemple, 70 %",
           "customTTSReference": "Entrez l'ID de référence TTS personnalisé...",
-          "aiMentorTypes": "Mentor"
+          "aiMentorTypes": "Mentor",
+          "optionFeedback": "Affiché quand un apprenant choisit cette réponse"
         },
         "aiJudge": {
           "cardTitle": "Conditions de réalisation",
@@ -3846,7 +3852,8 @@
           "taskDescriptionTooltip": "Décrivez brièvement ce que le participant doit accomplir pendant la conversation avec l'AI Mentor.",
           "matchingScoringAllOrNothing": "Toutes les paires doivent être correctes",
           "matchingScoringPartial": "Points pour chaque paire correcte",
-          "requiresReview": "Notée par le correcteur"
+          "requiresReview": "Notée par le correcteur",
+          "optionFeedback": "Commentaire sur cette réponse"
         }
       }
     },

@@ -342,9 +342,12 @@ export class QuizRuntimeService {
           )
         : null;
 
+    const isAnswerFullyCorrect =
+      Number(questionAnswer?.awardedPoints ?? 0) >= Number(question.maximumPoints);
+
     const deliveryOptions = [
-      ...question.options.map((option) =>
-        this.mapDeliveryOption(
+      ...question.options.map((option) => ({
+        ...this.mapDeliveryOption(
           question.id,
           option.id,
           option.label,
@@ -354,7 +357,9 @@ export class QuizRuntimeService {
           choiceSelections.has(option.id),
           option.isCorrect,
         ),
-      ),
+        feedback:
+          showsCorrectness && choiceSelections.has(option.id) ? (option.feedback ?? null) : null,
+      })),
       ...question.trueFalseStatements.map((statement) =>
         this.mapDeliveryOption(
           question.id,
@@ -462,8 +467,9 @@ export class QuizRuntimeService {
       photoS3Key: question.photoS3Key,
       requiresReview,
       options: deliveryOptions,
-      passQuestion: showsCorrectness
-        ? Number(questionAnswer?.awardedPoints ?? 0) >= Number(question.maximumPoints)
+      passQuestion: showsCorrectness ? isAnswerFullyCorrect : null,
+      answerFeedback: showsCorrectness
+        ? this.selectAnswerFeedback(question, isAnswerFullyCorrect)
         : null,
       reviewerFeedback:
         requiresReview && showsCorrectness && questionAnswer
@@ -480,6 +486,16 @@ export class QuizRuntimeService {
         ? { matchingTargets: this.shuffleMatchingTargets(question) }
         : {}),
     };
+  }
+
+  private selectAnswerFeedback(
+    question: QuizAuthoringLocalizedQuestion,
+    isAnswerFullyCorrect: boolean,
+  ) {
+    return match(isAnswerFullyCorrect)
+      .with(true, () => question.correctFeedback)
+      .with(false, () => question.incorrectFeedback)
+      .exhaustive();
   }
 
   // Deterministic per question and match text, so refetches keep the order; independent of pair order.

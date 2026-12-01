@@ -85,6 +85,12 @@ export type AssessmentAnswerGradingStatus =
 
 export const QUIZ_GRADING_COMMENT_MAX_LENGTH = 5000;
 
+/** Author-written feedback learners see after grading: rich text per question, plain text per option. */
+export const QUIZ_ANSWER_FEEDBACK_MAX_LENGTH = {
+  QUESTION: 5000,
+  OPTION: 1000,
+} as const;
+
 /** How a reviewer grades an open answer. Pass awards the question's full points, fail awards 0. */
 export const QUIZ_REVIEW_GRADING_METHODS = {
   PASS_FAIL: "pass_fail",

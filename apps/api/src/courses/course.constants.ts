@@ -9,6 +9,7 @@ export const COURSE_TRANSLATION_STORAGE_TYPES = {
 
 export const QUIZ_TRANSLATION_TARGET_TYPES = {
   CHOICE_OPTION: "choice_option",
+  CHOICE_OPTION_FEEDBACK: "choice_option_feedback",
   TRUE_FALSE_STATEMENT: "true_false_statement",
   DRAG_AND_DROP_OPTION: "drag_and_drop_option",
   BLANK_ANSWER_SET: "blank_answer_set",

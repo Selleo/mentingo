@@ -28,6 +28,7 @@ export type QuestionOption = {
   displayOrder: number;
   matchedWord?: string;
   scaleAnswer?: number;
+  feedback?: string;
 };
 
 export type Question = {
@@ -42,6 +43,8 @@ export type Question = {
   title: string;
   options?: QuestionOption[];
   scoringMode?: AssessmentScoringMode;
+  correctFeedback?: string;
+  incorrectFeedback?: string;
 };
 
 export enum QuestionType {

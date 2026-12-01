@@ -442,10 +442,12 @@ export class LessonService {
           passQuestion: typeof question.passQuestion === "boolean" ? false : question.passQuestion,
           solutionExplanation: null,
           reviewerFeedback: undefined,
+          answerFeedback: null,
           options: question.options?.map((option) => ({
             ...option,
             isCorrect: typeof option.isCorrect === "boolean" ? false : option.isCorrect,
             matchedWord: null,
+            feedback: null,
           })),
         }))
       : questionListWithUrls;

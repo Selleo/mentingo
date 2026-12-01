@@ -3345,7 +3345,8 @@
           "feedbackMode": "Legt fest, was Lernende nach dem Absenden sehen: Ergebnis und Nachrichten, nur das Ergebnis oder nichts.",
           "feedbackRanges": "Geordnete Ergebnisbereiche, die Lernenden angezeigt werden. Bereiche müssen 0-100% lückenlos und ohne Überschneidung abdecken.",
           "questionOrderRandom": "Jeder Versuch zeigt die Fragen in einer neuen zufälligen Reihenfolge. Beim Neuladen und in der Ergebnisansicht bleibt die Reihenfolge gleich.",
-          "answerOptionOrderRandom": "Jeder Versuch zeigt die Optionen von Auswahl- und Richtig/Falsch-Fragen in einer neuen zufälligen Reihenfolge."
+          "answerOptionOrderRandom": "Jeder Versuch zeigt die Optionen von Auswahl- und Richtig/Falsch-Fragen in einer neuen zufälligen Reihenfolge.",
+          "answerFeedback": "Lernende sehen dies, nachdem ihre Antwort bewertet wurde, wenn das Quiz Punktzahl und Nachrichten anzeigt."
         },
         "validation": {
           "optionTextRequired": "Optionstext ist erforderlich",
@@ -3381,7 +3382,8 @@
           "feedbackRangeBoundsReversed": "Der Beginn eines Bereichs darf nicht größer als sein Ende sein.",
           "feedbackRangesMustStartAtZero": "Bereiche müssen bei 0% beginnen.",
           "feedbackRangesMustEndAtHundred": "Bereiche müssen bei 100% enden.",
-          "feedbackRangesGapOrOverlap": "Bereiche müssen 0-100% lückenlos und ohne Überschneidung abdecken."
+          "feedbackRangesGapOrOverlap": "Bereiche müssen 0-100% lückenlos und ohne Überschneidung abdecken.",
+          "optionFeedbackMaxLength": "Das Feedback darf höchstens {{max}} Zeichen haben"
         },
         "toast": {
           "lessonDisplayOrderUpdatedSuccessfully": "Die Anzeigereihenfolge der Lektionen wurde erfolgreich aktualisiert",
@@ -3457,7 +3459,10 @@
           "customTTSReference": "Benutzerdefinierte TTS-Referenz",
           "includeFiles_one": "Hängen Sie bis zu 1 Datei mit weniger als {{maxSize}} an, um sie als Kontext im Unterricht zu verwenden",
           "includeFiles_other": "Hängen Sie bis zu {{ count }} Dateien mit weniger als {{maxSize}} an, um sie als Kontext in Lektionen zu verwenden",
-          "matchingScoring": "Bewertung"
+          "matchingScoring": "Bewertung",
+          "answerFeedback": "Feedback zur Antwort",
+          "correctFeedback": "Wenn die Antwort richtig ist",
+          "incorrectFeedback": "Wenn die Antwort falsch ist"
         },
         "placeholder": {
           "title": "Unterrichtstitel angeben...",
@@ -3474,7 +3479,8 @@
           "taskDescription": "Beschreiben Sie die Aufgabe, die der Teilnehmer erledigen muss ...",
           "passThreshold": "z. B. 70 %",
           "customTTSReference": "Geben Sie die benutzerdefinierte TTS-Referenz-ID ein...",
-          "aiMentorTypes": "Mentor"
+          "aiMentorTypes": "Mentor",
+          "optionFeedback": "Wird angezeigt, wenn Lernende diese Antwort wählen"
         },
         "aiMentorConfiguration": {
           "cardTitle": "Verhalten des KI-Mentors",
@@ -4084,7 +4090,8 @@
           "taskDescriptionTooltip": "Beschreiben Sie kurz, was der Teilnehmer während des Gesprächs mit dem KI-Mentor tun soll.",
           "matchingScoringAllOrNothing": "Alle Paare müssen richtig sein",
           "matchingScoringPartial": "Punkte für jedes richtige Paar",
-          "requiresReview": "Vom Prüfer bewertet"
+          "requiresReview": "Vom Prüfer bewertet",
+          "optionFeedback": "Feedback zu dieser Antwort"
         }
       }
     },

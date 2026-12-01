@@ -6,6 +6,8 @@ export const LEARNING_HANDLES = {
   NEXT_LESSON_BUTTON: "learning-next-lesson-button",
   QUIZ_FORM: "learning-quiz-form",
   quizOption: (optionId: string) => `learning-quiz-option-${optionId}`,
+  quizOptionFeedback: (optionId: string) => `learning-quiz-option-feedback-${optionId}`,
+  questionAnswerFeedback: (questionId: string) => `learning-question-answer-feedback-${questionId}`,
   trueOrFalseOption: (optionId: string, value: "true" | "false") =>
     `learning-quiz-true-or-false-${optionId}-${value}`,
   /** Text blanks are numbered from 1 within their question. */

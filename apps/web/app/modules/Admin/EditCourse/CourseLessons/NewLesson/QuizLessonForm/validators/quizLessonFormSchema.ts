@@ -3,6 +3,7 @@ import {
   ASSESSMENT_ORDER_MODES,
   ASSESSMENT_SCORING_MODES,
   ASSESSMENT_TIME_LIMIT_MINUTES,
+  QUIZ_ANSWER_FEEDBACK_MAX_LENGTH,
 } from "@repo/shared";
 import { z } from "zod";
 
@@ -78,6 +79,8 @@ export const quizLessonFormSchema = (
             .min(2, t("adminCourseView.curriculum.lesson.validation.titleMinLength"))
             .max(250, t("adminCourseView.curriculum.lesson.validation.titleMaxLength")),
           scoringMode: z.optional(z.nativeEnum(ASSESSMENT_SCORING_MODES)),
+          correctFeedback: z.optional(z.string().max(QUIZ_ANSWER_FEEDBACK_MAX_LENGTH.QUESTION)),
+          incorrectFeedback: z.optional(z.string().max(QUIZ_ANSWER_FEEDBACK_MAX_LENGTH.QUESTION)),
           options: z
             .array(
               z.object({
@@ -91,6 +94,14 @@ export const quizLessonFormSchema = (
                 displayOrder: z.number(),
                 matchedWord: z.optional(z.string()),
                 scaleAnswer: z.optional(z.number()),
+                feedback: z.optional(
+                  z.string().max(
+                    QUIZ_ANSWER_FEEDBACK_MAX_LENGTH.OPTION,
+                    t("adminCourseView.curriculum.lesson.validation.optionFeedbackMaxLength", {
+                      max: QUIZ_ANSWER_FEEDBACK_MAX_LENGTH.OPTION,
+                    }),
+                  ),
+                ),
               }),
             )
             .optional(),

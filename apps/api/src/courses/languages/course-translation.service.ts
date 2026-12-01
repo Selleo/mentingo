@@ -310,6 +310,29 @@ export class CourseTranslationService {
       );
     }
 
+    for (const question of snapshot.questions) {
+      const feedbackTranslations = [
+        {
+          field: assessmentQuestions.correctFeedback,
+          baseFeedback: question.baseCorrectFeedback,
+          translatedFeedback: question.translatedCorrectFeedback,
+        },
+        {
+          field: assessmentQuestions.incorrectFeedback,
+          baseFeedback: question.baseIncorrectFeedback,
+          translatedFeedback: question.translatedIncorrectFeedback,
+        },
+      ];
+
+      for (const { field, baseFeedback, translatedFeedback } of feedbackTranslations) {
+        if (translatedFeedback?.length || !baseFeedback?.length) continue;
+        addTranslation(
+          { id: question.id, base: baseFeedback, field, idColumn: assessmentQuestions.id },
+          question.id,
+        );
+      }
+    }
+
     const translatedChoiceKeys = new Set(
       snapshot.choiceOptions
         .filter((option) => option.language === language && option.label.length)
@@ -328,6 +351,33 @@ export class CourseTranslationService {
           idColumn: assessmentQuestionChoiceOptions.id,
           quizTarget: {
             type: QUIZ_TRANSLATION_TARGET_TYPES.CHOICE_OPTION,
+            questionId: option.questionId,
+            displayOrder: option.displayOrder,
+            isCorrect: option.isCorrect,
+          },
+        },
+        option.questionId,
+      );
+    }
+
+    const translatedChoiceFeedbackKeys = new Set(
+      snapshot.choiceOptions
+        .filter((option) => option.language === language && option.feedback?.length)
+        .map((option) => `${option.questionId}:${option.displayOrder}`),
+    );
+
+    for (const option of snapshot.choiceOptions.filter(
+      (option) => option.language === baseLanguage && option.feedback?.length,
+    )) {
+      if (translatedChoiceFeedbackKeys.has(`${option.questionId}:${option.displayOrder}`)) continue;
+      addTranslation(
+        {
+          id: option.id,
+          base: option.feedback ?? "",
+          field: assessmentQuestionChoiceOptions.feedback,
+          idColumn: assessmentQuestionChoiceOptions.id,
+          quizTarget: {
+            type: QUIZ_TRANSLATION_TARGET_TYPES.CHOICE_OPTION_FEEDBACK,
             questionId: option.questionId,
             displayOrder: option.displayOrder,
             isCorrect: option.isCorrect,
@@ -675,6 +725,14 @@ export class CourseTranslationService {
     return match(target)
       .with({ type: QUIZ_TRANSLATION_TARGET_TYPES.CHOICE_OPTION }, (option) =>
         this.courseTranslationRepository.upsertChoiceOption(option, language, translatedValue, db),
+      )
+      .with({ type: QUIZ_TRANSLATION_TARGET_TYPES.CHOICE_OPTION_FEEDBACK }, (option) =>
+        this.courseTranslationRepository.upsertChoiceOptionFeedback(
+          option,
+          language,
+          translatedValue,
+          db,
+        ),
       )
       .with({ type: QUIZ_TRANSLATION_TARGET_TYPES.TRUE_FALSE_STATEMENT }, (statement) =>
         this.courseTranslationRepository.upsertTrueFalseStatement(

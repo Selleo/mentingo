@@ -1,3 +1,5 @@
+import { AnswerOptionFeedback } from "../AnswerOptionFeedback";
+
 import { SingleSelect } from "./SingleSelect";
 import { getOptionConfig } from "./utils";
 
@@ -20,15 +22,17 @@ export const SingleChoiceOptionList = ({
 }: SingleChoiceOptionListProps) => (
   <>
     {options.map((option) => (
-      <SingleSelect
-        key={option.id}
-        answer={option.optionText}
-        answerId={option.id}
-        questionId={questionId}
-        isCompleted={isCompleted}
-        optionFieldId={withPicture ? "photoQuestionSingleChoice" : "singleAnswerQuestions"}
-        {...getOptionConfig(option, isPreviewMode)}
-      />
+      <div key={option.id} className="flex flex-col gap-1">
+        <SingleSelect
+          answer={option.optionText}
+          answerId={option.id}
+          questionId={questionId}
+          isCompleted={isCompleted}
+          optionFieldId={withPicture ? "photoQuestionSingleChoice" : "singleAnswerQuestions"}
+          {...getOptionConfig(option, isPreviewMode)}
+        />
+        <AnswerOptionFeedback optionId={option.id} feedback={option.feedback} />
+      </div>
     ))}
   </>
 );

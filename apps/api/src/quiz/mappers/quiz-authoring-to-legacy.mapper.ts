@@ -45,6 +45,7 @@ const mapTargetQuestionToLegacy = (question: QuizAuthoringLocalizedQuestion): Ad
     optionText: option.label,
     displayOrder: option.displayOrder,
     isCorrect: option.isCorrect,
+    feedback: option.feedback,
     matchedWord: null,
     scaleAnswer: null,
   }));
@@ -128,6 +129,8 @@ const mapTargetQuestionToLegacy = (question: QuizAuthoringLocalizedQuestion): Ad
     scoringMode: question.scoringMode,
     title: question.title,
     description,
+    correctFeedback: question.correctFeedback,
+    incorrectFeedback: question.incorrectFeedback,
     displayOrder: question.displayOrder,
     ...(solutionExplanation ? { solutionExplanation } : {}),
     photoS3Key: question.photoS3Key,
