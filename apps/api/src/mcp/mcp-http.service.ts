@@ -41,6 +41,7 @@ import { FileService } from "src/file/file.service";
 import { GlobalSearchService } from "src/global-search/global-search.service";
 import { GroupService } from "src/group/group.service";
 import { LearningPathService } from "src/learning-path/services/learning-path.service";
+import { AiJudgeConfigurationGenerationService } from "src/lesson/ai-judge-configuration/ai-judge-configuration-generation.service";
 import { AiJudgeConfigurationService } from "src/lesson/ai-judge-configuration/ai-judge-configuration.service";
 import { AiMentorConfigurationService } from "src/lesson/ai-mentor-configuration/services/ai-mentor-configuration.service";
 import { AdminLessonService } from "src/lesson/services/adminLesson.service";
@@ -67,6 +68,8 @@ import { UserService } from "src/user/user.service";
 
 import { McpActorRepository } from "./mcp-actor.repository";
 import { registerMcpAdminTools } from "./mcp-admin-tools";
+import { registerMcpAiJudgeTools } from "./mcp-ai-judge-tools";
+import { registerMcpAiMentorTools } from "./mcp-ai-mentor-tools";
 import { registerMcpArticleTools } from "./mcp-article-tools";
 import { registerMcpAuthoringUploadTools } from "./mcp-authoring-upload-tools";
 import { registerMcpCapabilityTools } from "./mcp-capability-tools";
@@ -148,6 +151,7 @@ export class McpHttpService {
     private readonly categoryService: CategoryService,
     private readonly lessonService: AdminLessonService,
     private readonly aiJudgeConfigurationService: AiJudgeConfigurationService,
+    private readonly aiJudgeConfigurationGenerationService: AiJudgeConfigurationGenerationService,
     private readonly aiMentorConfigurationService: AiMentorConfigurationService,
     private readonly qaService: QAService,
     private readonly quizAuthoringService: QuizAuthoringService,
@@ -339,6 +343,8 @@ export class McpHttpService {
     registerMcpScormTools(server, toolContext);
     registerMcpCategoryTools(server, toolContext);
     registerMcpLessonTools(server, toolContext);
+    registerMcpAiMentorTools(server, toolContext);
+    registerMcpAiJudgeTools(server, toolContext);
     registerMcpLessonResourceTools(server, toolContext);
     registerMcpQaTools(server, toolContext);
     registerMcpArticleTools(server, toolContext);
@@ -385,6 +391,7 @@ export class McpHttpService {
       db: this.db,
       articlesService: this.articlesService,
       aiJudgeConfigurationService: this.aiJudgeConfigurationService,
+      aiJudgeConfigurationGenerationService: this.aiJudgeConfigurationGenerationService,
       aiMentorConfigurationService: this.aiMentorConfigurationService,
       categoryService: this.categoryService,
       chapterRepository: this.chapterRepository,

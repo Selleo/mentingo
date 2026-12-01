@@ -4,7 +4,14 @@ import type { Static, TSchema } from "@sinclair/typebox";
 
 const parameterHelp: Record<string, string> = {
   aiJudgeConfiguration: "AI Judge configuration for evaluating this lesson.",
+  aiJudgeTranslation:
+    "Translated AI Judge texts for a non-base course language. Reference criteria, score guidance and blocking errors by the IDs returned by get_ai_judge_configuration; scores and structure stay shared across languages.",
   aiMentorConfiguration: "AI Mentor configuration for this lesson.",
+  lessonContext:
+    "What the AI Mentor lesson is about: its title, task description and, when available, the mentor setup from get_ai_mentor_configuration. Used to judge whether the criteria fit the task.",
+  brief: "Optional author intent for the grading, such as what a passing learner must show.",
+  aiMentorTranslation:
+    "Translated AI Mentor texts for a non-base course language. The type must match the lesson's current mentor type from get_ai_mentor_configuration; send only the texts to change.",
   allowFullscreen: "Whether the embedded resource may enter fullscreen mode.",
   id: "ID of the item to read or edit, returned by its list or create tool.",
   language: "Language code for the content to read or edit. Use a supported Mentingo language.",

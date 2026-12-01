@@ -13,6 +13,7 @@ import type { CourseService } from "src/courses/course.service";
 import type { CourseTranslationService } from "src/courses/languages/course-translation.service";
 import type { FileService } from "src/file/file.service";
 import type { LearningPathService } from "src/learning-path/services/learning-path.service";
+import type { AiJudgeConfigurationGenerationService } from "src/lesson/ai-judge-configuration/ai-judge-configuration-generation.service";
 import type { AiJudgeConfigurationService } from "src/lesson/ai-judge-configuration/ai-judge-configuration.service";
 import type { AiMentorConfigurationService } from "src/lesson/ai-mentor-configuration/services/ai-mentor-configuration.service";
 import type { AdminLessonService } from "src/lesson/services/adminLesson.service";
@@ -40,6 +41,7 @@ export type McpToolRegistrationContext = {
   db: DatabasePg;
   articlesService: ArticlesService;
   aiJudgeConfigurationService: AiJudgeConfigurationService;
+  aiJudgeConfigurationGenerationService: AiJudgeConfigurationGenerationService;
   aiMentorConfigurationService: AiMentorConfigurationService;
   categoryService: CategoryService;
   chapterRepository: AdminChapterRepository;

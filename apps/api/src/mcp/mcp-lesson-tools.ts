@@ -9,6 +9,45 @@ import * as McpToolSchemas from "./mcp-tool.schemas";
 
 import type { McpToolRegistrationContext } from "./mcp-tool-registration.types";
 import type { McpServer } from "@modelcontextprotocol/server";
+import type { DatabasePg } from "src/common";
+import type { CurrentUserType } from "src/common/types/current-user.type";
+import type { CourseService } from "src/courses/course.service";
+
+type AiMentorLessonLocation = {
+  courseId: string;
+  chapterId: string;
+  lessonId: string;
+  language: Parameters<CourseService["getBetaCourseById"]>[1];
+};
+
+/** Lesson revisions hash the lesson row, so edits stored in child tables must touch it. */
+export async function bumpLessonRevision(db: DatabasePg, lessonId: string): Promise<void> {
+  await db
+    .update(lessonRows)
+    .set({
+      updatedAt: sql`GREATEST(CURRENT_TIMESTAMP, ${lessonRows.updatedAt} + interval '1 millisecond')`,
+    })
+    .where(eq(lessonRows.id, lessonId));
+}
+
+/** Mentor and judge setups are stored in the course base language; translations have their own tools. */
+export async function findAiMentorLessonInBaseLanguage(
+  courseService: CourseService,
+  { courseId, chapterId, lessonId, language }: AiMentorLessonLocation,
+  user: CurrentUserType,
+) {
+  const course = await courseService.getBetaCourseById(courseId, language, user);
+  if (course.baseLanguage !== language)
+    throw new ForbiddenException(
+      "Use the course base language to replace AI Mentor or AI Judge settings; use the translation tools for other languages",
+    );
+  const lesson = course.chapters
+    .find((chapter) => chapter.id === chapterId)
+    ?.lessons?.find((item) => item.id === lessonId);
+  if (!lesson || lesson.type !== LESSON_TYPES.AI_MENTOR)
+    throw new NotFoundException("Lesson type or parent does not match");
+  return lesson;
+}
 
 export function registerMcpLessonTools(
   server: McpServer,
@@ -332,7 +371,7 @@ export function registerMcpLessonTools(
     "update_ai_mentor_lesson",
     {
       description:
-        "Update AI Mentor lesson metadata or replace mentor/judge configuration through the native services.",
+        "Update AI Mentor lesson metadata in any course language, or replace the mentor/judge configuration in the course base language. Prefer replace_ai_mentor_configuration and replace_ai_judge_configuration for configuration-only edits, and the translation tools for other languages.",
       inputSchema: asMcpInputSchema(McpToolSchemas.updateAiMentorLessonInputSchema),
     },
     async ({
@@ -351,14 +390,18 @@ export function registerMcpLessonTools(
       customTtsReference,
     }) =>
       run([PERMISSIONS.COURSE_UPDATE, PERMISSIONS.COURSE_UPDATE_OWN], async (user) => {
-        const currentLesson = await assertLessonType(
-          courseId,
-          chapterId,
-          lessonId,
-          language,
-          LESSON_TYPES.AI_MENTOR,
-          user,
-        );
+        const lessonLocation = { courseId, chapterId, lessonId, language };
+        const currentLesson =
+          aiMentorConfiguration || aiJudgeConfiguration
+            ? await findAiMentorLessonInBaseLanguage(courseService, lessonLocation, user)
+            : await assertLessonType(
+                courseId,
+                chapterId,
+                lessonId,
+                language,
+                LESSON_TYPES.AI_MENTOR,
+                user,
+              );
         const hasMetadata = [
           title,
           description,
@@ -396,13 +439,7 @@ export function registerMcpLessonTools(
               aiJudgeConfiguration,
               user,
             );
-          if (aiMentorConfiguration || aiJudgeConfiguration)
-            await db
-              .update(lessonRows)
-              .set({
-                updatedAt: sql`GREATEST(CURRENT_TIMESTAMP, ${lessonRows.updatedAt} + interval '1 millisecond')`,
-              })
-              .where(eq(lessonRows.id, lessonId));
+          if (aiMentorConfiguration || aiJudgeConfiguration) await bumpLessonRevision(db, lessonId);
         });
         return {
           id: lessonId,
@@ -519,12 +556,7 @@ export function registerMcpLessonTools(
           expectedRevision,
           async () => {
             const attached = await lessonService.attachLiveTrainingLesson(lessonId, body, user);
-            await db
-              .update(lessonRows)
-              .set({
-                updatedAt: sql`GREATEST(CURRENT_TIMESTAMP, ${lessonRows.updatedAt} + interval '1 millisecond')`,
-              })
-              .where(eq(lessonRows.id, lessonId));
+            await bumpLessonRevision(db, lessonId);
             return attached;
           },
         );
