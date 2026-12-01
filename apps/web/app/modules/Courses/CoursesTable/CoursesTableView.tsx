@@ -22,11 +22,13 @@ import {
 import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { PageWrapper } from "~/components/PageWrapper/PageWrapper";
 import { Button } from "~/components/ui/button";
+import { CreateCourseWithAiLink } from "~/modules/Admin/AddCourse/components/CreateCourseWithAiLink";
 import { CourseBulkActions } from "~/modules/Admin/Courses/components/CourseBulkActions";
 import { ContentMarketplaceLink } from "~/modules/ContentMarketplace/components/ContentMarketplaceLink";
 import { CoursesViewToggle } from "~/modules/Courses/components/CoursesViewToggle";
 import { COURSES_TABLE_PATH, COURSES_VIEWS } from "~/modules/Courses/utils/coursesView";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
+import { useAiCreatorAvailable } from "~/modules/LiveCreators/useAiCreatorAvailable";
 
 import { COURSES_PAGE_HANDLES } from "../../../../e2e/data/courses/handles";
 
@@ -36,6 +38,7 @@ import { useCoursesTableFilters } from "./hooks/useCoursesTableFilters";
 
 const CoursesTableView = () => {
   const navigate = useNavigate();
+  const aiAvailable = useAiCreatorAvailable("courses");
   const { t } = useTranslation();
   const language = useLanguageStore((state) => state.language);
   const { data: currentUser } = useCurrentUserSuspense();
@@ -133,9 +136,10 @@ const CoursesTableView = () => {
           actions={
             <>
               <ContentMarketplaceLink />
+              {aiAvailable && <CreateCourseWithAiLink />}
               {canManageCourses && (
                 <Link data-testid={COURSES_PAGE_HANDLES.CREATE_BUTTON} to="/admin/beta-courses/new">
-                  <Button variant="primary" className="gap-2">
+                  <Button variant={aiAvailable ? "outline" : "primary"} className="gap-2">
                     <Plus className="size-4" aria-hidden />
                     {t("adminCoursesView.button.createNew")}
                   </Button>

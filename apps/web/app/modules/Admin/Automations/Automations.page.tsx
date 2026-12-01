@@ -20,6 +20,8 @@ import { OptionPicker } from "~/components/OptionPicker/OptionPicker";
 import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { Button } from "~/components/ui/button";
 import { useUrlTableState } from "~/hooks/useUrlTableState";
+import { LiveCreatorEntry } from "~/modules/LiveCreators/LiveCreatorEntry";
+import { useAiCreatorAvailable } from "~/modules/LiveCreators/useAiCreatorAvailable";
 
 import {
   AUTOMATIONS_PAGE_HANDLES,
@@ -36,6 +38,7 @@ const isAutomationStatus = (value: string | undefined): value is AutomationStatu
 export default function AutomationsContent() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const aiAvailable = useAiCreatorAvailable("automations");
 
   const tableState = useUrlTableState({
     filterKeys: AUTOMATIONS_TABLE_FILTER_KEYS,
@@ -108,15 +111,18 @@ export default function AutomationsContent() {
       <PageHeader
         title={t("automationView.title")}
         actions={
-          <Button
-            variant="primary"
-            className="gap-2"
-            onClick={() => navigate("/admin/automations/new")}
-            data-testid={AUTOMATIONS_PAGE_HANDLES.CREATE_BUTTON}
-          >
-            <Plus className="size-4" aria-hidden />
-            {t("automationView.createAutomation")}
-          </Button>
+          <>
+            {aiAvailable && <LiveCreatorEntry domain="automations" />}
+            <Button
+              variant={aiAvailable ? "outline" : "primary"}
+              className="gap-2"
+              onClick={() => navigate("/admin/automations/new")}
+              data-testid={AUTOMATIONS_PAGE_HANDLES.CREATE_BUTTON}
+            >
+              <Plus className="size-4" aria-hidden />
+              {t("automationView.createAutomation")}
+            </Button>
+          </>
         }
       />
 

@@ -1,5 +1,7 @@
 # AI Course Generation Business Spec
 
+Authorized authors can open **Create with AI** directly from the course management table or from the standard course form. Both entries use the same permission and Luma configuration checks.
+
 ## Business Overview
 
 AI Course Generation helps course creators turn a training need into a first curriculum draft without starting from a blank page. A creator can describe the course they need, optionally attach source material, and let Mentingo's connected AI course generation service, Luma, propose chapters and lessons inside the normal curriculum builder.

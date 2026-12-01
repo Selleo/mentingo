@@ -7,6 +7,7 @@ import {
 import { CreatorControls } from "~/modules/LiveCreators/CreatorControls";
 import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
 import { LiveCreatorEntry } from "~/modules/LiveCreators/LiveCreatorEntry";
+import { useAiCreatorAvailable } from "~/modules/LiveCreators/useAiCreatorAvailable";
 
 import { COMPETENCIES_HANDLES } from "../../../../e2e/data/competencies/handles";
 import { CompetenciesError, CompetenciesLoading } from "../CompetenciesStates";
@@ -32,6 +33,7 @@ import type { WorkspaceTab } from "../utils/competenciesWorkspace.utils";
 export type CompetenciesWorkspaceProps = CompetenciesWorkspaceOptions;
 
 export function CompetenciesWorkspace({ capabilities }: CompetenciesWorkspaceProps) {
+  const aiAvailable = useAiCreatorAvailable("competencies");
   const {
     t,
     user,
@@ -102,12 +104,14 @@ export function CompetenciesWorkspace({ capabilities }: CompetenciesWorkspacePro
       breadcrumbs={[...stateBreadcrumbs, { title: activeTabLabel, href: "/competencies" }]}
     >
       <div className="flex min-w-0 flex-col gap-6" data-testid={COMPETENCIES_HANDLES.PAGE}>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <h1 className="h4 leading-tight text-neutral-950">{t("competencies.title")}</h1>
             <p className="body-sm max-w-3xl text-neutral-800">{pageDescription}</p>
           </div>
-          {capabilities.canManage && !session && <LiveCreatorEntry domain="competencies" />}
+          {capabilities.canManage && aiAvailable && !session && (
+            <LiveCreatorEntry domain="competencies" />
+          )}
         </div>
         {capabilities.canManage && <CreatorControls />}
         <Tabs value={tab} onValueChange={(value) => openTab(value as WorkspaceTab)}>

@@ -33,8 +33,9 @@ export class AssistantCreatorAccessService {
   /** Called inside the current tenant DB context at proposal time and again before completion. */
   async available(userId: string): Promise<AssistantCreatorDomain[]> {
     const { permissions } = await this.permissions.getUserAccess(userId);
+    if (!(await this.env.getLumaConfigured()).courseGenerationEnabled) return [];
     const domains: AssistantCreatorDomain[] = [];
-    if (await this.courseAvailable(permissions)) domains.push("courses");
+    if (hasAllPermissions(permissions, courseCreatorPermissions)) domains.push("courses");
     if (permissions.includes(PERMISSIONS.AUTOMATION_MANAGE)) domains.push("automations");
     if (
       hasAllPermissions(permissions, [

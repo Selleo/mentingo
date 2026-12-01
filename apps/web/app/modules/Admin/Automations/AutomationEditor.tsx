@@ -27,6 +27,7 @@ import { CreatorEmail } from "~/modules/LiveCreators/CreatorEmail";
 import { projectTemplateOptions } from "~/modules/LiveCreators/creatorTemplateOptions";
 import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
 import { LiveCreatorEntry } from "~/modules/LiveCreators/LiveCreatorEntry";
+import { useAiCreatorAvailable } from "~/modules/LiveCreators/useAiCreatorAvailable";
 
 import { BlocksSidebar } from "./Builder/components/BlocksSidebar";
 import { BuilderCanvas } from "./Builder/components/BuilderCanvas";
@@ -44,6 +45,7 @@ import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core";
 import type { AutomationDto, AutomationStep } from "@repo/shared";
 
 export function AutomationEditor({ automation }: { automation?: AutomationDto }) {
+  const aiAvailable = useAiCreatorAvailable("automations");
   const { t } = useTranslation();
   const navigate = useNavigate();
   const language = useLanguageStore((state) => state.language);
@@ -263,6 +265,7 @@ export function AutomationEditor({ automation }: { automation?: AutomationDto })
       <BuilderHeader
         live={Boolean(liveSession)}
         creatorEntry={
+          aiAvailable &&
           !liveSession &&
           !isReadonly && (
             <LiveCreatorEntry

@@ -7796,8 +7796,8 @@
             "The isolated tenant has a working Luma connection."
           ],
           "actions": [
-            "Open the creator from Automations and describe an event, condition and email action.",
-            "Watch the workflow appear in the canvas, then revise the email in its editor.",
+            "Choose Create with AI on the automation list and describe an event, condition and email action.",
+            "Watch the workflow appear on the canvas, take control from the compact composer, then revise the email in its editor.",
             "Review the simulation and apply the approved workflow."
           ],
           "outcomes": [
@@ -9580,7 +9580,7 @@
           ],
           "actions": [
             "Open the creator and request a role profile with observable competency levels.",
-            "Watch the competency rows appear and adjust a proposed requirement in the existing editor.",
+            "Watch the competency rows appear, take control of the draft, and adjust a proposed requirement in the existing editor.",
             "Review the affected people, confirm any verifiers and apply."
           ],
           "outcomes": [

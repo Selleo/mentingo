@@ -177910,6 +177910,7 @@
                 "maxItems": 100,
                 "type": "array",
                 "items": {
+                  "additionalProperties": false,
                   "type": "object",
                   "properties": {
                     "role": {
@@ -208345,6 +208346,35 @@
                     "text"
                   ]
                 }
+              },
+              "handoffHistory": {
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "anyOf": [
+                        {
+                          "const": "user",
+                          "type": "string"
+                        },
+                        {
+                          "const": "assistant",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "role",
+                    "text"
+                  ]
+                }
               }
             },
             "required": [
@@ -208356,7 +208386,8 @@
               "status",
               "brief",
               "items",
-              "turns"
+              "turns",
+              "handoffHistory"
             ]
           }
         },
@@ -208545,6 +208576,35 @@
                     "text"
                   ]
                 }
+              },
+              "handoffHistory": {
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "anyOf": [
+                        {
+                          "const": "user",
+                          "type": "string"
+                        },
+                        {
+                          "const": "assistant",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "role",
+                    "text"
+                  ]
+                }
               }
             },
             "required": [
@@ -208556,7 +208616,8 @@
               "status",
               "brief",
               "items",
-              "turns"
+              "turns",
+              "handoffHistory"
             ]
           }
         },
@@ -208739,6 +208800,10 @@
               },
               {
                 "const": "edit",
+                "type": "string"
+              },
+              {
+                "const": "stop",
                 "type": "string"
               }
             ]
@@ -209064,6 +209129,35 @@
                     "text"
                   ]
                 }
+              },
+              "handoffHistory": {
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "anyOf": [
+                        {
+                          "const": "user",
+                          "type": "string"
+                        },
+                        {
+                          "const": "assistant",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "role",
+                    "text"
+                  ]
+                }
               }
             },
             "required": [
@@ -209075,7 +209169,8 @@
               "status",
               "brief",
               "items",
-              "turns"
+              "turns",
+              "handoffHistory"
             ]
           }
         },

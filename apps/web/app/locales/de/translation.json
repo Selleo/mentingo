@@ -16,6 +16,41 @@
     "sessionNotFound": "Diese Sitzung ist nicht verfügbar."
   },
   "liveCreator": {
+    "handoffHistory": "Bisheriges Gespräch mit dem KI-Assistenten",
+    "mail": {
+      "open": "E-Mail öffnen",
+      "back": "Zurück zum Workflow",
+      "body": "E-Mail-Inhalt",
+      "noSubject": "Noch kein Betreff",
+      "empty": "Die E-Mail enthält noch keinen Text.",
+      "incomplete": "Dieser Entwurf enthält einen unvollständigen E-Mail-Block."
+    },
+    "workspace": {
+      "competencies": "Kompetenzassistent",
+      "automations": "Automatisierungsassistent",
+      "competenciesWelcome": "Was soll dein Team können?",
+      "automationsWelcome": "Was möchtest du automatisieren?",
+      "competenciesHint": "Beschreibe eine Rolle, eine Fähigkeit oder eine Änderung am Kompetenzkatalog.",
+      "automationsHint": "Beschreibe den Auslöser, die Bedingungen und die gewünschte Aktion.",
+      "competenciesExample": "Erstelle ein Kompetenzprofil für eine neue Teamleitung…",
+      "automationsExample": "Wenn einem Lernenden ein Kurs mit Frist zugewiesen wird…",
+      "description": "Erarbeite mit KI einen privaten Entwurf und prüfe vor der Übernahme seine Auswirkungen.",
+      "takeControl": "Steuerung übernehmen",
+      "openChat": "Gespräch öffnen",
+      "turnFailed": "Die Generierung wurde unterbrochen. Dein Entwurf ist verfügbar. Wiederhole die Anfrage oder beschreibe eine Änderung.",
+      "sourcesFailed": "Anhänge konnten nicht geladen werden."
+    },
+    "entry": {
+      "handoff": {
+        "courses": "Kurseditor öffnen",
+        "competencies": "Kompetenzeditor öffnen",
+        "automations": "Automatisierungseditor öffnen",
+        "history": "Mit diesem Gespräch fortfahren",
+        "attach": "Datei im Editor hinzufügen"
+      },
+      "edit": "Mit KI bearbeiten",
+      "error": "Der Entwurf konnte nicht geöffnet werden. Bitte erneut versuchen."
+    },
     "templateScope": "Geltungsbereich der Vorlage",
     "templateCopy": "Eine Kopie für diese Automatisierung verwenden",
     "templateShared": "Gemeinsam genutzte Vorlage bearbeiten",

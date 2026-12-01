@@ -16,6 +16,41 @@
     "sessionNotFound": "Esta sesión no está disponible."
   },
   "liveCreator": {
+    "handoffHistory": "Conversación anterior con el asistente de IA",
+    "mail": {
+      "open": "Abrir correo",
+      "back": "Volver al flujo",
+      "body": "Contenido del correo",
+      "noSubject": "Sin asunto",
+      "empty": "El correo aún no tiene contenido.",
+      "incomplete": "Este borrador contiene un bloque de correo incompleto."
+    },
+    "workspace": {
+      "competencies": "Creador de competencias",
+      "automations": "Creador de automatizaciones",
+      "competenciesWelcome": "¿Qué debería saber hacer tu equipo?",
+      "automationsWelcome": "¿Qué te gustaría automatizar?",
+      "competenciesHint": "Describe un puesto, una habilidad o un cambio en el catálogo de competencias.",
+      "automationsHint": "Describe el evento inicial, las condiciones y la acción que debe realizarse.",
+      "competenciesExample": "Crea un perfil de competencias para un nuevo jefe de equipo…",
+      "automationsExample": "Cuando se asigna a un alumno un curso con fecha límite…",
+      "description": "Trabaja con la IA en un borrador privado y revisa su impacto antes de aplicarlo.",
+      "takeControl": "Tomar el control",
+      "openChat": "Abrir la conversación",
+      "turnFailed": "La generación se interrumpió. Tu borrador está disponible. Vuelve a intentarlo o describe un cambio.",
+      "sourcesFailed": "No se pudieron cargar los archivos adjuntos."
+    },
+    "entry": {
+      "handoff": {
+        "courses": "Abrir el creador de cursos",
+        "competencies": "Abrir el creador de competencias",
+        "automations": "Abrir el creador de automatizaciones",
+        "history": "Continuar con esta conversación",
+        "attach": "Añadir un archivo en el creador"
+      },
+      "edit": "Editar con IA",
+      "error": "No se pudo abrir el borrador. Inténtalo de nuevo."
+    },
     "templateScope": "Alcance de los cambios",
     "templateCopy": "Usar una copia para esta automatización",
     "templateShared": "Editar la plantilla compartida",

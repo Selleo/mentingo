@@ -16,6 +16,41 @@
     "sessionNotFound": "Tato relace není dostupná."
   },
   "liveCreator": {
+    "handoffHistory": "Předchozí rozhovor s AI asistentem",
+    "mail": {
+      "open": "Otevřít e-mail",
+      "back": "Zpět na automatizaci",
+      "body": "Obsah e-mailu",
+      "noSubject": "Zatím bez předmětu",
+      "empty": "E-mail zatím nemá obsah.",
+      "incomplete": "Koncept obsahuje neúplný blok e-mailu."
+    },
+    "workspace": {
+      "competencies": "Tvůrce kompetencí",
+      "automations": "Tvůrce automatizací",
+      "competenciesWelcome": "Co by měl váš tým umět?",
+      "automationsWelcome": "Co chcete automatizovat?",
+      "competenciesHint": "Popište roli, dovednost nebo změnu v katalogu kompetencí.",
+      "automationsHint": "Popište spouštěč, podmínky a akci, která se má provést.",
+      "competenciesExample": "Vytvořte kompetenční profil pro nového vedoucího týmu…",
+      "automationsExample": "Když je studentovi přiřazen kurz s termínem…",
+      "description": "Spolupracujte s AI na soukromém konceptu a před použitím zkontrolujte dopady.",
+      "takeControl": "Převzít kontrolu",
+      "openChat": "Otevřít konverzaci",
+      "turnFailed": "Generování bylo přerušeno. Koncept je k dispozici. Zkuste požadavek zopakovat nebo popište změnu.",
+      "sourcesFailed": "Přílohy se nepodařilo načíst."
+    },
+    "entry": {
+      "handoff": {
+        "courses": "Otevřít tvůrce kurzů",
+        "competencies": "Otevřít tvůrce kompetencí",
+        "automations": "Otevřít tvůrce automatizací",
+        "history": "Pokračovat s historií konverzace",
+        "attach": "Přidat soubor v tvůrci"
+      },
+      "edit": "Upravit pomocí AI",
+      "error": "Koncept se nepodařilo otevřít. Zkuste to znovu."
+    },
     "templateScope": "Rozsah změn šablony",
     "templateCopy": "Použít kopii pro tuto automatizaci",
     "templateShared": "Upravit sdílenou šablonu",

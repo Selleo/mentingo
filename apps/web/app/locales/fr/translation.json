@@ -16,6 +16,41 @@
     "sessionNotFound": "Cette session est indisponible."
   },
   "liveCreator": {
+    "handoffHistory": "Échange précédent avec l’assistant IA",
+    "mail": {
+      "open": "Ouvrir l’e-mail",
+      "back": "Retour au workflow",
+      "body": "Corps de l’e-mail",
+      "noSubject": "Sans objet",
+      "empty": "Le corps de l’e-mail est vide.",
+      "incomplete": "Ce brouillon contient un bloc d’e-mail incomplet."
+    },
+    "workspace": {
+      "competencies": "Créateur de compétences",
+      "automations": "Créateur d’automatisations",
+      "competenciesWelcome": "Que doit savoir faire votre équipe ?",
+      "automationsWelcome": "Que souhaitez-vous automatiser ?",
+      "competenciesHint": "Décrivez un poste, une aptitude ou une modification du catalogue de compétences.",
+      "automationsHint": "Décrivez le déclencheur, les conditions et l’action à effectuer.",
+      "competenciesExample": "Crée un profil de compétences pour un nouveau responsable d’équipe…",
+      "automationsExample": "Lorsqu’un apprenant se voit attribuer un cours avec une échéance…",
+      "description": "Travaillez avec l’IA sur un brouillon privé et vérifiez son incidence avant de l’appliquer.",
+      "takeControl": "Prendre la main",
+      "openChat": "Ouvrir la conversation",
+      "turnFailed": "La génération a été interrompue. Votre brouillon est disponible. Réessayez ou décrivez une modification.",
+      "sourcesFailed": "Impossible de charger les pièces jointes."
+    },
+    "entry": {
+      "handoff": {
+        "courses": "Ouvrir le créateur de cours",
+        "competencies": "Ouvrir le créateur de compétences",
+        "automations": "Ouvrir le créateur d’automatisations",
+        "history": "Continuer avec cette conversation",
+        "attach": "Joindre un fichier dans le créateur"
+      },
+      "edit": "Modifier avec l’IA",
+      "error": "Impossible d’ouvrir le brouillon. Réessayez."
+    },
     "templateScope": "Portée des modifications",
     "templateCopy": "Utiliser une copie pour cette automatisation",
     "templateShared": "Modifier le modèle partagé",

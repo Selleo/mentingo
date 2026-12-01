@@ -22,11 +22,11 @@ Administrator zaczyna w Asystencie AI albo w docelowym obszarze, pracuje na edyt
 
 ## Punkt wyjścia w kodzie
 
-| Obszar | Stan sprawdzony w lokalnych referencjach |
-| --- | --- |
-| Asystent AI | Kontrakt wysłania wiadomości zawiera tekst i język. Potrzebuje typowanej akcji otwarcia kreatora i serwerowego przekazania kontekstu. [Schemat Asystenta](../../../apps/api/src/assistant/schemas/assistant.schema.ts) |
-| Kompetencje w Core | Istnieją listy kategorii, katalogu i profili z filtrami oraz odczyt rewizji, warunków, kursów i opcji osób. Obecny endpoint wykonuje pojedynczą komendę. [Kontroler](../../../apps/api/src/competencies/competencies.controller.ts) |
-| Plugin Kompetencji | Serwis stosuje jedną komendę w transakcji z aktualizacją statusów i audytem. Potrzebuje operacji podglądu i atomowego zapisu zestawu. Szczegóły kontraktu rejestracji źródeł i plików projektujemy osobno od załączników dowodowych pracowników. |
+| Obszar                   | Stan sprawdzony w lokalnych referencjach                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Asystent AI              | Kontrakt wysłania wiadomości zawiera tekst i język. Potrzebuje typowanej akcji otwarcia kreatora i serwerowego przekazania kontekstu. [Schemat Asystenta](../../../apps/api/src/assistant/schemas/assistant.schema.ts)                                                                                                                                                                                                                                                  |
+| Kompetencje w Core       | Istnieją listy kategorii, katalogu i profili z filtrami oraz odczyt rewizji, warunków, kursów i opcji osób. Obecny endpoint wykonuje pojedynczą komendę. [Kontroler](../../../apps/api/src/competencies/competencies.controller.ts)                                                                                                                                                                                                                                     |
+| Plugin Kompetencji       | Serwis stosuje jedną komendę w transakcji z aktualizacją statusów i audytem. Potrzebuje operacji podglądu i atomowego zapisu zestawu. Szczegóły kontraktu rejestracji źródeł i plików projektujemy osobno od załączników dowodowych pracowników.                                                                                                                                                                                                                        |
 | Automatyzacje i szablony | Core ma natywny edytor, katalog zdarzeń, walidację, symulację oraz operacje szkicu, zastosowania i aktywacji. Serwisy workflow i szablonów mają własne granice transakcji. Wspólny zapis wymaga współdzielonego kontekstu transakcji i testu rollbacku przez oba moduły. [Automatyzacje](../../../apps/api/src/automations/services/automation-management.service.ts) · [Szablony](../../../apps/api/src/email-templates/services/email-template-management.service.ts) |
 
 Podstawa rozpoznania: lokalne referencje Core `origin/staging` `11eaaf2b6`, Luma `0a55af8` i plugin `origin/main` `18931d9`. Przed implementacją należy sprawdzić aktualne wersje SDK i zgodność kontraktów profili między Core a pluginem. Stan wdrożony wymaga osobnego sprawdzenia.
@@ -39,12 +39,12 @@ Znacznik AI jest zakotwiczony w wierszu obecnego katalogu lub polu istniejącego
 
 ## Własność danych i operacji
 
-| Warstwa | Odpowiedzialność |
-| --- | --- |
-| Web | Obecne widoki katalogu, profili, grafu i szablonów z trybem szkicu. Rozmowa i przegląd są osadzone w tych widokach. Bieżące poprawki, selektory, diff, wynik symulacji i potwierdzenia. |
-| Core | Autoryzacja aktywnego użytkownika i organizacji, CTA, przekazanie kontekstu, wiązanie sesji, dostarczenie uprawnionych danych do Lumy, zlecenie zapisu i status. Własność natywnych Automatyzacji i szablonów. |
-| Luma | Historia sesji kreatora, materiały wybrane do pracy, przetwarzanie źródeł, grafy i checkpointy zadań, wersje szkiców i zamrożone propozycje, pytania, zdarzenia i uzasadnienia. |
-| Plugin Kompetencji | Katalog i profile, rewizje, walidacja domenowa, statusy pracowników, symulacja wpływu, transakcja zestawu i trwały wynik operacji zapisu. |
+| Warstwa            | Odpowiedzialność                                                                                                                                                                                               |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web                | Obecne widoki katalogu, profili, grafu i szablonów z trybem szkicu. Rozmowa i przegląd są osadzone w tych widokach. Bieżące poprawki, selektory, diff, wynik symulacji i potwierdzenia.                        |
+| Core               | Autoryzacja aktywnego użytkownika i organizacji, CTA, przekazanie kontekstu, wiązanie sesji, dostarczenie uprawnionych danych do Lumy, zlecenie zapisu i status. Własność natywnych Automatyzacji i szablonów. |
+| Luma               | Historia sesji kreatora, materiały wybrane do pracy, przetwarzanie źródeł, grafy i checkpointy zadań, wersje szkiców i zamrożone propozycje, pytania, zdarzenia i uzasadnienia.                                |
+| Plugin Kompetencji | Katalog i profile, rewizje, walidacja domenowa, statusy pracowników, symulacja wpływu, transakcja zestawu i trwały wynik operacji zapisu.                                                                      |
 
 Core reautoryzuje aktora i sprawdza dostępność funkcji przy otwarciu, wykonaniu odczytów lub zadań w tle, podglądzie oraz zapisie. Luma dostaje ograniczony kontekst z Core. Zapis domenowy następuje po jawnej akcji użytkownika w Core. Automatyzacje wymagają `AUTOMATION_MANAGE`, a operacje na szablonach także `EMAIL_TEMPLATE_MANAGE`. Dostęp do kreatora Kompetencji wymaga `COMPETENCIES_MANAGE` oraz obowiązujących warunków dostępu do modułu i pluginu.
 
@@ -82,7 +82,7 @@ Roboczy kontrakt API obejmuje otwarcie lub wznowienie sesji, snapshot, historię
 
 Core i Web uruchamia się z gałęzi `jh_feat_live_ai_creators` opartej na `staging`. Luma i jej worker wymagają migracji Alembic `e2210live`. Plugin Kompetencji musi obsługiwać podgląd, zapis zestawu operacji i odczyt potwierdzenia zapisu. Organizacja testowa potrzebuje skonfigurowanego połączenia z Lumą, profilu modelu i aktywnej integracji Kompetencji. Administrator wchodzi przez **Kompetencje → Konfiguracja**, edytor Automatyzacji lub akcję w Asystencie. Załącznik dodaje się w kreatorze.
 
-Core instaluje dwie lokalne paczki z `apps/api/vendor` przez `pnpm install --frozen-lockfile`. Są to artefakty dystrybucyjne SDK z osobnych repozytoriów. Kod źródłowy SDK Lumy znajduje się w `mentingo-ui/apps/luma-sdk` w commicie `642842a`, a SDK Kompetencji w `mentingo-plugins/packages/competencies` w commicie `72e2667`. Paczkę Lumy rozróżnia nazwa pliku i suma kontrolna w lockfile. Przy wydaniu należy opublikować wersje z tych zmian w normalnym procesie wydawania SDK, zastąpić referencje plikowe wersjami rejestrowymi i usunąć paczki oraz ich kopiowanie z Dockerfile. Gałąź demonstracyjna działa przed publikacją.
+Core instaluje dwie lokalne paczki z `apps/api/vendor` przez `pnpm install --frozen-lockfile`. Są to artefakty dystrybucyjne SDK z osobnych repozytoriów. Kod źródłowy SDK Lumy znajduje się w `mentingo-ui/apps/luma-sdk` w commitach `642842a` i `b0c63af`, a SDK Kompetencji w `mentingo-plugins/packages/competencies` w commicie `72e2667`. Paczkę Lumy rozróżnia nazwa pliku i suma kontrolna w lockfile. Przy wydaniu należy opublikować wersje z tych zmian w normalnym procesie wydawania SDK, zastąpić referencje plikowe wersjami rejestrowymi i usunąć paczki oraz ich kopiowanie z Dockerfile. Gałąź demonstracyjna działa przed publikacją.
 
 ### Przebieg weryfikacji
 
@@ -99,3 +99,11 @@ Panel Mission Control i API Kompetencji uruchamia ten sam serwer z `mentingo-plu
 W teście z OpenAI administrator doprecyzował w rozmowie, że potrzebuje osobnej pozycji mimo podobnej kompetencji w katalogu. Zobaczył nową kompetencję, dwa poziomy i powiązany profil w prywatnym szkicu, sprawdził wpływ i zatwierdził zapis. Po przeładowaniu zwykłych widoków oraz ponownym uruchomieniu pełnego serwera platformy Core odczytał z pluginu kompetencję i profil w wersji 1. Dla automatyzacji druga instrukcja zmieniła wyłącznie temat wiadomości. Oba podglądy workflow przeszły walidację Core.
 
 Zapis automatyzacji zwrócił potwierdzenie. Ponowienie tego samego żądania zwróciło identyczny wynik. Ponowny odczyt workflow potwierdził obecność zapisanych kroków. W sześciu scenariuszach przekazania z rzeczywistym OpenAI utrwalone wiadomości zawierały trzy oczekiwane akcje (kurs, kompetencje, automatyzacja), a trzy pozostałe nie miały akcji. Przypadek pytania o instrukcję sprawdził poprawny routing. Lokalna biblioteka pomocy była niedostępna, więc odpowiedź poinformowała o ograniczeniu i pominęła wyjaśnienie wyzwalacza.
+
+### Kontrola nad generowaniem i przekazanie rozmowy
+
+Komenda `stop` należy do publicznego SDK Lumy oraz do kontraktu Core. Po przejęciu kontroli zapisane elementy pozostają w szkicu, a kolejne zdarzenia zatrzymanej tury tracą prawo do zapisu. Ponowienie tej samej komendy jest idempotentne. Wywołanie modelu, które już trwa, może jeszcze odbierać dane od dostawcy. Zatrzymanie dotyczy zapisu do szkicu.
+
+Core sprawdza właściciela, tenant, domenę kreatora i wiadomość, która proponowała przekazanie. Widoczna historia kończy się na tej wiadomości. W kreatorach Kompetencji i Automatyzacji odczytuje się ją z prywatnego snapshotu, a kreator Kursów odtwarza ją przez chroniony odczyt przekazania. Bezpośrednie otwarcie z listy tworzy pustą rozmowę. Dostępność głównej akcji zależy od uprawnień użytkownika i konfiguracji generowania w Lumie.
+
+Próby w przeglądarce przez Caddy objęły prawdziwy model OpenAI, wyjście z menu klawiszem Escape, przejęcie kontroli w trakcie tury, edycję następnego polecenia na ekranie 390 px i podgląd wygenerowanej kompetencji. Dodatkowe przypadki sprawdzają trwałość kontekstu po odświeżeniu i ręczną ścieżkę bez dostępnej konfiguracji AI.

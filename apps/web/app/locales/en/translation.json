@@ -16,6 +16,41 @@
     "sessionNotFound": "This creator session is unavailable."
   },
   "liveCreator": {
+    "handoffHistory": "Earlier conversation with AI Assistant",
+    "mail": {
+      "open": "Open email",
+      "back": "Back to workflow",
+      "body": "Email body",
+      "noSubject": "No subject yet",
+      "empty": "The email body is empty.",
+      "incomplete": "This draft contains an incomplete email block."
+    },
+    "workspace": {
+      "competencies": "Competency creator",
+      "automations": "Automation creator",
+      "competenciesWelcome": "What should your team be able to do?",
+      "automationsWelcome": "What would you like to automate?",
+      "competenciesHint": "Describe a role, a skill or a change to your competency catalog.",
+      "automationsHint": "Describe the trigger, any conditions and the action to take.",
+      "competenciesExample": "Create a competency profile for a new team lead…",
+      "automationsExample": "When a learner is assigned a course with a deadline…",
+      "description": "Work with AI on a private draft and review its impact before applying.",
+      "takeControl": "Take control",
+      "openChat": "Open creator conversation",
+      "turnFailed": "Generation stopped before the request finished. Your draft is available. Retry the request or describe a change.",
+      "sourcesFailed": "Attachments could not be loaded."
+    },
+    "entry": {
+      "handoff": {
+        "courses": "Open course creator",
+        "competencies": "Open competency creator",
+        "automations": "Open automation creator",
+        "history": "Continue with this conversation",
+        "attach": "Add a file in the creator"
+      },
+      "edit": "Edit with AI",
+      "error": "Could not open this draft. Try again."
+    },
     "templateScope": "Template scope",
     "templateCopy": "Use a copy for this automation",
     "templateShared": "Edit the shared template",

@@ -39,9 +39,7 @@ describe("AssistantCreatorAccessService", () => {
       PERMISSIONS.COMPETENCIES_USE,
       PERMISSIONS.COMPETENCIES_MANAGE,
     ];
-    await expect(setup(grants, true, false).service.available("manager")).resolves.toEqual([
-      "competencies",
-    ]);
+    await expect(setup(grants, true, false).service.available("manager")).resolves.toEqual([]);
     await expect(setup(grants, false).service.available("manager")).resolves.toEqual(["courses"]);
     await expect(setup(grants).service.available("manager")).resolves.toEqual([
       "courses",

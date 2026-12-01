@@ -1,5 +1,5 @@
-import { Files, Globe2, Plus } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { Globe2, Plus } from "lucide-react";
+import { useCallback, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "~/components/ui/button";
@@ -8,6 +8,7 @@ import { Label } from "~/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
 import { Switch } from "~/components/ui/switch";
 import { Textarea } from "~/components/ui/textarea";
+import { useAuthoringPopupRef } from "~/modules/CourseAuthoring/hooks/useAuthoringPopupRef";
 
 import { CreatorSources } from "./CreatorSources";
 
@@ -33,6 +34,7 @@ export function CreatorTools({
   onResearchChange: (next: CreatorResearch) => void;
 }) {
   const { t } = useTranslation();
+  const fieldId = useId();
   const trigger = useRef<HTMLButtonElement | null>(null);
   const [portal, setPortal] = useState<HTMLElement | null>(null);
 
@@ -40,6 +42,11 @@ export function CreatorTools({
     trigger.current = button;
     setPortal(button?.closest<HTMLElement>("[data-vaul-drawer]") ?? null);
   }, []);
+  const researchId = `${fieldId}-research`;
+  const topicId = `${fieldId}-topic`;
+  const urlsId = `${fieldId}-urls`;
+  const dismiss = useCallback(() => onOpenChange(false), [onOpenChange]);
+  const popupRef = useAuthoringPopupRef(dismiss);
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
@@ -50,12 +57,17 @@ export function CreatorTools({
           data-testid="live-creator-tools"
           variant="ghost"
           size="icon"
-          className="size-8 rounded-lg"
+          className="size-8 rounded-lg text-neutral-700"
         >
           <Plus className="size-4" />
         </Button>
       </PopoverTrigger>
       <PopoverContent
+        ref={popupRef}
+        data-course-authoring-popup
+        data-vaul-no-drag
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
         align="start"
         side="top"
         portalContainer={portal ?? undefined}
@@ -64,42 +76,47 @@ export function CreatorTools({
           onOpenChange(false);
           trigger.current?.focus();
         }}
-        className="z-[70] max-h-[50dvh] w-[min(22rem,calc(100vw-2rem))] overflow-auto p-3"
-        onOpenAutoFocus={(event) => event.preventDefault()}
+        className="z-[70] max-h-[50dvh] w-[min(20rem,calc(100vw-2rem))] overflow-auto rounded-xl p-1.5"
       >
-        <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
-          <Files className="size-4 text-primary-600" />
-          {t("courseAuthoring.tools.attachFiles")}
-        </h3>
         <CreatorSources snapshot={snapshot} disabled={disabled} mutation={mutation} />
         {snapshot.domain === "competencies" && (
-          <div className="mt-3 border-t pt-3">
-            <label className="flex items-center justify-between gap-2 text-sm font-medium">
-              <span className="flex items-center gap-2">
-                <Globe2 className="size-4 text-primary-600" />
+          <div className="mt-1 border-t border-neutral-100 pt-1 dark:border-neutral-800">
+            <div className="flex h-9 items-center gap-2.5 px-2">
+              <Globe2 aria-hidden="true" className="size-4 shrink-0 text-neutral-600" />
+              <Label
+                htmlFor={researchId}
+                className="min-w-0 flex-1 cursor-pointer truncate text-sm font-medium"
+              >
                 {t("liveCreator.research")}
-              </span>
+              </Label>
               <Switch
+                id={researchId}
                 disabled={disabled}
                 checked={research.enabled}
                 onCheckedChange={(enabled) => onResearchChange({ ...research, enabled })}
               />
-            </label>
+            </div>
             {research.enabled && (
-              <div className="mt-3 grid gap-2">
-                <Label htmlFor="creator-topic">{t("liveCreator.publicTopic")}</Label>
+              <div className="grid gap-1.5 px-2 pb-2 pt-1 motion-safe:duration-150 motion-safe:animate-in motion-safe:fade-in">
+                <Label htmlFor={topicId} className="text-xs text-neutral-600">
+                  {t("liveCreator.publicTopic")}
+                </Label>
                 <Input
                   disabled={disabled}
-                  id="creator-topic"
+                  id={topicId}
+                  className="h-8 text-sm"
                   maxLength={1000}
                   value={research.query}
                   onChange={(event) => onResearchChange({ ...research, query: event.target.value })}
                 />
-                <Label htmlFor="creator-public-urls">{t("liveCreator.urls")}</Label>
+                <Label htmlFor={urlsId} className="mt-1 text-xs text-neutral-600">
+                  {t("liveCreator.urls")}
+                </Label>
                 <Textarea
                   disabled={disabled}
-                  id="creator-public-urls"
+                  id={urlsId}
                   rows={2}
+                  className="min-h-0 resize-none text-sm"
                   value={research.urls}
                   onChange={(event) => onResearchChange({ ...research, urls: event.target.value })}
                 />

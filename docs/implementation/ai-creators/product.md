@@ -49,10 +49,10 @@ Administrator może opisać cel, zobaczyć edytowalny szkic i iterować, aż bę
 
 ## Scenariusze do przejścia z designerką
 
-| Scenariusz | Co trzeba zobaczyć w prototypie |
-| --- | --- |
-| Import trzech ról przez Asystenta | CTA z briefem, dodanie pliku, interpretacja macierzy, porównanie wymagań ról, ręczna korekta poziomu, potwierdzenie weryfikatora i podgląd skutków. |
-| Zmiana działającej automatyzacji | Przed i po dla zdarzenia, warunków i odbiorców, podgląd maila, wybór kopii lub edycji wspólnego szablonu, symulacja i jawne zastosowanie. |
+| Scenariusz                              | Co trzeba zobaczyć w prototypie                                                                                                                     |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Import trzech ról przez Asystenta       | CTA z briefem, dodanie pliku, interpretacja macierzy, porównanie wymagań ról, ręczna korekta poziomu, potwierdzenie weryfikatora i podgląd skutków. |
+| Zmiana działającej automatyzacji        | Przed i po dla zdarzenia, warunków i odbiorców, podgląd maila, wybór kopii lub edycji wspólnego szablonu, symulacja i jawne zastosowanie.           |
 | Trwałe usunięcie i problem przy zapisie | Zakres utraty historii i dokumentów, osobne potwierdzenie usunięcia, widoczny powód problemu, pominięcie zmiany z zależnościami i ponowny przegląd. |
 
 Do zaprojektowania pozostają układ rozmowy i szkicu na małych ekranach, miejsce pytań blokujących, przejście od edycji do porównania przed i po oraz czytelne stany wczytywania pliku, symulacji i ponownego zatwierdzenia. Dobrze zacząć od przykładów z rzeczywistych, zanonimizowanych macierzy i workflow klienta.
@@ -60,3 +60,13 @@ Do zaprojektowania pozostają układ rozmowy i szkicu na małych ekranach, miejs
 ## Jak ocenić pierwszą wersję
 
 W pilocie sprawdzić czas do pierwszego użytecznego szkicu, liczbę ręcznych poprawek, porzucenia po CTA i przed zapisem oraz to, czy użytkownicy poprawnie rozumieją wpływ na pracowników albo odbiorców maili. Progi i próbkę ustalić po pierwszych obserwacjach.
+
+## Wejście do kreatora i praca przy otwartym szkicu
+
+Na liście Automatyzacji i w tabeli Kursów użytkownik wybiera sposób tworzenia przed otwarciem edytora. Gdy integracja i uprawnienia pozwalają generować, główną akcją jest **Utwórz z AI**, a akcja ręczna ma obrys. Bez dostępu do AI główną akcją pozostaje tworzenie ręczne. W Kompetencjach przycisk otwiera tę samą szufladę z poziomu przeglądu.
+
+W Asystencie jedna karta nazywa docelowy kreator i informuje o przekazaniu rozmowy. Spinacz otwiera go z dostępem do załączników. Historia aż do wybranej wiadomości towarzyszy szkicowi po odświeżeniu. Przy wejściu bezpośrednio z listy rozmowa zaczyna się od zera.
+
+Szuflada korzysta z kompozytora kursów. Podczas generowania zsuwa się, a na środku pozostaje pole następnej wiadomości. Wskaźnik AI pokazuje zmieniany element, a **Przejmij kontrolę** zatrzymuje dalsze zapisy AI w bieżącej turze. E-mail w grafie pokazuje osobno nazwę szablonu, temat i sformatowaną treść. Rewizja i atomowe zastosowanie pozostają oddzielnymi decyzjami administratora.
+
+Wybór wzorca opiera się na dwóch obserwacjach. Zapier pozwala opisać nowy workflow z poziomu edytora i dopracować go w rozmowie. Notion umieszcza akcję edycji przy wybranej treści. W Mentingo pierwsze podejście odpowiada wejściu **Utwórz z AI**, a drugie pracy przy otwartym rekordzie. [Zapier Copilot](https://help.zapier.com/hc/en-us/articles/15703650952077-Use-the-power-of-AI-to-generate-Zaps) · [Notion AI](https://www.notion.com/help/guides/notion-ai-for-docs)

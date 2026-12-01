@@ -40424,6 +40424,11 @@ export interface OpenCreatorSessionResponse {
       role: "user" | "assistant";
       text: string;
     }[];
+    /** @maxItems 100 */
+    handoffHistory: {
+      role: "user" | "assistant";
+      text: string;
+    }[];
   };
 }
 
@@ -40466,6 +40471,11 @@ export interface GetCreatorSessionResponse {
     turns: {
       /** @format uuid */
       id: string;
+      role: "user" | "assistant";
+      text: string;
+    }[];
+    /** @maxItems 100 */
+    handoffHistory: {
       role: "user" | "assistant";
       text: string;
     }[];
@@ -40519,7 +40529,7 @@ export interface SendCreatorCommandBody {
   commandId: string;
   /** @min 0 */
   expectedRevision: number;
-  type: "generate" | "edit";
+  type: "generate" | "edit" | "stop";
   /** @maxLength 32000 */
   text?: string;
   /** @maxItems 2000 */
@@ -40598,6 +40608,11 @@ export interface SendCreatorCommandResponse {
     turns: {
       /** @format uuid */
       id: string;
+      role: "user" | "assistant";
+      text: string;
+    }[];
+    /** @maxItems 100 */
+    handoffHistory: {
       role: "user" | "assistant";
       text: string;
     }[];

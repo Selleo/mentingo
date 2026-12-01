@@ -16,6 +16,41 @@
     "sessionNotFound": "Ta sesja kreatora jest niedostępna."
   },
   "liveCreator": {
+    "handoffHistory": "Wcześniejsza rozmowa z asystentem AI",
+    "mail": {
+      "open": "Otwórz wiadomość",
+      "back": "Wróć do automatyzacji",
+      "body": "Treść wiadomości",
+      "noSubject": "Brak tematu",
+      "empty": "Wiadomość nie ma jeszcze treści.",
+      "incomplete": "Szkic zawiera niekompletny blok wiadomości."
+    },
+    "workspace": {
+      "competencies": "Kreator kompetencji",
+      "automations": "Kreator automatyzacji",
+      "competenciesWelcome": "Co powinien umieć Twój zespół?",
+      "automationsWelcome": "Co chcesz zautomatyzować?",
+      "competenciesHint": "Opisz rolę, umiejętność lub zmianę w katalogu kompetencji.",
+      "automationsHint": "Opisz zdarzenie wyzwalające, warunki i działanie do wykonania.",
+      "competenciesExample": "Utwórz profil kompetencji dla nowego lidera zespołu…",
+      "automationsExample": "Gdy uczestnik otrzyma kurs z terminem ukończenia…",
+      "description": "Pracuj z AI nad prywatnym szkicem i sprawdź wpływ zmian przed ich zastosowaniem.",
+      "takeControl": "Przejmij kontrolę",
+      "openChat": "Otwórz rozmowę z kreatorem",
+      "turnFailed": "Generowanie zostało przerwane. Szkic jest dostępny. Ponów polecenie lub opisz zmianę.",
+      "sourcesFailed": "Nie udało się wczytać załączników."
+    },
+    "entry": {
+      "handoff": {
+        "courses": "Otwórz kreator kursów",
+        "competencies": "Otwórz kreator kompetencji",
+        "automations": "Otwórz kreator automatyzacji",
+        "history": "Kontynuuj z historią tej rozmowy",
+        "attach": "Dodaj plik w kreatorze"
+      },
+      "edit": "Edytuj z AI",
+      "error": "Nie udało się otworzyć szkicu. Spróbuj ponownie."
+    },
     "templateScope": "Zakres zmian szablonu",
     "templateCopy": "Użyj kopii w tej automatyzacji",
     "templateShared": "Edytuj wspólny szablon",

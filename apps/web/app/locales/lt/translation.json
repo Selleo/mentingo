@@ -16,6 +16,41 @@
     "sessionNotFound": "Ši sesija nepasiekiama."
   },
   "liveCreator": {
+    "handoffHistory": "Ankstesnis pokalbis su DI asistentu",
+    "mail": {
+      "open": "Atverti laišką",
+      "back": "Grįžti į darbo eigą",
+      "body": "Laiško turinys",
+      "noSubject": "Temos dar nėra",
+      "empty": "Laiško turinys tuščias.",
+      "incomplete": "Juodraštyje yra neužbaigtas laiško blokas."
+    },
+    "workspace": {
+      "competencies": "Kompetencijų kūrimo įrankis",
+      "automations": "Automatizacijų kūrimo įrankis",
+      "competenciesWelcome": "Ką jūsų komanda turėtų mokėti?",
+      "automationsWelcome": "Ką norėtumėte automatizuoti?",
+      "competenciesHint": "Aprašykite pareigas, įgūdį ar kompetencijų katalogo pakeitimą.",
+      "automationsHint": "Aprašykite įvykį, sąlygas ir veiksmą, kurį reikia atlikti.",
+      "competenciesExample": "Sukurk kompetencijų profilį naujam komandos vadovui…",
+      "automationsExample": "Kai besimokančiajam priskiriamas kursas su terminu…",
+      "description": "Kurkite privatų juodraštį su DI ir prieš pritaikydami pakeitimus peržiūrėkite jų poveikį.",
+      "takeControl": "Perimti valdymą",
+      "openChat": "Atverti pokalbį",
+      "turnFailed": "Generavimas nutrūko. Juodraštis išliko. Pakartokite užklausą arba aprašykite pakeitimą.",
+      "sourcesFailed": "Nepavyko įkelti priedų."
+    },
+    "entry": {
+      "handoff": {
+        "courses": "Atverti kursų kūrimo įrankį",
+        "competencies": "Atverti kompetencijų kūrimo įrankį",
+        "automations": "Atverti automatizavimo kūrimo įrankį",
+        "history": "Tęsti su šio pokalbio istorija",
+        "attach": "Pridėti failą kūrimo įrankyje"
+      },
+      "edit": "Redaguoti su DI",
+      "error": "Nepavyko atidaryti juodraščio. Bandykite dar kartą."
+    },
     "templateScope": "Šablono pakeitimų taikymas",
     "templateCopy": "Šiai automatizacijai naudoti kopiją",
     "templateShared": "Redaguoti bendrinamą šabloną",
