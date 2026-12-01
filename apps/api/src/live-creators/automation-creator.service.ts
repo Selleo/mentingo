@@ -14,6 +14,7 @@ import {
   type AutomationStep,
   type AutomationDefinition,
 } from "@repo/shared";
+import { Type } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 
@@ -22,6 +23,7 @@ import { AUTOMATION_LIFECYCLE_OPERATIONS } from "src/automations/automation.cons
 import { buildAutomationEventCatalogWithSamples } from "src/automations/mappers/automation-event-preview.mapper";
 import {
   automationDefinitionSchema,
+  automationWorkflowSchema,
   type AutomationSimulationResponse,
 } from "src/automations/schema/automation.schema";
 import { AutomationManagementService } from "src/automations/services/automation-management.service";
@@ -144,6 +146,18 @@ export class AutomationCreatorService {
     }
     return {
       context: {
+        valueSchemas: {
+          automation: Type.Object({
+            name: automationDefinitionSchema.properties.name,
+            description: automationDefinitionSchema.properties.description,
+            rootStepId: automationWorkflowSchema.properties.rootStepId,
+          }),
+          step: automationWorkflowSchema.properties.steps.items,
+          emailTemplate: Type.Object({
+            ...createEmailTemplateSchema.properties,
+            editShared: Type.Optional(Type.Boolean()),
+          }),
+        },
         events: buildAutomationEventCatalogWithSamples(language),
         templates,
         groups,

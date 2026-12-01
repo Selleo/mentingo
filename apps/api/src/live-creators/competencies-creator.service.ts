@@ -12,6 +12,7 @@ import { COMPETENCIES_COMMAND_OPERATIONS } from "src/competencies/competencies.c
 import { CompetenciesService } from "src/competencies/competencies.service";
 import {
   competenciesCommandSchema,
+  competencyCreatorValueSchemas,
   COMPETENCIES_MAX_PAGE_SIZE,
 } from "src/competencies/schemas/competencies.schema";
 
@@ -175,7 +176,15 @@ export class CompetenciesCreatorService {
         text.includes(person.id) ||
         (person.name.trim() && text.includes(normalize(person.name))),
     );
-    return { context: { ...catalog, courses: options.courses, verifierCandidates }, items };
+    return {
+      context: {
+        ...catalog,
+        courses: options.courses,
+        verifierCandidates,
+        valueSchemas: competencyCreatorValueSchemas,
+      },
+      items,
+    };
   }
 
   async preview(actor: CurrentUserType, items: CreatorItem[], language: SupportedLanguages) {
