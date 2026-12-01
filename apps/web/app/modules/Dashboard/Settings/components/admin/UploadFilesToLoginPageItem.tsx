@@ -24,7 +24,7 @@ export const UploadFilesToLoginPageItem = ({
 
   return (
     <div
-      className="flex items-center justify-between gap-4 rounded-lg border bg-white px-4 py-3 shadow-sm transition-colors hover:border-primary-200 hover:bg-primary-50/40"
+      className="flex items-center justify-between gap-4 rounded-lg border bg-white px-4 py-3 shadow-mds-drop transition-colors hover:border-primary-200 hover:bg-primary-50/40"
       data-testid={SETTINGS_PAGE_HANDLES.loginPageFileItem(resource.name)}
     >
       <div className="flex min-w-0 items-center gap-3">

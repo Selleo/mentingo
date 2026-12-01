@@ -292,7 +292,7 @@ export const ProposalGroup = ({
     <section
       className={cn(
         "max-w-xl space-y-2",
-        needsAction && "rounded-xl border border-primary-200 bg-primary-50/60 p-3 shadow-sm",
+        needsAction && "rounded-xl border border-primary-200 bg-primary-50/60 p-3 shadow-mds-drop",
       )}
       data-testid={`course-authoring-proposal-group-${requestId}`}
       data-state={state}

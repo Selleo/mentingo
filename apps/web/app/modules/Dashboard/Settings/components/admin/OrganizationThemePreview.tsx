@@ -20,7 +20,7 @@ export const OrganizationThemePreview = () => {
       data-testid={SETTINGS_PAGE_HANDLES.THEME_PREVIEW}
     >
       <div className="flex flex-1 items-center">
-        <div className="flex w-full flex-col gap-5 rounded-lg border border-neutral-200 bg-white p-5 shadow-sm">
+        <div className="flex w-full flex-col gap-5 rounded-lg border border-neutral-200 bg-white p-5 shadow-mds-drop">
           <div className="flex items-start justify-between gap-3">
             <div className="flex flex-col">
               <p className="body-base-md text-neutral-950">

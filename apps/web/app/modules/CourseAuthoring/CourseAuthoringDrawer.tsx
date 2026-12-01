@@ -157,7 +157,7 @@ export const CourseAuthoringDrawer = ({
           onOpenAutoFocus={() => closeButtonRef.current?.focus({ preventScroll: true })}
           style={!expanded && drawerHeight !== null ? { height: `${drawerHeight}px` } : undefined}
           className={cn(
-            "scrollbar-hide overflow-visible rounded-t-2xl border-neutral-200 bg-white p-0 shadow-2xl [&>div:first-child]:hidden",
+            "scrollbar-hide overflow-visible rounded-t-2xl border-neutral-200 bg-white p-0 shadow-mds-beautiful [&>div:first-child]:hidden",
             !open && "pointer-events-none invisible",
             expanded ? "h-[90dvh]" : "h-[min(32rem,82dvh)]",
           )}

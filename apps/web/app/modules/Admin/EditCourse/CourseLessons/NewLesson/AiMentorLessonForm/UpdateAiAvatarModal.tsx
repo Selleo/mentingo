@@ -127,7 +127,7 @@ const UpdateAiAvatarModal = ({
           <div className="flex flex-col items-center gap-4">
             {draftPreview && (
               <div className="relative">
-                <Avatar className="size-32 overflow-hidden border shadow-sm">
+                <Avatar className="size-32 overflow-hidden border shadow-mds-drop">
                   <AvatarImage src={safeAvatarPreview} />
                   <AvatarFallback>
                     <Icon name="AiMentor" className="size-12 text-primary" />
@@ -137,7 +137,7 @@ const UpdateAiAvatarModal = ({
                   type="button"
                   size="icon"
                   onClick={handleRemove}
-                  className="absolute left-0 bottom-0 text-contrast bg-brand size-8 rounded-full shadow-md"
+                  className="absolute left-0 bottom-0 text-contrast bg-brand size-8 rounded-full shadow-mds-drop"
                   title={t("common.button.delete")}
                 >
                   <Minus className="size-8" />

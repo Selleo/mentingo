@@ -49,7 +49,7 @@ function DeadlineDatePicker({ deadline, onChange, placeholder }: DeadlineDatePic
         <Button
           type="button"
           variant="outline"
-          className="w-full justify-start gap-2 border-neutral-200 bg-white font-normal text-neutral-900 shadow-sm"
+          className="w-full justify-start gap-2 border-neutral-200 bg-white font-normal text-neutral-900 shadow-mds-drop"
         >
           <CalendarDays className="size-4 shrink-0 text-neutral-500" />
           <span className="truncate text-left">
@@ -97,7 +97,7 @@ export default function DeadlineModal({
   return (
     <Dialog open onOpenChange={(open) => !open && !isSaving && onClose()}>
       <DialogContent
-        className="max-h-[90vh] max-w-2xl overflow-y-auto rounded-2xl border-0 bg-white p-4 shadow-2xl md:p-6"
+        className="max-h-[90vh] max-w-2xl overflow-y-auto rounded-2xl border-0 bg-white p-4 shadow-mds-beautiful md:p-6"
         noCloseButton
         aria-describedby={undefined}
       >

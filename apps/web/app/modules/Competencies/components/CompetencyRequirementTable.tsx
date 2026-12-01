@@ -40,7 +40,7 @@ export function CompetencyRequirementTable({
 }: CompetencyRequirementTableProps) {
   const { t } = useTranslation();
   return (
-    <section className="min-w-0 overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">
+    <section className="min-w-0 overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-mds-drop">
       <div className="flex flex-col gap-3 p-5 pb-4 sm:p-6 sm:pb-4">
         <div className="space-y-1">
           <h2 className="h6 text-neutral-950">{t("competencies.employee.requirementsTitle")}</h2>

@@ -437,7 +437,7 @@ export const AuthoringBriefPanel = ({
       {visibleAttachments.map((attachment) => (
         <div
           key={attachment.id}
-          className="flex min-w-0 max-w-sm items-center gap-2.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-2 shadow-sm"
+          className="flex min-w-0 max-w-sm items-center gap-2.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-2 shadow-mds-drop"
         >
           <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary-50 text-primary-700">
             {attachment.uploading ||

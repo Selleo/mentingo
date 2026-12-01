@@ -103,13 +103,13 @@ const TopCoursesCarousel = ({ courses }: TopCoursesCarouselProps) => {
         {canScrollPrev && (
           <CarouselPrevious
             iconSize={24}
-            className="absolute left-2 top-1/2 z-[150] border-none flex h-[52px] w-[52px] -translate-y-1/2 items-center justify-center rounded-full bg-black/70 shadow-lg transition-all hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:opacity-0 md:group-hover:opacity-100 bg-white hover:border-none duration-200 group-data-[card-over-arrows]:pointer-events-none group-data-[card-over-arrows]:!opacity-0"
+            className="absolute left-2 top-1/2 z-[150] border-none flex h-[52px] w-[52px] -translate-y-1/2 items-center justify-center rounded-full bg-black/70 shadow-mds-beautiful transition-all hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:opacity-0 md:group-hover:opacity-100 bg-white hover:border-none duration-200 group-data-[card-over-arrows]:pointer-events-none group-data-[card-over-arrows]:!opacity-0"
           />
         )}
         {canScrollNext && (
           <CarouselNext
             iconSize={24}
-            className="absolute right-2 top-1/2 z-[150] border-none flex h-[52px] w-[52px] -translate-y-1/2 items-center justify-center rounded-full bg-black/70 shadow-lg transition-all hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:opacity-0 md:group-hover:opacity-100 bg-white hover:border-none duration-200 group-data-[card-over-arrows]:pointer-events-none group-data-[card-over-arrows]:!opacity-0"
+            className="absolute right-2 top-1/2 z-[150] border-none flex h-[52px] w-[52px] -translate-y-1/2 items-center justify-center rounded-full bg-black/70 shadow-mds-beautiful transition-all hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:opacity-0 md:group-hover:opacity-100 bg-white hover:border-none duration-200 group-data-[card-over-arrows]:pointer-events-none group-data-[card-over-arrows]:!opacity-0"
           />
         )}
       </Carousel>

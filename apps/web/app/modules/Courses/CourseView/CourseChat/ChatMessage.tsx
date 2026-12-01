@@ -105,7 +105,7 @@ export function ChatMessage({
           )}
           <div
             className={cn(
-              "inline-block max-w-full rounded-xl px-3 py-2 text-[0.875rem] leading-5 shadow-sm",
+              "inline-block max-w-full rounded-xl px-3 py-2 text-[0.875rem] leading-5 shadow-mds-drop",
               "rounded-tl-md",
               messageBubbleClassName,
             )}

@@ -316,7 +316,7 @@ const QuizLessonForm = ({
 
   return (
     <div data-testid={QUIZ_LESSON_FORM_HANDLES.ROOT} className="w-full max-w-full">
-      <div className="w-full max-w-full rounded-lg bg-white p-8 shadow-lg">
+      <div className="w-full max-w-full rounded-lg bg-white p-8 shadow-mds-beautiful">
         {hasMissingTranslations && <MissingTranslationsAlert />}
         {!lessonToEdit && (
           <Breadcrumb

@@ -117,7 +117,7 @@ export const CourseLanguageSelector = ({
           <TooltipContent
             side="top"
             align="center"
-            className="max-w-xs whitespace-pre-line break-words rounded border-neutral-200 bg-white px-2 py-1 text-sm shadow-md"
+            className="max-w-xs whitespace-pre-line break-words rounded border-neutral-200 bg-white px-2 py-1 text-sm shadow-mds-drop"
           >
             <span className="text-neutral-950">
               {t("adminCourseView.createLanguage.editConstraints", {

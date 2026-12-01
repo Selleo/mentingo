@@ -98,7 +98,7 @@ export function AssistantComposer({
       })}
     >
       <form
-        className="rounded-2xl border border-border bg-background px-3 py-3 shadow-md"
+        className="rounded-2xl border border-border bg-background px-3 py-3 shadow-mds-drop"
         onSubmit={(event) => {
           event.preventDefault();
           submit();

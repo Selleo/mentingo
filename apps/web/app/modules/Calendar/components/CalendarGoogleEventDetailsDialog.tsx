@@ -40,7 +40,7 @@ export function CalendarGoogleEventDetailsDialog({
     <>
       <DialogHeader className="border-b border-[#188038]/20 bg-[#f3faf5] px-6 py-5">
         <div className="flex items-start gap-3 pr-7">
-          <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-white shadow-sm ring-1 ring-[#188038]/15">
+          <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-white shadow-mds-drop ring-1 ring-[#188038]/15">
             <Icon name="Google" className="size-4" aria-hidden="true" />
           </div>
           <div className="min-w-0">

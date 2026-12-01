@@ -102,7 +102,7 @@ const QuestionSelector = ({ addQuestion, disabled = false }: QuestionSelectorPro
           <Icon name={showOptions ? "ArrowUp" : "ArrowDown"} className="ml-2" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-64 rounded bg-white p-2 text-black shadow-lg transition-all duration-200">
+      <DropdownMenuContent className="w-64 rounded bg-white p-2 text-black shadow-mds-beautiful transition-all duration-200">
         <DropdownMenuLabel className="body-base-md w-full p-2 text-left text-black">
           {t("adminCourseView.curriculum.lesson.other.selectQuestionType")}
         </DropdownMenuLabel>

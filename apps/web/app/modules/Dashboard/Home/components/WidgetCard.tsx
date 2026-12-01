@@ -138,7 +138,7 @@ export function DashboardWidgetHeader({
                 <TooltipContent
                   side="bottom"
                   align="start"
-                  className="max-w-xs whitespace-pre-line break-words rounded bg-black px-2 py-1 text-sm text-white shadow-md"
+                  className="max-w-xs whitespace-pre-line break-words rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
                 >
                   {scopeTooltip}
                   <TooltipArrow className="fill-black" />
@@ -161,7 +161,7 @@ export function DashboardWidgetHeader({
                 <TooltipContent
                   side="bottom"
                   align="start"
-                  className="max-w-xs whitespace-pre-line break-words rounded bg-black px-2 py-1 text-sm text-white shadow-md"
+                  className="max-w-xs whitespace-pre-line break-words rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
                 >
                   <p>{info}</p>
                   <TooltipArrow className="fill-black" />

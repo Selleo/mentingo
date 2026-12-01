@@ -76,7 +76,7 @@ export default function AuthorModal({
   return (
     <Dialog open onOpenChange={(open) => !open && !isSaving && onClose()}>
       <DialogContent
-        className="max-h-[90vh] max-w-6xl overflow-y-auto rounded-2xl border-0 bg-white p-0 shadow-2xl"
+        className="max-h-[90vh] max-w-6xl overflow-y-auto rounded-2xl border-0 bg-white p-0 shadow-mds-beautiful"
         noCloseButton
         aria-describedby={undefined}
       >
@@ -87,7 +87,7 @@ export default function AuthorModal({
               aria-label={t("modernCourseView.author.close")}
               onClick={onClose}
               disabled={isSaving}
-              className="absolute right-2 top-2 flex size-10 items-center justify-center rounded-full bg-white shadow-md transition-colors hover:bg-neutral-100 md:right-4 md:top-4 md:hidden"
+              className="absolute right-2 top-2 flex size-10 items-center justify-center rounded-full bg-white shadow-mds-drop transition-colors hover:bg-neutral-100 md:right-4 md:top-4 md:hidden"
             >
               <X className="size-5 text-neutral-800" />
             </button>
@@ -179,7 +179,7 @@ export default function AuthorModal({
                       key={course.id}
                       to={`/course/${course.slug}`}
                       onClick={onClose}
-                      className="group block cursor-pointer rounded-xl border border-neutral-200 p-4 transition-all hover:border-primary-700 hover:shadow-md"
+                      className="group block cursor-pointer rounded-xl border border-neutral-200 p-4 transition-all hover:border-primary-700 hover:shadow-mds-drop"
                     >
                       <div className="mb-2">
                         <h5 className="mb-1 font-bold leading-snug text-neutral-950 transition-colors group-hover:text-primary-700">

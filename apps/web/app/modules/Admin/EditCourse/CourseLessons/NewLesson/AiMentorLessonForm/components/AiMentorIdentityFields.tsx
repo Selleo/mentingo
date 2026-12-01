@@ -84,13 +84,13 @@ export const AiMentorIdentityFields = ({
             (avatarPreview ? (
               <button
                 type="button"
-                className="absolute -bottom-0 -left-0 flex size-4 items-center justify-center rounded-full bg-primary text-contrast shadow-md hover:opacity-80"
+                className="absolute -bottom-0 -left-0 flex size-4 items-center justify-center rounded-full bg-primary text-contrast shadow-mds-drop hover:opacity-80"
                 onClick={onRemoveAvatar}
               >
                 <Minus className="size-4" />
               </button>
             ) : (
-              <div className="absolute -bottom-0 -left-0 flex size-4 items-center justify-center rounded-full bg-neutral-100 text-neutral-800 shadow-md hover:opacity-80">
+              <div className="absolute -bottom-0 -left-0 flex size-4 items-center justify-center rounded-full bg-neutral-100 text-neutral-800 shadow-mds-drop hover:opacity-80">
                 <Camera className="size-3" />
               </div>
             ))}
@@ -115,7 +115,7 @@ export const AiMentorIdentityFields = ({
                     <TooltipContent
                       side="top"
                       align="center"
-                      className="max-w-xs whitespace-pre-line break-words rounded bg-black px-2 py-1 text-sm text-white shadow-md"
+                      className="max-w-xs whitespace-pre-line break-words rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
                     >
                       {t("adminCourseView.curriculum.lesson.other.aiMentorPersonaTooltip")}
                       <TooltipArrow className="fill-black" />

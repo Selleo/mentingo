@@ -67,7 +67,7 @@ export default function ArticlesTOC({ isMobile }: { isMobile: boolean }) {
             variant="primary"
             size="icon"
             aria-label={t("adminArticleView.toc.title")}
-            className="fixed bottom-4 left-4 z-30 size-12 rounded-full shadow-lg"
+            className="fixed bottom-4 left-4 z-30 size-12 rounded-full shadow-mds-beautiful"
           >
             <Icon name="Article" className="size-5 text-contrast" />
           </Button>

@@ -63,7 +63,7 @@ export const AuthoringAttentionNotice = ({ courseId, language, onOpen }: Props) 
     return null;
   return (
     <div className="fixed bottom-5 right-5 z-40" role="status" aria-live="polite">
-      <Button type="button" onClick={onOpen} className="gap-2 shadow-lg">
+      <Button type="button" onClick={onOpen} className="gap-2 shadow-mds-beautiful">
         <MessageCircleQuestion className="size-4" aria-hidden="true" />
         {t("courseAuthoring.activityRail.needsInput")}
       </Button>

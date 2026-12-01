@@ -66,7 +66,7 @@ export const AuthoringReasoningControl = ({ value, onChange, disabled }: Props) 
         side="top"
         sideOffset={8}
         data-vaul-no-drag
-        className="z-[70] w-72 rounded-2xl border-neutral-200 p-4 shadow-lg"
+        className="z-[70] w-72 rounded-2xl border-neutral-200 p-4 shadow-mds-beautiful"
         onPointerDown={(event) => event.stopPropagation()}
       >
         <div className="flex items-baseline justify-between gap-3">
@@ -100,7 +100,7 @@ export const AuthoringReasoningControl = ({ value, onChange, disabled }: Props) 
             ))}
             <span
               aria-hidden="true"
-              className="absolute top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary-700 bg-white shadow-md transition-[left] duration-200 ease-out motion-reduce:transition-none"
+              className="absolute top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary-700 bg-white shadow-mds-drop transition-[left] duration-200 ease-out motion-reduce:transition-none"
               style={{ left: `${progress}%` }}
             />
           </div>

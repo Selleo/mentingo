@@ -150,7 +150,7 @@ export function ReportBreakdownChart({
                 if (!active || !payload?.length) return null;
                 const bar = payload[0].payload as BreakdownStatusBar;
                 return (
-                  <div className="rounded-lg border border-neutral-200 bg-background px-3 py-2 shadow-sm">
+                  <div className="rounded-lg border border-neutral-200 bg-background px-3 py-2 shadow-mds-drop">
                     <p className="body-sm-md text-neutral-950">{bar.label}</p>
                     {Object.values(BREAKDOWN_STATUSES).map((status) => (
                       <p key={status} className="details text-neutral-700">

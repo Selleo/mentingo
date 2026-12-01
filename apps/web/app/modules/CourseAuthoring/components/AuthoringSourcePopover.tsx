@@ -162,7 +162,7 @@ export const AuthoringSourcePopover = ({
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="scrollbar-hide pointer-events-auto z-[70] max-h-[calc(100dvh-6rem)] w-[min(30rem,calc(100vw-2rem))] space-y-4 overflow-y-auto border-neutral-200 bg-white p-3 shadow-xl"
+        className="scrollbar-hide pointer-events-auto z-[70] max-h-[calc(100dvh-6rem)] w-[min(30rem,calc(100vw-2rem))] space-y-4 overflow-y-auto border-neutral-200 bg-white p-3 shadow-mds-beautiful"
         ref={setPopupRef}
         data-course-authoring-popup
         data-vaul-no-drag

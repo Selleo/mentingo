@@ -188,7 +188,7 @@ export const AuthoringComposer = ({
 
   return (
     <form
-      className="rounded-2xl border border-neutral-200 bg-white px-3 py-3 shadow-md"
+      className="rounded-2xl border border-neutral-200 bg-white px-3 py-3 shadow-mds-drop"
       onSubmit={(event) => {
         event.preventDefault();
         submit();

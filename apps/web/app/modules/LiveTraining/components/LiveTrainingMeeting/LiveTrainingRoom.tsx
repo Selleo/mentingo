@@ -93,7 +93,7 @@ function LiveTrainingRoomContent({
       >
         <DrawerContent
           overlayClassName="bg-transparent"
-          className="bottom-0 left-auto right-0 top-0 z-[70] mt-0 h-full w-full max-w-[26rem] overflow-hidden rounded-none border-l border-primary-100 bg-white p-0 shadow-xl sm:max-w-[26rem] [&>div:first-child]:hidden"
+          className="bottom-0 left-auto right-0 top-0 z-[70] mt-0 h-full w-full max-w-[26rem] overflow-hidden rounded-none border-l border-primary-100 bg-white p-0 shadow-mds-beautiful sm:max-w-[26rem] [&>div:first-child]:hidden"
         >
           <DrawerHeader className="border-b border-primary-100 px-5 py-4 text-left">
             <DrawerTitle className="body-base-md text-primary-950">

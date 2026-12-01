@@ -123,7 +123,7 @@ const CertificateControls = ({
             align="end"
             sideOffset={8}
             className={cn(
-              "z-[60] rounded-lg border bg-white p-3 text-popover-foreground shadow-md outline-none",
+              "z-[60] rounded-lg border bg-white p-3 text-popover-foreground shadow-mds-drop outline-none",
               "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
               "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
             )}

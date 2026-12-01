@@ -95,7 +95,7 @@ const TopCourseCard = ({
       </div>
 
       <Link to={`/course/${id}`} className="block relative">
-        <div className="relative aspect-video overflow-hidden rounded-lg border border-gray-200 bg-white shadow-md transition-transform duration-300 group-hover:-translate-y-1">
+        <div className="relative aspect-video overflow-hidden rounded-lg border border-gray-200 bg-white shadow-mds-drop transition-transform duration-300 group-hover:-translate-y-1">
           {trailerUrl ? (
             <>
               <img
@@ -144,7 +144,7 @@ const TopCourseCard = ({
       <Link
         to={`/course/${id}`}
         className={cn(
-          "absolute left-1/2 top-0 z-50 w-full -translate-x-1/2 rounded-xl border border-gray-200 bg-white shadow-2xl transition-all duration-200 ease-out",
+          "absolute left-1/2 top-0 z-50 w-full -translate-x-1/2 rounded-xl border border-gray-200 bg-white shadow-mds-beautiful transition-all duration-200 ease-out",
           isHovered
             ? "-translate-y-1/4 scale-[1.05] opacity-100 pointer-events-auto"
             : "-translate-y-2 scale-100 opacity-0 pointer-events-none",
@@ -215,7 +215,7 @@ const TopCourseCard = ({
           {description && <p className="line-clamp-3 text-sm text-neutral-800">{description}</p>}
 
           <div className="flex items-center justify-between">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-900 text-white shadow-md">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-900 text-white shadow-mds-drop">
               <Play className="h-4 w-4" fill="currentColor" />
             </div>
           </div>
@@ -249,7 +249,7 @@ const TopCourseCard = ({
     //   </div>
 
     //   <div className="relative">
-    //     <div className="relative aspect-video overflow-hidden rounded-lg border border-gray-200 bg-white shadow-md transition-transform duration-300 group-hover:-translate-y-1">
+    //     <div className="relative aspect-video overflow-hidden rounded-lg border border-gray-200 bg-white shadow-mds-drop transition-transform duration-300 group-hover:-translate-y-1">
     //       {trailerUrl ? (
     //         <>
     //           <img
@@ -295,7 +295,7 @@ const TopCourseCard = ({
 
     //     <div
     //       className={cn(
-    //         "absolute left-1/2 top-0 z-[1400] w-[min(88vw,400px)] -translate-x-1/2 rounded-xl border border-gray-200 bg-white shadow-2xl transition-all duration-200 ease-out",
+    //         "absolute left-1/2 top-0 z-[1400] w-[min(88vw,400px)] -translate-x-1/2 rounded-xl border border-gray-200 bg-white shadow-mds-beautiful transition-all duration-200 ease-out",
     //         isHovered
     //           ? "-translate-y-5 scale-[1.04] opacity-100 pointer-events-auto"
     //           : "-translate-y-2 scale-100 opacity-0 pointer-events-none",
@@ -369,7 +369,7 @@ const TopCourseCard = ({
     //           <span className="rounded bg-neutral-900/10 px-2.5 py-1 text-xs font-medium text-neutral-900">
     //             {category}
     //           </span>
-    //           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-900 text-white shadow-md">
+    //           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-900 text-white shadow-mds-drop">
     //             <Play className="h-4 w-4" fill="currentColor" />
     //           </div>
     //         </div>

@@ -190,7 +190,7 @@ export function LearningPathEnrollmentDrawer({
           <UserPlus className="size-4" />
         </Button>
       </DrawerTrigger>
-      <DrawerContent className="bottom-0 left-auto right-0 top-0 mt-0 h-full w-full max-w-[960px] rounded-none border-l border-primary-100 bg-white p-0 shadow-xl [&>div:first-child]:hidden">
+      <DrawerContent className="bottom-0 left-auto right-0 top-0 mt-0 h-full w-full max-w-[960px] rounded-none border-l border-primary-100 bg-white p-0 shadow-mds-beautiful [&>div:first-child]:hidden">
         <div className="flex items-start justify-between gap-4 border-b border-primary-100 px-6 py-6">
           <div>
             <DrawerTitle className="body-base-md text-primary-950">

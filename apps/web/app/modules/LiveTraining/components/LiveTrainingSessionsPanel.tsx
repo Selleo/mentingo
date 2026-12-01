@@ -68,7 +68,7 @@ const formatDuration = (totalSeconds: number) => {
 
 function LiveTrainingSessionsSkeleton() {
   return (
-    <section className="grid gap-3 rounded-md border border-neutral-200 bg-white p-4 shadow-sm">
+    <section className="grid gap-3 rounded-md border border-neutral-200 bg-white p-4 shadow-mds-drop">
       <Skeleton className="h-6 w-40" />
       <Skeleton className="h-20 rounded-md" />
       <Skeleton className="h-20 rounded-md" />
@@ -226,7 +226,7 @@ function LiveTrainingSessionCard({
     <AccordionItem
       value={session.id}
       data-testid={LIVE_TRAINING_HANDLES.sessionCard(session.id)}
-      className="max-w-full overflow-hidden rounded-md border border-neutral-200 bg-white shadow-sm"
+      className="max-w-full overflow-hidden rounded-md border border-neutral-200 bg-white shadow-mds-drop"
     >
       <AccordionTrigger className="gap-4 px-4 py-3 text-left hover:no-underline">
         <div className="grid min-w-0 flex-1 gap-2">
@@ -288,7 +288,7 @@ export function LiveTrainingSessionsPanel({ liveTrainingId }: LiveTrainingSessio
   return (
     <section
       data-testid={LIVE_TRAINING_HANDLES.SESSIONS_PANEL}
-      className="max-w-full overflow-hidden rounded-md border border-neutral-200 bg-white p-4 shadow-sm"
+      className="max-w-full overflow-hidden rounded-md border border-neutral-200 bg-white p-4 shadow-mds-drop"
     >
       <div className="mb-4">
         <h2 className="text-sm font-semibold text-neutral-950">

@@ -47,7 +47,7 @@ export function DashboardWidgetSizePicker({
           type="button"
           variant="outline"
           size="sm"
-          className="absolute right-3 top-3 z-20 h-9 gap-1.5 bg-white px-2.5 text-neutral-700 shadow-sm hover:border-primary-300 hover:bg-white hover:text-primary-800"
+          className="absolute right-3 top-3 z-20 h-9 gap-1.5 bg-white px-2.5 text-neutral-700 shadow-mds-drop hover:border-primary-300 hover:bg-white hover:text-primary-800"
           onPointerDown={(event) => event.stopPropagation()}
           onKeyDown={(event) => event.stopPropagation()}
           aria-label={accessibleLabel}

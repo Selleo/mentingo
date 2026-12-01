@@ -83,7 +83,7 @@ export function LiveTrainingParticipantTile({
     <motion.div
       {...interactiveProps}
       className={cn(
-        "group relative flex overflow-hidden rounded-md text-left shadow-sm transition-shadow duration-200",
+        "group relative flex overflow-hidden rounded-md text-left shadow-mds-drop transition-shadow duration-200",
         {
           "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-200":
             Boolean(onClick),

@@ -207,6 +207,8 @@ html {
     --mds-color-focus-ring: var(--primary-300);
     /* Button focus outline (design system default: black) follows the tenant's darker Primary 700. */
     --mds-color-focus-outline: var(--primary-700);
+    /* App override: the design system drop shadow (0 3.46px 10.38px, Figma values) rounded to the grid. */
+    --mds-shadow-drop: 0 4px 12px 0 rgba(40, 40, 40, 0.1);
   }
 
   .dark {

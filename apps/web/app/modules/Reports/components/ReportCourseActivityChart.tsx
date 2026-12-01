@@ -44,7 +44,7 @@ function CourseActivityTooltip({
   const course = payload[0].payload as CourseActivityBar;
 
   return (
-    <div className="rounded-lg border border-neutral-200 bg-background px-3 py-2 shadow-sm">
+    <div className="rounded-lg border border-neutral-200 bg-background px-3 py-2 shadow-mds-drop">
       <p className="body-sm-md text-neutral-950">{course.label}</p>
       <p className="details text-neutral-800">
         {t("reports.activity.tooltip.learners", { count: course.activeLearners })}

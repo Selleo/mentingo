@@ -23,7 +23,7 @@ export function LiveTrainingOverview({
 
   return (
     <div className={cn("grid items-start gap-4", className)}>
-      <section className="rounded-md border border-neutral-200 bg-white p-4 shadow-sm">
+      <section className="rounded-md border border-neutral-200 bg-white p-4 shadow-mds-drop">
         <div className="mb-3 flex items-center gap-2">
           <Info className="size-4 text-neutral-500" />
           <h2 className="text-sm font-semibold text-neutral-950">

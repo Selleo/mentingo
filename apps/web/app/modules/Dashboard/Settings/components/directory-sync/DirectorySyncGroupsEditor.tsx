@@ -326,7 +326,7 @@ function GoogleGroupRowItem({
     <TableRow
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={cn("bg-white hover:bg-neutral-50", isDragging && "relative z-10 shadow-md")}
+      className={cn("bg-white hover:bg-neutral-50", isDragging && "relative z-10 shadow-mds-drop")}
     >
       <TableCell className="w-10 px-2 py-2">
         <button

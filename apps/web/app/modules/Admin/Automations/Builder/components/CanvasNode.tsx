@@ -102,7 +102,7 @@ export function CanvasNode(props: CanvasNodeProps) {
           <Card
             ref={setNodeRef}
             className={cn(
-              "group flex w-80 cursor-pointer items-center gap-2 border border-neutral-200 bg-white shadow-sm hover:border-neutral-300 px-3 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-inset",
+              "group flex w-80 cursor-pointer items-center gap-2 border border-neutral-200 bg-white shadow-mds-drop hover:border-neutral-300 px-3 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-inset",
               {
                 "ring-1 ring-primary/40 ring-inset": selectedId === node.id,
                 "ring-2 ring-primary/40 ring-inset": isOver,
@@ -156,7 +156,7 @@ export function CanvasNode(props: CanvasNodeProps) {
             </Button>
           </Card>
           {isTrigger && props.overlappingAutomationNames.length > 0 && (
-            <details className="group absolute left-full top-2.5 ml-3 w-max select-none rounded-2xl border border-neutral-200 bg-white text-xs text-neutral-600 shadow-sm">
+            <details className="group absolute left-full top-2.5 ml-3 w-max select-none rounded-2xl border border-neutral-200 bg-white text-xs text-neutral-600 shadow-mds-drop">
               <summary className="flex cursor-pointer list-none items-center gap-1.5 whitespace-nowrap rounded-2xl px-2.5 py-1.5 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                 <Layers className="size-3.5 shrink-0 text-neutral-400" aria-hidden="true" />
                 {t("automations.alsoUsedBy", {

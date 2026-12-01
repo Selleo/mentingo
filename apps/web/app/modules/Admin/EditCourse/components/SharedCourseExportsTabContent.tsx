@@ -37,7 +37,7 @@ export const SharedCourseExportsTabContent = ({ courseId }: SharedCourseExportsT
   };
 
   return (
-    <Card className="border-neutral-200 shadow-sm">
+    <Card className="border-neutral-200 shadow-mds-drop">
       <CardContent className="p-6">
         <TenantSharingPicker
           title={t("adminCourseView.sharedCourse.exportsTitle")}

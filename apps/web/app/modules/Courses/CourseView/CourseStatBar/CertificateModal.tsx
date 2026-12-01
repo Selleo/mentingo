@@ -199,7 +199,7 @@ export default function CertificateModal({
         }}
       >
         <DialogContent
-          className="max-h-[90vh] max-w-3xl overflow-y-auto rounded-2xl border-0 p-0 shadow-2xl"
+          className="max-h-[90vh] max-w-3xl overflow-y-auto rounded-2xl border-0 p-0 shadow-mds-beautiful"
           noCloseButton
           aria-describedby={undefined}
         >

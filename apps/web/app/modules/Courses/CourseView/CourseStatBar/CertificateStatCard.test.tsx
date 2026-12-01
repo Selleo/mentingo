@@ -26,8 +26,7 @@ describe("CertificateStatCard", () => {
 
     expect(card).toBeEnabled();
     expect(card).toHaveClass("opacity-50");
-    expect(card).toHaveClass("shadow-sm");
-    expect(card).not.toHaveClass("shadow-lg");
+    expect(card).toHaveClass("shadow-mds-drop");
 
     await user.click(card);
 

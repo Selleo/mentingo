@@ -76,7 +76,7 @@ export function LearningPathEnrollmentControls({
               />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent className="w-64 rounded bg-white p-2 text-black shadow-lg transition-all duration-200">
+          <DropdownMenuContent className="w-64 rounded bg-white p-2 text-black shadow-mds-beautiful transition-all duration-200">
             <DropdownMenuItem>
               <Button
                 type="button"
@@ -122,7 +122,7 @@ export function LearningPathEnrollmentControls({
               />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent className="w-64 rounded bg-white p-2 text-black shadow-lg transition-all duration-200">
+          <DropdownMenuContent className="w-64 rounded bg-white p-2 text-black shadow-mds-beautiful transition-all duration-200">
             <DropdownMenuItem>
               <Button
                 type="button"

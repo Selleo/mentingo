@@ -27,7 +27,7 @@ export function CompetencySubjectHeader({
 }: CompetencySubjectHeaderProps) {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-wrap items-center gap-4 rounded-lg border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
+    <div className="flex flex-wrap items-center gap-4 rounded-lg border border-neutral-200 bg-white p-5 shadow-mds-drop sm:p-6">
       <CompetenciesPersonAvatar
         name={personName}
         profilePictureUrl={profilePictureUrl}

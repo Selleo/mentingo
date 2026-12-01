@@ -56,7 +56,7 @@ export function DirectorySyncSetupInstructions({ setupDetails }: { setupDetails:
       <ol className="space-y-2">
         {setupSteps.map((setupStep, index) => (
           <li key={setupStep} className="flex gap-3 text-sm text-neutral-800">
-            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-white text-xs font-semibold text-neutral-700 shadow-sm">
+            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-white text-xs font-semibold text-neutral-700 shadow-mds-drop">
               {index + 1}
             </span>
             <span>{setupStep}</span>

@@ -318,7 +318,7 @@ function TrailCoursePreviewCard({
 
   return (
     <div
-      className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl"
+      className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-mds-beautiful"
       data-testid={LEARNING_PATH_TRAIL_HANDLES.COURSE_PREVIEW}
     >
       <div className="relative aspect-video bg-neutral-100">
@@ -362,7 +362,7 @@ function TrailCoursePreviewCard({
               to={`/course/${course.courseId}`}
               aria-label={title}
               data-testid={LEARNING_PATH_TRAIL_HANDLES.COURSE_PREVIEW_OPEN_LINK}
-              className="flex size-9 items-center justify-center rounded-full bg-neutral-900 text-white shadow-md transition-transform duration-200 hover:scale-110"
+              className="flex size-9 items-center justify-center rounded-full bg-neutral-900 text-white shadow-mds-drop transition-transform duration-200 hover:scale-110"
             >
               <Play className="size-4" fill="currentColor" />
             </Link>
@@ -410,7 +410,7 @@ function TrailCourseStop({
       ringClassName: "ring-warning-400",
       glowClassName: "bg-[color-mix(in_srgb,var(--warning-200)_70%,transparent)]",
       badge: <Icon name="InProgress" className="size-4" />,
-      badgeClassName: "bg-white shadow",
+      badgeClassName: "bg-white shadow-mds-drop",
       caption: t("learningPathsView.courseState.inProgress"),
     }))
     .with(TRAIL_STOP_STATES.NOT_STARTED, () => ({
@@ -534,7 +534,7 @@ function TrailCourseStop({
 
   const stopClassName = "group relative z-10 flex flex-col items-center gap-3";
   const trailNodeControlClassName =
-    "absolute z-20 grid size-7 place-items-center rounded-full bg-white text-neutral-500 opacity-0 shadow ring-1 ring-neutral-200 transition-opacity hover:text-neutral-900 focus-visible:opacity-100 group-hover/stop:opacity-100";
+    "absolute z-20 grid size-7 place-items-center rounded-full bg-white text-neutral-500 opacity-0 shadow-mds-drop ring-1 ring-neutral-200 transition-opacity hover:text-neutral-900 focus-visible:opacity-100 group-hover/stop:opacity-100";
 
   return (
     <div

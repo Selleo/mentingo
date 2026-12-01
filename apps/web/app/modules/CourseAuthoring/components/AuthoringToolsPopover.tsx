@@ -190,7 +190,7 @@ const ToggleRow = ({
       >
         <span
           className={cn(
-            "absolute top-0.5 size-3.5 rounded-full bg-white shadow-sm transition-transform",
+            "absolute top-0.5 size-3.5 rounded-full bg-white shadow-mds-drop transition-transform",
             checked ? "translate-x-4" : "translate-x-0.5",
           )}
         />
@@ -595,7 +595,7 @@ export const AuthoringToolsPopover = ({
         sideOffset={8}
         data-course-authoring-popup
         data-vaul-no-drag
-        className="pointer-events-auto z-[70] w-auto min-h-0 overflow-hidden rounded-xl border-neutral-200 bg-white p-0 shadow-xl"
+        className="pointer-events-auto z-[70] w-auto min-h-0 overflow-hidden rounded-xl border-neutral-200 bg-white p-0 shadow-mds-beautiful"
         onEscapeKeyDown={(event) => event.stopPropagation()}
         onPointerDown={(event) => event.stopPropagation()}
       >

@@ -163,7 +163,7 @@ export function CoursePickerDialog({
                       onSelect={() => onSelect(course.id)}
                     />
                     {isSelected && (
-                      <span className="pointer-events-none absolute right-2 top-2 z-[130] flex size-7 items-center justify-center rounded-full bg-primary-700 text-white shadow">
+                      <span className="pointer-events-none absolute right-2 top-2 z-[130] flex size-7 items-center justify-center rounded-full bg-primary-700 text-white shadow-mds-drop">
                         <Check className="size-4" aria-hidden="true" />
                       </span>
                     )}

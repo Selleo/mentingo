@@ -67,7 +67,7 @@ export function ReportExportStatus({
     <div
       role="status"
       className={cn(
-        "flex flex-wrap items-center gap-4 rounded-lg border px-4 py-3 shadow-sm duration-300 animate-in fade-in slide-in-from-top-2",
+        "flex flex-wrap items-center gap-4 rounded-lg border px-4 py-3 shadow-mds-drop duration-300 animate-in fade-in slide-in-from-top-2",
         appearance.cardClassName,
       )}
     >

@@ -36,7 +36,7 @@ export function LiveTrainingStatusPreview({
     return (
       <section
         data-testid={LIVE_TRAINING_LESSON_HANDLES.STATUS_PREVIEW}
-        className="overflow-hidden rounded-md border border-primary-100 bg-white shadow-sm"
+        className="overflow-hidden rounded-md border border-primary-100 bg-white shadow-mds-drop"
       >
         <div className="relative bg-primary-950 p-4 text-white">
           <div className="absolute inset-0 bg-[linear-gradient(135deg,var(--primary-800),var(--primary-950)_55%,var(--primary-900))]" />
@@ -79,7 +79,7 @@ export function LiveTrainingStatusPreview({
     return (
       <section
         data-testid={LIVE_TRAINING_LESSON_HANDLES.STATUS_PREVIEW}
-        className="rounded-md border border-neutral-200 bg-white p-4 shadow-sm"
+        className="rounded-md border border-neutral-200 bg-white p-4 shadow-mds-drop"
       >
         <div className="flex min-w-0 items-start gap-3">
           <div className="flex size-11 shrink-0 items-center justify-center rounded-md bg-success-50 text-success-700">
@@ -104,7 +104,7 @@ export function LiveTrainingStatusPreview({
     return (
       <section
         data-testid={LIVE_TRAINING_LESSON_HANDLES.STATUS_PREVIEW}
-        className="rounded-md border border-primary-100 bg-white p-4 shadow-sm"
+        className="rounded-md border border-primary-100 bg-white p-4 shadow-mds-drop"
       >
         <div className="flex min-w-0 items-start gap-3">
           <div className="flex size-11 shrink-0 items-center justify-center rounded-md bg-primary-50 text-primary-700">

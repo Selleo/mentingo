@@ -38,7 +38,7 @@ export function MobileNavigationDropdown({
         <Button
           variant="outline"
           aria-label={toggleLabel}
-          className="flex items-center gap-2 bg-white px-3 py-2 text-neutral-900 shadow-sm ring-1 ring-primary-200 transition-colors hover:bg-primary-50 md:hidden"
+          className="flex items-center gap-2 bg-white px-3 py-2 text-neutral-900 shadow-mds-drop ring-1 ring-primary-200 transition-colors hover:bg-primary-50 md:hidden"
         >
           {isOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           <span className="body-sm-md">{toggleLabel}</span>
@@ -48,7 +48,7 @@ export function MobileNavigationDropdown({
       <DropdownMenuContent
         align="center"
         sideOffset={0}
-        className="border border-primary-100 bg-white p-2 mt-2 shadow-xl md:hidden w-dvw"
+        className="border border-primary-100 bg-white p-2 mt-2 shadow-mds-beautiful md:hidden w-dvw"
       >
         <div className="flex flex-col gap-2">
           {links.map((link) => (

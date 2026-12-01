@@ -1057,7 +1057,7 @@ export const ProposalReview = ({
       {renderCards &&
         proposals.filter((proposal) => isUnassociated(proposal.taskId)).map(renderProposal)}
       {selectedAssets.length > 0 && (
-        <section className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+        <section className="rounded-xl border border-neutral-200 bg-white p-4 shadow-mds-drop">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="font-semibold">{t("courseAuthoring.review.visualAssets")}</h2>
@@ -1163,7 +1163,7 @@ export const ProposalReview = ({
             setAssessmentConfirmationOpen(open);
           }}
         >
-          <div className="sticky bottom-4 z-10 rounded-xl border border-neutral-200 bg-white/95 p-3 shadow-lg backdrop-blur">
+          <div className="sticky bottom-4 z-10 rounded-xl border border-neutral-200 bg-white/95 p-3 shadow-mds-beautiful backdrop-blur">
             <div className="flex items-center justify-between gap-3">
               <div>
                 {!autoApplyReadyContent && (

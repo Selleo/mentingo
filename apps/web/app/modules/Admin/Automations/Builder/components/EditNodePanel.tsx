@@ -66,7 +66,7 @@ export function EditNodePanel(props: EditNodePanelProps) {
 
   return (
     <>
-      <aside className="absolute right-0 top-0 z-10 h-full w-96 max-w-full shrink-0 border-l bg-white shadow-lg xl:static xl:shadow-none">
+      <aside className="absolute right-0 top-0 z-10 h-full w-96 max-w-full shrink-0 border-l bg-white shadow-mds-beautiful xl:static xl:shadow-none">
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between px-4 py-3">
             <h3 className="text-sm font-semibold">{t(panelTitle)}</h3>

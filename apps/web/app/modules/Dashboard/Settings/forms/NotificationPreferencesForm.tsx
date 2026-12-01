@@ -31,7 +31,7 @@ export default function NotificationPreferencesForm({
         <div>
           <h3 className="mb-4 text-lg font-medium">{t("adminPreferences.notificationSettings")}</h3>
           <div className="space-y-4">
-            <div className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+            <div className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-mds-drop">
               <div className="space-y-0.5">
                 <Label htmlFor="newUserNotifications">
                   {t("adminPreferences.field.newUserNotifications")}

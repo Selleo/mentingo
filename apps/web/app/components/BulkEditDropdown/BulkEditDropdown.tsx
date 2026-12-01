@@ -74,7 +74,7 @@ export const BulkEditDropdown = ({
 
       <DropdownMenuContent
         className={cn(
-          "flex flex-col gap-0.5 rounded-lg border border-neutral-200 bg-white p-1 text-neutral-900 shadow-lg",
+          "flex flex-col gap-0.5 rounded-lg border border-neutral-200 bg-white p-1 text-neutral-900 shadow-mds-beautiful",
           {
             "w-52": iconOnly,
             "w-60": !iconOnly,

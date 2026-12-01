@@ -18,7 +18,7 @@ export function ParticipantStateIndicator({
   return (
     <span
       className={cn(
-        "inline-flex size-7 items-center justify-center rounded-md text-white shadow-sm",
+        "inline-flex size-7 items-center justify-center rounded-md text-white shadow-mds-drop",
         {
           "bg-primary-500/90": enabled,
           "bg-danger-500/90": !enabled,

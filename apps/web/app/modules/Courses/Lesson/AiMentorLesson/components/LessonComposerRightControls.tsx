@@ -121,7 +121,7 @@ export function LessonComposerRightControls({
               </TooltipTrigger>
               <TooltipContent
                 side="top"
-                className="rounded bg-black px-2 py-1 text-sm text-white shadow-md"
+                className="rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
               >
                 {dictateVoiceInputLabel}
                 <TooltipArrow className="fill-black" />
@@ -136,7 +136,7 @@ export function LessonComposerRightControls({
           <TooltipTrigger asChild>{primaryButton}</TooltipTrigger>
           <TooltipContent
             side="top"
-            className="rounded bg-black px-2 py-1 text-sm text-white shadow-md"
+            className="rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
           >
             {primaryAction.ariaLabel}
             <TooltipArrow className="fill-black" />

@@ -22,7 +22,7 @@ export const ActivityLogsTimeline = ({
 
   if (!items.length) {
     return (
-      <div className="rounded-3xl border border-dashed border-neutral-200 bg-white px-6 py-12 text-center shadow-sm">
+      <div className="rounded-3xl border border-dashed border-neutral-200 bg-white px-6 py-12 text-center shadow-mds-drop">
         <p className="text-lg font-medium text-neutral-900">
           {t("activityLogsView.emptyState.title")}
         </p>

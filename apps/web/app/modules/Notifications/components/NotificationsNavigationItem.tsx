@@ -97,7 +97,7 @@ export function NotificationsNavigationItem({
           side="right"
           align="end"
           sideOffset={isSidebarCollapsed ? 12 : 24}
-          className="w-[calc(100vw-2rem)] max-w-[560px] rounded-2xl border-neutral-200 bg-white p-5 shadow-xl"
+          className="w-[calc(100vw-2rem)] max-w-[560px] rounded-2xl border-neutral-200 bg-white p-5 shadow-mds-beautiful"
         >
           <NotificationsPopover />
         </PopoverContent>

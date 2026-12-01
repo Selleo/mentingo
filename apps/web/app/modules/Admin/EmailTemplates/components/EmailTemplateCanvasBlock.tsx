@@ -309,7 +309,7 @@ export function EmailTemplateCanvasBlock({
           {!disabled && !isEditingText && (
             <div
               className={cn(
-                "absolute top-0 right-1 z-20 -mt-2 flex -translate-y-full rounded-md border bg-white p-0.5 shadow-sm opacity-0 group-hover:opacity-100 focus-within:opacity-100 [&>button]:size-7",
+                "absolute top-0 right-1 z-20 -mt-2 flex -translate-y-full rounded-md border bg-white p-0.5 shadow-mds-drop opacity-0 group-hover:opacity-100 focus-within:opacity-100 [&>button]:size-7",
                 { "opacity-100": selected },
               )}
             >
@@ -340,7 +340,7 @@ export function EmailTemplateCanvasBlock({
           onOpenAutoFocus={(event) => event.preventDefault()}
           onCloseAutoFocus={(event) => event.preventDefault()}
           onInteractOutside={(event) => event.preventDefault()}
-          className="pointer-events-none w-40 border-destructive bg-white px-3 py-2 text-left text-xs font-normal text-destructive shadow-sm"
+          className="pointer-events-none w-40 border-destructive bg-white px-3 py-2 text-left text-xs font-normal text-destructive shadow-mds-drop"
         >
           <div id={`${id}-error`} role="alert">
             {validationError}

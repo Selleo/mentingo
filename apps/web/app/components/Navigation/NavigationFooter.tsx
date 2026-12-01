@@ -120,7 +120,7 @@ export function NavigationFooter({
               align="end"
               side="right"
               sideOffset={isSidebarCollapsed ? 12 : 24}
-              className="w-80 rounded-2xl border-neutral-200 bg-white p-1 shadow-xl"
+              className="w-80 rounded-2xl border-neutral-200 bg-white p-1 shadow-mds-beautiful"
               onCloseAutoFocus={(event) => {
                 if (isHelpdeskOpen) event.preventDefault();
               }}

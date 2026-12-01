@@ -157,7 +157,7 @@ function ScopedAssistantDock({ sessionKey }: { sessionKey: string }) {
           aria-label={t("assistant.floating.chat")}
           data-testid="assistant-floating-panel"
           style={{ left, top, width, height }}
-          className="fixed z-[60] flex flex-col overflow-hidden rounded-xl border border-border bg-background shadow-xl"
+          className="fixed z-[60] flex flex-col overflow-hidden rounded-xl border border-border bg-background shadow-mds-beautiful"
         >
           <header className="flex shrink-0 items-center gap-3 border-b border-border px-4 py-3">
             <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600 dark:bg-primary-950 dark:text-primary-300">
@@ -206,7 +206,7 @@ function ScopedAssistantDock({ sessionKey }: { sessionKey: string }) {
         title={t("assistant.floating.dragHint")}
         style={{ x: drag.x, y: drag.y, touchAction: "none" }}
         className={cn(
-          "fixed left-0 top-0 z-[65] flex size-14 select-none items-center justify-center rounded-full border border-primary-400 bg-primary-600 text-white shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-300",
+          "fixed left-0 top-0 z-[65] flex size-14 select-none items-center justify-center rounded-full border border-primary-400 bg-primary-600 text-white shadow-mds-beautiful focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary-300",
           { "cursor-grabbing scale-105": drag.dragging, "cursor-grab": !drag.dragging },
         )}
         onPointerDown={drag.onPointerDown}
@@ -234,7 +234,7 @@ function ScopedAssistantDock({ sessionKey }: { sessionKey: string }) {
           <div
             data-testid="assistant-floating-dismiss-target"
             className={cn(
-              "flex size-16 items-center justify-center rounded-full border border-neutral-300 bg-neutral-100 text-neutral-700 shadow-md transition-transform motion-reduce:transition-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200",
+              "flex size-16 items-center justify-center rounded-full border border-neutral-300 bg-neutral-100 text-neutral-700 shadow-mds-drop transition-transform motion-reduce:transition-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200",
               {
                 "scale-125 border-error-300 bg-error-700 text-white dark:border-error-300 dark:bg-error-700 dark:text-white":
                   drag.overDismiss,

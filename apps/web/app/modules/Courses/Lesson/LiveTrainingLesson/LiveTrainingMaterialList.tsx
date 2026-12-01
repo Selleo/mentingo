@@ -36,7 +36,7 @@ export function LiveTrainingMaterialList({
         <div
           key={material.resourceId}
           data-testid={materialCardTestId(material.resourceId)}
-          className="flex min-w-0 flex-col justify-between rounded-md border border-neutral-200 bg-white p-3 shadow-sm"
+          className="flex min-w-0 flex-col justify-between rounded-md border border-neutral-200 bg-white p-3 shadow-mds-drop"
         >
           <div className="min-w-0">
             <div className="mb-3 flex items-center gap-2">

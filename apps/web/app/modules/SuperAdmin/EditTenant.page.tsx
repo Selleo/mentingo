@@ -121,7 +121,7 @@ export default function EditTenantPage() {
   return (
     <PageWrapper breadcrumbs={breadcrumbs}>
       <div data-testid={TENANT_PAGE_HANDLES.PAGE} className="flex flex-col gap-6">
-        <div className="rounded-xl border bg-gradient-to-r from-neutral-50 to-background p-5 shadow-sm">
+        <div className="rounded-xl border bg-gradient-to-r from-neutral-50 to-background p-5 shadow-mds-drop">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-2 text-neutral-900">
@@ -146,7 +146,7 @@ export default function EditTenantPage() {
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(onSubmit)}
-            className="rounded-xl border bg-background p-5 shadow-sm"
+            className="rounded-xl border bg-background p-5 shadow-mds-drop"
           >
             <div className="mb-4 flex items-center justify-between gap-3">
               <div>

@@ -346,7 +346,7 @@ export function AutomationEditor({ automation }: { automation?: AutomationDto })
           {draggedBlock && (
             <div
               className={cn(
-                "flex items-center gap-2 rounded-md border px-3 py-2.5 text-sm shadow-lg",
+                "flex items-center gap-2 rounded-md border px-3 py-2.5 text-sm shadow-mds-beautiful",
                 "select-none border-neutral-200 bg-white",
               )}
             >

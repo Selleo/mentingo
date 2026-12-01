@@ -160,7 +160,7 @@ export function EmailTemplateEventSettings({
                       type="button"
                       variant="primary"
                       disabled={!canCreateAutomation || isCreating}
-                      className="w-full gap-2 px-5 shadow-sm disabled:border disabled:border-neutral-200 disabled:bg-neutral-100 disabled:text-neutral-500 disabled:opacity-100 disabled:shadow-none sm:w-auto"
+                      className="w-full gap-2 px-5 shadow-mds-drop disabled:border disabled:border-neutral-200 disabled:bg-neutral-100 disabled:text-neutral-500 disabled:opacity-100 disabled:shadow-none sm:w-auto"
                       onClick={() => void handleCreateAutomation()}
                     >
                       <Workflow className="size-4" />

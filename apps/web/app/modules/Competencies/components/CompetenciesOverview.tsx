@@ -89,7 +89,7 @@ export function CompetenciesOverview({
                   }}
                   className={cn(
                     "rounded-md px-3.5 py-1.5 text-sm font-medium text-neutral-800 transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-                    view === item && "bg-white font-semibold text-primary-800 shadow-sm",
+                    view === item && "bg-white font-semibold text-primary-800 shadow-mds-drop",
                   )}
                 >
                   {t(`competencies.overview.views.${item}`)}

@@ -116,13 +116,13 @@ export function CreateLearningPathCard({
           />
           <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,var(--color-white),rgba(255,255,255,0.55)_15%,rgba(255,255,255,0.2)_35%,transparent_60%)]" />
           {thumbnailPreviewUrl ? (
-            <span className="absolute bottom-4 right-4 z-10 inline-flex h-8 items-center gap-2 rounded-full !bg-white px-3 text-xs font-semibold leading-none text-neutral-900 shadow-md">
+            <span className="absolute bottom-4 right-4 z-10 inline-flex h-8 items-center gap-2 rounded-full !bg-white px-3 text-xs font-semibold leading-none text-neutral-900 shadow-mds-drop">
               <Camera className="size-4 shrink-0" />
               {t("uploadFile.replace")}
             </span>
           ) : (
             <span className="absolute inset-0 z-10 grid place-items-center">
-              <span className="grid place-items-center gap-2 rounded-2xl bg-white px-5 py-4 text-neutral-900 shadow-md transition group-hover:scale-105">
+              <span className="grid place-items-center gap-2 rounded-2xl bg-white px-5 py-4 text-neutral-900 shadow-mds-drop transition group-hover:scale-105">
                 <ImagePlus className="size-6" />
                 <span className="text-xs font-semibold">{t("uploadFile.header")}</span>
               </span>

@@ -411,7 +411,7 @@ const CourseLessons = ({
                     <TooltipContent
                       side="top"
                       align="center"
-                      className="rounded bg-black px-2 py-1 text-sm text-white shadow-md"
+                      className="rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
                     >
                       {t("adminCourseView.curriculum.chapter.button.addChapterDisabledTooltip")}
                       <TooltipArrow className="fill-black" />

@@ -60,13 +60,13 @@ export function LevelBadgeField({
             type="button"
             aria-label={t("gamification.admin.form.resetBadge")}
             title={t("gamification.admin.form.resetBadge")}
-            className="absolute bottom-0 left-0 flex size-4 items-center justify-center rounded-full bg-primary text-contrast shadow-md hover:opacity-80"
+            className="absolute bottom-0 left-0 flex size-4 items-center justify-center rounded-full bg-primary text-contrast shadow-mds-drop hover:opacity-80"
             onClick={onReset}
           >
             <Minus className="size-4" />
           </button>
         ) : (
-          <div className="pointer-events-none absolute bottom-0 left-0 flex size-4 items-center justify-center rounded-full bg-neutral-100 text-neutral-800 shadow-md">
+          <div className="pointer-events-none absolute bottom-0 left-0 flex size-4 items-center justify-center rounded-full bg-neutral-100 text-neutral-800 shadow-mds-drop">
             <Camera className="size-3" />
           </div>
         )}

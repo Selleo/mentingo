@@ -244,7 +244,7 @@ export function AssistantConversation({
           <Button
             variant="outline"
             size="icon"
-            className="absolute bottom-2 right-5 size-8 rounded-lg bg-background shadow-sm"
+            className="absolute bottom-2 right-5 size-8 rounded-lg bg-background shadow-mds-drop"
             aria-label={t("assistant.latestMessage")}
             onClick={() => {
               if (viewport.current) viewport.current.scrollTop = viewport.current.scrollHeight;

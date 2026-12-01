@@ -27,7 +27,7 @@ export const AiJudgeScoringSection = ({
     <section className="mt-7 rounded-lg bg-neutral-50 px-4 py-3">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-white text-neutral-700 shadow-sm">
+          <span className="flex size-9 items-center justify-center rounded-lg bg-white text-neutral-700 shadow-mds-drop">
             <ListChecks className="size-4" />
           </span>
           <div>
@@ -71,7 +71,7 @@ export const AiJudgeScoringSection = ({
                   </span>
                 </TooltipTrigger>
                 {!canEditStructure && (
-                  <TooltipContent className="max-w-xs rounded bg-black px-2 py-1 text-sm text-white shadow-md">
+                  <TooltipContent className="max-w-xs rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop">
                     {t("adminCourseView.curriculum.lesson.aiJudge.structureLockedTooltip")}
                     <TooltipArrow className="fill-black" />
                   </TooltipContent>

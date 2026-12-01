@@ -40,7 +40,7 @@ export function CalendarOutlookEventDetailsDialog({
     <>
       <DialogHeader className="border-b border-[#0078d4]/20 bg-[#f5faff] px-6 py-5">
         <div className="flex items-start gap-3 pr-7">
-          <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-white shadow-sm ring-1 ring-[#0078d4]/15">
+          <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg bg-white shadow-mds-drop ring-1 ring-[#0078d4]/15">
             <Icon name="Microsoft" className="size-4" aria-hidden="true" />
           </div>
           <div className="min-w-0">

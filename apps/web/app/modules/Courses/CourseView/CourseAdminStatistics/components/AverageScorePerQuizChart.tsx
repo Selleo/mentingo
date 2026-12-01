@@ -75,7 +75,7 @@ export function AverageScorePerQuizChart({ averageQuizScores }: AverageScorePerQ
                   const data = payload[0].payload;
 
                   return (
-                    <div className="rounded-lg border bg-background p-2 shadow-sm">
+                    <div className="rounded-lg border bg-background p-2 shadow-mds-drop">
                       <div className="body-sm-md mb-2">{data.quizName}</div>
                       <div className="details">
                         {t("adminCourseView.statistics.overview.averageQuizScore")}:{" "}

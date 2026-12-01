@@ -96,7 +96,7 @@ export const AuthoringSessionMenu = ({
         side="bottom"
         sideOffset={6}
         data-vaul-no-drag
-        className="z-[60] w-[min(22rem,calc(100vw-1rem))] rounded-xl border-neutral-200 p-0 shadow-lg"
+        className="z-[60] w-[min(22rem,calc(100vw-1rem))] rounded-xl border-neutral-200 p-0 shadow-mds-beautiful"
         onPointerDown={(event) => event.stopPropagation()}
       >
         <Command shouldFilter={false} className="h-auto rounded-xl bg-white">

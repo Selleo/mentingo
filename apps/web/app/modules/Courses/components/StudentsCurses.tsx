@@ -28,7 +28,7 @@ export const StudentsCurses = () => {
       </div>
       <div
         data-testid="enrolled-courses"
-        className="flex w-full gap-6 drop-shadow-primary lg:rounded-lg lg:bg-white lg:p-8"
+        className="flex w-full gap-6 lg:rounded-lg lg:bg-white lg:p-8 lg:shadow-mds-drop"
       >
         {!studentCourses ||
           (isEmpty(studentCourses) && (

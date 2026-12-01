@@ -93,7 +93,7 @@ export function LearningPathEditorDetailsSection({
   const includesCertificate = form.watch("includesCertificate");
 
   return (
-    <div className="rounded-[2rem] border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
+    <div className="rounded-[2rem] border border-neutral-200 bg-white p-6 shadow-mds-drop sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-2xl font-semibold text-neutral-950">

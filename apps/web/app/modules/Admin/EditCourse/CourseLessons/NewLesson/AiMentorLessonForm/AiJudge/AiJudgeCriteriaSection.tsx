@@ -54,7 +54,7 @@ export const AiJudgeCriteriaSection = ({
                 onClick={onAddCriterion}
                 className="flex w-full flex-col items-center justify-center rounded-lg border border-dashed border-primary-300 bg-primary-50/40 px-5 py-8 text-center transition-colors hover:border-primary-500 hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-neutral-200 disabled:bg-neutral-50 disabled:opacity-60"
               >
-                <span className="flex size-10 items-center justify-center rounded-full bg-white text-primary-700 shadow-sm">
+                <span className="flex size-10 items-center justify-center rounded-full bg-white text-primary-700 shadow-mds-drop">
                   <Plus className="size-5" />
                 </span>
                 <span className="mt-3 font-semibold text-primary-800">
@@ -64,7 +64,7 @@ export const AiJudgeCriteriaSection = ({
             </span>
           </TooltipTrigger>
           {!canEditStructure && (
-            <TooltipContent className="max-w-xs rounded bg-black px-2 py-1 text-sm text-white shadow-md">
+            <TooltipContent className="max-w-xs rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop">
               {structureLockedTooltip}
               <TooltipArrow className="fill-black" />
             </TooltipContent>
@@ -113,7 +113,7 @@ export const AiJudgeCriteriaSection = ({
               </span>
             </TooltipTrigger>
             {!canEditStructure && (
-              <TooltipContent className="max-w-xs rounded bg-black px-2 py-1 text-sm text-white shadow-md">
+              <TooltipContent className="max-w-xs rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop">
                 {structureLockedTooltip}
                 <TooltipArrow className="fill-black" />
               </TooltipContent>

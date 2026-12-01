@@ -269,7 +269,7 @@ const MatchingQuestion = ({
                                 <TooltipContent
                                   side="top"
                                   align="center"
-                                  className="ml-4 rounded bg-black text-sm text-white shadow-md"
+                                  className="ml-4 rounded bg-black text-sm text-white shadow-mds-drop"
                                 >
                                   {t("common.button.delete")}
                                 </TooltipContent>

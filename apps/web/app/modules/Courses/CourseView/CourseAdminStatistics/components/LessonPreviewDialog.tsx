@@ -256,7 +256,7 @@ export default function LessonPreviewDialog({
                     <TooltipContent
                       side="bottom"
                       align="center"
-                      className="rounded bg-black px-2 py-1 text-sm text-white shadow-md"
+                      className="rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
                     >
                       {t("studentCourseView.lesson.aiMentorLesson.resultButtonDisabledTooltip")}
                       <TooltipArrow className="fill-black" />

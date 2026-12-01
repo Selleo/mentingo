@@ -151,7 +151,7 @@ export const AiJudgeConfigurationCard = ({
                     <TooltipContent
                       side="top"
                       align="center"
-                      className="max-w-xs rounded bg-black px-2 py-1 text-sm text-white shadow-md"
+                      className="max-w-xs rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
                     >
                       {t(aiActionTooltipKey)}
                       <TooltipArrow className="fill-black" />
@@ -186,7 +186,7 @@ export const AiJudgeConfigurationCard = ({
                   <TooltipContent
                     side="top"
                     align="center"
-                    className="max-w-xs rounded bg-black px-2 py-1 text-sm text-white shadow-md"
+                    className="max-w-xs rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
                   >
                     {t("adminCourseView.curriculum.lesson.aiJudge.structureLockedTooltip")}
                     <TooltipArrow className="fill-black" />

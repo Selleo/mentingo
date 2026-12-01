@@ -39,7 +39,7 @@ export const AiMentorScenarioFields = ({
               <TooltipContent
                 side="top"
                 align="center"
-                className="max-w-sm whitespace-pre-line break-words rounded bg-black px-2 py-1 text-sm text-white shadow-md"
+                className="max-w-sm whitespace-pre-line break-words rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
               >
                 {t("adminCourseView.curriculum.lesson.other.taskDescriptionTooltip")}
                 <TooltipArrow className="fill-black" />

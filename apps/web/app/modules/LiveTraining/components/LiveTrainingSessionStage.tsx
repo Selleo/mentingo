@@ -127,7 +127,7 @@ export function LiveTrainingSessionStage({
     <TooltipProvider delayDuration={0}>
       <section
         data-testid={LIVE_TRAINING_HANDLES.STAGE}
-        className="overflow-hidden rounded-md border border-neutral-200 bg-white shadow-sm"
+        className="overflow-hidden rounded-md border border-neutral-200 bg-white shadow-mds-drop"
       >
         <div className="relative bg-primary-950 p-3 text-white sm:min-h-[240px] sm:p-5">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_18%,rgba(255,255,255,0.16),transparent_28%),linear-gradient(135deg,var(--primary-800),var(--primary-950)_48%,var(--primary-900))]" />
@@ -355,7 +355,7 @@ export function LiveTrainingSessionStage({
                     <TooltipContent
                       side="top"
                       align="center"
-                      className="max-w-xs whitespace-pre-line break-words rounded bg-black px-2 py-1 text-sm text-white shadow-md"
+                      className="max-w-xs whitespace-pre-line break-words rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
                     >
                       {editTooltip ?? t("calendarView.create.tooltip.maxParticipants")}
                       <TooltipArrow className="fill-black" />
@@ -391,7 +391,7 @@ export function LiveTrainingSessionStage({
                     <TooltipContent
                       side="top"
                       align="center"
-                      className="max-w-xs whitespace-pre-line break-words rounded bg-black px-2 py-1 text-sm text-white shadow-md"
+                      className="max-w-xs whitespace-pre-line break-words rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
                     >
                       {editTooltip ?? t("calendarView.create.tooltip.location")}
                       <TooltipArrow className="fill-black" />

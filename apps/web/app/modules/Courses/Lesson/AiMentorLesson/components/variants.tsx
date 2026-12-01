@@ -53,7 +53,7 @@ export const variants: Record<string, React.FC<React.HTMLAttributes<HTMLElement>
   },
   table: ({ ...props }) => (
     <table
-      className="min-w-full border border-gray-300 rounded-lg overflow-hidden bg-white shadow my-2"
+      className="min-w-full border border-gray-300 rounded-lg overflow-hidden bg-white shadow-mds-drop my-2"
       {...props}
     >
       {props.children}

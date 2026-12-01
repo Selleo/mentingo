@@ -94,7 +94,7 @@ export const GroupUnenrollModal = ({
                 <div
                   key={group.id}
                   data-testid={COURSE_ENROLLED_HANDLES.groupUnenrollItem(group.id)}
-                  className="flex items-center justify-between gap-4 rounded-lg border bg-white px-4 py-3 shadow-sm"
+                  className="flex items-center justify-between gap-4 rounded-lg border bg-white px-4 py-3 shadow-mds-drop"
                 >
                   <div className="flex items-center gap-4">
                     <Checkbox

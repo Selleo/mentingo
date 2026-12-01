@@ -124,7 +124,7 @@ function ScenarioComposer({
           <DropdownMenuContent
             align="start"
             side="top"
-            className="w-[min(22rem,calc(100vw-3rem))] rounded-xl border-neutral-200 p-1.5 shadow-lg"
+            className="w-[min(22rem,calc(100vw-3rem))] rounded-xl border-neutral-200 p-1.5 shadow-mds-beautiful"
           >
             <DropdownMenuLabel className="px-2.5 py-2 text-xs font-semibold text-neutral-800">
               {t("aiMentorPractice.form.suggestions.title")}

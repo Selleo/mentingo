@@ -21,7 +21,7 @@ export function ContentMarketplaceListingCard({ listing }: ContentMarketplaceLis
   const { category, durationMinutes, lessonCount } = listing.metadata;
 
   return (
-    <Card className="group flex h-full flex-col overflow-hidden rounded-2xl border-neutral-200 bg-white transition-shadow duration-300 hover:shadow-lg">
+    <Card className="group flex h-full flex-col overflow-hidden rounded-2xl border-neutral-200 bg-white transition-shadow duration-300 hover:shadow-mds-beautiful">
       <div className="relative overflow-hidden">
         <ContentMarketplaceThumbnail
           listingId={listing.id}
@@ -31,7 +31,7 @@ export function ContentMarketplaceListingCard({ listing }: ContentMarketplaceLis
           className="rounded-none bg-primary-50 transition-transform duration-500 ease-out group-hover:scale-105 [&>svg]:text-primary-200"
         />
         {category && (
-          <span className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-primary-700 px-2.5 py-1 text-xs font-semibold text-white shadow-sm">
+          <span className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-primary-700 px-2.5 py-1 text-xs font-semibold text-white shadow-mds-drop">
             {category}
           </span>
         )}
