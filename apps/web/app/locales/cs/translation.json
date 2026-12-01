@@ -10531,5 +10531,9 @@
       "connectedVia": "Připojeno přes {{email}}",
       "saveAndVerify": "Uložit a ověřit"
     }
+  },
+  "topBar": {
+    "notificationsUnread": "Oznámení, nepřečtená: {{count}}",
+    "helpMenu": "Nápověda"
   }
 }

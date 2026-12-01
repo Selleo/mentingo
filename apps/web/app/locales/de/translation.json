@@ -10454,5 +10454,9 @@
       "connectedVia": "Verbunden über {{email}}",
       "saveAndVerify": "Speichern und überprüfen"
     }
+  },
+  "topBar": {
+    "notificationsUnread": "Benachrichtigungen, ungelesen: {{count}}",
+    "helpMenu": "Hilfe"
   }
 }

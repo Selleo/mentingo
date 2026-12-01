@@ -10496,5 +10496,9 @@
       "connectedVia": "Connected via {{email}}",
       "saveAndVerify": "Save and verify"
     }
+  },
+  "topBar": {
+    "notificationsUnread": "Notifications, unread: {{count}}",
+    "helpMenu": "Help"
   }
 }

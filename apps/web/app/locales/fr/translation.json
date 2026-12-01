@@ -9994,5 +9994,9 @@
       "connectedVia": "Connecté via {{email}}",
       "saveAndVerify": "Enregistrer et vérifier"
     }
+  },
+  "topBar": {
+    "notificationsUnread": "Notifications non lues : {{count}}",
+    "helpMenu": "Aide"
   }
 }

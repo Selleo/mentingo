@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 
-import { formatPageTitle, getPlatformName } from "./setPageTitle";
+import { formatPageTitle, getPageNameFromTitle, getPlatformName } from "./setPageTitle";
+
+describe("getPageNameFromTitle", () => {
+  it("returns the page part of a formatted title", () => {
+    expect(getPageNameFromTitle("Users – Acme")).toBe("Users");
+    expect(getPageNameFromTitle("Lesson 1 – Course A – Acme")).toBe("Lesson 1");
+  });
+
+  it("returns nothing when the title is only the platform name", () => {
+    expect(getPageNameFromTitle("Acme")).toBe("");
+    expect(getPageNameFromTitle("")).toBe("");
+  });
+});
 
 describe("getPlatformName", () => {
   it("prefers the company short name", () => {

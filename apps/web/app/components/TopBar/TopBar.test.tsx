@@ -1,0 +1,75 @@
+import { screen, waitFor } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { renderWith } from "~/utils/testUtils";
+
+import { useBreadcrumbsStore } from "./breadcrumbsStore";
+import { TopBar } from "./TopBar";
+
+vi.mock("~/hooks/useMediaQuery", () => ({ useMediaQuery: () => true }));
+vi.mock("~/hooks/usePermissions", () => ({ usePermissions: () => ({ hasAccess: false }) }));
+vi.mock("~/components/Navigation/useHasConfigurationIssues", () => ({
+  useHasConfigurationIssues: () => false,
+}));
+vi.mock("~/components/Navigation/NavigationGlobalSearchWrapper", () => ({
+  NavigationGlobalSearchWrapper: () => null,
+}));
+vi.mock("~/components/Navigation/AccountMenu", () => ({ AccountMenu: () => null }));
+vi.mock("~/modules/Notifications/components", () => ({ NotificationsBell: () => null }));
+vi.mock("~/modules/SelfOnboarding/SelfOnboardingContent", () => ({
+  default: () => <input aria-label="Help search" />,
+}));
+
+const renderTopBar = () =>
+  renderWith().render(
+    <MemoryRouter>
+      <TopBar />
+    </MemoryRouter>,
+  );
+
+describe("TopBar", () => {
+  afterEach(() => {
+    useBreadcrumbsStore.setState({ breadcrumbs: [] });
+    document.title = "";
+  });
+
+  it("shows the page breadcrumbs when a page sets them", () => {
+    useBreadcrumbsStore.setState({
+      breadcrumbs: [
+        { title: "Users", href: "/admin/users" },
+        { title: "User details", href: "/admin/users/1" },
+      ],
+    });
+    renderTopBar();
+
+    expect(screen.getByRole("link", { name: "Users" })).toHaveAttribute("href", "/admin/users");
+    expect(screen.getByText("User details")).toHaveAttribute("aria-current", "page");
+  });
+
+  it("falls back to the page name from the document title", async () => {
+    document.title = "Dashboard – Acme";
+    renderTopBar();
+
+    expect(await screen.findByText("Dashboard")).toHaveAttribute("aria-current", "page");
+  });
+
+  it("opens help from the help menu and restores focus to the menu button after closing it", async () => {
+    const user = userEvent.setup();
+    renderTopBar();
+    const trigger = screen.getByRole("button", { name: "Help" });
+
+    await user.click(trigger);
+    await user.click(screen.getByRole("menuitem", { name: "Help & tutorials" }));
+
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    await screen.findByRole("textbox", { name: "Help search" });
+    expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(true);
+
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(trigger).toHaveFocus();
+    expect(document.body.style.pointerEvents).not.toBe("none");
+  });
+});

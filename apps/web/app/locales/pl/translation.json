@@ -10615,5 +10615,9 @@
       "connectedVia": "Połączono przez {{email}}",
       "saveAndVerify": "Zapisz i zweryfikuj"
     }
+  },
+  "topBar": {
+    "notificationsUnread": "Powiadomienia, nieprzeczytane: {{count}}",
+    "helpMenu": "Pomoc"
   }
 }

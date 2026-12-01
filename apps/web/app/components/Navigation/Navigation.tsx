@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, Fragment } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useCurrentUser } from "~/api/queries";
-import { useConfigurationState } from "~/api/queries/admin/useConfigurationState";
 import { useCompetenciesConfiguration } from "~/api/queries/useCompetenciesConfiguration";
 import { useGlobalSettings } from "~/api/queries/useGlobalSettings";
 import { useLearningPaths } from "~/api/queries/useLearningPaths";
@@ -25,10 +24,10 @@ import { areLeaderboardsEnabled } from "~/modules/Gamification/Leaderboard/leade
 import { Button } from "../ui/button";
 
 import { NavigationFooter } from "./NavigationFooter";
-import { NavigationGlobalSearchWrapper } from "./NavigationGlobalSearchWrapper";
 import { NavigationHeader } from "./NavigationHeader";
 import { NavigationMenu } from "./NavigationMenu";
 import { useNavigationStore } from "./stores/navigationStore";
+import { useHasConfigurationIssues } from "./useHasConfigurationIssues";
 import { useMobileNavigation } from "./useMobileNavigation";
 
 import type { LeafMenuItem, NavigationGroups } from "~/config/navigationConfig";
@@ -40,7 +39,7 @@ const isDesktopViewport = () => typeof window !== "undefined" && window.innerWid
 export function Navigation({ menuItems }: DashboardNavigationProps) {
   const { isMobileNavOpen, setIsMobileNavOpen } = useMobileNavigation();
 
-  const { hasAccess: canManageEnvs, permissions } = usePermissions({
+  const { permissions } = usePermissions({
     required: [PERMISSIONS.ENV_MANAGE],
   });
   const { hasAccess: canAccessLearningPathAdmin } = usePermissions({
@@ -75,12 +74,7 @@ export function Navigation({ menuItems }: DashboardNavigationProps) {
 
   const { data: user } = useCurrentUser();
 
-  const { data: configurationState } = useConfigurationState({
-    enabled: canManageEnvs,
-  });
-
-  const hasConfigurationIssues =
-    canManageEnvs && configurationState?.hasIssues && !configurationState?.isWarningDismissed;
+  const hasConfigurationIssues = useHasConfigurationIssues();
 
   const { isSidebarCollapsed, toggleSidebarCollapsed } = useNavigationStore();
 
@@ -212,14 +206,7 @@ export function Navigation({ menuItems }: DashboardNavigationProps) {
           menuToggleRef={menuToggleRef}
         />
 
-        {/* Mount one search per breakpoint: a CSS-hidden copy still registers ⌘K and opens a
-            second dialog. Below 2xl the header renders the search instead. */}
-        {is2xlBreakpoint && (
-          <NavigationGlobalSearchWrapper
-            useCompactVariant={isSidebarCollapsed}
-            containerClassName={cn("w-full", { "flex justify-center": isSidebarCollapsed })}
-          />
-        )}
+        {/* At 2xl the search lives in the top bar (TopBar); below 2xl the header renders it. */}
 
         <Separator className="sr-only bg-neutral-200 2xl:not-sr-only 2xl:h-px" />
         <nav
@@ -268,8 +255,6 @@ export function Navigation({ menuItems }: DashboardNavigationProps) {
               setIsMobileNavOpen={setIsMobileNavOpen}
               hasConfigurationIssues={hasConfigurationIssues}
               showNavigationLabels={showNavigationLabels}
-              shouldShowTooltips={shouldShowTooltips}
-              isSidebarCollapsed={isSidebarCollapsed}
             />
           </div>
         </nav>

@@ -10410,5 +10410,9 @@
       "connectedVia": "Conectado mediante {{email}}",
       "saveAndVerify": "Guardar y verificar"
     }
+  },
+  "topBar": {
+    "notificationsUnread": "Notificaciones, sin leer: {{count}}",
+    "helpMenu": "Ayuda"
   }
 }

@@ -10529,5 +10529,9 @@
       "connectedVia": "Prijungta per {{email}}",
       "saveAndVerify": "Išsaugoti ir patikrinti"
     }
+  },
+  "topBar": {
+    "notificationsUnread": "Pranešimai, neskaityti: {{count}}",
+    "helpMenu": "Pagalba"
   }
 }

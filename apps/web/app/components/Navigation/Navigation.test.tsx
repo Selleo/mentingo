@@ -269,15 +269,31 @@ describe("role-specific Assistant navigation presentation", () => {
 });
 
 describe("global search mounting", () => {
-  it("mounts a single search below the 2xl breakpoint so ⌘K opens one dialog", () => {
+  beforeEach(() => {
     vi.mocked(usePhishingConfiguration).mockReturnValue({
       data: { enabled: false },
       isError: false,
     } as ReturnType<typeof usePhishingConfiguration>);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("mounts a single search below the 2xl breakpoint so ⌘K opens one dialog", () => {
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(1024);
 
     render(<Navigation />);
 
     expect(screen.getAllByTestId("global-search")).toHaveLength(1);
+  });
+
+  it("leaves the search to the top bar at the 2xl breakpoint", () => {
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(1440);
+
+    render(<Navigation />);
+
+    expect(screen.queryByTestId("global-search")).not.toBeInTheDocument();
   });
 });
 
