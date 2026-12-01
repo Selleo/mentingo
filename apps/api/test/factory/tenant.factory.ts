@@ -25,6 +25,7 @@ export const createTenantFactory = (dbAdmin: DatabasePg) => {
       status: TENANT_STATUSES.ACTIVE,
       isManaging: false,
       accessEndsAt: null,
+      accessEndedPageUrl: null,
       maxUsers: null,
       maxUsersOverflowPercentage: 0,
       userCapacityAlertLevel: TENANT_USER_CAPACITY_ALERT_LEVELS.WITHIN_LIMIT,

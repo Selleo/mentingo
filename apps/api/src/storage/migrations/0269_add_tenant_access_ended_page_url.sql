@@ -1,0 +1,1 @@
+ALTER TABLE "tenants" ADD COLUMN "access_ended_page_url" text;

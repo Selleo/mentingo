@@ -11,9 +11,11 @@ import { and, eq, isNull } from "drizzle-orm";
 
 import { DefaultAutomationSetupService } from "src/automation-execution/services/default-automation-setup.service";
 import { DatabasePg } from "src/common";
+import { resolveAccessEndedPageUrl } from "src/common/utils/tenantAccess";
 import { SampleEmailTemplateSetupService } from "src/email-templates/services/sample-email-template-setup.service";
 import { GamificationSetupService } from "src/gamification/gamification-setup.service";
 import { DEFAULT_GLOBAL_SETTINGS } from "src/settings/constants/settings.constants";
+import { dbAls } from "src/storage/db/db-als.store";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 import { settings } from "src/storage/schema";
 import { UserLimitService } from "src/user/services/user-limit.service";
@@ -94,6 +96,7 @@ export class TenantsService {
       host,
       status: input.status ?? TENANT_STATUSES.ACTIVE,
       accessEndsAt: input.accessEndsAt ?? null,
+      accessEndedPageUrl: input.accessEndedPageUrl ?? null,
       maxUsers: input.maxUsers ?? null,
       maxUsersOverflowPercentage: input.maxUsersOverflowPercentage ?? 0,
     });
@@ -150,6 +153,17 @@ export class TenantsService {
     const activeUsersCount = await this.tenantsRepository.countActiveUsers(id);
 
     return { ...tenant, activeUsersCount };
+  }
+
+  async getCurrentTenantAccessEndedPageUrl(): Promise<string | null> {
+    const tenantId = dbAls.getStore()?.tenantId;
+    if (!tenantId) return null;
+
+    const tenant = await this.tenantsRepository.findAccessEnd(tenantId);
+
+    if (!tenant) return null;
+
+    return resolveAccessEndedPageUrl(tenant);
   }
 
   async updateTenantById(id: string, input: UpdateTenantBody) {

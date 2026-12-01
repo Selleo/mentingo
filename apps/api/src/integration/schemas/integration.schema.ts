@@ -7,6 +7,7 @@ import { createCoursesEnrollmentSchema } from "src/courses/schemas/createCourses
 import { INTEGRATION_TRAINING_RESULTS_SCOPES } from "src/integration/integration.types";
 import {
   createTenantSchema,
+  tenantAccessEndedPageUrlSchema,
   tenantAccessEndsAtSchema,
   tenantMaxUsersOverflowPercentageSchema,
   tenantMaxUsersSchema,
@@ -35,11 +36,17 @@ export const integrationTenantSchema = Type.Object({
   host: Type.String(),
   status: Type.Enum(TENANT_STATUSES),
   accessEndsAt: tenantAccessEndsAtSchema,
+  accessEndedPageUrl: tenantAccessEndedPageUrlSchema,
   maxUsers: tenantMaxUsersSchema,
   maxUsersOverflowPercentage: tenantMaxUsersOverflowPercentageSchema,
 });
 
 export const integrationTenantsSchema = Type.Array(integrationTenantSchema);
+
+export const integrationTenantUsageSummarySchema = Type.Object({
+  courseCount: Type.Integer({ minimum: 0 }),
+  aiMentorCount: Type.Integer({ minimum: 0 }),
+});
 
 export const integrationCreateTenantSchema = createTenantSchema;
 export const integrationUpdateTenantSchema = updateTenantSchema;
@@ -118,6 +125,7 @@ export type IntegrationTenantLifecycleResponse = Static<
 >;
 export type SetUserGroupsBody = Static<typeof setUserGroupsSchema>;
 export type IntegrationTenant = Static<typeof integrationTenantSchema>;
+export type IntegrationTenantUsageSummary = Static<typeof integrationTenantUsageSummarySchema>;
 export type EnrollUsersPayload = Static<typeof enrollUsersPayloadSchema>;
 export type UnenrollUsersPayload = Static<typeof unenrollUsersPayloadSchema>;
 export type EnrollGroupsPayload = Static<typeof enrollGroupsPayloadSchema>;
