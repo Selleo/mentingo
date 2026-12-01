@@ -68,6 +68,7 @@ import { LessonAudioProgressModule } from "./lesson-audio-progress/lesson-audio-
 import { LessonVideoProgressModule } from "./lesson-video-progress/lesson-video-progress.module";
 import { LiveTrainingModule } from "./live-training/live-training.module";
 import { LocalizationModule } from "./localization/localization.module";
+import { LiveCreatorsModule } from "./live-creators/live-creators.module";
 import { LumaModule } from "./luma/luma.module";
 import { McpModule } from "./mcp/mcp.module";
 import { NativeArchiveModule } from "./native-archive/native-archive.module";
@@ -195,6 +196,7 @@ import type { RedisClient } from "src/redis";
     DirectorySyncModule,
     TodoTasksModule,
     GamificationModule,
+    LiveCreatorsModule,
   ],
   controllers: [],
   providers: [

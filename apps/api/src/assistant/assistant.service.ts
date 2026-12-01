@@ -15,6 +15,7 @@ import { match } from "ts-pattern";
 
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
+import { AssistantCreatorAccessService } from "./assistant-creator-access.service";
 import { AssistantRealtimeService } from "./assistant-realtime.service";
 import { AssistantRepository } from "./assistant.repository";
 import { DEFAULT_ASSISTANT_LANGUAGE } from "./schemas/assistant.schema";
@@ -45,6 +46,7 @@ export class AssistantService {
     private readonly assistantRuntimeService: AssistantRuntimeService,
     private readonly tenantDbRunnerService: TenantDbRunnerService,
     private readonly assistantRealtimeService: AssistantRealtimeService,
+    private readonly creatorAccess: AssistantCreatorAccessService,
   ) {}
 
   /** Broadcasts only checkpoints that the committed update actually wrote. */
@@ -88,6 +90,20 @@ export class AssistantService {
     await this.requireActor(user);
     return this.assistantRepository.updateThread(user, threadId, body);
   }
+  async getCourseHandoff(user: CurrentUserType, threadId: string, messageId: string) {
+    await this.requireActor(user);
+    if (!(await this.creatorAccess.courseAvailable(user.permissions)))
+      throw new ForbiddenException("auth.error.missingPermission");
+    return {
+      history: await this.assistantRepository.historyThroughHandoff(
+        user,
+        threadId,
+        messageId,
+        "courses",
+      ),
+    };
+  }
+
   async listMessages(user: CurrentUserType, threadId: string, query: AssistantPageQuery) {
     await this.requireActor(user);
     return this.assistantRepository.listMessages(user, threadId, query);

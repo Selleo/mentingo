@@ -8,6 +8,7 @@ import {
   ASSISTANT_RUN_STATUSES,
 } from "@repo/shared";
 import { and, asc, count, desc, eq, gt, ilike, inArray, isNotNull, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 
 import { DatabasePg } from "src/common";
 import { DB } from "src/storage/db/db.providers";
@@ -32,7 +33,7 @@ import type {
   AssistantRunUpdate,
   AssistantSendOutcome,
 } from "./assistant.types";
-import type { SupportedLanguages } from "@repo/shared";
+import type { AssistantCreatorDomain, SupportedLanguages } from "@repo/shared";
 import type { CurrentUserType } from "src/common/types/current-user.type";
 
 @Injectable()
@@ -193,6 +194,51 @@ export class AssistantRepository {
       totalItems: totals[0].total,
       latestRun: thread.latestRun,
     };
+  }
+
+  /** A handoff is anchored to the selected, completed message even in long-running threads. */
+  async historyThroughHandoff(
+    actor: CurrentUserType,
+    threadId: string,
+    messageId: string,
+    domain: AssistantCreatorDomain,
+  ) {
+    const anchor = alias(assistantMessages, "handoff");
+    const rows = await this.db
+      .select({ role: assistantMessages.role, text: assistantMessages.text })
+      .from(assistantMessages)
+      .innerJoin(
+        anchor,
+        and(
+          eq(anchor.threadId, assistantMessages.threadId),
+          eq(anchor.tenantId, assistantMessages.tenantId),
+        ),
+      )
+      .innerJoin(
+        assistantThreads,
+        and(
+          eq(assistantThreads.id, anchor.threadId),
+          eq(assistantThreads.tenantId, anchor.tenantId),
+        ),
+      )
+      .where(
+        and(
+          this.owner(actor, threadId),
+          eq(anchor.id, messageId),
+          eq(anchor.role, ASSISTANT_MESSAGE_ROLES.ASSISTANT),
+          eq(anchor.status, ASSISTANT_MESSAGE_STATUSES.COMPLETE),
+          sql`${anchor.creatorAction}->>'domain' = ${domain}`,
+          eq(assistantMessages.status, ASSISTANT_MESSAGE_STATUSES.COMPLETE),
+          // User messages sort before assistant messages at equal timestamps.
+          sql`(${assistantMessages.createdAt} < ${anchor.createdAt} OR
+          (${assistantMessages.createdAt} = ${anchor.createdAt} AND
+          (${assistantMessages.role} = ${ASSISTANT_MESSAGE_ROLES.USER} OR ${assistantMessages.id} <= ${anchor.id})))`,
+        ),
+      )
+      .orderBy(...getAssistantMessageOrder("desc"))
+      .limit(100);
+    if (!rows.length) throw new NotFoundException("common.toast.notFound");
+    return rows.reverse();
   }
 
   async createSend(
@@ -409,6 +455,9 @@ export class AssistantRepository {
           status: messageStatus,
           text: update.text,
           sources: update.messageSources,
+          creatorAction: update.creatorAction
+            ? sql`${JSON.stringify(update.creatorAction)}::text::jsonb`
+            : undefined,
           updatedAt: now,
         })
         .where(

@@ -4,6 +4,8 @@ import {
   ASSISTANT_RUN_ACTIVITIES,
   ASSISTANT_RUN_STATUSES,
   ASSISTANT_RUN_ERROR_CODES,
+  ASSISTANT_OUTCOME_VALIDATION_CODES,
+  type AssistantCreatorAction,
   type AssistantRunActivity,
 } from "@repo/shared";
 
@@ -16,6 +18,7 @@ import { isMcpNativeFeatureCapabilities } from "src/mcp/mcp-native-read.types";
 import { MCP_HELPDESK_TOOL_NAMES } from "src/mcp/mcp-self-onboarding.constants";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
+import { AssistantCreatorAccessService } from "./assistant-creator-access.service";
 import {
   collectAssistantSources,
   groundAssistantText,
@@ -41,6 +44,7 @@ export class AssistantExecutionService {
     private readonly aiRuntimeService: AiRuntimeService,
     private readonly promptService: PromptService,
     private readonly assistantRealtimeService: AssistantRealtimeService,
+    private readonly creatorAccess: AssistantCreatorAccessService,
   ) {}
 
   /** Broadcasts only checkpoints that the committed update actually wrote. */
@@ -97,10 +101,12 @@ export class AssistantExecutionService {
           : undefined;
       if (capabilityResult.isError || !isMcpNativeFeatureCapabilities(capabilities))
         throw new ServiceUnavailableException("assistant.errors.unavailable");
-      const [history, tools] = await Promise.all([
+      const [history, tools, creatorDomains] = await Promise.all([
         this.assistantRepository.getHistory(input),
         this.mcpHttpService.listNativeReadTools(run.userId, input.tenantId, run.origin),
+        this.creatorAccess.available(run.userId),
       ]);
+
       // Resolve managed text inside a durable step; workflow replay keeps this snapshot.
       // Availability and schemas still come exclusively from authenticated tool discovery.
       const [instructions, assistantTools] = await Promise.all([
@@ -138,6 +144,7 @@ export class AssistantExecutionService {
         instructions,
         messages: history.map((message) => ({ role: message.role, content: message.text })),
         tools: assistantTools,
+        creatorDomains,
       };
     });
   }
@@ -194,8 +201,24 @@ export class AssistantExecutionService {
   async validateOutcome(input: AssistantRunIdentity, outcome: AssistantOutcome) {
     return this.tenantDbRunnerService.runWithTenant(input.tenantId, async () => {
       const run = await this.requireActive(input);
-      return validateAssistantOutcome(outcome, run);
+      return this.validateProposedOutcome(outcome, run);
     });
+  }
+
+  private async validateProposedOutcome(
+    outcome: AssistantOutcome,
+    run: Awaited<ReturnType<AssistantRepository["getRun"]>>,
+  ) {
+    if (
+      outcome.creatorAction &&
+      !(await this.creatorAccess.available(run.userId)).includes(outcome.creatorAction.domain)
+    )
+      return {
+        accepted: false as const,
+        code: ASSISTANT_OUTCOME_VALIDATION_CODES.CREATOR_UNAVAILABLE,
+        feedback: "The creator is unavailable for this account. Respond without a handoff.",
+      };
+    return validateAssistantOutcome(outcome, run);
   }
 
   async checkpoint(
@@ -223,15 +246,20 @@ export class AssistantExecutionService {
     _sources?: AssistantSource[],
     kind: AssistantOutcome["kind"] = ASSISTANT_OUTCOME_KINDS.ANSWER,
     requiresReadableContent = false,
+    creatorAction?: AssistantCreatorAction,
   ) {
     return this.tenantDbRunnerService.runWithTenant(input.tenantId, async () => {
       const run = await this.requireActive(input);
-      const validation = validateAssistantOutcome({ kind, text, requiresReadableContent }, run);
+      const validation = await this.validateProposedOutcome(
+        { kind, text, requiresReadableContent, ...(creatorAction && { creatorAction }) },
+        run,
+      );
       if (!validation.accepted) return validation;
       const grounded = groundAssistantText(text, run.sources);
       await this.updateRun(input, {
         status: ASSISTANT_RUN_STATUSES.COMPLETED,
         text: grounded,
+        ...(creatorAction && { creatorAction }),
         messageSources: selectAssistantSources(grounded, run.sources),
       });
       return validation;

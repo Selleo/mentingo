@@ -1,6 +1,7 @@
 import type {
   SupportedLanguages,
   AssistantRunActivity,
+  AssistantCreatorAction,
   AssistantRunStatus,
   ASSISTANT_RUN_STATUSES,
 } from "@repo/shared";
@@ -45,6 +46,7 @@ export type AssistantRunUpdate = {
   text?: string;
   sources?: AssistantSource[];
   messageSources?: AssistantSource[];
+  creatorAction?: AssistantCreatorAction;
   errorCode?: string;
   recordTool?: { readable: boolean };
 };

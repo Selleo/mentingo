@@ -55,6 +55,7 @@ export type HttpFixture = {
 };
 
 export type HttpRunConfig = {
+  tenantOrigin?: string;
   baseUrl: string;
   disposableTenant: true;
   allowAuthoringWrites?: true;

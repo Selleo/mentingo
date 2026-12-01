@@ -1,5 +1,6 @@
 import {
   ASSISTANT_MESSAGE_ROLES,
+  ASSISTANT_CREATOR_DOMAINS,
   ASSISTANT_MESSAGE_STATUSES,
   ASSISTANT_RUN_STATUSES,
   ASSISTANT_RUN_ACTIVITIES,
@@ -17,6 +18,14 @@ export const assistantSourceSchema = Type.Object({
   entityType: Type.Optional(Type.Enum(ASSISTANT_SOURCE_TYPES)),
   description: Type.Optional(Type.String({ maxLength: 300 })),
 });
+const courseHandoffSchema = Type.Object({
+  history: Type.Array(
+    Type.Object({ role: Type.Enum(ASSISTANT_MESSAGE_ROLES), text: Type.String() }),
+    { maxItems: 100 },
+  ),
+});
+export const courseHandoffResponseSchema = baseResponse(courseHandoffSchema);
+export type CourseHandoff = Static<typeof courseHandoffSchema>;
 export const assistantRunSchema = Type.Object({
   id: UUIDSchema,
   threadId: UUIDSchema,
@@ -44,6 +53,18 @@ export const assistantMessageSchema = Type.Object({
   text: Type.String(),
   status: Type.Enum(ASSISTANT_MESSAGE_STATUSES),
   sources: Type.Array(assistantSourceSchema),
+  creatorAction: Type.Optional(
+    Type.Union([
+      Type.Object(
+        {
+          domain: Type.Union(ASSISTANT_CREATOR_DOMAINS.map((domain) => Type.Literal(domain))),
+          brief: Type.String({ minLength: 1, maxLength: 8000 }),
+        },
+        { additionalProperties: false },
+      ),
+      Type.Null(),
+    ]),
+  ),
   createdAt: Type.String(),
   updatedAt: Type.String(),
 });

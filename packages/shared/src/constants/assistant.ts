@@ -74,6 +74,7 @@ export type AssistantWorkflowRunState =
 
 export const ASSISTANT_OUTCOME_VALIDATION_CODES = {
   EMPTY_RESPONSE: "EMPTY_RESPONSE",
+  CREATOR_UNAVAILABLE: "CREATOR_UNAVAILABLE",
   NO_VERIFIED_EVIDENCE: "NO_VERIFIED_EVIDENCE",
   NO_READABLE_EVIDENCE: "NO_READABLE_EVIDENCE",
 } as const;
@@ -97,6 +98,10 @@ export const ASSISTANT_SOCKET_EVENTS = {
   TRANSCRIPT_UPDATED: "assistant:transcript-updated",
 } as const;
 
+export const ASSISTANT_CREATOR_DOMAINS = ["competencies", "automations", "courses"] as const;
+export type AssistantCreatorDomain = (typeof ASSISTANT_CREATOR_DOMAINS)[number];
+export type AssistantCreatorAction = { domain: AssistantCreatorDomain; brief: string };
+
 export type AssistantTranscriptUpdate = {
   threadId: string;
   run: {
@@ -118,6 +123,7 @@ type AssistantTranscriptMessage = {
   threadId: string;
   role: AssistantMessageRole;
   clientMessageId: string | null;
+  creatorAction?: AssistantCreatorAction | null;
   text: string;
   status: AssistantMessageStatus;
   sources: {

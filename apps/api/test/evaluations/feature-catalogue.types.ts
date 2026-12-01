@@ -1,5 +1,6 @@
 import type { HttpRunConfig } from "./evaluation.types";
 import type { SemanticProviderConfig } from "./semantic-evaluator.types";
+import type { AssistantCreatorDomain } from "@repo/shared";
 import type { TSchema } from "@sinclair/typebox";
 import type { GenerateAiJudgeConfigurationDraftInput } from "src/ai/judge-configuration-generation/services/ai-judge-configuration-generator.types";
 import type { ValidateAiJudgeConfigurationDraftInput } from "src/ai/judge-configuration-generation/services/ai-judge-configuration-validator.types";
@@ -23,6 +24,13 @@ export type FeatureTask = {
   appVariant?: "proposal_only";
   instructionOverride?: string;
   requireSources?: boolean;
+  creatorExpectation?: {
+    domain: AssistantCreatorDomain | null;
+    actor: "author" | "learner";
+    gate: AssistantCreatorDomain;
+    briefTerms: string[];
+  };
+
   language?: string;
   expectedTranscript?: string;
   texts?: string[];

@@ -29,8 +29,8 @@ describe("normalized manual Core feature tasks (no model or application calls)",
     for (const item of catalogue.features)
       for (const path of item.sourcePaths)
         expect(existsSync(resolve(__dirname, "../../../..", path))).toBe(true);
-    expect(catalogue.features).toHaveLength(31);
-    expect(catalogue.features.flatMap((item) => item.items)).toHaveLength(107);
+    expect(catalogue.features).toHaveLength(32);
+    expect(catalogue.features.flatMap((item) => item.items)).toHaveLength(113);
   });
 
   it.each(catalogue.features)(

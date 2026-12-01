@@ -10,6 +10,7 @@ import {
   type AssistantRunActivity,
   type AssistantMessageRole,
   type AssistantSourceType,
+  type AssistantCreatorAction,
 } from "@repo/shared";
 import { sql } from "drizzle-orm";
 import {
@@ -85,6 +86,7 @@ export const assistantMessages = pgTable(
       .notNull()
       .default(ASSISTANT_MESSAGE_STATUSES.COMPLETE),
     sources: jsonb("sources").$type<AssistantSource[]>().notNull().default([]),
+    creatorAction: jsonb("creator_action").$type<AssistantCreatorAction>(),
     externalMessageId: text("external_message_id"),
     externalUserId: text("external_user_id"),
     externalUserName: text("external_user_name"),

@@ -30,6 +30,6 @@ import { AutomationValidationAndSimulationService } from "./services/automation-
     AutomationRunHistoryRepository,
     AutomationRunHistoryService,
   ],
-  exports: [AutomationValidationAndSimulationService],
+  exports: [AutomationValidationAndSimulationService, AutomationManagementService],
 })
 export class AutomationModule {}

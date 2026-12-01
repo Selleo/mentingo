@@ -98,6 +98,7 @@ describe("Assistant bound run reconciliation", () => {
           callback(actor.tenantId),
       } as never,
       realtime as never,
+      { courseAvailable: jest.fn().mockResolvedValue(true) } as never,
     );
     jest
       .spyOn((service as unknown as { logger: { warn: () => void } }).logger, "warn")

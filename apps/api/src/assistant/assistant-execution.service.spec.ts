@@ -12,6 +12,7 @@ import { Value } from "@sinclair/typebox/value";
 import { AssistantExecutionService } from "./assistant-execution.service";
 import { assistantProductTutorialSearchSchema } from "./schemas/assistant-product-tutorial.schema";
 
+import type { AssistantCreatorAccessService } from "./assistant-creator-access.service";
 import type { AssistantRealtimeService } from "./assistant-realtime.service";
 import type { AssistantRepository } from "./assistant.repository";
 import type { AiRuntimeService } from "src/ai/services/ai-runtime.service";
@@ -40,6 +41,7 @@ describe("AssistantExecutionService", () => {
     findTenantState: jest.Mock;
     isAccountActive: jest.Mock;
   };
+  let creatorAccess: { available: jest.Mock };
   let activeAccount: jest.Mock;
   let currentTenant: { status: string } | undefined;
   let modelProvider: jest.Mock;
@@ -64,6 +66,7 @@ describe("AssistantExecutionService", () => {
       findTenantState: jest.fn(async () => currentTenant),
       isAccountActive: jest.fn(async () => activeAccount()),
     };
+    creatorAccess = { available: jest.fn().mockResolvedValue([]) };
     activeAccount = jest.fn().mockResolvedValue(true);
     currentTenant = { status: TENANT_STATUSES.ACTIVE };
     modelProvider = jest.fn(async () => ({ fixture: true }));
@@ -86,6 +89,36 @@ describe("AssistantExecutionService", () => {
       { getAssistantLanguageModel: modelProvider } as unknown as AiRuntimeService,
       promptService as unknown as PromptService,
       assistantRealtimeService as unknown as AssistantRealtimeService,
+      creatorAccess as unknown as AssistantCreatorAccessService,
+    );
+  });
+
+  it("rechecks semantic creator proposals and persists only an authorized final handoff", async () => {
+    const creatorAction = {
+      domain: "automations" as const,
+      brief: "Przygotuj wiadomość po ukończeniu kursu.",
+    };
+    const outcome = {
+      kind: ASSISTANT_OUTCOME_KINDS.CONVERSATION,
+      requiresReadableContent: false,
+      text: "Otwórz kreator automatyzacji.",
+      creatorAction,
+    };
+    creatorAccess.available.mockResolvedValueOnce(["automations"]).mockResolvedValueOnce([]);
+    await expect(service.validateOutcome(identity, outcome)).resolves.toEqual({
+      accepted: true,
+      outcome,
+    });
+    expect(assistantRepository.updateRun).not.toHaveBeenCalled();
+    await expect(
+      service.complete(identity, outcome.text, [], outcome.kind, false, creatorAction),
+    ).resolves.toMatchObject({ accepted: false, code: "CREATOR_UNAVAILABLE" });
+    expect(assistantRepository.updateRun).not.toHaveBeenCalled();
+    creatorAccess.available.mockResolvedValue(["automations"]);
+    await service.complete(identity, outcome.text, [], outcome.kind, false, creatorAction);
+    expect(assistantRepository.updateRun).toHaveBeenCalledWith(
+      identity,
+      expect.objectContaining({ status: ASSISTANT_RUN_STATUSES.COMPLETED, creatorAction }),
     );
   });
 
@@ -182,6 +215,7 @@ describe("AssistantExecutionService", () => {
       run,
       messages: [],
       tools: [],
+      creatorDomains: [],
       capabilities,
     });
     expect(mcpHttpService.listNativeReadTools).toHaveBeenCalledWith(

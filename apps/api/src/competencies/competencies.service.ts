@@ -314,6 +314,29 @@ export class CompetenciesService {
     };
   }
 
+  /** Creator conditions may reference only a currently selectable course or verifier. */
+  async validateConfigurationReferences(
+    actor: CurrentUserType,
+    language: SupportedLanguages,
+    definitions: Extract<CompetenciesCommand, { operation: "save_competency" }>[],
+  ) {
+    if (!definitions.length) return;
+    const options = await this.getDefinitionOptions(actor, language);
+    const courses = new Set(options.courses.map((course) => course.id));
+    const people = new Set(options.people.map((person) => person.id));
+    for (const definition of definitions) {
+      for (const condition of definition.value.levels.flatMap((level) => level.conditions)) {
+        if (
+          condition.kind === CONDITION_KINDS.COURSE &&
+          (!condition.resourceId || !courses.has(condition.resourceId))
+        )
+          throw new BadRequestException("competencies.invalidResource");
+        if (condition.verifierIds?.some((id) => !people.has(id)))
+          throw new BadRequestException("competencies.invalidSubject");
+      }
+    }
+  }
+
   async executeCompetenciesCommand(actor: CurrentUserType, command: CompetenciesCommandBody) {
     await this.validateCommandReferences(command);
     const context = await this.buildActorContext(actor);

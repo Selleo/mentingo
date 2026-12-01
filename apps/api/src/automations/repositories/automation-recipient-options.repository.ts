@@ -78,6 +78,28 @@ export class AutomationRecipientOptionsRepository {
     return { rows, pagination: { totalItems, page, perPage } };
   }
 
+  async findMentionedRecipients(tenantId: UUIDType, text: string) {
+    if (!text.trim()) {return [];}
+
+    const label = this.getLocalizedRecipientLabelSql(AUTOMATION_RECIPIENT_TYPES.USER);
+    const mentioned = sql`lower(${text})`;
+
+    return this.database
+      .select({ id: users.id, label })
+      .from(users)
+      .where(
+        and(
+          eq(users.tenantId, tenantId),
+          eq(users.archived, false),
+          isNull(users.deletedAt),
+          sql`trim(${users.email}) <> ''`,
+          sql`(strpos(${mentioned}, lower(${users.email})) > 0 OR strpos(${mentioned}, ${users.id}::text) > 0 OR
+        (length(trim(${label})) > 2 AND strpos(${mentioned}, lower(trim(${label}))) > 0))`,
+        ),
+      )
+      .orderBy(asc(label), asc(users.id));
+  }
+
   async doesAutomationRecipientSelectionExist(
     selection: AutomationRecipientSelection,
     tenantId?: UUIDType,

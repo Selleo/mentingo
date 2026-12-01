@@ -3353,6 +3353,45 @@ export const emailTemplates = pgTable(
   }),
 );
 
+export const liveCreatorSessions = pgTable(
+  "live_creator_sessions",
+  {
+    ...id,
+    tenantId,
+    ownerId: uuid("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    domain: text("domain").notNull(),
+    language: text("language").notNull(),
+    commandId: uuid("command_id").notNull(),
+    targetId: uuid("target_id"),
+    baseline: nativeJsonb<Record<string, unknown>>("baseline").notNull(),
+    ...timestamps,
+  },
+  withTenantIdIndex("live_creator_sessions", (table) => ({
+    commandUnique: uniqueIndex("live_creator_session_command_unique").on(
+      table.tenantId,
+      table.ownerId,
+      table.commandId,
+    ),
+  })),
+);
+
+export const liveCreatorReceipts = pgTable(
+  "live_creator_receipts",
+  {
+    ...id,
+    tenantId,
+    sessionId: uuid("session_id")
+      .notNull()
+      .references(() => liveCreatorSessions.id, { onDelete: "cascade" }),
+    requestHash: text("request_hash").notNull(),
+    targetId: uuid("target_id"),
+    ...timestamps,
+  },
+  withTenantIdIndex("live_creator_receipts"),
+);
+
 /** Private session identity until the approved course is committed. */
 export const courseAuthoringDrafts = pgTable(
   "course_authoring_drafts",

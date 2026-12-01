@@ -2,11 +2,15 @@ import { Body, Controller, Get, Param, ParseBoolPipe, Patch, Post, Query } from 
 import { Validate } from "nestjs-typebox";
 
 import { BaseResponse, UUIDSchema } from "src/common";
+import { RequirePermission } from "src/common/decorators/require-permission.decorator";
 import { CurrentUser } from "src/common/decorators/user.decorator";
 import { CurrentUserType } from "src/common/types/current-user.type";
 
+import { courseCreatorPermissions } from "./assistant-creator-access.service";
 import { AssistantService } from "./assistant.service";
 import {
+  courseHandoffResponseSchema,
+  type CourseHandoff,
   assistantAvailabilityResponseSchema,
   assistantThreadPageResponseSchema,
   assistantThreadResponseSchema,
@@ -21,15 +25,12 @@ import {
   CreateAssistantThread,
   UpdateAssistantThread,
   SendAssistantMessage,
-} from "./schemas/assistant.schema";
-
-import type {
-  AssistantAvailabilityResponse,
-  AssistantThreadPageResponse,
-  AssistantThreadResponse,
-  AssistantMessagePageResponse,
-  AssistantSendResponse,
-  AssistantRunResponse,
+  type AssistantAvailabilityResponse,
+  type AssistantThreadPageResponse,
+  type AssistantThreadResponse,
+  type AssistantMessagePageResponse,
+  type AssistantSendResponse,
+  type AssistantRunResponse,
 } from "./schemas/assistant.schema";
 
 const threadParam = { type: "param" as const, name: "threadId", schema: UUIDSchema };
@@ -109,6 +110,25 @@ export class AssistantController {
     @CurrentUser() user: CurrentUserType,
   ): Promise<BaseResponse<AssistantThreadResponse>> {
     return new BaseResponse(await this.assistantService.updateThread(user, threadId, body));
+  }
+
+  @Get("threads/:threadId/messages/:messageId/course-handoff")
+  @RequirePermission(...courseCreatorPermissions)
+  @Validate({
+    request: [
+      { type: "param", name: "threadId", schema: UUIDSchema },
+      { type: "param", name: "messageId", schema: UUIDSchema },
+    ],
+    response: courseHandoffResponseSchema,
+  })
+  async getCourseHandoff(
+    @Param("threadId") threadId: string,
+    @Param("messageId") messageId: string,
+    @CurrentUser() user: CurrentUserType,
+  ): Promise<BaseResponse<CourseHandoff>> {
+    return new BaseResponse(
+      await this.assistantService.getCourseHandoff(user, threadId, messageId),
+    );
   }
 
   @Get("threads/:threadId/messages")

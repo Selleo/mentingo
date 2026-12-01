@@ -16,6 +16,7 @@ const toMessage = (message: AssistantMessage): AssistantTranscriptUpdate["assist
   text: message.text,
   status: message.status,
   sources: message.sources,
+  ...(message.creatorAction && { creatorAction: message.creatorAction }),
   createdAt: message.createdAt,
   updatedAt: message.updatedAt,
 });

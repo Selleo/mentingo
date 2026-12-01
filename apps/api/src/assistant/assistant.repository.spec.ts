@@ -87,6 +87,17 @@ describe("Assistant durable progress", () => {
     expect(set.mock.calls[1][0].sources).toEqual([]);
   });
 
+  it("writes the proposed action as a JSON object so authorized history can filter by domain", async () => {
+    const action = { domain: "courses" as const, brief: "Plan a course" };
+    await repository.updateRun(identity, {
+      status: ASSISTANT_RUN_STATUSES.COMPLETED,
+      creatorAction: action,
+    });
+    const write = new PgDialect().sqlToQuery(set.mock.calls[1][0].creatorAction);
+    expect(write.sql).toBe("$1::text::jsonb");
+    expect(write.params).toEqual([JSON.stringify(action)]);
+  });
+
   it("returns the persisted checkpoint message for the service to broadcast", async () => {
     const result = await repository.updateRun(identity, {
       text: "Saved reply",

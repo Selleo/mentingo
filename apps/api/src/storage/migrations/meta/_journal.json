@@ -1870,6 +1870,27 @@
       "when": 1795794348173,
       "tag": "0266_enable_directory_sync_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 267,
+      "version": "7",
+      "when": 1796108845233,
+      "tag": "0267_live_ai_creators",
+      "breakpoints": true
+    },
+    {
+      "idx": 268,
+      "version": "7",
+      "when": 1796108893916,
+      "tag": "0268_live_creators_tenant_isolation",
+      "breakpoints": true
+    },
+    {
+      "idx": 269,
+      "version": "7",
+      "when": 1796109417240,
+      "tag": "0269_assistant_creator_action",
+      "breakpoints": true
     }
   ]
 }
