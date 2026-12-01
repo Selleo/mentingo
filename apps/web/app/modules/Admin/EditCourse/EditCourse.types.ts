@@ -6,6 +6,7 @@ import type {
   AiMentorTTSPreset,
   AiMentorVoiceMode,
   AssessmentFeedbackMode,
+  AssessmentOrderMode,
   SupportedLanguages,
 } from "@repo/shared";
 
@@ -50,6 +51,8 @@ export interface Lesson {
   quizCooldownInHours?: number;
   timeLimitMinutes?: number | null;
   feedbackMode?: AssessmentFeedbackMode;
+  questionOrderMode?: AssessmentOrderMode;
+  answerOptionOrderMode?: AssessmentOrderMode;
   feedbackRanges?: QuizFeedbackRange[];
   fileS3Key?: string;
   fileS3SignedUrl?: string;

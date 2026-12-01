@@ -158,6 +158,8 @@ export const mapLocalizedQuizAuthoringReadModelToLegacy = (
   quizCooldownInHours: parseAttemptCooldown(model.assessment.attemptCooldown),
   timeLimitMinutes: model.assessment.timeLimitMinutes,
   feedbackMode: model.assessment.feedbackMode,
+  questionOrderMode: model.assessment.questionOrderMode,
+  answerOptionOrderMode: model.assessment.answerOptionOrderMode,
   feedbackRanges: model.feedbackRanges,
   questions: model.questions.map(mapTargetQuestionToLegacy),
   aiMentor: null,

@@ -4404,6 +4404,8 @@ export type BetaCreateQuizLessonBody = {
   quizCooldownInHours: number | null;
   timeLimitMinutes?: number | null;
   feedbackMode?: "full" | "score_only" | "none";
+  questionOrderMode?: "author_order" | "random";
+  answerOptionOrderMode?: "author_order" | "random";
   feedbackRanges?: {
     /** @format uuid */
     id?: string;
@@ -4485,6 +4487,8 @@ export type BetaUpdateQuizLessonBody = ({
   quizCooldownInHours?: number | null;
   timeLimitMinutes?: number | null;
   feedbackMode?: "full" | "score_only" | "none";
+  questionOrderMode?: "author_order" | "random";
+  answerOptionOrderMode?: "author_order" | "random";
   feedbackRanges?: {
     /** @format uuid */
     id?: string;

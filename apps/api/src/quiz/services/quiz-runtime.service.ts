@@ -15,6 +15,7 @@ import {
 import { escape, sortBy } from "lodash";
 import { match } from "ts-pattern";
 
+import { courseLearningContext } from "src/course-repetition/course-learning-context";
 import { BLANK_ANSWER_MARKER_REGEX } from "src/questions/fill-in-the-blanks.utils";
 
 import { normalizeBlankPromptMarkers } from "../mappers/quiz-authoring-mapper.utils";
@@ -24,6 +25,12 @@ import {
 } from "../mappers/quiz-runtime.mapper";
 import { QuizRuntimeRepository } from "../repositories/quiz-runtime.repository";
 import { isAttemptNumberConflict } from "../utils/quiz-attempt-conflict";
+import {
+  buildQuizAttemptOrderKey,
+  isQuizOrderRandomized,
+  orderQuizQuestionsForAttempt,
+  selectQuizOrderAttemptNumber,
+} from "../utils/quiz-delivery-order";
 import { resolveQuizFeedbackRangeMessage } from "../utils/quiz-feedback-message";
 
 import { QuizAttemptService } from "./quiz-attempt.service";
@@ -88,15 +95,45 @@ export class QuizRuntimeService {
         );
     }
 
+    const learnerQuestions = learnerId
+      ? await this.orderQuestionsForLearner(quizDefinition, learnerId, attemptFeedback)
+      : quizDefinition.questions;
+
     return {
       assessmentId: quizDefinition.assessment.id,
       timeLimitMinutes: quizDefinition.assessment.timeLimitMinutes,
       feedbackMode,
       feedbackMessage,
-      questions: quizDefinition.questions.map((question) =>
+      questions: learnerQuestions.map((question) =>
         this.mapQuestionForDelivery(question, attemptFeedback),
       ),
     };
+  }
+
+  private async orderQuestionsForLearner(
+    quizDefinition: QuizAuthoringLocalizedReadModel,
+    learnerId: UUIDType,
+    attemptFeedback: QuizAttemptFeedback | null,
+  ) {
+    const { assessment, questions } = quizDefinition;
+
+    if (!isQuizOrderRandomized(assessment)) return questions;
+
+    const latestAttempt = await this.quizRuntimeRepository.findLatestAttempt(
+      assessment.id,
+      learnerId,
+    );
+    const attemptOrderKey = buildQuizAttemptOrderKey({
+      assessmentId: assessment.id,
+      learnerId,
+      learningStateId: courseLearningContext.getStore()?.learningStateId ?? null,
+      attemptNumber: selectQuizOrderAttemptNumber(
+        latestAttempt,
+        attemptFeedback?.attempt.attemptNumber ?? null,
+      ),
+    });
+
+    return orderQuizQuestionsForAttempt(questions, assessment, attemptOrderKey);
   }
 
   private async resolveFeedbackRangeMessage(

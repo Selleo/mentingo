@@ -50233,6 +50233,30 @@
                   }
                 ]
               },
+              "questionOrderMode": {
+                "anyOf": [
+                  {
+                    "const": "author_order",
+                    "type": "string"
+                  },
+                  {
+                    "const": "random",
+                    "type": "string"
+                  }
+                ]
+              },
+              "answerOptionOrderMode": {
+                "anyOf": [
+                  {
+                    "const": "author_order",
+                    "type": "string"
+                  },
+                  {
+                    "const": "random",
+                    "type": "string"
+                  }
+                ]
+              },
               "feedbackRanges": {
                 "type": "array",
                 "items": {
@@ -50628,6 +50652,30 @@
                       },
                       {
                         "const": "none",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "questionOrderMode": {
+                    "anyOf": [
+                      {
+                        "const": "author_order",
+                        "type": "string"
+                      },
+                      {
+                        "const": "random",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "answerOptionOrderMode": {
+                    "anyOf": [
+                      {
+                        "const": "author_order",
+                        "type": "string"
+                      },
+                      {
+                        "const": "random",
                         "type": "string"
                       }
                     ]

@@ -1,5 +1,6 @@
 import {
   ASSESSMENT_FEEDBACK_MODES,
+  ASSESSMENT_ORDER_MODES,
   ASSESSMENT_SCORING_MODES,
   ASSESSMENT_TIME_LIMIT_MINUTES,
 } from "@repo/shared";
@@ -37,6 +38,8 @@ export const quizLessonFormSchema = (
       ])
       .optional(),
     feedbackMode: z.nativeEnum(ASSESSMENT_FEEDBACK_MODES),
+    questionOrderMode: z.nativeEnum(ASSESSMENT_ORDER_MODES),
+    answerOptionOrderMode: z.nativeEnum(ASSESSMENT_ORDER_MODES),
     feedbackRanges: z
       .array(
         z.object({

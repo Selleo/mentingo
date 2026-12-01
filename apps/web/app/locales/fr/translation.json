@@ -3326,7 +3326,9 @@
           "feedbackRangeMax": "À (%)",
           "feedbackRangeMessage": "Message",
           "feedbackRangeAdd": "Ajouter une plage",
-          "feedbackRangeReset": "Rétablir les plages par défaut"
+          "feedbackRangeReset": "Rétablir les plages par défaut",
+          "questionOrderRandom": "Afficher les questions dans un ordre aléatoire",
+          "answerOptionOrderRandom": "Mélanger les options de réponse"
         },
         "tooltip": {
           "switch": "Si cette option est activée, l'apprenant dispose d'un nombre limité de tentatives de quiz.",
@@ -3335,7 +3337,9 @@
           "quizCooldownInHours": "Durée du verrouillage du quiz une fois que toutes les tentatives ont été utilisées.",
           "timeLimitMinutes": "Facultatif. Si elle est définie, les apprenants démarrent le quiz explicitement et leurs réponses sont envoyées automatiquement à la fin du temps imparti. Laissez vide pour ne pas limiter le temps.",
           "feedbackMode": "Détermine ce que voient les apprenants après l'envoi : le score et les messages, le score seul ou rien.",
-          "feedbackRanges": "Plages de score ordonnées affichées aux apprenants. Elles doivent couvrir 0-100 % sans trou ni chevauchement."
+          "feedbackRanges": "Plages de score ordonnées affichées aux apprenants. Elles doivent couvrir 0-100 % sans trou ni chevauchement.",
+          "questionOrderRandom": "Chaque tentative affiche les questions dans un nouvel ordre aléatoire. L'ordre reste le même après un rechargement et dans l'affichage du résultat.",
+          "answerOptionOrderRandom": "Chaque tentative affiche les options des questions à choix et vrai/faux dans un nouvel ordre aléatoire."
         },
         "validation": {
           "optionTextRequired": "Le texte de l'option est requis",

@@ -2,6 +2,7 @@ import type { QuizAuthoringRepository } from "../repositories/quiz-authoring.rep
 import type {
   AssessmentFeedbackMode,
   AssessmentGradingMode,
+  AssessmentOrderMode,
   AssessmentAttemptLimitMode,
   AssessmentQuestionType,
   AssessmentScoringMode,
@@ -35,6 +36,10 @@ export type QuizAuthoringInput = {
   displayOrder?: number;
   language: SupportedLanguages;
   feedbackMode?: AssessmentFeedbackMode;
+  /** Undefined keeps the stored value on update. */
+  questionOrderMode?: AssessmentOrderMode;
+  /** Undefined keeps the stored value on update. */
+  answerOptionOrderMode?: AssessmentOrderMode;
   feedbackRanges?: QuizAuthoringFeedbackRange[];
   questions?: QuizAuthoringQuestion[];
 };
@@ -135,6 +140,8 @@ export type QuizLessonCreateData = {
     attemptCooldown: string | null;
     timeLimitMinutes: number | null;
     feedbackMode: AssessmentFeedbackMode;
+    questionOrderMode: AssessmentOrderMode;
+    answerOptionOrderMode: AssessmentOrderMode;
     baseLanguage: SupportedLanguages;
     availableLocales: SupportedLanguages[];
   };
@@ -159,6 +166,8 @@ export type QuizLessonUpdateData = {
     attemptCooldown?: string | null;
     timeLimitMinutes?: number | null;
     feedbackMode?: AssessmentFeedbackMode;
+    questionOrderMode?: AssessmentOrderMode;
+    answerOptionOrderMode?: AssessmentOrderMode;
   };
   feedbackRanges?: QuizAuthoringFeedbackRange[];
   questions?: QuizAuthoringQuestion[];
@@ -172,6 +181,8 @@ export type QuizAuthoringAssessment = {
   attemptCooldown: string | null;
   timeLimitMinutes: number | null;
   feedbackMode: AssessmentFeedbackMode;
+  questionOrderMode: AssessmentOrderMode;
+  answerOptionOrderMode: AssessmentOrderMode;
   baseLanguage: SupportedLanguages;
   availableLocales: SupportedLanguages[];
 };

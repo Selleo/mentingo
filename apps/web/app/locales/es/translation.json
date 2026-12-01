@@ -3325,7 +3325,9 @@
           "feedbackRangeMax": "Hasta (%)",
           "feedbackRangeMessage": "Mensaje",
           "feedbackRangeAdd": "Añadir rango",
-          "feedbackRangeReset": "Restaurar rangos predeterminados"
+          "feedbackRangeReset": "Restaurar rangos predeterminados",
+          "questionOrderRandom": "Mostrar las preguntas en orden aleatorio",
+          "answerOptionOrderRandom": "Mezclar las opciones de respuesta"
         },
         "tooltip": {
           "switch": "Si está habilitado, el estudiante tiene un número limitado de intentos de prueba.",
@@ -3334,7 +3336,9 @@
           "quizCooldownInHours": "Duración del bloqueo del cuestionario después de utilizar todos los intentos.",
           "timeLimitMinutes": "Opcional. Si se define, los alumnos inician el cuestionario de forma explícita y sus respuestas se envían automáticamente cuando se acaba el tiempo. Déjalo vacío para no limitar el tiempo.",
           "feedbackMode": "Controla lo que ven los estudiantes tras enviar: la puntuación y los mensajes, solo la puntuación o nada.",
-          "feedbackRanges": "Rangos de puntuación ordenados que se muestran a los estudiantes. Deben cubrir del 0 al 100% sin huecos ni solapamientos."
+          "feedbackRanges": "Rangos de puntuación ordenados que se muestran a los estudiantes. Deben cubrir del 0 al 100% sin huecos ni solapamientos.",
+          "questionOrderRandom": "Cada intento muestra las preguntas en un nuevo orden aleatorio. Al recargar la página o revisar el resultado, el orden se mantiene.",
+          "answerOptionOrderRandom": "Cada intento muestra las opciones de las preguntas de selección y de verdadero/falso en un nuevo orden aleatorio."
         },
         "validation": {
           "optionTextRequired": "El texto de la opción es obligatorio",

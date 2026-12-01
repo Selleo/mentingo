@@ -77,6 +77,8 @@ export const useQuizLessonForm = ({
       quizCooldownInHours: null,
       timeLimitMinutes: null,
       feedbackMode: defaultQuizLessonValues.feedbackMode,
+      questionOrderMode: defaultQuizLessonValues.questionOrderMode,
+      answerOptionOrderMode: defaultQuizLessonValues.answerOptionOrderMode,
       feedbackRanges: defaultQuizFeedbackRanges,
       questions: [],
     },
@@ -93,6 +95,10 @@ export const useQuizLessonForm = ({
         quizCooldownInHours: null,
         timeLimitMinutes: lessonToEdit.timeLimitMinutes ?? null,
         feedbackMode: lessonToEdit.feedbackMode ?? defaultQuizLessonValues.feedbackMode,
+        questionOrderMode:
+          lessonToEdit.questionOrderMode ?? defaultQuizLessonValues.questionOrderMode,
+        answerOptionOrderMode:
+          lessonToEdit.answerOptionOrderMode ?? defaultQuizLessonValues.answerOptionOrderMode,
         feedbackRanges: toFormFeedbackRanges(lessonToEdit.feedbackRanges),
         questions:
           lessonToEdit.questions?.map((question: Question) => {

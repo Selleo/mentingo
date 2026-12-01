@@ -1870,6 +1870,13 @@
       "when": 1795794348173,
       "tag": "0266_enable_directory_sync_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 267,
+      "version": "7",
+      "when": 1796038213821,
+      "tag": "0267_add_assessment_order_modes",
+      "breakpoints": true
     }
   ]
 }
