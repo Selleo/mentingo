@@ -269,6 +269,17 @@ export const requestAuthoringUploadInputSchema = Type.Object(
   { additionalProperties: false },
 );
 
+export const requestQuizQuestionImageUploadInputSchema = Type.Object(
+  {
+    courseId: uuidInputSchema,
+    language: languageInputSchema,
+    filename: Type.String({ minLength: 1, maxLength: 255 }),
+    mimeType: Type.Union(ALLOWED_LESSON_IMAGE_FILE_TYPES.map((type) => Type.Literal(type))),
+    size: Type.Integer({ minimum: 1, maximum: MAX_FILE_SIZE_BYTES }),
+  },
+  { additionalProperties: false },
+);
+
 export const getVideoUploadStatusInputSchema = Type.Object(
   { uploadId: uuidInputSchema },
   { additionalProperties: false },
@@ -435,7 +446,18 @@ export const updateScormLessonInputSchema = Type.Object(
 );
 
 const quizQuestionsInputSchema = Type.Array(
-  Type.Omit(adminQuestionSchema, ["photoS3Key"], { additionalProperties: false }),
+  Type.Object(
+    {
+      ...Type.Omit(adminQuestionSchema, ["photoS3Key"]).properties,
+      photoResourceId: Type.Optional(
+        Type.Union([uuidInputSchema, Type.Null()], {
+          description:
+            "Image shown with the question: data.resourceId from a request_quiz_question_image_upload upload, or the unchanged photoResourceId from get_lesson. Required for photo question types; null or omitted means no image.",
+        }),
+      ),
+    },
+    { additionalProperties: false },
+  ),
   { minItems: 1 },
 );
 

@@ -17,7 +17,7 @@ export function registerMcpGenericUploadTool(
     "request_generic_file_upload",
     {
       description:
-        "Start a non-video content file upload. For articles/news supply resource='articles' or 'news', targetId and language. Send local bytes using the returned uploadRequest; the editorial HTTP response returns data.resourceId to insert into Tiptap content before update_article/update_news. For course/quiz images use resource='course' or 'lesson' without targetId/language; the HTTP response returns fileKey/fileUrl. Covers use request_editorial_cover_upload; videos use init_video_upload. The returned contentInsertion guidance explains the exact next step.",
+        "Start a non-video content file upload. For articles/news supply resource='articles' or 'news', targetId and language. Send local bytes using the returned uploadRequest; the editorial HTTP response returns data.resourceId to insert into Tiptap content before update_article/update_news. For course images use resource='course' or 'lesson' without targetId/language; the HTTP response returns fileKey/fileUrl. Quiz question images use request_quiz_question_image_upload. Covers use request_editorial_cover_upload; videos use init_video_upload. The returned contentInsertion guidance explains the exact next step.",
       inputSchema: asMcpInputSchema(requestGenericFileUploadInputSchema),
     },
     async ({ resource, targetId, language, filename, mimeType, size }) => {

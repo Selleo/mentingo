@@ -4,6 +4,7 @@ import { ENTITY_TYPES, PERMISSIONS, type PermissionKey } from "@repo/shared";
 import { registerMcpGenericUploadTool } from "./mcp-generic-upload-tools";
 import { asMcpInputSchema } from "./mcp-tool.schema";
 import * as McpToolSchemas from "./mcp-tool.schemas";
+import { MCP_QUIZ_QUESTION_IMAGE_FOLLOW_UP } from "./mcp-upload-guidance";
 
 import type { McpToolRegistrationContext } from "./mcp-tool-registration.types";
 import type { McpUploadTargetType } from "./mcp.types";
@@ -131,6 +132,27 @@ export function registerMcpAuthoringUploadTools(
           size,
         }),
       ),
+  );
+
+  server.registerTool(
+    "request_quiz_question_image_upload",
+    {
+      description:
+        "Get a one-use grant to upload one quiz question image for a course you can edit. Send the image to the returned uploadRequest, take data.resourceId from the upload HTTP response and pass it as that question's photoResourceId in create_quiz_lesson or update_quiz_lesson. Works before the quiz lesson exists.",
+      inputSchema: asMcpInputSchema(McpToolSchemas.requestQuizQuestionImageUploadInputSchema),
+      annotations: { readOnlyHint: false, idempotentHint: false },
+    },
+    async ({ courseId, language, filename, mimeType, size }) =>
+      run([PERMISSIONS.COURSE_UPDATE, PERMISSIONS.COURSE_UPDATE_OWN], async (user) => ({
+        ...(await uploadGrantService.issueQuizQuestionImageGrant(user, {
+          targetId: courseId,
+          language,
+          filename,
+          mimeType,
+          size,
+        })),
+        contentInsertion: MCP_QUIZ_QUESTION_IMAGE_FOLLOW_UP,
+      })),
   );
 
   server.registerTool(

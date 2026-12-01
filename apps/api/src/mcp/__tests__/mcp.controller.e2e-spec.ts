@@ -14,6 +14,7 @@ import sharp from "sharp";
 import request from "supertest";
 
 import { buildJsonbFieldWithMultipleEntries } from "src/common/helpers/sqlHelpers";
+import { RESOURCE_RELATIONSHIP_TYPES } from "src/file/file.constants";
 import { SearchIndexService } from "src/global-search/search-index.service";
 import {
   normalizeSearchText,
@@ -1346,6 +1347,114 @@ describe("MCP HTTP administrative and upload workflows (e2e)", () => {
       });
     },
   );
+
+  it("uploads quiz question images as resources and attaches them to questions by resource ID", async () => {
+    const chapter = await runAsTenant(admin.tenantId, () =>
+      createChapterFactory(db).create({
+        courseId: draftCourseId,
+        authorId: admin.user.id,
+        title: "MCP quiz images",
+        displayOrder: 1,
+      }),
+    );
+    const otherAuthor = await runAsTenant(admin.tenantId, () =>
+      createUserFactory(db)
+        .withAdminSettings(db)
+        .create({ tenantId: admin.tenantId, roleSlug: SYSTEM_ROLE_SLUGS.ADMIN }),
+    );
+    const otherClient = await issueClient(otherAuthor, admin.host);
+    const uploadQuestionImage = async (client = admin) => {
+      const grant = await call(
+        "request_quiz_question_image_upload",
+        {
+          courseId: draftCourseId,
+          language: "en",
+          filename: "question.png",
+          mimeType: "image/png",
+          size: png.length,
+        },
+        client,
+      );
+      const response = await upload(grant, png, { client }).expect(201);
+      return { grant, resourceId: response.body.data.resourceId as string };
+    };
+    const photoQuestion = (photoResourceId?: string, id?: string) => ({
+      ...(id ? { id } : {}),
+      type: ASSESSMENT_QUESTION_TYPES.PHOTO_QUESTION_SINGLE_CHOICE,
+      title: "Which colour is shown?",
+      ...(photoResourceId ? { photoResourceId } : {}),
+      options: [
+        { optionText: "Blue", isCorrect: true, displayOrder: 1 },
+        { optionText: "Red", isCorrect: false, displayOrder: 2 },
+      ],
+    });
+    const quizArgs = (photoResourceId?: string) => ({
+      courseId: draftCourseId,
+      chapterId: chapter.id,
+      language: "en",
+      idempotencyKey: randomUUID(),
+      title: "MCP photo quiz",
+      thresholdScore: 50,
+      attemptsLimit: null,
+      quizCooldownInHours: null,
+      questions: [photoQuestion(photoResourceId)],
+    });
+
+    const { grant, resourceId } = await uploadQuestionImage();
+    expect(grant.uploadRequest.url).toBe(`http://${admin.host}/api/lesson/upload-files-to-lesson`);
+    expect(grant.uploadRequest.fields).not.toHaveProperty("lessonId");
+    expect(grant.contentInsertion).toMatchObject({
+      purpose: "quizQuestionImage",
+      resourceIdSource: "data.resourceId",
+      field: "questions[].photoResourceId",
+    });
+    await upload(grant, png).expect(401);
+
+    const { resourceId: otherAuthorsResourceId } = await uploadQuestionImage(otherClient);
+    await rejectedCall("create_quiz_lesson", quizArgs());
+    await rejectedCall("create_quiz_lesson", quizArgs(randomUUID()));
+    await rejectedCall("create_quiz_lesson", quizArgs(otherAuthorsResourceId));
+
+    const created = await call("create_quiz_lesson", quizArgs(resourceId));
+    const lessonArgs = {
+      courseId: draftCourseId,
+      chapterId: chapter.id,
+      lessonId: created.id,
+      language: "en",
+    };
+    const read = await call("get_lesson", lessonArgs);
+    expect(read.questions).toEqual([
+      expect.objectContaining({ photoResourceId: resourceId, title: "Which colour is shown?" }),
+    ]);
+    expect(read.questions[0]).not.toHaveProperty("photoS3Key");
+    const questionId = read.questions[0].id;
+    const promptImageLinks = await baseDb
+      .select()
+      .from(resourceEntity)
+      .where(eq(resourceEntity.entityId, questionId));
+    expect(promptImageLinks).toEqual([
+      expect.objectContaining({
+        resourceId,
+        relationshipType: RESOURCE_RELATIONSHIP_TYPES.PROMPT_IMAGE,
+      }),
+    ]);
+
+    const updated = await call("update_quiz_lesson", {
+      ...lessonArgs,
+      expectedRevision: read.revision,
+      questions: [photoQuestion(resourceId, questionId)],
+    });
+    const { resourceId: replacementResourceId } = await uploadQuestionImage();
+    await call("update_quiz_lesson", {
+      ...lessonArgs,
+      expectedRevision: updated.revision,
+      questions: [photoQuestion(replacementResourceId, questionId)],
+    });
+    const replaced = await call("get_lesson", lessonArgs);
+    expect(replaced.questions).toEqual([
+      expect.objectContaining({ id: questionId, photoResourceId: replacementResourceId }),
+    ]);
+  });
 
   it("rechecks tool and upload permissions after an access token was issued", async () => {
     const extra = await runAsTenant(admin.tenantId, () =>
