@@ -19,6 +19,7 @@ import {
 } from "@repo/shared";
 import { Type } from "@sinclair/typebox";
 
+import { aiJudgeGenerationLessonContextSchema } from "src/ai/judge-configuration-generation/schemas/ai-judge-configuration-generation.schema";
 import { updateArticleTranslationSchema } from "src/articles/schemas/updateArticle.schema";
 import { categoryLanguageSchema } from "src/category/schemas/category.schema";
 import { sortCategoryFieldsOptions } from "src/category/schemas/categoryQuery";
@@ -29,8 +30,14 @@ import { certificateValiditySchema } from "src/courses/types/settings";
 import { ALLOWED_MIME_TYPES } from "src/file/file.constants";
 import { createLearningPathSchema } from "src/learning-path/learning-path.schema";
 import { updateLearningPathSettingsSchema } from "src/learning-path/types/learning-path-settings.types";
-import { aiJudgeConfigurationInputSchema } from "src/lesson/ai-judge-configuration/ai-judge-configuration.schema";
-import { aiMentorConfigurationContentSchema } from "src/lesson/ai-mentor-configuration/schemas/ai-mentor-configuration.schema";
+import {
+  aiJudgeConfigurationInputSchema,
+  updateAiJudgeConfigurationTranslationSchema,
+} from "src/lesson/ai-judge-configuration/ai-judge-configuration.schema";
+import {
+  aiMentorConfigurationContentSchema,
+  updateAiMentorConfigurationTranslationSchema,
+} from "src/lesson/ai-mentor-configuration/schemas/ai-mentor-configuration.schema";
 import {
   adminQuestionSchema,
   attachLiveTrainingLessonSchema,
@@ -528,6 +535,85 @@ export const updateAiMentorLessonInputSchema = Type.Object(
     aiMentorConfiguration: Type.Optional(aiMentorConfigurationContentSchema),
     aiJudgeConfiguration: Type.Optional(aiJudgeConfigurationInputSchema),
     ...aiMentorFields,
+  },
+  { additionalProperties: false },
+);
+
+export const getAiMentorConfigurationInputSchema = Type.Object(
+  {
+    courseId: uuidInputSchema,
+    chapterId: uuidInputSchema,
+    lessonId: uuidInputSchema,
+    language: languageInputSchema,
+  },
+  { additionalProperties: false },
+);
+
+export const replaceAiMentorConfigurationInputSchema = Type.Object(
+  {
+    courseId: uuidInputSchema,
+    chapterId: uuidInputSchema,
+    lessonId: uuidInputSchema,
+    language: languageInputSchema,
+    expectedRevision: revisionInputSchema,
+    aiMentorConfiguration: aiMentorConfigurationContentSchema,
+  },
+  { additionalProperties: false },
+);
+
+export const updateAiMentorTranslationInputSchema = Type.Object(
+  {
+    courseId: uuidInputSchema,
+    chapterId: uuidInputSchema,
+    lessonId: uuidInputSchema,
+    language: languageInputSchema,
+    expectedRevision: revisionInputSchema,
+    aiMentorTranslation: updateAiMentorConfigurationTranslationSchema,
+  },
+  { additionalProperties: false },
+);
+
+export const validateAiJudgeConfigurationInputSchema = Type.Object(
+  {
+    courseId: uuidInputSchema,
+    lessonId: Type.Optional(uuidInputSchema),
+    lessonContext: aiJudgeGenerationLessonContextSchema,
+    brief: Type.Optional(Type.String({ minLength: 1 })),
+    aiJudgeConfiguration: aiJudgeConfigurationInputSchema,
+  },
+  { additionalProperties: false },
+);
+
+export const getAiJudgeConfigurationInputSchema = Type.Object(
+  {
+    courseId: uuidInputSchema,
+    chapterId: uuidInputSchema,
+    lessonId: uuidInputSchema,
+    language: languageInputSchema,
+  },
+  { additionalProperties: false },
+);
+
+export const replaceAiJudgeConfigurationInputSchema = Type.Object(
+  {
+    courseId: uuidInputSchema,
+    chapterId: uuidInputSchema,
+    lessonId: uuidInputSchema,
+    language: languageInputSchema,
+    expectedRevision: revisionInputSchema,
+    aiJudgeConfiguration: aiJudgeConfigurationInputSchema,
+  },
+  { additionalProperties: false },
+);
+
+export const updateAiJudgeTranslationInputSchema = Type.Object(
+  {
+    courseId: uuidInputSchema,
+    chapterId: uuidInputSchema,
+    lessonId: uuidInputSchema,
+    language: languageInputSchema,
+    expectedRevision: revisionInputSchema,
+    aiJudgeTranslation: updateAiJudgeConfigurationTranslationSchema,
   },
   { additionalProperties: false },
 );

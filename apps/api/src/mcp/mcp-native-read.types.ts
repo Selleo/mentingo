@@ -37,6 +37,8 @@ export const NATIVE_READ_TOOL_NAMES = new Set([
   "get_chapter",
   "list_lessons",
   "get_lesson",
+  "get_ai_mentor_configuration",
+  "get_ai_judge_configuration",
   "search_lessons",
   "list_lesson_resources",
   "list_categories",
