@@ -10,6 +10,7 @@ import {
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
+import { CreatorCursor } from "~/modules/LiveCreators/CreatorCursor";
 
 import { useCompetencyEditor } from "../hooks/useCompetencyEditor";
 
@@ -21,13 +22,14 @@ import { CompetencyLevelNavigation } from "./CompetencyLevelNavigation";
 
 import type { CompetencyEditorOptions } from "../hooks/competencies-hooks.types";
 
-export type CompetencyEditorProps = CompetencyEditorOptions;
+export type CompetencyEditorProps = CompetencyEditorOptions & { itemId?: string };
 
 export function CompetencyEditor({
   value,
   onSave,
   onClose,
   pending,
+  itemId,
   requireLevel = false,
   onDelete,
 }: CompetencyEditorProps) {
@@ -70,7 +72,9 @@ export function CompetencyEditor({
             <fieldset disabled={pending} className="flex min-w-0 flex-col gap-5">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex min-w-0 flex-col gap-2">
-                  <Label htmlFor="competency-name">{t("competencies.name")}</Label>
+                  <Label htmlFor="competency-name">
+                    {t("competencies.name")} <CreatorCursor itemId={itemId} field="name" />
+                  </Label>
                   <Input
                     id="competency-name"
                     required
@@ -97,7 +101,10 @@ export function CompetencyEditor({
                 </div>
               </div>
               <div className="flex min-w-0 flex-col gap-2">
-                <Label htmlFor="competency-description">{t("competencies.description")}</Label>
+                <Label htmlFor="competency-description">
+                  {t("competencies.description")}{" "}
+                  <CreatorCursor itemId={itemId} field="description" />
+                </Label>
                 <Textarea
                   id="competency-description"
                   value={draft.description}
@@ -106,7 +113,9 @@ export function CompetencyEditor({
               </div>
               <div className="flex flex-col gap-3 border-t border-neutral-200 pt-5">
                 <div className="space-y-0.5">
-                  <h3 className="body-base-md text-neutral-950">{t("competencies.levels")}</h3>
+                  <h3 className="body-base-md text-neutral-950">
+                    {t("competencies.levels")} <CreatorCursor itemId={itemId} field="levels" />
+                  </h3>
                   <p className="details text-neutral-700">{t("competencies.editor.levelsHelp")}</p>
                 </div>
                 <div className="grid min-w-0 gap-4 md:grid-cols-[16rem_minmax(0,1fr)]">

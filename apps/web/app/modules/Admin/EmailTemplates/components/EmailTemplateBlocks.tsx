@@ -55,7 +55,7 @@ export type EmailTemplateBlocksProps = {
   placeholders?: AutomationPlaceholderDefinition[];
   onPlaceholdersChange?: (value: AutomationPlaceholderDefinition[]) => void;
   onChange: (blocks: EmailTemplateBlock[]) => void;
-  onUpload: (file: File) => Promise<string | undefined>;
+  onUpload?: (file: File) => Promise<string | undefined>;
   disabled: boolean;
   logoUrl?: string | null;
   companyName?: string;
@@ -336,14 +336,17 @@ export function EmailTemplateBlocks({
           disabled={isEditingDisabled}
           hidden={isPreviewMode}
           onChange={(block) => handleUpdateBlock(selectedBlockIndex, block)}
-          onUpload={async (file) => {
-            const source = await onUpload(file);
-            if (source && selectedBlock?.type === EMAIL_TEMPLATE_BLOCK_TYPES.IMAGE)
-              handleUpdateBlock(selectedBlockIndex, {
-                ...selectedBlock,
-                attrs: { ...selectedBlock.attrs, src: source },
-              });
-          }}
+          onUpload={
+            onUpload &&
+            (async (file) => {
+              const source = await onUpload(file);
+              if (source && selectedBlock?.type === EMAIL_TEMPLATE_BLOCK_TYPES.IMAGE)
+                handleUpdateBlock(selectedBlockIndex, {
+                  ...selectedBlock,
+                  attrs: { ...selectedBlock.attrs, src: source },
+                });
+            })
+          }
         />
       </div>
       <EmailTemplateDragPreview

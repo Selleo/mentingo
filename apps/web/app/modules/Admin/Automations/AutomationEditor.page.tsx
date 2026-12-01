@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useAutomation } from "~/api/queries/useAutomation";
 import ErrorPage from "~/components/ErrorPage/ErrorPage";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
+import { LiveCreatorBoundary } from "~/modules/LiveCreators/LiveCreatorBoundary";
 
 import { AutomationEditor } from "./AutomationEditor";
 
@@ -30,5 +31,9 @@ function ExistingAutomation({ id }: { id: string }) {
 export default function AutomationEditorPage() {
   const { id } = useParams();
 
-  return <>{id ? <ExistingAutomation id={id} /> : <AutomationEditor />}</>;
+  return (
+    <LiveCreatorBoundary domain="automations">
+      {id ? <ExistingAutomation id={id} /> : <AutomationEditor />}
+    </LiveCreatorBoundary>
+  );
 }

@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "~/components/ui/button";
 import ChatLoader from "~/modules/Courses/Lesson/AiMentorLesson/components/ChatLoader";
 import ChatMessage from "~/modules/Courses/Lesson/AiMentorLesson/components/ChatMessage";
+import { LiveCreatorEntry } from "~/modules/LiveCreators/LiveCreatorEntry";
 
 import { ASSISTANT_HANDLES } from "../../../../e2e/data/assistant/handles";
 
@@ -59,6 +60,13 @@ export function AssistantMessageView({
         isUser ? undefined : (
           <div className="min-w-0">
             {message.text && <AssistantMarkdown text={message.text} sources={message.sources} />}
+            {!running && message.creatorAction && (
+              <LiveCreatorEntry
+                {...message.creatorAction}
+                threadId={message.threadId}
+                messageId={message.id}
+              />
+            )}
             {running && (
               <p
                 role="status"

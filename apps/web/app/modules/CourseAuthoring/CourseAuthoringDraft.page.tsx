@@ -1,4 +1,4 @@
-import { Link, Navigate, useNavigate, useSearchParams } from "@remix-run/react";
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "@remix-run/react";
 import { PERMISSIONS } from "@repo/shared";
 import { isAxiosError } from "axios";
 import { LoaderCircle } from "lucide-react";
@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import { useOpenCourseAuthoringDraft } from "~/api/mutations/useOpenCourseAuthoringDraft";
 import { useCurrentUserSuspense } from "~/api/queries";
+import { useCourseHandoff } from "~/api/queries/liveCreators/useCourseHandoff";
 import { useCourseAuthoringSessionQuery } from "~/api/queries/useCourseAuthoringSessionQuery";
 import { useLumaConfigured } from "~/api/queries/useLumaConfigured";
 import { Button } from "~/components/ui/button";
@@ -43,6 +44,7 @@ export const meta: MetaFunction = ({ matches }) =>
 const DraftWorkspace = ({ draftId, sessionId }: { draftId: string; sessionId: string }) => {
   const { t } = useTranslation();
   const [params] = useSearchParams();
+  const location = useLocation();
   const uiLanguage = useLanguageStore((state) => state.language);
   const selectorPath = withAddCourseContext(STANDARD_COURSE_CREATION_PATH, params);
   const { hasAccess: canEditCourse } = usePermissions({
@@ -89,23 +91,82 @@ const DraftWorkspace = ({ draftId, sessionId }: { draftId: string; sessionId: st
     );
   }
 
+  const draft = {
+    courseId: draftId,
+    sessionId,
+    language: data?.language ?? uiLanguage,
+    embedded: true,
+    isDraft: true,
+    onSessionUnavailable: refetchDraft,
+    onPermissionRevoked: refetchDraft,
+  };
+  if (location.state?.threadId && location.state?.messageId)
+    return (
+      <CourseHandoffDraft
+        draft={draft}
+        threadId={location.state.threadId}
+        messageId={location.state.messageId}
+        brief={location.state.creatorBrief}
+        sourceFocus={location.state.sourceFocus === true}
+      />
+    );
   return (
     <CourseGenerationSession
-      courseId={draftId}
-      sessionId={sessionId}
-      language={data?.language ?? uiLanguage}
-      embedded
-      isDraft
-      onSessionUnavailable={refetchDraft}
-      onPermissionRevoked={refetchDraft}
+      initialInstruction={
+        typeof location.state?.creatorBrief === "string" ? location.state.creatorBrief : undefined
+      }
+      {...draft}
     />
   );
 };
+
+function CourseHandoffDraft({
+  draft,
+  threadId,
+  messageId,
+  brief,
+  sourceFocus,
+}: {
+  draft: React.ComponentProps<typeof CourseGenerationSession>;
+  threadId: string;
+  messageId: string;
+  brief: string;
+  sourceFocus: boolean;
+}) {
+  const { t } = useTranslation();
+  const history = useCourseHandoff(threadId, messageId);
+  if (history.isError)
+    return (
+      <div role="alert" className="space-y-2 p-4">
+        {t("liveCreator.failed")}{" "}
+        <Button onClick={() => void history.refetch()}>{t("competencies.retry")}</Button>
+      </div>
+    );
+  if (!history.data) return <p role="status">{t("automations.loading")}</p>;
+  const name = "Mentingo AI - " + messageId + ".txt";
+  const text = history.data
+    .map(
+      (turn) =>
+        t(turn.role === "user" ? "liveCreator.you" : "navigationSideBar.aiAssistant") +
+        "\n" +
+        turn.text,
+    )
+    .join("\n\n");
+  return (
+    <CourseGenerationSession
+      {...draft}
+      initialInstruction={brief}
+      sourceFocus={sourceFocus}
+      conversationSource={{ name, text }}
+    />
+  );
+}
 
 /** Starts one draft per visit, recovering the same command if the first response is lost. */
 const StartDraft = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const [params] = useSearchParams();
   const { data: actor } = useCurrentUserSuspense();
   const language = useLanguageStore((state) => state.language);
@@ -134,10 +195,13 @@ const StartDraft = () => {
         const destination = new URL(draftPath, window.location.origin);
         destination.searchParams.set("draftId", session.courseId);
         destination.searchParams.set("sessionId", session.sessionId);
-        navigate(`${destination.pathname}${destination.search}`, { replace: true });
+        navigate(`${destination.pathname}${destination.search}`, {
+          replace: true,
+          state: location.state,
+        });
       },
     });
-  }, [commandKey, draftPath, navigate, openDraft]);
+  }, [commandKey, draftPath, navigate, openDraft, location.state]);
 
   useEffect(() => {
     let cancelled = false;

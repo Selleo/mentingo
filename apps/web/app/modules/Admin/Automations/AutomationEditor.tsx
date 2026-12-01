@@ -21,6 +21,11 @@ import { useAutomationOverlaps } from "~/api/queries/useAutomationOverlaps";
 import { useAutomationTemplates } from "~/api/queries/useAutomationTemplates";
 import ErrorPage from "~/components/ErrorPage/ErrorPage";
 import { cn } from "~/lib/utils";
+import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
+import { CreatorControls } from "~/modules/LiveCreators/CreatorControls";
+import { projectTemplateOptions } from "~/modules/LiveCreators/creatorTemplateOptions";
+import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
+import { LiveCreatorEntry } from "~/modules/LiveCreators/LiveCreatorEntry";
 
 import { BlocksSidebar } from "./Builder/components/BlocksSidebar";
 import { BuilderCanvas } from "./Builder/components/BuilderCanvas";
@@ -40,6 +45,8 @@ import type { AutomationDto, AutomationStep } from "@repo/shared";
 export function AutomationEditor({ automation }: { automation?: AutomationDto }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const language = useLanguageStore((state) => state.language);
+  const liveSession = useLiveCreator();
   const {
     blocker,
     navigateAfterSave,
@@ -80,10 +87,13 @@ export function AutomationEditor({ automation }: { automation?: AutomationDto })
     isError: eventsError,
   } = useAutomationEvents();
   const {
-    data: templates = [],
+    data: canonicalTemplates = [],
     isPending: loadingTemplates,
     isError: templatesError,
   } = useAutomationTemplates();
+  const templates = liveSession
+    ? projectTemplateOptions(canonicalTemplates, liveSession.snapshot.items, language)
+    : canonicalTemplates;
   const selectedStep = definition.workflow.steps.find((step) => step.id === selectedStepId);
   const triggerStep = definition.workflow.steps.find(
     (step) => step.id === definition.workflow.rootStepId,
@@ -116,6 +126,7 @@ export function AutomationEditor({ automation }: { automation?: AutomationDto })
       )
     )
       return t("automationBuilder.creation.configureEmail");
+    if (liveSession) return t("liveCreator.applyGuidance");
     if (!canEnable && status !== AUTOMATION_STATUSES.ENABLED)
       return t("automationBuilder.creation.applyAndEnable");
 
@@ -243,6 +254,17 @@ export function AutomationEditor({ automation }: { automation?: AutomationDto })
   return (
     <div className="flex h-dvh flex-col overflow-hidden" data-testid="automation-editor">
       <BuilderHeader
+        live={Boolean(liveSession)}
+        creatorEntry={
+          !liveSession &&
+          !isReadonly && (
+            <LiveCreatorEntry
+              domain="automations"
+              targetId={automation?.id}
+              disabled={isBusy || hasUnsavedChanges}
+            />
+          )
+        }
         name={definition.name}
         description={definition.description}
         status={status}
@@ -269,6 +291,7 @@ export function AutomationEditor({ automation }: { automation?: AutomationDto })
         onArchive={() => setIsArchiveDialogOpen(true)}
         onDelete={() => setIsDeleteDialogOpen(true)}
       />
+      <CreatorControls />
       {issues.length > 0 && (
         <div role="alert" className="border-b bg-red-50 px-4 py-2 text-sm text-red-700">
           {issues.map((issue) => (

@@ -29,6 +29,8 @@ import { cn } from "~/lib/utils";
 import type { AutomationStatus } from "@repo/shared";
 
 interface BuilderHeaderProps {
+  live?: boolean;
+  creatorEntry?: React.ReactNode;
   name: string;
   description: string;
   status: AutomationStatus;
@@ -129,7 +131,8 @@ export function BuilderHeader(props: BuilderHeaderProps) {
           )}
         </div>
         <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-3">
-          {(props.hasUnsavedChanges || props.hasUnappliedChanges) && (
+          {props.creatorEntry}
+          {!props.live && (props.hasUnsavedChanges || props.hasUnappliedChanges) && (
             <span
               className="inline-flex h-10 items-center text-xs leading-none text-neutral-500"
               role="status"
@@ -141,130 +144,136 @@ export function BuilderHeader(props: BuilderHeaderProps) {
               )}
             </span>
           )}
-          <Button
-            variant="outline"
-            className="gap-2"
-            disabled={props.busy || props.readonly || props.simulating}
-            onClick={props.onSimulate}
-          >
-            {props.simulating ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <Play className="size-4" aria-hidden="true" />
-            )}
-            {t("automations.simulate")}
-          </Button>
-          <Button
-            variant="outline"
-            className="gap-2"
-            disabled={props.toggleDisabled}
-            onClick={props.onToggle}
-          >
-            {isActive ? (
-              <PowerOff className="size-4" aria-hidden="true" />
-            ) : (
-              <Power className="size-4" aria-hidden="true" />
-            )}
-            {t(isActive ? "automations.disable" : "automations.enable")}
-          </Button>
-          <div
-            ref={applyControlsRef}
-            className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center"
-          >
-            <span
-              aria-hidden="true"
-              className="invisible pointer-events-none col-span-2 col-start-1 row-start-1 flex h-0 items-center justify-center gap-2 whitespace-nowrap px-3 text-sm font-medium"
-            >
-              <Save className="size-4 shrink-0" />
-              {t("automations.save")}
-            </span>
+          {!props.live && (
             <Button
-              variant="primary"
-              className={cn("col-start-1 row-start-1 whitespace-nowrap rounded-r-none", {
-                "rounded-bl-none": isSaveMenuOpen,
-              })}
-              disabled={!canApply}
-              onClick={props.onApply}
+              variant="outline"
+              className="gap-2"
+              disabled={props.busy || props.readonly || props.simulating}
+              onClick={props.onSimulate}
             >
-              {t("automations.apply")}
+              {props.simulating ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Play className="size-4" aria-hidden="true" />
+              )}
+              {t("automations.simulate")}
             </Button>
-            <DropdownMenu
-              open={isSaveMenuOpen}
-              onOpenChange={(isOpen) => {
-                setIsSaveMenuOpen(isOpen);
-                if (isOpen) {
-                  setSaveMenuWidth(applyControlsRef.current?.getBoundingClientRect().width);
-                }
-              }}
-            >
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="primary"
-                  className={cn(
-                    "col-start-2 row-start-1 rounded-l-none border-l border-white/25 px-2",
-                    { "rounded-br-none": isSaveMenuOpen },
-                  )}
-                  disabled={!canSaveDraft}
-                  aria-label={t("automationBuilder.header.saveOptions")}
-                >
-                  <ChevronDown className="size-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="end"
-                side="bottom"
-                sideOffset={0}
-                avoidCollisions={false}
-                style={{ width: saveMenuWidth }}
-                className="min-w-0 rounded-t-none rounded-b-lg border-0 bg-transparent p-0 shadow-none"
+          )}
+          {!props.live && (
+            <>
+              <Button
+                variant="outline"
+                className="gap-2"
+                disabled={props.toggleDisabled}
+                onClick={props.onToggle}
               >
-                <DropdownMenuItem
-                  className="flex h-9 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-t-none rounded-b-lg border border-input bg-background px-3 text-sm font-medium text-primary-800 outline-none transition-colors hover:border-primary-500 focus:border-primary-500 focus:bg-primary-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
-                  disabled={!canSaveDraft}
-                  onSelect={props.onSave}
+                {isActive ? (
+                  <PowerOff className="size-4" aria-hidden="true" />
+                ) : (
+                  <Power className="size-4" aria-hidden="true" />
+                )}
+                {t(isActive ? "automations.disable" : "automations.enable")}
+              </Button>
+              <div
+                ref={applyControlsRef}
+                className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center"
+              >
+                <span
+                  aria-hidden="true"
+                  className="invisible pointer-events-none col-span-2 col-start-1 row-start-1 flex h-0 items-center justify-center gap-2 whitespace-nowrap px-3 text-sm font-medium"
                 >
                   <Save className="size-4 shrink-0" />
                   {t("automations.save")}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-8"
-                aria-label={t("automationView.table.manage")}
-              >
-                <MoreVertical className="size-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48 space-y-1 p-2">
-              <DropdownMenuItem
-                className={cn(
-                  menuItemClassName,
-                  "text-error-700 focus:bg-error-50 focus:text-error-700",
-                )}
-                disabled={props.archiveDisabled}
-                onSelect={props.onArchive}
-              >
-                <Archive className="size-4" />
-                {t("automations.archive")}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className={cn(
-                  menuItemClassName,
-                  "text-error-700 focus:bg-error-50 focus:text-error-700",
-                )}
-                disabled={props.deleteDisabled}
-                onSelect={props.onDelete}
-              >
-                <Trash2 className="size-4" />
-                {t("automationView.deleteDialog.confirm")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                </span>
+                <Button
+                  variant="primary"
+                  className={cn("col-start-1 row-start-1 whitespace-nowrap rounded-r-none", {
+                    "rounded-bl-none": isSaveMenuOpen,
+                  })}
+                  disabled={!canApply}
+                  onClick={props.onApply}
+                >
+                  {t("automations.apply")}
+                </Button>
+                <DropdownMenu
+                  open={isSaveMenuOpen}
+                  onOpenChange={(isOpen) => {
+                    setIsSaveMenuOpen(isOpen);
+                    if (isOpen) {
+                      setSaveMenuWidth(applyControlsRef.current?.getBoundingClientRect().width);
+                    }
+                  }}
+                >
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="primary"
+                      className={cn(
+                        "col-start-2 row-start-1 rounded-l-none border-l border-white/25 px-2",
+                        { "rounded-br-none": isSaveMenuOpen },
+                      )}
+                      disabled={!canSaveDraft}
+                      aria-label={t("automationBuilder.header.saveOptions")}
+                    >
+                      <ChevronDown className="size-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="end"
+                    side="bottom"
+                    sideOffset={0}
+                    avoidCollisions={false}
+                    style={{ width: saveMenuWidth }}
+                    className="min-w-0 rounded-t-none rounded-b-lg border-0 bg-transparent p-0 shadow-none"
+                  >
+                    <DropdownMenuItem
+                      className="flex h-9 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-t-none rounded-b-lg border border-input bg-background px-3 text-sm font-medium text-primary-800 outline-none transition-colors hover:border-primary-500 focus:border-primary-500 focus:bg-primary-50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
+                      disabled={!canSaveDraft}
+                      onSelect={props.onSave}
+                    >
+                      <Save className="size-4 shrink-0" />
+                      {t("automations.save")}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-8"
+                    aria-label={t("automationView.table.manage")}
+                  >
+                    <MoreVertical className="size-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48 space-y-1 p-2">
+                  <DropdownMenuItem
+                    className={cn(
+                      menuItemClassName,
+                      "text-error-700 focus:bg-error-50 focus:text-error-700",
+                    )}
+                    disabled={props.archiveDisabled}
+                    onSelect={props.onArchive}
+                  >
+                    <Archive className="size-4" />
+                    {t("automations.archive")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    className={cn(
+                      menuItemClassName,
+                      "text-error-700 focus:bg-error-50 focus:text-error-700",
+                    )}
+                    disabled={props.deleteDisabled}
+                    onSelect={props.onDelete}
+                  >
+                    <Trash2 className="size-4" />
+                    {t("automationView.deleteDialog.confirm")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          )}
         </div>
       </div>
       <div className="ml-10 w-[calc(100%-2.5rem)] sm:w-[33vw]">

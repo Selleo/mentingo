@@ -234,6 +234,9 @@ const isDuplicateResearchTask = (task: AuthoringTask, toolTaskIds: Set<string>) 
 
 /** Composes the authoring panels and routes commands through session hooks. */
 export const CourseGenerationSession = ({
+  initialInstruction,
+  sourceFocus,
+  conversationSource,
   courseId: id,
   language,
   sessionId,
@@ -244,6 +247,9 @@ export const CourseGenerationSession = ({
   onSessionUnavailable,
   onPermissionRevoked,
 }: {
+  initialInstruction?: string;
+  sourceFocus?: boolean;
+  conversationSource?: { name: string; text: string };
   courseId: string;
   language: SupportedLanguages;
   sessionId: string;
@@ -1924,6 +1930,9 @@ export const CourseGenerationSession = ({
           }
           composer={
             <AuthoringBriefPanel
+              sourceFocus={sourceFocus}
+              conversationSource={projection.requests.length ? undefined : conversationSource}
+              initialInstruction={projection.requests.length ? undefined : initialInstruction}
               course={context ?? { language: session.language, chapters: [] }}
               initialSourcePolicy={projection.sourcePolicy}
               sourcePolicySequence={projection.sourcePolicySequence}

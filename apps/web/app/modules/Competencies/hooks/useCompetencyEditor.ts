@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 
 import { useCompetencyOptions } from "~/api/queries/useCompetencyOptions";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
+import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
+import { useLiveDraftForm } from "~/modules/LiveCreators/useLiveDraftForm";
 
 import {
   NO_OPTIONS,
@@ -35,7 +37,11 @@ export function useCompetencyEditor({
   const [categoryEditorOpen, setCategoryEditorOpen] = useState(false);
   const [createdCategory, setCreatedCategory] = useState<Pick<CompetencyCategory, "id" | "name">>();
   const [selectedLevelId, setSelectedLevelId] = useState(value?.levels[0]?.id ?? "");
-  const [draft, setDraft] = useState<CompetencyInput>(() => createCompetencyDraft(value));
+  const session = useLiveCreator();
+  const [draft, setDraft] = useLiveDraftForm<CompetencyInput>(
+    () => createCompetencyDraft(value),
+    session && value ? createCompetencyDraft(value) : undefined,
+  );
   const activeLevelId = draft.levels.some((level) => level.id === selectedLevelId)
     ? selectedLevelId
     : (draft.levels[0]?.id ?? "");

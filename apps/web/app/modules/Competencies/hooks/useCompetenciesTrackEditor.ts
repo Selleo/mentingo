@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 
 import { useExecuteCompetenciesCommand } from "~/api/mutations/useExecuteCompetenciesCommand";
 import { useCompetencyCatalog } from "~/api/queries/useCompetencyCatalog";
+import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
+import { useLiveDraftForm } from "~/modules/LiveCreators/useLiveDraftForm";
 
 import { SELECTED_RECORDS_PAGE } from "../utils/competenciesPicker.utils";
 
@@ -21,8 +23,8 @@ export function useCompetenciesTrackEditor({ track, close }: CompetenciesTrackEd
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [competencyEditorOpen, setCompetencyEditorOpen] = useState(false);
   const assigned = Boolean(track?.assignedPeopleCount);
-  const [savedRequirementIds] = useState(() =>
-    (track?.requirements ?? []).map((requirement) => requirement.competencyId),
+  const savedRequirementIds = (track?.requirements ?? []).map(
+    (requirement) => requirement.competencyId,
   );
   const savedRequirements = useCompetencyCatalog(
     { ...SELECTED_RECORDS_PAGE, ids: savedRequirementIds },
@@ -31,14 +33,19 @@ export function useCompetenciesTrackEditor({ track, close }: CompetenciesTrackEd
   const [pickedCompetencies, setPickedCompetencies] = useState<CompetencyRequirementOption[]>([]);
   const catalog = [...pickedCompetencies, ...(savedRequirements.data?.data ?? [])];
   const isResolvingRequirements = savedRequirements.isPending && savedRequirements.isFetching;
-  const [value, setValue] = useState<CompetencyTrackInput>({
+  const session = useLiveCreator();
+  const initialDraft: CompetencyTrackInput = {
     name: track?.name ?? "",
     description: track?.description ?? "",
     requirements: (track?.requirements ?? []).map(({ competencyId, levelId }) => ({
       competencyId,
       levelId,
     })),
-  });
+  };
+  const [value, setValue] = useLiveDraftForm(
+    () => initialDraft,
+    session && track ? initialDraft : undefined,
+  );
   const isAvailableCompetency = (item: CompetencyCatalogItem) =>
     item.levels.length > 0 &&
     !value.requirements.some((requirement) => requirement.competencyId === item.id);

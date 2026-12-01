@@ -26,6 +26,9 @@ export { getCourseAuthoringSourceError };
 type ComposerCourse = Pick<CourseContext, "language" | "chapters">;
 
 type Props = {
+  initialInstruction?: string;
+  sourceFocus?: boolean;
+  conversationSource?: { name: string; text: string };
   course: ComposerCourse;
   disabled?: boolean;
   isSubmitting?: boolean;
@@ -136,6 +139,9 @@ export const buildAuthoringTargets = (
 
 /** Renders the text-first request entry and keeps optional controls out of the default path. */
 export const AuthoringBriefPanel = ({
+  initialInstruction,
+  conversationSource,
+  sourceFocus,
   course,
   disabled,
   isSubmitting,
@@ -155,7 +161,7 @@ export const AuthoringBriefPanel = ({
   onStopGeneration,
 }: Props) => {
   const { t } = useTranslation();
-  const [instruction, setInstruction] = useState("");
+  const [instruction, setInstruction] = useState(initialInstruction ?? "");
   const [reasoningEffort, setReasoningEffort] =
     useState<AuthoringRequest["reasoningEffort"]>("medium");
   const [executionMode, setExecutionMode] = useState<CourseAuthoringExecutionMode>(
@@ -167,7 +173,7 @@ export const AuthoringBriefPanel = ({
   const [selectedTargetIds, setSelectedTargetIds] = useState<string[]>([]);
   const [selectedBlockIds, setSelectedBlockIds] = useState<string[]>([]);
   const [strictSourceMode, setStrictSourceMode] = useState(false);
-  const [toolsOpen, setToolsOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(sourceFocus ?? false);
   const [composerAttachments, setComposerAttachments] = useState<ComposerAttachment[]>([]);
   const [sourceUploadError, setSourceUploadError] = useState<string | null>(null);
   const [sourceSelectionError, setSourceSelectionError] = useState<string | null>(null);
@@ -335,6 +341,30 @@ export const AuthoringBriefPanel = ({
     }
   };
 
+  const attemptedHandoff = useRef<string>();
+  const [handoffFailed, setHandoffFailed] = useState(false);
+  const [handoffAttempt, setHandoffAttempt] = useState(0);
+  useEffect(() => {
+    if (
+      disabled ||
+      !conversationSource ||
+      !sessionId ||
+      !onUploadSource ||
+      hydratedDraftSessionRef.current !== sessionId
+    )
+      return;
+    const attempt = sessionId + ":" + conversationSource.name + ":" + handoffAttempt;
+    if (attemptedHandoff.current === attempt) return;
+    attemptedHandoff.current = attempt;
+    if (
+      sources.some((source) => source.name === conversationSource.name) ||
+      composerAttachmentsRef.current.some((file) => file.name === conversationSource.name)
+    )
+      return;
+    void uploadSource(
+      new File([conversationSource.text], conversationSource.name, { type: "text/plain" }),
+    ).catch(() => setHandoffFailed(true));
+  });
   /** Shares picker validation and attachment tracking for pasted and dropped files. */
   const handleFiles = async (files: File[]) => {
     const validated = files.map((file) => ({ file, error: getCourseAuthoringSourceError(file) }));
@@ -385,7 +415,8 @@ export const AuthoringBriefPanel = ({
 
   /** Opens the source picker instead of submitting a request without source authority. */
   const submitRequest = async () => {
-    if (disabled || isSubmitting || !instruction.trim() || attachmentsProcessing) return;
+    if (disabled || isSubmitting || handoffFailed || !instruction.trim() || attachmentsProcessing)
+      return;
     const currentPolicy = policyRef.current;
     const currentAttachments = composerAttachmentsRef.current;
     if (
@@ -478,11 +509,26 @@ export const AuthoringBriefPanel = ({
   );
   return (
     <div data-testid={COURSE_AUTHORING_HANDLES.BRIEF_PANEL} className="space-y-3">
+      {handoffFailed && (
+        <p role="alert">
+          {t("liveCreator.failed")}{" "}
+          <button
+            type="button"
+            className="underline"
+            onClick={() => {
+              setHandoffFailed(false);
+              setHandoffAttempt((attempt) => attempt + 1);
+            }}
+          >
+            {t("competencies.retry")}
+          </button>
+        </p>
+      )}
       <AuthoringComposer
         instruction={instruction}
         disabled={disabled}
         isSubmitting={isSubmitting}
-        sendBlocked={attachmentsProcessing}
+        sendBlocked={attachmentsProcessing || handoffFailed}
         hasActiveGeneration={hasActiveGeneration}
         onStopGeneration={onStopGeneration}
         onInstructionChange={setInstruction}

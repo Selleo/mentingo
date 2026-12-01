@@ -16,6 +16,9 @@ import {
   DialogTitle,
 } from "~/components/ui/dialog";
 import { cn } from "~/lib/utils";
+import { CreatorCursor } from "~/modules/LiveCreators/CreatorCursor";
+import { CreatorEmail } from "~/modules/LiveCreators/CreatorEmail";
+import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
 
 import { AddNodePicker } from "./AddNodePicker";
 import { AutomationNodeIcon } from "./automationIcons";
@@ -82,6 +85,17 @@ function RailSegment({ isFirst, isLast }: { isFirst: boolean; isLast: boolean })
 export function CanvasNode(props: CanvasNodeProps) {
   const { node, workflow, selectedId, readonly, labelFor, onSelect, onAdd, onRemove } = props;
   const { t } = useTranslation();
+  const creator = useLiveCreator();
+  const templateRef = node.type === "send_email" ? node.config.template : undefined;
+  const draftEmail =
+    templateRef?.type === "custom"
+      ? creator?.snapshot.items.find(
+          (item) =>
+            item.kind === "emailTemplate" &&
+            item.id === templateRef.id &&
+            item.operation !== "delete",
+        )
+      : undefined;
   const [deleteOpen, setDeleteOpen] = useState(false);
   const children = workflow.steps
     .filter((step) => step.parentId === node.id)
@@ -141,6 +155,7 @@ export function CanvasNode(props: CanvasNodeProps) {
                 labelFor(node)
               )}
             </span>
+            <CreatorCursor itemId={node.id} />
             <Button
               variant="ghost"
               size="icon"
@@ -155,6 +170,11 @@ export function CanvasNode(props: CanvasNodeProps) {
               <Trash2 className="size-3.5 text-error-500" />
             </Button>
           </Card>
+          {draftEmail && (
+            <div className="mt-2 w-80 max-w-full has-[details[open]]:w-[min(80vw,38rem)]">
+              <CreatorEmail item={draftEmail} />
+            </div>
+          )}
           {isTrigger && props.overlappingAutomationNames.length > 0 && (
             <details className="group absolute left-full top-2.5 ml-3 w-max select-none rounded-2xl border border-neutral-200 bg-white text-xs text-neutral-600 shadow-sm">
               <summary className="flex cursor-pointer list-none items-center gap-1.5 whitespace-nowrap rounded-2xl px-2.5 py-1.5 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
