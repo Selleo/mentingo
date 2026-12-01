@@ -2,8 +2,10 @@ import {
   AI_MENTOR_TTS_PRESET,
   AI_MENTOR_VOICE_MODE,
   ASSESSMENT_FEEDBACK_MODES,
+  ASSESSMENT_ORDER_MODES,
   ASSESSMENT_TIME_LIMIT_MINUTES,
   LEARNER_PROGRESS_STATUSES,
+  QUIZ_ANSWER_FEEDBACK_MAX_LENGTH,
   QUIZ_ATTEMPT_START_STATUSES,
   ASSESSMENT_SCORING_MODES,
   SUPPORTED_LANGUAGES,
@@ -36,6 +38,9 @@ export const adminOptionSchema = Type.Object({
   matchedWord: Type.Optional(Type.Union([Type.String(), Type.Null()])),
   scaleAnswer: Type.Optional(Type.Union([Type.Number(), Type.Null()])),
   language: Type.Optional(supportedLanguagesSchema),
+  feedback: Type.Optional(
+    Type.Union([Type.String({ maxLength: QUIZ_ANSWER_FEEDBACK_MAX_LENGTH.OPTION }), Type.Null()]),
+  ),
 });
 
 export const adminQuestionSchema = Type.Object({
@@ -51,6 +56,12 @@ export const adminQuestionSchema = Type.Object({
   options: Type.Optional(Type.Array(adminOptionSchema)),
   language: Type.Optional(supportedLanguagesSchema),
   scoringMode: Type.Optional(Type.Enum(ASSESSMENT_SCORING_MODES)),
+  correctFeedback: Type.Optional(
+    Type.Union([Type.String({ maxLength: QUIZ_ANSWER_FEEDBACK_MAX_LENGTH.QUESTION }), Type.Null()]),
+  ),
+  incorrectFeedback: Type.Optional(
+    Type.Union([Type.String({ maxLength: QUIZ_ANSWER_FEEDBACK_MAX_LENGTH.QUESTION }), Type.Null()]),
+  ),
 });
 
 // Canonical quizzes store unrestricted answer text. The legacy editor's input
@@ -75,6 +86,7 @@ export const optionSchema = Type.Object({
   questionId: Type.Optional(UUIDSchema),
   // Matching only: the correct match, sent once feedback is available.
   matchedWord: Type.Optional(Type.Union([Type.String(), Type.Null()])),
+  feedback: Type.Optional(Type.Union([Type.String(), Type.Null()])),
 });
 
 export const questionSchema = Type.Object({
@@ -92,6 +104,7 @@ export const questionSchema = Type.Object({
     }),
   ),
   matchingTargets: Type.Optional(Type.Array(Type.String())),
+  answerFeedback: Type.Optional(Type.Union([Type.String(), Type.Null()])),
 });
 
 export const quizFeedbackRangeSchema = Type.Object({
@@ -123,6 +136,8 @@ const lessonQuizSchema = Type.Object({
     ]),
   ),
   feedbackMode: Type.Optional(Type.Enum(ASSESSMENT_FEEDBACK_MODES)),
+  questionOrderMode: Type.Optional(Type.Enum(ASSESSMENT_ORDER_MODES)),
+  answerOptionOrderMode: Type.Optional(Type.Enum(ASSESSMENT_ORDER_MODES)),
   feedbackRanges: Type.Optional(Type.Array(quizFeedbackRangeSchema)),
   questions: Type.Optional(Type.Array(adminQuestionSchema)),
 });
@@ -159,6 +174,8 @@ export const adminLessonSchema = Type.Object({
   quizCooldownInHours: Type.Union([Type.Number(), Type.Null()]),
   timeLimitMinutes: Type.Optional(Type.Union([Type.Number(), Type.Null()])),
   feedbackMode: Type.Optional(Type.Enum(ASSESSMENT_FEEDBACK_MODES)),
+  questionOrderMode: Type.Optional(Type.Enum(ASSESSMENT_ORDER_MODES)),
+  answerOptionOrderMode: Type.Optional(Type.Enum(ASSESSMENT_ORDER_MODES)),
   feedbackRanges: Type.Optional(Type.Array(quizFeedbackRangeSchema)),
   fileS3Key: Type.Optional(Type.String()),
   fileType: Type.Optional(Type.String()),

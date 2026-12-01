@@ -45,6 +45,14 @@ export const ASSESSMENT_FEEDBACK_MODES = {
 export type AssessmentFeedbackMode =
   (typeof ASSESSMENT_FEEDBACK_MODES)[keyof typeof ASSESSMENT_FEEDBACK_MODES];
 
+/** Applies separately to the question order and to the answer options within each question. */
+export const ASSESSMENT_ORDER_MODES = {
+  AUTHOR_ORDER: "author_order",
+  RANDOM: "random",
+} as const;
+export type AssessmentOrderMode =
+  (typeof ASSESSMENT_ORDER_MODES)[keyof typeof ASSESSMENT_ORDER_MODES];
+
 export const ASSESSMENT_TEXT_COMPARISON_MODES = {
   EXACT: "exact",
   NORMALIZED: "normalized",
@@ -76,6 +84,12 @@ export type AssessmentAnswerGradingStatus =
   (typeof ASSESSMENT_ANSWER_GRADING_STATUSES)[keyof typeof ASSESSMENT_ANSWER_GRADING_STATUSES];
 
 export const QUIZ_GRADING_COMMENT_MAX_LENGTH = 5000;
+
+/** Author-written feedback learners see after grading: rich text per question, plain text per option. */
+export const QUIZ_ANSWER_FEEDBACK_MAX_LENGTH = {
+  QUESTION: 5000,
+  OPTION: 1000,
+} as const;
 
 /** How a reviewer grades an open answer. Pass awards the question's full points, fail awards 0. */
 export const QUIZ_REVIEW_GRADING_METHODS = {

@@ -1,6 +1,6 @@
 {
-  "id": "e1b1907f-f013-4a18-be74-6c9cfe4528eb",
-  "prevId": "1f848ae2-0d38-45c7-b2bf-235fb314b71a",
+  "id": "1d2146d4-e83e-4b79-b134-2d121cc8e1d9",
+  "prevId": "0adb0be3-18c0-40b6-a680-5b2be4d50ee6",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -4899,6 +4899,151 @@
           "tableTo": "tenants",
           "columnsFrom": [
             "tenant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.ai_person_reference_scopes": {
+      "name": "ai_person_reference_scopes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "current_setting('app.tenant_id', true)::uuid"
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "surface": {
+          "name": "surface",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scope_id": {
+          "name": "scope_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "destination": {
+          "name": "destination",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bindings": {
+          "name": "bindings",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "CURRENT_TIMESTAMP"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "CURRENT_TIMESTAMP"
+        }
+      },
+      "indexes": {
+        "ai_person_reference_scopes_tenant_id_idx": {
+          "name": "ai_person_reference_scopes_tenant_id_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ai_person_ref_owned_scope_unique": {
+          "name": "ai_person_ref_owned_scope_unique",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "surface",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "scope_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "ai_person_reference_scopes_tenant_id_tenants_id_fk": {
+          "name": "ai_person_reference_scopes_tenant_id_tenants_id_fk",
+          "tableFrom": "ai_person_reference_scopes",
+          "tableTo": "tenants",
+          "columnsFrom": [
+            "tenant_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "ai_person_reference_scopes_owner_id_users_id_fk": {
+          "name": "ai_person_reference_scopes_owner_id_users_id_fk",
+          "tableFrom": "ai_person_reference_scopes",
+          "tableTo": "users",
+          "columnsFrom": [
+            "owner_id"
           ],
           "columnsTo": [
             "id"
@@ -24877,6 +25022,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "feedback": {
+          "name": "feedback",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp(3) with time zone",
@@ -25899,6 +26050,18 @@
           "primaryKey": false,
           "notNull": false
         },
+        "correct_feedback": {
+          "name": "correct_feedback",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "incorrect_feedback": {
+          "name": "incorrect_feedback",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp(3) with time zone",
@@ -26077,6 +26240,20 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'full'"
+        },
+        "question_order_mode": {
+          "name": "question_order_mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'author_order'"
+        },
+        "answer_option_order_mode": {
+          "name": "answer_option_order_mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'author_order'"
         },
         "base_language": {
           "name": "base_language",

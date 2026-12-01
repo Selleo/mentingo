@@ -91,6 +91,7 @@ import { LessonService } from "./services/lesson.service";
   exports: [
     AiMentorConfigurationService,
     AiJudgeConfigurationService,
+    AiJudgeConfigurationGenerationService,
     AiJudgeConfigurationGraphService,
     AiJudgeConfigurationTranslationService,
     AiMentorConfigurationGraphService,

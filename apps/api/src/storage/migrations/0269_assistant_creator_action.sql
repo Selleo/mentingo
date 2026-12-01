@@ -1,1 +1,0 @@
-ALTER TABLE "assistant_messages" ADD COLUMN "creator_action" jsonb;

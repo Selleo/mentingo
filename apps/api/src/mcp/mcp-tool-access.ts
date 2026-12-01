@@ -103,6 +103,7 @@ export function capabilityForMcpTool(name: string): McpCapability | null {
     case "get_chapter":
     case "request_course_upload":
     case "request_ai_mentor_avatar_upload":
+    case "request_quiz_question_image_upload":
     case "create_scorm_lesson":
     case "update_scorm_lesson":
     case "update_course":
@@ -122,6 +123,13 @@ export function capabilityForMcpTool(name: string): McpCapability | null {
     case "update_quiz_lesson":
     case "create_ai_mentor_lesson":
     case "update_ai_mentor_lesson":
+    case "get_ai_mentor_configuration":
+    case "replace_ai_mentor_configuration":
+    case "update_ai_mentor_translation":
+    case "get_ai_judge_configuration":
+    case "validate_ai_judge_configuration":
+    case "replace_ai_judge_configuration":
+    case "update_ai_judge_translation":
     case "create_embed_lesson":
     case "update_embed_lesson":
     case "reorder_lesson":

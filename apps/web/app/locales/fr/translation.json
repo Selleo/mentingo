@@ -1213,6 +1213,25 @@
       "chapterProgress": "Avancement du chapitre :"
     }
   },
+  "accessibilitySettings": {
+    "navigationLabel": "Accessibilité",
+    "title": "Paramètres d'accessibilité",
+    "description": "Les modifications s'appliquent immédiatement et sont enregistrées dans ce navigateur.",
+    "close": "Fermer",
+    "reset": "Rétablir les paramètres par défaut",
+    "textSize": {
+      "decrease": "Réduire le texte",
+      "increase": "Agrandir le texte"
+    },
+    "options": {
+      "textSize": "Taille du texte",
+      "highContrast": "Contraste élevé",
+      "underlineLinks": "Liens soulignés",
+      "reduceMotion": "Réduire les animations",
+      "dyslexiaFont": "Police adaptée à la dyslexie",
+      "grayscale": "Niveaux de gris"
+    }
+  },
   "navigationSideBar": {
     "ai": "AI",
     "aiAssistant": "Assistant IA",
@@ -3431,7 +3450,9 @@
           "feedbackRangeMax": "À (%)",
           "feedbackRangeMessage": "Message",
           "feedbackRangeAdd": "Ajouter une plage",
-          "feedbackRangeReset": "Rétablir les plages par défaut"
+          "feedbackRangeReset": "Rétablir les plages par défaut",
+          "questionOrderRandom": "Afficher les questions dans un ordre aléatoire",
+          "answerOptionOrderRandom": "Mélanger les options de réponse"
         },
         "tooltip": {
           "switch": "Si cette option est activée, l'apprenant dispose d'un nombre limité de tentatives de quiz.",
@@ -3440,7 +3461,10 @@
           "quizCooldownInHours": "Durée du verrouillage du quiz une fois que toutes les tentatives ont été utilisées.",
           "timeLimitMinutes": "Facultatif. Si elle est définie, les apprenants démarrent le quiz explicitement et leurs réponses sont envoyées automatiquement à la fin du temps imparti. Laissez vide pour ne pas limiter le temps.",
           "feedbackMode": "Détermine ce que voient les apprenants après l'envoi : le score et les messages, le score seul ou rien.",
-          "feedbackRanges": "Plages de score ordonnées affichées aux apprenants. Elles doivent couvrir 0-100 % sans trou ni chevauchement."
+          "feedbackRanges": "Plages de score ordonnées affichées aux apprenants. Elles doivent couvrir 0-100 % sans trou ni chevauchement.",
+          "questionOrderRandom": "Chaque tentative affiche les questions dans un nouvel ordre aléatoire. L'ordre reste le même après un rechargement et dans l'affichage du résultat.",
+          "answerOptionOrderRandom": "Chaque tentative affiche les options des questions à choix et vrai/faux dans un nouvel ordre aléatoire.",
+          "answerFeedback": "Les apprenants le voient une fois leur réponse notée, si le quiz affiche le score et les messages."
         },
         "validation": {
           "optionTextRequired": "Le texte de l'option est requis",
@@ -3476,7 +3500,8 @@
           "feedbackRangeBoundsReversed": "Le début d'une plage ne peut pas être supérieur à sa fin.",
           "feedbackRangesMustStartAtZero": "Les plages doivent commencer à 0 %.",
           "feedbackRangesMustEndAtHundred": "Les plages doivent se terminer à 100 %.",
-          "feedbackRangesGapOrOverlap": "Les plages doivent couvrir 0-100 % sans trou ni chevauchement."
+          "feedbackRangesGapOrOverlap": "Les plages doivent couvrir 0-100 % sans trou ni chevauchement.",
+          "optionFeedbackMaxLength": "Le commentaire peut contenir au maximum {{max}} caractères"
         },
         "toast": {
           "lessonDisplayOrderUpdatedSuccessfully": "L'ordre d'affichage des leçons a été mis à jour avec succès",
@@ -3552,7 +3577,10 @@
           "customTTSReference": "Référence TTS personnalisée",
           "includeFiles_one": "Joignez jusqu'à 1 fichier inférieur à {{maxSize}} à utiliser comme contexte dans les leçons.",
           "includeFiles_other": "Joignez jusqu'à {{ count }} fichiers inférieurs à {{maxSize}} à utiliser comme contexte dans les leçons.",
-          "matchingScoring": "Notation"
+          "matchingScoring": "Notation",
+          "answerFeedback": "Commentaire sur la réponse",
+          "correctFeedback": "Quand la réponse est correcte",
+          "incorrectFeedback": "Quand la réponse est incorrecte"
         },
         "placeholder": {
           "title": "Donnez le titre de la leçon...",
@@ -3569,7 +3597,8 @@
           "taskDescription": "Décrivez la tâche que le participant doit accomplir...",
           "passThreshold": "par exemple, 70 %",
           "customTTSReference": "Entrez l'ID de référence TTS personnalisé...",
-          "aiMentorTypes": "Mentor"
+          "aiMentorTypes": "Mentor",
+          "optionFeedback": "Affiché quand un apprenant choisit cette réponse"
         },
         "aiJudge": {
           "cardTitle": "Conditions de réalisation",
@@ -3947,7 +3976,8 @@
           "taskDescriptionTooltip": "Décrivez brièvement ce que le participant doit accomplir pendant la conversation avec l'AI Mentor.",
           "matchingScoringAllOrNothing": "Toutes les paires doivent être correctes",
           "matchingScoringPartial": "Points pour chaque paire correcte",
-          "requiresReview": "Notée par le correcteur"
+          "requiresReview": "Notée par le correcteur",
+          "optionFeedback": "Commentaire sur cette réponse"
         }
       }
     },

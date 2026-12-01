@@ -1,5 +1,5 @@
 import { FileUp, Plus } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
 import { type ReactNode, useCallback, useId, useState } from "react";
 
 import { Button } from "~/components/ui/button";
@@ -145,7 +145,7 @@ export function AuthoringToolsMenu({
   children: ReactNode;
 }) {
   const [drawerPortalContainer, setDrawerPortalContainer] = useState<HTMLElement | null>(null);
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useReducedMotionConfig();
   const setPopupRef = useAuthoringPopupRef(useCallback(() => setOpen(false), [setOpen]));
   const setTriggerRef = useCallback((element: HTMLButtonElement | null) => {
     setDrawerPortalContainer(element?.closest<HTMLElement>("[data-vaul-drawer]") ?? null);

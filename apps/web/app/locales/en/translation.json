@@ -1214,6 +1214,25 @@
       "chapterProgress": "Chapter progress:"
     }
   },
+  "accessibilitySettings": {
+    "navigationLabel": "Accessibility",
+    "title": "Accessibility settings",
+    "description": "Changes apply immediately and are saved in this browser.",
+    "close": "Close",
+    "reset": "Restore defaults",
+    "textSize": {
+      "decrease": "Decrease text size",
+      "increase": "Increase text size"
+    },
+    "options": {
+      "textSize": "Text size",
+      "highContrast": "High contrast",
+      "underlineLinks": "Underlined links",
+      "reduceMotion": "Reduce motion",
+      "dyslexiaFont": "Dyslexia-friendly font",
+      "grayscale": "Grayscale"
+    }
+  },
   "navigationSideBar": {
     "ai": "AI",
     "aiAssistant": "AI Assistant",
@@ -3438,7 +3457,9 @@
           "feedbackRangeMax": "To (%)",
           "feedbackRangeMessage": "Message",
           "feedbackRangeAdd": "Add range",
-          "feedbackRangeReset": "Restore default ranges"
+          "feedbackRangeReset": "Restore default ranges",
+          "questionOrderRandom": "Show questions in random order",
+          "answerOptionOrderRandom": "Shuffle answer options"
         },
         "tooltip": {
           "switch": "If enabled, the student has a limited number of quiz attempts.",
@@ -3447,7 +3468,10 @@
           "quizCooldownInHours": "Duration of the quiz lock after all attempts are used.",
           "timeLimitMinutes": "Optional. When set, learners start the quiz explicitly and their answers are submitted automatically when time runs out. Leave empty for no time limit.",
           "feedbackMode": "Controls what learners see after submitting: the score and messages, only the score, or nothing.",
-          "feedbackRanges": "Ordered score bands shown to learners. Bands must cover 0-100% with no gaps or overlaps."
+          "feedbackRanges": "Ordered score bands shown to learners. Bands must cover 0-100% with no gaps or overlaps.",
+          "questionOrderRandom": "Each attempt shows the questions in a new random order. Reloading or reviewing the result keeps the same order.",
+          "answerOptionOrderRandom": "Each attempt shows the options of choice and true/false questions in a new random order.",
+          "answerFeedback": "Learners see this after their answer is graded, when the quiz shows the score and messages."
         },
         "validation": {
           "optionTextRequired": "Option text is required",
@@ -3483,7 +3507,8 @@
           "feedbackRangeBoundsReversed": "A range's start cannot be greater than its end.",
           "feedbackRangesMustStartAtZero": "Ranges must start at 0%.",
           "feedbackRangesMustEndAtHundred": "Ranges must end at 100%.",
-          "feedbackRangesGapOrOverlap": "Ranges must cover 0-100% with no gaps or overlaps."
+          "feedbackRangesGapOrOverlap": "Ranges must cover 0-100% with no gaps or overlaps.",
+          "optionFeedbackMaxLength": "Feedback can have at most {{max}} characters"
         },
         "toast": {
           "lessonDisplayOrderUpdatedSuccessfully": "Lesson display order updated successfully",
@@ -3559,7 +3584,10 @@
           "customTTSReference": "Custom TTS Reference",
           "includeFiles_one": "Attach up to 1 file below {{maxSize}} to be used as context in lessons",
           "includeFiles_other": "Attach up to {{ count }} files below {{maxSize}} to be used as context in lessons",
-          "matchingScoring": "Scoring"
+          "matchingScoring": "Scoring",
+          "answerFeedback": "Answer feedback",
+          "correctFeedback": "When the answer is correct",
+          "incorrectFeedback": "When the answer is incorrect"
         },
         "placeholder": {
           "title": "Provide lesson title...",
@@ -3576,7 +3604,8 @@
           "taskDescription": "Describe the task the participant needs to complete...",
           "passThreshold": "e.g., 70%",
           "customTTSReference": "Enter custom TTS reference ID...",
-          "aiMentorTypes": "Mentor"
+          "aiMentorTypes": "Mentor",
+          "optionFeedback": "Shown when a learner picks this answer"
         },
         "aiMentorConfiguration": {
           "cardTitle": "AI Mentor behavior",
@@ -4186,7 +4215,8 @@
           "taskDescriptionTooltip": "Briefly describe what the participant should do during the conversation with the AI mentor.",
           "matchingScoringAllOrNothing": "All pairs must be correct",
           "matchingScoringPartial": "Points for each correct pair",
-          "requiresReview": "Graded by reviewer"
+          "requiresReview": "Graded by reviewer",
+          "optionFeedback": "Feedback for this answer"
         }
       }
     },

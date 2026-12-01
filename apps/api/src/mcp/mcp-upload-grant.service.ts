@@ -70,6 +70,7 @@ import type {
   McpGenericFileUploadGrant,
   McpLearningPathUploadGrant,
   McpLessonUploadGrant,
+  McpQuizQuestionImageUploadGrant,
   McpScormTusGrant,
   McpScormUploadGrant,
   McpStoredUploadGrant,
@@ -94,6 +95,10 @@ function isTusGrant(grant: McpUploadGrant): grant is McpVideoTusGrant | McpScorm
     (grant.kind === MCP_UPLOAD_GRANT_KIND.VIDEO_TUS ||
       grant.kind === MCP_UPLOAD_GRANT_KIND.SCORM_TUS)
   );
+}
+
+function isQuizQuestionImageGrant(grant: McpUploadGrant): grant is McpQuizQuestionImageUploadGrant {
+  return "kind" in grant && grant.kind === MCP_UPLOAD_GRANT_KIND.QUIZ_QUESTION_IMAGE;
 }
 
 function genericFileAuthoringPermissions(resource: McpGenericFileUploadGrant["resource"]) {
@@ -485,6 +490,40 @@ export class McpUploadGrantService {
     };
   }
 
+  /** Grants one image upload through the native lesson resource route; the quiz tools attach the returned resource ID. */
+  async issueQuizQuestionImageGrant(
+    actor: CurrentUserType,
+    input: Pick<
+      McpQuizQuestionImageUploadGrant,
+      "targetId" | "language" | "filename" | "mimeType" | "size"
+    >,
+  ) {
+    this.validateNamedFile(input, ALLOWED_LESSON_IMAGE_FILE_TYPES, MAX_FILE_SIZE_BYTES);
+    if (!Object.values(SUPPORTED_LANGUAGES).includes(input.language))
+      throw new BadRequestException("Unsupported upload file");
+    await this.lessonService.validateAccess(ENTITY_TYPES.COURSE, actor, input.targetId);
+
+    const token = createUploadToken();
+    const grant: McpQuizQuestionImageUploadGrant = {
+      ...input,
+      kind: MCP_UPLOAD_GRANT_KIND.QUIZ_QUESTION_IMAGE,
+      targetType: ENTITY_TYPES.COURSE,
+      userId: actor.userId,
+      tenantId: actor.tenantId,
+      expiresAt: Date.now() + GRANT_TTL_SECONDS * 1000,
+    };
+    await this.storeGrant(token, grant, actor, GRANT_TTL_SECONDS);
+    return {
+      uploadPath: LESSON_UPLOAD_ROUTE,
+      method: "POST" as const,
+      authorizationScheme: "Bearer" as const,
+      token,
+      expiresAt: new Date(grant.expiresAt).toISOString(),
+      fileField: "file",
+      fields: { language: grant.language, title: grant.filename, description: "" },
+    };
+  }
+
   async issueScormGrant(
     actor: CurrentUserType,
     input: Omit<McpScormUploadGrant, "userId" | "tenantId" | "expiresAt">,
@@ -783,6 +822,8 @@ export class McpUploadGrantService {
         }
       } else if ("kind" in grant && grant.kind === MCP_UPLOAD_GRANT_KIND.GENERIC_FILE) {
         expectedPath = GENERIC_FILE_UPLOAD_ROUTE;
+      } else if (isQuizQuestionImageGrant(grant)) {
+        expectedPath = LESSON_UPLOAD_ROUTE;
       } else if ("kind" in grant && grant.kind === MCP_UPLOAD_GRANT_KIND.COVER) {
         expectedPath = `/api/${grant.targetType}/${grant.targetId}`;
         expectedMethod = "PATCH";
@@ -858,6 +899,10 @@ export class McpUploadGrantService {
       )
         return;
       if ("kind" in grant && grant.kind === MCP_UPLOAD_GRANT_KIND.GENERIC_FILE) return;
+      if (isQuizQuestionImageGrant(grant)) {
+        await this.lessonService.validateAccess(ENTITY_TYPES.COURSE, user, grant.targetId);
+        return;
+      }
       if (isTusGrant(grant) && grant.kind === MCP_UPLOAD_GRANT_KIND.VIDEO_TUS) {
         await this.validateAuthoringTargetAccess(user, grant);
         return;

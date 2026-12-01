@@ -1214,6 +1214,25 @@
       "chapterProgress": "Skyriaus eiga:"
     }
   },
+  "accessibilitySettings": {
+    "navigationLabel": "Prieinamumas",
+    "title": "Prieinamumo nustatymai",
+    "description": "Pakeitimai įsigalioja iš karto ir išsaugomi šioje naršyklėje.",
+    "close": "Uždaryti",
+    "reset": "Atkurti numatytuosius",
+    "textSize": {
+      "decrease": "Sumažinti tekstą",
+      "increase": "Padidinti tekstą"
+    },
+    "options": {
+      "textSize": "Teksto dydis",
+      "highContrast": "Didelis kontrastas",
+      "underlineLinks": "Pabraukti saitai",
+      "reduceMotion": "Mažiau animacijų",
+      "dyslexiaFont": "Disleksiją turintiems pritaikytas šriftas",
+      "grayscale": "Pilkų atspalvių režimas"
+    }
+  },
   "navigationSideBar": {
     "ai": "AI",
     "aiAssistant": "AI asistentas",
@@ -3437,7 +3456,9 @@
           "feedbackRangeMax": "Iki (%)",
           "feedbackRangeMessage": "Žinutė",
           "feedbackRangeAdd": "Pridėti intervalą",
-          "feedbackRangeReset": "Atkurti numatytuosius intervalus"
+          "feedbackRangeReset": "Atkurti numatytuosius intervalus",
+          "questionOrderRandom": "Rodyti klausimus atsitiktine tvarka",
+          "answerOptionOrderRandom": "Maišyti atsakymų variantus"
         },
         "tooltip": {
           "switch": "Jei įjungta, mokinys gali atlikti ribotą testų skaičių.",
@@ -3446,7 +3467,10 @@
           "quizCooldownInHours": "Viktorinos užrakto trukmė išnaudojus visus bandymus.",
           "timeLimitMinutes": "Neprivaloma. Nustačius, besimokantieji patys pradeda viktoriną, o jų atsakymai pateikiami automatiškai pasibaigus laikui. Palikite tuščią, jei laiko limito nereikia.",
           "feedbackMode": "Nustato, ką besimokantysis mato pateikęs: rezultatą ir žinutes, tik rezultatą arba nieko.",
-          "feedbackRanges": "Surikiuoti rezultatų intervalai, rodomi besimokantiesiems. Intervalai turi padengti 0-100% be tarpų ir persidengimų."
+          "feedbackRanges": "Surikiuoti rezultatų intervalai, rodomi besimokantiesiems. Intervalai turi padengti 0-100% be tarpų ir persidengimų.",
+          "questionOrderRandom": "Kiekvieno bandymo metu klausimai rodomi nauja atsitiktine tvarka. Perkrovus puslapį ar peržiūrint rezultatą tvarka nesikeičia.",
+          "answerOptionOrderRandom": "Kiekvieno bandymo metu pasirenkamųjų ir teisinga/neteisinga klausimų variantai rodomi nauja atsitiktine tvarka.",
+          "answerFeedback": "Besimokantieji tai mato įvertinus jų atsakymą, jei testas rodo rezultatą ir pranešimus."
         },
         "validation": {
           "optionTextRequired": "Būtinas parinkties tekstas",
@@ -3482,7 +3506,8 @@
           "feedbackRangeBoundsReversed": "Intervalo pradžia negali būti didesnė už jo pabaigą.",
           "feedbackRangesMustStartAtZero": "Intervalai turi prasidėti nuo 0%.",
           "feedbackRangesMustEndAtHundred": "Intervalai turi baigtis ties 100%.",
-          "feedbackRangesGapOrOverlap": "Intervalai turi padengti 0-100% be tarpų ir persidengimų."
+          "feedbackRangesGapOrOverlap": "Intervalai turi padengti 0-100% be tarpų ir persidengimų.",
+          "optionFeedbackMaxLength": "Atsiliepimas gali būti ne ilgesnis nei {{max}} simbolių"
         },
         "toast": {
           "lessonDisplayOrderUpdatedSuccessfully": "Pamokos rodymo tvarka sėkmingai atnaujinta",
@@ -3558,7 +3583,10 @@
           "customTTSReference": "Pasirinktinė TTS nuoroda",
           "includeFiles_one": "Pridėkite iki 1 failo žemiau {{maxSize}}, kad būtų naudojamas kaip kontekstas pamokose",
           "includeFiles_other": "Pridėkite iki {{ count }} failų, mažesnių nei {{maxSize}}, kad galėtumėte naudoti kaip kontekstą pamokose",
-          "matchingScoring": "Vertinimas"
+          "matchingScoring": "Vertinimas",
+          "answerFeedback": "Atsiliepimas apie atsakymą",
+          "correctFeedback": "Kai atsakymas teisingas",
+          "incorrectFeedback": "Kai atsakymas neteisingas"
         },
         "placeholder": {
           "title": "Pateikite pamokos pavadinimą...",
@@ -3575,7 +3603,8 @@
           "taskDescription": "Aprašykite užduotį, kurią dalyvis turi atlikti...",
           "passThreshold": "pvz., 70 proc.",
           "customTTSReference": "Įveskite tinkintą TTS nuorodos ID...",
-          "aiMentorTypes": "Mentorė"
+          "aiMentorTypes": "Mentorė",
+          "optionFeedback": "Rodoma, kai besimokantysis pasirenka šį atsakymą"
         },
         "aiMentorConfiguration": {
           "cardTitle": "AI mentoriaus elgsena",
@@ -4187,7 +4216,8 @@
           "taskDescriptionTooltip": "Trumpai apibūdinkite, ką dalyvis turėtų daryti pokalbio su AI mentoriumi metu.",
           "matchingScoringAllOrNothing": "Visos poros turi būti teisingos",
           "matchingScoringPartial": "Taškai už kiekvieną teisingą porą",
-          "requiresReview": "Vertina vertintojas"
+          "requiresReview": "Vertina vertintojas",
+          "optionFeedback": "Atsiliepimas apie šį atsakymą"
         }
       }
     },

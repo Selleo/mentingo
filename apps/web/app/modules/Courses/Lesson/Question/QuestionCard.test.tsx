@@ -1,9 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { LEARNING_HANDLES } from "../../../../../e2e/data/learning/handles";
+
 import { QuestionCard } from "./QuestionCard";
 
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("react-i18next", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-i18next")>()),
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 
 describe("QuestionCard title", () => {
   it.each([
@@ -104,4 +109,46 @@ describe("QuestionCard reviewer feedback", () => {
 
     expect(screen.queryByText("quizGrading.points")).toBeNull();
   });
+});
+
+describe("QuestionCard answer feedback", () => {
+  const questionId = "question-1";
+
+  it("shows the author's message for the graded answer as rich text", async () => {
+    render(
+      <QuestionCard
+        questionNumber={1}
+        questionType="singleChoice"
+        title="Pick one"
+        questionId={questionId}
+        answerFeedback="<p>Well done, <strong>Paris</strong> it is.</p>"
+      >
+        Answer
+      </QuestionCard>,
+    );
+
+    const feedback = await screen.findByTestId(LEARNING_HANDLES.questionAnswerFeedback(questionId));
+
+    expect(feedback).toHaveTextContent("Well done, Paris it is.");
+    expect(feedback.querySelector("strong")).not.toBeNull();
+  });
+
+  it.each([{ answerFeedback: null }, { answerFeedback: undefined }, { answerFeedback: "" }])(
+    "renders no message when the answer feedback is $answerFeedback",
+    ({ answerFeedback }) => {
+      render(
+        <QuestionCard
+          questionNumber={1}
+          questionType="singleChoice"
+          title="Pick one"
+          questionId={questionId}
+          answerFeedback={answerFeedback}
+        >
+          Answer
+        </QuestionCard>,
+      );
+
+      expect(screen.queryByTestId(LEARNING_HANDLES.questionAnswerFeedback(questionId))).toBeNull();
+    },
+  );
 });

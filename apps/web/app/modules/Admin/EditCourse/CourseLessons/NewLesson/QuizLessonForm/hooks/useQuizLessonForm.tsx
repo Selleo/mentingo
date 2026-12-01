@@ -27,6 +27,7 @@ import {
   defaultQuizLessonValues,
 } from "../defaults/defaultQuizLessonValues";
 import { QuestionType } from "../QuizLessonForm.types";
+import { normalizeQuestionAnswerFeedback } from "../utils/answerFeedback";
 import { toFormFeedbackRanges } from "../utils/feedbackRanges";
 import { quizLessonFormSchema } from "../validators/quizLessonFormSchema";
 
@@ -77,6 +78,8 @@ export const useQuizLessonForm = ({
       quizCooldownInHours: null,
       timeLimitMinutes: null,
       feedbackMode: defaultQuizLessonValues.feedbackMode,
+      questionOrderMode: defaultQuizLessonValues.questionOrderMode,
+      answerOptionOrderMode: defaultQuizLessonValues.answerOptionOrderMode,
       feedbackRanges: defaultQuizFeedbackRanges,
       questions: [],
     },
@@ -93,6 +96,10 @@ export const useQuizLessonForm = ({
         quizCooldownInHours: null,
         timeLimitMinutes: lessonToEdit.timeLimitMinutes ?? null,
         feedbackMode: lessonToEdit.feedbackMode ?? defaultQuizLessonValues.feedbackMode,
+        questionOrderMode:
+          lessonToEdit.questionOrderMode ?? defaultQuizLessonValues.questionOrderMode,
+        answerOptionOrderMode:
+          lessonToEdit.answerOptionOrderMode ?? defaultQuizLessonValues.answerOptionOrderMode,
         feedbackRanges: toFormFeedbackRanges(lessonToEdit.feedbackRanges),
         questions:
           lessonToEdit.questions?.map((question: Question) => {
@@ -135,6 +142,8 @@ export const useQuizLessonForm = ({
               title: question.title,
               displayOrder: question.displayOrder,
               scoringMode: question.scoringMode,
+              correctFeedback: question.correctFeedback ?? undefined,
+              incorrectFeedback: question.incorrectFeedback ?? undefined,
               options: question.options?.map((option: QuestionOption) => ({
                 id: option.id,
                 sortableId: option.id,
@@ -143,6 +152,7 @@ export const useQuizLessonForm = ({
                 displayOrder: option.displayOrder,
                 matchedWord: option.matchedWord || undefined,
                 scaleAnswer: option.scaleAnswer || undefined,
+                feedback: option.feedback ?? undefined,
               })),
             };
           }) || [],
@@ -174,76 +184,79 @@ export const useQuizLessonForm = ({
       return;
     }
 
-    const updatedQuestions = values.questions.map((question) => {
-      let updatedSolutionExplanation = question?.description;
-      const buttons = updatedSolutionExplanation?.match(FILL_BLANK_BUTTON_REGEX);
-      if (buttons && question.options) {
-        const orderedOptions = [...question.options].sort(
-          (a, b) => a.displayOrder - b.displayOrder,
-        );
+    const updatedQuestions = values.questions
+      .map((question) => {
+        let updatedSolutionExplanation = question?.description;
+        const buttons = updatedSolutionExplanation?.match(FILL_BLANK_BUTTON_REGEX);
+        if (buttons && question.options) {
+          const orderedOptions = [...question.options].sort(
+            (a, b) => a.displayOrder - b.displayOrder,
+          );
 
-        buttons.forEach((button, index) => {
-          const buttonOptionId = getHtmlAttribute(button, "data-option-id");
-          const option =
-            question.options?.find((item) => (item.id ?? item.sortableId) === buttonOptionId) ??
-            orderedOptions[index];
+          buttons.forEach((button, index) => {
+            const buttonOptionId = getHtmlAttribute(button, "data-option-id");
+            const option =
+              question.options?.find((item) => (item.id ?? item.sortableId) === buttonOptionId) ??
+              orderedOptions[index];
 
-          if (option) {
-            updatedSolutionExplanation = updatedSolutionExplanation?.replace(
-              button,
-              `<strong>${option.optionText}</strong>`,
-            );
-          }
-        });
-      }
+            if (option) {
+              updatedSolutionExplanation = updatedSolutionExplanation?.replace(
+                button,
+                `<strong>${option.optionText}</strong>`,
+              );
+            }
+          });
+        }
 
-      values.thresholdScore =
-        values.thresholdScore ??
-        lessonToEdit?.thresholdScore ??
-        defaultQuizLessonValues.thresholdScore;
+        values.thresholdScore =
+          values.thresholdScore ??
+          lessonToEdit?.thresholdScore ??
+          defaultQuizLessonValues.thresholdScore;
 
-      if (isAttemptsLimitEnabled) {
-        values.attemptsLimit =
-          values.attemptsLimit ??
-          lessonToEdit?.attemptsLimit ??
-          defaultQuizLessonValues.attemptsLimit;
-        values.quizCooldownInHours =
-          values.quizCooldownInHours ??
-          lessonToEdit?.quizCooldownInHours ??
-          defaultQuizLessonValues.quizCooldownInHours;
-      }
+        if (isAttemptsLimitEnabled) {
+          values.attemptsLimit =
+            values.attemptsLimit ??
+            lessonToEdit?.attemptsLimit ??
+            defaultQuizLessonValues.attemptsLimit;
+          values.quizCooldownInHours =
+            values.quizCooldownInHours ??
+            lessonToEdit?.quizCooldownInHours ??
+            defaultQuizLessonValues.quizCooldownInHours;
+        }
 
-      if (
-        (question.type === QuestionType.FILL_IN_THE_BLANKS_DND ||
-          question.type === QuestionType.FILL_IN_THE_BLANKS_TEXT) &&
-        question.description
-      ) {
-        const orderedFillOptions = [...(question.options ?? [])].sort(
-          (a, b) => a.displayOrder - b.displayOrder,
-        );
+        if (
+          (question.type === QuestionType.FILL_IN_THE_BLANKS_DND ||
+            question.type === QuestionType.FILL_IN_THE_BLANKS_TEXT) &&
+          question.description
+        ) {
+          const orderedFillOptions = [...(question.options ?? [])].sort(
+            (a, b) => a.displayOrder - b.displayOrder,
+          );
 
-        return {
-          ...question,
-          options: question.options?.map((option) => ({
-            ...option,
-            id: option.id ?? option.sortableId,
-          })),
-          description: normalizeBlankAnswerLineBreaks(question.description).replace(
-            FILL_BLANK_BUTTON_REGEX,
-            (button) => {
-              const buttonOptionId = getHtmlAttribute(button, "data-option-id");
-              const option =
-                question.options?.find((item) => (item.id ?? item.sortableId) === buttonOptionId) ??
-                orderedFillOptions.shift();
+          return {
+            ...question,
+            options: question.options?.map((option) => ({
+              ...option,
+              id: option.id ?? option.sortableId,
+            })),
+            description: normalizeBlankAnswerLineBreaks(question.description).replace(
+              FILL_BLANK_BUTTON_REGEX,
+              (button) => {
+                const buttonOptionId = getHtmlAttribute(button, "data-option-id");
+                const option =
+                  question.options?.find(
+                    (item) => (item.id ?? item.sortableId) === buttonOptionId,
+                  ) ?? orderedFillOptions.shift();
 
-              return option ? createBlankAnswerMarker(option.id ?? option.sortableId) : "";
-            },
-          ),
-          solutionExplanation: updatedSolutionExplanation,
-        };
-      }
-      return question;
-    });
+                return option ? createBlankAnswerMarker(option.id ?? option.sortableId) : "";
+              },
+            ),
+            solutionExplanation: updatedSolutionExplanation,
+          };
+        }
+        return question;
+      })
+      .map(normalizeQuestionAnswerFeedback);
 
     try {
       if (lessonToEdit) {

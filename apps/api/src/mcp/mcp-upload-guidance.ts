@@ -12,9 +12,19 @@ export const MCP_UPLOAD_INSTRUCTIONS_SERVER = [
   "Send local file bytes once using the returned uploadRequest.url, method, Authorization header, fileField and every fields value as multipart/form-data. Let the client supply the multipart boundary. Grants are short-lived, tenant-bound and one-use; request a fresh grant after an upload attempt fails. Never replace the host or send the MCP OAuth token to the upload URL.",
   "For articles/news take data.resourceId from the upload HTTP response, replace {resourceId} in contentInsertion templates with that real ID, read get_article/get_news for the latest content and revision, then call update_article/update_news with the preserved full content plus the resource node and expectedRevision. Use durable /api/articles/articles-resource/{resourceId} or /api/news/news-resource/{resourceId} URLs, not signed storage URLs. Uploading alone does not insert the node into rich content.",
   "For existing lesson content use request_authoring_upload with targetType=lesson, targetId=lessonId, language, filename, mimeType and size; upload, read get_lesson, and call insert_lesson_resource with data.resourceId, courseId, chapterId, lessonId, language, displayMode and expectedRevision.",
-  "Raw generic course/lesson uploads return top-level fileKey and fileUrl, not data.resourceId. For create_course pass fileKey as thumbnailS3Key. Native quiz photoS3Key also expects a file key, but current MCP quiz tools do not expose photoS3Key. Raw generic uploads are not automatically attached to rich content.",
+  "Raw generic course/lesson uploads return top-level fileKey and fileUrl, not data.resourceId. For create_course pass fileKey as thumbnailS3Key. Raw generic uploads are not automatically attached to rich content.",
+  "For quiz question images use request_quiz_question_image_upload with courseId, language, filename, image mimeType and size; upload, take data.resourceId from the upload HTTP response and pass it as the question's photoResourceId in create_quiz_lesson or update_quiz_lesson. get_lesson returns photoResourceId for existing question images; send it back unchanged to keep an image.",
   "For localized article/news cover images use request_editorial_cover_upload; its native multipart PATCH includes cover file and translations and applies the cover directly. For videos use init_video_upload and the returned TUS instructions and completion/status flow; never send multipart data to a TUS URL.",
 ].join("\n");
+
+export const MCP_QUIZ_QUESTION_IMAGE_FOLLOW_UP = {
+  purpose: "quizQuestionImage",
+  resourceIdSource: "data.resourceId",
+  nextTools: ["create_quiz_lesson", "update_quiz_lesson"],
+  field: "questions[].photoResourceId",
+  instructions:
+    "After the HTTP upload succeeds, pass the actual data.resourceId as the question's photoResourceId. Photo question types require it. For update_quiz_lesson read get_lesson for the current revision and keep the photoResourceId of every other question unchanged, because the update replaces the complete question set.",
+} as const;
 
 /** Follow-up metadata describes native response shapes; it never invents a resource ID. */
 export function buildMcpUploadFollowUp(
@@ -57,9 +67,9 @@ export function buildMcpUploadFollowUp(
       fileUrlSource: "fileUrl",
       resourceIdSource: null,
       courseThumbnailInput: { tool: "create_course", field: "thumbnailS3Key", source: "fileKey" },
-      quizImageInput: { nativeField: "photoS3Key", availableThroughMcp: false },
+      quizImageInput: { tool: "request_quiz_question_image_upload" },
       instructions:
-        "The raw /api/file response contains top-level fileKey and fileUrl, not data.resourceId. For create_course use fileKey as thumbnailS3Key. Native quiz photoS3Key also takes a file key, but current MCP quiz tools do not expose that field. For insertion into existing lesson rich content, request_authoring_upload and insert_lesson_resource are required instead.",
+        "The raw /api/file response contains top-level fileKey and fileUrl, not data.resourceId. For create_course use fileKey as thumbnailS3Key. Quiz question images use request_quiz_question_image_upload instead. For insertion into existing lesson rich content, request_authoring_upload and insert_lesson_resource are required instead.",
     };
   }
 

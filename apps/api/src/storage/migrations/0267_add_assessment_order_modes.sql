@@ -1,0 +1,2 @@
+ALTER TABLE "assessments" ADD COLUMN "question_order_mode" text DEFAULT 'author_order' NOT NULL;--> statement-breakpoint
+ALTER TABLE "assessments" ADD COLUMN "answer_option_order_mode" text DEFAULT 'author_order' NOT NULL;

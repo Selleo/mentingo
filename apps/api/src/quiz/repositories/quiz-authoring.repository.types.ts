@@ -13,11 +13,13 @@ import type {
 
 export type QuizQuestionInsert = Omit<
   PgInsertValue<typeof assessmentQuestions>,
-  "prompt" | "title" | "description"
+  "prompt" | "title" | "description" | "correctFeedback" | "incorrectFeedback"
 > & {
   prompt: string;
   title: string;
   description: string | null;
+  correctFeedback?: string | null;
+  incorrectFeedback?: string | null;
 };
 
 export type QuizScaleOptionInsert = Omit<

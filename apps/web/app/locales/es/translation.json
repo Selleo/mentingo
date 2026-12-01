@@ -1217,6 +1217,25 @@
       "chapterProgress": "Progreso del capítulo:"
     }
   },
+  "accessibilitySettings": {
+    "navigationLabel": "Accesibilidad",
+    "title": "Ajustes de accesibilidad",
+    "description": "Los cambios se aplican de inmediato y se guardan en este navegador.",
+    "close": "Cerrar",
+    "reset": "Restablecer valores predeterminados",
+    "textSize": {
+      "decrease": "Reducir el texto",
+      "increase": "Ampliar el texto"
+    },
+    "options": {
+      "textSize": "Tamaño del texto",
+      "highContrast": "Alto contraste",
+      "underlineLinks": "Enlaces subrayados",
+      "reduceMotion": "Reducir movimiento",
+      "dyslexiaFont": "Fuente para personas con dislexia",
+      "grayscale": "Escala de grises"
+    }
+  },
   "navigationSideBar": {
     "ai": "AI",
     "aiAssistant": "Asistente de IA",
@@ -3430,7 +3449,9 @@
           "feedbackRangeMax": "Hasta (%)",
           "feedbackRangeMessage": "Mensaje",
           "feedbackRangeAdd": "Añadir rango",
-          "feedbackRangeReset": "Restaurar rangos predeterminados"
+          "feedbackRangeReset": "Restaurar rangos predeterminados",
+          "questionOrderRandom": "Mostrar las preguntas en orden aleatorio",
+          "answerOptionOrderRandom": "Mezclar las opciones de respuesta"
         },
         "tooltip": {
           "switch": "Si está habilitado, el estudiante tiene un número limitado de intentos de prueba.",
@@ -3439,7 +3460,10 @@
           "quizCooldownInHours": "Duración del bloqueo del cuestionario después de utilizar todos los intentos.",
           "timeLimitMinutes": "Opcional. Si se define, los alumnos inician el cuestionario de forma explícita y sus respuestas se envían automáticamente cuando se acaba el tiempo. Déjalo vacío para no limitar el tiempo.",
           "feedbackMode": "Controla lo que ven los estudiantes tras enviar: la puntuación y los mensajes, solo la puntuación o nada.",
-          "feedbackRanges": "Rangos de puntuación ordenados que se muestran a los estudiantes. Deben cubrir del 0 al 100% sin huecos ni solapamientos."
+          "feedbackRanges": "Rangos de puntuación ordenados que se muestran a los estudiantes. Deben cubrir del 0 al 100% sin huecos ni solapamientos.",
+          "questionOrderRandom": "Cada intento muestra las preguntas en un nuevo orden aleatorio. Al recargar la página o revisar el resultado, el orden se mantiene.",
+          "answerOptionOrderRandom": "Cada intento muestra las opciones de las preguntas de selección y de verdadero/falso en un nuevo orden aleatorio.",
+          "answerFeedback": "Los participantes lo ven después de que se califique su respuesta, si el cuestionario muestra la puntuación y los mensajes."
         },
         "validation": {
           "optionTextRequired": "El texto de la opción es obligatorio",
@@ -3475,7 +3499,8 @@
           "feedbackRangeBoundsReversed": "El inicio de un rango no puede ser mayor que su fin.",
           "feedbackRangesMustStartAtZero": "Los rangos deben empezar en 0%.",
           "feedbackRangesMustEndAtHundred": "Los rangos deben terminar en 100%.",
-          "feedbackRangesGapOrOverlap": "Los rangos deben cubrir del 0 al 100% sin huecos ni solapamientos."
+          "feedbackRangesGapOrOverlap": "Los rangos deben cubrir del 0 al 100% sin huecos ni solapamientos.",
+          "optionFeedbackMaxLength": "El comentario puede tener como máximo {{max}} caracteres"
         },
         "toast": {
           "lessonDisplayOrderUpdatedSuccessfully": "Orden de visualización de lecciones actualizado correctamente",
@@ -3551,7 +3576,10 @@
           "customTTSReference": "Referencia TTS personalizada",
           "includeFiles_one": "Adjunte hasta 1 archivo debajo de {{maxSize}} para usarlo como contexto en las lecciones",
           "includeFiles_other": "Adjunte hasta archivos {{ count }} debajo de {{maxSize}} para usarlos como contexto en las lecciones",
-          "matchingScoring": "Puntuación"
+          "matchingScoring": "Puntuación",
+          "answerFeedback": "Comentario sobre la respuesta",
+          "correctFeedback": "Cuando la respuesta es correcta",
+          "incorrectFeedback": "Cuando la respuesta es incorrecta"
         },
         "placeholder": {
           "title": "Proporcione el título de la lección...",
@@ -3568,7 +3596,8 @@
           "taskDescription": "Describa la tarea que el participante debe completar...",
           "passThreshold": "por ejemplo, 70%",
           "customTTSReference": "Ingrese el ID de referencia TTS personalizado...",
-          "aiMentorTypes": "Mentor"
+          "aiMentorTypes": "Mentor",
+          "optionFeedback": "Se muestra cuando un participante elige esta respuesta"
         },
         "aiMentorConfiguration": {
           "cardTitle": "Comportamiento del mentor de IA",
@@ -4130,7 +4159,8 @@
           "taskDescriptionTooltip": "Describa brevemente lo que debe hacer el participante durante la conversación con el mentor de IA.",
           "matchingScoringAllOrNothing": "Todos los pares deben ser correctos",
           "matchingScoringPartial": "Puntos por cada par correcto",
-          "requiresReview": "Calificada por el revisor"
+          "requiresReview": "Calificada por el revisor",
+          "optionFeedback": "Comentario sobre esta respuesta"
         }
       }
     },

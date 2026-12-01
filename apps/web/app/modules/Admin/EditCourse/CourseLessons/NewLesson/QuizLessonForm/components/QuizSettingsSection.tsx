@@ -19,6 +19,7 @@ import { minutesToTimeValue, timeValueToMinutes } from "../utils/timeLimitTime";
 
 import { InfoTooltip } from "./InfoTooltip";
 import QuizFeedbackSection from "./QuizFeedbackSection";
+import QuizOrderSection from "./QuizOrderSection";
 
 import type { Lesson } from "../../../../EditCourse.types";
 import type { QuizLessonFormValues } from "../validators/quizLessonFormSchema";
@@ -258,6 +259,8 @@ const QuizSettingsSection = ({
           />
         </div>
       </div>
+
+      <QuizOrderSection form={form} isStructureLocked={isStructureLocked} />
 
       <QuizFeedbackSection form={form} isStructureLocked={isStructureLocked} readOnly={readOnly} />
     </>

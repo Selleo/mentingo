@@ -126,6 +126,12 @@ const createSeedAssessmentQuestion = async (
     description: questionData.description
       ? buildJsonbField(language, questionData.description)
       : null,
+    correctFeedback: questionData.correctFeedback
+      ? buildJsonbField(language, questionData.correctFeedback)
+      : null,
+    incorrectFeedback: questionData.incorrectFeedback
+      ? buildJsonbField(language, questionData.incorrectFeedback)
+      : null,
     createdAt,
     updatedAt: createdAt,
     tenantId,
@@ -234,6 +240,7 @@ const createSeedAssessmentQuestion = async (
         displayOrder: index + 1,
         isCorrect: option.isCorrect ?? false,
         label: option.optionText,
+        feedback: option.feedback || null,
         createdAt,
         updatedAt: createdAt,
         tenantId,

@@ -121,12 +121,18 @@ const getBlankIdMap = (question: AdminQuestionBody) => {
   );
 };
 
+const toAuthoredFeedback = (feedback: string | null | undefined) => {
+  if (feedback === undefined) return undefined;
+  return feedback || null;
+};
+
 const mapChoiceOptions = (options: AdminQuestionBody["options"]) =>
   (options ?? []).map((option, index) => ({
     id: option.id ?? randomUUID(),
     displayOrder: option.displayOrder ?? index + 1,
     isCorrect: option.isCorrect,
     label: option.optionText,
+    feedback: toAuthoredFeedback(option.feedback),
   }));
 
 const mapTrueFalseStatements = (options: AdminQuestionBody["options"]) =>
@@ -231,6 +237,8 @@ const mapQuestion = (question: AdminQuestionBody, index: number): QuizAuthoringQ
     prompt: normalizedPrompt,
     title: question.title,
     description: question.description ?? null,
+    correctFeedback: toAuthoredFeedback(question.correctFeedback),
+    incorrectFeedback: toAuthoredFeedback(question.incorrectFeedback),
     photoS3Key: question.photoS3Key ?? null,
     options: optionsForQuestion,
     trueFalseStatements,
@@ -255,6 +263,8 @@ export const mapLegacyQuizAuthoringInput = (
     quizCooldownInHours = null,
     timeLimitMinutes,
     feedbackMode,
+    questionOrderMode,
+    answerOptionOrderMode,
     feedbackRanges,
     questions,
   } = data;
@@ -274,6 +284,8 @@ export const mapLegacyQuizAuthoringInput = (
     quizCooldownInHours,
     timeLimitMinutes,
     feedbackMode,
+    questionOrderMode,
+    answerOptionOrderMode,
     feedbackRanges,
     displayOrder,
     language,

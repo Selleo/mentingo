@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from "@nestjs/comm
 import {
   ASSESSMENT_ATTEMPT_LIMIT_MODES,
   ASSESSMENT_FEEDBACK_MODES,
+  ASSESSMENT_ORDER_MODES,
   ASSESSMENT_TIME_LIMIT_MINUTES,
   ASSESSMENT_QUESTION_TYPES,
   ENTITY_TYPES,
@@ -30,6 +31,8 @@ import { validateFeedbackRanges } from "../validators/quiz-feedback-range.valida
 import { QuizAuthoringPersistenceService } from "./quiz-authoring-persistence.service";
 
 import type {
+  PromptImageRow,
+  QuestionImageResourceRow,
   QuizAuthoringFeedbackRange,
   QuizAuthoringRows,
   QuizAuthoringInput,
@@ -90,12 +93,7 @@ export class QuizAuthoringService {
         throw new BadRequestException("adminCourseView.toast.languageNotSupported");
       }
       const existingQuestions = existingQuiz.questions;
-      this.validateTranslatedSave(
-        input.language,
-        existingQuiz,
-        input.questions ?? [],
-        input.feedbackRanges,
-      );
+      this.validateTranslatedSave({ ...input, questions: input.questions ?? [] }, existingQuiz);
       const assessment = this.toAssessmentData(input);
       const questions = preserveExistingQuizAuthoringIds(input.questions ?? [], existingQuestions);
       const assessmentRow = await this.quizAuthoringPersistenceService.updateQuizLesson({
@@ -117,6 +115,8 @@ export class QuizAuthoringService {
             ? {}
             : { timeLimitMinutes: input.timeLimitMinutes }),
           feedbackMode: input.feedbackMode,
+          questionOrderMode: input.questionOrderMode,
+          answerOptionOrderMode: input.answerOptionOrderMode,
         },
         feedbackRanges: input.feedbackRanges,
         questions,
@@ -207,13 +207,7 @@ export class QuizAuthoringService {
       : null;
     const existingQuestions = existingQuiz?.questions ?? [];
 
-    if (existingQuiz)
-      this.validateTranslatedSave(
-        mappedQuizAuthoringInput.language,
-        existingQuiz,
-        mappedQuizAuthoringInput.questions,
-        mappedQuizAuthoringInput.feedbackRanges,
-      );
+    if (existingQuiz) this.validateTranslatedSave(mappedQuizAuthoringInput, existingQuiz);
 
     const quizAuthoringInput =
       input.questions !== undefined
@@ -257,6 +251,8 @@ export class QuizAuthoringService {
           ? {}
           : { timeLimitMinutes: input.timeLimitMinutes }),
         feedbackMode: input.feedbackMode,
+        questionOrderMode: input.questionOrderMode,
+        answerOptionOrderMode: input.answerOptionOrderMode,
       },
       feedbackRanges: quizAuthoringInput.feedbackRanges,
       ...(input.questions === undefined ? {} : { questions: quizAuthoringInput.questions ?? [] }),
@@ -284,6 +280,16 @@ export class QuizAuthoringService {
         reuseExisting: true,
       });
     }
+  }
+
+  /** Lists the image resources attached to the given questions as their prompt images. */
+  async getQuestionPromptImages(questionIds: UUIDType[]): Promise<PromptImageRow[]> {
+    return this.quizAuthoringRepository.findPromptImages(questionIds);
+  }
+
+  /** Reads tenant-visible resources that a caller proposes as question images. */
+  async getQuestionImageResources(resourceIds: UUIDType[]): Promise<QuestionImageResourceRow[]> {
+    return this.quizAuthoringRepository.findQuestionImageResources(resourceIds);
   }
 
   async getQuizLessonForAuthoring(
@@ -383,6 +389,8 @@ export class QuizAuthoringService {
         attemptCooldown: assessment.attemptCooldown,
         timeLimitMinutes: assessment.timeLimitMinutes,
         feedbackMode: assessment.feedbackMode,
+        questionOrderMode: assessment.questionOrderMode,
+        answerOptionOrderMode: assessment.answerOptionOrderMode,
         baseLanguage: assessment.baseLanguage,
         availableLocales: assessment.availableLocales,
       },
@@ -406,6 +414,8 @@ export class QuizAuthoringService {
           prompt: question.prompt,
           title: question.title,
           description: question.description || null,
+          correctFeedback: question.correctFeedback || null,
+          incorrectFeedback: question.incorrectFeedback || null,
           photoS3Key:
             rows.promptImages.find((image) => image.questionId === question.id)?.reference ?? null,
           options: filterItemsByQuestionId(rows.choiceOptions, question.id).map((option) => ({
@@ -413,6 +423,7 @@ export class QuizAuthoringService {
             displayOrder: option.displayOrder,
             isCorrect: option.isCorrect,
             label: option.label,
+            feedback: option.feedback || null,
           })),
           trueFalseStatements: filterItemsByQuestionId(rows.trueFalseStatements, question.id).map(
             (statement) => ({
@@ -506,15 +517,30 @@ export class QuizAuthoringService {
   }
 
   private validateTranslatedSave(
-    language: QuizAuthoringInput["language"],
+    input: QuizAuthoringInput,
     existingQuiz: QuizAuthoringLocalizedReadModel,
-    questions: QuizAuthoringQuestion[] | undefined,
-    feedbackRanges: QuizAuthoringFeedbackRange[] | undefined,
   ) {
-    if (language === existingQuiz.assessment.baseLanguage) return;
+    if (input.language === existingQuiz.assessment.baseLanguage) return;
 
-    if (questions) this.validateTranslatedQuizStructure(questions, existingQuiz.questions);
-    this.validateTranslatedFeedbackRanges(feedbackRanges, existingQuiz.feedbackRanges);
+    if (input.questions)
+      this.validateTranslatedQuizStructure(input.questions, existingQuiz.questions);
+    this.validateTranslatedFeedbackRanges(input.feedbackRanges, existingQuiz.feedbackRanges);
+    this.validateTranslatedOrderModes(input, existingQuiz.assessment);
+  }
+
+  private validateTranslatedOrderModes(
+    input: QuizAuthoringInput,
+    existingAssessment: QuizAuthoringLocalizedReadModel["assessment"],
+  ) {
+    const changesQuestionOrderMode =
+      input.questionOrderMode !== undefined &&
+      input.questionOrderMode !== existingAssessment.questionOrderMode;
+    const changesAnswerOptionOrderMode =
+      input.answerOptionOrderMode !== undefined &&
+      input.answerOptionOrderMode !== existingAssessment.answerOptionOrderMode;
+
+    if (changesQuestionOrderMode || changesAnswerOptionOrderMode)
+      throw new BadRequestException("adminCourseView.errors.lesson.quizCreateFailed");
   }
 
   private validateTranslatedQuizStructure(
@@ -573,6 +599,8 @@ export class QuizAuthoringService {
           : `${input.quizCooldownInHours} hours`,
       timeLimitMinutes: input.timeLimitMinutes ?? null,
       feedbackMode: input.feedbackMode ?? ASSESSMENT_FEEDBACK_MODES.FULL,
+      questionOrderMode: input.questionOrderMode ?? ASSESSMENT_ORDER_MODES.AUTHOR_ORDER,
+      answerOptionOrderMode: input.answerOptionOrderMode ?? ASSESSMENT_ORDER_MODES.AUTHOR_ORDER,
       baseLanguage: input.language,
       availableLocales: [input.language],
     };

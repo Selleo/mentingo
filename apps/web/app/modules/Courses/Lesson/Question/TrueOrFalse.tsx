@@ -28,6 +28,8 @@ export const TrueOrFalse = ({ question, isCompleted }: TrueOrFalseProps) => {
       title={question.title ?? ""}
       questionType="trueOrFalseQuestion"
       questionNumber={question.displayOrder ?? 0}
+      questionId={question.id}
+      answerFeedback={question.answerFeedback}
     >
       {question.options?.map(({ optionText, id, studentAnswer, isCorrect }, index) => {
         const isAnswered = studentAnswer === "true" || studentAnswer === "false";

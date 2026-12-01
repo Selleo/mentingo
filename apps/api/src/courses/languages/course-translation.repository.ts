@@ -72,6 +72,22 @@ export class CourseTranslationRepository {
           assessmentQuestions.description,
           baseLanguage,
         ),
+        baseCorrectFeedback: this.localizationService.getFieldByLanguage(
+          assessmentQuestions.correctFeedback,
+          baseLanguage,
+        ),
+        translatedCorrectFeedback: this.localizationService.getFieldByLanguage(
+          assessmentQuestions.correctFeedback,
+          language,
+        ),
+        baseIncorrectFeedback: this.localizationService.getFieldByLanguage(
+          assessmentQuestions.incorrectFeedback,
+          baseLanguage,
+        ),
+        translatedIncorrectFeedback: this.localizationService.getFieldByLanguage(
+          assessmentQuestions.incorrectFeedback,
+          language,
+        ),
         lessonTitle: this.localizationService.getFieldByLanguage(lessons.title, baseLanguage),
         chapterTitle: this.localizationService.getFieldByLanguage(chapters.title, baseLanguage),
         courseTitle: this.localizationService.getFieldByLanguage(courses.title, baseLanguage),
@@ -390,6 +406,37 @@ export class CourseTranslationRepository {
           assessmentQuestionChoiceOptions.displayOrder,
         ],
         set: { label: translatedValue, isCorrect },
+      });
+  }
+
+  upsertChoiceOptionFeedback(
+    target: Extract<
+      QuizTranslationTarget,
+      { type: typeof QUIZ_TRANSLATION_TARGET_TYPES.CHOICE_OPTION_FEEDBACK }
+    >,
+    language: SupportedLanguages,
+    translatedValue: string,
+    db: DatabasePg,
+  ) {
+    const { questionId, displayOrder, isCorrect } = target;
+    return db
+      .insert(assessmentQuestionChoiceOptions)
+      .values({
+        questionId,
+        displayOrder,
+        isCorrect,
+        language,
+        label: "",
+        feedback: translatedValue,
+      })
+      .onConflictDoUpdate({
+        target: [
+          assessmentQuestionChoiceOptions.tenantId,
+          assessmentQuestionChoiceOptions.questionId,
+          assessmentQuestionChoiceOptions.language,
+          assessmentQuestionChoiceOptions.displayOrder,
+        ],
+        set: { feedback: translatedValue },
       });
   }
 
@@ -756,6 +803,8 @@ export class CourseTranslationRepository {
       .set({
         title: deleteJsonbField(assessmentQuestions.title, language),
         description: deleteJsonbField(assessmentQuestions.description, language),
+        correctFeedback: deleteJsonbField(assessmentQuestions.correctFeedback, language),
+        incorrectFeedback: deleteJsonbField(assessmentQuestions.incorrectFeedback, language),
       })
       .where(inArray(assessmentQuestions.id, questionIds));
   }

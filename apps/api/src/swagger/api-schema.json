@@ -43196,6 +43196,17 @@
                                             "type": "string"
                                           }
                                         ]
+                                      },
+                                      "feedback": {
+                                        "anyOf": [
+                                          {
+                                            "maxLength": 1000,
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
                                       }
                                     },
                                     "required": [
@@ -43247,6 +43258,28 @@
                                     {
                                       "const": "partial",
                                       "type": "string"
+                                    }
+                                  ]
+                                },
+                                "correctFeedback": {
+                                  "anyOf": [
+                                    {
+                                      "maxLength": 5000,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "incorrectFeedback": {
+                                  "anyOf": [
+                                    {
+                                      "maxLength": 5000,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
                                     }
                                   ]
                                 }
@@ -46489,6 +46522,17 @@
                                       "type": "string"
                                     }
                                   ]
+                                },
+                                "feedback": {
+                                  "anyOf": [
+                                    {
+                                      "maxLength": 1000,
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
                                 }
                               },
                               "required": [
@@ -46540,6 +46584,28 @@
                               {
                                 "const": "partial",
                                 "type": "string"
+                              }
+                            ]
+                          },
+                          "correctFeedback": {
+                            "anyOf": [
+                              {
+                                "maxLength": 5000,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "incorrectFeedback": {
+                            "anyOf": [
+                              {
+                                "maxLength": 5000,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
                               }
                             ]
                           }
@@ -46998,6 +47064,17 @@
                                           "type": "string"
                                         }
                                       ]
+                                    },
+                                    "feedback": {
+                                      "anyOf": [
+                                        {
+                                          "maxLength": 1000,
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
                                     }
                                   },
                                   "required": [
@@ -47049,6 +47126,28 @@
                                   {
                                     "const": "partial",
                                     "type": "string"
+                                  }
+                                ]
+                              },
+                              "correctFeedback": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 5000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "incorrectFeedback": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 5000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
                                   }
                                 ]
                               }
@@ -47717,6 +47816,16 @@
                                     "type": "null"
                                   }
                                 ]
+                              },
+                              "feedback": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               }
                             },
                             "required": [
@@ -47774,6 +47883,28 @@
                             }
                           ]
                         },
+                        "correctFeedback": {
+                          "anyOf": [
+                            {
+                              "maxLength": 5000,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "incorrectFeedback": {
+                          "anyOf": [
+                            {
+                              "maxLength": 5000,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "passQuestion": {
                           "anyOf": [
                             {
@@ -47808,6 +47939,16 @@
                           "items": {
                             "type": "string"
                           }
+                        },
+                        "answerFeedback": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -49254,6 +49395,17 @@
                                 "type": "string"
                               }
                             ]
+                          },
+                          "feedback": {
+                            "anyOf": [
+                              {
+                                "maxLength": 1000,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -49305,6 +49457,28 @@
                         {
                           "const": "partial",
                           "type": "string"
+                        }
+                      ]
+                    },
+                    "correctFeedback": {
+                      "anyOf": [
+                        {
+                          "maxLength": 5000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "incorrectFeedback": {
+                      "anyOf": [
+                        {
+                          "maxLength": 5000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
                         }
                       ]
                     }
@@ -50095,6 +50269,17 @@
                                 "type": "string"
                               }
                             ]
+                          },
+                          "feedback": {
+                            "anyOf": [
+                              {
+                                "maxLength": 1000,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -50146,6 +50331,28 @@
                         {
                           "const": "partial",
                           "type": "string"
+                        }
+                      ]
+                    },
+                    "correctFeedback": {
+                      "anyOf": [
+                        {
+                          "maxLength": 5000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "incorrectFeedback": {
+                      "anyOf": [
+                        {
+                          "maxLength": 5000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
                         }
                       ]
                     }
@@ -50755,6 +50962,17 @@
                                     "type": "string"
                                   }
                                 ]
+                              },
+                              "feedback": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               }
                             },
                             "required": [
@@ -50806,6 +51024,28 @@
                             {
                               "const": "partial",
                               "type": "string"
+                            }
+                          ]
+                        },
+                        "correctFeedback": {
+                          "anyOf": [
+                            {
+                              "maxLength": 5000,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "incorrectFeedback": {
+                          "anyOf": [
+                            {
+                              "maxLength": 5000,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
                             }
                           ]
                         }
@@ -51012,6 +51252,30 @@
                   },
                   {
                     "const": "none",
+                    "type": "string"
+                  }
+                ]
+              },
+              "questionOrderMode": {
+                "anyOf": [
+                  {
+                    "const": "author_order",
+                    "type": "string"
+                  },
+                  {
+                    "const": "random",
+                    "type": "string"
+                  }
+                ]
+              },
+              "answerOptionOrderMode": {
+                "anyOf": [
+                  {
+                    "const": "author_order",
+                    "type": "string"
+                  },
+                  {
+                    "const": "random",
                     "type": "string"
                   }
                 ]
@@ -51227,6 +51491,17 @@
                                 "type": "string"
                               }
                             ]
+                          },
+                          "feedback": {
+                            "anyOf": [
+                              {
+                                "maxLength": 1000,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -51278,6 +51553,28 @@
                         {
                           "const": "partial",
                           "type": "string"
+                        }
+                      ]
+                    },
+                    "correctFeedback": {
+                      "anyOf": [
+                        {
+                          "maxLength": 5000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "incorrectFeedback": {
+                      "anyOf": [
+                        {
+                          "maxLength": 5000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
                         }
                       ]
                     }
@@ -51411,6 +51708,30 @@
                       },
                       {
                         "const": "none",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "questionOrderMode": {
+                    "anyOf": [
+                      {
+                        "const": "author_order",
+                        "type": "string"
+                      },
+                      {
+                        "const": "random",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "answerOptionOrderMode": {
+                    "anyOf": [
+                      {
+                        "const": "author_order",
+                        "type": "string"
+                      },
+                      {
+                        "const": "random",
                         "type": "string"
                       }
                     ]
@@ -51626,6 +51947,17 @@
                                     "type": "string"
                                   }
                                 ]
+                              },
+                              "feedback": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               }
                             },
                             "required": [
@@ -51677,6 +52009,28 @@
                             {
                               "const": "partial",
                               "type": "string"
+                            }
+                          ]
+                        },
+                        "correctFeedback": {
+                          "anyOf": [
+                            {
+                              "maxLength": 5000,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "incorrectFeedback": {
+                          "anyOf": [
+                            {
+                              "maxLength": 5000,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
                             }
                           ]
                         }
@@ -52018,6 +52372,17 @@
                                     "type": "string"
                                   }
                                 ]
+                              },
+                              "feedback": {
+                                "anyOf": [
+                                  {
+                                    "maxLength": 1000,
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               }
                             },
                             "required": [
@@ -52069,6 +52434,28 @@
                             {
                               "const": "partial",
                               "type": "string"
+                            }
+                          ]
+                        },
+                        "correctFeedback": {
+                          "anyOf": [
+                            {
+                              "maxLength": 5000,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "incorrectFeedback": {
+                          "anyOf": [
+                            {
+                              "maxLength": 5000,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
                             }
                           ]
                         }

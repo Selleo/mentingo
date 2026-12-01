@@ -2,6 +2,7 @@ import type { QuizAuthoringRepository } from "../repositories/quiz-authoring.rep
 import type {
   AssessmentFeedbackMode,
   AssessmentGradingMode,
+  AssessmentOrderMode,
   AssessmentAttemptLimitMode,
   AssessmentQuestionType,
   AssessmentScoringMode,
@@ -35,6 +36,10 @@ export type QuizAuthoringInput = {
   displayOrder?: number;
   language: SupportedLanguages;
   feedbackMode?: AssessmentFeedbackMode;
+  /** Undefined keeps the stored value on update. */
+  questionOrderMode?: AssessmentOrderMode;
+  /** Undefined keeps the stored value on update. */
+  answerOptionOrderMode?: AssessmentOrderMode;
   feedbackRanges?: QuizAuthoringFeedbackRange[];
   questions?: QuizAuthoringQuestion[];
 };
@@ -56,6 +61,10 @@ export type QuizAuthoringQuestion = {
   prompt: string;
   title: string;
   description: string | null;
+  /** Shown after grading when the question earned its full points; undefined keeps the stored value. */
+  correctFeedback?: string | null;
+  /** Shown after grading when the question earned less than its full points; undefined keeps the stored value. */
+  incorrectFeedback?: string | null;
   photoS3Key: string | null;
   options: QuizAuthoringOption[];
   trueFalseStatements: QuizAuthoringTrueFalseStatement[];
@@ -71,6 +80,8 @@ export type QuizAuthoringOption = {
   displayOrder: number;
   isCorrect: boolean;
   label: string;
+  /** Shown after grading when the learner picked this option; undefined keeps the stored value. */
+  feedback?: string | null;
 };
 
 export type QuizAuthoringTrueFalseStatement = {
@@ -135,6 +146,8 @@ export type QuizLessonCreateData = {
     attemptCooldown: string | null;
     timeLimitMinutes: number | null;
     feedbackMode: AssessmentFeedbackMode;
+    questionOrderMode: AssessmentOrderMode;
+    answerOptionOrderMode: AssessmentOrderMode;
     baseLanguage: SupportedLanguages;
     availableLocales: SupportedLanguages[];
   };
@@ -159,6 +172,8 @@ export type QuizLessonUpdateData = {
     attemptCooldown?: string | null;
     timeLimitMinutes?: number | null;
     feedbackMode?: AssessmentFeedbackMode;
+    questionOrderMode?: AssessmentOrderMode;
+    answerOptionOrderMode?: AssessmentOrderMode;
   };
   feedbackRanges?: QuizAuthoringFeedbackRange[];
   questions?: QuizAuthoringQuestion[];
@@ -172,17 +187,21 @@ export type QuizAuthoringAssessment = {
   attemptCooldown: string | null;
   timeLimitMinutes: number | null;
   feedbackMode: AssessmentFeedbackMode;
+  questionOrderMode: AssessmentOrderMode;
+  answerOptionOrderMode: AssessmentOrderMode;
   baseLanguage: SupportedLanguages;
   availableLocales: SupportedLanguages[];
 };
 
 export type QuizAuthoringLocalizedQuestion = Omit<
   QuizAuthoringQuestion,
-  "prompt" | "title" | "description" | "scaleOptions"
+  "prompt" | "title" | "description" | "correctFeedback" | "incorrectFeedback" | "scaleOptions"
 > & {
   prompt: string;
   title: string;
   description: string | null;
+  correctFeedback: string | null;
+  incorrectFeedback: string | null;
   scaleOptions: Array<Omit<QuizAuthoringScaleOption, "label"> & { label: string }>;
 };
 
@@ -212,7 +231,16 @@ export type BlankAnswerSetRow = InferSelectModel<typeof assessmentQuestionBlankA
 
 export type PromptImageRow = {
   questionId: UUIDType;
+  resourceId: UUIDType;
   reference: string;
+};
+
+export type QuestionImageResourceRow = {
+  id: UUIDType;
+  reference: string;
+  contentType: string;
+  uploadedBy: UUIDType | null;
+  archived: boolean;
 };
 
 export type LocalizedChoiceOptionRow = Omit<ChoiceOptionRow, "label"> & { label: string };

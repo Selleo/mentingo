@@ -1,7 +1,7 @@
 /** Provides the default text-first entry point for an AI course generation request. */
 import { VoiceLevelBars } from "@mentingo/voice";
 import { ArrowUp, LoaderCircle, Mic, Square, X } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
 import {
   useEffect,
   useId,
@@ -33,7 +33,7 @@ type VoicePhase = (typeof VOICE_PHASE)[keyof typeof VOICE_PHASE];
 
 const VoiceRecordingPanel = ({ phase, level }: { phase: VoicePhase; level: number }) => {
   const { t } = useTranslation();
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useReducedMotionConfig();
   const transcribing = phase === VOICE_PHASE.TRANSCRIBING;
   return (
     <div
@@ -114,7 +114,7 @@ export const AuthoringComposer = ({
 }: Props) => {
   const { t } = useTranslation();
   const inputId = useId();
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useReducedMotionConfig();
   const canStopGeneration = Boolean(hasActiveGeneration && onStopGeneration);
   const people = usePersonSelection();
   const [placeholderIndex, setPlaceholderIndex] = useState(0);

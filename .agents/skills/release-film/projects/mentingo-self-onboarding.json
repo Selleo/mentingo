@@ -5550,14 +5550,17 @@
         "docs/specs/registration-form-builder-business-spec.md",
         "docs/specs/role-permission-management-business-spec.md",
         "docs/specs/support-mode-business-spec.md",
-        "docs/specs/dynamic-pwa-branding-business-spec.md"
+        "docs/specs/dynamic-pwa-branding-business-spec.md",
+        "docs/specs/accessibility-settings-business-spec.md"
       ],
       "watchPaths": [
         "apps/web/app/modules/Dashboard/Settings/**",
         "apps/api/src/settings/**",
         "apps/api/src/user/**",
         "apps/api/src/env/**",
-        "apps/api/src/permissions/**"
+        "apps/api/src/permissions/**",
+        "apps/web/app/modules/Accessibility/**",
+        "apps/web/app/components/Navigation/**"
       ],
       "flows": [
         {
@@ -6001,6 +6004,37 @@
           "outcomes": [
             "The archived field disappears and the restored field returns."
           ]
+        },
+        {
+          "id": "adjust-accessibility-settings",
+          "title": "Adjust accessibility settings",
+          "description": "Adjust accessibility settings in Mentingo.",
+          "audiences": [
+            "learner"
+          ],
+          "featureRequirements": [],
+          "pageKeys": [
+            "settings"
+          ],
+          "specPaths": [
+            "docs/specs/accessibility-settings-business-spec.md"
+          ],
+          "watchPaths": [
+            "apps/web/app/modules/Accessibility/**",
+            "apps/web/app/components/Navigation/**"
+          ],
+          "goal": "Adjust text size, contrast and motion to personal needs.",
+          "preconditions": [
+            "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
+          ],
+          "actions": [
+            "Open the avatar menu and choose Accessibility.",
+            "Increase the text size and turn on high contrast and reduced animations.",
+            "Reload the page, then restore defaults."
+          ],
+          "outcomes": [
+            "Each change applies immediately and stays after reloading until defaults are restored."
+          ]
         }
       ],
       "videos": [
@@ -6041,6 +6075,14 @@
           "flowIds": [
             "registration-fields",
             "archive-registration-field"
+          ]
+        },
+        {
+          "key": "personal-settings.accessibility",
+          "title": "Adjust accessibility settings",
+          "description": "Adjust accessibility settings in Mentingo.",
+          "flowIds": [
+            "adjust-accessibility-settings"
           ]
         }
       ]

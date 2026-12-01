@@ -5,6 +5,7 @@ import { Card } from "~/components/ui/card";
 import { useQuizContext } from "~/modules/Courses/components/QuizContextProvider";
 
 import { LEARNING_HANDLES } from "../../../../../../e2e/data/learning/handles";
+import { QuestionAnswerFeedback } from "../QuestionAnswerFeedback";
 
 import { getCorrectSentence } from "./correctSentence";
 import { FillInTheTextBlanks } from "./FillInTheTextBlanks";
@@ -68,6 +69,7 @@ export const FillInTheBlanks = ({ question, isCompleted }: FillInTheBlanksProps)
           <Viewer content={correctSentence ?? ""} />
         </div>
       )}
+      <QuestionAnswerFeedback questionId={question.id} feedback={question.answerFeedback} />
     </Card>
   );
 };

@@ -185,6 +185,7 @@ export class CourseTransferSnapshotRepository {
         isCorrect: assessmentQuestionChoiceOptions.isCorrect,
         displayOrder: assessmentQuestionChoiceOptions.displayOrder,
         scaleAnswer: sql<number | null>`NULL`,
+        feedback: assessmentQuestionChoiceOptions.feedback,
         createdAt: assessmentQuestionChoiceOptions.createdAt,
         updatedAt: assessmentQuestionChoiceOptions.updatedAt,
         tenantId: assessmentQuestionChoiceOptions.tenantId,

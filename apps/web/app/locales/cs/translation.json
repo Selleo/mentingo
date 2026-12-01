@@ -1220,6 +1220,25 @@
       "chapterProgress": "Průběh kapitoly:"
     }
   },
+  "accessibilitySettings": {
+    "navigationLabel": "Přístupnost",
+    "title": "Nastavení přístupnosti",
+    "description": "Změny se projeví okamžitě a uloží se v tomto prohlížeči.",
+    "close": "Zavřít",
+    "reset": "Obnovit výchozí",
+    "textSize": {
+      "decrease": "Zmenšit text",
+      "increase": "Zvětšit text"
+    },
+    "options": {
+      "textSize": "Velikost textu",
+      "highContrast": "Vysoký kontrast",
+      "underlineLinks": "Podtržené odkazy",
+      "reduceMotion": "Omezení animací",
+      "dyslexiaFont": "Písmo pro osoby s dyslexií",
+      "grayscale": "Odstíny šedi"
+    }
+  },
   "navigationSideBar": {
     "ai": "AI",
     "aiAssistant": "AI asistent",
@@ -3443,7 +3462,9 @@
           "feedbackRangeMax": "Do (%)",
           "feedbackRangeMessage": "Zpráva",
           "feedbackRangeAdd": "Přidat rozsah",
-          "feedbackRangeReset": "Obnovit výchozí rozsahy"
+          "feedbackRangeReset": "Obnovit výchozí rozsahy",
+          "questionOrderRandom": "Zobrazovat otázky v náhodném pořadí",
+          "answerOptionOrderRandom": "Zamíchat možnosti odpovědí"
         },
         "tooltip": {
           "switch": "Pokud je povoleno, má student omezený počet pokusů o kvíz.",
@@ -3452,7 +3473,10 @@
           "quizCooldownInHours": "Doba trvání zámku kvízu po použití všech pokusů.",
           "timeLimitMinutes": "Volitelné. Pokud je nastaveno, studenti kvíz výslovně spustí a jejich odpovědi se po uplynutí času odešlou automaticky. Ponechte prázdné bez časového limitu.",
           "feedbackMode": "Určuje, co student po odeslání uvidí: výsledek a zprávy, pouze výsledek, nebo nic.",
-          "feedbackRanges": "Seřazené rozsahy výsledku zobrazené studentům. Rozsahy musí pokrývat 0-100 % bez mezer a překryvů."
+          "feedbackRanges": "Seřazené rozsahy výsledku zobrazené studentům. Rozsahy musí pokrývat 0-100 % bez mezer a překryvů.",
+          "questionOrderRandom": "Každý pokus zobrazí otázky v novém náhodném pořadí. Po obnovení stránky a při zobrazení výsledku zůstane pořadí stejné.",
+          "answerOptionOrderRandom": "Každý pokus zobrazí možnosti výběrových otázek a otázek pravda/nepravda v novém náhodném pořadí.",
+          "answerFeedback": "Studující ji uvidí po ohodnocení odpovědi, pokud kvíz zobrazuje skóre a zprávy."
         },
         "validation": {
           "optionTextRequired": "Text možnosti je povinný",
@@ -3488,7 +3512,8 @@
           "feedbackRangeBoundsReversed": "Začátek rozsahu nesmí být větší než jeho konec.",
           "feedbackRangesMustStartAtZero": "Rozsahy musí začínat na 0 %.",
           "feedbackRangesMustEndAtHundred": "Rozsahy musí končit na 100 %.",
-          "feedbackRangesGapOrOverlap": "Rozsahy musí pokrývat 0-100 % bez mezer a překryvů."
+          "feedbackRangesGapOrOverlap": "Rozsahy musí pokrývat 0-100 % bez mezer a překryvů.",
+          "optionFeedbackMaxLength": "Zpětná vazba může mít nejvýše {{max}} znaků"
         },
         "toast": {
           "lessonDisplayOrderUpdatedSuccessfully": "Pořadí zobrazení lekce bylo úspěšně aktualizováno",
@@ -3564,7 +3589,10 @@
           "customTTSReference": "Vlastní reference TTS",
           "includeFiles_one": "Připojte až 1 soubor pod {{maxSize}}, který bude použit jako kontext v lekcích",
           "includeFiles_other": "Připojte až {{ count }} soubory menší než {{maxSize}}, které budou použity jako kontext v lekcích",
-          "matchingScoring": "Bodování"
+          "matchingScoring": "Bodování",
+          "answerFeedback": "Zpětná vazba k odpovědi",
+          "correctFeedback": "Když je odpověď správná",
+          "incorrectFeedback": "Když je odpověď nesprávná"
         },
         "placeholder": {
           "title": "Uveďte název lekce...",
@@ -3581,7 +3609,8 @@
           "taskDescription": "Popište úkol, který musí účastník splnit...",
           "passThreshold": "např. 70 %",
           "customTTSReference": "Zadejte vlastní referenční ID TTS...",
-          "aiMentorTypes": "Učitel"
+          "aiMentorTypes": "Učitel",
+          "optionFeedback": "Zobrazí se, když studující zvolí tuto odpověď"
         },
         "aiMentorConfiguration": {
           "cardTitle": "Chování AI Mentora",
@@ -4192,7 +4221,8 @@
           "taskDescriptionTooltip": "Stručně popište, co by měl účastník dělat během rozhovoru s mentorem AI.",
           "matchingScoringAllOrNothing": "Všechny dvojice musí být správně",
           "matchingScoringPartial": "Body za každou správnou dvojici",
-          "requiresReview": "Hodnotí hodnotitel"
+          "requiresReview": "Hodnotí hodnotitel",
+          "optionFeedback": "Zpětná vazba k této odpovědi"
         }
       }
     },

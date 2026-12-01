@@ -35,6 +35,12 @@ export type QuizTranslationTarget =
       isCorrect: boolean;
     }
   | {
+      type: typeof QUIZ_TRANSLATION_TARGET_TYPES.CHOICE_OPTION_FEEDBACK;
+      questionId: UUIDType;
+      displayOrder: number;
+      isCorrect: boolean;
+    }
+  | {
       type: typeof QUIZ_TRANSLATION_TARGET_TYPES.TRUE_FALSE_STATEMENT;
       questionId: UUIDType;
       displayOrder: number;

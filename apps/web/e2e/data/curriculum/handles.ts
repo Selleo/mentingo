@@ -50,6 +50,8 @@ export const QUIZ_LESSON_FORM_HANDLES = {
   ROOT: "curriculum-quiz-lesson-form",
   TITLE_INPUT: "curriculum-quiz-lesson-title-input",
   TIME_LIMIT_INPUT: "curriculum-quiz-lesson-time-limit-input",
+  QUESTION_ORDER_RANDOM_SWITCH: "curriculum-quiz-lesson-question-order-random-switch",
+  ANSWER_OPTION_ORDER_RANDOM_SWITCH: "curriculum-quiz-lesson-answer-option-order-random-switch",
   SAVE_BUTTON: "curriculum-quiz-lesson-save-button",
   DELETE_BUTTON: "curriculum-quiz-lesson-delete-button",
   DELETE_CONFIRM_BUTTON: "curriculum-quiz-lesson-delete-confirm-button",
@@ -68,6 +70,16 @@ export const QUIZ_LESSON_FORM_HANDLES = {
     `curriculum-quiz-question-add-option-button-${questionIndex}`,
   optionInput: (questionIndex: number, optionIndex: number) =>
     `curriculum-quiz-question-${questionIndex}-option-${optionIndex}-input`,
+  optionFeedbackToggle: (questionIndex: number, optionIndex: number) =>
+    `curriculum-quiz-question-${questionIndex}-option-${optionIndex}-feedback-toggle`,
+  questionAnswerFeedbackToggle: (questionIndex: number) =>
+    `curriculum-quiz-question-${questionIndex}-answer-feedback-toggle`,
+  optionFeedbackInput: (questionIndex: number, optionIndex: number) =>
+    `curriculum-quiz-question-${questionIndex}-option-${optionIndex}-feedback-input`,
+  questionCorrectFeedbackEditor: (questionIndex: number) =>
+    `curriculum-quiz-question-${questionIndex}-correct-feedback-editor`,
+  questionIncorrectFeedbackEditor: (questionIndex: number) =>
+    `curriculum-quiz-question-${questionIndex}-incorrect-feedback-editor`,
   matchingScoringSelect: (questionIndex: number) =>
     `curriculum-quiz-question-${questionIndex}-matching-scoring-select`,
   matchingScoringOption: (questionIndex: number, scoringMode: AssessmentScoringMode) =>

@@ -206,7 +206,8 @@
         "docs/specs/registration-form-builder-business-spec.md",
         "docs/specs/role-permission-management-business-spec.md",
         "docs/specs/support-mode-business-spec.md",
-        "docs/specs/dynamic-pwa-branding-business-spec.md"
+        "docs/specs/dynamic-pwa-branding-business-spec.md",
+        "docs/specs/accessibility-settings-business-spec.md"
       ],
       "routes": [
         {

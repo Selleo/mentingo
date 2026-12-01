@@ -4,6 +4,7 @@ import { cn } from "~/lib/utils";
 import { QUIZ_LESSON_FORM_HANDLES } from "../../../../../../../../e2e/data/curriculum/handles";
 import { QuestionType } from "../QuizLessonForm.types";
 
+import QuestionAnswerFeedbackFields from "./QuestionAnswerFeedbackFields";
 import QuestionTitle from "./QuestionTitle";
 
 import type { Question } from "../QuizLessonForm.types";
@@ -36,6 +37,7 @@ const QuestionWrapper = ({
 }) => {
   const isOpenQuestion =
     questionType === QuestionType.BRIEF_RESPONSE || questionType === QuestionType.DETAILED_RESPONSE;
+  const hasAnswerFeedback = !isOpenQuestion && questionType !== QuestionType.SCALE_1_5;
 
   const errors = form.formState.errors;
 
@@ -71,7 +73,18 @@ const QuestionWrapper = ({
               {errors.questions[questionIndex]?.title?.message}
             </p>
           )}
-          {isOpen && <AccordionContent>{children}</AccordionContent>}
+          {isOpen && (
+            <AccordionContent>
+              {children}
+              {hasAnswerFeedback && (
+                <QuestionAnswerFeedbackFields
+                  form={form}
+                  questionIndex={questionIndex}
+                  baseLanguageQuestion={baseLanguageQuestion}
+                />
+              )}
+            </AccordionContent>
+          )}
         </div>
       </AccordionItem>
     </Accordion>
