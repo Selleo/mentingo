@@ -333,7 +333,7 @@ export function DashboardGrid({ widgets, isEditing, onWidgetsChange }: Dashboard
           <DragOverlay adjustScale={false} modifiers={OVERLAY_MODIFIERS}>
             {activeEntry && ActiveIcon && (
               <div
-                className="pointer-events-none max-w-[calc(100vw-2rem)] rotate-[0.4deg] overflow-hidden rounded-lg border border-primary-200 bg-white opacity-95 shadow-xl"
+                className="pointer-events-none max-w-[calc(100vw-2rem)] rotate-[0.4deg] overflow-hidden rounded-mds-card border border-primary-200 bg-mds-bg-surface opacity-95 shadow-xl"
                 style={{
                   width: activeWidgetSize?.width,
                   height: activeWidgetSize?.height,
@@ -341,7 +341,7 @@ export function DashboardGrid({ widgets, isEditing, onWidgetsChange }: Dashboard
                 aria-hidden="true"
               >
                 <div className="flex h-full flex-col">
-                  <div className="flex min-h-14 items-center gap-2 border-b border-neutral-100 px-4 py-2.5">
+                  <div className="flex min-h-14 items-center gap-2 border-b border-mds-border px-mds-24 py-2.5">
                     <DashboardWidgetIcon icon={ActiveIcon} />
                     <span className="body-sm-md min-w-0 truncate text-neutral-950">
                       {t(activeEntry.titleKey)}

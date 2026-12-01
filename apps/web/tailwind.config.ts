@@ -207,9 +207,11 @@ const config = {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      // Same values as the design system's --mds-shadow-drop. The token itself can't be used here
+      // because it carries a spread value, which the CSS drop-shadow() filter does not accept.
       dropShadow: {
-        card: "2px 4px 16px 0px rgba(34, 41, 73, 0.08)",
-        primary: "2px 4px 16px rgba(34, 41, 73, 0.08)",
+        card: "0 3.46px 10.38px rgba(41, 41, 41, 0.1)",
+        primary: "0 3.46px 10.38px rgba(41, 41, 41, 0.1)",
       },
       keyframes: {
         "accordion-down": {

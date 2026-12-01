@@ -99,7 +99,7 @@ function ScenarioComposer({
   return (
     <form
       className={cn(
-        "min-h-0 min-w-0 rounded-xl border border-neutral-200 bg-white p-2 shadow-sm",
+        "min-h-0 min-w-0 rounded-mds-inner border border-mds-border bg-mds-bg-surface p-2",
         compact && "rounded-lg",
       )}
       onSubmit={(event) => {

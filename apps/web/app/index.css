@@ -28,20 +28,22 @@ html {
 
 @layer base {
   :root {
-    --color-black: #121521;
-    --color-white: #fcfcfc;
+    /* Black, white and greys come from the Mentingo design system palette.
+       Each app step points at the nearest --mtg-bg-* primitive. */
+    --color-black: var(--mds-color-text);
+    --color-white: var(--mds-color-bg-surface);
 
-    --neutral-50: #f7f7f7;
-    --neutral-100: #ededed;
-    --neutral-200: #e5e5e5;
-    --neutral-300: #c8c8c8;
-    --neutral-400: #adadad;
-    --neutral-500: #999999;
-    --neutral-600: #888888;
-    --neutral-700: #7b7b7b;
-    --neutral-800: #676767;
-    --neutral-900: #545454;
-    --neutral-950: #363636;
+    --neutral-50: var(--mtg-bg-100);
+    --neutral-100: var(--mtg-bg-200);
+    --neutral-200: var(--mtg-bg-200);
+    --neutral-300: var(--mtg-bg-300);
+    --neutral-400: var(--mtg-bg-500);
+    --neutral-500: var(--mtg-bg-600);
+    --neutral-600: var(--mtg-bg-700);
+    --neutral-700: var(--mtg-bg-700);
+    --neutral-800: var(--mtg-bg-800);
+    --neutral-900: var(--mtg-bg-900);
+    --neutral-950: var(--mtg-bg-1000);
 
     --primary-50: #f2f5fc;
     --primary-100: #e1eaf8;
@@ -246,47 +248,69 @@ html {
 }
 
 @layer components {
-  .h1 {
-    @apply text-4xl font-semibold font-gothic leading-relaxed;
-  }
+  /* App text styles mapped to the Mentingo design system text tokens (sizes follow its breakpoints).
+     The design system H1 is a marketing hero size, so app headings use its H2, H4 and H5 styles. */
+  .h1,
   .h2 {
-    @apply text-[32px] font-semibold font-gothic leading-relaxed;
+    font-family: var(--mds-text-h2-font);
+    font-size: var(--mds-text-h2-size);
+    font-weight: var(--mds-text-h2-weight);
+    line-height: var(--mds-text-h2-line);
+    letter-spacing: var(--mds-text-h2-tracking);
   }
-  .h3 {
-    @apply text-[29px] font-semibold font-gothic leading-relaxed;
-  }
+  .h3,
   .h4 {
-    @apply text-[26px] font-semibold font-gothic leading-relaxed;
+    font-family: var(--mds-text-h4-font);
+    font-size: var(--mds-text-h4-size);
+    font-weight: var(--mds-text-h4-weight);
+    line-height: var(--mds-text-h4-line);
+    letter-spacing: var(--mds-text-h4-tracking);
   }
-  .h5 {
-    @apply text-[23px] font-semibold font-gothic leading-relaxed;
-  }
+  .h5,
   .h6 {
-    @apply text-xl font-semibold font-gothic leading-relaxed;
+    font-family: var(--mds-text-h5-font);
+    font-size: var(--mds-text-h5-size);
+    font-weight: var(--mds-text-h5-weight);
+    line-height: var(--mds-text-h5-line);
+    letter-spacing: var(--mds-text-h5-tracking);
   }
-  .body-lg {
-    @apply text-lg leading-relaxed;
-  }
-  .body-base {
-    @apply text-base leading-relaxed;
-  }
-  .body-sm {
-    @apply text-sm leading-relaxed;
-  }
-  .details {
-    @apply text-xs leading-relaxed;
-  }
+  .body-lg,
   .body-lg-md {
-    @apply text-lg leading-relaxed font-medium;
+    font-family: var(--mds-text-body-lg-font);
+    font-size: var(--mds-text-body-lg-size);
+    font-weight: var(--mds-text-body-weight-regular);
+    line-height: var(--mds-text-body-lg-line);
+    letter-spacing: var(--mds-text-body-lg-tracking);
   }
+  .body-base,
   .body-base-md {
-    @apply text-base leading-relaxed font-medium;
+    font-family: var(--mds-text-body-font);
+    font-size: var(--mds-text-body-size);
+    font-weight: var(--mds-text-body-weight-regular);
+    line-height: var(--mds-text-body-line);
+    letter-spacing: var(--mds-text-body-tracking);
   }
+  .body-sm,
   .body-sm-md {
-    @apply text-sm leading-relaxed font-medium;
+    font-family: var(--mds-text-body-sm-font);
+    font-size: var(--mds-text-body-sm-size);
+    font-weight: var(--mds-text-body-weight-regular);
+    line-height: var(--mds-text-body-sm-line);
+    letter-spacing: var(--mds-text-body-sm-tracking);
   }
+  /* The design system has no 12px text style; details keep 12px with the body font and line height. */
+  .details,
   .details-md {
-    @apply text-xs leading-relaxed font-medium;
+    font-family: var(--mds-text-body-sm-font);
+    font-size: 0.75rem;
+    font-weight: var(--mds-text-body-weight-regular);
+    line-height: var(--mds-text-body-sm-line);
+  }
+  .body-lg-md,
+  .body-base-md,
+  .body-sm-md,
+  .details-md {
+    font-weight: 500;
   }
   .subtle {
     @apply text-sm leading-5;

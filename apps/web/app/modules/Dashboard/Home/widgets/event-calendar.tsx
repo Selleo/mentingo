@@ -71,7 +71,7 @@ function CalendarEventList({
           >
             {showDateIcon && (
               <span
-                className="flex size-11 shrink-0 flex-col overflow-hidden rounded-lg border border-primary-200 bg-white text-center shadow-sm"
+                className="flex size-11 shrink-0 flex-col overflow-hidden rounded-lg border border-primary-200 bg-white text-center"
                 aria-hidden="true"
               >
                 <span className="bg-primary-700 px-1 py-0.5 text-[9px] font-semibold uppercase leading-3 tracking-wide text-white">

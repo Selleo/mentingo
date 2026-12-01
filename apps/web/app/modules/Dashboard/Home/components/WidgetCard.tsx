@@ -59,7 +59,7 @@ export function DashboardWidgetCard({ children, className, testId }: WidgetCardP
     <article
       data-testid={testId}
       className={cn(
-        "flex h-full min-h-0 flex-col overflow-hidden rounded-lg bg-white drop-shadow-card",
+        "flex h-full min-h-0 flex-col overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface",
         className,
       )}
     >
@@ -110,7 +110,7 @@ export function DashboardWidgetHeader({
     : undefined;
 
   return (
-    <header className="flex min-h-14 items-center gap-2 border-b border-neutral-100 px-4 py-2.5">
+    <header className="flex min-h-14 items-center gap-2 border-b border-mds-border px-mds-24 py-2.5">
       {showIcon && (
         <DashboardWidgetIcon
           icon={icon}
@@ -120,7 +120,7 @@ export function DashboardWidgetHeader({
       )}
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-2">
-          <h2 className="body-sm-md min-w-0 truncate text-neutral-950">{title}</h2>
+          <h2 className="body-sm-md min-w-0 truncate font-semibold text-mds-text">{title}</h2>
           {titleBadge}
           {dataScope && scopeLabel && scopeTooltip && (
             <TooltipProvider delayDuration={0}>
@@ -193,7 +193,7 @@ export function DashboardWidgetFooter({ children, className }: DashboardWidgetFo
   return (
     <footer
       className={cn(
-        "details shrink-0 border-t border-neutral-100 px-5 py-3 text-neutral-800 md:px-6",
+        "details shrink-0 border-t border-mds-border px-mds-24 py-3 text-mds-text-body",
         className,
       )}
     >

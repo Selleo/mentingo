@@ -61,6 +61,15 @@ Frontend-specific instructions for `apps/web`. Preserve generated API usage, rou
 - Keep component prop types in the component file they belong to. Use separate `*.types.ts` files for shared/reused domain, API, hook, reducer, or cross-component types, not for a single component's props.
 - For Zustand stores, subscribe with selectors in components, e.g. `useLanguageStore((state) => state.language)`. Avoid `useLanguageStore.getState()` during render because it is not reactive and can miss or over-broaden updates; reserve `getState()` for loaders, event handlers, or non-render code.
 
+## Design System
+
+- The Mentingo design system comes from `@selleo/mentingo-design-system` (installed from GitHub Packages; installing needs a token with `read:packages`). Values and rules: `node_modules/@selleo/mentingo-design-system/ai/guidelines.md` and `specs/`.
+- It is wired in through `app/index.css` (fonts, tokens, theme variables, `.h1`–`.details` text styles), the Tailwind 3 preset in `tailwind.config.ts`, and the shared `Button`. Existing classes (`.h4`, `.body-sm`, `neutral-*`, `rounded-lg`) already resolve to design system tokens.
+- For new UI, use the `mds-` utilities (`text-mds-text`, `border-mds-border`, `rounded-mds-card`, `p-mds-24`) or `var(--mds-*)`; do not add raw hex, px or ms values. `cn` from `app/lib/utils.ts` merges `mds-` classes correctly.
+- Tenant branding wins: never point `--primary-*`, `--brand`, `--contrast` or other brand-coloured classes at fixed design system colours; brand-coloured UI uses the tenant variables set by `app/modules/Theme/ThemeProvider.tsx`.
+- The design system covers the marketing website. App components it lacks (select, tabs, data table, modal, calendar, charts, status colours, dark mode) follow existing `app/components/ui` patterns with design system tokens; do not invent marketing components for them.
+- Do not import `mentingo.css`; its global reset and website component classes are not used in the app.
+
 ## Important Flows
 
 ### API Request Flow
