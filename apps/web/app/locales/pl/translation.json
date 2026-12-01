@@ -4972,6 +4972,32 @@
     "navigation": {
       "previousLesson": "Poprzednia lekcja",
       "nextLesson": "Następna lekcja"
+    },
+    "editMode": {
+      "editContent": "Edytuj treść",
+      "learningMode": "Tryb nauki",
+      "save": "Zapisz",
+      "titleLabel": "Tytuł lekcji",
+      "contentLabel": "Treść lekcji",
+      "loadFailed": "Nie udało się wczytać treści lekcji do edycji.",
+      "insertBlock": "Dodaj blok",
+      "blocks": {
+        "heading1": "Nagłówek 1",
+        "heading2": "Nagłówek 2",
+        "heading3": "Nagłówek 3",
+        "heading4": "Nagłówek 4",
+        "video": "Wideo"
+      },
+      "video": {
+        "title": "Dodaj wideo",
+        "description": "Prześlij plik wideo albo wklej link do YouTube lub Vimeo.",
+        "uploadTab": "Prześlij",
+        "linkTab": "Link",
+        "chooseFile": "Wybierz plik wideo",
+        "linkLabel": "Link do wideo",
+        "insert": "Dodaj wideo",
+        "invalidLink": "Wklej link do YouTube lub Vimeo."
+      }
     }
   },
   "studentCourseView": {

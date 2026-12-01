@@ -4704,6 +4704,32 @@
     "navigation": {
       "previousLesson": "Ankstesnė pamoka",
       "nextLesson": "Kita pamoka"
+    },
+    "editMode": {
+      "editContent": "Redaguoti turinį",
+      "learningMode": "Mokymosi režimas",
+      "save": "Išsaugoti",
+      "titleLabel": "Pamokos pavadinimas",
+      "contentLabel": "Pamokos turinys",
+      "loadFailed": "Nepavyko įkelti pamokos turinio redagavimui.",
+      "insertBlock": "Pridėti bloką",
+      "blocks": {
+        "heading1": "1 antraštė",
+        "heading2": "2 antraštė",
+        "heading3": "3 antraštė",
+        "heading4": "4 antraštė",
+        "video": "Vaizdo įrašas"
+      },
+      "video": {
+        "title": "Pridėti vaizdo įrašą",
+        "description": "Įkelkite vaizdo failą arba įklijuokite „YouTube“ ar „Vimeo“ nuorodą.",
+        "uploadTab": "Įkelti",
+        "linkTab": "Nuoroda",
+        "chooseFile": "Pasirinkti vaizdo failą",
+        "linkLabel": "Vaizdo įrašo nuoroda",
+        "insert": "Pridėti vaizdo įrašą",
+        "invalidLink": "Įklijuokite „YouTube“ arba „Vimeo“ nuorodą."
+      }
     }
   },
   "studentCourseView": {

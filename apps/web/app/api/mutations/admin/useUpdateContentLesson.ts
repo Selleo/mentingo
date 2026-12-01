@@ -5,12 +5,12 @@ import { COURSE_QUERY_KEY } from "~/api/queries/admin/useBetaCourse";
 import { COURSE_STUDENTS_PROGRESS_QUERY_KEY } from "~/api/queries/admin/useCourseStudentsProgress";
 import { RESOURCE_LIBRARY_ASSETS_QUERY_KEY } from "~/api/queries/useResourceLibraryAssets";
 import { queryClient } from "~/api/queryClient";
+import { getTranslatedApiErrorMessage } from "~/api/utils/getTranslatedApiErrorMessage";
 import { useToast } from "~/components/ui/use-toast";
 
 import { ApiClient } from "../../api-client";
 
 import type { BetaUpdateLessonBody } from "../../generated-api";
-import type { AxiosError } from "axios";
 
 type UpdateContentLessonOptions = {
   data: BetaUpdateLessonBody;
@@ -35,6 +35,7 @@ export function useUpdateContentLesson() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: [COURSE_QUERY_KEY] });
       await queryClient.invalidateQueries({ queryKey: ["course"] });
+      await queryClient.invalidateQueries({ queryKey: ["lesson"] });
       queryClient.invalidateQueries({ queryKey: COURSE_STUDENTS_PROGRESS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: RESOURCE_LIBRARY_ASSETS_QUERY_KEY });
 
@@ -42,10 +43,9 @@ export function useUpdateContentLesson() {
         description: t("adminCourseView.curriculum.lesson.toast.contentLessonUpdatedSuccessfully"),
       });
     },
-    onError: (error: AxiosError) => {
-      const apiResponseData = error.response?.data as { message: string; count: number };
+    onError: (error) => {
       toast({
-        description: t(apiResponseData.message, { count: apiResponseData.count }),
+        description: getTranslatedApiErrorMessage(error, t, t("common.toast.somethingWentWrong")),
         variant: "destructive",
       });
     },

@@ -63,6 +63,8 @@ export const LessonContent = ({
   const { isEffectiveStudentExperience, isPreviewMode } = useCourseAccessProvider();
 
   const titleRef = useRef<HTMLHeadingElement>(null);
+  // Refetches re-run the auto-completion effect before `lessonCompleted` updates; request it once.
+  const autoCompletionRequestKeyRef = useRef<string | null>(null);
   const [isPreviousDisabled, setIsPreviousDisabled] = useState(false);
   const [isNextDisabled, setIsNextDisabled] = useState(false);
 
@@ -231,11 +233,16 @@ export const LessonContent = ({
       !shouldUseAudioCoverageCompletion &&
       !lesson.lessonCompleted
     ) {
-      markLessonAsCompleted({
-        lessonId: lesson.id,
-        language,
-        learningStateId: lesson.learningStateId,
-      });
+      const autoCompletionRequestKey = `${lesson.id}:${lesson.learningStateId ?? ""}`;
+
+      if (autoCompletionRequestKeyRef.current !== autoCompletionRequestKey) {
+        autoCompletionRequestKeyRef.current = autoCompletionRequestKey;
+        markLessonAsCompleted({
+          lessonId: lesson.id,
+          language,
+          learningStateId: lesson.learningStateId,
+        });
+      }
     }
 
     if (currentLessonIndex === totalLessons - 1) {

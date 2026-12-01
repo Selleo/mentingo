@@ -78,3 +78,21 @@ export const LEARNING_HANDLES = {
   SCORM_LAUNCH_FAILED_DIALOG: "learning-scorm-launch-failed-dialog",
   SCORM_LAUNCH_RETRY_BUTTON: "learning-scorm-launch-retry-button",
 } as const;
+
+/** Inline content editing on the learner lesson page. */
+export const LESSON_EDIT_MODE_HANDLES = {
+  EDIT_CONTENT_BUTTON: "lesson-edit-mode-edit-content-button",
+  LEARNING_MODE_BUTTON: "lesson-edit-mode-learning-mode-button",
+  SAVE_BUTTON: "lesson-edit-mode-save-button",
+  LANGUAGE_SELECT: "lesson-edit-mode-language-select",
+  TITLE_INPUT: "lesson-edit-mode-title-input",
+  EDITOR: "lesson-edit-mode-editor",
+  INSERTION_LINE: "lesson-edit-mode-insertion-line",
+  INSERT_BLOCK_BUTTON: "lesson-edit-mode-insert-block-button",
+  insertOption: (type: string) => `lesson-edit-mode-insert-option-${type}`,
+  VIDEO_DIALOG: "lesson-edit-mode-video-dialog",
+  VIDEO_FILE_INPUT: "lesson-edit-mode-video-file-input",
+  VIDEO_LINK_TAB: "lesson-edit-mode-video-link-tab",
+  VIDEO_LINK_INPUT: "lesson-edit-mode-video-link-input",
+  VIDEO_LINK_SUBMIT: "lesson-edit-mode-video-link-submit",
+} as const;

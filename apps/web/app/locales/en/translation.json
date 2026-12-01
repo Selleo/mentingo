@@ -4703,6 +4703,32 @@
     "navigation": {
       "previousLesson": "Previous lesson",
       "nextLesson": "Next lesson"
+    },
+    "editMode": {
+      "editContent": "Edit content",
+      "learningMode": "Learning mode",
+      "save": "Save",
+      "titleLabel": "Lesson title",
+      "contentLabel": "Lesson content",
+      "loadFailed": "Couldn't load the lesson content for editing.",
+      "insertBlock": "Add block",
+      "blocks": {
+        "heading1": "Heading 1",
+        "heading2": "Heading 2",
+        "heading3": "Heading 3",
+        "heading4": "Heading 4",
+        "video": "Video"
+      },
+      "video": {
+        "title": "Add video",
+        "description": "Upload a video file or paste a YouTube or Vimeo link.",
+        "uploadTab": "Upload",
+        "linkTab": "Link",
+        "chooseFile": "Choose video file",
+        "linkLabel": "Video link",
+        "insert": "Add video",
+        "invalidLink": "Paste a YouTube or Vimeo link."
+      }
     }
   },
   "studentCourseView": {

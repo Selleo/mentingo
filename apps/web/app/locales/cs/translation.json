@@ -4709,6 +4709,32 @@
     "navigation": {
       "previousLesson": "Předchozí lekce",
       "nextLesson": "Další lekce"
+    },
+    "editMode": {
+      "editContent": "Upravit obsah",
+      "learningMode": "Režim učení",
+      "save": "Uložit",
+      "titleLabel": "Název lekce",
+      "contentLabel": "Obsah lekce",
+      "loadFailed": "Obsah lekce se nepodařilo načíst k úpravám.",
+      "insertBlock": "Přidat blok",
+      "blocks": {
+        "heading1": "Nadpis 1",
+        "heading2": "Nadpis 2",
+        "heading3": "Nadpis 3",
+        "heading4": "Nadpis 4",
+        "video": "Video"
+      },
+      "video": {
+        "title": "Přidat video",
+        "description": "Nahrajte videosoubor nebo vložte odkaz na YouTube či Vimeo.",
+        "uploadTab": "Nahrát",
+        "linkTab": "Odkaz",
+        "chooseFile": "Vybrat videosoubor",
+        "linkLabel": "Odkaz na video",
+        "insert": "Přidat video",
+        "invalidLink": "Vložte odkaz na YouTube nebo Vimeo."
+      }
     }
   },
   "studentCourseView": {

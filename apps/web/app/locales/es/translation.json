@@ -4647,6 +4647,32 @@
     "navigation": {
       "previousLesson": "Lección anterior",
       "nextLesson": "Siguiente lección"
+    },
+    "editMode": {
+      "editContent": "Editar contenido",
+      "learningMode": "Modo de aprendizaje",
+      "save": "Guardar",
+      "titleLabel": "Título de la lección",
+      "contentLabel": "Contenido de la lección",
+      "loadFailed": "No se pudo cargar el contenido de la lección para editarlo.",
+      "insertBlock": "Añadir bloque",
+      "blocks": {
+        "heading1": "Encabezado 1",
+        "heading2": "Encabezado 2",
+        "heading3": "Encabezado 3",
+        "heading4": "Encabezado 4",
+        "video": "Vídeo"
+      },
+      "video": {
+        "title": "Añadir vídeo",
+        "description": "Sube un archivo de vídeo o pega un enlace de YouTube o Vimeo.",
+        "uploadTab": "Subir",
+        "linkTab": "Enlace",
+        "chooseFile": "Elegir archivo de vídeo",
+        "linkLabel": "Enlace del vídeo",
+        "insert": "Añadir vídeo",
+        "invalidLink": "Pega un enlace de YouTube o Vimeo."
+      }
     }
   },
   "studentCourseView": {

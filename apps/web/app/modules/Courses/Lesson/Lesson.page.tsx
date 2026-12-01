@@ -19,6 +19,7 @@ import {
 } from "~/modules/Courses/context/CourseAccessProvider";
 import { LearningModeBanner } from "~/modules/Courses/Lesson/LearningModeBanner";
 import { LessonContent } from "~/modules/Courses/Lesson/LessonContent";
+import { LessonMainPanel } from "~/modules/Courses/Lesson/LessonEditMode/LessonMainPanel";
 import { LessonSidebar } from "~/modules/Courses/Lesson/LessonSidebar";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { setPageTitle } from "~/utils/setPageTitle";
@@ -249,27 +250,27 @@ export default function LessonPage() {
         <div className="flex w-full max-w-full flex-col gap-6">
           <div className="flex w-full max-w-full flex-col gap-6 lg:grid lg:grid-cols-[1fr_480px] lg:items-start">
             <div className="flex w-full min-w-0 flex-col divide-y rounded-lg bg-white">
-              <div className="flex items-center px-6 py-4 sm:p-6 sm:px-10 3xl:px-8">
-                <p className="h6 text-neutral-950">
-                  <span className="text-neutral-800">
-                    {t("studentLessonView.other.chapter")} {currentChapter?.displayOrder}:
-                  </span>{" "}
-                  {currentChapter?.title}
-                </p>
-              </div>
-              <LessonContent
-                showPreviewNotice
-                focusTitleOnMount={focusedLessonId !== lessonId}
-                onTitleFocused={() => setFocusedLessonId(lessonId)}
-                key={`${lesson.id}:${lesson.learningStateId ?? "current"}`}
-                lesson={lesson}
+              <LessonMainPanel
+                key={lesson.id}
                 course={course}
-                handlePrevious={() => handlePrevLesson(lessonId, course.chapters)}
-                handleNext={() => handleNextLesson(lessonId, course.chapters)}
-                isFirstLesson={isFirst}
-                isLastLesson={isLast}
-                lessonLoading={lessonLoading}
-              />
+                lesson={lesson}
+                chapterNumber={currentChapter?.displayOrder}
+                chapterTitle={currentChapter?.title}
+              >
+                <LessonContent
+                  showPreviewNotice
+                  focusTitleOnMount={focusedLessonId !== lessonId}
+                  onTitleFocused={() => setFocusedLessonId(lessonId)}
+                  key={`${lesson.id}:${lesson.learningStateId ?? "current"}`}
+                  lesson={lesson}
+                  course={course}
+                  handlePrevious={() => handlePrevLesson(lessonId, course.chapters)}
+                  handleNext={() => handleNextLesson(lessonId, course.chapters)}
+                  isFirstLesson={isFirst}
+                  isLastLesson={isLast}
+                  lessonLoading={lessonLoading}
+                />
+              </LessonMainPanel>
             </div>
             <LessonSidebar course={course} lessonId={lessonId} />
           </div>

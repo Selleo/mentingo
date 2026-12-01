@@ -3,23 +3,15 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useInitializeLessonContext } from "~/api/mutations/admin/useInitializeLessonContext";
-import { useInitVideoUpload } from "~/api/mutations/admin/useInitVideoUpload";
 import { FormTextField } from "~/components/Form/FormTextField";
 import { Icon } from "~/components/Icon";
 import { ContentEditor } from "~/components/RichText/Editor";
 import { Button } from "~/components/ui/button";
 import { Form, FormControl, FormField, FormItem } from "~/components/ui/form";
 import { Label } from "~/components/ui/label";
-import { useToast } from "~/components/ui/use-toast";
 import { useLeaveModal } from "~/context/LeaveModalContext";
-import {
-  buildRichTextFileUploadHandler,
-  RICH_TEXT_LESSON_ACCEPTED_FILE_TYPES,
-} from "~/hooks/buildRichTextFileUploadHandler";
-import { useEntityResourceUpload } from "~/hooks/useEntityResourceUpload";
-import { useRichTextUploadQueue } from "~/hooks/useRichTextUploadQueue";
-import { useTusVideoUpload } from "~/hooks/useTusVideoUpload";
-import { useUploadDisplayModeDialog } from "~/hooks/useUploadDisplayModeDialog";
+import { RICH_TEXT_LESSON_ACCEPTED_FILE_TYPES } from "~/hooks/buildRichTextFileUploadHandler";
+import { useLessonContentUpload } from "~/hooks/useLessonContentUpload";
 import DeleteConfirmationModal from "~/modules/Admin/components/DeleteConfirmationModal";
 import LeaveConfirmationModal from "~/modules/Admin/components/LeaveConfirmationModal";
 import { MissingTranslationsAlert } from "~/modules/Admin/EditCourse/components/MissingTranslationsAlert";
@@ -63,7 +55,6 @@ const ContentLessonForm = ({
     contextId,
   });
   const { t } = useTranslation();
-  const { toast } = useToast();
   const { isLeaveModalOpen, closeLeaveModal, setIsCurrectFormDirty, setIsLeavingContent } =
     useLeaveModal();
 
@@ -71,11 +62,11 @@ const ContentLessonForm = ({
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const { mutateAsync: initVideoUpload } = useInitVideoUpload();
-  const { uploadResource } = useEntityResourceUpload();
-  const { askForDisplayMode, dialog: uploadDisplayModeDialog } = useUploadDisplayModeDialog();
-  const { getSessionForFile, uploadVideo } = useTusVideoUpload();
-  const { enqueue, setStatus, setProgress, attachUploadId, remove } = useRichTextUploadQueue();
+  const { handleFileUpload, uploadDisplayModeDialog } = useLessonContentUpload({
+    lessonId: lessonToEdit?.id,
+    contextId,
+    language,
+  });
 
   const onCloseModal = () => {
     setIsModalOpen(false);
@@ -84,53 +75,6 @@ const ContentLessonForm = ({
   const onClickDelete = () => {
     setIsModalOpen(true);
   };
-
-  const handleFileUpload = buildRichTextFileUploadHandler({
-    entityType: ENTITY_TYPES.LESSON,
-    getVideoSessionForFile: (file, visibility) =>
-      getSessionForFile({
-        file,
-        init: () =>
-          initVideoUpload({
-            filename: file.name,
-            sizeBytes: file.size,
-            mimeType: file.type,
-            title: file.name,
-            resource: "lesson-content",
-            contextId,
-            entityId: lessonToEdit?.id,
-            entityType: ENTITY_TYPES.LESSON,
-            linkToEntity: false,
-            visibility,
-          }),
-      }),
-    uploadVideo,
-    uploadResourceFile: (file, visibility) =>
-      uploadResource({
-        file,
-        entityType: ENTITY_TYPES.LESSON,
-        entityId: lessonToEdit?.id,
-        contextId,
-        language,
-        visibility,
-      }),
-    askForDisplayMode,
-    onVideoUploadError: () => {
-      toast({
-        description: t("uploadFile.toast.videoFailed"),
-        variant: "destructive",
-      });
-    },
-    fallbackUploadErrorMessage: t("uploadFile.toast.videoFailed"),
-    uploadQueue: {
-      enqueue,
-      setStatus,
-      setProgress,
-      attachUploadId,
-      remove,
-    },
-    onValidationError: (message) => toast({ description: message, variant: "destructive" }),
-  });
 
   const missingTranslations =
     lessonToEdit && !lessonToEdit.title.trim() && !lessonToEdit.description.trim();

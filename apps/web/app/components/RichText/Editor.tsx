@@ -7,7 +7,7 @@ import {
 } from "@repo/shared";
 import { EditorContent, useEditor, type Editor as TiptapEditor } from "@tiptap/react";
 import { Lock, Unlock } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useRichTextContentPolicy } from "~/components/RichText/contentPolicyContext";
@@ -70,6 +70,10 @@ type EditorProps = {
   assetLibrary?: AssetLibraryConfig;
   variant?: RichTextEditorVariant;
   compactToolbar?: boolean;
+  /** Hides the formatting toolbar while keeping the content editable (inline editing). */
+  hideToolbar?: boolean;
+  /** Renders extra UI inside the editor frame, e.g. block insertion controls. */
+  renderOverlay?: (editor: TiptapEditor) => ReactNode;
 };
 
 const EMPTY_EDITOR_MIN_HEIGHT_CLASS = "min-h-[240px]";
@@ -104,6 +108,8 @@ const Editor = ({
   assetLibrary,
   variant = RICH_TEXT_EDITOR_VARIANT.CONTENT,
   compactToolbar = false,
+  hideToolbar = false,
+  renderOverlay,
 }: EditorProps) => {
   const { t } = useTranslation();
   const mediaPolicy = useRichTextContentPolicy();
@@ -279,7 +285,7 @@ const Editor = ({
         parentClassName,
       )}
     >
-      {editable && (
+      {editable && !hideToolbar && (
         <EditorToolbar
           editor={editor}
           acceptedFileTypes={acceptedFileTypes}
@@ -296,6 +302,7 @@ const Editor = ({
         placeholder={placeholder}
         className={editorClasses}
       />
+      {renderOverlay?.(editor)}
       <Dialog open={Boolean(pendingDrop)} onOpenChange={(open) => !open && setPendingDrop(null)}>
         <DialogContent>
           <DialogHeader>

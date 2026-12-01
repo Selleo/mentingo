@@ -4702,6 +4702,32 @@
     "navigation": {
       "previousLesson": "Vorherige Lektion",
       "nextLesson": "Nächste Lektion"
+    },
+    "editMode": {
+      "editContent": "Inhalt bearbeiten",
+      "learningMode": "Lernmodus",
+      "save": "Speichern",
+      "titleLabel": "Lektionstitel",
+      "contentLabel": "Lektionsinhalt",
+      "loadFailed": "Der Lektionsinhalt konnte nicht zum Bearbeiten geladen werden.",
+      "insertBlock": "Block hinzufügen",
+      "blocks": {
+        "heading1": "Überschrift 1",
+        "heading2": "Überschrift 2",
+        "heading3": "Überschrift 3",
+        "heading4": "Überschrift 4",
+        "video": "Video"
+      },
+      "video": {
+        "title": "Video hinzufügen",
+        "description": "Lade eine Videodatei hoch oder füge einen YouTube- oder Vimeo-Link ein.",
+        "uploadTab": "Hochladen",
+        "linkTab": "Link",
+        "chooseFile": "Videodatei auswählen",
+        "linkLabel": "Video-Link",
+        "insert": "Video hinzufügen",
+        "invalidLink": "Füge einen YouTube- oder Vimeo-Link ein."
+      }
     }
   },
   "studentCourseView": {
