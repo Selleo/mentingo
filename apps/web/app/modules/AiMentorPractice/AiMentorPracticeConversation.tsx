@@ -225,7 +225,7 @@ export function AiMentorPracticeConversation({
             data-testid={AI_MENTOR_PRACTICE_HANDLES.CONVERSATION}
             aria-label={t("aiMentorPractice.conversationTitle")}
             className={cn(
-              "flex min-h-40 w-full flex-1 flex-col overflow-y-auto rounded-2xl border border-neutral-200 bg-white shadow-[0_16px_40px_-28px_rgba(15,23,42,0.45)]",
+              "flex min-h-40 w-full flex-1 flex-col overflow-y-auto rounded-2xl border border-neutral-200 bg-white shadow-mds-drop",
               isCompactConversation && "sm:max-h-[32rem]",
             )}
           >

@@ -87,7 +87,6 @@ export function LiveTrainingParticipantTile({
         {
           "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-200":
             Boolean(onClick),
-          "shadow-[0_0_28px_rgba(16,185,129,0.28)]": isSpeaking && !isFullscreen,
           "size-full": variant === "grid",
           "aspect-[16/10] min-h-[9.5rem] w-full": isRail,
           "size-full min-h-[22rem]": isStage,
@@ -203,7 +202,7 @@ export function LiveTrainingParticipantTile({
       </div>
 
       {isSpeaking && !isFullscreen && (
-        <div className="pointer-events-none absolute inset-0 z-40 rounded-md border-2 border-emerald-400 shadow-[inset_0_0_0_1px_rgba(52,211,153,0.35)]" />
+        <div className="pointer-events-none absolute inset-0 z-40 rounded-md border-2 border-emerald-400" />
       )}
     </motion.div>
   );

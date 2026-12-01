@@ -207,6 +207,16 @@ const config = {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      // The design system has only three shadows; overlap (upward, under a hero) and beautiful
+      // (marketing highlight cards) don't fit app UI, so the whole Tailwind scale uses the drop shadow.
+      boxShadow: {
+        sm: "var(--mds-shadow-drop)",
+        DEFAULT: "var(--mds-shadow-drop)",
+        md: "var(--mds-shadow-drop)",
+        lg: "var(--mds-shadow-drop)",
+        xl: "var(--mds-shadow-drop)",
+        "2xl": "var(--mds-shadow-drop)",
+      },
       // Same values as the design system's --mds-shadow-drop. The token itself can't be used here
       // because it carries a spread value, which the CSS drop-shadow() filter does not accept.
       dropShadow: {

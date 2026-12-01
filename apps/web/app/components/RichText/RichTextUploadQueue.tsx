@@ -155,7 +155,7 @@ export const RichTextUploadQueue = ({
               <article
                 key={id}
                 data-testid={RICH_TEXT_HANDLES.uploadQueueItem(fileName)}
-                className="rounded-xl border border-neutral-200 bg-white px-3.5 py-3 shadow-[0_2px_10px_-8px_rgba(15,23,42,0.5)]"
+                className="rounded-xl border border-neutral-200 bg-white px-3.5 py-3 shadow-mds-drop"
               >
                 <div className="flex items-start gap-3">
                   <div className="min-w-0 flex-1">
