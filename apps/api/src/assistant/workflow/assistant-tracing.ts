@@ -1,6 +1,11 @@
 import { createHash } from "node:crypto";
 
-import { propagateAttributes, startActiveObservation, startObservation } from "@langfuse/tracing";
+import {
+  propagateAttributes,
+  startActiveObservation,
+  startObservation,
+  updateActiveObservation,
+} from "@langfuse/tracing";
 
 import type { AssistantWorkflowInput } from "./assistant-workflow.types";
 
@@ -16,7 +21,6 @@ export function assistantTraceParent(input: AssistantWorkflowInput) {
 function attributes(input: AssistantWorkflowInput) {
   return {
     asBaggage: true,
-    userId: input.userId,
     sessionId: input.threadId,
     metadata: { tenantId: input.tenantId, assistantRunId: input.runId },
   };
@@ -47,4 +51,11 @@ export function withAssistantTrace<T>(
       parentSpanContext: assistantTraceParent(input),
     },
   );
+}
+
+export function traceAssistantPersonRefs(refs: string[]) {
+  if (refs.length)
+    updateActiveObservation({
+      metadata: { personRefs: refs.filter((ref) => /^@person_[1-9][0-9]*$/.test(ref)) },
+    });
 }

@@ -5,7 +5,7 @@ import { FatalError, getWritable } from "workflow";
 
 import { AssistantModel } from "./assistant-model";
 import { isAcceptedAssistantOutcome } from "./assistant-outcome";
-import { withAssistantTrace } from "./assistant-tracing";
+import { traceAssistantPersonRefs, withAssistantTrace } from "./assistant-tracing";
 import { getAssistantExecution } from "./assistant-workflow.bridge";
 
 import type { AssistantOutcome } from "./assistant-outcome.types";
@@ -131,9 +131,11 @@ export async function assistantWorkflow(input: AssistantWorkflowInput) {
 
 async function loadContext(input: AssistantWorkflowInput) {
   "use step";
-  return withAssistantTrace(input, "core-assistant.context", () =>
-    getAssistantExecution().loadContext(input),
-  );
+  return withAssistantTrace(input, "core-assistant.context", async () => {
+    const context = await getAssistantExecution().loadContext(input);
+    traceAssistantPersonRefs(context.personRefs ?? []);
+    return context;
+  });
 }
 
 async function executeTool(

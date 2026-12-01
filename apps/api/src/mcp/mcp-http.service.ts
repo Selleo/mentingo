@@ -3408,6 +3408,7 @@ export class McpHttpService {
         searchOnly: learnerSearch || binding.scopes.includes(MCP_SCOPES.SEARCH),
         studentOnly: learnerSearch,
         includeLearnerLessons: learnerLessons,
+        excludePeople: "native" in actor,
       },
     );
 

@@ -94,6 +94,10 @@ export function registerMcpSearchTools(
             learnerOnly: true,
             ...(context.includeLearnerLessons ? { includeLearnerLessons: true } : {}),
           });
+        } else if (context.excludePeople) {
+          result = await searchService.search(searchQuery, language, user, mode, {
+            excludePeople: true,
+          });
         } else if (mode) {
           result = await searchService.search(searchQuery, language, user, mode);
         } else {

@@ -5,7 +5,6 @@ import type {
   AssistantCreatorDomain,
   AssistantRunActivity,
   AssistantMessageRole,
-  AssistantRunStatus,
 } from "@repo/shared";
 import type { McpNativeFeatureCapabilities } from "src/mcp/mcp.types";
 
@@ -29,14 +28,7 @@ export type AssistantSource = { title: string; url: string };
 export type AssistantWorkflowContext = {
   instructions: string;
   creatorDomains?: AssistantCreatorDomain[];
-  run: {
-    id: string;
-    userId: string;
-    threadId: string;
-    language: string;
-    origin: string;
-    status: AssistantRunStatus;
-  };
+  personRefs?: string[];
   messages: Array<{ role: AssistantMessageRole; content: string }>;
   capabilities: McpNativeFeatureCapabilities;
   tools: Array<{ name: string; description: string; inputSchema: Record<string, unknown> }>;

@@ -15,9 +15,11 @@ import { assistantProductTutorialSearchSchema } from "./schemas/assistant-produc
 import type { AssistantCreatorAccessService } from "./assistant-creator-access.service";
 import type { AssistantRealtimeService } from "./assistant-realtime.service";
 import type { AssistantRepository } from "./assistant.repository";
+import type { AiPersonReferencesService } from "src/ai/person-references/ai-person-references.service";
 import type { AiRuntimeService } from "src/ai/services/ai-runtime.service";
 import type { PromptService } from "src/ai/services/prompt.service";
 import type { McpHttpService } from "src/mcp/mcp-http.service";
+import type { PermissionsService } from "src/permissions/permissions.service";
 import type { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 describe("AssistantExecutionService", () => {
@@ -90,6 +92,10 @@ describe("AssistantExecutionService", () => {
       promptService as unknown as PromptService,
       assistantRealtimeService as unknown as AssistantRealtimeService,
       creatorAccess as unknown as AssistantCreatorAccessService,
+      { validateText: jest.fn(), resolve: jest.fn() } as unknown as AiPersonReferencesService,
+      {
+        getUserAccess: jest.fn().mockResolvedValue({ permissions: [] }),
+      } as unknown as PermissionsService,
     );
   });
 
@@ -212,7 +218,7 @@ describe("AssistantExecutionService", () => {
 
   it("loads authorized context normally while the tenant remains active", async () => {
     await expect(service.loadContext(identity)).resolves.toMatchObject({
-      run,
+      personRefs: [],
       messages: [],
       tools: [],
       creatorDomains: [],
@@ -238,7 +244,8 @@ describe("AssistantExecutionService", () => {
       { name: "global_search", description: "Tenant search", inputSchema: schema },
     ]);
     const context = await service.loadContext(identity);
-    expect(context.instructions).toBe("Managed coreAssistantPrompt");
+    expect(context.instructions).toContain("Managed coreAssistantPrompt");
+    expect(context.instructions).toContain("@person_N");
     expect(promptService.loadPrompt).toHaveBeenCalledWith("coreAssistantPrompt", {
       interfaceLanguage: "en",
       moduleCapabilities: JSON.stringify(capabilities),
@@ -254,7 +261,11 @@ describe("AssistantExecutionService", () => {
         description: "Managed coreAssistantTutorialReadTool",
         inputSchema: schema,
       },
-      { name: "global_search", description: "Tenant search", inputSchema: schema },
+      {
+        name: "global_search",
+        description: expect.stringContaining("learning content"),
+        inputSchema: schema,
+      },
     ]);
     promptService.loadPrompt.mockClear();
     mcpHttpService.listNativeReadTools.mockResolvedValue([]);

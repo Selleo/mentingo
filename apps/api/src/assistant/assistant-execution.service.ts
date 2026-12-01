@@ -9,6 +9,10 @@ import {
   type AssistantRunActivity,
 } from "@repo/shared";
 
+import {
+  AiPersonReferencesService,
+  personTokens,
+} from "src/ai/person-references/ai-person-references.service";
 import { AiRuntimeService } from "src/ai/services/ai-runtime.service";
 import { PromptService } from "src/ai/services/prompt.service";
 import { TenantBoundLanguageModel } from "src/ai/utils/tenant-bound-language-model";
@@ -16,6 +20,7 @@ import { isTenantAccessActive } from "src/common/utils/tenantAccess";
 import { McpHttpService } from "src/mcp/mcp-http.service";
 import { isMcpNativeFeatureCapabilities } from "src/mcp/mcp-native-read.types";
 import { MCP_HELPDESK_TOOL_NAMES } from "src/mcp/mcp-self-onboarding.constants";
+import { PermissionsService } from "src/permissions/permissions.service";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { AssistantCreatorAccessService } from "./assistant-creator-access.service";
@@ -25,6 +30,12 @@ import {
   selectAssistantSources,
   hasAssistantReadableContent,
 } from "./assistant-links";
+import {
+  isSelectedPersonTool,
+  projectAssistantResult,
+  scopedAssistantTool,
+  selectedPersonArgument,
+} from "./assistant-person-tools";
 import { getAssistantReadActivity } from "./assistant-progress";
 import { AssistantRealtimeService } from "./assistant-realtime.service";
 import { AssistantRepository } from "./assistant.repository";
@@ -45,6 +56,8 @@ export class AssistantExecutionService {
     private readonly promptService: PromptService,
     private readonly assistantRealtimeService: AssistantRealtimeService,
     private readonly creatorAccess: AssistantCreatorAccessService,
+    private readonly people: AiPersonReferencesService,
+    private readonly permissions: PermissionsService,
   ) {}
 
   /** Broadcasts only checkpoints that the committed update actually wrote. */
@@ -115,7 +128,7 @@ export class AssistantExecutionService {
           moduleCapabilities: JSON.stringify(capabilities),
         }),
         Promise.all(
-          tools.map(async (definition) => {
+          tools.flatMap(scopedAssistantTool).map(async (definition) => {
             if (definition.name === MCP_HELPDESK_TOOL_NAMES.SEARCH)
               return {
                 ...definition,
@@ -137,16 +150,44 @@ export class AssistantExecutionService {
           }),
         ),
       ]);
+      const messages = history.map((message) => ({ role: message.role, content: message.text }));
+      const mentioned = [...new Set(messages.flatMap((message) => personTokens(message.content)))];
+      if (mentioned.length) {
+        const actor = await this.personActor(input, run.userId);
+        for (const ref of mentioned)
+          await this.people.resolve(actor, "assistant", run.threadId, ref);
+      }
       return {
-        run,
-        sources: run.sources,
+        personRefs: mentioned,
         capabilities,
-        instructions,
-        messages: history.map((message) => ({ role: message.role, content: message.text })),
+        instructions: [
+          instructions,
+          "Only a person explicitly selected in this conversation may be referenced. Keep their exact @person_N token in tool arguments, replies and creator handoffs. Ask the user to select a person when missing. Do not look up, resolve or invent names, emails, logins or account IDs.",
+        ].join("\n\n"),
+        messages,
         tools: assistantTools,
         creatorDomains,
       };
     });
+  }
+
+  private async personActor(input: Pick<AssistantRunIdentity, "tenantId">, userId: string) {
+    const { permissions } = await this.permissions.getUserAccess(userId);
+    return { tenantId: input.tenantId, userId, permissions };
+  }
+
+  private async validReferences(
+    run: Awaited<ReturnType<AssistantRepository["getRun"]>>,
+    text: string,
+  ) {
+    if (!personTokens(text).length) return true;
+    const actor = await this.personActor(run, run.userId);
+    try {
+      await this.people.validateText(actor, "assistant", run.threadId, text);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   async getModel(input: AssistantRunIdentity): Promise<LanguageModelV4> {
@@ -163,17 +204,28 @@ export class AssistantExecutionService {
   async executeTool(input: AssistantRunIdentity, name: string, args: Record<string, unknown>) {
     return this.tenantDbRunnerService.runWithTenant(input.tenantId, async () => {
       const run = await this.requireActive(input);
-      const result = await this.mcpHttpService.executeNativeReadTool(
+      if (name === "list_users") throw new ForbiddenException("aiPerson.referenceUnavailable");
+      let nativeArgs = args;
+      let personRef: string | undefined;
+      if (isSelectedPersonTool(name)) {
+        personRef = selectedPersonArgument(args);
+        const actor = await this.personActor(input, run.userId);
+        nativeArgs = {
+          userId: await this.people.resolve(actor, "assistant", run.threadId, personRef),
+        };
+      }
+      const raw = await this.mcpHttpService.executeNativeReadTool(
         run.userId,
         input.tenantId,
         run.origin,
         name,
-        args,
+        nativeArgs,
         async () => {
           const activity = getAssistantReadActivity(name);
           if (activity) await this.setActivity(input, activity);
         },
       );
+      const result = projectAssistantResult(name, raw, personRef);
       if (!result.isError) {
         const sources = collectAssistantSources(result.structuredContent, run.origin, name);
         const latest = await this.assistantRepository.getRun(input);
@@ -209,6 +261,13 @@ export class AssistantExecutionService {
     outcome: AssistantOutcome,
     run: Awaited<ReturnType<AssistantRepository["getRun"]>>,
   ) {
+    if (!(await this.validReferences(run, [outcome.text, outcome.creatorAction?.brief].join(" "))))
+      return {
+        accepted: false as const,
+        code: ASSISTANT_OUTCOME_VALIDATION_CODES.PERSON_UNAVAILABLE,
+        feedback:
+          "Ask the user to select the person. Use only a reference already selected in this conversation.",
+      };
     if (
       outcome.creatorAction &&
       !(await this.creatorAccess.available(run.userId)).includes(outcome.creatorAction.domain)
@@ -230,7 +289,11 @@ export class AssistantExecutionService {
   ) {
     return this.tenantDbRunnerService.runWithTenant(input.tenantId, async () => {
       const run = await this.requireActive(input);
-      if (!validateAssistantOutcome({ kind, text, requiresReadableContent }, run).accepted) return;
+      if (
+        !validateAssistantOutcome({ kind, text, requiresReadableContent }, run).accepted ||
+        !(await this.validReferences(run, text))
+      )
+        return;
       const grounded = groundAssistantText(text, run.sources);
       await this.updateRun(input, {
         status: ASSISTANT_RUN_STATUSES.RUNNING,
