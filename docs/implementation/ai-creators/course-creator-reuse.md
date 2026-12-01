@@ -45,3 +45,9 @@ Rozróżniamy trzy rodzaje stanu. Checkpoint pozwala wznowić zadanie. Zapisany 
 3. Dodać wspólne wersjonowanie oraz uporządkowany strumień zdarzeń w miejscach, gdzie zachowanie jest wspólne. W Lumie użyć tego samego mechanizmu powrotu do propozycji po przerwie.
 4. Przy Kompetencjach wydzielić z Kursów kontrakt źródeł, zgodę na publiczny research i pochodzenie cytatu. Dodać osobne przetwarzanie arkuszy oraz dopasowanie katalogu. Zmierzyć trafność i koszt na przykładach organizacji.
 5. Utrzymać dotychczasowe operacje Kursów, w tym odczyt sesji, typy operacji, automatyczny lub ręczny przebieg autorstwa i potwierdzanie zastosowania. Przed przeniesieniem kodu sprawdzić wprost regresje po wznowieniu, kolejność zdarzeń i możliwość kontynuacji wcześniej zapisanych sesji.
+
+## Kod na gałęzi demonstracyjnej
+
+W Lumie `core/authoring/graph_nodes.py` zawiera `question_node`. Importują go graf Kursów oraz grafy Kompetencji i Automatyzacji. Usuwa stare metadane pytania i zapisuje pochodzenie aktualnego pytania. W `services/creators/graph.py` funkcje `competency_graph` i `automation_graph` składają osobne grafy. Oba korzystają z jednego mechanizmu generowania, odczytu katalogu i strumieniowania zmian prywatnego szkicu. Graf Kompetencji dodaje krok researchu. Kursy zachowują własne zadania lekcji i mediów oraz kontrakt istniejących sesji.
+
+W Core Web moduł `LiveCreators` obsługuje wspólny stan sesji, zaznaczenie zmian, podgląd wpływu, kursor i odzyskiwanie szkicu. Adaptery `competencyDraft.ts` i `automationDraft.ts` przekazują stan szkicu do zwykłych komponentów domenowych. Zmiana edytora grafu lub tabeli Kompetencji jest dzięki temu widoczna również w trybie tworzenia z AI.
