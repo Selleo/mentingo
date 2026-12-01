@@ -101,11 +101,7 @@ export const CourseMetadataFields = <TFormValues extends CourseMetadataFormValue
               <FormControl>
                 <Select onValueChange={field.onChange} value={field.value}>
                   <FormControl>
-                    <SelectTrigger
-                      data-testid={testIds?.categorySelect}
-                      id="categoryId"
-                      className="data-[placeholder]:body-base rounded-lg border border-neutral-300 focus:border-primary-800 focus:ring-primary-800"
-                    >
+                    <SelectTrigger data-testid={testIds?.categorySelect} id="categoryId">
                       <SelectValue
                         placeholder={t("adminCourseView.settings.placeholder.category")}
                       />

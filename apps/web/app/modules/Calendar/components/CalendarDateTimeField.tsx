@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "~/components/ui/button";
 import { Calendar } from "~/components/ui/calendar";
+import { designSystemFieldClassName } from "~/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
 import { cn } from "~/lib/utils";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
@@ -75,7 +76,8 @@ export function CalendarDateTimeField({
               data-testid={dateButtonTestId}
               aria-label={label}
               className={cn(
-                "h-[42px] w-full justify-start gap-2 rounded-lg border-neutral-300 bg-white font-normal shadow-none",
+                designSystemFieldClassName,
+                "h-auto w-full justify-start gap-2 font-sans font-normal normal-case tracking-normal hover:opacity-100",
                 {
                   "text-neutral-950": selectedDate,
                   "text-neutral-500": !selectedDate,

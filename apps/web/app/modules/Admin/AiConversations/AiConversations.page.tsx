@@ -255,7 +255,7 @@ export default function AiConversationsPage() {
               >
                 <SelectTrigger
                   aria-label={t("aiConversations.pageSize")}
-                  className="h-8 w-[68px] shrink-0"
+                  className="h-8 px-3 py-0 text-sm w-[68px] shrink-0"
                 >
                   <SelectValue />
                 </SelectTrigger>

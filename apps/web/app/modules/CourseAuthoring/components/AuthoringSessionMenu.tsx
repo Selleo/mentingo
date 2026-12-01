@@ -108,7 +108,7 @@ export const AuthoringSessionMenu = ({
               type="button"
               size="sm"
               variant="outline"
-              className="h-7 gap-1.5 rounded-lg px-2 text-xs aria-disabled:pointer-events-none aria-disabled:opacity-50"
+              className="h-7 gap-1.5 px-2 text-xs aria-disabled:pointer-events-none aria-disabled:opacity-50"
               data-testid={COURSE_AUTHORING_HANDLES.NEW_CHAT_BUTTON}
               aria-disabled={creating}
               onClick={() => {

@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import { Icon } from "~/components/Icon";
 import { Button } from "~/components/ui/button";
 import { Calendar } from "~/components/ui/calendar";
-import { Input } from "~/components/ui/input";
+import { designSystemFieldClassName, Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
 import {
@@ -124,7 +124,8 @@ export function CertificateValidityInput({
                 variant="outline"
                 disabled={disabled}
                 className={cn(
-                  "h-[42px] w-full justify-start gap-3 rounded-lg border-neutral-300 bg-white px-3 py-2 font-normal shadow-none hover:border-neutral-300",
+                  designSystemFieldClassName,
+                  "h-auto w-full justify-start gap-3 font-sans font-normal normal-case tracking-normal hover:opacity-100",
                   isSelectedValidityDateValid
                     ? "text-neutral-900 hover:text-neutral-900"
                     : "text-neutral-500 hover:text-neutral-500",

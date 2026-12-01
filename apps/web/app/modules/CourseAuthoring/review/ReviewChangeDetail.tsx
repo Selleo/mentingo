@@ -300,11 +300,7 @@ const CourseBody = ({ node, courseTitle }: { node: ReviewCourseNode; courseTitle
                   <Label className="body-base-md text-neutral-950">
                     {t("courseAuthoring.reviewMode.courseTitle")}
                   </Label>
-                  <Input
-                    readOnly
-                    value={title}
-                    className="cursor-default bg-neutral-50 text-neutral-800"
-                  />
+                  <Input readOnly value={title} className="cursor-default text-neutral-800" />
                   {courseTitle && courseTitle !== title && (
                     <p className="details text-neutral-500">
                       {t("courseAuthoring.reviewMode.previously", { value: courseTitle })}

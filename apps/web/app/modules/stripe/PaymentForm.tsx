@@ -57,10 +57,7 @@ export const PaymentForm = ({ price, currency, onPaymentSuccess, courseId }: Pay
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <PaymentElement options={{ layout: "tabs" }} />
-      <Button
-        disabled={!stripe || processing}
-        className="w-full rounded-lg bg-secondary-500 py-2 text-white"
-      >
+      <Button disabled={!stripe || processing} className="w-full bg-secondary-500 py-2 text-white">
         {processing ? (
           <Loader className="animate-spin" />
         ) : (

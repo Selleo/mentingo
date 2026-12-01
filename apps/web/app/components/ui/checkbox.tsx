@@ -11,19 +11,23 @@ const Checkbox = React.forwardRef<
   <CheckboxPrimitive.Root
     ref={ref}
     className={cn(
+      // Mentingo design system checkbox (specs/components/checkbox.md): 20px square, control radius,
+      // strong border, surface background. The checked fill follows the tenant colour (--brand).
       isSquareCheck
-        ? "mb-1 flex size-5 shrink-0 items-center justify-center rounded-sm border border-primary-700"
-        : "data-[state=checked]:text-white peer size-4 shrink-0 rounded-sm border border-accent-foreground ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-primary",
+        ? "mb-1 flex size-mds-checkbox-size shrink-0 items-center justify-center rounded-mds-control border border-primary-700 bg-mds-bg-surface"
+        : "peer flex size-mds-checkbox-size shrink-0 items-center justify-center rounded-mds-control border border-mds-border-strong bg-mds-bg-surface focus-visible:shadow-mds-focus-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-brand data-[state=checked]:bg-brand data-[state=checked]:text-contrast data-[state=indeterminate]:border-brand data-[state=indeterminate]:bg-brand data-[state=indeterminate]:text-contrast",
       className,
     )}
     {...props}
   >
     <CheckboxPrimitive.Indicator className={cn("flex items-center justify-center text-current")}>
-      {props.checked === "indeterminate" && <Minus className="size-4" />}
+      {props.checked === "indeterminate" && <Minus className="size-3.5" strokeWidth={2.5} />}
 
       {isSquareCheck && <div className="border-px size-[9px] bg-primary-700" />}
 
-      {!isSquareCheck && props.checked !== "indeterminate" && <Check className="size-4" />}
+      {!isSquareCheck && props.checked !== "indeterminate" && (
+        <Check className="size-3.5" strokeWidth={2.5} />
+      )}
     </CheckboxPrimitive.Indicator>
   </CheckboxPrimitive.Root>
 ));

@@ -453,7 +453,7 @@ export function WidgetAdminDeadlineRisks() {
               }}
             >
               <SelectTrigger
-                className="h-9"
+                className="h-9 px-3 py-0 text-sm"
                 data-testid={DASHBOARD_DEADLINE_RISK_HANDLES.STATUS_FILTER}
                 aria-label={t("dashboardHome.widgets.deadline_risks.status")}
               >

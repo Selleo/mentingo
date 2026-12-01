@@ -173,7 +173,7 @@ const AddCourse = () => {
                 <Button
                   data-testid={CREATE_COURSE_PAGE_HANDLES.CANCEL_BUTTON}
                   type="button"
-                  className="rounded border-2 bg-white px-6 py-2 text-primary-800"
+                  variant="outline"
                   onClick={() =>
                     navigate(withAddCourseContext("/admin/beta-courses/new", searchParams))
                   }

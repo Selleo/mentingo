@@ -187,7 +187,9 @@ html {
      Brand-tinted variables (--primary, --secondary, --muted, --accent, --ring) keep following
      the tenant's primary colour set by ThemeProvider. Placed before .dark so dark mode still wins. */
   :root {
-    --background: var(--mds-color-bg-page);
+    /* bg-background is mostly used for cards and panels here (the main area has its own tenant tint),
+       so it maps to the white surface rather than the grey page colour. */
+    --background: var(--mds-color-bg-surface);
     --foreground: var(--mds-color-text);
     --card: var(--mds-color-bg-surface);
     --card-foreground: var(--mds-color-text);
@@ -199,6 +201,12 @@ html {
     --border: var(--mds-color-border);
     --input: var(--mds-color-border);
     --radius: var(--mds-radius-field);
+
+    /* The design system focus ring is Primary 300; point it at the tenant's Primary 300 so fields,
+       checkboxes and editors (border-mds-focus-ring, shadow-mds-focus-ring) follow the tenant colour. */
+    --mds-color-focus-ring: var(--primary-300);
+    /* Button focus outline (design system default: black) follows the tenant's darker Primary 700. */
+    --mds-color-focus-outline: var(--primary-700);
   }
 
   .dark {

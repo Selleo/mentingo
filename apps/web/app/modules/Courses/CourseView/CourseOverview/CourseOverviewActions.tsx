@@ -177,7 +177,7 @@ export default function CourseOverviewActions({
         data-testid={COURSE_OVERVIEW_HANDLES.DETAILS_BUTTON}
         variant="outline"
         onClick={onOpenDetails}
-        className="flex items-center gap-2 backdrop-blur-sm transition "
+        className="flex items-center gap-2 backdrop-blur-sm transition"
       >
         <Info className="size-4" />
 

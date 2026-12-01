@@ -44,7 +44,7 @@ const Certificate = ({
         <div className="relative">
           <Button
             variant="outline"
-            className="border-black/60 flex min-h-24 text-neutral text-left max-w-56 items-center gap-2 rounded-2xl border-2 p-3"
+            className="border-black/60 flex min-h-24 text-neutral text-left max-w-56 items-center gap-2 border-2 p-3"
             onClick={handlePreviewClick}
           >
             <CertificateTrophy className="min-h-10 min-w-10" />

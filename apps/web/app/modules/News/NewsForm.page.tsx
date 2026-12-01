@@ -343,7 +343,7 @@ function NewsFormPage() {
                       >
                         <SelectTrigger
                           data-testid={NEWS_FORM_PAGE_HANDLES.STATUS_SELECT}
-                          className="h-11 bg-white font-medium shadow-sm transition-shadow focus:shadow-md"
+                          className="font-medium shadow-sm transition-shadow focus:shadow-md"
                         >
                           <SelectValue />
                         </SelectTrigger>

@@ -87,7 +87,7 @@ export function EmailTemplateBlockSettings({
           <Label className="flex flex-col gap-3 text-xs">
             <span>{t("emailTemplates.ui.width")}</span>
             <Input
-              className="h-8 py-1"
+              className="h-8 px-3 py-0 text-sm"
               type="number"
               min={1}
               max={1200}
@@ -117,7 +117,7 @@ export function EmailTemplateBlockSettings({
             )}
           </span>
           <Input
-            className="h-8 py-1"
+            className="h-8 px-3 py-0 text-sm"
             type="number"
             min={block.type === EMAIL_TEMPLATE_BLOCK_TYPES.DIVIDER ? 1 : 0}
             max={200}

@@ -206,7 +206,7 @@ export const UserInfo = ({ name, control, isEditing, user }: UserInfoType) => {
             data-testid={getInputTestId()}
             value={field.value as string}
             type={name === "email" ? "email" : "text"}
-            className="w-full rounded-md border border-neutral-300 px-2 py-1"
+            className="w-full"
           />
         );
       }}

@@ -71,7 +71,7 @@ export function FormatType({ editor }: FormatTypeProps) {
 
   return (
     <Select onValueChange={onChange} defaultValue={value()} value={value()}>
-      <SelectTrigger className="h-8 w-[104px] sm:w-[120px]">
+      <SelectTrigger className="h-8 w-[104px] px-3 py-0 text-sm sm:w-[120px]">
         <SelectValue placeholder={t("richTextEditor.toolbar.format.placeholder")} />
       </SelectTrigger>
       <SelectContent>

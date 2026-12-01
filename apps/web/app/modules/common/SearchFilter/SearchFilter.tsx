@@ -168,13 +168,13 @@ export const SearchFilter: React.FC<SearchFilterProps> = ({
         if (filter?.type === "text") {
           return (
             <div key={filter?.name} className="relative max-w-2xl flex-grow">
-              <Search className="absolute left-2 top-1/2 size-5 -translate-y-1/2 transform text-neutral-800" />
+              <Search className="absolute left-4 top-1/2 size-5 -translate-y-1/2 transform text-neutral-800" />
               <Input
                 ref={inputRef}
                 data-testid={filter.testId}
                 type="text"
                 placeholder={filter?.placeholder || `${t("common.other.search")}...`}
-                className="w-full max-w-[320px] border border-neutral-300 py-2 pl-8 pr-4 md:max-w-none"
+                className="w-full max-w-[320px] pl-11 pr-4 md:max-w-none"
                 onChange={(e) => handleTextChange(filter?.name, e.target.value)}
                 defaultValue={values?.[filter?.name] as string}
               />
@@ -289,7 +289,7 @@ export const SearchFilter: React.FC<SearchFilterProps> = ({
             >
               <SelectTrigger
                 data-testid={filter.testId}
-                className="w-full max-w-[320px] border border-neutral-300 sm:w-[180px]"
+                className="w-full max-w-[320px] sm:w-[180px]"
               >
                 <SelectValue placeholder={filter?.placeholder || t("common.other.all")} />
               </SelectTrigger>
@@ -335,7 +335,7 @@ export const SearchFilter: React.FC<SearchFilterProps> = ({
             >
               <SelectTrigger
                 data-testid={filter.testId}
-                className="w-full max-w-[320px] border border-neutral-300 sm:w-[180px]"
+                className="w-full max-w-[320px] sm:w-[180px]"
               >
                 <SelectValue placeholder={t("common.other.allStatuses")} />
               </SelectTrigger>

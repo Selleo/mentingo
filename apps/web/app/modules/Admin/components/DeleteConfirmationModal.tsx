@@ -72,14 +72,14 @@ const DeleteConfirmationModal = ({
               <Button
                 data-testid={testIds?.confirmButton}
                 onClick={onDelete}
-                className="rounded bg-error-500 px-4 py-2 text-white hover:bg-error-600"
+                className="bg-error-500 px-4 py-2 text-white hover:bg-error-600"
               >
                 {t("common.button.delete")}
               </Button>
               <Button
                 data-testid={testIds?.cancelButton}
                 onClick={onClose}
-                className="bg-neutrals-200 rounded border border-neutral-300 px-4 py-2 text-primary-800"
+                className="bg-neutrals-200 border border-neutral-300 px-4 py-2 text-primary-800"
               >
                 {t("common.button.cancel")}
               </Button>
