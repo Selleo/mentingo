@@ -45,7 +45,11 @@ vi.mock("~/components/PageWrapper", () => ({
 vi.mock("~/modules/ContentMarketplace/components/ContentMarketplaceCoursesRow", () => ({
   ContentMarketplaceCoursesRow: () => <section aria-label="Course catalog" />,
 }));
+vi.mock("~/modules/Courses/components/CoursesViewActions", () => ({
+  CoursesViewActions: () => null,
+}));
 vi.mock("~/modules/Courses/components/CoursesViewToggle", () => ({
+  COURSES_VIEW_TOGGLE_CORNER_CLASS_NAME: "",
   CoursesViewToggle: () => null,
 }));
 vi.mock("./admin/AddCategoryRow", () => ({

@@ -11,7 +11,6 @@ import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/Language
 import { COURSES_VIEW_TOGGLE_HANDLES } from "../../../../e2e/data/courses/handles";
 import { COURSES_TABLE_DEFAULT_PARAMS } from "../CoursesTable/coursesTable.constants";
 import { loadCoursesTableView } from "../CoursesTable/loadCoursesTableView";
-import { COURSES_VIEW_TOGGLE_MORPH_NAME } from "../utils/coursesMorph";
 import {
   COURSES_CATALOGUE_PATH,
   COURSES_TABLE_PATH,
@@ -38,11 +37,9 @@ type CoursesViewOption = {
   onIntent?: () => void;
 };
 
-const MORPH_STYLE = { viewTransitionName: COURSES_VIEW_TOGGLE_MORPH_NAME };
-
 /**
  * Switches the courses page between catalogue and table through the `view` URL param. The switch
- * runs as a view transition: the toggle stays put while the page content cross-fades.
+ * runs as a view transition; `CoursesViewActions` keeps the toggle in place while the content cross-fades.
  */
 export function CoursesViewToggle({ active, className }: CoursesViewToggleProps) {
   const { t } = useTranslation();
@@ -76,7 +73,6 @@ export function CoursesViewToggle({ active, className }: CoursesViewToggleProps)
   return (
     <nav
       aria-label={t("coursesViewToggle.label")}
-      style={MORPH_STYLE}
       data-testid={COURSES_VIEW_TOGGLE_HANDLES.TOGGLE}
       className={cn(
         "inline-flex h-10 items-center gap-1 rounded-lg border border-neutral-200 bg-white p-1 shadow-sm",
