@@ -4,6 +4,11 @@ import { eq, sql } from "drizzle-orm";
 
 import { lessons as lessonRows } from "src/storage/schema";
 
+import {
+  findAttachedQuizQuestionImageResourceIds,
+  resolveMcpQuizQuestionImages,
+  withMcpQuizQuestionImageResourceIds,
+} from "./mcp-quiz-question-images";
 import { asMcpInputSchema } from "./mcp-tool.schema";
 import * as McpToolSchemas from "./mcp-tool.schemas";
 
@@ -71,11 +76,14 @@ export function registerMcpLessonTools(
           (item) => item.id === lessonId,
         );
         if (!details) throw new NotFoundException("Lesson not found");
-        const questions =
+        const quizQuestions =
           lesson.type === LESSON_TYPES.QUIZ
             ? (await quizAuthoringService.getLegacyQuizLessonForAuthoring(lessonId, language))
                 ?.questions
-            : details.questions;
+            : undefined;
+        const questions = quizQuestions
+          ? await withMcpQuizQuestionImageResourceIds(quizAuthoringService, quizQuestions)
+          : details.questions;
         return {
           id: lesson.id,
           courseId,
@@ -187,7 +195,7 @@ export function registerMcpLessonTools(
     "create_quiz_lesson",
     {
       description:
-        "Create a quiz lesson with typed questions and answer options using the native quiz authoring rules.",
+        "Create a quiz lesson with typed questions and answer options using the native quiz authoring rules. To show an image with a question, upload it with request_quiz_question_image_upload and pass data.resourceId from the upload response as that question's photoResourceId.",
       inputSchema: asMcpInputSchema(McpToolSchemas.createQuizLessonInputSchema),
     },
     async ({
@@ -208,6 +216,11 @@ export function registerMcpLessonTools(
           !course.chapters.some((chapter) => chapter.id === chapterId)
         )
           throw new ForbiddenException("Use the course base language and a chapter in this course");
+        const questionsWithImages = await resolveMcpQuizQuestionImages(
+          quizAuthoringService,
+          questions,
+          user,
+        );
         const id = await lessonService.createQuizLesson(
           {
             chapterId,
@@ -217,7 +230,7 @@ export function registerMcpLessonTools(
             thresholdScore,
             attemptsLimit,
             quizCooldownInHours,
-            questions,
+            questions: questionsWithImages,
           },
           user,
         );
@@ -235,7 +248,7 @@ export function registerMcpLessonTools(
     "update_quiz_lesson",
     {
       description:
-        "Update quiz settings and the complete typed question set after checking the lesson revision.",
+        "Update quiz settings and the complete typed question set after checking the lesson revision. Keep each question's photoResourceId from get_lesson to preserve its image, pass data.resourceId from a request_quiz_question_image_upload upload to replace it, or pass null to remove it.",
       inputSchema: asMcpInputSchema(McpToolSchemas.updateQuizLessonInputSchema),
     },
     async ({
@@ -253,6 +266,19 @@ export function registerMcpLessonTools(
     }) =>
       run([PERMISSIONS.COURSE_UPDATE, PERMISSIONS.COURSE_UPDATE_OWN], async (user) => {
         await assertLessonType(courseId, chapterId, lessonId, language, LESSON_TYPES.QUIZ, user);
+        const currentQuiz = await quizAuthoringService.getLegacyQuizLessonForAuthoring(
+          lessonId,
+          language,
+        );
+        const questionsWithImages = await resolveMcpQuizQuestionImages(
+          quizAuthoringService,
+          questions,
+          user,
+          await findAttachedQuizQuestionImageResourceIds(
+            quizAuthoringService,
+            currentQuiz?.questions,
+          ),
+        );
         await withExpectedRevision(ENTITY_TYPES.LESSON, lessonId, expectedRevision, () =>
           lessonService.updateQuizLesson(
             lessonId,
@@ -264,7 +290,7 @@ export function registerMcpLessonTools(
               thresholdScore,
               attemptsLimit,
               quizCooldownInHours,
-              questions,
+              questions: questionsWithImages,
             },
             user,
           ),

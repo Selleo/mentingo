@@ -231,7 +231,16 @@ export type BlankAnswerSetRow = InferSelectModel<typeof assessmentQuestionBlankA
 
 export type PromptImageRow = {
   questionId: UUIDType;
+  resourceId: UUIDType;
   reference: string;
+};
+
+export type QuestionImageResourceRow = {
+  id: UUIDType;
+  reference: string;
+  contentType: string;
+  uploadedBy: UUIDType | null;
+  archived: boolean;
 };
 
 export type LocalizedChoiceOptionRow = Omit<ChoiceOptionRow, "label"> & { label: string };

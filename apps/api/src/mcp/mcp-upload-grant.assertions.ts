@@ -172,6 +172,21 @@ export function assertLessonUploadGrant(
   contextId: string | undefined,
   visibility: string,
 ): void {
+  if ("kind" in grant && grant.kind === MCP_UPLOAD_GRANT_KIND.QUIZ_QUESTION_IMAGE) {
+    if (
+      lessonId !== undefined ||
+      language !== grant.language ||
+      getDeclaredUpload(file).originalname !== grant.filename ||
+      getDeclaredUpload(file).mimetype !== grant.mimeType ||
+      getDeclaredUpload(file).size !== grant.size ||
+      title !== grant.filename ||
+      description !== "" ||
+      contextId !== undefined ||
+      visibility !== RESOURCE_VISIBILITY.PUBLIC
+    )
+      throw new ForbiddenException("Upload does not match its grant");
+    return;
+  }
   if (
     "operation" in grant ||
     "kind" in grant ||

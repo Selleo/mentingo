@@ -31,6 +31,8 @@ import { validateFeedbackRanges } from "../validators/quiz-feedback-range.valida
 import { QuizAuthoringPersistenceService } from "./quiz-authoring-persistence.service";
 
 import type {
+  PromptImageRow,
+  QuestionImageResourceRow,
   QuizAuthoringFeedbackRange,
   QuizAuthoringRows,
   QuizAuthoringInput,
@@ -278,6 +280,16 @@ export class QuizAuthoringService {
         reuseExisting: true,
       });
     }
+  }
+
+  /** Lists the image resources attached to the given questions as their prompt images. */
+  async getQuestionPromptImages(questionIds: UUIDType[]): Promise<PromptImageRow[]> {
+    return this.quizAuthoringRepository.findPromptImages(questionIds);
+  }
+
+  /** Reads tenant-visible resources that a caller proposes as question images. */
+  async getQuestionImageResources(resourceIds: UUIDType[]): Promise<QuestionImageResourceRow[]> {
+    return this.quizAuthoringRepository.findQuestionImageResources(resourceIds);
   }
 
   async getQuizLessonForAuthoring(

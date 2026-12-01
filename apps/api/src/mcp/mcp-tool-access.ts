@@ -103,6 +103,7 @@ export function capabilityForMcpTool(name: string): McpCapability | null {
     case "get_chapter":
     case "request_course_upload":
     case "request_ai_mentor_avatar_upload":
+    case "request_quiz_question_image_upload":
     case "create_scorm_lesson":
     case "update_scorm_lesson":
     case "update_course":

@@ -73,6 +73,7 @@ const toolScopes: Record<string, McpScope> = {
   request_development_path_upload: MCP_SCOPES.FILES_WRITE,
   request_editorial_cover_upload: MCP_SCOPES.FILES_WRITE,
   request_ai_mentor_avatar_upload: MCP_SCOPES.FILES_WRITE,
+  request_quiz_question_image_upload: MCP_SCOPES.FILES_WRITE,
   init_video_upload: MCP_SCOPES.FILES_WRITE,
   get_video_upload_status: MCP_SCOPES.FILES_WRITE,
   request_my_avatar_upload: MCP_SCOPES.FILES_WRITE,
