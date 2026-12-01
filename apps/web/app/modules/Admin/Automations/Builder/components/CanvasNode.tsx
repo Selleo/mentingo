@@ -23,6 +23,7 @@ import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
 import { AddNodePicker } from "./AddNodePicker";
 import { AutomationNodeIcon } from "./automationIcons";
 import { GroupConditionLabel } from "./GroupConditionLabel";
+import { SavedAutomationEmail } from "./SavedAutomationEmail";
 
 import type { AutomationStep, AutomationWorkflow } from "@repo/shared";
 
@@ -34,6 +35,7 @@ interface CanvasNodeProps {
   readonly: boolean;
   labelFor: (node: AutomationStep) => string;
   onSelect: (id: string) => void;
+  onOpenEmail: (itemId: string, opener: HTMLButtonElement) => void;
   onSelectBranch: (id: string, position: number) => void;
   onAdd: (id: string, type: "send_email" | "condition", position?: number) => void;
   onRemove: (id: string) => void;
@@ -170,9 +172,16 @@ export function CanvasNode(props: CanvasNodeProps) {
               <Trash2 className="size-3.5 text-error-500" />
             </Button>
           </Card>
-          {draftEmail && (
-            <div className="mt-2 w-80 max-w-full has-[details[open]]:w-[min(80vw,38rem)]">
-              <CreatorEmail item={draftEmail} />
+          {templateRef && (
+            <div className="mt-2 w-80">
+              {draftEmail ? (
+                <CreatorEmail
+                  item={draftEmail}
+                  onOpen={(opener) => props.onOpenEmail(draftEmail.id, opener)}
+                />
+              ) : (
+                <SavedAutomationEmail reference={templateRef} />
+              )}
             </div>
           )}
           {isTrigger && props.overlappingAutomationNames.length > 0 && (
