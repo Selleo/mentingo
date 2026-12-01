@@ -14,6 +14,7 @@ import type { ReactNode } from "react";
 type Props = {
   hasExistingContent: boolean;
   welcome?: ReactNode;
+  fileHint?: string;
   hasWork: boolean;
   activity: "working" | "waiting" | "failed" | "saved" | null;
   history?: ReactNode;
@@ -26,6 +27,7 @@ type Props = {
 export const CourseGenerationInteraction = ({
   hasExistingContent,
   welcome,
+  fileHint,
   hasWork,
   activity,
   history,
@@ -178,7 +180,7 @@ export const CourseGenerationInteraction = ({
               <span className="text-lg font-semibold">
                 {t("courseAuthoring.tools.attachFiles")}
               </span>
-              <span className="text-sm">{t("courseAuthoring.sources.fileHint")}</span>
+              <span className="text-sm">{fileHint ?? t("courseAuthoring.sources.fileHint")}</span>
             </div>
           )}
         </div>

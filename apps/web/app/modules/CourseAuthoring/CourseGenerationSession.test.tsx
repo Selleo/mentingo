@@ -334,7 +334,12 @@ vi.mock("./hooks/useCourseAuthoringChat", () => ({
   }),
 }));
 const restoredHandoff = vi.hoisted(() =>
-  vi.fn(() => ({ data: [{ role: "user", text: "Include a forklift exercise" }] })),
+  vi.fn(() => ({
+    data: {
+      brief: "Teach forklift safety",
+      history: [{ role: "user", text: "Include a forklift exercise" }],
+    },
+  })),
 );
 vi.mock("~/api/queries/liveCreators/useCourseHandoff", () => ({
   useCourseHandoff: restoredHandoff,
@@ -342,6 +347,9 @@ vi.mock("~/api/queries/liveCreators/useCourseHandoff", () => ({
 vi.mock("~/modules/LiveCreators/CreatorHandoffHistory", () => ({
   CreatorHandoffHistory: ({ history }: { history?: { text: string }[] }) =>
     history?.map((turn) => <p key={turn.text}>{turn.text}</p>) ?? null,
+}));
+vi.mock("~/modules/AiPeople/PersonScope", () => ({
+  PersonScope: ({ children }: { children: React.ReactNode }) => children,
 }));
 vi.mock("~/api/queryClient", () => ({
   queryClient: { invalidateQueries: vi.fn(), setQueryData: vi.fn() },

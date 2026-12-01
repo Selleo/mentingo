@@ -1,4 +1,5 @@
 import { isEqual, isPlainObject } from "lodash-es";
+import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 
@@ -10,8 +11,9 @@ import {
   TableHead,
   TableCell,
 } from "~/components/ui/table";
+import { usePersonDisplay } from "~/modules/AiPeople/personContext";
 
-const changesSchema = z.array(
+export const changesSchema = z.array(
   z.object({
     operationId: z.string(),
     before: z.record(z.unknown()).nullable(),
@@ -41,17 +43,13 @@ export function changedFields(
   return [{ path, before, after }];
 }
 
-export function CreatorChanges({
-  changes,
-  itemName,
-}: {
-  changes: unknown;
-  itemName: (id: string) => string;
-}) {
+export function CreatorChanges({ change }: { change: z.infer<typeof changesSchema>[number] }) {
   const { t } = useTranslation();
-  const parsed = changesSchema.safeParse(changes);
-  if (!parsed.success) return null;
-  const format = (value: unknown) => (value === null || value === undefined ? "—" : String(value));
+  const display = usePersonDisplay();
+  const rows = changedFields(change.before, change.after);
+  if (!rows.length) return null;
+  const format = (value: unknown) =>
+    value === null || value === undefined ? "—" : display(String(value));
   const fields: Record<string, string> = {
     name: "competencies.name",
     description: "competencies.description",
@@ -61,42 +59,41 @@ export function CreatorChanges({
     categoryId: "competencies.category",
   };
   return (
-    <div>
-      {parsed.data.map((change) => {
-        const rows = changedFields(change.before, change.after);
-        if (!rows.length) return null;
-        return (
-          <details key={change.operationId}>
-            <summary className="cursor-pointer py-1 font-medium">
-              {itemName(change.operationId)} ({rows.length})
-            </summary>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("liveCreator.field")}</TableHead>
-                  <TableHead>{t("liveCreator.before")}</TableHead>
-                  <TableHead>{t("liveCreator.after")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <TableRow key={JSON.stringify(row.path)}>
-                    <TableCell>
-                      {row.path.map((key) => (fields[key] ? t(fields[key]) : key)).join(" › ")}
-                    </TableCell>
-                    <TableCell className="whitespace-pre-wrap break-words">
-                      {format(row.before)}
-                    </TableCell>
-                    <TableCell className="whitespace-pre-wrap break-words">
-                      {format(row.after)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </details>
-        );
-      })}
-    </div>
+    <details className="group mb-2 ml-8">
+      <summary className="flex w-fit cursor-pointer list-none items-center gap-1 rounded text-xs text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+        <ChevronRight className="size-3 transition-transform group-open:rotate-90" aria-hidden />
+        {t("aiConversations.details")}
+      </summary>
+      <div className="mt-2 overflow-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("liveCreator.field")}</TableHead>
+              {change.before && <TableHead>{t("liveCreator.before")}</TableHead>}
+              {change.after && <TableHead>{t("liveCreator.after")}</TableHead>}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((row) => (
+              <TableRow key={JSON.stringify(row.path)}>
+                <TableCell>
+                  {row.path.map((key) => (fields[key] ? t(fields[key]) : key)).join(" › ")}
+                </TableCell>
+                {change.before && (
+                  <TableCell className="whitespace-pre-wrap break-words">
+                    {format(row.before)}
+                  </TableCell>
+                )}
+                {change.after && (
+                  <TableCell className="whitespace-pre-wrap break-words">
+                    {format(row.after)}
+                  </TableCell>
+                )}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </details>
   );
 }

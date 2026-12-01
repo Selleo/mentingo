@@ -13,6 +13,8 @@ import { useAssistantMessages } from "~/api/queries/assistant/useAssistantMessag
 import { useAssistantThread } from "~/api/queries/assistant/useAssistantThread";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
+import { PersonScope } from "~/modules/AiPeople/PersonScope";
+import { personText } from "~/modules/AiPeople/personText";
 import ChatLoader from "~/modules/Courses/Lesson/AiMentorLesson/components/ChatLoader";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 
@@ -41,7 +43,13 @@ export function AssistantConversation({
   const language = useLanguageStore((state) => state.language);
   const state = compact
     ? null
-    : (location.state as { draft?: string; clientMessageId?: string } | null);
+    : (location.state as {
+        draft?: string;
+        clientMessageId?: string;
+        personScopeId?: string;
+      } | null);
+  const [provisionalScope] = useState(() => state?.personScopeId ?? crypto.randomUUID());
+  const personScopeId = state?.personScopeId ?? (threadId || provisionalScope);
   const [draft, setDraft] = useState(initialDraft ?? state?.draft ?? "");
   useEffect(() => {
     onDraftChange?.(draft);
@@ -134,10 +142,20 @@ export function AssistantConversation({
     let targetThreadId = threadId;
     try {
       if (!targetThreadId)
-        targetThreadId = (await createThread({ title: text.slice(0, 100), language })).id;
+        targetThreadId = (
+          await createThread({
+            title: personText(text, [], t("aiPerson.unavailable")).visible.slice(0, 100),
+            language,
+          })
+        ).id;
       await sendMessage({
         threadId: targetThreadId,
-        body: { text, clientMessageId: request.id, language },
+        body: {
+          text,
+          clientMessageId: request.id,
+          language,
+          ...(text.includes("@person_") ? { personScopeId } : {}),
+        },
       });
       if (!mounted.current) return;
       pendingRequest.current = null;
@@ -153,7 +171,7 @@ export function AssistantConversation({
       if (!compact && !threadId && targetThreadId)
         navigate(`/assistant/${targetThreadId}`, {
           replace: true,
-          state: { draft: originalDraft, clientMessageId: request.id },
+          state: { draft: originalDraft, clientMessageId: request.id, personScopeId },
         });
     } finally {
       sendInFlight.current = false;
@@ -161,7 +179,7 @@ export function AssistantConversation({
   };
 
   return (
-    <>
+    <PersonScope surface="assistant" scopeId={personScopeId}>
       <div className="relative flex min-h-0 flex-1 flex-col">
         <div
           ref={viewport}
@@ -301,6 +319,6 @@ export function AssistantConversation({
           !available || archived || loading || failedLoad || (Boolean(threadId) && thread.isPending)
         }
       />
-    </>
+    </PersonScope>
   );
 }

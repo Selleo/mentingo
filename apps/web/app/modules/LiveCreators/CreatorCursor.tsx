@@ -1,5 +1,4 @@
 import { MousePointer2 } from "lucide-react";
-import { useTranslation } from "react-i18next";
 
 import { cn } from "~/lib/utils";
 
@@ -17,7 +16,7 @@ export function CreatorCursor({
   className?: string;
 }) {
   const session = useLiveCreator();
-  const { t } = useTranslation();
+
   const active = session?.snapshot.activeField;
   if (
     !itemId ||
@@ -31,18 +30,17 @@ export function CreatorCursor({
     <span
       data-testid="live-creator-cursor"
       data-creator-item={itemId}
+      aria-hidden="true"
       className={cn(
-        "pointer-events-none relative ml-1 inline-flex shrink-0 items-center gap-1 align-middle text-primary-700 motion-safe:animate-in motion-safe:fade-in",
+        "pointer-events-none relative ml-1 inline-block h-4 w-3 shrink-0 align-middle text-primary-600",
         className,
       )}
     >
-      <MousePointer2
-        aria-hidden="true"
-        className="size-4 -rotate-12 fill-primary-600 stroke-white drop-shadow-sm"
-      />
-      <span className="rounded-full bg-primary-600 px-2 py-0.5 text-[10px] font-semibold leading-4 text-white shadow-sm">
-        {t("liveCreator.writing")}
-      </span>
+      {field || fieldPath ? (
+        <span className="absolute inset-y-0 left-0 w-0.5 rounded-full bg-current before:absolute before:-left-0.5 before:top-0 before:size-1.5 before:rounded-full before:bg-current" />
+      ) : (
+        <MousePointer2 className="absolute left-0 top-0 size-4 fill-current stroke-white drop-shadow-sm" />
+      )}
     </span>
   );
 }

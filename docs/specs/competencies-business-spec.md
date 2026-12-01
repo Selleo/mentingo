@@ -76,3 +76,9 @@ Frontend unit tests cover renewal prompts limited to expiring documents, server-
 ## AI-assisted authoring
 
 Managers with configuration access can request a role profile, categories, competency levels and their fulfilment conditions in a private creator session. Proposed definitions appear in the existing catalog and profile editors while generation continues. The creator drawer minimizes while the model works. A compact composer accepts the next instruction, and **Take control** stops further AI edits while retaining the visible draft. A manager can edit individual definitions, retry an interrupted request, or request another iteration. The review identifies affected people and flags deletions and proposed verifiers for explicit confirmation. Applying commits the selected, validated configuration together. Assigning profiles to people, evaluating evidence and granting individual competencies remain separate administrative workflows.
+
+## Returning to creator work
+
+Authors can search their private creator conversations from the drawer header and resume an unfinished draft. Opening a conversation restores its messages and editor. Once the draft contains changes, the creator offers a review before approval. Applied sessions open as read-only conversations. Access follows the current tenant, author and management permissions.
+
+When the creator needs a decision, the conversation reopens at the question and keeps any reply the author has started typing. Minimizing the drawer leaves a reminder until the author replies.

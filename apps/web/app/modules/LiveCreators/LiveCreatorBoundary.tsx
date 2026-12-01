@@ -1,4 +1,4 @@
-import { useSearchParams } from "@remix-run/react";
+import { useNavigate, useSearchParams } from "@remix-run/react";
 import { isAxiosError } from "axios";
 import { LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -8,8 +8,14 @@ import { useCreatorSession } from "~/api/queries/liveCreators/useCreatorSession"
 import { useCurrentUser } from "~/api/queries/useCurrentUser";
 import { getTranslatedApiErrorMessage } from "~/api/utils/getTranslatedApiErrorMessage";
 import { Button } from "~/components/ui/button";
+import { PersonMessageText } from "~/modules/AiPeople/PersonMessageText";
+import { PersonScope } from "~/modules/AiPeople/PersonScope";
+import { CourseAuthoringDrawer } from "~/modules/CourseAuthoring/CourseAuthoringDrawer";
+import ChatMessage from "~/modules/Courses/Lesson/AiMentorLesson/components/ChatMessage";
 
+import { CreatorHandoffHistory } from "./CreatorHandoffHistory";
 import { CreatorSessionProvider } from "./CreatorSessionProvider";
+import { CreatorThreadBrowser } from "./CreatorThreadBrowser";
 
 import type { LiveCreatorDomain } from "./liveCreator.types";
 import type { ReactNode } from "react";
@@ -25,9 +31,11 @@ export function LiveCreatorBoundary({
   const id = params.get("creatorSessionId") ?? "";
   if (!id) return <>{children}</>;
   return (
-    <ConnectedSession key={id} domain={domain} id={id}>
-      {children}
-    </ConnectedSession>
+    <PersonScope surface={domain} scopeId={id}>
+      <ConnectedSession key={id} domain={domain} id={id}>
+        {children}
+      </ConnectedSession>
+    </PersonScope>
   );
 }
 function ConnectedSession({
@@ -40,6 +48,7 @@ function ConnectedSession({
   children: ReactNode;
 }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const user = useCurrentUser();
   const query = useCreatorSession(domain, id);
   const { mutateAsync: send } = useCreatorCommand(domain, id);
@@ -77,6 +86,43 @@ function ConnectedSession({
           </Button>
         )}
       </div>
+    );
+  }
+  if (query.data.applied) {
+    const snapshot = query.data;
+    const title = t(`liveCreator.workspace.${domain}`);
+    return (
+      <CourseAuthoringDrawer
+        open
+        title={title}
+        description={t("liveCreator.appliedHistory")}
+        background={children}
+        headerAction={<CreatorThreadBrowser domain={domain} sessionId={id} title={title} />}
+        onOpenChange={(open) => {
+          if (!open) navigate(domain === "competencies" ? "/competencies" : "/admin/automations");
+        }}
+      >
+        <section className="mx-auto w-full max-w-3xl space-y-4 overflow-auto p-4">
+          <h2 className="text-xl font-semibold">{t("liveCreator.appliedHistory")}</h2>
+          <CreatorHandoffHistory history={snapshot.handoffHistory} />
+          {snapshot.turns.map((turn) => (
+            <ChatMessage
+              key={turn.id}
+              id={turn.id}
+              role={turn.role}
+              mentions={turn.mentions}
+              contentNode={
+                turn.role === "user" ? (
+                  <PersonMessageText text={turn.text} mentions={turn.mentions} />
+                ) : undefined
+              }
+              content={turn.text}
+              aiName={title}
+              userName={t("liveCreator.you")}
+            />
+          ))}
+        </section>
+      </CourseAuthoringDrawer>
     );
   }
   return (

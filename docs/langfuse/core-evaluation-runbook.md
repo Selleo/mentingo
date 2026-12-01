@@ -29,7 +29,7 @@ mkdir -p /tmp/core-evals
 pnpm --filter=api exec node --import tsx test/evaluations/run.ts --mode offline --out /tmp/core-evals/grading.json
 ```
 
-`validate` checks the 55 underlying regression definitions and semantic registry. `offline` executes the 12 production grading cases, not all application cases or the 113 feature items.
+`validate` checks the 55 underlying regression definitions and semantic registry. `offline` executes the 12 production grading cases, not all application cases or the 114 feature items.
 
 Voice code is also tested normally. For example:
 
@@ -284,7 +284,6 @@ without resampling or new generation. Verify decoded WAV frames equal those PCM
 bytes, and record channels, width, rate, sample count, duration and both hashes.
 Independent blind listening observes that pinned audio; text-only structural
 judges assess those recorded observations and native outputs, not raw WAVs.
-
 
 ### Assistant creator handoff
 

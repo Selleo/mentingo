@@ -18866,6 +18866,40 @@
             }
           }
         }
+      },
+      "post": {
+        "operationId": "AssistantController_openCourseHandoff",
+        "parameters": [
+          {
+            "name": "threadId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenCourseHandoffResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/assistant/threads/{threadId}/messages": {
@@ -22056,6 +22090,138 @@
         "responses": {
           "200": {
             "description": ""
+          }
+        }
+      }
+    },
+    "/api/ai/person-references/search": {
+      "get": {
+        "operationId": "AiPersonReferencesController_searchPersonReferences",
+        "parameters": [
+          {
+            "name": "surface",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "assistant",
+                  "type": "string"
+                },
+                {
+                  "const": "courses",
+                  "type": "string"
+                },
+                {
+                  "const": "competencies",
+                  "type": "string"
+                },
+                {
+                  "const": "automations",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "name": "query",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchPersonReferencesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/person-references/bind": {
+      "post": {
+        "operationId": "AiPersonReferencesController_bindPersonReference",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BindPersonReferenceBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BindPersonReferenceResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ai/person-references": {
+      "get": {
+        "operationId": "AiPersonReferencesController_listPersonReferences",
+        "parameters": [
+          {
+            "name": "surface",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "assistant",
+                  "type": "string"
+                },
+                {
+                  "const": "courses",
+                  "type": "string"
+                },
+                {
+                  "const": "competencies",
+                  "type": "string"
+                },
+                {
+                  "const": "automations",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "name": "scopeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListPersonReferencesResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -27910,6 +28076,57 @@
       }
     },
     "/api/live-creators/{domain}/sessions": {
+      "get": {
+        "operationId": "LiveCreatorsController_listCreatorSessions",
+        "parameters": [
+          {
+            "name": "domain",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "competencies",
+                  "type": "string"
+                },
+                {
+                  "const": "automations",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListCreatorSessionsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "operationId": "LiveCreatorsController_openCreatorSession",
         "parameters": [
@@ -69429,6 +69646,25 @@
                 "participantName": {
                   "anyOf": [
                     {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "openedCreator": {
+                  "anyOf": [
+                    {
+                      "const": "competencies",
+                      "type": "string"
+                    },
+                    {
+                      "const": "automations",
+                      "type": "string"
+                    },
+                    {
+                      "const": "courses",
                       "type": "string"
                     },
                     {
@@ -177906,6 +178142,9 @@
           "data": {
             "type": "object",
             "properties": {
+              "brief": {
+                "type": "string"
+              },
               "history": {
                 "maxItems": 100,
                 "type": "array",
@@ -177937,6 +178176,56 @@
               }
             },
             "required": [
+              "brief",
+              "history"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "OpenCourseHandoffResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "brief": {
+                "type": "string"
+              },
+              "history": {
+                "maxItems": 100,
+                "type": "array",
+                "items": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "anyOf": [
+                        {
+                          "const": "user",
+                          "type": "string"
+                        },
+                        {
+                          "const": "assistant",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "role",
+                    "text"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "brief",
               "history"
             ]
           }
@@ -178090,6 +178379,9 @@
                           "additionalProperties": false,
                           "type": "object",
                           "properties": {
+                            "opened": {
+                              "type": "boolean"
+                            },
                             "domain": {
                               "anyOf": [
                                 {
@@ -178282,6 +178574,10 @@
             "format": "uuid",
             "type": "string"
           },
+          "personScopeId": {
+            "format": "uuid",
+            "type": "string"
+          },
           "text": {
             "minLength": 1,
             "maxLength": 8000,
@@ -178471,6 +178767,9 @@
                         "additionalProperties": false,
                         "type": "object",
                         "properties": {
+                          "opened": {
+                            "type": "boolean"
+                          },
                           "domain": {
                             "anyOf": [
                               {
@@ -178658,6 +178957,9 @@
                         "additionalProperties": false,
                         "type": "object",
                         "properties": {
+                          "opened": {
+                            "type": "boolean"
+                          },
                           "domain": {
                             "anyOf": [
                               {
@@ -186246,6 +186548,130 @@
           "data"
         ]
       },
+      "SearchPersonReferencesResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "displayName"
+              ]
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "BindPersonReferenceBody": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "surface": {
+            "anyOf": [
+              {
+                "const": "assistant",
+                "type": "string"
+              },
+              {
+                "const": "courses",
+                "type": "string"
+              },
+              {
+                "const": "competencies",
+                "type": "string"
+              },
+              {
+                "const": "automations",
+                "type": "string"
+              }
+            ]
+          },
+          "scopeId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "surface",
+          "scopeId",
+          "userId"
+        ]
+      },
+      "BindPersonReferenceResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "ref": {
+                "type": "string"
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ref",
+              "displayName"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ListPersonReferencesResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ref": {
+                  "type": "string"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ref",
+                "displayName"
+              ]
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "DiscoverPluginConnectionResponse": {
         "type": "object",
         "properties": {
@@ -193420,6 +193846,18 @@
                 "type": "string"
               }
             ]
+          },
+          "personScopeId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "threadId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "messageId": {
+            "format": "uuid",
+            "type": "string"
           }
         },
         "required": [
@@ -204614,6 +205052,18 @@
                 "type": "string"
               }
             ]
+          },
+          "personScopeId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "threadId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "messageId": {
+            "format": "uuid",
+            "type": "string"
           }
         },
         "required": [
@@ -208101,11 +208551,74 @@
           "data"
         ]
       },
+      "ListCreatorSessionsResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "sessions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "sessionId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "lastActivityAt": {
+                      "type": "string"
+                    },
+                    "targetId": {
+                      "anyOf": [
+                        {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "sessionId",
+                    "title",
+                    "createdAt",
+                    "lastActivityAt",
+                    "targetId"
+                  ]
+                }
+              },
+              "hasMore": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "sessions",
+              "hasMore"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "OpenCreatorSessionBody": {
         "additionalProperties": false,
         "type": "object",
         "properties": {
           "commandId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "personScopeId": {
             "format": "uuid",
             "type": "string"
           },
@@ -208336,6 +208849,18 @@
                         }
                       ]
                     },
+                    "kind": {
+                      "anyOf": [
+                        {
+                          "const": "question",
+                          "type": "string"
+                        },
+                        {
+                          "const": "message",
+                          "type": "string"
+                        }
+                      ]
+                    },
                     "text": {
                       "type": "string"
                     }
@@ -208375,6 +208900,16 @@
                     "text"
                   ]
                 }
+              },
+              "changedItemIds": {
+                "type": "array",
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "applied": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -208387,7 +208922,8 @@
               "brief",
               "items",
               "turns",
-              "handoffHistory"
+              "handoffHistory",
+              "changedItemIds"
             ]
           }
         },
@@ -208566,6 +209102,18 @@
                         }
                       ]
                     },
+                    "kind": {
+                      "anyOf": [
+                        {
+                          "const": "question",
+                          "type": "string"
+                        },
+                        {
+                          "const": "message",
+                          "type": "string"
+                        }
+                      ]
+                    },
                     "text": {
                       "type": "string"
                     }
@@ -208605,6 +209153,16 @@
                     "text"
                   ]
                 }
+              },
+              "changedItemIds": {
+                "type": "array",
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "applied": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -208617,7 +209175,8 @@
               "brief",
               "items",
               "turns",
-              "handoffHistory"
+              "handoffHistory",
+              "changedItemIds"
             ]
           }
         },
@@ -208785,6 +209344,10 @@
         "type": "object",
         "properties": {
           "commandId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "personScopeId": {
             "format": "uuid",
             "type": "string"
           },
@@ -209119,6 +209682,18 @@
                         }
                       ]
                     },
+                    "kind": {
+                      "anyOf": [
+                        {
+                          "const": "question",
+                          "type": "string"
+                        },
+                        {
+                          "const": "message",
+                          "type": "string"
+                        }
+                      ]
+                    },
                     "text": {
                       "type": "string"
                     }
@@ -209158,6 +209733,16 @@
                     "text"
                   ]
                 }
+              },
+              "changedItemIds": {
+                "type": "array",
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "applied": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -209170,7 +209755,8 @@
               "brief",
               "items",
               "turns",
-              "handoffHistory"
+              "handoffHistory",
+              "changedItemIds"
             ]
           }
         },

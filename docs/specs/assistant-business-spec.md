@@ -80,3 +80,9 @@ The interface shows when the Assistant runtime is unavailable and prevents sendi
 ## AI-assisted authoring
 
 For course, competency and automation authoring, the Assistant can propose an action that opens the corresponding creator. The user chooses when to continue and can select the file action to bring source materials into the creator. Competency and automation drafts use the conversation leading up to the selected action. The creator supports further instructions, direct edits and a final review before application.
+
+### Selecting a person in an AI conversation
+
+In the Assistant and authoring chats, type `@` and select a person from the current organization's eligible matches. If names match, use the identifying detail in the picker. The selected name appears inline, in the same style as a discussion mention. It can be selected and replaced or deleted while composing. When a supported operation targets that person, the model uses a reference bound to this conversation. Core resolves it and checks eligibility again when applying the change. Continuing in a creator carries the references from the authorized handoff. A mention grants no additional permission.
+
+The reference keeps the directory label and contact details of the selected person out of the model's person argument. Names in free text, dictation, pasted content or attached documents can still reach the model. The information control by AI message fields contains the corresponding guidance.

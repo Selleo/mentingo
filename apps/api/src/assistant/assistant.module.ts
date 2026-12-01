@@ -26,6 +26,6 @@ import { AssistantRuntimeService } from "./workflow/assistant-runtime.service";
     AssistantRuntimeService,
     AssistantService,
   ],
-  exports: [AssistantRepository],
+  exports: [AssistantRepository, AssistantService],
 })
 export class AssistantModule {}

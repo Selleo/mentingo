@@ -1,4 +1,21 @@
 {
+  "aiPerson": {
+    "referenceUnavailable": "This person is unavailable in this conversation. Select an available person using @.",
+    "choose": "Select a person or remove @ to send",
+    "change": "Change {{name}}",
+    "hint": "Type @ to select a person",
+    "search": "People",
+    "query": "Type a name to search",
+    "empty": "No matching people",
+    "loading": "Searching…",
+    "failed": "Couldn’t load the selection. Try again.",
+    "remove": "Remove {{name}}",
+    "unavailable": "Person"
+  },
+  "aiChatGuidance": {
+    "label": "AI chat guidance",
+    "message": "We advise you to review outputs for accuracy and avoid inputting sensitive information."
+  },
   "creator": {
     "previewChanged": "The draft changed. Preview the current version before applying.",
     "sessionConflict": "The draft changed. Preview the current version before applying.",
@@ -16,6 +33,15 @@
     "sessionNotFound": "This creator session is unavailable."
   },
   "liveCreator": {
+    "replyNeeded": "AI is waiting for your reply",
+    "noReadinessImpact": "Current employee readiness will stay the same.",
+    "blockedHeading": "Fix before applying",
+    "revise": "Revise in chat",
+    "fixBrief": "Update this draft to resolve the following:",
+    "selectedCount": "{{selected}} of {{total}} selected",
+    "dependencySkipped": "Requires a change you skipped.",
+    "changes": "Changes",
+    "appliedHistory": "Applied changes",
     "handoffHistory": "Earlier conversation with AI Assistant",
     "mail": {
       "open": "Open email",
@@ -54,13 +80,11 @@
     "templateScope": "Template scope",
     "templateCopy": "Use a copy for this automation",
     "templateShared": "Edit the shared template",
-    "draftSaved": "Private draft saved",
     "draftSaving": "Saving private draft…",
     "draftSaveFailed": "Last edit could not be saved",
     "draftTotal": "Draft total: {{count}}",
     "applyGuidance": "Review the draft and preview its impact. Apply the selected changes when you are ready.",
     "reconnect": "Connection interrupted. Showing the last received draft.",
-    "publicTopic": "Public research topic (sent to search)",
     "confirmShared": "Apply changes to {{name}} in these automations: {{automations}}",
     "field": "Field",
     "before": "Current",
@@ -72,10 +96,8 @@
     "writing": "AI is writing…",
     "preview": "Preview impact",
     "apply": "Apply selected changes",
-    "files": "Add a file",
+    "fileHint": "PDF, DOCX, XLSX, TXT, MD · 8 MB",
     "mapping": "Describe how to map these columns",
-    "research": "Use public sources",
-    "urls": "Public URLs (optional)",
     "conversation": "Conversation",
     "you": "You",
     "review": "Review changes",
@@ -217,6 +239,11 @@
     }
   },
   "aiConversations": {
+    "handoff": {
+      "courses": "The author opened the course creator. Further messages are kept in the creator session.",
+      "competencies": "The author opened the competency creator. Further messages are kept in the creator session.",
+      "automations": "The author opened the automation creator. Further messages are kept in the creator session."
+    },
     "integration": "Integration",
     "integrationId": "Integration ID",
     "externalParticipant": "External participant",

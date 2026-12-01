@@ -25,6 +25,19 @@ describe("assistant person references", () => {
     ])
       expect(() => selectedPersonArgument(args)).toThrow();
   });
+  it.each(["get_my_user_details", "get_user_details"])(
+    "hides extended profile fields in both outputs of %s",
+    (tool) => {
+      const raw = { structuredContent: { jobTitle: "Synthetic Supervisor" }, content: [] };
+      expect(JSON.stringify(projectAssistantResult(tool, raw))).not.toContain(
+        "Synthetic Supervisor",
+      );
+      expect(projectAssistantResult(tool, raw, undefined, true).structuredContent).toEqual(
+        raw.structuredContent,
+      );
+    },
+  );
+
   it("drops person rows and both copies of raw tool output while retaining unrelated content", () => {
     const payload = {
       results: [{ id: "course-id", title: "A course", author: personal }],

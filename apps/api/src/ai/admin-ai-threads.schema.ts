@@ -1,5 +1,6 @@
 import {
   AI_THREAD_STATUSES,
+  ASSISTANT_CREATOR_DOMAINS,
   AI_CONVERSATION_SOURCES,
   AI_THREAD_TYPES,
   ASSISTANT_MESSAGE_ROLES,
@@ -87,6 +88,9 @@ export const adminAiThreadMessageSchema = Type.Object({
   content: Type.String(),
   participantId: Type.Optional(nullableString),
   participantName: Type.Optional(nullableString),
+  openedCreator: Type.Optional(
+    Type.Union([...ASSISTANT_CREATOR_DOMAINS.map((domain) => Type.Literal(domain)), Type.Null()]),
+  ),
   status: Type.Optional(Type.Enum(ASSISTANT_MESSAGE_STATUSES)),
   createdAt: Type.String(),
 });

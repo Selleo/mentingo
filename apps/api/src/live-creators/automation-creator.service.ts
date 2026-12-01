@@ -5,9 +5,13 @@ import {
   Injectable,
 } from "@nestjs/common";
 import {
+  AUTOMATION_MAPPING_TYPES,
   AUTOMATION_RECIPIENT_TYPES,
   AUTOMATION_STEP_TYPES,
   AUTOMATION_TEMPLATE_TYPES,
+  AUTOMATION_GROUP_CONDITION_FIELDS,
+  AUTOMATION_FIELD_SENSITIVITIES,
+  AUTOMATION_PLACEHOLDER_TYPES,
   hasPermission,
   PERMISSIONS,
   type SupportedLanguages,
@@ -20,7 +24,7 @@ import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { acquireAutomationLifecycleLock } from "src/automation-execution/utils/acquire-automation-lifecycle-lock";
 import { AUTOMATION_LIFECYCLE_OPERATIONS } from "src/automations/automation.constants";
-import { buildAutomationEventCatalogWithSamples } from "src/automations/mappers/automation-event-preview.mapper";
+import { AUTOMATION_EVENT_CATALOG } from "src/automations/catalog/automation-event-catalog";
 import {
   automationDefinitionSchema,
   automationWorkflowSchema,
@@ -28,6 +32,7 @@ import {
 } from "src/automations/schema/automation.schema";
 import { AutomationManagementService } from "src/automations/services/automation-management.service";
 import { AutomationValidationAndSimulationService } from "src/automations/services/automation-validation-and-simulation.service";
+import { isRecord } from "src/common/utils/object.utils";
 import {
   createEmailTemplateSchema,
   type CreateEmailTemplateBody,
@@ -95,17 +100,11 @@ export class AutomationCreatorService {
     return result;
   }
 
-  async context(
-    actor: CurrentUserType,
-    language: SupportedLanguages,
-    targetId?: string,
-    references: string[] = [],
-  ) {
-    const [templates, groups, roles, users, record] = await Promise.all([
+  async context(actor: CurrentUserType, language: SupportedLanguages, targetId?: string) {
+    const [templates, groups, roles, record] = await Promise.all([
       this.validation.listPublishedEmailTemplateOptions(language),
       this.recipientOptions(AUTOMATION_RECIPIENT_TYPES.GROUP, language, actor.tenantId),
       this.recipientOptions(AUTOMATION_RECIPIENT_TYPES.ROLE, language, actor.tenantId),
-      this.management.findMentionedRecipients(actor.tenantId, references.join("\n")),
       targetId ? this.management.getAutomation(targetId, language) : undefined,
     ]);
     const items: CreatorItem[] = [];
@@ -158,11 +157,36 @@ export class AutomationCreatorService {
             editShared: Type.Optional(Type.Boolean()),
           }),
         },
-        events: buildAutomationEventCatalogWithSamples(language),
+        events: AUTOMATION_EVENT_CATALOG.map((event) => {
+          const groupField = AUTOMATION_GROUP_CONDITION_FIELDS[event.kind];
+          const booleanFields = event.fields.filter(
+            (field) =>
+              field.type === AUTOMATION_PLACEHOLDER_TYPES.BOOLEAN &&
+              field.sensitivity !== AUTOMATION_FIELD_SENSITIVITIES.ACCOUNT_ACTION_LINK,
+          );
+          return {
+            ...event,
+            fields: event.fields.map(({ sampleValue: _sample, ...field }) => field),
+            providedVariables: event.providedVariables.map(
+              ({ sampleValue: _sample, ...variable }) => variable,
+            ),
+            allowedConditionFields: [
+              ...booleanFields.map((field) => ({ key: field.key, type: "boolean" })),
+              ...(groupField
+                ? [
+                    {
+                      key: groupField,
+                      type: "group",
+                      equalsOptions: groups.map(({ id, label }) => ({ id, label })),
+                    },
+                  ]
+                : []),
+            ],
+          };
+        }),
         templates,
         groups,
         roles,
-        users,
         originals,
       },
       items,
@@ -186,9 +210,28 @@ export class AutomationCreatorService {
     const header = headers[0];
     if (headers.length !== 1 || !header || (targetId && targetId !== header.id))
       throw new BadRequestException("creator.oneWorkflowRequired");
+    const root = items.find((item) => item.kind === "step" && item.id === header.value.rootStepId);
+    const eventKind = isRecord(root?.value.config) ? root.value.config.eventKind : undefined;
+    const event = AUTOMATION_EVENT_CATALOG.find((entry) => entry.kind === eventKind);
     const steps = items
       .filter((item) => item.kind === "step" && item.operation !== "delete")
-      .map((item) => ({ ...structuredClone(item.value), id: item.id }));
+      .map((item) => {
+        const value = structuredClone(item.value);
+        // The native writer binds steps to the saved workflow, including newly allocated IDs.
+        delete value.automationId;
+        const mappings = isRecord(value.config) ? value.config.mappings : undefined;
+        if (value.type === AUTOMATION_STEP_TYPES.SEND_EMAIL && isRecord(mappings)) {
+          for (const [key, mapping] of Object.entries(mappings)) {
+            if (mapping === key && event?.fields.some((field) => field.key === key)) {
+              mappings[key] = {
+                type: AUTOMATION_MAPPING_TYPES.EVENT_FIELD,
+                field: key,
+              };
+            }
+          }
+        }
+        return { ...value, id: item.id };
+      });
     const candidate = {
       name: header.value.name,
       description: header.value.description ?? "",
@@ -215,6 +258,11 @@ export class AutomationCreatorService {
       if (!definition.workflow.steps.some((step) => templateReference(step) === item.id))
         throw new BadRequestException("creator.unusedTemplate");
       const { editShared, ...input } = item.value;
+      if (Array.isArray(input.placeholders)) {
+        input.placeholders = input.placeholders.map((placeholder: unknown) =>
+          isRecord(placeholder) ? { required: true, ...placeholder } : placeholder,
+        );
+      }
       if (!Value.Check(createEmailTemplateSchema, input))
         throw new BadRequestException("creator.invalidTemplate");
       const templateInput = input as CreateEmailTemplateBody;

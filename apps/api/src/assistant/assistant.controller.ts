@@ -131,6 +131,25 @@ export class AssistantController {
     );
   }
 
+  @Post("threads/:threadId/messages/:messageId/course-handoff")
+  @RequirePermission(...courseCreatorPermissions)
+  @Validate({
+    request: [
+      { type: "param", name: "threadId", schema: UUIDSchema },
+      { type: "param", name: "messageId", schema: UUIDSchema },
+    ],
+    response: courseHandoffResponseSchema,
+  })
+  async openCourseHandoff(
+    @Param("threadId") threadId: string,
+    @Param("messageId") messageId: string,
+    @CurrentUser() user: CurrentUserType,
+  ): Promise<BaseResponse<CourseHandoff>> {
+    return new BaseResponse(
+      await this.assistantService.openCourseHandoff(user, threadId, messageId),
+    );
+  }
+
   @Get("threads/:threadId/messages")
   @Validate({
     request: [

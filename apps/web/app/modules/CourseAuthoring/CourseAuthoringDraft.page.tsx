@@ -113,7 +113,6 @@ const DraftWorkspace = ({ draftId, sessionId }: { draftId: string; sessionId: st
         draft={draft}
         threadId={anchor.threadId}
         messageId={anchor.messageId}
-        brief={location.state?.creatorBrief}
         sourceFocus={location.state?.sourceFocus === true}
       />
     );
@@ -131,13 +130,11 @@ function CourseHandoffDraft({
   draft,
   threadId,
   messageId,
-  brief,
   sourceFocus,
 }: {
   draft: React.ComponentProps<typeof CourseGenerationSession>;
   threadId: string;
   messageId: string;
-  brief: string;
   sourceFocus: boolean;
 }) {
   const { t } = useTranslation();
@@ -150,22 +147,12 @@ function CourseHandoffDraft({
       </div>
     );
   if (!history.data) return <p role="status">{t("automations.loading")}</p>;
-  const name = "Mentingo AI - " + messageId + ".txt";
-  const text = history.data
-    .map(
-      (turn) =>
-        t(turn.role === "user" ? "liveCreator.you" : "navigationSideBar.aiAssistant") +
-        "\n" +
-        turn.text,
-    )
-    .join("\n\n");
   return (
     <CourseGenerationSession
       {...draft}
-      initialInstruction={brief}
+      initialInstruction={history.data.brief}
       sourceFocus={sourceFocus}
-      handoffHistory={history.data}
-      conversationSource={{ name, text }}
+      handoffHistory={history.data.history}
     />
   );
 }
@@ -178,7 +165,12 @@ const StartDraft = () => {
   const [params] = useSearchParams();
   const { data: actor } = useCurrentUserSuspense();
   const language = useLanguageStore((state) => state.language);
-  const { mutate: openDraft, isError } = useOpenCourseAuthoringDraft(language);
+  const { mutate: openDraft, isError } = useOpenCourseAuthoringDraft(
+    language,
+    location.state?.threadId && location.state?.messageId
+      ? { threadId: location.state.threadId, messageId: location.state.messageId }
+      : undefined,
+  );
   const requestedRef = useRef(false);
   const commandKey = authoringSessionCreateCommandKey(
     authoringSessionSelectionKey(

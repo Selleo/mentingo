@@ -1,5 +1,6 @@
 import { Type, type Static } from "@sinclair/typebox";
 
+import { messageMentions } from "src/ai/person-references/ai-person-references.schema";
 import { assistantHandoffHistorySchema } from "src/assistant/schemas/assistant.schema";
 import { UUIDSchema } from "src/common";
 import { supportedLanguagesSchema } from "src/courses/schemas/course.schema";
@@ -10,6 +11,19 @@ const ids = Type.Array(UUIDSchema, { maxItems: 2000, uniqueItems: true });
 const closed = { additionalProperties: false };
 export const domainSchema = Type.Union([Type.Literal("competencies"), Type.Literal("automations")]);
 export type CreatorDomain = Static<typeof domainSchema>;
+
+export const sessionHistorySchema = Type.Object({
+  sessions: Type.Array(
+    Type.Object({
+      sessionId: UUIDSchema,
+      title: Type.String(),
+      createdAt: Type.String(),
+      lastActivityAt: Type.String(),
+      targetId: Type.Union([UUIDSchema, Type.Null()]),
+    }),
+  ),
+  hasMore: Type.Boolean(),
+});
 
 export const itemSchema = Type.Object(
   {
@@ -35,8 +49,10 @@ export const itemSchema = Type.Object(
 export type CreatorItem = Static<typeof itemSchema>;
 const turns = Type.Array(
   Type.Object({
+    mentions: Type.Optional(messageMentions),
     id: UUIDSchema,
     role: Type.Union([Type.Literal("user"), Type.Literal("assistant")]),
+    kind: Type.Optional(Type.Union([Type.Literal("question"), Type.Literal("message")])),
     text: Type.String(),
   }),
 );
@@ -51,6 +67,8 @@ export const snapshotSchema = Type.Object({
   items: Type.Array(itemSchema),
   turns,
   handoffHistory: assistantHandoffHistorySchema,
+  changedItemIds: Type.Array(UUIDSchema),
+  applied: Type.Optional(Type.Boolean()),
 });
 export type CreatorReadSnapshot = Static<typeof snapshotSchema>;
 export const eventPageSchema = Type.Object({
@@ -71,6 +89,7 @@ export const eventPageSchema = Type.Object({
 export const openSchema = Type.Object(
   {
     commandId: UUIDSchema,
+    personScopeId: Type.Optional(UUIDSchema),
     language: supportedLanguagesSchema,
     brief: text,
     targetId: Type.Optional(UUIDSchema),
@@ -82,6 +101,7 @@ export const openSchema = Type.Object(
 export const commandSchema = Type.Object(
   {
     commandId: UUIDSchema,
+    personScopeId: Type.Optional(UUIDSchema),
     expectedRevision: revision,
     type: Type.Union([Type.Literal("generate"), Type.Literal("edit"), Type.Literal("stop")]),
     text: Type.Optional(text),

@@ -30,7 +30,7 @@ export function SavedAutomationEmail({ reference }: { reference: AutomationTempl
   if (!allowed || !template) {
     if (!option) return null;
     return (
-      <div className="flex items-start gap-2 rounded-lg border bg-white p-3 text-sm text-neutral-800">
+      <div className="flex items-start gap-2 border-t border-neutral-100 px-3.5 py-3 text-sm text-neutral-800">
         <Mail className="mt-1 size-4 shrink-0 text-primary-700" aria-hidden="true" />
         <div>
           <p className="text-xs text-neutral-600">{t("liveCreator.kind.emailTemplate")}</p>
@@ -42,6 +42,7 @@ export function SavedAutomationEmail({ reference }: { reference: AutomationTempl
   const resource = reference.type === "custom" ? reference.id : "defaults/" + reference.key;
   return (
     <CreatorEmail
+      embedded
       href={EMAIL_TEMPLATE_LIST_PATH + "/" + resource}
       savedVariables={template.variables}
       item={{

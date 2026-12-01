@@ -3353,6 +3353,30 @@ export const emailTemplates = pgTable(
   }),
 );
 
+export const aiPersonReferenceScopes = pgTable(
+  "ai_person_reference_scopes",
+  {
+    ...id,
+    tenantId,
+    ownerId: uuid("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    surface: text("surface").notNull(),
+    scopeId: uuid("scope_id").notNull(),
+    destination: uuid("destination"),
+    bindings: nativeJsonb<Record<string, string>>("bindings").notNull().default({}),
+    ...timestamps,
+  },
+  withTenantIdIndex("ai_person_reference_scopes", (table) => ({
+    scopeUnique: uniqueIndex("ai_person_ref_owned_scope_unique").on(
+      table.tenantId,
+      table.ownerId,
+      table.surface,
+      table.scopeId,
+    ),
+  })),
+);
+
 export const liveCreatorSessions = pgTable(
   "live_creator_sessions",
   {

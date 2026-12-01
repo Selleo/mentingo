@@ -9,6 +9,7 @@ import {
 } from "@repo/shared";
 import { Type, type Static } from "@sinclair/typebox";
 
+import { messageMentions } from "src/ai/person-references/ai-person-references.schema";
 import { baseResponse, UUIDSchema } from "src/common";
 import { supportedLanguagesSchema } from "src/courses/schemas/course.schema";
 
@@ -25,7 +26,10 @@ export const assistantHandoffHistorySchema = Type.Array(
   ),
   { maxItems: 100 },
 );
-const courseHandoffSchema = Type.Object({ history: assistantHandoffHistorySchema });
+const courseHandoffSchema = Type.Object({
+  brief: Type.String(),
+  history: assistantHandoffHistorySchema,
+});
 export const courseHandoffResponseSchema = baseResponse(courseHandoffSchema);
 export type CourseHandoff = Static<typeof courseHandoffSchema>;
 export const assistantRunSchema = Type.Object({
@@ -48,6 +52,7 @@ export const assistantThreadSchema = Type.Object({
   latestRun: Type.Optional(Type.Union([assistantRunSchema, Type.Null()])),
 });
 export const assistantMessageSchema = Type.Object({
+  mentions: Type.Optional(messageMentions),
   id: UUIDSchema,
   clientMessageId: Type.Optional(Type.Union([UUIDSchema, Type.Null()])),
   threadId: UUIDSchema,
@@ -59,6 +64,7 @@ export const assistantMessageSchema = Type.Object({
     Type.Union([
       Type.Object(
         {
+          opened: Type.Optional(Type.Boolean()),
           domain: Type.Union(ASSISTANT_CREATOR_DOMAINS.map((domain) => Type.Literal(domain))),
           brief: Type.String({ minLength: 1, maxLength: 8000 }),
         },
@@ -98,6 +104,7 @@ export const updateAssistantThreadSchema = Type.Object(
 export const sendAssistantMessageSchema = Type.Object(
   {
     clientMessageId: UUIDSchema,
+    personScopeId: Type.Optional(UUIDSchema),
     text: Type.String({ minLength: 1, maxLength: 8000, pattern: "\\S" }),
     language: supportedLanguagesSchema,
   },

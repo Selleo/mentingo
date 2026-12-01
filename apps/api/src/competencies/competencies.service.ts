@@ -294,6 +294,13 @@ export class CompetenciesService {
     return contributors.map(({ id, name }) => ({ id, name }));
   }
 
+  async getDefinitionCourses(actor: CurrentUserType, language: SupportedLanguages) {
+    return this.competenciesContextRepository.findAvailableCourses(
+      await this.resolveAuthorizedActor(actor),
+      language,
+    );
+  }
+
   /** Courses and people administrators choose from when defining competency conditions. */
   async getDefinitionOptions(
     actor: CurrentUserType,

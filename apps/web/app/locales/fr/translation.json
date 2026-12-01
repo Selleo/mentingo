@@ -1,4 +1,21 @@
 {
+  "aiPerson": {
+    "referenceUnavailable": "Cette personne est indisponible dans cette conversation. Utilisez @ pour sélectionner une personne disponible.",
+    "choose": "Sélectionnez une personne ou retirez @ pour envoyer",
+    "change": "Changer {{name}}",
+    "hint": "Tapez @ pour sélectionner une personne",
+    "search": "Personnes",
+    "query": "Saisissez un nom pour rechercher",
+    "empty": "Aucune personne correspondante",
+    "loading": "Recherche…",
+    "failed": "Impossible de charger la sélection. Réessayez.",
+    "remove": "Retirer {{name}}",
+    "unavailable": "Personne"
+  },
+  "aiChatGuidance": {
+    "label": "Conseils pour le chat IA",
+    "message": "Nous vous conseillons de vérifier l’exactitude des réponses et d’éviter de saisir des informations sensibles."
+  },
   "creator": {
     "previewChanged": "Le brouillon a changé. Vérifiez la version actuelle avant de valider.",
     "sessionConflict": "Le brouillon a changé. Vérifiez la version actuelle avant de valider.",
@@ -16,6 +33,15 @@
     "sessionNotFound": "Cette session est indisponible."
   },
   "liveCreator": {
+    "replyNeeded": "L’IA attend votre réponse",
+    "noReadinessImpact": "Le niveau de préparation actuel des collaborateurs restera inchangé.",
+    "blockedHeading": "À corriger avant application",
+    "revise": "Modifier dans le chat",
+    "fixBrief": "Corrige ce brouillon en tenant compte des points suivants :",
+    "selectedCount": "{{selected}} sur {{total}} sélectionnés",
+    "dependencySkipped": "Nécessite une modification ignorée.",
+    "changes": "Modifications",
+    "appliedHistory": "Modifications appliquées",
     "handoffHistory": "Échange précédent avec l’assistant IA",
     "mail": {
       "open": "Ouvrir l’e-mail",
@@ -54,13 +80,11 @@
     "templateScope": "Portée des modifications",
     "templateCopy": "Utiliser une copie pour cette automatisation",
     "templateShared": "Modifier le modèle partagé",
-    "draftSaved": "Brouillon privé enregistré",
     "draftSaving": "Enregistrement du brouillon privé…",
     "draftSaveFailed": "La dernière modification n’a pas pu être enregistrée",
     "draftTotal": "Total dans le brouillon : {{count}}",
     "applyGuidance": "Vérifiez le brouillon et consultez l’incidence des modifications. Appliquez ensuite les modifications sélectionnées.",
     "reconnect": "Connexion interrompue. Le dernier brouillon reçu est affiché.",
-    "publicTopic": "Sujet de recherche publique",
     "confirmShared": "Appliquer les modifications de {{name}} dans ces automatisations : {{automations}}",
     "field": "Champ",
     "before": "Actuel",
@@ -72,10 +96,8 @@
     "writing": "L’IA rédige…",
     "preview": "Voir les conséquences",
     "apply": "Appliquer les modifications sélectionnées",
-    "files": "Ajouter un fichier",
+    "fileHint": "PDF, DOCX, XLSX, TXT, MD · 8 MB",
     "mapping": "Décrivez la correspondance des colonnes",
-    "research": "Utiliser des sources publiques",
-    "urls": "URL publiques (facultatif)",
     "conversation": "Conversation",
     "you": "Vous",
     "review": "Examiner les modifications",
@@ -217,6 +239,11 @@
     }
   },
   "aiConversations": {
+    "handoff": {
+      "courses": "Le créateur de cours a été ouvert. La suite des échanges est conservée dans sa session.",
+      "competencies": "Le créateur de compétences a été ouvert. La suite des échanges est conservée dans sa session.",
+      "automations": "Le créateur d’automatisations a été ouvert. La suite des échanges est conservée dans sa session."
+    },
     "integration": "Intégration",
     "integrationId": "Identifiant de l’intégration",
     "externalParticipant": "Participant externe",

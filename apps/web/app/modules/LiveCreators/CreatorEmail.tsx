@@ -10,6 +10,7 @@ import { useGlobalSettings } from "~/api/queries/useGlobalSettings";
 import { Button } from "~/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
 import { usePlatformLogo } from "~/hooks/usePlatformLogo";
+import { cn } from "~/lib/utils";
 import { EmailTemplateBlocks } from "~/modules/Admin/EmailTemplates/components/EmailTemplateBlocks";
 import { EmailTemplateTextField } from "~/modules/Admin/EmailTemplates/components/EmailTemplateTextField";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
@@ -76,9 +77,10 @@ type Props = {
   href?: string;
   savedVariables?: EmailTemplateVariables;
   onBack?: () => void;
+  embedded?: boolean;
 };
 
-export function CreatorEmail({ item, onOpen, href, onBack, savedVariables }: Props) {
+export function CreatorEmail({ item, onOpen, href, onBack, savedVariables, embedded }: Props) {
   const { t } = useTranslation();
   const session = useLiveCreator();
   const uiLanguage = useLanguageStore((state) => state.language);
@@ -212,7 +214,12 @@ export function CreatorEmail({ item, onOpen, href, onBack, savedVariables }: Pro
     return (
       <article
         aria-label={title}
-        className="overflow-hidden rounded-xl border border-neutral-200 bg-white text-neutral-900 shadow-sm"
+        className={cn(
+          "overflow-hidden bg-white text-neutral-900",
+          embedded
+            ? "border-t border-neutral-100"
+            : "rounded-xl border border-neutral-200 shadow-sm",
+        )}
       >
         <div className="flex items-start gap-2.5 border-b border-neutral-100 px-3.5 py-3">
           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary-50 text-primary-700">

@@ -1,13 +1,15 @@
 import { randomUUID } from "node:crypto";
 
-import { ForbiddenException, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, NotFoundException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Test } from "@nestjs/testing";
 import { PERMISSIONS, SUPPORTED_LANGUAGES } from "@repo/shared";
 
+import { AiPersonReferencesService } from "src/ai/person-references/ai-person-references.service";
 import { AssistantRepository } from "src/assistant/assistant.repository";
 import { CompetenciesService } from "src/competencies/competencies.service";
 import { LumaService } from "src/luma/luma.service";
+import { PermissionsService } from "src/permissions/permissions.service";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { AutomationCreatorService } from "./automation-creator.service";
@@ -49,10 +51,39 @@ async function setup(context: unknown) {
     .fn()
     .mockResolvedValue({ baseline: { context, items: [] }, language: SUPPORTED_LANGUAGES.EN });
   const isAccountActive = jest.fn().mockResolvedValue(true);
+  const resolve = jest
+    .fn()
+    .mockRejectedValue(new BadRequestException("aiPerson.referenceUnavailable"));
   const module = await Test.createTestingModule({
     providers: [
       LiveCreatorsService,
-      { provide: LiveCreatorsRepository, useValue: { owned } },
+      {
+        provide: PermissionsService,
+        useValue: {
+          getUserAccess: jest
+            .fn()
+            .mockResolvedValue({ permissions: actor.permissions, roleSlugs: actor.roleSlugs }),
+        },
+      },
+      {
+        provide: AiPersonReferencesService,
+        useValue: {
+          adopt: jest.fn(),
+          list: jest.fn().mockResolvedValue([]),
+          validateText: jest.fn(),
+          resolve,
+        },
+      },
+      {
+        provide: LiveCreatorsRepository,
+        useValue: {
+          owned,
+          markActivity: jest.fn(),
+          isApplied: jest.fn().mockResolvedValue(false),
+          receipt: jest.fn(),
+          history: jest.fn().mockResolvedValue({ sessions: [], hasMore: false }),
+        },
+      },
       { provide: LumaService, useValue: { getLumaClient: () => ({ creators: { get, command } }) } },
       { provide: AssistantRepository, useValue: { isAccountActive } },
       ...[
@@ -64,10 +95,56 @@ async function setup(context: unknown) {
       ].map((provide) => ({ provide, useValue: {} })),
     ],
   }).compile();
-  return { service: module.get(LiveCreatorsService), owned, isAccountActive, get };
+  return {
+    service: module.get(LiveCreatorsService),
+    permissions: module.get(PermissionsService),
+    owned,
+    isAccountActive,
+    get,
+    command,
+    resolve,
+  };
 }
 
 describe("creator transcript handoff", () => {
+  it("rejects a revoked recipient before native apply, even when the producer returns the frozen revision", async () => {
+    const { service, command, resolve } = await setup({});
+    const item = {
+      id: randomUUID(),
+      kind: "step",
+      value: { config: { recipients: { type: "user", userId: "@person_10" } } },
+    };
+    command.mockResolvedValue({ status: "idle", revision: 1, items: [item] });
+    const selection = { expectedRevision: 1 };
+    await expect(
+      service.review("automations", sessionId, actor, selection, {
+        ...selection,
+        applicationId: randomUUID(),
+        previewToken: "previously approved",
+        confirmedDeletionIds: [],
+        confirmedVerifierIds: [],
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(resolve).toHaveBeenCalledWith(actor, "automations", sessionId, "@person_10");
+  });
+  it("rejects a stale role token when the currently stored permissions no longer allow apply", async () => {
+    const { service, get, permissions } = await setup({});
+    jest.spyOn(permissions, "getUserAccess").mockResolvedValue({ permissions: [], roleSlugs: [] });
+    await expect(
+      service.review("automations", sessionId, actor, { expectedRevision: 1 }),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    expect(get).not.toHaveBeenCalled();
+  });
+  it("checks management access before browsing history", async () => {
+    const { service } = await setup({});
+    await expect(
+      service.history("automations", { ...actor, permissions: [] }, "", 0),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(service.history("automations", actor, "", 0)).resolves.toEqual({
+      sessions: [],
+      hasMore: false,
+    });
+  });
   it("restores both authenticated speakers separately from creator turns on read and edit", async () => {
     const { service, owned } = await setup({ history });
     const result = await service.get("automations", sessionId, actor);

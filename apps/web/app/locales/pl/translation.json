@@ -1,4 +1,21 @@
 {
+  "aiPerson": {
+    "referenceUnavailable": "Ta osoba jest niedostępna w tej rozmowie. Wpisz @, aby wybrać dostępną osobę.",
+    "choose": "Wybierz osobę lub usuń @, aby wysłać",
+    "change": "Zmień osobę {{name}}",
+    "hint": "Wpisz @, aby wskazać osobę",
+    "search": "Osoby",
+    "query": "Wpisz imię lub nazwisko",
+    "empty": "Brak pasujących osób",
+    "loading": "Wyszukiwanie…",
+    "failed": "Nie udało się wczytać wyboru. Spróbuj ponownie.",
+    "remove": "Usuń {{name}}",
+    "unavailable": "Osoba"
+  },
+  "aiChatGuidance": {
+    "label": "Wskazówki dotyczące czatu AI",
+    "message": "Zalecamy sprawdzanie poprawności odpowiedzi i unikanie podawania informacji wrażliwych."
+  },
   "creator": {
     "previewChanged": "Szkic się zmienił. Sprawdź bieżący podgląd przed zapisem.",
     "sessionConflict": "Szkic się zmienił. Sprawdź bieżący podgląd przed zapisem.",
@@ -16,6 +33,15 @@
     "sessionNotFound": "Ta sesja kreatora jest niedostępna."
   },
   "liveCreator": {
+    "replyNeeded": "AI czeka na Twoją odpowiedź",
+    "noReadinessImpact": "Gotowość obecnych pracowników pozostanie bez zmian.",
+    "blockedHeading": "Przed zapisem potrzebne są poprawki",
+    "revise": "Popraw w rozmowie",
+    "fixBrief": "Popraw szkic, uwzględniając poniższe uwagi:",
+    "selectedCount": "Wybrano {{selected}} z {{total}}",
+    "dependencySkipped": "Wymaga pominiętej zmiany.",
+    "changes": "Zmiany",
+    "appliedHistory": "Zastosowane zmiany",
     "handoffHistory": "Wcześniejsza rozmowa z asystentem AI",
     "mail": {
       "open": "Otwórz wiadomość",
@@ -54,13 +80,11 @@
     "templateScope": "Zakres zmian szablonu",
     "templateCopy": "Użyj kopii w tej automatyzacji",
     "templateShared": "Edytuj wspólny szablon",
-    "draftSaved": "Zapisano prywatny szkic",
     "draftSaving": "Zapisywanie prywatnego szkicu…",
     "draftSaveFailed": "Nie udało się zapisać ostatniej zmiany",
     "draftTotal": "Łącznie w szkicu: {{count}}",
     "applyGuidance": "Sprawdź szkic i zobacz, jaki wpływ będą miały zmiany. Następnie zastosuj wybrane zmiany.",
     "reconnect": "Połączenie przerwane. Wyświetlamy ostatnio odebrany szkic.",
-    "publicTopic": "Publiczny temat do wyszukania",
     "confirmShared": "Zastosuj zmiany w {{name}} w automatyzacjach: {{automations}}",
     "field": "Pole",
     "before": "Obecnie",
@@ -72,10 +96,8 @@
     "writing": "AI pisze…",
     "preview": "Sprawdź wpływ",
     "apply": "Zastosuj wybrane zmiany",
-    "files": "Dodaj plik",
+    "fileHint": "PDF, DOCX, XLSX, TXT, MD · 8 MB",
     "mapping": "Opisz, jak przypisać te kolumny",
-    "research": "Użyj publicznych źródeł",
-    "urls": "Publiczne adresy URL (opcjonalne)",
     "conversation": "Rozmowa",
     "you": "Ty",
     "review": "Przejrzyj zmiany",
@@ -217,6 +239,11 @@
     }
   },
   "aiConversations": {
+    "handoff": {
+      "courses": "Autor rozmowy przeszedł do kreatora kursów. Dalsza wymiana wiadomości jest zapisywana w sesji kreatora.",
+      "competencies": "Autor rozmowy przeszedł do kreatora kompetencji. Dalsza wymiana wiadomości jest zapisywana w sesji kreatora.",
+      "automations": "Autor rozmowy przeszedł do kreatora automatyzacji. Dalsza wymiana wiadomości jest zapisywana w sesji kreatora."
+    },
     "integration": "Integracja",
     "integrationId": "Identyfikator integracji",
     "externalParticipant": "Uczestnik zewnętrzny",

@@ -8,6 +8,8 @@ import { cn } from "~/lib/utils";
 
 import { COURSE_AUTHORING_HANDLES } from "../../../e2e/data/curriculum/handles";
 
+import { useRegisterCreatorDrawer } from "./authoringSessionVisibility";
+
 import type {
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
@@ -54,6 +56,7 @@ export const CourseAuthoringDrawer = ({
   animateClose = false,
   contentRef,
 }: CourseAuthoringDrawerProps) => {
+  useRegisterCreatorDrawer(open);
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const [leaving, setLeaving] = useState(false);

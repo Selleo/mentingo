@@ -1,4 +1,4 @@
-import { FileText, Globe2 } from "lucide-react";
+import { FileText } from "lucide-react";
 import { useContext, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -8,7 +8,7 @@ import { Button } from "~/components/ui/button";
 import { AuthoringComposer } from "~/modules/CourseAuthoring/components/AuthoringComposer";
 import { CourseGenerationFileDropContext } from "~/modules/CourseAuthoring/components/CourseGenerationFileDropContext";
 
-import { CreatorTools, type CreatorResearch } from "./CreatorTools";
+import { CreatorTools } from "./CreatorTools";
 
 import type { LiveCreatorSnapshot } from "./liveCreator.types";
 
@@ -18,14 +18,15 @@ type Props = {
   text: string;
   setText: (text: string) => void;
   onSubmit: () => void;
+  onStopGeneration?: () => void;
   busy: boolean;
   sending: boolean;
   sourceBlocked: boolean;
-  status: string;
+  status?: string;
   toolsOpen: boolean;
   setToolsOpen: (open: boolean) => void;
-  research: CreatorResearch;
-  setResearch: (research: CreatorResearch) => void;
+  research: boolean;
+  setResearch: (research: boolean) => void;
 };
 export function CreatorComposer({
   compact,
@@ -33,6 +34,7 @@ export function CreatorComposer({
   text,
   setText,
   onSubmit,
+  onStopGeneration,
   busy,
   sending,
   sourceBlocked,
@@ -86,6 +88,7 @@ export function CreatorComposer({
         onPasteFile={pasteFile}
         isSubmitting={sending}
         hasActiveGeneration={working}
+        onStopGeneration={onStopGeneration}
         sendBlocked={busy || sourceBlocked}
         tools={
           <CreatorTools
@@ -99,7 +102,7 @@ export function CreatorComposer({
           />
         }
         attachments={
-          (!!files.data?.length || research.enabled) && (
+          !!files.data?.length && (
             <div className="mb-2 flex flex-wrap gap-1.5">
               {files.data?.map((file) => (
                 <button
@@ -112,16 +115,6 @@ export function CreatorComposer({
                   <span className="truncate">{file.name}</span>
                 </button>
               ))}
-              {research.enabled && (
-                <button
-                  type="button"
-                  className="inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs"
-                  onClick={showSources}
-                >
-                  <Globe2 className="size-3.5 text-primary-700" />
-                  {t("liveCreator.research")}
-                </button>
-              )}
             </div>
           )
         }
@@ -139,7 +132,7 @@ export function CreatorComposer({
           </Button>
         </div>
       )}
-      {!compact && (
+      {!compact && status && (
         <p role="status" className="mt-2 px-1 text-center text-[11px] text-neutral-500">
           {status}
         </p>

@@ -61,10 +61,6 @@ export class AutomationManagementService {
     @Inject(AUTOMATION_RUNTIME) private readonly automationRuntime: AutomationRuntime,
   ) {}
 
-  findMentionedRecipients(tenantId: UUIDType, text: string) {
-    return this.automationRecipientOptionsRepository.findMentionedRecipients(tenantId, text);
-  }
-
   async listAutomationRecipientOptions(query: AutomationRecipientOptionsQuery, tenantId: UUIDType) {
     const { rows, pagination } =
       await this.automationRecipientOptionsRepository.findAutomationRecipientOptionsPage(

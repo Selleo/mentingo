@@ -1891,6 +1891,20 @@
       "when": 1796109417240,
       "tag": "0269_assistant_creator_action",
       "breakpoints": true
+    },
+    {
+      "idx": 270,
+      "version": "7",
+      "when": 1796142087824,
+      "tag": "0270_ai_person_reference_scopes",
+      "breakpoints": true
+    },
+    {
+      "idx": 271,
+      "version": "7",
+      "when": 1796142198826,
+      "tag": "0271_ai_person_reference_tenant_isolation",
+      "breakpoints": true
     }
   ]
 }

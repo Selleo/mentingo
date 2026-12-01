@@ -197,7 +197,7 @@ export class AssistantRepository {
   }
 
   /** A handoff is anchored to the selected, completed message even in long-running threads. */
-  async historyThroughHandoff(
+  async readCreatorHandoff(
     actor: CurrentUserType,
     threadId: string,
     messageId: string,
@@ -205,7 +205,11 @@ export class AssistantRepository {
   ) {
     const anchor = alias(assistantMessages, "handoff");
     const rows = await this.db
-      .select({ role: assistantMessages.role, text: assistantMessages.text })
+      .select({
+        role: assistantMessages.role,
+        text: assistantMessages.text,
+        brief: sql<string>`${anchor.creatorAction}->>'brief'`,
+      })
       .from(assistantMessages)
       .innerJoin(
         anchor,
@@ -238,7 +242,41 @@ export class AssistantRepository {
       .orderBy(...getAssistantMessageOrder("desc"))
       .limit(100);
     if (!rows.length) throw new NotFoundException("common.toast.notFound");
-    return rows.reverse();
+    return {
+      brief: rows[0].brief,
+      history: rows.reverse().map(({ role, text }) => ({ role, text })),
+    };
+  }
+
+  async markCreatorOpened(
+    actor: CurrentUserType,
+    threadId: string,
+    messageId: string,
+    domain: AssistantCreatorDomain,
+  ) {
+    await this.db
+      .update(assistantMessages)
+      .set({
+        creatorAction: sql`jsonb_set(${assistantMessages.creatorAction}, '{opened}', 'true'::jsonb)`,
+      })
+      .where(
+        and(
+          eq(assistantMessages.id, messageId),
+          eq(assistantMessages.threadId, threadId),
+          eq(assistantMessages.tenantId, actor.tenantId),
+          eq(assistantMessages.role, ASSISTANT_MESSAGE_ROLES.ASSISTANT),
+          eq(assistantMessages.status, ASSISTANT_MESSAGE_STATUSES.COMPLETE),
+          sql`${assistantMessages.creatorAction}->>'domain' = ${domain}`,
+          sql`${assistantMessages.creatorAction}->>'opened' IS DISTINCT FROM 'true'`,
+          inArray(
+            assistantMessages.threadId,
+            this.db
+              .select({ id: assistantThreads.id })
+              .from(assistantThreads)
+              .where(this.owner(actor, threadId)),
+          ),
+        ),
+      );
   }
 
   async createSend(

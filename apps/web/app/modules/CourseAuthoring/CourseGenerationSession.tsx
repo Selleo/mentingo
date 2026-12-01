@@ -25,6 +25,7 @@ import { Button } from "~/components/ui/button";
 import { Skeleton } from "~/components/ui/skeleton";
 import { useToast } from "~/components/ui/use-toast";
 import { cn } from "~/lib/utils";
+import { PersonScope } from "~/modules/AiPeople/PersonScope";
 import { CreatorHandoffHistory } from "~/modules/LiveCreators/CreatorHandoffHistory";
 
 import { COURSE_AUTHORING_HANDLES } from "../../../e2e/data/curriculum/handles";
@@ -238,14 +239,13 @@ const isDuplicateResearchTask = (task: AuthoringTask, toolTaskIds: Set<string>) 
 
 function RestoredHandoffHistory({ threadId, messageId }: { threadId: string; messageId: string }) {
   const { data, isError } = useCourseHandoff(threadId, messageId);
-  return isError ? null : <CreatorHandoffHistory history={data} />;
+  return isError ? null : <CreatorHandoffHistory history={data?.history} />;
 }
 
 /** Composes the authoring panels and routes commands through session hooks. */
-export const CourseGenerationSession = ({
+const CourseGenerationWorkspace = ({
   initialInstruction,
   sourceFocus,
-  conversationSource,
   handoffHistory,
   courseId: id,
   language,
@@ -260,7 +260,6 @@ export const CourseGenerationSession = ({
   initialInstruction?: string;
   handoffHistory?: HandoffTurn[];
   sourceFocus?: boolean;
-  conversationSource?: { name: string; text: string };
   courseId: string;
   language: SupportedLanguages;
   sessionId: string;
@@ -1949,7 +1948,6 @@ export const CourseGenerationSession = ({
           composer={
             <AuthoringBriefPanel
               sourceFocus={sourceFocus}
-              conversationSource={projection.requests.length ? undefined : conversationSource}
               initialInstruction={projection.requests.length ? undefined : initialInstruction}
               course={context ?? { language: session.language, chapters: [] }}
               initialSourcePolicy={projection.sourcePolicy}
@@ -2017,3 +2015,13 @@ export const CourseGenerationSession = ({
     </PageWrapper>
   );
 };
+
+export function CourseGenerationSession(
+  props: React.ComponentProps<typeof CourseGenerationWorkspace>,
+) {
+  return (
+    <PersonScope surface="courses" scopeId={props.sessionId}>
+      <CourseGenerationWorkspace {...props} />
+    </PersonScope>
+  );
+}

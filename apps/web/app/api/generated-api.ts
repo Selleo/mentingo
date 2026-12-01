@@ -8440,6 +8440,7 @@ export interface GetAdminAiThreadMessagesResponse {
     content: string;
     participantId?: string | null;
     participantName?: string | null;
+    openedCreator?: "competencies" | "automations" | "courses" | null;
     status?: "pending" | "running" | "complete" | "failed" | "cancelled";
     createdAt: string;
   }[];
@@ -33985,6 +33986,18 @@ export interface UpdateThreadResponse {
 
 export interface GetCourseHandoffResponse {
   data: {
+    brief: string;
+    /** @maxItems 100 */
+    history: {
+      role: "user" | "assistant";
+      text: string;
+    }[];
+  };
+}
+
+export interface OpenCourseHandoffResponse {
+  data: {
+    brief: string;
     /** @maxItems 100 */
     history: {
       role: "user" | "assistant";
@@ -34023,6 +34036,7 @@ export interface ListMessagesResponse {
         description?: string;
       }[];
       creatorAction?: {
+        opened?: boolean;
         domain: "competencies" | "automations" | "courses";
         /**
          * @minLength 1
@@ -34054,6 +34068,8 @@ export interface ListMessagesResponse {
 export interface SendMessageBody {
   /** @format uuid */
   clientMessageId: string;
+  /** @format uuid */
+  personScopeId?: string;
   /**
    * @minLength 1
    * @maxLength 8000
@@ -34094,6 +34110,7 @@ export interface SendMessageResponse {
         description?: string;
       }[];
       creatorAction?: {
+        opened?: boolean;
         domain: "competencies" | "automations" | "courses";
         /**
          * @minLength 1
@@ -34132,6 +34149,7 @@ export interface SendMessageResponse {
         description?: string;
       }[];
       creatorAction?: {
+        opened?: boolean;
         domain: "competencies" | "automations" | "courses";
         /**
          * @minLength 1
@@ -35834,6 +35852,39 @@ export interface FinishScormAttemptResponse {
     scormStatus: string | null;
     nextScoId: string | null;
   };
+}
+
+export interface SearchPersonReferencesResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    displayName: string;
+    description?: string;
+  }[];
+}
+
+export interface BindPersonReferenceBody {
+  surface: "assistant" | "courses" | "competencies" | "automations";
+  /** @format uuid */
+  scopeId: string;
+  /** @format uuid */
+  userId: string;
+}
+
+export interface BindPersonReferenceResponse {
+  data: {
+    ref: string;
+    displayName: string;
+    description?: string;
+  };
+}
+
+export interface ListPersonReferencesResponse {
+  data: {
+    ref: string;
+    displayName: string;
+    description?: string;
+  }[];
 }
 
 export interface DiscoverPluginConnectionResponse {
@@ -37601,6 +37652,12 @@ export interface OpenAuthoringSessionBody {
   /** @format uuid */
   commandId: string;
   language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+  /** @format uuid */
+  personScopeId?: string;
+  /** @format uuid */
+  threadId?: string;
+  /** @format uuid */
+  messageId?: string;
 }
 
 export interface OpenAuthoringSessionResponse {
@@ -39638,6 +39695,12 @@ export interface OpenAuthoringDraftBody {
   /** @format uuid */
   commandId: string;
   language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+  /** @format uuid */
+  personScopeId?: string;
+  /** @format uuid */
+  threadId?: string;
+  /** @format uuid */
+  messageId?: string;
 }
 
 export interface OpenAuthoringDraftResponse {
@@ -40367,9 +40430,25 @@ export interface ReorderResponse {
   }[];
 }
 
+export interface ListCreatorSessionsResponse {
+  data: {
+    sessions: {
+      /** @format uuid */
+      sessionId: string;
+      title: string;
+      createdAt: string;
+      lastActivityAt: string;
+      targetId: string | null;
+    }[];
+    hasMore: boolean;
+  };
+}
+
 export interface OpenCreatorSessionBody {
   /** @format uuid */
   commandId: string;
+  /** @format uuid */
+  personScopeId?: string;
   /** @default "en" */
   language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
   /** @maxLength 32000 */
@@ -40422,6 +40501,7 @@ export interface OpenCreatorSessionResponse {
       /** @format uuid */
       id: string;
       role: "user" | "assistant";
+      kind?: "question" | "message";
       text: string;
     }[];
     /** @maxItems 100 */
@@ -40429,6 +40509,8 @@ export interface OpenCreatorSessionResponse {
       role: "user" | "assistant";
       text: string;
     }[];
+    changedItemIds: string[];
+    applied?: boolean;
   };
 }
 
@@ -40472,6 +40554,7 @@ export interface GetCreatorSessionResponse {
       /** @format uuid */
       id: string;
       role: "user" | "assistant";
+      kind?: "question" | "message";
       text: string;
     }[];
     /** @maxItems 100 */
@@ -40479,6 +40562,8 @@ export interface GetCreatorSessionResponse {
       role: "user" | "assistant";
       text: string;
     }[];
+    changedItemIds: string[];
+    applied?: boolean;
   };
 }
 
@@ -40527,6 +40612,8 @@ export interface GetCreatorEventsResponse {
 export interface SendCreatorCommandBody {
   /** @format uuid */
   commandId: string;
+  /** @format uuid */
+  personScopeId?: string;
   /** @min 0 */
   expectedRevision: number;
   type: "generate" | "edit" | "stop";
@@ -40609,6 +40696,7 @@ export interface SendCreatorCommandResponse {
       /** @format uuid */
       id: string;
       role: "user" | "assistant";
+      kind?: "question" | "message";
       text: string;
     }[];
     /** @maxItems 100 */
@@ -40616,6 +40704,8 @@ export interface SendCreatorCommandResponse {
       role: "user" | "assistant";
       text: string;
     }[];
+    changedItemIds: string[];
+    applied?: boolean;
   };
 }
 
@@ -49750,6 +49840,24 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
+     * @name AssistantControllerOpenCourseHandoff
+     * @request POST:/api/assistant/threads/{threadId}/messages/{messageId}/course-handoff
+     */
+    assistantControllerOpenCourseHandoff: (
+      threadId: string,
+      messageId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<OpenCourseHandoffResponse, any>({
+        path: `/api/assistant/threads/${threadId}/messages/${messageId}/course-handoff`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @name AssistantControllerListMessages
      * @request GET:/api/assistant/threads/{threadId}/messages
      */
@@ -51230,6 +51338,72 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       this.request<void, any>({
         path: `/api/scorm/content/${packageId}/*`,
         method: "GET",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiPersonReferencesControllerSearchPersonReferences
+     * @request GET:/api/ai/person-references/search
+     */
+    aiPersonReferencesControllerSearchPersonReferences: (
+      query?: {
+        surface?: "assistant" | "courses" | "competencies" | "automations";
+        /**
+         * @minLength 1
+         * @maxLength 100
+         */
+        query?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<SearchPersonReferencesResponse, any>({
+        path: `/api/ai/person-references/search`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiPersonReferencesControllerBindPersonReference
+     * @request POST:/api/ai/person-references/bind
+     */
+    aiPersonReferencesControllerBindPersonReference: (
+      data: BindPersonReferenceBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<BindPersonReferenceResponse, any>({
+        path: `/api/ai/person-references/bind`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiPersonReferencesControllerListPersonReferences
+     * @request GET:/api/ai/person-references
+     */
+    aiPersonReferencesControllerListPersonReferences: (
+      query?: {
+        surface?: "assistant" | "courses" | "competencies" | "automations";
+        /** @format uuid */
+        scopeId?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<ListPersonReferencesResponse, any>({
+        path: `/api/ai/person-references`,
+        method: "GET",
+        query: query,
+        format: "json",
         ...params,
       }),
 
@@ -53601,6 +53775,30 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         method: "PUT",
         body: data,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name LiveCreatorsControllerListCreatorSessions
+     * @request GET:/api/live-creators/{domain}/sessions
+     */
+    liveCreatorsControllerListCreatorSessions: (
+      domain: "competencies" | "automations",
+      query?: {
+        /** @maxLength 200 */
+        search?: string;
+        /** @min 0 */
+        offset?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<ListCreatorSessionsResponse, any>({
+        path: `/api/live-creators/${domain}/sessions`,
+        method: "GET",
+        query: query,
         format: "json",
         ...params,
       }),

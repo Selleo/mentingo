@@ -52,6 +52,7 @@ describe("CompetenciesCreatorService", () => {
   const setup = () => {
     const native = {
       buildActorContext: jest.fn().mockResolvedValue({ canManage: true }),
+      getDefinitionCourses: jest.fn().mockResolvedValue([]),
       getDefinitionOptions: jest.fn().mockResolvedValue({
         courses: [{ id: "available" }],
         people: [
@@ -87,12 +88,10 @@ describe("CompetenciesCreatorService", () => {
   };
   it("hydrates a targeted record across pages and excludes the people list from model context", async () => {
     const { service, sdk } = setup();
-    const snapshot = await service.context(actor, "en", category.id, [
-      "Weryfikatorem jest Jan Kowalski.",
-    ]);
+    const snapshot = await service.context(actor, "en", category.id);
     expect(snapshot.items).toEqual([{ ...category, baseRevision: 6 }]);
     expect(snapshot.context).not.toHaveProperty("people");
-    expect(snapshot.context.verifierCandidates).toEqual([{ id: "private", name: "Jan Kowalski" }]);
+    expect(snapshot.context).not.toHaveProperty("verifierCandidates");
     expect(sdk.categories).toHaveBeenCalledTimes(2);
   });
   it("applies validated dependencies in order with the exact accepted confirmations", async () => {

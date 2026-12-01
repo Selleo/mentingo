@@ -35,6 +35,7 @@ describe("Assistant bound run reconciliation", () => {
     pendingRuns: jest.Mock;
     updateRun: jest.Mock;
     createSend: jest.Mock;
+    getThread: jest.Mock;
     getRun: jest.Mock;
     bindWorkflow: jest.Mock;
     isAccountActive: jest.Mock;
@@ -75,6 +76,7 @@ describe("Assistant bound run reconciliation", () => {
         const nextRun = { ...baseRun, id: "run-2", status: "pending", workflowRunId: null };
         return { run: nextRun, userMessage: {}, assistantMessage: {}, created: true };
       }),
+      getThread: jest.fn(),
       getRun: jest.fn(async ({ runId }) =>
         runId === run.id
           ? run
@@ -99,6 +101,7 @@ describe("Assistant bound run reconciliation", () => {
       } as never,
       realtime as never,
       { courseAvailable: jest.fn().mockResolvedValue(true) } as never,
+      { adopt: jest.fn(), validateText: jest.fn() } as never,
     );
     jest
       .spyOn((service as unknown as { logger: { warn: () => void } }).logger, "warn")

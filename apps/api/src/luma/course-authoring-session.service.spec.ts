@@ -33,7 +33,7 @@ describe("CourseAuthoringSessionService source refresh", () => {
   beforeAll(() => FormatRegistry.Set("uuid", isUuid));
 
   function setup() {
-    const authorize = jest.fn().mockResolvedValue(undefined);
+    const authorize = jest.fn().mockResolvedValue(actor);
     const getContext = jest.fn().mockResolvedValue({
       courseId,
       language: SUPPORTED_LANGUAGES.EN,
@@ -137,6 +137,12 @@ describe("CourseAuthoringSessionService source refresh", () => {
     const accessDraft = jest.fn().mockResolvedValue(null);
     const openDraft = jest.fn();
     const authorizeDraft = jest.fn().mockResolvedValue(actor);
+    const people = {
+      list: jest.fn().mockResolvedValue([]),
+      validateText: jest.fn(),
+      adopt: jest.fn(),
+      inherit: jest.fn(),
+    };
     const service = new CourseAuthoringSessionService(
       {
         getLumaClient: jest
@@ -147,6 +153,8 @@ describe("CourseAuthoringSessionService source refresh", () => {
       { bind: jest.fn() } as never,
       { access: accessDraft, authorize: authorizeDraft } as never,
       { open: openDraft } as never,
+      people as never,
+      {} as never,
     );
     const input: AuthoringCommandBody = {
       schemaVersion: 1,
@@ -164,12 +172,52 @@ describe("CourseAuthoringSessionService source refresh", () => {
       openDraft,
       snapshot,
       receipt,
+      people,
       createSession,
       getSession,
       sendCommand,
       input,
     };
   }
+
+  it("forwards only session references when the author answers a course question", async () => {
+    const test = setup();
+    test.people.list.mockResolvedValue([
+      { ref: "@person_42", displayName: "Example Person", description: "example@test.invalid" },
+    ]);
+    const input = {
+      schemaVersion: 1,
+      commandId,
+      action: "question.answer",
+      answer: "Ask @person_42",
+      targetId: taskId,
+    } as const;
+    await test.service.command(courseId, sessionId, input, actor);
+    expect(test.people.validateText).toHaveBeenCalledWith(
+      actor,
+      "courses",
+      sessionId,
+      JSON.stringify(input),
+    );
+    expect(test.sendCommand).toHaveBeenCalledWith({
+      sessionId,
+      command: { ...input, actorId: actor.userId, personRefs: ["@person_42"] },
+    });
+  });
+
+  it("rejects an unbound course reference before sending a command to Luma", async () => {
+    const test = setup();
+    test.people.validateText.mockRejectedValue(new Error("aiPerson.referenceUnavailable"));
+    await expect(
+      test.service.command(
+        courseId,
+        sessionId,
+        { schemaVersion: 1, commandId, action: "question.answer", answer: "Ask @person_999" },
+        actor,
+      ),
+    ).rejects.toThrow("aiPerson.referenceUnavailable");
+    expect(test.sendCommand).not.toHaveBeenCalled();
+  });
 
   it("omits legacy upstream accounting while preserving the reasoning control", async () => {
     const test = setup();
@@ -285,7 +333,7 @@ describe("CourseAuthoringSessionService source refresh", () => {
     expect(test.accessDraft).toHaveBeenCalledTimes(1);
     expect(test.sendCommand).toHaveBeenCalledWith({
       sessionId,
-      command: { ...test.input, actorId: actor.userId },
+      command: { ...test.input, actorId: actor.userId, personRefs: [] },
     });
     expect(result).toEqual(test.receipt);
   });
@@ -358,7 +406,7 @@ describe("CourseAuthoringSessionService source refresh", () => {
 
     expect(test.sendCommand).toHaveBeenCalledWith({
       sessionId,
-      command: { ...input, actorId: actor.userId },
+      command: { ...input, actorId: actor.userId, personRefs: [] },
     });
   });
 
@@ -377,7 +425,7 @@ describe("CourseAuthoringSessionService source refresh", () => {
 
     expect(test.sendCommand).toHaveBeenCalledWith({
       sessionId,
-      command: { ...input, actorId: actor.userId },
+      command: { ...input, actorId: actor.userId, personRefs: [] },
     });
   });
 
@@ -400,7 +448,7 @@ describe("CourseAuthoringSessionService source refresh", () => {
 
     expect(test.sendCommand).toHaveBeenCalledWith({
       sessionId,
-      command: { ...input, actorId: actor.userId },
+      command: { ...input, actorId: actor.userId, personRefs: [] },
     });
   });
 
@@ -611,6 +659,13 @@ describe("CourseAuthoringSessionService list", () => {
       { authorize } as unknown as CourseAuthoringContextService,
       { bind: jest.fn() } as never,
       { access: jest.fn().mockResolvedValue(null) } as never,
+      {} as never,
+      {
+        list: jest.fn().mockResolvedValue([]),
+        validateText: jest.fn(),
+        adopt: jest.fn(),
+        inherit: jest.fn(),
+      } as never,
       {} as never,
     );
     return { service, authorize, listSessions };

@@ -6,6 +6,7 @@ import type { NativeReadTool } from "src/mcp/mcp-native-read.types";
 
 const selectedPersonTools = new Set(["get_user", "get_user_details", "list_user_groups"]);
 const ownProfileTools = new Set(["get_my_user", "get_my_user_details"]);
+export const isOwnProfileTool = (name: string) => ownProfileTools.has(name);
 export const isSelectedPersonTool = (name: string) => selectedPersonTools.has(name);
 const personRefPattern = "^@person_[1-9][0-9]*$";
 const profiles = new Set(["user", "person", "profile", "mention"]);
@@ -20,7 +21,7 @@ export function scopedAssistantTool(tool: NativeReadTool): NativeReadTool[] {
           "Search accessible learning content, categories and groups in an explicit language. Results have canonical tenant URLs.",
       },
     ];
-  if (ownProfileTools.has(tool.name))
+  if (isOwnProfileTool(tool.name))
     return [
       { ...tool, description: "Read permitted role and account state for the current actor." },
     ];
@@ -91,6 +92,7 @@ export function projectAssistantResult(
   name: string,
   raw: CallToolResult,
   personRef?: string,
+  canViewExtendedProfile = false,
 ): CallToolResult {
   if (raw.isError)
     return {
@@ -101,7 +103,7 @@ export function projectAssistantResult(
     ? raw.structuredContent
     : {};
   let data: Record<string, unknown>;
-  if (isSelectedPersonTool(name) || ownProfileTools.has(name)) {
+  if (isSelectedPersonTool(name) || isOwnProfileTool(name)) {
     const row = object(source.data) ? source.data : source;
     data = { ...(personRef && { personRef }) };
     for (const key of [
@@ -110,7 +112,7 @@ export function projectAssistantResult(
       "managedGroups",
       "archived",
       "isArchived",
-      "jobTitle",
+      ...(canViewExtendedProfile ? ["jobTitle"] : []),
     ]) {
       const field = row[key];
       if (!(key in row)) continue;

@@ -24,6 +24,7 @@ import { REDIS_CLIENT, RedisClientsModule } from "src/redis";
 import { WebSocketModule } from "src/websocket";
 
 import { AiModule } from "./ai/ai.module";
+import { AiPersonReferencesModule } from "./ai/person-references/ai-person-references.module";
 import { AnalyticsModule } from "./analytics/analytics.module";
 import { AnnouncementsModule } from "./announcements/announcements.module";
 import { ArticlesModule } from "./articles/articles.module";
@@ -168,6 +169,7 @@ import type { RedisClient } from "src/redis";
     WebSocketModule,
     AiModule,
     AssistantModule,
+    AiPersonReferencesModule,
     SettingsModule,
     ScormModule,
     CertificatesModule,

@@ -24,6 +24,7 @@ import { CurrentUserType } from "src/common/types/current-user.type";
 
 import {
   domainSchema,
+  sessionHistorySchema,
   openSchema,
   snapshotSchema,
   eventPageSchema,
@@ -48,6 +49,24 @@ const sourceParams = [...params, { type: "param" as const, name: "sourceId", sch
 @Controller("live-creators/:domain/sessions")
 export class LiveCreatorsController {
   constructor(private readonly creators: LiveCreatorsService) {}
+
+  @Get()
+  @Validate({
+    request: [
+      domainParam,
+      { type: "query", name: "search", schema: Type.Optional(Type.String({ maxLength: 200 })) },
+      { type: "query", name: "offset", schema: Type.Optional(Type.Integer({ minimum: 0 })) },
+    ],
+    response: baseResponse(sessionHistorySchema),
+  })
+  async listCreatorSessions(
+    @Param("domain") domain: CreatorDomain,
+    @Query("search") search: string | undefined,
+    @Query("offset") offset: number | undefined,
+    @CurrentUser() actor: CurrentUserType,
+  ) {
+    return new BaseResponse(await this.creators.history(domain, actor, search ?? "", offset ?? 0));
+  }
 
   @Post()
   @Validate({

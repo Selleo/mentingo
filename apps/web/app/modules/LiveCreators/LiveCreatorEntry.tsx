@@ -22,6 +22,8 @@ import { cn } from "~/lib/utils";
 import { AI_COURSE_CREATION_PATH } from "~/modules/Admin/AddCourse/utils/addCourseOrigin";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 
+import { creatorSessionPath } from "./creatorSessionPath";
+
 import type { LiveCreatorDomain } from "./liveCreator.types";
 
 type EntryDomain = LiveCreatorDomain | "courses";
@@ -60,13 +62,9 @@ export function LiveCreatorEntry({
       { domain, input: { language, brief, threadId, messageId, targetId, commandId } },
       {
         onSuccess: (snapshot) => {
-          const params = new URLSearchParams({ creatorSessionId: snapshot.sessionId });
-          let path = "/competencies";
-          if (domain === "competencies") {
-            params.set("tab", "setup");
-            params.set("section", "competencies");
-          } else path = "/admin/automations/" + (targetId ?? "new");
-          navigate(path + "?" + params.toString(), { state: { sourceFocus } });
+          navigate(creatorSessionPath(domain, snapshot.sessionId, targetId), {
+            state: { sourceFocus },
+          });
         },
       },
     );

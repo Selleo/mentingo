@@ -2,6 +2,8 @@ import { createContext, useContext, type ReactNode } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
+import { useMentionMarkdown } from "~/modules/AiPeople/useMentionMarkdown";
+
 import { AssistantSourceLink } from "./AssistantSourceLink";
 
 import type { AssistantSource } from "../assistant.types";
@@ -27,10 +29,13 @@ const markdownComponents = {
 export function AssistantMarkdown({
   text,
   sources = [],
+  mentions,
 }: {
   text: string;
   sources?: readonly AssistantSource[];
+  mentions?: { ref: string; displayName: string }[];
 }) {
+  const mentionMarkdown = useMentionMarkdown(mentions);
   const verifiedSources = sources.filter((source) => {
     if (source.url.includes("\\") || source.url.startsWith("//")) return false;
     try {
@@ -50,7 +55,11 @@ export function AssistantMarkdown({
   return (
     <div className="prose prose-sm max-w-none break-words text-sm text-foreground prose-headings:font-semibold prose-headings:text-foreground prose-p:leading-6 prose-a:text-primary-700 dark:prose-a:text-primary-300 prose-pre:overflow-x-auto prose-pre:bg-neutral-100 dark:prose-pre:bg-neutral-800 prose-pre:text-foreground">
       <SourcesContext.Provider value={sourcesByUrl}>
-        <Markdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+        <Markdown
+          remarkPlugins={[remarkGfm]}
+          rehypePlugins={[mentionMarkdown]}
+          components={markdownComponents}
+        >
           {text}
         </Markdown>
       </SourcesContext.Provider>

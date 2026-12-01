@@ -8,9 +8,15 @@ import type { SupportedLanguages } from "@repo/shared";
 import type { AuthoringSessionCommandId } from "~/modules/CourseAuthoring/authoringSessionSelection";
 
 /** Opens a draft using the same creation command across an interrupted attempt. */
-export const useOpenCourseAuthoringDraft = (language: SupportedLanguages) =>
+export const useOpenCourseAuthoringDraft = (
+  language: SupportedLanguages,
+  handoff?: { threadId: string; messageId: string },
+) =>
   useMutation({
-    mutationFn: (commandId: AuthoringSessionCommandId) => openAuthoringDraft(language, commandId),
+    mutationFn: (commandId: AuthoringSessionCommandId) =>
+      handoff
+        ? openAuthoringDraft(language, commandId, handoff)
+        : openAuthoringDraft(language, commandId),
     retry: false,
     onSuccess: (session) => {
       queryClient.setQueryData(authoringSessionKey(session.courseId, session.sessionId), session);

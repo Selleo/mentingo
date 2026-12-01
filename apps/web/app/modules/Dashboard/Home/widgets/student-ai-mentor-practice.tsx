@@ -22,6 +22,7 @@ import {
 } from "~/api/queries/useCurrentThreadMessages";
 import { useLumaConfigured } from "~/api/queries/useLumaConfigured";
 import { queryClient } from "~/api/queryClient";
+import { AiChatGuidance } from "~/components/AiChatGuidance";
 import { AiMentorReplayLoader } from "~/components/AiMentorReplayLoader";
 import { Icon } from "~/components/Icon";
 import { Badge } from "~/components/ui/badge";
@@ -107,7 +108,7 @@ function ScenarioComposer({
         onSubmit();
       }}
     >
-      <div className="grid min-h-0 min-w-0 grid-cols-[2rem_minmax(0,1fr)_2rem] items-end gap-2">
+      <div className="grid min-h-0 min-w-0 grid-cols-[2rem_minmax(0,1fr)_2rem_2rem] items-end gap-2">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -158,6 +159,7 @@ function ScenarioComposer({
           maxRows={maxRows}
         />
 
+        <AiChatGuidance />
         <Button
           type="submit"
           size="icon"
@@ -207,6 +209,7 @@ function ConversationComposer({
         ariaLabel={t("aiMentorPractice.message")}
         textInputTestId={AI_MENTOR_PRACTICE_HANDLES.WIDGET_MESSAGE_INPUT}
       />
+      <AiChatGuidance />
       <Button
         type="submit"
         size="icon"

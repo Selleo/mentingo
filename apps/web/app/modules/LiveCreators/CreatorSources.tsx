@@ -1,5 +1,5 @@
 import { useLocation } from "@remix-run/react";
-import { FileText, LoaderCircle, Paperclip, X } from "lucide-react";
+import { FileText, LoaderCircle, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -8,6 +8,7 @@ import { getTranslatedApiErrorMessage } from "~/api/utils/getTranslatedApiErrorM
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import { AuthoringFileRow } from "~/modules/CourseAuthoring/components/AuthoringToolsMenu";
 
 import type { LiveCreatorSnapshot } from "./liveCreator.types";
 import type { useChangeCreatorSource } from "~/api/mutations/liveCreators/useChangeCreatorSource";
@@ -26,39 +27,36 @@ export function CreatorSources({
   const fieldId = useId();
 
   const location = useLocation();
-  const sourceButton = useRef<HTMLButtonElement>(null);
+  const sourceButton = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (location.state?.sourceFocus === true) sourceButton.current?.focus();
   }, [location.key, location.state]);
-  const fileInput = useRef<HTMLInputElement>(null);
+
   const [mapping, setMapping] = useState<Record<string, string>>({});
   const { mutate, isPending, error, variables } = mutation;
   const uploading = isPending && variables?.type === "upload" ? variables.file.name : null;
   return (
     <div className="space-y-1">
-      <input
-        type="file"
-        ref={fileInput}
-        className="hidden"
-        tabIndex={-1}
-        aria-hidden="true"
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          if (file) mutate({ type: "upload", file, sourceId: crypto.randomUUID() });
-          event.target.value = "";
-        }}
-      />
-      <button
-        type="button"
-        ref={sourceButton}
+      <AuthoringFileRow
+        inputId={fieldId}
+        label={t("courseAuthoring.tools.attachFiles")}
+        help={t("liveCreator.fileHint")}
         disabled={disabled || isPending}
-        aria-busy={!!uploading || undefined}
-        onClick={() => fileInput.current?.click()}
-        className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2 text-left text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none dark:text-neutral-100 dark:hover:bg-neutral-800"
       >
-        <Paperclip aria-hidden="true" className="size-4 shrink-0 text-neutral-600" />
-        {t("liveCreator.files")}
-      </button>
+        <input
+          type="file"
+          accept=".pdf,.docx,.xlsx,.txt,.md"
+          id={fieldId}
+          ref={sourceButton}
+          disabled={disabled || isPending}
+          className="sr-only"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) mutate({ type: "upload", file, sourceId: crypto.randomUUID() });
+            event.target.value = "";
+          }}
+        />
+      </AuthoringFileRow>
       {uploading && (
         <div
           role="status"

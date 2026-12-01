@@ -1,5 +1,7 @@
 import { ForbiddenException, Injectable, ServiceUnavailableException } from "@nestjs/common";
 import {
+  hasAnyPermission,
+  PERMISSIONS,
   ASSISTANT_OUTCOME_KINDS,
   ASSISTANT_RUN_ACTIVITIES,
   ASSISTANT_RUN_STATUSES,
@@ -31,6 +33,7 @@ import {
   hasAssistantReadableContent,
 } from "./assistant-links";
 import {
+  isOwnProfileTool,
   isSelectedPersonTool,
   projectAssistantResult,
   scopedAssistantTool,
@@ -162,7 +165,12 @@ export class AssistantExecutionService {
         capabilities,
         instructions: [
           instructions,
-          "Only a person explicitly selected in this conversation may be referenced. Keep their exact @person_N token in tool arguments, replies and creator handoffs. Ask the user to select a person when missing. Do not look up, resolve or invent names, emails, logins or account IDs.",
+          ...(creatorDomains.includes("competencies")
+            ? [
+                "The competencies creator can configure who verifies a competency or level. For a request to designate a verifier or validator, call propose_creator for competencies and carry the selected @person_N into the brief. If the target is missing, let the creator clarify it. Awarding a competency to a learner remains outside this operation.",
+              ]
+            : []),
+          "Only a person explicitly selected in this conversation may be referenced. Keep their exact @person_N token in tool arguments, replies and creator handoffs. In user-facing prose, write the reference as plain text without backticks or code formatting. Ask the user to select a person when missing. Do not look up, resolve or invent names, emails, logins or account IDs.",
         ].join("\n\n"),
         messages,
         tools: assistantTools,
@@ -225,7 +233,14 @@ export class AssistantExecutionService {
           if (activity) await this.setActivity(input, activity);
         },
       );
-      const result = projectAssistantResult(name, raw, personRef);
+      const profileRead = isSelectedPersonTool(name) || isOwnProfileTool(name);
+      const canViewExtendedProfile =
+        profileRead &&
+        hasAnyPermission((await this.permissions.getUserAccess(run.userId)).permissions, [
+          PERMISSIONS.COURSE_UPDATE,
+          PERMISSIONS.COURSE_UPDATE_OWN,
+        ]);
+      const result = projectAssistantResult(name, raw, personRef, canViewExtendedProfile);
       if (!result.isError) {
         const sources = collectAssistantSources(result.structuredContent, run.origin, name);
         const latest = await this.assistantRepository.getRun(input);

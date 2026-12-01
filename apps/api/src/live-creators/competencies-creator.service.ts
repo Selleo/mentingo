@@ -111,12 +111,7 @@ export class CompetenciesCreatorService {
     private readonly competenciesClientService: CompetenciesClientService,
   ) {}
 
-  async context(
-    actor: CurrentUserType,
-    language: SupportedLanguages,
-    targetId?: string,
-    references: string[] = [],
-  ) {
+  async context(actor: CurrentUserType, language: SupportedLanguages, targetId?: string) {
     const identity = await this.authorize(actor, language);
     const catalog = await this.competenciesClientService.requestWithClient(async (client) => {
       const perPage = COMPETENCIES_MAX_PAGE_SIZE;
@@ -128,7 +123,7 @@ export class CompetenciesCreatorService {
       ]);
       return { categories, competencies, profiles, settings: { warningDays: summary.warningDays } };
     });
-    const options = await this.competenciesService.getDefinitionOptions(actor, language);
+    const courses = await this.competenciesService.getDefinitionCourses(actor, language);
     const items: CreatorItem[] = [];
     if (targetId) {
       const category = catalog.categories.find((row) => row.id === targetId);
@@ -161,26 +156,23 @@ export class CompetenciesCreatorService {
       }
       if (items.length !== 1) throw new NotFoundException("competencies.notFound");
     }
-    const existing = catalog.competencies.find((row) => row.id === targetId);
-    const selected = new Set(
-      existing?.levels.flatMap((level) =>
-        level.conditions.flatMap((condition) => condition.verifierIds ?? []),
-      ),
-    );
-    // Share only the options already selected or named in the material supplied by this author.
-    const normalize = (text: string) => text.normalize("NFKC").toLocaleLowerCase(language).trim();
-    const text = normalize(references.join("\n"));
-    const verifierCandidates = options.people.filter(
-      (person) =>
-        selected.has(person.id) ||
-        text.includes(person.id) ||
-        (person.name.trim() && text.includes(normalize(person.name))),
-    );
     return {
       context: {
         ...catalog,
-        courses: options.courses,
-        verifierCandidates,
+        competencies: catalog.competencies.map((row) =>
+          row.id === targetId
+            ? row
+            : {
+                ...row,
+                levels: row.levels.map((level) => ({
+                  ...level,
+                  conditions: level.conditions.map(
+                    ({ verifierIds: _privateIds, ...condition }) => condition,
+                  ),
+                })),
+              },
+        ),
+        courses,
         valueSchemas: competencyCreatorValueSchemas,
       },
       items,

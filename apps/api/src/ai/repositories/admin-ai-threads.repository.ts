@@ -194,7 +194,10 @@ export class AdminAiThreadsRepository {
         ? eq(adminAiThreadSummaries.status, adminAiThreadQuery.status)
         : undefined,
       adminAiThreadQuery.search
-        ? sql`${adminAiThreadSummaries.title} ILIKE ${`%${adminAiThreadQuery.search.replace(/[\\%_]/g, "\\$&")}%`}`
+        ? sql`${adminAiThreadSummaries.title} ILIKE ${`%${adminAiThreadQuery.search.replace(
+            /[\\%_]/g,
+            "\\$&",
+          )}%`}`
         : undefined,
       adminAiThreadQuery.from
         ? gte(adminAiThreadSummaries.createdAt, adminAiThreadQuery.from)
@@ -272,6 +275,10 @@ export class AdminAiThreadsRepository {
           content: assistantMessages.text,
           participantId: assistantMessages.externalUserId,
           participantName: assistantMessages.externalUserName,
+          openedCreator: sql<
+            AdminAiThreadMessage["openedCreator"]
+          >`CASE WHEN ${assistantMessages.creatorAction}->>'opened' = 'true' THEN ${assistantMessages.creatorAction}->>'domain' END`,
+
           status: assistantMessages.status,
           createdAt: assistantMessages.createdAt,
         })

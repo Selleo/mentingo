@@ -1,4 +1,21 @@
 {
+  "aiPerson": {
+    "referenceUnavailable": "Diese Person ist in dieser Unterhaltung nicht verfügbar. Wähle mit @ eine verfügbare Person aus.",
+    "choose": "Person auswählen oder @ zum Senden entfernen",
+    "change": "{{name}} ändern",
+    "hint": "Mit @ eine Person auswählen",
+    "search": "Personen",
+    "query": "Namen zum Suchen eingeben",
+    "empty": "Keine passenden Personen",
+    "loading": "Suche läuft…",
+    "failed": "Auswahl konnte nicht geladen werden. Erneut versuchen.",
+    "remove": "{{name}} entfernen",
+    "unavailable": "Person"
+  },
+  "aiChatGuidance": {
+    "label": "Hinweise zum KI-Chat",
+    "message": "Wir empfehlen, Antworten auf ihre Richtigkeit zu prüfen und keine sensiblen Informationen einzugeben."
+  },
   "creator": {
     "previewChanged": "Der Entwurf hat sich geändert. Prüfen Sie die aktuelle Vorschau.",
     "sessionConflict": "Der Entwurf hat sich geändert. Prüfen Sie die aktuelle Vorschau.",
@@ -16,6 +33,15 @@
     "sessionNotFound": "Diese Sitzung ist nicht verfügbar."
   },
   "liveCreator": {
+    "replyNeeded": "Die KI wartet auf deine Antwort",
+    "noReadinessImpact": "Die Einsatzbereitschaft der aktuellen Mitarbeitenden bleibt unverändert.",
+    "blockedHeading": "Vor dem Anwenden korrigieren",
+    "revise": "Im Chat überarbeiten",
+    "fixBrief": "Korrigiere den Entwurf anhand dieser Hinweise:",
+    "selectedCount": "{{selected}} von {{total}} ausgewählt",
+    "dependencySkipped": "Erfordert eine übersprungene Änderung.",
+    "changes": "Änderungen",
+    "appliedHistory": "Übernommene Änderungen",
     "handoffHistory": "Bisheriges Gespräch mit dem KI-Assistenten",
     "mail": {
       "open": "E-Mail öffnen",
@@ -54,13 +80,11 @@
     "templateScope": "Geltungsbereich der Vorlage",
     "templateCopy": "Eine Kopie für diese Automatisierung verwenden",
     "templateShared": "Gemeinsam genutzte Vorlage bearbeiten",
-    "draftSaved": "Privater Entwurf gespeichert",
     "draftSaving": "Privater Entwurf wird gespeichert…",
     "draftSaveFailed": "Letzte Änderung konnte nicht gespeichert werden",
     "draftTotal": "Im Entwurf insgesamt: {{count}}",
     "applyGuidance": "Prüfe den Entwurf und seine Auswirkungen. Übernimm anschließend die ausgewählten Änderungen.",
     "reconnect": "Verbindung unterbrochen. Der zuletzt empfangene Entwurf wird angezeigt.",
-    "publicTopic": "Öffentliches Suchthema",
     "confirmShared": "Änderungen an {{name}} für diese Automatisierungen übernehmen: {{automations}}",
     "field": "Feld",
     "before": "Aktuell",
@@ -72,10 +96,8 @@
     "writing": "KI schreibt…",
     "preview": "Auswirkungen prüfen",
     "apply": "Auswahl übernehmen",
-    "files": "Datei hinzufügen",
+    "fileHint": "PDF, DOCX, XLSX, TXT, MD · 8 MB",
     "mapping": "Spaltenzuordnung beschreiben",
-    "research": "Öffentliche Quellen verwenden",
-    "urls": "Öffentliche URLs (optional)",
     "conversation": "Unterhaltung",
     "you": "Du",
     "review": "Änderungen prüfen",
@@ -217,6 +239,11 @@
     }
   },
   "aiConversations": {
+    "handoff": {
+      "courses": "Kurseditor geöffnet. Weitere Nachrichten werden in der Editorsitzung gespeichert.",
+      "competencies": "Kompetenzeditor geöffnet. Weitere Nachrichten werden in der Editorsitzung gespeichert.",
+      "automations": "Automatisierungseditor geöffnet. Weitere Nachrichten werden in der Editorsitzung gespeichert."
+    },
     "integration": "Integration",
     "integrationId": "Integrations-ID",
     "externalParticipant": "Externer Teilnehmer",

@@ -32,8 +32,16 @@ export type LiveCreatorSnapshot = {
   status: "idle" | "generating" | "failed";
   brief: string;
   items: LiveCreatorItem[];
+  changedItemIds?: string[];
+  applied?: boolean;
   handoffHistory?: HandoffTurn[];
-  turns: { id: string; role: "user" | "assistant"; text: string }[];
+  turns: {
+    mentions?: { ref: string; displayName: string }[];
+    kind?: "question" | "message";
+    id: string;
+    role: "user" | "assistant";
+    text: string;
+  }[];
 };
 
 export type CreatorEvent = {

@@ -1,4 +1,21 @@
 {
+  "aiPerson": {
+    "referenceUnavailable": "Esta persona no está disponible en esta conversación. Usa @ para seleccionar a alguien disponible.",
+    "choose": "Selecciona a una persona o elimina @ para enviar",
+    "change": "Cambiar a {{name}}",
+    "hint": "Escribe @ para seleccionar a una persona",
+    "search": "Personas",
+    "query": "Escribe un nombre para buscar",
+    "empty": "No hay coincidencias",
+    "loading": "Buscando…",
+    "failed": "No se pudo cargar la selección. Inténtalo de nuevo.",
+    "remove": "Quitar a {{name}}",
+    "unavailable": "Persona"
+  },
+  "aiChatGuidance": {
+    "label": "Consejos para el chat con IA",
+    "message": "Recomendamos revisar la exactitud de las respuestas y evitar introducir información sensible."
+  },
   "creator": {
     "previewChanged": "El borrador cambió. Revisa la versión actual antes de aplicar.",
     "sessionConflict": "El borrador cambió. Revisa la versión actual antes de aplicar.",
@@ -16,6 +33,15 @@
     "sessionNotFound": "Esta sesión no está disponible."
   },
   "liveCreator": {
+    "replyNeeded": "La IA espera tu respuesta",
+    "noReadinessImpact": "El nivel de preparación actual del personal se mantendrá.",
+    "blockedHeading": "Corrige estos problemas antes de aplicar",
+    "revise": "Revisar en el chat",
+    "fixBrief": "Corrige el borrador según estas indicaciones:",
+    "selectedCount": "{{selected}} de {{total}} seleccionados",
+    "dependencySkipped": "Requiere un cambio omitido.",
+    "changes": "Cambios",
+    "appliedHistory": "Cambios aplicados",
     "handoffHistory": "Conversación anterior con el asistente de IA",
     "mail": {
       "open": "Abrir correo",
@@ -54,13 +80,11 @@
     "templateScope": "Alcance de los cambios",
     "templateCopy": "Usar una copia para esta automatización",
     "templateShared": "Editar la plantilla compartida",
-    "draftSaved": "Borrador privado guardado",
     "draftSaving": "Guardando el borrador privado…",
     "draftSaveFailed": "No se pudo guardar el último cambio",
     "draftTotal": "Total en el borrador: {{count}}",
     "applyGuidance": "Revisa el borrador y consulta el impacto de los cambios. Después, aplica los cambios seleccionados.",
     "reconnect": "Conexión interrumpida. Se muestra el último borrador recibido.",
-    "publicTopic": "Tema de investigación pública",
     "confirmShared": "Aplicar cambios a {{name}} en estas automatizaciones: {{automations}}",
     "field": "Campo",
     "before": "Actual",
@@ -72,10 +96,8 @@
     "writing": "La IA está escribiendo…",
     "preview": "Ver impacto",
     "apply": "Aplicar cambios seleccionados",
-    "files": "Añadir archivo",
+    "fileHint": "PDF, DOCX, XLSX, TXT, MD · 8 MB",
     "mapping": "Describe cómo asignar las columnas",
-    "research": "Usar fuentes públicas",
-    "urls": "URL públicas (opcional)",
     "conversation": "Conversación",
     "you": "Tú",
     "review": "Revisar cambios",
@@ -217,6 +239,11 @@
     }
   },
   "aiConversations": {
+    "handoff": {
+      "courses": "Se abrió el creador de cursos. Los mensajes posteriores se guardan en la sesión del creador.",
+      "competencies": "Se abrió el creador de competencias. Los mensajes posteriores se guardan en la sesión del creador.",
+      "automations": "Se abrió el creador de automatizaciones. Los mensajes posteriores se guardan en la sesión del creador."
+    },
     "integration": "Integración",
     "integrationId": "ID de integración",
     "externalParticipant": "Participante externo",

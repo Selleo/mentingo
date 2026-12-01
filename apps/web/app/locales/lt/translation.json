@@ -1,4 +1,21 @@
 {
+  "aiPerson": {
+    "referenceUnavailable": "Šis asmuo šiame pokalbyje nepasiekiamas. Įveskite @ ir pasirinkite pasiekiamą asmenį.",
+    "choose": "Pasirinkite asmenį arba prieš siųsdami pašalinkite @",
+    "change": "Pakeisti asmenį {{name}}",
+    "hint": "Įveskite @, kad pasirinktumėte asmenį",
+    "search": "Asmenys",
+    "query": "Įveskite vardą arba pavardę",
+    "empty": "Atitinkančių asmenų nerasta",
+    "loading": "Ieškoma…",
+    "failed": "Nepavyko įkelti pasirinkimo. Bandykite dar kartą.",
+    "remove": "Pašalinti {{name}}",
+    "unavailable": "Asmuo"
+  },
+  "aiChatGuidance": {
+    "label": "DI pokalbio patarimai",
+    "message": "Rekomenduojame tikrinti atsakymų tikslumą ir neįvesti neskelbtinos informacijos."
+  },
   "creator": {
     "previewChanged": "Juodraštis pasikeitė. Prieš taikydami patikrinkite naujausią peržiūrą.",
     "sessionConflict": "Juodraštis pasikeitė. Prieš taikydami patikrinkite naujausią peržiūrą.",
@@ -16,6 +33,15 @@
     "sessionNotFound": "Ši sesija nepasiekiama."
   },
   "liveCreator": {
+    "replyNeeded": "DI laukia jūsų atsakymo",
+    "noReadinessImpact": "Dabartinis darbuotojų pasirengimas nepasikeis.",
+    "blockedHeading": "Prieš taikydami pataisykite",
+    "revise": "Taisyti pokalbyje",
+    "fixBrief": "Pataisyk juodraštį pagal šias pastabas:",
+    "selectedCount": "Pasirinkta {{selected}} iš {{total}}",
+    "dependencySkipped": "Reikalingas praleistas pakeitimas.",
+    "changes": "Pakeitimai",
+    "appliedHistory": "Pritaikyti pakeitimai",
     "handoffHistory": "Ankstesnis pokalbis su DI asistentu",
     "mail": {
       "open": "Atverti laišką",
@@ -54,13 +80,11 @@
     "templateScope": "Šablono pakeitimų taikymas",
     "templateCopy": "Šiai automatizacijai naudoti kopiją",
     "templateShared": "Redaguoti bendrinamą šabloną",
-    "draftSaved": "Privatus juodraštis išsaugotas",
     "draftSaving": "Saugomas privatus juodraštis…",
     "draftSaveFailed": "Nepavyko išsaugoti paskutinio pakeitimo",
     "draftTotal": "Iš viso juodraštyje: {{count}}",
     "applyGuidance": "Peržiūrėkite juodraštį ir pakeitimų poveikį. Kai būsite pasiruošę, pritaikykite pasirinktus pakeitimus.",
     "reconnect": "Ryšys nutrūko. Rodomas paskutinis gautas juodraštis.",
-    "publicTopic": "Vieša paieškos tema",
     "confirmShared": "Taikyti {{name}} pakeitimus šioms automatizacijoms: {{automations}}",
     "field": "Laukas",
     "before": "Dabar",
@@ -72,10 +96,8 @@
     "writing": "DI rašo…",
     "preview": "Peržiūrėti poveikį",
     "apply": "Taikyti pasirinktus pakeitimus",
-    "files": "Pridėti failą",
+    "fileHint": "PDF, DOCX, XLSX, TXT, MD · 8 MB",
     "mapping": "Aprašykite stulpelių susiejimą",
-    "research": "Naudoti viešus šaltinius",
-    "urls": "Viešieji URL (nebūtina)",
     "conversation": "Pokalbis",
     "you": "Jūs",
     "review": "Peržiūrėti pakeitimus",
@@ -217,6 +239,11 @@
     }
   },
   "aiConversations": {
+    "handoff": {
+      "courses": "Atverta kursų kūrimo priemonė. Tolesnės žinutės įrašomos jos seanse.",
+      "competencies": "Atverta kompetencijų kūrimo priemonė. Tolesnės žinutės įrašomos jos seanse.",
+      "automations": "Atverta automatizacijų kūrimo priemonė. Tolesnės žinutės įrašomos jos seanse."
+    },
     "integration": "Integracija",
     "integrationId": "Integracijos ID",
     "externalParticipant": "Išorinis dalyvis",

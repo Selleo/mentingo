@@ -71,19 +71,20 @@ function Harness({
 it("minimizes the course conversation after sending, preserves typed follow-up and hands control back to the native editor", async () => {
   renderWith({ withQuery: true }).render(<Harness />);
   expect(await screen.findByTestId("live-creator-prompt")).toHaveValue(initial.brief);
+  expect(screen.queryByText("Private draft saved")).not.toBeInTheDocument();
   fireEvent.click(screen.getByTestId("live-creator-send"));
   const dock = await screen.findByTestId("live-creator-dock");
   fireEvent.change(within(dock).getByTestId("live-creator-dock-prompt"), {
     target: { value: "A draft from the small composer" },
   });
-  expect(within(dock).getByTestId("live-creator-dock-send")).toBeDisabled();
+  expect(within(dock).getByTestId("live-creator-dock-send")).toHaveAccessibleName("Stop");
   fireEvent.click(await within(dock).findByRole("button", { name: "Open creator conversation" }));
   expect(screen.getByText(initial.brief)).toBeVisible();
   expect(screen.getByTestId("live-creator-prompt")).toHaveValue("A draft from the small composer");
   fireEvent.change(screen.getByTestId("live-creator-prompt"), {
     target: { value: "A follow-up I am drafting" },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Take control" }));
+  fireEvent.click(screen.getByRole("button", { name: "Stop" }));
   await waitFor(() =>
     expect(send).toHaveBeenLastCalledWith(
       expect.objectContaining({ type: "stop", expectedRevision: 1 }),
@@ -97,6 +98,30 @@ it("minimizes the course conversation after sending, preserves typed follow-up a
   );
   expect(screen.getByTestId("live-creator-prompt")).toHaveValue("A follow-up I am drafting");
 });
+it("enables public research without separate inputs and sends the inline link in the prompt", async () => {
+  renderWith({ withQuery: true }).render(<Harness />);
+  const instruction = "Create a lead profile using https://example.org/framework";
+  fireEvent.change(await screen.findByTestId("live-creator-prompt"), {
+    target: { value: instruction },
+  });
+  fireEvent.click(screen.getByTestId("live-creator-tools"));
+  const toggle = await screen.findByRole("button", { name: "Web search" });
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getAllByRole("button", { name: "Web search" })).toHaveLength(1);
+  expect(screen.queryByText("Public research topic (sent to search)")).not.toBeInTheDocument();
+  expect(screen.queryByText("Public URLs (optional)")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByTestId("live-creator-send"));
+  expect(send).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      type: "generate",
+      text: instruction,
+      research: { query: "", urls: [] },
+    }),
+    expect.any(Object),
+  );
+});
+
 it("translates a failed turn, keeps its original prompt and lets the author retry", async () => {
   renderWith({ withQuery: true }).render(
     <Harness
@@ -130,6 +155,7 @@ it("restores the original assistant exchange before private automation edits wit
   };
   const { unmount } = renderWith({ withQuery: true }).render(<Harness start={start} />);
   const history = await screen.findByTestId("creator-handoff-history");
+  expect(within(history).queryByRole("heading")).toBeNull();
   expect(within(history).getByText("Send a welcome email")).toBeVisible();
   expect(within(history).getByText("I will open the automation editor")).toBeVisible();
   expect(within(history).queryByText(start.brief)).toBeNull();
@@ -148,6 +174,8 @@ it("keeps a direct creator entry free of assistant history", async () => {
   renderWith({ withQuery: true }).render(<Harness />);
   expect(await screen.findByTestId("live-creator-prompt")).toBeVisible();
   expect(screen.queryByTestId("creator-handoff-history")).toBeNull();
+  expect(screen.queryByRole("tab")).toBeNull();
+  expect(screen.queryByRole("button", { name: /^Changes/ })).toBeNull();
 });
 
 it("consumes attachment focus on the first handoff and preserves the other route state and prompt", async () => {
@@ -156,14 +184,79 @@ it("consumes attachment focus on the first handoff and preserves the other route
   window.history.replaceState(entry, "");
   try {
     const { unmount } = renderWith({ withQuery: true }).render(<Harness handoff />);
-    expect(await screen.findByRole("button", { name: "Add a file" })).toBeVisible();
+    expect(await screen.findByLabelText(/^Attach files/)).toBeVisible();
     expect(screen.getByTestId("live-creator-prompt")).toHaveValue(initial.brief);
     expect(window.history.state).toEqual({ ...entry, usr: { origin: "assistant" } });
     unmount();
     renderWith({ withQuery: true }).render(<Harness handoff />);
     expect(await screen.findByTestId("live-creator-prompt")).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Add a file" })).toBeNull();
+    expect(screen.queryByLabelText(/^Attach files/)).toBeNull();
   } finally {
     window.history.replaceState(previous, "");
   }
+});
+
+it("reopens the minimized conversation for a new question and preserves the drafted reply", async () => {
+  function IncomingQuestion() {
+    const [snapshot, setSnapshot] = useState<LiveCreatorSnapshot>({
+      ...initial,
+      status: "generating",
+      turns: [{ id: "sent", role: "user", text: "Use a group condition" }],
+    });
+    return (
+      <MemoryRouter>
+        <button
+          onClick={() =>
+            setSnapshot({
+              ...snapshot,
+              status: "idle",
+              turns: [
+                ...snapshot.turns,
+                {
+                  id: "asked",
+                  role: "assistant",
+                  kind: "question",
+                  text: "Which supported condition should I use?",
+                },
+              ],
+            })
+          }
+        >
+          Receive reply
+        </button>
+        <LiveCreatorContext.Provider
+          value={{ snapshot, edit: vi.fn(), editing: false, editFailed: false }}
+        >
+          <CreatorControls />
+        </LiveCreatorContext.Provider>
+      </MemoryRouter>
+    );
+  }
+  renderWith({ withQuery: true }).render(<IncomingQuestion />);
+  fireEvent.change(await screen.findByTestId("live-creator-dock-prompt"), {
+    target: { value: "Keep my answer" },
+  });
+  fireEvent.click(screen.getByText("Receive reply"));
+  expect(await screen.findByText("Which supported condition should I use?")).toBeVisible();
+  expect(screen.getByTestId("live-creator-prompt")).toHaveValue("Keep my answer");
+  expect(screen.queryByTestId("live-creator-dock")).toBeNull();
+});
+it("opens a pending question on resume", async () => {
+  renderWith({ withQuery: true }).render(
+    <Harness
+      start={{
+        ...initial,
+        turns: [
+          {
+            id: "asked",
+            role: "assistant",
+            kind: "question",
+            text: "Which supported condition should I use?",
+          },
+        ],
+      }}
+    />,
+  );
+  expect(await screen.findByText("Which supported condition should I use?")).toBeVisible();
+  expect(screen.queryByTestId("live-creator-dock")).toBeNull();
 });

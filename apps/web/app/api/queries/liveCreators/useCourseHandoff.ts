@@ -11,8 +11,8 @@ export function useCourseHandoff(threadId?: string, messageId?: string) {
     queryFn: () =>
       inAssistantSession(scope, async () => {
         if (!threadId || !messageId) throw Error("missing handoff");
-        return (await ApiClient.api.assistantControllerGetCourseHandoff(threadId, messageId)).data
-          .data.history;
+        return (await ApiClient.api.assistantControllerOpenCourseHandoff(threadId, messageId)).data
+          .data;
       }),
     retry: false,
   });

@@ -42,16 +42,16 @@ vi.mock("./CourseGenerationSession", () => ({
   CourseGenerationSession: ({
     sessionId,
     handoffHistory,
-    conversationSource,
+    initialInstruction,
   }: {
     sessionId: string;
     handoffHistory?: { text: string }[];
-    conversationSource?: { text: string };
+    initialInstruction?: string;
   }) => (
     <>
       <p>{sessionId}</p>
       {handoffHistory?.map((turn) => <p key={turn.text}>{turn.text}</p>)}
-      {conversationSource && <output aria-label="Source">{conversationSource.text}</output>}
+      {initialInstruction && <output aria-label="Brief">{initialInstruction}</output>}
     </>
   ),
 }));
@@ -134,19 +134,24 @@ describe("AI course draft route", () => {
     expect(mockOpen).not.toHaveBeenCalled();
   });
 
-  it("loads the protected original exchange and preserves it as a course source on a fresh page", async () => {
+  it("restores the protected exchange and editable instruction on a fresh page", async () => {
     mockHandoff.mockReturnValue({
-      data: [
-        { role: "user", text: "Include a short quiz" },
-        { role: "assistant", text: "I will open the creator" },
-      ],
+      data: {
+        brief: "Create a course for leaders with a short quiz",
+        history: [
+          { role: "user", text: "Include a short quiz" },
+          { role: "assistant", text: "I will open the creator" },
+        ],
+      },
     });
     renderDraft(
       "?draftId=draft-a&sessionId=session-a&handoffSessionId=session-a&handoffThreadId=thread&handoffMessageId=message",
     );
     expect(mockHandoff).toHaveBeenCalledWith("thread", "message");
-    expect(await screen.findByText("Include a short quiz")).toBeVisible();
-    expect(screen.getByLabelText("Source")).toHaveTextContent("I will open the creator");
+    expect(await screen.findByText("I will open the creator")).toBeVisible();
+    expect(screen.getByLabelText("Brief")).toHaveTextContent(
+      "Create a course for leaders with a short quiz",
+    );
   });
 
   it("shows only the permission error if a course handoff is denied", async () => {

@@ -1,4 +1,21 @@
 {
+  "aiPerson": {
+    "referenceUnavailable": "Tato osoba není v této konverzaci dostupná. Pomocí @ vyberte dostupnou osobu.",
+    "choose": "Pro odeslání vyberte osobu nebo odstraňte @",
+    "change": "Změnit osobu {{name}}",
+    "hint": "Pro výběr osoby napište @",
+    "search": "Osoby",
+    "query": "Vyhledejte osobu podle jména",
+    "empty": "Žádné odpovídající osoby",
+    "loading": "Vyhledávání…",
+    "failed": "Výběr se nepodařilo načíst. Zkuste to znovu.",
+    "remove": "Odebrat {{name}}",
+    "unavailable": "Osoba"
+  },
+  "aiChatGuidance": {
+    "label": "Doporučení pro chat s AI",
+    "message": "Doporučujeme ověřovat správnost odpovědí a nezadávat citlivé informace."
+  },
   "creator": {
     "previewChanged": "Koncept se změnil. Před použitím ověřte aktuální náhled.",
     "sessionConflict": "Koncept se změnil. Před použitím ověřte aktuální náhled.",
@@ -16,6 +33,15 @@
     "sessionNotFound": "Tato relace není dostupná."
   },
   "liveCreator": {
+    "replyNeeded": "AI čeká na vaši odpověď",
+    "noReadinessImpact": "Připravenost stávajících zaměstnanců se nezmění.",
+    "blockedHeading": "Před použitím opravte návrh",
+    "revise": "Upravit v chatu",
+    "fixBrief": "Oprav návrh podle těchto připomínek:",
+    "selectedCount": "Vybráno {{selected}} z {{total}}",
+    "dependencySkipped": "Vyžaduje přeskočenou změnu.",
+    "changes": "Změny",
+    "appliedHistory": "Použité změny",
     "handoffHistory": "Předchozí rozhovor s AI asistentem",
     "mail": {
       "open": "Otevřít e-mail",
@@ -54,13 +80,11 @@
     "templateScope": "Rozsah změn šablony",
     "templateCopy": "Použít kopii pro tuto automatizaci",
     "templateShared": "Upravit sdílenou šablonu",
-    "draftSaved": "Soukromý koncept uložen",
     "draftSaving": "Ukládání soukromého konceptu…",
     "draftSaveFailed": "Poslední změnu se nepodařilo uložit",
     "draftTotal": "Celkem v konceptu: {{count}}",
     "applyGuidance": "Zkontrolujte koncept a prohlédněte si dopady změn. Poté použijte vybrané změny.",
     "reconnect": "Připojení bylo přerušeno. Zobrazuje se poslední přijatý koncept.",
-    "publicTopic": "Veřejné téma pro vyhledávání",
     "confirmShared": "Použít změny šablony {{name}} v automatizacích: {{automations}}",
     "field": "Pole",
     "before": "Aktuální",
@@ -72,10 +96,8 @@
     "writing": "AI píše…",
     "preview": "Zobrazit dopad",
     "apply": "Použít vybrané změny",
-    "files": "Přidat soubor",
+    "fileHint": "PDF, DOCX, XLSX, TXT, MD · 8 MB",
     "mapping": "Popište přiřazení sloupců",
-    "research": "Použít veřejné zdroje",
-    "urls": "Veřejné adresy URL (volitelné)",
     "conversation": "Konverzace",
     "you": "Vy",
     "review": "Zkontrolovat změny",
@@ -217,6 +239,11 @@
     }
   },
   "aiConversations": {
+    "handoff": {
+      "courses": "Autor otevřel editor kurzů. Další zprávy se ukládají do relace editoru.",
+      "competencies": "Autor otevřel editor kompetencí. Další zprávy se ukládají do relace editoru.",
+      "automations": "Autor otevřel editor automatizací. Další zprávy se ukládají do relace editoru."
+    },
     "integration": "Integrace",
     "integrationId": "ID integrace",
     "externalParticipant": "Externí účastník",

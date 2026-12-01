@@ -13,6 +13,8 @@ import {
 } from "@repo/shared";
 import { match } from "ts-pattern";
 
+import { AiPersonReferencesService } from "src/ai/person-references/ai-person-references.service";
+import { messagePresenter } from "src/ai/person-references/message-presenter";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { AssistantCreatorAccessService } from "./assistant-creator-access.service";
@@ -47,6 +49,7 @@ export class AssistantService {
     private readonly tenantDbRunnerService: TenantDbRunnerService,
     private readonly assistantRealtimeService: AssistantRealtimeService,
     private readonly creatorAccess: AssistantCreatorAccessService,
+    private readonly personReferences: AiPersonReferencesService,
   ) {}
 
   /** Broadcasts only checkpoints that the committed update actually wrote. */
@@ -94,19 +97,23 @@ export class AssistantService {
     await this.requireActor(user);
     if (!(await this.creatorAccess.courseAvailable(user.permissions)))
       throw new ForbiddenException("auth.error.missingPermission");
-    return {
-      history: await this.assistantRepository.historyThroughHandoff(
-        user,
-        threadId,
-        messageId,
-        "courses",
-      ),
-    };
+    return this.assistantRepository.readCreatorHandoff(user, threadId, messageId, "courses");
+  }
+
+  async openCourseHandoff(user: CurrentUserType, threadId: string, messageId: string) {
+    const handoff = await this.getCourseHandoff(user, threadId, messageId);
+    await this.assistantRepository.markCreatorOpened(user, threadId, messageId, "courses");
+    return handoff;
   }
 
   async listMessages(user: CurrentUserType, threadId: string, query: AssistantPageQuery) {
     await this.requireActor(user);
-    return this.assistantRepository.listMessages(user, threadId, query);
+    const page = await this.assistantRepository.listMessages(user, threadId, query);
+    const present = await messagePresenter(
+      page.items.map((message) => message.text),
+      () => this.personReferences.list(user, "assistant", threadId),
+    );
+    return { ...page, items: page.items.map(present) };
   }
 
   async sendMessage(user: CurrentUserType, threadId: string, body: SendAssistantMessage) {
@@ -115,6 +122,9 @@ export class AssistantService {
       throw new ServiceUnavailableException("assistant.errors.unavailable");
     const tenant = await this.assistantRepository.findTenantState(user.tenantId);
     if (!tenant?.host) throw new ServiceUnavailableException("assistant.errors.unavailable");
+    await this.assistantRepository.getThread(user, threadId);
+    await this.personReferences.adopt(user, "assistant", threadId, body.personScopeId);
+    await this.personReferences.validateText(user, "assistant", threadId, body.text);
     const origin = new URL(tenant.host).origin;
     const { created, ...sent } = await this.assistantRepository.createSend(
       user,
@@ -133,8 +143,14 @@ export class AssistantService {
         this.logger.warn(`Assistant workflow handoff pending for ${sent.run.id}`);
       }
     }
+    const present = await messagePresenter(
+      [sent.userMessage.text, sent.assistantMessage.text],
+      () => this.personReferences.list(user, "assistant", threadId),
+    );
     return {
       ...sent,
+      userMessage: present(sent.userMessage),
+      assistantMessage: present(sent.assistantMessage),
       run: await this.assistantRepository.getRun({ tenantId: user.tenantId, runId: sent.run.id }),
     };
   }

@@ -116,74 +116,77 @@ export function CanvasNode(props: CanvasNodeProps) {
       <div className="flex select-none flex-col items-center [--connector-color:theme(colors.neutral.400)]">
         <div className="relative">
           <Card
-            ref={setNodeRef}
             className={cn(
-              "group flex w-80 cursor-pointer items-center gap-2 border border-neutral-200 bg-white shadow-sm hover:border-neutral-300 px-3 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-inset",
+              "group w-80 overflow-hidden border-neutral-200 bg-white shadow-sm transition-colors hover:border-neutral-300",
               {
                 "ring-1 ring-primary/40 ring-inset": selectedId === node.id,
                 "ring-2 ring-primary/40 ring-inset": isOver,
               },
             )}
-            role="button"
-            tabIndex={0}
-            onClick={() => onSelect(node.id)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                onSelect(node.id);
-              }
-            }}
           >
-            <span
-              className={cn("flex size-8 shrink-0 items-center justify-center rounded-md", {
-                "bg-primary-50 text-primary-600": !isCondition,
-                "bg-neutral-100 text-neutral-600": isCondition,
-              })}
-            >
-              {isCondition ? (
-                <GitBranch className="size-4" />
-              ) : (
-                <AutomationNodeIcon
-                  eventKind={
-                    node.type === AUTOMATION_STEP_TYPES.TRIGGER ? node.config.eventKind : undefined
-                  }
-                />
-              )}
-            </span>
-            <span className="min-w-0 flex-1 break-words text-sm font-medium">
-              {groupConditionId ? (
-                <GroupConditionLabel groupId={groupConditionId} fallbackLabel={labelFor(node)} />
-              ) : (
-                labelFor(node)
-              )}
-            </span>
-            <CreatorCursor itemId={node.id} />
-            <Button
-              variant="ghost"
-              size="icon"
-              disabled={readonly}
-              className="size-6 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
-              aria-label={t("automationBuilder.canvas.removeNode")}
-              onClick={(event) => {
-                event.stopPropagation();
-                setDeleteOpen(true);
-              }}
-            >
-              <Trash2 className="size-3.5 text-error-500" />
-            </Button>
-          </Card>
-          {templateRef && (
-            <div className="mt-2 w-80">
-              {draftEmail ? (
+            <div ref={setNodeRef} className="flex items-center gap-2 pr-3">
+              <button
+                type="button"
+                className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-inset"
+                onClick={() => onSelect(node.id)}
+              >
+                <span
+                  className={cn("flex size-8 shrink-0 items-center justify-center rounded-md", {
+                    "bg-primary-50 text-primary-600": !isCondition,
+                    "bg-neutral-100 text-neutral-600": isCondition,
+                  })}
+                >
+                  {isCondition ? (
+                    <GitBranch className="size-4" />
+                  ) : (
+                    <AutomationNodeIcon
+                      eventKind={
+                        node.type === AUTOMATION_STEP_TYPES.TRIGGER
+                          ? node.config.eventKind
+                          : undefined
+                      }
+                    />
+                  )}
+                </span>
+                <span className="min-w-0 flex-1 break-words text-sm font-medium">
+                  {groupConditionId ? (
+                    <GroupConditionLabel
+                      groupId={groupConditionId}
+                      fallbackLabel={labelFor(node)}
+                    />
+                  ) : templateRef ? (
+                    t("automationBuilder.blocks.sendEmail")
+                  ) : (
+                    labelFor(node)
+                  )}
+                </span>
+                <CreatorCursor itemId={node.id} />
+              </button>
+              <Button
+                variant="ghost"
+                size="icon"
+                disabled={readonly}
+                className="size-6 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                aria-label={t("automationBuilder.canvas.removeNode")}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setDeleteOpen(true);
+                }}
+              >
+                <Trash2 className="size-3.5 text-error-500" />
+              </Button>
+            </div>
+            {templateRef &&
+              (draftEmail ? (
                 <CreatorEmail
+                  embedded
                   item={draftEmail}
                   onOpen={(opener) => props.onOpenEmail(draftEmail.id, opener)}
                 />
               ) : (
                 <SavedAutomationEmail reference={templateRef} />
-              )}
-            </div>
-          )}
+              ))}
+          </Card>
           {isTrigger && props.overlappingAutomationNames.length > 0 && (
             <details className="group absolute left-full top-2.5 ml-3 w-max select-none rounded-2xl border border-neutral-200 bg-white text-xs text-neutral-600 shadow-sm">
               <summary className="flex cursor-pointer list-none items-center gap-1.5 whitespace-nowrap rounded-2xl px-2.5 py-1.5 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">

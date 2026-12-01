@@ -28,15 +28,19 @@ export const SESSION_STATUS = {
   DISCARDED: "discarded",
 } as const;
 
-type Props = {
+type MenuSession = Pick<
+  AuthoringSessionSummary,
+  "sessionId" | "title" | "createdAt" | "lastActivityAt"
+> & { status?: string };
+type Props<Session extends MenuSession> = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  sessions: AuthoringSessionSummary[];
+  sessions: Session[];
   selectedSessionId: string | null;
   selectedTitle?: string;
   search: string;
   onSearchChange: (value: string) => void;
-  onSelect: (session: AuthoringSessionSummary) => void;
+  onSelect: (session: Session) => void;
   onNewChat: () => void;
   creating: boolean;
   loading: boolean;
@@ -45,7 +49,7 @@ type Props = {
   onLoadMore: () => void;
 };
 
-export const AuthoringSessionMenu = ({
+export const AuthoringSessionMenu = <Session extends MenuSession>({
   open,
   onOpenChange,
   sessions,
@@ -60,7 +64,7 @@ export const AuthoringSessionMenu = ({
   hasNextPage,
   isFetchingNextPage,
   onLoadMore,
-}: Props) => {
+}: Props<Session>) => {
   const { t } = useTranslation();
   const language = useLanguageStore((state) => state.language);
   const newChatLabel = t("courseAuthoring.conversation.newChat", { defaultValue: "New chat" });
