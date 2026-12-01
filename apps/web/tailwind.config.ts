@@ -1,6 +1,9 @@
+import mentingoDesignSystemPreset from "@selleo/mentingo-design-system/tailwind-v3";
+
 import type { Config } from "tailwindcss";
 
 const config = {
+  presets: [mentingoDesignSystemPreset],
   darkMode: ["class"],
   content: [
     "./pages/**/*.{ts,tsx}",
