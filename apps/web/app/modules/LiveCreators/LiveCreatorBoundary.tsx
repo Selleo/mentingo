@@ -102,7 +102,12 @@ function ConnectedSession({
           if (!open) navigate(domain === "competencies" ? "/competencies" : "/admin/automations");
         }}
       >
-        <section className="mx-auto w-full max-w-3xl space-y-4 overflow-auto p-4">
+        <section
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Let keyboard users focus and scroll the transcript.
+          tabIndex={0}
+          aria-label={title}
+          className="mx-auto h-full w-full max-w-3xl space-y-4 overflow-y-auto overscroll-contain p-4"
+        >
           <CreatorHandoffHistory history={snapshot.handoffHistory} />
           {snapshot.turns.map((turn) => (
             <ChatMessage
