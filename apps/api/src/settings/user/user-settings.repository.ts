@@ -12,7 +12,11 @@ import {
 } from "src/storage/schema";
 import { settingsToJSONBuildObject } from "src/utils/settings-to-json-build-object";
 
-import { mergeSettingsValues, setSettingsValue } from "../utils/settings-sql.utils";
+import {
+  mergeSettingsValues,
+  setSettingsValue,
+  toggleSettingsValue,
+} from "../utils/settings-sql.utils";
 
 import type {
   AdminSettingsJSONContentSchema,
@@ -152,6 +156,19 @@ export class UserSettingsRepository {
     const [updatedSettings] = await this.db
       .update(settings)
       .set({ settings: setSettingsValue(settingKey, value) })
+      .where(eq(settings.userId, userId))
+      .returning({ settings: sql<AdminSettingsJSONContentSchema>`${settings.settings}` });
+
+    return updatedSettings?.settings;
+  }
+
+  async toggleUserSettingValue(
+    userId: UUIDType,
+    settingKey: string,
+  ): Promise<AdminSettingsJSONContentSchema> {
+    const [updatedSettings] = await this.db
+      .update(settings)
+      .set({ settings: toggleSettingsValue(settingKey, false) })
       .where(eq(settings.userId, userId))
       .returning({ settings: sql<AdminSettingsJSONContentSchema>`${settings.settings}` });
 

@@ -1,7 +1,7 @@
 import type { SETTINGS_IMAGE_ASSET } from "../constants/settings-image.constants";
 import type { GlobalSettingsJSONContentSchema } from "../schemas/settings.schema";
 import type { SQL } from "drizzle-orm";
-import type { UUIDType } from "src/common";
+import type { DatabasePg, UUIDType } from "src/common";
 import type { CurrentUserType } from "src/common/types/current-user.type";
 
 export type GlobalSettingsRecord = {
@@ -32,5 +32,5 @@ export type BooleanGlobalSettingKey = {
 export type GlobalSettingsUpdate = {
   settingsUpdate: SQL;
   actor?: CurrentUserType;
-  previousRecord?: GlobalSettingsRecord;
+  transaction?: DatabasePg;
 };

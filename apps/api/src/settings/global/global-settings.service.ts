@@ -12,7 +12,7 @@ import { GlobalSettingsRepository } from "./global-settings.repository";
 
 import type { GlobalSettingsJSONContentSchema } from "../schemas/settings.schema";
 import type { GlobalSettingsRecord, SettingsImageS3Keys } from "../types/global-settings.types";
-import type { UUIDType } from "src/common";
+import type { DatabasePg, UUIDType } from "src/common";
 
 @Injectable()
 export class GlobalSettingsService {
@@ -20,6 +20,16 @@ export class GlobalSettingsService {
     private readonly globalSettingsRepository: GlobalSettingsRepository,
     private readonly fileService: FileService,
   ) {}
+
+  /** Reads the global settings and locks them until `transaction` ends. */
+  async getGlobalSettingsRecordForUpdate(transaction: DatabasePg): Promise<GlobalSettingsRecord> {
+    const globalSettingsRecord =
+      await this.globalSettingsRepository.findGlobalSettingsForUpdate(transaction);
+
+    if (!globalSettingsRecord) throw new NotFoundException(GLOBAL_SETTINGS_NOT_FOUND_MESSAGE);
+
+    return globalSettingsRecord;
+  }
 
   async getGlobalSettingsRecord(): Promise<GlobalSettingsRecord> {
     const globalSettingsRecord = await this.globalSettingsRepository.findGlobalSettings();

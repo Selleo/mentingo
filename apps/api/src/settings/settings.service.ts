@@ -167,16 +167,16 @@ export class SettingsService {
     return this.featureSettingsService.updateAgeLimit(ageLimit, actor);
   }
 
-  async updateQASetting(setting: AllowedQASettings) {
-    return this.featureSettingsService.updateQASetting(setting);
+  async updateQASetting(setting: AllowedQASettings, actor?: CurrentUserType) {
+    return this.featureSettingsService.updateQASetting(setting, actor);
   }
 
-  async updateNewsSetting(setting: AllowedNewsSettings) {
-    return this.featureSettingsService.updateNewsSetting(setting);
+  async updateNewsSetting(setting: AllowedNewsSettings, actor?: CurrentUserType) {
+    return this.featureSettingsService.updateNewsSetting(setting, actor);
   }
 
-  async updateArticlesSetting(setting: AllowedArticlesSettings) {
-    return this.featureSettingsService.updateArticlesSetting(setting);
+  async updateArticlesSetting(setting: AllowedArticlesSettings, actor?: CurrentUserType) {
+    return this.featureSettingsService.updateArticlesSetting(setting, actor);
   }
 
   async uploadPlatformLogo(file: Express.Multer.File | null | undefined, actor?: CurrentUserType) {

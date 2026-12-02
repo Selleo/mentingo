@@ -56,7 +56,6 @@ export class CompanyInformationService {
     const { settings } = await this.globalSettingsUpdateService.updateGlobalSettings({
       settingsUpdate: setSettingsValue("companyInformation", mergedCompanyInformation),
       actor,
-      previousRecord,
     });
 
     return settings.companyInformation ?? mergedCompanyInformation;

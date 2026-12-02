@@ -243,7 +243,6 @@ export class BrandingSettingsService {
     actor,
     uploadOptions,
   }: SettingsImageUpload): Promise<GlobalSettingsJSONContentSchema> {
-    const previousRecord = await this.globalSettingsService.getGlobalSettingsRecord();
     const uploadedFileKey = file
       ? (await this.fileService.uploadFile(file, folder, actor?.tenantId, uploadOptions)).fileKey
       : null;
@@ -251,7 +250,6 @@ export class BrandingSettingsService {
     const { settings } = await this.globalSettingsUpdateService.updateGlobalSettings({
       settingsUpdate: setSettingsValue(settingKey, uploadedFileKey),
       actor,
-      previousRecord,
     });
 
     return settings;

@@ -6,10 +6,7 @@ import {
   COURSE_STATUSES,
 } from "@repo/shared";
 
-import { UnregisteredUserCoursesAccessDisabledEvent } from "src/events";
-import { OutboxPublisher } from "src/outbox/outbox.publisher";
-import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
-
+import { DEFAULT_GLOBAL_SETTINGS } from "../constants/settings.constants";
 import { GlobalSettingsUpdateService } from "../global/global-settings-update.service";
 import { GlobalSettingsRepository } from "../global/global-settings.repository";
 import { GlobalSettingsService } from "../global/global-settings.service";
@@ -18,6 +15,7 @@ import {
   mergeSettingsValues,
   setSettingsValue,
   settingsWithoutKey,
+  toggleSettingsValue,
 } from "../utils/settings-sql.utils";
 
 import { FeatureSettingsRepository } from "./feature-settings.repository";
@@ -42,27 +40,25 @@ export class FeatureSettingsService {
     private readonly globalSettingsRepository: GlobalSettingsRepository,
     private readonly globalSettingsService: GlobalSettingsService,
     private readonly globalSettingsUpdateService: GlobalSettingsUpdateService,
-    private readonly outboxPublisher: OutboxPublisher,
-    private readonly tenantDbRunnerService: TenantDbRunnerService,
   ) {}
 
+  /** Turning visitor course access off also withdraws the public chapters of free courses. */
   async updateGlobalUnregisteredUserCoursesAccessibility(actor?: CurrentUserType) {
-    const updatedRecord = await this.tenantDbRunnerService.transaction(async () => {
-      const previousRecord = await this.globalSettingsService.getGlobalSettingsRecord();
-      const toggledRecord = await this.toggleGlobalSetting(
-        "unregisteredUserCoursesAccessibility",
-        actor,
-        previousRecord,
-      );
-
-      if (previousRecord.settings.unregisteredUserCoursesAccessibility) {
-        await this.outboxPublisher.publish(
-          new UnregisteredUserCoursesAccessDisabledEvent({ settingsId: toggledRecord.id }),
+    const updatedRecord = await this.globalSettingsRepository.runInTransaction(
+      async (transaction) => {
+        const toggledRecord = await this.toggleGlobalSetting(
+          "unregisteredUserCoursesAccessibility",
+          actor,
+          transaction,
         );
-      }
 
-      return toggledRecord;
-    });
+        if (!toggledRecord.settings.unregisteredUserCoursesAccessibility) {
+          await this.featureSettingsRepository.withdrawFreeCourseFreemiumChapters(transaction);
+        }
+
+        return toggledRecord;
+      },
+    );
 
     return parseGlobalSettings(updatedRecord.settings);
   }
@@ -116,27 +112,32 @@ export class FeatureSettingsService {
 
   /** Live training needs the calendar, so enabling it keeps the calendar on as well. */
   async updateGlobalLiveTrainingEnabled(actor?: CurrentUserType) {
-    const previousRecord = await this.globalSettingsService.getGlobalSettingsRecord();
-    const nextLiveTrainingEnabled = !parseGlobalSettings(previousRecord.settings)
-      .liveTrainingEnabled;
+    const { settings } = await this.globalSettingsRepository.runInTransaction(
+      async (transaction) => {
+        const previousRecord =
+          await this.globalSettingsService.getGlobalSettingsRecordForUpdate(transaction);
+        const nextLiveTrainingEnabled = !parseGlobalSettings(previousRecord.settings)
+          .liveTrainingEnabled;
 
-    if (
-      !nextLiveTrainingEnabled &&
-      (await this.globalSettingsRepository.countActiveTrainers()) > 0
-    ) {
-      throw new BadRequestException(
-        "adminPreferences.errors.liveTrainingDisableBlockedByTrainerRole",
-      );
-    }
+        if (
+          !nextLiveTrainingEnabled &&
+          (await this.globalSettingsRepository.countActiveTrainers()) > 0
+        ) {
+          throw new BadRequestException(
+            "adminPreferences.errors.liveTrainingDisableBlockedByTrainerRole",
+          );
+        }
 
-    const { settings } = await this.globalSettingsUpdateService.updateGlobalSettings({
-      settingsUpdate: mergeSettingsValues({
-        liveTrainingEnabled: nextLiveTrainingEnabled,
-        calendarEnabled: true,
-      }),
-      actor,
-      previousRecord,
-    });
+        return this.globalSettingsUpdateService.updateGlobalSettings({
+          settingsUpdate: mergeSettingsValues({
+            liveTrainingEnabled: nextLiveTrainingEnabled,
+            calendarEnabled: true,
+          }),
+          actor,
+          transaction,
+        });
+      },
+    );
 
     return this.globalSettingsService.withTrainerCount(parseGlobalSettings(settings));
   }
@@ -225,43 +226,42 @@ export class FeatureSettingsService {
     return this.updateGlobalSettingValue("ageLimit", ageLimit, actor);
   }
 
-  async updateQASetting(setting: AllowedQASettings) {
+  async updateQASetting(setting: AllowedQASettings, actor?: CurrentUserType) {
     return this.toggleContentModuleSetting(
       setting,
       ALLOWED_QA_SETTINGS.QA_ENABLED,
       "qaPreferences.toast.QANotEnabled",
+      actor,
     );
   }
 
-  async updateNewsSetting(setting: AllowedNewsSettings) {
+  async updateNewsSetting(setting: AllowedNewsSettings, actor?: CurrentUserType) {
     return this.toggleContentModuleSetting(
       setting,
       ALLOWED_NEWS_SETTINGS.NEWS_ENABLED,
       "newsPreferences.toast.newsNotEnabled",
+      actor,
     );
   }
 
-  async updateArticlesSetting(setting: AllowedArticlesSettings) {
+  async updateArticlesSetting(setting: AllowedArticlesSettings, actor?: CurrentUserType) {
     return this.toggleContentModuleSetting(
       setting,
       ALLOWED_ARTICLES_SETTINGS.ARTICLES_ENABLED,
       "articlesPreferences.toast.articlesNotEnabled",
+      actor,
     );
   }
 
   private async toggleGlobalSetting(
     settingKey: BooleanGlobalSettingKey,
     actor?: CurrentUserType,
-    previousRecord?: GlobalSettingsRecord,
+    transaction?: DatabasePg,
   ): Promise<GlobalSettingsRecord> {
-    const recordBeforeToggle =
-      previousRecord ?? (await this.globalSettingsService.getGlobalSettingsRecord());
-    const currentValue = parseGlobalSettings(recordBeforeToggle.settings)[settingKey];
-
     return this.globalSettingsUpdateService.updateGlobalSettings({
-      settingsUpdate: setSettingsValue(settingKey, !currentValue),
+      settingsUpdate: toggleSettingsValue(settingKey, Boolean(DEFAULT_GLOBAL_SETTINGS[settingKey])),
       actor,
-      previousRecord: recordBeforeToggle,
+      transaction,
     });
   }
 
@@ -283,15 +283,23 @@ export class FeatureSettingsService {
     setting: BooleanGlobalSettingKey,
     moduleEnabledSetting: BooleanGlobalSettingKey,
     moduleDisabledError: string,
+    actor?: CurrentUserType,
   ) {
-    const previousRecord = await this.globalSettingsService.getGlobalSettingsRecord();
+    const { settings } = await this.globalSettingsRepository.runInTransaction(
+      async (transaction) => {
+        const previousRecord =
+          await this.globalSettingsService.getGlobalSettingsRecordForUpdate(transaction);
 
-    if (!previousRecord.settings[moduleEnabledSetting] && setting !== moduleEnabledSetting) {
-      throw new BadRequestException(moduleDisabledError);
-    }
+        if (!previousRecord.settings[moduleEnabledSetting] && setting !== moduleEnabledSetting) {
+          throw new BadRequestException(moduleDisabledError);
+        }
 
-    const { settings } = await this.globalSettingsRepository.updateGlobalSettings(
-      setSettingsValue(setting, !previousRecord.settings[setting]),
+        return this.globalSettingsUpdateService.updateGlobalSettings({
+          settingsUpdate: toggleSettingsValue(setting, false),
+          actor,
+          transaction,
+        });
+      },
     );
 
     return settings;

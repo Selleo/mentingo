@@ -818,8 +818,11 @@ export class SettingsController {
     request: [{ type: "param", name: "setting", schema: Type.Enum(ALLOWED_QA_SETTINGS) }],
   })
   @RequirePermission(PERMISSIONS.SETTINGS_MANAGE)
-  async updateQaSetting(@Param("setting") setting: AllowedQASettings) {
-    return new BaseResponse(await this.settingsService.updateQASetting(setting));
+  async updateQaSetting(
+    @Param("setting") setting: AllowedQASettings,
+    @CurrentUser() currentUser: CurrentUserType,
+  ) {
+    return new BaseResponse(await this.settingsService.updateQASetting(setting, currentUser));
   }
 
   @Patch("admin/news/:setting")
@@ -827,8 +830,11 @@ export class SettingsController {
     request: [{ type: "param", name: "setting", schema: Type.Enum(ALLOWED_NEWS_SETTINGS) }],
   })
   @RequirePermission(PERMISSIONS.SETTINGS_MANAGE)
-  async updateNewsSetting(@Param("setting") setting: AllowedNewsSettings) {
-    return new BaseResponse(await this.settingsService.updateNewsSetting(setting));
+  async updateNewsSetting(
+    @Param("setting") setting: AllowedNewsSettings,
+    @CurrentUser() currentUser: CurrentUserType,
+  ) {
+    return new BaseResponse(await this.settingsService.updateNewsSetting(setting, currentUser));
   }
 
   @Patch("admin/articles/:setting")
@@ -836,8 +842,11 @@ export class SettingsController {
     request: [{ type: "param", name: "setting", schema: Type.Enum(ALLOWED_ARTICLES_SETTINGS) }],
   })
   @RequirePermission(PERMISSIONS.SETTINGS_MANAGE)
-  async updateArticlesSetting(@Param("setting") setting: AllowedArticlesSettings) {
-    return new BaseResponse(await this.settingsService.updateArticlesSetting(setting));
+  async updateArticlesSetting(
+    @Param("setting") setting: AllowedArticlesSettings,
+    @CurrentUser() currentUser: CurrentUserType,
+  ) {
+    return new BaseResponse(await this.settingsService.updateArticlesSetting(setting, currentUser));
   }
 
   @Patch("admin/age-limit")

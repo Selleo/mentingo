@@ -18,7 +18,6 @@ import {
   type SettingsE2EContext,
 } from "../../../test/helpers/settings-actors";
 import { truncateTables } from "../../../test/helpers/test-helpers";
-import { dispatchOutbox } from "../../../test/helpers/wait-for-outbox";
 
 import {
   BRANDED_TENANT_MANIFEST_NAME,
@@ -158,6 +157,17 @@ describe("Global settings (e2e)", () => {
       },
     );
 
+    it.each(GLOBAL_SETTING_TOGGLES)(
+      "keeps both flips when $settingKey is toggled twice at once",
+      async ({ endpoint, settingKey, initialValue }) => {
+        await Promise.all([patchAsAdmin(endpoint).expect(200), patchAsAdmin(endpoint).expect(200)]);
+
+        expect(await fetchPublicGlobalSettings(context)).toMatchObject({
+          [settingKey]: initialValue,
+        });
+      },
+    );
+
     it.each(GLOBAL_SETTING_VALUE_UPDATES)(
       "saves $description",
       async ({ endpoint, body, expectedSettings }) => {
@@ -284,7 +294,6 @@ describe("Global settings (e2e)", () => {
         );
 
       await patchAsAdmin("/api/settings/admin/unregistered-user-courses-accessibility").expect(200);
-      await dispatchOutbox(context.app);
 
       const storedChapters = await context.withinDefaultTenant(() =>
         context.db

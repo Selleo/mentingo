@@ -173,13 +173,9 @@ export class UserSettingsService {
     userId: UUIDType,
     settingKey: AdminNotificationSettingKey,
   ): Promise<AdminSettingsJSONContentSchema> {
-    const currentSettings = await this.getStoredUserSettings(userId);
+    await this.getStoredUserSettings(userId);
 
-    return this.userSettingsRepository.updateUserSettingValue(
-      userId,
-      settingKey,
-      currentSettings[settingKey] !== true,
-    );
+    return this.userSettingsRepository.toggleUserSettingValue(userId, settingKey);
   }
 
   private async getStoredUserSettings(userId: UUIDType) {

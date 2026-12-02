@@ -35611,7 +35611,8 @@
                           "type": "string"
                         }
                       },
-                      "minProperties": 1
+                      "minProperties": 1,
+                      "additionalProperties": false
                     },
                     "baseLanguage": {
                       "anyOf": [
@@ -35768,7 +35769,8 @@
                       "type": "string"
                     }
                   },
-                  "minProperties": 1
+                  "minProperties": 1,
+                  "additionalProperties": false
                 },
                 "baseLanguage": {
                   "anyOf": [
@@ -35912,7 +35914,8 @@
                           "type": "string"
                         }
                       },
-                      "minProperties": 1
+                      "minProperties": 1,
+                      "additionalProperties": false
                     },
                     "baseLanguage": {
                       "anyOf": [

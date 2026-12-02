@@ -1,9 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
 import { DatabasePg } from "src/common";
 import { DB } from "src/storage/db/db.providers";
-import { courses } from "src/storage/schema";
+import { chapters, courses } from "src/storage/schema";
 
 import type { UUIDType } from "src/common";
 
@@ -18,5 +18,17 @@ export class FeatureSettingsRepository {
       .where(eq(courses.id, courseId));
 
     return course;
+  }
+
+  async withdrawFreeCourseFreemiumChapters(dbInstance: DatabasePg = this.db) {
+    await dbInstance
+      .update(chapters)
+      .set({ isFreemium: false, updatedAt: new Date().toISOString() })
+      .where(
+        inArray(
+          chapters.courseId,
+          dbInstance.select({ id: courses.id }).from(courses).where(eq(courses.priceInCents, 0)),
+        ),
+      );
   }
 }

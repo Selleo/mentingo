@@ -57,7 +57,6 @@ export * from "./calendar/group-course-due-dates-synced.event";
 export * from "./category/create-category.event";
 export * from "./category/update-category.event";
 export * from "./category/delete-category.event";
-export * from "./settings/unregistered-user-courses-access-disabled.event";
 export * from "./settings/update-settings.event";
 export * from "./env/update-env.event";
 export * from "./group/create-group.event";

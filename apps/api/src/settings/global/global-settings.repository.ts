@@ -20,6 +20,27 @@ export class GlobalSettingsRepository {
     @Inject(DB_ADMIN) private readonly dbAdmin: DatabasePg,
   ) {}
 
+  async runInTransaction<T>(
+    callback: (transaction: DatabasePg) => Promise<T>,
+    existingTransaction?: DatabasePg,
+  ): Promise<T> {
+    if (existingTransaction) return callback(existingTransaction);
+
+    return this.db.transaction(callback);
+  }
+
+  async findGlobalSettingsForUpdate(
+    dbInstance: DatabasePg,
+  ): Promise<GlobalSettingsRecord | undefined> {
+    const [globalSettingsRecord] = await dbInstance
+      .select({ id: settings.id, settings: this.selectPublicGlobalSettings() })
+      .from(settings)
+      .where(isNull(settings.userId))
+      .for("update");
+
+    return globalSettingsRecord;
+  }
+
   async findGlobalSettings(): Promise<GlobalSettingsRecord | undefined> {
     const [globalSettingsRecord] = await this.db
       .select({ id: settings.id, settings: this.selectPublicGlobalSettings() })
@@ -41,8 +62,11 @@ export class GlobalSettingsRepository {
     return globalSettingsRecord;
   }
 
-  async updateGlobalSettings(settingsUpdate: SQL): Promise<GlobalSettingsRecord> {
-    const [updatedGlobalSettingsRecord] = await this.db
+  async updateGlobalSettings(
+    settingsUpdate: SQL,
+    dbInstance: DatabasePg = this.db,
+  ): Promise<GlobalSettingsRecord> {
+    const [updatedGlobalSettingsRecord] = await dbInstance
       .update(settings)
       .set({ settings: settingsUpdate, updatedAt: new Date().toISOString() })
       .where(isNull(settings.userId))
