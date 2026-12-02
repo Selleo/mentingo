@@ -1,4 +1,9 @@
-import { PERMISSIONS, SUPPORTED_LANGUAGES, SYSTEM_ROLE_SLUGS } from "@repo/shared";
+import {
+  ALLOWED_QA_SETTINGS,
+  PERMISSIONS,
+  SUPPORTED_LANGUAGES,
+  SYSTEM_ROLE_SLUGS,
+} from "@repo/shared";
 import { eq, and, isNull, sql } from "drizzle-orm";
 
 import { AnnouncementsService } from "src/announcements/announcements.service";
@@ -690,7 +695,9 @@ describe("Activity Logs E2E", () => {
 
   describe("Settings activity logs", () => {
     it("should record UPDATE activity log when global accessibility is toggled", async () => {
-      await settingsService.updateGlobalUnregisteredUserCoursesAccessibility(currentAdminUser);
+      await inTenant(() =>
+        settingsService.updateGlobalUnregisteredUserCoursesAccessibility(currentAdminUser),
+      );
 
       const [updateLog] = await waitForLogs({ resourceId: globalSettingsId });
       const updateMetadata = parseMetadata(updateLog.metadata);
@@ -702,6 +709,18 @@ describe("Activity Logs E2E", () => {
       expect(changedFields).toEqual(
         expect.arrayContaining(["unregisteredUserCoursesAccessibility"]),
       );
+    });
+
+    it("should record UPDATE activity log when the QA module is toggled", async () => {
+      await inTenant(() =>
+        settingsService.updateQASetting(ALLOWED_QA_SETTINGS.QA_ENABLED, currentAdminUser),
+      );
+
+      const [updateLog] = await waitForLogs({ resourceId: globalSettingsId });
+      const changedFields = getChangedFields(parseMetadata(updateLog.metadata));
+
+      expect(updateLog.actionType).toBe(ACTIVITY_LOG_ACTION_TYPES.UPDATE);
+      expect(changedFields).toEqual(expect.arrayContaining(["QAEnabled"]));
     });
 
     it("should record UPDATE activity log when default course currency changes", async () => {

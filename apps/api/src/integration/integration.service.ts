@@ -53,6 +53,7 @@ import type {
 import type {
   IntegrationCreateTenantBody,
   IntegrationTenantLifecycleResponse,
+  IntegrationTenantUsageSummary,
   IntegrationUpdateTenantBody,
 } from "./schemas/integration.schema";
 import type { CurrentUserType } from "src/common/types/current-user.type";
@@ -250,6 +251,24 @@ export class IntegrationService {
     const updatedTenant = await this.tenantsService.updateTenantById(tenantId, input);
 
     return withIsoAccessEndsAt(updatedTenant);
+  }
+
+  async getTenantUsageSummaryForIntegration(
+    tenantId: string,
+    actor: CurrentUserType,
+    keyTenant: IntegrationKeyTenantContext,
+  ): Promise<IntegrationTenantUsageSummary> {
+    assertCanManageTenants(actor, keyTenant);
+
+    const tenant = await this.integrationRepository.getTenantById(tenantId);
+    if (!tenant) throw new NotFoundException("superAdminTenants.error.notFound");
+
+    const [courseCount, aiMentorCount] = await Promise.all([
+      this.integrationRepository.countActiveCourses(tenantId),
+      this.integrationRepository.countAiMentorLessons(tenantId),
+    ]);
+
+    return { courseCount, aiMentorCount };
   }
 
   async updateTenantApiKeysForIntegration(

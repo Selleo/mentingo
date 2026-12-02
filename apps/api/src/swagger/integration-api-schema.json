@@ -432,7 +432,7 @@
       "post": {
         "operationId": "IntegrationController_createTenant",
         "summary": "Create tenant via integration API",
-        "description": "Creates a new tenant and invites its initial admin user. Optional accessEndsAt blocks the tenant from that moment, like an inactive status. Optional maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
+        "description": "Creates a new tenant and invites its initial admin user. Optional accessEndsAt blocks the tenant from that moment, like an inactive status; optional accessEndedPageUrl is an http(s) page people are sent to once that has happened. Optional maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
         "parameters": [
           {
             "name": "X-API-Key",
@@ -489,7 +489,7 @@
       "patch": {
         "operationId": "IntegrationController_updateTenant",
         "summary": "Update tenant via integration API",
-        "description": "Updates the target tenant's name, host, status, access end date, or user capacity. Send accessEndsAt or maxUsers as null to clear it. maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
+        "description": "Updates the target tenant's name, host, status, access end date, access ended page, or user capacity. Send accessEndsAt, accessEndedPageUrl or maxUsers as null to clear it. accessEndedPageUrl is an http(s) page shown instead of the inactive notice once accessEndsAt has passed. maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
         "parameters": [
           {
             "name": "X-API-Key",
@@ -586,6 +586,62 @@
         "responses": {
           "204": {
             "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid integration API key."
+          },
+          "403": {
+            "description": "Authenticated integration key owner is not authorized."
+          }
+        },
+        "tags": [
+          "Integration"
+        ]
+      }
+    },
+    "/api/integration/tenants/{tenantId}/usage-summary": {
+      "get": {
+        "operationId": "IntegrationController_getTenantUsageSummary",
+        "summary": "Get tenant usage summary",
+        "description": "Returns how many courses (not archived) and AI Mentor lessons the target tenant has. Works for tenants whose access has ended.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "description": "Integration API key used to authenticate every integration request.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tenantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Tenant-Id",
+            "in": "header",
+            "description": "Tenant ID is not required because the target tenant is in the path.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetTenantUsageSummaryResponse"
+                }
+              }
+            }
           },
           "401": {
             "description": "Missing or invalid integration API key."
@@ -2554,6 +2610,18 @@
                         }
                       ]
                     },
+                    "accessEndedPageUrl": {
+                      "anyOf": [
+                        {
+                          "pattern": "^https?://\\S+$",
+                          "maxLength": 2048,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "maxUsers": {
                       "anyOf": [
                         {
@@ -2577,6 +2645,7 @@
                     "host",
                     "status",
                     "accessEndsAt",
+                    "accessEndedPageUrl",
                     "maxUsers",
                     "maxUsersOverflowPercentage"
                   ]
@@ -2934,6 +3003,18 @@
                     }
                   ]
                 },
+                "accessEndedPageUrl": {
+                  "anyOf": [
+                    {
+                      "pattern": "^https?://\\S+$",
+                      "maxLength": 2048,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "maxUsers": {
                   "anyOf": [
                     {
@@ -2957,6 +3038,7 @@
                 "host",
                 "status",
                 "accessEndsAt",
+                "accessEndedPageUrl",
                 "maxUsers",
                 "maxUsersOverflowPercentage"
               ]
@@ -2995,6 +3077,18 @@
             "anyOf": [
               {
                 "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accessEndedPageUrl": {
+            "anyOf": [
+              {
+                "pattern": "^https?://\\S+$",
+                "maxLength": 2048,
                 "type": "string"
               },
               {
@@ -3113,6 +3207,18 @@
                   }
                 ]
               },
+              "accessEndedPageUrl": {
+                "anyOf": [
+                  {
+                    "pattern": "^https?://\\S+$",
+                    "maxLength": 2048,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "maxUsers": {
                 "anyOf": [
                   {
@@ -3143,6 +3249,7 @@
               "status",
               "isManaging",
               "accessEndsAt",
+              "accessEndedPageUrl",
               "maxUsers",
               "maxUsersOverflowPercentage",
               "createdAt",
@@ -3182,6 +3289,18 @@
             "anyOf": [
               {
                 "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accessEndedPageUrl": {
+            "anyOf": [
+              {
+                "pattern": "^https?://\\S+$",
+                "maxLength": 2048,
                 "type": "string"
               },
               {
@@ -3249,6 +3368,18 @@
                   }
                 ]
               },
+              "accessEndedPageUrl": {
+                "anyOf": [
+                  {
+                    "pattern": "^https?://\\S+$",
+                    "maxLength": 2048,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "maxUsers": {
                 "anyOf": [
                   {
@@ -3279,10 +3410,36 @@
               "status",
               "isManaging",
               "accessEndsAt",
+              "accessEndedPageUrl",
               "maxUsers",
               "maxUsersOverflowPercentage",
               "createdAt",
               "updatedAt"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetTenantUsageSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "courseCount": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "aiMentorCount": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "courseCount",
+              "aiMentorCount"
             ]
           }
         },
@@ -3786,6 +3943,18 @@
                   }
                 ]
               },
+              "accessEndedPageUrl": {
+                "anyOf": [
+                  {
+                    "pattern": "^https?://\\S+$",
+                    "maxLength": 2048,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "maxUsers": {
                 "anyOf": [
                   {
@@ -3816,6 +3985,7 @@
               "status",
               "isManaging",
               "accessEndsAt",
+              "accessEndedPageUrl",
               "maxUsers",
               "maxUsersOverflowPercentage",
               "createdAt",

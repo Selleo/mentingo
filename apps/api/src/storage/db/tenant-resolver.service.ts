@@ -20,6 +20,7 @@ import type { Request } from "express";
 export class TenantResolverService {
   private readonly allowedInactiveApiRoutes: Record<string, string[]> = {
     "/api/settings/company-information": ["GET"],
+    "/api/tenant-access/ended-page": ["GET"],
     "/api/settings/platform-simple-logo": ["GET"],
     "/api/settings/platform-simple-logo/image": ["GET"],
     "/api/settings/platform-logo/image": ["GET"],

@@ -13,6 +13,15 @@ export const tenantAccessEndsAtSchema = Type.Union([
   Type.Null(),
 ]);
 
+export const tenantAccessEndedPageUrlSchema = Type.Union([
+  Type.String({ pattern: "^https?://\\S+$", maxLength: 2048 }),
+  Type.Null(),
+]);
+
+export const tenantAccessEndedPageResponseSchema = Type.Object({
+  url: tenantAccessEndedPageUrlSchema,
+});
+
 export const tenantMaxUsersSchema = Type.Union([Type.Integer({ minimum: 1 }), Type.Null()]);
 
 export const tenantMaxUsersOverflowPercentageSchema = Type.Integer({ minimum: 0, maximum: 100 });
@@ -24,6 +33,7 @@ export const tenantResponseSchema = Type.Object({
   status: Type.Enum(TENANT_STATUSES),
   isManaging: Type.Boolean(),
   accessEndsAt: tenantAccessEndsAtSchema,
+  accessEndedPageUrl: tenantAccessEndedPageUrlSchema,
   maxUsers: tenantMaxUsersSchema,
   maxUsersOverflowPercentage: tenantMaxUsersOverflowPercentageSchema,
   createdAt: Type.String(),
@@ -87,6 +97,7 @@ export const createTenantSchema = Type.Object(
     host: Type.String({ minLength: 1 }),
     status: Type.Optional(Type.Enum(TENANT_STATUSES)),
     accessEndsAt: Type.Optional(tenantAccessEndsAtSchema),
+    accessEndedPageUrl: Type.Optional(tenantAccessEndedPageUrlSchema),
     maxUsers: Type.Optional(tenantMaxUsersSchema),
     maxUsersOverflowPercentage: Type.Optional(tenantMaxUsersOverflowPercentageSchema),
     adminEmail: Type.String({ format: "email" }),
@@ -103,6 +114,7 @@ export const updateTenantSchema = Type.Object(
     host: Type.Optional(Type.String({ minLength: 1 })),
     status: Type.Optional(Type.Enum(TENANT_STATUSES)),
     accessEndsAt: Type.Optional(tenantAccessEndsAtSchema),
+    accessEndedPageUrl: Type.Optional(tenantAccessEndedPageUrlSchema),
     maxUsers: Type.Optional(tenantMaxUsersSchema),
     maxUsersOverflowPercentage: Type.Optional(tenantMaxUsersOverflowPercentageSchema),
   },

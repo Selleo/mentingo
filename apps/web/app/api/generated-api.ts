@@ -35633,6 +35633,19 @@ export interface DeleteNewsResponse {
   };
 }
 
+export interface UploadFileToNewsBody {
+  /**
+   * File
+   * @format binary
+   */
+  file?: File;
+  /** @default "en" */
+  language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+  title: string;
+  description: string;
+  visibility?: "public" | "private";
+}
+
 export interface UploadFileToNewsResponse {
   data: {
     /** @format uuid */
@@ -35931,6 +35944,7 @@ export interface DiscoverPluginConnectionResponse {
       host: string;
       status: "active" | "inactive";
       accessEndsAt: string | null;
+      accessEndedPageUrl: string | null;
       maxUsers: number | null;
       /**
        * @min 0
@@ -36052,6 +36066,7 @@ export interface GetTenantsResponse {
     host: string;
     status: "active" | "inactive";
     accessEndsAt: string | null;
+    accessEndedPageUrl: string | null;
     maxUsers: number | null;
     /**
      * @min 0
@@ -36068,6 +36083,7 @@ export interface CreateTenantBody {
   host: string;
   status?: "active" | "inactive";
   accessEndsAt?: string | null;
+  accessEndedPageUrl?: string | null;
   maxUsers?: number | null;
   /**
    * @min 0
@@ -36092,6 +36108,7 @@ export interface CreateTenantResponse {
     status: "active" | "inactive";
     isManaging: boolean;
     accessEndsAt: string | null;
+    accessEndedPageUrl: string | null;
     maxUsers: number | null;
     /**
      * @min 0
@@ -36110,6 +36127,7 @@ export interface UpdateTenantBody {
   host?: string;
   status?: "active" | "inactive";
   accessEndsAt?: string | null;
+  accessEndedPageUrl?: string | null;
   maxUsers?: number | null;
   /**
    * @min 0
@@ -36127,6 +36145,7 @@ export interface UpdateTenantResponse {
     status: "active" | "inactive";
     isManaging: boolean;
     accessEndsAt: string | null;
+    accessEndedPageUrl: string | null;
     maxUsers: number | null;
     /**
      * @min 0
@@ -36135,6 +36154,15 @@ export interface UpdateTenantResponse {
     maxUsersOverflowPercentage: number;
     createdAt: string;
     updatedAt: string;
+  };
+}
+
+export interface GetTenantUsageSummaryResponse {
+  data: {
+    /** @min 0 */
+    courseCount: number;
+    /** @min 0 */
+    aiMentorCount: number;
   };
 }
 
@@ -36273,6 +36301,7 @@ export interface DeactivateTenantResponse {
     status: "active" | "inactive";
     isManaging: boolean;
     accessEndsAt: string | null;
+    accessEndedPageUrl: string | null;
     maxUsers: number | null;
     /**
      * @min 0
@@ -36603,6 +36632,7 @@ export interface FindAllTenantsResponse {
     status: "active" | "inactive";
     isManaging: boolean;
     accessEndsAt: string | null;
+    accessEndedPageUrl: string | null;
     maxUsers: number | null;
     /**
      * @min 0
@@ -36692,6 +36722,7 @@ export interface FindTenantByIdResponse {
     status: "active" | "inactive";
     isManaging: boolean;
     accessEndsAt: string | null;
+    accessEndedPageUrl: string | null;
     maxUsers: number | null;
     /**
      * @min 0
@@ -36713,6 +36744,7 @@ export interface UpdateTenantByIdBody {
   host?: string;
   status?: "active" | "inactive";
   accessEndsAt?: string | null;
+  accessEndedPageUrl?: string | null;
   maxUsers?: number | null;
   /**
    * @min 0
@@ -36730,6 +36762,7 @@ export interface UpdateTenantByIdResponse {
     status: "active" | "inactive";
     isManaging: boolean;
     accessEndsAt: string | null;
+    accessEndedPageUrl: string | null;
     maxUsers: number | null;
     /**
      * @min 0
@@ -36786,6 +36819,12 @@ export interface CreateSupportSessionResponse {
   data: {
     redirectUrl: string;
     expiresAt: string;
+  };
+}
+
+export interface GetEndedPageResponse {
+  data: {
+    url: string | null;
   };
 }
 
@@ -50928,14 +50967,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
      */
     newsControllerUploadFileToNews: (
       id: string,
-      data: {
-        /** @format binary */
-        file: File;
-        language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-        title: string;
-        description: string;
-        visibility?: "public" | "private";
-      },
+      data: UploadFileToNewsBody,
       params: RequestParams = {},
     ) =>
       this.request<UploadFileToNewsResponse, any>({
@@ -51611,7 +51643,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Creates a new tenant and invites its initial admin user. Optional accessEndsAt blocks the tenant from that moment, like an inactive status. Optional maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220. Only integration API keys owned by a managing tenant with tenant management permission can use this endpoint.
+     * @description Creates a new tenant and invites its initial admin user. Optional accessEndsAt blocks the tenant from that moment, like an inactive status; optional accessEndedPageUrl is an http(s) page people are sent to once that has happened. Optional maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220. Only integration API keys owned by a managing tenant with tenant management permission can use this endpoint.
      *
      * @tags Integration
      * @name IntegrationControllerCreateTenant
@@ -51629,7 +51661,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Updates the target tenant's name, host, status, access end date, or user capacity. Send accessEndsAt or maxUsers as null to clear it. maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220. Only integration API keys owned by a managing tenant with tenant management permission can use this endpoint.
+     * @description Updates the target tenant's name, host, status, access end date, access ended page, or user capacity. Send accessEndsAt, accessEndedPageUrl or maxUsers as null to clear it. accessEndedPageUrl is an http(s) page shown instead of the inactive notice once accessEndsAt has passed. maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220. Only integration API keys owned by a managing tenant with tenant management permission can use this endpoint.
      *
      * @tags Integration
      * @name IntegrationControllerUpdateTenant
@@ -51662,6 +51694,22 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       this.request<void, void>({
         path: `/api/integration/tenants/${tenantId}`,
         method: "DELETE",
+        ...params,
+      }),
+
+    /**
+     * @description Returns how many courses (not archived) and AI Mentor lessons the target tenant has. Works for tenants whose access has ended. Only integration API keys owned by a managing tenant with tenant management permission can use this endpoint.
+     *
+     * @tags Integration
+     * @name IntegrationControllerGetTenantUsageSummary
+     * @summary Get tenant usage summary
+     * @request GET:/api/integration/tenants/{tenantId}/usage-summary
+     */
+    integrationControllerGetTenantUsageSummary: (tenantId: string, params: RequestParams = {}) =>
+      this.request<GetTenantUsageSummaryResponse, void>({
+        path: `/api/integration/tenants/${tenantId}/usage-summary`,
+        method: "GET",
+        format: "json",
         ...params,
       }),
 
@@ -52427,6 +52475,20 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         method: "POST",
         body: data,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name TenantAccessControllerGetEndedPage
+     * @request GET:/api/tenant-access/ended-page
+     */
+    tenantAccessControllerGetEndedPage: (params: RequestParams = {}) =>
+      this.request<GetEndedPageResponse, any>({
+        path: `/api/tenant-access/ended-page`,
+        method: "GET",
         format: "json",
         ...params,
       }),

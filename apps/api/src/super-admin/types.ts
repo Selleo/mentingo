@@ -9,6 +9,7 @@ import type {
   listTenantsQuerySchema,
   supportRolesSchema,
   supportUsersSchema,
+  tenantAccessEndedPageResponseSchema,
   tenantListSortSchema,
   tenantsListItemSchema,
   tenantDetailsResponseSchema,
@@ -53,6 +54,7 @@ export type CreateTenantRecord = {
   host: string;
   status: TenantStatus;
   accessEndsAt: string | null;
+  accessEndedPageUrl: string | null;
   maxUsers: number | null;
   maxUsersOverflowPercentage: number;
 };
@@ -66,6 +68,9 @@ export type UpdateTenantRecord = {
   host?: string;
   status?: TenantStatus;
   accessEndsAt?: string | null;
+  accessEndedPageUrl?: string | null;
   maxUsers?: number | null;
   maxUsersOverflowPercentage?: number;
 };
+
+export type TenantAccessEndedPageResponse = Static<typeof tenantAccessEndedPageResponseSchema>;

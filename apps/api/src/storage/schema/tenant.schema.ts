@@ -18,6 +18,7 @@ export const tenants = pgTable(
     status: text("status").notNull().$type<TenantStatus>().default(TENANT_STATUSES.ACTIVE),
     isManaging: boolean("is_managing").notNull().default(false),
     accessEndsAt: timestampWithTimezone({ name: "access_ends_at" }),
+    accessEndedPageUrl: text("access_ended_page_url"),
     maxUsers: integer("max_users"),
     maxUsersOverflowPercentage: integer("max_users_overflow_percentage").notNull().default(0),
     userCapacityAlertLevel: text("user_capacity_alert_level")

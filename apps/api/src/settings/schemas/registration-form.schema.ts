@@ -9,7 +9,7 @@ export const registrationFormFieldTypeSchema = Type.Union([Type.Literal("checkbo
 
 export const localizedLabelSchema = Type.Partial(
   Type.Record(Type.Enum(SUPPORTED_LANGUAGES), Type.String({ minLength: 1 })),
-  { minProperties: 1 },
+  { minProperties: 1, additionalProperties: false },
 );
 
 export const registrationFormFieldSchema = Type.Object({

@@ -21109,44 +21109,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "file": {
-                    "type": "string",
-                    "format": "binary"
-                  },
-                  "language": {
-                    "type": "string",
-                    "enum": [
-                      "en",
-                      "pl",
-                      "de",
-                      "lt",
-                      "cs",
-                      "es",
-                      "fr"
-                    ]
-                  },
-                  "title": {
-                    "type": "string"
-                  },
-                  "description": {
-                    "type": "string"
-                  },
-                  "visibility": {
-                    "type": "string",
-                    "enum": [
-                      "public",
-                      "private"
-                    ]
-                  }
-                },
-                "required": [
-                  "file",
-                  "language",
-                  "title",
-                  "description"
-                ]
+                "$ref": "#/components/schemas/UploadFileToNewsBody"
               }
             }
           }
@@ -22657,7 +22620,7 @@
       "post": {
         "operationId": "IntegrationController_createTenant",
         "summary": "Create tenant via integration API",
-        "description": "Creates a new tenant and invites its initial admin user. Optional accessEndsAt blocks the tenant from that moment, like an inactive status. Optional maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
+        "description": "Creates a new tenant and invites its initial admin user. Optional accessEndsAt blocks the tenant from that moment, like an inactive status; optional accessEndedPageUrl is an http(s) page people are sent to once that has happened. Optional maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
         "parameters": [
           {
             "name": "X-API-Key",
@@ -22714,7 +22677,7 @@
       "patch": {
         "operationId": "IntegrationController_updateTenant",
         "summary": "Update tenant via integration API",
-        "description": "Updates the target tenant's name, host, status, access end date, or user capacity. Send accessEndsAt or maxUsers as null to clear it. maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
+        "description": "Updates the target tenant's name, host, status, access end date, access ended page, or user capacity. Send accessEndsAt, accessEndedPageUrl or maxUsers as null to clear it. accessEndedPageUrl is an http(s) page shown instead of the inactive notice once accessEndsAt has passed. maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
         "parameters": [
           {
             "name": "X-API-Key",
@@ -22811,6 +22774,62 @@
         "responses": {
           "204": {
             "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid integration API key."
+          },
+          "403": {
+            "description": "Authenticated integration key owner is not authorized."
+          }
+        },
+        "tags": [
+          "Integration"
+        ]
+      }
+    },
+    "/api/integration/tenants/{tenantId}/usage-summary": {
+      "get": {
+        "operationId": "IntegrationController_getTenantUsageSummary",
+        "summary": "Get tenant usage summary",
+        "description": "Returns how many courses (not archived) and AI Mentor lessons the target tenant has. Works for tenants whose access has ended.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "description": "Integration API key used to authenticate every integration request.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tenantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Tenant-Id",
+            "in": "header",
+            "description": "Tenant ID is not required because the target tenant is in the path.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetTenantUsageSummaryResponse"
+                }
+              }
+            }
           },
           "401": {
             "description": "Missing or invalid integration API key."
@@ -25051,6 +25070,23 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CreateSupportSessionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tenant-access/ended-page": {
+      "get": {
+        "operationId": "TenantAccessController_getEndedPage",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetEndedPageResponse"
                 }
               }
             }
@@ -36394,7 +36430,8 @@
                           "type": "string"
                         }
                       },
-                      "minProperties": 1
+                      "minProperties": 1,
+                      "additionalProperties": false
                     },
                     "baseLanguage": {
                       "anyOf": [
@@ -36551,7 +36588,8 @@
                       "type": "string"
                     }
                   },
-                  "minProperties": 1
+                  "minProperties": 1,
+                  "additionalProperties": false
                 },
                 "baseLanguage": {
                   "anyOf": [
@@ -36695,7 +36733,8 @@
                           "type": "string"
                         }
                       },
-                      "minProperties": 1
+                      "minProperties": 1,
+                      "additionalProperties": false
                     },
                     "baseLanguage": {
                       "anyOf": [
@@ -185728,6 +185767,72 @@
           "data"
         ]
       },
+      "UploadFileToNewsBody": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "format": "binary",
+            "description": "File",
+            "type": "string"
+          },
+          "language": {
+            "default": "en",
+            "anyOf": [
+              {
+                "const": "en",
+                "type": "string"
+              },
+              {
+                "const": "pl",
+                "type": "string"
+              },
+              {
+                "const": "de",
+                "type": "string"
+              },
+              {
+                "const": "lt",
+                "type": "string"
+              },
+              {
+                "const": "cs",
+                "type": "string"
+              },
+              {
+                "const": "es",
+                "type": "string"
+              },
+              {
+                "const": "fr",
+                "type": "string"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "visibility": {
+            "anyOf": [
+              {
+                "const": "public",
+                "type": "string"
+              },
+              {
+                "const": "private",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "language",
+          "title",
+          "description"
+        ]
+      },
       "UploadFileToNewsResponse": {
         "type": "object",
         "properties": {
@@ -187103,6 +187208,18 @@
                         }
                       ]
                     },
+                    "accessEndedPageUrl": {
+                      "anyOf": [
+                        {
+                          "pattern": "^https?://\\S+$",
+                          "maxLength": 2048,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "maxUsers": {
                       "anyOf": [
                         {
@@ -187126,6 +187243,7 @@
                     "host",
                     "status",
                     "accessEndsAt",
+                    "accessEndedPageUrl",
                     "maxUsers",
                     "maxUsersOverflowPercentage"
                   ]
@@ -187483,6 +187601,18 @@
                     }
                   ]
                 },
+                "accessEndedPageUrl": {
+                  "anyOf": [
+                    {
+                      "pattern": "^https?://\\S+$",
+                      "maxLength": 2048,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "maxUsers": {
                   "anyOf": [
                     {
@@ -187506,6 +187636,7 @@
                 "host",
                 "status",
                 "accessEndsAt",
+                "accessEndedPageUrl",
                 "maxUsers",
                 "maxUsersOverflowPercentage"
               ]
@@ -187544,6 +187675,18 @@
             "anyOf": [
               {
                 "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accessEndedPageUrl": {
+            "anyOf": [
+              {
+                "pattern": "^https?://\\S+$",
+                "maxLength": 2048,
                 "type": "string"
               },
               {
@@ -187662,6 +187805,18 @@
                   }
                 ]
               },
+              "accessEndedPageUrl": {
+                "anyOf": [
+                  {
+                    "pattern": "^https?://\\S+$",
+                    "maxLength": 2048,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "maxUsers": {
                 "anyOf": [
                   {
@@ -187692,6 +187847,7 @@
               "status",
               "isManaging",
               "accessEndsAt",
+              "accessEndedPageUrl",
               "maxUsers",
               "maxUsersOverflowPercentage",
               "createdAt",
@@ -187731,6 +187887,18 @@
             "anyOf": [
               {
                 "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accessEndedPageUrl": {
+            "anyOf": [
+              {
+                "pattern": "^https?://\\S+$",
+                "maxLength": 2048,
                 "type": "string"
               },
               {
@@ -187798,6 +187966,18 @@
                   }
                 ]
               },
+              "accessEndedPageUrl": {
+                "anyOf": [
+                  {
+                    "pattern": "^https?://\\S+$",
+                    "maxLength": 2048,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "maxUsers": {
                 "anyOf": [
                   {
@@ -187828,10 +188008,36 @@
               "status",
               "isManaging",
               "accessEndsAt",
+              "accessEndedPageUrl",
               "maxUsers",
               "maxUsersOverflowPercentage",
               "createdAt",
               "updatedAt"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetTenantUsageSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "courseCount": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "aiMentorCount": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "courseCount",
+              "aiMentorCount"
             ]
           }
         },
@@ -188335,6 +188541,18 @@
                   }
                 ]
               },
+              "accessEndedPageUrl": {
+                "anyOf": [
+                  {
+                    "pattern": "^https?://\\S+$",
+                    "maxLength": 2048,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "maxUsers": {
                 "anyOf": [
                   {
@@ -188365,6 +188583,7 @@
               "status",
               "isManaging",
               "accessEndsAt",
+              "accessEndedPageUrl",
               "maxUsers",
               "maxUsersOverflowPercentage",
               "createdAt",
@@ -189819,6 +190038,18 @@
                         }
                       ]
                     },
+                    "accessEndedPageUrl": {
+                      "anyOf": [
+                        {
+                          "pattern": "^https?://\\S+$",
+                          "maxLength": 2048,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "maxUsers": {
                       "anyOf": [
                         {
@@ -189849,6 +190080,7 @@
                     "status",
                     "isManaging",
                     "accessEndsAt",
+                    "accessEndedPageUrl",
                     "maxUsers",
                     "maxUsersOverflowPercentage",
                     "createdAt",
@@ -190186,6 +190418,18 @@
                       }
                     ]
                   },
+                  "accessEndedPageUrl": {
+                    "anyOf": [
+                      {
+                        "pattern": "^https?://\\S+$",
+                        "maxLength": 2048,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "maxUsers": {
                     "anyOf": [
                       {
@@ -190216,6 +190460,7 @@
                   "status",
                   "isManaging",
                   "accessEndsAt",
+                  "accessEndedPageUrl",
                   "maxUsers",
                   "maxUsersOverflowPercentage",
                   "createdAt",
@@ -190269,6 +190514,18 @@
             "anyOf": [
               {
                 "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accessEndedPageUrl": {
+            "anyOf": [
+              {
+                "pattern": "^https?://\\S+$",
+                "maxLength": 2048,
                 "type": "string"
               },
               {
@@ -190336,6 +190593,18 @@
                   }
                 ]
               },
+              "accessEndedPageUrl": {
+                "anyOf": [
+                  {
+                    "pattern": "^https?://\\S+$",
+                    "maxLength": 2048,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "maxUsers": {
                 "anyOf": [
                   {
@@ -190366,6 +190635,7 @@
               "status",
               "isManaging",
               "accessEndsAt",
+              "accessEndedPageUrl",
               "maxUsers",
               "maxUsersOverflowPercentage",
               "createdAt",
@@ -190546,6 +190816,34 @@
             "required": [
               "redirectUrl",
               "expiresAt"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetEndedPageResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "anyOf": [
+                  {
+                    "pattern": "^https?://\\S+$",
+                    "maxLength": 2048,
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "url"
             ]
           }
         },
