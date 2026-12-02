@@ -17,7 +17,7 @@ export const navigationItemClassName = ({
 }: {
   isActive?: boolean;
   isCompact?: boolean;
-}) =>
+} = {}) =>
   cn(itemBase, {
     "bg-primary-100 text-primary-700 hover:bg-primary-100 hover:text-primary-700": isActive,
     "mx-auto size-mds-48 justify-center px-0": isCompact,

@@ -352,16 +352,16 @@ export default function CourseOverview({
           <div className="absolute inset-x-2 top-2 z-20 flex items-start justify-between gap-2 md:inset-x-4 md:top-4">
             <div className="flex items-center gap-2">
               <Button
-                variant="outline"
+                variant="outline-inverse"
                 data-testid={COURSE_OVERVIEW_HANDLES.SETTINGS_BUTTON}
                 onClick={() => setShowSettingsDrawer(true)}
-                className="flex size-10 shrink-0 items-center gap-2 p-0 shadow-sm backdrop-blur-sm transition sm:w-auto sm:px-4"
+                className="flex size-10 shrink-0 items-center gap-2 p-0 transition sm:w-auto sm:px-4"
               >
-                <Settings className="size-4 text-primary-700" />
+                <Settings className="size-4" />
 
                 <span
                   data-testid={COURSE_OVERVIEW_HANDLES.SETTINGS_BUTTON_LABEL}
-                  className="hidden text-sm font-semibold text-neutral-950 sm:inline"
+                  className="hidden sm:inline"
                 >
                   {t("modernCourseView.overview.courseSettings")}
                 </span>
@@ -369,16 +369,16 @@ export default function CourseOverview({
 
               {canEditCourseMetadata && (
                 <Button
-                  variant="outline"
+                  variant="outline-inverse"
                   onClick={openMediaModal}
                   data-testid={COURSE_OVERVIEW_HANDLES.EDIT_MEDIA_BUTTON}
-                  className="flex size-10 shrink-0 items-center gap-2 p-0 shadow-sm backdrop-blur-sm transition sm:w-auto sm:px-4"
+                  className="flex size-10 shrink-0 items-center gap-2 p-0 transition sm:w-auto sm:px-4"
                 >
-                  <Upload className="size-4 text-primary-700" />
+                  <Upload className="size-4" />
 
                   <span
                     data-testid={COURSE_OVERVIEW_HANDLES.EDIT_MEDIA_BUTTON_LABEL}
-                    className="hidden text-sm font-semibold text-neutral-950 sm:inline"
+                    className="hidden sm:inline"
                   >
                     {t("modernCourseView.overview.editMedia")}
                   </span>

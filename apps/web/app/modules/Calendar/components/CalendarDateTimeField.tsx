@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "~/components/ui/button";
 import { Calendar } from "~/components/ui/calendar";
-import { designSystemFieldClassName } from "~/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
 import { cn } from "~/lib/utils";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
@@ -72,19 +71,12 @@ export function CalendarDateTimeField({
           <PopoverTrigger asChild>
             <Button
               type="button"
-              variant="outline"
+              variant="field"
               data-testid={dateButtonTestId}
               aria-label={label}
-              className={cn(
-                designSystemFieldClassName,
-                "h-auto w-full justify-start gap-2 font-sans font-normal normal-case tracking-normal hover:opacity-100",
-                {
-                  "text-neutral-950": selectedDate,
-                  "text-neutral-500": !selectedDate,
-                },
-              )}
+              className={cn("w-full", { "text-mds-text-placeholder": !selectedDate })}
             >
-              <CalendarDays className="size-4 shrink-0 text-neutral-500" />
+              <CalendarDays className="size-4 shrink-0 text-mds-text-muted" aria-hidden="true" />
               <span className="truncate text-left">
                 {selectedDate
                   ? format(selectedDate, "PPP", { locale: calendarLocale })

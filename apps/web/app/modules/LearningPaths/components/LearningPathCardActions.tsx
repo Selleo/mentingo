@@ -138,10 +138,9 @@ export function LearningPathCardActions({
               <DialogTrigger asChild>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="destructive-outline"
                   size="icon"
                   disabled={isPending}
-                  className="border-error-200 text-error-600 hover:border-error-400 hover:text-error-700"
                   aria-label={t("common.button.delete")}
                 >
                   <Trash className="size-4 text-current" />

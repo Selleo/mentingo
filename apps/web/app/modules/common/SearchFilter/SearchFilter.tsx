@@ -227,15 +227,15 @@ export const SearchFilter: React.FC<SearchFilterProps> = ({
                 <Button
                   data-testid={filter.testId}
                   type="button"
-                  variant="outline"
-                  className={cn(
-                    "w-full max-w-[320px] flex items-center gap-3 bg-white font-normal border-neutral-300 shadow-sm sm:w-[180px]",
-                    selectedDate
-                      ? "text-neutral-900 hover:text-neutral-900"
-                      : "text-neutral-500 hover:text-neutral-500",
-                  )}
+                  variant="field"
+                  className={cn("h-10 w-full max-w-[320px] px-3 py-0 sm:w-[180px]", {
+                    "text-mds-text-placeholder": !selectedDate,
+                  })}
                 >
-                  <CalendarDays className="size-4 shrink-0 text-neutral-500" aria-hidden="true" />
+                  <CalendarDays
+                    className="size-4 shrink-0 text-mds-text-muted"
+                    aria-hidden="true"
+                  />
                   <span className="grow truncate text-left">
                     {selectedDate && !Number.isNaN(selectedDate.getTime())
                       ? format(selectedDate, "PPP", { locale: calendarLocale })

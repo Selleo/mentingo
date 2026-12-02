@@ -36,7 +36,7 @@ export function DeleteArticleDialog({
           disabled={isDeleting}
         >
           <Icon name="TrashIcon" className="size-4" />
-          <span className="text-sm font-semibold leading-5">{t("common.button.delete")}</span>
+          <span>{t("common.button.delete")}</span>
         </Button>
       </DialogTrigger>
 

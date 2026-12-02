@@ -1,4 +1,12 @@
-import { ArrowRight, Download, Plus } from "lucide-react";
+import {
+  Archive,
+  ArrowRight,
+  Download,
+  Plus,
+  Settings2,
+  Trash2,
+  type LucideIcon,
+} from "lucide-react";
 
 import { Button, type ButtonProps } from "~/components/ui/button";
 
@@ -8,7 +16,12 @@ import { GroupHeader } from "../components/SectionHeader";
 type ButtonVariant = NonNullable<ButtonProps["variant"]>;
 type ButtonSize = NonNullable<ButtonProps["size"]>;
 
-const VARIANTS: { variant: ButtonVariant; label: string; description: string }[] = [
+const VARIANTS: {
+  variant: ButtonVariant;
+  label: string;
+  description: string;
+  previewClassName?: string;
+}[] = [
   {
     variant: "primary",
     label: "Primary",
@@ -20,6 +33,13 @@ const VARIANTS: { variant: ButtonVariant; label: string; description: string }[]
     description: "Druga akcja obok Primary, np. Anuluj albo Pobierz raport.",
   },
   {
+    variant: "outline-inverse",
+    label: "Outline inverse",
+    description:
+      "Biały outline na ciemnym tle lub zdjęciu, np. Więcej informacji w nagłówku kursu. Tło --mds-color-bg-inverse (czarny 40%) z backdrop-blur-mds-pill, po najechaniu nakładka bg-mds-inverse-hover (biały 10% na ciemnym tle).",
+    previewClassName: "bg-mds-text",
+  },
+  {
     variant: "secondary",
     label: "Secondary",
     description: "Cicha akcja bez koloru marki (obramowanie --mds-color-border-quiet).",
@@ -27,20 +47,53 @@ const VARIANTS: { variant: ButtonVariant; label: string; description: string }[]
   {
     variant: "destructive",
     label: "Destructive",
-    description: "Usuwanie i akcje, których nie da się cofnąć.",
+    description: "Usuwanie i akcje, których nie da się cofnąć. Tło --destructive (error-600).",
+  },
+  {
+    variant: "destructive-outline",
+    label: "Destructive outline",
+    description:
+      "Spokojniejsza akcja niszcząca obok treści, np. Archiwizuj w ustawieniach kursu. Obramowanie error-300, tekst error-700, tło error-50 po najechaniu.",
   },
   {
     variant: "ghost",
     label: "Ghost",
-    description: "Kompaktowy: przyciski z ikoną, menu, komórki kalendarza.",
+    description:
+      "Akcja bez tła; szare tło (--mds-color-bg-subtle) dopiero po najechaniu. Rogi 12 px, typografia marki. Wersje icon i xs zostają kompaktowe.",
   },
   { variant: "link", label: "Link", description: "Akcja w treści tekstu." },
 ];
 
 const SIZES: { size: ButtonSize; label: string; description: string }[] = [
-  { size: "sm", label: "sm", description: "36 px, gęste widoki i tabele." },
-  { size: "default", label: "default", description: "46 px (--mds-button-height-small)." },
-  { size: "lg", label: "lg", description: "50 px (--mds-button-height-big), większy tekst." },
+  {
+    size: "sm",
+    label: "sm",
+    description: "36 px (--mds-button-height-compact), boki 20 px, gęste widoki i tabele.",
+  },
+  {
+    size: "default",
+    label: "default",
+    description: "40 px (--mds-button-height-small), boki 20 px.",
+  },
+  {
+    size: "lg",
+    label: "lg",
+    description: "46 px (--mds-button-height-big), boki 32 px, tekst 14 px.",
+  },
+];
+
+const ICON_VARIANTS: {
+  variant: ButtonVariant;
+  label: string;
+  icon: LucideIcon;
+  iconName: string;
+}[] = [
+  { variant: "primary", label: "Dostosuj panel", icon: Settings2, iconName: "Settings2" },
+  { variant: "outline", label: "Pobierz raport", icon: Download, iconName: "Download" },
+  { variant: "secondary", label: "Dodaj notatkę", icon: Plus, iconName: "Plus" },
+  { variant: "destructive", label: "Usuń", icon: Trash2, iconName: "Trash2" },
+  { variant: "destructive-outline", label: "Archiwizuj", icon: Archive, iconName: "Archive" },
+  { variant: "ghost", label: "Dostosuj panel", icon: Settings2, iconName: "Settings2" },
 ];
 
 export const ButtonsSection = () => (
@@ -48,15 +101,16 @@ export const ButtonsSection = () => (
     <section className="flex flex-col gap-y-mds-24">
       <GroupHeader
         heading="Warianty"
-        description="Primary, Outline, Secondary i Destructive mają typografię marki i kształt pigułki. Ghost i Link zostają kompaktowe."
+        description="Primary, Outline, Outline inverse, Secondary, Destructive, Destructive outline i Ghost mają typografię marki i rogi 12 px (rounded-mds-button), tekst 12 px / 600 (lg: 14 px). Link zostaje kompaktowy."
       />
       <ul className="grid grid-cols-1 gap-mds-16 sm:grid-cols-2 xl:grid-cols-3">
-        {VARIANTS.map(({ variant, label, description }) => (
+        {VARIANTS.map(({ variant, label, description, previewClassName }) => (
           <ComponentExample
             key={variant}
             label={label}
             code={`<Button variant="${variant}">`}
             description={description}
+            previewClassName={previewClassName}
           >
             <Button variant={variant}>{label}</Button>
           </ComponentExample>
@@ -81,23 +135,55 @@ export const ButtonsSection = () => (
     </section>
 
     <section className="flex flex-col gap-y-mds-24">
-      <GroupHeader heading="Ikony i stany" />
+      <GroupHeader
+        heading="Z ikoną"
+        description="Ikona lucide-react 16 px (size-4) z aria-hidden, 8 px od tekstu (gap-x-mds-8). Ikona przed tekstem opisuje akcję, strzałka po tekście prowadzi dalej."
+      />
       <ul className="grid grid-cols-1 gap-mds-16 sm:grid-cols-2 xl:grid-cols-4">
+        {ICON_VARIANTS.map(({ variant, label, icon: Icon, iconName }) => (
+          <ComponentExample
+            key={variant}
+            label={`${variant} z ikoną`}
+            code={`<Button variant="${variant}" className="gap-x-mds-8">\n  <${iconName} aria-hidden="true" className="size-4" />\n  ${label}\n</Button>`}
+          >
+            <Button variant={variant} className="gap-x-mds-8">
+              <Icon aria-hidden="true" className="size-4" />
+              {label}
+            </Button>
+          </ComponentExample>
+        ))}
+      </ul>
+      <ul className="grid grid-cols-1 gap-mds-16 sm:grid-cols-2 xl:grid-cols-4">
+        {SIZES.map(({ size, label }) => (
+          <ComponentExample
+            key={size}
+            label={`${label} z ikoną`}
+            code={`<Button size="${size}" className="gap-x-mds-8">`}
+          >
+            <Button size={size} className="gap-x-mds-8">
+              <Plus aria-hidden="true" className="size-4" />
+              Dodaj kurs
+            </Button>
+          </ComponentExample>
+        ))}
         <ComponentExample
-          label="Z ikoną"
-          code={'<Button>\n  <Plus className="size-4" /> Dodaj\n</Button>'}
-          description="Ikona lucide-react, 16 px, przed albo po tekście."
-          previewClassName="gap-mds-12"
+          label="Ikona po tekście"
+          code={
+            '<Button variant="outline" className="gap-x-mds-8">\n  Dalej\n  <ArrowRight aria-hidden="true" className="size-4" />\n</Button>'
+          }
+          description="Strzałka na końcu dla przejścia dalej."
         >
-          <Button className="gap-x-mds-8">
-            <Plus aria-hidden="true" className="size-4" />
-            Dodaj kurs
-          </Button>
           <Button variant="outline" className="gap-x-mds-8">
             Dalej
             <ArrowRight aria-hidden="true" className="size-4" />
           </Button>
         </ComponentExample>
+      </ul>
+    </section>
+
+    <section className="flex flex-col gap-y-mds-24">
+      <GroupHeader heading="Tylko ikona i stany" />
+      <ul className="grid grid-cols-1 gap-mds-16 sm:grid-cols-2 xl:grid-cols-3">
         <ComponentExample
           label="Tylko ikona"
           code={'<Button variant="ghost" size="icon">'}

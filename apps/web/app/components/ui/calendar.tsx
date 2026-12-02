@@ -103,7 +103,7 @@ function Calendar({
       week: "flex w-full mt-3 justify-center gap-1.5 lg:gap-2",
       day: "p-0 border border-neutral-300 text-neutral-950 aspect-square size-8 text-sm flex items-center justify-center has-[button]:hover:!bg-success-200 rounded-full has-[button]:hover:aria-selected:!bg-success-500 has-[button]:hover:text-accent-foreground has-[button]:hover:aria-selected:text-primary-foreground",
       day_button: cn(
-        buttonVariants({ variant: "ghost" }),
+        buttonVariants({ variant: "ghost", size: "icon" }),
         "size-8 p-0 font-normal transition-none hover:bg-transparent hover:text-inherit aria-selected:opacity-100",
       ),
       range_start: "day-range-start rounded-s-md",
@@ -120,37 +120,40 @@ function Calendar({
     }))
     .otherwise(() => ({
       months: "flex flex-col sm:flex-row gap-4",
-      month: "space-y-4 rounded-xl border border-neutral-200 bg-white p-3 shadow-sm",
+      // No frame of its own: the calendar sits in a popover or a card that already has one.
+      month: "space-y-4",
       caption_dropdowns:
-        "order-2 flex items-center justify-center gap-1.5 [&_label]:sr-only [&_span]:sr-only",
+        "order-2 flex items-center justify-center gap-mds-8 [&_label]:sr-only [&_span]:sr-only",
       dropdown:
-        "h-8 rounded-md border border-neutral-200 bg-white px-2 text-sm font-medium text-neutral-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500",
-      dropdown_month: "order-2 w-auto max-w-[7.5rem]",
-      dropdown_year: "order-1 w-auto max-w-[5rem]",
+        "h-9 cursor-pointer appearance-none rounded-mds-field border border-mds-border bg-mds-bg-field bg-mds-select-chevron bg-[length:16px] bg-[position:right_10px_center] bg-no-repeat pl-mds-12 pr-mds-32 text-sm font-semibold text-mds-text transition-colors hover:border-mds-border-strong focus:border-mds-focus-ring focus:outline-none",
+      dropdown_month: "order-2 w-auto",
+      dropdown_year: "order-1 w-auto",
       dropdown_icon: "hidden",
-      caption: "relative flex items-center justify-center gap-1.5 pt-1",
+      caption: "relative flex items-center justify-center gap-mds-8 pt-1",
       caption_label: "sr-only",
       vhidden: "sr-only",
       nav: "contents",
       nav_button: cn(
-        buttonVariants({ variant: "outline" }),
-        "size-7 bg-transparent p-0 opacity-60 hover:opacity-100",
+        buttonVariants({ variant: "ghost", size: "icon" }),
+        "size-8 rounded-full text-mds-text-secondary hover:bg-mds-bg-subtle hover:text-mds-text",
       ),
       nav_button_previous: "order-1",
       nav_button_next: "order-3",
       table: "w-full border-collapse",
       head_row: "flex",
-      head_cell: "flex-1 text-center text-xs font-medium text-neutral-800",
+      head_row: "flex pb-mds-8",
+      head_cell:
+        "flex-1 text-center font-mds-display text-xs font-semibold uppercase tracking-[var(--mds-text-label-tracking)] text-mds-text-subtle",
       row: "flex w-full mt-1",
-      cell: "flex-1 text-center text-sm p-0 relative",
-      day: "h-9 w-full p-0 font-normal aria-selected:opacity-100",
-      day_button: cn(
-        buttonVariants({ variant: "ghost" }),
-        "h-9 w-full p-0 font-normal hover:bg-neutral-100",
+      cell: "relative flex flex-1 justify-center p-0 text-center text-sm",
+      // Days are circles: hover, today and the selected day all keep the round shape.
+      day: cn(
+        buttonVariants({ variant: "ghost", size: "icon" }),
+        "size-9 rounded-full p-0 font-normal text-mds-text hover:bg-mds-bg-subtle hover:text-mds-text aria-selected:opacity-100",
       ),
       day_selected:
-        "bg-primary-700 !text-white hover:bg-primary-600 hover:!text-white focus:bg-primary-700 focus:!text-white rounded-md",
-      day_today: "bg-neutral-100 text-neutral-900 rounded-md",
+        "bg-primary-700 !text-white hover:bg-primary-600 hover:!text-white focus:bg-primary-700 focus:!text-white",
+      day_today: "bg-mds-bg-subtle text-mds-text",
       day_outside: "day-outside text-neutral-400 opacity-50",
       day_disabled: "text-neutral-300 opacity-50",
       day_range_middle: "aria-selected:bg-neutral-100 aria-selected:text-neutral-900 rounded-none",
@@ -166,8 +169,8 @@ function Calendar({
       IconRight: () => <div className="sr-only" />,
     }))
     .otherwise(() => ({
-      IconLeft: () => <ChevronLeft className="size-4" />,
-      IconRight: () => <ChevronRight className="size-4" />,
+      IconLeft: () => <ChevronLeft className="size-4" strokeWidth={2.5} />,
+      IconRight: () => <ChevronRight className="size-4" strokeWidth={2.5} />,
       ...(getDayTestId && { DayContent: TestIdDayContent }),
     }));
 

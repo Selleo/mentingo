@@ -1,8 +1,13 @@
-import { useId } from "react";
+import { format, parseISO } from "date-fns";
+import { useId, useState } from "react";
 
+import { DatePicker } from "~/components/DatePicker";
+import { Calendar } from "~/components/ui/calendar";
 import { FormValidationError } from "~/components/ui/form-validation-error";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
+import { getDateLocale } from "~/utils/getDateLocale";
 
 import { ComponentExample } from "../components/ComponentExample";
 import { GroupHeader } from "../components/SectionHeader";
@@ -44,6 +49,48 @@ const FieldExample = ({
           <FormValidationError message={error} />
         </div>
       )}
+    </div>
+  );
+};
+
+const DateFieldExample = () => {
+  const [date, setDate] = useState<string | undefined>("2026-12-31");
+
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-y-mds-8">
+      <Label>Termin</Label>
+      <DatePicker
+        label="Termin"
+        placeholder="Wybierz datę"
+        value={date}
+        className="w-full"
+        onChange={setDate}
+      />
+    </div>
+  );
+};
+
+const CALENDAR_EXAMPLE_DATE = "2026-12-31";
+
+// The DatePicker popover, always open, so its look can be checked without clicking.
+const CalendarExample = () => {
+  const [date, setDate] = useState<Date | undefined>(parseISO(CALENDAR_EXAMPLE_DATE));
+  const language = useLanguageStore((state) => state.language);
+
+  return (
+    <div className="w-auto rounded-lg border bg-popover p-2 text-popover-foreground shadow-md">
+      <Calendar
+        variant="default"
+        mode="single"
+        captionLayout="dropdown-buttons"
+        selected={date}
+        defaultMonth={parseISO(CALENDAR_EXAMPLE_DATE)}
+        onSelect={setDate}
+        fromYear={2000}
+        toYear={Number(format(new Date(), "yyyy")) + 1}
+        weekStartsOn={1}
+        locale={getDateLocale(language)}
+      />
     </div>
   );
 };
@@ -116,8 +163,23 @@ export const InputsSection = () => (
         >
           <FieldExample label="Limit uczestników" type="number" defaultValue="25" />
         </ComponentExample>
-        <ComponentExample label="Data" code='<Input type="date" />' previewClassName="items-start">
-          <FieldExample label="Termin" type="date" defaultValue="2026-12-31" />
+        <ComponentExample
+          label="Data"
+          code={'<DatePicker label="Termin" value="2026-12-31" onChange={…} />'}
+          description='Button variant="field" z ikoną kalendarza i kalendarzem w popoverze. Zamiast natywnego <Input type="date" />.'
+          previewClassName="items-start"
+        >
+          <DateFieldExample />
+        </ComponentExample>
+        <ComponentExample
+          label="Kalendarz"
+          code={
+            '<Calendar variant="default" mode="single" captionLayout="dropdown-buttons" weekStartsOn={1} />'
+          }
+          description="To, co otwiera DatePicker po kliknięciu, pokazane na stałe. W aplikacji siedzi w PopoverContent (w-auto p-2)."
+          previewClassName="items-start"
+        >
+          <CalendarExample />
         </ComponentExample>
       </ul>
     </section>

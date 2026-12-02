@@ -106,6 +106,14 @@
   --mds-color-bg-field: var(--mtg-bg-100, #fafafa); /* form fields */
   --mds-color-bg-subtle: var(--mtg-bg-200, #eaeaea); /* hover of icons and Ghost */
   --mds-color-bg-brand: var(--mtg-primary-500, #4796fd); /* blue sections and banners */
+  --mds-color-bg-inverse: color-mix(
+    in srgb,
+    var(--mtg-black, #292929) 40%,
+    transparent
+  ); /* translucent controls on photos, with backdrop-blur-mds-pill */
+  --mds-color-bg-inverse-hover: rgb(255 255 255 / 0.1); /* hover on dark backgrounds and photos */
+  /* chevron of native selects (calendar month/year); stroke = --mds-color-text-muted */
+  --mds-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23696969' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   /* Borders */
   --mds-color-border: var(--mtg-bg-200, #eaeaea); /* separators, cards, filled field */
@@ -161,11 +169,12 @@
   --mds-radius-0: 0; /* no rounding */
   --mds-radius-control: 6px; /* checkbox and small elements */
   --mds-radius-highlight: 8px; /* word highlight in a heading (Mobile; Laptop+ 12) */
-  --mds-radius-field: 16px; /* inputs, textarea, select */
+  --mds-radius-field: 12px; /* inputs, textarea, select, date fields */
   --mds-radius-inner: 16px; /* elements inside a card (Mobile; Laptop+ 24) */
   --mds-radius-card: 12px; /* MAIN: cards and dashboard widgets, same on every breakpoint */
   --mds-radius-section: 32px; /* corners of a whole section (Mobile; Tablet 48, Laptop+ 64) */
-  --mds-radius-pill: 999px; /* tags, pills, buttons, decorative elements */
+  --mds-radius-button: 12px; /* Primary, Outline, Secondary and Destructive buttons */
+  --mds-radius-pill: 999px; /* tags, pills, decorative elements */
 
   /* Focus ring (the only box-shadow token) */
   --mds-shadow-focus-ring: 0 0 0 2px var(--mds-color-bg-surface),
@@ -194,13 +203,15 @@
   --mds-icon-md: 20px;
   --mds-icon-lg: 24px;
 
-  /* Buttons: Figma (2026-10-07), sizes Big / Small */
-  --mds-button-height-big: 50px;
-  --mds-button-height-small: 46px; /* action buttons and Menu Bar Outline */
+  /* Buttons: lg / default / sm */
+  --mds-button-height-big: 46px; /* size lg */
+  --mds-button-height-small: 40px; /* size default */
+  --mds-button-height-compact: 36px; /* size sm */
   --mds-menu-height-big: 46px;
   --mds-menu-height-small: 42px; /* menu items */
-  --mds-text-button-size: 14px;
-  --mds-text-button-sm-size: 12px; /* Gothic 600, uppercase, +10% */
+  --mds-text-button-size: 12px; /* sm and default buttons: Gothic 600, uppercase, +10% */
+  --mds-text-button-lg-size: 14px; /* lg buttons */
+  --mds-text-button-sm-size: 12px; /* navigation labels and tags */
 
   /* ---------- Typography ----------
      Default values = Mobile. Sizes grow in the media queries below.

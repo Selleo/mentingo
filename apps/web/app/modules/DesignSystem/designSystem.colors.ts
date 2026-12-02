@@ -70,7 +70,8 @@ export const COLOR_GROUPS: ColorGroup[] = [
         variable: "--mtg-error",
         name: "Error",
         usage: "--mtg-error",
-        description: "Błędy pól i komunikaty o błędzie.",
+        description:
+          "Błędy pól i komunikaty o błędzie. Przyciski niszczące używają czerwonej skali error (error-600).",
       },
       { variable: "--mtg-additional-1", name: "Additional 1", usage: "--mtg-additional-1" },
       { variable: "--mtg-additional-2", name: "Additional 2", usage: "--mtg-additional-2" },
@@ -105,7 +106,7 @@ export const COLOR_GROUPS: ColorGroup[] = [
     tokens: [
       ...scale("success", "Success", [100, 500, 700]),
       ...scale("warning", "Warning", [100, 500, 700]),
-      ...scale("error", "Error", [100, 500, 700]),
+      ...scale("error", "Error", [100, 300, 600, 700]),
     ],
   },
   {

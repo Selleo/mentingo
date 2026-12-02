@@ -35,6 +35,8 @@ export const designTokensTheme = {
       "bg-field": "var(--mds-color-bg-field)",
       "bg-subtle": "var(--mds-color-bg-subtle)",
       "bg-brand": "var(--mds-color-bg-brand)",
+      "bg-inverse": "var(--mds-color-bg-inverse)",
+      "bg-inverse-hover": "var(--mds-color-bg-inverse-hover)",
       border: "var(--mds-color-border)",
       "border-strong": "var(--mds-color-border-strong)",
       "border-quiet": "var(--mds-color-border-quiet)",
@@ -60,6 +62,7 @@ export const designTokensTheme = {
   },
   fontSize: {
     "mds-button": "var(--mds-text-button-size)",
+    "mds-button-lg": "var(--mds-text-button-lg-size)",
     "mds-button-sm": "var(--mds-text-button-sm-size)",
     "mds-h1": [
       "var(--mds-text-h1-size)",
@@ -138,6 +141,7 @@ export const designTokensTheme = {
     "mds-field": "var(--mds-radius-field)",
     "mds-inner": "var(--mds-radius-inner)",
     "mds-card": "var(--mds-radius-card)",
+    "mds-button": "var(--mds-radius-button)",
     "mds-section": "var(--mds-radius-section)",
     "mds-pill": "var(--mds-radius-pill)",
   },
@@ -168,10 +172,17 @@ export const designTokensTheme = {
     "mds-icon-lg": "var(--mds-icon-lg)",
     "mds-button-height-big": "var(--mds-button-height-big)",
     "mds-button-height-small": "var(--mds-button-height-small)",
+    "mds-button-height-compact": "var(--mds-button-height-compact)",
     "mds-menu-height-big": "var(--mds-menu-height-big)",
     "mds-menu-height-small": "var(--mds-menu-height-small)",
     "mds-grid-gutter": "var(--mds-grid-gutter)",
     "mds-grid-margin": "var(--mds-grid-margin)",
+  },
+  // A translucent layer drawn over the existing background, so the colour underneath stays.
+  backgroundImage: {
+    "mds-inverse-hover":
+      "linear-gradient(var(--mds-color-bg-inverse-hover), var(--mds-color-bg-inverse-hover))",
+    "mds-select-chevron": "var(--mds-select-chevron)",
   },
   blur: {
     "mds-sm": "var(--mds-blur-sm)",

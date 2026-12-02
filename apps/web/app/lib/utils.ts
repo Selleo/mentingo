@@ -17,6 +17,7 @@ const twMerge = extendTailwindMerge({
     classGroups: {
       "font-size": [{ text: themeKeys(designTokensTheme.fontSize) }],
       shadow: [{ shadow: themeKeys(designTokensTheme.boxShadow) }],
+      "bg-image": [{ bg: themeKeys(designTokensTheme.backgroundImage) }],
     },
   },
 });

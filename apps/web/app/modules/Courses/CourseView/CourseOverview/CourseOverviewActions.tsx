@@ -77,12 +77,13 @@ export default function CourseOverviewActions({
         <Button
           data-testid={COURSE_OVERVIEW_HANDLES.STUDENT_MODE_BUTTON}
           disabled={isTogglingLearningMode || (isDraftCourse && !isCourseStudentModeActive)}
+          size="lg"
           onClick={onToggleLearningMode}
           className="flex items-center gap-2 shadow-2xl transition disabled:opacity-50"
         >
           <GraduationCap className="size-4" />
 
-          <span className="text-sm font-semibold">
+          <span>
             {t(
               isCourseStudentModeActive
                 ? "modernCourseView.learningMode.exit"
@@ -121,11 +122,9 @@ export default function CourseOverviewActions({
             data-testid={COURSE_OVERVIEW_HANDLES.LOGIN_ENROLL_LINK}
             to={`${registerPath}?returnTo=${encodeURIComponent(`${location.pathname}${location.search}`)}`}
           >
-            <Button className="flex items-center gap-2 shadow-2xl">
+            <Button size="lg" className="flex items-center gap-2 shadow-2xl">
               <GraduationCap className="size-4" />
-              <span className="text-sm font-semibold">
-                {t("studentCourseView.sideSection.button.enrollCourse")}
-              </span>
+              <span>{t("studentCourseView.sideSection.button.enrollCourse")}</span>
             </Button>
           </Link>
         );
@@ -135,13 +134,12 @@ export default function CourseOverviewActions({
         <Button
           data-testid={COURSE_OVERVIEW_HANDLES.ENROLL_BUTTON}
           disabled={isEnrolling}
+          size="lg"
           onClick={() => void handleEnrollCourse()}
           className="flex items-center gap-2 shadow-2xl"
         >
           <GraduationCap className="size-4" />
-          <span className="text-sm font-semibold">
-            {t("studentCourseView.sideSection.button.enrollCourse")}
-          </span>
+          <span>{t("studentCourseView.sideSection.button.enrollCourse")}</span>
         </Button>
       );
     }
@@ -151,14 +149,13 @@ export default function CourseOverviewActions({
     return (
       <Button
         data-testid={COURSE_OVERVIEW_HANDLES.START_LEARNING_BUTTON}
+        size="lg"
         onClick={onContinueLearning}
         className="flex items-center gap-2 shadow-2xl"
       >
         <Play className="size-4" fill="currentColor" />
 
-        <span className="text-sm font-semibold">
-          {t("modernCourseView.overview.continueLearning")}
-        </span>
+        <span>{t("modernCourseView.overview.continueLearning")}</span>
       </Button>
     );
   };
@@ -175,15 +172,14 @@ export default function CourseOverviewActions({
 
       <Button
         data-testid={COURSE_OVERVIEW_HANDLES.DETAILS_BUTTON}
-        variant="outline"
+        variant="outline-inverse"
+        size="lg"
         onClick={onOpenDetails}
-        className="flex items-center gap-2 backdrop-blur-sm transition"
+        className="flex items-center gap-2 transition"
       >
         <Info className="size-4" />
 
-        <span className="text-sm font-semibold">
-          {t("modernCourseView.overview.courseDetails")}
-        </span>
+        <span>{t("modernCourseView.overview.courseDetails")}</span>
       </Button>
     </div>
   );

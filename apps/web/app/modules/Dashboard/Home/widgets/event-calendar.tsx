@@ -242,11 +242,10 @@ export function WidgetEventCalendar() {
                   nav_button_next: "absolute right-0 top-0.5",
                   table: "flex min-h-0 flex-1 flex-col pt-3",
                   head_row: "flex h-6 w-full shrink-0 items-center",
-                  head_cell: "flex-1 text-center text-xs font-medium text-neutral-800",
                   tbody: "grid min-h-0 flex-1 grid-rows-6",
                   row: "flex min-h-0 w-full",
-                  cell: "min-h-0 flex-1 p-0 text-center text-xs",
-                  day: "h-full w-full p-0 text-xs",
+                  cell: "flex min-h-0 flex-1 items-center justify-center p-0 text-center text-xs",
+                  day: "size-9 rounded-full p-0 text-xs",
                 }}
               />
               <Separator orientation="vertical" className="h-full" />

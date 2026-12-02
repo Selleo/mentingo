@@ -209,11 +209,13 @@ html {
     --popover: var(--mds-color-bg-surface);
     --popover-foreground: var(--mds-color-text);
     --muted-foreground: var(--mds-color-text-muted);
-    --destructive: var(--mds-color-error);
+    /* Destructive actions use the red error scale, not the design system's orange --mtg-error. */
+    --destructive: var(--error-600);
     --destructive-foreground: var(--mds-color-text-inverse);
     --border: var(--mds-color-border);
     --input: var(--mds-color-border);
-    --radius: var(--mds-radius-field);
+    /* rounded-lg / md / sm across the app: kept at 16px when fields moved to 12px. */
+    --radius: 1rem;
 
     /* The design system focus ring is Primary 300; point it at the tenant's Primary 300 so fields,
        checkboxes and editors (border-mds-focus-ring, shadow-mds-focus-ring) follow the tenant colour. */

@@ -2,11 +2,16 @@ import { PERMISSIONS } from "@repo/shared";
 import { useTranslation } from "react-i18next";
 
 import { Icon } from "~/components/Icon";
+import { navigationItemClassName } from "~/components/Navigation/navigationStyles";
 import { Button } from "~/components/ui/button";
 import { usePermissions } from "~/hooks/usePermissions";
 import { cn } from "~/lib/utils";
 
 import { ARTICLES_TOC_HANDLES } from "../../../../../e2e/data/articles/handles";
+
+// Article links follow the app sidebar items: normal-case text that can wrap onto several lines.
+const articleItemClassName =
+  "h-auto justify-start gap-x-mds-8 px-mds-12 py-mds-8 normal-case tracking-normal";
 
 type Article = { id: string; title: string };
 type Section = { id: string; title: string; articles: Article[] };
@@ -45,7 +50,7 @@ export function ArticlesTOCSection({
           variant="ghost"
           size="sm"
           onClick={onToggle}
-          className="h-auto flex-1 justify-between overflow-hidden px-2 py-1.5 hover:bg-transparent"
+          className="h-auto flex-1 justify-between overflow-hidden px-2 py-1.5 font-mds-text text-mds-body-sm font-bold normal-case tracking-normal hover:bg-transparent"
         >
           <div className="flex items-center gap-2 overflow-hidden">
             <Icon
@@ -55,9 +60,7 @@ export function ArticlesTOCSection({
                 isOpen && "rotate-90 text-primary-700",
               )}
             />
-            <span className="truncate text-left text-xs font-medium text-current">
-              {section.title}
-            </span>
+            <span className="truncate text-left">{section.title}</span>
           </div>
 
           <span
@@ -114,25 +117,17 @@ export function ArticlesTOCSection({
                   type="button"
                   variant="ghost"
                   className={cn(
-                    "group h-auto w-full justify-start items-start gap-2 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-primary-50 hover:text-primary-700",
-                    isActive ? "bg-primary-50 text-primary-700" : "text-neutral-700",
+                    navigationItemClassName({ isActive }),
+                    articleItemClassName,
+                    "items-start text-left",
                   )}
                   onClick={() => onNavigate(article.id)}
                 >
                   <Icon
                     name="Article"
-                    className={cn(
-                      "size-4 shrink-0 mt-0.5 transition-colors group-hover:text-primary-700",
-                      isActive ? "text-primary-700" : "text-neutral-500",
-                    )}
+                    className={cn("mt-0.5 size-4 shrink-0", { "text-primary-500": isActive })}
                   />
-                  <span
-                    className={cn("whitespace-normal break-words text-sm", {
-                      "font-medium": isActive,
-                    })}
-                  >
-                    {article.title}
-                  </span>
+                  <span className="whitespace-normal break-words">{article.title}</span>
                 </Button>
               </div>
             );
@@ -142,11 +137,11 @@ export function ArticlesTOCSection({
               data-testid={ARTICLES_TOC_HANDLES.CREATE_ARTICLE_ACTION}
               type="button"
               variant="ghost"
-              className="h-auto w-full justify-start gap-2 rounded-md px-2 py-1.5 text-neutral-500 hover:bg-primary-50 hover:text-primary-700"
+              className="h-auto w-full justify-start gap-2 rounded-md px-2 py-2 text-neutral-600 hover:bg-primary-50 hover:text-primary-700"
               onClick={onCreateArticle}
             >
               <Icon name="Plus" className="size-4" />
-              <span className="text-sm">{t("adminArticleView.toc.actions.newArticle")}</span>
+              {t("adminArticleView.toc.actions.newArticle")}
             </Button>
           )}
         </div>
