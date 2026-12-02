@@ -41,7 +41,7 @@
     "selectedCount": "Pasirinkta {{selected}} iš {{total}}",
     "dependencySkipped": "Reikalingas praleistas pakeitimas.",
     "changes": "Pakeitimai",
-    "appliedHistory": "Pritaikyti pakeitimai",
+    "changesSaved": "Pakeitimai išsaugoti",
     "handoffHistory": "Ankstesnis pokalbis su DI asistentu",
     "mail": {
       "open": "Atverti laišką",

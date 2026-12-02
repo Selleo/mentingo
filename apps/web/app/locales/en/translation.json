@@ -41,7 +41,7 @@
     "selectedCount": "{{selected}} of {{total}} selected",
     "dependencySkipped": "Requires a change you skipped.",
     "changes": "Changes",
-    "appliedHistory": "Applied changes",
+    "changesSaved": "Changes saved",
     "handoffHistory": "Earlier conversation with AI Assistant",
     "mail": {
       "open": "Open email",

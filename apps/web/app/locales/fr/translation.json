@@ -41,7 +41,7 @@
     "selectedCount": "{{selected}} sur {{total}} sélectionnés",
     "dependencySkipped": "Nécessite une modification ignorée.",
     "changes": "Modifications",
-    "appliedHistory": "Modifications appliquées",
+    "changesSaved": "Modifications enregistrées",
     "handoffHistory": "Échange précédent avec l’assistant IA",
     "mail": {
       "open": "Ouvrir l’e-mail",

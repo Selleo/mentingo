@@ -41,7 +41,7 @@
     "selectedCount": "Vybráno {{selected}} z {{total}}",
     "dependencySkipped": "Vyžaduje přeskočenou změnu.",
     "changes": "Změny",
-    "appliedHistory": "Použité změny",
+    "changesSaved": "Změny uloženy",
     "handoffHistory": "Předchozí rozhovor s AI asistentem",
     "mail": {
       "open": "Otevřít e-mail",

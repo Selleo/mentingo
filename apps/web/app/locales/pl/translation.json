@@ -41,7 +41,7 @@
     "selectedCount": "Wybrano {{selected}} z {{total}}",
     "dependencySkipped": "Wymaga pominiętej zmiany.",
     "changes": "Zmiany",
-    "appliedHistory": "Zastosowane zmiany",
+    "changesSaved": "Zmiany zapisane",
     "handoffHistory": "Wcześniejsza rozmowa z asystentem AI",
     "mail": {
       "open": "Otwórz wiadomość",

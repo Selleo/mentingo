@@ -41,7 +41,7 @@
     "selectedCount": "{{selected}} von {{total}} ausgewählt",
     "dependencySkipped": "Erfordert eine übersprungene Änderung.",
     "changes": "Änderungen",
-    "appliedHistory": "Übernommene Änderungen",
+    "changesSaved": "Änderungen gespeichert",
     "handoffHistory": "Bisheriges Gespräch mit dem KI-Assistenten",
     "mail": {
       "open": "E-Mail öffnen",

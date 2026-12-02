@@ -1,6 +1,6 @@
 import { useNavigate, useSearchParams } from "@remix-run/react";
 import { isAxiosError } from "axios";
-import { LoaderCircle } from "lucide-react";
+import { Check, LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { useCreatorCommand } from "~/api/mutations/liveCreators/useCreatorCommand";
@@ -95,7 +95,7 @@ function ConnectedSession({
       <CourseAuthoringDrawer
         open
         title={title}
-        description={t("liveCreator.appliedHistory")}
+        description={t("liveCreator.changesSaved")}
         background={children}
         headerAction={<CreatorThreadBrowser domain={domain} sessionId={id} title={title} />}
         onOpenChange={(open) => {
@@ -103,7 +103,6 @@ function ConnectedSession({
         }}
       >
         <section className="mx-auto w-full max-w-3xl space-y-4 overflow-auto p-4">
-          <h2 className="text-xl font-semibold">{t("liveCreator.appliedHistory")}</h2>
           <CreatorHandoffHistory history={snapshot.handoffHistory} />
           {snapshot.turns.map((turn) => (
             <ChatMessage
@@ -121,6 +120,10 @@ function ConnectedSession({
               userName={t("liveCreator.you")}
             />
           ))}
+          <p className="flex items-center justify-center gap-1.5 py-2 text-xs text-muted-foreground">
+            <Check aria-hidden="true" className="size-3.5" />
+            {t("liveCreator.changesSaved")}
+          </p>
         </section>
       </CourseAuthoringDrawer>
     );
