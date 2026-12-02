@@ -126,6 +126,19 @@ describe("News activity and search indexing (e2e)", () => {
       ]);
     });
 
+    it("records nothing when an update leaves the news unchanged", async () => {
+      const { cookie, existingNews } = await arrangeAdminWithNews();
+
+      await request(app.getHttpServer())
+        .patch(`/api/news/${existingNews.id}`)
+        .set("Cookie", cookie)
+        .field("translations", "[]")
+        .field("isPublic", "true")
+        .expect(200);
+
+      expect(await helpers.findNewsOutboxEvents()).toEqual([]);
+    });
+
     it("records nothing and keeps the news when an update is rejected", async () => {
       const { cookie, existingNews } = await arrangeAdminWithNews();
 

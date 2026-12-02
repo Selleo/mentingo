@@ -219,6 +219,23 @@ describe("News resources (e2e)", () => {
       expect(response.body.message).toBe("adminNewsView.toast.invalidLanguageError");
     });
 
+    it("rejects an upload with an unsupported visibility", async () => {
+      const admin = await helpers.arrangeAdmin();
+      const publishedNews = await helpers.arrangeNews({ authorId: admin.id });
+
+      await request(app.getHttpServer())
+        .post(`/api/news/${publishedNews.id}/upload`)
+        .set("Cookie", await cookieFor(admin, app))
+        .field("language", "en")
+        .field("title", "Guide")
+        .field("description", "Reading guide")
+        .field("visibility", "hidden")
+        .attach("file", PDF_FILE, { filename: "guide.pdf", contentType: "application/pdf" })
+        .expect(400);
+
+      expect(s3ServiceMock.uploadFile).not.toHaveBeenCalled();
+    });
+
     it("hides news from a content creator uploading to another author's post", async () => {
       const author = await helpers.arrangeContentCreator();
       const otherCreator = await helpers.arrangeContentCreator();

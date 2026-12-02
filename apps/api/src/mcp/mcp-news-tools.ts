@@ -1,6 +1,8 @@
 import { ForbiddenException } from "@nestjs/common";
 import { ENTITY_TYPES, FEATURES, NEWS_STATUS, PERMISSIONS } from "@repo/shared";
 
+import { hasPermission } from "src/common/permissions/permission.utils";
+
 import { asMcpInputSchema } from "./mcp-tool.schema";
 import * as McpToolSchemas from "./mcp-tool.schemas";
 
@@ -57,7 +59,10 @@ export function registerMcpNewsTools(
       run([PERMISSIONS.NEWS_MANAGE, PERMISSIONS.NEWS_MANAGE_OWN], async (user) => {
         await assertFeatureEnabled(FEATURES.NEWS);
         const news = await newsService.getNews(id, language, user);
-        if (!user.permissions.includes(PERMISSIONS.NEWS_MANAGE) && news.authorId !== user.userId) {
+        if (
+          !hasPermission(user.permissions, PERMISSIONS.NEWS_MANAGE) &&
+          news.authorId !== user.userId
+        ) {
           throw new ForbiddenException("News post is not manageable");
         }
         return {
@@ -133,7 +138,10 @@ export function registerMcpNewsTools(
       run([PERMISSIONS.NEWS_MANAGE, PERMISSIONS.NEWS_MANAGE_OWN], async (user) => {
         await assertFeatureEnabled(FEATURES.NEWS);
         const current = await newsService.getNews(id, language, user);
-        if (!user.permissions.includes(PERMISSIONS.NEWS_MANAGE) && current.authorId !== user.userId)
+        if (
+          !hasPermission(user.permissions, PERMISSIONS.NEWS_MANAGE) &&
+          current.authorId !== user.userId
+        )
           throw new ForbiddenException("News post is not manageable");
         if (status === NEWS_STATUS.PUBLISHED && confirmPublish !== true)
           throw new ForbiddenException("Publishing requires confirmation");
