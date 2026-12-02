@@ -63,18 +63,22 @@ async function toggleFlag(
     case "inviteOnlyRegistration":
       return service.updateGlobalInviteOnlyRegistration(actor);
     case "QAEnabled":
-      return service.updateQASetting(ALLOWED_QA_SETTINGS.QA_ENABLED);
+      return service.updateQASetting(ALLOWED_QA_SETTINGS.QA_ENABLED, actor);
     case "unregisteredUserQAAccessibility":
-      return service.updateQASetting(ALLOWED_QA_SETTINGS.UNREGISTERED_USER_QA_ACCESSIBILITY);
+      return service.updateQASetting(ALLOWED_QA_SETTINGS.UNREGISTERED_USER_QA_ACCESSIBILITY, actor);
     case "newsEnabled":
-      return service.updateNewsSetting(ALLOWED_NEWS_SETTINGS.NEWS_ENABLED);
+      return service.updateNewsSetting(ALLOWED_NEWS_SETTINGS.NEWS_ENABLED, actor);
     case "unregisteredUserNewsAccessibility":
-      return service.updateNewsSetting(ALLOWED_NEWS_SETTINGS.UNREGISTERED_USER_NEWS_ACCESSIBILITY);
+      return service.updateNewsSetting(
+        ALLOWED_NEWS_SETTINGS.UNREGISTERED_USER_NEWS_ACCESSIBILITY,
+        actor,
+      );
     case "articlesEnabled":
-      return service.updateArticlesSetting(ALLOWED_ARTICLES_SETTINGS.ARTICLES_ENABLED);
+      return service.updateArticlesSetting(ALLOWED_ARTICLES_SETTINGS.ARTICLES_ENABLED, actor);
     case "unregisteredUserArticlesAccessibility":
       return service.updateArticlesSetting(
         ALLOWED_ARTICLES_SETTINGS.UNREGISTERED_USER_ARTICLES_ACCESSIBILITY,
+        actor,
       );
   }
 }
