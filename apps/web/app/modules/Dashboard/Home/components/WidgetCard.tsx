@@ -59,7 +59,7 @@ export function DashboardWidgetCard({ children, className, testId }: WidgetCardP
     <article
       data-testid={testId}
       className={cn(
-        "flex h-full min-h-0 flex-col overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface",
+        "flex h-full min-h-0 flex-col overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface drop-shadow-card",
         className,
       )}
     >
@@ -138,7 +138,7 @@ export function DashboardWidgetHeader({
                 <TooltipContent
                   side="bottom"
                   align="start"
-                  className="max-w-xs whitespace-pre-line break-words rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
+                  className="max-w-xs whitespace-pre-line break-words rounded bg-black px-2 py-1 text-sm text-white shadow-md"
                 >
                   {scopeTooltip}
                   <TooltipArrow className="fill-black" />
@@ -161,7 +161,7 @@ export function DashboardWidgetHeader({
                 <TooltipContent
                   side="bottom"
                   align="start"
-                  className="max-w-xs whitespace-pre-line break-words rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
+                  className="max-w-xs whitespace-pre-line break-words rounded bg-black px-2 py-1 text-sm text-white shadow-md"
                 >
                   <p>{info}</p>
                   <TooltipArrow className="fill-black" />

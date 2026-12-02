@@ -30,7 +30,7 @@ export function AdminLearningPathsCreatePanel() {
         data-testid={LEARNING_PATH_CREATE_DIALOG_HANDLES.DIALOG}
         noCloseButton
         aria-describedby={undefined}
-        className="max-h-[90vh] w-[calc(100vw-2rem)] max-w-3xl overflow-y-auto rounded-2xl border-0 bg-transparent p-0 shadow-mds-beautiful sm:rounded-2xl"
+        className="max-h-[90vh] w-[calc(100vw-2rem)] max-w-3xl overflow-y-auto rounded-2xl border-0 bg-transparent p-0 shadow-2xl sm:rounded-2xl"
       >
         <DialogTitle className="sr-only">
           {t("adminLearningPathsView.editor.createTitle")}

@@ -99,7 +99,7 @@ function ScenarioComposer({
   return (
     <form
       className={cn(
-        "min-h-0 min-w-0 rounded-mds-inner border border-mds-border bg-mds-bg-surface p-2",
+        "min-h-0 min-w-0 rounded-mds-inner border border-mds-border bg-mds-bg-surface p-2 shadow-sm",
         compact && "rounded-lg",
       )}
       onSubmit={(event) => {
@@ -124,7 +124,7 @@ function ScenarioComposer({
           <DropdownMenuContent
             align="start"
             side="top"
-            className="w-[min(22rem,calc(100vw-3rem))] rounded-xl border-neutral-200 p-1.5 shadow-mds-beautiful"
+            className="w-[min(22rem,calc(100vw-3rem))] rounded-xl border-neutral-200 p-1.5 shadow-lg"
           >
             <DropdownMenuLabel className="px-2.5 py-2 text-xs font-semibold text-neutral-800">
               {t("aiMentorPractice.form.suggestions.title")}

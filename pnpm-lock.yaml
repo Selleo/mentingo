@@ -727,9 +727,6 @@ importers:
       '@ricky0123/vad-web':
         specifier: 0.0.30
         version: 0.0.30
-      '@selleo/mentingo-design-system':
-        specifier: 0.3.0
-        version: 0.3.0
       '@sentry/react':
         specifier: 8.40.0
         version: 8.40.0(react@18.3.1)
@@ -2272,7 +2269,6 @@ packages:
 
   '@browserbasehq/stagehand@1.14.0':
     resolution: {integrity: sha512-Hi/EzgMFWz+FKyepxHTrqfTPjpsuBS4zRy3e9sbMpBgLPv+9c0R+YZEvS7Bw4mTS66QtvvURRT6zgDGFotthVQ==}
-    deprecated: This version is no longer maintained. Please upgrade to the latest version of @browserbasehq/stagehand.
     peerDependencies:
       '@playwright/test': ^1.42.1
       deepmerge: ^4.3.1
@@ -8700,11 +8696,6 @@ packages:
     resolution: {integrity: sha512-oELmoyA6ML9jDRMV3kgcMQFKxUfBU0yFVn6yTctVaLT5ygXnxH52I3TZEgV9EhXJC68/uFvE5Daj1/25c0Xa/A==}
     peerDependencies:
       selderee: ~0.12.0
-
-  '@selleo/mentingo-design-system@0.3.0':
-    resolution: {integrity: sha512-p6sR2ta8dWiLHftx+XSgqV7i/Jjc5PCbkpvys1tF+ZHLEf/M/faQKoas+M0123d9DAdoN5bF8BdacpnbeUjf0g==, tarball: https://npm.pkg.github.com/download/@selleo/mentingo-design-system/0.3.0/2a183880ba812f95c0f1018ca11c22fd9c01da76}
-    engines: {node: '>=18'}
-    hasBin: true
 
   '@sentry-internal/browser-utils@8.40.0':
     resolution: {integrity: sha512-tx7gb/PWMbTEyil/XPETVeRUeS3nKHIvQY2omyebw30TbhyLnibPZsUmXJiaIysL5PcY3k9maub3W/o0Y37T7Q==}
@@ -26980,8 +26971,6 @@ snapshots:
       domelementtype: 2.3.0
       domhandler: 5.0.3
       selderee: 0.12.0
-
-  '@selleo/mentingo-design-system@0.3.0': {}
 
   '@sentry-internal/browser-utils@8.40.0':
     dependencies:

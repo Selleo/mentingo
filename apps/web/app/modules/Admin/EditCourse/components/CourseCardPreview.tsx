@@ -28,7 +28,7 @@ const CourseCardPreview = ({
   const { t } = useTranslation();
 
   return (
-    <Card className="w-3/10 border border-gray-200 p-6 shadow-mds-drop">
+    <Card className="w-3/10 border border-gray-200 p-6 shadow-md">
       <CardHeader className="relative flex flex-col !gap-y-1">
         <h5 className="h5 text-neutral-950">{t("adminCourseView.settings.sideSection.header")}</h5>
         <p className="body-lg-md text-neutral-800">
@@ -37,7 +37,7 @@ const CourseCardPreview = ({
       </CardHeader>
       <CardContent>
         <div className="flex justify-center">
-          <Card className="relative mt-4 w-full max-w-xs rounded-lg shadow-mds-drop">
+          <Card className="relative mt-4 w-full max-w-xs rounded-lg shadow-md">
             <CardHeader className="overflow-hidden rounded-t-lg p-0">
               <img
                 src={imageUrl || DefaultCoursePhoto}
@@ -45,7 +45,7 @@ const CourseCardPreview = ({
                 className="h-60 w-full object-cover"
               />
               {category && (
-                <div className="absolute left-3 top-3 flex items-center space-x-2 rounded-lg bg-white px-4 py-2 text-sm text-black shadow-mds-drop">
+                <div className="absolute left-3 top-3 flex items-center space-x-2 rounded-lg bg-white px-4 py-2 text-sm text-black shadow-md">
                   <div className="size-1 rounded-full bg-black"></div>
                   <span>{category}</span>
                 </div>

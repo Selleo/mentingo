@@ -51,7 +51,7 @@ export function HelpMenu({ isHelpdeskOpen, onOpenHelpdesk }: HelpMenuProps) {
         align="end"
         side="bottom"
         sideOffset={8}
-        className="flex w-64 flex-col gap-y-mds-4 rounded-2xl border-mds-border bg-mds-bg-surface p-mds-8 shadow-mds-beautiful"
+        className="flex w-64 flex-col gap-y-mds-4 rounded-2xl border-mds-border bg-mds-bg-surface p-mds-8 shadow-xl"
         onCloseAutoFocus={(event) => {
           if (isHelpdeskOpen) event.preventDefault();
         }}

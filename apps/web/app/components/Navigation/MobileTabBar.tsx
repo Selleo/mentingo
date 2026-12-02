@@ -104,7 +104,7 @@ export function MobileTabBar() {
       data-mobile-tab-bar
       className={cn(
         "fixed inset-x-mds-8 bottom-[calc(var(--mds-space-8)+env(safe-area-inset-bottom))] z-30 h-mds-64 md:hidden",
-        "rounded-2xl border border-mds-border px-mds-4 shadow-mds-drop backdrop-blur-mds-hero",
+        "rounded-2xl border border-mds-border px-mds-4 shadow-md backdrop-blur-mds-hero",
         "bg-[color-mix(in_srgb,var(--mds-color-bg-surface)_92%,transparent)]",
       )}
     >

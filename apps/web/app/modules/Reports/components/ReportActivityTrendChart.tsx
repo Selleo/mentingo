@@ -66,7 +66,7 @@ export function ReportActivityTrendChart({ trend }: ReportActivityTrendChartProp
               if (!active || !payload?.length) return null;
               const point = payload[0].payload as ReportLearningInsights["activityTrend"][number];
               return (
-                <div className="rounded-lg border border-neutral-200 bg-background px-3 py-2 shadow-mds-drop">
+                <div className="rounded-lg border border-neutral-200 bg-background px-3 py-2 shadow-sm">
                   <p className="body-sm-md text-neutral-950">
                     {formatMonth(point.month, language, "long")}
                   </p>

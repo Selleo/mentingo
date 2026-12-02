@@ -201,7 +201,7 @@ export function LearningPathSettingsDrawer({
       </DrawerTrigger>
       <DrawerContent
         data-testid={LEARNING_PATH_SETTINGS_HANDLES.DRAWER}
-        className="bottom-0 left-auto right-0 top-0 mt-0 h-full w-full max-w-[520px] overflow-hidden rounded-none border-l border-primary-100 bg-white p-0 shadow-mds-beautiful [&>div:first-child]:hidden"
+        className="bottom-0 left-auto right-0 top-0 mt-0 h-full w-full max-w-[520px] overflow-hidden rounded-none border-l border-primary-100 bg-white p-0 shadow-xl [&>div:first-child]:hidden"
       >
         <div className="flex h-full flex-col">
           <div className="flex items-start justify-between gap-4 border-b border-primary-100 px-6 py-6">

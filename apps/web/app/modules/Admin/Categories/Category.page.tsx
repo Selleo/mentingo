@@ -55,7 +55,7 @@ export default function CategoryPage() {
   return (
     <PageWrapper breadcrumbs={breadcrumbs}>
       <div className="flex flex-col gap-6" data-testid={CATEGORY_PAGE_HANDLES.PAGE}>
-        <div className="rounded-xl border bg-gradient-to-r from-neutral-50 to-background p-5 shadow-mds-drop">
+        <div className="rounded-xl border bg-gradient-to-r from-neutral-50 to-background p-5 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 text-neutral-900">

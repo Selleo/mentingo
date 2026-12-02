@@ -81,7 +81,7 @@ export function AccountMenu({ hasConfigurationIssues }: AccountMenuProps) {
         align="end"
         side="bottom"
         sideOffset={8}
-        className="w-80 rounded-2xl border-mds-border bg-mds-bg-surface p-mds-8 shadow-mds-beautiful"
+        className="w-80 rounded-2xl border-mds-border bg-mds-bg-surface p-mds-8 shadow-xl"
       >
         <div className="flex flex-col gap-y-mds-4">
           {!user?.isSupportMode && (

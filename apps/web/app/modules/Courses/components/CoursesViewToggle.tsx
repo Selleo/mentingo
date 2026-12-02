@@ -79,7 +79,7 @@ export function CoursesViewToggle({ active, className }: CoursesViewToggleProps)
       style={MORPH_STYLE}
       data-testid={COURSES_VIEW_TOGGLE_HANDLES.TOGGLE}
       className={cn(
-        "inline-flex h-10 items-center gap-1 rounded-lg border border-neutral-200 bg-white p-1 shadow-mds-drop",
+        "inline-flex h-10 items-center gap-1 rounded-lg border border-neutral-200 bg-white p-1 shadow-sm",
         className,
       )}
     >

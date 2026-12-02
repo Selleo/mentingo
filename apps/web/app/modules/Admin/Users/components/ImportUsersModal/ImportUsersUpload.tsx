@@ -60,7 +60,7 @@ export const ImportUsersUpload = ({
       </DialogHeader>
 
       <div className="space-y-4 px-6 py-5">
-        <div className="flex flex-col gap-3 rounded-lg border border-neutral-200 bg-white p-3 shadow-mds-drop sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-lg border border-neutral-200 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary-100 text-primary-800">
               <FileSpreadsheet className="size-5" aria-hidden="true" />

@@ -76,7 +76,7 @@ export default function CreateTenantPage() {
       ]}
     >
       <div data-testid={CREATE_TENANT_PAGE_HANDLES.PAGE} className="flex flex-col gap-6">
-        <div className="rounded-xl border bg-gradient-to-r from-neutral-50 to-background p-5 shadow-mds-drop">
+        <div className="rounded-xl border bg-gradient-to-r from-neutral-50 to-background p-5 shadow-sm">
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2 text-neutral-900">
               <Building2 className="size-7 text-primary-700" />
@@ -93,7 +93,7 @@ export default function CreateTenantPage() {
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(onSubmit)}
-            className="rounded-xl border bg-background p-5 shadow-mds-drop"
+            className="rounded-xl border bg-background p-5 shadow-sm"
           >
             <div className="mb-4 flex items-center justify-between gap-3">
               <h3 className="h5 text-neutral-950">

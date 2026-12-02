@@ -21,7 +21,7 @@ export function CalendarFormFieldLabel({ htmlFor, label, tooltip }: CalendarForm
           <TooltipContent
             side="top"
             align="center"
-            className="max-w-xs whitespace-pre-line break-words rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
+            className="max-w-xs whitespace-pre-line break-words rounded bg-black px-2 py-1 text-sm text-white shadow-md"
           >
             {tooltip}
             <TooltipArrow className="fill-black" />

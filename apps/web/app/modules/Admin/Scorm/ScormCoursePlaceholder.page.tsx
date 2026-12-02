@@ -24,7 +24,7 @@ const ScormCoursePlaceholderPage = () => {
           {t("adminScorm.coursePlaceholder.back")}
         </Link>
 
-        <div className="rounded-lg border border-neutral-200 bg-white p-8 shadow-mds-drop md:p-10">
+        <div className="rounded-lg border border-neutral-200 bg-white p-8 shadow-sm md:p-10">
           <div className="mb-8 flex size-16 items-center justify-center rounded-lg border border-emerald-100 bg-emerald-50 text-emerald-700">
             <Package className="size-8" aria-hidden="true" />
           </div>

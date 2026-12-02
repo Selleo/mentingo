@@ -96,7 +96,7 @@ export function NotificationAnnouncementItem({
   return (
     <article
       className={cn(
-        "group grid grid-cols-[1fr_auto] gap-3 rounded-lg border border-neutral-200 bg-white p-4 shadow-mds-drop transition-colors hover:border-primary-200 hover:bg-primary-50/40",
+        "group grid grid-cols-[1fr_auto] gap-3 rounded-lg border border-neutral-200 bg-white p-4 shadow-sm transition-colors hover:border-primary-200 hover:bg-primary-50/40",
         isUnread && highlightUnread && "border-primary-300 bg-primary-50/60",
       )}
       data-testid={NOTIFICATIONS_HANDLES.card(announcement.id)}

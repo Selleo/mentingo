@@ -398,7 +398,7 @@ const ChapterCard = ({
                       <TooltipContent
                         side="top"
                         align="center"
-                        className="rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
+                        className="rounded bg-black px-2 py-1 text-sm text-white shadow-md"
                       >
                         {t("adminCourseView.curriculum.lesson.button.addLessonDisabledTooltip")}
                         <TooltipArrow className="fill-black" />
@@ -441,7 +441,7 @@ const ChapterCard = ({
                       <TooltipContent
                         side="top"
                         align="center"
-                        className="max-w-72 rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
+                        className="max-w-72 rounded bg-black px-2 py-1 text-sm text-white shadow-md"
                       >
                         {disabledFreemiumTooltip}
                         <TooltipArrow className="fill-black" />
@@ -460,7 +460,7 @@ const ChapterCard = ({
                     <TooltipContent
                       side="top"
                       align="center"
-                      className="rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
+                      className="rounded bg-black px-2 py-1 text-sm text-white shadow-md"
                     >
                       {freemiumInfoTooltip}
                       <TooltipArrow className="fill-black" />

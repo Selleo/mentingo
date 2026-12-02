@@ -478,7 +478,7 @@ export const CourseBulkActions = ({
                         key={status}
                         htmlFor={`bulk-course-status-${status}`}
                         className={cn(
-                          "group flex w-full cursor-pointer items-center justify-between gap-4 rounded-lg border border-neutral-200 bg-white p-4 shadow-mds-drop transition-all hover:border-primary-200 hover:bg-primary-50/30",
+                          "group flex w-full cursor-pointer items-center justify-between gap-4 rounded-lg border border-neutral-200 bg-white p-4 shadow-sm transition-all hover:border-primary-200 hover:bg-primary-50/30",
                           {
                             "border-primary-500 bg-primary-50/40 ring-1 ring-primary-200":
                               isSelected,

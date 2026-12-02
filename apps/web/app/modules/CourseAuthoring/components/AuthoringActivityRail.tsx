@@ -1284,7 +1284,7 @@ export const AuthoringActivityRail = ({
           )}
         </AuthoringCollapsibleSection>
       ) : (
-        <section className="rounded-xl border border-neutral-200 bg-white p-4 shadow-mds-drop">
+        <section className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">{t("courseAuthoring.activityRail.liveWork")}</h2>
             <Badge variant={connectionVariant(connection)}>
@@ -1403,7 +1403,7 @@ export const AuthoringActivityRail = ({
       )}
 
       {applications.length > 0 && (
-        <section className="rounded-xl border border-neutral-200 bg-white p-4 shadow-mds-drop">
+        <section className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
           <h2 className="font-semibold">{t("courseAuthoring.activityRail.applicationHistory")}</h2>
           <div className="mt-3 space-y-2">
             {applications.map((application) => (

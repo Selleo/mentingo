@@ -35,7 +35,7 @@ export const InfoTooltip = ({
       <TooltipContent
         side="top"
         align="center"
-        className="rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
+        className="rounded bg-black px-2 py-1 text-sm text-white shadow-md"
       >
         {message}
         <TooltipArrow className="fill-black" />

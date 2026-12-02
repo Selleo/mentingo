@@ -36,7 +36,7 @@ export default function AuthorStatCard({
       data-testid={COURSE_OVERVIEW_HANDLES.AUTHOR_CARD}
       onClick={onOpen}
       className={cn(
-        "relative cursor-pointer overflow-hidden rounded-2xl bg-white p-4 pl-6 text-left shadow-mds-drop transition-all hover:bg-neutral-50 hover:shadow-mds-beautiful",
+        "relative cursor-pointer overflow-hidden rounded-2xl bg-white p-4 pl-6 text-left shadow-sm transition-all hover:bg-neutral-50 hover:shadow-xl",
         {
           "opacity-50 hover:bg-neutral-100 hover:opacity-75":
             isAdminExperience && !showAuthorSection,

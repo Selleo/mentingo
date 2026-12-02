@@ -31,7 +31,7 @@ export default function CoursesAccessibilityPreferences({
 
   return (
     <div className="space-y-4">
-      <div className="space-y-4 rounded-lg border p-3 shadow-mds-drop">
+      <div className="space-y-4 rounded-lg border p-3 shadow-sm">
         <div className="space-y-0.5">
           <p className="body-base-md">{t("adminPreferences.field.courseListLayout")}</p>
           <p className="body-sm-md text-muted-foreground">

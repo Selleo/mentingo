@@ -39,7 +39,7 @@ export function ChatMessageActions({
     t("studentCourseView.courseChat.reactWith", { reaction });
 
   return (
-    <div className="pointer-events-none absolute bottom-full left-0 z-10 mb-1 flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-neutral-200 bg-background px-1 py-1 opacity-0 shadow-mds-drop transition group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
+    <div className="pointer-events-none absolute bottom-full left-0 z-10 mb-1 flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-neutral-200 bg-background px-1 py-1 opacity-0 shadow-md transition group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
       {COURSE_CHAT_REACTIONS.map((reaction) => (
         <ReactionButton
           key={reaction}

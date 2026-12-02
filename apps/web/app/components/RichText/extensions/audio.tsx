@@ -114,7 +114,7 @@ const AudioViewerView = ({ node, extension }: NodeViewProps) => {
 
   return (
     <NodeViewWrapper className="audio-node my-3 w-full max-w-full" contentEditable={false}>
-      <div className="flex min-w-0 flex-col gap-2 rounded-lg border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-900 shadow-mds-drop">
+      <div className="flex min-w-0 flex-col gap-2 rounded-lg border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-900 shadow-sm">
         <div className="flex min-w-0 items-center gap-3">
           <FileAudio className="size-4 shrink-0" aria-hidden />
           <span className="min-w-0 truncate">{name}</span>

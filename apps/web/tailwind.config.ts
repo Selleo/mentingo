@@ -1,9 +1,8 @@
-import mentingoDesignSystemPreset from "@selleo/mentingo-design-system/tailwind-v3";
+import { designTokensTheme } from "./app/styles/design-tokens";
 
 import type { Config } from "tailwindcss";
 
 const config = {
-  presets: [mentingoDesignSystemPreset],
   darkMode: ["class"],
   content: [
     "./pages/**/*.{ts,tsx}",
@@ -32,11 +31,13 @@ const config = {
       "3xl": "1680px",
     },
     extend: {
+      ...designTokensTheme,
       opacity: {
         32: "0.32",
         48: "0.48",
       },
       colors: {
+        ...designTokensTheme.colors,
         black: "var(--color-black)",
         white: "var(--color-white)",
         brand: "var(--brand)",
@@ -203,9 +204,14 @@ const config = {
         },
       },
       borderRadius: {
+        ...designTokensTheme.borderRadius,
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+      },
+      dropShadow: {
+        card: "2px 4px 16px 0px rgba(34, 41, 73, 0.08)",
+        primary: "2px 4px 16px rgba(34, 41, 73, 0.08)",
       },
       keyframes: {
         "accordion-down": {

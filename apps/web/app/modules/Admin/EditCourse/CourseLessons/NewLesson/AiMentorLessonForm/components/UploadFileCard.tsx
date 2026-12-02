@@ -33,7 +33,7 @@ export function UploadFileCard({
       data-testid={testId}
       data-state={uploadState}
       className={cn(
-        "relative flex w-full min-w-0 items-center gap-3 rounded-lg border border-neutral-200 bg-white shadow-mds-drop",
+        "relative flex w-full min-w-0 items-center gap-3 rounded-lg border border-neutral-200 bg-white shadow-sm",
         {
           "px-3 py-2.5": !compact,
           "px-2.5 py-2": compact,
@@ -47,7 +47,7 @@ export function UploadFileCard({
           onClick={onRemove}
           disabled={removeDisabled}
           className={cn(
-            "absolute inline-flex items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-500 shadow-mds-drop hover:bg-neutral-50 hover:text-neutral-700 focus:outline-none focus:ring-2 focus:ring-neutral-300 focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50",
+            "absolute inline-flex items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-500 shadow-sm hover:bg-neutral-50 hover:text-neutral-700 focus:outline-none focus:ring-2 focus:ring-neutral-300 focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50",
             {
               "right-2 top-2 size-6": !compact,
               "right-1.5 top-1.5 size-5": compact,

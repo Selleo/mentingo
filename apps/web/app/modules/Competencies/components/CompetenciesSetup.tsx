@@ -94,7 +94,7 @@ export function CompetenciesSetup({
     <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
       <nav
         aria-label={t("competencies.tabs.setup")}
-        className="flex flex-col gap-3 rounded-lg border border-neutral-200 bg-white p-3 shadow-mds-drop lg:sticky lg:top-6"
+        className="flex flex-col gap-3 rounded-lg border border-neutral-200 bg-white p-3 shadow-sm lg:sticky lg:top-6"
       >
         {completedSteps < totalSteps && (
           <div className="flex flex-col gap-2 rounded-lg bg-neutral-50 p-3">

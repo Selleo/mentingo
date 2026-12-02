@@ -689,7 +689,7 @@ const MultipleSelector = React.forwardRef<MultipleSelectorRef, MultipleSelectorP
             {open && (
               <CommandList
                 ref={commandListRef}
-                className="bg-popover text-popover-foreground shadow-mds-beautiful outline-hidden"
+                className="bg-popover text-popover-foreground shadow-lg outline-hidden"
                 onMouseLeave={() => {
                   setOnScrollbar(false);
                 }}

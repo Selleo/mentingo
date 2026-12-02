@@ -455,7 +455,7 @@ export const CourseEnrolled = ({
             </Button>
           </DropdownMenuTrigger>
 
-          <DropdownMenuContent className="w-64 rounded bg-white p-2 text-black shadow-mds-beautiful transition-all duration-200">
+          <DropdownMenuContent className="w-64 rounded bg-white p-2 text-black shadow-lg transition-all duration-200">
             <DropdownMenuItem>
               <Button
                 data-testid={COURSE_ENROLLED_HANDLES.USER_ENROLL_SELECTED_ACTION}
@@ -497,7 +497,7 @@ export const CourseEnrolled = ({
             </Button>
           </DropdownMenuTrigger>
 
-          <DropdownMenuContent className="w-64 rounded bg-white p-2 text-black shadow-mds-beautiful transition-all duration-200">
+          <DropdownMenuContent className="w-64 rounded bg-white p-2 text-black shadow-lg transition-all duration-200">
             <DropdownMenuItem>
               <Button
                 data-testid={COURSE_ENROLLED_HANDLES.GROUP_ENROLL_ACTION}

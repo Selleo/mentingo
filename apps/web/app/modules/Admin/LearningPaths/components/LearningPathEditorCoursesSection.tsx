@@ -72,7 +72,7 @@ export function LearningPathEditorCoursesSection({
   };
 
   return (
-    <div className="rounded-[2rem] border border-neutral-200 bg-white p-6 shadow-mds-drop sm:p-8">
+    <div className="rounded-[2rem] border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
       <h2 className="text-2xl font-semibold text-neutral-950">
         {t("adminLearningPathsView.editor.courses")}
       </h2>

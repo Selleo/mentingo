@@ -46,7 +46,7 @@ export function NotificationsBell() {
         side="bottom"
         align="end"
         sideOffset={8}
-        className="w-[calc(100vw-2rem)] max-w-[560px] rounded-2xl border-neutral-200 bg-white p-5 shadow-mds-beautiful"
+        className="w-[calc(100vw-2rem)] max-w-[560px] rounded-2xl border-neutral-200 bg-white p-5 shadow-xl"
       >
         <NotificationsPopover />
       </PopoverContent>

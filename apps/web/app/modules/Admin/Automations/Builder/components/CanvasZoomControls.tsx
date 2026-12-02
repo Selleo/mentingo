@@ -27,7 +27,7 @@ export const CanvasZoomControls: FC<CanvasZoomControlsProps> = ({
   return (
     <TooltipProvider>
       <div className="flex items-center justify-center border-t bg-background py-2">
-        <div className="flex items-center gap-1 rounded-lg border px-2 py-1 shadow-mds-drop">
+        <div className="flex items-center gap-1 rounded-lg border px-2 py-1 shadow-sm">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button

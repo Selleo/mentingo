@@ -30,15 +30,6 @@ const accessibleTextSyntaxRules = [
   `${ACCESSIBLE_TEXT_ATTRIBUTE} > JSXExpressionContainer > :matches(ConditionalExpression, LogicalExpression) > Literal[value=/\\S/]`,
 ].map((selector) => ({ selector, message: ACCESSIBLE_TEXT_MESSAGE }));
 
-// Shadows come from the Mentingo design system: shadow-mds-drop (small) and shadow-mds-beautiful (large).
-const TAILWIND_SHADOW_CLASS = "/(^|[\\s:])shadow(-(sm|md|lg|xl|2xl))?($|\\s)/";
-const TAILWIND_SHADOW_MESSAGE =
-  "Use design system shadows: shadow-mds-drop (instead of shadow, shadow-sm, shadow-md) or shadow-mds-beautiful (instead of shadow-lg, shadow-xl, shadow-2xl).";
-const designSystemShadowSyntaxRules = [
-  `Literal[value=${TAILWIND_SHADOW_CLASS}]`,
-  `TemplateElement[value.raw=${TAILWIND_SHADOW_CLASS}]`,
-].map((selector) => ({ selector, message: TAILWIND_SHADOW_MESSAGE }));
-
 /** @type {import('eslint').Linter.Config} */
 module.exports = {
   root: true,
@@ -116,12 +107,7 @@ module.exports = {
         "@typescript-eslint/no-import-type-side-effects": "error",
         "react/prop-types": "off",
         "react/display-name": "off",
-        "no-restricted-syntax": [
-          "error",
-          ...jsxTernarySyntaxRules,
-          ...accessibleTextSyntaxRules,
-          ...designSystemShadowSyntaxRules,
-        ],
+        "no-restricted-syntax": ["error", ...jsxTernarySyntaxRules, ...accessibleTextSyntaxRules],
       },
     },
 

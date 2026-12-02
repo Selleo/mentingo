@@ -129,7 +129,7 @@ const User = () => {
   return (
     <PageWrapper breadcrumbs={breadcrumbs}>
       <div className="flex flex-col gap-6" data-testid={USER_PAGE_HANDLES.PAGE}>
-        <div className="rounded-xl border bg-gradient-to-r from-neutral-50 to-background p-5 shadow-mds-drop">
+        <div className="rounded-xl border bg-gradient-to-r from-neutral-50 to-background p-5 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 text-neutral-900">
@@ -178,7 +178,7 @@ const User = () => {
           <TabsContent value="information" className="pt-4">
             <form
               onSubmit={handleSubmit(onSubmit)}
-              className="rounded-xl border bg-background p-5 shadow-mds-drop"
+              className="rounded-xl border bg-background p-5 shadow-sm"
             >
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
@@ -232,7 +232,7 @@ const User = () => {
             </form>
           </TabsContent>
           <TabsContent value="permissions" className="pt-4">
-            <div className="rounded-xl border bg-background p-5 shadow-mds-drop">
+            <div className="rounded-xl border bg-background p-5 shadow-sm">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <h3 className="h5 text-neutral-950">{t("adminUserView.permissions.title")}</h3>

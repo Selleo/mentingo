@@ -107,7 +107,7 @@ export function HelpdeskTutorialPlayer({ tutorial, startMs, showChapterTimeline 
                 className={cn(
                   "flex w-full items-center gap-3 rounded-lg px-3 py-3 text-start focus-visible:outline focus-visible:outline-primary-500",
                   activeChapter?.id === chapter.id
-                    ? "bg-white text-primary-700 shadow-mds-drop"
+                    ? "bg-white text-primary-700 shadow-sm"
                     : "text-neutral-600 hover:bg-white",
                 )}
               >

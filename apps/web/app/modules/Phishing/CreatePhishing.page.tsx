@@ -159,7 +159,7 @@ function CreateCampaign() {
   return (
     <div className="flex flex-col gap-y-6">
       <PhishingHeader title={t("phishing.newCampaign")} description={t("phishing.description")} />
-      <Card className="rounded-xl shadow-mds-drop" hidden={!!review}>
+      <Card className="rounded-xl shadow-sm" hidden={!!review}>
         <form onSubmit={prepare} hidden={!!review}>
           <CardContent className="divide-y divide-neutral-200 p-6">
             <FormSection
@@ -279,7 +279,7 @@ function CreateCampaign() {
         </form>
       </Card>
       {review && (
-        <Card className="rounded-xl shadow-mds-drop">
+        <Card className="rounded-xl shadow-sm">
           <CardContent className="flex flex-col gap-4 p-6">
             <div className="mb-2 flex flex-col gap-1">
               <h3 className="h6 text-neutral-950">{t("phishing.review")}</h3>

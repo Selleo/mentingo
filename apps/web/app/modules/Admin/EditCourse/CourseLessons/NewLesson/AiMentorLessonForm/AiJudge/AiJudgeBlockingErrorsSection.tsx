@@ -106,7 +106,7 @@ export const AiJudgeBlockingErrorsSection = ({
                       </Button>
                     </span>
                   </TooltipTrigger>
-                  <TooltipContent className="max-w-xs rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop">
+                  <TooltipContent className="max-w-xs rounded bg-black px-2 py-1 text-sm text-white shadow-md">
                     {t(
                       canEditStructure
                         ? "adminCourseView.curriculum.lesson.aiJudge.removeBlockingError"
@@ -136,7 +136,7 @@ export const AiJudgeBlockingErrorsSection = ({
             </span>
           </TooltipTrigger>
           {!canEditStructure && (
-            <TooltipContent className="max-w-xs rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop">
+            <TooltipContent className="max-w-xs rounded bg-black px-2 py-1 text-sm text-white shadow-md">
               {t("adminCourseView.curriculum.lesson.aiJudge.structureLockedTooltip")}
               <TooltipArrow className="fill-black" />
             </TooltipContent>

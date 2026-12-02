@@ -163,7 +163,7 @@ export function CourseChatTab({
 
   return (
     <Card
-      className="overflow-visible border-neutral-200 shadow-mds-drop"
+      className="overflow-visible border-neutral-200 shadow-sm"
       data-testid={COURSE_DISCUSSION_HANDLES.ROOT}
     >
       <CardContent className="bg-neutral-50 p-0">
@@ -192,7 +192,7 @@ export function CourseChatTab({
             isSubmitting={isCreatingMessage}
             onSubmit={handleCreateMessage}
             formClassName="border-t border-neutral-200 bg-background p-3 md:px-5"
-            wrapperClassName="flex flex-col gap-1.5 rounded-lg border border-neutral-200 bg-background p-1.5 shadow-mds-drop transition focus-within:border-primary-300 focus-within:ring-2 focus-within:ring-primary-100"
+            wrapperClassName="flex flex-col gap-1.5 rounded-lg border border-neutral-200 bg-background p-1.5 shadow-sm transition focus-within:border-primary-300 focus-within:ring-2 focus-within:ring-primary-100"
             textareaClassName="min-h-6 resize-none overflow-hidden border-0 px-1 py-0.5 text-sm leading-5 shadow-none focus-visible:ring-0"
             testIds={{
               form: COURSE_DISCUSSION_HANDLES.THREAD_FORM,

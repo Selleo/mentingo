@@ -148,7 +148,7 @@ export const AiJudgeCriterionEditor = ({
               </Button>
             </span>
           </TooltipTrigger>
-          <TooltipContent className="max-w-xs rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop">
+          <TooltipContent className="max-w-xs rounded bg-black px-2 py-1 text-sm text-white shadow-md">
             {t(removeCriterionTooltipKey)}
             <TooltipArrow className="fill-black" />
           </TooltipContent>

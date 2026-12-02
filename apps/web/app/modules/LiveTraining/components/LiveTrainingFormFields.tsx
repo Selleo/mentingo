@@ -215,7 +215,7 @@ export function LiveTrainingFormFields({
                       <TooltipContent
                         side="right"
                         align="center"
-                        className="max-w-xs whitespace-pre-line break-words rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
+                        className="max-w-xs whitespace-pre-line break-words rounded bg-black px-2 py-1 text-sm text-white shadow-md"
                       >
                         {t("calendarView.create.liveKitRequired")}
                         <TooltipArrow className="fill-black" />

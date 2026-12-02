@@ -307,7 +307,7 @@ function ArticleFormPage() {
       data-testid={ARTICLE_FORM_PAGE_HANDLES.PAGE}
     >
       <div className="mx-auto mt-10 w-full max-w-6xl">
-        <div className="flex flex-col gap-8 rounded-3xl bg-white p-8 shadow-mds-drop ring-1 ring-neutral-100">
+        <div className="flex flex-col gap-8 rounded-3xl bg-white p-8 shadow-sm ring-1 ring-neutral-100">
           <header className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200 pb-5">
             <div>
               <p className="text-sm font-semibold text-primary-600">
@@ -344,7 +344,7 @@ function ArticleFormPage() {
                     name={`translations.${activeLanguage}.title` as const}
                     placeholder={t("adminArticleView.form.placeholders.title")}
                     data-testid={ARTICLE_FORM_PAGE_HANDLES.TITLE_INPUT}
-                    className="h-11 bg-white text-base font-medium shadow-mds-drop transition-shadow focus-visible:shadow-mds-drop"
+                    className="h-11 bg-white text-base font-medium shadow-sm transition-shadow focus-visible:shadow-md"
                   />
                 </div>
 
@@ -361,7 +361,7 @@ function ArticleFormPage() {
                           maxRows={8}
                           placeholder={t("adminArticleView.form.placeholders.summary")}
                           data-testid={ARTICLE_FORM_PAGE_HANDLES.SUMMARY_INPUT}
-                          className="min-h-24 resize-none bg-white shadow-mds-drop"
+                          className="min-h-24 resize-none bg-white shadow-sm"
                         />
                       </FormControl>
                       <FormMessage />
@@ -428,7 +428,7 @@ function ArticleFormPage() {
                       }}
                       className="mt-2 flex flex-col gap-0"
                     >
-                      <TabsList className="sticky top-0 z-10 grid h-11 w-full grid-cols-2 rounded-b-none rounded-t-lg border border-neutral-300 bg-primary-50 p-0 shadow-mds-drop">
+                      <TabsList className="sticky top-0 z-10 grid h-11 w-full grid-cols-2 rounded-b-none rounded-t-lg border border-neutral-300 bg-primary-50 p-0 shadow-sm">
                         <TabsTrigger
                           value="editor"
                           data-testid={ARTICLE_FORM_PAGE_HANDLES.CONTENT_EDITOR_TAB}

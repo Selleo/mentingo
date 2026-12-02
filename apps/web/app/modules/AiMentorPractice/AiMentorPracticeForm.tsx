@@ -64,7 +64,7 @@ export function AiMentorPracticeForm() {
           <form
             data-testid={AI_MENTOR_PRACTICE_HANDLES.FORM}
             onSubmit={(event) => void form.handleSubmit(submit)(event)}
-            className="rounded-xl border border-primary-100 bg-white p-4 shadow-mds-drop"
+            className="rounded-xl border border-primary-100 bg-white p-4 shadow-sm"
           >
             <FormTextareaField
               control={form.control}

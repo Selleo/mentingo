@@ -218,7 +218,7 @@ const GroupEditor = ({ group, status, missingKeys, active, onClose }: GroupEdito
     <section
       id={`${group.id}-editor`}
       aria-labelledby={`${group.id}-title`}
-      className="col-span-full rounded-lg border border-neutral-200 bg-white p-5 shadow-mds-drop md:p-6"
+      className="col-span-full rounded-lg border border-neutral-200 bg-white p-5 shadow-sm md:p-6"
     >
       <form
         data-testid={active ? ENV_PAGE_HANDLES.FORM : undefined}
@@ -439,7 +439,7 @@ const Envs = () => {
                     aria-controls={`${group.id}-editor`}
                     onClick={() => setActiveGroupId(active ? "" : group.id)}
                     className={cn(
-                      "flex h-full min-h-[240px] scroll-mt-6 flex-col rounded-lg border border-neutral-200 bg-white p-5 text-left shadow-mds-drop transition-colors hover:border-primary-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2",
+                      "flex h-full min-h-[240px] scroll-mt-6 flex-col rounded-lg border border-neutral-200 bg-white p-5 text-left shadow-sm transition-colors hover:border-primary-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2",
                       {
                         "border-primary-500 ring-2 ring-primary-100": active,
                         "sm:order-none xl:order-none": index < 2,

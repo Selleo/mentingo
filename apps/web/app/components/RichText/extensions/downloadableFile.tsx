@@ -102,7 +102,7 @@ const DownloadableFileViewerView = ({ node }: NodeViewProps) => {
         {...getDownloadableFileDataAttributes(attributes)}
         href={attributes.src}
         download={attributes.name ?? undefined}
-        className="flex w-full items-center gap-3 rounded-lg border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-900 shadow-mds-drop transition hover:border-neutral-300"
+        className="flex w-full items-center gap-3 rounded-lg border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-900 shadow-sm transition hover:border-neutral-300"
       >
         <Download className="size-4" />
         <span className="truncate">{attributes.name ?? attributes.src}</span>

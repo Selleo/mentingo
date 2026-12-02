@@ -87,7 +87,7 @@ function MaterialCard({
   return (
     <div
       data-testid={testId}
-      className="group/material relative flex min-h-28 min-w-0 flex-col justify-between rounded-md border border-neutral-200 bg-white p-3 shadow-mds-drop transition hover:border-primary-300 hover:bg-primary-50/40"
+      className="group/material relative flex min-h-28 min-w-0 flex-col justify-between rounded-md border border-neutral-200 bg-white p-3 shadow-sm transition hover:border-primary-300 hover:bg-primary-50/40"
     >
       <div className="min-w-0">
         <div className="mb-3 flex items-center gap-2">
@@ -125,7 +125,7 @@ function MaterialCard({
           type="button"
           variant="ghost"
           size="xs"
-          className="absolute right-2 top-2 size-7 bg-white/90 opacity-100 shadow-mds-drop sm:opacity-0 sm:focus:opacity-100 sm:group-hover/material:opacity-100"
+          className="absolute right-2 top-2 size-7 bg-white/90 opacity-100 shadow-sm sm:opacity-0 sm:focus:opacity-100 sm:group-hover/material:opacity-100"
           disabled={isRemoving}
           aria-label={t("liveTrainingView.files.removeFile", { title: material.title })}
           onClick={onRemove}
@@ -192,7 +192,7 @@ function MaterialsSection({
   const isEmpty = !canEditMaterials && materials.length === 0;
 
   return (
-    <section className="rounded-md border border-neutral-200 bg-white p-4 shadow-mds-drop">
+    <section className="rounded-md border border-neutral-200 bg-white p-4 shadow-sm">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="text-sm font-semibold text-neutral-950">{title}</h2>
         <Badge variant="outline" fontWeight="normal" className="rounded px-2 py-0.5 text-xs">
@@ -203,7 +203,7 @@ function MaterialsSection({
       <div className="max-h-[22rem] overflow-y-auto pr-1">
         {match([isSectionLocked, isEmpty] as const)
           .with([true, P._], () => (
-            <div className="relative flex justify-center items-center gap-3 min-h-28 min-w-0 flex-col rounded-md border border-neutral-200 bg-white p-3 shadow-mds-drop">
+            <div className="relative flex justify-center items-center gap-3 min-h-28 min-w-0 flex-col rounded-md border border-neutral-200 bg-white p-3 shadow-sm">
               <span className="flex size-10 shrink-0 items-center justify-center rounded bg-neutral-100 text-neutral-600">
                 <Lock className="size-5" />
               </span>
@@ -213,7 +213,7 @@ function MaterialsSection({
             </div>
           ))
           .with([false, true], () => (
-            <div className="relative flex justify-center items-center gap-3 min-h-28 min-w-0 flex-col rounded-md border border-neutral-200 bg-white p-3 shadow-mds-drop">
+            <div className="relative flex justify-center items-center gap-3 min-h-28 min-w-0 flex-col rounded-md border border-neutral-200 bg-white p-3 shadow-sm">
               <span className="flex size-10 shrink-0 items-center justify-center rounded bg-neutral-100 text-neutral-600">
                 <Folder className="size-5" />
               </span>

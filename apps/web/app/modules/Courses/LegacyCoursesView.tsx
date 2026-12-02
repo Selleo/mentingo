@@ -175,7 +175,7 @@ const LegacyCoursesView = () => {
           </div>
           <div
             data-testid="unenrolled-courses"
-            className="flex flex-wrap gap-6 rounded-lg lg:bg-white lg:p-8 lg:shadow-mds-drop"
+            className="flex flex-wrap gap-6 rounded-lg drop-shadow-primary lg:bg-white lg:p-8"
           >
             {userAvailableCourses && !isEmpty(userAvailableCourses) && (
               <CourseList availableCourses={userAvailableCourses} />

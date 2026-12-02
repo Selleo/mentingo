@@ -78,7 +78,7 @@ export default function CourseOverviewActions({
           data-testid={COURSE_OVERVIEW_HANDLES.STUDENT_MODE_BUTTON}
           disabled={isTogglingLearningMode || (isDraftCourse && !isCourseStudentModeActive)}
           onClick={onToggleLearningMode}
-          className="flex items-center gap-2 shadow-mds-beautiful transition disabled:opacity-50"
+          className="flex items-center gap-2 shadow-2xl transition disabled:opacity-50"
         >
           <GraduationCap className="size-4" />
 
@@ -121,7 +121,7 @@ export default function CourseOverviewActions({
             data-testid={COURSE_OVERVIEW_HANDLES.LOGIN_ENROLL_LINK}
             to={`${registerPath}?returnTo=${encodeURIComponent(`${location.pathname}${location.search}`)}`}
           >
-            <Button className="flex items-center gap-2 shadow-mds-beautiful">
+            <Button className="flex items-center gap-2 shadow-2xl">
               <GraduationCap className="size-4" />
               <span className="text-sm font-semibold">
                 {t("studentCourseView.sideSection.button.enrollCourse")}
@@ -136,7 +136,7 @@ export default function CourseOverviewActions({
           data-testid={COURSE_OVERVIEW_HANDLES.ENROLL_BUTTON}
           disabled={isEnrolling}
           onClick={() => void handleEnrollCourse()}
-          className="flex items-center gap-2 shadow-mds-beautiful"
+          className="flex items-center gap-2 shadow-2xl"
         >
           <GraduationCap className="size-4" />
           <span className="text-sm font-semibold">
@@ -152,7 +152,7 @@ export default function CourseOverviewActions({
       <Button
         data-testid={COURSE_OVERVIEW_HANDLES.START_LEARNING_BUTTON}
         onClick={onContinueLearning}
-        className="flex items-center gap-2 shadow-mds-beautiful"
+        className="flex items-center gap-2 shadow-2xl"
       >
         <Play className="size-4" fill="currentColor" />
 

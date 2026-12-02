@@ -79,10 +79,7 @@ export const ScormExportCard = ({
     : t("adminCourseView.scormExport.button");
 
   return (
-    <Card
-      data-testid={SCORM_EXPORT_CARD_HANDLES.ROOT}
-      className="border-neutral-200 shadow-mds-drop"
-    >
+    <Card data-testid={SCORM_EXPORT_CARD_HANDLES.ROOT} className="border-neutral-200 shadow-sm">
       <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0 px-6 pb-4 pt-6">
         <div className="flex items-start gap-3">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-neutral-50 text-neutral-900">

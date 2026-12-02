@@ -44,7 +44,7 @@ function DraggableBlock({ block, disabled, onSelect }: DraggableBlockProps) {
       className={cn(
         "flex w-full cursor-pointer select-none text-left items-center gap-2.5 rounded-md border px-3 py-2.5 text-sm border-neutral-200 bg-white transition-colors hover:border-neutral-300 hover:bg-neutral-50",
         {
-          "opacity-50 shadow-mds-drop": isDragging,
+          "opacity-50 shadow-md": isDragging,
           "cursor-default opacity-50": disabled,
         },
       )}

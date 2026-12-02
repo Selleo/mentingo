@@ -187,7 +187,7 @@ export function Navigation({ menuItems }: DashboardNavigationProps) {
         // React 18 renders unknown attributes from strings. React 19 takes a boolean; switch to true on upgrade.
         inert={isNavHidden ? "" : undefined}
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-80 max-w-[86vw] flex-col gap-y-mds-16 overflow-hidden bg-mds-bg-surface px-mds-12 py-mds-16 shadow-mds-beautiful",
+          "fixed inset-y-0 left-0 z-50 flex w-80 max-w-[86vw] flex-col gap-y-mds-16 overflow-hidden bg-mds-bg-surface px-mds-12 py-mds-16 shadow-xl",
           "transition-transform duration-mds-element ease-mds-brand motion-reduce:transition-none",
           isMobileNavOpen ? "translate-x-0" : "-translate-x-full",
           "2xl:sticky 2xl:top-0 2xl:z-auto 2xl:h-full 2xl:max-w-none 2xl:translate-x-0 2xl:border-r 2xl:border-mds-border 2xl:shadow-none 2xl:transition-[width,padding] 3xl:static",

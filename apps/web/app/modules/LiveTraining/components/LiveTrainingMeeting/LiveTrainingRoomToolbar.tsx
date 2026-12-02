@@ -49,15 +49,14 @@ type LiveKitParticipantWithMetadata = {
 };
 
 const disconnectButtonClassName =
-  "inline-flex size-10 items-center justify-center rounded-md border border-destructive bg-destructive text-primary-foreground shadow-mds-drop transition-all hover:border-destructive hover:opacity-90 hover:shadow-mds-drop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2 focus-visible:ring-offset-primary-950 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex size-10 items-center justify-center rounded-md border border-destructive bg-destructive text-primary-foreground shadow-sm transition-all hover:border-destructive hover:opacity-90 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2 focus-visible:ring-offset-primary-950 disabled:cursor-not-allowed disabled:opacity-50";
 
 function toolbarButtonClassName(state: ToolbarButtonState = "default") {
   return cn(
     "inline-flex size-10 items-center justify-center rounded-md border text-white transition-colors",
     {
       "border-white/10 bg-white/10 hover:bg-white/15": state === "default",
-      "border-white bg-white text-primary-800 shadow-mds-drop hover:bg-white/90":
-        state === "active",
+      "border-white bg-white text-primary-800 shadow-sm hover:bg-white/90": state === "active",
       "border-danger-300/50 bg-danger-500/25 text-danger-50 hover:bg-danger-500/35":
         state === "muted",
     },
@@ -78,7 +77,7 @@ function ToolbarTooltip({ label, children }: ToolbarToggleProps) {
       <TooltipContent
         side="top"
         align="center"
-        className="rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
+        className="rounded bg-black px-2 py-1 text-sm text-white shadow-md"
       >
         {label}
         <TooltipArrow className="fill-black" />

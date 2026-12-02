@@ -38,7 +38,7 @@ export const CategoryForm = ({ category, categoryId, language }: CategoryFormPro
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="rounded-xl border bg-background p-5 shadow-mds-drop"
+      className="rounded-xl border bg-background p-5 shadow-sm"
     >
       <div className="mb-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">

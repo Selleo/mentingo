@@ -122,7 +122,7 @@ export const MentionTextarea = forwardRef<HTMLTextAreaElement, MentionTextareaPr
         />
         {matchingUsers.length > 0 && (
           <div
-            className="absolute bottom-full left-0 z-50 mb-2 max-h-64 w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-neutral-200 bg-background p-2 shadow-mds-beautiful"
+            className="absolute bottom-full left-0 z-50 mb-2 max-h-64 w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-neutral-200 bg-background p-2 shadow-lg"
             data-testid={testIds?.mentionList}
           >
             {matchingUsers.map((user, index) => {

@@ -163,7 +163,7 @@ export function WidgetPickerDialog({
                             <TooltipContent
                               side="bottom"
                               align="start"
-                              className="max-w-xs whitespace-pre-line break-words rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
+                              className="max-w-xs whitespace-pre-line break-words rounded bg-black px-2 py-1 text-sm text-white shadow-md"
                             >
                               {scopeTooltip}
                               <TooltipArrow className="fill-black" />

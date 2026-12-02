@@ -444,7 +444,7 @@ export const Quiz = ({ lesson, userId }: QuizProps) => {
                     <TooltipContent
                       side="top"
                       align="center"
-                      className="rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
+                      className="rounded bg-black px-2 py-1 text-sm text-white shadow-md"
                     >
                       {isAwaitingReview
                         ? t("studentLessonView.tooltip.awaitingReview")

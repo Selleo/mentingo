@@ -341,7 +341,7 @@ export default function CourseOverview({
   return (
     <section
       data-testid={COURSE_OVERVIEW_HANDLES.HERO}
-      className="w-full min-w-0 max-w-full overflow-hidden rounded-2xl bg-white shadow-mds-drop"
+      className="w-full min-w-0 max-w-full overflow-hidden rounded-2xl bg-white shadow-sm"
     >
       <CourseHeroImage
         alt={course.title}
@@ -355,7 +355,7 @@ export default function CourseOverview({
                 variant="outline"
                 data-testid={COURSE_OVERVIEW_HANDLES.SETTINGS_BUTTON}
                 onClick={() => setShowSettingsDrawer(true)}
-                className="flex size-10 shrink-0 items-center gap-2 p-0 shadow-mds-drop backdrop-blur-sm transition sm:w-auto sm:px-4"
+                className="flex size-10 shrink-0 items-center gap-2 p-0 shadow-sm backdrop-blur-sm transition sm:w-auto sm:px-4"
               >
                 <Settings className="size-4 text-primary-700" />
 
@@ -372,7 +372,7 @@ export default function CourseOverview({
                   variant="outline"
                   onClick={openMediaModal}
                   data-testid={COURSE_OVERVIEW_HANDLES.EDIT_MEDIA_BUTTON}
-                  className="flex size-10 shrink-0 items-center gap-2 p-0 shadow-mds-drop backdrop-blur-sm transition sm:w-auto sm:px-4"
+                  className="flex size-10 shrink-0 items-center gap-2 p-0 shadow-sm backdrop-blur-sm transition sm:w-auto sm:px-4"
                 >
                   <Upload className="size-4 text-primary-700" />
 

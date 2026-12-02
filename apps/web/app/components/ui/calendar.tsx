@@ -120,11 +120,11 @@ function Calendar({
     }))
     .otherwise(() => ({
       months: "flex flex-col sm:flex-row gap-4",
-      month: "space-y-4 rounded-xl border border-neutral-200 bg-white p-3 shadow-mds-drop",
+      month: "space-y-4 rounded-xl border border-neutral-200 bg-white p-3 shadow-sm",
       caption_dropdowns:
         "order-2 flex items-center justify-center gap-1.5 [&_label]:sr-only [&_span]:sr-only",
       dropdown:
-        "h-8 rounded-md border border-neutral-200 bg-white px-2 text-sm font-medium text-neutral-900 shadow-mds-drop focus:outline-none focus:ring-2 focus:ring-primary-500",
+        "h-8 rounded-md border border-neutral-200 bg-white px-2 text-sm font-medium text-neutral-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500",
       dropdown_month: "order-2 w-auto max-w-[7.5rem]",
       dropdown_year: "order-1 w-auto max-w-[5rem]",
       dropdown_icon: "hidden",

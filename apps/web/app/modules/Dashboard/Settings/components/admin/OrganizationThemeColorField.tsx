@@ -46,7 +46,7 @@ export const OrganizationThemeColorField = ({
           <button
             type="button"
             aria-label={t("organizationTheme.pickColor", { label })}
-            className="size-10 shrink-0 rounded-lg border border-neutral-200 shadow-mds-drop transition hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="size-10 shrink-0 rounded-lg border border-neutral-200 shadow-sm transition hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             style={{ backgroundColor: color }}
           />
         </PopoverTrigger>

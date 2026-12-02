@@ -1,8 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap");
 @import url("https://use.typekit.net/qqt7bjl.css");
 
-@import "@selleo/mentingo-design-system/fonts.css";
-@import "@selleo/mentingo-design-system/tokens.css";
+@import "./styles/design-tokens.css";
 
 @import url("./styles/overrides.css");
 
@@ -16,7 +15,7 @@ body {
   height: 100%;
 }
 
-/* All Round Gothic for headings, served by the Mentingo design system */
+/* All Round Gothic for headings (self-hosted, see styles/design-tokens.css) */
 .font-gothic {
   font-family: var(--mds-font-display);
 }
@@ -221,8 +220,6 @@ html {
     --mds-color-focus-ring: var(--primary-300);
     /* Button focus outline (design system default: black) follows the tenant's darker Primary 700. */
     --mds-color-focus-outline: var(--primary-700);
-    /* App override: the design system drop shadow (0 3.46px 10.38px, Figma values) rounded to the grid. */
-    --mds-shadow-drop: 0 4px 12px 0 rgba(40, 40, 40, 0.1);
   }
 
   .dark {

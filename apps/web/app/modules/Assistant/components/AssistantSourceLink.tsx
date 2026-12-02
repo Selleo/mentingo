@@ -162,7 +162,7 @@ function AssistantEntitySourceLink({
         side="top"
         sideOffset={8}
         collisionPadding={12}
-        className="z-[70] w-80 p-0 max-w-[calc(100vw-24px)] overflow-hidden rounded-lg border border-border bg-popover text-popover-foreground shadow-mds-beautiful"
+        className="z-[70] w-80 p-0 max-w-[calc(100vw-24px)] overflow-hidden rounded-lg border border-border bg-popover text-popover-foreground shadow-lg"
       >
         <div className="flex items-start gap-3 p-4">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-300">

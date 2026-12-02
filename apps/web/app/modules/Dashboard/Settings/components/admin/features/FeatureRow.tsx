@@ -87,7 +87,7 @@ function LeaderboardVisibilityOption({ feature }: FeatureOptionProps) {
   return (
     <div
       className={cn(
-        "flex flex-row items-center justify-between gap-4 rounded-lg border p-3 shadow-mds-drop",
+        "flex flex-row items-center justify-between gap-4 rounded-lg border p-3 shadow-sm",
         isDisabled && "opacity-60",
       )}
     >
@@ -117,7 +117,7 @@ function LeaderboardVisibilityOption({ feature }: FeatureOptionProps) {
               "rounded-md px-3 py-1 text-sm font-medium text-neutral-600 transition-colors",
               "hover:text-neutral-950 disabled:cursor-not-allowed",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500",
-              "data-[state=checked]:bg-white data-[state=checked]:text-primary-800 data-[state=checked]:shadow-mds-drop",
+              "data-[state=checked]:bg-white data-[state=checked]:text-primary-800 data-[state=checked]:shadow-sm",
             )}
           >
             {t(`gamification.leaderboard.settings.visibility.${key}.label`)}

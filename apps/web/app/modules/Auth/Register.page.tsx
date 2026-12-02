@@ -234,7 +234,7 @@ export default function RegisterPage() {
                                   data-testid={REGISTER_PAGE_HANDLES.BIRTHDAY}
                                   variant="outline"
                                   className={cn(
-                                    "w-full flex items-center gap-3 font-normal bg-white shadow-mds-drop border-neutral-200",
+                                    "w-full flex items-center gap-3 font-normal bg-white shadow-sm border-neutral-200",
                                     selectedDate
                                       ? "text-neutral-900 hover:text-neutral-900"
                                       : "text-neutral-500 hover:text-neutral-500",

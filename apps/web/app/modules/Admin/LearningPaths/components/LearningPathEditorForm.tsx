@@ -104,7 +104,7 @@ export function LearningPathEditorForm({
           <Button
             type="button"
             variant="primary"
-            className="gap-2 shadow-mds-drop"
+            className="gap-2 shadow-sm"
             disabled={!canEdit || !form.formState.isValid || isSaving}
             onClick={form.handleSubmit(handleSubmit)}
           >

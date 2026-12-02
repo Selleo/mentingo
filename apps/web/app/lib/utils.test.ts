@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { cn } from "./utils";
 
-describe("cn with Mentingo design system utilities", () => {
+describe("cn with Mentingo design token utilities", () => {
   it("lets a later radius replace a design system radius", () => {
     expect(cn("rounded-mds-inner", "rounded-lg")).toBe("rounded-lg");
     expect(cn("rounded-lg", "rounded-mds-card")).toBe("rounded-mds-card");
@@ -17,7 +17,7 @@ describe("cn with Mentingo design system utilities", () => {
     expect(cn("text-sm", "text-mds-h2", "text-mds-text")).toBe("text-mds-h2 text-mds-text");
   });
 
-  it("lets a design system shadow replace a Tailwind shadow", () => {
-    expect(cn("shadow-sm", "shadow-mds-drop")).toBe("shadow-mds-drop");
+  it("lets the focus ring shadow replace a Tailwind shadow", () => {
+    expect(cn("shadow-sm", "shadow-mds-focus-ring")).toBe("shadow-mds-focus-ring");
   });
 });

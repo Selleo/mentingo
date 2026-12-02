@@ -34,7 +34,7 @@ export function StageActionButton({
       <TooltipContent
         side="bottom"
         align="center"
-        className="rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop sm:hidden"
+        className="rounded bg-black px-2 py-1 text-sm text-white shadow-md sm:hidden"
       >
         {label}
         <TooltipArrow className="fill-black" />

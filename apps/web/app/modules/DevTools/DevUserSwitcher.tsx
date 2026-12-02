@@ -70,7 +70,7 @@ export function DevUserSwitcher() {
         type="button"
         aria-label="Open dev user switcher"
         onClick={() => toggle(true)}
-        className="fixed bottom-4 right-4 z-[99] flex size-10 items-center justify-center rounded-full bg-neutral-900 text-white shadow-mds-beautiful hover:bg-neutral-700"
+        className="fixed bottom-4 right-4 z-[99] flex size-10 items-center justify-center rounded-full bg-neutral-900 text-white shadow-lg hover:bg-neutral-700"
       >
         <Users className="size-5" />
       </button>
@@ -78,7 +78,7 @@ export function DevUserSwitcher() {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-[99] flex max-h-[60vh] w-80 flex-col rounded-lg border border-neutral-300 bg-white text-sm shadow-mds-beautiful">
+    <div className="fixed bottom-4 right-4 z-[99] flex max-h-[60vh] w-80 flex-col rounded-lg border border-neutral-300 bg-white text-sm shadow-xl">
       <div className="flex items-center justify-between border-b border-neutral-200 px-3 py-2">
         <span className="font-semibold">Log in as… ({devUsers.length})</span>
         <button type="button" aria-label="Close dev user switcher" onClick={() => toggle(false)}>

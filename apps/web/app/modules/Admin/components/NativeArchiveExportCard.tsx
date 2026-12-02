@@ -13,7 +13,7 @@ export function NativeArchiveExportCard({ kind, id }: NativeArchiveExportCardPro
   const { t } = useTranslation();
 
   return (
-    <Card className="border-neutral-200 shadow-mds-drop">
+    <Card className="border-neutral-200 shadow-sm">
       <CardHeader className="px-6 pb-4 pt-6">
         <div className="flex items-start gap-3">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-neutral-50 text-neutral-900">

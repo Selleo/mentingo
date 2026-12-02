@@ -68,7 +68,7 @@ export default function AiMentorPracticePage() {
       >
         <div
           data-testid={AI_MENTOR_PRACTICE_HANDLES.PREPARING_STATE}
-          className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-neutral-200 bg-white px-4 py-3 shadow-mds-drop"
+          className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-neutral-200 bg-white px-4 py-3 shadow-sm"
         >
           <p className="details-md min-w-0 flex-1 text-neutral-700">
             {t("aiMentorPractice.preparingBackgroundDescription")}

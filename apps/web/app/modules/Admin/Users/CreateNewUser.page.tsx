@@ -101,7 +101,7 @@ export default function CreateNewUserPage() {
   return (
     <PageWrapper breadcrumbs={breadcrumbs}>
       <div className="flex flex-col gap-y-6" data-testid={CREATE_USER_PAGE_HANDLES.PAGE}>
-        <div className="rounded-xl border bg-gradient-to-r from-neutral-50 to-background p-5 shadow-mds-drop">
+        <div className="rounded-xl border bg-gradient-to-r from-neutral-50 to-background p-5 shadow-sm">
           <div className="flex items-center gap-2 text-neutral-900">
             <UserPlus className="size-7 text-primary-700" />
             <h2 className="h4 text-neutral-950">{t("adminUserView.header")}</h2>
@@ -110,7 +110,7 @@ export default function CreateNewUserPage() {
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(onSubmit)}
-            className="rounded-xl border bg-background p-5 shadow-mds-drop"
+            className="rounded-xl border bg-background p-5 shadow-sm"
           >
             <div className="mb-4 flex items-center justify-between gap-3">
               <h3 className="h5 text-neutral-950">{t("adminUserView.editUserHeader")}</h3>

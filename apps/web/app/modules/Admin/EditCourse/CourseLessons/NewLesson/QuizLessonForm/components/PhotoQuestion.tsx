@@ -364,7 +364,7 @@ const PhotoQuestion = ({
                                 <TooltipContent
                                   side="top"
                                   align="center"
-                                  className="ml-4 rounded bg-black text-sm text-white shadow-mds-drop"
+                                  className="ml-4 rounded bg-black text-sm text-white shadow-md"
                                 >
                                   {t("common.button.delete")}
                                 </TooltipContent>

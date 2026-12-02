@@ -29,7 +29,7 @@ export function EmailTemplateDragPreview({
     <DragOverlay>
       {draggedBlock && (
         <div
-          className="pointer-events-none bg-white text-[#222222] shadow-mds-beautiful"
+          className="pointer-events-none bg-white text-[#222222] shadow-lg"
           style={{ fontFamily: '"Open Sans", Arial, sans-serif' }}
         >
           <EmailTemplateCanvasBlock
@@ -53,7 +53,7 @@ export function EmailTemplateDragPreview({
         </div>
       )}
       {!draggedBlock && draggedBlockType && (
-        <div className="rounded-lg border bg-white px-4 py-2 text-sm shadow-mds-beautiful">
+        <div className="rounded-lg border bg-white px-4 py-2 text-sm shadow-lg">
           {t(`emailTemplates.ui.blocks.${draggedBlockType}`)}
         </div>
       )}

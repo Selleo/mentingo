@@ -174,7 +174,7 @@ export const AiMentorConfigurationCard = ({
                   <TooltipContent
                     side="top"
                     align="center"
-                    className="max-w-xs rounded bg-black px-2 py-1 text-sm text-white shadow-mds-drop"
+                    className="max-w-xs rounded bg-black px-2 py-1 text-sm text-white shadow-md"
                   >
                     {t(
                       "adminCourseView.curriculum.lesson.aiMentorConfiguration.structureLockedTooltip",

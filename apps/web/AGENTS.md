@@ -63,12 +63,12 @@ Frontend-specific instructions for `apps/web`. Preserve generated API usage, rou
 
 ## Design System
 
-- The Mentingo design system comes from `@selleo/mentingo-design-system` (installed from GitHub Packages; installing needs a token with `read:packages`). Values and rules: `node_modules/@selleo/mentingo-design-system/ai/guidelines.md` and `specs/`.
-- It is wired in through `app/index.css` (fonts, tokens, theme variables, `.h1`–`.details` text styles), the Tailwind 3 preset in `tailwind.config.ts`, and the shared `Button`. Existing classes (`.h4`, `.body-sm`, `neutral-*`, `rounded-lg`) already resolve to design system tokens.
+- The Mentingo design tokens are owned by the app; do not add an external design system package. Values live in `app/styles/design-tokens.css` (`--mtg-*` primitives, `--mds-*` semantic tokens, the self-hosted All Round Gothic font from `public/fonts`), and their Tailwind names in `app/styles/design-tokens.ts`, spread into `tailwind.config.ts`.
+- `app/index.css` maps the theme variables and `.h1`–`.details` text styles to these tokens. Existing classes (`.h4`, `.body-sm`, `neutral-*`, `rounded-lg`) already resolve to them.
 - For new UI, use the `mds-` utilities (`text-mds-text`, `border-mds-border`, `rounded-mds-card`, `p-mds-24`) or `var(--mds-*)`; do not add raw hex, px or ms values. `cn` from `app/lib/utils.ts` merges `mds-` classes correctly.
+- Shadows use the Tailwind scale (`shadow-sm` … `shadow-2xl`) and `drop-shadow-card` / `drop-shadow-primary`; the only `mds` shadow is `shadow-mds-focus-ring`.
 - Tenant branding wins: never point `--primary-*`, `--brand`, `--contrast` or other brand-coloured classes at fixed design system colours; brand-coloured UI uses the tenant variables set by `app/modules/Theme/ThemeProvider.tsx`.
-- The design system covers the marketing website. App components it lacks (select, tabs, data table, modal, calendar, charts, status colours, dark mode) follow existing `app/components/ui` patterns with design system tokens; do not invent marketing components for them.
-- Do not import `mentingo.css`; its global reset and website component classes are not used in the app.
+- The brand design covers the marketing website. App components it lacks (select, tabs, data table, modal, calendar, charts, status colours, dark mode) follow existing `app/components/ui` patterns with design system tokens; do not invent marketing components for them.
 
 ## Important Flows
 

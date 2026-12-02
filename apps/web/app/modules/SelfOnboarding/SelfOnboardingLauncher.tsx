@@ -29,7 +29,7 @@ export function HelpdeskLauncher({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
           aria-describedby={undefined}
-          className="w-[min(440px,calc(100vw-24px))] gap-0 overflow-hidden rounded-xl border-neutral-200 bg-white p-0 shadow-mds-beautiful"
+          className="w-[min(440px,calc(100vw-24px))] gap-0 overflow-hidden rounded-xl border-neutral-200 bg-white p-0 shadow-xl"
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             if (!selection) onRestoreFocus();

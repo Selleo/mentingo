@@ -64,7 +64,7 @@ export const GroupEnrollItem = ({ index, id, name, usersCount, isGroupEnrolled }
     <div
       data-testid={COURSE_ENROLLED_HANDLES.groupEnrollItem(id)}
       className={cn(
-        "group rounded-xl flex border bg-white px-4 py-4 gap-4 shadow-mds-drop border-neutral-200 transition-all duration-200 hover:border-neutral-300 hover:shadow-mds-drop overflow-visible",
+        "group rounded-xl flex border bg-white px-4 py-4 gap-4 shadow-sm border-neutral-200 transition-all duration-200 hover:border-neutral-300 hover:shadow-md overflow-visible",
         {
           "bg-neutral-50 border-color-black ring-1 ring-inset ring-color-black/10": selected,
         },
@@ -93,7 +93,7 @@ export const GroupEnrollItem = ({ index, id, name, usersCount, isGroupEnrolled }
           className={cn(
             "flex h-9 w-9 min-w-9 items-center justify-center rounded-lg bg-neutral-100 text-neutral-900 transition-colors",
             {
-              "bg-white shadow-mds-drop": selected,
+              "bg-white shadow-sm": selected,
             },
           )}
         >
@@ -123,7 +123,7 @@ export const GroupEnrollItem = ({ index, id, name, usersCount, isGroupEnrolled }
           </div>
         </div>
         {showMandatorySection && (
-          <div className="rounded-xl border border-neutral-200/80 bg-gradient-to-b from-white to-neutral-50 p-4 flex flex-col gap-3 shadow-mds-drop">
+          <div className="rounded-xl border border-neutral-200/80 bg-gradient-to-b from-white to-neutral-50 p-4 flex flex-col gap-3 shadow-sm">
             <div
               className={cn("flex items-center justify-between", {
                 "pb-3 border-b border-neutral-200/70": obligatory,
@@ -201,7 +201,7 @@ export const GroupEnrollItem = ({ index, id, name, usersCount, isGroupEnrolled }
                               type="button"
                               variant="outline"
                               className={cn(
-                                "w-full flex items-center gap-3 font-normal bg-white shadow-mds-drop border-neutral-200",
+                                "w-full flex items-center gap-3 font-normal bg-white shadow-sm border-neutral-200",
                                 field.value && isValid(parseISO(field.value))
                                   ? "text-neutral-900 hover:text-neutral-900"
                                   : "text-neutral-500 hover:text-neutral-500",
@@ -223,7 +223,7 @@ export const GroupEnrollItem = ({ index, id, name, usersCount, isGroupEnrolled }
                             align="start"
                             sideOffset={4}
                             className={cn(
-                              "z-50 w-auto rounded-lg border bg-popover p-2 text-popover-foreground shadow-mds-drop outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+                              "z-50 w-auto rounded-lg border bg-popover p-2 text-popover-foreground shadow-md outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
                             )}
                           >
                             <Calendar

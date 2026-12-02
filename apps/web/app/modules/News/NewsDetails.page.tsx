@@ -189,13 +189,13 @@ export default function NewsDetailsPage() {
               {news.summary}
             </p>
             <div className="flex flex-wrap items-center gap-3 text-sm font-normal leading-5 text-neutral-700">
-              <div className="flex items-center gap-2 rounded-full bg-white px-3 py-1 shadow-mds-drop ring-1 ring-neutral-100">
+              <div className="flex items-center gap-2 rounded-full bg-white px-3 py-1 shadow-sm ring-1 ring-neutral-100">
                 <Icon name="Calendar" className="text-neutral-600 size-4" />
                 <p className="text-neutral-800">
                   {publishedDate ? formatDate(publishedDate, "d MMMM yyyy") : "-"}
                 </p>
               </div>
-              <div className="flex items-center gap-2 rounded-full bg-white px-3 py-1 shadow-mds-drop ring-1 ring-neutral-100">
+              <div className="flex items-center gap-2 rounded-full bg-white px-3 py-1 shadow-sm ring-1 ring-neutral-100">
                 <Icon name="User" className="text-neutral-600 size-4" />
                 <p className="text-neutral-800">
                   <AuthorName name={news.authorName} deleted={news.authorDeleted} />

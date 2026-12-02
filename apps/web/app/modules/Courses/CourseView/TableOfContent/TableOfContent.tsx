@@ -126,7 +126,7 @@ export function TableOfContent({ language }: TableOfContentProps) {
   }, [activeTab, canShowStatistics, currentUser]);
 
   return (
-    <div data-section="toc" className="rounded-2xl bg-white p-4 shadow-mds-drop md:p-6">
+    <div data-section="toc" className="rounded-2xl bg-white p-4 shadow-sm md:p-6">
       {shouldShowTabs && (
         <CourseOverviewTabs
           activeTab={activeTab}

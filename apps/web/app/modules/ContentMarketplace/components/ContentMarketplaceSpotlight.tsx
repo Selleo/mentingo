@@ -19,7 +19,7 @@ export function ContentMarketplaceSpotlight({ listing }: ContentMarketplaceSpotl
   const { category, durationMinutes } = listing.metadata;
 
   return (
-    <Card className="group relative isolate h-full min-h-64 overflow-hidden rounded-2xl border-neutral-200 bg-white shadow-mds-drop transition-shadow duration-300 hover:shadow-mds-beautiful">
+    <Card className="group relative isolate h-full min-h-64 overflow-hidden rounded-2xl border-neutral-200 bg-white shadow-sm transition-shadow duration-300 hover:shadow-lg">
       <ContentMarketplaceThumbnail
         listingId={listing.id}
         versionId={listing.versionId}

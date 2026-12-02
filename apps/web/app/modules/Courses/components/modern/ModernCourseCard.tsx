@@ -290,7 +290,7 @@ const ModernCourseCard = (props: ModernCourseCardProps) => {
     <>
       <div
         className={cn(
-          "relative aspect-video overflow-hidden border border-gray-200 bg-white shadow-mds-drop transition-all rounded-lg",
+          "relative aspect-video overflow-hidden border border-gray-200 bg-white shadow-md transition-all rounded-lg",
           {
             "rounded-b-none shadow-none": isHovered && popoutEnabled,
           },
@@ -390,7 +390,7 @@ const ModernCourseCard = (props: ModernCourseCardProps) => {
         {!isPicker && (
           <div
             aria-hidden
-            className="absolute bottom-3 left-3 z-30 flex size-9 items-center justify-center rounded-full bg-primary-700 text-white shadow-mds-drop transition-[opacity,transform]"
+            className="absolute bottom-3 left-3 z-30 flex size-9 items-center justify-center rounded-full bg-primary-700 text-white shadow-md transition-[opacity,transform]"
             style={{
               opacity: isHovered ? 1 : 0,
               transform: isHovered ? "scale(1)" : "scale(0.8)",
@@ -419,7 +419,7 @@ const ModernCourseCard = (props: ModernCourseCardProps) => {
       {!isPicker && (
         <div
           ref={panelRef}
-          className="overflow-hidden rounded-b-lg bg-white shadow-mds-beautiful transition-all"
+          className="overflow-hidden rounded-b-lg bg-white shadow-xl transition-all"
           style={{
             maxHeight: isHovered ? `${PANEL_MAX_HEIGHT_PX}px` : "0px",
             opacity: isHovered ? 1 : 0,

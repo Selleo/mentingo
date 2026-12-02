@@ -268,7 +268,7 @@ export function InlineLearningPathCard({
           />
           <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,var(--color-white),rgba(255,255,255,0.55)_15%,rgba(255,255,255,0.2)_35%,transparent_60%)]" />
           {canEdit && (
-            <label className="absolute bottom-4 right-4 z-10 inline-flex h-8 cursor-pointer items-center gap-2 rounded-full !bg-white px-3 text-xs font-semibold leading-none text-neutral-900 shadow-mds-drop transition hover:!bg-white">
+            <label className="absolute bottom-4 right-4 z-10 inline-flex h-8 cursor-pointer items-center gap-2 rounded-full !bg-white px-3 text-xs font-semibold leading-none text-neutral-900 shadow-md transition hover:!bg-white">
               <Camera className="size-4 shrink-0" />
               {isUploading ? t("uploadFile.uploading") : t("uploadFile.replace")}
               <input

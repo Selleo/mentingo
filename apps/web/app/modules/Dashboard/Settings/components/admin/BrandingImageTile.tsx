@@ -48,7 +48,7 @@ export const BrandingImageAction = ({
     type="button"
     variant="outline"
     size="icon"
-    className={cn("size-8 bg-white/90 shadow-mds-drop backdrop-blur-sm", {
+    className={cn("size-8 bg-white/90 shadow-sm backdrop-blur-sm", {
       "text-error-600 hover:text-error-700": isDestructive,
     })}
     aria-label={label}

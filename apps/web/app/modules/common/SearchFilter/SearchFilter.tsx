@@ -229,7 +229,7 @@ export const SearchFilter: React.FC<SearchFilterProps> = ({
                   type="button"
                   variant="outline"
                   className={cn(
-                    "w-full max-w-[320px] flex items-center gap-3 bg-white font-normal border-neutral-300 shadow-mds-drop sm:w-[180px]",
+                    "w-full max-w-[320px] flex items-center gap-3 bg-white font-normal border-neutral-300 shadow-sm sm:w-[180px]",
                     selectedDate
                       ? "text-neutral-900 hover:text-neutral-900"
                       : "text-neutral-500 hover:text-neutral-500",
