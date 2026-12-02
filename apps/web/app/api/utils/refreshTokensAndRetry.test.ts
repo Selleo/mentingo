@@ -1,4 +1,4 @@
-import axios, { AxiosError, AxiosHeaders } from "axios";
+import { AxiosError, AxiosHeaders, create } from "axios";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { clearLocalSession, useAuthStore } from "~/modules/Auth/authStore";
@@ -18,7 +18,7 @@ describe("retry after token refresh", () => {
 
   it("shares one refresh and retries each request once", async () => {
     const refreshTokens = vi.fn().mockResolvedValue(undefined);
-    const client = axios.create({
+    const client = create({
       adapter: async (config) => ({
         config,
         status: 200,
@@ -44,7 +44,7 @@ describe("retry after token refresh", () => {
     useAuthStore.getState().setLoggedIn(true);
     const refreshTokens = vi.fn().mockRejectedValue(new Error("Session expired"));
     const adapter = vi.fn();
-    const client = axios.create({ adapter });
+    const client = create({ adapter });
     const error = expiredRequest("/protected");
 
     await expect(retryWithRefreshedTokens(error, client, refreshTokens)).rejects.toBe(error);
