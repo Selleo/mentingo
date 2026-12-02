@@ -165,8 +165,10 @@ describe("automation creator review", () => {
     await service.apply(actor, items, [], {}, language, preview.previewToken, []);
     const previewTemplate =
       simulateAutomation.mock.calls[0][0].workflow.steps[1].config.template.id;
-    const committedTemplate =
-      createAutomation.mock.calls[0][0].workflow.steps[1].config.template.id;
+    const action = createAutomation.mock.calls[0][0].workflow.steps[1];
+    if (action.type !== "send_email" || action.config.template?.type !== "custom")
+      throw new Error("Expected an email action linked to a custom template");
+    const committedTemplate = action.config.template.id;
     expect(previewTemplate).not.toBe(templateId);
     expect(committedTemplate).not.toBe(previewTemplate);
     expect(items).toEqual(before);

@@ -192,7 +192,7 @@ export class LiveCreatorsController {
   ) {
     if (!file?.size) throw new BadRequestException("files.toast.invalidData");
     return new BaseResponse(
-      await this.creators.call(domain, id, actor, (client) =>
+      await this.creators.changeSources(domain, id, actor, (client) =>
         client.uploadSource(
           id,
           actor.userId,
@@ -237,7 +237,7 @@ export class LiveCreatorsController {
     @CurrentUser() actor: CurrentUserType,
   ) {
     return new BaseResponse(
-      await this.creators.call(domain, id, actor, (client) =>
+      await this.creators.changeSources(domain, id, actor, (client) =>
         client.mapSource(id, sourceId, actor.userId, body.mapping),
       ),
     );
@@ -251,7 +251,7 @@ export class LiveCreatorsController {
     @Param("sourceId") sourceId: string,
     @CurrentUser() actor: CurrentUserType,
   ) {
-    await this.creators.call(domain, id, actor, (client) =>
+    await this.creators.changeSources(domain, id, actor, (client) =>
       client.removeSource(id, sourceId, actor.userId),
     );
     return new BaseResponse({ id: sourceId });

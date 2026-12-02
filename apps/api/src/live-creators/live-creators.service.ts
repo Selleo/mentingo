@@ -182,7 +182,7 @@ export class LiveCreatorsService {
     );
     return {
       ...snapshot,
-      turns: snapshot.turns.map(present),
+      turns: snapshot.turns.map(({ kind, ...turn }) => present({ ...turn, ...(kind && { kind }) })),
       changedItemIds: snapshot.items
         .filter((item) => {
           const original = baselineItems.get(item.id);
@@ -279,12 +279,13 @@ export class LiveCreatorsService {
         : [];
     const creator = domain === "competencies" ? this.competencies : this.automations;
     const { context, items } = await creator.context(actor, input.language, input.targetId);
-    const session = await this.transactions.transaction(async () => {
+    const { opened, replay } = await this.transactions.transaction(async () => {
       const opened = await this.repository.open(domain, input, actor, {
         context: { ...context, history },
         items,
         brief: input.brief,
       });
+      if (opened.baseline.projectedItems !== undefined) return { opened, replay: true };
       await this.personReferences.adopt(actor, domain, opened.id, input.personScopeId);
       if (input.threadId)
         await this.personReferences.inherit(
@@ -295,29 +296,38 @@ export class LiveCreatorsService {
           history.map((turn) => turn.text).join("\n"),
         );
       await this.personReferences.validateText(actor, domain, opened.id, input.brief);
-      if (opened.baseline.projectedItems === undefined) {
-        const projectedItems = sourceItems(
-          await this.encodePeople(opened.baseline.items, actor, domain, opened.id),
-        );
-        await this.repository.storeProjectedItems(opened.id, actor, projectedItems);
-        opened.baseline.projectedItems = projectedItems;
-      }
-      return opened;
+      const projectedItems = sourceItems(
+        await this.encodePeople(opened.baseline.items, actor, domain, opened.id),
+      );
+      await this.repository.storeProjectedItems(opened.id, actor, projectedItems);
+      opened.baseline.projectedItems = projectedItems;
+      return { opened, replay: false };
     });
-    const modelItems = sourceItems(session.baseline.projectedItems);
+    if (replay) {
+      try {
+        const existing = await this.get(domain, opened.id, actor);
+        if (input.threadId && input.messageId)
+          await this.assistant.markCreatorOpened(actor, input.threadId, input.messageId, domain);
+        return existing;
+      } catch (error) {
+        // The first attempt may have committed in Core before it reached Luma.
+        if (!(error instanceof NotFoundException)) throw error;
+      }
+    }
+    const modelItems = sourceItems(opened.baseline.projectedItems);
     const modelContext = await this.modelContext(
-      session.baseline.context as Record<string, unknown>,
+      opened.baseline.context as Record<string, unknown>,
       actor,
       domain,
-      session.id,
+      opened.id,
     );
-    const snapshot = await this.withHistory(session.baseline, actor, (client) =>
+    const snapshot = await this.withHistory(opened.baseline, actor, (client) =>
       client.open({
-        sessionId: session.id,
+        sessionId: opened.id,
         actorId: actor.userId,
         domain,
-        language: session.language,
-        brief: String(session.baseline.brief),
+        language: opened.language,
+        brief: String(opened.baseline.brief),
         context: modelContext,
         items: modelItems,
       }),
@@ -338,74 +348,102 @@ export class LiveCreatorsService {
     return this.transport(request);
   }
 
+  // Keep a command from reaching Luma between the frozen snapshot and the Core receipt.
+  private async withSessionLock<T>(id: string, operation: () => Promise<T>) {
+    return this.transactions.transactionWithHandle(async (transaction) => {
+      await transaction.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${id},0))`);
+      return operation();
+    });
+  }
+
+  private async mutateDraft<T>(id: string, actor: CurrentUserType, operation: () => Promise<T>) {
+    return this.withSessionLock(id, async () => {
+      if (await this.repository.isApplied(id, actor.tenantId))
+        throw new ConflictException("creator.applicationConflict");
+      return operation();
+    });
+  }
+
+  async changeSources<T>(
+    domain: CreatorDomain,
+    id: string,
+    actor: CurrentUserType,
+    request: (client: LumaCreatorsClient) => Promise<T>,
+  ) {
+    await this.access(domain, id, actor);
+    return this.mutateDraft(id, actor, () => this.transport(request));
+  }
+
   async command(domain: CreatorDomain, id: string, actor: CurrentUserType, input: CreatorCommand) {
     const session = await this.access(domain, id, actor);
-    if (input.type === "stop") {
-      const { commandId, expectedRevision, type } = input;
-      return this.withHistory(session.baseline, actor, (client) =>
-        client.command(id, { actorId: actor.userId, commandId, expectedRevision, type }),
+    return this.mutateDraft(id, actor, async () => {
+      if (input.type === "stop") {
+        const { commandId, expectedRevision, type } = input;
+        return this.withHistory(session.baseline, actor, (client) =>
+          client.command(id, { actorId: actor.userId, commandId, expectedRevision, type }),
+        );
+      }
+      const { personScopeId, ...command } = input;
+      await this.personReferences.adopt(actor, domain, id, personScopeId);
+      await this.personReferences.validateText(
+        actor,
+        domain,
+        id,
+        [input.text, input.research?.query, ...(input.research?.urls ?? [])]
+          .filter(Boolean)
+          .join(" "),
       );
-    }
-    const { personScopeId, ...command } = input;
-    await this.personReferences.adopt(actor, domain, id, personScopeId);
-    await this.personReferences.validateText(
-      actor,
-      domain,
-      id,
-      [input.text, input.research?.query, ...(input.research?.urls ?? [])]
-        .filter(Boolean)
-        .join(" "),
-    );
-    if (input.type === "edit") {
-      const original = sourceItems(session.baseline.items);
-      const removed = new Set(input.removeIds ?? []);
-      const deleted = original.filter((item) => removed.has(item.id));
-      for (const item of deleted) removed.delete(item.id);
-      const draftItems = sourceItems(
-        await this.encodePeople(
-          [...(input.items ?? []), ...deleted.map((item) => ({ ...item, operation: "delete" }))],
-          actor,
-          domain,
+      if (input.type === "edit") {
+        const original = sourceItems(session.baseline.items);
+        const removed = new Set(input.removeIds ?? []);
+        const deleted = original.filter((item) => removed.has(item.id));
+        for (const item of deleted) removed.delete(item.id);
+        const draftItems = sourceItems(
+          await this.encodePeople(
+            [...(input.items ?? []), ...deleted.map((item) => ({ ...item, operation: "delete" }))],
+            actor,
+            domain,
+            id,
+          ),
+        );
+        const personRefs = (await this.personReferences.list(actor, domain, id)).map(
+          (row) => row.ref,
+        );
+        const result = await this.withHistory(session.baseline, actor, (client) =>
+          client.command(id, {
+            ...command,
+            context: { personRefs },
+            actorId: actor.userId,
+            items: draftItems,
+            removeIds: [...removed],
+          }),
+        );
+        await this.repository.markActivity(
           id,
-        ),
-      );
-      const personRefs = (await this.personReferences.list(actor, domain, id)).map(
-        (row) => row.ref,
-      );
+          actor,
+          result.turns.find((turn) => turn.role === "user")?.text ?? "",
+        );
+        return result;
+      }
+      const language = this.language(session.language);
+      const originalContext = session.baseline.context as Record<string, unknown>;
+      const creator = domain === "competencies" ? this.competencies : this.automations;
+      const { context } = await creator.context(actor, language, session.targetId ?? undefined);
+      const projectedContext = await this.modelContext(context, actor, domain, id);
       const result = await this.withHistory(session.baseline, actor, (client) =>
         client.command(id, {
           ...command,
-          context: { personRefs },
           actorId: actor.userId,
-          items: draftItems,
-          removeIds: [...removed],
+          context: { ...projectedContext, history: originalContext.history },
         }),
       );
       await this.repository.markActivity(
         id,
         actor,
-        result.turns.find((turn) => turn.role === "user")?.text ?? "",
+        result.turns.find((turn) => turn.role === "user")?.text ?? input.text ?? "",
       );
       return result;
-    }
-    const language = this.language(session.language);
-    const originalContext = session.baseline.context as Record<string, unknown>;
-    const creator = domain === "competencies" ? this.competencies : this.automations;
-    const { context } = await creator.context(actor, language, session.targetId ?? undefined);
-    const projectedContext = await this.modelContext(context, actor, domain, id);
-    const result = await this.withHistory(session.baseline, actor, (client) =>
-      client.command(id, {
-        ...command,
-        actorId: actor.userId,
-        context: { ...projectedContext, history: originalContext.history },
-      }),
-    );
-    await this.repository.markActivity(
-      id,
-      actor,
-      result.turns.find((turn) => turn.role === "user")?.text ?? input.text ?? "",
-    );
-    return result;
+    });
   }
 
   private language(value: string): SupportedLanguages {
@@ -449,59 +487,61 @@ export class LiveCreatorsService {
     if (!(await this.assistant.isAccountActive(actor)))
       throw new ForbiddenException("common.toast.noAccess");
     const session = await this.access(domain, id, actor);
-    const requestHash = courseAuthoringExportHash({ id, domain, selection, input: input ?? null });
-    if (input) {
-      const receipt = await this.repository.receipt(input.applicationId, id, requestHash);
-      if (receipt) return receipt;
-    }
-    const snapshot = await this.transport((client) =>
-      input
-        ? client.command(id, {
-            type: "freeze",
-            commandId: input.applicationId,
-            expectedRevision: input.expectedRevision,
-            actorId: actor.userId,
-          })
-        : client.get(id, actor.userId),
-    );
-    if (snapshot.revision !== selection.expectedRevision || snapshot.status === "generating")
-      throw new ConflictException("creator.previewChanged");
-    const initial = sourceItems(session.baseline.items);
-    const projectedInitial = sourceItems(
-      session.baseline.projectedItems ?? (await this.historicalPeople(initial, actor, domain, id)),
-    );
-    const selected = selectedItems(
-      sourceItems(snapshot.items),
-      selection,
-      projectedInitial,
-      domain,
-    );
-    const items = sourceItems(
-      await mapCreatorPersonFields(selected, (ref) =>
-        this.personReferences.resolve(actor, domain, id, ref),
-      ),
-    );
-    const language = this.language(session.language);
-    const target = session.targetId ?? undefined;
-    const context = session.baseline.context as Record<string, unknown>;
-    const originals = (context.originals ?? {}) as Record<string, unknown>;
-    if (!input) {
-      const result =
-        domain === "competencies"
-          ? await this.competencies.preview(actor, items, language)
-          : await this.automations.preview(actor, items, initial, originals, language, target);
-      return {
-        ...result,
-        previewToken:
-          result.previewToken + "." + this.signPreview(result.previewToken, id, selection),
-      };
-    }
-    const previewToken = this.verifiedPreview(input.previewToken, id, selection);
-    return this.transactions.transactionWithHandle(async (transaction) => {
-      // Serialize concurrent approvals for this session, including different application IDs.
-      await transaction.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${id},0))`);
-      const receipt = await this.repository.receipt(input.applicationId, id, requestHash);
-      if (receipt) return receipt;
+    const reviewSelection = async () => {
+      const requestHash = courseAuthoringExportHash({
+        id,
+        domain,
+        selection,
+        input: input ?? null,
+      });
+      if (input) {
+        const receipt = await this.repository.receipt(input.applicationId, id, requestHash);
+        if (receipt) return receipt;
+      }
+      const snapshot = await this.transport((client) =>
+        input
+          ? client.command(id, {
+              type: "freeze",
+              commandId: input.applicationId,
+              expectedRevision: input.expectedRevision,
+              actorId: actor.userId,
+            })
+          : client.get(id, actor.userId),
+      );
+      if (snapshot.revision !== selection.expectedRevision || snapshot.status === "generating")
+        throw new ConflictException("creator.previewChanged");
+      const initial = sourceItems(session.baseline.items);
+      const projectedInitial = sourceItems(
+        session.baseline.projectedItems ??
+          (await this.historicalPeople(initial, actor, domain, id)),
+      );
+      const selected = selectedItems(
+        sourceItems(snapshot.items),
+        selection,
+        projectedInitial,
+        domain,
+      );
+      const items = sourceItems(
+        await mapCreatorPersonFields(selected, (ref) =>
+          this.personReferences.resolve(actor, domain, id, ref),
+        ),
+      );
+      const language = this.language(session.language);
+      const target = session.targetId ?? undefined;
+      const context = session.baseline.context as Record<string, unknown>;
+      const originals = (context.originals ?? {}) as Record<string, unknown>;
+      if (!input) {
+        const result =
+          domain === "competencies"
+            ? await this.competencies.preview(actor, items, language)
+            : await this.automations.preview(actor, items, initial, originals, language, target);
+        return {
+          ...result,
+          previewToken:
+            result.previewToken + "." + this.signPreview(result.previewToken, id, selection),
+        };
+      }
+      const previewToken = this.verifiedPreview(input.previewToken, id, selection);
       if (domain === "competencies") {
         // The plugin can replay its own receipt after a lost response or Core rollback.
         const result = await this.competencies.apply(actor, items, language, {
@@ -523,6 +563,7 @@ export class LiveCreatorsService {
       );
       await this.repository.record(input.applicationId, id, requestHash, actor.tenantId, targetId);
       return { applicationId: input.applicationId, status: "applied" as const, targetId };
-    });
+    };
+    return input ? this.withSessionLock(id, reviewSelection) : reviewSelection();
   }
 }

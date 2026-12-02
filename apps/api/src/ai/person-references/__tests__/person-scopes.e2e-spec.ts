@@ -98,8 +98,10 @@ describe("session-scoped person selections in PostgreSQL", () => {
         PERMISSIONS.COURSE_AI_GENERATION,
       ],
     };
+    const courseSession = randomUUID();
+    await service.inherit(automationOnlyDirectory, "courses", courseSession, thread, selected.ref);
     await expect(
-      service.inherit(automationOnlyDirectory, "courses", randomUUID(), thread, selected.ref),
+      service.validateText(automationOnlyDirectory, "courses", courseSession, selected.ref),
     ).rejects.toBeInstanceOf(BadRequestException);
     await service.inherit(actor, "automations", target, thread, "Contact " + selected.ref);
     await expect(

@@ -74,7 +74,12 @@ describe("Assistant bound run reconciliation", () => {
       createSend: jest.fn(async () => {
         if (["pending", "running"].includes(run.status)) throw new ConflictException("Run active");
         const nextRun = { ...baseRun, id: "run-2", status: "pending", workflowRunId: null };
-        return { run: nextRun, userMessage: {}, assistantMessage: {}, created: true };
+        return {
+          run: nextRun,
+          userMessage: { text: "Try again" },
+          assistantMessage: { text: "" },
+          created: true,
+        };
       }),
       getThread: jest.fn(),
       getRun: jest.fn(async ({ runId }) =>
@@ -146,8 +151,8 @@ describe("Assistant bound run reconciliation", () => {
     realtime.publish.mockClear();
     repository.createSend.mockResolvedValueOnce({
       run: { ...baseRun, id: "run-2", status: "pending", workflowRunId: "world-run-2" },
-      userMessage: {},
-      assistantMessage: {},
+      userMessage: { text: "Try again" },
+      assistantMessage: { text: "" },
       created: false,
     });
     await service.sendMessage(actor as never, run.threadId, input);

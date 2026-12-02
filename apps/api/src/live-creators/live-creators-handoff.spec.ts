@@ -46,6 +46,8 @@ async function setup(context: unknown) {
     turns,
   };
   const get = jest.fn().mockResolvedValue(snapshot);
+  const open = jest.fn().mockResolvedValue(snapshot);
+  const isApplied = jest.fn().mockResolvedValue(false);
   const command = jest.fn().mockResolvedValue(snapshot);
   const owned = jest
     .fn()
@@ -81,24 +83,43 @@ async function setup(context: unknown) {
         useValue: {
           owned,
           markActivity: jest.fn(),
-          isApplied: jest.fn().mockResolvedValue(false),
+          isApplied,
+          open: jest.fn().mockResolvedValue({
+            id: sessionId,
+            language: SUPPORTED_LANGUAGES.EN,
+            baseline: { context, projectedItems: [], brief: "Draft" },
+          }),
           receipt: jest.fn(),
           history: jest.fn().mockResolvedValue({ sessions: [], hasMore: false }),
         },
       },
-      { provide: LumaService, useValue: { getLumaClient: () => ({ creators: { get, command } }) } },
+      {
+        provide: LumaService,
+        useValue: { getLumaClient: () => ({ creators: { get, command, open } }) },
+      },
       { provide: AssistantRepository, useValue: { isAccountActive } },
-      ...[
-        ConfigService,
-        CompetenciesCreatorService,
-        CompetenciesService,
-        AutomationCreatorService,
-        TenantDbRunnerService,
-      ].map((provide) => ({ provide, useValue: {} })),
+      {
+        provide: AutomationCreatorService,
+        useValue: { context: jest.fn().mockResolvedValue({ context, items: [] }) },
+      },
+      {
+        provide: TenantDbRunnerService,
+        useValue: {
+          transaction: (operation: () => unknown) => operation(),
+          transactionWithHandle: (operation: (tx: { execute: jest.Mock }) => unknown) =>
+            operation({ execute: jest.fn() }),
+        },
+      },
+      ...[ConfigService, CompetenciesCreatorService, CompetenciesService].map((provide) => ({
+        provide,
+        useValue: {},
+      })),
     ],
   }).compile();
   return {
     storedReferences,
+    open,
+    isApplied,
     service: module.get(LiveCreatorsService),
     permissions: module.get(PermissionsService),
     owned,
@@ -110,6 +131,49 @@ async function setup(context: unknown) {
 }
 
 describe("creator transcript handoff", () => {
+  it("returns an existing session on open replay without resubmitting its mutable person context", async () => {
+    const { service, get, open } = await setup({});
+    await service.open(
+      "automations",
+      { commandId: randomUUID(), brief: "Draft", language: SUPPORTED_LANGUAGES.EN },
+      actor,
+    );
+    expect(get).toHaveBeenCalledWith(sessionId, actor.userId);
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it("finishes opening after Core committed but the Luma session was never created", async () => {
+    const { service, get, open } = await setup({});
+    get.mockRejectedValueOnce({ isAxiosError: true, response: { status: 404 } });
+    await service.open(
+      "automations",
+      { commandId: randomUUID(), brief: "Draft", language: SUPPORTED_LANGUAGES.EN },
+      actor,
+    );
+    expect(open).toHaveBeenCalledWith(
+      expect.objectContaining({ sessionId, actorId: actor.userId, brief: "Draft" }),
+    );
+  });
+
+  it("keeps applied conversations readable and rejects later draft and file writes", async () => {
+    const { service, isApplied, command } = await setup({});
+    isApplied.mockResolvedValue(true);
+    expect((await service.get("automations", sessionId, actor)).applied).toBe(true);
+    await expect(
+      service.command("automations", sessionId, actor, {
+        commandId: randomUUID(),
+        expectedRevision: 1,
+        type: "edit",
+        items: [],
+      }),
+    ).rejects.toThrow("creator.applicationConflict");
+    const upload = jest.fn();
+    await expect(service.changeSources("automations", sessionId, actor, upload)).rejects.toThrow(
+      "creator.applicationConflict",
+    );
+    expect(command).not.toHaveBeenCalled();
+    expect(upload).not.toHaveBeenCalled();
+  });
   it("blocks an update to a competency outside the session baseline", () => {
     const item = { id: randomUUID(), kind: "competency" as const, baseRevision: 3, value: {} };
     expect(() => selectedItems([item], { expectedRevision: 1 }, [], "competencies")).toThrow(
@@ -212,8 +276,11 @@ describe("creator transcript handoff", () => {
     });
   });
   it("restores both authenticated speakers separately from creator turns on read and edit", async () => {
-    const { service, owned } = await setup({ history });
+    const { service, owned, get } = await setup({ history });
+    const snapshot = await get();
+    get.mockResolvedValue({ ...snapshot, turns: turns.map((turn) => ({ ...turn, kind: null })) });
     const result = await service.get("automations", sessionId, actor);
+    expect(result.turns[0]).not.toHaveProperty("kind");
     expect(owned).toHaveBeenCalledWith(sessionId, "automations", actor);
     expect(result).toMatchObject({ handoffHistory: history, turns });
     expect(
