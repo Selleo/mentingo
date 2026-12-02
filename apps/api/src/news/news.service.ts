@@ -13,13 +13,7 @@ import { match } from "ts-pattern";
 import { hasAnyPermission, hasPermission } from "src/common/permissions/permission.utils";
 import { annotateVideoAutoplayAndBlockIndexesInContent } from "src/common/utils/annotateVideoAutoplayAndBlockIndexesInContent";
 import { injectResourcesIntoContent } from "src/common/utils/injectResourcesIntoContent";
-import {
-  CreateNewsEvent,
-  DeleteNewsEvent,
-  NEWS_UPDATE_ACTIONS,
-  UpdateNewsEvent,
-  type NewsUpdateAction,
-} from "src/events";
+import { CreateNewsEvent, DeleteNewsEvent, NEWS_UPDATE_ACTIONS, UpdateNewsEvent } from "src/events";
 import { RESOURCE_CATEGORIES, RESOURCE_RELATIONSHIP_TYPES } from "src/file/file.constants";
 import { FileService } from "src/file/file.service";
 import { IMAGE_QUALITY } from "src/file/image-variants/image-variant.constants";
@@ -46,11 +40,13 @@ import {
 import { NewsRepository } from "./news.repository";
 
 import type {
+  CoverFiles,
   NewsCoverRecord,
   NewsPagination,
   NewsRecord,
   NewsUpdateValues,
   NewsVisibilityFilter,
+  PublishNewsUpdateInput,
   StoredNewsResource,
   UploadNewsFileInput,
 } from "./news.types";
@@ -66,8 +62,6 @@ import type { FilePreviewFormat, FilePreviewOptions } from "src/file/types/file-
 import type { ResourceMetadata } from "src/file/types/resource-metadata.type";
 
 const LOCALIZABLE_NEWS_FIELDS = ["title", "summary", "content"] as const;
-
-type CoverFiles = Partial<Record<SupportedLanguages, Express.Multer.File>>;
 
 @Injectable()
 export class NewsService {
@@ -85,7 +79,7 @@ export class NewsService {
   async createNews(createNewsBody: CreateNews, currentUser: CurrentUserType) {
     const { language } = createNewsBody;
 
-    return this.tenantDbRunnerService.transaction(async () => {
+    return this.tenantDbRunnerService.transactionWithHandle(async (transaction) => {
       const createdNews = await this.newsRepository.createNews({
         title: baseNewsTitle[language],
         language,
@@ -104,6 +98,7 @@ export class NewsService {
           createdNews: this.buildNewsActivitySnapshot(createdRecord, language),
           language,
         }),
+        transaction,
       );
 
       return createdNews;
@@ -117,38 +112,49 @@ export class NewsService {
     uploadedFiles: Express.Multer.File[] = [],
   ) {
     const { translations, ...sharedUpdate } = updateNewsBody;
-    const existingNews = await this.findManageableNews(newsId, currentUser);
     const coverFiles = this.mapCoverFiles(uploadedFiles);
 
-    this.validateBatchUpdate(existingNews, translations, coverFiles, sharedUpdate.status);
+    const updatedNews = await this.tenantDbRunnerService.transactionWithHandle(
+      async (transaction) => {
+        const existingNews = await this.lockManageableNews(newsId, currentUser);
 
-    const newsUpdateValues = this.buildBatchUpdateData(existingNews, translations, sharedUpdate);
-    const hasNewsChanges = !isEmpty(newsUpdateValues);
+        this.validateBatchUpdate(existingNews, translations, coverFiles, sharedUpdate.status);
 
-    if (!hasNewsChanges && isEmpty(coverFiles)) {
-      throw new BadRequestException("adminNewsView.toast.updateError");
-    }
+        const newsUpdateValues = this.buildBatchUpdateData(
+          existingNews,
+          translations,
+          sharedUpdate,
+        );
+        const hasNewsChanges = !isEmpty(newsUpdateValues);
 
-    const updatedNews = await this.tenantDbRunnerService.transaction(async () => {
-      if (hasNewsChanges) await this.newsRepository.updateNews(newsId, newsUpdateValues);
+        if (!hasNewsChanges && isEmpty(coverFiles)) {
+          throw new BadRequestException("adminNewsView.toast.updateError");
+        }
 
-      if (translations.some((translation) => translation.content !== undefined)) {
-        await this.resourceLibraryService.syncNewsAssetRelations(newsId);
-      }
+        if (hasNewsChanges) await this.newsRepository.updateNews(newsId, newsUpdateValues);
 
-      await this.searchIndexService.refreshNews(newsId);
-      await this.publishNewsUpdate({
-        previousNews: existingNews,
-        language: existingNews.baseLanguage,
-        action: NEWS_UPDATE_ACTIONS.UPDATE,
-        actor: currentUser,
-      });
+        if (translations.some((translation) => translation.content !== undefined)) {
+          await this.resourceLibraryService.syncNewsAssetRelations(newsId);
+        }
 
-      const newsTitle = await this.newsRepository.findNewsTitle(newsId, existingNews.baseLanguage);
-      if (!newsTitle) throw new BadRequestException("adminNewsView.toast.updateError");
+        await this.searchIndexService.refreshNews(newsId);
+        await this.publishNewsUpdate({
+          previousNews: existingNews,
+          language: existingNews.baseLanguage,
+          action: NEWS_UPDATE_ACTIONS.UPDATE,
+          actor: currentUser,
+          transaction,
+        });
 
-      return newsTitle;
-    });
+        const newsTitle = await this.newsRepository.findNewsTitle(
+          newsId,
+          existingNews.baseLanguage,
+        );
+        if (!newsTitle) throw new BadRequestException("adminNewsView.toast.updateError");
+
+        return newsTitle;
+      },
+    );
 
     await this.replaceCoverImages(newsId, coverFiles, currentUser);
 
@@ -233,17 +239,18 @@ export class NewsService {
     language: SupportedLanguages,
     currentUser: CurrentUserType,
   ) {
-    const existingNews = await this.findManageableNews(newsId, currentUser, language);
+    return this.tenantDbRunnerService.transactionWithHandle(async (transaction) => {
+      const existingNews = await this.lockManageableNews(newsId, currentUser, language);
 
-    if (existingNews.availableLocales.length <= 1)
-      throw new BadRequestException("adminNewsView.toast.minimumLanguageError");
+      if (existingNews.availableLocales.length <= 1)
+        throw new BadRequestException("adminNewsView.toast.minimumLanguageError");
 
-    if (existingNews.baseLanguage === language)
-      throw new BadRequestException("adminNewsView.toast.cannotRemoveBaseLanguage");
+      if (existingNews.baseLanguage === language)
+        throw new BadRequestException("adminNewsView.toast.cannotRemoveBaseLanguage");
 
-    const remainingLocales = existingNews.availableLocales.filter((locale) => locale !== language);
-
-    return this.tenantDbRunnerService.transaction(async () => {
+      const remainingLocales = existingNews.availableLocales.filter(
+        (locale) => locale !== language,
+      );
       const updatedNews = await this.newsRepository.removeNewsLanguage(
         newsId,
         language,
@@ -258,6 +265,7 @@ export class NewsService {
         language,
         action: NEWS_UPDATE_ACTIONS.REMOVE_LANGUAGE,
         actor: currentUser,
+        transaction,
       });
 
       return updatedNews;
@@ -265,9 +273,8 @@ export class NewsService {
   }
 
   async deleteNews(newsId: UUIDType, currentUser: CurrentUserType) {
-    const existingNews = await this.findManageableNews(newsId, currentUser);
-
-    return this.tenantDbRunnerService.transaction(async () => {
+    return this.tenantDbRunnerService.transactionWithHandle(async (transaction) => {
+      const existingNews = await this.lockManageableNews(newsId, currentUser);
       const archivedNews = await this.newsRepository.archiveNews(newsId);
 
       if (!archivedNews) throw new BadRequestException("adminNewsView.toast.deleteError");
@@ -285,6 +292,7 @@ export class NewsService {
           title:
             getLocalizedText(existingNews.title, existingNews.baseLanguage, false) ?? undefined,
         }),
+        transaction,
       );
 
       return archivedNews;
@@ -371,12 +379,13 @@ export class NewsService {
     currentUser: CurrentUserType,
   ) {
     const { language } = createNewsBody;
-    const existingNews = await this.findManageableNews(newsId, currentUser);
 
-    if (existingNews.availableLocales.includes(language))
-      throw new BadRequestException("adminNewsView.toast.languageAlreadyExists");
+    return this.tenantDbRunnerService.transactionWithHandle(async (transaction) => {
+      const existingNews = await this.lockManageableNews(newsId, currentUser);
 
-    return this.tenantDbRunnerService.transaction(async () => {
+      if (existingNews.availableLocales.includes(language))
+        throw new BadRequestException("adminNewsView.toast.languageAlreadyExists");
+
       const createdLanguage = await this.newsRepository.updateNewsLocales(
         newsId,
         [...existingNews.availableLocales, language],
@@ -392,6 +401,7 @@ export class NewsService {
         language,
         action: NEWS_UPDATE_ACTIONS.ADD_LANGUAGE,
         actor: currentUser,
+        transaction,
       });
 
       return createdLanguage;
@@ -521,9 +531,7 @@ export class NewsService {
       { requireLanguage: true },
     );
 
-    await this.fileService.archiveResources(existingCovers.map((cover) => cover.id));
-
-    return this.fileService.uploadResource({
+    const uploadedCover = await this.fileService.uploadResource({
       file,
       folder: this.getMonthlyFolderPath("covers"),
       resource: RESOURCE_CATEGORIES.NEWS,
@@ -535,6 +543,10 @@ export class NewsService {
       currentUser,
       options: { folderIncludesResource: true },
     });
+
+    await this.fileService.archiveResources(existingCovers.map((cover) => cover.id));
+
+    return uploadedCover;
   }
 
   private async getNewsResources(
@@ -711,12 +723,8 @@ export class NewsService {
     language,
     action,
     actor,
-  }: {
-    previousNews: NewsRecord;
-    language: SupportedLanguages;
-    action: NewsUpdateAction;
-    actor: CurrentUserType;
-  }) {
+    transaction,
+  }: PublishNewsUpdateInput) {
     const updatedNews = await this.findExistingNews(previousNews.id);
     const previousSnapshot = this.buildNewsActivitySnapshot(previousNews, language);
     const updatedSnapshot = this.buildNewsActivitySnapshot(updatedNews, language);
@@ -732,6 +740,7 @@ export class NewsService {
         language,
         action,
       }),
+      transaction,
     );
   }
 
@@ -789,6 +798,25 @@ export class NewsService {
   ) {
     const existingNews = await this.newsRepository.findNews(newsId);
 
+    return this.assertManageableNews(existingNews, currentUser, requiredLanguage);
+  }
+
+  /** Locks the news row until the surrounding transaction ends, so concurrent edits queue up. */
+  private async lockManageableNews(
+    newsId: UUIDType,
+    currentUser: CurrentUserType,
+    requiredLanguage?: SupportedLanguages,
+  ) {
+    const existingNews = await this.newsRepository.findNewsForUpdate(newsId);
+
+    return this.assertManageableNews(existingNews, currentUser, requiredLanguage);
+  }
+
+  private assertManageableNews(
+    existingNews: NewsRecord | undefined,
+    currentUser: CurrentUserType,
+    requiredLanguage?: SupportedLanguages,
+  ) {
     if (!existingNews || existingNews.archived || !this.canEditNews(existingNews, currentUser)) {
       throw new NotFoundException("adminNewsView.toast.notFoundError");
     }

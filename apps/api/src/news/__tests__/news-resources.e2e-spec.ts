@@ -219,6 +219,22 @@ describe("News resources (e2e)", () => {
       expect(response.body.message).toBe("adminNewsView.toast.invalidLanguageError");
     });
 
+    it("accepts an upload with an empty description, as upload grants send it", async () => {
+      const admin = await helpers.arrangeAdmin();
+      const publishedNews = await helpers.arrangeNews({ authorId: admin.id });
+
+      const response = await request(app.getHttpServer())
+        .post(`/api/news/${publishedNews.id}/upload`)
+        .set("Cookie", await cookieFor(admin, app))
+        .field("language", "en")
+        .field("title", "Guide")
+        .field("description", "")
+        .attach("file", PDF_FILE, { filename: "guide.pdf", contentType: "application/pdf" })
+        .expect(201);
+
+      expect(response.body.data.resourceId).toEqual(expect.any(String));
+    });
+
     it("rejects an upload with an unsupported visibility", async () => {
       const admin = await helpers.arrangeAdmin();
       const publishedNews = await helpers.arrangeNews({ authorId: admin.id });
@@ -336,6 +352,18 @@ describe("News resources (e2e)", () => {
       const activeCoverIds = await helpers.findActiveCoverIds(publishedNews.id);
       expect(activeCoverIds).toHaveLength(1);
       expect(activeCoverIds).not.toContain(previousCover.id);
+    });
+
+    it("keeps the previous cover when uploading the new one fails", async () => {
+      const admin = await helpers.arrangeAdmin();
+      const publishedNews = await helpers.arrangeNews({ authorId: admin.id });
+      const previousCover = await helpers.arrangeCover(publishedNews.id, "en");
+      s3ServiceMock.uploadFile.mockRejectedValue(new Error("Storage unavailable"));
+
+      const response = await uploadCover(publishedNews.id, await cookieFor(admin, app), "en");
+
+      expect(response.status).toBeGreaterThanOrEqual(400);
+      expect(await helpers.findActiveCoverIds(publishedNews.id)).toEqual([previousCover.id]);
     });
 
     it("accepts a cover for a language added in the same update", async () => {

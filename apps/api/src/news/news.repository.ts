@@ -77,6 +77,12 @@ export class NewsRepository {
     return record;
   }
 
+  async findNewsForUpdate(newsId: UUIDType): Promise<NewsRecord | undefined> {
+    const [record] = await this.db.select().from(news).where(eq(news.id, newsId)).for("update");
+
+    return record;
+  }
+
   async findNewsTitle(newsId: UUIDType, language: SupportedLanguages) {
     const [newsTitle] = await this.db
       .select({

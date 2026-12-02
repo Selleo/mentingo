@@ -180,6 +180,22 @@ describe("News activity and search indexing (e2e)", () => {
       ]);
     });
 
+    it("keeps every language when two are added at the same time", async () => {
+      const { cookie, existingNews } = await arrangeAdminWithNews();
+      const addLanguage = (language: string) =>
+        request(app.getHttpServer())
+          .post(`/api/news/${existingNews.id}`)
+          .set("Cookie", cookie)
+          .send({ language });
+
+      const responses = await Promise.all([addLanguage("pl"), addLanguage("de")]);
+
+      expect(responses.map(({ status }) => status)).toEqual([201, 201]);
+      expect((await helpers.findNews(existingNews.id))?.availableLocales).toEqual(
+        expect.arrayContaining(["en", "pl", "de"]),
+      );
+    });
+
     it("records a removed language and drops it from the search index", async () => {
       const { cookie, existingNews } = await arrangeAdminWithNews();
       await updateTranslations(existingNews.id, cookie, [
@@ -236,6 +252,20 @@ describe("News activity and search indexing (e2e)", () => {
         },
       });
       expect(await helpers.findSearchDocuments(existingNews.id)).toEqual([]);
+    });
+
+    it("records one deletion when the same news is deleted twice at the same time", async () => {
+      const { cookie, existingNews } = await arrangeAdminWithNews();
+      const deleteNews = () =>
+        request(app.getHttpServer()).delete(`/api/news/${existingNews.id}`).set("Cookie", cookie);
+
+      const responses = await Promise.all([deleteNews(), deleteNews()]);
+
+      expect(responses.map(({ status }) => status).sort()).toEqual([200, 404]);
+      const deleteEvents = (await helpers.findNewsOutboxEvents()).filter(
+        ({ eventType }) => eventType === DeleteNewsEvent.name,
+      );
+      expect(deleteEvents).toHaveLength(1);
     });
 
     it("answers not found and records nothing when the news is already deleted", async () => {

@@ -1,8 +1,9 @@
 import type { NEWS_ADJACENT_DIRECTIONS, NEWS_SORT_COLUMNS } from "./constants";
 import type { EditableResourceVisibility, NewsStatus, SupportedLanguages } from "@repo/shared";
 import type { InferInsertModel, InferSelectModel } from "drizzle-orm";
-import type { UUIDType } from "src/common";
+import type { DatabasePg, UUIDType } from "src/common";
 import type { CurrentUserType } from "src/common/types/current-user.type";
+import type { NewsUpdateAction } from "src/events";
 import type { LocalizedResourceForEntity } from "src/file/types/resource.types";
 import type { news, resources } from "src/storage/schema";
 
@@ -71,4 +72,14 @@ export type UploadNewsFileInput = {
   description: string;
   visibility: EditableResourceVisibility;
   currentUser: CurrentUserType;
+};
+
+export type CoverFiles = Partial<Record<SupportedLanguages, Express.Multer.File>>;
+
+export type PublishNewsUpdateInput = {
+  previousNews: NewsRecord;
+  language: SupportedLanguages;
+  action: NewsUpdateAction;
+  actor: CurrentUserType;
+  transaction: DatabasePg;
 };
