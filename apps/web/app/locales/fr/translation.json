@@ -392,6 +392,7 @@
   },
   "dashboardHome": {
     "title": "Votre tableau de bord",
+    "greeting": "Bonjour, {{name}}",
     "subtitle": "Les informations et actions d'apprentissage importantes à portée de main.",
     "customize": "Personnaliser le panneau",
     "edit": {

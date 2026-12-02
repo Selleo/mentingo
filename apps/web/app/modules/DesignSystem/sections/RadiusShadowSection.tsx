@@ -32,7 +32,7 @@ export const RadiusShadowSection = () => {
       <section className="flex flex-col gap-y-mds-24">
         <GroupHeader
           heading="Promienie"
-          description="Karty, zdjęcia i panele to rounded-mds-card. Część promieni rośnie od 1280 px."
+          description="Karty i kafle widżetów to rounded-mds-card (12 px na każdej szerokości). Część promieni rośnie od 1280 px."
         />
         <ul className="grid grid-cols-2 gap-mds-16 sm:grid-cols-3 xl:grid-cols-4">
           {RADIUS_NAMES.map((name, index) => {

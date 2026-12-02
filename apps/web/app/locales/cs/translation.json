@@ -392,6 +392,7 @@
   },
   "dashboardHome": {
     "title": "Váš dashboard",
+    "greeting": "Dobrý den, {{name}}",
     "subtitle": "Nejdůležitější informace a vzdělávací aktivity vždy po ruce.",
     "customize": "Přizpůsobit dashboard",
     "edit": {

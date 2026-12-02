@@ -35,7 +35,7 @@ export const DASHBOARD_WIDGET_REGISTRY: DashboardWidgetRegistry = {
     descriptionKey: "dashboardHome.widgets.training_completion.description",
     dataScope: DASHBOARD_WIDGET_DATA_SCOPES.OTHER_USERS,
     icon: TrendingUp,
-    iconClassName: "text-primary-700",
+    iconClassName: "text-mds-text-muted",
     component: WidgetAdminTrainingCompletion,
   },
   [DASHBOARD_WIDGET_TYPES.DEADLINE_RISKS]: {
@@ -43,7 +43,7 @@ export const DASHBOARD_WIDGET_REGISTRY: DashboardWidgetRegistry = {
     descriptionKey: "dashboardHome.widgets.deadline_risks.description",
     dataScope: DASHBOARD_WIDGET_DATA_SCOPES.OTHER_USERS,
     icon: CircleAlert,
-    iconClassName: "text-primary-700",
+    iconClassName: "text-mds-text-muted",
     component: WidgetAdminDeadlineRisks,
   },
   [DASHBOARD_WIDGET_TYPES.EVENT_CALENDAR]: {
@@ -51,7 +51,7 @@ export const DASHBOARD_WIDGET_REGISTRY: DashboardWidgetRegistry = {
     descriptionKey: "dashboardHome.widgets.event_calendar.description",
     dataScope: DASHBOARD_WIDGET_DATA_SCOPES.PERSONAL,
     icon: CalendarDays,
-    iconClassName: "text-primary-700",
+    iconClassName: "text-mds-text-muted",
     component: WidgetEventCalendar,
   },
   [DASHBOARD_WIDGET_TYPES.CONTINUE_LEARNING]: {
@@ -59,7 +59,7 @@ export const DASHBOARD_WIDGET_REGISTRY: DashboardWidgetRegistry = {
     descriptionKey: "dashboardHome.widgets.studentTiles.continueLearning.description",
     dataScope: DASHBOARD_WIDGET_DATA_SCOPES.PERSONAL,
     icon: BookOpen,
-    iconClassName: "text-primary-700",
+    iconClassName: "text-mds-text-muted",
     component: WidgetStudentContinueLearning,
   },
   [DASHBOARD_WIDGET_TYPES.REQUIRED_COURSES]: {
@@ -67,7 +67,7 @@ export const DASHBOARD_WIDGET_REGISTRY: DashboardWidgetRegistry = {
     descriptionKey: "dashboardHome.widgets.studentTiles.requiredCourse.description",
     dataScope: DASHBOARD_WIDGET_DATA_SCOPES.PERSONAL,
     icon: GraduationCap,
-    iconClassName: "text-primary-700",
+    iconClassName: "text-mds-text-muted",
     component: WidgetStudentRequiredCourse,
   },
   [DASHBOARD_WIDGET_TYPES.COURSE_COMPLETION]: {
@@ -75,7 +75,7 @@ export const DASHBOARD_WIDGET_REGISTRY: DashboardWidgetRegistry = {
     descriptionKey: "dashboardHome.widgets.studentTiles.courseCompletion.description",
     dataScope: DASHBOARD_WIDGET_DATA_SCOPES.PERSONAL,
     icon: ClipboardCheck,
-    iconClassName: "text-primary-700",
+    iconClassName: "text-mds-text-muted",
     component: WidgetStudentCourseCompletion,
   },
   [DASHBOARD_WIDGET_TYPES.CERTIFICATES]: {
@@ -83,7 +83,7 @@ export const DASHBOARD_WIDGET_REGISTRY: DashboardWidgetRegistry = {
     descriptionKey: "dashboardHome.widgets.studentTiles.certificates.description",
     dataScope: DASHBOARD_WIDGET_DATA_SCOPES.PERSONAL,
     icon: Award,
-    iconClassName: "text-primary-700",
+    iconClassName: "text-mds-text-muted",
     component: WidgetStudentCertificates,
   },
   [DASHBOARD_WIDGET_TYPES.AI_MENTOR_PRACTICE]: {
@@ -91,7 +91,7 @@ export const DASHBOARD_WIDGET_REGISTRY: DashboardWidgetRegistry = {
     descriptionKey: "dashboardHome.widgets.studentTiles.aiMentorPractice.description",
     dataScope: DASHBOARD_WIDGET_DATA_SCOPES.PERSONAL,
     icon: AiMentor,
-    iconClassName: "text-primary-700",
+    iconClassName: "text-mds-text-muted",
     component: WidgetStudentAiMentorPractice,
   },
   [DASHBOARD_WIDGET_TYPES.GAMIFICATION]: {
@@ -99,7 +99,7 @@ export const DASHBOARD_WIDGET_REGISTRY: DashboardWidgetRegistry = {
     descriptionKey: "dashboardHome.widgets.studentTiles.gamification.description",
     dataScope: DASHBOARD_WIDGET_DATA_SCOPES.PERSONAL,
     icon: Trophy,
-    iconClassName: "text-primary-700",
+    iconClassName: "text-mds-text-muted",
     component: WidgetStudentGamification,
   },
   [TODO_TASKS_WIDGET_ID]: {

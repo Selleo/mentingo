@@ -392,6 +392,7 @@
   },
   "dashboardHome": {
     "title": "Tu dashboard",
+    "greeting": "Buenos días, {{name}}",
     "subtitle": "La información y las acciones de aprendizaje más importantes siempre a mano.",
     "customize": "Personalizar panel",
     "edit": {

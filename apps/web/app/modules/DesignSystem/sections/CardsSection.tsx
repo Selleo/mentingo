@@ -26,7 +26,7 @@ export const CardsSection = () => (
     <section className="flex flex-col gap-y-mds-24">
       <GroupHeader
         heading="Card"
-        description="Ogólna karta z app/components/ui: nagłówek, treść i stopka. Tło --card, obramowanie --border, shadow-sm."
+        description="Ogólna karta z app/components/ui: nagłówek, treść i stopka. rounded-mds-card (12 px), tło --card, obramowanie --border, shadow-sm."
       />
       <ul className="grid grid-cols-1 gap-mds-16 lg:grid-cols-2">
         <ComponentExample
@@ -74,7 +74,7 @@ export const CardsSection = () => (
     <section className="flex flex-col gap-y-mds-24">
       <GroupHeader
         heading="Karta widżetu"
-        description="Kafle panelu głównego (DashboardWidgetCard): rounded-mds-card, obramowanie --mds-color-border, nagłówek z ikoną w kolorze organizacji."
+        description="Kafle panelu głównego (DashboardWidgetCard): rounded-mds-card (12 px), obramowanie --mds-color-border, nagłówek bez linii z szarą ikoną 20 px i pogrubionym tytułem 16 px, boki 20 px (px-5)."
       />
       <ul className="grid grid-cols-1 gap-mds-16 lg:grid-cols-2">
         <ComponentExample
@@ -87,7 +87,7 @@ export const CardsSection = () => (
           <div className="h-72 w-full max-w-sm">
             <DashboardWidgetCard>
               <DashboardWidgetHeader icon={BookOpen} title={WIDGET_EXAMPLE_TITLE} />
-              <DashboardWidgetContent className="flex flex-col justify-center gap-y-mds-8 p-mds-24">
+              <DashboardWidgetContent className="flex flex-col justify-center gap-y-mds-8 px-5 py-mds-24">
                 <span className="body-base-md text-mds-text">Bezpieczeństwo informacji</span>
                 <span className="body-sm text-mds-text-muted">Lekcja 4 z 12 · 35%</span>
               </DashboardWidgetContent>

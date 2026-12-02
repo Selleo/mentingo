@@ -392,6 +392,7 @@
   },
   "dashboardHome": {
     "title": "Jūsų skydelis",
+    "greeting": "Laba diena, {{name}}",
     "subtitle": "Svarbiausia mokymosi informacija ir veiksmai visada po ranka.",
     "customize": "Tinkinti skydelį",
     "edit": {

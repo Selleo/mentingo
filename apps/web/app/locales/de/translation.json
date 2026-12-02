@@ -392,6 +392,7 @@
   },
   "dashboardHome": {
     "title": "Ihr Dashboard",
+    "greeting": "Guten Tag, {{name}}",
     "subtitle": "Die wichtigsten Lerninformationen und Aktionen immer griffbereit.",
     "customize": "Dashboard anpassen",
     "edit": {

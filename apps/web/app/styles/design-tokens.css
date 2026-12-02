@@ -163,7 +163,7 @@
   --mds-radius-highlight: 8px; /* word highlight in a heading (Mobile; Laptop+ 12) */
   --mds-radius-field: 16px; /* inputs, textarea, select */
   --mds-radius-inner: 16px; /* elements inside a card (Mobile; Laptop+ 24) */
-  --mds-radius-card: 24px; /* MAIN: cards, photos, video (Mobile; Laptop+ 32) */
+  --mds-radius-card: 12px; /* MAIN: cards and dashboard widgets, same on every breakpoint */
   --mds-radius-section: 32px; /* corners of a whole section (Mobile; Tablet 48, Laptop+ 64) */
   --mds-radius-pill: 999px; /* tags, pills, buttons, decorative elements */
 
@@ -288,7 +288,6 @@
     --mds-grid-gutter: var(--mds-space-24);
     --mds-grid-margin: var(--mds-space-48);
     --mds-radius-section: 64px;
-    --mds-radius-card: 32px;
     --mds-radius-inner: 24px;
     --mds-radius-highlight: 12px;
   }

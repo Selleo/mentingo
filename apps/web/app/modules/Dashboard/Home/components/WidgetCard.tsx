@@ -76,12 +76,12 @@ export function DashboardWidgetIcon({
   return (
     <div
       className={cn(
-        "flex size-8 shrink-0 items-center justify-center text-primary-700",
+        "flex size-5 shrink-0 items-center justify-center text-mds-text-muted",
         iconContainerClassName,
       )}
     >
       <Icon
-        className={cn("size-[18px] text-primary-700", iconClassName)}
+        className={cn("size-5 text-mds-text-muted", iconClassName)}
         strokeWidth={1.8}
         aria-hidden="true"
       />
@@ -110,7 +110,7 @@ export function DashboardWidgetHeader({
     : undefined;
 
   return (
-    <header className="flex min-h-14 items-center gap-2 border-b border-mds-border px-mds-24 py-2.5">
+    <header className="flex min-h-14 items-center gap-2 px-5 py-2.5">
       {showIcon && (
         <DashboardWidgetIcon
           icon={icon}
@@ -120,7 +120,7 @@ export function DashboardWidgetHeader({
       )}
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-2">
-          <h2 className="body-sm-md min-w-0 truncate font-semibold text-mds-text">{title}</h2>
+          <h2 className="body-base min-w-0 truncate font-bold text-mds-text">{title}</h2>
           {titleBadge}
           {dataScope && scopeLabel && scopeTooltip && (
             <TooltipProvider delayDuration={0}>
@@ -193,7 +193,7 @@ export function DashboardWidgetFooter({ children, className }: DashboardWidgetFo
   return (
     <footer
       className={cn(
-        "details shrink-0 border-t border-mds-border px-mds-24 py-3 text-mds-text-body",
+        "details shrink-0 border-t border-mds-border px-5 py-3 text-mds-text-body",
         className,
       )}
     >
