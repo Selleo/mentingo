@@ -15,8 +15,6 @@ import {
 import { useNavigationStore } from "./stores/navigationStore";
 
 interface MobileNavigationFooterItemsProps {
-  userId?: string;
-  isSupportMode?: boolean;
   setIsMobileNavOpen: React.Dispatch<React.SetStateAction<boolean>>;
   hasConfigurationIssues?: boolean;
   onOpenHelp: (trigger: HTMLButtonElement) => void;
@@ -26,12 +24,10 @@ interface MobileNavigationFooterItemsProps {
 const ACCOUNT_SECTION_KEY = "Account";
 
 /**
- * The drawer's "Account" section (help, provider information, profile, settings and logout),
- * collapsible like the other sidebar sections. At 2xl these items live in the top bar.
+ * The drawer's "Account" section on phones (help, provider information, settings and logout),
+ * collapsible like the other sidebar sections. From md up these items live in the top bar.
  */
 export const MobileNavigationFooterItems = ({
-  userId,
-  isSupportMode,
   setIsMobileNavOpen,
   hasConfigurationIssues,
   onOpenHelp,
@@ -52,11 +48,11 @@ export const MobileNavigationFooterItems = ({
         : [...expandedMenus, ACCOUNT_SECTION_KEY],
     );
 
-  const itemClassName = cn("col-span-4 md:col-span-8 2xl:hidden", { hidden: !isExpanded });
+  const itemClassName = cn({ hidden: !isExpanded });
 
   return (
     <>
-      <li className="col-span-4 md:col-span-8 2xl:hidden">
+      <li>
         <button
           type="button"
           aria-expanded={isExpanded}
@@ -95,19 +91,6 @@ export const MobileNavigationFooterItems = ({
         }}
         setIsMobileNavOpen={setIsMobileNavOpen}
       />
-
-      {!isSupportMode && (
-        <NavigationMenuItem
-          // Phones reach the profile from the bottom tab bar.
-          className={cn(itemClassName, "max-md:hidden")}
-          item={{
-            label: t("navigationSideBar.profile"),
-            link: `/profile/${userId}`,
-            iconName: "User",
-          }}
-          setIsMobileNavOpen={setIsMobileNavOpen}
-        />
-      )}
 
       <NavigationMenuItem
         className={itemClassName}

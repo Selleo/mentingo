@@ -24,7 +24,6 @@ vi.mock("~/hooks/usePermissions", () => ({
     hasAccess: required.includes(PERMISSIONS.ACTIVITY_LOG_READ) && state.canReadActivityLogs,
   }),
 }));
-vi.mock("~/modules/Notifications/components", () => ({ NotificationsNavigationItem: () => null }));
 vi.mock("../UserProfile/UserAvatar", () => ({ UserAvatar: () => null }));
 
 const renderWithRouter = (children: React.ReactNode) =>
@@ -36,8 +35,7 @@ const renderWithRouter = (children: React.ReactNode) =>
 
 const renderAccountMenu = () => renderWithRouter(<AccountMenu />);
 
-const renderFooter = () =>
-  renderWithRouter(<NavigationFooter setIsMobileNavOpen={vi.fn()} showNavigationLabels />);
+const renderFooter = () => renderWithRouter(<NavigationFooter setIsMobileNavOpen={vi.fn()} />);
 
 describe("Account menu and mobile account items", () => {
   beforeEach(() => {

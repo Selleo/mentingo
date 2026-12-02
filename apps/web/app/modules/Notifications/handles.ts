@@ -1,6 +1,5 @@
 export const NOTIFICATIONS_HANDLES = {
   TRIGGER: "notifications-trigger",
-  MOBILE_TRIGGER: "notifications-mobile-trigger",
   PAGE: "notifications-page",
   UNSUBSCRIBE_PAGE: "notifications-unsubscribe-page",
   UNSUBSCRIBE_MESSAGE: "notifications-unsubscribe-message",

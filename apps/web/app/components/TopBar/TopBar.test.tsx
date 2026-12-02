@@ -10,9 +10,12 @@ import { useNavigationStore } from "../Navigation/stores/navigationStore";
 import { useBreadcrumbsStore } from "./breadcrumbsStore";
 import { TopBar } from "./TopBar";
 
-const media = vi.hoisted(() => ({ isDesktop: true }));
+const media = vi.hoisted(() => ({ isDesktop: true, isTabletOrWider: true }));
 
-vi.mock("~/hooks/useMediaQuery", () => ({ useMediaQuery: () => media.isDesktop }));
+vi.mock("~/hooks/useMediaQuery", () => ({
+  useMediaQuery: (query: string) =>
+    query.includes("1440px") ? media.isDesktop : media.isTabletOrWider,
+}));
 vi.mock("~/hooks/usePermissions", () => ({ usePermissions: () => ({ hasAccess: false }) }));
 vi.mock("~/components/Navigation/useHasConfigurationIssues", () => ({
   useHasConfigurationIssues: () => false,
@@ -36,6 +39,7 @@ const renderTopBar = () =>
 describe("TopBar", () => {
   afterEach(() => {
     media.isDesktop = true;
+    media.isTabletOrWider = true;
     useNavigationStore.setState({ isMobileNavOpen: false });
     useBreadcrumbsStore.setState({ breadcrumbs: [] });
     document.title = "";
@@ -82,6 +86,7 @@ describe("TopBar", () => {
   it("is the only header below the 2xl breakpoint: it opens the menu drawer", async () => {
     const user = userEvent.setup();
     media.isDesktop = false;
+    media.isTabletOrWider = false;
     renderTopBar();
 
     const menuButton = screen.getByRole("button", { name: "Menu" });
@@ -92,5 +97,13 @@ describe("TopBar", () => {
     await user.click(menuButton);
 
     expect(useNavigationStore.getState().isMobileNavOpen).toBe(true);
+  });
+
+  it("keeps help and the account menu next to the menu button on tablets", () => {
+    media.isDesktop = false;
+    renderTopBar();
+
+    expect(screen.getByRole("button", { name: "Menu" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Help" })).toBeInTheDocument();
   });
 });

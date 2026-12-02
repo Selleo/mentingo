@@ -8,6 +8,7 @@ import { useHasConfigurationIssues } from "~/components/Navigation/useHasConfigu
 import { useDocumentTitle } from "~/hooks/useDocumentTitle";
 import { useMediaQuery } from "~/hooks/useMediaQuery";
 import { usePermissions } from "~/hooks/usePermissions";
+import { cn } from "~/lib/utils";
 import { NotificationsBell } from "~/modules/Notifications/components";
 import { HelpdeskLauncher } from "~/modules/SelfOnboarding/SelfOnboardingLauncher";
 import { getPageNameFromTitle } from "~/utils/setPageTitle";
@@ -18,9 +19,12 @@ import { TopBarBreadcrumbs } from "./TopBarBreadcrumbs";
 
 import type { TopBarBreadcrumb } from "./TopBar.types";
 
-// Matches the sidebar breakpoint: below it the bar is the app's only header, with the menu
-// toggle and search; help, notifications and the account items live in the menu drawer.
+// Matches the sidebar breakpoint: below it the bar is the app's only header and holds the menu
+// toggle; the search shrinks to a button.
 const DESKTOP_MEDIA_QUERY = "(min-width: 1440px)";
+// Phones (below md) reach alerts and the account from the bottom tab bar and help from the drawer,
+// so the bar keeps help, notifications and the account menu only from md up.
+const TABLET_MEDIA_QUERY = "(min-width: 768px)";
 
 /**
  * Sticky bar at the top of every logged-in page: breadcrumbs on the left; search, the help menu,
@@ -29,6 +33,7 @@ const DESKTOP_MEDIA_QUERY = "(min-width: 1440px)";
  */
 export function TopBar() {
   const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY);
+  const isTabletOrWider = useMediaQuery(TABLET_MEDIA_QUERY);
 
   const pageBreadcrumbs = useBreadcrumbsStore((state) => state.breadcrumbs);
   const documentTitle = useDocumentTitle();
@@ -58,27 +63,27 @@ export function TopBar() {
         <TopBarBreadcrumbs breadcrumbs={breadcrumbs} />
       </div>
 
-      {!isDesktop && <NavigationGlobalSearchWrapper containerClassName="shrink-0" />}
+      <div className="flex shrink-0 items-center gap-mds-8">
+        <NavigationGlobalSearchWrapper containerClassName={cn("shrink-0", { "w-80": isDesktop })} />
 
-      {isDesktop && (
-        <div className="flex shrink-0 items-center gap-mds-8">
-          <NavigationGlobalSearchWrapper containerClassName="w-80" />
+        {isTabletOrWider && (
+          <>
+            <HelpMenu isHelpdeskOpen={isHelpdeskOpen} onOpenHelpdesk={openHelpdesk} />
 
-          <HelpMenu isHelpdeskOpen={isHelpdeskOpen} onOpenHelpdesk={openHelpdesk} />
+            {canViewAnnouncements && <NotificationsBell />}
 
-          {canViewAnnouncements && <NotificationsBell />}
+            <AccountMenu hasConfigurationIssues={hasConfigurationIssues} />
 
-          <AccountMenu hasConfigurationIssues={hasConfigurationIssues} />
-
-          <HelpdeskLauncher
-            open={isHelpdeskOpen}
-            onOpenChange={setIsHelpdeskOpen}
-            onRestoreFocus={() => helpdeskReturnFocusRef.current?.focus()}
-            // The mobile footer closes its menu here; on desktop there is nothing else to close.
-            onAskAssistant={() => undefined}
-          />
-        </div>
-      )}
+            <HelpdeskLauncher
+              open={isHelpdeskOpen}
+              onOpenChange={setIsHelpdeskOpen}
+              onRestoreFocus={() => helpdeskReturnFocusRef.current?.focus()}
+              // The drawer closes its menu here; next to the top bar there is nothing to close.
+              onAskAssistant={() => undefined}
+            />
+          </>
+        )}
+      </div>
     </header>
   );
 }

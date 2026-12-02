@@ -1,9 +1,5 @@
-import { PERMISSIONS } from "@repo/shared";
 import { type Dispatch, type SetStateAction, useRef, useState } from "react";
 
-import { useCurrentUser } from "~/api/queries";
-import { usePermissions } from "~/hooks/usePermissions";
-import { NotificationsNavigationItem } from "~/modules/Notifications/components";
 import { HelpdeskLauncher } from "~/modules/SelfOnboarding/SelfOnboardingLauncher";
 
 import { MobileNavigationFooterItems } from "./MobileNavigationFooterItems";
@@ -11,42 +7,24 @@ import { MobileNavigationFooterItems } from "./MobileNavigationFooterItems";
 type NavigationFooterProps = {
   setIsMobileNavOpen: Dispatch<SetStateAction<boolean>>;
   hasConfigurationIssues?: boolean;
-  showNavigationLabels: boolean;
 };
 
 /**
- * Account and help items of the mobile menu. At 2xl notifications, help and the account menu
- * live in the top bar (TopBar), so nothing here is shown on desktop.
+ * The drawer's Account section on phones. From md up help, notifications and the account menu
+ * live in the top bar (TopBar), so nothing here is shown there.
  */
 export function NavigationFooter({
   setIsMobileNavOpen,
   hasConfigurationIssues,
-  showNavigationLabels,
 }: NavigationFooterProps) {
   const [isHelpdeskOpen, setIsHelpdeskOpen] = useState(false);
   const helpdeskReturnFocusRef = useRef<HTMLButtonElement | null>(null);
 
-  const { data: user } = useCurrentUser();
-  const { hasAccess: canViewAnnouncements } = usePermissions({
-    required: [PERMISSIONS.ANNOUNCEMENT_READ],
-  });
-
   return (
     <>
-      <menu className="grid w-full grid-cols-4 gap-x-mds-8 gap-y-mds-4 md:grid-cols-8 2xl:hidden">
-        {canViewAnnouncements && (
-          <NotificationsNavigationItem
-            // Phones reach notifications from the bottom tab bar (Alerts).
-            className="col-span-4 max-md:hidden md:col-span-8"
-            showLabel={showNavigationLabels}
-            onMobileNavigate={() => setIsMobileNavOpen(false)}
-          />
-        )}
-
+      <menu className="flex w-full flex-col gap-y-mds-4 md:hidden">
         <MobileNavigationFooterItems
           setIsMobileNavOpen={setIsMobileNavOpen}
-          userId={user?.id}
-          isSupportMode={Boolean(user?.isSupportMode)}
           hasConfigurationIssues={hasConfigurationIssues}
           onOpenHelp={(trigger) => {
             helpdeskReturnFocusRef.current = trigger;

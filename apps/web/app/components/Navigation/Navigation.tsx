@@ -227,7 +227,6 @@ export function Navigation({ menuItems }: DashboardNavigationProps) {
             <NavigationFooter
               setIsMobileNavOpen={setIsMobileNavOpen}
               hasConfigurationIssues={hasConfigurationIssues}
-              showNavigationLabels={showNavigationLabels}
             />
           </div>
         </nav>
