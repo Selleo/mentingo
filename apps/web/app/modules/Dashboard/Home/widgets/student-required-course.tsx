@@ -49,7 +49,7 @@ export function WidgetStudentRequiredCourse({
         iconClassName={metadata.iconClassName}
         iconContainerClassName={metadata.iconContainerClassName}
       />
-      <DashboardWidgetContent className={isCompact ? "p-2" : "p-3"}>
+      <DashboardWidgetContent className={isCompact ? "px-2 pb-2" : "px-3 pb-3"}>
         {isLoading || isError ? (
           <DashboardWidgetQueryState
             isLoading={isLoading}
@@ -74,8 +74,8 @@ export function WidgetStudentRequiredCourse({
                 to={`/course/${course.slug}`}
                 data-testid={DASHBOARD_STUDENT_HANDLES.requiredCourse(course.courseId)}
                 className={cn(
-                  "group flex items-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2",
-                  isCompact ? "min-h-0 gap-2 p-2" : "min-h-24 gap-3 p-3",
+                  "group flex items-center rounded-mds-card border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2",
+                  isCompact ? "min-h-0 gap-2 py-1 pl-1 pr-2" : "min-h-24 gap-3 py-2 pl-2 pr-3",
                   {
                     "border-error-100 bg-error-50 hover:border-error-300":
                       course.urgency === STUDENT_COURSE_URGENCY.OVERDUE,
@@ -91,8 +91,8 @@ export function WidgetStudentRequiredCourse({
                   src={course.thumbnailUrl || DefaultPhotoCourse}
                   alt=""
                   className={cn(
-                    "shrink-0 rounded-md object-cover",
-                    isCompact ? "h-10 w-12" : "h-14 w-20",
+                    "shrink-0 rounded-mds-control object-cover",
+                    isCompact ? "h-12 w-16" : "h-16 w-24",
                   )}
                   onError={(event) => {
                     event.currentTarget.src = DefaultPhotoCourse;
@@ -101,16 +101,19 @@ export function WidgetStudentRequiredCourse({
                 <div className="min-w-0 flex-1">
                   <span
                     data-testid={DASHBOARD_STUDENT_HANDLES.requiredCourseUrgency(course.urgency)}
-                    className={cn("details font-medium text-neutral-800", {
-                      "text-error-700": course.urgency === STUDENT_COURSE_URGENCY.OVERDUE,
-                      "text-warning-700": course.urgency === STUDENT_COURSE_URGENCY.DUE_SOON,
-                    })}
+                    className={cn(
+                      "block truncate text-[10px] font-semibold uppercase leading-4 tracking-wide text-neutral-800",
+                      {
+                        "text-error-700": course.urgency === STUDENT_COURSE_URGENCY.OVERDUE,
+                        "text-warning-700": course.urgency === STUDENT_COURSE_URGENCY.DUE_SOON,
+                      },
+                    )}
                   >
                     {t(`dashboardHome.widgets.studentTiles.requiredCourse.${course.urgency}`)}
                   </span>
                   <h3
                     className={cn(
-                      "body-sm-md mt-0.5 text-neutral-950",
+                      "body-sm-md mt-0.5 leading-tight text-neutral-950",
                       isCompact ? "line-clamp-1" : "line-clamp-2",
                     )}
                   >

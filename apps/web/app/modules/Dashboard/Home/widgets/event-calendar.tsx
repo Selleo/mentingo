@@ -4,7 +4,15 @@ import {
   DASHBOARD_CALENDAR_VIEWS,
   DASHBOARD_WIDGET_TYPES,
 } from "@repo/shared";
-import { endOfMonth, endOfWeek, format, isSameDay, startOfMonth, startOfWeek } from "date-fns";
+import {
+  endOfMonth,
+  endOfWeek,
+  format,
+  isSameDay,
+  startOfDay,
+  startOfMonth,
+  startOfWeek,
+} from "date-fns";
 import { SquareArrowRightEnter } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -22,6 +30,7 @@ import {
   DASHBOARD_WIDGET_HANDLES,
 } from "../../../../../e2e/data/dashboard/handles";
 import { DashboardWidgetQueryState } from "../components/DashboardWidgetQueryState";
+import { useScrollFade } from "../components/useScrollFade";
 import {
   DashboardWidgetCard,
   DashboardWidgetContent,
@@ -64,14 +73,14 @@ function CalendarEventList({
             type="button"
             onClick={() => openDialog(event.id)}
             className={cn(
-              "w-full rounded-lg border border-neutral-100 p-3 text-left transition-colors hover:border-primary-200 hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2",
+              "w-full rounded-mds-card border border-neutral-100 px-3 py-2 text-left transition-colors hover:border-primary-200 hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2",
               highlighted && "bg-primary-50",
-              showDateIcon && "flex items-start gap-3",
+              showDateIcon && "flex items-center gap-3",
             )}
           >
             {showDateIcon && (
               <span
-                className="flex size-11 shrink-0 flex-col overflow-hidden rounded-lg border border-primary-200 bg-white text-center shadow-sm"
+                className="flex size-11 shrink-0 flex-col overflow-hidden rounded-mds-control border border-primary-200 bg-white text-center shadow-sm"
                 aria-hidden="true"
               >
                 <span className="bg-primary-700 px-1 py-0.5 text-[9px] font-semibold uppercase leading-3 tracking-wide text-white">
@@ -89,7 +98,7 @@ function CalendarEventList({
                 </span>
               )}
               <span
-                className={cn("body-sm-md block text-neutral-950", {
+                className={cn("body-sm-md block leading-tight text-neutral-950", {
                   "mt-0.5 line-clamp-2": showDateIcon,
                   "line-clamp-1": !showDateIcon,
                 })}
@@ -157,8 +166,18 @@ export function WidgetEventCalendar() {
   });
 
   const selectedEvents = events.filter((event) => isSameDay(new Date(event.startsAt), selectedDay));
-  const eventDays = useMemo(() => events.map((event) => new Date(event.startsAt)), [events]);
+  // Event days from today on get the primary dot; earlier days get the muted one.
+  const { upcomingEventDays, pastEventDays } = useMemo(() => {
+    const today = startOfDay(new Date());
+    const eventDates = events.map((event) => new Date(event.startsAt));
+
+    return {
+      upcomingEventDays: eventDates.filter((eventDate) => eventDate >= today),
+      pastEventDays: eventDates.filter((eventDate) => eventDate < today),
+    };
+  }, [events]);
   const metadata = DASHBOARD_WIDGET_REGISTRY[DASHBOARD_WIDGET_TYPES.EVENT_CALENDAR];
+  const eventListScrollFade = useScrollFade();
 
   function openEventDialog(eventId: string) {
     setSelectedEvent(eventId);
@@ -218,10 +237,10 @@ export function WidgetEventCalendar() {
                 fixedWeeks
                 weekStartsOn={1}
                 locale={getDateLocale(i18n.language)}
-                modifiers={{ hasEvents: eventDays }}
+                modifiers={{ upcomingEvent: upcomingEventDays, pastEvent: pastEventDays }}
                 modifiersClassNames={{
-                  hasEvents:
-                    "bg-primary-50 hover:bg-primary-100 aria-selected:bg-primary-700 aria-selected:!text-white aria-selected:hover:bg-primary-600",
+                  upcomingEvent: "after:bg-primary-700 aria-selected:after:bg-mds-text-inverse",
+                  pastEvent: "after:bg-mds-text-muted aria-selected:after:bg-mds-text-inverse",
                 }}
                 labels={{
                   labelPrevious: () => t("dashboardHome.widgets.event_calendar.previousMonth"),
@@ -245,14 +264,20 @@ export function WidgetEventCalendar() {
                   tbody: "grid min-h-0 flex-1 grid-rows-6",
                   row: "flex min-h-0 w-full",
                   cell: "flex min-h-0 flex-1 items-center justify-center p-0 text-center text-xs",
-                  day: "size-9 rounded-full p-0 text-xs",
+                  day: "relative size-9 rounded-full p-0 text-xs hover:bg-mds-bg-subtle aria-selected:hover:bg-primary-600 after:absolute after:bottom-1.5 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:content-['']",
                 }}
               />
               <Separator orientation="vertical" className="h-full" />
-              <div className="min-h-0 min-w-0 self-stretch overflow-y-auto p-2">
+              <div
+                ref={eventListScrollFade.ref}
+                className={cn(
+                  "min-h-0 min-w-0 self-stretch overflow-y-auto px-2 pb-2",
+                  eventListScrollFade.className,
+                )}
+              >
                 {selectedEvents.length > 0 && (
                   <section className="mb-4">
-                    <h3 className="body-sm-md mb-2 flex h-8 items-center pl-3 text-neutral-950">
+                    <h3 className="mb-2 pl-3 font-mds-display text-xs font-semibold uppercase tracking-[var(--mds-text-label-tracking)] text-mds-text-subtle">
                       {t("dashboardHome.widgets.event_calendar.selectedDay")}
                     </h3>
                     <CalendarEventList
@@ -264,7 +289,7 @@ export function WidgetEventCalendar() {
                   </section>
                 )}
                 <section>
-                  <h3 className="body-sm-md mb-2 flex h-8 items-center pl-3 text-neutral-950">
+                  <h3 className="mb-2 pl-3 font-mds-display text-xs font-semibold uppercase tracking-[var(--mds-text-label-tracking)] text-mds-text-subtle">
                     {t("dashboardHome.widgets.event_calendar.upcoming")}
                   </h3>
                   {isUpcomingEventsError ? (

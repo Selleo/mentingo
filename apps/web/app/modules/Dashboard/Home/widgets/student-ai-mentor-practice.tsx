@@ -45,6 +45,7 @@ import { VoiceTextComposer } from "~/modules/Voice/components/VoiceTextComposer"
 
 import { AI_MENTOR_PRACTICE_HANDLES } from "../../../../../e2e/data/ai-mentor-practice/handles";
 import { DashboardWidgetQueryState } from "../components/DashboardWidgetQueryState";
+import { useScrollFade } from "../components/useScrollFade";
 import {
   DashboardWidgetCard,
   DashboardWidgetContent,
@@ -227,6 +228,7 @@ export function WidgetStudentAiMentorPractice({
 }) {
   const { t } = useTranslation();
   const shouldReduceMotion = useReducedMotion();
+  const introScrollFade = useScrollFade();
   const language = useLanguageStore((state) => state.language);
   const { data, isLoading, isError, refetch } = useAiMentorPracticeToday();
   const { data: lumaConfigured } = useLumaConfigured();
@@ -398,7 +400,13 @@ export function WidgetStudentAiMentorPractice({
             onRetry={() => void refetch()}
           />
         ) : !data ? (
-          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 sm:gap-4 sm:p-4">
+          <div
+            ref={introScrollFade.ref}
+            className={cn(
+              "flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 pb-3 sm:gap-4 sm:px-4 sm:pb-4",
+              introScrollFade.className,
+            )}
+          >
             <div className="max-w-2xl shrink-0">
               <p className="body-base-md text-neutral-950">
                 {t("dashboardHome.widgets.studentTiles.aiMentorPractice.emptyPrompt")}

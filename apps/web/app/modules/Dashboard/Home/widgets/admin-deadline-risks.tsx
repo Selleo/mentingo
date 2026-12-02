@@ -66,6 +66,7 @@ import {
   DASHBOARD_WIDGET_HANDLES,
 } from "../../../../../e2e/data/dashboard/handles";
 import { DashboardWidgetQueryState } from "../components/DashboardWidgetQueryState";
+import { useScrollFade } from "../components/useScrollFade";
 import {
   DashboardWidgetCard,
   DashboardWidgetContent,
@@ -161,8 +162,10 @@ export function WidgetAdminDeadlineRisks() {
     createInitialDeadlineRiskDialogState,
   );
   const debouncedGroupSearch = useDebounce(dialogState.search.trim(), 300);
-  const coursesScrollRef = useRef<HTMLDivElement>(null);
-  const groupsScrollRef = useRef<HTMLDivElement>(null);
+  const coursesScrollRef = useRef<HTMLDivElement | null>(null);
+  const groupsScrollRef = useRef<HTMLDivElement | null>(null);
+  const coursesScrollFade = useScrollFade(coursesScrollRef);
+  const groupsScrollFade = useScrollFade(groupsScrollRef);
   const metadata = DASHBOARD_WIDGET_REGISTRY[DASHBOARD_WIDGET_TYPES.DEADLINE_RISKS];
   const activeGroupSort = dialogState.sorting[0];
   const groupSortBy =
@@ -365,10 +368,13 @@ export function WidgetAdminDeadlineRisks() {
             </p>
           ) : (
             <div
-              ref={coursesScrollRef}
+              ref={coursesScrollFade.ref}
               data-testid={DASHBOARD_DEADLINE_RISK_HANDLES.COURSE_LIST}
               onScroll={handleCoursesScroll}
-              className="h-full min-h-0 overflow-y-auto p-3"
+              className={cn(
+                "h-full min-h-0 overflow-y-auto px-3 pb-3",
+                coursesScrollFade.className,
+              )}
             >
               <div className="space-y-2">
                 {courses.map((course) => (
@@ -382,13 +388,13 @@ export function WidgetAdminDeadlineRisks() {
                         courseId: course.id,
                       })
                     }
-                    className="flex w-full items-center gap-3 rounded-lg border border-neutral-200 bg-white p-3 text-left transition-colors hover:border-primary-200 hover:bg-primary-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300 focus-visible:ring-offset-2"
+                    className="flex w-full items-center gap-3 rounded-mds-card border border-neutral-200 bg-white py-2 pl-2 pr-3 text-left transition-colors hover:border-primary-200 hover:bg-primary-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300 focus-visible:ring-offset-2"
                     aria-label={`${course.title}, ${t(`dashboardHome.widgets.deadline_risks.${course.urgency}`)}`}
                   >
                     <img
                       src={course.thumbnailUrl || DefaultPhotoCourse}
                       alt=""
-                      className="h-10 w-16 shrink-0 rounded-md object-cover"
+                      className="h-12 w-20 shrink-0 rounded-mds-control object-cover"
                       onError={(event) => {
                         event.currentTarget.src = DefaultPhotoCourse;
                       }}
@@ -488,10 +494,10 @@ export function WidgetAdminDeadlineRisks() {
             </Select>
           </div>
           <div
-            ref={groupsScrollRef}
+            ref={groupsScrollFade.ref}
             data-testid={DASHBOARD_DEADLINE_RISK_HANDLES.GROUP_LIST}
             onScroll={handleGroupsScroll}
-            className="min-h-0 flex-1 overflow-y-auto px-5 py-4"
+            className={cn("min-h-0 flex-1 overflow-y-auto px-5 py-4", groupsScrollFade.className)}
           >
             {groupsQuery.isError ? (
               <DashboardWidgetQueryState
@@ -506,7 +512,7 @@ export function WidgetAdminDeadlineRisks() {
                     {t("dashboardHome.widgets.deadline_risks.groupsEmpty")}
                   </p>
                 ) : (
-                  <div className="overflow-hidden rounded-lg border border-neutral-200">
+                  <div className="overflow-hidden rounded-mds-card border border-neutral-200">
                     <Table>
                       <TableHeader>
                         {groupsTable.getHeaderGroups().map((headerGroup) => (

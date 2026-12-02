@@ -17,6 +17,8 @@ import {
   type DashboardWidgetIconComponent,
 } from "../types";
 
+import { useScrollFade } from "./useScrollFade";
+
 import type { ReactNode } from "react";
 
 type WidgetCardProps = {
@@ -180,9 +182,16 @@ export function DashboardWidgetHeader({
 }
 
 export function DashboardWidgetContent({ children, className }: DashboardWidgetCardProps) {
+  const scrollFade = useScrollFade();
+
   return (
     <div
-      className={cn("body-sm min-h-0 w-full flex-1 overflow-y-auto text-neutral-800", className)}
+      ref={scrollFade.ref}
+      className={cn(
+        "body-sm min-h-0 w-full flex-1 overflow-y-auto text-neutral-800",
+        scrollFade.className,
+        className,
+      )}
     >
       {children}
     </div>
