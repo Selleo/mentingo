@@ -179,6 +179,19 @@ export class TenantsRepository {
     return tenant ?? null;
   }
 
+  async findAccessEnd(id: string) {
+    const [tenant] = await this.dbBase
+      .select({
+        accessEndsAt: tenants.accessEndsAt,
+        accessEndedPageUrl: tenants.accessEndedPageUrl,
+      })
+      .from(tenants)
+      .where(eq(tenants.id, id))
+      .limit(1);
+
+    return tenant ?? null;
+  }
+
   /** Users that count towards the tenant's user limit. */
   async countActiveUsers(tenantId: string): Promise<number> {
     const [{ activeUsersCount }] = await this.dbBase
@@ -207,6 +220,7 @@ export class TenantsRepository {
         host: input.host,
         status: input.status,
         accessEndsAt: input.accessEndsAt,
+        accessEndedPageUrl: input.accessEndedPageUrl,
         maxUsers: input.maxUsers,
         maxUsersOverflowPercentage: input.maxUsersOverflowPercentage,
       })

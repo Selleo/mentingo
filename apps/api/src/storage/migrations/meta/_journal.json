@@ -1884,6 +1884,13 @@
       "when": 1796042023532,
       "tag": "0268_add_quiz_answer_feedback",
       "breakpoints": true
+    },
+    {
+      "idx": 269,
+      "version": "7",
+      "when": 1796119372061,
+      "tag": "0269_add_tenant_access_ended_page_url",
+      "breakpoints": true
     }
   ]
 }
