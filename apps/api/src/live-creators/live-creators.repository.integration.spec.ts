@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 
 import { SUPPORTED_LANGUAGES } from "@repo/shared";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -34,14 +36,34 @@ const databaseUrl = process.env.CREATOR_INTEGRATION_DATABASE_URL;
       const [row] = await client`SELECT jsonb_typeof(baseline->'projectedItems') AS kind
         FROM pg_temp.live_creator_sessions WHERE id = ${session.id}`;
       expect(row.kind).toBe("array");
+      const legacyItems = [{ id: randomUUID(), kind: "step", value: { label: "Welcome" } }];
       await client`UPDATE pg_temp.live_creator_sessions
-        SET baseline = jsonb_set(baseline, '{projectedItems}', to_jsonb('[]'::text))`;
+        SET baseline = jsonb_set(baseline, '{projectedItems}', to_jsonb(${JSON.stringify(legacyItems)}::text))
+        WHERE id = ${session.id}`;
+      const untouched = [
+        {},
+        { projectedItems: [] },
+        { projectedItems: "invalid JSON" },
+        { projectedItems: "{}" },
+      ];
+      for (const fields of untouched) {
+        await repository.open("automations", { ...input, commandId: randomUUID() }, actor, {
+          ...baseline,
+          ...fields,
+        });
+      }
+      const migration = await readFile(
+        join(__dirname, "../storage/migrations/0272_repair_creator_session_projected_items.sql"),
+        "utf8",
+      );
+      expect((await client.unsafe(migration)).count).toBe(1);
+      expect((await client.unsafe(migration)).count).toBe(0);
       expect(
         (await repository.owned(session.id, "automations", actor)).baseline.projectedItems,
-      ).toEqual([]);
+      ).toEqual(legacyItems);
       expect(
         (await repository.open("automations", input, actor, baseline)).baseline.projectedItems,
-      ).toEqual([]);
+      ).toEqual(legacyItems);
     } finally {
       await client.end();
     }

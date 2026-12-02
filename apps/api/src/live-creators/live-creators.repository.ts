@@ -1,10 +1,4 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from "@nestjs/common";
+import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { and, desc, eq, or, sql } from "drizzle-orm";
 
 import { DatabasePg } from "src/common";
@@ -14,18 +8,6 @@ import { liveCreatorReceipts, liveCreatorSessions } from "src/storage/schema";
 
 import type { CreatorDomain, CreatorItem, CreatorOpen } from "./live-creators.schema";
 import type { CurrentUserType } from "src/common/types/current-user.type";
-
-// Older rows can contain the serialized array as a JSON string inside the JSONB baseline.
-function restoreProjection(baseline: Record<string, unknown>): Record<string, unknown> {
-  if (typeof baseline.projectedItems !== "string") return baseline;
-  try {
-    const projectedItems: unknown = JSON.parse(baseline.projectedItems);
-    if (Array.isArray(projectedItems)) return { ...baseline, projectedItems };
-  } catch {
-    // Invalid persisted data must still fail validation.
-  }
-  throw new BadRequestException("creator.invalidItems");
-}
 
 @Injectable()
 export class LiveCreatorsRepository {
@@ -76,7 +58,7 @@ export class LiveCreatorsRepository {
     ) {
       throw new ConflictException("creator.sessionConflict");
     }
-    return { ...session, baseline: restoreProjection(session.baseline) };
+    return session;
   }
 
   async storeProjectedItems(id: string, actor: CurrentUserType, items: CreatorItem[]) {
@@ -161,7 +143,7 @@ export class LiveCreatorsRepository {
         ),
       );
     if (!session) throw new NotFoundException("creator.sessionNotFound");
-    return { ...session, baseline: restoreProjection(session.baseline) };
+    return session;
   }
 
   async isApplied(sessionId: string, tenantId: string) {
