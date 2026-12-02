@@ -1,7 +1,7 @@
 <a name="readme-top"></a>
 
 <p align="center">
-  <img src="docs/assets/mentingo-banner.jpg" alt="Mentingo - open-source AI-native LMS with AI Mentor role-play" />
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/banner-dark.jpg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/banner-light.jpg" /><img src="docs/assets/readme/banner-light.jpg" alt="Mentingo - open-source AI-native LMS with a voice AI Mentor" /></picture>
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@
 
 <!-- Replace with a 20-30 second GIF of a full voice role-play: start, conversation, end, score and feedback. -->
 <p align="center">
-  <img src="docs/assets/screenshot-ai-mentor.jpg" alt="Mentingo AI Mentor running a role-play conversation with a learner" />
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/ai-mentor-dark.jpg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/ai-mentor-light.jpg" /><img src="docs/assets/readme/ai-mentor-light.jpg" alt="Mentingo AI Mentor running a role-play conversation with a learner" /></picture>
 </p>
 
 ## Practise a difficult conversation with AI. Get scored. Improve. Repeat.
@@ -68,25 +68,17 @@ Scenarios teams build with it:
 
 ## Screenshots
 
-**Admin dashboard** - deadlines at risk, upcoming live training, a to-do list and AI Mentor practice on one screen.
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/admin-dark.jpg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/admin-light.jpg" /><img src="docs/assets/readme/admin-light.jpg" alt="Admin dashboard with calendar, deadline risks and AI Mentor practice" width="49%" /></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/course-catalog-dark.jpg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/course-catalog-light.jpg" /><img src="docs/assets/readme/course-catalog-light.jpg" alt="Course catalog with continue-learning and top courses" width="49%" /></picture>
+</p>
+<p align="center"><sub><b>Admin dashboard</b> - deadlines, live training and AI Mentor practice &nbsp;·&nbsp; <b>Course catalog</b> - continue learning and top courses</sub></p>
 
-<img src="docs/assets/screenshot-admin.jpg" alt="Admin dashboard with calendar, deadline risks and AI Mentor practice" />
-
-**Course catalog** - continue learning, top courses and one click into any course.
-
-<img src="docs/assets/screenshot-course-catalog.png" alt="Course catalog with continue-learning and top courses" />
-
-**Lesson view** - distraction-free lessons with video and a clear outline of what comes next.
-
-<img src="docs/assets/screenshot-lesson.png" alt="Lesson view with video content" />
-
-**Assessment engine** - scenario-based questions that test judgement, not just recall.
-
-<img src="docs/assets/screenshot-quiz.jpg" alt="Scenario-based quiz question" />
-
-**Recertification** - certificates with signatures and validity periods, so mandatory training renews itself.
-
-<img src="docs/assets/screenshot-certificate.jpg" alt="Certificate settings with signature and validity period" />
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/lesson-dark.jpg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/lesson-light.jpg" /><img src="docs/assets/readme/lesson-light.jpg" alt="Lesson view with video content" width="49%" /></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/quiz-dark.jpg" /><source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/quiz-light.jpg" /><img src="docs/assets/readme/quiz-light.jpg" alt="Scenario-based quiz question" width="49%" /></picture>
+</p>
+<p align="center"><sub><b>Lesson view</b> - distraction-free content with video &nbsp;·&nbsp; <b>Assessment engine</b> - scenario-based questions, not just recall</sub></p>
 
 ## Quick start
 
