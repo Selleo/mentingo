@@ -3,7 +3,19 @@ import type { Config } from "tailwindcss";
 // Tailwind names for the Mentingo design tokens (app/styles/design-tokens.css).
 // Utilities use the mds- prefix: text-mds-text, bg-mds-bg-surface, p-mds-24, rounded-mds-card, text-mds-h2.
 // Values are var(--mds-*), so opacity modifiers (bg-mds-text/50) are not supported.
-// Shared by tailwind.config.ts and the tailwind-merge setup in app/lib/utils.ts.
+// Shared by tailwind.config.ts, the tailwind-merge setup in app/lib/utils.ts and the /design-system page.
+
+// Tailwind breakpoints (min-width).
+export const breakpoints = {
+  xs: "375px",
+  sm: "640px",
+  md: "768px",
+  lg: "1024px",
+  xl: "1280px",
+  "2xl": "1440px",
+  "3xl": "1680px",
+};
+
 export const designTokensTheme = {
   colors: {
     mds: {

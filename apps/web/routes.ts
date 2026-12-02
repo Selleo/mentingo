@@ -1,10 +1,19 @@
 import type { DefineRouteFunction, RouteManifest } from "@remix-run/dev/dist/config/routes";
 
+type RoutesOptions = {
+  // Developer-only pages such as /design-system. vite.config.ts turns them off in production builds.
+  includeDevRoutes?: boolean;
+};
+
 export const routes: (
   defineRoutes: (callback: (defineRoute: DefineRouteFunction) => void) => RouteManifest,
-) => RouteManifest | Promise<RouteManifest> = (defineRoutes) => {
+  options?: RoutesOptions,
+) => RouteManifest | Promise<RouteManifest> = (defineRoutes, { includeDevRoutes = false } = {}) => {
   return defineRoutes((route) => {
     route("", "modules/layout.tsx", () => {
+      if (includeDevRoutes) {
+        route("design-system", "modules/DesignSystem/DesignSystem.page.tsx");
+      }
       route("auth", "modules/Auth/Auth.layout.tsx", () => {
         route("login", "modules/Auth/Login.page.tsx", { index: true });
         route("register", "modules/Auth/Register.page.tsx");

@@ -1,4 +1,4 @@
-import { designTokensTheme } from "./app/styles/design-tokens";
+import { breakpoints, designTokensTheme } from "./app/styles/design-tokens";
 
 import type { Config } from "tailwindcss";
 
@@ -21,15 +21,7 @@ const config = {
         "2xl": "1400px",
       },
     },
-    screens: {
-      xs: "375px",
-      sm: "640px",
-      md: "768px",
-      lg: "1024px",
-      xl: "1280px",
-      "2xl": "1440px",
-      "3xl": "1680px",
-    },
+    screens: breakpoints,
     extend: {
       ...designTokensTheme,
       opacity: {
