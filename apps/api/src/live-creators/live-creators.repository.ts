@@ -1,4 +1,10 @@
-import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import { and, desc, eq, or, sql } from "drizzle-orm";
 
 import { DatabasePg } from "src/common";
@@ -8,6 +14,18 @@ import { liveCreatorReceipts, liveCreatorSessions } from "src/storage/schema";
 
 import type { CreatorDomain, CreatorItem, CreatorOpen } from "./live-creators.schema";
 import type { CurrentUserType } from "src/common/types/current-user.type";
+
+// Older rows can contain the serialized array as a JSON string inside the JSONB baseline.
+function restoreProjection(baseline: Record<string, unknown>): Record<string, unknown> {
+  if (typeof baseline.projectedItems !== "string") return baseline;
+  try {
+    const projectedItems: unknown = JSON.parse(baseline.projectedItems);
+    if (Array.isArray(projectedItems)) return { ...baseline, projectedItems };
+  } catch {
+    // Invalid persisted data must still fail validation.
+  }
+  throw new BadRequestException("creator.invalidItems");
+}
 
 @Injectable()
 export class LiveCreatorsRepository {
@@ -58,7 +76,7 @@ export class LiveCreatorsRepository {
     ) {
       throw new ConflictException("creator.sessionConflict");
     }
-    return session;
+    return { ...session, baseline: restoreProjection(session.baseline) };
   }
 
   async storeProjectedItems(id: string, actor: CurrentUserType, items: CreatorItem[]) {
@@ -66,7 +84,7 @@ export class LiveCreatorsRepository {
     await this.db
       .update(table)
       .set({
-        baseline: sql`jsonb_set(${table.baseline}, '{projectedItems}', ${JSON.stringify(items)}::jsonb)`,
+        baseline: sql`jsonb_set(${table.baseline}, '{projectedItems}', ${JSON.stringify(items)}::text::jsonb)`,
       })
       .where(
         and(eq(table.id, id), eq(table.ownerId, actor.userId), eq(table.tenantId, actor.tenantId)),
@@ -143,7 +161,7 @@ export class LiveCreatorsRepository {
         ),
       );
     if (!session) throw new NotFoundException("creator.sessionNotFound");
-    return session;
+    return { ...session, baseline: restoreProjection(session.baseline) };
   }
 
   async isApplied(sessionId: string, tenantId: string) {
