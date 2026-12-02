@@ -1098,6 +1098,7 @@
     "panel": "skydelis",
     "menu": "Meniu",
     "close": "Uždaryti",
+    "account": "Paskyra",
     "profile": "Profilis",
     "dashboard": "Prietaisų skydelis",
     "dashboardShort": "Skydelis",
@@ -1120,6 +1121,7 @@
     "alerts": "Įspėjimai",
     "promotionCodes": "Reklamos kodai",
     "manage": "Tvarkyti",
+    "oversight": "Priežiūra",
     "skipToContent": "Pereiti prie turinio",
     "collapseMenu": "Sutraukti meniu",
     "ariaLabels": {

@@ -1098,6 +1098,7 @@
     "panel": "panel",
     "menu": "Menu",
     "close": "Close",
+    "account": "Account",
     "profile": "Profile",
     "dashboard": "Dashboard",
     "dashboardShort": "Home",
@@ -1120,6 +1121,7 @@
     "alerts": "Alerts",
     "promotionCodes": "Promotion Codes",
     "manage": "Manage",
+    "oversight": "Oversight",
     "skipToContent": "Skip to content",
     "collapseMenu": "Collapse menu",
     "ariaLabels": {

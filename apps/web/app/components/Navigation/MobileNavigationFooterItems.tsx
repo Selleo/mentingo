@@ -1,44 +1,81 @@
-import { CircleHelp } from "lucide-react";
-import { startTransition } from "react";
+import { ChevronDown, CircleHelp } from "lucide-react";
+import { startTransition, useId } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useLogoutUser } from "~/api/mutations";
 import { cn } from "~/lib/utils";
 
-import { NAVIGATION_HANDLES } from "../../../e2e/data/navigation/handles";
-import { Separator } from "../ui/separator";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
-
 import { NavigationIcon } from "./NavigationIcon";
 import { NavigationMenuItem } from "./NavigationMenuItem";
-import { navigationItemClassName, navigationItemIconClassName } from "./navigationStyles";
+import {
+  navigationItemClassName,
+  navigationItemIconClassName,
+  navigationSectionLabelClassName,
+} from "./navigationStyles";
+import { useNavigationStore } from "./stores/navigationStore";
 
 interface MobileNavigationFooterItemsProps {
   userId?: string;
   isSupportMode?: boolean;
   setIsMobileNavOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  showLabelsOn2xl?: boolean;
   hasConfigurationIssues?: boolean;
-  canViewActivityLogs?: boolean;
   onOpenHelp: (trigger: HTMLButtonElement) => void;
 }
 
+// Remembered with the sidebar sections, which are keyed by their icon name.
+const ACCOUNT_SECTION_KEY = "Account";
+
+/**
+ * The drawer's "Account" section (help, provider information, profile, settings and logout),
+ * collapsible like the other sidebar sections. At 2xl these items live in the top bar.
+ */
 export const MobileNavigationFooterItems = ({
   userId,
   isSupportMode,
   setIsMobileNavOpen,
-  showLabelsOn2xl,
   hasConfigurationIssues,
-  canViewActivityLogs,
   onOpenHelp,
 }: MobileNavigationFooterItemsProps) => {
   const { t } = useTranslation();
+  const sectionId = useId();
 
   const { mutate: logout } = useLogoutUser();
+
+  const expandedMenus = useNavigationStore((state) => state.expandedMenus);
+  const setExpandedMenus = useNavigationStore((state) => state.setExpandedMenus);
+  const isExpanded = expandedMenus.includes(ACCOUNT_SECTION_KEY);
+
+  const toggleExpanded = () =>
+    setExpandedMenus(
+      isExpanded
+        ? expandedMenus.filter((menu) => menu !== ACCOUNT_SECTION_KEY)
+        : [...expandedMenus, ACCOUNT_SECTION_KEY],
+    );
+
+  const itemClassName = cn("col-span-4 md:col-span-8 2xl:hidden", { hidden: !isExpanded });
 
   return (
     <>
       <li className="col-span-4 md:col-span-8 2xl:hidden">
+        <button
+          type="button"
+          aria-expanded={isExpanded}
+          aria-controls={sectionId}
+          onClick={toggleExpanded}
+          className={navigationSectionLabelClassName}
+        >
+          <span className="truncate">{t("navigationSideBar.account")}</span>
+          <ChevronDown
+            aria-hidden="true"
+            className={cn(
+              "size-mds-icon-sm shrink-0 transition-transform duration-mds-control ease-mds-out",
+              { "-rotate-90": !isExpanded },
+            )}
+          />
+        </button>
+      </li>
+
+      <li id={sectionId} className={itemClassName}>
         <button
           type="button"
           onClick={(event) => onOpenHelp(event.currentTarget)}
@@ -49,21 +86,8 @@ export const MobileNavigationFooterItems = ({
         </button>
       </li>
 
-      {canViewActivityLogs && (
-        <NavigationMenuItem
-          className="col-span-4 md:col-span-8 2xl:hidden"
-          item={{
-            iconName: "Timeline",
-            label: t("navigationSideBar.activityLogs"),
-            link: "/admin/activity-logs",
-            testId: NAVIGATION_HANDLES.ACTIVITY_LOGS_LINK,
-          }}
-          setIsMobileNavOpen={setIsMobileNavOpen}
-        />
-      )}
-
       <NavigationMenuItem
-        className="col-span-4 md:col-span-8 2xl:hidden"
+        className={itemClassName}
         item={{
           iconName: "Info",
           label: t("navigationSideBar.providerInformation"),
@@ -75,7 +99,7 @@ export const MobileNavigationFooterItems = ({
       {!isSupportMode && (
         <NavigationMenuItem
           // Phones reach the profile from the bottom tab bar.
-          className="col-span-4 max-md:hidden md:col-span-8 2xl:hidden"
+          className={cn(itemClassName, "max-md:hidden")}
           item={{
             label: t("navigationSideBar.profile"),
             link: `/profile/${userId}`,
@@ -86,7 +110,7 @@ export const MobileNavigationFooterItems = ({
       )}
 
       <NavigationMenuItem
-        className="col-span-4 md:col-span-8 2xl:hidden"
+        className={itemClassName}
         item={{
           iconName: "Settings",
           label: t("navigationSideBar.settings"),
@@ -96,42 +120,21 @@ export const MobileNavigationFooterItems = ({
         showBadge={hasConfigurationIssues}
       />
 
-      <li className="hidden 2xl:block">
-        <Separator className="bg-neutral-200 2xl:h-px" />
-      </li>
-
-      <li className="col-span-4 md:col-span-8 2xl:hidden">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <button
-              type="button"
-              onClick={() => {
-                startTransition(() => {
-                  logout();
-                });
-              }}
-              className={navigationItemClassName({})}
-            >
-              <NavigationIcon name="Logout" className={navigationItemIconClassName()} />
-              <span
-                className={cn(
-                  "line-clamp-1 truncate whitespace-nowrap 2xl:sr-only 3xl:not-sr-only",
-                  {
-                    "2xl:not-sr-only": showLabelsOn2xl,
-                  },
-                )}
-              >
-                {t("navigationSideBar.logout")}
-              </span>
-            </button>
-          </TooltipTrigger>
-          <TooltipContent
-            side="right"
-            className="hidden 2xl:block 2xl:bg-neutral-950 2xl:capitalize 2xl:text-white 3xl:hidden"
-          >
+      <li className={itemClassName}>
+        <button
+          type="button"
+          onClick={() => {
+            startTransition(() => {
+              logout();
+            });
+          }}
+          className={navigationItemClassName({})}
+        >
+          <NavigationIcon name="Logout" className={navigationItemIconClassName()} />
+          <span className="line-clamp-1 truncate whitespace-nowrap">
             {t("navigationSideBar.logout")}
-          </TooltipContent>
-        </Tooltip>
+          </span>
+        </button>
       </li>
     </>
   );

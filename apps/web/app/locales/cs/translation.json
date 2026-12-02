@@ -1104,6 +1104,7 @@
     "panel": "panel",
     "menu": "Menu",
     "close": "Blízko",
+    "account": "Účet",
     "profile": "Profil",
     "dashboard": "Dashboard",
     "dashboardShort": "Panel",
@@ -1126,6 +1127,7 @@
     "alerts": "Upozornění",
     "promotionCodes": "Propagační kódy",
     "manage": "Spravovat",
+    "oversight": "Dohled",
     "skipToContent": "Přejít na obsah",
     "collapseMenu": "Sbalit menu",
     "ariaLabels": {

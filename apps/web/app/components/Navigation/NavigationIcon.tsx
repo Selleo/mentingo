@@ -37,20 +37,32 @@ export const NAVIGATION_ICON_STROKE_WIDTH = 2;
 type NavigationIconProps = {
   name: IconName;
   className?: string;
+  /** A dot on the icon's top-right corner, like the one on the top bar avatar. */
+  showBadge?: boolean;
 };
 
-export function NavigationIcon({ name, className }: NavigationIconProps) {
+export function NavigationIcon({ name, className, showBadge = false }: NavigationIconProps) {
   const OverrideIcon = SIDEBAR_ICON_OVERRIDES[name];
 
-  if (OverrideIcon) {
-    return (
-      <OverrideIcon
-        aria-hidden="true"
-        strokeWidth={NAVIGATION_ICON_STROKE_WIDTH}
-        className={className}
-      />
-    );
-  }
+  const icon = OverrideIcon ? (
+    <OverrideIcon
+      aria-hidden="true"
+      strokeWidth={NAVIGATION_ICON_STROKE_WIDTH}
+      className={className}
+    />
+  ) : (
+    <Icon name={name} aria-hidden="true" className={className} />
+  );
 
-  return <Icon name={name} aria-hidden="true" className={className} />;
+  if (!showBadge) return icon;
+
+  return (
+    <span className="relative shrink-0">
+      {icon}
+      <span
+        aria-hidden="true"
+        className="absolute -right-1.5 -top-1 size-3 rounded-full border-2 border-mds-bg-surface bg-error-500"
+      />
+    </span>
+  );
 }

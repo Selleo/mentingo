@@ -393,7 +393,7 @@
   "dashboardHome": {
     "title": "Twój panel główny",
     "subtitle": "Najważniejsze informacje i działania związane z nauką zawsze pod ręką.",
-    "customize": "Dostosuj panel główny",
+    "customize": "Dostosuj panel",
     "edit": {
       "badge": "Edycja",
       "widgetsButton": "Widżety",
@@ -1101,6 +1101,7 @@
     "panel": "Panel",
     "menu": "Menu",
     "close": "Zamknij",
+    "account": "Konto",
     "profile": "Profil",
     "dashboard": "Panel główny",
     "dashboardShort": "Panel",
@@ -1121,6 +1122,7 @@
     "alerts": "Alerty",
     "promotionCodes": "Kody promocyjne",
     "manage": "Zarządzaj",
+    "oversight": "Nadzór",
     "skipToContent": "Przejdź do treści",
     "collapseMenu": "Zwiń menu",
     "ariaLabels": {

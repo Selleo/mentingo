@@ -1098,6 +1098,7 @@
     "panel": "Panel",
     "menu": "Speisekarte",
     "close": "Schließen",
+    "account": "Konto",
     "profile": "Profil",
     "dashboard": "Armaturenbrett",
     "dashboardShort": "Start",
@@ -1120,6 +1121,7 @@
     "alerts": "Hinweise",
     "promotionCodes": "Aktionscodes",
     "manage": "Verwalten",
+    "oversight": "Aufsicht",
     "skipToContent": "Zum Inhalt springen",
     "collapseMenu": "Menü einklappen",
     "ariaLabels": {

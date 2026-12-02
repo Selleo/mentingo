@@ -1,5 +1,5 @@
 import { PERMISSIONS } from "@repo/shared";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -39,7 +39,7 @@ const renderAccountMenu = () => renderWithRouter(<AccountMenu />);
 const renderFooter = () =>
   renderWithRouter(<NavigationFooter setIsMobileNavOpen={vi.fn()} showNavigationLabels />);
 
-describe("Activity logs in the user navigation", () => {
+describe("Account menu and mobile account items", () => {
   beforeEach(() => {
     state.canReadActivityLogs = true;
   });
@@ -53,29 +53,7 @@ describe("Activity logs in the user navigation", () => {
     expect(trigger).toHaveTextContent("common.roles.admin");
   });
 
-  it("places activity logs immediately before settings in the account menu and closes on navigation", async () => {
-    const user = userEvent.setup();
-    renderAccountMenu();
-    await user.click(screen.getByTestId(NAVIGATION_HANDLES.PROFILE_FOOTER));
-    const links = within(screen.getByRole("menu")).getAllByRole("menuitem");
-    const index = links.findIndex((link) => link.textContent === "navigationSideBar.settings");
-    expect(links[index - 1]).toHaveTextContent("navigationSideBar.activityLogs");
-    expect(links[index - 1]).toHaveAttribute("href", "/admin/activity-logs");
-    expect(links[index - 1]).toHaveAttribute("aria-current", "page");
-    await user.click(links[index - 1]);
-    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
-  });
-
-  it("keeps activity logs available in the mobile footer", () => {
-    renderFooter();
-    expect(screen.getByRole("link", { name: "navigationSideBar.activityLogs" })).toHaveAttribute(
-      "href",
-      "/admin/activity-logs",
-    );
-  });
-
-  it("hides activity logs in the account menu and the mobile footer without permission", async () => {
-    state.canReadActivityLogs = false;
+  it("leaves activity logs to the sidebar Oversight section", async () => {
     renderFooter();
     expect(
       screen.queryByRole("link", { name: "navigationSideBar.activityLogs" }),

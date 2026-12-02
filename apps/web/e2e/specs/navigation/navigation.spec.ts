@@ -8,10 +8,7 @@ import { SETTINGS_PAGE_HANDLES } from "../../data/settings/handles";
 import { expect, test } from "../../fixtures/test.fixture";
 import { clickHandleAndExpectUrlFlow } from "../../flows/click-handle-and-expect-url.flow";
 import { openManageMenuFlow } from "../../flows/navigation/open-manage-menu.flow";
-import {
-  openHelpMenuFlow,
-  openProfileMenuFlow,
-} from "../../flows/navigation/open-profile-menu.flow";
+import { openProfileMenuFlow } from "../../flows/navigation/open-profile-menu.flow";
 import { prepareNavigationPageFlow } from "../../flows/navigation/prepare-navigation-page.flow";
 
 const ROLE_NAVIGATION_EXPECTATIONS = [
@@ -72,7 +69,7 @@ for (const { role, title, canSeeManage } of ROLE_NAVIGATION_EXPECTATIONS) {
       await prepareNavigationPageFlow(page);
       await clickHandleAndExpectUrlFlow(page, NAVIGATION_HANDLES.COURSES_LINK, "/courses");
 
-      await openHelpMenuFlow(page, NAVIGATION_HANDLES.PROVIDER_INFORMATION_LINK);
+      await openProfileMenuFlow(page, NAVIGATION_HANDLES.PROVIDER_INFORMATION_LINK);
       await clickHandleAndExpectUrlFlow(
         page,
         NAVIGATION_HANDLES.PROVIDER_INFORMATION_LINK,

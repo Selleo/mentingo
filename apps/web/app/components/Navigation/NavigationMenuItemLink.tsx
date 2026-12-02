@@ -13,10 +13,11 @@ type NavigationMenuItemLinkProps = Omit<NavLinkProps, "to" | "className" | "chil
   item: LeafMenuItem;
   className?: string;
   children?: ReactNode;
+  showBadge?: boolean;
 };
 
 export const NavigationMenuItemLink = forwardRef<HTMLAnchorElement, NavigationMenuItemLinkProps>(
-  ({ item, className, children, ...props }, ref) => {
+  ({ item, className, children, showBadge = false, ...props }, ref) => {
     return (
       <NavLink
         {...props}
@@ -30,6 +31,7 @@ export const NavigationMenuItemLink = forwardRef<HTMLAnchorElement, NavigationMe
             <NavigationIcon
               name={item.iconName}
               className={navigationItemIconClassName(isActive)}
+              showBadge={showBadge}
             />
             <span className="line-clamp-1 overflow-hidden truncate whitespace-nowrap capitalize">
               {item.label}

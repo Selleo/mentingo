@@ -18,7 +18,7 @@ const renderHelpMenu = (onOpenHelpdesk = vi.fn()) => {
 };
 
 describe("HelpMenu", () => {
-  it("lists information, help and tutorials, and the assistant", async () => {
+  it("lists help and tutorials, and the assistant", async () => {
     renderHelpMenu();
 
     await userEvent.setup().click(screen.getByRole("button", { name: "topBar.helpMenu" }));
@@ -26,12 +26,10 @@ describe("HelpMenu", () => {
     const items = within(screen.getByRole("menu")).getAllByRole("menuitem");
 
     expect(items.map((item) => item.textContent)).toEqual([
-      "navigationSideBar.providerInformation",
       "helpdesk.title",
       "helpdesk.askAssistant",
     ]);
-    expect(items[0]).toHaveAttribute("href", "/provider-information");
-    expect(items[2]).toHaveAttribute("href", "/assistant");
+    expect(items[1]).toHaveAttribute("href", "/assistant");
   });
 
   it("opens the helpdesk and hands back the trigger for focus", async () => {

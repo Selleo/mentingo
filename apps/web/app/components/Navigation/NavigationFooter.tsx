@@ -2,7 +2,6 @@ import { PERMISSIONS } from "@repo/shared";
 import { type Dispatch, type SetStateAction, useRef, useState } from "react";
 
 import { useCurrentUser } from "~/api/queries";
-import { Separator } from "~/components/ui/separator";
 import { usePermissions } from "~/hooks/usePermissions";
 import { NotificationsNavigationItem } from "~/modules/Notifications/components";
 import { HelpdeskLauncher } from "~/modules/SelfOnboarding/SelfOnboardingLauncher";
@@ -31,9 +30,6 @@ export function NavigationFooter({
   const { hasAccess: canViewAnnouncements } = usePermissions({
     required: [PERMISSIONS.ANNOUNCEMENT_READ],
   });
-  const { hasAccess: canViewActivityLogs } = usePermissions({
-    required: [PERMISSIONS.ACTIVITY_LOG_READ],
-  });
 
   return (
     <>
@@ -47,16 +43,11 @@ export function NavigationFooter({
           />
         )}
 
-        <li className="col-span-4 md:col-span-8">
-          <Separator className="bg-primary-200" />
-        </li>
-
         <MobileNavigationFooterItems
           setIsMobileNavOpen={setIsMobileNavOpen}
           userId={user?.id}
           isSupportMode={Boolean(user?.isSupportMode)}
           hasConfigurationIssues={hasConfigurationIssues}
-          canViewActivityLogs={canViewActivityLogs}
           onOpenHelp={(trigger) => {
             helpdeskReturnFocusRef.current = trigger;
             setIsHelpdeskOpen(true);

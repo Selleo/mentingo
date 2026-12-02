@@ -1101,6 +1101,7 @@
     "panel": "Panel",
     "menu": "Menú",
     "close": "Cerrar",
+    "account": "Cuenta",
     "profile": "Perfil",
     "dashboard": "Panel de control",
     "dashboardShort": "Panel",
@@ -1123,6 +1124,7 @@
     "alerts": "Alertas",
     "promotionCodes": "Códigos de promoción",
     "manage": "Administrar",
+    "oversight": "Supervisión",
     "skipToContent": "Saltar al contenido",
     "collapseMenu": "Contraer menú",
     "ariaLabels": {

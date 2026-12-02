@@ -26,10 +26,16 @@ export const navigationItemClassName = ({
 export const navigationItemIconClassName = (isActive = false) =>
   cn("size-mds-icon-md shrink-0", { "text-primary-500": isActive });
 
-export const navigationSectionLabelClassName = cn(
+// Section names: a static heading, or the accordion toggle of a collapsible section.
+export const navigationSectionHeadingClassName = cn(
   "flex h-mds-24 w-full items-center justify-between rounded-mds-highlight px-mds-16 mt-mds-16 mb-mds-4 text-left",
   "font-mds-display text-mds-button-sm font-semibold uppercase tracking-[var(--mds-text-label-tracking)]",
-  "text-mds-text-muted transition-colors duration-mds-control ease-mds-out hover:bg-mds-bg-page hover:text-mds-text",
+  "text-mds-text-muted",
+);
+
+export const navigationSectionLabelClassName = cn(
+  navigationSectionHeadingClassName,
+  "transition-colors duration-mds-control ease-mds-out hover:bg-mds-bg-page hover:text-mds-text",
   focusRing,
 );
 

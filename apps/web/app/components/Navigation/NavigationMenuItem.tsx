@@ -45,6 +45,7 @@ export function NavigationMenuItem({
                   <NavigationIcon
                     name={item.iconName}
                     className={navigationItemIconClassName(isActive)}
+                    showBadge={showBadge}
                   />
                   <span
                     className={cn(
@@ -56,9 +57,6 @@ export function NavigationMenuItem({
                   >
                     {item.label}
                   </span>
-                  {showBadge && (
-                    <span className="absolute right-2 top-2 size-2 rounded-full bg-red-500" />
-                  )}
                 </>
               )}
             </NavLink>

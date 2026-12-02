@@ -24,6 +24,6 @@ const openTopBarMenuFlow = async (page: Page, triggerHandle: string, itemHandle:
 export const openProfileMenuFlow = (page: Page, itemHandle: string) =>
   openTopBarMenuFlow(page, NAVIGATION_HANDLES.PROFILE_FOOTER, itemHandle);
 
-/** Opens the "?" help menu (information, help and tutorials, assistant) in the top bar. */
+/** Opens the "?" help menu (help and tutorials, assistant) in the top bar. */
 export const openHelpMenuFlow = (page: Page, itemHandle: string) =>
   openTopBarMenuFlow(page, NAVIGATION_HANDLES.HELP_MENU_TRIGGER, itemHandle);

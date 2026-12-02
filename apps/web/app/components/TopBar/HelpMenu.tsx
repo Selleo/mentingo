@@ -1,5 +1,5 @@
 import { Link } from "@remix-run/react";
-import { CircleHelp, Info, LifeBuoy, Sparkles } from "lucide-react";
+import { CircleHelp, LifeBuoy, Sparkles } from "lucide-react";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -23,14 +23,15 @@ type HelpMenuProps = {
   onOpenHelpdesk: (returnFocusTarget: HTMLButtonElement | null) => void;
 };
 
-// Same look as the sidebar items; Radix marks the keyboard-highlighted item with data-highlighted.
+// Same look as the sidebar items. Radix focuses the item under the pointer and marks it with
+// data-highlighted, so the background shows focus and the sidebar focus outline is dropped.
 const MENU_ITEM_CLASS_NAME = cn(
   navigationItemClassName({}),
-  "cursor-pointer outline-none data-[highlighted]:bg-mds-bg-page data-[highlighted]:text-mds-text",
+  "cursor-pointer outline-none focus-visible:outline-0 data-[highlighted]:bg-mds-bg-page data-[highlighted]:text-mds-text",
 );
 const MENU_ICON_CLASS_NAME = navigationItemIconClassName();
 
-/** Top bar "?" menu: provider information, help and tutorials, and the assistant. */
+/** Top bar "?" menu: help and tutorials, and the assistant. */
 export function HelpMenu({ isHelpdeskOpen, onOpenHelpdesk }: HelpMenuProps) {
   const { t } = useTranslation();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -55,16 +56,6 @@ export function HelpMenu({ isHelpdeskOpen, onOpenHelpdesk }: HelpMenuProps) {
           if (isHelpdeskOpen) event.preventDefault();
         }}
       >
-        <DropdownMenuItem asChild className={MENU_ITEM_CLASS_NAME}>
-          <Link
-            to="/provider-information"
-            data-testid={NAVIGATION_HANDLES.PROVIDER_INFORMATION_LINK}
-          >
-            <Info className={MENU_ICON_CLASS_NAME} strokeWidth={2} aria-hidden />
-            <span>{t("navigationSideBar.providerInformation")}</span>
-          </Link>
-        </DropdownMenuItem>
-
         <DropdownMenuItem
           className={MENU_ITEM_CLASS_NAME}
           onSelect={() => onOpenHelpdesk(triggerRef.current)}

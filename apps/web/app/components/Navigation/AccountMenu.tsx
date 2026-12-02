@@ -1,13 +1,11 @@
-import { PERMISSIONS } from "@repo/shared";
 import { ChevronDown } from "lucide-react";
 import { startTransition, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useLogoutUser } from "~/api/mutations";
 import { useCurrentUser } from "~/api/queries";
-import { Icon } from "~/components/Icon";
 import { Separator } from "~/components/ui/separator";
-import { usePermissions } from "~/hooks/usePermissions";
+import { cn } from "~/lib/utils";
 import { getPrimarySystemRoleLabel } from "~/utils/getSystemRoleLabel";
 
 import { NAVIGATION_HANDLES } from "../../../e2e/data/navigation/handles";
@@ -19,15 +17,23 @@ import {
 } from "../ui/dropdown-menu";
 import { UserAvatar } from "../UserProfile/UserAvatar";
 
+import { NavigationIcon } from "./NavigationIcon";
 import { NavigationMenuItemLink } from "./NavigationMenuItemLink";
+import { navigationItemClassName, navigationItemIconClassName } from "./navigationStyles";
+
+// Same look as the sidebar items. Radix focuses the item under the pointer and marks it with
+// data-highlighted, so the background shows focus and the sidebar focus outline is dropped.
+const MENU_ITEM_HIGHLIGHT_CLASS_NAME =
+  "cursor-pointer outline-none focus-visible:outline-0 data-[highlighted]:bg-mds-bg-page data-[highlighted]:text-mds-text";
+const MENU_ITEM_CLASS_NAME = cn(navigationItemClassName({}), MENU_ITEM_HIGHLIGHT_CLASS_NAME);
 
 type AccountMenuProps = {
   hasConfigurationIssues?: boolean;
 };
 
 /**
- * Top bar account menu: avatar, name and role, with profile, activity logs, settings and logout.
- * Provider information and help live in the "?" menu next to it.
+ * Top bar account menu: avatar, name and role, with profile, settings, provider information
+ * and logout. Help lives in the "?" menu next to it.
  */
 export function AccountMenu({ hasConfigurationIssues }: AccountMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -35,9 +41,6 @@ export function AccountMenu({ hasConfigurationIssues }: AccountMenuProps) {
   const { t } = useTranslation();
   const { mutate: logout } = useLogoutUser();
   const { data: user } = useCurrentUser();
-  const { hasAccess: canViewActivityLogs } = usePermissions({
-    required: [PERMISSIONS.ACTIVITY_LOG_READ],
-  });
 
   const userName = `${user?.firstName ?? ""} ${user?.lastName ?? ""}`.trim();
   const roleLabel = getPrimarySystemRoleLabel(user?.roleSlugs ?? [], t);
@@ -78,12 +81,13 @@ export function AccountMenu({ hasConfigurationIssues }: AccountMenuProps) {
         align="end"
         side="bottom"
         sideOffset={8}
-        className="w-80 rounded-2xl border-neutral-200 bg-white p-1 shadow-mds-beautiful"
+        className="w-80 rounded-2xl border-mds-border bg-mds-bg-surface p-mds-8 shadow-mds-beautiful"
       >
-        <div className="flex flex-col gap-2 p-1">
+        <div className="flex flex-col gap-y-mds-4">
           {!user?.isSupportMode && (
             <DropdownMenuItem asChild onClick={closeMenu}>
               <NavigationMenuItemLink
+                className={MENU_ITEM_HIGHLIGHT_CLASS_NAME}
                 item={{
                   iconName: "User",
                   label: t("navigationSideBar.profile"),
@@ -94,50 +98,46 @@ export function AccountMenu({ hasConfigurationIssues }: AccountMenuProps) {
             </DropdownMenuItem>
           )}
 
-          {canViewActivityLogs && (
-            <DropdownMenuItem asChild onClick={closeMenu}>
-              <NavigationMenuItemLink
-                item={{
-                  iconName: "Timeline",
-                  label: t("navigationSideBar.activityLogs"),
-                  link: "/admin/activity-logs",
-                  testId: NAVIGATION_HANDLES.ACTIVITY_LOGS_LINK,
-                }}
-              />
-            </DropdownMenuItem>
-          )}
-
           <DropdownMenuItem asChild onClick={closeMenu}>
             <NavigationMenuItemLink
+              className={MENU_ITEM_HIGHLIGHT_CLASS_NAME}
               item={{
                 iconName: "Settings",
                 label: t("navigationSideBar.settings"),
                 link: "/settings",
                 testId: NAVIGATION_HANDLES.SETTINGS_LINK,
               }}
-            >
-              {hasConfigurationIssues && (
-                <span className="absolute right-2 top-2 size-2 rounded-full bg-error-500" />
-              )}
-            </NavigationMenuItemLink>
+              showBadge={hasConfigurationIssues}
+            />
           </DropdownMenuItem>
 
-          <Separator className="my-1 bg-neutral-200" />
+          <DropdownMenuItem asChild onClick={closeMenu}>
+            <NavigationMenuItemLink
+              className={MENU_ITEM_HIGHLIGHT_CLASS_NAME}
+              item={{
+                iconName: "Info",
+                label: t("navigationSideBar.providerInformation"),
+                link: "/provider-information",
+                testId: NAVIGATION_HANDLES.PROVIDER_INFORMATION_LINK,
+              }}
+            />
+          </DropdownMenuItem>
+
+          <Separator className="my-mds-4 bg-mds-border" />
 
           <DropdownMenuItem
             data-testid={NAVIGATION_HANDLES.LOGOUT}
+            className={MENU_ITEM_CLASS_NAME}
             onClick={() => {
               startTransition(() => {
                 logout();
               });
             }}
           >
-            <div className="flex cursor-pointer items-center gap-x-3 rounded-lg px-4 py-3.5 hover:outline hover:outline-1 hover:outline-primary-200 2xl:p-2 2xl:hover:bg-primary-50 body-sm-md">
-              <Icon name="Logout" className="size-6" />
-              <span className="line-clamp-1 truncate whitespace-nowrap">
-                {t("navigationSideBar.logout")}
-              </span>
-            </div>
+            <NavigationIcon name="Logout" className={navigationItemIconClassName()} />
+            <span className="line-clamp-1 truncate whitespace-nowrap">
+              {t("navigationSideBar.logout")}
+            </span>
           </DropdownMenuItem>
         </div>
       </DropdownMenuContent>

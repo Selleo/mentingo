@@ -54,6 +54,9 @@ export const ExpandableNavigationMenu = ({
     );
   };
 
+  // A section whose items the user cannot open is left out entirely.
+  if (!items.length) return null;
+
   const renderItems = () =>
     items.map((item) => (
       <NavigationMenuItem
