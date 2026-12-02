@@ -8,13 +8,20 @@ import { LocalizationModule } from "src/localization/localization.module";
 import { AdminChapterService } from "./adminChapter.service";
 import { ChapterController } from "./chapter.controller";
 import { ChapterService } from "./chapter.service";
+import { FreeCourseFreemiumChaptersHandler } from "./handlers/free-course-freemium-chapters.handler";
 import { AdminChapterRepository } from "./repositories/adminChapter.repository";
 import { ChapterRepository } from "./repositories/chapter.repository";
 
 @Module({
   imports: [FileModule, LessonModule, LocalizationModule, forwardRef(() => CourseModule)],
   controllers: [ChapterController],
-  providers: [ChapterService, AdminChapterService, ChapterRepository, AdminChapterRepository],
+  providers: [
+    ChapterService,
+    AdminChapterService,
+    ChapterRepository,
+    AdminChapterRepository,
+    FreeCourseFreemiumChaptersHandler,
+  ],
   exports: [ChapterRepository, AdminChapterService, AdminChapterRepository],
 })
 export class ChapterModule {}

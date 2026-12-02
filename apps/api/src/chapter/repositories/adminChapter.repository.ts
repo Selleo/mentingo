@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { LESSON_TYPES, SCORM_PACKAGE_ENTITY_TYPE, SCORM_PACKAGE_STATUS } from "@repo/shared";
-import { and, eq, getTableColumns, gte, isNull, lte, sql } from "drizzle-orm";
+import { and, eq, getTableColumns, gte, inArray, isNull, lte, sql } from "drizzle-orm";
 
 import { DatabasePg, type UUIDType } from "src/common";
 import { buildJsonbField, setJsonbField } from "src/common/helpers/sqlHelpers";
@@ -284,5 +284,17 @@ export class AdminChapterRepository {
       )`,
       })
       .where(eq(courses.id, courseId));
+  }
+
+  async withdrawFreeCourseFreemiumChapters() {
+    await this.db
+      .update(chapters)
+      .set({ isFreemium: false, updatedAt: new Date().toISOString() })
+      .where(
+        inArray(
+          chapters.courseId,
+          this.db.select({ id: courses.id }).from(courses).where(eq(courses.priceInCents, 0)),
+        ),
+      );
   }
 }

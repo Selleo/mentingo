@@ -61,3 +61,9 @@ export const DEFAULT_ADMIN_SETTINGS = {
 };
 
 export const ALLOWED_CURRENCIES = ["pln", "eur", "gbp", "usd"] as const;
+
+export const GLOBAL_SETTINGS_NOT_FOUND_MESSAGE = "common.toast.globalSettingsNotFound";
+
+export const USER_SETTINGS_NOT_FOUND_MESSAGE = "settings.toast.error.userSettingsNotFound";
+
+export const COMPANY_INFORMATION_NOT_FOUND_MESSAGE = "Company information not found";

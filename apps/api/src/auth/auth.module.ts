@@ -14,7 +14,7 @@ import { GroupModule } from "src/group/group.module";
 import { LocalizationModule } from "src/localization/localization.module";
 import { PermissionsModule } from "src/permissions/permissions.module";
 import { S3Service } from "src/s3/s3.service";
-import { SettingsService } from "src/settings/settings.service";
+import { SettingsModule } from "src/settings/settings.module";
 import { StatisticsModule } from "src/statistics/statistics.module";
 import { StatisticsService } from "src/statistics/statistics.service";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
@@ -43,6 +43,7 @@ import { TokenService } from "./token.service";
     LocalizationModule,
     PermissionsModule,
     DirectorySyncModule,
+    SettingsModule,
   ],
   controllers: [AuthController],
   providers: [
@@ -65,7 +66,6 @@ import { TokenService } from "./token.service";
     MicrosoftOAuthGuard,
     SlackOAuthGuard,
     EntraIdOAuthGuard,
-    SettingsService,
   ],
   exports: [CreatePasswordService, AuthService, TokenService],
 })

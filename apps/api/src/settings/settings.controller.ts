@@ -50,6 +50,7 @@ import { buildFileTypeRegex } from "src/file/utils/fileTypeRegex";
 import { assertPlatformAssetUploadGrant } from "src/mcp/mcp-upload-grant.assertions";
 import { McpRequest } from "src/mcp/mcp.types";
 
+import { SETTINGS_IMAGE_ASSET } from "./constants/settings-image.constants";
 import { CompanyInformaitonJSONSchema } from "./schemas/company-information.schema";
 import { loginBackgroundResponseSchema } from "./schemas/login-background.schema";
 import { platformLogoResponseSchema } from "./schemas/platform-logo.schema";
@@ -99,7 +100,7 @@ import {
   UpdateDashboardSettingsBody,
   ResetDashboardSettingsBody,
 } from "./schemas/update-settings.schema";
-import { SETTINGS_IMAGE_ASSET, SettingsService } from "./settings.service";
+import { SettingsService } from "./settings.service";
 
 import type {
   PublicAdminSettings as AdminSettingsJSONContentSchema,
