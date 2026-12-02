@@ -66,7 +66,7 @@ export class LiveCreatorsRepository {
     await this.db
       .update(table)
       .set({
-        baseline: sql`jsonb_set(${table.baseline}, '{projectedItems}', ${JSON.stringify(items)}::jsonb)`,
+        baseline: sql`jsonb_set(${table.baseline}, '{projectedItems}', ${JSON.stringify(items)}::text::jsonb)`,
       })
       .where(
         and(eq(table.id, id), eq(table.ownerId, actor.userId), eq(table.tenantId, actor.tenantId)),

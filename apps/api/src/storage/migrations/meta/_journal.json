@@ -1905,6 +1905,13 @@
       "when": 1796224713745,
       "tag": "0271_live_creator_tenant_isolation",
       "breakpoints": true
+    },
+    {
+      "idx": 272,
+      "version": "7",
+      "when": 1796236374319,
+      "tag": "0272_repair_creator_session_projected_items",
+      "breakpoints": true
     }
   ]
 }
