@@ -1,12 +1,12 @@
-<div align="center">
-  <img src="docs/assets/mentingo-logo.png" alt="Mentingo - open-source AI-mentor LMS for enterprise L&D" width="280" />
-</div>
-
-<h1 align="center">Mentingo - open-source AI-mentor LMS for enterprise L&amp;D</h1>
+<a name="readme-top"></a>
 
 <p align="center">
-  <strong>Mentingo is an open-source, self-hosted learning management system (LMS) with a built-in AI mentor</strong>, built for corporate L&amp;D, employee onboarding and compliance training.<br/>
-  MIT-licensed, white-label and multi-tenant - run it on your own infrastructure, brand it as your own, and keep every learner record inside your organisation.
+  <img src="docs/assets/mentingo-banner.jpg" alt="Mentingo - open-source AI-native LMS with AI Mentor role-play" />
+</p>
+
+<p align="center">
+  <strong>Self-hosted alternative to Moodle &amp; Docebo with an AI Mentor, voice role-play and AI course generation.</strong><br/>
+  Turn company knowledge into training. Let employees practise real conversations with AI. Score every attempt automatically.
 </p>
 
 <p align="center">
@@ -14,8 +14,6 @@
   <a href="https://github.com/Selleo/mentingo/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/Selleo/mentingo" /></a>
   <a href="https://github.com/Selleo/mentingo/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/Selleo/mentingo?style=flat" /></a>
   <a href="https://github.com/Selleo/mentingo/actions"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Selleo/mentingo/e2e.yml?label=CI" /></a>
-  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-%3E%3D24.22-brightgreen.svg" />
-  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-16%20%2B%20pgvector-336791.svg" />
   <a href="https://github.com/Selleo/mentingo/discussions"><img alt="Discussions" src="https://img.shields.io/github/discussions/Selleo/mentingo" /></a>
   <a href="https://aws.amazon.com/marketplace/pp/prodview-dgkpxqyvmyxbw"><img alt="Available on AWS Marketplace" src="https://img.shields.io/badge/AWS%20Marketplace-one--click%20deploy-FF9900?logo=amazonaws&logoColor=white" /></a>
 </p>
@@ -24,38 +22,166 @@
   <a href="https://demo.mentingo.com"><strong>Live demo</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#deploy-on-aws">Deploy on AWS</a> ·
-  <a href="#features">Features</a> ·
-  <a href="#security--compliance">Security &amp; compliance</a> ·
-  <a href="#faq">FAQ</a> ·
   <a href="docs/">Docs</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#how-mentingo-compares">Compare</a> ·
   <a href="#commercial-support">Commercial support</a>
 </p>
 
-<!-- ETAP 4: podmienić na realny link do sandboxa. Do tego czasu badge/link może prowadzić do mentingo.com/demo -->
+<br />
 
----
+## See it in action
 
-## Screenshots
+<!-- Replace with a 20-30 second GIF of a full voice role-play: start, conversation, end, score and feedback. -->
+<p align="center">
+  <img src="docs/assets/feature-ai-mentor.png" alt="Mentingo AI Mentor running a role-play conversation with a learner" />
+</p>
 
-|                                                                                                                                      |                                                                                                                                                  |
-| ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| ![Course catalog](docs/assets/screenshot-course-catalog.png) <br/> **Course catalog** - continue learning, top courses, one click in | ![Lesson content](docs/assets/screenshot-lesson.png) <br/> **Lesson view** - distraction-free content with video                                 |
-| ![AI Mentor](docs/assets/screenshot-ai-mentor.jpg) <br/> **AI Mentor** - real-time role-play, scored automatically                   | ![Assessment](docs/assets/screenshot-quiz.jpg) <br/> **Assessment engine** - scenario-based questions, not just recall                           |
-| ![Admin dashboard](docs/assets/screenshot-admin.jpg) <br/> **Admin dashboard** - deadlines, to-do list, AI mentor practice           | ![Certificate settings](docs/assets/screenshot-certificate.jpg) <br/> **Recertification** - expiring certificates, signature and validity period |
+## Practise a difficult conversation with AI. Get scored. Improve. Repeat.
 
-<!-- ETAP 4: dodać 30-sekundowy GIF z tour po nagraniu, np. > 30-second product tour: [docs/assets/mentingo-tour.gif](docs/assets/mentingo-tour.gif) -->
+1. **Pick a scenario.** A content creator describes the situation, the persona the AI should play and what a good outcome looks like.
+2. **Talk it through.** The learner speaks (or types) with the AI Mentor in real time - it stays in character and pushes back like a real counterpart.
+3. **Get scored.** When the conversation ends, an AI judge scores the attempt against the creator's criteria.
+4. **Improve and retry.** The learner gets concrete feedback on what went well and what to change, then practises again.
 
----
+Scenarios teams build with it:
+
+- **Sales negotiation** - handle a price objection from a sceptical buyer.
+- **Performance review** - give difficult feedback to an underperforming employee.
+- **Compliance inspection** - answer an auditor's questions under pressure.
+- **Customer complaint** - calm an angry customer and resolve the issue.
+
+<br />
+
+## Why Mentingo
+
+<table>
+  <tr>
+    <td width="220"><img src="docs/assets/icons/sparkles.svg" width="18" height="18" align="absmiddle" alt="" />&nbsp;&nbsp;<strong>AI&nbsp;at&nbsp;the&nbsp;core</strong></td>
+    <td>AI Mentor, voice role-play, automatic grading and AI course generation work together as one training loop - not bolted onto a classic LMS.</td>
+  </tr>
+  <tr>
+    <td width="220"><img src="docs/assets/icons/server.svg" width="18" height="18" align="absmiddle" alt="" />&nbsp;&nbsp;<strong>Your&nbsp;infrastructure</strong></td>
+    <td>Self-host it, or deploy it in your own AWS account from the Marketplace. Learner records never leave your organisation.</td>
+  </tr>
+  <tr>
+    <td width="220"><img src="docs/assets/icons/key-round.svg" width="18" height="18" align="absmiddle" alt="" />&nbsp;&nbsp;<strong>Bring&nbsp;your&nbsp;own&nbsp;AI</strong></td>
+    <td>Your OpenAI-compatible key or a self-hosted/local LLM - no vendor lock-in for prompts or learner data.</td>
+  </tr>
+  <tr>
+    <td width="220"><img src="docs/assets/icons/scale.svg" width="18" height="18" align="absmiddle" alt="" />&nbsp;&nbsp;<strong>MIT&nbsp;licence</strong></td>
+    <td>Modify, white-label and resell it without a copyleft obligation or a per-seat fee.</td>
+  </tr>
+  <tr>
+    <td width="220"><img src="docs/assets/icons/layers.svg" width="18" height="18" align="absmiddle" alt="" />&nbsp;&nbsp;<strong>Many&nbsp;organisations</strong></td>
+    <td>Multi-tenancy enforced with PostgreSQL Row-Level Security, with per-tenant domains and branding.</td>
+  </tr>
+  <tr>
+    <td width="220"><img src="docs/assets/icons/graduation-cap.svg" width="18" height="18" align="absmiddle" alt="" />&nbsp;&nbsp;<strong>Complete&nbsp;LMS</strong></td>
+    <td>SCORM import/export, learning paths, recertification, SSO, gamification, analytics and live training sessions.</td>
+  </tr>
+</table>
+
+<br />
 
 ## Who is it for
 
-**Enterprise L&D and HR teams** running onboarding, product and mandatory training for hundreds or thousands of employees, who need one platform instead of ten tools - and who need to prove, on demand, who was trained and when.
+<table>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <br />
+      <img src="docs/assets/icons/building-2.svg" width="32" height="32" alt="" />
+      <h3>Enterprise L&amp;D and HR</h3>
+      <p>Onboarding, product and mandatory training for hundreds or thousands of employees - one platform instead of ten tools, with proof on demand of who was trained and when.</p>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <br />
+      <img src="docs/assets/icons/shield-check.svg" width="32" height="32" alt="" />
+      <h3>Compliance and risk</h3>
+      <p>Recurring, evidenced training (cyber security, safety, regulatory) with learner data kept in a jurisdiction and an infrastructure you control.</p>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <br />
+      <img src="docs/assets/icons/code-xml.svg" width="32" height="32" alt="" />
+      <h3>Product and engineering</h3>
+      <p>Building an EdTech or HRTech product, or embedding training into your platform. MIT licence, typed OpenAPI client, multi-tenancy and white-labelling are in the box.</p>
+    </td>
+  </tr>
+</table>
 
-**Compliance, security and risk owners** who have to deliver recurring, evidenced training (cyber security, safety, regulatory) and need learner data to stay in a jurisdiction and an infrastructure they control.
+<br />
 
-**Product and engineering teams** building an EdTech or HRTech product, or embedding training into an existing platform. MIT licence, typed OpenAPI client, multi-tenancy and white-labelling are in the box - no per-seat licence to resell around.
+## Product tour
 
----
+<table>
+  <tr>
+    <td width="50%" valign="middle">
+
+### <img src="docs/assets/icons/layout-dashboard.svg" width="20" height="20" align="absmiddle" alt="" /> Admin dashboard
+
+Deadlines at risk, upcoming live training, a to-do list and AI Mentor practice - everything an L&amp;D admin needs on one screen.
+
+</td>
+    <td width="50%" valign="middle">
+      <img src="docs/assets/feature-admin.png" alt="Admin dashboard with calendar, deadline risks and AI Mentor practice" />
+    </td>
+
+  </tr>
+  <tr>
+    <td width="50%" valign="middle">
+      <img src="docs/assets/feature-course-catalog.png" alt="Course catalog with continue-learning and top courses" />
+    </td>
+    <td width="50%" valign="middle">
+
+### <img src="docs/assets/icons/library.svg" width="20" height="20" align="absmiddle" alt="" /> Course catalog
+
+Continue learning, top courses and one click into any course - a catalog people open voluntarily.
+
+</td>
+
+  </tr>
+  <tr>
+    <td width="50%" valign="middle">
+
+### <img src="docs/assets/icons/book-open.svg" width="20" height="20" align="absmiddle" alt="" /> Lesson view
+
+Distraction-free lessons with video, rich content and a clear outline of what comes next.
+
+</td>
+    <td width="50%" valign="middle">
+      <img src="docs/assets/feature-lesson.png" alt="Lesson view with video content" />
+    </td>
+
+  </tr>
+  <tr>
+    <td width="50%" valign="middle">
+      <img src="docs/assets/feature-quiz.png" alt="Scenario-based quiz question" />
+    </td>
+    <td width="50%" valign="middle">
+
+### <img src="docs/assets/icons/list-checks.svg" width="20" height="20" align="absmiddle" alt="" /> Assessment engine
+
+Scenario-based questions, matching, fill-in-the-blanks and timed quizzes - testing judgement, not just recall.
+
+</td>
+
+  </tr>
+  <tr>
+    <td width="50%" valign="middle">
+
+### <img src="docs/assets/icons/award.svg" width="20" height="20" align="absmiddle" alt="" /> Recertification
+
+Certificates with signatures and validity periods, so mandatory training renews itself on schedule.
+
+</td>
+    <td width="50%" valign="middle">
+      <img src="docs/assets/feature-certificate.png" alt="Certificate settings with signature and validity period" />
+    </td>
+
+  </tr>
+</table>
+
+<br />
 
 ## Quick start
 
@@ -317,7 +443,7 @@ The software is free under the MIT licence. You can run it, modify it, rebrand i
 
 ### Can I self-host Mentingo?
 
-Yes - self-hosting is the default. You need Node.js 22, PostgreSQL 16 with the pgvector extension, Redis and any S3-compatible object storage. [docs/deployment.md](docs/deployment.md) walks through a production deployment on Hetzner Cloud with AWS for DNS and container registry, but nothing ties the platform to those providers.
+Yes - self-hosting is the default. You need Node.js 24.22 or newer, PostgreSQL 16 with the pgvector extension, Redis and any S3-compatible object storage. [docs/deployment.md](docs/deployment.md) walks through a production deployment on Hetzner Cloud with AWS for DNS and container registry, but nothing ties the platform to those providers.
 
 ### Can I run Mentingo without setting up servers myself?
 
