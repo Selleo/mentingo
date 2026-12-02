@@ -15,10 +15,17 @@ import { SettingsModule } from "src/settings/settings.module";
 import { StatisticsModule } from "src/statistics/statistics.module";
 import { StatisticsService } from "src/statistics/statistics.service";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
+import { UserAccountRepository } from "src/user/repositories/user-account.repository";
+import { UserCourseStatisticsRepository } from "src/user/repositories/user-course-statistics.repository";
 import { UserDirectoryManagementRepository } from "src/user/repositories/user-directory-management.repository";
+import { UserGroupAssignmentRepository } from "src/user/repositories/user-group-assignment.repository";
 import { UserImportRepository } from "src/user/repositories/user-import.repository";
 import { UserLimitRepository } from "src/user/repositories/user-limit.repository";
+import { UserNotificationRecipientRepository } from "src/user/repositories/user-notification-recipient.repository";
 import { UserPasswordEmailRepository } from "src/user/repositories/user-password-email.repository";
+import { UserRoleRepository } from "src/user/repositories/user-role.repository";
+import { UserRepository } from "src/user/repositories/user.repository";
+import { UserAccessService } from "src/user/services/user-access.service";
 import { UserImportService } from "src/user/services/user-import.service";
 import { UserLimitService } from "src/user/services/user-limit.service";
 import { UserPasswordEmailService } from "src/user/services/user-password-email.service";
@@ -43,8 +50,15 @@ import { UserService } from "./user.service";
   controllers: [UserController],
   providers: [
     UserService,
+    UserAccessService,
     UserImportService,
     UserPasswordEmailService,
+    UserRepository,
+    UserAccountRepository,
+    UserRoleRepository,
+    UserGroupAssignmentRepository,
+    UserCourseStatisticsRepository,
+    UserNotificationRecipientRepository,
     UserImportRepository,
     UserDirectoryManagementRepository,
     UserLimitRepository,
