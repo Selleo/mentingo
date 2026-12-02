@@ -34821,6 +34821,19 @@ export interface DeleteNewsResponse {
   };
 }
 
+export interface UploadFileToNewsBody {
+  /**
+   * File
+   * @format binary
+   */
+  file?: File;
+  /** @default "en" */
+  language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+  title: string;
+  description: string;
+  visibility?: "public" | "private";
+}
+
 export interface UploadFileToNewsResponse {
   data: {
     /** @format uuid */
@@ -50049,14 +50062,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
      */
     newsControllerUploadFileToNews: (
       id: string,
-      data: {
-        /** @format binary */
-        file: File;
-        language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-        title: string;
-        description: string;
-        visibility?: "public" | "private";
-      },
+      data: UploadFileToNewsBody,
       params: RequestParams = {},
     ) =>
       this.request<UploadFileToNewsResponse, any>({

@@ -20295,44 +20295,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "file": {
-                    "type": "string",
-                    "format": "binary"
-                  },
-                  "language": {
-                    "type": "string",
-                    "enum": [
-                      "en",
-                      "pl",
-                      "de",
-                      "lt",
-                      "cs",
-                      "es",
-                      "fr"
-                    ]
-                  },
-                  "title": {
-                    "type": "string"
-                  },
-                  "description": {
-                    "type": "string"
-                  },
-                  "visibility": {
-                    "type": "string",
-                    "enum": [
-                      "public",
-                      "private"
-                    ]
-                  }
-                },
-                "required": [
-                  "file",
-                  "language",
-                  "title",
-                  "description"
-                ]
+                "$ref": "#/components/schemas/UploadFileToNewsBody"
               }
             }
           }
@@ -181718,6 +181681,72 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "UploadFileToNewsBody": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "format": "binary",
+            "description": "File",
+            "type": "string"
+          },
+          "language": {
+            "default": "en",
+            "anyOf": [
+              {
+                "const": "en",
+                "type": "string"
+              },
+              {
+                "const": "pl",
+                "type": "string"
+              },
+              {
+                "const": "de",
+                "type": "string"
+              },
+              {
+                "const": "lt",
+                "type": "string"
+              },
+              {
+                "const": "cs",
+                "type": "string"
+              },
+              {
+                "const": "es",
+                "type": "string"
+              },
+              {
+                "const": "fr",
+                "type": "string"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "visibility": {
+            "anyOf": [
+              {
+                "const": "public",
+                "type": "string"
+              },
+              {
+                "const": "private",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "language",
+          "title",
+          "description"
         ]
       },
       "UploadFileToNewsResponse": {

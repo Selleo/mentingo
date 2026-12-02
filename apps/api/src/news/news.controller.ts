@@ -26,9 +26,7 @@ import {
   ALLOWED_WORD_FILE_TYPES,
   PERMISSIONS,
   RESOURCE_VISIBILITY,
-  SUPPORTED_LANGUAGES,
   SupportedLanguages,
-  type EditableResourceVisibility,
   ENTITY_TYPES,
   FEATURES,
   MAX_IMAGE_FILE_SIZE_BYTES,
@@ -60,21 +58,32 @@ import { CreateNews, createNewsSchema } from "./schemas/createNews.schema";
 import {
   deleteNewsLanguageResponseSchema,
   deleteNewsResponseSchema,
+  type DeleteNewsLanguageResponse,
+  type DeleteNewsResponse,
 } from "./schemas/deleteNews.schema";
-import { previewNewsRequestSchema, previewNewsResponseSchema } from "./schemas/previewNews.schema";
+import {
+  previewNewsRequestSchema,
+  previewNewsResponseSchema,
+  type PreviewNewsRequest,
+  type PreviewNewsResponse,
+} from "./schemas/previewNews.schema";
 import {
   createNewsResponseSchema,
   getNewsWithPlainContentSchema,
   paginatedNewsListResponseSchema,
   uploadNewsFileResponseSchema,
+  type CreateNewsResponse,
+  type GetNewsResponse,
+  type GetNewsResponseWithPlainContent,
+  type UploadNewsFileResponse,
 } from "./schemas/selectNews.schema";
 import {
   UpdateNews,
   updateNewsMultipartSchema,
   updateNewsSchema,
 } from "./schemas/updateNews.schema";
+import { uploadNewsFileSchema, type UploadNewsFile } from "./schemas/uploadNewsFile.schema";
 
-import type { GetNewsResponse, GetNewsResponseWithPlainContent } from "./schemas/selectNews.schema";
 @UsePipes(SanitizeRichTextPipe)
 @Controller("news")
 export class NewsController {
@@ -108,9 +117,9 @@ export class NewsController {
   })
   @RequirePermission(PERMISSIONS.NEWS_MANAGE, PERMISSIONS.NEWS_MANAGE_OWN)
   async generateNewsPreview(
-    @Body() body: { newsId: UUIDType; language: SupportedLanguages; content: string },
+    @Body() body: PreviewNewsRequest,
     @CurrentUser() currentUser: CurrentUserType,
-  ): Promise<BaseResponse<{ parsedContent: string }>> {
+  ): Promise<BaseResponse<PreviewNewsResponse>> {
     const { newsId, language, content } = body;
     const previewContent = await this.newsService.generateNewsPreview(
       newsId,
@@ -152,7 +161,7 @@ export class NewsController {
     response: baseResponse(getNewsWithPlainContentSchema),
   })
   async getNews(
-    @Param("id") id: string,
+    @Param("id") id: UUIDType,
     @Query("language") language: SupportedLanguages,
     @CurrentUser() currentUser?: CurrentUserType,
   ): Promise<BaseResponse<GetNewsResponseWithPlainContent>> {
@@ -190,7 +199,7 @@ export class NewsController {
   async createNews(
     @Body() createNewsBody: CreateNews,
     @CurrentUser() currentUser: CurrentUserType,
-  ) {
+  ): Promise<BaseResponse<CreateNewsResponse>> {
     const createdNews = await this.newsService.createNews(createNewsBody, currentUser);
 
     return new BaseResponse(createdNews);
@@ -207,7 +216,7 @@ export class NewsController {
   })
   @RequirePermission(PERMISSIONS.NEWS_MANAGE, PERMISSIONS.NEWS_MANAGE_OWN)
   async updateNews(
-    @Param("id") id: string,
+    @Param("id") id: UUIDType,
     @Body(new ValidateMultipartPipe(updateNewsSchema), SanitizeRichTextPipe)
     updateNewsBody: UpdateNews,
     @UploadedFiles(
@@ -220,10 +229,10 @@ export class NewsController {
       }),
     )
     coverFiles: Express.Multer.File[] = [],
-    @CurrentUser() currentUser?: CurrentUserType,
-    @Req() request?: McpRequest,
-  ) {
-    if (request?.mcpUploadGrant)
+    @CurrentUser() currentUser: CurrentUserType,
+    @Req() request: McpRequest,
+  ): Promise<BaseResponse<CreateNewsResponse>> {
+    if (request.mcpUploadGrant)
       assertEditorialCoverUploadGrant(
         request.mcpUploadGrant,
         ENTITY_TYPES.NEWS,
@@ -253,10 +262,10 @@ export class NewsController {
   })
   @RequirePermission(PERMISSIONS.NEWS_MANAGE, PERMISSIONS.NEWS_MANAGE_OWN)
   async addNewLanguage(
-    @Param("id") id: string,
+    @Param("id") id: UUIDType,
     @Body() createLanguageBody: CreateNews,
-    @CurrentUser() currentUser?: CurrentUserType,
-  ) {
+    @CurrentUser() currentUser: CurrentUserType,
+  ): Promise<BaseResponse<CreateNewsResponse>> {
     const createdLanguage = await this.newsService.createNewsLanguage(
       id,
       createLanguageBody,
@@ -279,8 +288,8 @@ export class NewsController {
   async deleteNewsLanguage(
     @Param("id") id: UUIDType,
     @Query("language") language: SupportedLanguages,
-    @CurrentUser() currentUser?: CurrentUserType,
-  ) {
+    @CurrentUser() currentUser: CurrentUserType,
+  ): Promise<BaseResponse<DeleteNewsLanguageResponse>> {
     const updatedNews = await this.newsService.deleteNewsLanguage(id, language, currentUser);
 
     return new BaseResponse(updatedNews);
@@ -293,7 +302,10 @@ export class NewsController {
     response: baseResponse(deleteNewsResponseSchema),
   })
   @RequirePermission(PERMISSIONS.NEWS_MANAGE, PERMISSIONS.NEWS_MANAGE_OWN)
-  async deleteNews(@Param("id") id: string, @CurrentUser() currentUser?: CurrentUserType) {
+  async deleteNews(
+    @Param("id") id: UUIDType,
+    @CurrentUser() currentUser: CurrentUserType,
+  ): Promise<BaseResponse<DeleteNewsResponse>> {
     const deletedNews = await this.newsService.deleteNews(id, currentUser);
 
     return new BaseResponse(deletedNews);
@@ -303,39 +315,18 @@ export class NewsController {
   @RequireFeature({ features: [FEATURES.NEWS] })
   @UseInterceptors(FileInterceptor("file"))
   @ApiConsumes("multipart/form-data")
-  @ApiBody({
-    schema: {
-      type: "object",
-      properties: {
-        file: {
-          type: "string",
-          format: "binary",
-        },
-        language: {
-          type: "string",
-          enum: Object.values(SUPPORTED_LANGUAGES),
-        },
-        title: {
-          type: "string",
-        },
-        description: {
-          type: "string",
-        },
-        visibility: {
-          type: "string",
-          enum: [RESOURCE_VISIBILITY.PUBLIC, RESOURCE_VISIBILITY.PRIVATE],
-        },
-      },
-      required: ["file", "language", "title", "description"],
-    },
-  })
   @Validate({
-    request: [{ type: "param", name: "id", schema: UUIDSchema }],
+    request: [
+      { type: "param", name: "id", schema: UUIDSchema },
+      { type: "body", schema: uploadNewsFileSchema },
+    ],
     response: baseResponse(uploadNewsFileResponseSchema),
   })
   @RequirePermission(PERMISSIONS.NEWS_MANAGE, PERMISSIONS.NEWS_MANAGE_OWN)
   async uploadFileToNews(
-    @Param("id") id: string,
+    @Param("id") id: UUIDType,
+    @Body(new ValidateMultipartPipe(uploadNewsFileSchema), SanitizeRichTextPipe)
+    uploadNewsFileBody: UploadNewsFile,
     @UploadedFile(
       getBaseFileTypePipe(
         buildFileTypeRegex([
@@ -349,13 +340,12 @@ export class NewsController {
       ).build({ errorHttpStatusCode: HttpStatus.BAD_REQUEST }),
     )
     file: Express.Multer.File,
-    @Body("language") language: SupportedLanguages,
-    @Body("title") title: string,
-    @Body("description") description: string,
-    @Body("visibility") visibility: EditableResourceVisibility = RESOURCE_VISIBILITY.PUBLIC,
-    @CurrentUser() currentUser: CurrentUserType | undefined,
+    @CurrentUser() currentUser: CurrentUserType,
     @Req() request: McpRequest,
-  ) {
+  ): Promise<BaseResponse<UploadNewsFileResponse>> {
+    const { language, title, description } = uploadNewsFileBody;
+    const visibility = uploadNewsFileBody.visibility ?? RESOURCE_VISIBILITY.PUBLIC;
+
     if (request.mcpUploadGrant) {
       assertEditorialUploadGrant(
         request.mcpUploadGrant,
@@ -368,15 +358,16 @@ export class NewsController {
         visibility,
       );
     }
-    const fileData = await this.newsService.uploadFileToNews(
-      id,
+
+    const fileData = await this.newsService.uploadFileToNews({
+      newsId: id,
       file,
       language,
       title,
       description,
       visibility,
       currentUser,
-    );
+    });
 
     return new BaseResponse(fileData);
   }

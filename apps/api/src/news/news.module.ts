@@ -7,6 +7,7 @@ import { ResourceLibraryModule } from "src/resource-library/resource-library.mod
 import { SettingsModule } from "src/settings/settings.module";
 
 import { NewsController } from "./news.controller";
+import { NewsRepository } from "./news.repository";
 import { NewsService } from "./news.service";
 
 @Module({
@@ -19,6 +20,6 @@ import { NewsService } from "./news.service";
     SearchIndexModule,
   ],
   controllers: [NewsController],
-  providers: [NewsService],
+  providers: [NewsService, NewsRepository],
 })
 export class NewsModule {}
