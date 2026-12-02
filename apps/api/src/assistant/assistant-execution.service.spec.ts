@@ -92,11 +92,26 @@ describe("AssistantExecutionService", () => {
       promptService as unknown as PromptService,
       assistantRealtimeService as unknown as AssistantRealtimeService,
       creatorAccess as unknown as AssistantCreatorAccessService,
-      { validateText: jest.fn(), resolve: jest.fn() } as unknown as AiPersonReferencesService,
+      {
+        validateText: jest.fn(),
+        resolve: jest.fn(),
+        list: jest.fn().mockResolvedValue([{ ref: "@person_3" }]),
+      } as unknown as AiPersonReferencesService,
       {
         getUserAccess: jest.fn().mockResolvedValue({ permissions: [] }),
       } as unknown as PermissionsService,
     );
+  });
+
+  it("keeps a thread usable after one mentioned person becomes unavailable", async () => {
+    assistantRepository.getHistory.mockResolvedValue([
+      { role: "user", text: "@person_31 and @person_3" },
+    ]);
+    const context = await service.loadContext(identity);
+    expect(context.personRefs).toEqual(["@person_3"]);
+    expect(context.messages).toEqual([
+      { role: "user", content: "[unavailable person] and @person_3" },
+    ]);
   });
 
   it("rechecks semantic creator proposals and persists only an authorized final handoff", async () => {

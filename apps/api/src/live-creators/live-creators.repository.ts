@@ -6,7 +6,7 @@ import { courseAuthoringExportHash } from "src/luma/course-authoring-export-hash
 import { DB } from "src/storage/db/db.providers";
 import { liveCreatorReceipts, liveCreatorSessions } from "src/storage/schema";
 
-import type { CreatorDomain, CreatorOpen } from "./live-creators.schema";
+import type { CreatorDomain, CreatorItem, CreatorOpen } from "./live-creators.schema";
 import type { CurrentUserType } from "src/common/types/current-user.type";
 
 @Injectable()
@@ -59,6 +59,18 @@ export class LiveCreatorsRepository {
       throw new ConflictException("creator.sessionConflict");
     }
     return session;
+  }
+
+  async storeProjectedItems(id: string, actor: CurrentUserType, items: CreatorItem[]) {
+    const table = liveCreatorSessions;
+    await this.db
+      .update(table)
+      .set({
+        baseline: sql`jsonb_set(${table.baseline}, '{projectedItems}', ${JSON.stringify(items)}::jsonb)`,
+      })
+      .where(
+        and(eq(table.id, id), eq(table.ownerId, actor.userId), eq(table.tenantId, actor.tenantId)),
+      );
   }
 
   async history(

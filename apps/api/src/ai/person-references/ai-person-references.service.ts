@@ -23,8 +23,9 @@ function contactDescription(actor: Actor, surface: PersonSurface) {
     : sql<string>`right(${users.id}::text,8)`;
 }
 
+export const personTokenPattern = /@person_[\p{L}\p{N}_]*/gu;
 export function personTokens(text: string) {
-  return [...new Set(text.match(/@person_[\p{L}\p{N}_]*/gu) ?? [])];
+  return [...new Set(text.match(personTokenPattern) ?? [])];
 }
 const invalid = () => new BadRequestException("aiPerson.referenceUnavailable");
 const displayName = sql<string>`trim(concat_ws(' ', ${users.firstName}, ${users.lastName}))`;
@@ -114,6 +115,12 @@ export class AiPersonReferencesService {
       .limit(1);
     return scope;
   }
+  /** For historical comparison only. Never use these bindings to authorize a tool or a write. */
+  async storedReferences(actor: Actor, surface: PersonSurface, scopeId: string) {
+    const scope = await this.scope(actor, surface, scopeId);
+    return new Map(Object.entries(scope?.bindings ?? {}).map(([ref, id]) => [id, ref]));
+  }
+
   private async merge(
     actor: Actor,
     surface: PersonSurface,
@@ -243,8 +250,14 @@ export class AiPersonReferencesService {
     text: string,
   ) {
     const entries: Record<string, string> = {};
-    for (const ref of personTokens(text))
-      entries[ref] = await this.resolve(actor, "assistant", threadId, ref);
+    const mentioned = new Set(personTokens(text));
+    if (!mentioned.size) return;
+    const available = await this.list(actor, "assistant", threadId);
+    if (!available.some(({ ref }) => mentioned.has(ref))) return;
+    const stored = await this.scope(actor, "assistant", threadId);
+    const allowed = new Set(available.map(({ ref }) => ref));
+    for (const [ref, id] of Object.entries(stored?.bindings ?? {}))
+      if (mentioned.has(ref) && allowed.has(ref)) entries[ref] = id;
     const people = [...new Set(Object.values(entries))];
     if (!people.length) return;
     const eligible = await this.eligibility(actor, surface);
@@ -252,7 +265,10 @@ export class AiPersonReferencesService {
       .select({ id: users.id })
       .from(users)
       .where(and(eligible, inArray(users.id, people)));
-    if (permitted.length !== people.length) throw invalid();
-    await this.merge(actor, surface, sessionId, entries);
+    const permittedIds = new Set(permitted.map(({ id }) => id));
+    const inherited = Object.fromEntries(
+      Object.entries(entries).filter(([, id]) => permittedIds.has(id)),
+    );
+    if (Object.keys(inherited).length) await this.merge(actor, surface, sessionId, inherited);
   }
 }

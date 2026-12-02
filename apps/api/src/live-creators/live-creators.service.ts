@@ -71,6 +71,14 @@ export function selectedItems(
   const selected = items.filter((item) => chosen.has(item.id));
   if (selected.length !== chosen.size || !chosen.size)
     throw new BadRequestException("creator.invalidSelection");
+  for (const item of selected) {
+    if (domain !== "competencies" || item.kind !== "competency") continue;
+    const baseline = initial.find(
+      (original) => original.kind === item.kind && original.id === item.id,
+    );
+    if ((item.baseRevision ?? 0) !== (baseline?.baseRevision ?? 0))
+      throw new BadRequestException("creator.invalidItems");
+  }
   const available = new Set(initial.map((item) => item.id));
   for (const item of selected) {
     if (item.operation === "delete") available.delete(item.id);
@@ -106,6 +114,7 @@ export class LiveCreatorsService {
       return;
     if (
       domain === "competencies" &&
+      hasPermission(actor.permissions, PERMISSIONS.COMPETENCIES_USE) &&
       hasPermission(actor.permissions, PERMISSIONS.COMPETENCIES_MANAGE)
     ) {
       const configuration = await this.competenciesService.getConfiguration(actor);
@@ -162,7 +171,13 @@ export class LiveCreatorsService {
     );
     const baselineItems = new Map(
       sourceItems(
-        await this.encodePeople(baseline.items ?? [], actor, snapshot.domain, snapshot.sessionId),
+        baseline.projectedItems ??
+          (await this.historicalPeople(
+            baseline.items ?? [],
+            actor,
+            snapshot.domain,
+            snapshot.sessionId,
+          )),
       ).map((item) => [item.id, item]),
     );
     return {
@@ -205,6 +220,20 @@ export class LiveCreatorsService {
     return { ...snapshot, applied: await this.repository.isApplied(id, actor.tenantId) };
   }
 
+  private async historicalPeople(
+    value: unknown,
+    actor: CurrentUserType,
+    domain: CreatorDomain,
+    id: string,
+  ) {
+    let stored: ReturnType<AiPersonReferencesService["storedReferences"]> | undefined;
+    return mapCreatorPersonFields(value, async (identity) => {
+      if (identity.startsWith("@")) return identity;
+      stored ??= this.personReferences.storedReferences(actor, domain, id);
+      return (await stored).get(identity) ?? "[unavailable person]";
+    });
+  }
+
   private async encodePeople(
     value: unknown,
     actor: CurrentUserType,
@@ -232,7 +261,7 @@ export class LiveCreatorsService {
     // Historical Core baselines may predate the scoped picker and contain directory candidates.
     const { users: _users, verifierCandidates: _people, ...safe } = context;
     if (safe.competencies)
-      safe.competencies = await this.encodePeople(safe.competencies, actor, domain, id);
+      safe.competencies = await this.historicalPeople(safe.competencies, actor, domain, id);
     if (safe.valueSchemas)
       safe.valueSchemas = await this.encodePeople(safe.valueSchemas, actor, domain, id);
     const personRefs = (await this.personReferences.list(actor, domain, id)).map((row) => row.ref);
@@ -266,11 +295,16 @@ export class LiveCreatorsService {
           history.map((turn) => turn.text).join("\n"),
         );
       await this.personReferences.validateText(actor, domain, opened.id, input.brief);
+      if (opened.baseline.projectedItems === undefined) {
+        const projectedItems = sourceItems(
+          await this.encodePeople(opened.baseline.items, actor, domain, opened.id),
+        );
+        await this.repository.storeProjectedItems(opened.id, actor, projectedItems);
+        opened.baseline.projectedItems = projectedItems;
+      }
       return opened;
     });
-    const modelItems = sourceItems(
-      await this.encodePeople(session.baseline.items, actor, domain, session.id),
-    );
+    const modelItems = sourceItems(session.baseline.projectedItems);
     const modelContext = await this.modelContext(
       session.baseline.context as Record<string, unknown>,
       actor,
@@ -433,7 +467,9 @@ export class LiveCreatorsService {
     if (snapshot.revision !== selection.expectedRevision || snapshot.status === "generating")
       throw new ConflictException("creator.previewChanged");
     const initial = sourceItems(session.baseline.items);
-    const projectedInitial = sourceItems(await this.encodePeople(initial, actor, domain, id));
+    const projectedInitial = sourceItems(
+      session.baseline.projectedItems ?? (await this.historicalPeople(initial, actor, domain, id)),
+    );
     const selected = selectedItems(
       sourceItems(snapshot.items),
       selection,

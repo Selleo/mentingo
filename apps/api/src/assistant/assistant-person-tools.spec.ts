@@ -25,6 +25,22 @@ describe("assistant person references", () => {
     ])
       expect(() => selectedPersonArgument(args)).toThrow();
   });
+  it("projects the paginated group list for the selected person", () => {
+    const group = { id: "group-id", name: "Team" };
+    const result = projectAssistantResult(
+      "list_user_groups",
+      {
+        structuredContent: {
+          data: [{ ...group, members: [personal] }],
+          pagination: { totalItems: 1 },
+        },
+        content: [],
+      },
+      "@person_42",
+    );
+    expect(result.structuredContent).toEqual({ personRef: "@person_42", groups: [group] });
+    expect(JSON.stringify(result.content)).not.toContain(personal.email);
+  });
   it.each(["get_my_user_details", "get_user_details"])(
     "hides extended profile fields in both outputs of %s",
     (tool) => {

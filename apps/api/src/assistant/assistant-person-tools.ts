@@ -104,7 +104,9 @@ export function projectAssistantResult(
     : {};
   let data: Record<string, unknown>;
   if (isSelectedPersonTool(name) || isOwnProfileTool(name)) {
-    const row = object(source.data) ? source.data : source;
+    let row = source;
+    if (object(source.data)) row = source.data;
+    if (name === "list_user_groups" && Array.isArray(source.data)) row = { groups: source.data };
     data = { ...(personRef && { personRef }) };
     for (const key of [
       "roleSlugs",

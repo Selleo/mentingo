@@ -52,15 +52,15 @@ describe("person reference boundary", () => {
   });
   it("inherits only aliases occurring in the authorized handoff transcript", async () => {
     const refs = new AiPersonReferencesService({} as never, {} as never);
-    const resolve = jest.spyOn(refs, "resolve").mockRejectedValue(new BadRequestException());
+    const list = jest.spyOn(refs, "list").mockResolvedValue([]);
     await expect(
       refs.inherit(actor, "automations", "dest", "thread", "No selected people"),
     ).resolves.toBeUndefined();
-    expect(resolve).not.toHaveBeenCalled();
+    expect(list).not.toHaveBeenCalled();
     await expect(
       refs.inherit(actor, "automations", "dest", "thread", "Invite @person_4"),
-    ).rejects.toBeInstanceOf(BadRequestException);
-    expect(resolve).toHaveBeenCalledWith(actor, "assistant", "thread", "@person_4");
+    ).resolves.toBeUndefined();
+    expect(list).toHaveBeenCalledWith(actor, "assistant", "thread");
   });
   it("replaces recipient and verifier fields and preserves content IDs and labels", async () => {
     const input = {

@@ -14,6 +14,7 @@ import {
 import {
   AiPersonReferencesService,
   personTokens,
+  personTokenPattern,
 } from "src/ai/person-references/ai-person-references.service";
 import { AiRuntimeService } from "src/ai/services/ai-runtime.service";
 import { PromptService } from "src/ai/services/prompt.service";
@@ -154,14 +155,21 @@ export class AssistantExecutionService {
         ),
       ]);
       const messages = history.map((message) => ({ role: message.role, content: message.text }));
-      const mentioned = [...new Set(messages.flatMap((message) => personTokens(message.content)))];
-      if (mentioned.length) {
+      const mentioned = new Set(messages.flatMap((message) => personTokens(message.content)));
+      let personRefs: string[] = [];
+      if (mentioned.size) {
         const actor = await this.personActor(input, run.userId);
-        for (const ref of mentioned)
-          await this.people.resolve(actor, "assistant", run.threadId, ref);
+        personRefs = (await this.people.list(actor, "assistant", run.threadId))
+          .map(({ ref }) => ref)
+          .filter((ref) => mentioned.has(ref));
+        const available = new Set(personRefs);
+        for (const message of messages)
+          message.content = message.content.replace(personTokenPattern, (ref) =>
+            available.has(ref) ? ref : "[unavailable person]",
+          );
       }
       return {
-        personRefs: mentioned,
+        personRefs,
         capabilities,
         instructions: [
           instructions,

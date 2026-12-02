@@ -15,7 +15,7 @@ import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 import { AutomationCreatorService } from "./automation-creator.service";
 import { CompetenciesCreatorService } from "./competencies-creator.service";
 import { LiveCreatorsRepository } from "./live-creators.repository";
-import { LiveCreatorsService } from "./live-creators.service";
+import { LiveCreatorsService, selectedItems } from "./live-creators.service";
 
 import type { CurrentUserType } from "src/common/types/current-user.type";
 
@@ -54,6 +54,7 @@ async function setup(context: unknown) {
   const resolve = jest
     .fn()
     .mockRejectedValue(new BadRequestException("aiPerson.referenceUnavailable"));
+  const storedReferences = jest.fn().mockResolvedValue(new Map());
   const module = await Test.createTestingModule({
     providers: [
       LiveCreatorsService,
@@ -68,6 +69,7 @@ async function setup(context: unknown) {
       {
         provide: AiPersonReferencesService,
         useValue: {
+          storedReferences,
           adopt: jest.fn(),
           list: jest.fn().mockResolvedValue([]),
           validateText: jest.fn(),
@@ -96,6 +98,7 @@ async function setup(context: unknown) {
     ],
   }).compile();
   return {
+    storedReferences,
     service: module.get(LiveCreatorsService),
     permissions: module.get(PermissionsService),
     owned,
@@ -107,6 +110,69 @@ async function setup(context: unknown) {
 }
 
 describe("creator transcript handoff", () => {
+  it("blocks an update to a competency outside the session baseline", () => {
+    const item = { id: randomUUID(), kind: "competency" as const, baseRevision: 3, value: {} };
+    expect(() => selectedItems([item], { expectedRevision: 1 }, [], "competencies")).toThrow(
+      BadRequestException,
+    );
+    expect(selectedItems([item], { expectedRevision: 1 }, [item], "competencies")).toEqual([item]);
+  });
+
+  it("checks use permission before opening a competency session", async () => {
+    const { service } = await setup({});
+    await expect(
+      service.open(
+        "competencies",
+        { commandId: randomUUID(), brief: "Draft", language: SUPPORTED_LANGUAGES.EN },
+        { ...actor, permissions: [PERMISSIONS.COMPETENCIES_MANAGE] },
+      ),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
+  it("compares saved verifier references without rebinding on repeated reads", async () => {
+    const { service, owned, get, resolve } = await setup({});
+    const item = { id: randomUUID(), kind: "step", value: { userId: "@person_9" } };
+    owned.mockResolvedValue({
+      baseline: { items: [{ ...item, value: { userId: randomUUID() } }], projectedItems: [item] },
+    });
+    get.mockResolvedValue({ sessionId, domain: "automations", items: [item], turns: [] });
+    for (let read = 0; read < 2; read++)
+      expect((await service.get("automations", sessionId, actor)).changedItemIds).toEqual([]);
+    expect(resolve).not.toHaveBeenCalled();
+  });
+
+  it("reads legacy baselines with one scoped lookup, including archived verifiers", async () => {
+    const { service, owned, get, storedReferences, resolve } = await setup({});
+    const first = randomUUID();
+    const second = randomUUID();
+    const item = {
+      id: randomUUID(),
+      kind: "competency",
+      value: { levels: [{ conditions: [{ verifierIds: [first, second] }] }] },
+    };
+    storedReferences.mockResolvedValue(
+      new Map([
+        [first, "@person_11"],
+        [second, "@person_12"],
+      ]),
+    );
+    owned.mockResolvedValue({ baseline: { items: [item] } });
+    get.mockResolvedValue({
+      sessionId,
+      domain: "automations",
+      items: [
+        {
+          ...item,
+          value: { levels: [{ conditions: [{ verifierIds: ["@person_11", "@person_12"] }] }] },
+        },
+      ],
+      turns: [],
+    });
+    expect((await service.get("automations", sessionId, actor)).changedItemIds).toEqual([]);
+    expect(storedReferences).toHaveBeenCalledTimes(1);
+    expect(resolve).not.toHaveBeenCalled();
+  });
+
   it("rejects a revoked recipient before native apply, even when the producer returns the frozen revision", async () => {
     const { service, command, resolve } = await setup({});
     const item = {

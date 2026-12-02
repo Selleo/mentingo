@@ -154,10 +154,10 @@ export function CreatorEmail({ item, onOpen, href, onBack, savedVariables, embed
       !languages.some((lang) => lang === path[contentIndex + 1]) ||
       path[contentIndex + 1] === language);
   const numeric = path?.slice(contentIndex + 1).find((segment) => /^\d+$/.test(segment));
+  const lastBlockIndex = blocks.length - 1;
+  const activeBlockIndex = numeric === undefined ? lastBlockIndex : Number(numeric);
   const writingIndex =
-    writingBody && blocks.length
-      ? Math.min(numeric === undefined ? blocks.length - 1 : Number(numeric), blocks.length - 1)
-      : -1;
+    writingBody && blocks.length ? Math.min(activeBlockIndex, lastBlockIndex) : -1;
   const frame = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLButtonElement>(null);
   useEffect(() => {
