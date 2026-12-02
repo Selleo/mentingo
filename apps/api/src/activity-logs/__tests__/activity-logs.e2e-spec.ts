@@ -690,7 +690,9 @@ describe("Activity Logs E2E", () => {
 
   describe("Settings activity logs", () => {
     it("should record UPDATE activity log when global accessibility is toggled", async () => {
-      await settingsService.updateGlobalUnregisteredUserCoursesAccessibility(currentAdminUser);
+      await inTenant(() =>
+        settingsService.updateGlobalUnregisteredUserCoursesAccessibility(currentAdminUser),
+      );
 
       const [updateLog] = await waitForLogs({ resourceId: globalSettingsId });
       const updateMetadata = parseMetadata(updateLog.metadata);
