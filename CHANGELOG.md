@@ -1,6 +1,46 @@
+<a name="v4.38.0"></a>
+
+## [v4.38.0] - 02.12.2026
+
+### Features:
+
+- build competencies and automations with live AI drafts ([#2366](https://github.com/Selleo/mentingo/issues/2366))
+
+- send people to a custom page when an organization's access has ended ([#2363](https://github.com/Selleo/mentingo/issues/2363))
+
+- let connected AI assistants view, check, edit and translate AI mentor and judge settings ([#2365](https://github.com/Selleo/mentingo/issues/2365))
+
+- let connected AI assistants add images to quiz questions ([#2364](https://github.com/Selleo/mentingo/issues/2364))
+
+- show learners feedback on their quiz answers ([#2360](https://github.com/Selleo/mentingo/issues/2360))
+
+- add option to shuffle quiz questions and answer options for each learner's attempt ([#2359](https://github.com/Selleo/mentingo/issues/2359))
+
+- let users adjust text size, contrast, motion and font to suit their needs ([#2357](https://github.com/Selleo/mentingo/issues/2357))
+
+### Bug Fixes:
+
+- fill-in-the-blanks dnd blanks look greyed out in quiz preview ([#2362](https://github.com/Selleo/mentingo/issues/2362))
+
+- identify podcast generation in authoring progress ([#2356](https://github.com/Selleo/mentingo/issues/2356))
+
+### Chores:
+
+- split settings into separate parts for each feature ([#2367](https://github.com/Selleo/mentingo/issues/2367))
+
+- make the news easier to maintain ([#2369](https://github.com/Selleo/mentingo/issues/2369))
+
+- make user management easier to maintain ([#2368](https://github.com/Selleo/mentingo/issues/2368))
+
+- improve backend e2e test coverage ([#2342](https://github.com/Selleo/mentingo/issues/2342))
+
+### Code Refactoring:
+
+- split MCP tool registrations into per-area files ([#2358](https://github.com/Selleo/mentingo/issues/2358))
+
 <a name="v4.37.0"></a>
 
-## [v4.37.0] - 26.11.2026
+## [v4.37.0] - 27.11.2026
 
 ### Features:
 
@@ -41,6 +81,8 @@
 - automatically check the platform against accessibility standards ([#2327](https://github.com/Selleo/mentingo/issues/2327))
 
 ### Documentation:
+
+- update changelog for version v4.37.0
 
 - highlight live training, competencies, gamification and more in README
 
@@ -4062,7 +4104,8 @@ Extend NotifyAdminsHandler to support both UserRegisteredEvent and UserPasswordC
 
 - add afterAll hook for cleaning up test context
 
-[Unreleased]: https://github.com/Selleo/mentingo/compare/v4.37.0...HEAD
+[Unreleased]: https://github.com/Selleo/mentingo/compare/v4.38.0...HEAD
+[v4.38.0]: https://github.com/Selleo/mentingo/compare/v4.37.0...v4.38.0
 [v4.37.0]: https://github.com/Selleo/mentingo/compare/v4.36.0...v4.37.0
 [v4.36.0]: https://github.com/Selleo/mentingo/compare/v4.35.0...v4.36.0
 [v4.35.0]: https://github.com/Selleo/mentingo/compare/v4.34.0...v4.35.0
