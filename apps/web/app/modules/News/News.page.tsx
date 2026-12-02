@@ -124,7 +124,11 @@ function NewsPage() {
                     setCurrentPage(1);
                   }}
                 >
-                  <SelectTrigger className="w-48" data-testid={NEWS_PAGE_HANDLES.STATUS_FILTER}>
+                  <SelectTrigger
+                    size="sm"
+                    className="w-48"
+                    data-testid={NEWS_PAGE_HANDLES.STATUS_FILTER}
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -146,8 +150,8 @@ function NewsPage() {
               {canManageNews && (
                 <Button
                   data-testid={NEWS_PAGE_HANDLES.CREATE_BUTTON}
-                  className="flex items-center justify-center rounded-full w-12 h-12"
                   variant="outline"
+                  size="icon"
                   onClick={createEmptyNews}
                 >
                   <Icon name="Plus" className="size-4" />

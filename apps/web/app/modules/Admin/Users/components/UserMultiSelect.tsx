@@ -35,10 +35,14 @@ export const UserMultiSelect = ({
     hidePlaceholderWhenSelected
     hideClearAllButton
     emptyIndicator={emptyIndicator}
-    className="w-full bg-background p-2"
+    // Same look and height as the design system text field (Input, SelectTrigger) next to it.
+    className="flex min-h-[52px] w-full items-center rounded-mds-field border-mds-border bg-mds-bg-field px-mds-16 py-1 hover:border-mds-border-strong focus-within:border-mds-focus-ring focus-within:ring-0"
     badgeClassName="bg-accent text-accent-foreground text-sm hover:bg-accent"
     commandProps={{ label: placeholder }}
-    inputProps={{ className: "w-full outline-none py-0 body-base" }}
+    inputProps={{
+      className:
+        "w-full outline-none py-0 body-base text-mds-text placeholder:text-mds-text-placeholder",
+    }}
     checkbox={false}
   />
 );

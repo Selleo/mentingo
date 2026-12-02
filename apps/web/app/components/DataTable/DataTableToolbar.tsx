@@ -54,7 +54,8 @@ export function DataTableToolbar({
             placeholder={searchPlaceholder}
             aria-label={searchPlaceholder ?? t("common.other.search")}
             wrapperClassName="w-full max-w-none sm:w-auto sm:min-w-64 sm:flex-1 lg:max-w-sm"
-            className="h-10 max-w-none"
+            fieldSize="sm"
+            className="max-w-none"
             clearable
             data-testid={searchTestId}
           />

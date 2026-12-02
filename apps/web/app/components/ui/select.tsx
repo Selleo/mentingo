@@ -2,8 +2,10 @@ import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import * as React from "react";
 
-import { designSystemFieldClassName } from "~/components/ui/input";
+import { designSystemFieldClassName, designSystemFieldSmallClassName } from "~/components/ui/input";
 import { cn } from "~/lib/utils";
+
+import type { FieldSize } from "~/components/ui/input";
 
 const Select = SelectPrimitive.Root;
 
@@ -13,12 +15,13 @@ const SelectValue = SelectPrimitive.Value;
 
 const SelectTrigger = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
->(({ className, children, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & { size?: FieldSize }
+>(({ className, children, size = "default", ...props }, ref) => (
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
       designSystemFieldClassName,
+      size === "sm" && designSystemFieldSmallClassName,
       "flex w-full items-center justify-between text-left data-[placeholder]:text-mds-text-placeholder [&>span]:line-clamp-1",
       className,
     )}

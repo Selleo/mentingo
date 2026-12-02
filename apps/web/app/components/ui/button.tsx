@@ -2,7 +2,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
-import { designSystemFieldClassName } from "~/components/ui/input";
+import { designSystemFieldClassName, designSystemFieldSmallClassName } from "~/components/ui/input";
 import { cn } from "~/lib/utils";
 
 // Mentingo design system button (specs/components/button.md): All Round Gothic 600, uppercase,
@@ -85,8 +85,14 @@ const buttonVariantStyles = cva(
       {
         // Field padding and height win over the button sizes.
         variant: "field",
-        size: ["default", "sm", "lg"],
+        size: ["default", "lg"],
         class: "h-auto px-mds-24 py-mds-12",
+      },
+      {
+        // Small field, e.g. date filters next to small selects in table toolbars.
+        variant: "field",
+        size: "sm",
+        class: designSystemFieldSmallClassName,
       },
       {
         // Ghost with text: no fill at rest, a quiet gray fill only on hover.

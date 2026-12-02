@@ -29,19 +29,19 @@ export function AdminLearningPathsHeader() {
   };
 
   return (
-    <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-      <div className="flex flex-col lg:p-0">
+    <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+      <div className="flex min-w-0 max-w-2xl flex-1 flex-col lg:p-0">
         <h4 className="h4 pb-1 text-neutral-950" data-testid={LEARNING_PATHS_PAGE_HANDLES.HEADING}>
           {t("adminLearningPathsView.title")}
         </h4>
-        <p className="body-lg-md text-neutral-800">{t("adminLearningPathsView.description")}</p>
+        <p className="body-base text-neutral-800">{t("adminLearningPathsView.description")}</p>
         <p className="details-md mt-1 text-neutral-600">
           {t("adminLearningPathsView.summary", { count: totalPaths })}
         </p>
       </div>
 
-      <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-        <LearningPathsSearchInput />
+      <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+        <LearningPathsSearchInput wrapperClassName="sm:w-72 sm:flex-none" />
         {canImportLearningPaths && (
           <Dialog
             open={isImportOpen}

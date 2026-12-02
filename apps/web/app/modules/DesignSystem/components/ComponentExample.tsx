@@ -8,6 +8,7 @@ type ComponentExampleProps = {
   description?: string;
   children: ReactNode;
   previewClassName?: string;
+  className?: string;
 };
 
 // A live component preview with its name, usage note and the JSX to copy.
@@ -17,8 +18,14 @@ export const ComponentExample = ({
   description,
   children,
   previewClassName,
+  className,
 }: ComponentExampleProps) => (
-  <li className="flex flex-col overflow-hidden rounded-mds-inner border border-mds-border bg-mds-bg-surface">
+  <li
+    className={cn(
+      "flex flex-col overflow-hidden rounded-mds-inner border border-mds-border bg-mds-bg-surface",
+      className,
+    )}
+  >
     <div
       className={cn(
         "flex min-h-32 flex-wrap items-center justify-center gap-mds-16 border-b border-mds-border bg-mds-bg-surface p-mds-24",

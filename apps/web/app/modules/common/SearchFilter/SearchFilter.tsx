@@ -228,7 +228,8 @@ export const SearchFilter: React.FC<SearchFilterProps> = ({
                   data-testid={filter.testId}
                   type="button"
                   variant="field"
-                  className={cn("h-10 w-full max-w-[320px] px-3 py-0 sm:w-[180px]", {
+                  size="sm"
+                  className={cn("w-full max-w-[320px] sm:w-[180px]", {
                     "text-mds-text-placeholder": !selectedDate,
                   })}
                 >

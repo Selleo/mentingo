@@ -1,16 +1,30 @@
 import { format, parseISO } from "date-fns";
+import { CalendarDays } from "lucide-react";
 import { useId, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { DatePicker } from "~/components/DatePicker";
+import { OptionPicker } from "~/components/OptionPicker/OptionPicker";
+import { SearchInput } from "~/components/SearchInput/SearchInput";
+import { Button } from "~/components/ui/button";
 import { Calendar } from "~/components/ui/calendar";
 import { FormValidationError } from "~/components/ui/form-validation-error";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { getDateLocale } from "~/utils/getDateLocale";
 
 import { ComponentExample } from "../components/ComponentExample";
 import { GroupHeader } from "../components/SectionHeader";
+
+import type { FieldSize } from "~/components/ui/input";
 
 type FieldExampleProps = {
   label: string;
@@ -95,6 +109,91 @@ const CalendarExample = () => {
   );
 };
 
+const FILTER_OPTIONS = [
+  { id: "all", label: "Wszystkie zasoby" },
+  { id: "courses", label: "Kursy" },
+  { id: "users", label: "Użytkownicy" },
+];
+
+const OptionPickerExample = () => {
+  const [selectedId, setSelectedId] = useState("all");
+
+  return (
+    <OptionPicker
+      label="Zasób"
+      placeholder="Wszystkie zasoby"
+      className="w-full sm:w-52"
+      options={FILTER_OPTIONS}
+      selectedIds={[selectedId]}
+      onToggle={({ id }) => setSelectedId(id)}
+    />
+  );
+};
+
+const SelectSmallExample = () => {
+  const selectId = useId();
+
+  return (
+    <div className="w-full sm:w-52">
+      <Label htmlFor={selectId} className="sr-only">
+        Zasób
+      </Label>
+      <Select defaultValue="all">
+        <SelectTrigger id={selectId} size="sm">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {FILTER_OPTIONS.map((option) => (
+            <SelectItem key={option.id} value={option.id}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+};
+
+type SearchExampleProps = {
+  fieldSize?: FieldSize;
+  defaultValue?: string;
+  wrapperClassName?: string;
+};
+
+// SearchInput labelled with the app's own search label; clearable, so typing shows the X.
+const SearchExample = ({ fieldSize, defaultValue = "", wrapperClassName }: SearchExampleProps) => {
+  const { t } = useTranslation();
+  const [value, setValue] = useState(defaultValue);
+
+  return (
+    <SearchInput
+      fieldSize={fieldSize}
+      value={value}
+      onChange={(event) => setValue(event.target.value)}
+      clearable
+      aria-label={t("common.other.search")}
+      wrapperClassName={wrapperClassName}
+      className="max-w-none"
+    />
+  );
+};
+
+const SmallSearchExample = ({ wrapperClassName }: { wrapperClassName?: string }) => (
+  <SearchExample fieldSize="sm" wrapperClassName={wrapperClassName} />
+);
+
+// The small field in a filter bar, like the activity log toolbar.
+const SmallFieldsRow = () => (
+  <div className="flex w-full flex-wrap items-center gap-mds-8">
+    <SmallSearchExample wrapperClassName="w-full sm:w-auto sm:min-w-56 sm:flex-1" />
+    <OptionPickerExample />
+    <Button type="button" variant="field" size="sm" className="w-full sm:w-[180px]">
+      <CalendarDays className="size-4 shrink-0 text-mds-text-muted" aria-hidden="true" />
+      <span className="grow truncate text-left">9 grudnia 2026</span>
+    </Button>
+  </div>
+);
+
 export const InputsSection = () => (
   <div className="flex flex-col gap-y-mds-64">
     <section className="flex flex-col gap-y-mds-24">
@@ -139,6 +238,83 @@ export const InputsSection = () => (
           previewClassName="items-start"
         >
           <FieldExample label="Organizacja" defaultValue="Mentingo" disabled />
+        </ComponentExample>
+      </ul>
+    </section>
+
+    <section className="flex flex-col gap-y-mds-24">
+      <GroupHeader
+        heading="Wyszukiwarka"
+        description="SearchInput: pole tekstowe z lupą po lewej. Z clearable pokazuje X do czyszczenia, gdy coś jest wpisane. Placeholder domyślnie „Szukaj...”."
+      />
+      <ul className="grid grid-cols-1 gap-mds-16 md:grid-cols-3">
+        <ComponentExample
+          label="Pusta"
+          code="<SearchInput value={…} onChange={…} clearable />"
+          previewClassName="items-start"
+        >
+          <SearchExample wrapperClassName="w-full" />
+        </ComponentExample>
+        <ComponentExample
+          label="Z tekstem"
+          code="<SearchInput value={…} onChange={…} clearable />"
+          description="X czyści pole."
+          previewClassName="items-start"
+        >
+          <SearchExample defaultValue="Bezpieczeństwo" wrapperClassName="w-full" />
+        </ComponentExample>
+        <ComponentExample
+          label="Mała"
+          code='<SearchInput fieldSize="sm" … />'
+          description="W paskach filtrów nad tabelami."
+          previewClassName="items-start"
+        >
+          <SearchExample fieldSize="sm" wrapperClassName="w-full" />
+        </ComponentExample>
+      </ul>
+    </section>
+
+    <section className="flex flex-col gap-y-mds-24">
+      <GroupHeader
+        heading="Mały rozmiar"
+        description="Do pasków filtrów i gęstych toolbarów: 40 px wysokości jak domyślny przycisk, 12 px odstępu po bokach, tekst 14 px. Ten sam radius, tło i stany co duże pole."
+      />
+      <ul className="grid grid-cols-1 gap-mds-16 md:grid-cols-3">
+        <ComponentExample
+          label="Pasek filtrów"
+          code={
+            '<SearchInput fieldSize="sm" />\n<OptionPicker … />\n<Button variant="field" size="sm">…</Button>'
+          }
+          description="Wyszukiwarka, picker i data obok siebie mają tę samą wysokość. Tak wygląda dziennik zdarzeń."
+          className="md:col-span-3"
+          previewClassName="items-start"
+        >
+          <SmallFieldsRow />
+        </ComponentExample>
+        <ComponentExample
+          label="Input"
+          code='<Input fieldSize="sm" />  // SearchInput przekazuje fieldSize dalej'
+          previewClassName="items-start"
+        >
+          <SmallSearchExample wrapperClassName="w-full" />
+        </ComponentExample>
+        <ComponentExample
+          label="Select"
+          code='<SelectTrigger size="sm" />'
+          previewClassName="items-start"
+        >
+          <SelectSmallExample />
+        </ComponentExample>
+        <ComponentExample
+          label="Data"
+          code='<Button variant="field" size="sm" />'
+          description="OptionPicker ma zawsze mały rozmiar."
+          previewClassName="items-start"
+        >
+          <Button type="button" variant="field" size="sm" className="w-full">
+            <CalendarDays className="size-4 shrink-0 text-mds-text-muted" aria-hidden="true" />
+            <span className="grow truncate text-left text-mds-text-placeholder">Od</span>
+          </Button>
         </ComponentExample>
       </ul>
     </section>
