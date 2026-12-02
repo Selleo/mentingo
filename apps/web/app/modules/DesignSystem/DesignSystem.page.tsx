@@ -1,19 +1,30 @@
+import { ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import {
+  navigationItemClassName,
+  navigationSectionHeadingClassName,
+  navigationSectionLabelClassName,
+} from "~/components/Navigation/navigationStyles";
 import { PlatformLogo } from "~/components/PlatformLogo";
 import { cn } from "~/lib/utils";
 
 import { SectionHeader } from "./components/SectionHeader";
-import { FOUNDATION_SECTIONS } from "./designSystem.sections";
+import { ALL_SECTIONS, NAV_GROUPS } from "./designSystem.sections";
+import { ButtonsSection } from "./sections/ButtonsSection";
+import { CardsSection } from "./sections/CardsSection";
 import { ColorsSection } from "./sections/ColorsSection";
+import { InputsSection } from "./sections/InputsSection";
 import { LogoSection } from "./sections/LogoSection";
 import { MotionSection } from "./sections/MotionSection";
 import { OverviewSection } from "./sections/OverviewSection";
 import { RadiusShadowSection } from "./sections/RadiusShadowSection";
 import { SpacingSection } from "./sections/SpacingSection";
+import { TextareaSection } from "./sections/TextareaSection";
 import { TypographySection } from "./sections/TypographySection";
 import { scrollToSection } from "./utils/scrollToSection";
 
+import type { DesignSystemNavGroup, DesignSystemSection } from "./designSystem.types";
 import type { MetaFunction } from "@remix-run/react";
 import type { ComponentType } from "react";
 
@@ -27,9 +38,13 @@ const SECTION_CONTENT: Record<string, ComponentType> = {
   siatka: SpacingSection,
   promienie: RadiusShadowSection,
   ruch: MotionSection,
+  przyciski: ButtonsSection,
+  "pola-tekstowe": InputsSection,
+  textarea: TextareaSection,
+  karty: CardsSection,
 };
 
-const FIRST_SECTION_ID = FOUNDATION_SECTIONS[0].id;
+const FIRST_SECTION_ID = ALL_SECTIONS[0].id;
 
 // Marks the section nearest the top of the viewport as active, for the sidebar and breadcrumbs.
 const useActiveSection = () => {
@@ -46,7 +61,7 @@ const useActiveSection = () => {
       { rootMargin: "-20% 0px -70% 0px" },
     );
 
-    FOUNDATION_SECTIONS.forEach((section) => {
+    ALL_SECTIONS.forEach((section) => {
       const element = document.getElementById(section.id);
       if (element) observer.observe(element);
     });
@@ -63,14 +78,16 @@ const useActiveSection = () => {
 };
 
 type SectionNavProps = {
+  sections: DesignSystemSection[];
   activeId: string;
+  id?: string;
   className?: string;
   itemClassName?: string;
 };
 
-const SectionNav = ({ activeId, className, itemClassName }: SectionNavProps) => (
-  <ul className={className}>
-    {FOUNDATION_SECTIONS.map((section) => {
+const SectionNav = ({ sections, activeId, id, className, itemClassName }: SectionNavProps) => (
+  <ul id={id} className={className}>
+    {sections.map((section) => {
       const isActive = section.id === activeId;
       return (
         <li key={section.id} className="shrink-0">
@@ -78,17 +95,10 @@ const SectionNav = ({ activeId, className, itemClassName }: SectionNavProps) => 
             href={`#${section.id}`}
             onClick={(event) => scrollToSection(event, section.id)}
             aria-current={isActive ? "location" : undefined}
-            className={cn(
-              "flex items-center gap-x-mds-12 rounded-mds-pill px-mds-12 py-mds-8 body-sm font-medium text-mds-text transition-colors duration-mds-control ease-mds-out hover:bg-mds-bg-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-mds-focus-outline",
-              isActive && "bg-primary-100 font-semibold text-primary-800 hover:bg-primary-100",
-              itemClassName,
-            )}
+            className={cn(navigationItemClassName({ isActive }), itemClassName)}
           >
             <span
-              className={cn(
-                "font-mono text-xs font-bold text-mds-text-muted",
-                isActive && "text-primary-800",
-              )}
+              className={cn("font-mono text-xs font-bold", !isActive && "text-mds-text-subtle")}
             >
               {section.number}
             </span>
@@ -100,10 +110,51 @@ const SectionNav = ({ activeId, className, itemClassName }: SectionNavProps) => 
   </ul>
 );
 
+type NavGroupProps = {
+  group: DesignSystemNavGroup;
+  activeId: string;
+};
+
+const NavGroup = ({ group, activeId }: NavGroupProps) => {
+  const [isOpen, setIsOpen] = useState(true);
+  const listId = `design-system-nav-${group.id}`;
+
+  return (
+    <div className="flex flex-col">
+      {group.collapsible && (
+        <button
+          type="button"
+          onClick={() => setIsOpen((open) => !open)}
+          aria-expanded={isOpen}
+          aria-controls={listId}
+          className={navigationSectionLabelClassName}
+        >
+          {group.title}
+          <ChevronDown
+            aria-hidden="true"
+            className={cn(
+              "size-mds-icon-sm text-mds-text-muted transition-transform duration-mds-element ease-mds-out",
+              !isOpen && "-rotate-90",
+            )}
+          />
+        </button>
+      )}
+      {!group.collapsible && <h2 className={navigationSectionHeadingClassName}>{group.title}</h2>}
+      {isOpen && (
+        <SectionNav
+          id={listId}
+          sections={group.sections}
+          activeId={activeId}
+          className="flex flex-col gap-y-mds-4"
+        />
+      )}
+    </div>
+  );
+};
+
 export default function DesignSystemPage() {
   const activeId = useActiveSection();
-  const activeSection =
-    FOUNDATION_SECTIONS.find((section) => section.id === activeId) ?? FOUNDATION_SECTIONS[0];
+  const activeSection = ALL_SECTIONS.find((section) => section.id === activeId) ?? ALL_SECTIONS[0];
 
   return (
     <div lang="pl" className="min-h-screen bg-mds-bg-page font-mds-text text-mds-text">
@@ -115,20 +166,19 @@ export default function DesignSystemPage() {
               App
             </span>
           </div>
-          <span className="shrink-0 text-right font-mds-display text-mds-button-sm uppercase leading-tight tracking-[0.1em] text-mds-text-muted">
+          <span
+            id="design-system-nav-label"
+            className="shrink-0 text-right font-mds-display text-mds-button-sm uppercase leading-tight tracking-[0.1em] text-mds-text-muted"
+          >
             Design
             <br />
             system
           </span>
         </div>
-        <nav aria-labelledby="design-system-nav-heading" className="flex flex-col gap-y-mds-8">
-          <h2
-            id="design-system-nav-heading"
-            className="px-mds-8 font-mds-display text-mds-button-sm font-bold uppercase tracking-[0.2em] text-mds-text"
-          >
-            Podstawy
-          </h2>
-          <SectionNav activeId={activeId} className="flex flex-col gap-y-mds-4" />
+        <nav aria-labelledby="design-system-nav-label" className="-mt-mds-16 flex flex-col">
+          {NAV_GROUPS.map((group) => (
+            <NavGroup key={group.id} group={group} activeId={activeId} />
+          ))}
         </nav>
       </aside>
 
@@ -141,20 +191,21 @@ export default function DesignSystemPage() {
             </p>
           </div>
           <nav
-            aria-labelledby="design-system-nav-heading"
+            aria-labelledby="design-system-nav-label"
             className="overflow-x-auto px-mds-16 pb-mds-12 lg:hidden"
           >
             <SectionNav
+              sections={ALL_SECTIONS}
               activeId={activeId}
               className="flex w-max gap-x-mds-4"
-              itemClassName="whitespace-nowrap"
+              itemClassName="w-auto whitespace-nowrap"
             />
           </nav>
         </header>
 
         <main className="mx-auto flex max-w-7xl flex-col gap-y-mds-96 px-mds-16 py-mds-48 md:px-mds-48">
           <h1 className="sr-only">Design system Mentingo</h1>
-          {FOUNDATION_SECTIONS.map((section) => {
+          {ALL_SECTIONS.map((section) => {
             const Content = SECTION_CONTENT[section.id];
             return (
               <section

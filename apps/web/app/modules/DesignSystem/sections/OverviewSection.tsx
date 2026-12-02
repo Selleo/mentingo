@@ -1,4 +1,4 @@
-import { FOUNDATION_SECTIONS } from "../designSystem.sections";
+import { ALL_SECTIONS } from "../designSystem.sections";
 import { scrollToSection } from "../utils/scrollToSection";
 
 const SOURCE_FILES = [
@@ -13,7 +13,7 @@ const SOURCE_FILES = [
 export const OverviewSection = () => (
   <div className="flex flex-col gap-y-mds-48">
     <ul className="grid grid-cols-1 gap-mds-16 sm:grid-cols-2 xl:grid-cols-3">
-      {FOUNDATION_SECTIONS.filter((section) => section.id !== "przeglad").map((section) => (
+      {ALL_SECTIONS.filter((section) => section.id !== "przeglad").map((section) => (
         <li key={section.id}>
           <a
             href={`#${section.id}`}

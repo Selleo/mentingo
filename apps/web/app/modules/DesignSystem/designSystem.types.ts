@@ -5,6 +5,13 @@ export type DesignSystemSection = {
   lead: string;
 };
 
+export type DesignSystemNavGroup = {
+  id: string;
+  title: string;
+  sections: DesignSystemSection[];
+  collapsible?: boolean;
+};
+
 export type ColorToken = {
   // CSS custom property that holds the colour, e.g. "--primary-500".
   variable: string;

@@ -8,7 +8,7 @@ export const SectionHeader = ({ section }: SectionHeaderProps) => (
   <header className="flex flex-col gap-y-mds-16">
     <span
       aria-hidden="true"
-      className="inline-flex w-fit items-center gap-x-mds-8 rounded-mds-pill bg-mds-tag-bg px-mds-24 py-mds-4 font-mds-display text-mds-button-sm font-bold uppercase tracking-[0.1em] text-mds-tag-text"
+      className="inline-flex w-fit items-center gap-x-mds-8 rounded-mds-pill bg-primary-300 px-mds-24 py-mds-4 font-mds-display text-mds-button-sm font-bold uppercase tracking-[0.1em] text-mds-tag-text"
     >
       <span className="font-mono font-semibold text-mds-text-muted">{section.number}</span>
       <span className="text-mds-text-muted">•</span>

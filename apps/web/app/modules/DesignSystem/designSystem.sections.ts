@@ -1,4 +1,4 @@
-import type { DesignSystemSection } from "./designSystem.types";
+import type { DesignSystemNavGroup, DesignSystemSection } from "./designSystem.types";
 
 // Developer-only page: copy is Polish and the page root sets lang="pl".
 export const FOUNDATION_SECTIONS: DesignSystemSection[] = [
@@ -45,3 +45,37 @@ export const FOUNDATION_SECTIONS: DesignSystemSection[] = [
     lead: "Czasy trwania i krzywe przejść. Najedź na wiersz, żeby zobaczyć ruch.",
   },
 ];
+
+export const COMPONENT_SECTIONS: DesignSystemSection[] = [
+  {
+    id: "przyciski",
+    number: "07",
+    title: "Przyciski",
+    lead: "Button z app/components/ui. Warianty marki idą za kolorem organizacji, a typografia to All Round Gothic 600 wielkimi literami.",
+  },
+  {
+    id: "pola-tekstowe",
+    number: "08",
+    title: "Pola tekstowe",
+    lead: "Input z etykietą (Label) i komunikatem błędu (FormValidationError). Ten sam wygląd pola mają Textarea i Select.",
+  },
+  {
+    id: "textarea",
+    number: "09",
+    title: "Textarea",
+    lead: "Pole wielowierszowe na dłuższe teksty: opisy, komentarze, odpowiedzi otwarte.",
+  },
+  {
+    id: "karty",
+    number: "10",
+    title: "Karty",
+    lead: "Card z app/components/ui na treść w panelach oraz karta widżetu panelu głównego.",
+  },
+];
+
+export const NAV_GROUPS: DesignSystemNavGroup[] = [
+  { id: "podstawy", title: "Podstawy", sections: FOUNDATION_SECTIONS },
+  { id: "komponenty", title: "Komponenty", sections: COMPONENT_SECTIONS, collapsible: true },
+];
+
+export const ALL_SECTIONS = NAV_GROUPS.flatMap((group) => group.sections);
