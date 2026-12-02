@@ -28,13 +28,11 @@
   <a href="#commercial-support">Commercial support</a>
 </p>
 
-<br />
-
 ## See it in action
 
 <!-- Replace with a 20-30 second GIF of a full voice role-play: start, conversation, end, score and feedback. -->
 <p align="center">
-  <img src="docs/assets/feature-ai-mentor.png" alt="Mentingo AI Mentor running a role-play conversation with a learner" />
+  <img src="docs/assets/screenshot-ai-mentor.jpg" alt="Mentingo AI Mentor running a role-play conversation with a learner" />
 </p>
 
 ## Practise a difficult conversation with AI. Get scored. Improve. Repeat.
@@ -51,137 +49,44 @@ Scenarios teams build with it:
 - **Compliance inspection** - answer an auditor's questions under pressure.
 - **Customer complaint** - calm an angry customer and resolve the issue.
 
-<br />
-
 ## Why Mentingo
 
-<table>
-  <tr>
-    <td width="220"><img src="docs/assets/icons/sparkles.svg" width="18" height="18" align="absmiddle" alt="" />&nbsp;&nbsp;<strong>AI&nbsp;at&nbsp;the&nbsp;core</strong></td>
-    <td>AI Mentor, voice role-play, automatic grading and AI course generation work together as one training loop - not bolted onto a classic LMS.</td>
-  </tr>
-  <tr>
-    <td width="220"><img src="docs/assets/icons/server.svg" width="18" height="18" align="absmiddle" alt="" />&nbsp;&nbsp;<strong>Your&nbsp;infrastructure</strong></td>
-    <td>Self-host it, or deploy it in your own AWS account from the Marketplace. Learner records never leave your organisation.</td>
-  </tr>
-  <tr>
-    <td width="220"><img src="docs/assets/icons/key-round.svg" width="18" height="18" align="absmiddle" alt="" />&nbsp;&nbsp;<strong>Bring&nbsp;your&nbsp;own&nbsp;AI</strong></td>
-    <td>Your OpenAI-compatible key or a self-hosted/local LLM - no vendor lock-in for prompts or learner data.</td>
-  </tr>
-  <tr>
-    <td width="220"><img src="docs/assets/icons/scale.svg" width="18" height="18" align="absmiddle" alt="" />&nbsp;&nbsp;<strong>MIT&nbsp;licence</strong></td>
-    <td>Modify, white-label and resell it without a copyleft obligation or a per-seat fee.</td>
-  </tr>
-  <tr>
-    <td width="220"><img src="docs/assets/icons/layers.svg" width="18" height="18" align="absmiddle" alt="" />&nbsp;&nbsp;<strong>Many&nbsp;organisations</strong></td>
-    <td>Multi-tenancy enforced with PostgreSQL Row-Level Security, with per-tenant domains and branding.</td>
-  </tr>
-  <tr>
-    <td width="220"><img src="docs/assets/icons/graduation-cap.svg" width="18" height="18" align="absmiddle" alt="" />&nbsp;&nbsp;<strong>Complete&nbsp;LMS</strong></td>
-    <td>SCORM import/export, learning paths, recertification, SSO, gamification, analytics and live training sessions.</td>
-  </tr>
-</table>
-
-<br />
+- **AI at the core, not bolted on.** AI Mentor, voice role-play, automatic grading and AI course generation work together as one training loop.
+- **Your infrastructure, your data.** Self-host it, or deploy it in your own AWS account from the Marketplace. Learner records never leave your organisation.
+- **Bring your own AI.** Your OpenAI-compatible key or a self-hosted/local LLM - no vendor lock-in for prompts or learner data.
+- **MIT licence.** Modify, white-label and resell it without a copyleft obligation or a per-seat fee.
+- **Built for many organisations.** Multi-tenancy enforced with PostgreSQL Row-Level Security, with per-tenant domains and branding.
+- **A complete corporate LMS.** SCORM import/export, learning paths, recertification, SSO, gamification, analytics and live training sessions.
 
 ## Who is it for
 
-<table>
-  <tr>
-    <td width="33%" align="center" valign="top">
-      <br />
-      <img src="docs/assets/icons/building-2.svg" width="32" height="32" alt="" />
-      <h3>Enterprise L&amp;D and HR</h3>
-      <p>Onboarding, product and mandatory training for hundreds or thousands of employees - one platform instead of ten tools, with proof on demand of who was trained and when.</p>
-    </td>
-    <td width="33%" align="center" valign="top">
-      <br />
-      <img src="docs/assets/icons/shield-check.svg" width="32" height="32" alt="" />
-      <h3>Compliance and risk</h3>
-      <p>Recurring, evidenced training (cyber security, safety, regulatory) with learner data kept in a jurisdiction and an infrastructure you control.</p>
-    </td>
-    <td width="33%" align="center" valign="top">
-      <br />
-      <img src="docs/assets/icons/code-xml.svg" width="32" height="32" alt="" />
-      <h3>Product and engineering</h3>
-      <p>Building an EdTech or HRTech product, or embedding training into your platform. MIT licence, typed OpenAPI client, multi-tenancy and white-labelling are in the box.</p>
-    </td>
-  </tr>
-</table>
+**Enterprise L&D and HR teams** running onboarding, product and mandatory training for hundreds or thousands of employees, who need one platform instead of ten tools - and who need to prove, on demand, who was trained and when.
 
-<br />
+**Compliance, security and risk owners** who have to deliver recurring, evidenced training (cyber security, safety, regulatory) and need learner data to stay in a jurisdiction and an infrastructure they control.
 
-## Product tour
+**Product and engineering teams** building an EdTech or HRTech product, or embedding training into an existing platform. MIT licence, typed OpenAPI client, multi-tenancy and white-labelling are in the box - no per-seat licence to resell around.
 
-<table>
-  <tr>
-    <td width="50%" valign="middle">
+## Screenshots
 
-### <img src="docs/assets/icons/layout-dashboard.svg" width="20" height="20" align="absmiddle" alt="" /> Admin dashboard
+**Admin dashboard** - deadlines at risk, upcoming live training, a to-do list and AI Mentor practice on one screen.
 
-Deadlines at risk, upcoming live training, a to-do list and AI Mentor practice - everything an L&amp;D admin needs on one screen.
+<img src="docs/assets/screenshot-admin.jpg" alt="Admin dashboard with calendar, deadline risks and AI Mentor practice" />
 
-</td>
-    <td width="50%" valign="middle">
-      <img src="docs/assets/feature-admin.png" alt="Admin dashboard with calendar, deadline risks and AI Mentor practice" />
-    </td>
+**Course catalog** - continue learning, top courses and one click into any course.
 
-  </tr>
-  <tr>
-    <td width="50%" valign="middle">
-      <img src="docs/assets/feature-course-catalog.png" alt="Course catalog with continue-learning and top courses" />
-    </td>
-    <td width="50%" valign="middle">
+<img src="docs/assets/screenshot-course-catalog.png" alt="Course catalog with continue-learning and top courses" />
 
-### <img src="docs/assets/icons/library.svg" width="20" height="20" align="absmiddle" alt="" /> Course catalog
+**Lesson view** - distraction-free lessons with video and a clear outline of what comes next.
 
-Continue learning, top courses and one click into any course - a catalog people open voluntarily.
+<img src="docs/assets/screenshot-lesson.png" alt="Lesson view with video content" />
 
-</td>
+**Assessment engine** - scenario-based questions that test judgement, not just recall.
 
-  </tr>
-  <tr>
-    <td width="50%" valign="middle">
+<img src="docs/assets/screenshot-quiz.jpg" alt="Scenario-based quiz question" />
 
-### <img src="docs/assets/icons/book-open.svg" width="20" height="20" align="absmiddle" alt="" /> Lesson view
+**Recertification** - certificates with signatures and validity periods, so mandatory training renews itself.
 
-Distraction-free lessons with video, rich content and a clear outline of what comes next.
-
-</td>
-    <td width="50%" valign="middle">
-      <img src="docs/assets/feature-lesson.png" alt="Lesson view with video content" />
-    </td>
-
-  </tr>
-  <tr>
-    <td width="50%" valign="middle">
-      <img src="docs/assets/feature-quiz.png" alt="Scenario-based quiz question" />
-    </td>
-    <td width="50%" valign="middle">
-
-### <img src="docs/assets/icons/list-checks.svg" width="20" height="20" align="absmiddle" alt="" /> Assessment engine
-
-Scenario-based questions, matching, fill-in-the-blanks and timed quizzes - testing judgement, not just recall.
-
-</td>
-
-  </tr>
-  <tr>
-    <td width="50%" valign="middle">
-
-### <img src="docs/assets/icons/award.svg" width="20" height="20" align="absmiddle" alt="" /> Recertification
-
-Certificates with signatures and validity periods, so mandatory training renews itself on schedule.
-
-</td>
-    <td width="50%" valign="middle">
-      <img src="docs/assets/feature-certificate.png" alt="Certificate settings with signature and validity period" />
-    </td>
-
-  </tr>
-</table>
-
-<br />
+<img src="docs/assets/screenshot-certificate.jpg" alt="Certificate settings with signature and validity period" />
 
 ## Quick start
 
