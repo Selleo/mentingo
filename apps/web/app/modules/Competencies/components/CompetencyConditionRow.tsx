@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
+import { usePersonSelection } from "~/modules/AiPeople/personContext";
 
 import { CONDITION_KINDS } from "../utils/competencyEditor.utils";
 
@@ -25,6 +26,18 @@ export function CompetencyConditionRow({
   onRemove: () => void;
 }) {
   const { t } = useTranslation();
+  const people = usePersonSelection();
+  const optionsForVerifiers = [
+    ...options.people.map((person) => ({ value: person.id, label: person.name })),
+    ...(condition.verifierIds ?? [])
+      .filter((id) => id.startsWith("@person_"))
+      .map((id) => ({
+        value: id,
+        label:
+          people?.people.find((person) => person.ref === id)?.displayName ??
+          t("aiPerson.unavailable"),
+      })),
+  ];
   const isCourse = condition.kind === "course";
 
   return (
@@ -81,10 +94,10 @@ export function CompetencyConditionRow({
             label={t("competencies.verifiers")}
             disabled={pending}
             value={(condition.verifierIds ?? []).filter((id) =>
-              options.people.some((person) => person.id === id),
+              optionsForVerifiers.some((person) => person.value === id),
             )}
             onChange={(ids) => onChange({ verifierIds: ids })}
-            options={options.people.map((person) => ({ value: person.id, label: person.name }))}
+            options={optionsForVerifiers}
           />
         )}
       </div>

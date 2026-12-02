@@ -17,6 +17,11 @@ import { useEnableAutomation } from "~/api/mutations/automations/useEnableAutoma
 import { useSimulateAutomation } from "~/api/mutations/automations/useSimulateAutomation";
 import { useUpdateAutomation } from "~/api/mutations/automations/useUpdateAutomation";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
+import {
+  editAutomationDraft,
+  projectAutomationDraft,
+} from "~/modules/LiveCreators/automationDraft";
+import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
 
 import { useAutomationExitGuard } from "./useAutomationExitGuard";
 
@@ -50,11 +55,15 @@ function createInitialDefinition(automation?: AutomationDto): AutomationDefiniti
 export function useAutomationEditor(automation?: AutomationDto) {
   const { t } = useTranslation();
   const language = useLanguageStore((state) => state.language);
-  const [definition, setDefinition] = useState(() => createInitialDefinition(automation));
+  const session = useLiveCreator();
+  const [localDefinition, setDefinition] = useState(() => createInitialDefinition(automation));
+  const definition = session
+    ? projectAutomationDraft(localDefinition, session.snapshot.items)
+    : localDefinition;
   const [selectedStepId, setSelectedStepId] = useState<string | null>(null);
   const [savedDefinition, setSavedDefinition] = useState(() => createInitialDefinition(automation));
   const hasUnsavedChanges = !isEqual(definition, savedDefinition);
-  const { blocker, navigateAfterSave } = useAutomationExitGuard(hasUnsavedChanges);
+  const { blocker, navigateAfterSave } = useAutomationExitGuard(!session && hasUnsavedChanges);
   const [issues, setIssues] = useState<string[]>([]);
   const [simulation, setSimulation] = useState<AutomationSimulationResult | null>(null);
   const [simulationValues, setSimulationValues] = useState<
@@ -81,7 +90,20 @@ export function useAutomationEditor(automation?: AutomationDto) {
   function updateDefinition(next: AutomationDefinition) {
     if (isReadonly || isBusy) return;
 
-    setDefinition(next);
+    if (session) {
+      void session
+        .edit(
+          editAutomationDraft(
+            definition,
+            next,
+            session.snapshot.items,
+            automation?.id ?? session.snapshot.sessionId,
+          ),
+        )
+        .catch(() => undefined);
+    } else {
+      setDefinition(next);
+    }
     setSimulation(null);
     setSimulationValues({});
   }
@@ -164,6 +186,7 @@ export function useAutomationEditor(automation?: AutomationDto) {
   }
 
   async function saveDraft(navigateOnCreate = true) {
+    if (session) return null;
     if (!definition.name.trim()) {
       setIssues([t("automations.nameRequired")]);
       return null;
@@ -182,6 +205,7 @@ export function useAutomationEditor(automation?: AutomationDto) {
   }
 
   async function applySavedDraft() {
+    if (session) return;
     if (!definition.name.trim()) {
       setIssues([t("automations.nameRequired")]);
       return;
@@ -232,13 +256,13 @@ export function useAutomationEditor(automation?: AutomationDto) {
   }
 
   async function toggleEnabled() {
-    if (!automation) return;
+    if (!automation || session) return;
     if (automation.status === AUTOMATION_STATUSES.ENABLED) await disableAutomation(automation.id);
     else await enableAutomation(automation.id);
   }
 
   async function archiveAutomation() {
-    if (automation) await archiveAutomationRecord(automation.id);
+    if (automation && !session) await archiveAutomationRecord(automation.id);
   }
 
   return {

@@ -12,7 +12,7 @@ import {
   AUTOMATION_STATUSES,
   AUTOMATION_STEP_TYPES,
 } from "@repo/shared";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useDeleteAutomation } from "~/api/mutations/automations/useDeleteAutomation";
@@ -21,6 +21,13 @@ import { useAutomationOverlaps } from "~/api/queries/useAutomationOverlaps";
 import { useAutomationTemplates } from "~/api/queries/useAutomationTemplates";
 import ErrorPage from "~/components/ErrorPage/ErrorPage";
 import { cn } from "~/lib/utils";
+import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
+import { CreatorControls } from "~/modules/LiveCreators/CreatorControls";
+import { CreatorEmail } from "~/modules/LiveCreators/CreatorEmail";
+import { projectTemplateOptions } from "~/modules/LiveCreators/creatorTemplateOptions";
+import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
+import { LiveCreatorEntry } from "~/modules/LiveCreators/LiveCreatorEntry";
+import { useAiCreatorAvailable } from "~/modules/LiveCreators/useAiCreatorAvailable";
 
 import { BlocksSidebar } from "./Builder/components/BlocksSidebar";
 import { BuilderCanvas } from "./Builder/components/BuilderCanvas";
@@ -38,8 +45,11 @@ import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core";
 import type { AutomationDto, AutomationStep } from "@repo/shared";
 
 export function AutomationEditor({ automation }: { automation?: AutomationDto }) {
+  const aiAvailable = useAiCreatorAvailable("automations");
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const language = useLanguageStore((state) => state.language);
+  const liveSession = useLiveCreator();
   const {
     blocker,
     navigateAfterSave,
@@ -71,6 +81,12 @@ export function AutomationEditor({ automation }: { automation?: AutomationDto })
   const [isConfigurationValid, setIsConfigurationValid] = useState(true);
   const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [openEmailId, setOpenEmailId] = useState<string>();
+  const emailOpener = useRef<HTMLButtonElement | null>(null);
+  const openEmail = liveSession?.snapshot.items.find(
+    (item) =>
+      item.id === openEmailId && item.kind === "emailTemplate" && item.operation !== "delete",
+  );
   const [branchPosition, setBranchPosition] = useState<number | undefined>();
   const [branchGuidance, setBranchGuidance] = useState(false);
   const [draggedBlock, setDraggedBlock] = useState<BuilderBlock | null>(null);
@@ -80,10 +96,13 @@ export function AutomationEditor({ automation }: { automation?: AutomationDto })
     isError: eventsError,
   } = useAutomationEvents();
   const {
-    data: templates = [],
+    data: canonicalTemplates = [],
     isPending: loadingTemplates,
     isError: templatesError,
   } = useAutomationTemplates();
+  const templates = liveSession
+    ? projectTemplateOptions(canonicalTemplates, liveSession.snapshot.items, language)
+    : canonicalTemplates;
   const selectedStep = definition.workflow.steps.find((step) => step.id === selectedStepId);
   const triggerStep = definition.workflow.steps.find(
     (step) => step.id === definition.workflow.rootStepId,
@@ -116,6 +135,7 @@ export function AutomationEditor({ automation }: { automation?: AutomationDto })
       )
     )
       return t("automationBuilder.creation.configureEmail");
+    if (liveSession) return t("liveCreator.applyGuidance");
     if (!canEnable && status !== AUTOMATION_STATUSES.ENABLED)
       return t("automationBuilder.creation.applyAndEnable");
 
@@ -243,6 +263,18 @@ export function AutomationEditor({ automation }: { automation?: AutomationDto })
   return (
     <div className="flex h-dvh flex-col overflow-hidden" data-testid="automation-editor">
       <BuilderHeader
+        live={Boolean(liveSession)}
+        creatorEntry={
+          aiAvailable &&
+          !liveSession &&
+          !isReadonly && (
+            <LiveCreatorEntry
+              domain="automations"
+              targetId={automation?.id}
+              disabled={isBusy || hasUnsavedChanges}
+            />
+          )
+        }
         name={definition.name}
         description={definition.description}
         status={status}
@@ -269,6 +301,7 @@ export function AutomationEditor({ automation }: { automation?: AutomationDto })
         onArchive={() => setIsArchiveDialogOpen(true)}
         onDelete={() => setIsDeleteDialogOpen(true)}
       />
+      <CreatorControls />
       {issues.length > 0 && (
         <div role="alert" className="border-b bg-red-50 px-4 py-2 text-sm text-red-700">
           {issues.map((issue) => (
@@ -277,13 +310,28 @@ export function AutomationEditor({ automation }: { automation?: AutomationDto })
         </div>
       )}
 
+      {openEmail && (
+        <CreatorEmail
+          item={openEmail}
+          onBack={() => {
+            setOpenEmailId(undefined);
+            requestAnimationFrame(() => emailOpener.current?.focus({ preventScroll: true }));
+          }}
+        />
+      )}
       <DndContext
         sensors={sensors}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
         onDragCancel={() => setDraggedBlock(null)}
       >
-        <div className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-white sm:flex-row">
+        <div
+          className={
+            openEmail
+              ? "hidden"
+              : "relative flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-white sm:flex-row"
+          }
+        >
           <BlocksSidebar
             hasTrigger={Boolean(triggerStep)}
             guidance={
@@ -295,6 +343,10 @@ export function AutomationEditor({ automation }: { automation?: AutomationDto })
             loading={loadingEvents}
           />
           <BuilderCanvas
+            onOpenEmail={(itemId, opener) => {
+              emailOpener.current = opener;
+              setOpenEmailId(itemId);
+            }}
             overlappingAutomationNames={overlappingAutomations.map((item) => item.name)}
             workflow={definition.workflow}
             selectedId={selectedStepId}

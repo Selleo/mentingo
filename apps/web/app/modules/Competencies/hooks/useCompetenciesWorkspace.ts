@@ -39,6 +39,7 @@ export function useCompetenciesWorkspace({ capabilities }: CompetenciesWorkspace
     setSearchParams(
       (current) => {
         const next = new URLSearchParams(current);
+        if (changes.tab && changes.tab !== WORKSPACE_TABS.SETUP) next.delete("creatorSessionId");
         for (const [key, value] of Object.entries(changes)) {
           if (value) next.set(key, value);
           else next.delete(key);

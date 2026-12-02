@@ -18,6 +18,7 @@ interface BuilderCanvasProps {
   readonly: boolean;
   labelFor: (step: AutomationStep) => string;
   onSelect: (id: string) => void;
+  onOpenEmail: (itemId: string, opener: HTMLButtonElement) => void;
   onSelectBranch: (id: string, position: number) => void;
   onAdd: (id: string, type: "send_email" | "condition", position?: number) => void;
   onRemove: (id: string) => void;

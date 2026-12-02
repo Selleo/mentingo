@@ -17,7 +17,7 @@ export type EmailTemplateBlockSettingsProps = {
   variables: EmailTemplateVariables;
   disabled: boolean;
   onChange: (block: EmailTemplateBlock) => void;
-  onUpload: (file: File) => Promise<void>;
+  onUpload?: (file: File) => Promise<void>;
 };
 
 export function EmailTemplateBlockSettings({
@@ -68,11 +68,13 @@ export function EmailTemplateBlockSettings({
               onChange={(src) => onChange({ ...block, attrs: { ...block.attrs, src } })}
             />
           )}
-          <EmailTemplateImageUpload
-            source={block.attrs.src}
-            disabled={disabled}
-            onUpload={onUpload}
-          />
+          {onUpload && (
+            <EmailTemplateImageUpload
+              source={block.attrs.src}
+              disabled={disabled}
+              onUpload={onUpload}
+            />
+          )}
           <EmailTemplateTextField
             dense
             stacked

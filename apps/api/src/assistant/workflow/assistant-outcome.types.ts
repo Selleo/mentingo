@@ -1,6 +1,11 @@
-import type { AssistantOutcomeKind, AssistantOutcomeValidationCode } from "@repo/shared";
+import type {
+  AssistantCreatorAction,
+  AssistantOutcomeKind,
+  AssistantOutcomeValidationCode,
+} from "@repo/shared";
 
 export type AssistantOutcome = {
+  creatorAction?: AssistantCreatorAction;
   kind: AssistantOutcomeKind;
   text: string;
   requiresReadableContent: boolean;

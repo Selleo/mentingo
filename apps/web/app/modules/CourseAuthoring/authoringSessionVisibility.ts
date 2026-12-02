@@ -27,3 +27,13 @@ export const useVisibleAuthoringSession = (
     };
   }, [courseId, sessionId, visible]);
 };
+
+// Multiple authoring hosts can be mounted while transitioning between draft and editor.
+export const openCreatorDrawers = createStore<number>(() => 0);
+export function useRegisterCreatorDrawer(open: boolean) {
+  useLayoutEffect(() => {
+    if (!open) return;
+    openCreatorDrawers.setState((count) => count + 1);
+    return () => openCreatorDrawers.setState((count) => count - 1);
+  }, [open]);
+}

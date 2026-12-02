@@ -13,6 +13,8 @@ import type { ReactNode } from "react";
 
 type Props = {
   hasExistingContent: boolean;
+  welcome?: ReactNode;
+  fileHint?: string;
   hasWork: boolean;
   activity: "working" | "waiting" | "failed" | "saved" | null;
   history?: ReactNode;
@@ -24,6 +26,8 @@ type Props = {
 /** Places the request, actionable results and composer in one reading order without dashboard rails. */
 export const CourseGenerationInteraction = ({
   hasExistingContent,
+  welcome,
+  fileHint,
   hasWork,
   activity,
   history,
@@ -134,20 +138,21 @@ export const CourseGenerationInteraction = ({
             }}
           >
             <div className="mx-auto w-full max-w-3xl space-y-4">
-              {!hasWork && (
-                <div className="pb-2 pt-4">
-                  <h2 className="text-2xl font-semibold tracking-tight text-neutral-950">
-                    {t(
-                      hasExistingContent
-                        ? "courseAuthoring.conversation.emptyEdit"
-                        : "courseAuthoring.conversation.emptyCreate",
-                    )}
-                  </h2>
-                  <p className="mt-3 text-sm leading-6 text-neutral-600">
-                    {t("courseAuthoring.conversation.intro")}
-                  </p>
-                </div>
-              )}
+              {!hasWork &&
+                (welcome ?? (
+                  <div className="pb-2 pt-4">
+                    <h2 className="text-2xl font-semibold tracking-tight text-neutral-950">
+                      {t(
+                        hasExistingContent
+                          ? "courseAuthoring.conversation.emptyEdit"
+                          : "courseAuthoring.conversation.emptyCreate",
+                      )}
+                    </h2>
+                    <p className="mt-3 text-sm leading-6 text-neutral-600">
+                      {t("courseAuthoring.conversation.intro")}
+                    </p>
+                  </div>
+                ))}
               {history}
               {activity && (
                 <div
@@ -175,7 +180,7 @@ export const CourseGenerationInteraction = ({
               <span className="text-lg font-semibold">
                 {t("courseAuthoring.tools.attachFiles")}
               </span>
-              <span className="text-sm">{t("courseAuthoring.sources.fileHint")}</span>
+              <span className="text-sm">{fileHint ?? t("courseAuthoring.sources.fileHint")}</span>
             </div>
           )}
         </div>

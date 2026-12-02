@@ -5,11 +5,14 @@ import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { useStore } from "zustand";
 
 import { useAssistantThread } from "~/api/queries/assistant/useAssistantThread";
 import { Icon } from "~/components/Icon";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
+import { AI_COURSE_CREATION_PATH } from "~/modules/Admin/AddCourse/utils/addCourseOrigin";
+import { openCreatorDrawers } from "~/modules/CourseAuthoring/authoringSessionVisibility";
 
 import { readAssistantSessionValue, writeAssistantSessionValue } from "./assistantSessionStorage";
 import { AssistantConversation } from "./components/AssistantConversation";
@@ -24,10 +27,22 @@ import {
 import type { CurrentUserResponse } from "~/api/generated-api";
 
 export function AssistantDock({ actor }: { actor: CurrentUserResponse["data"] }) {
+  const { pathname, search } = useLocation();
+  const drawerOpen = useStore(openCreatorDrawers, (count) => count > 0);
+  const creatorActive =
+    drawerOpen ||
+    pathname === AI_COURSE_CREATION_PATH ||
+    /^\/admin\/beta-courses\/[^/]+\/authoring\/?$/.test(pathname) ||
+    ((pathname.startsWith("/admin/automations/") || pathname === "/competencies") &&
+      Boolean(new URLSearchParams(search).get("creatorSessionId")));
   const key = assistantSessionKey(
     actor,
     typeof window === "undefined" ? "" : window.location.origin,
   );
+  useEffect(() => {
+    if (creatorActive) writeAssistantSessionValue(`${key}:dock-open`, "false");
+  }, [creatorActive, key]);
+  if (creatorActive) return null;
   return <ScopedAssistantDock key={key} sessionKey={key} />;
 }
 
@@ -126,7 +141,7 @@ function ScopedAssistantDock({ sessionKey }: { sessionKey: string }) {
   const drag = useAssistantBubbleDrag(
     dismiss,
     () => updateOpen(false),
-    `${sessionKey}:dock-position:v2`,
+    `${sessionKey}:dock-position:v3`,
   );
   const { viewport, position } = drag;
   if (onAssistant || !viewport || !selection || validated !== selection || dismissed === selection)

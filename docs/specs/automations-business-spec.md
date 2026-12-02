@@ -70,3 +70,15 @@ Focused automation service and activity-handler tests cover every management act
 Group-assignment coverage includes the public event catalog and variables, group-condition Yes/No matching and required group selection, tenant-scoped group readiness, and synthetic simulation of the selected group. A run-creation regression confirms that a delivery is queued only when the group condition matches the assigned group, with identity and group fields preserved. A real template-rendering regression resolves the public variables into personalized subject, HTML, and plain text, including HTML escaping. No authenticated browser or SMTP end-to-end proof is claimed.
 
 Course-completion regressions exercise one selectable condition, action-level audience selection, legacy workflow normalization, queued legacy occurrences, and both certificate branches of the seeded learner workflow. Isolated PostgreSQL/Redis E2E tests verify persisted default reconciliation without duplicate rows and actual template delivery through the test email adapter: the completing learner receives their email, only opted-in administrators in the same tenant receive the administrator email, and another tenant's opted-in administrator receives neither. No production writes or real SMTP delivery are involved.
+
+## AI-assisted authoring
+
+Administrators can choose **Create with AI** beside the manual create action on the automation list, or open **Edit with AI** in an existing workflow. They describe the workflow in the same conversation drawer used for course creation. During generation the drawer minimizes, leaving a compact composer and a cursor on the active element. **Take control** stops further AI writes to the draft and preserves completed changes. The trigger, conditions and actions appear progressively on the workflow canvas. Email content can be revised in the template editor. The administrator reviews a simulation, any shared-template impact and the changes to the draft before applying. New workflows start disabled. Editing a shared email template requires email-template management permission and explicit approval.
+
+## Returning to creator work
+
+Authors can search their private creator conversations from the drawer header and resume an unfinished draft. Opening a conversation restores its messages and editor. Once the draft contains changes, the creator offers a review before approval. Applied sessions open as read-only conversations. Access follows the current tenant, author and management permissions.
+
+When the creator needs a decision, the conversation reopens at the question and keeps any reply the author has started typing. Minimizing the drawer leaves a reminder until the author replies.
+
+Available conditions depend on the trigger. For example, an author can filter a group assignment by the assigned group. Course completion does not expose a group-membership condition. The creator asks how to proceed before broadening that audience.

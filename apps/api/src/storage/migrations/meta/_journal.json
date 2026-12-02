@@ -1891,6 +1891,20 @@
       "when": 1796119372061,
       "tag": "0269_add_tenant_access_ended_page_url",
       "breakpoints": true
+    },
+    {
+      "idx": 270,
+      "version": "7",
+      "when": 1796224710881,
+      "tag": "0270_live_creators_and_person_references",
+      "breakpoints": true
+    },
+    {
+      "idx": 271,
+      "version": "7",
+      "when": 1796224713745,
+      "tag": "0271_live_creator_tenant_isolation",
+      "breakpoints": true
     }
   ]
 }

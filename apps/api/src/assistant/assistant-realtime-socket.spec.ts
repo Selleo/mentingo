@@ -134,6 +134,7 @@ it("delivers persisted updates to the matching room and disconnects only the rev
           updatedAt,
           sources: [],
           clientMessageId: null,
+          creatorAction: null,
           externalMessageId: null,
           externalUserId: null,
           externalUserName: null,

@@ -291,6 +291,7 @@ export function EmailTemplateCanvasBlock({
       <Anchor asChild>
         <section
           id={id}
+          data-email-block-type={block.type}
           ref={setNodeRef}
           style={{ transform: CSS.Transform.toString(transform), transition }}
           data-testid={EMAIL_TEMPLATES_HANDLES.BLOCK}

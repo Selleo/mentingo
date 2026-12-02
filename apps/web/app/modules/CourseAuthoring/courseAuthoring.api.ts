@@ -100,9 +100,10 @@ export const openAuthoringSession = async (
 export const openAuthoringDraft = async (
   language: SupportedLanguages,
   commandId: AuthoringSessionCommandId,
+  handoff?: { threadId: string; messageId: string },
 ): Promise<AuthoringSession> => {
   const response = await ApiClient.api.courseAuthoringDraftControllerOpenAuthoringDraft(
-    { commandId, language },
+    { commandId, language, ...handoff },
     { timeout: 10_000 },
   );
   return normalizeSession(response.data.data);

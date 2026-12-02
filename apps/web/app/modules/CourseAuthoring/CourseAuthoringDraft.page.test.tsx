@@ -7,12 +7,15 @@ import { renderWith } from "~/utils/testUtils";
 
 import CourseAuthoringDraftPage from "./CourseAuthoringDraft.page";
 
-const { mockOpen, mockConfigured, mockSnapshot, mockCanEdit } = vi.hoisted(() => ({
+const { mockOpen, mockConfigured, mockSnapshot, mockCanEdit, mockHandoff } = vi.hoisted(() => ({
   mockOpen: vi.fn(),
+  mockHandoff: vi.fn(),
   mockConfigured: vi.fn(),
   mockSnapshot: vi.fn(),
   mockCanEdit: vi.fn(),
 }));
+
+vi.mock("~/api/queries/liveCreators/useCourseHandoff", () => ({ useCourseHandoff: mockHandoff }));
 
 vi.mock("~/api/queries", () => ({
   useCurrentUserSuspense: () => ({ data: { id: "actor" } }),
@@ -36,7 +39,21 @@ vi.mock("~/hooks/usePermissions", () => ({
 }));
 
 vi.mock("./CourseGenerationSession", () => ({
-  CourseGenerationSession: ({ sessionId }: { sessionId: string }) => <p>{sessionId}</p>,
+  CourseGenerationSession: ({
+    sessionId,
+    handoffHistory,
+    initialInstruction,
+  }: {
+    sessionId: string;
+    handoffHistory?: { text: string }[];
+    initialInstruction?: string;
+  }) => (
+    <>
+      <p>{sessionId}</p>
+      {handoffHistory?.map((turn) => <p key={turn.text}>{turn.text}</p>)}
+      {initialInstruction && <output aria-label="Brief">{initialInstruction}</output>}
+    </>
+  ),
 }));
 
 const LocationLabel = () => <output aria-label="Destination">{useLocation().search}</output>;
@@ -115,6 +132,38 @@ describe("AI course draft route", () => {
       "?sessionId=session-a&language=pl",
     );
     expect(mockOpen).not.toHaveBeenCalled();
+  });
+
+  it("restores the protected exchange and editable instruction on a fresh page", async () => {
+    mockHandoff.mockReturnValue({
+      data: {
+        brief: "Create a course for leaders with a short quiz",
+        history: [
+          { role: "user", text: "Include a short quiz" },
+          { role: "assistant", text: "I will open the creator" },
+        ],
+      },
+    });
+    renderDraft(
+      "?draftId=draft-a&sessionId=session-a&handoffSessionId=session-a&handoffThreadId=thread&handoffMessageId=message",
+    );
+    expect(mockHandoff).toHaveBeenCalledWith("thread", "message");
+    expect(await screen.findByText("I will open the creator")).toBeVisible();
+    expect(screen.getByLabelText("Brief")).toHaveTextContent(
+      "Create a course for leaders with a short quiz",
+    );
+  });
+
+  it("shows only the permission error if a course handoff is denied", async () => {
+    mockHandoff.mockReturnValue({
+      isError: true,
+      data: [{ role: "user", text: "stale cached content" }],
+    });
+    renderDraft(
+      "?draftId=draft-a&sessionId=session-a&handoffSessionId=session-a&handoffThreadId=thread&handoffMessageId=message",
+    );
+    expect(await screen.findByRole("alert")).toBeVisible();
+    expect(screen.queryByText("stale cached content")).toBeNull();
   });
 
   it("shows completion to authors without course editing permission", () => {

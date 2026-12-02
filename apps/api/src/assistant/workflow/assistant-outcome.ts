@@ -1,4 +1,8 @@
-import { ASSISTANT_OUTCOME_KINDS, ASSISTANT_OUTCOME_VALIDATION_CODES } from "@repo/shared";
+import {
+  ASSISTANT_CREATOR_DOMAINS,
+  ASSISTANT_OUTCOME_KINDS,
+  ASSISTANT_OUTCOME_VALIDATION_CODES,
+} from "@repo/shared";
 
 import type {
   AssistantOutcome,
@@ -11,6 +15,18 @@ export function validateAssistantOutcome(
   outcome: AssistantOutcome,
   evidence: AssistantOutcomeEvidence,
 ): AssistantOutcomeValidation {
+  if (
+    outcome.creatorAction &&
+    (outcome.kind !== ASSISTANT_OUTCOME_KINDS.CONVERSATION ||
+      outcome.requiresReadableContent ||
+      !isCreatorAction(outcome.creatorAction))
+  ) {
+    return {
+      accepted: false,
+      code: ASSISTANT_OUTCOME_VALIDATION_CODES.CREATOR_UNAVAILABLE,
+      feedback: "Choose an offered creator and provide a non-empty editable brief.",
+    };
+  }
   if (!outcome.text.trim()) {
     return {
       accepted: false,
@@ -37,12 +53,25 @@ export function validateAssistantOutcome(
   return { accepted: true, outcome };
 }
 
+function isCreatorAction(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const action = value as Record<string, unknown>;
+  return (
+    ASSISTANT_CREATOR_DOMAINS.some((domain) => domain === action.domain) &&
+    typeof action.brief === "string" &&
+    Boolean(action.brief.trim()) &&
+    action.brief.length <= 8000 &&
+    Object.keys(action).every((key) => key === "domain" || key === "brief")
+  );
+}
+
 export function isAssistantOutcome(value: unknown): value is AssistantOutcome {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const outcome = value as Record<string, unknown>;
   return (
     (outcome.kind === ASSISTANT_OUTCOME_KINDS.ANSWER ||
       outcome.kind === ASSISTANT_OUTCOME_KINDS.CONVERSATION) &&
+    (outcome.creatorAction === undefined || isCreatorAction(outcome.creatorAction)) &&
     typeof outcome.text === "string" &&
     typeof outcome.requiresReadableContent === "boolean"
   );

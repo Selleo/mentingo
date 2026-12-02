@@ -1,5 +1,13 @@
 import { PageWrapper } from "~/components/PageWrapper";
 import { Tabs, TabsContent } from "~/components/ui/tabs";
+import {
+  projectCompetencyDraft,
+  projectProfileDraft,
+} from "~/modules/LiveCreators/competencyDraft";
+import { CreatorControls } from "~/modules/LiveCreators/CreatorControls";
+import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
+import { LiveCreatorEntry } from "~/modules/LiveCreators/LiveCreatorEntry";
+import { useAiCreatorAvailable } from "~/modules/LiveCreators/useAiCreatorAvailable";
 
 import { COMPETENCIES_HANDLES } from "../../../../e2e/data/competencies/handles";
 import { CompetenciesError, CompetenciesLoading } from "../CompetenciesStates";
@@ -25,6 +33,7 @@ import type { WorkspaceTab } from "../utils/competenciesWorkspace.utils";
 export type CompetenciesWorkspaceProps = CompetenciesWorkspaceOptions;
 
 export function CompetenciesWorkspace({ capabilities }: CompetenciesWorkspaceProps) {
+  const aiAvailable = useAiCreatorAvailable("competencies");
   const {
     t,
     user,
@@ -48,6 +57,20 @@ export function CompetenciesWorkspace({ capabilities }: CompetenciesWorkspacePro
     closePerson,
     startSetupStep,
   } = useCompetenciesWorkspace({ capabilities });
+  const session = useLiveCreator();
+  const catalogDraft = session?.snapshot.items.find(
+    (item) => item.kind === "competency" && item.id === catalogEditor?.value?.id,
+  );
+  const profileDraft = session?.snapshot.items.find(
+    (item) => item.kind === "profile" && item.id === trackEditor?.track?.id,
+  );
+  const currentCompetency =
+    catalogDraft && session
+      ? projectCompetencyDraft(catalogDraft, session.snapshot.items, catalogEditor?.value)
+      : catalogEditor?.value;
+  const currentTrack = profileDraft
+    ? projectProfileDraft(profileDraft, trackEditor?.track)
+    : trackEditor?.track;
   const stateBreadcrumbs = [
     { title: "Mentingo", href: "/dashboard" },
     { title: t("competencies.title"), href: "/competencies" },
@@ -81,12 +104,16 @@ export function CompetenciesWorkspace({ capabilities }: CompetenciesWorkspacePro
       breadcrumbs={[...stateBreadcrumbs, { title: activeTabLabel, href: "/competencies" }]}
     >
       <div className="flex min-w-0 flex-col gap-6" data-testid={COMPETENCIES_HANDLES.PAGE}>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <h1 className="h4 leading-tight text-neutral-950">{t("competencies.title")}</h1>
             <p className="body-sm max-w-3xl text-neutral-800">{pageDescription}</p>
           </div>
+          {capabilities.canManage && aiAvailable && !session && (
+            <LiveCreatorEntry domain="competencies" />
+          )}
         </div>
+        {capabilities.canManage && <CreatorControls />}
         <Tabs value={tab} onValueChange={(value) => openTab(value as WorkspaceTab)}>
           <CompetenciesWorkspaceTabs tabs={tabs} />
           {personId && (
@@ -143,11 +170,11 @@ export function CompetenciesWorkspace({ capabilities }: CompetenciesWorkspacePro
           <CompetencyCategoryEditor onClose={() => setCategoryEditorOpen(false)} />
         )}
         {capabilities.canManage && trackEditor && (
-          <CompetenciesTrackEditor track={trackEditor.track} close={() => setTrackEditor(null)} />
+          <CompetenciesTrackEditor track={currentTrack} close={() => setTrackEditor(null)} />
         )}
         {capabilities.canManage && catalogEditor && (
           <CompetenciesCatalogEditor
-            value={catalogEditor.value}
+            value={currentCompetency}
             onClose={() => setCatalogEditor(null)}
           />
         )}

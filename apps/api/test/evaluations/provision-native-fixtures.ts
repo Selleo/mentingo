@@ -173,11 +173,20 @@ async function main() {
         };
         fixtureConfig.fixtures[item.id] = fixture;
         if (item.input.task.kind === "assistant") {
+          if (item.input.task.creatorExpectation?.actor === "author")
+            Object.assign(fixture, {
+              actorUserId: admin.id,
+              cookieEnv: "CORE_NATIVE_ADMIN_COOKIE",
+            });
+          const language =
+            Object.values(SUPPORTED_LANGUAGES).find(
+              (value) => value === item.input.task.language,
+            ) ?? SUPPORTED_LANGUAGES.EN;
           const [thread] = await db
             .insert(assistantThreads)
             .values({
-              userId: student.id,
-              language: SUPPORTED_LANGUAGES.EN,
+              userId: fixture.actorUserId,
+              language,
               title: `Evaluation ${item.id}`,
             })
             .returning();

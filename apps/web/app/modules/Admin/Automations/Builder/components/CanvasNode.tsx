@@ -16,10 +16,14 @@ import {
   DialogTitle,
 } from "~/components/ui/dialog";
 import { cn } from "~/lib/utils";
+import { CreatorCursor } from "~/modules/LiveCreators/CreatorCursor";
+import { CreatorEmail } from "~/modules/LiveCreators/CreatorEmail";
+import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
 
 import { AddNodePicker } from "./AddNodePicker";
 import { AutomationNodeIcon } from "./automationIcons";
 import { GroupConditionLabel } from "./GroupConditionLabel";
+import { SavedAutomationEmail } from "./SavedAutomationEmail";
 
 import type { AutomationStep, AutomationWorkflow } from "@repo/shared";
 
@@ -31,6 +35,7 @@ interface CanvasNodeProps {
   readonly: boolean;
   labelFor: (node: AutomationStep) => string;
   onSelect: (id: string) => void;
+  onOpenEmail: (itemId: string, opener: HTMLButtonElement) => void;
   onSelectBranch: (id: string, position: number) => void;
   onAdd: (id: string, type: "send_email" | "condition", position?: number) => void;
   onRemove: (id: string) => void;
@@ -82,6 +87,17 @@ function RailSegment({ isFirst, isLast }: { isFirst: boolean; isLast: boolean })
 export function CanvasNode(props: CanvasNodeProps) {
   const { node, workflow, selectedId, readonly, labelFor, onSelect, onAdd, onRemove } = props;
   const { t } = useTranslation();
+  const creator = useLiveCreator();
+  const templateRef = node.type === "send_email" ? node.config.template : undefined;
+  const draftEmail =
+    templateRef?.type === "custom"
+      ? creator?.snapshot.items.find(
+          (item) =>
+            item.kind === "emailTemplate" &&
+            item.id === templateRef.id &&
+            item.operation !== "delete",
+        )
+      : undefined;
   const [deleteOpen, setDeleteOpen] = useState(false);
   const children = workflow.steps
     .filter((step) => step.parentId === node.id)
@@ -100,60 +116,76 @@ export function CanvasNode(props: CanvasNodeProps) {
       <div className="flex select-none flex-col items-center [--connector-color:theme(colors.neutral.400)]">
         <div className="relative">
           <Card
-            ref={setNodeRef}
             className={cn(
-              "group flex w-80 cursor-pointer items-center gap-2 border border-neutral-200 bg-white shadow-sm hover:border-neutral-300 px-3 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-inset",
+              "group w-80 overflow-hidden border-neutral-200 bg-white shadow-sm transition-colors hover:border-neutral-300",
               {
                 "ring-1 ring-primary/40 ring-inset": selectedId === node.id,
                 "ring-2 ring-primary/40 ring-inset": isOver,
               },
             )}
-            role="button"
-            tabIndex={0}
-            onClick={() => onSelect(node.id)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                onSelect(node.id);
-              }
-            }}
           >
-            <span
-              className={cn("flex size-8 shrink-0 items-center justify-center rounded-md", {
-                "bg-primary-50 text-primary-600": !isCondition,
-                "bg-neutral-100 text-neutral-600": isCondition,
-              })}
-            >
-              {isCondition ? (
-                <GitBranch className="size-4" />
-              ) : (
-                <AutomationNodeIcon
-                  eventKind={
-                    node.type === AUTOMATION_STEP_TYPES.TRIGGER ? node.config.eventKind : undefined
-                  }
+            <div ref={setNodeRef} className="flex items-center gap-2 pr-3">
+              <button
+                type="button"
+                className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-inset"
+                onClick={() => onSelect(node.id)}
+              >
+                <span
+                  className={cn("flex size-8 shrink-0 items-center justify-center rounded-md", {
+                    "bg-primary-50 text-primary-600": !isCondition,
+                    "bg-neutral-100 text-neutral-600": isCondition,
+                  })}
+                >
+                  {isCondition ? (
+                    <GitBranch className="size-4" />
+                  ) : (
+                    <AutomationNodeIcon
+                      eventKind={
+                        node.type === AUTOMATION_STEP_TYPES.TRIGGER
+                          ? node.config.eventKind
+                          : undefined
+                      }
+                    />
+                  )}
+                </span>
+                <span className="min-w-0 flex-1 break-words text-sm font-medium">
+                  {groupConditionId ? (
+                    <GroupConditionLabel
+                      groupId={groupConditionId}
+                      fallbackLabel={labelFor(node)}
+                    />
+                  ) : templateRef ? (
+                    t("automationBuilder.blocks.sendEmail")
+                  ) : (
+                    labelFor(node)
+                  )}
+                </span>
+                <CreatorCursor itemId={node.id} />
+              </button>
+              <Button
+                variant="ghost"
+                size="icon"
+                disabled={readonly}
+                className="size-6 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                aria-label={t("automationBuilder.canvas.removeNode")}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setDeleteOpen(true);
+                }}
+              >
+                <Trash2 className="size-3.5 text-error-500" />
+              </Button>
+            </div>
+            {templateRef &&
+              (draftEmail ? (
+                <CreatorEmail
+                  embedded
+                  item={draftEmail}
+                  onOpen={(opener) => props.onOpenEmail(draftEmail.id, opener)}
                 />
-              )}
-            </span>
-            <span className="min-w-0 flex-1 break-words text-sm font-medium">
-              {groupConditionId ? (
-                <GroupConditionLabel groupId={groupConditionId} fallbackLabel={labelFor(node)} />
               ) : (
-                labelFor(node)
-              )}
-            </span>
-            <Button
-              variant="ghost"
-              size="icon"
-              disabled={readonly}
-              className="size-6 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
-              aria-label={t("automationBuilder.canvas.removeNode")}
-              onClick={(event) => {
-                event.stopPropagation();
-                setDeleteOpen(true);
-              }}
-            >
-              <Trash2 className="size-3.5 text-error-500" />
-            </Button>
+                <SavedAutomationEmail reference={templateRef} />
+              ))}
           </Card>
           {isTrigger && props.overlappingAutomationNames.length > 0 && (
             <details className="group absolute left-full top-2.5 ml-3 w-max select-none rounded-2xl border border-neutral-200 bg-white text-xs text-neutral-600 shadow-sm">

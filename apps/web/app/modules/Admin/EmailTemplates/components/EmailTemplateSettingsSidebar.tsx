@@ -19,7 +19,7 @@ export type EmailTemplateSettingsSidebarProps = {
   disabled: boolean;
   hidden: boolean;
   onChange: (block: EmailTemplateBlock) => void;
-  onUpload: (file: File) => Promise<void>;
+  onUpload?: (file: File) => Promise<void>;
 };
 
 export function EmailTemplateSettingsSidebar({

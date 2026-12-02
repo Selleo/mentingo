@@ -1,11 +1,12 @@
 import { VoiceLevelBars } from "@mentingo/voice";
 import { ArrowUp, LoaderCircle, Mic, Square, X } from "lucide-react";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { AiChatGuidance } from "~/components/AiChatGuidance";
 import { Button } from "~/components/ui/button";
-import { Textarea } from "~/components/ui/textarea";
 import { cn } from "~/lib/utils";
+import { PersonField } from "~/modules/AiPeople/PersonField";
 import { DICTATION_PHASES } from "~/modules/Voice/dictation.constants";
 import { useTextDictation } from "~/modules/Voice/hooks/useTextDictation";
 
@@ -55,8 +56,15 @@ export function AssistantComposer({
     cancel: cancelVoice,
   } = useTextDictation({ value, onChange, blocked: disabled || running || submitting });
   const tooLong = value.length > MAX_MESSAGE_LENGTH;
+  const [bindingPerson, setBindingPerson] = useState(false);
   const canSend =
-    Boolean(value.trim()) && !tooLong && !disabled && !submitting && !running && !voiceBusy;
+    !bindingPerson &&
+    Boolean(value.trim()) &&
+    !tooLong &&
+    !disabled &&
+    !submitting &&
+    !running &&
+    !voiceBusy;
   const submit = () => {
     if (canSend && isIdle() && valueRef.current.length <= MAX_MESSAGE_LENGTH) onSend();
   };
@@ -106,16 +114,17 @@ export function AssistantComposer({
       >
         <div className="flex items-end gap-2">
           <div className="min-w-0 flex-1">
-            <Textarea
+            <PersonField
               ref={textareaRef}
               data-testid={ASSISTANT_HANDLES.COMPOSER}
               aria-label={t("assistant.composerLabel")}
               aria-invalid={tooLong || undefined}
               placeholder={t("assistant.placeholder")}
               value={value}
-              onChange={(event) => {
-                valueRef.current = event.target.value;
-                onChange(event.target.value);
+              onPendingChange={setBindingPerson}
+              onValueChange={(next) => {
+                valueRef.current = next;
+                onChange(next);
               }}
               onCompositionStart={() => {
                 composing.current = true;
@@ -244,9 +253,10 @@ export function AssistantComposer({
           </p>
         )}
       </form>
-      <p className="mx-auto mt-3 max-w-lg text-center text-[11px] leading-4 text-neutral-500 dark:text-neutral-400">
-        {t("assistant.disclosure")}
-      </p>
+      <div className="mx-auto mt-4 flex max-w-lg items-center justify-center gap-3 px-2 text-[11px] leading-4 text-neutral-500 dark:text-neutral-400">
+        <p className="text-center">{t("assistant.disclosure")}</p>
+        <AiChatGuidance />
+      </div>
     </div>
   );
 }

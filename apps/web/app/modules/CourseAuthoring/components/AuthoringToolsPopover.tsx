@@ -11,22 +11,27 @@ import {
   ChevronDown,
   ChevronRight,
   FileText,
-  FileUp,
   Globe2,
-  Plus,
   SlidersHorizontal,
 } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
-import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { toPlainTextPreview } from "~/components/RichText/viewer.utils";
 import { Button } from "~/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
 import { cn } from "~/lib/utils";
 
 import { COURSE_AUTHORING_HANDLES } from "../../../../e2e/data/curriculum/handles";
 
+import {
+  AuthoringToolsMenu,
+  AuthoringToolGroup,
+  AuthoringFileRow,
+  TOOLS_VIEW,
+  MENU_ROW_CLASS,
+  MenuIcon,
+  ToggleRow,
+} from "./AuthoringToolsMenu";
 import { SourceRefreshPanel } from "./SourceRefreshPanel";
 
 import type {
@@ -121,83 +126,6 @@ const ScopeCheck = ({
     <Check className={compact ? "size-2.5" : "size-3"} strokeWidth={3} />
   </span>
 );
-
-export const TOOLS_VIEW = { ROOT: "root", SCOPE: "scope" } as const;
-type ToolsView = (typeof TOOLS_VIEW)[keyof typeof TOOLS_VIEW];
-
-const VIEW_WIDTH_PX: Record<ToolsView, number> = {
-  [TOOLS_VIEW.ROOT]: 320,
-  [TOOLS_VIEW.SCOPE]: 448,
-};
-
-const viewWidth = (view: ToolsView) =>
-  typeof window === "undefined"
-    ? VIEW_WIDTH_PX[view]
-    : Math.min(VIEW_WIDTH_PX[view], window.innerWidth - 32);
-
-const MENU_ROW_CLASS =
-  "flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-primary-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 disabled:cursor-not-allowed disabled:opacity-50";
-
-const MenuIcon = ({ children }: { children: ReactNode }) => (
-  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-700">
-    {children}
-  </span>
-);
-
-const ToggleRow = ({
-  icon,
-  label,
-  help,
-  checked,
-  disabled,
-  onToggle,
-}: {
-  icon: ReactNode;
-  label: string;
-  help?: string;
-  checked: boolean;
-  disabled?: boolean;
-  onToggle: () => void;
-}) => {
-  const helpId = useId();
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-describedby={help ? helpId : undefined}
-      className="flex min-h-10 w-full items-center gap-2.5 px-3 py-2 text-left transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 disabled:cursor-not-allowed disabled:opacity-50"
-      disabled={disabled}
-      aria-pressed={checked}
-      onClick={onToggle}
-    >
-      <span className={cn("shrink-0", checked ? "text-primary-700" : "text-neutral-500")}>
-        {icon}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm text-neutral-900">{label}</span>
-        {help && (
-          <span id={helpId} className="block whitespace-normal text-xs text-neutral-500">
-            {help}
-          </span>
-        )}
-      </span>
-      <span
-        aria-hidden="true"
-        className={cn(
-          "relative h-[18px] w-8 shrink-0 rounded-full transition-colors",
-          checked ? "bg-primary-600" : "bg-neutral-200",
-        )}
-      >
-        <span
-          className={cn(
-            "absolute top-0.5 size-3.5 rounded-full bg-white shadow-sm transition-transform",
-            checked ? "translate-x-4" : "translate-x-0.5",
-          )}
-        />
-      </span>
-    </button>
-  );
-};
 
 type ScopeViewProps = Pick<
   Props,
@@ -484,10 +412,7 @@ export const AuthoringToolsPopover = ({
   const { t } = useTranslation();
   const inputId = useId();
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
-  const [view, setView] = useState<ToolsView>(TOOLS_VIEW.ROOT);
-  const [drawerPortalContainer, setDrawerPortalContainer] = useState<HTMLElement | null>(null);
-  const shouldReduceMotion = useReducedMotionConfig();
-  const popupListenerRef = useRef<{ element: HTMLDivElement; listener: () => void } | null>(null);
+  const [view, setView] = useState<(typeof TOOLS_VIEW)[keyof typeof TOOLS_VIEW]>(TOOLS_VIEW.ROOT);
   const selectedCount = selectedTargetIds.length + selectedBlockIds.length;
   const open = controlledOpen ?? uncontrolledOpen;
   const setOpen = useCallback(
@@ -496,31 +421,6 @@ export const AuthoringToolsPopover = ({
       onOpenChange?.(nextOpen);
     },
     [onOpenChange],
-  );
-
-  const setPopupRef = useCallback(
-    (element: HTMLDivElement | null) => {
-      const previous = popupListenerRef.current;
-      previous?.element.removeEventListener("course-authoring-popup-escape", previous.listener);
-      popupListenerRef.current = null;
-      if (!element) return;
-      const listener = () => setOpen(false);
-      element.addEventListener("course-authoring-popup-escape", listener);
-      popupListenerRef.current = { element, listener };
-    },
-    [setOpen],
-  );
-
-  const setTriggerRef = useCallback((element: HTMLButtonElement | null) => {
-    setDrawerPortalContainer(element?.closest<HTMLElement>("[data-vaul-drawer]") ?? null);
-  }, []);
-
-  useEffect(
-    () => () => {
-      const previous = popupListenerRef.current;
-      previous?.element.removeEventListener("course-authoring-popup-escape", previous.listener);
-    },
-    [],
   );
 
   useEffect(() => {
@@ -561,199 +461,130 @@ export const AuthoringToolsPopover = ({
       researchDepth: policy.researchDepth === "deep" ? "standard" : "deep",
     });
 
-  const width = viewWidth(view);
-  const transition = shouldReduceMotion
-    ? { duration: 0 }
-    : { type: "spring" as const, stiffness: 420, damping: 38, mass: 0.8 };
-  const direction = view === TOOLS_VIEW.SCOPE ? 1 : -1;
-
   return (
-    <Popover modal={false} open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          ref={setTriggerRef}
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="size-8 rounded-lg text-neutral-700 hover:bg-primary-50 hover:text-primary-700 data-[state=open]:bg-primary-50 data-[state=open]:text-primary-700"
-          disabled={disabled}
-          aria-label={t("courseAuthoring.tools.open")}
-          data-testid={COURSE_AUTHORING_HANDLES.TOOLS_TRIGGER}
-          data-vaul-no-drag
-          onPointerDown={(event) => event.stopPropagation()}
-        >
-          <Plus
-            className="size-5 transition-transform duration-200 [[data-state=open]>&]:rotate-45"
-            aria-hidden="true"
-          />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent
-        ref={setPopupRef}
-        portalContainer={drawerPortalContainer}
-        align="start"
-        sideOffset={8}
-        data-course-authoring-popup
-        data-vaul-no-drag
-        className="pointer-events-auto z-[70] w-auto min-h-0 overflow-hidden rounded-xl border-neutral-200 bg-white p-0 shadow-xl"
-        onEscapeKeyDown={(event) => event.stopPropagation()}
-        onPointerDown={(event) => event.stopPropagation()}
-      >
-        <motion.div
-          data-course-authoring-view
-          className="relative min-h-0 overflow-hidden"
-          layout="size"
-          initial={false}
-          animate={{ width }}
-          transition={transition}
-        >
-          <AnimatePresence mode="popLayout" initial={false} custom={direction}>
-            <motion.div
-              key={view}
-              custom={direction}
-              style={{ width }}
-              initial={shouldReduceMotion ? false : { opacity: 0, x: direction * 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={shouldReduceMotion ? undefined : { opacity: 0, x: direction * -24 }}
-              transition={
-                shouldReduceMotion ? { duration: 0 } : { duration: 0.18, ease: "easeOut" }
-              }
+    <AuthoringToolsMenu
+      open={open}
+      onOpenChange={setOpen}
+      disabled={disabled}
+      label={t("courseAuthoring.tools.open")}
+      testId={COURSE_AUTHORING_HANDLES.TOOLS_TRIGGER}
+      view={view}
+    >
+      {view === TOOLS_VIEW.SCOPE ? (
+        <ScopeView
+          course={course}
+          selectedTargetIds={selectedTargetIds}
+          selectedBlockIds={selectedBlockIds}
+          onSelectedTargetIdsChange={onSelectedTargetIdsChange}
+          onSelectedBlockIdsChange={onSelectedBlockIdsChange}
+          onBack={() => setView(TOOLS_VIEW.ROOT)}
+        />
+      ) : (
+        <div className="p-1.5">
+          {sourceSelectionError && (
+            <p
+              role="alert"
+              aria-label={sourceSelectionError}
+              className="m-1 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-950"
             >
-              {view === TOOLS_VIEW.SCOPE ? (
-                <ScopeView
-                  course={course}
-                  selectedTargetIds={selectedTargetIds}
-                  selectedBlockIds={selectedBlockIds}
-                  onSelectedTargetIdsChange={onSelectedTargetIdsChange}
-                  onSelectedBlockIdsChange={onSelectedBlockIdsChange}
-                  onBack={() => setView(TOOLS_VIEW.ROOT)}
-                />
-              ) : (
-                <div className="p-1.5">
-                  {sourceSelectionError && (
-                    <p
-                      role="alert"
-                      aria-label={sourceSelectionError}
-                      className="m-1 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-950"
-                    >
-                      {sourceSelectionError}
-                    </p>
-                  )}
-                  <label
-                    htmlFor={inputId}
-                    className={cn(
-                      MENU_ROW_CLASS,
-                      "cursor-pointer focus-within:ring-2 focus-within:ring-inset focus-within:ring-primary-500",
-                      (disabled || isUploadingSource) && "cursor-not-allowed opacity-50",
-                    )}
-                  >
-                    <MenuIcon>
-                      <FileUp className="size-4" aria-hidden="true" />
-                    </MenuIcon>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium text-neutral-900">
-                        {t("courseAuthoring.tools.attachFiles")}
-                      </span>
-                      <span className="block text-xs text-neutral-500">
-                        {t("courseAuthoring.sources.fileHint")}
-                      </span>
-                    </span>
-                    <input
-                      id={inputId}
-                      type="file"
-                      multiple
-                      className="sr-only"
-                      accept={AUTHORING_SOURCE_ACCEPT}
-                      disabled={disabled || isUploadingSource}
-                      onChange={(event) => {
-                        const files = Array.from(event.currentTarget.files ?? []);
-                        event.currentTarget.value = "";
-                        void handleFileChange(files);
-                      }}
-                    />
-                  </label>
-                  {sourceUploadError && (
-                    <p role="alert" className="mx-2 mb-1 text-xs text-destructive">
-                      {t(sourceUploadError)}
-                    </p>
-                  )}
-                  <button
-                    type="button"
-                    className={MENU_ROW_CLASS}
-                    onClick={() => setView(TOOLS_VIEW.SCOPE)}
-                  >
-                    <MenuIcon>
-                      <SlidersHorizontal className="size-4" aria-hidden="true" />
-                    </MenuIcon>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium text-neutral-900">
-                        {t("courseAuthoring.tools.scope")}
-                      </span>
-                      <span className="block text-xs text-neutral-500">
-                        {selectedCount === 0
-                          ? t("courseAuthoring.tools.scopeWholeCourse")
-                          : t("courseAuthoring.tools.scopeSelectedCount", { count: selectedCount })}
-                      </span>
-                    </span>
-                    <ChevronRight className="size-4 shrink-0 text-neutral-400" aria-hidden="true" />
-                  </button>
-                  <p className="px-2.5 pb-1.5 pt-3 text-xs font-medium text-neutral-500">
-                    {t("courseAuthoring.tools.aiSection")}
-                  </p>
-                  <div className="mx-1 mb-1 divide-y divide-neutral-100 overflow-hidden rounded-lg border border-neutral-200">
-                    {onAutopilotChange && (
-                      <ToggleRow
-                        icon={<Bot className="size-4" aria-hidden="true" />}
-                        label={t("courseAuthoring.executionMode.autonomous")}
-                        help={t("courseAuthoring.executionMode.autonomousDescription")}
-                        checked={autopilot}
-                        disabled={disabled || executionModeDisabled}
-                        onToggle={() => onAutopilotChange(!autopilot)}
-                      />
-                    )}
-                    <ToggleRow
-                      icon={<Globe2 className="size-4" aria-hidden="true" />}
-                      label={t("courseAuthoring.tools.webSearch")}
-                      help={t("courseAuthoring.tools.webSearchHelp")}
-                      checked={policy.webEnabled}
-                      disabled={disabled}
-                      onToggle={toggleWebSearch}
-                    />
-                    <ToggleRow
-                      icon={<Brain className="size-4" aria-hidden="true" />}
-                      label={t("courseAuthoring.tools.deepThinking")}
-                      help={t("courseAuthoring.tools.deepResearchHelp")}
-                      checked={policy.researchDepth === "deep"}
-                      disabled={disabled}
-                      onToggle={toggleDeepThinking}
-                    />
-                    <ToggleRow
-                      icon={<FileText className="size-4" aria-hidden="true" />}
-                      label={t("courseAuthoring.tools.strictSourceMode")}
-                      help={t("courseAuthoring.tools.strictSourceModeHelp")}
-                      checked={strictSourceMode}
-                      disabled={disabled}
-                      onToggle={() => toggleStrict(!strictSourceMode)}
-                    />
-                  </div>
-                  {onRefreshSource && sourceRefreshes[0]?.status === "needs_mapping" && (
-                    <div className="mt-1.5 border-t border-neutral-100 px-1 pt-2">
-                      <SourceRefreshPanel
-                        sourceRefreshes={sourceRefreshes}
-                        sources={sources}
-                        sourcePolicy={policy}
-                        course={course}
-                        disabled={disabled}
-                        onRefreshSource={onRefreshSource}
-                      />
-                    </div>
-                  )}
-                </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
-        </motion.div>
-      </PopoverContent>
-    </Popover>
+              {sourceSelectionError}
+            </p>
+          )}
+          <AuthoringFileRow
+            inputId={inputId}
+            label={t("courseAuthoring.tools.attachFiles")}
+            help={t("courseAuthoring.sources.fileHint")}
+            disabled={disabled || isUploadingSource}
+          >
+            <input
+              id={inputId}
+              type="file"
+              multiple
+              className="sr-only"
+              accept={AUTHORING_SOURCE_ACCEPT}
+              disabled={disabled || isUploadingSource}
+              onChange={(event) => {
+                const files = Array.from(event.currentTarget.files ?? []);
+                event.currentTarget.value = "";
+                void handleFileChange(files);
+              }}
+            />
+          </AuthoringFileRow>
+          {sourceUploadError && (
+            <p role="alert" className="mx-2 mb-1 text-xs text-destructive">
+              {t(sourceUploadError)}
+            </p>
+          )}
+          <button
+            type="button"
+            className={MENU_ROW_CLASS}
+            onClick={() => setView(TOOLS_VIEW.SCOPE)}
+          >
+            <MenuIcon>
+              <SlidersHorizontal className="size-4" aria-hidden="true" />
+            </MenuIcon>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-medium text-neutral-900">
+                {t("courseAuthoring.tools.scope")}
+              </span>
+              <span className="block text-xs text-neutral-500">
+                {selectedCount === 0
+                  ? t("courseAuthoring.tools.scopeWholeCourse")
+                  : t("courseAuthoring.tools.scopeSelectedCount", { count: selectedCount })}
+              </span>
+            </span>
+            <ChevronRight className="size-4 shrink-0 text-neutral-400" aria-hidden="true" />
+          </button>
+          <AuthoringToolGroup label={t("courseAuthoring.tools.aiSection")}>
+            {onAutopilotChange && (
+              <ToggleRow
+                icon={<Bot className="size-4" aria-hidden="true" />}
+                label={t("courseAuthoring.executionMode.autonomous")}
+                help={t("courseAuthoring.executionMode.autonomousDescription")}
+                checked={autopilot}
+                disabled={disabled || executionModeDisabled}
+                onToggle={() => onAutopilotChange(!autopilot)}
+              />
+            )}
+            <ToggleRow
+              icon={<Globe2 className="size-4" aria-hidden="true" />}
+              label={t("courseAuthoring.tools.webSearch")}
+              help={t("courseAuthoring.tools.webSearchHelp")}
+              checked={policy.webEnabled}
+              disabled={disabled}
+              onToggle={toggleWebSearch}
+            />
+            <ToggleRow
+              icon={<Brain className="size-4" aria-hidden="true" />}
+              label={t("courseAuthoring.tools.deepThinking")}
+              help={t("courseAuthoring.tools.deepResearchHelp")}
+              checked={policy.researchDepth === "deep"}
+              disabled={disabled}
+              onToggle={toggleDeepThinking}
+            />
+            <ToggleRow
+              icon={<FileText className="size-4" aria-hidden="true" />}
+              label={t("courseAuthoring.tools.strictSourceMode")}
+              help={t("courseAuthoring.tools.strictSourceModeHelp")}
+              checked={strictSourceMode}
+              disabled={disabled}
+              onToggle={() => toggleStrict(!strictSourceMode)}
+            />
+          </AuthoringToolGroup>
+          {onRefreshSource && sourceRefreshes[0]?.status === "needs_mapping" && (
+            <div className="mt-1.5 border-t border-neutral-100 px-1 pt-2">
+              <SourceRefreshPanel
+                sourceRefreshes={sourceRefreshes}
+                sources={sources}
+                sourcePolicy={policy}
+                course={course}
+                disabled={disabled}
+                onRefreshSource={onRefreshSource}
+              />
+            </div>
+          )}
+        </div>
+      )}
+    </AuthoringToolsMenu>
   );
 };

@@ -131,7 +131,6 @@ export class AssistantRuntimeService implements OnApplicationBootstrap, OnApplic
               {
                 runId: input.runId,
                 tenantId: input.tenantId,
-                userId: input.userId,
                 threadId: input.threadId,
                 trace: { traceId: span.traceId, spanId: span.spanId, traceFlags: span.traceFlags },
               },

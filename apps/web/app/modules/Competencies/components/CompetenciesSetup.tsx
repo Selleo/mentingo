@@ -4,6 +4,7 @@ import { match } from "ts-pattern";
 
 import { Progress } from "~/components/ui/progress";
 import { cn } from "~/lib/utils";
+import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
 
 import { COMPETENCIES_HANDLES } from "../../../../e2e/data/competencies/handles";
 import { useCompetenciesSetupProgress } from "../hooks/useCompetenciesSetupProgress";
@@ -25,7 +26,7 @@ import type { SetupSection } from "../utils/competenciesSetup.utils";
 import type { LucideIcon } from "lucide-react";
 
 export function CompetenciesSetup({
-  summary,
+  summary: canonicalSummary,
   section,
   onSectionChange,
   onCompetencyEdit,
@@ -38,6 +39,25 @@ export function CompetenciesSetup({
   onTrackEdit: (track?: CompetencyTrackItem) => void;
 }) {
   const { t } = useTranslation();
+  const session = useLiveCreator();
+  const items = session?.snapshot.items ?? [];
+  const delta = (kind: string) =>
+    items
+      .filter((item) => item.kind === kind)
+      .reduce(
+        (count, item) => count + (item.operation === "delete" ? -1 : Number(!item.baseRevision)),
+        0,
+      );
+  const days = items.find((item) => item.kind === "settings")?.value.warningDays;
+  const summary = {
+    ...canonicalSummary,
+    warningDays: days === null || typeof days === "number" ? days : canonicalSummary.warningDays,
+    setup: {
+      ...canonicalSummary.setup,
+      competencies: Math.max(0, canonicalSummary.setup.competencies + delta("competency")),
+      tracks: Math.max(0, canonicalSummary.setup.tracks + delta("profile")),
+    },
+  };
   const { categoryCount, progress } = useCompetenciesSetupProgress(summary);
   const canCreateTrack = progress[COMPETENCIES_SETUP_STEPS.COMPETENCIES];
   const { warningDays } = summary;
@@ -55,14 +75,16 @@ export function CompetenciesSetup({
       label: t("competencies.categories.title"),
       detail: match(categoryCount)
         .with(undefined, () => "")
-        .otherwise((count) => t("competencies.categories.nav", { count })),
+        .otherwise((count) =>
+          t(session ? "liveCreator.draftTotal" : "competencies.categories.nav", { count }),
+        ),
       icon: Tags,
       meta: categoryCount?.toString(),
     },
     {
       value: SETUP_SECTIONS.COMPETENCIES,
       label: t("competencies.setupSection.competenciesTitle"),
-      detail: t("competencies.setupSection.competenciesNav", {
+      detail: t(session ? "liveCreator.draftTotal" : "competencies.setupSection.competenciesNav", {
         count: summary.setup.competencies,
       }),
       icon: Milestone,
@@ -71,7 +93,9 @@ export function CompetenciesSetup({
     {
       value: SETUP_SECTIONS.TRACKS,
       label: t("competencies.setupSection.tracksTitle"),
-      detail: t("competencies.setupSection.tracksNav", { count: summary.setup.assignedPeople }),
+      detail: session
+        ? t("liveCreator.draftTotal", { count: summary.setup.tracks })
+        : t("competencies.setupSection.tracksNav", { count: summary.setup.assignedPeople }),
       icon: BriefcaseBusiness,
       meta: String(summary.setup.tracks),
     },
@@ -206,7 +230,7 @@ export function CompetenciesSetup({
               title={t("competencies.setupSection.settingsTitle")}
               description={t("competencies.setupSection.settingsDescription")}
             >
-              <CompetenciesSettings currentWarningDays={warningDays} />
+              <CompetenciesSettings key={String(warningDays)} currentWarningDays={warningDays} />
             </CompetenciesSetupPanel>
           ))
           .exhaustive()}

@@ -51,6 +51,8 @@ const levelSchema = Type.Object(
   },
   { additionalProperties: false },
 );
+const categoryNameSchema = Type.String({ minLength: 1, maxLength: 200, pattern: "\\S" });
+const warningDaysSchema = Type.Union([Type.Integer({ minimum: 0, maximum: 3650 }), Type.Null()]);
 export const competencyInputSchema = Type.Object(
   {
     name: Type.String({ minLength: 1, maxLength: 200 }),
@@ -95,6 +97,12 @@ const trackInputSchema = Type.Object(
   },
   { additionalProperties: false },
 );
+export const competencyCreatorValueSchemas = {
+  category: Type.Object({ name: categoryNameSchema }, { additionalProperties: false }),
+  competency: competencyInputSchema,
+  profile: trackInputSchema,
+  settings: Type.Object({ warningDays: warningDaysSchema }, { additionalProperties: false }),
+};
 const trackSchema = Type.Object({
   id: UUIDSchema,
   revision: Type.Integer(),
@@ -231,7 +239,7 @@ export const competenciesCommandSchema = Type.Union([
       operation: Type.Literal(COMPETENCIES_COMMAND_OPERATIONS.SAVE_CATEGORY),
       id: Type.Optional(UUIDSchema),
       revision: optionalRevision,
-      name: Type.String({ minLength: 1, maxLength: 200, pattern: "\\S" }),
+      name: categoryNameSchema,
     },
     { additionalProperties: false },
   ),
@@ -335,7 +343,7 @@ export const competenciesCommandSchema = Type.Union([
   Type.Object(
     {
       operation: Type.Literal(COMPETENCIES_COMMAND_OPERATIONS.SETTINGS),
-      warningDays: Type.Union([Type.Integer({ minimum: 0, maximum: 3650 }), Type.Null()]),
+      warningDays: warningDaysSchema,
     },
     { additionalProperties: false },
   ),

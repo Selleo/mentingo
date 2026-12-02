@@ -94,6 +94,7 @@ export type GlobalSearchLessonAccess =
 /** Trusted integration projection and learner visibility controls. */
 export type GlobalSearchReadOptions = {
   contentOnly?: boolean;
+  excludePeople?: boolean;
   learnerOnly?: boolean;
   /** Trusted MCP student:read opt-in; does not broaden regular learner or legacy search. */
   includeLearnerLessons?: boolean;

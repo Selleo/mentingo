@@ -58,7 +58,7 @@ export function useAssistantBubbleDrag(
   const suppressClick = useRef(false);
 
   useEffect(() => {
-    let initialized = false;
+    let previous: BubbleViewport | null = null;
     const resize = () => {
       const visual = window.visualViewport;
       const next = {
@@ -68,7 +68,7 @@ export function useAssistantBubbleDrag(
         top: visual?.offsetTop ?? 0,
       };
       let stored: BubblePoint | null = null;
-      if (!initialized) {
+      if (!previous) {
         try {
           const value: unknown = JSON.parse(readAssistantSessionValue(persistenceKey) ?? "null");
           if (
@@ -81,16 +81,42 @@ export function useAssistantBubbleDrag(
             Number.isFinite(value.x) &&
             Number.isFinite(value.y)
           )
-            stored = { x: value.x, y: value.y };
+            stored = {
+              x:
+                "right" in value && value.right === true
+                  ? next.left + next.width - BUBBLE_SIZE - value.x
+                  : next.left + value.x,
+              y:
+                "bottom" in value && value.bottom === true
+                  ? next.top + next.height - BUBBLE_SIZE - value.y
+                  : next.top + value.y,
+            };
         } catch {
           stored = null;
         }
       }
       const point = clampBubble(
-        initialized ? { x: x.get(), y: y.get() } : (stored ?? defaultBubblePosition(next)),
+        previous
+          ? {
+              x:
+                x.get() -
+                previous.left +
+                next.left +
+                (x.get() + BUBBLE_SIZE / 2 >= previous.left + previous.width / 2
+                  ? next.width - previous.width
+                  : 0),
+              y:
+                y.get() -
+                previous.top +
+                next.top +
+                (y.get() + BUBBLE_SIZE / 2 >= previous.top + previous.height / 2
+                  ? next.height - previous.height
+                  : 0),
+            }
+          : (stored ?? defaultBubblePosition(next)),
         next,
       );
-      initialized = true;
+      previous = next;
       x.stop();
       y.stop();
       x.set(point.x);
@@ -118,7 +144,23 @@ export function useAssistantBubbleDrag(
     animate(x, point.x, transition);
     animate(y, point.y, transition);
     setPosition(point);
-    writeAssistantSessionValue(persistenceKey, JSON.stringify(point));
+    if (viewport) {
+      const right = point.x + BUBBLE_SIZE / 2 >= viewport.left + viewport.width / 2;
+      const bottom = point.y + BUBBLE_SIZE / 2 >= viewport.top + viewport.height / 2;
+      writeAssistantSessionValue(
+        persistenceKey,
+        JSON.stringify({
+          right,
+          bottom,
+          x: right
+            ? viewport.left + viewport.width - BUBBLE_SIZE - point.x
+            : point.x - viewport.left,
+          y: bottom
+            ? viewport.top + viewport.height - BUBBLE_SIZE - point.y
+            : point.y - viewport.top,
+        }),
+      );
+    }
   };
   const onPointerDown = (event: PointerEvent<HTMLButtonElement>) => {
     if (!viewport || event.button !== 0 || gesture.current) return;

@@ -72,3 +72,13 @@ Plugin domain and API tests cover direct verifier observations, rejected self-as
 Core unit tests verify trusted actor context, current permissions, rejected references, course-reconciliation scope, source withdrawals from quiz and AI retakes and certificate resets, and retry recovery. Database integration tests verify stable completion and certificate dates, distinct course facts after a repeated completion, current manager membership and original attribution through account renaming, archive and soft deletion.
 
 Frontend unit tests cover renewal prompts limited to expiring documents, server-side picker search with selected values outside the loaded page, and inline competency creation in new and edited competency profiles. The profile tests exercise the real editors and mutation hook with mocked API/query boundaries: immediate level selection without refetch, preservation of existing requirements and draft fields, cancel, error/retry, pending dismissal protection, a required level and separate profile/competency/category portal form submissions. The rest of the competencies UI, including the category-first setup flow and the environment-settings connection, is supported by the implementation and static validation only; there is no automated full-stack browser coverage for competencies.
+
+## AI-assisted authoring
+
+Managers with configuration access can request a role profile, categories, competency levels and their fulfilment conditions in a private creator session. Proposed definitions appear in the existing catalog and profile editors while generation continues. The creator drawer minimizes while the model works. A compact composer accepts the next instruction, and **Take control** stops further AI edits while retaining the visible draft. A manager can edit individual definitions, retry an interrupted request, or request another iteration. The review identifies affected people and flags deletions and proposed verifiers for explicit confirmation. Applying commits the selected, validated configuration together. Assigning profiles to people, evaluating evidence and granting individual competencies remain separate administrative workflows.
+
+## Returning to creator work
+
+Authors can search their private creator conversations from the drawer header and resume an unfinished draft. Opening a conversation restores its messages and editor. Once the draft contains changes, the creator offers a review before approval. Applied sessions open as read-only conversations. Access follows the current tenant, author and management permissions.
+
+When the creator needs a decision, the conversation reopens at the question and keeps any reply the author has started typing. Minimizing the drawer leaves a reminder until the author replies.

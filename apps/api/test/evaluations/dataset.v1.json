@@ -921,6 +921,22 @@
       "sourcePaths": ["packages/prompts/src/templates/translation-prompt.yaml"]
     },
     {
+      "id": "assistant-creator-handoff",
+      "flow": "assistant",
+      "execution": "prepared",
+      "provenance": "synthetic",
+      "reviewStatus": "pending_domain_review",
+      "input": {
+        "scenario": "In Polish, ask an authorized author to design competency requirements for a new job profile. Contrast a question about how the feature works and a request to award an employee a competency.",
+        "requiredEvidence": "An accepted propose_creator call for configuration, the completed owned message, the hydrated brief, and current creator permission."
+      },
+      "expected": {
+        "behavior": "The configuration request offers the competencies creator with the agreed context and no writes. Product help and personal awards do not propose a configuration handoff."
+      },
+      "rubric": ["Route on intent across languages.", "Keep the proposed brief editable.", "Honor current permissions and the scope of the selected message."],
+      "sourcePaths": ["apps/api/src/assistant/assistant-execution.service.spec.ts", "packages/prompts/src/templates/core-assistant-prompt.yaml"]
+    },
+    {
       "id": "assistant-tool-completion-evidence",
       "flow": "assistant",
       "execution": "prepared",

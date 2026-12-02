@@ -6,7 +6,11 @@ import { renderWith } from "~/utils/testUtils";
 
 import AiConversationsPage from "./AiConversations.page";
 
-const listState = vi.hoisted(() => ({ empty: false, externalSource: "" }));
+const listState = vi.hoisted(() => ({ empty: false, externalSource: "", handoff: false }));
+
+vi.mock("~/modules/Courses/Lesson/AiMentorLesson/components/ChatMessage", () => ({
+  default: ({ content }: { content: string }) => <p>{content}</p>,
+}));
 
 vi.mock("~/api/queries/admin/useAdminAiThread", () => ({
   useAdminAiThread: (id: string) => ({
@@ -14,7 +18,7 @@ vi.mock("~/api/queries/admin/useAdminAiThread", () => ({
       id,
       title: `Conversation ${id}`,
       owner: { firstName: "Alex", lastName: "Learner" },
-      type: "practice",
+      type: listState.handoff ? "assistant" : "practice",
       status: "completed",
       language: "en",
       createdAt: "2026-09-10T10:00:00Z",
@@ -27,7 +31,29 @@ vi.mock("~/api/queries/admin/useAdminAiThread", () => ({
 }));
 vi.mock("~/api/queries/admin/useAdminAiThreadMessages", () => ({
   useAdminAiThreadMessages: () => ({
-    data: { pages: [{ data: [] }] },
+    data: {
+      pages: [
+        {
+          data: listState.handoff
+            ? [
+                {
+                  id: "offered",
+                  role: "assistant",
+                  content: "First suggestion",
+                  status: "complete",
+                },
+                {
+                  id: "opened",
+                  role: "assistant",
+                  content: "Open the creator",
+                  status: "complete",
+                  openedCreator: "automations",
+                },
+              ]
+            : [],
+        },
+      ],
+    },
     isPending: false,
     isError: false,
     hasNextPage: false,
@@ -63,6 +89,15 @@ const Page = createRemixStub([
 ]);
 
 describe("AI conversations inbox", () => {
+  it("only annotates a confirmed handoff at its original message", async () => {
+    listState.handoff = true;
+    renderWith({ withQuery: true }).render(
+      <Page initialEntries={["/admin/ai-conversations/active"]} />,
+    );
+    const notice = await screen.findByText(/Further messages are kept in the creator session/);
+    expect(notice.parentElement).toHaveTextContent("Open the creator");
+    expect(notice.parentElement).not.toHaveTextContent("First suggestion");
+  });
   it.each(["Slack", "Discord", "WhatsApp"])(
     "marks synced %s conversations in the inbox",
     async (platform) => {
@@ -76,6 +111,7 @@ describe("AI conversations inbox", () => {
   );
   beforeEach(() => {
     listState.empty = false;
+    listState.handoff = false;
     listState.externalSource = "";
   });
   afterEach(() => vi.useRealTimers());

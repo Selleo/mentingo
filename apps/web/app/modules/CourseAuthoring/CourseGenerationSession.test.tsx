@@ -333,6 +333,24 @@ vi.mock("./hooks/useCourseAuthoringChat", () => ({
     stop: vi.fn(),
   }),
 }));
+const restoredHandoff = vi.hoisted(() =>
+  vi.fn(() => ({
+    data: {
+      brief: "Teach forklift safety",
+      history: [{ role: "user", text: "Include a forklift exercise" }],
+    },
+  })),
+);
+vi.mock("~/api/queries/liveCreators/useCourseHandoff", () => ({
+  useCourseHandoff: restoredHandoff,
+}));
+vi.mock("~/modules/LiveCreators/CreatorHandoffHistory", () => ({
+  CreatorHandoffHistory: ({ history }: { history?: { text: string }[] }) =>
+    history?.map((turn) => <p key={turn.text}>{turn.text}</p>) ?? null,
+}));
+vi.mock("~/modules/AiPeople/PersonScope", () => ({
+  PersonScope: ({ children }: { children: React.ReactNode }) => children,
+}));
 vi.mock("~/api/queryClient", () => ({
   queryClient: { invalidateQueries: vi.fn(), setQueryData: vi.fn() },
 }));
@@ -1518,5 +1536,23 @@ describe("CourseGenerationSession proposal decisions", () => {
       "This course generation session is no longer available.",
     );
     expect(state.commandCalls).toEqual([]);
+  });
+
+  it("restores the authenticated conversation inside an attached course drawer", async () => {
+    const original = window.location.href;
+    try {
+      window.history.replaceState(
+        null,
+        "",
+        "?handoffSessionId=session&handoffThreadId=thread&handoffMessageId=anchor",
+      );
+      renderWith({ withQuery: true }).render(
+        <CourseGenerationSession courseId="course" language="en" sessionId="session" embedded />,
+      );
+      expect(await screen.findByText("Include a forklift exercise")).toBeVisible();
+      expect(restoredHandoff).toHaveBeenCalledWith("thread", "anchor");
+    } finally {
+      window.history.replaceState(null, "", original);
+    }
   });
 });

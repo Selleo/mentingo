@@ -12,11 +12,14 @@ import { Value } from "@sinclair/typebox/value";
 import { AssistantExecutionService } from "./assistant-execution.service";
 import { assistantProductTutorialSearchSchema } from "./schemas/assistant-product-tutorial.schema";
 
+import type { AssistantCreatorAccessService } from "./assistant-creator-access.service";
 import type { AssistantRealtimeService } from "./assistant-realtime.service";
 import type { AssistantRepository } from "./assistant.repository";
+import type { AiPersonReferencesService } from "src/ai/person-references/ai-person-references.service";
 import type { AiRuntimeService } from "src/ai/services/ai-runtime.service";
 import type { PromptService } from "src/ai/services/prompt.service";
 import type { McpHttpService } from "src/mcp/mcp-http.service";
+import type { PermissionsService } from "src/permissions/permissions.service";
 import type { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 describe("AssistantExecutionService", () => {
@@ -40,6 +43,7 @@ describe("AssistantExecutionService", () => {
     findTenantState: jest.Mock;
     isAccountActive: jest.Mock;
   };
+  let creatorAccess: { available: jest.Mock };
   let activeAccount: jest.Mock;
   let currentTenant: { status: string } | undefined;
   let modelProvider: jest.Mock;
@@ -64,6 +68,7 @@ describe("AssistantExecutionService", () => {
       findTenantState: jest.fn(async () => currentTenant),
       isAccountActive: jest.fn(async () => activeAccount()),
     };
+    creatorAccess = { available: jest.fn().mockResolvedValue([]) };
     activeAccount = jest.fn().mockResolvedValue(true);
     currentTenant = { status: TENANT_STATUSES.ACTIVE };
     modelProvider = jest.fn(async () => ({ fixture: true }));
@@ -86,6 +91,55 @@ describe("AssistantExecutionService", () => {
       { getAssistantLanguageModel: modelProvider } as unknown as AiRuntimeService,
       promptService as unknown as PromptService,
       assistantRealtimeService as unknown as AssistantRealtimeService,
+      creatorAccess as unknown as AssistantCreatorAccessService,
+      {
+        validateText: jest.fn(),
+        resolve: jest.fn(),
+        list: jest.fn().mockResolvedValue([{ ref: "@person_3" }]),
+      } as unknown as AiPersonReferencesService,
+      {
+        getUserAccess: jest.fn().mockResolvedValue({ permissions: [] }),
+      } as unknown as PermissionsService,
+    );
+  });
+
+  it("keeps a thread usable after one mentioned person becomes unavailable", async () => {
+    assistantRepository.getHistory.mockResolvedValue([
+      { role: "user", text: "@person_31 and @person_3" },
+    ]);
+    const context = await service.loadContext(identity);
+    expect(context.personRefs).toEqual(["@person_3"]);
+    expect(context.messages).toEqual([
+      { role: "user", content: "[unavailable person] and @person_3" },
+    ]);
+  });
+
+  it("rechecks semantic creator proposals and persists only an authorized final handoff", async () => {
+    const creatorAction = {
+      domain: "automations" as const,
+      brief: "Przygotuj wiadomość po ukończeniu kursu.",
+    };
+    const outcome = {
+      kind: ASSISTANT_OUTCOME_KINDS.CONVERSATION,
+      requiresReadableContent: false,
+      text: "Otwórz kreator automatyzacji.",
+      creatorAction,
+    };
+    creatorAccess.available.mockResolvedValueOnce(["automations"]).mockResolvedValueOnce([]);
+    await expect(service.validateOutcome(identity, outcome)).resolves.toEqual({
+      accepted: true,
+      outcome,
+    });
+    expect(assistantRepository.updateRun).not.toHaveBeenCalled();
+    await expect(
+      service.complete(identity, outcome.text, [], outcome.kind, false, creatorAction),
+    ).resolves.toMatchObject({ accepted: false, code: "CREATOR_UNAVAILABLE" });
+    expect(assistantRepository.updateRun).not.toHaveBeenCalled();
+    creatorAccess.available.mockResolvedValue(["automations"]);
+    await service.complete(identity, outcome.text, [], outcome.kind, false, creatorAction);
+    expect(assistantRepository.updateRun).toHaveBeenCalledWith(
+      identity,
+      expect.objectContaining({ status: ASSISTANT_RUN_STATUSES.COMPLETED, creatorAction }),
     );
   });
 
@@ -179,9 +233,10 @@ describe("AssistantExecutionService", () => {
 
   it("loads authorized context normally while the tenant remains active", async () => {
     await expect(service.loadContext(identity)).resolves.toMatchObject({
-      run,
+      personRefs: [],
       messages: [],
       tools: [],
+      creatorDomains: [],
       capabilities,
     });
     expect(mcpHttpService.listNativeReadTools).toHaveBeenCalledWith(
@@ -204,7 +259,8 @@ describe("AssistantExecutionService", () => {
       { name: "global_search", description: "Tenant search", inputSchema: schema },
     ]);
     const context = await service.loadContext(identity);
-    expect(context.instructions).toBe("Managed coreAssistantPrompt");
+    expect(context.instructions).toContain("Managed coreAssistantPrompt");
+    expect(context.instructions).toContain("@person_N");
     expect(promptService.loadPrompt).toHaveBeenCalledWith("coreAssistantPrompt", {
       interfaceLanguage: "en",
       moduleCapabilities: JSON.stringify(capabilities),
@@ -220,7 +276,11 @@ describe("AssistantExecutionService", () => {
         description: "Managed coreAssistantTutorialReadTool",
         inputSchema: schema,
       },
-      { name: "global_search", description: "Tenant search", inputSchema: schema },
+      {
+        name: "global_search",
+        description: expect.stringContaining("learning content"),
+        inputSchema: schema,
+      },
     ]);
     promptService.loadPrompt.mockClear();
     mcpHttpService.listNativeReadTools.mockResolvedValue([]);

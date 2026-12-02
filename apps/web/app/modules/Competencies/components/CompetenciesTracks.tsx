@@ -11,6 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { CreatorCursor } from "~/modules/LiveCreators/CreatorCursor";
 
 import { COMPETENCIES_HANDLES } from "../../../../e2e/data/competencies/handles";
 import { CompetenciesEmpty, CompetenciesError, CompetenciesLoading } from "../CompetenciesStates";
@@ -154,7 +155,9 @@ export function CompetenciesTracks({ onEdit, onCreate }: CompetenciesTracksProps
                         onEdit(track);
                       }}
                     >
-                      <span className="body-sm-md text-neutral-950">{track.name}</span>
+                      <span className="body-sm-md text-neutral-950">
+                        {track.name} <CreatorCursor itemId={track.id} />
+                      </span>
                       {track.description && (
                         <span className="details line-clamp-1 text-neutral-700">
                           {track.description}

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 
+import { useCompetencyCategories } from "~/api/queries/useCompetencyCategories";
 import { Badge } from "~/components/ui/badge";
 import {
   Table,
@@ -10,6 +11,8 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import { cn } from "~/lib/utils";
+import { CreatorCursor } from "~/modules/LiveCreators/CreatorCursor";
+import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
 
 import { COMPETENCIES_HANDLES } from "../../../../e2e/data/competencies/handles";
 import { CONDITION_KIND_ICONS, tableHeadClassName } from "../utils/competenciesCatalog.utils";
@@ -21,8 +24,14 @@ type CompetenciesCatalogTableProps = Pick<CompetenciesCatalogModel, "competencie
   onEdit: (value: CompetencyCatalogItem) => void;
 };
 
+function DraftCategoryName({ id }: { id: string }) {
+  const result = useCompetencyCategories({ ids: [id], page: 1, perPage: 1 });
+  return result.data?.data.find((row) => row.id === id)?.name ?? "–";
+}
+
 export function CompetenciesCatalogTable({ competencies, onEdit }: CompetenciesCatalogTableProps) {
   const { t } = useTranslation();
+  const session = useLiveCreator();
   return (
     <Table>
       <TableHeader className="bg-neutral-50">
@@ -60,7 +69,9 @@ export function CompetenciesCatalogTable({ competencies, onEdit }: CompetenciesC
                     onEdit(value);
                   }}
                 >
-                  <span className="body-sm-md text-neutral-950">{value.name}</span>
+                  <span className="body-sm-md text-neutral-950">
+                    {value.name} <CreatorCursor itemId={value.id} />
+                  </span>
                   {value.description && (
                     <span className="details line-clamp-1 text-neutral-700">
                       {value.description}
@@ -69,7 +80,11 @@ export function CompetenciesCatalogTable({ competencies, onEdit }: CompetenciesC
                 </button>
               </TableCell>
               <TableCell className="body-sm whitespace-nowrap text-neutral-900">
-                {value.categoryName ?? "-"}
+                {session && !value.categoryName && value.categoryId ? (
+                  <DraftCategoryName id={value.categoryId} />
+                ) : (
+                  (value.categoryName ?? "-")
+                )}
               </TableCell>
               <TableCell className="min-w-36">
                 {value.levels.length > 0 ? (

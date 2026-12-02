@@ -1,13 +1,9 @@
 import { ApiClient } from "~/api/api-client";
-import { useCurrentUserStore } from "~/modules/common/store/useCurrentUserStore";
 
-import { useAuthStore } from "./authStore";
+import { clearLocalSession } from "./authStore";
 
 export const authService = {
-  logout() {
-    useAuthStore.setState({ isLoggedIn: false });
-    useCurrentUserStore.setState({ currentUser: undefined });
-  },
+  logout: clearLocalSession,
 
   /**
    * Clears the auth cookies on the server and the local session state. The local state is

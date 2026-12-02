@@ -29,6 +29,6 @@ import { CompetenciesContextRepository } from "./repositories/competencies-conte
     CompetenciesLearningHandler,
     CompetenciesCertificatesHandler,
   ],
-  exports: [CompetenciesClientService],
+  exports: [CompetenciesClientService, CompetenciesService],
 })
 export class CompetenciesModule {}

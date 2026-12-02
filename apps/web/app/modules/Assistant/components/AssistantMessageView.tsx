@@ -8,8 +8,11 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "~/components/ui/button";
+import { usePersonDisplay } from "~/modules/AiPeople/personContext";
+import { PersonMessageText } from "~/modules/AiPeople/PersonMessageText";
 import ChatLoader from "~/modules/Courses/Lesson/AiMentorLesson/components/ChatLoader";
 import ChatMessage from "~/modules/Courses/Lesson/AiMentorLesson/components/ChatMessage";
+import { LiveCreatorEntry } from "~/modules/LiveCreators/LiveCreatorEntry";
 
 import { ASSISTANT_HANDLES } from "../../../../e2e/data/assistant/handles";
 
@@ -25,6 +28,8 @@ export function AssistantMessageView({
   activity?: AssistantRun["activity"];
 }) {
   const { t } = useTranslation();
+  const display = usePersonDisplay(message.mentions);
+  const readableText = display(message.text);
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -52,13 +57,27 @@ export function AssistantMessageView({
       id={message.id}
       role={message.role}
       aiName={t("navigationSideBar.aiAssistant")}
-      content={isUser ? message.text : undefined}
       testId={ASSISTANT_HANDLES.MESSAGE}
       messageMaxWidthClass="max-w-[calc(100%-3.25rem)] sm:max-w-[82%]"
       contentNode={
-        isUser ? undefined : (
+        isUser ? (
+          <PersonMessageText text={message.text} mentions={message.mentions} />
+        ) : (
           <div className="min-w-0">
-            {message.text && <AssistantMarkdown text={message.text} sources={message.sources} />}
+            {message.text && (
+              <AssistantMarkdown
+                mentions={message.mentions}
+                text={message.text}
+                sources={message.sources}
+              />
+            )}
+            {!running && message.creatorAction && (
+              <LiveCreatorEntry
+                {...message.creatorAction}
+                threadId={message.threadId}
+                messageId={message.id}
+              />
+            )}
             {running && (
               <p
                 role="status"
@@ -85,7 +104,7 @@ export function AssistantMessageView({
                 aria-label={t("assistant.copy")}
                 onClick={async () => {
                   try {
-                    await navigator.clipboard.writeText(message.text);
+                    await navigator.clipboard.writeText(readableText);
                     setCopied(true);
                     timer.current = setTimeout(() => setCopied(false), 2000);
                   } catch {

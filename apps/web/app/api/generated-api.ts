@@ -8475,6 +8475,7 @@ export interface GetAdminAiThreadMessagesResponse {
     content: string;
     participantId?: string | null;
     participantName?: string | null;
+    openedCreator?: "competencies" | "automations" | "courses" | null;
     status?: "pending" | "running" | "complete" | "failed" | "cancelled";
     createdAt: string;
   }[];
@@ -34018,6 +34019,28 @@ export interface UpdateThreadResponse {
   };
 }
 
+export interface GetCourseHandoffResponse {
+  data: {
+    brief: string;
+    /** @maxItems 100 */
+    history: {
+      role: "user" | "assistant";
+      text: string;
+    }[];
+  };
+}
+
+export interface OpenCourseHandoffResponse {
+  data: {
+    brief: string;
+    /** @maxItems 100 */
+    history: {
+      role: "user" | "assistant";
+      text: string;
+    }[];
+  };
+}
+
 export interface ListMessagesResponse {
   data: {
     items: {
@@ -34047,6 +34070,15 @@ export interface ListMessagesResponse {
         /** @maxLength 300 */
         description?: string;
       }[];
+      creatorAction?: {
+        opened?: boolean;
+        domain: "competencies" | "automations" | "courses";
+        /**
+         * @minLength 1
+         * @maxLength 8000
+         */
+        brief: string;
+      } | null;
       createdAt: string;
       updatedAt: string;
     }[];
@@ -34071,6 +34103,8 @@ export interface ListMessagesResponse {
 export interface SendMessageBody {
   /** @format uuid */
   clientMessageId: string;
+  /** @format uuid */
+  personScopeId?: string;
   /**
    * @minLength 1
    * @maxLength 8000
@@ -34110,6 +34144,15 @@ export interface SendMessageResponse {
         /** @maxLength 300 */
         description?: string;
       }[];
+      creatorAction?: {
+        opened?: boolean;
+        domain: "competencies" | "automations" | "courses";
+        /**
+         * @minLength 1
+         * @maxLength 8000
+         */
+        brief: string;
+      } | null;
       createdAt: string;
       updatedAt: string;
     };
@@ -34140,6 +34183,15 @@ export interface SendMessageResponse {
         /** @maxLength 300 */
         description?: string;
       }[];
+      creatorAction?: {
+        opened?: boolean;
+        domain: "competencies" | "automations" | "courses";
+        /**
+         * @minLength 1
+         * @maxLength 8000
+         */
+        brief: string;
+      } | null;
       createdAt: string;
       updatedAt: string;
     };
@@ -34170,6 +34222,766 @@ export interface CancelRunResponse {
     errorCode: string | null;
     createdAt: string;
     updatedAt: string;
+  };
+}
+
+export interface GetCompetenciesConfigurationResponse {
+  data: {
+    enabled: boolean;
+    canManage: boolean;
+    canPlan: boolean;
+    maxTracksPerPerson: number;
+  };
+}
+
+export interface GetCompetenciesSummaryResponse {
+  data: {
+    warningDays: number | null;
+    isVerifier: boolean;
+    pendingReviewCount: number;
+    setup: {
+      competencies: number;
+      tracks: number;
+      assignedPeople: number;
+    };
+  };
+}
+
+export interface GetCompetencyCategoriesResponse {
+  data: {
+    data: {
+      /** @format uuid */
+      id: string;
+      name: string;
+      revision: number;
+      competencyCount: number;
+    }[];
+    pagination: {
+      totalItems: number;
+      page: number;
+      perPage: number;
+    };
+  };
+}
+
+export interface GetCompetencyCatalogResponse {
+  data: {
+    data: {
+      /** @format uuid */
+      id: string;
+      revision: number;
+      archived: boolean;
+      name: string;
+      description: string;
+      categoryId: string | null;
+      levels: {
+        /**
+         * @minLength 1
+         * @maxLength 100
+         */
+        id: string;
+        /**
+         * @minLength 1
+         * @maxLength 200
+         */
+        name: string;
+        conditions: {
+          /**
+           * @minLength 1
+           * @maxLength 100
+           */
+          id: string;
+          kind: "course" | "document" | "observation";
+          /**
+           * @minLength 1
+           * @maxLength 2000
+           */
+          description: string;
+          /** @format uuid */
+          resourceId?: string;
+          verifierIds?: string[];
+        }[];
+      }[];
+      categoryName: string | null;
+      trackCount: number;
+    }[];
+    pagination: {
+      totalItems: number;
+      page: number;
+      perPage: number;
+    };
+  };
+}
+
+export interface GetCompetencyTracksResponse {
+  data: {
+    data: {
+      /** @format uuid */
+      id: string;
+      revision: number;
+      name: string;
+      description: string;
+      requirements: {
+        /** @format uuid */
+        competencyId: string;
+        /**
+         * @minLength 1
+         * @maxLength 100
+         */
+        levelId: string;
+      }[];
+      assignedPeopleCount: number;
+    }[];
+    pagination: {
+      totalItems: number;
+      page: number;
+      perPage: number;
+    };
+  };
+}
+
+export interface GetCompetencyPeopleResponse {
+  data: {
+    data: {
+      /** @format uuid */
+      id: string;
+      name: string;
+      tracks: {
+        /** @format uuid */
+        id: string;
+        name: string;
+      }[];
+      profilePictureUrl: string | null;
+      metCount: number;
+      requirementCount: number;
+      readiness: "no_track" | "missing" | "expiring" | "met";
+    }[];
+    pagination: {
+      totalItems: number;
+      page: number;
+      perPage: number;
+    };
+    counts: {
+      all: number;
+      no_track: number;
+      missing: number;
+      expiring: number;
+      met: number;
+    };
+  };
+}
+
+export interface GetCompetencyMatrixResponse {
+  data: {
+    data: {
+      person: {
+        /** @format uuid */
+        id: string;
+        name: string;
+      };
+      cells: {
+        /** @format uuid */
+        competencyId: string;
+        requiredLevelId: string;
+        currentLevelId: string | null;
+        met: boolean;
+        expiring: boolean;
+        metUntil: string | null;
+      }[];
+    }[];
+    pagination: {
+      totalItems: number;
+      page: number;
+      perPage: number;
+    };
+    track: {
+      /** @format uuid */
+      id: string;
+      revision: number;
+      name: string;
+      description: string;
+      requirements: {
+        /** @format uuid */
+        competencyId: string;
+        /**
+         * @minLength 1
+         * @maxLength 100
+         */
+        levelId: string;
+      }[];
+    };
+    competencies: {
+      /** @format uuid */
+      id: string;
+      revision: number;
+      archived: boolean;
+      name: string;
+      description: string;
+      categoryId: string | null;
+      levels: {
+        /**
+         * @minLength 1
+         * @maxLength 100
+         */
+        id: string;
+        /**
+         * @minLength 1
+         * @maxLength 200
+         */
+        name: string;
+        conditions: {
+          /**
+           * @minLength 1
+           * @maxLength 100
+           */
+          id: string;
+          kind: "course" | "document" | "observation";
+          /**
+           * @minLength 1
+           * @maxLength 2000
+           */
+          description: string;
+          /** @format uuid */
+          resourceId?: string;
+          verifierIds?: string[];
+        }[];
+      }[];
+      categoryName: string | null;
+    }[];
+  };
+}
+
+export interface GetCompetencyReviewsResponse {
+  data: {
+    data: {
+      /** @format uuid */
+      requestId: string;
+      /** @format uuid */
+      subjectId: string;
+      /** @format uuid */
+      competencyId: string;
+      /** @minItems 1 */
+      conditionIds: string[];
+      kind: "observation" | "document" | "recognition";
+      /** @format date-time */
+      occurredAt: string;
+      validUntil: string | null;
+      /**
+       * @minLength 1
+       * @maxLength 10000
+       */
+      note: string;
+      /** @format uuid */
+      attachmentId?: string;
+      /** @format uuid */
+      id: string;
+      version: number;
+      conditionRevisions: object;
+      status: "pending" | "approved" | "rejected" | "revoked";
+      /** @format uuid */
+      createdBy: string;
+      reviewedBy: string | null;
+      reviewedAt: string | null;
+      reason: string | null;
+      subjectName: string | null;
+      subjectProfilePictureUrl: string | null;
+      competencyName: string;
+      conditions: {
+        id: string;
+        kind: "course" | "document" | "observation";
+        description: string;
+        levelId: string;
+        levelName: string;
+        levelNumber: number;
+      }[];
+    }[];
+    pagination: {
+      totalItems: number;
+      page: number;
+      perPage: number;
+    };
+    counts: {
+      pending: number;
+      approved: number;
+      rejected: number;
+      revoked: number;
+    };
+  };
+}
+
+export interface GetCompetencyOptionsResponse {
+  data: {
+    courses: {
+      /** @format uuid */
+      id: string;
+      name: string;
+    }[];
+    people: {
+      /** @format uuid */
+      id: string;
+      name: string;
+    }[];
+  };
+}
+
+export interface GetCompetencySubjectResponse {
+  data: {
+    asOf: string;
+    warningDays: number | null;
+    person: {
+      /** @format uuid */
+      id: string;
+      name: string;
+      profilePictureUrl: string | null;
+    } | null;
+    tracks: {
+      /** @format uuid */
+      id: string;
+      revision: number;
+      name: string;
+      description: string;
+      requirements: {
+        /** @format uuid */
+        competencyId: string;
+        /**
+         * @minLength 1
+         * @maxLength 100
+         */
+        levelId: string;
+      }[];
+    }[];
+    assessment: {
+      /** @format uuid */
+      subjectId: string;
+      tracks: {
+        /** @format uuid */
+        id: string;
+        revision: number;
+      }[];
+      asOf: string;
+      coverage: number | null;
+      metCount: number;
+      requirementCount: number;
+      readiness: "no_track" | "missing" | "expiring" | "met";
+      requirements: {
+        requirement: {
+          /** @format uuid */
+          competencyId: string;
+          /**
+           * @minLength 1
+           * @maxLength 100
+           */
+          levelId: string;
+        };
+        trackIds: string[];
+        met: boolean;
+        expiring: boolean;
+        standing: {
+          /** @format uuid */
+          competencyId: string;
+          attainedLevelId: string | null;
+          attainedLevelName: string | null;
+          currentLevelId: string | null;
+          effectiveFrom: string | null;
+          effectiveUntil: string | null;
+          expiring: boolean;
+          levels: {
+            levelId: string;
+            met: boolean;
+            metUntil: string | null;
+            conditions: {
+              conditionId: string;
+              met: boolean;
+              reason: ("missing" | "pending" | "expired" | "revoked" | "insufficient") | null;
+              evidenceIds: string[];
+              effectiveFrom: string | null;
+              effectiveUntil: string | null;
+            }[];
+          }[];
+        };
+      }[];
+    } | null;
+    competencies: {
+      /** @format uuid */
+      id: string;
+      revision: number;
+      archived: boolean;
+      name: string;
+      description: string;
+      categoryId: string | null;
+      levels: {
+        /**
+         * @minLength 1
+         * @maxLength 100
+         */
+        id: string;
+        /**
+         * @minLength 1
+         * @maxLength 200
+         */
+        name: string;
+        conditions: {
+          /**
+           * @minLength 1
+           * @maxLength 100
+           */
+          id: string;
+          kind: "course" | "document" | "observation";
+          /**
+           * @minLength 1
+           * @maxLength 2000
+           */
+          description: string;
+          /** @format uuid */
+          resourceId?: string;
+          verifierIds?: string[];
+        }[];
+      }[];
+      categoryName: string | null;
+    }[];
+    standings: {
+      /** @format uuid */
+      competencyId: string;
+      attainedLevelId: string | null;
+      attainedLevelName: string | null;
+      currentLevelId: string | null;
+      effectiveFrom: string | null;
+      effectiveUntil: string | null;
+      expiring: boolean;
+      levels: {
+        levelId: string;
+        met: boolean;
+        metUntil: string | null;
+        conditions: {
+          conditionId: string;
+          met: boolean;
+          reason: ("missing" | "pending" | "expired" | "revoked" | "insufficient") | null;
+          evidenceIds: string[];
+          effectiveFrom: string | null;
+          effectiveUntil: string | null;
+        }[];
+      }[];
+    }[];
+    evidence: {
+      /** @format uuid */
+      requestId: string;
+      /** @format uuid */
+      subjectId: string;
+      /** @format uuid */
+      competencyId: string;
+      /** @minItems 1 */
+      conditionIds: string[];
+      kind: "observation" | "document" | "recognition";
+      /** @format date-time */
+      occurredAt: string;
+      validUntil: string | null;
+      /**
+       * @minLength 1
+       * @maxLength 10000
+       */
+      note: string;
+      /** @format uuid */
+      attachmentId?: string;
+      /** @format uuid */
+      id: string;
+      version: number;
+      conditionRevisions: object;
+      status: "pending" | "approved" | "rejected" | "revoked";
+      /** @format uuid */
+      createdBy: string;
+      reviewedBy: string | null;
+      reviewedAt: string | null;
+      reason: string | null;
+    }[];
+    overrides: {
+      /** @format uuid */
+      id: string;
+      /** @format uuid */
+      subjectId: string;
+      /** @format uuid */
+      competencyId: string;
+      competencyRevision: number;
+      conditionId: string;
+      conditionRevision: string;
+      status: "met" | "automatic";
+      comment: string;
+      createdAt: string;
+      /** @format uuid */
+      createdBy: string;
+      isCurrent: boolean;
+    }[];
+    revocations: {
+      /** @format uuid */
+      id: string;
+      /** @format uuid */
+      subjectId: string;
+      /** @format uuid */
+      competencyId: string;
+      conditionIds: string[];
+      reason: string;
+      revokedAt: string;
+      /** @format uuid */
+      revokedBy: string;
+    }[];
+    canPlan: boolean;
+    people: {
+      /** @format uuid */
+      id: string;
+      name: string;
+    }[];
+  };
+}
+
+export interface GetCompetencySubjectDocumentsResponse {
+  data: {
+    data: {
+      /** @format uuid */
+      requestId: string;
+      /** @format uuid */
+      subjectId: string;
+      /** @format uuid */
+      competencyId: string;
+      /** @minItems 1 */
+      conditionIds: string[];
+      kind: "observation" | "document" | "recognition";
+      /** @format date-time */
+      occurredAt: string;
+      validUntil: string | null;
+      /**
+       * @minLength 1
+       * @maxLength 10000
+       */
+      note: string;
+      /** @format uuid */
+      attachmentId?: string;
+      /** @format uuid */
+      id: string;
+      version: number;
+      conditionRevisions: object;
+      status: "pending" | "approved" | "rejected" | "revoked";
+      /** @format uuid */
+      createdBy: string;
+      reviewedBy: string | null;
+      reviewedAt: string | null;
+      reason: string | null;
+    }[];
+    pagination: {
+      totalItems: number;
+      page: number;
+      perPage: number;
+    };
+  };
+}
+
+export type ExecuteCompetenciesCommandBody =
+  | {
+      operation: "save_category";
+      /** @format uuid */
+      id?: string;
+      /** @min 1 */
+      revision?: number;
+      /**
+       * @minLength 1
+       * @maxLength 200
+       * @pattern \S
+       */
+      name: string;
+    }
+  | {
+      operation: "delete_category";
+      /** @format uuid */
+      id: string;
+      /** @min 1 */
+      revision: number;
+    }
+  | {
+      operation: "save_competency";
+      /** @format uuid */
+      id?: string;
+      /** @min 1 */
+      revision?: number;
+      value: {
+        /**
+         * @minLength 1
+         * @maxLength 200
+         */
+        name: string;
+        /** @maxLength 10000 */
+        description: string;
+        categoryId: string | null;
+        levels: {
+          /**
+           * @minLength 1
+           * @maxLength 100
+           */
+          id: string;
+          /**
+           * @minLength 1
+           * @maxLength 200
+           */
+          name: string;
+          conditions: {
+            /**
+             * @minLength 1
+             * @maxLength 100
+             */
+            id: string;
+            kind: "course" | "document" | "observation";
+            /**
+             * @minLength 1
+             * @maxLength 2000
+             */
+            description: string;
+            /** @format uuid */
+            resourceId?: string;
+            verifierIds?: string[];
+          }[];
+        }[];
+      };
+    }
+  | {
+      operation: "delete_competency";
+      /** @format uuid */
+      id: string;
+      /** @min 1 */
+      revision: number;
+    }
+  | {
+      operation: "save_track";
+      /** @format uuid */
+      id?: string;
+      /** @min 1 */
+      revision?: number;
+      value: {
+        /**
+         * @minLength 1
+         * @maxLength 200
+         */
+        name: string;
+        /** @maxLength 10000 */
+        description: string;
+        requirements: {
+          /** @format uuid */
+          competencyId: string;
+          /**
+           * @minLength 1
+           * @maxLength 100
+           */
+          levelId: string;
+        }[];
+      };
+    }
+  | {
+      operation: "delete_track";
+      /** @format uuid */
+      id: string;
+      /** @min 1 */
+      revision: number;
+    }
+  | {
+      operation: "assign_tracks";
+      /** @format uuid */
+      subjectId: string;
+      /**
+       * @maxItems 5
+       * @uniqueItems true
+       */
+      trackIds: string[];
+    }
+  | {
+      operation: "submit_evidence";
+      value: {
+        /** @format uuid */
+        requestId: string;
+        /** @format uuid */
+        subjectId: string;
+        /** @format uuid */
+        competencyId: string;
+        /** @minItems 1 */
+        conditionIds: string[];
+        kind: "observation" | "document" | "recognition";
+        /** @format date-time */
+        occurredAt: string;
+        validUntil: string | null;
+        /**
+         * @minLength 1
+         * @maxLength 10000
+         */
+        note: string;
+        /** @format uuid */
+        attachmentId?: string;
+      };
+    }
+  | {
+      operation: "review_evidence";
+      /** @format uuid */
+      id: string;
+      /** @format uuid */
+      subjectId: string;
+      /** @min 1 */
+      version: number;
+      decision: "approved" | "rejected" | "revoked";
+      /**
+       * @minLength 1
+       * @maxLength 10000
+       * @pattern \S
+       */
+      reason: string;
+      /** @format uuid */
+      requestId: string;
+    }
+  | {
+      operation: "revoke_confirmation";
+      /** @format uuid */
+      requestId: string;
+      /** @format uuid */
+      subjectId: string;
+      /** @format uuid */
+      competencyId: string;
+      /** @min 1 */
+      revision: number;
+      /** @minItems 1 */
+      conditionIds: string[];
+      /**
+       * @minLength 1
+       * @maxLength 10000
+       * @pattern \S
+       */
+      reason: string;
+    }
+  | {
+      operation: "set_condition_override";
+      /** @format uuid */
+      requestId: string;
+      /** @format uuid */
+      subjectId: string;
+      /** @format uuid */
+      competencyId: string;
+      /** @min 1 */
+      revision: number;
+      conditionId: string;
+      status: "met" | "automatic";
+      /**
+       * @minLength 1
+       * @maxLength 10000
+       * @pattern \S
+       */
+      comment: string;
+    }
+  | {
+      operation: "settings";
+      warningDays: number | null;
+    };
+
+export interface ExecuteCompetenciesCommandResponse {
+  data: {
+    id: string;
+  };
+}
+
+export interface UploadCompetenciesAttachmentResponse {
+  data: {
+    id: string;
   };
 }
 
@@ -35088,6 +35900,39 @@ export interface FinishScormAttemptResponse {
     scormStatus: string | null;
     nextScoId: string | null;
   };
+}
+
+export interface SearchPersonReferencesResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    displayName: string;
+    description?: string;
+  }[];
+}
+
+export interface BindPersonReferenceBody {
+  surface: "assistant" | "courses" | "competencies" | "automations";
+  /** @format uuid */
+  scopeId: string;
+  /** @format uuid */
+  userId: string;
+}
+
+export interface BindPersonReferenceResponse {
+  data: {
+    ref: string;
+    displayName: string;
+    description?: string;
+  };
+}
+
+export interface ListPersonReferencesResponse {
+  data: {
+    ref: string;
+    displayName: string;
+    description?: string;
+  }[];
 }
 
 export interface DiscoverPluginConnectionResponse {
@@ -36881,6 +37726,12 @@ export interface OpenAuthoringSessionBody {
   /** @format uuid */
   commandId: string;
   language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+  /** @format uuid */
+  personScopeId?: string;
+  /** @format uuid */
+  threadId?: string;
+  /** @format uuid */
+  messageId?: string;
 }
 
 export interface OpenAuthoringSessionResponse {
@@ -38918,6 +39769,12 @@ export interface OpenAuthoringDraftBody {
   /** @format uuid */
   commandId: string;
   language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+  /** @format uuid */
+  personScopeId?: string;
+  /** @format uuid */
+  threadId?: string;
+  /** @format uuid */
+  messageId?: string;
 }
 
 export interface OpenAuthoringDraftResponse {
@@ -39301,766 +40158,6 @@ export interface ConnectionProbeResponse {
   };
 }
 
-export interface GetCompetenciesConfigurationResponse {
-  data: {
-    enabled: boolean;
-    canManage: boolean;
-    canPlan: boolean;
-    maxTracksPerPerson: number;
-  };
-}
-
-export interface GetCompetenciesSummaryResponse {
-  data: {
-    warningDays: number | null;
-    isVerifier: boolean;
-    pendingReviewCount: number;
-    setup: {
-      competencies: number;
-      tracks: number;
-      assignedPeople: number;
-    };
-  };
-}
-
-export interface GetCompetencyCategoriesResponse {
-  data: {
-    data: {
-      /** @format uuid */
-      id: string;
-      name: string;
-      revision: number;
-      competencyCount: number;
-    }[];
-    pagination: {
-      totalItems: number;
-      page: number;
-      perPage: number;
-    };
-  };
-}
-
-export interface GetCompetencyCatalogResponse {
-  data: {
-    data: {
-      /** @format uuid */
-      id: string;
-      revision: number;
-      archived: boolean;
-      name: string;
-      description: string;
-      categoryId: string | null;
-      levels: {
-        /**
-         * @minLength 1
-         * @maxLength 100
-         */
-        id: string;
-        /**
-         * @minLength 1
-         * @maxLength 200
-         */
-        name: string;
-        conditions: {
-          /**
-           * @minLength 1
-           * @maxLength 100
-           */
-          id: string;
-          kind: "course" | "document" | "observation";
-          /**
-           * @minLength 1
-           * @maxLength 2000
-           */
-          description: string;
-          /** @format uuid */
-          resourceId?: string;
-          verifierIds?: string[];
-        }[];
-      }[];
-      categoryName: string | null;
-      trackCount: number;
-    }[];
-    pagination: {
-      totalItems: number;
-      page: number;
-      perPage: number;
-    };
-  };
-}
-
-export interface GetCompetencyTracksResponse {
-  data: {
-    data: {
-      /** @format uuid */
-      id: string;
-      revision: number;
-      name: string;
-      description: string;
-      requirements: {
-        /** @format uuid */
-        competencyId: string;
-        /**
-         * @minLength 1
-         * @maxLength 100
-         */
-        levelId: string;
-      }[];
-      assignedPeopleCount: number;
-    }[];
-    pagination: {
-      totalItems: number;
-      page: number;
-      perPage: number;
-    };
-  };
-}
-
-export interface GetCompetencyPeopleResponse {
-  data: {
-    data: {
-      /** @format uuid */
-      id: string;
-      name: string;
-      tracks: {
-        /** @format uuid */
-        id: string;
-        name: string;
-      }[];
-      profilePictureUrl: string | null;
-      metCount: number;
-      requirementCount: number;
-      readiness: "no_track" | "missing" | "expiring" | "met";
-    }[];
-    pagination: {
-      totalItems: number;
-      page: number;
-      perPage: number;
-    };
-    counts: {
-      all: number;
-      no_track: number;
-      missing: number;
-      expiring: number;
-      met: number;
-    };
-  };
-}
-
-export interface GetCompetencyMatrixResponse {
-  data: {
-    data: {
-      person: {
-        /** @format uuid */
-        id: string;
-        name: string;
-      };
-      cells: {
-        /** @format uuid */
-        competencyId: string;
-        requiredLevelId: string;
-        currentLevelId: string | null;
-        met: boolean;
-        expiring: boolean;
-        metUntil: string | null;
-      }[];
-    }[];
-    pagination: {
-      totalItems: number;
-      page: number;
-      perPage: number;
-    };
-    track: {
-      /** @format uuid */
-      id: string;
-      revision: number;
-      name: string;
-      description: string;
-      requirements: {
-        /** @format uuid */
-        competencyId: string;
-        /**
-         * @minLength 1
-         * @maxLength 100
-         */
-        levelId: string;
-      }[];
-    };
-    competencies: {
-      /** @format uuid */
-      id: string;
-      revision: number;
-      archived: boolean;
-      name: string;
-      description: string;
-      categoryId: string | null;
-      levels: {
-        /**
-         * @minLength 1
-         * @maxLength 100
-         */
-        id: string;
-        /**
-         * @minLength 1
-         * @maxLength 200
-         */
-        name: string;
-        conditions: {
-          /**
-           * @minLength 1
-           * @maxLength 100
-           */
-          id: string;
-          kind: "course" | "document" | "observation";
-          /**
-           * @minLength 1
-           * @maxLength 2000
-           */
-          description: string;
-          /** @format uuid */
-          resourceId?: string;
-          verifierIds?: string[];
-        }[];
-      }[];
-      categoryName: string | null;
-    }[];
-  };
-}
-
-export interface GetCompetencyReviewsResponse {
-  data: {
-    data: {
-      /** @format uuid */
-      requestId: string;
-      /** @format uuid */
-      subjectId: string;
-      /** @format uuid */
-      competencyId: string;
-      /** @minItems 1 */
-      conditionIds: string[];
-      kind: "observation" | "document" | "recognition";
-      /** @format date-time */
-      occurredAt: string;
-      validUntil: string | null;
-      /**
-       * @minLength 1
-       * @maxLength 10000
-       */
-      note: string;
-      /** @format uuid */
-      attachmentId?: string;
-      /** @format uuid */
-      id: string;
-      version: number;
-      conditionRevisions: object;
-      status: "pending" | "approved" | "rejected" | "revoked";
-      /** @format uuid */
-      createdBy: string;
-      reviewedBy: string | null;
-      reviewedAt: string | null;
-      reason: string | null;
-      subjectName: string | null;
-      subjectProfilePictureUrl: string | null;
-      competencyName: string;
-      conditions: {
-        id: string;
-        kind: "course" | "document" | "observation";
-        description: string;
-        levelId: string;
-        levelName: string;
-        levelNumber: number;
-      }[];
-    }[];
-    pagination: {
-      totalItems: number;
-      page: number;
-      perPage: number;
-    };
-    counts: {
-      pending: number;
-      approved: number;
-      rejected: number;
-      revoked: number;
-    };
-  };
-}
-
-export interface GetCompetencyOptionsResponse {
-  data: {
-    courses: {
-      /** @format uuid */
-      id: string;
-      name: string;
-    }[];
-    people: {
-      /** @format uuid */
-      id: string;
-      name: string;
-    }[];
-  };
-}
-
-export interface GetCompetencySubjectResponse {
-  data: {
-    asOf: string;
-    warningDays: number | null;
-    person: {
-      /** @format uuid */
-      id: string;
-      name: string;
-      profilePictureUrl: string | null;
-    } | null;
-    tracks: {
-      /** @format uuid */
-      id: string;
-      revision: number;
-      name: string;
-      description: string;
-      requirements: {
-        /** @format uuid */
-        competencyId: string;
-        /**
-         * @minLength 1
-         * @maxLength 100
-         */
-        levelId: string;
-      }[];
-    }[];
-    assessment: {
-      /** @format uuid */
-      subjectId: string;
-      tracks: {
-        /** @format uuid */
-        id: string;
-        revision: number;
-      }[];
-      asOf: string;
-      coverage: number | null;
-      metCount: number;
-      requirementCount: number;
-      readiness: "no_track" | "missing" | "expiring" | "met";
-      requirements: {
-        requirement: {
-          /** @format uuid */
-          competencyId: string;
-          /**
-           * @minLength 1
-           * @maxLength 100
-           */
-          levelId: string;
-        };
-        trackIds: string[];
-        met: boolean;
-        expiring: boolean;
-        standing: {
-          /** @format uuid */
-          competencyId: string;
-          attainedLevelId: string | null;
-          attainedLevelName: string | null;
-          currentLevelId: string | null;
-          effectiveFrom: string | null;
-          effectiveUntil: string | null;
-          expiring: boolean;
-          levels: {
-            levelId: string;
-            met: boolean;
-            metUntil: string | null;
-            conditions: {
-              conditionId: string;
-              met: boolean;
-              reason: ("missing" | "pending" | "expired" | "revoked" | "insufficient") | null;
-              evidenceIds: string[];
-              effectiveFrom: string | null;
-              effectiveUntil: string | null;
-            }[];
-          }[];
-        };
-      }[];
-    } | null;
-    competencies: {
-      /** @format uuid */
-      id: string;
-      revision: number;
-      archived: boolean;
-      name: string;
-      description: string;
-      categoryId: string | null;
-      levels: {
-        /**
-         * @minLength 1
-         * @maxLength 100
-         */
-        id: string;
-        /**
-         * @minLength 1
-         * @maxLength 200
-         */
-        name: string;
-        conditions: {
-          /**
-           * @minLength 1
-           * @maxLength 100
-           */
-          id: string;
-          kind: "course" | "document" | "observation";
-          /**
-           * @minLength 1
-           * @maxLength 2000
-           */
-          description: string;
-          /** @format uuid */
-          resourceId?: string;
-          verifierIds?: string[];
-        }[];
-      }[];
-      categoryName: string | null;
-    }[];
-    standings: {
-      /** @format uuid */
-      competencyId: string;
-      attainedLevelId: string | null;
-      attainedLevelName: string | null;
-      currentLevelId: string | null;
-      effectiveFrom: string | null;
-      effectiveUntil: string | null;
-      expiring: boolean;
-      levels: {
-        levelId: string;
-        met: boolean;
-        metUntil: string | null;
-        conditions: {
-          conditionId: string;
-          met: boolean;
-          reason: ("missing" | "pending" | "expired" | "revoked" | "insufficient") | null;
-          evidenceIds: string[];
-          effectiveFrom: string | null;
-          effectiveUntil: string | null;
-        }[];
-      }[];
-    }[];
-    evidence: {
-      /** @format uuid */
-      requestId: string;
-      /** @format uuid */
-      subjectId: string;
-      /** @format uuid */
-      competencyId: string;
-      /** @minItems 1 */
-      conditionIds: string[];
-      kind: "observation" | "document" | "recognition";
-      /** @format date-time */
-      occurredAt: string;
-      validUntil: string | null;
-      /**
-       * @minLength 1
-       * @maxLength 10000
-       */
-      note: string;
-      /** @format uuid */
-      attachmentId?: string;
-      /** @format uuid */
-      id: string;
-      version: number;
-      conditionRevisions: object;
-      status: "pending" | "approved" | "rejected" | "revoked";
-      /** @format uuid */
-      createdBy: string;
-      reviewedBy: string | null;
-      reviewedAt: string | null;
-      reason: string | null;
-    }[];
-    overrides: {
-      /** @format uuid */
-      id: string;
-      /** @format uuid */
-      subjectId: string;
-      /** @format uuid */
-      competencyId: string;
-      competencyRevision: number;
-      conditionId: string;
-      conditionRevision: string;
-      status: "met" | "automatic";
-      comment: string;
-      createdAt: string;
-      /** @format uuid */
-      createdBy: string;
-      isCurrent: boolean;
-    }[];
-    revocations: {
-      /** @format uuid */
-      id: string;
-      /** @format uuid */
-      subjectId: string;
-      /** @format uuid */
-      competencyId: string;
-      conditionIds: string[];
-      reason: string;
-      revokedAt: string;
-      /** @format uuid */
-      revokedBy: string;
-    }[];
-    canPlan: boolean;
-    people: {
-      /** @format uuid */
-      id: string;
-      name: string;
-    }[];
-  };
-}
-
-export interface GetCompetencySubjectDocumentsResponse {
-  data: {
-    data: {
-      /** @format uuid */
-      requestId: string;
-      /** @format uuid */
-      subjectId: string;
-      /** @format uuid */
-      competencyId: string;
-      /** @minItems 1 */
-      conditionIds: string[];
-      kind: "observation" | "document" | "recognition";
-      /** @format date-time */
-      occurredAt: string;
-      validUntil: string | null;
-      /**
-       * @minLength 1
-       * @maxLength 10000
-       */
-      note: string;
-      /** @format uuid */
-      attachmentId?: string;
-      /** @format uuid */
-      id: string;
-      version: number;
-      conditionRevisions: object;
-      status: "pending" | "approved" | "rejected" | "revoked";
-      /** @format uuid */
-      createdBy: string;
-      reviewedBy: string | null;
-      reviewedAt: string | null;
-      reason: string | null;
-    }[];
-    pagination: {
-      totalItems: number;
-      page: number;
-      perPage: number;
-    };
-  };
-}
-
-export type ExecuteCompetenciesCommandBody =
-  | {
-      operation: "save_category";
-      /** @format uuid */
-      id?: string;
-      /** @min 1 */
-      revision?: number;
-      /**
-       * @minLength 1
-       * @maxLength 200
-       * @pattern \S
-       */
-      name: string;
-    }
-  | {
-      operation: "delete_category";
-      /** @format uuid */
-      id: string;
-      /** @min 1 */
-      revision: number;
-    }
-  | {
-      operation: "save_competency";
-      /** @format uuid */
-      id?: string;
-      /** @min 1 */
-      revision?: number;
-      value: {
-        /**
-         * @minLength 1
-         * @maxLength 200
-         */
-        name: string;
-        /** @maxLength 10000 */
-        description: string;
-        categoryId: string | null;
-        levels: {
-          /**
-           * @minLength 1
-           * @maxLength 100
-           */
-          id: string;
-          /**
-           * @minLength 1
-           * @maxLength 200
-           */
-          name: string;
-          conditions: {
-            /**
-             * @minLength 1
-             * @maxLength 100
-             */
-            id: string;
-            kind: "course" | "document" | "observation";
-            /**
-             * @minLength 1
-             * @maxLength 2000
-             */
-            description: string;
-            /** @format uuid */
-            resourceId?: string;
-            verifierIds?: string[];
-          }[];
-        }[];
-      };
-    }
-  | {
-      operation: "delete_competency";
-      /** @format uuid */
-      id: string;
-      /** @min 1 */
-      revision: number;
-    }
-  | {
-      operation: "save_track";
-      /** @format uuid */
-      id?: string;
-      /** @min 1 */
-      revision?: number;
-      value: {
-        /**
-         * @minLength 1
-         * @maxLength 200
-         */
-        name: string;
-        /** @maxLength 10000 */
-        description: string;
-        requirements: {
-          /** @format uuid */
-          competencyId: string;
-          /**
-           * @minLength 1
-           * @maxLength 100
-           */
-          levelId: string;
-        }[];
-      };
-    }
-  | {
-      operation: "delete_track";
-      /** @format uuid */
-      id: string;
-      /** @min 1 */
-      revision: number;
-    }
-  | {
-      operation: "assign_tracks";
-      /** @format uuid */
-      subjectId: string;
-      /**
-       * @maxItems 5
-       * @uniqueItems true
-       */
-      trackIds: string[];
-    }
-  | {
-      operation: "submit_evidence";
-      value: {
-        /** @format uuid */
-        requestId: string;
-        /** @format uuid */
-        subjectId: string;
-        /** @format uuid */
-        competencyId: string;
-        /** @minItems 1 */
-        conditionIds: string[];
-        kind: "observation" | "document" | "recognition";
-        /** @format date-time */
-        occurredAt: string;
-        validUntil: string | null;
-        /**
-         * @minLength 1
-         * @maxLength 10000
-         */
-        note: string;
-        /** @format uuid */
-        attachmentId?: string;
-      };
-    }
-  | {
-      operation: "review_evidence";
-      /** @format uuid */
-      id: string;
-      /** @format uuid */
-      subjectId: string;
-      /** @min 1 */
-      version: number;
-      decision: "approved" | "rejected" | "revoked";
-      /**
-       * @minLength 1
-       * @maxLength 10000
-       * @pattern \S
-       */
-      reason: string;
-      /** @format uuid */
-      requestId: string;
-    }
-  | {
-      operation: "revoke_confirmation";
-      /** @format uuid */
-      requestId: string;
-      /** @format uuid */
-      subjectId: string;
-      /** @format uuid */
-      competencyId: string;
-      /** @min 1 */
-      revision: number;
-      /** @minItems 1 */
-      conditionIds: string[];
-      /**
-       * @minLength 1
-       * @maxLength 10000
-       * @pattern \S
-       */
-      reason: string;
-    }
-  | {
-      operation: "set_condition_override";
-      /** @format uuid */
-      requestId: string;
-      /** @format uuid */
-      subjectId: string;
-      /** @format uuid */
-      competencyId: string;
-      /** @min 1 */
-      revision: number;
-      conditionId: string;
-      status: "met" | "automatic";
-      /**
-       * @minLength 1
-       * @maxLength 10000
-       * @pattern \S
-       */
-      comment: string;
-    }
-  | {
-      operation: "settings";
-      warningDays: number | null;
-    };
-
-export interface ExecuteCompetenciesCommandResponse {
-  data: {
-    id: string;
-  };
-}
-
-export interface UploadCompetenciesAttachmentResponse {
-  data: {
-    id: string;
-  };
-}
-
 export interface GetEventsResponse {
   data: {
     events: {
@@ -40405,6 +40502,402 @@ export interface ReorderResponse {
     createdAt: string;
     updatedAt: string;
   }[];
+}
+
+export interface ListCreatorSessionsResponse {
+  data: {
+    sessions: {
+      /** @format uuid */
+      sessionId: string;
+      title: string;
+      createdAt: string;
+      lastActivityAt: string;
+      targetId: string | null;
+    }[];
+    hasMore: boolean;
+  };
+}
+
+export interface OpenCreatorSessionBody {
+  /** @format uuid */
+  commandId: string;
+  /** @format uuid */
+  personScopeId?: string;
+  /** @default "en" */
+  language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+  /** @maxLength 32000 */
+  brief: string;
+  /** @format uuid */
+  targetId?: string;
+  /** @format uuid */
+  threadId?: string;
+  /** @format uuid */
+  messageId?: string;
+}
+
+export interface OpenCreatorSessionResponse {
+  data: {
+    /** @format uuid */
+    sessionId: string;
+    /** @format uuid */
+    actorId: string;
+    domain: "competencies" | "automations";
+    /** @min 0 */
+    revision: number;
+    /** @min 0 */
+    sequence: number;
+    status: "idle" | "generating" | "failed";
+    brief: string;
+    items: {
+      /** @format uuid */
+      id: string;
+      kind:
+        | "category"
+        | "competency"
+        | "profile"
+        | "settings"
+        | "automation"
+        | "step"
+        | "emailTemplate";
+      value: object;
+      operation?: "upsert" | "delete";
+      /** @min 0 */
+      baseRevision?: number;
+      /**
+       * @maxItems 2000
+       * @uniqueItems true
+       */
+      dependencies?: string[];
+      rationale?: string | null;
+      sourceRefs?: string[];
+    }[];
+    turns: {
+      /** @format uuid */
+      id: string;
+      role: "user" | "assistant";
+      kind?: "question" | "message";
+      text: string;
+    }[];
+    /** @maxItems 100 */
+    handoffHistory: {
+      role: "user" | "assistant";
+      text: string;
+    }[];
+    changedItemIds: string[];
+    applied?: boolean;
+  };
+}
+
+export interface GetCreatorSessionResponse {
+  data: {
+    /** @format uuid */
+    sessionId: string;
+    /** @format uuid */
+    actorId: string;
+    domain: "competencies" | "automations";
+    /** @min 0 */
+    revision: number;
+    /** @min 0 */
+    sequence: number;
+    status: "idle" | "generating" | "failed";
+    brief: string;
+    items: {
+      /** @format uuid */
+      id: string;
+      kind:
+        | "category"
+        | "competency"
+        | "profile"
+        | "settings"
+        | "automation"
+        | "step"
+        | "emailTemplate";
+      value: object;
+      operation?: "upsert" | "delete";
+      /** @min 0 */
+      baseRevision?: number;
+      /**
+       * @maxItems 2000
+       * @uniqueItems true
+       */
+      dependencies?: string[];
+      rationale?: string | null;
+      sourceRefs?: string[];
+    }[];
+    turns: {
+      /** @format uuid */
+      id: string;
+      role: "user" | "assistant";
+      kind?: "question" | "message";
+      text: string;
+    }[];
+    /** @maxItems 100 */
+    handoffHistory: {
+      role: "user" | "assistant";
+      text: string;
+    }[];
+    changedItemIds: string[];
+    applied?: boolean;
+  };
+}
+
+export interface GetCreatorEventsResponse {
+  data: {
+    events: {
+      /** @min 0 */
+      sequence: number;
+      /** @min 0 */
+      revision: number;
+      type: string;
+      item?: {
+        /** @format uuid */
+        id: string;
+        kind:
+          | "category"
+          | "competency"
+          | "profile"
+          | "settings"
+          | "automation"
+          | "step"
+          | "emailTemplate";
+        value: object;
+        operation?: "upsert" | "delete";
+        /** @min 0 */
+        baseRevision?: number;
+        /**
+         * @maxItems 2000
+         * @uniqueItems true
+         */
+        dependencies?: string[];
+        rationale?: string | null;
+        sourceRefs?: string[];
+      };
+      fieldPath?: string[];
+      /** @format uuid */
+      itemId?: string;
+      status?: string;
+      message?: string;
+    }[];
+    /** @min 0 */
+    nextSequence: number;
+  };
+}
+
+export interface SendCreatorCommandBody {
+  /** @format uuid */
+  commandId: string;
+  /** @format uuid */
+  personScopeId?: string;
+  /** @min 0 */
+  expectedRevision: number;
+  type: "generate" | "edit" | "stop";
+  /** @maxLength 32000 */
+  text?: string;
+  /** @maxItems 2000 */
+  items?: {
+    /** @format uuid */
+    id: string;
+    kind:
+      | "category"
+      | "competency"
+      | "profile"
+      | "settings"
+      | "automation"
+      | "step"
+      | "emailTemplate";
+    value: object;
+    operation?: "upsert" | "delete";
+    /** @min 0 */
+    baseRevision?: number;
+    /**
+     * @maxItems 2000
+     * @uniqueItems true
+     */
+    dependencies?: string[];
+    rationale?: string | null;
+    sourceRefs?: string[];
+  }[];
+  /**
+   * @maxItems 2000
+   * @uniqueItems true
+   */
+  removeIds?: string[];
+  research?: {
+    /** @maxLength 1000 */
+    query: string;
+    /** @maxItems 10 */
+    urls: string[];
+  };
+}
+
+export interface SendCreatorCommandResponse {
+  data: {
+    /** @format uuid */
+    sessionId: string;
+    /** @format uuid */
+    actorId: string;
+    domain: "competencies" | "automations";
+    /** @min 0 */
+    revision: number;
+    /** @min 0 */
+    sequence: number;
+    status: "idle" | "generating" | "failed";
+    brief: string;
+    items: {
+      /** @format uuid */
+      id: string;
+      kind:
+        | "category"
+        | "competency"
+        | "profile"
+        | "settings"
+        | "automation"
+        | "step"
+        | "emailTemplate";
+      value: object;
+      operation?: "upsert" | "delete";
+      /** @min 0 */
+      baseRevision?: number;
+      /**
+       * @maxItems 2000
+       * @uniqueItems true
+       */
+      dependencies?: string[];
+      rationale?: string | null;
+      sourceRefs?: string[];
+    }[];
+    turns: {
+      /** @format uuid */
+      id: string;
+      role: "user" | "assistant";
+      kind?: "question" | "message";
+      text: string;
+    }[];
+    /** @maxItems 100 */
+    handoffHistory: {
+      role: "user" | "assistant";
+      text: string;
+    }[];
+    changedItemIds: string[];
+    applied?: boolean;
+  };
+}
+
+export interface PreviewCreatorChangesBody {
+  /** @min 0 */
+  expectedRevision: number;
+  /**
+   * @maxItems 2000
+   * @uniqueItems true
+   */
+  operationIds?: string[];
+}
+
+export interface PreviewCreatorChangesResponse {
+  data: {
+    previewToken: string;
+    impact: object;
+    issues: string[];
+    /**
+     * @maxItems 2000
+     * @uniqueItems true
+     */
+    deletions: string[];
+    /**
+     * @maxItems 2000
+     * @uniqueItems true
+     */
+    verifierIds: string[];
+  };
+}
+
+export interface ApplyCreatorChangesBody {
+  /** @min 0 */
+  expectedRevision: number;
+  /**
+   * @maxItems 2000
+   * @uniqueItems true
+   */
+  operationIds?: string[];
+  /** @format uuid */
+  applicationId: string;
+  /** @maxLength 512 */
+  previewToken: string;
+  /**
+   * @maxItems 2000
+   * @uniqueItems true
+   */
+  confirmedDeletionIds: string[];
+  /**
+   * @maxItems 2000
+   * @uniqueItems true
+   */
+  confirmedVerifierIds: string[];
+  /**
+   * @maxItems 2000
+   * @uniqueItems true
+   */
+  confirmedSharedTemplateIds?: string[];
+}
+
+export interface ApplyCreatorChangesResponse {
+  data: {
+    /** @format uuid */
+    applicationId: string;
+    status: "applied";
+    /** @format uuid */
+    targetId?: string;
+  };
+}
+
+export interface UploadCreatorSourceResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    name: string;
+    status: "ready" | "mapping_required";
+    preview: string[];
+    mapping?: string | null;
+  };
+}
+
+export interface ListCreatorSourcesResponse {
+  data: {
+    sources: {
+      /** @format uuid */
+      id: string;
+      name: string;
+      status: "ready" | "mapping_required";
+      preview: string[];
+      mapping?: string | null;
+    }[];
+  };
+}
+
+export interface MapCreatorSourceBody {
+  /**
+   * @minLength 1
+   * @maxLength 32000
+   */
+  mapping: string;
+}
+
+export interface MapCreatorSourceResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    name: string;
+    status: "ready" | "mapping_required";
+    preview: string[];
+    mapping?: string | null;
+  };
+}
+
+export interface RemoveCreatorSourceResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+  };
 }
 
 import type {
@@ -49403,6 +49896,42 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
+     * @name AssistantControllerGetCourseHandoff
+     * @request GET:/api/assistant/threads/{threadId}/messages/{messageId}/course-handoff
+     */
+    assistantControllerGetCourseHandoff: (
+      threadId: string,
+      messageId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<GetCourseHandoffResponse, any>({
+        path: `/api/assistant/threads/${threadId}/messages/${messageId}/course-handoff`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AssistantControllerOpenCourseHandoff
+     * @request POST:/api/assistant/threads/{threadId}/messages/{messageId}/course-handoff
+     */
+    assistantControllerOpenCourseHandoff: (
+      threadId: string,
+      messageId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<OpenCourseHandoffResponse, any>({
+        path: `/api/assistant/threads/${threadId}/messages/${messageId}/course-handoff`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @name AssistantControllerListMessages
      * @request GET:/api/assistant/threads/{threadId}/messages
      */
@@ -49461,6 +49990,382 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         path: `/api/assistant/threads/${threadId}/runs/${runId}/cancel`,
         method: "POST",
         format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CompetenciesControllerGetCompetenciesConfiguration
+     * @request GET:/api/competencies/configuration
+     */
+    competenciesControllerGetCompetenciesConfiguration: (params: RequestParams = {}) =>
+      this.request<GetCompetenciesConfigurationResponse, any>({
+        path: `/api/competencies/configuration`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CompetenciesControllerGetCompetenciesSummary
+     * @request GET:/api/competencies/summary
+     */
+    competenciesControllerGetCompetenciesSummary: (params: RequestParams = {}) =>
+      this.request<GetCompetenciesSummaryResponse, any>({
+        path: `/api/competencies/summary`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CompetenciesControllerGetCompetencyCategories
+     * @request GET:/api/competencies/categories
+     */
+    competenciesControllerGetCompetencyCategories: (
+      query?: {
+        /**
+         * @min 1
+         * @max 1000000
+         */
+        page?: number;
+        /**
+         * @min 1
+         * @max 100
+         */
+        perPage?: number;
+        /** @maxLength 200 */
+        search?: string;
+        /**
+         * @maxItems 100
+         * @uniqueItems true
+         */
+        ids?: string[];
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetCompetencyCategoriesResponse, any>({
+        path: `/api/competencies/categories`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CompetenciesControllerGetCompetencyCatalog
+     * @request GET:/api/competencies/catalog
+     */
+    competenciesControllerGetCompetencyCatalog: (
+      query?: {
+        /**
+         * @min 1
+         * @max 1000000
+         */
+        page?: number;
+        /**
+         * @min 1
+         * @max 100
+         */
+        perPage?: number;
+        /** @maxLength 200 */
+        search?: string;
+        categoryId?: string | "none";
+        archived?: "true" | "false";
+        /**
+         * @maxItems 100
+         * @uniqueItems true
+         */
+        ids?: string[];
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetCompetencyCatalogResponse, any>({
+        path: `/api/competencies/catalog`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CompetenciesControllerGetCompetencyTracks
+     * @request GET:/api/competencies/tracks
+     */
+    competenciesControllerGetCompetencyTracks: (
+      query?: {
+        /**
+         * @min 1
+         * @max 1000000
+         */
+        page?: number;
+        /**
+         * @min 1
+         * @max 100
+         */
+        perPage?: number;
+        /** @maxLength 200 */
+        search?: string;
+        /** @format uuid */
+        competencyId?: string;
+        /**
+         * @maxItems 100
+         * @uniqueItems true
+         */
+        ids?: string[];
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetCompetencyTracksResponse, any>({
+        path: `/api/competencies/tracks`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CompetenciesControllerGetCompetencyPeople
+     * @request GET:/api/competencies/people
+     */
+    competenciesControllerGetCompetencyPeople: (
+      query?: {
+        /**
+         * @min 1
+         * @max 1000000
+         */
+        page?: number;
+        /**
+         * @min 1
+         * @max 100
+         */
+        perPage?: number;
+        /** @maxLength 200 */
+        search?: string;
+        /** @format uuid */
+        trackId?: string;
+        readiness?: "no_track" | "missing" | "expiring" | "met";
+        teamOnly?: "true" | "false";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetCompetencyPeopleResponse, any>({
+        path: `/api/competencies/people`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CompetenciesControllerGetCompetencyMatrix
+     * @request GET:/api/competencies/matrix
+     */
+    competenciesControllerGetCompetencyMatrix: (
+      query?: {
+        /** @format uuid */
+        trackId?: string;
+        /**
+         * @min 1
+         * @max 1000000
+         */
+        page?: number;
+        /**
+         * @min 1
+         * @max 100
+         */
+        perPage?: number;
+        /** @maxLength 200 */
+        search?: string;
+        teamOnly?: "true" | "false";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetCompetencyMatrixResponse, any>({
+        path: `/api/competencies/matrix`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CompetenciesControllerGetCompetencyReviews
+     * @request GET:/api/competencies/reviews
+     */
+    competenciesControllerGetCompetencyReviews: (
+      query?: {
+        /**
+         * @min 1
+         * @max 1000000
+         */
+        page?: number;
+        /**
+         * @min 1
+         * @max 100
+         */
+        perPage?: number;
+        /** @maxLength 200 */
+        search?: string;
+        status?: "pending" | "approved" | "rejected" | "revoked";
+        /** @format uuid */
+        competencyId?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetCompetencyReviewsResponse, any>({
+        path: `/api/competencies/reviews`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CompetenciesControllerGetCompetencyOptions
+     * @request GET:/api/competencies/options
+     */
+    competenciesControllerGetCompetencyOptions: (
+      query?: {
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetCompetencyOptionsResponse, any>({
+        path: `/api/competencies/options`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CompetenciesControllerGetCompetencySubject
+     * @request GET:/api/competencies/subjects/{subjectId}
+     */
+    competenciesControllerGetCompetencySubject: (
+      subjectId: string,
+      query?: {
+        /** @format uuid */
+        trackId?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetCompetencySubjectResponse, any>({
+        path: `/api/competencies/subjects/${subjectId}`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CompetenciesControllerGetCompetencySubjectDocuments
+     * @request GET:/api/competencies/subjects/{subjectId}/documents
+     */
+    competenciesControllerGetCompetencySubjectDocuments: (
+      subjectId: string,
+      query?: {
+        /**
+         * @min 1
+         * @max 1000000
+         */
+        page?: number;
+        /**
+         * @min 1
+         * @max 100
+         */
+        perPage?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetCompetencySubjectDocumentsResponse, any>({
+        path: `/api/competencies/subjects/${subjectId}/documents`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CompetenciesControllerExecuteCompetenciesCommand
+     * @request POST:/api/competencies/commands
+     */
+    competenciesControllerExecuteCompetenciesCommand: (
+      data: ExecuteCompetenciesCommandBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<ExecuteCompetenciesCommandResponse, any>({
+        path: `/api/competencies/commands`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CompetenciesControllerUploadCompetenciesAttachment
+     * @request POST:/api/competencies/attachments
+     */
+    competenciesControllerUploadCompetenciesAttachment: (
+      data: {
+        /** @format binary */
+        file: File;
+        /** @format uuid */
+        subjectId: string;
+        /** @format uuid */
+        competencyId: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<UploadCompetenciesAttachmentResponse, any>({
+        path: `/api/competencies/attachments`,
+        method: "POST",
+        body: data,
+        type: ContentType.FormData,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CompetenciesControllerDownloadCompetenciesAttachment
+     * @request GET:/api/competencies/attachments/{id}
+     */
+    competenciesControllerDownloadCompetenciesAttachment: (
+      id: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, any>({
+        path: `/api/competencies/attachments/${id}`,
+        method: "GET",
         ...params,
       }),
 
@@ -50500,6 +51405,72 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       this.request<void, any>({
         path: `/api/scorm/content/${packageId}/*`,
         method: "GET",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiPersonReferencesControllerSearchPersonReferences
+     * @request GET:/api/ai/person-references/search
+     */
+    aiPersonReferencesControllerSearchPersonReferences: (
+      query?: {
+        surface?: "assistant" | "courses" | "competencies" | "automations";
+        /**
+         * @minLength 1
+         * @maxLength 100
+         */
+        query?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<SearchPersonReferencesResponse, any>({
+        path: `/api/ai/person-references/search`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiPersonReferencesControllerBindPersonReference
+     * @request POST:/api/ai/person-references/bind
+     */
+    aiPersonReferencesControllerBindPersonReference: (
+      data: BindPersonReferenceBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<BindPersonReferenceResponse, any>({
+        path: `/api/ai/person-references/bind`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiPersonReferencesControllerListPersonReferences
+     * @request GET:/api/ai/person-references
+     */
+    aiPersonReferencesControllerListPersonReferences: (
+      query?: {
+        surface?: "assistant" | "courses" | "competencies" | "automations";
+        /** @format uuid */
+        scopeId?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<ListPersonReferencesResponse, any>({
+        path: `/api/ai/person-references`,
+        method: "GET",
+        query: query,
+        format: "json",
         ...params,
       }),
 
@@ -52507,382 +53478,6 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
-     * @name CompetenciesControllerGetCompetenciesConfiguration
-     * @request GET:/api/competencies/configuration
-     */
-    competenciesControllerGetCompetenciesConfiguration: (params: RequestParams = {}) =>
-      this.request<GetCompetenciesConfigurationResponse, any>({
-        path: `/api/competencies/configuration`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CompetenciesControllerGetCompetenciesSummary
-     * @request GET:/api/competencies/summary
-     */
-    competenciesControllerGetCompetenciesSummary: (params: RequestParams = {}) =>
-      this.request<GetCompetenciesSummaryResponse, any>({
-        path: `/api/competencies/summary`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CompetenciesControllerGetCompetencyCategories
-     * @request GET:/api/competencies/categories
-     */
-    competenciesControllerGetCompetencyCategories: (
-      query?: {
-        /**
-         * @min 1
-         * @max 1000000
-         */
-        page?: number;
-        /**
-         * @min 1
-         * @max 100
-         */
-        perPage?: number;
-        /** @maxLength 200 */
-        search?: string;
-        /**
-         * @maxItems 100
-         * @uniqueItems true
-         */
-        ids?: string[];
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetCompetencyCategoriesResponse, any>({
-        path: `/api/competencies/categories`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CompetenciesControllerGetCompetencyCatalog
-     * @request GET:/api/competencies/catalog
-     */
-    competenciesControllerGetCompetencyCatalog: (
-      query?: {
-        /**
-         * @min 1
-         * @max 1000000
-         */
-        page?: number;
-        /**
-         * @min 1
-         * @max 100
-         */
-        perPage?: number;
-        /** @maxLength 200 */
-        search?: string;
-        categoryId?: string | "none";
-        archived?: "true" | "false";
-        /**
-         * @maxItems 100
-         * @uniqueItems true
-         */
-        ids?: string[];
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetCompetencyCatalogResponse, any>({
-        path: `/api/competencies/catalog`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CompetenciesControllerGetCompetencyTracks
-     * @request GET:/api/competencies/tracks
-     */
-    competenciesControllerGetCompetencyTracks: (
-      query?: {
-        /**
-         * @min 1
-         * @max 1000000
-         */
-        page?: number;
-        /**
-         * @min 1
-         * @max 100
-         */
-        perPage?: number;
-        /** @maxLength 200 */
-        search?: string;
-        /** @format uuid */
-        competencyId?: string;
-        /**
-         * @maxItems 100
-         * @uniqueItems true
-         */
-        ids?: string[];
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetCompetencyTracksResponse, any>({
-        path: `/api/competencies/tracks`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CompetenciesControllerGetCompetencyPeople
-     * @request GET:/api/competencies/people
-     */
-    competenciesControllerGetCompetencyPeople: (
-      query?: {
-        /**
-         * @min 1
-         * @max 1000000
-         */
-        page?: number;
-        /**
-         * @min 1
-         * @max 100
-         */
-        perPage?: number;
-        /** @maxLength 200 */
-        search?: string;
-        /** @format uuid */
-        trackId?: string;
-        readiness?: "no_track" | "missing" | "expiring" | "met";
-        teamOnly?: "true" | "false";
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetCompetencyPeopleResponse, any>({
-        path: `/api/competencies/people`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CompetenciesControllerGetCompetencyMatrix
-     * @request GET:/api/competencies/matrix
-     */
-    competenciesControllerGetCompetencyMatrix: (
-      query?: {
-        /** @format uuid */
-        trackId?: string;
-        /**
-         * @min 1
-         * @max 1000000
-         */
-        page?: number;
-        /**
-         * @min 1
-         * @max 100
-         */
-        perPage?: number;
-        /** @maxLength 200 */
-        search?: string;
-        teamOnly?: "true" | "false";
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetCompetencyMatrixResponse, any>({
-        path: `/api/competencies/matrix`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CompetenciesControllerGetCompetencyReviews
-     * @request GET:/api/competencies/reviews
-     */
-    competenciesControllerGetCompetencyReviews: (
-      query?: {
-        /**
-         * @min 1
-         * @max 1000000
-         */
-        page?: number;
-        /**
-         * @min 1
-         * @max 100
-         */
-        perPage?: number;
-        /** @maxLength 200 */
-        search?: string;
-        status?: "pending" | "approved" | "rejected" | "revoked";
-        /** @format uuid */
-        competencyId?: string;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetCompetencyReviewsResponse, any>({
-        path: `/api/competencies/reviews`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CompetenciesControllerGetCompetencyOptions
-     * @request GET:/api/competencies/options
-     */
-    competenciesControllerGetCompetencyOptions: (
-      query?: {
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetCompetencyOptionsResponse, any>({
-        path: `/api/competencies/options`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CompetenciesControllerGetCompetencySubject
-     * @request GET:/api/competencies/subjects/{subjectId}
-     */
-    competenciesControllerGetCompetencySubject: (
-      subjectId: string,
-      query?: {
-        /** @format uuid */
-        trackId?: string;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetCompetencySubjectResponse, any>({
-        path: `/api/competencies/subjects/${subjectId}`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CompetenciesControllerGetCompetencySubjectDocuments
-     * @request GET:/api/competencies/subjects/{subjectId}/documents
-     */
-    competenciesControllerGetCompetencySubjectDocuments: (
-      subjectId: string,
-      query?: {
-        /**
-         * @min 1
-         * @max 1000000
-         */
-        page?: number;
-        /**
-         * @min 1
-         * @max 100
-         */
-        perPage?: number;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetCompetencySubjectDocumentsResponse, any>({
-        path: `/api/competencies/subjects/${subjectId}/documents`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CompetenciesControllerExecuteCompetenciesCommand
-     * @request POST:/api/competencies/commands
-     */
-    competenciesControllerExecuteCompetenciesCommand: (
-      data: ExecuteCompetenciesCommandBody,
-      params: RequestParams = {},
-    ) =>
-      this.request<ExecuteCompetenciesCommandResponse, any>({
-        path: `/api/competencies/commands`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CompetenciesControllerUploadCompetenciesAttachment
-     * @request POST:/api/competencies/attachments
-     */
-    competenciesControllerUploadCompetenciesAttachment: (
-      data: {
-        /** @format binary */
-        file: File;
-        /** @format uuid */
-        subjectId: string;
-        /** @format uuid */
-        competencyId: string;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<UploadCompetenciesAttachmentResponse, any>({
-        path: `/api/competencies/attachments`,
-        method: "POST",
-        body: data,
-        type: ContentType.FormData,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CompetenciesControllerDownloadCompetenciesAttachment
-     * @request GET:/api/competencies/attachments/{id}
-     */
-    competenciesControllerDownloadCompetenciesAttachment: (
-      id: string,
-      params: RequestParams = {},
-    ) =>
-      this.request<void, any>({
-        path: `/api/competencies/attachments/${id}`,
-        method: "GET",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
      * @name CalendarControllerGetEvents
      * @request GET:/api/calendar/events
      */
@@ -53277,6 +53872,239 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         method: "PUT",
         body: data,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name LiveCreatorsControllerListCreatorSessions
+     * @request GET:/api/live-creators/{domain}/sessions
+     */
+    liveCreatorsControllerListCreatorSessions: (
+      domain: "competencies" | "automations",
+      query?: {
+        /** @maxLength 200 */
+        search?: string;
+        /** @min 0 */
+        offset?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<ListCreatorSessionsResponse, any>({
+        path: `/api/live-creators/${domain}/sessions`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name LiveCreatorsControllerOpenCreatorSession
+     * @request POST:/api/live-creators/{domain}/sessions
+     */
+    liveCreatorsControllerOpenCreatorSession: (
+      domain: "competencies" | "automations",
+      data: OpenCreatorSessionBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<OpenCreatorSessionResponse, any>({
+        path: `/api/live-creators/${domain}/sessions`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name LiveCreatorsControllerGetCreatorSession
+     * @request GET:/api/live-creators/{domain}/sessions/{sessionId}
+     */
+    liveCreatorsControllerGetCreatorSession: (
+      domain: "competencies" | "automations",
+      sessionId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<GetCreatorSessionResponse, any>({
+        path: `/api/live-creators/${domain}/sessions/${sessionId}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name LiveCreatorsControllerGetCreatorEvents
+     * @request GET:/api/live-creators/{domain}/sessions/{sessionId}/events
+     */
+    liveCreatorsControllerGetCreatorEvents: (
+      domain: "competencies" | "automations",
+      sessionId: string,
+      query?: {
+        /** @min 0 */
+        afterSequence?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetCreatorEventsResponse, any>({
+        path: `/api/live-creators/${domain}/sessions/${sessionId}/events`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name LiveCreatorsControllerSendCreatorCommand
+     * @request POST:/api/live-creators/{domain}/sessions/{sessionId}/commands
+     */
+    liveCreatorsControllerSendCreatorCommand: (
+      domain: "competencies" | "automations",
+      sessionId: string,
+      data: SendCreatorCommandBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<SendCreatorCommandResponse, any>({
+        path: `/api/live-creators/${domain}/sessions/${sessionId}/commands`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name LiveCreatorsControllerPreviewCreatorChanges
+     * @request POST:/api/live-creators/{domain}/sessions/{sessionId}/preview
+     */
+    liveCreatorsControllerPreviewCreatorChanges: (
+      domain: "competencies" | "automations",
+      sessionId: string,
+      data: PreviewCreatorChangesBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<PreviewCreatorChangesResponse, any>({
+        path: `/api/live-creators/${domain}/sessions/${sessionId}/preview`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name LiveCreatorsControllerApplyCreatorChanges
+     * @request POST:/api/live-creators/{domain}/sessions/{sessionId}/apply
+     */
+    liveCreatorsControllerApplyCreatorChanges: (
+      domain: "competencies" | "automations",
+      sessionId: string,
+      data: ApplyCreatorChangesBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<ApplyCreatorChangesResponse, any>({
+        path: `/api/live-creators/${domain}/sessions/${sessionId}/apply`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name LiveCreatorsControllerUploadCreatorSource
+     * @request POST:/api/live-creators/{domain}/sessions/{sessionId}/sources
+     */
+    liveCreatorsControllerUploadCreatorSource: (
+      domain: "competencies" | "automations",
+      sessionId: string,
+      data: {
+        /** @format uuid */
+        sourceId: string;
+        /** @format binary */
+        file: File;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<UploadCreatorSourceResponse, any>({
+        path: `/api/live-creators/${domain}/sessions/${sessionId}/sources`,
+        method: "POST",
+        body: data,
+        type: ContentType.FormData,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name LiveCreatorsControllerListCreatorSources
+     * @request GET:/api/live-creators/{domain}/sessions/{sessionId}/sources
+     */
+    liveCreatorsControllerListCreatorSources: (
+      domain: "competencies" | "automations",
+      sessionId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<ListCreatorSourcesResponse, any>({
+        path: `/api/live-creators/${domain}/sessions/${sessionId}/sources`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name LiveCreatorsControllerMapCreatorSource
+     * @request PUT:/api/live-creators/{domain}/sessions/{sessionId}/sources/{sourceId}/mapping
+     */
+    liveCreatorsControllerMapCreatorSource: (
+      domain: "competencies" | "automations",
+      sessionId: string,
+      sourceId: string,
+      data: MapCreatorSourceBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<MapCreatorSourceResponse, any>({
+        path: `/api/live-creators/${domain}/sessions/${sessionId}/sources/${sourceId}/mapping`,
+        method: "PUT",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name LiveCreatorsControllerRemoveCreatorSource
+     * @request DELETE:/api/live-creators/{domain}/sessions/{sessionId}/sources/{sourceId}
+     */
+    liveCreatorsControllerRemoveCreatorSource: (
+      domain: "competencies" | "automations",
+      sessionId: string,
+      sourceId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<RemoveCreatorSourceResponse, any>({
+        path: `/api/live-creators/${domain}/sessions/${sessionId}/sources/${sourceId}`,
+        method: "DELETE",
         format: "json",
         ...params,
       }),
