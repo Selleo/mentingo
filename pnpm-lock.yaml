@@ -143,8 +143,8 @@ importers:
         specifier: 0.2.0
         version: 0.2.0
       '@mentingo/luma-sdk':
-        specifier: file:vendor/luma-sdk-live-creators.tgz
-        version: file:apps/api/vendor/luma-sdk-live-creators.tgz
+        specifier: 0.7.0
+        version: 0.7.0
       '@mentingo/phishing-simulation-sdk':
         specifier: 0.2.0
         version: 0.2.0
@@ -1289,8 +1289,8 @@ importers:
   packages/shared:
     dependencies:
       '@mentingo/luma-sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 0.7.0
+        version: 0.7.0
       sanitize-html:
         specifier: 2.17.5
         version: 2.17.5
@@ -4653,12 +4653,8 @@ packages:
     resolution: {integrity: sha512-z0fhW4b0TdEwSEW0bpc812WoYc+mZ+X9G6DN8Q6CqzMAsgnW4jJ0B9kgzdYm464+0N2cpKtxTbgYBe9rECPCnA==}
     engines: {node: '>=22.15.0'}
 
-  '@mentingo/luma-sdk@0.6.0':
-    resolution: {integrity: sha512-QVQUjtbD9L3K72J9gR7JWoJEDaqpzk5hX3/oyxCjfNGdMGfC9xsfW8TBliN9uQ8RGRWsTZ3gLm9DZ48fHsqTJQ==}
-
-  '@mentingo/luma-sdk@file:apps/api/vendor/luma-sdk-live-creators.tgz':
-    resolution: {integrity: sha512-hRwlLf0DFJuiX3R/+LpHQcm/rtwgQj3kaTgLP18rYWpYOTlsjCFlpurV4t6QK7iRqWdE4L3shS0rDeXobsr0MQ==, tarball: file:apps/api/vendor/luma-sdk-live-creators.tgz}
-    version: 0.6.0
+  '@mentingo/luma-sdk@0.7.0':
+    resolution: {integrity: sha512-Pd4Hi3oXbyufAzdSoKFfyCKe8+MvrBofIpPVOiMA134E+xBa1cf6P70ouNO09xZrVwIP6RVebIhJV8Gb/+F6Ow==}
 
   '@mentingo/phishing-simulation-sdk@0.2.0':
     resolution: {integrity: sha512-/M+m1N9mLxzp0td7fx7rSEMzsf+McYgfkCiCB34PIrP5qJ/sgc7CFJpc6oMfmuVQSqWErpzkcqGMTh4hH9X9rQ==}
@@ -22245,17 +22241,7 @@ snapshots:
       - debug
       - supports-color
 
-  '@mentingo/luma-sdk@0.6.0':
-    dependencies:
-      axios: 1.20.0
-      socket.io-client: 4.8.3
-    transitivePeerDependencies:
-      - bufferutil
-      - debug
-      - supports-color
-      - utf-8-validate
-
-  '@mentingo/luma-sdk@file:apps/api/vendor/luma-sdk-live-creators.tgz':
+  '@mentingo/luma-sdk@0.7.0':
     dependencies:
       axios: 1.20.0
       socket.io-client: 4.8.3
