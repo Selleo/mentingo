@@ -11,7 +11,6 @@ RUN turbo prune api --docker
 
 FROM base AS builder
 COPY --from=pruner /app/out/json/ .
-COPY --from=pruner /app/apps/api/vendor/ apps/api/vendor/
 RUN pnpm install --frozen-lockfile
 COPY --from=pruner /app/out/full/ .
 RUN pnpm build --filter=api
