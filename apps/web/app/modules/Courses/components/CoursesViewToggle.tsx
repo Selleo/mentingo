@@ -29,10 +29,10 @@ import type { LucideIcon } from "lucide-react";
 
 /**
  * Pins the catalogue's toggle and create button where the table view's page header puts them
- * (PageWrapper padding: pt-6 px-4 md:px-6, 3xl:pt-12 3xl:px-8), so only the page content swaps.
+ * (PageWrapper padding: pt-4 px-4 md:px-6, 3xl:pt-6 3xl:px-8), so only the page content swaps.
  */
 export const COURSES_VIEW_TOGGLE_CORNER_CLASS_NAME =
-  "absolute right-4 top-6 z-30 md:right-6 3xl:right-8 3xl:top-12";
+  "absolute right-4 top-4 z-30 md:right-6 3xl:right-8 3xl:top-6";
 
 /** Groups the toggle with the create button the same way in both views, so neither moves on switch. */
 export const COURSES_VIEW_ACTIONS_CLASS_NAME = "flex items-center gap-mds-12";

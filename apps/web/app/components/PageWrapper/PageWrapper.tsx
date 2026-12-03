@@ -53,7 +53,7 @@ export const PageWrapper = ({
 
   const contentClasses = cn(
     "w-full",
-    !isBarebones && "pt-6 px-4 pb-4 md:px-6 md:pb-6 3xl:pt-12 3xl:px-8 3xl:pb-8",
+    !isBarebones && "pt-4 px-4 pb-4 md:px-6 md:pb-6 3xl:pt-6 3xl:px-8 3xl:pb-8",
     className,
   );
 
