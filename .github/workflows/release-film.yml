@@ -13,6 +13,10 @@ name: Release film
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: Recording mode (release or pr, inferred for older callers when omitted)
+        type: string
+        required: false
       pr_number:
         description: PR video test (0 records a release as usual; positive PR number records only that PR)
         required: false
@@ -68,11 +72,51 @@ concurrency:
   queue: max # a recording waiting for the one filming is never cancelled by the next dispatch
 
 jobs:
+  route:
+    name: Validate recording request
+    runs-on: ubuntu-24.04
+    permissions: {}
+    outputs:
+      mode: ${{ steps.select.outputs.mode }}
+    steps:
+      - id: select
+        env:
+          MODE: ${{ inputs.mode }}
+          PR: ${{ inputs.pr_number }}
+          BRANCH_TEST: ${{ inputs.pr_video_branch_test }}
+          RETRY: ${{ inputs.pr_video_retry_run_id }}
+          HEAD_SHA: ${{ inputs.expected_head }}
+          ACTOR: ${{ inputs.requested_by }}
+          TAG: ${{ inputs.tag }}
+          BASE: ${{ inputs.base }}
+          REPLACE: ${{ inputs.replace }}
+        run: |
+          set -euo pipefail
+          invalid() { echo "::error::Invalid combination of recording mode and dispatch inputs"; exit 1; }
+          mode=$MODE
+          if [[ -z "$mode" ]]; then
+            mode=release
+            [[ ${PR:-0} == 0 ]] || mode=pr
+          fi
+          case "$mode" in
+            release)
+              [[ ${PR:-0} == 0 && ${BRANCH_TEST:-false} == false && -z "$RETRY$HEAD_SHA$ACTOR" ]] || invalid
+              ;;
+            pr)
+              [[ "$PR" =~ ^[1-9][0-9]*$ && -z "$TAG$BASE" && ${REPLACE:-false} == false ]] || invalid
+              [[ -z "$HEAD_SHA" || "$HEAD_SHA" =~ ^[a-f0-9]{40}$ ]] || invalid
+              [[ -z "$RETRY" || ( "$RETRY" =~ ^[1-9][0-9]{0,19}$ && -n "$HEAD_SHA" ) ]] || invalid
+              ;;
+            *) invalid ;;
+          esac
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+
   pr_video:
     name: Test the PR video from the selected trusted branch
     # Normal recording uses staging/main. A manual branch test also requires an
     # explicit release-film environment allowance; the opt-in flag bypasses no policy.
-    if: inputs.pr_number > 0
+    needs: route
+    if: needs.route.outputs.mode == 'pr'
     permissions:
       actions: write # reusable workflow contains a metadata dispatcher; skipped for this call
       contents: read
@@ -80,7 +124,7 @@ jobs:
     uses: ./.github/workflows/pr-flow-video.yml
     with:
       pr_number: ${{ format('{0}', inputs.pr_number) }}
-      branch_test: ${{ inputs.pr_video_branch_test == true }}
+      branch_test: ${{ format('{0}', inputs.pr_video_branch_test) == 'true' }}
       retry_run_id: ${{ inputs.pr_video_retry_run_id }}
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -88,7 +132,8 @@ jobs:
       PR_VIDEO_UPLOAD_TOKEN: ${{ secrets.PR_VIDEO_UPLOAD_TOKEN }}
 
   film:
-    if: ${{ !inputs.pr_number && !inputs.pr_video_branch_test && !inputs.pr_video_retry_run_id }}
+    needs: route
+    if: needs.route.outputs.mode == 'release'
     name: Record the release film
     runs-on: ubuntu-24.04
     timeout-minutes: 150
@@ -339,7 +384,7 @@ jobs:
   publish:
     name: Publish the film
     needs: film
-    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.pr_number && !inputs.pr_video_branch_test && !inputs.pr_video_retry_run_id && inputs.publish }}
+    if: ${{ format('{0}', inputs.publish) == 'true' }}
     permissions:
       actions: read
       contents: write

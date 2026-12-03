@@ -102,7 +102,10 @@ def inspect(repository, number, actor, repo, run, expected_head=None):
         specs = inventory  # New/unregistered areas can still route by overview.
     inputs = {
         "title": pr["title"],
-        "body": pr.get("body") or "",
+        "body": re.sub(r"<!-- pr-flow-video:start -->.*?<!-- pr-flow-video:end -->", "",
+                       pr.get("body") or "", flags=re.DOTALL),
+        "commit_subjects": git(repo, "log", "--no-merges", "-30", "--format=%s",
+                               f"{merge_base}..{head}")[:8000].strip(),
         "files": [{"path": name} for name in names],
         "business_specs": [
             {"path": path, "content": git(repo, "show", f"{head}:{path}")}
@@ -227,8 +230,10 @@ def prepare(run, repo):
                 dict(
                     item,
                     verification=(
-                        "This flow was selected only from the PR overview and cited business specs. "
+                        "This flow was selected from PR descriptions, commit subjects and any cited specs. "
                         "Inspect only the relevant implementation and existing browser helpers to verify this flow. "
+                        "For a bug fix, perform the affected action and show the corrected result on the PR head. "
+                        "For a styling change, frame the affected control at the relevant viewport and state. "
                         "Do not derive additional flows from code or expand into a product tour. "
                         "Start narration with the actual change and end on the visible result. "
                         "Use each sentence's action pin for the control or outcome it describes. "
@@ -397,7 +402,8 @@ def main():
         )
     elif args.command == "plan":
         result = classify(args.run)
-        outputs(record=str(result["decision"] == "record").lower())
+        record = result["decision"] == "record"
+        outputs(record=str(record).lower(), skip_reason="" if record else " ".join(result["reason"].split()))
     else:
         result = record(args.run, args.repo_dir, args.bundle)
     print(json.dumps(result, ensure_ascii=False))
