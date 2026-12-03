@@ -1,5 +1,9 @@
 """Trust boundaries and event policy for automatic PR video recording."""
 
+import json
+import os
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -44,6 +48,43 @@ class Workflow(unittest.TestCase):
         self.assertIn("-f mode=pr", command)
         self.assertIn("-f publish=false", command)
         self.assertNotIn("gh workflow run pr-flow-video.yml", command)
+
+    def test_dispatch_only_retries_an_old_base_that_rejects_mode(self):
+        command = self.workflow["jobs"]["dispatch"]["steps"][0]["run"]
+        head = "a" * 40
+        cases = [
+            ("", 0, 1),
+            ('HTTP 422: Unexpected inputs provided: ["mode"]', 0, 2),
+            ('HTTP 422: Unexpected inputs provided: ["requested_by"]', 1, 1),
+            ("HTTP 403: Forbidden", 1, 1),
+        ]
+        for error, status, count in cases:
+            with self.subTest(error=error), tempfile.TemporaryDirectory() as temp:
+                log = Path(temp) / "calls"
+                gh = Path(temp) / "gh"
+                gh.write_text("""#!/usr/bin/env python3
+import json, os, sys
+args = sys.argv[1:]
+if args[0] == 'api':
+    print('write' if 'collaborators' in args[1] else ('author' if args[-1] == '.user.login' else 'true'))
+else:
+    with open(os.environ['CALLS'], 'a') as calls:
+        print(json.dumps(args), file=calls)
+    if os.environ['ERROR'] and 'mode=pr' in args:
+        print(os.environ['ERROR'], file=sys.stderr)
+        sys.exit(1)
+""")
+                gh.chmod(0o755)
+                env = dict(os.environ, PATH=temp + os.pathsep + os.environ["PATH"], CALLS=str(log),
+                           ERROR=error, HEAD_SHA=head, BASE_REF="staging", REQUESTED_BY="writer",
+                           REPOSITORY="Selleo/mentingo", NUMBER="2375")
+                result = subprocess.run(["bash", "-c", command], env=env, capture_output=True, text=True)
+                self.assertEqual(result.returncode, status, result.stderr)
+                calls = [json.loads(line) for line in log.read_text().splitlines()]
+                self.assertEqual(len(calls), count)
+                self.assertEqual(calls[0][-2:], ["-f", "mode=pr"])
+                if count == 2:
+                    self.assertEqual(calls[1], calls[0][:-2])
 
     def test_recorder_runs_trusted_control_code_and_has_no_write_token(self):
         job = self.workflow["jobs"]["film"]

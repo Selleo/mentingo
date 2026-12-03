@@ -86,8 +86,18 @@ jobs:
             esac
           done
           echo "Dispatching PR #$NUMBER at $HEAD_SHA from $BASE_REF."
-          gh workflow run release-film.yml --repo "$REPOSITORY" --ref "$BASE_REF" \
-            -f mode=pr -f "pr_number=$NUMBER" -f "expected_head=$HEAD_SHA" -f "requested_by=$REQUESTED_BY" -f publish=false
+          dispatch_pr() {
+            gh workflow run release-film.yml --repo "$REPOSITORY" --ref "$BASE_REF" \
+              -f "pr_number=$NUMBER" -f "expected_head=$HEAD_SHA" -f "requested_by=$REQUESTED_BY" -f publish=false "$@"
+          }
+          if ! response=$(dispatch_pr -f mode=pr 2>&1); then
+            echo "$response" >&2
+            # The PR event can use a newer dispatcher than its trusted base workflow.
+            [[ "$response" == *'HTTP 422: Unexpected inputs provided: ["mode"]'* ]] || exit 1
+            dispatch_pr
+          else
+            echo "$response"
+          fi
 
   film:
     if: github.event_name == 'workflow_dispatch' && !inputs.retry_run_id && (github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/main' || inputs.branch_test == true)
