@@ -14,6 +14,7 @@ import { match } from "ts-pattern";
 import { S3Service } from "src/s3/s3.service";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
 import { courses, lessons, scormPackages, scormScos } from "src/storage/schema";
+import { StripeService } from "src/stripe/stripe.service";
 import { WsGateway } from "src/websocket";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
@@ -62,6 +63,10 @@ jest.mock("load-esm", () => ({
 
 const PASSWORD = "Password123@";
 const TUS_CONTENT_TYPE = "application/offset+octet-stream";
+
+const stripeServiceStub = {
+  createProduct: async () => ({ productId: "prod_scorm_import", priceId: "price_scorm_import" }),
+};
 
 const importStatusEventSchema = Type.Object({
   action: Type.String(),
@@ -260,7 +265,10 @@ describe("SCORM import (e2e)", () => {
 
   beforeAll(async () => {
     s3Service = new InMemoryS3Service();
-    const e2e = await createE2ETest([{ provide: S3Service, useValue: s3Service }]);
+    const e2e = await createE2ETest([
+      { provide: S3Service, useValue: s3Service },
+      { provide: StripeService, useValue: stripeServiceStub },
+    ]);
 
     app = e2e.app;
     db = app.get(DB);
