@@ -232,7 +232,9 @@ const DesktopCategoryChips = ({ categories, onCategorySelect }: CategoryChipsPro
   };
 
   return (
-    <div className="group/chips flex min-w-0 flex-1 items-center gap-x-mds-4">
+    // The strip claims at least 20rem, so the shortcut buttons wrap to their own line before the
+    // chips get squeezed down to one or two.
+    <div className="group/chips flex min-w-80 flex-1 items-center gap-x-mds-4">
       {canScrollPrev && (
         <Button
           type="button"
@@ -317,35 +319,39 @@ export const CourseCatalogToolbar = ({
         <CategoryChips categories={categories} onCategorySelect={onCategorySelect} />
       )}
 
-      {completedCount > 0 && (
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          onClick={onCompletedSelect}
-          data-testid="course-catalog-completed-shortcut"
-          className="shrink-0 gap-x-mds-8"
-        >
-          <Check className="size-4" aria-hidden />
-          {t("studentCoursesView.modernView.catalogToolbar.completedShortcut", {
-            count: completedCount,
-          })}
-        </Button>
-      )}
+      {(completedCount > 0 || canEditCategories) && (
+        <div className="flex shrink-0 flex-wrap items-center gap-mds-8">
+          {completedCount > 0 && (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={onCompletedSelect}
+              data-testid="course-catalog-completed-shortcut"
+              className="shrink-0 gap-x-mds-8"
+            >
+              <Check className="size-4" aria-hidden />
+              {t("studentCoursesView.modernView.catalogToolbar.completedShortcut", {
+                count: completedCount,
+              })}
+            </Button>
+          )}
 
-      {canEditCategories && (
-        <Button
-          asChild
-          variant="secondary"
-          size="sm"
-          className="shrink-0 gap-x-mds-8"
-          data-testid="course-catalog-edit-categories"
-        >
-          <Link to="/admin/categories">
-            <Pencil className="size-4" aria-hidden />
-            {t("studentCoursesView.modernView.catalogToolbar.editCategories")}
-          </Link>
-        </Button>
+          {canEditCategories && (
+            <Button
+              asChild
+              variant="secondary"
+              size="sm"
+              className="shrink-0 gap-x-mds-8"
+              data-testid="course-catalog-edit-categories"
+            >
+              <Link to="/admin/categories">
+                <Pencil className="size-4" aria-hidden />
+                {t("studentCoursesView.modernView.catalogToolbar.editCategories")}
+              </Link>
+            </Button>
+          )}
+        </div>
       )}
     </div>
   );
