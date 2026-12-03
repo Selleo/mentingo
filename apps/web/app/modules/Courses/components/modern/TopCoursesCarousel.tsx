@@ -8,7 +8,9 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "~/components/ui/carousel";
+import { cn } from "~/lib/utils";
 
+import { COURSE_RAIL_ARROW_CLASS_NAME, COURSE_RAIL_ARROW_ICON_CLASS_NAME } from "./courseRailArrow";
 import ModernCourseCard from "./ModernCourseCard";
 
 import type { GetTopCoursesResponse } from "~/api/generated-api";
@@ -71,7 +73,8 @@ const TopCoursesCarousel = ({ courses }: TopCoursesCarouselProps) => {
         setApi={setCarouselApi}
       >
         <CarouselContent
-          className="gap-24 px-4 mt-mds-12 md:px-8 ml-20"
+          // 62px puts the ink of the first rank ("1") where the heading text starts.
+          className="gap-24 pr-4 mt-mds-12 md:pr-8 ml-[62px]"
           viewportClassName="overflow-x-visible"
         >
           {courses.map((course, index) => (
@@ -100,13 +103,17 @@ const TopCoursesCarousel = ({ courses }: TopCoursesCarouselProps) => {
         {canScrollPrev && (
           <CarouselPrevious
             iconSize={24}
-            className="absolute left-2 top-1/2 z-[150] border-none flex h-[52px] w-[52px] -translate-y-1/2 items-center justify-center rounded-full bg-black/70 shadow-lg transition-all hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:opacity-0 md:group-hover:opacity-100 bg-white hover:border-none duration-200 group-data-[card-over-arrows]:pointer-events-none group-data-[card-over-arrows]:!opacity-0"
+            icon="arrow"
+            iconClassName={COURSE_RAIL_ARROW_ICON_CLASS_NAME}
+            className={cn(COURSE_RAIL_ARROW_CLASS_NAME, "left-0 z-[150]")}
           />
         )}
         {canScrollNext && (
           <CarouselNext
             iconSize={24}
-            className="absolute right-2 top-1/2 z-[150] border-none flex h-[52px] w-[52px] -translate-y-1/2 items-center justify-center rounded-full bg-black/70 shadow-lg transition-all hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:opacity-0 md:group-hover:opacity-100 bg-white hover:border-none duration-200 group-data-[card-over-arrows]:pointer-events-none group-data-[card-over-arrows]:!opacity-0"
+            icon="arrow"
+            iconClassName={COURSE_RAIL_ARROW_ICON_CLASS_NAME}
+            className={cn(COURSE_RAIL_ARROW_CLASS_NAME, "right-0 z-[150]")}
           />
         )}
       </Carousel>

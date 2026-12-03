@@ -323,9 +323,12 @@ const ModernCourseCard = (props: ModernCourseCardProps) => {
     <>
       <div
         className={cn(
-          "relative aspect-video overflow-hidden rounded-mds-field bg-black shadow-md transition-all",
+          "relative aspect-video overflow-hidden rounded-mds-field shadow-md transition-all",
           {
             "rounded-b-none shadow-none": isHovered && popoutEnabled,
+            // Black only behind a trailer: under the image it bleeds through the anti-aliased
+            // rounded corners as a dark rim.
+            "bg-black": isVideoVisible,
           },
         )}
         style={{
@@ -466,9 +469,10 @@ const ModernCourseCard = (props: ModernCourseCardProps) => {
             transitionDelay: isHovered ? "0.1s" : "0s",
           }}
         >
-          {/* Text is 12px because the expanded card is scaled 1.25×, so it reads at about 15px. */}
+          {/* The expanded card is scaled 1.25×, so meta and description are set smaller to read at
+              12px and 14px on screen. */}
           <div className="flex flex-col gap-y-mds-4 px-mds-12 pb-mds-12 pt-mds-8">
-            <div className="flex min-w-0 items-center gap-x-mds-8">
+            <div className="mb-mds-4 flex min-w-0 items-center gap-x-mds-8">
               <span
                 aria-hidden
                 className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"
@@ -485,10 +489,10 @@ const ModernCourseCard = (props: ModernCourseCardProps) => {
               )}
             </div>
 
-            {metaLabel && <p className="truncate text-xs text-mds-text-muted">{metaLabel}</p>}
+            {metaLabel && <p className="truncate text-[0.6rem] text-mds-text-muted">{metaLabel}</p>}
 
             {nonFormattedDescription && (
-              <p className="line-clamp-2 text-xs leading-normal text-mds-text">
+              <p className="line-clamp-2 text-[0.7rem] leading-normal text-mds-text">
                 {nonFormattedDescription}
               </p>
             )}
