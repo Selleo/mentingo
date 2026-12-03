@@ -1,12 +1,14 @@
 /** Keeps target selection available on demand while showing the current scope in the toolbar. */
 import { BookOpen, Check, ChevronDown } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Icon } from "~/components/Icon";
 import { toPlainTextPreview } from "~/components/RichText/viewer.utils";
 import { Button } from "~/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
+
+import { useAuthoringPopupRef } from "../hooks/useAuthoringPopupRef";
 
 import type { CourseContext } from "../courseAuthoring.types";
 
@@ -45,10 +47,8 @@ export const AuthoringScopePopover = ({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [expandedChapterIds, setExpandedChapterIds] = useState<string[]>([]);
-  const popupListenerRef = useRef<{
-    element: HTMLDivElement;
-    listener: () => void;
-  } | null>(null);
+  const dismiss = useCallback(() => setOpen(false), []);
+  const setPopupRef = useAuthoringPopupRef(dismiss);
   const selectedCount = selectedTargetIds.length + selectedBlockIds.length;
   const scopeLabel = selectedCount
     ? t("courseAuthoring.scope.selected", { count: selectedCount })
@@ -103,26 +103,6 @@ export const AuthoringScopePopover = ({
       checked ? [...selectedBlockIds, blockId] : selectedBlockIds.filter((id) => id !== blockId),
     );
   };
-
-  /** Registers on the portalled node as soon as it mounts so the drawer can delegate Escape. */
-  const setPopupRef = useCallback((element: HTMLDivElement | null) => {
-    const previous = popupListenerRef.current;
-    previous?.element.removeEventListener("course-authoring-popup-escape", previous.listener);
-    popupListenerRef.current = null;
-    if (!element) return;
-    const listener = () => setOpen(false);
-    element.addEventListener("course-authoring-popup-escape", listener);
-    popupListenerRef.current = { element, listener };
-  }, []);
-
-  useEffect(
-    () => () => {
-      const previous = popupListenerRef.current;
-      previous?.element.removeEventListener("course-authoring-popup-escape", previous.listener);
-      popupListenerRef.current = null;
-    },
-    [],
-  );
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

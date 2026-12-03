@@ -48,6 +48,7 @@ import type {
 } from "../emailTemplates.types";
 import type { DragEndEvent } from "@dnd-kit/core";
 import type { AutomationPlaceholderDefinition } from "@repo/shared";
+import type { ReactNode } from "react";
 
 export type EmailTemplateBlocksProps = {
   blocks: EmailTemplateBlock[];
@@ -55,12 +56,15 @@ export type EmailTemplateBlocksProps = {
   placeholders?: AutomationPlaceholderDefinition[];
   onPlaceholdersChange?: (value: AutomationPlaceholderDefinition[]) => void;
   onChange: (blocks: EmailTemplateBlock[]) => void;
-  onUpload: (file: File) => Promise<string | undefined>;
+  onUpload?: (file: File) => Promise<string | undefined>;
   disabled: boolean;
   logoUrl?: string | null;
   companyName?: string;
   primaryColor?: string | null;
   showValidationErrors?: boolean;
+  previewOnly?: boolean;
+  embedded?: boolean;
+  blockAdornment?: (index: number) => ReactNode;
 };
 
 export function EmailTemplateBlocks({
@@ -75,6 +79,9 @@ export function EmailTemplateBlocks({
   companyName = "",
   primaryColor,
   showValidationErrors = false,
+  previewOnly = false,
+  embedded = false,
+  blockAdornment,
 }: EmailTemplateBlocksProps) {
   const { t } = useTranslation();
 
@@ -85,7 +92,8 @@ export function EmailTemplateBlocks({
   const [draggedBlockId, setDraggedBlockId] = useState<string | null>(null);
   const draggedBlock = blocks.find((block) => getBlockId(block) === draggedBlockId);
   const [isMobilePreview, setIsMobilePreview] = useState(false);
-  const [isPreviewMode, setIsPreviewMode] = useState(false);
+  const [preview, setIsPreviewMode] = useState(false);
+  const isPreviewMode = previewOnly || preview;
   const isEditingDisabled = disabled || isPreviewMode;
   const [hoveredBlockIndex, setHoveredBlockIndex] = useState<number | null>(null);
   const emailPrimaryColor = primaryColor || DEFAULT_EMAIL_PRIMARY_COLOR;
@@ -164,13 +172,14 @@ export function EmailTemplateBlocks({
   };
 
   const renderedBlocks = blocks.map((block, index) => (
-    <div key={getBlockId(block)}>
+    <div key={getBlockId(block)} data-email-block-index={index}>
       <div
         className={cn("relative mx-auto w-full max-w-[500px]", {
           "bg-white": index < footerStartIndex,
         })}
         onMouseEnter={() => setHoveredBlockIndex(index)}
       >
+        {blockAdornment?.(index)}
         <EmailTemplateCanvasBlock
           id={getBlockId(block)}
           block={block}
@@ -240,7 +249,9 @@ export function EmailTemplateBlocks({
       <div
         className={cn("grid overflow-hidden rounded-lg border bg-white", {
           "lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)_320px]":
-            !isPreviewMode,
+            !isPreviewMode && !embedded,
+          "creator-email-editor": embedded && !isPreviewMode,
+          "border-0 rounded-none": previewOnly,
         })}
       >
         <EmailTemplateBlockSidebar
@@ -253,12 +264,14 @@ export function EmailTemplateBlocks({
           onInsertVariable={handleInsertVariable}
         />
         <div className="flex min-w-0 flex-col bg-neutral-100">
-          <EmailTemplateCanvasToolbar
-            isMobilePreview={isMobilePreview}
-            isPreviewMode={isPreviewMode}
-            onMobileChange={setIsMobilePreview}
-            onTogglePreview={() => setIsPreviewMode((current) => !current)}
-          />
+          {!previewOnly && (
+            <EmailTemplateCanvasToolbar
+              isMobilePreview={isMobilePreview}
+              isPreviewMode={isPreviewMode}
+              onMobileChange={setIsMobilePreview}
+              onTogglePreview={() => setIsPreviewMode((current) => !current)}
+            />
+          )}
           <div className="flex flex-1 flex-col overflow-x-auto">
             <div
               data-testid={EMAIL_TEMPLATES_HANDLES.CANVAS}
@@ -269,7 +282,11 @@ export function EmailTemplateBlocks({
               style={{ fontFamily: '"Open Sans", Arial, sans-serif' }}
             >
               {blocks.length > 0 && (
-                <div className="h-[50px]" style={{ backgroundColor: emailPrimaryColor }} />
+                <div
+                  data-email-envelope-accent
+                  className="h-[50px]"
+                  style={{ backgroundColor: emailPrimaryColor }}
+                />
               )}
               <div
                 className={cn({ "flex flex-1 flex-col": blocks.length === 0 })}
@@ -336,14 +353,17 @@ export function EmailTemplateBlocks({
           disabled={isEditingDisabled}
           hidden={isPreviewMode}
           onChange={(block) => handleUpdateBlock(selectedBlockIndex, block)}
-          onUpload={async (file) => {
-            const source = await onUpload(file);
-            if (source && selectedBlock?.type === EMAIL_TEMPLATE_BLOCK_TYPES.IMAGE)
-              handleUpdateBlock(selectedBlockIndex, {
-                ...selectedBlock,
-                attrs: { ...selectedBlock.attrs, src: source },
-              });
-          }}
+          onUpload={
+            onUpload &&
+            (async (file) => {
+              const source = await onUpload(file);
+              if (source && selectedBlock?.type === EMAIL_TEMPLATE_BLOCK_TYPES.IMAGE)
+                handleUpdateBlock(selectedBlockIndex, {
+                  ...selectedBlock,
+                  attrs: { ...selectedBlock.attrs, src: source },
+                });
+            })
+          }
         />
       </div>
       <EmailTemplateDragPreview

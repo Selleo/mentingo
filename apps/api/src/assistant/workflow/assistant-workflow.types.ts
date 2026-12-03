@@ -1,6 +1,11 @@
 import type { AssistantOutcome, AssistantOutcomeValidation } from "./assistant-outcome.types";
 import type { LanguageModelV4 } from "@ai-sdk/provider";
-import type { AssistantRunActivity, AssistantMessageRole, AssistantRunStatus } from "@repo/shared";
+import type {
+  AssistantCreatorAction,
+  AssistantCreatorDomain,
+  AssistantRunActivity,
+  AssistantMessageRole,
+} from "@repo/shared";
 import type { McpNativeFeatureCapabilities } from "src/mcp/mcp.types";
 
 export type AssistantWorkflowInput = {
@@ -22,14 +27,8 @@ export type AssistantRuntimeInput = AssistantWorkflowInput & {
 export type AssistantSource = { title: string; url: string };
 export type AssistantWorkflowContext = {
   instructions: string;
-  run: {
-    id: string;
-    userId: string;
-    threadId: string;
-    language: string;
-    origin: string;
-    status: AssistantRunStatus;
-  };
+  creatorDomains?: AssistantCreatorDomain[];
+  personRefs?: string[];
   messages: Array<{ role: AssistantMessageRole; content: string }>;
   capabilities: McpNativeFeatureCapabilities;
   tools: Array<{ name: string; description: string; inputSchema: Record<string, unknown> }>;
@@ -62,6 +61,7 @@ export interface AssistantExecutionPort {
     sources: AssistantSource[],
     kind?: AssistantOutcome["kind"],
     requiresReadableContent?: boolean,
+    creatorAction?: AssistantCreatorAction,
   ): Promise<AssistantOutcomeValidation>;
   fail(input: AssistantWorkflowInput, errorCode: string): Promise<unknown>;
 }

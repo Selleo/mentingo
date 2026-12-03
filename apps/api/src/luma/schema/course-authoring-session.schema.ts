@@ -108,7 +108,13 @@ const request = Type.Object(
   strict,
 );
 export const createAuthoringSessionSchema = Type.Object(
-  { commandId: UUIDSchema, language: Type.Enum(SUPPORTED_LANGUAGES) },
+  {
+    commandId: UUIDSchema,
+    language: Type.Enum(SUPPORTED_LANGUAGES),
+    personScopeId: Type.Optional(UUIDSchema),
+    threadId: Type.Optional(UUIDSchema),
+    messageId: Type.Optional(UUIDSchema),
+  },
   strict,
 );
 const proposalReviewDecisionSchema = Type.Object(

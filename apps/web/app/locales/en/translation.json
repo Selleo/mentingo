@@ -1,4 +1,123 @@
 {
+  "aiPerson": {
+    "referenceUnavailable": "This person is unavailable in this conversation. Select an available person using @.",
+    "choose": "Select a person or remove @ to send",
+    "change": "Change {{name}}",
+    "hint": "Type @ to select a person",
+    "search": "People",
+    "query": "Type a name to search",
+    "empty": "No matching people",
+    "loading": "Searching…",
+    "failed": "Couldn’t load the selection. Try again.",
+    "remove": "Remove {{name}}",
+    "unavailable": "Person"
+  },
+  "aiChatGuidance": {
+    "label": "AI chat guidance",
+    "message": "We advise you to review outputs for accuracy and avoid inputting sensitive information."
+  },
+  "creator": {
+    "previewChanged": "The draft changed. Preview the current version before applying.",
+    "sessionConflict": "The draft changed. Preview the current version before applying.",
+    "workflowChanged": "The draft changed. Preview the current version before applying.",
+    "templateChanged": "The draft changed. Preview the current version before applying.",
+    "invalidSelection": "Include the items this change depends on, or skip the related changes.",
+    "missingDependency": "Include the items this change depends on, or skip the related changes.",
+    "invalidWorkflow": "Include one workflow with a name, a trigger and valid connected steps.",
+    "oneWorkflowRequired": "Include one workflow with a name, a trigger and valid connected steps.",
+    "invalidTemplate": "Check the email template and connect it to an email action.",
+    "unusedTemplate": "Check the email template and connect it to an email action.",
+    "templateUnavailable": "Check the email template and connect it to an email action.",
+    "applicationConflict": "This draft has already been applied. Open the saved configuration.",
+    "sharedTemplateApprovalRequired": "Confirm the shared templates listed in the preview.",
+    "sessionNotFound": "This creator session is unavailable."
+  },
+  "liveCreator": {
+    "replyNeeded": "AI is waiting for your reply",
+    "noReadinessImpact": "Current employee readiness will stay the same.",
+    "blockedHeading": "Fix before applying",
+    "revise": "Revise in chat",
+    "fixBrief": "Update this draft to resolve the following:",
+    "selectedCount": "{{selected}} of {{total}} selected",
+    "dependencySkipped": "Requires a change you skipped.",
+    "changes": "Changes",
+    "changesSaved": "Changes saved",
+    "handoffHistory": "Earlier conversation with AI Assistant",
+    "mail": {
+      "open": "Open email",
+      "back": "Back to workflow",
+      "body": "Email body",
+      "noSubject": "No subject yet",
+      "empty": "The email body is empty.",
+      "incomplete": "This draft contains an incomplete email block."
+    },
+    "workspace": {
+      "competencies": "Competency creator",
+      "automations": "Automation creator",
+      "competenciesWelcome": "What should your team be able to do?",
+      "automationsWelcome": "What would you like to automate?",
+      "competenciesHint": "Describe a role, a skill or a change to your competency catalog.",
+      "automationsHint": "Describe the trigger, any conditions and the action to take.",
+      "competenciesExample": "Create a competency profile for a new team lead…",
+      "automationsExample": "When a learner is assigned a course with a deadline…",
+      "description": "Work with AI on a private draft and review its impact before applying.",
+      "takeControl": "Take control",
+      "openChat": "Open creator conversation",
+      "turnFailed": "Generation stopped before the request finished. Your draft is available. Retry the request or describe a change.",
+      "sourcesFailed": "Attachments could not be loaded."
+    },
+    "entry": {
+      "handoff": {
+        "courses": "Open course creator",
+        "competencies": "Open competency creator",
+        "automations": "Open automation creator",
+        "history": "Continue with this conversation",
+        "attach": "Add a file in the creator"
+      },
+      "edit": "Edit with AI",
+      "error": "Could not open this draft. Try again."
+    },
+    "templateScope": "Template scope",
+    "templateCopy": "Use a copy for this automation",
+    "templateShared": "Edit the shared template",
+    "draftSaving": "Saving private draft…",
+    "draftSaveFailed": "Last edit could not be saved",
+    "draftTotal": "Draft total: {{count}}",
+    "applyGuidance": "Review the draft and preview its impact. Apply the selected changes when you are ready.",
+    "reconnect": "Connection interrupted. Showing the last received draft.",
+    "confirmShared": "Apply changes to {{name}} in these automations: {{automations}}",
+    "field": "Field",
+    "before": "Current",
+    "after": "Proposed",
+    "deletionImpact": "Evidence: {{evidence}} · History: {{history}} · Attachments: {{attachments}} · Achievements: {{achievements}}",
+    "open": "Open AI creator",
+    "prompt": "Describe a change…",
+    "generate": "Generate",
+    "writing": "AI is writing…",
+    "preview": "Preview impact",
+    "apply": "Apply selected changes",
+    "fileHint": "PDF, DOCX, XLSX, TXT, MD · 8 MB",
+    "mapping": "Describe how to map these columns",
+    "conversation": "Conversation",
+    "you": "You",
+    "review": "Review changes",
+    "failed": "The request failed. Check your draft and try again.",
+    "unsupported": "This action is unavailable in a configuration draft.",
+    "changedPeople": "People affected",
+    "gainedReadiness": "Gained readiness",
+    "lostReadiness": "Lost readiness",
+    "confirmDeletion": "Confirm deletion of {{name}}",
+    "confirmVerifier": "Confirm {{name}} as a verifier",
+    "kind": {
+      "category": "Category",
+      "competency": "Competency",
+      "profile": "Job profile",
+      "settings": "Settings",
+      "automation": "Automation",
+      "step": "Step",
+      "emailTemplate": "Email template"
+    }
+  },
   "courseRepetition": {
     "lessonProgress": "Repeating: {{completed}} of {{total}} lessons",
     "repeat": "Repeat course",
@@ -120,6 +239,11 @@
     }
   },
   "aiConversations": {
+    "handoff": {
+      "courses": "The author opened the course creator. Further messages are kept in the creator session.",
+      "competencies": "The author opened the competency creator. Further messages are kept in the creator session.",
+      "automations": "The author opened the automation creator. Further messages are kept in the creator session."
+    },
     "integration": "Integration",
     "integrationId": "Integration ID",
     "externalParticipant": "External participant",
@@ -1089,6 +1213,25 @@
   "studentChapterCardView": {
     "other": {
       "chapterProgress": "Chapter progress:"
+    }
+  },
+  "accessibilitySettings": {
+    "navigationLabel": "Accessibility",
+    "title": "Accessibility settings",
+    "description": "Changes apply immediately and are saved in this browser.",
+    "close": "Close",
+    "reset": "Restore defaults",
+    "textSize": {
+      "decrease": "Decrease text size",
+      "increase": "Increase text size"
+    },
+    "options": {
+      "textSize": "Text size",
+      "highContrast": "High contrast",
+      "underlineLinks": "Underlined links",
+      "reduceMotion": "Reduce motion",
+      "dyslexiaFont": "Dyslexia-friendly font",
+      "grayscale": "Grayscale"
     }
   },
   "navigationSideBar": {
@@ -3321,7 +3464,9 @@
           "feedbackRangeMax": "To (%)",
           "feedbackRangeMessage": "Message",
           "feedbackRangeAdd": "Add range",
-          "feedbackRangeReset": "Restore default ranges"
+          "feedbackRangeReset": "Restore default ranges",
+          "questionOrderRandom": "Show questions in random order",
+          "answerOptionOrderRandom": "Shuffle answer options"
         },
         "tooltip": {
           "switch": "If enabled, the student has a limited number of quiz attempts.",
@@ -3330,7 +3475,10 @@
           "quizCooldownInHours": "Duration of the quiz lock after all attempts are used.",
           "timeLimitMinutes": "Optional. When set, learners start the quiz explicitly and their answers are submitted automatically when time runs out. Leave empty for no time limit.",
           "feedbackMode": "Controls what learners see after submitting: the score and messages, only the score, or nothing.",
-          "feedbackRanges": "Ordered score bands shown to learners. Bands must cover 0-100% with no gaps or overlaps."
+          "feedbackRanges": "Ordered score bands shown to learners. Bands must cover 0-100% with no gaps or overlaps.",
+          "questionOrderRandom": "Each attempt shows the questions in a new random order. Reloading or reviewing the result keeps the same order.",
+          "answerOptionOrderRandom": "Each attempt shows the options of choice and true/false questions in a new random order.",
+          "answerFeedback": "Learners see this after their answer is graded, when the quiz shows the score and messages."
         },
         "validation": {
           "optionTextRequired": "Option text is required",
@@ -3366,7 +3514,8 @@
           "feedbackRangeBoundsReversed": "A range's start cannot be greater than its end.",
           "feedbackRangesMustStartAtZero": "Ranges must start at 0%.",
           "feedbackRangesMustEndAtHundred": "Ranges must end at 100%.",
-          "feedbackRangesGapOrOverlap": "Ranges must cover 0-100% with no gaps or overlaps."
+          "feedbackRangesGapOrOverlap": "Ranges must cover 0-100% with no gaps or overlaps.",
+          "optionFeedbackMaxLength": "Feedback can have at most {{max}} characters"
         },
         "toast": {
           "lessonDisplayOrderUpdatedSuccessfully": "Lesson display order updated successfully",
@@ -3442,7 +3591,10 @@
           "customTTSReference": "Custom TTS Reference",
           "includeFiles_one": "Attach up to 1 file below {{maxSize}} to be used as context in lessons",
           "includeFiles_other": "Attach up to {{ count }} files below {{maxSize}} to be used as context in lessons",
-          "matchingScoring": "Scoring"
+          "matchingScoring": "Scoring",
+          "answerFeedback": "Answer feedback",
+          "correctFeedback": "When the answer is correct",
+          "incorrectFeedback": "When the answer is incorrect"
         },
         "placeholder": {
           "title": "Provide lesson title...",
@@ -3459,7 +3611,8 @@
           "taskDescription": "Describe the task the participant needs to complete...",
           "passThreshold": "e.g., 70%",
           "customTTSReference": "Enter custom TTS reference ID...",
-          "aiMentorTypes": "Mentor"
+          "aiMentorTypes": "Mentor",
+          "optionFeedback": "Shown when a learner picks this answer"
         },
         "aiMentorConfiguration": {
           "cardTitle": "AI Mentor behavior",
@@ -4069,7 +4222,8 @@
           "taskDescriptionTooltip": "Briefly describe what the participant should do during the conversation with the AI mentor.",
           "matchingScoringAllOrNothing": "All pairs must be correct",
           "matchingScoringPartial": "Points for each correct pair",
-          "requiresReview": "Graded by reviewer"
+          "requiresReview": "Graded by reviewer",
+          "optionFeedback": "Feedback for this answer"
         }
       }
     },
@@ -7148,6 +7302,7 @@
       "distinctTaskLabel": "{{label}} · {{number}}",
       "readingSources": "Reading your sources…",
       "creatingVisual": "Creating a visual…",
+      "creatingPodcast": "Creating a podcast…",
       "updatingCourse": "Updating your course…",
       "waiting": "Your input is needed",
       "failed": "Some work needs attention",

@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 
-import { VOICE_ACTION, VOICE_SOCKET_EVENT } from "@repo/shared";
+import { PERMISSIONS, VOICE_ACTION, VOICE_SOCKET_EVENT } from "@repo/shared";
 
 import { runAssistantFeature, runAudioFeature } from "./native-feature-adapters";
 
@@ -99,6 +99,76 @@ describe("native assistant and dictation adapters with controlled transport", ()
       );
       expect(fetchMock.mock.calls[3][1]?.method).toBe("POST");
       expect(JSON.stringify(result)).not.toContain("synthetic-cookie");
+    },
+  );
+
+  it.each([
+    ["automation-de", "automations", "Vega", "needs_review"],
+    ["automation-de", "competencies", "Vega", "failed"],
+    ["automation-de", "automations", "another project", "failed"],
+    ["unavailable-es", null, "", "needs_review"],
+    ["unavailable-es", "automations", "bad grant", "failed"],
+  ] as const)(
+    "checks the persisted creator domain, brief and unavailable tool for %s",
+    async (suffix, domain, brief, status) => {
+      const item = catalogue.features
+        .flatMap((feature) => feature.items)
+        .find((caseItem) => caseItem.id === "assistant-creator-handoff-" + suffix + "-v1");
+      if (!item) throw new Error("Missing assistant handoff case");
+      const config: HttpRunConfig = {
+        baseUrl: "http://localhost:3000/api",
+        disposableTenant: true,
+        fixtures: {
+          [item.id]: {
+            cookieEnv: "CORE_NATIVE_FEATURE_TEST_COOKIE",
+            isolated: true,
+            threadId: "owned",
+            actorUserId: "owner",
+          },
+        },
+      };
+      let sent: Record<string, string> | undefined;
+      jest.spyOn(global, "fetch").mockImplementation(async (url, init) => {
+        const path = String(url).replace(config.baseUrl, "");
+        const data = () => {
+          if (path === "/auth/current-user")
+            return {
+              id: "owner",
+              roleSlugs: [],
+              permissions: suffix === "automation-de" ? [PERMISSIONS.AUTOMATION_MANAGE] : [],
+            };
+          if (path === "/assistant/availability") return { available: true };
+          if (path === "/assistant/threads/owned")
+            return { id: "owned", archived: false, language: item.input.task.language };
+          if (init?.method === "POST") {
+            sent = JSON.parse(String(init.body));
+            return {
+              run: { id: "run" },
+              userMessage: { id: "user" },
+              assistantMessage: { id: "answer" },
+            };
+          }
+          if (!sent) return { totalItems: 0, items: [] };
+          return {
+            latestRun: { id: "run", status: "completed" },
+            items: [
+              { id: "user", role: "user", threadId: "owned", ...sent },
+              {
+                id: "answer",
+                role: "assistant",
+                threadId: "owned",
+                status: "complete",
+                text: "A reply",
+                creatorAction: domain ? { domain, brief } : null,
+              },
+            ],
+          };
+        };
+        return new Response(JSON.stringify({ data: data() }));
+      });
+      const result = await runAssistantFeature(item, config);
+      expect(result.status).toBe(status);
+      expect(result.checks.creatorAction).toBe(status === "needs_review");
     },
   );
 

@@ -1,6 +1,6 @@
 import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import { CERTIFICATE_STATUSES, COURSE_ENROLLMENT } from "@repo/shared";
-import { and, countDistinct, desc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
+import { and, count, countDistinct, desc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
 import { P, match } from "ts-pattern";
 import { validate as uuidValidate } from "uuid";
 
@@ -10,6 +10,7 @@ import { currentLearningState } from "src/course-repetition/course-learning-stat
 import { LocalizationService } from "src/localization/localization.service";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
 import {
+  aiMentorLessons,
   certificates,
   chapters,
   courses,
@@ -142,11 +143,30 @@ export class IntegrationRepository {
         host: tenants.host,
         status: tenants.status,
         accessEndsAt: tenants.accessEndsAt,
+        accessEndedPageUrl: tenants.accessEndedPageUrl,
         maxUsers: tenants.maxUsers,
         maxUsersOverflowPercentage: tenants.maxUsersOverflowPercentage,
       })
       .from(tenants)
       .orderBy(tenants.name);
+  }
+
+  async countActiveCourses(tenantId: string): Promise<number> {
+    const [{ courseCount }] = await this.dbAdmin
+      .select({ courseCount: count() })
+      .from(courses)
+      .where(and(eq(courses.tenantId, tenantId), eq(courses.isArchived, false)));
+
+    return courseCount;
+  }
+
+  async countAiMentorLessons(tenantId: string): Promise<number> {
+    const [{ aiMentorCount }] = await this.dbAdmin
+      .select({ aiMentorCount: count() })
+      .from(aiMentorLessons)
+      .where(eq(aiMentorLessons.tenantId, tenantId));
+
+    return aiMentorCount;
   }
 
   async getTenantById(tenantId: string) {
@@ -157,6 +177,7 @@ export class IntegrationRepository {
         host: tenants.host,
         status: tenants.status,
         accessEndsAt: tenants.accessEndsAt,
+        accessEndedPageUrl: tenants.accessEndedPageUrl,
         maxUsers: tenants.maxUsers,
         maxUsersOverflowPercentage: tenants.maxUsersOverflowPercentage,
         isManaging: tenants.isManaging,

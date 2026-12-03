@@ -136,6 +136,17 @@ describe("Assistant floating conversation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Full page" }));
     expect(screen.queryByTestId("assistant-floating-bubble")).not.toBeInTheDocument();
   });
+  it("closes a remembered open assistant when the course creator takes over", async () => {
+    window.sessionStorage.setItem(key(), state.thread.id);
+    window.sessionStorage.setItem(`${key()}:dock-open`, "true");
+    const course = renderDock("/admin/beta-courses/new/standard/ai");
+    expect(screen.queryByTestId("assistant-floating-bubble")).toBeNull();
+    expect(window.sessionStorage.getItem(`${key()}:dock-open`)).toBe("false");
+    course.unmount();
+    renderDock("/courses");
+    expect(await screen.findByTestId("assistant-floating-bubble")).toBeVisible();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
   it("does not show a bubble for another account or without a selection", () => {
     window.sessionStorage.setItem(key(), state.thread.id);
     renderDock("/courses", { ...actor, id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" });
@@ -207,12 +218,26 @@ describe("Assistant floating conversation", () => {
     window.sessionStorage.setItem(key(), state.thread.id);
     const first = renderDock();
     fireEvent.keyDown(await screen.findByTestId("assistant-floating-bubble"), { key: "ArrowLeft" });
-    const saved = JSON.parse(window.sessionStorage.getItem(`${key()}:dock-position:v2`)!);
+    const saved = JSON.parse(window.sessionStorage.getItem(`${key()}:dock-position:v3`) ?? "{}");
     first.unmount();
     renderDock("/admin/users");
     const restored = await screen.findByTestId("assistant-floating-bubble");
-    await waitFor(() => expect(restored.style.transform).toContain(`translateX(${saved.x}px)`));
-    expect(restored.style.transform).toContain(`translateY(${saved.y}px)`);
+    await waitFor(() =>
+      expect(restored.style.transform).toContain(
+        `translateX(${window.innerWidth - 56 - saved.x}px)`,
+      ),
+    );
+    expect(restored.style.transform).toContain(
+      `translateY(${window.innerHeight - 56 - saved.y}px)`,
+    );
+  });
+
+  it("hides the global bubble inside an automation session and restores it on exit", async () => {
+    window.sessionStorage.setItem(key(), state.thread.id);
+    renderDock("/admin/automations/new?creatorSessionId=session");
+    expect(screen.queryByTestId("assistant-floating-bubble")).toBeNull();
+    fireEvent.click(screen.getByText("Courses"));
+    expect(await screen.findByTestId("assistant-floating-bubble")).toBeVisible();
   });
 
   it("clears archived selection without showing its conversation", async () => {

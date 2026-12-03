@@ -16,6 +16,7 @@ export function CompetenciesCatalogEditor({
   const { mutateAsync: changeCompetency, isPending } = useExecuteCompetenciesCommand();
   return (
     <CompetencyEditor
+      itemId={value?.id}
       value={value}
       pending={isPending}
       onClose={onClose}

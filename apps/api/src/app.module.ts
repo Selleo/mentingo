@@ -24,6 +24,7 @@ import { REDIS_CLIENT, RedisClientsModule } from "src/redis";
 import { WebSocketModule } from "src/websocket";
 
 import { AiModule } from "./ai/ai.module";
+import { AiPersonReferencesModule } from "./ai/person-references/ai-person-references.module";
 import { AnalyticsModule } from "./analytics/analytics.module";
 import { AnnouncementsModule } from "./announcements/announcements.module";
 import { ArticlesModule } from "./articles/articles.module";
@@ -66,6 +67,7 @@ import { IntegrationModule } from "./integration/integration.module";
 import { LessonModule } from "./lesson/lesson.module";
 import { LessonAudioProgressModule } from "./lesson-audio-progress/lesson-audio-progress.module";
 import { LessonVideoProgressModule } from "./lesson-video-progress/lesson-video-progress.module";
+import { LiveCreatorsModule } from "./live-creators/live-creators.module";
 import { LiveTrainingModule } from "./live-training/live-training.module";
 import { LocalizationModule } from "./localization/localization.module";
 import { LumaModule } from "./luma/luma.module";
@@ -167,6 +169,7 @@ import type { RedisClient } from "src/redis";
     WebSocketModule,
     AiModule,
     AssistantModule,
+    AiPersonReferencesModule,
     SettingsModule,
     ScormModule,
     CertificatesModule,
@@ -195,6 +198,7 @@ import type { RedisClient } from "src/redis";
     DirectorySyncModule,
     TodoTasksModule,
     GamificationModule,
+    LiveCreatorsModule,
   ],
   controllers: [],
   providers: [

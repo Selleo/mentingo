@@ -49,7 +49,9 @@ ApiClient.instance.interceptors.response.use(
     }
 
     if (canRetryWithRefreshedTokens(error)) {
-      return retryWithRefreshedTokens(error, ApiClient.instance);
+      return retryWithRefreshedTokens(error, ApiClient.instance, () =>
+        ApiClient.api.authControllerRefreshTokens(),
+      );
     }
 
     if (hasApiErrorMessage(error, 403, API_ERROR_MESSAGE_KEYS.MISSING_PERMISSION)) {

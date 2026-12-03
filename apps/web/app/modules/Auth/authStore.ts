@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+import { useCurrentUserStore } from "~/modules/common/store/useCurrentUserStore";
+
 type AuthStore = {
   isLoggedIn: boolean;
   setLoggedIn: (value: boolean) => void;
@@ -17,3 +19,9 @@ export const useAuthStore = create<AuthStore>()(
     },
   ),
 );
+
+/** Clear local identity without issuing an auth request. */
+export const clearLocalSession = () => {
+  useAuthStore.setState({ isLoggedIn: false });
+  useCurrentUserStore.setState({ currentUser: undefined });
+};

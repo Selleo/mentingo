@@ -25,6 +25,7 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import { useDebounce } from "~/hooks/useDebounce";
+import { CreatorCursor } from "~/modules/LiveCreators/CreatorCursor";
 
 import { COMPETENCIES_HANDLES } from "../../../../e2e/data/competencies/handles";
 import { CompetenciesEmpty, CompetenciesError, CompetenciesLoading } from "../CompetenciesStates";
@@ -130,7 +131,7 @@ export function CompetenciesCategories() {
                     data-testid={COMPETENCIES_HANDLES.CATEGORY_ROW(category.id)}
                   >
                     <TableCell className="body-sm-md pl-6 text-neutral-950">
-                      {category.name}
+                      {category.name} <CreatorCursor itemId={category.id} />
                     </TableCell>
                     <TableCell className="body-sm text-neutral-900">
                       {category.competencyCount}

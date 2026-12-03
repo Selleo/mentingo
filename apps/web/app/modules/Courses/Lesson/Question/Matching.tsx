@@ -174,6 +174,8 @@ export const Matching = ({ question, isCompleted = false }: MatchingProps) => {
       title={question.title ?? ""}
       questionType="matching"
       questionNumber={question.displayOrder ?? 0}
+      questionId={question.id}
+      answerFeedback={question.answerFeedback}
     >
       {!isCompleted && (
         <p className="body-sm text-neutral-800">

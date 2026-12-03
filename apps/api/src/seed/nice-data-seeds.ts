@@ -38,24 +38,32 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.SINGLE_CHOICE,
                 title: "Which of the following is NOT a typical step in the data science process?",
+                correctFeedback:
+                  "<p>Exactly. Data destruction is not part of the process: data science is about <strong>collecting, cleaning and analysing</strong> data to turn it into insight.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. Collection, cleaning and analysis are all core steps of the data science process. Look for the step that would <strong>remove</strong> the data you need.</p>",
                 options: [
                   {
                     optionText: "Data collection",
+                    feedback: "This is usually the very first step of the process.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "Data cleaning",
+                    feedback: "Cleaning fixes errors and gaps before any analysis happens.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "Data analysis",
+                    feedback: "Analysis is where insights are found, so it is a core step.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "Data destruction",
+                    feedback: "Right: destroying data does not help you learn from it.",
                     isCorrect: true,
                     language: "en",
                   },
@@ -187,6 +195,10 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.MULTIPLE_CHOICE,
                 title: "Which CSS property is used to set the background color of an element?",
+                correctFeedback:
+                  "<p>Correct! <code>background-color</code> paints the area behind an element's content and padding.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. <code>color</code> changes the text, <code>border-color</code> the border and <code>box-shadow</code> adds a shadow. The background has its own property.</p>",
                 options: [
                   {
                     optionText: "background-color",
@@ -195,16 +207,19 @@ export const niceCourses: NiceCourseData[] = [
                   },
                   {
                     optionText: "color",
+                    feedback: "color changes the text, not the background.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "border-color",
+                    feedback: "This only colors the element's border.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "box-shadow",
+                    feedback: "This adds a shadow around the element.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -226,24 +241,33 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.SINGLE_CHOICE,
                 title: "Which HTML tag is used to create a hyperlink?",
+                correctFeedback:
+                  "<p>Correct! The anchor tag <code>&lt;a&gt;</code> with an <code>href</code> attribute creates a hyperlink.</p>",
+                incorrectFeedback:
+                  '<p>Not quite. Hyperlinks are created with the anchor tag, <code>&lt;a href="..."&gt;</code>.</p>',
                 options: [
                   {
                     optionText: "<a>",
+                    feedback: "The anchor tag links to another page with its href attribute.",
                     isCorrect: true,
                     language: "en",
                   },
                   {
                     optionText: "<link>",
+                    feedback:
+                      "<link> connects external resources like stylesheets, not clickable links.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "<button>",
+                    feedback: "Buttons trigger actions, they don't navigate by themselves.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "<input>",
+                    feedback: "Inputs collect data from users in forms.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -253,6 +277,10 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.SINGLE_CHOICE,
                 title: "Which HTML tag is used to define a table row?",
+                correctFeedback:
+                  "<p>Correct! <code>&lt;tr&gt;</code> stands for <em>table row</em>.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. Rows are defined with <code>&lt;tr&gt;</code>; cells go inside them with <code>&lt;td&gt;</code> or <code>&lt;th&gt;</code>.</p>",
                 options: [
                   {
                     optionText: "<tr>",
@@ -261,16 +289,19 @@ export const niceCourses: NiceCourseData[] = [
                   },
                   {
                     optionText: "<td>",
+                    feedback: "<td> defines a single data cell inside a row.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "<table>",
+                    feedback: "<table> wraps the whole table, not a single row.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "<th>",
+                    feedback: "<th> defines a header cell.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -294,6 +325,10 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.SINGLE_CHOICE,
                 title: "Which of the following HTML tags is used to create an image?",
+                correctFeedback:
+                  "<p>Correct! <code>&lt;img&gt;</code> embeds an image using its <code>src</code> attribute.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. The basic tag for an image is <code>&lt;img&gt;</code>.</p>",
                 options: [
                   {
                     optionText: "<img>",
@@ -302,16 +337,20 @@ export const niceCourses: NiceCourseData[] = [
                   },
                   {
                     optionText: "<picture>",
+                    feedback:
+                      "<picture> wraps several image sources, but still needs an <img> inside.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "<video>",
+                    feedback: "<video> embeds video content.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "<audio>",
+                    feedback: "<audio> embeds sound.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -322,6 +361,10 @@ export const niceCourses: NiceCourseData[] = [
                 type: QUESTION_TYPE.MULTIPLE_CHOICE,
                 title:
                   "Which of the following are valid HTML elements for structuring content? (Select all that apply)",
+                correctFeedback:
+                  "<p>Well done! These four elements make up the basic skeleton of every HTML document.</p>",
+                incorrectFeedback:
+                  "<p>Look again: the document structure is made of <code>&lt;html&gt;</code>, <code>&lt;head&gt;</code>, <code>&lt;body&gt;</code> and <code>&lt;title&gt;</code>. Headings and paragraphs are content.</p>",
                 options: [
                   {
                     optionText: "<html>",
@@ -345,11 +388,14 @@ export const niceCourses: NiceCourseData[] = [
                   },
                   {
                     optionText: "<h1>",
+                    feedback:
+                      "<h1> is a heading inside the content, not part of the document structure.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "<p>",
+                    feedback: "<p> is a paragraph of content, not a structural element.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -419,6 +465,10 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.FILL_IN_THE_BLANKS_DND,
                 title: "Fill blanks with the correct word.",
+                correctFeedback:
+                  "<p>Correct! CSS styles HTML, and JavaScript makes pages interactive.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. CSS styles the <strong>HTML</strong> structure, and JavaScript adds <strong>interactivity</strong>.</p>",
                 description:
                   "CSS is used to style <blank-answer-1>, while JavaScript is used to add <blank-answer-2> to web pages.",
                 solutionExplanation:
@@ -521,6 +571,10 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.SINGLE_CHOICE,
                 title: "Which CSS property is used to change the text color of an element?",
+                correctFeedback:
+                  "<p>Correct! In CSS, text color is set with the <code>color</code> property.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. CSS has no <code>text-color</code> or <code>font-color</code>; the property is simply <code>color</code>.</p>",
                 options: [
                   {
                     optionText: "color",
@@ -529,16 +583,20 @@ export const niceCourses: NiceCourseData[] = [
                   },
                   {
                     optionText: "text-color",
+                    feedback: "There is no text-color property in CSS.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "font-color",
+                    feedback:
+                      "font-color doesn't exist; it's a common mix-up with old HTML attributes.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "text-style",
+                    feedback: "text-style isn't a CSS property.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -548,6 +606,10 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.MULTIPLE_CHOICE,
                 title: "Which of the following are valid CSS selectors? (Select all that apply)",
+                correctFeedback:
+                  "<p>Correct! Class, ID, element and attribute selectors are all valid CSS.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. CSS selectors target classes (<code>.</code>), IDs (<code>#</code>), elements and attributes (<code>[ ]</code>). The <code>$</code> sign isn't one of them.</p>",
                 options: [
                   {
                     optionText: ".class-name",
@@ -571,6 +633,7 @@ export const niceCourses: NiceCourseData[] = [
                   },
                   {
                     optionText: "$variable",
+                    feedback: "$variable is Sass or JavaScript syntax, not a CSS selector.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -829,6 +892,10 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.SINGLE_CHOICE,
                 title: "Which keyword is used to create a new instance of a class in Java?",
+                correctFeedback:
+                  "<p>Correct! <code>new</code> allocates memory and calls the class constructor.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. In Java, objects are created with the <code>new</code> keyword, e.g. <code>new User()</code>.</p>",
                 options: [
                   {
                     optionText: "new",
@@ -837,16 +904,19 @@ export const niceCourses: NiceCourseData[] = [
                   },
                   {
                     optionText: "create",
+                    feedback: "create isn't a Java keyword.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "instance",
+                    feedback: "instance isn't a keyword; instanceof checks an object's type.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "object",
+                    feedback: "Object is a class name, not a keyword for creating instances.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -869,6 +939,10 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.SINGLE_CHOICE,
                 title: "Which of the following is the entry point of an Android application?",
+                correctFeedback:
+                  "<p>Correct! The launcher <code>Activity</code> is the first screen the user sees.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. Users enter an Android app through an <code>Activity</code> declared as the launcher in the manifest.</p>",
                 options: [
                   {
                     optionText: "Activity",
@@ -877,16 +951,19 @@ export const niceCourses: NiceCourseData[] = [
                   },
                   {
                     optionText: "Service",
+                    feedback: "Services run work in the background without a screen.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "BroadcastReceiver",
+                    feedback: "Receivers react to system-wide events, they don't start the UI.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "ContentProvider",
+                    feedback: "Content providers share data between apps.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -1064,6 +1141,9 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.SINGLE_CHOICE,
                 title: "Which formula is used to calculate the area of a rectangle?",
+                correctFeedback: "<p>Correct! Area = length × width.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. Area measures the space inside, so you multiply length by width. Adding them gives part of the perimeter.</p>",
                 options: [
                   {
                     optionText: "length × width",
@@ -1072,16 +1152,20 @@ export const niceCourses: NiceCourseData[] = [
                   },
                   {
                     optionText: "length + width",
+                    feedback: "Adding the sides gives half of the perimeter, not the area.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "length × height",
+                    feedback:
+                      "Rectangles in a plane have length and width; height is for 3D shapes.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "2 × (length + width)",
+                    feedback: "This is the formula for the perimeter.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -1144,6 +1228,10 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.SINGLE_CHOICE,
                 title: "Which of the following is an example of a geometric shape?",
+                correctFeedback:
+                  "<p>Correct! A triangle is a shape with three sides and three angles.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. Geometric shapes are figures like triangles, squares and circles.</p>",
                 options: [
                   {
                     optionText: "Triangle",
@@ -1152,11 +1240,13 @@ export const niceCourses: NiceCourseData[] = [
                   },
                   {
                     optionText: "Variable",
+                    feedback: "A variable is a symbol for an unknown value, not a shape.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "Equation",
+                    feedback: "An equation states that two expressions are equal.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -1167,6 +1257,10 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.MULTIPLE_CHOICE,
                 title: "Which operations are included in basic arithmetic? (Select all that apply)",
+                correctFeedback:
+                  "<p>Well done! Addition, subtraction, multiplication and division are the four basic operations.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. Basic arithmetic covers the four operations: addition, subtraction, multiplication and division.</p>",
                 options: [
                   {
                     optionText: "Addition",
@@ -1190,6 +1284,7 @@ export const niceCourses: NiceCourseData[] = [
                   },
                   {
                     optionText: "Integration",
+                    feedback: "Integration belongs to calculus, not basic arithmetic.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -1311,6 +1406,9 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.SINGLE_CHOICE,
                 title: "Which word is the synonym of 'happy'?",
+                correctFeedback: "<p>Correct! <em>Joyful</em> means full of happiness.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. A synonym has the same meaning, so look for a word that means <em>happy</em>.</p>",
                 options: [
                   {
                     optionText: "Joyful",
@@ -1320,6 +1418,7 @@ export const niceCourses: NiceCourseData[] = [
                   { optionText: "Sad", isCorrect: false, language: "en" },
                   {
                     optionText: "Angry",
+                    feedback: "Angry describes a very different feeling.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -1432,6 +1531,10 @@ export const niceCourses: NiceCourseData[] = [
                 type: QUESTION_TYPE.SINGLE_CHOICE,
                 title:
                   "Which part of speech is the word 'quickly' in the sentence 'She ran quickly to the store'?",
+                correctFeedback:
+                  "<p>Correct! <em>Quickly</em> describes <strong>how</strong> she ran, so it is an adverb.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. Words that describe how an action happens, often ending in <em>-ly</em>, are adverbs.</p>",
                 options: [
                   {
                     optionText: "Adverb",
@@ -1440,11 +1543,13 @@ export const niceCourses: NiceCourseData[] = [
                   },
                   {
                     optionText: "Verb",
+                    feedback: "The verb in this sentence is ran.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "Adjective",
+                    feedback: "Adjectives describe nouns; quickly describes the verb.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -1482,6 +1587,10 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.SINGLE_CHOICE,
                 title: "What is the plural form of 'child'?",
+                correctFeedback:
+                  "<p>Correct! <em>Child</em> has an irregular plural: <em>children</em>.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. <em>Child</em> is irregular, so its plural is <em>children</em>, not <em>childs</em>.</p>",
                 options: [
                   {
                     optionText: "Children",
@@ -1490,6 +1599,7 @@ export const niceCourses: NiceCourseData[] = [
                   },
                   {
                     optionText: "Childs",
+                    feedback: "Adding -s doesn't work for this irregular noun.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -1547,24 +1657,32 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.SINGLE_CHOICE,
                 title: "What does an adverbial clause typically express in a sentence?",
+                correctFeedback:
+                  "<p>Well done! Adverbial clauses answer questions like <em>when</em>, <em>why</em>, <em>despite what</em> and <em>under what condition</em>.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. Adverbial clauses modify the verb and tell us about <strong>time, reason, contrast or condition</strong>.</p>",
                 options: [
                   {
                     optionText: "Time, reason, contrast, or condition",
+                    feedback: "Yes, these are the four main jobs of an adverbial clause.",
                     isCorrect: true,
                     language: "en",
                   },
                   {
                     optionText: "The subject of the sentence",
+                    feedback: "The subject is a noun or noun phrase, not an adverbial clause.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "Additional information about nouns",
+                    feedback: "That is the role of a relative (adjective) clause.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "The main action in a sentence",
+                    feedback: "The main action is expressed by the main clause's verb.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -1574,6 +1692,10 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.MULTIPLE_CHOICE,
                 title: "Which of the following are examples of adverbial clause markers?",
+                correctFeedback:
+                  "<p>Correct! <em>Although</em> and <em>because</em> are subordinating conjunctions that introduce adverbial clauses.</p>",
+                incorrectFeedback:
+                  "<p>Remember: a clause marker introduces a full clause with its own subject and verb. <em>However</em> is a linking adverb and <em>despite</em> is a preposition.</p>",
                 options: [
                   {
                     optionText: "Although",
@@ -1582,11 +1704,14 @@ export const niceCourses: NiceCourseData[] = [
                   },
                   {
                     optionText: "However",
+                    feedback: "However is a linking adverb that connects two separate sentences.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "Despite",
+                    feedback:
+                      "Despite is a preposition, so it is followed by a noun, not a clause.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -1612,6 +1737,10 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.TRUE_OR_FALSE,
                 title: "Determine whether the sentence is correct or incorrect:",
+                correctFeedback:
+                  "<p>Great job! You can tell which clauses modify verbs and which ones describe nouns.</p>",
+                incorrectFeedback:
+                  "<p>Check again: <strong>adverbial</strong> clauses describe verbs, adjectives and adverbs, while <strong>relative</strong> clauses add detail about nouns.</p>",
                 options: [
                   {
                     optionText: "Adverbial clauses are used to modify nouns.",
@@ -1653,6 +1782,10 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.FILL_IN_THE_BLANKS_TEXT,
                 title: "Fill blanks with the correct word.",
+                correctFeedback:
+                  "<p>Well done! The sentence is now complete and grammatically correct.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. The verb needs its past participle, <em>written</em>, and the concepts are <em>grammatical</em>.</p>",
                 description:
                   "The book was <blank-answer-1> by the author to explain complex <blank-answer-2> concepts.",
                 solutionExplanation:
@@ -1715,6 +1848,10 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.PHOTO_QUESTION_SINGLE_CHOICE,
                 title: "Which sentence correctly uses an adverbial clause?",
+                correctFeedback:
+                  "<p>Correct! <em>after she finished her homework</em> tells us <strong>when</strong> she went to the park.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. Look for a sentence with a second clause that tells you <em>when</em> something happened.</p>",
                 description:
                   "Look at the image below. Which sentence correctly uses an adverbial clause?",
                 photoS3Key:
@@ -1724,6 +1861,7 @@ export const niceCourses: NiceCourseData[] = [
                 options: [
                   {
                     optionText: "She went to the park after she finished her homework.",
+                    feedback: "The clause after she finished her homework shows time.",
                     isCorrect: true,
                     language: "en",
                   },
@@ -1734,6 +1872,8 @@ export const niceCourses: NiceCourseData[] = [
                   },
                   {
                     optionText: "I like reading books because it's relaxing.",
+                    feedback:
+                      "This also has an adverbial clause of reason, but the picture shows the park scene.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -1748,6 +1888,10 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.PHOTO_QUESTION_MULTIPLE_CHOICE,
                 title: "Select the sentence that depict examples of relative clauses.",
+                correctFeedback:
+                  "<p>Correct! Both sentences use <em>who</em> or <em>that</em> to add detail about a noun.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. Relative clauses start with words like <em>who</em>, <em>which</em> or <em>that</em> and describe a noun.</p>",
                 description:
                   "Look at the image below. Select all the sentences that depict examples of relative clauses.",
                 photoS3Key:
@@ -1762,6 +1906,7 @@ export const niceCourses: NiceCourseData[] = [
                   },
                   {
                     optionText: "She enjoys playing the piano every evening.",
+                    feedback: "This sentence has no clause describing a noun.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -1772,6 +1917,7 @@ export const niceCourses: NiceCourseData[] = [
                   },
                   {
                     optionText: "They are playing outside in the yard.",
+                    feedback: "In the yard is a phrase of place, not a relative clause.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -1806,6 +1952,10 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.SINGLE_CHOICE,
                 title: "What is the difference between a relative clause and a noun clause?",
+                correctFeedback:
+                  "<p>Correct! Relative clauses describe nouns, while noun clauses act <em>as</em> nouns.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. A relative clause modifies a noun; a noun clause takes the place of a noun as subject or object.</p>",
                 options: [
                   {
                     optionText: "Relative clauses are used to modify nouns",
@@ -1819,6 +1969,7 @@ export const niceCourses: NiceCourseData[] = [
                   },
                   {
                     optionText: "Noun clauses are used to modify nouns",
+                    feedback: "Noun clauses replace nouns rather than modifying them.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -1954,6 +2105,10 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.SINGLE_CHOICE,
                 title: "What does the idiom 'break the ice' mean?",
+                correctFeedback:
+                  "<p>Correct! To <em>break the ice</em> is to ease the tension when people first meet.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. <em>Break the ice</em> means starting a conversation and making people feel more comfortable.</p>",
                 description: "Explain the meaning of the idiom 'break the ice'.",
                 options: [
                   {
@@ -1963,6 +2118,7 @@ export const niceCourses: NiceCourseData[] = [
                   },
                   {
                     optionText: "A way to end a conversation.",
+                    feedback: "It's about starting, not ending, a conversation.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -2110,14 +2266,20 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.SINGLE_CHOICE,
                 title: "What is the primary goal of AI in business?",
+                correctFeedback:
+                  "<p>Correct! AI helps businesses make better, faster, data-driven decisions.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. Automation and cost savings are benefits, but the main goal is <strong>better decision-making</strong>.</p>",
                 options: [
                   {
                     optionText: "Replace human workers",
+                    feedback: "AI mostly supports people rather than replacing them.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "Automate repetitive tasks",
+                    feedback: "Automation is a common use, but not the primary goal.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -2128,6 +2290,7 @@ export const niceCourses: NiceCourseData[] = [
                   },
                   {
                     optionText: "Eliminate operational costs",
+                    feedback: "AI can reduce costs, but rarely eliminates them.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -2145,6 +2308,10 @@ export const niceCourses: NiceCourseData[] = [
                 type: QUESTION_TYPE.MULTIPLE_CHOICE,
                 title:
                   "Which of the following are applications of AI in business? (Select all that apply)",
+                correctFeedback:
+                  "<p>Correct! Chatbots, predictive analytics and supply chain optimization are everyday business uses of AI.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. Think about uses that improve how a business serves customers and runs operations.</p>",
                 options: [
                   {
                     optionText: "Customer service chatbots",
@@ -2163,6 +2330,8 @@ export const niceCourses: NiceCourseData[] = [
                   },
                   {
                     optionText: "Space exploration tools",
+                    feedback:
+                      "AI is used in space research, but that isn't a business application.",
                     isCorrect: false,
                     language: "en",
                   },
@@ -2179,6 +2348,10 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.TRUE_OR_FALSE,
                 title: "AI can function without any data input from humans.",
+                correctFeedback:
+                  "<p>Correct! AI systems learn from data that people collect, label and provide.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. AI depends on data, and that data comes from people.</p>",
                 options: [
                   {
                     optionText: "True",
@@ -2203,6 +2376,10 @@ export const niceCourses: NiceCourseData[] = [
               {
                 type: QUESTION_TYPE.PHOTO_QUESTION_SINGLE_CHOICE,
                 title: "Which image represents an AI-driven chatbot?",
+                correctFeedback:
+                  "<p>Correct! A chatbot interface shows a conversation between a user and an AI assistant.</p>",
+                incorrectFeedback:
+                  "<p>Not quite. Look for the image that shows a conversation.</p>",
                 options: [
                   {
                     optionText: "Image 1 (Chatbot Interface)",
@@ -2211,11 +2388,13 @@ export const niceCourses: NiceCourseData[] = [
                   },
                   {
                     optionText: "Image 2 (Calculator)",
+                    feedback: "A calculator follows fixed rules and doesn't converse.",
                     isCorrect: false,
                     language: "en",
                   },
                   {
                     optionText: "Image 3 (Spreadsheet)",
+                    feedback: "A spreadsheet organizes data but doesn't chat with users.",
                     isCorrect: false,
                     language: "en",
                   },

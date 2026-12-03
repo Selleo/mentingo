@@ -1,13 +1,15 @@
-import { ASSESSMENT_FEEDBACK_MODES } from "@repo/shared";
+import { ASSESSMENT_FEEDBACK_MODES, ASSESSMENT_ORDER_MODES } from "@repo/shared";
 
 import type { QuizFeedbackRange } from "../QuizLessonForm.types";
-import type { AssessmentFeedbackMode } from "@repo/shared";
+import type { AssessmentFeedbackMode, AssessmentOrderMode } from "@repo/shared";
 
 type QuizLessonProps = {
   thresholdScore: number;
   attemptsLimit: number;
   quizCooldownInHours: number;
   feedbackMode: AssessmentFeedbackMode;
+  questionOrderMode: AssessmentOrderMode;
+  answerOptionOrderMode: AssessmentOrderMode;
 };
 
 export const defaultQuizLessonValues: QuizLessonProps = {
@@ -15,6 +17,8 @@ export const defaultQuizLessonValues: QuizLessonProps = {
   attemptsLimit: 1,
   quizCooldownInHours: 24,
   feedbackMode: ASSESSMENT_FEEDBACK_MODES.FULL,
+  questionOrderMode: ASSESSMENT_ORDER_MODES.AUTHOR_ORDER,
+  answerOptionOrderMode: ASSESSMENT_ORDER_MODES.AUTHOR_ORDER,
 };
 
 export const defaultQuizFeedbackRanges: QuizFeedbackRange[] = [

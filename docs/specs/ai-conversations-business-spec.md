@@ -16,6 +16,7 @@ The workflow supports HR and L&D review of how learners practice and where they 
 - Recognize an external conversation’s platform by its icon and read each participant’s name alongside their messages.
 - Filter by conversation type, status, start date, and title.
 - Identify the conversation owner and its practice or course/lesson context.
+- At a confirmed handoff, the transcript names the creator the author opened. Later messages belong to the separate creator session. Merely offering a creator leaves the transcript unchanged.
 - Read retained messages and saved voice transcripts in chronological order.
 - Inspect a conversation's saved evaluation, including scores and feedback where available.
 - Review archived attempts alongside current and completed conversations.

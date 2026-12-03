@@ -24,6 +24,8 @@ export type AssistantThread = {
 };
 
 export type AssistantMessage = {
+  mentions?: { ref: string; displayName: string }[];
+  creatorAction?: { domain: "competencies" | "automations" | "courses"; brief: string } | null;
   id: string;
   threadId: string;
   role: AssistantMessageRole;

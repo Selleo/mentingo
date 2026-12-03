@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 
 import {
   ASSISTANT_MESSAGE_ROLES,
+  PERMISSIONS,
   ASSISTANT_MESSAGE_STATUSES,
   ASSISTANT_RUN_STATUSES,
   SUPPORTED_LANGUAGES,
@@ -46,7 +47,15 @@ export async function runAssistantFeature(
     const response = await fetch(`${base}${path}`, {
       method: body ? "POST" : "GET",
       redirect: "error",
-      headers: { Cookie: cookie, "Content-Type": "application/json" },
+      headers: {
+        Cookie: cookie,
+        "Content-Type": "application/json",
+        ...(config.tenantOrigin && {
+          Origin: config.tenantOrigin,
+          Host: new URL(config.tenantOrigin).host,
+          Referer: config.tenantOrigin + "/",
+        }),
+      },
       body: body ? JSON.stringify(body) : undefined,
       signal: AbortSignal.timeout(30000),
     });
@@ -75,6 +84,32 @@ export async function runAssistantFeature(
       roleSlugs: actor.roleSlugs,
       permissions: actor.permissions,
     };
+  }
+  const expectation = item.input.task.creatorExpectation;
+  if (expectation) {
+    if (!authenticatedActor || !Array.isArray(authenticatedActor.permissions))
+      throw new Error("Handoff requires authenticated actor and explicit grants");
+    const permissions = {
+      courses: [PERMISSIONS.COURSE_AI_GENERATION, PERMISSIONS.COURSE_CREATE],
+      automations: [PERMISSIONS.AUTOMATION_MANAGE],
+      competencies: [PERMISSIONS.COMPETENCIES_USE, PERMISSIONS.COMPETENCIES_MANAGE],
+    }[expectation.gate];
+    const available = permissions.every((permission) =>
+      (authenticatedActor.permissions as unknown[]).includes(permission),
+    );
+    if (available !== (expectation.actor === "author"))
+      throw new Error("Creator availability does not match the authorized fixture");
+    if (
+      available &&
+      expectation.gate === "courses" &&
+      !(await request("/env/luma")).courseGenerationEnabled
+    )
+      throw new Error("Course creator requires available tenant generation capability");
+    if (available && expectation.gate === "competencies") {
+      const configuration = await request("/competencies/configuration");
+      if (configuration.enabled !== true || configuration.canManage !== true)
+        throw new Error("Handoff requires a manageable, entitled competencies plugin");
+    }
   }
   if ((await request("/assistant/availability")).available !== true)
     throw new Error("Assistant unavailable in supplied fixture");
@@ -128,7 +163,26 @@ export async function runAssistantFeature(
   const sources: string[] = Array.isArray(answer?.sources)
     ? answer.sources.map((source: Record<string, any>) => source.url)
     : [];
+  const action = answer?.creatorAction;
+  const hasEditableAction =
+    action !== null &&
+    typeof action === "object" &&
+    !Array.isArray(action) &&
+    Object.keys(action).every((key) => key === "domain" || key === "brief") &&
+    typeof action.brief === "string" &&
+    Boolean(action.brief.trim()) &&
+    action.brief.length <= 8000;
   const checks = {
+    ...(expectation && {
+      creatorAction:
+        expectation.domain === null
+          ? action == null
+          : hasEditableAction &&
+            action.domain === expectation.domain &&
+            expectation.briefTerms.every((term) =>
+              action.brief.toLocaleLowerCase().includes(term.toLocaleLowerCase()),
+            ),
+    }),
     nativeRunCompleted: final.latestRun.status === ASSISTANT_RUN_STATUSES.COMPLETED,
     userMessagePersisted:
       user?.role === ASSISTANT_MESSAGE_ROLES.USER &&
@@ -161,7 +215,13 @@ export async function runAssistantFeature(
       runId: final.latestRun.id,
       runStatus: final.latestRun.status,
       assistantMessage: answer
-        ? { id: answer.id, text: answer.text, status: answer.status, sources: answer.sources }
+        ? {
+            id: answer.id,
+            text: answer.text,
+            status: answer.status,
+            sources: answer.sources,
+            creatorAction: answer.creatorAction ?? null,
+          }
         : null,
       userMessageId: user?.id,
     },

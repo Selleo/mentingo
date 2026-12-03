@@ -16,6 +16,15 @@ type JsonObject = Record<string, any>;
 
 /** Loopback only. Configuration never loads .env or Langfuse credentials. */
 export function validateHttpConfig(config: HttpRunConfig): void {
+  if (config.tenantOrigin) {
+    const origin = new URL(config.tenantOrigin);
+    if (
+      origin.origin !== config.tenantOrigin ||
+      !["http:", "https:"].includes(origin.protocol) ||
+      !(origin.hostname === "localhost" || origin.hostname.endsWith(".localhost"))
+    )
+      throw new Error("Assistant tenant origin must be a local development origin");
+  }
   const base = new URL(config.baseUrl);
   if (
     base.protocol !== "http:" ||

@@ -6,6 +6,8 @@ import { ProgressBadge } from "~/components/Badges/ProgressBadge";
 
 import { LEARNING_HANDLES } from "../../../../../e2e/data/learning/handles";
 
+import { QuestionAnswerFeedback } from "./QuestionAnswerFeedback";
+
 import type { QuizQuestion } from "./types";
 import type { ReactNode } from "react";
 
@@ -22,6 +24,8 @@ type QuestionCardProps = {
     | "matching";
   isAwaitingReview?: boolean;
   reviewerFeedback?: QuizQuestion["reviewerFeedback"];
+  questionId?: string;
+  answerFeedback?: QuizQuestion["answerFeedback"];
   /** Lets a single answer control inside the card be labelled by the question title. */
   titleId?: string;
   children: ReactNode;
@@ -33,6 +37,8 @@ export const QuestionCard = ({
   questionType,
   isAwaitingReview = false,
   reviewerFeedback,
+  questionId,
+  answerFeedback,
   title,
   titleId: providedTitleId,
 }: QuestionCardProps) => {
@@ -71,6 +77,7 @@ export const QuestionCard = ({
         {t(`studentLessonView.other.${questionType}`)}
       </div>
       <div className="mt-4 flex flex-col gap-4">{children}</div>
+      {questionId && <QuestionAnswerFeedback questionId={questionId} feedback={answerFeedback} />}
       {reviewerFeedback && (
         <div className="mt-2 flex flex-col gap-1 rounded-lg bg-neutral-50 p-4">
           <span

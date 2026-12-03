@@ -1,19 +1,15 @@
-import { Link, useNavigate, useOutlet, useSearchParams } from "@remix-run/react";
-import { PERMISSIONS } from "@repo/shared";
-import { Sparkles } from "lucide-react";
-import { useCallback, useId, useRef, useState } from "react";
+import { useNavigate, useOutlet, useSearchParams } from "@remix-run/react";
+import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useUploadFile } from "~/api/mutations/admin/useUploadFile";
 import { useCategoriesSuspense } from "~/api/queries/useCategories";
-import { useLumaConfigured } from "~/api/queries/useLumaConfigured";
 import SplashScreenImage from "~/assets/svgs/splash-screen-image.svg";
 import { Button } from "~/components/ui/button";
-import { DrawerTrigger } from "~/components/ui/drawer";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "~/components/ui/form";
 import { Label } from "~/components/ui/label";
-import { usePermissions } from "~/hooks/usePermissions";
 import { CourseAuthoringDrawer } from "~/modules/CourseAuthoring/CourseAuthoringDrawer";
+import { useAiCreatorAvailable } from "~/modules/LiveCreators/useAiCreatorAvailable";
 import { setPageTitle } from "~/utils/setPageTitle";
 
 import { CREATE_COURSE_PAGE_HANDLES } from "../../../../e2e/data/courses/handles";
@@ -22,6 +18,7 @@ import Breadcrumb from "./components/Breadcrumb";
 import { CourseDescriptionLimitMessage } from "./components/CourseDescriptionLimitMessage";
 import { CourseMetadataFields } from "./components/CourseMetadataFields";
 import { CourseThumbnailUploadField } from "./components/CourseThumbnailUploadField";
+import { CreateCourseWithAiLink } from "./components/CreateCourseWithAiLink";
 import { useAddCourseForm } from "./hooks/useAddCourseForm";
 import {
   AI_COURSE_CREATION_PATH,
@@ -42,14 +39,9 @@ const AddCourse = () => {
   const { isValid: isFormValid } = form.formState;
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const aiAvailable = useAiCreatorAvailable("courses");
   const draftOutlet = useOutlet();
   const [searchParams] = useSearchParams();
-  const { hasAccess } = usePermissions({
-    all: [PERMISSIONS.COURSE_CREATE, PERMISSIONS.COURSE_AI_GENERATION],
-  });
-  const { data: luma } = useLumaConfigured();
-  const canCreateWithAi = hasAccess && luma?.courseGenerationEnabled;
-  const aiDescriptionId = useId();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [displayThumbnailUrl, setDisplayThumbnailUrl] = useState<string | undefined>(undefined);
 
@@ -100,24 +92,12 @@ const AddCourse = () => {
             </h1>
             <p className="body-lg-md text-neutral-800">{t("adminCourseView.settings.subHeader")}</p>
           </hgroup>
-          {canCreateWithAi && (
-            <>
-              <DrawerTrigger asChild>
-                <Button asChild variant="outline" className="gap-2">
-                  <Link
-                    to={withCourseDraft(AI_COURSE_CREATION_PATH, searchParams)}
-                    data-testid={CREATE_COURSE_PAGE_HANDLES.CREATE_WITH_AI_BUTTON}
-                    aria-describedby={aiDescriptionId}
-                  >
-                    <Sparkles className="size-4" aria-hidden="true" />
-                    {t("adminCourseTypeSelector.ai.title")}
-                  </Link>
-                </Button>
-              </DrawerTrigger>
-              <span id={aiDescriptionId} className="sr-only">
-                {t("adminCourseTypeSelector.ai.description")}
-              </span>
-            </>
+          {aiAvailable && (
+            <CreateCourseWithAiLink
+              drawerTrigger
+              to={withCourseDraft(AI_COURSE_CREATION_PATH, searchParams)}
+              testId={CREATE_COURSE_PAGE_HANDLES.CREATE_WITH_AI_BUTTON}
+            />
           )}
         </header>
         <Form {...form}>
@@ -183,6 +163,7 @@ const AddCourse = () => {
                 <Button
                   data-testid={CREATE_COURSE_PAGE_HANDLES.SUBMIT_BUTTON}
                   type="submit"
+                  variant={aiAvailable ? "outline" : "primary"}
                   disabled={!isFormValid || isUploading}
                 >
                   {t("common.button.proceed")}

@@ -25,6 +25,8 @@ import remarkMath from "remark-math";
 import { Button } from "~/components/ui/button";
 import { Textarea } from "~/components/ui/textarea";
 import { cn } from "~/lib/utils";
+import { PersonMessageText } from "~/modules/AiPeople/PersonMessageText";
+import { useMentionMarkdown } from "~/modules/AiPeople/useMentionMarkdown";
 import ChatMessage from "~/modules/Courses/Lesson/AiMentorLesson/components/ChatMessage";
 import { variants } from "~/modules/Courses/Lesson/AiMentorLesson/components/variants";
 
@@ -451,6 +453,7 @@ const AssistantChatMessage = ({
   testIdSuffix?: string;
   continuation?: boolean;
 }) => {
+  const mentionMarkdown = useMentionMarkdown();
   const renderedQuestionIds = new Set<string>();
   const repeatedQuestionTextIds = new Set<string>();
   const repeatedQuestionIds = new Set<string>();
@@ -508,7 +511,7 @@ const AssistantChatMessage = ({
                 <Markdown
                   components={authoringMarkdownComponents}
                   remarkPlugins={[remarkGfm, [remarkMath, { singleDollarTextMath: false }]]}
-                  rehypePlugins={[rehypeKatex]}
+                  rehypePlugins={[mentionMarkdown, rehypeKatex]}
                 >
                   {text}
                 </Markdown>
@@ -843,7 +846,7 @@ export const AuthoringAssistantMessages = ({
             contentNode={
               <div className="flex flex-col items-end gap-2">
                 <div className="w-fit max-w-full rounded-xl bg-primary-100 px-4 py-2 text-sm leading-relaxed text-foreground">
-                  {getUiMessageText(item.message)}
+                  <PersonMessageText text={getUiMessageText(item.message)} />
                 </div>
                 {requestAttachmentChips(item.message)}
               </div>

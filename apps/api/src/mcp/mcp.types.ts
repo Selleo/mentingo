@@ -10,6 +10,7 @@ export const MCP_UPLOAD_GRANT_KIND = {
   COVER: "cover",
   AI_MENTOR_AVATAR: "aiMentorAvatar",
   GENERIC_FILE: "genericFile",
+  QUIZ_QUESTION_IMAGE: "quizQuestionImage",
   VIDEO_TUS: "videoTus",
   SCORM_TUS: "scormTus",
 } as const;
@@ -152,6 +153,20 @@ export type McpGenericFileUploadGrant = {
   expiresAt: number;
 };
 
+/** Uploads an unattached quiz question image resource for a course the actor can edit. */
+export type McpQuizQuestionImageUploadGrant = {
+  kind: typeof MCP_UPLOAD_GRANT_KIND.QUIZ_QUESTION_IMAGE;
+  targetType: typeof ENTITY_TYPES.COURSE;
+  targetId: UUIDType;
+  userId: UUIDType;
+  tenantId: UUIDType;
+  language: SupportedLanguages;
+  filename: string;
+  mimeType: string;
+  size: number;
+  expiresAt: number;
+};
+
 export type McpVideoTusGrant = {
   kind: typeof MCP_UPLOAD_GRANT_KIND.VIDEO_TUS;
   targetType:
@@ -244,6 +259,7 @@ export type McpUploadGrant =
   | McpLearningPathUploadGrant
   | McpAvatarUploadGrant
   | McpGenericFileUploadGrant
+  | McpQuizQuestionImageUploadGrant
   | McpVideoTusGrant
   | McpScormUploadGrant
   | McpScormTusGrant;

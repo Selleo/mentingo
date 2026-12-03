@@ -1870,6 +1870,48 @@
       "when": 1795794348173,
       "tag": "0266_enable_directory_sync_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 267,
+      "version": "7",
+      "when": 1796038213821,
+      "tag": "0267_add_assessment_order_modes",
+      "breakpoints": true
+    },
+    {
+      "idx": 268,
+      "version": "7",
+      "when": 1796042023532,
+      "tag": "0268_add_quiz_answer_feedback",
+      "breakpoints": true
+    },
+    {
+      "idx": 269,
+      "version": "7",
+      "when": 1796119372061,
+      "tag": "0269_add_tenant_access_ended_page_url",
+      "breakpoints": true
+    },
+    {
+      "idx": 270,
+      "version": "7",
+      "when": 1796224710881,
+      "tag": "0270_live_creators_and_person_references",
+      "breakpoints": true
+    },
+    {
+      "idx": 271,
+      "version": "7",
+      "when": 1796224713745,
+      "tag": "0271_live_creator_tenant_isolation",
+      "breakpoints": true
+    },
+    {
+      "idx": 272,
+      "version": "7",
+      "when": 1796236374319,
+      "tag": "0272_repair_creator_session_projected_items",
+      "breakpoints": true
     }
   ]
 }

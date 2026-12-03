@@ -20,6 +20,7 @@ import {
 } from "~/components/DataTable";
 import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { PageWrapper } from "~/components/PageWrapper/PageWrapper";
+import { CreateCourseWithAiLink } from "~/modules/Admin/AddCourse/components/CreateCourseWithAiLink";
 import { ADD_COURSE_PATH } from "~/modules/Admin/AddCourse/utils/addCourseOrigin";
 import { CourseBulkActions } from "~/modules/Admin/Courses/components/CourseBulkActions";
 import { ContentMarketplaceLink } from "~/modules/ContentMarketplace/components/ContentMarketplaceLink";
@@ -30,6 +31,7 @@ import {
 import { CreateCourseButton } from "~/modules/Courses/components/CreateCourseButton";
 import { COURSES_TABLE_PATH, COURSES_VIEWS } from "~/modules/Courses/utils/coursesView";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
+import { useAiCreatorAvailable } from "~/modules/LiveCreators/useAiCreatorAvailable";
 
 import { COURSES_PAGE_HANDLES } from "../../../../e2e/data/courses/handles";
 
@@ -39,6 +41,7 @@ import { useCoursesTableFilters } from "./hooks/useCoursesTableFilters";
 
 const CoursesTableView = () => {
   const navigate = useNavigate();
+  const aiAvailable = useAiCreatorAvailable("courses");
   const { t } = useTranslation();
   const language = useLanguageStore((state) => state.language);
   const { data: currentUser } = useCurrentUserSuspense();
@@ -137,10 +140,12 @@ const CoursesTableView = () => {
               <ContentMarketplaceLink />
               <div className={COURSES_VIEW_ACTIONS_CLASS_NAME}>
                 <CoursesViewToggle active={COURSES_VIEWS.TABLE} className="bg-white shadow-none" />
+                {aiAvailable && <CreateCourseWithAiLink />}
                 {canCreateCourse && (
                   <CreateCourseButton
                     testId={COURSES_PAGE_HANDLES.CREATE_BUTTON}
                     to={ADD_COURSE_PATH}
+                    variant={aiAvailable ? "outline" : "primary"}
                   />
                 )}
               </div>

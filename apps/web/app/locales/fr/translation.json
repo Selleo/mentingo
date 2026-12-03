@@ -1,4 +1,123 @@
 {
+  "aiPerson": {
+    "referenceUnavailable": "Cette personne est indisponible dans cette conversation. Utilisez @ pour sélectionner une personne disponible.",
+    "choose": "Sélectionnez une personne ou retirez @ pour envoyer",
+    "change": "Changer {{name}}",
+    "hint": "Tapez @ pour sélectionner une personne",
+    "search": "Personnes",
+    "query": "Saisissez un nom pour rechercher",
+    "empty": "Aucune personne correspondante",
+    "loading": "Recherche…",
+    "failed": "Impossible de charger la sélection. Réessayez.",
+    "remove": "Retirer {{name}}",
+    "unavailable": "Personne"
+  },
+  "aiChatGuidance": {
+    "label": "Conseils pour le chat IA",
+    "message": "Nous vous conseillons de vérifier l’exactitude des réponses et d’éviter de saisir des informations sensibles."
+  },
+  "creator": {
+    "previewChanged": "Le brouillon a changé. Vérifiez la version actuelle avant de valider.",
+    "sessionConflict": "Le brouillon a changé. Vérifiez la version actuelle avant de valider.",
+    "workflowChanged": "Le brouillon a changé. Vérifiez la version actuelle avant de valider.",
+    "templateChanged": "Le brouillon a changé. Vérifiez la version actuelle avant de valider.",
+    "invalidSelection": "Incluez les éléments nécessaires ou ignorez les modifications associées.",
+    "missingDependency": "Incluez les éléments nécessaires ou ignorez les modifications associées.",
+    "invalidWorkflow": "Incluez un workflow nommé avec un déclencheur et des étapes reliées.",
+    "oneWorkflowRequired": "Incluez un workflow nommé avec un déclencheur et des étapes reliées.",
+    "invalidTemplate": "Vérifiez le modèle et reliez-le à une action de courriel.",
+    "unusedTemplate": "Vérifiez le modèle et reliez-le à une action de courriel.",
+    "templateUnavailable": "Vérifiez le modèle et reliez-le à une action de courriel.",
+    "applicationConflict": "Ce brouillon a déjà été appliqué. Ouvrez la configuration enregistrée.",
+    "sharedTemplateApprovalRequired": "Confirmez les modèles partagés indiqués dans l’aperçu.",
+    "sessionNotFound": "Cette session est indisponible."
+  },
+  "liveCreator": {
+    "replyNeeded": "L’IA attend votre réponse",
+    "noReadinessImpact": "Le niveau de préparation actuel des collaborateurs restera inchangé.",
+    "blockedHeading": "À corriger avant application",
+    "revise": "Modifier dans le chat",
+    "fixBrief": "Corrige ce brouillon en tenant compte des points suivants :",
+    "selectedCount": "{{selected}} sur {{total}} sélectionnés",
+    "dependencySkipped": "Nécessite une modification ignorée.",
+    "changes": "Modifications",
+    "changesSaved": "Modifications enregistrées",
+    "handoffHistory": "Échange précédent avec l’assistant IA",
+    "mail": {
+      "open": "Ouvrir l’e-mail",
+      "back": "Retour au workflow",
+      "body": "Corps de l’e-mail",
+      "noSubject": "Sans objet",
+      "empty": "Le corps de l’e-mail est vide.",
+      "incomplete": "Ce brouillon contient un bloc d’e-mail incomplet."
+    },
+    "workspace": {
+      "competencies": "Créateur de compétences",
+      "automations": "Créateur d’automatisations",
+      "competenciesWelcome": "Que doit savoir faire votre équipe ?",
+      "automationsWelcome": "Que souhaitez-vous automatiser ?",
+      "competenciesHint": "Décrivez un poste, une aptitude ou une modification du catalogue de compétences.",
+      "automationsHint": "Décrivez le déclencheur, les conditions et l’action à effectuer.",
+      "competenciesExample": "Crée un profil de compétences pour un nouveau responsable d’équipe…",
+      "automationsExample": "Lorsqu’un apprenant se voit attribuer un cours avec une échéance…",
+      "description": "Travaillez avec l’IA sur un brouillon privé et vérifiez son incidence avant de l’appliquer.",
+      "takeControl": "Prendre la main",
+      "openChat": "Ouvrir la conversation",
+      "turnFailed": "La génération a été interrompue. Votre brouillon est disponible. Réessayez ou décrivez une modification.",
+      "sourcesFailed": "Impossible de charger les pièces jointes."
+    },
+    "entry": {
+      "handoff": {
+        "courses": "Ouvrir le créateur de cours",
+        "competencies": "Ouvrir le créateur de compétences",
+        "automations": "Ouvrir le créateur d’automatisations",
+        "history": "Continuer avec cette conversation",
+        "attach": "Joindre un fichier dans le créateur"
+      },
+      "edit": "Modifier avec l’IA",
+      "error": "Impossible d’ouvrir le brouillon. Réessayez."
+    },
+    "templateScope": "Portée des modifications",
+    "templateCopy": "Utiliser une copie pour cette automatisation",
+    "templateShared": "Modifier le modèle partagé",
+    "draftSaving": "Enregistrement du brouillon privé…",
+    "draftSaveFailed": "La dernière modification n’a pas pu être enregistrée",
+    "draftTotal": "Total dans le brouillon : {{count}}",
+    "applyGuidance": "Vérifiez le brouillon et consultez l’incidence des modifications. Appliquez ensuite les modifications sélectionnées.",
+    "reconnect": "Connexion interrompue. Le dernier brouillon reçu est affiché.",
+    "confirmShared": "Appliquer les modifications de {{name}} dans ces automatisations : {{automations}}",
+    "field": "Champ",
+    "before": "Actuel",
+    "after": "Proposé",
+    "deletionImpact": "Justificatifs : {{evidence}} · Historique : {{history}} · Pièces jointes : {{attachments}} · Réussites : {{achievements}}",
+    "open": "Ouvrir le créateur IA",
+    "prompt": "Décrivez une modification…",
+    "generate": "Générer",
+    "writing": "L’IA rédige…",
+    "preview": "Voir les conséquences",
+    "apply": "Appliquer les modifications sélectionnées",
+    "fileHint": "PDF, DOCX, XLSX, TXT, MD · 8 MB",
+    "mapping": "Décrivez la correspondance des colonnes",
+    "conversation": "Conversation",
+    "you": "Vous",
+    "review": "Examiner les modifications",
+    "failed": "La demande a échoué. Vérifiez le brouillon et réessayez.",
+    "unsupported": "Cette action est indisponible dans le brouillon de configuration.",
+    "changedPeople": "Personnes concernées",
+    "gainedReadiness": "Aptitude acquise",
+    "lostReadiness": "Aptitude perdue",
+    "confirmDeletion": "Confirmer la suppression de {{name}}",
+    "confirmVerifier": "Confirmer {{name}} comme vérificateur",
+    "kind": {
+      "category": "Catégorie",
+      "competency": "Compétence",
+      "profile": "Profil de poste",
+      "settings": "Paramètres",
+      "automation": "Automatisation",
+      "step": "Étape",
+      "emailTemplate": "Modèle de courriel"
+    }
+  },
   "courseRepetition": {
     "lessonProgress": "Reprise : {{completed}} sur {{total}} leçons",
     "repeat": "Reprendre le cours",
@@ -120,6 +239,11 @@
     }
   },
   "aiConversations": {
+    "handoff": {
+      "courses": "Le créateur de cours a été ouvert. La suite des échanges est conservée dans sa session.",
+      "competencies": "Le créateur de compétences a été ouvert. La suite des échanges est conservée dans sa session.",
+      "automations": "Le créateur d’automatisations a été ouvert. La suite des échanges est conservée dans sa session."
+    },
     "integration": "Intégration",
     "integrationId": "Identifiant de l’intégration",
     "externalParticipant": "Participant externe",
@@ -1088,6 +1212,25 @@
   "studentChapterCardView": {
     "other": {
       "chapterProgress": "Avancement du chapitre :"
+    }
+  },
+  "accessibilitySettings": {
+    "navigationLabel": "Accessibilité",
+    "title": "Paramètres d'accessibilité",
+    "description": "Les modifications s'appliquent immédiatement et sont enregistrées dans ce navigateur.",
+    "close": "Fermer",
+    "reset": "Rétablir les paramètres par défaut",
+    "textSize": {
+      "decrease": "Réduire le texte",
+      "increase": "Agrandir le texte"
+    },
+    "options": {
+      "textSize": "Taille du texte",
+      "highContrast": "Contraste élevé",
+      "underlineLinks": "Liens soulignés",
+      "reduceMotion": "Réduire les animations",
+      "dyslexiaFont": "Police adaptée à la dyslexie",
+      "grayscale": "Niveaux de gris"
     }
   },
   "navigationSideBar": {
@@ -3314,7 +3457,9 @@
           "feedbackRangeMax": "À (%)",
           "feedbackRangeMessage": "Message",
           "feedbackRangeAdd": "Ajouter une plage",
-          "feedbackRangeReset": "Rétablir les plages par défaut"
+          "feedbackRangeReset": "Rétablir les plages par défaut",
+          "questionOrderRandom": "Afficher les questions dans un ordre aléatoire",
+          "answerOptionOrderRandom": "Mélanger les options de réponse"
         },
         "tooltip": {
           "switch": "Si cette option est activée, l'apprenant dispose d'un nombre limité de tentatives de quiz.",
@@ -3323,7 +3468,10 @@
           "quizCooldownInHours": "Durée du verrouillage du quiz une fois que toutes les tentatives ont été utilisées.",
           "timeLimitMinutes": "Facultatif. Si elle est définie, les apprenants démarrent le quiz explicitement et leurs réponses sont envoyées automatiquement à la fin du temps imparti. Laissez vide pour ne pas limiter le temps.",
           "feedbackMode": "Détermine ce que voient les apprenants après l'envoi : le score et les messages, le score seul ou rien.",
-          "feedbackRanges": "Plages de score ordonnées affichées aux apprenants. Elles doivent couvrir 0-100 % sans trou ni chevauchement."
+          "feedbackRanges": "Plages de score ordonnées affichées aux apprenants. Elles doivent couvrir 0-100 % sans trou ni chevauchement.",
+          "questionOrderRandom": "Chaque tentative affiche les questions dans un nouvel ordre aléatoire. L'ordre reste le même après un rechargement et dans l'affichage du résultat.",
+          "answerOptionOrderRandom": "Chaque tentative affiche les options des questions à choix et vrai/faux dans un nouvel ordre aléatoire.",
+          "answerFeedback": "Les apprenants le voient une fois leur réponse notée, si le quiz affiche le score et les messages."
         },
         "validation": {
           "optionTextRequired": "Le texte de l'option est requis",
@@ -3359,7 +3507,8 @@
           "feedbackRangeBoundsReversed": "Le début d'une plage ne peut pas être supérieur à sa fin.",
           "feedbackRangesMustStartAtZero": "Les plages doivent commencer à 0 %.",
           "feedbackRangesMustEndAtHundred": "Les plages doivent se terminer à 100 %.",
-          "feedbackRangesGapOrOverlap": "Les plages doivent couvrir 0-100 % sans trou ni chevauchement."
+          "feedbackRangesGapOrOverlap": "Les plages doivent couvrir 0-100 % sans trou ni chevauchement.",
+          "optionFeedbackMaxLength": "Le commentaire peut contenir au maximum {{max}} caractères"
         },
         "toast": {
           "lessonDisplayOrderUpdatedSuccessfully": "L'ordre d'affichage des leçons a été mis à jour avec succès",
@@ -3435,7 +3584,10 @@
           "customTTSReference": "Référence TTS personnalisée",
           "includeFiles_one": "Joignez jusqu'à 1 fichier inférieur à {{maxSize}} à utiliser comme contexte dans les leçons.",
           "includeFiles_other": "Joignez jusqu'à {{ count }} fichiers inférieurs à {{maxSize}} à utiliser comme contexte dans les leçons.",
-          "matchingScoring": "Notation"
+          "matchingScoring": "Notation",
+          "answerFeedback": "Commentaire sur la réponse",
+          "correctFeedback": "Quand la réponse est correcte",
+          "incorrectFeedback": "Quand la réponse est incorrecte"
         },
         "placeholder": {
           "title": "Donnez le titre de la leçon...",
@@ -3452,7 +3604,8 @@
           "taskDescription": "Décrivez la tâche que le participant doit accomplir...",
           "passThreshold": "par exemple, 70 %",
           "customTTSReference": "Entrez l'ID de référence TTS personnalisé...",
-          "aiMentorTypes": "Mentor"
+          "aiMentorTypes": "Mentor",
+          "optionFeedback": "Affiché quand un apprenant choisit cette réponse"
         },
         "aiJudge": {
           "cardTitle": "Conditions de réalisation",
@@ -3830,7 +3983,8 @@
           "taskDescriptionTooltip": "Décrivez brièvement ce que le participant doit accomplir pendant la conversation avec l'AI Mentor.",
           "matchingScoringAllOrNothing": "Toutes les paires doivent être correctes",
           "matchingScoringPartial": "Points pour chaque paire correcte",
-          "requiresReview": "Notée par le correcteur"
+          "requiresReview": "Notée par le correcteur",
+          "optionFeedback": "Commentaire sur cette réponse"
         }
       }
     },
@@ -6862,6 +7016,7 @@
       "distinctTaskLabel": "{{label}} · {{number}}",
       "readingSources": "Lecture de vos sources…",
       "creatingVisual": "Création d’un visuel…",
+      "creatingPodcast": "Création d’un podcast…",
       "updatingCourse": "Mise à jour de votre cours…",
       "waiting": "Votre réponse est nécessaire",
       "failed": "Certaines tâches nécessitent votre attention",

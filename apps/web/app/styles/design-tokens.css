@@ -220,13 +220,15 @@
   --mds-button-height-compact: 36px; /* size sm */
   --mds-menu-height-big: 46px;
   --mds-menu-height-small: 42px; /* menu items */
-  --mds-text-button-size: 12px; /* sm and default buttons: Gothic 600, uppercase, +10% */
-  --mds-text-button-lg-size: 14px; /* lg buttons */
-  --mds-text-button-sm-size: 12px; /* navigation labels and tags */
+  --mds-text-button-size: 0.75rem; /* sm and default buttons: Gothic 600, uppercase, +10% */
+  --mds-text-button-lg-size: 0.875rem; /* lg buttons */
+  --mds-text-button-sm-size: 0.75rem; /* navigation labels and tags */
 
   /* ---------- Typography ----------
      Default values = Mobile. Sizes grow in the media queries below.
-     Line height and letter-spacing are the same in all views. */
+     Line height and letter-spacing are the same in all views.
+     Sizes are rem (px / 16), not px: the text size accessibility setting scales them with the
+     root font size. */
   --mds-text-h1-font: var(--mds-font-display);
   --mds-text-h1-weight: 600;
   --mds-text-h1-line: 1.5;
@@ -265,15 +267,15 @@
   --mds-text-label-transform: uppercase; /* Kicker / Detail / Accent / Button */
 
   /* Mobile (< 768 px) */
-  --mds-text-h1-size: 36px;
-  --mds-text-h2-size: 28px;
-  --mds-text-h3-size: 22px;
-  --mds-text-h4-size: 20px;
-  --mds-text-h5-size: 18px;
-  --mds-text-body-lg-size: 18px;
-  --mds-text-body-size: 16px;
-  --mds-text-body-sm-size: 14px;
-  --mds-text-label-size: 14px;
+  --mds-text-h1-size: 2.25rem;
+  --mds-text-h2-size: 1.75rem;
+  --mds-text-h3-size: 1.375rem;
+  --mds-text-h4-size: 1.25rem;
+  --mds-text-h5-size: 1.125rem;
+  --mds-text-body-lg-size: 1.125rem;
+  --mds-text-body-size: 1rem;
+  --mds-text-body-sm-size: 0.875rem;
+  --mds-text-label-size: 0.875rem;
 
   /* Column grid (Stretch): Figma, 2026-10-07. Mobile (< 768 px) */
   --mds-grid-columns: 6;
@@ -283,13 +285,13 @@
 /* Tablet (≥ 768 px) */
 @media (min-width: 768px) {
   :root {
-    --mds-text-h1-size: 48px;
-    --mds-text-h2-size: 32px;
-    --mds-text-h3-size: 24px;
-    --mds-text-h4-size: 22px;
-    --mds-text-h5-size: 20px;
-    --mds-text-body-lg-size: 18px;
-    --mds-text-label-size: 14px;
+    --mds-text-h1-size: 3rem;
+    --mds-text-h2-size: 2rem;
+    --mds-text-h3-size: 1.5rem;
+    --mds-text-h4-size: 1.375rem;
+    --mds-text-h5-size: 1.25rem;
+    --mds-text-body-lg-size: 1.125rem;
+    --mds-text-label-size: 0.875rem;
     --mds-grid-columns: 8;
     --mds-grid-gutter: var(--mds-space-16);
     --mds-grid-margin: var(--mds-space-48);
@@ -299,13 +301,13 @@
 /* Laptop (≥ 1280 px) */
 @media (min-width: 1280px) {
   :root {
-    --mds-text-h1-size: 60px;
-    --mds-text-h2-size: 36px;
-    --mds-text-h3-size: 28px;
-    --mds-text-h4-size: 24px;
-    --mds-text-h5-size: 22px;
-    --mds-text-body-lg-size: 20px;
-    --mds-text-label-size: 16px;
+    --mds-text-h1-size: 3.75rem;
+    --mds-text-h2-size: 2.25rem;
+    --mds-text-h3-size: 1.75rem;
+    --mds-text-h4-size: 1.5rem;
+    --mds-text-h5-size: 1.375rem;
+    --mds-text-body-lg-size: 1.25rem;
+    --mds-text-label-size: 1rem;
     --mds-grid-columns: 12;
     --mds-grid-gutter: var(--mds-space-24);
     --mds-grid-margin: var(--mds-space-48);
@@ -317,11 +319,11 @@
 /* Full HD (≥ 1920 px): values from Figma */
 @media (min-width: 1920px) {
   :root {
-    --mds-text-h1-size: 72px;
-    --mds-text-h2-size: 40px;
-    --mds-text-h3-size: 32px;
-    --mds-text-h4-size: 28px;
-    --mds-text-h5-size: 24px;
+    --mds-text-h1-size: 4.5rem;
+    --mds-text-h2-size: 2.5rem;
+    --mds-text-h3-size: 2rem;
+    --mds-text-h4-size: 1.75rem;
+    --mds-text-h5-size: 1.5rem;
     --mds-grid-columns: 14;
     --mds-grid-gutter: var(--mds-space-24);
     --mds-grid-margin: var(--mds-space-120);

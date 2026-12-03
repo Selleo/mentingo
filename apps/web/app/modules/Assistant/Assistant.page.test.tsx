@@ -59,6 +59,9 @@ vi.mock("~/api/api-client", () => ({
   ApiClient: {
     api: {
       assistantControllerGetAvailability: vi.fn(),
+      aiPersonReferencesControllerListPersonReferences: vi.fn(),
+      aiPersonReferencesControllerSearchPersonReferences: vi.fn(),
+      aiPersonReferencesControllerBindPersonReference: vi.fn(),
       assistantControllerListThreads: vi.fn(),
       assistantControllerGetThread: vi.fn(),
       assistantControllerListMessages: vi.fn(),
@@ -135,6 +138,9 @@ beforeEach(() => {
   useAuthStore.setState({ isLoggedIn: true });
   queryClient.setQueryData(["currentUser"], { data: actor.user });
   vi.resetAllMocks();
+  vi.mocked(ApiClient.api.aiPersonReferencesControllerListPersonReferences).mockResolvedValue(
+    response([]),
+  );
   vi.mocked(ApiClient.api.assistantControllerGetAvailability).mockResolvedValue(
     response({ available: true, reason: null }),
   );
@@ -157,6 +163,42 @@ function selectionKey() {
 }
 
 describe("AssistantPage", () => {
+  it("adopts a first-message selection into the new assistant thread and sends only the chosen reference", async () => {
+    vi.mocked(ApiClient.api.aiPersonReferencesControllerSearchPersonReferences).mockResolvedValue(
+      response([
+        { id: "one", displayName: "Marta Testowa", description: "one@example.test" },
+        { id: "two", displayName: "Marta Testowa", description: "two@example.test" },
+      ]),
+    );
+    vi.mocked(ApiClient.api.aiPersonReferencesControllerBindPersonReference).mockResolvedValue(
+      response({ ref: "@person_42", displayName: "Marta Testowa" }),
+    );
+    vi.mocked(ApiClient.api.assistantControllerSendMessage).mockImplementation(
+      async (_thread, body) => response(sent(body.clientMessageId, body.text)),
+    );
+    renderPage("/assistant");
+    const input = await screen.findByTestId(ASSISTANT_HANDLES.COMPOSER);
+    await screen.findByText("Type @ to select a person");
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "Show progress for @Marta" } });
+    expect(screen.getByTestId(ASSISTANT_HANDLES.SEND)).toBeDisabled();
+    fireEvent.click(await screen.findByRole("option", { name: /two@example.test/ }));
+    await waitFor(() => expect(input).toHaveValue("Show progress for @Marta Testowa "));
+    fireEvent.click(screen.getByTestId(ASSISTANT_HANDLES.SEND));
+    const selected = vi.mocked(ApiClient.api.aiPersonReferencesControllerBindPersonReference).mock
+      .calls[0][0];
+    expect(selected.userId).toBe("two");
+    await waitFor(() =>
+      expect(ApiClient.api.assistantControllerSendMessage).toHaveBeenCalledWith(
+        thread.id,
+        expect.objectContaining({
+          text: "Show progress for @person_42",
+          personScopeId: selected.scopeId,
+        }),
+      ),
+    );
+  });
+
   it("validates and resumes the saved conversation without opening history or mounting a blank composer", async () => {
     window.sessionStorage.setItem(selectionKey(), thread.id);
     const validation = deferred();

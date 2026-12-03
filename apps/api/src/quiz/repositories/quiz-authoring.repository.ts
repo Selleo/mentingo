@@ -52,6 +52,7 @@ import type {
   MatchingPairRow,
   OpenTextSettingsRow,
   PromptImageRow,
+  QuestionImageResourceRow,
   QuizAuthoringFeedbackRange,
   QuizAuthoringQuestion,
   QuizAuthoringScaleOption,
@@ -102,6 +103,14 @@ export class QuizAuthoringRepository {
         title: this.localizationService.getFieldByLanguage(assessmentQuestions.title, language),
         description: this.localizationService.getFieldByLanguage(
           assessmentQuestions.description,
+          language,
+        ),
+        correctFeedback: this.localizationService.getFieldByLanguage(
+          assessmentQuestions.correctFeedback,
+          language,
+        ),
+        incorrectFeedback: this.localizationService.getFieldByLanguage(
+          assessmentQuestions.incorrectFeedback,
           language,
         ),
       })
@@ -350,7 +359,11 @@ export class QuizAuthoringRepository {
     if (!questionIds.length) return [];
 
     return db
-      .select({ questionId: resourceEntity.entityId, reference: resources.reference })
+      .select({
+        questionId: resourceEntity.entityId,
+        resourceId: resources.id,
+        reference: resources.reference,
+      })
       .from(resourceEntity)
       .innerJoin(resources, eq(resources.id, resourceEntity.resourceId))
       .where(
@@ -362,6 +375,25 @@ export class QuizAuthoringRepository {
         ),
       );
   }
+
+  async findQuestionImageResources(
+    resourceIds: UUIDType[],
+    db: DatabasePg = this.db,
+  ): Promise<QuestionImageResourceRow[]> {
+    if (!resourceIds.length) return [];
+
+    return db
+      .select({
+        id: resources.id,
+        reference: resources.reference,
+        contentType: resources.contentType,
+        uploadedBy: resources.uploadedBy,
+        archived: resources.archived,
+      })
+      .from(resources)
+      .where(inArray(resources.id, resourceIds));
+  }
+
   withTransaction<T>(work: (trx: DatabasePg) => Promise<T>, db: DatabasePg = this.db): Promise<T> {
     return db.transaction(work);
   }
@@ -469,6 +501,14 @@ export class QuizAuthoringRepository {
         title: buildJsonbField(language, sanitizeQuizQuestionTitle(question.title)),
         description:
           question.description == null ? null : buildJsonbField(language, question.description),
+        correctFeedback:
+          question.correctFeedback == null
+            ? null
+            : buildJsonbField(language, question.correctFeedback),
+        incorrectFeedback:
+          question.incorrectFeedback == null
+            ? null
+            : buildJsonbField(language, question.incorrectFeedback),
       })),
     );
   }
@@ -542,8 +582,31 @@ export class QuizAuthoringRepository {
                 true,
                 true,
               ),
+        correctFeedback: this.buildLocalizedFeedbackUpdate(
+          assessmentQuestions.correctFeedback,
+          language,
+          question.correctFeedback,
+        ),
+        incorrectFeedback: this.buildLocalizedFeedbackUpdate(
+          assessmentQuestions.incorrectFeedback,
+          language,
+          question.incorrectFeedback,
+        ),
       })
       .where(eq(assessmentQuestions.id, question.id));
+  }
+
+  private buildLocalizedFeedbackUpdate(
+    column:
+      | typeof assessmentQuestions.correctFeedback
+      | typeof assessmentQuestions.incorrectFeedback,
+    language: SupportedLanguages,
+    feedback: string | null | undefined,
+  ) {
+    if (feedback === undefined) return undefined;
+    if (feedback === null) return deleteJsonbField(column, language);
+
+    return setJsonbField(column, language, feedback, true, true);
   }
 
   async deleteChoiceOptions(questionIds: UUIDType[], ids: UUIDType[], trx: DatabasePg) {

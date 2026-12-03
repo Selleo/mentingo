@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { useLogoutUser } from "~/api/mutations";
 import { cn } from "~/lib/utils";
+import { AccessibilitySettingsSheetItem } from "~/modules/Accessibility/AccessibilitySettingsSheetItem";
 
 import { NavigationIcon } from "./NavigationIcon";
 import { NavigationMenuItem } from "./NavigationMenuItem";
@@ -24,8 +25,8 @@ interface MobileNavigationFooterItemsProps {
 const ACCOUNT_SECTION_KEY = "Account";
 
 /**
- * The drawer's "Account" section on phones (help, provider information, settings and logout),
- * collapsible like the other sidebar sections. From md up these items live in the top bar.
+ * The drawer's "Account" section on phones (help, accessibility, provider information, settings
+ * and logout), collapsible like the other sidebar sections. From md up these items live in the top bar.
  */
 export const MobileNavigationFooterItems = ({
   setIsMobileNavOpen,
@@ -81,6 +82,8 @@ export const MobileNavigationFooterItems = ({
           <span>{t("helpdesk.title")}</span>
         </button>
       </li>
+
+      <AccessibilitySettingsSheetItem className={itemClassName} />
 
       <NavigationMenuItem
         className={itemClassName}

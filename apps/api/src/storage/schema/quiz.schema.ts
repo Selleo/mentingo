@@ -4,6 +4,7 @@ import {
   ASSESSMENT_ATTEMPT_RESULTS,
   ASSESSMENT_ATTEMPT_SUBMISSION_STATUSES,
   ASSESSMENT_FEEDBACK_MODES,
+  ASSESSMENT_ORDER_MODES,
   ASSESSMENT_SCORING_MODES,
   ASSESSMENT_TEXT_COMPARISON_MODES,
   QUIZ_REVIEW_GRADING_METHODS,
@@ -13,6 +14,7 @@ import {
   type AssessmentAttemptResult,
   type AssessmentAttemptSubmissionStatus,
   type AssessmentFeedbackMode,
+  type AssessmentOrderMode,
   type AssessmentTextComparisonMode,
   type AssessmentGradingMode,
   type AssessmentQuestionType,
@@ -78,6 +80,14 @@ export const assessments = pgTable(
       .$type<AssessmentFeedbackMode>()
       .notNull()
       .default(ASSESSMENT_FEEDBACK_MODES.FULL),
+    questionOrderMode: text("question_order_mode")
+      .$type<AssessmentOrderMode>()
+      .notNull()
+      .default(ASSESSMENT_ORDER_MODES.AUTHOR_ORDER),
+    answerOptionOrderMode: text("answer_option_order_mode")
+      .$type<AssessmentOrderMode>()
+      .notNull()
+      .default(ASSESSMENT_ORDER_MODES.AUTHOR_ORDER),
     baseLanguage,
     availableLocales,
     ...timestamps,
@@ -118,6 +128,8 @@ export const assessmentQuestions = pgTable(
     prompt: jsonb("prompt").$type<LocalizedText>().notNull().default({}),
     title: jsonb("title").$type<LocalizedText>(),
     description: jsonb("description").$type<LocalizedText>(),
+    correctFeedback: jsonb("correct_feedback").$type<LocalizedText>(),
+    incorrectFeedback: jsonb("incorrect_feedback").$type<LocalizedText>(),
     ...timestamps,
     tenantId,
   },
@@ -142,6 +154,7 @@ export const assessmentQuestionChoiceOptions = pgTable(
     displayOrder: integer("display_order").notNull(),
     isCorrect: boolean("is_correct").notNull(),
     label: text("label").notNull(),
+    feedback: text("feedback"),
     ...timestamps,
     tenantId,
   },

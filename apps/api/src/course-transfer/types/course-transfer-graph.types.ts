@@ -207,6 +207,8 @@ export type QuestionSelect = {
   description: LocalizedText | null;
   prompt: LocalizedText;
   solutionExplanation: LocalizedText | null;
+  correctFeedback: LocalizedText | null;
+  incorrectFeedback: LocalizedText | null;
   displayOrder: number;
   photoS3Key: string | null;
   gradingMode: AssessmentGradingMode;
@@ -219,23 +221,30 @@ export type QuestionSelect = {
 
 export type QuestionInsert = Omit<QuestionSelect, "id" | "createdAt" | "updatedAt" | "tenantId">;
 
-export type QuestionJsonbInsert = Omit<
-  QuestionInsert,
-  "prompt" | "title" | "description" | "solutionExplanation"
-> & {
+type QuestionLocalizedField =
+  | "prompt"
+  | "title"
+  | "description"
+  | "solutionExplanation"
+  | "correctFeedback"
+  | "incorrectFeedback";
+
+export type QuestionJsonbInsert = Omit<QuestionInsert, QuestionLocalizedField> & {
   prompt: SQL<unknown>;
   title: SQL<unknown>;
   description?: SQL<unknown> | null;
   solutionExplanation?: SQL<unknown> | null;
+  correctFeedback?: SQL<unknown> | null;
+  incorrectFeedback?: SQL<unknown> | null;
 };
 
-export type QuestionJsonbUpdate = Partial<
-  Omit<QuestionInsert, "prompt" | "title" | "description" | "solutionExplanation">
-> & {
+export type QuestionJsonbUpdate = Partial<Omit<QuestionInsert, QuestionLocalizedField>> & {
   prompt?: SQL<unknown>;
   title?: SQL<unknown>;
   description?: SQL<unknown> | null;
   solutionExplanation?: SQL<unknown> | null;
+  correctFeedback?: SQL<unknown> | null;
+  incorrectFeedback?: SQL<unknown> | null;
 };
 
 export type QuestionAnswerOptionSelect = {
@@ -246,6 +255,7 @@ export type QuestionAnswerOptionSelect = {
   isCorrect: boolean;
   displayOrder: number;
   scaleAnswer: number | null;
+  feedback: string | null;
   createdAt: string;
   updatedAt: string;
   tenantId: UUIDType;
@@ -309,6 +319,8 @@ export type AssessmentUpsertValues = Pick<
   | "attemptCooldown"
   | "timeLimitMinutes"
   | "feedbackMode"
+  | "questionOrderMode"
+  | "answerOptionOrderMode"
   | "baseLanguage"
   | "availableLocales"
 >;

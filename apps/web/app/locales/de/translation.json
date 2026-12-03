@@ -1,4 +1,123 @@
 {
+  "aiPerson": {
+    "referenceUnavailable": "Diese Person ist in dieser Unterhaltung nicht verfügbar. Wähle mit @ eine verfügbare Person aus.",
+    "choose": "Person auswählen oder @ zum Senden entfernen",
+    "change": "{{name}} ändern",
+    "hint": "Mit @ eine Person auswählen",
+    "search": "Personen",
+    "query": "Namen zum Suchen eingeben",
+    "empty": "Keine passenden Personen",
+    "loading": "Suche läuft…",
+    "failed": "Auswahl konnte nicht geladen werden. Erneut versuchen.",
+    "remove": "{{name}} entfernen",
+    "unavailable": "Person"
+  },
+  "aiChatGuidance": {
+    "label": "Hinweise zum KI-Chat",
+    "message": "Wir empfehlen, Antworten auf ihre Richtigkeit zu prüfen und keine sensiblen Informationen einzugeben."
+  },
+  "creator": {
+    "previewChanged": "Der Entwurf hat sich geändert. Prüfen Sie die aktuelle Vorschau.",
+    "sessionConflict": "Der Entwurf hat sich geändert. Prüfen Sie die aktuelle Vorschau.",
+    "workflowChanged": "Der Entwurf hat sich geändert. Prüfen Sie die aktuelle Vorschau.",
+    "templateChanged": "Der Entwurf hat sich geändert. Prüfen Sie die aktuelle Vorschau.",
+    "invalidSelection": "Benötigte Elemente einschließen oder die zugehörigen Änderungen überspringen.",
+    "missingDependency": "Benötigte Elemente einschließen oder die zugehörigen Änderungen überspringen.",
+    "invalidWorkflow": "Einen benannten Workflow mit Auslöser und gültig verbundenen Schritten einschließen.",
+    "oneWorkflowRequired": "Einen benannten Workflow mit Auslöser und gültig verbundenen Schritten einschließen.",
+    "invalidTemplate": "Die Vorlage prüfen und mit einer E-Mail-Aktion verbinden.",
+    "unusedTemplate": "Die Vorlage prüfen und mit einer E-Mail-Aktion verbinden.",
+    "templateUnavailable": "Die Vorlage prüfen und mit einer E-Mail-Aktion verbinden.",
+    "applicationConflict": "Dieser Entwurf wurde bereits übernommen. Öffnen Sie die gespeicherte Konfiguration.",
+    "sharedTemplateApprovalRequired": "Bestätigen Sie die gemeinsamen Vorlagen in der Vorschau.",
+    "sessionNotFound": "Diese Sitzung ist nicht verfügbar."
+  },
+  "liveCreator": {
+    "replyNeeded": "Die KI wartet auf deine Antwort",
+    "noReadinessImpact": "Die Einsatzbereitschaft der aktuellen Mitarbeitenden bleibt unverändert.",
+    "blockedHeading": "Vor dem Anwenden korrigieren",
+    "revise": "Im Chat überarbeiten",
+    "fixBrief": "Korrigiere den Entwurf anhand dieser Hinweise:",
+    "selectedCount": "{{selected}} von {{total}} ausgewählt",
+    "dependencySkipped": "Erfordert eine übersprungene Änderung.",
+    "changes": "Änderungen",
+    "changesSaved": "Änderungen gespeichert",
+    "handoffHistory": "Bisheriges Gespräch mit dem KI-Assistenten",
+    "mail": {
+      "open": "E-Mail öffnen",
+      "back": "Zurück zum Workflow",
+      "body": "E-Mail-Inhalt",
+      "noSubject": "Noch kein Betreff",
+      "empty": "Die E-Mail enthält noch keinen Text.",
+      "incomplete": "Dieser Entwurf enthält einen unvollständigen E-Mail-Block."
+    },
+    "workspace": {
+      "competencies": "Kompetenzassistent",
+      "automations": "Automatisierungsassistent",
+      "competenciesWelcome": "Was soll dein Team können?",
+      "automationsWelcome": "Was möchtest du automatisieren?",
+      "competenciesHint": "Beschreibe eine Rolle, eine Fähigkeit oder eine Änderung am Kompetenzkatalog.",
+      "automationsHint": "Beschreibe den Auslöser, die Bedingungen und die gewünschte Aktion.",
+      "competenciesExample": "Erstelle ein Kompetenzprofil für eine neue Teamleitung…",
+      "automationsExample": "Wenn einem Lernenden ein Kurs mit Frist zugewiesen wird…",
+      "description": "Erarbeite mit KI einen privaten Entwurf und prüfe vor der Übernahme seine Auswirkungen.",
+      "takeControl": "Steuerung übernehmen",
+      "openChat": "Gespräch öffnen",
+      "turnFailed": "Die Generierung wurde unterbrochen. Dein Entwurf ist verfügbar. Wiederhole die Anfrage oder beschreibe eine Änderung.",
+      "sourcesFailed": "Anhänge konnten nicht geladen werden."
+    },
+    "entry": {
+      "handoff": {
+        "courses": "Kurseditor öffnen",
+        "competencies": "Kompetenzeditor öffnen",
+        "automations": "Automatisierungseditor öffnen",
+        "history": "Mit diesem Gespräch fortfahren",
+        "attach": "Datei im Editor hinzufügen"
+      },
+      "edit": "Mit KI bearbeiten",
+      "error": "Der Entwurf konnte nicht geöffnet werden. Bitte erneut versuchen."
+    },
+    "templateScope": "Geltungsbereich der Vorlage",
+    "templateCopy": "Eine Kopie für diese Automatisierung verwenden",
+    "templateShared": "Gemeinsam genutzte Vorlage bearbeiten",
+    "draftSaving": "Privater Entwurf wird gespeichert…",
+    "draftSaveFailed": "Letzte Änderung konnte nicht gespeichert werden",
+    "draftTotal": "Im Entwurf insgesamt: {{count}}",
+    "applyGuidance": "Prüfe den Entwurf und seine Auswirkungen. Übernimm anschließend die ausgewählten Änderungen.",
+    "reconnect": "Verbindung unterbrochen. Der zuletzt empfangene Entwurf wird angezeigt.",
+    "confirmShared": "Änderungen an {{name}} für diese Automatisierungen übernehmen: {{automations}}",
+    "field": "Feld",
+    "before": "Aktuell",
+    "after": "Vorgeschlagen",
+    "deletionImpact": "Nachweise: {{evidence}} · Verlauf: {{history}} · Anhänge: {{attachments}} · Erfolge: {{achievements}}",
+    "open": "KI-Assistent öffnen",
+    "prompt": "Änderung beschreiben…",
+    "generate": "Generieren",
+    "writing": "KI schreibt…",
+    "preview": "Auswirkungen prüfen",
+    "apply": "Auswahl übernehmen",
+    "fileHint": "PDF, DOCX, XLSX, TXT, MD · 8 MB",
+    "mapping": "Spaltenzuordnung beschreiben",
+    "conversation": "Unterhaltung",
+    "you": "Du",
+    "review": "Änderungen prüfen",
+    "failed": "Anfrage fehlgeschlagen. Entwurf prüfen und erneut versuchen.",
+    "unsupported": "Diese Aktion ist im Konfigurationsentwurf nicht verfügbar.",
+    "changedPeople": "Betroffene Personen",
+    "gainedReadiness": "Bereitschaft gewonnen",
+    "lostReadiness": "Bereitschaft verloren",
+    "confirmDeletion": "Löschen von {{name}} bestätigen",
+    "confirmVerifier": "{{name}} als Prüfer bestätigen",
+    "kind": {
+      "category": "Kategorie",
+      "competency": "Kompetenz",
+      "profile": "Stellenprofil",
+      "settings": "Einstellungen",
+      "automation": "Automatisierung",
+      "step": "Schritt",
+      "emailTemplate": "E-Mail-Vorlage"
+    }
+  },
   "courseRepetition": {
     "lessonProgress": "Wiederholung: {{completed}} von {{total}} Lektionen",
     "repeat": "Kurs wiederholen",
@@ -120,6 +239,11 @@
     }
   },
   "aiConversations": {
+    "handoff": {
+      "courses": "Kurseditor geöffnet. Weitere Nachrichten werden in der Editorsitzung gespeichert.",
+      "competencies": "Kompetenzeditor geöffnet. Weitere Nachrichten werden in der Editorsitzung gespeichert.",
+      "automations": "Automatisierungseditor geöffnet. Weitere Nachrichten werden in der Editorsitzung gespeichert."
+    },
     "integration": "Integration",
     "integrationId": "Integrations-ID",
     "externalParticipant": "Externer Teilnehmer",
@@ -1089,6 +1213,25 @@
   "studentChapterCardView": {
     "other": {
       "chapterProgress": "Kapitelfortschritt:"
+    }
+  },
+  "accessibilitySettings": {
+    "navigationLabel": "Barrierefreiheit",
+    "title": "Einstellungen zur Barrierefreiheit",
+    "description": "Änderungen gelten sofort und werden in diesem Browser gespeichert.",
+    "close": "Schließen",
+    "reset": "Standard wiederherstellen",
+    "textSize": {
+      "decrease": "Text verkleinern",
+      "increase": "Text vergrößern"
+    },
+    "options": {
+      "textSize": "Textgröße",
+      "highContrast": "Hoher Kontrast",
+      "underlineLinks": "Unterstrichene Links",
+      "reduceMotion": "Bewegung reduzieren",
+      "dyslexiaFont": "Legasthenie-freundliche Schrift",
+      "grayscale": "Graustufen"
     }
   },
   "navigationSideBar": {
@@ -3320,7 +3463,9 @@
           "feedbackRangeMax": "Bis (%)",
           "feedbackRangeMessage": "Nachricht",
           "feedbackRangeAdd": "Bereich hinzufügen",
-          "feedbackRangeReset": "Standardbereiche wiederherstellen"
+          "feedbackRangeReset": "Standardbereiche wiederherstellen",
+          "questionOrderRandom": "Fragen in zufälliger Reihenfolge anzeigen",
+          "answerOptionOrderRandom": "Antwortoptionen mischen"
         },
         "tooltip": {
           "switch": "Wenn diese Option aktiviert ist, hat der Schüler eine begrenzte Anzahl von Quizversuchen.",
@@ -3329,7 +3474,10 @@
           "quizCooldownInHours": "Dauer der Quizsperre nach Ausschöpfung aller Versuche.",
           "timeLimitMinutes": "Optional. Wenn festgelegt, starten Lernende das Quiz ausdrücklich und ihre Antworten werden nach Ablauf der Zeit automatisch abgegeben. Leer lassen für kein Zeitlimit.",
           "feedbackMode": "Legt fest, was Lernende nach dem Absenden sehen: Ergebnis und Nachrichten, nur das Ergebnis oder nichts.",
-          "feedbackRanges": "Geordnete Ergebnisbereiche, die Lernenden angezeigt werden. Bereiche müssen 0-100% lückenlos und ohne Überschneidung abdecken."
+          "feedbackRanges": "Geordnete Ergebnisbereiche, die Lernenden angezeigt werden. Bereiche müssen 0-100% lückenlos und ohne Überschneidung abdecken.",
+          "questionOrderRandom": "Jeder Versuch zeigt die Fragen in einer neuen zufälligen Reihenfolge. Beim Neuladen und in der Ergebnisansicht bleibt die Reihenfolge gleich.",
+          "answerOptionOrderRandom": "Jeder Versuch zeigt die Optionen von Auswahl- und Richtig/Falsch-Fragen in einer neuen zufälligen Reihenfolge.",
+          "answerFeedback": "Lernende sehen dies, nachdem ihre Antwort bewertet wurde, wenn das Quiz Punktzahl und Nachrichten anzeigt."
         },
         "validation": {
           "optionTextRequired": "Optionstext ist erforderlich",
@@ -3365,7 +3513,8 @@
           "feedbackRangeBoundsReversed": "Der Beginn eines Bereichs darf nicht größer als sein Ende sein.",
           "feedbackRangesMustStartAtZero": "Bereiche müssen bei 0% beginnen.",
           "feedbackRangesMustEndAtHundred": "Bereiche müssen bei 100% enden.",
-          "feedbackRangesGapOrOverlap": "Bereiche müssen 0-100% lückenlos und ohne Überschneidung abdecken."
+          "feedbackRangesGapOrOverlap": "Bereiche müssen 0-100% lückenlos und ohne Überschneidung abdecken.",
+          "optionFeedbackMaxLength": "Das Feedback darf höchstens {{max}} Zeichen haben"
         },
         "toast": {
           "lessonDisplayOrderUpdatedSuccessfully": "Die Anzeigereihenfolge der Lektionen wurde erfolgreich aktualisiert",
@@ -3441,7 +3590,10 @@
           "customTTSReference": "Benutzerdefinierte TTS-Referenz",
           "includeFiles_one": "Hängen Sie bis zu 1 Datei mit weniger als {{maxSize}} an, um sie als Kontext im Unterricht zu verwenden",
           "includeFiles_other": "Hängen Sie bis zu {{ count }} Dateien mit weniger als {{maxSize}} an, um sie als Kontext in Lektionen zu verwenden",
-          "matchingScoring": "Bewertung"
+          "matchingScoring": "Bewertung",
+          "answerFeedback": "Feedback zur Antwort",
+          "correctFeedback": "Wenn die Antwort richtig ist",
+          "incorrectFeedback": "Wenn die Antwort falsch ist"
         },
         "placeholder": {
           "title": "Unterrichtstitel angeben...",
@@ -3458,7 +3610,8 @@
           "taskDescription": "Beschreiben Sie die Aufgabe, die der Teilnehmer erledigen muss ...",
           "passThreshold": "z. B. 70 %",
           "customTTSReference": "Geben Sie die benutzerdefinierte TTS-Referenz-ID ein...",
-          "aiMentorTypes": "Mentor"
+          "aiMentorTypes": "Mentor",
+          "optionFeedback": "Wird angezeigt, wenn Lernende diese Antwort wählen"
         },
         "aiMentorConfiguration": {
           "cardTitle": "Verhalten des KI-Mentors",
@@ -4068,7 +4221,8 @@
           "taskDescriptionTooltip": "Beschreiben Sie kurz, was der Teilnehmer während des Gesprächs mit dem KI-Mentor tun soll.",
           "matchingScoringAllOrNothing": "Alle Paare müssen richtig sein",
           "matchingScoringPartial": "Punkte für jedes richtige Paar",
-          "requiresReview": "Vom Prüfer bewertet"
+          "requiresReview": "Vom Prüfer bewertet",
+          "optionFeedback": "Feedback zu dieser Antwort"
         }
       }
     },
@@ -7127,6 +7281,7 @@
       "distinctTaskLabel": "{{label}} · {{number}}",
       "readingSources": "Quellen werden gelesen…",
       "creatingVisual": "Grafik wird erstellt…",
+      "creatingPodcast": "Podcast wird erstellt…",
       "updatingCourse": "Kurs wird aktualisiert …",
       "waiting": "Deine Eingabe wird benötigt",
       "failed": "Einige Aufgaben benötigen Aufmerksamkeit",

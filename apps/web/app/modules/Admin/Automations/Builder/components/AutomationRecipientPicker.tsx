@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useAutomationRecipientOptions } from "~/api/queries/useAutomationRecipientOptions";
 import { Button } from "~/components/ui/button";
 import { useDebounce } from "~/hooks/useDebounce";
+import { usePersonSelection } from "~/modules/AiPeople/personContext";
 
 import { AutomationSearchSelect } from "./AutomationSearchSelect";
 
@@ -29,6 +30,11 @@ export function AutomationRecipientPicker({
   onChange,
 }: AutomationRecipientPickerProps) {
   const { t } = useTranslation();
+  const people = usePersonSelection();
+  const reference = type === "user" && value.startsWith("@person_");
+  const boundName = reference
+    ? people?.people.find((person) => person.ref === value)?.displayName
+    : undefined;
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebounce(search);
@@ -41,16 +47,17 @@ export function AutomationRecipientPicker({
   const { data: selectedData, isPending: isLoadingSelection } = useAutomationRecipientOptions({
     type,
     id: value,
-    enabled: Boolean(value),
+    enabled: Boolean(value) && !reference,
   });
   const options = data?.data ?? [];
   const selected = selectedData?.data.find((option) => option.id === value);
   const selectedMissingFromPage = value && !options.some((option) => option.id === value);
-  const selectionPlaceholder = isLoadingSelection
-    ? t("automationBuilder.recipients.loading")
-    : t("automationBuilder.recipients.unavailable");
+  const selectionPlaceholder =
+    !reference && isLoadingSelection
+      ? t("automationBuilder.recipients.loading")
+      : t("automationBuilder.recipients.unavailable");
   const displayedOptions = selectedMissingFromPage
-    ? [selected ?? { id: value, label: selectionPlaceholder }, ...options]
+    ? [selected ?? { id: value, label: boundName ?? selectionPlaceholder }, ...options]
     : options;
   const label = t(selectionLabelKeys[type]);
   const hasNextPage = Boolean(data && page * data.pagination.perPage < data.pagination.totalItems);

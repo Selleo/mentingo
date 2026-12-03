@@ -9,6 +9,7 @@ import type {
 export type McpSearchContext = {
   resource: string;
   searchOnly: boolean;
+  excludePeople?: boolean;
   studentOnly?: boolean;
   includeLearnerLessons?: boolean;
 };

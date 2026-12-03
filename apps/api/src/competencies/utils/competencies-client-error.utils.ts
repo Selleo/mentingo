@@ -15,7 +15,7 @@ export function translateCompetenciesClientError(error: unknown) {
   if (!(error instanceof CompetenciesApiError))
     return new BadGatewayException("competencies.serviceError");
 
-  return match(error.status)
+  const translated = match(error.status)
     .with(HttpStatus.BAD_REQUEST, () => new BadRequestException("competencies.invalidRequest"))
     .with(
       HttpStatus.PAYLOAD_TOO_LARGE,
@@ -29,4 +29,15 @@ export function translateCompetenciesClientError(error: unknown) {
       () => new ForbiddenException("competencies.unavailable"),
     )
     .otherwise(() => new BadGatewayException("competencies.serviceError"));
+  if (error.operationId || error.reason) {
+    const details = {
+      message: translated.message,
+      ...(error.operationId && { operationId: error.operationId }),
+      ...(error.reason && { reason: error.reason }),
+    };
+    if (error.status === HttpStatus.BAD_REQUEST) return new BadRequestException(details);
+    if (error.status === HttpStatus.CONFLICT) return new ConflictException(details);
+    if (error.status === HttpStatus.NOT_FOUND) return new NotFoundException(details);
+  }
+  return translated;
 }

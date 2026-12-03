@@ -8,6 +8,8 @@ import { cn } from "~/lib/utils";
 
 import { COURSE_AUTHORING_HANDLES } from "../../../e2e/data/curriculum/handles";
 
+import { useRegisterCreatorDrawer } from "./authoringSessionVisibility";
+
 import type {
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
@@ -24,6 +26,7 @@ type CourseAuthoringDrawerProps = {
   background?: ReactNode;
   headerAction?: ReactNode;
   keepMounted?: boolean;
+  animateClose?: boolean;
   contentRef?: RefObject<HTMLDivElement>;
 };
 
@@ -50,10 +53,22 @@ export const CourseAuthoringDrawer = ({
   background,
   headerAction,
   keepMounted = false,
+  animateClose = false,
   contentRef,
 }: CourseAuthoringDrawerProps) => {
+  useRegisterCreatorDrawer(open);
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => {
+    if (!animateClose) return;
+    if (open) {
+      setLeaving(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setLeaving(false), 250);
+    return () => window.clearTimeout(timer);
+  }, [animateClose, open]);
   const [drawerHeight, setDrawerHeight] = useState<number | null>(null);
   const resizeCleanupRef = useRef<(() => void) | null>(null);
   const internalDrawerRef = useRef<HTMLDivElement>(null);
@@ -146,10 +161,10 @@ export const CourseAuthoringDrawer = ({
   return (
     <Drawer open={open} modal={open} onOpenChange={onOpenChange} shouldScaleBackground={false}>
       {background}
-      {(open || keepMounted) && (
+      {(open || keepMounted || leaving) && (
         <DrawerContent
           ref={drawerRef}
-          forceMount={keepMounted || undefined}
+          forceMount={keepMounted || leaving || undefined}
           renderOverlay={open}
           data-testid={COURSE_AUTHORING_HANDLES.DRAWER}
           overlayClassName="z-[49] bg-[rgba(0,0,0,0.3)]"
@@ -158,7 +173,10 @@ export const CourseAuthoringDrawer = ({
           style={!expanded && drawerHeight !== null ? { height: `${drawerHeight}px` } : undefined}
           className={cn(
             "scrollbar-hide overflow-visible rounded-t-2xl border-neutral-200 bg-white p-0 shadow-2xl [&>div:first-child]:hidden",
-            !open && "pointer-events-none invisible",
+            !open &&
+              (leaving
+                ? "pointer-events-none motion-safe:animate-out motion-safe:slide-out-to-bottom-full motion-safe:duration-200"
+                : "pointer-events-none invisible"),
             expanded ? "h-[90dvh]" : "h-[min(32rem,82dvh)]",
           )}
           aria-hidden={!open}
@@ -221,7 +239,7 @@ export const CourseAuthoringDrawer = ({
           </div>
           <div
             data-vaul-no-drag
-            className={cn("min-h-0 flex-1 overflow-hidden", !open && "hidden")}
+            className={cn("min-h-0 flex-1 overflow-hidden", !open && !leaving && "hidden")}
           >
             <div className="h-full min-w-0">{children}</div>
           </div>

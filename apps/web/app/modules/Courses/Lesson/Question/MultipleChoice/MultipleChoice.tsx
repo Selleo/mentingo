@@ -18,6 +18,8 @@ export const MultipleChoice = ({ question, isCompleted = false }: MultipleChoice
       title={question.title}
       questionType="multipleChoice"
       questionNumber={question.displayOrder}
+      questionId={question.id}
+      answerFeedback={question.answerFeedback}
     >
       <MultipleChoiceOptionList
         options={question.options ?? []}

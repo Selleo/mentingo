@@ -112,6 +112,23 @@ afterEach(() => {
 });
 
 describe("Assistant private cache isolation", () => {
+  it("keeps a private thread lookup alive while the verified cookie actor first hydrates the UI store", async () => {
+    useCurrentUserStore.setState({ currentUser: undefined });
+    queryClient.setQueryData(["currentUser"], { data: userA });
+    const lookup = deferred();
+    vi.mocked(ApiClient.api.assistantControllerListThreads).mockReturnValue(lookup.promise);
+    render(
+      <Wrapper>
+        <HistoryAndTranscript />
+      </Wrapper>,
+    );
+    await waitFor(() => expect(ApiClient.api.assistantControllerListThreads).toHaveBeenCalled());
+    await act(async () => {
+      useCurrentUserStore.setState({ currentUser: userA });
+      lookup.resolve(response(page([{ id: "a", title: "Verified thread" }])));
+    });
+    expect(await screen.findByText("Verified thread")).toBeVisible();
+  });
   it("accepts a fresh server cookie session when the persisted login flag is false", async () => {
     authService.logout();
     queryClient.clear();

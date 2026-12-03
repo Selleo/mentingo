@@ -35,6 +35,26 @@ const message: AssistantMessage = {
 };
 
 describe("AssistantMessageView", () => {
+  it.each(["@person_12", "`@person_12`"])(
+    "renders %s as a mention without interpreting the directory label as Markdown",
+    (token) => {
+      renderView(
+        <AssistantMessageView
+          message={{
+            ...message,
+            text: "**Ask** " + token,
+            mentions: [{ ref: "@person_12", displayName: "[Example](https://example.test)" }],
+          }}
+        />,
+      );
+      expect(screen.getByText("@[Example](https://example.test)")).toHaveAttribute(
+        "data-person-mention",
+      );
+      expect(screen.queryByRole("link")).toBeNull();
+      expect(screen.getByText("Ask").tagName).toBe("STRONG");
+    },
+  );
+
   it("only makes evidence-backed links clickable", () => {
     renderView(<AssistantMessageView message={message} />);
     expect(screen.getAllByRole("link")).toHaveLength(1);

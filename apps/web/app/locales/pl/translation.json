@@ -1,4 +1,123 @@
 {
+  "aiPerson": {
+    "referenceUnavailable": "Ta osoba jest niedostępna w tej rozmowie. Wpisz @, aby wybrać dostępną osobę.",
+    "choose": "Wybierz osobę lub usuń @, aby wysłać",
+    "change": "Zmień osobę {{name}}",
+    "hint": "Wpisz @, aby wskazać osobę",
+    "search": "Osoby",
+    "query": "Wpisz imię lub nazwisko",
+    "empty": "Brak pasujących osób",
+    "loading": "Wyszukiwanie…",
+    "failed": "Nie udało się wczytać wyboru. Spróbuj ponownie.",
+    "remove": "Usuń {{name}}",
+    "unavailable": "Osoba"
+  },
+  "aiChatGuidance": {
+    "label": "Wskazówki dotyczące czatu AI",
+    "message": "Zalecamy sprawdzanie poprawności odpowiedzi i unikanie podawania informacji wrażliwych."
+  },
+  "creator": {
+    "previewChanged": "Szkic się zmienił. Sprawdź bieżący podgląd przed zapisem.",
+    "sessionConflict": "Szkic się zmienił. Sprawdź bieżący podgląd przed zapisem.",
+    "workflowChanged": "Szkic się zmienił. Sprawdź bieżący podgląd przed zapisem.",
+    "templateChanged": "Szkic się zmienił. Sprawdź bieżący podgląd przed zapisem.",
+    "invalidSelection": "Uwzględnij elementy wymagane przez zmianę albo pomiń powiązane zmiany.",
+    "missingDependency": "Uwzględnij elementy wymagane przez zmianę albo pomiń powiązane zmiany.",
+    "invalidWorkflow": "Wybierz jedno workflow z nazwą, wyzwalaczem i poprawnie połączonymi krokami.",
+    "oneWorkflowRequired": "Wybierz jedno workflow z nazwą, wyzwalaczem i poprawnie połączonymi krokami.",
+    "invalidTemplate": "Sprawdź szablon i połącz go z akcją wysyłki wiadomości.",
+    "unusedTemplate": "Sprawdź szablon i połącz go z akcją wysyłki wiadomości.",
+    "templateUnavailable": "Sprawdź szablon i połącz go z akcją wysyłki wiadomości.",
+    "applicationConflict": "Ten szkic został już zastosowany. Otwórz zapisaną konfigurację.",
+    "sharedTemplateApprovalRequired": "Potwierdź współdzielone szablony wymienione w podglądzie.",
+    "sessionNotFound": "Ta sesja kreatora jest niedostępna."
+  },
+  "liveCreator": {
+    "replyNeeded": "AI czeka na Twoją odpowiedź",
+    "noReadinessImpact": "Gotowość obecnych pracowników pozostanie bez zmian.",
+    "blockedHeading": "Przed zapisem potrzebne są poprawki",
+    "revise": "Popraw w rozmowie",
+    "fixBrief": "Popraw szkic, uwzględniając poniższe uwagi:",
+    "selectedCount": "Wybrano {{selected}} z {{total}}",
+    "dependencySkipped": "Wymaga pominiętej zmiany.",
+    "changes": "Zmiany",
+    "changesSaved": "Zmiany zapisane",
+    "handoffHistory": "Wcześniejsza rozmowa z asystentem AI",
+    "mail": {
+      "open": "Otwórz wiadomość",
+      "back": "Wróć do automatyzacji",
+      "body": "Treść wiadomości",
+      "noSubject": "Brak tematu",
+      "empty": "Wiadomość nie ma jeszcze treści.",
+      "incomplete": "Szkic zawiera niekompletny blok wiadomości."
+    },
+    "workspace": {
+      "competencies": "Kreator kompetencji",
+      "automations": "Kreator automatyzacji",
+      "competenciesWelcome": "Co powinien umieć Twój zespół?",
+      "automationsWelcome": "Co chcesz zautomatyzować?",
+      "competenciesHint": "Opisz rolę, umiejętność lub zmianę w katalogu kompetencji.",
+      "automationsHint": "Opisz zdarzenie wyzwalające, warunki i działanie do wykonania.",
+      "competenciesExample": "Utwórz profil kompetencji dla nowego lidera zespołu…",
+      "automationsExample": "Gdy uczestnik otrzyma kurs z terminem ukończenia…",
+      "description": "Pracuj z AI nad prywatnym szkicem i sprawdź wpływ zmian przed ich zastosowaniem.",
+      "takeControl": "Przejmij kontrolę",
+      "openChat": "Otwórz rozmowę z kreatorem",
+      "turnFailed": "Generowanie zostało przerwane. Szkic jest dostępny. Ponów polecenie lub opisz zmianę.",
+      "sourcesFailed": "Nie udało się wczytać załączników."
+    },
+    "entry": {
+      "handoff": {
+        "courses": "Otwórz kreator kursów",
+        "competencies": "Otwórz kreator kompetencji",
+        "automations": "Otwórz kreator automatyzacji",
+        "history": "Kontynuuj z historią tej rozmowy",
+        "attach": "Dodaj plik w kreatorze"
+      },
+      "edit": "Edytuj z AI",
+      "error": "Nie udało się otworzyć szkicu. Spróbuj ponownie."
+    },
+    "templateScope": "Zakres zmian szablonu",
+    "templateCopy": "Użyj kopii w tej automatyzacji",
+    "templateShared": "Edytuj wspólny szablon",
+    "draftSaving": "Zapisywanie prywatnego szkicu…",
+    "draftSaveFailed": "Nie udało się zapisać ostatniej zmiany",
+    "draftTotal": "Łącznie w szkicu: {{count}}",
+    "applyGuidance": "Sprawdź szkic i zobacz, jaki wpływ będą miały zmiany. Następnie zastosuj wybrane zmiany.",
+    "reconnect": "Połączenie przerwane. Wyświetlamy ostatnio odebrany szkic.",
+    "confirmShared": "Zastosuj zmiany w {{name}} w automatyzacjach: {{automations}}",
+    "field": "Pole",
+    "before": "Obecnie",
+    "after": "Propozycja",
+    "deletionImpact": "Dowody: {{evidence}} · Historia: {{history}} · Załączniki: {{attachments}} · Osiągnięcia: {{achievements}}",
+    "open": "Otwórz kreator AI",
+    "prompt": "Opisz zmianę…",
+    "generate": "Generuj",
+    "writing": "AI pisze…",
+    "preview": "Sprawdź wpływ",
+    "apply": "Zastosuj wybrane zmiany",
+    "fileHint": "PDF, DOCX, XLSX, TXT, MD · 8 MB",
+    "mapping": "Opisz, jak przypisać te kolumny",
+    "conversation": "Rozmowa",
+    "you": "Ty",
+    "review": "Przejrzyj zmiany",
+    "failed": "Nie udało się wykonać żądania. Sprawdź szkic i spróbuj ponownie.",
+    "unsupported": "Ta czynność jest niedostępna w szkicu konfiguracji.",
+    "changedPeople": "Osoby objęte zmianą",
+    "gainedReadiness": "Uzyskana gotowość",
+    "lostReadiness": "Utracona gotowość",
+    "confirmDeletion": "Potwierdź usunięcie {{name}}",
+    "confirmVerifier": "Potwierdź osobę weryfikującą: {{name}}",
+    "kind": {
+      "category": "Kategoria",
+      "competency": "Kompetencja",
+      "profile": "Profil stanowiska",
+      "settings": "Ustawienia",
+      "automation": "Automatyzacja",
+      "step": "Krok",
+      "emailTemplate": "Szablon wiadomości"
+    }
+  },
   "courseRepetition": {
     "lessonProgress": "Powtarzanie: {{completed}} z {{total}} lekcji",
     "repeat": "Powtórz kurs",
@@ -120,6 +239,11 @@
     }
   },
   "aiConversations": {
+    "handoff": {
+      "courses": "Autor rozmowy przeszedł do kreatora kursów. Dalsza wymiana wiadomości jest zapisywana w sesji kreatora.",
+      "competencies": "Autor rozmowy przeszedł do kreatora kompetencji. Dalsza wymiana wiadomości jest zapisywana w sesji kreatora.",
+      "automations": "Autor rozmowy przeszedł do kreatora automatyzacji. Dalsza wymiana wiadomości jest zapisywana w sesji kreatora."
+    },
     "integration": "Integracja",
     "integrationId": "Identyfikator integracji",
     "externalParticipant": "Uczestnik zewnętrzny",
@@ -1092,6 +1216,25 @@
   "studentChapterCardView": {
     "other": {
       "chapterProgress": "Postęp rozdziału:"
+    }
+  },
+  "accessibilitySettings": {
+    "navigationLabel": "Dostępność",
+    "title": "Ustawienia dostępności",
+    "description": "Zmiany działają od razu i zapisują się w tej przeglądarce.",
+    "close": "Zamknij",
+    "reset": "Przywróć domyślne",
+    "textSize": {
+      "decrease": "Zmniejsz tekst",
+      "increase": "Powiększ tekst"
+    },
+    "options": {
+      "textSize": "Rozmiar tekstu",
+      "highContrast": "Wysoki kontrast",
+      "underlineLinks": "Podkreślone linki",
+      "reduceMotion": "Ograniczenie animacji",
+      "dyslexiaFont": "Czcionka dla osób z dysleksją",
+      "grayscale": "Skala szarości"
     }
   },
   "navigationSideBar": {
@@ -3573,7 +3716,9 @@
           "feedbackRangeMax": "Do (%)",
           "feedbackRangeMessage": "Komunikat",
           "feedbackRangeAdd": "Dodaj zakres",
-          "feedbackRangeReset": "Przywróć domyślne zakresy"
+          "feedbackRangeReset": "Przywróć domyślne zakresy",
+          "questionOrderRandom": "Wyświetlaj pytania w losowej kolejności",
+          "answerOptionOrderRandom": "Losuj kolejność odpowiedzi"
         },
         "tooltip": {
           "switch": "Jeśli włączone, student ma ograniczoną liczbę podejść do quizu.",
@@ -3582,7 +3727,10 @@
           "quizCooldownInHours": "Czas trwania blokady quizu po wykorzystaniu wszystkich prób.",
           "timeLimitMinutes": "Opcjonalne. Po ustawieniu kursant rozpoczyna quiz samodzielnie, a jego odpowiedzi są wysyłane automatycznie po upływie czasu. Pozostaw puste, aby nie ograniczać czasu.",
           "feedbackMode": "Określa, co uczestnik widzi po przesłaniu: wynik i komunikaty, tylko wynik albo nic.",
-          "feedbackRanges": "Uporządkowane przedziały wyniku pokazywane uczestnikom. Przedziały muszą pokrywać 0-100% bez luk i nakładania się."
+          "feedbackRanges": "Uporządkowane przedziały wyniku pokazywane uczestnikom. Przedziały muszą pokrywać 0-100% bez luk i nakładania się.",
+          "questionOrderRandom": "Każde podejście wyświetla pytania w nowej, losowej kolejności. Po odświeżeniu strony i w podglądzie wyniku kolejność się nie zmienia.",
+          "answerOptionOrderRandom": "Każde podejście wyświetla odpowiedzi w pytaniach jednokrotnego i wielokrotnego wyboru oraz prawda/fałsz w nowej, losowej kolejności.",
+          "answerFeedback": "Uczestnik zobaczy ją po ocenieniu odpowiedzi, jeśli quiz pokazuje wynik i komunikaty."
         },
         "validation": {
           "optionTextRequired": "Tekst opcji jest wymagany",
@@ -3620,7 +3768,8 @@
           "feedbackRangeBoundsReversed": "Początek zakresu nie może być większy niż jego koniec.",
           "feedbackRangesMustStartAtZero": "Zakresy muszą zaczynać się od 0%.",
           "feedbackRangesMustEndAtHundred": "Zakresy muszą kończyć się na 100%.",
-          "feedbackRangesGapOrOverlap": "Zakresy muszą pokrywać 0-100% bez luk i nakładania się."
+          "feedbackRangesGapOrOverlap": "Zakresy muszą pokrywać 0-100% bez luk i nakładania się.",
+          "optionFeedbackMaxLength": "Informacja zwrotna może mieć najwyżej {{max}} znaków"
         },
         "toast": {
           "lessonDisplayOrderUpdatedSuccessfully": "Kolejność wyświetlania lekcji została pomyślnie zaktualizowana",
@@ -3698,7 +3847,10 @@
           "includeFiles_few": "Dołącz maksymalnie {{ count }} pliki, poniżej {{maxSize}}, które będą używane jako kontekst w lekcjach",
           "includeFiles_many": "Dołącz maksymalnie {{ count }} plików, poniżej {{maxSize}}, które będą używane jako kontekst w lekcjach",
           "includeFiles_other": "Dołącz maksymalnie {{ count }} plików, poniżej {{maxSize}}, które będą używane jako kontekst w lekcjach",
-          "matchingScoring": "Punktacja"
+          "matchingScoring": "Punktacja",
+          "answerFeedback": "Informacja zwrotna do odpowiedzi",
+          "correctFeedback": "Gdy odpowiedź jest poprawna",
+          "incorrectFeedback": "Gdy odpowiedź jest niepoprawna"
         },
         "placeholder": {
           "title": "Podaj tytuł lekcji...",
@@ -3715,7 +3867,8 @@
           "taskDescription": "Opisz zadanie, które uczestnik ma zrealizować w trakcie tej lekcji.",
           "aiMentorTypes": "Mentor",
           "customTTSReference": "Wpisz niestandardowy identyfikator TTS...",
-          "passThreshold": "np. 70%"
+          "passThreshold": "np. 70%",
+          "optionFeedback": "Wyświetlana, gdy uczestnik wybierze tę odpowiedź"
         },
         "aiMentorConfiguration": {
           "cardTitle": "Zachowanie Mentora AI",
@@ -4327,7 +4480,8 @@
           "dragWord": "Przeciągnij słowo do zdania",
           "matchingScoringAllOrNothing": "Wszystkie pary muszą być poprawne",
           "matchingScoringPartial": "Punkty za każdą poprawną parę",
-          "requiresReview": "Oceniane przez recenzenta"
+          "requiresReview": "Oceniane przez recenzenta",
+          "optionFeedback": "Informacja zwrotna do tej odpowiedzi"
         }
       },
       "validation": {
@@ -7203,6 +7357,7 @@
       "distinctTaskLabel": "{{label}} · {{number}}",
       "readingSources": "Czytanie Twoich źródeł…",
       "creatingVisual": "Tworzenie grafiki…",
+      "creatingPodcast": "Tworzenie podcastu…",
       "updatingCourse": "Aktualizujemy Twój kurs…",
       "waiting": "Potrzebujemy Twojej odpowiedzi",
       "failed": "Niektóre zadania wymagają uwagi",

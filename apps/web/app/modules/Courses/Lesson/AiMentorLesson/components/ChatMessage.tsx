@@ -11,6 +11,7 @@ import { Icon } from "~/components/Icon";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
 import { UserAvatar } from "~/components/UserProfile/UserAvatar";
 import { cn } from "~/lib/utils";
+import { useMentionMarkdown } from "~/modules/AiPeople/useMentionMarkdown";
 import { variants } from "~/modules/Courses/Lesson/AiMentorLesson/components/variants";
 
 import type { UIMessage } from "@ai-sdk/react";
@@ -22,6 +23,7 @@ interface ChatMessageProps {
   id: string;
   role: "assistant" | "user" | "data" | "system";
   content?: string;
+  mentions?: { ref: string; displayName: string }[];
   contentNode?: ReactNode;
   parts?: UIMessage["parts"];
   user?: { name?: string; email?: string };
@@ -42,6 +44,7 @@ const ChatMessage = ({
   role,
   content,
   contentNode,
+  mentions,
   parts,
   user,
   name,
@@ -55,6 +58,7 @@ const ChatMessage = ({
   contentNodeOwnsSurface = false,
 }: ChatMessageProps) => {
   const { t } = useTranslation();
+  const mentionMarkdown = useMentionMarkdown(mentions);
   const { data: currentUser } = useCurrentUserSuspense();
 
   const isAssistant = role === "assistant";
@@ -137,7 +141,7 @@ const ChatMessage = ({
               <Markdown
                 components={variants}
                 remarkPlugins={[remarkGfm, [remarkMath, { singleDollarTextMath: false }]]}
-                rehypePlugins={[rehypeKatex]}
+                rehypePlugins={[mentionMarkdown, rehypeKatex]}
               >
                 {textContent}
               </Markdown>

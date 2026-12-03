@@ -67,6 +67,7 @@ import {
   integrationDeleteUserResponseSchema,
   integrationMessageResponseSchema,
   integrationTenantLifecycleResponseSchema,
+  integrationTenantUsageSummarySchema,
   integrationTenantsSchema,
   integrationTrainingResultsSchema,
   integrationTrainingResultsScopeSchema,
@@ -79,6 +80,7 @@ import {
   type IntegrationTrainingResult,
   type IntegrationTrainingResultsScope,
   type IntegrationTenant,
+  type IntegrationTenantUsageSummary,
   type SetUserGroupsBody,
   type UnenrollGroupsPayload,
 } from "src/integration/schemas/integration.schema";
@@ -346,7 +348,7 @@ export class IntegrationController {
   @ApiEndpointDocs({
     summary: "Create tenant via integration API",
     description:
-      "Creates a new tenant and invites its initial admin user. Optional accessEndsAt blocks the tenant from that moment, like an inactive status. Optional maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
+      "Creates a new tenant and invites its initial admin user. Optional accessEndsAt blocks the tenant from that moment, like an inactive status; optional accessEndedPageUrl is an http(s) page people are sent to once that has happened. Optional maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
     headers: [
       {
         ...API_HEADERS.X_TENANT_ID,
@@ -375,7 +377,7 @@ export class IntegrationController {
   @ApiEndpointDocs({
     summary: "Update tenant via integration API",
     description:
-      "Updates the target tenant's name, host, status, access end date, or user capacity. Send accessEndsAt or maxUsers as null to clear it. maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
+      "Updates the target tenant's name, host, status, access end date, access ended page, or user capacity. Send accessEndsAt, accessEndedPageUrl or maxUsers as null to clear it. accessEndedPageUrl is an http(s) page shown instead of the inactive notice once accessEndsAt has passed. maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
     headers: [
       {
         ...API_HEADERS.X_TENANT_ID,
@@ -401,6 +403,39 @@ export class IntegrationController {
       await this.integrationService.updateTenantForIntegration(
         tenantId,
         body,
+        currentUser,
+        keyTenant,
+      ),
+    );
+  }
+
+  @Get("tenants/:tenantId/usage-summary")
+  @RequirePermission(PERMISSIONS.INTEGRATION_API_USE)
+  @IntegrationTenantOptional()
+  @ApiEndpointDocs({
+    summary: "Get tenant usage summary",
+    description:
+      "Returns how many courses (not archived) and AI Mentor lessons the target tenant has. Works for tenants whose access has ended.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
+    headers: [
+      {
+        ...API_HEADERS.X_TENANT_ID,
+        required: false,
+        description: "Tenant ID is not required because the target tenant is in the path.",
+      },
+    ],
+  })
+  @Validate({
+    request: [{ type: "param", name: "tenantId", schema: UUIDSchema }],
+    response: baseResponse(integrationTenantUsageSummarySchema),
+  })
+  async getTenantUsageSummary(
+    @Param("tenantId") tenantId: UUIDType,
+    @CurrentUser() currentUser: CurrentUserType,
+    @IntegrationKeyTenant() keyTenant: IntegrationKeyTenantContext,
+  ): Promise<BaseResponse<IntegrationTenantUsageSummary>> {
+    return new BaseResponse(
+      await this.integrationService.getTenantUsageSummaryForIntegration(
+        tenantId,
         currentUser,
         keyTenant,
       ),

@@ -1,5 +1,7 @@
 import { MultiSelect } from "~/modules/Courses/Lesson/Question/MultipleChoice/MultiSelect";
 
+import { AnswerOptionFeedback } from "../AnswerOptionFeedback";
+
 import { getOptionConfig } from "./utils";
 
 import type { QuizQuestionOption } from "../types";
@@ -21,16 +23,18 @@ export const MultipleChoiceOptionList = ({
 }: MultipleChoiceQuestionListProps) => (
   <>
     {options.map((option) => (
-      <MultiSelect
-        key={option.id}
-        answer={option.optionText}
-        answerId={option.id}
-        questionId={questionId}
-        isCompleted={isCompleted}
-        isStudentAnswer={Boolean(option.isStudentAnswer)}
-        optionFieldId={withPicture ? "photoQuestionMultipleChoice" : "multiAnswerQuestions"}
-        {...getOptionConfig(option, isPreviewMode)}
-      />
+      <div key={option.id} className="flex flex-col gap-1">
+        <MultiSelect
+          answer={option.optionText}
+          answerId={option.id}
+          questionId={questionId}
+          isCompleted={isCompleted}
+          isStudentAnswer={Boolean(option.isStudentAnswer)}
+          optionFieldId={withPicture ? "photoQuestionMultipleChoice" : "multiAnswerQuestions"}
+          {...getOptionConfig(option, isPreviewMode)}
+        />
+        <AnswerOptionFeedback optionId={option.id} feedback={option.feedback} />
+      </div>
     ))}
   </>
 );

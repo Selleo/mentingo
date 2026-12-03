@@ -1,6 +1,6 @@
 import { Link } from "@remix-run/react";
 import { AI_THREAD_TYPES, ASSISTANT_MESSAGE_ROLES } from "@repo/shared";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, CornerDownRight } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -169,6 +169,15 @@ export function ConversationReader({
                           messageMaxWidthClass="max-w-[92%] sm:max-w-[78%]"
                           testId={AI_CONVERSATIONS_HANDLES.MESSAGE}
                         />
+                        {message.openedCreator && (
+                          <p className="ml-12 flex items-start gap-2 text-xs leading-5 text-muted-foreground">
+                            <CornerDownRight
+                              aria-hidden="true"
+                              className="mt-0.5 size-3.5 shrink-0"
+                            />
+                            {t(`aiConversations.handoff.${message.openedCreator}`)}
+                          </p>
+                        )}
                         {message.status && message.status !== "complete" && (
                           <p className="body-sm text-neutral-600">
                             {t(`aiConversations.messageStatuses.${message.status}`)}

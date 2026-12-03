@@ -29,7 +29,7 @@ mkdir -p /tmp/core-evals
 pnpm --filter=api exec node --import tsx test/evaluations/run.ts --mode offline --out /tmp/core-evals/grading.json
 ```
 
-`validate` checks the 54 underlying regression definitions and semantic registry. `offline` executes the 12 production grading cases, not all application cases or the 107 feature items.
+`validate` checks the 55 underlying regression definitions and semantic registry. `offline` executes the 12 production grading cases, not all application cases or the 114 feature items.
 
 Voice code is also tested normally. For example:
 
@@ -284,3 +284,35 @@ without resampling or new generation. Verify decoded WAV frames equal those PCM
 bytes, and record channels, width, rate, sample count, duration and both hashes.
 Independent blind listening observes that pinned audio; text-only structural
 judges assess those recorded observations and native outputs, not raw WAVs.
+
+### Assistant creator handoff
+
+Prepare the six multilingual cases with `pnpm eval:ai --mode prepare --feature assistant-creator-handoff`. For an application run, create a fresh owned Assistant thread for each case in the specified language. The native fixture provisioner selects the seeded administrator for author cases and the learner for the unauthorized Spanish case. Enable course generation and the competencies plugin in the disposable author tenant. Supply the authenticated cookies in the environment variables named in the fixture configuration. For a loopback API with host-based tenant routing, set `tenantOrigin` to its local development origin.
+
+Run `pnpm eval:ai --mode run --feature assistant-creator-handoff --allow-app-requests --app-config <fixture-config.json> --out <report.json>`. A successful persisted action check yields `needs_review` and exit code 2. Record the model and prompt versions separately and review routing intent and brief fidelity before treating a run as semantic acceptance. A deterministic tool-call provider can verify the handshake, permission checks and persistence.
+
+### Native competency and automation creator experiments
+
+Use a seeded local Core tenant connected to the Luma API and worker. Competencies also needs an entitled plugin. Supply a cookie for the synthetic actor via the environment variable named in the fixture. The command records the actual draft objects and event sequence after each instruction, then requests Core's native preview. Review the saved content against the instructions to assess model quality.
+
+```json
+{
+  "baseUrl": "http://127.0.0.1:28462/api",
+  "tenantOrigin": "https://tenant1.lms.localhost",
+  "disposableTenant": true,
+  "actorUserId": "<seeded actor UUID>",
+  "cookieEnv": "LOCAL_CREATOR_COOKIE",
+  "domain": "competencies",
+  "language": "en",
+  "instructions": [
+    "Create an Incident Handover competency with an Independent level and a Shift Supervisor job profile requiring it.",
+    "Keep the profile and competency. Refine the criterion to include naming the incident owner and the next update time."
+  ]
+}
+```
+
+```sh
+pnpm -C apps/api exec tsx test/evaluations/run-live-creators.ts --config /tmp/creator-fixture.json --out /tmp/creator-run.json
+```
+
+For Automations, set the domain to `automations`. Ask for an event, a matching condition and an email, then request a change to the subject alone. Compare the step and template IDs across turns. Supply `--apply` only for a disposable session intended for persistence. The runner retries the same application ID and checks that both calls return the same receipt. Operations requiring individual verifier, deletion or shared-template approval go through the editor. Outputs stay local and include synthetic content from the session.

@@ -26,6 +26,8 @@ export { getCourseAuthoringSourceError };
 type ComposerCourse = Pick<CourseContext, "language" | "chapters">;
 
 type Props = {
+  initialInstruction?: string;
+  sourceFocus?: boolean;
   course: ComposerCourse;
   disabled?: boolean;
   isSubmitting?: boolean;
@@ -136,6 +138,8 @@ export const buildAuthoringTargets = (
 
 /** Renders the text-first request entry and keeps optional controls out of the default path. */
 export const AuthoringBriefPanel = ({
+  initialInstruction,
+  sourceFocus,
   course,
   disabled,
   isSubmitting,
@@ -155,7 +159,7 @@ export const AuthoringBriefPanel = ({
   onStopGeneration,
 }: Props) => {
   const { t } = useTranslation();
-  const [instruction, setInstruction] = useState("");
+  const [instruction, setInstruction] = useState(initialInstruction ?? "");
   const [reasoningEffort, setReasoningEffort] =
     useState<AuthoringRequest["reasoningEffort"]>("medium");
   const [executionMode, setExecutionMode] = useState<CourseAuthoringExecutionMode>(
@@ -167,7 +171,7 @@ export const AuthoringBriefPanel = ({
   const [selectedTargetIds, setSelectedTargetIds] = useState<string[]>([]);
   const [selectedBlockIds, setSelectedBlockIds] = useState<string[]>([]);
   const [strictSourceMode, setStrictSourceMode] = useState(false);
-  const [toolsOpen, setToolsOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(sourceFocus ?? false);
   const [composerAttachments, setComposerAttachments] = useState<ComposerAttachment[]>([]);
   const [sourceUploadError, setSourceUploadError] = useState<string | null>(null);
   const [sourceSelectionError, setSourceSelectionError] = useState<string | null>(null);

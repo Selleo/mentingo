@@ -25,6 +25,8 @@ export const PhotoQuestionSingleChoice = ({
       title={question.title}
       questionType="singleChoice"
       questionNumber={question.displayOrder}
+      questionId={question.id}
+      answerFeedback={question.answerFeedback}
       data-testid="photo-question-single-choice"
     >
       {safePhotoUrl && (

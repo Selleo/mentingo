@@ -15,6 +15,16 @@ export function isTenantAccessActive(tenant: TenantAccessState, now = new Date()
   );
 }
 
+/** The page people are sent to once the tenant's access end date has passed, if one is set. */
+export function resolveAccessEndedPageUrl(
+  tenant: { accessEndsAt: string | null; accessEndedPageUrl: string | null },
+  now = new Date(),
+): string | null {
+  if (!hasTenantAccessEnded(tenant.accessEndsAt, now)) return null;
+
+  return tenant.accessEndedPageUrl;
+}
+
 export function tenantAccessActiveCondition() {
   return and(
     eq(tenants.status, TENANT_STATUSES.ACTIVE),

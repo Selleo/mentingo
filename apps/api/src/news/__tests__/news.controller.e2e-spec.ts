@@ -1,114 +1,140 @@
-import { NEWS_STATUS, SYSTEM_ROLE_SLUGS } from "@repo/shared";
-import { eq, isNull } from "drizzle-orm";
+import { NEWS_STATUS } from "@repo/shared";
+import { eq } from "drizzle-orm";
 import request from "supertest";
+import { match } from "ts-pattern";
 
 import { FileGuard } from "src/file/guards/file.guard";
-import { DEFAULT_GLOBAL_SETTINGS } from "src/settings/constants/settings.constants";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
-import { news, settings, users } from "src/storage/schema";
-import { settingsToJSONBuildObject } from "src/utils/settings-to-json-build-object";
+import { users } from "src/storage/schema";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
-import { createNewsFactory } from "../../../test/factory/news.factory";
-import { createSettingsFactory } from "../../../test/factory/settings.factory";
-import { createUserFactory } from "../../../test/factory/user.factory";
+import { NEWS_TABLES, PNG_FILE, createNewsHelpers } from "../../../test/helpers/news";
 import { cookieFor, truncateTables } from "../../../test/helpers/test-helpers";
 
+import {
+  NEWS_DETAIL_ACCESS_CASES,
+  NEWS_READERS,
+  READ_NEWS_STATES,
+  READ_OUTCOMES,
+  type NewsReader,
+  type ReadNewsState,
+} from "./news.controller.scenarios";
+
 import type { INestApplication } from "@nestjs/common";
-import type { DatabasePg } from "src/common";
+import type { DatabasePg, UUIDType } from "src/common";
 
 describe("NewsController (e2e)", () => {
   let app: INestApplication;
   let db: DatabasePg;
-  let baseDb: DatabasePg;
-  let userFactory: ReturnType<typeof createUserFactory>;
-  let newsFactory: ReturnType<typeof createNewsFactory>;
-  let settingsFactory: ReturnType<typeof createSettingsFactory>;
-
-  const password = "Password123!";
-
-  const createAdmin = () =>
-    userFactory
-      .withCredentials({ password })
-      .withAdminSettings(db)
-      .create({ role: SYSTEM_ROLE_SLUGS.ADMIN });
-
-  const createContentCreator = () =>
-    userFactory
-      .withCredentials({ password })
-      .withContentCreatorSettings(db)
-      .create({ role: SYSTEM_ROLE_SLUGS.CONTENT_CREATOR });
-
-  const createStudent = () =>
-    userFactory
-      .withCredentials({ password })
-      .withUserSettings(db)
-      .create({ role: SYSTEM_ROLE_SLUGS.STUDENT });
-
-  const seedGlobalSettings = async (overrides: Partial<typeof DEFAULT_GLOBAL_SETTINGS> = {}) => {
-    await settingsFactory.create();
-    await db
-      .update(settings)
-      .set({
-        settings: settingsToJSONBuildObject({
-          ...DEFAULT_GLOBAL_SETTINGS,
-          newsEnabled: true,
-          unregisteredUserNewsAccessibility: true,
-          ...overrides,
-        }),
-      })
-      .where(isNull(settings.userId));
-  };
+  let dbAdmin: DatabasePg;
+  let runInTenant: <T>(fn: () => Promise<T>) => Promise<T>;
+  let helpers: ReturnType<typeof createNewsHelpers>;
 
   beforeAll(async () => {
-    const testContext = await createE2ETest();
-    app = testContext.app;
+    const e2e = await createE2ETest({ useDbProxy: true });
+
+    app = e2e.app;
     db = app.get(DB);
-    baseDb = app.get(DB_ADMIN);
-    userFactory = createUserFactory(db);
-    newsFactory = createNewsFactory(db);
-    settingsFactory = createSettingsFactory(db);
+    dbAdmin = app.get(DB_ADMIN);
+    runInTenant = (fn) => e2e.runAsTenant(e2e.defaultTenantId, fn);
+    helpers = createNewsHelpers({ db, runInTenant });
   });
 
   beforeEach(async () => {
-    await seedGlobalSettings();
+    await truncateTables(dbAdmin, NEWS_TABLES);
+    await helpers.arrangeNewsSettings();
   });
 
   afterEach(async () => {
     jest.restoreAllMocks();
-    await truncateTables(baseDb, [
-      "news",
-      "search_documents",
-      "outbox_events",
-      "settings",
-      "credentials",
-      "user_onboarding",
-      "users",
-    ]);
+    await truncateTables(dbAdmin, NEWS_TABLES);
   });
 
   afterAll(async () => {
     await app.close();
   });
 
+  const arrangeNewsInState = (state: ReadNewsState, authorId: UUIDType) =>
+    match(state)
+      .with(READ_NEWS_STATES.PUBLIC_PUBLISHED, () => helpers.arrangeNews({ authorId }))
+      .with(READ_NEWS_STATES.PRIVATE_PUBLISHED, () =>
+        helpers.arrangeNews({ authorId, isPublic: false }),
+      )
+      .with(READ_NEWS_STATES.DRAFT, () =>
+        helpers.arrangeNews({ authorId, status: NEWS_STATUS.DRAFT }),
+      )
+      .with(READ_NEWS_STATES.ARCHIVED, () => helpers.arrangeNews({ authorId, archived: true }))
+      .exhaustive();
+
+  const arrangeReaderCookie = (reader: NewsReader) =>
+    match(reader)
+      .with(NEWS_READERS.VISITOR, () => Promise.resolve(undefined))
+      .with(NEWS_READERS.STUDENT, async () => cookieFor(await helpers.arrangeStudent(), app))
+      .exhaustive();
+
   describe("reading published news", () => {
+    it.each(NEWS_DETAIL_ACCESS_CASES)(
+      "$reader $outcome $state",
+      async ({ reader, state, outcome }) => {
+        const author = await helpers.arrangeContentCreator();
+        const item = await arrangeNewsInState(state, author.id);
+        const cookie = await arrangeReaderCookie(reader);
+
+        const pendingRequest = request(app.getHttpServer()).get(`/api/news/${item.id}?language=en`);
+        const response = await (cookie ? pendingRequest.set("Cookie", cookie) : pendingRequest);
+
+        match(outcome)
+          .with(READ_OUTCOMES.SHOWN, () => {
+            expect(response.status).toBe(200);
+            expect(response.body.data).toMatchObject({ id: item.id });
+          })
+          .with(READ_OUTCOMES.NOT_FOUND, () => {
+            expect(response.status).toBe(404);
+            expect(response.body.message).toBe("adminNewsView.toast.notFoundError");
+          })
+          .exhaustive();
+      },
+    );
+
+    it("denies reading and managing news when the news feature is disabled", async () => {
+      await truncateTables(dbAdmin, ["settings"]);
+      await helpers.arrangeNewsSettings({ newsEnabled: false });
+      const admin = await helpers.arrangeAdmin();
+      const cookie = await cookieFor(admin, app);
+
+      const list = await request(app.getHttpServer())
+        .get("/api/news?language=en")
+        .set("Cookie", cookie)
+        .expect(400);
+      const create = await request(app.getHttpServer())
+        .post("/api/news")
+        .set("Cookie", cookie)
+        .send({ language: "en" })
+        .expect(400);
+
+      expect(list.body.message).toBe("common.toast.noAccess");
+      expect(create.body.message).toBe("common.toast.noAccess");
+    });
+
     it("identifies a deleted author in news details and list", async () => {
-      const author = await userFactory.create();
-      const item = await newsFactory.create({ authorId: author.id });
+      const author = await helpers.arrangeContentCreator();
+      const item = await helpers.arrangeNews({ authorId: author.id });
 
       const activeResponse = await request(app.getHttpServer())
         .get(`/api/news/${item.id}?language=en`)
         .expect(200);
       expect(activeResponse.body.data.authorDeleted).toBe(false);
 
-      await db
-        .update(users)
-        .set({
-          firstName: "deleted user",
-          lastName: "deleted user",
-          deletedAt: new Date().toISOString(),
-        })
-        .where(eq(users.id, author.id));
+      await runInTenant(() =>
+        db
+          .update(users)
+          .set({
+            firstName: "deleted user",
+            lastName: "deleted user",
+            deletedAt: new Date().toISOString(),
+          })
+          .where(eq(users.id, author.id)),
+      );
 
       const detailResponse = await request(app.getHttpServer())
         .get(`/api/news/${item.id}?language=en`)
@@ -127,12 +153,12 @@ describe("NewsController (e2e)", () => {
     });
 
     it("returns only public, published, non-archived news in the requested language to a visitor", async () => {
-      const author = await userFactory.create();
-      const visible = await newsFactory.create({ authorId: author.id, title: "Visible news" });
-      await newsFactory.create({ authorId: author.id, title: "Private", isPublic: false });
-      await newsFactory.create({ authorId: author.id, title: "Draft", status: NEWS_STATUS.DRAFT });
-      await newsFactory.create({ authorId: author.id, title: "Archived", archived: true });
-      await newsFactory.create({
+      const author = await helpers.arrangeContentCreator();
+      const visible = await helpers.arrangeNews({ authorId: author.id, title: "Visible news" });
+      await helpers.arrangeNews({ authorId: author.id, title: "Private", isPublic: false });
+      await helpers.arrangeNews({ authorId: author.id, title: "Draft", status: NEWS_STATUS.DRAFT });
+      await helpers.arrangeNews({ authorId: author.id, title: "Archived", archived: true });
+      await helpers.arrangeNews({
         authorId: author.id,
         title: "Polish",
         baseLanguage: "pl",
@@ -146,10 +172,10 @@ describe("NewsController (e2e)", () => {
     });
 
     it("lets a student read public and private published news", async () => {
-      const student = await createStudent();
-      const author = await userFactory.create();
-      const publicNews = await newsFactory.create({ authorId: author.id });
-      const privateNews = await newsFactory.create({ authorId: author.id, isPublic: false });
+      const student = await helpers.arrangeStudent();
+      const author = await helpers.arrangeContentCreator();
+      const publicNews = await helpers.arrangeNews({ authorId: author.id });
+      const privateNews = await helpers.arrangeNews({ authorId: author.id, isPublic: false });
 
       const response = await request(app.getHttpServer())
         .get("/api/news?language=en")
@@ -162,7 +188,8 @@ describe("NewsController (e2e)", () => {
     });
 
     it("denies anonymous reading when unregistered access is disabled", async () => {
-      await seedGlobalSettings({ unregisteredUserNewsAccessibility: false });
+      await truncateTables(dbAdmin, ["settings"]);
+      await helpers.arrangeNewsSettings({ unregisteredUserNewsAccessibility: false });
 
       const response = await request(app.getHttpServer()).get("/api/news?language=en").expect(400);
 
@@ -170,8 +197,8 @@ describe("NewsController (e2e)", () => {
     });
 
     it("uses base-language fallback for managers but strictly filters visitor locales", async () => {
-      const admin = await createAdmin();
-      const item = await newsFactory.create({ authorId: admin.id, title: "English title" });
+      const admin = await helpers.arrangeAdmin();
+      const item = await helpers.arrangeNews({ authorId: admin.id, title: "English title" });
 
       const adminResponse = await request(app.getHttpServer())
         .get(`/api/news/${item.id}?language=pl`)
@@ -183,20 +210,20 @@ describe("NewsController (e2e)", () => {
     });
 
     it("returns adjacent published news and no neighbors for a draft", async () => {
-      const admin = await createAdmin();
-      const older = await newsFactory.create({
+      const admin = await helpers.arrangeAdmin();
+      const older = await helpers.arrangeNews({
         authorId: admin.id,
         publishedAt: "2025-01-01T00:00:00.000Z",
       });
-      const middle = await newsFactory.create({
+      const middle = await helpers.arrangeNews({
         authorId: admin.id,
         publishedAt: "2025-01-02T00:00:00.000Z",
       });
-      const newer = await newsFactory.create({
+      const newer = await helpers.arrangeNews({
         authorId: admin.id,
         publishedAt: "2025-01-03T00:00:00.000Z",
       });
-      const draft = await newsFactory.create({ authorId: admin.id, status: NEWS_STATUS.DRAFT });
+      const draft = await helpers.arrangeNews({ authorId: admin.id, status: NEWS_STATUS.DRAFT });
       const cookie = await cookieFor(admin, app);
 
       const publishedResponse = await request(app.getHttpServer())
@@ -216,10 +243,10 @@ describe("NewsController (e2e)", () => {
     });
 
     it("uses the first-page and subsequent-page pagination sizes", async () => {
-      const author = await userFactory.create();
+      const author = await helpers.arrangeContentCreator();
       await Promise.all(
         Array.from({ length: 17 }, (_, index) =>
-          newsFactory.create({ authorId: author.id, title: `News ${index}` }),
+          helpers.arrangeNews({ authorId: author.id, title: `News ${index}` }),
         ),
       );
 
@@ -243,7 +270,7 @@ describe("NewsController (e2e)", () => {
     it("requires authentication and a news management permission for drafts", async () => {
       await request(app.getHttpServer()).get("/api/news/drafts?language=en").expect(401);
 
-      const student = await createStudent();
+      const student = await helpers.arrangeStudent();
       await request(app.getHttpServer())
         .get("/api/news/drafts?language=en")
         .set("Cookie", await cookieFor(student, app))
@@ -251,15 +278,15 @@ describe("NewsController (e2e)", () => {
     });
 
     it("returns all drafts to an admin and only owned drafts to a content creator", async () => {
-      const admin = await createAdmin();
-      const owner = await createContentCreator();
-      const other = await createContentCreator();
-      const ownDraft = await newsFactory.create({ authorId: owner.id, status: NEWS_STATUS.DRAFT });
-      const otherDraft = await newsFactory.create({
+      const admin = await helpers.arrangeAdmin();
+      const owner = await helpers.arrangeContentCreator();
+      const other = await helpers.arrangeContentCreator();
+      const ownDraft = await helpers.arrangeNews({ authorId: owner.id, status: NEWS_STATUS.DRAFT });
+      const otherDraft = await helpers.arrangeNews({
         authorId: other.id,
         status: NEWS_STATUS.DRAFT,
       });
-      await newsFactory.create({ authorId: owner.id, status: NEWS_STATUS.PUBLISHED });
+      await helpers.arrangeNews({ authorId: owner.id, status: NEWS_STATUS.PUBLISHED });
 
       const adminResponse = await request(app.getHttpServer())
         .get("/api/news/drafts?language=en")
@@ -277,9 +304,9 @@ describe("NewsController (e2e)", () => {
     });
 
     it("allows an owner to open and update a draft and hides it from another creator", async () => {
-      const owner = await createContentCreator();
-      const other = await createContentCreator();
-      const item = await newsFactory.create({ authorId: owner.id, status: NEWS_STATUS.DRAFT });
+      const owner = await helpers.arrangeContentCreator();
+      const other = await helpers.arrangeContentCreator();
+      const item = await helpers.arrangeNews({ authorId: owner.id, status: NEWS_STATUS.DRAFT });
 
       await request(app.getHttpServer())
         .get(`/api/news/${item.id}?language=en`)
@@ -298,13 +325,8 @@ describe("NewsController (e2e)", () => {
   });
 
   describe("creating and updating news", () => {
-    const pngFile = Buffer.from(
-      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
-      "base64",
-    );
-
     it("creates a draft in the requested base language", async () => {
-      const creator = await createContentCreator();
+      const creator = await helpers.arrangeContentCreator();
 
       const response = await request(app.getHttpServer())
         .post("/api/news")
@@ -312,8 +334,7 @@ describe("NewsController (e2e)", () => {
         .send({ language: "pl" })
         .expect(201);
 
-      const [created] = await db.select().from(news);
-      expect(response.body.data.id).toBe(created.id);
+      const created = await helpers.findNews(response.body.data.id);
       expect(created).toMatchObject({
         authorId: creator.id,
         baseLanguage: "pl",
@@ -323,8 +344,8 @@ describe("NewsController (e2e)", () => {
     });
 
     it("updates multiple translations, publishes, normalizes content, and changes visibility", async () => {
-      const admin = await createAdmin();
-      const item = await newsFactory.create({ authorId: admin.id, status: NEWS_STATUS.DRAFT });
+      const admin = await helpers.arrangeAdmin();
+      const item = await helpers.arrangeNews({ authorId: admin.id, status: NEWS_STATUS.DRAFT });
 
       await request(app.getHttpServer())
         .patch(`/api/news/${item.id}`)
@@ -356,8 +377,8 @@ describe("NewsController (e2e)", () => {
     });
 
     it("rejects an empty update, duplicate translations, and publishing without every title", async () => {
-      const admin = await createAdmin();
-      const item = await newsFactory.create({ authorId: admin.id, status: NEWS_STATUS.DRAFT });
+      const admin = await helpers.arrangeAdmin();
+      const item = await helpers.arrangeNews({ authorId: admin.id, status: NEWS_STATUS.DRAFT });
       const cookie = await cookieFor(admin, app);
 
       const empty = await request(app.getHttpServer())
@@ -389,8 +410,8 @@ describe("NewsController (e2e)", () => {
     });
 
     it("rejects malformed cover field languages and ignores unrelated multipart files", async () => {
-      const admin = await createAdmin();
-      const item = await newsFactory.create({ authorId: admin.id });
+      const admin = await helpers.arrangeAdmin();
+      const item = await helpers.arrangeNews({ authorId: admin.id });
       const cookie = await cookieFor(admin, app);
       jest.spyOn(FileGuard, "getFileType").mockResolvedValue({ ext: "png", mime: "image/png" });
 
@@ -398,7 +419,7 @@ describe("NewsController (e2e)", () => {
         .patch(`/api/news/${item.id}`)
         .set("Cookie", cookie)
         .field("translations", "[]")
-        .attach("cover.invalid", pngFile, {
+        .attach("cover.invalid", PNG_FILE, {
           filename: "cover.png",
           contentType: "image/png",
         })
@@ -409,7 +430,7 @@ describe("NewsController (e2e)", () => {
         .set("Cookie", cookie)
         .field("translations", "[]")
         .field("isPublic", "false")
-        .attach("unrelated", pngFile, {
+        .attach("unrelated", PNG_FILE, {
           filename: "ignored.png",
           contentType: "image/png",
         })
@@ -419,8 +440,8 @@ describe("NewsController (e2e)", () => {
 
   describe("managing languages", () => {
     it("adds a language and rejects adding it twice", async () => {
-      const admin = await createAdmin();
-      const item = await newsFactory.create({ authorId: admin.id });
+      const admin = await helpers.arrangeAdmin();
+      const item = await helpers.arrangeNews({ authorId: admin.id });
       const cookie = await cookieFor(admin, app);
 
       await request(app.getHttpServer())
@@ -438,8 +459,8 @@ describe("NewsController (e2e)", () => {
     });
 
     it("removes a non-base language", async () => {
-      const admin = await createAdmin();
-      const item = await newsFactory.create({
+      const admin = await helpers.arrangeAdmin();
+      const item = await helpers.arrangeNews({
         authorId: admin.id,
         availableLocales: ["en", "pl"],
       });
@@ -453,9 +474,9 @@ describe("NewsController (e2e)", () => {
     });
 
     it("rejects removing the only language or the base language", async () => {
-      const admin = await createAdmin();
-      const onlyLanguage = await newsFactory.create({ authorId: admin.id });
-      const multilingual = await newsFactory.create({
+      const admin = await helpers.arrangeAdmin();
+      const onlyLanguage = await helpers.arrangeNews({ authorId: admin.id });
+      const multilingual = await helpers.arrangeNews({
         authorId: admin.id,
         availableLocales: ["en", "pl"],
       });
@@ -475,8 +496,8 @@ describe("NewsController (e2e)", () => {
     });
 
     it("rejects an unavailable language for operations that require it", async () => {
-      const admin = await createAdmin();
-      const item = await newsFactory.create({ authorId: admin.id });
+      const admin = await helpers.arrangeAdmin();
+      const item = await helpers.arrangeNews({ authorId: admin.id });
 
       const response = await request(app.getHttpServer())
         .post("/api/news/preview")
@@ -490,8 +511,8 @@ describe("NewsController (e2e)", () => {
 
   describe("deleting news", () => {
     it("soft-deletes manageable news and hides it from readers", async () => {
-      const creator = await createContentCreator();
-      const item = await newsFactory.create({ authorId: creator.id });
+      const creator = await helpers.arrangeContentCreator();
+      const item = await helpers.arrangeNews({ authorId: creator.id });
       const cookie = await cookieFor(creator, app);
 
       await request(app.getHttpServer())
@@ -500,14 +521,13 @@ describe("NewsController (e2e)", () => {
         .expect(200);
 
       await request(app.getHttpServer()).get(`/api/news/${item.id}?language=en`).expect(404);
-      const [deleted] = await db.select().from(news);
-      expect(deleted).toMatchObject({ archived: true, isPublic: false });
+      expect(await helpers.findNews(item.id)).toMatchObject({ archived: true, isPublic: false });
     });
 
     it("does not allow a creator to delete another author's news", async () => {
-      const owner = await createContentCreator();
-      const other = await createContentCreator();
-      const item = await newsFactory.create({ authorId: owner.id });
+      const owner = await helpers.arrangeContentCreator();
+      const other = await helpers.arrangeContentCreator();
+      const item = await helpers.arrangeNews({ authorId: owner.id });
 
       await request(app.getHttpServer())
         .delete(`/api/news/${item.id}`)

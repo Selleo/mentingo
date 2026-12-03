@@ -137,6 +137,8 @@ export class QuizAuthoringPersistenceService {
       prompt: question.prompt,
       title: question.title,
       description: question.description,
+      correctFeedback: question.correctFeedback,
+      incorrectFeedback: question.incorrectFeedback,
     }));
 
     const choiceRows = questions.flatMap((question) =>
@@ -346,6 +348,7 @@ export class QuizAuthoringPersistenceService {
           displayOrder: option.displayOrder,
           isCorrect: option.isCorrect,
           label: option.label,
+          feedback: option.feedback,
         },
         trx,
       );

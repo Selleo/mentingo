@@ -8,7 +8,10 @@ import { ScaleQuestion } from "./ScaleQuestion";
 
 import type { PropsWithChildren } from "react";
 
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("react-i18next", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-i18next")>()),
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 vi.mock("~/modules/Courses/context/CourseAccessProvider", () => ({
   useCourseAccessProvider: () => ({ isPreviewMode: false }),
 }));

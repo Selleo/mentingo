@@ -134,8 +134,8 @@ importers:
         specifier: 5.10.1
         version: 5.10.1(@opentelemetry/api@1.9.0)(ai@7.0.148(zod@4.6.6))(zod@4.6.6)
       '@mentingo/competencies-sdk':
-        specifier: 0.2.0
-        version: 0.2.0
+        specifier: 0.3.0
+        version: 0.3.0
       '@mentingo/content-marketplace-sdk':
         specifier: 0.2.0
         version: 0.2.0
@@ -143,8 +143,8 @@ importers:
         specifier: 0.2.0
         version: 0.2.0
       '@mentingo/luma-sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 0.7.0
+        version: 0.7.0
       '@mentingo/phishing-simulation-sdk':
         specifier: 0.2.0
         version: 0.2.0
@@ -1289,8 +1289,8 @@ importers:
   packages/shared:
     dependencies:
       '@mentingo/luma-sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 0.7.0
+        version: 0.7.0
       sanitize-html:
         specifier: 2.17.5
         version: 2.17.5
@@ -4640,8 +4640,8 @@ packages:
   '@mdx-js/mdx@2.3.0':
     resolution: {integrity: sha512-jLuwRlz8DQfQNiUCJR50Y09CGPq3fLtmtUQfVrj79E0JWu3dvsVcxVIcfhR5h0iXu+/z++zDrYeiJqifRynJkA==}
 
-  '@mentingo/competencies-sdk@0.2.0':
-    resolution: {integrity: sha512-bJ+loEQM8Y1AEOJeGe1J+7Ne2/eyBoHzB5H6QtGGGnd74fOsZbbcM3eBhlD4GbL6ap5H06r2/Ir3E/rO3EqJng==}
+  '@mentingo/competencies-sdk@0.3.0':
+    resolution: {integrity: sha512-x34+GdD1TlxScNUfsXVByn8AuM5B0E2PZ1WLum4etj6Y5w8JK/Pf3ZFj1pMfHSCUI5s198fUu9jLlKzNIK1aoA==}
     engines: {node: '>=22.15.0'}
 
   '@mentingo/content-marketplace-sdk@0.2.0':
@@ -4652,8 +4652,8 @@ packages:
     resolution: {integrity: sha512-z0fhW4b0TdEwSEW0bpc812WoYc+mZ+X9G6DN8Q6CqzMAsgnW4jJ0B9kgzdYm464+0N2cpKtxTbgYBe9rECPCnA==}
     engines: {node: '>=22.15.0'}
 
-  '@mentingo/luma-sdk@0.6.0':
-    resolution: {integrity: sha512-QVQUjtbD9L3K72J9gR7JWoJEDaqpzk5hX3/oyxCjfNGdMGfC9xsfW8TBliN9uQ8RGRWsTZ3gLm9DZ48fHsqTJQ==}
+  '@mentingo/luma-sdk@0.7.0':
+    resolution: {integrity: sha512-Pd4Hi3oXbyufAzdSoKFfyCKe8+MvrBofIpPVOiMA134E+xBa1cf6P70ouNO09xZrVwIP6RVebIhJV8Gb/+F6Ow==}
 
   '@mentingo/phishing-simulation-sdk@0.2.0':
     resolution: {integrity: sha512-/M+m1N9mLxzp0td7fx7rSEMzsf+McYgfkCiCB34PIrP5qJ/sgc7CFJpc6oMfmuVQSqWErpzkcqGMTh4hH9X9rQ==}
@@ -22229,7 +22229,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@mentingo/competencies-sdk@0.2.0': {}
+  '@mentingo/competencies-sdk@0.3.0': {}
 
   '@mentingo/content-marketplace-sdk@0.2.0': {}
 
@@ -22240,7 +22240,7 @@ snapshots:
       - debug
       - supports-color
 
-  '@mentingo/luma-sdk@0.6.0':
+  '@mentingo/luma-sdk@0.7.0':
     dependencies:
       axios: 1.20.0
       socket.io-client: 4.8.3

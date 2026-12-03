@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useLumaConfigured } from "~/api/queries/useLumaConfigured";
+import { AiChatGuidance } from "~/components/AiChatGuidance";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 import { LessonComposerCenterContent } from "~/modules/Courses/Lesson/AiMentorLesson/components/LessonComposerCenterContent";
@@ -399,6 +400,9 @@ export const LessonForm = ({
                 addEmojiLabel={t("studentCourseView.lesson.aiMentorLesson.addEmoji")}
               />
             </fieldset>
+            <span className="mr-auto inline-flex">
+              <AiChatGuidance />
+            </span>
             <LessonComposerRightControls
               isVoiceMode={isVoiceMode}
               isVoiceMentorMode={isVoiceMentorMode}

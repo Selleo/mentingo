@@ -15,6 +15,7 @@ import {
 import { Label } from "~/components/ui/label";
 import { Separator } from "~/components/ui/separator";
 import { cn } from "~/lib/utils";
+import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
 
 import { AutomationSearchSelect } from "./AutomationSearchSelect";
 import { ConditionSettings } from "./ConditionSettings";
@@ -47,10 +48,12 @@ interface EditNodePanelProps {
 
 export function EditNodePanel(props: EditNodePanelProps) {
   const { node, readonly } = props;
+  const session = useLiveCreator();
   const { t } = useTranslation();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [pendingTrigger, setPendingTrigger] = useState<AutomationEventKind | null>(null);
 
+  if (!node && session) return null;
   if (!node)
     return (
       <aside className="hidden w-96 shrink-0 space-y-3 border-l bg-white p-4 xl:block">

@@ -325,6 +325,8 @@ export class CourseTransferGraphRepository {
           attemptCooldown: values.attemptCooldown,
           timeLimitMinutes: values.timeLimitMinutes,
           feedbackMode: values.feedbackMode,
+          questionOrderMode: values.questionOrderMode,
+          answerOptionOrderMode: values.answerOptionOrderMode,
           baseLanguage: values.baseLanguage,
           availableLocales: values.availableLocales,
         },
@@ -521,6 +523,8 @@ export class CourseTransferGraphRepository {
         prompt: values.prompt,
         title: values.title,
         description: values.description,
+        correctFeedback: values.correctFeedback,
+        incorrectFeedback: values.incorrectFeedback,
         gradingMode: values.gradingMode,
         scoringMode: values.scoringMode,
       })
@@ -538,6 +542,8 @@ export class CourseTransferGraphRepository {
         prompt: values.prompt,
         title: values.title,
         description: values.description,
+        correctFeedback: values.correctFeedback,
+        incorrectFeedback: values.incorrectFeedback,
         gradingMode: values.gradingMode,
         scoringMode: values.scoringMode,
       })
@@ -573,6 +579,7 @@ export class CourseTransferGraphRepository {
         label: getFirstJsonbObjectValue(values.optionText),
         isCorrect: values.isCorrect,
         displayOrder: values.displayOrder,
+        feedback: values.feedback,
       })
       .returning({ id: assessmentQuestionChoiceOptions.id });
 
@@ -586,6 +593,7 @@ export class CourseTransferGraphRepository {
         ...(values.optionText ? { label: getFirstJsonbObjectValue(values.optionText) } : {}),
         isCorrect: values.isCorrect,
         displayOrder: values.displayOrder,
+        feedback: values.feedback,
       })
       .where(eq(assessmentQuestionChoiceOptions.id, optionId));
   }

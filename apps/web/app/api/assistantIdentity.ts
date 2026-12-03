@@ -61,6 +61,12 @@ useAuthStore.subscribe((state) => {
   // Only a validated current-user response can restore a revoked Assistant session.
 });
 useCurrentUserStore.subscribe((state, previous) => {
+  // First mirroring the already validated query actor into Zustand is not an identity change.
+  if (!previous.currentUser && state.currentUser && !revoked) {
+    const incoming = assistantScope(state.currentUser, origin());
+    const current = currentAssistantScope();
+    if (current && incoming.every((value, index) => value === current[index])) return;
+  }
   if (
     state.currentUser?.id !== previous.currentUser?.id ||
     state.currentUser?.supportContext?.targetTenantId !==

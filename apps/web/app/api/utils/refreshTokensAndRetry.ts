@@ -1,5 +1,4 @@
-import { authService } from "~/modules/Auth/authService";
-import { useAuthStore } from "~/modules/Auth/authStore";
+import { clearLocalSession, useAuthStore } from "~/modules/Auth/authStore";
 
 import { API_ERROR_MESSAGE_KEYS, hasApiErrorMessage } from "./apiErrorResponses";
 
@@ -16,8 +15,8 @@ let pendingTokenRefresh: Promise<unknown> | null = null;
  * Shares one refresh request between every call that fails at the same time,
  * so parallel 401/403 responses trigger a single token refresh.
  */
-const refreshTokensOnce = () => {
-  pendingTokenRefresh ??= authService.refreshToken().finally(() => {
+const refreshTokensOnce = (refreshTokens: () => Promise<unknown>) => {
+  pendingTokenRefresh ??= refreshTokens().finally(() => {
     pendingTokenRefresh = null;
   });
 
@@ -46,11 +45,12 @@ export const canRetryWithRefreshedTokens = (error: ApiError): error is Retryable
 export const retryWithRefreshedTokens = async (
   error: RetryableApiError,
   axiosInstance: AxiosInstance,
+  refreshTokens: () => Promise<unknown>,
 ) => {
   try {
-    await refreshTokensOnce();
+    await refreshTokensOnce(refreshTokens);
   } catch {
-    authService.logout();
+    clearLocalSession();
 
     return Promise.reject(error);
   }

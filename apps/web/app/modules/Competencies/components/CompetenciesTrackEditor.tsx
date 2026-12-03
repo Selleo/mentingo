@@ -11,6 +11,7 @@ import {
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
+import { CreatorCursor } from "~/modules/LiveCreators/CreatorCursor";
 
 import { useCompetenciesTrackEditor } from "../hooks/useCompetenciesTrackEditor";
 
@@ -61,7 +62,9 @@ export function CompetenciesTrackEditor({ track, close }: CompetenciesTrackEdito
           <div className="min-h-0 overflow-y-auto px-6 py-5">
             <fieldset disabled={isPending} className="flex flex-col gap-4">
               <div className="space-y-2">
-                <Label htmlFor="track-name">{t("competencies.name")}</Label>
+                <Label htmlFor="track-name">
+                  {t("competencies.name")} <CreatorCursor itemId={track?.id} field="name" />
+                </Label>
                 <Input
                   id="track-name"
                   required
@@ -70,7 +73,10 @@ export function CompetenciesTrackEditor({ track, close }: CompetenciesTrackEdito
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="track-description">{t("competencies.description")}</Label>
+                <Label htmlFor="track-description">
+                  {t("competencies.description")}{" "}
+                  <CreatorCursor itemId={track?.id} field="description" />
+                </Label>
                 <Textarea
                   id="track-description"
                   value={value.description}
@@ -81,7 +87,8 @@ export function CompetenciesTrackEditor({ track, close }: CompetenciesTrackEdito
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div className="space-y-0.5">
                     <Label id="track-requirements-label">
-                      {t("competencies.requiredCompetencies")}
+                      {t("competencies.requiredCompetencies")}{" "}
+                      <CreatorCursor itemId={track?.id} field="requirements" />
                     </Label>
                     <p className="details text-neutral-700">
                       {t("competencies.trackEditor.requirementsHelp")}

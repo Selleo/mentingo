@@ -1,5 +1,7 @@
 import { buildMentionPattern, findMentionedUserIds } from "@repo/shared";
 
+import { PersonMention } from "~/components/PersonMention";
+
 import type { MentionableUser } from "~/api/queries/course-chat/courseChatTypes";
 
 const mentionPatternByUsers = new WeakMap<MentionableUser[], RegExp | null>();
@@ -23,15 +25,11 @@ export function renderMessageContent(content: string, users: MentionableUser[]) 
 
   if (!mentionPattern) return content;
 
-  return content.split(mentionPattern).map((part, index) =>
-    index % 2 === 1 ? (
-      <span key={`${part}-${index}`} className="font-medium text-primary-700">
-        {part}
-      </span>
-    ) : (
-      part
-    ),
-  );
+  return content
+    .split(mentionPattern)
+    .map((part, index) =>
+      index % 2 === 1 ? <PersonMention key={`${part}-${index}`}>{part}</PersonMention> : part,
+    );
 }
 
 function getMentionPattern(users: MentionableUser[]) {

@@ -13,6 +13,11 @@ import { ALLOWED_LESSON_IMAGE_FILE_TYPES, PERMISSIONS, hasPermission } from "@re
 import { Value } from "@sinclair/typebox/value";
 import { isAxiosError } from "axios";
 
+import {
+  AiPersonReferencesService,
+  personTokens,
+} from "src/ai/person-references/ai-person-references.service";
+import { AssistantService } from "src/assistant/assistant.service";
 import { FileGuard } from "src/file/guards/file.guard";
 
 import { CourseAuthoringContextBridgeService } from "./course-authoring-context-bridge.service";
@@ -54,12 +59,56 @@ export class CourseAuthoringSessionService {
     private readonly contextBridge: CourseAuthoringContextBridgeService,
     private readonly draftContext: CourseAuthoringDraftContextService,
     private readonly drafts: CourseAuthoringDraftRepository,
+    private readonly people: AiPersonReferencesService,
+    private readonly assistant: AssistantService,
   ) {}
+
+  private async courseHandoff(input: CreateAuthoringSessionBody, actor: CurrentUserType) {
+    if (Boolean(input.threadId) !== Boolean(input.messageId))
+      throw new BadRequestException("creator.invalidRequest");
+    if (input.threadId && input.messageId)
+      return this.assistant.getCourseHandoff(actor, input.threadId, input.messageId);
+  }
+
+  private async openingPersonRefs(
+    actor: CurrentUserType,
+    input: CreateAuthoringSessionBody,
+    history?: { text: string }[],
+  ) {
+    const inherited = personTokens((history ?? []).map((turn) => turn.text).join("\n"));
+    if (input.threadId && inherited.length)
+      await this.people.validateText(actor, "assistant", input.threadId, inherited.join(" "));
+    return inherited;
+  }
+
+  private async bindPeople(
+    actor: CurrentUserType,
+    sessionId: string,
+    input: CreateAuthoringSessionBody,
+    history?: { text: string }[],
+  ) {
+    await this.people.adopt(actor, "courses", sessionId, input.personScopeId);
+    if (input.threadId && history)
+      await this.people.inherit(
+        actor,
+        "courses",
+        sessionId,
+        input.threadId,
+        history.map((turn) => turn.text).join("\n"),
+      );
+  }
 
   /** Prepares identities and native context before creating a durable authoring session. */
   async open(courseId: UUIDType, input: CreateAuthoringSessionBody, actor: CurrentUserType) {
+    const handoff = await this.courseHandoff(input, actor);
     await this.context.prepareBlockIdentities(courseId, input.language, actor);
-    const context = await this.context.getContext(courseId, { language: input.language }, actor);
+    const courseContext = await this.context.getContext(
+      courseId,
+      { language: input.language },
+      actor,
+    );
+    const personRefs = await this.openingPersonRefs(actor, input, handoff?.history);
+    const context = personRefs.length ? { ...courseContext, personRefs } : courseContext;
     const client = await this.lumaService.getLumaClient();
     const session = this.validateSession(
       await this.call(() =>
@@ -74,6 +123,7 @@ export class CourseAuthoringSessionService {
     );
     if (session.courseId !== courseId)
       throw new BadGatewayException("courseAuthoring.errors.invalidServiceResponse");
+    await this.bindPeople(actor, session.sessionId, input, handoff?.history);
     await this.contextBridge.bind({
       tenantId: actor.tenantId,
       courseId,
@@ -88,13 +138,18 @@ export class CourseAuthoringSessionService {
   /** Allocates a private placeholder and binds it to one producer session. */
   async openDraft(input: CreateAuthoringSessionBody, actor: CurrentUserType) {
     const currentActor = await this.draftContext.authorize(actor);
+    const handoff = await this.courseHandoff(input, currentActor);
     const draft = await this.drafts.open({
       tenantId: actor.tenantId,
       ownerId: actor.userId,
       creationCommandId: input.commandId,
     });
     if (draft.expiredAt) throw new GoneException("courseAuthoring.draft.expired");
-    if (draft.lumaSessionId) return this.get(draft.id, draft.lumaSessionId, currentActor);
+    if (draft.lumaSessionId) {
+      await this.bindPeople(currentActor, draft.lumaSessionId, input, handoff?.history);
+      return this.get(draft.id, draft.lumaSessionId, currentActor);
+    }
+    const personRefs = await this.openingPersonRefs(currentActor, input, handoff?.history);
     const [categories, tenantPalette] = await Promise.all([
       this.draftContext.categories(actor.tenantId),
       this.draftContext.tenantPalette(actor.tenantId),
@@ -109,6 +164,7 @@ export class CourseAuthoringSessionService {
           language: input.language,
           context: {
             draftCourse: true,
+            ...(personRefs.length ? { personRefs } : {}),
             courseId: draft.id,
             language: input.language,
             categories,
@@ -120,6 +176,7 @@ export class CourseAuthoringSessionService {
     );
     if (session.courseId !== draft.id)
       throw new BadGatewayException("courseAuthoring.errors.invalidServiceResponse");
+    await this.bindPeople(currentActor, session.sessionId, input, handoff?.history);
     await this.drafts.bindSession(actor.tenantId, draft.id, session.sessionId);
     return session;
   }
@@ -253,6 +310,8 @@ export class CourseAuthoringSessionService {
     actor: CurrentUserType,
   ) {
     const access = await this.getWithAccess(courseId, sessionId, actor);
+    await this.people.adopt(access.actor, "courses", sessionId);
+    await this.people.validateText(access.actor, "courses", sessionId, JSON.stringify(input));
     const { snapshot } = access;
     if (access.draft?.courseId)
       throw new ConflictException("courseAuthoring.errors.invalidSession");
@@ -347,8 +406,12 @@ export class CourseAuthoringSessionService {
       request = { ...input.request, targets, context };
     }
     const client = await this.lumaService.getLumaClient();
+    const personRefs = (await this.people.list(access.actor, "courses", sessionId)).map(
+      (person) => person.ref,
+    );
     const wireCommand = {
       ...input,
+      personRefs,
       request,
       operations:
         "operations" in input ? input.operations?.map(toWireAuthoringOperation) : undefined,

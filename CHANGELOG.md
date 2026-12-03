@@ -1,6 +1,58 @@
+<a name="v4.38.1"></a>
+
+## [v4.38.1] - 02.12.2026
+
+### Bug Fixes:
+
+- restore creator sessions and use the published competencies SDK ([#2370](https://github.com/Selleo/mentingo/issues/2370))
+
+<a name="v4.38.0"></a>
+
+## [v4.38.0] - 02.12.2026
+
+### Features:
+
+- build competencies and automations with live AI drafts ([#2366](https://github.com/Selleo/mentingo/issues/2366))
+
+- send people to a custom page when an organization's access has ended ([#2363](https://github.com/Selleo/mentingo/issues/2363))
+
+- let connected AI assistants view, check, edit and translate AI mentor and judge settings ([#2365](https://github.com/Selleo/mentingo/issues/2365))
+
+- let connected AI assistants add images to quiz questions ([#2364](https://github.com/Selleo/mentingo/issues/2364))
+
+- show learners feedback on their quiz answers ([#2360](https://github.com/Selleo/mentingo/issues/2360))
+
+- add option to shuffle quiz questions and answer options for each learner's attempt ([#2359](https://github.com/Selleo/mentingo/issues/2359))
+
+- let users adjust text size, contrast, motion and font to suit their needs ([#2357](https://github.com/Selleo/mentingo/issues/2357))
+
+### Bug Fixes:
+
+- fill-in-the-blanks dnd blanks look greyed out in quiz preview ([#2362](https://github.com/Selleo/mentingo/issues/2362))
+
+- identify podcast generation in authoring progress ([#2356](https://github.com/Selleo/mentingo/issues/2356))
+
+### Chores:
+
+- split settings into separate parts for each feature ([#2367](https://github.com/Selleo/mentingo/issues/2367))
+
+- make the news easier to maintain ([#2369](https://github.com/Selleo/mentingo/issues/2369))
+
+- make user management easier to maintain ([#2368](https://github.com/Selleo/mentingo/issues/2368))
+
+- improve backend e2e test coverage ([#2342](https://github.com/Selleo/mentingo/issues/2342))
+
+### Code Refactoring:
+
+- split MCP tool registrations into per-area files ([#2358](https://github.com/Selleo/mentingo/issues/2358))
+
+### Documentation:
+
+- update changelog for version v4.38.0
+
 <a name="v4.37.0"></a>
 
-## [v4.37.0] - 26.11.2026
+## [v4.37.0] - 27.11.2026
 
 ### Features:
 
@@ -41,6 +93,8 @@
 - automatically check the platform against accessibility standards ([#2327](https://github.com/Selleo/mentingo/issues/2327))
 
 ### Documentation:
+
+- update changelog for version v4.37.0
 
 - highlight live training, competencies, gamification and more in README
 
@@ -456,33 +510,13 @@
 
 - add course authoring Autopilot and multi-file uploads ([#2097](https://github.com/Selleo/mentingo/issues/2097))
 
-### Bug Fixes:
-
-- grant assistant runtime database access during migrations ([#2098](https://github.com/Selleo/mentingo/issues/2098))
-
-### Chores:
-
-- introduce a new workflow trigger for when users join groups ([#2092](https://github.com/Selleo/mentingo/issues/2092))
-
-- improve phishing plugin's views ([#2073](https://github.com/Selleo/mentingo/issues/2073))
-
-### Documentation:
-
-- update changelog for version v4.27.0
-
-- update changelog for version v4.26.0
-
-<a name="v4.26.0"></a>
-
-## [v4.26.0] - 29.10.2026
-
-### Features:
-
 - add permission-aware AI Assistant with persistent conversations ([#2078](https://github.com/Selleo/mentingo/issues/2078))
 
 - allow learners to optionally repeat courses to reinforce their knowledge and skills ([#2053](https://github.com/Selleo/mentingo/issues/2053))
 
 ### Bug Fixes:
+
+- grant assistant runtime database access during migrations ([#2098](https://github.com/Selleo/mentingo/issues/2098))
 
 - maintain better course hero quality and add thumbnail fallback ([#2094](https://github.com/Selleo/mentingo/issues/2094))
 
@@ -506,6 +540,10 @@
 
 ### Chores:
 
+- introduce a new workflow trigger for when users join groups ([#2092](https://github.com/Selleo/mentingo/issues/2092))
+
+- improve phishing plugin's views ([#2073](https://github.com/Selleo/mentingo/issues/2073))
+
 - improve environment configuration page ([#2095](https://github.com/Selleo/mentingo/issues/2095))
 
 - increase Learn API CPU and memory allocation ([#2086](https://github.com/Selleo/mentingo/issues/2086))
@@ -517,6 +555,8 @@
 - course service for easier maintainability ([#2080](https://github.com/Selleo/mentingo/issues/2080))
 
 ### Documentation:
+
+- update changelog for version v4.27.0
 
 - update changelog for version v4.26.0
 
@@ -1268,37 +1308,9 @@
 
 - add a feature flag to control course discussions availability ([#1581](https://github.com/Selleo/mentingo/issues/1581))
 
-- add live trainings with calendar scheduling ([#1542](https://github.com/Selleo/mentingo/issues/1542))
-
-- add translation support for course categories ([#1539](https://github.com/Selleo/mentingo/issues/1539))
-
-- add translation support for announcements ([#1545](https://github.com/Selleo/mentingo/issues/1545))
-
-- add translation support for group names and characteristics ([#1543](https://github.com/Selleo/mentingo/issues/1543))
-
-- allow courses to repeat in cycles for continuous learning programs ([#1537](https://github.com/Selleo/mentingo/issues/1537))
-
 ### Bug Fixes:
 
 - improve course management in support mode and resolve magic link issues for sub-tenants ([#1585](https://github.com/Selleo/mentingo/issues/1585))
-
-- enable proper SSO login in multi-tenant environments ([#1570](https://github.com/Selleo/mentingo/issues/1570))
-
-- restore overdue course email notifications ([#1563](https://github.com/Selleo/mentingo/issues/1563))
-
-- restore presentation previews for uploaded files ([#1552](https://github.com/Selleo/mentingo/issues/1552))
-
-- display trailer videos correctly in the continue learning section ([#1557](https://github.com/Selleo/mentingo/issues/1557))
-
-- make certificate modal close properly ([#1556](https://github.com/Selleo/mentingo/issues/1556))
-
-- display lesson statuses correctly in learning mode ([#1553](https://github.com/Selleo/mentingo/issues/1553))
-
-- restore course preview navigation and course card opening ([#1555](https://github.com/Selleo/mentingo/issues/1555))
-
-- make course discussions visible to enrolled learners ([#1533](https://github.com/Selleo/mentingo/issues/1533))
-
-- allow quizzes with student answers to be deleted safely ([#1523](https://github.com/Selleo/mentingo/issues/1523))
 
 ### Chores:
 
@@ -1307,20 +1319,6 @@
 - improve password reset and change experience ([#1571](https://github.com/Selleo/mentingo/issues/1571))
 
 - refine voice mentor audio player behavior ([#1574](https://github.com/Selleo/mentingo/issues/1574))
-
-- improve SCORM experience and support streamable uploads ([#1564](https://github.com/Selleo/mentingo/issues/1564))
-
-- improve the voice mentor audio player experience ([#1561](https://github.com/Selleo/mentingo/issues/1561))
-
-- adjust enrolled students filtering and course learning requirements ([#1558](https://github.com/Selleo/mentingo/issues/1558))
-
-- improve the SCORM experience with usability and reliability enhancements ([#1551](https://github.com/Selleo/mentingo/issues/1551))
-
-- rename learning paths to development paths across the platform ([#1546](https://github.com/Selleo/mentingo/issues/1546))
-
-- improve the learning paths experience with usability enhancements ([#1531](https://github.com/Selleo/mentingo/issues/1531))
-
-- remove autoplay functionality ([#1524](https://github.com/Selleo/mentingo/issues/1524))
 
 ### Documentation:
 
@@ -2670,27 +2668,11 @@
 
 - implement admin notifications about finished course ([#630](https://github.com/Selleo/mentingo/issues/630))
 
-### Bug Fixes:
-
-- archiving user and change default filter to archived user ([#643](https://github.com/Selleo/mentingo/issues/643))
-
-### Documentation:
-
-- update changelog for version v3.4.0
-
-<a name="v3.3.0"></a>
-
-## [v3.3.0] - 16.09.2025
-
-### Features:
-
 - generate certificates ([#538](https://github.com/Selleo/mentingo/issues/538))
 
 ### Bug Fixes:
 
-- failing api tests and api e2e tests
-
-- mfa after sso login
+- archiving user and change default filter to archived user ([#643](https://github.com/Selleo/mentingo/issues/643))
 
 - add fetch depth of 0 to deploy ([#645](https://github.com/Selleo/mentingo/issues/645))
 
@@ -2698,7 +2680,7 @@
 
 ### Documentation:
 
-- update changelog for version v3.3.0
+- update changelog for version v3.4.0
 
 - update changelog for version learn-v2025.09.12
 
@@ -4062,7 +4044,9 @@ Extend NotifyAdminsHandler to support both UserRegisteredEvent and UserPasswordC
 
 - add afterAll hook for cleaning up test context
 
-[Unreleased]: https://github.com/Selleo/mentingo/compare/v4.37.0...HEAD
+[Unreleased]: https://github.com/Selleo/mentingo/compare/v4.38.1...HEAD
+[v4.38.1]: https://github.com/Selleo/mentingo/compare/v4.38.0...v4.38.1
+[v4.38.0]: https://github.com/Selleo/mentingo/compare/v4.37.0...v4.38.0
 [v4.37.0]: https://github.com/Selleo/mentingo/compare/v4.36.0...v4.37.0
 [v4.36.0]: https://github.com/Selleo/mentingo/compare/v4.35.0...v4.36.0
 [v4.35.0]: https://github.com/Selleo/mentingo/compare/v4.34.0...v4.35.0
@@ -4074,8 +4058,7 @@ Extend NotifyAdminsHandler to support both UserRegisteredEvent and UserPasswordC
 [v4.30.0]: https://github.com/Selleo/mentingo/compare/v4.29.0...v4.30.0
 [v4.29.0]: https://github.com/Selleo/mentingo/compare/v4.28.0...v4.29.0
 [v4.28.0]: https://github.com/Selleo/mentingo/compare/v4.27.0...v4.28.0
-[v4.27.0]: https://github.com/Selleo/mentingo/compare/v4.26.0...v4.27.0
-[v4.26.0]: https://github.com/Selleo/mentingo/compare/v4.25.0...v4.26.0
+[v4.27.0]: https://github.com/Selleo/mentingo/compare/v4.25.0...v4.27.0
 [v4.25.0]: https://github.com/Selleo/mentingo/compare/v4.24.0...v4.25.0
 [v4.24.0]: https://github.com/Selleo/mentingo/compare/v4.23.0...v4.24.0
 [v4.23.0]: https://github.com/Selleo/mentingo/compare/v4.22.0...v4.23.0
@@ -4135,8 +4118,7 @@ Extend NotifyAdminsHandler to support both UserRegisteredEvent and UserPasswordC
 [v3.7.0]: https://github.com/Selleo/mentingo/compare/v3.6.0...v3.7.0
 [v3.6.0]: https://github.com/Selleo/mentingo/compare/v3.5.0...v3.6.0
 [v3.5.0]: https://github.com/Selleo/mentingo/compare/v3.4.0...v3.5.0
-[v3.4.0]: https://github.com/Selleo/mentingo/compare/v3.3.0...v3.4.0
-[v3.3.0]: https://github.com/Selleo/mentingo/compare/v3.2.1...v3.3.0
+[v3.4.0]: https://github.com/Selleo/mentingo/compare/v3.2.1...v3.4.0
 [v3.2.1]: https://github.com/Selleo/mentingo/compare/v3.2.0...v3.2.1
 [v3.2.0]: https://github.com/Selleo/mentingo/compare/v3.1.0...v3.2.0
 [v3.1.0]: https://github.com/Selleo/mentingo/compare/v3.0.6...v3.1.0

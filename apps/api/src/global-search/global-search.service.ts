@@ -166,7 +166,7 @@ export class GlobalSearchService {
       this.getNews(newsMatches, language, currentUser),
       this.getArticles(articleMatches, language, currentUser),
       this.getQA(qaMatches, language, currentUser),
-      options.contentOnly ? [] : this.getUsers(trimmedQuery, currentUser),
+      options.contentOnly || options.excludePeople ? [] : this.getUsers(trimmedQuery, currentUser),
       options.contentOnly ? [] : this.getCategories(trimmedQuery, language, currentUser),
       options.contentOnly ? [] : this.getGroups(trimmedQuery, language, currentUser),
     ]);

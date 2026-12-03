@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { useCompetenciesConfiguration } from "~/api/queries/useCompetenciesConfiguration";
 import { PageWrapper } from "~/components/PageWrapper";
+import { LiveCreatorBoundary } from "~/modules/LiveCreators/LiveCreatorBoundary";
 
 import { CompetenciesEmpty, CompetenciesError, CompetenciesLoading } from "./CompetenciesStates";
 import { CompetenciesWorkspace } from "./components/CompetenciesWorkspace";
@@ -38,7 +39,11 @@ export default function CompetenciesPage() {
         </div>
       </PageWrapper>
     );
-  return <CompetenciesWorkspace capabilities={configuration.data} />;
+  return (
+    <LiveCreatorBoundary domain="competencies">
+      <CompetenciesWorkspace capabilities={configuration.data} />
+    </LiveCreatorBoundary>
+  );
 }
 
 export { CompetenciesPerson } from "./components/CompetenciesPerson";
