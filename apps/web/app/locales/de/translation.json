@@ -4477,6 +4477,10 @@
         "addCourseTo": "Kurs zu {{category}} hinzufügen",
         "addCategory": "Kategorie hinzufügen",
         "categoryPlaceholder": "Kategoriename"
+      },
+      "badge": {
+        "assigned": "Zugewiesen",
+        "completed": "Abgeschlossen"
       }
     }
   },

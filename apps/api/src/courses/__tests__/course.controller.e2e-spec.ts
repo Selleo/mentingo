@@ -1596,7 +1596,11 @@ describe("CourseController (e2e)", () => {
 
         expect(response.body.data).toBeDefined();
         expect(response.body.data.length).toBe(1);
-        expect(response.body.data[0].id).toBe(enrolledCourse.id);
+        expect(response.body.data[0]).toMatchObject({
+          id: enrolledCourse.id,
+          lessonCount: 0,
+          estimatedDurationMinutes: 0,
+        });
       });
 
       it("returns trailer url for enrolled courses", async () => {

@@ -4747,6 +4747,10 @@
         "addCourseTo": "Dodaj kurs do {{category}}",
         "addCategory": "Dodaj kategorię",
         "categoryPlaceholder": "Nazwa kategorii"
+      },
+      "badge": {
+        "assigned": "Przypisany",
+        "completed": "Ukończony"
       }
     }
   },

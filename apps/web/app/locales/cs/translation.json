@@ -4484,6 +4484,10 @@
         "addCourseTo": "Přidat kurz do {{category}}",
         "addCategory": "Přidat kategorii",
         "categoryPlaceholder": "Název kategorie"
+      },
+      "badge": {
+        "assigned": "Přiřazeno",
+        "completed": "Dokončeno"
       }
     }
   },

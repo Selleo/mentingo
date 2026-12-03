@@ -4479,6 +4479,10 @@
         "addCourseTo": "Pridėti kursą į {{category}}",
         "addCategory": "Pridėti kategoriją",
         "categoryPlaceholder": "Kategorijos pavadinimas"
+      },
+      "badge": {
+        "assigned": "Priskirtas",
+        "completed": "Baigtas"
       }
     }
   },

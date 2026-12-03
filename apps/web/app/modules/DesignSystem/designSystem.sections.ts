@@ -81,7 +81,7 @@ export const COMPONENT_SECTIONS: DesignSystemSection[] = [
     id: "karty",
     number: "12",
     title: "Karty",
-    lead: "Card z app/components/ui na treść w panelach oraz karta widżetu panelu głównego.",
+    lead: "Card z app/components/ui na treść w panelach, karta kursu z katalogu oraz karta widżetu panelu głównego.",
   },
 ];
 

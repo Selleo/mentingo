@@ -4478,6 +4478,10 @@
         "addCourseTo": "Add course to {{category}}",
         "addCategory": "Add category",
         "categoryPlaceholder": "Category name"
+      },
+      "badge": {
+        "assigned": "Assigned",
+        "completed": "Completed"
       }
     }
   },

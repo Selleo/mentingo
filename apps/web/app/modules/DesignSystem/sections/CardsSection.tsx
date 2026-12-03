@@ -9,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import ModernCourseCard from "~/modules/Courses/components/modern/ModernCourseCard";
 import {
   DashboardWidgetCard,
   DashboardWidgetContent,
@@ -20,6 +21,35 @@ import { ComponentExample } from "../components/ComponentExample";
 import { GroupHeader } from "../components/SectionHeader";
 
 const WIDGET_EXAMPLE_TITLE = "Kontynuuj naukę";
+
+const COURSE_CARD_TITLE = "Jak tworzyć angażujące kursy eLearningowe";
+
+const COURSE_CARD_DESCRIPTION =
+  "Naucz się projektować kursy e-learningowe, które ludzie naprawdę kończą, zapamiętują i wykorzystują w pracy.";
+
+// Due date of the "assigned" example; only its presence matters for the badge.
+const COURSE_CARD_DUE_DATE = new Date("2026-12-31");
+
+const COURSE_CARD_EXAMPLES = [
+  {
+    id: "design-system-course-not-started",
+    label: "Nierozpoczęty",
+    progressPercent: 0,
+    dueDate: null,
+  },
+  {
+    id: "design-system-course-assigned",
+    label: "W trakcie, przypisany",
+    progressPercent: 42,
+    dueDate: COURSE_CARD_DUE_DATE,
+  },
+  {
+    id: "design-system-course-completed",
+    label: "Ukończony",
+    progressPercent: 100,
+    dueDate: COURSE_CARD_DUE_DATE,
+  },
+];
 
 export const CardsSection = () => (
   <div className="flex flex-col gap-y-mds-64">
@@ -67,6 +97,38 @@ export const CardsSection = () => (
               <span className="body-sm text-mds-text-muted">Średni wynik quizów</span>
             </div>
           </Card>
+        </ComponentExample>
+      </ul>
+    </section>
+
+    <section className="flex flex-col gap-y-mds-24">
+      <GroupHeader
+        heading="Karta kursu"
+        description="ModernCourseCard z katalogu kursów: tytuł w All Round Gothic i pasek postępu w kolorze organizacji na zdjęciu. Badge „Przypisany” ma kurs z terminem, „Ukończony” kurs na 100% (wygrywa z „Przypisanym”). Najedź na kartę: powiększa się, a panel pod spodem pokazuje akcję (Rozpocznij, Kontynuuj z procentem, Powtórz kurs), czas, liczbę lekcji i opis."
+      />
+      <ul className="grid grid-cols-1 gap-mds-16">
+        <ComponentExample
+          label="Stany karty kursu"
+          code={
+            "<ModernCourseCard\n  id={course.id}\n  title={course.title}\n  progressPercent={progress}\n  dueDate={dueDate}\n/>"
+          }
+          description="Bez postępu nie ma paska ani procentu. Czas 0 (kurs bez wyliczonego czasu) jest pomijany."
+          previewClassName="items-start gap-mds-32 pb-56 pt-mds-32"
+        >
+          {COURSE_CARD_EXAMPLES.map((example) => (
+            <div key={example.id} className="flex w-72 flex-col gap-y-mds-8" data-course-row>
+              <span className="body-sm text-mds-text-muted">{example.label}</span>
+              <ModernCourseCard
+                id={example.id}
+                title={COURSE_CARD_TITLE}
+                description={COURSE_CARD_DESCRIPTION}
+                progressPercent={example.progressPercent}
+                dueDate={example.dueDate}
+                estimatedDurationMinutes={135}
+                lessonCount={30}
+              />
+            </div>
+          ))}
         </ComponentExample>
       </ul>
     </section>
