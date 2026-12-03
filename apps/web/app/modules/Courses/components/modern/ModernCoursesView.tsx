@@ -728,6 +728,8 @@ const ModernCoursesView = () => {
               <CreateCourseButton
                 testId={COURSES_PAGE_HANDLES.CATALOGUE_CREATE_BUTTON}
                 to={ADD_COURSE_FROM_CATALOGUE_PATH}
+                // Phones: it would cover the featured course; courses are created on larger screens.
+                className="hidden md:inline-flex"
               />
             )}
           </div>
