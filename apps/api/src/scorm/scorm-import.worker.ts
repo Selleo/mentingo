@@ -10,7 +10,7 @@ import { QUEUE_NAMES, QueueService } from "src/queue";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { SCORM_IMPORT_JOB_NAME } from "./scorm-queue.service";
-import { ScormService } from "./scorm.service";
+import { ScormImportService } from "./services/scorm-import.service";
 
 import type {
   AnyScormImportJobData,
@@ -25,7 +25,7 @@ export class ScormImportWorker implements OnModuleDestroy {
 
   constructor(
     private readonly queueService: QueueService,
-    private readonly scormService: ScormService,
+    private readonly scormImportService: ScormImportService,
     private readonly tenantDbRunnerService: TenantDbRunnerService,
   ) {
     this.worker = new Worker<AnyScormImportJobData, ScormImportJobResult>(
@@ -46,13 +46,13 @@ export class ScormImportWorker implements OnModuleDestroy {
     try {
       const data = await this.tenantDbRunnerService.runWithTenant(
         job.data.currentUser.tenantId,
-        () => this.scormService.processQueuedImportJob(job.data),
+        () => this.scormImportService.extractQueuedPackage(job.data),
       );
 
       return { success: true, data };
     } catch (error) {
       await this.tenantDbRunnerService.runWithTenant(job.data.currentUser.tenantId, () =>
-        this.scormService.handleQueuedImportFailure(job.data),
+        this.scormImportService.rollBackFailedImport(job.data),
       );
 
       if (error instanceof HttpException) return this.toFailureResult(error);

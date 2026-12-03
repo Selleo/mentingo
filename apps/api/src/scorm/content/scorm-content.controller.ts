@@ -9,13 +9,12 @@ import { Response } from "express";
 import { Public } from "src/common/decorators/public.decorator";
 import { streamFileToResponse } from "src/file/utils/streamFileToResponse";
 
-import { ScormService } from "../scorm.service";
-
 import { renderScormBootstrap } from "./player/scorm-player-bootstrap";
 import { renderScormPlayer } from "./player/scorm-player.template";
 import { SCORM_CONTENT_CONFIG } from "./scorm-content.constants";
 import { ScormContentGuard } from "./scorm-content.guard";
 import { setScormContentHeaders } from "./scorm-content.headers";
+import { ScormContentService } from "./scorm-content.service";
 import { ScormContentRequest } from "./scorm-content.types";
 
 @ApiExcludeController()
@@ -23,7 +22,7 @@ import { ScormContentRequest } from "./scorm-content.types";
 @UseGuards(ScormContentGuard)
 @Controller(SCORM_CONTENT_PATHS.CONTROLLER)
 export class ScormContentController {
-  constructor(private readonly scormService: ScormService) {}
+  constructor(private readonly scormContentService: ScormContentService) {}
 
   @Get(SCORM_CONTENT_PATHS.PLAYER)
   async servePlayerPage(@Req() request: ScormContentRequest, @Res() response: Response) {
@@ -63,7 +62,7 @@ export class ScormContentController {
   ) {
     await this.authorizeGrantedContent(request, response);
     const grant = request.scormGrant;
-    const file = await this.scormService.getContentFile({
+    const file = await this.scormContentService.getContentFile({
       packageId: grant.packageId,
       actor: grant.actor,
       previewLessonId: grant.previewLessonId,
@@ -75,7 +74,7 @@ export class ScormContentController {
 
   private async authorizeGrantedContent(request: ScormContentRequest, response: Response) {
     const grant = request.scormGrant;
-    await this.scormService.assertContentGrantAccess(grant);
+    await this.scormContentService.assertContentGrantAccess(grant);
     setScormContentHeaders(response, grant.parentOrigin);
   }
 }

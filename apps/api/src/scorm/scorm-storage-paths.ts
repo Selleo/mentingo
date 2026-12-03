@@ -83,3 +83,36 @@ export const getScormScoLaunchReference = (
   packageId: UUIDType,
   launchPath: string,
 ) => getScormExtractedFileReference(tenantId, packageId, launchPath);
+
+export const splitScormLaunchSuffix = (relativePath: string) => {
+  const suffixIndex = relativePath.search(/[?#]/);
+
+  if (suffixIndex === -1) return { path: relativePath, suffix: "" };
+
+  return { path: relativePath.slice(0, suffixIndex), suffix: relativePath.slice(suffixIndex) };
+};
+
+export const buildScormContentLaunchPath = (
+  extractedFilesReference: string,
+  launchReference: string,
+) => {
+  const extractedPrefix = `${extractedFilesReference}/`;
+  const relativeLaunchPath = launchReference.startsWith(extractedPrefix)
+    ? launchReference.slice(extractedPrefix.length)
+    : launchReference;
+  const { path: launchFilePath, suffix } = splitScormLaunchSuffix(relativeLaunchPath);
+  const encodedPath = normalizeScormRelativePath(launchFilePath)
+    .split("/")
+    .map(encodeURIComponent)
+    .join("/");
+
+  return `${encodedPath}${suffix}`;
+};
+
+export const getScormContentObjectReference = (
+  extractedFilesReference: string,
+  requestedPath: string,
+) =>
+  `${extractedFilesReference}/${normalizeScormRelativePath(
+    splitScormLaunchSuffix(requestedPath).path,
+  )}`;
