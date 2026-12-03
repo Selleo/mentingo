@@ -109,7 +109,7 @@ export const AiMentorIdentityFields = ({
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <span>
-                        <Icon name="Info" className="h-auto w-5 cursor-default text-neutral-400" />
+                        <Icon name="Info" className="h-auto w-5 cursor-default text-neutral-500" />
                       </span>
                     </TooltipTrigger>
                     <TooltipContent

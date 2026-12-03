@@ -124,7 +124,7 @@ export function EmailTemplatePlaceholders({
         {t("emailTemplates.ui.tagMappingHint")}
       </p>
       <div className="relative">
-        <Search className="pointer-events-none absolute left-2 top-3 size-4 text-neutral-400" />
+        <Search className="pointer-events-none absolute left-2 top-3 size-4 text-neutral-500" />
         <Input
           data-testid={EMAIL_TEMPLATES_HANDLES.VARIABLE_SEARCH}
           value={search}

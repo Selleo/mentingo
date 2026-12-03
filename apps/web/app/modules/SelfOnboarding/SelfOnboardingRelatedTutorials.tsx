@@ -42,7 +42,7 @@ export function HelpdeskRelatedTutorials({
                 {helpdeskDomainLabel(tutorial)}
               </span>
             </span>
-            <ArrowUpRight className="size-4 shrink-0 text-neutral-400" aria-hidden />
+            <ArrowUpRight className="size-4 shrink-0 text-neutral-500" aria-hidden />
           </button>
         ))}
       </div>

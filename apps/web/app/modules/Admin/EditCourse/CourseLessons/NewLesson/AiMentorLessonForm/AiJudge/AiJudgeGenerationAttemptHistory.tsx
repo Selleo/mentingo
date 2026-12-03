@@ -116,7 +116,7 @@ export const AiJudgeGenerationAttemptHistory = ({
         <span className="font-medium text-neutral-900">
           {t("adminCourseView.curriculum.lesson.aiJudge.generation.attemptHistory")}
         </span>
-        <span className="text-neutral-400">·</span>
+        <span className="text-neutral-500">·</span>
         <span className="flex-1 text-neutral-600">
           {t("adminCourseView.curriculum.lesson.aiJudge.generation.viewDetails")}
         </span>

@@ -143,7 +143,7 @@ export function CalendarLiveTrainingEventDetailsDialog({
                 </span>
                 <span
                   className={cn("text-neutral-600", {
-                    "text-neutral-400": hosts.length === 0,
+                    "text-neutral-500": hosts.length === 0,
                   })}
                 >
                   {hosts.length

@@ -28,7 +28,7 @@ export const AuthoringElapsedTime = ({
 
   const seconds = Math.max(0, Math.floor((now - startedAt) / 1000));
   return (
-    <span className={cn("tabular-nums text-neutral-400", className)} aria-hidden="true">
+    <span className={cn("tabular-nums text-neutral-500", className)} aria-hidden="true">
       {formatElapsed(seconds)}
     </span>
   );

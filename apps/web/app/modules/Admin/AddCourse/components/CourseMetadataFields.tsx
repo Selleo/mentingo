@@ -149,7 +149,7 @@ export const CourseMetadataFields = <TFormValues extends CourseMetadataFormValue
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <span>
-                        <Icon name="Info" className="h-auto w-5 cursor-default text-neutral-400" />
+                        <Icon name="Info" className="h-auto w-5 cursor-default text-neutral-500" />
                       </span>
                     </TooltipTrigger>
                     <TooltipContent

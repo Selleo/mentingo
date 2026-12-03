@@ -9,7 +9,7 @@ describe("Input", () => {
 
     expect(screen.getByRole("textbox", { name: "Title" })).toHaveClass(
       "bg-mds-bg-field",
-      "border-mds-border",
+      "border-mds-border-strong",
       "rounded-mds-field",
     );
   });

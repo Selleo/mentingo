@@ -203,7 +203,7 @@ export function WidgetAdminDeadlineRisks() {
           <div className="flex min-w-0 items-center gap-2 text-left font-medium text-neutral-950">
             <ChevronRight
               className={cn(
-                "size-4 shrink-0 text-neutral-400 transition-transform",
+                "size-4 shrink-0 text-neutral-500 transition-transform",
                 row.getIsExpanded() && "rotate-90",
               )}
               aria-hidden="true"
@@ -402,7 +402,7 @@ export function WidgetAdminDeadlineRisks() {
                     <span className="body-sm-md min-w-0 flex-1 truncate text-neutral-950">
                       {course.title}
                     </span>
-                    <ChevronRight className="size-4 shrink-0 text-neutral-400" aria-hidden="true" />
+                    <ChevronRight className="size-4 shrink-0 text-neutral-500" aria-hidden="true" />
                   </button>
                 ))}
               </div>

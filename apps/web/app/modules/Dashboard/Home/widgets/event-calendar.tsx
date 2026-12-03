@@ -277,7 +277,7 @@ export function WidgetEventCalendar() {
               >
                 {selectedEvents.length > 0 && (
                   <section className="mb-4">
-                    <h3 className="mb-2 pl-3 font-mds-display text-xs font-semibold uppercase tracking-[var(--mds-text-label-tracking)] text-mds-text-subtle">
+                    <h3 className="mb-2 pl-3 font-mds-display text-xs font-semibold uppercase tracking-[var(--mds-text-label-tracking)] text-mds-text-muted">
                       {t("dashboardHome.widgets.event_calendar.selectedDay")}
                     </h3>
                     <CalendarEventList
@@ -289,7 +289,7 @@ export function WidgetEventCalendar() {
                   </section>
                 )}
                 <section>
-                  <h3 className="mb-2 pl-3 font-mds-display text-xs font-semibold uppercase tracking-[var(--mds-text-label-tracking)] text-mds-text-subtle">
+                  <h3 className="mb-2 pl-3 font-mds-display text-xs font-semibold uppercase tracking-[var(--mds-text-label-tracking)] text-mds-text-muted">
                     {t("dashboardHome.widgets.event_calendar.upcoming")}
                   </h3>
                   {isUpcomingEventsError ? (

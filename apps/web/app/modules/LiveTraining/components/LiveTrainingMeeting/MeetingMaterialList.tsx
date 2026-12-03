@@ -27,7 +27,7 @@ export function MeetingMaterialList({
     <section className="grid gap-2">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-xs font-medium uppercase tracking-wide text-neutral-500">{title}</h3>
-        <span className="text-xs text-neutral-400">{materials.length}</span>
+        <span className="text-xs text-neutral-500">{materials.length}</span>
       </div>
 
       {materials.length === 0 ? (

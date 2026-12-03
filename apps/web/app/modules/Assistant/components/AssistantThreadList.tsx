@@ -49,7 +49,7 @@ export function AssistantThreadList({
     <div className="flex min-h-0 flex-1 flex-col" data-testid={ASSISTANT_HANDLES.HISTORY}>
       <div className="space-y-4 px-5 pb-3 pt-5">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-3 size-4 text-neutral-400" />
+          <Search className="pointer-events-none absolute left-3 top-3 size-4 text-neutral-500" />
           <Input
             value={search}
             onChange={(event) => onSearch(event.target.value)}
@@ -118,7 +118,7 @@ export function AssistantThreadList({
               },
             )}
           >
-            <MessageSquare className="mt-0.5 size-4 shrink-0 text-neutral-400" />
+            <MessageSquare className="mt-0.5 size-4 shrink-0 text-neutral-500" />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-medium">
                 {thread.title || t("assistant.untitled")}

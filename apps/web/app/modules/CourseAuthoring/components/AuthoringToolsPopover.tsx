@@ -358,7 +358,7 @@ const ScopeView = ({
                     type="button"
                     aria-label={chapter.title}
                     aria-expanded={expanded}
-                    className="flex size-8 shrink-0 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:text-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
+                    className="flex size-8 shrink-0 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:text-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
                     onClick={() =>
                       setExpandedChapterIds((current) =>
                         expanded
@@ -695,7 +695,7 @@ export const AuthoringToolsPopover = ({
                           : t("courseAuthoring.tools.scopeSelectedCount", { count: selectedCount })}
                       </span>
                     </span>
-                    <ChevronRight className="size-4 shrink-0 text-neutral-400" aria-hidden="true" />
+                    <ChevronRight className="size-4 shrink-0 text-neutral-500" aria-hidden="true" />
                   </button>
                   <p className="px-2.5 pb-1.5 pt-3 text-xs font-medium text-neutral-500">
                     {t("courseAuthoring.tools.aiSection")}

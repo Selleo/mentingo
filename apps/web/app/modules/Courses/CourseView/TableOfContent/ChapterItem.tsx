@@ -36,7 +36,7 @@ const getChapterStyle = ({
   if (isCompleted) {
     return {
       bg: "bg-success-50/50 hover:bg-success-50",
-      icon: "text-success-500",
+      icon: "text-success-600",
       title: "text-success-700",
     };
   }

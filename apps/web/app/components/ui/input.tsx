@@ -6,7 +6,7 @@ import { cn } from "~/lib/utils";
 // --mds-color-border border at rest, --mds-color-border-strong on hover, the focus ring border on focus
 // and the error border when the field is invalid. Shared by Input, Textarea and SelectTrigger.
 export const designSystemFieldClassName =
-  "rounded-mds-field border border-mds-border bg-mds-bg-field px-mds-24 py-mds-12 text-[length:var(--mds-text-body-size)] leading-[1.6] text-mds-text placeholder:text-mds-text-placeholder transition-colors hover:border-mds-border-strong focus:border-mds-focus-ring focus:outline-none aria-[invalid=true]:border-mds-border-error disabled:cursor-not-allowed disabled:opacity-50";
+  "rounded-mds-field border border-mds-border-strong bg-mds-bg-field px-mds-24 py-mds-12 text-[length:var(--mds-text-body-size)] leading-[1.6] text-mds-text placeholder:text-mds-text-placeholder transition-colors hover:border-mds-text-body focus:border-mds-focus-ring focus:outline-none focus:ring-1 focus:ring-mds-focus-ring aria-[invalid=true]:border-mds-border-error disabled:cursor-not-allowed disabled:opacity-50";
 
 // Small field for filter bars and dense toolbars: 40px high like the default button, 12px side
 // padding and 14px text. Used by Input (fieldSize="sm"), SelectTrigger (size="sm"), the field button

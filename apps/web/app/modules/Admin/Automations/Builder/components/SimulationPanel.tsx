@@ -261,7 +261,7 @@ export function SimulationPanel({
                     )}
                   {result.previews.length === 0 && (
                     <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed bg-white px-4 py-12 text-center text-neutral-500">
-                      <Mail className="size-8 text-neutral-400" />
+                      <Mail className="size-8 text-neutral-500" />
                       <p className="text-sm">
                         {t(
                           result.issues.length

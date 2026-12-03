@@ -126,7 +126,7 @@ export function WidgetStudentContinueLearning({
                     )}
                   </div>
                   <ChevronRight
-                    className="size-4 text-neutral-400 transition-transform group-hover:translate-x-0.5 group-hover:text-primary-700"
+                    className="size-4 text-neutral-500 transition-transform group-hover:translate-x-0.5 group-hover:text-primary-700"
                     aria-hidden="true"
                   />
                 </Link>

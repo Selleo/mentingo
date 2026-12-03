@@ -36,7 +36,7 @@ export const UserMultiSelect = ({
     hideClearAllButton
     emptyIndicator={emptyIndicator}
     // Same look and height as the design system text field (Input, SelectTrigger) next to it.
-    className="flex min-h-[52px] w-full items-center rounded-mds-field border-mds-border bg-mds-bg-field px-mds-16 py-1 hover:border-mds-border-strong focus-within:border-mds-focus-ring focus-within:ring-0"
+    className="flex min-h-[52px] w-full items-center rounded-mds-field border-mds-border-strong bg-mds-bg-field px-mds-16 py-1 hover:border-mds-text-body focus-within:border-mds-focus-ring focus-within:ring-1 focus-within:ring-mds-focus-ring"
     badgeClassName="bg-accent text-accent-foreground text-sm hover:bg-accent"
     commandProps={{ label: placeholder }}
     inputProps={{

@@ -57,7 +57,7 @@ export function ContentMarketplaceListingCard({ listing }: ContentMarketplaceLis
               </span>
             )}
           </div>
-          <p className="flex items-center gap-1.5 text-xs leading-none text-neutral-400">
+          <p className="flex items-center gap-1.5 text-xs leading-none text-neutral-500">
             <CalendarDays className="-mt-px size-3.5 shrink-0" aria-hidden />
             {t("contentMarketplace.updated", {
               date: formatLocalizedDate(i18n.language, listing.updatedAt),

@@ -42,7 +42,8 @@ html {
 @layer base {
   :root {
     /* Black, white and greys come from the Mentingo design system palette.
-       Each app step points at the nearest --mtg-bg-* primitive. */
+       Each app step points at the nearest --mtg-bg-* primitive. Steps 500–700 are mostly used for
+       secondary text, so they point at Bg 800 (5.5:1 on white) to meet WCAG 1.4.3. */
     --color-black: var(--mds-color-text);
     --color-white: var(--mds-color-bg-surface);
 
@@ -51,9 +52,9 @@ html {
     --neutral-200: var(--mtg-bg-200);
     --neutral-300: var(--mtg-bg-300);
     --neutral-400: var(--mtg-bg-500);
-    --neutral-500: var(--mtg-bg-600);
-    --neutral-600: var(--mtg-bg-700);
-    --neutral-700: var(--mtg-bg-700);
+    --neutral-500: var(--mtg-bg-800);
+    --neutral-600: var(--mtg-bg-800);
+    --neutral-700: var(--mtg-bg-800);
     --neutral-800: var(--mtg-bg-800);
     --neutral-900: var(--mtg-bg-900);
     --neutral-950: var(--mtg-bg-1000);
@@ -213,13 +214,14 @@ html {
     --destructive: var(--error-600);
     --destructive-foreground: var(--mds-color-text-inverse);
     --border: var(--mds-color-border);
-    --input: var(--mds-color-border);
+    /* Field and switch track boundaries need 3:1 (WCAG 1.4.11), so they use the strong border. */
+    --input: var(--mds-color-border-strong);
     /* rounded-lg / md / sm across the app: kept at 16px when fields moved to 12px. */
     --radius: 1rem;
 
-    /* The design system focus ring is Primary 300; point it at the tenant's Primary 300 so fields,
-       checkboxes and editors (border-mds-focus-ring, shadow-mds-focus-ring) follow the tenant colour. */
-    --mds-color-focus-ring: var(--primary-300);
+    /* Focus of fields, checkboxes and editors (border-mds-focus-ring, shadow-mds-focus-ring) follows
+       the tenant colour. Primary 700, not the lighter 300, so focus meets 3:1 (WCAG 1.4.11, 2.4.7). */
+    --mds-color-focus-ring: var(--primary-700);
     /* Button focus outline (design system default: black) follows the tenant's darker Primary 700. */
     --mds-color-focus-outline: var(--primary-700);
   }

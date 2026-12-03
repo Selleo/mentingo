@@ -86,8 +86,8 @@
   --mds-color-text-subtle: var(
     --mtg-bg-700,
     #7f7f7f
-  ); /* captions, metadata; only ≥ 19 px bold / 24 px */
-  --mds-color-text-placeholder: var(--mtg-bg-400, #bfbfbf);
+  ); /* 4.0:1: only large text (≥ 19 px bold / 24 px); smaller text uses text-muted */
+  --mds-color-text-placeholder: var(--mtg-bg-800, #696969); /* 5.3:1 on the field background */
   --mds-color-text-inverse: var(--mtg-white, #ffffff); /* text on blue and on dark backgrounds */
   --mds-color-text-inverse-hover: var(
     --mtg-primary-300,
@@ -96,9 +96,12 @@
   --mds-color-text-accent: var(
     --mtg-primary-500,
     #4796fd
-  ); /* blue text; only large or underlined */
+  ); /* 3.0:1, below WCAG AA even for large text: decoration only; text uses strong-accent */
   --mds-color-text-strong-accent: var(--mtg-primary-800, #3f58b6); /* blue text, any size (6.4:1) */
-  --mds-color-text-error: var(--mtg-error, #f2674a);
+  --mds-color-text-error: var(
+    --mtg-error,
+    #f2674a
+  ); /* 3.1:1: not for text; error text uses text-error-600 */
 
   /* Backgrounds */
   --mds-color-bg-page: var(--mtg-bg-100, #fafafa);
@@ -116,12 +119,16 @@
   --mds-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23696969' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   /* Borders */
-  --mds-color-border: var(--mtg-bg-200, #eaeaea); /* separators, cards, filled field */
-  --mds-color-border-strong: var(--mtg-bg-300, #d4d4d4); /* checkbox */
+  --mds-color-border: var(--mtg-bg-200, #eaeaea); /* separators, cards; not for field boundaries */
+  --mds-color-border-strong: var(
+    --mtg-bg-600,
+    #949494
+  ); /* fields, checkbox: 3.0:1 on white, the lightest grey meeting WCAG 1.4.11 */
   --mds-color-border-quiet: var(--mtg-bg-500, #a9a9a9); /* Quiet button */
   --mds-color-border-error: var(--mtg-error, #f2674a);
 
   /* Action (buttons, links, selections) */
+  /* White text needs Pressed (6.4:1): on Action it is 3.0:1 and on Action hover 4.45:1. */
   --mds-color-action: var(--mtg-primary-500, #4796fd);
   --mds-color-action-hover: var(--mtg-primary-600, #006fff);
   --mds-color-action-pressed: var(--mtg-primary-800, #3f58b6);
@@ -135,7 +142,10 @@
   --mds-color-tag-bg: var(--mtg-primary-300, #b5d5ff);
   --mds-color-tag-text: var(--mtg-black, #292929);
   --mds-color-tag-white-text: var(--mtg-primary-800, #3f58b6);
-  --mds-color-focus-ring: var(--mtg-primary-300, #b5d5ff); /* fields, checkbox */
+  --mds-color-focus-ring: var(
+    --mtg-primary-800,
+    #3f58b6
+  ); /* fields, checkbox; Primary 300 is only 1.5:1 */
   --mds-color-focus-outline: var(
     --mtg-black,
     #292929

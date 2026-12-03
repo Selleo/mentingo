@@ -199,7 +199,7 @@ export const InputsSection = () => (
     <section className="flex flex-col gap-y-mds-24">
       <GroupHeader
         heading="Stany"
-        description="Tło --mds-color-bg-field, obramowanie --mds-color-border. Hover wzmacnia obramowanie, fokus zmienia je na Primary 300 organizacji, błąd na --mds-color-border-error."
+        description="Tło --mds-color-bg-field, obramowanie --mds-color-border-strong (3:1). Hover je przyciemnia, fokus zmienia na Primary 700 organizacji i pogrubia do 2 px, błąd na --mds-color-border-error."
       />
       <ul className="grid grid-cols-1 gap-mds-16 md:grid-cols-2">
         <ComponentExample

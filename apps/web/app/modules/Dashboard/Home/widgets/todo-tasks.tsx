@@ -95,7 +95,7 @@ function SortableTask({ task, compact, onToggle, onSave, onDelete }: SortableTas
 
       <button
         type="button"
-        className="flex h-7 shrink-0 items-center cursor-grab touch-none text-neutral-400 hover:text-neutral-700 active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2"
+        className="flex h-7 shrink-0 items-center cursor-grab touch-none text-neutral-500 hover:text-neutral-700 active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2"
         {...attributes}
         {...listeners}
         data-testid={DASHBOARD_TODO_HANDLES.TASK_REORDER}

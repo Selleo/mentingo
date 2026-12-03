@@ -68,7 +68,7 @@ const getScopeOptionClassName = ({
   isSelected: boolean;
 }) =>
   match({ isDisabled, isSelected })
-    .with({ isDisabled: true }, () => "cursor-not-allowed border-neutral-200 text-neutral-400")
+    .with({ isDisabled: true }, () => "cursor-not-allowed border-neutral-200 text-neutral-500")
     .with({ isSelected: true }, () => "border-neutral-950 bg-neutral-50 text-neutral-950")
     .otherwise(() => "border-neutral-300 text-neutral-700 hover:bg-neutral-50");
 

@@ -299,7 +299,7 @@ export default function AiConversationsPage() {
           />
         ) : (
           <div className="hidden min-w-0 flex-1 flex-col items-center justify-center gap-3 p-8 text-center text-neutral-500 lg:flex">
-            <MessageSquareText className="size-8 text-neutral-400" aria-hidden="true" />
+            <MessageSquareText className="size-8 text-neutral-500" aria-hidden="true" />
             <p className="text-sm">{selectionMessage}</p>
           </div>
         )}

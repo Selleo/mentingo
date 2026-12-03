@@ -27,7 +27,7 @@ const SourceFavicon = ({ src, className }: { src: string | null; className?: str
     return (
       <Globe
         aria-hidden="true"
-        className={cn("shrink-0 text-neutral-400", className)}
+        className={cn("shrink-0 text-neutral-500", className)}
         data-testid="authoring-source-favicon-fallback"
       />
     );
@@ -125,7 +125,7 @@ export const AuthoringSourceChip = ({ source, className }: ChipProps) => {
               {preview?.description ?? t("courseAuthoring.sources.citation.noDescription")}
             </p>
           )}
-          <p className="truncate text-[11px] text-neutral-400" title={url}>
+          <p className="truncate text-[11px] text-neutral-500" title={url}>
             {url}
           </p>
           <a

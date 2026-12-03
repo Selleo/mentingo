@@ -45,7 +45,8 @@ export const COLOR_GROUPS: ColorGroup[] = [
         variable: "--mtg-primary-500",
         name: "Primary 500",
         usage: "--mtg-primary-500",
-        description: "Kolor marki.",
+        description:
+          "Kolor marki. Biały tekst na nim ma tylko 3:1, więc nie do przycisków z tekstem.",
       },
       {
         variable: "--mtg-primary-600",
@@ -166,19 +167,20 @@ export const COLOR_GROUPS: ColorGroup[] = [
         variable: "--mds-color-border",
         name: "Border",
         usage: "border-mds-border",
-        description: "Separatory, karty, pola.",
+        description: "Separatory i karty (dekoracja, bez wymogu kontrastu).",
       },
       {
         variable: "--mds-color-border-strong",
         name: "Border strong",
         usage: "border-mds-border-strong",
-        description: "Checkbox, hover pola.",
+        description: "Obrys pól i checkboxa (min. 3:1, WCAG 1.4.11).",
       },
       {
         variable: "--mds-color-focus-ring",
         name: "Focus ring",
         usage: "border-mds-focus-ring",
-        description: "Fokus pól i checkboxów. W aplikacji idzie za Primary 300 organizacji.",
+        description:
+          "Fokus pól i checkboxów (min. 3:1). W aplikacji idzie za Primary 700 organizacji.",
       },
       {
         variable: "--mds-color-focus-outline",

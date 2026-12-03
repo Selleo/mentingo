@@ -125,7 +125,7 @@ function Calendar({
       caption_dropdowns:
         "order-2 flex items-center justify-center gap-mds-8 [&_label]:sr-only [&_span]:sr-only",
       dropdown:
-        "h-9 cursor-pointer appearance-none rounded-mds-field border border-mds-border bg-mds-bg-field bg-mds-select-chevron bg-[length:16px] bg-[position:right_10px_center] bg-no-repeat pl-mds-12 pr-mds-32 text-sm font-semibold text-mds-text transition-colors hover:border-mds-border-strong focus:border-mds-focus-ring focus:outline-none",
+        "h-9 cursor-pointer appearance-none rounded-mds-field border border-mds-border-strong bg-mds-bg-field bg-mds-select-chevron bg-[length:16px] bg-[position:right_10px_center] bg-no-repeat pl-mds-12 pr-mds-32 text-sm font-semibold text-mds-text transition-colors hover:border-mds-text-body focus:border-mds-focus-ring focus:outline-none focus:ring-1 focus:ring-mds-focus-ring",
       dropdown_month: "order-2 w-auto",
       dropdown_year: "order-1 w-auto",
       dropdown_icon: "hidden",
@@ -143,7 +143,7 @@ function Calendar({
       head_row: "flex",
       head_row: "flex pb-mds-8",
       head_cell:
-        "flex-1 text-center font-mds-display text-xs font-semibold uppercase tracking-[var(--mds-text-label-tracking)] text-mds-text-subtle",
+        "flex-1 text-center font-mds-display text-xs font-semibold uppercase tracking-[var(--mds-text-label-tracking)] text-mds-text-muted",
       row: "flex w-full mt-1",
       cell: "relative flex flex-1 justify-center p-0 text-center text-sm",
       // Days are circles: hover, today and the selected day all keep the round shape.
@@ -154,7 +154,7 @@ function Calendar({
       day_selected:
         "bg-primary-700 !text-white hover:bg-primary-600 hover:!text-white focus:bg-primary-700 focus:!text-white",
       day_today: "bg-mds-bg-subtle text-mds-text",
-      day_outside: "day-outside text-neutral-400 opacity-50",
+      day_outside: "day-outside text-neutral-500 opacity-50",
       day_disabled: "text-neutral-300 opacity-50",
       day_range_middle: "aria-selected:bg-neutral-100 aria-selected:text-neutral-900 rounded-none",
       day_hidden: "invisible",

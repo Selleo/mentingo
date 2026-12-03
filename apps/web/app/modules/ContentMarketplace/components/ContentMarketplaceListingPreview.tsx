@@ -164,7 +164,7 @@ function ListingPreviewHero({
         {learningOutcomes.length > 0 && (
           <aside className="hidden w-[40%] shrink-0 rounded-2xl bg-black/15 p-4 backdrop-blur-[2px] lg:block">
             <h3 className="mb-4 flex items-center gap-3 font-gothic text-xl font-bold text-white">
-              <CheckCircle2 className="size-8 shrink-0 text-success-500" aria-hidden />
+              <CheckCircle2 className="size-8 shrink-0 text-success-600" aria-hidden />
               {t("modernCourseView.overview.whatYouWillMaster")}
             </h3>
             <ul className="space-y-2">
@@ -192,7 +192,7 @@ function LearningOutcomesList({ learningOutcomes }: { learningOutcomes: string[]
   return (
     <section className="rounded-2xl bg-primary-50 p-5 lg:hidden">
       <h3 className="h6 mb-4 flex items-center gap-2 text-neutral-950">
-        <CheckCircle2 className="size-6 shrink-0 text-success-500" aria-hidden />
+        <CheckCircle2 className="size-6 shrink-0 text-success-600" aria-hidden />
         {t("modernCourseView.overview.whatYouWillMaster")}
       </h3>
       <ul className="flex flex-col gap-3">

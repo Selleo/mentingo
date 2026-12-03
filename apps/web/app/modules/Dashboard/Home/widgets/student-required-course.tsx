@@ -130,7 +130,7 @@ export function WidgetStudentRequiredCourse({
                   </p>
                 </div>
                 <ChevronRight
-                  className="size-4 shrink-0 text-neutral-400 transition-transform group-hover:translate-x-0.5"
+                  className="size-4 shrink-0 text-neutral-500 transition-transform group-hover:translate-x-0.5"
                   aria-hidden="true"
                 />
               </Link>

@@ -332,7 +332,7 @@ function GoogleGroupRowItem({
         <button
           ref={setActivatorNodeRef}
           type="button"
-          className="flex size-7 cursor-grab items-center justify-center rounded text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 active:cursor-grabbing"
+          className="flex size-7 cursor-grab items-center justify-center rounded text-neutral-500 hover:bg-neutral-100 hover:text-neutral-700 active:cursor-grabbing"
           aria-label={t("directorySync.groups.dragToReorder")}
           {...attributes}
           {...listeners}

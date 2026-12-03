@@ -74,7 +74,7 @@ export const getActivityLogsColumns = (
           <span className="text-sm font-semibold text-neutral-950">
             {format(createdAt, "HH:mm:ss")}
           </span>
-          <span className="mt-1 text-sm text-neutral-400">{format(createdAt, "MMM d, yyyy")}</span>
+          <span className="mt-1 text-sm text-neutral-500">{format(createdAt, "MMM d, yyyy")}</span>
         </div>
       );
     },

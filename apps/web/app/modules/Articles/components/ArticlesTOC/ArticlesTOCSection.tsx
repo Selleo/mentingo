@@ -65,7 +65,7 @@ export function ArticlesTOCSection({
 
           <span
             className={cn(
-              "text-xs leading-4 text-neutral-400 transition-colors group-hover:text-primary-700",
+              "text-xs leading-4 text-neutral-500 transition-colors group-hover:text-primary-700",
               isOpen && "text-primary-700",
             )}
           >

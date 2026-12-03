@@ -281,7 +281,7 @@ const AuthoringQuestionCard = ({
         }}
       />
       <div className="flex items-center justify-between gap-2 px-1.5 pt-1">
-        <span className="hidden text-[11px] text-neutral-400 sm:inline">
+        <span className="hidden text-[11px] text-neutral-500 sm:inline">
           {t("courseAuthoring.conversation.questionSubmitHint")}
         </span>
         <Button
@@ -369,7 +369,7 @@ const AuthoringQuestionCard = ({
           answerForm
         )}
         {shortcutsEnabled && (
-          <p className="hidden text-[11px] text-neutral-400 sm:block">
+          <p className="hidden text-[11px] text-neutral-500 sm:block">
             {t("courseAuthoring.conversation.questionShortcutHint")}
           </p>
         )}
