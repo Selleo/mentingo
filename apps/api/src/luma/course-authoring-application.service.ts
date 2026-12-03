@@ -125,7 +125,7 @@ function validateFrozenPodcasts(
   if ("deferredPodcasts" in exported && exported.deferredPodcasts !== undefined) {
     const legacy = exported.deferredPodcasts;
     if (!Array.isArray(legacy) || legacy.length)
-      throw new ConflictException("courseAuthoring.errors.assetNotReady");
+      throw new ConflictException("courseAuthoring.review.podcastNotReady");
   }
 
   const operationIds = new Set(exported.operations.map(({ operationId }) => operationId));
@@ -145,7 +145,7 @@ function validateFrozenPodcasts(
       operationIds.has(request.operationId) &&
       assetsById.get(request.assetId)?.operationId !== request.operationId
     )
-      throw new ConflictException("courseAuthoring.errors.assetNotReady");
+      throw new ConflictException("courseAuthoring.review.podcastNotReady");
   }
 
   const placed = new Set<string>();
@@ -158,7 +158,7 @@ function validateFrozenPodcasts(
       if (!assetId) continue;
       const asset = assetsById.get(assetId);
       const isAudio = node.is('audio[data-node-type="audio"]');
-      if (isAudio && !asset) throw new ConflictException("courseAuthoring.errors.assetNotReady");
+      if (isAudio && !asset) throw new ConflictException("courseAuthoring.review.podcastNotReady");
       if (!asset) continue;
       if (
         !isAudio ||
@@ -285,6 +285,7 @@ export class CourseAuthoringApplicationService {
             AUTHORING_PROPOSAL_NOT_ACCEPTED: "courseAuthoring.errors.proposalNotReady",
             AUTHORING_PROPOSAL_NOT_READY: "courseAuthoring.errors.proposalNotReady",
             AUTHORING_ASSET_NOT_READY: "courseAuthoring.errors.assetNotReady",
+            AUTHORING_PODCAST_NOT_READY: "courseAuthoring.review.podcastNotReady",
             AUTHORING_DEPENDENCY_UNREADY: "courseAuthoring.errors.missingDependency",
             AUTHORING_CHAPTER_DEPENDENCY_UNREADY: "courseAuthoring.errors.missingDependency",
             AUTHORING_OPERATION_CONFLICT: "courseAuthoring.errors.invalidOperations",

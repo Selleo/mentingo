@@ -232,7 +232,7 @@ describe("Podcast apply readiness", () => {
       "keeps its audio placement",
       `<audio data-node-type="audio" data-authoring-asset-id="${assetId}" src="authoring-asset:${assetId}"></audio>`,
       false,
-      "courseAuthoring.errors.assetNotReady",
+      "courseAuthoring.review.podcastNotReady",
     ],
     [
       "still ships its asset",
@@ -284,7 +284,7 @@ describe("Podcast apply readiness", () => {
         { commandId: exportId, proposalIds: [assetId] },
         actor,
       ),
-    ).rejects.toThrow("courseAuthoring.errors.assetNotReady");
+    ).rejects.toThrow("courseAuthoring.review.podcastNotReady");
     expect(test.enqueue).not.toHaveBeenCalled();
   });
 
@@ -295,7 +295,7 @@ describe("Podcast apply readiness", () => {
     test.exported.exportHash = courseAuthoringExportHash(test.exported);
 
     await expect(test.service.process({ courseId, sessionId, exportId, actor })).rejects.toThrow(
-      "courseAuthoring.errors.assetNotReady",
+      "courseAuthoring.review.podcastNotReady",
     );
     expect(test.applyPreparedExport).not.toHaveBeenCalled();
     expect(test.client.authoring.downloadAsset).not.toHaveBeenCalled();
@@ -315,7 +315,7 @@ describe("Podcast apply readiness", () => {
         { commandId: exportId, proposalIds: [assetId] },
         actor,
       ),
-    ).rejects.toThrow("courseAuthoring.errors.assetNotReady");
+    ).rejects.toThrow("courseAuthoring.review.podcastNotReady");
     expect(test.enqueue).not.toHaveBeenCalled();
   });
 });
@@ -410,15 +410,16 @@ describe("CourseAuthoringApplicationService immutable preparation", () => {
     expect(test.applyPreparedExport).not.toHaveBeenCalled();
   });
   it.each([
-    ["AUTHORING_CHAPTER_DEPENDENCY_UNREADY", "missingDependency"],
-    ["AUTHORING_DEPENDENCY_UNREADY", "missingDependency"],
-    ["AUTHORING_ASSET_NOT_READY", "assetNotReady"],
-    ["AUTHORING_PROPOSAL_NOT_ACCEPTED", "proposalNotReady"],
-    ["AUTHORING_PROPOSAL_NOT_READY", "proposalNotReady"],
-    ["AUTHORING_OPERATION_CONFLICT", "invalidOperations"],
-    ["AUTHORING_APPLICATION_PENDING", "applicationInProgress"],
-    ["AUTHORING_EXPORT_PENDING", "applicationInProgress"],
-    ["UNKNOWN_CONFLICT", "invalidCommand"],
+    ["AUTHORING_CHAPTER_DEPENDENCY_UNREADY", "errors.missingDependency"],
+    ["AUTHORING_DEPENDENCY_UNREADY", "errors.missingDependency"],
+    ["AUTHORING_ASSET_NOT_READY", "errors.assetNotReady"],
+    ["AUTHORING_PODCAST_NOT_READY", "review.podcastNotReady"],
+    ["AUTHORING_PROPOSAL_NOT_ACCEPTED", "errors.proposalNotReady"],
+    ["AUTHORING_PROPOSAL_NOT_READY", "errors.proposalNotReady"],
+    ["AUTHORING_OPERATION_CONFLICT", "errors.invalidOperations"],
+    ["AUTHORING_APPLICATION_PENDING", "errors.applicationInProgress"],
+    ["AUTHORING_EXPORT_PENDING", "errors.applicationInProgress"],
+    ["UNKNOWN_CONFLICT", "errors.invalidCommand"],
   ])("preserves the actionable export conflict %s", async (reason, message) => {
     const test = setup();
     test.client.authoring.prepareExport.mockRejectedValue({
@@ -432,7 +433,7 @@ describe("CourseAuthoringApplicationService immutable preparation", () => {
         { commandId: assetId, proposalIds: [assetId] },
         actor,
       ),
-    ).rejects.toThrow(`courseAuthoring.errors.${message}`);
+    ).rejects.toThrow(`courseAuthoring.${message}`);
     expect(test.enqueue).not.toHaveBeenCalled();
   });
   it("retains the specific unsupported-language failure in application status", async () => {
