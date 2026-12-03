@@ -226,8 +226,8 @@ describe("Quiz lesson authoring (e2e)", () => {
             true,
           ),
         );
-        const blankFeedback = [firstBlankId, secondBlankId].map(
-          (blankId) => feedback.questions[0].options?.find(({ id }) => id === blankId),
+        const blankFeedback = [firstBlankId, secondBlankId].map((blankId) =>
+          feedback.questions[0].options?.find(({ id }) => id === blankId),
         );
 
         expect(result).toMatchObject({ attemptNumber: 1, score: expectedScore });
