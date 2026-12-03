@@ -192,7 +192,10 @@ class Workflows(unittest.TestCase):
                                                   'id-token': 'write'})
         publish, pages = self.publish['jobs']['publish'], self.publish['jobs']['pages']
         self.assertEqual(self.publish['permissions'], {})
-        self.assertNotIn('environment', publish)
+        self.assertEqual(publish['environment'], 'release-film')
+        token_steps = [step['name'] for step in publish['steps'] if 'PR_VIDEO_UPLOAD_TOKEN' in str(step)]
+        self.assertEqual(token_steps, ['Publish the film'])
+        self.assertNotIn('PR_VIDEO_UPLOAD_TOKEN', str(pages))
         self.assertEqual(publish['permissions'], {'actions': 'read', 'contents': 'write', 'pages': 'read'})
         self.assertIs(self.publish['on']['workflow_dispatch']['inputs']['replace']['default'], False)
         self.assertIs(self.publish['on']['workflow_call']['inputs']['replace']['default'], False)

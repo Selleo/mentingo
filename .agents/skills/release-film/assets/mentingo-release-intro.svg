@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".24" gradientUnits="objectBoundingBox"><stop stop-color="#fafcff"/><stop offset=".54" stop-color="#eef5ff"/><stop offset="1" stop-color="#b5d5ff"/></linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#3f58b6" stroke-opacity=".065"/></pattern>
+    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#82bdff"/><stop offset=".55" stop-color="#4796fd"/><stop offset="1" stop-color="#365cc3"/></linearGradient>
+    <path id="spark" d="M0 -240 C0 -98 -98 0 -240 0 C-98 0 0 98 0 240 C0 98 98 0 240 0 C98 0 0 -98 0 -240Z"/>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="1080" fill="url(#grid)"/>
+  <g transform="translate(1585 545) rotate(10)" fill="none" stroke="#4796fd">
+    <circle r="414" stroke-opacity=".15"/><circle r="340" stroke-opacity=".24"/>
+    <use xlink:href="#spark" transform="scale(1.34)" stroke-opacity=".40" stroke-width="2"/>
+    <use xlink:href="#spark" transform="scale(1.13)" stroke-opacity=".53" stroke-width="2"/>
+    <use xlink:href="#spark" fill="url(#ink)" stroke="none"/>
+  </g>
+  <use xlink:href="mentingo-tutorial-banner.svg#mentingo-wordmark" transform="translate(152 110) scale(.8)"/>
+  <rect x="152" y="376" width="84" height="8" rx="4" fill="#4796fd"/>
+</svg>
