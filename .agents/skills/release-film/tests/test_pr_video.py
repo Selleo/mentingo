@@ -112,6 +112,7 @@ class Inputs(unittest.TestCase):
                 {item["path"] for item in inputs["files"]}, {"screen.tsx", "button.tsx"}
             )
             self.assertTrue(all(set(item) == {"path"} for item in inputs["files"]))
+            self.assertIn("second visible change", inputs["commit_subjects"])
             self.assertNotIn("new status", json.dumps(inputs))
             self.assertNotIn("old status", json.dumps(inputs))
 
@@ -145,6 +146,8 @@ class Inputs(unittest.TestCase):
                 if arguments[0] == "diff":
                     self.assertIn("--name-only", arguments)
                     return "apps/web/screen.tsx\0"
+                if arguments[0] == "log":
+                    return "Update the visible screen"
                 if arguments[0] == "ls-tree":
                     self.assertIn(HEAD, arguments)
                     return existing + "\0"

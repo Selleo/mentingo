@@ -187,7 +187,7 @@ class Workflows(unittest.TestCase):
         self.assertNotIn('secrets', chained)
         self.assertEqual(chained['with'], {'run_id': '${{ github.run_id }}', 'target': 'release',
                                            'replace': '${{ inputs.replace }}'})
-        self.assertEqual(chained['if'], "${{ github.event_name == 'workflow_dispatch' && !inputs.pr_number && !inputs.pr_video_branch_test && !inputs.pr_video_retry_run_id && inputs.publish }}")
+        self.assertEqual(chained['if'], "${{ format('{0}', inputs.publish) == 'true' }}")
         self.assertEqual(chained['permissions'], {'actions': 'read', 'contents': 'write', 'pages': 'write',
                                                   'id-token': 'write'})
         publish, pages = self.publish['jobs']['publish'], self.publish['jobs']['pages']
@@ -275,9 +275,40 @@ class PublishedRelease(unittest.TestCase):
         done, args, summary = self.dispatch()
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(args, ['workflow', 'run', 'release-film.yml', '--repo', 'Selleo/mentingo', '--ref', 'main',
-                                '-f', 'tag=v4.20.1', '-f', 'learn=sync', '-F', 'publish=true', '-F', 'replace=false'])
+                                '-f', 'mode=release', '-f', 'tag=v4.20.1', '-f', 'learn=sync', '-F', 'publish=true', '-F', 'replace=false'])
         self.assertIn('v4.20.1', summary)
         self.assertIn('https://github.com/Selleo/mentingo/actions/workflows/release-film.yml', summary)
+
+    def route(self, supplied):
+        workflow = load(RECORD)
+        inputs = workflow['on']['workflow_dispatch']['inputs']
+        step, = workflow['jobs']['route']['steps']
+        env = dict(os.environ)
+        for key, expression in step['env'].items():
+            field = re.fullmatch(r'\$\{\{ inputs\.(\w+) \}\}', expression)[1]
+            value = supplied.get(field, inputs[field].get('default', ''))
+            env[key] = str(value).lower() if isinstance(value, bool) else str(value)
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / 'outputs'
+            done = subprocess.run(['bash', '-c', step['run']], env=dict(env, GITHUB_OUTPUT=str(output)),
+                                  capture_output=True, text=True, timeout=5)
+            return done.returncode, output.read_text().strip() if output.exists() else ''
+
+    def test_release_dispatch_reaches_exactly_the_release_route(self):
+        done, args, _ = self.dispatch('v4.38.1')
+        self.assertEqual(done.returncode, 0)
+        supplied = dict(arg.split('=', 1) for arg in args if '=' in arg)
+        for defaults in ({}, {'pr_number': '0', 'pr_video_branch_test': 'false'}):
+            self.assertEqual(self.route({**defaults, **supplied}), (0, 'mode=release'))
+
+    def test_pr_routing_and_invalid_mixed_inputs(self):
+        for inputs in ({'mode': 'pr', 'pr_number': '2362'}, {'pr_number': 2362},
+                       {'mode': 'pr', 'pr_number': 2362, 'expected_head': 'a' * 40, 'pr_video_retry_run_id': '99'}):
+            self.assertEqual(self.route(inputs), (0, 'mode=pr'))
+        for inputs in ({'mode': 'pr'}, {'mode': 'other'}, {'mode': 'release', 'pr_video_branch_test': 'true'},
+                       {'mode': 'release', 'pr_video_retry_run_id': '99'}, {'mode': 'pr', 'pr_number': 2, 'tag': 'v1'},
+                       {'mode': 'pr', 'pr_number': 2, 'pr_video_retry_run_id': '99'}):
+            self.assertEqual(self.route(inputs), (1, ''))
 
     def test_a_failed_dispatch_fails_the_job_without_claiming_a_recording_was_queued(self):
         done, _, summary = self.dispatch(exit_code=1)

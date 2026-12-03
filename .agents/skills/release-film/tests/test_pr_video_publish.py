@@ -98,6 +98,26 @@ class Publish(unittest.TestCase):
         bundle = publisher.Bundle(self.video, 'c' * 64, (publisher.Flow('previous', 'Earlier flow'),))
         return publisher.video_section('d' * 40, bundle, OLD_ATTACHMENT)
 
+    def test_skip_notice_at_end_is_safe_and_idempotent(self):
+        self.current['body'] = 'Author text\n' + self.old_section() + '\nReview notes'
+        reason = 'Only logging changed.\n@team <img>'
+        for _ in range(2):
+            publisher.publish_skip(REPOSITORY, NUMBER, HEAD_SHA, reason)
+        self.assertEqual(len(self.patches), 1)
+        body = self.patches[0]
+        self.assertTrue(body.startswith('Author text\n\nReview notes'))
+        self.assertTrue(body.endswith(publisher.MARK_END))
+        self.assertIn('Video skipped', body)
+        self.assertIn('Only logging changed', body)
+        self.assertNotIn('@team', body)
+        self.assertFalse(self.uploads)
+
+    def test_skip_notice_does_not_update_a_newer_head(self):
+        self.current['head']['sha'] = 'f' * 40
+        result = publisher.publish_skip(REPOSITORY, NUMBER, HEAD_SHA, 'Only internal logging changed.')
+        self.assertEqual(result['reason'], 'stale')
+        self.assertFalse(self.patches)
+
     def test_native_upload_is_appended_after_all_original_user_text(self):
         original = '  # Human description\n\n- untouched checklist\n\n'
         self.current['body'] = original

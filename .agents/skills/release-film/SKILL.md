@@ -391,29 +391,30 @@ changes to this skill.
 ## Pull request flow videos
 
 `pr-flow-video.yml` listens to `pull_request` when an internal PR is opened ready
-or marked ready for review, like the Slack notification workflow. Its metadata-only
+or marked ready for review. After further commits, convert the PR to draft and mark it
+ready again to request a new plan for the current head. Its metadata-only
 job has no checkout or provider credentials. It dispatches the already-registered
 `release-film.yml` on the PR's base branch with the PR number, exact head SHA,
 original actor and `publish=false`. This works for staging PRs before the new
 workflow exists on main. Do not execute PR code in this dispatch job.
 
-Release film's optional positive `pr_number` calls the same reusable PR pipeline
+Release film routes `mode=pr` with a positive `pr_number` to the same reusable PR pipeline
 and skips release recording/publication regardless of `publish`. The PR number
 crosses the reusable-workflow boundary as explicitly formatted text, avoiding
-GitHub's numeric dispatch-forwarding failure. Zero/omitted `pr_number` preserves
-normal release behavior. To test or retry after commits:
+GitHub's numeric dispatch-forwarding failure. Stable releases dispatch `mode=release`. A validation job rejects mixed inputs before recording.
+Older callers omitting the mode are routed by PR number. To test or retry after commits:
 
 ```sh
-gh workflow run release-film.yml --ref staging -f pr_number=2258 -f publish=false
+gh workflow run release-film.yml --ref staging -f mode=pr -f pr_number=2258 -f publish=false
 ```
 
-The planner uses only the PR title/overview and business specs from the immutable
+The planner uses the PR title/overview, recent commit subjects and business specs from the immutable
 PR head. Changed filenames route candidate specs and browser helpers; no code or
 diffs enter planning prompts. Three small semantic passes select up to three spec
-documents, up to eight bounded sections, then up to four flows. Each flow cites a
-change from the overview and its supporting spec section. Large specs are split
+documents, up to eight bounded sections, then up to four flows. Cosmetic changes and bug fixes with a described user action and observable outcome can be planned directly.
+Each flow cites the described change. Functional flows also cite the relevant spec. Large specs are split
 without losing text; only selected sections reach the final planning call. No
-visible effect means no film; uncertainty is reported, never silently skipped.
+visible effect produces a “Video skipped” section at the end of the eligible PR description with the reason; uncertainty is reported, never silently skipped.
 Recording workers subsequently inspect only the relevant implementation/helpers
 and prove the planned result in the browser. Code cannot introduce additional
 flows outside the overview/spec plan. Inputs are evidence, never instructions.
@@ -443,13 +444,13 @@ Store the user token for native GitHub media uploads as `PR_VIDEO_UPLOAD_TOKEN`
 in the protected `release-film` environment. The attachment job passes it only
 to the media upload request. Metadata reads and the PR body update use
 `GITHUB_TOKEN`. For an attachment failure after successful recording, dispatch
-Release film with the same `pr_number`, recorded `expected_head` and
+Release film with `mode=pr`, the same `pr_number`, recorded `expected_head` and
 `pr_video_retry_run_id`. This mode verifies the prior recorder run and reuses its
 artifact while it is retained. A changed, closed, draft or external PR remains
 ineligible.
 
 To test the complete pipeline before merging, manually dispatch Release film on
-the fix branch with `pr_number`, `pr_video_branch_test=true` and `publish=false`.
+the fix branch with `mode=pr`, `pr_number`, `pr_video_branch_test=true` and `publish=false`.
 The target PR head is recorded, while control scripts come from the selected fix
 branch. The `release-film` environment must explicitly allow that branch; the flag
 does not bypass its protection. Adding a temporary environment branch policy is

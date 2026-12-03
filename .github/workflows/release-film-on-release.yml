@@ -26,6 +26,6 @@ jobs:
         run: |
           set -euo pipefail
           gh workflow run release-film.yml --repo "${GITHUB_REPOSITORY}" --ref "${DEFAULT_BRANCH}" \
-            -f "tag=${RELEASE_TAG}" -f learn=sync -F publish=true -F replace=false
+            -f mode=release -f "tag=${RELEASE_TAG}" -f learn=sync -F publish=true -F replace=false
           printf 'Queued the film for **%s**. Follow recording and publication in [Release film](%s/%s/actions/workflows/release-film.yml).\n' \
             "${RELEASE_TAG}" "${GITHUB_SERVER_URL}" "${GITHUB_REPOSITORY}" >> "${GITHUB_STEP_SUMMARY}"
