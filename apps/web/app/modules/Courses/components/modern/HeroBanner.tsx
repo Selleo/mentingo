@@ -219,7 +219,7 @@ const HeroBanner = ({
         )}
       >
         <div className="max-w-2xl space-y-3 md:space-y-4">
-          <h1 className="h1 -mt-3 text-3xl leading-tight md:mt-0 md:text-4xl md:leading-relaxed md:text-white md:[text-shadow:0_1px_12px_rgb(0_0_0/0.25)]">
+          <h1 className="h1 -mt-3 text-3xl leading-tight md:mt-0 md:text-4xl md:leading-snug md:text-white md:[text-shadow:0_1px_12px_rgb(0_0_0/0.25)]">
             {title}
           </h1>
 

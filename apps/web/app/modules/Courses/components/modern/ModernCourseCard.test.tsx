@@ -34,6 +34,29 @@ describe("ModernCourseCard picker variant", () => {
 
     expect(video).toHaveClass("opacity-100");
   });
+
+  it("keeps the title on the card while the trailer plays", () => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => undefined);
+
+    const { container } = renderWith().render(
+      <ModernCourseCard
+        id="course-1"
+        title="Leadership"
+        trailerUrl="https://example.test/trailer.mp4"
+        variant="picker"
+        mediaState="play"
+        onSelect={vi.fn()}
+      />,
+    );
+    const video = container.querySelector("video");
+    if (!video) throw new Error("Expected a trailer video");
+
+    fireEvent.playing(video);
+
+    const titleOverlay = screen.getByRole("heading", { name: "Leadership" }).parentElement;
+    expect(titleOverlay).not.toHaveStyle({ opacity: "0" });
+  });
 });
 
 describe("ModernCourseCard carousel variant", () => {
@@ -55,27 +78,16 @@ describe("ModernCourseCard carousel variant", () => {
     return renderWith().render(<RemixStub />);
   };
 
-  it("offers to start a course that has no progress, without a percentage or bar", () => {
+  it("shows no progress bar for a course that has not been started", () => {
     renderCard();
 
-    expect(screen.getByText("Start")).toBeInTheDocument();
-    expect(screen.queryByText(/%$/)).not.toBeInTheDocument();
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
   });
 
-  it("offers to continue a course in progress and shows its completion", () => {
+  it("shows the completion of a course in progress on its progress bar", () => {
     renderCard(42);
 
-    expect(screen.getByText("Continue")).toBeInTheDocument();
-    expect(screen.getByText("42%")).toBeInTheDocument();
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "42");
-  });
-
-  it("offers to repeat a completed course, without a percentage", () => {
-    renderCard(100);
-
-    expect(screen.getByText("Repeat course")).toBeInTheDocument();
-    expect(screen.queryByText("100%")).not.toBeInTheDocument();
   });
 
   it("marks a course assigned with a due date", () => {

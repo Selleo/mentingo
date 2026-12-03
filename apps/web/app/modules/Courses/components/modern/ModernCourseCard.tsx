@@ -5,7 +5,7 @@ import { isEqual } from "lodash-es";
 import { Check, Clock, Play } from "lucide-react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 
 import DefaultPhotoCourse from "~/assets/svgs/default-photo-course.svg";
 import { CardBadge } from "~/components/CardBadge";
@@ -214,18 +214,6 @@ const ModernCourseCard = (props: ModernCourseCardProps) => {
     .otherwise(() => null);
   const metaLabel = [durationLabel, lessonsLabel].filter(Boolean).join(" · ");
 
-  // Not started → start, in progress → continue with the percentage, completed → repeat.
-  const action = match(roundedProgress)
-    .with(0, () => ({ label: t("studentCoursesView.modernView.hero.start"), percent: null }))
-    .with(
-      P.when((value) => value >= 100),
-      () => ({ label: t("courseRepetition.repeat"), percent: null }),
-    )
-    .otherwise((value) => ({
-      label: t("studentCoursesView.button.continue"),
-      percent: `${value}%`,
-    }));
-
   const isEmbed = useMemo(() => trailerUrl && isAllowedIframeUrl(trailerUrl), [trailerUrl]);
   const embedSrc = useMemo(
     () => (trailerUrl && isEmbed ? getEmbedUrlWithParams(trailerUrl) : null),
@@ -288,25 +276,21 @@ const ModernCourseCard = (props: ModernCourseCardProps) => {
   }, []);
 
   const image = (
-    <>
-      <img
-        src={thumbnailUrl || DefaultPhotoCourse}
-        alt={title}
-        className="h-full w-full object-cover"
-        onError={(event) => {
-          (event.target as HTMLImageElement).src = DefaultPhotoCourse;
-        }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black via-black/50 to-transparent"
-      />
-    </>
+    <img
+      src={thumbnailUrl || DefaultPhotoCourse}
+      alt={title}
+      className="h-full w-full object-cover"
+      onError={(event) => {
+        (event.target as HTMLImageElement).src = DefaultPhotoCourse;
+      }}
+    />
   );
 
   const isVideoVisible = isMediaActive && showVideo;
-  // The title and progress stay on the image when the card expands; they only give way to a trailer.
-  const isOverlayTextHidden = isVideoVisible;
+  // Badges give way to a trailer. The title moves into the panel under the media while it is open
+  // (it stays on the media in the picker, which has no panel); the progress bar stays on the media.
+  const areBadgesHidden = isVideoVisible;
+  const isTitleInPanel = isHovered && !isPicker;
 
   const surfaceStyle: CSSProperties = {
     transform: isExpanded
@@ -340,7 +324,7 @@ const ModernCourseCard = (props: ModernCourseCardProps) => {
           <div
             className="absolute inset-x-mds-12 top-mds-12 z-30 flex flex-col items-start gap-y-mds-4 transition-[opacity,transform]"
             style={{
-              opacity: isOverlayTextHidden ? 0 : 1,
+              opacity: areBadgesHidden ? 0 : 1,
               // Undo the card's hover scale so badges keep their size while the card grows.
               transform: isExpanded ? `scale(${1 / EXPANDED_CARD_SCALE})` : "scale(1)",
               transformOrigin: "top left",
@@ -426,14 +410,24 @@ const ModernCourseCard = (props: ModernCourseCardProps) => {
           <div className="absolute inset-0">{image}</div>
         )}
 
+        {/* Above the image and the trailer, so the white title stays readable on both. */}
         <div
-          className="absolute inset-x-mds-16 bottom-mds-16 z-20 flex flex-col gap-y-mds-12 transition-opacity ease-out"
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black via-black/50 to-transparent transition-opacity ease-out"
           style={{
-            opacity: isOverlayTextHidden ? 0 : 1,
+            opacity: isTitleInPanel ? 0 : 1,
             transitionDuration: CONTENT_TRANSITION_DURATION,
           }}
-        >
-          <h3 className="line-clamp-2 break-words font-mds-display text-[length:var(--mds-text-body-lg-size)] font-semibold leading-tight tracking-[0.02em] text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.6)]">
+        />
+
+        <div className="absolute inset-x-mds-16 bottom-mds-16 z-20 flex flex-col gap-y-mds-12">
+          <h3
+            className="line-clamp-2 break-words font-mds-text text-[1.0625rem] font-semibold leading-snug tracking-[0.02em] text-white transition-opacity ease-out [text-shadow:0_1px_3px_rgb(0_0_0/0.6)]"
+            style={{
+              opacity: isTitleInPanel ? 0 : 1,
+              transitionDuration: CONTENT_TRANSITION_DURATION,
+            }}
+          >
             {title}
           </h3>
           {showProgress && (
@@ -469,24 +463,23 @@ const ModernCourseCard = (props: ModernCourseCardProps) => {
             transitionDelay: isHovered ? "0.1s" : "0s",
           }}
         >
-          {/* The expanded card is scaled 1.25×, so meta and description are set smaller to read at
-              12px and 14px on screen. */}
+          {/* The expanded card is scaled 1.25×, so title, meta and description are set smaller to
+              read at 17px, 12px and 14px on screen. */}
           <div className="flex flex-col gap-y-mds-4 px-mds-12 pb-mds-12 pt-mds-8">
-            <div className="mb-mds-4 flex min-w-0 items-center gap-x-mds-8">
+            {/* The heading on the media stays for screen readers, so this copy is hidden from them. */}
+            <div className="mb-mds-4 flex items-center gap-x-mds-8">
+              <p
+                aria-hidden
+                className="line-clamp-2 min-w-0 flex-1 break-words font-mds-text text-[0.85rem] font-semibold leading-snug text-mds-text"
+              >
+                {title}
+              </p>
               <span
                 aria-hidden
                 className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"
               >
                 <Play className="size-4 translate-x-px" />
               </span>
-              <span className="truncate font-mds-display text-[0.625rem] font-semibold uppercase tracking-[0.1em] text-mds-text">
-                {action.label}
-              </span>
-              {action.percent && (
-                <span className="ml-auto text-[0.625rem] font-bold text-primary-700">
-                  {action.percent}
-                </span>
-              )}
             </div>
 
             {metaLabel && <p className="truncate text-[0.6rem] text-mds-text-muted">{metaLabel}</p>}
