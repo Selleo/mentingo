@@ -210,7 +210,9 @@ export function WidgetEventCalendar() {
             </Link>
           }
         />
-        <DashboardWidgetContent className="!overflow-y-hidden grid grid-cols-[minmax(0,3fr)_1px_minmax(0,2fr)] items-stretch">
+        {/* Phones: the calendar on top and the events under it, scrolling together in the card.
+            From md up: side by side, with only the event list scrolling. */}
+        <DashboardWidgetContent className="flex flex-col md:grid md:grid-cols-[minmax(0,3fr)_1px_minmax(0,2fr)] md:items-stretch md:!overflow-y-hidden">
           {isAllEventsLoading || isAllEventsError ? (
             <div>
               <DashboardWidgetQueryState
@@ -248,7 +250,7 @@ export function WidgetEventCalendar() {
                   labelMonthDropdown: () => t("dashboardHome.widgets.event_calendar.selectMonth"),
                   labelYearDropdown: () => t("dashboardHome.widgets.event_calendar.selectYear"),
                 }}
-                className="h-full min-w-0 !w-full max-w-none overflow-hidden p-2"
+                className="h-72 min-w-0 shrink-0 !w-full max-w-none overflow-hidden p-2 md:h-full"
                 classNames={{
                   months: "h-full w-full",
                   month:
@@ -267,11 +269,12 @@ export function WidgetEventCalendar() {
                   day: "relative size-9 rounded-full p-0 text-xs text-mds-text hover:bg-mds-bg-subtle aria-selected:hover:bg-primary-600 after:absolute after:bottom-1.5 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:content-['']",
                 }}
               />
-              <Separator orientation="vertical" className="h-full" />
+              <Separator className="my-2 md:hidden" />
+              <Separator orientation="vertical" className="hidden h-full md:block" />
               <div
                 ref={eventListScrollFade.ref}
                 className={cn(
-                  "min-h-0 min-w-0 self-stretch overflow-y-auto px-2 pb-2",
+                  "min-w-0 px-2 pb-2 md:min-h-0 md:self-stretch md:overflow-y-auto",
                   eventListScrollFade.className,
                 )}
               >

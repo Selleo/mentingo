@@ -49,6 +49,7 @@ export function SortableWidget({ widget, isEditing, onSizeChange }: SortableWidg
   } = useSortable({ id: widget.id, disabled: !isEditing });
   const title = t(registryEntry.titleKey);
   const span = dashboardSizeToSpan(widget.size);
+  const mobileRows = registryEntry.mobileRows ?? span.rows;
 
   return (
     <div
@@ -58,9 +59,14 @@ export function SortableWidget({ widget, isEditing, onSizeChange }: SortableWidg
       style={{
         transform: CSS.Translate.toString(transform),
         transition,
-        gridRow: `span ${span.rows} / span ${span.rows}`,
+        ["--widget-rows" as string]: span.rows,
+        ["--widget-mobile-rows" as string]: mobileRows,
       }}
-      className={cn("min-w-0", WIDGET_COLUMN_CLASSES[span.columns], isDragging && "z-10")}
+      className={cn(
+        "min-w-0 [grid-row:span_var(--widget-mobile-rows)/span_var(--widget-mobile-rows)] md:[grid-row:span_var(--widget-rows)/span_var(--widget-rows)]",
+        WIDGET_COLUMN_CLASSES[span.columns],
+        isDragging && "z-10",
+      )}
     >
       <motion.div
         layout="position"

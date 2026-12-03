@@ -52,6 +52,9 @@ export const DASHBOARD_WIDGET_REGISTRY: DashboardWidgetRegistry = {
     dataScope: DASHBOARD_WIDGET_DATA_SCOPES.PERSONAL,
     icon: CalendarDays,
     iconClassName: "text-mds-text-muted",
+    // Phones stack the event list under the calendar; one more row shows about 1.5 event cards
+    // under it, and the rest scrolls inside the card.
+    mobileRows: 3,
     component: WidgetEventCalendar,
   },
   [DASHBOARD_WIDGET_TYPES.CONTINUE_LEARNING]: {
