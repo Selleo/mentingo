@@ -79,7 +79,7 @@ export function WidgetStudentRequiredCourse({
                   {
                     "border-error-100 bg-error-50 hover:border-error-300":
                       course.urgency === STUDENT_COURSE_URGENCY.OVERDUE,
-                    "border-warning-100 bg-warning-50 hover:border-warning-300":
+                    "border-warning-200 bg-warning-50 hover:border-warning-300":
                       course.urgency === STUDENT_COURSE_URGENCY.DUE_SOON,
                     "border-neutral-100 hover:border-primary-200 hover:bg-primary-50":
                       course.urgency === STUDENT_COURSE_URGENCY.SCHEDULED ||

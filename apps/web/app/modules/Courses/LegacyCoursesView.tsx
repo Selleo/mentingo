@@ -17,7 +17,11 @@ import {
   SearchFilter,
 } from "~/modules/common/SearchFilter/SearchFilter";
 import { CourseList } from "~/modules/Courses/components/CourseList";
-import { CoursesViewToggle } from "~/modules/Courses/components/CoursesViewToggle";
+import {
+  COURSES_VIEW_ACTIONS_CLASS_NAME,
+  CoursesViewToggle,
+} from "~/modules/Courses/components/CoursesViewToggle";
+import { CreateCourseButton } from "~/modules/Courses/components/CreateCourseButton";
 import { StudentsCurses } from "~/modules/Courses/components/StudentsCurses";
 import { COURSES_VIEWS } from "~/modules/Courses/utils/coursesView";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
@@ -35,6 +39,9 @@ const LegacyCoursesView = () => {
   });
   const { hasAccess: canOpenCoursesTable } = usePermissions({
     required: COURSES_TABLE_PERMISSIONS,
+  });
+  const { hasAccess: canCreateCourse } = usePermissions({
+    required: PERMISSIONS.COURSE_CREATE,
   });
   const { t } = useTranslation();
 
@@ -170,7 +177,12 @@ const LegacyCoursesView = () => {
                 isLoading={isCategoriesLoading}
               />
 
-              {canOpenCoursesTable && <CoursesViewToggle active={COURSES_VIEWS.CATALOGUE} />}
+              <div className={COURSES_VIEW_ACTIONS_CLASS_NAME}>
+                {canOpenCoursesTable && <CoursesViewToggle active={COURSES_VIEWS.CATALOGUE} />}
+                {canCreateCourse && (
+                  <CreateCourseButton testId={COURSES_PAGE_HANDLES.CATALOGUE_CREATE_BUTTON} />
+                )}
+              </div>
             </div>
           </div>
           <div

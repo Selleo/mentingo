@@ -66,8 +66,20 @@ export const COMPONENT_SECTIONS: DesignSystemSection[] = [
     lead: "Pole wielowierszowe na dłuższe teksty: opisy, komentarze, odpowiedzi otwarte.",
   },
   {
-    id: "karty",
+    id: "checkbox-radio",
     number: "10",
+    title: "Checkbox i radio",
+    lead: "Checkbox oraz RadioGroup z app/components/ui: wybór wielu opcji albo jednej z listy.",
+  },
+  {
+    id: "przelacznik",
+    number: "11",
+    title: "Przełącznik",
+    lead: "Segmented control z app/components/ui/segmented-control: wybór jednego z kilku widoków tej samej treści.",
+  },
+  {
+    id: "karty",
+    number: "12",
     title: "Karty",
     lead: "Card z app/components/ui na treść w panelach oraz karta widżetu panelu głównego.",
   },

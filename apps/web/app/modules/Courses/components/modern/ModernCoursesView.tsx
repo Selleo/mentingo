@@ -19,11 +19,14 @@ import { PageWrapper } from "~/components/PageWrapper";
 import { Button } from "~/components/ui/button";
 import { COURSES_TABLE_PERMISSIONS } from "~/config/routeAccessConfig";
 import { usePermissions } from "~/hooks/usePermissions";
+import { cn } from "~/lib/utils";
 import { ContentMarketplaceCoursesRow } from "~/modules/ContentMarketplace/components/ContentMarketplaceCoursesRow";
 import {
+  COURSES_VIEW_ACTIONS_CLASS_NAME,
   COURSES_VIEW_TOGGLE_CORNER_CLASS_NAME,
   CoursesViewToggle,
 } from "~/modules/Courses/components/CoursesViewToggle";
+import { CreateCourseButton } from "~/modules/Courses/components/CreateCourseButton";
 import { COURSES_VIEWS } from "~/modules/Courses/utils/coursesView";
 import { sumChapterDisplayDurations } from "~/modules/Courses/utils/formatDuration";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
@@ -494,11 +497,15 @@ const ModernCoursesView = () => {
   return (
     <PageWrapper isBarebones className="mb-4 min-h-screen w-full p-0" wrapperClassName="min-h-full">
       <div className="relative min-h-screen" data-testid={COURSES_PAGE_HANDLES.MODERN_VIEW}>
-        {canOpenCoursesTable && (
-          <CoursesViewToggle
-            active={COURSES_VIEWS.CATALOGUE}
-            className={COURSES_VIEW_TOGGLE_CORNER_CLASS_NAME}
-          />
+        {(canOpenCoursesTable || canCreateCourse) && (
+          <div
+            className={cn(COURSES_VIEW_TOGGLE_CORNER_CLASS_NAME, COURSES_VIEW_ACTIONS_CLASS_NAME)}
+          >
+            {canOpenCoursesTable && <CoursesViewToggle active={COURSES_VIEWS.CATALOGUE} />}
+            {canCreateCourse && (
+              <CreateCourseButton testId={COURSES_PAGE_HANDLES.CATALOGUE_CREATE_BUTTON} />
+            )}
+          </div>
         )}
         <div className="overflow-x-hidden">{renderCourses()}</div>
       </div>

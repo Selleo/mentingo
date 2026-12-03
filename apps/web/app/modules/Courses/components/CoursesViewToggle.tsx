@@ -1,10 +1,16 @@
 import { Link } from "@remix-run/react";
-import { LayoutGrid, List } from "lucide-react";
+import { BookOpen, Folder } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { categoriesQueryOptions } from "~/api/queries/useCategories";
 import { coursesTableQueryOptions } from "~/api/queries/useCoursesTable";
+import { useCoursesTableTotal } from "~/api/queries/useCoursesTableTotal";
 import { queryClient } from "~/api/queryClient";
+import {
+  getSegmentedControlItemClassName,
+  SegmentedControlCount,
+  segmentedControlClassName,
+} from "~/components/ui/segmented-control";
 import { cn } from "~/lib/utils";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 
@@ -21,9 +27,15 @@ import {
 
 import type { LucideIcon } from "lucide-react";
 
-/** Pins the toggle to the same corner in both views, so only the page content swaps. */
+/**
+ * Pins the catalogue's toggle and create button where the table view's page header puts them
+ * (PageWrapper padding: pt-6 px-4 md:px-6, 3xl:pt-12 3xl:px-8), so only the page content swaps.
+ */
 export const COURSES_VIEW_TOGGLE_CORNER_CLASS_NAME =
-  "absolute right-4 top-4 z-30 md:right-8 md:top-8";
+  "absolute right-4 top-6 z-30 md:right-6 3xl:right-8 3xl:top-12";
+
+/** Groups the toggle with the create button the same way in both views, so neither moves on switch. */
+export const COURSES_VIEW_ACTIONS_CLASS_NAME = "flex items-center gap-mds-12";
 
 type CoursesViewToggleProps = {
   active: CoursesView;
@@ -35,6 +47,7 @@ type CoursesViewOption = {
   path: string;
   label: string;
   Icon: LucideIcon;
+  count?: number;
   onIntent?: () => void;
 };
 
@@ -47,6 +60,11 @@ const MORPH_STYLE = { viewTransitionName: COURSES_VIEW_TOGGLE_MORPH_NAME };
 export function CoursesViewToggle({ active, className }: CoursesViewToggleProps) {
   const { t } = useTranslation();
   const language = useLanguageStore((state) => state.language);
+  // Courses in the unfiltered table (archived excluded), the same query the table opens with.
+  const { data: tableCourseCount } = useCoursesTableTotal({
+    ...COURSES_TABLE_DEFAULT_PARAMS,
+    language,
+  });
 
   // The transition snapshots the table once navigation commits, so its code and data must be ready.
   const prefetchTableView = () => {
@@ -62,13 +80,14 @@ export function CoursesViewToggle({ active, className }: CoursesViewToggleProps)
       view: COURSES_VIEWS.CATALOGUE,
       path: COURSES_CATALOGUE_PATH,
       label: t("coursesViewToggle.catalogue"),
-      Icon: LayoutGrid,
+      Icon: BookOpen,
     },
     {
       view: COURSES_VIEWS.TABLE,
       path: COURSES_TABLE_PATH,
       label: t("coursesViewToggle.table"),
-      Icon: List,
+      Icon: Folder,
+      count: tableCourseCount,
       onIntent: prefetchTableView,
     },
   ];
@@ -78,23 +97,16 @@ export function CoursesViewToggle({ active, className }: CoursesViewToggleProps)
       aria-label={t("coursesViewToggle.label")}
       style={MORPH_STYLE}
       data-testid={COURSES_VIEW_TOGGLE_HANDLES.TOGGLE}
-      className={cn(
-        "inline-flex h-10 items-center gap-1 rounded-lg border border-neutral-200 bg-white p-1 shadow-sm",
-        className,
-      )}
+      className={cn(segmentedControlClassName, "shadow-sm", className)}
     >
-      {viewOptions.map(({ view, path, label, Icon, onIntent }) => {
+      {viewOptions.map(({ view, path, label, Icon, count, onIntent }) => {
         const isActive = view === active;
-        const optionClassName = cn(
-          "flex h-full items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors [&_svg]:size-4",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500",
-          isActive && "bg-primary-50 text-primary-800",
-          !isActive && "text-neutral-800 hover:bg-neutral-50 hover:text-neutral-950",
-        );
+        const optionClassName = getSegmentedControlItemClassName(isActive);
         const optionContent = (
           <>
             <Icon aria-hidden />
             <span className="sr-only sm:not-sr-only">{label}</span>
+            {count !== undefined && <SegmentedControlCount>{count}</SegmentedControlCount>}
           </>
         );
 

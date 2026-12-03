@@ -288,12 +288,13 @@ export function WidgetTodoTasks({
             onChange={(event) => setNewTask(event.target.value)}
             maxLength={200}
             placeholder={t("dashboardHome.widgets.todoTasks.placeholder")}
-            className={cn("min-w-0", isCompact ? "h-7" : "h-9")}
+            fieldSize="sm"
+            className={cn("min-w-0", isCompact && "h-7")}
           />
           <Button
             type="submit"
             size="icon"
-            className={cn("shrink-0", isCompact ? "size-7" : "size-9")}
+            className={cn("shrink-0", isCompact && "size-7")}
             disabled={!newTask.trim() || isCreating}
             data-testid={DASHBOARD_TODO_HANDLES.ADD_TASK}
             aria-label={t("dashboardHome.widgets.todoTasks.add")}

@@ -180,6 +180,7 @@
   --mds-radius-control: 6px; /* checkbox and small elements */
   --mds-radius-highlight: 8px; /* word highlight in a heading (Mobile; Laptop+ 12) */
   --mds-radius-field: 12px; /* inputs, textarea, select, date fields */
+  --mds-radius-field-sm: 8px; /* small fields (fieldSize / size "sm") in filter bars and widgets */
   --mds-radius-inner: 16px; /* elements inside a card (Mobile; Laptop+ 24) */
   --mds-radius-card: 12px; /* MAIN: cards and dashboard widgets, same on every breakpoint */
   --mds-radius-section: 32px; /* corners of a whole section (Mobile; Tablet 48, Laptop+ 64) */

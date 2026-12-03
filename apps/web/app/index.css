@@ -299,6 +299,15 @@ html {
     line-height: var(--mds-text-h5-line);
     letter-spacing: var(--mds-text-h5-tracking);
   }
+  /* Form field label: 14px, semibold. Defined before the body styles so a body-* class passed to
+     <Label> still overrides it. */
+  .field-label {
+    font-family: var(--mds-text-body-sm-font);
+    font-size: var(--mds-text-body-sm-size);
+    font-weight: 600;
+    line-height: var(--mds-text-body-sm-line);
+    letter-spacing: var(--mds-text-body-sm-tracking);
+  }
   .body-lg,
   .body-lg-md {
     font-family: var(--mds-text-body-lg-font);

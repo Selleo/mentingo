@@ -19,6 +19,8 @@ import { LogoSection } from "./sections/LogoSection";
 import { MotionSection } from "./sections/MotionSection";
 import { OverviewSection } from "./sections/OverviewSection";
 import { RadiusShadowSection } from "./sections/RadiusShadowSection";
+import { SegmentedControlSection } from "./sections/SegmentedControlSection";
+import { SelectionControlsSection } from "./sections/SelectionControlsSection";
 import { SpacingSection } from "./sections/SpacingSection";
 import { TextareaSection } from "./sections/TextareaSection";
 import { TypographySection } from "./sections/TypographySection";
@@ -41,6 +43,8 @@ const SECTION_CONTENT: Record<string, ComponentType> = {
   przyciski: ButtonsSection,
   "pola-tekstowe": InputsSection,
   textarea: TextareaSection,
+  "checkbox-radio": SelectionControlsSection,
+  przelacznik: SegmentedControlSection,
   karty: CardsSection,
 };
 

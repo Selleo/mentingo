@@ -139,6 +139,7 @@ export const designTokensTheme = {
     "mds-control": "var(--mds-radius-control)",
     "mds-highlight": "var(--mds-radius-highlight)",
     "mds-field": "var(--mds-radius-field)",
+    "mds-field-sm": "var(--mds-radius-field-sm)",
     "mds-inner": "var(--mds-radius-inner)",
     "mds-card": "var(--mds-radius-card)",
     "mds-button": "var(--mds-radius-button)",

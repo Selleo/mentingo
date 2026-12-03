@@ -1,7 +1,6 @@
-import { Link, useNavigate } from "@remix-run/react";
+import { useNavigate } from "@remix-run/react";
 import { PERMISSIONS } from "@repo/shared";
 import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
-import { Plus } from "lucide-react";
 import { useCallback, useDeferredValue, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -21,10 +20,13 @@ import {
 } from "~/components/DataTable";
 import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { PageWrapper } from "~/components/PageWrapper/PageWrapper";
-import { Button } from "~/components/ui/button";
 import { CourseBulkActions } from "~/modules/Admin/Courses/components/CourseBulkActions";
 import { ContentMarketplaceLink } from "~/modules/ContentMarketplace/components/ContentMarketplaceLink";
-import { CoursesViewToggle } from "~/modules/Courses/components/CoursesViewToggle";
+import {
+  COURSES_VIEW_ACTIONS_CLASS_NAME,
+  CoursesViewToggle,
+} from "~/modules/Courses/components/CoursesViewToggle";
+import { CreateCourseButton } from "~/modules/Courses/components/CreateCourseButton";
 import { COURSES_TABLE_PATH, COURSES_VIEWS } from "~/modules/Courses/utils/coursesView";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 
@@ -45,6 +47,8 @@ const CoursesTableView = () => {
     PERMISSIONS.COURSE_UPDATE,
     PERMISSIONS.COURSE_UPDATE_OWN,
   ]);
+  // Same permission as the course creation route (and the catalogue's button).
+  const canCreateCourse = hasAnyPermission(permissions, [PERMISSIONS.COURSE_CREATE]);
   const filters = useCoursesTableFilters({ canFilterByManagementState: canManageCourses });
 
   // Keeps the current rows on screen while courses for the new filters load.
@@ -112,9 +116,6 @@ const CoursesTableView = () => {
 
   return (
     <PageWrapper
-      breadcrumbsAction={
-        <CoursesViewToggle active={COURSES_VIEWS.TABLE} className="bg-white shadow-none" />
-      }
       breadcrumbs={[
         {
           title: t("adminCourseView.breadcrumbs.courses"),
@@ -133,14 +134,12 @@ const CoursesTableView = () => {
           actions={
             <>
               <ContentMarketplaceLink />
-              {canManageCourses && (
-                <Link data-testid={COURSES_PAGE_HANDLES.CREATE_BUTTON} to="/admin/beta-courses/new">
-                  <Button variant="primary" className="gap-2">
-                    <Plus className="size-4" aria-hidden />
-                    {t("adminCoursesView.button.createNew")}
-                  </Button>
-                </Link>
-              )}
+              <div className={COURSES_VIEW_ACTIONS_CLASS_NAME}>
+                <CoursesViewToggle active={COURSES_VIEWS.TABLE} className="bg-white shadow-none" />
+                {canCreateCourse && (
+                  <CreateCourseButton testId={COURSES_PAGE_HANDLES.CREATE_BUTTON} />
+                )}
+              </div>
             </>
           }
         />

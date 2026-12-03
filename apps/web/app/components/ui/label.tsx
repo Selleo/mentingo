@@ -5,7 +5,7 @@ import * as React from "react";
 import { cn } from "~/lib/utils";
 
 const labelVariants = cva(
-  "body-base-md text-neutral-95- peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
+  "field-label text-mds-text peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
 );
 
 const Label = React.forwardRef<

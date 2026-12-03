@@ -5,15 +5,13 @@ import { cn } from "~/lib/utils";
 import type { MutableRefObject } from "react";
 
 const SCROLL_FADE_MASK_CLASS_NAME =
-  "[--fade-bottom:0px] [--fade-top:0px] [mask-image:linear-gradient(to_bottom,transparent,black_var(--fade-top),black_calc(100%-var(--fade-bottom)),transparent)]";
+  "[--fade-top:0px] [mask-image:linear-gradient(to_bottom,transparent,black_var(--fade-top))]";
 
 const SCROLLABLE_OVERFLOW_VALUES = new Set(["auto", "scroll"]);
 
-type ScrollFadeEdges = { top: boolean; bottom: boolean };
-
 /**
- * Fades the edges of a scrolling list where content is hidden behind them. It is a mask, so it
- * takes no space, and it stays off while the element does not scroll. Pass `elementRef` when the
+ * Fades the top edge of a scrolling list once content is scrolled behind it. The bottom edge stays
+ * sharp. It is a mask, so it takes no space, and it stays off while the element does not scroll. Pass `elementRef` when the
  * component also needs the scrolling element, e.g. for infinite loading.
  */
 export function useScrollFade<T extends HTMLElement = HTMLDivElement>(
@@ -27,19 +25,13 @@ export function useScrollFade<T extends HTMLElement = HTMLDivElement>(
     },
     [elementRef],
   );
-  const [edges, setEdges] = useState<ScrollFadeEdges>({ top: false, bottom: false });
+  const [isScrolledFromTop, setIsScrolledFromTop] = useState(false);
 
   const update = useCallback(() => {
     if (!element) return;
 
     const isScrollable = SCROLLABLE_OVERFLOW_VALUES.has(getComputedStyle(element).overflowY);
-    const top = isScrollable && element.scrollTop > 0;
-    const bottom =
-      isScrollable && element.scrollTop + element.clientHeight < element.scrollHeight - 1;
-
-    setEdges((previous) =>
-      previous.top === top && previous.bottom === bottom ? previous : { top, bottom },
-    );
+    setIsScrolledFromTop(isScrollable && element.scrollTop > 0);
   }, [element]);
 
   useEffect(() => {
@@ -69,8 +61,7 @@ export function useScrollFade<T extends HTMLElement = HTMLDivElement>(
     ref,
     className: cn(
       SCROLL_FADE_MASK_CLASS_NAME,
-      edges.top && "[--fade-top:theme(spacing.8)]",
-      edges.bottom && "[--fade-bottom:theme(spacing.8)]",
+      isScrolledFromTop && "[--fade-top:theme(spacing.8)]",
     ),
   };
 }
