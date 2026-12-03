@@ -4493,6 +4493,8 @@
         "completed": "Dokončeno"
       },
       "catalogToolbar": {
+        "completedShortcut": "Dokončené ({{count}})",
+        "editCategories": "Upravit kategorie",
         "searchPlaceholder": "Hledat v katalogu kurzů",
         "categoriesLabel": "Kategorie",
         "noResults": "Hledání „{{query}}“ neodpovídá žádný kurz.",

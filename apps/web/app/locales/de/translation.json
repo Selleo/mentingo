@@ -4486,6 +4486,8 @@
         "completed": "Abgeschlossen"
       },
       "catalogToolbar": {
+        "completedShortcut": "Abgeschlossen ({{count}})",
+        "editCategories": "Kategorien bearbeiten",
         "searchPlaceholder": "Im Kurskatalog suchen",
         "categoriesLabel": "Kategorien",
         "noResults": "Keine Kurse passen zu „{{query}}“.",

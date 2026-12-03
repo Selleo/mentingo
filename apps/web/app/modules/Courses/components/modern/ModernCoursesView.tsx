@@ -53,6 +53,7 @@ const COURSE_PAGE_SIZE = 5;
 const CATEGORY_PAGE_SIZE = 4;
 // The toolbar lists every category at once; rows keep loading four at a time.
 const TOOLBAR_CATEGORY_PAGE_SIZE = 100;
+const COMPLETED_COURSES_ANCHOR_ID = "completed-courses";
 
 type CourseChapterProgress = {
   id: string;
@@ -256,6 +257,7 @@ const ModernCoursesView = () => {
   const searchTitle = useDebounce(searchValue.trim(), 300);
   const isSearching = searchTitle.length > 0;
   const [pendingCategoryId, setPendingCategoryId] = useState<string | null>(null);
+  const [isCompletedScrollPending, setIsCompletedScrollPending] = useState(false);
   const [resultCounts, setResultCounts] = useState<Record<string, number>>({});
 
   const handleResultCountChange = useCallback(
@@ -348,6 +350,35 @@ const ModernCoursesView = () => {
     isFetchingNextCategoriesPage,
     pendingCategoryId,
   ]);
+
+  // "Completed" sits below every category row and is hidden while searching, so clear the search
+  // and load the remaining rows first; otherwise they would push the row down after the scroll.
+  useEffect(() => {
+    if (!isCompletedScrollPending || isSearching || isCategoriesLoading) return;
+
+    if (hasNextCategoriesPage) {
+      if (!isFetchingNextCategoriesPage) void fetchNextCategoriesPage();
+      return;
+    }
+
+    document
+      .getElementById(COMPLETED_COURSES_ANCHOR_ID)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setIsCompletedScrollPending(false);
+  }, [
+    categories,
+    fetchNextCategoriesPage,
+    hasNextCategoriesPage,
+    isCategoriesLoading,
+    isCompletedScrollPending,
+    isFetchingNextCategoriesPage,
+    isSearching,
+  ]);
+
+  const handleCompletedSelect = useCallback(() => {
+    setSearchValue("");
+    setIsCompletedScrollPending(true);
+  }, []);
 
   const hasNoSearchResults =
     isSearching &&
@@ -578,6 +609,9 @@ const ModernCoursesView = () => {
             searchValue={searchValue}
             onSearchChange={setSearchValue}
             onCategorySelect={setPendingCategoryId}
+            completedCount={completedCourses.length}
+            onCompletedSelect={handleCompletedSelect}
+            canEditCategories={canManageCategories}
           />
 
           {hasNoSearchResults && (
@@ -667,6 +701,7 @@ const ModernCoursesView = () => {
                   )}
                 </>
               }
+              anchorId={COMPLETED_COURSES_ANCHOR_ID}
               courses={completedCourses}
               progressByCourseId={completedProgressByCourseId}
             />

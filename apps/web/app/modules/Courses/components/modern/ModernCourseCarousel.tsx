@@ -198,7 +198,7 @@ const ModernCourseCarousel = ({
       className="group/row flex scroll-mt-mds-24 flex-col gap-y-mds-12"
     >
       <div className="flex flex-wrap items-center gap-x-6 gap-y-1 px-4 md:px-8">
-        <div className="flex flex-col">
+        <div className="flex flex-col gap-y-0.5">
           {eyebrow && (
             <div className="flex flex-wrap items-center gap-x-mds-4 font-mds-display text-mds-button-sm font-semibold uppercase tracking-[0.1em] text-mds-text-muted">
               {eyebrow}

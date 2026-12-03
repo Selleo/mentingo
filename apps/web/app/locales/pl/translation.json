@@ -4756,6 +4756,8 @@
         "completed": "Ukończony"
       },
       "catalogToolbar": {
+        "completedShortcut": "Ukończone ({{count}})",
+        "editCategories": "Edytuj kategorie",
         "searchPlaceholder": "Szukaj w katalogu kursów",
         "categoriesLabel": "Kategorie",
         "noResults": "Brak kursów pasujących do „{{query}}”.",

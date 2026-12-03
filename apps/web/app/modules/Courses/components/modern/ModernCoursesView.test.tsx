@@ -26,6 +26,10 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("@remix-run/react", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@remix-run/react")>()),
+  Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
+}));
 vi.mock("@tanstack/react-query", () => ({ useQuery: () => ({ isLoading: false }) }));
 vi.mock("~/api/queries", () => ({
   useCurrentUser: () => ({ data: { id: "user" } }),

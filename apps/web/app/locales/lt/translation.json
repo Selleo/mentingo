@@ -4488,6 +4488,8 @@
         "completed": "Baigtas"
       },
       "catalogToolbar": {
+        "completedShortcut": "Baigti ({{count}})",
+        "editCategories": "Redaguoti kategorijas",
         "searchPlaceholder": "Ieškoti kursų kataloge",
         "categoriesLabel": "Kategorijos",
         "noResults": "Nėra kursų, atitinkančių „{{query}}“.",

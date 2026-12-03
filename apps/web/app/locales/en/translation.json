@@ -4487,6 +4487,8 @@
         "completed": "Completed"
       },
       "catalogToolbar": {
+        "completedShortcut": "Completed ({{count}})",
+        "editCategories": "Edit categories",
         "searchPlaceholder": "Search the course catalogue",
         "categoriesLabel": "Categories",
         "noResults": "No courses match “{{query}}”.",

@@ -1,4 +1,5 @@
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { Link } from "@remix-run/react";
+import { ArrowLeft, ArrowRight, Check, Pencil } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -14,6 +15,9 @@ type CourseCatalogToolbarProps = {
   searchValue: string;
   onSearchChange: (value: string) => void;
   onCategorySelect: (categoryId: string) => void;
+  completedCount: number;
+  onCompletedSelect: () => void;
+  canEditCategories?: boolean;
 };
 
 type ScrollDirection = -1 | 1;
@@ -286,6 +290,9 @@ export const CourseCatalogToolbar = ({
   searchValue,
   onSearchChange,
   onCategorySelect,
+  completedCount,
+  onCompletedSelect,
+  canEditCategories = false,
 }: CourseCatalogToolbarProps) => {
   const { t } = useTranslation();
   const searchLabel = t("studentCoursesView.modernView.catalogToolbar.searchPlaceholder");
@@ -293,7 +300,7 @@ export const CourseCatalogToolbar = ({
   const CategoryChips = isTabletOrWider ? DesktopCategoryChips : MobileCategoryChips;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-mds-12 gap-y-mds-8 px-4 md:px-8">
+    <div className="flex flex-wrap items-center gap-mds-8 px-4 md:px-8">
       <SearchInput
         fieldSize="sm"
         clearable
@@ -308,6 +315,37 @@ export const CourseCatalogToolbar = ({
 
       {categories.length > 0 && (
         <CategoryChips categories={categories} onCategorySelect={onCategorySelect} />
+      )}
+
+      {completedCount > 0 && (
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          onClick={onCompletedSelect}
+          data-testid="course-catalog-completed-shortcut"
+          className="shrink-0 gap-x-mds-8"
+        >
+          <Check className="size-4" aria-hidden />
+          {t("studentCoursesView.modernView.catalogToolbar.completedShortcut", {
+            count: completedCount,
+          })}
+        </Button>
+      )}
+
+      {canEditCategories && (
+        <Button
+          asChild
+          variant="secondary"
+          size="sm"
+          className="shrink-0 gap-x-mds-8"
+          data-testid="course-catalog-edit-categories"
+        >
+          <Link to="/admin/categories">
+            <Pencil className="size-4" aria-hidden />
+            {t("studentCoursesView.modernView.catalogToolbar.editCategories")}
+          </Link>
+        </Button>
       )}
     </div>
   );

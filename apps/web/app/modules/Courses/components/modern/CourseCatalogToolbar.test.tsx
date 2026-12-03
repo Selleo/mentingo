@@ -1,3 +1,4 @@
+import { createRemixStub } from "@remix-run/testing";
 import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -21,6 +22,8 @@ describe("CourseCatalogToolbar", () => {
         searchValue=""
         onSearchChange={vi.fn()}
         onCategorySelect={onCategorySelect}
+        completedCount={0}
+        onCompletedSelect={vi.fn()}
       />,
     );
 
@@ -38,12 +41,74 @@ describe("CourseCatalogToolbar", () => {
         searchValue=""
         onSearchChange={onSearchChange}
         onCategorySelect={vi.fn()}
+        completedCount={0}
+        onCompletedSelect={vi.fn()}
       />,
     );
 
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "AI" } });
 
     expect(onSearchChange).toHaveBeenCalledWith("AI");
+  });
+
+  it("offers a shortcut to the completed courses only when there are some", () => {
+    const onCompletedSelect = vi.fn();
+    const renderToolbar = (completedCount: number) =>
+      renderWith().render(
+        <CourseCatalogToolbar
+          categories={CATEGORIES}
+          searchValue=""
+          onSearchChange={vi.fn()}
+          onCategorySelect={vi.fn()}
+          completedCount={completedCount}
+          onCompletedSelect={onCompletedSelect}
+        />,
+      );
+
+    const { unmount } = renderToolbar(0);
+    expect(screen.queryByTestId("course-catalog-completed-shortcut")).not.toBeInTheDocument();
+    unmount();
+
+    renderToolbar(3);
+    const shortcut = screen.getByTestId("course-catalog-completed-shortcut");
+    expect(shortcut).toHaveTextContent("3");
+
+    fireEvent.click(shortcut);
+
+    expect(onCompletedSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it("links to the categories view only for users who can edit categories", () => {
+    const renderToolbar = (canEditCategories: boolean) => {
+      const RemixStub = createRemixStub([
+        {
+          path: "/",
+          Component: () => (
+            <CourseCatalogToolbar
+              categories={CATEGORIES}
+              searchValue=""
+              onSearchChange={vi.fn()}
+              onCategorySelect={vi.fn()}
+              completedCount={0}
+              onCompletedSelect={vi.fn()}
+              canEditCategories={canEditCategories}
+            />
+          ),
+        },
+      ]);
+
+      return renderWith().render(<RemixStub />);
+    };
+
+    const { unmount } = renderToolbar(false);
+    expect(screen.queryByTestId("course-catalog-edit-categories")).not.toBeInTheDocument();
+    unmount();
+
+    renderToolbar(true);
+    expect(screen.getByTestId("course-catalog-edit-categories")).toHaveAttribute(
+      "href",
+      "/admin/categories",
+    );
   });
 
   describe("on mobile", () => {
@@ -108,6 +173,8 @@ describe("CourseCatalogToolbar", () => {
           searchValue=""
           onSearchChange={vi.fn()}
           onCategorySelect={vi.fn()}
+          completedCount={0}
+          onCompletedSelect={vi.fn()}
         />,
       );
 
