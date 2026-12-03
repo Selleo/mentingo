@@ -73,7 +73,7 @@ export function AddCategoryRow({ onCreated }: AddCategoryRowProps) {
             onBlur={() => handleSubmit()}
             disabled={isPending}
             placeholder={t("studentCoursesView.modernView.inlineEdit.categoryPlaceholder")}
-            className="h2 w-full border-b-2 border-dashed border-primary-400 bg-transparent text-2xl leading-snug outline-none placeholder:text-neutral-300 md:text-[32px] md:leading-relaxed"
+            className="h3 w-full border-b-2 border-dashed border-primary-400 bg-transparent outline-none placeholder:text-neutral-300"
             data-testid={COURSES_INLINE_EDIT_HANDLES.ADD_CATEGORY_INPUT}
           />
           {isPending && <Loader2 className="size-5 shrink-0 animate-spin text-primary-700" />}
@@ -82,7 +82,7 @@ export function AddCategoryRow({ onCreated }: AddCategoryRowProps) {
         <button
           type="button"
           onClick={() => setIsEditing(true)}
-          className="h2 flex items-center gap-3 text-2xl leading-snug text-neutral-300 transition-colors hover:text-primary-700 focus-visible:text-primary-700 focus-visible:outline-none md:text-[32px] md:leading-relaxed"
+          className="h3 flex items-center gap-3 text-neutral-300 transition-colors hover:text-primary-700 focus-visible:text-primary-700 focus-visible:outline-none"
           data-testid={COURSES_INLINE_EDIT_HANDLES.ADD_CATEGORY}
         >
           <Plus className="size-7" aria-hidden="true" />

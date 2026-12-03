@@ -65,20 +65,17 @@ const TopCoursesCarousel = ({ courses }: TopCoursesCarouselProps) => {
   );
 
   return (
-    <section className="relative group px-4 md:px-8 pb-6" data-course-row data-testid="course-row">
+    <section className="relative group px-4 md:px-8" data-course-row data-testid="course-row">
       <Carousel
         opts={{ align: "start", slidesToScroll: 1, skipSnaps: false }}
         setApi={setCarouselApi}
       >
         <CarouselContent
-          className="gap-24 px-4 mt-4 md:px-8 ml-20"
+          className="gap-24 px-4 mt-mds-12 md:px-8 ml-20"
           viewportClassName="overflow-x-visible"
         >
           {courses.map((course, index) => (
-            <CarouselItem
-              key={course.id}
-              className="w-[360px] md:w-[420px] lg:w-[440px] !basis-auto"
-            >
+            <CarouselItem key={course.id} className="w-[360px] md:w-[400px] !basis-auto">
               <div className="relative pl-6">
                 {renderRank(index + 1)}
                 <ModernCourseCard
@@ -89,7 +86,7 @@ const TopCoursesCarousel = ({ courses }: TopCoursesCarouselProps) => {
                   trailerUrl={course.trailerUrl}
                   estimatedDurationMinutes={course.estimatedDurationMinutes}
                   lessonCount={course.lessonCount}
-                  className="w-[320px] max-w-none md:w-[380px] lg:w-[400px]"
+                  className="w-[320px] max-w-none md:w-[360px]"
                   enrolled={course.enrolled}
                   hasFreeChapters={course.hasFreeChapters}
                   dueDate={course.dueDate ? new Date(course.dueDate) : null}

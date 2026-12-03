@@ -4751,6 +4751,15 @@
       "badge": {
         "assigned": "Przypisany",
         "completed": "Ukończony"
+      },
+      "catalogToolbar": {
+        "searchPlaceholder": "Szukaj w katalogu kursów",
+        "categoriesLabel": "Kategorie",
+        "noResults": "Brak kursów pasujących do „{{query}}”.",
+        "previousCategories": "Poprzednie kategorie",
+        "nextCategories": "Następne kategorie",
+        "moreCategories": "+{{count}} więcej",
+        "fewerCategories": "Pokaż mniej"
       }
     }
   },

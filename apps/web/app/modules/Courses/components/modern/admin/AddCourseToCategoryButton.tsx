@@ -2,6 +2,7 @@ import { Link } from "@remix-run/react";
 import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { Button } from "~/components/ui/button";
 import {
   Tooltip,
   TooltipArrow,
@@ -31,14 +32,15 @@ export function AddCourseToCategoryButton({
     <TooltipProvider delayDuration={200}>
       <Tooltip>
         <TooltipTrigger asChild>
-          <Link
-            to={buildAddCourseFromCategoryPath(categoryId)}
-            aria-label={label}
-            className="flex size-9 shrink-0 items-center justify-center self-center rounded-full border border-primary-300 bg-white text-primary-700 shadow-sm transition-colors hover:border-primary-500 hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-            data-testid={COURSES_INLINE_EDIT_HANDLES.addCourseButton(categoryId)}
-          >
-            <Plus className="size-5" aria-hidden="true" />
-          </Link>
+          <Button asChild variant="outline" size="icon" className="shrink-0">
+            <Link
+              to={buildAddCourseFromCategoryPath(categoryId)}
+              aria-label={label}
+              data-testid={COURSES_INLINE_EDIT_HANDLES.addCourseButton(categoryId)}
+            >
+              <Plus className="size-5" aria-hidden="true" />
+            </Link>
+          </Button>
         </TooltipTrigger>
         <TooltipContent
           side="top"

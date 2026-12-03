@@ -4481,6 +4481,15 @@
       "badge": {
         "assigned": "Zugewiesen",
         "completed": "Abgeschlossen"
+      },
+      "catalogToolbar": {
+        "searchPlaceholder": "Im Kurskatalog suchen",
+        "categoriesLabel": "Kategorien",
+        "noResults": "Keine Kurse passen zu „{{query}}“.",
+        "previousCategories": "Vorherige Kategorien",
+        "nextCategories": "Nächste Kategorien",
+        "moreCategories": "+{{count}} weitere",
+        "fewerCategories": "Weniger anzeigen"
       }
     }
   },

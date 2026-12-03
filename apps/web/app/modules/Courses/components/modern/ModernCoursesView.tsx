@@ -18,6 +18,7 @@ import { useTopCourses } from "~/api/queries/useTopCourses";
 import { PageWrapper } from "~/components/PageWrapper";
 import { Button } from "~/components/ui/button";
 import { COURSES_TABLE_PERMISSIONS } from "~/config/routeAccessConfig";
+import { useDebounce } from "~/hooks/useDebounce";
 import { usePermissions } from "~/hooks/usePermissions";
 import { cn } from "~/lib/utils";
 import { ADD_COURSE_FROM_CATALOGUE_PATH } from "~/modules/Admin/AddCourse/utils/addCourseOrigin";
@@ -37,6 +38,7 @@ import { COURSES_PAGE_HANDLES } from "../../../../../e2e/data/courses/handles";
 import { AddCategoryRow } from "./admin/AddCategoryRow";
 import { AddCourseToCategoryButton } from "./admin/AddCourseToCategoryButton";
 import { FeaturedCourseDialog } from "./admin/FeaturedCourseDialog";
+import { CourseCatalogToolbar } from "./CourseCatalogToolbar";
 import HeroBanner from "./HeroBanner";
 import HeroBannerSkeleton from "./HeroBannerSkeleton";
 import ModernCourseCarousel from "./ModernCourseCarousel";
@@ -47,6 +49,14 @@ import type { GetAllCategoriesResponse } from "~/api/generated-api";
 
 const COURSE_PAGE_SIZE = 5;
 const CATEGORY_PAGE_SIZE = 4;
+// The toolbar lists every category at once; rows keep loading four at a time.
+const TOOLBAR_CATEGORY_PAGE_SIZE = 100;
+
+const getCategoryAnchorId = (categoryId: string) => `catalog-category-${categoryId}`;
+
+// Search results are counted per search term, so counts from an earlier term never leak into the next.
+const getResultCountKey = (searchTitle: string, categoryId: string) =>
+  `${categoryId}:${searchTitle}`;
 
 type CategoryCoursesRowProps = {
   category: GetAllCategoriesResponse["data"][number];
@@ -54,6 +64,8 @@ type CategoryCoursesRowProps = {
   userId?: string;
   rowRef?: Ref<HTMLElement>;
   canAddCourses: boolean;
+  searchTitle: string;
+  onResultCountChange: (searchTitle: string, categoryId: string, count: number) => void;
 };
 
 type PendingCategory = { id: string; title: string };
@@ -74,6 +86,8 @@ const CategoryCoursesRow = ({
   userId,
   rowRef,
   canAddCourses,
+  searchTitle,
+  onResultCountChange,
 }: CategoryCoursesRowProps) => {
   const { language } = useLanguageStore();
   const prefetchedAfterPageRef = useRef(0);
@@ -86,6 +100,7 @@ const CategoryCoursesRow = ({
         category: category.title,
         language,
         userId,
+        ...(searchTitle && { title: searchTitle }),
       },
       COURSE_PAGE_SIZE,
       { notifyOnChangeProps: ["data", "isLoading", "hasNextPage", "isFetchingNextPage"] },
@@ -102,6 +117,14 @@ const CategoryCoursesRow = ({
     [data],
   );
   const loadedCoursePages = data?.pages.length ?? 0;
+  const isSearching = searchTitle.length > 0;
+  const anchorId = getCategoryAnchorId(category.id);
+
+  useEffect(() => {
+    if (isLoading) return;
+
+    onResultCountChange(searchTitle, category.id, courses.length);
+  }, [category.id, courses.length, isLoading, onResultCountChange, searchTitle]);
   const watchedSlideIndex = loadedCoursePages > 1 ? courses.length - 1 : undefined;
 
   const prefetchNextPageAfter = useCallback((currentPage: number) => {
@@ -150,8 +173,17 @@ const CategoryCoursesRow = ({
     return <ModernCourseRowSkeleton title={category.title} />;
   }
 
-  if (!courses.length && !canAddCourses) {
-    return rowRef && <div ref={rowRef as Ref<HTMLDivElement>} className="h-px" />;
+  // While searching, rows without matches collapse, even the admin's empty rows with "Add course".
+  // The placeholder stays for the scroll anchor and the next-page observer; its negative margin
+  // cancels one of the 48px gaps around it, so hidden rows leave no extra space.
+  if (!courses.length && (!canAddCourses || isSearching)) {
+    return (
+      <div
+        id={anchorId}
+        ref={rowRef as Ref<HTMLDivElement>}
+        className="-mt-mds-48 h-0 scroll-mt-mds-24"
+      />
+    );
   }
 
   return (
@@ -165,6 +197,7 @@ const CategoryCoursesRow = ({
       watchSlideIndex={watchedSlideIndex}
       onWatchedSlideVisible={handleWatchedSlideVisible}
       rowRef={rowRef}
+      anchorId={anchorId}
       headerAction={
         canAddCourses && (
           <AddCourseToCategoryButton categoryId={category.id} categoryTitle={category.title} />
@@ -199,6 +232,22 @@ const ModernCoursesView = () => {
   });
   const [pendingCategories, setPendingCategories] = useState<PendingCategory[]>([]);
   const [isFeaturedDialogOpen, setIsFeaturedDialogOpen] = useState(false);
+  const [searchValue, setSearchValue] = useState("");
+  const searchTitle = useDebounce(searchValue.trim(), 300);
+  const isSearching = searchTitle.length > 0;
+  const [pendingCategoryId, setPendingCategoryId] = useState<string | null>(null);
+  const [resultCounts, setResultCounts] = useState<Record<string, number>>({});
+
+  const handleResultCountChange = useCallback(
+    (rowSearchTitle: string, categoryId: string, count: number) => {
+      const key = getResultCountKey(rowSearchTitle, categoryId);
+
+      setResultCounts((current) =>
+        current[key] === count ? current : { ...current, [key]: count },
+      );
+    },
+    [],
+  );
 
   const { data: availableHeroCoursesData, isLoading: isAvailableHeroCoursesLoading } =
     useInfiniteAvailableCourses(
@@ -241,6 +290,50 @@ const ModernCoursesView = () => {
         .sort((a, b) => a.title.localeCompare(b.title)) ?? [],
     [categoriesData],
   );
+
+  const { data: toolbarCategoriesData } = useInfiniteAvailableCourseCategories(
+    { language, userId: currentUser?.id },
+    TOOLBAR_CATEGORY_PAGE_SIZE,
+  );
+
+  const toolbarCategories = useMemo(
+    () =>
+      (toolbarCategoriesData?.pages.flatMap((page) => page.data) ?? [])
+        .map(({ id, title }) => ({ id, title }))
+        .sort((first, second) => first.title.localeCompare(second.title)),
+    [toolbarCategoriesData],
+  );
+
+  // A chip's row may not be loaded yet (rows arrive four at a time), so keep loading until it exists.
+  useEffect(() => {
+    if (!pendingCategoryId) return;
+
+    const row = document.getElementById(getCategoryAnchorId(pendingCategoryId));
+    if (row) {
+      row.scrollIntoView({ behavior: "smooth", block: "start" });
+      setPendingCategoryId(null);
+      return;
+    }
+
+    if (!hasNextCategoriesPage) {
+      setPendingCategoryId(null);
+      return;
+    }
+
+    if (!isFetchingNextCategoriesPage) void fetchNextCategoriesPage();
+  }, [
+    categories,
+    fetchNextCategoriesPage,
+    hasNextCategoriesPage,
+    isFetchingNextCategoriesPage,
+    pendingCategoryId,
+  ]);
+
+  const hasNoSearchResults =
+    isSearching &&
+    !isCategoriesLoading &&
+    !hasNextCategoriesPage &&
+    categories.every((category) => resultCounts[getResultCountKey(searchTitle, category.id)] === 0);
 
   const emptyPendingCategories = useMemo(() => {
     const loadedCategoryIds = new Set(categories.map((category) => category.id));
@@ -369,7 +462,7 @@ const ModernCoursesView = () => {
       return (
         <>
           <HeroBannerSkeleton />
-          <div className="relative z-30 space-y-3 py-6 pb-12 md:py-8 md:pb-8">
+          <div className="relative z-30 flex flex-col gap-y-mds-48 py-6 pb-12 md:py-8 md:pb-8">
             <ModernCourseRowSkeleton />
             {Array.from({ length: CATEGORY_PAGE_SIZE }).map((_, index) => (
               <ModernCourseRowSkeleton key={index} />
@@ -416,7 +509,7 @@ const ModernCoursesView = () => {
           />
         )}
 
-        <div className="relative z-30 space-y-3 py-6 pb-12 md:py-8 md:pb-8">
+        <div className="relative z-30 flex flex-col gap-y-mds-48 py-6 pb-12 md:py-8 md:pb-8">
           {match({ hasCourses: studentCourses.length > 0, isLoading: isStudentCoursesLoading })
             .with({ isLoading: true }, () => (
               <ModernCourseRowSkeleton
@@ -435,11 +528,24 @@ const ModernCoursesView = () => {
             ))
             .otherwise(() => null)}
 
-          {Boolean(topCourses?.length) && (
+          <CourseCatalogToolbar
+            categories={toolbarCategories}
+            searchValue={searchValue}
+            onSearchChange={setSearchValue}
+            onCategorySelect={setPendingCategoryId}
+          />
+
+          {hasNoSearchResults && (
+            <p className="body-base px-4 text-mds-text-muted md:px-8">
+              {t("studentCoursesView.modernView.catalogToolbar.noResults", {
+                query: searchTitle,
+              })}
+            </p>
+          )}
+
+          {!isSearching && Boolean(topCourses?.length) && (
             <section>
-              <h2 className="h2 px-4 text-2xl leading-snug md:px-8 md:text-[32px] md:leading-relaxed">
-                {t("studentCoursesView.modernView.topCourses")}
-              </h2>
+              <h2 className="h3 px-4 md:px-8">{t("studentCoursesView.modernView.topCourses")}</h2>
               <TopCoursesCarousel courses={topCourses ?? []} />
             </section>
           )}
@@ -459,11 +565,14 @@ const ModernCoursesView = () => {
                   userId={currentUser?.id}
                   rowRef={index === categories.length - 1 ? lastCategoryRowRef : undefined}
                   canAddCourses={canCreateCourse}
+                  searchTitle={searchTitle}
+                  onResultCountChange={handleResultCountChange}
                 />
               )),
             )}
 
           {canCreateCourse &&
+            !isSearching &&
             emptyPendingCategories.map((category) => (
               <ModernCourseCarousel
                 key={category.id}
@@ -478,13 +587,13 @@ const ModernCoursesView = () => {
               />
             ))}
 
-          {canManageCategories && !isCategoriesLoading && (
-            <div className="px-4 pb-6 md:px-8">
+          {canManageCategories && !isCategoriesLoading && !isSearching && (
+            <div className="px-4 md:px-8">
               <AddCategoryRow onCreated={handleCategoryCreated} />
             </div>
           )}
 
-          {!isCategoriesLoading && <ContentMarketplaceCoursesRow />}
+          {!isCategoriesLoading && !isSearching && <ContentMarketplaceCoursesRow />}
 
           {isFetchingNextCategoriesPage &&
             Array.from({ length: CATEGORY_PAGE_SIZE }).map((_, index) => (

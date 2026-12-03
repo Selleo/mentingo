@@ -4488,6 +4488,15 @@
       "badge": {
         "assigned": "Přiřazeno",
         "completed": "Dokončeno"
+      },
+      "catalogToolbar": {
+        "searchPlaceholder": "Hledat v katalogu kurzů",
+        "categoriesLabel": "Kategorie",
+        "noResults": "Hledání „{{query}}“ neodpovídá žádný kurz.",
+        "previousCategories": "Předchozí kategorie",
+        "nextCategories": "Další kategorie",
+        "moreCategories": "+{{count}} další",
+        "fewerCategories": "Zobrazit méně"
       }
     }
   },

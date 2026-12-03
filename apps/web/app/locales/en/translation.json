@@ -4482,6 +4482,15 @@
       "badge": {
         "assigned": "Assigned",
         "completed": "Completed"
+      },
+      "catalogToolbar": {
+        "searchPlaceholder": "Search the course catalogue",
+        "categoriesLabel": "Categories",
+        "noResults": "No courses match “{{query}}”.",
+        "previousCategories": "Previous categories",
+        "nextCategories": "Next categories",
+        "moreCategories": "+{{count}} more",
+        "fewerCategories": "Show less"
       }
     }
   },

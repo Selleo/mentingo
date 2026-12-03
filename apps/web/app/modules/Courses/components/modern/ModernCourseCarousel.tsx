@@ -37,6 +37,8 @@ type ModernCourseCarouselProps = {
   onWatchedSlideVisible?: (index: number) => void;
   rowRef?: Ref<HTMLElement>;
   headerAction?: ReactNode;
+  /** DOM id of the row, so the catalogue toolbar can scroll to it. */
+  anchorId?: string;
 };
 
 const ModernCourseCarousel = ({
@@ -50,6 +52,7 @@ const ModernCourseCarousel = ({
   onWatchedSlideVisible,
   rowRef,
   headerAction,
+  anchorId,
 }: ModernCourseCarouselProps) => {
   const [carouselApi, setCarouselApi] = useState<CarouselApi | null>(null);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
@@ -184,21 +187,25 @@ const ModernCourseCarousel = ({
   if (!courses.length && !headerAction) return null;
 
   return (
-    <section ref={rowRef} className="group/row space-y-4 pb-6">
-      <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 px-4 md:px-8">
-        <h2 className="h2 text-2xl leading-snug md:text-[32px] md:leading-relaxed">{title}</h2>
+    <section
+      ref={rowRef}
+      id={anchorId}
+      className="group/row flex scroll-mt-mds-24 flex-col gap-y-mds-12"
+    >
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-1 px-4 md:px-8">
+        <h2 className="h3">{title}</h2>
         {headerAction}
       </div>
 
       {courses.length > 0 && (
-        <div className="group relative px-4 md:px-8 mt-10" data-course-row data-testid="course-row">
+        <div className="group relative px-4 md:px-8" data-course-row data-testid="course-row">
           <Carousel opts={CAROUSEL_OPTIONS} setApi={setCarouselApi}>
             <CarouselContent className="gap-4" viewportRef={viewportRef}>
               {courses.map((course, index) => (
                 <CarouselItem
                   key={course.id}
                   ref={index === watchSlideIndex ? watchedSlideRef : undefined}
-                  className="w-[320px] md:w-[380px] lg:w-[400px] !basis-auto"
+                  className="w-[320px] md:w-[360px] !basis-auto"
                 >
                   <ModernCourseCard
                     id={course.id}
@@ -209,7 +216,7 @@ const ModernCourseCarousel = ({
                     estimatedDurationMinutes={course.estimatedDurationMinutes}
                     lessonCount={course.lessonCount}
                     progressPercent={progressByCourseId[course.id]}
-                    className="w-[320px] max-w-none md:w-[380px] lg:w-[400px]"
+                    className="w-[320px] max-w-none md:w-[360px]"
                     enrolled={"enrolled" in course ? course.enrolled : false}
                     hasFreeChapters={course.hasFreeChapters}
                     dueDate={

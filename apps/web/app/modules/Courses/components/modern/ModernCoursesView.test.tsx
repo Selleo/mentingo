@@ -1,5 +1,7 @@
 import { PERMISSIONS } from "@repo/shared";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+
+import "~/utils/mocks/matchMedia.mock";
 
 import ModernCoursesView from "./ModernCoursesView";
 
@@ -8,6 +10,7 @@ import type { ReactNode } from "react";
 const state = vi.hoisted(() => ({
   canManageCategories: true,
   isCategoriesLoading: false,
+  topCourses: [] as { id: string; title: string }[],
 }));
 
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
@@ -29,7 +32,7 @@ vi.mock("~/api/queries", () => ({
 }));
 vi.mock("~/api/queries/useGlobalSettings", () => ({ useGlobalSettings: () => ({ data: {} }) }));
 vi.mock("~/api/queries/useTopCourses", () => ({
-  useTopCourses: () => ({ data: [], isLoading: false }),
+  useTopCourses: () => ({ data: state.topCourses, isLoading: false }),
 }));
 vi.mock("~/hooks/usePermissions", () => ({
   usePermissions: ({ required }: { required: string | string[] }) => ({
@@ -65,6 +68,7 @@ describe("ModernCoursesView catalog placement", () => {
   beforeEach(() => {
     state.canManageCategories = true;
     state.isCategoriesLoading = false;
+    state.topCourses = [];
   });
 
   it("renders the catalog after the add-category control for category managers", () => {
@@ -114,4 +118,26 @@ describe("ModernCoursesView catalog placement", () => {
       );
     },
   );
+
+  it("lists the categories in the toolbar and narrows the page to search results", async () => {
+    state.topCourses = [{ id: "top", title: "Top course" }];
+
+    render(<ModernCoursesView />);
+
+    expect(screen.getByTestId("course-catalog-category-chip")).toHaveTextContent("Category");
+    expect(screen.getByText("studentCoursesView.modernView.topCourses")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByTestId("course-catalog-search"), {
+      target: { value: "leadership" },
+    });
+
+    await waitFor(() =>
+      expect(
+        screen.queryByText("studentCoursesView.modernView.topCourses"),
+      ).not.toBeInTheDocument(),
+    );
+    expect(screen.queryByRole("region", { name: "Course catalog" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "+ Dodaj kategorię" })).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Category" })).toBeInTheDocument();
+  });
 });

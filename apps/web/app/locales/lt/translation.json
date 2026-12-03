@@ -4483,6 +4483,15 @@
       "badge": {
         "assigned": "Priskirtas",
         "completed": "Baigtas"
+      },
+      "catalogToolbar": {
+        "searchPlaceholder": "Ieškoti kursų kataloge",
+        "categoriesLabel": "Kategorijos",
+        "noResults": "Nėra kursų, atitinkančių „{{query}}“.",
+        "previousCategories": "Ankstesnės kategorijos",
+        "nextCategories": "Kitos kategorijos",
+        "moreCategories": "+{{count}} daugiau",
+        "fewerCategories": "Rodyti mažiau"
       }
     }
   },
