@@ -23,8 +23,8 @@ export function ContentMarketplaceCoursesRow() {
   return (
     <section data-testid={COURSES_INLINE_EDIT_HANDLES.MARKETPLACE_ROW}>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 md:px-8">
-        <h2 className="h2 flex items-center gap-3 text-2xl leading-snug md:text-[32px] md:leading-relaxed">
-          <Store className="size-6 shrink-0 text-primary-700 md:size-7" aria-hidden />
+        <h2 className="h3 flex items-center gap-3">
+          <Store className="size-6 shrink-0 text-primary-700" aria-hidden />
           {t("contentMarketplace.title")}
         </h2>
         <Link

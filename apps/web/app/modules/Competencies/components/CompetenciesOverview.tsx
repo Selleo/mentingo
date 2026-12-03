@@ -4,6 +4,10 @@ import { Pagination } from "~/components/Pagination/Pagination";
 import { SearchInput } from "~/components/SearchInput/SearchInput";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
+import {
+  getSegmentedControlItemClassName,
+  segmentedControlClassName,
+} from "~/components/ui/segmented-control";
 import { cn } from "~/lib/utils";
 
 import { COMPETENCIES_HANDLES } from "../../../../e2e/data/competencies/handles";
@@ -73,7 +77,7 @@ export function CompetenciesOverview({
             <div
               role="tablist"
               aria-label={t("competencies.overview.viewMode")}
-              className="flex gap-1 rounded-lg bg-neutral-50 p-1"
+              className={segmentedControlClassName}
             >
               {Object.values(OVERVIEW_VIEWS).map((item) => (
                 <button
@@ -88,8 +92,8 @@ export function CompetenciesOverview({
                     resetPage();
                   }}
                   className={cn(
-                    "rounded-md px-3.5 py-1.5 text-sm font-medium text-neutral-800 transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-                    view === item && "bg-white font-semibold text-primary-800 shadow-sm",
+                    getSegmentedControlItemClassName(view === item),
+                    "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-mds-text-muted",
                   )}
                 >
                   {t(`competencies.overview.views.${item}`)}
@@ -102,6 +106,7 @@ export function CompetenciesOverview({
               aria-label={t("competencies.searchPeople")}
               placeholder={t("competencies.searchPeople")}
               wrapperClassName="w-full sm:max-w-xs"
+              fieldSize="sm"
               className="max-w-none"
               value={search}
               onChange={(event) => {
@@ -114,6 +119,7 @@ export function CompetenciesOverview({
                 <CompetenciesTrackPicker
                   label={t("competencies.track")}
                   hideLabel
+                  size="sm"
                   value={activeTrackFilter}
                   emptyLabel={
                     view === OVERVIEW_VIEWS.LIST ? t("competencies.overview.allTracks") : undefined

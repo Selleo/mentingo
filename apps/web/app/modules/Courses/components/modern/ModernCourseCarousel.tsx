@@ -204,7 +204,11 @@ const ModernCourseCarousel = ({
               {eyebrow}
             </div>
           )}
-          <h2 className="h3">{title}</h2>
+          {/* All Round Gothic sits above the centre of its line box; trimming the line to the cap
+              height lets items-center line the action up with the letters, not the box. */}
+          <h2 className={cn("h3", headerAction && "[text-box:trim-both_cap_alphabetic]")}>
+            {title}
+          </h2>
         </div>
         {headerAction}
       </div>

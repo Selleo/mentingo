@@ -142,7 +142,7 @@ function ContentMarketplaceListings() {
                 setPage(1);
               }}
             >
-              <SelectTrigger id="marketplace-sort" className="w-48">
+              <SelectTrigger id="marketplace-sort" size="sm" className="w-48">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

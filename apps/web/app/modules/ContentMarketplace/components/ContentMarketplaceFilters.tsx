@@ -46,8 +46,9 @@ export function ContentMarketplaceFilters({
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder={t("contentMarketplace.search")}
           aria-label={t("contentMarketplace.search")}
-          wrapperClassName="w-full max-w-none sm:w-64 sm:max-w-sm sm:flex-grow-0"
-          className="h-10 max-w-none"
+          wrapperClassName="w-full max-w-none sm:max-w-md"
+          fieldSize="sm"
+          className="max-w-none"
         />
         <Button
           type="button"

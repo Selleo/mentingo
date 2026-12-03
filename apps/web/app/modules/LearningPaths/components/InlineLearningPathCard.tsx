@@ -298,6 +298,7 @@ export function InlineLearningPathCard({
                 onChange={selectorProps.onChange}
                 onLanguageCreated={onLanguageCreated}
                 canCreateLanguage={canEdit}
+                size="sm"
               />
             )}
             {cardActions}
@@ -334,7 +335,8 @@ export function InlineLearningPathCard({
             canEdit={canEdit}
             className={cn(
               "h1 w-full font-gothic text-2xl font-semibold leading-tight text-neutral-950 md:text-4xl",
-              { "-mx-3": canEdit },
+              // The display font sits high in its line; more top padding centres it in the frame.
+              { "-mx-3 pb-1.5 pt-2.5 md:pb-1 md:pt-3": canEdit },
             )}
             wrap
             testId={LEARNING_PATH_CARD_HANDLES.TITLE}

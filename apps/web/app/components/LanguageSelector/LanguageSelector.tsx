@@ -59,6 +59,7 @@ export const LanguageSelector = ({
   canSetBaseLanguage = Boolean(onSetBaseLanguage),
   testIds,
   labels,
+  size = "default",
 }: LanguageSelectorProps) => {
   const { t } = useTranslation();
 
@@ -157,7 +158,7 @@ export const LanguageSelector = ({
         value={effectiveLanguage}
         onValueChange={(nextValue) => handleLanguageChange(nextValue as SupportedLanguages)}
       >
-        <SelectTrigger className="min-w-[200px]" data-testid={testIds?.select}>
+        <SelectTrigger size={size} className="min-w-[200px]" data-testid={testIds?.select}>
           <SelectValue placeholder={t(labelKeys.placeholder)} />
         </SelectTrigger>
         <SelectContent>

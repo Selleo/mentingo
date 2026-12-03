@@ -173,6 +173,7 @@ export const SearchFilter: React.FC<SearchFilterProps> = ({
                 ref={inputRef}
                 data-testid={filter.testId}
                 type="text"
+                fieldSize="sm"
                 placeholder={filter?.placeholder || `${t("common.other.search")}...`}
                 className="w-full max-w-[320px] pl-11 pr-4 md:max-w-none"
                 onChange={(e) => handleTextChange(filter?.name, e.target.value)}
@@ -202,7 +203,7 @@ export const SearchFilter: React.FC<SearchFilterProps> = ({
               hidePlaceholderWhenSelected
               hideClearAllButton
               maxSelectedVisible={2}
-              className="w-fit h-[42px] bg-background p-1.5 max-w-[320px] rounded-lg"
+              className="w-fit h-mds-button-height-small bg-background p-1.5 max-w-[320px] rounded-mds-field-sm"
               badgeClassName="bg-accent text-accent-foreground text-sm hover:bg-accent max-w-[120px]"
               commandProps={{
                 label: t("adminGroupsView.groupSelect.label"),
@@ -290,6 +291,7 @@ export const SearchFilter: React.FC<SearchFilterProps> = ({
             >
               <SelectTrigger
                 data-testid={filter.testId}
+                size="sm"
                 className="w-full max-w-[320px] sm:w-[180px]"
               >
                 <SelectValue placeholder={filter?.placeholder || t("common.other.all")} />
@@ -336,6 +338,7 @@ export const SearchFilter: React.FC<SearchFilterProps> = ({
             >
               <SelectTrigger
                 data-testid={filter.testId}
+                size="sm"
                 className="w-full max-w-[320px] sm:w-[180px]"
               >
                 <SelectValue placeholder={t("common.other.allStatuses")} />

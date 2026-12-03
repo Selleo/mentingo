@@ -2,6 +2,7 @@ import { useCreateLearningPathLanguage } from "~/api/mutations/useLearningPathMu
 import { LanguageSelector } from "~/components/LanguageSelector/LanguageSelector";
 
 import type { SupportedLanguages } from "@repo/shared";
+import type { FieldSize } from "~/components/ui/input";
 
 type LearningPathLanguageSelectorProps = {
   formKey: string;
@@ -13,6 +14,7 @@ type LearningPathLanguageSelectorProps = {
   onLanguageCreated?: () => Promise<void> | void;
   isCreateMode?: boolean;
   canCreateLanguage?: boolean;
+  size?: FieldSize;
 };
 
 export const LearningPathLanguageSelector = ({
@@ -25,6 +27,7 @@ export const LearningPathLanguageSelector = ({
   onLanguageCreated,
   isCreateMode = false,
   canCreateLanguage = false,
+  size,
 }: LearningPathLanguageSelectorProps) => {
   const { mutateAsync: createLanguage } = useCreateLearningPathLanguage();
 
@@ -46,6 +49,7 @@ export const LearningPathLanguageSelector = ({
       isCreateMode={isCreateMode}
       canCreateLanguage={Boolean(learningPathId) && canCreateLanguage}
       canDeleteLanguage={false}
+      size={size}
     />
   );
 };

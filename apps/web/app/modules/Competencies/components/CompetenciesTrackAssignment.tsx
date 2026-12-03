@@ -73,15 +73,21 @@ export function CompetenciesTrackAssignment({
             triggerRef.current = node;
           }}
           type="button"
-          variant="outline"
+          variant="field"
+          size="sm"
           role="combobox"
           aria-expanded={open}
           aria-label={label}
           disabled={disabled}
-          className="h-[42px] w-full justify-between gap-2 border-neutral-300 bg-white px-3 font-normal text-neutral-950 hover:border-primary-500 hover:text-neutral-950"
+          className="w-full justify-between"
         >
           <span className="flex min-w-0 flex-1 items-center gap-2">
-            <span className={cn("min-w-0 truncate text-left", !firstTrack && "text-neutral-600")}>
+            <span
+              className={cn(
+                "min-w-0 truncate text-left",
+                !firstTrack && "text-mds-text-placeholder",
+              )}
+            >
               {firstTrack?.name ?? t("competencies.noTrack")}
             </span>
             {otherTracks.length > 0 && (
@@ -103,7 +109,7 @@ export function CompetenciesTrackAssignment({
               </TooltipProvider>
             )}
           </span>
-          <ChevronDown className="size-4 shrink-0 text-neutral-700" aria-hidden="true" />
+          <ChevronDown className="size-4 shrink-0 opacity-50" aria-hidden="true" />
         </Button>
       </PopoverTrigger>
       <PopoverContent
