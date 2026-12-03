@@ -124,28 +124,29 @@ function validateFrozenPodcasts(
 ) {
   if ("deferredPodcasts" in exported && exported.deferredPodcasts !== undefined) {
     const legacy = exported.deferredPodcasts;
-    if (!Array.isArray(legacy) || legacy.length)
-      throw new ConflictException("courseAuthoring.review.podcastNotReady");
+    if (!Array.isArray(legacy))
+      throw new BadRequestException("courseAuthoring.errors.mediaInvalid");
+    if (legacy.length) throw new ConflictException("courseAuthoring.errors.mediaInProgress");
   }
 
   const operationIds = new Set(exported.operations.map(({ operationId }) => operationId));
   const podcastAssets = exported.assets.filter(({ role }) => role === "podcast");
   const assetsById = new Map(podcastAssets.map((asset) => [asset.assetId, asset]));
   if (assetsById.size !== podcastAssets.length)
-    throw new BadRequestException("courseAuthoring.errors.invalidOperations");
+    throw new BadRequestException("courseAuthoring.errors.mediaInvalid");
 
   const omitted = new Set(omittedAssetIds);
   for (const request of plannedPodcasts(session, exported.proposalIds)) {
     if (omitted.has(request.assetId)) {
       if (assetsById.has(request.assetId))
-        throw new BadRequestException("courseAuthoring.errors.invalidOperations");
+        throw new BadRequestException("courseAuthoring.errors.mediaInvalid");
       continue;
     }
     if (
       operationIds.has(request.operationId) &&
       assetsById.get(request.assetId)?.operationId !== request.operationId
     )
-      throw new ConflictException("courseAuthoring.review.podcastNotReady");
+      throw new ConflictException("courseAuthoring.errors.mediaInvalid");
   }
 
   const placed = new Set<string>();
@@ -158,7 +159,7 @@ function validateFrozenPodcasts(
       if (!assetId) continue;
       const asset = assetsById.get(assetId);
       const isAudio = node.is('audio[data-node-type="audio"]');
-      if (isAudio && !asset) throw new ConflictException("courseAuthoring.review.podcastNotReady");
+      if (isAudio && !asset) throw new ConflictException("courseAuthoring.errors.mediaInvalid");
       if (!asset) continue;
       if (
         !isAudio ||
@@ -169,12 +170,12 @@ function validateFrozenPodcasts(
         operation.payload.lessonType !== "content" ||
         operation.language !== exported.language
       )
-        throw new BadRequestException("courseAuthoring.errors.invalidOperations");
+        throw new BadRequestException("courseAuthoring.errors.mediaInvalid");
       placed.add(assetId);
     }
   }
   if (placed.size !== podcastAssets.length)
-    throw new BadRequestException("courseAuthoring.errors.invalidOperations");
+    throw new BadRequestException("courseAuthoring.errors.mediaInvalid");
 }
 
 @Injectable()
@@ -286,6 +287,11 @@ export class CourseAuthoringApplicationService {
             AUTHORING_PROPOSAL_NOT_READY: "courseAuthoring.errors.proposalNotReady",
             AUTHORING_ASSET_NOT_READY: "courseAuthoring.errors.assetNotReady",
             AUTHORING_PODCAST_NOT_READY: "courseAuthoring.review.podcastNotReady",
+            AUTHORING_MEDIA_IN_PROGRESS: "courseAuthoring.errors.mediaInProgress",
+            AUTHORING_MEDIA_RETRY_REQUIRED: "courseAuthoring.errors.mediaRetryRequired",
+            AUTHORING_MEDIA_FAILED: "courseAuthoring.errors.mediaFailed",
+            AUTHORING_MEDIA_INVALID: "courseAuthoring.errors.mediaInvalid",
+            AUTHORING_IMAGE_INSERT_ASSET_INVALID: "courseAuthoring.errors.mediaInvalid",
             AUTHORING_DEPENDENCY_UNREADY: "courseAuthoring.errors.missingDependency",
             AUTHORING_CHAPTER_DEPENDENCY_UNREADY: "courseAuthoring.errors.missingDependency",
             AUTHORING_OPERATION_CONFLICT: "courseAuthoring.errors.invalidOperations",

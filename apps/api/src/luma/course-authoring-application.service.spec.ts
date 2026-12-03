@@ -232,14 +232,9 @@ describe("Podcast apply readiness", () => {
       "keeps its audio placement",
       `<audio data-node-type="audio" data-authoring-asset-id="${assetId}" src="authoring-asset:${assetId}"></audio>`,
       false,
-      "courseAuthoring.review.podcastNotReady",
+      "courseAuthoring.errors.mediaInvalid",
     ],
-    [
-      "still ships its asset",
-      "<p>Lesson text.</p>",
-      true,
-      "courseAuthoring.errors.invalidOperations",
-    ],
+    ["still ships its asset", "<p>Lesson text.</p>", true, "courseAuthoring.errors.mediaInvalid"],
   ])("rejects an omitted podcast that %s", async (_label, description, withAsset, error) => {
     const test = setup();
     test.getSession.mockResolvedValue(planned);
@@ -269,7 +264,7 @@ describe("Podcast apply readiness", () => {
     expect(test.enqueue).not.toHaveBeenCalled();
   });
 
-  it("rejects a pending audio placement without a ready manifest before queueing", async () => {
+  it("rejects a frozen audio placement without a manifest before queueing", async () => {
     const test = setup();
     test.exported.operations = [
       lesson(
@@ -284,7 +279,7 @@ describe("Podcast apply readiness", () => {
         { commandId: exportId, proposalIds: [assetId] },
         actor,
       ),
-    ).rejects.toThrow("courseAuthoring.review.podcastNotReady");
+    ).rejects.toThrow("courseAuthoring.errors.mediaInvalid");
     expect(test.enqueue).not.toHaveBeenCalled();
   });
 
@@ -295,29 +290,35 @@ describe("Podcast apply readiness", () => {
     test.exported.exportHash = courseAuthoringExportHash(test.exported);
 
     await expect(test.service.process({ courseId, sessionId, exportId, actor })).rejects.toThrow(
-      "courseAuthoring.review.podcastNotReady",
+      "courseAuthoring.errors.mediaInvalid",
     );
     expect(test.applyPreparedExport).not.toHaveBeenCalled();
     expect(test.client.authoring.downloadAsset).not.toHaveBeenCalled();
   });
 
-  it("rejects an early-apply exporter carrying a deferred podcast", async () => {
-    const test = setup();
-    test.client.authoring.prepareExport.mockResolvedValue({
-      ...test.exported,
-      deferredPodcasts: [pending],
-    });
+  it.each([
+    { deferred: [pending], error: "courseAuthoring.errors.mediaInProgress" },
+    { deferred: "unknown", error: "courseAuthoring.errors.mediaInvalid" },
+  ])(
+    "rejects a nonempty or malformed legacy deferred podcast list",
+    async ({ deferred, error }) => {
+      const test = setup();
+      test.client.authoring.prepareExport.mockResolvedValue({
+        ...test.exported,
+        deferredPodcasts: deferred,
+      });
 
-    await expect(
-      test.service.enqueue(
-        courseId,
-        sessionId,
-        { commandId: exportId, proposalIds: [assetId] },
-        actor,
-      ),
-    ).rejects.toThrow("courseAuthoring.review.podcastNotReady");
-    expect(test.enqueue).not.toHaveBeenCalled();
-  });
+      await expect(
+        test.service.enqueue(
+          courseId,
+          sessionId,
+          { commandId: exportId, proposalIds: [assetId] },
+          actor,
+        ),
+      ).rejects.toThrow(error);
+      expect(test.enqueue).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe("CourseAuthoringApplicationService immutable preparation", () => {
@@ -414,6 +415,11 @@ describe("CourseAuthoringApplicationService immutable preparation", () => {
     ["AUTHORING_DEPENDENCY_UNREADY", "errors.missingDependency"],
     ["AUTHORING_ASSET_NOT_READY", "errors.assetNotReady"],
     ["AUTHORING_PODCAST_NOT_READY", "review.podcastNotReady"],
+    ["AUTHORING_MEDIA_IN_PROGRESS", "errors.mediaInProgress"],
+    ["AUTHORING_MEDIA_RETRY_REQUIRED", "errors.mediaRetryRequired"],
+    ["AUTHORING_MEDIA_FAILED", "errors.mediaFailed"],
+    ["AUTHORING_MEDIA_INVALID", "errors.mediaInvalid"],
+    ["AUTHORING_IMAGE_INSERT_ASSET_INVALID", "errors.mediaInvalid"],
     ["AUTHORING_PROPOSAL_NOT_ACCEPTED", "errors.proposalNotReady"],
     ["AUTHORING_PROPOSAL_NOT_READY", "errors.proposalNotReady"],
     ["AUTHORING_OPERATION_CONFLICT", "errors.invalidOperations"],

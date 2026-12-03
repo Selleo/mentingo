@@ -28,6 +28,8 @@ it("refreshes a podcast's retry and ready state without replacing the open revie
     assetId: "podcast",
     operationId: "lesson-write",
     altText: "Lesson discussion",
+    purpose: "podcast" as const,
+    required: true,
   };
   const active: CurriculumPreview = {
     proposalId: "request-group",
@@ -35,9 +37,9 @@ it("refreshes a podcast's retry and ready state without replacing the open revie
     status: "pending",
     outline: [],
     readyAssetIds: [],
-    podcastAssets: [podcast],
+    mediaAssets: [podcast],
   };
-  const podcastTasks: NonNullable<CurriculumPreview["podcastTasks"]> = [
+  const mediaTasks: NonNullable<CurriculumPreview["mediaTasks"]> = [
     {
       taskId: "podcast-task",
       parentTaskId: "lesson-task",
@@ -56,14 +58,14 @@ it("refreshes a podcast's retry and ready state without replacing the open revie
     },
   ];
 
-  const failed = syncReviewPreview(active, { ...active, proposalId: "latest", podcastTasks });
-  expect(failed).toEqual({ ...active, podcastTasks });
+  const failed = syncReviewPreview(active, { ...active, proposalId: "latest", mediaTasks });
+  expect(failed).toEqual({ ...active, mediaTasks });
 
   const ready = syncReviewPreview(failed, {
     ...active,
     proposalId: "latest",
     readyAssetIds: ["podcast"],
-    podcastTasks: [],
+    mediaTasks: [],
   });
-  expect(ready).toEqual({ ...active, readyAssetIds: ["podcast"], podcastTasks: [] });
+  expect(ready).toEqual({ ...active, readyAssetIds: ["podcast"], mediaTasks: [] });
 });
