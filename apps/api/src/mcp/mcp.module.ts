@@ -33,6 +33,7 @@ import { McpOAuthService } from "./mcp-oauth.service";
 import { McpResourceService } from "./mcp-resource.service";
 import { McpStudentLessonRepository } from "./mcp-student-lesson.repository";
 import { McpTokenService } from "./mcp-token.service";
+import { McpToolUsageRepository } from "./mcp-tool-usage.repository";
 import { McpUploadGrantService } from "./mcp-upload-grant.service";
 import { McpController } from "./mcp.controller";
 
@@ -65,6 +66,7 @@ import { McpController } from "./mcp.controller";
     McpHttpService,
     McpStudentLessonRepository,
     McpActorRepository,
+    McpToolUsageRepository,
     McpAuthGuard,
     McpTokenService,
     McpUploadGrantService,

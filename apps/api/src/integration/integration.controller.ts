@@ -13,7 +13,12 @@ import {
   UseGuards,
 } from "@nestjs/common";
 import { ApiForbiddenResponse, ApiHeader, ApiUnauthorizedResponse, ApiTags } from "@nestjs/swagger";
-import { PERMISSIONS, type SupportedLanguages } from "@repo/shared";
+import {
+  DEFAULT_TENANT_USAGE_WINDOW,
+  PERMISSIONS,
+  type SupportedLanguages,
+  type TenantUsageWindow,
+} from "@repo/shared";
 import { type Static, Type } from "@sinclair/typebox";
 import { Validate } from "nestjs-typebox";
 
@@ -84,6 +89,10 @@ import {
   type SetUserGroupsBody,
   type UnenrollGroupsPayload,
 } from "src/integration/schemas/integration.schema";
+import {
+  tenantUsageSnapshotSchema,
+  tenantUsageWindowSchema,
+} from "src/tenant-usage/schemas/tenant-usage.schema";
 import { createUserSchema } from "src/user/schemas/createUser.schema";
 import { type UpdateUserBody, updateUserSchema } from "src/user/schemas/updateUser.schema";
 import {
@@ -117,6 +126,7 @@ import {
 
 import type { GroupKeywordFilterBody } from "src/group/group.schema";
 import type { AllGroupsResponse } from "src/group/group.types";
+import type { TenantUsageSnapshot } from "src/tenant-usage/tenant-usage.types";
 
 @ApiHeader({
   name: "X-API-Key",
@@ -436,6 +446,39 @@ export class IntegrationController {
     return new BaseResponse(
       await this.integrationService.getTenantUsageSummaryForIntegration(
         tenantId,
+        currentUser,
+        keyTenant,
+      ),
+    );
+  }
+
+  @Get("tenants/usage")
+  @RequirePermission(PERMISSIONS.INTEGRATION_API_USE)
+  @IntegrationTenantOptional()
+  @ApiEndpointDocs({
+    summary: "Get usage of every tenant",
+    description:
+      "Returns usage metrics, enabled features and a health score for every tenant over the selected window (default 30 days), compared with the window before it.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
+    headers: [
+      {
+        ...API_HEADERS.X_TENANT_ID,
+        required: false,
+        description: "Tenant ID is not required because the response covers every tenant.",
+      },
+    ],
+  })
+  @Validate({
+    request: [{ type: "query", name: "window", schema: Type.Optional(tenantUsageWindowSchema) }],
+    response: baseResponse(tenantUsageSnapshotSchema),
+  })
+  async getTenantUsageSnapshot(
+    @Query("window") window: TenantUsageWindow = DEFAULT_TENANT_USAGE_WINDOW,
+    @CurrentUser() currentUser: CurrentUserType,
+    @IntegrationKeyTenant() keyTenant: IntegrationKeyTenantContext,
+  ): Promise<BaseResponse<TenantUsageSnapshot>> {
+    return new BaseResponse(
+      await this.integrationService.getTenantUsageSnapshotForIntegration(
+        window,
         currentUser,
         keyTenant,
       ),

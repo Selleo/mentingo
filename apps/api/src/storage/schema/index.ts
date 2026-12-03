@@ -2277,6 +2277,27 @@ export const integrationApiKeys = pgTable(
   })),
 );
 
+export const mcpToolUsageDays = pgTable(
+  "mcp_tool_usage_days",
+  {
+    ...id,
+    ...timestamps,
+    userId: uuid("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    usageDate: date("usage_date", { mode: "string" }).notNull(),
+    toolCallCount: integer("tool_call_count").notNull().default(0),
+    tenantId,
+  },
+  withTenantIdIndex("mcp_tool_usage_days", (table) => ({
+    tenantUserDateUnique: uniqueIndex("mcp_tool_usage_days_tenant_user_date_uq").on(
+      table.tenantId,
+      table.userId,
+      table.usageDate,
+    ),
+  })),
+);
+
 export const supportSessions = pgTable(
   "support_sessions",
   {

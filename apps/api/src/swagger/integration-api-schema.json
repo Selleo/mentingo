@@ -655,6 +655,78 @@
         ]
       }
     },
+    "/api/integration/tenants/usage": {
+      "get": {
+        "operationId": "IntegrationController_getTenantUsageSnapshot",
+        "summary": "Get usage of every tenant",
+        "description": "Returns usage metrics, enabled features and a health score for every tenant over the selected window (default 30 days), compared with the window before it.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "description": "Integration API key used to authenticate every integration request.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "window",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "7d",
+                  "type": "string"
+                },
+                {
+                  "const": "14d",
+                  "type": "string"
+                },
+                {
+                  "const": "30d",
+                  "type": "string"
+                },
+                {
+                  "const": "90d",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "name": "X-Tenant-Id",
+            "in": "header",
+            "description": "Tenant ID is not required because the response covers every tenant.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetTenantUsageSnapshotResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid integration API key."
+          },
+          "403": {
+            "description": "Authenticated integration key owner is not authorized."
+          }
+        },
+        "tags": [
+          "Integration"
+        ]
+      }
+    },
     "/api/integration/tenants/{tenantId}/api-keys": {
       "patch": {
         "operationId": "IntegrationController_updateTenantApiKeys",
@@ -3440,6 +3512,256 @@
             "required": [
               "courseCount",
               "aiMentorCount"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetTenantUsageSnapshotResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "window": {
+                "anyOf": [
+                  {
+                    "const": "7d",
+                    "type": "string"
+                  },
+                  {
+                    "const": "14d",
+                    "type": "string"
+                  },
+                  {
+                    "const": "30d",
+                    "type": "string"
+                  },
+                  {
+                    "const": "90d",
+                    "type": "string"
+                  }
+                ]
+              },
+              "generatedAt": {
+                "type": "string"
+              },
+              "tenants": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "tenantId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "host": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "anyOf": [
+                        {
+                          "const": "active",
+                          "type": "string"
+                        },
+                        {
+                          "const": "inactive",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "lastActivityAt": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "totalUsers": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "activeUsers": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "previousActiveUsers": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "activeUserRatio": {
+                      "minimum": 0,
+                      "maximum": 100,
+                      "type": "integer"
+                    },
+                    "activeUsersTrendPercentage": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "logins": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "averageDailyLogins": {
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "averageWeeklyLogins": {
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "publishedCourses": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "enrollments": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "courseStarts": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "courseCompletions": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "aiMentorSessions": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "featuresInUse": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "features": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "feature": {
+                            "anyOf": [
+                              {
+                                "const": "ai_mentor",
+                                "type": "string"
+                              },
+                              {
+                                "const": "ai_assistant",
+                                "type": "string"
+                              },
+                              {
+                                "const": "mcp",
+                                "type": "string"
+                              },
+                              {
+                                "const": "slack_bot",
+                                "type": "string"
+                              },
+                              {
+                                "const": "sso",
+                                "type": "string"
+                              },
+                              {
+                                "const": "directory_sync",
+                                "type": "string"
+                              },
+                              {
+                                "const": "integration_api",
+                                "type": "string"
+                              },
+                              {
+                                "const": "automations",
+                                "type": "string"
+                              },
+                              {
+                                "const": "scorm",
+                                "type": "string"
+                              },
+                              {
+                                "const": "live_training",
+                                "type": "string"
+                              },
+                              {
+                                "const": "learning_paths",
+                                "type": "string"
+                              },
+                              {
+                                "const": "phishing_plugin",
+                                "type": "string"
+                              },
+                              {
+                                "const": "competencies_plugin",
+                                "type": "string"
+                              },
+                              {
+                                "const": "content_marketplace_plugin",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "usageCount": {
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          "isInUse": {
+                            "type": "boolean"
+                          },
+                          "isAvailable": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "feature",
+                          "usageCount",
+                          "isInUse",
+                          "isAvailable"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "tenantId",
+                    "name",
+                    "host",
+                    "status",
+                    "lastActivityAt",
+                    "totalUsers",
+                    "activeUsers",
+                    "previousActiveUsers",
+                    "activeUserRatio",
+                    "activeUsersTrendPercentage",
+                    "logins",
+                    "averageDailyLogins",
+                    "averageWeeklyLogins",
+                    "publishedCourses",
+                    "enrollments",
+                    "courseStarts",
+                    "courseCompletions",
+                    "aiMentorSessions",
+                    "featuresInUse",
+                    "features"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "window",
+              "generatedAt",
+              "tenants"
             ]
           }
         },

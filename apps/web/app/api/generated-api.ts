@@ -34044,6 +34044,10 @@ export interface OpenCourseHandoffResponse {
 export interface ListMessagesResponse {
   data: {
     items: {
+      mentions?: {
+        ref: string;
+        displayName: string;
+      }[];
       /** @format uuid */
       id: string;
       clientMessageId?: string | null;
@@ -34118,6 +34122,10 @@ export interface SendMessageBody {
 export interface SendMessageResponse {
   data: {
     userMessage: {
+      mentions?: {
+        ref: string;
+        displayName: string;
+      }[];
       /** @format uuid */
       id: string;
       clientMessageId?: string | null;
@@ -34157,6 +34165,10 @@ export interface SendMessageResponse {
       updatedAt: string;
     };
     assistantMessage: {
+      mentions?: {
+        ref: string;
+        displayName: string;
+      }[];
       /** @format uuid */
       id: string;
       clientMessageId?: string | null;
@@ -36163,6 +36175,72 @@ export interface GetTenantUsageSummaryResponse {
     courseCount: number;
     /** @min 0 */
     aiMentorCount: number;
+  };
+}
+
+export interface GetTenantUsageSnapshotResponse {
+  data: {
+    window: "7d" | "14d" | "30d" | "90d";
+    generatedAt: string;
+    tenants: {
+      /** @format uuid */
+      tenantId: string;
+      name: string;
+      host: string;
+      status: "active" | "inactive";
+      lastActivityAt: string | null;
+      /** @min 0 */
+      totalUsers: number;
+      /** @min 0 */
+      activeUsers: number;
+      /** @min 0 */
+      previousActiveUsers: number;
+      /**
+       * @min 0
+       * @max 100
+       */
+      activeUserRatio: number;
+      activeUsersTrendPercentage: number | null;
+      /** @min 0 */
+      logins: number;
+      /** @min 0 */
+      averageDailyLogins: number;
+      /** @min 0 */
+      averageWeeklyLogins: number;
+      /** @min 0 */
+      publishedCourses: number;
+      /** @min 0 */
+      enrollments: number;
+      /** @min 0 */
+      courseStarts: number;
+      /** @min 0 */
+      courseCompletions: number;
+      /** @min 0 */
+      aiMentorSessions: number;
+      /** @min 0 */
+      featuresInUse: number;
+      features: {
+        feature:
+          | "ai_mentor"
+          | "ai_assistant"
+          | "mcp"
+          | "slack_bot"
+          | "sso"
+          | "directory_sync"
+          | "integration_api"
+          | "automations"
+          | "scorm"
+          | "live_training"
+          | "learning_paths"
+          | "phishing_plugin"
+          | "competencies_plugin"
+          | "content_marketplace_plugin";
+        /** @min 0 */
+        usageCount: number;
+        isInUse: boolean;
+        isAvailable: boolean;
+      }[];
+    }[];
   };
 }
 
@@ -40572,6 +40650,10 @@ export interface OpenCreatorSessionResponse {
       sourceRefs?: string[];
     }[];
     turns: {
+      mentions?: {
+        ref: string;
+        displayName: string;
+      }[];
       /** @format uuid */
       id: string;
       role: "user" | "assistant";
@@ -40625,6 +40707,10 @@ export interface GetCreatorSessionResponse {
       sourceRefs?: string[];
     }[];
     turns: {
+      mentions?: {
+        ref: string;
+        displayName: string;
+      }[];
       /** @format uuid */
       id: string;
       role: "user" | "assistant";
@@ -40767,6 +40853,10 @@ export interface SendCreatorCommandResponse {
       sourceRefs?: string[];
     }[];
     turns: {
+      mentions?: {
+        ref: string;
+        displayName: string;
+      }[];
       /** @format uuid */
       id: string;
       role: "user" | "assistant";
@@ -51709,6 +51799,28 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       this.request<GetTenantUsageSummaryResponse, void>({
         path: `/api/integration/tenants/${tenantId}/usage-summary`,
         method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Returns usage metrics, enabled features and a health score for every tenant over the selected window (default 30 days), compared with the window before it. Only integration API keys owned by a managing tenant with tenant management permission can use this endpoint.
+     *
+     * @tags Integration
+     * @name IntegrationControllerGetTenantUsageSnapshot
+     * @summary Get usage of every tenant
+     * @request GET:/api/integration/tenants/usage
+     */
+    integrationControllerGetTenantUsageSnapshot: (
+      query?: {
+        window?: "7d" | "14d" | "30d" | "90d";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetTenantUsageSnapshotResponse, void>({
+        path: `/api/integration/tenants/usage`,
+        method: "GET",
+        query: query,
         format: "json",
         ...params,
       }),
