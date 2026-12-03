@@ -4459,6 +4459,9 @@
     },
     "modernView": {
       "continueLearning": "Pokračujte v učení",
+      "completedCourses": "Dokončené",
+      "completedCoursesHint": "Vaše dokončené kurzy",
+      "downloadCertificates": "Stáhnout certifikáty",
       "topCourses": "Top 5 nejoblíbenějších kurzů",
       "hero": {
         "start": "Start",

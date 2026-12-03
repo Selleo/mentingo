@@ -4720,6 +4720,9 @@
     },
     "modernView": {
       "continueLearning": "Kontynuuj naukę",
+      "completedCourses": "Ukończone",
+      "completedCoursesHint": "Twoje ukończone kursy",
+      "downloadCertificates": "Pobierz certyfikaty",
       "topCourses": "Top 5 najpopularniejszych kursów",
       "hero": {
         "start": "Rozpocznij",

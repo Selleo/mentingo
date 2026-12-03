@@ -11,6 +11,18 @@ const state = vi.hoisted(() => ({
   canManageCategories: true,
   isCategoriesLoading: false,
   topCourses: [] as { id: string; title: string }[],
+  studentCourses: [] as {
+    id: string;
+    title: string;
+    courseChapterCount: number;
+    completedChapterCount: number;
+  }[],
+  continueLearningCourses: [] as {
+    id: string;
+    title: string;
+    courseChapterCount: number;
+    completedChapterCount: number;
+  }[],
 }));
 
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
@@ -23,7 +35,12 @@ vi.mock("~/api/queries", () => ({
     isLoading: false,
     hasNextPage: false,
   }),
-  useInfiniteStudentCourses: () => ({ data: { pages: [{ data: [] }] }, isLoading: false }),
+  useInfiniteStudentCourses: () => ({
+    data: { pages: [{ data: state.continueLearningCourses }] },
+    isLoading: false,
+    hasNextPage: false,
+  }),
+  useStudentCourses: () => ({ data: state.studentCourses }),
   useInfiniteAvailableCourseCategories: () => ({
     data: { pages: [{ data: [{ id: "category", title: "Category" }] }] },
     isLoading: state.isCategoriesLoading,
@@ -69,6 +86,8 @@ describe("ModernCoursesView catalog placement", () => {
     state.canManageCategories = true;
     state.isCategoriesLoading = false;
     state.topCourses = [];
+    state.studentCourses = [];
+    state.continueLearningCourses = [];
   });
 
   it("renders the catalog after the add-category control for category managers", () => {
@@ -139,5 +158,51 @@ describe("ModernCoursesView catalog placement", () => {
     expect(screen.queryByRole("region", { name: "Course catalog" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "+ Dodaj kategorię" })).not.toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Category" })).toBeInTheDocument();
+  });
+
+  it("lists the user's finished courses in a Completed row at the bottom", () => {
+    state.studentCourses = [
+      { id: "done", title: "Done", courseChapterCount: 3, completedChapterCount: 3 },
+      { id: "half", title: "Half", courseChapterCount: 4, completedChapterCount: 2 },
+    ];
+
+    render(<ModernCoursesView />);
+
+    const catalog = screen.getByRole("region", { name: "Course catalog" });
+    const completed = screen.getByRole("region", {
+      name: "studentCoursesView.modernView.completedCourses",
+    });
+
+    expect(
+      catalog.compareDocumentPosition(completed) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("moves finished courses out of Continue learning", () => {
+    state.studentCourses = [
+      { id: "done", title: "Done", courseChapterCount: 3, completedChapterCount: 3 },
+    ];
+    state.continueLearningCourses = state.studentCourses;
+
+    render(<ModernCoursesView />);
+
+    expect(
+      screen.queryByRole("region", { name: "studentCoursesView.modernView.continueLearning" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "studentCoursesView.modernView.completedCourses" }),
+    ).toBeInTheDocument();
+  });
+
+  it("hides the Completed row when nothing is finished", () => {
+    state.studentCourses = [
+      { id: "half", title: "Half", courseChapterCount: 4, completedChapterCount: 2 },
+    ];
+
+    render(<ModernCoursesView />);
+
+    expect(
+      screen.queryByRole("region", { name: "studentCoursesView.modernView.completedCourses" }),
+    ).not.toBeInTheDocument();
   });
 });

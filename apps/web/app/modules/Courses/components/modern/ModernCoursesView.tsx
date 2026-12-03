@@ -1,7 +1,7 @@
 import { Link } from "@remix-run/react";
 import { PERMISSIONS } from "@repo/shared";
 import { useQuery } from "@tanstack/react-query";
-import { PlusIcon } from "lucide-react";
+import { ArrowRight, PlusIcon } from "lucide-react";
 import { type Ref, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { match } from "ts-pattern";
@@ -12,6 +12,7 @@ import {
   useInfiniteAvailableCourseCategories,
   useInfiniteAvailableCourses,
   useInfiniteStudentCourses,
+  useStudentCourses,
 } from "~/api/queries";
 import { useGlobalSettings } from "~/api/queries/useGlobalSettings";
 import { useTopCourses } from "~/api/queries/useTopCourses";
@@ -32,6 +33,7 @@ import { CreateCourseButton } from "~/modules/Courses/components/CreateCourseBut
 import { COURSES_VIEWS } from "~/modules/Courses/utils/coursesView";
 import { sumChapterDisplayDurations } from "~/modules/Courses/utils/formatDuration";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
+import { CERTIFICATES_SECTION_ID } from "~/modules/Profile/Certificates/certificates.constants";
 
 import { COURSES_PAGE_HANDLES } from "../../../../../e2e/data/courses/handles";
 
@@ -51,6 +53,24 @@ const COURSE_PAGE_SIZE = 5;
 const CATEGORY_PAGE_SIZE = 4;
 // The toolbar lists every category at once; rows keep loading four at a time.
 const TOOLBAR_CATEGORY_PAGE_SIZE = 100;
+
+type CourseChapterProgress = {
+  id: string;
+  courseChapterCount: number;
+  completedChapterCount?: number | null;
+};
+
+const getCourseProgressPercent = (course: CourseChapterProgress) =>
+  Math.round(((course.completedChapterCount ?? 0) / course.courseChapterCount) * 100);
+
+const isCourseCompleted = (course: CourseChapterProgress) =>
+  course.courseChapterCount > 0 && getCourseProgressPercent(course) >= 100;
+
+const getProgressByCourseId = (courses: CourseChapterProgress[]) =>
+  courses.reduce<Record<string, number | undefined>>((progress, course) => {
+    if (course.courseChapterCount > 0) progress[course.id] = getCourseProgressPercent(course);
+    return progress;
+  }, {});
 
 const getCategoryAnchorId = (categoryId: string) => `catalog-category-${categoryId}`;
 
@@ -355,17 +375,39 @@ const ModernCoursesView = () => {
     [availableHeroCoursesData],
   );
 
-  const progressByCourseId = useMemo(() => {
-    if (!studentCourses.length) return {};
+  const progressByCourseId = useMemo(() => getProgressByCourseId(studentCourses), [studentCourses]);
 
-    return studentCourses.reduce<Record<string, number | undefined>>((acc, course) => {
-      const completed = course.completedChapterCount ?? 0;
-      if (course.courseChapterCount > 0) {
-        acc[course.id] = Math.round((completed / course.courseChapterCount) * 100);
-      }
-      return acc;
-    }, {});
-  }, [studentCourses]);
+  // Finished courses move to the "Completed" row at the bottom.
+  const unfinishedStudentCourses = useMemo(
+    () => studentCourses.filter((course) => !isCourseCompleted(course)),
+    [studentCourses],
+  );
+  const isWaitingForUnfinishedCourses =
+    unfinishedStudentCourses.length === 0 && Boolean(hasNextStudentCoursesPage);
+
+  // Loaded pages may hold only finished courses; keep loading until one to continue shows up.
+  useEffect(() => {
+    if (isWaitingForUnfinishedCourses && !isFetchingNextStudentCoursesPage) {
+      void fetchNextStudentCoursesPage();
+    }
+  }, [
+    fetchNextStudentCoursesPage,
+    isFetchingNextStudentCoursesPage,
+    isWaitingForUnfinishedCourses,
+  ]);
+
+  // "Completed" needs every enrolled course, not only the pages "Continue learning" has loaded.
+  const { data: allStudentCourses } = useStudentCourses({ language });
+
+  const completedCourses = useMemo(
+    () => (allStudentCourses ?? []).filter(isCourseCompleted),
+    [allStudentCourses],
+  );
+
+  const completedProgressByCourseId = useMemo(
+    () => getProgressByCourseId(completedCourses),
+    [completedCourses],
+  );
 
   const { heroCourse, isHeroLoading } = useMemo<{
     heroCourse?: HeroCourse;
@@ -510,7 +552,10 @@ const ModernCoursesView = () => {
         )}
 
         <div className="relative z-30 flex flex-col gap-y-mds-48 py-6 pb-12 md:py-8 md:pb-8">
-          {match({ hasCourses: studentCourses.length > 0, isLoading: isStudentCoursesLoading })
+          {match({
+            hasCourses: unfinishedStudentCourses.length > 0,
+            isLoading: isStudentCoursesLoading || isWaitingForUnfinishedCourses,
+          })
             .with({ isLoading: true }, () => (
               <ModernCourseRowSkeleton
                 title={t("studentCoursesView.modernView.continueLearning")}
@@ -519,7 +564,7 @@ const ModernCoursesView = () => {
             .with({ hasCourses: true }, () => (
               <ModernCourseCarousel
                 title={t("studentCoursesView.modernView.continueLearning")}
-                courses={studentCourses}
+                courses={unfinishedStudentCourses}
                 progressByCourseId={progressByCourseId}
                 hasNextPage={hasNextStudentCoursesPage}
                 isFetchingNextPage={isFetchingNextStudentCoursesPage}
@@ -594,6 +639,38 @@ const ModernCoursesView = () => {
           )}
 
           {!isCategoriesLoading && !isSearching && <ContentMarketplaceCoursesRow />}
+
+          {!isSearching && completedCourses.length > 0 && (
+            <ModernCourseCarousel
+              title={t("studentCoursesView.modernView.completedCourses")}
+              eyebrow={
+                <>
+                  <span>{t("studentCoursesView.modernView.completedCoursesHint")}</span>
+                  {currentUser && (
+                    <>
+                      {/* Left padding matches the link's inner padding, so the dot sits halfway between the texts. */}
+                      <span aria-hidden className="pl-mds-8">
+                        ·
+                      </span>
+                      <Button
+                        asChild
+                        variant="ghost"
+                        size="sm"
+                        className="-my-mds-4 h-auto gap-x-mds-8 px-mds-8 py-mds-4"
+                      >
+                        <Link to={`/profile/${currentUser.id}#${CERTIFICATES_SECTION_ID}`}>
+                          {t("studentCoursesView.modernView.downloadCertificates")}
+                          <ArrowRight className="size-4" aria-hidden />
+                        </Link>
+                      </Button>
+                    </>
+                  )}
+                </>
+              }
+              courses={completedCourses}
+              progressByCourseId={completedProgressByCourseId}
+            />
+          )}
 
           {isFetchingNextCategoriesPage &&
             Array.from({ length: CATEGORY_PAGE_SIZE }).map((_, index) => (

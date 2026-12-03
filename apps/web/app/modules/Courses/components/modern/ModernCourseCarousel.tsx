@@ -37,6 +37,8 @@ type ModernCourseCarouselProps = {
   onWatchedSlideVisible?: (index: number) => void;
   rowRef?: Ref<HTMLElement>;
   headerAction?: ReactNode;
+  /** Small caps line above the heading, e.g. a hint about the row with a related action. */
+  eyebrow?: ReactNode;
   /** DOM id of the row, so the catalogue toolbar can scroll to it. */
   anchorId?: string;
 };
@@ -52,6 +54,7 @@ const ModernCourseCarousel = ({
   onWatchedSlideVisible,
   rowRef,
   headerAction,
+  eyebrow,
   anchorId,
 }: ModernCourseCarouselProps) => {
   const [carouselApi, setCarouselApi] = useState<CarouselApi | null>(null);
@@ -193,7 +196,14 @@ const ModernCourseCarousel = ({
       className="group/row flex scroll-mt-mds-24 flex-col gap-y-mds-12"
     >
       <div className="flex flex-wrap items-center gap-x-6 gap-y-1 px-4 md:px-8">
-        <h2 className="h3">{title}</h2>
+        <div className="flex flex-col">
+          {eyebrow && (
+            <div className="flex flex-wrap items-center gap-x-mds-4 font-mds-display text-mds-button-sm font-semibold uppercase tracking-[0.1em] text-mds-text-muted">
+              {eyebrow}
+            </div>
+          )}
+          <h2 className="h3">{title}</h2>
+        </div>
         {headerAction}
       </div>
 
