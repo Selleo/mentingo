@@ -9,8 +9,15 @@ export const AI_COURSE_CREATION_PATH = `${STANDARD_COURSE_CREATION_PATH}/ai`;
 
 const COURSES_PATH = "/courses";
 
+export const ADD_COURSE_PATH = "/admin/beta-courses/new";
+
+/** Course creation started from the catalogue, so "back" returns there. */
+export const ADD_COURSE_FROM_CATALOGUE_PATH = `${ADD_COURSE_PATH}?${new URLSearchParams({
+  [ADD_COURSE_PARAMS.FROM]: ADD_COURSE_ORIGINS.COURSES,
+})}`;
+
 export const buildAddCourseFromCategoryPath = (categoryId: string) =>
-  `/admin/beta-courses/new?${new URLSearchParams({
+  `${ADD_COURSE_PATH}?${new URLSearchParams({
     [ADD_COURSE_PARAMS.CATEGORY_ID]: categoryId,
     [ADD_COURSE_PARAMS.FROM]: ADD_COURSE_ORIGINS.COURSES,
   })}`;

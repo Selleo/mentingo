@@ -20,6 +20,7 @@ import {
 } from "~/components/DataTable";
 import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { PageWrapper } from "~/components/PageWrapper/PageWrapper";
+import { ADD_COURSE_PATH } from "~/modules/Admin/AddCourse/utils/addCourseOrigin";
 import { CourseBulkActions } from "~/modules/Admin/Courses/components/CourseBulkActions";
 import { ContentMarketplaceLink } from "~/modules/ContentMarketplace/components/ContentMarketplaceLink";
 import {
@@ -137,7 +138,10 @@ const CoursesTableView = () => {
               <div className={COURSES_VIEW_ACTIONS_CLASS_NAME}>
                 <CoursesViewToggle active={COURSES_VIEWS.TABLE} className="bg-white shadow-none" />
                 {canCreateCourse && (
-                  <CreateCourseButton testId={COURSES_PAGE_HANDLES.CREATE_BUTTON} />
+                  <CreateCourseButton
+                    testId={COURSES_PAGE_HANDLES.CREATE_BUTTON}
+                    to={ADD_COURSE_PATH}
+                  />
                 )}
               </div>
             </>

@@ -20,6 +20,7 @@ import { Button } from "~/components/ui/button";
 import { COURSES_TABLE_PERMISSIONS } from "~/config/routeAccessConfig";
 import { usePermissions } from "~/hooks/usePermissions";
 import { cn } from "~/lib/utils";
+import { ADD_COURSE_FROM_CATALOGUE_PATH } from "~/modules/Admin/AddCourse/utils/addCourseOrigin";
 import { ContentMarketplaceCoursesRow } from "~/modules/ContentMarketplace/components/ContentMarketplaceCoursesRow";
 import {
   COURSES_VIEW_ACTIONS_CLASS_NAME,
@@ -503,7 +504,10 @@ const ModernCoursesView = () => {
           >
             {canOpenCoursesTable && <CoursesViewToggle active={COURSES_VIEWS.CATALOGUE} />}
             {canCreateCourse && (
-              <CreateCourseButton testId={COURSES_PAGE_HANDLES.CATALOGUE_CREATE_BUTTON} />
+              <CreateCourseButton
+                testId={COURSES_PAGE_HANDLES.CATALOGUE_CREATE_BUTTON}
+                to={ADD_COURSE_FROM_CATALOGUE_PATH}
+              />
             )}
           </div>
         )}

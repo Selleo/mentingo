@@ -1,7 +1,7 @@
 import { useNavigate } from "@remix-run/react";
+import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { Icon } from "~/components/Icon";
 import {
   BreadcrumbItem,
   BreadcrumbLink,
@@ -32,10 +32,10 @@ const Breadcrumb = ({
           <Button
             variant="outline"
             onClick={() => navigate(backTo)}
-            className="mr-2 w-min"
+            className="mr-2 w-min gap-2"
             data-testid={backButtonTestId}
           >
-            <Icon name="ArrowLeft" className="mr-2 size-3" />
+            <ArrowLeft className="size-4 shrink-0" aria-hidden />
             {t("adminCourseView.settings.breadcrumbs.back")}
           </Button>
         </BreadcrumbLink>

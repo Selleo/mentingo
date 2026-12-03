@@ -10,6 +10,7 @@ import { Icon } from "~/components/Icon";
 import { PageWrapper } from "~/components/PageWrapper";
 import { COURSES_TABLE_PERMISSIONS } from "~/config/routeAccessConfig";
 import { usePermissions } from "~/hooks/usePermissions";
+import { ADD_COURSE_FROM_CATALOGUE_PATH } from "~/modules/Admin/AddCourse/utils/addCourseOrigin";
 import Loader from "~/modules/common/Loader/Loader";
 import {
   type FilterConfig,
@@ -180,7 +181,10 @@ const LegacyCoursesView = () => {
               <div className={COURSES_VIEW_ACTIONS_CLASS_NAME}>
                 {canOpenCoursesTable && <CoursesViewToggle active={COURSES_VIEWS.CATALOGUE} />}
                 {canCreateCourse && (
-                  <CreateCourseButton testId={COURSES_PAGE_HANDLES.CATALOGUE_CREATE_BUTTON} />
+                  <CreateCourseButton
+                    testId={COURSES_PAGE_HANDLES.CATALOGUE_CREATE_BUTTON}
+                    to={ADD_COURSE_FROM_CATALOGUE_PATH}
+                  />
                 )}
               </div>
             </div>
