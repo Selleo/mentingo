@@ -188,6 +188,7 @@
   --mds-text-button-size: 0.75rem; /* sm and default buttons: Gothic 600, uppercase, +10% */
   --mds-text-button-lg-size: 0.875rem; /* lg buttons */
   --mds-text-button-sm-size: 0.75rem; /* navigation labels and tags */
+  --mds-text-tab-size: 0.875rem; /* tab navigation labels: Gothic 600, uppercase, +10%; 16 px from laptop up */
 
   /* ---------- Typography ----------
      Default values = Mobile. Sizes grow in the media queries below.
@@ -273,6 +274,7 @@
     --mds-text-h5-size: 1.375rem;
     --mds-text-body-lg-size: 1.25rem;
     --mds-text-label-size: 1rem;
+    --mds-text-tab-size: 1rem;
     --mds-grid-columns: 12;
     --mds-grid-gutter: var(--mds-space-24);
     --mds-grid-margin: var(--mds-space-48);

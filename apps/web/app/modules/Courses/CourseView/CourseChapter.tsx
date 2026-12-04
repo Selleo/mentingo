@@ -1,6 +1,8 @@
 import { Link, useNavigate, useParams } from "@remix-run/react";
+import { COURSE_ORIGIN_TYPES } from "@repo/shared";
 import { find } from "lodash-es";
-import { useMemo } from "react";
+import { ArrowDown, SquarePen } from "lucide-react";
+import { Fragment, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useCurrentUser } from "~/api/queries";
@@ -13,12 +15,13 @@ import {
   AccordionTrigger,
 } from "~/components/ui/accordion";
 import { Button } from "~/components/ui/button";
-import { cn, formatWithPlural } from "~/lib/utils";
+import { formatWithPlural } from "~/lib/utils";
+import { EDIT_COURSE_LESSON_SEARCH_PARAM } from "~/modules/Admin/EditCourse/EditCourse.types";
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
-import { ChapterCounter } from "~/modules/Courses/CourseView/components/ChapterCounter";
 import { CourseChapterLesson } from "~/modules/Courses/CourseView/CourseChapterLesson";
 import { LESSON_PROGRESS_STATUSES } from "~/modules/Courses/Lesson/types";
 import { isResumableLessonStatus } from "~/modules/Courses/Lesson/utils";
+import { formatNumberToTwoDigits } from "~/utils/formatNumberToTwoDigits";
 
 import { COURSE_TOC_HANDLES } from "../../../../e2e/data/courses/handles";
 
@@ -30,19 +33,20 @@ export type Lesson = GetCourseResponse["data"]["chapters"][0]["lessons"][0] & {
 type Chapter = GetCourseResponse["data"]["chapters"][0] & { lessons: Lesson[] };
 type CourseChapterProps = {
   chapter: Chapter;
-  isLastChapter?: boolean;
 };
 
-export const CourseChapter = ({ chapter, isLastChapter = false }: CourseChapterProps) => {
+export const CourseChapter = ({ chapter }: CourseChapterProps) => {
   const { t } = useTranslation();
   const { id: courseSlug } = useParams();
   const { data: currentUser } = useCurrentUser();
   const {
-    course: { enrolled, priceInCents },
+    course: { id: courseId, enrolled, originType, priceInCents },
+    isAdminExperience,
     isCourseStudentModeActive,
-    isEffectiveStudentExperience,
     isPreviewMode,
   } = useCourseAccessProvider();
+  // Same rule as the "Edit content" button: course editors outside learning mode, except exports.
+  const canEditLessons = isAdminExperience && originType !== COURSE_ORIGIN_TYPES.EXPORTED;
   const isPaidCourse = priceInCents !== 0;
   const isPublicVisitor = !currentUser;
   const freemiumBadgeCopyKey = isPaidCourse ? "free" : "public";
@@ -71,24 +75,6 @@ export const CourseChapter = ({ chapter, isLastChapter = false }: CourseChapterP
     ? lessons.some(hasPublicVisitorLessonAccess)
     : chapter.isFreemium && hasAccessToChapter;
 
-  const chapterProgressSegments = Array.from({ length: chapter.lessonCount }).map((_, index) => {
-    const isCompletedSegment =
-      typeof chapter?.completedLessonCount === "number" && index < chapter.completedLessonCount;
-
-    return (
-      <span
-        key={`${chapter.id}-progress-${index}`}
-        className={cn("h-1 w-full rounded-lg", {
-          "bg-secondary-100":
-            typeof chapter?.completedLessonCount === "number" &&
-            index >= chapter.completedLessonCount,
-          "bg-success-500": isCompletedSegment,
-          "bg-primary-100": !chapter.completedLessonCount && !isCompletedSegment,
-        })}
-      />
-    );
-  });
-
   const playChapter = (chapter: CourseChapterProps["chapter"]) => {
     const accessibleLessons = isPublicVisitor
       ? chapter.lessons.filter(hasPublicVisitorLessonAccess)
@@ -110,99 +96,109 @@ export const CourseChapter = ({ chapter, isLastChapter = false }: CourseChapterP
     return navigate(`lesson/${lessonToPlay}`);
   };
 
+  const chapterNumber = formatNumberToTwoDigits(chapter.displayOrder);
+  const chapterSummary = [lessonText, quizText].filter(Boolean).join(" • ");
+
   return (
     <Accordion type="single" collapsible>
-      <AccordionItem value="item-1">
-        <div className="flex w-full gap-x-4">
-          <ChapterCounter
-            chapterProgress={chapter.chapterProgress}
-            displayOrder={chapter.displayOrder}
-            isLastChapter={isLastChapter}
-            isPreviewMode={isPreviewMode}
-            showProgressIcons={isEffectiveStudentExperience && enrolled}
-          />
-          <div className="flex w-full flex-col">
-            <AccordionTrigger
-              data-testid={COURSE_TOC_HANDLES.chapter(chapter.id)}
-              className="border text-start data-[state=closed]:rounded-lg data-[state=open]:rounded-t-lg data-[state=open]:border-primary-500 data-[state=open]:bg-primary-50 [&[data-state=open]>div>div>svg]:rotate-180 [&[data-state=open]>div>div>svg]:duration-200 [&[data-state=open]>div>div>svg]:ease-out"
-            >
-              <div className="flex w-full items-center gap-x-1 px-2 py-4 md:gap-x-4 md:p-4">
-                <div className="grid size-8 place-items-center">
-                  <Icon name="CarretDownLarge" className="h-auto w-6 text-accent-foreground" />
+      <AccordionItem
+        value={chapter.id}
+        className="transition-colors duration-mds-control data-[state=open]:bg-mds-bg-page"
+      >
+        <AccordionTrigger
+          data-testid={COURSE_TOC_HANDLES.chapter(chapter.id)}
+          className="group/chapter w-full gap-x-mds-16 px-mds-16 py-mds-24 text-start focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--mds-color-focus-outline)] md:gap-x-mds-24 md:px-mds-24"
+        >
+          <span className="grid size-10 shrink-0 place-items-center rounded-mds-field border border-primary-200 bg-mds-bg-surface text-primary-400 transition-colors duration-mds-control group-hover/chapter:border-primary-400 group-hover/chapter:text-primary-700">
+            <ArrowDown
+              aria-hidden
+              className="size-mds-icon-md transition-transform duration-mds-element group-data-[state=open]/chapter:rotate-180"
+            />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col gap-y-mds-4">
+            <span className="font-mds-display text-xl font-semibold text-mds-text">
+              {chapterNumber} · {chapter.title}
+            </span>
+            {chapterSummary && (
+              <span className="text-sm text-mds-text-muted">{chapterSummary}</span>
+            )}
+          </span>
+          <span className="flex shrink-0 items-center gap-x-mds-12">
+            {chapter.isFreemium && (
+              <CardBadge variant="successFilled" className={freemiumBadgeClassName}>
+                <Icon name={freemiumBadgeIcon} className="w-4" />
+                {t(`courseChapterView.other.${freemiumBadgeCopyKey}`)}
+              </CardBadge>
+            )}
+            {!isPreviewMode && (
+              <span className="body-sm whitespace-nowrap text-mds-text-muted">
+                {chapter.completedLessonCount ?? 0}/{chapter.lessonCount}
+              </span>
+            )}
+          </span>
+        </AccordionTrigger>
+        <AccordionContent>
+          <div className="flex flex-col gap-y-mds-8 px-mds-16 pb-mds-24 md:px-mds-24">
+            {lessons?.map((lesson: Lesson) => {
+              if (!lesson) return null;
+
+              const publicVisitorLessonAccess = hasPublicVisitorLessonAccess(lesson);
+              const lessonWithPublicAccess = {
+                ...lesson,
+                hasAccess: isPublicVisitor ? publicVisitorLessonAccess : Boolean(lesson.hasAccess),
+              };
+
+              const hasCourseLearningAccess =
+                publicVisitorLessonAccess ||
+                (!isPublicVisitor && (chapter.isFreemium || enrolled || isCourseStudentModeActive));
+
+              const canOpenLesson =
+                (isPreviewMode && !isPublicVisitor) ||
+                (hasCourseLearningAccess && lessonWithPublicAccess.hasAccess);
+
+              const lessonRow = canOpenLesson ? (
+                <Link to={`/course/${courseSlug}/lesson/${lesson.id}`} className="min-w-0 flex-1">
+                  <CourseChapterLesson
+                    lesson={lessonWithPublicAccess}
+                    allowPreviewAccess={!isPublicVisitor}
+                  />
+                </Link>
+              ) : (
+                <div className="min-w-0 flex-1">
+                  <CourseChapterLesson
+                    lesson={lessonWithPublicAccess}
+                    allowPreviewAccess={!isPublicVisitor}
+                  />
                 </div>
-                <div className="flex w-full flex-col">
-                  <div className="details text-neutral-800">
-                    {lessonText} {lessonText && quizText ? "• " : ""} {quizText}
-                  </div>
-                  <p className="body-base-md text-neutral-950">{chapter.title}</p>
-                  {!isPreviewMode && (
-                    <div className="details flex max-w-[620px] items-center gap-x-1 text-neutral-800">
-                      <span className="pr-2">
-                        {chapter.completedLessonCount}/{chapter.lessonCount}
-                      </span>
-                      {chapterProgressSegments}
-                    </div>
-                  )}
-                </div>
-                {chapter.isFreemium && (
-                  <CardBadge variant="successFilled" className={freemiumBadgeClassName}>
-                    <Icon name={freemiumBadgeIcon} className="w-4" />
-                    {t(`courseChapterView.other.${freemiumBadgeCopyKey}`)}
-                  </CardBadge>
-                )}
-              </div>
-            </AccordionTrigger>
-            <AccordionContent>
-              <div className="divide-y divide-neutral-200 rounded-b-lg border-x border-b border-primary-500 pb-4 pl-14 pt-3">
-                {lessons?.map((lesson: Lesson) => {
-                  if (!lesson) return null;
+              );
 
-                  const publicVisitorLessonAccess = hasPublicVisitorLessonAccess(lesson);
-                  const lessonWithPublicAccess = {
-                    ...lesson,
-                    hasAccess: isPublicVisitor
-                      ? publicVisitorLessonAccess
-                      : Boolean(lesson.hasAccess),
-                  };
+              if (!canEditLessons) return <Fragment key={lesson.id}>{lessonRow}</Fragment>;
 
-                  const hasCourseLearningAccess =
-                    publicVisitorLessonAccess ||
-                    (!isPublicVisitor &&
-                      (chapter.isFreemium || enrolled || isCourseStudentModeActive));
-
-                  const canOpenLesson =
-                    (isPreviewMode && !isPublicVisitor) ||
-                    (hasCourseLearningAccess && lessonWithPublicAccess.hasAccess);
-
-                  return canOpenLesson ? (
-                    <Link key={lesson.id} to={`/course/${courseSlug}/lesson/${lesson.id}`}>
-                      <CourseChapterLesson
-                        lesson={lessonWithPublicAccess}
-                        allowPreviewAccess={!isPublicVisitor}
-                      />
-                    </Link>
-                  ) : (
-                    <CourseChapterLesson
-                      key={lesson.id}
-                      lesson={lessonWithPublicAccess}
-                      allowPreviewAccess={!isPublicVisitor}
-                    />
-                  );
-                })}
-                {hasPlayableChapterAccess && (
-                  <Button
-                    variant="primary"
-                    className="mt-4 gap-2"
-                    onClick={() => playChapter(chapter)}
+              return (
+                <div key={lesson.id} className="group/lesson-row flex items-center gap-x-mds-8">
+                  {lessonRow}
+                  <Link
+                    to={`/admin/beta-courses/${courseId}?${EDIT_COURSE_LESSON_SEARCH_PARAM}=${lesson.id}`}
+                    aria-label={t("courseChapterView.other.editLesson", { title: lesson.title })}
+                    className="grid size-8 shrink-0 place-items-center rounded-mds-field-sm text-mds-text-muted transition-colors duration-mds-control hover:bg-mds-bg-subtle hover:text-mds-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--mds-color-focus-outline)] group-hover/lesson-row:bg-mds-bg-subtle group-hover/lesson-row:text-mds-text"
                   >
-                    <Icon name="Play" className="size-4" />
-                    {t("studentCoursesView.button.playChapter")}
-                  </Button>
-                )}
-              </div>
-            </AccordionContent>
+                    <SquarePen aria-hidden className="size-mds-icon-md" />
+                  </Link>
+                </div>
+              );
+            })}
+            {hasPlayableChapterAccess && (
+              <Button
+                variant="primary"
+                className="mt-mds-16 gap-2 self-start"
+                onClick={() => playChapter(chapter)}
+              >
+                <Icon name="Play" className="size-4" />
+                {t("studentCoursesView.button.playChapter")}
+              </Button>
+            )}
           </div>
-        </div>
+        </AccordionContent>
       </AccordionItem>
     </Accordion>
   );

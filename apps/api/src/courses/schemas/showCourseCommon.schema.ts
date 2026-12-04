@@ -54,6 +54,8 @@ export const commonShowCourseSchema = Type.Object({
   baseLanguage: Type.Enum(SUPPORTED_LANGUAGES),
   dueDate: Type.Union([Type.String(), Type.Null()]),
   isManagerPreview: Type.Optional(Type.Boolean()),
+  enrolledParticipantCount: Type.Optional(Type.Number({ minimum: 0 })),
+  updatedAt: Type.Optional(Type.String()),
 });
 
 export const commonShowBetaCourseSchema = Type.Object({

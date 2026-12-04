@@ -20,9 +20,11 @@ describe("ProgressStatCard", () => {
     );
 
     expect(screen.getByText("Your progress")).toBeInTheDocument();
-    expect(screen.getByText("1 h 30 min")).toBeInTheDocument();
-    expect(screen.getByText("remaining")).toBeInTheDocument();
-    expect(screen.getByText("1 / 3 chapters")).toBeInTheDocument();
+    expect(screen.getByText("About 1 h 30 min left.")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "1 / 3 chapters" })).toHaveAttribute(
+      "aria-valuenow",
+      "33",
+    );
     expect(screen.getByText("33%")).toBeInTheDocument();
   });
 
@@ -39,8 +41,7 @@ describe("ProgressStatCard", () => {
     );
 
     expect(screen.getByText("Course finished")).toBeInTheDocument();
-    expect(screen.queryByText("0 min")).not.toBeInTheDocument();
-    expect(screen.queryByText("remaining")).not.toBeInTheDocument();
+    expect(screen.queryByText(/left\./)).not.toBeInTheDocument();
     expect(screen.getByText("100%")).toBeInTheDocument();
   });
 
@@ -85,5 +86,21 @@ describe("ProgressStatCard", () => {
     await userEvent.setup().click(screen.getByRole("button", { name: "Enter learning mode" }));
 
     expect(onEnterLearningMode).not.toHaveBeenCalled();
+  });
+
+  it("hides the remaining time when the course has no time estimate", () => {
+    renderWith().render(
+      <ProgressStatCard
+        completedChapterCount={1}
+        courseChapterCount={2}
+        isDraftCourse={false}
+        isAdminExperience={false}
+        onEnterLearningMode={vi.fn()}
+        timeLeftSeconds={0}
+      />,
+    );
+
+    expect(screen.getByText("50%")).toBeInTheDocument();
+    expect(screen.queryByText(/left\./)).not.toBeInTheDocument();
   });
 });

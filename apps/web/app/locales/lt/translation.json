@@ -4466,13 +4466,27 @@
     }
   },
   "courseChapterView": {
+    "legend": {
+      "completed": "Baigta",
+      "inProgress": "Vykdoma",
+      "notStarted": "Reikia atlikti",
+      "blocked": "Užrakinta",
+      "awaitingReview": "Laukia įvertinimo",
+      "failed": "Neišlaikyta"
+    },
     "other": {
       "lesson": "Pamoka",
       "lessons": "Pamokos",
       "quiz": "Viktorina",
       "quizzes": "Viktorinos",
       "free": "Nemokama",
-      "public": "Viešas"
+      "public": "Viešas",
+      "editLesson": "Redaguoti pamoką {{title}}",
+      "questionCount_one": "{{count}} klausimas",
+      "questionCount_few": "{{count}} klausimai",
+      "questionCount_many": "{{count}} klausimo",
+      "questionCount_other": "{{count}} klausimų",
+      "statusLegend": "Pamokų būsenų legenda"
     }
   },
   "forgotPasswordView": {
@@ -6955,6 +6969,7 @@
     "stats": {
       "yourProgress": "Jūsų pažanga",
       "remaining": "liko",
+      "remainingApprox": "Liko apie {{time}}.",
       "courseFinished": "Kursas baigtas",
       "chapterProgress_one": "{{completed}} / {{total}} skyrius",
       "chapterProgress_few": "{{completed}} / {{total}} skyriai",
@@ -6974,7 +6989,12 @@
       "notIssuedYet": "Dar neišduotas",
       "certificateDate": "Išduota",
       "certificateExpiry": "Galioja iki",
-      "aboutAuthor": "Apie autorių"
+      "aboutAuthor": "Apie autorių",
+      "language": "Kalba",
+      "participants": "Dalyviai",
+      "updated": "Atnaujinta",
+      "details": "Informacija",
+      "author": "Autorius"
     },
     "certificate": {
       "close": "Uždaryti sertifikato nustatymus",

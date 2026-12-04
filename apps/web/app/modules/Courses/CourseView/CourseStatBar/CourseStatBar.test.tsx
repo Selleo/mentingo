@@ -31,7 +31,9 @@ const mocks = vi.hoisted(() => ({
   courseAccessState: {
     canEditCourse: true,
     dueDate: null as string | null,
+    enrolledParticipantCount: undefined as number | undefined,
     isAdminExperience: true,
+    updatedAt: undefined as string | undefined,
   },
   toggleLearningMode: vi.fn(),
   transferCourseOwnership: vi.fn(),
@@ -107,9 +109,11 @@ vi.mock("../../context/CourseAccessProvider", () => ({
       completedChapterCount: 0,
       courseChapterCount: 0,
       dueDate: mocks.courseAccessState.dueDate,
+      enrolledParticipantCount: mocks.courseAccessState.enrolledParticipantCount,
       hasCertificate: false,
       showAuthorSection: true,
       title: "Course title",
+      updatedAt: mocks.courseAccessState.updatedAt,
     },
     canEditCourse: mocks.courseAccessState.canEditCourse,
     isAdminExperience: mocks.courseAccessState.isAdminExperience,
@@ -151,6 +155,8 @@ describe("CourseStatBar", () => {
     mocks.courseAccessState.canEditCourse = true;
     mocks.courseAccessState.dueDate = null;
     mocks.courseAccessState.isAdminExperience = true;
+    mocks.courseAccessState.enrolledParticipantCount = undefined;
+    mocks.courseAccessState.updatedAt = undefined;
   });
 
   it("loads all other published courses by the author", () => {
@@ -238,10 +244,33 @@ describe("CourseStatBar", () => {
 
     renderWith().render(<CourseStatBar language="en" />);
 
+    expect(screen.getByRole("heading", { name: "Details" })).toBeInTheDocument();
     expect(screen.getByText("Deadline information")).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Open deadline settings" }),
     ).not.toBeInTheDocument();
     expect(mocks.useGroupsByCourseQuery).toHaveBeenCalledWith("", "en");
+  });
+
+  it("lists the course language, participants and last update in the details card", () => {
+    mocks.courseAccessState.enrolledParticipantCount = 28;
+    mocks.courseAccessState.updatedAt = "2026-09-15T10:00:00.000Z";
+
+    renderWith().render(<CourseStatBar language="pl" />);
+
+    expect(screen.getByText("Language")).toBeInTheDocument();
+    expect(screen.getByText("Polish")).toBeInTheDocument();
+    expect(screen.getByText("Participants")).toBeInTheDocument();
+    expect(screen.getByText("28")).toBeInTheDocument();
+    expect(screen.getByText("Updated")).toBeInTheDocument();
+    expect(screen.getByText("September 2026")).toBeInTheDocument();
+  });
+
+  it("leaves out participants and last update when the course does not send them", () => {
+    renderWith().render(<CourseStatBar language="en" />);
+
+    expect(screen.getByText("Language")).toBeInTheDocument();
+    expect(screen.queryByText("Participants")).not.toBeInTheDocument();
+    expect(screen.queryByText("Updated")).not.toBeInTheDocument();
   });
 });

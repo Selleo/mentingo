@@ -12,7 +12,9 @@ import { useCurrentUser } from "~/api/queries";
 import { useMissingTranslations } from "~/api/queries/admin/useHasMissingTranslations";
 import { useGlobalSettings } from "~/api/queries/useGlobalSettings";
 import { canManageCourseByAuthor, hasPermission } from "~/common/permissions/permission.utils";
+import { cn } from "~/lib/utils";
 import { ChapterListOverview } from "~/modules/Courses/CourseView/components/ChapterListOverview";
+import { LessonStatusLegend } from "~/modules/Courses/CourseView/components/LessonStatusLegend";
 
 import { useCourseAccessProvider } from "../../context/CourseAccessProvider";
 import { CourseAdminStatistics } from "../CourseAdminStatistics/CourseAdminStatistics";
@@ -32,7 +34,8 @@ type TableOfContentProps = {
 export function TableOfContent({ language }: TableOfContentProps) {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { course, isAdminExperience, isCourseStudentModeActive } = useCourseAccessProvider();
+  const { course, isAdminExperience, isCourseStudentModeActive, isPreviewMode } =
+    useCourseAccessProvider();
   const { data: currentUser } = useCurrentUser();
   const { data: globalSettings } = useGlobalSettings();
   const { data: missingTranslationsResponse } = useMissingTranslations(
@@ -126,7 +129,7 @@ export function TableOfContent({ language }: TableOfContentProps) {
   }, [activeTab, canShowStatistics, currentUser]);
 
   return (
-    <div data-section="toc" className="rounded-2xl bg-white p-4 shadow-sm md:p-6">
+    <div data-section="toc" className="flex min-w-0 flex-col gap-y-mds-16">
       {shouldShowTabs && (
         <CourseOverviewTabs
           activeTab={activeTab}
@@ -139,30 +142,39 @@ export function TableOfContent({ language }: TableOfContentProps) {
         />
       )}
 
-      {!shouldShowTabs && (
-        <div className="mb-4 md:mb-6">
-          <h2 className="font-gothic text-xl font-bold text-neutral-950 md:text-2xl">
-            {t("modernCourseView.contents.title")}
-          </h2>
-        </div>
-      )}
+      {activeTab === COURSE_OVERVIEW_TABS.TOC && !isPreviewMode && <LessonStatusLegend />}
 
-      {activeTab === COURSE_OVERVIEW_TABS.TOC && <ChapterListOverview />}
+      <div
+        className={cn(
+          "overflow-hidden rounded-2xl bg-white shadow-lg",
+          activeTab !== COURSE_OVERVIEW_TABS.TOC && "p-4 md:p-6",
+        )}
+      >
+        {!shouldShowTabs && (
+          <div className="px-4 pt-4 md:px-6 md:pt-6">
+            <h2 className="font-gothic text-xl font-bold text-neutral-950 md:text-2xl">
+              {t("modernCourseView.contents.title")}
+            </h2>
+          </div>
+        )}
 
-      {canShowStatistics && activeTab === COURSE_OVERVIEW_TABS.STATISTICS && (
-        <CourseAdminStatistics course={course} canManageCourse={canShowStatistics} />
-      )}
+        {activeTab === COURSE_OVERVIEW_TABS.TOC && <ChapterListOverview />}
 
-      {canShowChat && activeTab === COURSE_OVERVIEW_TABS.CHAT && currentUser && (
-        <CourseChatTab
-          key={threadRequest.count}
-          courseId={course.id}
-          currentUserId={currentUser.id}
-          canDeleteAnyMessage={canDeleteAnyMessage}
-          requestedThreadId={threadRequest.threadId}
-          onRequestedThreadShown={forgetRequestedThread}
-        />
-      )}
+        {canShowStatistics && activeTab === COURSE_OVERVIEW_TABS.STATISTICS && (
+          <CourseAdminStatistics course={course} canManageCourse={canShowStatistics} />
+        )}
+
+        {canShowChat && activeTab === COURSE_OVERVIEW_TABS.CHAT && currentUser && (
+          <CourseChatTab
+            key={threadRequest.count}
+            courseId={course.id}
+            currentUserId={currentUser.id}
+            canDeleteAnyMessage={canDeleteAnyMessage}
+            requestedThreadId={threadRequest.threadId}
+            onRequestedThreadShown={forgetRequestedThread}
+          />
+        )}
+      </div>
     </div>
   );
 }

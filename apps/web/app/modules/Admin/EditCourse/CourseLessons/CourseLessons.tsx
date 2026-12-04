@@ -24,9 +24,10 @@ import { CurriculumReviewWorkspace } from "~/modules/CourseAuthoring/review/Curr
 import { syncReviewPreview } from "~/modules/CourseAuthoring/review/syncReviewPreview";
 
 import { CURRICULUM_HANDLES } from "../../../../../e2e/data/curriculum/handles";
-import { ContentTypes } from "../EditCourse.types";
+import { ContentTypes, EDIT_COURSE_LESSON_SEARCH_PARAM } from "../EditCourse.types";
 
 import ChaptersList from "./components/ChaptersList";
+import { getContentTypeByLessonType } from "./components/courseLessonContentType.utils";
 import CourseLessonEmptyState from "./components/CourseLessonEmptyState";
 import NewChapter from "./NewChapter/NewChapter";
 import AiMentorLessonForm from "./NewLesson/AiMentorLessonForm/AiMentorLessonForm";
@@ -219,6 +220,34 @@ const CourseLessons = ({
     setSelectedChapter(null);
     setSelectedLesson(null);
   }, [isCurriculumLocked]);
+
+  const requestedLessonId = searchParams.get(EDIT_COURSE_LESSON_SEARCH_PARAM);
+
+  useEffect(() => {
+    if (!requestedLessonId || !chapters || isCurriculumLocked) return;
+
+    const requestedChapter = chapters.find((chapter) =>
+      chapter.lessons.some((lesson) => lesson.id === requestedLessonId),
+    );
+    const requestedLesson = requestedChapter?.lessons.find(
+      (lesson) => lesson.id === requestedLessonId,
+    );
+
+    if (requestedChapter && requestedLesson) {
+      setSelectedChapter(requestedChapter);
+      setSelectedLesson(requestedLesson);
+      setContentTypeToDisplay(getContentTypeByLessonType(requestedLesson.type));
+    }
+
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete(EDIT_COURSE_LESSON_SEARCH_PARAM);
+        return next;
+      },
+      { replace: true },
+    );
+  }, [chapters, isCurriculumLocked, requestedLessonId, setSearchParams]);
 
   const addChapter = useCallback(() => {
     if (isCurriculumLocked) return;

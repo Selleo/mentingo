@@ -20,6 +20,7 @@ import {
   categories,
   chapters,
   courses,
+  coursesSummaryStats,
   groupCourses,
   lessons,
   studentChapterProgress,
@@ -29,7 +30,10 @@ import {
 import { PROGRESS_STATUSES } from "src/utils/types/progress.type";
 
 import { localizedLearningOutcomesSql } from "../utils/course-learning-outcomes-sql";
-import { courseHasFreeChaptersSql } from "../utils/course-summary-sql";
+import {
+  courseEnrolledParticipantCountSql,
+  courseHasFreeChaptersSql,
+} from "../utils/course-summary-sql";
 
 import type { CurrentUserType } from "src/common/types/current-user.type";
 import type { LessonForChapterSchema } from "src/lesson/lesson.schema";
@@ -129,9 +133,12 @@ export class CourseDetailRepository {
         dueDate: sql<string | null>`TO_CHAR(${groupCourses.dueDate}, 'YYYY-MM-DD"T"HH24:MI:SS"Z"')`,
         originType: courses.originType,
         isContentReadonly: sql<boolean>`${courses.originType} = 'exported'`,
+        enrolledParticipantCount: courseEnrolledParticipantCountSql(),
+        updatedAt: courses.updatedAt,
       })
       .from(courses)
       .leftJoin(categories, eq(courses.categoryId, categories.id))
+      .leftJoin(coursesSummaryStats, eq(courses.id, coursesSummaryStats.courseId))
       .leftJoin(
         studentCourses,
         and(eq(courses.id, studentCourses.courseId), eq(studentCourses.studentId, userId)),

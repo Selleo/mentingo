@@ -203,8 +203,14 @@ function CourseContent({
                 openGenerateTranslationModal={openGenerateTranslationModal}
                 setOpenGenerateTranslationModal={setOpenGenerateTranslationModal}
               />
-              <CourseStatBar language={language} />
-              <TableOfContent language={language} />
+              <div className="flex min-w-0 flex-col gap-3 md:gap-4 xl:flex-row-reverse xl:items-start">
+                <div className="shrink-0 xl:w-80 2xl:w-[23.75rem]">
+                  <CourseStatBar language={language} layout="column" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <TableOfContent language={language} />
+                </div>
+              </div>
             </div>
           </div>
         </PageWrapper>

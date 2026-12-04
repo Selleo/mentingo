@@ -2,13 +2,12 @@ import { CircleAlert, Edit2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "~/components/ui/button";
+import { TabNavItem, tabNavClassName } from "~/components/ui/tab-nav";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
 import { cn } from "~/lib/utils";
 
 import { COURSE_DISCUSSION_HANDLES } from "../../../../../e2e/data/courses/handles";
 import { COURSE_STATISTICS_HANDLES } from "../../../../../e2e/data/statistics/handles";
-
-import type { ReactNode } from "react";
 
 export const COURSE_OVERVIEW_TABS = {
   TOC: "toc",
@@ -23,31 +22,6 @@ export const COURSE_OVERVIEW_TAB_SEARCH_PARAM = "tab";
 
 export const isCourseOverviewTab = (value: string | null): value is CourseOverviewTab =>
   Object.values<string | null>(COURSE_OVERVIEW_TABS).includes(value);
-
-export const CourseOverviewTabButton = ({
-  active,
-  children,
-  onClick,
-  testId,
-}: {
-  active: boolean;
-  children: ReactNode;
-  onClick: () => void;
-  testId?: string;
-}) => (
-  <button
-    type="button"
-    data-testid={testId}
-    onClick={onClick}
-    className={cn(
-      "relative whitespace-nowrap px-1 pb-3 text-sm font-semibold transition-colors",
-      active ? "text-primary-700" : "text-neutral-800 hover:text-neutral-950",
-    )}
-  >
-    {children}
-    {active && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary-700" />}
-  </button>
-);
 
 type CourseOverviewTabsProps = {
   activeTab: CourseOverviewTab;
@@ -71,59 +45,31 @@ export default function CourseOverviewTabs({
   const { t } = useTranslation();
 
   return (
-    <div className="mb-4 flex flex-col items-start justify-between gap-3 border-b border-neutral-200 sm:flex-row sm:items-center md:mb-6">
-      <div className="flex w-full items-center gap-4 overflow-x-auto sm:w-auto md:gap-6">
-        <button
-          type="button"
+    <div className="flex flex-col items-start justify-between gap-3 border-b border-mds-border sm:flex-row sm:items-end">
+      <div className={cn(tabNavClassName, "w-full border-b-0 sm:w-auto")}>
+        <TabNavItem
+          isActive={activeTab === COURSE_OVERVIEW_TABS.TOC}
           onClick={() => onTabChange(COURSE_OVERVIEW_TABS.TOC)}
-          className={cn(
-            "relative whitespace-nowrap px-1 pb-3 text-sm font-semibold transition-colors",
-            activeTab === COURSE_OVERVIEW_TABS.TOC
-              ? "text-primary-700"
-              : "text-neutral-800 hover:text-neutral-950",
-          )}
         >
           {t("modernCourseView.contents.title")}
-          {activeTab === COURSE_OVERVIEW_TABS.TOC && (
-            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary-700" />
-          )}
-        </button>
+        </TabNavItem>
         {canShowStatistics && (
-          <button
-            type="button"
+          <TabNavItem
             data-testid={COURSE_STATISTICS_HANDLES.COURSE_VIEW_STATISTICS_TAB}
-            data-state={activeTab === COURSE_OVERVIEW_TABS.STATISTICS ? "active" : "inactive"}
+            isActive={activeTab === COURSE_OVERVIEW_TABS.STATISTICS}
             onClick={() => onTabChange(COURSE_OVERVIEW_TABS.STATISTICS)}
-            className={cn(
-              "relative whitespace-nowrap px-1 pb-3 text-sm font-semibold transition-colors",
-              activeTab === COURSE_OVERVIEW_TABS.STATISTICS
-                ? "text-primary-700"
-                : "text-neutral-800 hover:text-neutral-950",
-            )}
           >
             {t("modernCourseView.contents.statistics")}
-            {activeTab === COURSE_OVERVIEW_TABS.STATISTICS && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary-700" />
-            )}
-          </button>
+          </TabNavItem>
         )}
         {canShowChat && (
-          <button
-            type="button"
+          <TabNavItem
             data-testid={COURSE_DISCUSSION_HANDLES.TAB}
+            isActive={activeTab === COURSE_OVERVIEW_TABS.CHAT}
             onClick={() => onTabChange(COURSE_OVERVIEW_TABS.CHAT)}
-            className={cn(
-              "relative whitespace-nowrap px-1 pb-3 text-sm font-semibold transition-colors",
-              activeTab === COURSE_OVERVIEW_TABS.CHAT
-                ? "text-primary-700"
-                : "text-neutral-800 hover:text-neutral-950",
-            )}
           >
             {t("studentCourseView.tabs.chat")}
-            {activeTab === COURSE_OVERVIEW_TABS.CHAT && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary-700" />
-            )}
-          </button>
+          </TabNavItem>
         )}
       </div>
       {canEditContent && (

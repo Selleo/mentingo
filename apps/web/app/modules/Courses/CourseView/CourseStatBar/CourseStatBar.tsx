@@ -1,5 +1,7 @@
 import { COURSE_STATUSES, PERMISSIONS } from "@repo/shared";
+import { Globe, Info, RefreshCw, Users } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { useToggleCourseStudentMode } from "~/api/mutations";
 import { useBulkGroupCourseEnroll } from "~/api/mutations/admin/useBulkGroupCourseEnroll";
@@ -21,6 +23,7 @@ import AuthorModal from "./AuthorModal";
 import AuthorStatCard from "./AuthorStatCard";
 import CertificateModal from "./CertificateModal";
 import CertificateStatCard from "./CertificateStatCard";
+import { CourseDetailsRow } from "./CourseDetailsRow";
 import DeadlineModal, { type GroupDeadline } from "./DeadlineModal";
 import DeadlineStatCard from "./DeadlineStatCard";
 import ProgressStatCard from "./ProgressStatCard";
@@ -29,24 +32,19 @@ import type { SupportedLanguages } from "@repo/shared";
 
 type CourseHeroProps = {
   language: SupportedLanguages;
+  /** `row` spreads the cards across the page; `column` stacks them in a side column from xl up. */
+  layout?: "row" | "column";
 };
 
 const getGridClassName = ({
   showProgressCard,
   showAuthorCard,
-  showCertificateCard,
-  showDeadlineCard,
 }: {
   showProgressCard: boolean;
   showAuthorCard: boolean;
-  showCertificateCard: boolean;
-  showDeadlineCard: boolean;
 }) => {
-  const visibleCards =
-    Number(showProgressCard) +
-    Number(showDeadlineCard) +
-    Number(showCertificateCard) +
-    Number(showAuthorCard);
+  // The details card always shows: its language row is always there.
+  const visibleCards = 1 + Number(showProgressCard) + Number(showAuthorCard);
 
   if (visibleCards === 1) return "grid-cols-1";
   if (visibleCards === 2) return "grid-cols-1 sm:grid-cols-2";
@@ -55,8 +53,10 @@ const getGridClassName = ({
   return "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
 };
 
-export function CourseStatBar({ language }: CourseHeroProps) {
-  const { course, canEditCourse, isAdminExperience } = useCourseAccessProvider();
+export function CourseStatBar({ language, layout = "row" }: CourseHeroProps) {
+  const { t, i18n } = useTranslation();
+  const { course, canEditCourse, isAdminExperience, isEffectiveStudentExperience } =
+    useCourseAccessProvider();
   const { data: currentUser } = useCurrentUser();
   const canManageDeadlines = hasAllPermissions(currentUser?.permissions, [
     PERMISSIONS.COURSE_ENROLLMENT,
@@ -118,6 +118,9 @@ export function CourseStatBar({ language }: CourseHeroProps) {
   const showDeadlineCard = isAdminExperience ? canManageDeadlines : hasDeadline;
   const showCertificateCard = isAdminExperience || hasCertificate;
   const showAuthorCard = isAdminExperience || (showAuthorSection && hasAuthor);
+  // CourseCertificate renders nothing outside the learner experience or without a certificate.
+  const showLearnerCertificate =
+    !isAdminExperience && hasCertificate && isEffectiveStudentExperience;
   const canEditOwner = Boolean(
     isAdminExperience &&
       canManageCourseOwnership &&
@@ -222,6 +225,16 @@ export function CourseStatBar({ language }: CourseHeroProps) {
     setShowAuthorModal(false);
   };
 
+  const updatedMonthLabel = useMemo(
+    () =>
+      course.updatedAt
+        ? new Intl.DateTimeFormat(i18n.language, { month: "long", year: "numeric" }).format(
+            new Date(course.updatedAt),
+          )
+        : null,
+    [course.updatedAt, i18n.language],
+  );
+
   const timeLeftSeconds = useMemo(
     () => sumRemainingChapterDisplayDurations(course.chapters, CHAPTER_PROGRESS_STATUSES.COMPLETED),
     [course.chapters],
@@ -231,12 +244,9 @@ export function CourseStatBar({ language }: CourseHeroProps) {
     <div
       className={cn(
         "grid gap-3 md:gap-4",
-        getGridClassName({
-          showProgressCard,
-          showAuthorCard,
-          showCertificateCard,
-          showDeadlineCard,
-        }),
+        layout === "column"
+          ? "grid-cols-1 sm:grid-cols-2 xl:grid-cols-1"
+          : getGridClassName({ showProgressCard, showAuthorCard }),
       )}
     >
       {showProgressCard && (
@@ -250,24 +260,54 @@ export function CourseStatBar({ language }: CourseHeroProps) {
         />
       )}
 
-      {showDeadlineCard && (
-        <DeadlineStatCard
-          dueDate={deadlineDueDate}
-          hasDeadline={hasDeadline}
-          isAdminExperience={isAdminExperience}
-          onOpen={openDeadlineModal}
-        />
-      )}
+      <section className="flex flex-col gap-y-mds-16 rounded-mds-card border border-mds-border bg-mds-bg-surface p-5">
+        <h3 className="flex items-center gap-x-mds-8 text-base font-bold text-mds-text">
+          <Info aria-hidden className="size-mds-icon-md text-mds-text-muted" />
+          {t("modernCourseView.stats.details")}
+        </h3>
+        <div className="flex flex-col divide-y divide-mds-border [&>*:last-child]:pb-0">
+          {showDeadlineCard && (
+            <DeadlineStatCard
+              dueDate={deadlineDueDate}
+              hasDeadline={hasDeadline}
+              isAdminExperience={isAdminExperience}
+              onOpen={openDeadlineModal}
+            />
+          )}
 
-      {isAdminExperience && showCertificateCard && (
-        <CertificateStatCard
-          hasCertificate={hasCertificate}
-          isAdminExperience={isAdminExperience}
-          onOpen={openCertificateModal}
-        />
-      )}
+          {isAdminExperience && showCertificateCard && (
+            <CertificateStatCard
+              hasCertificate={hasCertificate}
+              isAdminExperience={isAdminExperience}
+              onOpen={openCertificateModal}
+            />
+          )}
 
-      {!isAdminExperience && <CourseCertificate courseId={course.id} />}
+          {showLearnerCertificate && <CourseCertificate courseId={course.id} />}
+
+          <CourseDetailsRow
+            Icon={Globe}
+            label={t("modernCourseView.stats.language")}
+            value={t(`common.languages.${language}`)}
+          />
+
+          {course.enrolledParticipantCount !== undefined && (
+            <CourseDetailsRow
+              Icon={Users}
+              label={t("modernCourseView.stats.participants")}
+              value={course.enrolledParticipantCount}
+            />
+          )}
+
+          {updatedMonthLabel && (
+            <CourseDetailsRow
+              Icon={RefreshCw}
+              label={t("modernCourseView.stats.updated")}
+              value={updatedMonthLabel}
+            />
+          )}
+        </div>
+      </section>
 
       {showAuthorCard && (
         <AuthorStatCard

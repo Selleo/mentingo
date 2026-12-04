@@ -1,7 +1,7 @@
-import { Award } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { cn } from "~/lib/utils";
+import { CertificateIcon } from "./certificateIcon";
+import { CourseDetailsRow } from "./CourseDetailsRow";
 
 import type { TFunction } from "i18next";
 
@@ -25,6 +25,7 @@ const getCertificateStatusLabel = (
     : t("modernCourseView.common.disabled");
 };
 
+/** Certificate row of the course details card: admins open its settings, learners the issued certificate. */
 export default function CertificateStatCard({
   completionDate,
   expiryDate,
@@ -36,57 +37,35 @@ export default function CertificateStatCard({
   const { t } = useTranslation();
   const isInteractive = isAdminExperience || isCertificateAvailable;
 
+  const value =
+    isCertificateAvailable && completionDate ? (
+      <dl className="flex flex-col items-end">
+        <div className="flex gap-x-mds-4">
+          <dt className="font-normal text-mds-text-muted">
+            {t("modernCourseView.stats.certificateDate")}
+          </dt>
+          <dd>{completionDate}</dd>
+        </div>
+        {expiryDate && (
+          <div className="flex gap-x-mds-4">
+            <dt className="font-normal text-mds-text-muted">
+              {t("modernCourseView.stats.certificateExpiry")}
+            </dt>
+            <dd>{expiryDate}</dd>
+          </div>
+        )}
+      </dl>
+    ) : (
+      getCertificateStatusLabel(isAdminExperience, hasCertificate, t)
+    );
+
   return (
-    <button
-      type="button"
-      disabled={!isInteractive}
+    <CourseDetailsRow
+      Icon={CertificateIcon}
+      label={t("modernCourseView.stats.certificate")}
+      value={value}
       onClick={isInteractive ? onOpen : undefined}
-      className={cn(
-        "relative h-full w-full overflow-hidden rounded-2xl bg-white p-4 pl-6 text-left shadow-sm",
-        {
-          "cursor-pointer transition-all hover:bg-neutral-50 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success-500 focus-visible:ring-offset-2":
-            isInteractive,
-          "opacity-50 hover:bg-neutral-100 hover:opacity-75": isAdminExperience && !hasCertificate,
-        },
-      )}
-    >
-      <div className="absolute inset-y-0 left-0 w-1.5 bg-success-500" aria-hidden="true" />
-      <div className="flex items-center gap-4">
-        <div className="flex size-12 flex-shrink-0 items-center justify-center rounded-xl bg-success-50">
-          <Award className="size-6 text-success-600" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="mb-0.5 text-xs uppercase tracking-wider text-neutral-800">
-            {t("modernCourseView.stats.certificate")}
-          </p>
-          {isCertificateAvailable && completionDate ? (
-            <dl className="flex flex-wrap gap-x-5 gap-y-1">
-              <div>
-                <dt className="text-xs text-neutral-800">
-                  {t("modernCourseView.stats.certificateDate")}
-                </dt>
-                <dd className="whitespace-nowrap text-lg font-bold text-neutral-950">
-                  {completionDate}
-                </dd>
-              </div>
-              {expiryDate && (
-                <div>
-                  <dt className="text-xs text-neutral-800">
-                    {t("modernCourseView.stats.certificateExpiry")}
-                  </dt>
-                  <dd className="whitespace-nowrap text-lg font-bold text-neutral-950">
-                    {expiryDate}
-                  </dd>
-                </div>
-              )}
-            </dl>
-          ) : (
-            <p className="text-xl font-bold text-neutral-950">
-              {getCertificateStatusLabel(isAdminExperience, hasCertificate, t)}
-            </p>
-          )}
-        </div>
-      </div>
-    </button>
+      isMuted={isAdminExperience && !hasCertificate}
+    />
   );
 }

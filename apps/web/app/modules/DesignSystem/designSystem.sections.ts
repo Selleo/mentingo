@@ -78,8 +78,14 @@ export const COMPONENT_SECTIONS: DesignSystemSection[] = [
     lead: "Segmented control z app/components/ui/segmented-control: wybór jednego z kilku widoków tej samej treści.",
   },
   {
-    id: "karty",
+    id: "zakladki",
     number: "12",
+    title: "Zakładki",
+    lead: "TabNavItem z app/components/ui/tab-nav: przełączanie sekcji jednej strony, np. spisu treści, statystyk i dyskusji kursu.",
+  },
+  {
+    id: "karty",
+    number: "13",
     title: "Karty",
     lead: "Card z app/components/ui na treść w panelach, karta kursu z katalogu oraz karta widżetu panelu głównego.",
   },

@@ -67,3 +67,16 @@ export const formatDurationToDisplayBucket = (
   seconds: number | null | undefined,
   t: TFunction,
 ): string => formatDuration(roundDurationToDisplayBucket(seconds), t);
+
+/** Clock-style length of one lesson, e.g. `06:45` or `1:05:00`. */
+export const formatLessonClockDuration = (seconds: number): string => {
+  const totalSeconds = Math.max(0, Math.round(seconds));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const remainingSeconds = totalSeconds % 60;
+  const pad = (value: number) => String(value).padStart(2, "0");
+
+  if (hours) return `${hours}:${pad(minutes)}:${pad(remainingSeconds)}`;
+
+  return `${pad(minutes)}:${pad(remainingSeconds)}`;
+};

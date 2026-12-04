@@ -4471,13 +4471,27 @@
     }
   },
   "courseChapterView": {
+    "legend": {
+      "completed": "Dokončená",
+      "inProgress": "Probíhá",
+      "notStarted": "K dokončení",
+      "blocked": "Uzamčená",
+      "awaitingReview": "Čeká na hodnocení",
+      "failed": "Nesplněná"
+    },
     "other": {
       "lesson": "Lekce",
       "lessons": "Lekce",
       "quiz": "Kvíz",
       "quizzes": "Kvízy",
       "free": "Uvolnit",
-      "public": "Veřejné"
+      "public": "Veřejné",
+      "editLesson": "Upravit lekci {{title}}",
+      "questionCount_one": "{{count}} otázka",
+      "questionCount_few": "{{count}} otázky",
+      "questionCount_many": "{{count}} otázky",
+      "questionCount_other": "{{count}} otázek",
+      "statusLegend": "Legenda stavů lekcí"
     }
   },
   "forgotPasswordView": {
@@ -6959,6 +6973,7 @@
     "stats": {
       "yourProgress": "Váš pokrok",
       "remaining": "zbývá",
+      "remainingApprox": "Zbývá přibližně {{time}}.",
       "courseFinished": "Kurz dokončen",
       "chapterProgress_one": "{{completed}} / {{total}} kapitola",
       "chapterProgress_few": "{{completed}} / {{total}} kapitoly",
@@ -6978,7 +6993,12 @@
       "notIssuedYet": "Zatím nevydán",
       "certificateDate": "Vydáno",
       "certificateExpiry": "Platí do",
-      "aboutAuthor": "O autorovi"
+      "aboutAuthor": "O autorovi",
+      "language": "Jazyk",
+      "participants": "Účastníci",
+      "updated": "Aktualizace",
+      "details": "Podrobnosti",
+      "author": "Autor"
     },
     "certificate": {
       "close": "Zavřít nastavení certifikátu",

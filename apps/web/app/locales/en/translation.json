@@ -4465,13 +4465,25 @@
     }
   },
   "courseChapterView": {
+    "legend": {
+      "completed": "Completed",
+      "inProgress": "In progress",
+      "notStarted": "To do",
+      "blocked": "Locked",
+      "awaitingReview": "Awaiting review",
+      "failed": "Failed"
+    },
     "other": {
       "lesson": "Lesson",
       "lessons": "Lessons",
       "quiz": "Quiz",
       "quizzes": "Quizzes",
       "free": "Free",
-      "public": "Public"
+      "public": "Public",
+      "editLesson": "Edit lesson {{title}}",
+      "questionCount_one": "{{count}} question",
+      "questionCount_other": "{{count}} questions",
+      "statusLegend": "Lesson status legend"
     }
   },
   "forgotPasswordView": {
@@ -6968,6 +6980,7 @@
     "stats": {
       "yourProgress": "Your progress",
       "remaining": "remaining",
+      "remainingApprox": "About {{time}} left.",
       "courseFinished": "Course finished",
       "chapterProgress_one": "{{completed}} / {{total}} chapter",
       "chapterProgress_other": "{{completed}} / {{total}} chapters",
@@ -6985,7 +6998,12 @@
       "notIssuedYet": "Not issued yet",
       "certificateDate": "Issued",
       "certificateExpiry": "Expires",
-      "aboutAuthor": "About author"
+      "aboutAuthor": "About author",
+      "language": "Language",
+      "participants": "Participants",
+      "updated": "Updated",
+      "details": "Details",
+      "author": "Author"
     },
     "certificate": {
       "close": "Close certificate settings",

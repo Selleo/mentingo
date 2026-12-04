@@ -4226,13 +4226,26 @@
     }
   },
   "courseChapterView": {
+    "legend": {
+      "completed": "Terminée",
+      "inProgress": "En cours",
+      "notStarted": "À faire",
+      "blocked": "Verrouillée",
+      "awaitingReview": "En attente d’évaluation",
+      "failed": "Non réussie"
+    },
     "other": {
       "lesson": "Leçon",
       "lessons": "Leçons",
       "quiz": "Quiz",
       "quizzes": "Quiz",
       "free": "Gratuit",
-      "public": "Publique"
+      "public": "Publique",
+      "questionCount_one": "{{count}} question",
+      "questionCount_many": "{{count}} questions",
+      "questionCount_other": "{{count}} questions",
+      "statusLegend": "Légende des statuts des leçons",
+      "editLesson": "Modifier la leçon {{title}}"
     }
   },
   "forgotPasswordView": {
@@ -6698,7 +6711,13 @@
       "notIssuedYet": "Pas encore délivré",
       "certificateDate": "Délivré",
       "certificateExpiry": "Expire le",
-      "aboutAuthor": "À propos de l'auteur"
+      "aboutAuthor": "À propos de l'auteur",
+      "language": "Langue",
+      "participants": "Participants",
+      "updated": "Mise à jour",
+      "remainingApprox": "Il reste environ {{time}}.",
+      "author": "Auteur",
+      "details": "Détails"
     },
     "certificate": {
       "close": "Fermer les paramètres du certificat",

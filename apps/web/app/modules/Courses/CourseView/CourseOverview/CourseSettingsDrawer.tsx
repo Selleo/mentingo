@@ -9,6 +9,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "~/components/ui/sheet";
+import { TabNavItem, tabNavClassName } from "~/components/ui/tab-nav";
+import { cn } from "~/lib/utils";
 import { CourseEnrolled } from "~/modules/Admin/EditCourse/CourseEnrolled/CourseEnrolled";
 import CoursePricing from "~/modules/Admin/EditCourse/CoursePricing/CoursePricing";
 import { CourseSettingsSwitches } from "~/modules/Admin/EditCourse/CourseSettings/components/CourseSettingsSwitches";
@@ -17,7 +19,6 @@ import { EDIT_COURSE_TABS } from "~/modules/Admin/EditCourse/EditCourse.types";
 import { useEditCourseTabs } from "~/modules/Admin/EditCourse/hooks/useEditCourseTabs";
 
 import { COURSE_OVERVIEW_HANDLES } from "../../../../../e2e/data/courses/handles";
-import { CourseOverviewTabButton } from "../TableOfContent/CourseOverviewTabs";
 
 import CourseArchiveSetting from "./CourseArchiveSetting";
 import CourseSettingsSharingTab from "./CourseSettingsSharingTab";
@@ -116,16 +117,16 @@ export default function CourseSettingsDrawer({
               </SheetHeader>
             </div>
 
-            <div className="flex gap-5 overflow-x-auto border-b border-neutral-200 px-4 pt-4 md:px-6">
+            <div className={cn(tabNavClassName, "px-4 pt-4 md:px-6")}>
               {tabs.map((tab) => (
-                <CourseOverviewTabButton
+                <TabNavItem
                   key={tab.value}
-                  active={activeTab === tab.value}
+                  isActive={activeTab === tab.value}
                   onClick={() => setActiveTab(tab.value)}
-                  testId={COURSE_OVERVIEW_HANDLES.settingsTab(tab.value)}
+                  data-testid={COURSE_OVERVIEW_HANDLES.settingsTab(tab.value)}
                 >
                   {tab.label}
-                </CourseOverviewTabButton>
+                </TabNavItem>
               ))}
             </div>
 

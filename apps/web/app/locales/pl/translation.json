@@ -4731,13 +4731,27 @@
     }
   },
   "courseChapterView": {
+    "legend": {
+      "completed": "Ukończona",
+      "inProgress": "W trakcie",
+      "notStarted": "Do zrobienia",
+      "blocked": "Zablokowana",
+      "awaitingReview": "Oczekuje na ocenę",
+      "failed": "Niezaliczona"
+    },
     "other": {
       "lesson": "Lekcja",
       "lessons": "Lekcje",
       "quiz": "Quiz",
       "quizzes": "Quizy",
       "free": "Darmowy",
-      "public": "Publiczny"
+      "public": "Publiczny",
+      "editLesson": "Edytuj lekcję {{title}}",
+      "questionCount_one": "{{count}} pytanie",
+      "questionCount_few": "{{count}} pytania",
+      "questionCount_many": "{{count}} pytań",
+      "questionCount_other": "{{count}} pytania",
+      "statusLegend": "Legenda statusów lekcji"
     }
   },
   "forgotPasswordView": {
@@ -7017,6 +7031,7 @@
     "stats": {
       "yourProgress": "Twój postęp",
       "remaining": "pozostało",
+      "remainingApprox": "Zostało ok. {{time}}.",
       "courseFinished": "Kurs ukończony",
       "chapterProgress_one": "{{completed}} / {{total}} rozdział",
       "chapterProgress_few": "{{completed}} / {{total}} rozdziały",
@@ -7037,7 +7052,12 @@
       "notIssuedYet": "Jeszcze niewydany",
       "certificateDate": "Wydano",
       "certificateExpiry": "Wygasa",
-      "aboutAuthor": "O autorze"
+      "aboutAuthor": "O autorze",
+      "language": "Język",
+      "participants": "Uczestnicy",
+      "updated": "Aktualizacja",
+      "details": "Szczegóły",
+      "author": "Autor"
     },
     "certificate": {
       "close": "Zamknij ustawienia certyfikatu",
