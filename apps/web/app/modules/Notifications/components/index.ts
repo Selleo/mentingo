@@ -1,2 +1,2 @@
-export { NotificationsNavigationItem } from "./NotificationsNavigationItem";
+export { NotificationsBell } from "./NotificationsBell";
 export { NOTIFICATIONS_POPOVER_VARIANT, NotificationsPopover } from "./NotificationsPopover";

@@ -44,7 +44,7 @@ export const ProfileEditFieldRenderer = ({ field, control, user, t }: FieldRende
               id={name}
               data-testid={name}
               value={formField.value as string}
-              className="min-h-[150px] w-full resize-none rounded-md border border-neutral-300 px-2 py-1"
+              className="min-h-[150px] w-full resize-none"
               placeholder={t(`contentCreatorView.field.${name}Placeholder`)}
             />
           ) : (
@@ -56,11 +56,11 @@ export const ProfileEditFieldRenderer = ({ field, control, user, t }: FieldRende
                 type={type}
                 maxLength={getUserFieldMaxLength(name)}
                 data-testid={name}
-                className="peer w-full rounded-md border border-neutral-300 px-2 py-1 ps-9"
+                className="peer w-full ps-11"
                 placeholder={t(`contentCreatorView.field.${name}Placeholder`)}
               />
               {iconName && (
-                <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center justify-center ps-2.5 peer-disabled:opacity-50">
+                <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center justify-center ps-4 peer-disabled:opacity-50">
                   <Icon name={iconName} className="size-5" />
                 </div>
               )}

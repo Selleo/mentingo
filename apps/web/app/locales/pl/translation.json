@@ -516,8 +516,9 @@
   },
   "dashboardHome": {
     "title": "Twój panel główny",
+    "greeting": "Dzień dobry, {{name}}",
     "subtitle": "Najważniejsze informacje i działania związane z nauką zawsze pod ręką.",
-    "customize": "Dostosuj panel główny",
+    "customize": "Dostosuj panel",
     "edit": {
       "badge": "Edycja",
       "widgetsButton": "Widżety",
@@ -1244,8 +1245,10 @@
     "panel": "Panel",
     "menu": "Menu",
     "close": "Zamknij",
+    "account": "Konto",
     "profile": "Profil",
     "dashboard": "Panel główny",
+    "dashboardShort": "Panel",
     "statistics": "Statystyki",
     "analytics": "Analityka",
     "progress": "Postępy",
@@ -1260,13 +1263,17 @@
     "providerInformation": "Informacje",
     "announcements": "Ogłoszenia",
     "notifications": "Powiadomienia",
+    "alerts": "Alerty",
     "promotionCodes": "Kody promocyjne",
     "manage": "Zarządzaj",
+    "oversight": "Nadzór",
     "skipToContent": "Przejdź do treści",
+    "collapseMenu": "Zwiń menu",
     "ariaLabels": {
       "goToAvailableCourses": "Przejdź do dostępnych kursów",
       "collapseSidebar": "Zwiń pasek boczny",
-      "expandSidebar": "Rozwiń pasek boczny"
+      "expandSidebar": "Rozwiń pasek boczny",
+      "tabBar": "Menu dolne"
     },
     "qa": "Q&A",
     "articles": "Baza wiedzy",
@@ -4867,6 +4874,9 @@
     },
     "modernView": {
       "continueLearning": "Kontynuuj naukę",
+      "completedCourses": "Ukończone",
+      "completedCoursesHint": "Twoje ukończone kursy",
+      "downloadCertificates": "Pobierz certyfikaty",
       "topCourses": "Top 5 najpopularniejszych kursów",
       "hero": {
         "start": "Rozpocznij",
@@ -4894,6 +4904,21 @@
         "addCourseTo": "Dodaj kurs do {{category}}",
         "addCategory": "Dodaj kategorię",
         "categoryPlaceholder": "Nazwa kategorii"
+      },
+      "badge": {
+        "assigned": "Przypisany",
+        "completed": "Ukończony"
+      },
+      "catalogToolbar": {
+        "completedShortcut": "Ukończone ({{count}})",
+        "editCategories": "Edytuj kategorie",
+        "searchPlaceholder": "Szukaj w katalogu kursów",
+        "categoriesLabel": "Kategorie",
+        "noResults": "Brak kursów pasujących do „{{query}}”.",
+        "previousCategories": "Poprzednie kategorie",
+        "nextCategories": "Następne kategorie",
+        "moreCategories": "+{{count}} więcej",
+        "fewerCategories": "Pokaż mniej"
       }
     }
   },
@@ -10368,7 +10393,7 @@
   "coursesViewToggle": {
     "label": "Widok kursów",
     "catalogue": "Katalog",
-    "table": "Tabela"
+    "table": "Zarządzanie kursami"
   },
   "platformFeatures": {
     "needsSetup": {
@@ -10774,5 +10799,9 @@
       "connectedVia": "Połączono przez {{email}}",
       "saveAndVerify": "Zapisz i zweryfikuj"
     }
+  },
+  "topBar": {
+    "notificationsUnread": "Powiadomienia, nieprzeczytane: {{count}}",
+    "helpMenu": "Pomoc"
   }
 }

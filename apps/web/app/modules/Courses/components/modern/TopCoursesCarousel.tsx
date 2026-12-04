@@ -8,7 +8,9 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "~/components/ui/carousel";
+import { cn } from "~/lib/utils";
 
+import { COURSE_RAIL_ARROW_CLASS_NAME, COURSE_RAIL_ARROW_ICON_CLASS_NAME } from "./courseRailArrow";
 import ModernCourseCard from "./ModernCourseCard";
 
 import type { GetTopCoursesResponse } from "~/api/generated-api";
@@ -65,20 +67,18 @@ const TopCoursesCarousel = ({ courses }: TopCoursesCarouselProps) => {
   );
 
   return (
-    <section className="relative group px-4 md:px-8 pb-6" data-course-row data-testid="course-row">
+    <section className="relative group px-4 md:px-8" data-course-row data-testid="course-row">
       <Carousel
         opts={{ align: "start", slidesToScroll: 1, skipSnaps: false }}
         setApi={setCarouselApi}
       >
         <CarouselContent
-          className="gap-24 px-4 mt-4 md:px-8 ml-20"
+          // 62px puts the ink of the first rank ("1") where the heading text starts.
+          className="gap-24 pr-4 mt-mds-12 md:pr-8 ml-[62px]"
           viewportClassName="overflow-x-visible"
         >
           {courses.map((course, index) => (
-            <CarouselItem
-              key={course.id}
-              className="w-[360px] md:w-[420px] lg:w-[440px] !basis-auto"
-            >
+            <CarouselItem key={course.id} className="w-[360px] md:w-[400px] !basis-auto">
               <div className="relative pl-6">
                 {renderRank(index + 1)}
                 <ModernCourseCard
@@ -89,7 +89,7 @@ const TopCoursesCarousel = ({ courses }: TopCoursesCarouselProps) => {
                   trailerUrl={course.trailerUrl}
                   estimatedDurationMinutes={course.estimatedDurationMinutes}
                   lessonCount={course.lessonCount}
-                  className="w-[320px] max-w-none md:w-[380px] lg:w-[400px]"
+                  className="w-[320px] max-w-none md:w-[360px]"
                   enrolled={course.enrolled}
                   hasFreeChapters={course.hasFreeChapters}
                   dueDate={course.dueDate ? new Date(course.dueDate) : null}
@@ -103,13 +103,17 @@ const TopCoursesCarousel = ({ courses }: TopCoursesCarouselProps) => {
         {canScrollPrev && (
           <CarouselPrevious
             iconSize={24}
-            className="absolute left-2 top-1/2 z-[150] border-none flex h-[52px] w-[52px] -translate-y-1/2 items-center justify-center rounded-full bg-black/70 shadow-lg transition-all hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:opacity-0 md:group-hover:opacity-100 bg-white hover:border-none duration-200 group-data-[card-over-arrows]:pointer-events-none group-data-[card-over-arrows]:!opacity-0"
+            icon="arrow"
+            iconClassName={COURSE_RAIL_ARROW_ICON_CLASS_NAME}
+            className={cn(COURSE_RAIL_ARROW_CLASS_NAME, "left-0 z-[150]")}
           />
         )}
         {canScrollNext && (
           <CarouselNext
             iconSize={24}
-            className="absolute right-2 top-1/2 z-[150] border-none flex h-[52px] w-[52px] -translate-y-1/2 items-center justify-center rounded-full bg-black/70 shadow-lg transition-all hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:opacity-0 md:group-hover:opacity-100 bg-white hover:border-none duration-200 group-data-[card-over-arrows]:pointer-events-none group-data-[card-over-arrows]:!opacity-0"
+            icon="arrow"
+            iconClassName={COURSE_RAIL_ARROW_ICON_CLASS_NAME}
+            className={cn(COURSE_RAIL_ARROW_CLASS_NAME, "right-0 z-[150]")}
           />
         )}
       </Carousel>

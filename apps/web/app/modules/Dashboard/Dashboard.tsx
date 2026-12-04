@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { useGlobalSettings } from "~/api/queries/useGlobalSettings";
 import { PlatformLogo } from "~/components/PlatformLogo";
+import { TopBar } from "~/components/TopBar/TopBar";
 import { Button } from "~/components/ui/button";
 import { Separator } from "~/components/ui/separator";
 import { useIsRegistrationEnabled } from "~/hooks/useIsRegistrationEnabled";
@@ -167,6 +168,7 @@ export const Dashboard = ({ isAuthenticated }: DashboardProps) => {
         </div>
         {!is2xl && <AllArticlesTOC isMobile={true} />}
         <main className="relative flex-1 overflow-y-auto bg-primary-50">
+          <TopBar />
           <Outlet />
         </main>
       </div>
@@ -175,6 +177,7 @@ export const Dashboard = ({ isAuthenticated }: DashboardProps) => {
 
   return (
     <main className="relative flex-1 overflow-y-auto bg-primary-50">
+      <TopBar />
       <Outlet />
     </main>
   );

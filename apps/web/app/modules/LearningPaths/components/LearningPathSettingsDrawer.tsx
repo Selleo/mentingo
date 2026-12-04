@@ -260,7 +260,7 @@ export function LearningPathSettingsDrawer({
                     onStatusChange(value as UpdateLearningPathBody["status"])
                   }
                 >
-                  <SelectTrigger className="body-sm-md h-10 rounded-lg border-primary-100">
+                  <SelectTrigger className="body-sm-md">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

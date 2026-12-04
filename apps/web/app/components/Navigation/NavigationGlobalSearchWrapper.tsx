@@ -175,18 +175,22 @@ export const NavigationGlobalSearchWrapper = ({
           aria-label={isWide ? undefined : t("navigationSideBar.findInApplication")}
           onClick={() => setIsGlobalSearchDialogOpen(true)}
           className={cn(
-            "flex size-10 items-center justify-center rounded-lg bg-neutral-50 p-2 text-neutral-800 transition-colors hover:text-primary-500",
-            "2xl:h-[42px] 2xl:w-full 2xl:justify-start 2xl:border 2xl:border-neutral-300 2xl:bg-white 2xl:py-2 2xl:pl-8 2xl:pr-8 2xl:hover:border-primary-500",
+            "grid size-mds-40 place-items-center rounded-mds-highlight border border-mds-border bg-mds-bg-surface text-mds-text-secondary transition-colors hover:text-mds-text",
+            // At 2xl this is the top bar search: the design system field look.
+            "2xl:flex 2xl:h-mds-control-height-sm 2xl:w-full 2xl:items-center 2xl:justify-start 2xl:rounded-mds-highlight 2xl:border 2xl:border-mds-border 2xl:bg-mds-bg-field 2xl:py-0 2xl:pl-10 2xl:pr-16 2xl:text-mds-text-placeholder 2xl:hover:border-mds-border-strong 2xl:hover:text-mds-text-placeholder",
           )}
         >
-          <Search className="size-6 transition-colors 2xl:absolute 2xl:left-2 2xl:top-1/2 2xl:size-5 2xl:-translate-y-1/2 2xl:transform" />
-          <span className="body-base hidden w-full text-start text-current transition-colors 2xl:inline-block">
+          <Search
+            strokeWidth={2}
+            className="size-mds-icon-md transition-colors 2xl:absolute 2xl:left-mds-12 2xl:top-1/2 2xl:size-mds-icon-sm 2xl:-translate-y-1/2 2xl:transform 2xl:text-mds-text-muted"
+          />
+          <span className="hidden w-full truncate text-start text-mds-body-sm text-current transition-colors 2xl:inline-block">
             {t("globalSearch.search")}
           </span>
           {isMac ? (
-            <GlobalSearchMac className="absolute right-2 top-1/2 hidden -translate-y-1/2 transform 2xl:block" />
+            <GlobalSearchMac className="absolute right-mds-8 top-1/2 hidden -translate-y-1/2 transform 2xl:block" />
           ) : (
-            <GlobalSearchWin className="absolute right-2 top-1/2 hidden -translate-y-1/2 transform 2xl:block" />
+            <GlobalSearchWin className="absolute right-mds-8 top-1/2 hidden -translate-y-1/2 transform 2xl:block" />
           )}
         </button>
       )}

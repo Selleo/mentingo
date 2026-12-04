@@ -516,6 +516,7 @@
   },
   "dashboardHome": {
     "title": "Váš dashboard",
+    "greeting": "Dobrý den, {{name}}",
     "subtitle": "Nejdůležitější informace a vzdělávací aktivity vždy po ruce.",
     "customize": "Přizpůsobit dashboard",
     "edit": {
@@ -1247,8 +1248,10 @@
     "panel": "panel",
     "menu": "Menu",
     "close": "Blízko",
+    "account": "Účet",
     "profile": "Profil",
     "dashboard": "Dashboard",
+    "dashboardShort": "Panel",
     "statistics": "Statistika",
     "analytics": "Analytics",
     "progress": "Pokrok",
@@ -1265,13 +1268,17 @@
     "providerInformation": "Informace",
     "announcements": "Oznámení",
     "notifications": "Notifikace",
+    "alerts": "Upozornění",
     "promotionCodes": "Propagační kódy",
     "manage": "Spravovat",
+    "oversight": "Dohled",
     "skipToContent": "Přejít na obsah",
+    "collapseMenu": "Sbalit menu",
     "ariaLabels": {
       "goToAvailableCourses": "Přejděte na dostupné kurzy",
       "collapseSidebar": "Sbalit postranní panel",
-      "expandSidebar": "Rozbalit postranní panel"
+      "expandSidebar": "Rozbalit postranní panel",
+      "tabBar": "Spodní menu"
     },
     "qa": "Otázky a odpovědi",
     "tenants": "Organizace",
@@ -4606,6 +4613,9 @@
     },
     "modernView": {
       "continueLearning": "Pokračujte v učení",
+      "completedCourses": "Dokončené",
+      "completedCoursesHint": "Vaše dokončené kurzy",
+      "downloadCertificates": "Stáhnout certifikáty",
       "topCourses": "Top 5 nejoblíbenějších kurzů",
       "hero": {
         "start": "Start",
@@ -4631,6 +4641,21 @@
         "addCourseTo": "Přidat kurz do {{category}}",
         "addCategory": "Přidat kategorii",
         "categoryPlaceholder": "Název kategorie"
+      },
+      "badge": {
+        "assigned": "Přiřazeno",
+        "completed": "Dokončeno"
+      },
+      "catalogToolbar": {
+        "completedShortcut": "Dokončené ({{count}})",
+        "editCategories": "Upravit kategorie",
+        "searchPlaceholder": "Hledat v katalogu kurzů",
+        "categoriesLabel": "Kategorie",
+        "noResults": "Hledání „{{query}}“ neodpovídá žádný kurz.",
+        "previousCategories": "Předchozí kategorie",
+        "nextCategories": "Další kategorie",
+        "moreCategories": "+{{count}} další",
+        "fewerCategories": "Zobrazit méně"
       }
     }
   },
@@ -10284,7 +10309,7 @@
   "coursesViewToggle": {
     "label": "Zobrazení kurzů",
     "catalogue": "Katalog",
-    "table": "Tabulka"
+    "table": "Správa kurzů"
   },
   "platformFeatures": {
     "needsSetup": {
@@ -10690,5 +10715,9 @@
       "connectedVia": "Připojeno přes {{email}}",
       "saveAndVerify": "Uložit a ověřit"
     }
+  },
+  "topBar": {
+    "notificationsUnread": "Oznámení, nepřečtená: {{count}}",
+    "helpMenu": "Nápověda"
   }
 }

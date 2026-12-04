@@ -252,7 +252,7 @@ const AiJudgeGenerationCheckRow = ({ check }: { check: AiJudgeGenerationCheck })
       case AI_JUDGE_GENERATION_CHECK_STATUS.NEEDS_ATTENTION:
         return <span className="size-2 rounded-full bg-neutral-900" aria-hidden />;
       case AI_JUDGE_GENERATION_CHECK_STATUS.PENDING:
-        return <Circle className="size-4 text-neutral-400" aria-hidden />;
+        return <Circle className="size-4 text-neutral-500" aria-hidden />;
     }
   })();
 

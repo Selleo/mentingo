@@ -516,6 +516,7 @@
   },
   "dashboardHome": {
     "title": "Jūsų skydelis",
+    "greeting": "Laba diena, {{name}}",
     "subtitle": "Svarbiausia mokymosi informacija ir veiksmai visada po ranka.",
     "customize": "Tinkinti skydelį",
     "edit": {
@@ -1241,8 +1242,10 @@
     "panel": "skydelis",
     "menu": "Meniu",
     "close": "Uždaryti",
+    "account": "Paskyra",
     "profile": "Profilis",
     "dashboard": "Prietaisų skydelis",
+    "dashboardShort": "Skydelis",
     "statistics": "Statistika",
     "analytics": "Analizė",
     "progress": "Pažanga",
@@ -1259,13 +1262,17 @@
     "providerInformation": "Informacija",
     "announcements": "Skelbimai",
     "notifications": "Pranešimai",
+    "alerts": "Įspėjimai",
     "promotionCodes": "Reklamos kodai",
     "manage": "Tvarkyti",
+    "oversight": "Priežiūra",
     "skipToContent": "Pereiti prie turinio",
+    "collapseMenu": "Sutraukti meniu",
     "ariaLabels": {
       "goToAvailableCourses": "Eikite į galimus kursus",
       "collapseSidebar": "Sutraukti šoninę juostą",
-      "expandSidebar": "Išskleisti šoninę juostą"
+      "expandSidebar": "Išskleisti šoninę juostą",
+      "tabBar": "Apatinis meniu"
     },
     "qa": "Klausimai ir atsakymai",
     "tenants": "Organizacijos",
@@ -4601,6 +4608,9 @@
     },
     "modernView": {
       "continueLearning": "Toliau mokytis",
+      "completedCourses": "Baigti",
+      "completedCoursesHint": "Jūsų baigti kursai",
+      "downloadCertificates": "Atsisiųsti sertifikatus",
       "topCourses": "5 populiariausi kursai",
       "hero": {
         "start": "Pradėti",
@@ -4626,6 +4636,21 @@
         "addCourseTo": "Pridėti kursą į {{category}}",
         "addCategory": "Pridėti kategoriją",
         "categoryPlaceholder": "Kategorijos pavadinimas"
+      },
+      "badge": {
+        "assigned": "Priskirtas",
+        "completed": "Baigtas"
+      },
+      "catalogToolbar": {
+        "completedShortcut": "Baigti ({{count}})",
+        "editCategories": "Redaguoti kategorijas",
+        "searchPlaceholder": "Ieškoti kursų kataloge",
+        "categoriesLabel": "Kategorijos",
+        "noResults": "Nėra kursų, atitinkančių „{{query}}“.",
+        "previousCategories": "Ankstesnės kategorijos",
+        "nextCategories": "Kitos kategorijos",
+        "moreCategories": "+{{count}} daugiau",
+        "fewerCategories": "Rodyti mažiau"
       }
     }
   },
@@ -10282,7 +10307,7 @@
   "coursesViewToggle": {
     "label": "Kursų rodinys",
     "catalogue": "Katalogas",
-    "table": "Lentelė"
+    "table": "Kursų valdymas"
   },
   "platformFeatures": {
     "needsSetup": {
@@ -10688,5 +10713,9 @@
       "connectedVia": "Prijungta per {{email}}",
       "saveAndVerify": "Išsaugoti ir patikrinti"
     }
+  },
+  "topBar": {
+    "notificationsUnread": "Pranešimai, neskaityti: {{count}}",
+    "helpMenu": "Pagalba"
   }
 }

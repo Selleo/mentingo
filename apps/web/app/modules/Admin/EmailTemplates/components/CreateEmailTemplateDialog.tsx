@@ -133,7 +133,7 @@ export function CreateEmailTemplateDialog({ onClose }: { onClose: () => void }) 
                     <button
                       type="button"
                       aria-label={t("emailTemplates.ui.populateEventTagsHint")}
-                      className="flex size-6 shrink-0 items-center justify-center rounded text-neutral-400 hover:text-neutral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="flex size-6 shrink-0 items-center justify-center rounded text-neutral-500 hover:text-neutral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <Info className="size-3.5" />
                     </button>

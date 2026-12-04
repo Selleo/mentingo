@@ -13,7 +13,7 @@ export function LearningPathsPageHeader() {
         <h4 className="h4 pb-1 text-neutral-950" data-testid={LEARNING_PATHS_PAGE_HANDLES.HEADING}>
           {t("learningPathsView.title")}
         </h4>
-        <p className="body-lg-md text-neutral-800">{t("learningPathsView.description")}</p>
+        <p className="body-base text-neutral-800">{t("learningPathsView.description")}</p>
       </div>
       <LearningPathsSearchInput />
     </div>

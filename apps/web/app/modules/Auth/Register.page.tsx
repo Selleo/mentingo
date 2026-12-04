@@ -232,15 +232,15 @@ export default function RegisterPage() {
                                   id="birthday"
                                   type="button"
                                   data-testid={REGISTER_PAGE_HANDLES.BIRTHDAY}
-                                  variant="outline"
-                                  className={cn(
-                                    "w-full flex items-center gap-3 font-normal bg-white shadow-sm border-neutral-200",
-                                    selectedDate
-                                      ? "text-neutral-900 hover:text-neutral-900"
-                                      : "text-neutral-500 hover:text-neutral-500",
-                                  )}
+                                  variant="field"
+                                  className={cn("w-full", {
+                                    "text-mds-text-placeholder": !selectedDate,
+                                  })}
                                 >
-                                  <Icon name="Calendar" className="size-4 text-neutral-500" />
+                                  <Icon
+                                    name="Calendar"
+                                    className="size-4 shrink-0 text-mds-text-muted"
+                                  />
                                   <span className="grow text-left">
                                     {selectedDate
                                       ? format(selectedDate, "PPP", { locale: calendarLocale })

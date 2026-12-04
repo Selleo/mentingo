@@ -139,6 +139,7 @@ function Leaderboard() {
           <div className="grid gap-3 md:grid-cols-3">
             <Select value={scope} onValueChange={setSelectedScope}>
               <SelectTrigger
+                size="sm"
                 data-testid={LEADERBOARD_HANDLES.SCOPE_SELECT}
                 aria-label={t("gamification.leaderboard.scope")}
               >
@@ -160,6 +161,7 @@ function Leaderboard() {
 
             <Select value={metric} onValueChange={(value) => setMetric(value as LeaderboardMetric)}>
               <SelectTrigger
+                size="sm"
                 data-testid={LEADERBOARD_HANDLES.METRIC_SELECT}
                 aria-label={t("gamification.leaderboard.metricLabel")}
               >
@@ -176,6 +178,7 @@ function Leaderboard() {
 
             <Select value={period} onValueChange={(value) => setPeriod(value as LeaderboardPeriod)}>
               <SelectTrigger
+                size="sm"
                 data-testid={LEADERBOARD_HANDLES.PERIOD_SELECT}
                 aria-label={t("gamification.leaderboard.periodLabel")}
               >

@@ -39,7 +39,7 @@ export function ReportResultsHeader({ applied, capturedAt, language }: ReportRes
           <TooltipTrigger
             type="button"
             aria-label={t("reports.help.title")}
-            className="text-neutral-400 hover:text-neutral-700"
+            className="text-neutral-500 hover:text-neutral-700"
           >
             <Info className="size-4" />
           </TooltipTrigger>

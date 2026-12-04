@@ -58,7 +58,7 @@ function DownArrow() {
       viewBox="0 0 12 8"
       fill="none"
       aria-hidden="true"
-      className="-mt-px shrink-0 text-neutral-400"
+      className="-mt-px shrink-0 text-neutral-500"
     >
       <path
         d="M6 0v6M2 2l4 4 4-4"
@@ -173,7 +173,7 @@ export function CanvasNode(props: CanvasNodeProps) {
                   setDeleteOpen(true);
                 }}
               >
-                <Trash2 className="size-3.5 text-error-500" />
+                <Trash2 className="size-3.5 text-error-600" />
               </Button>
             </div>
             {templateRef &&
@@ -190,12 +190,12 @@ export function CanvasNode(props: CanvasNodeProps) {
           {isTrigger && props.overlappingAutomationNames.length > 0 && (
             <details className="group absolute left-full top-2.5 ml-3 w-max select-none rounded-2xl border border-neutral-200 bg-white text-xs text-neutral-600 shadow-sm">
               <summary className="flex cursor-pointer list-none items-center gap-1.5 whitespace-nowrap rounded-2xl px-2.5 py-1.5 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-                <Layers className="size-3.5 shrink-0 text-neutral-400" aria-hidden="true" />
+                <Layers className="size-3.5 shrink-0 text-neutral-500" aria-hidden="true" />
                 {t("automations.alsoUsedBy", {
                   count: props.overlappingAutomationNames.length,
                 })}
                 <ChevronDown
-                  className="size-3.5 text-neutral-400 transition-transform group-open:rotate-180"
+                  className="size-3.5 text-neutral-500 transition-transform group-open:rotate-180"
                   aria-hidden="true"
                 />
               </summary>
@@ -243,7 +243,7 @@ export function CanvasNode(props: CanvasNodeProps) {
                         <CanvasNode {...props} node={child} />
                       </>
                     ) : (
-                      <p className="mt-3 text-xs text-neutral-400">
+                      <p className="mt-3 text-xs text-neutral-500">
                         {t("automationBuilder.condition.end")}
                       </p>
                     )}

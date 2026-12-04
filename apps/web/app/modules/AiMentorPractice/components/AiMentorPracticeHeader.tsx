@@ -40,7 +40,7 @@ export function AiMentorPracticeHeader({
               data-testid={AI_MENTOR_PRACTICE_HANDLES.TASK_BUTTON}
               variant="outline"
               size="sm"
-              className="w-fit shrink-0 gap-2 rounded-md border-neutral-200 bg-white px-3 text-sm font-medium text-neutral-800 shadow-none hover:border-primary-200 hover:bg-primary-50 hover:text-primary-800"
+              className="w-fit shrink-0 gap-2 border-neutral-200 bg-white px-3 text-sm font-medium text-neutral-800 shadow-none hover:border-primary-200 hover:bg-primary-50 hover:text-primary-800"
             >
               <BookOpen className="size-4" aria-hidden="true" />
               {t("studentCourseView.lesson.aiMentorLesson.taskButton")}

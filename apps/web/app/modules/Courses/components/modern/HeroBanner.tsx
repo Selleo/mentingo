@@ -219,7 +219,7 @@ const HeroBanner = ({
         )}
       >
         <div className="max-w-2xl space-y-3 md:space-y-4">
-          <h1 className="h1 -mt-3 text-3xl leading-tight md:mt-0 md:text-4xl md:leading-relaxed md:text-white md:[text-shadow:0_1px_12px_rgb(0_0_0/0.25)]">
+          <h1 className="h1 -mt-3 font-mds-text text-3xl font-bold leading-tight tracking-[0.02em] md:mt-0 md:text-4xl md:leading-snug md:text-white md:[text-shadow:0_1px_12px_rgb(0_0_0/0.25)]">
             {title}
           </h1>
 
@@ -242,6 +242,7 @@ const HeroBanner = ({
 
           <div className="pointer-events-auto flex flex-wrap gap-2 pt-1 md:gap-3 md:pt-2">
             <Button
+              size="lg"
               onClick={handleNavigateToLesson}
               disabled={!heroCourseData || (!globalSettings && !heroCourseData.enrolled)}
             >
@@ -251,7 +252,13 @@ const HeroBanner = ({
             {heroCourseData && !isPreviewMode && !isGroupManager && (
               <CourseRepetition course={heroCourseData} />
             )}
-            <Button asChild variant="outline">
+            {/* Below md the text sits on a light background, so the white outline starts at md. */}
+            <Button
+              asChild
+              variant="outline"
+              size="lg"
+              className="md:border-mds-text-inverse md:bg-mds-bg-inverse md:text-mds-text-inverse md:backdrop-blur-mds-pill md:hover:bg-mds-inverse-hover md:hover:opacity-100"
+            >
               <Link to={`/course/${id}`}>
                 <Info className="mr-2 h-4 w-4" />
                 <span className="hidden sm:inline">

@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { COURSES_TABLE_PATH } from "~/modules/Courses/utils/coursesView";
 
 import {
+  ADD_COURSE_FROM_CATALOGUE_PATH,
+  ADD_COURSE_PATH,
   buildAddCourseFromCategoryPath,
   getAddCourseExitPath,
   withAddCourseContext,
@@ -14,6 +16,12 @@ describe("addCourseOrigin", () => {
       .searchParams;
 
     expect(getAddCourseExitPath(fromCourses)).toBe("/courses");
+    expect(
+      getAddCourseExitPath(new URL(ADD_COURSE_FROM_CATALOGUE_PATH, "http://local").searchParams),
+    ).toBe("/courses");
+    expect(getAddCourseExitPath(new URL(ADD_COURSE_PATH, "http://local").searchParams)).toBe(
+      COURSES_TABLE_PATH,
+    );
     expect(getAddCourseExitPath(new URLSearchParams())).toBe(COURSES_TABLE_PATH);
     expect(getAddCourseExitPath(new URLSearchParams({ from: "https://evil.test" }))).toBe(
       COURSES_TABLE_PATH,

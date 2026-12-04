@@ -82,22 +82,22 @@ export function PhishingOptionSelect({
           <Button
             id={id}
             type="button"
-            variant="outline"
+            variant="field"
             role="combobox"
             aria-label={label}
             aria-expanded={open}
             aria-describedby={describedBy}
-            className="w-full justify-between font-normal"
+            className="w-full justify-between"
           >
             <span
               className={cn("truncate", {
-                "text-neutral-500": !value.length,
+                "text-mds-text-placeholder": !value.length,
                 "mr-7": value.length > 0,
               })}
             >
               {value.map((item) => item.label).join(", ") || t("phishing.choose")}
             </span>
-            <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
+            <ChevronsUpDown className="size-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] p-0">
@@ -172,7 +172,7 @@ export function PhishingOptionSelect({
       {value.length > 0 && (
         <button
           type="button"
-          className="absolute right-9 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded text-neutral-500 hover:text-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+          className="absolute right-12 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded text-neutral-500 hover:text-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
           aria-label={t("phishing.removeSelection", { label })}
           title={t("phishing.removeSelection", { label })}
           onClick={() => {

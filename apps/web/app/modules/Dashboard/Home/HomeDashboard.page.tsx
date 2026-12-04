@@ -173,8 +173,12 @@ export default function HomeDashboardPage() {
   return (
     <PageWrapper className="min-w-0">
       <div className="mx-auto w-full max-w-[1600px] space-y-6">
-        <header className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-          <h1 className="h4">{t("dashboardHome.title")}</h1>
+        <header className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <h1 className="h4">
+            {currentUser?.firstName
+              ? t("dashboardHome.greeting", { name: currentUser.firstName })
+              : t("dashboardHome.title")}
+          </h1>
 
           {!isError && (
             <div className="flex flex-wrap items-center gap-2">

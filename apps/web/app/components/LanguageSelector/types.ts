@@ -1,4 +1,5 @@
 import type { SupportedLanguages } from "@repo/shared";
+import type { FieldSize } from "~/components/ui/input";
 
 export type LanguageSelectorTestIds = {
   select?: string;
@@ -49,6 +50,8 @@ export type LanguageSelectorProps = {
   canSetBaseLanguage?: boolean;
   testIds?: LanguageSelectorTestIds;
   labels?: LanguageSelectorLabels;
+  /** "sm" next to small buttons, e.g. the actions over a learning path image. */
+  size?: FieldSize;
 };
 
 export type GetEffectiveLanguageInput = {

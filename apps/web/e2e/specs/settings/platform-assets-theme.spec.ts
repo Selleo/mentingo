@@ -6,7 +6,7 @@ import { CURRICULUM_TEST_DATA } from "../../data/curriculum/curriculum.data";
 import { SETTINGS_PAGE_HANDLES } from "../../data/settings/handles";
 import { expect, test } from "../../fixtures/test.fixture";
 import { openLoginPageFlow } from "../../flows/auth/open-login-page.flow";
-import { prepareNavigationPageFlow } from "../../flows/navigation/prepare-navigation-page.flow";
+import { assertCollapsedSidebarSignetFlow } from "../../flows/navigation/assert-collapsed-sidebar-signet.flow";
 import { openPlatformCustomizationSettingsFlow } from "../../flows/settings/open-platform-customization-settings.flow";
 import { openSettingsPageAtOriginFlow } from "../../flows/settings/open-settings-page.flow";
 import { recordApiRequests } from "../../utils/api-requests";
@@ -47,12 +47,7 @@ test("admin uploads branding images that visitors and users see, then removes th
     await expect(visitor.page.getByTestId(PLATFORM_LOGO_HANDLES.CUSTOM)).toBeVisible();
     await expect(visitor.page.getByTestId(LOGIN_PAGE_HANDLES.BACKGROUND)).toBeVisible();
 
-    // The navigation shows the simple logo (signet) below the 2xl breakpoint.
-    const desktopViewport = page.viewportSize();
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await prepareNavigationPageFlow(page);
-    await expect(page.getByTestId(PLATFORM_LOGO_HANDLES.CUSTOM_SIGNET)).toBeVisible();
-    if (desktopViewport) await page.setViewportSize(desktopViewport);
+    await assertCollapsedSidebarSignetFlow(page, PLATFORM_LOGO_HANDLES.CUSTOM_SIGNET);
 
     await openPlatformCustomizationSettingsFlow(page);
 
@@ -69,9 +64,7 @@ test("admin uploads branding images that visitors and users see, then removes th
     // The login page renders after the suspense global-settings query, which holds the background.
     await expect(visitor.page.getByTestId(LOGIN_PAGE_HANDLES.BACKGROUND)).toHaveCount(0);
 
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await prepareNavigationPageFlow(page);
-    await expect(page.getByTestId(PLATFORM_LOGO_HANDLES.DEFAULT_SIGNET)).toBeVisible();
+    await assertCollapsedSidebarSignetFlow(page, PLATFORM_LOGO_HANDLES.DEFAULT_SIGNET);
     await expect(page.getByTestId(PLATFORM_LOGO_HANDLES.CUSTOM_SIGNET)).toHaveCount(0);
   });
 });

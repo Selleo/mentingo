@@ -249,7 +249,7 @@ export const AuthoringScopePopover = ({
                               >
                                 {lesson.title}
                               </span>
-                              <span className="shrink-0 whitespace-nowrap text-[10px] uppercase text-neutral-400">
+                              <span className="shrink-0 whitespace-nowrap text-[10px] uppercase text-neutral-500">
                                 {t(
                                   `modernCourseView.contents.lessonTypes.${lessonTypeTranslationKey(lesson.lessonType)}`,
                                 )}

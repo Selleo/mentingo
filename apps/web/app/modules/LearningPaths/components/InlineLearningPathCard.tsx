@@ -298,6 +298,7 @@ export function InlineLearningPathCard({
                 onChange={selectorProps.onChange}
                 onLanguageCreated={onLanguageCreated}
                 canCreateLanguage={canEdit}
+                size="sm"
               />
             )}
             {cardActions}
@@ -374,7 +375,7 @@ export function InlineLearningPathCard({
                     data-testid={LEARNING_PATH_CARD_HANDLES.CONTINUE_BUTTON}
                   >
                     <Play className="size-4" fill="currentColor" />
-                    <span className="text-sm font-semibold">{t(nextCourseActionLabel)}</span>
+                    <span>{t(nextCourseActionLabel)}</span>
                   </Link>
                 </Button>
               )}

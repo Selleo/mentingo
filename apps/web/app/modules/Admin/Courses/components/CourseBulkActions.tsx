@@ -446,10 +446,7 @@ export const CourseBulkActions = ({
             {selectedBulkAction === BULK_COURSE_ACTION.CHANGE_CATEGORY && (
               <div className="border-y border-neutral-100 bg-neutral-50/70 px-6 py-5">
                 <Select value={selectedCategoryId} onValueChange={setSelectedCategoryId}>
-                  <SelectTrigger
-                    data-testid={COURSES_PAGE_HANDLES.CATEGORY_SELECT}
-                    className="bg-white"
-                  >
+                  <SelectTrigger data-testid={COURSES_PAGE_HANDLES.CATEGORY_SELECT} className="">
                     <SelectValue placeholder={t("selectCategory")} />
                   </SelectTrigger>
                   <SelectContent>

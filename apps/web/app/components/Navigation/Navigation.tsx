@@ -1,10 +1,9 @@
 import { useLocation } from "@remix-run/react";
 import { PERMISSIONS } from "@repo/shared";
-import { useEffect, useRef, useState, Fragment } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useCurrentUser } from "~/api/queries";
-import { useConfigurationState } from "~/api/queries/admin/useConfigurationState";
 import { useCompetenciesConfiguration } from "~/api/queries/useCompetenciesConfiguration";
 import { useGlobalSettings } from "~/api/queries/useGlobalSettings";
 import { useLearningPaths } from "~/api/queries/useLearningPaths";
@@ -12,7 +11,6 @@ import { usePhishingConfiguration } from "~/api/queries/usePhishingConfiguration
 import { useStripeConfigured } from "~/api/queries/useStripeConfigured";
 import { matchesRequirement } from "~/common/permissions/permission.utils";
 import { Icon } from "~/components/Icon";
-import { Separator } from "~/components/ui/separator";
 import { TooltipProvider } from "~/components/ui/tooltip";
 import { getNavigationConfig, mapNavigationItems } from "~/config/navigationConfig";
 import { routeAccessConfig } from "~/config/routeAccessConfig";
@@ -22,13 +20,14 @@ import { shouldHideTopbarAndSidebar } from "~/modules/Admin/Admin.layout";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { areLeaderboardsEnabled } from "~/modules/Gamification/Leaderboard/leaderboard.utils";
 
-import { Button } from "../ui/button";
+import { NAVIGATION_HANDLES } from "../../../e2e/data/navigation/handles";
 
 import { NavigationFooter } from "./NavigationFooter";
-import { NavigationGlobalSearchWrapper } from "./NavigationGlobalSearchWrapper";
 import { NavigationHeader } from "./NavigationHeader";
 import { NavigationMenu } from "./NavigationMenu";
+import { navigationItemClassName, navigationItemIconClassName } from "./navigationStyles";
 import { useNavigationStore } from "./stores/navigationStore";
+import { useHasConfigurationIssues } from "./useHasConfigurationIssues";
 import { useMobileNavigation } from "./useMobileNavigation";
 
 import type { LeafMenuItem, NavigationGroups } from "~/config/navigationConfig";
@@ -40,7 +39,7 @@ const isDesktopViewport = () => typeof window !== "undefined" && window.innerWid
 export function Navigation({ menuItems }: DashboardNavigationProps) {
   const { isMobileNavOpen, setIsMobileNavOpen } = useMobileNavigation();
 
-  const { hasAccess: canManageEnvs, permissions } = usePermissions({
+  const { permissions } = usePermissions({
     required: [PERMISSIONS.ENV_MANAGE],
   });
   const { hasAccess: canAccessLearningPathAdmin } = usePermissions({
@@ -75,17 +74,11 @@ export function Navigation({ menuItems }: DashboardNavigationProps) {
 
   const { data: user } = useCurrentUser();
 
-  const { data: configurationState } = useConfigurationState({
-    enabled: canManageEnvs,
-  });
-
-  const hasConfigurationIssues =
-    canManageEnvs && configurationState?.hasIssues && !configurationState?.isWarningDismissed;
+  const hasConfigurationIssues = useHasConfigurationIssues();
 
   const { isSidebarCollapsed, toggleSidebarCollapsed } = useNavigationStore();
 
-  const navRef = useRef<HTMLElement>(null);
-  const menuToggleRef = useRef<HTMLButtonElement>(null);
+  const asideRef = useRef<HTMLElement>(null);
   const wasMobileNavOpen = useRef(isMobileNavOpen);
 
   useEffect(() => {
@@ -99,25 +92,37 @@ export function Navigation({ menuItems }: DashboardNavigationProps) {
     // Only reclaim focus lost with the closing menu, not focus another surface (e.g. helpdesk) took.
     const focused = document.activeElement;
 
-    if (focused === document.body || navRef.current?.contains(focused)) {
-      menuToggleRef.current?.focus();
+    if (focused === document.body || asideRef.current?.contains(focused)) {
+      document.querySelector<HTMLButtonElement>("[data-mobile-menu-toggle]")?.focus();
     }
   }, [isMobileNavOpen]);
 
   useEffect(() => {
+    // Links outside the menu, such as the phone tab bar, navigate without closing it.
+    setIsMobileNavOpen(false);
+  }, [pathname, setIsMobileNavOpen]);
+
+  useEffect(() => {
     if (!isMobileNavOpen) return;
 
-    // The open menu fills the viewport and squeezes <main> to zero height; keep it out of the Tab order.
-    const main = document.querySelector("main");
+    // The open drawer covers the page and the tab bar; keep them out of the Tab order.
+    const coveredElements = Array.from(
+      document.querySelectorAll<HTMLElement>("main, [data-mobile-tab-bar]"),
+    );
 
-    if (!main) return;
+    coveredElements.forEach((element) => element.setAttribute("inert", ""));
 
-    main.setAttribute("inert", "");
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsMobileNavOpen(false);
+    };
+
+    document.addEventListener("keydown", closeOnEscape);
 
     return () => {
-      main.removeAttribute("inert");
+      coveredElements.forEach((element) => element.removeAttribute("inert"));
+      document.removeEventListener("keydown", closeOnEscape);
     };
-  }, [isMobileNavOpen]);
+  }, [isMobileNavOpen, setIsMobileNavOpen]);
 
   const isLearningPathsEnabled = globalSettings?.learningPathsEnabled !== false;
 
@@ -157,123 +162,102 @@ export function Navigation({ menuItems }: DashboardNavigationProps) {
         areLeaderboardsEnabled(globalSettings),
         globalSettings?.gamificationEnabled === true,
         globalSettings?.forumEnabled === true,
+        Boolean(user?.isManagingTenantAdmin && !user?.isSupportMode),
       ),
     );
   }
 
   if (shouldHideTopbarAndSidebar(pathname)) return null;
 
-  // Below 2xl a closed menu is only visually hidden, so keep it out of focus and AT.
+  // Below 2xl a closed drawer is only moved off screen, so keep it out of focus and AT.
   const isNavHidden = !isMobileNavOpen && !is2xlBreakpoint;
   const showNavigationLabels = !isSidebarCollapsed || !is2xlBreakpoint;
   const shouldShowTooltips = isSidebarCollapsed && is2xlBreakpoint;
 
   return (
     <TooltipProvider>
-      <header
+      {/* Below 2xl the menu is a drawer over the page; the scrim closes it. */}
+      {isMobileNavOpen && !is2xlBreakpoint && (
+        <div
+          aria-hidden="true"
+          onClick={() => setIsMobileNavOpen(false)}
+          className="fixed inset-0 z-50 bg-[color-mix(in_srgb,var(--mds-color-text)_40%,transparent)]"
+        />
+      )}
+      <aside
+        ref={asideRef}
+        // React 18 renders unknown attributes from strings. React 19 takes a boolean; switch to true on upgrade.
+        inert={isNavHidden ? "" : undefined}
         className={cn(
-          "sticky top-0 h-min max-h-[100dvh] w-full overflow-hidden transition-all duration-300 ease-in-out",
-          "2xl:flex 2xl:h-full 2xl:flex-col 2xl:gap-y-4 2xl:border-r 2xl:border-primary-100",
-          "3xl:static",
-          isSidebarCollapsed
-            ? "2xl:w-14 2xl:px-2 2xl:py-4 3xl:w-14 3xl:px-2 3xl:py-4"
-            : "2xl:w-64 2xl:p-4 3xl:w-64 3xl:p-4",
+          "fixed inset-y-0 left-0 z-50 flex w-80 max-w-[86vw] flex-col gap-y-mds-16 overflow-hidden bg-mds-bg-surface px-mds-12 py-mds-16 shadow-xl",
+          "transition-transform duration-mds-element ease-mds-brand motion-reduce:transition-none",
+          isMobileNavOpen ? "translate-x-0" : "-translate-x-full",
+          "2xl:sticky 2xl:top-0 2xl:z-auto 2xl:h-full 2xl:max-w-none 2xl:translate-x-0 2xl:border-r 2xl:border-mds-border 2xl:shadow-none 2xl:transition-[width,padding] 3xl:static",
+          isSidebarCollapsed ? "2xl:w-mds-80 2xl:px-mds-8" : "2xl:w-64 2xl:px-mds-12",
         )}
       >
-        {is2xlBreakpoint && (
-          <div className="flex justify-end">
-            <Button
-              onClick={toggleSidebarCollapsed}
-              className="gap-2 py-2.5"
-              variant="outline"
-              size="icon"
-              aria-expanded={!isSidebarCollapsed}
-              aria-label={t(
-                isSidebarCollapsed
-                  ? "navigationSideBar.ariaLabels.expandSidebar"
-                  : "navigationSideBar.ariaLabels.collapseSidebar",
-              )}
-            >
-              <Icon
-                name={isSidebarCollapsed ? "PanelLeftOpen" : "PanelLeftClose"}
-                className="size-5"
-                aria-hidden="true"
-              />
-            </Button>
-          </div>
-        )}
-
         <NavigationHeader
-          isMobileNavOpen={isMobileNavOpen}
-          setIsMobileNavOpen={setIsMobileNavOpen}
           is2xlBreakpoint={is2xlBreakpoint}
-          hasConfigurationIssues={hasConfigurationIssues}
-          isSidebarCollapsed={isSidebarCollapsed}
-          menuToggleRef={menuToggleRef}
+          isSidebarCollapsed={isSidebarCollapsed && is2xlBreakpoint}
+          onClose={() => setIsMobileNavOpen(false)}
         />
 
-        {/* Mount one search per breakpoint: a CSS-hidden copy still registers ⌘K and opens a
-            second dialog. Below 2xl the header renders the search instead. */}
-        {is2xlBreakpoint && (
-          <NavigationGlobalSearchWrapper
-            useCompactVariant={isSidebarCollapsed}
-            containerClassName={cn("w-full", { "flex justify-center": isSidebarCollapsed })}
-          />
-        )}
-
-        <Separator className="sr-only bg-neutral-200 2xl:not-sr-only 2xl:h-px" />
-        <nav
-          ref={navRef}
-          // React 18 renders unknown attributes from strings. React 19 takes a boolean; switch to true on upgrade.
-          inert={isNavHidden ? "" : undefined}
-          className={cn("2xl:flex 2xl:h-full 2xl:min-h-0 2xl:flex-col 2xl:justify-between", {
-            "flex h-[calc(100dvh-4rem)] min-h-0 flex-col overflow-hidden bg-primary-50 px-4 pb-4 pt-7 2xl:bg-transparent 2xl:p-0 2xl:overflow-hidden":
-              isMobileNavOpen,
-            "sr-only 2xl:not-sr-only": !isMobileNavOpen,
-          })}
-        >
-          <div className="scrollbar-hide flex min-h-0 flex-1 flex-col gap-y-3 overflow-y-auto overscroll-contain">
-            {menuItems.map((group) => {
-              const { restrictedAccessRequirement, restrictedManagingTenantAdmin } = group;
-
-              if (!matchesRequirement(permissions, restrictedAccessRequirement)) return null;
-              if (
-                restrictedManagingTenantAdmin &&
-                (!user?.isManagingTenantAdmin || user?.isSupportMode)
+        <nav className="scrollbar-hide flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain 2xl:justify-between 2xl:overflow-hidden">
+          <div className="scrollbar-hide flex shrink-0 flex-col gap-y-mds-4 2xl:min-h-0 2xl:flex-1 2xl:shrink 2xl:overflow-y-auto 2xl:overscroll-contain">
+            {menuItems
+              .filter(({ restrictedAccessRequirement }) =>
+                matchesRequirement(permissions, restrictedAccessRequirement),
               )
-                return null;
-
-              return (
-                <Fragment key={group.title}>
-                  <NavigationMenu
-                    menuItems={group.items as unknown as LeafMenuItem[]}
-                    permissions={permissions}
-                    setIsMobileNavOpen={setIsMobileNavOpen}
-                    isExpandable={group.isExpandable}
-                    expandableLabel={group.title}
-                    expandableIcon={group.icon}
-                    testId={group.testId}
-                    showNavigationLabels={showNavigationLabels}
-                    shouldShowTooltips={shouldShowTooltips}
-                    isSidebarCollapsed={isSidebarCollapsed}
-                  />
-                  <Separator className="bg-neutral-200 2xl:h-px" />
-                </Fragment>
-              );
-            })}
+              .map((group) => (
+                <NavigationMenu
+                  key={group.title}
+                  menuItems={group.items as unknown as LeafMenuItem[]}
+                  permissions={permissions}
+                  setIsMobileNavOpen={setIsMobileNavOpen}
+                  isExpandable={group.isExpandable}
+                  expandableLabel={group.title}
+                  expandableIcon={group.icon}
+                  testId={group.testId}
+                  showNavigationLabels={showNavigationLabels}
+                  shouldShowTooltips={shouldShowTooltips}
+                  isSidebarCollapsed={isSidebarCollapsed}
+                />
+              ))}
           </div>
 
-          <div className="shrink-0 mt-3">
+          <div className="mt-mds-4 shrink-0 2xl:mt-0">
             <NavigationFooter
               setIsMobileNavOpen={setIsMobileNavOpen}
               hasConfigurationIssues={hasConfigurationIssues}
-              showNavigationLabels={showNavigationLabels}
-              shouldShowTooltips={shouldShowTooltips}
-              isSidebarCollapsed={isSidebarCollapsed}
             />
           </div>
         </nav>
-      </header>
+
+        {is2xlBreakpoint && (
+          <button
+            type="button"
+            data-testid={NAVIGATION_HANDLES.SIDEBAR_COLLAPSE_TOGGLE}
+            onClick={toggleSidebarCollapsed}
+            aria-expanded={!isSidebarCollapsed}
+            // Expanded, the visible text names the button; collapsed, only the icon is shown.
+            aria-label={
+              isSidebarCollapsed ? t("navigationSideBar.ariaLabels.expandSidebar") : undefined
+            }
+            className={cn(
+              navigationItemClassName({ isCompact: isSidebarCollapsed }),
+              "shrink-0 font-normal",
+              { "pr-mds-12": !isSidebarCollapsed },
+            )}
+          >
+            <Icon
+              name="PanelLeftClose"
+              aria-hidden="true"
+              className={cn(navigationItemIconClassName(), { "-scale-x-100": isSidebarCollapsed })}
+            />
+            {!isSidebarCollapsed && <span>{t("navigationSideBar.collapseMenu")}</span>}
+          </button>
+        )}
+      </aside>
     </TooltipProvider>
   );
 }

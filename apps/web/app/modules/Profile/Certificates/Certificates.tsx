@@ -1,4 +1,5 @@
-import { useParams } from "@remix-run/react";
+import { useLocation, useParams } from "@remix-run/react";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useCertificates } from "~/api/queries/useCertificates";
@@ -8,6 +9,7 @@ import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/Language
 import { formatCertificateDate } from "~/utils/formatCertificateDate";
 
 import { default as CertificateComponent } from "./Certificate";
+import { CERTIFICATES_SECTION_ID } from "./certificates.constants";
 
 interface CertificatesProps {
   onOpenCertificatePreview?: (data: {
@@ -30,10 +32,21 @@ const Certificates = ({ onOpenCertificatePreview }: CertificatesProps) => {
 
   const { data: certificates, isLoading, error } = useCertificates({ userId: id, language });
   const { data: globalSettings } = useGlobalSettings();
+  const { hash } = useLocation();
+
+  // Links such as "Download certificates" in the catalogue land here; the section only has its
+  // final height once the certificates load, so scroll to it then.
+  useEffect(() => {
+    if (isLoading || hash !== `#${CERTIFICATES_SECTION_ID}`) return;
+
+    document
+      .getElementById(CERTIFICATES_SECTION_ID)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [hash, isLoading]);
 
   if (isLoading) {
     return (
-      <div className={containerClasses}>
+      <div id={CERTIFICATES_SECTION_ID} className={containerClasses}>
         <h5 className="h6 md:h4">{t("studentCertificateView.header")}</h5>
         <div className="flex items-center gap-2">
           <div className="size-4 animate-spin rounded-full border-b-2 border-primary-600"></div>
@@ -46,7 +59,7 @@ const Certificates = ({ onOpenCertificatePreview }: CertificatesProps) => {
   if (error) {
     console.error("Certificates error:", error);
     return (
-      <div className={containerClasses}>
+      <div id={CERTIFICATES_SECTION_ID} className={containerClasses}>
         <h5 className="h5">{t("studentCertificateView.header")}</h5>
         <p className={cn(textClasses, "text-red-600")}>
           {t("studentCertificateView.informations.failedToLoad")}
@@ -57,7 +70,7 @@ const Certificates = ({ onOpenCertificatePreview }: CertificatesProps) => {
 
   if (!certificates || certificates.length === 0) {
     return (
-      <div id="certificates" className={containerClasses}>
+      <div id={CERTIFICATES_SECTION_ID} className={containerClasses}>
         <h5 className="h5">{t("studentCertificateView.header")}</h5>
         <p className={cn(textClasses, "text-gray-600")}>
           {t("studentCertificateView.informations.noCertificates")}
@@ -67,7 +80,7 @@ const Certificates = ({ onOpenCertificatePreview }: CertificatesProps) => {
   }
 
   return (
-    <div id="certificates" className={containerClasses}>
+    <div id={CERTIFICATES_SECTION_ID} className={containerClasses}>
       <h5 className="h5">{t("studentCertificateView.header")}</h5>
       <div className="flex flex-col gap-4 sm:grid sm:grid-cols-3">
         {certificates.map((certificate) => {

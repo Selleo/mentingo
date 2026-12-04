@@ -31,7 +31,7 @@ export function ContentMarketplaceThumbnail({
       {thumbnailUrl ? (
         <img src={thumbnailUrl} alt={title} className="size-full object-cover" />
       ) : (
-        <Store className="size-10 text-neutral-400" aria-hidden />
+        <Store className="size-10 text-neutral-500" aria-hidden />
       )}
     </div>
   );

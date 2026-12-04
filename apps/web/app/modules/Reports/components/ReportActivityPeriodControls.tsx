@@ -58,7 +58,10 @@ export function ReportActivityPeriodControls({
         value={selectedPreset}
         onValueChange={(preset) => selectPreset(preset as ActivityPeriodPreset)}
       >
-        <SelectTrigger className="h-10 w-44" aria-label={t("reports.activity.periodLabel")}>
+        <SelectTrigger
+          className="h-10 px-3 py-0 text-sm w-44"
+          aria-label={t("reports.activity.periodLabel")}
+        >
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

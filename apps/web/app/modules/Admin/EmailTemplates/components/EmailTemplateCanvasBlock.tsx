@@ -240,7 +240,7 @@ export function EmailTemplateCanvasBlock({
             !paragraphContent.some((paragraph) =>
               paragraph.content?.some((node) => node.text.trim()),
             ),
-          "font-gothic text-2xl font-normal leading-[1.6] [&_p]:!mb-8 [&_p]:!mt-0":
+          "font-gothic text-2xl font-semibold leading-[1.6] [&_p]:!mb-8 [&_p]:!mt-0":
             block.type === EMAIL_TEMPLATE_BLOCK_TYPES.HEADING,
           "text-[12.8px] leading-[1.5] [&_p]:!mb-4 [&_p]:!mt-0":
             block.type === EMAIL_TEMPLATE_BLOCK_TYPES.TEXT,
@@ -268,7 +268,7 @@ export function EmailTemplateCanvasBlock({
     content = (
       <div className="mx-auto max-w-[80%] pb-12 pt-16 text-center">
         <span
-          className="font-gothic inline-block max-w-full break-words rounded-full bg-primary-700 px-14 py-3 text-base font-normal tracking-[0.2rem] text-white"
+          className="font-gothic inline-block max-w-full break-words rounded-full bg-primary-700 px-14 py-3 text-base font-semibold tracking-[0.2rem] text-white"
           style={{ backgroundColor: primaryColor || undefined }}
         >
           {block.attrs.label || t("emailTemplates.ui.buttonLabel")}

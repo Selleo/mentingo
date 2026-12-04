@@ -21,7 +21,7 @@ The main workflow has two sides. A manager creates a localized announcement, cho
 - Target all users or a specific group so messages reach the right learners.
 - Publish announcements immediately or schedule them for future delivery.
 - Optionally send email copies when an announcement is published.
-- Show unread counts and highlighted unread messages in the notification experience.
+- Show unread counts and highlighted unread messages in the notification experience: a bell with the unread count in the top bar opens the notifications popover on desktop, and the navigation menu links to the notification center on mobile.
 - Notify the people taking part in a course discussion thread or a forum topic when someone replies, with a link that opens that thread or topic.
 - Email those participants about replies they have not read in the application, with the replies of one thread grouped into a single email.
 - Let every user choose which discussion notifications they get: replies in the application, replies by email and mentions by email.

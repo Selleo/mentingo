@@ -13,7 +13,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog";
-import { cn } from "~/lib/utils";
 
 import { COURSE_SETTINGS_HANDLES } from "../../../../../e2e/data/courses/handles";
 
@@ -61,11 +60,8 @@ export default function CourseArchiveSetting({ courseId, isArchived }: CourseArc
           <Button
             data-testid={COURSE_SETTINGS_HANDLES.ARCHIVE_ACTION_BUTTON}
             type="button"
-            variant="outline"
-            className={cn("shrink-0 self-start sm:self-center", {
-              "border-error-300 text-error-700 hover:border-error-500 hover:bg-error-50 hover:text-error-700":
-                !isArchived,
-            })}
+            variant={isArchived ? "outline" : "destructive-outline"}
+            className="shrink-0 self-start sm:self-center"
             disabled={isPending}
             onClick={handleAction}
           >

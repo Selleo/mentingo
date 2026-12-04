@@ -12,6 +12,7 @@ import {
   CommandList,
 } from "~/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
+import { cn } from "~/lib/utils";
 
 import type { ReactNode } from "react";
 
@@ -53,15 +54,18 @@ export function AutomationSearchSelect(props: AutomationSearchSelectProps) {
         <Button
           ref={triggerRef}
           type="button"
-          variant="outline"
+          variant="field"
+          size="sm"
           role="combobox"
           aria-expanded={open}
           aria-label={props.label}
           disabled={props.disabled}
-          className="w-full justify-between gap-2 font-normal"
+          className="w-full justify-between gap-2"
         >
-          <span className="truncate">{selected?.label ?? props.placeholder}</span>
-          <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <span className={cn("truncate", !selected && "text-mds-text-placeholder")}>
+            {selected?.label ?? props.placeholder}
+          </span>
+          <ChevronsUpDown className="size-4 shrink-0 opacity-50" aria-hidden="true" />
         </Button>
       </PopoverTrigger>
       <PopoverContent

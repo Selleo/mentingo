@@ -401,7 +401,7 @@ const CourseLessons = ({
                           data-testid={CURRICULUM_HANDLES.ADD_CHAPTER_BUTTON}
                           onClick={addChapter}
                           disabled
-                          className="w-full rounded-lg px-4 py-2"
+                          className="w-full px-4 py-2"
                         >
                           <Icon name="Plus" className="mr-2" />
                           {t("adminCourseView.curriculum.chapter.button.addChapter")}
@@ -423,10 +423,7 @@ const CourseLessons = ({
                   data-testid={CURRICULUM_HANDLES.ADD_CHAPTER_BUTTON}
                   onClick={addChapter}
                   disabled={isAddChapterDisabled}
-                  className={cn(
-                    "rounded-lg px-4 py-2",
-                    shouldShowAuthoringButton ? "w-1/2" : "w-full",
-                  )}
+                  className={cn("px-4 py-2", shouldShowAuthoringButton ? "w-1/2" : "w-full")}
                 >
                   <Icon name="Plus" className="mr-2" />
                   {t("adminCourseView.curriculum.chapter.button.addChapter")}

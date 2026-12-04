@@ -113,7 +113,7 @@ export default function CreateQAPage() {
                                 <span>
                                   <Icon
                                     name="Info"
-                                    className="h-auto w-5 cursor-default text-neutral-400"
+                                    className="h-auto w-5 cursor-default text-neutral-500"
                                   />
                                 </span>
                               </TooltipTrigger>

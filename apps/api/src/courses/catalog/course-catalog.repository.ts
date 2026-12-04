@@ -824,6 +824,7 @@ export class CourseCatalogRepository {
       enrolled: sql<boolean>`CASE WHEN ${studentCourses.studentId} IS NOT NULL THEN TRUE ELSE FALSE END`,
       enrolledParticipantCount: courseEnrolledParticipantCountSql(),
       courseChapterCount: courses.chapterCount,
+      lessonCount: courseLessonCountSql(),
       completedChapterCount: sql<number>`COALESCE(${studentCourses.finishedChapterCount}, 0)`,
       repetitionCompletedChapterCount: sql<number | null>`${this.db
         .select({ finishedChapterCount: courseLearningStates.finishedChapterCount })

@@ -23,9 +23,13 @@ export const PaginationButton = ({
       data-testid={testId}
       variant="ghost"
       size="sm"
-      className={cn("text-neutral-800 aspect-square hover:text-primary-700 hover:bg-primary-200", {
-        "bg-primary-700 text-white": currentPage === page,
-      })}
+      // Page numbers are circles, like the selected day in the calendar.
+      className={cn(
+        "size-9 rounded-full px-0 text-neutral-800 hover:bg-primary-200 hover:text-primary-700",
+        {
+          "bg-primary-700 text-white hover:bg-primary-600 hover:text-white": currentPage === page,
+        },
+      )}
       onClick={() => onPageChange(page)}
     >
       {text ?? page}

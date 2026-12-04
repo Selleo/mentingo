@@ -75,7 +75,7 @@ export function EnvSetupDialog({ data, isOpen, onOpenChange }: EnvSetupDialogPro
           <Card className="w-full">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 h6">
-                <CheckCircle2 className="size-5 text-success-500" />
+                <CheckCircle2 className="size-5 text-success-600" />
                 {t("environmentConfigurationView.dialog.fullyConfigured")}
               </CardTitle>
             </CardHeader>

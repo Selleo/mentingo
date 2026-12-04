@@ -121,16 +121,13 @@ export function CertificateValidityInput({
             <PopoverTrigger asChild>
               <Button
                 type="button"
-                variant="outline"
+                variant="field"
                 disabled={disabled}
-                className={cn(
-                  "h-[42px] w-full justify-start gap-3 rounded-lg border-neutral-300 bg-white px-3 py-2 font-normal shadow-none hover:border-neutral-300",
-                  isSelectedValidityDateValid
-                    ? "text-neutral-900 hover:text-neutral-900"
-                    : "text-neutral-500 hover:text-neutral-500",
-                )}
+                className={cn("w-full", {
+                  "text-mds-text-placeholder": !isSelectedValidityDateValid,
+                })}
               >
-                <Icon name="Calendar" className="size-4 text-neutral-500" />
+                <Icon name="Calendar" className="size-4 shrink-0 text-mds-text-muted" />
                 <span className="grow text-left">
                   {isSelectedValidityDateValid
                     ? format(selectedValidityDate, "PPP", { locale: calendarLocale })

@@ -16,11 +16,17 @@ import { hasPermission } from "~/common/permissions/permission.utils";
 import { Button } from "~/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
 import { useIsRegistrationEnabled } from "~/hooks/useIsRegistrationEnabled";
+import { cn } from "~/lib/utils";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 
 import { COURSE_OVERVIEW_HANDLES } from "../../../../../e2e/data/courses/handles";
 import { CourseRepetition } from "../../components/CourseRepetition";
 import { useCourseAccessProvider } from "../../context/CourseAccessProvider";
+
+// Large buttons are 32px padded; on phones the hero card is narrower than "Enter learning mode" at
+// that size, so they use 16px there, never grow past the card and cut a long label.
+const ACTION_BUTTON_CLASS_NAME = "max-w-full px-mds-16 sm:px-[var(--mds-space-32)]";
+const ACTION_LABEL_CLASS_NAME = "min-w-0 truncate";
 
 type CourseOverviewActionsProps = {
   isTogglingLearningMode: boolean;
@@ -77,12 +83,16 @@ export default function CourseOverviewActions({
         <Button
           data-testid={COURSE_OVERVIEW_HANDLES.STUDENT_MODE_BUTTON}
           disabled={isTogglingLearningMode || (isDraftCourse && !isCourseStudentModeActive)}
+          size="lg"
           onClick={onToggleLearningMode}
-          className="flex items-center gap-2 shadow-2xl transition disabled:opacity-50"
+          className={cn(
+            "flex items-center gap-2 shadow-2xl transition disabled:opacity-50",
+            ACTION_BUTTON_CLASS_NAME,
+          )}
         >
-          <GraduationCap className="size-4" />
+          <GraduationCap className="size-4 shrink-0" />
 
-          <span className="text-sm font-semibold">
+          <span className={ACTION_LABEL_CLASS_NAME}>
             {t(
               isCourseStudentModeActive
                 ? "modernCourseView.learningMode.exit"
@@ -97,7 +107,7 @@ export default function CourseOverviewActions({
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
-                <span>{learningModeButton}</span>
+                <span className="max-w-full">{learningModeButton}</span>
               </TooltipTrigger>
               <TooltipContent variant="black">
                 {t("modernCourseView.draftCourseTooltip")}
@@ -118,12 +128,16 @@ export default function CourseOverviewActions({
 
         return (
           <Link
+            className="max-w-full"
             data-testid={COURSE_OVERVIEW_HANDLES.LOGIN_ENROLL_LINK}
             to={`${registerPath}?returnTo=${encodeURIComponent(`${location.pathname}${location.search}`)}`}
           >
-            <Button className="flex items-center gap-2 shadow-2xl">
-              <GraduationCap className="size-4" />
-              <span className="text-sm font-semibold">
+            <Button
+              size="lg"
+              className={cn("flex items-center gap-2 shadow-2xl", ACTION_BUTTON_CLASS_NAME)}
+            >
+              <GraduationCap className="size-4 shrink-0" />
+              <span className={ACTION_LABEL_CLASS_NAME}>
                 {t("studentCourseView.sideSection.button.enrollCourse")}
               </span>
             </Button>
@@ -135,11 +149,12 @@ export default function CourseOverviewActions({
         <Button
           data-testid={COURSE_OVERVIEW_HANDLES.ENROLL_BUTTON}
           disabled={isEnrolling}
+          size="lg"
           onClick={() => void handleEnrollCourse()}
-          className="flex items-center gap-2 shadow-2xl"
+          className={cn("flex items-center gap-2 shadow-2xl", ACTION_BUTTON_CLASS_NAME)}
         >
-          <GraduationCap className="size-4" />
-          <span className="text-sm font-semibold">
+          <GraduationCap className="size-4 shrink-0" />
+          <span className={ACTION_LABEL_CLASS_NAME}>
             {t("studentCourseView.sideSection.button.enrollCourse")}
           </span>
         </Button>
@@ -151,12 +166,13 @@ export default function CourseOverviewActions({
     return (
       <Button
         data-testid={COURSE_OVERVIEW_HANDLES.START_LEARNING_BUTTON}
+        size="lg"
         onClick={onContinueLearning}
-        className="flex items-center gap-2 shadow-2xl"
+        className={cn("flex items-center gap-2 shadow-2xl", ACTION_BUTTON_CLASS_NAME)}
       >
-        <Play className="size-4" fill="currentColor" />
+        <Play className="size-4 shrink-0" fill="currentColor" />
 
-        <span className="text-sm font-semibold">
+        <span className={ACTION_LABEL_CLASS_NAME}>
           {t("modernCourseView.overview.continueLearning")}
         </span>
       </Button>
@@ -175,13 +191,14 @@ export default function CourseOverviewActions({
 
       <Button
         data-testid={COURSE_OVERVIEW_HANDLES.DETAILS_BUTTON}
-        variant="outline"
+        variant="outline-inverse"
+        size="lg"
         onClick={onOpenDetails}
-        className="flex items-center gap-2 backdrop-blur-sm transition "
+        className={cn("flex items-center gap-2 transition", ACTION_BUTTON_CLASS_NAME)}
       >
-        <Info className="size-4" />
+        <Info className="size-4 shrink-0" />
 
-        <span className="text-sm font-semibold">
+        <span className={ACTION_LABEL_CLASS_NAME}>
           {t("modernCourseView.overview.courseDetails")}
         </span>
       </Button>

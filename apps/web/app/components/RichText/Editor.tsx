@@ -275,7 +275,7 @@ const Editor = ({
     <div
       data-testid={RICH_TEXT_HANDLES.ROOT}
       className={cn(
-        "prose relative min-w-0 w-full max-w-none overflow-hidden rounded-lg border border-neutral-300 bg-background focus-within:border-primary-500 dark:prose-invert [&_.ProseMirror]:leading-tight",
+        "prose relative min-w-0 w-full max-w-none overflow-hidden rounded-lg border border-mds-border-strong bg-background focus-within:border-mds-focus-ring focus-within:ring-1 focus-within:ring-mds-focus-ring dark:prose-invert [&_.ProseMirror]:leading-tight",
         parentClassName,
       )}
     >

@@ -25,12 +25,12 @@ const SortButton = <T,>({ column, children, testId }: SortButtonProps<T>) => {
     const sortDirection = column.getIsSorted();
 
     if (sortDirection === "asc") {
-      return <ArrowUp className="ml-2 size-4" />;
+      return <ArrowUp className="ml-2 size-4 shrink-0" />;
     }
     if (sortDirection === "desc") {
-      return <ArrowDown className="ml-2 size-4" />;
+      return <ArrowDown className="ml-2 size-4 shrink-0" />;
     }
-    return <ArrowUpDown className="ml-2 size-4" />;
+    return <ArrowUpDown className="ml-2 size-4 shrink-0" />;
   };
 
   return (
@@ -38,7 +38,7 @@ const SortButton = <T,>({ column, children, testId }: SortButtonProps<T>) => {
       data-testid={testId}
       variant="ghost"
       onClick={handleSort}
-      className="flex items-center p-0 hover:bg-transparent hover:text-primary-600"
+      className="flex h-auto items-center p-0 font-mds-display text-xs font-semibold uppercase tracking-[var(--mds-text-label-tracking)] text-current hover:bg-transparent hover:text-primary-600"
     >
       {children}
       {renderSortIcon()}

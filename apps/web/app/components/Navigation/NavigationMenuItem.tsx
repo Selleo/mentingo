@@ -1,8 +1,10 @@
 import { NavLink } from "@remix-run/react";
 
-import { Icon } from "~/components/Icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 import { cn } from "~/lib/utils";
+
+import { NavigationIcon } from "./NavigationIcon";
+import { navigationItemClassName, navigationItemIconClassName } from "./navigationStyles";
 
 import type { Dispatch, SetStateAction } from "react";
 import type { MenuItemType } from "~/config/navigationConfig";
@@ -12,7 +14,6 @@ type NavigationMenuItemProps = {
   setIsMobileNavOpen: Dispatch<SetStateAction<boolean>>;
   className?: string;
   showBadge?: boolean;
-  isFooter?: boolean;
   showLabel?: boolean;
   showTooltip?: boolean;
 };
@@ -22,7 +23,6 @@ export function NavigationMenuItem({
   setIsMobileNavOpen,
   className,
   showBadge,
-  isFooter = false,
   showLabel = true,
   showTooltip = false,
 }: NavigationMenuItemProps) {
@@ -37,24 +37,15 @@ export function NavigationMenuItem({
               to={item.link}
               onClick={() => setIsMobileNavOpen(false)}
               className={({ isActive }) =>
-                cn(
-                  "relative flex items-center gap-x-3 rounded-lg border border-transparent px-4 py-3.5 hover:border-primary-200 2xl:p-2 2xl:hover:bg-primary-50 body-sm-md",
-                  {
-                    "border-primary-200 bg-white text-primary-800 2xl:bg-primary-50": isActive,
-                    "bg-white text-neutral-900": !isActive,
-                    "flex-col sm:flex-row gap-y-1 sm:gap-y-0": isFooter,
-                    "justify-center": !showLabel,
-                  },
-                )
+                navigationItemClassName({ isActive, isCompact: !showLabel })
               }
             >
               {({ isActive }) => (
                 <>
-                  <Icon
+                  <NavigationIcon
                     name={item.iconName}
-                    className={cn("size-6", {
-                      "text-primary-700": isActive,
-                    })}
+                    className={navigationItemIconClassName(isActive)}
+                    showBadge={showBadge}
                   />
                   <span
                     className={cn(
@@ -66,9 +57,6 @@ export function NavigationMenuItem({
                   >
                     {item.label}
                   </span>
-                  {showBadge && (
-                    <span className="absolute right-2 top-2 size-2 rounded-full bg-red-500" />
-                  )}
                 </>
               )}
             </NavLink>

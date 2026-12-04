@@ -11,7 +11,7 @@ export function DashboardError({ onRetry }: DashboardErrorProps) {
   const { t } = useTranslation();
 
   return (
-    <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-error-200 bg-error-50 px-6 text-center">
+    <div className="flex min-h-72 flex-col items-center justify-center rounded-mds-card border border-error-200 bg-error-50 px-6 text-center">
       <CircleAlert className="size-8 text-error-700" aria-hidden="true" />
       <h2 className="mt-3 text-lg font-semibold text-neutral-950">
         {t("dashboardHome.error.title")}

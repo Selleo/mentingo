@@ -50,6 +50,20 @@ describe("ProfilePage", () => {
     expect(text.length).toBeGreaterThan(0);
   });
 
+  it("scrolls to the certificates when the link points at them", async () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+
+    renderWith({ withQuery: true }).render(
+      <RemixStub initialEntries={["/profile/1234#certificates"]} />,
+    );
+
+    await waitFor(() =>
+      expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "start" }),
+    );
+    expect(scrollIntoView.mock.contexts[0]).toHaveAttribute("id", "certificates");
+  });
+
   const openCertificatePreview = async () => {
     renderWith({ withQuery: true }).render(<RemixStub initialEntries={["/profile/1234"]} />);
 

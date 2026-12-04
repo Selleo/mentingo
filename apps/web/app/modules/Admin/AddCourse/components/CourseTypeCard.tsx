@@ -59,7 +59,7 @@ export const CourseTypeCard = ({
         <p className="body-sm mt-1 text-neutral-700">{description}</p>
       </div>
       <ChevronRight
-        className="size-5 shrink-0 text-neutral-400 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-neutral-950"
+        className="size-5 shrink-0 text-neutral-500 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-neutral-950"
         aria-hidden="true"
       />
     </Link>

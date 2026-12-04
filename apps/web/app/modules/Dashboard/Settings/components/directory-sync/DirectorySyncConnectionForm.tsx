@@ -226,7 +226,7 @@ export function DirectorySyncConnectionForm({
               <div className="flex items-center gap-1.5">
                 <Input
                   type="number"
-                  className="h-9 w-20"
+                  className="h-9 px-3 py-0 text-sm w-20"
                   min={DIRECTORY_SYNC_ARCHIVE_LIMIT_PERCENTAGE.MIN}
                   max={DIRECTORY_SYNC_ARCHIVE_LIMIT_PERCENTAGE.MAX}
                   value={archiveLimitPercentage}

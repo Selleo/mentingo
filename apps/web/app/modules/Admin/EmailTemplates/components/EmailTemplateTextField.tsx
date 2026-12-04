@@ -67,12 +67,12 @@ export function EmailTemplateTextField({
       <div
         className={cn("relative flex flex-col gap-2", {
           "sm:flex-row": !stacked,
-          "rounded-lg bg-neutral-50/60": Boolean(leadingIcon),
+          "rounded-mds-field-sm bg-mds-bg-field": Boolean(leadingIcon),
         })}
       >
         {leadingIcon && (
           <span
-            className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-neutral-400"
+            className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-neutral-500"
             aria-hidden="true"
           >
             {leadingIcon}
@@ -83,8 +83,9 @@ export function EmailTemplateTextField({
             ref={highlightOverlayRef}
             aria-hidden="true"
             className={cn(
-              "body-base pointer-events-none absolute inset-0 overflow-hidden whitespace-pre rounded-lg border border-transparent px-3 py-2 text-sm text-neutral-950",
-              { "opacity-50": disabled, "py-1": dense, "pl-10": Boolean(leadingIcon) },
+              // Same box and text as the small Input on top of it, so the coloured tags line up.
+              "pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre rounded-mds-field-sm border border-transparent px-mds-12 text-[length:var(--mds-text-body-sm-size)] leading-[1.6] text-mds-text",
+              { "opacity-50": disabled, "pl-10": Boolean(leadingIcon) },
             )}
           >
             {highlightBoundaries.slice(0, -1).map((from, index) => (
@@ -105,11 +106,10 @@ export function EmailTemplateTextField({
           id={id}
           data-testid={testId}
           ref={inputRef}
+          fieldSize="sm"
           className={cn({
-            "pl-10 bg-transparent border-neutral-200 transition-colors hover:border-neutral-300 focus-visible:border-primary-400 focus-visible:ring-1":
-              Boolean(leadingIcon),
+            "pl-10 bg-transparent": Boolean(leadingIcon),
             "h-8": compact || dense,
-            "py-1": dense,
             "bg-transparent text-transparent caret-neutral-950": highlightVariables,
           })}
           placeholder={compact ? label : undefined}

@@ -16,6 +16,7 @@ import {
   DASHBOARD_WIDGET_HANDLES,
 } from "../../../../../e2e/data/dashboard/handles";
 import { DashboardWidgetQueryState } from "../components/DashboardWidgetQueryState";
+import { useScrollFade } from "../components/useScrollFade";
 import {
   DashboardWidgetCard,
   DashboardWidgetContent,
@@ -39,7 +40,8 @@ export function WidgetStudentCertificates({
   const [selectedCertificate, setSelectedCertificate] = useState<
     (typeof certificates)[number] | null
   >(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const listScrollFade = useScrollFade(scrollRef);
   const metadata = DASHBOARD_WIDGET_REGISTRY[DASHBOARD_WIDGET_TYPES.CERTIFICATES];
   const isCompact = widgetSize === DASHBOARD_WIDGET_SIZES.TWO_BY_ONE;
   const { data, isLoading, isError, isFetching, refetch } = useDashboardCertificates(page, true);
@@ -98,12 +100,13 @@ export function WidgetStudentCertificates({
             </div>
           ) : (
             <div
-              ref={scrollRef}
+              ref={listScrollFade.ref}
               data-testid={DASHBOARD_STUDENT_HANDLES.CERTIFICATE_LIST}
               onScroll={handleScroll}
               className={cn(
                 "h-full min-h-0 overflow-y-auto",
-                isCompact ? "space-y-1 p-2" : "space-y-2 p-3",
+                isCompact ? "space-y-1 px-2 pb-2" : "space-y-2 px-3 pb-3",
+                listScrollFade.className,
               )}
             >
               {certificates.map((certificate) => (
@@ -113,14 +116,14 @@ export function WidgetStudentCertificates({
                   data-testid={DASHBOARD_STUDENT_HANDLES.certificate(certificate.id)}
                   variant="ghost"
                   className={cn(
-                    "group flex h-auto w-full items-center justify-start rounded-lg border border-neutral-100 text-left hover:border-primary-200 hover:bg-primary-50",
+                    "group flex h-auto w-full items-center justify-start rounded-mds-card border border-neutral-100 text-left hover:border-primary-200 hover:bg-primary-50",
                     isCompact ? "gap-2 p-2" : "gap-3 p-3",
                   )}
                   onClick={() => setSelectedCertificate(certificate)}
                 >
                   <span
                     className={cn(
-                      "flex shrink-0 items-center justify-center rounded-md bg-primary-50 text-primary-700",
+                      "flex shrink-0 items-center justify-center rounded-mds-control bg-primary-50 text-primary-700",
                       isCompact ? "size-8" : "size-9",
                     )}
                   >

@@ -76,7 +76,7 @@ export function LinkOnlyEditor({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-lg border border-neutral-300 bg-background",
+        "overflow-hidden rounded-lg border border-mds-border-strong bg-background focus-within:border-mds-focus-ring focus-within:ring-1 focus-within:ring-mds-focus-ring",
         className,
       )}
     >

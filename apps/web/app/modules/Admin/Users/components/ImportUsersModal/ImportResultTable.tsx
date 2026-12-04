@@ -66,7 +66,7 @@ export const ImportResultEmailCell = ({ email }: { email: string }) => (
     className="flex min-w-0 items-center gap-2 font-medium text-neutral-900"
     data-testid={USERS_IMPORT_MODAL_HANDLES.resultEmail(email)}
   >
-    <Mail className="size-4 shrink-0 text-neutral-400" />
+    <Mail className="size-4 shrink-0 text-neutral-500" />
     <span className="min-w-0 truncate" title={email}>
       {email}
     </span>

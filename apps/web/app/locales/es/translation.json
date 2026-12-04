@@ -516,6 +516,7 @@
   },
   "dashboardHome": {
     "title": "Tu dashboard",
+    "greeting": "Buenos días, {{name}}",
     "subtitle": "La información y las acciones de aprendizaje más importantes siempre a mano.",
     "customize": "Personalizar panel",
     "edit": {
@@ -1244,8 +1245,10 @@
     "panel": "Panel",
     "menu": "Menú",
     "close": "Cerrar",
+    "account": "Cuenta",
     "profile": "Perfil",
     "dashboard": "Panel de control",
+    "dashboardShort": "Panel",
     "statistics": "Estadísticas",
     "analytics": "Analítica",
     "progress": "Progreso",
@@ -1262,13 +1265,17 @@
     "providerInformation": "Información",
     "announcements": "Anuncios",
     "notifications": "Notificaciones",
+    "alerts": "Alertas",
     "promotionCodes": "Códigos de promoción",
     "manage": "Administrar",
+    "oversight": "Supervisión",
     "skipToContent": "Saltar al contenido",
+    "collapseMenu": "Contraer menú",
     "ariaLabels": {
       "goToAvailableCourses": "Ir a cursos disponibles",
       "collapseSidebar": "Contraer barra lateral",
-      "expandSidebar": "Expandir barra lateral"
+      "expandSidebar": "Expandir barra lateral",
+      "tabBar": "Menú inferior"
     },
     "qa": "Preguntas y respuestas",
     "tenants": "Organizaciones",
@@ -10569,5 +10576,9 @@
       "connectedVia": "Conectado mediante {{email}}",
       "saveAndVerify": "Guardar y verificar"
     }
+  },
+  "topBar": {
+    "notificationsUnread": "Notificaciones, sin leer: {{count}}",
+    "helpMenu": "Ayuda"
   }
 }

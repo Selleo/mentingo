@@ -39,6 +39,7 @@ export const COURSES_PAGE_HANDLES = {
   courseCard: (title: string) => title,
   HEADING: "courses-page-heading",
   CREATE_BUTTON: "courses-page-create-button",
+  CATALOGUE_CREATE_BUTTON: "courses-catalogue-create-button",
   TITLE_FILTER: "courses-page-title-filter",
   CATEGORY_FILTER: "courses-page-category-filter",
   categoryFilterOption: (categoryTitle: string) => `courses-page-category-option-${categoryTitle}`,

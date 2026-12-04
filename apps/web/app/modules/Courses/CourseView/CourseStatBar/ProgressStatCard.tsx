@@ -39,7 +39,7 @@ export default function ProgressStatCard({
         })}
       >
         <div className="flex size-12 flex-shrink-0 items-center justify-center rounded-xl bg-success-50">
-          <Clock className="size-6 text-success-500" />
+          <Clock className="size-6 text-success-600" />
         </div>
         <div className="min-w-0 flex-1">
           <p className="mb-0.5 text-xs uppercase tracking-wider text-neutral-800">

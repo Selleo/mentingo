@@ -69,7 +69,7 @@ function SortableHead({
         onClick={() => onSort(field)}
       >
         {label}
-        <SortIcon className={cn("size-3.5", active ? "text-neutral-950" : "text-neutral-400")} />
+        <SortIcon className={cn("size-3.5", active ? "text-neutral-950" : "text-neutral-500")} />
       </Button>
     </TableHead>
   );
@@ -141,7 +141,7 @@ export function PhishingPeopleTable({
         <div className="flex w-full flex-wrap gap-3 sm:w-auto">
           <div className="relative min-w-0 flex-1 sm:w-72 sm:flex-none">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400"
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-500"
               aria-hidden="true"
             />
             <Input

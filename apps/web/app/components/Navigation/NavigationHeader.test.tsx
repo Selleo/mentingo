@@ -1,6 +1,5 @@
 import { createRemixStub } from "@remix-run/testing";
 import { fireEvent, screen } from "@testing-library/react";
-import { createRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { renderWith } from "~/utils/testUtils";
@@ -12,61 +11,33 @@ vi.mock("../PlatformLogo", () => ({
     <span data-testid={`logo-${variant}`} className={className} />
   ),
 }));
-vi.mock("./NavigationGlobalSearchWrapper", () => ({
-  NavigationGlobalSearchWrapper: () => null,
-}));
+
+const renderHeader = (props: { is2xlBreakpoint: boolean; isSidebarCollapsed: boolean }) => {
+  const onClose = vi.fn();
+  const RemixStub = createRemixStub([
+    { path: "/", Component: () => <NavigationHeader {...props} onClose={onClose} /> },
+  ]);
+
+  renderWith().render(<RemixStub />);
+
+  return { onClose };
+};
 
 describe("navigation header", () => {
-  it("shows the signet on mobile and the full logo in the expanded desktop sidebar", async () => {
-    const RemixStub = createRemixStub([
-      {
-        path: "/",
-        Component: () => (
-          <NavigationHeader
-            isMobileNavOpen={false}
-            setIsMobileNavOpen={vi.fn()}
-            is2xlBreakpoint={false}
-            isSidebarCollapsed={false}
-          />
-        ),
-      },
-    ]);
+  it("shows the full logo and a close button in the mobile drawer", async () => {
+    const { onClose } = renderHeader({ is2xlBreakpoint: false, isSidebarCollapsed: false });
 
-    renderWith().render(<RemixStub />);
+    expect(await screen.findByTestId("logo-full")).toBeInTheDocument();
 
-    const signet = await screen.findByTestId("logo-signet");
-    const full = screen.getByTestId("logo-full");
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
 
-    expect(signet).toHaveClass("2xl:hidden");
-    expect(full).toHaveClass("hidden", "2xl:block");
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("hands the Menu button to the ref and exposes whether the menu is open", async () => {
-    const menuToggleRef = createRef<HTMLButtonElement>();
-    const Header = () => {
-      const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  it("shows only the logo in the desktop sidebar and the signet when it is collapsed", async () => {
+    renderHeader({ is2xlBreakpoint: true, isSidebarCollapsed: true });
 
-      return (
-        <NavigationHeader
-          isMobileNavOpen={isMobileNavOpen}
-          setIsMobileNavOpen={setIsMobileNavOpen}
-          is2xlBreakpoint={false}
-          isSidebarCollapsed={false}
-          menuToggleRef={menuToggleRef}
-        />
-      );
-    };
-    const RemixStub = createRemixStub([{ path: "/", Component: Header }]);
-
-    renderWith().render(<RemixStub />);
-
-    const menuButton = await screen.findByRole("button", { name: "Menu" });
-
-    expect(menuToggleRef.current).toBe(menuButton);
-    expect(menuButton).toHaveAttribute("aria-expanded", "false");
-
-    fireEvent.click(menuButton);
-
-    expect(screen.getByRole("button", { name: "Close" })).toHaveAttribute("aria-expanded", "true");
+    expect(await screen.findByTestId("logo-signet")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });

@@ -119,7 +119,7 @@ export const PermissionsMatrix = ({
                           {granted ? (
                             <Check className="mx-auto size-4 text-primary-700" />
                           ) : (
-                            <Minus className="mx-auto size-4 text-neutral-400" />
+                            <Minus className="mx-auto size-4 text-neutral-500" />
                           )}
                         </td>
                       );

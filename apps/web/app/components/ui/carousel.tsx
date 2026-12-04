@@ -1,7 +1,8 @@
 import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-react";
-import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
+import { match } from "ts-pattern";
 
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
@@ -246,12 +247,27 @@ const CarouselItem = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLD
 );
 CarouselItem.displayName = "CarouselItem";
 
+// "arrow" is the design system's rail arrow (course rows); "chevron" is the older default.
+type CarouselArrowIcon = "chevron" | "arrow";
+
 const CarouselPrevious = React.forwardRef<
   HTMLButtonElement,
-  React.ComponentProps<typeof Button> & { iconSize?: number; iconClassName?: string }
+  React.ComponentProps<typeof Button> & {
+    iconSize?: number;
+    iconClassName?: string;
+    icon?: CarouselArrowIcon;
+  }
 >(
   (
-    { className, variant = "outline", size = "icon", iconSize = 16, iconClassName, ...props },
+    {
+      className,
+      variant = "outline",
+      size = "icon",
+      iconSize = 16,
+      iconClassName,
+      icon = "chevron",
+      ...props
+    },
     ref,
   ) => {
     const { t } = useTranslation();
@@ -267,7 +283,11 @@ const CarouselPrevious = React.forwardRef<
         onClick={scrollPrev}
         {...props}
       >
-        <ChevronLeft size={iconSize} className={cn("text-black", iconClassName)} />
+        {icon === "arrow" ? (
+          <ArrowLeft size={iconSize} className={cn("text-black", iconClassName)} />
+        ) : (
+          <ChevronLeft size={iconSize} className={cn("text-black", iconClassName)} />
+        )}
         <span className="sr-only">{t("a11y.previousSlide")}</span>
       </Button>
     );
@@ -281,6 +301,7 @@ const CarouselNext = React.forwardRef<
     iconSize?: number;
     iconClassName?: string;
     loading?: boolean;
+    icon?: CarouselArrowIcon;
   }
 >(
   (
@@ -291,6 +312,7 @@ const CarouselNext = React.forwardRef<
       iconSize = 16,
       iconClassName,
       loading = false,
+      icon = "chevron",
       disabled,
       ...props
     },
@@ -312,7 +334,14 @@ const CarouselNext = React.forwardRef<
         {loading ? (
           <Loader2 size={iconSize} className={cn("animate-spin text-black", iconClassName)} />
         ) : (
-          <ChevronRight size={iconSize} className={cn("text-black", iconClassName)} />
+          match(icon)
+            .with("arrow", () => (
+              <ArrowRight size={iconSize} className={cn("text-black", iconClassName)} />
+            ))
+            .with("chevron", () => (
+              <ChevronRight size={iconSize} className={cn("text-black", iconClassName)} />
+            ))
+            .exhaustive()
         )}
         <span className="sr-only">{t("a11y.nextSlide")}</span>
       </Button>

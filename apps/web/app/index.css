@@ -3,6 +3,8 @@
 /* Dyslexia-friendly font for the accessibility setting; the font file loads only when it is used. */
 @import url("https://fonts.googleapis.com/css2?family=Lexend:wght@400..700&display=swap");
 
+@import "./styles/design-tokens.css";
+
 @import url("./styles/overrides.css");
 
 @tailwind base;
@@ -15,9 +17,26 @@ body {
   height: 100%;
 }
 
-/* All-round-gothic font for headings */
+/* All Round Gothic for headings (Typekit kit imported above, see styles/design-tokens.css) */
 .font-gothic {
-  font-family: "all-round-gothic", sans-serif;
+  font-family: var(--mds-font-display);
+}
+
+/* The phone tab bar floats over the page: keep room under the last content of the page's
+   scroll container (the outermost <main>) so nothing stays hidden behind it. */
+:root {
+  --mobile-tab-bar-space: calc(
+    var(--mds-space-64) + var(--mds-space-8) + var(--mds-space-16) + env(safe-area-inset-bottom)
+  );
+  /* The sticky top bar (components/TopBar): the design system has no token for its height.
+     Scroll anchors add it to their scroll margin so they do not land under the bar. */
+  --top-bar-height: 52px;
+}
+
+@media (max-width: 767px) {
+  .has-mobile-tab-bar main:not(main main) {
+    padding-bottom: var(--mobile-tab-bar-space);
+  }
 }
 
 /* Smooth scrolling for better UX */
@@ -27,20 +46,23 @@ html {
 
 @layer base {
   :root {
-    --color-black: #121521;
-    --color-white: #fcfcfc;
+    /* Black, white and greys come from the Mentingo design system palette.
+       Each app step points at the nearest --mtg-bg-* primitive. Steps 500–700 are mostly used for
+       secondary text, so they point at Bg 800 (5.5:1 on white) to meet WCAG 1.4.3. */
+    --color-black: var(--mds-color-text);
+    --color-white: var(--mds-color-bg-surface);
 
-    --neutral-50: #f7f7f7;
-    --neutral-100: #ededed;
-    --neutral-200: #e5e5e5;
-    --neutral-300: #c8c8c8;
-    --neutral-400: #adadad;
-    --neutral-500: #999999;
-    --neutral-600: #888888;
-    --neutral-700: #7b7b7b;
-    --neutral-800: #676767;
-    --neutral-900: #545454;
-    --neutral-950: #363636;
+    --neutral-50: var(--mtg-bg-100);
+    --neutral-100: var(--mtg-bg-200);
+    --neutral-200: var(--mtg-bg-200);
+    --neutral-300: var(--mtg-bg-300);
+    --neutral-400: var(--mtg-bg-500);
+    --neutral-500: var(--mtg-bg-800);
+    --neutral-600: var(--mtg-bg-800);
+    --neutral-700: var(--mtg-bg-800);
+    --neutral-800: var(--mtg-bg-800);
+    --neutral-900: var(--mtg-bg-900);
+    --neutral-950: var(--mtg-bg-1000);
 
     --primary-50: #f2f5fc;
     --primary-100: #e1eaf8;
@@ -180,6 +202,35 @@ html {
     --chart-5: var(--warning-500);
   }
 
+  /* Mentingo design system: neutral surfaces, text, borders and radius come from its tokens.
+     Brand-tinted variables (--primary, --secondary, --muted, --accent, --ring) keep following
+     the tenant's primary colour set by ThemeProvider. Placed before .dark so dark mode still wins. */
+  :root {
+    /* bg-background is mostly used for cards and panels here (the main area has its own tenant tint),
+       so it maps to the white surface rather than the grey page colour. */
+    --background: var(--mds-color-bg-surface);
+    --foreground: var(--mds-color-text);
+    --card: var(--mds-color-bg-surface);
+    --card-foreground: var(--mds-color-text);
+    --popover: var(--mds-color-bg-surface);
+    --popover-foreground: var(--mds-color-text);
+    --muted-foreground: var(--mds-color-text-muted);
+    /* Destructive actions use the red error scale, not the design system's orange --mtg-error. */
+    --destructive: var(--error-600);
+    --destructive-foreground: var(--mds-color-text-inverse);
+    --border: var(--mds-color-border);
+    /* Field and switch track boundaries need 3:1 (WCAG 1.4.11), so they use the strong border. */
+    --input: var(--mds-color-border-strong);
+    /* rounded-lg / md / sm across the app: kept at 16px when fields moved to 12px. */
+    --radius: 1rem;
+
+    /* Focus of fields, checkboxes and editors (border-mds-focus-ring, shadow-mds-focus-ring) follows
+       the tenant colour. Primary 700, not the lighter 300, so focus meets 3:1 (WCAG 1.4.11, 2.4.7). */
+    --mds-color-focus-ring: var(--primary-700);
+    /* Button focus outline (design system default: black) follows the tenant's darker Primary 700. */
+    --mds-color-focus-outline: var(--primary-700);
+  }
+
   .dark {
     --background: var(--color-black);
     --foreground: var(--primary-50);
@@ -227,48 +278,79 @@ html {
 }
 
 @layer components {
-  /* rem, not px: the text size accessibility setting scales them with the root font size. */
-  .h1 {
-    @apply text-4xl font-semibold font-gothic leading-relaxed;
-  }
+  /* App text styles mapped to the Mentingo design system text tokens (sizes follow its breakpoints).
+     The design system H1 is a marketing hero size, so app headings use its H2, H4 and H5 styles.
+     The token sizes are rem, so the text size accessibility setting scales them. */
+  .h1,
   .h2 {
-    @apply text-[2rem] font-semibold font-gothic leading-relaxed;
+    font-family: var(--mds-text-h2-font);
+    font-size: var(--mds-text-h2-size);
+    font-weight: var(--mds-text-h2-weight);
+    line-height: var(--mds-text-h2-line);
+    letter-spacing: var(--mds-text-h2-tracking);
   }
-  .h3 {
-    @apply text-[1.8125rem] font-semibold font-gothic leading-relaxed;
-  }
+  .h3,
   .h4 {
-    @apply text-[1.625rem] font-semibold font-gothic leading-relaxed;
+    font-family: var(--mds-text-h4-font);
+    font-size: var(--mds-text-h4-size);
+    font-weight: var(--mds-text-h4-weight);
+    line-height: var(--mds-text-h4-line);
+    letter-spacing: var(--mds-text-h4-tracking);
   }
-  .h5 {
-    @apply text-[1.4375rem] font-semibold font-gothic leading-relaxed;
-  }
+  .h5,
   .h6 {
-    @apply text-xl font-semibold font-gothic leading-relaxed;
+    font-family: var(--mds-text-h5-font);
+    font-size: var(--mds-text-h5-size);
+    font-weight: var(--mds-text-h5-weight);
+    line-height: var(--mds-text-h5-line);
+    letter-spacing: var(--mds-text-h5-tracking);
   }
-  .body-lg {
-    @apply text-lg leading-relaxed;
+  /* Form field label: 14px, semibold. Defined before the body styles so a body-* class passed to
+     <Label> still overrides it. */
+  .field-label {
+    font-family: var(--mds-text-body-sm-font);
+    font-size: var(--mds-text-body-sm-size);
+    font-weight: 600;
+    line-height: var(--mds-text-body-sm-line);
+    letter-spacing: var(--mds-text-body-sm-tracking);
   }
-  .body-base {
-    @apply text-base leading-relaxed;
-  }
-  .body-sm {
-    @apply text-sm leading-relaxed;
-  }
-  .details {
-    @apply text-xs leading-relaxed;
-  }
+  .body-lg,
   .body-lg-md {
-    @apply text-lg leading-relaxed font-medium;
+    font-family: var(--mds-text-body-lg-font);
+    font-size: var(--mds-text-body-lg-size);
+    font-weight: var(--mds-text-body-weight-regular);
+    line-height: var(--mds-text-body-lg-line);
+    letter-spacing: var(--mds-text-body-lg-tracking);
   }
+  .body-base,
   .body-base-md {
-    @apply text-base leading-relaxed font-medium;
+    font-family: var(--mds-text-body-font);
+    font-size: var(--mds-text-body-size);
+    font-weight: var(--mds-text-body-weight-regular);
+    line-height: var(--mds-text-body-line);
+    letter-spacing: var(--mds-text-body-tracking);
   }
+  .body-sm,
   .body-sm-md {
-    @apply text-sm leading-relaxed font-medium;
+    font-family: var(--mds-text-body-sm-font);
+    font-size: var(--mds-text-body-sm-size);
+    font-weight: var(--mds-text-body-weight-regular);
+    line-height: var(--mds-text-body-sm-line);
+    letter-spacing: var(--mds-text-body-sm-tracking);
   }
+  /* The design system has no 12px text style; details keep 12px with the body font and line height. */
+  .details,
   .details-md {
-    @apply text-xs leading-relaxed font-medium;
+    font-family: var(--mds-text-body-sm-font);
+    font-size: 0.75rem;
+    font-weight: var(--mds-text-body-weight-regular);
+    line-height: var(--mds-text-body-sm-line);
+  }
+  .body-lg-md,
+  .body-base-md,
+  .body-sm-md,
+  .details-md {
+    font-weight: 500;
   }
   .subtle {
     @apply text-sm leading-5;
@@ -625,6 +707,9 @@ html[data-a11y-dyslexia-font] .font-gothic {
 html[data-a11y-dyslexia-font] {
   letter-spacing: 0.02em;
   word-spacing: 0.08em;
+  /* Design system text styles take their families from these tokens. */
+  --mds-font-display: "Lexend", sans-serif;
+  --mds-font-text: "Lexend", sans-serif;
 }
 
 /* Tight tracking (e.g. card titles) would undo the wider spacing. */

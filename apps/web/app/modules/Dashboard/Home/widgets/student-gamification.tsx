@@ -32,7 +32,7 @@ export function WidgetStudentGamification() {
         iconClassName={metadata.iconClassName}
         iconContainerClassName={metadata.iconContainerClassName}
       />
-      <DashboardWidgetContent className="flex min-h-0 flex-col gap-3 p-4">
+      <DashboardWidgetContent className="flex min-h-0 flex-col gap-3 px-4 pb-4">
         <DashboardWidgetQueryState
           isLoading={isLoading}
           isError={isError}

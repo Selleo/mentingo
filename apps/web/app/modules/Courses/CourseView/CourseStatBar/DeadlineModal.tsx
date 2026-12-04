@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
 import { Separator } from "~/components/ui/separator";
 import { Switch } from "~/components/ui/switch";
+import { cn } from "~/lib/utils";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { getDateLocale } from "~/utils/getDateLocale";
 
@@ -48,10 +49,10 @@ function DeadlineDatePicker({ deadline, onChange, placeholder }: DeadlineDatePic
       <PopoverTrigger asChild>
         <Button
           type="button"
-          variant="outline"
-          className="w-full justify-start gap-2 border-neutral-200 bg-white font-normal text-neutral-900 shadow-sm"
+          variant="field"
+          className={cn("w-full", { "text-mds-text-placeholder": !selectedDate })}
         >
-          <CalendarDays className="size-4 shrink-0 text-neutral-500" />
+          <CalendarDays className="size-4 shrink-0 text-mds-text-muted" aria-hidden="true" />
           <span className="truncate text-left">
             {selectedDate ? format(selectedDate, "PPP", { locale: calendarLocale }) : placeholder}
           </span>

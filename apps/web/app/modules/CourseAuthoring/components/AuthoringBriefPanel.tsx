@@ -470,7 +470,7 @@ export const AuthoringBriefPanel = ({
           </span>
           <button
             type="button"
-            className="rounded-md p-1 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700"
+            className="rounded-md p-1 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-700"
             aria-label={`${t("courseAuthoring.tools.removeAttachment")} ${attachment.name}`}
             onClick={() => removeAttachment(attachment.id)}
           >

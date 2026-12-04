@@ -22,7 +22,7 @@ These are subjects of public product guidance. Viewing a tutorial does not grant
 - Ask the existing assistant to search product help and return clickable tutorial or chapter references.
 - Preserve the current page while watching a tutorial in a dialog.
 - Show explicit empty, retry, language-fallback and keyword-fallback states.
-- Open help from the user dropdown on desktop and the navigation menu on mobile, with translated interface text in all seven supported languages.
+- Open help from the top bar help menu ("?") on desktop, which also links to provider information and the assistant, and from the navigation menu on mobile, with translated interface text in all seven supported languages.
 
 ## End-User Value
 

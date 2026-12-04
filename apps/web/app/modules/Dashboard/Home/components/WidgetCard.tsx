@@ -17,6 +17,8 @@ import {
   type DashboardWidgetIconComponent,
 } from "../types";
 
+import { useScrollFade } from "./useScrollFade";
+
 import type { ReactNode } from "react";
 
 type WidgetCardProps = {
@@ -59,7 +61,7 @@ export function DashboardWidgetCard({ children, className, testId }: WidgetCardP
     <article
       data-testid={testId}
       className={cn(
-        "flex h-full min-h-0 flex-col overflow-hidden rounded-lg bg-white drop-shadow-card",
+        "flex h-full min-h-0 flex-col overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface drop-shadow-card",
         className,
       )}
     >
@@ -76,12 +78,12 @@ export function DashboardWidgetIcon({
   return (
     <div
       className={cn(
-        "flex size-8 shrink-0 items-center justify-center text-primary-700",
+        "flex size-5 shrink-0 items-center justify-center text-mds-text-muted",
         iconContainerClassName,
       )}
     >
       <Icon
-        className={cn("size-[18px] text-primary-700", iconClassName)}
+        className={cn("size-5 text-mds-text-muted", iconClassName)}
         strokeWidth={1.8}
         aria-hidden="true"
       />
@@ -110,7 +112,7 @@ export function DashboardWidgetHeader({
     : undefined;
 
   return (
-    <header className="flex min-h-14 items-center gap-2 border-b border-neutral-100 px-4 py-2.5">
+    <header className="flex min-h-14 items-center gap-2 px-5 py-2.5">
       {showIcon && (
         <DashboardWidgetIcon
           icon={icon}
@@ -120,7 +122,7 @@ export function DashboardWidgetHeader({
       )}
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-2">
-          <h2 className="body-sm-md min-w-0 truncate text-neutral-950">{title}</h2>
+          <h2 className="body-base min-w-0 truncate font-bold text-mds-text">{title}</h2>
           {titleBadge}
           {dataScope && scopeLabel && scopeTooltip && (
             <TooltipProvider delayDuration={0}>
@@ -153,7 +155,7 @@ export function DashboardWidgetHeader({
                   <button
                     type="button"
                     aria-label={info}
-                    className="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-neutral-400 transition-colors hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-1"
+                    className="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-neutral-500 transition-colors hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-1"
                   >
                     <Info className="size-3.5" aria-hidden="true" />
                   </button>
@@ -180,9 +182,16 @@ export function DashboardWidgetHeader({
 }
 
 export function DashboardWidgetContent({ children, className }: DashboardWidgetCardProps) {
+  const scrollFade = useScrollFade();
+
   return (
     <div
-      className={cn("body-sm min-h-0 w-full flex-1 overflow-y-auto text-neutral-800", className)}
+      ref={scrollFade.ref}
+      className={cn(
+        "body-sm min-h-0 w-full flex-1 overflow-y-auto text-neutral-800",
+        scrollFade.className,
+        className,
+      )}
     >
       {children}
     </div>
@@ -193,7 +202,7 @@ export function DashboardWidgetFooter({ children, className }: DashboardWidgetFo
   return (
     <footer
       className={cn(
-        "details shrink-0 border-t border-neutral-100 px-5 py-3 text-neutral-800 md:px-6",
+        "details shrink-0 border-t border-mds-border px-5 py-3 text-mds-text-body",
         className,
       )}
     >

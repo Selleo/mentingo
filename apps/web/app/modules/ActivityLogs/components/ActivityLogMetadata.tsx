@@ -17,7 +17,7 @@ const removeOutermostObjectBraces = (formattedValue: string) =>
 
 const renderValue = (value: unknown) => {
   if (value === null || value === undefined) {
-    return <span className="text-neutral-400">-</span>;
+    return <span className="text-neutral-500">-</span>;
   }
 
   if (typeof value === "object") {

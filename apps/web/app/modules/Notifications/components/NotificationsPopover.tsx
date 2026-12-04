@@ -289,7 +289,7 @@ export function NotificationsPopover({
               <Link
                 to="/notifications"
                 prefetch="render"
-                className={buttonVariants({ variant: "outline", className: "h-10" })}
+                className={buttonVariants({ variant: "link", className: "h-auto p-0 body-sm-md" })}
                 data-testid={NOTIFICATIONS_HANDLES.CENTER_LINK}
               >
                 {t("notifications.actions.goToNotificationCenter")}

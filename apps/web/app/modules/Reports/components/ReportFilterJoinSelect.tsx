@@ -27,7 +27,7 @@ export function ReportFilterJoinSelect({
         <SelectTrigger
           aria-label={t("reports.filters.matching")}
           data-testid={REPORTS_HANDLES.MATCHING}
-          className="h-8 w-auto gap-1.5 px-2.5 font-medium text-primary-800"
+          className="h-8 w-auto gap-1.5 px-2.5 py-0 text-sm font-medium text-primary-800"
         >
           <SelectValue />
         </SelectTrigger>

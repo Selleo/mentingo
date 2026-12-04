@@ -741,7 +741,7 @@ export const ProposalQuizEditor = ({ payload, onChange }: PayloadEditorProps) =>
                             })
                           }
                         >
-                          <SelectTrigger className="h-8 w-40">
+                          <SelectTrigger className="h-8 px-3 py-0 text-sm w-40">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>

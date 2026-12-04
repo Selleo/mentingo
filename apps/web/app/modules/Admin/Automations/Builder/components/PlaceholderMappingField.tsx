@@ -92,7 +92,7 @@ export function PlaceholderMappingField({
               <TooltipTrigger asChild>
                 <button
                   type="button"
-                  className="shrink-0 rounded text-neutral-400 hover:text-neutral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="shrink-0 rounded text-neutral-500 hover:text-neutral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   aria-label={`${placeholder.label || placeholder.name} · {{${placeholder.name}}}`}
                 >
                   <Info className="size-3.5" aria-hidden="true" />
