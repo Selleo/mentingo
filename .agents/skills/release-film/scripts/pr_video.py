@@ -402,8 +402,11 @@ def main():
         )
     elif args.command == "plan":
         result = classify(args.run)
-        record = result["decision"] == "record"
-        outputs(record=str(record).lower(), skip_reason="" if record else " ".join(result["reason"].split()))
+        should_record = result["decision"] == "record"
+        outputs(
+            record=str(should_record).lower(),
+            skip_reason="" if should_record else " ".join(result["reason"].split()),
+        )
     else:
         result = record(args.run, args.repo_dir, args.bundle)
     print(json.dumps(result, ensure_ascii=False))

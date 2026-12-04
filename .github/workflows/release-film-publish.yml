@@ -113,6 +113,7 @@ jobs:
           TARGET: ${{ inputs.target }}
           REPLACE: ${{ inputs.replace }}
         run: |
+          set -o pipefail
           # for the tag's release the helper reads the films site's address itself (only a 404 means no site)
           args=(publish --dir "${RUNNER_TEMP}/release-film" --target "${TARGET}")
           if [ "${REPLACE}" = "true" ]; then args+=(--replace); fi
