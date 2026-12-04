@@ -81,4 +81,4 @@ Managers with configuration access can request a role profile, categories, compe
 
 Authors can search their private creator conversations from the drawer header and resume an unfinished draft. Opening a conversation restores its messages and editor. Once the draft contains changes, the creator offers a review before approval. Applied sessions open as read-only conversations. Access follows the current tenant, author and management permissions.
 
-When the creator needs a decision, the conversation reopens at the question and keeps any reply the author has started typing. Minimizing the drawer leaves a reminder until the author replies.
+A new AI reply opens the minimized conversation so the author can read it. Any follow-up already typed is preserved. If the creator asks a question, minimizing the drawer leaves a reminder until the author replies.

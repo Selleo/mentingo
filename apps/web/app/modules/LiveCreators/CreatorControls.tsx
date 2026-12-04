@@ -63,12 +63,12 @@ function SessionControls({
     : snapshot.items;
   const initialFiles = location.state?.sourceFocus === true;
   const lastTurn = snapshot.turns.at(-1);
-  const questionId =
-    lastTurn?.role === "assistant" && lastTurn.kind === "question" ? lastTurn.id : undefined;
-  const [lastQuestion, setLastQuestion] = useState(questionId);
+  const replyId = lastTurn?.role === "assistant" ? lastTurn.id : undefined;
+  const needsReply = Boolean(replyId && lastTurn?.kind === "question");
+  const [lastReplyId, setLastReplyId] = useState(replyId);
   const [open, setOpen] = useState(
     location.state?.resumeCreator === true ||
-      Boolean(questionId) ||
+      needsReply ||
       initialFiles ||
       (!snapshot.turns.length && snapshot.status !== "generating") ||
       snapshot.status === "failed",
@@ -90,9 +90,9 @@ function SessionControls({
   const [retryingStop, setRetryingStop] = useState(false);
   const [reviewBusy, setReviewBusy] = useState(false);
   const [lastStatus, setLastStatus] = useState(snapshot.status);
-  if (questionId !== lastQuestion) {
-    setLastQuestion(questionId);
-    if (questionId) {
+  if (replyId !== lastReplyId) {
+    setLastReplyId(replyId);
+    if (replyId && (!open || needsReply)) {
       setOpen(true);
       setReviewOpen(false);
     }
@@ -210,7 +210,7 @@ function SessionControls({
       ? creatorItemLabel(currentItem, t)
       : t("courseAuthoring.conversation.working");
   }
-  if (questionId && !working) status = t("liveCreator.replyNeeded");
+  if (needsReply && !working) status = t("liveCreator.replyNeeded");
   if (editFailed) status = t("liveCreator.draftSaveFailed");
   const onOpenChange = (opened: boolean) => {
     setOpen(opened);
