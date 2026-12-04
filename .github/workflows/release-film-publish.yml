@@ -28,6 +28,10 @@ on:
         type: boolean
         default: false
   workflow_call:
+    secrets:
+      PR_VIDEO_UPLOAD_TOKEN:
+        description: Token for attaching the recorded MP4 to GitHub release notes
+        required: true
     inputs:
       run_id:
         description: ID of the run whose film to publish (the caller's own run)
