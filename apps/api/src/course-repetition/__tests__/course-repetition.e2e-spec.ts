@@ -13,6 +13,7 @@ import {
 } from "@repo/shared";
 import { and, eq, sql } from "drizzle-orm";
 import request from "supertest";
+import { match } from "ts-pattern";
 
 import { AiRepository } from "src/ai/repositories/ai.repository";
 import { AiRuntimeService } from "src/ai/services/ai-runtime.service";
@@ -68,6 +69,8 @@ import { cookieFor } from "../../../test/helpers/test-helpers";
 import { courseLearningContext } from "../course-learning-context";
 import { activeLearningState, currentLearningState } from "../course-learning-state.sql";
 import { CourseRepetitionService } from "../course-repetition.service";
+
+import { LEARNER_COURSE_PROGRESS, REPEAT_ENDPOINT_CASES } from "./course-repetition.scenarios";
 
 import type { INestApplication } from "@nestjs/common";
 import type { DatabasePg } from "src/common";
@@ -887,6 +890,25 @@ describe("Course repetition (e2e)", () => {
       ).not.toBeNull();
     });
   });
+
+  it.each(REPEAT_ENDPOINT_CASES)(
+    "answers $expectedStatus to a repeat request from a learner who $learnerProgress",
+    async ({ learnerProgress, expectedStatus, expectedBody }) => {
+      const hasCompletedCourse = match(learnerProgress)
+        .with(LEARNER_COURSE_PROGRESS.COMPLETED, () => true)
+        .with(LEARNER_COURSE_PROGRESS.IN_PROGRESS, () => false)
+        .exhaustive();
+      const f = await fixture(true, hasCompletedCourse);
+
+      const response = await request(app.getHttpServer())
+        .post(`/api/course/${f.course.id}/repeat`)
+        .set("Cookie", await cookieFor(f.user, app))
+        .send({ currentStateId: f.current.id })
+        .expect(expectedStatus);
+
+      expect(response.body).toMatchObject(expectedBody);
+    },
+  );
 
   it("does not allow repeating another learner's state", async () => {
     const f = await fixture();
