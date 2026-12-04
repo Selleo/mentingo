@@ -230,6 +230,21 @@ class DispatchIdentity(unittest.TestCase):
 
 
 class Recorder(unittest.TestCase):
+    def test_record_command_invokes_recorder(self):
+        arguments = [
+            "pr_video.py", "record", "--run", "run-dir",
+            "--repo-dir", "trusted-repo", "--bundle", "bundle-dir",
+        ]
+        manifest = {"status": "recorded"}
+        with (
+            patch.object(sys, "argv", arguments),
+            patch.object(pr_video, "record", return_value=manifest) as recorder,
+            patch("builtins.print") as output,
+        ):
+            pr_video.main()
+        recorder.assert_called_once_with("run-dir", "trusted-repo", "bundle-dir")
+        output.assert_called_once_with(json.dumps(manifest, ensure_ascii=False))
+
     def test_pr_helper_is_copied_from_control_checkout_only(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

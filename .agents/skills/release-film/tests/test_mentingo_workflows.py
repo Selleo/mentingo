@@ -180,6 +180,23 @@ class Workflows(unittest.TestCase):
         self.assertIn('for candidate in ${candidates}; do', restore)
         self.assertNotIn('for candidate in $(', restore)
 
+    def test_publishing_stops_at_missing_upload_token(self):
+        step, = [step for step in self.publish['jobs']['publish']['steps']
+                 if step.get('name') == 'Publish the film']
+        with tempfile.TemporaryDirectory() as temp:
+            summary = Path(temp) / 'summary.md'
+            env = {**os.environ, 'RUNNER_TEMP': temp, 'GITHUB_STEP_SUMMARY': str(summary),
+                   'TARGET': 'draft', 'REPLACE': 'false'}
+            env.pop('PR_VIDEO_UPLOAD_TOKEN', None)
+            result = subprocess.run(
+                ['bash', '-e', '-c', step['run']], cwd=WORKFLOWS.parents[1],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('Missing PR_VIDEO_UPLOAD_TOKEN', result.stderr)
+            self.assertNotIn('JSONDecodeError', result.stderr)
+            self.assertFalse(summary.exists())
+
     def test_publishing_is_a_separate_job_without_the_token_that_never_records(self):
         chained = self.record['jobs']['publish']
         self.assertEqual(chained['uses'], './.github/workflows/release-film-publish.yml')
