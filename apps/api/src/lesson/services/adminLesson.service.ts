@@ -27,7 +27,12 @@ import { hasPermission } from "src/common/permissions/permission.utils";
 import { annotateVideoAutoplayAndBlockIndexesInContent } from "src/common/utils/annotateVideoAutoplayAndBlockIndexesInContent";
 import { CourseFeaturePolicyService } from "src/courses/authoring/course-feature-policy.service";
 import { MasterCourseService } from "src/courses/master-course/master-course.service";
-import { CreateLessonEvent, DeleteLessonEvent, UpdateLessonEvent } from "src/events";
+import {
+  CourseProgressRecountRequestedEvent,
+  CreateLessonEvent,
+  DeleteLessonEvent,
+  UpdateLessonEvent,
+} from "src/events";
 import { RESOURCE_CATEGORIES, RESOURCE_RELATIONSHIP_TYPES } from "src/file/file.constants";
 import { FileService } from "src/file/file.service";
 import { IMAGE_QUALITY } from "src/file/image-variants/image-variant.constants";
@@ -43,7 +48,6 @@ import { ENTITY_TYPE } from "src/localization/localization.types";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
 import { QuizAuthoringService } from "src/quiz/services/quiz-authoring.service";
 import { ResourceLibraryService } from "src/resource-library/resource-library.service";
-import { StudentLessonProgressService } from "src/studentLessonProgress/studentLessonProgress.service";
 
 import { AiJudgeConfigurationGraphService } from "../ai-judge-configuration/ai-judge-configuration-graph.service";
 import { AiMentorConfigurationGraphService } from "../ai-mentor-configuration/services/ai-mentor-configuration-graph.service";
@@ -89,7 +93,6 @@ export class AdminLessonService {
     private localizationService: LocalizationService,
     private readonly outboxPublisher: OutboxPublisher,
     private lessonService: LessonService,
-    private readonly studentLessonProgressService: StudentLessonProgressService,
     private readonly masterCourseService: MasterCourseService,
     private readonly courseFeaturePolicyService: CourseFeaturePolicyService,
     private readonly resourceLibraryService: ResourceLibraryService,
@@ -819,10 +822,11 @@ export class AdminLessonService {
       await this.adminLessonRepository.removeLesson(lessonId, trx);
       await this.adminLessonRepository.updateLessonDisplayOrderAfterRemove(lesson.chapterId, trx);
       await this.adminLessonRepository.updateLessonCountForChapter(lesson.chapterId, trx);
-      await this.studentLessonProgressService.recalculateProgressAfterLessonDeletion(
-        lesson.courseId,
-        lesson.chapterId,
-        currentUser,
+      await this.outboxPublisher.publish(
+        new CourseProgressRecountRequestedEvent({
+          courseId: lesson.courseId,
+          chapterId: lesson.chapterId,
+        }),
         trx,
       );
       await this.searchIndexService.deleteEntityDocuments({

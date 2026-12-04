@@ -1,160 +1,179 @@
 import { ForbiddenException } from "@nestjs/common";
-import { PERMISSIONS, SUPPORTED_LANGUAGES } from "@repo/shared";
+import { Test } from "@nestjs/testing";
+import { SUPPORTED_LANGUAGES } from "@repo/shared";
+import { drizzle } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
+import { match } from "ts-pattern";
 
+import { LocalizationService } from "src/localization/localization.service";
+import { OutboxPublisher } from "src/outbox/outbox.publisher";
+import { DB } from "src/storage/db/db.providers";
+import * as schema from "src/storage/schema";
+
+import { LessonProgressAccessRepository } from "./repositories/lesson-progress-access.repository";
+import { LessonProgressRepository } from "./repositories/lesson-progress.repository";
+import { CourseCompletionService } from "./services/course-completion.service";
+import { LessonProgressAccessService } from "./services/lesson-progress-access.service";
 import { StudentLessonProgressService } from "./studentLessonProgress.service";
+import {
+  ENROLLED_LESSON_ACCESS,
+  LEARNER,
+  LESSON_PLACEMENT,
+  PROGRESS_OPERATIONS,
+  PUBLIC_PREVIEW_LESSON_ACCESS,
+  REOPENED_LESSON_PROGRESS,
+  REOPEN_REQUEST,
+} from "./studentLessonProgress.service.scenarios";
+import { COURSE_PROGRESS_RECOUNT_REASONS } from "./studentLessonProgress.type";
 
-import type { DatabasePg } from "src/common";
-import type { ActorUserType } from "src/common/types/actor-user.type";
-import type { OutboxPublisher } from "src/outbox/outbox.publisher";
+const createUnconnectedDatabase = () => drizzle(postgres({ max: 0 }), { schema });
 
-describe("StudentLessonProgressService.markLessonAsIncomplete", () => {
-  const actor = { userId: "student" } as ActorUserType;
-  const params = {
-    id: "lesson",
-    studentId: "student",
-    actor: actor as never,
-    userPermissions: [],
+describe("StudentLessonProgressService", () => {
+  const openedTransaction = createUnconnectedDatabase();
+  const callerTransaction = createUnconnectedDatabase();
+  const db = { transaction: jest.fn() };
+  const lessonProgressAccessRepository = {
+    findLessonAccessDetails: jest.fn(),
+    hasStudentModeForLessonCourse: jest.fn(),
+    upsertCourseEnrollment: jest.fn(),
   };
+  const courseCompletionService = {
+    refreshChapterProgress: jest.fn(),
+    refreshCourseCompletion: jest.fn(),
+  };
+  const outboxPublisher = { publish: jest.fn() };
+  const mockDoubles = [
+    db,
+    lessonProgressAccessRepository,
+    courseCompletionService,
+    outboxPublisher,
+  ].flatMap((double) => Object.values(double));
 
-  function setup() {
-    const lesson = {
-      id: "lesson",
-      chapterId: "chapter",
-      chapterLessonCount: 1,
-      courseId: "course",
-    };
-    const selectQuery = {
-      from: jest.fn().mockReturnThis(),
-      leftJoin: jest.fn().mockReturnThis(),
-      where: jest.fn().mockResolvedValue([lesson]),
-    };
-    const updateQuery = {
-      set: jest.fn().mockReturnThis(),
-      where: jest.fn().mockReturnThis(),
-      returning: jest.fn().mockResolvedValue([{ id: "progress" }]),
-    };
-    const transaction = {
-      select: jest.fn().mockReturnValue(selectQuery),
-      update: jest.fn().mockReturnValue(updateQuery),
-    };
-    const db = {
-      select: jest.fn().mockReturnValue(selectQuery),
-      update: jest.fn().mockReturnValue(updateQuery),
-      transaction: jest.fn(async (callback: (trx: unknown) => Promise<unknown>) =>
-        callback(transaction),
-      ),
-    };
-    const outboxPublisher = { publish: jest.fn() };
-    const service = new StudentLessonProgressService(
-      db as unknown as DatabasePg,
-      {} as never,
-      {} as never,
-      outboxPublisher as unknown as OutboxPublisher,
-      {} as never,
-      {} as never,
+  let studentLessonProgressService: StudentLessonProgressService;
+  let lessonProgressRepository: LessonProgressRepository;
+
+  beforeEach(async () => {
+    mockDoubles.forEach((mock) => mock.mockReset());
+    db.transaction.mockImplementation((callback: (transaction: unknown) => unknown) =>
+      callback(openedTransaction),
     );
-    const methods = service as unknown as {
-      checkLessonAssignment: jest.Mock;
-      resolveLearningModeStatusByPermissions: jest.Mock;
-      ensureDraftCourseProgressAllowed: jest.Mock;
-      canUseLearnerProgressByPermissions: jest.Mock;
-      resolveActor: jest.Mock;
-      updateChapterProgress: jest.Mock;
-      checkCourseIsCompletedForUser: jest.Mock;
-    };
-    methods.checkLessonAssignment = jest.fn().mockResolvedValue([
-      {
-        courseStatus: "published",
-        isCourseAuthor: false,
-        isAssigned: true,
-        isFreemium: false,
-      },
-    ]);
-    methods.resolveLearningModeStatusByPermissions = jest.fn().mockResolvedValue(false);
-    methods.ensureDraftCourseProgressAllowed = jest.fn();
-    methods.canUseLearnerProgressByPermissions = jest.fn().mockReturnValue(true);
-    methods.resolveActor = jest.fn().mockResolvedValue(actor);
-    methods.updateChapterProgress = jest.fn();
-    methods.checkCourseIsCompletedForUser = jest.fn();
-    return { db, transaction, outboxPublisher, methods, service };
-  }
+    lessonProgressAccessRepository.findLessonAccessDetails.mockResolvedValue(
+      ENROLLED_LESSON_ACCESS,
+    );
+    lessonProgressAccessRepository.hasStudentModeForLessonCourse.mockResolvedValue(false);
 
-  it.each(["start", "complete", "reset"])(
-    "rejects preview %s requests before any progress or outbox writes",
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        StudentLessonProgressService,
+        LessonProgressAccessService,
+        LessonProgressRepository,
+        { provide: DB, useValue: db },
+        { provide: LessonProgressAccessRepository, useValue: lessonProgressAccessRepository },
+        { provide: CourseCompletionService, useValue: courseCompletionService },
+        { provide: LocalizationService, useValue: { getBaseLanguage: jest.fn() } },
+        { provide: OutboxPublisher, useValue: outboxPublisher },
+      ],
+    }).compile();
+
+    studentLessonProgressService = moduleRef.get(StudentLessonProgressService);
+    lessonProgressRepository = moduleRef.get(LessonProgressRepository);
+    jest.spyOn(lessonProgressRepository, "findLessonPlacement").mockResolvedValue(LESSON_PLACEMENT);
+    jest
+      .spyOn(lessonProgressRepository, "clearActiveLessonCompletion")
+      .mockResolvedValue([REOPENED_LESSON_PROGRESS]);
+  });
+
+  const spyOnProgressWrites = () => [
+    jest.spyOn(lessonProgressRepository, "clearActiveLessonCompletion"),
+    jest.spyOn(lessonProgressRepository, "resetActiveLessonProgress"),
+    jest.spyOn(lessonProgressRepository, "upsertLessonProgressAnswer"),
+    jest.spyOn(lessonProgressRepository, "insertLessonProgressIfMissing"),
+    jest.spyOn(lessonProgressRepository, "markActiveLessonProgressStarted"),
+    jest.spyOn(lessonProgressRepository, "completeActiveLessonProgress"),
+  ];
+
+  it.each(Object.values(PROGRESS_OPERATIONS))(
+    "rejects a public preview %s request before any progress or outbox write",
     async (operation) => {
-      const { db, transaction, outboxPublisher, methods, service } = setup();
-      methods.checkLessonAssignment.mockResolvedValue([
-        {
-          courseStatus: "published",
-          isCourseAuthor: false,
-          isAssigned: false,
-          isFreemium: true,
-          isPublicCoursePreview: true,
-        },
-      ]);
-      const userPermissions = [PERMISSIONS.LEARNING_PROGRESS_UPDATE];
-      let request: Promise<unknown>;
-      if (operation === "start") {
-        request = service.markLessonAsStarted("lesson", "student", userPermissions);
-      } else if (operation === "complete") {
-        request = service.markLessonAsCompleted({
-          ...params,
-          userPermissions,
-          language: SUPPORTED_LANGUAGES.EN,
-        });
-      } else {
-        request = service.markLessonAsIncomplete({ ...params, userPermissions });
-      }
-      await expect(request).rejects.toBeInstanceOf(ForbiddenException);
-      expect(db.update).not.toHaveBeenCalled();
-      expect(transaction.update).not.toHaveBeenCalled();
+      lessonProgressAccessRepository.findLessonAccessDetails.mockResolvedValue(
+        PUBLIC_PREVIEW_LESSON_ACCESS,
+      );
+      const progressWriteSpies = spyOnProgressWrites();
+
+      const progressRequest = match(operation)
+        .with(PROGRESS_OPERATIONS.START, () =>
+          studentLessonProgressService.markLessonAsStarted(
+            REOPEN_REQUEST.id,
+            REOPEN_REQUEST.studentId,
+            REOPEN_REQUEST.userPermissions,
+          ),
+        )
+        .with(PROGRESS_OPERATIONS.COMPLETE, () =>
+          studentLessonProgressService.markLessonAsCompleted({
+            ...REOPEN_REQUEST,
+            language: SUPPORTED_LANGUAGES.EN,
+          }),
+        )
+        .with(PROGRESS_OPERATIONS.REOPEN, () =>
+          studentLessonProgressService.markLessonAsIncomplete(REOPEN_REQUEST),
+        )
+        .exhaustive();
+
+      await expect(progressRequest).rejects.toBeInstanceOf(ForbiddenException);
+      progressWriteSpies.forEach((writeSpy) => expect(writeSpy).not.toHaveBeenCalled());
       expect(outboxPublisher.publish).not.toHaveBeenCalled();
     },
   );
 
-  it("rolls progress changes and durable invalidation into one transaction", async () => {
-    const { db, transaction, outboxPublisher, methods, service } = setup();
-    const failure = new Error("Outbox unavailable");
-    outboxPublisher.publish.mockRejectedValue(failure);
+  it("reopens a lesson inside one transaction that also holds the change event", async () => {
+    const outboxFailure = new Error("Outbox unavailable");
+    outboxPublisher.publish.mockRejectedValue(outboxFailure);
 
-    await expect(service.markLessonAsIncomplete(params)).rejects.toBe(failure);
+    await expect(studentLessonProgressService.markLessonAsIncomplete(REOPEN_REQUEST)).rejects.toBe(
+      outboxFailure,
+    );
 
     expect(db.transaction).toHaveBeenCalledTimes(1);
-    expect(methods.checkLessonAssignment).toHaveBeenCalledWith("lesson", "student", transaction);
-    expect(transaction.select).toHaveBeenCalledTimes(1);
-    expect(transaction.update).toHaveBeenCalledTimes(1);
-    expect(db.select).not.toHaveBeenCalled();
-    expect(db.update).not.toHaveBeenCalled();
-    expect(methods.updateChapterProgress).toHaveBeenCalledWith(
-      "course",
-      "chapter",
-      "student",
-      1,
-      false,
-      actor,
-      transaction,
+    expect(lessonProgressAccessRepository.findLessonAccessDetails).toHaveBeenCalledWith(
+      "lesson",
+      LEARNER.userId,
+      openedTransaction,
     );
-    expect(methods.checkCourseIsCompletedForUser).toHaveBeenCalledWith(
-      "course",
-      "student",
-      actor,
-      transaction,
+    expect(lessonProgressRepository.clearActiveLessonCompletion).toHaveBeenCalledWith(
+      { lessonId: "lesson", studentId: LEARNER.userId },
+      openedTransaction,
     );
+    expect(courseCompletionService.refreshChapterProgress).toHaveBeenCalledWith({
+      courseId: "course",
+      chapterId: "chapter",
+      studentId: LEARNER.userId,
+      lessonCount: 1,
+      actor: LEARNER,
+      dbInstance: openedTransaction,
+    });
+    expect(courseCompletionService.refreshCourseCompletion).toHaveBeenCalledWith({
+      courseId: "course",
+      studentId: LEARNER.userId,
+      actor: LEARNER,
+      recountReason: COURSE_PROGRESS_RECOUNT_REASONS.LESSON_REOPENED,
+      dbInstance: openedTransaction,
+      language: undefined,
+    });
     expect(outboxPublisher.publish).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: { userId: "student", lessonId: "lesson", courseId: "course", actor },
+        data: { userId: LEARNER.userId, lessonId: "lesson", courseId: "course", actor: LEARNER },
       }),
-      transaction,
+      openedTransaction,
     );
   });
 
-  it("uses an existing transaction without opening a nested one", async () => {
-    const { db, transaction, outboxPublisher, service } = setup();
-    outboxPublisher.publish.mockResolvedValue(undefined);
-
-    await service.markLessonAsIncomplete({ ...params, dbInstance: transaction as never });
+  it("reuses the caller's transaction instead of opening a nested one", async () => {
+    await studentLessonProgressService.markLessonAsIncomplete({
+      ...REOPEN_REQUEST,
+      dbInstance: callerTransaction,
+    });
 
     expect(db.transaction).not.toHaveBeenCalled();
-    expect(outboxPublisher.publish).toHaveBeenCalledWith(expect.anything(), transaction);
+    expect(outboxPublisher.publish).toHaveBeenCalledWith(expect.anything(), callerTransaction);
   });
 });

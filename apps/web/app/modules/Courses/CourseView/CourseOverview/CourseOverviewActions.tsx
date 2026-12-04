@@ -17,6 +17,7 @@ import { Button } from "~/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
 import { useIsRegistrationEnabled } from "~/hooks/useIsRegistrationEnabled";
 import { cn } from "~/lib/utils";
+import { isCourseAttemptCompleted } from "~/modules/Courses/utils/courseCompletion";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 
 import { COURSE_OVERVIEW_HANDLES } from "../../../../../e2e/data/courses/handles";
@@ -161,7 +162,7 @@ export default function CourseOverviewActions({
       );
     }
 
-    if (course.learningState?.current?.completedAt && !course.learningState.repetition) return null;
+    if (isCourseAttemptCompleted(course)) return null;
 
     return (
       <Button

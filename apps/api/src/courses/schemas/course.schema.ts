@@ -41,6 +41,8 @@ export const studentCourseSchema = Type.Object({
   repetitionCompletedChapterCount: Type.Optional(Type.Union([Type.Number(), Type.Null()])),
   ...courseSchema.properties,
   completedChapterCount: Type.Number(),
+  isCompleted: Type.Boolean(),
+  progressPercentage: Type.Number({ minimum: 0, maximum: 100 }),
   enrolled: Type.Optional(Type.Boolean()),
   dueDate: Type.Union([Type.String(), Type.Null()]),
   slug: Type.String(),

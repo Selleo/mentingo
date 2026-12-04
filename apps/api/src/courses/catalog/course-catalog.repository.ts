@@ -1,7 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import {
   COURSE_ENROLLMENT,
-  COURSE_LEARNING_STATE_KINDS,
   COURSE_STATUSES,
   PERMISSIONS,
   type SupportedLanguages,
@@ -37,7 +36,6 @@ import { LocalizationService } from "src/localization/localization.service";
 import { DB } from "src/storage/db/db.providers";
 import {
   categories,
-  courseLearningStates,
   courses,
   coursesSummaryStats,
   groupCourses,
@@ -48,7 +46,12 @@ import {
 import { COURSE_ENROLLMENT_SCOPES, CourseSortFields } from "../schemas/courseQuery";
 import { courseAuthorAvatarReferenceSql, courseAuthorNameSql } from "../utils/course-author-sql";
 import { localizedLearningOutcomesSql } from "../utils/course-learning-outcomes-sql";
-import { studentCourseProgressOrderSql } from "../utils/course-progress-sql";
+import {
+  repetitionFinishedChapterCountSql,
+  studentCourseCompletedSql,
+  studentCourseProgressOrderSql,
+  studentCourseProgressPercentageSql,
+} from "../utils/course-progress-sql";
 import {
   courseEnrolledParticipantCountSql,
   courseHasFreeChaptersSql,
@@ -195,6 +198,7 @@ export class CourseCatalogRepository {
         coursesSummaryStats.paidPurchasedCount,
         studentCourses.finishedChapterCount,
         studentCourses.completedAt,
+        studentCourses.status,
         courses.availableLocales,
         courses.baseLanguage,
         groupCourses.dueDate,
@@ -278,6 +282,8 @@ export class CourseCatalogRepository {
         courseChapterCount: courses.chapterCount,
         lessonCount: courseLessonCountSql(),
         completedChapterCount: sql<number>`0`,
+        isCompleted: sql<boolean>`FALSE`,
+        progressPercentage: sql<number>`0`,
         priceInCents: courses.priceInCents,
         currency: courses.currency,
         hasFreeChapters: courseHasFreeChaptersSql(),
@@ -403,6 +409,8 @@ export class CourseCatalogRepository {
         courseChapterCount: courses.chapterCount,
         lessonCount: courseLessonCountSql(),
         completedChapterCount: sql<number>`0`,
+        isCompleted: sql<boolean>`FALSE`,
+        progressPercentage: sql<number>`0`,
         hasFreeChapters: courseHasFreeChaptersSql(),
         dueDate: sql<
           string | null
@@ -511,6 +519,8 @@ export class CourseCatalogRepository {
         enrolledParticipantCount: sql<number>`COUNT(DISTINCT CASE WHEN ${enrolledUsers.id} IS NOT NULL THEN ${enrolledStudentCourses.studentId} END)::int`,
         courseChapterCount: courses.chapterCount,
         completedChapterCount: sql<number>`0`,
+        isCompleted: sql<boolean>`FALSE`,
+        progressPercentage: sql<number>`0`,
         priceInCents: courses.priceInCents,
         currency: courses.currency,
         hasFreeChapters: courseHasFreeChaptersSql(),
@@ -826,16 +836,9 @@ export class CourseCatalogRepository {
       courseChapterCount: courses.chapterCount,
       lessonCount: courseLessonCountSql(),
       completedChapterCount: sql<number>`COALESCE(${studentCourses.finishedChapterCount}, 0)`,
-      repetitionCompletedChapterCount: sql<number | null>`${this.db
-        .select({ finishedChapterCount: courseLearningStates.finishedChapterCount })
-        .from(courseLearningStates)
-        .where(
-          and(
-            eq(courseLearningStates.courseId, courses.id),
-            eq(courseLearningStates.studentId, studentCourses.studentId),
-            eq(courseLearningStates.kind, COURSE_LEARNING_STATE_KINDS.REPETITION),
-          ),
-        )}`,
+      isCompleted: studentCourseCompletedSql(),
+      progressPercentage: studentCourseProgressPercentageSql(),
+      repetitionCompletedChapterCount: repetitionFinishedChapterCountSql(),
       priceInCents: courses.priceInCents,
       currency: courses.currency,
       hasFreeChapter: courseHasFreeChaptersSql(),
