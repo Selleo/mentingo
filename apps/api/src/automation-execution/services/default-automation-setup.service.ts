@@ -222,7 +222,10 @@ export class DefaultAutomationSetupService {
       );
 
       const definition = buildBuiltInAutomationDefinition(builtin, customization);
-      const enabled = builtin.legacySettingKey ? switches[builtin.legacySettingKey] === true : true;
+
+      const enabled = builtin.legacySettingKey
+        ? switches[builtin.legacySettingKey] === true
+        : !builtin.isDisabledByDefault;
 
       await this.automationDefinitionStorageService.createDefaultAutomation(
         definition,

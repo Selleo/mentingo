@@ -163,6 +163,7 @@ export class AutomationRecipientResolverService {
         AUTOMATION_EVENT_KINDS.DISCUSSION_REPLY,
         AUTOMATION_EVENT_KINDS.TENANT_USER_CAPACITY,
         AUTOMATION_EVENT_KINDS.CONTENT_MARKETPLACE_COURSE_UPDATE,
+        AUTOMATION_EVENT_KINDS.NEW_PUBLIC_COURSE,
       ] as string[]
     ).includes(event.kind);
   }

@@ -906,4 +906,28 @@ export const AUTOMATION_EVENT_DEFINITIONS: Omit<AutomationEventDefinition, "prov
         },
       ],
     },
+    {
+      kind: AUTOMATION_EVENT_KINDS.NEW_PUBLIC_COURSE,
+      label: "New public course",
+      description:
+        "Sent once per course, the first time it is published to everyone. Unpublishing and publishing it again does not repeat it.",
+      recipientPolicy:
+        "Active learners who can browse public courses, except the person who published the course.",
+      fields: [
+        {
+          key: "course_name",
+          label: "Course name",
+          type: AUTOMATION_PLACEHOLDER_TYPES.STRING,
+          sampleValue: "Leadership essentials",
+          sensitivity: AUTOMATION_FIELD_SENSITIVITIES.ORDINARY,
+        },
+        {
+          key: "course_link",
+          label: "Course link",
+          type: AUTOMATION_PLACEHOLDER_TYPES.URL,
+          sampleValue: "https://example.com/course/leadership",
+          sensitivity: AUTOMATION_FIELD_SENSITIVITIES.ORDINARY,
+        },
+      ],
+    },
   ];

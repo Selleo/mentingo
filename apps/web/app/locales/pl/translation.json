@@ -8435,6 +8435,7 @@
       "discussionReply": "Nowe odpowiedzi w dyskusji",
       "tenantUserCapacity": "Alert o limicie użytkowników",
       "contentMarketplaceCourseUpdate": "Aktualizacja kursu z katalogu kursów",
+      "newPublicCourse": "Nowy publiczny kurs",
       "courseDueDatesAtRisk": "Zagrożone terminy kursów"
     },
     "canvas": {

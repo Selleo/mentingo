@@ -8618,6 +8618,7 @@
       "discussionReply": "Nuevas respuestas en una discusión",
       "tenantUserCapacity": "Alerta de capacidad de usuarios",
       "contentMarketplaceCourseUpdate": "Actualización de curso del marketplace",
+      "newPublicCourse": "Nuevo curso público",
       "courseDueDatesAtRisk": "Fechas límite de cursos en riesgo"
     },
     "canvas": {
