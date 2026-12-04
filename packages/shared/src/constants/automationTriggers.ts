@@ -1110,6 +1110,43 @@ export const AUTOMATION_TRIGGER_DEFINITIONS: AutomationTriggerDefinition[] = [
       ),
     ],
   },
+  {
+    type: AUTOMATION_EVENT_KINDS.NEW_PUBLIC_COURSE,
+    kind: AUTOMATION_NODE_KINDS.TRIGGER,
+    labelKey: "automationBuilder.blocks.newPublicCourse",
+    providedVariables: [
+      variable(
+        "userFirstName",
+        "automationBuilder.variables.userFirstName",
+        AUTOMATION_PLACEHOLDER_TYPES.STRING,
+        "userFirstName",
+      ),
+      variable(
+        "userLastName",
+        "automationBuilder.variables.userLastName",
+        AUTOMATION_PLACEHOLDER_TYPES.STRING,
+        "userLastName",
+      ),
+      variable(
+        "userEmail",
+        "automationBuilder.variables.userEmail",
+        AUTOMATION_PLACEHOLDER_TYPES.STRING,
+        "userEmail",
+      ),
+      variable(
+        "courseName",
+        "automationBuilder.variables.courseName",
+        AUTOMATION_PLACEHOLDER_TYPES.STRING,
+        "course_name",
+      ),
+      variable(
+        "courseUrl",
+        "automationBuilder.variables.courseUrl",
+        AUTOMATION_PLACEHOLDER_TYPES.URL,
+        "course_link",
+      ),
+    ],
+  },
 ];
 
 export const getAutomationTriggerDefinition = (type: AutomationEventKind) =>

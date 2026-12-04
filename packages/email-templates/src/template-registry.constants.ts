@@ -265,4 +265,13 @@ export const EMAIL_TEMPLATE_NAMES: Record<
     es: "Actualización de curso del marketplace",
     fr: "Mise à jour de cours du marketplace",
   },
+  NEW_PUBLIC_COURSE: {
+    en: "New public course",
+    pl: "Nowy publiczny kurs",
+    de: "Neuer öffentlicher Kurs",
+    lt: "Naujas viešas kursas",
+    cs: "Nový veřejný kurz",
+    es: "Nuevo curso público",
+    fr: "Nouveau cours public",
+  },
 };
