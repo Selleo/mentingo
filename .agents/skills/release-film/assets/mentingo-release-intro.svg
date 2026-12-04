@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".24" gradientUnits="objectBoundingBox"><stop stop-color="#fafcff"/><stop offset=".54" stop-color="#eef5ff"/><stop offset="1" stop-color="#b5d5ff"/></linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#3f58b6" stroke-opacity=".065"/></pattern>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="1080" fill="url(#grid)"/>
+  <use xlink:href="mentingo-tutorial-banner.svg#mentingo-spark" transform="translate(1240 268) scale(16) translate(-331.216 0)"/>
+  <use xlink:href="mentingo-tutorial-banner.svg#mentingo-wordmark" transform="translate(152 110) scale(.8)"/>
+  <rect x="152" y="376" width="84" height="8" rx="4" fill="#4796fd"/>
+</svg>

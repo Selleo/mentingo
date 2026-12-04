@@ -689,12 +689,17 @@ def make(run, story, sources, addon, jobs=8, out=None):
         notes[f'{index}. {chapter["title"]}'] = stats
     text = drawn_text(chapters).translate(render_demo.LOOKALIKES)
     pr_video = sources.get('mode') == 'pull-request'
-    if pr_video and sources['repo'] == 'Selleo/mentingo':
-        font = tutorial_font(addon, text, sources['repo'])
+    repo_slug = sources.get('repo')
+    if repo_slug == 'Selleo/mentingo':
+        font = tutorial_font(addon, text, repo_slug)
         family, warning = 'all-round-gothic', None
     else:
         font, family, warning = film_font(addon, text)
-    presentation = {'mode': 'pull-request', **mentingo_presentation(sources['repo'], font)} if pr_video else {}
+    presentation = mentingo_presentation(repo_slug, font)
+    if pr_video:
+        presentation['mode'] = 'pull-request'
+    elif presentation:
+        presentation['releaseTag'] = sources['tag']
     authored = out / 'film-plan' / 'authored.json'
     core.save(authored, {'font': font, 'chapters': chapters, 'language': language.texts(sources)['code'],
                          **presentation, **({'colors': colors} if colors else {})})

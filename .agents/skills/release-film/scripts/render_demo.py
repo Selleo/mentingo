@@ -154,14 +154,18 @@ def load_plan(path, enforce_duration=True, strict=True):
     path = Path(path).resolve()
     warnings = []
     data = json.loads(path.read_text())
-    fields(data, ['font', 'chapters', 'language', 'colors', 'mode', 'frameTheme', 'captionFont'], ['font', 'chapters'])
+    fields(data, ['font', 'chapters', 'language', 'colors', 'mode', 'frameTheme', 'captionFont', 'releaseTag'], ['font', 'chapters'])
     mode = data.get('mode', 'release')
     if mode not in ('release', *core.TUTORIAL_PRESENTATION_MODES):
         raise ValueError('Unknown film mode')
     colors = colors_of(data.get('colors'))
     theme = data.get('frameTheme')
-    if theme not in (None, 'mentingo') or theme and mode not in core.TUTORIAL_PRESENTATION_MODES:
-        raise ValueError('Mentingo frame theme is supported only for tutorial and pull-request films')
+    if theme not in (None, 'mentingo'):
+        raise ValueError('Unknown frame theme')
+    intro = mode == 'release' and theme == 'mentingo'
+    tag = data.get('releaseTag')
+    if intro and (not isinstance(tag, str) or not re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.]+)?', tag)):
+        raise ValueError('The Mentingo release intro needs a release tag')
     def asset(name):
         if not isinstance(name, str) or not name:
             raise ValueError('Input path must be a nonempty string')
@@ -197,6 +201,9 @@ def load_plan(path, enforce_duration=True, strict=True):
         offset = number(chapter.get('audio_offset', 2), 'audio_offset', 0, 2)
         start = cursor
         card = dict(kind='card', title=title, start=cursor, duration=2)
+        if intro and start == 0:
+            card['release_tag'] = tag
+            card['intro_language'] = data.get('language') or 'pl'
         segments.append(card)
         cursor += 2
         if not isinstance(chapter['clips'], list) or not chapter['clips']:
@@ -221,7 +228,7 @@ def load_plan(path, enforce_duration=True, strict=True):
             duration = round(duration * 30) / 30
             segment.update(start=cursor, duration=duration)
             segments.append(segment)
-            if (start == 0 or mode == 'pull-request') and 'opening' not in card:
+            if (start == 0 or mode == 'pull-request' or intro) and 'release_tag' not in card and 'opening' not in card:
                 # Hold the first demonstrated screen under the title, fully visible from frame zero.
                 info = next(stream for stream in input_probe(source)['streams'] if stream['codec_type'] == 'video')
                 card['source'] = source
@@ -571,7 +578,9 @@ def encode_segment(plan, segment, work, pointers, output):
     args = ['ffmpeg', '-v', 'error', '-nostdin', '-y', '-filter_complex_threads', '1']
     name = Path(output).stem
     colors = plan.get('colors') or COLORS
-    if segment['kind'] == 'card':
+    if 'release_tag' in segment:
+        inputs, visual = mentingo_frame.release_intro(segment, work / f'{name}-tag.txt')
+    elif segment['kind'] == 'card':
         inputs, visual = card_visual(segment, 0, length, work / f'{name}-card.txt', colors)
     elif segment['kind'] == 'image':
         inputs, visual = image_visual(segment, 0, length, colors)
@@ -587,7 +596,7 @@ def encode_segment(plan, segment, work, pointers, output):
         inputs, visual = footage_visual(segment, 0, length, pointers[scale], colors, focus_work)
     branded = plan.get('frame_theme') == 'mentingo'
     layer = 'v0'
-    if branded:
+    if branded and 'release_tag' not in segment:
         inputs, visual, layer = mentingo_frame.compose(inputs, visual, segment, plan['language'], work, name)
         if segment['kind'] == 'card':
             visual += f";[{layer}]{step_filter(work / f'{name}-title.txt', segment['title'], -1, length, colors, True)}[brandedtitle]"
@@ -713,7 +722,7 @@ def render(plan, out, jobs=2, cache=None, plan_fingerprint=None):
                   cached_segments=sum(1 for t in timeline if t['cached']), concat_seconds=round(concat_seconds, 3),
                   decode_seconds=round(decode_seconds, 3))
     write_captions(plan['captions'], out, plan['language'])
-    run(['ffmpeg', '-v', 'error', '-ss', min(3, plan['duration'] / 2), '-i', target, '-frames:v', '1', '-update', '1', out / 'poster.jpg'])
+    run(['ffmpeg', '-v', 'error', '-ss', 0 if 'release_tag' in plan['segments'][0] else min(3, plan['duration'] / 2), '-i', target, '-frames:v', '1', '-update', '1', out / 'poster.jpg'])
     card_starts = [t['start'] for t in timeline if t['kind'] == 'card']
     boundaries = card_starts + [sum(t['duration'] for t in timeline)]
     result['chapters'] = [dict(title=c['title'], prs=c['prs'], start=boundaries[i], duration=boundaries[i+1]-boundaries[i],
@@ -751,7 +760,7 @@ def prepare(path, out, enforce_duration=True, strict=True):
     started = time.monotonic()
     path, out = Path(path).resolve(), Path(out).resolve()
     data = json.loads(path.read_text())
-    fields(data, ['font', 'chapters', 'language', 'colors', 'mode', 'frameTheme', 'captionFont'], ['font', 'chapters'])
+    fields(data, ['font', 'chapters', 'language', 'colors', 'mode', 'frameTheme', 'captionFont', 'releaseTag'], ['font', 'chapters'])
     if not isinstance(data['chapters'], list) or not data['chapters']:
         raise ValueError('Expected authored chapters')
     result = dict(font=str((path.parent / data['font']).resolve()), chapters=[], language=data.get('language') or 'pl')
@@ -759,6 +768,8 @@ def prepare(path, out, enforce_duration=True, strict=True):
         result['captionFont'] = str((path.parent / data['captionFont']).resolve())
     if 'mode' in data:
         result['mode'] = data['mode']
+    if 'releaseTag' in data:
+        result['releaseTag'] = data['releaseTag']
     if 'frameTheme' in data:
         result['frameTheme'] = data['frameTheme']
     if data.get('colors') is not None:

@@ -105,6 +105,11 @@ best. Captions keep the written text. Every sentence of VoxCPM2's is made as
 loud as edge-tts's narrators (-19.5 LUFS), its peaks limited. A chapter whose
 sentences did not change keeps its voice.
 
+Mentingo releases open with a two-second cover showing the release tag. The poster uses
+frame zero, and subsequent footage uses the PR film frame and caption typography.
+Publication needs the environment's `PR_VIDEO_UPLOAD_TOKEN` to attach the native player.
+After a media upload failure, retry publication with the original recording run ID.
+
 ## Record a release
 
 1. `python3 $S/film.py start --repo Owner/name --tag TAG [--base BASE]`
@@ -338,11 +343,10 @@ release), its notes section is rewritten and the site shows the new film.
 Republication keeps one film section, reuses an inline attachment when the film checksum is unchanged,
 and preserves the remaining release notes. The inline player uses GitHub media attachments, the same upload
 endpoint as the official GitHub CLI. GitHub may refuse an upload because of token permissions or its media
-size limit (up to 100 MB, depending on the repository plan). Publication then reports a warning and keeps
-the poster linked to the Pages player, with Watch video / Download MP4 links only for this fallback;
-the MP4, captions and page ZIP remain release assets. An embedded player has no redundant links beneath it.
-The first two seconds hold the first demonstrated screen with its chapter title, fully visible from the first
-frame. Later chapters retain their title cards. Narration and chapter timings stay unchanged.
+size limit (up to 100 MB, depending on the repository plan). Publication stops on an upload error before removing or replacing release film assets.
+The existing recording artifact can be published again after the credential is approved.
+Mentingo's first two seconds hold its release cover, which also supplies the poster. Later chapters
+show the PR-style branded viewport. Narration and chapter timings stay unchanged.
 Captions are selectable in the Pages player; the inline GitHub player uses GitHub's own controls.
 There is no monthly schedule; each stable release starts its own film once the
 workflows are deployed to the default branch and the release tag. Existing
