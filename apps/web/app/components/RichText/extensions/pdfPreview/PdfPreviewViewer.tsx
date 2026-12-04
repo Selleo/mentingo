@@ -6,8 +6,14 @@ import { useTranslation } from "react-i18next";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 
-import { PDF_VIEWER_ACTION, PDF_WORKER_CACHE_VERSION } from "./constants";
+import {
+  PDF_DOCUMENT_OPTIONS,
+  PDF_MAX_DEVICE_PIXEL_RATIO,
+  PDF_VIEWER_ACTION,
+  PDF_WORKER_CACHE_VERSION,
+} from "./constants";
 import { initialPdfViewerState, pdfViewerReducer } from "./reducer";
+import { getStableViewerWidth } from "./utils";
 
 import type { PdfPreviewViewerProps, ReactPdfModule } from "./types";
 
@@ -61,7 +67,8 @@ export const PdfPreviewViewer = ({ src, loadingMessage, errorMessage }: PdfPrevi
 
     const element = viewerContainerRef.current;
     const updateWidth = () => {
-      setViewerWidth(Math.floor(element.clientWidth));
+      const measuredWidth = Math.floor(element.clientWidth);
+      setViewerWidth((previousWidth) => getStableViewerWidth(previousWidth, measuredWidth));
     };
 
     updateWidth();
@@ -198,6 +205,7 @@ export const PdfPreviewViewer = ({ src, loadingMessage, errorMessage }: PdfPrevi
         )
       : undefined;
   const pageWidth = isFullscreen ? fullscreenPageWidth : (viewerWidth ?? undefined);
+  const pageDevicePixelRatio = Math.min(window.devicePixelRatio || 1, PDF_MAX_DEVICE_PIXEL_RATIO);
 
   const updateAspectRatioFromCanvas = () => {
     const canvas = fullscreenStageRef.current?.querySelector("canvas");
@@ -242,6 +250,7 @@ export const PdfPreviewViewer = ({ src, loadingMessage, errorMessage }: PdfPrevi
         <Document
           className={cn("w-full", isFullscreen ? "flex min-h-0 flex-1 flex-col" : "")}
           file={src}
+          options={PDF_DOCUMENT_OPTIONS}
           onLoadSuccess={({ numPages }: { numPages: number }) => {
             dispatch({ type: PDF_VIEWER_ACTION.DOCUMENT_LOADED, pageCount: numPages });
           }}
@@ -275,6 +284,7 @@ export const PdfPreviewViewer = ({ src, loadingMessage, errorMessage }: PdfPrevi
             <Page
               pageNumber={visiblePage}
               width={pageWidth}
+              devicePixelRatio={pageDevicePixelRatio}
               className={cn(
                 isFullscreen ? "[&>canvas]:block" : "[&>canvas]:!h-auto [&>canvas]:!w-full",
               )}
@@ -290,6 +300,7 @@ export const PdfPreviewViewer = ({ src, loadingMessage, errorMessage }: PdfPrevi
                 <Page
                   pageNumber={currentPage}
                   width={pageWidth}
+                  devicePixelRatio={pageDevicePixelRatio}
                   className={cn(
                     isFullscreen ? "[&>canvas]:block" : "[&>canvas]:!h-auto [&>canvas]:!w-full",
                   )}
