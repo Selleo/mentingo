@@ -195,7 +195,7 @@ const ModernCourseCarousel = ({
     <section
       ref={rowRef}
       id={anchorId}
-      className="group/row flex scroll-mt-mds-24 flex-col gap-y-mds-12"
+      className="group/row flex scroll-mt-[calc(var(--top-bar-height)+var(--mds-space-24))] flex-col gap-y-mds-12"
     >
       <div className="flex flex-wrap items-center gap-x-6 gap-y-1 px-4 md:px-8">
         <div className="flex flex-col gap-y-0.5">

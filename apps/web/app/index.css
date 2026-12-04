@@ -28,6 +28,9 @@ body {
   --mobile-tab-bar-space: calc(
     var(--mds-space-64) + var(--mds-space-8) + var(--mds-space-16) + env(safe-area-inset-bottom)
   );
+  /* The sticky top bar (components/TopBar): the design system has no token for its height.
+     Scroll anchors add it to their scroll margin so they do not land under the bar. */
+  --top-bar-height: 52px;
 }
 
 @media (max-width: 767px) {

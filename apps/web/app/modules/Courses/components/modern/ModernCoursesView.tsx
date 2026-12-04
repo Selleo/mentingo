@@ -202,7 +202,7 @@ const CategoryCoursesRow = ({
       <div
         id={anchorId}
         ref={rowRef as Ref<HTMLDivElement>}
-        className="-mt-mds-48 h-0 scroll-mt-mds-24"
+        className="-mt-mds-48 h-0 scroll-mt-[calc(var(--top-bar-height)+var(--mds-space-24))]"
       />
     );
   }
@@ -582,7 +582,14 @@ const ModernCoursesView = () => {
           />
         )}
 
-        <div className="relative z-30 flex flex-col gap-y-mds-48 py-6 pb-12 md:py-8 md:pb-8">
+        {/* While searching, few or no matching rows would make the page shorter than its scroll
+            position; the browser would then pull the page up. At least a screen of height keeps
+            the search field where it was. */}
+        <div
+          className={cn("relative z-30 flex flex-col gap-y-mds-48 py-6 pb-12 md:py-8 md:pb-8", {
+            "min-h-screen": isSearching,
+          })}
+        >
           {match({
             hasCourses: unfinishedStudentCourses.length > 0,
             isLoading: isStudentCoursesLoading || isWaitingForUnfinishedCourses,
