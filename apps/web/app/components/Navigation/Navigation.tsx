@@ -223,7 +223,7 @@ export function Navigation({ menuItems }: DashboardNavigationProps) {
               ))}
           </div>
 
-          <div className="mt-mds-12 shrink-0 2xl:mt-0">
+          <div className="mt-mds-4 shrink-0 2xl:mt-0">
             <NavigationFooter
               setIsMobileNavOpen={setIsMobileNavOpen}
               hasConfigurationIssues={hasConfigurationIssues}
