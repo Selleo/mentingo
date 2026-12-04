@@ -24,6 +24,7 @@ import {
   CHAPTER_PROGRESS_STATUSES,
   getLessonTypeTranslationKey,
 } from "~/modules/Courses/CourseView/lessonTypes";
+import { isCourseAttemptCompleted } from "~/modules/Courses/utils/courseCompletion";
 
 import { LEARNING_HANDLES } from "../../../../e2e/data/learning/handles";
 import { getChaptersWithAccess } from "../utils";
@@ -91,7 +92,7 @@ export const LessonSidebar = ({ course, lessonId }: LessonSidebarProps) => {
               label={t("studentLessonView.sideSection.other.courseProgress")}
               completedLessonCount={course.completedChapterCount ?? 0}
               courseLessonCount={course.courseChapterCount ?? 0}
-              isCompleted={course.completedChapterCount === course.courseChapterCount}
+              isCompleted={isCourseAttemptCompleted(course)}
               redactProgress={isPreviewMode}
             />
           </div>

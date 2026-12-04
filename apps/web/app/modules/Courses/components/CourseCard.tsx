@@ -28,6 +28,7 @@ const CourseCard = ({
   authorAvatarUrl,
   category,
   completedChapterCount,
+  isCompleted,
   repetitionCompletedChapterCount,
   courseChapterCount,
   currency,
@@ -95,6 +96,7 @@ const CourseCard = ({
               label={t("studentLessonView.sideSection.other.courseProgress")}
               courseLessonCount={courseChapterCount}
               completedLessonCount={completedChapterCount}
+              isCompleted={isCompleted}
             />
           )}
           {enrolled && repetitionCompletedChapterCount != null && (

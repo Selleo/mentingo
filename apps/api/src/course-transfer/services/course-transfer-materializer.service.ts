@@ -32,6 +32,7 @@ import {
 } from "src/course-transfer/utils/course-transfer-graph.utils";
 import { CourseDurationService } from "src/courses/duration/course-duration.service";
 import { mergeResourceMetadataPreservingDuration } from "src/courses/master-course/master-course-resource.utils";
+import { CourseProgressRecountRequestedEvent } from "src/events";
 import { RESOURCE_RELATIONSHIP_TYPES } from "src/file/file.constants";
 import { getBunnyVideoId } from "src/file/video-metadata.utils";
 import { LEARNING_PATH_ERRORS } from "src/learning-path/constants/learning-path.errors";
@@ -318,12 +319,26 @@ export class CourseTransferMaterializerService {
       blankMap,
     });
 
-    await this.cleanupMissingMirroredEntities(entityMapScope, sourceSnapshot, transaction);
+    const { removedChapterCount } = await this.cleanupMissingMirroredEntities(
+      entityMapScope,
+      sourceSnapshot,
+      transaction,
+    );
 
     await this.courseTransferGraphRepository.updateTargetCourseChapterCount(
       resolvedTargetCourseId,
       sourceSnapshot.chapters.length,
     );
+
+    if (removedChapterCount > 0) {
+      await this.outboxPublisher.publish(
+        new CourseProgressRecountRequestedEvent({
+          courseId: resolvedTargetCourseId,
+          chapterId: null,
+        }),
+        transaction,
+      );
+    }
 
     await this.courseDurationService.refreshCourseDurationEstimates(
       resolvedTargetCourseId,
@@ -2303,7 +2318,7 @@ export class CourseTransferMaterializerService {
     sourceSnapshot: SourceSnapshot,
     transaction: DatabasePg,
   ) {
-    await this.cleanupMissingMappings(
+    const removedChapterCount = await this.cleanupMissingMappings(
       entityMapScope,
       MASTER_COURSE_ENTITY_TYPES.CHAPTER,
       sourceSnapshot.chapters.map((item) => item.id),
@@ -2331,6 +2346,8 @@ export class CourseTransferMaterializerService {
       assessmentQuestionChoiceOptions,
       transaction,
     );
+
+    return { removedChapterCount };
   }
 
   private async cleanupMissingMappings(
@@ -2351,7 +2368,7 @@ export class CourseTransferMaterializerService {
     );
 
     const toDelete = mappings.filter((mapping) => !sourceIds.includes(mapping.sourceEntityId));
-    if (!toDelete.length) return;
+    if (!toDelete.length) return 0;
 
     const targetIds = toDelete.map((item) => item.targetEntityId);
     if (targetTable === lessons) {
@@ -2363,6 +2380,8 @@ export class CourseTransferMaterializerService {
       toDelete.map((item) => item.id),
       transaction,
     );
+
+    return toDelete.length;
   }
 
   private async resolveOrCreateMappedTargetId(

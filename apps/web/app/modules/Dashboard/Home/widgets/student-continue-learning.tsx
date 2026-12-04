@@ -61,10 +61,7 @@ export function WidgetStudentContinueLearning({
         ) : (
           <div className={isCompact ? "space-y-2" : "space-y-3"}>
             {courses.map((course) => {
-              const progress =
-                course.courseChapterCount > 0
-                  ? Math.round((course.completedChapterCount / course.courseChapterCount) * 100)
-                  : 0;
+              const progress = course.progressPercentage;
               const destination = course.lesson
                 ? `/course/${course.slug}/lesson/${course.lesson.id}`
                 : `/course/${course.slug}`;
