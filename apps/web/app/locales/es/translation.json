@@ -4313,7 +4313,10 @@
         "averageLearningTime": "Tiempo promedio de aprendizaje",
         "averageLearningTimeTooltip": "Tiempo medio dedicado por todos los usuarios a este curso.",
         "activeStudents": "Estudiantes activos",
-        "activeStudentsTooltip": "Número de estudiantes que han participado en el curso."
+        "activeStudentsTooltip": "Número de estudiantes que han participado en el curso.",
+        "enrolledCountCaption": "personas en el curso",
+        "completionRateCaption": "{{completed}} de {{total}} personas",
+        "perPersonCaption": "promedio por persona"
       },
       "empty": {
         "noUsers": "Sin usuarios",
@@ -6860,10 +6863,6 @@
       "titlePlaceholder": "Introduce el título del curso...",
       "editMedia": "Editar contenido multimedia",
       "continueLearning": "Continuar aprendiendo",
-      "courseDetails": "Detalles del curso",
-      "closeDetails": "Cerrar los detalles del curso",
-      "aboutCourse": "Acerca de este curso",
-      "description": "Descripción",
       "descriptionPlaceholder": "Introduce la descripción del curso...",
       "whatYouWillMaster": "Lo que aprenderás",
       "noLearningOutcomes": "Aún no se han añadido resultados de aprendizaje.",
@@ -6978,7 +6977,14 @@
         "quiz": "Cuestionario",
         "aiMentor": "Mentor de IA",
         "lesson": "Lección"
-      }
+      },
+      "about": "Sobre el curso"
+    },
+    "about": {
+      "descriptionTitle": "Descripción del curso",
+      "learningOutcomesTitle": "Resultados de aprendizaje",
+      "empty": "Este curso aún no tiene descripción ni resultados de aprendizaje.",
+      "editDescription": "Editar la descripción del curso"
     }
   },
   "courseAuthoring": {

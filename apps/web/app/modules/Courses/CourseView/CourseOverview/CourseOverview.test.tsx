@@ -140,25 +140,6 @@ vi.mock("./CourseCategoryEditor", () => ({
     ),
 }));
 
-vi.mock("./CourseDescriptionModal", () => ({
-  default: ({
-    onChangeDescription,
-    onSaveDescription,
-  }: {
-    onChangeDescription: (description: string) => void;
-    onSaveDescription: () => Promise<void>;
-  }) => (
-    <div>
-      <button type="button" onClick={() => onChangeDescription("Updated description")}>
-        Change description
-      </button>
-      <button type="button" onClick={() => void onSaveDescription()}>
-        Save description
-      </button>
-    </div>
-  ),
-}));
-
 vi.mock("./CourseHeroImage", () => ({
   default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
@@ -213,11 +194,7 @@ vi.mock("./CourseMediaModal", () => ({
 }));
 
 vi.mock("./CourseOverviewActions", () => ({
-  default: ({ onOpenDetails }: { onOpenDetails: () => void }) => (
-    <button type="button" onClick={onOpenDetails}>
-      Open details
-    </button>
-  ),
+  default: () => <div>Course actions</div>,
 }));
 
 vi.mock("./CourseSettingsDrawer", () => ({
@@ -244,10 +221,6 @@ vi.mock("./CourseTitleEditor", () => ({
         </button>
       </div>
     ),
-}));
-
-vi.mock("./CourseWhatYouWillLearn", () => ({
-  default: () => <div>Learning outcomes</div>,
 }));
 
 describe("CourseOverview", () => {
@@ -370,9 +343,6 @@ describe("CourseOverview", () => {
     await user.click(screen.getByRole("button", { name: "Change title" }));
     await user.click(screen.getByRole("button", { name: "Save title" }));
     await user.click(screen.getByRole("button", { name: "Change category" }));
-    await user.click(screen.getByRole("button", { name: "Open details" }));
-    await user.click(screen.getByRole("button", { name: "Change description" }));
-    await user.click(screen.getByRole("button", { name: "Save description" }));
 
     await waitFor(() => {
       expect(mocks.updateCourse).toHaveBeenCalledWith({
@@ -394,14 +364,6 @@ describe("CourseOverview", () => {
           idOrSlug: "course-slug",
           language: "en",
         },
-      });
-      expect(mocks.updateCourse).toHaveBeenCalledWith({
-        courseId: "course-1",
-        data: {
-          description: "Updated description",
-          language: "en",
-        },
-        courseOverviewCache: { idOrSlug: "course-slug", language: "en" },
       });
     });
   });

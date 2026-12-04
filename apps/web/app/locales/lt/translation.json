@@ -4370,7 +4370,10 @@
         "averageLearningTime": "Vidutinis mokymosi laikas",
         "averageLearningTimeTooltip": "Vidutinis laikas, kurį visi naudotojai praleidžia šiame kurse.",
         "activeStudents": "Aktyvūs mokiniai",
-        "activeStudentsTooltip": "Studentų, kurie įsitraukė į kursą, skaičius."
+        "activeStudentsTooltip": "Studentų, kurie įsitraukė į kursą, skaičius.",
+        "enrolledCountCaption": "žmonės kurse",
+        "completionRateCaption": "{{completed}} iš {{total}} žmonių",
+        "perPersonCaption": "vidutiniškai vienam žmogui"
       },
       "empty": {
         "noUsers": "Nėra vartotojų",
@@ -6929,10 +6932,6 @@
       "titlePlaceholder": "Įveskite kurso pavadinimą...",
       "editMedia": "Redaguoti mediją",
       "continueLearning": "Tęsti mokymąsi",
-      "courseDetails": "Kurso informacija",
-      "closeDetails": "Uždaryti kurso informaciją",
-      "aboutCourse": "Apie šį kursą",
-      "description": "Aprašymas",
       "descriptionPlaceholder": "Įveskite kurso aprašymą...",
       "whatYouWillMaster": "Ko išmoksite",
       "noLearningOutcomes": "Mokymosi rezultatai dar nepridėti.",
@@ -7051,7 +7050,14 @@
         "quiz": "Testas",
         "aiMentor": "DI mentorius",
         "lesson": "Pamoka"
-      }
+      },
+      "about": "Apie kursą"
+    },
+    "about": {
+      "descriptionTitle": "Kurso aprašymas",
+      "learningOutcomesTitle": "Mokymosi rezultatai",
+      "empty": "Šis kursas dar neturi aprašymo ar mokymosi rezultatų.",
+      "editDescription": "Redaguoti kurso aprašymą"
     }
   },
   "courseAuthoring": {

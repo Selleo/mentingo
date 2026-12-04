@@ -235,6 +235,20 @@ export function CourseStatBar({ language, layout = "row" }: CourseHeroProps) {
     [course.updatedAt, i18n.language],
   );
 
+  const courseLanguagesLabel = useMemo(() => {
+    const otherLocales = (course.availableLocales ?? []).filter(
+      (locale) => locale !== course.baseLanguage,
+    );
+    const courseLanguages = course.baseLanguage
+      ? [course.baseLanguage, ...otherLocales]
+      : otherLocales;
+    const shownLanguages = courseLanguages.length ? courseLanguages : [language];
+
+    return shownLanguages
+      .map((courseLanguage) => t(`common.languages.${courseLanguage}`))
+      .join(", ");
+  }, [course.availableLocales, course.baseLanguage, language, t]);
+
   const timeLeftSeconds = useMemo(
     () => sumRemainingChapterDisplayDurations(course.chapters, CHAPTER_PROGRESS_STATUSES.COMPLETED),
     [course.chapters],
@@ -288,7 +302,7 @@ export function CourseStatBar({ language, layout = "row" }: CourseHeroProps) {
           <CourseDetailsRow
             Icon={Globe}
             label={t("modernCourseView.stats.language")}
-            value={t(`common.languages.${language}`)}
+            value={courseLanguagesLabel}
           />
 
           {course.enrolledParticipantCount !== undefined && (

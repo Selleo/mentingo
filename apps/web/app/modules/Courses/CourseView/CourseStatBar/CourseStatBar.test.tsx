@@ -34,6 +34,8 @@ const mocks = vi.hoisted(() => ({
     enrolledParticipantCount: undefined as number | undefined,
     isAdminExperience: true,
     updatedAt: undefined as string | undefined,
+    baseLanguage: undefined as string | undefined,
+    availableLocales: undefined as string[] | undefined,
   },
   toggleLearningMode: vi.fn(),
   transferCourseOwnership: vi.fn(),
@@ -114,6 +116,8 @@ vi.mock("../../context/CourseAccessProvider", () => ({
       showAuthorSection: true,
       title: "Course title",
       updatedAt: mocks.courseAccessState.updatedAt,
+      baseLanguage: mocks.courseAccessState.baseLanguage,
+      availableLocales: mocks.courseAccessState.availableLocales,
     },
     canEditCourse: mocks.courseAccessState.canEditCourse,
     isAdminExperience: mocks.courseAccessState.isAdminExperience,
@@ -157,6 +161,8 @@ describe("CourseStatBar", () => {
     mocks.courseAccessState.isAdminExperience = true;
     mocks.courseAccessState.enrolledParticipantCount = undefined;
     mocks.courseAccessState.updatedAt = undefined;
+    mocks.courseAccessState.baseLanguage = undefined;
+    mocks.courseAccessState.availableLocales = undefined;
   });
 
   it("loads all other published courses by the author", () => {
@@ -264,6 +270,15 @@ describe("CourseStatBar", () => {
     expect(screen.getByText("28")).toBeInTheDocument();
     expect(screen.getByText("Updated")).toBeInTheDocument();
     expect(screen.getByText("September 2026")).toBeInTheDocument();
+  });
+
+  it("lists every language the course is available in, starting with its base language", () => {
+    mocks.courseAccessState.baseLanguage = "en";
+    mocks.courseAccessState.availableLocales = ["pl", "en", "de"];
+
+    renderWith().render(<CourseStatBar language="pl" />);
+
+    expect(screen.getByText("English, Polish, German")).toBeInTheDocument();
   });
 
   it("leaves out participants and last update when the course does not send them", () => {

@@ -1,6 +1,6 @@
 import { Link, useLocation, useParams } from "@remix-run/react";
 import { PERMISSIONS, COURSE_STATUSES } from "@repo/shared";
-import { GraduationCap, Info, Play } from "lucide-react";
+import { GraduationCap, Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { useEnrollCourse } from "~/api/mutations";
@@ -32,7 +32,6 @@ type CourseOverviewActionsProps = {
   isTogglingLearningMode: boolean;
   onContinueLearning: () => void;
   onEnrollmentCompleted: () => void;
-  onOpenDetails: () => void;
   onToggleLearningMode: () => void;
 };
 
@@ -40,7 +39,6 @@ export default function CourseOverviewActions({
   isTogglingLearningMode,
   onContinueLearning,
   onEnrollmentCompleted,
-  onOpenDetails,
   onToggleLearningMode,
 }: CourseOverviewActionsProps) {
   const { t } = useTranslation();
@@ -188,20 +186,6 @@ export default function CourseOverviewActions({
       {isEffectiveStudentExperience && !course.learningState?.repetition && (
         <CourseRepetition course={course} />
       )}
-
-      <Button
-        data-testid={COURSE_OVERVIEW_HANDLES.DETAILS_BUTTON}
-        variant="outline-inverse"
-        size="lg"
-        onClick={onOpenDetails}
-        className={cn("flex items-center gap-2 transition", ACTION_BUTTON_CLASS_NAME)}
-      >
-        <Info className="size-4 shrink-0" />
-
-        <span className={ACTION_LABEL_CLASS_NAME}>
-          {t("modernCourseView.overview.courseDetails")}
-        </span>
-      </Button>
     </div>
   );
 }

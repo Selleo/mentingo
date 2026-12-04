@@ -44,14 +44,12 @@ import {
 } from "../../../../../e2e/data/courses/handles";
 
 import CourseCategoryEditor from "./CourseCategoryEditor";
-import CourseDescriptionModal from "./CourseDescriptionModal";
 import CourseHeroImage from "./CourseHeroImage";
 import CourseMediaModal from "./CourseMediaModal";
 import { courseOverviewFormSchema, type CourseOverviewFormValues } from "./CourseOverview.schema";
 import CourseOverviewActions from "./CourseOverviewActions";
 import CourseSettingsDrawer from "./CourseSettingsDrawer";
 import CourseTitleEditor from "./CourseTitleEditor";
-import CourseWhatYouWillLearn from "./CourseWhatYouWillLearn";
 
 import type { SupportedLanguages } from "@repo/shared";
 
@@ -111,20 +109,18 @@ export default function CourseOverview({
   const [isEditingCategory, setIsEditingCategory] = useState(false);
   const [isMediaModalOpen, setIsMediaModalOpen] = useState(false);
   const [showSettingsDrawer, setShowSettingsDrawer] = useState(false);
-  const [showDescriptionModal, setShowDescriptionModal] = useState(false);
 
   const { handleSubmit, reset, setValue, watch } = useForm<CourseOverviewFormValues>({
     resolver: zodResolver(courseOverviewFormSchema),
     defaultValues: {
       categoryId: course.categoryId ?? "",
-      description: course.description,
       heroImagePosition: savedImagePosition,
       imageFile: null,
       title: course.title,
       trailerFile: null,
     },
   });
-  const { categoryId, description, heroImagePosition, imageFile, title, trailerFile } = watch();
+  const { categoryId, heroImagePosition, imageFile, title, trailerFile } = watch();
 
   const selectedImagePreviewUrl = useObjectUrl(imageFile);
   const imagePreviewUrl = selectedImagePreviewUrl ?? heroImageUrl;
@@ -146,13 +142,12 @@ export default function CourseOverview({
   useEffect(() => {
     reset({
       categoryId: course.categoryId ?? "",
-      description: course.description,
       heroImagePosition: savedImagePosition,
       imageFile: null,
       title: course.title,
       trailerFile: null,
     });
-  }, [course.categoryId, course.description, course.title, reset, savedImagePosition]);
+  }, [course.categoryId, course.title, reset, savedImagePosition]);
 
   const resetMediaDraft = () => {
     setValue("imageFile", null);
@@ -247,10 +242,6 @@ export default function CourseOverview({
     navigateToNextLesson(course, navigate, { openFirstLesson: true });
   };
 
-  const handleOpenDescriptionModal = () => {
-    setShowDescriptionModal(true);
-  };
-
   const handleGenerateTranslations = async () => {
     await generateTranslations({ courseId: course.id, language });
     setOpenGenerateTranslationModal(false);
@@ -259,32 +250,6 @@ export default function CourseOverview({
   const handleCancelTitleEdit = () => {
     setValue("title", course.title);
     setIsEditingTitle(false);
-  };
-
-  const handleCancelDescriptionEdit = () => {
-    setValue("description", course.description);
-  };
-
-  const handleDescriptionChange = async () => {
-    const normalizedDescription = description.trim();
-
-    if (!normalizedDescription) {
-      handleCancelDescriptionEdit();
-      return;
-    }
-
-    if (normalizedDescription === course.description) {
-      return;
-    }
-
-    await updateCourse({
-      courseId: course.id,
-      data: {
-        description: normalizedDescription,
-        language,
-      },
-      courseOverviewCache: { idOrSlug, language },
-    });
   };
 
   const handleCategoryChange = async (nextCategoryId: string) => {
@@ -452,15 +417,9 @@ export default function CourseOverview({
               onToggleLearningMode={handleToggleLearningMode}
               onContinueLearning={handleContinueLearning}
               onEnrollmentCompleted={handleEnrollmentCompleted}
-              onOpenDetails={handleOpenDescriptionModal}
             />
           </div>
         </div>
-        <CourseWhatYouWillLearn
-          courseOutcomes={course.learningOutcomes}
-          idOrSlug={idOrSlug}
-          language={language}
-        />
       </CourseHeroImage>
 
       {isMediaModalOpen && (
@@ -517,21 +476,6 @@ export default function CourseOverview({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
-      {showDescriptionModal && (
-        <CourseDescriptionModal
-          canEdit={canEditCourseMetadata}
-          courseDescription={description}
-          onChangeDescription={(nextDescription) =>
-            setValue("description", nextDescription, {
-              shouldDirty: true,
-              shouldValidate: true,
-            })
-          }
-          onSaveDescription={handleDescriptionChange}
-          onClose={() => setShowDescriptionModal(false)}
-        />
-      )}
 
       <CourseSettingsDrawer
         currency={course.currency}

@@ -208,7 +208,7 @@ function CourseContent({
                   <CourseStatBar language={language} layout="column" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <TableOfContent language={language} />
+                  <TableOfContent idOrSlug={id} language={language} />
                 </div>
               </div>
             </div>

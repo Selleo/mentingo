@@ -66,7 +66,7 @@ export function CourseCertificateRowsTable({
     <>
       <div
         className={cn(
-          "relative overflow-hidden rounded-lg border border-neutral-200",
+          "relative overflow-hidden rounded-lg border border-neutral-200 bg-white",
           isFetching && "shimmer-45",
         )}
       >

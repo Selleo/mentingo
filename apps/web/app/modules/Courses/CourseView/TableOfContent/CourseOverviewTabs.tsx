@@ -6,11 +6,15 @@ import { TabNavItem, tabNavClassName } from "~/components/ui/tab-nav";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
 import { cn } from "~/lib/utils";
 
-import { COURSE_DISCUSSION_HANDLES } from "../../../../../e2e/data/courses/handles";
+import {
+  COURSE_DISCUSSION_HANDLES,
+  COURSE_OVERVIEW_HANDLES,
+} from "../../../../../e2e/data/courses/handles";
 import { COURSE_STATISTICS_HANDLES } from "../../../../../e2e/data/statistics/handles";
 
 export const COURSE_OVERVIEW_TABS = {
   TOC: "toc",
+  ABOUT: "about",
   STATISTICS: "statistics",
   CHAT: "chat",
 } as const;
@@ -52,6 +56,13 @@ export default function CourseOverviewTabs({
           onClick={() => onTabChange(COURSE_OVERVIEW_TABS.TOC)}
         >
           {t("modernCourseView.contents.title")}
+        </TabNavItem>
+        <TabNavItem
+          data-testid={COURSE_OVERVIEW_HANDLES.ABOUT_TAB}
+          isActive={activeTab === COURSE_OVERVIEW_TABS.ABOUT}
+          onClick={() => onTabChange(COURSE_OVERVIEW_TABS.ABOUT)}
+        >
+          {t("modernCourseView.contents.about")}
         </TabNavItem>
         {canShowStatistics && (
           <TabNavItem

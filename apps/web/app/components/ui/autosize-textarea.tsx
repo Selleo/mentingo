@@ -42,12 +42,23 @@ export const AutosizeTextarea = forwardRef<HTMLTextAreaElement, AutosizeTextarea
       const maxHeight = lineHeight * maxRows + verticalChrome;
 
       element.style.height = "auto";
-      const contentHeight = element.scrollHeight + verticalBorder;
+      const scrollHeightWithBorder = element.scrollHeight + verticalBorder;
+      // scrollHeight is rounded to whole pixels, so with a fractional line height (e.g. 24.5px)
+      // the field would end up half a pixel taller than the same text outside it. Snapping to
+      // whole lines keeps both the same height, so nothing below shifts when editing starts.
+      const contentHeight = Number.isFinite(lineHeight)
+        ? Math.max(
+            minRows,
+            Math.round((scrollHeightWithBorder - verticalChrome) / lineHeight),
+          ) *
+            lineHeight +
+          verticalChrome
+        : scrollHeightWithBorder;
       element.style.height = `${Math.min(contentHeight, maxHeight)}px`;
       element.style.overflowY = contentHeight > maxHeight ? "auto" : "hidden";
     };
 
-    useLayoutEffect(resize, [maxRows, value]);
+    useLayoutEffect(resize, [maxRows, minRows, value]);
 
     return (
       <Textarea

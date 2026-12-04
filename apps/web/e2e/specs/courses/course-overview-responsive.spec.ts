@@ -37,8 +37,6 @@ test("admin course controls remain accessible on a small screen", async ({
     const heroTitle = page.getByTestId(COURSE_OVERVIEW_HANDLES.HERO_TITLE);
     const courseActions = page.getByTestId(COURSE_OVERVIEW_HANDLES.ACTIONS);
     const learningModeButton = page.getByTestId(COURSE_OVERVIEW_HANDLES.STUDENT_MODE_BUTTON);
-    const detailsButton = page.getByTestId(COURSE_OVERVIEW_HANDLES.DETAILS_BUTTON);
-    const learningOutcomes = page.getByTestId(COURSE_OVERVIEW_HANDLES.LEARNING_OUTCOMES);
 
     await expect(settingsButton).toBeVisible();
     await expect(editMediaButton).toBeVisible();
@@ -46,8 +44,6 @@ test("admin course controls remain accessible on a small screen", async ({
     await expect(heroContent).toBeVisible();
     await expect(courseActions).toBeVisible();
     await expect(learningModeButton).toBeVisible();
-    await expect(detailsButton).toBeVisible();
-    await expect(learningOutcomes).toBeHidden();
     await expect(page.getByTestId(COURSE_OVERVIEW_HANDLES.SETTINGS_BUTTON_LABEL)).toBeHidden();
     await expect(page.getByTestId(COURSE_OVERVIEW_HANDLES.EDIT_MEDIA_BUTTON_LABEL)).toBeHidden();
     await expect(page.getByTestId(EDIT_COURSE_PAGE_HANDLES.LANGUAGE_SELECT_LABEL)).toBeHidden();
@@ -60,7 +56,6 @@ test("admin course controls remain accessible on a small screen", async ({
       heroTitle,
       courseActions,
       learningModeButton,
-      detailsButton,
     ]) {
       await expect(element).toBeInViewport({ ratio: 1 });
     }
@@ -103,11 +98,10 @@ test("student course actions remain accessible on a small screen", async ({
     await openCourseOverviewFlow(page, courseId);
 
     const continueLearningButton = page.getByTestId(COURSE_OVERVIEW_HANDLES.START_LEARNING_BUTTON);
-    const detailsButton = page.getByTestId(COURSE_OVERVIEW_HANDLES.DETAILS_BUTTON);
     const hero = page.getByTestId(COURSE_OVERVIEW_HANDLES.HERO);
     const heroTitle = page.getByTestId(COURSE_OVERVIEW_HANDLES.HERO_TITLE);
 
-    for (const element of [hero, heroTitle, continueLearningButton, detailsButton]) {
+    for (const element of [hero, heroTitle, continueLearningButton]) {
       await expect(element).toBeInViewport({ ratio: 1 });
     }
   });

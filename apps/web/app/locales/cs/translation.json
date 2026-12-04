@@ -4375,7 +4375,10 @@
         "averageLearningTime": "Průměrná doba učení",
         "averageLearningTimeTooltip": "Průměrný čas strávený všemi uživateli v tomto kurzu.",
         "activeStudents": "Aktivní studenti",
-        "activeStudentsTooltip": "Počet studentů, kteří se zapojili do kurzu."
+        "activeStudentsTooltip": "Počet studentů, kteří se zapojili do kurzu.",
+        "enrolledCountCaption": "osob v kurzu",
+        "completionRateCaption": "{{completed}} z {{total}} osob",
+        "perPersonCaption": "průměr na osobu"
       },
       "empty": {
         "noUsers": "Žádní uživatelé",
@@ -6933,10 +6936,6 @@
       "titlePlaceholder": "Zadejte název kurzu...",
       "editMedia": "Upravit média",
       "continueLearning": "Pokračovat ve studiu",
-      "courseDetails": "Podrobnosti kurzu",
-      "closeDetails": "Zavřít podrobnosti kurzu",
-      "aboutCourse": "O tomto kurzu",
-      "description": "Popis",
       "descriptionPlaceholder": "Zadejte popis kurzu...",
       "whatYouWillMaster": "Co se naučíte",
       "noLearningOutcomes": "Zatím nebyly přidány žádné výsledky učení.",
@@ -7055,7 +7054,14 @@
         "quiz": "Kvíz",
         "aiMentor": "AI mentor",
         "lesson": "Lekce"
-      }
+      },
+      "about": "O kurzu"
+    },
+    "about": {
+      "descriptionTitle": "Popis kurzu",
+      "learningOutcomesTitle": "Výsledky učení",
+      "empty": "Tento kurz zatím nemá popis ani výsledky učení.",
+      "editDescription": "Upravit popis kurzu"
     }
   },
   "courseAuthoring": {

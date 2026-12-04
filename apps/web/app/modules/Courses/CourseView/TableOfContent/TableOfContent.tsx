@@ -6,7 +6,6 @@ import {
   type SupportedLanguages,
 } from "@repo/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
 
 import { useCurrentUser } from "~/api/queries";
 import { useMissingTranslations } from "~/api/queries/admin/useHasMissingTranslations";
@@ -17,6 +16,7 @@ import { ChapterListOverview } from "~/modules/Courses/CourseView/components/Cha
 import { LessonStatusLegend } from "~/modules/Courses/CourseView/components/LessonStatusLegend";
 
 import { useCourseAccessProvider } from "../../context/CourseAccessProvider";
+import { CourseAboutTab } from "../CourseAbout/CourseAboutTab";
 import { CourseAdminStatistics } from "../CourseAdminStatistics/CourseAdminStatistics";
 import { CourseChatTab } from "../CourseChat/CourseChatTab";
 
@@ -28,12 +28,12 @@ import CourseOverviewTabs, {
 } from "./CourseOverviewTabs";
 
 type TableOfContentProps = {
+  idOrSlug: string;
   language: SupportedLanguages;
 };
 
-export function TableOfContent({ language }: TableOfContentProps) {
+export function TableOfContent({ idOrSlug, language }: TableOfContentProps) {
   const navigate = useNavigate();
-  const { t } = useTranslation();
   const { course, isAdminExperience, isCourseStudentModeActive, isPreviewMode } =
     useCourseAccessProvider();
   const { data: currentUser } = useCurrentUser();
@@ -88,7 +88,6 @@ export function TableOfContent({ language }: TableOfContentProps) {
     !isCourseStudentModeActive &&
     ((canManageCourse && hasPermission(permissions, PERMISSIONS.COURSE_STATISTICS)) ||
       hasPermission(permissions, PERMISSIONS.MANAGED_GROUP_RESULTS_READ));
-  const shouldShowTabs = isAdminExperience || canShowChat || canShowStatistics;
   const hasMissingTranslations = missingTranslationsResponse?.data.hasMissingTranslations ?? false;
   const canEditContent = isAdminExperience && course.originType !== COURSE_ORIGIN_TYPES.EXPORTED;
 
@@ -128,41 +127,39 @@ export function TableOfContent({ language }: TableOfContentProps) {
     }
   }, [activeTab, canShowStatistics, currentUser]);
 
+  const isStatisticsTabShown = canShowStatistics && activeTab === COURSE_OVERVIEW_TABS.STATISTICS;
+  const isAboutTabShown = activeTab === COURSE_OVERVIEW_TABS.ABOUT;
+  // These tabs lay their own white cards on the page background instead of the shared white panel.
+  const isCardlessTabShown = isStatisticsTabShown || isAboutTabShown;
+
   return (
     <div data-section="toc" className="flex min-w-0 flex-col gap-y-mds-16">
-      {shouldShowTabs && (
-        <CourseOverviewTabs
-          activeTab={activeTab}
-          canEditContent={canEditContent}
-          canShowChat={canShowChat}
-          canShowStatistics={canShowStatistics}
-          hasMissingTranslations={hasMissingTranslations}
-          onEditContent={navigateToCourseEditor}
-          onTabChange={setActiveTab}
-        />
-      )}
+      <CourseOverviewTabs
+        activeTab={activeTab}
+        canEditContent={canEditContent}
+        canShowChat={canShowChat}
+        canShowStatistics={canShowStatistics}
+        hasMissingTranslations={hasMissingTranslations}
+        onEditContent={navigateToCourseEditor}
+        onTabChange={setActiveTab}
+      />
 
       {activeTab === COURSE_OVERVIEW_TABS.TOC && !isPreviewMode && <LessonStatusLegend />}
 
+      {isAboutTabShown && <CourseAboutTab idOrSlug={idOrSlug} language={language} />}
+
+      {isStatisticsTabShown && (
+        <CourseAdminStatistics course={course} canManageCourse={canShowStatistics} />
+      )}
+
       <div
+        hidden={isCardlessTabShown}
         className={cn(
           "overflow-hidden rounded-2xl bg-white shadow-lg",
           activeTab !== COURSE_OVERVIEW_TABS.TOC && "p-4 md:p-6",
         )}
       >
-        {!shouldShowTabs && (
-          <div className="px-4 pt-4 md:px-6 md:pt-6">
-            <h2 className="font-gothic text-xl font-bold text-neutral-950 md:text-2xl">
-              {t("modernCourseView.contents.title")}
-            </h2>
-          </div>
-        )}
-
         {activeTab === COURSE_OVERVIEW_TABS.TOC && <ChapterListOverview />}
-
-        {canShowStatistics && activeTab === COURSE_OVERVIEW_TABS.STATISTICS && (
-          <CourseAdminStatistics course={course} canManageCourse={canShowStatistics} />
-        )}
 
         {canShowChat && activeTab === COURSE_OVERVIEW_TABS.CHAT && currentUser && (
           <CourseChatTab

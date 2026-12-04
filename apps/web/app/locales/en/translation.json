@@ -4369,7 +4369,10 @@
         "averageLearningTime": "Average learning time",
         "averageLearningTimeTooltip": "Average time spent by all users on this course.",
         "activeStudents": "Active students",
-        "activeStudentsTooltip": "Number of students who have engaged with the course."
+        "activeStudentsTooltip": "Number of students who have engaged with the course.",
+        "enrolledCountCaption": "people in the course",
+        "completionRateCaption": "{{completed}} of {{total}} people",
+        "perPersonCaption": "average per person"
       },
       "empty": {
         "noUsers": "No users",
@@ -6940,10 +6943,6 @@
       "titlePlaceholder": "Enter course title...",
       "editMedia": "Edit media",
       "continueLearning": "Continue learning",
-      "courseDetails": "Course details",
-      "closeDetails": "Close course details",
-      "aboutCourse": "About this course",
-      "description": "Description",
       "descriptionPlaceholder": "Enter course description...",
       "whatYouWillMaster": "What you'll learn",
       "noLearningOutcomes": "No learning outcomes added yet.",
@@ -7058,7 +7057,14 @@
         "quiz": "Quiz",
         "aiMentor": "AI Mentor",
         "lesson": "Lesson"
-      }
+      },
+      "about": "About"
+    },
+    "about": {
+      "descriptionTitle": "Course description",
+      "learningOutcomesTitle": "Learning outcomes",
+      "empty": "This course has no description or learning outcomes yet.",
+      "editDescription": "Edit course description"
     }
   },
   "courseAuthoring": {

@@ -35,6 +35,22 @@ describe("updateCourseOverviewCache", () => {
     });
   });
 
+  it("updates the course the course page reads, so a saved description shows at once", () => {
+    const availabilityQueryKey = [...getCourseQueryKey(courseIdOrSlug, "en"), "availability"];
+    queryClient.setQueryData(availabilityQueryKey, course);
+
+    updateCourseOverviewCache({
+      data: { description: "Updated description", language: "en" },
+      language: "en",
+      idOrSlug: courseIdOrSlug,
+    });
+
+    expect(queryClient.getQueryData(availabilityQueryKey)).toEqual({
+      ...course,
+      description: "Updated description",
+    });
+  });
+
   it("patches only the submitted localized overview fields", () => {
     updateCourseOverviewCache({
       categoryTitle: "Data",

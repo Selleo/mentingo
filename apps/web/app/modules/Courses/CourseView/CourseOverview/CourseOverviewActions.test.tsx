@@ -82,7 +82,6 @@ const renderActions = ({
               isTogglingLearningMode={false}
               onContinueLearning={onContinueLearning}
               onEnrollmentCompleted={onEnrollmentCompleted}
-              onOpenDetails={vi.fn()}
               onToggleLearningMode={onToggleLearningMode}
             />
           }
@@ -104,7 +103,7 @@ describe("CourseOverviewActions", () => {
     isPreviewMode = false;
   });
 
-  it("keeps enrollment and details actions without an extra preview button", () => {
+  it("keeps enrollment without an extra preview button", () => {
     currentUser = { id: "student-1", permissions: [PERMISSIONS.LEARNING_PROGRESS_UPDATE] };
     isPreviewMode = true;
     const onContinueLearning = vi.fn();
@@ -114,7 +113,6 @@ describe("CourseOverviewActions", () => {
     expect(onContinueLearning).not.toHaveBeenCalled();
     expect(enrollCourse).not.toHaveBeenCalled();
     expect(screen.getByTestId(COURSE_OVERVIEW_HANDLES.ENROLL_BUTTON)).toBeInTheDocument();
-    expect(screen.getByTestId(COURSE_OVERVIEW_HANDLES.DETAILS_BUTTON)).toBeInTheDocument();
   });
 
   it("links unauthenticated users to registration when registration is open", () => {
@@ -208,7 +206,6 @@ describe("CourseOverviewActions", () => {
     expect(
       screen.queryByTestId(COURSE_OVERVIEW_HANDLES.START_LEARNING_BUTTON),
     ).not.toBeInTheDocument();
-    expect(screen.getByTestId(COURSE_OVERVIEW_HANDLES.DETAILS_BUTTON)).toBeVisible();
   });
 
   it("allows continuing an active repetition while retaining accepted completion", async () => {
@@ -246,15 +243,13 @@ describe("CourseOverviewActions", () => {
     expect(actions).toHaveClass("flex", "flex-wrap");
     expect(actions).not.toHaveClass("hidden");
     expect(screen.getByTestId(COURSE_OVERVIEW_HANDLES.START_LEARNING_BUTTON)).toBeVisible();
-    expect(screen.getByTestId(COURSE_OVERVIEW_HANDLES.DETAILS_BUTTON)).toBeVisible();
   });
 
-  it("hides enrollment while keeping course details available for Group Managers", () => {
+  it("hides enrollment for Group Managers", () => {
     currentUser = { id: "manager-1", permissions: [PERMISSIONS.MANAGED_GROUP_RESULTS_READ] };
 
     renderActions();
 
     expect(screen.queryByTestId(COURSE_OVERVIEW_HANDLES.ENROLL_BUTTON)).not.toBeInTheDocument();
-    expect(screen.getByTestId(COURSE_OVERVIEW_HANDLES.DETAILS_BUTTON)).toBeVisible();
   });
 });

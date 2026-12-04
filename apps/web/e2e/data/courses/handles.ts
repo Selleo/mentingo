@@ -215,8 +215,10 @@ export const COURSE_OVERVIEW_HANDLES = {
   START_LEARNING_BUTTON: "course-overview-start-learning-button",
   REPEAT_BUTTON: "course-repeat-button",
   REPETITION_PROGRESS: "course-repetition-progress",
-  DETAILS_BUTTON: "course-overview-details-button",
   LEARNING_OUTCOMES: "course-overview-learning-outcomes",
+  ABOUT_TAB: "course-overview-about-tab",
+  ABOUT_PANEL: "course-overview-about-panel",
+  ABOUT_DESCRIPTION: "course-overview-about-description",
 } as const;
 
 export const COURSE_TOC_HANDLES = {

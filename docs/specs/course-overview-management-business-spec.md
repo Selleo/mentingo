@@ -15,8 +15,9 @@ Learners use the same overview to understand the course, continue learning, revi
 ## Feature Functions
 
 - Present course details, learning outcomes, progress, curriculum, and discussions in one compact overview.
+- Give every visitor an "About" tab next to the table of contents with the course description and learning outcomes as separate cards; course editors change both directly in those cards.
 - Keep course list and overview content stable while the selected language and course details finish loading.
-- Adapt the course overview hero and details dialog to smaller screens without hiding course actions or readable content.
+- Adapt the course overview hero and About tab to smaller screens without hiding course actions or readable content.
 - Show course learning outcomes in the selected course language while keeping the section label in the learner's UI language.
 - Edit course descriptions with rich-text formatting.
 - Update inline course-overview edits immediately without making the user wait for a broad page refresh.
@@ -32,7 +33,7 @@ Course teams spend less time navigating between management pages and see changes
 
 ## How It Works
 
-An administrator opens the course overview, selects a course language, and edits learner-facing details in place, or opens the settings sheet to choose a management area. The overview loads the selected course and language before showing the page, so users do not see a blank intermediate state. The selected language's learning outcomes can be edited independently, including clearing a translation without replacing the base-language content. Learners continue to see the base-language outcome fallback when a translated outcome is unavailable. Curriculum editing remains available through its dedicated action, and the course overview uses the established accordion curriculum with chapter counters, progress, access indicators, and lesson actions. Draft courses keep users out of learning mode and explain that publication is required before learning progress can be recorded. The hero and course-details view remain usable on narrow screens. A learner who completes a certificate-enabled course sees a certificate card and can open the existing localized preview in a centered modal.
+An administrator opens the course overview, selects a course language, and edits learner-facing details in place, or opens the settings sheet to choose a management area. The overview loads the selected course and language before showing the page, so users do not see a blank intermediate state. The selected language's learning outcomes can be edited independently, including clearing a translation without replacing the base-language content. Learners continue to see the base-language outcome fallback when a translated outcome is unavailable. Curriculum editing remains available through its dedicated action, and the course overview uses the established accordion curriculum with chapter counters, progress, access indicators, and lesson actions. Draft courses keep users out of learning mode and explain that publication is required before learning progress can be recorded. The course description and learning outcomes live in the About tab rather than in the hero or a details dialog: learners read them there, cards without content are left out, and editors of non-shared courses edit the description and each outcome in place. A "who it is for" section is not part of the course model yet. The hero and About tab remain usable on narrow screens. A learner who completes a certificate-enabled course sees a certificate card and can open the existing localized preview in a centered modal.
 
 ## Key Technical Context
 
@@ -40,7 +41,7 @@ An administrator opens the course overview, selects a course language, and edits
 - Course editors receive exact selected-language values for localized learning outcomes; learner and preview experiences retain base-language fallback behavior.
 - Inline overview edits update the active course view from the saved value and preserve the selected course language.
 - Course route loaders resolve the account language and prime the course response before rendering; the course list follows the same language initialization path.
-- The mobile details view uses the shared bottom-sheet dialog behavior, while the hero grows with its content so controls remain accessible on narrow screens.
+- The About tab reuses the existing course update mutation for description and learning-outcome edits and opens directly from the `tab=about` link parameter; the hero grows with its content so controls remain accessible on narrow screens.
 - The settings sheet reuses established course-management panels and the course overview tab visual language.
 - Certificate visibility still depends on an issued certificate, completed course progress, and the effective learner experience.
 - The API rejects progress writes for draft courses, including progress initiated through lesson, video, SCORM, or AI mentor flows.
@@ -48,7 +49,7 @@ An administrator opens the course overview, selects a course language, and edits
 
 ## Verification Notes
 
-- Source coverage exists for the modern overview, TOC tabs, settings drawer, details, outcomes, certificates, and discussions.
+- Source coverage exists for the modern overview, TOC tabs, About tab (description and outcomes, read-only and editing), settings drawer, certificates, and discussions.
 - API coverage verifies localized course outcomes for editor and learner experiences, including empty translated outcomes.
 - Existing responsive course-overview E2E coverage verifies accessible controls and visible learner actions at a 320px viewport; additional loading-transition assertions remain a follow-up opportunity.
 - Focused web and API tests verify that draft-course learning-mode entry is disabled and draft progress writes are rejected without creating progress.

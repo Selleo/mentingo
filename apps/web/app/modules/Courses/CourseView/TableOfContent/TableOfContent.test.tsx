@@ -71,6 +71,10 @@ vi.mock("../../context/CourseAccessProvider", () => ({
   }),
 }));
 
+vi.mock("../CourseAbout/CourseAboutTab", () => ({
+  CourseAboutTab: () => <div>Course about content</div>,
+}));
+
 vi.mock("../CourseAdminStatistics/CourseAdminStatistics", () => ({
   CourseAdminStatistics: () => <div>Course statistics content</div>,
 }));
@@ -116,7 +120,7 @@ const tableOfContent = ({
   language = "en",
 }: { url?: string; language?: SupportedLanguages } = {}) => (
   <MemoryRouter initialEntries={[url]}>
-    <TableOfContent language={language} />
+    <TableOfContent idOrSlug="course-1" language={language} />
     <Link to={THREAD_LINK}>open the notification</Link>
     <CurrentSearch />
   </MemoryRouter>
@@ -145,17 +149,26 @@ describe("TableOfContent", () => {
     useMissingTranslationsMock.mockClear();
   });
 
-  it("shows the table of contents heading on mobile when there is no tab bar", () => {
-    Object.defineProperty(window, "innerWidth", {
-      configurable: true,
-      value: 375,
-    });
+  it("gives a learner without statistics or discussion the contents and about tabs", async () => {
     courseAccessState.isAdminExperience = false;
     currentUserState.permissions = [];
+    const user = userEvent.setup();
 
     renderWith().render(tableOfContent());
 
-    expect(screen.getByRole("heading", { name: "Table of contents" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Table of contents" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Statistics" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "About" }));
+
+    expect(screen.getByText("Course about content")).toBeInTheDocument();
+    expect(screen.queryByText("Course chapters content")).not.toBeInTheDocument();
+  });
+
+  it("opens the about tab from the tab link", () => {
+    renderWith().render(tableOfContent({ url: "/course/course-1?tab=about" }));
+
+    expect(screen.getByText("Course about content")).toBeInTheDocument();
   });
 
   it("returns to the table of contents when learning mode hides statistics", async () => {

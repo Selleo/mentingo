@@ -4368,7 +4368,10 @@
         "averageLearningTime": "Durchschnittliche Lernzeit",
         "averageLearningTimeTooltip": "Durchschnittliche Zeit, die alle Benutzer in diesem Kurs verbracht haben.",
         "activeStudents": "Aktive Studierende",
-        "activeStudentsTooltip": "Anzahl der Studierenden, die sich mit dem Kurs beschäftigt haben."
+        "activeStudentsTooltip": "Anzahl der Studierenden, die sich mit dem Kurs beschäftigt haben.",
+        "enrolledCountCaption": "Personen im Kurs",
+        "completionRateCaption": "{{completed}} von {{total}} Personen",
+        "perPersonCaption": "Durchschnitt pro Person"
       },
       "empty": {
         "noUsers": "Keine Benutzer",
@@ -6918,10 +6921,6 @@
       "titlePlaceholder": "Kurstitel eingeben...",
       "editMedia": "Medien bearbeiten",
       "continueLearning": "Weiterlernen",
-      "courseDetails": "Kursdetails",
-      "closeDetails": "Kursdetails schließen",
-      "aboutCourse": "Über diesen Kurs",
-      "description": "Beschreibung",
       "descriptionPlaceholder": "Kursbeschreibung eingeben...",
       "whatYouWillMaster": "Was du lernen wirst",
       "noLearningOutcomes": "Noch keine Lernergebnisse hinzugefügt.",
@@ -7036,7 +7035,14 @@
         "quiz": "Quiz",
         "aiMentor": "KI-Mentor",
         "lesson": "Lektion"
-      }
+      },
+      "about": "Über den Kurs"
+    },
+    "about": {
+      "descriptionTitle": "Kursbeschreibung",
+      "learningOutcomesTitle": "Lernziele",
+      "empty": "Dieser Kurs hat noch keine Beschreibung und keine Lernziele.",
+      "editDescription": "Kursbeschreibung bearbeiten"
     }
   },
   "courseAuthoring": {
