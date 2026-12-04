@@ -12,6 +12,7 @@ export const syncReviewPreview = (
   return {
     ...active,
     readyAssetIds: latest.readyAssetIds,
-    ...(latest.podcastTasks && { podcastTasks: latest.podcastTasks }),
+    ...(latest.mediaTasks && { mediaTasks: latest.mediaTasks }),
+    ...(latest.omittedMediaAssetIds && { omittedMediaAssetIds: latest.omittedMediaAssetIds }),
   };
 };

@@ -66,9 +66,12 @@ describe("Automation HTTP contracts (e2e)", () => {
     (route) => {
       it.each(["anonymous", "student"])("rejects %s without modifying data", async (actor) => {
         const automation = await t.createAutomation();
-        const before = await t.runAsTenant(t.defaultTenantId, () =>
-          t.db.select().from(automations),
-        );
+        // Compare row contents in a stable order across the two database reads.
+        const readAutomations = () =>
+          t.runAsTenant(t.defaultTenantId, () =>
+            t.db.select().from(automations).orderBy(automations.id),
+          );
+        const before = await readAutomations();
         const req = t.requestAutomationApi(
           route.method,
           route.path.replace(":id", automation.id),
@@ -76,9 +79,7 @@ describe("Automation HTTP contracts (e2e)", () => {
         );
         if ("body" in route) req.send(route.body);
         await req.expect(actor === "anonymous" ? 401 : 403);
-        expect(
-          await t.runAsTenant(t.defaultTenantId, () => t.db.select().from(automations)),
-        ).toEqual(before);
+        expect(await readAutomations()).toEqual(before);
         expect(
           await t.runAsTenant(t.defaultTenantId, () => t.db.select().from(automationRuns)),
         ).toEqual([]);

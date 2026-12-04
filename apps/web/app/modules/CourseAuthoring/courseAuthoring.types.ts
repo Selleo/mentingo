@@ -351,9 +351,10 @@ export type CurriculumPreview = {
   authoringSessionId?: string;
   /** Asset IDs already uploaded and ready for the review preview. */
   readyAssetIds?: string[];
-  /** Podcasts bound to the editable lesson operations in this review. */
-  podcastAssets?: Array<Pick<AssetRequestView, "assetId" | "operationId" | "altText">>;
-  podcastTasks?: AssetTaskView[];
+  /** Media referenced by the proposed operations and its latest session state. */
+  mediaAssets?: ReviewMediaAsset[];
+  mediaTasks?: AssetTaskView[];
+  omittedMediaAssetIds?: string[];
   outline: Array<{
     id: string;
     title: string;
@@ -410,6 +411,11 @@ export type AssetRequestView = {
     relevance: string;
   };
 };
+
+export type ReviewMediaAsset = Pick<
+  AssetRequestView,
+  "assetId" | "operationId" | "altText" | "purpose" | "required"
+>;
 
 export type AssetTaskView = {
   taskId: string;

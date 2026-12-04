@@ -30,7 +30,7 @@ import { CreatorHandoffHistory } from "~/modules/LiveCreators/CreatorHandoffHist
 
 import { COURSE_AUTHORING_HANDLES } from "../../../e2e/data/curriculum/handles";
 
-import { omittablePodcastAssetIds, omittedPodcastAssetIds } from "./authoringAssetOmission";
+import { omittablePodcastAssetIds } from "./authoringAssetOmission";
 import {
   assetSelectionKey,
   readOmittedAssets,
@@ -41,6 +41,7 @@ import {
   activeChatRequestId,
   projectAuthoringTimeline,
 } from "./authoringConversation";
+import { mediaApplyBlockers, reviewMediaAssets } from "./authoringMediaReadiness";
 import { requestGenerationPending } from "./authoringReviewReadiness";
 import { isUnavailableAuthoringSession } from "./authoringSessionRecovery";
 import { authoringTaskDisplayLabels } from "./authoringTaskLabels";
@@ -108,19 +109,6 @@ import type {
 } from "./courseAuthoring.types";
 import type { SupportedLanguages } from "@repo/shared";
 import type { HandoffTurn } from "~/modules/LiveCreators/liveCreator.types";
-
-/** Podcasts that still gate apply; an omitted terminally failed podcast no longer does. */
-const reviewPodcastAssets = (proposals: ProposalView[], omittedAssetIds: string[] = []) => [
-  ...new Map(
-    proposals
-      .flatMap((proposal) => proposal.assetRequests ?? [])
-      .filter((asset) => asset.purpose === "podcast" && !omittedAssetIds.includes(asset.assetId))
-      .map(
-        ({ assetId, operationId, altText }) =>
-          [assetId, { assetId, operationId, altText }] as const,
-      ),
-  ).values(),
-];
 
 /** Displays a recoverable session error without losing the route context. */
 const ErrorState = ({ onRetry }: { onRetry: () => void }) => {
@@ -545,13 +533,9 @@ const CourseGenerationWorkspace = ({
           targetedMentorOperationIds: targetedMentorOperationIds(session?.records ?? []),
           authoringSessionId: session?.sessionId,
           readyAssetIds: projection.readyAssetIds,
-          podcastAssets: reviewPodcastAssets(
-            projection.proposals,
-            omittedPodcastAssetIds(projection.assetTasks, omittedOptionalAssetIds),
-          ),
-          podcastTasks: projection.assetTasks.filter(
-            (asset) => asset.request.purpose === "podcast",
-          ),
+          mediaAssets: reviewMediaAssets(projection.proposals),
+          mediaTasks: projection.assetTasks,
+          omittedMediaAssetIds: omittedOptionalAssetIds,
         }
       : null;
   }, [
@@ -649,6 +633,11 @@ const CourseGenerationWorkspace = ({
       if (errorKey === "courseAuthoring.errors.receiptSynchronizationPending") {
         setApplyState(AUTHORING_APPLY_STATE.SYNCHRONIZING);
         toast({ description: t("courseAuthoring.errors.receiptSynchronizationPending") });
+        return;
+      }
+      if (errorKey === "courseAuthoring.errors.mediaInProgress") {
+        setApplyState(AUTHORING_APPLY_STATE.IDLE);
+        toast({ description: t(errorKey) });
         return;
       }
       setApplyState(AUTHORING_APPLY_STATE.FAILED);
@@ -911,6 +900,27 @@ const CourseGenerationWorkspace = ({
     sessionId: session?.sessionId,
   });
 
+  /** Report the first selected media blocker before starting Apply. */
+  const assertMediaReady = useCallback(
+    (proposals: ProposalView[], current: typeof projection, omittedAssetIds: string[]) => {
+      const [blocker] = mediaApplyBlockers(
+        reviewMediaAssets(proposals),
+        current.assetTasks,
+        current.readyAssetIds,
+        omittedAssetIds,
+      );
+      if (!blocker) return;
+      const message = t(blocker.messageKey);
+      toast({
+        ...(blocker.messageKey !== "courseAuthoring.errors.mediaInProgress" && {
+          variant: "destructive",
+        }),
+        description: message,
+      });
+      throw new Error(message);
+    },
+    [t, toast],
+  );
   /** Starts application for accepted proposals after all safeguards pass. */
   const applySelected = useCallback(
     async (
@@ -928,16 +938,10 @@ const CourseGenerationWorkspace = ({
         proposalIds.includes(proposal.id),
       );
       const omittablePodcasts = omittablePodcastAssetIds(latestProjection.assetTasks);
-      if (
-        reviewPodcastAssets(
-          selectedProposals,
-          omittedPodcastAssetIds(latestProjection.assetTasks, [
-            ...omitOptionalAssetIds,
-            ...omittedOptionalAssetIdsRef.current,
-          ]),
-        ).some((asset) => !latestProjection.readyAssetIds.includes(asset.assetId))
-      )
-        throw new Error(t("courseAuthoring.review.podcastNotReady"));
+      assertMediaReady(selectedProposals, latestProjection, [
+        ...omitOptionalAssetIds,
+        ...omittedOptionalAssetIdsRef.current,
+      ]);
       const optionalAssetIds = new Set(
         selectedProposals
           .flatMap((proposal) => proposal.assetRequests ?? [])
@@ -959,7 +963,7 @@ const CourseGenerationWorkspace = ({
       setPendingApplyRequest(request);
       await applyMutation.mutateAsync(request);
     },
-    [applyMutation, projection, t],
+    [applyMutation, assertMediaReady, projection],
   );
   /** Commits one request-level decision set, then submits exactly one atomic native apply selection. */
   const reviewGroupAndApply = useCallback(
@@ -1000,18 +1004,6 @@ const CourseGenerationWorkspace = ({
           [...projection.proposals, ...latestProposals].map((item) => [item.id, item]),
         ).values(),
       ];
-      if (
-        selectedProposalIds.length > 0 &&
-        requestGenerationPending(
-          latestSession?.tasks ?? [],
-          requestId,
-          latestProposals,
-          latestProjection.assetTasks,
-          omittedOptionalAssetIdsRef.current,
-        )
-      ) {
-        throw new Error(t("courseAuthoring.errors.proposalNotReady"));
-      }
       // Withdraw an entire draft request, including an already approved outline.
       // proposal.review only accepts pending proposals; request.discard preserves applied history.
       const discardable = currentProposals.filter(
@@ -1071,13 +1063,25 @@ const CourseGenerationWorkspace = ({
           );
         }),
       );
+      assertMediaReady(
+        availableProposals.filter((proposal) => selectedIds.has(proposal.id)),
+        latestProjection,
+        omittedOptionalAssetIdsRef.current,
+      );
       if (
-        reviewPodcastAssets(
-          availableProposals.filter((proposal) => selectedIds.has(proposal.id)),
-          omittedPodcastAssetIds(latestProjection.assetTasks, omittedOptionalAssetIdsRef.current),
-        ).some((asset) => !latestProjection.readyAssetIds.includes(asset.assetId))
-      )
-        throw new Error(t("courseAuthoring.review.podcastNotReady"));
+        selectedProposalIds.length > 0 &&
+        requestGenerationPending(
+          latestSession?.tasks ?? [],
+          requestId,
+          latestProposals,
+          latestProjection.assetTasks,
+          omittedOptionalAssetIdsRef.current,
+        )
+      ) {
+        const message = t("courseAuthoring.errors.proposalNotReady");
+        toast({ description: message });
+        throw new Error(message);
+      }
       const reviews = currentProposals
         .filter(
           (proposal) =>
@@ -1131,7 +1135,7 @@ const CourseGenerationWorkspace = ({
       if (applicableIds.length > 0)
         await applySelected(applicableIds, acknowledgeAssessmentChanges, []);
     },
-    [appliedProposalIds, applySelected, commandMutation, projection, t, toast],
+    [appliedProposalIds, applySelected, assertMediaReady, commandMutation, projection, t, toast],
   );
   /** Reviews a single result and starts its native apply, including required same-request changes. */
   const applyProposal = useCallback(
@@ -1284,13 +1288,9 @@ const CourseGenerationWorkspace = ({
           authoringSessionId: session?.sessionId,
           readyAssetIds: projection.readyAssetIds,
           proposals: toReviewProposals(reviewable),
-          podcastAssets: reviewPodcastAssets(
-            reviewable,
-            omittedPodcastAssetIds(projection.assetTasks, omittedOptionalAssetIdsRef.current),
-          ),
-          podcastTasks: projection.assetTasks.filter(
-            (asset) => asset.request.purpose === "podcast",
-          ),
+          mediaAssets: reviewMediaAssets(reviewable),
+          mediaTasks: projection.assetTasks,
+          omittedMediaAssetIds: omittedOptionalAssetIdsRef.current,
           focusProposalId,
           courseTitle: context?.title,
           assessedLessonIds: [...attemptedTargetIds],
@@ -1367,13 +1367,9 @@ const CourseGenerationWorkspace = ({
           authoringSessionId: session?.sessionId,
           readyAssetIds: projection.readyAssetIds,
           proposals: toReviewProposals([proposal]),
-          podcastAssets: reviewPodcastAssets(
-            [proposal],
-            omittedPodcastAssetIds(projection.assetTasks, omittedOptionalAssetIdsRef.current),
-          ),
-          podcastTasks: projection.assetTasks.filter(
-            (asset) => asset.request.purpose === "podcast",
-          ),
+          mediaAssets: reviewMediaAssets([proposal]),
+          mediaTasks: projection.assetTasks,
+          omittedMediaAssetIds: omittedOptionalAssetIdsRef.current,
           focusProposalId: proposal.id,
           courseTitle: context?.title,
           assessedLessonIds: [...attemptedTargetIds],
@@ -1411,11 +1407,36 @@ const CourseGenerationWorkspace = ({
       session?.tasks,
     ],
   );
-  /** Retries receipt synchronization after a previously applied export. */
+  /** Recheck the selected media before retrying the same Apply request. */
   const retryPendingApply = async () => {
     if (!pendingApplyRequest) return;
     try {
-      await refetchSnapshot();
+      const refreshed = await refetchSnapshot();
+      if (applyState === AUTHORING_APPLY_STATE.SYNCHRONIZING) {
+        applyMutation.mutate(pendingApplyRequest);
+        return;
+      }
+      const latest = authoringSessionRef.current;
+      const snapshot =
+        refreshed && (!latest || refreshed.snapshotSequence >= latest.snapshotSequence)
+          ? refreshed
+          : latest;
+      const current = snapshot
+        ? projectWorkspaceRecords(snapshot.records, snapshot.tasks)
+        : projection;
+      const proposals = current.proposals.filter((proposal) =>
+        pendingApplyRequest.proposalIds.includes(proposal.id),
+      );
+      const [blocker] = mediaApplyBlockers(
+        reviewMediaAssets(proposals),
+        current.assetTasks,
+        current.readyAssetIds,
+        pendingApplyRequest.omitOptionalAssetIds,
+      );
+      if (blocker) {
+        toast({ description: t(blocker.messageKey) });
+        return;
+      }
       applyMutation.mutate(pendingApplyRequest);
     } catch (error) {
       toast({
@@ -1728,14 +1749,14 @@ const CourseGenerationWorkspace = ({
     {},
   );
   const visibleTasks = (session?.tasks ?? []).filter((task) => !sourceTaskIds.has(task.taskId));
-  const generationPending = (requestId: string, inspectPendingPodcasts = false) =>
+  const generationPending = (requestId: string, inspectPendingMedia = false) =>
     requestGenerationPending(
       session?.tasks ?? [],
       requestId,
       projection.proposals,
       projection.assetTasks,
       omittedOptionalAssetIds,
-      inspectPendingPodcasts,
+      inspectPendingMedia,
     );
   const requestIdByTaskId = new Map(visibleTasks.map((task) => [task.taskId, task.requestId]));
   const proposalsByRequest = projection.proposals.reduce<Map<string, ProposalView[]>>(
@@ -1746,6 +1767,32 @@ const CourseGenerationWorkspace = ({
       return groups;
     },
     new Map(),
+  );
+  const firstMediaBlocker = (
+    proposals: ProposalView[],
+    omittedAssetIds = omittedOptionalAssetIds,
+  ) =>
+    mediaApplyBlockers(
+      reviewMediaAssets(
+        proposals.filter(
+          (proposal) =>
+            proposal.decision === PROPOSAL_DECISION.PENDING ||
+            proposal.decision === PROPOSAL_DECISION.ACCEPTED,
+        ),
+      ),
+      projection.assetTasks,
+      projection.readyAssetIds,
+      omittedAssetIds,
+    )[0];
+  const pendingApplyBlocked = Boolean(
+    pendingApplyRequest &&
+      applyState !== AUTHORING_APPLY_STATE.SYNCHRONIZING &&
+      firstMediaBlocker(
+        projection.proposals.filter((proposal) =>
+          pendingApplyRequest.proposalIds.includes(proposal.id),
+        ),
+        pendingApplyRequest.omitOptionalAssetIds,
+      ),
   );
   const renderCourseCreation = (
     proposal: ProposalView,
@@ -1803,7 +1850,8 @@ const CourseGenerationWorkspace = ({
               targetLabelById={targetLabelById}
               applicationStatusByProposalId={applicationStatusByProposalId}
               onRetryApply={canRetryApplication ? () => void retryPendingApply() : undefined}
-              retryDisabled={busy || applyMutation.isPending}
+              retryDisabled={busy || applyMutation.isPending || pendingApplyBlocked}
+              mediaBlockerKey={firstMediaBlocker([proposal])?.messageKey}
             />
           ),
         ],
@@ -1858,7 +1906,8 @@ const CourseGenerationWorkspace = ({
               targetLabelById={targetLabelById}
               applicationStatusByProposalId={applicationStatusByProposalId}
               onRetryApply={pendingApplyRequest ? () => void retryPendingApply() : undefined}
-              retryDisabled={busy || applyMutation.isPending}
+              retryDisabled={busy || applyMutation.isPending || pendingApplyBlocked}
+              mediaBlockerKey={firstMediaBlocker(changeProposals)?.messageKey}
             />
           ),
         },

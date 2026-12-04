@@ -11,8 +11,8 @@ const terminalStatuses = new Set<AuthoringTask["status"]>([
 ]);
 
 /**
- * Failed siblings allow review of saved results. Pending podcasts may be inspected
- * during generation, while application waits for their ready asset records.
+ * Failed siblings allow review of saved results. Pending media may be inspected
+ * during generation, while application waits for ready asset records.
  */
 export const requestGenerationPending = (
   tasks: AuthoringTask[],
@@ -20,7 +20,7 @@ export const requestGenerationPending = (
   proposals: ProposalView[],
   assets: AssetTaskView[] = [],
   omittedOptionalAssetIds: string[] = [],
-  inspectPendingPodcasts = false,
+  inspectPendingMedia = false,
 ): boolean =>
   tasks.some((task) => {
     if (task.requestId !== requestId || terminalStatuses.has(task.status)) return false;
@@ -28,7 +28,8 @@ export const requestGenerationPending = (
       task.kind === AUTHORING_TASK_KIND.ASSET &&
       assets.some((asset) => {
         if (asset.taskId !== task.taskId) return false;
-        if (asset.request.purpose === "podcast") return inspectPendingPodcasts;
+        if (inspectPendingMedia) return true;
+        if (asset.request.purpose === "podcast") return false;
         return !asset.request.required && omittedOptionalAssetIds.includes(asset.request.assetId);
       });
     if (skipped) return false;
