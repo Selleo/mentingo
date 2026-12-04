@@ -68,18 +68,9 @@ def covers(font, text):
     """Whether ``font`` has every letter of ``text``; None when that cannot be checked (no fontconfig: macOS without
     Homebrew's), and an unchecked brand font is not kept. A variable font has a charset per named instance: each ends
     its line (written one after another, "fb01-fb02" and "20-7e" read "fb01-fb0220-7e")."""
-    if not shutil.which('fc-query'):
+    ranges = core.font_ranges(font)
+    if ranges is None:
         return None
-    completed = subprocess.run(['fc-query', '--format', '%{charset}\n', str(font)], capture_output=True, text=True, timeout=60)
-    if completed.returncode != 0:
-        return False
-    ranges = []
-    for part in completed.stdout.split():
-        low, _, high = part.partition('-')
-        try:
-            ranges.append((int(low, 16), int(high or low, 16)))
-        except ValueError:  # not a range: its letters count as missing
-            continue
     return all(any(a <= ord(c) <= b for a, b in ranges) for c in text)
 
 
@@ -120,7 +111,8 @@ def film_font(addon, text=''):
 
 def tutorial_font(addon, text, repo_slug):
     """Use the clips reference's display face for Mentingo captions; never silently fall back."""
-    font, family, warning = film_font(addon, text)
+    # Branded overlays substitute individual missing glyphs during layout.
+    font, family, warning = film_font(addon, '' if repo_slug == 'Selleo/mentingo' else text)
     if repo_slug == 'Selleo/mentingo' and (family != 'all-round-gothic' or warning):
         raise ValueError('Mentingo tutorials require All Round Gothic 600 from the configured Adobe kit; ' +
                          (warning or 'incorrect configured font family'))

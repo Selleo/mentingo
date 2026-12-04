@@ -12,6 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 
 import cut  # noqa: E402
+import render_demo
 import montage
 import takes  # noqa: E402
 
@@ -144,6 +145,15 @@ class Colors(unittest.TestCase):
 
 
 class Fonts(unittest.TestCase):
+    def test_missing_overlay_glyphs_keep_the_mentingo_face(self):
+        with mock.patch.object(cut, 'film_font', return_value=('brand.otf', 'all-round-gothic', None)) as select:
+            self.assertEqual(cut.tutorial_font({}, 'Reakcja 👍', 'Selleo/mentingo'), 'brand.otf')
+            select.assert_called_once_with({}, '')
+        ranges = [(32, 126), (0x100, 0x17f)]
+        self.assertEqual(render_demo.overlay_text('Zażółć 👍🏽', ranges), 'Zażołć +1')
+        self.assertEqual(render_demo.overlay_text('Send 🚀', ranges), 'Send [rocket]')
+        self.assertEqual(render_demo.overlay_text('👍', ranges + [(0x1f44d, 0x1f44d)]), '👍')
+
     def test_the_glyphs_checked_are_the_ones_the_film_draws(self):
         # the cards' titles, the bar under the picture, the labels and keys over the footage: a brand font lacking
         # one of their letters would draw it as a box (the narration is spoken and captioned, never drawn)
