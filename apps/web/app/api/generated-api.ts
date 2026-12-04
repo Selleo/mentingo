@@ -34044,6 +34044,10 @@ export interface OpenCourseHandoffResponse {
 export interface ListMessagesResponse {
   data: {
     items: {
+      mentions?: {
+        ref: string;
+        displayName: string;
+      }[];
       /** @format uuid */
       id: string;
       clientMessageId?: string | null;
@@ -34118,6 +34122,10 @@ export interface SendMessageBody {
 export interface SendMessageResponse {
   data: {
     userMessage: {
+      mentions?: {
+        ref: string;
+        displayName: string;
+      }[];
       /** @format uuid */
       id: string;
       clientMessageId?: string | null;
@@ -34157,6 +34165,10 @@ export interface SendMessageResponse {
       updatedAt: string;
     };
     assistantMessage: {
+      mentions?: {
+        ref: string;
+        displayName: string;
+      }[];
       /** @format uuid */
       id: string;
       clientMessageId?: string | null;
@@ -40572,6 +40584,10 @@ export interface OpenCreatorSessionResponse {
       sourceRefs?: string[];
     }[];
     turns: {
+      mentions?: {
+        ref: string;
+        displayName: string;
+      }[];
       /** @format uuid */
       id: string;
       role: "user" | "assistant";
@@ -40625,6 +40641,10 @@ export interface GetCreatorSessionResponse {
       sourceRefs?: string[];
     }[];
     turns: {
+      mentions?: {
+        ref: string;
+        displayName: string;
+      }[];
       /** @format uuid */
       id: string;
       role: "user" | "assistant";
@@ -40767,6 +40787,10 @@ export interface SendCreatorCommandResponse {
       sourceRefs?: string[];
     }[];
     turns: {
+      mentions?: {
+        ref: string;
+        displayName: string;
+      }[];
       /** @format uuid */
       id: string;
       role: "user" | "assistant";
