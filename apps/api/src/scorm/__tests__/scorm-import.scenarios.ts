@@ -1,9 +1,12 @@
+import { MAX_SCORM_EXTRACTED_FILE_COUNT } from "../scorm-package-limits";
+
 import type { ScormManifestFixture } from "../../../test/helpers/scorm-packages";
 
 export const SCORM_PACKAGE_KIND = {
   EMPTY_ARCHIVE: "empty_archive",
   WITHOUT_MANIFEST: "without_manifest",
   WITH_MANIFEST: "with_manifest",
+  WITH_REPEATED_ENTRY: "with_repeated_entry",
 } as const;
 
 export type InvalidScormPackageScenario =
@@ -18,6 +21,13 @@ export type InvalidScormPackageScenario =
       reason: string;
       packageKind: typeof SCORM_PACKAGE_KIND.WITH_MANIFEST;
       manifest: ScormManifestFixture;
+      expectedMessage: string;
+    }
+  | {
+      reason: string;
+      packageKind: typeof SCORM_PACKAGE_KIND.WITH_REPEATED_ENTRY;
+      repeatedEntryName: string;
+      repeatCount: number;
       expectedMessage: string;
     };
 
@@ -59,6 +69,13 @@ export const INVALID_STREAMED_PACKAGES: InvalidScormPackageScenario[] = [
     expectedMessage: "adminScorm.errors.manifestMissing",
   },
   MISSING_LAUNCH_FILE_SCENARIO,
+  {
+    reason: "more file entries than allowed under one repeated path",
+    packageKind: SCORM_PACKAGE_KIND.WITH_REPEATED_ENTRY,
+    repeatedEntryName: "a.txt",
+    repeatCount: MAX_SCORM_EXTRACTED_FILE_COUNT,
+    expectedMessage: "adminScorm.errors.tooManyFiles",
+  },
 ];
 
 export const INVALID_BUFFERED_PACKAGES: InvalidScormPackageScenario[] = [

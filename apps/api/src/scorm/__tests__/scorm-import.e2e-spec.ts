@@ -28,6 +28,7 @@ import {
   buildMinimalScormPackage,
   buildPackageWithoutManifest,
   buildScormZip,
+  buildScormZipWithRepeatedEntry,
   renderScormManifest,
   SCORM_FIXTURE_FILENAME,
 } from "../../../test/helpers/scorm-packages";
@@ -40,6 +41,7 @@ import {
   INVALID_STREAMED_PACKAGES,
   NESTED_MANIFEST_PACKAGE,
   SCORM_PACKAGE_KIND,
+  SINGLE_SCO_MANIFEST,
   SINGLE_SCO_PACKAGE_FILES,
 } from "./scorm-import.scenarios";
 
@@ -92,6 +94,18 @@ const buildInvalidPackage = (scenario: InvalidScormPackageScenario) =>
         "imsmanifest.xml": renderScormManifest(manifest),
         ...SINGLE_SCO_PACKAGE_FILES,
       }),
+    )
+    .with(
+      { packageKind: SCORM_PACKAGE_KIND.WITH_REPEATED_ENTRY },
+      ({ repeatedEntryName, repeatCount }) =>
+        buildScormZipWithRepeatedEntry(
+          {
+            "imsmanifest.xml": renderScormManifest(SINGLE_SCO_MANIFEST),
+            ...SINGLE_SCO_PACKAGE_FILES,
+          },
+          repeatedEntryName,
+          repeatCount,
+        ),
     )
     .exhaustive();
 

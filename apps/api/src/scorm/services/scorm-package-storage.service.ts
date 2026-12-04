@@ -223,6 +223,7 @@ export class ScormPackageStorageService {
     stagedFileReference: string,
   ): Promise<StreamedScormPackageScan> {
     const filePaths = new Set<string>();
+    let fileEntryCount = 0;
     let totalUncompressedSize = 0;
     let manifestXml: string | undefined;
     let manifestEntryName: string | undefined;
@@ -234,9 +235,10 @@ export class ScormPackageStorageService {
 
       const normalizedPath = normalizeScormRelativePath(entry.path);
       filePaths.add(normalizedPath);
+      fileEntryCount += 1;
       totalUncompressedSize += entry.uncompressedSize ?? 0;
 
-      assertScormPackageWithinLimits({ fileCount: filePaths.size, totalUncompressedSize });
+      assertScormPackageWithinLimits({ fileCount: fileEntryCount, totalUncompressedSize });
 
       if (!manifestXml && isScormManifestPath(normalizedPath)) {
         manifestEntryName = normalizedPath;

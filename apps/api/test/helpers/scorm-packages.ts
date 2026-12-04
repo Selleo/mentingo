@@ -146,3 +146,25 @@ export const buildPackageWithoutManifest = () =>
   buildScormZip({ "index.html": html("Missing", "missing manifest") });
 
 export const buildEmptyZip = () => new AdmZip().toBuffer();
+
+export const buildScormZipWithRepeatedEntry = (
+  files: Record<string, string>,
+  repeatedEntryName: string,
+  repeatCount: number,
+) => {
+  const zip = new AdmZip(buildScormZip(files));
+  const repeatedEntryPrefix = `${repeatedEntryName}.repeat-`;
+
+  for (let index = 0; index < repeatCount; index += 1) {
+    zip.addFile(`${repeatedEntryPrefix}${index}`, Buffer.alloc(0));
+  }
+
+  zip
+    .getEntries()
+    .filter((entry) => entry.entryName.startsWith(repeatedEntryPrefix))
+    .forEach((entry) => {
+      entry.entryName = repeatedEntryName;
+    });
+
+  return zip.toBuffer();
+};
