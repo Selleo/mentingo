@@ -76,6 +76,9 @@ import { MasterCourseWorker } from "./master-course/master-course.worker";
 import { CourseLessonMediaService } from "./media/course-lesson-media.service";
 import { CourseMediaUrlService } from "./media/course-media-url.service";
 import { CourseMediaRepository } from "./media/course-media.repository";
+import { NewPublicCourseNotificationHandler } from "./new-public-course/new-public-course-notification.handler";
+import { NewPublicCourseNotificationRepository } from "./new-public-course/new-public-course-notification.repository";
+import { NewPublicCourseNotificationService } from "./new-public-course/new-public-course-notification.service";
 import { CourseDetailRepository } from "./overview/course-detail.repository";
 import { CourseDetailService } from "./overview/course-detail.service";
 import { CourseAuthorRepository } from "./ownership/course-author.repository";
@@ -150,6 +153,9 @@ import { CourseStatisticsService } from "./statistics/course-statistics.service"
     CourseTranslationService,
     CourseDueDateNotificationRepository,
     CourseDueDateNotificationService,
+    NewPublicCourseNotificationRepository,
+    NewPublicCourseNotificationService,
+    NewPublicCourseNotificationHandler,
     CourseAuthorRepository,
     CourseAuthorService,
     CourseStudentModeRepository,
