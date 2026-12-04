@@ -1,0 +1,106 @@
+import { Controller, Delete, Get, Param, Post, Query, UsePipes } from "@nestjs/common";
+import { ApiOperation } from "@nestjs/swagger";
+import { PERMISSIONS, SupportedLanguages } from "@repo/shared";
+import { Type } from "@sinclair/typebox";
+import { Validate } from "nestjs-typebox";
+
+import { baseResponse, BaseResponse, UUIDSchema, type UUIDType } from "src/common";
+import { RequirePermission } from "src/common/decorators/require-permission.decorator";
+import { CurrentUser } from "src/common/decorators/user.decorator";
+import { SanitizeRichTextPipe } from "src/common/pipes/sanitize-rich-text.pipe";
+import { CurrentUserType } from "src/common/types/current-user.type";
+import { CourseService } from "src/courses/course.service";
+import { CourseTranslationService } from "src/courses/languages/course-translation.service";
+import { supportedLanguagesSchema } from "src/courses/schemas/course.schema";
+
+@UsePipes(SanitizeRichTextPipe)
+@Controller("course")
+export class CourseTranslationController {
+  constructor(
+    private readonly courseService: CourseService,
+    private readonly courseTranslationService: CourseTranslationService,
+  ) {}
+
+  @Get("beta-course-missing-translations")
+  @RequirePermission(PERMISSIONS.COURSE_UPDATE, PERMISSIONS.COURSE_UPDATE_OWN)
+  @Validate({
+    request: [
+      { type: "query", name: "id", schema: UUIDSchema, required: true },
+      { type: "query", name: "language", schema: supportedLanguagesSchema },
+    ],
+    response: baseResponse(Type.Object({ hasMissingTranslations: Type.Boolean() })),
+  })
+  @ApiOperation({ operationId: "CourseController_hasMissingTranslations" })
+  async hasMissingTranslations(
+    @Query("id") id: UUIDType,
+    @Query("language") language: SupportedLanguages,
+    @CurrentUser() currentUser: CurrentUserType,
+  ): Promise<BaseResponse<{ hasMissingTranslations: boolean }>> {
+    const hasMissingTranslations = await this.courseTranslationService.hasMissingTranslations(
+      id,
+      language,
+      currentUser,
+    );
+
+    return new BaseResponse({ hasMissingTranslations });
+  }
+
+  @Post("beta-create-language/:courseId")
+  @RequirePermission(PERMISSIONS.COURSE_UPDATE, PERMISSIONS.COURSE_UPDATE_OWN)
+  @Validate({
+    request: [
+      { type: "query", name: "language", schema: supportedLanguagesSchema },
+      { type: "param", name: "courseId", schema: UUIDSchema },
+    ],
+  })
+  @ApiOperation({ operationId: "CourseController_createLanguage" })
+  async createLanguage(
+    @Query("language") language: SupportedLanguages,
+    @Param("courseId") courseId: UUIDType,
+    @CurrentUser() currentUser: CurrentUserType,
+  ) {
+    await this.courseTranslationService.createLanguage(courseId, language, currentUser);
+  }
+
+  @Delete("language/:courseId")
+  @RequirePermission(PERMISSIONS.COURSE_UPDATE, PERMISSIONS.COURSE_UPDATE_OWN)
+  @Validate({
+    request: [
+      { type: "param", name: "courseId", schema: UUIDSchema },
+      { type: "query", name: "language", schema: supportedLanguagesSchema },
+    ],
+  })
+  @ApiOperation({ operationId: "CourseController_deleteLanguage" })
+  async deleteLanguage(
+    @Param("courseId") courseId: UUIDType,
+    @Query("language") language: SupportedLanguages,
+    @CurrentUser() currentUser: CurrentUserType,
+  ) {
+    return this.courseService.deleteLanguage(courseId, language, currentUser);
+  }
+
+  @Post("generate-translations/:courseId")
+  @RequirePermission(PERMISSIONS.COURSE_UPDATE, PERMISSIONS.COURSE_UPDATE_OWN)
+  @Validate({
+    request: [
+      {
+        type: "query",
+        name: "language",
+        schema: supportedLanguagesSchema,
+      },
+      { type: "param", name: "courseId", schema: UUIDSchema },
+    ],
+  })
+  @ApiOperation({ operationId: "CourseController_generateTranslations" })
+  async generateTranslations(
+    @Query("language") language: SupportedLanguages,
+    @Param("courseId") courseId: UUIDType,
+    @CurrentUser() currentUser: CurrentUserType,
+  ) {
+    return this.courseTranslationService.generateMissingTranslations(
+      courseId,
+      language,
+      currentUser,
+    );
+  }
+}
