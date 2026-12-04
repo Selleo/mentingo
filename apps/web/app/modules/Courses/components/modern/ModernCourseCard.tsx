@@ -346,11 +346,7 @@ const ModernCourseCard = (props: ModernCourseCardProps) => {
                   statusBadge.className,
                 )}
               >
-                <statusBadge.Icon
-                  className="size-3 shrink-0 -translate-y-px"
-                  strokeWidth={2.5}
-                  aria-hidden
-                />
+                <statusBadge.Icon className="size-3 shrink-0" strokeWidth={2.5} aria-hidden />
                 {statusBadge.label}
               </span>
             )}

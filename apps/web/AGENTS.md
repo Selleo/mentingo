@@ -63,7 +63,8 @@ Frontend-specific instructions for `apps/web`. Preserve generated API usage, rou
 
 ## Design System
 
-- The Mentingo design tokens are owned by the app; do not add an external design system package. Values live in `app/styles/design-tokens.css` (`--mtg-*` primitives, `--mds-*` semantic tokens, the self-hosted All Round Gothic font from `public/fonts`), and their Tailwind names in `app/styles/design-tokens.ts`, spread into `tailwind.config.ts`.
+- The Mentingo design tokens are owned by the app; do not add an external design system package. Values live in `app/styles/design-tokens.css` (`--mtg-*` primitives, `--mds-*` semantic tokens, `--mtg-font-gothic` for All Round Gothic), and their Tailwind names in `app/styles/design-tokens.ts`, spread into `tailwind.config.ts`.
+- All Round Gothic comes from the Adobe Fonts (Typekit) kit imported in `app/index.css`; the kit has weight 600 only, so do not self-host font files or rely on other Gothic weights.
 - `app/index.css` maps the theme variables and `.h1`–`.details` text styles to these tokens. Existing classes (`.h4`, `.body-sm`, `neutral-*`, `rounded-lg`) already resolve to them.
 - For new UI, use the `mds-` utilities (`text-mds-text`, `border-mds-border`, `rounded-mds-card`, `p-mds-24`) or `var(--mds-*)`; do not add raw hex, px or ms values. `cn` from `app/lib/utils.ts` merges `mds-` classes correctly.
 - Shadows use the Tailwind scale (`shadow-sm` … `shadow-2xl`) and `drop-shadow-card` / `drop-shadow-primary`; the only `mds` shadow is `shadow-mds-focus-ring`.

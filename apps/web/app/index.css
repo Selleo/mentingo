@@ -17,7 +17,7 @@ body {
   height: 100%;
 }
 
-/* All Round Gothic for headings (self-hosted, see styles/design-tokens.css) */
+/* All Round Gothic for headings (Typekit kit imported above, see styles/design-tokens.css) */
 .font-gothic {
   font-family: var(--mds-font-display);
 }

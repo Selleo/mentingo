@@ -88,7 +88,7 @@ export const TypographySection = () => {
               font-mds-display · {fonts["--mds-font-display"]}
             </code>
             <p className="body-sm text-mds-text-body">
-              Nagłówki, przyciski i etykiety. Wagi 200–700, pliki w public/fonts.
+              Nagłówki, przyciski i etykiety. Waga 600, z kitu Adobe Fonts (Typekit).
             </p>
           </div>
           <div className="flex flex-col gap-y-mds-12 rounded-mds-inner border border-mds-border bg-mds-bg-surface p-mds-24">

@@ -5,43 +5,8 @@
    --mds-radius-*, --mds-text-* …). Values change at breakpoints (768, 1280, 1920 px).
    Shadows are not tokens here: the app uses the Tailwind shadow scale and drop-shadow-card/primary. */
 
-/* All Round Gothic, the heading font, self-hosted from public/fonts.
-   Commercial font: check the font licence before shipping the files. */
-@font-face {
-  font-family: "All Round Gothic";
-  src: url("/fonts/allroundgothic-xlight.woff2") format("woff2");
-  font-weight: 200;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "All Round Gothic";
-  src: url("/fonts/allroundgothic-book.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "All Round Gothic";
-  src: url("/fonts/allroundgothic-medium.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "All Round Gothic";
-  src: url("/fonts/allroundgothic-demi.woff2") format("woff2");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "All Round Gothic";
-  src: url("/fonts/allroundgothic-bold.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
+/* All Round Gothic, the heading font, comes from the Adobe Fonts (Typekit) kit imported in
+   app/index.css. The kit has weight 600 only, which every display text token uses. */
 
 /* ---------- LAYER 1 · PRIMITIVES ---------- */
 :root {
@@ -72,7 +37,7 @@
   --mtg-additional-3: #fbfcf8;
 
   /* Typefaces */
-  --mtg-font-gothic: "All Round Gothic", "all-round-gothic", "Century Gothic", system-ui, sans-serif;
+  --mtg-font-gothic: "all-round-gothic", "Century Gothic", system-ui, sans-serif;
   --mtg-font-sans: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 

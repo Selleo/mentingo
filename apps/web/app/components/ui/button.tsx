@@ -29,10 +29,6 @@ const designSystemVariants: Array<
   "destructive-outline",
 ];
 
-// All Round Gothic caps sit ~1.5px above the centre of their line box, so an icon next to them
-// looks low. Text sizes lift direct child icons by 1px; the icon size (no text) stays centred.
-const designSystemIconOffset = "[&>svg]:-translate-y-px";
-
 // Variants that take the design system heights, padding and 12px text.
 const designSystemSizeVariants: Array<(typeof designSystemVariants)[number] | "ghost"> = [
   ...designSystemVariants,
@@ -112,7 +108,6 @@ const buttonVariantStyles = cva(
         size: "default",
         class: cn(
           "h-[var(--mds-button-height-small)] px-5 py-0 text-[length:var(--mds-text-button-size)]",
-          designSystemIconOffset,
         ),
       },
       {
@@ -120,7 +115,6 @@ const buttonVariantStyles = cva(
         size: "lg",
         class: cn(
           "h-[var(--mds-button-height-big)] px-[var(--mds-space-32)] text-[length:var(--mds-text-button-lg-size)]",
-          designSystemIconOffset,
         ),
       },
       {
@@ -129,7 +123,6 @@ const buttonVariantStyles = cva(
         size: "sm",
         class: cn(
           "h-[var(--mds-button-height-compact)] px-5 text-[length:var(--mds-text-button-size)]",
-          designSystemIconOffset,
         ),
       },
     ],
