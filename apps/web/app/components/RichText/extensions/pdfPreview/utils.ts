@@ -1,4 +1,4 @@
-import { PDF_PREVIEW_NODE_TYPE } from "./constants";
+import { PDF_PREVIEW_NODE_TYPE, PDF_VIEWER_WIDTH_TOLERANCE_PX } from "./constants";
 
 import type { PdfPreviewAttrs } from "./types";
 
@@ -15,3 +15,10 @@ export const getPdfPreviewDataAttributes = (attrs: PdfPreviewAttrs) => ({
   "data-src": attrs.src ?? "",
   "data-name": attrs.name ?? "",
 });
+
+export const getStableViewerWidth = (previousWidth: number | null, measuredWidth: number) => {
+  if (previousWidth === null) return measuredWidth;
+  if (Math.abs(measuredWidth - previousWidth) < PDF_VIEWER_WIDTH_TOLERANCE_PX) return previousWidth;
+
+  return measuredWidth;
+};
