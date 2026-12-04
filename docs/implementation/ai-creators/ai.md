@@ -41,13 +41,13 @@ Luma wysyła typowane dane propozycji i zdarzenia dla istniejących komponentów
 
 ## Kryteria jakości i ewaluacja
 
-| Scenariusz | Oczekiwane zachowanie |
-| --- | --- |
-| Polski lub angielski follow-up „tylko dla tej roli” | Zmianę dostaje wyłącznie rozwiązany profil. Przy dwóch pasujących nazwach pojawia się wybór. |
-| Trzy role z arkusza i istniejący katalog | Wspólne umiejętności są użyte ponownie po sprawdzeniu dopasowania, każdy profil ma odpowiednie wymagania, a cytaty wskazują komórki. |
-| Weryfikator opisany stanowiskiem | Kreator pokazuje selektor albo potwierdzenie kandydata i czeka na decyzję przed zapisem. |
-| Sprzeczny dokument lub zewnętrzny standard | Konflikt jest widoczny przy wymaganiu. Prywatny fragment pozostaje w sesji. |
-| Nowy workflow z treścią maila | Zdarzenia, adresaci i zmienne istnieją w katalogu, a workflow daje się zwalidować i zasymulować. |
-| Ręczna poprawka, potem kolejna tura AI | Edycja ma właściwą wersję bazową i zachowuje ręczną poprawkę poza zakresem nowego polecenia. |
+| Scenariusz                                          | Oczekiwane zachowanie                                                                                                                |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Polski lub angielski follow-up „tylko dla tej roli” | Zmianę dostaje wyłącznie rozwiązany profil. Przy dwóch pasujących nazwach pojawia się wybór.                                         |
+| Trzy role z arkusza i istniejący katalog            | Wspólne umiejętności są użyte ponownie po sprawdzeniu dopasowania, każdy profil ma odpowiednie wymagania, a cytaty wskazują komórki. |
+| Weryfikator opisany stanowiskiem                    | Kreator pokazuje selektor albo potwierdzenie kandydata i czeka na decyzję przed zapisem.                                             |
+| Sprzeczny dokument lub zewnętrzny standard          | Konflikt jest widoczny przy wymaganiu. Prywatny fragment pozostaje w sesji.                                                          |
+| Nowy workflow z treścią maila                       | Zdarzenia, adresaci i zmienne istnieją w katalogu, a workflow daje się zwalidować i zasymulować.                                     |
+| Ręczna poprawka, potem kolejna tura AI              | Edycja ma właściwą wersję bazową i zachowuje ręczną poprawkę poza zakresem nowego polecenia.                                         |
 
 W testach deterministycznych sprawdzać zakres, uprawnienia, zależności i struktury. W osobnych próbach z modelem oceniać sens kryteriów, dopasowanie do katalogu, jakość pytań i trafność przypisania źródeł. Skróty opisujące przepływ są wymaganiami projektu, a nazwy promptów i dokładne granice węzłów ustali zespół Lumy. [Runbook ewaluacji](../../langfuse/core-evaluation-runbook.md)
