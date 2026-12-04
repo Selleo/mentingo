@@ -3,11 +3,10 @@ import { USER_ROLE } from "~/config/userRoles";
 import { LOGIN_PAGE_HANDLES } from "../../data/auth/handles";
 import { PLATFORM_LOGO_HANDLES } from "../../data/common/handles";
 import { CURRICULUM_TEST_DATA } from "../../data/curriculum/curriculum.data";
-import { NAVIGATION_HANDLES } from "../../data/navigation/handles";
 import { SETTINGS_PAGE_HANDLES } from "../../data/settings/handles";
 import { expect, test } from "../../fixtures/test.fixture";
 import { openLoginPageFlow } from "../../flows/auth/open-login-page.flow";
-import { prepareNavigationPageFlow } from "../../flows/navigation/prepare-navigation-page.flow";
+import { assertCollapsedSidebarSignetFlow } from "../../flows/navigation/assert-collapsed-sidebar-signet.flow";
 import { openPlatformCustomizationSettingsFlow } from "../../flows/settings/open-platform-customization-settings.flow";
 import { openSettingsPageAtOriginFlow } from "../../flows/settings/open-settings-page.flow";
 import { recordApiRequests } from "../../utils/api-requests";
@@ -48,14 +47,7 @@ test("admin uploads branding images that visitors and users see, then removes th
     await expect(visitor.page.getByTestId(PLATFORM_LOGO_HANDLES.CUSTOM)).toBeVisible();
     await expect(visitor.page.getByTestId(LOGIN_PAGE_HANDLES.BACKGROUND)).toBeVisible();
 
-    // The collapsed desktop sidebar shows the simple logo (signet).
-    await prepareNavigationPageFlow(page);
-    const collapseToggle = page.getByTestId(NAVIGATION_HANDLES.SIDEBAR_COLLAPSE_TOGGLE);
-    await collapseToggle.click();
-    await expect(collapseToggle).toHaveAttribute("aria-expanded", "false");
-    await expect(page.getByTestId(PLATFORM_LOGO_HANDLES.CUSTOM_SIGNET)).toBeVisible();
-    await collapseToggle.click();
-    await expect(collapseToggle).toHaveAttribute("aria-expanded", "true");
+    await assertCollapsedSidebarSignetFlow(page, PLATFORM_LOGO_HANDLES.CUSTOM_SIGNET);
 
     await openPlatformCustomizationSettingsFlow(page);
 
@@ -72,9 +64,7 @@ test("admin uploads branding images that visitors and users see, then removes th
     // The login page renders after the suspense global-settings query, which holds the background.
     await expect(visitor.page.getByTestId(LOGIN_PAGE_HANDLES.BACKGROUND)).toHaveCount(0);
 
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await prepareNavigationPageFlow(page);
-    await expect(page.getByTestId(PLATFORM_LOGO_HANDLES.DEFAULT_SIGNET)).toBeVisible();
+    await assertCollapsedSidebarSignetFlow(page, PLATFORM_LOGO_HANDLES.DEFAULT_SIGNET);
     await expect(page.getByTestId(PLATFORM_LOGO_HANDLES.CUSTOM_SIGNET)).toHaveCount(0);
   });
 });
