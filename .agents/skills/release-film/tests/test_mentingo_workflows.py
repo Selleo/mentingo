@@ -184,7 +184,10 @@ class Workflows(unittest.TestCase):
         chained = self.record['jobs']['publish']
         self.assertEqual(chained['uses'], './.github/workflows/release-film-publish.yml')
         self.assertEqual(chained['needs'], 'film')
-        self.assertNotIn('secrets', chained)
+        self.assertEqual(chained['secrets'], {'PR_VIDEO_UPLOAD_TOKEN': '${{ secrets.PR_VIDEO_UPLOAD_TOKEN }}'})
+        declared = self.publish['on']['workflow_call']['secrets']
+        self.assertEqual(set(declared), set(chained['secrets']))
+        self.assertIs(declared['PR_VIDEO_UPLOAD_TOKEN']['required'], True)
         self.assertEqual(chained['with'], {'run_id': '${{ github.run_id }}', 'target': 'release',
                                            'replace': '${{ inputs.replace }}'})
         self.assertEqual(chained['if'], "${{ format('{0}', inputs.publish) == 'true' }}")
