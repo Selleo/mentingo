@@ -560,6 +560,10 @@ export class ScormRepository {
     });
   }
 
+  async deletePackage(packageId: string) {
+    await this.db.delete(scormPackages).where(eq(scormPackages.id, packageId));
+  }
+
   async deleteLessonPackages(lessonId: string) {
     await this.db
       .delete(scormPackages)

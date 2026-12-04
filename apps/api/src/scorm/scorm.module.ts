@@ -12,12 +12,16 @@ import { ScormContentGrantsService } from "./content/scorm-content-grants.servic
 import { ScormContentController } from "./content/scorm-content.controller";
 import { ScormContentGuard } from "./content/scorm-content.guard";
 import { ScormContentMiddleware } from "./content/scorm-content.middleware";
+import { ScormContentService } from "./content/scorm-content.service";
 import { ScormRepository } from "./repositories/scorm.repository";
 import { ScormImportWorker } from "./scorm-import.worker";
 import { ScormQueueService } from "./scorm-queue.service";
 import { ScormTusUploadService } from "./scorm-tus-upload.service";
 import { ScormController } from "./scorm.controller";
-import { ScormService } from "./scorm.service";
+import { ScormImportNotifierService } from "./services/scorm-import-notifier.service";
+import { ScormImportService } from "./services/scorm-import.service";
+import { ScormPackageStorageService } from "./services/scorm-package-storage.service";
+import { ScormRuntimeService } from "./services/scorm-runtime.service";
 
 @Module({
   imports: [
@@ -30,7 +34,11 @@ import { ScormService } from "./scorm.service";
   ],
   controllers: [ScormController, ScormContentController],
   providers: [
-    ScormService,
+    ScormImportService,
+    ScormImportNotifierService,
+    ScormPackageStorageService,
+    ScormRuntimeService,
+    ScormContentService,
     ScormQueueService,
     ScormTusUploadService,
     ScormImportWorker,
@@ -39,7 +47,7 @@ import { ScormService } from "./scorm.service";
     ScormContentGrantsService,
     ScormContentGuard,
   ],
-  exports: [ScormService, ScormRepository, ScormTusUploadService],
+  exports: [ScormImportService, ScormRepository, ScormTusUploadService],
 })
 export class ScormModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {

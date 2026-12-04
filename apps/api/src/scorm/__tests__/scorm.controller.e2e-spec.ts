@@ -1,14 +1,12 @@
-import { Readable } from "node:stream";
+import { randomUUID } from "node:crypto";
 
 import {
-  COURSE_ENROLLMENT,
   SCORM_COMPLETION_STATUS,
   SCORM_PACKAGE_ENTITY_TYPE,
   SCORM_PACKAGE_STATUS,
   SCORM_SUCCESS_STATUS,
   SYSTEM_ROLE_SLUGS,
 } from "@repo/shared";
-import AdmZip from "adm-zip";
 import { and, eq, isNull } from "drizzle-orm";
 import request from "supertest";
 
@@ -35,12 +33,25 @@ import { createE2ETest } from "../../../test/create-e2e-test";
 import { createCategoryFactory } from "../../../test/factory/category.factory";
 import { createChapterFactory } from "../../../test/factory/chapter.factory";
 import { createCourseFactory } from "../../../test/factory/course.factory";
+import { createStudentCourseFactory } from "../../../test/factory/student-course.factory";
 import { createUserFactory } from "../../../test/factory/user.factory";
+import { InMemoryS3Service } from "../../../test/helpers/in-memory-s3-service";
+import {
+  buildMinimalScormPackage,
+  buildMultiScoScormPackage,
+  buildPackageWithoutManifest,
+  SCORM_FIXTURE_FILENAME,
+} from "../../../test/helpers/scorm-packages";
 import { cookieFor, truncateAllTables } from "../../../test/helpers/test-helpers";
+import { SCORM_1_2_VALUE_LIMITS } from "../scorm-runtime.constants";
+
+import {
+  INVALID_RUNTIME_COMMITS,
+  MAXIMUM_LENGTH_RUNTIME_COMMIT,
+} from "./scorm.controller.scenarios";
 
 import type { INestApplication } from "@nestjs/common";
 import type { DatabasePg } from "src/common";
-import type { FileStreamPayload } from "src/file/types/file-stream.type";
 import type { UserWithCredentials } from "test/factory/user.factory";
 
 jest.mock("load-esm", () => ({
@@ -56,172 +67,6 @@ jest.mock("load-esm", () => ({
 }));
 
 const PASSWORD = "Password123@";
-const PACKAGE_FILENAME = "minimal-scorm.zip";
-
-class InMemoryS3Service {
-  private readonly files = new Map<string, { buffer: Buffer; contentType: string }>();
-
-  async uploadFile(fileBuffer: Buffer | Readable, key: string, contentType: string) {
-    if (Buffer.isBuffer(fileBuffer)) {
-      this.files.set(key, { buffer: fileBuffer, contentType });
-      return;
-    }
-
-    const chunks: Buffer[] = [];
-    for await (const chunk of fileBuffer) {
-      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-    }
-
-    this.files.set(key, { buffer: Buffer.concat(chunks), contentType });
-  }
-
-  async deleteFile(key: string) {
-    this.files.delete(key);
-  }
-
-  async getFileBuffer(key: string) {
-    const file = this.files.get(key);
-
-    if (!file) {
-      const error = new Error("No such key") as Error & { name: string; Code: string };
-      error.name = "NoSuchKey";
-      error.Code = "NoSuchKey";
-      throw error;
-    }
-
-    return file.buffer;
-  }
-
-  async getFileStream(key: string): Promise<FileStreamPayload> {
-    const file = this.files.get(key);
-
-    if (!file) {
-      const error = new Error("No such key") as Error & { name: string; Code: string };
-      error.name = "NoSuchKey";
-      error.Code = "NoSuchKey";
-      throw error;
-    }
-
-    return {
-      stream: Readable.from(file.buffer),
-      contentType: file.contentType,
-      contentLength: file.buffer.length,
-      acceptRanges: "bytes",
-      statusCode: 200,
-    };
-  }
-
-  setContentType(key: string, contentType: string) {
-    const file = this.files.get(key);
-    if (!file) throw new Error(`Missing test S3 object ${key}`);
-    this.files.set(key, { ...file, contentType });
-  }
-
-  clear() {
-    this.files.clear();
-  }
-}
-
-const buildMinimalScormPackage = () => {
-  const zip = new AdmZip();
-
-  zip.addFile(
-    "imsmanifest.xml",
-    Buffer.from(
-      `<?xml version="1.0" encoding="UTF-8"?>
-<manifest identifier="mentingo-minimal-scorm" version="1.2"
-  xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
-  xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2">
-  <metadata>
-    <schema>ADL SCORM</schema>
-    <schemaversion>1.2</schemaversion>
-  </metadata>
-  <organizations default="ORG-1">
-    <organization identifier="ORG-1">
-      <title>Minimal SCORM Course</title>
-      <item identifier="ITEM-1" identifierref="RES-1">
-        <title>Launchable SCO</title>
-      </item>
-    </organization>
-  </organizations>
-  <resources>
-    <resource identifier="RES-1" type="webcontent" adlcp:scormtype="sco" href="index.html">
-      <file href="index.html" />
-      <file href="scripts/runtime.js" />
-    </resource>
-  </resources>
-</manifest>`,
-    ),
-  );
-  zip.addFile(
-    "index.html",
-    Buffer.from(
-      "<!doctype html><html><head><title>SCO</title></head><body>SCORM index</body></html>",
-    ),
-  );
-  zip.addFile("scripts/runtime.js", Buffer.from("window.__SCORM_FIXTURE__ = true;"));
-
-  return zip.toBuffer();
-};
-
-const buildMultiScoScormPackage = () => {
-  const zip = new AdmZip();
-
-  zip.addFile(
-    "imsmanifest.xml",
-    Buffer.from(
-      `<?xml version="1.0" encoding="UTF-8"?>
-<manifest identifier="mentingo-multi-scorm" version="1.2"
-  xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
-  xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2">
-  <metadata>
-    <schema>ADL SCORM</schema>
-    <schemaversion>1.2</schemaversion>
-  </metadata>
-  <organizations default="ORG-1">
-    <organization identifier="ORG-1">
-      <title>Multi SCO SCORM Lesson</title>
-      <item identifier="ITEM-1" identifierref="RES-1">
-        <title>Quiz SCO</title>
-      </item>
-      <item identifier="ITEM-2" identifierref="RES-2">
-        <title>Summary SCO</title>
-      </item>
-    </organization>
-  </organizations>
-  <resources>
-    <resource identifier="RES-1" type="webcontent" adlcp:scormtype="sco" href="quiz.html">
-      <file href="quiz.html" />
-    </resource>
-    <resource identifier="RES-2" type="webcontent" adlcp:scormtype="sco" href="summary.html">
-      <file href="summary.html" />
-    </resource>
-  </resources>
-</manifest>`,
-    ),
-  );
-  zip.addFile(
-    "quiz.html",
-    Buffer.from(
-      "<!doctype html><html><head><title>Quiz SCO</title></head><body>Quiz</body></html>",
-    ),
-  );
-  zip.addFile(
-    "summary.html",
-    Buffer.from(
-      "<!doctype html><html><head><title>Summary SCO</title></head><body>Summary</body></html>",
-    ),
-  );
-
-  return zip.toBuffer();
-};
-
-const buildPackageWithoutManifest = () => {
-  const zip = new AdmZip();
-  zip.addFile("index.html", Buffer.from("<html><body>missing manifest</body></html>"));
-  return zip.toBuffer();
-};
-
 describe("ScormController (e2e)", () => {
   let app: INestApplication;
   let db: DatabasePg;
@@ -231,6 +76,7 @@ describe("ScormController (e2e)", () => {
   let categoryFactory: ReturnType<typeof createCategoryFactory>;
   let courseFactory: ReturnType<typeof createCourseFactory>;
   let chapterFactory: ReturnType<typeof createChapterFactory>;
+  let studentCourseFactory: ReturnType<typeof createStudentCourseFactory>;
 
   const createAdmin = () =>
     userFactory
@@ -249,7 +95,7 @@ describe("ScormController (e2e)", () => {
     packageBuffer = buildMinimalScormPackage(),
   ) =>
     testRequest.attach("scormPackage", packageBuffer, {
-      filename: PACKAGE_FILENAME,
+      filename: SCORM_FIXTURE_FILENAME,
       contentType: "application/zip",
     });
 
@@ -286,7 +132,7 @@ describe("ScormController (e2e)", () => {
 
     expect(response.status).toBe(201);
 
-    const courseId = response.body.data.id as string;
+    const courseId: string = response.body.data.id;
     const [scormPackage] = await db
       .select()
       .from(scormPackages)
@@ -308,14 +154,8 @@ describe("ScormController (e2e)", () => {
     };
   };
 
-  const enrollStudent = async (studentId: string, courseId: string) => {
-    await db.insert(studentCourses).values({
-      studentId,
-      courseId,
-      status: COURSE_ENROLLMENT.ENROLLED,
-      enrolledAt: new Date().toISOString(),
-    });
-  };
+  const enrollStudent = (studentId: string, courseId: string) =>
+    studentCourseFactory.create({ studentId, courseId });
 
   beforeAll(async () => {
     s3Service = new InMemoryS3Service();
@@ -333,13 +173,17 @@ describe("ScormController (e2e)", () => {
     categoryFactory = createCategoryFactory(db);
     courseFactory = createCourseFactory(db);
     chapterFactory = createChapterFactory(db);
+    studentCourseFactory = createStudentCourseFactory(db);
   });
 
-  afterEach(async () => {
+  const resetTestState = async () => {
     jest.restoreAllMocks();
     s3Service.clear();
     await truncateAllTables(baseDb, db);
-  });
+  };
+
+  beforeEach(resetTestState);
+  afterEach(resetTestState);
 
   afterAll(async () => {
     await app.close();
@@ -418,7 +262,7 @@ describe("ScormController (e2e)", () => {
           .field("language", "en"),
       ).expect(201);
 
-      const lessonId = response.body.data.id as string;
+      const lessonId: string = response.body.data.id;
       const [lesson] = await db.select().from(lessons).where(eq(lessons.id, lessonId));
       const [scormPackage] = await db
         .select()
@@ -471,7 +315,7 @@ describe("ScormController (e2e)", () => {
           .field("language", "en"),
       ).expect(201);
 
-      const lessonId = createResponse.body.data.id as string;
+      const lessonId: string = createResponse.body.data.id;
 
       await attachScormPackage(
         request(app.getHttpServer())
@@ -697,7 +541,7 @@ describe("ScormController (e2e)", () => {
         buildMultiScoScormPackage(),
       ).expect(201);
 
-      const lessonId = importResponse.body.data.id as string;
+      const lessonId: string = importResponse.body.data.id;
       const [scormPackage] = await db
         .select()
         .from(scormPackages)
@@ -963,9 +807,138 @@ describe("ScormController (e2e)", () => {
       expect(chapterProgressAfterRetake.completedAt).toBeNull();
       expect(courseProgressAfterRetake.completedAt).toBeNull();
     });
+
+    describe("commit validation", () => {
+      const launchAsEnrolledStudent = async () => {
+        const admin = await createAdmin();
+        const student = await createStudent();
+        const imported = await importScormCourse(admin);
+        await enrollStudent(student.id, imported.courseId);
+        const cookies = await cookieFor(student, app);
+        const launchResponse = await request(app.getHttpServer())
+          .get(`/api/scorm/runtime/launch?lessonId=${imported.lessonId}&language=en`)
+          .set("Cookie", cookies)
+          .expect(200);
+        const launch = launchResponse.body.data;
+
+        return {
+          imported,
+          cookies,
+          commit: (values: Record<string, string>, commitCookies = cookies) =>
+            request(app.getHttpServer())
+              .post("/api/scorm/runtime/commit")
+              .set("Cookie", commitCookies)
+              .send({
+                attemptId: launch.attemptId,
+                packageId: launch.packageId,
+                scoId: launch.scoId,
+                lessonId: launch.lessonId,
+                courseId: launch.courseId,
+                values,
+                language: "en",
+              }),
+          findRuntimeState: async () => {
+            const [state] = await db
+              .select()
+              .from(scormRuntimeState)
+              .where(eq(scormRuntimeState.attemptId, launch.attemptId));
+            return state;
+          },
+        };
+      };
+
+      it.each(INVALID_RUNTIME_COMMITS)(
+        "rejects $reason without storing state",
+        async ({ values }) => {
+          const { commit, findRuntimeState } = await launchAsEnrolledStudent();
+
+          const response = await commit(values).expect(400);
+
+          expect(response.body.message).toBe("adminScorm.errors.runtime.invalidCmiValue");
+          expect((await findRuntimeState()).rawCmiJson).toEqual({});
+        },
+      );
+
+      it("accepts values at the maximum length and interaction keys", async () => {
+        const { commit, findRuntimeState } = await launchAsEnrolledStudent();
+
+        await commit(MAXIMUM_LENGTH_RUNTIME_COMMIT).expect(201);
+
+        const state = await findRuntimeState();
+        expect(state.lessonLocation).toHaveLength(
+          SCORM_1_2_VALUE_LIMITS.LESSON_LOCATION_MAX_LENGTH,
+        );
+        expect(state.suspendData).toHaveLength(SCORM_1_2_VALUE_LIMITS.SUSPEND_DATA_MAX_LENGTH);
+        expect(state.rawCmiJson).toEqual(
+          expect.objectContaining({
+            "cmi.interactions.0.id": "question-1",
+            "cmi.objectives.2.status": "passed",
+          }),
+        );
+      });
+
+      it("stores scores only when they are numeric", async () => {
+        const { commit, findRuntimeState } = await launchAsEnrolledStudent();
+
+        await commit({
+          "cmi.core.score.raw": " 42.5 ",
+          "cmi.core.score.min": "zero",
+          "cmi.core.score.max": "",
+          "cmi.core.lesson_status": "browsed",
+        }).expect(201);
+
+        const state = await findRuntimeState();
+        expect(state.scoreRaw).toBe("42.5000");
+        expect(state.scoreMin).toBeNull();
+        expect(state.scoreMax).toBeNull();
+        expect(state.completionStatus).toBe(SCORM_COMPLETION_STATUS.UNKNOWN);
+        expect(state.successStatus).toBe(SCORM_SUCCESS_STATUS.UNKNOWN);
+      });
+
+      it("rejects commits to another learner's attempt as stale state", async () => {
+        const { commit, imported, findRuntimeState } = await launchAsEnrolledStudent();
+        const otherStudent = await createStudent();
+        await enrollStudent(otherStudent.id, imported.courseId);
+
+        const response = await commit(
+          { "cmi.core.lesson_status": "completed" },
+          await cookieFor(otherStudent, app),
+        ).expect(409);
+
+        expect(response.body.message).toBe("courseRepetition.errors.staleState");
+        expect((await findRuntimeState()).rawCmiJson).toEqual({});
+      });
+    });
+
+    it("rejects launching an unknown lesson as stale state", async () => {
+      const admin = await createAdmin();
+
+      const response = await request(app.getHttpServer())
+        .get(`/api/scorm/runtime/launch?lessonId=${randomUUID()}&language=en`)
+        .set("Cookie", await cookieFor(admin, app))
+        .expect(409);
+
+      expect(response.body.message).toBe("courseRepetition.errors.staleState");
+    });
   });
 
   describe("isolated SCORM content", () => {
+    it("returns not found for a file missing from the extracted package", async () => {
+      const admin = await createAdmin();
+      const imported = await importScormCourse(admin);
+      const launched = await request(app.getHttpServer())
+        .get(`/api/scorm/runtime/launch?lessonId=${imported.lessonId}&language=en`)
+        .set("Cookie", await cookieFor(admin, app))
+        .expect(200);
+      const url = new URL(launched.body.data.launchUrl);
+      const prefix = url.pathname.replace(/\/player$/, "");
+
+      await request(app.getHttpServer())
+        .get(`${prefix}/assets/missing.js`)
+        .set("Host", url.host)
+        .expect(404);
+    });
+
     it("serves scoped assets without application cookies and blocks the application route", async () => {
       const admin = await createAdmin();
       const student = await createStudent();

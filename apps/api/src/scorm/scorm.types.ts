@@ -1,3 +1,4 @@
+import type { ScormRepository } from "./repositories/scorm.repository";
 import type { InitScormImportBody } from "./schemas/scormImport.schema";
 import type { ScormTusUploadState } from "./scorm-tus-upload.types";
 import type {
@@ -165,31 +166,9 @@ export type ParsedScormManifest = {
   scos: ScormScoManifest[];
 };
 
-export type PreparedPackageArtifacts = {
-  packageId: UUIDType;
+export type PreparedPackageArtifacts = ScormPackageArtifacts & {
   entries: AdmZip.IZipEntry[];
-  manifest: ParsedScormManifest;
-  originalFileReference: string;
-  extractedFilesReference: string;
-  manifestReference: string;
-  originalFile: Express.Multer.File;
-};
-
-export type PreparedStreamedPackageArtifacts = {
-  packageId: UUIDType;
-  manifest: ParsedScormManifest;
-  originalFileReference: string;
-  extractedFilesReference: string;
-  manifestReference: string;
-  originalFile: QueuedScormPackageFile;
-  filePaths: Set<string>;
-};
-
-export type StreamedPackageUploadArtifacts = {
-  packageId: UUIDType;
-  originalFileReference: string;
-  extractedFilesReference: string;
-  originalFile: QueuedScormPackageFile;
+  originalFile: BufferedScormPackage;
 };
 
 type PersistPackageParamsBase = {
@@ -246,3 +225,74 @@ export type UpsertScormRuntimeState = {
   entry?: string | null;
   exit?: string | null;
 };
+
+export type ScormRuntimeValues = Record<string, string>;
+
+export type StoredScormRuntimeState = {
+  rawCmiJson: unknown;
+  completionStatus: ScormCompletionStatus;
+  successStatus: ScormSuccessStatus;
+  totalTime: string | null;
+};
+
+export type ScormCourseImportTarget = Pick<
+  CreateScormCourseImportJobData,
+  "action" | "metadata" | "isPlaywrightTest"
+>;
+
+export type ScormLessonImportTarget = Pick<CreateScormLessonImportJobData, "action" | "metadata">;
+
+export type ScormLessonPackageAttachTarget = Pick<
+  AttachScormLessonPackageJobData,
+  "action" | "lessonId" | "metadata"
+>;
+
+export type ScormImportTarget =
+  | ScormCourseImportTarget
+  | ScormLessonImportTarget
+  | ScormLessonPackageAttachTarget;
+
+export type ScormPackageRecord = Omit<PersistLessonPackageParams, "lessonId" | "language">;
+
+export type PersistedScormImport = {
+  id: UUIDType;
+  packageId: UUIDType;
+  publishCreatedEvent: () => Promise<unknown>;
+};
+
+export type ScormPackageArtifacts = {
+  packageId: UUIDType;
+  manifest: ParsedScormManifest;
+  originalFileReference: string;
+  extractedFilesReference: string;
+  manifestReference: string;
+};
+
+export type StreamedScormPackageScan = {
+  filePaths: Set<string>;
+  manifestXml: string;
+  manifestEntryName: string;
+};
+
+export type ScormImportStatusSubject = {
+  action: ScormImportTarget["action"];
+  userId: UUIDType;
+  packageId: UUIDType;
+  language: SupportedLanguages;
+  result?: ScormImportResult;
+};
+
+export type ScormRuntimeRequestBody = (ScormRuntimeCommitParams | ScormRuntimeFinishParams)["body"];
+
+export type LaunchableScormSco = NonNullable<
+  Awaited<ReturnType<ScormRepository["findLaunchableSco"]>>
+>;
+
+export type ScormAttemptContext = NonNullable<
+  Awaited<ReturnType<ScormRepository["findAttemptContextForUpdate"]>>
+>;
+
+export type BufferedScormPackage = Pick<
+  Express.Multer.File,
+  "buffer" | "originalname" | "mimetype" | "size"
+>;
