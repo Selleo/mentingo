@@ -3,6 +3,7 @@ import { USER_ROLE } from "~/config/userRoles";
 import { LOGIN_PAGE_HANDLES } from "../../data/auth/handles";
 import { PLATFORM_LOGO_HANDLES } from "../../data/common/handles";
 import { CURRICULUM_TEST_DATA } from "../../data/curriculum/curriculum.data";
+import { NAVIGATION_HANDLES } from "../../data/navigation/handles";
 import { SETTINGS_PAGE_HANDLES } from "../../data/settings/handles";
 import { expect, test } from "../../fixtures/test.fixture";
 import { openLoginPageFlow } from "../../flows/auth/open-login-page.flow";
@@ -47,12 +48,14 @@ test("admin uploads branding images that visitors and users see, then removes th
     await expect(visitor.page.getByTestId(PLATFORM_LOGO_HANDLES.CUSTOM)).toBeVisible();
     await expect(visitor.page.getByTestId(LOGIN_PAGE_HANDLES.BACKGROUND)).toBeVisible();
 
-    // The navigation shows the simple logo (signet) below the 2xl breakpoint.
-    const desktopViewport = page.viewportSize();
-    await page.setViewportSize({ width: 1280, height: 800 });
+    // The collapsed desktop sidebar shows the simple logo (signet).
     await prepareNavigationPageFlow(page);
+    const collapseToggle = page.getByTestId(NAVIGATION_HANDLES.SIDEBAR_COLLAPSE_TOGGLE);
+    await collapseToggle.click();
+    await expect(collapseToggle).toHaveAttribute("aria-expanded", "false");
     await expect(page.getByTestId(PLATFORM_LOGO_HANDLES.CUSTOM_SIGNET)).toBeVisible();
-    if (desktopViewport) await page.setViewportSize(desktopViewport);
+    await collapseToggle.click();
+    await expect(collapseToggle).toHaveAttribute("aria-expanded", "true");
 
     await openPlatformCustomizationSettingsFlow(page);
 

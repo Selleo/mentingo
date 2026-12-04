@@ -20,6 +20,8 @@ import { shouldHideTopbarAndSidebar } from "~/modules/Admin/Admin.layout";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { areLeaderboardsEnabled } from "~/modules/Gamification/Leaderboard/leaderboard.utils";
 
+import { NAVIGATION_HANDLES } from "../../../e2e/data/navigation/handles";
+
 import { NavigationFooter } from "./NavigationFooter";
 import { NavigationHeader } from "./NavigationHeader";
 import { NavigationMenu } from "./NavigationMenu";
@@ -234,6 +236,7 @@ export function Navigation({ menuItems }: DashboardNavigationProps) {
         {is2xlBreakpoint && (
           <button
             type="button"
+            data-testid={NAVIGATION_HANDLES.SIDEBAR_COLLAPSE_TOGGLE}
             onClick={toggleSidebarCollapsed}
             aria-expanded={!isSidebarCollapsed}
             // Expanded, the visible text names the button; collapsed, only the icon is shown.
