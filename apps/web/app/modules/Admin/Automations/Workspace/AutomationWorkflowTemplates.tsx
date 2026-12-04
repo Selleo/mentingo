@@ -50,6 +50,7 @@ export function AutomationWorkflowTemplates() {
         </p>
       </div>
       <SearchInput
+        fieldSize="sm"
         value={search}
         onChange={(event) => setSearch(event.target.value)}
         aria-label={t("automationWorkspace.searchTemplates")}
