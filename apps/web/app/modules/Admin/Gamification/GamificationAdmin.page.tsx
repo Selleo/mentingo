@@ -106,7 +106,7 @@ function GamificationAdmin() {
                       key={achievement.id}
                       data-testid={GAMIFICATION_ADMIN_HANDLES.row(achievement.id)}
                       onClick={() => navigate(`/admin/gamification/achievements/${achievement.id}`)}
-                      className="cursor-pointer hover:bg-neutral-100"
+                      className="cursor-pointer hover:bg-neutral-50"
                     >
                       <TableCell>
                         <div className="flex items-center gap-3">

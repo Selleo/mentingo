@@ -246,7 +246,7 @@ export function CourseStudentsQuizResultsTable({
                 row.original.lessonId,
               )}
               data-state={row.getIsSelected() && "selected"}
-              className="cursor-pointer hover:bg-neutral-100"
+              className="cursor-pointer hover:bg-neutral-50"
             >
               {row.getVisibleCells().map((cell) => (
                 <TableCell key={cell.id}>

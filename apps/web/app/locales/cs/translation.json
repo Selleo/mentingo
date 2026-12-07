@@ -7031,6 +7031,7 @@
     },
     "contents": {
       "title": "Obsah",
+      "students": "Studenti",
       "statistics": "Statistiky",
       "edit": "Upravit obsah",
       "missingTranslationsTitle": "Chybějící překlady",
@@ -7069,7 +7070,12 @@
       "category": "Kategorie",
       "certificate": "Certifikát",
       "certificateDescription": "Po dokončení všech lekcí",
-      "configureCertificate": "Nastavit"
+      "configure": "Nastavit",
+      "deadline": "Termín dokončení",
+      "nearestDeadline": "Nejbližší termín",
+      "noDeadline": "Bez termínu",
+      "moreSettings": "Další nastavení",
+      "lessSettings": "Méně nastavení"
     }
   },
   "courseAuthoring": {

@@ -17,6 +17,7 @@ describe("CourseOverviewTabs", () => {
         canEditContent={false}
         canShowChat
         canShowStatistics={false}
+        canShowStudents={false}
         hasMissingTranslations={false}
         onEditContent={vi.fn()}
         onTabChange={onTabChange}
@@ -40,6 +41,7 @@ describe("CourseOverviewTabs", () => {
         canEditContent
         canShowChat={false}
         canShowStatistics={false}
+        canShowStudents={false}
         hasMissingTranslations
         onEditContent={vi.fn()}
         onTabChange={vi.fn()}
@@ -67,6 +69,7 @@ describe("CourseOverviewTabs", () => {
         canEditContent
         canShowChat={false}
         canShowStatistics={false}
+        canShowStudents={false}
         hasMissingTranslations={false}
         onEditContent={vi.fn()}
         onTabChange={vi.fn()}

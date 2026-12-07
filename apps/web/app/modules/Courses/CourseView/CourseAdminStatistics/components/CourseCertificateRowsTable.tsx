@@ -87,7 +87,7 @@ export function CourseCertificateRowsTable({
           </TableHeader>
           <TableBody>
             {table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id} className="hover:bg-neutral-100">
+              <TableRow key={row.id} className="hover:bg-neutral-50">
                 {row.getVisibleCells().map((cell) => (
                   <TableCell key={cell.id}>
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

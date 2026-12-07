@@ -5,13 +5,16 @@ import {
   PERMISSIONS,
   type SupportedLanguages,
 } from "@repo/shared";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 import { useCurrentUser } from "~/api/queries";
 import { useMissingTranslations } from "~/api/queries/admin/useHasMissingTranslations";
 import { useGlobalSettings } from "~/api/queries/useGlobalSettings";
 import { canManageCourseByAuthor, hasPermission } from "~/common/permissions/permission.utils";
 import { cn } from "~/lib/utils";
+import { CourseEnrolled } from "~/modules/Admin/EditCourse/CourseEnrolled/CourseEnrolled";
+import { EDIT_COURSE_TABS } from "~/modules/Admin/EditCourse/EditCourse.types";
+import { useEditCourseTabs } from "~/modules/Admin/EditCourse/hooks/useEditCourseTabs";
 import { ChapterListOverview } from "~/modules/Courses/CourseView/components/ChapterListOverview";
 import { LessonStatusLegend } from "~/modules/Courses/CourseView/components/LessonStatusLegend";
 
@@ -75,10 +78,15 @@ export function TableOfContent({ idOrSlug, language }: TableOfContentProps) {
       hasPermission(permissions, PERMISSIONS.COURSE_DISCUSSION_READ),
   );
 
-  const activeTab =
-    selectedTab === COURSE_OVERVIEW_TABS.CHAT && !canShowChat
-      ? COURSE_OVERVIEW_TABS.TOC
-      : selectedTab;
+  const courseEditTabs = useEditCourseTabs();
+  // Same rule as the old "Enrolled students" settings tab, hidden in learning mode.
+  const canShowStudents =
+    isAdminExperience && courseEditTabs.some((tab) => tab.value === EDIT_COURSE_TABS.ENROLLED);
+
+  const isUnavailableTabSelected =
+    (selectedTab === COURSE_OVERVIEW_TABS.CHAT && !canShowChat) ||
+    (selectedTab === COURSE_OVERVIEW_TABS.STUDENTS && !canShowStudents);
+  const activeTab = isUnavailableTabSelected ? COURSE_OVERVIEW_TABS.TOC : selectedTab;
 
   const canDeleteAnyMessage = hasPermission(
     permissions,
@@ -132,7 +140,9 @@ export function TableOfContent({ idOrSlug, language }: TableOfContentProps) {
   // These tabs lay their own white cards on the page background instead of the shared white panel.
   const isChatTabShown =
     canShowChat && activeTab === COURSE_OVERVIEW_TABS.CHAT && Boolean(currentUser);
-  const isCardlessTabShown = isStatisticsTabShown || isAboutTabShown || isChatTabShown;
+  const isStudentsTabShown = activeTab === COURSE_OVERVIEW_TABS.STUDENTS;
+  const isCardlessTabShown =
+    isStatisticsTabShown || isAboutTabShown || isChatTabShown || isStudentsTabShown;
 
   return (
     <div data-section="toc" className="flex min-w-0 flex-col gap-y-mds-16">
@@ -141,6 +151,7 @@ export function TableOfContent({ idOrSlug, language }: TableOfContentProps) {
         canEditContent={canEditContent}
         canShowChat={canShowChat}
         canShowStatistics={canShowStatistics}
+        canShowStudents={canShowStudents}
         hasMissingTranslations={hasMissingTranslations}
         onEditContent={navigateToCourseEditor}
         onTabChange={setActiveTab}
@@ -159,6 +170,12 @@ export function TableOfContent({ idOrSlug, language }: TableOfContentProps) {
           requestedThreadId={threadRequest.threadId}
           onRequestedThreadShown={forgetRequestedThread}
         />
+      )}
+
+      {isStudentsTabShown && (
+        <Suspense fallback={<div className="h-48 animate-pulse rounded-xl bg-neutral-100" />}>
+          <CourseEnrolled courseId={course.id} language={language} />
+        </Suspense>
       )}
 
       {isStatisticsTabShown && (

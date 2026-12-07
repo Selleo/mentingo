@@ -4,7 +4,7 @@
 
 The course overview gives course managers one place to review the learner-facing course and manage its operational settings. The compact page keeps the hero, progress cards, certificate access, curriculum, discussions, and management controls close together.
 
-Learners use the same overview to understand the course, continue learning, review outcomes, and open an awarded certificate. Administrators can edit rich course details, manage the curriculum, and open a tabbed settings sheet for status, pricing, enrollment, sharing, and course behavior.
+Learners use the same overview to understand the course, continue learning, review outcomes, and open an awarded certificate. Administrators can edit rich course details, manage the curriculum, and open a tabbed settings sheet for status, pricing, sharing, and course behavior. Enrolled students have their own "Students" tab on the overview.
 
 ## Who Uses It
 
@@ -22,8 +22,9 @@ Learners use the same overview to understand the course, continue learning, revi
 - Edit course descriptions with rich-text formatting.
 - Update inline course-overview edits immediately without making the user wait for a broad page refresh.
 - Manage curriculum through a dedicated action while keeping the legacy editor focused on curriculum.
-- Organize status, pricing, enrollment, sharing, and course behavior in a consistent tabbed settings sheet.
-- Let editors of a non-shared course change the category, certificate, and course behavior switches inline from a "Course settings" card at the top of the side column, without opening the settings sheet.
+- Organize status, pricing, sharing, and course behavior in a consistent tabbed settings sheet.
+- Give administrators who can manage enrollment a "Students" tab after the discussion tab, listing enrolled students and groups with the existing enrollment actions; it is hidden in learning mode.
+- Let editors of a non-shared course change the category, completion deadline, certificate, and course behavior switches inline from a "Course settings" card at the top of the side column, without opening the settings sheet.
 - Keep draft courses in authoring mode by explaining that learning mode and progress tracking become available after publication.
 - Let eligible learners open a centered preview, download, and share an awarded certificate from the course page.
 - Keep mention suggestions usable with long participant names and near viewport edges.
@@ -34,7 +35,7 @@ Course teams spend less time navigating between management pages and see changes
 
 ## How It Works
 
-An administrator opens the course overview, selects a course language, and edits learner-facing details in place, or opens the settings sheet to choose a management area. The overview loads the selected course and language before showing the page, so users do not see a blank intermediate state. The selected language's learning outcomes can be edited independently, including clearing a translation without replacing the base-language content. Learners continue to see the base-language outcome fallback when a translated outcome is unavailable. Curriculum editing remains available through its dedicated action, and the course overview uses the established accordion curriculum with chapter counters, progress, access indicators, and lesson actions. Draft courses keep users out of learning mode and explain that publication is required before learning progress can be recorded. The course description and learning outcomes live in the About tab rather than in the hero or a details dialog: learners read them there, cards without content are left out, and editors of non-shared courses edit the description and each outcome in place. A "who it is for" section is not part of the course model yet. The hero and About tab remain usable on narrow screens. Editors of a non-shared course also see a "Course settings" card at the top of the side column: they pick the category, turn the certificate on or off (and open its configuration), and toggle the same course behavior switches as in the settings sheet; each change saves immediately. The card is hidden in learning mode, for learners, and on shared courses, whose editors keep the certificate row in the details card. A learner who completes a certificate-enabled course sees a certificate card and can open the existing localized preview in a centered modal.
+An administrator opens the course overview, selects a course language, and edits learner-facing details in place, or opens the settings sheet to choose a management area. The overview loads the selected course and language before showing the page, so users do not see a blank intermediate state. The selected language's learning outcomes can be edited independently, including clearing a translation without replacing the base-language content. Learners continue to see the base-language outcome fallback when a translated outcome is unavailable. Curriculum editing remains available through its dedicated action, and the course overview uses the established accordion curriculum with chapter counters, progress, access indicators, and lesson actions. Draft courses keep users out of learning mode and explain that publication is required before learning progress can be recorded. The course description and learning outcomes live in the About tab rather than in the hero or a details dialog: learners read them there, cards without content are left out, and editors of non-shared courses edit the description and each outcome in place. A "who it is for" section is not part of the course model yet. The hero and About tab remain usable on narrow screens. Editors of a non-shared course also see a "Course settings" card at the top of the side column: they pick the category, see the completion deadline and open the per-group deadline settings (when they can manage enrollment and groups), turn the certificate on or off (and open its configuration), and toggle the same course behavior switches as in the settings sheet; each change saves immediately. The details card still lists the deadline and certificate for these editors, read-only. The settings card is hidden in learning mode, for learners, and on shared courses, whose editors open the deadline and certificate settings from the details card instead. A learner who completes a certificate-enabled course sees a certificate card and can open the existing localized preview in a centered modal.
 
 ## Key Technical Context
 
@@ -50,7 +51,7 @@ An administrator opens the course overview, selects a course language, and edits
 
 ## Verification Notes
 
-- Source coverage exists for the modern overview, TOC tabs, About tab (description and outcomes, read-only and editing), settings drawer, certificates, and discussions.
+- Source coverage exists for the modern overview, TOC tabs (including the Students tab), About tab (description and outcomes, read-only and editing), settings drawer, certificates, and discussions.
 - API coverage verifies localized course outcomes for editor and learner experiences, including empty translated outcomes.
 - Existing responsive course-overview E2E coverage verifies accessible controls and visible learner actions at a 320px viewport; additional loading-transition assertions remain a follow-up opportunity.
 - Focused web and API tests verify that draft-course learning-mode entry is disabled and draft progress writes are rejected without creating progress.

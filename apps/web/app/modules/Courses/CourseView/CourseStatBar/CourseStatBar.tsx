@@ -1,17 +1,15 @@
 import { COURSE_STATUSES, PERMISSIONS } from "@repo/shared";
 import { Globe, Info, RefreshCw, Users } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useToggleCourseStudentMode } from "~/api/mutations";
-import { useBulkGroupCourseEnroll } from "~/api/mutations/admin/useBulkGroupCourseEnroll";
 import { useTransferCourseOwnership } from "~/api/mutations/admin/useTransferCourseOwnership";
 import { useUpdateCourse } from "~/api/mutations/admin/useUpdateCourse";
 import { useCurrentUser } from "~/api/queries";
 import { useCourseOwnershipCandidates } from "~/api/queries/admin/useCourseOwnershipCandidates";
-import { useGroupsByCourseQuery } from "~/api/queries/admin/useGroupsByCourse";
 import { useContentCreatorCourses } from "~/api/queries/useContentCreatorCourses";
-import { hasAllPermissions, hasPermission } from "~/common/permissions/permission.utils";
+import { hasPermission } from "~/common/permissions/permission.utils";
 import { cn } from "~/lib/utils";
 import { sumRemainingChapterDisplayDurations } from "~/modules/Courses/utils/formatDuration";
 
@@ -25,9 +23,10 @@ import CertificateModal from "./CertificateModal";
 import CertificateStatCard from "./CertificateStatCard";
 import { CourseDetailsRow } from "./CourseDetailsRow";
 import { shouldShowCourseSettingsCard } from "./CourseSettingsCard";
-import DeadlineModal, { type GroupDeadline } from "./DeadlineModal";
+import DeadlineModal from "./DeadlineModal";
 import DeadlineStatCard from "./DeadlineStatCard";
 import ProgressStatCard from "./ProgressStatCard";
+import { useCourseDeadlineSettings } from "./useCourseDeadlineSettings";
 
 import type { SupportedLanguages } from "@repo/shared";
 
@@ -56,13 +55,9 @@ const getGridClassName = ({
 
 export function CourseStatBar({ language, layout = "row" }: CourseHeroProps) {
   const { t, i18n } = useTranslation();
-  const { course, canEditCourse, isAdminExperience, isEffectiveStudentExperience } =
-    useCourseAccessProvider();
+  const { course, isAdminExperience, isEffectiveStudentExperience } = useCourseAccessProvider();
   const { data: currentUser } = useCurrentUser();
-  const canManageDeadlines = hasAllPermissions(currentUser?.permissions, [
-    PERMISSIONS.COURSE_ENROLLMENT,
-    PERMISSIONS.GROUP_READ,
-  ]);
+  const deadlineSettings = useCourseDeadlineSettings(language);
   const canManageCourseOwnership = hasPermission(
     currentUser?.permissions,
     PERMISSIONS.COURSE_UPDATE,
@@ -77,16 +72,10 @@ export function CourseStatBar({ language, layout = "row" }: CourseHeroProps) {
   const showAuthorSection = course.showAuthorSection ?? true;
 
   const [showCertificateModal, setShowCertificateModal] = useState(false);
-  const [showDeadlineModal, setShowDeadlineModal] = useState(false);
   const [showAuthorModal, setShowAuthorModal] = useState(false);
   const [showAuthorSectionDraft, setShowAuthorSectionDraft] = useState(showAuthorSection);
-  const [deadlineEnabledDraft, setDeadlineEnabledDraft] = useState(Boolean(course.dueDate));
-  const [groupDeadlines, setGroupDeadlines] = useState<GroupDeadline[]>([]);
 
   const { mutateAsync: updateCourse, isPending: isUpdatingAuthorSection } = useUpdateCourse();
-  const { mutate: updateGroupDeadlines, isPending: isUpdatingDeadlines } = useBulkGroupCourseEnroll(
-    course.id,
-  );
   const { mutateAsync: transferCourseOwnership, isPending: isTransferringOwner } =
     useTransferCourseOwnership();
   const { mutate: toggleLearningMode } = useToggleCourseStudentMode(course.id);
@@ -101,26 +90,21 @@ export function CourseStatBar({ language, layout = "row" }: CourseHeroProps) {
     !course.isContentReadonly,
   );
 
-  const { data: enrolledGroups } = useGroupsByCourseQuery(
-    canEditCourse && canManageDeadlines ? course.id : "",
-    language,
-  );
   const { data: courseOwnershipCandidates } = useCourseOwnershipCandidates({
     id: course.id,
     enabled: canManageCourseOwnership && !course.isContentReadonly,
   });
-  const groupDeadlineDueDate = enrolledGroups
-    ?.filter((group) => group.isMandatory && group.dueDate)
-    .map((group) => group.dueDate)
-    .sort()[0];
   const author = course.author;
-  const deadlineDueDate = groupDeadlineDueDate ?? course.dueDate;
-  const hasDeadline = Boolean(deadlineDueDate);
+  const { canManageDeadlines, deadlineDueDate, hasDeadline } = deadlineSettings;
+  // Editors change the deadline and certificate in the settings card, so here those rows are
+  // read-only for them; shared-course editors, who have no settings card, still open them here.
+  const isSettingsCardShown = shouldShowCourseSettingsCard({
+    isAdminExperience,
+    originType: course.originType,
+  });
+  const canOpenDeadlineAndCertificate = isAdminExperience && !isSettingsCardShown;
   const showDeadlineCard = isAdminExperience ? canManageDeadlines : hasDeadline;
-  // Editors toggle the certificate in the settings card; only shared-course editors still see it here.
-  const showCertificateCard =
-    isAdminExperience &&
-    !shouldShowCourseSettingsCard({ isAdminExperience, originType: course.originType });
+  const showCertificateCard = isAdminExperience;
   const showAuthorCard = isAdminExperience || (showAuthorSection && hasAuthor);
   // CourseCertificate renders nothing outside the learner experience or without a certificate.
   const showLearnerCertificate =
@@ -132,27 +116,9 @@ export function CourseStatBar({ language, layout = "row" }: CourseHeroProps) {
       courseOwnershipCandidates?.possibleCandidates?.length,
   );
 
-  const resetDeadlineDraft = useCallback(() => {
-    const groups = enrolledGroups ?? [];
-
-    setGroupDeadlines(
-      groups.map((group) => ({
-        id: group.id,
-        isMandatory: Boolean(group.isMandatory),
-        name: group.name,
-        deadline: group.dueDate?.slice(0, 10) ?? "",
-      })),
-    );
-    setDeadlineEnabledDraft(groups.some((group) => Boolean(group.isMandatory && group.dueDate)));
-  }, [enrolledGroups]);
-
   useEffect(() => {
     setShowAuthorSectionDraft(showAuthorSection);
   }, [showAuthorSection]);
-
-  useEffect(() => {
-    resetDeadlineDraft();
-  }, [resetDeadlineDraft]);
 
   const openCertificateModal = () => {
     setShowCertificateModal(true);
@@ -179,42 +145,12 @@ export function CourseStatBar({ language, layout = "row" }: CourseHeroProps) {
     setShowAuthorModal(false);
   };
 
-  const openDeadlineModal = () => {
-    resetDeadlineDraft();
-    setShowDeadlineModal(true);
-  };
-
-  const closeDeadlineModal = () => {
-    resetDeadlineDraft();
-    setShowDeadlineModal(false);
-  };
-
   const enterLearningMode = () => {
     toggleLearningMode({ enabled: true });
   };
 
-  const toggleDeadlineDraft = (enabled: boolean) => {
-    setDeadlineEnabledDraft(enabled);
-  };
-
   const toggleShowAuthorSectionDraft = (visible: boolean) => {
     setShowAuthorSectionDraft(visible);
-  };
-
-  const saveDeadlines = () => {
-    updateGroupDeadlines(
-      {
-        groups: groupDeadlines.map((group) => ({
-          id: group.id,
-          isMandatory: deadlineEnabledDraft ? true : group.isMandatory,
-          dueDate:
-            deadlineEnabledDraft && group.deadline ? new Date(group.deadline).toISOString() : null,
-        })),
-      },
-      {
-        onSuccess: () => setShowDeadlineModal(false),
-      },
-    );
   };
 
   const saveAuthorSection = async () => {
@@ -289,7 +225,7 @@ export function CourseStatBar({ language, layout = "row" }: CourseHeroProps) {
               dueDate={deadlineDueDate}
               hasDeadline={hasDeadline}
               isAdminExperience={isAdminExperience}
-              onOpen={openDeadlineModal}
+              onOpen={canOpenDeadlineAndCertificate ? deadlineSettings.openModal : undefined}
             />
           )}
 
@@ -297,7 +233,7 @@ export function CourseStatBar({ language, layout = "row" }: CourseHeroProps) {
             <CertificateStatCard
               hasCertificate={hasCertificate}
               isAdminExperience={isAdminExperience}
-              onOpen={openCertificateModal}
+              onOpen={canOpenDeadlineAndCertificate ? openCertificateModal : undefined}
             />
           )}
 
@@ -344,17 +280,7 @@ export function CourseStatBar({ language, layout = "row" }: CourseHeroProps) {
         />
       )}
 
-      {showDeadlineModal && canManageDeadlines && (
-        <DeadlineModal
-          deadlineEnabledDraft={deadlineEnabledDraft}
-          groupDeadlines={groupDeadlines}
-          isSaving={isUpdatingDeadlines}
-          onChangeGroupDeadlines={setGroupDeadlines}
-          onClose={closeDeadlineModal}
-          onSave={saveDeadlines}
-          onToggleDeadline={toggleDeadlineDraft}
-        />
-      )}
+      {deadlineSettings.isModalOpen && <DeadlineModal {...deadlineSettings.modalProps} />}
 
       {showAuthorModal && (
         <AuthorModal

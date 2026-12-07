@@ -1,11 +1,12 @@
 import { COURSE_ORIGIN_TYPES } from "@repo/shared";
-import { Settings } from "lucide-react";
+import { ChevronDown, Settings } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useUpdateCourse } from "~/api/mutations/admin/useUpdateCourse";
 import { useUpdateHasCertificate } from "~/api/mutations/useUpdateHasCertificate";
 import { useCategories } from "~/api/queries/useCategories";
+import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
 import {
   Select,
@@ -21,8 +22,11 @@ import { COURSE_SETTINGS_HANDLES } from "../../../../../e2e/data/courses/handles
 import { useCourseAccessProvider } from "../../context/CourseAccessProvider";
 
 import CertificateModal from "./CertificateModal";
+import DeadlineModal from "./DeadlineModal";
+import { useCourseDeadlineSettings } from "./useCourseDeadlineSettings";
 
 import type { SupportedLanguages } from "@repo/shared";
+import type { ReactNode } from "react";
 import type { GetCourseResponse } from "~/api/generated-api";
 
 type CourseSettingsCardProps = {
@@ -40,6 +44,7 @@ export const shouldShowCourseSettingsCard = ({
 }) => isAdminExperience && originType !== COURSE_ORIGIN_TYPES.EXPORTED;
 
 const CATEGORY_SELECT_ID = "course-settings-card-category";
+const MORE_SETTINGS_ID = "course-settings-card-more";
 
 /** Inline course settings for editors, at the top of the course page's side column. */
 export function CourseSettingsCard(props: CourseSettingsCardProps) {
@@ -53,14 +58,20 @@ export function CourseSettingsCard(props: CourseSettingsCardProps) {
 }
 
 function CourseSettingsCardContent({ idOrSlug, language }: CourseSettingsCardProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { course } = useCourseAccessProvider();
   const [showCertificateModal, setShowCertificateModal] = useState(false);
+  const [showMoreSettings, setShowMoreSettings] = useState(false);
 
   const { data: categories = [] } = useCategories({ language });
   const { mutateAsync: updateCourse, isPending: isUpdatingCourse } = useUpdateCourse();
   const { mutate: updateHasCertificate, isPending: isUpdatingCertificate } =
     useUpdateHasCertificate();
+
+  const deadlineSettings = useCourseDeadlineSettings(language);
+  const formattedDeadline = deadlineSettings.deadlineDueDate
+    ? new Date(deadlineSettings.deadlineDueDate).toLocaleDateString(i18n.language)
+    : null;
 
   const hasCertificate = Boolean(course.hasCertificate);
   const selectedCategoryId = categories.some((category) => category.id === course.categoryId)
@@ -127,39 +138,78 @@ function CourseSettingsCardContent({ idOrSlug, language }: CourseSettingsCardPro
       </div>
 
       <div className="flex flex-col">
-        <div className="flex items-center justify-between gap-x-mds-16 border-b border-mds-border py-mds-12">
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <p className="text-sm font-bold text-mds-text">
-              {t("modernCourseView.settingsCard.certificate")}
-            </p>
-            <p className="text-xs text-mds-text-muted">
-              {t("modernCourseView.settingsCard.certificateDescription")}
-            </p>
-            <button
-              type="button"
-              data-testid={COURSE_SETTINGS_HANDLES.CERTIFICATE_CONFIGURE_BUTTON}
-              onClick={() => setShowCertificateModal(true)}
-              className="self-start text-xs font-semibold text-primary-700 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--mds-color-focus-outline)]"
+        <div className="flex flex-col divide-y divide-mds-border">
+          {deadlineSettings.canManageDeadlines && (
+            <SettingsRow
+              label={t("modernCourseView.settingsCard.deadline")}
+              configureLabel={t("modernCourseView.settingsCard.configure")}
+              configureTestId={COURSE_SETTINGS_HANDLES.DEADLINE_CONFIGURE_BUTTON}
+              onConfigure={deadlineSettings.openModal}
             >
-              {t("modernCourseView.settingsCard.configureCertificate")}
-            </button>
-          </div>
-          <Switch
-            size="sm"
-            data-testid={COURSE_SETTINGS_HANDLES.SETTINGS_CARD_CERTIFICATE_SWITCH}
-            checked={hasCertificate}
-            onCheckedChange={toggleCertificate}
-            disabled={isUpdatingCertificate}
-            aria-label={t("modernCourseView.settingsCard.certificate")}
-          />
+              {formattedDeadline ? (
+                <span className="flex shrink-0 flex-col items-end gap-0.5 text-right">
+                  <span className="text-sm font-bold text-mds-text">{formattedDeadline}</span>
+                  <span className="text-xs text-mds-text-muted">
+                    {t("modernCourseView.settingsCard.nearestDeadline")}
+                  </span>
+                </span>
+              ) : (
+                <span className="shrink-0 text-right text-sm text-mds-text-muted">
+                  {t("modernCourseView.settingsCard.noDeadline")}
+                </span>
+              )}
+            </SettingsRow>
+          )}
+
+          <SettingsRow
+            label={t("modernCourseView.settingsCard.certificate")}
+            description={t("modernCourseView.settingsCard.certificateDescription")}
+            configureLabel={t("modernCourseView.settingsCard.configure")}
+            configureTestId={COURSE_SETTINGS_HANDLES.CERTIFICATE_CONFIGURE_BUTTON}
+            onConfigure={() => setShowCertificateModal(true)}
+          >
+            <Switch
+              size="sm"
+              data-testid={COURSE_SETTINGS_HANDLES.SETTINGS_CARD_CERTIFICATE_SWITCH}
+              checked={hasCertificate}
+              onCheckedChange={toggleCertificate}
+              disabled={isUpdatingCertificate}
+              aria-label={t("modernCourseView.settingsCard.certificate")}
+            />
+          </SettingsRow>
+
+          {showMoreSettings && (
+            <div id={MORE_SETTINGS_ID}>
+              <CourseSettingsSwitches
+                courseId={course.id}
+                courseType={course.courseType}
+                variant="rows"
+              />
+            </div>
+          )}
         </div>
 
-        <CourseSettingsSwitches
-          courseId={course.id}
-          courseType={course.courseType}
-          variant="rows"
-        />
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-expanded={showMoreSettings}
+          aria-controls={MORE_SETTINGS_ID}
+          data-testid={COURSE_SETTINGS_HANDLES.SETTINGS_CARD_MORE_TOGGLE}
+          onClick={() => setShowMoreSettings((isShown) => !isShown)}
+          className="group/more -mt-mds-4 gap-x-mds-4 self-center"
+        >
+          {showMoreSettings
+            ? t("modernCourseView.settingsCard.lessSettings")
+            : t("modernCourseView.settingsCard.moreSettings")}
+          <ChevronDown
+            aria-hidden
+            className="size-4 transition-transform duration-mds-control group-aria-expanded/more:rotate-180"
+          />
+        </Button>
       </div>
+
+      {deadlineSettings.isModalOpen && <DeadlineModal {...deadlineSettings.modalProps} />}
 
       {showCertificateModal && (
         <CertificateModal
@@ -169,5 +219,42 @@ function CourseSettingsCardContent({ idOrSlug, language }: CourseSettingsCardPro
         />
       )}
     </section>
+  );
+}
+
+type SettingsRowProps = {
+  label: string;
+  description?: string;
+  configureLabel: string;
+  configureTestId: string;
+  onConfigure: () => void;
+  /** Control on the right, e.g. a switch. */
+  children?: ReactNode;
+};
+
+function SettingsRow({
+  label,
+  description,
+  configureLabel,
+  configureTestId,
+  onConfigure,
+  children,
+}: SettingsRowProps) {
+  return (
+    <div className="flex items-start justify-between gap-x-mds-16 py-mds-12">
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <p className="text-sm font-bold text-mds-text">{label}</p>
+        {description && <p className="text-xs text-mds-text-muted">{description}</p>}
+        <button
+          type="button"
+          data-testid={configureTestId}
+          onClick={onConfigure}
+          className="self-start text-xs font-semibold text-primary-700 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--mds-color-focus-outline)]"
+        >
+          {configureLabel}
+        </button>
+      </div>
+      {children}
+    </div>
   );
 }

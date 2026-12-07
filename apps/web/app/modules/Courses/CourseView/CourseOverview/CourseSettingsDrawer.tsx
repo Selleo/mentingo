@@ -1,5 +1,5 @@
 import { Settings } from "lucide-react";
-import { Suspense, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -11,7 +11,6 @@ import {
 } from "~/components/ui/sheet";
 import { TabNavItem, tabNavClassName } from "~/components/ui/tab-nav";
 import { cn } from "~/lib/utils";
-import { CourseEnrolled } from "~/modules/Admin/EditCourse/CourseEnrolled/CourseEnrolled";
 import CoursePricing from "~/modules/Admin/EditCourse/CoursePricing/CoursePricing";
 import { CourseSettingsSwitches } from "~/modules/Admin/EditCourse/CourseSettings/components/CourseSettingsSwitches";
 import CourseStatus from "~/modules/Admin/EditCourse/CourseStatus/CourseStatus";
@@ -30,7 +29,6 @@ const SETTINGS_TABS = {
   SETTINGS: "settings",
   STATUS: "status",
   PRICING: "pricing",
-  ENROLLED: "enrolled",
   SHARING: "sharing",
 } as const;
 
@@ -75,14 +73,6 @@ export default function CourseSettingsDrawer({
     { label: t("adminCourseView.common.status"), value: SETTINGS_TABS.STATUS },
     ...(!isSharedCourse && visibleCourseTabValues.has(EDIT_COURSE_TABS.PRICING)
       ? [{ label: t("adminCourseView.common.pricing"), value: SETTINGS_TABS.PRICING }]
-      : []),
-    ...(visibleCourseTabValues.has(EDIT_COURSE_TABS.ENROLLED)
-      ? [
-          {
-            label: t("adminCourseView.common.enrolledStudents"),
-            value: SETTINGS_TABS.ENROLLED,
-          },
-        ]
       : []),
     ...(!isSharedCourse && visibleCourseTabValues.has(EDIT_COURSE_TABS.EXPORTS)
       ? [
@@ -155,13 +145,6 @@ export default function CourseSettingsDrawer({
                   className="max-w-none p-0"
                   variant="settings"
                 />
-              )}
-              {activeTab === SETTINGS_TABS.ENROLLED && (
-                <Suspense
-                  fallback={<div className="h-48 animate-pulse rounded-xl bg-neutral-100" />}
-                >
-                  <CourseEnrolled courseId={courseId} language={language} />
-                </Suspense>
               )}
               {activeTab === SETTINGS_TABS.SHARING && (
                 <CourseSettingsSharingTab

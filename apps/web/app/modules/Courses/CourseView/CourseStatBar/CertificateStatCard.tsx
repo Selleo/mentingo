@@ -11,7 +11,8 @@ type CertificateStatCardProps = {
   hasCertificate: boolean;
   isAdminExperience: boolean;
   isCertificateAvailable?: boolean;
-  onOpen: () => void;
+  /** Opens the certificate settings or preview; without it the row is read-only. */
+  onOpen?: () => void;
 };
 
 const getCertificateStatusLabel = (

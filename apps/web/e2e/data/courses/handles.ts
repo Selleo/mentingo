@@ -162,6 +162,8 @@ export const COURSE_SETTINGS_HANDLES = {
   SETTINGS_CARD_CATEGORY_SELECT: "course-settings-card-category-select",
   SETTINGS_CARD_CERTIFICATE_SWITCH: "course-settings-card-certificate-switch",
   CERTIFICATE_CONFIGURE_BUTTON: "course-settings-card-certificate-configure-button",
+  DEADLINE_CONFIGURE_BUTTON: "course-settings-card-deadline-configure-button",
+  SETTINGS_CARD_MORE_TOGGLE: "course-settings-card-more-toggle",
 } as const;
 
 export const COURSE_STATUS_HANDLES = {
@@ -221,6 +223,7 @@ export const COURSE_OVERVIEW_HANDLES = {
   REPETITION_PROGRESS: "course-repetition-progress",
   LEARNING_OUTCOMES: "course-overview-learning-outcomes",
   ABOUT_TAB: "course-overview-about-tab",
+  STUDENTS_TAB: "course-overview-students-tab",
   ABOUT_PANEL: "course-overview-about-panel",
   ABOUT_DESCRIPTION: "course-overview-about-description",
 } as const;

@@ -1,12 +1,11 @@
 import { Link, useNavigate, useParams } from "@remix-run/react";
 import { COURSE_ORIGIN_TYPES } from "@repo/shared";
 import { find } from "lodash-es";
-import { ArrowDown, SquarePen } from "lucide-react";
+import { ArrowDown, CircleDollarSign, Eye, SquarePen } from "lucide-react";
 import { Fragment, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useCurrentUser } from "~/api/queries";
-import { CardBadge } from "~/components/CardBadge";
 import { Icon } from "~/components/Icon";
 import {
   Accordion,
@@ -15,6 +14,7 @@ import {
   AccordionTrigger,
 } from "~/components/ui/accordion";
 import { Button } from "~/components/ui/button";
+import { StatusBadge } from "~/components/ui/status-badge";
 import { formatWithPlural } from "~/lib/utils";
 import { EDIT_COURSE_LESSON_SEARCH_PARAM } from "~/modules/Admin/EditCourse/EditCourse.types";
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
@@ -50,8 +50,8 @@ export const CourseChapter = ({ chapter }: CourseChapterProps) => {
   const isPaidCourse = priceInCents !== 0;
   const isPublicVisitor = !currentUser;
   const freemiumBadgeCopyKey = isPaidCourse ? "free" : "public";
-  const freemiumBadgeIcon = isPaidCourse ? "FreeRight" : "Eye";
-  const freemiumBadgeClassName = isPaidCourse ? undefined : "bg-primary-600 text-white";
+  const freemiumBadgeIcon = isPaidCourse ? CircleDollarSign : Eye;
+  const freemiumBadgeVariant = isPaidCourse ? "success" : "brand";
   const lessonText = formatWithPlural(
     chapter.lessonCount ?? 0,
     t("courseChapterView.other.lesson"),
@@ -125,10 +125,9 @@ export const CourseChapter = ({ chapter }: CourseChapterProps) => {
           </span>
           <span className="flex shrink-0 items-center gap-x-mds-12">
             {chapter.isFreemium && (
-              <CardBadge variant="successFilled" className={freemiumBadgeClassName}>
-                <Icon name={freemiumBadgeIcon} className="w-4" />
+              <StatusBadge variant={freemiumBadgeVariant} icon={freemiumBadgeIcon}>
                 {t(`courseChapterView.other.${freemiumBadgeCopyKey}`)}
-              </CardBadge>
+              </StatusBadge>
             )}
             {!isPreviewMode && (
               <span className="body-sm whitespace-nowrap text-mds-text-muted">

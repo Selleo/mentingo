@@ -129,9 +129,9 @@ export const CourseSettingsSwitches = ({
       {settings.map((setting) => (
         <div
           key={setting.key}
-          className={cn("flex items-center gap-3", {
-            "rounded-lg border border-neutral-300 p-4": !isRows,
-            "flex-row-reverse justify-between gap-x-mds-16 py-mds-12": isRows,
+          className={cn("flex gap-3", {
+            "items-center rounded-lg border border-neutral-300 p-4": !isRows,
+            "flex-row-reverse items-start justify-between gap-x-mds-16 py-mds-12": isRows,
           })}
         >
           <Switch

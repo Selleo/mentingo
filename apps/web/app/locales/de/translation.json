@@ -7014,6 +7014,7 @@
     },
     "contents": {
       "title": "Inhaltsverzeichnis",
+      "students": "Studierende",
       "statistics": "Statistiken",
       "edit": "Inhalt bearbeiten",
       "missingTranslationsTitle": "Fehlende Übersetzungen",
@@ -7050,7 +7051,12 @@
       "category": "Kategorie",
       "certificate": "Zertifikat",
       "certificateDescription": "Nach Abschluss aller Lektionen",
-      "configureCertificate": "Konfigurieren"
+      "configure": "Konfigurieren",
+      "deadline": "Abschlussfrist",
+      "nearestDeadline": "Nächste Frist",
+      "noDeadline": "Keine Frist",
+      "moreSettings": "Weitere Einstellungen",
+      "lessSettings": "Weniger Einstellungen"
     }
   },
   "courseAuthoring": {

@@ -14,6 +14,7 @@ const {
   globalSettingsState,
   currentUserState,
   missingTranslationsState,
+  editCourseTabsState,
   useMissingTranslationsMock,
 } = vi.hoisted(() => {
   const missingTranslationsState = { hasMissingTranslations: false };
@@ -30,6 +31,7 @@ const {
       permissions: ["course.statistics", "course.update_own"],
     },
     missingTranslationsState,
+    editCourseTabsState: { values: ["Enrolled"] },
     useMissingTranslationsMock: vi.fn(() => ({
       data: {
         data: {
@@ -69,6 +71,14 @@ vi.mock("../../context/CourseAccessProvider", () => ({
     isAdminExperience: courseAccessState.isAdminExperience,
     isCourseStudentModeActive: courseAccessState.isCourseStudentModeActive,
   }),
+}));
+
+vi.mock("~/modules/Admin/EditCourse/hooks/useEditCourseTabs", () => ({
+  useEditCourseTabs: () => editCourseTabsState.values.map((value) => ({ label: value, value })),
+}));
+
+vi.mock("~/modules/Admin/EditCourse/CourseEnrolled/CourseEnrolled", () => ({
+  CourseEnrolled: () => <div>Course students content</div>,
 }));
 
 vi.mock("../CourseAbout/CourseAboutTab", () => ({
@@ -146,7 +156,37 @@ describe("TableOfContent", () => {
     currentUserState.id = "user-1";
     currentUserState.permissions = ["course.statistics", "course.update_own"];
     missingTranslationsState.hasMissingTranslations = false;
+    editCourseTabsState.values = ["Enrolled"];
     useMissingTranslationsMock.mockClear();
+  });
+
+  it("shows enrolled students in the students tab to course editors", async () => {
+    const user = userEvent.setup();
+
+    renderWith().render(tableOfContent());
+
+    await user.click(screen.getByRole("button", { name: "Students" }));
+
+    expect(await screen.findByText("Course students content")).toBeInTheDocument();
+    expect(screen.queryByText("Course chapters content")).not.toBeInTheDocument();
+  });
+
+  it("hides the students tab from editors who cannot see enrolled students", () => {
+    editCourseTabsState.values = [];
+
+    renderWith().render(tableOfContent());
+
+    expect(screen.queryByRole("button", { name: "Students" })).not.toBeInTheDocument();
+  });
+
+  it("hides the students tab in learning mode", () => {
+    courseAccessState.isAdminExperience = false;
+    courseAccessState.isCourseStudentModeActive = true;
+
+    renderWith().render(tableOfContent({ url: "/course/course-1?tab=students" }));
+
+    expect(screen.queryByRole("button", { name: "Students" })).not.toBeInTheDocument();
+    expect(screen.getByText("Course chapters content")).toBeInTheDocument();
   });
 
   it("gives a learner without statistics or discussion the contents and about tabs", async () => {

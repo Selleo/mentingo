@@ -7090,6 +7090,7 @@
     },
     "contents": {
       "title": "Spis treści",
+      "students": "Studenci",
       "statistics": "Statystyki",
       "edit": "Edytuj treść",
       "missingTranslationsTitle": "Brakujące tłumaczenia",
@@ -7128,7 +7129,12 @@
       "category": "Kategoria",
       "certificate": "Certyfikat",
       "certificateDescription": "Po ukończeniu wszystkich lekcji",
-      "configureCertificate": "Konfiguruj"
+      "configure": "Konfiguruj",
+      "deadline": "Termin ukończenia",
+      "nearestDeadline": "Najbliższy termin",
+      "noDeadline": "Brak terminu",
+      "moreSettings": "Więcej ustawień",
+      "lessSettings": "Mniej ustawień"
     }
   },
   "courseAuthoring": {

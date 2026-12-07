@@ -1,4 +1,4 @@
-import { Activity } from "lucide-react";
+import { Activity, GraduationCap } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "~/components/ui/button";
@@ -77,7 +77,8 @@ export default function ProgressStatCard({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <span>
-                    <Button type="button" size="sm" disabled>
+                    <Button type="button" size="sm" className="gap-x-mds-8" disabled>
+                      <GraduationCap aria-hidden className="size-4 shrink-0" />
                       {t("modernCourseView.learningMode.enter")}
                     </Button>
                   </span>
@@ -88,7 +89,8 @@ export default function ProgressStatCard({
               </Tooltip>
             </TooltipProvider>
           ) : (
-            <Button type="button" size="sm" onClick={onEnterLearningMode}>
+            <Button type="button" size="sm" className="gap-x-mds-8" onClick={onEnterLearningMode}>
+              <GraduationCap aria-hidden className="size-4 shrink-0" />
               {t("modernCourseView.learningMode.enter")}
             </Button>
           )}

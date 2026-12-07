@@ -4,13 +4,14 @@ import type { ComponentPropsWithoutRef } from "react";
 
 // Mentingo design system tab navigation: a row of uppercase All Round Gothic labels over a thin
 // grey line, e.g. switching a course page between its contents, statistics and discussion. The
-// labels are 14px, and 16px from the laptop breakpoint (1280px) up. The selected tab has the
+// labels are 14px and sit closer together on laptops; from the large desktop breakpoint (1536px)
+// up they are 16px with wider spacing. The selected tab has the
 // main text colour and an underline in the tenant's primary colour that sits on the grey line;
 // the others are muted and darken on hover. Labels keep the same weight in every state, so the row
 // does not shift.
 
 export const tabNavClassName =
-  "flex items-end gap-mds-32 overflow-x-auto border-b border-mds-border";
+  "flex items-end gap-mds-24 overflow-x-auto border-b border-mds-border min-[96rem]:gap-mds-32";
 
 export const getTabNavItemClassName = (isActive: boolean) =>
   cn(

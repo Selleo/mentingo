@@ -6956,6 +6956,7 @@
     },
     "contents": {
       "title": "Índice",
+      "students": "Estudiantes",
       "statistics": "Estadísticas",
       "edit": "Editar contenido",
       "missingTranslationsTitle": "Faltan traducciones",
@@ -6992,7 +6993,12 @@
       "category": "Categoría",
       "certificate": "Certificado",
       "certificateDescription": "Al completar todas las lecciones",
-      "configureCertificate": "Configurar"
+      "configure": "Configurar",
+      "deadline": "Fecha límite",
+      "nearestDeadline": "Próxima fecha límite",
+      "noDeadline": "Sin fecha límite",
+      "moreSettings": "Más ajustes",
+      "lessSettings": "Menos ajustes"
     }
   },
   "courseAuthoring": {

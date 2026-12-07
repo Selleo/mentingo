@@ -50,7 +50,7 @@ export const TabNavSection = () => (
   <section className="flex flex-col gap-y-mds-24">
     <GroupHeader
       heading="Warianty"
-      description="Etykiety All Round Gothic 600 wielkimi literami, 14 px (od 1280 px: 16 px, token --mds-text-tab-size), odstęp liter 0.1em, nad linią --mds-color-border. Wybrana zakładka ma kolor --mds-color-text i podkreślenie 2 px w kolorze Primary 700 organizacji; pozostałe mają --mds-color-text-muted i ciemnieją po najechaniu. Grubość tekstu się nie zmienia, więc rząd nie przeskakuje. Gdy zakładki się nie mieszczą, rząd przewija się w poziomie."
+      description="Etykiety All Round Gothic 600 wielkimi literami, 14 px z odstępem 24 px między zakładkami (od 1536 px: 16 px i 32 px, token --mds-text-tab-size), odstęp liter 0.1em, nad linią --mds-color-border. Wybrana zakładka ma kolor --mds-color-text i podkreślenie 2 px w kolorze Primary 700 organizacji; pozostałe mają --mds-color-text-muted i ciemnieją po najechaniu. Grubość tekstu się nie zmienia, więc rząd nie przeskakuje. Gdy zakładki się nie mieszczą, rząd przewija się w poziomie."
     />
     <ul className="grid grid-cols-1 gap-mds-16">
       <ComponentExample

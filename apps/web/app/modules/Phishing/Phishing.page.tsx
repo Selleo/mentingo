@@ -90,7 +90,7 @@ function Campaigns() {
               }}
               className={cn(
                 canReport &&
-                  "cursor-pointer hover:bg-neutral-100 focus-visible:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                  "cursor-pointer hover:bg-neutral-50 focus-visible:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
               )}
             >
               <TableCell className="text-sm">{campaign.name}</TableCell>

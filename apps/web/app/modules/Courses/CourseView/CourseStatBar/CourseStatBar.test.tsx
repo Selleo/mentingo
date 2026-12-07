@@ -135,8 +135,8 @@ vi.mock("../CourseCertificate", () => ({
 }));
 
 vi.mock("./DeadlineStatCard", () => ({
-  default: ({ isAdminExperience, onOpen }: { isAdminExperience: boolean; onOpen: () => void }) =>
-    isAdminExperience ? (
+  default: ({ onOpen }: { onOpen?: () => void }) =>
+    onOpen ? (
       <button type="button" onClick={onOpen}>
         Open deadline settings
       </button>
@@ -146,7 +146,14 @@ vi.mock("./DeadlineStatCard", () => ({
 }));
 
 vi.mock("./CertificateStatCard", () => ({
-  default: () => <div>Certificate row</div>,
+  default: ({ onOpen }: { onOpen?: () => void }) =>
+    onOpen ? (
+      <button type="button" onClick={onOpen}>
+        Open certificate settings
+      </button>
+    ) : (
+      <div>Certificate row</div>
+    ),
 }));
 
 vi.mock("./AuthorStatCard", () => ({
@@ -168,18 +175,26 @@ describe("CourseStatBar", () => {
     mocks.courseAccessState.originType = "regular";
   });
 
-  it("leaves the certificate to the settings card for editors of their own course", () => {
+  it("shows the deadline and certificate read-only to editors of their own course", () => {
     renderWith().render(<CourseStatBar language="en" />);
 
-    expect(screen.queryByText("Certificate row")).not.toBeInTheDocument();
+    expect(screen.getByText("Certificate row")).toBeInTheDocument();
+    expect(screen.getByText("Deadline information")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Open certificate settings" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Open deadline settings" }),
+    ).not.toBeInTheDocument();
   });
 
-  it("keeps the certificate in the details card for editors of a shared course", () => {
+  it("lets editors of a shared course open the deadline and certificate settings", () => {
     mocks.courseAccessState.originType = "exported";
 
     renderWith().render(<CourseStatBar language="en" />);
 
-    expect(screen.getByText("Certificate row")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open certificate settings" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open deadline settings" })).toBeInTheDocument();
   });
 
   it("loads all other published courses by the author", () => {
@@ -198,6 +213,8 @@ describe("CourseStatBar", () => {
 
   it("preserves each group's assignment status when disabling deadlines", async () => {
     const user = userEvent.setup();
+    // Shared-course editors still manage deadlines from the details card.
+    mocks.courseAccessState.originType = "exported";
 
     renderWith().render(<CourseStatBar language="en" />);
 

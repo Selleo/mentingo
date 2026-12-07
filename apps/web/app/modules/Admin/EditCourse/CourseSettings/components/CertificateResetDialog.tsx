@@ -185,7 +185,7 @@ export function CertificateResetDialog({
                         <TableRow
                           key={user.id}
                           data-state={isSelected && "selected"}
-                          className="cursor-pointer hover:bg-neutral-100"
+                          className="cursor-pointer hover:bg-neutral-50"
                           onClick={() => onToggleUser(user.id)}
                         >
                           <TableCell className="w-12">

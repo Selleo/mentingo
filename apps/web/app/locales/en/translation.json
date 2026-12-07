@@ -7036,6 +7036,7 @@
     },
     "contents": {
       "title": "Table of contents",
+      "students": "Students",
       "statistics": "Statistics",
       "edit": "Edit content",
       "missingTranslationsTitle": "Missing translations",
@@ -7072,7 +7073,12 @@
       "category": "Category",
       "certificate": "Certificate",
       "certificateDescription": "After completing all lessons",
-      "configureCertificate": "Configure"
+      "configure": "Configure",
+      "deadline": "Completion deadline",
+      "nearestDeadline": "Nearest deadline",
+      "noDeadline": "No deadline",
+      "moreSettings": "More settings",
+      "lessSettings": "Fewer settings"
     }
   },
   "courseAuthoring": {

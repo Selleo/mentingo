@@ -7,10 +7,11 @@ type DeadlineStatCardProps = {
   dueDate?: string | null;
   hasDeadline?: boolean;
   isAdminExperience: boolean;
-  onOpen: () => void;
+  /** Opens the deadline settings; without it the row is read-only. */
+  onOpen?: () => void;
 };
 
-/** Deadline row of the course details card; admins open the deadline settings from it. */
+/** Deadline row of the course details card; managers may open the deadline settings from it. */
 export default function DeadlineStatCard({
   dueDate,
   hasDeadline,
@@ -28,7 +29,7 @@ export default function DeadlineStatCard({
       Icon={Calendar}
       label={t("modernCourseView.stats.deadline")}
       value={formattedDueDate ?? statusLabel}
-      onClick={isAdminExperience ? onOpen : undefined}
+      onClick={onOpen}
       isMuted={isAdminExperience && !hasDeadline}
     />
   );

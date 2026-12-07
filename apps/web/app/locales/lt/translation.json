@@ -7027,6 +7027,7 @@
     },
     "contents": {
       "title": "Turinys",
+      "students": "Studentai",
       "statistics": "Statistika",
       "edit": "Redaguoti turinį",
       "missingTranslationsTitle": "Trūksta vertimų",
@@ -7065,7 +7066,12 @@
       "category": "Kategorija",
       "certificate": "Sertifikatas",
       "certificateDescription": "Užbaigus visas pamokas",
-      "configureCertificate": "Konfigūruoti"
+      "configure": "Konfigūruoti",
+      "deadline": "Užbaigimo terminas",
+      "nearestDeadline": "Artimiausias terminas",
+      "noDeadline": "Termino nėra",
+      "moreSettings": "Daugiau nustatymų",
+      "lessSettings": "Mažiau nustatymų"
     }
   },
   "courseAuthoring": {

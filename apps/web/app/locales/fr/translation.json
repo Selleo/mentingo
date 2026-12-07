@@ -6750,6 +6750,7 @@
     },
     "contents": {
       "title": "Table des matières",
+      "students": "Apprenants",
       "statistics": "Statistiques",
       "edit": "Modifier le contenu",
       "missingTranslationsTitle": "Traductions manquantes",
@@ -6786,7 +6787,12 @@
       "category": "Catégorie",
       "certificate": "Certificat",
       "certificateDescription": "Après avoir terminé toutes les leçons",
-      "configureCertificate": "Configurer"
+      "configure": "Configurer",
+      "deadline": "Date limite",
+      "nearestDeadline": "Prochaine échéance",
+      "noDeadline": "Aucune date limite",
+      "moreSettings": "Plus de paramètres",
+      "lessSettings": "Moins de paramètres"
     }
   },
   "courseAuthoring": {

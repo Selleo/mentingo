@@ -10,7 +10,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover
 import { Separator } from "~/components/ui/separator";
 import { Switch } from "~/components/ui/switch";
 import { cn } from "~/lib/utils";
-import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { getDateLocale } from "~/utils/getDateLocale";
 
 export type GroupDeadline = {
@@ -38,8 +37,8 @@ type DeadlineDatePickerProps = {
 
 function DeadlineDatePicker({ deadline, onChange, placeholder }: DeadlineDatePickerProps) {
   const [open, setOpen] = useState(false);
-  const language = useLanguageStore((state) => state.language);
-  const calendarLocale = getDateLocale(language);
+  const { i18n } = useTranslation();
+  const calendarLocale = getDateLocale(i18n.language);
   const parsedDate = deadline ? parseISO(deadline) : undefined;
   const selectedDate = parsedDate && isValid(parsedDate) ? parsedDate : undefined;
   const currentYear = new Date().getFullYear();
@@ -50,11 +49,12 @@ function DeadlineDatePicker({ deadline, onChange, placeholder }: DeadlineDatePic
         <Button
           type="button"
           variant="field"
+          size="sm"
           className={cn("w-full", { "text-mds-text-placeholder": !selectedDate })}
         >
           <CalendarDays className="size-4 shrink-0 text-mds-text-muted" aria-hidden="true" />
           <span className="truncate text-left">
-            {selectedDate ? format(selectedDate, "PPP", { locale: calendarLocale }) : placeholder}
+            {selectedDate ? format(selectedDate, "P", { locale: calendarLocale }) : placeholder}
           </span>
         </Button>
       </PopoverTrigger>
@@ -154,7 +154,7 @@ export default function DeadlineModal({
                     {t("modernCourseView.deadline.current", { deadline: group.deadline })}
                   </p>
                 </div>
-                <div className="w-full sm:w-48">
+                <div className="w-full sm:w-40">
                   <DeadlineDatePicker
                     deadline={group.deadline}
                     onChange={(deadline) => {
