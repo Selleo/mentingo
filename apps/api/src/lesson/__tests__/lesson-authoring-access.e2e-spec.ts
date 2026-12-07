@@ -1,12 +1,18 @@
 import { LESSON_TYPES, SUPPORTED_LANGUAGES, SYSTEM_ROLE_SLUGS } from "@repo/shared";
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import request from "supertest";
 import { match } from "ts-pattern";
 
 import { FileService } from "src/file/file.service";
 import { getContextKey } from "src/file/utils/resourceCacheKeys";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
-import { aiMentorLessons, resourceEntity } from "src/storage/schema";
+import {
+  aiMentorLessons,
+  assessmentQuestionChoiceOptions,
+  assessmentQuestions,
+  assessments,
+  resourceEntity,
+} from "src/storage/schema";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
 import { createAiMentorLessonFactory } from "../../../test/factory/ai-mentor-lesson.factory";
@@ -37,7 +43,7 @@ import {
   RENAMED_LESSON_TITLE,
 } from "./lesson-authoring-access.scenarios";
 
-import type { AuthoringActor, AuthoringOperation } from "./lesson-authoring-access.scenarios";
+import type { AuthoringActor, AuthoringOperationCase } from "./lesson-authoring-access.scenarios";
 import type { INestApplication } from "@nestjs/common";
 import type { DatabasePg, UUIDType } from "src/common";
 import type { LessonTypes } from "src/lesson/lesson.type";
@@ -112,6 +118,26 @@ describe("Lesson authoring access (e2e)", () => {
       return aiMentorLesson.avatarReference;
     });
 
+  const findQuizQuestions = (lessonId: UUIDType) =>
+    runInTenant(() =>
+      db
+        .select({
+          title: assessmentQuestions.title,
+          optionLabel: assessmentQuestionChoiceOptions.label,
+        })
+        .from(assessmentQuestions)
+        .innerJoin(assessments, eq(assessments.id, assessmentQuestions.assessmentId))
+        .leftJoin(
+          assessmentQuestionChoiceOptions,
+          eq(assessmentQuestionChoiceOptions.questionId, assessmentQuestions.id),
+        )
+        .where(eq(assessments.lessonId, lessonId))
+        .orderBy(
+          asc(assessmentQuestions.displayOrder),
+          asc(assessmentQuestionChoiceOptions.displayOrder),
+        ),
+    );
+
   const findLinkedResourceIds = (lessonId: UUIDType) =>
     runInTenant(async () =>
       (
@@ -132,22 +158,25 @@ describe("Lesson authoring access (e2e)", () => {
       .with(AUTHORING_ACTORS.STUDENT, () => helpers.arrangeSignedInStudent())
       .exhaustive();
 
-  /** Seeds the curriculum the operation acts on and returns the request it sends. */
-  const arrangeOperation = async (operation: AuthoringOperation) => {
-    const { author, courseId, chapterId } = await helpers.arrangeAuthorChapter(1);
+  /**
+   * Seeds the curriculum the operation acts on. Returns the request it sends and a reader of
+   * everything that request may write, to compare before and after it.
+   */
+  const arrangeOperation = async ({ operation, seededLessonCount }: AuthoringOperationCase) => {
+    const { author, courseId, chapterId } = await helpers.arrangeAuthorChapter(seededLessonCount);
     const server = app.getHttpServer();
+    const findChapterState = () => helpers.findChapterLessons(chapterId);
 
-    const buildRequest = await match(operation)
-      .with(
-        AUTHORING_OPERATIONS.CREATE_CONTENT_LESSON,
-        async () => () =>
+    const { buildRequest, findWrittenState } = await match(operation)
+      .with(AUTHORING_OPERATIONS.CREATE_CONTENT_LESSON, async () => ({
+        buildRequest: () =>
           request(server)
             .post("/api/lesson/beta-create-lesson")
             .send({ title: LESSON_TITLE, type: LESSON_TYPES.CONTENT, chapterId }),
-      )
-      .with(
-        AUTHORING_OPERATIONS.CREATE_EMBED_LESSON,
-        async () => () =>
+        findWrittenState: findChapterState,
+      }))
+      .with(AUTHORING_OPERATIONS.CREATE_EMBED_LESSON, async () => ({
+        buildRequest: () =>
           request(server)
             .post("/api/lesson/create-lesson/embed")
             .send({
@@ -156,36 +185,43 @@ describe("Lesson authoring access (e2e)", () => {
               chapterId,
               resources: [{ fileUrl: EMBED_URL }],
             }),
-      )
-      .with(
-        AUTHORING_OPERATIONS.CREATE_QUIZ_LESSON,
-        async () => () =>
+        findWrittenState: findChapterState,
+      }))
+      .with(AUTHORING_OPERATIONS.CREATE_QUIZ_LESSON, async () => ({
+        buildRequest: () =>
           request(server)
             .post("/api/lesson/beta-create-lesson/quiz")
             .send({ ...QUIZ_LESSON_BODY, chapterId }),
-      )
+        findWrittenState: findChapterState,
+      }))
       .with(AUTHORING_OPERATIONS.UPDATE_LESSON, async () => {
         const [lesson] = await helpers.arrangeChapterLessons(chapterId, 1);
 
-        return () =>
-          request(server)
-            .patch("/api/lesson/beta-update-lesson")
-            .query({ id: lesson.id })
-            .send({ title: RENAMED_LESSON_TITLE, language: SUPPORTED_LANGUAGES.EN });
+        return {
+          buildRequest: () =>
+            request(server)
+              .patch("/api/lesson/beta-update-lesson")
+              .query({ id: lesson.id })
+              .send({ title: RENAMED_LESSON_TITLE, language: SUPPORTED_LANGUAGES.EN }),
+          findWrittenState: findChapterState,
+        };
       })
       .with(AUTHORING_OPERATIONS.UPDATE_EMBED_LESSON, async () => {
         const lesson = await arrangeTypedLesson(chapterId, LESSON_TYPES.EMBED);
 
-        return () =>
-          request(server)
-            .patch(`/api/lesson/update-lesson/embed/${lesson.id}`)
-            .send({
-              title: RENAMED_LESSON_TITLE,
-              type: LESSON_TYPES.EMBED,
-              lessonId: lesson.id,
-              language: SUPPORTED_LANGUAGES.EN,
-              resources: [{ fileUrl: EMBED_URL }],
-            });
+        return {
+          buildRequest: () =>
+            request(server)
+              .patch(`/api/lesson/update-lesson/embed/${lesson.id}`)
+              .send({
+                title: RENAMED_LESSON_TITLE,
+                type: LESSON_TYPES.EMBED,
+                lessonId: lesson.id,
+                language: SUPPORTED_LANGUAGES.EN,
+                resources: [{ fileUrl: EMBED_URL }],
+              }),
+          findWrittenState: findChapterState,
+        };
       })
       .with(AUTHORING_OPERATIONS.UPDATE_QUIZ_LESSON, async () => {
         const { lesson } = await helpers.arrangeQuizLesson({
@@ -193,62 +229,80 @@ describe("Lesson authoring access (e2e)", () => {
           authorId: author.user.id,
         });
 
-        return () =>
-          request(server)
-            .patch("/api/lesson/beta-update-lesson/quiz")
-            .query({ id: lesson.id })
-            .send({
-              ...QUIZ_LESSON_BODY,
-              title: RENAMED_LESSON_TITLE,
-              language: SUPPORTED_LANGUAGES.EN,
-            });
+        return {
+          buildRequest: () =>
+            request(server)
+              .patch("/api/lesson/beta-update-lesson/quiz")
+              .query({ id: lesson.id })
+              .send({
+                ...QUIZ_LESSON_BODY,
+                title: RENAMED_LESSON_TITLE,
+                language: SUPPORTED_LANGUAGES.EN,
+              }),
+          findWrittenState: async () => ({
+            lessons: await helpers.findChapterLessons(lesson.chapterId),
+            questions: await findQuizQuestions(lesson.id),
+          }),
+        };
       })
       .with(AUTHORING_OPERATIONS.REORDER_LESSON, async () => {
         const [, lastLesson] = await helpers.arrangeChapterLessons(chapterId, 2);
 
-        return () =>
-          request(server)
-            .patch("/api/lesson/update-lesson-display-order")
-            .send({ lessonId: lastLesson.id, displayOrder: 1 });
+        return {
+          buildRequest: () =>
+            request(server)
+              .patch("/api/lesson/update-lesson-display-order")
+              .send({ lessonId: lastLesson.id, displayOrder: 1 }),
+          findWrittenState: findChapterState,
+        };
       })
       .with(AUTHORING_OPERATIONS.DELETE_LESSON, async () => {
         const [lesson] = await helpers.arrangeChapterLessons(chapterId, 1);
 
-        return () => request(server).delete("/api/lesson").query({ lessonId: lesson.id });
+        return {
+          buildRequest: () => request(server).delete("/api/lesson").query({ lessonId: lesson.id }),
+          findWrittenState: findChapterState,
+        };
       })
       .with(AUTHORING_OPERATIONS.CLEAR_AI_MENTOR_AVATAR, async () => {
         const lesson = await arrangeAiMentorLesson(chapterId, AI_MENTOR_AVATAR_REFERENCE);
 
-        return () =>
-          request(server).post("/api/lesson/ai-mentor/avatar").field("lessonId", lesson.id);
+        return {
+          buildRequest: () =>
+            request(server).post("/api/lesson/ai-mentor/avatar").field("lessonId", lesson.id),
+          findWrittenState: () => findAiMentorAvatarReference(lesson.id),
+        };
       })
       .exhaustive();
 
-    return { author, chapterId, buildRequest };
+    return { author, buildRequest, findWrittenState };
   };
 
   describe("course ownership", () => {
     describe.each(ALLOWED_AUTHORING_ACTOR_CASES)("$actor", ({ actor }) => {
-      it.each(AUTHORING_OPERATION_CASES)("may $operation", async ({ operation, successStatus }) => {
-        const { author, buildRequest } = await arrangeOperation(operation);
+      it.each(AUTHORING_OPERATION_CASES)("may $operation", async (operationCase) => {
+        const { author, buildRequest, findWrittenState } = await arrangeOperation(operationCase);
         const editor = await arrangeActor(actor, author);
+        const stateBefore = await findWrittenState();
 
-        await sendAs(editor, buildRequest()).expect(successStatus);
+        await sendAs(editor, buildRequest()).expect(operationCase.successStatus);
+
+        expect(await findWrittenState()).not.toEqual(stateBefore);
       });
     });
 
     describe.each(DENIED_AUTHORING_ACTOR_CASES)("$actor", ({ actor, expectedMessage }) => {
       it.each(AUTHORING_OPERATION_CASES)(
-        "may not $operation and leaves the chapter untouched",
-        async ({ operation }) => {
-          const { author, chapterId, buildRequest } = await arrangeOperation(operation);
+        "may not $operation and leaves what it would write untouched",
+        async (operationCase) => {
+          const { author, buildRequest, findWrittenState } = await arrangeOperation(operationCase);
           const editor = await arrangeActor(actor, author);
-          const lessonsBefore = await helpers.findChapterLessons(chapterId);
+          const stateBefore = await findWrittenState();
 
           const response = await sendAs(editor, buildRequest()).expect(403);
 
           expect(response.body).toMatchObject({ message: expectedMessage });
-          expect(await helpers.findChapterLessons(chapterId)).toEqual(lessonsBefore);
+          expect(await findWrittenState()).toEqual(stateBefore);
         },
       );
     });

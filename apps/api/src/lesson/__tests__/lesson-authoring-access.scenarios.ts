@@ -21,19 +21,28 @@ export const AUTHORING_OPERATIONS = {
   CLEAR_AI_MENTOR_AVATAR: "clear an AI mentor avatar",
 } as const;
 
-export type AuthoringOperation = (typeof AUTHORING_OPERATIONS)[keyof typeof AUTHORING_OPERATIONS];
-
+/** `seededLessonCount` is how many lessons the operation seeds in the author's chapter. */
 export const AUTHORING_OPERATION_CASES = [
-  { operation: AUTHORING_OPERATIONS.CREATE_CONTENT_LESSON, successStatus: 201 },
-  { operation: AUTHORING_OPERATIONS.CREATE_EMBED_LESSON, successStatus: 201 },
-  { operation: AUTHORING_OPERATIONS.CREATE_QUIZ_LESSON, successStatus: 201 },
-  { operation: AUTHORING_OPERATIONS.UPDATE_LESSON, successStatus: 200 },
-  { operation: AUTHORING_OPERATIONS.UPDATE_EMBED_LESSON, successStatus: 200 },
-  { operation: AUTHORING_OPERATIONS.UPDATE_QUIZ_LESSON, successStatus: 200 },
-  { operation: AUTHORING_OPERATIONS.REORDER_LESSON, successStatus: 200 },
-  { operation: AUTHORING_OPERATIONS.DELETE_LESSON, successStatus: 200 },
-  { operation: AUTHORING_OPERATIONS.CLEAR_AI_MENTOR_AVATAR, successStatus: 201 },
+  {
+    operation: AUTHORING_OPERATIONS.CREATE_CONTENT_LESSON,
+    successStatus: 201,
+    seededLessonCount: 0,
+  },
+  { operation: AUTHORING_OPERATIONS.CREATE_EMBED_LESSON, successStatus: 201, seededLessonCount: 0 },
+  { operation: AUTHORING_OPERATIONS.CREATE_QUIZ_LESSON, successStatus: 201, seededLessonCount: 0 },
+  { operation: AUTHORING_OPERATIONS.UPDATE_LESSON, successStatus: 200, seededLessonCount: 1 },
+  { operation: AUTHORING_OPERATIONS.UPDATE_EMBED_LESSON, successStatus: 200, seededLessonCount: 1 },
+  { operation: AUTHORING_OPERATIONS.UPDATE_QUIZ_LESSON, successStatus: 200, seededLessonCount: 0 },
+  { operation: AUTHORING_OPERATIONS.REORDER_LESSON, successStatus: 200, seededLessonCount: 2 },
+  { operation: AUTHORING_OPERATIONS.DELETE_LESSON, successStatus: 200, seededLessonCount: 1 },
+  {
+    operation: AUTHORING_OPERATIONS.CLEAR_AI_MENTOR_AVATAR,
+    successStatus: 201,
+    seededLessonCount: 1,
+  },
 ];
+
+export type AuthoringOperationCase = (typeof AUTHORING_OPERATION_CASES)[number];
 
 export const ALLOWED_AUTHORING_ACTOR_CASES = [
   { actor: AUTHORING_ACTORS.COURSE_AUTHOR },
@@ -89,4 +98,3 @@ export const DISPLAY_ORDER_MOVES = [
 ];
 
 export const AI_MENTOR_AVATAR_REFERENCE = "lessons/ai-mentor-avatars/avatar.png";
-export const UPLOADED_AVATAR_REFERENCE = "lessons/ai-mentor-avatars/uploaded.png";

@@ -15,9 +15,6 @@ export const LESSON_PROGRESS_OUTCOMES = {
   UNTOUCHED: "records no progress",
 } as const;
 
-export type LessonProgressOutcome =
-  (typeof LESSON_PROGRESS_OUTCOMES)[keyof typeof LESSON_PROGRESS_OUTCOMES];
-
 export const LESSON_VIEW_CASES = [
   { viewer: LESSON_VIEWERS.ENROLLED_STUDENT, progress: LESSON_PROGRESS_OUTCOMES.STARTED },
   { viewer: LESSON_VIEWERS.COURSE_AUTHOR, progress: LESSON_PROGRESS_OUTCOMES.UNTOUCHED },
