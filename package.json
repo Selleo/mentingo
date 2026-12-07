@@ -88,9 +88,6 @@
           "zod": "3.25.76"
         }
       }
-    },
-    "patchedDependencies": {
-      "@mentingo/luma-sdk@0.7.0": "patches/@mentingo__luma-sdk@0.7.0.patch"
     }
   },
   "packageManager": "pnpm@10.34.9",

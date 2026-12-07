@@ -39,11 +39,6 @@ overrides:
 
 packageExtensionsChecksum: sha256-v36u0YheWby3JsLGCkdr+taPlBvAiaAXTMe6dhYbXN4=
 
-patchedDependencies:
-  '@mentingo/luma-sdk@0.7.0':
-    hash: 2776dec26953139768c5fe3a9d0dbbc20dbc5a97fcd7f5904b7068a6482dfd22
-    path: patches/@mentingo__luma-sdk@0.7.0.patch
-
 importers:
 
   .:
@@ -149,7 +144,7 @@ importers:
         version: 0.2.0
       '@mentingo/luma-sdk':
         specifier: 0.7.0
-        version: 0.7.0(patch_hash=2776dec26953139768c5fe3a9d0dbbc20dbc5a97fcd7f5904b7068a6482dfd22)
+        version: 0.7.0
       '@mentingo/phishing-simulation-sdk':
         specifier: 0.2.0
         version: 0.2.0
@@ -1295,7 +1290,7 @@ importers:
     dependencies:
       '@mentingo/luma-sdk':
         specifier: 0.7.0
-        version: 0.7.0(patch_hash=2776dec26953139768c5fe3a9d0dbbc20dbc5a97fcd7f5904b7068a6482dfd22)
+        version: 0.7.0
       sanitize-html:
         specifier: 2.17.5
         version: 2.17.5
@@ -22245,7 +22240,7 @@ snapshots:
       - debug
       - supports-color
 
-  '@mentingo/luma-sdk@0.7.0(patch_hash=2776dec26953139768c5fe3a9d0dbbc20dbc5a97fcd7f5904b7068a6482dfd22)':
+  '@mentingo/luma-sdk@0.7.0':
     dependencies:
       axios: 1.20.0
       socket.io-client: 4.8.3
