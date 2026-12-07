@@ -26,10 +26,7 @@ import { createTenantFactory } from "../factory/tenant.factory";
 import { createUserFactory } from "../factory/user.factory";
 
 import { COURSE_ENROLLMENT_TABLES, createCourseEnrollmentHelpers } from "./course-enrollment";
-import {
-  addSystemRoleToUserInTests,
-  assignSystemRoleToUserInTests,
-} from "./permission-role-helpers";
+import { addSystemRoleToUserInTests } from "./permission-role-helpers";
 import { cookieFor } from "./test-helpers";
 import { waitForOutbox } from "./wait-for-outbox";
 
@@ -123,26 +120,6 @@ export const createCertificateHelpers = ({
     const learner = await arrangeLearner(attributes);
 
     return { user: learner, cookies: await cookieFor(learner, app) };
-  };
-
-  /** Group managers need user settings to sign in, which the enrollment helper does not seed. */
-  const arrangeSignedInGroupManager = async (): Promise<SignedInUser> => {
-    const manager = await runInTenant(async () => {
-      const user = await createUserFactory(db)
-        .withCredentials({ password: TEST_PASSWORD })
-        .withUserSettings(db)
-        .create();
-      await assignSystemRoleToUserInTests(
-        db,
-        user.id,
-        user.tenantId,
-        SYSTEM_ROLE_SLUGS.GROUP_MANAGER,
-      );
-
-      return user;
-    });
-
-    return { user: manager, cookies: await cookieFor(manager, app) };
   };
 
   const arrangeGroupManagerRole = (userId: UUIDType, tenantId: UUIDType) =>
@@ -299,7 +276,6 @@ export const createCertificateHelpers = ({
     arrangeManagedGroup,
     arrangeLearner,
     arrangeSignedInLearner,
-    arrangeSignedInGroupManager,
     arrangeGroupManagerRole,
     arrangeCompletedQuizProgress,
     arrangeCertificateInOtherTenant,
