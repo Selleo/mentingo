@@ -397,7 +397,7 @@ export class EnvService {
       return null;
     }
 
-    const luma = createLumaClient({ apiKey, baseURL });
+    const luma = createLumaClient({ apiKey, baseURL, tenantId: dbAls.getStore()?.tenantId });
     return luma.configuration.get().catch(() => null);
   }
 

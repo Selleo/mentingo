@@ -185,6 +185,9 @@ describe("ExternalAudioService recovery", () => {
     );
 
     await service.startAudio("session-1", currentUser, startPayload);
+    expect(createLumaSocket).toHaveBeenCalledWith(
+      expect.objectContaining({ tenantId: currentUser.tenantId }),
+    );
     handlers.audioStarted(createAudioStartedPayload());
 
     const activeStreamAbortController = new AbortController();

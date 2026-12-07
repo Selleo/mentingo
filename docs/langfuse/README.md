@@ -99,3 +99,7 @@ retaining reasons and missing scores. The readback batches paginated requests;
 it does not repeat model calls or upload an experiment. A 63-case real readback
 completed in 2.15 seconds during verification. Quality failures remain visible;
 readback completion is not a release pass.
+
+### Tenant attribution for Luma calls
+
+Core sends the active server-side tenant ID in the `X-Core-Tenant-Id` HTTP header when it calls Luma, including creator sessions, course authoring and model runtime requests. Voice connections carry the same value as `auth.tenantId` in the Socket.IO handshake. Tenantless deployment operations omit the field. The tenant runtime override or deployment default still determines the Luma API key. Attribution is telemetry metadata and does not grant tenant access.
