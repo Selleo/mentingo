@@ -14,6 +14,7 @@ describe("archive course learning outcomes updates", () => {
       {} as never,
       {} as never,
       {} as never,
+      {} as never,
     );
     const learningOutcomes = {
       en: Array.from({ length: 9 }, (_, index) => `Outcome ${index + 1}`),

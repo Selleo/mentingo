@@ -5,6 +5,7 @@ import {
   ENTITY_TYPES,
   MASTER_COURSE_ENTITY_TYPES,
 } from "@repo/shared";
+import { match } from "ts-pattern";
 import { v5 as uuidv5 } from "uuid";
 
 import {
@@ -21,6 +22,8 @@ import {
   omitCopiedRowFields,
 } from "src/course-transfer/utils/course-transfer-materializer.utils";
 import { CourseDurationService } from "src/courses/duration/course-duration.service";
+import { CourseProgressRecountRequestedEvent } from "src/events";
+import { OutboxPublisher } from "src/outbox/outbox.publisher";
 import { toJsonbBuildObject, toNullableJsonbBuildObject } from "src/utils/jsonb";
 
 import { CourseTransferAiMentorMaterializerService } from "./materializer/course-transfer-ai-mentor-materializer.service";
@@ -41,6 +44,7 @@ import type {
 import type {
   CourseSelect,
   CourseTransferMirrorCourseOptions,
+  CourseTransferProgressRecountRequest,
   CourseTransferMirroredCourse,
   CourseTransferPreparedCourse,
   CreateTargetCourseFromSourceParams,
@@ -64,6 +68,7 @@ export class CourseTransferMaterializerService {
     private readonly courseTransferAiMentorMaterializerService: CourseTransferAiMentorMaterializerService,
     private readonly courseTransferScormMaterializerService: CourseTransferScormMaterializerService,
     private readonly courseTransferResourceMaterializerService: CourseTransferResourceMaterializerService,
+    private readonly outboxPublisher: OutboxPublisher,
   ) {}
 
   /**
@@ -298,10 +303,18 @@ export class CourseTransferMaterializerService {
       transaction,
     );
 
-    const lessonMap = await this.courseTransferStructureMaterializerService.syncLessons(
-      { entityMapScope, sourceLanguage, sourceSnapshot, chapterMap, resourceCollection },
-      transaction,
-    );
+    const { lessonMap, chapterIdsWithMovedLessons } =
+      await this.courseTransferStructureMaterializerService.syncLessons(
+        {
+          entityMapScope,
+          sourceLanguage,
+          sourceSnapshot,
+          targetCourseId,
+          chapterMap,
+          resourceCollection,
+        },
+        transaction,
+      );
 
     const questionMap = await this.courseTransferAssessmentMaterializerService.syncQuestions(
       {
@@ -372,19 +385,62 @@ export class CourseTransferMaterializerService {
       blankMap,
     });
 
-    await this.courseTransferEntityMappingService.cleanupMissingMirroredEntities(
-      entityMapScope,
-      sourceSnapshot,
-      transaction,
-    );
+    const removedContent =
+      await this.courseTransferEntityMappingService.cleanupMissingMirroredEntities(
+        entityMapScope,
+        sourceSnapshot,
+        transaction,
+      );
 
     await this.courseTransferGraphRepository.updateTargetCourseChapterCount(
       targetCourseId,
       sourceSnapshot.chapters.length,
     );
 
+    await this.requestProgressRecounts(
+      {
+        courseId: targetCourseId,
+        actorId: targetAuthorId,
+        chapterIdsWithMovedLessons,
+        ...removedContent,
+      },
+      transaction,
+    );
+
     await this.courseDurationService.refreshCourseDurationEstimates(targetCourseId, transaction);
     return { courseId: targetCourseId, chapterMap, lessonMap };
+  }
+
+  /**
+   * Learners' stored progress is recounted for the whole course when chapters were removed, and
+   * for every remaining chapter that lost lessons or had lessons moved in or out.
+   */
+  private async requestProgressRecounts(
+    {
+      courseId,
+      actorId,
+      hasRemovedChapters,
+      chapterIdsWithRemovedLessons,
+      chapterIdsWithMovedLessons,
+    }: CourseTransferProgressRecountRequest,
+    transaction: DatabasePg,
+  ) {
+    const changedChapterIds = new Set([
+      ...chapterIdsWithRemovedLessons,
+      ...chapterIdsWithMovedLessons,
+    ]);
+    const courseWideRecount = match(hasRemovedChapters)
+      .with(true, () => [null])
+      .with(false, () => [])
+      .exhaustive();
+    const recountedChapterIds = [...courseWideRecount, ...changedChapterIds];
+
+    for (const chapterId of recountedChapterIds) {
+      await this.outboxPublisher.publish(
+        new CourseProgressRecountRequestedEvent({ courseId, chapterId, actorId }),
+        transaction,
+      );
+    }
   }
 
   /** Creates the mirrored destination course on first transfer and refreshes it on later syncs. */

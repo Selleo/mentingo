@@ -12,6 +12,7 @@ import {
 import type { DatabasePg, UUIDType } from "src/common";
 import type { CourseTransferEntityMapScope } from "src/course-transfer/course-transfer.types";
 import type {
+  CourseTransferEntityMapping,
   CourseTransferMirroredEntityTable,
   SourceSnapshot,
 } from "src/course-transfer/types/course-transfer-graph.types";
@@ -53,20 +54,24 @@ export class CourseTransferEntityMappingService {
     sourceSnapshot: SourceSnapshot,
     transaction: DatabasePg,
   ) {
-    await this.cleanupMissingMappings(
+    const removedChapterMappings = await this.cleanupMissingMappings(
       entityMapScope,
       MASTER_COURSE_ENTITY_TYPES.CHAPTER,
       sourceSnapshot.chapters.map((item) => item.id),
       chapters,
       transaction,
     );
-    await this.cleanupMissingMappings(
+    const removedLessonMappings = await this.findMissingMappings(
       entityMapScope,
       MASTER_COURSE_ENTITY_TYPES.LESSON,
       sourceSnapshot.lessons.map((item) => item.id),
-      lessons,
       transaction,
     );
+    const chapterIdsWithRemovedLessons =
+      await this.courseTransferGraphRepository.findChapterIdsOfLessons(
+        removedLessonMappings.map((mapping) => mapping.targetEntityId),
+      );
+    await this.deleteMappings(entityMapScope, removedLessonMappings, lessons, transaction);
     await this.cleanupMissingMappings(
       entityMapScope,
       MASTER_COURSE_ENTITY_TYPES.QUESTION,
@@ -81,6 +86,11 @@ export class CourseTransferEntityMappingService {
       assessmentQuestionChoiceOptions,
       transaction,
     );
+
+    return {
+      hasRemovedChapters: removedChapterMappings.length > 0,
+      chapterIdsWithRemovedLessons,
+    };
   }
 
   /** Deletes mapped destination entities, and their mappings, whose source entity no longer exists. */
@@ -91,23 +101,51 @@ export class CourseTransferEntityMappingService {
     targetTable: CourseTransferMirroredEntityTable,
     transaction: DatabasePg,
   ) {
+    const missingMappings = await this.findMissingMappings(
+      entityMapScope,
+      entityType,
+      sourceIds,
+      transaction,
+    );
+
+    await this.deleteMappings(entityMapScope, missingMappings, targetTable, transaction);
+
+    return missingMappings;
+  }
+
+  /** Mappings whose source entity no longer exists in the source course. */
+  private async findMissingMappings(
+    entityMapScope: CourseTransferEntityMapScope,
+    entityType: MasterCourseEntityType,
+    sourceIds: UUIDType[],
+    transaction: DatabasePg,
+  ) {
     const mappings = await this.courseTransferGraphRepository.getMappings(
       entityMapScope,
       entityType,
       transaction,
     );
 
-    const toDelete = mappings.filter((mapping) => !sourceIds.includes(mapping.sourceEntityId));
-    if (!toDelete.length) return;
+    return mappings.filter((mapping) => !sourceIds.includes(mapping.sourceEntityId));
+  }
 
-    const targetIds = toDelete.map((item) => item.targetEntityId);
+  /** Deletes the mapped target entities together with their mappings. */
+  private async deleteMappings(
+    entityMapScope: CourseTransferEntityMapScope,
+    mappingsToDelete: CourseTransferEntityMapping[],
+    targetTable: CourseTransferMirroredEntityTable,
+    transaction: DatabasePg,
+  ) {
+    if (!mappingsToDelete.length) return;
+
+    const targetIds = mappingsToDelete.map((item) => item.targetEntityId);
     if (targetTable === lessons) {
       await this.courseTransferGraphRepository.deleteLessonScormPackages(targetIds);
     }
     await this.courseTransferGraphRepository.deleteMappedEntities(targetTable, targetIds);
     await this.courseTransferGraphRepository.deleteMappingsByIds(
       entityMapScope,
-      toDelete.map((item) => item.id),
+      mappingsToDelete.map((item) => item.id),
       transaction,
     );
   }

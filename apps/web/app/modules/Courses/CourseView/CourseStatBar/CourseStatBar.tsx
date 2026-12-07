@@ -11,6 +11,7 @@ import { useGroupsByCourseQuery } from "~/api/queries/admin/useGroupsByCourse";
 import { useContentCreatorCourses } from "~/api/queries/useContentCreatorCourses";
 import { hasAllPermissions, hasPermission } from "~/common/permissions/permission.utils";
 import { cn } from "~/lib/utils";
+import { isCourseAttemptCompleted } from "~/modules/Courses/utils/courseCompletion";
 import { sumRemainingChapterDisplayDurations } from "~/modules/Courses/utils/formatDuration";
 
 import { useCourseAccessProvider } from "../../context/CourseAccessProvider";
@@ -243,6 +244,8 @@ export function CourseStatBar({ language }: CourseHeroProps) {
         <ProgressStatCard
           completedChapterCount={course.completedChapterCount ?? 0}
           courseChapterCount={course.courseChapterCount}
+          progressPercentage={course.progressPercentage}
+          isAttemptCompleted={isCourseAttemptCompleted(course)}
           isDraftCourse={course.status === COURSE_STATUSES.DRAFT}
           isAdminExperience={isAdminExperience}
           onEnterLearningMode={enterLearningMode}

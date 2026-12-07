@@ -24,6 +24,8 @@ export const commonShowCourseSchema = Type.Object({
   categoryId: Type.Optional(Type.String({ format: "uuid" })),
   chapters: Type.Array(showChapterSchema),
   completedChapterCount: Type.Optional(Type.Number()),
+  isCompleted: Type.Boolean(),
+  progressPercentage: Type.Number({ minimum: 0, maximum: 100 }),
   courseChapterCount: Type.Number(),
   currency: Type.String(),
   description: Type.String(),

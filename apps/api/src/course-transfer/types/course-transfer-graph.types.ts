@@ -631,6 +631,15 @@ export type CourseTransferEntityMapping = {
   targetEntityId: UUIDType;
 };
 
+/** Content a sync removed from a target course, whose learners' progress must be recounted. */
+export type CourseTransferProgressRecountRequest = {
+  courseId: UUIDType;
+  actorId: UUIDType;
+  hasRemovedChapters: boolean;
+  chapterIdsWithRemovedLessons: UUIDType[];
+  chapterIdsWithMovedLessons: UUIDType[];
+};
+
 export type CourseTransferMirrorCourseOptions = {
   entityMapScope: CourseTransferEntityMapScope;
   targetAuthorId: UUIDType;
@@ -681,6 +690,7 @@ export type SyncLessonsParams = {
   entityMapScope: CourseTransferEntityMapScope;
   sourceLanguage: string;
   sourceSnapshot: SourceSnapshot;
+  targetCourseId: UUIDType;
   chapterMap: Map<UUIDType, UUIDType>;
   resourceCollection: CourseTransferResourceCollection;
 };

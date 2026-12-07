@@ -2418,6 +2418,12 @@ export interface GetStudentCoursesResponse {
     originType?: "regular" | "master" | "exported";
     isContentReadonly?: boolean;
     completedChapterCount: number;
+    isCompleted: boolean;
+    /**
+     * @min 0
+     * @max 100
+     */
+    progressPercentage: number;
     enrolled?: boolean;
     dueDate: string | null;
     slug: string;
@@ -2440,6 +2446,11 @@ export interface GetStudentDashboardSummaryResponse {
       thumbnailUrl: string | null;
       completedChapterCount: number;
       courseChapterCount: number;
+      /**
+       * @min 0
+       * @max 100
+       */
+      progressPercentage: number;
       lesson: {
         /** @format uuid */
         id: string;
@@ -2549,6 +2560,12 @@ export interface GetAvailableCoursesResponse {
     originType?: "regular" | "master" | "exported";
     isContentReadonly?: boolean;
     completedChapterCount: number;
+    isCompleted: boolean;
+    /**
+     * @min 0
+     * @max 100
+     */
+    progressPercentage: number;
     enrolled?: boolean;
     dueDate: string | null;
     slug: string;
@@ -2611,6 +2628,12 @@ export interface GetTopCoursesResponse {
     originType?: "regular" | "master" | "exported";
     isContentReadonly?: boolean;
     completedChapterCount: number;
+    isCompleted: boolean;
+    /**
+     * @min 0
+     * @max 100
+     */
+    progressPercentage: number;
     enrolled?: boolean;
     dueDate: string | null;
     slug: string;
@@ -2650,6 +2673,12 @@ export interface GetContentCreatorCoursesResponse {
     originType?: "regular" | "master" | "exported";
     isContentReadonly?: boolean;
     completedChapterCount: number;
+    isCompleted: boolean;
+    /**
+     * @min 0
+     * @max 100
+     */
+    progressPercentage: number;
     enrolled?: boolean;
     dueDate: string | null;
     slug: string;
@@ -2729,6 +2758,12 @@ export interface GetCourseResponse {
       estimatedDurationSeconds?: number;
     }[];
     completedChapterCount?: number;
+    isCompleted: boolean;
+    /**
+     * @min 0
+     * @max 100
+     */
+    progressPercentage: number;
     courseChapterCount: number;
     currency: string;
     description: string;

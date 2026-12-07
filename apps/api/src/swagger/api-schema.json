@@ -41079,6 +41079,14 @@
                 "completedChapterCount": {
                   "type": "number"
                 },
+                "isCompleted": {
+                  "type": "boolean"
+                },
+                "progressPercentage": {
+                  "minimum": 0,
+                  "maximum": 100,
+                  "type": "number"
+                },
                 "enrolled": {
                   "type": "boolean"
                 },
@@ -41109,6 +41117,8 @@
                 "priceInCents",
                 "currency",
                 "completedChapterCount",
+                "isCompleted",
+                "progressPercentage",
                 "dueDate",
                 "slug"
               ]
@@ -41182,6 +41192,11 @@
                     "courseChapterCount": {
                       "type": "number"
                     },
+                    "progressPercentage": {
+                      "minimum": 0,
+                      "maximum": 100,
+                      "type": "number"
+                    },
                     "lesson": {
                       "anyOf": [
                         {
@@ -41220,6 +41235,7 @@
                     "thumbnailUrl",
                     "completedChapterCount",
                     "courseChapterCount",
+                    "progressPercentage",
                     "lesson"
                   ]
                 }
@@ -41724,6 +41740,14 @@
                 "completedChapterCount": {
                   "type": "number"
                 },
+                "isCompleted": {
+                  "type": "boolean"
+                },
+                "progressPercentage": {
+                  "minimum": 0,
+                  "maximum": 100,
+                  "type": "number"
+                },
                 "enrolled": {
                   "type": "boolean"
                 },
@@ -41754,6 +41778,8 @@
                 "priceInCents",
                 "currency",
                 "completedChapterCount",
+                "isCompleted",
+                "progressPercentage",
                 "dueDate",
                 "slug"
               ]
@@ -42107,6 +42133,14 @@
                 "completedChapterCount": {
                   "type": "number"
                 },
+                "isCompleted": {
+                  "type": "boolean"
+                },
+                "progressPercentage": {
+                  "minimum": 0,
+                  "maximum": 100,
+                  "type": "number"
+                },
                 "enrolled": {
                   "type": "boolean"
                 },
@@ -42137,6 +42171,8 @@
                 "priceInCents",
                 "currency",
                 "completedChapterCount",
+                "isCompleted",
+                "progressPercentage",
                 "dueDate",
                 "slug"
               ]
@@ -42331,6 +42367,14 @@
                 "completedChapterCount": {
                   "type": "number"
                 },
+                "isCompleted": {
+                  "type": "boolean"
+                },
+                "progressPercentage": {
+                  "minimum": 0,
+                  "maximum": 100,
+                  "type": "number"
+                },
                 "enrolled": {
                   "type": "boolean"
                 },
@@ -42363,6 +42407,8 @@
                 "priceInCents",
                 "currency",
                 "completedChapterCount",
+                "isCompleted",
+                "progressPercentage",
                 "dueDate",
                 "slug"
               ]
@@ -42750,6 +42796,14 @@
               "completedChapterCount": {
                 "type": "number"
               },
+              "isCompleted": {
+                "type": "boolean"
+              },
+              "progressPercentage": {
+                "minimum": 0,
+                "maximum": 100,
+                "type": "number"
+              },
               "courseChapterCount": {
                 "type": "number"
               },
@@ -42961,6 +43015,8 @@
             "required": [
               "category",
               "chapters",
+              "isCompleted",
+              "progressPercentage",
               "courseChapterCount",
               "currency",
               "description",

@@ -30,6 +30,7 @@ import {
 } from "src/course-transfer/course-transfer.errors";
 import { CourseTransferRequestedEvent } from "src/course-transfer/events/course-transfer-requested.event";
 import { MasterCourseService } from "src/courses/master-course/master-course.service";
+import { CourseProgressRecountRequestedEvent } from "src/events";
 import { RESOURCE_RELATIONSHIP_TYPES } from "src/file/file.constants";
 import { FileService } from "src/file/file.service";
 import * as outboxConstants from "src/outbox/outbox.constants";
@@ -60,6 +61,7 @@ import {
   assessmentQuestionMatchingPairs,
   resourceEntity,
   resources,
+  studentLessonProgress,
   tenants,
 } from "src/storage/schema";
 import { toJsonbBuildObject } from "src/utils/jsonb";
@@ -82,7 +84,7 @@ import {
 } from "./master-course.scenarios";
 
 import type { INestApplication } from "@nestjs/common";
-import type { DatabasePg } from "src/common";
+import type { DatabasePg, UUIDType } from "src/common";
 import type { UserWithCredentials } from "test/factory/user.factory";
 
 const SOURCE_HOST = DEFAULT_TEST_TENANT_HOST;
@@ -2313,7 +2315,105 @@ describe("Master course export and sync (e2e)", () => {
         chapter.lessons.some((lesson) => lesson.title === "Master Source Lesson"),
       ),
     ).toBe(false);
+
+    const [targetChapter] = await baseDb
+      .select({ id: chapters.id })
+      .from(chapters)
+      .where(eq(chapters.courseId, targetCourseId));
+    const recountRequests = await baseDb
+      .select({ payload: outboxEvents.payload })
+      .from(outboxEvents)
+      .where(eq(outboxEvents.eventType, CourseProgressRecountRequestedEvent.name));
+
+    expect(recountRequests.map(({ payload }) => payload)).toContainEqual({
+      courseProgressRecountRequestedData: {
+        courseId: targetCourseId,
+        chapterId: targetChapter.id,
+        actorId: expect.any(String),
+      },
+    });
   });
+  it("moves learners' lesson progress along when a synced lesson changes chapter", async () => {
+    const {
+      sourceCourseId,
+      sourceChapterId,
+      sourceLessonId,
+      sourceAdmin,
+      targetAdmin,
+      targetCourseId,
+    } = await setupAndExport();
+    const findTargetLesson = async () => {
+      const [targetLesson] = await baseDb
+        .select({ id: lessons.id, chapterId: lessons.chapterId })
+        .from(lessons)
+        .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
+        .where(eq(chapters.courseId, targetCourseId));
+
+      return targetLesson;
+    };
+    const exportedLesson = await findTargetLesson();
+    await runAsTenant(targetTenantId, () =>
+      db.insert(studentLessonProgress).values({
+        studentId: targetAdmin.id,
+        lessonId: exportedLesson.id,
+        chapterId: exportedLesson.chapterId,
+        completedAt: new Date().toISOString(),
+      }),
+    );
+    await runAsTenant(sourceTenantId, async () => {
+      const destinationChapter = await chapterFactory.create({
+        title: "Master Destination Chapter",
+        courseId: sourceCourseId,
+        authorId: sourceAdmin.id,
+        displayOrder: 8,
+        lessonCount: 1,
+      });
+      await db
+        .update(lessons)
+        .set({ chapterId: destinationChapter.id })
+        .where(eq(lessons.id, sourceLessonId));
+      await db.update(chapters).set({ lessonCount: 0 }).where(eq(chapters.id, sourceChapterId));
+      await db.update(courses).set({ chapterCount: 2 }).where(eq(courses.id, sourceCourseId));
+    });
+    const [exportLink] = await baseDb
+      .select()
+      .from(masterCourseExports)
+      .where(eq(masterCourseExports.sourceCourseId, sourceCourseId));
+
+    await createUpdateSync({
+      exportId: exportLink.id,
+      sourceCourseId,
+      sourceTenantId,
+      targetTenantId,
+    })();
+
+    const movedLesson = await findTargetLesson();
+    const lessonProgress = await baseDb
+      .select({ chapterId: studentLessonProgress.chapterId })
+      .from(studentLessonProgress)
+      .where(eq(studentLessonProgress.lessonId, movedLesson.id));
+    const recountRequests = await baseDb
+      .select({ payload: outboxEvents.payload })
+      .from(outboxEvents)
+      .where(eq(outboxEvents.eventType, CourseProgressRecountRequestedEvent.name));
+    const recountRequestFor = (chapterId: UUIDType) => ({
+      courseProgressRecountRequestedData: {
+        courseId: targetCourseId,
+        chapterId,
+        actorId: expect.any(String),
+      },
+    });
+
+    expect(movedLesson.chapterId).not.toBe(exportedLesson.chapterId);
+    expect(lessonProgress).toEqual([{ chapterId: movedLesson.chapterId }]);
+    expect(recountRequests.map(({ payload }) => payload)).toEqual(
+      expect.arrayContaining([
+        recountRequestFor(exportedLesson.chapterId),
+        recountRequestFor(movedLesson.chapterId),
+      ]),
+    );
+  });
+
   describe("transfer reliability", () => {
     const getCoordinator = () => app.get(CourseTransferCoordinator, { strict: false });
     const getTenantDbRunner = () => app.get(TenantDbRunnerService, { strict: false });

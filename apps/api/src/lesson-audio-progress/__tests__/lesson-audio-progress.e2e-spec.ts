@@ -2,29 +2,20 @@ import { faker } from "@faker-js/faker";
 import {
   ALLOWED_AUDIO_FILE_TYPES,
   ALLOWED_PDF_FILE_TYPES,
-  ENTITY_TYPES,
   LESSON_TYPES,
   SUPPORTED_LANGUAGES,
-  SYSTEM_ROLE_SLUGS,
 } from "@repo/shared";
-import { eq } from "drizzle-orm";
 import request from "supertest";
 import { match } from "ts-pattern";
 
-import { buildJsonbFieldWithMultipleEntries } from "src/common/helpers/sqlHelpers";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
-import { lessons } from "src/storage/schema";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
-import { createCourseFactory } from "../../../test/factory/course.factory";
 import {
-  createResourceEntityFactory,
-  createResourceFactory,
-} from "../../../test/factory/resource.factory";
-import {
-  COURSE_ENROLLMENT_TABLES,
-  createCourseEnrollmentHelpers,
-} from "../../../test/helpers/course-enrollment";
+  LESSON_MEDIA_NODE_TYPES,
+  LESSON_MEDIA_PROGRESS_TABLES,
+  createLessonMediaProgressHelpers,
+} from "../../../test/helpers/lesson-media-progress";
 import {
   createS3ServiceDouble,
   provideS3ServiceDouble,
@@ -45,39 +36,25 @@ import {
 import type { AudioProgressRejectionKind } from "./lesson-audio-progress.scenarios";
 import type { INestApplication } from "@nestjs/common";
 import type { DatabasePg, UUIDType } from "src/common";
-import type { LessonTypes } from "src/lesson/lesson.type";
 import type { UpsertLessonAudioProgress } from "src/lesson-audio-progress/schemas/lesson-audio-progress.schema";
 import type { SignedInUser } from "test/helpers/course-enrollment";
+import type { MediaLessonArrangement } from "test/helpers/lesson-media-progress";
 
 const LESSON_AUDIO_PROGRESS_PATH = "/api/lesson-audio-progress";
-
-const LESSON_AUDIO_PROGRESS_TABLES: Parameters<typeof truncateTables>[1] = [
-  "lesson_audio_progress",
-  "resource_entity",
-  "resources",
-  ...COURSE_ENROLLMENT_TABLES,
-];
-
-type AudioLessonArrangement = {
-  audioCompletionTrackingEnabled?: boolean;
-  lessonType?: LessonTypes;
-  resourceContentType?: string;
-  enrollStudent?: boolean;
-};
 
 const [AUDIO_CONTENT_TYPE] = ALLOWED_AUDIO_FILE_TYPES;
 const [PDF_CONTENT_TYPE] = ALLOWED_PDF_FILE_TYPES;
 const THRESHOLD_LISTENED_SECONDS = AUDIO_DURATION_SECONDS * AUDIO_COMPLETION_COVERAGE_THRESHOLD;
 
-const audioNodeHtml = (resourceEntityId: UUIDType) =>
-  `<div data-node-type="audio" data-src="/api/lesson/lesson-resource/${resourceEntityId}"></div>`;
+type AudioLessonArrangement = Partial<Omit<MediaLessonArrangement, "nodeType">> & {
+  audioCompletionTrackingEnabled?: boolean;
+};
 
 describe("Lesson audio progress (e2e)", () => {
   let app: INestApplication;
   let db: DatabasePg;
   let dbAdmin: DatabasePg;
-  let runInTenant: <T>(fn: () => Promise<T>) => Promise<T>;
-  let enrollmentHelpers: ReturnType<typeof createCourseEnrollmentHelpers>;
+  let mediaProgressHelpers: ReturnType<typeof createLessonMediaProgressHelpers>;
   const s3ServiceDouble = createS3ServiceDouble();
 
   beforeAll(async () => {
@@ -89,8 +66,11 @@ describe("Lesson audio progress (e2e)", () => {
     app = e2e.app;
     db = app.get(DB);
     dbAdmin = app.get(DB_ADMIN);
-    runInTenant = (fn) => e2e.runAsTenant(e2e.defaultTenantId, fn);
-    enrollmentHelpers = createCourseEnrollmentHelpers({ app, db, runInTenant });
+    mediaProgressHelpers = createLessonMediaProgressHelpers({
+      app,
+      db,
+      runInTenant: (fn) => e2e.runAsTenant(e2e.defaultTenantId, fn),
+    });
   });
 
   afterAll(async () => {
@@ -98,7 +78,7 @@ describe("Lesson audio progress (e2e)", () => {
   });
 
   beforeEach(async () => {
-    await truncateTables(dbAdmin, LESSON_AUDIO_PROGRESS_TABLES);
+    await truncateTables(dbAdmin, LESSON_MEDIA_PROGRESS_TABLES);
 
     resetS3ServiceDouble(s3ServiceDouble, {
       body: Buffer.from("audio"),
@@ -106,69 +86,24 @@ describe("Lesson audio progress (e2e)", () => {
       etag: "audio-etag",
     });
 
-    await enrollmentHelpers.arrangeGlobalSettings();
+    await mediaProgressHelpers.arrangeGlobalSettings();
   });
 
   afterEach(async () => {
-    await truncateTables(dbAdmin, LESSON_AUDIO_PROGRESS_TABLES);
+    await truncateTables(dbAdmin, LESSON_MEDIA_PROGRESS_TABLES);
   });
 
-  const arrangeAudioLesson = async ({
+  const arrangeAudioLesson = ({
     audioCompletionTrackingEnabled = false,
-    lessonType = LESSON_TYPES.CONTENT,
-    resourceContentType = AUDIO_CONTENT_TYPE,
-    enrollStudent = true,
-  }: AudioLessonArrangement = {}) => {
-    const admin = await enrollmentHelpers.arrangeSignedInUser(SYSTEM_ROLE_SLUGS.ADMIN);
-    const student = await enrollmentHelpers.arrangeSignedInUser(SYSTEM_ROLE_SLUGS.STUDENT);
-    const resourceEntityId = faker.string.uuid();
-
-    const { course, chapters } = await enrollmentHelpers.arrangeCourseWithContent({
-      authorId: admin.user.id,
-      contentShape: [{ lessonTypes: [lessonType] }],
-      course: {
-        settings: {
-          ...createCourseFactory(db).build().settings,
-          audioCompletionTrackingEnabled,
-        },
-      },
+    ...arrangement
+  }: AudioLessonArrangement = {}) =>
+    mediaProgressHelpers.arrangeMediaLesson({
+      nodeType: LESSON_MEDIA_NODE_TYPES.AUDIO,
+      resourceContentType: AUDIO_CONTENT_TYPE,
+      durationSeconds: AUDIO_DURATION_SECONDS,
+      courseSettings: { audioCompletionTrackingEnabled },
+      ...arrangement,
     });
-    const [lesson] = chapters[0].lessons;
-
-    await runInTenant(async () => {
-      await db
-        .update(lessons)
-        .set({
-          description: buildJsonbFieldWithMultipleEntries({
-            [SUPPORTED_LANGUAGES.EN]: audioNodeHtml(resourceEntityId),
-          }),
-        })
-        .where(eq(lessons.id, lesson.id));
-
-      const resource = await createResourceFactory(db).create({
-        contentType: resourceContentType,
-        reference: `lesson/${resourceEntityId}.mp3`,
-        metadata: { durationSeconds: AUDIO_DURATION_SECONDS },
-      });
-
-      await createResourceEntityFactory(db).create({
-        id: resourceEntityId,
-        resourceId: resource.id,
-        entityId: lesson.id,
-        entityType: ENTITY_TYPES.LESSON,
-      });
-    });
-
-    if (enrollStudent) {
-      await request(app.getHttpServer())
-        .post(`/api/course/${course.id}/enroll-courses`)
-        .send({ studentIds: [student.user.id] })
-        .set("Cookie", admin.cookies)
-        .expect(201);
-    }
-
-    return { course, lesson, student, resourceEntityId };
-  };
 
   const sendAudioProgress = (
     student: SignedInUser,
@@ -194,15 +129,6 @@ describe("Lesson audio progress (e2e)", () => {
     language: SUPPORTED_LANGUAGES.EN,
     ...overrides,
   });
-
-  const findLessonCompletedAt = async (studentId: UUIDType, courseId: UUIDType) => {
-    const { lessonProgress } = await enrollmentHelpers.findStudentCourseProgress(
-      studentId,
-      courseId,
-    );
-
-    return lessonProgress[0]?.completedAt ?? null;
-  };
 
   const arrangeRejectedAudioLesson = (kind: AudioProgressRejectionKind) =>
     match(kind)
@@ -258,7 +184,7 @@ describe("Lesson audio progress (e2e)", () => {
       listenedAt: null,
       lessonCompleted: false,
     });
-    expect(await findLessonCompletedAt(student.user.id, course.id)).toBeNull();
+    expect(await mediaProgressHelpers.findLessonCompletedAt(student.user.id, course.id)).toBeNull();
   });
 
   it("counts overlapping ranges from consecutive flushes once", async () => {
@@ -335,7 +261,9 @@ describe("Lesson audio progress (e2e)", () => {
       listenedAt: expect.any(String),
       lessonCompleted: true,
     });
-    expect(await findLessonCompletedAt(student.user.id, course.id)).not.toBeNull();
+    expect(
+      await mediaProgressHelpers.findLessonCompletedAt(student.user.id, course.id),
+    ).not.toBeNull();
   });
 
   it("stores coverage without completion when audio completion tracking is disabled", async () => {
@@ -356,7 +284,7 @@ describe("Lesson audio progress (e2e)", () => {
       isListened: false,
       lessonCompleted: false,
     });
-    expect(await findLessonCompletedAt(student.user.id, course.id)).toBeNull();
+    expect(await mediaProgressHelpers.findLessonCompletedAt(student.user.id, course.id)).toBeNull();
   });
 
   it.each(AUDIO_PROGRESS_REJECTIONS)(

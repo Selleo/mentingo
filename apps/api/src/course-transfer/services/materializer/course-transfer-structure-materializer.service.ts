@@ -92,8 +92,15 @@ export class CourseTransferStructureMaterializerService {
     return chapterMap;
   }
 
+  /**
+   * Mirrors the source lessons. A lesson that moved to another chapter takes its learners'
+   * progress along, and both chapters are reported so their progress is recounted.
+   */
   async syncLessons(params: SyncLessonsParams, transaction: DatabasePg) {
     const lessonMap = new Map<UUIDType, UUIDType>();
+    const chapterIdsWithMovedLessons = new Set<UUIDType>();
+    const previousLessonChapterIds =
+      await this.courseTransferGraphRepository.findLessonChapterIdsOfCourse(params.targetCourseId);
 
     for (const sourceLesson of params.sourceSnapshot.lessons) {
       if (!shouldSyncLesson(sourceLesson)) continue;
@@ -132,10 +139,20 @@ export class CourseTransferStructureMaterializerService {
 
       await this.courseTransferGraphRepository.updateTargetLesson(mappedId, lessonValues);
 
+      const previousChapterId = previousLessonChapterIds.get(mappedId);
+
+      if (previousChapterId && previousChapterId !== mappedChapterId) {
+        await this.courseTransferGraphRepository.moveLessonProgressToChapter(
+          mappedId,
+          mappedChapterId,
+        );
+        chapterIdsWithMovedLessons.add(previousChapterId).add(mappedChapterId);
+      }
+
       lessonMap.set(sourceLesson.id, mappedId);
     }
 
-    return lessonMap;
+    return { lessonMap, chapterIdsWithMovedLessons: [...chapterIdsWithMovedLessons] };
   }
 
   async duplicateLessons(params: DuplicateLessonsParams) {

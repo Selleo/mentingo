@@ -33,15 +33,15 @@ export const CourseProgressChart = ({
   completedChaptersCount = 0,
 }: CourseProgressChartProps) => {
   const { t } = useTranslation();
-  const remainingChaptersCount = chaptersCount - completedChaptersCount;
+  const finishedChaptersCount = Math.min(completedChaptersCount, chaptersCount);
+  const remainingChaptersCount = chaptersCount - finishedChaptersCount;
   const chartData = useMemo(
     () => [
       {
         state: t(chartConfig.completed.label),
-        chaptersCount: completedChaptersCount,
+        chaptersCount: finishedChaptersCount,
         fill: "var(--success-500)",
-        // Recharts renders each segment as role="img"; it passes this through to the segment path.
-        "aria-label": `${t(chartConfig.completed.label)}: ${completedChaptersCount}`,
+        "aria-label": `${t(chartConfig.completed.label)}: ${finishedChaptersCount}`,
       },
       {
         state: t(chartConfig.notCompleted.label),
@@ -50,7 +50,7 @@ export const CourseProgressChart = ({
         "aria-label": `${t(chartConfig.notCompleted.label)}: ${remainingChaptersCount}`,
       },
     ],
-    [completedChaptersCount, remainingChaptersCount, t],
+    [finishedChaptersCount, remainingChaptersCount, t],
   );
 
   const isEmptyChart = chartData.every(({ chaptersCount }) => !chaptersCount);
@@ -97,7 +97,7 @@ export const CourseProgressChart = ({
                       <tspan x={viewBox.cx} y={viewBox.cy} className="h3 fill-primary-950">
                         {isEmptyChart
                           ? t("studentCourseView.sideSection.other.noData")
-                          : `${completedChaptersCount}/${chaptersCount}`}
+                          : `${finishedChaptersCount}/${chaptersCount}`}
                       </tspan>
                     </text>
                   );

@@ -32,6 +32,7 @@ export const QUEUE_NAMES = {
   CONTENT_MARKETPLACE_UPDATE_CHECKS: "content-marketplace-update-checks",
   GAMIFICATION: "gamification",
   QUIZ_ATTEMPT_EXPIRATION: "quiz-attempt-expiration",
+  COURSE_PROGRESS_RECOUNT: "course-progress-recount",
 } as const;
 
 export type QueueName = (typeof QUEUE_NAMES)[keyof typeof QUEUE_NAMES];
