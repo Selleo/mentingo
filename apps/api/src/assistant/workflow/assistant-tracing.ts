@@ -6,11 +6,10 @@ import {
   startObservation,
   updateActiveObservation,
 } from "@langfuse/tracing";
-
 import { ASSISTANT_MESSAGE_STATUSES } from "@repo/shared";
 
-import type { AssistantMessage, AssistantRun } from "../assistant.types";
 import type { AssistantWorkflowInput } from "./assistant-workflow.types";
+import type { AssistantMessage, AssistantRun } from "../assistant.types";
 
 export function assistantTraceParent(input: AssistantWorkflowInput) {
   const digest = createHash("sha256")
