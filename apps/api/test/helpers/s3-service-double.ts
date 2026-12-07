@@ -17,6 +17,10 @@ export type S3ServiceDouble = {
   getSignedUrl: jest.Mock;
   getFileExists: jest.Mock;
   getFileStream: jest.Mock;
+  createMultipartUpload: jest.Mock;
+  uploadMultipartPart: jest.Mock;
+  completeMultipartUpload: jest.Mock;
+  abortMultipartUpload: jest.Mock;
 };
 
 export const createS3ServiceDouble = (): S3ServiceDouble => ({
@@ -26,6 +30,10 @@ export const createS3ServiceDouble = (): S3ServiceDouble => ({
   getSignedUrl: jest.fn(),
   getFileExists: jest.fn(),
   getFileStream: jest.fn(),
+  createMultipartUpload: jest.fn(),
+  uploadMultipartPart: jest.fn(),
+  completeMultipartUpload: jest.fn(),
+  abortMultipartUpload: jest.fn(),
 });
 
 export const provideS3ServiceDouble = (s3ServiceDouble: S3ServiceDouble): Provider => ({
@@ -54,4 +62,12 @@ export function resetS3ServiceDouble(
     acceptRanges: "bytes",
     etag: storedObject.etag,
   }));
+  s3ServiceDouble.createMultipartUpload.mockImplementation(async (storageKey: string) => ({
+    uploadId: `multipart-${storageKey}`,
+  }));
+  s3ServiceDouble.uploadMultipartPart.mockImplementation(
+    async (_storageKey: string, _uploadId: string, partNumber: number) => `"part-${partNumber}"`,
+  );
+  s3ServiceDouble.completeMultipartUpload.mockResolvedValue(undefined);
+  s3ServiceDouble.abortMultipartUpload.mockResolvedValue(undefined);
 }
