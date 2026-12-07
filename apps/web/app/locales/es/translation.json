@@ -13,7 +13,7 @@
     "unavailable": "Persona"
   },
   "aiChatGuidance": {
-    "productAnalytics": "Mentingo analiza estas conversaciones para identificar las funciones que solicitan los usuarios y mejorar la plataforma.",
+    "productAnalytics": "Estas conversaciones se analizan para identificar las funciones que solicitan los usuarios y mejorar la plataforma.",
     "label": "Consejos para el chat con IA",
     "message": "Recomendamos revisar la exactitud de las respuestas y evitar introducir información sensible."
   },

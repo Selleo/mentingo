@@ -13,7 +13,7 @@
     "unavailable": "Person"
   },
   "aiChatGuidance": {
-    "productAnalytics": "Mentingo analyzes these conversations to identify requested features and improve the product.",
+    "productAnalytics": "These conversations are analyzed to identify requested features and improve the platform.",
     "label": "AI chat guidance",
     "message": "We advise you to review outputs for accuracy and avoid inputting sensitive information."
   },
