@@ -13,6 +13,7 @@
     "unavailable": "Osoba"
   },
   "aiChatGuidance": {
+    "productAnalytics": "Mentingo tyto konverzace analyzuje, aby zjistilo, jaké funkce uživatelé potřebují, a mohlo platformu vylepšovat.",
     "label": "Doporučení pro chat s AI",
     "message": "Doporučujeme ověřovat správnost odpovědí a nezadávat citlivé informace."
   },

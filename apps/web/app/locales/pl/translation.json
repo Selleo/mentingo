@@ -13,6 +13,7 @@
     "unavailable": "Osoba"
   },
   "aiChatGuidance": {
+    "productAnalytics": "Mentingo analizuje te rozmowy, aby dowiedzieć się, jakich funkcji potrzebują użytkownicy, i ulepszać platformę.",
     "label": "Wskazówki dotyczące czatu AI",
     "message": "Zalecamy sprawdzanie poprawności odpowiedzi i unikanie podawania informacji wrażliwych."
   },

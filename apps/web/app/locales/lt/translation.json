@@ -13,6 +13,7 @@
     "unavailable": "Asmuo"
   },
   "aiChatGuidance": {
+    "productAnalytics": "„Mentingo“ analizuoja šiuos pokalbius, kad sužinotų, kokių funkcijų reikia naudotojams, ir tobulintų platformą.",
     "label": "DI pokalbio patarimai",
     "message": "Rekomenduojame tikrinti atsakymų tikslumą ir neįvesti neskelbtinos informacijos."
   },

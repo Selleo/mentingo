@@ -13,6 +13,7 @@
     "unavailable": "Person"
   },
   "aiChatGuidance": {
+    "productAnalytics": "Mentingo analysiert diese Gespräche, um zu erfahren, welche Funktionen gewünscht werden, und das Produkt zu verbessern.",
     "label": "Hinweise zum KI-Chat",
     "message": "Wir empfehlen, Antworten auf ihre Richtigkeit zu prüfen und keine sensiblen Informationen einzugeben."
   },

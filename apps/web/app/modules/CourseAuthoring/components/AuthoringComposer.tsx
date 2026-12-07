@@ -379,7 +379,7 @@ export const AuthoringComposer = ({
           </p>
         )}
       </form>
-      <AiChatGuidance inline />
+      <AiChatGuidance inline productAnalytics />
     </>
   );
 };
