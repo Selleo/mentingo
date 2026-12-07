@@ -1,4 +1,10 @@
-import { COURSE_STATUSES, SUPPORTED_LANGUAGES, SYSTEM_ROLE_SLUGS } from "@repo/shared";
+import { faker } from "@faker-js/faker";
+import {
+  COURSE_STATUSES,
+  LESSON_TYPES,
+  SUPPORTED_LANGUAGES,
+  SYSTEM_ROLE_SLUGS,
+} from "@repo/shared";
 import request from "supertest";
 import { match } from "ts-pattern";
 
@@ -6,6 +12,11 @@ import { FileService } from "src/file/file.service";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
+import { createChapterFactory } from "../../../test/factory/chapter.factory";
+import { createCourseFactory } from "../../../test/factory/course.factory";
+import { createLessonFactory } from "../../../test/factory/lesson.factory";
+import { createTenantFactory } from "../../../test/factory/tenant.factory";
+import { createUserFactory } from "../../../test/factory/user.factory";
 import {
   LESSON_TABLES,
   createCacheManagerMock,
@@ -16,9 +27,14 @@ import {
 } from "../../../test/helpers/lesson";
 import { truncateTables } from "../../../test/helpers/test-helpers";
 
-import { LESSON_COMPLETION_CASES, LESSON_LEARNERS } from "./lesson-progress.scenarios";
+import {
+  LESSON_COMPLETION_CASES,
+  LESSON_COMPLETION_REJECTION_KINDS,
+  LESSON_COMPLETION_REJECTIONS,
+  LESSON_LEARNERS,
+} from "./lesson-progress.scenarios";
 
-import type { LessonLearner } from "./lesson-progress.scenarios";
+import type { LessonCompletionRejectionKind, LessonLearner } from "./lesson-progress.scenarios";
 import type { INestApplication } from "@nestjs/common";
 import type { CourseStatus } from "@repo/shared";
 import type { DatabasePg, UUIDType } from "src/common";
@@ -34,6 +50,7 @@ describe("Lesson progress (e2e)", () => {
   let db: DatabasePg;
   let dbAdmin: DatabasePg;
   let runInTenant: <T>(fn: () => Promise<T>) => Promise<T>;
+  let runAsTenant: <T>(tenantId: UUIDType, fn: () => Promise<T>) => Promise<T>;
   let helpers: ReturnType<typeof createLessonHelpers>;
 
   beforeAll(async () => {
@@ -48,7 +65,8 @@ describe("Lesson progress (e2e)", () => {
     app = e2e.app;
     db = app.get(DB);
     dbAdmin = app.get(DB_ADMIN);
-    runInTenant = (fn) => e2e.runAsTenant(e2e.defaultTenantId, fn);
+    runAsTenant = e2e.runAsTenant;
+    runInTenant = (fn) => runAsTenant(e2e.defaultTenantId, fn);
     helpers = createLessonHelpers({ app, db, runInTenant });
   });
 
@@ -153,6 +171,124 @@ describe("Lesson progress (e2e)", () => {
       expect(response.body).toMatchObject({ message: "modernCourseView.draftCourseTooltip" });
       expect(await helpers.findLessonProgress(admin.user.id, lessonId)).toEqual([]);
     });
+  });
+
+  describe("POST /api/studentLessonProgress as an enrolled student", () => {
+    const arrangeEnrolledStudentInTwoLessonChapter = async () => {
+      const author = await helpers.arrangeUser(SYSTEM_ROLE_SLUGS.CONTENT_CREATOR);
+      const student = await helpers.arrangeSignedInStudent();
+      const { course, chapters } = await helpers.arrangeCourseWithContent({
+        authorId: author.id,
+        contentShape: [{ lessonTypes: [LESSON_TYPES.CONTENT, LESSON_TYPES.CONTENT] }],
+      });
+      await helpers.arrangeEnrollment(student.user.id, course.id);
+      const [{ chapter, lessons }] = chapters;
+
+      return { student, courseId: course.id, chapterId: chapter.id, lessons };
+    };
+
+    const arrangeLessonInOtherTenant = async () => {
+      const otherTenant = await createTenantFactory(dbAdmin).create();
+
+      return runAsTenant(otherTenant.id, async () => {
+        const author = await createUserFactory(db).create({ tenantId: otherTenant.id });
+        const course = await createCourseFactory(db).create({
+          authorId: author.id,
+          status: COURSE_STATUSES.PUBLISHED,
+        });
+        const chapter = await createChapterFactory(db).create({
+          courseId: course.id,
+          authorId: author.id,
+          lessonCount: 1,
+        });
+
+        return createLessonFactory(db).create({ chapterId: chapter.id });
+      });
+    };
+
+    const arrangeRejectedLessonId = async (
+      student: SignedInUser,
+      kind: LessonCompletionRejectionKind,
+    ): Promise<UUIDType> => {
+      return match(kind)
+        .with(LESSON_COMPLETION_REJECTION_KINDS.UNSUBMITTED_QUIZ, async () => {
+          const author = await helpers.arrangeUser(SYSTEM_ROLE_SLUGS.CONTENT_CREATOR);
+          const { course, lesson } = await helpers.arrangeQuizCourse({ authorId: author.id });
+          await helpers.arrangeEnrollment(student.user.id, course.id);
+
+          return lesson.id;
+        })
+        .with(LESSON_COMPLETION_REJECTION_KINDS.UNKNOWN_LESSON, async () => faker.string.uuid())
+        .with(LESSON_COMPLETION_REJECTION_KINDS.OTHER_TENANT_LESSON, async () => {
+          const lesson = await arrangeLessonInOtherTenant();
+
+          return lesson.id;
+        })
+        .exhaustive();
+    };
+
+    it("records the completed lesson and counts it towards its chapter", async () => {
+      const { student, courseId, chapterId, lessons } =
+        await arrangeEnrolledStudentInTwoLessonChapter();
+
+      await completeLesson(student, lessons[0].id);
+
+      expect(await helpers.findStudentCourseProgress(student.user.id, courseId)).toMatchObject({
+        chapterProgress: [{ chapterId, completedLessonCount: 1 }],
+        lessonProgress: [{ lessonId: lessons[0].id, completedAt: expect.any(String) }],
+      });
+    });
+
+    it("counts a lesson completed twice only once", async () => {
+      const { student, courseId, chapterId, lessons } =
+        await arrangeEnrolledStudentInTwoLessonChapter();
+
+      await completeLesson(student, lessons[0].id);
+      await completeLesson(student, lessons[0].id);
+
+      expect(await helpers.findStudentCourseProgress(student.user.id, courseId)).toMatchObject({
+        chapterProgress: [{ chapterId, completedLessonCount: 1 }],
+        lessonProgress: [{ lessonId: lessons[0].id }],
+      });
+    });
+
+    it("counts every completed lesson of the chapter", async () => {
+      const { student, courseId, chapterId, lessons } =
+        await arrangeEnrolledStudentInTwoLessonChapter();
+
+      for (const lesson of lessons) await completeLesson(student, lesson.id);
+
+      const { chapterProgress } = await helpers.findStudentCourseProgress(
+        student.user.id,
+        courseId,
+      );
+      expect(chapterProgress).toEqual([
+        expect.objectContaining({ chapterId, completedLessonCount: 2 }),
+      ]);
+    });
+
+    it("records no progress for a lesson of a course the student is not enrolled in", async () => {
+      const author = await helpers.arrangeUser(SYSTEM_ROLE_SLUGS.CONTENT_CREATOR);
+      const student = await helpers.arrangeSignedInStudent();
+      const { lessonId } = await arrangeContentLesson(author.id, COURSE_STATUSES.PUBLISHED);
+
+      await completeLesson(student, lessonId);
+
+      expect(await helpers.findLessonProgress(student.user.id, lessonId)).toEqual([]);
+    });
+
+    it.each(LESSON_COMPLETION_REJECTIONS)(
+      "rejects completing $case with $expectedStatus",
+      async ({ kind, expectedStatus, expectedMessage }) => {
+        const student = await helpers.arrangeSignedInStudent();
+        const lessonId = await arrangeRejectedLessonId(student, kind);
+
+        const response = await completeLesson(student, lessonId, expectedStatus);
+
+        expect(response.body).toMatchObject({ message: expectedMessage });
+        expect(await helpers.findLessonProgress(student.user.id, lessonId)).toEqual([]);
+      },
+    );
   });
 
   describe("GET /api/lesson/:id", () => {
