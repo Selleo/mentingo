@@ -33,11 +33,13 @@ import type {
   assessmentFeedbackRanges,
   assessmentQuestionBlankAnswerSets,
   assessmentQuestionBlanks,
+  assessmentQuestionChoiceOptions,
   assessmentQuestionDragAndDropOptions,
   assessmentQuestionMatchingPairs,
   assessmentQuestionOpenTextSettings,
   assessmentQuestionScaleOptions,
   assessmentQuestionTrueFalseStatements,
+  assessmentQuestions,
   assessments,
   categories,
   chapters,
@@ -847,4 +849,22 @@ export type CourseTransferMaterializeLearningPathInput = {
   targetTenantId: UUIDType;
   snapshot: CourseTransferLearningPathSnapshot;
   courses: CourseTransferPreparedLearningPathCourse[];
+};
+
+export type CourseTransferMirroredEntityTable =
+  | typeof chapters
+  | typeof lessons
+  | typeof assessmentQuestions
+  | typeof assessmentQuestionChoiceOptions;
+
+export type SyncLessonAiMentorsParams = SyncAiMentorsParams & {
+  targetTenantId: UUIDType;
+};
+
+export type LinkTargetResourcesToEntitiesParams = {
+  lessonMap: Map<UUIDType, UUIDType>;
+  questionMap: Map<UUIDType, UUIDType>;
+  targetCourseId: UUIDType;
+  externalReferences: CourseTransferExternalResourceReference[];
+  targetResourceIds: Map<UUIDType, UUIDType>;
 };

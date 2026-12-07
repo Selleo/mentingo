@@ -26,6 +26,7 @@ import { CourseTransferAssetService } from "./course-transfer-asset.service";
 import { CourseTransferMaterializerService } from "./course-transfer-materializer.service";
 import { CourseTransferRelationshipService } from "./course-transfer-relationship.service";
 import { CourseTransferSnapshotService } from "./course-transfer-snapshot.service";
+import { CourseTransferLearningPathMaterializerService } from "./materializer/course-transfer-learning-path-materializer.service";
 
 import type {
   CourseTransferExportCandidatesSearch,
@@ -67,6 +68,7 @@ export class CourseTransferService {
     private readonly courseTransferSnapshotService: CourseTransferSnapshotService,
     private readonly courseTransferAssetService: CourseTransferAssetService,
     private readonly courseTransferMaterializerService: CourseTransferMaterializerService,
+    private readonly courseTransferLearningPathMaterializerService: CourseTransferLearningPathMaterializerService,
     private readonly tenantDbRunnerService: TenantDbRunnerService,
   ) {}
 
@@ -438,7 +440,7 @@ export class CourseTransferService {
     }
 
     return this.writeInDestinationTenant(relationship, leasedTransfer, (transaction) =>
-      this.courseTransferMaterializerService.syncLearningPath(
+      this.courseTransferLearningPathMaterializerService.syncLearningPath(
         {
           exportId: relationship.id,
           sourceTenantId: relationship.sourceTenantId,

@@ -1,0 +1,178 @@
+import { Injectable } from "@nestjs/common";
+import { ENTITY_TYPES, MASTER_COURSE_ENTITY_TYPES } from "@repo/shared";
+
+import { COURSE_TRANSFER_RESOURCE_GROUPS } from "src/course-transfer/course-transfer.constants";
+import { CourseTransferGraphRepository } from "src/course-transfer/repositories/course-transfer-graph.repository";
+import {
+  getCopiedInternalReference,
+  shouldSyncLesson,
+} from "src/course-transfer/utils/course-transfer-graph.utils";
+import {
+  countSyncedLessonsInChapter,
+  omitCopiedRowFields,
+} from "src/course-transfer/utils/course-transfer-materializer.utils";
+import { toJsonbBuildObject, toNullableJsonbBuildObject } from "src/utils/jsonb";
+
+import { CourseTransferEntityMappingService } from "./course-transfer-entity-mapping.service";
+
+import type { DatabasePg, UUIDType } from "src/common";
+import type {
+  DuplicateChaptersParams,
+  DuplicateLessonsParams,
+  SyncChaptersParams,
+  SyncLessonsParams,
+} from "src/course-transfer/types/course-transfer-graph.types";
+
+/** Copies a course's chapters and lessons, either kept in sync with the source or duplicated once. */
+@Injectable()
+export class CourseTransferStructureMaterializerService {
+  constructor(
+    private readonly courseTransferGraphRepository: CourseTransferGraphRepository,
+    private readonly courseTransferEntityMappingService: CourseTransferEntityMappingService,
+  ) {}
+
+  async syncChapters(params: SyncChaptersParams, transaction: DatabasePg) {
+    const chapterMap = new Map<UUIDType, UUIDType>();
+
+    for (const sourceChapter of params.sourceSnapshot.chapters) {
+      const chapterValues = {
+        title: toJsonbBuildObject(sourceChapter.title),
+        courseId: params.targetCourseId,
+        authorId: params.targetAuthorId,
+        isFreemium: sourceChapter.isFreemium,
+        displayOrder: sourceChapter.displayOrder,
+        lessonCount: countSyncedLessonsInChapter(params.sourceSnapshot, sourceChapter.id),
+      };
+
+      const mappedId = await this.courseTransferEntityMappingService.resolveOrCreateMappedTargetId(
+        params.entityMapScope,
+        MASTER_COURSE_ENTITY_TYPES.CHAPTER,
+        sourceChapter.id,
+        () => this.courseTransferGraphRepository.createTargetChapter(chapterValues),
+        transaction,
+      );
+
+      await this.courseTransferGraphRepository.updateTargetChapter(mappedId, chapterValues);
+
+      chapterMap.set(sourceChapter.id, mappedId);
+    }
+
+    return chapterMap;
+  }
+
+  async duplicateChapters(params: DuplicateChaptersParams) {
+    const chapterMap = new Map<UUIDType, UUIDType>();
+
+    for (const sourceChapter of params.sourceSnapshot.chapters) {
+      const syncedLessonCount = countSyncedLessonsInChapter(
+        params.sourceSnapshot,
+        sourceChapter.id,
+      );
+
+      const duplicatedChapterValues = omitCopiedRowFields(sourceChapter, [
+        "id",
+        "createdAt",
+        "updatedAt",
+        "courseId",
+        "authorId",
+        "tenantId",
+      ] as const);
+
+      const targetChapterId = await this.courseTransferGraphRepository.createTargetChapter({
+        ...duplicatedChapterValues,
+        title: toJsonbBuildObject(sourceChapter.title),
+        courseId: params.targetCourseId,
+        authorId: params.targetAuthorId,
+        lessonCount: syncedLessonCount,
+      });
+
+      chapterMap.set(sourceChapter.id, targetChapterId);
+    }
+
+    return chapterMap;
+  }
+
+  async syncLessons(params: SyncLessonsParams, transaction: DatabasePg) {
+    const lessonMap = new Map<UUIDType, UUIDType>();
+
+    for (const sourceLesson of params.sourceSnapshot.lessons) {
+      if (!shouldSyncLesson(sourceLesson)) continue;
+
+      const mappedChapterId = params.chapterMap.get(sourceLesson.chapterId);
+      if (!mappedChapterId) continue;
+
+      const lessonValues = {
+        chapterId: mappedChapterId,
+        type: sourceLesson.type,
+        title: toJsonbBuildObject(sourceLesson.title),
+        description: toNullableJsonbBuildObject(sourceLesson.description),
+        thresholdScore: sourceLesson.thresholdScore,
+        attemptsLimit: sourceLesson.attemptsLimit,
+        quizCooldownInHours: sourceLesson.quizCooldownInHours,
+        displayOrder: sourceLesson.displayOrder,
+        fileS3Key: getCopiedInternalReference(
+          params.resourceCollection,
+          COURSE_TRANSFER_RESOURCE_GROUPS.LESSONS,
+          ENTITY_TYPES.LESSON,
+          sourceLesson.id,
+          "fileS3Key",
+          sourceLesson.fileS3Key,
+        ),
+        fileType: sourceLesson.fileType,
+        isExternal: sourceLesson.isExternal,
+      };
+
+      const mappedId = await this.courseTransferEntityMappingService.resolveOrCreateMappedTargetId(
+        params.entityMapScope,
+        MASTER_COURSE_ENTITY_TYPES.LESSON,
+        sourceLesson.id,
+        () => this.courseTransferGraphRepository.createTargetLesson(lessonValues),
+        transaction,
+      );
+
+      await this.courseTransferGraphRepository.updateTargetLesson(mappedId, lessonValues);
+
+      lessonMap.set(sourceLesson.id, mappedId);
+    }
+
+    return lessonMap;
+  }
+
+  async duplicateLessons(params: DuplicateLessonsParams) {
+    const lessonMap = new Map<UUIDType, UUIDType>();
+
+    for (const sourceLesson of params.sourceSnapshot.lessons) {
+      if (!shouldSyncLesson(sourceLesson)) continue;
+
+      const mappedChapterId = params.chapterMap.get(sourceLesson.chapterId);
+      if (!mappedChapterId) continue;
+
+      const duplicatedLessonValues = omitCopiedRowFields(sourceLesson, [
+        "id",
+        "createdAt",
+        "updatedAt",
+        "chapterId",
+        "tenantId",
+      ] as const);
+
+      const targetLessonId = await this.courseTransferGraphRepository.createTargetLesson({
+        ...duplicatedLessonValues,
+        chapterId: mappedChapterId,
+        title: toJsonbBuildObject(sourceLesson.title),
+        description: toNullableJsonbBuildObject(sourceLesson.description),
+        fileS3Key: getCopiedInternalReference(
+          params.resourceCollection,
+          COURSE_TRANSFER_RESOURCE_GROUPS.LESSONS,
+          ENTITY_TYPES.LESSON,
+          sourceLesson.id,
+          "fileS3Key",
+          sourceLesson.fileS3Key,
+        ),
+      });
+
+      lessonMap.set(sourceLesson.id, targetLessonId);
+    }
+
+    return lessonMap;
+  }
+}
