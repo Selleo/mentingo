@@ -28,8 +28,10 @@ import { SanitizeRichTextPipe } from "src/common/pipes/sanitize-rich-text.pipe";
 import { CurrentUserType } from "src/common/types/current-user.type";
 import { CourseService } from "src/courses/course.service";
 import {
+  courseEnrollmentMessageResponseSchema,
   enrolledCourseGroupsPayload,
   EnrolledCourseGroupsPayload,
+  type CourseEnrollmentMessageResponse,
 } from "src/courses/schemas/course.schema";
 import { SortEnrolledStudentsOptions } from "src/courses/schemas/courseQuery";
 import {
@@ -77,14 +79,14 @@ export class CourseEnrollmentController {
   @RequirePermission(PERMISSIONS.COURSE_ENROLLMENT, PERMISSIONS.LEARNING_PROGRESS_UPDATE)
   @Validate({
     request: [{ type: "query", name: "id", schema: UUIDSchema }],
-    response: baseResponse(Type.Object({ message: Type.String() })),
+    response: baseResponse(courseEnrollmentMessageResponseSchema),
   })
   @ApiOperation({ operationId: "CourseController_enrollCourse" })
   async enrollCourse(
     @Query("id") id: UUIDType,
     @CurrentUser() currentUser: CurrentUserType,
     @Headers("x-test-key") testKey: string,
-  ): Promise<BaseResponse<{ message: string }>> {
+  ): Promise<BaseResponse<CourseEnrollmentMessageResponse>> {
     await this.courseService.enrollCourse(id, currentUser.userId, testKey, undefined, currentUser);
 
     return new BaseResponse({ message: "Course enrolled successfully" });
@@ -104,14 +106,14 @@ export class CourseEnrollmentController {
         schema: createCoursesEnrollmentSchema,
       },
     ],
-    response: baseResponse(Type.Object({ message: Type.String() })),
+    response: baseResponse(courseEnrollmentMessageResponseSchema),
   })
   @ApiOperation({ operationId: "CourseController_enrollCourses" })
   async enrollCourses(
     @Param("courseId") courseId: UUIDType,
     @Body() body: CreateCoursesEnrollment,
     @CurrentUser() currentUser: CurrentUserType,
-  ): Promise<BaseResponse<{ message: string }>> {
+  ): Promise<BaseResponse<CourseEnrollmentMessageResponse>> {
     await this.courseService.enrollCourses(courseId, body, currentUser);
 
     return new BaseResponse({ message: "Courses enrolled successfully" });
@@ -131,14 +133,14 @@ export class CourseEnrollmentController {
         schema: enrolledCourseGroupsPayload,
       },
     ],
-    response: baseResponse(Type.Object({ message: Type.String() })),
+    response: baseResponse(courseEnrollmentMessageResponseSchema),
   })
   @ApiOperation({ operationId: "CourseController_enrollGroupsToCourse" })
   async enrollGroupsToCourse(
     @Param("courseId") courseId: UUIDType,
     @Body() body: EnrolledCourseGroupsPayload,
     @CurrentUser() currentUser: CurrentUserType,
-  ): Promise<BaseResponse<{ message: string }>> {
+  ): Promise<BaseResponse<CourseEnrollmentMessageResponse>> {
     await this.courseService.enrollGroupsToCourse(courseId, body.groups, currentUser);
 
     return new BaseResponse({ message: "Pomyślnie zapisano grupy na kurs" });
@@ -158,13 +160,13 @@ export class CourseEnrollmentController {
         schema: Type.Object({ groupIds: Type.Array(UUIDSchema) }),
       },
     ],
-    response: baseResponse(Type.Object({ message: Type.String() })),
+    response: baseResponse(courseEnrollmentMessageResponseSchema),
   })
   @ApiOperation({ operationId: "CourseController_unenrollGroupsFromCourse" })
   async unenrollGroupsFromCourse(
     @Param("courseId") courseId: UUIDType,
     @Body() body: { groupIds: UUIDType[] } = { groupIds: [] },
-  ): Promise<BaseResponse<{ message: string }>> {
+  ): Promise<BaseResponse<CourseEnrollmentMessageResponse>> {
     await this.courseService.unenrollGroupsFromCourse(courseId, body.groupIds);
 
     return new BaseResponse({

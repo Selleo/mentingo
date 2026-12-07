@@ -26,35 +26,44 @@ import { UserModule } from "src/user/user.module";
 import { WebSocketModule } from "src/websocket";
 
 import { CourseActivitySnapshotService } from "./authoring/course-activity-snapshot.service";
+import { CourseBulkEditingController } from "./authoring/course-bulk-editing.controller";
 import { CourseBulkEditingRepository } from "./authoring/course-bulk-editing.repository";
 import { CourseBulkEditingService } from "./authoring/course-bulk-editing.service";
+import { CourseDeletionController } from "./authoring/course-deletion.controller";
 import { CourseDeletionRepository } from "./authoring/course-deletion.repository";
 import { CourseDeletionService } from "./authoring/course-deletion.service";
 import { CourseEditingRepository } from "./authoring/course-editing.repository";
 import { CourseEditingService } from "./authoring/course-editing.service";
 import { CourseFeaturePolicyService } from "./authoring/course-feature-policy.service";
 import { CourseSlugService } from "./authoring/course-slug.service";
+import { CourseCatalogController } from "./catalog/course-catalog.controller";
 import { CourseCatalogRepository } from "./catalog/course-catalog.repository";
 import { CourseCatalogService } from "./catalog/course-catalog.service";
 import { CourseController } from "./course.controller";
 import { CourseCron } from "./course.cron";
 import { CourseService } from "./course.service";
+import { CourseLearnerDashboardController } from "./dashboard/course-learner-dashboard.controller";
 import { CourseLearnerDashboardRepository } from "./dashboard/course-learner-dashboard.repository";
 import { CourseLearnerDashboardService } from "./dashboard/course-learner-dashboard.service";
 import { CourseDueDateNotificationRepository } from "./due-dates/course-due-date-notification.repository";
 import { CourseDueDateNotificationService } from "./due-dates/course-due-date-notification.service";
 import { CourseDueDateReminderEmailHandler } from "./due-dates/course-due-date-reminder-email.handler";
 import { GroupCourseDueDateCalendarService } from "./due-dates/group-course-due-date-calendar.service";
+import { CourseDuplicationController } from "./duplication/course-duplication.controller";
 import { CourseDuplicationQueueService } from "./duplication/course-duplication.queue.service";
 import { CourseDuplicationRepository } from "./duplication/course-duplication.repository";
 import { CourseDuplicationService } from "./duplication/course-duplication.service";
 import { CourseDuplicationWorker } from "./duplication/course-duplication.worker";
+import { CourseEnrollmentController } from "./enrollment/course-enrollment.controller";
 import { CourseEnrollmentRepository } from "./enrollment/course-enrollment.repository";
 import { CourseEnrollmentService } from "./enrollment/course-enrollment.service";
+import { CourseTranslationController } from "./languages/course-translation.controller";
 import { CourseTranslationRepository } from "./languages/course-translation.repository";
 import { CourseTranslationService } from "./languages/course-translation.service";
+import { CourseStudentModeController } from "./learning-mode/course-student-mode.controller";
 import { CourseStudentModeRepository } from "./learning-mode/course-student-mode.repository";
 import { CourseStudentModeService } from "./learning-mode/course-student-mode.service";
+import { MasterCourseController } from "./master-course/master-course.controller";
 import { MasterCourseQueueService } from "./master-course/master-course.queue.service";
 import { MasterCourseRepository } from "./master-course/master-course.repository";
 import { MasterCourseService } from "./master-course/master-course.service";
@@ -66,7 +75,10 @@ import { CourseDetailRepository } from "./overview/course-detail.repository";
 import { CourseDetailService } from "./overview/course-detail.service";
 import { CourseAuthorRepository } from "./ownership/course-author.repository";
 import { CourseAuthorService } from "./ownership/course-author.service";
+import { CourseOwnershipController } from "./ownership/course-ownership.controller";
+import { CourseScormExportController } from "./scorm-export/course-scorm-export.controller";
 import { CourseScormExportModule } from "./scorm-export/course-scorm-export.module";
+import { CourseStatisticsController } from "./statistics/course-statistics.controller";
 import { CourseStatisticsRepository } from "./statistics/course-statistics.repository";
 import { CourseStatisticsService } from "./statistics/course-statistics.service";
 
@@ -94,7 +106,21 @@ import { CourseStatisticsService } from "./statistics/course-statistics.service"
     forwardRef(() => UserModule),
     WebSocketModule,
   ],
-  controllers: [CourseController],
+  controllers: [
+    CourseController,
+    CourseBulkEditingController,
+    CourseDeletionController,
+    CourseCatalogController,
+    CourseLearnerDashboardController,
+    CourseDuplicationController,
+    CourseEnrollmentController,
+    CourseTranslationController,
+    CourseStudentModeController,
+    MasterCourseController,
+    CourseOwnershipController,
+    CourseScormExportController,
+    CourseStatisticsController,
+  ],
   providers: [
     CourseService,
     CourseFeaturePolicyService,

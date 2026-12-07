@@ -33,7 +33,7 @@ Mentingo accepts only published courses for a new selection. If the selected cou
 ## Key Technical Context
 
 - The hero banner is the trigger; the picker is `apps/web/app/modules/Courses/components/modern/admin/FeaturedCourseDialog.tsx`, built on the shared `CoursePickerDialog.tsx`.
-- The API exposes a permission-protected global featured-course update and a published-course lookup under `apps/api/src/settings/settings.controller.ts` and `apps/api/src/courses/course.controller.ts`.
+- The API exposes a permission-protected global featured-course update and a published-course lookup under `apps/api/src/settings/settings.controller.ts` and `apps/api/src/courses/catalog/course-catalog.controller.ts`.
 - `PERMISSIONS.SETTINGS_MANAGE` controls selection; course visibility and access remain enforced by the existing course APIs.
 - The setting is stored in tenant global settings and is cleared by course status, bulk status, and deletion flows.
 

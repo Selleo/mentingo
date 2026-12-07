@@ -44,7 +44,7 @@ When a group is enrolled, Mentingo links the group to the course and grants acce
 
 - Frontend enrollment management lives in `apps/web/app/modules/Admin/EditCourse/CourseEnrolled`.
 - Learner self-enrollment is initiated from the course overview and continues directly to the first lesson after success; course-list cards continue to open the overview.
-- API enrollment operations live in `apps/api/src/courses/course.controller.ts`.
+- API enrollment operations live in `apps/api/src/courses/enrollment/course-enrollment.controller.ts`.
 - Key permissions include `PERMISSIONS.COURSE_ENROLLMENT` for admin assignment and `PERMISSIONS.LEARNING_PROGRESS_UPDATE` for learner-side progress initialization.
 - Group due dates connect enrollment with calendar events and due-date reminders.
 

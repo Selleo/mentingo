@@ -8,6 +8,7 @@ import {
 } from "@repo/shared";
 import { Type } from "@sinclair/typebox";
 import { Validate } from "nestjs-typebox";
+import { match } from "ts-pattern";
 
 import {
   baseResponse,
@@ -85,10 +86,10 @@ export class CourseCatalogController {
       category,
       author,
       status,
-      isArchived:
-        isArchived === COURSE_ARCHIVED_QUERY_VALUES.ALL || isArchived === undefined
-          ? undefined
-          : isArchived === COURSE_ARCHIVED_QUERY_VALUES.TRUE,
+      isArchived: match(isArchived)
+        .with(COURSE_ARCHIVED_QUERY_VALUES.TRUE, () => true)
+        .with(COURSE_ARCHIVED_QUERY_VALUES.FALSE, () => false)
+        .otherwise(() => undefined),
       creationDateRange:
         creationDateRangeStart && creationDateRangeEnd
           ? [creationDateRangeStart, creationDateRangeEnd]

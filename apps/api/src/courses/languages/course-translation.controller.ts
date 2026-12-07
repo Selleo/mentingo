@@ -1,7 +1,6 @@
 import { Controller, Delete, Get, Param, Post, Query, UsePipes } from "@nestjs/common";
 import { ApiOperation } from "@nestjs/swagger";
 import { PERMISSIONS, SupportedLanguages } from "@repo/shared";
-import { Type } from "@sinclair/typebox";
 import { Validate } from "nestjs-typebox";
 
 import { baseResponse, BaseResponse, UUIDSchema, type UUIDType } from "src/common";
@@ -11,7 +10,11 @@ import { SanitizeRichTextPipe } from "src/common/pipes/sanitize-rich-text.pipe";
 import { CurrentUserType } from "src/common/types/current-user.type";
 import { CourseService } from "src/courses/course.service";
 import { CourseTranslationService } from "src/courses/languages/course-translation.service";
-import { supportedLanguagesSchema } from "src/courses/schemas/course.schema";
+import {
+  courseMissingTranslationsResponseSchema,
+  supportedLanguagesSchema,
+  type CourseMissingTranslationsResponse,
+} from "src/courses/schemas/course.schema";
 
 @UsePipes(SanitizeRichTextPipe)
 @Controller("course")
@@ -28,14 +31,14 @@ export class CourseTranslationController {
       { type: "query", name: "id", schema: UUIDSchema, required: true },
       { type: "query", name: "language", schema: supportedLanguagesSchema },
     ],
-    response: baseResponse(Type.Object({ hasMissingTranslations: Type.Boolean() })),
+    response: baseResponse(courseMissingTranslationsResponseSchema),
   })
   @ApiOperation({ operationId: "CourseController_hasMissingTranslations" })
   async hasMissingTranslations(
     @Query("id") id: UUIDType,
     @Query("language") language: SupportedLanguages,
     @CurrentUser() currentUser: CurrentUserType,
-  ): Promise<BaseResponse<{ hasMissingTranslations: boolean }>> {
+  ): Promise<BaseResponse<CourseMissingTranslationsResponse>> {
     const hasMissingTranslations = await this.courseTranslationService.hasMissingTranslations(
       id,
       language,
