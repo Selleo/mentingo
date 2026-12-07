@@ -28,6 +28,8 @@ import { id, tenantId, timestamps, withTenantIdIndex } from "./utils";
 
 import { users } from ".";
 
+import type { AssistantCapabilitySnapshot } from "src/assistant/assistant.types";
+
 export type AssistantSource = {
   title: string;
   url: string;
@@ -139,6 +141,7 @@ export const assistantRuns = pgTable(
     activity: text("activity").$type<AssistantRunActivity>(),
     workflowRunId: text("workflow_run_id"),
     errorCode: text("error_code"),
+    capabilitySnapshot: jsonb("capability_snapshot").$type<AssistantCapabilitySnapshot>(),
     successfulToolCalls: integer("successful_tool_calls").notNull().default(0),
     readableToolCalls: integer("readable_tool_calls").notNull().default(0),
     sources: jsonb("sources").$type<AssistantSource[]>().notNull().default([]),

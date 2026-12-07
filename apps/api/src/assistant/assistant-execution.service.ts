@@ -154,6 +154,9 @@ export class AssistantExecutionService {
           }),
         ),
       ]);
+      await this.updateRun(input, {
+        capabilitySnapshot: { tools: assistantTools.map((tool) => tool.name), creatorDomains },
+      });
       const messages = history.map((message) => ({ role: message.role, content: message.text }));
       const mentioned = new Set(messages.flatMap((message) => personTokens(message.content)));
       let personRefs: string[] = [];

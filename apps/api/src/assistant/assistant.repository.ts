@@ -477,6 +477,7 @@ export class AssistantRepository {
               : update.activity,
           sources,
           errorCode: update.errorCode,
+          capabilitySnapshot: update.capabilitySnapshot,
           successfulToolCalls: update.recordTool ? run.successfulToolCalls + 1 : undefined,
           readableToolCalls: update.recordTool?.readable ? run.readableToolCalls + 1 : undefined,
           updatedAt: now,

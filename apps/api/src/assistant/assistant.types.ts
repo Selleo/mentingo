@@ -40,7 +40,10 @@ export type AssistantPageInput = { page?: number; perPage?: number };
 export type AssistantPage<T> = { items: T[]; page: number; perPage: number; totalItems: number };
 export type { AssistantSource };
 
+export type AssistantCapabilitySnapshot = { tools: string[]; creatorDomains: string[] };
+
 export type AssistantRunUpdate = {
+  capabilitySnapshot?: AssistantCapabilitySnapshot;
   status?: Exclude<AssistantRunStatus, typeof ASSISTANT_RUN_STATUSES.PENDING>;
   activity?: AssistantRunActivity | null;
   text?: string;
