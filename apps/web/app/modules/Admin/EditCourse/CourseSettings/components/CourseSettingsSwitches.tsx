@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useUpdateCourseSettings } from "~/api/mutations/useUpdateCourseSettings";
 import { useCourseSettings } from "~/api/queries/useCourseSettings";
 import { Switch } from "~/components/ui/switch";
+import { cn } from "~/lib/utils";
 
 import { COURSE_SETTINGS_HANDLES } from "../../../../../../e2e/data/courses/handles";
 
@@ -12,6 +13,8 @@ import type { CourseFeature, CourseType } from "@repo/shared";
 type Props = {
   courseId: string;
   courseType?: CourseType;
+  /** `cards` frames each setting (settings drawer); `rows` lists them as divided rows with the switch on the right (course page). */
+  variant?: "cards" | "rows";
 };
 
 type CourseSettingsSwitch = {
@@ -24,7 +27,11 @@ type CourseSettingsSwitch = {
   ariaLabel: string;
 };
 
-export const CourseSettingsSwitches = ({ courseId, courseType = COURSE_TYPE.DEFAULT }: Props) => {
+export const CourseSettingsSwitches = ({
+  courseId,
+  courseType = COURSE_TYPE.DEFAULT,
+  variant = "cards",
+}: Props) => {
   const { t } = useTranslation();
   const { data, isLoading } = useCourseSettings({ courseId });
   const { mutate: updateCourseSettings, isPending: isUpdatingCourseSettings } =
@@ -113,23 +120,45 @@ export const CourseSettingsSwitches = ({ courseId, courseType = COURSE_TYPE.DEFA
 
   if (!settings.length) return null;
 
+  const isRows = variant === "rows";
+
   return (
-    <div className="flex flex-col gap-3">
+    <div
+      className={cn("flex flex-col", { "gap-3": !isRows, "divide-y divide-mds-border": isRows })}
+    >
       {settings.map((setting) => (
         <div
           key={setting.key}
-          className="rounded-lg border border-neutral-300 p-4 gap-3 items-center flex"
+          className={cn("flex items-center gap-3", {
+            "rounded-lg border border-neutral-300 p-4": !isRows,
+            "flex-row-reverse justify-between gap-x-mds-16 py-mds-12": isRows,
+          })}
         >
           <Switch
+            size={isRows ? "sm" : "default"}
             data-testid={testIdBySettingKey[setting.key]}
             checked={setting.isEnabled}
             onCheckedChange={setting.onToggle}
             disabled={isDisabled}
             aria-label={setting.ariaLabel}
           />
-          <div className="flex flex-col gap-1">
-            <p className="text-base text-neutral-950 font-semibold">{setting.label}</p>
-            <p className="text-sm text-neutral-800">{setting.description}</p>
+          <div className={cn("flex min-w-0 flex-col", { "gap-1": !isRows, "gap-0.5": isRows })}>
+            <p
+              className={cn({
+                "text-base font-semibold text-neutral-950": !isRows,
+                "text-sm font-bold text-mds-text": isRows,
+              })}
+            >
+              {setting.label}
+            </p>
+            <p
+              className={cn({
+                "text-sm text-neutral-800": !isRows,
+                "text-xs text-mds-text-muted": isRows,
+              })}
+            >
+              {setting.description}
+            </p>
           </div>
         </div>
       ))}

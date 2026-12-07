@@ -10,6 +10,7 @@ type FollowDiscussionButtonProps = {
   isPending: boolean;
   onToggle: () => void;
   compact?: boolean;
+  className?: string;
   testId?: string;
 };
 
@@ -18,6 +19,7 @@ export function FollowDiscussionButton({
   isPending,
   onToggle,
   compact = false,
+  className,
   testId,
 }: FollowDiscussionButtonProps) {
   const { t } = useTranslation();
@@ -34,10 +36,14 @@ export function FollowDiscussionButton({
             aria-pressed={isFollowing}
             disabled={isPending}
             data-testid={testId}
-            className={cn("shrink-0 gap-1.5", {
-              "h-6 px-2 text-xs text-neutral-600": compact,
-              "text-primary-700": compact && isFollowing,
-            })}
+            className={cn(
+              "shrink-0 gap-1.5",
+              {
+                "h-6 px-2 text-xs text-neutral-600": compact,
+                "text-primary-700": compact && isFollowing,
+              },
+              className,
+            )}
             onClick={onToggle}
           >
             <FollowIcon className={cn(compact ? "size-3.5" : "size-4")} aria-hidden />

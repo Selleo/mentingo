@@ -18,6 +18,7 @@ import CourseOverview from "~/modules/Courses/CourseView/CourseOverview/CourseOv
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { isSupportedLanguage } from "~/utils/browser-language";
 
+import { CourseSettingsCard } from "./CourseStatBar/CourseSettingsCard";
 import { CourseStatBar } from "./CourseStatBar/CourseStatBar";
 import CourseUnavailable from "./CourseUnavailable";
 import { COURSE_UNAVAILABLE_REASONS } from "./CourseView.constants";
@@ -204,7 +205,8 @@ function CourseContent({
                 setOpenGenerateTranslationModal={setOpenGenerateTranslationModal}
               />
               <div className="flex min-w-0 flex-col gap-3 md:gap-4 xl:flex-row-reverse xl:items-start">
-                <div className="shrink-0 xl:w-80 2xl:w-[23.75rem]">
+                <div className="flex shrink-0 flex-col gap-3 md:gap-4 xl:w-80 2xl:w-[23.75rem]">
+                  <CourseSettingsCard idOrSlug={id} language={language} />
                   <CourseStatBar language={language} layout="column" />
                 </div>
                 <div className="min-w-0 flex-1">

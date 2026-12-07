@@ -130,7 +130,9 @@ export function TableOfContent({ idOrSlug, language }: TableOfContentProps) {
   const isStatisticsTabShown = canShowStatistics && activeTab === COURSE_OVERVIEW_TABS.STATISTICS;
   const isAboutTabShown = activeTab === COURSE_OVERVIEW_TABS.ABOUT;
   // These tabs lay their own white cards on the page background instead of the shared white panel.
-  const isCardlessTabShown = isStatisticsTabShown || isAboutTabShown;
+  const isChatTabShown =
+    canShowChat && activeTab === COURSE_OVERVIEW_TABS.CHAT && Boolean(currentUser);
+  const isCardlessTabShown = isStatisticsTabShown || isAboutTabShown || isChatTabShown;
 
   return (
     <div data-section="toc" className="flex min-w-0 flex-col gap-y-mds-16">
@@ -148,6 +150,17 @@ export function TableOfContent({ idOrSlug, language }: TableOfContentProps) {
 
       {isAboutTabShown && <CourseAboutTab idOrSlug={idOrSlug} language={language} />}
 
+      {isChatTabShown && currentUser && (
+        <CourseChatTab
+          key={threadRequest.count}
+          courseId={course.id}
+          currentUserId={currentUser.id}
+          canDeleteAnyMessage={canDeleteAnyMessage}
+          requestedThreadId={threadRequest.threadId}
+          onRequestedThreadShown={forgetRequestedThread}
+        />
+      )}
+
       {isStatisticsTabShown && (
         <CourseAdminStatistics course={course} canManageCourse={canShowStatistics} />
       )}
@@ -160,17 +173,6 @@ export function TableOfContent({ idOrSlug, language }: TableOfContentProps) {
         )}
       >
         {activeTab === COURSE_OVERVIEW_TABS.TOC && <ChapterListOverview />}
-
-        {canShowChat && activeTab === COURSE_OVERVIEW_TABS.CHAT && currentUser && (
-          <CourseChatTab
-            key={threadRequest.count}
-            courseId={course.id}
-            currentUserId={currentUser.id}
-            canDeleteAnyMessage={canDeleteAnyMessage}
-            requestedThreadId={threadRequest.threadId}
-            onRequestedThreadShown={forgetRequestedThread}
-          />
-        )}
       </div>
     </div>
   );

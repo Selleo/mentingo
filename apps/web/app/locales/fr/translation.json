@@ -4791,7 +4791,7 @@
     },
     "courseChat": {
       "title": "Discussion sur le cours",
-      "newThreadPlaceholder": "Démarrer une nouvelle discussion...",
+      "newThreadPlaceholder": "Posez une question ou partagez une réflexion…",
       "startThread": "Démarrer le fil de discussion",
       "messagesTitle": "Messages",
       "noThreadSelected": "Sélectionnez un fil de discussion",
@@ -4817,7 +4817,8 @@
       "mentionedToast": "Quelqu'un vous a mentionné lors de la discussion sur le cours.",
       "sendError": "Impossible d'envoyer le message.",
       "deleteError": "Impossible de supprimer le message.",
-      "reactionError": "La réaction n'a pas pu être enregistrée."
+      "reactionError": "La réaction n'a pas pu être enregistrée.",
+      "publish": "Publier"
     }
   },
   "studentChapterView": {
@@ -6701,7 +6702,7 @@
         "hours": "{{hours}} h",
         "hoursAndMinutes": "{{hours}} h {{minutes}} min"
       },
-      "trackProgress": "pour suivre votre progression.",
+      "trackProgressHint": "Votre progression s'affichera dès que vous apprendrez.",
       "deadline": "Date limite",
       "daysLeft_one": "{{count}} jour restant",
       "daysLeft_other": "{{count}} jours restants",
@@ -6779,6 +6780,13 @@
       "learningOutcomesTitle": "Objectifs d'apprentissage",
       "empty": "Ce cours n'a pas encore de description ni d'objectifs d'apprentissage.",
       "editDescription": "Modifier la description du cours"
+    },
+    "settingsCard": {
+      "title": "Paramètres du cours",
+      "category": "Catégorie",
+      "certificate": "Certificat",
+      "certificateDescription": "Après avoir terminé toutes les leçons",
+      "configureCertificate": "Configurer"
     }
   },
   "courseAuthoring": {

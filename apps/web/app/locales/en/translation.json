@@ -5066,7 +5066,7 @@
     },
     "courseChat": {
       "title": "Course discussion",
-      "newThreadPlaceholder": "Start a new discussion...",
+      "newThreadPlaceholder": "Ask a question or share a thought…",
       "startThread": "Start thread",
       "messagesTitle": "Messages",
       "noThreadSelected": "Select a thread",
@@ -5092,7 +5092,8 @@
       "mentionedToast": "Someone mentioned you in the course discussion.",
       "sendError": "The message could not be sent.",
       "deleteError": "The message could not be deleted.",
-      "reactionError": "The reaction could not be saved."
+      "reactionError": "The reaction could not be saved.",
+      "publish": "Publish"
     }
   },
   "studentChapterView": {
@@ -6988,7 +6989,7 @@
         "hours": "{{hours}} h",
         "hoursAndMinutes": "{{hours}} h {{minutes}} min"
       },
-      "trackProgress": "to track your progress.",
+      "trackProgressHint": "Your progress shows up once you're learning.",
       "deadline": "Deadline",
       "daysLeft_one": "{{count}} day left",
       "daysLeft_other": "{{count}} days left",
@@ -7065,6 +7066,13 @@
       "learningOutcomesTitle": "Learning outcomes",
       "empty": "This course has no description or learning outcomes yet.",
       "editDescription": "Edit course description"
+    },
+    "settingsCard": {
+      "title": "Course settings",
+      "category": "Category",
+      "certificate": "Certificate",
+      "certificateDescription": "After completing all lessons",
+      "configureCertificate": "Configure"
     }
   },
   "courseAuthoring": {

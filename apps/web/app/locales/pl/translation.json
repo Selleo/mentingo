@@ -5337,7 +5337,7 @@
     },
     "courseChat": {
       "title": "Dyskusja kursu",
-      "newThreadPlaceholder": "Rozpocznij nową dyskusję...",
+      "newThreadPlaceholder": "Zadaj pytanie albo podziel się przemyśleniem…",
       "startThread": "Rozpocznij wątek",
       "messagesTitle": "Wiadomości",
       "noThreadSelected": "Wybierz wątek",
@@ -5365,7 +5365,8 @@
       "mentionedToast": "Ktoś oznaczył Cię w dyskusji kursu.",
       "sendError": "Nie udało się wysłać wiadomości.",
       "deleteError": "Nie udało się usunąć wiadomości.",
-      "reactionError": "Nie udało się zapisać reakcji."
+      "reactionError": "Nie udało się zapisać reakcji.",
+      "publish": "Opublikuj"
     }
   },
   "studentChapterView": {
@@ -7041,7 +7042,7 @@
         "hours": "{{hours}} godz.",
         "hoursAndMinutes": "{{hours}} godz. {{minutes}} min"
       },
-      "trackProgress": "aby śledzić swoje postępy.",
+      "trackProgressHint": "Postęp pojawi się, gdy zaczniesz naukę.",
       "deadline": "Termin",
       "daysLeft_one": "Pozostał {{count}} dzień",
       "daysLeft_few": "Pozostały {{count}} dni",
@@ -7121,6 +7122,13 @@
       "learningOutcomesTitle": "Efekty nauki",
       "empty": "Ten kurs nie ma jeszcze opisu ani efektów nauki.",
       "editDescription": "Edytuj opis kursu"
+    },
+    "settingsCard": {
+      "title": "Ustawienia kursu",
+      "category": "Kategoria",
+      "certificate": "Certyfikat",
+      "certificateDescription": "Po ukończeniu wszystkich lekcji",
+      "configureCertificate": "Konfiguruj"
     }
   },
   "courseAuthoring": {

@@ -109,7 +109,7 @@ export const CourseChapter = ({ chapter }: CourseChapterProps) => {
           data-testid={COURSE_TOC_HANDLES.chapter(chapter.id)}
           className="group/chapter w-full gap-x-mds-16 px-mds-16 py-mds-24 text-start focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--mds-color-focus-outline)] md:gap-x-mds-24 md:px-mds-24"
         >
-          <span className="grid size-10 shrink-0 place-items-center rounded-mds-field border border-primary-200 bg-mds-bg-surface text-primary-400 transition-colors duration-mds-control group-hover/chapter:border-primary-400 group-hover/chapter:text-primary-700">
+          <span className="grid size-10 shrink-0 place-items-center rounded-mds-field border border-primary-200 bg-mds-bg-surface text-primary-400 transition-colors duration-mds-control group-hover/chapter:border-primary-400 group-hover/chapter:text-primary-700 group-data-[state=open]/chapter:border-primary-700 group-data-[state=open]/chapter:text-primary-700">
             <ArrowDown
               aria-hidden
               className="size-mds-icon-md transition-transform duration-mds-element group-data-[state=open]/chapter:rotate-180"

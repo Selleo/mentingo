@@ -36,6 +36,7 @@ const mocks = vi.hoisted(() => ({
     updatedAt: undefined as string | undefined,
     baseLanguage: undefined as string | undefined,
     availableLocales: undefined as string[] | undefined,
+    originType: "regular" as "regular" | "master" | "exported",
   },
   toggleLearningMode: vi.fn(),
   transferCourseOwnership: vi.fn(),
@@ -118,6 +119,7 @@ vi.mock("../../context/CourseAccessProvider", () => ({
       updatedAt: mocks.courseAccessState.updatedAt,
       baseLanguage: mocks.courseAccessState.baseLanguage,
       availableLocales: mocks.courseAccessState.availableLocales,
+      originType: mocks.courseAccessState.originType,
     },
     canEditCourse: mocks.courseAccessState.canEditCourse,
     isAdminExperience: mocks.courseAccessState.isAdminExperience,
@@ -144,7 +146,7 @@ vi.mock("./DeadlineStatCard", () => ({
 }));
 
 vi.mock("./CertificateStatCard", () => ({
-  default: () => null,
+  default: () => <div>Certificate row</div>,
 }));
 
 vi.mock("./AuthorStatCard", () => ({
@@ -163,6 +165,21 @@ describe("CourseStatBar", () => {
     mocks.courseAccessState.updatedAt = undefined;
     mocks.courseAccessState.baseLanguage = undefined;
     mocks.courseAccessState.availableLocales = undefined;
+    mocks.courseAccessState.originType = "regular";
+  });
+
+  it("leaves the certificate to the settings card for editors of their own course", () => {
+    renderWith().render(<CourseStatBar language="en" />);
+
+    expect(screen.queryByText("Certificate row")).not.toBeInTheDocument();
+  });
+
+  it("keeps the certificate in the details card for editors of a shared course", () => {
+    mocks.courseAccessState.originType = "exported";
+
+    renderWith().render(<CourseStatBar language="en" />);
+
+    expect(screen.getByText("Certificate row")).toBeInTheDocument();
   });
 
   it("loads all other published courses by the author", () => {

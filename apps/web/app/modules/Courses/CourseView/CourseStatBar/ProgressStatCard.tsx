@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "~/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
-import { cn } from "~/lib/utils";
 import { formatDuration } from "~/modules/Courses/utils/formatDuration";
 
 type ProgressStatCardProps = {
@@ -34,11 +33,7 @@ export default function ProgressStatCard({
 
   return (
     <div className="group relative flex h-full flex-col overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface p-5">
-      <div
-        className={cn("flex flex-col gap-y-mds-16 transition-all duration-200", {
-          "group-hover:blur-[2px]": isAdminExperience,
-        })}
-      >
+      <div className="flex flex-col gap-y-mds-16">
         <h3 className="flex items-center gap-x-mds-8 text-base font-bold text-mds-text">
           <Activity aria-hidden className="size-mds-icon-md text-mds-text-muted" />
           {t("modernCourseView.stats.yourProgress")}
@@ -73,40 +68,30 @@ export default function ProgressStatCard({
         )}
       </div>
       {isAdminExperience && (
-        <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-neutral-950/35 opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100">
-          <p className="mx-3 rounded-xl  bg-white/95 px-4 py-3 text-center text-sm font-semibold text-neutral-950 ">
-            {isDraftCourse ? (
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span>
-                      <Button
-                        type="button"
-                        disabled
-                        variant="link"
-                        className="h-auto p-0 text-primary-700 underline"
-                      >
-                        {t("modernCourseView.learningMode.enter")}
-                      </Button>
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent variant="black">
-                    {t("modernCourseView.draftCourseTooltip")}
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            ) : (
-              <Button
-                type="button"
-                onClick={onEnterLearningMode}
-                variant="link"
-                className="h-auto p-0 text-primary-700 underline transition-colors hover:text-primary-800"
-              >
-                {t("modernCourseView.learningMode.enter")}
-              </Button>
-            )}
-            {t("modernCourseView.stats.trackProgress")}
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-y-mds-12 bg-white/80 p-5 text-center opacity-0 backdrop-blur-sm transition-opacity duration-mds-control focus-within:opacity-100 group-hover:opacity-100">
+          <p className="text-sm font-semibold text-mds-text">
+            {t("modernCourseView.stats.trackProgressHint")}
           </p>
+          {isDraftCourse ? (
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span>
+                    <Button type="button" size="sm" disabled>
+                      {t("modernCourseView.learningMode.enter")}
+                    </Button>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent variant="black">
+                  {t("modernCourseView.draftCourseTooltip")}
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          ) : (
+            <Button type="button" size="sm" onClick={onEnterLearningMode}>
+              {t("modernCourseView.learningMode.enter")}
+            </Button>
+          )}
         </div>
       )}
     </div>

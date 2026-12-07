@@ -158,6 +158,10 @@ export const COURSE_SETTINGS_HANDLES = {
   AUDIO_COMPLETION_TRACKING_SWITCH: "course-settings-audio-completion-tracking-switch",
   REPETITION_SWITCH: "course-repetition-switch",
   CERTIFICATE_SWITCH: "course-settings-certificate-switch",
+  SETTINGS_CARD: "course-settings-card",
+  SETTINGS_CARD_CATEGORY_SELECT: "course-settings-card-category-select",
+  SETTINGS_CARD_CERTIFICATE_SWITCH: "course-settings-card-certificate-switch",
+  CERTIFICATE_CONFIGURE_BUTTON: "course-settings-card-certificate-configure-button",
 } as const;
 
 export const COURSE_STATUS_HANDLES = {

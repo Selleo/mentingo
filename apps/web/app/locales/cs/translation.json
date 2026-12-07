@@ -5074,7 +5074,7 @@
     },
     "courseChat": {
       "title": "Diskuze kurzu",
-      "newThreadPlaceholder": "Zahajte novou diskuzi...",
+      "newThreadPlaceholder": "Položte otázku nebo se podělte o myšlenku…",
       "startThread": "Zahájit vlákno",
       "messagesTitle": "Zprávy",
       "noThreadSelected": "Vyberte vlákno",
@@ -5102,7 +5102,8 @@
       "mentionedToast": "Někdo vás zmínil v diskuzi kurzu.",
       "sendError": "Zprávu se nepodařilo odeslat.",
       "deleteError": "Zprávu se nepodařilo smazat.",
-      "reactionError": "Reakci se nepodařilo uložit."
+      "reactionError": "Reakci se nepodařilo uložit.",
+      "publish": "Publikovat"
     }
   },
   "studentChapterView": {
@@ -6982,7 +6983,7 @@
         "hours": "{{hours}} h",
         "hoursAndMinutes": "{{hours}} h {{minutes}} min"
       },
-      "trackProgress": "pro sledování vašeho pokroku.",
+      "trackProgressHint": "Pokrok se zobrazí, jakmile začnete studovat.",
       "deadline": "Termín",
       "daysLeft_one": "Zbývá {{count}} den",
       "daysLeft_few": "Zbývají {{count}} dny",
@@ -7062,6 +7063,13 @@
       "learningOutcomesTitle": "Výsledky učení",
       "empty": "Tento kurz zatím nemá popis ani výsledky učení.",
       "editDescription": "Upravit popis kurzu"
+    },
+    "settingsCard": {
+      "title": "Nastavení kurzu",
+      "category": "Kategorie",
+      "certificate": "Certifikát",
+      "certificateDescription": "Po dokončení všech lekcí",
+      "configureCertificate": "Nastavit"
     }
   },
   "courseAuthoring": {

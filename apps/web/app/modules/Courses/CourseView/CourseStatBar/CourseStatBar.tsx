@@ -24,6 +24,7 @@ import AuthorStatCard from "./AuthorStatCard";
 import CertificateModal from "./CertificateModal";
 import CertificateStatCard from "./CertificateStatCard";
 import { CourseDetailsRow } from "./CourseDetailsRow";
+import { shouldShowCourseSettingsCard } from "./CourseSettingsCard";
 import DeadlineModal, { type GroupDeadline } from "./DeadlineModal";
 import DeadlineStatCard from "./DeadlineStatCard";
 import ProgressStatCard from "./ProgressStatCard";
@@ -116,7 +117,10 @@ export function CourseStatBar({ language, layout = "row" }: CourseHeroProps) {
   const deadlineDueDate = groupDeadlineDueDate ?? course.dueDate;
   const hasDeadline = Boolean(deadlineDueDate);
   const showDeadlineCard = isAdminExperience ? canManageDeadlines : hasDeadline;
-  const showCertificateCard = isAdminExperience || hasCertificate;
+  // Editors toggle the certificate in the settings card; only shared-course editors still see it here.
+  const showCertificateCard =
+    isAdminExperience &&
+    !shouldShowCourseSettingsCard({ isAdminExperience, originType: course.originType });
   const showAuthorCard = isAdminExperience || (showAuthorSection && hasAuthor);
   // CourseCertificate renders nothing outside the learner experience or without a certificate.
   const showLearnerCertificate =
@@ -289,7 +293,7 @@ export function CourseStatBar({ language, layout = "row" }: CourseHeroProps) {
             />
           )}
 
-          {isAdminExperience && showCertificateCard && (
+          {showCertificateCard && (
             <CertificateStatCard
               hasCertificate={hasCertificate}
               isAdminExperience={isAdminExperience}
