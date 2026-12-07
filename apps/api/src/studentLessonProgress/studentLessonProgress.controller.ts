@@ -1,6 +1,5 @@
 import { Controller, Post, Query } from "@nestjs/common";
 import { PERMISSIONS, SupportedLanguages } from "@repo/shared";
-import { Type } from "@sinclair/typebox";
 import { Validate } from "nestjs-typebox";
 
 import { baseResponse, BaseResponse, UUIDSchema, UUIDType } from "src/common";
@@ -14,6 +13,10 @@ import {
 import { CourseLearningWrite } from "src/course-repetition/course-learning-write.interceptor";
 import { supportedLanguagesSchema } from "src/courses/schemas/course.schema";
 
+import {
+  markLessonAsCompletedResponseSchema,
+  type MarkLessonAsCompletedResponse,
+} from "./schemas/student-lesson-progress.schema";
 import { StudentLessonProgressService } from "./studentLessonProgress.service";
 
 @Controller("studentLessonProgress")
@@ -31,13 +34,13 @@ export class StudentLessonProgressController {
       { type: "query", name: "id", schema: UUIDSchema, required: true },
       { type: "query", name: "language", schema: supportedLanguagesSchema },
     ],
-    response: baseResponse(Type.Object({ message: Type.String() })),
+    response: baseResponse(markLessonAsCompletedResponseSchema),
   })
   async markLessonAsCompleted(
     @Query("id") id: UUIDType,
     @Query("language") language: SupportedLanguages,
     @CurrentUser() currentUser: CurrentUserType,
-  ): Promise<BaseResponse<{ message: string }>> {
+  ): Promise<BaseResponse<MarkLessonAsCompletedResponse>> {
     await this.studentLessonProgressService.markLessonAsCompleted({
       id,
       studentId: currentUser.userId,

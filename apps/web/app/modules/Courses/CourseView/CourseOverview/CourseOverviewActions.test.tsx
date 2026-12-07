@@ -15,7 +15,10 @@ import type { GetCourseResponse } from "~/api/generated-api";
 const enrollCourse = vi.fn();
 let currentUser: { id: string; permissions: PermissionKey[] } | undefined;
 let inviteOnlyRegistration = false;
-let course: Pick<GetCourseResponse["data"], "enrolled" | "id" | "status" | "learningState">;
+let course: Pick<
+  GetCourseResponse["data"],
+  "enrolled" | "id" | "status" | "learningState" | "isCompleted"
+>;
 let isAdminExperience = false;
 let canEditCourse = false;
 let isCourseStudentModeActive = false;
@@ -96,7 +99,7 @@ describe("CourseOverviewActions", () => {
     vi.clearAllMocks();
     currentUser = undefined;
     inviteOnlyRegistration = false;
-    course = { enrolled: false, id: "course-1", status: "published" };
+    course = { enrolled: false, isCompleted: false, id: "course-1", status: "published" };
     isAdminExperience = false;
     canEditCourse = false;
     isCourseStudentModeActive = false;
@@ -154,7 +157,7 @@ describe("CourseOverviewActions", () => {
   it("disables learning-mode entry for draft courses", async () => {
     const onToggleLearningMode = vi.fn();
     isAdminExperience = true;
-    course = { enrolled: false, id: "course-1", status: "draft" };
+    course = { enrolled: false, isCompleted: false, id: "course-1", status: "draft" };
 
     renderActions({ onToggleLearningMode });
 
@@ -168,7 +171,7 @@ describe("CourseOverviewActions", () => {
     const user = userEvent.setup();
     const onContinueLearning = vi.fn();
     currentUser = { id: "user-1", permissions: [] };
-    course = { enrolled: true, id: "course-1", status: "published" };
+    course = { enrolled: true, isCompleted: false, id: "course-1", status: "published" };
 
     renderActions({ onContinueLearning });
 
@@ -194,6 +197,7 @@ describe("CourseOverviewActions", () => {
     currentUser = { id: "user-1", permissions: [] };
     course = {
       enrolled: true,
+      isCompleted: true,
       id: "course-1",
       status: "published",
       learningState: {
@@ -217,6 +221,7 @@ describe("CourseOverviewActions", () => {
     isEffectiveStudentExperience = true;
     course = {
       enrolled: true,
+      isCompleted: true,
       id: "course-1",
       status: "published",
       learningState: {
@@ -237,7 +242,7 @@ describe("CourseOverviewActions", () => {
 
   it("keeps course actions available on small screens", () => {
     currentUser = { id: "user-1", permissions: [] };
-    course = { enrolled: true, id: "course-1", status: "published" };
+    course = { enrolled: true, isCompleted: false, id: "course-1", status: "published" };
 
     renderActions();
 

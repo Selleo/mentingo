@@ -239,12 +239,16 @@ describe("Course catalog (e2e)", () => {
           .set({ chapterCount, priceInCents, currency })
           .where(eq(courses.id, courseId))
           .returning({ authorId: courses.authorId });
-        await createChapterFactory(db).create({
-          courseId,
-          authorId: course.authorId,
-          isFreemium: true,
-          displayOrder: 1,
-        });
+        await Promise.all(
+          Array.from({ length: chapterCount }, (_, index) =>
+            createChapterFactory(db).create({
+              courseId,
+              authorId: course.authorId,
+              isFreemium: index === 0,
+              displayOrder: index + 1,
+            }),
+          ),
+        );
         await createCourseSummaryStatsFactory(db).create({
           courseId,
           authorId: course.authorId,

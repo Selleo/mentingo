@@ -13,6 +13,7 @@ import {
   type MasterCourseEntityType,
 } from "@repo/shared";
 import { groupBy } from "lodash";
+import { match } from "ts-pattern";
 import { v5 as uuidv5 } from "uuid";
 
 import { buildJsonbFieldWithMultipleEntries } from "src/common/helpers/sqlHelpers";
@@ -32,6 +33,7 @@ import {
 } from "src/course-transfer/utils/course-transfer-graph.utils";
 import { CourseDurationService } from "src/courses/duration/course-duration.service";
 import { mergeResourceMetadataPreservingDuration } from "src/courses/master-course/master-course-resource.utils";
+import { CourseProgressRecountRequestedEvent } from "src/events";
 import { RESOURCE_RELATIONSHIP_TYPES } from "src/file/file.constants";
 import { getBunnyVideoId } from "src/file/video-metadata.utils";
 import { LEARNING_PATH_ERRORS } from "src/learning-path/constants/learning-path.errors";
@@ -69,7 +71,10 @@ import type {
   QuestionJsonbInsert,
   ResourceJsonbInsert,
   CourseSelect,
+  CourseTransferEntityMapping,
+  CourseTransferMappedTable,
   CourseTransferMaterializeLearningPathInput,
+  CourseTransferProgressRecountRequest,
   CourseTransferMirrorCourseOptions,
   CourseTransferMirroredCourse,
   CourseTransferPreparedCourse,
@@ -232,11 +237,12 @@ export class CourseTransferMaterializerService {
       transaction,
     );
 
-    const lessonMap = await this.syncLessons(
+    const { lessonMap, chapterIdsWithMovedLessons } = await this.syncLessons(
       {
         entityMapScope,
         sourceLanguage,
         sourceSnapshot,
+        targetCourseId: resolvedTargetCourseId,
         chapterMap,
         resourceCollection,
       },
@@ -318,11 +324,25 @@ export class CourseTransferMaterializerService {
       blankMap,
     });
 
-    await this.cleanupMissingMirroredEntities(entityMapScope, sourceSnapshot, transaction);
+    const removedContent = await this.cleanupMissingMirroredEntities(
+      entityMapScope,
+      sourceSnapshot,
+      transaction,
+    );
 
     await this.courseTransferGraphRepository.updateTargetCourseChapterCount(
       resolvedTargetCourseId,
       sourceSnapshot.chapters.length,
+    );
+
+    await this.requestProgressRecounts(
+      {
+        courseId: resolvedTargetCourseId,
+        actorId: targetAuthorId,
+        chapterIdsWithMovedLessons,
+        ...removedContent,
+      },
+      transaction,
     );
 
     await this.courseDurationService.refreshCourseDurationEstimates(
@@ -848,8 +868,15 @@ export class CourseTransferMaterializerService {
     return chapterMap;
   }
 
+  /**
+   * Mirrors the source lessons. A lesson that moved to another chapter takes its learners'
+   * progress along, and both chapters are reported so their progress is recounted.
+   */
   private async syncLessons(params: SyncLessonsParams, transaction: DatabasePg) {
     const lessonMap = new Map<UUIDType, UUIDType>();
+    const chapterIdsWithMovedLessons = new Set<UUIDType>();
+    const previousLessonChapterIds =
+      await this.courseTransferGraphRepository.findLessonChapterIdsOfCourse(params.targetCourseId);
 
     for (const sourceLesson of params.sourceSnapshot.lessons) {
       if (!shouldSyncLesson(sourceLesson)) continue;
@@ -906,10 +933,20 @@ export class CourseTransferMaterializerService {
         isExternal: sourceLesson.isExternal,
       });
 
+      const previousChapterId = previousLessonChapterIds.get(mappedId);
+
+      if (previousChapterId && previousChapterId !== mappedChapterId) {
+        await this.courseTransferGraphRepository.moveLessonProgressToChapter(
+          mappedId,
+          mappedChapterId,
+        );
+        chapterIdsWithMovedLessons.add(previousChapterId).add(mappedChapterId);
+      }
+
       lessonMap.set(sourceLesson.id, mappedId);
     }
 
-    return lessonMap;
+    return { lessonMap, chapterIdsWithMovedLessons: [...chapterIdsWithMovedLessons] };
   }
 
   private async duplicateLessons(params: DuplicateLessonsParams) {
@@ -2303,20 +2340,24 @@ export class CourseTransferMaterializerService {
     sourceSnapshot: SourceSnapshot,
     transaction: DatabasePg,
   ) {
-    await this.cleanupMissingMappings(
+    const removedChapterMappings = await this.cleanupMissingMappings(
       entityMapScope,
       MASTER_COURSE_ENTITY_TYPES.CHAPTER,
       sourceSnapshot.chapters.map((item) => item.id),
       chapters,
       transaction,
     );
-    await this.cleanupMissingMappings(
+    const removedLessonMappings = await this.findMissingMappings(
       entityMapScope,
       MASTER_COURSE_ENTITY_TYPES.LESSON,
       sourceSnapshot.lessons.map((item) => item.id),
-      lessons,
       transaction,
     );
+    const chapterIdsWithRemovedLessons =
+      await this.courseTransferGraphRepository.findChapterIdsOfLessons(
+        removedLessonMappings.map((mapping) => mapping.targetEntityId),
+      );
+    await this.deleteMappings(entityMapScope, removedLessonMappings, lessons, transaction);
     await this.cleanupMissingMappings(
       entityMapScope,
       MASTER_COURSE_ENTITY_TYPES.QUESTION,
@@ -2331,17 +2372,69 @@ export class CourseTransferMaterializerService {
       assessmentQuestionChoiceOptions,
       transaction,
     );
+
+    return {
+      hasRemovedChapters: removedChapterMappings.length > 0,
+      chapterIdsWithRemovedLessons,
+    };
+  }
+
+  /**
+   * Learners' stored progress is recounted for the whole course when chapters were removed, and
+   * for every remaining chapter that lost lessons or had lessons moved in or out.
+   */
+  private async requestProgressRecounts(
+    {
+      courseId,
+      actorId,
+      hasRemovedChapters,
+      chapterIdsWithRemovedLessons,
+      chapterIdsWithMovedLessons,
+    }: CourseTransferProgressRecountRequest,
+    transaction: DatabasePg,
+  ) {
+    const changedChapterIds = new Set([
+      ...chapterIdsWithRemovedLessons,
+      ...chapterIdsWithMovedLessons,
+    ]);
+    const courseWideRecount = match(hasRemovedChapters)
+      .with(true, () => [null])
+      .with(false, () => [])
+      .exhaustive();
+    const recountedChapterIds = [...courseWideRecount, ...changedChapterIds];
+
+    for (const chapterId of recountedChapterIds) {
+      await this.outboxPublisher.publish(
+        new CourseProgressRecountRequestedEvent({ courseId, chapterId, actorId }),
+        transaction,
+      );
+    }
   }
 
   private async cleanupMissingMappings(
     entityMapScope: CourseTransferEntityMapScope,
     entityType: MasterCourseEntityType,
     sourceIds: UUIDType[],
-    targetTable:
-      | typeof chapters
-      | typeof lessons
-      | typeof assessmentQuestions
-      | typeof assessmentQuestionChoiceOptions,
+    targetTable: CourseTransferMappedTable,
+    transaction: DatabasePg,
+  ) {
+    const missingMappings = await this.findMissingMappings(
+      entityMapScope,
+      entityType,
+      sourceIds,
+      transaction,
+    );
+
+    await this.deleteMappings(entityMapScope, missingMappings, targetTable, transaction);
+
+    return missingMappings;
+  }
+
+  /** Mappings whose source entity no longer exists in the source course. */
+  private async findMissingMappings(
+    entityMapScope: CourseTransferEntityMapScope,
+    entityType: MasterCourseEntityType,
+    sourceIds: UUIDType[],
     transaction: DatabasePg,
   ) {
     const mappings = await this.courseTransferGraphRepository.getMappings(
@@ -2350,17 +2443,26 @@ export class CourseTransferMaterializerService {
       transaction,
     );
 
-    const toDelete = mappings.filter((mapping) => !sourceIds.includes(mapping.sourceEntityId));
-    if (!toDelete.length) return;
+    return mappings.filter((mapping) => !sourceIds.includes(mapping.sourceEntityId));
+  }
 
-    const targetIds = toDelete.map((item) => item.targetEntityId);
+  /** Deletes the mapped target entities together with their mappings. */
+  private async deleteMappings(
+    entityMapScope: CourseTransferEntityMapScope,
+    mappingsToDelete: CourseTransferEntityMapping[],
+    targetTable: CourseTransferMappedTable,
+    transaction: DatabasePg,
+  ) {
+    if (!mappingsToDelete.length) return;
+
+    const targetIds = mappingsToDelete.map((item) => item.targetEntityId);
     if (targetTable === lessons) {
       await this.courseTransferGraphRepository.deleteLessonScormPackages(targetIds);
     }
     await this.courseTransferGraphRepository.deleteMappedEntities(targetTable, targetIds);
     await this.courseTransferGraphRepository.deleteMappingsByIds(
       entityMapScope,
-      toDelete.map((item) => item.id),
+      mappingsToDelete.map((item) => item.id),
       transaction,
     );
   }

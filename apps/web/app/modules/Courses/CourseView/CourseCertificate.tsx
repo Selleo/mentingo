@@ -38,12 +38,7 @@ const CourseCertificate = ({ courseId }: CourseCertificateProps) => {
     enabled: canReadCertificate && isEffectiveStudentExperience,
   });
 
-  const hasFinishedCourse = useMemo(() => {
-    return (
-      Boolean(course?.learningState?.current?.completedAt) ||
-      course?.completedChapterCount === course?.courseChapterCount
-    );
-  }, [course?.learningState, course?.completedChapterCount, course?.courseChapterCount]);
+  const hasFinishedCourse = Boolean(course?.isCompleted);
   const isCertificateAvailable = Boolean(
     certificate && hasFinishedCourse && isEffectiveStudentExperience,
   );

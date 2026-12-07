@@ -33,11 +33,13 @@ import type {
   assessmentFeedbackRanges,
   assessmentQuestionBlankAnswerSets,
   assessmentQuestionBlanks,
+  assessmentQuestionChoiceOptions,
   assessmentQuestionDragAndDropOptions,
   assessmentQuestionMatchingPairs,
   assessmentQuestionOpenTextSettings,
   assessmentQuestionScaleOptions,
   assessmentQuestionTrueFalseStatements,
+  assessmentQuestions,
   assessments,
   categories,
   chapters,
@@ -629,6 +631,22 @@ export type CourseTransferEntityMapping = {
   targetEntityId: UUIDType;
 };
 
+/** Target tables whose rows are deleted when their source entity disappears. */
+export type CourseTransferMappedTable =
+  | typeof chapters
+  | typeof lessons
+  | typeof assessmentQuestions
+  | typeof assessmentQuestionChoiceOptions;
+
+/** Content a sync removed from a target course, whose learners' progress must be recounted. */
+export type CourseTransferProgressRecountRequest = {
+  courseId: UUIDType;
+  actorId: UUIDType;
+  hasRemovedChapters: boolean;
+  chapterIdsWithRemovedLessons: UUIDType[];
+  chapterIdsWithMovedLessons: UUIDType[];
+};
+
 export type CourseTransferMirrorCourseOptions = {
   entityMapScope: CourseTransferEntityMapScope;
   targetAuthorId: UUIDType;
@@ -679,6 +697,7 @@ export type SyncLessonsParams = {
   entityMapScope: CourseTransferEntityMapScope;
   sourceLanguage: string;
   sourceSnapshot: SourceSnapshot;
+  targetCourseId: UUIDType;
   chapterMap: Map<UUIDType, UUIDType>;
   resourceCollection: CourseTransferResourceCollection;
 };
