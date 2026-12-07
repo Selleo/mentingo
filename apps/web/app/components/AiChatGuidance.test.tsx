@@ -14,7 +14,9 @@ it("describes the guidance button on focus and dismisses it with Escape", async 
   expect(description).toHaveTextContent(
     "We advise you to review outputs for accuracy and avoid inputting sensitive information.",
   );
-  expect(description).toHaveTextContent("These conversations are analyzed");
+  expect(description).toHaveTextContent(
+    "The platform provider may analyze the content of conversations",
+  );
   fireEvent.keyDown(document, { key: "Escape" });
   await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
 });
@@ -26,6 +28,6 @@ it("opens from a tap without submitting the message", async () => {
   fireEvent.pointerDown(button, { pointerType: "touch" });
   fireEvent.click(button);
   expect(await screen.findByRole("tooltip")).not.toHaveTextContent(
-    "These conversations are analyzed",
+    "The platform provider may analyze the content of conversations",
   );
 });
