@@ -2,12 +2,14 @@ import {
   COURSE_PROGRESS_STATUSES,
   LESSON_TYPES,
   PERMISSIONS,
+  SUPPORTED_LANGUAGES,
   SYSTEM_ROLE_SLUGS,
 } from "@repo/shared";
 import { match } from "ts-pattern";
 
 import { FileService } from "src/file/file.service";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
+import { CourseProgressRecountService } from "src/studentLessonProgress/services/course-progress-recount.service";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
 import {
@@ -282,6 +284,61 @@ describe("Lesson progress changes (e2e)", () => {
       });
     });
 
+    it("names the admin who removed the lesson and records the learner's course language", async () => {
+      const { course, student, openLesson, admin } = await arrangeCourseWithOneOpenLesson();
+
+      await helpers.removeLessonOverHttp(admin, openLesson.id);
+      await helpers.waitForCourseEnrollmentProgress(student.user.id, course.id, isCourseCompleted);
+
+      const removedByAdmin = expect.objectContaining({
+        actor: expect.objectContaining({ userId: admin.user.id }),
+      });
+      expect(await helpers.findOutboxPayloads(PROGRESS_EVENT_TYPES.CHAPTER_FINISHED)).toEqual([
+        { chapterFinishedData: removedByAdmin },
+      ]);
+      expect(await helpers.findOutboxPayloads(PROGRESS_EVENT_TYPES.COURSE_FINISHED)).toEqual([
+        { courseFinishedData: removedByAdmin },
+      ]);
+      expect(await helpers.findCourseEnrollmentProgress(student.user.id, course.id)).toMatchObject({
+        courseCompletionMetadata: { completed_language: SUPPORTED_LANGUAGES.EN },
+      });
+    });
+
+    it("completes the course once the learner's only unfinished chapter has no lessons left", async () => {
+      const { course, courseChapters, student, firstLesson } = await arrangeEnrolledStudentInCourse(
+        [[LESSON_TYPES.CONTENT], [LESSON_TYPES.CONTENT]],
+      );
+      const emptiedChapter = requirePresent(courseChapters[1], "emptied chapter");
+      const removedLesson = requirePresent(emptiedChapter.lessons[0], "removed lesson");
+      await helpers.completeLessonOverHttp(student, firstLesson.id);
+      await helpers.completeLessonOverHttp(student, removedLesson.id);
+      await reopenLesson(student.user.id, removedLesson.id, false);
+      const admin = await helpers.arrangeSignedInUser(SYSTEM_ROLE_SLUGS.ADMIN);
+
+      await helpers.removeLessonOverHttp(admin, removedLesson.id);
+      await runInTenant(() =>
+        app.get(CourseProgressRecountService).recountCourseProgress({
+          courseId: course.id,
+          chapterId: emptiedChapter.chapter.id,
+          actorId: admin.user.id,
+        }),
+      );
+
+      expect(await helpers.findChapterProgress(student.user.id, course.id)).toContainEqual(
+        expect.objectContaining({ chapterId: emptiedChapter.chapter.id, completedAt: null }),
+      );
+      expect(await helpers.findCourseEnrollmentProgress(student.user.id, course.id)).toMatchObject({
+        progress: COURSE_PROGRESS_STATUSES.COMPLETED,
+        finishedChapterCount: 1,
+      });
+      expect(await helpers.fetchCourseProgress(student, course.id)).toEqual({
+        isCompleted: true,
+        progressPercentage: 100,
+        completedChapterCount: 1,
+        courseChapterCount: 1,
+      });
+    });
+
     it("leaves enrolled learners without progress in the chapter untouched", async () => {
       const { course, student, openLesson, admin } = await arrangeCourseWithOneOpenLesson();
       const idleStudent = await helpers.arrangeEnrolledStudent(course.id);
@@ -365,6 +422,31 @@ describe("Lesson progress changes (e2e)", () => {
         progressPercentage: 0,
         completedChapterCount: 0,
         courseChapterCount: 1,
+      });
+    });
+
+    it("does not complete the course for learners when every chapter was removed", async () => {
+      const { course, courseChapters, student, firstLesson } = await arrangeEnrolledStudentInCourse(
+        [[LESSON_TYPES.CONTENT], [LESSON_TYPES.CONTENT]],
+      );
+      await helpers.completeLessonOverHttp(student, firstLesson.id);
+      const admin = await helpers.arrangeSignedInUser(SYSTEM_ROLE_SLUGS.ADMIN);
+
+      for (const { chapter } of courseChapters) {
+        await helpers.removeChapterOverHttp(admin, chapter.id);
+      }
+      await helpers.waitForCourseEnrollmentProgress(
+        student.user.id,
+        course.id,
+        (enrollmentProgress) => enrollmentProgress?.finishedChapterCount === 0,
+      );
+
+      expect(await helpers.findCourseEnrollmentProgress(student.user.id, course.id)).toMatchObject({
+        progress: COURSE_PROGRESS_STATUSES.IN_PROGRESS,
+        completedAt: null,
+      });
+      expect(await helpers.countOutboxEvents([PROGRESS_EVENT_TYPES.COURSE_COMPLETED])).toEqual({
+        [PROGRESS_EVENT_TYPES.COURSE_COMPLETED]: 0,
       });
     });
 

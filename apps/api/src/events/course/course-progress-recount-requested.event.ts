@@ -14,6 +14,7 @@ export type CourseProgressRecountRequestedData = Static<
 /**
  * Course content was removed, so learners' stored progress must be recounted: one chapter when a
  * lesson was removed from it, or the whole course when chapters were removed (`chapterId` null).
+ * `actorId` is the user who removed the content; progress events the recount causes name them.
  */
 @OutboxEvent({ payloadSchema: courseProgressRecountRequestedEventSchema })
 export class CourseProgressRecountRequestedEvent {

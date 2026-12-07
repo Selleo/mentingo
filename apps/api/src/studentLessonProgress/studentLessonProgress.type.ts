@@ -50,6 +50,7 @@ export const COURSE_PROGRESS_RECOUNT_PAGE_SIZE = 200;
 export type CourseProgressRecountScope = {
   courseId: UUIDType;
   chapterId: UUIDType | null;
+  actorId: UUIDType;
   studentIds?: UUIDType[];
 };
 

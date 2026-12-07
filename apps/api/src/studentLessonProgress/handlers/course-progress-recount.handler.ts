@@ -27,6 +27,7 @@ export class CourseProgressRecountHandler
       .with(P.instanceOf(DeleteChapterEvent), ({ deleteChapterData }) => ({
         courseId: deleteChapterData.courseId,
         chapterId: null,
+        actorId: deleteChapterData.actor.userId,
       }))
       .with(
         P.instanceOf(CourseProgressRecountRequestedEvent),

@@ -8,6 +8,18 @@ export const LEARNER_IDS = {
   LAST: "4ebf9d85-69f4-4f81-a0b1-6d6c7e4c3f04",
 } as const;
 
+export const CONTENT_REMOVER_ID = "7ad2c0a7-8b16-4203-92d3-9f8e906e5107";
+
+export const RECOUNTED_COURSE_LANGUAGE = "pl";
+
+export const CONTENT_REMOVER = {
+  userId: CONTENT_REMOVER_ID,
+  email: "admin@example.com",
+  roleSlugs: ["admin"],
+  permissions: [],
+  tenantId: "5fc0ae96-7a05-4092-b1c2-7e7d8f5d4005",
+};
+
 export const LEARNER = {
   userId: LEARNER_IDS.FIRST,
   email: "learner@example.com",

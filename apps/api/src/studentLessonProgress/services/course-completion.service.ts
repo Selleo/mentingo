@@ -112,9 +112,10 @@ export class CourseCompletionService {
     const courseCompletionStep = this.selectCourseCompletionStep({
       isRepeating: Boolean(repetitionInfo.repetition),
       isCompleted: Boolean(completionState?.completedAt),
-      hasFinishedEveryChapter:
-        completionState?.chapterCount != null &&
-        finishedChapterCount >= completionState.chapterCount,
+      hasFinishedEveryChapter: this.hasFinishedEveryChapter(
+        finishedChapterCount,
+        completionState?.chapterCount,
+      ),
       recountReason: params.recountReason,
     });
 
@@ -132,6 +133,13 @@ export class CourseCompletionService {
         this.updateRepetitionProgress(courseCompletionChange),
       )
       .exhaustive();
+  }
+
+  /** A course without non-empty chapters has nothing to finish, so it never counts as finished. */
+  private hasFinishedEveryChapter(finishedChapterCount: number, chapterCount?: number | null) {
+    if (!chapterCount) return false;
+
+    return finishedChapterCount >= chapterCount;
   }
 
   /**

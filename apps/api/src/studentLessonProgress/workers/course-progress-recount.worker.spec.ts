@@ -68,6 +68,7 @@ describe("CourseProgressRecountWorker", () => {
     expect(courseProgressRecountService.recountCourseProgress).toHaveBeenCalledWith({
       courseId: RECOUNT_JOB_DATA.courseId,
       chapterId: RECOUNT_JOB_DATA.chapterId,
+      actorId: RECOUNT_JOB_DATA.actorId,
     });
     expect(updateData).not.toHaveBeenCalled();
   });

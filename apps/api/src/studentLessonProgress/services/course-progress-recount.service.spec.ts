@@ -1,5 +1,7 @@
+import { NotFoundException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 
+import { LocalizationService } from "src/localization/localization.service";
 import { QueueService } from "src/queue";
 import { DB } from "src/storage/db/db.providers";
 import { CourseProgressRepository } from "src/studentLessonProgress/repositories/course-progress.repository";
@@ -9,9 +11,12 @@ import { COURSE_PROGRESS_RECOUNT_PAGE_SIZE } from "src/studentLessonProgress/stu
 import { CourseCompletionService } from "./course-completion.service";
 import { CourseProgressRecountService } from "./course-progress-recount.service";
 import {
+  CONTENT_REMOVER,
+  CONTENT_REMOVER_ID,
   LEARNER,
   LEARNER_IDS,
   RECOUNTED_COURSE_ID,
+  RECOUNTED_COURSE_LANGUAGE,
   REMOVED_CHAPTER_ID,
 } from "./course-progress-recount.service.scenarios";
 import { LessonProgressAccessService } from "./lesson-progress-access.service";
@@ -22,17 +27,20 @@ describe("CourseProgressRecountService", () => {
     findChapterLessonCount: jest.fn(),
     findEnrolledStudentIdsWithChapterProgress: jest.fn(),
     findEnrolledStudentIdsWithFinishedChapters: jest.fn(),
+    findLatestAnsweredLanguage: jest.fn(),
   };
   const courseCompletionService = {
     refreshChapterProgress: jest.fn(),
     refreshCourseCompletion: jest.fn(),
   };
   const lessonProgressAccessService = { resolveProgressActor: jest.fn() };
+  const localizationService = { getBaseLanguage: jest.fn() };
   const mockDoubles = [
     db,
     courseProgressRepository,
     courseCompletionService,
     lessonProgressAccessService,
+    localizationService,
   ].flatMap((double) => Object.values(double));
 
   let courseProgressRecountService: CourseProgressRecountService;
@@ -42,7 +50,10 @@ describe("CourseProgressRecountService", () => {
     db.transaction.mockImplementation((callback: (transaction: unknown) => unknown) =>
       callback(db),
     );
-    lessonProgressAccessService.resolveProgressActor.mockResolvedValue(LEARNER);
+    lessonProgressAccessService.resolveProgressActor.mockResolvedValue(CONTENT_REMOVER);
+    localizationService.getBaseLanguage.mockResolvedValue({
+      language: RECOUNTED_COURSE_LANGUAGE,
+    });
     courseProgressRepository.findEnrolledStudentIdsWithFinishedChapters.mockResolvedValue([]);
 
     const moduleRef = await Test.createTestingModule({
@@ -54,6 +65,7 @@ describe("CourseProgressRecountService", () => {
         { provide: CourseCompletionService, useValue: courseCompletionService },
         { provide: LessonProgressAccessService, useValue: lessonProgressAccessService },
         { provide: QueueService, useValue: {} },
+        { provide: LocalizationService, useValue: localizationService },
       ],
     }).compile();
 
@@ -74,6 +86,7 @@ describe("CourseProgressRecountService", () => {
     const failedStudentIds = await courseProgressRecountService.recountCourseProgress({
       courseId: RECOUNTED_COURSE_ID,
       chapterId: null,
+      actorId: CONTENT_REMOVER_ID,
     });
 
     expect(failedStudentIds).toEqual([LEARNER_IDS.FAILING]);
@@ -84,6 +97,7 @@ describe("CourseProgressRecountService", () => {
     const failedStudentIds = await courseProgressRecountService.recountCourseProgress({
       courseId: RECOUNTED_COURSE_ID,
       chapterId: null,
+      actorId: CONTENT_REMOVER_ID,
       studentIds: [LEARNER_IDS.FAILING],
     });
 
@@ -106,6 +120,7 @@ describe("CourseProgressRecountService", () => {
     await courseProgressRecountService.recountCourseProgress({
       courseId: RECOUNTED_COURSE_ID,
       chapterId: null,
+      actorId: CONTENT_REMOVER_ID,
     });
 
     expect(
@@ -123,6 +138,7 @@ describe("CourseProgressRecountService", () => {
     const failedStudentIds = await courseProgressRecountService.recountCourseProgress({
       courseId: RECOUNTED_COURSE_ID,
       chapterId: REMOVED_CHAPTER_ID,
+      actorId: CONTENT_REMOVER_ID,
     });
 
     expect(failedStudentIds).toEqual([]);
@@ -130,5 +146,49 @@ describe("CourseProgressRecountService", () => {
       courseProgressRepository.findEnrolledStudentIdsWithChapterProgress,
     ).not.toHaveBeenCalled();
     expect(courseCompletionService.refreshCourseCompletion).not.toHaveBeenCalled();
+  });
+
+  it("records the user who removed the content and the learner's course language", async () => {
+    await courseProgressRecountService.recountCourseProgress({
+      courseId: RECOUNTED_COURSE_ID,
+      chapterId: null,
+      actorId: CONTENT_REMOVER_ID,
+      studentIds: [LEARNER_IDS.FIRST],
+    });
+
+    expect(lessonProgressAccessService.resolveProgressActor).toHaveBeenCalledWith(
+      CONTENT_REMOVER_ID,
+      undefined,
+    );
+    expect(courseCompletionService.refreshCourseCompletion).toHaveBeenCalledWith(
+      expect.objectContaining({
+        studentId: LEARNER_IDS.FIRST,
+        actor: CONTENT_REMOVER,
+        language: RECOUNTED_COURSE_LANGUAGE,
+      }),
+    );
+  });
+
+  it("names the learner when the user who removed the content no longer exists", async () => {
+    lessonProgressAccessService.resolveProgressActor
+      .mockRejectedValueOnce(new NotFoundException("adminUserView.error.userNotFound"))
+      .mockResolvedValueOnce(LEARNER);
+
+    const failedStudentIds = await courseProgressRecountService.recountCourseProgress({
+      courseId: RECOUNTED_COURSE_ID,
+      chapterId: null,
+      actorId: CONTENT_REMOVER_ID,
+      studentIds: [LEARNER_IDS.FIRST],
+    });
+
+    expect(failedStudentIds).toEqual([]);
+    expect(lessonProgressAccessService.resolveProgressActor).toHaveBeenLastCalledWith(
+      LEARNER_IDS.FIRST,
+      undefined,
+      db,
+    );
+    expect(courseCompletionService.refreshCourseCompletion).toHaveBeenCalledWith(
+      expect.objectContaining({ studentId: LEARNER_IDS.FIRST, actor: LEARNER }),
+    );
   });
 });

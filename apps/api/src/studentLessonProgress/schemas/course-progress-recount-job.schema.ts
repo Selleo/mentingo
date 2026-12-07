@@ -8,6 +8,7 @@ export const courseProgressRecountJobSchema = Type.Object({
   tenantId: UUIDSchema,
   courseId: UUIDSchema,
   chapterId: Type.Union([UUIDSchema, Type.Null()]),
+  actorId: UUIDSchema,
   studentIds: Type.Optional(Type.Array(UUIDSchema)),
 });
 

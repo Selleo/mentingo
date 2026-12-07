@@ -24,6 +24,7 @@ import {
 import { PROGRESS_STATUSES } from "src/utils/types/progress.type";
 
 import {
+  countedChapterCountSql,
   activeAttemptProgressPercentageSql,
   studentCourseCompletedSql,
   studentCourseProgressOrderSql,
@@ -65,7 +66,7 @@ export class CourseLearnerDashboardRepository {
         title: continueCourseTitle,
         thumbnailS3Key: courses.thumbnailS3Key,
         completedChapterCount: sql<number>`COALESCE(${courseLearningStates.finishedChapterCount}, ${studentCourses.finishedChapterCount})`,
-        courseChapterCount: courses.chapterCount,
+        courseChapterCount: countedChapterCountSql(),
         progressPercentage: activeAttemptProgressPercentageSql(),
       })
       .from(studentCourses)

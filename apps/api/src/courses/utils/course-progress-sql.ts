@@ -1,16 +1,23 @@
 import { COURSE_ENROLLMENT, COURSE_LEARNING_STATE_KINDS } from "@repo/shared";
-import { and, eq, sql } from "drizzle-orm";
+import { and, count, eq, gt, sql } from "drizzle-orm";
 import { QueryBuilder } from "drizzle-orm/pg-core";
 
-import { courseLearningStates, courses, studentCourses } from "src/storage/schema";
+import { chapters, courseLearningStates, courses, studentCourses } from "src/storage/schema";
 
 import type { SQLWrapper } from "drizzle-orm";
 
 const queryBuilder = new QueryBuilder();
 
+/** Chapters a learner can finish: an empty chapter has nothing to finish, so it does not count. */
+export const countedChapterCountSql = () =>
+  sql<number>`(${queryBuilder
+    .select({ chapterCount: count() })
+    .from(chapters)
+    .where(and(eq(chapters.courseId, courses.id), gt(chapters.lessonCount, 0)))})::INTEGER`;
+
 export const studentCourseProgressOrderSql = () => sql<number>`CASE
-  WHEN ${courses.chapterCount} > 0
-    THEN COALESCE(${studentCourses.finishedChapterCount}, 0)::numeric / ${courses.chapterCount}
+  WHEN ${countedChapterCountSql()} > 0
+    THEN COALESCE(${studentCourses.finishedChapterCount}, 0)::numeric / ${countedChapterCountSql()}
   ELSE 0
 END`;
 
@@ -33,7 +40,7 @@ export const repetitionFinishedChapterCountSql = () =>
 
 /**
  * The single progress rule: a completed attempt is 100%, otherwise finished chapters over the
- * course's current chapters, capped at 100% because chapters can be removed after they were finished.
+ * course's current non-empty chapters, capped at 100% because chapters can be removed after they were finished.
  */
 const courseProgressPercentageSql = ({
   finishedChapterCount,
@@ -43,8 +50,8 @@ const courseProgressPercentageSql = ({
   isCompleted: SQLWrapper;
 }) => sql<number>`(CASE
   WHEN ${isCompleted} THEN 100
-  WHEN ${courses.chapterCount} > 0
-    THEN LEAST(100, ROUND(COALESCE(${finishedChapterCount}, 0) * 100.0 / ${courses.chapterCount}))
+  WHEN ${countedChapterCountSql()} > 0
+    THEN LEAST(100, ROUND(COALESCE(${finishedChapterCount}, 0) * 100.0 / ${countedChapterCountSql()}))
   ELSE 0
 END)::INTEGER`;
 

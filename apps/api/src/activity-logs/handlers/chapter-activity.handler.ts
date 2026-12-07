@@ -11,6 +11,7 @@ import { OutboxEventsHandler } from "src/outbox/outbox.decorators";
 import { ActivityLogsService } from "../activity-logs.service";
 import { ACTIVITY_LOG_ACTION_TYPES, ACTIVITY_LOG_RESOURCE_TYPES } from "../types";
 import { buildActivityLogMetadata } from "../utils/build-activity-log-metadata";
+import { buildCompletedUserContext } from "../utils/build-completed-user-context";
 
 import type { OutboxEventsHandlerOf } from "src/outbox/outbox.types";
 
@@ -42,11 +43,14 @@ export class ChapterActivityHandler implements OutboxEventsHandlerOf<ChapterEven
   }
 
   private async handleUserChapterFinished(event: UserChapterFinishedEvent) {
+    const { actor, chapterId, userId } = event.chapterFinishedData;
+
     await this.activityLogsService.recordActivity({
-      actor: event.chapterFinishedData.actor,
+      actor,
       operation: ACTIVITY_LOG_ACTION_TYPES.COMPLETE_CHAPTER,
       resourceType: ACTIVITY_LOG_RESOURCE_TYPES.CHAPTER,
-      resourceId: event.chapterFinishedData.chapterId,
+      resourceId: chapterId,
+      context: buildCompletedUserContext(userId, actor),
     });
   }
 

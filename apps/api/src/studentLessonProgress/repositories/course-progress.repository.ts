@@ -1,11 +1,12 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { COURSE_ENROLLMENT, COURSE_LEARNING_STATE_KINDS } from "@repo/shared";
-import { and, asc, eq, gt, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, isNotNull, isNull, or, sql } from "drizzle-orm";
 
 import { DatabasePg } from "src/common";
 import { setJsonbField } from "src/common/helpers/sqlHelpers";
 import { activeLearningState } from "src/course-repetition/course-learning-state.sql";
 import { activeCourseLearningStateId } from "src/course-repetition/course-repetition.service";
+import { countedChapterCountSql } from "src/courses/utils/course-progress-sql";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB } from "src/storage/db/db.providers";
 import {
@@ -164,6 +165,7 @@ export class CourseProgressRepository {
     return students.map(({ studentId }) => studentId);
   }
 
+  /** Finished chapters that still count toward the course: emptied chapters are left out. */
   async countFinishedActiveChapters(
     { studentId, courseId }: StudentCourseKey,
     dbInstance: DatabasePg = this.db,
@@ -173,16 +175,43 @@ export class CourseProgressRepository {
         count: sql<number>`COUNT(DISTINCT ${studentChapterProgress.chapterId})::INTEGER`,
       })
       .from(studentChapterProgress)
+      .innerJoin(chapters, eq(chapters.id, studentChapterProgress.chapterId))
       .where(
         and(
           eq(studentChapterProgress.studentId, studentId),
           activeLearningState(studentChapterProgress.learningStateId),
           eq(studentChapterProgress.courseId, courseId),
           isNotNull(studentChapterProgress.completedAt),
+          gt(chapters.lessonCount, 0),
         ),
       );
 
     return finishedChapters.count;
+  }
+
+  /** The language of the learner's most recently answered lesson in the course. */
+  async findLatestAnsweredLanguage(
+    { studentId, courseId }: StudentCourseKey,
+    dbInstance: DatabasePg = this.db,
+  ) {
+    const [latestAnswer] = await dbInstance
+      .select({
+        languageAnswered: sql<SupportedLanguages>`${studentLessonProgress.languageAnswered}`,
+      })
+      .from(studentLessonProgress)
+      .innerJoin(chapters, eq(chapters.id, studentLessonProgress.chapterId))
+      .where(
+        and(
+          eq(studentLessonProgress.studentId, studentId),
+          eq(chapters.courseId, courseId),
+          activeLearningState(studentLessonProgress.learningStateId),
+          isNotNull(studentLessonProgress.languageAnswered),
+        ),
+      )
+      .orderBy(desc(studentLessonProgress.updatedAt))
+      .limit(1);
+
+    return latestAnswer?.languageAnswered;
   }
 
   async findStudentCourseCompletionState(
@@ -190,7 +219,7 @@ export class CourseProgressRepository {
     dbInstance: DatabasePg = this.db,
   ) {
     const [studentCourseCompletionState] = await dbInstance
-      .select({ chapterCount: courses.chapterCount, completedAt: studentCourses.completedAt })
+      .select({ chapterCount: countedChapterCountSql(), completedAt: studentCourses.completedAt })
       .from(studentCourses)
       .leftJoin(courses, eq(courses.id, studentCourses.courseId))
       .where(and(eq(studentCourses.courseId, courseId), eq(studentCourses.studentId, studentId)));

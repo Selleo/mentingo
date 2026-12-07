@@ -826,6 +826,7 @@ export class AdminLessonService {
         new CourseProgressRecountRequestedEvent({
           courseId: lesson.courseId,
           chapterId: lesson.chapterId,
+          actorId: currentUser.userId,
         }),
         trx,
       );
