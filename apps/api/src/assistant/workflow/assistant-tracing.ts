@@ -7,6 +7,9 @@ import {
   updateActiveObservation,
 } from "@langfuse/tracing";
 
+import { ASSISTANT_MESSAGE_STATUSES } from "@repo/shared";
+
+import type { AssistantMessage, AssistantRun } from "../assistant.types";
 import type { AssistantWorkflowInput } from "./assistant-workflow.types";
 
 export function assistantTraceParent(input: AssistantWorkflowInput) {
@@ -58,4 +61,27 @@ export function traceAssistantPersonRefs(refs: string[]) {
     updateActiveObservation({
       metadata: { personRefs: refs.filter((ref) => /^@person_[1-9][0-9]*$/.test(ref)) },
     });
+}
+
+/** Emit the durable user submission or final visible reply, skipping streaming checkpoints. */
+export function traceAssistantTranscript(run: AssistantRun, message: AssistantMessage) {
+  if (process.env.LANGFUSE_TRANSCRIPT_ENABLED !== "true" || !message.text.trim()) return;
+  if (
+    message.role === "assistant" &&
+    (message.status === ASSISTANT_MESSAGE_STATUSES.PENDING ||
+      message.status === ASSISTANT_MESSAGE_STATUSES.RUNNING)
+  )
+    return;
+  const input = { tenantId: run.tenantId, runId: run.id, threadId: run.threadId };
+  const entry = { role: message.role, content: message.text };
+  propagateAttributes(attributes(input), () =>
+    startObservation(
+      "core-assistant.message",
+      {
+        ...(message.role === "user" ? { input: entry } : { output: entry }),
+        metadata: { messageId: message.id, messageStatus: message.status },
+      },
+      { asType: "span", parentSpanContext: assistantTraceParent(input) },
+    ).end(),
+  );
 }

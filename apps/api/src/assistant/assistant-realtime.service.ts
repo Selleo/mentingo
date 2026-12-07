@@ -3,6 +3,8 @@ import { ASSISTANT_SOCKET_EVENTS, type AssistantTranscriptUpdate } from "@repo/s
 
 import { REALTIME_PUBLISHER, RealtimePublisher } from "src/websocket/realtime.publisher";
 
+import { traceAssistantTranscript } from "./workflow/assistant-tracing";
+
 import type { AssistantActorIdentity, AssistantMessage, AssistantRun } from "./assistant.types";
 
 export const assistantThreadRoom = (actor: AssistantActorIdentity, threadId: string) =>
@@ -29,6 +31,12 @@ export class AssistantRealtimeService {
 
   /** A broadcast failure leaves the durable conversation available for reconciliation. */
   publish(run: AssistantRun, assistantMessage: AssistantMessage, userMessage?: AssistantMessage) {
+    try {
+      if (userMessage) traceAssistantTranscript(run, userMessage);
+      else traceAssistantTranscript(run, assistantMessage);
+    } catch {
+      this.logger.warn(`Assistant transcript tracing unavailable for run ${run.id}`);
+    }
     const event: AssistantTranscriptUpdate = {
       threadId: run.threadId,
       run: {
