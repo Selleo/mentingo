@@ -18,12 +18,16 @@ Learners use the same overview to understand the course, continue learning, revi
 - Give every visitor an "About" tab next to the table of contents with the course description and learning outcomes as separate cards; course editors change both directly in those cards.
 - Keep course list and overview content stable while the selected language and course details finish loading.
 - Adapt the course overview hero and About tab to smaller screens without hiding course actions or readable content.
+- Present the course hero as a dark brand-coloured card: category badge, editable title, course length and lesson/quiz counts, the main learning action and (for editors) a course settings button, next to the course cover with a "Change cover" action for editors and, for learners, their lesson progress.
+- Keep the course content language switcher for editors in the course settings card, labelled "Language", above the category. Editors of shared (exported) courses, which have no settings card, get the switcher on its own at the top of the side column.
+- Show editors an edit-mode bar above the hero that says course elements can be clicked to change them and holds the "Edit content" action, with the missing-translation warning. In learning mode the same place shows the learning-mode bar with the exit action instead.
+- Measure learner progress in completed lessons in both the hero and the side progress card, so they always show the same percentage.
 - Show course learning outcomes in the selected course language while keeping the section label in the learner's UI language.
 - Edit course descriptions with rich-text formatting.
 - Update inline course-overview edits immediately without making the user wait for a broad page refresh.
 - Manage curriculum through a dedicated action while keeping the legacy editor focused on curriculum.
 - Organize status, pricing, sharing, and course behavior in a consistent tabbed settings sheet.
-- Give administrators who can manage enrollment a "Students" tab after the discussion tab, listing enrolled students and groups with the existing enrollment actions; it is hidden in learning mode.
+- Give administrators who can manage enrollment a "Students" tab after the discussion tab, listing enrolled students and groups with the existing enrollment actions; it is hidden in learning mode. The statistics tab, when shown, is always the last tab.
 - Let editors of a non-shared course change the category, completion deadline, certificate, and course behavior switches inline from a "Course settings" card at the top of the side column, without opening the settings sheet.
 - Keep draft courses in authoring mode by explaining that learning mode and progress tracking become available after publication.
 - Let eligible learners open a centered preview, download, and share an awarded certificate from the course page.

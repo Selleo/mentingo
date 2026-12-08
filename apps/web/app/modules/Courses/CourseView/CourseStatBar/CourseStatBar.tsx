@@ -15,6 +15,7 @@ import { sumRemainingChapterDisplayDurations } from "~/modules/Courses/utils/for
 
 import { useCourseAccessProvider } from "../../context/CourseAccessProvider";
 import CourseCertificate from "../CourseCertificate";
+import { getCourseLessonProgress } from "../courseLessonProgress";
 import { CHAPTER_PROGRESS_STATUSES } from "../lessonTypes";
 
 import AuthorModal from "./AuthorModal";
@@ -194,6 +195,8 @@ export function CourseStatBar({ language, layout = "row" }: CourseHeroProps) {
     [course.chapters],
   );
 
+  const lessonProgress = getCourseLessonProgress(course);
+
   return (
     <div
       className={cn(
@@ -205,8 +208,8 @@ export function CourseStatBar({ language, layout = "row" }: CourseHeroProps) {
     >
       {showProgressCard && (
         <ProgressStatCard
-          completedChapterCount={course.completedChapterCount ?? 0}
-          courseChapterCount={course.courseChapterCount}
+          completedLessonCount={lessonProgress.completedLessonCount}
+          lessonCount={lessonProgress.lessonCount}
           isDraftCourse={course.status === COURSE_STATUSES.DRAFT}
           isAdminExperience={isAdminExperience}
           onEnterLearningMode={enterLearningMode}

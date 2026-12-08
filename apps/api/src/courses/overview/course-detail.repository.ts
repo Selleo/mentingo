@@ -108,6 +108,7 @@ export class CourseDetailRepository {
           language,
           categories,
         ),
+        categoryId: courses.categoryId,
         showAuthorSection: courses.showAuthorSection,
         thumbnailPositionY: courses.thumbnailPositionY,
         description: useExactLanguage

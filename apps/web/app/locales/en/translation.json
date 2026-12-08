@@ -6930,6 +6930,10 @@
       "enabled": "Enabled",
       "disabled": "Disabled"
     },
+    "editMode": {
+      "title": "Edit mode",
+      "hint": "Click an element to change it"
+    },
     "learningMode": {
       "title": "You're taking this course in learning mode",
       "description": "Your learning progress is being tracked. Completed lessons count toward your personal completion and course statistics.",
@@ -6942,7 +6946,9 @@
       "manageCategories": "Manage categories",
       "settingsDescription": "Manage settings for this course.",
       "titlePlaceholder": "Enter course title...",
-      "editMedia": "Edit media",
+      "editMedia": "Change cover",
+      "lessonsProgress_one": "{{completed}} of {{total}} lesson",
+      "lessonsProgress_other": "{{completed}} of {{total}} lessons",
       "continueLearning": "Continue learning",
       "descriptionPlaceholder": "Enter course description...",
       "whatYouWillMaster": "What you'll learn",
@@ -6978,6 +6984,7 @@
       "save": "Upload media"
     },
     "stats": {
+      "showCertificate": "Show certificate",
       "yourProgress": "Your progress",
       "remaining": "remaining",
       "remainingApprox": "About {{time}} left.",
@@ -7070,6 +7077,7 @@
     },
     "settingsCard": {
       "title": "Course settings",
+      "language": "Language",
       "category": "Category",
       "certificate": "Certificate",
       "certificateDescription": "After completing all lessons",

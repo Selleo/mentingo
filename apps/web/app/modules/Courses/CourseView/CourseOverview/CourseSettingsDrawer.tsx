@@ -9,8 +9,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "~/components/ui/sheet";
-import { TabNavItem, tabNavClassName } from "~/components/ui/tab-nav";
-import { cn } from "~/lib/utils";
+import { TabNav, TabNavItem } from "~/components/ui/tab-nav";
 import CoursePricing from "~/modules/Admin/EditCourse/CoursePricing/CoursePricing";
 import { CourseSettingsSwitches } from "~/modules/Admin/EditCourse/CourseSettings/components/CourseSettingsSwitches";
 import CourseStatus from "~/modules/Admin/EditCourse/CourseStatus/CourseStatus";
@@ -107,7 +106,7 @@ export default function CourseSettingsDrawer({
               </SheetHeader>
             </div>
 
-            <div className={cn(tabNavClassName, "px-4 pt-4 md:px-6")}>
+            <TabNav className="px-4 pt-4 md:px-6">
               {tabs.map((tab) => (
                 <TabNavItem
                   key={tab.value}
@@ -118,7 +117,7 @@ export default function CourseSettingsDrawer({
                   {tab.label}
                 </TabNavItem>
               ))}
-            </div>
+            </TabNav>
 
             <div className="min-w-0 flex-1 overflow-auto p-4 md:p-6">
               {activeTab === SETTINGS_TABS.SETTINGS && !isSharedCourse && (

@@ -254,7 +254,6 @@ describe("CourseOverview", () => {
         <CourseOverview
           idOrSlug="course-slug"
           language="en"
-          onLanguageChange={vi.fn()}
           openGenerateTranslationModal={false}
           setOpenGenerateTranslationModal={vi.fn()}
         />
@@ -307,7 +306,6 @@ describe("CourseOverview", () => {
         <CourseOverview
           idOrSlug="course-slug"
           language="en"
-          onLanguageChange={vi.fn()}
           openGenerateTranslationModal={false}
           setOpenGenerateTranslationModal={vi.fn()}
         />
@@ -333,7 +331,6 @@ describe("CourseOverview", () => {
         <CourseOverview
           idOrSlug="course-slug"
           language="en"
-          onLanguageChange={vi.fn()}
           openGenerateTranslationModal={false}
           setOpenGenerateTranslationModal={vi.fn()}
         />
@@ -376,7 +373,6 @@ describe("CourseOverview", () => {
         <CourseOverview
           idOrSlug="course-slug"
           language="en"
-          onLanguageChange={vi.fn()}
           openGenerateTranslationModal={false}
           setOpenGenerateTranslationModal={vi.fn()}
         />

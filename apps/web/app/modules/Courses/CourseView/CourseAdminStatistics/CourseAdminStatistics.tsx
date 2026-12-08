@@ -24,6 +24,7 @@ import {
 } from "~/components/ui/select";
 import { Tabs, TabsContent } from "~/components/ui/tabs";
 import { TooltipProvider } from "~/components/ui/tooltip";
+import { useHorizontalScrollFade } from "~/hooks/useHorizontalScrollFade";
 import { usePermissions } from "~/hooks/usePermissions";
 import { cn } from "~/lib/utils";
 import { LessonType } from "~/modules/Admin/EditCourse/EditCourse.types";
@@ -99,6 +100,8 @@ export function CourseAdminStatistics({ course, canManageCourse }: CourseAdminSt
 
   const [courseStatisticsParams, setCourseStatisticsParams] = useState<CourseStatisticsParams>({});
 
+  const { ref: statisticsTabsScrollRef, fadeStyle: statisticsTabsFadeStyle } =
+    useHorizontalScrollFade<HTMLDivElement>('[data-state="active"]');
   const [activeTab, setActiveTab] = useState<CourseAdminStatisticsTab>(
     CourseAdminStatisticsTabs.progress,
   );
@@ -476,8 +479,15 @@ export function CourseAdminStatistics({ course, canManageCourse }: CourseAdminSt
                   ))
                   .otherwise(() => null)}
               </div>
-              <div className="max-w-full overflow-x-auto">
-                <TabsList className={cn(segmentedControlClassName, "flex w-max")}>
+              <div className="max-w-full">
+                <TabsList
+                  ref={statisticsTabsScrollRef}
+                  style={statisticsTabsFadeStyle}
+                  className={cn(
+                    segmentedControlClassName,
+                    "flex w-max [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+                  )}
+                >
                   {visibleStatisticsTabs.map((tab) => (
                     <TabsTrigger
                       key={tab}
@@ -492,7 +502,15 @@ export function CourseAdminStatistics({ course, canManageCourse }: CourseAdminSt
                       }
                       className={getSegmentedControlItemClassName(tab === activeTab)}
                       value={tab}
-                      onClick={() => setActiveTab(tab)}
+                      onClick={(event) => {
+                        // Bring a tab that is half cut off on a narrow screen fully into view.
+                        event.currentTarget.scrollIntoView({
+                          behavior: "smooth",
+                          block: "nearest",
+                          inline: "nearest",
+                        });
+                        setActiveTab(tab);
+                      }}
                     >
                       {t(`adminCourseView.statistics.tabs.${tab}`)}
                     </TabsTrigger>

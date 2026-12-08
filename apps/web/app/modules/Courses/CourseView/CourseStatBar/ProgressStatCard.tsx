@@ -5,9 +5,11 @@ import { Button } from "~/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
 import { formatDuration } from "~/modules/Courses/utils/formatDuration";
 
+import { getProgressPercentage } from "../courseLessonProgress";
+
 type ProgressStatCardProps = {
-  completedChapterCount: number;
-  courseChapterCount: number;
+  completedLessonCount: number;
+  lessonCount: number;
   isDraftCourse: boolean;
   isAdminExperience: boolean;
   onEnterLearningMode: () => void;
@@ -15,18 +17,17 @@ type ProgressStatCardProps = {
 };
 
 export default function ProgressStatCard({
-  completedChapterCount,
-  courseChapterCount,
+  completedLessonCount,
+  lessonCount,
   isDraftCourse,
   isAdminExperience,
   onEnterLearningMode,
   timeLeftSeconds,
 }: ProgressStatCardProps) {
   const { t } = useTranslation();
-  const progressPercentage =
-    courseChapterCount > 0 ? Math.round((completedChapterCount / courseChapterCount) * 100) : 0;
+  const progressPercentage = getProgressPercentage(completedLessonCount, lessonCount);
   const isCourseFinished =
-    !isAdminExperience && courseChapterCount > 0 && completedChapterCount >= courseChapterCount;
+    !isAdminExperience && lessonCount > 0 && completedLessonCount >= lessonCount;
   const remainingLabel = t("modernCourseView.stats.remainingApprox", {
     time: formatDuration(timeLeftSeconds, t),
   });
@@ -44,10 +45,10 @@ export default function ProgressStatCard({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={progressPercentage}
-            aria-label={t("modernCourseView.stats.chapterProgress", {
-              completed: completedChapterCount,
-              count: courseChapterCount,
-              total: courseChapterCount,
+            aria-label={t("modernCourseView.overview.lessonsProgress", {
+              completed: completedLessonCount,
+              count: lessonCount,
+              total: lessonCount,
             })}
             className="h-2 flex-1 overflow-hidden rounded-mds-pill bg-mds-bg-subtle"
           >

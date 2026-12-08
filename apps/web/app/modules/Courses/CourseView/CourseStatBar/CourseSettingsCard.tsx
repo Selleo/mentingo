@@ -20,8 +20,10 @@ import { CourseSettingsSwitches } from "~/modules/Admin/EditCourse/CourseSetting
 
 import { COURSE_SETTINGS_HANDLES } from "../../../../../e2e/data/courses/handles";
 import { useCourseAccessProvider } from "../../context/CourseAccessProvider";
+import { CourseLanguagePanel } from "../CourseOverview/CourseLanguagePanel";
 
 import CertificateModal from "./CertificateModal";
+import { detailsActionLinkClassName } from "./CourseDetailsRow";
 import DeadlineModal from "./DeadlineModal";
 import { useCourseDeadlineSettings } from "./useCourseDeadlineSettings";
 
@@ -32,6 +34,8 @@ import type { GetCourseResponse } from "~/api/generated-api";
 type CourseSettingsCardProps = {
   idOrSlug: string;
   language: SupportedLanguages;
+  onLanguageChange: (language: SupportedLanguages) => void;
+  setOpenGenerateTranslationModal: (open: boolean) => void;
 };
 
 /** Editors of their own (not shared) course get the settings card; shared courses keep metadata read-only. */
@@ -43,6 +47,7 @@ export const shouldShowCourseSettingsCard = ({
   originType: GetCourseResponse["data"]["originType"];
 }) => isAdminExperience && originType !== COURSE_ORIGIN_TYPES.EXPORTED;
 
+const LANGUAGE_SELECT_ID = "course-settings-card-language";
 const CATEGORY_SELECT_ID = "course-settings-card-category";
 const MORE_SETTINGS_ID = "course-settings-card-more";
 
@@ -57,7 +62,12 @@ export function CourseSettingsCard(props: CourseSettingsCardProps) {
   return <CourseSettingsCardContent {...props} />;
 }
 
-function CourseSettingsCardContent({ idOrSlug, language }: CourseSettingsCardProps) {
+function CourseSettingsCardContent({
+  idOrSlug,
+  language,
+  onLanguageChange,
+  setOpenGenerateTranslationModal,
+}: CourseSettingsCardProps) {
   const { t, i18n } = useTranslation();
   const { course } = useCourseAccessProvider();
   const [showCertificateModal, setShowCertificateModal] = useState(false);
@@ -104,6 +114,18 @@ function CourseSettingsCardContent({ idOrSlug, language }: CourseSettingsCardPro
         <Settings aria-hidden className="size-mds-icon-md text-mds-text-muted" />
         {t("modernCourseView.settingsCard.title")}
       </h3>
+
+      <div className="flex flex-col gap-y-mds-4">
+        <Label htmlFor={LANGUAGE_SELECT_ID} className="text-sm font-bold text-mds-text">
+          {t("modernCourseView.settingsCard.language")}
+        </Label>
+        <CourseLanguagePanel
+          language={language}
+          onLanguageChange={onLanguageChange}
+          setOpenGenerateTranslationModal={setOpenGenerateTranslationModal}
+          selectId={LANGUAGE_SELECT_ID}
+        />
+      </div>
 
       <div className="flex flex-col gap-y-mds-4">
         <Label htmlFor={CATEGORY_SELECT_ID} className="text-sm font-bold text-mds-text">
@@ -249,7 +271,7 @@ function SettingsRow({
           type="button"
           data-testid={configureTestId}
           onClick={onConfigure}
-          className="self-start text-xs font-semibold text-primary-700 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--mds-color-focus-outline)]"
+          className={detailsActionLinkClassName}
         >
           {configureLabel}
         </button>

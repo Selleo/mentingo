@@ -44,7 +44,14 @@ vi.mock("~/Guards/AccessGuard", () => ({
 }));
 vi.mock("~/modules/Courses/context/CourseAccessProvider", () => ({
   CourseAccessProvider: ({ children }: { children: React.ReactNode }) => children,
+  useCourseAccessProvider: () => ({ course: { originType: "regular" }, isAdminExperience: false }),
 }));
+vi.mock("./CourseOverview/CourseLanguagePanel", () => ({ CourseLanguagePanel: () => null }));
+vi.mock("./CourseStatBar/CourseSettingsCard", () => ({
+  CourseSettingsCard: () => null,
+  shouldShowCourseSettingsCard: () => false,
+}));
+vi.mock("./EditModeBanner", () => ({ EditModeBanner: () => null }));
 vi.mock("~/modules/Courses/CourseView/CourseOverview/CourseOverview", () => ({
   default: () => <div>Course overview</div>,
 }));

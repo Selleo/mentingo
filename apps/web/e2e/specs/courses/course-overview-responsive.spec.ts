@@ -32,31 +32,24 @@ test("admin course controls remain accessible on a small screen", async ({
     const settingsButton = page.getByTestId(COURSE_OVERVIEW_HANDLES.SETTINGS_BUTTON);
     const editMediaButton = page.getByTestId(COURSE_OVERVIEW_HANDLES.EDIT_MEDIA_BUTTON);
     const languageSelect = page.getByTestId(EDIT_COURSE_PAGE_HANDLES.LANGUAGE_SELECT);
-    const hero = page.getByTestId(COURSE_OVERVIEW_HANDLES.HERO);
     const heroContent = page.getByTestId(COURSE_OVERVIEW_HANDLES.HERO_CONTENT);
     const heroTitle = page.getByTestId(COURSE_OVERVIEW_HANDLES.HERO_TITLE);
     const courseActions = page.getByTestId(COURSE_OVERVIEW_HANDLES.ACTIONS);
     const learningModeButton = page.getByTestId(COURSE_OVERVIEW_HANDLES.STUDENT_MODE_BUTTON);
 
-    await expect(settingsButton).toBeVisible();
-    await expect(editMediaButton).toBeVisible();
-    await expect(languageSelect).toBeVisible();
     await expect(heroContent).toBeVisible();
-    await expect(courseActions).toBeVisible();
-    await expect(learningModeButton).toBeVisible();
-    await expect(page.getByTestId(COURSE_OVERVIEW_HANDLES.SETTINGS_BUTTON_LABEL)).toBeHidden();
-    await expect(page.getByTestId(COURSE_OVERVIEW_HANDLES.EDIT_MEDIA_BUTTON_LABEL)).toBeHidden();
-    await expect(page.getByTestId(EDIT_COURSE_PAGE_HANDLES.LANGUAGE_SELECT_LABEL)).toBeHidden();
 
+    // On a phone the hero stacks the cover under the text and the language switcher moves to the
+    // side column below, so each control is checked once scrolled to.
     for (const element of [
-      settingsButton,
-      editMediaButton,
-      languageSelect,
-      hero,
       heroTitle,
       courseActions,
       learningModeButton,
+      settingsButton,
+      editMediaButton,
+      languageSelect,
     ]) {
+      await element.scrollIntoViewIfNeeded();
       await expect(element).toBeInViewport({ ratio: 1 });
     }
   });
@@ -98,10 +91,9 @@ test("student course actions remain accessible on a small screen", async ({
     await openCourseOverviewFlow(page, courseId);
 
     const continueLearningButton = page.getByTestId(COURSE_OVERVIEW_HANDLES.START_LEARNING_BUTTON);
-    const hero = page.getByTestId(COURSE_OVERVIEW_HANDLES.HERO);
     const heroTitle = page.getByTestId(COURSE_OVERVIEW_HANDLES.HERO_TITLE);
 
-    for (const element of [hero, heroTitle, continueLearningButton]) {
+    for (const element of [heroTitle, continueLearningButton]) {
       await expect(element).toBeInViewport({ ratio: 1 });
     }
   });

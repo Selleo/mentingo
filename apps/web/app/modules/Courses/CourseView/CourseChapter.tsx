@@ -116,7 +116,7 @@ export const CourseChapter = ({ chapter }: CourseChapterProps) => {
             />
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-y-mds-4">
-            <span className="font-mds-display text-xl font-semibold text-mds-text">
+            <span className="font-mds-display text-base font-semibold text-mds-text md:text-xl">
               {chapterNumber} · {chapter.title}
             </span>
             {chapterSummary && (

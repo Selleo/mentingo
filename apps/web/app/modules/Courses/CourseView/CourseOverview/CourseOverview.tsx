@@ -17,8 +17,6 @@ import { useInitVideoUpload } from "~/api/mutations/admin/useInitVideoUpload";
 import { useUpdateCourse } from "~/api/mutations/admin/useUpdateCourse";
 import { useUpdateCourseMedia } from "~/api/mutations/admin/useUpdateCourseMedia";
 import { useCategories, useCurrentUser } from "~/api/queries";
-import { useMissingTranslations } from "~/api/queries/admin/useHasMissingTranslations";
-import { useAIConfigured } from "~/api/queries/useAIConfigured";
 import { hasPermission } from "~/common/permissions/permission.utils";
 import { Button } from "~/components/ui/button";
 import {
@@ -31,9 +29,7 @@ import {
 } from "~/components/ui/dialog";
 import { useToast } from "~/components/ui/use-toast";
 import { useTusVideoUpload } from "~/hooks/useTusVideoUpload";
-import { cn } from "~/lib/utils";
 import { useObjectUrl } from "~/modules/Admin/AddCourse/hooks/useObjectUrl";
-import { CourseLanguageSelector } from "~/modules/Admin/EditCourse/components/CourseLanguageSelector";
 import { LessonType } from "~/modules/Admin/EditCourse/EditCourse.types";
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
 import { navigateToNextLesson } from "~/modules/Courses/utils/navigateToNextLesson";
@@ -42,9 +38,12 @@ import {
   COURSE_LANGUAGE_DIALOG_HANDLES,
   COURSE_OVERVIEW_HANDLES,
 } from "../../../../../e2e/data/courses/handles";
+import { getCourseLessonProgress } from "../courseLessonProgress";
 
 import CourseCategoryEditor from "./CourseCategoryEditor";
-import CourseHeroImage from "./CourseHeroImage";
+import CourseHeroCover from "./CourseHeroCover";
+import { CourseHeroMeta } from "./CourseHeroMeta";
+import CourseHeroProgress from "./CourseHeroProgress";
 import CourseMediaModal from "./CourseMediaModal";
 import { courseOverviewFormSchema, type CourseOverviewFormValues } from "./CourseOverview.schema";
 import CourseOverviewActions from "./CourseOverviewActions";
@@ -56,7 +55,6 @@ import type { SupportedLanguages } from "@repo/shared";
 type CourseHeroProps = {
   idOrSlug: string;
   language: SupportedLanguages;
-  onLanguageChange: (language: SupportedLanguages) => void;
   openGenerateTranslationModal: boolean;
   setOpenGenerateTranslationModal: (open: boolean) => void;
 };
@@ -64,15 +62,19 @@ type CourseHeroProps = {
 export default function CourseOverview({
   idOrSlug,
   language,
-  onLanguageChange,
   openGenerateTranslationModal,
   setOpenGenerateTranslationModal,
 }: CourseHeroProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
   const navigate = useNavigate();
-  const { course, isAdminExperience, isCourseStudentModeActive, isPreviewMode } =
-    useCourseAccessProvider();
+  const {
+    course,
+    isAdminExperience,
+    isCourseStudentModeActive,
+    isEffectiveStudentExperience,
+    isPreviewMode,
+  } = useCourseAccessProvider();
 
   const isSharedCourse = course.originType === COURSE_ORIGIN_TYPES.EXPORTED;
   const canEditCourseMetadata = isAdminExperience && !isSharedCourse;
@@ -92,13 +94,10 @@ export default function CourseOverview({
   const { mutateAsync: initVideoUpload, isPending: isInitializingTrailer } = useInitVideoUpload();
   const { mutateAsync: generateTranslations, isPending: isGeneratingTranslations } =
     useGenerateMissingTranslations();
-  const { data: isAIConfigured } = useAIConfigured();
-  const { data: missingTranslationsResponse } = useMissingTranslations(
-    course.id,
-    language,
-    isAdminExperience,
-  );
   const { getSessionForFile, uploadVideo, isUploading: isUploadingTrailer } = useTusVideoUpload();
+
+  const showHeroProgress = isEffectiveStudentExperience && !isAdminExperience;
+  const { completedLessonCount, lessonCount } = getCourseLessonProgress(course);
 
   const savedImagePosition = course.thumbnailPositionY ?? 50;
   const heroImageUrl = course.thumbnailUrl;
@@ -228,7 +227,6 @@ export default function CourseOverview({
   });
 
   const isSavingMedia = isUpdatingMedia || isInitializingTrailer || isUploadingTrailer;
-  const hasMissingTranslations = missingTranslationsResponse?.data.hasMissingTranslations ?? false;
 
   const handleToggleLearningMode = () => {
     toggleLearningMode({ enabled: !isCourseStudentModeActive });
@@ -306,121 +304,99 @@ export default function CourseOverview({
   return (
     <section
       data-testid={COURSE_OVERVIEW_HANDLES.HERO}
-      className="w-full min-w-0 max-w-full overflow-hidden rounded-2xl bg-white shadow-sm"
+      className="grid w-full min-w-0 max-w-full gap-mds-24 rounded-mds-card bg-primary-700 p-mds-24 text-white md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] md:items-center"
     >
-      <CourseHeroImage
-        alt={course.title}
-        imageUrl={heroImageUrl}
-        imagePosition={course.thumbnailPositionY}
+      <div
+        data-testid={COURSE_OVERVIEW_HANDLES.HERO_CONTENT}
+        className="flex min-w-0 max-w-full flex-col items-start gap-mds-8"
       >
-        {isAdminExperience && (
-          <div className="absolute inset-x-2 top-2 z-20 flex items-start justify-between gap-2 md:inset-x-4 md:top-4">
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline-inverse"
-                data-testid={COURSE_OVERVIEW_HANDLES.SETTINGS_BUTTON}
-                onClick={() => setShowSettingsDrawer(true)}
-                className="flex size-10 shrink-0 items-center gap-2 p-0 transition sm:w-auto sm:px-4"
+        <CourseCategoryEditor
+          categoryId={categoryId}
+          categoryTitle={selectedCategoryTitle}
+          categories={categories}
+          canEdit={canEditCourseMetadata}
+          canManageCategories={canManageCategories}
+          disabled={isUpdatingCourse}
+          isEditing={isEditingCategory}
+          onChange={handleCategoryChange}
+          onClose={() => setIsEditingCategory(false)}
+          onEdit={() => setIsEditingCategory(true)}
+        />
+
+        <CourseTitleEditor
+          title={title}
+          canEdit={canEditCourseMetadata}
+          disabled={isUpdatingCourse}
+          isEditing={isEditingTitle}
+          onCancel={handleCancelTitleEdit}
+          onChange={(nextTitle) =>
+            setValue("title", nextTitle, { shouldDirty: true, shouldValidate: true })
+          }
+          onEdit={() => setIsEditingTitle(true)}
+          onSave={handleSaveCourseTitle}
+          placeholder={t("modernCourseView.overview.titlePlaceholder")}
+        />
+
+        <CourseHeroMeta />
+
+        <div className="mt-mds-8 flex flex-wrap items-center gap-mds-12">
+          <CourseOverviewActions
+            isTogglingLearningMode={isTogglingLearningMode}
+            onToggleLearningMode={handleToggleLearningMode}
+            onContinueLearning={handleContinueLearning}
+            onEnrollmentCompleted={handleEnrollmentCompleted}
+          />
+
+          {isAdminExperience && (
+            <Button
+              variant="outline-inverse"
+              size="lg"
+              data-testid={COURSE_OVERVIEW_HANDLES.SETTINGS_BUTTON}
+              onClick={() => setShowSettingsDrawer(true)}
+              className="flex max-w-full items-center gap-2 px-mds-16 sm:px-[var(--mds-space-32)]"
+            >
+              <Settings aria-hidden className="size-4 shrink-0" />
+              <span
+                data-testid={COURSE_OVERVIEW_HANDLES.SETTINGS_BUTTON_LABEL}
+                className="min-w-0 truncate"
               >
-                <Settings className="size-4" />
-
-                <span
-                  data-testid={COURSE_OVERVIEW_HANDLES.SETTINGS_BUTTON_LABEL}
-                  className="hidden sm:inline"
-                >
-                  {t("modernCourseView.overview.courseSettings")}
-                </span>
-              </Button>
-
-              {canEditCourseMetadata && (
-                <Button
-                  variant="outline-inverse"
-                  onClick={openMediaModal}
-                  data-testid={COURSE_OVERVIEW_HANDLES.EDIT_MEDIA_BUTTON}
-                  className="flex size-10 shrink-0 items-center gap-2 p-0 transition sm:w-auto sm:px-4"
-                >
-                  <Upload className="size-4" />
-
-                  <span
-                    data-testid={COURSE_OVERVIEW_HANDLES.EDIT_MEDIA_BUTTON_LABEL}
-                    className="hidden sm:inline"
-                  >
-                    {t("modernCourseView.overview.editMedia")}
-                  </span>
-                </Button>
-              )}
-            </div>
-
-            <CourseLanguageSelector
-              courseLanguage={language}
-              course={{
-                id: course.id,
-                baseLanguage: course.baseLanguage,
-                availableLocales: course.availableLocales,
-              }}
-              isAIConfigured={isAIConfigured?.enabled ?? false}
-              canAddLanguage={!isSharedCourse}
-              hasMissingTranslations={hasMissingTranslations}
-              onChange={onLanguageChange}
-              setOpenGenerateTranslationModal={setOpenGenerateTranslationModal}
-              className="min-w-0 shrink-0 gap-1 sm:gap-2"
-              compactOnMobile
-              selectTriggerClassName="w-12 min-w-12 px-1.5 min-[360px]:w-14 min-[360px]:min-w-14 min-[360px]:px-2 sm:w-auto sm:min-w-[200px] sm:px-3"
-              tooltipIconClassName="hidden text-white min-[360px]:block"
-            />
-          </div>
-        )}
-
-        <div
-          className={cn(
-            "relative z-10 flex flex-col justify-end px-4 pb-6 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8",
-            isAdminExperience ? "pt-28 sm:pt-24 lg:pt-8" : "pt-6",
+                {t("modernCourseView.overview.courseSettings")}
+              </span>
+            </Button>
           )}
-        >
-          <div
-            data-testid={COURSE_OVERVIEW_HANDLES.HERO_CONTENT}
-            className="min-w-0 max-w-full lg:max-w-[62%]"
-          >
-            <CourseCategoryEditor
-              categoryId={categoryId}
-              categoryTitle={selectedCategoryTitle}
-              categories={categories}
-              canEdit={canEditCourseMetadata}
-              canManageCategories={canManageCategories}
-              disabled={isUpdatingCourse}
-              durationSeconds={course.estimatedDurationSeconds}
-              chapterDurationsSeconds={course.chapters.map(
-                (chapter) => chapter.estimatedDurationSeconds,
-              )}
-              isEditing={isEditingCategory}
-              onChange={handleCategoryChange}
-              onClose={() => setIsEditingCategory(false)}
-              onEdit={() => setIsEditingCategory(true)}
-            />
-
-            <CourseTitleEditor
-              title={title}
-              canEdit={canEditCourseMetadata}
-              disabled={isUpdatingCourse}
-              isEditing={isEditingTitle}
-              onCancel={handleCancelTitleEdit}
-              onChange={(nextTitle) =>
-                setValue("title", nextTitle, { shouldDirty: true, shouldValidate: true })
-              }
-              onEdit={() => setIsEditingTitle(true)}
-              onSave={handleSaveCourseTitle}
-              placeholder={t("modernCourseView.overview.titlePlaceholder")}
-            />
-
-            <CourseOverviewActions
-              isTogglingLearningMode={isTogglingLearningMode}
-              onToggleLearningMode={handleToggleLearningMode}
-              onContinueLearning={handleContinueLearning}
-              onEnrollmentCompleted={handleEnrollmentCompleted}
-            />
-          </div>
         </div>
-      </CourseHeroImage>
+      </div>
+
+      <div className="relative min-w-0">
+        <CourseHeroCover
+          alt={course.title}
+          imageUrl={heroImageUrl}
+          imagePosition={course.thumbnailPositionY}
+        >
+          {canEditCourseMetadata && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={openMediaModal}
+              data-testid={COURSE_OVERVIEW_HANDLES.EDIT_MEDIA_BUTTON}
+              className="absolute right-mds-12 top-mds-12 z-10 flex items-center gap-2"
+            >
+              <Upload aria-hidden className="size-4 shrink-0" />
+              <span data-testid={COURSE_OVERVIEW_HANDLES.EDIT_MEDIA_BUTTON_LABEL}>
+                {t("modernCourseView.overview.editMedia")}
+              </span>
+            </Button>
+          )}
+        </CourseHeroCover>
+
+        {showHeroProgress && (
+          <CourseHeroProgress
+            completedLessonCount={completedLessonCount}
+            lessonCount={lessonCount}
+            className="mt-mds-16 md:absolute md:-left-mds-24 md:bottom-mds-24 md:mt-0"
+          />
+        )}
+      </div>
 
       {isMediaModalOpen && (
         <CourseMediaModal

@@ -25,7 +25,8 @@ describe("CertificateStatCard", () => {
     const card = screen.getByRole("button", { name: /certificate disabled/i });
 
     expect(card).toBeEnabled();
-    expect(card).toHaveClass("opacity-50");
+    expect(card).toHaveClass("[&>*]:opacity-50");
+    expect(card).not.toHaveClass("opacity-50");
 
     await user.click(card);
 
@@ -43,11 +44,11 @@ describe("CertificateStatCard", () => {
   });
 
   it.each([
-    ["en", "Issued", "Expires"],
-    ["pl", "Wydano", "Wygasa"],
+    ["en", "Issued", "Expires", "Show certificate"],
+    ["pl", "Wydano", "Wygasa", "Pokaż certyfikat"],
   ])(
     "labels both certificate dates in %s and opens the existing preview",
-    async (language, dateLabel, expiryLabel) => {
+    async (language, dateLabel, expiryLabel, showCertificateLabel) => {
       await i18next.changeLanguage(language);
       const onOpen = vi.fn();
       renderWith().render(
@@ -69,7 +70,12 @@ describe("CertificateStatCard", () => {
         "19.10.2026",
         "19.10.2027",
       ]);
-      await userEvent.setup().click(screen.getByRole("button"));
+      // The row is not a button: only the link under the label opens the certificate.
+      const showCertificate = screen.getByRole("button");
+      expect(showCertificate).toHaveTextContent(showCertificateLabel);
+      // The label stays on the first date's line instead of centring between the two dates.
+      expect(showCertificate.closest(".items-start")).not.toBeNull();
+      await userEvent.setup().click(showCertificate);
       expect(onOpen).toHaveBeenCalledOnce();
     },
   );

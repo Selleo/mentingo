@@ -28,6 +28,7 @@ import { CreateLanguageDialog } from "./CreateNewLanguageModal";
 import { DeleteLanguageDialog } from "./DeleteLanguageDialog";
 
 import type { SupportedLanguages } from "@repo/shared";
+import type { FieldSize } from "~/components/ui/input";
 
 export const courseLanguages = languageOptions;
 
@@ -46,7 +47,13 @@ type LanguageSelectorProps = {
   className?: string;
   compactOnMobile?: boolean;
   selectTriggerClassName?: string;
+  /** Id of the select trigger, so a visible label can point at it. */
+  selectTriggerId?: string;
+  /** Field size of the language select; `sm` matches the 40px icon buttons beside it. */
+  size?: FieldSize;
   tooltipIconClassName?: string;
+  /** Side of the select the info icon with the editing constraints sits on. */
+  infoIconPosition?: "start" | "end";
 };
 
 export const CourseLanguageSelector = ({
@@ -60,7 +67,10 @@ export const CourseLanguageSelector = ({
   className,
   compactOnMobile,
   selectTriggerClassName,
+  selectTriggerId,
+  size = "default",
   tooltipIconClassName,
+  infoIconPosition = "start",
 }: LanguageSelectorProps) => {
   const { t } = useTranslation();
 
@@ -102,32 +112,36 @@ export const CourseLanguageSelector = ({
     }
   };
 
+  const infoTooltip = (
+    <TooltipProvider delayDuration={0}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span>
+            <Icon
+              name="Info"
+              className={cn("h-auto w-6 cursor-default text-neutral-800", tooltipIconClassName)}
+            />
+          </span>
+        </TooltipTrigger>
+        <TooltipContent
+          side="top"
+          align="center"
+          className="max-w-xs whitespace-pre-line break-words rounded border-neutral-200 bg-white px-2 py-1 text-sm shadow-md"
+        >
+          <span className="text-neutral-950">
+            {t("adminCourseView.createLanguage.editConstraints", {
+              baseLanguage: t(baseLanguageTranslationKey ?? ""),
+            })}
+          </span>
+          <TooltipArrow className="fill-white" />
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+
   return (
     <div className={cn("flex items-center gap-2", className)}>
-      <TooltipProvider delayDuration={0}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span>
-              <Icon
-                name="Info"
-                className={cn("h-auto w-6 cursor-default text-neutral-800", tooltipIconClassName)}
-              />
-            </span>
-          </TooltipTrigger>
-          <TooltipContent
-            side="top"
-            align="center"
-            className="max-w-xs whitespace-pre-line break-words rounded border-neutral-200 bg-white px-2 py-1 text-sm shadow-md"
-          >
-            <span className="text-neutral-950">
-              {t("adminCourseView.createLanguage.editConstraints", {
-                baseLanguage: t(baseLanguageTranslationKey ?? ""),
-              })}
-            </span>
-            <TooltipArrow className="fill-white" />
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+      {infoIconPosition === "start" && infoTooltip}
 
       {hasMissingTranslations && isAIConfigured && (
         <Button
@@ -145,7 +159,9 @@ export const CourseLanguageSelector = ({
 
       <Select value={courseLanguage} onValueChange={handleLanguageChange}>
         <SelectTrigger
+          id={selectTriggerId}
           data-testid={EDIT_COURSE_PAGE_HANDLES.LANGUAGE_SELECT}
+          size={size}
           className={cn("min-w-[200px]", selectTriggerClassName)}
           aria-label={
             compactOnMobile && selectedLanguage ? t(selectedLanguage.translationKey) : undefined
@@ -217,6 +233,8 @@ export const CourseLanguageSelector = ({
           )}
         </SelectContent>
       </Select>
+
+      {infoIconPosition === "end" && infoTooltip}
 
       {course?.baseLanguage !== courseLanguage && (
         <Button

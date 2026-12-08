@@ -1,7 +1,6 @@
 import { useState } from "react";
 
-import { TabNavItem, tabNavClassName } from "~/components/ui/tab-nav";
-import { cn } from "~/lib/utils";
+import { TabNav, TabNavItem } from "~/components/ui/tab-nav";
 
 import { ComponentExample } from "../components/ComponentExample";
 import { GroupHeader } from "../components/SectionHeader";
@@ -18,7 +17,7 @@ const TabNavExample = ({ label, options, defaultValue }: TabNavExampleProps) => 
   const [selected, setSelected] = useState(defaultValue);
 
   return (
-    <nav aria-label={label} className={cn(tabNavClassName, "w-full")}>
+    <TabNav role="navigation" aria-label={label} className="w-full">
       {options.map((option) => (
         <TabNavItem
           key={option.value}
@@ -28,7 +27,7 @@ const TabNavExample = ({ label, options, defaultValue }: TabNavExampleProps) => 
           {option.label}
         </TabNavItem>
       ))}
-    </nav>
+    </TabNav>
   );
 };
 
@@ -50,14 +49,12 @@ export const TabNavSection = () => (
   <section className="flex flex-col gap-y-mds-24">
     <GroupHeader
       heading="Warianty"
-      description="Etykiety All Round Gothic 600 wielkimi literami, 14 px z odstępem 24 px między zakładkami (od 1536 px: 16 px i 32 px, token --mds-text-tab-size), odstęp liter 0.1em, nad linią --mds-color-border. Wybrana zakładka ma kolor --mds-color-text i podkreślenie 2 px w kolorze Primary 700 organizacji; pozostałe mają --mds-color-text-muted i ciemnieją po najechaniu. Grubość tekstu się nie zmienia, więc rząd nie przeskakuje. Gdy zakładki się nie mieszczą, rząd przewija się w poziomie."
+      description="Etykiety All Round Gothic 600 wielkimi literami, 14 px z odstępem 24 px między zakładkami (od 1536 px: 16 px i 32 px, token --mds-text-tab-size), odstęp liter 0.1em, nad linią --mds-color-border. Wybrana zakładka ma kolor --mds-color-text i podkreślenie 2 px w kolorze Primary 700 organizacji; pozostałe mają --mds-color-text-muted i ciemnieją po najechaniu. Grubość tekstu się nie zmienia, więc rząd nie przeskakuje. Na telefonach odstęp między zakładkami to 16 px. Gdy zakładki się nie mieszczą, rząd przewija się w poziomie bez paska przewijania, a ucięta krawędź zanika; kliknięta zakładka przewija się w całości do widoku."
     />
     <ul className="grid grid-cols-1 gap-mds-16">
       <ComponentExample
         label="Zakładki kursu"
-        code={
-          "<div className={tabNavClassName}>\n  <TabNavItem isActive={isActive} onClick={…}>…</TabNavItem>\n</div>"
-        }
+        code={"<TabNav>\n  <TabNavItem isActive={isActive} onClick={…}>…</TabNavItem>\n</TabNav>"}
         description='Np. spis treści, statystyki i dyskusja na stronie kursu (CourseOverviewTabs). Wybrana zakładka ma aria-current="page" i data-state="active".'
         previewClassName="justify-start"
       >

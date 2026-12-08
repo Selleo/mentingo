@@ -1,14 +1,8 @@
-import { useLocation, useNavigate, useSearchParams } from "@remix-run/react";
-import {
-  COURSE_DISCUSSION_URL_PARAMS,
-  COURSE_ORIGIN_TYPES,
-  PERMISSIONS,
-  type SupportedLanguages,
-} from "@repo/shared";
+import { useLocation, useSearchParams } from "@remix-run/react";
+import { COURSE_DISCUSSION_URL_PARAMS, PERMISSIONS, type SupportedLanguages } from "@repo/shared";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 import { useCurrentUser } from "~/api/queries";
-import { useMissingTranslations } from "~/api/queries/admin/useHasMissingTranslations";
 import { useGlobalSettings } from "~/api/queries/useGlobalSettings";
 import { canManageCourseByAuthor, hasPermission } from "~/common/permissions/permission.utils";
 import { cn } from "~/lib/utils";
@@ -36,16 +30,10 @@ type TableOfContentProps = {
 };
 
 export function TableOfContent({ idOrSlug, language }: TableOfContentProps) {
-  const navigate = useNavigate();
   const { course, isAdminExperience, isCourseStudentModeActive, isPreviewMode } =
     useCourseAccessProvider();
   const { data: currentUser } = useCurrentUser();
   const { data: globalSettings } = useGlobalSettings();
-  const { data: missingTranslationsResponse } = useMissingTranslations(
-    course.id,
-    language,
-    isAdminExperience,
-  );
 
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -96,12 +84,6 @@ export function TableOfContent({ idOrSlug, language }: TableOfContentProps) {
     !isCourseStudentModeActive &&
     ((canManageCourse && hasPermission(permissions, PERMISSIONS.COURSE_STATISTICS)) ||
       hasPermission(permissions, PERMISSIONS.MANAGED_GROUP_RESULTS_READ));
-  const hasMissingTranslations = missingTranslationsResponse?.data.hasMissingTranslations ?? false;
-  const canEditContent = isAdminExperience && course.originType !== COURSE_ORIGIN_TYPES.EXPORTED;
-
-  const navigateToCourseEditor = () => {
-    navigate(`/admin/beta-courses/${course.id}`);
-  };
 
   useEffect(() => {
     if (!isDiscussionLinked) return;
@@ -148,12 +130,9 @@ export function TableOfContent({ idOrSlug, language }: TableOfContentProps) {
     <div data-section="toc" className="flex min-w-0 flex-col gap-y-mds-16">
       <CourseOverviewTabs
         activeTab={activeTab}
-        canEditContent={canEditContent}
         canShowChat={canShowChat}
         canShowStatistics={canShowStatistics}
         canShowStudents={canShowStudents}
-        hasMissingTranslations={hasMissingTranslations}
-        onEditContent={navigateToCourseEditor}
         onTabChange={setActiveTab}
       />
 

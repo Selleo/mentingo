@@ -1,6 +1,7 @@
+import { useHorizontalScrollFade } from "~/hooks/useHorizontalScrollFade";
 import { cn } from "~/lib/utils";
 
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithoutRef, MouseEvent } from "react";
 
 // Mentingo design system tab navigation: a row of uppercase All Round Gothic labels over a thin
 // grey line, e.g. switching a course page between its contents, statistics and discussion. The
@@ -8,10 +9,28 @@ import type { ComponentPropsWithoutRef } from "react";
 // up they are 16px with wider spacing. The selected tab has the
 // main text colour and an underline in the tenant's primary colour that sits on the grey line;
 // the others are muted and darken on hover. Labels keep the same weight in every state, so the row
-// does not shift.
+// does not shift. On phones the tabs sit closer together; when they still do not fit, the row
+// scrolls sideways without a scrollbar and fades out at the cut edge to show there is more.
 
 export const tabNavClassName =
-  "flex items-end gap-mds-24 overflow-x-auto border-b border-mds-border min-[96rem]:gap-mds-32";
+  "flex items-end gap-mds-16 overflow-x-auto border-b border-mds-border [scrollbar-width:none] md:gap-mds-24 min-[96rem]:gap-mds-32 [&::-webkit-scrollbar]:hidden";
+
+/**
+ * Row of `TabNavItem`s. Fades the edge where tabs are cut off on narrow screens and keeps the
+ * selected tab in view.
+ */
+export const TabNav = ({ className, style, ...props }: ComponentPropsWithoutRef<"div">) => {
+  const { ref, fadeStyle } = useHorizontalScrollFade<HTMLDivElement>('[aria-current="page"]');
+
+  return (
+    <div
+      ref={ref}
+      className={cn(tabNavClassName, className)}
+      style={{ ...style, ...fadeStyle }}
+      {...props}
+    />
+  );
+};
 
 export const getTabNavItemClassName = (isActive: boolean) =>
   cn(
@@ -27,12 +46,21 @@ type TabNavItemProps = Omit<ComponentPropsWithoutRef<"button">, "type"> & {
 };
 
 /** One tab of a `tabNavClassName` row. Marks the selected tab with `aria-current` and `data-state`. */
-export const TabNavItem = ({ isActive, className, ...props }: TabNavItemProps) => (
-  <button
-    type="button"
-    aria-current={isActive ? "page" : undefined}
-    data-state={isActive ? "active" : "inactive"}
-    className={cn(getTabNavItemClassName(isActive), className)}
-    {...props}
-  />
-);
+export const TabNavItem = ({ isActive, className, onClick, ...props }: TabNavItemProps) => {
+  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+    // Bring a tab that is half cut off on a narrow screen fully into view.
+    event.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+    onClick?.(event);
+  };
+
+  return (
+    <button
+      type="button"
+      aria-current={isActive ? "page" : undefined}
+      data-state={isActive ? "active" : "inactive"}
+      className={cn(getTabNavItemClassName(isActive), className)}
+      onClick={handleClick}
+      {...props}
+    />
+  );
+};

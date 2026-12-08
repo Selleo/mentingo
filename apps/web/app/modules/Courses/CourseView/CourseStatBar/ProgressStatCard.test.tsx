@@ -7,11 +7,11 @@ import { renderWith } from "~/utils/testUtils";
 import ProgressStatCard from "./ProgressStatCard";
 
 describe("ProgressStatCard", () => {
-  it("renders remaining time and chapter progress for learner experience", () => {
+  it("renders remaining time and lesson progress for learner experience", () => {
     renderWith().render(
       <ProgressStatCard
-        completedChapterCount={1}
-        courseChapterCount={3}
+        completedLessonCount={1}
+        lessonCount={3}
         isDraftCourse={false}
         isAdminExperience={false}
         onEnterLearningMode={vi.fn()}
@@ -21,7 +21,7 @@ describe("ProgressStatCard", () => {
 
     expect(screen.getByText("Your progress")).toBeInTheDocument();
     expect(screen.getByText("About 1 h 30 min left.")).toBeInTheDocument();
-    expect(screen.getByRole("progressbar", { name: "1 / 3 chapters" })).toHaveAttribute(
+    expect(screen.getByRole("progressbar", { name: "1 of 3 lessons" })).toHaveAttribute(
       "aria-valuenow",
       "33",
     );
@@ -31,8 +31,8 @@ describe("ProgressStatCard", () => {
   it("shows a finished message instead of zero remaining time for a completed course", () => {
     renderWith().render(
       <ProgressStatCard
-        completedChapterCount={3}
-        courseChapterCount={3}
+        completedLessonCount={3}
+        lessonCount={3}
         isDraftCourse={false}
         isAdminExperience={false}
         onEnterLearningMode={vi.fn()}
@@ -51,8 +51,8 @@ describe("ProgressStatCard", () => {
 
     renderWith().render(
       <ProgressStatCard
-        completedChapterCount={1}
-        courseChapterCount={3}
+        completedLessonCount={1}
+        lessonCount={3}
         isDraftCourse={false}
         isAdminExperience
         onEnterLearningMode={onEnterLearningMode}
@@ -74,8 +74,8 @@ describe("ProgressStatCard", () => {
 
     renderWith().render(
       <ProgressStatCard
-        completedChapterCount={1}
-        courseChapterCount={3}
+        completedLessonCount={1}
+        lessonCount={3}
         isDraftCourse
         isAdminExperience
         onEnterLearningMode={onEnterLearningMode}
@@ -91,8 +91,8 @@ describe("ProgressStatCard", () => {
   it("hides the remaining time when the course has no time estimate", () => {
     renderWith().render(
       <ProgressStatCard
-        completedChapterCount={1}
-        courseChapterCount={2}
+        completedLessonCount={1}
+        lessonCount={2}
         isDraftCourse={false}
         isAdminExperience={false}
         onEnterLearningMode={vi.fn()}

@@ -36,7 +36,12 @@ export default function CertificateStatCard({
   onOpen,
 }: CertificateStatCardProps) {
   const { t } = useTranslation();
-  const isInteractive = isAdminExperience || isCertificateAvailable;
+  // Admins open the settings by clicking the row; learners open their issued certificate from the
+  // "Show certificate" link under the label.
+  const showCertificateAction =
+    !isAdminExperience && isCertificateAvailable && onOpen
+      ? { label: t("modernCourseView.stats.showCertificate"), onClick: onOpen }
+      : undefined;
 
   const value =
     isCertificateAvailable && completionDate ? (
@@ -65,7 +70,8 @@ export default function CertificateStatCard({
       Icon={CertificateIcon}
       label={t("modernCourseView.stats.certificate")}
       value={value}
-      onClick={isInteractive ? onOpen : undefined}
+      onClick={isAdminExperience ? onOpen : undefined}
+      action={showCertificateAction}
       isMuted={isAdminExperience && !hasCertificate}
     />
   );

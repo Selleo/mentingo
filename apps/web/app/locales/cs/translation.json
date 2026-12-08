@@ -6923,6 +6923,10 @@
       "enabled": "Zapnuto",
       "disabled": "Vypnuto"
     },
+    "editMode": {
+      "title": "Režim úprav",
+      "hint": "Kliknutím na prvek ho změníte"
+    },
     "learningMode": {
       "title": "Tento kurz absolvujete ve výukovém režimu",
       "description": "Váš pokrok je sledován. Dokončené lekce se započítávají do vašeho pokroku a statistik kurzu.",
@@ -6935,7 +6939,10 @@
       "manageCategories": "Spravovat kategorie",
       "settingsDescription": "Spravujte nastavení tohoto kurzu.",
       "titlePlaceholder": "Zadejte název kurzu...",
-      "editMedia": "Upravit média",
+      "editMedia": "Změnit obálku",
+      "lessonsProgress_one": "{{completed}} z {{total}} lekce",
+      "lessonsProgress_few": "{{completed}} z {{total}} lekcí",
+      "lessonsProgress_other": "{{completed}} z {{total}} lekcí",
       "continueLearning": "Pokračovat ve studiu",
       "descriptionPlaceholder": "Zadejte popis kurzu...",
       "whatYouWillMaster": "Co se naučíte",
@@ -6971,6 +6978,7 @@
       "save": "Nahrát média"
     },
     "stats": {
+      "showCertificate": "Zobrazit certifikát",
       "yourProgress": "Váš pokrok",
       "remaining": "zbývá",
       "remainingApprox": "Zbývá přibližně {{time}}.",
@@ -7067,6 +7075,7 @@
     },
     "settingsCard": {
       "title": "Nastavení kurzu",
+      "language": "Jazyk",
       "category": "Kategorie",
       "certificate": "Certifikát",
       "certificateDescription": "Po dokončení všech lekcí",

@@ -70,6 +70,21 @@ vi.mock("./useCourseDeadlineSettings", () => ({
   useCourseDeadlineSettings: () => mocks.deadlineSettings,
 }));
 
+vi.mock("../CourseOverview/CourseLanguagePanel", () => ({
+  CourseLanguagePanel: ({ selectId }: { selectId?: string }) => (
+    <button type="button" id={selectId}>
+      English
+    </button>
+  ),
+}));
+
+const cardProps = {
+  idOrSlug: "course-1",
+  language: "en" as const,
+  onLanguageChange: vi.fn(),
+  setOpenGenerateTranslationModal: vi.fn(),
+};
+
 vi.mock("./CertificateModal", () => ({
   default: () => <div>Certificate configuration</div>,
 }));
@@ -85,7 +100,9 @@ describe("CourseSettingsCard", () => {
   });
 
   it("shows the category and certificate to an editor", () => {
-    renderWith().render(<CourseSettingsCard idOrSlug="course-1" language="en" />);
+    renderWith().render(<CourseSettingsCard {...cardProps} />);
+
+    expect(screen.getByLabelText("Language")).toHaveTextContent("English");
 
     expect(screen.getByTestId(COURSE_SETTINGS_HANDLES.SETTINGS_CARD)).toBeInTheDocument();
     expect(
@@ -97,7 +114,7 @@ describe("CourseSettingsCard", () => {
   });
 
   it("reveals the other course setting switches under More settings", async () => {
-    renderWith().render(<CourseSettingsCard idOrSlug="course-1" language="en" />);
+    renderWith().render(<CourseSettingsCard {...cardProps} />);
 
     const moreToggle = screen.getByTestId(COURSE_SETTINGS_HANDLES.SETTINGS_CARD_MORE_TOGGLE);
 
@@ -118,7 +135,7 @@ describe("CourseSettingsCard", () => {
   it("is hidden in the learner experience", () => {
     mocks.courseState.isAdminExperience = false;
 
-    renderWith().render(<CourseSettingsCard idOrSlug="course-1" language="en" />);
+    renderWith().render(<CourseSettingsCard {...cardProps} />);
 
     expect(screen.queryByTestId(COURSE_SETTINGS_HANDLES.SETTINGS_CARD)).not.toBeInTheDocument();
   });
@@ -126,13 +143,13 @@ describe("CourseSettingsCard", () => {
   it("is hidden on a shared course", () => {
     mocks.courseState.originType = "exported";
 
-    renderWith().render(<CourseSettingsCard idOrSlug="course-1" language="en" />);
+    renderWith().render(<CourseSettingsCard {...cardProps} />);
 
     expect(screen.queryByTestId(COURSE_SETTINGS_HANDLES.SETTINGS_CARD)).not.toBeInTheDocument();
   });
 
   it("turns the certificate on", async () => {
-    renderWith().render(<CourseSettingsCard idOrSlug="course-1" language="en" />);
+    renderWith().render(<CourseSettingsCard {...cardProps} />);
 
     await userEvent.click(
       screen.getByTestId(COURSE_SETTINGS_HANDLES.SETTINGS_CARD_CERTIFICATE_SWITCH),
@@ -145,7 +162,7 @@ describe("CourseSettingsCard", () => {
   });
 
   it("opens the certificate configuration", async () => {
-    renderWith().render(<CourseSettingsCard idOrSlug="course-1" language="en" />);
+    renderWith().render(<CourseSettingsCard {...cardProps} />);
 
     await userEvent.click(screen.getByTestId(COURSE_SETTINGS_HANDLES.CERTIFICATE_CONFIGURE_BUTTON));
 
@@ -153,7 +170,7 @@ describe("CourseSettingsCard", () => {
   });
 
   it("shows that the course has no deadline and opens the deadline settings", async () => {
-    renderWith().render(<CourseSettingsCard idOrSlug="course-1" language="en" />);
+    renderWith().render(<CourseSettingsCard {...cardProps} />);
 
     expect(screen.getByText("No deadline")).toBeInTheDocument();
 
@@ -165,7 +182,7 @@ describe("CourseSettingsCard", () => {
   it("hides the deadline from editors who cannot manage group deadlines", () => {
     mocks.deadlineSettings.canManageDeadlines = false;
 
-    renderWith().render(<CourseSettingsCard idOrSlug="course-1" language="en" />);
+    renderWith().render(<CourseSettingsCard {...cardProps} />);
 
     expect(
       screen.queryByTestId(COURSE_SETTINGS_HANDLES.DEADLINE_CONFIGURE_BUTTON),

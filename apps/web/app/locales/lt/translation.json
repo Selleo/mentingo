@@ -6919,6 +6919,10 @@
       "enabled": "Įjungta",
       "disabled": "Išjungta"
     },
+    "editMode": {
+      "title": "Redagavimo režimas",
+      "hint": "Spustelėkite elementą, kad jį pakeistumėte"
+    },
     "learningMode": {
       "title": "Šį kursą mokotės mokymosi režimu",
       "description": "Jūsų mokymosi pažanga stebima. Baigtos pamokos įtraukiamos į asmeninę pažangą ir kurso statistiką.",
@@ -6931,7 +6935,10 @@
       "manageCategories": "Tvarkyti kategorijas",
       "settingsDescription": "Tvarkykite šio kurso nustatymus.",
       "titlePlaceholder": "Įveskite kurso pavadinimą...",
-      "editMedia": "Redaguoti mediją",
+      "editMedia": "Keisti viršelį",
+      "lessonsProgress_one": "{{completed}} iš {{total}} pamokos",
+      "lessonsProgress_few": "{{completed}} iš {{total}} pamokų",
+      "lessonsProgress_other": "{{completed}} iš {{total}} pamokų",
       "continueLearning": "Tęsti mokymąsi",
       "descriptionPlaceholder": "Įveskite kurso aprašymą...",
       "whatYouWillMaster": "Ko išmoksite",
@@ -6967,6 +6974,7 @@
       "save": "Įkelti mediją"
     },
     "stats": {
+      "showCertificate": "Rodyti sertifikatą",
       "yourProgress": "Jūsų pažanga",
       "remaining": "liko",
       "remainingApprox": "Liko apie {{time}}.",
@@ -7063,6 +7071,7 @@
     },
     "settingsCard": {
       "title": "Kurso nustatymai",
+      "language": "Kalba",
       "category": "Kategorija",
       "certificate": "Sertifikatas",
       "certificateDescription": "Užbaigus visas pamokas",

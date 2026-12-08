@@ -47,7 +47,7 @@ describe("CourseTitleEditor", () => {
     const button = screen.getByRole("button", { name: "Course title" });
     const titleContainerClassName = button.parentElement?.className;
 
-    expect(button).toHaveClass("inline-block", "border-2", "p-2");
+    expect(button).toHaveClass("inline-block", "border-2", "px-mds-8", "py-mds-4");
 
     rerender(<CourseTitleEditor {...defaultProps} title="Course title" isEditing />);
 
@@ -56,8 +56,8 @@ describe("CourseTitleEditor", () => {
 
     expect(textarea.parentElement?.parentElement?.tagName).toBe("H1");
     expect(textarea.parentElement?.parentElement?.className).toBe(titleContainerClassName);
-    expect(textarea).toHaveClass("block", "border-2", "p-2");
-    expect(sizeMirror).toHaveClass("invisible", "border-2", "p-2");
+    expect(textarea).toHaveClass("block", "border-2", "px-mds-8", "py-mds-4");
+    expect(sizeMirror).toHaveClass("invisible", "border-2", "px-mds-8", "py-mds-4");
     expect(sizeMirror).toHaveTextContent("Course title");
   });
 });

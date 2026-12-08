@@ -6850,6 +6850,10 @@
       "enabled": "Activado",
       "disabled": "Desactivado"
     },
+    "editMode": {
+      "title": "Modo de edición",
+      "hint": "Haz clic en un elemento para cambiarlo"
+    },
     "learningMode": {
       "title": "Estás realizando este curso en modo aprendizaje",
       "description": "Se está registrando tu progreso. Las lecciones completadas cuentan para tu progreso y las estadísticas del curso.",
@@ -6862,7 +6866,9 @@
       "manageCategories": "Gestionar categorías",
       "settingsDescription": "Gestiona la configuración de este curso.",
       "titlePlaceholder": "Introduce el título del curso...",
-      "editMedia": "Editar contenido multimedia",
+      "editMedia": "Cambiar portada",
+      "lessonsProgress_one": "{{completed}} de {{total}} lección",
+      "lessonsProgress_other": "{{completed}} de {{total}} lecciones",
       "continueLearning": "Continuar aprendiendo",
       "descriptionPlaceholder": "Introduce la descripción del curso...",
       "whatYouWillMaster": "Lo que aprenderás",
@@ -6898,6 +6904,7 @@
       "save": "Subir contenido multimedia"
     },
     "stats": {
+      "showCertificate": "Ver certificado",
       "yourProgress": "Tu progreso",
       "remaining": "restante",
       "courseFinished": "Curso finalizado",
@@ -6990,6 +6997,7 @@
     },
     "settingsCard": {
       "title": "Configuración del curso",
+      "language": "Idioma",
       "category": "Categoría",
       "certificate": "Certificado",
       "certificateDescription": "Al completar todas las lecciones",

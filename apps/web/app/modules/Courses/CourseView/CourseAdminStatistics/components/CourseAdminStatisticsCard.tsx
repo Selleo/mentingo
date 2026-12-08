@@ -34,10 +34,14 @@ export function CourseAdminStatisticsCard({
         isHighlighted ? "bg-primary-100" : "bg-white",
       )}
     >
-      <div className="flex items-center gap-mds-8">
-        <p className="body-base text-mds-text-body">{title}</p>
+      {/* Tight leading so a two-line label reads as one; the info icon sits on its first line. */}
+      <div className="flex items-start gap-mds-8">
+        <p className="body-base leading-snug text-mds-text-body">{title}</p>
         <Tooltip>
-          <TooltipTrigger aria-label={tooltipText}>
+          <TooltipTrigger
+            aria-label={tooltipText}
+            className="flex h-[1.375em] shrink-0 items-center"
+          >
             <Info className="size-4 cursor-pointer text-mds-text-muted" />
           </TooltipTrigger>
           <TooltipContent>

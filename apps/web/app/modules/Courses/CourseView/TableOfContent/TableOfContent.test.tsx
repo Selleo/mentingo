@@ -9,38 +9,22 @@ import { renderWith } from "~/utils/testUtils";
 
 import { TableOfContent } from "./TableOfContent";
 
-const {
-  courseAccessState,
-  globalSettingsState,
-  currentUserState,
-  missingTranslationsState,
-  editCourseTabsState,
-  useMissingTranslationsMock,
-} = vi.hoisted(() => {
-  const missingTranslationsState = { hasMissingTranslations: false };
-
-  return {
-    courseAccessState: {
-      isAdminExperience: true,
-      isCourseStudentModeActive: false,
-      enrolled: false,
-    },
-    globalSettingsState: { courseDiscussionsEnabled: false },
-    currentUserState: {
-      id: "user-1",
-      permissions: ["course.statistics", "course.update_own"],
-    },
-    missingTranslationsState,
-    editCourseTabsState: { values: ["Enrolled"] },
-    useMissingTranslationsMock: vi.fn(() => ({
-      data: {
-        data: {
-          hasMissingTranslations: missingTranslationsState.hasMissingTranslations,
-        },
+const { courseAccessState, globalSettingsState, currentUserState, editCourseTabsState } =
+  vi.hoisted(() => {
+    return {
+      courseAccessState: {
+        isAdminExperience: true,
+        isCourseStudentModeActive: false,
+        enrolled: false,
       },
-    })),
-  };
-});
+      globalSettingsState: { courseDiscussionsEnabled: false },
+      currentUserState: {
+        id: "user-1",
+        permissions: ["course.statistics", "course.update_own"],
+      },
+      editCourseTabsState: { values: ["Enrolled"] },
+    };
+  });
 
 vi.mock("@remix-run/react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@remix-run/react")>()),
@@ -55,10 +39,6 @@ vi.mock("~/api/queries", () => ({
 
 vi.mock("~/api/queries/useGlobalSettings", () => ({
   useGlobalSettings: () => ({ data: globalSettingsState }),
-}));
-
-vi.mock("~/api/queries/admin/useHasMissingTranslations", () => ({
-  useMissingTranslations: useMissingTranslationsMock,
 }));
 
 vi.mock("../../context/CourseAccessProvider", () => ({
@@ -155,9 +135,7 @@ describe("TableOfContent", () => {
     threadsShown.length = 0;
     currentUserState.id = "user-1";
     currentUserState.permissions = ["course.statistics", "course.update_own"];
-    missingTranslationsState.hasMissingTranslations = false;
     editCourseTabsState.values = ["Enrolled"];
-    useMissingTranslationsMock.mockClear();
   });
 
   it("shows enrolled students in the students tab to course editors", async () => {
@@ -296,14 +274,5 @@ describe("TableOfContent", () => {
     renderWith().render(tableOfContent());
 
     expect(screen.queryByRole("button", { name: "Statistics" })).not.toBeInTheDocument();
-  });
-
-  it("uses the existing missing translations query for the selected course language", () => {
-    missingTranslationsState.hasMissingTranslations = true;
-
-    renderWith().render(tableOfContent({ language: "pl" }));
-
-    expect(useMissingTranslationsMock).toHaveBeenCalledWith("course-1", "pl", true);
-    expect(screen.getByRole("button", { name: "Missing translations" })).toBeInTheDocument();
   });
 });

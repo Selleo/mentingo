@@ -135,18 +135,21 @@ describe("CourseOverviewActions", () => {
     );
   });
 
-  it("lets an administrator exit learning mode", async () => {
+  it("lets an administrator in learning mode continue learning instead of exiting", async () => {
     const user = userEvent.setup();
-    const onToggleLearningMode = vi.fn();
-    isAdminExperience = true;
+    const onContinueLearning = vi.fn();
+    canEditCourse = true;
+    isAdminExperience = false;
     isCourseStudentModeActive = true;
 
-    renderActions({ onToggleLearningMode });
+    renderActions({ onContinueLearning });
 
-    await user.click(screen.getByTestId(COURSE_OVERVIEW_HANDLES.STUDENT_MODE_BUTTON));
+    expect(
+      screen.queryByTestId(COURSE_OVERVIEW_HANDLES.STUDENT_MODE_BUTTON),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByTestId(COURSE_OVERVIEW_HANDLES.START_LEARNING_BUTTON));
 
-    expect(screen.getByText("Exit learning mode")).toBeInTheDocument();
-    expect(onToggleLearningMode).toHaveBeenCalledOnce();
+    expect(onContinueLearning).toHaveBeenCalledOnce();
   });
 
   it("disables learning-mode entry for draft courses", async () => {

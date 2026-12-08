@@ -6908,6 +6908,10 @@
       "enabled": "Aktiviert",
       "disabled": "Deaktiviert"
     },
+    "editMode": {
+      "title": "Bearbeitungsmodus",
+      "hint": "Klicke auf ein Element, um es zu ändern"
+    },
     "learningMode": {
       "title": "Du absolvierst diesen Kurs im Lernmodus",
       "description": "Dein Lernfortschritt wird erfasst. Abgeschlossene Lektionen zählen zu deinem Fortschritt und den Kursstatistiken.",
@@ -6920,7 +6924,9 @@
       "manageCategories": "Kategorien verwalten",
       "settingsDescription": "Verwalten Sie die Einstellungen für diesen Kurs.",
       "titlePlaceholder": "Kurstitel eingeben...",
-      "editMedia": "Medien bearbeiten",
+      "editMedia": "Titelbild ändern",
+      "lessonsProgress_one": "{{completed}} von {{total}} Lektion",
+      "lessonsProgress_other": "{{completed}} von {{total}} Lektionen",
       "continueLearning": "Weiterlernen",
       "descriptionPlaceholder": "Kursbeschreibung eingeben...",
       "whatYouWillMaster": "Was du lernen wirst",
@@ -6956,6 +6962,7 @@
       "save": "Medien hochladen"
     },
     "stats": {
+      "showCertificate": "Zertifikat anzeigen",
       "yourProgress": "Dein Fortschritt",
       "remaining": "verbleibend",
       "remainingApprox": "Noch etwa {{time}}.",
@@ -7048,6 +7055,7 @@
     },
     "settingsCard": {
       "title": "Kurseinstellungen",
+      "language": "Sprache",
       "category": "Kategorie",
       "certificate": "Zertifikat",
       "certificateDescription": "Nach Abschluss aller Lektionen",

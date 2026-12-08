@@ -6981,6 +6981,10 @@
       "enabled": "Włączone",
       "disabled": "Wyłączone"
     },
+    "editMode": {
+      "title": "Tryb edycji",
+      "hint": "Kliknij element, żeby go zmienić"
+    },
     "learningMode": {
       "title": "Uczysz się tego kursu w trybie nauki",
       "description": "Śledzimy Twoje postępy. Ukończone lekcje są uwzględniane w Twoim postępie i statystykach kursu.",
@@ -6993,7 +6997,11 @@
       "manageCategories": "Zarządzaj kategoriami",
       "settingsDescription": "Zarządzaj ustawieniami tego kursu.",
       "titlePlaceholder": "Wprowadź tytuł kursu...",
-      "editMedia": "Edytuj multimedia",
+      "editMedia": "Zmień okładkę",
+      "lessonsProgress_one": "{{completed}} z {{total}} lekcji",
+      "lessonsProgress_few": "{{completed}} z {{total}} lekcji",
+      "lessonsProgress_many": "{{completed}} z {{total}} lekcji",
+      "lessonsProgress_other": "{{completed}} z {{total}} lekcji",
       "continueLearning": "Kontynuuj naukę",
       "descriptionPlaceholder": "Wprowadź opis kursu...",
       "whatYouWillMaster": "Czego się nauczysz",
@@ -7029,6 +7037,7 @@
       "save": "Prześlij multimedia"
     },
     "stats": {
+      "showCertificate": "Pokaż certyfikat",
       "yourProgress": "Twój postęp",
       "remaining": "pozostało",
       "remainingApprox": "Zostało ok. {{time}}.",
@@ -7126,6 +7135,7 @@
     },
     "settingsCard": {
       "title": "Ustawienia kursu",
+      "language": "Język",
       "category": "Kategoria",
       "certificate": "Certyfikat",
       "certificateDescription": "Po ukończeniu wszystkich lekcji",
