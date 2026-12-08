@@ -516,6 +516,7 @@
   },
   "dashboardHome": {
     "title": "Ihr Dashboard",
+    "greeting": "Guten Tag, {{name}}",
     "subtitle": "Die wichtigsten Lerninformationen und Aktionen immer griffbereit.",
     "customize": "Dashboard anpassen",
     "edit": {
@@ -1241,8 +1242,10 @@
     "panel": "Panel",
     "menu": "Speisekarte",
     "close": "Schließen",
+    "account": "Konto",
     "profile": "Profil",
     "dashboard": "Armaturenbrett",
+    "dashboardShort": "Start",
     "statistics": "Statistiken",
     "analytics": "Analytik",
     "progress": "Fortschritt",
@@ -1259,13 +1262,17 @@
     "providerInformation": "Information",
     "announcements": "Ankündigungen",
     "notifications": "Benachrichtigungen",
+    "alerts": "Hinweise",
     "promotionCodes": "Aktionscodes",
     "manage": "Verwalten",
+    "oversight": "Aufsicht",
     "skipToContent": "Zum Inhalt springen",
+    "collapseMenu": "Menü einklappen",
     "ariaLabels": {
       "goToAvailableCourses": "Gehen Sie zu den verfügbaren Kursen",
       "collapseSidebar": "Seitenleiste einklappen",
-      "expandSidebar": "Seitenleiste ausklappen"
+      "expandSidebar": "Seitenleiste ausklappen",
+      "tabBar": "Untere Navigation"
     },
     "qa": "Fragen und Antworten",
     "tenants": "Organisationen",
@@ -4599,6 +4606,9 @@
     },
     "modernView": {
       "continueLearning": "Lernen Sie weiter",
+      "completedCourses": "Abgeschlossen",
+      "completedCoursesHint": "Ihre abgeschlossenen Kurse",
+      "downloadCertificates": "Zertifikate herunterladen",
       "topCourses": "Top 5 der beliebtesten Kurse",
       "hero": {
         "start": "Start",
@@ -4624,6 +4634,21 @@
         "addCourseTo": "Kurs zu {{category}} hinzufügen",
         "addCategory": "Kategorie hinzufügen",
         "categoryPlaceholder": "Kategoriename"
+      },
+      "badge": {
+        "assigned": "Zugewiesen",
+        "completed": "Abgeschlossen"
+      },
+      "catalogToolbar": {
+        "completedShortcut": "Abgeschlossen ({{count}})",
+        "editCategories": "Kategorien bearbeiten",
+        "searchPlaceholder": "Im Kurskatalog suchen",
+        "categoriesLabel": "Kategorien",
+        "noResults": "Keine Kurse passen zu „{{query}}“.",
+        "previousCategories": "Vorherige Kategorien",
+        "nextCategories": "Nächste Kategorien",
+        "moreCategories": "+{{count}} weitere",
+        "fewerCategories": "Weniger anzeigen"
       }
     }
   },
@@ -7593,6 +7618,10 @@
       "assessmentAttemptsAcknowledgementRequired": "Lernende haben ein Quiz, das Sie ändern, bereits absolviert. Bestätigen Sie die Auswirkungen auf ihre Ergebnisse und übernehmen Sie dann die Änderungen.",
       "assetHashMismatch": "Ein Bild wurde nach der Vorbereitung geändert. Prüfen Sie die Änderungen erneut.",
       "assetNotReady": "Ein Bild ist noch nicht bereit. Warten Sie einen Moment und versuchen Sie es erneut.",
+      "mediaInProgress": "Die Medien werden noch vorbereitet. Sobald sie bereit sind, können Sie die Änderungen übernehmen.",
+      "mediaRetryRequired": "Für die erneute Erstellung eines Mediums ist Ihre Zustimmung erforderlich. Prüfen Sie das Medium, um fortzufahren.",
+      "mediaFailed": "Ein Medium konnte nicht erstellt werden. Prüfen Sie es, um die Erstellung zu wiederholen oder es wegzulassen, falls es optional ist.",
+      "mediaInvalid": "Die vorbereiteten Medien konnten diesen Änderungen nicht hinzugefügt werden. Aktualisieren Sie die Änderungsübersicht und prüfen Sie das betroffene Medium.",
       "assetTooLarge": "Ein Bild ist zu groß, um es dem Kurs hinzuzufügen.",
       "baselineChanged": "Der Kurs wurde seit Erstellung dieses Entwurfs geändert. Prüfen Sie die aktuelle Version.",
       "blockNotFound": "Der ausgewählte Teil der Lektion existiert nicht mehr.",
@@ -10207,7 +10236,7 @@
   "coursesViewToggle": {
     "label": "Kursansicht",
     "catalogue": "Katalog",
-    "table": "Tabelle"
+    "table": "Kursverwaltung"
   },
   "platformFeatures": {
     "needsSetup": {
@@ -10609,5 +10638,9 @@
       "connectedVia": "Verbunden über {{email}}",
       "saveAndVerify": "Speichern und überprüfen"
     }
+  },
+  "topBar": {
+    "notificationsUnread": "Benachrichtigungen, ungelesen: {{count}}",
+    "helpMenu": "Hilfe"
   }
 }

@@ -20,6 +20,13 @@ import { CourseTransferMaterializerService } from "./services/course-transfer-ma
 import { CourseTransferRelationshipService } from "./services/course-transfer-relationship.service";
 import { CourseTransferSnapshotService } from "./services/course-transfer-snapshot.service";
 import { CourseTransferService } from "./services/course-transfer.service";
+import { CourseTransferAiMentorMaterializerService } from "./services/materializer/course-transfer-ai-mentor-materializer.service";
+import { CourseTransferAssessmentMaterializerService } from "./services/materializer/course-transfer-assessment-materializer.service";
+import { CourseTransferEntityMappingService } from "./services/materializer/course-transfer-entity-mapping.service";
+import { CourseTransferLearningPathMaterializerService } from "./services/materializer/course-transfer-learning-path-materializer.service";
+import { CourseTransferResourceMaterializerService } from "./services/materializer/course-transfer-resource-materializer.service";
+import { CourseTransferScormMaterializerService } from "./services/materializer/course-transfer-scorm-materializer.service";
+import { CourseTransferStructureMaterializerService } from "./services/materializer/course-transfer-structure-materializer.service";
 
 @Module({
   imports: [BunnyStreamModule, CourseDurationModule, FileModule, LocalizationModule, S3Module],
@@ -33,6 +40,13 @@ import { CourseTransferService } from "./services/course-transfer.service";
     CourseTransferDispatcher,
     CourseTransferSnapshotService,
     CourseTransferAssetService,
+    CourseTransferEntityMappingService,
+    CourseTransferStructureMaterializerService,
+    CourseTransferAssessmentMaterializerService,
+    CourseTransferAiMentorMaterializerService,
+    CourseTransferScormMaterializerService,
+    CourseTransferResourceMaterializerService,
+    CourseTransferLearningPathMaterializerService,
     CourseTransferMaterializerService,
     CourseTransferService,
     CourseTransferVideoMetadataHandler,

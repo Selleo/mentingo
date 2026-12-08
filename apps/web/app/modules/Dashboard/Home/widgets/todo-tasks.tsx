@@ -20,6 +20,7 @@ import {
   DASHBOARD_WIDGET_HANDLES,
 } from "../../../../../e2e/data/dashboard/handles";
 import { DashboardWidgetQueryState } from "../components/DashboardWidgetQueryState";
+import { useScrollFade } from "../components/useScrollFade";
 import {
   DashboardWidgetCard,
   DashboardWidgetContent,
@@ -71,28 +72,30 @@ function SortableTask({ task, compact, onToggle, onSave, onDelete }: SortableTas
       onPointerDown={(event) => event.stopPropagation()}
       onKeyDown={(event) => event.stopPropagation()}
       className={cn(
-        "group flex items-start gap-2 rounded-lg border border-neutral-100",
-        compact ? "px-2 py-1" : "px-2.5 py-2",
+        "group flex items-start gap-2 rounded-mds-card border border-neutral-100",
+        compact ? "px-2 py-0.5" : "px-2.5 py-1.5",
       )}
     >
-      <button
-        type="button"
-        onClick={onToggle}
-        data-testid={DASHBOARD_TODO_HANDLES.TASK_TOGGLE}
-        className={cn(
-          "flex size-5 shrink-0 items-center justify-center rounded border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2",
-          task.completed
-            ? "border-primary-700 bg-primary-700 text-white"
-            : "border-neutral-300 text-transparent hover:border-primary-500",
-        )}
-        aria-label={t("dashboardHome.widgets.todoTasks.toggle", { title: task.title })}
-      >
-        <Check className="size-3" aria-hidden="true" />
-      </button>
+      <span className="flex h-7 shrink-0 items-center">
+        <button
+          type="button"
+          onClick={onToggle}
+          data-testid={DASHBOARD_TODO_HANDLES.TASK_TOGGLE}
+          className={cn(
+            "flex size-5 shrink-0 items-center justify-center rounded border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2",
+            task.completed
+              ? "border-primary-700 bg-primary-700 text-white"
+              : "border-neutral-300 text-transparent hover:border-primary-500",
+          )}
+          aria-label={t("dashboardHome.widgets.todoTasks.toggle", { title: task.title })}
+        >
+          <Check className="size-3" aria-hidden="true" />
+        </button>
+      </span>
 
       <button
         type="button"
-        className="mt-0.5 cursor-grab touch-none text-neutral-400 hover:text-neutral-700 active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2"
+        className="flex h-7 shrink-0 items-center cursor-grab touch-none text-neutral-500 hover:text-neutral-700 active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2"
         {...attributes}
         {...listeners}
         data-testid={DASHBOARD_TODO_HANDLES.TASK_REORDER}
@@ -115,14 +118,14 @@ function SortableTask({ task, compact, onToggle, onSave, onDelete }: SortableTas
               setIsEditingTitle(false);
             }
           }}
-          className="h-7 min-w-0 flex-1 text-sm"
+          className="-ml-2 h-7 min-w-0 flex-1 rounded-mds-control px-2 py-0 text-sm leading-5"
           maxLength={200}
         />
       ) : (
         <span
           data-testid={DASHBOARD_TODO_HANDLES.TASK_TITLE}
           className={cn(
-            "min-w-0 flex-1 break-words text-sm leading-5",
+            "min-w-0 flex-1 break-words py-1 text-sm leading-5",
             task.completed && "text-neutral-800 line-through",
           )}
         >
@@ -170,6 +173,7 @@ export function WidgetTodoTasks({
   const { mutateAsync: deleteTask } = useDeleteTodoTask();
   const { mutateAsync: reorderTasks } = useReorderTodoTasks();
   const [newTask, setNewTask] = useState("");
+  const listScrollFade = useScrollFade();
   const metadata = DASHBOARD_WIDGET_REGISTRY[TODO_TASKS_WIDGET_ID];
   const isCompact = widgetSize === DASHBOARD_WIDGET_SIZES.TWO_BY_ONE;
   const activeTasks = tasks.filter((task) => !task.completed);
@@ -233,9 +237,16 @@ export function WidgetTodoTasks({
         dataScope={metadata?.dataScope}
       />
       <DashboardWidgetContent
-        className={cn("flex flex-col", isCompact ? "gap-1 p-2" : "gap-3 p-3")}
+        className={cn("flex flex-col", isCompact ? "px-2 pb-2" : "px-3 pb-3")}
       >
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div
+          ref={listScrollFade.ref}
+          className={cn(
+            "min-h-0 flex-1 overflow-y-auto",
+            isCompact ? "pb-1" : "pb-3",
+            listScrollFade.className,
+          )}
+        >
           {isLoading || isError ? (
             <DashboardWidgetQueryState
               isLoading={isLoading}
@@ -277,12 +288,13 @@ export function WidgetTodoTasks({
             onChange={(event) => setNewTask(event.target.value)}
             maxLength={200}
             placeholder={t("dashboardHome.widgets.todoTasks.placeholder")}
-            className={cn("min-w-0", isCompact ? "h-7" : "h-9")}
+            fieldSize="sm"
+            className={cn("min-w-0", isCompact && "h-7")}
           />
           <Button
             type="submit"
             size="icon"
-            className={cn("shrink-0", isCompact ? "size-7" : "size-9")}
+            className={cn("shrink-0", isCompact && "size-7")}
             disabled={!newTask.trim() || isCreating}
             data-testid={DASHBOARD_TODO_HANDLES.ADD_TASK}
             aria-label={t("dashboardHome.widgets.todoTasks.add")}

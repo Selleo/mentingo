@@ -109,7 +109,7 @@ export function StaticMappingInput({
   if (placeholder.type === AUTOMATION_PLACEHOLDER_TYPES.BOOLEAN)
     return (
       <Select value={String(value ?? false)} onValueChange={(next) => onChange(next === "true")}>
-        <SelectTrigger aria-label={placeholder.label}>
+        <SelectTrigger size="sm" aria-label={placeholder.label}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -122,6 +122,7 @@ export function StaticMappingInput({
   return (
     <div className="space-y-1">
       <Input
+        fieldSize="sm"
         aria-label={placeholder.label}
         aria-invalid={invalid}
         value={text}

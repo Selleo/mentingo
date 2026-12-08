@@ -1,7 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
-export function useMobileNavigation(initialState = false, breakpoint = 1440) {
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(initialState);
+import { useNavigationStore } from "./stores/navigationStore";
+
+/** Open state of the menu below the 2xl breakpoint, shared by the top bar toggle and the sidebar. */
+export function useMobileNavigation(breakpoint = 1440) {
+  const isMobileNavOpen = useNavigationStore((state) => state.isMobileNavOpen);
+  const setIsMobileNavOpen = useNavigationStore((state) => state.setIsMobileNavOpen);
 
   useEffect(() => {
     const handleResize = () => {
@@ -14,7 +18,7 @@ export function useMobileNavigation(initialState = false, breakpoint = 1440) {
 
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, [breakpoint]);
+  }, [breakpoint, setIsMobileNavOpen]);
 
   return { isMobileNavOpen, setIsMobileNavOpen };
 }

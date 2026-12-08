@@ -28,7 +28,7 @@ export const ButtonGroup = ({ className, buttons }: ButtonGroupProps) => {
           {...button}
           className={cn({
             "bg-white text-accent-foreground shadow-primary": isActive,
-            "bg-neutral-50 text-neutral-400": !isActive,
+            "bg-neutral-50 text-neutral-500": !isActive,
           })}
         />
       ))}

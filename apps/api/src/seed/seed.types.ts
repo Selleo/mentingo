@@ -38,3 +38,35 @@ export type ForumSeedPost = {
   deletedAt: string | null;
   tenantId: UUIDType;
 };
+
+/** Share of a course's lessons the learner finished: 0 is not started, 1 is completed. */
+export type DashboardSeedProgress = number;
+
+export type DashboardSeedAssignment = {
+  groupKey: string;
+  courseIndex: number;
+  dueInDays: number | null;
+};
+
+export type DashboardSeedPersonalCourse = {
+  courseIndex: number;
+  progress: DashboardSeedProgress;
+  groupKey: string | null;
+  lastOpenedDaysAgo: number;
+};
+
+export type DashboardSeedLiveTraining = {
+  title: string;
+  description: string;
+  dayOffset: number;
+  startHourUtc: number;
+  durationMinutes: number;
+  deliveryType: "online" | "offline";
+  location: string | null;
+};
+
+export type DashboardSeedCourse = {
+  id: UUIDType;
+  lessons: Array<{ id: UUIDType; chapterId: UUIDType }>;
+  chapterLessonCounts: Map<UUIDType, number>;
+};

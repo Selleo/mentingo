@@ -318,7 +318,7 @@ const taskStatusIcon = (status: AuthoringTask["status"]) =>
     .with(AUTHORING_TASK_STATUS.RUNNING, () => (
       <LoaderCircle className="size-3.5 text-primary-700 motion-safe:animate-spin" />
     ))
-    .otherwise(() => <Clock3 className="size-3.5 text-neutral-400" />);
+    .otherwise(() => <Clock3 className="size-3.5 text-neutral-500" />);
 
 /** Running, queued and finished states are already conveyed by the row icon. */
 const SELF_EVIDENT_TASK_STATUSES = new Set<AuthoringTask["status"]>([
@@ -377,7 +377,7 @@ const ROW_DETAIL_CLASS = "ml-[26px]";
 
 const AuthoringSearchQuery = ({ query }: { query: string }) => (
   <li className="flex min-w-0 items-start gap-1.5 text-xs leading-5 text-neutral-500">
-    <Search className="mt-1 size-3 shrink-0 text-neutral-400" aria-hidden="true" />
+    <Search className="mt-1 size-3 shrink-0 text-neutral-500" aria-hidden="true" />
     <span className="min-w-0 break-words">{query}</span>
   </li>
 );
@@ -569,7 +569,7 @@ export const AuthoringToolActivity = ({
   ].filter((value): value is string => Boolean(value));
   const ToolIcon = isWebToolActivity || isExtraction ? Globe : Wrench;
 
-  let icon = <ToolIcon className="size-3.5 text-neutral-400" aria-hidden="true" />;
+  let icon = <ToolIcon className="size-3.5 text-neutral-500" aria-hidden="true" />;
   if (isRunning) {
     icon = (
       <LoaderCircle
@@ -601,14 +601,14 @@ export const AuthoringToolActivity = ({
         >
           {isRunning ? label : label.replace(/(…|\.\.\.)$/, "")}
         </span>
-        {taskLabel && <span className="min-w-0 truncate text-neutral-400">{taskLabel}</span>}
+        {taskLabel && <span className="min-w-0 truncate text-neutral-500">{taskLabel}</span>}
         {!isWebToolActivity && !isExtraction && !isSynthesis && isProblem && (
           <span className="ml-auto shrink-0 text-xs text-neutral-500">
             {t(`courseAuthoring.activityRail.taskStatus.${tool.status}`)}
           </span>
         )}
         {showCounts && counts.length > 0 && (
-          <span className="ml-auto shrink-0 text-xs text-neutral-400">{counts.join(" · ")}</span>
+          <span className="ml-auto shrink-0 text-xs text-neutral-500">{counts.join(" · ")}</span>
         )}
       </div>
       {isSynthesis && tool.display && (
@@ -944,7 +944,7 @@ export const AuthoringActivityRail = ({
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="size-7 shrink-0 rounded-md text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900"
+                className="size-7 shrink-0 rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
                 disabled={busy}
                 onClick={() => requestAction(task.requestId)}
                 aria-label={requestActionLabel}
@@ -958,7 +958,7 @@ export const AuthoringActivityRail = ({
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="size-7 shrink-0 rounded-md text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900"
+                className="size-7 shrink-0 rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
                 disabled={busy}
                 onClick={() => onRetry(task.taskId)}
                 aria-label={t(`courseAuthoring.activityRail.${authoringTaskRetryLabel(task)}`)}
@@ -1173,7 +1173,7 @@ export const AuthoringActivityRail = ({
               type="button"
               variant="ghost"
               size="icon"
-              className="size-7 shrink-0 rounded-md text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900"
+              className="size-7 shrink-0 rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
               disabled={busy}
               onClick={() => requestAction(stopTask.requestId)}
               aria-label={requestActionLabel}

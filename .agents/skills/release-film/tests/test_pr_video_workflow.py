@@ -1,5 +1,9 @@
 """Trust boundaries and event policy for automatic PR video recording."""
 
+import json
+import os
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -41,8 +45,46 @@ class Workflow(unittest.TestCase):
         self.assertIn("gh workflow run release-film.yml", command)
         self.assertIn('-f "expected_head=$HEAD_SHA"', command)
         self.assertIn('-f "requested_by=$REQUESTED_BY"', command)
+        self.assertIn("-f mode=pr", command)
         self.assertIn("-f publish=false", command)
         self.assertNotIn("gh workflow run pr-flow-video.yml", command)
+
+    def test_dispatch_only_retries_an_old_base_that_rejects_mode(self):
+        command = self.workflow["jobs"]["dispatch"]["steps"][0]["run"]
+        head = "a" * 40
+        cases = [
+            ("", 0, 1),
+            ('HTTP 422: Unexpected inputs provided: ["mode"]', 0, 2),
+            ('HTTP 422: Unexpected inputs provided: ["requested_by"]', 1, 1),
+            ("HTTP 403: Forbidden", 1, 1),
+        ]
+        for error, status, count in cases:
+            with self.subTest(error=error), tempfile.TemporaryDirectory() as temp:
+                log = Path(temp) / "calls"
+                gh = Path(temp) / "gh"
+                gh.write_text("""#!/usr/bin/env python3
+import json, os, sys
+args = sys.argv[1:]
+if args[0] == 'api':
+    print('write' if 'collaborators' in args[1] else ('author' if args[-1] == '.user.login' else 'true'))
+else:
+    with open(os.environ['CALLS'], 'a') as calls:
+        print(json.dumps(args), file=calls)
+    if os.environ['ERROR'] and 'mode=pr' in args:
+        print(os.environ['ERROR'], file=sys.stderr)
+        sys.exit(1)
+""")
+                gh.chmod(0o755)
+                env = dict(os.environ, PATH=temp + os.pathsep + os.environ["PATH"], CALLS=str(log),
+                           ERROR=error, HEAD_SHA=head, BASE_REF="staging", REQUESTED_BY="writer",
+                           REPOSITORY="Selleo/mentingo", NUMBER="2375")
+                result = subprocess.run(["bash", "-c", command], env=env, capture_output=True, text=True)
+                self.assertEqual(result.returncode, status, result.stderr)
+                calls = [json.loads(line) for line in log.read_text().splitlines()]
+                self.assertEqual(len(calls), count)
+                self.assertEqual(calls[0][-2:], ["-f", "mode=pr"])
+                if count == 2:
+                    self.assertEqual(calls[1], calls[0][:-2])
 
     def test_recorder_runs_trusted_control_code_and_has_no_write_token(self):
         job = self.workflow["jobs"]["film"]
@@ -99,6 +141,15 @@ class Workflow(unittest.TestCase):
         self.assertIn("needs.film.outputs.record == 'true'", job["if"])
         self.assertFalse(self.workflow["concurrency"]["cancel-in-progress"])
 
+    def test_only_a_successful_explicit_skip_publishes_the_reason(self):
+        job = self.workflow["jobs"]["attach"]
+        self.assertIn("needs.film.result == 'success'", job["if"])
+        self.assertIn("needs.film.outputs.record == 'false'", job["if"])
+        notice = next(step for step in job["steps"] if "SKIP_REASON" in step.get("env", {}))
+        self.assertEqual(notice["if"], "inputs.retry_run_id == '' && needs.film.outputs.record == 'false'")
+        self.assertEqual(notice["env"]["SKIP_REASON"], "${{ needs.film.outputs.skip_reason }}")
+        self.assertNotIn("secrets.", str(notice))
+
     def test_registered_release_entry_point_reuses_the_same_pr_pipeline(self):
         release = yaml.safe_load(
             (ROOT / ".github/workflows/release-film.yml").read_text()
@@ -109,7 +160,7 @@ class Workflow(unittest.TestCase):
         )
         caller = release["jobs"]["pr_video"]
         self.assertEqual(caller["uses"], "./.github/workflows/pr-flow-video.yml")
-        self.assertIn("inputs.pr_number > 0", caller["if"])
+        self.assertEqual(caller["if"], "needs.route.outputs.mode == 'pr'")
         self.assertNotIn("runs-on", caller)
         self.assertIn("refs/heads/staging", self.workflow["jobs"]["film"]["if"])
         self.assertIn("refs/heads/main", self.workflow["jobs"]["film"]["if"])
@@ -117,7 +168,7 @@ class Workflow(unittest.TestCase):
             caller["with"],
             {
                 "pr_number": "${{ format('{0}', inputs.pr_number) }}",
-                "branch_test": "${{ inputs.pr_video_branch_test == true }}",
+                "branch_test": "${{ format('{0}', inputs.pr_video_branch_test) == 'true' }}",
                 "retry_run_id": "${{ inputs.pr_video_retry_run_id }}",
             },
         )
@@ -137,8 +188,8 @@ class Workflow(unittest.TestCase):
             self.assertEqual(
                 events["workflow_dispatch"]["inputs"][field]["type"], "string"
             )
-        self.assertIn("!inputs.pr_number", release["jobs"]["film"]["if"])
-        self.assertIn("!inputs.pr_number", release["jobs"]["publish"]["if"])
+        self.assertEqual(release["jobs"]["film"]["if"], "needs.route.outputs.mode == 'release'")
+        self.assertEqual(release["jobs"]["publish"]["needs"], "film")
         called_events = self.workflow.get("on", self.workflow.get(True))
         self.assertEqual(
             called_events["workflow_call"]["inputs"]["pr_number"]["type"], "string"
@@ -152,8 +203,6 @@ class Workflow(unittest.TestCase):
         )
         self.assertIn("inputs.branch_test == true", self.workflow["jobs"]["film"]["if"])
         self.assertEqual(self.workflow["jobs"]["film"]["environment"], "release-film")
-        self.assertIn("!inputs.pr_video_branch_test", release["jobs"]["film"]["if"])
-        self.assertIn("!inputs.pr_video_branch_test", release["jobs"]["publish"]["if"])
 
     def test_attachment_retry_uses_a_verified_prior_run_without_recording_again(self):
         recorder = self.workflow["jobs"]["film"]

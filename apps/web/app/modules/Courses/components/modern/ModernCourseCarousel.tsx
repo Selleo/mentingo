@@ -8,7 +8,9 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "~/components/ui/carousel";
+import { cn } from "~/lib/utils";
 
+import { COURSE_RAIL_ARROW_CLASS_NAME, COURSE_RAIL_ARROW_ICON_CLASS_NAME } from "./courseRailArrow";
 import ModernCourseCard from "./ModernCourseCard";
 
 import type {
@@ -37,6 +39,10 @@ type ModernCourseCarouselProps = {
   onWatchedSlideVisible?: (index: number) => void;
   rowRef?: Ref<HTMLElement>;
   headerAction?: ReactNode;
+  /** Small caps line above the heading, e.g. a hint about the row with a related action. */
+  eyebrow?: ReactNode;
+  /** DOM id of the row, so the catalogue toolbar can scroll to it. */
+  anchorId?: string;
 };
 
 const ModernCourseCarousel = ({
@@ -50,6 +56,8 @@ const ModernCourseCarousel = ({
   onWatchedSlideVisible,
   rowRef,
   headerAction,
+  eyebrow,
+  anchorId,
 }: ModernCourseCarouselProps) => {
   const [carouselApi, setCarouselApi] = useState<CarouselApi | null>(null);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
@@ -184,21 +192,36 @@ const ModernCourseCarousel = ({
   if (!courses.length && !headerAction) return null;
 
   return (
-    <section ref={rowRef} className="group/row space-y-4 pb-6">
-      <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 px-4 md:px-8">
-        <h2 className="h2 text-2xl leading-snug md:text-[32px] md:leading-relaxed">{title}</h2>
+    <section
+      ref={rowRef}
+      id={anchorId}
+      className="group/row flex scroll-mt-[calc(var(--top-bar-height)+var(--mds-space-24))] flex-col gap-y-mds-12"
+    >
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-1 px-4 md:px-8">
+        <div className="flex flex-col gap-y-0.5">
+          {eyebrow && (
+            <div className="flex flex-wrap items-center gap-x-mds-4 font-mds-display text-mds-button-sm font-semibold uppercase tracking-[0.1em] text-mds-text-muted">
+              {eyebrow}
+            </div>
+          )}
+          {/* All Round Gothic sits above the centre of its line box; trimming the line to the cap
+              height lets items-center line the action up with the letters, not the box. */}
+          <h2 className={cn("h3", headerAction && "[text-box:trim-both_cap_alphabetic]")}>
+            {title}
+          </h2>
+        </div>
         {headerAction}
       </div>
 
       {courses.length > 0 && (
-        <div className="group relative px-4 md:px-8 mt-10" data-course-row data-testid="course-row">
+        <div className="group relative px-4 md:px-8" data-course-row data-testid="course-row">
           <Carousel opts={CAROUSEL_OPTIONS} setApi={setCarouselApi}>
             <CarouselContent className="gap-4" viewportRef={viewportRef}>
               {courses.map((course, index) => (
                 <CarouselItem
                   key={course.id}
                   ref={index === watchSlideIndex ? watchedSlideRef : undefined}
-                  className="w-[320px] md:w-[380px] lg:w-[400px] !basis-auto"
+                  className="w-[320px] md:w-[360px] !basis-auto"
                 >
                   <ModernCourseCard
                     id={course.id}
@@ -209,7 +232,7 @@ const ModernCourseCarousel = ({
                     estimatedDurationMinutes={course.estimatedDurationMinutes}
                     lessonCount={course.lessonCount}
                     progressPercent={progressByCourseId[course.id]}
-                    className="w-[320px] max-w-none md:w-[380px] lg:w-[400px]"
+                    className="w-[320px] max-w-none md:w-[360px]"
                     enrolled={"enrolled" in course ? course.enrolled : false}
                     hasFreeChapters={course.hasFreeChapters}
                     dueDate={
@@ -223,7 +246,9 @@ const ModernCourseCarousel = ({
             {canScrollPrev && (
               <CarouselPrevious
                 iconSize={24}
-                className="left-2 absolute top-1/2 z-[160] border-none flex size-[52px] -translate-y-1/2 items-center justify-center rounded-full bg-black/70 shadow-lg transition-all hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:opacity-0 md:group-hover:opacity-100 bg-white hover:border-none duration-200 group-data-[card-over-arrows]:pointer-events-none group-data-[card-over-arrows]:!opacity-0"
+                icon="arrow"
+                iconClassName={COURSE_RAIL_ARROW_ICON_CLASS_NAME}
+                className={cn(COURSE_RAIL_ARROW_CLASS_NAME, "left-0 z-[160]")}
               />
             )}
             {(canScrollNext || hasNextPage) && (
@@ -232,7 +257,9 @@ const ModernCourseCarousel = ({
                 disabled={isFetchingNextPage ? true : !canScrollNext && !hasNextPage}
                 loading={isFetchingNextPage}
                 onClick={handleNextClick}
-                className="right-2 absolute top-1/2 z-[160] border-none flex size-[52px] -translate-y-1/2 items-center justify-center rounded-full bg-black/70 shadow-lg transition-all hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:opacity-0 md:group-hover:opacity-100 bg-white hover:border-none duration-200 group-data-[card-over-arrows]:pointer-events-none group-data-[card-over-arrows]:!opacity-0"
+                icon="arrow"
+                iconClassName={COURSE_RAIL_ARROW_ICON_CLASS_NAME}
+                className={cn(COURSE_RAIL_ARROW_CLASS_NAME, "right-0 z-[160]")}
               />
             )}
           </Carousel>

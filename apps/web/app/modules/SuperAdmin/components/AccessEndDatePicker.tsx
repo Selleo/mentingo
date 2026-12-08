@@ -35,14 +35,11 @@ export function AccessEndDatePicker({ id, value, onChange }: AccessEndDatePicker
           <Button
             id={id}
             type="button"
-            variant="outline"
+            variant="field"
             data-testid={TENANT_FORM_HANDLES.ACCESS_ENDS_AT_INPUT}
-            className={cn(
-              "h-10 w-full justify-start gap-2 rounded-lg border-neutral-300 bg-white font-normal shadow-none",
-              { "text-neutral-950": selectedDate, "text-neutral-500": !selectedDate },
-            )}
+            className={cn("w-full", { "text-mds-text-placeholder": !selectedDate })}
           >
-            <CalendarDays className="size-4 shrink-0 text-neutral-500" aria-hidden />
+            <CalendarDays className="size-4 shrink-0 text-mds-text-muted" aria-hidden />
             <span className="truncate">
               {selectedDate
                 ? format(selectedDate, "PPP", { locale })

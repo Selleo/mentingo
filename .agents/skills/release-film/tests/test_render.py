@@ -148,8 +148,25 @@ class RenderTest(unittest.TestCase):
         self.assertGreater(self.difference(self.frame(out/'demo.mp4',3.9,'crop=300:200:700:300'),bytes([240])*(300*200)), 25)
         self.assertEqual(probe(out/'demo.mp4')['streams'][0]['width'],1920)
         data['mode']='release'
-        with self.assertRaisesRegex(ValueError,'only for tutorial'):
+        with self.assertRaisesRegex(ValueError,'needs a release tag'):
             load_plan(self.plan(data,'invalid-brand.json'),enforce_duration=False)
+
+    def test_release_intro_is_both_frame_zero_and_the_poster(self):
+        data = copy.deepcopy(self.data)
+        data.update(mode='release', frameTheme='mentingo', releaseTag='v4.38.1')
+        plan = load_plan(self.plan(data, 'release-input.json'), enforce_duration=False)
+        self.assertEqual(plan['segments'][0]['release_tag'], 'v4.38.1')
+        self.assertNotIn('opening', plan['segments'][0])
+        self.assertEqual(plan['segments'][1]['start'], 2)
+        out = self.root/'release-intro'
+        render(plan, out, jobs=1)
+        first = self.frame(out/'demo.mp4', 0, 'scale=160:90')
+        poster = subprocess.check_output([render_demo.FFMPEG, '-v', 'error', '-i', str(out/'poster.jpg'),
+                                          '-frames:v', '1', '-vf', 'scale=160:90', '-pix_fmt', 'gray',
+                                          '-f', 'rawvideo', '-'])
+        self.assertEqual(len(first), len(poster))
+        self.assertLess(self.difference(first, poster), 4)
+        self.assertGreater(self.difference(first, self.frame(out/'demo.mp4', 2.5, 'scale=160:90')), 8)
 
     def test_pr_film_uses_the_mentingo_frame_with_pr_provenance(self):
         data = copy.deepcopy(self.data)

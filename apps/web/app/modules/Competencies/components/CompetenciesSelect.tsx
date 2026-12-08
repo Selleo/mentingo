@@ -15,6 +15,8 @@ import { Label } from "~/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
 import { cn } from "~/lib/utils";
 
+import type { FieldSize } from "~/components/ui/input";
+
 export type CompetenciesSelectOption = { value: string; label: string; description?: string };
 
 export type CompetenciesSelectProps = {
@@ -32,6 +34,8 @@ export type CompetenciesSelectProps = {
   selectedLabel?: string;
   /** Searches on the server instead of filtering the loaded options. */
   onSearchChange?: (search: string) => void;
+  /** "sm" for filter bars, next to a small search field. */
+  size?: FieldSize;
 };
 
 export function CompetenciesSelect({
@@ -47,6 +51,7 @@ export function CompetenciesSelect({
   createAction,
   selectedLabel,
   onSearchChange,
+  size = "default",
 }: CompetenciesSelectProps) {
   const { t } = useTranslation();
   const id = useId();
@@ -85,21 +90,19 @@ export function CompetenciesSelect({
             }}
             id={id}
             type="button"
-            variant="outline"
+            variant="field"
+            size={size}
             role="combobox"
             aria-expanded={open}
             aria-label={hideLabel ? label : undefined}
             disabled={disabled}
             onClick={(event) => event.stopPropagation()}
-            className={cn(
-              "h-[42px] w-full justify-between gap-2 border-neutral-300 bg-white px-3 font-normal text-neutral-950 hover:border-primary-500 hover:text-neutral-950",
-              !triggerLabel && "text-neutral-600",
-            )}
+            className={cn("w-full justify-between", !triggerLabel && "text-mds-text-placeholder")}
           >
             <span className="min-w-0 flex-1 truncate text-left">
               {triggerLabel ?? placeholder ?? label}
             </span>
-            <ChevronDown className="size-4 shrink-0 text-neutral-700" aria-hidden="true" />
+            <ChevronDown className="size-4 shrink-0 opacity-50" aria-hidden="true" />
           </Button>
         </PopoverTrigger>
         <PopoverContent

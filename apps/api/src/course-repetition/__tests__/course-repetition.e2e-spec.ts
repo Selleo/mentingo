@@ -13,6 +13,7 @@ import {
 } from "@repo/shared";
 import { and, eq, sql } from "drizzle-orm";
 import request from "supertest";
+import { match } from "ts-pattern";
 
 import { AiRepository } from "src/ai/repositories/ai.repository";
 import { AiRuntimeService } from "src/ai/services/ai-runtime.service";
@@ -68,6 +69,8 @@ import { cookieFor } from "../../../test/helpers/test-helpers";
 import { courseLearningContext } from "../course-learning-context";
 import { activeLearningState, currentLearningState } from "../course-learning-state.sql";
 import { CourseRepetitionService } from "../course-repetition.service";
+
+import { LEARNER_COURSE_PROGRESS, REPEAT_ENDPOINT_CASES } from "./course-repetition.scenarios";
 
 import type { INestApplication } from "@nestjs/common";
 import type { DatabasePg } from "src/common";
@@ -149,15 +152,15 @@ describe("Course repetition (e2e)", () => {
   }
 
   async function mentorFixture(completed = false) {
-    const f = await fixture(true, completed);
+    const repetitionFixture = await fixture(true, completed);
     return inTenant(async () => {
       await db
         .update(lessons)
         .set({ type: LESSON_TYPES.AI_MENTOR })
-        .where(eq(lessons.id, f.lesson.id));
+        .where(eq(lessons.id, repetitionFixture.lesson.id));
       const [mentor] = await db
         .insert(aiMentorLessons)
-        .values({ lessonId: f.lesson.id })
+        .values({ lessonId: repetitionFixture.lesson.id })
         .returning();
       const [configuration] = await db
         .insert(aiJudgeConfigurations)
@@ -175,14 +178,14 @@ describe("Course repetition (e2e)", () => {
       });
       const thread = await app.get(AiRepository).createThread({
         aiMentorLessonId: mentor.id,
-        userId: f.user.id,
+        userId: repetitionFixture.user.id,
         userLanguage: SUPPORTED_LANGUAGES.EN,
         status: "active",
       });
       await db
         .insert(aiMentorThreadMessages)
         .values({ threadId: thread.id, role: "user", content: "My explanation" });
-      return { ...f, thread };
+      return { ...repetitionFixture, thread };
     });
   }
 
@@ -194,24 +197,34 @@ describe("Course repetition (e2e)", () => {
   };
 
   it("counts learning time from an old tab before and after another tab starts repetition", async () => {
-    const f = await fixture();
+    const repetitionFixture = await fixture();
     const service = app.get(LearningTimeService);
     const enqueue = jest.spyOn(app.get(QueueService), "enqueue").mockResolvedValue(undefined!);
     const socket = {
-      id: f.user.id,
+      id: repetitionFixture.user.id,
       data: {
         user: {
-          userId: f.user.id,
-          tenantId: f.user.tenantId,
+          userId: repetitionFixture.user.id,
+          tenantId: repetitionFixture.user.tenantId,
           permissions: [PERMISSIONS.LEARNING_PROGRESS_UPDATE],
         },
       },
     } as AuthenticatedSocket;
-    const payload = { lessonId: f.lesson.id, courseId: f.course.id, learningStateId: f.current.id };
+    const payload = {
+      lessonId: repetitionFixture.lesson.id,
+      courseId: repetitionFixture.course.id,
+      learningStateId: repetitionFixture.current.id,
+    };
     try {
       await service["handleJoinLesson"](socket, payload);
-      await inTenant(() => repetitionService.repeat(f.course.id, f.user.id, f.current.id));
-      for (let i = 0; i < 6; i++) {
+      await inTenant(() =>
+        repetitionService.repeat(
+          repetitionFixture.course.id,
+          repetitionFixture.user.id,
+          repetitionFixture.current.id,
+        ),
+      );
+      for (let heartbeatIndex = 0; heartbeatIndex < 6; heartbeatIndex++) {
         await service["handleHeartbeat"](socket, {
           ...payload,
           timestamp: Date.now(),
@@ -222,9 +235,9 @@ describe("Course repetition (e2e)", () => {
         "learning-time",
         "update-learning-time",
         expect.objectContaining({
-          userId: f.user.id,
-          lessonId: f.lesson.id,
-          tenantId: f.user.tenantId,
+          userId: repetitionFixture.user.id,
+          lessonId: repetitionFixture.lesson.id,
+          tenantId: repetitionFixture.user.tenantId,
           secondsToAdd: 60,
         }),
         expect.anything(),
@@ -261,8 +274,10 @@ describe("Course repetition (e2e)", () => {
   });
 
   it("generates the first AI welcome outside a transaction and reuses it on refresh", async () => {
-    const f = await mentorFixture();
-    await inTenant(() => db.delete(aiMentorThreads).where(eq(aiMentorThreads.id, f.thread.id)));
+    const repetitionFixture = await mentorFixture();
+    await inTenant(() =>
+      db.delete(aiMentorThreads).where(eq(aiMentorThreads.id, repetitionFixture.thread.id)),
+    );
     const prompt = jest
       .spyOn(app.get(PromptService), "buildSystemPrompt")
       .mockImplementation(async () => {
@@ -276,13 +291,13 @@ describe("Course repetition (e2e)", () => {
         return "Welcome to the lesson";
       });
     try {
-      const cookie = await cookieFor(f.user, app);
+      const cookie = await cookieFor(repetitionFixture.user, app);
       const result = await request(app.getHttpServer())
-        .get(`/api/lesson/${f.lesson.id}?language=en`)
+        .get(`/api/lesson/${repetitionFixture.lesson.id}?language=en`)
         .set("Cookie", cookie)
         .expect(200);
       const refresh = await request(app.getHttpServer())
-        .get(`/api/lesson/${f.lesson.id}?language=en`)
+        .get(`/api/lesson/${repetitionFixture.lesson.id}?language=en`)
         .set("Cookie", cookie)
         .expect(200);
       expect(refresh.body.data.threadId).toBe(result.body.data.threadId);
@@ -300,30 +315,38 @@ describe("Course repetition (e2e)", () => {
   });
 
   it("does not initialize an AI conversation when a former learner opens a manager preview", async () => {
-    const f = await mentorFixture(true);
+    const repetitionFixture = await mentorFixture(true);
     const member = await fixture();
     await inTenant(async () => {
       await assignSystemRoleToUserInTests(
         db,
-        f.user.id,
-        f.user.tenantId,
+        repetitionFixture.user.id,
+        repetitionFixture.user.tenantId,
         SYSTEM_ROLE_SLUGS.GROUP_MANAGER,
       );
-      await db.delete(studentCourses).where(eq(studentCourses.studentId, f.user.id));
-      await db.insert(studentCourses).values({ courseId: f.course.id, studentId: member.user.id });
+      await db
+        .delete(studentCourses)
+        .where(eq(studentCourses.studentId, repetitionFixture.user.id));
+      await db
+        .insert(studentCourses)
+        .values({ courseId: repetitionFixture.course.id, studentId: member.user.id });
       const group = await createGroupFactory(db).withMembers([member.user.id]).create();
-      await db.insert(groupManagerGroups).values({ groupId: group.id, managerUserId: f.user.id });
+      await db
+        .insert(groupManagerGroups)
+        .values({ groupId: group.id, managerUserId: repetitionFixture.user.id });
     });
     const provider = jest.spyOn(app.get(AiRuntimeService), "generateMentorChat");
     try {
       await request(app.getHttpServer())
-        .get(`/api/lesson/${f.lesson.id}?language=en`)
-        .set("Cookie", await cookieFor(f.user, app))
+        .get(`/api/lesson/${repetitionFixture.lesson.id}?language=en`)
+        .set("Cookie", await cookieFor(repetitionFixture.user, app))
         .expect(200);
       expect(provider).not.toHaveBeenCalled();
       await inTenant(async () => {
         expect(
-          await app.get(AiRepository).findFirstMessageByRoleAndThread(f.thread.id, "assistant"),
+          await app
+            .get(AiRepository)
+            .findFirstMessageByRoleAndThread(repetitionFixture.thread.id, "assistant"),
         ).toBeUndefined();
       });
     } finally {
@@ -332,8 +355,10 @@ describe("Course repetition (e2e)", () => {
   });
 
   it("retries an unfinished AI welcome after a provider failure", async () => {
-    const f = await mentorFixture();
-    await inTenant(() => db.delete(aiMentorThreads).where(eq(aiMentorThreads.id, f.thread.id)));
+    const repetitionFixture = await mentorFixture();
+    await inTenant(() =>
+      db.delete(aiMentorThreads).where(eq(aiMentorThreads.id, repetitionFixture.thread.id)),
+    );
     const prompt = jest
       .spyOn(app.get(PromptService), "buildSystemPrompt")
       .mockResolvedValue("Lesson system prompt");
@@ -342,20 +367,20 @@ describe("Course repetition (e2e)", () => {
       .mockRejectedValueOnce(new Error("Provider unavailable"))
       .mockResolvedValue("Welcome after retry");
     try {
-      const cookie = await cookieFor(f.user, app);
+      const cookie = await cookieFor(repetitionFixture.user, app);
       await request(app.getHttpServer())
-        .get(`/api/lesson/${f.lesson.id}?language=en`)
+        .get(`/api/lesson/${repetitionFixture.lesson.id}?language=en`)
         .set("Cookie", cookie)
         .expect(500);
       const retry = await request(app.getHttpServer())
-        .get(`/api/lesson/${f.lesson.id}?language=en`)
+        .get(`/api/lesson/${repetitionFixture.lesson.id}?language=en`)
         .set("Cookie", cookie)
         .expect(200);
       await inTenant(async () => {
         const threads = await db
           .select()
           .from(aiMentorThreads)
-          .where(eq(aiMentorThreads.userId, f.user.id));
+          .where(eq(aiMentorThreads.userId, repetitionFixture.user.id));
         expect(threads).toHaveLength(1);
         expect(retry.body.data.threadId).toBe(threads[0].id);
         const messages = await db
@@ -372,8 +397,10 @@ describe("Course repetition (e2e)", () => {
   });
 
   it.each(["repetition", "retake"])("rejects a late AI welcome after %s starts", async (action) => {
-    const f = await mentorFixture(true);
-    await inTenant(() => db.delete(aiMentorThreads).where(eq(aiMentorThreads.id, f.thread.id)));
+    const repetitionFixture = await mentorFixture(true);
+    await inTenant(() =>
+      db.delete(aiMentorThreads).where(eq(aiMentorThreads.id, repetitionFixture.thread.id)),
+    );
     const prompt = jest
       .spyOn(app.get(PromptService), "buildSystemPrompt")
       .mockResolvedValue("Lesson system prompt");
@@ -393,20 +420,26 @@ describe("Course repetition (e2e)", () => {
         await pending;
         return "Outdated welcome";
       });
-    const cookie = await cookieFor(f.user, app);
+    const cookie = await cookieFor(repetitionFixture.user, app);
     const opening = request(app.getHttpServer())
-      .get(`/api/lesson/${f.lesson.id}?language=en`)
+      .get(`/api/lesson/${repetitionFixture.lesson.id}?language=en`)
       .set("Cookie", cookie)
       .then((response) => response);
     try {
       await generating;
       if (action === "repetition") {
-        await inTenant(() => repetitionService.repeat(f.course.id, f.user.id, f.current.id));
+        await inTenant(() =>
+          repetitionService.repeat(
+            repetitionFixture.course.id,
+            repetitionFixture.user.id,
+            repetitionFixture.current.id,
+          ),
+        );
       } else {
         await request(app.getHttpServer())
-          .post(`/api/ai/retake/${f.lesson.id}`)
+          .post(`/api/ai/retake/${repetitionFixture.lesson.id}`)
           .set("Cookie", cookie)
-          .set("x-course-learning-state-id", f.current.id)
+          .set("x-course-learning-state-id", repetitionFixture.current.id)
           .expect(201);
       }
       release();
@@ -418,7 +451,7 @@ describe("Course repetition (e2e)", () => {
           .innerJoin(aiMentorThreads, eq(aiMentorThreads.id, aiMentorThreadMessages.threadId))
           .where(
             and(
-              eq(aiMentorThreads.userId, f.user.id),
+              eq(aiMentorThreads.userId, repetitionFixture.user.id),
               eq(aiMentorThreadMessages.role, "assistant"),
             ),
           );
@@ -433,23 +466,27 @@ describe("Course repetition (e2e)", () => {
   });
 
   it("retakes an AI lesson only in the active repetition", async () => {
-    const f = await mentorFixture(true);
+    const repetitionFixture = await mentorFixture(true);
     const info = await inTenant(() =>
-      repetitionService.repeat(f.course.id, f.user.id, f.current.id),
+      repetitionService.repeat(
+        repetitionFixture.course.id,
+        repetitionFixture.user.id,
+        repetitionFixture.current.id,
+      ),
     );
     const repeat = info.repetition!;
     const repeatThread = await inTenant(() =>
       courseLearningContext.run({ learningStateId: repeat.id }, async () => {
         const thread = await app.get(AiRepository).createThread({
-          aiMentorLessonId: f.thread.aiMentorLessonId,
-          userId: f.user.id,
+          aiMentorLessonId: repetitionFixture.thread.aiMentorLessonId,
+          userId: repetitionFixture.user.id,
           userLanguage: SUPPORTED_LANGUAGES.EN,
           status: "active",
         });
         await db.insert(studentLessonProgress).values({
-          studentId: f.user.id,
-          lessonId: f.lesson.id,
-          chapterId: f.chapter.id,
+          studentId: repetitionFixture.user.id,
+          lessonId: repetitionFixture.lesson.id,
+          chapterId: repetitionFixture.chapter.id,
           learningStateId: repeat.id,
           isStarted: true,
         });
@@ -457,29 +494,31 @@ describe("Course repetition (e2e)", () => {
       }),
     );
     await request(app.getHttpServer())
-      .post(`/api/ai/retake/${f.lesson.id}`)
-      .set("Cookie", await cookieFor(f.user, app))
+      .post(`/api/ai/retake/${repetitionFixture.lesson.id}`)
+      .set("Cookie", await cookieFor(repetitionFixture.user, app))
       .set("x-course-learning-state-id", repeat.id)
       .expect(201);
     await inTenant(async () => {
       const progress = await db
         .select()
         .from(studentLessonProgress)
-        .where(eq(studentLessonProgress.studentId, f.user.id));
+        .where(eq(studentLessonProgress.studentId, repetitionFixture.user.id));
       expect(progress).toHaveLength(1);
-      expect(progress[0].learningStateId).toBe(f.current.id);
+      expect(progress[0].learningStateId).toBe(repetitionFixture.current.id);
       expect(progress[0].completedAt).not.toBeNull();
       const threads = await db
         .select()
         .from(aiMentorThreads)
-        .where(eq(aiMentorThreads.userId, f.user.id));
-      expect(threads.find((thread) => thread.id === f.thread.id)?.status).toBe("active");
+        .where(eq(aiMentorThreads.userId, repetitionFixture.user.id));
+      expect(threads.find((thread) => thread.id === repetitionFixture.thread.id)?.status).toBe(
+        "active",
+      );
       expect(threads.find((thread) => thread.id === repeatThread.id)?.status).toBe("archived");
     });
   });
 
   it("waits for AI outside a transaction and commits grading with course completion", async () => {
-    const f = await mentorFixture();
+    const repetitionFixture = await mentorFixture();
     const provider = jest
       .spyOn(app.get(AiRuntimeService), "judgeMentor")
       .mockImplementation(async () => {
@@ -488,9 +527,9 @@ describe("Course repetition (e2e)", () => {
       });
     try {
       const result = await request(app.getHttpServer())
-        .post(`/api/ai/judge/${f.thread.id}`)
-        .set("Cookie", await cookieFor(f.user, app))
-        .set("x-course-learning-state-id", f.current.id)
+        .post(`/api/ai/judge/${repetitionFixture.thread.id}`)
+        .set("Cookie", await cookieFor(repetitionFixture.user, app))
+        .set("x-course-learning-state-id", repetitionFixture.current.id)
         .expect(201);
       expect(result.body.data.passed).toBe(true);
       expect(provider).toHaveBeenCalledTimes(1);
@@ -498,10 +537,11 @@ describe("Course repetition (e2e)", () => {
         const [thread] = await db
           .select()
           .from(aiMentorThreads)
-          .where(eq(aiMentorThreads.id, f.thread.id));
+          .where(eq(aiMentorThreads.id, repetitionFixture.thread.id));
         expect(thread.status).toBe("completed");
         expect(
-          (await repetitionService.getInfo(f.course.id, f.user.id)).current?.completedAt,
+          (await repetitionService.getInfo(repetitionFixture.course.id, repetitionFixture.user.id))
+            .current?.completedAt,
         ).not.toBeNull();
       });
     } finally {
@@ -510,7 +550,7 @@ describe("Course repetition (e2e)", () => {
   });
 
   it("rejects AI grading if repetition starts while waiting for the provider", async () => {
-    const f = await mentorFixture(true);
+    const repetitionFixture = await mentorFixture(true);
     let started!: () => void;
     let release!: () => void;
     const evaluating = new Promise<void>((resolve) => {
@@ -526,28 +566,34 @@ describe("Course repetition (e2e)", () => {
         await pending;
         return judgeResult;
       });
-    const cookie = await cookieFor(f.user, app);
+    const cookie = await cookieFor(repetitionFixture.user, app);
     const grading = request(app.getHttpServer())
-      .post(`/api/ai/judge/${f.thread.id}`)
+      .post(`/api/ai/judge/${repetitionFixture.thread.id}`)
       .set("Cookie", cookie)
-      .set("x-course-learning-state-id", f.current.id)
+      .set("x-course-learning-state-id", repetitionFixture.current.id)
       .then((response) => response);
     try {
       await evaluating;
-      await inTenant(() => repetitionService.repeat(f.course.id, f.user.id, f.current.id));
+      await inTenant(() =>
+        repetitionService.repeat(
+          repetitionFixture.course.id,
+          repetitionFixture.user.id,
+          repetitionFixture.current.id,
+        ),
+      );
       release();
       expect((await grading).status).toBe(409);
       await inTenant(async () => {
         const [thread] = await db
           .select()
           .from(aiMentorThreads)
-          .where(eq(aiMentorThreads.id, f.thread.id));
+          .where(eq(aiMentorThreads.id, repetitionFixture.thread.id));
         expect(thread.status).toBe("active");
         expect(
           await db
             .select()
             .from(aiMentorJudgements)
-            .where(eq(aiMentorJudgements.threadId, f.thread.id)),
+            .where(eq(aiMentorJudgements.threadId, repetitionFixture.thread.id)),
         ).toHaveLength(0);
       });
     } finally {
@@ -558,7 +604,7 @@ describe("Course repetition (e2e)", () => {
   });
 
   it("rolls back AI grading when lesson completion fails", async () => {
-    const f = await mentorFixture();
+    const repetitionFixture = await mentorFixture();
     const provider = jest
       .spyOn(app.get(AiRuntimeService), "judgeMentor")
       .mockResolvedValue(judgeResult);
@@ -567,21 +613,21 @@ describe("Course repetition (e2e)", () => {
       .mockRejectedValueOnce(new Error("Completion failed"));
     try {
       await request(app.getHttpServer())
-        .post(`/api/ai/judge/${f.thread.id}`)
-        .set("Cookie", await cookieFor(f.user, app))
-        .set("x-course-learning-state-id", f.current.id)
+        .post(`/api/ai/judge/${repetitionFixture.thread.id}`)
+        .set("Cookie", await cookieFor(repetitionFixture.user, app))
+        .set("x-course-learning-state-id", repetitionFixture.current.id)
         .expect(500);
       await inTenant(async () => {
         const [thread] = await db
           .select()
           .from(aiMentorThreads)
-          .where(eq(aiMentorThreads.id, f.thread.id));
+          .where(eq(aiMentorThreads.id, repetitionFixture.thread.id));
         expect(thread.status).toBe("active");
         expect(
           await db
             .select()
             .from(aiMentorJudgements)
-            .where(eq(aiMentorJudgements.threadId, f.thread.id)),
+            .where(eq(aiMentorJudgements.threadId, repetitionFixture.thread.id)),
         ).toHaveLength(0);
       });
     } finally {
@@ -591,29 +637,39 @@ describe("Course repetition (e2e)", () => {
   });
 
   it("reads learner summaries with a fixed query count as the page grows", async () => {
-    const f = await fixture();
+    const repetitionFixture = await fixture();
     await inTenant(async () => {
-      await db.update(users).set({ avatarReference: null }).where(eq(users.id, f.user.id));
-      const info = await repetitionService.repeat(f.course.id, f.user.id, f.current.id);
+      await db
+        .update(users)
+        .set({ avatarReference: null })
+        .where(eq(users.id, repetitionFixture.user.id));
+      const info = await repetitionService.repeat(
+        repetitionFixture.course.id,
+        repetitionFixture.user.id,
+        repetitionFixture.current.id,
+      );
       await db.insert(studentLessonProgress).values({
-        studentId: f.user.id,
-        lessonId: f.lesson.id,
-        chapterId: f.chapter.id,
+        studentId: repetitionFixture.user.id,
+        lessonId: repetitionFixture.lesson.id,
+        chapterId: repetitionFixture.chapter.id,
         learningStateId: info.repetition!.id,
         completedAt: new Date().toISOString(),
       });
       const viewer = {
-        userId: f.user.id,
-        tenantId: f.user.tenantId,
+        userId: repetitionFixture.user.id,
+        tenantId: repetitionFixture.user.tenantId,
         permissions: [PERMISSIONS.COURSE_STATISTICS],
       } as CurrentUserType;
       const read = () =>
-        app
-          .get(CourseService)
-          .getStudentsProgress(
-            { courseId: f.course.id, language: SUPPORTED_LANGUAGES.EN, perPage: 100, groupId: "" },
-            viewer,
-          );
+        app.get(CourseService).getStudentsProgress(
+          {
+            courseId: repetitionFixture.course.id,
+            language: SUPPORTED_LANGUAGES.EN,
+            perPage: 100,
+            groupId: "",
+          },
+          viewer,
+        );
       const selects = jest.spyOn(db, "select");
       let initialQueryCount: number;
       try {
@@ -630,7 +686,9 @@ describe("Course repetition (e2e)", () => {
       const additional = await createUserFactory(db).createList(4, { avatarReference: null });
       await db
         .insert(studentCourses)
-        .values(additional.map((user) => ({ courseId: f.course.id, studentId: user.id })));
+        .values(
+          additional.map((user) => ({ courseId: repetitionFixture.course.id, studentId: user.id })),
+        );
       const expandedSelects = jest.spyOn(db, "select");
       try {
         const expanded = await read();
@@ -646,14 +704,18 @@ describe("Course repetition (e2e)", () => {
   });
 
   it("uses the active chapter state in next-lesson statistics", async () => {
-    const f = await fixture();
+    const repetitionFixture = await fixture();
     await inTenant(async () => {
-      await repetitionService.repeat(f.course.id, f.user.id, f.current.id);
+      await repetitionService.repeat(
+        repetitionFixture.course.id,
+        repetitionFixture.user.id,
+        repetitionFixture.current.id,
+      );
       const next = await app
         .get(StatisticsRepository)
-        .getNextLessonForStudent(f.user.id, SUPPORTED_LANGUAGES.EN);
+        .getNextLessonForStudent(repetitionFixture.user.id, SUPPORTED_LANGUAGES.EN);
       expect(next).toMatchObject({
-        courseId: f.course.id,
+        courseId: repetitionFixture.course.id,
         chapterProgress: "not_started",
         completedLessonCount: 0,
       });
@@ -663,9 +725,13 @@ describe("Course repetition (e2e)", () => {
   it.each([LIVE_TRAINING_DELIVERY_TYPES.OFFLINE, LIVE_TRAINING_DELIVERY_TYPES.ONLINE])(
     "rejects stale %s live completion when repetition has started",
     async (deliveryType) => {
-      const f = await fixture();
+      const repetitionFixture = await fixture();
       await inTenant(async () => {
-        const info = await repetitionService.repeat(f.course.id, f.user.id, f.current.id);
+        const info = await repetitionService.repeat(
+          repetitionFixture.course.id,
+          repetitionFixture.user.id,
+          repetitionFixture.current.id,
+        );
         const repository = app.get(LiveTrainingSessionsRepository);
         const method =
           deliveryType === LIVE_TRAINING_DELIVERY_TYPES.OFFLINE
@@ -673,50 +739,56 @@ describe("Course repetition (e2e)", () => {
             : "getOnlineLiveLessonCompletionRows";
         const rows = jest.spyOn(repository, method);
         try {
-          for (const learningStateId of [f.current.id, info.repetition!.id]) {
+          for (const learningStateId of [repetitionFixture.current.id, info.repetition!.id]) {
             rows.mockResolvedValueOnce([
               {
-                lessonId: f.lesson.id,
-                studentId: f.user.id,
-                courseId: f.course.id,
+                lessonId: repetitionFixture.lesson.id,
+                studentId: repetitionFixture.user.id,
+                courseId: repetitionFixture.course.id,
                 learningStateId,
                 language: SUPPORTED_LANGUAGES.EN,
               },
             ]);
             await app.get(LiveTrainingSessionsService)["markLinkedLiveLessonsCompleted"]({
-              liveTrainingId: f.course.id,
+              liveTrainingId: repetitionFixture.course.id,
               deliveryType,
               completedAt: "2020-01-01T12:00:00.000Z",
               currentUser: {
-                tenantId: f.user.tenantId,
-                userId: f.user.id,
+                tenantId: repetitionFixture.user.tenantId,
+                userId: repetitionFixture.user.id,
                 permissions: [PERMISSIONS.LEARNING_PROGRESS_UPDATE],
               } as CurrentUserType,
             });
-            const after = await repetitionService.getInfo(f.course.id, f.user.id);
-            expect(after.current?.id).toBe(f.current.id);
+            const after = await repetitionService.getInfo(
+              repetitionFixture.course.id,
+              repetitionFixture.user.id,
+            );
+            expect(after.current?.id).toBe(repetitionFixture.current.id);
             expect(after.repetition?.id).toBe(info.repetition!.id);
           }
           rows.mockResolvedValueOnce([
             {
-              lessonId: f.lesson.id,
-              studentId: f.user.id,
-              courseId: f.course.id,
+              lessonId: repetitionFixture.lesson.id,
+              studentId: repetitionFixture.user.id,
+              courseId: repetitionFixture.course.id,
               learningStateId: info.repetition!.id,
               language: SUPPORTED_LANGUAGES.EN,
             },
           ]);
           await app.get(LiveTrainingSessionsService)["markLinkedLiveLessonsCompleted"]({
-            liveTrainingId: f.course.id,
+            liveTrainingId: repetitionFixture.course.id,
             deliveryType,
             completedAt: new Date(Date.now() + 1000).toISOString(),
             currentUser: {
-              tenantId: f.user.tenantId,
-              userId: f.user.id,
+              tenantId: repetitionFixture.user.tenantId,
+              userId: repetitionFixture.user.id,
               permissions: [PERMISSIONS.LEARNING_PROGRESS_UPDATE],
             } as CurrentUserType,
           });
-          const completed = await repetitionService.getInfo(f.course.id, f.user.id);
+          const completed = await repetitionService.getInfo(
+            repetitionFixture.course.id,
+            repetitionFixture.user.id,
+          );
           expect(completed.current?.id).toBe(info.repetition!.id);
           expect(completed.repetition).toBeNull();
         } finally {
@@ -731,17 +803,25 @@ describe("Course repetition (e2e)", () => {
       [false, true],
       [true, false],
     ]) {
-      const f = await fixture(enabled, completed);
+      const repetitionFixture = await fixture(enabled, completed);
       await expect(
-        inTenant(() => repetitionService.repeat(f.course.id, f.user.id, f.current.id)),
+        inTenant(() =>
+          repetitionService.repeat(
+            repetitionFixture.course.id,
+            repetitionFixture.user.id,
+            repetitionFixture.current.id,
+          ),
+        ),
       ).rejects.toThrow();
-      const info = await inTenant(() => repetitionService.getInfo(f.course.id, f.user.id));
+      const info = await inTenant(() =>
+        repetitionService.getInfo(repetitionFixture.course.id, repetitionFixture.user.id),
+      );
       expect(info.repetition).toBeNull();
     }
   });
 
   it("backfills existing freemium progress without creating an enrollment or losing completion", async () => {
-    const f = await fixture(false, false);
+    const repetitionFixture = await fixture(false, false);
     const completedAt = "2026-01-01T12:00:00.000Z";
     const migration = await readFile(
       resolve(__dirname, "../../storage/migrations/0225_course_repetition_backfill.sql"),
@@ -751,7 +831,7 @@ describe("Course repetition (e2e)", () => {
       await db
         .update(studentLessonProgress)
         .set({ learningStateId: null, completedAt })
-        .where(eq(studentLessonProgress.studentId, f.user.id));
+        .where(eq(studentLessonProgress.studentId, repetitionFixture.user.id));
       await db
         .update(studentChapterProgress)
         .set({
@@ -760,41 +840,57 @@ describe("Course repetition (e2e)", () => {
           completedLessonCount: 1,
           completedAsFreemium: true,
         })
-        .where(eq(studentChapterProgress.studentId, f.user.id));
-      await db.delete(courseLearningStates).where(eq(courseLearningStates.id, f.current.id));
-      await db.delete(studentCourses).where(eq(studentCourses.studentId, f.user.id));
+        .where(eq(studentChapterProgress.studentId, repetitionFixture.user.id));
+      await db
+        .delete(courseLearningStates)
+        .where(eq(courseLearningStates.id, repetitionFixture.current.id));
+      await db
+        .delete(studentCourses)
+        .where(eq(studentCourses.studentId, repetitionFixture.user.id));
       await db.transaction(async (tx) => {
         for (const statement of migration.split("--> statement-breakpoint")) {
           if (/^\s*(INSERT|UPDATE)\b/.test(statement)) await tx.execute(sql.raw(statement));
         }
       });
-      const info = await repetitionService.getInfo(f.course.id, f.user.id);
+      const info = await repetitionService.getInfo(
+        repetitionFixture.course.id,
+        repetitionFixture.user.id,
+      );
       expect(info.current?.id).toBeTruthy();
       expect(info.repetition).toBeNull();
       const [lesson] = await db
         .select()
         .from(studentLessonProgress)
-        .where(eq(studentLessonProgress.studentId, f.user.id));
+        .where(eq(studentLessonProgress.studentId, repetitionFixture.user.id));
       const [chapter] = await db
         .select()
         .from(studentChapterProgress)
-        .where(eq(studentChapterProgress.studentId, f.user.id));
+        .where(eq(studentChapterProgress.studentId, repetitionFixture.user.id));
       expect(lesson.learningStateId).toBe(info.current!.id);
       expect(new Date(lesson.completedAt!).toISOString()).toBe(completedAt);
       expect(chapter.learningStateId).toBe(info.current!.id);
       expect(chapter.completedLessonCount).toBe(1);
       expect(chapter.completedAsFreemium).toBe(true);
       expect(
-        await db.select().from(studentCourses).where(eq(studentCourses.studentId, f.user.id)),
+        await db
+          .select()
+          .from(studentCourses)
+          .where(eq(studentCourses.studentId, repetitionFixture.user.id)),
       ).toHaveLength(0);
     });
   });
 
   it("reconciles concurrent starts and keeps accepted results while the repeat is empty", async () => {
-    const f = await fixture();
+    const repetitionFixture = await fixture();
     const starts = await Promise.all(
       Array.from({ length: 3 }, () =>
-        inTenant(() => repetitionService.repeat(f.course.id, f.user.id, f.current.id)),
+        inTenant(() =>
+          repetitionService.repeat(
+            repetitionFixture.course.id,
+            repetitionFixture.user.id,
+            repetitionFixture.current.id,
+          ),
+        ),
       ),
     );
     expect(new Set(starts.map((info) => info.repetition?.id)).size).toBe(1);
@@ -805,7 +901,7 @@ describe("Course repetition (e2e)", () => {
           .from(studentLessonProgress)
           .where(
             and(
-              eq(studentLessonProgress.studentId, f.user.id),
+              eq(studentLessonProgress.studentId, repetitionFixture.user.id),
               activeLearningState(studentLessonProgress.learningStateId),
             ),
           ),
@@ -816,7 +912,7 @@ describe("Course repetition (e2e)", () => {
           .from(studentLessonProgress)
           .where(
             and(
-              eq(studentLessonProgress.studentId, f.user.id),
+              eq(studentLessonProgress.studentId, repetitionFixture.user.id),
               currentLearningState(studentLessonProgress.learningStateId),
             ),
           ),
@@ -824,35 +920,39 @@ describe("Course repetition (e2e)", () => {
       const [enrollment] = await db
         .select()
         .from(studentCourses)
-        .where(eq(studentCourses.studentId, f.user.id));
+        .where(eq(studentCourses.studentId, repetitionFixture.user.id));
       expect(enrollment.completedAt).toBeTruthy();
       expect(
         await db
           .select()
           .from(courseLearningStates)
-          .where(eq(courseLearningStates.studentId, f.user.id)),
+          .where(eq(courseLearningStates.studentId, repetitionFixture.user.id)),
       ).toHaveLength(2);
     });
   });
 
   it("rejects stale writes and promotes a completed repetition even after opt-out", async () => {
-    const f = await fixture();
+    const repetitionFixture = await fixture();
     const info = await inTenant(() =>
-      repetitionService.repeat(f.course.id, f.user.id, f.current.id),
+      repetitionService.repeat(
+        repetitionFixture.course.id,
+        repetitionFixture.user.id,
+        repetitionFixture.current.id,
+      ),
     );
-    const cookie = await cookieFor(f.user, app);
-    const endpoint = `/api/studentLessonProgress?id=${f.lesson.id}&language=en`;
+    const cookie = await cookieFor(repetitionFixture.user, app);
+    const endpoint = `/api/studentLessonProgress?id=${repetitionFixture.lesson.id}&language=en`;
     await request(app.getHttpServer())
       .post(endpoint)
       .set("Cookie", cookie)
-      .set("x-course-learning-state-id", f.current.id)
+      .set("x-course-learning-state-id", repetitionFixture.current.id)
       .expect(409);
     await request(app.getHttpServer()).post(endpoint).set("Cookie", cookie).expect(409);
     await inTenant(() =>
       db
         .update(courses)
-        .set({ settings: { ...f.course.settings, repetitionEnabled: false } })
-        .where(eq(courses.id, f.course.id)),
+        .set({ settings: { ...repetitionFixture.course.settings, repetitionEnabled: false } })
+        .where(eq(courses.id, repetitionFixture.course.id)),
     );
     await request(app.getHttpServer())
       .post(endpoint)
@@ -860,44 +960,82 @@ describe("Course repetition (e2e)", () => {
       .set("x-course-learning-state-id", info.repetition!.id)
       .expect(201);
     await inTenant(async () => {
-      const after = await repetitionService.getInfo(f.course.id, f.user.id);
+      const after = await repetitionService.getInfo(
+        repetitionFixture.course.id,
+        repetitionFixture.user.id,
+      );
       expect(after.repetition).toBeNull();
       expect(after.current?.id).toBe(info.repetition?.id);
       expect(after.current?.completedAt).toBeTruthy();
       const progress = await db
         .select()
         .from(studentLessonProgress)
-        .where(eq(studentLessonProgress.studentId, f.user.id));
+        .where(eq(studentLessonProgress.studentId, repetitionFixture.user.id));
       expect(progress).toHaveLength(1);
       expect(progress[0].learningStateId).toBe(after.current?.id);
       const [stats] = await db
         .select()
         .from(coursesSummaryStats)
-        .where(eq(coursesSummaryStats.courseId, f.course.id));
+        .where(eq(coursesSummaryStats.courseId, repetitionFixture.course.id));
       expect(stats.paidPurchasedCount).toBe(0);
       await expect(
-        repetitionService.repeat(f.course.id, f.user.id, after.current!.id),
+        repetitionService.repeat(
+          repetitionFixture.course.id,
+          repetitionFixture.user.id,
+          after.current!.id,
+        ),
       ).rejects.toThrow();
       await db
         .update(courses)
-        .set({ settings: { ...f.course.settings, repetitionEnabled: true } })
-        .where(eq(courses.id, f.course.id));
+        .set({ settings: { ...repetitionFixture.course.settings, repetitionEnabled: true } })
+        .where(eq(courses.id, repetitionFixture.course.id));
       expect(
-        (await repetitionService.repeat(f.course.id, f.user.id, after.current!.id)).repetition,
+        (
+          await repetitionService.repeat(
+            repetitionFixture.course.id,
+            repetitionFixture.user.id,
+            after.current!.id,
+          )
+        ).repetition,
       ).not.toBeNull();
     });
   });
 
+  it.each(REPEAT_ENDPOINT_CASES)(
+    "answers $expectedStatus to a repeat request from a learner who $learnerProgress",
+    async ({ learnerProgress, expectedStatus, expectedBody }) => {
+      const hasCompletedCourse = match(learnerProgress)
+        .with(LEARNER_COURSE_PROGRESS.COMPLETED, () => true)
+        .with(LEARNER_COURSE_PROGRESS.IN_PROGRESS, () => false)
+        .exhaustive();
+      const repetitionFixture = await fixture(true, hasCompletedCourse);
+
+      const response = await request(app.getHttpServer())
+        .post(`/api/course/${repetitionFixture.course.id}/repeat`)
+        .set("Cookie", await cookieFor(repetitionFixture.user, app))
+        .send({ currentStateId: repetitionFixture.current.id })
+        .expect(expectedStatus);
+
+      expect(response.body).toMatchObject(expectedBody);
+    },
+  );
+
   it("does not allow repeating another learner's state", async () => {
-    const f = await fixture();
+    const repetitionFixture = await fixture();
     const other = await fixture();
     await expect(
-      inTenant(() => repetitionService.repeat(f.course.id, other.user.id, f.current.id)),
+      inTenant(() =>
+        repetitionService.repeat(
+          repetitionFixture.course.id,
+          other.user.id,
+          repetitionFixture.current.id,
+        ),
+      ),
     ).rejects.toThrow();
   });
 
   it("shows accepted results and repetition progress only within the manager's learner scope", async () => {
-    const f = await fixture();
+    const repetitionFixture = await fixture();
     const outsider = await fixture();
     const manager = await inTenant(async () => {
       const manager = await createUserFactory(db)
@@ -910,55 +1048,61 @@ describe("Course repetition (e2e)", () => {
         manager.tenantId,
         SYSTEM_ROLE_SLUGS.GROUP_MANAGER,
       );
-      const group = await createGroupFactory(db).withMembers([f.user.id]).create();
+      const group = await createGroupFactory(db).withMembers([repetitionFixture.user.id]).create();
       await db.insert(groupManagerGroups).values({ groupId: group.id, managerUserId: manager.id });
       await db
         .insert(studentCourses)
-        .values({ courseId: f.course.id, studentId: outsider.user.id });
-      await repetitionService.repeat(f.course.id, f.user.id, f.current.id);
+        .values({ courseId: repetitionFixture.course.id, studentId: outsider.user.id });
+      await repetitionService.repeat(
+        repetitionFixture.course.id,
+        repetitionFixture.user.id,
+        repetitionFixture.current.id,
+      );
       return manager;
     });
     const managerCookie = await cookieFor(manager, app);
-    const learnerCookie = await cookieFor(f.user, app);
+    const learnerCookie = await cookieFor(repetitionFixture.user, app);
     const access = await request(app.getHttpServer())
       .get("/api/auth/current-user")
       .set("Cookie", managerCookie)
       .expect(200);
     expect(access.body.data.permissions).toContain(PERMISSIONS.MANAGED_GROUP_RESULTS_READ);
     const accepted = await request(app.getHttpServer())
-      .get(`/api/lesson/${f.lesson.id}?language=en&studentId=${f.user.id}`)
+      .get(
+        `/api/lesson/${repetitionFixture.lesson.id}?language=en&studentId=${repetitionFixture.user.id}`,
+      )
       .set("Cookie", managerCookie);
     expect({ status: accepted.status, message: accepted.body.message }).toEqual({
       status: 200,
       message: undefined,
     });
     expect(accepted.body.data.lessonCompleted).toBe(true);
-    expect(accepted.body.data.learningStateId).toBe(f.current.id);
+    expect(accepted.body.data.learningStateId).toBe(repetitionFixture.current.id);
     const active = await request(app.getHttpServer())
-      .get(`/api/lesson/${f.lesson.id}?language=en`)
+      .get(`/api/lesson/${repetitionFixture.lesson.id}?language=en`)
       .set("Cookie", learnerCookie)
       .expect(200);
     expect(active.body.data.lessonCompleted).toBe(false);
-    expect(active.body.data.learningStateId).not.toBe(f.current.id);
+    expect(active.body.data.learningStateId).not.toBe(repetitionFixture.current.id);
     await request(app.getHttpServer())
-      .get(`/api/lesson/${f.lesson.id}?language=en&studentId=${outsider.user.id}`)
+      .get(`/api/lesson/${repetitionFixture.lesson.id}?language=en&studentId=${outsider.user.id}`)
       .set("Cookie", managerCookie)
       .expect(404);
     const summary = await request(app.getHttpServer())
-      .get(`/api/course/${f.course.id}/statistics/students-progress?language=en`)
+      .get(`/api/course/${repetitionFixture.course.id}/statistics/students-progress?language=en`)
       .set("Cookie", managerCookie)
       .expect(200);
     expect(summary.body.data).toHaveLength(1);
     expect(summary.body.data[0]).toMatchObject({
-      studentId: f.user.id,
+      studentId: repetitionFixture.user.id,
       completedLessonsCount: 1,
       repetitionCompletedLessonsCount: 0,
     });
   });
 
   it("starts fresh quiz, video, SCORM and AI state, resumes it, and removes old runtime records on promotion", async () => {
-    const f = await fixture();
-    const cookie = await cookieFor(f.user, app);
+    const repetitionFixture = await fixture();
+    const cookie = await cookieFor(repetitionFixture.user, app);
     await inTenant(async () => {
       const quiz = app.get(QuizRuntimeRepository);
       const scorm = app.get(ScormRepository);
@@ -966,11 +1110,11 @@ describe("Course repetition (e2e)", () => {
       const ai = app.get(AiRepository);
       const [assessment] = await db
         .insert(assessments)
-        .values({ lessonId: f.lesson.id, passingScorePercentage: "50" })
+        .values({ lessonId: repetitionFixture.lesson.id, passingScorePercentage: "50" })
         .returning();
       const quizValues = {
         assessmentId: assessment.id,
-        learnerId: f.user.id,
+        learnerId: repetitionFixture.user.id,
         language: SUPPORTED_LANGUAGES.EN,
         attemptNumber: 1,
         availablePoints: "10",
@@ -978,19 +1122,19 @@ describe("Course repetition (e2e)", () => {
         scorePercentage: "100",
         submittedAt: new Date().toISOString(),
       };
-      await courseLearningContext.run({ learningStateId: f.current.id }, () =>
+      await courseLearningContext.run({ learningStateId: repetitionFixture.current.id }, () =>
         db.transaction((tx) => quiz.insertAttempt(quizValues, tx)),
       );
       const resource = await createResourceFactory(db)
-        .linkedTo({ entityId: f.lesson.id, entityType: "lesson" })
+        .linkedTo({ entityId: repetitionFixture.lesson.id, entityType: "lesson" })
         .create({ contentType: "video/mp4" });
       const [link] = await db
         .select()
         .from(resourceEntity)
         .where(eq(resourceEntity.resourceId, resource.id));
       const videoParams = {
-        studentId: f.user.id,
-        lessonId: f.lesson.id,
+        studentId: repetitionFixture.user.id,
+        lessonId: repetitionFixture.lesson.id,
         resourceEntityId: link.id,
         durationSeconds: 30,
         bucketSizeSeconds: 1,
@@ -1005,7 +1149,7 @@ describe("Course repetition (e2e)", () => {
         .insert(scormPackages)
         .values({
           entityType: "lesson",
-          entityId: f.lesson.id,
+          entityId: repetitionFixture.lesson.id,
           standard: SCORM_STANDARD.SCORM_1_2,
           originalFileReference: "test.zip",
           extractedFilesReference: "test",
@@ -1016,7 +1160,7 @@ describe("Course repetition (e2e)", () => {
         .insert(scormScos)
         .values({
           packageId: pkg.id,
-          lessonId: f.lesson.id,
+          lessonId: repetitionFixture.lesson.id,
           identifier: "sco",
           title: "SCO",
           launchPath: "index.html",
@@ -1024,20 +1168,20 @@ describe("Course repetition (e2e)", () => {
         })
         .returning();
       const scormParams = {
-        studentId: f.user.id,
-        courseId: f.course.id,
-        lessonId: f.lesson.id,
+        studentId: repetitionFixture.user.id,
+        courseId: repetitionFixture.course.id,
+        lessonId: repetitionFixture.lesson.id,
         packageId: pkg.id,
         scoId: sco.id,
       };
       const oldScorm = await scorm.findOrCreateAttempt(scormParams);
       const [mentor] = await db
         .insert(aiMentorLessons)
-        .values({ lessonId: f.lesson.id })
+        .values({ lessonId: repetitionFixture.lesson.id })
         .returning();
       const threadValues = {
         aiMentorLessonId: mentor.id,
-        userId: f.user.id,
+        userId: repetitionFixture.user.id,
         userLanguage: SUPPORTED_LANGUAGES.EN,
         status: "active" as const,
       };
@@ -1055,16 +1199,20 @@ describe("Course repetition (e2e)", () => {
         await db
           .update(table)
           .set({ learningStateId: null })
-          .where(eq(table.learningStateId, f.current.id));
+          .where(eq(table.learningStateId, repetitionFixture.current.id));
       }
 
-      const info = await repetitionService.repeat(f.course.id, f.user.id, f.current.id);
+      const info = await repetitionService.repeat(
+        repetitionFixture.course.id,
+        repetitionFixture.user.id,
+        repetitionFixture.current.id,
+      );
       for (const table of legacyProgressTables) {
         expect(
           await db
             .select({ id: table.id })
             .from(table)
-            .where(eq(table.learningStateId, f.current.id)),
+            .where(eq(table.learningStateId, repetitionFixture.current.id)),
         ).toHaveLength(1);
       }
       await request(app.getHttpServer())
@@ -1078,7 +1226,7 @@ describe("Course repetition (e2e)", () => {
         .set("x-course-learning-state-id", info.repetition!.id)
         .send({ attemptId: oldScorm.attempt.id, data: {} })
         .expect(409);
-      expect(await quiz.findLatestAttempt(assessment.id, f.user.id)).toBeNull();
+      expect(await quiz.findLatestAttempt(assessment.id, repetitionFixture.user.id)).toBeNull();
       expect(
         await video.getProgressForResourceIds({ ...videoParams, resourceEntityIds: [link.id] }),
       ).toEqual([]);
@@ -1093,11 +1241,13 @@ describe("Course repetition (e2e)", () => {
       await courseLearningContext.run({ learningStateId: info.repetition!.id }, () =>
         db.transaction((tx) => quiz.insertAttempt({ ...quizValues, scorePercentage: "80" }, tx)),
       );
-      expect((await quiz.findLatestAttempt(assessment.id, f.user.id))?.scorePercentage).toBe(
-        "80.00",
-      );
+      expect(
+        (await quiz.findLatestAttempt(assessment.id, repetitionFixture.user.id))?.scorePercentage,
+      ).toBe("80.00");
 
-      await db.transaction((tx) => repetitionService.complete(f.course.id, f.user.id, 1, tx));
+      await db.transaction((tx) =>
+        repetitionService.complete(repetitionFixture.course.id, repetitionFixture.user.id, 1, tx),
+      );
       for (const table of [
         assessmentAttempts,
         lessonVideoProgress,
@@ -1108,7 +1258,7 @@ describe("Course repetition (e2e)", () => {
           await db
             .select({ id: table.id })
             .from(table)
-            .where(eq(table.learningStateId, f.current.id)),
+            .where(eq(table.learningStateId, repetitionFixture.current.id)),
         ).toHaveLength(0);
         expect(
           await db
@@ -1121,14 +1271,21 @@ describe("Course repetition (e2e)", () => {
   });
 
   it("replaces a certificate only after a new qualifying completion", async () => {
-    const f = await fixture();
+    const repetitionFixture = await fixture();
     const service = app.get(CertificatesService);
     const oldCertificate = await inTenant(async () => {
-      await db.update(courses).set({ hasCertificate: true }).where(eq(courses.id, f.course.id));
-      return service.createCertificate(f.user.id, f.course.id);
+      await db
+        .update(courses)
+        .set({ hasCertificate: true })
+        .where(eq(courses.id, repetitionFixture.course.id));
+      return service.createCertificate(repetitionFixture.user.id, repetitionFixture.course.id);
     });
     const info = await inTenant(() =>
-      repetitionService.repeat(f.course.id, f.user.id, f.current.id),
+      repetitionService.repeat(
+        repetitionFixture.course.id,
+        repetitionFixture.user.id,
+        repetitionFixture.current.id,
+      ),
     );
     await inTenant(async () => {
       const [old] = await db
@@ -1137,14 +1294,17 @@ describe("Course repetition (e2e)", () => {
         .where(eq(certificates.id, oldCertificate.id));
       expect(old.status).toBe("active");
     });
-    const cookie = await cookieFor(f.user, app);
+    const cookie = await cookieFor(repetitionFixture.user, app);
     await request(app.getHttpServer())
-      .post(`/api/studentLessonProgress?id=${f.lesson.id}&language=en`)
+      .post(`/api/studentLessonProgress?id=${repetitionFixture.lesson.id}&language=en`)
       .set("Cookie", cookie)
       .set("x-course-learning-state-id", info.repetition!.id)
       .expect(201);
     await inTenant(async () => {
-      const rows = await db.select().from(certificates).where(eq(certificates.userId, f.user.id));
+      const rows = await db
+        .select()
+        .from(certificates)
+        .where(eq(certificates.userId, repetitionFixture.user.id));
       expect(rows).toHaveLength(2);
       expect(rows.find((row) => row.id === oldCertificate.id)?.archiveReason).toBe("replaced");
       expect(rows.filter((row) => row.status === "active")).toHaveLength(1);
@@ -1157,15 +1317,21 @@ describe("Course repetition (e2e)", () => {
   it.each(["expiry", "validity"])(
     "keeps earned completion without any repetition after opt-out and certificate %s",
     async (operation) => {
-      const f = await fixture();
+      const repetitionFixture = await fixture();
       await inTenant(async () => {
         const service = app.get(CertificatesService);
-        await db.update(courses).set({ hasCertificate: true }).where(eq(courses.id, f.course.id));
-        const certificate = await service.createCertificate(f.user.id, f.course.id);
         await db
           .update(courses)
-          .set({ settings: { ...f.course.settings, repetitionEnabled: false } })
-          .where(eq(courses.id, f.course.id));
+          .set({ hasCertificate: true })
+          .where(eq(courses.id, repetitionFixture.course.id));
+        const certificate = await service.createCertificate(
+          repetitionFixture.user.id,
+          repetitionFixture.course.id,
+        );
+        await db
+          .update(courses)
+          .set({ settings: { ...repetitionFixture.course.settings, repetitionEnabled: false } })
+          .where(eq(courses.id, repetitionFixture.course.id));
         await db
           .update(certificates)
           .set({ issuedAt: "2026-01-01T12:00:00.000Z", expiresAt: "2026-01-02T12:00:00.000Z" })
@@ -1174,16 +1340,16 @@ describe("Course repetition (e2e)", () => {
           await service.expireCertificates();
         } else {
           await service.applyValidityToExistingCertificates(
-            f.course.id,
+            repetitionFixture.course.id,
             {
               type: CERTIFICATE_VALIDITY_TYPES.PERIOD,
               value: 1,
               unit: CERTIFICATE_VALIDITY_UNITS.DAYS,
             },
             {
-              userId: f.user.id,
-              email: f.user.email,
-              tenantId: f.user.tenantId,
+              userId: repetitionFixture.user.id,
+              email: repetitionFixture.user.email,
+              tenantId: repetitionFixture.user.tenantId,
               permissions: [],
               roleSlugs: [],
             },
@@ -1195,21 +1361,24 @@ describe("Course repetition (e2e)", () => {
           .where(eq(certificates.id, certificate.id));
         expect(expired.status).toBe("archived");
         expect(expired.archiveReason).toBe("expired");
-        const info = await repetitionService.getInfo(f.course.id, f.user.id);
-        expect(info.current?.id).toBe(f.current.id);
-        expect(info.current?.completedAt).toBe(f.current.completedAt);
+        const info = await repetitionService.getInfo(
+          repetitionFixture.course.id,
+          repetitionFixture.user.id,
+        );
+        expect(info.current?.id).toBe(repetitionFixture.current.id);
+        expect(info.current?.completedAt).toBe(repetitionFixture.current.completedAt);
         expect(info.repetition).toBeNull();
         const [enrollment] = await db
           .select()
           .from(studentCourses)
-          .where(eq(studentCourses.studentId, f.user.id));
+          .where(eq(studentCourses.studentId, repetitionFixture.user.id));
         expect(enrollment.progress).toBe("completed");
-        expect(enrollment.completedAt).toBe(f.current.completedAt);
+        expect(enrollment.completedAt).toBe(repetitionFixture.current.completedAt);
         const [progress] = await db
           .select()
           .from(studentLessonProgress)
-          .where(eq(studentLessonProgress.studentId, f.user.id));
-        expect(progress.completedAt).toBe(f.current.completedAt);
+          .where(eq(studentLessonProgress.studentId, repetitionFixture.user.id));
+        expect(progress.completedAt).toBe(repetitionFixture.current.completedAt);
       });
     },
   );
@@ -1249,75 +1418,101 @@ describe("Course repetition (e2e)", () => {
   });
 
   it("keeps completion and repetition when a certificate expires after opt-out, and honors manual reset", async () => {
-    const f = await fixture();
+    const repetitionFixture = await fixture();
     await inTenant(async () => {
       const service = app.get(CertificatesService);
-      await db.update(courses).set({ hasCertificate: true }).where(eq(courses.id, f.course.id));
-      const certificate = await service.createCertificate(f.user.id, f.course.id);
-      await repetitionService.repeat(f.course.id, f.user.id, f.current.id);
       await db
         .update(courses)
-        .set({ settings: { ...f.course.settings, repetitionEnabled: false } })
-        .where(eq(courses.id, f.course.id));
+        .set({ hasCertificate: true })
+        .where(eq(courses.id, repetitionFixture.course.id));
+      const certificate = await service.createCertificate(
+        repetitionFixture.user.id,
+        repetitionFixture.course.id,
+      );
+      await repetitionService.repeat(
+        repetitionFixture.course.id,
+        repetitionFixture.user.id,
+        repetitionFixture.current.id,
+      );
+      await db
+        .update(courses)
+        .set({ settings: { ...repetitionFixture.course.settings, repetitionEnabled: false } })
+        .where(eq(courses.id, repetitionFixture.course.id));
       await db
         .update(certificates)
         .set({ expiresAt: "2026-01-02T12:00:00.000Z" })
         .where(eq(certificates.id, certificate.id));
       await service.expireCertificates();
-      expect((await repetitionService.getInfo(f.course.id, f.user.id)).repetition).not.toBeNull();
+      expect(
+        (await repetitionService.getInfo(repetitionFixture.course.id, repetitionFixture.user.id))
+          .repetition,
+      ).not.toBeNull();
       const [enrollment] = await db
         .select()
         .from(studentCourses)
-        .where(eq(studentCourses.studentId, f.user.id));
+        .where(eq(studentCourses.studentId, repetitionFixture.user.id));
       expect(enrollment.completedAt).toBeTruthy();
       await db
         .update(certificates)
         .set({ status: "active", expiresAt: null })
         .where(eq(certificates.id, certificate.id));
       await service.resetCourseCertificates(
-        f.course.id,
-        { scope: "users", userIds: [f.user.id], sendEmail: false },
+        repetitionFixture.course.id,
+        { scope: "users", userIds: [repetitionFixture.user.id], sendEmail: false },
         {
-          userId: f.user.id,
-          email: f.user.email,
-          tenantId: f.user.tenantId,
+          userId: repetitionFixture.user.id,
+          email: repetitionFixture.user.email,
+          tenantId: repetitionFixture.user.tenantId,
           permissions: [PERMISSIONS.COURSE_ENROLLMENT],
           roleSlugs: [],
         },
       );
-      expect((await repetitionService.getInfo(f.course.id, f.user.id)).repetition).toBeNull();
+      expect(
+        (await repetitionService.getInfo(repetitionFixture.course.id, repetitionFixture.user.id))
+          .repetition,
+      ).toBeNull();
       const [reset] = await db
         .select()
         .from(studentCourses)
-        .where(eq(studentCourses.studentId, f.user.id));
+        .where(eq(studentCourses.studentId, repetitionFixture.user.id));
       expect(reset.completedAt).toBeNull();
       expect(reset.progress).toBe("not_started");
     });
   });
 
   it("retains the accepted result and certificate when new issuance fails", async () => {
-    const f = await fixture();
+    const repetitionFixture = await fixture();
     const service = app.get(CertificatesService);
     const old = await inTenant(async () => {
-      await db.update(courses).set({ hasCertificate: true }).where(eq(courses.id, f.course.id));
-      return service.createCertificate(f.user.id, f.course.id);
+      await db
+        .update(courses)
+        .set({ hasCertificate: true })
+        .where(eq(courses.id, repetitionFixture.course.id));
+      return service.createCertificate(repetitionFixture.user.id, repetitionFixture.course.id);
     });
     const info = await inTenant(() =>
-      repetitionService.repeat(f.course.id, f.user.id, f.current.id),
+      repetitionService.repeat(
+        repetitionFixture.course.id,
+        repetitionFixture.user.id,
+        repetitionFixture.current.id,
+      ),
     );
     const failedIssuance = jest
       .spyOn(service, "createCertificate")
       .mockRejectedValueOnce(new Error("Certificate issuance failed"));
     try {
-      const cookie = await cookieFor(f.user, app);
+      const cookie = await cookieFor(repetitionFixture.user, app);
       await request(app.getHttpServer())
-        .post(`/api/studentLessonProgress?id=${f.lesson.id}&language=en`)
+        .post(`/api/studentLessonProgress?id=${repetitionFixture.lesson.id}&language=en`)
         .set("Cookie", cookie)
         .set("x-course-learning-state-id", info.repetition!.id)
         .expect(500);
       await inTenant(async () => {
-        const after = await repetitionService.getInfo(f.course.id, f.user.id);
-        expect(after.current?.id).toBe(f.current.id);
+        const after = await repetitionService.getInfo(
+          repetitionFixture.course.id,
+          repetitionFixture.user.id,
+        );
+        expect(after.current?.id).toBe(repetitionFixture.current.id);
         expect(after.repetition?.id).toBe(info.repetition?.id);
         const [certificate] = await db
           .select()

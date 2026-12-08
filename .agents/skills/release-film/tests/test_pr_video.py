@@ -112,6 +112,7 @@ class Inputs(unittest.TestCase):
                 {item["path"] for item in inputs["files"]}, {"screen.tsx", "button.tsx"}
             )
             self.assertTrue(all(set(item) == {"path"} for item in inputs["files"]))
+            self.assertIn("second visible change", inputs["commit_subjects"])
             self.assertNotIn("new status", json.dumps(inputs))
             self.assertNotIn("old status", json.dumps(inputs))
 
@@ -145,6 +146,8 @@ class Inputs(unittest.TestCase):
                 if arguments[0] == "diff":
                     self.assertIn("--name-only", arguments)
                     return "apps/web/screen.tsx\0"
+                if arguments[0] == "log":
+                    return "Update the visible screen"
                 if arguments[0] == "ls-tree":
                     self.assertIn(HEAD, arguments)
                     return existing + "\0"
@@ -227,6 +230,21 @@ class DispatchIdentity(unittest.TestCase):
 
 
 class Recorder(unittest.TestCase):
+    def test_record_command_invokes_recorder(self):
+        arguments = [
+            "pr_video.py", "record", "--run", "run-dir",
+            "--repo-dir", "trusted-repo", "--bundle", "bundle-dir",
+        ]
+        manifest = {"status": "recorded"}
+        with (
+            patch.object(sys, "argv", arguments),
+            patch.object(pr_video, "record", return_value=manifest) as recorder,
+            patch("builtins.print") as output,
+        ):
+            pr_video.main()
+        recorder.assert_called_once_with("run-dir", "trusted-repo", "bundle-dir")
+        output.assert_called_once_with(json.dumps(manifest, ensure_ascii=False))
+
     def test_pr_helper_is_copied_from_control_checkout_only(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

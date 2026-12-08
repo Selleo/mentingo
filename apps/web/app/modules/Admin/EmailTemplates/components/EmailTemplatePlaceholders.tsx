@@ -2,10 +2,11 @@ import {
   AUTOMATION_PLACEHOLDER_TYPES,
   AUTOMATION_RESERVED_BRANDING_PLACEHOLDER,
 } from "@repo/shared";
-import { Check, Info, Pencil, Plus, Search, Trash2, Variable } from "lucide-react";
+import { Check, Info, Pencil, Plus, Trash2, Variable } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { SearchInput } from "~/components/SearchInput/SearchInput";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
@@ -123,20 +124,18 @@ export function EmailTemplatePlaceholders({
       <p className="text-xs leading-relaxed text-neutral-500">
         {t("emailTemplates.ui.tagMappingHint")}
       </p>
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-2 top-3 size-4 text-neutral-400" />
-        <Input
-          data-testid={EMAIL_TEMPLATES_HANDLES.VARIABLE_SEARCH}
-          value={search}
-          onChange={(event) => {
-            setSearch(event.target.value);
-            setEditingIndex(null);
-          }}
-          className="pl-8"
-          placeholder={t("emailTemplates.ui.searchVariables")}
-          aria-label={t("emailTemplates.ui.searchVariables")}
-        />
-      </div>
+      <SearchInput
+        fieldSize="sm"
+        data-testid={EMAIL_TEMPLATES_HANDLES.VARIABLE_SEARCH}
+        value={search}
+        onChange={(event) => {
+          setSearch(event.target.value);
+          setEditingIndex(null);
+        }}
+        className="max-w-none"
+        placeholder={t("emailTemplates.ui.searchVariables")}
+        aria-label={t("emailTemplates.ui.searchVariables")}
+      />
       <TooltipProvider delayDuration={200}>
         <div className="space-y-1.5">
           {filteredVariables.map((variable, variableIndex) => {

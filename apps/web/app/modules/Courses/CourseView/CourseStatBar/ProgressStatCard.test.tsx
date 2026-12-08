@@ -12,6 +12,8 @@ describe("ProgressStatCard", () => {
       <ProgressStatCard
         completedChapterCount={1}
         courseChapterCount={3}
+        progressPercentage={33}
+        isAttemptCompleted={false}
         isDraftCourse={false}
         isAdminExperience={false}
         onEnterLearningMode={vi.fn()}
@@ -31,6 +33,8 @@ describe("ProgressStatCard", () => {
       <ProgressStatCard
         completedChapterCount={3}
         courseChapterCount={3}
+        progressPercentage={100}
+        isAttemptCompleted
         isDraftCourse={false}
         isAdminExperience={false}
         onEnterLearningMode={vi.fn()}
@@ -44,6 +48,25 @@ describe("ProgressStatCard", () => {
     expect(screen.getByText("100%")).toBeInTheDocument();
   });
 
+  it("keeps a completed course finished after a chapter is added to it", () => {
+    renderWith().render(
+      <ProgressStatCard
+        completedChapterCount={3}
+        courseChapterCount={4}
+        progressPercentage={100}
+        isAttemptCompleted
+        isDraftCourse={false}
+        isAdminExperience={false}
+        onEnterLearningMode={vi.fn()}
+        timeLeftSeconds={1_800}
+      />,
+    );
+
+    expect(screen.getByText("Course finished")).toBeInTheDocument();
+    expect(screen.getByText("3 / 4 chapters")).toBeInTheDocument();
+    expect(screen.getByText("100%")).toBeInTheDocument();
+  });
+
   it("lets admins enter learning mode instead of showing learner progress details", async () => {
     const user = userEvent.setup();
     const onEnterLearningMode = vi.fn();
@@ -52,6 +75,8 @@ describe("ProgressStatCard", () => {
       <ProgressStatCard
         completedChapterCount={1}
         courseChapterCount={3}
+        progressPercentage={33}
+        isAttemptCompleted={false}
         isDraftCourse={false}
         isAdminExperience
         onEnterLearningMode={onEnterLearningMode}
@@ -75,6 +100,8 @@ describe("ProgressStatCard", () => {
       <ProgressStatCard
         completedChapterCount={1}
         courseChapterCount={3}
+        progressPercentage={33}
+        isAttemptCompleted={false}
         isDraftCourse
         isAdminExperience
         onEnterLearningMode={onEnterLearningMode}

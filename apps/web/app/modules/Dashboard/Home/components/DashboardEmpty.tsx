@@ -9,7 +9,7 @@ export function DashboardEmpty({ isEditing }: DashboardEmptyProps) {
   const { t } = useTranslation();
 
   return (
-    <div className="flex min-h-80 flex-col items-center justify-center rounded-2xl border border-dashed border-neutral-300 bg-white px-6 text-center">
+    <div className="flex min-h-80 flex-col items-center justify-center rounded-mds-card border border-dashed border-neutral-300 bg-mds-bg-surface px-6 text-center">
       <div className="flex size-12 items-center justify-center rounded-2xl bg-primary-50">
         <LayoutDashboard className="size-6 text-primary-700" aria-hidden="true" />
       </div>

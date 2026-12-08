@@ -149,10 +149,7 @@ export const ProfileEditCard = ({
           )}
         />
         {userAvatarUrl && (
-          <Button
-            onClick={removeImage}
-            className="mb-4 mt-4 rounded bg-red-500 px-6 py-2 text-white"
-          >
+          <Button onClick={removeImage} className="mb-4 mt-4 bg-red-500 px-6 py-2 text-white">
             <Icon name="TrashIcon" className="mr-2" />
             {t("contentCreatorView.button.deleteProfilePicture")}
           </Button>

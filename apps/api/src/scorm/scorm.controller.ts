@@ -82,9 +82,11 @@ import {
   scormRuntimeFinishResponseSchema,
   scormRuntimeFinishSchema,
 } from "./schemas/scormRuntime.schema";
+import { assertSupportedTusVersion, parseTusMetadata, setTusHeaders } from "./scorm-tus-protocol";
 import { SCORM_TUS_STATE_TTL } from "./scorm-tus-upload.constants";
 import { ScormTusUploadService } from "./scorm-tus-upload.service";
-import { ScormService } from "./scorm.service";
+import { ScormImportService } from "./services/scorm-import.service";
+import { ScormRuntimeService } from "./services/scorm-runtime.service";
 
 import type { RenewScormContentResponse } from "./schemas/scormContent.schema";
 import type {
@@ -101,7 +103,8 @@ import type {
 @Controller("scorm")
 export class ScormController {
   constructor(
-    private readonly scormService: ScormService,
+    private readonly scormImportService: ScormImportService,
+    private readonly scormRuntimeService: ScormRuntimeService,
     private readonly scormTusUploadService: ScormTusUploadService,
     private readonly scormContentAccessService: ScormContentAccessService,
     @Inject(REDIS_CLIENT) private readonly redis: RedisClient,
@@ -121,7 +124,10 @@ export class ScormController {
     @Body() body: InitScormImportBody,
     @CurrentUser() currentUser: CurrentUserType,
   ): Promise<InitScormImportResponse> {
-    const upload = await this.scormService.initTusImport({ importRequest: body, currentUser });
+    const upload = await this.scormImportService.initTusImport({
+      importRequest: body,
+      currentUser,
+    });
 
     await this.scormTusUploadService.createSession({
       ...upload,
@@ -141,13 +147,13 @@ export class ScormController {
 
   @Options("import/tus")
   async tusOptionsBase(@Res() res: Response) {
-    this.scormService.setTusHeaders(res);
+    setTusHeaders(res);
     return res.status(204).send();
   }
 
   @Options("import/tus/:packageId")
   async tusOptionsUpload(@Res() res: Response) {
-    this.scormService.setTusHeaders(res);
+    setTusHeaders(res);
     return res.status(204).send();
   }
 
@@ -162,11 +168,9 @@ export class ScormController {
     @Res() res: Response,
     @CurrentUser("userId") currentUserId: UUIDType,
   ) {
-    this.scormService.ensureTusVersion(req);
+    assertSupportedTusVersion(req);
 
-    const metadata = this.scormService.parseTusMetadata(
-      req.headers["upload-metadata"] as string | undefined,
-    );
+    const metadata = parseTusMetadata(req.headers["upload-metadata"] as string | undefined);
     const packageId = metadata.uploadId as UUIDType | undefined;
 
     if (!packageId) {
@@ -180,7 +184,7 @@ export class ScormController {
     }
 
     const location = `/api/scorm/import/tus/${packageId}`;
-    this.scormService.setTusHeaders(res, { Location: location });
+    setTusHeaders(res, { Location: location });
 
     return res.status(201).send();
   }
@@ -197,7 +201,7 @@ export class ScormController {
     @Res() res: Response,
     @CurrentUser("userId") currentUserId: UUIDType,
   ) {
-    this.scormService.ensureTusVersion(req);
+    assertSupportedTusVersion(req);
     if (req.mcpUploadGrant) assertScormTusGrant(req.mcpUploadGrant, packageId);
 
     const session = await this.scormTusUploadService.getSession(packageId);
@@ -205,7 +209,7 @@ export class ScormController {
       throw new BadRequestException("adminScorm.errors.uploadSessionNotFound");
     }
 
-    this.scormService.setTusHeaders(res, {
+    setTusHeaders(res, {
       "Upload-Offset": String(session.offset),
       "Upload-Length": String(session.uploadLength),
     });
@@ -225,7 +229,7 @@ export class ScormController {
     @Res() res: Response,
     @CurrentUser("userId") currentUserId: UUIDType,
   ) {
-    this.scormService.ensureTusVersion(req);
+    assertSupportedTusVersion(req);
     if (req.mcpUploadGrant) assertScormTusGrant(req.mcpUploadGrant, packageId);
 
     const uploadOffset = Number(req.headers["upload-offset"]);
@@ -242,7 +246,7 @@ export class ScormController {
       currentUserId,
     );
 
-    this.scormService.setTusHeaders(res, { "Upload-Offset": String(result.offset) });
+    setTusHeaders(res, { "Upload-Offset": String(result.offset) });
 
     if (result.conflict) return res.status(409).send();
 
@@ -267,7 +271,7 @@ export class ScormController {
     if (request.mcpUploadGrant) assertScormTusGrant(request.mcpUploadGrant, packageId);
     const session = await this.scormTusUploadService.completeUpload(packageId, currentUser.userId);
 
-    const result = await this.scormService.completeTusImport({ session, currentUser });
+    const result = await this.scormImportService.completeTusImport({ session, currentUser });
 
     await this.scormTusUploadService.clearSession(packageId);
 
@@ -331,7 +335,7 @@ export class ScormController {
         thumbnail,
       );
 
-    const thumbnailS3Key = await this.scormService.resolveThumbnailS3Key(
+    const thumbnailS3Key = await this.scormImportService.resolveThumbnailS3Key(
       createScormCourseBody.thumbnailS3Key,
       thumbnail,
       currentUser,
@@ -339,7 +343,7 @@ export class ScormController {
 
     const isPlaywrightTest =
       !request.mcpUploadGrant && Boolean(request.headers["x-playwright-test"]);
-    const { id } = await this.scormService.createCourseImport({
+    const { id } = await this.scormImportService.createCourseImport({
       scormPackage: scormPackage!,
       metadata: {
         ...createScormCourseBody,
@@ -393,7 +397,7 @@ export class ScormController {
         scormPackage!,
         createScormLessonBody,
       );
-    const { id } = await this.scormService.createLessonImport({
+    const { id } = await this.scormImportService.createLessonImport({
       scormPackage: scormPackage!,
       metadata: createScormLessonBody,
       currentUser,
@@ -450,7 +454,7 @@ export class ScormController {
         lessonId,
         files?.[SCORM_THUMBNAIL_FIELD]?.[0],
       );
-    const { id } = await this.scormService.attachLessonPackage({
+    const { id } = await this.scormImportService.attachLessonPackage({
       lessonId,
       scormPackage: scormPackage!,
       metadata: attachScormLessonPackageBody,
@@ -546,7 +550,11 @@ export class ScormController {
     @Body() body: ScormRuntimeCommitBody,
     @CurrentUser() currentUser: CurrentUserType,
   ): Promise<BaseResponse<ScormRuntimeCommitResponse>> {
-    const result = await this.scormService.commitRuntime({ body, currentUser, finish: false });
+    const result = await this.scormRuntimeService.commitRuntime({
+      body,
+      currentUser,
+      finish: false,
+    });
 
     return new BaseResponse({
       committed: true,
@@ -569,7 +577,11 @@ export class ScormController {
     @Body() body: ScormRuntimeFinishBody,
     @CurrentUser() currentUser: CurrentUserType,
   ): Promise<BaseResponse<ScormRuntimeFinishResponse>> {
-    const result = await this.scormService.commitRuntime({ body, currentUser, finish: true });
+    const result = await this.scormRuntimeService.commitRuntime({
+      body,
+      currentUser,
+      finish: true,
+    });
 
     return new BaseResponse({
       finished: true,

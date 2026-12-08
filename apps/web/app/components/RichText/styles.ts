@@ -32,7 +32,7 @@ export const defaultClasses = {
       [&_[contenteditable='true']>ul>li_ul_li]:pl-4
       [&_[contenteditable='false']>ul>li]:pl-4
       [&_[contenteditable='false']>ul>li_ul_li]:pl-4
-      [&_ul>li]:marker:text-neutral-400
+      [&_ul>li]:marker:text-neutral-500
       [&_ul>li>p]:inline
       [&_ul>li>p]:text-neutral-900
     `,

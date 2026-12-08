@@ -103,9 +103,7 @@ export default function ArticleDetailsPage() {
               }}
             >
               <Icon name="Edit" className="size-4" />
-              <span className="text-sm font-semibold leading-5 text-neutral-800">
-                {t("common.button.edit")}
-              </span>
+              <span>{t("common.button.edit")}</span>
             </Button>
             <DeleteArticleDialog
               articleId={articleId}
@@ -174,10 +172,8 @@ export default function ArticleDetailsPage() {
               }}
               disabled={!article.previousArticle}
             >
-              <Icon name="ChevronLeft" className="size-5 text-neutral-800" />
-              <span className="text-sm font-semibold leading-5 text-neutral-800">
-                {t("articlesView.previousArticle")}
-              </span>
+              <Icon name="ChevronLeft" className="size-4" />
+              <span>{t("articlesView.previousArticle")}</span>
             </Button>
             <Button
               data-testid={ARTICLE_DETAILS_PAGE_HANDLES.NEXT_BUTTON}
@@ -189,10 +185,8 @@ export default function ArticleDetailsPage() {
               }}
               disabled={!article.nextArticle}
             >
-              <span className="text-sm font-semibold leading-5 text-neutral-800">
-                {t("articlesView.nextArticle")}
-              </span>
-              <Icon name="ChevronRight" className="size-5 text-neutral-800" />
+              <span>{t("articlesView.nextArticle")}</span>
+              <Icon name="ChevronRight" className="size-4" />
             </Button>
           </div>
         </div>

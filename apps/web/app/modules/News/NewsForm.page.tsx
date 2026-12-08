@@ -328,7 +328,6 @@ function NewsFormPage() {
                     name={`translations.${activeLanguage}.title` as const}
                     placeholder={t("newsView.placeholder.title")}
                     data-testid={NEWS_FORM_PAGE_HANDLES.TITLE_INPUT}
-                    className="h-11 bg-white text-base font-medium shadow-sm transition-shadow focus-visible:shadow-md"
                   />
                 </div>
                 <FormField
@@ -341,10 +340,7 @@ function NewsFormPage() {
                         value={field.value}
                         onValueChange={(value) => field.onChange(value as NewsFormValues["status"])}
                       >
-                        <SelectTrigger
-                          data-testid={NEWS_FORM_PAGE_HANDLES.STATUS_SELECT}
-                          className="h-11 bg-white font-medium shadow-sm transition-shadow focus:shadow-md"
-                        >
+                        <SelectTrigger data-testid={NEWS_FORM_PAGE_HANDLES.STATUS_SELECT}>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -378,7 +374,7 @@ function NewsFormPage() {
                           maxRows={8}
                           placeholder={t("newsView.placeholder.summary")}
                           data-testid={NEWS_FORM_PAGE_HANDLES.SUMMARY_INPUT}
-                          className="min-h-24 resize-none bg-white shadow-sm transition-shadow focus-visible:shadow-md"
+                          className="min-h-24 resize-none"
                         />
                       </FormControl>
                       <FormMessage />

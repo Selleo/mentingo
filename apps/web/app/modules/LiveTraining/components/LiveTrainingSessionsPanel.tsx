@@ -240,7 +240,7 @@ function LiveTrainingSessionCard({
             </Badge>
             {dateRange && (
               <span className="inline-flex min-w-0 items-center gap-1.5 text-sm text-neutral-600">
-                <CalendarClock className="size-4 shrink-0 text-neutral-400" />
+                <CalendarClock className="size-4 shrink-0 text-neutral-500" />
                 <span className="truncate">{dateRange}</span>
               </span>
             )}

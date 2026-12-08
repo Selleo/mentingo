@@ -283,7 +283,7 @@ const AuthoringQuestionCard = ({
         }}
       />
       <div className="flex items-center justify-between gap-2 px-1.5 pt-1">
-        <span className="hidden text-[11px] text-neutral-400 sm:inline">
+        <span className="hidden text-[11px] text-neutral-500 sm:inline">
           {t("courseAuthoring.conversation.questionSubmitHint")}
         </span>
         <Button
@@ -325,7 +325,7 @@ const AuthoringQuestionCard = ({
                 type="button"
                 variant="outline"
                 className={cn(
-                  "group h-auto min-h-12 w-full justify-start gap-3 whitespace-normal rounded-xl border-neutral-200 bg-white px-3 py-2.5 text-left font-normal text-neutral-800 hover:border-primary-400 hover:bg-primary-50 hover:text-neutral-950 hover:opacity-100",
+                  "group h-auto min-h-12 w-full justify-start gap-3 whitespace-normal border-neutral-200 bg-white px-3 py-2.5 text-left font-normal text-neutral-800 hover:border-primary-400 hover:bg-primary-50 hover:text-neutral-950 hover:opacity-100",
                   submittingAnswer === choice && "border-primary-500 bg-primary-50",
                 )}
                 disabled={submitting || !onAnswer}
@@ -352,7 +352,7 @@ const AuthoringQuestionCard = ({
               type="button"
               variant="outline"
               className={cn(
-                "group h-auto min-h-12 w-full justify-start gap-3 rounded-xl border-dashed border-neutral-300 bg-white px-3 py-2.5 text-left font-normal text-neutral-600 hover:border-primary-400 hover:bg-primary-50 hover:text-neutral-900",
+                "group h-auto min-h-12 w-full justify-start gap-3 border-dashed border-neutral-300 bg-white px-3 py-2.5 text-left font-normal text-neutral-600 hover:border-primary-400 hover:bg-primary-50 hover:text-neutral-900",
                 otherSelected && "border-solid border-primary-400 bg-primary-50 text-primary-800",
               )}
               disabled={submitting || !onAnswer}
@@ -371,7 +371,7 @@ const AuthoringQuestionCard = ({
           answerForm
         )}
         {shortcutsEnabled && (
-          <p className="hidden text-[11px] text-neutral-400 sm:block">
+          <p className="hidden text-[11px] text-neutral-500 sm:block">
             {t("courseAuthoring.conversation.questionShortcutHint")}
           </p>
         )}

@@ -203,6 +203,22 @@ describe("Course learner dashboard (e2e)", () => {
         }),
       ]);
     });
+
+    it("reports the lesson count and estimated duration for the course card", async () => {
+      const { learner, author } = await arrangeLearnerWithAuthor();
+      const course = await listingHelpers.arrangeCourse({ authorId: author.id });
+      await listingHelpers.arrangeEnrollment(learner.user.id, course.id);
+
+      const response = await listLearnerCourses(learner);
+
+      expect(response.body.data).toEqual([
+        expect.objectContaining({
+          id: course.id,
+          lessonCount: 0,
+          estimatedDurationMinutes: 0,
+        }),
+      ]);
+    });
   });
 
   describe("GET /api/course/dashboard-summary", () => {

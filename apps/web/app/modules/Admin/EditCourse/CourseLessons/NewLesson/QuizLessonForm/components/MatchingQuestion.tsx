@@ -260,7 +260,7 @@ const MatchingQuestion = ({
                                     <div className="group">
                                       <Icon
                                         name="TrashIcon"
-                                        className="size-7 cursor-pointer sm:ml-3 rounded-lg bg-error-50 p-1 text-error-500 group-hover:bg-error-600 group-hover:text-white"
+                                        className="size-7 cursor-pointer sm:ml-3 rounded-lg bg-error-50 p-1 text-error-600 group-hover:bg-error-600 group-hover:text-white"
                                         onClick={() => handleRemoveOption(index)}
                                       />
                                     </div>

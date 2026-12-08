@@ -4,6 +4,7 @@ import { ArticlesController } from "src/articles/articles.controller";
 import { CategoryController } from "src/category/category.controller";
 import { ChapterController } from "src/chapter/chapter.controller";
 import { REQUIRED_PERMISSIONS_KEY } from "src/common/decorators/require-permission.decorator";
+import { CourseDeletionController } from "src/courses/authoring/course-deletion.controller";
 import { CourseController } from "src/courses/course.controller";
 import { LearningPathController } from "src/learning-path/controllers/learning-path.controller";
 import { NewsController } from "src/news/news.controller";
@@ -20,7 +21,7 @@ const TOOL_REST_PERMISSION_PAIRS: Array<{
   },
   {
     tool: "delete_course",
-    restHandler: CourseController.prototype.deleteCourse,
+    restHandler: CourseDeletionController.prototype.deleteCourse,
     mcpPermissions: [PERMISSIONS.COURSE_DELETE],
   },
   {

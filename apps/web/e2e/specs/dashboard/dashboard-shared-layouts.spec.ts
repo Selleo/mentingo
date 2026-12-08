@@ -290,9 +290,9 @@ test("uses catalog sizes for alignment and does not offer an invalid span", asyn
     });
 
     await expect(calendar).toHaveClass(/md:col-span-4/);
-    await expect(calendar).toHaveAttribute("style", /grid-row: span 2/);
+    await expect(calendar).toHaveCSS("grid-row-start", "span 2");
     await expect(completion).toHaveClass(/col-span-1/);
-    await expect(completion).toHaveAttribute("style", /grid-row: span 1/);
+    await expect(completion).toHaveCSS("grid-row-start", "span 1");
 
     await page.getByTestId(DASHBOARD_EDIT_HANDLES.CUSTOMIZE).click();
     await page
@@ -303,7 +303,7 @@ test("uses catalog sizes for alignment and does not offer an invalid span", asyn
     await page.getByTestId(DASHBOARD_EDIT_HANDLES.sizeOption("4x3")).click();
 
     await expect.poll(() => state.getWidgets()[0]?.size).toBe("4x3");
-    await expect(calendar).toHaveAttribute("style", /grid-row: span 3/);
+    await expect(calendar).toHaveCSS("grid-row-start", "span 3");
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(calendar).toHaveClass(/col-span-2/);
     await expect(completion).toHaveClass(/col-span-1/);
@@ -405,7 +405,7 @@ test("autosaves resize and reorder without a global save", async ({ withWorkerPa
       page
         .getByTestId(DASHBOARD_WIDGET_HANDLES.SLOT)
         .filter({ has: page.getByTestId(DASHBOARD_WIDGET_HANDLES.ADMIN_TRAINING_COMPLETION) }),
-    ).toHaveAttribute("style", /grid-row: span 2/);
+    ).toHaveCSS("grid-row-start", "span 2");
     expect(state.unexpectedRequests).toEqual([]);
   });
 });

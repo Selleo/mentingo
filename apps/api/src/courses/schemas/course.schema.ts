@@ -41,6 +41,8 @@ export const studentCourseSchema = Type.Object({
   repetitionCompletedChapterCount: Type.Optional(Type.Union([Type.Number(), Type.Null()])),
   ...courseSchema.properties,
   completedChapterCount: Type.Number(),
+  isCompleted: Type.Boolean(),
+  progressPercentage: Type.Number({ minimum: 0, maximum: 100 }),
   enrolled: Type.Optional(Type.Boolean()),
   dueDate: Type.Union([Type.String(), Type.Null()]),
   slug: Type.String(),
@@ -172,6 +174,11 @@ export const allStudentCourseProgressionSchema = Type.Array(studentCourseProgres
 export const allStudentQuizResultsSchema = Type.Array(studentQuizResultSchema);
 export const allStudentAiMentorResultsSchema = Type.Array(studentAiMentorResultSchema);
 
+export const courseEnrollmentMessageResponseSchema = Type.Object({ message: Type.String() });
+export const courseMissingTranslationsResponseSchema = Type.Object({
+  hasMissingTranslations: Type.Boolean(),
+});
+
 export const allCoursesSchema = Type.Array(courseSchema);
 export const allStudentCoursesSchema = Type.Array(studentCourseSchema);
 export const allCoursesForContentCreatorSchema = Type.Array(coursesForContentCreatorSchema);
@@ -201,3 +208,7 @@ export type AllStudentQuizResultsResponse = Static<typeof allStudentQuizResultsS
 export type AllStudentAiMentorResultsResponse = Static<typeof allStudentAiMentorResultsSchema>;
 export type SupportedLanguagesBody = Static<typeof supportedLanguagesSchema>;
 export type EnrolledCourseGroupsPayload = Static<typeof enrolledCourseGroupsPayload>;
+export type CourseEnrollmentMessageResponse = Static<typeof courseEnrollmentMessageResponseSchema>;
+export type CourseMissingTranslationsResponse = Static<
+  typeof courseMissingTranslationsResponseSchema
+>;

@@ -93,6 +93,7 @@ function ForumCourseDiscussionList() {
         </div>
 
         <SearchInput
+          fieldSize="sm"
           value={tableState.searchInput}
           onChange={(event) => tableState.setSearchInput(event.target.value)}
           placeholder={t("forum.courseDiscussions.searchPlaceholder")}

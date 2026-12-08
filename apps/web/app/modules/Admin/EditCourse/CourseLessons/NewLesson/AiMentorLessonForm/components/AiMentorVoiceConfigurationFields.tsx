@@ -118,7 +118,7 @@ export const AiMentorVoiceConfigurationFields = ({
                   <Input
                     {...field}
                     value={field.value ?? ""}
-                    className="bg-white"
+                    className=""
                     placeholder={t(
                       "adminCourseView.curriculum.lesson.placeholder.customTTSReference",
                     )}

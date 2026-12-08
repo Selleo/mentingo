@@ -105,7 +105,7 @@ export default function CourseDescriptionModal({
               <ul className="space-y-3">
                 {course.learningOutcomes.map((outcome) => (
                   <li key={outcome} className="flex items-center gap-3">
-                    <span className="flex size-5 shrink-0 items-center justify-center rounded-full border-2 border-success-500 text-success-500">
+                    <span className="flex size-5 shrink-0 items-center justify-center rounded-full border-2 border-success-500 text-success-600">
                       <Check className="size-3" strokeWidth={3} />
                     </span>
                     <span className="text-lg font-medium leading-relaxed text-neutral-800">

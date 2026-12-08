@@ -71,18 +71,12 @@ export function CalendarDateTimeField({
           <PopoverTrigger asChild>
             <Button
               type="button"
-              variant="outline"
+              variant="field"
               data-testid={dateButtonTestId}
               aria-label={label}
-              className={cn(
-                "h-[42px] w-full justify-start gap-2 rounded-lg border-neutral-300 bg-white font-normal shadow-none",
-                {
-                  "text-neutral-950": selectedDate,
-                  "text-neutral-500": !selectedDate,
-                },
-              )}
+              className={cn("w-full", { "text-mds-text-placeholder": !selectedDate })}
             >
-              <CalendarDays className="size-4 shrink-0 text-neutral-500" />
+              <CalendarDays className="size-4 shrink-0 text-mds-text-muted" aria-hidden="true" />
               <span className="truncate text-left">
                 {selectedDate
                   ? format(selectedDate, "PPP", { locale: calendarLocale })

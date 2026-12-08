@@ -239,7 +239,7 @@ export default function LoginPage() {
           )}
 
           {loginResources.length > 0 && (
-            <div className="mt-4 flex flex-wrap items-center justify-center text-sm text-neutral-400">
+            <div className="mt-4 flex flex-wrap items-center justify-center text-sm text-neutral-500">
               {loginResources.map((resource, index) => (
                 <div key={resource.id} className="flex items-center">
                   {index > 0 && loginResources.length > 1 && (

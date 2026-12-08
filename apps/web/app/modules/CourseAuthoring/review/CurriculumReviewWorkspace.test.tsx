@@ -312,12 +312,30 @@ describe("CurriculumReviewWorkspace", () => {
         vi.fn().mockResolvedValue(undefined),
         {
           ...preview,
-          podcastAssets: [
-            { assetId: "pending-audio", operationId: "op-edit", altText: "Episode" },
-            { assetId: "ready-audio", operationId: "op-edit", altText: "Finished episode" },
-            { assetId: "unselected-audio", operationId: "elsewhere", altText: "Another episode" },
+          mediaAssets: [
+            {
+              assetId: "pending-audio",
+              operationId: "op-edit",
+              altText: "Episode",
+              purpose: "podcast",
+              required: true,
+            },
+            {
+              assetId: "ready-audio",
+              operationId: "op-edit",
+              altText: "Finished episode",
+              purpose: "podcast",
+              required: true,
+            },
+            {
+              assetId: "unselected-audio",
+              operationId: "elsewhere",
+              altText: "Another episode",
+              purpose: "podcast",
+              required: true,
+            },
           ],
-          podcastTasks: [
+          mediaTasks: [
             {
               taskId: "podcast-task",
               parentTaskId: "lesson-task",
@@ -349,9 +367,11 @@ describe("CurriculumReviewWorkspace", () => {
       expect(screen.queryByText("Finished episode")).not.toBeInTheDocument();
       expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
       if (status === "failed") {
+        expect(screen.getByText(/A media item failed to generate/)).toBeVisible();
         await user.click(screen.getByRole("button", { name: "Retry podcast" }));
         expect(retryPodcast).toHaveBeenCalledWith("pending-audio");
       } else {
+        expect(screen.getByText(/Media is still being prepared/)).toBeVisible();
         expect(screen.queryByRole("button", { name: "Retry podcast" })).not.toBeInTheDocument();
       }
       await user.click(apply);
@@ -359,10 +379,54 @@ describe("CurriculumReviewWorkspace", () => {
     },
   );
 
+  it("blocks Apply for a selected image while it is being generated", async () => {
+    const image = {
+      assetId: "pending-image",
+      operationId: "op-edit",
+      altText: "Delegation diagram",
+      purpose: "diagram" as const,
+      required: false,
+    };
+    const { applyReview } = renderWorkspace(vi.fn().mockResolvedValue(undefined), {
+      ...preview,
+      mediaAssets: [image],
+      mediaTasks: [
+        {
+          taskId: "image-task",
+          parentTaskId: "lesson-task",
+          request: {
+            ...image,
+            source: { type: "generated", content: "Delegation diagram", visualQuery: "diagram" },
+          },
+          status: "running",
+          action: null,
+          revision: null,
+          question: null,
+          ready: false,
+          terminalFailure: false,
+        },
+      ],
+    });
+    const apply = screen.getByTestId("course-authoring-review-apply");
+    expect(apply).toBeDisabled();
+    expect(screen.getByText("Delegation diagram")).toBeVisible();
+    expect(screen.getByText(/Media is still being prepared/)).toBeVisible();
+    await userEvent.setup().click(apply);
+    expect(applyReview).not.toHaveBeenCalled();
+  });
+
   it("applies when the selected podcasts are ready", async () => {
     const { applyReview } = renderWorkspace(vi.fn().mockResolvedValue(undefined), {
       ...preview,
-      podcastAssets: [{ assetId: "ready-audio", operationId: "op-edit", altText: "Episode" }],
+      mediaAssets: [
+        {
+          assetId: "ready-audio",
+          operationId: "op-edit",
+          altText: "Episode",
+          purpose: "podcast",
+          required: true,
+        },
+      ],
       readyAssetIds: ["ready-audio"],
     });
 

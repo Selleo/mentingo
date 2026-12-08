@@ -74,7 +74,7 @@ export const getActivityLogsColumns = (
           <span className="text-sm font-semibold text-neutral-950">
             {format(createdAt, "HH:mm:ss")}
           </span>
-          <span className="mt-1 text-sm text-neutral-400">{format(createdAt, "MMM d, yyyy")}</span>
+          <span className="mt-1 text-sm text-neutral-500">{format(createdAt, "MMM d, yyyy")}</span>
         </div>
       );
     },
@@ -146,7 +146,7 @@ export const getActivityLogsColumns = (
             type="button"
             variant="outline"
             size="icon"
-            className="size-9 rounded-lg border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900"
+            className="size-9 rounded-mds-button border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900"
             aria-label={t("activityLogsView.table.showDetails")}
             aria-expanded={isExpanded}
             aria-controls={`activity-log-details-${row.id}`}

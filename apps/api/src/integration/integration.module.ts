@@ -9,6 +9,7 @@ import { LocalizationModule } from "src/localization/localization.module";
 import { NativeArchiveModule } from "src/native-archive/native-archive.module";
 import { PermissionsModule } from "src/permissions/permissions.module";
 import { TenantsModule } from "src/super-admin/tenants.module";
+import { TenantUsageModule } from "src/tenant-usage/tenant-usage.module";
 import { UserModule } from "src/user/user.module";
 
 import { IntegrationApiKeyGuard } from "./guards/integration-api-key.guard";
@@ -34,6 +35,7 @@ import { IntegrationCourseExportService } from "./services/integration-course-ex
     PermissionsModule,
     LocalizationModule,
     TenantsModule,
+    TenantUsageModule,
     FileModule,
     NativeArchiveModule,
     ContentMarketplaceModule,

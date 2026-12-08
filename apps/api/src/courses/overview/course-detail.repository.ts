@@ -29,6 +29,11 @@ import {
 import { PROGRESS_STATUSES } from "src/utils/types/progress.type";
 
 import { localizedLearningOutcomesSql } from "../utils/course-learning-outcomes-sql";
+import {
+  countedChapterCountSql,
+  activeAttemptProgressPercentageSql,
+  studentCourseCompletedSql,
+} from "../utils/course-progress-sql";
 import { courseHasFreeChaptersSql } from "../utils/course-summary-sql";
 
 import type { CurrentUserType } from "src/common/types/current-user.type";
@@ -110,9 +115,13 @@ export class CourseDetailRepository {
           ? this.localizationService.getFieldByLanguage(courses.description, language)
           : this.localizationService.getLocalizedSqlField(courses.description, language),
         learningOutcomes: localizedLearningOutcomesSql(language, !useExactLanguage),
-        courseChapterCount: courses.chapterCount,
+        courseChapterCount: countedChapterCountSql(),
         completedChapterCount: sql<number>`CASE WHEN ${studentCourses.status} = ${COURSE_ENROLLMENT.ENROLLED} THEN COALESCE(${studentCourses.finishedChapterCount}, 0) ELSE 0 END`,
         enrolled: sql<boolean>`CASE WHEN ${studentCourses.status} = ${COURSE_ENROLLMENT.ENROLLED} THEN TRUE ELSE FALSE END`,
+        isCompleted: studentCourseCompletedSql(),
+        progressPercentage: sql<number>`CASE WHEN ${studentCourses.status} = ${
+          COURSE_ENROLLMENT.ENROLLED
+        } THEN ${activeAttemptProgressPercentageSql()} ELSE 0 END`,
         status: courses.status,
         courseType: courses.courseType,
         isArchived: courses.isArchived,
@@ -326,7 +335,7 @@ export class CourseDetailRepository {
         ),
         categoryId: categories.id,
         description: this.localizationService.getFieldByLanguage(courses.description, language),
-        courseChapterCount: courses.chapterCount,
+        courseChapterCount: countedChapterCountSql(),
         status: courses.status,
         priceInCents: courses.priceInCents,
         currency: courses.currency,

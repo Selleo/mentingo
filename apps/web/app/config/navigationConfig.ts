@@ -34,7 +34,6 @@ export type NavigationGroups = {
   icon?: IconName;
   isExpandable?: boolean;
   restrictedAccessRequirement?: PermissionRequirement;
-  restrictedManagingTenantAdmin?: boolean;
   testId?: string;
   items: NavigationItem[];
 };
@@ -53,6 +52,8 @@ export const getNavigationConfig = (
   isLeaderboardsEnabled = false,
   isGamificationEnabled = false,
   isForumEnabled = false,
+  // Tenants are managed only by the managing tenant's admins, and never in support mode.
+  canManageTenants = false,
 ): NavigationGroups[] => {
   const isAnyContentFeatureEnabled = isQAEnabled || isNewsEnabled || isArticlesEnabled;
 
@@ -223,42 +224,73 @@ export const getNavigationConfig = (
       icon: "Manage",
       isExpandable: true,
       testId: NAVIGATION_HANDLES.MANAGE_TOGGLE,
-      restrictedAccessRequirement: {
-        anyOf: [
-          PERMISSIONS.USER_MANAGE,
-          PERMISSIONS.GROUP_MANAGE,
-          PERMISSIONS.CATEGORY_MANAGE,
-          PERMISSIONS.BILLING_MANAGE,
-          PERMISSIONS.EMAIL_TEMPLATE_MANAGE,
-          PERMISSIONS.AUTOMATION_MANAGE,
-          PERMISSIONS.AUTOMATION_LOG_READ,
-          PERMISSIONS.GAMIFICATION_MANAGE,
-        ],
-      },
+      // Each item carries its route's requirement; the section shows when any item is visible.
       items: [
         {
           label: t("navigationSideBar.users"),
           path: "admin/users",
           iconName: "User",
           testId: NAVIGATION_HANDLES.USERS_LINK,
+          accessRequirement: routeAccessConfig["admin/users/*"],
         },
         {
           label: t("automations.title"),
           path: "admin/automations",
           iconName: "Workflow",
           testId: "navigation-automations",
+          accessRequirement: routeAccessConfig["admin/automations"],
         },
         {
           label: t("navigationSideBar.groups"),
           path: "admin/groups",
           iconName: "Users",
           testId: NAVIGATION_HANDLES.GROUPS_LINK,
+          accessRequirement: routeAccessConfig["admin/groups/*"],
         },
         {
           label: t("navigationSideBar.categories"),
           path: "admin/categories",
           iconName: "Categories",
           testId: NAVIGATION_HANDLES.CATEGORIES_LINK,
+          accessRequirement: routeAccessConfig["admin/categories/*"],
+        },
+        ...(isStripeConfigured
+          ? [
+              {
+                label: t("navigationSideBar.promotionCodes", "Promotion Codes"),
+                path: "admin/promotion-codes",
+                iconName: "HandCoins",
+                testId: NAVIGATION_HANDLES.PROMOTION_CODES_LINK,
+                accessRequirement: routeAccessConfig["admin/promotion-codes"],
+              } as NavigationItem,
+            ]
+          : []),
+        ...(canManageTenants
+          ? ([
+              {
+                label: t("navigationSideBar.tenants", "Tenants"),
+                path: "super-admin/tenants",
+                iconName: "Building",
+                testId: NAVIGATION_HANDLES.TENANTS_LINK,
+                accessRequirement: routeAccessConfig["super-admin/*"],
+              },
+            ] satisfies NavigationItem[])
+          : []),
+      ],
+    },
+    {
+      title: t("navigationSideBar.oversight"),
+      icon: "Timeline",
+      isExpandable: true,
+      testId: NAVIGATION_HANDLES.OVERSIGHT_TOGGLE,
+      // Each item carries its route's requirement; the section shows when any item is visible.
+      items: [
+        {
+          label: t("quizGrading.title"),
+          path: "quiz-grading",
+          iconName: "ClipboardCheck",
+          testId: NAVIGATION_HANDLES.QUIZ_GRADING_LINK,
+          accessRequirement: routeAccessConfig["quiz-grading"],
         },
         ...(isGamificationEnabled
           ? ([
@@ -267,50 +299,16 @@ export const getNavigationConfig = (
                 path: "admin/gamification",
                 iconName: "Trophy",
                 testId: NAVIGATION_HANDLES.GAMIFICATION_LINK,
+                accessRequirement: routeAccessConfig["admin/gamification"],
               },
             ] satisfies NavigationItem[])
           : []),
-        ...(isStripeConfigured
-          ? [
-              {
-                label: t("navigationSideBar.promotionCodes", "Promotion Codes"),
-                path: "admin/promotion-codes",
-                iconName: "HandCoins",
-                testId: NAVIGATION_HANDLES.PROMOTION_CODES_LINK,
-              } as NavigationItem,
-            ]
-          : []),
-      ],
-    },
-    {
-      title: t("navigationSideBar.superAdmin", "Super Admin"),
-      icon: "Admin",
-      isExpandable: false,
-      testId: NAVIGATION_HANDLES.SUPER_ADMIN_GROUP,
-      restrictedAccessRequirement: {
-        allOf: [PERMISSIONS.TENANT_MANAGE],
-      },
-      restrictedManagingTenantAdmin: true,
-      items: [
         {
-          label: t("navigationSideBar.tenants", "Tenants"),
-          path: "super-admin/tenants",
-          iconName: "Building",
-          testId: NAVIGATION_HANDLES.TENANTS_LINK,
-        },
-      ],
-    },
-    {
-      title: t("quizGrading.title"),
-      isExpandable: false,
-      restrictedAccessRequirement: routeAccessConfig["quiz-grading"],
-      items: [
-        {
-          label: t("quizGrading.title"),
-          path: "quiz-grading",
-          iconName: "ClipboardCheck",
-          testId: NAVIGATION_HANDLES.QUIZ_GRADING_LINK,
-          accessRequirement: routeAccessConfig["quiz-grading"],
+          label: t("navigationSideBar.activityLogs"),
+          path: "admin/activity-logs",
+          iconName: "Timeline",
+          testId: NAVIGATION_HANDLES.ACTIVITY_LOGS_LINK,
+          accessRequirement: routeAccessConfig["admin/activity-logs"],
         },
       ],
     },

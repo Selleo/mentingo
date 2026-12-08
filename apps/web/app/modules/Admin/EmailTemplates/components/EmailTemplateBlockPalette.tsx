@@ -48,7 +48,7 @@ export function EmailTemplateBlockPalette({
     >
       <BlockIcon className="size-4 shrink-0" />
       <span className="flex-1 text-left">{t(`emailTemplates.ui.blocks.${type}`)}</span>
-      <GripVertical className="size-3 text-neutral-400" />
+      <GripVertical className="size-3 text-neutral-500" />
     </Button>
   );
 }

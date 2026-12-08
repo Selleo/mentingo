@@ -268,7 +268,7 @@ def earlier(tag, repo=None, base_url=None):
     return {'tag': tag, 'release': on_release, 'site': on_site}
 
 
-def publish(folder, target, repo=None, replace=False, base_url=None):
+def publish(folder, target, repo=None, replace=False, base_url=None, *, upload_token=None):
     """The staged film on the release. A tag that already has another film (its assets on this release, in any
     language, or, for the tag's release, its page on the site at ``base_url``) stops the publication; with ``replace``
     those assets are deleted first and the notes section rewritten, and the site's next rebuild shows this film."""
@@ -288,6 +288,9 @@ def publish(folder, target, repo=None, replace=False, base_url=None):
     where = ' and '.join(w for w, found in (('the release: ' + ', '.join(stale), stale), ('the Pages site', on_site)) if found)
     check(replace or not where, f'{tag} already has another film ({where}); nothing was changed: publish with replace '
                                 'to remove it and publish this one')
+    film_name = asset_names(tag, code)['film']
+    video_url = upload_video(folder / film_name, repo, release.get('body'), manifest['assets'][film_name],
+                             upload_token=upload_token)
     for name in stale:
         gh('api', '-X', 'DELETE', f'repos/{repo}/releases/assets/{assets[name]["id"]}')
     existing = {name: asset.get('digest') for name, asset in assets.items() if name not in stale}
@@ -297,15 +300,6 @@ def publish(folder, target, repo=None, replace=False, base_url=None):
         gh('release', 'upload', release['tag_name'], '--repo', repo, *[str(folder / name) for name in uploads])
     release = json.loads(gh('api', f'repos/{repo}/releases/{release["id"]}'))
     links = {a['name']: a['browser_download_url'] for a in release.get('assets') or []}
-    film_name = asset_names(tag, code)['film']
-    video_url, video_error = None, None
-    try:
-        video_url = upload_video(folder / film_name, repo, release.get('body'), manifest['assets'][film_name])
-    except (SystemExit, OSError, ValueError, KeyError) as error:
-        video_error = str(error).removeprefix('::error::')
-        fallback = 'Watch video' if base_url else 'Download MP4'
-        print(f'::warning::Inline release player unavailable; use {fallback}. ' +
-              video_error.replace('\n', ' ')[:400], file=sys.stderr)
     body = with_section(release.get('body'), notes_section(tag, code, links, base_url, video_url,
                                                          manifest['assets'][film_name]))
     if body != (release.get('body') or ''):
@@ -314,7 +308,7 @@ def publish(folder, target, repo=None, replace=False, base_url=None):
             'uploaded': uploads,
             'kept': [name for name in manifest['assets'] if name not in uploads],
             'notes': 'updated' if body != (release.get('body') or '') else 'unchanged',
-            'inline_player': video_url, 'inline_player_error': video_error}
+            'inline_player': video_url}
 
 
 def index_page(repo, releases, brand=None):
@@ -494,7 +488,9 @@ def main():
         result = recording(args.run_id)
     else:
         check(args.target, 'publish needs --target draft or release')
-        result = publish(args.dir, args.target, replace=args.replace,
+        upload_token = os.environ.pop('PR_VIDEO_UPLOAD_TOKEN', None)
+        check(upload_token, 'Missing PR_VIDEO_UPLOAD_TOKEN in the release-film environment')
+        result = publish(args.dir, args.target, replace=args.replace, upload_token=upload_token,
                          base_url=address() if args.target == 'release' else None)
     print(json.dumps(result, ensure_ascii=False, indent=1))
 

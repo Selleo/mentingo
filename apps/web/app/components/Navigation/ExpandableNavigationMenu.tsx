@@ -1,13 +1,13 @@
 import { ChevronDown } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useId } from "react";
 
 import { cn } from "~/lib/utils";
 
-import { Icon } from "../Icon";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../ui/dropdown-menu";
-
 import { NavigationMenuItem } from "./NavigationMenuItem";
-import { NavigationMenuItemLink } from "./NavigationMenuItemLink";
+import {
+  navigationCompactDividerClassName,
+  navigationSectionLabelClassName,
+} from "./navigationStyles";
 import { useNavigationStore } from "./stores/navigationStore";
 
 import type { Dispatch, SetStateAction } from "react";
@@ -21,134 +21,91 @@ interface ExpandableNavigationMenuProps {
   expandableIcon: IconName;
   isExpandable: boolean;
   testId?: string;
-  closeOnClickOutside?: boolean;
   showNavigationLabels: boolean;
   shouldShowTooltips: boolean;
   isSidebarCollapsed: boolean;
 }
 
+/**
+ * A named sidebar section. With labels it is an accordion under its section name; in the
+ * collapsed (icon-only) sidebar a divider replaces the name and every item stays visible.
+ */
 export const ExpandableNavigationMenu = ({
   items,
   setIsMobileNavOpen,
   expandableLabel,
   expandableIcon,
   testId,
-  closeOnClickOutside = true,
   showNavigationLabels,
   shouldShowTooltips,
-  isSidebarCollapsed,
 }: ExpandableNavigationMenuProps) => {
+  const menuId = useId();
   const expandedMenus = useNavigationStore((state) => state.expandedMenus);
   const setExpandedMenus = useNavigationStore((state) => state.setExpandedMenus);
 
-  const shouldUseDropdownLayout = isSidebarCollapsed;
+  // Sections are remembered by their icon, which stays stable across languages.
+  const isExpanded = expandedMenus.includes(expandableIcon);
 
-  const [isExpanded, setIsExpanded] = useState(() =>
-    shouldUseDropdownLayout ? false : expandedMenus.includes(expandableIcon),
-  );
+  const toggleExpanded = () => {
+    setExpandedMenus(
+      isExpanded
+        ? expandedMenus.filter((menu) => menu !== expandableIcon)
+        : [...expandedMenus, expandableIcon],
+    );
+  };
 
-  const handleExpandChange = useCallback(
-    (expanded: boolean) => {
-      setIsExpanded(expanded);
+  // A section whose items the user cannot open is left out entirely.
+  if (!items.length) return null;
 
-      if (expanded) {
-        return setExpandedMenus([...expandedMenus, expandableIcon]);
-      }
+  const renderItems = () =>
+    items.map((item) => (
+      <NavigationMenuItem
+        key={item.label}
+        item={item}
+        setIsMobileNavOpen={setIsMobileNavOpen}
+        showLabel={showNavigationLabels}
+        showTooltip={shouldShowTooltips}
+      />
+    ));
 
-      setExpandedMenus(expandedMenus.filter((label) => label !== expandableIcon));
-    },
-    [expandedMenus, expandableIcon, setExpandedMenus],
-  );
-
-  const containerRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (shouldUseDropdownLayout) return;
-
-    setIsExpanded(expandedMenus.includes(expandableIcon));
-  }, [expandedMenus, expandableIcon, shouldUseDropdownLayout]);
-
-  useEffect(() => {
-    if (!closeOnClickOutside || !isExpanded) return;
-
-    const onDocumentClick = (e: MouseEvent | TouchEvent) => {
-      const el = containerRef.current;
-      if (!el) return;
-
-      if (!el.contains(e.target as Node)) {
-        handleExpandChange(false);
-      }
-    };
-
-    document.addEventListener("mousedown", onDocumentClick);
-
-    return () => {
-      document.removeEventListener("mousedown", onDocumentClick);
-    };
-  }, [closeOnClickOutside, isExpanded, handleExpandChange]);
+  if (!showNavigationLabels) {
+    return (
+      <div data-navigation-section>
+        <div aria-hidden="true" className={navigationCompactDividerClassName} />
+        <menu aria-label={expandableLabel} className="flex flex-col gap-y-mds-4">
+          {renderItems()}
+        </menu>
+      </div>
+    );
+  }
 
   return (
-    <DropdownMenu open={isExpanded} defaultOpen={isExpanded} onOpenChange={handleExpandChange}>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          data-testid={testId}
+    <div data-navigation-section>
+      <button
+        type="button"
+        data-testid={testId}
+        aria-expanded={isExpanded}
+        aria-controls={menuId}
+        onClick={toggleExpanded}
+        className={navigationSectionLabelClassName}
+      >
+        <span className="truncate">{expandableLabel}</span>
+        <ChevronDown
+          aria-hidden="true"
           className={cn(
-            "text-md flex w-full items-center justify-between gap-x-3 rounded-lg border border-transparent bg-white px-4 py-3.5 text-neutral-900 hover:border-primary-200 hover:bg-white hover:text-neutral-900 2xl:p-2 3xl:hover:bg-primary-50 body-sm-md",
+            "size-mds-icon-sm shrink-0 transition-transform duration-mds-control ease-mds-out",
+            { "-rotate-90": !isExpanded },
           )}
-        >
-          <Icon name={expandableIcon} className="size-6" />
-          <span
-            className={cn(
-              "line-clamp-1 grow truncate whitespace-nowrap text-left font-normal capitalize",
-              {
-                "sr-only": !showNavigationLabels,
-              },
-            )}
-          >
-            {expandableLabel}
-          </span>
-          {showNavigationLabels && (
-            <ChevronDown
-              className={cn("size-6 shrink-0 text-neutral-500", {
-                "rotate-180": isExpanded,
-              })}
-            />
-          )}
-        </button>
-      </DropdownMenuTrigger>
-
-      {isExpanded && shouldUseDropdownLayout && (
-        <DropdownMenuContent
-          ref={containerRef}
-          align="end"
-          className="absolute bottom-0 left-6 w-80 p-1"
-          onClick={() => handleExpandChange(false)}
-        >
-          <menu className="flex flex-col gap-2 p-1">
-            {items.map((item) => {
-              return <NavigationMenuItemLink key={item.label} item={item} />;
-            })}
-          </menu>
-        </DropdownMenuContent>
-      )}
-
-      {!shouldUseDropdownLayout && isExpanded && (
-        <menu className="ml-4 flex flex-col gap-y-3">
-          {items.map((item) => {
-            return (
-              <div key={item.label}>
-                <NavigationMenuItem
-                  item={item}
-                  setIsMobileNavOpen={setIsMobileNavOpen}
-                  showLabel={showNavigationLabels}
-                  showTooltip={shouldShowTooltips}
-                />
-              </div>
-            );
-          })}
-        </menu>
-      )}
-    </DropdownMenu>
+        />
+      </button>
+      <menu
+        id={menuId}
+        hidden={!isExpanded}
+        // The flex class would otherwise override the hidden attribute.
+        className={cn("flex flex-col gap-y-mds-4", { hidden: !isExpanded })}
+      >
+        {renderItems()}
+      </menu>
+    </div>
   );
 };

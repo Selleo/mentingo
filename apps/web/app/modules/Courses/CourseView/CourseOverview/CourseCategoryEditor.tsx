@@ -75,7 +75,7 @@ export default function CourseCategoryEditor({
           <SelectTrigger
             id="course-category"
             data-testid={COURSE_SETTINGS_HANDLES.CATEGORY_SELECT}
-            className="h-8 w-auto min-w-40 rounded-full border-neutral-200 bg-white px-3 py-1 text-xs font-semibold text-neutral-950 shadow-lg transition-colors hover:bg-neutral-50 focus:ring-2 focus:ring-white/70 data-[placeholder]:text-neutral-400"
+            className="h-8 w-auto min-w-40 rounded-full border-neutral-200 bg-white px-3 py-1 text-xs font-semibold text-neutral-950 shadow-lg transition-colors hover:bg-neutral-50 focus:ring-2 focus:ring-white/70 data-[placeholder]:text-neutral-500"
           >
             <SelectValue placeholder={categoryTitle} />
           </SelectTrigger>

@@ -30,7 +30,7 @@ export const UploadFilesToLoginPagePreviewDialog = ({
 
     return (
       <div
-        className="fixed left-0 top-0 z-10 box-border flex size-full justify-center bg-gray-900/50 p-4"
+        className="fixed left-0 top-0 z-50 box-border flex size-full justify-center bg-gray-900/50 p-4"
         data-testid={SETTINGS_PAGE_HANDLES.LOGIN_PAGE_FILE_PREVIEW_DIALOG}
       >
         <div className="flex size-full max-w-6xl flex-col">

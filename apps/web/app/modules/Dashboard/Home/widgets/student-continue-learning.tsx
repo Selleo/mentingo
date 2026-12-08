@@ -41,7 +41,7 @@ export function WidgetStudentContinueLearning({
         iconClassName={metadata.iconClassName}
         iconContainerClassName={metadata.iconContainerClassName}
       />
-      <DashboardWidgetContent className={isCompact ? "p-2" : "p-3"}>
+      <DashboardWidgetContent className={isCompact ? "px-2 pb-2" : "px-3 pb-3"}>
         {isLoading || isError ? (
           <DashboardWidgetQueryState
             isLoading={isLoading}
@@ -61,10 +61,7 @@ export function WidgetStudentContinueLearning({
         ) : (
           <div className={isCompact ? "space-y-2" : "space-y-3"}>
             {courses.map((course) => {
-              const progress =
-                course.courseChapterCount > 0
-                  ? Math.round((course.completedChapterCount / course.courseChapterCount) * 100)
-                  : 0;
+              const progress = course.progressPercentage;
               const destination = course.lesson
                 ? `/course/${course.slug}/lesson/${course.lesson.id}`
                 : `/course/${course.slug}`;
@@ -75,16 +72,19 @@ export function WidgetStudentContinueLearning({
                   to={destination}
                   data-testid={DASHBOARD_STUDENT_HANDLES.continueCourse(course.courseId)}
                   className={cn(
-                    "group grid items-center rounded-lg border border-neutral-100 transition-colors hover:border-primary-200 hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700",
+                    "group grid items-center rounded-mds-card border border-neutral-100 transition-colors hover:border-primary-200 hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700",
                     isCompact
-                      ? "grid-cols-[3rem_minmax(0,1fr)_auto] gap-2 p-2"
-                      : "grid-cols-[5rem_minmax(0,1fr)_auto] gap-3 p-3",
+                      ? "grid-cols-[4rem_minmax(0,1fr)_auto] gap-2 py-1 pl-1 pr-2"
+                      : "grid-cols-[6rem_minmax(0,1fr)_auto] gap-3 py-2 pl-2 pr-3",
                   )}
                 >
                   <img
                     src={course.thumbnailUrl || DefaultPhotoCourse}
                     alt=""
-                    className={cn("rounded-md object-cover", isCompact ? "h-10 w-12" : "h-14 w-20")}
+                    className={cn(
+                      "rounded-mds-control object-cover",
+                      isCompact ? "h-12 w-16" : "h-16 w-24",
+                    )}
                     onError={(event) => {
                       event.currentTarget.src = DefaultPhotoCourse;
                     }}
@@ -123,7 +123,7 @@ export function WidgetStudentContinueLearning({
                     )}
                   </div>
                   <ChevronRight
-                    className="size-4 text-neutral-400 transition-transform group-hover:translate-x-0.5 group-hover:text-primary-700"
+                    className="size-4 text-neutral-500 transition-transform group-hover:translate-x-0.5 group-hover:text-primary-700"
                     aria-hidden="true"
                   />
                 </Link>

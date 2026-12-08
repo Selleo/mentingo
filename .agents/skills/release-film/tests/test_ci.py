@@ -298,7 +298,7 @@ class Publish(unittest.TestCase):
             self.assertEqual(len([c for c in calls if c[0] == 'api' and c[1].startswith('https://uploads.github.com/')]), 1)
             self.assertFalse([c for c in calls if 'delete' in c or '-X' in c and 'DELETE' in c])
 
-    def test_media_upload_rejection_keeps_release_assets_and_browser_player(self):
+    def test_media_upload_rejection_preserves_the_existing_release(self):
         with tempfile.TemporaryDirectory() as folder:
             self.staged(folder)
             release = {'id': 5, 'tag_name': self.TAG, 'draft': False, 'body': '# Existing notes', 'assets': []}
@@ -306,12 +306,11 @@ class Publish(unittest.TestCase):
             with mock.patch.object(release_assets, 'gh', gh), \
                     mock.patch.object(release_assets, 'live_films', return_value={}), \
                     mock.patch.object(release_assets, 'upload_video', side_effect=SystemExit('::error::permission denied')):
-                result = release_assets.publish(folder, 'release', repo='o/r', base_url='https://example.test/films')
-            self.assertIsNone(result['inline_player'])
-            self.assertEqual(result['inline_player_error'], 'permission denied')
-            self.assertIn('[Watch video](https://example.test/films/v1.2.0/)', release['body'])
-            self.assertEqual(len(release['assets']), 5)
-            self.assertIn('# Existing notes', release['body'])
+                with self.assertRaisesRegex(SystemExit, 'permission denied'):
+                    release_assets.publish(folder, 'release', repo='o/r', base_url='https://example.test/films',
+                                           upload_token='test-token')
+            self.assertEqual(release['assets'], [])
+            self.assertEqual(release['body'], '# Existing notes')
             self.assertFalse(any('DELETE' in call for call in calls))
 
     def test_an_asset_of_the_same_name_and_other_content_stops_the_publish(self):
@@ -478,8 +477,12 @@ class SiteAddress(unittest.TestCase):
                 mock.patch.object(release_assets, 'publish', return_value={}) as publish, mock.patch('builtins.print'):
             for argv in (['earlier', '--tag', 'v1'], ['earlier', '--tag', 'v1', '--base-url', ''],
                          ['publish', '--dir', 'd', '--target', 'release'], ['publish', '--dir', 'd', '--target', 'draft']):
-                with mock.patch.object(sys, 'argv', ['release_assets.py', *argv]):
+                with mock.patch.object(sys, 'argv', ['release_assets.py', *argv]), \
+                        mock.patch.dict(os.environ, {'PR_VIDEO_UPLOAD_TOKEN': 'media-only'}):
                     release_assets.main()
+                    if argv[0] == 'publish':
+                        self.assertNotIn('PR_VIDEO_UPLOAD_TOKEN', os.environ)
+                        self.assertEqual(publish.call_args.kwargs['upload_token'], 'media-only')
         self.assertEqual(asked, ['o/r', 'o/r'])  # a given address is used as it is; a draft checks no site
         self.assertEqual([c.kwargs['base_url'] for c in earlier.call_args_list], ['https://o.github.io/r/', ''])
         self.assertEqual([c.kwargs['base_url'] for c in publish.call_args_list], ['https://o.github.io/r/', None])

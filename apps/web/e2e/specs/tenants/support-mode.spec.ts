@@ -42,7 +42,7 @@ test("managing admin can enter support mode, is limited inside it and can exit",
       await expect(page.getByTestId(SUPPORT_MODE_HANDLES.MESSAGE)).toBeVisible();
       await expect(page.getByTestId(SUPPORT_MODE_HANDLES.TIME_LEFT)).toBeVisible();
       await expect(page.getByTestId(SUPPORT_MODE_HANDLES.EXIT_BUTTON)).toBeVisible();
-      await expect(page.getByTestId(NAVIGATION_HANDLES.SUPER_ADMIN_GROUP)).toHaveCount(0);
+      await expect(page.getByTestId(NAVIGATION_HANDLES.TENANTS_LINK)).toHaveCount(0);
 
       await page.getByTestId(NAVIGATION_HANDLES.PROFILE_FOOTER).click();
       await expect(page.getByTestId(NAVIGATION_HANDLES.PROFILE_LINK)).toHaveCount(0);

@@ -24,6 +24,7 @@ vi.mock("~/api/queries/useCurrentUserSessionSuspense", () => ({
   useCurrentUserSessionSuspense: () => ({ data: state.user }),
 }));
 vi.mock("~/components/Navigation/Navigation", () => ({ Navigation: () => <nav>Navigation</nav> }));
+vi.mock("~/components/Navigation/MobileTabBar", () => ({ MobileTabBar: () => null }));
 vi.mock("~/modules/SupportMode/SupportModeBanner", () => ({ SupportModeBanner: () => null }));
 vi.mock("~/Guards/MFAGuard", () => ({
   MFAGuard: ({ children }: { children: ReactElement }) => children,

@@ -14,6 +14,7 @@ import {
 import { ReviewKindBadge } from "../review/ReviewChangeBadge";
 
 import type { ProposalApplicationStatus } from "./ProposalReview";
+import type { MediaBlockerKey } from "../authoringMediaReadiness";
 import type { AuthoringOperation, OutlineChapter, ProposalView } from "../courseAuthoring.types";
 import type { ChangedKind } from "../review/curriculumReview.types";
 
@@ -44,6 +45,7 @@ type Props = {
   applicationStatusByProposalId?: Record<string, ProposalApplicationStatus>;
   onRetryApply?: () => void;
   retryDisabled?: boolean;
+  mediaBlockerKey?: MediaBlockerKey;
 };
 
 const VISIBLE_ROWS = 4;
@@ -125,6 +127,7 @@ export const ProposalGroup = ({
   applicationStatusByProposalId = emptyStatuses,
   onRetryApply,
   retryDisabled,
+  mediaBlockerKey,
 }: Props) => {
   const { t } = useTranslation();
   const statusOf = (proposal: ProposalView): ProposalApplicationStatus | null =>
@@ -253,11 +256,12 @@ export const ProposalGroup = ({
   const canReview =
     Boolean(onReview) &&
     !generationPending &&
-    [
+    ([
       CHANGE_SET_STATE.READY,
       CHANGE_SET_STATE.OUTLINE_READY,
       CHANGE_SET_STATE.APPROVED_NOT_APPLIED,
-    ].some((value) => value === state);
+    ].some((value) => value === state) ||
+      (state === CHANGE_SET_STATE.FAILED && Boolean(mediaBlockerKey)));
   const canRetry =
     Boolean(onRetryApply) &&
     (state === CHANGE_SET_STATE.FAILED || state === CHANGE_SET_STATE.CONFLICT);
@@ -447,6 +451,10 @@ export const ProposalGroup = ({
         </ol>
       )}
 
+      {mediaBlockerKey && canReview && (
+        <p className="px-1 text-xs text-neutral-700">{t(mediaBlockerKey)}</p>
+      )}
+
       {state !== CHANGE_SET_STATE.GENERATING && !needsAction && (
         <p className="px-1 text-xs text-neutral-500">
           {t(`courseAuthoring.changeSet.${state}.description`)}
@@ -463,7 +471,11 @@ export const ProposalGroup = ({
               onClick={() => onReview?.()}
               data-testid={`course-authoring-review-changes-${requestId}`}
             >
-              {t(`courseAuthoring.changeSet.${state}.action`)}
+              {t(
+                state === CHANGE_SET_STATE.FAILED
+                  ? "courseAuthoring.changeSet.approvedNotApplied.action"
+                  : `courseAuthoring.changeSet.${state}.action`,
+              )}
             </Button>
           )}
           {canRetry && (

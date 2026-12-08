@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => {
           v3_singleFetch: false,
         },
         ssr: false, // SPA MODE - Might migrate to React Router 7
-        routes,
+        routes: (defineRoutes) => routes(defineRoutes, { includeDevRoutes: mode !== "production" }),
       }),
       viteStaticCopy({
         targets: [

@@ -2331,331 +2331,6 @@ export interface GetGroupsByCourseResponse {
   }[];
 }
 
-export interface GetAllCoursesResponse {
-  data: {
-    /** @format uuid */
-    id: string;
-    title: string;
-    thumbnailUrl: string | null;
-    trailerUrl?: string | null;
-    description: string;
-    /** @format uuid */
-    authorId?: string;
-    author: string;
-    authorEmail?: string;
-    authorAvatarUrl: string | null;
-    category: string;
-    courseChapterCount: number;
-    lessonCount?: number;
-    estimatedDurationMinutes?: number;
-    estimatedDurationFormatted?: string | null;
-    learningOutcomes?: string[];
-    enrolledParticipantCount: number;
-    priceInCents: number;
-    currency: string;
-    status?: "draft" | "published" | "private";
-    isArchived?: boolean;
-    courseType?: "default" | "scorm";
-    createdAt?: string;
-    hasFreeChapters?: boolean;
-    stripeProductId?: string | null;
-    stripePriceId?: string | null;
-    originType?: "regular" | "master" | "exported";
-    isContentReadonly?: boolean;
-  }[];
-  pagination: {
-    totalItems: number;
-    page: number;
-    perPage: number;
-  };
-  appliedFilters?: object;
-}
-
-export interface GetPublishedCourseLookupResponse {
-  data: {
-    /** @format uuid */
-    id: string;
-    title: string;
-  }[];
-  pagination: {
-    totalItems: number;
-    page: number;
-    perPage: number;
-  };
-  appliedFilters?: object;
-}
-
-export interface GetStudentCoursesResponse {
-  data: {
-    repetitionCompletedChapterCount?: number | null;
-    /** @format uuid */
-    id: string;
-    title: string;
-    thumbnailUrl: string | null;
-    trailerUrl?: string | null;
-    description: string;
-    /** @format uuid */
-    authorId?: string;
-    author: string;
-    authorEmail?: string;
-    authorAvatarUrl: string | null;
-    category: string;
-    courseChapterCount: number;
-    lessonCount?: number;
-    estimatedDurationMinutes?: number;
-    estimatedDurationFormatted?: string | null;
-    learningOutcomes?: string[];
-    enrolledParticipantCount: number;
-    priceInCents: number;
-    currency: string;
-    status?: "draft" | "published" | "private";
-    isArchived?: boolean;
-    courseType?: "default" | "scorm";
-    createdAt?: string;
-    hasFreeChapters?: boolean;
-    stripeProductId?: string | null;
-    stripePriceId?: string | null;
-    originType?: "regular" | "master" | "exported";
-    isContentReadonly?: boolean;
-    completedChapterCount: number;
-    enrolled?: boolean;
-    dueDate: string | null;
-    slug: string;
-  }[];
-  pagination: {
-    totalItems: number;
-    page: number;
-    perPage: number;
-  };
-  appliedFilters?: object;
-}
-
-export interface GetStudentDashboardSummaryResponse {
-  data: {
-    continueLearningCourses: {
-      /** @format uuid */
-      courseId: string;
-      slug: string;
-      title: string;
-      thumbnailUrl: string | null;
-      completedChapterCount: number;
-      courseChapterCount: number;
-      lesson: {
-        /** @format uuid */
-        id: string;
-        title: string | null;
-      } | null;
-    }[];
-    requiredCourses: {
-      /** @format uuid */
-      courseId: string;
-      slug: string;
-      title: string;
-      thumbnailUrl: string | null;
-      dueDate: string | null;
-      urgency: "overdue" | "dueSoon" | "scheduled" | "noDeadline";
-    }[];
-    completion: {
-      total: number;
-      completed: number;
-      inProgress: number;
-      notStarted: number;
-      percentage: number;
-    };
-  };
-}
-
-export interface RepeatCourseBody {
-  /** @format uuid */
-  currentStateId: string;
-}
-
-export interface RepeatCourseResponse {
-  data: {
-    enabled: boolean;
-    current: {
-      /** @format uuid */
-      id: string;
-      completedAt: string | null;
-      finishedChapterCount: number;
-    } | null;
-    repetition: {
-      /** @format uuid */
-      id: string;
-      completedAt: string | null;
-      finishedChapterCount: number;
-    } | null;
-  };
-}
-
-export interface MarkCourseOpenedResponse {
-  data: null;
-}
-
-export interface GetStudentsWithEnrollmentDateResponse {
-  data: {
-    name?: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    enrolledAt: string | null;
-    groups: {
-      /** @format uuid */
-      id: string;
-      name: string;
-    }[];
-    /** @format uuid */
-    id: string;
-    isEnrolledByGroup: boolean;
-  }[];
-  pagination: {
-    totalItems: number;
-    page: number;
-    perPage: number;
-  };
-  appliedFilters?: object;
-}
-
-export interface GetAvailableCoursesResponse {
-  data: {
-    repetitionCompletedChapterCount?: number | null;
-    /** @format uuid */
-    id: string;
-    title: string;
-    thumbnailUrl: string | null;
-    trailerUrl?: string | null;
-    description: string;
-    /** @format uuid */
-    authorId?: string;
-    author: string;
-    authorEmail?: string;
-    authorAvatarUrl: string | null;
-    category: string;
-    courseChapterCount: number;
-    lessonCount?: number;
-    estimatedDurationMinutes?: number;
-    estimatedDurationFormatted?: string | null;
-    learningOutcomes?: string[];
-    enrolledParticipantCount: number;
-    priceInCents: number;
-    currency: string;
-    status?: "draft" | "published" | "private";
-    isArchived?: boolean;
-    courseType?: "default" | "scorm";
-    createdAt?: string;
-    hasFreeChapters?: boolean;
-    stripeProductId?: string | null;
-    stripePriceId?: string | null;
-    originType?: "regular" | "master" | "exported";
-    isContentReadonly?: boolean;
-    completedChapterCount: number;
-    enrolled?: boolean;
-    dueDate: string | null;
-    slug: string;
-  }[];
-  pagination: {
-    totalItems: number;
-    page: number;
-    perPage: number;
-  };
-  appliedFilters?: object;
-}
-
-export interface GetAvailableCourseCategoriesResponse {
-  data: {
-    /** @format uuid */
-    id: string;
-    title: string;
-    availableLocales: ("en" | "pl" | "de" | "lt" | "cs" | "es" | "fr")[];
-    baseLanguage: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-    createdAt: string | null;
-  }[];
-  pagination: {
-    totalItems: number;
-    page: number;
-    perPage: number;
-  };
-  appliedFilters?: object;
-}
-
-export interface GetTopCoursesResponse {
-  data: {
-    repetitionCompletedChapterCount?: number | null;
-    /** @format uuid */
-    id: string;
-    title: string;
-    thumbnailUrl: string | null;
-    trailerUrl?: string | null;
-    description: string;
-    /** @format uuid */
-    authorId?: string;
-    author: string;
-    authorEmail?: string;
-    authorAvatarUrl: string | null;
-    category: string;
-    courseChapterCount: number;
-    lessonCount?: number;
-    estimatedDurationMinutes?: number;
-    estimatedDurationFormatted?: string | null;
-    learningOutcomes?: string[];
-    enrolledParticipantCount: number;
-    priceInCents: number;
-    currency: string;
-    status?: "draft" | "published" | "private";
-    isArchived?: boolean;
-    courseType?: "default" | "scorm";
-    createdAt?: string;
-    hasFreeChapters?: boolean;
-    stripeProductId?: string | null;
-    stripePriceId?: string | null;
-    originType?: "regular" | "master" | "exported";
-    isContentReadonly?: boolean;
-    completedChapterCount: number;
-    enrolled?: boolean;
-    dueDate: string | null;
-    slug: string;
-  }[];
-}
-
-export interface GetContentCreatorCoursesResponse {
-  data: {
-    repetitionCompletedChapterCount?: number | null;
-    /** @format uuid */
-    id: string;
-    title: string;
-    thumbnailUrl: string | null;
-    trailerUrl?: string | null;
-    description: string;
-    /** @format uuid */
-    authorId: string;
-    author: string;
-    authorEmail: string;
-    authorAvatarUrl: string | null;
-    category: string;
-    courseChapterCount: number;
-    lessonCount?: number;
-    estimatedDurationMinutes?: number;
-    estimatedDurationFormatted?: string | null;
-    learningOutcomes?: string[];
-    enrolledParticipantCount: number;
-    priceInCents: number;
-    currency: string;
-    status?: "draft" | "published" | "private";
-    isArchived?: boolean;
-    courseType?: "default" | "scorm";
-    createdAt?: string;
-    hasFreeChapters?: boolean;
-    stripeProductId?: string | null;
-    stripePriceId?: string | null;
-    originType?: "regular" | "master" | "exported";
-    isContentReadonly?: boolean;
-    completedChapterCount: number;
-    enrolled?: boolean;
-    dueDate: string | null;
-    slug: string;
-  }[];
-}
-
 export interface GetCourseResponse {
   data: {
     learningState?: {
@@ -2729,6 +2404,12 @@ export interface GetCourseResponse {
       estimatedDurationSeconds?: number;
     }[];
     completedChapterCount?: number;
+    isCompleted: boolean;
+    /**
+     * @min 0
+     * @max 100
+     */
+    progressPercentage: number;
     courseChapterCount: number;
     currency: string;
     description: string;
@@ -2882,12 +2563,6 @@ export interface GetBetaCourseByIdResponse {
   };
 }
 
-export interface HasMissingTranslationsResponse {
-  data: {
-    hasMissingTranslations: boolean;
-  };
-}
-
 export type CreateCourseBody = {
   /** @maxLength 255 */
   title: string;
@@ -2918,59 +2593,6 @@ export interface CreateCourseResponse {
     /** @format uuid */
     id: string;
     message: string;
-  };
-}
-
-export interface BulkUpdateCourseStatusBody {
-  ids: string[];
-  status: "draft" | "published" | "private";
-}
-
-export interface BulkUpdateCourseStatusResponse {
-  data: {
-    message: string;
-  };
-}
-
-export interface BulkArchiveCourseBody {
-  /** @minItems 1 */
-  ids: string[];
-  isArchived: boolean;
-}
-
-export interface BulkArchiveCourseResponse {
-  data: {
-    message: string;
-  };
-}
-
-export interface BulkUpdateCourseCategoryBody {
-  ids: string[];
-  /** @format uuid */
-  categoryId: string;
-}
-
-export interface BulkUpdateCourseCategoryResponse {
-  data: {
-    message: string;
-  };
-}
-
-export interface DuplicateCourseResponse {
-  data: {
-    /** @format uuid */
-    courseId: string;
-    jobId: string;
-  };
-}
-
-export interface GetCourseDuplicationJobStatusResponse {
-  data: {
-    id: string;
-    name: string;
-    state: string;
-    attemptsMade: number;
-    failedReason: string | null;
   };
 }
 
@@ -3110,23 +2732,425 @@ export interface GetCourseSettingsResponse {
   };
 }
 
-export interface SetCourseStudentModeBody {
-  enabled: boolean;
-}
-
-export interface SetCourseStudentModeResponse {
-  data: {
-    /** @format uuid */
-    courseId: string;
-    enabled: boolean;
-    studentModeCourseIds: string[];
-  };
-}
-
 export interface GetLessonSequenceEnabledResponse {
   data: {
     lessonSequenceEnabled: boolean;
   };
+}
+
+export interface BulkUpdateCourseStatusBody {
+  ids: string[];
+  status: "draft" | "published" | "private";
+}
+
+export interface BulkUpdateCourseStatusResponse {
+  data: {
+    message: string;
+  };
+}
+
+export interface BulkArchiveCourseBody {
+  /** @minItems 1 */
+  ids: string[];
+  isArchived: boolean;
+}
+
+export interface BulkArchiveCourseResponse {
+  data: {
+    message: string;
+  };
+}
+
+export interface BulkUpdateCourseCategoryBody {
+  ids: string[];
+  /** @format uuid */
+  categoryId: string;
+}
+
+export interface BulkUpdateCourseCategoryResponse {
+  data: {
+    message: string;
+  };
+}
+
+export type DeleteCourseResponse = null;
+
+export interface DeleteManyCoursesBody {
+  ids: string[];
+}
+
+export type DeleteManyCoursesResponse = null;
+
+export interface GetAllCoursesResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    title: string;
+    thumbnailUrl: string | null;
+    trailerUrl?: string | null;
+    description: string;
+    /** @format uuid */
+    authorId?: string;
+    author: string;
+    authorEmail?: string;
+    authorAvatarUrl: string | null;
+    category: string;
+    courseChapterCount: number;
+    lessonCount?: number;
+    estimatedDurationMinutes?: number;
+    estimatedDurationFormatted?: string | null;
+    learningOutcomes?: string[];
+    enrolledParticipantCount: number;
+    priceInCents: number;
+    currency: string;
+    status?: "draft" | "published" | "private";
+    isArchived?: boolean;
+    courseType?: "default" | "scorm";
+    createdAt?: string;
+    hasFreeChapters?: boolean;
+    stripeProductId?: string | null;
+    stripePriceId?: string | null;
+    originType?: "regular" | "master" | "exported";
+    isContentReadonly?: boolean;
+  }[];
+  pagination: {
+    totalItems: number;
+    page: number;
+    perPage: number;
+  };
+  appliedFilters?: object;
+}
+
+export interface GetPublishedCourseLookupResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    title: string;
+  }[];
+  pagination: {
+    totalItems: number;
+    page: number;
+    perPage: number;
+  };
+  appliedFilters?: object;
+}
+
+export interface GetStudentCoursesResponse {
+  data: {
+    repetitionCompletedChapterCount?: number | null;
+    /** @format uuid */
+    id: string;
+    title: string;
+    thumbnailUrl: string | null;
+    trailerUrl?: string | null;
+    description: string;
+    /** @format uuid */
+    authorId?: string;
+    author: string;
+    authorEmail?: string;
+    authorAvatarUrl: string | null;
+    category: string;
+    courseChapterCount: number;
+    lessonCount?: number;
+    estimatedDurationMinutes?: number;
+    estimatedDurationFormatted?: string | null;
+    learningOutcomes?: string[];
+    enrolledParticipantCount: number;
+    priceInCents: number;
+    currency: string;
+    status?: "draft" | "published" | "private";
+    isArchived?: boolean;
+    courseType?: "default" | "scorm";
+    createdAt?: string;
+    hasFreeChapters?: boolean;
+    stripeProductId?: string | null;
+    stripePriceId?: string | null;
+    originType?: "regular" | "master" | "exported";
+    isContentReadonly?: boolean;
+    completedChapterCount: number;
+    isCompleted: boolean;
+    /**
+     * @min 0
+     * @max 100
+     */
+    progressPercentage: number;
+    enrolled?: boolean;
+    dueDate: string | null;
+    slug: string;
+  }[];
+  pagination: {
+    totalItems: number;
+    page: number;
+    perPage: number;
+  };
+  appliedFilters?: object;
+}
+
+export interface GetAvailableCoursesResponse {
+  data: {
+    repetitionCompletedChapterCount?: number | null;
+    /** @format uuid */
+    id: string;
+    title: string;
+    thumbnailUrl: string | null;
+    trailerUrl?: string | null;
+    description: string;
+    /** @format uuid */
+    authorId?: string;
+    author: string;
+    authorEmail?: string;
+    authorAvatarUrl: string | null;
+    category: string;
+    courseChapterCount: number;
+    lessonCount?: number;
+    estimatedDurationMinutes?: number;
+    estimatedDurationFormatted?: string | null;
+    learningOutcomes?: string[];
+    enrolledParticipantCount: number;
+    priceInCents: number;
+    currency: string;
+    status?: "draft" | "published" | "private";
+    isArchived?: boolean;
+    courseType?: "default" | "scorm";
+    createdAt?: string;
+    hasFreeChapters?: boolean;
+    stripeProductId?: string | null;
+    stripePriceId?: string | null;
+    originType?: "regular" | "master" | "exported";
+    isContentReadonly?: boolean;
+    completedChapterCount: number;
+    isCompleted: boolean;
+    /**
+     * @min 0
+     * @max 100
+     */
+    progressPercentage: number;
+    enrolled?: boolean;
+    dueDate: string | null;
+    slug: string;
+  }[];
+  pagination: {
+    totalItems: number;
+    page: number;
+    perPage: number;
+  };
+  appliedFilters?: object;
+}
+
+export interface GetAvailableCourseCategoriesResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    title: string;
+    availableLocales: ("en" | "pl" | "de" | "lt" | "cs" | "es" | "fr")[];
+    baseLanguage: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+    createdAt: string | null;
+  }[];
+  pagination: {
+    totalItems: number;
+    page: number;
+    perPage: number;
+  };
+  appliedFilters?: object;
+}
+
+export interface GetTopCoursesResponse {
+  data: {
+    repetitionCompletedChapterCount?: number | null;
+    /** @format uuid */
+    id: string;
+    title: string;
+    thumbnailUrl: string | null;
+    trailerUrl?: string | null;
+    description: string;
+    /** @format uuid */
+    authorId?: string;
+    author: string;
+    authorEmail?: string;
+    authorAvatarUrl: string | null;
+    category: string;
+    courseChapterCount: number;
+    lessonCount?: number;
+    estimatedDurationMinutes?: number;
+    estimatedDurationFormatted?: string | null;
+    learningOutcomes?: string[];
+    enrolledParticipantCount: number;
+    priceInCents: number;
+    currency: string;
+    status?: "draft" | "published" | "private";
+    isArchived?: boolean;
+    courseType?: "default" | "scorm";
+    createdAt?: string;
+    hasFreeChapters?: boolean;
+    stripeProductId?: string | null;
+    stripePriceId?: string | null;
+    originType?: "regular" | "master" | "exported";
+    isContentReadonly?: boolean;
+    completedChapterCount: number;
+    isCompleted: boolean;
+    /**
+     * @min 0
+     * @max 100
+     */
+    progressPercentage: number;
+    enrolled?: boolean;
+    dueDate: string | null;
+    slug: string;
+  }[];
+}
+
+export interface GetContentCreatorCoursesResponse {
+  data: {
+    repetitionCompletedChapterCount?: number | null;
+    /** @format uuid */
+    id: string;
+    title: string;
+    thumbnailUrl: string | null;
+    trailerUrl?: string | null;
+    description: string;
+    /** @format uuid */
+    authorId: string;
+    author: string;
+    authorEmail: string;
+    authorAvatarUrl: string | null;
+    category: string;
+    courseChapterCount: number;
+    lessonCount?: number;
+    estimatedDurationMinutes?: number;
+    estimatedDurationFormatted?: string | null;
+    learningOutcomes?: string[];
+    enrolledParticipantCount: number;
+    priceInCents: number;
+    currency: string;
+    status?: "draft" | "published" | "private";
+    isArchived?: boolean;
+    courseType?: "default" | "scorm";
+    createdAt?: string;
+    hasFreeChapters?: boolean;
+    stripeProductId?: string | null;
+    stripePriceId?: string | null;
+    originType?: "regular" | "master" | "exported";
+    isContentReadonly?: boolean;
+    completedChapterCount: number;
+    isCompleted: boolean;
+    /**
+     * @min 0
+     * @max 100
+     */
+    progressPercentage: number;
+    enrolled?: boolean;
+    dueDate: string | null;
+    slug: string;
+  }[];
+}
+
+export interface GetStudentDashboardSummaryResponse {
+  data: {
+    continueLearningCourses: {
+      /** @format uuid */
+      courseId: string;
+      slug: string;
+      title: string;
+      thumbnailUrl: string | null;
+      completedChapterCount: number;
+      courseChapterCount: number;
+      /**
+       * @min 0
+       * @max 100
+       */
+      progressPercentage: number;
+      lesson: {
+        /** @format uuid */
+        id: string;
+        title: string | null;
+      } | null;
+    }[];
+    requiredCourses: {
+      /** @format uuid */
+      courseId: string;
+      slug: string;
+      title: string;
+      thumbnailUrl: string | null;
+      dueDate: string | null;
+      urgency: "overdue" | "dueSoon" | "scheduled" | "noDeadline";
+    }[];
+    completion: {
+      total: number;
+      completed: number;
+      inProgress: number;
+      notStarted: number;
+      percentage: number;
+    };
+  };
+}
+
+export interface MarkCourseOpenedResponse {
+  data: null;
+}
+
+export interface RepeatCourseBody {
+  /** @format uuid */
+  currentStateId: string;
+}
+
+export interface RepeatCourseResponse {
+  data: {
+    enabled: boolean;
+    current: {
+      /** @format uuid */
+      id: string;
+      completedAt: string | null;
+      finishedChapterCount: number;
+    } | null;
+    repetition: {
+      /** @format uuid */
+      id: string;
+      completedAt: string | null;
+      finishedChapterCount: number;
+    } | null;
+  };
+}
+
+export interface DuplicateCourseResponse {
+  data: {
+    /** @format uuid */
+    courseId: string;
+    jobId: string;
+  };
+}
+
+export interface GetCourseDuplicationJobStatusResponse {
+  data: {
+    id: string;
+    name: string;
+    state: string;
+    attemptsMade: number;
+    failedReason: string | null;
+  };
+}
+
+export interface GetStudentsWithEnrollmentDateResponse {
+  data: {
+    name?: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    enrolledAt: string | null;
+    groups: {
+      /** @format uuid */
+      id: string;
+      name: string;
+    }[];
+    /** @format uuid */
+    id: string;
+    isEnrolledByGroup: boolean;
+  }[];
+  pagination: {
+    totalItems: number;
+    page: number;
+    perPage: number;
+  };
+  appliedFilters?: object;
 }
 
 export interface EnrollCourseResponse {
@@ -3170,15 +3194,128 @@ export interface UnenrollGroupsFromCourseResponse {
   };
 }
 
-export type DeleteCourseResponse = null;
+export type UnenrollCoursesResponse = null;
 
-export interface DeleteManyCoursesBody {
-  ids: string[];
+export interface HasMissingTranslationsResponse {
+  data: {
+    hasMissingTranslations: boolean;
+  };
 }
 
-export type DeleteManyCoursesResponse = null;
+export interface SetCourseStudentModeBody {
+  enabled: boolean;
+}
 
-export type UnenrollCoursesResponse = null;
+export interface SetCourseStudentModeResponse {
+  data: {
+    /** @format uuid */
+    courseId: string;
+    enabled: boolean;
+    studentModeCourseIds: string[];
+  };
+}
+
+export interface ExportMasterCourseBody {
+  /** @minItems 1 */
+  targetTenantIds: string[];
+}
+
+export interface ExportMasterCourseResponse {
+  data: {
+    /** @format uuid */
+    sourceCourseId: string;
+    jobs: {
+      /** @format uuid */
+      targetTenantId: string;
+      queued: boolean;
+      reason?: string;
+      /** @format uuid */
+      exportId?: string;
+    }[];
+  };
+}
+
+export interface GetMasterCourseExportsResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    /** @format uuid */
+    sourceTenantId: string;
+    /** @format uuid */
+    sourceCourseId: string;
+    /** @format uuid */
+    targetTenantId: string;
+    targetCourseId: string | null;
+    syncStatus: "pending" | "processing" | "active" | "failed" | "paused";
+    lastSyncedAt: string | null;
+  }[];
+}
+
+export interface GetMasterCourseExportCandidatesResponse {
+  data: {
+    tenants: {
+      /** @format uuid */
+      id: string;
+      name: string;
+      host: string;
+      isExported: boolean;
+      targetCourseId: string | null;
+      syncStatus: ("pending" | "processing" | "active" | "failed" | "paused") | null;
+      lastSyncedAt: string | null;
+    }[];
+    summary: {
+      totalTenants: number;
+      exportedCount: number;
+      remainingCount: number;
+    };
+  };
+  pagination: {
+    totalItems: number;
+    page: number;
+    perPage: number;
+  };
+  appliedFilters?: object;
+}
+
+export interface GetMasterCourseJobStatusResponse {
+  data: {
+    id: string;
+    name: string;
+    state: string;
+    attemptsMade: number;
+    failedReason: string | null;
+  };
+}
+
+export interface TransferCourseOwnershipBody {
+  /** @format uuid */
+  courseId: string;
+  /** @format uuid */
+  userId: string;
+}
+
+export interface GetCourseOwnershipResponse {
+  data: {
+    currentAuthor: {
+      /** @format uuid */
+      id: string;
+      name: string;
+      email: string;
+    };
+    possibleCandidates: {
+      /** @format uuid */
+      id: string;
+      name: string;
+      email: string;
+    }[];
+  };
+}
+
+export interface ExportCourseAsScormResponse {
+  data: {
+    jobId: string;
+  };
+}
 
 export interface GetCourseStatisticsResponse {
   data: {
@@ -3308,108 +3445,6 @@ export interface GetCourseStudentsAiMentorResultsResponse {
     perPage: number;
   };
   appliedFilters?: object;
-}
-
-export interface ExportCourseAsScormResponse {
-  data: {
-    jobId: string;
-  };
-}
-
-export interface TransferCourseOwnershipBody {
-  /** @format uuid */
-  courseId: string;
-  /** @format uuid */
-  userId: string;
-}
-
-export interface ExportMasterCourseBody {
-  /** @minItems 1 */
-  targetTenantIds: string[];
-}
-
-export interface ExportMasterCourseResponse {
-  data: {
-    /** @format uuid */
-    sourceCourseId: string;
-    jobs: {
-      /** @format uuid */
-      targetTenantId: string;
-      queued: boolean;
-      reason?: string;
-      /** @format uuid */
-      exportId?: string;
-    }[];
-  };
-}
-
-export interface GetMasterCourseExportsResponse {
-  data: {
-    /** @format uuid */
-    id: string;
-    /** @format uuid */
-    sourceTenantId: string;
-    /** @format uuid */
-    sourceCourseId: string;
-    /** @format uuid */
-    targetTenantId: string;
-    targetCourseId: string | null;
-    syncStatus: "pending" | "processing" | "active" | "failed" | "paused";
-    lastSyncedAt: string | null;
-  }[];
-}
-
-export interface GetMasterCourseExportCandidatesResponse {
-  data: {
-    tenants: {
-      /** @format uuid */
-      id: string;
-      name: string;
-      host: string;
-      isExported: boolean;
-      targetCourseId: string | null;
-      syncStatus: ("pending" | "processing" | "active" | "failed" | "paused") | null;
-      lastSyncedAt: string | null;
-    }[];
-    summary: {
-      totalTenants: number;
-      exportedCount: number;
-      remainingCount: number;
-    };
-  };
-  pagination: {
-    totalItems: number;
-    page: number;
-    perPage: number;
-  };
-  appliedFilters?: object;
-}
-
-export interface GetMasterCourseJobStatusResponse {
-  data: {
-    id: string;
-    name: string;
-    state: string;
-    attemptsMade: number;
-    failedReason: string | null;
-  };
-}
-
-export interface GetCourseOwnershipResponse {
-  data: {
-    currentAuthor: {
-      /** @format uuid */
-      id: string;
-      name: string;
-      email: string;
-    };
-    possibleCandidates: {
-      /** @format uuid */
-      id: string;
-      name: string;
-      email: string;
-    }[];
-  };
 }
 
 export interface InitTusImportBody {
@@ -34044,6 +34079,10 @@ export interface OpenCourseHandoffResponse {
 export interface ListMessagesResponse {
   data: {
     items: {
+      mentions?: {
+        ref: string;
+        displayName: string;
+      }[];
       /** @format uuid */
       id: string;
       clientMessageId?: string | null;
@@ -34118,6 +34157,10 @@ export interface SendMessageBody {
 export interface SendMessageResponse {
   data: {
     userMessage: {
+      mentions?: {
+        ref: string;
+        displayName: string;
+      }[];
       /** @format uuid */
       id: string;
       clientMessageId?: string | null;
@@ -34157,6 +34200,10 @@ export interface SendMessageResponse {
       updatedAt: string;
     };
     assistantMessage: {
+      mentions?: {
+        ref: string;
+        displayName: string;
+      }[];
       /** @format uuid */
       id: string;
       clientMessageId?: string | null;
@@ -36163,6 +36210,72 @@ export interface GetTenantUsageSummaryResponse {
     courseCount: number;
     /** @min 0 */
     aiMentorCount: number;
+  };
+}
+
+export interface GetTenantUsageSnapshotResponse {
+  data: {
+    window: "7d" | "14d" | "30d" | "90d";
+    generatedAt: string;
+    tenants: {
+      /** @format uuid */
+      tenantId: string;
+      name: string;
+      host: string;
+      status: "active" | "inactive";
+      lastActivityAt: string | null;
+      /** @min 0 */
+      totalUsers: number;
+      /** @min 0 */
+      activeUsers: number;
+      /** @min 0 */
+      previousActiveUsers: number;
+      /**
+       * @min 0
+       * @max 100
+       */
+      activeUserRatio: number;
+      activeUsersTrendPercentage: number | null;
+      /** @min 0 */
+      logins: number;
+      /** @min 0 */
+      averageDailyLogins: number;
+      /** @min 0 */
+      averageWeeklyLogins: number;
+      /** @min 0 */
+      publishedCourses: number;
+      /** @min 0 */
+      enrollments: number;
+      /** @min 0 */
+      courseStarts: number;
+      /** @min 0 */
+      courseCompletions: number;
+      /** @min 0 */
+      aiMentorSessions: number;
+      /** @min 0 */
+      featuresInUse: number;
+      features: {
+        feature:
+          | "ai_mentor"
+          | "ai_assistant"
+          | "mcp"
+          | "slack_bot"
+          | "sso"
+          | "directory_sync"
+          | "integration_api"
+          | "automations"
+          | "scorm"
+          | "live_training"
+          | "learning_paths"
+          | "phishing_plugin"
+          | "competencies_plugin"
+          | "content_marketplace_plugin";
+        /** @min 0 */
+        usageCount: number;
+        isInUse: boolean;
+        isAvailable: boolean;
+      }[];
+    }[];
   };
 }
 
@@ -40572,6 +40685,10 @@ export interface OpenCreatorSessionResponse {
       sourceRefs?: string[];
     }[];
     turns: {
+      mentions?: {
+        ref: string;
+        displayName: string;
+      }[];
       /** @format uuid */
       id: string;
       role: "user" | "assistant";
@@ -40625,6 +40742,10 @@ export interface GetCreatorSessionResponse {
       sourceRefs?: string[];
     }[];
     turns: {
+      mentions?: {
+        ref: string;
+        displayName: string;
+      }[];
       /** @format uuid */
       id: string;
       role: "user" | "assistant";
@@ -40767,6 +40888,10 @@ export interface SendCreatorCommandResponse {
       sourceRefs?: string[];
     }[];
     turns: {
+      mentions?: {
+        ref: string;
+        displayName: string;
+      }[];
       /** @format uuid */
       id: string;
       role: "user" | "assistant";
@@ -43254,6 +43379,295 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
+     * @name CourseControllerGetCourse
+     * @request GET:/api/course
+     */
+    courseControllerGetCourse: (
+      query: {
+        id: string;
+        /** @default "en" */
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetCourseResponse, any>({
+        path: `/api/course`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerCreateCourse
+     * @request POST:/api/course
+     */
+    courseControllerCreateCourse: (data: CreateCourseBody, params: RequestParams = {}) =>
+      this.request<CreateCourseResponse, any>({
+        path: `/api/course`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerLookupCourse
+     * @request GET:/api/course/lookup
+     */
+    courseControllerLookupCourse: (
+      query: {
+        id: string;
+        /** @default "en" */
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<LookupCourseResponse, any>({
+        path: `/api/course/lookup`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerGetBetaCourseById
+     * @request GET:/api/course/beta-course-by-id
+     */
+    courseControllerGetBetaCourseById: (
+      query: {
+        /** @format uuid */
+        id: string;
+        /** @default "en" */
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetBetaCourseByIdResponse, any>({
+        path: `/api/course/beta-course-by-id`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerUpdateCourseMedia
+     * @request PATCH:/api/course/{id}/media
+     */
+    courseControllerUpdateCourseMedia: (
+      id: string,
+      data: UpdateCourseMediaBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<UpdateCourseMediaResponse, any>({
+        path: `/api/course/${id}/media`,
+        method: "PATCH",
+        body: data,
+        type: ContentType.FormData,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerUpdateCourse
+     * @request PATCH:/api/course/{id}
+     */
+    courseControllerUpdateCourse: (
+      id: string,
+      data: UpdateCourseBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<UpdateCourseResponse, any>({
+        path: `/api/course/${id}`,
+        method: "PATCH",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerDeleteCourseTrailer
+     * @request DELETE:/api/course/{id}/trailer
+     */
+    courseControllerDeleteCourseTrailer: (id: string, params: RequestParams = {}) =>
+      this.request<DeleteCourseTrailerResponse, any>({
+        path: `/api/course/${id}/trailer`,
+        method: "DELETE",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerUpdateHasCertificate
+     * @request PATCH:/api/course/update-has-certificate/{id}
+     */
+    courseControllerUpdateHasCertificate: (
+      id: string,
+      data: UpdateHasCertificateBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<UpdateHasCertificateResponse, any>({
+        path: `/api/course/update-has-certificate/${id}`,
+        method: "PATCH",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerUpdateCourseSettings
+     * @request PATCH:/api/course/settings/{courseId}
+     */
+    courseControllerUpdateCourseSettings: (
+      courseId: string,
+      data: UpdateCourseSettingsBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<UpdateCourseSettingsResponse, any>({
+        path: `/api/course/settings/${courseId}`,
+        method: "PATCH",
+        body: data,
+        type: ContentType.FormData,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerGetCourseSettings
+     * @request GET:/api/course/settings/{courseId}
+     */
+    courseControllerGetCourseSettings: (courseId: string, params: RequestParams = {}) =>
+      this.request<GetCourseSettingsResponse, any>({
+        path: `/api/course/settings/${courseId}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerGetLessonSequenceEnabled
+     * @request GET:/api/course/lesson-sequence-enabled/{courseId}
+     */
+    courseControllerGetLessonSequenceEnabled: (courseId: string, params: RequestParams = {}) =>
+      this.request<GetLessonSequenceEnabledResponse, any>({
+        path: `/api/course/lesson-sequence-enabled/${courseId}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerBulkUpdateCourseStatus
+     * @request PATCH:/api/course/bulk/status
+     */
+    courseControllerBulkUpdateCourseStatus: (
+      data: BulkUpdateCourseStatusBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<BulkUpdateCourseStatusResponse, any>({
+        path: `/api/course/bulk/status`,
+        method: "PATCH",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerBulkArchiveCourse
+     * @request PATCH:/api/course/bulk/archive
+     */
+    courseControllerBulkArchiveCourse: (data: BulkArchiveCourseBody, params: RequestParams = {}) =>
+      this.request<BulkArchiveCourseResponse, any>({
+        path: `/api/course/bulk/archive`,
+        method: "PATCH",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerBulkUpdateCourseCategory
+     * @request PATCH:/api/course/bulk/category
+     */
+    courseControllerBulkUpdateCourseCategory: (
+      data: BulkUpdateCourseCategoryBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<BulkUpdateCourseCategoryResponse, any>({
+        path: `/api/course/bulk/category`,
+        method: "PATCH",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerDeleteCourse
+     * @request DELETE:/api/course/deleteCourse/{id}
+     */
+    courseControllerDeleteCourse: (id: string, params: RequestParams = {}) =>
+      this.request<DeleteCourseResponse, any>({
+        path: `/api/course/deleteCourse/${id}`,
+        method: "DELETE",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerDeleteManyCourses
+     * @request DELETE:/api/course/deleteManyCourses
+     */
+    courseControllerDeleteManyCourses: (data: DeleteManyCoursesBody, params: RequestParams = {}) =>
+      this.request<DeleteManyCoursesResponse, any>({
+        path: `/api/course/deleteManyCourses`,
+        method: "DELETE",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @name CourseControllerGetAllCourses
      * @request GET:/api/course/all
      */
@@ -43356,99 +43770,6 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     ) =>
       this.request<GetStudentCoursesResponse, any>({
         path: `/api/course/get-student-courses`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerGetStudentDashboardSummary
-     * @request GET:/api/course/dashboard-summary
-     */
-    courseControllerGetStudentDashboardSummary: (
-      query?: {
-        /** @default "en" */
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetStudentDashboardSummaryResponse, any>({
-        path: `/api/course/dashboard-summary`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerRepeatCourse
-     * @request POST:/api/course/{courseId}/repeat
-     */
-    courseControllerRepeatCourse: (
-      courseId: string,
-      data: RepeatCourseBody,
-      params: RequestParams = {},
-    ) =>
-      this.request<RepeatCourseResponse, any>({
-        path: `/api/course/${courseId}/repeat`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerMarkCourseOpened
-     * @request POST:/api/course/{courseId}/open
-     */
-    courseControllerMarkCourseOpened: (courseId: string, params: RequestParams = {}) =>
-      this.request<MarkCourseOpenedResponse, any>({
-        path: `/api/course/${courseId}/open`,
-        method: "POST",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerGetStudentsWithEnrollmentDate
-     * @request GET:/api/course/{courseId}/students
-     */
-    courseControllerGetStudentsWithEnrollmentDate: (
-      courseId: string,
-      query?: {
-        keyword?: string;
-        sort?:
-          | "enrolledAt"
-          | "firstName"
-          | "lastName"
-          | "email"
-          | "isEnrolledByGroup"
-          | "-enrolledAt"
-          | "-firstName"
-          | "-lastName"
-          | "-email"
-          | "-isEnrolledByGroup";
-        groups?: string[];
-        /** @default "en" */
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-        /** @min 1 */
-        page?: number;
-        perPage?: number;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetStudentsWithEnrollmentDateResponse, any>({
-        path: `/api/course/${courseId}/students`,
         method: "GET",
         query: query,
         format: "json",
@@ -43599,19 +43920,18 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
-     * @name CourseControllerGetCourse
-     * @request GET:/api/course
+     * @name CourseControllerGetStudentDashboardSummary
+     * @request GET:/api/course/dashboard-summary
      */
-    courseControllerGetCourse: (
-      query: {
-        id: string;
+    courseControllerGetStudentDashboardSummary: (
+      query?: {
         /** @default "en" */
         language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
       },
       params: RequestParams = {},
     ) =>
-      this.request<GetCourseResponse, any>({
-        path: `/api/course`,
+      this.request<GetStudentDashboardSummaryResponse, any>({
+        path: `/api/course/dashboard-summary`,
         method: "GET",
         query: query,
         format: "json",
@@ -43621,15 +43941,13 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
-     * @name CourseControllerCreateCourse
-     * @request POST:/api/course
+     * @name CourseControllerMarkCourseOpened
+     * @request POST:/api/course/{courseId}/open
      */
-    courseControllerCreateCourse: (data: CreateCourseBody, params: RequestParams = {}) =>
-      this.request<CreateCourseResponse, any>({
-        path: `/api/course`,
+    courseControllerMarkCourseOpened: (courseId: string, params: RequestParams = {}) =>
+      this.request<MarkCourseOpenedResponse, any>({
+        path: `/api/course/${courseId}/open`,
         method: "POST",
-        body: data,
-        type: ContentType.Json,
         format: "json",
         ...params,
       }),
@@ -43637,119 +43955,17 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
-     * @name CourseControllerLookupCourse
-     * @request GET:/api/course/lookup
+     * @name CourseControllerRepeatCourse
+     * @request POST:/api/course/{courseId}/repeat
      */
-    courseControllerLookupCourse: (
-      query: {
-        id: string;
-        /** @default "en" */
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-      },
+    courseControllerRepeatCourse: (
+      courseId: string,
+      data: RepeatCourseBody,
       params: RequestParams = {},
     ) =>
-      this.request<LookupCourseResponse, any>({
-        path: `/api/course/lookup`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerGetBetaCourseById
-     * @request GET:/api/course/beta-course-by-id
-     */
-    courseControllerGetBetaCourseById: (
-      query: {
-        /** @format uuid */
-        id: string;
-        /** @default "en" */
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetBetaCourseByIdResponse, any>({
-        path: `/api/course/beta-course-by-id`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerHasMissingTranslations
-     * @request GET:/api/course/beta-course-missing-translations
-     */
-    courseControllerHasMissingTranslations: (
-      query: {
-        /** @format uuid */
-        id: string;
-        /** @default "en" */
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<HasMissingTranslationsResponse, any>({
-        path: `/api/course/beta-course-missing-translations`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerBulkUpdateCourseStatus
-     * @request PATCH:/api/course/bulk/status
-     */
-    courseControllerBulkUpdateCourseStatus: (
-      data: BulkUpdateCourseStatusBody,
-      params: RequestParams = {},
-    ) =>
-      this.request<BulkUpdateCourseStatusResponse, any>({
-        path: `/api/course/bulk/status`,
-        method: "PATCH",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerBulkArchiveCourse
-     * @request PATCH:/api/course/bulk/archive
-     */
-    courseControllerBulkArchiveCourse: (data: BulkArchiveCourseBody, params: RequestParams = {}) =>
-      this.request<BulkArchiveCourseResponse, any>({
-        path: `/api/course/bulk/archive`,
-        method: "PATCH",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerBulkUpdateCourseCategory
-     * @request PATCH:/api/course/bulk/category
-     */
-    courseControllerBulkUpdateCourseCategory: (
-      data: BulkUpdateCourseCategoryBody,
-      params: RequestParams = {},
-    ) =>
-      this.request<BulkUpdateCourseCategoryResponse, any>({
-        path: `/api/course/bulk/category`,
-        method: "PATCH",
+      this.request<RepeatCourseResponse, any>({
+        path: `/api/course/${courseId}/repeat`,
+        method: "POST",
         body: data,
         type: ContentType.Json,
         format: "json",
@@ -43787,141 +44003,37 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
-     * @name CourseControllerUpdateCourseMedia
-     * @request PATCH:/api/course/{id}/media
+     * @name CourseControllerGetStudentsWithEnrollmentDate
+     * @request GET:/api/course/{courseId}/students
      */
-    courseControllerUpdateCourseMedia: (
-      id: string,
-      data: UpdateCourseMediaBody,
-      params: RequestParams = {},
-    ) =>
-      this.request<UpdateCourseMediaResponse, any>({
-        path: `/api/course/${id}/media`,
-        method: "PATCH",
-        body: data,
-        type: ContentType.FormData,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerUpdateCourse
-     * @request PATCH:/api/course/{id}
-     */
-    courseControllerUpdateCourse: (
-      id: string,
-      data: UpdateCourseBody,
-      params: RequestParams = {},
-    ) =>
-      this.request<UpdateCourseResponse, any>({
-        path: `/api/course/${id}`,
-        method: "PATCH",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerDeleteCourseTrailer
-     * @request DELETE:/api/course/{id}/trailer
-     */
-    courseControllerDeleteCourseTrailer: (id: string, params: RequestParams = {}) =>
-      this.request<DeleteCourseTrailerResponse, any>({
-        path: `/api/course/${id}/trailer`,
-        method: "DELETE",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerUpdateHasCertificate
-     * @request PATCH:/api/course/update-has-certificate/{id}
-     */
-    courseControllerUpdateHasCertificate: (
-      id: string,
-      data: UpdateHasCertificateBody,
-      params: RequestParams = {},
-    ) =>
-      this.request<UpdateHasCertificateResponse, any>({
-        path: `/api/course/update-has-certificate/${id}`,
-        method: "PATCH",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerUpdateCourseSettings
-     * @request PATCH:/api/course/settings/{courseId}
-     */
-    courseControllerUpdateCourseSettings: (
+    courseControllerGetStudentsWithEnrollmentDate: (
       courseId: string,
-      data: UpdateCourseSettingsBody,
+      query?: {
+        keyword?: string;
+        sort?:
+          | "enrolledAt"
+          | "firstName"
+          | "lastName"
+          | "email"
+          | "isEnrolledByGroup"
+          | "-enrolledAt"
+          | "-firstName"
+          | "-lastName"
+          | "-email"
+          | "-isEnrolledByGroup";
+        groups?: string[];
+        /** @default "en" */
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+        /** @min 1 */
+        page?: number;
+        perPage?: number;
+      },
       params: RequestParams = {},
     ) =>
-      this.request<UpdateCourseSettingsResponse, any>({
-        path: `/api/course/settings/${courseId}`,
-        method: "PATCH",
-        body: data,
-        type: ContentType.FormData,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerGetCourseSettings
-     * @request GET:/api/course/settings/{courseId}
-     */
-    courseControllerGetCourseSettings: (courseId: string, params: RequestParams = {}) =>
-      this.request<GetCourseSettingsResponse, any>({
-        path: `/api/course/settings/${courseId}`,
+      this.request<GetStudentsWithEnrollmentDateResponse, any>({
+        path: `/api/course/${courseId}/students`,
         method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerSetCourseStudentMode
-     * @request PATCH:/api/course/{courseId}/student-mode
-     */
-    courseControllerSetCourseStudentMode: (
-      courseId: string,
-      data: SetCourseStudentModeBody,
-      params: RequestParams = {},
-    ) =>
-      this.request<SetCourseStudentModeResponse, any>({
-        path: `/api/course/${courseId}/student-mode`,
-        method: "PATCH",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerGetLessonSequenceEnabled
-     * @request GET:/api/course/lesson-sequence-enabled/{courseId}
-     */
-    courseControllerGetLessonSequenceEnabled: (courseId: string, params: RequestParams = {}) =>
-      this.request<GetLessonSequenceEnabledResponse, any>({
-        path: `/api/course/lesson-sequence-enabled/${courseId}`,
-        method: "GET",
+        query: query,
         format: "json",
         ...params,
       }),
@@ -44010,36 +44122,6 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
-     * @name CourseControllerDeleteCourse
-     * @request DELETE:/api/course/deleteCourse/{id}
-     */
-    courseControllerDeleteCourse: (id: string, params: RequestParams = {}) =>
-      this.request<DeleteCourseResponse, any>({
-        path: `/api/course/deleteCourse/${id}`,
-        method: "DELETE",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerDeleteManyCourses
-     * @request DELETE:/api/course/deleteManyCourses
-     */
-    courseControllerDeleteManyCourses: (data: DeleteManyCoursesBody, params: RequestParams = {}) =>
-      this.request<DeleteManyCoursesResponse, any>({
-        path: `/api/course/deleteManyCourses`,
-        method: "DELETE",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
      * @name CourseControllerUnenrollCourses
      * @request DELETE:/api/course/unenroll-course
      */
@@ -44054,6 +44136,237 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       this.request<UnenrollCoursesResponse, any>({
         path: `/api/course/unenroll-course`,
         method: "DELETE",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerHasMissingTranslations
+     * @request GET:/api/course/beta-course-missing-translations
+     */
+    courseControllerHasMissingTranslations: (
+      query: {
+        /** @format uuid */
+        id: string;
+        /** @default "en" */
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<HasMissingTranslationsResponse, any>({
+        path: `/api/course/beta-course-missing-translations`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerCreateLanguage
+     * @request POST:/api/course/beta-create-language/{courseId}
+     */
+    courseControllerCreateLanguage: (
+      courseId: string,
+      query?: {
+        /** @default "en" */
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<void, any>({
+        path: `/api/course/beta-create-language/${courseId}`,
+        method: "POST",
+        query: query,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerDeleteLanguage
+     * @request DELETE:/api/course/language/{courseId}
+     */
+    courseControllerDeleteLanguage: (
+      courseId: string,
+      query?: {
+        /** @default "en" */
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<void, any>({
+        path: `/api/course/language/${courseId}`,
+        method: "DELETE",
+        query: query,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerGenerateTranslations
+     * @request POST:/api/course/generate-translations/{courseId}
+     */
+    courseControllerGenerateTranslations: (
+      courseId: string,
+      query?: {
+        /** @default "en" */
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<void, any>({
+        path: `/api/course/generate-translations/${courseId}`,
+        method: "POST",
+        query: query,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerSetCourseStudentMode
+     * @request PATCH:/api/course/{courseId}/student-mode
+     */
+    courseControllerSetCourseStudentMode: (
+      courseId: string,
+      data: SetCourseStudentModeBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<SetCourseStudentModeResponse, any>({
+        path: `/api/course/${courseId}/student-mode`,
+        method: "PATCH",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerExportMasterCourse
+     * @request POST:/api/course/master/{courseId}/export
+     */
+    courseControllerExportMasterCourse: (
+      courseId: string,
+      data: ExportMasterCourseBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<ExportMasterCourseResponse, any>({
+        path: `/api/course/master/${courseId}/export`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerGetMasterCourseExports
+     * @request GET:/api/course/master/{courseId}/exports
+     */
+    courseControllerGetMasterCourseExports: (courseId: string, params: RequestParams = {}) =>
+      this.request<GetMasterCourseExportsResponse, any>({
+        path: `/api/course/master/${courseId}/exports`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerGetMasterCourseExportCandidates
+     * @request GET:/api/course/master/{courseId}/export-candidates
+     */
+    courseControllerGetMasterCourseExportCandidates: (
+      courseId: string,
+      query?: {
+        search?: string;
+        page?: number;
+        perPage?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetMasterCourseExportCandidatesResponse, any>({
+        path: `/api/course/master/${courseId}/export-candidates`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerGetMasterCourseJobStatus
+     * @request GET:/api/course/master/export-jobs/{jobId}
+     */
+    courseControllerGetMasterCourseJobStatus: (jobId: string, params: RequestParams = {}) =>
+      this.request<GetMasterCourseJobStatusResponse, any>({
+        path: `/api/course/master/export-jobs/${jobId}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerTransferCourseOwnership
+     * @request POST:/api/course/course-ownership/transfer
+     */
+    courseControllerTransferCourseOwnership: (
+      data: TransferCourseOwnershipBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<void, any>({
+        path: `/api/course/course-ownership/transfer`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerGetCourseOwnership
+     * @request GET:/api/course/course-ownership/{courseId}
+     */
+    courseControllerGetCourseOwnership: (courseId: string, params: RequestParams = {}) =>
+      this.request<GetCourseOwnershipResponse, any>({
+        path: `/api/course/course-ownership/${courseId}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerExportCourseAsScorm
+     * @request POST:/api/course/{courseId}/scorm-export
+     */
+    courseControllerExportCourseAsScorm: (
+      courseId: string,
+      query?: {
+        /** @default "en" */
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<ExportCourseAsScormResponse, any>({
+        path: `/api/course/${courseId}/scorm-export`,
+        method: "POST",
         query: query,
         format: "json",
         ...params,
@@ -44267,194 +44580,6 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         path: `/api/course/${courseId}/statistics/students-ai-mentor-results`,
         method: "GET",
         query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerCreateLanguage
-     * @request POST:/api/course/beta-create-language/{courseId}
-     */
-    courseControllerCreateLanguage: (
-      courseId: string,
-      query?: {
-        /** @default "en" */
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<void, any>({
-        path: `/api/course/beta-create-language/${courseId}`,
-        method: "POST",
-        query: query,
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerDeleteLanguage
-     * @request DELETE:/api/course/language/{courseId}
-     */
-    courseControllerDeleteLanguage: (
-      courseId: string,
-      query?: {
-        /** @default "en" */
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<void, any>({
-        path: `/api/course/language/${courseId}`,
-        method: "DELETE",
-        query: query,
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerGenerateTranslations
-     * @request POST:/api/course/generate-translations/{courseId}
-     */
-    courseControllerGenerateTranslations: (
-      courseId: string,
-      query?: {
-        /** @default "en" */
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<void, any>({
-        path: `/api/course/generate-translations/${courseId}`,
-        method: "POST",
-        query: query,
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerExportCourseAsScorm
-     * @request POST:/api/course/{courseId}/scorm-export
-     */
-    courseControllerExportCourseAsScorm: (
-      courseId: string,
-      query?: {
-        /** @default "en" */
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<ExportCourseAsScormResponse, any>({
-        path: `/api/course/${courseId}/scorm-export`,
-        method: "POST",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerTransferCourseOwnership
-     * @request POST:/api/course/course-ownership/transfer
-     */
-    courseControllerTransferCourseOwnership: (
-      data: TransferCourseOwnershipBody,
-      params: RequestParams = {},
-    ) =>
-      this.request<void, any>({
-        path: `/api/course/course-ownership/transfer`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerExportMasterCourse
-     * @request POST:/api/course/master/{courseId}/export
-     */
-    courseControllerExportMasterCourse: (
-      courseId: string,
-      data: ExportMasterCourseBody,
-      params: RequestParams = {},
-    ) =>
-      this.request<ExportMasterCourseResponse, any>({
-        path: `/api/course/master/${courseId}/export`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerGetMasterCourseExports
-     * @request GET:/api/course/master/{courseId}/exports
-     */
-    courseControllerGetMasterCourseExports: (courseId: string, params: RequestParams = {}) =>
-      this.request<GetMasterCourseExportsResponse, any>({
-        path: `/api/course/master/${courseId}/exports`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerGetMasterCourseExportCandidates
-     * @request GET:/api/course/master/{courseId}/export-candidates
-     */
-    courseControllerGetMasterCourseExportCandidates: (
-      courseId: string,
-      query?: {
-        search?: string;
-        page?: number;
-        perPage?: number;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetMasterCourseExportCandidatesResponse, any>({
-        path: `/api/course/master/${courseId}/export-candidates`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerGetMasterCourseJobStatus
-     * @request GET:/api/course/master/export-jobs/{jobId}
-     */
-    courseControllerGetMasterCourseJobStatus: (jobId: string, params: RequestParams = {}) =>
-      this.request<GetMasterCourseJobStatusResponse, any>({
-        path: `/api/course/master/export-jobs/${jobId}`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name CourseControllerGetCourseOwnership
-     * @request GET:/api/course/course-ownership/{courseId}
-     */
-    courseControllerGetCourseOwnership: (courseId: string, params: RequestParams = {}) =>
-      this.request<GetCourseOwnershipResponse, any>({
-        path: `/api/course/course-ownership/${courseId}`,
-        method: "GET",
         format: "json",
         ...params,
       }),
@@ -51709,6 +51834,28 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       this.request<GetTenantUsageSummaryResponse, void>({
         path: `/api/integration/tenants/${tenantId}/usage-summary`,
         method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Returns usage metrics, enabled features and a health score for every tenant over the selected window (default 30 days), compared with the window before it. Only integration API keys owned by a managing tenant with tenant management permission can use this endpoint.
+     *
+     * @tags Integration
+     * @name IntegrationControllerGetTenantUsageSnapshot
+     * @summary Get usage of every tenant
+     * @request GET:/api/integration/tenants/usage
+     */
+    integrationControllerGetTenantUsageSnapshot: (
+      query?: {
+        window?: "7d" | "14d" | "30d" | "90d";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetTenantUsageSnapshotResponse, void>({
+        path: `/api/integration/tenants/usage`,
+        method: "GET",
+        query: query,
         format: "json",
         ...params,
       }),

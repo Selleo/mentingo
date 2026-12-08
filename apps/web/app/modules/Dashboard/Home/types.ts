@@ -52,6 +52,8 @@ export type DashboardWidgetMetadata = {
   icon: DashboardWidgetIconComponent;
   iconClassName?: string;
   iconContainerClassName?: string;
+  /** Grid rows on phones (below md), when the widget needs more height than its size gives there. */
+  mobileRows?: number;
 };
 
 export type DashboardWidgetModule = DashboardWidgetMetadata & {

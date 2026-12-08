@@ -44,13 +44,13 @@ export function BranchVariables({
             aria-label={label}
             className={cn(
               "flex w-full min-h-8 min-w-0 text-left items-center gap-2 bg-transparent px-4 py-2 outline-none hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-ring",
-              { "text-neutral-400": unavailable },
+              { "text-neutral-500": unavailable },
             )}
           >
             <Variable className="size-3.5 shrink-0 text-neutral-500" aria-hidden="true" />
             <code
               className={cn("break-all text-[11px] text-primary-800", {
-                "text-neutral-400": unavailable,
+                "text-neutral-500": unavailable,
               })}
             >{`{{ ${variable.key} }}`}</code>
           </button>
@@ -96,7 +96,7 @@ export function BranchVariables({
             ))}
             {group.variables.length === 0 && (
               <TableRow>
-                <TableCell className="px-4 py-2 text-xs text-neutral-400">—</TableCell>
+                <TableCell className="px-4 py-2 text-xs text-neutral-500">—</TableCell>
               </TableRow>
             )}
           </TableBody>

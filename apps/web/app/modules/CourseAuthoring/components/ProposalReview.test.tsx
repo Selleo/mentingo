@@ -722,6 +722,31 @@ describe("ProposalReview", () => {
     expect(onRetryApply).toHaveBeenCalled();
   });
 
+  it("reopens review and blocks another Apply while the failed selection has pending media", async () => {
+    const onReview = vi.fn();
+    const onRetryApply = vi.fn();
+    const user = userEvent.setup();
+    renderWith().render(
+      <ProposalGroup
+        requestId="request-1"
+        proposals={groupProposals}
+        onReview={onReview}
+        onRetryApply={onRetryApply}
+        applicationStatusByProposalId={{ "proposal-a": "failed" }}
+        mediaBlockerKey="courseAuthoring.errors.mediaInProgress"
+        retryDisabled
+      />,
+    );
+
+    expect(screen.getByText(/Media is still being prepared/)).toBeVisible();
+    const retry = screen.getByRole("button", { name: "Try again" });
+    expect(retry).toBeDisabled();
+    await user.click(retry);
+    expect(onRetryApply).not.toHaveBeenCalled();
+    await user.click(screen.getByTestId("course-authoring-review-changes-request-1"));
+    expect(onReview).toHaveBeenCalled();
+  });
+
   it("requires an explicit omission for an unavailable optional visual", async () => {
     const user = userEvent.setup();
     const onApply = vi.fn();

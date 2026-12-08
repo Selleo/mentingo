@@ -160,11 +160,17 @@ export class CourseCatalogService {
       );
 
       const slugsMap = await this.courseSlugService.getCoursesSlugs(language || "en", courseIds);
+      const durationEstimates = await this.courseDurationService.getCourseDurationDisplayMinutes(
+        courseIds,
+        language,
+        trx,
+      );
 
       return {
         data: dataWithS3SignedUrls.map((item) => ({
           ...item,
           slug: slugsMap.get(item.id) || item.id,
+          estimatedDurationMinutes: durationEstimates[item.id] ?? 0,
         })),
         pagination: { totalItems: totalItems || 0, page, perPage },
       };

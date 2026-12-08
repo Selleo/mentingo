@@ -9,6 +9,8 @@ import { formatDuration } from "~/modules/Courses/utils/formatDuration";
 type ProgressStatCardProps = {
   completedChapterCount: number;
   courseChapterCount: number;
+  progressPercentage: number;
+  isAttemptCompleted: boolean;
   isDraftCourse: boolean;
   isAdminExperience: boolean;
   onEnterLearningMode: () => void;
@@ -18,16 +20,15 @@ type ProgressStatCardProps = {
 export default function ProgressStatCard({
   completedChapterCount,
   courseChapterCount,
+  progressPercentage,
+  isAttemptCompleted,
   isDraftCourse,
   isAdminExperience,
   onEnterLearningMode,
   timeLeftSeconds,
 }: ProgressStatCardProps) {
   const { t } = useTranslation();
-  const progressPercentage =
-    courseChapterCount > 0 ? Math.round((completedChapterCount / courseChapterCount) * 100) : 0;
-  const isCourseFinished =
-    !isAdminExperience && courseChapterCount > 0 && completedChapterCount >= courseChapterCount;
+  const isCourseFinished = !isAdminExperience && isAttemptCompleted;
   const timeLeftLabel = isAdminExperience ? 0 : formatDuration(timeLeftSeconds, t);
 
   return (
@@ -39,7 +40,7 @@ export default function ProgressStatCard({
         })}
       >
         <div className="flex size-12 flex-shrink-0 items-center justify-center rounded-xl bg-success-50">
-          <Clock className="size-6 text-success-500" />
+          <Clock className="size-6 text-success-600" />
         </div>
         <div className="min-w-0 flex-1">
           <p className="mb-0.5 text-xs uppercase tracking-wider text-neutral-800">

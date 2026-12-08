@@ -30,6 +30,9 @@ import { cookieFor, truncateTables } from "../../../test/helpers/test-helpers";
 
 import {
   AVERAGE_QUIZ_SCORE_CASES,
+  FILTER_OPTION_VIEWERS,
+  LEARNER_GROUPS,
+  LEARNING_TIME_FILTER_OPTION_CASES,
   QUIZ_GROUP_FILTERS,
   QUIZ_LEARNERS,
   QUIZ_RESULTS,
@@ -460,8 +463,40 @@ describe("Course statistics (e2e)", () => {
         });
       }
 
-      return { manager, managedLearner, course, unmanagedGroup };
+      return { admin, manager, managedLearner, course, managedGroup, unmanagedGroup };
     };
+
+    it.each(LEARNING_TIME_FILTER_OPTION_CASES)(
+      "offers $viewer the learning time filter groups $expectedGroups",
+      async ({ viewer, expectedGroups }) => {
+        const learners = await arrangeManagedAndUnmanagedLearners();
+        const signedInViewer = await match(viewer)
+          .with(FILTER_OPTION_VIEWERS.GROUP_MANAGER, async () => learners.manager)
+          .with(FILTER_OPTION_VIEWERS.ADMIN, async () => ({
+            user: learners.admin,
+            cookies: await cookieFor(learners.admin, app),
+          }))
+          .exhaustive();
+        const groupIdsByName = {
+          [LEARNER_GROUPS.MANAGED]: learners.managedGroup.id,
+          [LEARNER_GROUPS.UNMANAGED]: learners.unmanagedGroup.id,
+        };
+
+        const response = await getStatistics(
+          signedInViewer,
+          learners.course.id,
+          "/learning-time-filter-options",
+          { language: SUPPORTED_LANGUAGES.EN },
+        );
+
+        expect(response.body.data.groups).toEqual(
+          expect.arrayContaining(
+            expectedGroups.map((group) => expect.objectContaining({ id: groupIdsByName[group] })),
+          ),
+        );
+        expect(response.body.data.groups).toHaveLength(expectedGroups.length);
+      },
+    );
 
     it("limits every statistics endpoint to learners of the managed groups", async () => {
       const { manager, managedLearner, course } = await arrangeManagedAndUnmanagedLearners();

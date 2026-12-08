@@ -24,3 +24,13 @@ export const PDF_UPLOAD_FIXTURE: UploadFixture = {
     "base64",
   ),
 };
+
+export const MP4_UPLOAD_FIXTURE: UploadFixture = {
+  filename: "lesson-video.mp4",
+  contentType: "video/mp4",
+  body: Buffer.concat([
+    Buffer.from([0x00, 0x00, 0x00, 0x18]),
+    Buffer.from("ftypmp42"),
+    Buffer.alloc(12),
+  ]),
+};

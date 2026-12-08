@@ -1,3 +1,5 @@
+import { breakpoints, designTokensTheme } from "./app/styles/design-tokens";
+
 import type { Config } from "tailwindcss";
 
 const config = {
@@ -19,21 +21,15 @@ const config = {
         "2xl": "1400px",
       },
     },
-    screens: {
-      xs: "375px",
-      sm: "640px",
-      md: "768px",
-      lg: "1024px",
-      xl: "1280px",
-      "2xl": "1440px",
-      "3xl": "1680px",
-    },
+    screens: breakpoints,
     extend: {
+      ...designTokensTheme,
       opacity: {
         32: "0.32",
         48: "0.48",
       },
       colors: {
+        ...designTokensTheme.colors,
         black: "var(--color-black)",
         white: "var(--color-white)",
         brand: "var(--brand)",
@@ -200,6 +196,7 @@ const config = {
         },
       },
       borderRadius: {
+        ...designTokensTheme.borderRadius,
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",

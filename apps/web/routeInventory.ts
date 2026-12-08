@@ -16,7 +16,8 @@ export type RouteLeaf = {
 const SESSION_LAYOUT_FILE = "modules/Dashboard/UserDashboard.layout.tsx";
 
 const loadRouteManifest = (): RouteManifest => {
-  const manifest = routes(defineRoutes);
+  // Include developer-only routes so their access rules are audited too.
+  const manifest = routes(defineRoutes, { includeDevRoutes: true });
   if (manifest instanceof Promise) {
     throw new Error("routes() returned a Promise; the route inventory must be read synchronously");
   }

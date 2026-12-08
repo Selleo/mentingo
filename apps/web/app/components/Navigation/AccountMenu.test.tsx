@@ -7,54 +7,29 @@ import { renderWith } from "~/utils/testUtils";
 
 import { NAVIGATION_HANDLES } from "../../../e2e/data/navigation/handles";
 
-import { NavigationFooter } from "./NavigationFooter";
+import { AccountMenu } from "./AccountMenu";
 
 vi.mock("~/api/mutations", () => ({ useLogoutUser: () => ({ mutate: vi.fn() }) }));
 vi.mock("~/api/queries", () => ({
-  useCurrentUser: () => ({ data: { id: "user-1", firstName: "Ada", lastName: "Lovelace" } }),
+  useCurrentUser: () => ({
+    data: { id: "user-1", firstName: "Ada", lastName: "Lovelace", roleSlugs: ["student"] },
+  }),
 }));
 vi.mock("~/hooks/usePermissions", () => ({ usePermissions: () => ({ hasAccess: false }) }));
-vi.mock("./MobileNavigationFooterItems", () => ({ MobileNavigationFooterItems: () => null }));
 vi.mock("../UserProfile/UserAvatar", () => ({ UserAvatar: () => null }));
 vi.mock("~/components/Icon", () => ({ Icon: () => null }));
-vi.mock("~/modules/SelfOnboarding/SelfOnboardingContent", () => ({
-  default: () => <input aria-label="Help search" />,
-}));
 
-const renderFooter = () =>
+const renderAccountMenu = () =>
   renderWith().render(
     <MemoryRouter>
-      <NavigationFooter
-        setIsMobileNavOpen={vi.fn()}
-        showNavigationLabels
-        shouldShowTooltips={false}
-        isSidebarCollapsed={false}
-      />
+      <AccountMenu />
     </MemoryRouter>,
   );
 
-describe("NavigationFooter profile dropdown", () => {
-  it("opens help from the dropdown and restores profile focus after closing it", async () => {
-    const user = userEvent.setup();
-    renderFooter();
-    const trigger = screen.getByTestId(NAVIGATION_HANDLES.PROFILE_FOOTER);
-
-    await user.click(trigger);
-    await user.click(screen.getByRole("menuitem", { name: "Help & tutorials" }));
-
-    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
-    await screen.findByRole("textbox", { name: "Help search" });
-    expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(true);
-
-    await user.keyboard("{Escape}");
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    expect(trigger).toHaveFocus();
-    expect(document.body.style.pointerEvents).not.toBe("none");
-  });
-
+describe("AccountMenu", () => {
   it("stays open after a complete pointer click and closes on Escape", async () => {
     const user = userEvent.setup();
-    renderFooter();
+    renderAccountMenu();
     const trigger = screen.getByTestId(NAVIGATION_HANDLES.PROFILE_FOOTER);
     await user.click(trigger);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
@@ -65,7 +40,7 @@ describe("NavigationFooter profile dropdown", () => {
   });
 
   it("handles a click dispatched after the opening pointer event", async () => {
-    renderFooter();
+    renderAccountMenu();
     const trigger = screen.getByTestId(NAVIGATION_HANDLES.PROFILE_FOOTER);
     fireEvent(trigger, new MouseEvent("pointerdown", { bubbles: true, button: 0, ctrlKey: false }));
     fireEvent.pointerUp(trigger, { button: 0 });
@@ -78,7 +53,7 @@ describe("NavigationFooter profile dropdown", () => {
 
   it("stays open when activated with the keyboard", async () => {
     const user = userEvent.setup();
-    renderFooter();
+    renderAccountMenu();
     const trigger = screen.getByTestId(NAVIGATION_HANDLES.PROFILE_FOOTER);
     trigger.focus();
     await user.keyboard("{Enter}");
@@ -90,7 +65,7 @@ describe("NavigationFooter profile dropdown", () => {
   it("makes the profile links the menu items themselves, not links nested in a menu item", async () => {
     const user = userEvent.setup();
 
-    renderFooter();
+    renderAccountMenu();
     await user.click(screen.getByTestId(NAVIGATION_HANDLES.PROFILE_FOOTER));
     const menu = screen.getByRole("menu");
 

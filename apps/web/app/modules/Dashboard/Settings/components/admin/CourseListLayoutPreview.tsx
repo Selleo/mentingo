@@ -49,7 +49,7 @@ export function CourseListLayoutPreview({ type }: CourseListLayoutPreviewProps) 
             {[1, 2, 3].map((num) => (
               <div key={num} className="flex-1 bg-neutral-100 rounded p-2 space-y-1.5">
                 <div className="h-12 bg-neutral-200 rounded relative">
-                  <div className="absolute top-1 left-1.5 text-2xl font-bold text-neutral-400">
+                  <div className="absolute top-1 left-1.5 text-2xl font-bold text-neutral-500">
                     {num}
                   </div>
                 </div>

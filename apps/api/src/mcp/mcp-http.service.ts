@@ -113,6 +113,7 @@ import {
 import { canListMcpTool } from "./mcp-tool-access";
 import { toMcpToolFailure } from "./mcp-tool-failure";
 import { canUseMcpToolWithScopes, MCP_SCOPES } from "./mcp-tool-scope";
+import { McpToolUsageRepository } from "./mcp-tool-usage.repository";
 import { traceMcpTool } from "./mcp-tracing";
 import { McpUploadGrantService } from "./mcp-upload-grant.service";
 import { MCP_UPLOAD_INSTRUCTIONS_SERVER } from "./mcp-upload-guidance";
@@ -168,6 +169,7 @@ export class McpHttpService {
     private readonly groupService: GroupService,
     private readonly mcpStudentLessonRepository: McpStudentLessonRepository,
     private readonly mcpActorRepository: McpActorRepository,
+    private readonly mcpToolUsageRepository: McpToolUsageRepository,
     private readonly helpdeskService: HelpdeskService,
   ) {}
 
@@ -193,6 +195,7 @@ export class McpHttpService {
             ? (args as Record<string, unknown>)
             : {},
       };
+      if (body?.method === "tools/call") await this.recordToolCallUsage(actor.grant.userId);
       await this.callContext.run(call, async () => {
         const access = await this.permissionsService.getUserAccess(actor.grant.userId);
         const settings = await this.settingsService.getGlobalSettings();
@@ -202,6 +205,16 @@ export class McpHttpService {
         await toNodeHandler(handler)(req, res, req.body);
       });
     });
+  }
+
+  /** Usage counting must never block the tool call, so failures are only logged. */
+  private async recordToolCallUsage(userId: string): Promise<void> {
+    const usageDate = new Date().toISOString().slice(0, 10);
+    try {
+      await this.mcpToolUsageRepository.incrementDailyToolCalls(userId, usageDate);
+    } catch (error) {
+      this.logger.warn(`Failed to record MCP tool usage: ${String(error)}`);
+    }
   }
 
   private createServer(

@@ -946,11 +946,13 @@ describe("CourseGenerationSession proposal decisions", () => {
       await userEvent.setup().click(review);
       expect(onPreviewProposalInCurriculum).toHaveBeenCalledWith(
         expect.objectContaining({
-          podcastAssets: [
+          mediaAssets: [
             {
               assetId: "podcast",
               operationId: "lesson-operation",
               altText: "Lesson discussion",
+              purpose: "podcast",
+              required: true,
             },
           ],
         }),

@@ -200,7 +200,10 @@ export const Pagination = ({
         </div>
         {canChangeItemsPerPage && (
           <Select value={String(itemsPerPage)} onValueChange={handleItemsPerPageChange}>
-            <SelectTrigger data-testid={testIds?.itemsPerPage} className="w-fit">
+            <SelectTrigger
+              data-testid={testIds?.itemsPerPage}
+              className="h-9 w-fit gap-2 px-3 py-0 text-sm"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

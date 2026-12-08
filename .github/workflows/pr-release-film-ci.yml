@@ -10,6 +10,7 @@ on:
       - "*"
     paths:
       - .agents/skills/release-film/**
+      - .github/workflows/pr-flow-video.yml
       - .github/workflows/release-film.yml
       - .github/workflows/release-film-on-release.yml
       - .github/workflows/release-film-publish.yml

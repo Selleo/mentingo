@@ -35,7 +35,7 @@ export function LearningPathProgressBar({ courses }: LearningPathProgressBarProp
         <span className="text-xs font-medium text-neutral-800">
           {t("learningPathsView.progress.title")}
         </span>
-        <span className="text-xs font-semibold tabular-nums text-success-500">
+        <span className="text-xs font-semibold tabular-nums text-success-600">
           {progressPercent}%
         </span>
       </div>

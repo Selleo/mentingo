@@ -87,7 +87,7 @@ const Answers = ({ entry }: { entry: QuestionDiffEntry }) => {
             {answer.correct ? (
               <Check className="mt-0.5 size-4 shrink-0 text-success-700" aria-hidden="true" />
             ) : (
-              <Circle className="mt-0.5 size-4 shrink-0 text-neutral-400" aria-hidden="true" />
+              <Circle className="mt-0.5 size-4 shrink-0 text-neutral-500" aria-hidden="true" />
             )}
             <span className="min-w-0 flex-1">
               {before && before.text !== answer.text ? (

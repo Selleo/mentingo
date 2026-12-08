@@ -16,6 +16,7 @@ import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 import { ActivityLogsService } from "../activity-logs.service";
 import { ACTIVITY_LOG_ACTION_TYPES, ACTIVITY_LOG_RESOURCE_TYPES } from "../types";
 import { buildActivityLogMetadata } from "../utils/build-activity-log-metadata";
+import { buildCompletedUserContext } from "../utils/build-completed-user-context";
 
 import type { OutboxEventsHandlerOf } from "src/outbox/outbox.types";
 
@@ -207,11 +208,14 @@ export class CourseActivityHandler implements OutboxEventsHandlerOf<CourseEventT
   }
 
   private async handleUserCourseFinished(event: UserCourseFinishedEvent) {
+    const { actor, courseId, userId } = event.courseFinishedData;
+
     await this.activityLogsService.recordActivity({
-      actor: event.courseFinishedData.actor,
+      actor,
       operation: ACTIVITY_LOG_ACTION_TYPES.COMPLETE_COURSE,
       resourceType: ACTIVITY_LOG_RESOURCE_TYPES.COURSE,
-      resourceId: event.courseFinishedData.courseId,
+      resourceId: courseId,
+      context: buildCompletedUserContext(userId, actor),
     });
   }
 

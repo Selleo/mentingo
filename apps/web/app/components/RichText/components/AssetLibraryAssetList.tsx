@@ -89,7 +89,7 @@ export const AssetLibraryAssetList = ({
   if (!assets.length) {
     return (
       <div className="flex min-h-[240px] flex-col items-center justify-center gap-2 text-center text-neutral-600">
-        <FileArchive className="size-9 text-neutral-400" aria-hidden />
+        <FileArchive className="size-9 text-neutral-500" aria-hidden />
         <p className="text-sm font-medium text-neutral-900">
           {t("richText.assetLibrary.empty.title")}
         </p>

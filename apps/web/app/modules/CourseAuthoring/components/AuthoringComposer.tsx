@@ -284,7 +284,7 @@ export const AuthoringComposer = ({
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
-                      className="block w-full overflow-hidden whitespace-pre-wrap break-words text-sm leading-6 text-neutral-500"
+                      className="block w-full overflow-hidden whitespace-pre-wrap break-words text-sm leading-6 text-neutral-800"
                     >
                       {shouldReduceMotion
                         ? currentPlaceholder

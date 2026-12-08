@@ -18,6 +18,16 @@ export const getPlatformName = (companyInformation?: GetCompanyInformationRespon
 export const formatPageTitle = (parts: Array<string | null | undefined>, platformName: string) =>
   [...parts, platformName].filter(Boolean).join(PAGE_TITLE_SEPARATOR);
 
+/** The page part of a title built by formatPageTitle; empty when the title is only the platform name. */
+export const getPageNameFromTitle = (title: string) => {
+  const parts = title
+    .split(PAGE_TITLE_SEPARATOR)
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  return parts.length > 1 ? parts[0] : "";
+};
+
 export const setPageTitle = (_matches: MetaMatches<Record<string, unknown>>, tKey: string) => {
   const companyInformation = queryClient.getQueryData(companyInformationQueryOptions.queryKey);
 

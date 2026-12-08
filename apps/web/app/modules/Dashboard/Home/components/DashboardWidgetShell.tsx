@@ -42,7 +42,7 @@ export function DashboardWidgetShell({
 
   return (
     <div
-      className={cn("relative h-full rounded-lg transition-[box-shadow,opacity]", {
+      className={cn("relative h-full rounded-mds-card transition-[box-shadow,opacity]", {
         "border-2 border-primary-200": isEditing,
         "opacity-30": isDragging,
       })}

@@ -516,6 +516,7 @@
   },
   "dashboardHome": {
     "title": "Tu dashboard",
+    "greeting": "Buenos días, {{name}}",
     "subtitle": "La información y las acciones de aprendizaje más importantes siempre a mano.",
     "customize": "Personalizar panel",
     "edit": {
@@ -1244,8 +1245,10 @@
     "panel": "Panel",
     "menu": "Menú",
     "close": "Cerrar",
+    "account": "Cuenta",
     "profile": "Perfil",
     "dashboard": "Panel de control",
+    "dashboardShort": "Panel",
     "statistics": "Estadísticas",
     "analytics": "Analítica",
     "progress": "Progreso",
@@ -1262,13 +1265,17 @@
     "providerInformation": "Información",
     "announcements": "Anuncios",
     "notifications": "Notificaciones",
+    "alerts": "Alertas",
     "promotionCodes": "Códigos de promoción",
     "manage": "Administrar",
+    "oversight": "Supervisión",
     "skipToContent": "Saltar al contenido",
+    "collapseMenu": "Contraer menú",
     "ariaLabels": {
       "goToAvailableCourses": "Ir a cursos disponibles",
       "collapseSidebar": "Contraer barra lateral",
-      "expandSidebar": "Expandir barra lateral"
+      "expandSidebar": "Expandir barra lateral",
+      "tabBar": "Menú inferior"
     },
     "qa": "Preguntas y respuestas",
     "tenants": "Organizaciones",
@@ -7554,6 +7561,10 @@
       "assessmentAttemptsAcknowledgementRequired": "Hay participantes que ya hicieron un cuestionario que estás cambiando. Confirma que aceptas el efecto en sus resultados y luego aplica los cambios.",
       "assetHashMismatch": "Una imagen cambió después de prepararse. Revisa los cambios de nuevo.",
       "assetNotReady": "Una imagen aún no está lista. Espera un momento e inténtalo de nuevo.",
+      "mediaInProgress": "El contenido multimedia aún se está preparando. Podrás aplicar los cambios cuando esté listo.",
+      "mediaRetryRequired": "Hace falta tu autorización para volver a generar uno de los archivos multimedia. Revísalo para continuar.",
+      "mediaFailed": "No se pudo generar uno de los archivos multimedia. Revísalo para volver a intentarlo u omitirlo si es opcional.",
+      "mediaInvalid": "No se pudo adjuntar el contenido multimedia preparado a estos cambios. Actualiza la revisión y comprueba el archivo afectado.",
       "assetTooLarge": "Una imagen es demasiado grande para añadirla al curso.",
       "baselineChanged": "El curso cambió desde que se creó este borrador. Revisa la versión más reciente.",
       "blockNotFound": "La parte de la lección que seleccionaste ya no existe.",
@@ -10565,5 +10576,9 @@
       "connectedVia": "Conectado mediante {{email}}",
       "saveAndVerify": "Guardar y verificar"
     }
+  },
+  "topBar": {
+    "notificationsUnread": "Notificaciones, sin leer: {{count}}",
+    "helpMenu": "Ayuda"
   }
 }

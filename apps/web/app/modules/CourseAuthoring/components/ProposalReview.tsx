@@ -459,7 +459,7 @@ export const ProposalCard = ({
                 {currentTitle && (
                   <>
                     <span className="max-w-full text-neutral-500 line-through">{currentTitle}</span>
-                    <ArrowRight className="size-4 shrink-0 text-neutral-400" aria-hidden="true" />
+                    <ArrowRight className="size-4 shrink-0 text-neutral-500" aria-hidden="true" />
                   </>
                 )}
                 <span className="font-medium text-neutral-900">{proposedTitle}</span>

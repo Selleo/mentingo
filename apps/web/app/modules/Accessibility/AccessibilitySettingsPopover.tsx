@@ -6,6 +6,7 @@ import { ACCESSIBILITY_PANEL_HANDLES } from "../../../e2e/data/accessibility/han
 
 import { AccessibilityPanel } from "./AccessibilityPanel";
 
+import type { PopoverContentProps } from "@radix-ui/react-popover";
 import type { RefObject } from "react";
 
 type AccessibilitySettingsPopoverProps = {
@@ -14,6 +15,8 @@ type AccessibilitySettingsPopoverProps = {
   onClosed: () => void;
   sideOffset: number;
   anchorRef: RefObject<HTMLElement>;
+  side?: PopoverContentProps["side"];
+  align?: PopoverContentProps["align"];
 };
 
 // Opened from the avatar menu, so it anchors to the avatar instead of owning a trigger.
@@ -23,6 +26,8 @@ export function AccessibilitySettingsPopover({
   onClosed,
   sideOffset,
   anchorRef,
+  side = "right",
+  align = "end",
 }: AccessibilitySettingsPopoverProps) {
   const titleId = useId();
   const descriptionId = useId();
@@ -31,8 +36,8 @@ export function AccessibilitySettingsPopover({
     <Popover modal open={open} onOpenChange={onOpenChange}>
       <PopoverAnchor virtualRef={anchorRef} />
       <PopoverContent
-        side="right"
-        align="end"
+        side={side}
+        align={align}
         sideOffset={sideOffset}
         collisionPadding={16}
         aria-labelledby={titleId}

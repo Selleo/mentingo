@@ -145,9 +145,11 @@ Live work distinguishes creating an outline, planning the approved lessons, gene
 
 Verification for chapter progress (2026-10-05): all 332 CourseAuthoring unit tests across 35 files pass, including streamed progress, snapshot recovery, chapter grouping and retained research results. Web typecheck and lint pass with one existing unrelated test warning. Live provider generation and authenticated browser verification were not run for this change.
 
-Lesson podcasts generate alongside visuals when they add a useful teaching perspective. The
-author can preview the rest of the lesson while its audio is being prepared. Apply becomes
-available once the planned assets are ready, and includes the podcast at its saved placement.
+Lesson podcasts generate alongside visuals when they add a useful teaching perspective. Authors can
+review changes while media is being prepared. Apply is unavailable while media needed by the selected
+changes is still being prepared or needs attention. The review identifies the affected item and
+distinguishes preparation, a retry decision, failed generation and an attachment problem. When
+preparation completes, Apply includes the media at its saved placement.
 Planned podcasts are required by default. If generation fails, the author can retry the audio
 independently; when generation has failed terminally, the author can instead omit that podcast
 and apply the lesson without it. An omitted podcast leaves neither its audio placement nor its

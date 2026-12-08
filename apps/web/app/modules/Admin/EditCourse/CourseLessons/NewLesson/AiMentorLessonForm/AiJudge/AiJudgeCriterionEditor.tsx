@@ -115,7 +115,7 @@ export const AiJudgeCriterionEditor = ({
               {isComplete ? (
                 <CircleCheck className="size-3.5 text-success-700" />
               ) : (
-                <Circle className="size-3.5 text-neutral-400" />
+                <Circle className="size-3.5 text-neutral-500" />
               )}
               {isComplete
                 ? t("adminCourseView.curriculum.lesson.aiJudge.complete")

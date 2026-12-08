@@ -62,7 +62,7 @@ for (const { role, title, canSeeManage } of ROLE_NAVIGATION_EXPECTATIONS) {
     });
   });
 
-  test(`${title} can use the profile menu`, async ({ apiClient, withWorkerPage }) => {
+  test(`${title} can use the help and profile menus`, async ({ apiClient, withWorkerPage }) => {
     await withWorkerPage(role, async ({ page }) => {
       const currentUser = await apiClient.api.authControllerCurrentUser();
 

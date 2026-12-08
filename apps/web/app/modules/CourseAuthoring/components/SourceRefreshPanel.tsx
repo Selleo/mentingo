@@ -306,7 +306,7 @@ export const SourceRefreshPanel = ({
                         aria-label={t("courseAuthoring.sourceRefresh.mappingFor", {
                           sectionId: sectionId.slice(0, 8),
                         })}
-                        className="pointer-events-auto bg-white"
+                        className="pointer-events-auto"
                         style={{ pointerEvents: "auto" }}
                         onPointerDown={(event) => {
                           if (openMappingKey !== key) return;

@@ -516,6 +516,7 @@
   },
   "dashboardHome": {
     "title": "Your dashboard",
+    "greeting": "Hello, {{name}}",
     "subtitle": "Keep the most important learning information and actions within easy reach.",
     "customize": "Customize dashboard",
     "edit": {
@@ -1241,8 +1242,10 @@
     "panel": "panel",
     "menu": "Menu",
     "close": "Close",
+    "account": "Account",
     "profile": "Profile",
     "dashboard": "Dashboard",
+    "dashboardShort": "Home",
     "statistics": "Statistics",
     "analytics": "Analytics",
     "progress": "Progress",
@@ -1259,13 +1262,17 @@
     "providerInformation": "Information",
     "announcements": "Announcements",
     "notifications": "Notifications",
+    "alerts": "Alerts",
     "promotionCodes": "Promotion Codes",
     "manage": "Manage",
+    "oversight": "Oversight",
     "skipToContent": "Skip to content",
+    "collapseMenu": "Collapse menu",
     "ariaLabels": {
       "goToAvailableCourses": "Go to available courses",
       "collapseSidebar": "Collapse sidebar",
-      "expandSidebar": "Expand sidebar"
+      "expandSidebar": "Expand sidebar",
+      "tabBar": "Bottom menu"
     },
     "qa": "Q&A",
     "tenants": "Organizations",
@@ -4600,6 +4607,9 @@
     },
     "modernView": {
       "continueLearning": "Continue learning",
+      "completedCourses": "Completed",
+      "completedCoursesHint": "Your completed courses",
+      "downloadCertificates": "Download certificates",
       "topCourses": "Top 5 most popular courses",
       "hero": {
         "start": "Start",
@@ -4625,6 +4635,21 @@
         "addCourseTo": "Add course to {{category}}",
         "addCategory": "Add category",
         "categoryPlaceholder": "Category name"
+      },
+      "badge": {
+        "assigned": "Assigned",
+        "completed": "Completed"
+      },
+      "catalogToolbar": {
+        "completedShortcut": "Completed ({{count}})",
+        "editCategories": "Edit categories",
+        "searchPlaceholder": "Search the course catalogue",
+        "categoriesLabel": "Categories",
+        "noResults": "No courses match “{{query}}”.",
+        "previousCategories": "Previous categories",
+        "nextCategories": "Next categories",
+        "moreCategories": "+{{count}} more",
+        "fewerCategories": "Show less"
       }
     }
   },
@@ -7614,6 +7639,10 @@
       "assessmentAttemptsAcknowledgementRequired": "Learners have already taken a quiz you're changing. Confirm that you accept the effect on their results, then apply.",
       "assetHashMismatch": "An image changed after it was prepared. Review the changes again.",
       "assetNotReady": "An image isn't ready yet. Wait a moment and try again.",
+      "mediaInProgress": "Media is still being prepared. You can apply the changes when it’s ready.",
+      "mediaRetryRequired": "A media item needs your approval before it can be generated again. Review the item to continue.",
+      "mediaFailed": "A media item failed to generate. Review it to retry or omit it if it’s optional.",
+      "mediaInvalid": "The prepared media could not be attached to these changes. Refresh the review and check the affected item.",
       "assetTooLarge": "An image is too large to add to the course.",
       "baselineChanged": "The course changed since this draft was created. Review the latest version.",
       "blockNotFound": "The part of the lesson you selected no longer exists.",
@@ -10249,7 +10278,7 @@
   "coursesViewToggle": {
     "label": "Courses view",
     "catalogue": "Catalogue",
-    "table": "Table"
+    "table": "Course management"
   },
   "platformFeatures": {
     "needsSetup": {
@@ -10651,5 +10680,9 @@
       "connectedVia": "Connected via {{email}}",
       "saveAndVerify": "Save and verify"
     }
+  },
+  "topBar": {
+    "notificationsUnread": "Notifications, unread: {{count}}",
+    "helpMenu": "Help"
   }
 }

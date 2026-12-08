@@ -49,7 +49,7 @@ import { REDIS_CLIENT, RedisClient } from "src/redis";
 import { SCORM_PACKAGE_MIME_TYPES } from "src/scorm/scorm-package-limits";
 import { SCORM_TUS_STATE_TTL } from "src/scorm/scorm-tus-upload.constants";
 import { ScormTusUploadService } from "src/scorm/scorm-tus-upload.service";
-import { ScormService } from "src/scorm/scorm.service";
+import { ScormImportService } from "src/scorm/services/scorm-import.service";
 import { SettingsService } from "src/settings/settings.service";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
@@ -151,7 +151,7 @@ export class McpUploadGrantService {
     private readonly lessonService: AdminLessonService,
     private readonly fileService: FileService,
     private readonly courseService: CourseService,
-    private readonly scormService: ScormService,
+    private readonly scormImportService: ScormImportService,
     private readonly scormTusUploadService: ScormTusUploadService,
     private readonly learningPathService: LearningPathService,
     private readonly articlesService: ArticlesService,
@@ -669,7 +669,10 @@ export class McpUploadGrantService {
       };
     }
 
-    const upload = await this.scormService.initTusImport({ importRequest, currentUser: actor });
+    const upload = await this.scormImportService.initTusImport({
+      importRequest,
+      currentUser: actor,
+    });
     await this.scormTusUploadService.createSession({
       ...upload,
       importRequest,

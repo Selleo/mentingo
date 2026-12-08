@@ -53,18 +53,12 @@ export function DatePicker({
       <PopoverTrigger asChild>
         <Button
           type="button"
-          variant="outline"
+          variant="field"
           aria-label={label}
           data-testid={testId}
-          className={cn(
-            "h-10 min-w-0 justify-start gap-2 bg-background font-normal",
-            selectedDate
-              ? "text-neutral-900 hover:text-neutral-900"
-              : "text-muted-foreground hover:text-muted-foreground",
-            className,
-          )}
+          className={cn("min-w-0", { "text-mds-text-placeholder": !selectedDate }, className)}
         >
-          <CalendarDays className="size-4 shrink-0 text-neutral-500" aria-hidden="true" />
+          <CalendarDays className="size-4 shrink-0 text-mds-text-muted" aria-hidden="true" />
           <span className="truncate">
             {selectedDate ? format(selectedDate, "PPP", { locale: calendarLocale }) : placeholder}
           </span>

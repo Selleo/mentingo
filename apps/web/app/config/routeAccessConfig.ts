@@ -117,6 +117,8 @@ export const routeAccessConfig = createRouteConfig({
   "tenant-inactive": PUBLIC,
   "notifications/unsubscribe": PUBLIC,
   "oauth/connect": PUBLIC,
+  // Developer-only reference page; the route exists only outside production builds.
+  "design-system": PUBLIC,
 
   "helpdesk/tutorials/:key": AUTHENTICATED_USER_ACCESS,
   forum: { allOf: [PERMISSIONS.FORUM_READ] },

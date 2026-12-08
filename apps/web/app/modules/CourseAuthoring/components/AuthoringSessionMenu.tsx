@@ -112,7 +112,7 @@ export const AuthoringSessionMenu = <Session extends MenuSession>({
               type="button"
               size="sm"
               variant="outline"
-              className="h-7 gap-1.5 rounded-lg px-2 text-xs aria-disabled:pointer-events-none aria-disabled:opacity-50"
+              className="h-7 gap-1.5 px-2 text-xs aria-disabled:pointer-events-none aria-disabled:opacity-50"
               data-testid={COURSE_AUTHORING_HANDLES.NEW_CHAT_BUTTON}
               aria-disabled={creating}
               onClick={() => {
@@ -128,7 +128,7 @@ export const AuthoringSessionMenu = <Session extends MenuSession>({
             </Button>
           </div>
           <div className="px-3 pb-2">
-            <div className="rounded-lg border border-neutral-200 bg-neutral-50 transition-colors focus-within:border-primary-500 focus-within:bg-white [&>div]:gap-2 [&>div]:border-0 [&>div]:px-2.5 [&_svg]:me-0 [&_svg]:size-4 [&_svg]:text-neutral-400">
+            <div className="rounded-lg border border-neutral-200 bg-neutral-50 transition-colors focus-within:border-primary-500 focus-within:bg-white [&>div]:gap-2 [&>div]:border-0 [&>div]:px-2.5 [&_svg]:me-0 [&_svg]:size-4 [&_svg]:text-neutral-500">
               <CommandInput
                 value={search}
                 onValueChange={onSearchChange}

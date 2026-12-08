@@ -81,6 +81,9 @@ export const LearningPathEditableText = ({
       <Button
         type="button"
         variant="ghost"
+        // xs keeps the ghost out of the uppercase button typography: the text keeps the caller's
+        // font, letter spacing and size, and turns the accent colour on hover.
+        size="xs"
         className={cn(
           "h-auto w-full justify-start whitespace-normal rounded-xl border-[1.5px] border-dashed border-transparent px-3 py-2 text-left hover:border-primary-300 hover:bg-primary-50 focus-visible:border-primary-300 focus-visible:ring-primary-300",
           className,
@@ -100,7 +103,8 @@ export const LearningPathEditableText = ({
     autoFocus: true,
     "data-testid": testId && `${testId}-input`,
     className: cn(
-      "!mt-0 h-auto min-h-0 rounded-xl border-[1.5px] border-primary-300 bg-white px-3 py-2",
+      // Inline editing keeps the light tenant border in every state instead of the field focus ring.
+      "!mt-0 h-auto min-h-0 rounded-xl border-[1.5px] border-primary-300 bg-white px-3 py-2 hover:border-primary-300 focus:border-primary-300 focus:ring-0",
       className,
       inputClassName,
     ),

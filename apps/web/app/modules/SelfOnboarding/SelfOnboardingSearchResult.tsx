@@ -46,7 +46,7 @@ export function HelpdeskSearchResult({ group, onSelect }: Props) {
             )}
           </span>
         </span>
-        <ChevronRight className="size-4 shrink-0 text-neutral-400" aria-hidden />
+        <ChevronRight className="size-4 shrink-0 text-neutral-500" aria-hidden />
       </button>
       {chapters.length > 0 && (
         <ul className="mb-2 ml-[26px] border-l border-neutral-200 pl-5">

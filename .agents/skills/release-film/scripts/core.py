@@ -25,6 +25,23 @@ FFMPEG_CANDIDATES = [HOME / 'tools' / 'bin' / 'ffmpeg', '/home/linuxbrew/.linuxb
 TTS_PYTHON = HOME / 'tools' / 'venv' / 'bin' / 'python'  # the skill's tools Python (edge-tts), made on first use
 
 
+def font_ranges(font):
+    """Read the Unicode coverage of a font, combining all named instances."""
+    if not shutil.which('fc-query'):
+        return None
+    completed = subprocess.run(['fc-query', '--format', '%{charset}\n', str(font)], capture_output=True, text=True, timeout=60)
+    if completed.returncode != 0:
+        return False
+    ranges = []
+    for part in completed.stdout.split():
+        low, _, high = part.partition('-')
+        try:
+            ranges.append((int(low, 16), int(high or low, 16)))
+        except ValueError:  # not a range: its letters count as missing
+            continue
+    return ranges
+
+
 def load(path, default=None):
     path = Path(path)
     if not path.exists():

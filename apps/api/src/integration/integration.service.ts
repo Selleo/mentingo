@@ -19,6 +19,7 @@ import { PermissionsService } from "src/permissions/permissions.service";
 import { DB_ADMIN } from "src/storage/db/db.providers";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 import { TenantsService } from "src/super-admin/tenants.service";
+import { TenantUsageService } from "src/tenant-usage/tenant-usage.service";
 
 import {
   COMPETENCIES_PLUGIN_ENV_NAMES,
@@ -56,7 +57,9 @@ import type {
   IntegrationTenantUsageSummary,
   IntegrationUpdateTenantBody,
 } from "./schemas/integration.schema";
+import type { TenantUsageWindow } from "@repo/shared";
 import type { CurrentUserType } from "src/common/types/current-user.type";
+import type { TenantUsageSnapshot } from "src/tenant-usage/tenant-usage.types";
 
 @Injectable()
 export class IntegrationService {
@@ -69,6 +72,7 @@ export class IntegrationService {
     @Inject(DB_ADMIN) private readonly dbAdmin: DatabasePg,
     private readonly envService: EnvService,
     private readonly tenantDbRunner: TenantDbRunnerService,
+    private readonly tenantUsageService: TenantUsageService,
   ) {
     if (!process.env.MASTER_KEY) throw new Error("MASTER_KEY is required for integration API keys");
 
@@ -269,6 +273,16 @@ export class IntegrationService {
     ]);
 
     return { courseCount, aiMentorCount };
+  }
+
+  async getTenantUsageSnapshotForIntegration(
+    window: TenantUsageWindow,
+    actor: CurrentUserType,
+    keyTenant: IntegrationKeyTenantContext,
+  ): Promise<TenantUsageSnapshot> {
+    assertCanManageTenants(actor, keyTenant);
+
+    return this.tenantUsageService.getTenantUsageSnapshot(window);
   }
 
   async updateTenantApiKeysForIntegration(

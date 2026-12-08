@@ -1,0 +1,296 @@
+/* Mentingo design tokens, owned by the web app.
+   Values come from the Mentingo brand palette (Figma). Tailwind names for them live in
+   app/styles/design-tokens.ts; the reference page is /design-system (dev and test builds).
+   Layer 1 (--mtg-*) holds brand primitives; components use layer 2 (--mds-color-*, --mds-space-*,
+   --mds-radius-*, --mds-text-* …). Values change at breakpoints (768, 1280, 1920 px).
+   Shadows are not tokens here: the app uses the Tailwind shadow scale and drop-shadow-card/primary. */
+
+/* All Round Gothic, the heading font, comes from the Adobe Fonts (Typekit) kit imported in
+   app/index.css. The kit has weight 600 only, which every display text token uses. */
+
+/* ---------- LAYER 1 · PRIMITIVES ---------- */
+:root {
+  /* Brand palette: 24 colors from Figma (2026-10-05) */
+  --mtg-primary-200: #daeaff;
+  --mtg-primary-300: #b5d5ff;
+  --mtg-primary-400: #79aff7;
+  --mtg-primary-500: #4796fd; /* brand color */
+  --mtg-primary-600: #006fff;
+  --mtg-primary-700: #2064db; /* calculated (midpoint of 600–800), to be confirmed in Figma */
+  --mtg-primary-800: #3f58b6;
+  --mtg-white: #ffffff;
+  --mtg-bg-100: #fafafa;
+  --mtg-bg-200: #eaeaea;
+  --mtg-bg-300: #d4d4d4;
+  --mtg-bg-400: #bfbfbf;
+  --mtg-bg-500: #a9a9a9;
+  --mtg-bg-600: #949494;
+  --mtg-bg-700: #7f7f7f;
+  --mtg-bg-800: #696969;
+  --mtg-bg-900: #545454;
+  --mtg-bg-1000: #3e3e3e;
+  --mtg-black: #292929;
+  --mtg-accent: #eb9936;
+  --mtg-error: #f2674a;
+  --mtg-additional-1: #fcded6;
+  --mtg-additional-2: #f5eee6;
+  --mtg-additional-3: #fbfcf8;
+
+  /* Typefaces */
+  --mtg-font-gothic: "all-round-gothic", "Century Gothic", system-ui, sans-serif;
+  --mtg-font-sans: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* ---------- LAYER 2 · SEMANTIC ALIASES ---------- */
+:root {
+  /* Text */
+  --mds-color-text: var(--mtg-black, #292929); /* headings, main text */
+  --mds-color-text-secondary: var(--mtg-bg-1000, #3e3e3e); /* secondary text */
+  --mds-color-text-body: var(--mtg-bg-900, #545454); /* paragraphs */
+  --mds-color-text-muted: var(--mtg-bg-800, #696969); /* descriptions, navigation, icons */
+  --mds-color-text-subtle: var(
+    --mtg-bg-700,
+    #7f7f7f
+  ); /* 4.0:1: only large text (≥ 19 px bold / 24 px); smaller text uses text-muted */
+  --mds-color-text-placeholder: var(--mtg-bg-800, #696969); /* 5.3:1 on the field background */
+  --mds-color-text-inverse: var(--mtg-white, #ffffff); /* text on blue and on dark backgrounds */
+  --mds-color-text-inverse-hover: var(
+    --mtg-primary-300,
+    #b5d5ff
+  ); /* Menu Bar hover on a photo and on dark backgrounds */
+  --mds-color-text-accent: var(
+    --mtg-primary-500,
+    #4796fd
+  ); /* 3.0:1, below WCAG AA even for large text: decoration only; text uses strong-accent */
+  --mds-color-text-strong-accent: var(--mtg-primary-800, #3f58b6); /* blue text, any size (6.4:1) */
+  --mds-color-text-error: var(
+    --mtg-error,
+    #f2674a
+  ); /* 3.1:1: not for text; error text uses text-error-600 */
+
+  /* Backgrounds */
+  --mds-color-bg-page: var(--mtg-bg-100, #fafafa);
+  --mds-color-bg-surface: var(--mtg-white, #ffffff); /* cards, sections, navigation */
+  --mds-color-bg-field: var(--mtg-bg-100, #fafafa); /* form fields */
+  --mds-color-bg-subtle: var(--mtg-bg-200, #eaeaea); /* hover of icons and Ghost */
+  --mds-color-bg-brand: var(--mtg-primary-500, #4796fd); /* blue sections and banners */
+  --mds-color-bg-inverse: color-mix(
+    in srgb,
+    var(--mtg-black, #292929) 40%,
+    transparent
+  ); /* translucent controls on photos, with backdrop-blur-mds-pill */
+  --mds-color-bg-inverse-hover: rgb(255 255 255 / 0.1); /* hover on dark backgrounds and photos */
+  /* chevron of native selects (calendar month/year); stroke = --mds-color-text-muted */
+  --mds-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23696969' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  /* Borders */
+  --mds-color-border: var(--mtg-bg-200, #eaeaea); /* separators, cards; not for field boundaries */
+  --mds-color-border-strong: var(
+    --mtg-bg-600,
+    #949494
+  ); /* fields, checkbox: 3.0:1 on white, the lightest grey meeting WCAG 1.4.11 */
+  --mds-color-border-quiet: var(--mtg-bg-500, #a9a9a9); /* Quiet button */
+  --mds-color-border-error: var(--mtg-error, #f2674a);
+
+  /* Action (buttons, links, selections) */
+  /* White text needs Pressed (6.4:1): on Action it is 3.0:1 and on Action hover 4.45:1. */
+  --mds-color-action: var(--mtg-primary-500, #4796fd);
+  --mds-color-action-hover: var(--mtg-primary-600, #006fff);
+  --mds-color-action-pressed: var(--mtg-primary-800, #3f58b6);
+  --mds-color-action-soft: var(
+    --mtg-primary-200,
+    #daeaff
+  ); /* hover of Outline and of the white button */
+  --mds-color-on-action: var(--mtg-white, #ffffff);
+
+  /* Tags, focus */
+  --mds-color-tag-bg: var(--mtg-primary-300, #b5d5ff);
+  --mds-color-tag-text: var(--mtg-black, #292929);
+  --mds-color-tag-white-text: var(--mtg-primary-800, #3f58b6);
+  --mds-color-focus-ring: var(
+    --mtg-primary-800,
+    #3f58b6
+  ); /* fields, checkbox; Primary 300 is only 1.5:1 */
+  --mds-color-focus-outline: var(
+    --mtg-black,
+    #292929
+  ); /* buttons on light backgrounds; white on dark ones */
+
+  /* Functional */
+  --mds-color-accent: var(--mtg-accent, #eb9936); /* not for text (2.3:1) */
+  --mds-color-error: var(--mtg-error, #f2674a);
+
+  /* Typefaces */
+  --mds-font-display: var(--mtg-font-gothic);
+  --mds-font-text: var(--mtg-font-sans);
+
+  /* Spacing: 4 px grid; name = value in px */
+  --mds-space-4: 4px;
+  --mds-space-8: 8px;
+  --mds-space-12: 12px;
+  --mds-space-16: 16px;
+  --mds-space-24: 24px;
+  --mds-space-32: 32px;
+  --mds-space-40: 40px;
+  --mds-space-48: 48px;
+  --mds-space-64: 64px;
+  --mds-space-80: 80px;
+  --mds-space-96: 96px;
+  --mds-space-120: 120px;
+  --mds-space-128: 128px;
+  --mds-space-184: 184px;
+
+  /* Radii: scale from the owner (Figma, 2026-10-07) */
+  --mds-radius-0: 0; /* no rounding */
+  --mds-radius-control: 6px; /* checkbox and small elements */
+  --mds-radius-highlight: 8px; /* word highlight in a heading (Mobile; Laptop+ 12) */
+  --mds-radius-field: 12px; /* inputs, textarea, select, date fields */
+  --mds-radius-field-sm: 8px; /* small fields (fieldSize / size "sm") in filter bars and widgets */
+  --mds-radius-inner: 16px; /* elements inside a card (Mobile; Laptop+ 24) */
+  --mds-radius-card: 12px; /* MAIN: cards and dashboard widgets, same on every breakpoint */
+  --mds-radius-section: 32px; /* corners of a whole section (Mobile; Tablet 48, Laptop+ 64) */
+  --mds-radius-button: 12px; /* Primary, Outline, Secondary and Destructive buttons */
+  --mds-radius-pill: 999px; /* tags, pills, decorative elements */
+
+  /* Focus ring (the only box-shadow token) */
+  --mds-shadow-focus-ring: 0 0 0 2px var(--mds-color-bg-surface),
+    0 0 0 4px var(--mds-color-focus-ring); /* focus of a field and a checkbox */
+
+  /* Background blur */
+  --mds-blur-sm: 8px;
+  --mds-blur-pill: 10px;
+  --mds-blur-hero: 18px;
+
+  /* Motion */
+  --mds-duration-control: 200ms; /* hover, color change */
+  --mds-duration-element: 300ms; /* expanding a description, icon rotation */
+  --mds-duration-enter-short: 500ms; /* hero block entrances: 500–700 ms */
+  --mds-duration-enter-long: 700ms;
+  --mds-ease-out: cubic-bezier(0, 0, 0.2, 1); /* default for hovers */
+  --mds-ease-brand: cubic-bezier(0.22, 1, 0.36, 1); /* entrances and shifts */
+  --mds-motion-enter-offset: 18px;
+
+  /* Control and icon sizes */
+  --mds-control-height-sm: 36px;
+  --mds-control-height-md: 50px;
+  --mds-control-height-lg: 56px; /* from the website; buttons have their own --mds-button-height-* */
+  --mds-checkbox-size: 20px;
+  --mds-icon-sm: 16px;
+  --mds-icon-md: 20px;
+  --mds-icon-lg: 24px;
+
+  /* Buttons: lg / default / sm */
+  --mds-button-height-big: 46px; /* size lg */
+  --mds-button-height-small: 40px; /* size default */
+  --mds-button-height-compact: 36px; /* size sm */
+  --mds-menu-height-big: 46px;
+  --mds-menu-height-small: 42px; /* menu items */
+  --mds-text-button-size: 0.75rem; /* sm and default buttons: Gothic 600, uppercase, +10% */
+  --mds-text-button-lg-size: 0.875rem; /* lg buttons */
+  --mds-text-button-sm-size: 0.75rem; /* navigation labels and tags */
+
+  /* ---------- Typography ----------
+     Default values = Mobile. Sizes grow in the media queries below.
+     Line height and letter-spacing are the same in all views.
+     Sizes are rem (px / 16), not px: the text size accessibility setting scales them with the
+     root font size. */
+  --mds-text-h1-font: var(--mds-font-display);
+  --mds-text-h1-weight: 600;
+  --mds-text-h1-line: 1.5;
+  --mds-text-h1-tracking: 0.02em;
+  --mds-text-h2-font: var(--mds-font-display);
+  --mds-text-h2-weight: 600;
+  --mds-text-h2-line: 1.6;
+  --mds-text-h2-tracking: 0.02em;
+  --mds-text-h3-font: var(--mds-font-text);
+  --mds-text-h3-weight: 600;
+  --mds-text-h3-line: 1.6;
+  --mds-text-h3-tracking: 0.02em;
+  --mds-text-h4-font: var(--mds-font-display);
+  --mds-text-h4-weight: 600;
+  --mds-text-h4-line: 1.3;
+  --mds-text-h4-tracking: 0;
+  --mds-text-h5-font: var(--mds-font-text);
+  --mds-text-h5-weight: 600;
+  --mds-text-h5-line: 1.6;
+  --mds-text-h5-tracking: 0.02em;
+  --mds-text-body-lg-font: var(--mds-font-text);
+  --mds-text-body-lg-line: 1.75;
+  --mds-text-body-lg-tracking: 0;
+  --mds-text-body-font: var(--mds-font-text);
+  --mds-text-body-line: 1.75;
+  --mds-text-body-tracking: 0.02em;
+  --mds-text-body-sm-font: var(--mds-font-text);
+  --mds-text-body-sm-line: 1.75;
+  --mds-text-body-sm-tracking: 0;
+  --mds-text-body-weight-regular: 400;
+  --mds-text-body-weight-bold: 700; /* weights of all Body styles */
+  --mds-text-label-font: var(--mds-font-display);
+  --mds-text-label-weight: 600;
+  --mds-text-label-line: 1.6;
+  --mds-text-label-tracking: 0.1em;
+  --mds-text-label-transform: uppercase; /* Kicker / Detail / Accent / Button */
+
+  /* Mobile (< 768 px) */
+  --mds-text-h1-size: 2.25rem;
+  --mds-text-h2-size: 1.75rem;
+  --mds-text-h3-size: 1.375rem;
+  --mds-text-h4-size: 1.25rem;
+  --mds-text-h5-size: 1.125rem;
+  --mds-text-body-lg-size: 1.125rem;
+  --mds-text-body-size: 1rem;
+  --mds-text-body-sm-size: 0.875rem;
+  --mds-text-label-size: 0.875rem;
+
+  /* Column grid (Stretch): Figma, 2026-10-07. Mobile (< 768 px) */
+  --mds-grid-columns: 6;
+  --mds-grid-gutter: var(--mds-space-8);
+  --mds-grid-margin: var(--mds-space-24);
+}
+/* Tablet (≥ 768 px) */
+@media (min-width: 768px) {
+  :root {
+    --mds-text-h1-size: 3rem;
+    --mds-text-h2-size: 2rem;
+    --mds-text-h3-size: 1.5rem;
+    --mds-text-h4-size: 1.375rem;
+    --mds-text-h5-size: 1.25rem;
+    --mds-text-body-lg-size: 1.125rem;
+    --mds-text-label-size: 0.875rem;
+    --mds-grid-columns: 8;
+    --mds-grid-gutter: var(--mds-space-16);
+    --mds-grid-margin: var(--mds-space-48);
+    --mds-radius-section: 48px;
+  }
+}
+/* Laptop (≥ 1280 px) */
+@media (min-width: 1280px) {
+  :root {
+    --mds-text-h1-size: 3.75rem;
+    --mds-text-h2-size: 2.25rem;
+    --mds-text-h3-size: 1.75rem;
+    --mds-text-h4-size: 1.5rem;
+    --mds-text-h5-size: 1.375rem;
+    --mds-text-body-lg-size: 1.25rem;
+    --mds-text-label-size: 1rem;
+    --mds-grid-columns: 12;
+    --mds-grid-gutter: var(--mds-space-24);
+    --mds-grid-margin: var(--mds-space-48);
+    --mds-radius-section: 64px;
+    --mds-radius-inner: 24px;
+    --mds-radius-highlight: 12px;
+  }
+}
+/* Full HD (≥ 1920 px): values from Figma */
+@media (min-width: 1920px) {
+  :root {
+    --mds-text-h1-size: 4.5rem;
+    --mds-text-h2-size: 2.5rem;
+    --mds-text-h3-size: 2rem;
+    --mds-text-h4-size: 1.75rem;
+    --mds-text-h5-size: 1.5rem;
+    --mds-grid-columns: 14;
+    --mds-grid-gutter: var(--mds-space-24);
+    --mds-grid-margin: var(--mds-space-120);
+  }
+}

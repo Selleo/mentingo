@@ -23,7 +23,12 @@ import {
 } from "src/storage/schema";
 import { PROGRESS_STATUSES } from "src/utils/types/progress.type";
 
-import { studentCourseProgressOrderSql } from "../utils/course-progress-sql";
+import {
+  countedChapterCountSql,
+  activeAttemptProgressPercentageSql,
+  studentCourseCompletedSql,
+  studentCourseProgressOrderSql,
+} from "../utils/course-progress-sql";
 
 @Injectable()
 export class CourseLearnerDashboardRepository {
@@ -61,7 +66,8 @@ export class CourseLearnerDashboardRepository {
         title: continueCourseTitle,
         thumbnailS3Key: courses.thumbnailS3Key,
         completedChapterCount: sql<number>`COALESCE(${courseLearningStates.finishedChapterCount}, ${studentCourses.finishedChapterCount})`,
-        courseChapterCount: courses.chapterCount,
+        courseChapterCount: countedChapterCountSql(),
+        progressPercentage: activeAttemptProgressPercentageSql(),
       })
       .from(studentCourses)
       .innerJoin(courses, eq(courses.id, studentCourses.courseId))
@@ -133,13 +139,13 @@ export class CourseLearnerDashboardRepository {
     const [completion] = await this.db
       .select({
         total: sql<number>`COUNT(*)::int`,
-        completed: sql<number>`COUNT(*) FILTER (WHERE ${studentCourses.completedAt} IS NOT NULL)::int`,
+        completed: sql<number>`COUNT(*) FILTER (WHERE ${studentCourseCompletedSql()})::int`,
         inProgress: sql<number>`COUNT(*) FILTER (
-          WHERE ${studentCourses.completedAt} IS NULL
+          WHERE NOT ${studentCourseCompletedSql()}
             AND ${studentCourses.progress} = ${PROGRESS_STATUSES.IN_PROGRESS}
         )::int`,
         notStarted: sql<number>`COUNT(*) FILTER (
-          WHERE ${studentCourses.completedAt} IS NULL
+          WHERE NOT ${studentCourseCompletedSql()}
             AND ${studentCourses.progress} <> ${PROGRESS_STATUSES.IN_PROGRESS}
         )::int`,
       })

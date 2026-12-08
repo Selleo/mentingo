@@ -52,8 +52,12 @@ export function NavigationMenu({
     );
   }
 
+  if (!filteredMenuItems.length) return null;
+
   return (
-    <menu className="flex flex-col gap-y-3 2xl:h-min">
+    // An unnamed group right after a named section sits a little apart from it; consecutive
+    // unnamed groups stay together like one list.
+    <menu className="flex flex-col gap-y-mds-4 2xl:h-min [[data-navigation-section]+&]:mt-mds-12">
       {filteredMenuItems.map((item) => {
         return (
           <NavigationMenuItem

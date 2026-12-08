@@ -1912,6 +1912,20 @@
       "when": 1796236374319,
       "tag": "0272_repair_creator_session_projected_items",
       "breakpoints": true
+    },
+    {
+      "idx": 273,
+      "version": "7",
+      "when": 1796285224812,
+      "tag": "0273_add_mcp_tool_usage_days",
+      "breakpoints": true
+    },
+    {
+      "idx": 274,
+      "version": "7",
+      "when": 1796285227320,
+      "tag": "0274_enable_mcp_tool_usage_days_rls",
+      "breakpoints": true
     }
   ]
 }

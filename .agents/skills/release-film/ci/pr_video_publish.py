@@ -173,7 +173,7 @@ def managed_section(body: str) -> str:
     return body[start:end + len(MARK_END)]
 
 
-def _escaped_title(title: str) -> str:
+def _escaped_text(title: str) -> str:
     # Numeric entities keep model-authored punctuation literal, including HTML,
     # Markdown links/images, mentions, and raw URLs. No other model prose is used.
     return ''.join(f'&#{ord(character)};' if character in string.punctuation else character
@@ -182,7 +182,7 @@ def _escaped_title(title: str) -> str:
 
 def video_section(head_sha: str, bundle: Bundle, attachment: str) -> str:
     _require(_matches(ATTACHMENT, attachment), 'GitHub returned no valid native video attachment')
-    titles = '\n'.join(f'- {_escaped_title(flow.title)}' for flow in bundle.flows)
+    titles = '\n'.join(f'- {_escaped_text(flow.title)}' for flow in bundle.flows)
     return (f'{MARK_START}\n## PR flow video\n\nRecorded at `{head_sha[:12]}`.\n\n{titles}\n\n'
             f'<!-- release-film-video sha256={bundle.checksum} url={attachment} -->\n\n'
             f'{attachment}\n{MARK_END}')
@@ -268,22 +268,39 @@ def publish(folder: str | Path, repository: str, number: int, head_sha: str, run
             ) from None
         section = video_section(head_sha, bundle, attachment)
 
-        latest = _pull(repository, number)
-        reason = _skip_reason(latest, repository, head_sha)
-        if reason:
-            return {**identity, 'status': 'skipped', 'reason': reason}
-        body = latest.get('body') or ''
-        updated = with_section(body, section)
-        if updated == body:
-            return {**identity, 'status': 'unchanged'}
-        _gh('api', '--method', 'PATCH', f'repos/{repository}/pulls/{number}', '--input', '-',
-            input_text=json.dumps({'body': updated}, ensure_ascii=False))
-        return {**identity, 'status': 'published'}
+        return _publish_section(repository, number, head_sha, section)
+
+
+def _publish_section(repository: str, number: int, head_sha: str, section: str) -> dict[str, object]:
+    identity = {'repository': repository, 'number': number, 'headSha': head_sha}
+    latest = _pull(repository, number)
+    reason = _skip_reason(latest, repository, head_sha)
+    if reason:
+        return {**identity, 'status': 'skipped', 'reason': reason}
+    body = latest.get('body') or ''
+    updated = with_section(body, section)
+    if updated == body:
+        return {**identity, 'status': 'unchanged'}
+    _gh('api', '--method', 'PATCH', f'repos/{repository}/pulls/{number}', '--input', '-',
+        input_text=json.dumps({'body': updated}, ensure_ascii=False))
+    return {**identity, 'status': 'published'}
+
+
+def publish_skip(repository: str, number: int, head_sha: str, reason: str) -> dict[str, object]:
+    _require(_matches(REPOSITORY, repository) and number > 0 and _matches(SHA, head_sha),
+             'Invalid skip notice identity')
+    reason = ' '.join(reason.split())
+    _require(0 < len(reason) <= 4000 and reason.isprintable(), 'Invalid skip reason')
+    section = (f'{MARK_START}\n## PR flow video\n\n**Video skipped** for `{head_sha[:12]}`.\n\n'
+               f'{_escaped_text(reason)}\n{MARK_END}')
+    return _publish_section(repository, number, head_sha, section)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--bundle', type=Path, required=True)
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument('--bundle', type=Path)
+    action.add_argument('--skip-reason')
     parser.add_argument('--repository', required=True)
     parser.add_argument('--number', type=int, required=True)
     parser.add_argument('--head-sha', required=True)
@@ -292,8 +309,11 @@ def main() -> None:
     try:
         # Remove the PAT from the inherited environment before invoking any GitHub CLI subprocess.
         upload_token = os.environ.pop('PR_VIDEO_UPLOAD_TOKEN', None)
-        result = publish(arguments.bundle, arguments.repository, arguments.number,
-                         arguments.head_sha, arguments.run_id, upload_token=upload_token)
+        if arguments.skip_reason is not None:
+            result = publish_skip(arguments.repository, arguments.number, arguments.head_sha, arguments.skip_reason)
+        else:
+            result = publish(arguments.bundle, arguments.repository, arguments.number,
+                             arguments.head_sha, arguments.run_id, upload_token=upload_token)
     except PublicationError as failed:
         # Every PublicationError is fixed diagnostic text, never provider/artifact values.
         raise SystemExit(f'::error::{failed}') from None

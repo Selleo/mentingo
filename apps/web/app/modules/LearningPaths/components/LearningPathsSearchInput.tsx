@@ -5,10 +5,15 @@ import { useTranslation } from "react-i18next";
 import { SearchInput } from "~/components/SearchInput/SearchInput";
 import { useDebounce } from "~/hooks/useDebounce";
 import { useSentSearchAcknowledgments } from "~/hooks/useSentSearchAcknowledgments";
+import { cn } from "~/lib/utils";
 
 import { LEARNING_PATHS_PAGE_HANDLES } from "../../../../e2e/data/learning-paths/handles";
 
-export function LearningPathsSearchInput() {
+type LearningPathsSearchInputProps = {
+  wrapperClassName?: string;
+};
+
+export function LearningPathsSearchInput({ wrapperClassName }: LearningPathsSearchInputProps) {
   const { t } = useTranslation();
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -57,7 +62,8 @@ export function LearningPathsSearchInput() {
       data-testid={LEARNING_PATHS_PAGE_HANDLES.SEARCH_INPUT}
       value={value}
       clearable
-      wrapperClassName="w-full max-w-lg"
+      fieldSize="sm"
+      wrapperClassName={cn("w-full max-w-lg", wrapperClassName)}
       placeholder={t("learningPathsView.searchPlaceholder")}
       onChange={(event) => {
         isHydratingFromUrlRef.current = false;

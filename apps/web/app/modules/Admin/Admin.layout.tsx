@@ -4,6 +4,7 @@ import { Suspense, useLayoutEffect } from "react";
 import { match } from "ts-pattern";
 
 import { hasAnyPermission } from "~/common/permissions/permission.utils";
+import { TopBar } from "~/components/TopBar/TopBar";
 import { RequireAuthenticatedUser } from "~/Guards/RequireAuthenticatedUser";
 import { usePermissions } from "~/hooks/usePermissions";
 import { cn } from "~/lib/utils";
@@ -69,13 +70,15 @@ export const shouldHideTopbarAndSidebar = (pathname: string) =>
 
 const AdminLayout = () => {
   const { pathname } = useLocation();
+  const isFullScreen = shouldHideTopbarAndSidebar(pathname);
 
   return (
     <main
       className={cn("max-h-dvh flex-1 overflow-y-auto bg-primary-50", {
-        "bg-white p-0": shouldHideTopbarAndSidebar(pathname),
+        "bg-white p-0": isFullScreen,
       })}
     >
+      {!isFullScreen && <TopBar />}
       <Suspense fallback={<Loader />}>
         <RequireAuthenticatedUser>
           <AdminGuard>

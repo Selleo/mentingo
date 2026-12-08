@@ -15,7 +15,6 @@ import { DB, DB_ADMIN } from "src/storage/db/db.providers";
 import {
   assessmentQuestions,
   assessments,
-  chapters,
   lessons,
   outboxEvents,
   resourceEntity,
@@ -92,52 +91,6 @@ describe("Lesson authoring (e2e)", () => {
     await truncateTables(dbAdmin, LESSON_TABLES);
   });
 
-  const arrangeAuthorChapter = async (lessonCount = 0) => {
-    const author = await helpers.arrangeSignedInUser(SYSTEM_ROLE_SLUGS.CONTENT_CREATOR);
-    const course = await helpers.arrangeCourse({ authorId: author.user.id });
-    const chapter = await helpers.arrangeChapter(course.id, {
-      authorId: author.user.id,
-      lessonCount,
-    });
-
-    return { author, courseId: course.id, chapterId: chapter.id };
-  };
-
-  const arrangeChapterLessons = async (chapterId: UUIDType, count: number) => {
-    const chapterLessons = [];
-
-    for (let displayOrder = 1; displayOrder <= count; displayOrder++) {
-      chapterLessons.push(await helpers.arrangeLesson(chapterId, { displayOrder }));
-    }
-
-    return chapterLessons;
-  };
-
-  const findChapterLessons = (chapterId: UUIDType) =>
-    runInTenant(() =>
-      db
-        .select({
-          id: lessons.id,
-          type: lessons.type,
-          title: lessons.title,
-          description: lessons.description,
-          displayOrder: lessons.displayOrder,
-        })
-        .from(lessons)
-        .where(eq(lessons.chapterId, chapterId))
-        .orderBy(asc(lessons.displayOrder)),
-    );
-
-  const findChapterLessonCount = (chapterId: UUIDType) =>
-    runInTenant(async () => {
-      const [chapter] = await db
-        .select({ lessonCount: chapters.lessonCount })
-        .from(chapters)
-        .where(eq(chapters.id, chapterId));
-
-      return chapter.lessonCount;
-    });
-
   const findLessonResources = (lessonId: UUIDType) =>
     runInTenant(() =>
       db
@@ -157,8 +110,8 @@ describe("Lesson authoring (e2e)", () => {
 
   describe("POST /api/lesson/beta-create-lesson", () => {
     it("appends a content lesson to the chapter and counts it", async () => {
-      const { author, chapterId } = await arrangeAuthorChapter(1);
-      const [existingLesson] = await arrangeChapterLessons(chapterId, 1);
+      const { author, chapterId } = await helpers.arrangeAuthorChapter(1);
+      const [existingLesson] = await helpers.arrangeChapterLessons(chapterId, 1);
 
       const response = await sendAs(
         author,
@@ -167,7 +120,7 @@ describe("Lesson authoring (e2e)", () => {
         .send({ ...CONTENT_LESSON_BODY, chapterId })
         .expect(201);
 
-      expect(await findChapterLessons(chapterId)).toEqual([
+      expect(await helpers.findChapterLessons(chapterId)).toEqual([
         expect.objectContaining({ id: existingLesson.id, displayOrder: 1 }),
         {
           id: response.body.data.id,
@@ -177,19 +130,19 @@ describe("Lesson authoring (e2e)", () => {
           displayOrder: 2,
         },
       ]);
-      expect(await findChapterLessonCount(chapterId)).toBe(2);
+      expect(await helpers.findChapterLessonCount(chapterId)).toBe(2);
     });
 
     const arrangeRejectedCreation = (rejection: LessonCreationRejection) =>
       match(rejection)
         .with(LESSON_CREATION_REJECTIONS.OTHER_AUTHOR, async () => {
-          const { chapterId } = await arrangeAuthorChapter();
+          const { chapterId } = await helpers.arrangeAuthorChapter();
           const otherAuthor = await helpers.arrangeSignedInUser(SYSTEM_ROLE_SLUGS.CONTENT_CREATOR);
 
           return { author: otherAuthor, body: { ...CONTENT_LESSON_BODY, chapterId } };
         })
         .with(LESSON_CREATION_REJECTIONS.TITLE_TOO_LONG, async () => {
-          const { author, chapterId } = await arrangeAuthorChapter();
+          const { author, chapterId } = await helpers.arrangeAuthorChapter();
 
           return {
             author,
@@ -197,7 +150,7 @@ describe("Lesson authoring (e2e)", () => {
           };
         })
         .with(LESSON_CREATION_REJECTIONS.MISSING_CHAPTER, async () => {
-          const { author } = await arrangeAuthorChapter();
+          const { author } = await helpers.arrangeAuthorChapter();
 
           return { author, body: { ...CONTENT_LESSON_BODY, chapterId: faker.string.uuid() } };
         })
@@ -240,7 +193,7 @@ describe("Lesson authoring (e2e)", () => {
       });
 
     it("delivers lesson events and estimates the new lesson's duration", async () => {
-      const { author, chapterId } = await arrangeAuthorChapter();
+      const { author, chapterId } = await helpers.arrangeAuthorChapter();
       const created = await sendAs(
         author,
         request(app.getHttpServer()).post("/api/lesson/beta-create-lesson"),
@@ -264,8 +217,8 @@ describe("Lesson authoring (e2e)", () => {
     });
 
     it("delivers the deletion event of a removed lesson", async () => {
-      const { author, chapterId } = await arrangeAuthorChapter(1);
-      const [lesson] = await arrangeChapterLessons(chapterId, 1);
+      const { author, chapterId } = await helpers.arrangeAuthorChapter(1);
+      const [lesson] = await helpers.arrangeChapterLessons(chapterId, 1);
 
       await sendAs(author, request(app.getHttpServer()).delete("/api/lesson"))
         .query({ lessonId: lesson.id })
@@ -273,7 +226,7 @@ describe("Lesson authoring (e2e)", () => {
       await dispatchOutbox(app);
 
       expect(await findUndeliveredEventTypes()).toEqual([]);
-      expect(await findChapterLessons(chapterId)).toEqual([]);
+      expect(await helpers.findChapterLessons(chapterId)).toEqual([]);
     });
   });
 
@@ -287,8 +240,8 @@ describe("Lesson authoring (e2e)", () => {
       ).send(body);
 
     it("updates the title and description in the base language", async () => {
-      const { author, chapterId } = await arrangeAuthorChapter(1);
-      const [lesson] = await arrangeChapterLessons(chapterId, 1);
+      const { author, chapterId } = await helpers.arrangeAuthorChapter(1);
+      const [lesson] = await helpers.arrangeChapterLessons(chapterId, 1);
 
       await updateLesson(author, lesson.id, {
         title: "Renamed lesson",
@@ -296,7 +249,7 @@ describe("Lesson authoring (e2e)", () => {
         language: SUPPORTED_LANGUAGES.EN,
       }).expect(200);
 
-      expect(await findChapterLessons(chapterId)).toEqual([
+      expect(await helpers.findChapterLessons(chapterId)).toEqual([
         expect.objectContaining({
           title: { en: "Renamed lesson" },
           description: { en: expect.stringContaining("Updated content") },
@@ -305,8 +258,8 @@ describe("Lesson authoring (e2e)", () => {
     });
 
     it("rejects a language the course does not offer", async () => {
-      const { author, chapterId } = await arrangeAuthorChapter(1);
-      const [lesson] = await arrangeChapterLessons(chapterId, 1);
+      const { author, chapterId } = await helpers.arrangeAuthorChapter(1);
+      const [lesson] = await helpers.arrangeChapterLessons(chapterId, 1);
 
       const response = await updateLesson(author, lesson.id, {
         title: "Lekcja",
@@ -321,8 +274,8 @@ describe("Lesson authoring (e2e)", () => {
 
   describe("PATCH /api/lesson/update-lesson-display-order", () => {
     it("moves the lesson and shifts the lessons in between", async () => {
-      const { author, chapterId } = await arrangeAuthorChapter(3);
-      const [first, second, third] = await arrangeChapterLessons(chapterId, 3);
+      const { author, chapterId } = await helpers.arrangeAuthorChapter(3);
+      const [first, second, third] = await helpers.arrangeChapterLessons(chapterId, 3);
 
       await sendAs(
         author,
@@ -332,7 +285,10 @@ describe("Lesson authoring (e2e)", () => {
         .expect(200);
 
       expect(
-        (await findChapterLessons(chapterId)).map(({ id, displayOrder }) => ({ id, displayOrder })),
+        (await helpers.findChapterLessons(chapterId)).map(({ id, displayOrder }) => ({
+          id,
+          displayOrder,
+        })),
       ).toEqual([
         { id: third.id, displayOrder: 1 },
         { id: first.id, displayOrder: 2 },
@@ -369,7 +325,7 @@ describe("Lesson authoring (e2e)", () => {
       );
 
     it("creates a quiz lesson with its questions", async () => {
-      const { author, chapterId } = await arrangeAuthorChapter();
+      const { author, chapterId } = await helpers.arrangeAuthorChapter();
 
       const response = await createQuizLesson(author, {
         ...QUIZ_LESSON_BODY,
@@ -378,11 +334,11 @@ describe("Lesson authoring (e2e)", () => {
       }).expect(201);
 
       expect(await findQuizQuestionTitles(response.body.data.id)).toEqual([{ en: "Ready?" }]);
-      expect(await findChapterLessonCount(chapterId)).toBe(1);
+      expect(await helpers.findChapterLessonCount(chapterId)).toBe(1);
     });
 
     it("rejects a quiz lesson without questions", async () => {
-      const { author, chapterId } = await arrangeAuthorChapter();
+      const { author, chapterId } = await helpers.arrangeAuthorChapter();
 
       const response = await createQuizLesson(author, {
         ...QUIZ_LESSON_BODY,
@@ -396,7 +352,7 @@ describe("Lesson authoring (e2e)", () => {
     });
 
     it("replaces the questions of an existing quiz lesson", async () => {
-      const { author, chapterId } = await arrangeAuthorChapter();
+      const { author, chapterId } = await helpers.arrangeAuthorChapter();
       const created = await createQuizLesson(author, {
         ...QUIZ_LESSON_BODY,
         chapterId,
@@ -418,7 +374,7 @@ describe("Lesson authoring (e2e)", () => {
         .expect(200);
 
       expect(await findQuizQuestionTitles(created.body.data.id)).toEqual([{ en: "Still ready?" }]);
-      expect(await findChapterLessons(chapterId)).toEqual([
+      expect(await helpers.findChapterLessons(chapterId)).toEqual([
         expect.objectContaining({ title: { en: "Updated quiz" } }),
       ]);
     });
@@ -434,10 +390,10 @@ describe("Lesson authoring (e2e)", () => {
       });
 
     it("creates an embed lesson with its embedded resources", async () => {
-      const { author, chapterId } = await arrangeAuthorChapter();
+      const { author, chapterId } = await helpers.arrangeAuthorChapter();
 
       await createEmbedLesson(author, chapterId, EMBED_URL).expect(201);
-      const [lesson] = await findChapterLessons(chapterId);
+      const [lesson] = await helpers.findChapterLessons(chapterId);
 
       expect(lesson).toMatchObject({ type: LESSON_TYPES.EMBED, title: { en: "Embedded tool" } });
       expect(await findLessonResources(lesson.id)).toEqual([
@@ -446,7 +402,7 @@ describe("Lesson authoring (e2e)", () => {
     });
 
     it("rejects embedded resources that are not served over https", async () => {
-      const { author, chapterId } = await arrangeAuthorChapter();
+      const { author, chapterId } = await helpers.arrangeAuthorChapter();
 
       const response = await createEmbedLesson(author, chapterId, INSECURE_EMBED_URL).expect(400);
 
@@ -456,9 +412,9 @@ describe("Lesson authoring (e2e)", () => {
     });
 
     it("updates kept resources, adds new ones and removes the rest", async () => {
-      const { author, chapterId } = await arrangeAuthorChapter();
+      const { author, chapterId } = await helpers.arrangeAuthorChapter();
       await createEmbedLesson(author, chapterId, EMBED_URL).expect(201);
-      const [lesson] = await findChapterLessons(chapterId);
+      const [lesson] = await helpers.findChapterLessons(chapterId);
       const [keptResourceEntity] = await runInTenant(() =>
         db
           .select({ resourceId: resourceEntity.resourceId })
@@ -489,9 +445,9 @@ describe("Lesson authoring (e2e)", () => {
     });
 
     it("archives every resource when the update sends none", async () => {
-      const { author, chapterId } = await arrangeAuthorChapter();
+      const { author, chapterId } = await helpers.arrangeAuthorChapter();
       await createEmbedLesson(author, chapterId, EMBED_URL).expect(201);
-      const [lesson] = await findChapterLessons(chapterId);
+      const [lesson] = await helpers.findChapterLessons(chapterId);
 
       await sendAs(
         author,

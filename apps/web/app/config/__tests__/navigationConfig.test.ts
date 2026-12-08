@@ -198,6 +198,74 @@ describe("mapNavigationItems", () => {
 
 describe("getNavigationConfig", () => {
   const t = ((key: string) => key) as TFunction;
+
+  const getManageSection = (canManageTenants = false) =>
+    getNavigationConfig(
+      t,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      [],
+      false,
+      false,
+      true,
+      false,
+      canManageTenants,
+    ).find((group) => group.title === "navigationSideBar.manage");
+
+  it("ends the Manage section with organizations", () => {
+    const paths = getManageSection(true)?.items.map((item) => item.path);
+
+    expect(paths?.at(-1)).toBe("super-admin/tenants");
+  });
+
+  it("groups quiz grading, gamification and activity logs under Oversight", () => {
+    const oversight = getNavigationConfig(
+      t,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      [],
+      false,
+      false,
+      true,
+    ).find((group) => group.title === "navigationSideBar.oversight");
+
+    expect(oversight?.isExpandable).toBe(true);
+    expect(oversight?.items.map((item) => item.path)).toEqual([
+      "quiz-grading",
+      "admin/gamification",
+      "admin/activity-logs",
+    ]);
+    for (const item of oversight?.items ?? []) {
+      expect(item.accessRequirement).toEqual(findMatchingRoute(item.path));
+    }
+  });
+
+  it("lists organizations only for admins of the managing tenant", () => {
+    const paths = getManageSection(false)?.items.map((item) => item.path);
+
+    expect(paths).not.toContain("super-admin/tenants");
+  });
+
+  it("gates every Manage item by the requirement of its own route", () => {
+    const section = getManageSection(true);
+
+    expect(section?.restrictedAccessRequirement).toBeUndefined();
+    for (const item of section?.items ?? []) {
+      expect(item.accessRequirement).toBeDefined();
+      expect(item.accessRequirement).toEqual(findMatchingRoute(item.path));
+    }
+  });
+
   const forRoles = (roleSlugs: string[]) =>
     getNavigationConfig(t, false, false, false, false, false, false, false, roleSlugs);
 
@@ -289,11 +357,13 @@ describe("getNavigationConfig", () => {
     ).toBe(true);
   });
 
-  it("does not include activity logs in the top-level navigation", () => {
+  it("gates activity logs in the navigation by the activity log permission", () => {
     const groups = getNavigationConfig(t);
-    expect(
-      groups.flatMap((group) => group.items).some((item) => item.path === "admin/activity-logs"),
-    ).toBe(false);
+    const activityLogs = groups
+      .flatMap((group) => group.items)
+      .find((item) => item.path === "admin/activity-logs");
+
+    expect(activityLogs?.accessRequirement).toEqual({ allOf: [PERMISSIONS.ACTIVITY_LOG_READ] });
     expect(findMatchingRoute("admin/activity-logs")).toEqual({
       allOf: [PERMISSIONS.ACTIVITY_LOG_READ],
     });

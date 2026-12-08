@@ -255,7 +255,7 @@ export default function AiConversationsPage() {
               >
                 <SelectTrigger
                   aria-label={t("aiConversations.pageSize")}
-                  className="h-8 w-[68px] shrink-0"
+                  className="h-8 px-3 py-0 text-sm w-[68px] shrink-0"
                 >
                   <SelectValue />
                 </SelectTrigger>
@@ -299,7 +299,7 @@ export default function AiConversationsPage() {
           />
         ) : (
           <div className="hidden min-w-0 flex-1 flex-col items-center justify-center gap-3 p-8 text-center text-neutral-500 lg:flex">
-            <MessageSquareText className="size-8 text-neutral-400" aria-hidden="true" />
+            <MessageSquareText className="size-8 text-neutral-500" aria-hidden="true" />
             <p className="text-sm">{selectionMessage}</p>
           </div>
         )}

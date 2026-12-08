@@ -86,8 +86,18 @@ jobs:
             esac
           done
           echo "Dispatching PR #$NUMBER at $HEAD_SHA from $BASE_REF."
-          gh workflow run release-film.yml --repo "$REPOSITORY" --ref "$BASE_REF" \
-            -f "pr_number=$NUMBER" -f "expected_head=$HEAD_SHA" -f "requested_by=$REQUESTED_BY" -f publish=false
+          dispatch_pr() {
+            gh workflow run release-film.yml --repo "$REPOSITORY" --ref "$BASE_REF" \
+              -f "pr_number=$NUMBER" -f "expected_head=$HEAD_SHA" -f "requested_by=$REQUESTED_BY" -f publish=false "$@"
+          }
+          if ! response=$(dispatch_pr -f mode=pr 2>&1); then
+            echo "$response" >&2
+            # The PR event can use a newer dispatcher than its trusted base workflow.
+            [[ "$response" == *'HTTP 422: Unexpected inputs provided: ["mode"]'* ]] || exit 1
+            dispatch_pr
+          else
+            echo "$response"
+          fi
 
   film:
     if: github.event_name == 'workflow_dispatch' && !inputs.retry_run_id && (github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/main' || inputs.branch_test == true)
@@ -102,6 +112,7 @@ jobs:
       number: ${{ steps.inspect.outputs.number }}
       head: ${{ steps.inspect.outputs.head }}
       record: ${{ steps.plan.outputs.record }}
+      skip_reason: ${{ steps.plan.outputs.skip_reason }}
     env:
       S: .agents/skills/release-film/scripts
       RELEASE_FILM_HOME: /mnt/pr-flow-video
@@ -191,13 +202,13 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   attach:
-    name: Attach the matching PR video
+    name: Publish the PR video or skip reason
     needs: film
     if: >-
       ${{ !cancelled() && github.event_name == 'workflow_dispatch' &&
           (github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/main' || inputs.branch_test == true) &&
           (inputs.retry_run_id != '' ||
-           (needs.film.result == 'success' && needs.film.outputs.record == 'true')) }}
+           (needs.film.result == 'success' && (needs.film.outputs.record == 'true' || needs.film.outputs.record == 'false'))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     environment: release-film
@@ -210,6 +221,17 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Explain why the video was skipped
+        if: inputs.retry_run_id == '' && needs.film.outputs.record == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ needs.film.outputs.number }}
+          HEAD_SHA: ${{ needs.film.outputs.head }}
+          SKIP_REASON: ${{ needs.film.outputs.skip_reason }}
+        run: |
+          python3 .agents/skills/release-film/ci/pr_video_publish.py \
+            --skip-reason="$SKIP_REASON" --repository "$GITHUB_REPOSITORY" \
+            --number "$NUMBER" --head-sha "$HEAD_SHA" --run-id "$GITHUB_RUN_ID"
       - name: Verify the previous PR video run
         if: inputs.retry_run_id != ''
         env:
@@ -234,12 +256,14 @@ jobs:
                          and .conclusion == "success")')
           [[ "$recorded" == true ]]
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        if: inputs.retry_run_id != '' || needs.film.outputs.record == 'true'
         with:
           name: pr-flow-video-${{ inputs.retry_run_id || github.run_id }}
           path: ${{ runner.temp }}/pr-video-bundle
           run-id: ${{ inputs.retry_run_id || github.run_id }}
           github-token: ${{ github.token }}
       - name: Append or replace the generated video section
+        if: inputs.retry_run_id != '' || needs.film.outputs.record == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           PR_VIDEO_UPLOAD_TOKEN: ${{ secrets.PR_VIDEO_UPLOAD_TOKEN }}

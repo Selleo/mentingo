@@ -30,6 +30,8 @@ export const makeCourse = (overrides: Partial<Course> = {}): Course => ({
   category: "General",
   chapters: [makeChapter()],
   courseChapterCount: 1,
+  isCompleted: false,
+  progressPercentage: 0,
   currency: "pln",
   description: "Course description",
   id: "course-1",

@@ -117,7 +117,7 @@ export default function CourseWhatYouWillLearn({
       className="absolute bottom-8 right-8 z-10 hidden w-[34%] max-w-[600px] rounded-2xl bg-black/15 p-4 backdrop-blur-[2px] lg:block"
     >
       <h3 className="mb-4 flex items-center gap-3 font-gothic text-xl font-bold text-white xl:text-2xl">
-        <span className="flex items-center justify-center rounded-full text-success-500">
+        <span className="flex items-center justify-center rounded-full text-success-600">
           <CheckCircle2 className="size-8" />
         </span>
         <span className="min-w-0 flex-1 whitespace-nowrap">

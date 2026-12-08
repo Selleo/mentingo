@@ -131,6 +131,47 @@ class Plan(unittest.TestCase):
         self.assertEqual(result["decision"], "skip")
         self.assertEqual(result["flows"], [])
 
+    def test_visual_change_from_a_later_commit_needs_no_spec(self):
+        change = "Drag-and-drop blanks no longer look greyed out in quiz preview"
+        source = dict(inputs(), title="Quiz maintenance", body="", commit_subjects=change, business_specs=[])
+        answer = recorded()
+        answer["flows"][0].update(changeEvidence=change, evidence=[], title="Quiz preview",
+                                 goal="Check the blank appearance", steps=["Open quiz preview", "Show the blank"],
+                                 expectedOutcome="The blank appears active")
+        result, calls = self.classify(source, [
+            {"decision": "direct", "paths": [], "reason": "The preview styling changed"}, answer])
+        self.assertEqual(result["decision"], "record")
+        self.assertIn(change, calls.call_args_list[0].args[0])
+        self.assertEqual(calls.call_count, 2)
+
+    def test_backend_bugfix_with_a_visible_result_needs_no_spec(self):
+        change = "Saved quiz answers now survive a page refresh."
+        source = dict(inputs(), title="Fix answer persistence", body=change, business_specs=[])
+        answer = recorded()
+        answer["flows"][0].update(changeEvidence=change, evidence=[], title="Reload a quiz",
+                                 goal="Resume a quiz", steps=["Save an answer", "Refresh the quiz"],
+                                 expectedOutcome="The saved answer is still selected.")
+        result, calls = self.classify(
+            source,
+            [
+                {
+                    "decision": "direct",
+                    "paths": [],
+                    "reason": "The saved answer is visible after reload.",
+                },
+                {"decision": "record", "flows": answer["flows"]},
+                answer,
+            ],
+        )
+        self.assertEqual(
+            result["flows"][0]["expectedOutcome"], "The saved answer is still selected."
+        )
+        self.assertEqual(calls.call_count, 3)
+        first, repair = calls.call_args_list[-2:]
+        self.assertEqual(first.args[0], repair.args[0])
+        self.assertTrue(repair.args[1].startswith(first.args[1]))
+        self.assertIn("bug fix", repair.args[1].lower())
+
     def test_changed_paths_are_not_behavioral_evidence_or_a_docs_only_veto(self):
         source = inputs()
         source["files"] = [{"path": "docs/notes.md"}]
@@ -204,6 +245,7 @@ class Plan(unittest.TestCase):
                 self.assertEqual(call.call_count, 4)
                 first, repair = call.call_args_list[-2:]
                 self.assertEqual(first.args[0], repair.args[0])
+                self.assertTrue(repair.args[1].startswith(first.args[1]))
                 self.assertIn("only the top-level keys", repair.args[1])
                 self.assertNotIn("must not enter repair context", str(repair))
                 self.assertEqual(result["decision"], "record")

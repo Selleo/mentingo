@@ -1,17 +1,14 @@
-import { Link } from "@remix-run/react";
+import { useEffect } from "react";
 
-import {
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbSeparator,
-} from "~/components/ui/breadcrumb";
+import { useBreadcrumbsStore } from "~/components/TopBar/breadcrumbsStore";
 import { cn } from "~/lib/utils";
 
 import type { HTMLAttributes, ReactNode } from "react";
+import type { TopBarBreadcrumb } from "~/components/TopBar/TopBar.types";
 
 type PageWrapperProps = HTMLAttributes<HTMLDivElement> & {
-  breadcrumbs?: { title: string; href: string }[];
+  /** Shown in the top bar of the layout; without them the bar shows the page name. */
+  breadcrumbs?: TopBarBreadcrumb[];
   isBarebones?: boolean;
   children: ReactNode;
   className?: string;
@@ -19,39 +16,25 @@ type PageWrapperProps = HTMLAttributes<HTMLDivElement> & {
   rightSideContent?: ReactNode;
   leftSideContent?: ReactNode;
   aboveBreadcrumbs?: ReactNode;
-  /** Rendered at the far right of the breadcrumb bar, e.g. a view switcher. */
+  /** Rendered at the top right of the page content, e.g. a view switcher. */
   breadcrumbsAction?: ReactNode;
 };
 
-type Breadcrumb = { title: string; href: string };
+// Pages build breadcrumbs inline, so compare by content instead of by array identity.
+const usePageBreadcrumbs = (breadcrumbs: TopBarBreadcrumb[] | undefined) => {
+  const setBreadcrumbs = useBreadcrumbsStore((state) => state.setBreadcrumbs);
+  const clearBreadcrumbs = useBreadcrumbsStore((state) => state.clearBreadcrumbs);
+  const breadcrumbsKey = JSON.stringify(breadcrumbs ?? []);
 
-type BreadcrumbsProps = {
-  breadcrumbs: Breadcrumb[];
-};
+  useEffect(() => {
+    const pageBreadcrumbs: TopBarBreadcrumb[] = JSON.parse(breadcrumbsKey);
 
-export const Breadcrumbs = ({ breadcrumbs = [] }: BreadcrumbsProps) => {
-  if (!breadcrumbs.length) return null;
+    if (!pageBreadcrumbs.length) return;
 
-  const lastIndex = breadcrumbs.length - 1;
-  const lastBreadcrumb = breadcrumbs[lastIndex];
+    setBreadcrumbs(pageBreadcrumbs);
 
-  return (
-    <BreadcrumbList>
-      {breadcrumbs.slice(0, lastIndex).map(({ href, title }, index) => (
-        <BreadcrumbItem key={index}>
-          <BreadcrumbLink asChild className="details-md text-neutral-800 hover:text-neutral-800">
-            <Link to={href}>{title}</Link>
-          </BreadcrumbLink>
-          <BreadcrumbSeparator />
-        </BreadcrumbItem>
-      ))}
-      <BreadcrumbItem>
-        <BreadcrumbLink asChild className="details-md text-neutral-950 hover:text-neutral-950">
-          <Link to={lastBreadcrumb.href}>{lastBreadcrumb.title}</Link>
-        </BreadcrumbLink>
-      </BreadcrumbItem>
-    </BreadcrumbList>
-  );
+    return () => clearBreadcrumbs(pageBreadcrumbs);
+  }, [breadcrumbsKey, setBreadcrumbs, clearBreadcrumbs]);
 };
 
 export const PageWrapper = ({
@@ -66,14 +49,11 @@ export const PageWrapper = ({
   breadcrumbsAction,
   ...props
 }: PageWrapperProps) => {
-  const hasBreadcrumbs = Boolean(breadcrumbs?.length);
+  usePageBreadcrumbs(breadcrumbs);
 
   const contentClasses = cn(
     "w-full",
-    !isBarebones && "pt-6 px-4 pb-4 md:px-6 md:pb-6 3xl:pt-12 3xl:px-8 3xl:pb-8",
-    {
-      "pt-0 3xl:pt-0 3xl:pb-2": hasBreadcrumbs,
-    },
+    !isBarebones && "pt-4 px-4 pb-4 md:px-6 md:pb-6 3xl:pt-6 3xl:px-8 3xl:pb-8",
     className,
   );
 
@@ -84,16 +64,8 @@ export const PageWrapper = ({
       <div className="flex min-w-0 flex-1 flex-col">
         {aboveBreadcrumbs}
         <div className={contentClasses} {...props}>
-          {hasBreadcrumbs && (
-            <div
-              className={cn(
-                "breadcrumbs mb-6 flex min-h-12 items-center justify-between gap-4 border-b border-primary-100 bg-white py-2",
-                !isBarebones && "-mx-4 px-4 md:-mx-6 md:px-6 3xl:-mx-8 3xl:px-8",
-              )}
-            >
-              <Breadcrumbs breadcrumbs={breadcrumbs ?? []} />
-              {breadcrumbsAction}
-            </div>
+          {breadcrumbsAction && (
+            <div className="mb-mds-24 flex justify-end">{breadcrumbsAction}</div>
           )}
           {children}
         </div>

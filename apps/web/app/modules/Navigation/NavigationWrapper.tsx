@@ -1,11 +1,13 @@
-import { Outlet } from "@remix-run/react";
+import { Outlet, useLocation } from "@remix-run/react";
 import { Suspense } from "react";
 
 import { useCurrentUser } from "~/api/queries";
+import { MobileTabBar } from "~/components/Navigation/MobileTabBar";
 import { Navigation } from "~/components/Navigation/Navigation";
 import { MFAGuard } from "~/Guards/MFAGuard";
 import { RouteGuard } from "~/Guards/RouteGuard";
 import { cn } from "~/lib/utils";
+import { shouldHideTopbarAndSidebar } from "~/modules/Admin/Admin.layout";
 import { AssistantDock } from "~/modules/Assistant/AssistantDock";
 import Loader from "~/modules/common/Loader/Loader";
 import { GamificationRewardToasts } from "~/modules/Gamification/GamificationRewardToasts";
@@ -13,10 +15,14 @@ import { SupportModeBanner } from "~/modules/SupportMode/SupportModeBanner";
 
 export default function NavigationWrapper() {
   const { data: currentUser } = useCurrentUser();
+  const { pathname } = useLocation();
+  // Pages leave room at the bottom for the floating phone tab bar (see index.css).
+  const hasMobileTabBar = Boolean(currentUser) && !shouldHideTopbarAndSidebar(pathname);
 
   return (
     <div
       className={cn("flex h-screen flex-col", {
+        "has-mobile-tab-bar": hasMobileTabBar,
         "min-h-screen border-2 border-warning-600": currentUser?.isSupportMode,
       })}
     >
@@ -47,6 +53,7 @@ export default function NavigationWrapper() {
           </RouteGuard>
         </MFAGuard>
       </div>
+      {hasMobileTabBar && <MobileTabBar />}
     </div>
   );
 }

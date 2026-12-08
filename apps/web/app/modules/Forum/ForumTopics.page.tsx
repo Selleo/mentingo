@@ -122,6 +122,7 @@ function ForumTopics() {
 
         <div className="flex flex-wrap items-center gap-3">
           <SearchInput
+            fieldSize="sm"
             value={tableState.searchInput}
             onChange={(event) => tableState.setSearchInput(event.target.value)}
             placeholder={t("forum.searchPlaceholder")}
@@ -139,6 +140,7 @@ function ForumTopics() {
             }
           >
             <SelectTrigger
+              size="sm"
               className="w-full sm:w-48"
               aria-label={t("forum.sort.label")}
               data-testid={FORUM_HANDLES.SORT_SELECT}

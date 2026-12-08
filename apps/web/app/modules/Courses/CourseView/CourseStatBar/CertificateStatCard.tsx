@@ -53,7 +53,7 @@ export default function CertificateStatCard({
       <div className="absolute inset-y-0 left-0 w-1.5 bg-success-500" aria-hidden="true" />
       <div className="flex items-center gap-4">
         <div className="flex size-12 flex-shrink-0 items-center justify-center rounded-xl bg-success-50">
-          <Award className="size-6 text-success-500" />
+          <Award className="size-6 text-success-600" />
         </div>
         <div className="min-w-0 flex-1">
           <p className="mb-0.5 text-xs uppercase tracking-wider text-neutral-800">
