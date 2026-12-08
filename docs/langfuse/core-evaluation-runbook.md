@@ -316,3 +316,18 @@ pnpm -C apps/api exec tsx test/evaluations/run-live-creators.ts --config /tmp/cr
 ```
 
 For Automations, set the domain to `automations`. Ask for an event, a matching condition and an email, then request a change to the subject alone. Compare the step and template IDs across turns. Supply `--apply` only for a disposable session intended for persistence. The runner retries the same application ID and checks that both calls return the same receipt. Operations requiring individual verifier, deletion or shared-template approval go through the editor. Outputs stay local and include synthetic content from the session.
+
+### Live long-course translation
+
+Use a disposable local PostgreSQL and Redis instance with the normal backend test environment and the intended translation provider configured. The experiment creates fresh English content with a Polish target locale, including two rich-text lessons and a quiz. It calls Core's authenticated translation endpoint, then checks the course API and tenant-scoped storage.
+
+Set an absolute private report path. For a test of the managed prompt, configure the usual Langfuse prompt credentials. The report fingerprints the effective prompt and records the observed provider route for each request. When comparing a baseline to a candidate, keep the same fixture, route and prompt fingerprint.
+
+```sh
+RUN_LIVE_COURSE_TRANSLATION=1 LIVE_COURSE_TRANSLATION_ROUTE=core \
+LIVE_COURSE_TRANSLATION_REPORT=/tmp/long-translation.json \
+pnpm -C apps/api test:e2e --runInBand \
+  --runTestsByPath test/evaluations/long-course-translation-live.e2e-spec.ts
+```
+
+Use the Luma route only with a configured disposable Luma integration. A Core fallback fails the route check when Luma is expected. The report includes synthetic saved text for terminology and fidelity review.
