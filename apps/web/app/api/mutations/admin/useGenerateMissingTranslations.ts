@@ -1,9 +1,9 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { ApiClient } from "~/api/api-client";
+import { courseTranslationJobKey } from "~/api/queries/admin/useCourseTranslationJob";
 import { getTranslatedApiErrorMessage } from "~/api/utils/getTranslatedApiErrorMessage";
-import { invalidateGeneratedTranslationQueries } from "~/api/utils/invalidateGeneratedTranslationQueries";
 import { useToast } from "~/components/ui/use-toast";
 
 import type { SupportedLanguages } from "@repo/shared";
@@ -15,24 +15,21 @@ type GenerateTranslationsOptions = {
 
 export default function useGenerateMissingTranslations() {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const { toast } = useToast();
 
   return useMutation({
     mutationFn: async (options: GenerateTranslationsOptions) => {
       const { courseId, language } = options;
 
-      const response = await ApiClient.api.courseControllerGenerateTranslations(courseId, {
+      const response = await ApiClient.api.courseControllerStartTranslationJob(courseId, {
         language,
       });
 
       return response.data;
     },
-    onSuccess: async (_, variables) => {
-      await invalidateGeneratedTranslationQueries(variables);
-
-      toast({
-        description: t("adminCourseView.toast.translationsGeneratedSuccessfully"),
-      });
+    onSuccess: (response, { courseId, language }) => {
+      queryClient.setQueryData(courseTranslationJobKey(courseId, language), response.data);
     },
     onError: (error) => {
       toast({

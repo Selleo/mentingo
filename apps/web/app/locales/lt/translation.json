@@ -3106,7 +3106,10 @@
       "aiCourseCreation": "AI kursų kūrimas",
       "notAddedLanguages": "Nepridėta",
       "baseLanguage": "Numatytoji",
-      "generateMissingTranslationsDescription": "Ar tikrai norite sugeneruoti trūkstamus vertimus? Šis veiksmas gali užtrukti keletą akimirkų."
+      "translationJobPreparing": "Ruošiamas vertimas…",
+      "translationJobProgress": "Vertimas: {{completedFields}} iš {{totalFields}} elementų",
+      "translationJobFailed": "Vertimas sustojo. Paleiskite jį dar kartą, kad tęstumėte.",
+      "generateMissingTranslationsDescription": "Vertimas vyksta fone. Galite užverti šį puslapį ir vėliau patikrinti eigą."
     },
     "toast": {
       "courseNotFound": "Kursas nerastas",

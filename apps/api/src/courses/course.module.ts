@@ -18,6 +18,7 @@ import { LessonModule } from "src/lesson/lesson.module";
 import { LocalizationModule } from "src/localization/localization.module";
 import { LocalizationService } from "src/localization/localization.service";
 import { NativeArchiveModule } from "src/native-archive/native-archive.module";
+import { PermissionsModule } from "src/permissions/permissions.module";
 import { S3Module } from "src/s3/s3.module";
 import { SettingsModule } from "src/settings/settings.module";
 import { StatisticsModule } from "src/statistics/statistics.module";
@@ -57,9 +58,13 @@ import { CourseDuplicationWorker } from "./duplication/course-duplication.worker
 import { CourseEnrollmentController } from "./enrollment/course-enrollment.controller";
 import { CourseEnrollmentRepository } from "./enrollment/course-enrollment.repository";
 import { CourseEnrollmentService } from "./enrollment/course-enrollment.service";
+import { CourseTranslationJobService } from "./languages/course-translation-job.service";
+import { CourseTranslationRequestedHandler } from "./languages/course-translation-requested.handler";
+import { CourseTranslationRunRepository } from "./languages/course-translation-run.repository";
 import { CourseTranslationController } from "./languages/course-translation.controller";
 import { CourseTranslationRepository } from "./languages/course-translation.repository";
 import { CourseTranslationService } from "./languages/course-translation.service";
+import { CourseTranslationWorker } from "./languages/course-translation.worker";
 import { CourseStudentModeController } from "./learning-mode/course-student-mode.controller";
 import { CourseStudentModeRepository } from "./learning-mode/course-student-mode.repository";
 import { CourseStudentModeService } from "./learning-mode/course-student-mode.service";
@@ -84,6 +89,7 @@ import { CourseStatisticsService } from "./statistics/course-statistics.service"
 
 @Module({
   imports: [
+    PermissionsModule,
     CourseTransferModule,
     CourseDurationModule,
     CourseScormExportModule,
@@ -137,6 +143,10 @@ import { CourseStatisticsService } from "./statistics/course-statistics.service"
     MasterCourseService,
     MasterCourseRepository,
     CourseTranslationRepository,
+    CourseTranslationRunRepository,
+    CourseTranslationJobService,
+    CourseTranslationRequestedHandler,
+    CourseTranslationWorker,
     CourseTranslationService,
     CourseDueDateNotificationRepository,
     CourseDueDateNotificationService,

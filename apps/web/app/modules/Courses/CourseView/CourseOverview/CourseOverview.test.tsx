@@ -94,6 +94,11 @@ vi.mock("~/api/queries/useAIConfigured", () => ({
   }),
 }));
 
+vi.mock("~/api/queries/admin/useCourseTranslationJob", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("~/api/queries/admin/useCourseTranslationJob")>()),
+  useCourseTranslationJob: () => undefined,
+}));
+
 vi.mock("~/api/queries/admin/useHasMissingTranslations", () => ({
   useMissingTranslations: () => ({
     data: { data: { hasMissingTranslations: false } },

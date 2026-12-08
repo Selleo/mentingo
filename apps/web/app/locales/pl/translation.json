@@ -3356,7 +3356,10 @@
       "aiCourseCreation": "Tworzenie kursu AI",
       "notAddedLanguages": "Niedodane",
       "baseLanguage": "Domyślny",
-      "generateMissingTranslationsDescription": "Czy na pewno chcesz wygenerować brakujące tłumaczenia? Ta akcja może zająć kilka chwil."
+      "translationJobPreparing": "Przygotowujemy tłumaczenie…",
+      "translationJobProgress": "Tłumaczenie kursu: {{completedFields}} z {{totalFields}} elementów",
+      "translationJobFailed": "Tłumaczenie zostało przerwane. Uruchom je ponownie, aby wznowić pracę.",
+      "generateMissingTranslationsDescription": "Tłumaczenie działa w tle. Możesz opuścić tę stronę i sprawdzić postęp później."
     },
     "toast": {
       "courseNotFound": "Nie znaleziono kursu",

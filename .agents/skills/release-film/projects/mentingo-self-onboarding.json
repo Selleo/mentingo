@@ -1848,7 +1848,7 @@
           ],
           "actions": [
             "Open a course with an added language containing missing translations.",
-            "Use the AI translation action.",
+            "Start AI translation and follow its status while the background job runs.",
             "Inspect the resulting localized course/lesson fields while preserving existing authored translations."
           ],
           "outcomes": [

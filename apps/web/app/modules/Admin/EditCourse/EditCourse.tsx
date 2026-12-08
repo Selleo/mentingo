@@ -17,6 +17,10 @@ import useGenerateMissingTranslations from "~/api/mutations/admin/useGenerateMis
 import { useCurrentUserSuspense } from "~/api/queries";
 import { COURSE_QUERY_KEY, useBetaCourseById } from "~/api/queries/admin/useBetaCourse";
 import { useCourseDuplicationJobStatus } from "~/api/queries/admin/useCourseDuplicationJobStatus";
+import {
+  isTranslationJobActive,
+  useCourseTranslationJob,
+} from "~/api/queries/admin/useCourseTranslationJob";
 import { useMissingTranslations } from "~/api/queries/admin/useHasMissingTranslations";
 import { useAIConfigured } from "~/api/queries/useAIConfigured";
 import { ALL_COURSES_QUERY_KEY } from "~/api/queries/useCourses";
@@ -44,6 +48,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/comp
 import { LeaveModalProvider } from "~/context/LeaveModalContext";
 import { useTrackDataUpdatedAt } from "~/hooks/useTrackDataUpdatedAt";
 import { CourseLanguageSelector } from "~/modules/Admin/EditCourse/components/CourseLanguageSelector";
+import { CourseTranslationProgress } from "~/modules/Admin/EditCourse/components/CourseTranslationProgress";
 import { CourseEnrolled } from "~/modules/Admin/EditCourse/CourseEnrolled/CourseEnrolled";
 import { useEditCourseTabs } from "~/modules/Admin/EditCourse/hooks/useEditCourseTabs";
 import { COURSES_TABLE_PATH } from "~/modules/Courses/utils/coursesView";
@@ -137,6 +142,17 @@ const EditCourse = () => {
     [isLumaConfigured?.courseGenerationEnabled],
   );
 
+  const translationJob = useCourseTranslationJob(
+    id,
+    courseLanguage,
+    Boolean(
+      course &&
+        course.originType !== COURSE_ORIGIN_TYPES.EXPORTED &&
+        courseLanguage !== baseLanguage &&
+        course.availableLocales?.includes(courseLanguage),
+    ),
+  );
+  const isTranslationActive = isTranslationJobActive(translationJob?.status);
   const { data: hasMissingTranslations } = useMissingTranslations(
     id,
     courseLanguage,
@@ -144,8 +160,9 @@ const EditCourse = () => {
   );
   const { previousDataUpdatedAt, currentDataUpdatedAt } = useTrackDataUpdatedAt(dataUpdatedAt);
 
-  const hasMissingCourseTranslations =
-    hasMissingTranslations?.data?.hasMissingTranslations ?? false;
+  const canGenerateTranslations =
+    Boolean(hasMissingTranslations?.data.hasMissingTranslations && isAIConfigured?.enabled) &&
+    !isTranslationActive;
 
   const unsupportedScormExportLessonCount = useMemo(() => {
     const supportedLessonTypes = new Set<LessonType>([
@@ -376,7 +393,8 @@ const EditCourse = () => {
                       setOpenGenerateTranslationModal={setOpenGenerateTranslationModal}
                     />
 
-                    {hasMissingCourseTranslations && isAIConfigured?.enabled && (
+                    {translationJob && <CourseTranslationProgress {...translationJob} />}
+                    {canGenerateTranslations && (
                       <Dialog
                         open={openGenerateTranslationModal}
                         onOpenChange={setOpenGenerateTranslationModal}
