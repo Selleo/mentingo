@@ -5,6 +5,7 @@ import { ChevronDown, XIcon } from "lucide-react";
 import * as React from "react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { match } from "ts-pattern";
 
 import { Badge } from "~/components/ui/badge";
 import { Checkbox } from "~/components/ui/checkbox";
@@ -243,12 +244,10 @@ const MultipleSelector = React.forwardRef<MultipleSelectorRef, MultipleSelectorP
       selected.length >= 1 &&
       selected.filter((s) => s.fixed).length !== selected.length;
 
-    const rightPaddingClass =
-      showClearButton && searchFilter
-        ? "pe-16"
-        : showClearButton || searchFilter
-          ? "pe-9"
-          : undefined;
+    const rightPaddingClass = match([showClearButton, searchFilter])
+      .with([true, true], () => "pe-16")
+      .with([true, false], [false, true], () => "pe-9")
+      .otherwise(() => undefined);
 
     React.useImperativeHandle(
       ref,

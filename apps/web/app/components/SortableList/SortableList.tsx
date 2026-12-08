@@ -70,9 +70,9 @@ export function SortableList<T extends BaseItem>({
           displayOrder: index + 1,
         }));
 
-        const updatedItem = updatedItemsWithOrder.find((item) => item.sortableId === active?.id);
-
-        const newChapterPosition = updatedItemsWithOrder.indexOf(updatedItem!);
+        const newChapterPosition = updatedItemsWithOrder.findIndex(
+          (item) => item.sortableId === active?.id,
+        );
 
         const newDisplayOrder = newChapterPosition + 1;
 

@@ -60,20 +60,24 @@ export const useTusVideoUpload = () => {
                 } as typeof upload & TusUploadSession)
               : null;
           },
-          saveUpload: (upload) =>
+          saveUpload: (upload) => {
+            const { tusEndpoint, expiresAt } = session;
+            if (!tusEndpoint || !expiresAt) return;
+
             saveUpload({
               uploadId: session.uploadId,
               bunnyGuid: session.bunnyGuid,
               fileKey: session.fileKey,
               provider: session.provider,
-              tusEndpoint: session.tusEndpoint!,
+              tusEndpoint,
               tusHeaders: normalizeTusHeaders(session.tusHeaders ?? {}),
-              expiresAt: session.expiresAt!,
+              expiresAt,
               filename: upload.filename,
               sizeBytes: upload.sizeBytes,
               lastModified: upload.lastModified,
               resourceId: session.resourceId,
-            }),
+            });
+          },
           clearUpload,
         },
         uploadingToastKey: "uploadFile.toast.videoUploading",

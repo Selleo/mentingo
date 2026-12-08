@@ -1,6 +1,11 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 
-import { MCP_REQUESTABLE_SCOPES, MCP_SCOPES, SYSTEM_ROLE_SLUGS } from "@repo/shared";
+import {
+  MCP_REQUESTABLE_SCOPES,
+  MCP_SCOPES,
+  SYSTEM_ROLE_SLUGS,
+  requireDefined,
+} from "@repo/shared";
 import { eq } from "drizzle-orm";
 import request from "supertest";
 
@@ -49,8 +54,7 @@ describe("MCP OAuth HTTP authorization (e2e)", () => {
       })
       .expect(303);
     const nonce = new URL(response.headers.location, `http://${host}`).searchParams.get("consent");
-    expect(typeof nonce).toBe("string");
-    return { nonce: nonce!, verifier };
+    return { nonce: requireDefined(nonce, "Consent nonce is missing"), verifier };
   }
 
   async function authorizationCode(scope: string | null = managementScope) {
@@ -64,8 +68,7 @@ describe("MCP OAuth HTTP authorization (e2e)", () => {
     expect(destination.origin + destination.pathname).toBe(redirectUri);
     expect(destination.searchParams.get("state")).toBe("mcp-http-test");
     const code = destination.searchParams.get("code");
-    expect(typeof code).toBe("string");
-    return { ...pending, code: code! };
+    return { ...pending, code: requireDefined(code, "Authorization code is missing") };
   }
 
   function exchange(code: string, verifier: string) {
@@ -253,9 +256,10 @@ describe("MCP OAuth HTTP authorization (e2e)", () => {
       const body = listed.body?.jsonrpc
         ? listed.body
         : JSON.parse(
-            listed.text
-              .split(/\r?\n/)
-              .find((line: string) => line.startsWith("data:"))!
+            requireDefined(
+              listed.text.split(/\r?\n/).find((line: string) => line.startsWith("data:")),
+              "Event stream data line is missing",
+            )
               .slice(5)
               .trim(),
           );

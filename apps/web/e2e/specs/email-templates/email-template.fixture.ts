@@ -1,13 +1,15 @@
+import { requireDefined } from "@repo/shared";
+
 import { test as base } from "../../fixtures/test.fixture";
 
 import type { EmailTemplateFactory } from "../../factories/email-template.factory";
 import type { CreateEmailTemplateBody } from "~/api/generated-api";
 
+type CreatedEmailTemplate = Awaited<ReturnType<EmailTemplateFactory["create"]>> & { id: string };
+
 type EmailTemplateFixtures = {
   emailTemplateFactory: EmailTemplateFactory;
-  createEmailTemplate: (
-    input?: Partial<CreateEmailTemplateBody>,
-  ) => ReturnType<EmailTemplateFactory["create"]>;
+  createEmailTemplate: (input?: Partial<CreateEmailTemplateBody>) => Promise<CreatedEmailTemplate>;
 };
 
 export const test = base.extend<EmailTemplateFixtures>({
@@ -18,8 +20,9 @@ export const test = base.extend<EmailTemplateFixtures>({
     // Called inside withWorkerPage, after browser cookies are synced to the API client.
     await use(async (input) => {
       const template = await emailTemplateFactory.create(input);
-      cleanup.add(() => emailTemplateFactory.delete(template.id!));
-      return template;
+      const id = requireDefined(template.id, "Created email template has no id");
+      cleanup.add(() => emailTemplateFactory.delete(id));
+      return { ...template, id };
     });
   },
 });

@@ -236,11 +236,16 @@ export const CourseEnrolled = ({
         </SortButton>
       ),
       cell: ({ row }) => {
-        const enrollmentStatus = row.original.isEnrolledByGroup
-          ? COURSE_ENROLLMENT.GROUP_ENROLLED
-          : row.original.enrolledAt
-            ? COURSE_ENROLLMENT.ENROLLED
-            : COURSE_ENROLLMENT.NOT_ENROLLED;
+        const enrollmentStatus = match(row.original)
+          .when(
+            ({ isEnrolledByGroup }) => Boolean(isEnrolledByGroup),
+            () => COURSE_ENROLLMENT.GROUP_ENROLLED,
+          )
+          .when(
+            ({ enrolledAt }) => Boolean(enrolledAt),
+            () => COURSE_ENROLLMENT.ENROLLED,
+          )
+          .otherwise(() => COURSE_ENROLLMENT.NOT_ENROLLED);
 
         const isEnrolled = enrollmentStatus !== COURSE_ENROLLMENT.NOT_ENROLLED;
 

@@ -55,9 +55,10 @@ vi.mock("./courseAuthoring.api", () => ({
       const page = params?.page ?? 1;
       const perPage = params?.perPage ?? 20;
       if (apiState.emptyList) return { data: [], pagination: { totalItems: 0, page, perPage } };
-      const filtered = params?.keyword
+      const keyword = params?.keyword;
+      const filtered = keyword
         ? allSessions.filter((session) =>
-            session.title.toLowerCase().includes(params.keyword!.toLowerCase()),
+            session.title.toLowerCase().includes(keyword.toLowerCase()),
           )
         : allSessions;
       const start = (page - 1) * perPage;

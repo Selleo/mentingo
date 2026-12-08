@@ -141,6 +141,8 @@ module.exports = {
             caughtErrorsIgnorePattern: "^_",
           },
         ],
+        "@typescript-eslint/no-non-null-assertion": "error",
+        "no-nested-ternary": "error",
       },
     },
 

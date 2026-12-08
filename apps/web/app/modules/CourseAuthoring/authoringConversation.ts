@@ -357,7 +357,8 @@ export const projectAuthoringTimeline = <T>(
       const taskSequences = sequenceParts.flatMap((part) => {
         const updated = numberValue(part.data.updatedSequence);
         const first = numberValue(part.data.firstSequence);
-        return updated !== null ? [updated] : first !== null ? [first] : [];
+        const taskSequence = updated ?? first;
+        return taskSequence !== null ? [taskSequence] : [];
       });
       if (taskSequences.length > 0) sequence = Math.max(...taskSequences);
     }

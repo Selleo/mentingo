@@ -10,6 +10,7 @@ import {
   type AutomationTemplateReference,
   type AutomationPlaceholderValue,
   type SupportedLanguages,
+  requireDefined,
   SUPPORTED_LANGUAGES,
 } from "@repo/shared";
 
@@ -111,7 +112,9 @@ describe("Email template delivery integration (e2e)", () => {
     attachments: Attachment[] = [],
   ) => {
     const branding = await emails.getDefaultEmailProperties(tenantId);
-    const samples = validation.buildEmailPreviewVariables(draftBody(definition).placeholders!);
+    const samples = validation.buildEmailPreviewVariables(
+      requireDefined(draftBody(definition).placeholders, "Missing template placeholders"),
+    );
     const fields = {
       ...samples,
       ...values,
@@ -149,9 +152,9 @@ describe("Email template delivery integration (e2e)", () => {
       body.subject.en = `Custom ${definition.event} {{ company_name }}`;
       const template = await t.create(body);
       await t.http("post", `/${template.id}/publish`).expect(201);
-      await send({ type: "custom", id: template.id! }, definition);
+      await send({ type: "custom", id: template.id }, definition);
       const branding = await emails.getDefaultEmailProperties(t.defaultTenantId);
-      const email = t.adapter.getLastEmail()!;
+      const email = requireDefined(t.adapter.getLastEmail(), "No email was sent");
       expect(email.subject).toBe(`Custom ${definition.event} ${branding.companyName}`);
       expect(email.html).toContain("cid:logo");
       expect(email.html).not.toContain("{{");
@@ -165,7 +168,7 @@ describe("Email template delivery integration (e2e)", () => {
   );
   it("keeps draft edits separate and makes archived/restored/deleted resources unavailable until published", async () => {
     const template = await t.create({ ...draftBody(), subject: { en: "Published custom" } });
-    const reference: AutomationTemplateReference = { type: "custom", id: template.id! };
+    const reference: AutomationTemplateReference = { type: "custom", id: template.id };
     await expect(
       t.runAsTenant(t.defaultTenantId, () => renderer().getPublishedEmailTemplate(reference)),
     ).rejects.toThrow("emailTemplates.errors.notPublished");
@@ -197,7 +200,7 @@ describe("Email template delivery integration (e2e)", () => {
     body.content = { en: body.content.en };
     const template = await t.create(body);
     await t.http("post", `/${template.id}/publish`).expect(201);
-    const reference: AutomationTemplateReference = { type: "custom", id: template.id! };
+    const reference: AutomationTemplateReference = { type: "custom", id: template.id };
     const values = { name: "Real <script>", reset_link: "https://tenant.example/reset" };
     await send(reference, recovery, t.defaultTenantId, "pl", values);
     expect(t.adapter.getLastEmail()?.subject).toBe("Reset Real <script>");
@@ -216,7 +219,7 @@ describe("Email template delivery integration (e2e)", () => {
     const template = await t.create(draftBody());
     await t.http("post", `/${template.id}/publish`).expect(201);
     await expect(
-      send({ type: "custom", id: template.id! }, welcome, t.otherTenant.id),
+      send({ type: "custom", id: template.id }, welcome, t.otherTenant.id),
     ).rejects.toThrow("emailTemplates.errors.notPublished");
     expect(t.adapter.getAllEmails()).toEqual([]);
   });
@@ -224,7 +227,7 @@ describe("Email template delivery integration (e2e)", () => {
     const asset = (await t.http("post", "/images").attach("file", t.png, "image.png").expect(201))
       .body.data;
     const body = draftBody();
-    body.content.en!.content.push(
+    requireDefined(body.content.en, "Missing English content").content.push(
       ...["First", "Second"].map((alt) => ({
         type: "image" as const,
         attrs: { src: asset.src, alt },
@@ -233,10 +236,10 @@ describe("Email template delivery integration (e2e)", () => {
     const template = await t.create(body);
     await t.http("post", `/${template.id}/publish`).expect(201);
     const attachment = { filename: "certificate.pdf", content: Buffer.from("fixture attachment") };
-    await send({ type: "custom", id: template.id! }, welcome, t.defaultTenantId, "en", undefined, [
+    await send({ type: "custom", id: template.id }, welcome, t.defaultTenantId, "en", undefined, [
       attachment,
     ]);
-    const email = t.adapter.getLastEmail()!;
+    const email = requireDefined(t.adapter.getLastEmail(), "No email was sent");
     expect(email.attachments).toContainEqual(attachment);
     expect(
       email.attachments?.filter((item) => item.cid === `email-template-${asset.resourceId}`),
@@ -249,7 +252,7 @@ describe("Email template delivery integration (e2e)", () => {
     const template = await t.create(draftBody(recovery));
     await t.http("post", `/${template.id}/publish`).expect(201);
     await expect(
-      send({ type: "custom", id: template.id! }, recovery, t.defaultTenantId, "en", {
+      send({ type: "custom", id: template.id }, recovery, t.defaultTenantId, "en", {
         name: "Alex",
         reset_link: "javascript:alert(1)",
       }),
@@ -274,7 +277,7 @@ describe("Email template delivery integration (e2e)", () => {
       to: t.admin.email,
       subject: "Unsaved test subject",
     });
-    expect((await t.get(template.id!)).subject.en).toBe("Published override");
+    expect((await t.get(template.id)).subject.en).toBe("Published override");
   });
 
   it("runs test-send in the submitting tenant and attaches its private image", async () => {
@@ -285,7 +288,7 @@ describe("Email template delivery integration (e2e)", () => {
         .expect(201)
     ).body.data;
     const body = previewBody();
-    body.content.en!.content.push({
+    requireDefined(body.content.en, "Missing English content").content.push({
       type: "image",
       attrs: { src: asset.src, alt: "Other tenant image" },
     });
@@ -340,7 +343,7 @@ describe("Email template delivery integration (e2e)", () => {
           }),
         );
       const body = previewBody();
-      body.content.en!.content.push({
+      requireDefined(body.content.en, "Missing English content").content.push({
         type: "image",
         attrs: { src: `asset:${id}`, alt: "Unavailable" },
       });

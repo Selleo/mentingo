@@ -81,9 +81,9 @@ const preserveDragAndDropOptionIds = (
     existingQuestion.dragAndDropOptions.map((option) => [option.id, option]),
   );
   const existingByTargetBlankId = new Map(
-    existingQuestion.dragAndDropOptions
-      .filter((option) => option.targetBlankId)
-      .map((option) => [option.targetBlankId!, option]),
+    existingQuestion.dragAndDropOptions.flatMap((option): [string, typeof option][] =>
+      option.targetBlankId ? [[option.targetBlankId, option]] : [],
+    ),
   );
   const existingByDisplayOrder = new Map(
     existingQuestion.dragAndDropOptions.map((option) => [option.displayOrder, option]),

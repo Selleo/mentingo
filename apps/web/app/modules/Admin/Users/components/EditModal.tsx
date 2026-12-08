@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { match } from "ts-pattern";
 
 import { Button } from "~/components/ui/button";
 import {
@@ -77,12 +78,10 @@ export const EditModal = ({
     const calculatedStates = groupData.map<CheckboxState>((group) => {
       const usersWithGroup = selectedUsers.filter((user) => user.groups.includes(group.id)).length;
 
-      const state: CheckboxState["state"] =
-        usersWithGroup === selectedUsers.length
-          ? true
-          : usersWithGroup === 0
-            ? false
-            : "indeterminate";
+      const state = match<number, CheckboxState["state"]>(usersWithGroup)
+        .with(selectedUsers.length, () => true)
+        .with(0, () => false)
+        .otherwise(() => "indeterminate");
 
       return { id: group.id, state };
     });

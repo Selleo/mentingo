@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
-import { FEATURES, FEATURE_SETTINGS_KEYS, PERMISSIONS } from "@repo/shared";
+import { FEATURES, FEATURE_SETTINGS_KEYS, PERMISSIONS, requireDefined } from "@repo/shared";
 
 import { collectAssistantSources, groundAssistantText } from "src/assistant/assistant-links";
 import { dbAls } from "src/storage/db/db-als.store";
@@ -15,6 +15,9 @@ import {
 import { MCP_SCOPES } from "./mcp-tool-scope";
 
 import type { McpCallContext, McpNativeFeatureCapabilities } from "./mcp.types";
+
+const registeredTool = <Handler>(tools: Map<string, Handler>, name: string) =>
+  requireDefined(tools.get(name), `Tool ${name} is not registered`);
 
 describe("Native assistant read adapter", () => {
   const tenantId = "aa22c376-2adf-4236-a9c0-6361b6aec3c0";
@@ -210,7 +213,10 @@ describe("Native assistant read adapter", () => {
           name.startsWith("create_") || name.startsWith("update_") || name.startsWith("request_"),
       ),
     ).toBe(false);
-    const lesson = tools.find(({ name }) => name === "get_lesson")!;
+    const lesson = requireDefined(
+      tools.find(({ name }) => name === "get_lesson"),
+      "get_lesson tool is missing",
+    );
     expect(lesson.description).toContain("Excludes quiz answers");
   });
 
@@ -441,7 +447,7 @@ describe("Native assistant read adapter", () => {
     const result = await (
       Reflect.get(service, "callContext") as AsyncLocalStorage<McpCallContext>
     ).run({ tool: "get_my_capabilities", requestId: "fixture-request", arguments: {} }, () =>
-      callbacks.get("get_my_capabilities")!({}),
+      registeredTool(callbacks, "get_my_capabilities")({}),
     );
     expect(result.isError).not.toBe(true);
     expect(result.structuredContent).toEqual(
@@ -501,7 +507,7 @@ describe("Native assistant read adapter", () => {
     const result = await (
       Reflect.get(service, "callContext") as AsyncLocalStorage<McpCallContext>
     ).run({ tool: "list_courses", requestId: "fixture-request", arguments: args }, () =>
-      callbacks.get("list_courses")!(args),
+      registeredTool(callbacks, "list_courses")(args),
     );
     expect(result.isError).not.toBe(true);
     expect(result.structuredContent?.courses).toEqual([

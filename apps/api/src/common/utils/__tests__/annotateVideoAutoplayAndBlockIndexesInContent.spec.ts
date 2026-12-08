@@ -1,4 +1,4 @@
-import { VIDEO_AUTOPLAY } from "@repo/shared";
+import { requireDefined, VIDEO_AUTOPLAY } from "@repo/shared";
 import { load as loadHtml } from "cheerio";
 
 import { annotateVideoAutoplayAndBlockIndexesInContent } from "../annotateVideoAutoplayAndBlockIndexesInContent";
@@ -26,10 +26,12 @@ describe("annotateVideoAutoplayAndBlockIndexesInContent", () => {
       '<div data-node-type="video" data-src="https://example.com/2"></div>',
     ].join("");
 
-    const annotated = annotateVideoAutoplayAndBlockIndexesInContent(content);
+    const annotated = requireDefined(
+      annotateVideoAutoplayAndBlockIndexesInContent(content),
+      "Annotation returned no HTML",
+    );
 
-    expect(annotated).not.toBeNull();
-    expect(getVideoAutoplayActions(annotated!)).toEqual([
+    expect(getVideoAutoplayActions(annotated)).toEqual([
       VIDEO_AUTOPLAY.NO_AUTOPLAY,
       VIDEO_AUTOPLAY.PLAY_NEXT,
     ]);
@@ -42,10 +44,12 @@ describe("annotateVideoAutoplayAndBlockIndexesInContent", () => {
       '<div data-node-type="video" data-src="https://example.com/2"></div>',
     ].join("");
 
-    const annotated = annotateVideoAutoplayAndBlockIndexesInContent(content);
+    const annotated = requireDefined(
+      annotateVideoAutoplayAndBlockIndexesInContent(content),
+      "Annotation returned no HTML",
+    );
 
-    expect(annotated).not.toBeNull();
-    expect(getVideoAutoplayActions(annotated!)).toEqual([
+    expect(getVideoAutoplayActions(annotated)).toEqual([
       VIDEO_AUTOPLAY.AUTOPLAY,
       VIDEO_AUTOPLAY.PLAY_NEXT,
     ]);
@@ -58,10 +62,12 @@ describe("annotateVideoAutoplayAndBlockIndexesInContent", () => {
       '<div data-node-type="video" data-src="https://example.com/2"></div>',
     ].join("");
 
-    const annotated = annotateVideoAutoplayAndBlockIndexesInContent(content);
+    const annotated = requireDefined(
+      annotateVideoAutoplayAndBlockIndexesInContent(content),
+      "Annotation returned no HTML",
+    );
 
-    expect(annotated).not.toBeNull();
-    expect(getVideoAutoplayActions(annotated!)).toEqual([
+    expect(getVideoAutoplayActions(annotated)).toEqual([
       VIDEO_AUTOPLAY.AUTOPLAY_WITH_PLAY_NEXT,
       VIDEO_AUTOPLAY.PLAY_NEXT,
     ]);
@@ -74,14 +80,20 @@ describe("annotateVideoAutoplayAndBlockIndexesInContent", () => {
       '<div data-node-type="video" data-src="https://example.com/2" data-authoring-block-id="33333333-3333-4333-8333-333333333333"></div>',
     ].join("");
 
-    const annotated = annotateVideoAutoplayAndBlockIndexesInContent(content);
-    const annotatedAgain = annotateVideoAutoplayAndBlockIndexesInContent(annotated);
+    const annotated = requireDefined(
+      annotateVideoAutoplayAndBlockIndexesInContent(content),
+      "Annotation returned no HTML",
+    );
+    const annotatedAgain = requireDefined(
+      annotateVideoAutoplayAndBlockIndexesInContent(annotated),
+      "Annotation returned no HTML",
+    );
 
-    expect(getVideoAutoplayActions(annotated!)).toEqual([
+    expect(getVideoAutoplayActions(annotated)).toEqual([
       VIDEO_AUTOPLAY.AUTOPLAY_WITH_PLAY_NEXT,
       VIDEO_AUTOPLAY.PLAY_NEXT,
     ]);
-    expect(getVideoAutoplayActions(annotatedAgain!)).toEqual([
+    expect(getVideoAutoplayActions(annotatedAgain)).toEqual([
       VIDEO_AUTOPLAY.AUTOPLAY_WITH_PLAY_NEXT,
       VIDEO_AUTOPLAY.PLAY_NEXT,
     ]);
@@ -90,11 +102,13 @@ describe("annotateVideoAutoplayAndBlockIndexesInContent", () => {
   it("adds data-block-index to top-level blocks only", () => {
     const content = ["<h1>hi</h1>", "<h2>cool</h2>", "<div><p>nested</p></div>"].join("");
 
-    const annotated = annotateVideoAutoplayAndBlockIndexesInContent(content);
-    const $ = loadHtml(annotated!);
+    const annotated = requireDefined(
+      annotateVideoAutoplayAndBlockIndexesInContent(content),
+      "Annotation returned no HTML",
+    );
+    const $ = loadHtml(annotated);
 
-    expect(annotated).not.toBeNull();
-    expect(getTopLevelBlockIndexes(annotated!)).toEqual(["0", "1", "2"]);
+    expect(getTopLevelBlockIndexes(annotated)).toEqual(["0", "1", "2"]);
     expect($("h1").attr("data-block-index")).toBe("0");
     expect($("h2").attr("data-block-index")).toBe("1");
     expect($("div").attr("data-block-index")).toBe("2");

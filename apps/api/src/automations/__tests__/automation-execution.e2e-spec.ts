@@ -1,6 +1,10 @@
 import { randomUUID } from "node:crypto";
 
-import { AUTOMATION_MAX_EMAIL_DELIVERY_ATTEMPTS, SYSTEM_ROLE_SLUGS } from "@repo/shared";
+import {
+  AUTOMATION_MAX_EMAIL_DELIVERY_ATTEMPTS,
+  requireDefined,
+  SYSTEM_ROLE_SLUGS,
+} from "@repo/shared";
 import { eq } from "drizzle-orm";
 
 import { NotificationEvent } from "src/automation-execution/events/notification-event";
@@ -238,8 +242,14 @@ describe("Automation event-to-delivery execution (e2e)", () => {
     });
     const [run] = await t.publishNotificationAndGetRuns(event);
     const deliveries = (await t.getAutomationRun(run.id)).deliveries;
-    const failing = deliveries.find(({ recipientEmail }) => recipientEmail === t.student.email)!;
-    const success = deliveries.find(({ recipientEmail }) => recipientEmail === t.admin.email)!;
+    const failing = requireDefined(
+      deliveries.find(({ recipientEmail }) => recipientEmail === t.student.email),
+      "Missing student delivery",
+    );
+    const success = requireDefined(
+      deliveries.find(({ recipientEmail }) => recipientEmail === t.admin.email),
+      "Missing admin delivery",
+    );
     await t.deliverAutomationEmail(success.id);
     const send = jest.spyOn(t.adapter, "sendMail").mockRejectedValue(new Error("Unavailable"));
     try {
@@ -351,7 +361,7 @@ describe("Automation event-to-delivery execution (e2e)", () => {
     const template = await t.createEmailTemplate();
     await t.requestEmailTemplateApi("post", `/${template.id}/publish`).expect(201);
     const body = createWelcomeAutomationDefinition();
-    getFirstEmailStep(body).config.template = { type: "custom", id: template.id! };
+    getFirstEmailStep(body).config.template = { type: "custom", id: template.id };
     const { run, deliveries } = await start(body);
     await t
       .requestEmailTemplateApi("patch", `/${template.id}`)

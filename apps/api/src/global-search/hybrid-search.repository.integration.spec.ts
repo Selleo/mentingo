@@ -1,7 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 
-import { COURSE_ENROLLMENT, LESSON_TYPES, PERMISSIONS, RESOURCE_VISIBILITY } from "@repo/shared";
+import {
+  COURSE_ENROLLMENT,
+  LESSON_TYPES,
+  PERMISSIONS,
+  RESOURCE_VISIBILITY,
+  requireDefined,
+} from "@repo/shared";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
@@ -57,7 +63,7 @@ integration("HybridSearchRepository real PostgreSQL integration", () => {
   const role = `search_2036_${randomUUID().replaceAll("-", "")}`;
 
   beforeAll(async () => {
-    const url = new URL(databaseUrl!);
+    const url = new URL(requireDefined(databaseUrl, "Search integration database URL is missing"));
     if (
       !["127.0.0.1", "localhost"].includes(url.hostname) ||
       !(
@@ -69,7 +75,10 @@ integration("HybridSearchRepository real PostgreSQL integration", () => {
         "Search integration requires an isolated loopback #2036 or mcp_search_<12 hex> database",
       );
     }
-    client = postgres(databaseUrl!, { max: 1, onnotice: () => undefined });
+    client = postgres(requireDefined(databaseUrl, "Search integration database URL is missing"), {
+      max: 1,
+      onnotice: () => undefined,
+    });
     database = drizzle(client, { schema });
     await migrate(database, { migrationsFolder: resolve(__dirname, "../storage/migrations") });
     // Rollback removes fixtures but leaves dead HNSW entries until vacuum; clean prior suite runs.
@@ -271,12 +280,11 @@ integration("HybridSearchRepository real PostgreSQL integration", () => {
     const index = new SemanticSearchIndexRepository(fixtureDb);
     await dbAls.run({ tenantId }, async () => {
       await index.synchronizeResourceDocuments();
-      const current = await index.findSource(key);
-      expect(current).toBeDefined();
-      expect(current!.metadata.fileName).toBe("research-guide.pdf");
+      const current = requireDefined(await index.findSource(key), "Content file source is missing");
+      expect(current.metadata.fileName).toBe("research-guide.pdf");
       expect(
         await index.replace(
-          current!,
+          current,
           ["Reimbursement claims must be submitted within thirty days."],
           [queryVector],
         ),

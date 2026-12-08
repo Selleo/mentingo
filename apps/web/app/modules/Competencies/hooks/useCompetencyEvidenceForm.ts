@@ -32,9 +32,16 @@ export function useCompetencyEvidenceForm({
     .slice(0, competency.levels.findIndex((level) => level.id === targetLevel) + 1)
     .flatMap((level) => level.conditions.map((condition) => condition.id));
 
+  const getEvidenceConditionIds = () => {
+    if (recognition) return covered;
+
+    return condition ? [condition.id] : null;
+  };
+
   const submitCompetencyEvidence = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!recognition && !condition) return;
+    const conditionIds = getEvidenceConditionIds();
+    if (!conditionIds) return;
     try {
       let id = attachmentId;
       if (file && !id) {
@@ -47,7 +54,7 @@ export function useCompetencyEvidenceForm({
           requestId,
           subjectId,
           competencyId: competency.id,
-          conditionIds: recognition ? covered : [condition!.id],
+          conditionIds,
           kind: recognition ? "recognition" : kind,
           occurredAt: occurredAt ? new Date(occurredAt).toISOString() : defaultOccurrence,
           validUntil: validUntil ? new Date(validUntil).toISOString() : null,

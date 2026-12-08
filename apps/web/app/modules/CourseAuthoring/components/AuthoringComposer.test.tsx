@@ -1,3 +1,4 @@
+import { requireDefined } from "@repo/shared";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { type ReactNode, useState } from "react";
@@ -246,7 +247,7 @@ describe("AuthoringComposer", () => {
     expect(input).toHaveValue("Typed draft early transcript");
     expect(screen.getByTestId("course-authoring-brief-submit-button")).toBeDisabled();
     fireEvent.keyDown(input, { key: "Enter" });
-    fireEvent.submit(input.closest("form")!);
+    fireEvent.submit(requireDefined(input.closest("form"), "Composer form not found"));
     expect(onSubmit).not.toHaveBeenCalled();
     await act(async () => finish());
     await waitFor(() => expect(screen.getByRole("button", { name: "Send" })).not.toBeDisabled());

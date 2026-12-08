@@ -1,4 +1,4 @@
-import { PERMISSIONS } from "@repo/shared";
+import { PERMISSIONS, requireDefined } from "@repo/shared";
 import { FormatRegistry } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 
@@ -21,6 +21,9 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import type { CurrentUserType } from "src/common/types/current-user.type";
 import type { GroupService } from "src/group/group.service";
 import type { UserService } from "src/user/user.service";
+
+const registeredTool = <Handler>(tools: Map<string, Handler>, name: string) =>
+  requireDefined(tools.get(name), `Tool ${name} is not registered`);
 
 describe("MCP administrative tools", () => {
   const actor: CurrentUserType = {
@@ -87,17 +90,17 @@ describe("MCP administrative tools", () => {
 
   it("binds self reads and updates to the authenticated actor", async () => {
     const { users, handlers, run } = setup();
-    await handlers.get("get_my_user")!({ userId: "other-user" });
+    await registeredTool(handlers, "get_my_user")({ userId: "other-user" });
     expect(run).toHaveBeenLastCalledWith([PERMISSIONS.ACCOUNT_READ_SELF], expect.any(Function));
     expect(users.getUserById).toHaveBeenCalledWith(actor.userId);
-    await handlers.get("update_my_user")!({ firstName: "New name" });
+    await registeredTool(handlers, "update_my_user")({ firstName: "New name" });
     expect(users.updateUser).toHaveBeenCalledWith(actor.userId, { firstName: "New name" }, actor);
   });
 
   it("requests native avatar upload grants using metadata bound to the actor", async () => {
     const { handlers, uploadGrants, run } = setup();
     const input = { filename: "avatar.jpg", mimeType: "image/jpeg", size: 1024 };
-    await handlers.get("request_my_avatar_upload")!(input);
+    await registeredTool(handlers, "request_my_avatar_upload")(input);
     expect(run).toHaveBeenLastCalledWith([PERMISSIONS.ACCOUNT_UPDATE_SELF], expect.any(Function));
     expect(uploadGrants.issueUserAvatarGrant).toHaveBeenCalledWith(actor, input);
     expect(Value.Check(requestMyAvatarUploadInputSchema, input)).toBe(true);
@@ -118,14 +121,14 @@ describe("MCP administrative tools", () => {
 
   it("removes only the authenticated user's avatar without accepting file bytes", async () => {
     const { handlers, users } = setup();
-    await handlers.get("remove_my_avatar")!({});
+    await registeredTool(handlers, "remove_my_avatar")({});
     expect(users.updateUserProfile).toHaveBeenCalledWith(actor.userId, { userAvatar: null });
     expect(Value.Check(emptyAdminInputSchema, { base64: "aGVsbG8=" })).toBe(false);
   });
 
   it("passes the actor to membership updates and preserves empty membership replacement", async () => {
     const { groups, handlers, run } = setup();
-    await handlers.get("set_user_groups")!({ userId: "target-user", groupIds: [] });
+    await registeredTool(handlers, "set_user_groups")({ userId: "target-user", groupIds: [] });
     expect(run).toHaveBeenLastCalledWith([PERMISSIONS.GROUP_MANAGE], expect.any(Function));
     expect(groups.setUserGroups).toHaveBeenCalledWith([], "target-user", { actor });
   });
@@ -133,7 +136,10 @@ describe("MCP administrative tools", () => {
   it("rejects translation removal without matching confirmation before domain mutation", async () => {
     const { groups, handlers } = setup();
     await expect(
-      handlers.get("remove_group_language")!({
+      registeredTool(
+        handlers,
+        "remove_group_language",
+      )({
         groupId: "group",
         language: "en",
         confirmLanguage: "pl",

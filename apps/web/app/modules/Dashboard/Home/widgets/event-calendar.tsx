@@ -189,6 +189,31 @@ export function WidgetEventCalendar() {
     setSelectedEvent(null);
   }
 
+  const renderUpcomingEvents = () => {
+    if (isUpcomingEventsError) {
+      return (
+        <DashboardWidgetQueryState
+          isLoading={false}
+          isError
+          onRetry={() => void refetchUpcomingEvents()}
+        />
+      );
+    }
+
+    if (upcomingEvents.length === 0) {
+      return (
+        <p
+          data-testid={DASHBOARD_WIDGET_HANDLES.EMPTY_STATE}
+          className="flex min-h-24 items-center justify-center px-3 text-center text-neutral-800"
+        >
+          {t("dashboardHome.widgets.event_calendar.empty")}
+        </p>
+      );
+    }
+
+    return <CalendarEventList events={upcomingEvents} showDateIcon openDialog={openEventDialog} />;
+  };
+
   return (
     <>
       <DashboardWidgetCard testId={DASHBOARD_WIDGET_HANDLES.EVENT_CALENDAR} className="w-full">
@@ -295,26 +320,7 @@ export function WidgetEventCalendar() {
                   <h3 className="mb-2 pl-3 font-mds-display text-xs font-semibold uppercase tracking-[var(--mds-text-label-tracking)] text-mds-text-muted">
                     {t("dashboardHome.widgets.event_calendar.upcoming")}
                   </h3>
-                  {isUpcomingEventsError ? (
-                    <DashboardWidgetQueryState
-                      isLoading={false}
-                      isError
-                      onRetry={() => void refetchUpcomingEvents()}
-                    />
-                  ) : upcomingEvents.length === 0 ? (
-                    <p
-                      data-testid={DASHBOARD_WIDGET_HANDLES.EMPTY_STATE}
-                      className="flex min-h-24 items-center justify-center px-3 text-center text-neutral-800"
-                    >
-                      {t("dashboardHome.widgets.event_calendar.empty")}
-                    </p>
-                  ) : (
-                    <CalendarEventList
-                      events={upcomingEvents}
-                      showDateIcon
-                      openDialog={openEventDialog}
-                    />
-                  )}
+                  {renderUpcomingEvents()}
                 </section>
               </div>
             </>

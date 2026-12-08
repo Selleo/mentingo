@@ -35,6 +35,16 @@ type Props = {
   onSwitchChange: (checked: boolean) => void;
 };
 
+const getLimitPlaceholder = (
+  isLimitEnabled: boolean,
+  savedValue: number | null | undefined,
+  defaultValue: number | null | undefined,
+) => {
+  if (!isLimitEnabled) return "";
+
+  return String(savedValue || defaultValue);
+};
+
 const QuizSettingsSection = ({
   form,
   lessonToEdit,
@@ -183,12 +193,10 @@ const QuizSettingsSection = ({
                     {...field}
                     inputMode="decimal"
                     type="number"
-                    placeholder={String(
-                      isAttemptsLimitEnabled
-                        ? lessonToEdit?.attemptsLimit
-                          ? String(lessonToEdit.attemptsLimit)
-                          : defaultQuizLessonValues.attemptsLimit
-                        : "",
+                    placeholder={getLimitPlaceholder(
+                      isAttemptsLimitEnabled,
+                      lessonToEdit?.attemptsLimit,
+                      defaultQuizLessonValues.attemptsLimit,
                     )}
                     value={field.value === null || field.value === undefined ? "" : field.value}
                     onChange={(e) => {
@@ -231,12 +239,10 @@ const QuizSettingsSection = ({
                     {...field}
                     inputMode="decimal"
                     type="number"
-                    placeholder={String(
-                      isAttemptsLimitEnabled
-                        ? lessonToEdit?.quizCooldownInHours
-                          ? String(lessonToEdit.quizCooldownInHours)
-                          : defaultQuizLessonValues.quizCooldownInHours
-                        : "",
+                    placeholder={getLimitPlaceholder(
+                      isAttemptsLimitEnabled,
+                      lessonToEdit?.quizCooldownInHours,
+                      defaultQuizLessonValues.quizCooldownInHours,
                     )}
                     value={field.value === null || field.value === undefined ? "" : field.value}
                     onChange={(e) => {

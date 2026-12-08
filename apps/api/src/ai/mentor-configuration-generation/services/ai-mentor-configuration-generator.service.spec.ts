@@ -5,6 +5,7 @@ import {
   AI_MENTOR_TYPE,
   SUPPORTED_LANGUAGES,
 } from "@repo/shared";
+import { match } from "ts-pattern";
 
 import { loadAiSdk } from "src/ai/utils/ai-esm";
 
@@ -63,11 +64,13 @@ describe("AiMentorConfigurationGeneratorService", () => {
     } as never);
     const promptService = {
       loadPrompt: jest.fn(async (id: string) =>
-        id === "aiMentorConfigurationGeneratorBase"
-          ? "BASE"
-          : id === "aiMentorConfigurationGeneratorPractice"
-            ? "The learner's brief describes what the learner wants to practise"
-            : `MODE:${id}`,
+        match(id)
+          .with("aiMentorConfigurationGeneratorBase", () => "BASE")
+          .with(
+            "aiMentorConfigurationGeneratorPractice",
+            () => "The learner's brief describes what the learner wants to practise",
+          )
+          .otherwise(() => `MODE:${id}`),
       ),
       isNotEmpty: jest.fn().mockResolvedValue(undefined),
       getOpenAI: jest.fn().mockResolvedValue(jest.fn().mockReturnValue("MODEL")),

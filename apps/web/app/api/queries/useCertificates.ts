@@ -1,3 +1,4 @@
+import { requireDefined } from "@repo/shared";
 import { useQuery } from "@tanstack/react-query";
 
 import { ApiClient } from "../api-client";
@@ -41,7 +42,7 @@ export const certificateQueryOptions = (params: CertificateQueryParams) => ({
   queryFn: async () => {
     const response = await ApiClient.api.certificatesControllerGetCertificate({
       userId: params.userId,
-      courseId: params.courseId!,
+      courseId: requireDefined(params.courseId, "Certificate query requires a course id"),
       language: params.language,
     });
     return response.data;

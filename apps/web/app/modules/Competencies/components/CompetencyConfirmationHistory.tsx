@@ -50,7 +50,10 @@ export function CompetencyConfirmationHistory({
               variant="link"
               size="sm"
               disabled={isPending}
-              onClick={() => void download(item.attachmentId!).catch(() => undefined)}
+              onClick={() => {
+                if (!item.attachmentId) return;
+                void download(item.attachmentId).catch(() => undefined);
+              }}
             >
               {t("competencies.downloadEvidence")}
             </Button>

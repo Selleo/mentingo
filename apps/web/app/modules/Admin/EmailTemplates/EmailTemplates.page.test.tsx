@@ -1,3 +1,4 @@
+import { requireDefined } from "@repo/shared";
 import { screen, within, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -75,7 +76,10 @@ describe("EmailTemplatesPage", () => {
   it("allows cancellation and confirms deletion only for saved templates", async () => {
     const user = userEvent.setup();
     renderWith({ withQuery: true }).render(<EmailTemplatesPage />);
-    const savedRow = screen.getByText("Saved template").closest("tr")!;
+    const savedRow = requireDefined(
+      screen.getByText("Saved template").closest("tr"),
+      "Saved template row not found",
+    );
     const actions = within(savedRow).getByRole("button", { name: "Actions" });
     await user.click(actions);
     await user.click(screen.getByRole("menuitem", { name: "Delete template" }));
@@ -93,7 +97,10 @@ describe("EmailTemplatesPage", () => {
 
   it("shows the system status, subject, and actions", () => {
     renderWith({ withQuery: true }).render(<EmailTemplatesPage />);
-    const row = screen.getByText("Welcome template").closest("tr")!;
+    const row = requireDefined(
+      screen.getByText("Welcome template").closest("tr"),
+      "Welcome template row not found",
+    );
     expect(within(row).getByText("System")).toHaveClass("text-neutral-600", "bg-neutral-100");
     expect(within(row).getByText("Welcome subject")).toBeInTheDocument();
     expect(within(row).getByRole("button", { name: "Actions" })).toBeEnabled();
@@ -109,7 +116,10 @@ describe("EmailTemplatesPage", () => {
   it("copies a system template without opening the source row", async () => {
     const user = userEvent.setup();
     renderWith({ withQuery: true }).render(<EmailTemplatesPage />);
-    const row = screen.getByText("Welcome template").closest("tr")!;
+    const row = requireDefined(
+      screen.getByText("Welcome template").closest("tr"),
+      "Welcome template row not found",
+    );
     await user.click(within(row).getByRole("button", { name: "Actions" }));
     expect(screen.queryByRole("menuitem", { name: "Delete template" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("menuitem", { name: "Copy" }));

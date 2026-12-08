@@ -1,4 +1,5 @@
 import { getBuiltInTemplatePublication, type EmailTemplateDocument } from "@repo/email-templates";
+import { requireDefined } from "@repo/shared";
 
 import { createUserNotificationEvent } from "src/automation-execution/utils/create-user-notification-event";
 import { findAutomationEventDefinition } from "src/automations/catalog/automation-event-catalog";
@@ -13,7 +14,10 @@ import type { AutomationPlaceholderMappings } from "@repo/shared";
 import type { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 it("renders a group-specific welcome using the new member's public email variables", async () => {
-  const event = findAutomationEventDefinition("user_assigned_to_group")!;
+  const event = requireDefined(
+    findAutomationEventDefinition("user_assigned_to_group"),
+    "user_assigned_to_group event is missing",
+  );
   const notification = createUserNotificationEvent({
     kind: event.kind,
     user: { id: "member", firstName: "Alex", lastName: "Morgan", email: "alex@example.com" },

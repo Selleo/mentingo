@@ -1,3 +1,4 @@
+import { requireDefined } from "@repo/shared";
 import { useQuery } from "@tanstack/react-query";
 
 import { ApiClient } from "~/api/api-client";
@@ -12,7 +13,9 @@ export function useNativeArchiveStatus(jobId: string | null) {
   return useQuery({
     queryKey: [NATIVE_ARCHIVE_JOB_STATE, NATIVE_ARCHIVE_QUERY_KEY, jobId],
     queryFn: async () => {
-      const response = await ApiClient.api.nativeArchiveControllerGetNativeArchiveStatus(jobId!);
+      const response = await ApiClient.api.nativeArchiveControllerGetNativeArchiveStatus(
+        requireDefined(jobId, "Native archive status requires a job id"),
+      );
       return response.data.data;
     },
     enabled: Boolean(jobId),

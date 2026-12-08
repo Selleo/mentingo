@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
+import { match } from "ts-pattern";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useCourseAuthoringSocket } from "./useCourseAuthoringSocket";
@@ -269,12 +270,10 @@ describe("useCourseAuthoringSocket", () => {
       sessionId: "session-1",
       sequence,
       occurredAt: "2026-09-21T10:00:00.000Z",
-      type:
-        sequence === 184
-          ? "task.succeeded"
-          : sequence === 183
-            ? "assistant.message"
-            : "assistant.delta",
+      type: match(sequence)
+        .with(184, () => "task.succeeded")
+        .with(183, () => "assistant.message")
+        .otherwise(() => "assistant.delta"),
       payload: {
         turn: turn(sequence, status, turnPart),
         ...(sequence === 184 ? { taskId: routeTaskId, requestId: routeRequestId } : {}),

@@ -29,7 +29,7 @@ test("canvas composition persists insertion, duplication, removal and pointer re
     const template = await createEmailTemplate({
       content: { en: emailTemplateDocument("First", "Last") },
     });
-    await openEmailTemplateFlow(page, template.id!);
+    await openEmailTemplateFlow(page, template.id);
     await appendEmailTextFlow(page, { index: 2, text: "Added" });
     await clickEmailBlockActionFlow(page, {
       index: 2,
@@ -58,7 +58,7 @@ test("canvas composition persists insertion, duplication, removal and pointer re
     await saveEmailDraftFlow(page);
     await expect(page.getByTestId(EMAIL_TEMPLATES_HANDLES.SAVE_MENU)).toBeDisabled();
     await expect
-      .poll(async () => (await factory.getById(template.id!)).content.en)
+      .poll(async () => (await factory.getById(template.id)).content.en)
       .toMatchObject(emailTemplateDocument("Added", "First", "Between", "Last"));
     await page.reload();
     await expect(page.getByTestId(EMAIL_TEMPLATES_HANDLES.BLOCK)).toHaveText([
@@ -77,7 +77,7 @@ test("variable insertion and mobile preview preserve unsaved content without sav
 }) => {
   await withWorkerPage(USER_ROLE.admin, async ({ page }) => {
     const template = await createEmailTemplate();
-    await openEmailTemplateFlow(page, template.id!);
+    await openEmailTemplateFlow(page, template.id);
     await editEmailTextFlow(page, 0, "Learn: ");
     await insertEmailVariableFlow(page, { index: 0, key: EMAIL_TEMPLATE_DATA.variable });
     const expected = `Learn: {{ ${EMAIL_TEMPLATE_DATA.variable} }}`;
@@ -101,10 +101,10 @@ test("variable insertion and mobile preview preserve unsaved content without sav
     await expect(page.getByTestId(EMAIL_TEMPLATES_HANDLES.SETTINGS)).toBeVisible();
     await expect(page.getByTestId(EMAIL_TEMPLATES_HANDLES.PALETTE)).toBeVisible();
     await expect(page.getByTestId(EMAIL_TEMPLATES_HANDLES.SAVE_MENU)).toBeEnabled();
-    expect((await factory.getById(template.id!)).content).toEqual(template.content);
+    expect((await factory.getById(template.id)).content).toEqual(template.content);
     await saveEmailDraftFlow(page);
     await expect
-      .poll(async () => (await factory.getById(template.id!)).content.en)
+      .poll(async () => (await factory.getById(template.id)).content.en)
       .toMatchObject(emailTemplateDocument(expected));
   });
 });
@@ -116,7 +116,7 @@ test("an uploaded image remains visible after saving and reopening", async ({
 }) => {
   await withWorkerPage(USER_ROLE.admin, async ({ page }) => {
     const template = await createEmailTemplate();
-    await openEmailTemplateFlow(page, template.id!);
+    await openEmailTemplateFlow(page, template.id);
     await uploadEmailImageFlow(page, {
       file: path.resolve("e2e/data/curriculum/files/content-image.png"),
       alt: "Learning illustration",
@@ -132,7 +132,7 @@ test("an uploaded image remains visible after saving and reopening", async ({
     await saveEmailDraftFlow(page);
     await expect(page.getByTestId(EMAIL_TEMPLATES_HANDLES.SAVE_MENU)).toBeDisabled();
     await expect
-      .poll(async () => (await factory.getById(template.id!)).content.en?.content.at(-1))
+      .poll(async () => (await factory.getById(template.id)).content.en?.content.at(-1))
       .toMatchObject({
         type: "image",
         attrs: { alt: "Learning illustration", src: expect.stringMatching(/^asset:/) },

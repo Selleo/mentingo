@@ -324,12 +324,13 @@ export class ScormController {
     @Req() request: McpRequest,
   ): Promise<BaseResponse<{ id: UUIDType; message: string }>> {
     const scormPackage = files?.[SCORM_PACKAGE_FIELD]?.[0];
+    if (!scormPackage) throw new BadRequestException("File is required");
     const thumbnail = files?.[SCORM_THUMBNAIL_FIELD]?.[0];
     if (request.mcpUploadGrant)
       assertScormUploadGrant(
         request.mcpUploadGrant,
         SCORM_IMPORT_ACTION.CREATE_COURSE,
-        scormPackage!,
+        scormPackage,
         createScormCourseBody,
         undefined,
         thumbnail,
@@ -344,7 +345,7 @@ export class ScormController {
     const isPlaywrightTest =
       !request.mcpUploadGrant && Boolean(request.headers["x-playwright-test"]);
     const { id } = await this.scormImportService.createCourseImport({
-      scormPackage: scormPackage!,
+      scormPackage: scormPackage,
       metadata: {
         ...createScormCourseBody,
         thumbnailS3Key,
@@ -390,15 +391,16 @@ export class ScormController {
     @Req() request: McpRequest,
   ): Promise<BaseResponse<{ id: UUIDType; message: string }>> {
     const scormPackage = files?.[SCORM_PACKAGE_FIELD]?.[0];
+    if (!scormPackage) throw new BadRequestException("File is required");
     if (request.mcpUploadGrant)
       assertScormUploadGrant(
         request.mcpUploadGrant,
         SCORM_IMPORT_ACTION.CREATE_LESSON,
-        scormPackage!,
+        scormPackage,
         createScormLessonBody,
       );
     const { id } = await this.scormImportService.createLessonImport({
-      scormPackage: scormPackage!,
+      scormPackage: scormPackage,
       metadata: createScormLessonBody,
       currentUser,
     });
@@ -445,18 +447,19 @@ export class ScormController {
     @Req() request: McpRequest,
   ): Promise<BaseResponse<{ id: UUIDType; message: string }>> {
     const scormPackage = files?.[SCORM_PACKAGE_FIELD]?.[0];
+    if (!scormPackage) throw new BadRequestException("File is required");
     if (request.mcpUploadGrant)
       assertScormUploadGrant(
         request.mcpUploadGrant,
         SCORM_IMPORT_ACTION.ATTACH_LESSON_PACKAGE,
-        scormPackage!,
+        scormPackage,
         attachScormLessonPackageBody,
         lessonId,
         files?.[SCORM_THUMBNAIL_FIELD]?.[0],
       );
     const { id } = await this.scormImportService.attachLessonPackage({
       lessonId,
-      scormPackage: scormPackage!,
+      scormPackage: scormPackage,
       metadata: attachScormLessonPackageBody,
       currentUser,
     });

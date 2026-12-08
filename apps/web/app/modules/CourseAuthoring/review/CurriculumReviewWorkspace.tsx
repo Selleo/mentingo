@@ -269,7 +269,8 @@ export const CurriculumReviewWorkspace = ({
   const step = useCallback(
     (direction: 1 | -1) => {
       if (model.changes.length === 0) return;
-      const from = changeIndex < 0 ? (direction === 1 ? -1 : 0) : changeIndex;
+      const unselectedStartIndex = direction === 1 ? -1 : 0;
+      const from = changeIndex < 0 ? unselectedStartIndex : changeIndex;
       const next = (from + direction + model.changes.length) % model.changes.length;
       select(model.changes[next].key);
     },

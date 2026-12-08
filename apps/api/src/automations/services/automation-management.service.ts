@@ -30,7 +30,6 @@ import {
   AUTOMATION_LIFECYCLE_ACTIVITY_TYPES,
 } from "src/automations/automation.constants";
 import { AutomationActivityEvent } from "src/events/automation/automation-activity.event";
-import { LocalizationService } from "src/localization/localization.service";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
 
 import { AutomationRuntime } from "../automation.types";
@@ -57,7 +56,6 @@ export class AutomationManagementService {
     private readonly automationRecipientOptionsRepository: AutomationRecipientOptionsRepository,
     private readonly automationValidationAndSimulationService: AutomationValidationAndSimulationService,
     private readonly outboxPublisher: OutboxPublisher,
-    private readonly localizationService: LocalizationService,
     @Inject(AUTOMATION_RUNTIME) private readonly automationRuntime: AutomationRuntime,
   ) {}
 
@@ -89,16 +87,8 @@ export class AutomationManagementService {
     return BUILT_IN_AUTOMATIONS.map((builtin) => ({
       key: builtin.templateKey,
       definition: buildBuiltInAutomationDefinition(builtin, undefined, {
-        name: this.localizationService.getLocalizedValue(
-          builtin.name,
-          language,
-          SUPPORTED_LANGUAGES.EN,
-        )!,
-        description: this.localizationService.getLocalizedValue(
-          builtin.description,
-          language,
-          SUPPORTED_LANGUAGES.EN,
-        )!,
+        name: builtin.name[language],
+        description: builtin.description[language],
       }),
     }));
   }

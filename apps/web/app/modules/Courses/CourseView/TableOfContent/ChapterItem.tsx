@@ -110,12 +110,16 @@ export default function ChapterItem({
             getChapterCircleStyle({ isCompleted, isCurrent }),
           )}
         >
-          {isCompleted ? (
-            <Check className="size-6 text-white md:size-5" />
-          ) : isCurrent ? (
-            <span className="text-base font-bold text-white md:text-sm">{chapterNumber}</span>
-          ) : (
-            <span className="text-base font-bold text-neutral-800 md:text-sm">{chapterNumber}</span>
+          {isCompleted && <Check className="size-6 text-white md:size-5" />}
+          {!isCompleted && (
+            <span
+              className={cn(
+                "text-base font-bold text-neutral-800 md:text-sm",
+                isCurrent && "text-white",
+              )}
+            >
+              {chapterNumber}
+            </span>
           )}
         </div>
 

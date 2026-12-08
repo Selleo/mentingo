@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { SUPPORTED_LANGUAGES } from "@repo/shared";
+import { requireDefined, SUPPORTED_LANGUAGES } from "@repo/shared";
 
 import { automationRuns } from "src/storage/schema";
 
@@ -132,11 +132,14 @@ describe("Automation validation and simulation (e2e)", () => {
   it.each(branchScenarios)(
     "selects $template for $event with $sample",
     async ({ event, sample, template }) => {
-      const body = (await catalog()).find(({ definition }) =>
-        definition.workflow.steps.some(
-          (step) => step.type === "trigger" && step.config.eventKind === event,
+      const body = requireDefined(
+        (await catalog()).find(({ definition }) =>
+          definition.workflow.steps.some(
+            (step) => step.type === "trigger" && step.config.eventKind === event,
+          ),
         ),
-      )!.definition;
+        `Missing ${event} workflow template`,
+      ).definition;
       const result = await simulate(body, sample);
       expect(result.issues).toEqual([]);
       expect(result.previews).toHaveLength(1);
@@ -201,7 +204,10 @@ describe("Automation validation and simulation (e2e)", () => {
   it.each(["everyone", "user"] as const)(
     "prevents account action links being sent to %s",
     async (type) => {
-      const body = (await catalog()).find(({ key }) => key === "password_recovery")!.definition;
+      const body = requireDefined(
+        (await catalog()).find(({ key }) => key === "password_recovery"),
+        "Missing password_recovery workflow template",
+      ).definition;
       getFirstEmailStep(body).config.recipients =
         type === "everyone" ? { type } : { type, userId: t.student.id };
       await rejectsReadiness(body, "unsafe_account_action_recipients");
@@ -221,7 +227,7 @@ describe("Automation validation and simulation (e2e)", () => {
   it("rejects missing, draft, and foreign templates and lists only published tenant templates", async () => {
     const custom = await t.createEmailTemplate();
     const body = createWelcomeAutomationDefinition();
-    getFirstEmailStep(body).config.template = { type: "custom", id: custom.id! };
+    getFirstEmailStep(body).config.template = { type: "custom", id: custom.id };
     await rejectsReadiness(body, "unavailable_template");
     await t.requestEmailTemplateApi("post", `/${custom.id}/publish`).expect(201);
     expect((await simulate(body)).issues).toEqual([]);
@@ -256,17 +262,23 @@ describe("Automation validation and simulation (e2e)", () => {
   });
 
   it("rejects branch-only fields outside their guaranteed branch", async () => {
-    const body = (await catalog()).find(({ definition }) =>
-      definition.workflow.steps.some(
-        (step) => step.type === "trigger" && step.config.eventKind === "user_assigned_to_course",
+    const body = requireDefined(
+      (await catalog()).find(({ definition }) =>
+        definition.workflow.steps.some(
+          (step) => step.type === "trigger" && step.config.eventKind === "user_assigned_to_course",
+        ),
       ),
-    )!.definition;
-    const action = body.workflow.steps.find(
-      (step) =>
-        step.type === "send_email" &&
-        step.config.template?.type === "builtin" &&
-        step.config.template.key === "assignment_with_deadline",
-    )!;
+      "Missing user_assigned_to_course workflow template",
+    ).definition;
+    const action = requireDefined(
+      body.workflow.steps.find(
+        (step) =>
+          step.type === "send_email" &&
+          step.config.template?.type === "builtin" &&
+          step.config.template.key === "assignment_with_deadline",
+      ),
+      "Missing assignment_with_deadline email step",
+    );
     action.parentId = body.workflow.rootStepId;
     action.position = 0;
     body.workflow.steps = [body.workflow.steps[0], action];

@@ -159,12 +159,13 @@ export class AutomationEmailDeliveryService {
   ) {
     const requestedLanguage = delivery.language ?? SUPPORTED_LANGUAGES.EN;
 
-    const language = this.emailTemplateValidationService.resolveEmailTemplateLanguage(
-      publication.subject,
-      publication.content,
-      requestedLanguage,
-      publication.baseLanguage,
-    );
+    const { language, subject, document } =
+      this.emailTemplateValidationService.resolveEmailTemplateTranslation(
+        publication.subject,
+        publication.content,
+        requestedLanguage,
+        publication.baseLanguage,
+      );
 
     const mappings = step.config.mappings ?? {};
     const event = findAutomationEventDefinition(run.eventKind);
@@ -182,10 +183,7 @@ export class AutomationEmailDeliveryService {
       fields,
       language,
       publication.baseLanguage,
-      getUsedEmailTemplateVariables(
-        { [language]: publication.subject[language] },
-        { [language]: publication.content[language]! },
-      ),
+      getUsedEmailTemplateVariables({ [language]: subject }, { [language]: document }),
     );
 
     return this.emailTemplateRenderingService.renderEmailTemplatePublication(
