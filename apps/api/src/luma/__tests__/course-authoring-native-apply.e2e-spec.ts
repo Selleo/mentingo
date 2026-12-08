@@ -14,6 +14,7 @@ import { CourseAuthoringApplicationService } from "src/luma/course-authoring-app
 import { CourseAuthoringApplyService } from "src/luma/course-authoring-apply.service";
 import { CourseAuthoringContextService } from "src/luma/course-authoring-context.service";
 import { courseAuthoringExportHash } from "src/luma/course-authoring-export-hash";
+import { CourseAuthoringReceiptService } from "src/luma/course-authoring-receipt.service";
 import { LumaService } from "src/luma/luma.service";
 import { authoringOperationSchema } from "src/luma/schema/course-authoring-operations.schema";
 import * as outboxConstants from "src/outbox/outbox.constants";
@@ -450,6 +451,9 @@ const enabled = Boolean(process.env.AUTHORING_TEST_DATABASE_URL);
         };
         exported.exportHash = courseAuthoringExportHash(exported);
         const downloadAsset = jest.fn().mockResolvedValue({ assetId, revision: 1, bytes });
+        const recordReceipt = jest.fn().mockResolvedValue(undefined);
+        if (shape === "html")
+          recordReceipt.mockRejectedValueOnce(new Error("Synthetic receipt acknowledgement loss"));
         const client = {
           authoring: {
             getExport: jest.fn().mockResolvedValue(exported),
@@ -465,7 +469,7 @@ const enabled = Boolean(process.env.AUTHORING_TEST_DATABASE_URL);
               tasks: [],
             }),
             downloadAsset,
-            recordReceipt: jest.fn().mockResolvedValue(undefined),
+            recordReceipt,
           },
         };
         const stagedBytes = new Map<string, Buffer>();
@@ -488,7 +492,27 @@ const enabled = Boolean(process.env.AUTHORING_TEST_DATABASE_URL);
             actor,
           };
           const service = app.get(CourseAuthoringApplicationService);
-          await service.process(job);
+          const receiptJob = {
+            tenantId: actor.tenantId,
+            courseId,
+            sessionId: exported.sessionId,
+            exportId: exported.exportId,
+            exportHash: exported.exportHash,
+          };
+          const repository = app.get(CourseAuthoringApplicationRepository);
+          if (shape === "html") {
+            await expect(service.process(job)).rejects.toThrow(
+              "Synthetic receipt acknowledgement loss",
+            );
+            expect(await repository.pendingReceipts(actor.tenantId)).toContainEqual({
+              courseId,
+              sessionId: exported.sessionId,
+              exportId: exported.exportId,
+              exportHash: exported.exportHash,
+            });
+          } else {
+            await service.process(job);
+          }
           const [saved] = await db.select().from(lessons).where(eq(lessons.id, lessonId));
           if (!saved) throw new Error("Saved image lesson missing");
           const $ = load(saved.description?.en ?? "");
@@ -526,7 +550,15 @@ const enabled = Boolean(process.env.AUTHORING_TEST_DATABASE_URL);
           expect(
             await db.select().from(resourceEntity).where(eq(resourceEntity.entityId, lessonId)),
           ).toHaveLength(1);
-          await service.process(job);
+          if (shape === "html") {
+            await app.get(CourseAuthoringReceiptService).deliver(receiptJob);
+            expect(recordReceipt).toHaveBeenCalledTimes(2);
+            expect(recordReceipt.mock.calls[0]).toEqual(recordReceipt.mock.calls[1]);
+            const pending = await repository.pendingReceipts(actor.tenantId);
+            expect(pending.some((receipt) => receipt.exportId === exported.exportId)).toBe(false);
+          } else {
+            await service.process(job);
+          }
           expect(downloadAsset).toHaveBeenCalledTimes(1);
           expect(stagedBytes.size).toBe(1);
           expect(
