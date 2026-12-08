@@ -43,6 +43,7 @@ import {
 import {
   alignTranslationItems,
   getTranslationContext,
+  TranslationAlignmentError,
   TranslationStructureError,
   validateTranslationStructure,
 } from "src/ai/utils/translation-output";
@@ -810,26 +811,29 @@ export class AiService {
                 );
               };
 
-              const { translations } = await run();
-
-              try {
-                const alignedTranslations = alignTranslationItems(
-                  translations,
-                  chunk.map(({ itemId }) => itemId),
-                );
-
-                alignedTranslations.forEach((translatedText, index) => {
-                  validateTranslationStructure(chunk[index].data.base, translatedText);
-                });
-
-                return alignedTranslations;
-              } catch (error) {
-                const translationErrorKey =
-                  error instanceof TranslationStructureError
-                    ? "adminCourseView.toast.invalidTranslationStructure"
-                    : "adminCourseView.toast.mismatchContentLength";
-
-                throw new BadRequestException(translationErrorKey);
+              const expectedIds = chunk.map(({ itemId }) => itemId);
+              for (let retryInvalidOutput = true; ; retryInvalidOutput = false) {
+                const { translations } = await run();
+                try {
+                  const alignedTranslations = alignTranslationItems(translations, expectedIds);
+                  alignedTranslations.forEach((translatedText, index) => {
+                    validateTranslationStructure(chunk[index].data.base, translatedText);
+                  });
+                  return alignedTranslations;
+                } catch (error) {
+                  if (
+                    !(error instanceof TranslationStructureError) &&
+                    !(error instanceof TranslationAlignmentError)
+                  ) {
+                    throw error;
+                  }
+                  if (retryInvalidOutput) continue;
+                  const translationErrorKey =
+                    error instanceof TranslationStructureError
+                      ? "adminCourseView.toast.invalidTranslationStructure"
+                      : "adminCourseView.toast.mismatchContentLength";
+                  throw new BadRequestException(translationErrorKey);
+                }
               }
             };
 

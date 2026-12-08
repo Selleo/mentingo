@@ -4,6 +4,7 @@ import request from "supertest";
 
 import { AiRuntimeService } from "src/ai/services/ai-runtime.service";
 import { PromptService } from "src/ai/services/prompt.service";
+import { setJsonbField } from "src/common/helpers/sqlHelpers";
 import { DB } from "src/storage/db/db.providers";
 import { chapters, courses, lessons } from "src/storage/schema";
 
@@ -28,7 +29,7 @@ describe("Course translation after a malformed middle batch", () => {
     await harness?.app.close();
   });
 
-  it("writes nothing on failure and translates only still-missing fields on the next request", async () => {
+  it("retries only the invalid batch, writes nothing when it stays invalid, and preserves a manual edit", async () => {
     const { app, defaultTenantId, runAsTenant } = harness;
     const db = app.get<DatabasePg>(DB);
     const runInTenant = <T>(work: () => Promise<T>) => runAsTenant(defaultTenantId, work);
@@ -92,7 +93,7 @@ describe("Course translation after a malformed middle batch", () => {
         .set("Cookie", cookies);
 
     const batches: string[][] = [];
-    let corruptMiddleBatch = true;
+    let invalidMiddleAttempts = 2;
     jest
       .spyOn(app.get(PromptService), "loadPrompt")
       .mockResolvedValue("Translate from English to Polish.");
@@ -106,8 +107,10 @@ describe("Course translation after a malformed middle batch", () => {
           ),
         ];
         batches.push(items.map(([, , source]) => source));
-        if (corruptMiddleBatch && items[0]?.[1] === "translation-item-5")
+        if (invalidMiddleAttempts > 0 && items[0]?.[1] === "translation-item-5") {
+          invalidMiddleAttempts -= 1;
           return { translations: [] };
+        }
         return {
           translations: items.reverse().map(([, id, source]) => `${id}\n${translated(source)}`),
         };
@@ -117,22 +120,35 @@ describe("Course translation after a malformed middle batch", () => {
     await generate()
       .expect(400)
       .expect(({ body }) => expect(JSON.stringify(body)).toContain("mismatchContentLength"));
-    expect(batches.map((batch) => batch.length).sort()).toEqual([3, 4, 4]);
+    const expectOneMiddleRetry = () => {
+      expect(batches.map((batch) => batch.length).sort()).toEqual([3, 4, 4, 4]);
+      expect(batches.filter((batch) => batch.includes("Source lesson 2"))).toHaveLength(2);
+      expect(batches.filter((batch) => batch.includes("Source course"))).toHaveLength(1);
+      expect(batches.filter((batch) => batch.includes("Source lesson 4"))).toHaveLength(1);
+    };
+    expectOneMiddleRetry();
     expect(await readState()).toEqual(before);
 
     const manual = "Tytuł wpisany przez autora";
     const first = seededLessons[0];
-    await runInTenant(() =>
-      db
-        .update(lessons)
-        .set({ title: { ...first.title, pl: manual } })
-        .where(eq(lessons.id, first.id)),
-    );
-    corruptMiddleBatch = false;
+    const runtime = app.get(AiRuntimeService);
+    const generateTranslations = jest.mocked(runtime.generateTranslations);
+    const generateBatch = generateTranslations.getMockImplementation();
+    if (!generateBatch) throw new Error("Expected the scripted translation provider");
+    generateTranslations.mockImplementationOnce(async (input, config) => {
+      await runInTenant(() =>
+        db
+          .update(lessons)
+          .set({ title: setJsonbField(lessons.title, PL, manual) })
+          .where(eq(lessons.id, first.id)),
+      );
+      return generateBatch(input, config);
+    });
+    invalidMiddleAttempts = 1;
     batches.length = 0;
     await generate().expect(201);
-    expect(batches.map((batch) => batch.length).sort()).toEqual([2, 4, 4]);
-    expect(batches.flat()).not.toContain(first.title.en);
+    expectOneMiddleRetry();
+    expect(batches.flat()).toContain(first.title.en);
     const after = await readState();
     expect(after.course.title).toEqual({ en: course.title, pl: translated(course.title) });
     expect(after.course.description).toEqual({

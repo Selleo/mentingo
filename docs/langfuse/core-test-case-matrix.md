@@ -140,13 +140,13 @@ Each row gives the actual scenario and acceptance rubric from the versioned mani
 
 **Application regression.** `course-translation-middle-batch-retry-v1` exercises the authenticated translation endpoint against PostgreSQL. It complements the two prompt cases above and is excluded from their model-run counts.
 
-| Stage | Expected result |
-| --- | --- |
-| First request | Eleven missing fields form batches of 4, 4 and 3. The controlled model returns no items for the middle batch. The API reports a validation error. Read back the course, chapter and four lessons and compare all source and target fields with their original values. |
-| Between requests | An author supplies one missing Polish lesson title. |
-| Second request | Ten fields remain. The model returns each batch in reverse order. Verify the saved values by entity and field, including the English originals, Polish manual title, HTML structure and literal `{{name}}`. |
+| Stage          | Expected result                                                                                                                                                                                                                                                                          |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First request  | Eleven missing fields form batches of 4, 4 and 3. The middle batch returns no items twice. Core calls the provider stub four times, then returns a validation error. Read back the course, chapter and four lessons and compare all source and target fields with their original values. |
+| Second request | The middle batch returns no items once and succeeds on retry. Both valid batches run once. Once the model receives the missing fields, an author supplies a Polish lesson title.                                                                                                         |
+| Persistence    | The provider returns each successful batch in reverse order. Verify the saved values by entity and field, including the English originals, Polish manual title, HTML structure and literal `{{name}}`.                                                                                   |
 
-Run `pnpm -C apps/api test:e2e --runInBand --runTestsByPath src/courses/__tests__/course-translation-batch.e2e-spec.ts` with the backend CI test environment and isolated PostgreSQL and Redis. This scenario uses synthetic model output. It tests recovery on a second user request. A process restart, an edit during the model call and provider translation quality need separate cases. [Executable scenario](../../apps/api/src/courses/__tests__/course-translation-batch.e2e-spec.ts)
+Run `pnpm -C apps/api test:e2e --runInBand --runTestsByPath src/courses/__tests__/course-translation-batch.e2e-spec.ts` with the backend CI test environment and isolated PostgreSQL and Redis. This scenario uses synthetic model output. Process restart, quiz child-row edits and semantic translation quality require separate evidence. [Executable scenario](../../apps/api/src/courses/__tests__/course-translation-batch.e2e-spec.ts)
 
 ### mentor-config-create
 

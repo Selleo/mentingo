@@ -374,15 +374,20 @@ export class CourseTranslationRepository {
     translatedValue: string,
     db: DatabasePg,
   ) {
-    const translatedField =
-      translation.storageType === COURSE_TRANSLATION_STORAGE_TYPES.TEXT
-        ? translatedValue
-        : setJsonbField(translation.field, language, translatedValue);
+    const isText = translation.storageType === COURSE_TRANSLATION_STORAGE_TYPES.TEXT;
+    const currentValue = isText
+      ? translation.field
+      : this.localizationService.getFieldByLanguage(translation.field, language);
+    const translatedField = isText
+      ? translatedValue
+      : setJsonbField(translation.field, language, translatedValue);
 
     return db
       .update(translation.field.table)
       .set({ [camelCase(translation.field.name)]: translatedField })
-      .where(eq(translation.idColumn, translation.id));
+      .where(
+        and(eq(translation.idColumn, translation.id), sql`coalesce(${currentValue}, '') = ''`),
+      );
   }
 
   upsertChoiceOption(
