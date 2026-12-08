@@ -13,6 +13,7 @@
     "unavailable": "Osoba"
   },
   "aiChatGuidance": {
+    "productAnalytics": "Treść rozmów może być analizowana przez dostawcę platformy, aby lepiej poznać potrzeby użytkowników i rozwijać platformę.",
     "label": "Wskazówki dotyczące czatu AI",
     "message": "Zalecamy sprawdzanie poprawności odpowiedzi i unikanie podawania informacji wrażliwych."
   },

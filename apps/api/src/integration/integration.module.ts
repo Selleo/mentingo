@@ -14,12 +14,14 @@ import { UserModule } from "src/user/user.module";
 
 import { IntegrationApiKeyGuard } from "./guards/integration-api-key.guard";
 import { IntegrationAdminController } from "./integration-admin.controller";
+import { IntegrationAssistantAnalyticsController } from "./integration-assistant-analytics.controller";
 import { IntegrationContentMarketplaceController } from "./integration-content-marketplace.controller";
 import { IntegrationCoursesController } from "./integration-courses.controller";
 import { IntegrationNativeArchiveController } from "./integration-native-archive.controller";
 import { IntegrationController } from "./integration.controller";
 import { IntegrationRepository } from "./integration.repository";
 import { IntegrationService } from "./integration.service";
+import { IntegrationAssistantAnalyticsRepository } from "./repositories/integration-assistant-analytics.repository";
 import { IntegrationCourseRepository } from "./repositories/integration-course.repository";
 import { LearningFactsRepository } from "./repositories/learning-facts.repository";
 import { IntegrationContentMarketplaceConnectionService } from "./services/integration-content-marketplace-connection.service";
@@ -42,6 +44,7 @@ import { IntegrationCourseExportService } from "./services/integration-course-ex
   ],
   controllers: [
     IntegrationController,
+    IntegrationAssistantAnalyticsController,
     IntegrationCoursesController,
     IntegrationNativeArchiveController,
     IntegrationContentMarketplaceController,
@@ -50,6 +53,7 @@ import { IntegrationCourseExportService } from "./services/integration-course-ex
   providers: [
     IntegrationService,
     IntegrationRepository,
+    IntegrationAssistantAnalyticsRepository,
     IntegrationCourseRepository,
     IntegrationCourseCatalogService,
     IntegrationCourseExportService,

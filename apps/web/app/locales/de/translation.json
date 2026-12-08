@@ -13,6 +13,7 @@
     "unavailable": "Person"
   },
   "aiChatGuidance": {
+    "productAnalytics": "Der Plattformanbieter kann Gesprächsinhalte analysieren, um die Bedürfnisse der Nutzer besser zu verstehen und die Plattform weiterzuentwickeln.",
     "label": "Hinweise zum KI-Chat",
     "message": "Wir empfehlen, Antworten auf ihre Richtigkeit zu prüfen und keine sensiblen Informationen einzugeben."
   },

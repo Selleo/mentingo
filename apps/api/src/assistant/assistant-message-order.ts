@@ -3,6 +3,8 @@ import { asc, desc, sql } from "drizzle-orm";
 
 import { assistantMessages } from "src/storage/schema";
 
+export const ASSISTANT_CREATOR_HANDOFF_MESSAGE_LIMIT = 100;
+
 /** Equal timestamps must preserve the causal user-before-assistant order, independent of UUIDs. */
 export function getAssistantMessageOrder(direction: "asc" | "desc") {
   const order = direction === "desc" ? desc : asc;

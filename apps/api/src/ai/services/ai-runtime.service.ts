@@ -502,7 +502,7 @@ export class AiRuntimeService {
       return null;
     }
 
-    return createLumaClient({ apiKey, baseURL });
+    return createLumaClient({ apiKey, baseURL, tenantId: dbAls.getStore()?.tenantId });
   }
 
   private async getLumaCredentials() {

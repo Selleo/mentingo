@@ -13,6 +13,7 @@
     "unavailable": "Personne"
   },
   "aiChatGuidance": {
+    "productAnalytics": "Le fournisseur de la plateforme peut analyser le contenu des conversations pour mieux comprendre les besoins des utilisateurs et améliorer la plateforme.",
     "label": "Conseils pour le chat IA",
     "message": "Nous vous conseillons de vérifier l’exactitude des réponses et d’éviter de saisir des informations sensibles."
   },

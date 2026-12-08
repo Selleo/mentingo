@@ -5,13 +5,25 @@ import { useTranslation } from "react-i18next";
 import { Button } from "~/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
 
-export function AiChatGuidance({ inline = false }: { inline?: boolean }) {
+export function AiChatGuidance({
+  inline = false,
+  productAnalytics = false,
+}: {
+  inline?: boolean;
+  productAnalytics?: boolean;
+}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const message = [
+    t("aiChatGuidance.message"),
+    productAnalytics && t("aiChatGuidance.productAnalytics"),
+  ]
+    .filter(Boolean)
+    .join(" ");
   if (inline)
     return (
       <p className="mx-auto mt-1.5 max-w-xl px-2 text-center text-[11px] leading-4 text-neutral-500 dark:text-neutral-400">
-        {t("aiChatGuidance.message")}
+        {message}
       </p>
     );
   return (
@@ -38,7 +50,7 @@ export function AiChatGuidance({ inline = false }: { inline?: boolean }) {
           sideOffset={6}
           className="z-[90] max-w-[min(17rem,85vw)] rounded-lg px-3 py-2 text-xs leading-relaxed"
         >
-          {t("aiChatGuidance.message")}
+          {message}
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

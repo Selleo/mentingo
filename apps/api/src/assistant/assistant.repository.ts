@@ -21,7 +21,10 @@ import {
   users,
 } from "src/storage/schema";
 
-import { getAssistantMessageOrder } from "./assistant-message-order";
+import {
+  ASSISTANT_CREATOR_HANDOFF_MESSAGE_LIMIT,
+  getAssistantMessageOrder,
+} from "./assistant-message-order";
 
 import type {
   AssistantActorIdentity,
@@ -240,7 +243,7 @@ export class AssistantRepository {
         ),
       )
       .orderBy(...getAssistantMessageOrder("desc"))
-      .limit(100);
+      .limit(ASSISTANT_CREATOR_HANDOFF_MESSAGE_LIMIT);
     if (!rows.length) throw new NotFoundException("common.toast.notFound");
     return {
       brief: rows[0].brief,
@@ -477,6 +480,7 @@ export class AssistantRepository {
               : update.activity,
           sources,
           errorCode: update.errorCode,
+          capabilitySnapshot: update.capabilitySnapshot,
           successfulToolCalls: update.recordTool ? run.successfulToolCalls + 1 : undefined,
           readableToolCalls: update.recordTool?.readable ? run.readableToolCalls + 1 : undefined,
           updatedAt: now,

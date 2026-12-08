@@ -13,6 +13,7 @@
     "unavailable": "Person"
   },
   "aiChatGuidance": {
+    "productAnalytics": "The platform provider may analyze the content of conversations to better understand users’ needs and improve the platform.",
     "label": "AI chat guidance",
     "message": "We advise you to review outputs for accuracy and avoid inputting sensitive information."
   },

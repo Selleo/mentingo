@@ -1926,6 +1926,13 @@
       "when": 1796285227320,
       "tag": "0274_enable_mcp_tool_usage_days_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 275,
+      "version": "7",
+      "when": 1796651085933,
+      "tag": "0275_assistant_capability_snapshot",
+      "breakpoints": true
     }
   ]
 }

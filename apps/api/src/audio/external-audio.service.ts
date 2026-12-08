@@ -330,6 +330,7 @@ export class ExternalAudioService {
     const voiceStartConfig = this.resolveVoiceStartConfig(context.voiceConfig);
 
     const socket = createLumaSocket({
+      tenantId: currentUser.tenantId,
       apiKey,
       baseURL,
       socketData: {

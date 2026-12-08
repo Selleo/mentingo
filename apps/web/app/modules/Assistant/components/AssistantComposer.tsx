@@ -255,7 +255,7 @@ export function AssistantComposer({
       </form>
       <div className="mx-auto mt-4 flex max-w-lg items-center justify-center gap-3 px-2 text-[11px] leading-4 text-neutral-500 dark:text-neutral-400">
         <p className="text-center">{t("assistant.disclosure")}</p>
-        <AiChatGuidance />
+        <AiChatGuidance productAnalytics />
       </div>
     </div>
   );
