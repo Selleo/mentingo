@@ -83,10 +83,7 @@ import type {
 } from "src/ai/utils/ai.schema";
 import type { UUIDType } from "src/common";
 import type { CurrentUserType } from "src/common/types/current-user.type";
-import type {
-  ContextualCourseTranslationType,
-  CourseTranslationType,
-} from "src/courses/types/course.types";
+import type { ContextualCourseTranslationType } from "src/courses/types/course.types";
 
 @Injectable()
 export class AiService {
