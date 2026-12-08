@@ -328,3 +328,19 @@ pnpm -C apps/api test:e2e --runInBand \
 ```
 
 The test uses the real creator runner to generate, revise and apply a workflow. It publishes matching and nonmatching events through Core's outbox. The email adapter captures delivery locally. The report retains the draft turns and apply receipt, along with the observed email result.
+
+### Apply a recovered Course Creator export
+
+Run the native Luma eight-lesson recovery scenario with a synthetic course, one held provider failure, and a disposable worker. Keep the report envelope and leave that disposable Luma database and integration key available for Core's apply phase.
+
+Use a separate loopback Core test database named `authoring_probe_<hex>` and the loopback Luma API for the same fixture.
+
+```sh
+RUN_LIVE_COURSE_RECOVERY_APPLY=1 \
+LIVE_COURSE_RECOVERY_CAPTURE=/tmp/course-recovery.json \
+LIVE_COURSE_RECOVERY_APPLY_REPORT=/tmp/course-recovery-apply.json \
+pnpm -C apps/api test:e2e --runInBand \
+  --runTestsByPath test/evaluations/live-course-recovery-apply.e2e-spec.ts
+```
+
+The test takes the verified frozen export from that recovery run. Core downloads it from Luma through the application worker entry point, replays the apply, and reads all eight saved lessons through the course endpoint. Keep both report files together.
