@@ -84,3 +84,24 @@ export const AVERAGE_QUIZ_SCORE_CASES: Array<{
     expectedAverages: [],
   },
 ];
+
+export const FILTER_OPTION_VIEWERS = {
+  GROUP_MANAGER: "a group manager",
+  ADMIN: "an admin",
+} as const;
+
+export const LEARNER_GROUPS = {
+  MANAGED: "the managed group",
+  UNMANAGED: "the unmanaged group",
+} as const;
+
+export const LEARNING_TIME_FILTER_OPTION_CASES = [
+  {
+    viewer: FILTER_OPTION_VIEWERS.GROUP_MANAGER,
+    expectedGroups: [LEARNER_GROUPS.MANAGED],
+  },
+  {
+    viewer: FILTER_OPTION_VIEWERS.ADMIN,
+    expectedGroups: [LEARNER_GROUPS.MANAGED, LEARNER_GROUPS.UNMANAGED],
+  },
+];
