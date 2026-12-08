@@ -316,3 +316,15 @@ pnpm -C apps/api exec tsx test/evaluations/run-live-creators.ts --config /tmp/cr
 ```
 
 For Automations, set the domain to `automations`. Ask for an event, a matching condition and an email, then request a change to the subject alone. Compare the step and template IDs across turns. Supply `--apply` only for a disposable session intended for persistence. The runner retries the same application ID and checks that both calls return the same receipt. Operations requiring individual verifier, deletion or shared-template approval go through the editor. Outputs stay local and include synthetic content from the session.
+
+### Live generated automation delivery
+
+Use disposable Core Postgres and Redis, with a matching loopback Luma API and worker using the configured creator model. The lab test accepts a local database named `automation_probe_<hex>`.
+
+```sh
+RUN_LIVE_AUTOMATION_DELIVERY=1 LIVE_AUTOMATION_REPORT=/tmp/automation-delivery.json \
+pnpm -C apps/api test:e2e --runInBand \
+  --runTestsByPath test/evaluations/live-automation-delivery.e2e-spec.ts
+```
+
+The test uses the real creator runner to generate, revise and apply a workflow. It publishes matching and nonmatching events through Core's outbox. The email adapter captures delivery locally. The report retains the draft turns and apply receipt, along with the observed email result.
