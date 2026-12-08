@@ -15,6 +15,7 @@ import type { AssetTaskView } from "../courseAuthoring.types";
 export function AuthoringAssetDecision({
   asset,
   omitted,
+  lessonDraftSaved,
   busy,
   onRetry,
   onSkip,
@@ -22,6 +23,7 @@ export function AuthoringAssetDecision({
 }: {
   asset: AssetTaskView;
   omitted: boolean;
+  lessonDraftSaved: boolean;
   busy?: boolean;
   onRetry: () => void;
   onSkip: () => void;
@@ -36,6 +38,7 @@ export function AuthoringAssetDecision({
   const canRetry = asset.action
     ? asset.revision !== null
     : podcast && asset.status === AUTHORING_TASK_STATUS.FAILED && !asset.terminalFailure;
+  const optionalImageFailed = !podcast && canOmit && asset.status === AUTHORING_TASK_STATUS.FAILED;
   let explanationKey = "courseAuthoring.activityRail.assetDecisionFallback";
   if (asset.action) explanationKey = "courseAuthoring.activityRail.retryApprovalExplanation";
   if (podcast) {
@@ -44,6 +47,8 @@ export function AuthoringAssetDecision({
       : "courseAuthoring.review.podcastNotReady";
     if (canOmit) explanationKey = "courseAuthoring.activityRail.podcastFailedTerminal";
   }
+  if (optionalImageFailed && !asset.action)
+    explanationKey = "courseAuthoring.activityRail.optionalImageFailed";
   let statusKey = "courseAuthoring.activityRail.optional";
   if (required) statusKey = "courseAuthoring.activityRail.required";
   if (omitted) statusKey = "courseAuthoring.review.omitted";
@@ -60,7 +65,12 @@ export function AuthoringAssetDecision({
           </span>
         </div>
         {!omitted && (
-          <p className="mt-1 max-w-lg text-xs leading-5 text-neutral-800">{t(explanationKey)}</p>
+          <p className="mt-1 max-w-lg text-xs leading-5 text-neutral-800">
+            {t(explanationKey)}
+            {optionalImageFailed && lessonDraftSaved && (
+              <span> {t("courseAuthoring.activityRail.lessonDraftSaved")}</span>
+            )}
+          </p>
         )}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {omitted ? (
@@ -69,21 +79,23 @@ export function AuthoringAssetDecision({
             </Button>
           ) : (
             <>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="h-8 gap-1.5 px-2.5 text-xs"
-                disabled={busy || !canRetry}
-                onClick={onRetry}
-              >
-                <RotateCcw className="size-3.5" />
-                {t(
-                  podcast
-                    ? "courseAuthoring.activityRail.retryPodcast"
-                    : "courseAuthoring.activityRail.approveRetry",
-                )}
-              </Button>
+              {canRetry && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-8 gap-1.5 px-2.5 text-xs"
+                  disabled={busy}
+                  onClick={onRetry}
+                >
+                  <RotateCcw className="size-3.5" />
+                  {t(
+                    podcast
+                      ? "courseAuthoring.activityRail.retryPodcast"
+                      : "courseAuthoring.activityRail.approveRetry",
+                  )}
+                </Button>
+              )}
               {canOmit && (
                 <Button
                   type="button"
@@ -101,7 +113,12 @@ export function AuthoringAssetDecision({
               )}
             </>
           )}
-          <AuthoringAssetDetails asset={asset.request} diagnostic={asset.question} />
+          <AuthoringAssetDetails
+            asset={asset.request}
+            diagnostic={
+              asset.status === AUTHORING_TASK_STATUS.WAITING_AUTHOR ? asset.question : null
+            }
+          />
         </div>
         {!omitted && required && !podcast && (
           <p className="mt-1 text-xs text-neutral-800">

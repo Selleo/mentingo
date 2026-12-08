@@ -203,9 +203,10 @@ describe("AuthoringActivityRail asset decisions", () => {
           onSkipAsset={vi.fn()}
         />,
       );
-      const retry = screen.getByRole("button", { name: "Retry image" });
+      const retry = screen.queryByRole("button", { name: "Retry image" });
       const skip = screen.queryByRole("button", { name: "Skip image" });
-      if (retryDisabled) expect(retry).toBeDisabled();
+      if (!action || revision === null) expect(retry).not.toBeInTheDocument();
+      else if (retryDisabled) expect(retry).toBeDisabled();
       else expect(retry).toBeEnabled();
       if (skipDisabled) expect(skip).not.toBeInTheDocument();
       else expect(skip).toBeEnabled();
@@ -470,7 +471,7 @@ describe("AuthoringActivityRail asset decisions", () => {
     );
 
     expect(screen.getAllByRole("button", { name: "Omit podcast" })).toHaveLength(1);
-    expect(screen.getByRole("button", { name: "Retry podcast" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Retry podcast" })).not.toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole("button", { name: "Omit podcast" }));
     expect(onSkipAsset).toHaveBeenCalledWith(podcast.request.assetId);
   });
@@ -1178,6 +1179,147 @@ describe("AuthoringActivityRail live work", () => {
 });
 
 describe("AuthoringActivityRail recovery", () => {
+  it.each([
+    { language: "en", outputId: null, skipLabel: "Skip image" },
+    { language: "pl", outputId: "lesson-proposal", skipLabel: "Pomiń obraz" },
+  ])(
+    "separates an optional image failure from the lesson draft ($language)",
+    async ({ language, outputId, skipLabel }) => {
+      await i18next.changeLanguage(language);
+      try {
+        const onSkipAsset = vi.fn();
+        renderWith().render(
+          <AuthoringActivityRail
+            tasks={[
+              {
+                taskId: "task-parent",
+                requestId: "request",
+                kind: "lesson",
+                status: "succeeded",
+                errorCode: null,
+                outputId,
+              },
+            ]}
+            questions={[]}
+            assetTasks={[
+              {
+                ...assetTask,
+                status: "failed",
+                action: null,
+                terminalFailure: true,
+                question: "Raw provider error",
+              },
+            ]}
+            applications={[]}
+            connection="live"
+            onRetry={vi.fn()}
+            onStopRequest={vi.fn()}
+            onAnswer={vi.fn()}
+            onAssetAction={vi.fn()}
+            onSkipAsset={onSkipAsset}
+          />,
+        );
+        const saved = screen.queryByText(
+          i18next.t("courseAuthoring.activityRail.lessonDraftSaved"),
+        );
+        if (outputId) expect(saved).toBeVisible();
+        else expect(saved).not.toBeInTheDocument();
+        expect(
+          screen.getByText(i18next.t("courseAuthoring.activityRail.optionalImageFailed"), {
+            exact: false,
+          }),
+        ).toBeVisible();
+        expect(screen.queryByText("Raw provider error")).not.toBeInTheDocument();
+        expect(
+          screen.queryByRole("button", {
+            name: i18next.t("courseAuthoring.activityRail.approveRetry"),
+          }),
+        ).not.toBeInTheDocument();
+        await userEvent.setup().click(screen.getByRole("button", { name: skipLabel }));
+        expect(onSkipAsset).toHaveBeenCalledWith(assetTask.request.assetId);
+      } finally {
+        await act(async () => {
+          await i18next.changeLanguage("en");
+        });
+      }
+    },
+  );
+
+  it("keeps a skipped optional image out of the failed work count", async () => {
+    renderWith().render(
+      <AuthoringActivityRail
+        compact
+        tasks={[
+          {
+            taskId: "task-parent",
+            requestId: "request",
+            kind: "lesson",
+            status: "succeeded",
+            errorCode: null,
+            outputId: "lesson-proposal",
+          },
+          {
+            taskId: assetTask.taskId,
+            requestId: "request",
+            kind: "asset",
+            status: "failed",
+            errorCode: "provider_unavailable",
+            outputId: null,
+          },
+        ]}
+        questions={[]}
+        assetTasks={[{ ...assetTask, status: "failed", action: null, terminalFailure: true }]}
+        omittedOptionalAssetIds={[assetTask.request.assetId]}
+        applications={[]}
+        connection="live"
+        onRetry={vi.fn()}
+        onStopRequest={vi.fn()}
+        onAnswer={vi.fn()}
+        onAssetAction={vi.fn()}
+        onSkipAsset={vi.fn()}
+      />,
+    );
+
+    const liveWork = screen.getByRole("button", { name: /Live work/ });
+    expect(liveWork).toHaveTextContent("1 of 1 lessons complete");
+    await userEvent.setup().click(liveWork);
+    expect(screen.queryByText("failed")).not.toBeInTheDocument();
+    expect(screen.getByText("Omitted")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Undo skip" })).toBeVisible();
+  });
+
+  it("only describes recovery as active when the task is running", async () => {
+    const user = userEvent.setup();
+    const recoveryTask = {
+      taskId: "plan-recovery",
+      requestId: "recover",
+      kind: "detailed_plan" as const,
+      status: "running" as const,
+      errorCode: null,
+      outputId: null,
+      workProgress: { stage: "recovering" as const },
+    };
+    renderWith().render(
+      <AuthoringActivityRail
+        compact
+        tasks={[recoveryTask, { ...recoveryTask, taskId: "queued-plan", status: "queued" }]}
+        questions={[]}
+        assetTasks={[]}
+        applications={[]}
+        connection="live"
+        onRetry={vi.fn()}
+        onStopRequest={vi.fn()}
+        onAnswer={vi.fn()}
+        onAssetAction={vi.fn()}
+        onSkipAsset={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Live work/ }));
+    expect(screen.getAllByText("Recovering failed parts…")).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: /Retry/ })).not.toBeInTheDocument();
+  });
+
   it.each([true, false])(
     "hides ineffective retries and offers failed-part recovery (compact=%s)",
     async (compact) => {
@@ -1219,6 +1361,7 @@ describe("AuthoringActivityRail recovery", () => {
                 category: "internal",
                 recoveryAction: "service_fix",
                 retryable: false,
+                correlationId: "support-123",
               },
             },
           ]}
@@ -1234,10 +1377,11 @@ describe("AuthoringActivityRail recovery", () => {
         />,
       );
       expect(
-        screen.getByText(
-          "This step can't be finished right now, and trying again won't help. Your finished work is saved. Contact support if this keeps happening.",
-        ),
+        screen.getByText("This step stopped. Contact support if it keeps happening."),
       ).toBeVisible();
+      expect(screen.getByText("Support reference: support-123")).not.toBeVisible();
+      await userEvent.setup().click(screen.getByText("Details"));
+      expect(screen.getByText("Support reference: support-123")).toBeVisible();
       expect(screen.getAllByRole("button", { name: "Retry failed parts" })).toHaveLength(1);
       expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
       await userEvent.setup().click(screen.getByRole("button", { name: "Retry failed parts" }));

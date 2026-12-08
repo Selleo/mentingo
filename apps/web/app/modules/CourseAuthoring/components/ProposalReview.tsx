@@ -286,6 +286,11 @@ export const ProposalCard = ({
     (operation) => operation.operationId !== titleChange?.operationId,
   );
   const decisionStatus = applicationStatus ?? (decision === "applied" ? "applied" : null);
+  const retryApplicationLabel = t(
+    decisionStatus === PROPOSAL_APPLICATION_STATUS.SYNCHRONIZING
+      ? "courseAuthoring.review.retrySaveConfirmation"
+      : "courseAuthoring.review.retryApply",
+  );
   const isPending = decision === "pending" && decisionStatus !== "applied";
   const reviewStatus = decisionStatus ?? decision;
   const statusDotClass = match(reviewStatus)
@@ -491,7 +496,7 @@ export const ProposalCard = ({
             </span>
             {onRetryApply && (
               <ProposalApplicationRetry
-                label={t("courseAuthoring.review.retryApply")}
+                label={retryApplicationLabel}
                 disabled={retryDisabled}
                 onRetry={onRetryApply}
               />
@@ -709,7 +714,7 @@ export const ProposalCard = ({
             </Badge>
             {onRetryApply && (
               <ProposalApplicationRetry
-                label={t("courseAuthoring.review.retryApply")}
+                label={retryApplicationLabel}
                 disabled={retryDisabled}
                 onRetry={onRetryApply}
               />

@@ -308,6 +308,27 @@ const taskKindLabel = (task: AuthoringTask, t: (key: string) => string) =>
 const taskFailureLabel = (task: AuthoringTask, t: (key: string) => string) =>
   t(`courseAuthoring.activityRail.${authoringTaskFailureLabel(task)}`);
 
+const AuthoringTaskFailureDetails = ({ task }: { task: AuthoringTask }) => {
+  const { t } = useTranslation();
+  if (task.status !== AUTHORING_TASK_STATUS.FAILED && !task.failure) return null;
+  const reference = task.failure?.correlationId;
+  return (
+    <div className="space-y-1">
+      <p className="text-xs text-destructive">{taskFailureLabel(task, t)}</p>
+      {reference && (
+        <details className="text-xs text-neutral-600">
+          <summary className="w-fit cursor-pointer">
+            {t("courseAuthoring.activityRail.assetDetails")}
+          </summary>
+          <p className="break-all">
+            {t("courseAuthoring.activityRail.failureReference", { reference })}
+          </p>
+        </details>
+      )}
+    </div>
+  );
+};
+
 /** Maps task state to the activity icon used by the rail. */
 const taskStatusIcon = (status: AuthoringTask["status"]) =>
   match(status)
@@ -688,7 +709,7 @@ const connectionVariant = (connection: AuthoringConnectionState) =>
 /** Renders durable task progress and human action inbox items. */
 export const AuthoringActivityRail = ({
   compact = false,
-  tasks,
+  tasks: rawTasks,
   tools: rawTools = [],
   taskSequences = {},
   taskLabels = {},
@@ -708,6 +729,17 @@ export const AuthoringActivityRail = ({
   omittedOptionalAssetIds = [],
 }: Props) => {
   const { t } = useTranslation();
+  const omittedAssetIds = new Set(omittedOptionalAssetIds);
+  const reviewableAssetsByTask = new Map(assetTasks.map((asset) => [asset.taskId, asset]));
+  const tasks = rawTasks.filter((task) => {
+    const asset = reviewableAssetsByTask.get(task.taskId);
+    return !(
+      task.status === AUTHORING_TASK_STATUS.FAILED &&
+      asset &&
+      canOmitAuthoringAsset(asset) &&
+      omittedAssetIds.has(asset.request.assetId)
+    );
+  });
   const assetDecisions = {
     "courseAuthoring.activityRail.assetDecisions": [] as AssetTaskView[],
     "courseAuthoring.activityRail.podcastDecisions": [] as AssetTaskView[],
@@ -855,9 +887,6 @@ export const AuthoringActivityRail = ({
     let label = taskLabels[task.taskId] ?? task.workProgress?.lessonTitle ?? taskKindLabel(task, t);
     if (task.kind === AUTHORING_TASK_KIND.DETAILED_PLAN && task.workProgress)
       label = taskKindLabel(task, t);
-    if (task.workProgress?.stage === AUTHORING_WORK_PROGRESS_STAGE.RECOVERING) {
-      label = t("courseAuthoring.activityRail.recoveringFailedParts");
-    }
     return label;
   };
   const currentActivity = [
@@ -893,6 +922,9 @@ export const AuthoringActivityRail = ({
       ].some((value) => value === task.status)
     )
       label = label.replace(/(…|\.\.\.)$/, "");
+    const recovering =
+      task.status === AUTHORING_TASK_STATUS.RUNNING &&
+      task.workProgress?.stage === AUTHORING_WORK_PROGRESS_STAGE.RECOVERING;
     const canStop = options.showStop !== false && canStopTask(task);
     const canDiscard = [
       AUTHORING_TASK_STATUS.WAITING_AUTHOR,
@@ -1018,10 +1050,15 @@ export const AuthoringActivityRail = ({
                 })}
               </ol>
             )}
-          {(task.status === AUTHORING_TASK_STATUS.FAILED || task.failure) && (
-            <p className={cn(ROW_DETAIL_CLASS, "text-xs text-destructive")}>
-              {taskFailureLabel(task, t)}
+          {recovering && (
+            <p className={cn(ROW_DETAIL_CLASS, "text-xs text-neutral-600")}>
+              {t("courseAuthoring.activityRail.recoveringFailedParts")}
             </p>
+          )}
+          {(task.status === AUTHORING_TASK_STATUS.FAILED || task.failure) && (
+            <div className={ROW_DETAIL_CLASS}>
+              <AuthoringTaskFailureDetails task={task} />
+            </div>
           )}
         </div>
       );
@@ -1055,9 +1092,14 @@ export const AuthoringActivityRail = ({
         {options.showChapterContext !== false && chapterContext && (
           <p className="mt-2 pl-6 text-xs text-neutral-500">{chapterContext}</p>
         )}
+        {recovering && (
+          <p className="mt-2 text-xs text-neutral-600">
+            {t("courseAuthoring.activityRail.recoveringFailedParts")}
+          </p>
+        )}
         {(task.status === AUTHORING_TASK_STATUS.FAILED || task.failure) && (
-          <div className="mt-2 text-xs text-destructive">
-            <p>{taskFailureLabel(task, t)}</p>
+          <div className="mt-2">
+            <AuthoringTaskFailureDetails task={task} />
           </div>
         )}
         <div className="mt-2 flex justify-end gap-1">
@@ -1382,9 +1424,14 @@ export const AuthoringActivityRail = ({
                   <AuthoringAssetDecision
                     key={asset.taskId}
                     asset={asset}
+                    lessonDraftSaved={lessonTasks.some(
+                      (task) =>
+                        task.taskId === asset.parentTaskId &&
+                        task.status === AUTHORING_TASK_STATUS.SUCCEEDED &&
+                        Boolean(task.outputId),
+                    )}
                     omitted={
-                      canOmitAuthoringAsset(asset) &&
-                      omittedOptionalAssetIds.includes(asset.request.assetId)
+                      canOmitAuthoringAsset(asset) && omittedAssetIds.has(asset.request.assetId)
                     }
                     busy={busy}
                     onRetry={() => {

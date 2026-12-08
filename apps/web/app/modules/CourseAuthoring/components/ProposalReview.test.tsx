@@ -228,13 +228,13 @@ describe("ProposalReview", () => {
       />,
     );
 
-    expect(screen.getByText("Saving previous changes")).toBeVisible();
+    expect(screen.getByText("Waiting for save confirmation")).toBeVisible();
     expect(
       screen.queryByText(
         "The course update is already safe. Wait a moment, then retry this same apply request.",
       ),
     ).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Retry apply" }));
+    await user.click(screen.getByRole("button", { name: "Retry save confirmation" }));
 
     expect(onRetryApply).toHaveBeenCalledOnce();
   });
