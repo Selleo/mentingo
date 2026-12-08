@@ -181,6 +181,7 @@ export async function createE2ETest(optionsOrProviders: E2ETestOptions | Provide
     ["/api/file/videos/tus", "/api/scorm/import/tus", "/api/native-archives/tus"],
     express.raw({ type: "application/offset+octet-stream", limit: DEFAULT_TUS_CHUNK_SIZE }),
   );
+  app.use("/api/live-training/livekit/webhook", express.raw({ type: "*/*", limit: "1mb" }));
 
   app.use((req: express.Request, _res: express.Response, next: express.NextFunction) => {
     if (!req.headers.referer) {
