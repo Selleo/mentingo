@@ -24,6 +24,18 @@ export const getTranslationContext = (
   );
 };
 
+/** Lift only context present with exactly the same value in every item. */
+export function commonTranslationContext(contexts: Record<string, string | undefined>[]) {
+  const [first, ...others] = contexts;
+  if (!first || !others.length) return {};
+
+  return Object.fromEntries(
+    Object.entries(first).filter(
+      ([key, value]) => value && others.every((context) => context[key] === value),
+    ),
+  );
+}
+
 export const validateTranslationStructure = (sourceText: string, translatedText: string) => {
   const sourceTags = sourceText.match(HTML_TAG_PATTERN) ?? [];
   const translatedTags = translatedText.match(HTML_TAG_PATTERN) ?? [];
