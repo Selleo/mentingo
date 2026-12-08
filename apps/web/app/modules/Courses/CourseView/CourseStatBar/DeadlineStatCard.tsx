@@ -18,8 +18,8 @@ export default function DeadlineStatCard({
   isAdminExperience,
   onOpen,
 }: DeadlineStatCardProps) {
-  const { t } = useTranslation();
-  const formattedDueDate = dueDate ? new Date(dueDate).toLocaleDateString() : null;
+  const { t, i18n } = useTranslation();
+  const formattedDueDate = dueDate ? new Date(dueDate).toLocaleDateString(i18n.language) : null;
   const statusLabel = hasDeadline
     ? t("modernCourseView.common.enabled")
     : t("modernCourseView.common.disabled");

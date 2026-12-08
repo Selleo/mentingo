@@ -32,6 +32,10 @@ import type { FieldSize } from "~/components/ui/input";
 
 export const courseLanguages = languageOptions;
 
+// Beside the small select the icon buttons look like the field: same height, corners and border.
+const smallIconButtonClassName =
+  "size-mds-button-height-small rounded-mds-field-sm border-mds-border-strong text-mds-text-muted hover:border-mds-text-body hover:text-mds-text";
+
 type LanguageSelectorProps = {
   courseLanguage: SupportedLanguages;
   course?: {
@@ -242,7 +246,10 @@ export const CourseLanguageSelector = ({
           size="icon"
           type="button"
           variant="outline"
-          className="shrink-0 rounded-lg bg-white p-1 text-primary-700 hover:bg-white hover:text-primary-700 hover:opacity-100"
+          className={cn(
+            "shrink-0 rounded-lg bg-white p-1 text-primary-700 hover:bg-white hover:text-primary-700 hover:opacity-100",
+            size === "sm" && smallIconButtonClassName,
+          )}
           onClick={() => {
             setLanguageToDelete(courseLanguage);
             setIsDeleteDialogOpen(true);

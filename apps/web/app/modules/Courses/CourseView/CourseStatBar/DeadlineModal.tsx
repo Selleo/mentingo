@@ -35,6 +35,13 @@ type DeadlineDatePickerProps = {
   placeholder: string;
 };
 
+/** Formats a `yyyy-MM-dd` deadline like the other course deadlines (e.g. 6.12.2026 in Polish). */
+const formatDeadlineLabel = (deadline: string, language: string) => {
+  const parsedDate = parseISO(deadline);
+
+  return isValid(parsedDate) ? parsedDate.toLocaleDateString(language) : deadline;
+};
+
 function DeadlineDatePicker({ deadline, onChange, placeholder }: DeadlineDatePickerProps) {
   const [open, setOpen] = useState(false);
   const { i18n } = useTranslation();
@@ -93,7 +100,7 @@ export default function DeadlineModal({
   onSave,
   onToggleDeadline,
 }: DeadlineModalProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   return (
     <Dialog open onOpenChange={(open) => !open && !isSaving && onClose()}>
@@ -151,7 +158,9 @@ export default function DeadlineModal({
                 <div className="flex-1">
                   <p className="font-semibold text-neutral-950">{group.name}</p>
                   <p className="text-sm text-neutral-800">
-                    {t("modernCourseView.deadline.current", { deadline: group.deadline })}
+                    {t("modernCourseView.deadline.current", {
+                      deadline: formatDeadlineLabel(group.deadline, i18n.language),
+                    })}
                   </p>
                 </div>
                 <div className="w-full sm:w-40">

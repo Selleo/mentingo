@@ -166,15 +166,12 @@ export function CourseStatBar({ language, layout = "row" }: CourseHeroProps) {
     setShowAuthorModal(false);
   };
 
-  const updatedMonthLabel = useMemo(
-    () =>
-      course.updatedAt
-        ? new Intl.DateTimeFormat(i18n.language, { month: "long", year: "numeric" }).format(
-            new Date(course.updatedAt),
-          )
-        : null,
-    [course.updatedAt, i18n.language],
-  );
+  // Same date format as the deadline in the details and settings cards.
+  const updatedDateLabel = course.updatedAt
+    ? new Date(course.updatedAt).toLocaleDateString(i18n.language)
+    : null;
+  // Learners do not see how many people take part in the course.
+  const showParticipants = isAdminExperience && course.enrolledParticipantCount !== undefined;
 
   const courseLanguagesLabel = useMemo(() => {
     const otherLocales = (course.availableLocales ?? []).filter(
@@ -248,7 +245,7 @@ export function CourseStatBar({ language, layout = "row" }: CourseHeroProps) {
             value={courseLanguagesLabel}
           />
 
-          {course.enrolledParticipantCount !== undefined && (
+          {showParticipants && (
             <CourseDetailsRow
               Icon={Users}
               label={t("modernCourseView.stats.participants")}
@@ -256,11 +253,11 @@ export function CourseStatBar({ language, layout = "row" }: CourseHeroProps) {
             />
           )}
 
-          {updatedMonthLabel && (
+          {updatedDateLabel && (
             <CourseDetailsRow
               Icon={RefreshCw}
               label={t("modernCourseView.stats.updated")}
-              value={updatedMonthLabel}
+              value={updatedDateLabel}
             />
           )}
         </div>

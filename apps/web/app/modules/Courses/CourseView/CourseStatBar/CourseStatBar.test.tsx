@@ -303,7 +303,21 @@ describe("CourseStatBar", () => {
     expect(screen.getByText("Participants")).toBeInTheDocument();
     expect(screen.getByText("28")).toBeInTheDocument();
     expect(screen.getByText("Updated")).toBeInTheDocument();
-    expect(screen.getByText("September 2026")).toBeInTheDocument();
+    expect(
+      screen.getByText(new Date("2026-09-15T10:00:00.000Z").toLocaleDateString("en")),
+    ).toBeInTheDocument();
+  });
+
+  it("hides the participant count from learners but keeps the last update", () => {
+    mocks.courseAccessState.isAdminExperience = false;
+    mocks.courseAccessState.enrolledParticipantCount = 28;
+    mocks.courseAccessState.updatedAt = "2026-09-15T10:00:00.000Z";
+
+    renderWith().render(<CourseStatBar language="en" />);
+
+    expect(screen.queryByText("Participants")).not.toBeInTheDocument();
+    expect(screen.queryByText("28")).not.toBeInTheDocument();
+    expect(screen.getByText("Updated")).toBeInTheDocument();
   });
 
   it("lists every language the course is available in, starting with its base language", () => {
