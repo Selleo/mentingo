@@ -12,6 +12,7 @@ import { eq } from "drizzle-orm";
 import request from "supertest";
 
 import { LessonCompletedEvent, QuizCompletedEvent } from "src/events";
+import { GamificationQueueService } from "src/gamification/gamification-queue.service";
 import { GamificationService } from "src/gamification/gamification.service";
 import { PREDEFINED_ACHIEVEMENTS } from "src/gamification/predefined-achievements";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
@@ -147,7 +148,14 @@ describe("Achievement admin (e2e)", () => {
       .expect(status);
 
   beforeAll(async () => {
-    const testContext = await createE2ETest();
+    const testContext = await createE2ETest({
+      customProviders: [
+        {
+          provide: GamificationQueueService,
+          useValue: { enqueueEvaluateUser: jest.fn(), enqueueRecalculateTenant: jest.fn() },
+        },
+      ],
+    });
 
     app = testContext.app;
     db = app.get(DB);

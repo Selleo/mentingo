@@ -16,12 +16,16 @@ const state = vi.hoisted(() => ({
     title: string;
     courseChapterCount: number;
     completedChapterCount: number;
+    isCompleted: boolean;
+    progressPercentage: number;
   }[],
   continueLearningCourses: [] as {
     id: string;
     title: string;
     courseChapterCount: number;
     completedChapterCount: number;
+    isCompleted: boolean;
+    progressPercentage: number;
   }[],
 }));
 
@@ -166,8 +170,22 @@ describe("ModernCoursesView catalog placement", () => {
 
   it("lists the user's finished courses in a Completed row at the bottom", () => {
     state.studentCourses = [
-      { id: "done", title: "Done", courseChapterCount: 3, completedChapterCount: 3 },
-      { id: "half", title: "Half", courseChapterCount: 4, completedChapterCount: 2 },
+      {
+        id: "done",
+        title: "Done",
+        courseChapterCount: 3,
+        completedChapterCount: 3,
+        isCompleted: true,
+        progressPercentage: 100,
+      },
+      {
+        id: "half",
+        title: "Half",
+        courseChapterCount: 4,
+        completedChapterCount: 2,
+        isCompleted: false,
+        progressPercentage: 50,
+      },
     ];
 
     render(<ModernCoursesView />);
@@ -184,7 +202,37 @@ describe("ModernCoursesView catalog placement", () => {
 
   it("moves finished courses out of Continue learning", () => {
     state.studentCourses = [
-      { id: "done", title: "Done", courseChapterCount: 3, completedChapterCount: 3 },
+      {
+        id: "done",
+        title: "Done",
+        courseChapterCount: 3,
+        completedChapterCount: 3,
+        isCompleted: true,
+        progressPercentage: 100,
+      },
+    ];
+    state.continueLearningCourses = state.studentCourses;
+
+    render(<ModernCoursesView />);
+
+    expect(
+      screen.queryByRole("region", { name: "studentCoursesView.modernView.continueLearning" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "studentCoursesView.modernView.completedCourses" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps a completed course in the Completed row after a chapter is added to it", () => {
+    state.studentCourses = [
+      {
+        id: "extended",
+        title: "Extended",
+        courseChapterCount: 4,
+        completedChapterCount: 3,
+        isCompleted: true,
+        progressPercentage: 100,
+      },
     ];
     state.continueLearningCourses = state.studentCourses;
 
@@ -200,7 +248,14 @@ describe("ModernCoursesView catalog placement", () => {
 
   it("hides the Completed row when nothing is finished", () => {
     state.studentCourses = [
-      { id: "half", title: "Half", courseChapterCount: 4, completedChapterCount: 2 },
+      {
+        id: "half",
+        title: "Half",
+        courseChapterCount: 4,
+        completedChapterCount: 2,
+        isCompleted: false,
+        progressPercentage: 50,
+      },
     ];
 
     render(<ModernCoursesView />);

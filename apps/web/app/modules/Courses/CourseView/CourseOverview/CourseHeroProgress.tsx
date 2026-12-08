@@ -3,29 +3,29 @@ import { useTranslation } from "react-i18next";
 import { cn } from "~/lib/utils";
 
 import { COURSE_OVERVIEW_HANDLES } from "../../../../../e2e/data/courses/handles";
-import { getProgressPercentage } from "../courseLessonProgress";
 
 const RING_RADIUS = 26;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 type CourseHeroProgressProps = {
-  completedLessonCount: number;
-  lessonCount: number;
+  completedChapterCount: number;
+  courseChapterCount: number;
+  progressPercentage: number;
   className?: string;
 };
 
-/** Learner's lesson progress shown over the course cover in the hero. */
+/** Learner's chapter progress shown over the course cover in the hero. */
 export default function CourseHeroProgress({
-  completedLessonCount,
-  lessonCount,
+  completedChapterCount,
+  courseChapterCount,
+  progressPercentage,
   className,
 }: CourseHeroProgressProps) {
   const { t } = useTranslation();
-  const progressPercentage = getProgressPercentage(completedLessonCount, lessonCount);
-  const progressLabel = t("modernCourseView.overview.lessonsProgress", {
-    completed: completedLessonCount,
-    count: lessonCount,
-    total: lessonCount,
+  const progressLabel = t("modernCourseView.overview.chaptersProgress", {
+    completed: completedChapterCount,
+    count: courseChapterCount,
+    total: courseChapterCount,
   });
 
   return (

@@ -47,7 +47,7 @@ Quiz names in the average-score chart and quiz-results table follow the manager'
 - Learner progress is routed at `/progress` and implemented in `apps/web/app/modules/Statistics/Client`.
 - Admin analytics is routed at `/admin/analytics` and implemented in `apps/web/app/modules/Statistics/Admin`.
 - Course-level reporting in the course overview reuses `apps/web/app/modules/Courses/CourseView/CourseAdminStatistics` rather than maintaining a separate simplified statistics panel.
-- Learner and admin aggregate endpoints live in `apps/api/src/statistics`; course-level statistics endpoints are in `apps/api/src/courses/course.controller.ts`.
+- Learner and admin aggregate endpoints live in `apps/api/src/statistics`; course-level statistics endpoints are in `apps/api/src/courses/statistics/course-statistics.controller.ts`.
 - `STATISTICS_READ` gates admin analytics, and `COURSE_STATISTICS` gates course-level reporting.
 - Course-level quiz statistics pass the selected interface language to the API, which resolves localized lesson titles through the shared localization rules.
 - Statistics draw from course progress, lesson progress, quiz attempts, AI mentor progress, learning-time records, and activity streak data.

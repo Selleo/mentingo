@@ -17,6 +17,7 @@ import { createLessonFactory } from "../factory/lesson.factory";
 import { createSettingsFactory } from "../factory/settings.factory";
 import { createUserFactory } from "../factory/user.factory";
 
+import { assignSystemRoleToUserInTests } from "./permission-role-helpers";
 import { cookieFor } from "./test-helpers";
 
 import type { truncateTables } from "./test-helpers";
@@ -93,6 +94,26 @@ export const createCourseEnrollmentHelpers = ({
     const user = await arrangeUser(roleSlug);
 
     return { user, cookies: await cookieFor(user, app) };
+  };
+
+  /** Group managers need user settings to sign in, which the enrollment helper does not seed. */
+  const arrangeSignedInGroupManager = async (): Promise<SignedInUser> => {
+    const manager = await runInTenant(async () => {
+      const user = await createUserFactory(db)
+        .withCredentials({ password: ENROLLMENT_TEST_PASSWORD })
+        .withUserSettings(db)
+        .create();
+      await assignSystemRoleToUserInTests(
+        db,
+        user.id,
+        user.tenantId,
+        SYSTEM_ROLE_SLUGS.GROUP_MANAGER,
+      );
+
+      return user;
+    });
+
+    return { user: manager, cookies: await cookieFor(manager, app) };
   };
 
   const arrangeGroupWithMembers = (memberIds: UUIDType[]) =>
@@ -205,6 +226,7 @@ export const createCourseEnrollmentHelpers = ({
     arrangeGlobalSettings,
     arrangeUser,
     arrangeSignedInUser,
+    arrangeSignedInGroupManager,
     arrangeGroupWithMembers,
     arrangeCourseWithContent,
     findStudentEnrollment,

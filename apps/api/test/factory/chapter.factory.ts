@@ -70,7 +70,7 @@ export const createChapterFactory = (db: DatabasePg) => {
       authorId: "", // Will be auto-created if empty
       isFreemium: false,
       displayOrder: faker.number.int({ min: 1, max: 100 }),
-      lessonCount: faker.number.int({ min: 0, max: 20 }),
+      lessonCount: faker.number.int({ min: 1, max: 20 }),
       durationEstimates: {},
     };
   });

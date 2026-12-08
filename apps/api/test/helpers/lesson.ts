@@ -7,14 +7,16 @@ import {
   SUPPORTED_LANGUAGES,
   SYSTEM_ROLE_SLUGS,
 } from "@repo/shared";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import request from "supertest";
 
 import { setJsonbField } from "src/common/helpers/sqlHelpers";
 import { FILE_DELIVERY_TYPE } from "src/file/types/file-delivery.type";
 import {
   assessmentAttempts,
+  chapters,
   courseStudentMode,
+  lessons,
   settings,
   studentCourses,
   studentLessonProgress,
@@ -38,7 +40,7 @@ import { cookieFor } from "./test-helpers";
 import type { SignedInUser } from "./course-enrollment";
 import type { truncateTables } from "./test-helpers";
 import type { INestApplication } from "@nestjs/common";
-import type { AssessmentFeedbackMode } from "@repo/shared";
+import type { AssessmentFeedbackMode, SupportedLanguages } from "@repo/shared";
 import type { DatabasePg, UUIDType } from "src/common";
 import type { CourseTest } from "test/factory/course.factory";
 import type { LessonTest } from "test/factory/lesson.factory";
@@ -92,7 +94,10 @@ export const createFileServiceMock = () => ({
   isBunnyConfigured: jest.fn(),
   getResourcesForEntity: jest.fn(),
   getFileDeliveryWithPreview: jest.fn(),
+  uploadFile: jest.fn(),
 });
+
+export const UPLOADED_FILE_KEY = "lessons/uploaded-file.png";
 
 export const resetFileServiceMock = (fileServiceMock: ReturnType<typeof createFileServiceMock>) => {
   Object.values(fileServiceMock).forEach((mock) => mock.mockReset());
@@ -105,9 +110,14 @@ export const resetFileServiceMock = (fileServiceMock: ReturnType<typeof createFi
     contentType: "video/mp4",
     contentLength: PUBLIC_VIDEO_CONTENT.length,
   }));
+  fileServiceMock.uploadFile.mockResolvedValue({
+    fileKey: UPLOADED_FILE_KEY,
+    fileUrl: `http://example.com/${UPLOADED_FILE_KEY}`,
+    contentType: "image/png",
+  });
 };
 
-export const createCacheManagerMock = () => ({ get: jest.fn(), set: jest.fn() });
+export const createCacheManagerMock = () => ({ get: jest.fn(), set: jest.fn(), del: jest.fn() });
 
 export const resetCacheManagerMock = (
   cacheManagerMock: ReturnType<typeof createCacheManagerMock>,
@@ -115,6 +125,7 @@ export const resetCacheManagerMock = (
   Object.values(cacheManagerMock).forEach((mock) => mock.mockReset());
   cacheManagerMock.get.mockResolvedValue("");
   cacheManagerMock.set.mockResolvedValue("");
+  cacheManagerMock.del.mockResolvedValue(undefined);
 };
 
 /** The answers that pick the correct option of every seeded choice question. */
@@ -176,6 +187,62 @@ export const createLessonHelpers = ({
 
   const arrangeLesson = (chapterId: UUIDType, overrides: Partial<LessonTest> = {}) =>
     runInTenant(() => createLessonFactory(db).create({ chapterId, ...overrides }));
+
+  /** Seeds a course owned by the author with one chapter, for authoring requests sent as them. */
+  const arrangeAuthoredChapter = async (
+    author: SignedInUser,
+    {
+      lessonCount = 0,
+      availableLocales = [SUPPORTED_LANGUAGES.EN],
+    }: { lessonCount?: number; availableLocales?: SupportedLanguages[] } = {},
+  ) => {
+    const course = await arrangeCourse({ authorId: author.user.id, availableLocales });
+    const chapter = await arrangeChapter(course.id, { authorId: author.user.id, lessonCount });
+
+    return { courseId: course.id, chapterId: chapter.id };
+  };
+
+  const arrangeAuthorChapter = async (lessonCount = 0) => {
+    const author = await enrollmentHelpers.arrangeSignedInUser(SYSTEM_ROLE_SLUGS.CONTENT_CREATOR);
+
+    return { author, ...(await arrangeAuthoredChapter(author, { lessonCount })) };
+  };
+
+  /** Seeds `count` content lessons in display order 1..count. */
+  const arrangeChapterLessons = async (chapterId: UUIDType, count: number) => {
+    const chapterLessons = [];
+
+    for (let displayOrder = 1; displayOrder <= count; displayOrder++) {
+      chapterLessons.push(await arrangeLesson(chapterId, { displayOrder }));
+    }
+
+    return chapterLessons;
+  };
+
+  const findChapterLessons = (chapterId: UUIDType) =>
+    runInTenant(() =>
+      db
+        .select({
+          id: lessons.id,
+          type: lessons.type,
+          title: lessons.title,
+          description: lessons.description,
+          displayOrder: lessons.displayOrder,
+        })
+        .from(lessons)
+        .where(eq(lessons.chapterId, chapterId))
+        .orderBy(asc(lessons.displayOrder)),
+    );
+
+  const findChapterLessonCount = (chapterId: UUIDType) =>
+    runInTenant(async () => {
+      const [chapter] = await db
+        .select({ lessonCount: chapters.lessonCount })
+        .from(chapters)
+        .where(eq(chapters.id, chapterId));
+
+      return chapter.lessonCount;
+    });
 
   /** Seeds a chapter with one quiz lesson (pass mark 70%) holding a single-choice question. */
   const arrangeQuizLesson = ({
@@ -326,6 +393,11 @@ export const createLessonHelpers = ({
     arrangeCourse,
     arrangeChapter,
     arrangeLesson,
+    arrangeAuthoredChapter,
+    arrangeAuthorChapter,
+    arrangeChapterLessons,
+    findChapterLessons,
+    findChapterLessonCount,
     arrangeQuizLesson,
     arrangeQuizCourse,
     submitQuizAnswers,

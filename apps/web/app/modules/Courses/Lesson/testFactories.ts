@@ -24,6 +24,8 @@ export const makeLesson = (overrides: Partial<Lesson> = {}): Lesson => ({
 export const makeCourse = (overrides: Partial<Course> = {}): Course => ({
   id: "course-1",
   title: "Course",
+  isCompleted: false,
+  progressPercentage: 0,
   slug: "course",
   description: "",
   category: "General",

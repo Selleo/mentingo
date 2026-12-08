@@ -87,6 +87,7 @@ export class CourseLearnerDashboardService {
         thumbnailUrl: await this.signThumbnail(course.thumbnailS3Key),
         completedChapterCount: course.completedChapterCount,
         courseChapterCount: course.courseChapterCount,
+        progressPercentage: course.progressPercentage,
         lesson: nextLessonByCourse.get(course.courseId) ?? null,
       })),
     );

@@ -196,51 +196,72 @@ it("consumes attachment focus on the first handoff and preserves the other route
   }
 });
 
-it("reopens the minimized conversation for a new question and preserves the drafted reply", async () => {
-  function IncomingQuestion() {
-    const [snapshot, setSnapshot] = useState<LiveCreatorSnapshot>({
-      ...initial,
-      status: "generating",
-      turns: [{ id: "sent", role: "user", text: "Use a group condition" }],
+it.each([
+  { kind: "question", text: "Which supported condition should I use?" },
+  { kind: "message", text: "Your workflow draft is ready." },
+] as const)(
+  "reopens the minimized conversation for a new $kind and preserves typed text",
+  async ({ kind, text }) => {
+    function IncomingReply() {
+      const [snapshot, setSnapshot] = useState<LiveCreatorSnapshot>({
+        ...initial,
+        status: "generating",
+        turns: [{ id: "sent", role: "user", text: "Use a group condition" }],
+      });
+      return (
+        <MemoryRouter>
+          <button
+            onClick={() =>
+              setSnapshot({
+                ...snapshot,
+                status: "idle",
+                turns: [
+                  ...snapshot.turns,
+                  {
+                    id: "reply",
+                    role: "assistant",
+                    kind,
+                    text,
+                  },
+                ],
+              })
+            }
+          >
+            Receive reply
+          </button>
+          <LiveCreatorContext.Provider
+            value={{ snapshot, edit: vi.fn(), editing: false, editFailed: false }}
+          >
+            <CreatorControls />
+          </LiveCreatorContext.Provider>
+        </MemoryRouter>
+      );
+    }
+    renderWith({ withQuery: true }).render(<IncomingReply />);
+    fireEvent.change(await screen.findByTestId("live-creator-dock-prompt"), {
+      target: { value: "Keep my answer" },
     });
-    return (
-      <MemoryRouter>
-        <button
-          onClick={() =>
-            setSnapshot({
-              ...snapshot,
-              status: "idle",
-              turns: [
-                ...snapshot.turns,
-                {
-                  id: "asked",
-                  role: "assistant",
-                  kind: "question",
-                  text: "Which supported condition should I use?",
-                },
-              ],
-            })
-          }
-        >
-          Receive reply
-        </button>
-        <LiveCreatorContext.Provider
-          value={{ snapshot, edit: vi.fn(), editing: false, editFailed: false }}
-        >
-          <CreatorControls />
-        </LiveCreatorContext.Provider>
-      </MemoryRouter>
-    );
-  }
-  renderWith({ withQuery: true }).render(<IncomingQuestion />);
-  fireEvent.change(await screen.findByTestId("live-creator-dock-prompt"), {
-    target: { value: "Keep my answer" },
-  });
-  fireEvent.click(screen.getByText("Receive reply"));
-  expect(await screen.findByText("Which supported condition should I use?")).toBeVisible();
-  expect(screen.getByTestId("live-creator-prompt")).toHaveValue("Keep my answer");
-  expect(screen.queryByTestId("live-creator-dock")).toBeNull();
+    fireEvent.click(screen.getByText("Receive reply"));
+    expect(await screen.findByText(text)).toBeVisible();
+    expect(screen.getByTestId("live-creator-prompt")).toHaveValue("Keep my answer");
+    expect(screen.queryByTestId("live-creator-dock")).toBeNull();
+  },
+);
+it("keeps an existing answer minimized when the author types in the dock", async () => {
+  renderWith({ withQuery: true }).render(
+    <Harness
+      start={{
+        ...initial,
+        turns: [{ id: "previous", role: "assistant", text: "The draft is ready." }],
+      }}
+    />,
+  );
+  const composer = await screen.findByTestId("live-creator-dock-prompt");
+  fireEvent.change(composer, { target: { value: "One more change" } });
+  expect(composer).toHaveValue("One more change");
+  expect(screen.queryByTestId("live-creator-conversation")).toBeNull();
 });
+
 it("opens a pending question on resume", async () => {
   renderWith({ withQuery: true }).render(
     <Harness

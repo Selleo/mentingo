@@ -38,7 +38,6 @@ import {
   COURSE_LANGUAGE_DIALOG_HANDLES,
   COURSE_OVERVIEW_HANDLES,
 } from "../../../../../e2e/data/courses/handles";
-import { getCourseLessonProgress } from "../courseLessonProgress";
 
 import CourseCategoryEditor from "./CourseCategoryEditor";
 import CourseHeroCover from "./CourseHeroCover";
@@ -97,7 +96,6 @@ export default function CourseOverview({
   const { getSessionForFile, uploadVideo, isUploading: isUploadingTrailer } = useTusVideoUpload();
 
   const showHeroProgress = isEffectiveStudentExperience && !isAdminExperience;
-  const { completedLessonCount, lessonCount } = getCourseLessonProgress(course);
 
   const savedImagePosition = course.thumbnailPositionY ?? 50;
   const heroImageUrl = course.thumbnailUrl;
@@ -391,8 +389,9 @@ export default function CourseOverview({
 
         {showHeroProgress && (
           <CourseHeroProgress
-            completedLessonCount={completedLessonCount}
-            lessonCount={lessonCount}
+            completedChapterCount={course.completedChapterCount ?? 0}
+            courseChapterCount={course.courseChapterCount}
+            progressPercentage={course.progressPercentage}
             className="mt-mds-16 md:absolute md:-left-mds-24 md:bottom-mds-24 md:mt-0"
           />
         )}

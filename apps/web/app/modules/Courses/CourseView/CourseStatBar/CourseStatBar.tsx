@@ -11,11 +11,11 @@ import { useCourseOwnershipCandidates } from "~/api/queries/admin/useCourseOwner
 import { useContentCreatorCourses } from "~/api/queries/useContentCreatorCourses";
 import { hasPermission } from "~/common/permissions/permission.utils";
 import { cn } from "~/lib/utils";
+import { isCourseAttemptCompleted } from "~/modules/Courses/utils/courseCompletion";
 import { sumRemainingChapterDisplayDurations } from "~/modules/Courses/utils/formatDuration";
 
 import { useCourseAccessProvider } from "../../context/CourseAccessProvider";
 import CourseCertificate from "../CourseCertificate";
-import { getCourseLessonProgress } from "../courseLessonProgress";
 import { CHAPTER_PROGRESS_STATUSES } from "../lessonTypes";
 
 import AuthorModal from "./AuthorModal";
@@ -195,8 +195,6 @@ export function CourseStatBar({ language, layout = "row" }: CourseHeroProps) {
     [course.chapters],
   );
 
-  const lessonProgress = getCourseLessonProgress(course);
-
   return (
     <div
       className={cn(
@@ -208,8 +206,10 @@ export function CourseStatBar({ language, layout = "row" }: CourseHeroProps) {
     >
       {showProgressCard && (
         <ProgressStatCard
-          completedLessonCount={lessonProgress.completedLessonCount}
-          lessonCount={lessonProgress.lessonCount}
+          completedChapterCount={course.completedChapterCount ?? 0}
+          courseChapterCount={course.courseChapterCount}
+          progressPercentage={course.progressPercentage}
+          isAttemptCompleted={isCourseAttemptCompleted(course)}
           isDraftCourse={course.status === COURSE_STATUSES.DRAFT}
           isAdminExperience={isAdminExperience}
           onEnterLearningMode={enterLearningMode}

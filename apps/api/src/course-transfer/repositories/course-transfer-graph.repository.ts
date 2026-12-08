@@ -70,6 +70,7 @@ import {
   resources,
   scormPackages,
   scormScos,
+  studentLessonProgress,
   tenants,
   users,
 } from "src/storage/schema";
@@ -283,6 +284,37 @@ export class CourseTransferGraphRepository {
           inArray(scormPackages.entityId, lessonIds),
         ),
       );
+  }
+
+  /** The chapter each lesson of the course is in now. */
+  async findLessonChapterIdsOfCourse(courseId: UUIDType) {
+    const courseLessons = await this.db
+      .select({ lessonId: lessons.id, chapterId: lessons.chapterId })
+      .from(lessons)
+      .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
+      .where(eq(chapters.courseId, courseId));
+
+    return new Map(courseLessons.map(({ lessonId, chapterId }) => [lessonId, chapterId]));
+  }
+
+  /** Keeps learners' progress of a lesson counted in the chapter the lesson moved to. */
+  async moveLessonProgressToChapter(lessonId: UUIDType, chapterId: UUIDType) {
+    await this.db
+      .update(studentLessonProgress)
+      .set({ chapterId })
+      .where(eq(studentLessonProgress.lessonId, lessonId));
+  }
+
+  /** Chapters that still hold any of the given lessons. */
+  async findChapterIdsOfLessons(lessonIds: UUIDType[]) {
+    if (!lessonIds.length) return [];
+
+    const lessonChapters = await this.db
+      .selectDistinct({ chapterId: lessons.chapterId })
+      .from(lessons)
+      .where(inArray(lessons.id, lessonIds));
+
+    return lessonChapters.map(({ chapterId }) => chapterId);
   }
 
   async deleteMappedEntities(

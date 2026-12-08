@@ -6,16 +6,28 @@ import { renderWith } from "~/utils/testUtils";
 import CourseHeroProgress from "./CourseHeroProgress";
 
 describe("CourseHeroProgress", () => {
-  it("shows the share of completed lessons", () => {
-    renderWith().render(<CourseHeroProgress completedLessonCount={13} lessonCount={30} />);
+  it("shows the backend progress with the chapter count", () => {
+    renderWith().render(
+      <CourseHeroProgress
+        completedChapterCount={3}
+        courseChapterCount={7}
+        progressPercentage={43}
+      />,
+    );
 
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "43");
     expect(screen.getByText("43%")).toBeInTheDocument();
-    expect(screen.getAllByText("13 of 30 lessons").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("3 of 7 chapters").length).toBeGreaterThan(0);
   });
 
-  it("shows zero progress for a course without lessons", () => {
-    renderWith().render(<CourseHeroProgress completedLessonCount={0} lessonCount={0} />);
+  it("shows zero progress for a course without chapters", () => {
+    renderWith().render(
+      <CourseHeroProgress
+        completedChapterCount={0}
+        courseChapterCount={0}
+        progressPercentage={0}
+      />,
+    );
 
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
   });

@@ -356,11 +356,16 @@ describe("Course management listings (e2e)", () => {
         authorId: author.id,
       });
       await runInTenant(() =>
-        createChapterFactory(db).create({
-          courseId: enrolledCourse.id,
-          authorId: author.id,
-          isFreemium: true,
-        }),
+        Promise.all(
+          Array.from({ length: ENROLLED_AUTHOR_COURSE_DETAILS.chapterCount }, (_, index) =>
+            createChapterFactory(db).create({
+              courseId: enrolledCourse.id,
+              authorId: author.id,
+              isFreemium: index === 0,
+              displayOrder: index + 1,
+            }),
+          ),
+        ),
       );
       await listingHelpers.arrangeEnrollment(viewerId, enrolledCourse.id);
 

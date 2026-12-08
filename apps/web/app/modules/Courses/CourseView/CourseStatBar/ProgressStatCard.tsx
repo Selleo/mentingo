@@ -5,11 +5,11 @@ import { Button } from "~/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
 import { formatDuration } from "~/modules/Courses/utils/formatDuration";
 
-import { getProgressPercentage } from "../courseLessonProgress";
-
 type ProgressStatCardProps = {
-  completedLessonCount: number;
-  lessonCount: number;
+  completedChapterCount: number;
+  courseChapterCount: number;
+  progressPercentage: number;
+  isAttemptCompleted: boolean;
   isDraftCourse: boolean;
   isAdminExperience: boolean;
   onEnterLearningMode: () => void;
@@ -17,17 +17,17 @@ type ProgressStatCardProps = {
 };
 
 export default function ProgressStatCard({
-  completedLessonCount,
-  lessonCount,
+  completedChapterCount,
+  courseChapterCount,
+  progressPercentage,
+  isAttemptCompleted,
   isDraftCourse,
   isAdminExperience,
   onEnterLearningMode,
   timeLeftSeconds,
 }: ProgressStatCardProps) {
   const { t } = useTranslation();
-  const progressPercentage = getProgressPercentage(completedLessonCount, lessonCount);
-  const isCourseFinished =
-    !isAdminExperience && lessonCount > 0 && completedLessonCount >= lessonCount;
+  const isCourseFinished = !isAdminExperience && isAttemptCompleted;
   const remainingLabel = t("modernCourseView.stats.remainingApprox", {
     time: formatDuration(timeLeftSeconds, t),
   });
@@ -45,10 +45,10 @@ export default function ProgressStatCard({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={progressPercentage}
-            aria-label={t("modernCourseView.overview.lessonsProgress", {
-              completed: completedLessonCount,
-              count: lessonCount,
-              total: lessonCount,
+            aria-label={t("modernCourseView.overview.chaptersProgress", {
+              completed: completedChapterCount,
+              count: courseChapterCount,
+              total: courseChapterCount,
             })}
             className="h-2 flex-1 overflow-hidden rounded-mds-pill bg-mds-bg-subtle"
           >

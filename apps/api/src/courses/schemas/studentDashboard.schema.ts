@@ -14,6 +14,7 @@ export const continueLearningCourseSchema = Type.Object({
   thumbnailUrl: Type.Union([Type.String(), Type.Null()]),
   completedChapterCount: Type.Number(),
   courseChapterCount: Type.Number(),
+  progressPercentage: Type.Number({ minimum: 0, maximum: 100 }),
   lesson: Type.Union([
     Type.Object({
       id: UUIDSchema,

@@ -55,21 +55,17 @@ const CATEGORY_PAGE_SIZE = 4;
 const TOOLBAR_CATEGORY_PAGE_SIZE = 100;
 const COMPLETED_COURSES_ANCHOR_ID = "completed-courses";
 
-type CourseChapterProgress = {
+type CourseCompletionProgress = {
   id: string;
-  courseChapterCount: number;
-  completedChapterCount?: number | null;
+  isCompleted: boolean;
+  progressPercentage: number;
 };
 
-const getCourseProgressPercent = (course: CourseChapterProgress) =>
-  Math.round(((course.completedChapterCount ?? 0) / course.courseChapterCount) * 100);
+const isCourseCompleted = (course: CourseCompletionProgress) => course.isCompleted;
 
-const isCourseCompleted = (course: CourseChapterProgress) =>
-  course.courseChapterCount > 0 && getCourseProgressPercent(course) >= 100;
-
-const getProgressByCourseId = (courses: CourseChapterProgress[]) =>
+const getProgressByCourseId = (courses: CourseCompletionProgress[]) =>
   courses.reduce<Record<string, number | undefined>>((progress, course) => {
-    if (course.courseChapterCount > 0) progress[course.id] = getCourseProgressPercent(course);
+    progress[course.id] = course.progressPercentage;
     return progress;
   }, {});
 
