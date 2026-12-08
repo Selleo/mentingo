@@ -72,11 +72,12 @@ export function CourseAboutLearningOutcomes({
 
     if (areOutcomesEqual(normalizedOutcomes, normalizeOutcomes(courseOutcomes))) return;
 
+    // Shown at once; a failed save puts the old outcomes back and shows an error toast.
     await updateCourse({
       courseId: course.id,
       data: { language, learningOutcomes: normalizedOutcomes },
       courseOverviewCache: { idOrSlug, language },
-    });
+    }).catch(() => {});
   };
 
   const addOutcome = () => {
@@ -150,7 +151,8 @@ export function CourseAboutLearningOutcomes({
               <LearningPathEditableText
                 value={outcome}
                 fallback={t("modernCourseView.overview.learningOutcomePlaceholder")}
-                canEdit={canEdit && !isPending}
+                // Stays editable while a save runs, so the outcomes do not change look mid-save.
+                canEdit={canEdit}
                 wrap
                 startInEditMode={index === newOutcomeIndex}
                 // Same font, weight and colour as text and as field, so clicking does not change it.

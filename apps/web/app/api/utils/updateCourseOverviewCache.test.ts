@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { getCourseQueryKey } from "~/api/queries/useCourse";
 import { queryClient } from "~/api/queryClient";
 
-import { updateCourseOverviewCache } from "./updateCourseOverviewCache";
+import { restoreCourseOverviewCache, updateCourseOverviewCache } from "./updateCourseOverviewCache";
 
 import type { GetCourseResponse } from "~/api/generated-api";
 
@@ -114,5 +114,25 @@ describe("updateCourseOverviewCache", () => {
       queryClient.getQueryData<GetCourseResponse>(getCourseQueryKey(courseIdOrSlug, "en"))?.data
         .learningOutcomes,
     ).toEqual(["Original outcome"]);
+  });
+
+  it("returns what it replaced, so a failed save can put the previous values back", () => {
+    const availabilityQueryKey = [...getCourseQueryKey(courseIdOrSlug, "en"), "availability"];
+    queryClient.setQueryData(availabilityQueryKey, course);
+
+    const snapshot = updateCourseOverviewCache({
+      data: { language: "en", title: "Updated title" },
+      language: "en",
+      idOrSlug: courseIdOrSlug,
+    });
+
+    expect(snapshot).toEqual({ availabilityCourse: course, courseResponse });
+
+    restoreCourseOverviewCache({ idOrSlug: courseIdOrSlug, language: "en", snapshot });
+
+    expect(
+      queryClient.getQueryData<GetCourseResponse>(getCourseQueryKey(courseIdOrSlug, "en")),
+    ).toEqual(courseResponse);
+    expect(queryClient.getQueryData(availabilityQueryKey)).toEqual(course);
   });
 });

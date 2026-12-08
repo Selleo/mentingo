@@ -98,7 +98,7 @@ function CourseSettingsCardContent({
       courseId: course.id,
       data: { categoryId: nextCategoryId, language },
       courseOverviewCache: { categoryTitle: nextCategoryTitle, idOrSlug, language },
-    });
+    }).catch(() => {});
   };
 
   const toggleCertificate = (enabled: boolean) => {

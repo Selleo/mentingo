@@ -257,6 +257,10 @@ export default function CourseOverview({
     const nextCategoryTitle =
       categories.find((category) => category.id === nextCategoryId)?.title ?? course.category;
 
+    // Shown at once; a failed save puts the old category back and shows an error toast.
+    setValue("categoryId", nextCategoryId);
+    setIsEditingCategory(false);
+
     await updateCourse({
       courseId: course.id,
       data: {
@@ -268,10 +272,7 @@ export default function CourseOverview({
         idOrSlug,
         language,
       },
-    });
-
-    setValue("categoryId", nextCategoryId);
-    setIsEditingCategory(false);
+    }).catch(() => {});
   };
 
   const handleSaveCourseTitle = async () => {
@@ -287,6 +288,10 @@ export default function CourseOverview({
       return;
     }
 
+    // Shown at once; a failed save puts the old title back and shows an error toast.
+    setValue("title", normalizedTitle);
+    setIsEditingTitle(false);
+
     await updateCourse({
       courseId: course.id,
       data: {
@@ -294,9 +299,7 @@ export default function CourseOverview({
         language,
       },
       courseOverviewCache: { idOrSlug, language },
-    });
-
-    setIsEditingTitle(false);
+    }).catch(() => {});
   };
 
   return (

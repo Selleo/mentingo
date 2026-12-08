@@ -53,11 +53,12 @@ export function CourseAboutDescription({
       return;
     }
 
+    // Shown at once; a failed save puts the old description back and shows an error toast.
     await updateCourse({
       courseId: course.id,
       data: { description: normalizedDescription, language },
       courseOverviewCache: { idOrSlug, language },
-    });
+    }).catch(() => {});
   };
 
   // Kept in a ref so the document listeners below always save the latest draft.

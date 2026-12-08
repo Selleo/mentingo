@@ -13,6 +13,23 @@ type UpdateCourseOverviewCacheOptions = {
 
 type CourseData = GetCourseResponse["data"];
 
+/** What the course page cache held before an optimistic course update, to put back on failure. */
+export type CourseOverviewCacheSnapshot = {
+  availabilityCourse: CourseData | null | undefined;
+  courseResponse: GetCourseResponse | undefined;
+};
+
+type RestoreCourseOverviewCacheOptions = {
+  idOrSlug: string;
+  language: SupportedLanguages;
+  snapshot: CourseOverviewCacheSnapshot;
+};
+
+const getAvailabilityQueryKey = (idOrSlug: string, language: SupportedLanguages) => [
+  ...getCourseQueryKey(idOrSlug, language),
+  "availability",
+];
+
 const applyCourseUpdate = (
   course: CourseData,
   data: UpdateCourseBody,
@@ -35,8 +52,13 @@ export function updateCourseOverviewCache({
   data,
   idOrSlug,
   language,
-}: UpdateCourseOverviewCacheOptions) {
+}: UpdateCourseOverviewCacheOptions): CourseOverviewCacheSnapshot {
   const courseQueryKey = getCourseQueryKey(idOrSlug, language);
+  const availabilityQueryKey = getAvailabilityQueryKey(idOrSlug, language);
+  const snapshot: CourseOverviewCacheSnapshot = {
+    availabilityCourse: queryClient.getQueryData<CourseData | null>(availabilityQueryKey),
+    courseResponse: queryClient.getQueryData<GetCourseResponse>(courseQueryKey),
+  };
 
   queryClient.setQueryData<GetCourseResponse>(courseQueryKey, (cachedResponse) =>
     cachedResponse
@@ -46,9 +68,21 @@ export function updateCourseOverviewCache({
 
   // The course page reads the course from its availability query, so the saved values have to
   // land there too, or the page keeps showing the old ones until a reload.
-  queryClient.setQueryData<CourseData | null>(
-    [...courseQueryKey, "availability"],
-    (cachedCourse) =>
-      cachedCourse ? applyCourseUpdate(cachedCourse, data, categoryTitle) : cachedCourse,
+  queryClient.setQueryData<CourseData | null>(availabilityQueryKey, (cachedCourse) =>
+    cachedCourse ? applyCourseUpdate(cachedCourse, data, categoryTitle) : cachedCourse,
+  );
+
+  return snapshot;
+}
+
+export function restoreCourseOverviewCache({
+  idOrSlug,
+  language,
+  snapshot,
+}: RestoreCourseOverviewCacheOptions) {
+  queryClient.setQueryData(getCourseQueryKey(idOrSlug, language), snapshot.courseResponse);
+  queryClient.setQueryData(
+    getAvailabilityQueryKey(idOrSlug, language),
+    snapshot.availabilityCourse,
   );
 }
