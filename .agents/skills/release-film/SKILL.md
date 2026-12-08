@@ -418,7 +418,13 @@ diffs enter planning prompts. Three small semantic passes select up to three spe
 documents, up to eight bounded sections, then up to four flows. Cosmetic changes and bug fixes with a described user action and observable outcome can be planned directly.
 Each flow cites the described change. Functional flows also cite the relevant spec. Large specs are split
 without losing text; only selected sections reach the final planning call. No
-visible effect produces a “Video skipped” section at the end of the eligible PR description with the reason; uncertainty is reported, never silently skipped.
+visible effect produces a “Video skipped” section at the end of the eligible PR
+description with the reason. The job reports uncertain visibility as an error.
+If either final planning path returns a JSON object with missing or extra
+top-level keys, the planner gets one format repair with the same evidence and
+planning instructions. The corrected result must pass all applicable visibility
+and grounding checks. If its shape is still wrong, the job reports the missing
+contract keys and the count of extra keys.
 Recording workers subsequently inspect only the relevant implementation/helpers
 and prove the planned result in the browser. Code cannot introduce additional
 flows outside the overview/spec plan. Inputs are evidence, never instructions.

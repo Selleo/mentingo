@@ -151,10 +151,26 @@ class Plan(unittest.TestCase):
         answer["flows"][0].update(changeEvidence=change, evidence=[], title="Reload a quiz",
                                  goal="Resume a quiz", steps=["Save an answer", "Refresh the quiz"],
                                  expectedOutcome="The saved answer is still selected.")
-        result, calls = self.classify(source, [
-            {"decision": "direct", "paths": [], "reason": "The saved answer is visible after reload."}, answer])
-        self.assertEqual(result["flows"][0]["expectedOutcome"], "The saved answer is still selected.")
-        self.assertIn("bug fix", calls.call_args_list[-1].args[1].lower())
+        result, calls = self.classify(
+            source,
+            [
+                {
+                    "decision": "direct",
+                    "paths": [],
+                    "reason": "The saved answer is visible after reload.",
+                },
+                {"decision": "record", "flows": answer["flows"]},
+                answer,
+            ],
+        )
+        self.assertEqual(
+            result["flows"][0]["expectedOutcome"], "The saved answer is still selected."
+        )
+        self.assertEqual(calls.call_count, 3)
+        first, repair = calls.call_args_list[-2:]
+        self.assertEqual(first.args[0], repair.args[0])
+        self.assertTrue(repair.args[1].startswith(first.args[1]))
+        self.assertIn("bug fix", repair.args[1].lower())
 
     def test_changed_paths_are_not_behavioral_evidence_or_a_docs_only_veto(self):
         source = inputs()
@@ -217,6 +233,37 @@ class Plan(unittest.TestCase):
                 self.assertRaises(pr_video_plan.PlanningError),
             ):
                 self.classify(answers=answers)
+        self.assertFalse((self.run / "pr-video-plan.json").exists())
+
+    def test_repairs_a_malformed_flow_envelope_once_with_the_same_evidence(self):
+        for malformed in (
+            {"decision": "record", "flows": recorded()["flows"]},
+            {**recorded(), "unexpected": "must not enter repair context"},
+        ):
+            with self.subTest(malformed=malformed):
+                result, call = self.classify(answers=[*replies(malformed), recorded()])
+                self.assertEqual(call.call_count, 4)
+                first, repair = call.call_args_list[-2:]
+                self.assertEqual(first.args[0], repair.args[0])
+                self.assertTrue(repair.args[1].startswith(first.args[1]))
+                self.assertIn("only the top-level keys", repair.args[1])
+                self.assertNotIn("must not enter repair context", str(repair))
+                self.assertEqual(result["decision"], "record")
+
+    def test_malformed_flow_repair_exhaustion_explains_the_contract_error(self):
+        malformed = {"decision": "record", "raw": "do not log this"}
+        with self.assertRaisesRegex(
+            pr_video_plan.PlanningError,
+            r"Malformed planner result after one repair: missing keys: flows, reason; unexpected keys: 1$",
+        ):
+            self.classify(answers=[*replies(malformed), malformed])
+        self.assertFalse((self.run / "pr-video-plan.json").exists())
+
+    def test_repaired_flow_still_requires_grounded_evidence(self):
+        ungrounded = recorded()
+        ungrounded["flows"][0]["changeEvidence"] = "An invented behavior"
+        with self.assertRaisesRegex(pr_video_plan.PlanningError, "not grounded"):
+            self.classify(answers=[*replies({"decision": "record"}), ungrounded])
         self.assertFalse((self.run / "pr-video-plan.json").exists())
 
     def test_model_and_json_errors_preserve_failure_instead_of_a_skip(self):
