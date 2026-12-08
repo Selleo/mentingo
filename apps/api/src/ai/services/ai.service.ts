@@ -43,6 +43,8 @@ import {
 import {
   alignTranslationItems,
   getTranslationContext,
+  packTranslationBatches,
+  splitTranslationHtml,
   TranslationStructureError,
   validateTranslationStructure,
 } from "src/ai/utils/translation-output";
@@ -81,10 +83,7 @@ import type {
 } from "src/ai/utils/ai.schema";
 import type { UUIDType } from "src/common";
 import type { CurrentUserType } from "src/common/types/current-user.type";
-import type {
-  ContextualCourseTranslationType,
-  CourseTranslationType,
-} from "src/courses/types/course.types";
+import type { ContextualCourseTranslationType } from "src/courses/types/course.types";
 
 @Injectable()
 export class AiService {
@@ -723,20 +722,30 @@ export class AiService {
           async () => {
             const prompt = await this.promptService.loadPrompt("translationPrompt", { language });
 
-            const translateChunk = async (
-              chunk: Array<{
-                data: CourseTranslationType;
-                metadata: string;
-                context: Record<string, string | undefined>;
-                itemId: string;
-              }>,
-            ) => {
-              const preparedChunk = chunk.map((item) => ({
-                ...item,
-                context: getTranslationContext(item.metadata, item.data.base, item.context),
+            const encoder = this.tokenService.getEncoder(OPENAI_MODELS.TRANSLATION);
+            const countTokens = (text: string) => encoder.encode(text, [], []).length;
+            const sourceSegmentBudget = 750;
+            const requestTokenBudget = 2600;
+            const parallelBatches = 3;
+            const plan = () => {
+              const fields = data.map(({ data: { base }, metadata, context }) => ({
+                segments: splitTranslationHtml(base, countTokens, sourceSegmentBudget),
+                metadata,
+                context: Object.fromEntries(
+                  Object.entries(getTranslationContext(metadata, base, context)).map(
+                    ([key, value]) => [
+                      key,
+                      value && value.length > 800 ? `${value.slice(0, 800)}…` : value,
+                    ],
+                  ),
+                ),
               }));
-              const formatted = preparedChunk
-                .map(({ data: c, metadata, context, itemId }, i) => {
+              const items = fields
+                .flatMap(({ segments, metadata, context }) =>
+                  segments.map((source) => ({ source, metadata, context })),
+                )
+                .map(({ source, metadata, context }, index) => {
+                  const itemId = `translation-item-${index + 1}`;
                   const ctxLines = [
                     context.courseTitle && `Course: ${context.courseTitle}`,
                     context.chapterTitle && `Chapter: ${context.chapterTitle}`,
@@ -757,18 +766,41 @@ export class AiService {
                     .filter(Boolean)
                     .join("\n");
 
-                  return [
-                    `ITEM ${i + 1}`,
-                    `ITEM ID: ${itemId}`,
-                    `METADATA: ${metadata}`,
-                    ctxLines ? `CONTEXT:\n${ctxLines}` : undefined,
-                    `TEXT TO TRANSLATE:\n${c.base}`,
-                  ]
-                    .filter(Boolean)
-                    .join("\n");
-                })
-                .join("\n\n");
+                  return {
+                    itemId,
+                    source,
+                    formatted: [
+                      `ITEM ID: ${itemId}`,
+                      `METADATA: ${metadata}`,
+                      ctxLines ? `CONTEXT:\n${ctxLines}` : undefined,
+                      `TEXT TO TRANSLATE:\n${source}`,
+                    ]
+                      .filter(Boolean)
+                      .join("\n"),
+                  };
+                });
+              return {
+                fields,
+                batches: packTranslationBatches(
+                  items,
+                  chunkSize,
+                  Math.max(sourceSegmentBudget, requestTokenBudget - countTokens(prompt) - 128),
+                  (item) => countTokens(item.formatted) + 10,
+                ),
+              };
+            };
+            const { fields, batches } = (() => {
+              try {
+                return plan();
+              } finally {
+                encoder.free();
+              }
+            })();
 
+            const translateChunk = async (chunk: (typeof batches)[number]) => {
+              const formatted = chunk
+                .map(({ formatted }, index) => `ITEM ${index + 1}\n${formatted}`)
+                .join("\n\n");
               const { jsonSchema } = await loadAiSdk();
               const schema = jsonSchema(generateTranslationSchema);
 
@@ -819,7 +851,7 @@ export class AiService {
                 );
 
                 alignedTranslations.forEach((translatedText, index) => {
-                  validateTranslationStructure(chunk[index].data.base, translatedText);
+                  validateTranslationStructure(chunk[index].source, translatedText);
                 });
 
                 return alignedTranslations;
@@ -833,12 +865,19 @@ export class AiService {
               }
             };
 
-            const chunked = _.chunk(
-              data.map((item, index) => ({ ...item, itemId: `translation-item-${index + 1}` })),
-              chunkSize,
-            );
+            const translated: string[] = [];
+            for (const group of _.chunk(batches, parallelBatches)) {
+              translated.push(...(await Promise.all(group.map(translateChunk))).flat());
+            }
 
-            return Promise.all(chunked.map(translateChunk));
+            let segmentIndex = 0;
+            return fields.map(({ segments }) => {
+              const result = translated
+                .slice(segmentIndex, segmentIndex + segments.length)
+                .join("");
+              segmentIndex += segments.length;
+              return result;
+            });
           },
         ),
       { name: "translation-generator", asType: "generation" },

@@ -222,13 +222,12 @@ export class CourseTranslationService {
       `Generating missing course translations courseId=${courseId} language=${language} count=${contextualTranslations.length}`,
     );
 
-    const generatedChunks = await this.aiService.generateMissingTranslations(
+    const translatedValues = await this.aiService.generateMissingTranslations(
       contextualTranslations,
       language,
       courseId,
     );
 
-    const translatedValues = generatedChunks.flat(1);
     if (contextualTranslations.length !== translatedValues.length) {
       throw new BadRequestException("adminCourseView.toast.mismatchContentLength");
     }

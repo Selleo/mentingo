@@ -2,6 +2,8 @@ import {
   alignTranslationItems,
   formatTranslationItem,
   getTranslationContext,
+  packTranslationBatches,
+  splitTranslationHtml,
   validateTranslationStructure,
 } from "src/ai/utils/translation-output";
 
@@ -74,6 +76,45 @@ describe("translation output", () => {
         lessonDescription: "<p>Odcinek wprowadzający</p>",
       }),
     ).toEqual({ lessonTitle: 'Webinar "Co to jest AML?"' });
+  });
+
+  it("splits rich text only between complete blocks, preserving the original HTML", () => {
+    const first = '<p data-label="a>b">One {{name}}</p>';
+    const second = "<ul><li>Two &amp; three</li></ul>";
+    const third = "<p>Four</p>";
+    const chunks = splitTranslationHtml(
+      first + "\n" + second + third,
+      (text) => text.length,
+      first.length + second.length,
+    );
+    expect(chunks).toEqual([first, "\n" + second + third]);
+  });
+
+  it("packs sections by request budget and sends an oversized item by itself", () => {
+    expect(packTranslationBatches([2, 2, 8, 1, 1, 1], 2, 5, (item) => item)).toEqual([
+      [2, 2],
+      [8],
+      [1, 1],
+      [1],
+    ]);
+  });
+
+  it("rejects empty translations and missing or duplicated placeholders", () => {
+    expect(() => validateTranslationStructure("<p>Confirm the entry.</p>", "<p></p>")).toThrow(
+      "removed the source text",
+    );
+    expect(() => validateTranslationStructure("Hello {{firstName}}", "Cześć")).toThrow(
+      "preserve the source placeholders",
+    );
+    expect(() =>
+      validateTranslationStructure("Complete [word]", "Uzupełnij [word] [word]"),
+    ).toThrow("preserve the source placeholders");
+    expect(() =>
+      validateTranslationStructure(
+        "Hello {{firstName}}, choose [word].",
+        "Wybierz [word], {{firstName}}.",
+      ),
+    ).not.toThrow();
   });
 
   it("rejects HTML contamination in titles and changed HTML structure in rich text", () => {
