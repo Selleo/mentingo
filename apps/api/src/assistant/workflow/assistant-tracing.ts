@@ -64,7 +64,7 @@ export function traceAssistantPersonRefs(refs: string[]) {
 
 /** Emit the durable user submission or final visible reply, skipping streaming checkpoints. */
 export function traceAssistantTranscript(run: AssistantRun, message: AssistantMessage) {
-  if (process.env.LANGFUSE_TRANSCRIPT_ENABLED !== "true" || !message.text.trim()) return;
+  if (!message.text.trim()) return;
   if (
     message.role === "assistant" &&
     (message.status === ASSISTANT_MESSAGE_STATUSES.PENDING ||

@@ -13,15 +13,9 @@ jest.mock("@langfuse/tracing", () => ({
 const run = { id: "run", tenantId: "tenant", threadId: "thread" } as AssistantRun;
 const message = (role: "user" | "assistant", status: AssistantMessage["status"], text: string) =>
   ({ id: "message", role, status, text }) as AssistantMessage;
-const previous = process.env.LANGFUSE_TRANSCRIPT_ENABLED;
-afterEach(() => {
-  if (previous === undefined) delete process.env.LANGFUSE_TRANSCRIPT_ENABLED;
-  else process.env.LANGFUSE_TRANSCRIPT_ENABLED = previous;
-  jest.clearAllMocks();
-});
+afterEach(() => jest.clearAllMocks());
 
 it("emits only submitted or terminal text in the run trace and thread", () => {
-  process.env.LANGFUSE_TRANSCRIPT_ENABLED = "true";
   traceAssistantTranscript(run, message("user", ASSISTANT_MESSAGE_STATUSES.COMPLETE, "question"));
   traceAssistantTranscript(
     run,
@@ -31,7 +25,7 @@ it("emits only submitted or terminal text in the run trace and thread", () => {
     run,
     message("assistant", ASSISTANT_MESSAGE_STATUSES.COMPLETE, "answer"),
   );
-  traceAssistantTranscript(run, message("assistant", ASSISTANT_MESSAGE_STATUSES.FAILED, ""));
+  traceAssistantTranscript(run, message("assistant", ASSISTANT_MESSAGE_STATUSES.FAILED, " \n"));
   expect(startObservation).toHaveBeenCalledTimes(2);
   expect(startObservation).toHaveBeenNthCalledWith(
     1,
@@ -49,10 +43,4 @@ it("emits only submitted or terminal text in the run trace and thread", () => {
     expect.objectContaining({ sessionId: "thread" }),
     expect.any(Function),
   );
-});
-
-it("leaves transcript export off by default", () => {
-  delete process.env.LANGFUSE_TRANSCRIPT_ENABLED;
-  traceAssistantTranscript(run, message("user", ASSISTANT_MESSAGE_STATUSES.COMPLETE, "question"));
-  expect(startObservation).not.toHaveBeenCalled();
 });
