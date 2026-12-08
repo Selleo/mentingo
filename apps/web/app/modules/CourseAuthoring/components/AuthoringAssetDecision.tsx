@@ -47,6 +47,8 @@ export function AuthoringAssetDecision({
       : "courseAuthoring.review.podcastNotReady";
     if (canOmit) explanationKey = "courseAuthoring.activityRail.podcastFailedTerminal";
   }
+  if (!podcast && required && asset.status === AUTHORING_TASK_STATUS.FAILED && !asset.action)
+    explanationKey = "courseAuthoring.activityRail.requiredImageFailed";
   if (optionalImageFailed && !asset.action)
     explanationKey = "courseAuthoring.activityRail.optionalImageFailed";
   let statusKey = "courseAuthoring.activityRail.optional";

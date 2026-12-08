@@ -515,6 +515,14 @@ export class CourseAuthoringSessionService {
           ].includes(detail)
         )
           throw new ConflictException("courseAuthoring.errors.sourceRefreshSelectionChanged");
+        if (detail === "AUTHORING_STALE_QUESTION")
+          throw new ConflictException("courseAuthoring.errors.questionChanged");
+        if (detail === "AUTHORING_TASK_NOT_RESUMABLE" || detail === "AUTHORING_TASK_NOT_RETRYABLE")
+          throw new ConflictException("courseAuthoring.errors.taskChanged");
+        if (detail === "AUTHORING_TASK_REQUIRES_SERVICE_FIX")
+          throw new ConflictException("courseAuthoring.errors.taskNeedsSupport");
+        if (detail === "AUTHORING_EXPLICIT_ASSET_APPROVAL_REQUIRED")
+          throw new ConflictException("courseAuthoring.errors.assetApprovalRequired");
         if (detail === "AUTHORING_STALE_PROPOSAL")
           throw new ConflictException("courseAuthoring.errors.revisionChanged");
         if (

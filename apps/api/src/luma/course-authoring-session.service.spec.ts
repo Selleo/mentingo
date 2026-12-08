@@ -612,7 +612,11 @@ describe("CourseAuthoringSessionService source refresh", () => {
     ["AUTHORING_STALE_PROPOSAL", "revisionChanged"],
     ["AUTHORING_PROPOSAL_ALREADY_ACCEPTED", "proposalNotReady"],
     ["AUTHORING_PROPOSAL_TERMINAL", "proposalNotReady"],
-    ["AUTHORING_TASK_REQUIRES_SERVICE_FIX", "invalidCommand"],
+    ["AUTHORING_TASK_REQUIRES_SERVICE_FIX", "taskNeedsSupport"],
+    ["AUTHORING_TASK_NOT_RESUMABLE", "taskChanged"],
+    ["AUTHORING_TASK_NOT_RETRYABLE", "taskChanged"],
+    ["AUTHORING_STALE_QUESTION", "questionChanged"],
+    ["AUTHORING_EXPLICIT_ASSET_APPROVAL_REQUIRED", "assetApprovalRequired"],
   ])("maps %s without inventing a draft revision change", async (detail, key) => {
     const test = setup();
     const error = new AxiosError("conflict");

@@ -422,6 +422,27 @@ describe("course authoring event cursor", () => {
     });
   });
 
+  it("does not reuse a previous failure for a different error or a waiting task", () => {
+    const failed = applyAuthoringEvent(session, {
+      ...event(8),
+      type: "task.failed",
+      payload: { taskId: "task-1", requestId: "request-1", errorCode: failure.code, failure },
+    });
+    const newFailure = applyAuthoringEvent(failed, {
+      ...event(9),
+      type: "task.failed",
+      payload: { taskId: "task-1", requestId: "request-1", errorCode: "unexpected_failure" },
+    });
+    const waiting = applyAuthoringEvent(failed, {
+      ...event(9),
+      type: "task.waiting_author",
+      payload: { taskId: "task-1", requestId: "request-1" },
+    });
+
+    expect(newFailure.tasks[0]).toMatchObject({ errorCode: "unexpected_failure", failure: null });
+    expect(waiting.tasks[0]).toMatchObject({ status: "waiting_author", failure: null });
+  });
+
   it("projects a streamed proposal review record without a snapshot refresh", () => {
     const next = applyAuthoringEvent(session, {
       ...event(8),

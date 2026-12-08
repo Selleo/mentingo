@@ -70,6 +70,7 @@ type Props = {
   taskLabels?: Record<string, string>;
   planSteps?: string[];
   questions: QuestionView[];
+  openQuestionTaskIds?: ReadonlySet<string>;
   assetTasks: AssetTaskView[];
   applications: ApplicationView[];
   connection: AuthoringConnectionState;
@@ -305,16 +306,21 @@ const taskKindLabel = (task: AuthoringTask, t: (key: string) => string) =>
     .with("creatingVisual", () => t("courseAuthoring.conversation.creatingVisual"))
     .otherwise(() => t("courseAuthoring.activityRail.taskKind.working"));
 
-const taskFailureLabel = (task: AuthoringTask, t: (key: string) => string) =>
-  t(`courseAuthoring.activityRail.${authoringTaskFailureLabel(task)}`);
-
-const AuthoringTaskFailureDetails = ({ task }: { task: AuthoringTask }) => {
+const AuthoringTaskFailureDetails = ({
+  messageKey,
+  reference,
+}: {
+  messageKey: string | null;
+  reference?: string | null;
+}) => {
   const { t } = useTranslation();
-  if (task.status !== AUTHORING_TASK_STATUS.FAILED && !task.failure) return null;
-  const reference = task.failure?.correlationId;
   return (
     <div className="space-y-1">
-      <p className="text-xs text-destructive">{taskFailureLabel(task, t)}</p>
+      {messageKey && (
+        <p className="text-xs text-destructive">
+          {t(`courseAuthoring.activityRail.${messageKey}`)}
+        </p>
+      )}
       {reference && (
         <details className="text-xs text-neutral-600">
           <summary className="w-fit cursor-pointer">
@@ -715,6 +721,7 @@ export const AuthoringActivityRail = ({
   taskLabels = {},
   planSteps = [],
   questions,
+  openQuestionTaskIds,
   assetTasks,
   applications,
   connection,
@@ -922,6 +929,17 @@ export const AuthoringActivityRail = ({
       ].some((value) => value === task.status)
     )
       label = label.replace(/(…|\.\.\.)$/, "");
+    const hasOpenQuestion =
+      openQuestionTaskIds?.has(task.taskId) ??
+      questions.some((question) => question.taskId === task.taskId && !question.answered);
+    const failureMessage = authoringTaskFailureLabel(task, hasOpenQuestion);
+    const asset = reviewableAssetsByTask.get(task.taskId);
+    // The asset card already explains the available omission action.
+    const failureMessageKey =
+      failureMessage === "failureServiceFix" && asset && canOmitAuthoringAsset(asset)
+        ? null
+        : failureMessage;
+    const failureReference = failureMessage ? task.failure?.correlationId : null;
     const recovering =
       task.status === AUTHORING_TASK_STATUS.RUNNING &&
       task.workProgress?.stage === AUTHORING_WORK_PROGRESS_STAGE.RECOVERING;
@@ -1055,9 +1073,12 @@ export const AuthoringActivityRail = ({
               {t("courseAuthoring.activityRail.recoveringFailedParts")}
             </p>
           )}
-          {(task.status === AUTHORING_TASK_STATUS.FAILED || task.failure) && (
+          {(failureMessageKey || failureReference) && (
             <div className={ROW_DETAIL_CLASS}>
-              <AuthoringTaskFailureDetails task={task} />
+              <AuthoringTaskFailureDetails
+                messageKey={failureMessageKey}
+                reference={failureReference}
+              />
             </div>
           )}
         </div>
@@ -1097,9 +1118,12 @@ export const AuthoringActivityRail = ({
             {t("courseAuthoring.activityRail.recoveringFailedParts")}
           </p>
         )}
-        {(task.status === AUTHORING_TASK_STATUS.FAILED || task.failure) && (
+        {(failureMessageKey || failureReference) && (
           <div className="mt-2">
-            <AuthoringTaskFailureDetails task={task} />
+            <AuthoringTaskFailureDetails
+              messageKey={failureMessageKey}
+              reference={failureReference}
+            />
           </div>
         )}
         <div className="mt-2 flex justify-end gap-1">

@@ -42,6 +42,7 @@ const state = vi.hoisted(() => ({
   completeNextApplication: false,
   applyCalls: [] as Array<Record<string, unknown>>,
   commandCalls: [] as Array<Record<string, unknown>>,
+  commandFailure: null as string | null,
   sourceRecords: [] as Array<{ id: string; kind: "source"; payload: Record<string, unknown> }>,
   progressRecords: [] as Array<{ id: string; kind: string; payload: Record<string, unknown> }>,
   sourceSelection: null as Record<string, unknown> | null,
@@ -254,7 +255,13 @@ vi.mock("./hooks/useCourseAuthoringSession", () => ({
       },
       commandMutation: {
         isPending: false,
-        mutate: (command: Record<string, unknown>) => state.commandCalls.push(command),
+        mutate: (
+          command: Record<string, unknown>,
+          options?: { onError?: (error: Error) => void },
+        ) => {
+          state.commandCalls.push(command);
+          if (state.commandFailure) options?.onError?.(new Error(state.commandFailure));
+        },
         mutateAsync: async (command: Record<string, unknown>) => {
           state.commandCalls.push(command);
           if (command.action === "sources.select" && state.sourceSelectionFails) {
@@ -487,12 +494,14 @@ describe("CourseGenerationSession proposal decisions", () => {
     state.applicationResult = null;
     state.applicationQueryCalls = [];
     state.toastCalls = [];
+    state.commandFailure = null;
     state.chatMessages = [];
     state.renderWork = false;
     window.sessionStorage.clear();
   });
 
-  it("shows a failed routing task in a pre-course conversation", () => {
+  it("shows a failed routing task with a safe message if its retry is rejected", async () => {
+    state.commandFailure = "Unexpected provider diagnostic that should stay private";
     state.renderWork = true;
     state.siblingTasks = [
       {
@@ -518,6 +527,13 @@ describe("CourseGenerationSession proposal decisions", () => {
     const work = within(screen.getByTestId("request-draft-request-request"));
     expect(work.getByText(/Reading your request/)).toBeInTheDocument();
     expect(work.getByText("failed")).toBeInTheDocument();
+    await userEvent.setup().click(work.getByRole("button", { name: "Retry" }));
+    expect(state.commandCalls).toContainEqual({ action: "task.retry", targetId: "failed-route" });
+    expect(state.toastCalls).toContainEqual({
+      variant: "destructive",
+      description:
+        "This request could not be completed. Check the current state in the chat before trying again.",
+    });
   });
 
   it("keeps the created course in chat after the editor opens and the outline is approved", () => {

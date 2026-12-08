@@ -595,9 +595,7 @@ describe("AuthoringActivityRail asset decisions", () => {
     );
     expect(screen.getAllByText("Searching sources…").length).toBeGreaterThan(0);
     expect(screen.getByText("Updating your course")).toBeVisible();
-    expect(
-      screen.getByText("This step couldn't finish. Try again or change your instructions."),
-    ).toBeVisible();
+    expect(screen.getByText("This step could not finish.")).toBeVisible();
     expect(screen.queryByText("task_execution_failed")).toBeNull();
     expect(screen.getByText("Live work")).toBeVisible();
     expect(screen.queryByText("live")).toBeNull();
@@ -1180,11 +1178,12 @@ describe("AuthoringActivityRail live work", () => {
 
 describe("AuthoringActivityRail recovery", () => {
   it.each([
-    { language: "en", outputId: null, skipLabel: "Skip image" },
-    { language: "pl", outputId: "lesson-proposal", skipLabel: "Pomiń obraz" },
+    { language: "en", outputId: null, skipLabel: "Skip image", required: false },
+    { language: "en", outputId: null, skipLabel: "Skip image", required: true },
+    { language: "pl", outputId: "lesson-proposal", skipLabel: "Pomiń obraz", required: false },
   ])(
-    "separates an optional image failure from the lesson draft ($language)",
-    async ({ language, outputId, skipLabel }) => {
+    "explains the image failure and available actions ($language, required=$required)",
+    async ({ language, outputId, skipLabel, required }) => {
       await i18next.changeLanguage(language);
       try {
         const onSkipAsset = vi.fn();
@@ -1199,6 +1198,26 @@ describe("AuthoringActivityRail recovery", () => {
                 errorCode: null,
                 outputId,
               },
+              {
+                taskId: assetTask.taskId,
+                requestId: "request",
+                kind: "asset",
+                status: "failed",
+                errorCode: "provider_unavailable",
+                outputId: null,
+                failure: {
+                  code: "provider_unavailable",
+                  category: "provider",
+                  stage: "asset",
+                  recoveryAction: "service_fix",
+                  retryable: false,
+                  correlationId: null,
+                  affectedChapterIds: [],
+                  affectedLessonIds: [],
+                  detailKey: null,
+                  generationRevision: 1,
+                },
+              },
             ]}
             questions={[]}
             assetTasks={[
@@ -1208,6 +1227,7 @@ describe("AuthoringActivityRail recovery", () => {
                 action: null,
                 terminalFailure: true,
                 question: "Raw provider error",
+                request: { ...assetTask.request, required },
               },
             ]}
             applications={[]}
@@ -1224,19 +1244,27 @@ describe("AuthoringActivityRail recovery", () => {
         );
         if (outputId) expect(saved).toBeVisible();
         else expect(saved).not.toBeInTheDocument();
-        expect(
-          screen.getByText(i18next.t("courseAuthoring.activityRail.optionalImageFailed"), {
-            exact: false,
-          }),
-        ).toBeVisible();
+        const explanation = required
+          ? "courseAuthoring.activityRail.requiredImageFailed"
+          : "courseAuthoring.activityRail.optionalImageFailed";
+        expect(screen.getByText(i18next.t(explanation), { exact: false })).toBeVisible();
         expect(screen.queryByText("Raw provider error")).not.toBeInTheDocument();
+        if (!required) {
+          expect(
+            screen.queryByText(i18next.t("courseAuthoring.activityRail.failureServiceFix")),
+          ).not.toBeInTheDocument();
+        }
         expect(
           screen.queryByRole("button", {
             name: i18next.t("courseAuthoring.activityRail.approveRetry"),
           }),
         ).not.toBeInTheDocument();
-        await userEvent.setup().click(screen.getByRole("button", { name: skipLabel }));
-        expect(onSkipAsset).toHaveBeenCalledWith(assetTask.request.assetId);
+        if (required) {
+          expect(screen.queryByRole("button", { name: skipLabel })).not.toBeInTheDocument();
+        } else {
+          await userEvent.setup().click(screen.getByRole("button", { name: skipLabel }));
+          expect(onSkipAsset).toHaveBeenCalledWith(assetTask.request.assetId);
+        }
       } finally {
         await act(async () => {
           await i18next.changeLanguage("en");
@@ -1318,6 +1346,67 @@ describe("AuthoringActivityRail recovery", () => {
     await user.click(screen.getByRole("button", { name: /Live work/ }));
     expect(screen.getAllByText("Recovering failed parts…")).toHaveLength(1);
     expect(screen.queryByRole("button", { name: /Retry/ })).not.toBeInTheDocument();
+  });
+
+  it("only points to a real open question and never offers Autopilot a blind retry", () => {
+    const inputFailure = {
+      code: "needs_author_input",
+      category: "author_decision" as const,
+      stage: "plan",
+      recoveryAction: "answer_question" as const,
+      retryable: false,
+      affectedChapterIds: [],
+      affectedLessonIds: [],
+      correlationId: null,
+      detailKey: null,
+      generationRevision: 1,
+    };
+    const waitingTask = {
+      taskId: "waiting",
+      requestId: "request",
+      kind: "plan" as const,
+      status: "waiting_author" as const,
+      errorCode: null,
+      outputId: null,
+      failure: inputFailure,
+    };
+    renderWith().render(
+      <AuthoringActivityRail
+        tasks={[
+          waitingTask,
+          { ...waitingTask, taskId: "missing-question" },
+          {
+            ...waitingTask,
+            taskId: "autopilot",
+            status: "failed",
+            errorCode: "autonomous_input_required",
+            failure: {
+              ...inputFailure,
+              code: "autonomous_input_required",
+              recoveryAction: "retry_failed_parts",
+              retryable: true,
+            },
+          },
+        ]}
+        openQuestionTaskIds={new Set(["waiting"])}
+        questions={[]}
+        assetTasks={[]}
+        applications={[]}
+        connection="live"
+        onRetry={vi.fn()}
+        onStopRequest={vi.fn()}
+        onAnswer={vi.fn()}
+        onAssetAction={vi.fn()}
+        onSkipAsset={vi.fn()}
+      />,
+    );
+
+    expect(screen.getAllByText("Reply to the open question in this conversation.")).toHaveLength(1);
+    expect(
+      screen.getByText("This step needs your input. Send a new message with the missing detail."),
+    ).toBeVisible();
+    expect(screen.getByText(/Autopilot needs a decision from you/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: /Retry failed parts/ })).not.toBeInTheDocument();
   });
 
   it.each([true, false])(

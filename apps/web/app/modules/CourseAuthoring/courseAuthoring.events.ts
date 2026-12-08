@@ -491,6 +491,10 @@ export const applyAuthoringEvent = (
       typeof taskSnapshot.kind === "string" || taskSnapshot.kind === null
         ? taskSnapshot.kind
         : existingTask?.kind;
+    const receivedErrorCode = stringValue(taskSnapshot.errorCode) ?? errorCode;
+    const sameFailure =
+      existingTask?.status === taskStatusValue &&
+      (!receivedErrorCode || existingTask.errorCode === receivedErrorCode);
     const updatedTask: AuthoringTask = {
       taskId: updatedTaskId,
       requestId: requestId ?? existingTask?.requestId ?? "",
@@ -499,12 +503,14 @@ export const applyAuthoringEvent = (
       phase: stringValue(taskSnapshot.phase) ?? phase ?? existingTask?.phase ?? null,
       errorCode:
         taskStatusValue === AUTHORING_TASK_STATUS.FAILED
-          ? (stringValue(taskSnapshot.errorCode) ?? errorCode ?? existingTask?.errorCode ?? null)
+          ? (receivedErrorCode ?? (sameFailure ? existingTask?.errorCode : null) ?? null)
           : null,
       failure:
         taskStatusValue === AUTHORING_TASK_STATUS.FAILED ||
         taskStatusValue === AUTHORING_TASK_STATUS.WAITING_AUTHOR
-          ? (parseAuthoringTaskFailure(taskSnapshot.failure) ?? existingTask?.failure ?? null)
+          ? taskSnapshot.failure === undefined && sameFailure
+            ? (existingTask?.failure ?? null)
+            : parseAuthoringTaskFailure(taskSnapshot.failure)
           : null,
       outputId: stringValue(taskSnapshot.outputId) ?? outputId ?? existingTask?.outputId ?? null,
     };

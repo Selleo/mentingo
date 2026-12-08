@@ -46,6 +46,7 @@ export const parseAuthoringTaskFailure = (value: unknown): AuthoringTaskFailure 
 export const canRetryAuthoringTask = (task: AuthoringTask): boolean => {
   if (task.status !== AUTHORING_TASK_STATUS.FAILED) return false;
   if (!task.failure) return true;
+  if (task.failure.code === "autonomous_input_required") return false;
   return (
     task.failure.retryable &&
     (task.failure.recoveryAction === AUTHORING_RECOVERY_ACTION.RETRY_FAILED_PARTS ||
@@ -68,21 +69,31 @@ export const authoringTaskRetryLabel = (task: AuthoringTask): string => {
   return "retry";
 };
 
-export const authoringTaskFailureLabel = (task: AuthoringTask): string => {
-  if (task.failure) {
-    if (task.failure.code === "autonomous_input_required") return "failureAutonomousInput";
-    if (task.failure.recoveryAction === AUTHORING_RECOVERY_ACTION.ANSWER_QUESTION)
-      return "failureAnswerQuestion";
-    if (
-      task.failure.recoveryAction === AUTHORING_RECOVERY_ACTION.SERVICE_FIX ||
-      !task.failure.retryable
-    )
-      return "failureServiceFix";
-    if (task.failure.category === AUTHORING_FAILURE_CATEGORY.PROVIDER) return "failureProvider";
-    if (task.failure.category === AUTHORING_FAILURE_CATEGORY.EVIDENCE) return "failureEvidence";
-    return "failureGeneration";
+export const authoringTaskFailureLabel = (
+  task: AuthoringTask,
+  hasOpenQuestion = false,
+): string | null => {
+  const { failure, status } = task;
+  if (status === AUTHORING_TASK_STATUS.WAITING_AUTHOR) {
+    if (!failure || failure.recoveryAction !== AUTHORING_RECOVERY_ACTION.ANSWER_QUESTION)
+      return null;
+    return hasOpenQuestion ? "failureAnswerQuestion" : "failureInputInChat";
   }
-  return task.errorCode === "task_execution_failed" ? "taskExecutionFailed" : "taskFailed";
+  if (status !== AUTHORING_TASK_STATUS.FAILED) return null;
+  if (!failure) return "taskFailed";
+  if (failure.code === "autonomous_input_required") return "failureAutonomousInput";
+  if (failure.recoveryAction === AUTHORING_RECOVERY_ACTION.ANSWER_QUESTION)
+    return "failureInputInChat";
+  if (failure.category === AUTHORING_FAILURE_CATEGORY.EVIDENCE) return "failureEvidence";
+  if (!canRetryAuthoringTask(task)) return "failureServiceFix";
+  if (failure.recoveryAction === AUTHORING_RECOVERY_ACTION.RETRY_PROVIDER) return "failureProvider";
+  if (
+    failure.code === "lesson_source_language_mismatch" ||
+    failure.code === "lesson_source_question_count_mismatch"
+  )
+    return "failureSourceMismatch";
+  if (failure.code === "database_transient") return "failureSaveInterrupted";
+  return "failureGeneration";
 };
 
 export const attachAuthoringTaskFailures = (

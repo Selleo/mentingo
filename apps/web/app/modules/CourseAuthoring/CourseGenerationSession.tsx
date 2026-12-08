@@ -658,6 +658,7 @@ const CourseGenerationWorkspace = ({
           error,
           t,
           t("courseAuthoring.errors.applicationFailed"),
+          { allowUntranslatedMessage: false },
         ),
       });
     },
@@ -718,6 +719,7 @@ const CourseGenerationWorkspace = ({
             error,
             t,
             t("courseAuthoring.errors.invalidCommand"),
+            { allowUntranslatedMessage: false },
           ),
         });
       },
@@ -744,6 +746,7 @@ const CourseGenerationWorkspace = ({
           error,
           t,
           t("courseAuthoring.errors.invalidCommand"),
+          { allowUntranslatedMessage: false },
         ),
       });
       throw error;
@@ -765,6 +768,7 @@ const CourseGenerationWorkspace = ({
             error,
             t,
             t("courseAuthoring.errors.invalidCommand"),
+            { allowUntranslatedMessage: false },
           ),
         });
         throw error;
@@ -817,6 +821,7 @@ const CourseGenerationWorkspace = ({
             error,
             t,
             t("courseAuthoring.errors.invalidCommand"),
+            { allowUntranslatedMessage: false },
           ),
         });
         throw error;
@@ -841,6 +846,7 @@ const CourseGenerationWorkspace = ({
           error,
           t,
           t("courseAuthoring.errors.invalidCommand"),
+          { allowUntranslatedMessage: false },
         ),
       });
       throw error;
@@ -1038,6 +1044,7 @@ const CourseGenerationWorkspace = ({
               error,
               t,
               t("courseAuthoring.errors.invalidCommand"),
+              { allowUntranslatedMessage: false },
             ),
           });
           throw error;
@@ -1118,6 +1125,7 @@ const CourseGenerationWorkspace = ({
               error,
               t,
               t("courseAuthoring.errors.invalidCommand"),
+              { allowUntranslatedMessage: false },
             ),
           });
           throw error;
@@ -1220,6 +1228,7 @@ const CourseGenerationWorkspace = ({
             error,
             t,
             t("courseAuthoring.errors.invalidCommand"),
+            { allowUntranslatedMessage: false },
           ),
         });
         throw error;
@@ -1424,6 +1433,7 @@ const CourseGenerationWorkspace = ({
           error,
           t,
           t("courseAuthoring.errors.invalidCommand"),
+          { allowUntranslatedMessage: false },
         ),
       });
     }
@@ -1476,6 +1486,11 @@ const CourseGenerationWorkspace = ({
       return title ? [[preview.taskId, title]] : [];
     }),
   ]);
+  const openQuestionTaskIds = new Set(
+    projection.questions
+      .filter((question) => !question.answered)
+      .map((question) => question.taskId),
+  );
   const taskLabels = authoringTaskDisplayLabels(agentTasks, knownTaskLabels, t);
   const turnByRequestId = new Map((session?.turns ?? []).map((turn) => [turn.requestId, turn]));
   const activeTurnRequestIds = authoringChat.awaitingRequestReceipt
@@ -1694,6 +1709,7 @@ const CourseGenerationWorkspace = ({
             taskSequences={taskSequences}
             taskLabels={taskLabels}
             questions={[]}
+            openQuestionTaskIds={openQuestionTaskIds}
             assetTasks={phase === "lessons" || phase === "request" ? assetTasks : []}
             applications={[]}
             connection={connection}
