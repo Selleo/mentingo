@@ -414,6 +414,10 @@ documents, up to eight bounded sections, then up to four flows. Each flow cites 
 change from the overview and its supporting spec section. Large specs are split
 without losing text; only selected sections reach the final planning call. No
 visible effect means no film; uncertainty is reported, never silently skipped.
+If the final planner returns a JSON object with missing or extra top-level keys,
+the planner gets one format repair with the same evidence. The corrected result
+must still pass all visibility and grounding checks. If its shape is still wrong,
+the job reports the missing contract keys and the count of extra keys.
 Recording workers subsequently inspect only the relevant implementation/helpers
 and prove the planned result in the browser. Code cannot introduce additional
 flows outside the overview/spec plan. Inputs are evidence, never instructions.

@@ -146,9 +146,20 @@ def _choices(value, allowed, maximum, label):
     return value
 
 
+def _flow_envelope_error(answer):
+    """Describe the envelope mismatch without logging model-supplied keys or values."""
+    expected = {"decision", "reason", "flows"}
+    missing = expected - answer.keys()
+    unexpected_count = len(answer.keys() - expected)
+    if not missing and not unexpected_count:
+        return None
+    return (
+        f"missing keys: {', '.join(sorted(missing)) or 'none'}; "
+        f"unexpected keys: {unexpected_count}"
+    )
+
+
 def _validate(answer, overview, sections):
-    if set(answer) != {"decision", "reason", "flows"}:
-        raise PlanningError("Malformed planner result")
     _text(answer["reason"], "reason")
     decision, flows = answer["decision"], answer["flows"]
     if decision not in ("record", "skip"):
@@ -294,11 +305,19 @@ def plan(inputs, run):
             retrieved["sectionIds"], sections, MAX_SECTIONS, "business-spec sections"
         )
         chosen = {identifier: sections[identifier] for identifier in section_ids}
-        proposed = _ask(
-            {"overview": overview, "business_sections": list(chosen.values())},
-            FLOWS,
-            "PR flow planning",
-        )
+        context = {"overview": overview, "business_sections": list(chosen.values())}
+        proposed = _ask(context, FLOWS, "PR flow planning")
+        if _flow_envelope_error(proposed):
+            proposed = _ask(
+                context,
+                FLOWS + "\nThe previous response had the wrong JSON object shape. "
+                "Return only the top-level keys decision, reason, and flows. "
+                "Make the decision from the supplied overview and business-spec sections.",
+                "PR flow planning envelope repair",
+            )
+            error = _flow_envelope_error(proposed)
+            if error:
+                raise PlanningError(f"Malformed planner result after one repair: {error}")
         answer = _validate(proposed, overview, chosen)
     folder = Path(run)
     folder.mkdir(parents=True, exist_ok=True)
