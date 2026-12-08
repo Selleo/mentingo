@@ -573,4 +573,69 @@ const enabled = Boolean(process.env.AUTHORING_TEST_DATABASE_URL);
       });
     },
   );
+  it("rejects a stale lesson export and accepts a fresh one without overwriting the manual edit", async () => {
+    await runner.runWithTenant(actor.tenantId, async () => {
+      const language = SUPPORTED_LANGUAGES.EN;
+      const lessonService = app.get(AdminLessonService);
+      const lessonId = await lessonService.createLessonForChapter(
+        {
+          chapterId,
+          type: "content",
+          title: "Original title",
+          description: "<p>Original body</p>",
+        },
+        actor,
+        language,
+      );
+      const contextService = app.get(CourseAuthoringContextService);
+      const readBaseline = async () => {
+        const context = await contextService.getContext(courseId, { language }, actor, [chapterId]);
+        const lesson = context.chapters[0]?.lessons.find((item) => item.id === lessonId);
+        if (!lesson) throw new Error("Missing lesson baseline");
+        return lesson.baselineHash;
+      };
+      const sessionId = randomUUID();
+      const generatedBody = "<p>Generated lesson body</p>";
+      const prepare = (baselineHash: string): PreparedCourseAuthoringApplication => ({
+        courseId,
+        sessionId,
+        exportId: randomUUID(),
+        exportHash: createHash("sha256").update(baselineHash).digest("hex"),
+        operations: [
+          {
+            type: "lesson.metadata.update",
+            operationId: randomUUID(),
+            targetId: lessonId,
+            language,
+            baselineHash,
+            dependencies: [],
+            payload: { description: generatedBody },
+          },
+        ],
+        assetMappings: {},
+        assetMimeTypes: {},
+        preparedDocumentIds: {},
+      });
+
+      const stale = prepare(await readBaseline());
+      const manualTitle = "Title saved while AI was working";
+      await lessonService.updateLesson(lessonId, { language, title: manualTitle }, actor);
+      const [before] = await db.select().from(lessons).where(eq(lessons.id, lessonId));
+
+      await expect(apply.applyPreparedExport(stale, actor)).rejects.toThrow(
+        "courseAuthoring.errors.baselineChanged",
+      );
+      expect(await db.select().from(lessons).where(eq(lessons.id, lessonId))).toEqual([before]);
+      const repository = app.get(CourseAuthoringApplicationRepository);
+      expect(
+        await repository.findReceipt(courseId, stale.exportId, actor.tenantId),
+      ).toBeNull();
+
+      const refreshed = prepare(await readBaseline());
+      await apply.applyPreparedExport(refreshed, actor);
+      const [saved] = await db.select().from(lessons).where(eq(lessons.id, lessonId));
+      expect(saved?.title?.en).toBe(manualTitle);
+      expect(load(saved?.description?.en ?? "")("body").text()).toBe("Generated lesson body");
+    });
+  });
 });
