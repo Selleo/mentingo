@@ -4882,6 +4882,10 @@
     "navigation": {
       "previousLesson": "Vorherige Lektion",
       "nextLesson": "Nächste Lektion"
+    },
+    "topBar": {
+      "courseKicker": "Kurs",
+      "backToCourse": "Zurück zum Kursinhalt"
     }
   },
   "studentCourseView": {

@@ -4883,6 +4883,10 @@
     "navigation": {
       "previousLesson": "Previous lesson",
       "nextLesson": "Next lesson"
+    },
+    "topBar": {
+      "courseKicker": "Course",
+      "backToCourse": "Back to course contents"
     }
   },
   "studentCourseView": {

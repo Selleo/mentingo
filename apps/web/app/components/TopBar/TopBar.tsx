@@ -15,6 +15,7 @@ import { getPageNameFromTitle } from "~/utils/setPageTitle";
 
 import { useBreadcrumbsStore } from "./breadcrumbsStore";
 import { HelpMenu } from "./HelpMenu";
+import { TopBarBackHeader } from "./TopBarBackHeader";
 import { TopBarBreadcrumbs } from "./TopBarBreadcrumbs";
 
 import type { TopBarBreadcrumb } from "./TopBar.types";
@@ -36,6 +37,7 @@ export function TopBar() {
   const isTabletOrWider = useMediaQuery(TABLET_MEDIA_QUERY);
 
   const pageBreadcrumbs = useBreadcrumbsStore((state) => state.breadcrumbs);
+  const backHeader = useBreadcrumbsStore((state) => state.backHeader);
   const documentTitle = useDocumentTitle();
   const hasConfigurationIssues = useHasConfigurationIssues();
   const { hasAccess: canViewAnnouncements } = usePermissions({
@@ -59,12 +61,24 @@ export function TopBar() {
   return (
     <header className="sticky top-0 z-40 flex h-[var(--top-bar-height)] shrink-0 items-center justify-between gap-mds-16 border-b border-mds-border bg-[color-mix(in_srgb,var(--primary-50)_85%,transparent)] px-mds-16 backdrop-blur-mds-pill md:px-mds-24 2xl:px-mds-32">
       <div className="flex min-w-0 items-center gap-mds-12">
-        {!isDesktop && <MobileMenuToggle hasConfigurationIssues={hasConfigurationIssues} />}
-        <TopBarBreadcrumbs breadcrumbs={breadcrumbs} />
+        {/* Pages with a back header (lessons) leave through the back button, so no menu toggle. */}
+        {!isDesktop && !backHeader && (
+          <MobileMenuToggle hasConfigurationIssues={hasConfigurationIssues} />
+        )}
+        {backHeader ? (
+          <TopBarBackHeader backHeader={backHeader} />
+        ) : (
+          <TopBarBreadcrumbs breadcrumbs={breadcrumbs} />
+        )}
       </div>
 
       <div className="flex shrink-0 items-center gap-mds-8">
-        <NavigationGlobalSearchWrapper containerClassName={cn("shrink-0", { "w-80": isDesktop })} />
+        {/* Lesson pages (back header) keep the bar focused on the course: no global search. */}
+        {!backHeader && (
+          <NavigationGlobalSearchWrapper
+            containerClassName={cn("shrink-0", { "w-80": isDesktop })}
+          />
+        )}
 
         {isTabletOrWider && (
           <>

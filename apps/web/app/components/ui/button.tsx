@@ -70,6 +70,9 @@ const buttonVariantStyles = cva(
           designSystemFieldClassName,
           "justify-start gap-mds-8 text-left font-mds-text font-normal",
         ),
+        // Square back button (use with size="icon"), e.g. the lesson top bar. Secondary text colour
+        // at rest; the arrow and the border take the tenant's Primary 700 on hover.
+        back: "rounded-mds-button border border-mds-border bg-background text-mds-text-secondary hover:border-primary-700 hover:text-primary-700",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },

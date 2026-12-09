@@ -1,5 +1,6 @@
 import {
   Archive,
+  ArrowLeft,
   ArrowRight,
   Download,
   Plus,
@@ -196,6 +197,18 @@ export const ButtonsSection = () => (
           <Button variant="outline" size="icon">
             <Plus aria-hidden="true" className="size-5" />
             <span className="sr-only">Dodaj</span>
+          </Button>
+        </ComponentExample>
+        <ComponentExample
+          label="Powrót"
+          code={
+            '<Button asChild variant="back" size="icon">\n  <Link to={href} aria-label={t("…")}>\n    <ArrowLeft aria-hidden="true" className="size-5" />\n  </Link>\n</Button>'
+          }
+          description="Kwadrat 40 px z obramowaniem --mds-color-border, strzałka w --mds-color-text-secondary. Po najechaniu strzałka i obramowanie w Primary 700 organizacji. Np. powrót z lekcji do spisu treści kursu w górnym pasku."
+        >
+          <Button variant="back" size="icon">
+            <ArrowLeft aria-hidden="true" className="size-5" />
+            <span className="sr-only">Wróć</span>
           </Button>
         </ComponentExample>
         <ComponentExample

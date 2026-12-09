@@ -4889,6 +4889,10 @@
     "navigation": {
       "previousLesson": "Předchozí lekce",
       "nextLesson": "Další lekce"
+    },
+    "topBar": {
+      "courseKicker": "Kurz",
+      "backToCourse": "Zpět na obsah kurzu"
     }
   },
   "studentCourseView": {

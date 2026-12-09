@@ -4884,6 +4884,10 @@
     "navigation": {
       "previousLesson": "Ankstesnė pamoka",
       "nextLesson": "Kita pamoka"
+    },
+    "topBar": {
+      "courseKicker": "Kursas",
+      "backToCourse": "Grįžti į kurso turinį"
     }
   },
   "studentCourseView": {

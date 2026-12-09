@@ -17,6 +17,10 @@ import {
   CourseAccessProvider,
   useCourseAccessProvider,
 } from "~/modules/Courses/context/CourseAccessProvider";
+import {
+  COURSE_OVERVIEW_TAB_SEARCH_PARAM,
+  COURSE_OVERVIEW_TABS,
+} from "~/modules/Courses/CourseView/TableOfContent/CourseOverviewTabs";
 import { LearningModeBanner } from "~/modules/Courses/Lesson/LearningModeBanner";
 import { LessonContent } from "~/modules/Courses/Lesson/LessonContent";
 import { LessonSidebar } from "~/modules/Courses/Lesson/LessonSidebar";
@@ -226,24 +230,19 @@ export default function LessonPage() {
     return null;
   }
 
-  const breadcrumbs = [
-    {
-      title: t("studentCoursesView.breadcrumbs.courses"),
-      href: "/courses",
-    },
-    { title: course.title, href: `/course/${courseId}` },
-    {
-      title: currentChapter?.title ?? t("studentLessonView.other.chapter"),
-      href: `/course/${courseId}/lesson/${lessonId}`,
-    },
-  ];
+  const topBarBackHeader = {
+    href: `/course/${courseId}?${COURSE_OVERVIEW_TAB_SEARCH_PARAM}=${COURSE_OVERVIEW_TABS.TOC}`,
+    backLabel: t("studentLessonView.topBar.backToCourse"),
+    kicker: t("studentLessonView.topBar.courseKicker"),
+    title: course.title,
+  };
 
   return (
     <CourseAccessProvider course={course}>
       <LessonLearningTimeTracker lessonId={lesson.id} learningStateId={lesson.learningStateId} />
       <PageWrapper
         className="h-auto"
-        breadcrumbs={breadcrumbs}
+        topBarBackHeader={topBarBackHeader}
         aboveBreadcrumbs={<LearningModeBanner />}
       >
         <div className="flex w-full max-w-full flex-col gap-6">
