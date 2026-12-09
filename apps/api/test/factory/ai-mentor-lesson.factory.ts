@@ -25,9 +25,10 @@ import type { DatabasePg, UUIDType } from "src/common";
 
 export type AiMentorLessonTest = Omit<
   InferInsertModel<typeof aiMentorLessons>,
-  "tenantId" | "name"
+  "tenantId" | "name" | "customTtsReference"
 > & {
   name: LocalizedText;
+  customTtsReference?: LocalizedText | null;
 };
 
 export type ConfiguredAiMentorLessonTest = {
@@ -45,6 +46,9 @@ export const createAiMentorLessonFactory = (db: DatabasePg) =>
           .values({
             ...aiMentorLesson,
             name: buildJsonbFieldWithMultipleEntries(aiMentorLesson.name),
+            customTtsReference: aiMentorLesson.customTtsReference
+              ? buildJsonbFieldWithMultipleEntries(aiMentorLesson.customTtsReference)
+              : null,
           })
           .returning();
 
