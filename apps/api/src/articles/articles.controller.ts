@@ -224,6 +224,7 @@ export class ArticlesController {
   }
 
   @Get("drafts")
+  @RequireFeature({ features: [FEATURES.ARTICLES] })
   @Validate({
     request: [{ type: "query", name: "language", schema: supportedLanguagesSchema }],
     response: getArticlesResponseSchema,
@@ -383,6 +384,7 @@ export class ArticlesController {
 
   @ApiOperation({ summary: "Add a new language to an article" })
   @Post("article/:id")
+  @RequireFeature({ features: [FEATURES.ARTICLES] })
   @Validate({
     request: [
       { type: "param", name: "id", schema: UUIDSchema },
@@ -433,6 +435,7 @@ export class ArticlesController {
   }
 
   @Post(":id/upload")
+  @RequireFeature({ features: [FEATURES.ARTICLES] })
   @UseInterceptors(FileInterceptor("file"))
   @ApiConsumes("multipart/form-data")
   @Validate({
@@ -490,6 +493,7 @@ export class ArticlesController {
   }
 
   @Post("preview")
+  @RequireFeature({ features: [FEATURES.ARTICLES] })
   @Validate({
     request: [{ type: "body", schema: previewArticleRequestSchema }],
     response: baseResponse(previewArticleResponseSchema),

@@ -87,7 +87,10 @@ export class DocumentService {
   async deleteAllDocumentsIfLast(lessonId: UUIDType, trx?: DatabasePg) {
     const documentIds = await this.documentRepository.findDocumentsWithLastLink(lessonId, trx);
     if (documentIds.length) {
-      await this.documentRepository.deleteDocuments(documentIds.map((doc) => doc.documentId));
+      await this.documentRepository.deleteDocuments(
+        documentIds.map((doc) => doc.documentId),
+        trx,
+      );
     }
   }
 }

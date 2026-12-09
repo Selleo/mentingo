@@ -19,6 +19,8 @@ import { createGroupFactory } from "../../../test/factory/group.factory";
 import { createUserFactory } from "../../../test/factory/user.factory";
 import { truncateTables, truncateAllTables, cookieFor } from "../../../test/helpers/test-helpers";
 
+import { INBOX_TITLE_FILTER_CASES } from "./announcements.controller.scenarios";
+
 import type { INestApplication } from "@nestjs/common";
 import type { DatabasePg, UUIDType } from "src/common";
 
@@ -398,6 +400,36 @@ describe("AnnouncementsController (e2e)", () => {
       expect(response.body.data.length).toBe(1);
     });
 
+    it.each(INBOX_TITLE_FILTER_CASES)(
+      "finds an announcement by the $filter the reader sees in the base-language fallback",
+      async ({ filter }) => {
+        const admin = await userFactory
+          .withCredentials({ password })
+          .withAdminSettings(db)
+          .create();
+        const student = await userFactory
+          .withCredentials({ password })
+          .withUserSettings(db)
+          .create();
+        const studentCookies = await cookieFor(student, app);
+        await request(app.getHttpServer())
+          .post("/api/announcements")
+          .set("Cookie", await cookieFor(admin, app))
+          .send(createAnnouncementBody("Quarterly update"))
+          .expect(201);
+
+        const response = await request(app.getHttpServer())
+          .get("/api/announcements/user/me")
+          .query({ language: SUPPORTED_LANGUAGES.PL, [filter]: "Quarterly" })
+          .set("Cookie", studentCookies)
+          .expect(200);
+
+        expect(response.body.data).toEqual([
+          expect.objectContaining({ title: "Quarterly update" }),
+        ]);
+      },
+    );
+
     it("unauthenticated request returns 401", async () => {
       await request(app.getHttpServer()).get("/api/announcements/user/me").expect(401);
     });
@@ -443,6 +475,19 @@ describe("AnnouncementsController (e2e)", () => {
         .set("Cookie", adminCookies)
         .send(createAnnouncementBody("Group announcement", "Hello group", group.id))
         .expect(201);
+    });
+
+    it("rejects an unknown group without leaving a half-created announcement behind", async () => {
+      const admin = await userFactory.withCredentials({ password }).withAdminSettings(db).create();
+
+      const response = await request(app.getHttpServer())
+        .post("/api/announcements")
+        .set("Cookie", await cookieFor(admin, app))
+        .send(createAnnouncementBody("Group announcement", "Hello group", faker.string.uuid()))
+        .expect(404);
+
+      expect(response.body.message).toBe("adminGroupsView.updateGroup.groupNotFound");
+      expect(await baseDb.select({ id: announcements.id }).from(announcements)).toEqual([]);
     });
 
     it("rejects announcement without base language translation", async () => {

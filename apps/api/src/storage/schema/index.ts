@@ -2179,13 +2179,18 @@ export const documents = pgTable(
     fileName: text("file_name").notNull(),
     contentType: text("content_type").notNull(),
     byteSize: bigint("byte_size", { mode: "number" }).notNull(),
-    checksum: text("check_sum").notNull().unique(),
+    checksum: text("check_sum").notNull(),
     status: text("status").notNull().default("processing"), // 'processing' | 'ready' | 'failed'
     errorMessage: text("error_message"),
     metadata: jsonb("metadata"),
     tenantId,
   },
-  withTenantIdIndex("documents"),
+  withTenantIdIndex("documents", (table) => ({
+    tenantChecksumUniqueIdx: uniqueIndex("documents_tenant_id_check_sum_unique_idx").on(
+      table.tenantId,
+      table.checksum,
+    ),
+  })),
 );
 
 export const docChunks = pgTable(
