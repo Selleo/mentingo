@@ -4805,10 +4805,18 @@
       "autoplay": "Autoplay"
     },
     "sideSection": {
-      "header": "Table of content:",
       "other": {
         "courseProgress": "Course progress:"
-      }
+      },
+      "legend": {
+        "completed": "Completed",
+        "inProgress": "In progress",
+        "todo": "To do",
+        "locked": "Locked"
+      },
+      "chapterLessonCount": "{{completed}}/{{total}} lessons",
+      "quizQuestionCount_one": "{{count}} question",
+      "quizQuestionCount_other": "{{count}} questions"
     },
     "validation": {
       "answerCannotBeEmpty": "Answer cannot be empty.",

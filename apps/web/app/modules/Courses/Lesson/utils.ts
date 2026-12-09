@@ -1,8 +1,15 @@
 import { t } from "i18next";
 import { find, flatMap } from "lodash-es";
+import { match } from "ts-pattern";
 
 import { QuestionType } from "~/modules/Admin/EditCourse/CourseLessons/NewLesson/QuizLessonForm/QuizLessonForm.types";
-import { LESSON_PROGRESS_STATUSES, type QuizForm } from "~/modules/Courses/Lesson/types";
+import {
+  LESSON_OUTLINE_STATES,
+  LESSON_PROGRESS_STATUSES,
+  type LessonOutlineState,
+  type ProgressStatus,
+  type QuizForm,
+} from "~/modules/Courses/Lesson/types";
 import { getBlankAnswerIds, getBlankCount } from "~/utils/blankAnswerMarkers";
 
 import type {
@@ -517,3 +524,24 @@ export const findFirstNonCompletedLessonId = (course: GetCourseResponse["data"])
       isResumableLessonStatus(lesson.status),
   )?.id;
 };
+
+/**
+ * Maps a lesson or chapter progress status to the four outline states of the lesson sidebar.
+ * Awaiting review reads as in progress and a failed quiz as still to do; the exact status stays
+ * available as screen reader text next to the icon.
+ */
+export const getLessonOutlineState = (status: ProgressStatus): LessonOutlineState =>
+  match(status)
+    .with(LESSON_PROGRESS_STATUSES.COMPLETED, () => LESSON_OUTLINE_STATES.DONE)
+    .with(
+      LESSON_PROGRESS_STATUSES.IN_PROGRESS,
+      LESSON_PROGRESS_STATUSES.AWAITING_REVIEW,
+      () => LESSON_OUTLINE_STATES.CURRENT,
+    )
+    .with(LESSON_PROGRESS_STATUSES.BLOCKED, () => LESSON_OUTLINE_STATES.LOCKED)
+    .with(
+      LESSON_PROGRESS_STATUSES.NOT_STARTED,
+      LESSON_PROGRESS_STATUSES.FAILED,
+      () => LESSON_OUTLINE_STATES.TODO,
+    )
+    .exhaustive();

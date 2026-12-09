@@ -1,23 +1,21 @@
 import { Link, useLocation } from "@remix-run/react";
-import { last } from "lodash-es";
+import { ChevronDown } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { match } from "ts-pattern";
 
-import { LESSON_STATUS_TO_PROGRESS, ProgressBadge } from "~/components/Badges/ProgressBadge";
+import { LESSON_STATUS_TO_PROGRESS } from "~/components/Badges/ProgressBadge";
 import CourseProgress from "~/components/CourseProgress";
-import { Icon } from "~/components/Icon";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "~/components/ui/accordion";
-import { Badge } from "~/components/ui/badge";
-import { CategoryChip } from "~/components/ui/CategoryChip";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
 import { useLessonsSequence } from "~/hooks/useLessonsSequence";
 import { cn } from "~/lib/utils";
+import { LessonType } from "~/modules/Admin/EditCourse/EditCourse.types";
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
 import { LessonTypeIcon } from "~/modules/Courses/CourseView/LessonTypeIcon";
 import {
@@ -25,12 +23,20 @@ import {
   getLessonTypeTranslationKey,
 } from "~/modules/Courses/CourseView/lessonTypes";
 import { isCourseAttemptCompleted } from "~/modules/Courses/utils/courseCompletion";
+import { formatDuration } from "~/modules/Courses/utils/formatDuration";
 
 import { LEARNING_HANDLES } from "../../../../e2e/data/learning/handles";
 import { getChaptersWithAccess } from "../utils";
 
-import { LESSON_PROGRESS_STATUSES, type ProgressStatus } from "./types";
-import { getCurrentChapterId } from "./utils";
+import { ChapterProgressRing } from "./ChapterProgressRing";
+import { LessonStateIcon } from "./LessonStateIcon";
+import {
+  LESSON_OUTLINE_STATES,
+  LESSON_PROGRESS_STATUSES,
+  type LessonOutlineState,
+  type ProgressStatus,
+} from "./types";
+import { getCurrentChapterId, getLessonOutlineState } from "./utils";
 
 import type { GetCourseResponse } from "~/api/generated-api";
 
@@ -38,14 +44,6 @@ type LessonSidebarProps = {
   course: GetCourseResponse["data"];
   lessonId: string;
 };
-
-const progressBadge = {
-  completed: "InputRoundedMarkerSuccess",
-  in_progress: "InProgress",
-  not_started: "NotStartedRounded",
-  blocked: "Blocked",
-  awaiting_review: "InProgress",
-} as const;
 
 export const LessonSidebar = ({ course, lessonId }: LessonSidebarProps) => {
   const { t } = useTranslation();
@@ -72,161 +70,233 @@ export const LessonSidebar = ({ course, lessonId }: LessonSidebarProps) => {
     setActiveChapter(value);
   };
 
-  const getPreviewIcon = () => progressBadge[LESSON_PROGRESS_STATUSES.NOT_STARTED];
-
   if (!course) return null;
+
+  const legendStates: { state: LessonOutlineState; label: string }[] = [
+    {
+      state: LESSON_OUTLINE_STATES.DONE,
+      label: t("studentLessonView.sideSection.legend.completed"),
+    },
+    {
+      state: LESSON_OUTLINE_STATES.CURRENT,
+      label: t("studentLessonView.sideSection.legend.inProgress"),
+    },
+    { state: LESSON_OUTLINE_STATES.TODO, label: t("studentLessonView.sideSection.legend.todo") },
+    {
+      state: LESSON_OUTLINE_STATES.LOCKED,
+      label: t("studentLessonView.sideSection.legend.locked"),
+    },
+  ];
 
   return (
     <TooltipProvider>
       <div
         data-testid={LEARNING_HANDLES.LESSON_SIDEBAR}
-        className="sticky top-0 h-auto max-h-fit min-h-screen overflow-y-scroll rounded-lg bg-white"
+        className="lg:sticky lg:top-[calc(var(--top-bar-height)+var(--mds-space-16))] lg:max-h-[calc(100vh-var(--top-bar-height)-var(--mds-space-32))] lg:overflow-y-auto rounded-mds-card border border-mds-border bg-mds-bg-surface"
       >
-        <div className="flex flex-col gap-y-12">
-          <div className="flex flex-col gap-y-4 px-8 pt-8">
-            <div className="flex justify-between">
-              <CategoryChip category={course.category} className="body-sm-md bg-primary-50" />
-            </div>
-            <h2 className="h6 text-neutral-950">{course.title}</h2>
-            <CourseProgress
-              label={t("studentLessonView.sideSection.other.courseProgress")}
-              completedLessonCount={course.completedChapterCount ?? 0}
-              courseLessonCount={course.courseChapterCount ?? 0}
-              isCompleted={isCourseAttemptCompleted(course)}
-              redactProgress={isPreviewMode}
-            />
-          </div>
-          <div className="flex flex-col gap-y-4 px-4">
-            <p className="body-lg-md px-4 text-neutral-950">
-              {t("studentLessonView.sideSection.header")}
-            </p>
-            <div className="flex flex-col">
-              <Accordion
-                type="single"
-                collapsible
-                value={activeChapter}
-                onValueChange={handleAccordionChange}
+        <div className="flex flex-col gap-y-mds-16 p-mds-16">
+          <CourseProgress
+            label={t("studentLessonView.sideSection.other.courseProgress")}
+            completedLessonCount={course.completedChapterCount ?? 0}
+            courseLessonCount={course.courseChapterCount ?? 0}
+            isCompleted={isCourseAttemptCompleted(course)}
+            redactProgress={isPreviewMode}
+            completedSegmentClassName="bg-primary"
+          />
+
+          <div>
+            {!isPreviewMode && (
+              <ul
+                aria-hidden="true"
+                className="mb-mds-12 flex flex-wrap gap-x-mds-16 gap-y-mds-8 text-mds-button-sm text-mds-text-muted"
               >
-                {chapters?.map(
-                  ({
-                    id,
-                    title,
-                    lessons,
-                    chapterProgress = CHAPTER_PROGRESS_STATUSES.NOT_STARTED,
-                  }) => {
-                    return (
-                      <AccordionItem value={id} key={id}>
-                        <AccordionTrigger
-                          className={cn(
-                            "flex items-start gap-x-4 border border-neutral-200 px-6 py-4 text-start hover:bg-neutral-50 data-[state=closed]:rounded-none data-[state=open]:rounded-t-lg data-[state=open]:border-primary-500 data-[state=open]:bg-primary-50 data-[state=closed]:border-x-transparent data-[state=closed]:border-t-transparent [&[data-state=closed]>svg]:duration-200 [&[data-state=closed]>svg]:ease-out [&[data-state=open]>svg]:rotate-180 [&[data-state=open]>svg]:duration-200 [&[data-state=open]>svg]:ease-out",
-                            {
-                              "data-[state=closed]:border-b-0":
-                                last(course?.chapters)?.id === id || activeChapter !== id,
+                {legendStates.map(({ state: outlineState, label }) => (
+                  <li key={outlineState} className="inline-flex items-center gap-mds-8">
+                    <LessonStateIcon state={outlineState} size="sm" />
+                    {label}
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <Accordion
+              type="single"
+              collapsible
+              value={activeChapter}
+              onValueChange={handleAccordionChange}
+              className="flex flex-col gap-y-mds-16"
+            >
+              {chapters?.map(
+                ({
+                  id,
+                  title,
+                  displayOrder,
+                  lessons,
+                  completedLessonCount,
+                  chapterProgress = CHAPTER_PROGRESS_STATUSES.NOT_STARTED,
+                }) => {
+                  const chapterStatus =
+                    state?.chapterId === id &&
+                    chapterProgress === CHAPTER_PROGRESS_STATUSES.NOT_STARTED
+                      ? CHAPTER_PROGRESS_STATUSES.IN_PROGRESS
+                      : chapterProgress;
+                  const completedInChapter =
+                    completedLessonCount ??
+                    lessons.filter((lesson) => lesson.status === LESSON_PROGRESS_STATUSES.COMPLETED)
+                      .length;
+                  const chapterStatusLabel = t(
+                    `progressBadge.${LESSON_STATUS_TO_PROGRESS[chapterStatus]}`,
+                  );
+                  const chapterOutlineState = getLessonOutlineState(chapterStatus);
+                  // Done and locked chapters show the state circle; every other chapter shows a
+                  // ring with the share of completed lessons (an empty ring when none are done).
+                  const chapterIcon = match(chapterOutlineState)
+                    .with(
+                      LESSON_OUTLINE_STATES.DONE,
+                      LESSON_OUTLINE_STATES.LOCKED,
+                      (outlineState) => (
+                        <LessonStateIcon state={outlineState} label={chapterStatusLabel} />
+                      ),
+                    )
+                    .otherwise(() => (
+                      <ChapterProgressRing
+                        percent={lessons.length ? (completedInChapter / lessons.length) * 100 : 0}
+                        label={chapterStatusLabel}
+                      />
+                    ));
+
+                  return (
+                    <AccordionItem
+                      value={id}
+                      key={id}
+                      className="-mx-mds-8 rounded-mds-field data-[state=open]:bg-mds-bg-page"
+                    >
+                      <AccordionTrigger className="gap-mds-12 rounded-mds-field px-mds-16 py-mds-12 text-start font-normal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--mds-color-focus-outline)] [&[data-state=open]>svg]:rotate-180">
+                        {!isPreviewMode && chapterIcon}
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <span className="text-mds-body-sm font-bold leading-[1.4] tracking-normal text-mds-text">
+                            {displayOrder}. {title}
+                          </span>
+                          <span className="text-mds-button-sm text-mds-text-muted">
+                            {t("studentLessonView.sideSection.chapterLessonCount", {
+                              completed: completedInChapter,
+                              total: lessons.length,
+                            })}
+                          </span>
+                        </span>
+                        <ChevronDown
+                          aria-hidden="true"
+                          className="size-4 shrink-0 text-mds-text-muted transition-transform duration-200 ease-out"
+                        />
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        <ol className="flex flex-col px-mds-8 pb-mds-8">
+                          {lessons?.map(
+                            ({
+                              id,
+                              title,
+                              status,
+                              type,
+                              hasAccess,
+                              estimatedDurationSeconds,
+                              quizQuestionCount,
+                            }) => {
+                              const shouldIgnoreEnrollmentBlockedStatus =
+                                isCourseStudentModeActive &&
+                                hasAccess &&
+                                status === LESSON_PROGRESS_STATUSES.BLOCKED;
+
+                              const effectiveStatus = shouldIgnoreEnrollmentBlockedStatus
+                                ? LESSON_PROGRESS_STATUSES.NOT_STARTED
+                                : status;
+
+                              const isBlocked = match({
+                                isPreviewMode,
+                                shouldIgnoreEnrollmentBlockedStatus,
+                                hasAccess,
+                                status,
+                              })
+                                .with({ isPreviewMode: true }, () => false)
+                                .with({ shouldIgnoreEnrollmentBlockedStatus: true }, () => false)
+                                .with({ status: LESSON_PROGRESS_STATUSES.BLOCKED }, () => true)
+                                .with({ hasAccess: false }, () => true)
+                                .otherwise(() => false);
+
+                              const badgeStatus: ProgressStatus = isBlocked
+                                ? LESSON_PROGRESS_STATUSES.BLOCKED
+                                : effectiveStatus;
+                              const isCurrentLesson = lessonId === id;
+                              const typeLabel = t(getLessonTypeTranslationKey(type), {
+                                defaultValue: type,
+                              });
+
+                              return (
+                                <li key={id}>
+                                  <Link
+                                    to={isBlocked ? "#" : `/course/${course.slug}/lesson/${id}`}
+                                    data-testid={LEARNING_HANDLES.lessonSidebarLessonItem(id)}
+                                    aria-current={isCurrentLesson ? "page" : undefined}
+                                    className={cn(
+                                      "flex items-center gap-mds-12 rounded-mds-field p-mds-8 text-mds-body-sm leading-[1.4] tracking-normal text-mds-text-secondary hover:bg-mds-bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--mds-color-focus-outline)]",
+                                      {
+                                        "cursor-not-allowed": isBlocked,
+                                        "bg-mds-bg-surface font-semibold text-mds-text shadow-sm":
+                                          isCurrentLesson,
+                                      },
+                                    )}
+                                  >
+                                    {!isPreviewMode && (
+                                      <LessonStateIcon
+                                        state={getLessonOutlineState(badgeStatus)}
+                                        label={t(
+                                          `progressBadge.${LESSON_STATUS_TO_PROGRESS[badgeStatus]}`,
+                                        )}
+                                        data-testid={
+                                          isBlocked
+                                            ? LEARNING_HANDLES.lessonSidebarBlockedIndicator(id)
+                                            : undefined
+                                        }
+                                      />
+                                    )}
+                                    <span className="min-w-0 flex-1 break-words">{title}</span>
+                                    <span className="flex shrink-0 items-center gap-mds-8 whitespace-nowrap text-mds-button-sm font-normal text-mds-text-muted">
+                                      <Tooltip>
+                                        <TooltipTrigger asChild>
+                                          <span
+                                            data-testid={LEARNING_HANDLES.lessonSidebarTypeIcon(id)}
+                                            className="flex size-4 items-center justify-center"
+                                            role="img"
+                                            aria-label={typeLabel}
+                                          >
+                                            <LessonTypeIcon type={type} className="size-4" />
+                                          </span>
+                                        </TooltipTrigger>
+                                        <TooltipContent side="top">{typeLabel}</TooltipContent>
+                                      </Tooltip>
+                                      {type !== LessonType.QUIZ &&
+                                        Boolean(estimatedDurationSeconds) && (
+                                          <span>{formatDuration(estimatedDurationSeconds, t)}</span>
+                                        )}
+                                      {type === LessonType.QUIZ && Boolean(quizQuestionCount) && (
+                                        <span>
+                                          {t("studentLessonView.sideSection.quizQuestionCount", {
+                                            count: quizQuestionCount ?? 0,
+                                          })}
+                                        </span>
+                                      )}
+                                    </span>
+                                  </Link>
+                                </li>
+                              );
                             },
                           )}
-                        >
-                          <Badge
-                            variant="icon"
-                            icon={
-                              isPreviewMode
-                                ? getPreviewIcon()
-                                : progressBadge[
-                                    state?.chapterId === id &&
-                                    chapterProgress === CHAPTER_PROGRESS_STATUSES.NOT_STARTED
-                                      ? CHAPTER_PROGRESS_STATUSES.IN_PROGRESS
-                                      : chapterProgress
-                                  ]
-                            }
-                            iconClasses="w-6 h-auto shrink-0"
-                          />
-                          <div className="body-base-md w-full text-start text-neutral-950">
-                            {title}
-                          </div>
-                          <Icon name="CarretDownLarge" className="size-6 text-primary-700" />
-                        </AccordionTrigger>
-                        <AccordionContent className="flex flex-col rounded-b-lg border border-t-0">
-                          {lessons?.map(({ id, title, status, type, hasAccess }) => {
-                            const shouldIgnoreEnrollmentBlockedStatus =
-                              isCourseStudentModeActive &&
-                              hasAccess &&
-                              status === LESSON_PROGRESS_STATUSES.BLOCKED;
-
-                            const effectiveStatus = shouldIgnoreEnrollmentBlockedStatus
-                              ? LESSON_PROGRESS_STATUSES.NOT_STARTED
-                              : status;
-
-                            const isBlocked = match({
-                              isPreviewMode,
-                              shouldIgnoreEnrollmentBlockedStatus,
-                              hasAccess,
-                              status,
-                            })
-                              .with({ isPreviewMode: true }, () => false)
-                              .with({ shouldIgnoreEnrollmentBlockedStatus: true }, () => false)
-                              .with({ status: LESSON_PROGRESS_STATUSES.BLOCKED }, () => true)
-                              .with({ hasAccess: false }, () => true)
-                              .otherwise(() => false);
-
-                            const badgeStatus: ProgressStatus = isBlocked
-                              ? LESSON_PROGRESS_STATUSES.BLOCKED
-                              : effectiveStatus;
-
-                            return (
-                              <Link
-                                key={id}
-                                to={isBlocked ? "#" : `/course/${course.slug}/lesson/${id}`}
-                                data-testid={LEARNING_HANDLES.lessonSidebarLessonItem(id)}
-                                aria-current={lessonId === id ? "page" : undefined}
-                                className={cn("flex gap-x-4 px-6 py-2 hover:bg-neutral-50 pl-10", {
-                                  "cursor-not-allowed hover:bg-transparent opacity-30": isBlocked,
-                                  "border-l-2 border-l-primary-600 bg-primary-50 last:rounded-es-lg":
-                                    lessonId === id,
-                                })}
-                              >
-                                {!isPreviewMode && (
-                                  <ProgressBadge
-                                    progress={LESSON_STATUS_TO_PROGRESS[badgeStatus]}
-                                    hideLabel
-                                    data-testid={
-                                      isBlocked
-                                        ? LEARNING_HANDLES.lessonSidebarBlockedIndicator(id)
-                                        : undefined
-                                    }
-                                  />
-                                )}{" "}
-                                <div className="flex flex-1 flex-col break-words overflow-x-hidden">
-                                  <p className="body-sm-md text-neutral-950">{title}</p>
-                                </div>
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <span
-                                      data-testid={LEARNING_HANDLES.lessonSidebarTypeIcon(id)}
-                                      className="flex size-6 shrink-0 items-center justify-center"
-                                      role="img"
-                                      aria-label={t(getLessonTypeTranslationKey(type), {
-                                        defaultValue: type,
-                                      })}
-                                    >
-                                      <LessonTypeIcon
-                                        type={type}
-                                        className="size-6 text-primary-700"
-                                      />
-                                    </span>
-                                  </TooltipTrigger>
-                                  <TooltipContent side="top">
-                                    {t(getLessonTypeTranslationKey(type), { defaultValue: type })}
-                                  </TooltipContent>
-                                </Tooltip>
-                              </Link>
-                            );
-                          })}
-                        </AccordionContent>
-                      </AccordionItem>
-                    );
-                  },
-                )}
-              </Accordion>
-            </div>
+                        </ol>
+                      </AccordionContent>
+                    </AccordionItem>
+                  );
+                },
+              )}
+            </Accordion>
           </div>
         </div>
       </div>

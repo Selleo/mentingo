@@ -4804,10 +4804,18 @@
       "autoplay": "Autoplay"
     },
     "sideSection": {
-      "header": "Inhaltsverzeichnis:",
       "other": {
         "courseProgress": "Kursverlauf:"
-      }
+      },
+      "legend": {
+        "completed": "Abgeschlossen",
+        "inProgress": "In Bearbeitung",
+        "todo": "Offen",
+        "locked": "Gesperrt"
+      },
+      "chapterLessonCount": "{{completed}}/{{total}} Lektionen",
+      "quizQuestionCount_one": "{{count}} Frage",
+      "quizQuestionCount_other": "{{count}} Fragen"
     },
     "validation": {
       "answerCannotBeEmpty": "Die Antwort darf nicht leer sein.",

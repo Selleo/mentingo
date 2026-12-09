@@ -5074,10 +5074,20 @@
       "autoplay": "Autoodtwarzanie"
     },
     "sideSection": {
-      "header": "Spis treści:",
       "other": {
         "courseProgress": "Postęp w kursie:"
-      }
+      },
+      "legend": {
+        "completed": "Ukończona",
+        "inProgress": "W trakcie",
+        "todo": "Do zrobienia",
+        "locked": "Zablokowana"
+      },
+      "chapterLessonCount": "{{completed}}/{{total}} lekcji",
+      "quizQuestionCount_one": "{{count}} pytanie",
+      "quizQuestionCount_few": "{{count}} pytania",
+      "quizQuestionCount_many": "{{count}} pytań",
+      "quizQuestionCount_other": "{{count}} pytania"
     },
     "validation": {
       "answerCannotBeEmpty": "Odpowiedź nie może być pusta.",

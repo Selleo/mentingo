@@ -4811,10 +4811,20 @@
       "autoplay": "Automatické přehrávání"
     },
     "sideSection": {
-      "header": "Obsah:",
       "other": {
         "courseProgress": "Průběh kurzu:"
-      }
+      },
+      "legend": {
+        "completed": "Dokončeno",
+        "inProgress": "Probíhá",
+        "todo": "K dokončení",
+        "locked": "Zamčeno"
+      },
+      "chapterLessonCount": "{{completed}}/{{total}} lekcí",
+      "quizQuestionCount_one": "{{count}} otázka",
+      "quizQuestionCount_few": "{{count}} otázky",
+      "quizQuestionCount_many": "{{count}} otázky",
+      "quizQuestionCount_other": "{{count}} otázek"
     },
     "validation": {
       "answerCannotBeEmpty": "Odpověď nemůže být prázdná.",

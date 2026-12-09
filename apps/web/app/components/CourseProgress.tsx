@@ -6,6 +6,8 @@ type CourseProgressProps = {
   courseLessonCount: number;
   isCompleted?: boolean;
   redactProgress?: boolean;
+  /** Colour of completed segments; defaults to the secondary colour. */
+  completedSegmentClassName?: string;
 };
 
 const CourseProgress = ({
@@ -14,6 +16,7 @@ const CourseProgress = ({
   courseLessonCount,
   isCompleted = false,
   redactProgress = false,
+  completedSegmentClassName = "bg-secondary-500",
 }: CourseProgressProps) => {
   const getCourseProgressParts = () => {
     return Array.from({ length: courseLessonCount }).map((_, index) => (
@@ -21,7 +24,7 @@ const CourseProgress = ({
         key={index}
         className={cn("h-[5px] flex-grow rounded-[40px]", {
           "bg-success-500": isCompleted,
-          "bg-secondary-500": index < completedLessonCount && !isCompleted,
+          [completedSegmentClassName]: index < completedLessonCount && !isCompleted,
         })}
       />
     ));

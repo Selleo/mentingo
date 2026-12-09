@@ -4806,10 +4806,20 @@
       "autoplay": "Automatinis paleidimas"
     },
     "sideSection": {
-      "header": "Turinio lentelė:",
       "other": {
         "courseProgress": "Kurso eiga:"
-      }
+      },
+      "legend": {
+        "completed": "Baigta",
+        "inProgress": "Vykdoma",
+        "todo": "Reikia atlikti",
+        "locked": "Užrakinta"
+      },
+      "chapterLessonCount": "{{completed}}/{{total}} pamokų",
+      "quizQuestionCount_one": "{{count}} klausimas",
+      "quizQuestionCount_few": "{{count}} klausimai",
+      "quizQuestionCount_many": "{{count}} klausimo",
+      "quizQuestionCount_other": "{{count}} klausimų"
     },
     "validation": {
       "answerCannotBeEmpty": "Atsakymas negali būti tuščias.",
