@@ -1413,9 +1413,6 @@
     "loading": "Chargement des événements",
     "empty": "Aucun événement à afficher",
     "today": "Aujourd'hui",
-    "legend": {
-      "label": "Sources"
-    },
     "microsoft": {
       "staleWarning": "Les événements Microsoft peuvent être obsolètes. Reconnectez-vous ou réessayez à partir des paramètres du compte.",
       "horizonNotice": "Les événements Microsoft sont importés d’il y a 30 jours jusqu’à 6 mois à l’avance, cette plage peut donc être incomplète."
@@ -1562,6 +1559,9 @@
       "courseDueDateRequired": "La date d'échéance est requise pour créer l'événement du calendrier du cours.",
       "courseTitleRequired": "Le titre du cours est requis pour créer l’événement du calendrier du cours.",
       "courseDueDateCalendarSyncFailed": "Échec de la synchronisation de l'échéance du cours avec le calendrier."
+    },
+    "sidebar": {
+      "myCalendars": "Mes agendas"
     }
   },
   "liveTrainingView": {
@@ -10170,7 +10170,8 @@
     "sidebar": {
       "title": "Autres agendas",
       "alwaysVisible": "Toujours visible – défini par votre administrateur",
-      "changeColor": "Changer la couleur de {{name}}"
+      "changeColor": "Changer la couleur de {{name}}",
+      "addCalendar": "Ajouter un agenda"
     },
     "action": {
       "add": "Ajouter un agenda",
@@ -10178,7 +10179,8 @@
       "edit": "Modifier l'agenda",
       "delete": "Supprimer l'agenda",
       "sync": "Synchroniser maintenant",
-      "resetColor": "Utiliser la couleur par défaut"
+      "resetColor": "Utiliser la couleur par défaut",
+      "manage": "Gérer les agendas partagés"
     },
     "manage": {
       "title": "Agendas partagés",

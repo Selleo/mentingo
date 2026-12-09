@@ -1413,9 +1413,6 @@
     "loading": "Ereignisse werden geladen",
     "empty": "Keine Ereignisse zum Anzeigen",
     "today": "Heute",
-    "legend": {
-      "label": "Quellen"
-    },
     "microsoft": {
       "staleWarning": "Microsoft-Termine sind möglicherweise veraltet. Verbinden Sie das Konto neu oder versuchen Sie es in den Kontoeinstellungen erneut.",
       "horizonNotice": "Microsoft-Termine werden von 30 Tagen in der Vergangenheit bis 6 Monate im Voraus importiert; dieser Zeitraum kann unvollständig sein."
@@ -1562,6 +1559,9 @@
       "courseDueDateRequired": "Zum Erstellen des Kurs-Kalenderereignisses ist ein Fälligkeitsdatum erforderlich.",
       "courseTitleRequired": "Zum Erstellen des Kurs-Kalenderereignisses ist ein Kurstitel erforderlich.",
       "courseDueDateCalendarSyncFailed": "Das Kursfälligkeitsdatum konnte nicht mit dem Kalender synchronisiert werden."
+    },
+    "sidebar": {
+      "myCalendars": "Meine Kalender"
     }
   },
   "liveTrainingView": {
@@ -10648,7 +10648,8 @@
     "sidebar": {
       "title": "Weitere Kalender",
       "alwaysVisible": "Immer sichtbar – von Ihrer Administration festgelegt",
-      "changeColor": "Farbe von {{name}} ändern"
+      "changeColor": "Farbe von {{name}} ändern",
+      "addCalendar": "Kalender hinzufügen"
     },
     "action": {
       "add": "Kalender hinzufügen",
@@ -10656,7 +10657,8 @@
       "edit": "Kalender bearbeiten",
       "delete": "Kalender löschen",
       "sync": "Jetzt synchronisieren",
-      "resetColor": "Standardfarbe verwenden"
+      "resetColor": "Standardfarbe verwenden",
+      "manage": "Geteilte Kalender verwalten"
     },
     "manage": {
       "title": "Geteilte Kalender",

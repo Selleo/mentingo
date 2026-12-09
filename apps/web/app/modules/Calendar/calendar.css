@@ -1,4 +1,5 @@
 .calendar-shell {
+  max-height: 60rem;
   overflow: hidden;
   border: 1px solid var(--neutral-200);
   border-radius: 0.5rem;

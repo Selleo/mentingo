@@ -1,36 +1,72 @@
-import { Lock } from "lucide-react";
+import { Lock, Plus, Settings2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { useUpdateCalendarSubscriptionPreferences } from "~/api/mutations/calendar/useUpdateCalendarSubscriptionPreferences";
 import { useVisibleCalendarSubscriptions } from "~/api/queries/calendar/useVisibleCalendarSubscriptions";
+import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
 
+import { CALENDAR_SIDEBAR_ROW_CLASS_NAME, CalendarSidebarSection } from "./CalendarSidebarSection";
 import { CalendarSubscriptionColorPicker } from "./CalendarSubscriptionColorPicker";
 
 import type { VisibleCalendarSubscription } from "../calendarSubscription.types";
 
-export function CalendarSubscriptionsSidebar() {
+type CalendarSubscriptionsSectionProps = {
+  canManageSubscriptions: boolean;
+  onManageSubscriptions: () => void;
+};
+
+export function CalendarSubscriptionsSection({
+  canManageSubscriptions,
+  onManageSubscriptions,
+}: CalendarSubscriptionsSectionProps) {
   const { t } = useTranslation();
   const { data: subscriptions = [] } = useVisibleCalendarSubscriptions();
 
-  if (!subscriptions.length) return null;
+  if (!subscriptions.length && !canManageSubscriptions) return null;
+
+  const manageAction = canManageSubscriptions && (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="size-8 p-0 text-mds-text-muted hover:text-mds-text"
+            onClick={onManageSubscriptions}
+            aria-label={t("calendarSubscription.action.manage")}
+          >
+            <Settings2 className="size-4" aria-hidden="true" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>{t("calendarSubscription.action.manage")}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
 
   return (
-    <aside
-      className="flex shrink-0 flex-col gap-mds-8 self-start rounded-mds-card border border-mds-border bg-mds-bg-surface px-mds-12 py-mds-12 max-lg:w-full lg:max-h-full lg:w-52 lg:overflow-y-auto"
-      aria-label={t("calendarSubscription.sidebar.title")}
-    >
-      <h2 className="px-1 font-mds-display text-mds-body-sm font-semibold text-mds-text">
-        {t("calendarSubscription.sidebar.title")}
-      </h2>
-
-      <ul className="flex flex-wrap gap-x-mds-12 gap-y-1 lg:flex-col lg:flex-nowrap lg:gap-0">
-        {subscriptions.map((subscription) => (
-          <CalendarSubscriptionSidebarItem key={subscription.id} subscription={subscription} />
-        ))}
-      </ul>
-    </aside>
+    <div className="border-t border-mds-border pt-mds-16">
+      <CalendarSidebarSection title={t("calendarSubscription.sidebar.title")} action={manageAction}>
+        {subscriptions.length ? (
+          <ul className="flex flex-wrap gap-x-mds-8 lg:flex-col lg:flex-nowrap">
+            {subscriptions.map((subscription) => (
+              <CalendarSubscriptionSidebarItem key={subscription.id} subscription={subscription} />
+            ))}
+          </ul>
+        ) : (
+          <Button
+            variant="outline"
+            size="sm"
+            className="mx-mds-8 gap-mds-8"
+            onClick={onManageSubscriptions}
+          >
+            <Plus className="size-4" aria-hidden="true" />
+            {t("calendarSubscription.sidebar.addCalendar")}
+          </Button>
+        )}
+      </CalendarSidebarSection>
+    </div>
   );
 }
 
@@ -50,7 +86,7 @@ function CalendarSubscriptionSidebarItem({
     updatePreferences({ subscriptionId: subscription.id, preferences: { color } });
 
   return (
-    <li className="group flex min-w-0 items-center gap-2 rounded-mds-control px-1 py-1.5 hover:bg-mds-bg-subtle">
+    <li className={CALENDAR_SIDEBAR_ROW_CLASS_NAME}>
       <Checkbox
         id={checkboxId}
         checked={subscription.isVisible}

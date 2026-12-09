@@ -30,6 +30,7 @@ For HR and L&D operations, the calendar is a planning and coordination view. It 
 - Connect, replace, reconnect, manually synchronize, or disconnect one Google account, independently of the Outlook connection.
 - Import the connected user's primary Google Calendar as a read-only calendar source and optionally export the same Mentingo commitments to a dedicated `Mentingo` Google calendar.
 - Let administrators add, edit, manually synchronize, and delete shared calendars from an iCal address, choosing a name, default color, audience (everyone, groups, or specific people), and whether the calendar is always visible.
+- Let each person show or hide live trainings, course due dates and their connected Outlook and Google calendars from a "My calendars" panel; the choice is remembered in their browser.
 - Show shared calendars in an "Other calendars" panel where each person can hide or show a calendar (unless it is always visible) and pick their own color.
 - Mask private and confidential Outlook, Google, and shared-calendar events and never expose their location or external link.
 - Show synchronization, reconnect, admin-approval, stale-data, and six-month import-horizon guidance.

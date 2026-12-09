@@ -1414,9 +1414,6 @@
     "loading": "Loading events",
     "empty": "No events to display",
     "today": "Today",
-    "legend": {
-      "label": "Sources"
-    },
     "microsoft": {
       "staleWarning": "Microsoft events may be out of date. Reconnect or retry from Account settings.",
       "horizonNotice": "Microsoft events are imported from 30 days ago through 6 months ahead, so this range may be incomplete."
@@ -1563,6 +1560,9 @@
       "courseDueDateRequired": "Due date is required to create the course calendar event.",
       "courseTitleRequired": "Course title is required to create the course calendar event.",
       "courseDueDateCalendarSyncFailed": "Failed to sync the course due date with the calendar."
+    },
+    "sidebar": {
+      "myCalendars": "My calendars"
     }
   },
   "liveTrainingView": {
@@ -10690,7 +10690,8 @@
     "sidebar": {
       "title": "Other calendars",
       "alwaysVisible": "Always visible – set by your administrator",
-      "changeColor": "Change color of {{name}}"
+      "changeColor": "Change color of {{name}}",
+      "addCalendar": "Add a calendar"
     },
     "action": {
       "add": "Add calendar",
@@ -10698,7 +10699,8 @@
       "edit": "Edit calendar",
       "delete": "Delete calendar",
       "sync": "Sync now",
-      "resetColor": "Use default color"
+      "resetColor": "Use default color",
+      "manage": "Manage shared calendars"
     },
     "manage": {
       "title": "Shared calendars",

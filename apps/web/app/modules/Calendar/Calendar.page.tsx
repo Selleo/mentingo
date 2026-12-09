@@ -8,8 +8,9 @@ import {
   CALENDAR_CONNECTION_STATUSES,
   CALENDAR_EVENT_SOURCE_TYPES,
   PERMISSIONS,
+  type CalendarEventSourceType,
 } from "@repo/shared";
-import { CalendarCog, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { match } from "ts-pattern";
@@ -46,8 +47,8 @@ import { getCalendarEventDisplayTitle } from "./calendarEventTitle.utils";
 import { CALENDAR_VIEWS, useCalendarViewStore } from "./calendarView.store";
 import { CalendarCreateLiveTrainingDialog } from "./components/CalendarCreateLiveTrainingDialog";
 import { CalendarEventDetailsDialog } from "./components/CalendarEventDetailsDialog";
+import { CalendarSidebar } from "./components/CalendarSidebar";
 import { CalendarSubscriptionsManageDialog } from "./components/CalendarSubscriptionsManageDialog";
-import { CalendarSubscriptionsSidebar } from "./components/CalendarSubscriptionsSidebar";
 
 import type {
   DayCellMountArg,
@@ -140,6 +141,7 @@ function CalendarContent() {
 
   const language = useLanguageStore((state) => state.language);
   const { view: calendarView, setView: setCalendarView } = useCalendarViewStore();
+  const hiddenSourceTypes = useCalendarViewStore((state) => state.hiddenSourceTypes);
 
   useEffect(() => {
     const api = calendarRef.current?.getApi();
@@ -168,6 +170,15 @@ function CalendarContent() {
     googleConnection?.status === CALENDAR_CONNECTION_STATUSES.SYNCING || isGoogleSyncPending;
   const hasMicrosoftConnection = isCalendarConnectionActive(microsoftConnection?.status);
   const hasGoogleConnection = isCalendarConnectionActive(googleConnection?.status);
+  const availableSourceTypes = useMemo<CalendarEventSourceType[]>(
+    () => [
+      ...(globalSettings?.liveTrainingEnabled ? [CALENDAR_EVENT_SOURCE_TYPES.LIVE_TRAINING] : []),
+      CALENDAR_EVENT_SOURCE_TYPES.COURSE_DUE_DATE,
+      ...(hasMicrosoftConnection ? [CALENDAR_EVENT_SOURCE_TYPES.MICROSOFT_OUTLOOK] : []),
+      ...(hasGoogleConnection ? [CALENDAR_EVENT_SOURCE_TYPES.GOOGLE_CALENDAR] : []),
+    ],
+    [globalSettings?.liveTrainingEnabled, hasGoogleConnection, hasMicrosoftConnection],
+  );
   const horizonNoticeKey = match({ hasMicrosoftConnection, hasGoogleConnection })
     .with(
       { hasMicrosoftConnection: true, hasGoogleConnection: true },
@@ -201,25 +212,31 @@ function CalendarContent() {
 
   const calendarEvents = useMemo<EventInput[]>(
     () =>
-      events.map((event) => {
-        const subscribedCalendar = getSubscribedCalendarProps(event.payload);
+      events
+        .filter((event) => !hiddenSourceTypes.includes(event.sourceType))
+        .map((event) => {
+          const subscribedCalendar = getSubscribedCalendarProps(event.payload);
 
-        return {
-          id: event.id,
-          title: getCalendarEventDisplayTitle(t, event.title, subscribedCalendar?.titlePlaceholder),
-          start: event.startsAt,
-          end: event.endsAt,
-          allDay: event.allDay,
-          classNames: [`calendar-event--${event.sourceType}`, `calendar-event--${event.status}`],
-          extendedProps: {
-            sourceId: event.sourceId,
-            sourceType: event.sourceType,
-            status: event.status,
-            subscribedCalendar,
-          },
-        };
-      }),
-    [events, t],
+          return {
+            id: event.id,
+            title: getCalendarEventDisplayTitle(
+              t,
+              event.title,
+              subscribedCalendar?.titlePlaceholder,
+            ),
+            start: event.startsAt,
+            end: event.endsAt,
+            allDay: event.allDay,
+            classNames: [`calendar-event--${event.sourceType}`, `calendar-event--${event.status}`],
+            extendedProps: {
+              sourceId: event.sourceId,
+              sourceType: event.sourceType,
+              status: event.status,
+              subscribedCalendar,
+            },
+          };
+        }),
+    [events, hiddenSourceTypes, t],
   );
 
   const handleDatesSet = (dateInfo: DatesSetArg) => {
@@ -317,70 +334,44 @@ function CalendarContent() {
       data-testid={CALENDAR_HANDLES.PAGE}
     >
       <section className="flex min-h-0 flex-1 flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div
-            className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-neutral-600"
-            data-testid={CALENDAR_HANDLES.SOURCE_LEGEND}
-            aria-label={t("calendarView.legend.label")}
-          >
-            <span className="font-semibold text-neutral-800">{t("calendarView.legend.label")}</span>
-            <span className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-sm bg-primary-700" />
-              {t("calendarView.details.sourceType.liveTraining")}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-sm bg-warning-600" />
-              {t("calendarView.details.sourceType.courseDueDate")}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-sm bg-[#0078d4]" />
-              {t("calendarView.details.sourceType.microsoftOutlook")}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-sm bg-[#188038]" />
-              {t("calendarView.details.sourceType.googleCalendar")}
-            </span>
+        {(canSyncMicrosoftCalendar || canSyncGoogleCalendar) && (
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              {canSyncMicrosoftCalendar && (
+                <Button
+                  variant="outline"
+                  disabled={microsoftConnection?.status === "syncing" || isSyncPending}
+                  onClick={() => syncCalendar()}
+                  data-testid={CALENDAR_HANDLES.MICROSOFT_CALENDAR_SYNC}
+                >
+                  <RefreshCw
+                    className={cn(
+                      "mr-2 size-4",
+                      (microsoftConnection?.status === "syncing" || isSyncPending) &&
+                        "animate-spin",
+                    )}
+                    aria-hidden="true"
+                  />
+                  {t("microsoftCalendar.action.sync")}
+                </Button>
+              )}
+              {canSyncGoogleCalendar && (
+                <Button
+                  variant="outline"
+                  disabled={isGoogleSyncing}
+                  onClick={() => syncGoogleCalendar()}
+                  data-testid={CALENDAR_HANDLES.GOOGLE_CALENDAR_SYNC}
+                >
+                  <RefreshCw
+                    className={cn("mr-2 size-4", isGoogleSyncing && "animate-spin")}
+                    aria-hidden="true"
+                  />
+                  {t("googleCalendar.action.syncCalendar")}
+                </Button>
+              )}
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {canManageCalendarSubscriptions && (
-              <Button variant="outline" onClick={() => setIsManageSubscriptionsOpen(true)}>
-                <CalendarCog className="mr-2 size-4" aria-hidden="true" />
-                {t("calendarSubscription.manage.title")}
-              </Button>
-            )}
-            {canSyncMicrosoftCalendar && (
-              <Button
-                variant="outline"
-                disabled={microsoftConnection?.status === "syncing" || isSyncPending}
-                onClick={() => syncCalendar()}
-                data-testid={CALENDAR_HANDLES.MICROSOFT_CALENDAR_SYNC}
-              >
-                <RefreshCw
-                  className={cn(
-                    "mr-2 size-4",
-                    (microsoftConnection?.status === "syncing" || isSyncPending) && "animate-spin",
-                  )}
-                  aria-hidden="true"
-                />
-                {t("microsoftCalendar.action.sync")}
-              </Button>
-            )}
-            {canSyncGoogleCalendar && (
-              <Button
-                variant="outline"
-                disabled={isGoogleSyncing}
-                onClick={() => syncGoogleCalendar()}
-                data-testid={CALENDAR_HANDLES.GOOGLE_CALENDAR_SYNC}
-              >
-                <RefreshCw
-                  className={cn("mr-2 size-4", isGoogleSyncing && "animate-spin")}
-                  aria-hidden="true"
-                />
-                {t("googleCalendar.action.syncCalendar")}
-              </Button>
-            )}
-          </div>
-        </div>
+        )}
 
         {microsoftConnection?.stale && (
           <div
@@ -413,7 +404,11 @@ function CalendarContent() {
         )}
 
         <div className="flex min-h-0 flex-1 flex-col gap-3 lg:flex-row">
-          <CalendarSubscriptionsSidebar />
+          <CalendarSidebar
+            availableSourceTypes={availableSourceTypes}
+            canManageSubscriptions={canManageCalendarSubscriptions}
+            onManageSubscriptions={() => setIsManageSubscriptionsOpen(true)}
+          />
           <div className="calendar-shell min-h-0 flex-1">
             <FullCalendar
               ref={calendarRef}
@@ -432,6 +427,7 @@ function CalendarContent() {
               unselectAuto
               height="100%"
               expandRows
+              fixedWeekCount={false}
               firstDay={1}
               locale={language}
               timeZone="local"

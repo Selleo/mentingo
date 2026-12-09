@@ -1419,9 +1419,6 @@
     "loading": "Načítání událostí",
     "empty": "Žádné události k zobrazení",
     "today": "Dnes",
-    "legend": {
-      "label": "Zdroje"
-    },
     "microsoft": {
       "staleWarning": "Události Microsoft mohou být zastaralé. Připojte účet znovu nebo opakujte akci v nastavení účtu.",
       "horizonNotice": "Události Microsoft se importují od 30 dnů zpětně do 6 měsíců dopředu, takže tento rozsah může být neúplný."
@@ -1568,6 +1565,9 @@
       "courseDueDateRequired": "K vytvoření události kurzu v kalendáři je vyžadován termín.",
       "courseTitleRequired": "K vytvoření události kurzu v kalendáři je vyžadován název kurzu.",
       "courseDueDateCalendarSyncFailed": "Termín kurzu se nepodařilo synchronizovat s kalendářem."
+    },
+    "sidebar": {
+      "myCalendars": "Moje kalendáře"
     }
   },
   "liveTrainingView": {
@@ -10725,7 +10725,8 @@
     "sidebar": {
       "title": "Další kalendáře",
       "alwaysVisible": "Vždy viditelný – nastaveno administrátorem",
-      "changeColor": "Změnit barvu kalendáře {{name}}"
+      "changeColor": "Změnit barvu kalendáře {{name}}",
+      "addCalendar": "Přidat kalendář"
     },
     "action": {
       "add": "Přidat kalendář",
@@ -10733,7 +10734,8 @@
       "edit": "Upravit kalendář",
       "delete": "Smazat kalendář",
       "sync": "Synchronizovat nyní",
-      "resetColor": "Použít výchozí barvu"
+      "resetColor": "Použít výchozí barvu",
+      "manage": "Spravovat sdílené kalendáře"
     },
     "manage": {
       "title": "Sdílené kalendáře",

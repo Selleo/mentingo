@@ -1413,9 +1413,6 @@
     "loading": "Įvykiai įkeliami",
     "empty": "Nėra įvykių",
     "today": "Šiandien",
-    "legend": {
-      "label": "Šaltiniai"
-    },
     "microsoft": {
       "staleWarning": "Microsoft įvykiai gali būti pasenę. Prijunkite iš naujo arba kartokite paskyros nustatymuose.",
       "horizonNotice": "Microsoft įvykiai importuojami nuo 30 dienų praeityje iki 6 mėnesių į priekį, todėl šis laikotarpis gali būti nepilnas."
@@ -1562,6 +1559,9 @@
       "courseDueDateRequired": "Norint sukurti kurso kalendoriaus įvykį, būtina nurodyti terminą.",
       "courseTitleRequired": "Norint sukurti kurso kalendoriaus įvykį, būtinas kurso pavadinimas.",
       "courseDueDateCalendarSyncFailed": "Nepavyko sinchronizuoti kurso termino su kalendoriumi."
+    },
+    "sidebar": {
+      "myCalendars": "Mano kalendoriai"
     }
   },
   "liveTrainingView": {
@@ -10723,7 +10723,8 @@
     "sidebar": {
       "title": "Kiti kalendoriai",
       "alwaysVisible": "Visada matomas – nustatė administratorius",
-      "changeColor": "Keisti {{name}} spalvą"
+      "changeColor": "Keisti {{name}} spalvą",
+      "addCalendar": "Pridėti kalendorių"
     },
     "action": {
       "add": "Pridėti kalendorių",
@@ -10731,7 +10732,8 @@
       "edit": "Redaguoti kalendorių",
       "delete": "Ištrinti kalendorių",
       "sync": "Sinchronizuoti dabar",
-      "resetColor": "Naudoti numatytąją spalvą"
+      "resetColor": "Naudoti numatytąją spalvą",
+      "manage": "Tvarkyti bendrinamus kalendorius"
     },
     "manage": {
       "title": "Bendrinami kalendoriai",
