@@ -10685,5 +10685,97 @@
   "topBar": {
     "notificationsUnread": "Notifications, unread: {{count}}",
     "helpMenu": "Help"
+  },
+  "calendarSubscription": {
+    "sidebar": {
+      "title": "Other calendars",
+      "alwaysVisible": "Always visible – set by your administrator",
+      "changeColor": "Change color of {{name}}"
+    },
+    "action": {
+      "add": "Add calendar",
+      "save": "Save changes",
+      "edit": "Edit calendar",
+      "delete": "Delete calendar",
+      "sync": "Sync now",
+      "resetColor": "Use default color"
+    },
+    "manage": {
+      "title": "Shared calendars",
+      "description": "Connect external calendars (for example Google Calendar) so they show up in Mentingo for everyone, selected groups or specific people.",
+      "empty": "No shared calendars yet. Add one to get started."
+    },
+    "form": {
+      "createTitle": "Add shared calendar",
+      "editTitle": "Edit shared calendar",
+      "description": "Events are copied from the calendar's iCal address and refreshed every 30 minutes. They are read-only in Mentingo.",
+      "name": "Calendar name",
+      "namePlaceholder": "e.g. Company holidays",
+      "feedUrl": "iCal address",
+      "feedUrlHelp": "Google Calendar: Settings → your calendar → Secret address in iCal format.",
+      "feedUrlKeepCurrent": "Leave empty to keep the current address ({{host}})",
+      "defaultColor": "Default color",
+      "visibility": {
+        "label": "Who can see it",
+        "everyone": "Everyone",
+        "groups": "Groups",
+        "users": "Specific people"
+      },
+      "groups": "Groups",
+      "groupsPlaceholder": "Search groups",
+      "users": "People",
+      "usersPlaceholder": "Search people",
+      "noResults": "No results",
+      "alwaysVisible": "Always visible",
+      "alwaysVisibleHelp": "People can still change the color, but cannot hide this calendar.",
+      "feedUrlPlaceholder": "https://calendar.google.com/calendar/ical/…/basic.ics",
+      "searching": "Searching…"
+    },
+    "validation": {
+      "nameRequired": "Enter a calendar name",
+      "feedUrlRequired": "Enter the calendar's iCal address",
+      "targetsRequired": "Select at least one option"
+    },
+    "status": {
+      "synced": "Synced",
+      "syncedAgo": "Synced {{time}}",
+      "syncing": "Syncing…",
+      "error": {
+        "feed_unreachable": "Calendar address can't be reached",
+        "feed_invalid": "Calendar address doesn't return a valid calendar",
+        "feed_too_large": "Calendar is too large to sync",
+        "sync_failed": "Sync failed – it will be retried automatically",
+        "feed_access_denied": "Access denied – use the calendar's secret iCal address, or make the calendar public"
+      }
+    },
+    "delete": {
+      "title": "Delete shared calendar?",
+      "description": "\"{{name}}\" and its events will be removed for everyone. This can't be undone."
+    },
+    "details": {
+      "openLink": "Open event link"
+    },
+    "toast": {
+      "created": "Calendar added. Events will appear shortly.",
+      "updated": "Calendar updated",
+      "deleted": "Calendar deleted",
+      "syncQueued": "Calendar sync started",
+      "saveFailed": "Couldn't save the calendar",
+      "deleteFailed": "Couldn't delete the calendar",
+      "syncFailed": "Couldn't start the sync",
+      "preferencesFailed": "Couldn't update your calendar settings"
+    },
+    "errors": {
+      "notFound": "Calendar not found",
+      "invalidFeedUrl": "Enter a valid public https:// or webcal:// calendar address",
+      "targetsRequired": "Select at least one group or person",
+      "targetNotFound": "Some selected groups or people no longer exist",
+      "alwaysVisible": "This calendar is always visible and can't be hidden",
+      "syncCooldown": "The calendar was synced a moment ago. Try again in a minute."
+    },
+    "eventTitle": {
+      "private": "Private event",
+      "untitled": "Untitled event"
+    }
   }
 }

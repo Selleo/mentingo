@@ -16,11 +16,13 @@ import {
 import { SquareArrowRightEnter } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { match } from "ts-pattern";
 
 import { useDashboardEventCalendar } from "~/api/queries/useDashboardEventCalendar";
 import { Calendar } from "~/components/ui/calendar";
 import { Separator } from "~/components/ui/separator";
 import { cn } from "~/lib/utils";
+import { getCalendarEventDisplayTitle } from "~/modules/Calendar/calendarEventTitle.utils";
 import { CalendarEventDetailsDialog } from "~/modules/Calendar/components/CalendarEventDetailsDialog";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { getDateLocale } from "~/utils/getDateLocale";
@@ -62,9 +64,16 @@ function CalendarEventList({
       {events.map((event) => {
         const startsAt = new Date(event.startsAt);
         const eventType = t(
-          event.sourceType === CALENDAR_EVENT_SOURCE_TYPES.LIVE_TRAINING
-            ? "dashboardHome.widgets.event_calendar.liveTraining"
-            : "dashboardHome.widgets.event_calendar.courseDeadline",
+          match(event.sourceType)
+            .with(
+              CALENDAR_EVENT_SOURCE_TYPES.LIVE_TRAINING,
+              () => "dashboardHome.widgets.event_calendar.liveTraining",
+            )
+            .with(
+              CALENDAR_EVENT_SOURCE_TYPES.SUBSCRIBED_CALENDAR,
+              () => "calendarSubscription.sidebar.title",
+            )
+            .otherwise(() => "dashboardHome.widgets.event_calendar.courseDeadline"),
         );
 
         return (
@@ -103,7 +112,7 @@ function CalendarEventList({
                   "line-clamp-1": !showDateIcon,
                 })}
               >
-                {event.title}
+                {getCalendarEventDisplayTitle(t, event.title, event.titlePlaceholder)}
               </span>
               {!showDateIcon && (
                 <span className="details mt-0.5 block truncate text-neutral-800">

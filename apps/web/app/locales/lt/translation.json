@@ -10718,5 +10718,97 @@
   "topBar": {
     "notificationsUnread": "Pranešimai, neskaityti: {{count}}",
     "helpMenu": "Pagalba"
+  },
+  "calendarSubscription": {
+    "sidebar": {
+      "title": "Kiti kalendoriai",
+      "alwaysVisible": "Visada matomas – nustatė administratorius",
+      "changeColor": "Keisti {{name}} spalvą"
+    },
+    "action": {
+      "add": "Pridėti kalendorių",
+      "save": "Išsaugoti pakeitimus",
+      "edit": "Redaguoti kalendorių",
+      "delete": "Ištrinti kalendorių",
+      "sync": "Sinchronizuoti dabar",
+      "resetColor": "Naudoti numatytąją spalvą"
+    },
+    "manage": {
+      "title": "Bendrinami kalendoriai",
+      "description": "Prijunkite išorinius kalendorius (pvz., „Google“ kalendorių), kad jie būtų matomi Mentingo visiems, pasirinktoms grupėms arba konkretiems žmonėms.",
+      "empty": "Bendrinamų kalendorių dar nėra. Pridėkite pirmąjį."
+    },
+    "form": {
+      "createTitle": "Pridėti bendrinamą kalendorių",
+      "editTitle": "Redaguoti bendrinamą kalendorių",
+      "description": "Įvykiai kopijuojami iš kalendoriaus iCal adreso ir atnaujinami kas 30 minučių. Mentingo jie skirti tik skaityti.",
+      "name": "Kalendoriaus pavadinimas",
+      "namePlaceholder": "pvz., Įmonės atostogos",
+      "feedUrl": "iCal adresas",
+      "feedUrlHelp": "„Google“ kalendorius: Nustatymai → jūsų kalendorius → Slaptas adresas iCal formatu.",
+      "feedUrlKeepCurrent": "Palikite tuščią, kad liktų dabartinis adresas ({{host}})",
+      "defaultColor": "Numatytoji spalva",
+      "visibility": {
+        "label": "Kas gali matyti",
+        "everyone": "Visi",
+        "groups": "Grupės",
+        "users": "Konkretūs žmonės"
+      },
+      "groups": "Grupės",
+      "groupsPlaceholder": "Ieškoti grupių",
+      "users": "Žmonės",
+      "usersPlaceholder": "Ieškoti žmonių",
+      "noResults": "Rezultatų nėra",
+      "alwaysVisible": "Visada matomas",
+      "alwaysVisibleHelp": "Žmonės gali keisti spalvą, bet negali paslėpti šio kalendoriaus.",
+      "feedUrlPlaceholder": "https://calendar.google.com/calendar/ical/…/basic.ics",
+      "searching": "Ieškoma…"
+    },
+    "validation": {
+      "nameRequired": "Įveskite kalendoriaus pavadinimą",
+      "feedUrlRequired": "Įveskite kalendoriaus iCal adresą",
+      "targetsRequired": "Pasirinkite bent vieną parinktį"
+    },
+    "status": {
+      "synced": "Sinchronizuota",
+      "syncedAgo": "Sinchronizuota {{time}}",
+      "syncing": "Sinchronizuojama…",
+      "error": {
+        "feed_unreachable": "Kalendoriaus adresas nepasiekiamas",
+        "feed_invalid": "Adresas negrąžina tinkamo kalendoriaus",
+        "feed_too_large": "Kalendorius per didelis sinchronizuoti",
+        "sync_failed": "Sinchronizuoti nepavyko – bus bandoma dar kartą automatiškai",
+        "feed_access_denied": "Prieiga uždrausta – naudokite slaptą kalendoriaus iCal adresą arba padarykite kalendorių viešą"
+      }
+    },
+    "delete": {
+      "title": "Ištrinti bendrinamą kalendorių?",
+      "description": "„{{name}}“ ir jo įvykiai bus pašalinti visiems. Šio veiksmo anuliuoti negalima."
+    },
+    "details": {
+      "openLink": "Atidaryti įvykio nuorodą"
+    },
+    "toast": {
+      "created": "Kalendorius pridėtas. Įvykiai netrukus pasirodys.",
+      "updated": "Kalendorius atnaujintas",
+      "deleted": "Kalendorius ištrintas",
+      "syncQueued": "Kalendoriaus sinchronizavimas pradėtas",
+      "saveFailed": "Nepavyko išsaugoti kalendoriaus",
+      "deleteFailed": "Nepavyko ištrinti kalendoriaus",
+      "syncFailed": "Nepavyko pradėti sinchronizavimo",
+      "preferencesFailed": "Nepavyko atnaujinti kalendoriaus nustatymų"
+    },
+    "errors": {
+      "notFound": "Kalendorius nerastas",
+      "invalidFeedUrl": "Įveskite tinkamą viešą https:// arba webcal:// kalendoriaus adresą",
+      "targetsRequired": "Pasirinkite bent vieną grupę arba žmogų",
+      "targetNotFound": "Kai kurių pasirinktų grupių ar žmonių nebėra",
+      "alwaysVisible": "Šis kalendorius visada matomas ir jo paslėpti negalima",
+      "syncCooldown": "Kalendorius ką tik sinchronizuotas. Bandykite dar kartą po minutės."
+    },
+    "eventTitle": {
+      "private": "Privatus įvykis",
+      "untitled": "Įvykis be pavadinimo"
+    }
   }
 }

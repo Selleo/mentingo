@@ -1933,6 +1933,20 @@
       "when": 1796651085933,
       "tag": "0275_assistant_capability_snapshot",
       "breakpoints": true
+    },
+    {
+      "idx": 276,
+      "version": "7",
+      "when": 1796820136322,
+      "tag": "0276_add_calendar_subscriptions",
+      "breakpoints": true
+    },
+    {
+      "idx": 277,
+      "version": "7",
+      "when": 1796820138942,
+      "tag": "0277_enable_calendar_subscriptions_rls",
+      "breakpoints": true
     }
   ]
 }

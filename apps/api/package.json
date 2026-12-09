@@ -132,6 +132,7 @@
     "graphile-worker": "0.16.6",
     "handlebars": "4.7.10",
     "html-entities": "2.6.0",
+    "ical.js": "2.2.1",
     "jimp": "1.6.0",
     "jsdom": "24.1.1",
     "langchain": "0.3.37",

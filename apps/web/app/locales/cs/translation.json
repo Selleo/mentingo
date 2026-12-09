@@ -10720,5 +10720,97 @@
   "topBar": {
     "notificationsUnread": "Oznámení, nepřečtená: {{count}}",
     "helpMenu": "Nápověda"
+  },
+  "calendarSubscription": {
+    "sidebar": {
+      "title": "Další kalendáře",
+      "alwaysVisible": "Vždy viditelný – nastaveno administrátorem",
+      "changeColor": "Změnit barvu kalendáře {{name}}"
+    },
+    "action": {
+      "add": "Přidat kalendář",
+      "save": "Uložit změny",
+      "edit": "Upravit kalendář",
+      "delete": "Smazat kalendář",
+      "sync": "Synchronizovat nyní",
+      "resetColor": "Použít výchozí barvu"
+    },
+    "manage": {
+      "title": "Sdílené kalendáře",
+      "description": "Připojte externí kalendáře (např. Kalendář Google), aby byly v Mentingo viditelné pro všechny, vybrané skupiny nebo konkrétní osoby.",
+      "empty": "Zatím žádné sdílené kalendáře. Přidejte první."
+    },
+    "form": {
+      "createTitle": "Přidat sdílený kalendář",
+      "editTitle": "Upravit sdílený kalendář",
+      "description": "Události se kopírují z adresy iCal kalendáře a obnovují se každých 30 minut. V Mentingo jsou pouze pro čtení.",
+      "name": "Název kalendáře",
+      "namePlaceholder": "např. Firemní volno",
+      "feedUrl": "Adresa iCal",
+      "feedUrlHelp": "Kalendář Google: Nastavení → váš kalendář → Tajná adresa ve formátu iCal.",
+      "feedUrlKeepCurrent": "Ponechte prázdné pro zachování současné adresy ({{host}})",
+      "defaultColor": "Výchozí barva",
+      "visibility": {
+        "label": "Kdo ho uvidí",
+        "everyone": "Všichni",
+        "groups": "Skupiny",
+        "users": "Konkrétní osoby"
+      },
+      "groups": "Skupiny",
+      "groupsPlaceholder": "Hledat skupiny",
+      "users": "Osoby",
+      "usersPlaceholder": "Hledat osoby",
+      "noResults": "Žádné výsledky",
+      "alwaysVisible": "Vždy viditelný",
+      "alwaysVisibleHelp": "Uživatelé mohou změnit barvu, ale nemohou kalendář skrýt.",
+      "feedUrlPlaceholder": "https://calendar.google.com/calendar/ical/…/basic.ics",
+      "searching": "Vyhledávání…"
+    },
+    "validation": {
+      "nameRequired": "Zadejte název kalendáře",
+      "feedUrlRequired": "Zadejte adresu iCal kalendáře",
+      "targetsRequired": "Vyberte alespoň jednu možnost"
+    },
+    "status": {
+      "synced": "Synchronizováno",
+      "syncedAgo": "Synchronizováno {{time}}",
+      "syncing": "Synchronizace…",
+      "error": {
+        "feed_unreachable": "Adresa kalendáře není dostupná",
+        "feed_invalid": "Adresa nevrací platný kalendář",
+        "feed_too_large": "Kalendář je příliš velký na synchronizaci",
+        "sync_failed": "Synchronizace selhala – bude automaticky zopakována",
+        "feed_access_denied": "Přístup odepřen – použijte tajnou adresu iCal kalendáře nebo kalendář zveřejněte"
+      }
+    },
+    "delete": {
+      "title": "Smazat sdílený kalendář?",
+      "description": "„{{name}}“ a jeho události budou odstraněny pro všechny. Tuto akci nelze vrátit."
+    },
+    "details": {
+      "openLink": "Otevřít odkaz události"
+    },
+    "toast": {
+      "created": "Kalendář přidán. Události se brzy zobrazí.",
+      "updated": "Kalendář aktualizován",
+      "deleted": "Kalendář smazán",
+      "syncQueued": "Synchronizace kalendáře zahájena",
+      "saveFailed": "Kalendář se nepodařilo uložit",
+      "deleteFailed": "Kalendář se nepodařilo smazat",
+      "syncFailed": "Synchronizaci se nepodařilo spustit",
+      "preferencesFailed": "Nastavení kalendáře se nepodařilo aktualizovat"
+    },
+    "errors": {
+      "notFound": "Kalendář nebyl nalezen",
+      "invalidFeedUrl": "Zadejte platnou veřejnou adresu kalendáře https:// nebo webcal://",
+      "targetsRequired": "Vyberte alespoň jednu skupinu nebo osobu",
+      "targetNotFound": "Některé vybrané skupiny nebo osoby už neexistují",
+      "alwaysVisible": "Tento kalendář je vždy viditelný a nelze ho skrýt",
+      "syncCooldown": "Kalendář byl právě synchronizován. Zkuste to znovu za minutu."
+    },
+    "eventTitle": {
+      "private": "Soukromá událost",
+      "untitled": "Událost bez názvu"
+    }
   }
 }

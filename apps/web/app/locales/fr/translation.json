@@ -10165,5 +10165,97 @@
   "topBar": {
     "notificationsUnread": "Notifications non lues : {{count}}",
     "helpMenu": "Aide"
+  },
+  "calendarSubscription": {
+    "sidebar": {
+      "title": "Autres agendas",
+      "alwaysVisible": "Toujours visible – défini par votre administrateur",
+      "changeColor": "Changer la couleur de {{name}}"
+    },
+    "action": {
+      "add": "Ajouter un agenda",
+      "save": "Enregistrer",
+      "edit": "Modifier l'agenda",
+      "delete": "Supprimer l'agenda",
+      "sync": "Synchroniser maintenant",
+      "resetColor": "Utiliser la couleur par défaut"
+    },
+    "manage": {
+      "title": "Agendas partagés",
+      "description": "Connectez des agendas externes (par exemple Google Agenda) pour qu'ils apparaissent dans Mentingo pour tout le monde, pour des groupes choisis ou pour des personnes précises.",
+      "empty": "Aucun agenda partagé pour le moment. Ajoutez-en un pour commencer."
+    },
+    "form": {
+      "createTitle": "Ajouter un agenda partagé",
+      "editTitle": "Modifier l'agenda partagé",
+      "description": "Les événements sont copiés depuis l'adresse iCal de l'agenda et actualisés toutes les 30 minutes. Ils sont en lecture seule dans Mentingo.",
+      "name": "Nom de l'agenda",
+      "namePlaceholder": "ex. Congés de l'entreprise",
+      "feedUrl": "Adresse iCal",
+      "feedUrlHelp": "Google Agenda : Paramètres → votre agenda → Adresse secrète au format iCal.",
+      "feedUrlKeepCurrent": "Laissez vide pour conserver l'adresse actuelle ({{host}})",
+      "defaultColor": "Couleur par défaut",
+      "visibility": {
+        "label": "Qui peut le voir",
+        "everyone": "Tout le monde",
+        "groups": "Groupes",
+        "users": "Personnes précises"
+      },
+      "groups": "Groupes",
+      "groupsPlaceholder": "Rechercher des groupes",
+      "users": "Personnes",
+      "usersPlaceholder": "Rechercher des personnes",
+      "noResults": "Aucun résultat",
+      "alwaysVisible": "Toujours visible",
+      "alwaysVisibleHelp": "Les utilisateurs peuvent changer la couleur, mais pas masquer cet agenda.",
+      "feedUrlPlaceholder": "https://calendar.google.com/calendar/ical/…/basic.ics",
+      "searching": "Recherche…"
+    },
+    "validation": {
+      "nameRequired": "Saisissez un nom d'agenda",
+      "feedUrlRequired": "Saisissez l'adresse iCal de l'agenda",
+      "targetsRequired": "Sélectionnez au moins une option"
+    },
+    "status": {
+      "synced": "Synchronisé",
+      "syncedAgo": "Synchronisé {{time}}",
+      "syncing": "Synchronisation…",
+      "error": {
+        "feed_unreachable": "L'adresse de l'agenda est inaccessible",
+        "feed_invalid": "L'adresse ne renvoie pas un agenda valide",
+        "feed_too_large": "L'agenda est trop volumineux pour être synchronisé",
+        "sync_failed": "La synchronisation a échoué – elle sera relancée automatiquement",
+        "feed_access_denied": "Accès refusé – utilisez l'adresse iCal secrète de l'agenda ou rendez-le public"
+      }
+    },
+    "delete": {
+      "title": "Supprimer l'agenda partagé ?",
+      "description": "« {{name}} » et ses événements seront supprimés pour tout le monde. Cette action est irréversible."
+    },
+    "details": {
+      "openLink": "Ouvrir le lien de l'événement"
+    },
+    "toast": {
+      "created": "Agenda ajouté. Les événements apparaîtront sous peu.",
+      "updated": "Agenda mis à jour",
+      "deleted": "Agenda supprimé",
+      "syncQueued": "Synchronisation de l'agenda lancée",
+      "saveFailed": "Impossible d'enregistrer l'agenda",
+      "deleteFailed": "Impossible de supprimer l'agenda",
+      "syncFailed": "Impossible de lancer la synchronisation",
+      "preferencesFailed": "Impossible de mettre à jour vos paramètres d'agenda"
+    },
+    "errors": {
+      "notFound": "Agenda introuvable",
+      "invalidFeedUrl": "Saisissez une adresse d'agenda publique valide en https:// ou webcal://",
+      "targetsRequired": "Sélectionnez au moins un groupe ou une personne",
+      "targetNotFound": "Certains groupes ou personnes sélectionnés n'existent plus",
+      "alwaysVisible": "Cet agenda est toujours visible et ne peut pas être masqué",
+      "syncCooldown": "L'agenda vient d'être synchronisé. Réessayez dans une minute."
+    },
+    "eventTitle": {
+      "private": "Événement privé",
+      "untitled": "Événement sans titre"
+    }
   }
 }

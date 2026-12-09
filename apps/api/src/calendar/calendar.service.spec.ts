@@ -4,7 +4,7 @@ import { CalendarService } from "./services/calendar.service";
 
 describe("CalendarService dashboard events", () => {
   it("returns only fields consumed by the dashboard calendar widget", async () => {
-    const service = new CalendarService({} as never, {} as never);
+    const service = new CalendarService({} as never, {} as never, {} as never);
     jest.spyOn(service, "getEvents").mockResolvedValue({
       events: [
         {
@@ -48,6 +48,7 @@ describe("CalendarService dashboard events", () => {
         sourceType: CALENDAR_EVENT_SOURCE_TYPES.COURSE_DUE_DATE,
         targetId: "00000000-0000-0000-0000-000000000003",
         title: "Compliance deadline",
+        titlePlaceholder: null,
         startsAt: "2026-07-30T10:00:00.000Z",
         allDay: true,
       },
@@ -56,7 +57,7 @@ describe("CalendarService dashboard events", () => {
 
   it("limits only the upcoming view and excludes the selected day", async () => {
     jest.useFakeTimers().setSystemTime(new Date("2026-08-12T12:00:00.000Z"));
-    const service = new CalendarService({} as never, {} as never);
+    const service = new CalendarService({} as never, {} as never, {} as never);
     const events = Array.from({ length: 7 }, (_, index) => ({
       id: `00000000-0000-0000-0000-00000000000${index + 1}`,
       uid: `event-${index + 1}`,

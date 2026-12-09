@@ -19,6 +19,11 @@ export type GoogleCalendarPayload = Extract<
   { googleCalendar: unknown }
 >["googleCalendar"];
 
+export type SubscribedCalendarPayload = Extract<
+  CalendarEventDetails["payload"],
+  { subscribedCalendar: unknown }
+>["subscribedCalendar"];
+
 export type LiveTrainingCalendarEventDetails = CalendarEventDetails & {
   payload: {
     liveTraining: LiveTrainingPayload;
@@ -40,5 +45,11 @@ export type OutlookCalendarEventDetails = CalendarEventDetails & {
 export type GoogleCalendarEventDetails = CalendarEventDetails & {
   payload: {
     googleCalendar: GoogleCalendarPayload;
+  };
+};
+
+export type SubscribedCalendarEventDetails = CalendarEventDetails & {
+  payload: {
+    subscribedCalendar: SubscribedCalendarPayload;
   };
 };

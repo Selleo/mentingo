@@ -391,3 +391,15 @@
     flex-direction: column;
   }
 }
+
+.calendar-shell .fc .calendar-event--subscribed_calendar {
+  border-color: color-mix(in srgb, var(--calendar-subscription-color) 30%, white);
+  border-left-color: var(--calendar-subscription-color);
+  background: color-mix(in srgb, var(--calendar-subscription-color) 12%, white);
+  color: color-mix(in srgb, var(--calendar-subscription-color) 65%, black);
+}
+
+.calendar-shell .fc .calendar-event--subscribed_calendar:hover {
+  border-color: color-mix(in srgb, var(--calendar-subscription-color) 46%, white);
+  background: color-mix(in srgb, var(--calendar-subscription-color) 22%, white);
+}

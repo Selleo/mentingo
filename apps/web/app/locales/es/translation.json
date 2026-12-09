@@ -10581,5 +10581,97 @@
   "topBar": {
     "notificationsUnread": "Notificaciones, sin leer: {{count}}",
     "helpMenu": "Ayuda"
+  },
+  "calendarSubscription": {
+    "sidebar": {
+      "title": "Otros calendarios",
+      "alwaysVisible": "Siempre visible: lo ha configurado tu administrador",
+      "changeColor": "Cambiar el color de {{name}}"
+    },
+    "action": {
+      "add": "Añadir calendario",
+      "save": "Guardar cambios",
+      "edit": "Editar calendario",
+      "delete": "Eliminar calendario",
+      "sync": "Sincronizar ahora",
+      "resetColor": "Usar color predeterminado"
+    },
+    "manage": {
+      "title": "Calendarios compartidos",
+      "description": "Conecta calendarios externos (por ejemplo, Google Calendar) para que aparezcan en Mentingo para todos, para grupos seleccionados o para personas concretas.",
+      "empty": "Aún no hay calendarios compartidos. Añade el primero."
+    },
+    "form": {
+      "createTitle": "Añadir calendario compartido",
+      "editTitle": "Editar calendario compartido",
+      "description": "Los eventos se copian desde la dirección iCal del calendario y se actualizan cada 30 minutos. En Mentingo son de solo lectura.",
+      "name": "Nombre del calendario",
+      "namePlaceholder": "p. ej. Festivos de la empresa",
+      "feedUrl": "Dirección iCal",
+      "feedUrlHelp": "Google Calendar: Configuración → tu calendario → Dirección secreta en formato iCal.",
+      "feedUrlKeepCurrent": "Déjalo vacío para mantener la dirección actual ({{host}})",
+      "defaultColor": "Color predeterminado",
+      "visibility": {
+        "label": "Quién puede verlo",
+        "everyone": "Todos",
+        "groups": "Grupos",
+        "users": "Personas concretas"
+      },
+      "groups": "Grupos",
+      "groupsPlaceholder": "Buscar grupos",
+      "users": "Personas",
+      "usersPlaceholder": "Buscar personas",
+      "noResults": "Sin resultados",
+      "alwaysVisible": "Siempre visible",
+      "alwaysVisibleHelp": "Las personas pueden cambiar el color, pero no ocultar este calendario.",
+      "feedUrlPlaceholder": "https://calendar.google.com/calendar/ical/…/basic.ics",
+      "searching": "Buscando…"
+    },
+    "validation": {
+      "nameRequired": "Introduce un nombre para el calendario",
+      "feedUrlRequired": "Introduce la dirección iCal del calendario",
+      "targetsRequired": "Selecciona al menos una opción"
+    },
+    "status": {
+      "synced": "Sincronizado",
+      "syncedAgo": "Sincronizado {{time}}",
+      "syncing": "Sincronizando…",
+      "error": {
+        "feed_unreachable": "No se puede acceder a la dirección del calendario",
+        "feed_invalid": "La dirección no devuelve un calendario válido",
+        "feed_too_large": "El calendario es demasiado grande para sincronizarlo",
+        "sync_failed": "La sincronización ha fallado; se reintentará automáticamente",
+        "feed_access_denied": "Acceso denegado: usa la dirección iCal secreta del calendario o hazlo público"
+      }
+    },
+    "delete": {
+      "title": "¿Eliminar el calendario compartido?",
+      "description": "«{{name}}» y sus eventos se eliminarán para todos. Esta acción no se puede deshacer."
+    },
+    "details": {
+      "openLink": "Abrir enlace del evento"
+    },
+    "toast": {
+      "created": "Calendario añadido. Los eventos aparecerán en breve.",
+      "updated": "Calendario actualizado",
+      "deleted": "Calendario eliminado",
+      "syncQueued": "Sincronización del calendario iniciada",
+      "saveFailed": "No se pudo guardar el calendario",
+      "deleteFailed": "No se pudo eliminar el calendario",
+      "syncFailed": "No se pudo iniciar la sincronización",
+      "preferencesFailed": "No se pudo actualizar la configuración del calendario"
+    },
+    "errors": {
+      "notFound": "Calendario no encontrado",
+      "invalidFeedUrl": "Introduce una dirección de calendario pública válida https:// o webcal://",
+      "targetsRequired": "Selecciona al menos un grupo o una persona",
+      "targetNotFound": "Algunos grupos o personas seleccionados ya no existen",
+      "alwaysVisible": "Este calendario siempre es visible y no se puede ocultar",
+      "syncCooldown": "El calendario se acaba de sincronizar. Inténtalo de nuevo en un minuto."
+    },
+    "eventTitle": {
+      "private": "Evento privado",
+      "untitled": "Evento sin título"
+    }
   }
 }

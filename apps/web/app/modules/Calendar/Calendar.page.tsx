@@ -9,8 +9,8 @@ import {
   CALENDAR_EVENT_SOURCE_TYPES,
   PERMISSIONS,
 } from "@repo/shared";
-import { RefreshCw } from "lucide-react";
-import { useEffect, useMemo, useReducer, useRef } from "react";
+import { CalendarCog, RefreshCw } from "lucide-react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { match } from "ts-pattern";
 
@@ -42,9 +42,12 @@ import {
   getVisibleRangeFromDatesSet,
   initialCalendarState,
 } from "./calendar.reducer";
+import { getCalendarEventDisplayTitle } from "./calendarEventTitle.utils";
 import { CALENDAR_VIEWS, useCalendarViewStore } from "./calendarView.store";
 import { CalendarCreateLiveTrainingDialog } from "./components/CalendarCreateLiveTrainingDialog";
 import { CalendarEventDetailsDialog } from "./components/CalendarEventDetailsDialog";
+import { CalendarSubscriptionsManageDialog } from "./components/CalendarSubscriptionsManageDialog";
+import { CalendarSubscriptionsSidebar } from "./components/CalendarSubscriptionsSidebar";
 
 import type {
   DayCellMountArg,
@@ -57,6 +60,7 @@ import type {
 } from "@fullcalendar/core";
 import type { DateClickArg } from "@fullcalendar/interaction";
 import type { LinksFunction, MetaFunction } from "@remix-run/node";
+import type { GetEventsResponse } from "~/api/generated-api";
 
 export const links: LinksFunction = () => [{ rel: "stylesheet", href: calendarStyles }];
 
@@ -68,6 +72,24 @@ const isCalendarConnectionActive = (status: string | undefined) =>
 const isCalendarConnectionSyncable = (status: string | undefined) =>
   status === CALENDAR_CONNECTION_STATUSES.CONNECTED ||
   status === CALENDAR_CONNECTION_STATUSES.SYNCING;
+
+type CalendarEventPayload = GetEventsResponse["data"]["events"][number]["payload"];
+
+const getSubscribedCalendarProps = (payload: CalendarEventPayload) =>
+  "subscribedCalendar" in payload ? payload.subscribedCalendar : null;
+
+type SubscribedCalendarProps = ReturnType<typeof getSubscribedCalendarProps>;
+
+const SUBSCRIPTION_COLOR_CSS_VARIABLE = "--calendar-subscription-color";
+
+/** Paints the whole event box; runs on every content render so color changes apply without remounting. */
+const applySubscriptionColorToEventElement = (
+  contentElement: HTMLElement | null,
+  subscriptionColor: string,
+) =>
+  contentElement
+    ?.closest<HTMLElement>(".fc-event")
+    ?.style.setProperty(SUBSCRIPTION_COLOR_CSS_VARIABLE, subscriptionColor);
 
 const getBrowserTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -133,6 +155,10 @@ function CalendarContent() {
   const { hasAccess: hasLiveTrainingCreateAccess } = usePermissions({
     required: PERMISSIONS.LIVE_TRAINING_CREATE,
   });
+  const { hasAccess: canManageCalendarSubscriptions } = usePermissions({
+    required: PERMISSIONS.SETTINGS_MANAGE,
+  });
+  const [isManageSubscriptionsOpen, setIsManageSubscriptionsOpen] = useState(false);
   const timezone = useMemo(() => getBrowserTimezone(), []);
   const canCreateLiveTraining =
     Boolean(globalSettings?.liveTrainingEnabled) && hasLiveTrainingCreateAccess;
@@ -175,20 +201,25 @@ function CalendarContent() {
 
   const calendarEvents = useMemo<EventInput[]>(
     () =>
-      events.map((event) => ({
-        id: event.id,
-        title: event.title,
-        start: event.startsAt,
-        end: event.endsAt,
-        allDay: event.allDay,
-        classNames: [`calendar-event--${event.sourceType}`, `calendar-event--${event.status}`],
-        extendedProps: {
-          sourceId: event.sourceId,
-          sourceType: event.sourceType,
-          status: event.status,
-        },
-      })),
-    [events],
+      events.map((event) => {
+        const subscribedCalendar = getSubscribedCalendarProps(event.payload);
+
+        return {
+          id: event.id,
+          title: getCalendarEventDisplayTitle(t, event.title, subscribedCalendar?.titlePlaceholder),
+          start: event.startsAt,
+          end: event.endsAt,
+          allDay: event.allDay,
+          classNames: [`calendar-event--${event.sourceType}`, `calendar-event--${event.status}`],
+          extendedProps: {
+            sourceId: event.sourceId,
+            sourceType: event.sourceType,
+            status: event.status,
+            subscribedCalendar,
+          },
+        };
+      }),
+    [events, t],
   );
 
   const handleDatesSet = (dateInfo: DatesSetArg) => {
@@ -236,6 +267,8 @@ function CalendarContent() {
     const sourceType = eventInfo.event.extendedProps.sourceType as string;
     const isOutlook = sourceType === CALENDAR_EVENT_SOURCE_TYPES.MICROSOFT_OUTLOOK;
     const isGoogleCalendar = sourceType === CALENDAR_EVENT_SOURCE_TYPES.GOOGLE_CALENDAR;
+    const subscribedCalendar = eventInfo.event.extendedProps
+      .subscribedCalendar as SubscribedCalendarProps;
     const sourceLabelKey = match(sourceType)
       .with(
         CALENDAR_EVENT_SOURCE_TYPES.LIVE_TRAINING,
@@ -250,10 +283,17 @@ function CalendarContent() {
         () => "calendarView.details.sourceType.googleCalendar",
       )
       .otherwise(() => "calendarView.details.sourceType.courseDueDate");
-    const sourceLabel = t(sourceLabelKey);
+    const sourceLabel = subscribedCalendar?.calendarName ?? t(sourceLabelKey);
 
     return (
-      <span className="flex min-w-0 items-center gap-1.5">
+      <span
+        className="flex min-w-0 items-center gap-1.5"
+        ref={(contentElement) => {
+          if (subscribedCalendar) {
+            applySubscriptionColorToEventElement(contentElement, subscribedCalendar.color);
+          }
+        }}
+      >
         {isOutlook && (
           <span className="calendar-event__microsoft-badge" aria-hidden="true">
             <Icon name="Microsoft" className="size-2.5" />
@@ -302,6 +342,12 @@ function CalendarContent() {
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {canManageCalendarSubscriptions && (
+              <Button variant="outline" onClick={() => setIsManageSubscriptionsOpen(true)}>
+                <CalendarCog className="mr-2 size-4" aria-hidden="true" />
+                {t("calendarSubscription.manage.title")}
+              </Button>
+            )}
             {canSyncMicrosoftCalendar && (
               <Button
                 variant="outline"
@@ -366,50 +412,53 @@ function CalendarContent() {
           </div>
         )}
 
-        <div className="calendar-shell min-h-0 flex-1">
-          <FullCalendar
-            ref={calendarRef}
-            plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
-            initialView={getFullCalendarView(calendarView)}
-            events={calendarEvents}
-            datesSet={handleDatesSet}
-            dateClick={handleDateClick}
-            select={handleSelect}
-            eventClick={handleEventClick}
-            dayCellDidMount={handleDayCellDidMount}
-            eventDidMount={handleEventDidMount}
-            eventContent={renderEventContent}
-            selectable={canCreateLiveTraining}
-            selectMirror
-            unselectAuto
-            height="100%"
-            expandRows
-            firstDay={1}
-            locale={language}
-            timeZone="local"
-            nowIndicator
-            dayMaxEvents={3}
-            displayEventTime={false}
-            headerToolbar={{
-              left: "prev,next today",
-              center: "title",
-              right: "dayGridMonth,timeGridWeek,timeGridDay",
-            }}
-            buttonText={{
-              today: t("calendarView.today"),
-              month: t("calendarView.view.monthShort"),
-              week: t("calendarView.view.weekShort"),
-              day: t("calendarView.view.dayShort"),
-            }}
-            buttonHints={{
-              today: t("calendarView.today"),
-              dayGridMonth: t("calendarView.view.month"),
-              timeGridWeek: t("calendarView.view.week"),
-              timeGridDay: t("calendarView.view.day"),
-            }}
-            allDayText=""
-            noEventsText={t("calendarView.empty")}
-          />
+        <div className="flex min-h-0 flex-1 flex-col gap-3 lg:flex-row">
+          <CalendarSubscriptionsSidebar />
+          <div className="calendar-shell min-h-0 flex-1">
+            <FullCalendar
+              ref={calendarRef}
+              plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
+              initialView={getFullCalendarView(calendarView)}
+              events={calendarEvents}
+              datesSet={handleDatesSet}
+              dateClick={handleDateClick}
+              select={handleSelect}
+              eventClick={handleEventClick}
+              dayCellDidMount={handleDayCellDidMount}
+              eventDidMount={handleEventDidMount}
+              eventContent={renderEventContent}
+              selectable={canCreateLiveTraining}
+              selectMirror
+              unselectAuto
+              height="100%"
+              expandRows
+              firstDay={1}
+              locale={language}
+              timeZone="local"
+              nowIndicator
+              dayMaxEvents={3}
+              displayEventTime={false}
+              headerToolbar={{
+                left: "prev,next today",
+                center: "title",
+                right: "dayGridMonth,timeGridWeek,timeGridDay",
+              }}
+              buttonText={{
+                today: t("calendarView.today"),
+                month: t("calendarView.view.monthShort"),
+                week: t("calendarView.view.weekShort"),
+                day: t("calendarView.view.dayShort"),
+              }}
+              buttonHints={{
+                today: t("calendarView.today"),
+                dayGridMonth: t("calendarView.view.month"),
+                timeGridWeek: t("calendarView.view.week"),
+                timeGridDay: t("calendarView.view.day"),
+              }}
+              allDayText=""
+              noEventsText={t("calendarView.empty")}
+            />
+          </div>
         </div>
       </section>
       <CalendarCreateLiveTrainingDialog
@@ -424,6 +473,12 @@ function CalendarContent() {
           })
         }
       />
+      {canManageCalendarSubscriptions && (
+        <CalendarSubscriptionsManageDialog
+          open={isManageSubscriptionsOpen}
+          onOpenChange={setIsManageSubscriptionsOpen}
+        />
+      )}
       <CalendarEventDetailsDialog
         open={calendarState.isDetailsDialogOpen}
         eventId={calendarState.selectedEventId}

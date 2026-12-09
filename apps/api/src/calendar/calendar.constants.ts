@@ -56,6 +56,46 @@ export const EXTERNAL_CALENDAR_EVENT_UID_PREFIXES: Record<CalendarProvider, stri
   [CALENDAR_PROVIDERS.GOOGLE]: "google-calendar",
 };
 
+export const SUBSCRIBED_CALENDAR_EVENT_UID_PREFIX = "subscribed-calendar";
+
+export const ICALENDAR_COMPONENTS = {
+  EVENT: "vevent",
+  TIMEZONE: "vtimezone",
+} as const;
+
+export const ICALENDAR_PROPERTIES = {
+  STATUS: "status",
+  CLASSIFICATION: "class",
+  URL: "url",
+  RECURRENCE_RULE: "rrule",
+  START: "dtstart",
+  END: "dtend",
+  TIMEZONE_ID: "tzid",
+} as const;
+
+export const ICALENDAR_PARAMETERS = {
+  TIMEZONE_ID: "tzid",
+} as const;
+
+export const ICALENDAR_RECURRENCE_FREQUENCY_SECONDS: Record<string, number> = {
+  SECONDLY: 1,
+  MINUTELY: 60,
+  HOURLY: 3_600,
+  DAILY: 86_400,
+  WEEKLY: 604_800,
+};
+
+export const ICALENDAR_EVENT_STATUSES = {
+  CANCELLED: "CANCELLED",
+} as const;
+
+export const ICALENDAR_PRIVATE_CLASSIFICATIONS = {
+  PRIVATE: "PRIVATE",
+  CONFIDENTIAL: "CONFIDENTIAL",
+} as const;
+
+export const ICALENDAR_FLOATING_TIMEZONE_ID = "floating";
+
 export const MICROSOFT_CALENDAR_LIFECYCLE_EVENTS = {
   MISSED: "missed",
   REAUTHORIZATION_REQUIRED: "reauthorizationRequired",

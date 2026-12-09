@@ -24,6 +24,7 @@ export const QUEUE_NAMES = {
   AI_MENTOR_CONFIGURATION_GENERATION: "ai-mentor-configuration-generation",
   MICROSOFT_CALENDAR_SYNC: "microsoft-calendar-sync",
   GOOGLE_CALENDAR_SYNC: "google-calendar-sync",
+  CALENDAR_SUBSCRIPTION_SYNC: "calendar-subscription-sync",
   DIRECTORY_SYNC: "directory-sync",
   AI_MENTOR_PRACTICE: "ai-mentor-practice",
   VIDEO_METADATA: "video-metadata",

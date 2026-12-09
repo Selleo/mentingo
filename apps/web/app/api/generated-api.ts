@@ -40277,7 +40277,12 @@ export interface GetEventsResponse {
       /** @format uuid */
       id: string;
       uid: string;
-      sourceType: "live_training" | "course_due_date" | "microsoft_outlook" | "google_calendar";
+      sourceType:
+        | "live_training"
+        | "course_due_date"
+        | "microsoft_outlook"
+        | "google_calendar"
+        | "subscribed_calendar";
       /** @format uuid */
       sourceId: string;
       title: string;
@@ -40326,6 +40331,16 @@ export interface GetEventsResponse {
               isSensitive: boolean;
               availability: "free" | "tentative" | "busy" | "out_of_office" | "working_elsewhere";
             };
+          }
+        | {
+            subscribedCalendar: {
+              /** @format uuid */
+              subscriptionId: string;
+              calendarName: string;
+              color: string;
+              webLink: string | null;
+              titlePlaceholder: ("private" | "untitled") | null;
+            };
           };
     }[];
   };
@@ -40335,10 +40350,16 @@ export interface GetDashboardEventsResponse {
   data: {
     /** @format uuid */
     id: string;
-    sourceType: "live_training" | "course_due_date" | "microsoft_outlook" | "google_calendar";
+    sourceType:
+      | "live_training"
+      | "course_due_date"
+      | "microsoft_outlook"
+      | "google_calendar"
+      | "subscribed_calendar";
     /** @format uuid */
     targetId: string;
     title: string;
+    titlePlaceholder: ("private" | "untitled") | null;
     startsAt: string;
     allDay: boolean;
   }[];
@@ -40349,7 +40370,12 @@ export interface GetEventDetailsResponse {
     /** @format uuid */
     id: string;
     uid: string;
-    sourceType: "live_training" | "course_due_date" | "microsoft_outlook" | "google_calendar";
+    sourceType:
+      | "live_training"
+      | "course_due_date"
+      | "microsoft_outlook"
+      | "google_calendar"
+      | "subscribed_calendar";
     /** @format uuid */
     sourceId: string;
     title: string;
@@ -40439,9 +40465,126 @@ export interface GetEventDetailsResponse {
             isSensitive: boolean;
             availability: "free" | "tentative" | "busy" | "out_of_office" | "working_elsewhere";
           };
+        }
+      | {
+          subscribedCalendar: {
+            /** @format uuid */
+            subscriptionId: string;
+            calendarName: string;
+            color: string;
+            webLink: string | null;
+            titlePlaceholder: ("private" | "untitled") | null;
+          };
         };
   };
 }
+
+export interface GetCalendarSubscriptionsResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    name: string;
+    feedHost: string;
+    defaultColor: string;
+    isAlwaysVisible: boolean;
+    visibilityScope: "everyone" | "groups" | "users";
+    groups: {
+      /** @format uuid */
+      id: string;
+      name: string;
+    }[];
+    users: {
+      /** @format uuid */
+      id: string;
+      fullName: string | null;
+      email: string;
+    }[];
+    status: "syncing" | "synced" | "error";
+    errorCode:
+      | (
+          | "feed_unreachable"
+          | "feed_access_denied"
+          | "feed_invalid"
+          | "feed_too_large"
+          | "sync_failed"
+        )
+      | null;
+    lastSuccessfulSyncAt: string | null;
+    createdAt: string;
+  }[];
+}
+
+export interface CreateCalendarSubscriptionBody {
+  /**
+   * @minLength 1
+   * @maxLength 100
+   * @pattern \S
+   */
+  name: string;
+  /**
+   * @minLength 1
+   * @maxLength 2048
+   */
+  feedUrl: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  defaultColor: string;
+  isAlwaysVisible: boolean;
+  visibilityScope: "everyone" | "groups" | "users";
+  groupIds: string[];
+  userIds: string[];
+}
+
+export interface CreateCalendarSubscriptionResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+  };
+}
+
+export interface GetVisibleCalendarSubscriptionsResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    name: string;
+    color: string;
+    defaultColor: string;
+    isVisible: boolean;
+    isAlwaysVisible: boolean;
+  }[];
+}
+
+export interface UpdateCalendarSubscriptionBody {
+  /**
+   * @minLength 1
+   * @maxLength 100
+   * @pattern \S
+   */
+  name: string;
+  /**
+   * @minLength 1
+   * @maxLength 2048
+   */
+  feedUrl?: string;
+  /** @pattern ^#[0-9a-fA-F]{6}$ */
+  defaultColor: string;
+  isAlwaysVisible: boolean;
+  visibilityScope: "everyone" | "groups" | "users";
+  groupIds: string[];
+  userIds: string[];
+}
+
+export type UpdateCalendarSubscriptionResponse = null;
+
+export type DeleteCalendarSubscriptionResponse = null;
+
+export type SyncCalendarSubscriptionResponse = null;
+
+export interface UpdateCalendarSubscriptionPreferencesBody {
+  isVisible?: boolean;
+  color?: string | null;
+}
+
+export type UpdateCalendarSubscriptionPreferencesResponse = null;
 
 export interface GetConnectionResponse {
   data: {
@@ -53697,6 +53840,134 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         path: `/api/calendar/events/${eventId}`,
         method: "GET",
         query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CalendarSubscriptionControllerGetCalendarSubscriptions
+     * @request GET:/api/calendar/subscriptions
+     */
+    calendarSubscriptionControllerGetCalendarSubscriptions: (
+      query?: {
+        /** @default "en" */
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetCalendarSubscriptionsResponse, any>({
+        path: `/api/calendar/subscriptions`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CalendarSubscriptionControllerCreateCalendarSubscription
+     * @request POST:/api/calendar/subscriptions
+     */
+    calendarSubscriptionControllerCreateCalendarSubscription: (
+      data: CreateCalendarSubscriptionBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<CreateCalendarSubscriptionResponse, any>({
+        path: `/api/calendar/subscriptions`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CalendarSubscriptionControllerGetVisibleCalendarSubscriptions
+     * @request GET:/api/calendar/subscriptions/visible
+     */
+    calendarSubscriptionControllerGetVisibleCalendarSubscriptions: (params: RequestParams = {}) =>
+      this.request<GetVisibleCalendarSubscriptionsResponse, any>({
+        path: `/api/calendar/subscriptions/visible`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CalendarSubscriptionControllerUpdateCalendarSubscription
+     * @request PATCH:/api/calendar/subscriptions/{subscriptionId}
+     */
+    calendarSubscriptionControllerUpdateCalendarSubscription: (
+      subscriptionId: string,
+      data: UpdateCalendarSubscriptionBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<UpdateCalendarSubscriptionResponse, any>({
+        path: `/api/calendar/subscriptions/${subscriptionId}`,
+        method: "PATCH",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CalendarSubscriptionControllerDeleteCalendarSubscription
+     * @request DELETE:/api/calendar/subscriptions/{subscriptionId}
+     */
+    calendarSubscriptionControllerDeleteCalendarSubscription: (
+      subscriptionId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<DeleteCalendarSubscriptionResponse, any>({
+        path: `/api/calendar/subscriptions/${subscriptionId}`,
+        method: "DELETE",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CalendarSubscriptionControllerSyncCalendarSubscription
+     * @request POST:/api/calendar/subscriptions/{subscriptionId}/sync
+     */
+    calendarSubscriptionControllerSyncCalendarSubscription: (
+      subscriptionId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<SyncCalendarSubscriptionResponse, any>({
+        path: `/api/calendar/subscriptions/${subscriptionId}/sync`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CalendarSubscriptionControllerUpdateCalendarSubscriptionPreferences
+     * @request PATCH:/api/calendar/subscriptions/{subscriptionId}/preferences
+     */
+    calendarSubscriptionControllerUpdateCalendarSubscriptionPreferences: (
+      subscriptionId: string,
+      data: UpdateCalendarSubscriptionPreferencesBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<UpdateCalendarSubscriptionPreferencesResponse, any>({
+        path: `/api/calendar/subscriptions/${subscriptionId}/preferences`,
+        method: "PATCH",
+        body: data,
+        type: ContentType.Json,
         format: "json",
         ...params,
       }),
