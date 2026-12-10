@@ -40,6 +40,8 @@ export const validateTranslationStructure = (sourceText: string, translatedText:
 export const formatTranslationItem = (itemId: string, translation: string) =>
   `${itemId}${TRANSLATION_ITEM_SEPARATOR}${translation}`;
 
+export class TranslationAlignmentError extends Error {}
+
 export const alignTranslationItems = (
   translations: string[],
   expectedItemIds: string[],
@@ -50,24 +52,29 @@ export const alignTranslationItems = (
   for (const translation of translations) {
     const separatorIndex = translation.indexOf(TRANSLATION_ITEM_SEPARATOR);
 
-    if (separatorIndex === -1) throw new Error("Translation output is missing its item ID");
+    if (separatorIndex === -1)
+      throw new TranslationAlignmentError("Translation output is missing its item ID");
 
     const itemId = translation.slice(0, separatorIndex);
     const translatedText = translation.slice(separatorIndex + TRANSLATION_ITEM_SEPARATOR.length);
 
     if (!expectedItemIdSet.has(itemId)) {
-      throw new Error(`Translation output contains an unknown item ID: ${itemId}`);
+      throw new TranslationAlignmentError(
+        `Translation output contains an unknown item ID: ${itemId}`,
+      );
     }
 
     if (translationsByItemId.has(itemId)) {
-      throw new Error(`Translation output contains a duplicate item ID: ${itemId}`);
+      throw new TranslationAlignmentError(
+        `Translation output contains a duplicate item ID: ${itemId}`,
+      );
     }
 
     translationsByItemId.set(itemId, translatedText);
   }
 
   if (translationsByItemId.size !== expectedItemIds.length) {
-    throw new Error(
+    throw new TranslationAlignmentError(
       `Translation output item count mismatch: expected ${expectedItemIds.length}, received ${translationsByItemId.size}`,
     );
   }
@@ -76,7 +83,7 @@ export const alignTranslationItems = (
     const translation = translationsByItemId.get(itemId);
 
     if (translation === undefined) {
-      throw new Error(`Translation output is missing item ID: ${itemId}`);
+      throw new TranslationAlignmentError(`Translation output is missing item ID: ${itemId}`);
     }
 
     return translation;
