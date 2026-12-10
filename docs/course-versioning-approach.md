@@ -124,6 +124,19 @@ Left for stage 3:
 
 Done when: an editor can change a course without learners seeing it, publish 2.0, and learners in progress on 1.0 keep working on 1.0 with their results intact.
 
+Decisions made while building it (backend only; the editor UI is separate work):
+
+- Versioning is switched on per tenant with the `courseVersioningEnabled` platform setting (`PATCH /api/settings/admin/course-versioning`). While it is off, content is edited in place as before.
+- A draft is needed only once a learner has started the current version (has a run on it). Until then the current version is edited in place, so new courses are authored as today.
+- Drafts are started explicitly with `POST /api/course/:courseId/versions/draft`; there is no implicit draft on first edit and no ID redirection. A content edit sent to a version that needs a draft is rejected with `courseVersion.errors.draftRequired`, an edit sent to the published version while a draft exists with `courseVersion.errors.editDraftInstead`, and older versions are never edited (`courseVersion.errors.versionFrozen`).
+- `GET /api/course/:courseId/versions` returns the current version, the draft, whether learners started and whether a draft is required. `POST .../versions/draft/publish` (optional notes) publishes the draft as the next major version; `DELETE .../versions/draft` discards it.
+- The draft is copied in one transaction through the course copy pipeline in a `version-draft` mode: chapters and lessons keep their `lineage_id`; files and SCORM storage are referenced, not copied; the draft gets its own resource rows over the same files, so editing or archiving a draft resource never affects the published version; live training lessons are copied and keep pointing at the same live training; AI Mentor knowledge documents are copied.
+- SCORM-type courses (one course-level package) cannot have drafts yet; a new SCORM version means uploading a new package. Courses received through sharing cannot have drafts.
+- Course details (title, description, media, settings, availability) are not versioned and keep applying immediately.
+- On publish the course's stored chapter count and duration are refreshed from the new version, its lessons are reindexed for search and a `CourseVersionPublishedEvent` is published. Shared courses sync on that event; edits to draft rows no longer queue syncs. While a draft exists, duration refreshes update the draft's chapters and lessons but keep the published version's course total.
+- Activity log entries for start, publish and discard wait for the UI work, because the web app maps every activity log action exhaustively.
+- Error keys under `courseVersion.errors.*` still need entries in the web locale files.
+
 ### Stage 4 — Change detection and wording publish
 
 - Lesson comparison by `lineage_id` between two versions: added, removed, changed, identical; and whether a change is structural/assessment or wording-only.
