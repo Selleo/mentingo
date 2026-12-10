@@ -9,6 +9,7 @@ import { CourseGenerationSession } from "./CourseGenerationSession";
 import type { AuthoringChatMessage } from "./authoringChatTransport";
 import type {
   AuthoringConnectionState,
+  AuthoringTurn,
   AssetRequestView,
   CurriculumPreviewActions,
 } from "./courseAuthoring.types";
@@ -57,6 +58,7 @@ const state = vi.hoisted(() => ({
   applicationQueryCalls: [] as Array<string | null>,
   toastCalls: [] as Array<Record<string, unknown>>,
   chatMessages: [] as AuthoringChatMessage[],
+  turns: [] as AuthoringTurn[],
   renderWork: false,
 }));
 
@@ -217,6 +219,7 @@ vi.mock("./hooks/useCourseAuthoringSession", () => ({
               snapshotSequence: state.accepted ? 2 : 1,
               workspaceRevision: state.accepted ? 2 : 1,
               records,
+              turns: state.turns,
               tasks: state.groupedReview
                 ? [
                     {
@@ -488,6 +491,7 @@ describe("CourseGenerationSession proposal decisions", () => {
     state.applicationQueryCalls = [];
     state.toastCalls = [];
     state.chatMessages = [];
+    state.turns = [];
     state.renderWork = false;
     window.sessionStorage.clear();
   });
@@ -610,6 +614,92 @@ describe("CourseGenerationSession proposal decisions", () => {
       research.compareDocumentPosition(firstLesson) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(screen.getByText("Add lesson 1")).toBeInTheDocument();
+  });
+
+  it("clears stale detail reads after applying changes while another request can still run", async () => {
+    const user = userEvent.setup();
+    state.groupedReview = true;
+    state.renderWork = true;
+    window.sessionStorage.setItem(
+      "course-authoring-application:course:session",
+      JSON.stringify({ exportId: "export-1", proposalIds: ["content-proposal"] }),
+    );
+    state.applicationResult = { exportId: "export-1", status: "applied" };
+    state.turns = [
+      {
+        requestId: "request-1",
+        messageId: "turn-1",
+        status: "completed",
+        taskIds: ["task-1"],
+        parts: [],
+        firstSequence: 1,
+        updatedSequence: 10,
+      },
+    ];
+    state.siblingTasks = [
+      {
+        taskId: "active-task",
+        requestId: "active-request",
+        kind: "edit",
+        status: "running",
+        errorCode: null,
+        outputId: null,
+      },
+    ];
+    state.chatMessages = [
+      { requestId: "request-1", taskId: "task-1", status: "started" },
+      { requestId: "request-1", taskId: "task-1", status: "completed" },
+      { requestId: "active-request", taskId: "active-task", status: "started" },
+      { requestId: "request-1", taskId: null, status: "started" },
+    ].map(({ requestId, taskId, status }, index) => {
+      const partId = `read-${index}`;
+      return {
+        id: partId,
+        role: "assistant",
+        metadata: { requestId },
+        parts: [
+          {
+            type: "data-authoringPart",
+            data: {
+              requestId,
+              messageId: partId,
+              taskId,
+              partId,
+              partKind: "tool",
+              status: status === "started" ? "started" : "completed",
+              firstSequence: index + 2,
+              updatedSequence: index + 2,
+              text: null,
+              tool: {
+                toolCallId: partId,
+                toolName: "read_course_context",
+                display: "Read course context",
+                status: status === "started" ? "started" : "completed",
+                result: null,
+              },
+              artifact: null,
+            },
+          },
+        ],
+      };
+    });
+
+    renderWith().render(
+      <CourseGenerationSession courseId="course" language="en" sessionId="session" embedded />,
+    );
+
+    const completed = within(screen.getByTestId("request-request-1-request"));
+    const running = within(screen.getByTestId("request-active-request-request"));
+    await waitFor(() =>
+      expect(screen.getByTestId("application-status")).toHaveTextContent("applied"),
+    );
+    expect(completed.queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(running.getByRole("progressbar")).toBeInTheDocument();
+
+    await user.click(completed.getByRole("button", { name: /Live work/ }));
+    expect(completed.queryByTestId("course-authoring-tool-read-0")).not.toBeInTheDocument();
+    expect(completed.getByTestId("course-authoring-tool-read-1")).toBeInTheDocument();
+    expect(completed.queryByTestId("course-authoring-tool-read-3")).not.toBeInTheDocument();
   });
 
   it("restores chapter grouping from durable lesson metadata in the snapshot", async () => {
