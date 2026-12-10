@@ -28,6 +28,10 @@ import {
   normalizeCourseAuthoringHtml,
   replaceCourseAuthoringBlock,
 } from "src/common/utils/courseAuthoringBlocks";
+import {
+  COURSE_VERSION_VIEWERS,
+  chaptersOfCourseVersion,
+} from "src/course-versions/course-version.sql";
 import { CourseService } from "src/courses/course.service";
 import { DocumentService } from "src/ingestion/services/document.service";
 import { AiJudgeConfigurationService } from "src/lesson/ai-judge-configuration/ai-judge-configuration.service";
@@ -167,13 +171,13 @@ export class CourseAuthoringApplyService {
         await transaction
           .select({ id: chapters.id })
           .from(chapters)
-          .where(eq(chapters.courseId, input.courseId))
+          .where(chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING))
           .for("update");
         const lockedLessons = await transaction
           .select({ id: lessons.id, description: lessons.description })
           .from(lessons)
           .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-          .where(eq(chapters.courseId, input.courseId))
+          .where(chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING))
           .for("update");
         await transaction
           .select({ id: aiMentorConfigurations.id })
@@ -184,7 +188,7 @@ export class CourseAuthoringApplyService {
           )
           .innerJoin(lessons, eq(lessons.id, aiMentorLessons.lessonId))
           .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-          .where(eq(chapters.courseId, input.courseId))
+          .where(chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING))
           .for("update", { of: aiMentorConfigurations });
         await transaction
           .select({ id: aiJudgeConfigurations.id })
@@ -195,14 +199,14 @@ export class CourseAuthoringApplyService {
           )
           .innerJoin(lessons, eq(lessons.id, aiMentorLessons.lessonId))
           .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-          .where(eq(chapters.courseId, input.courseId))
+          .where(chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING))
           .for("update", { of: aiJudgeConfigurations });
         await transaction
           .select({ id: assessments.id })
           .from(assessments)
           .innerJoin(lessons, eq(lessons.id, assessments.lessonId))
           .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-          .where(eq(chapters.courseId, input.courseId))
+          .where(chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING))
           .for("update", { of: assessments });
         await this.contextService.authorize(input.courseId, actor);
         const lockedQuestions = await transaction
@@ -214,7 +218,7 @@ export class CourseAuthoringApplyService {
           .innerJoin(assessments, eq(assessments.id, assessmentQuestions.assessmentId))
           .innerJoin(lessons, eq(lessons.id, assessments.lessonId))
           .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-          .where(eq(chapters.courseId, input.courseId))
+          .where(chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING))
           .for("update", { of: assessmentQuestions });
         const allowedMedia = collectAuthoringMediaUrls([
           ...lockedCourses.flatMap((course) => Object.values(course.description ?? {})),
@@ -386,13 +390,13 @@ export class CourseAuthoringApplyService {
           const finalChapters = await transaction
             .select({ id: chapters.id })
             .from(chapters)
-            .where(eq(chapters.courseId, input.courseId))
+            .where(chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING))
             .orderBy(asc(chapters.displayOrder), asc(chapters.id));
           const finalLessons = await transaction
             .select({ id: lessons.id, chapterId: lessons.chapterId })
             .from(lessons)
             .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-            .where(eq(chapters.courseId, input.courseId))
+            .where(chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING))
             .orderBy(asc(lessons.displayOrder), asc(lessons.id));
           const groups: CourseAuthoringOrderGroup[] = [
             { kind: "chapter", orderedIds: finalChapters.map((chapter) => chapter.id) },
@@ -639,7 +643,12 @@ export class CourseAuthoringApplyService {
         const [chapter] = await this.db
           .select({ id: chapters.id })
           .from(chapters)
-          .where(and(eq(chapters.id, chapterId), eq(chapters.courseId, input.courseId)));
+          .where(
+            and(
+              eq(chapters.id, chapterId),
+              chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING),
+            ),
+          );
         if (!chapter) throw new BadRequestException("courseAuthoring.errors.targetOutsideCourse");
         const payload = operation.payload;
         if (operation.type === "lesson.update") {
@@ -682,7 +691,7 @@ export class CourseAuthoringApplyService {
               .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
               .where(
                 and(
-                  eq(chapters.courseId, input.courseId),
+                  chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING),
                   eq(resourceEntity.entityType, ENTITY_TYPES.ASSESSMENT_QUESTION),
                   inArray(resources.reference, existingImageKeys),
                 ),
@@ -1050,7 +1059,7 @@ export class CourseAuthoringApplyService {
         .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
         .where(
           and(
-            eq(chapters.courseId, input.courseId),
+            chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING),
             eq(resourceEntity.entityType, "lesson"),
             inArray(resourceEntity.resourceId, existingIds),
           ),

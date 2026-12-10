@@ -31,6 +31,7 @@ import {
   getRestrictedIdsSqlFragment,
 } from "src/common/utils/restrictedIds";
 import { currentLearningState } from "src/course-repetition/course-learning-state.sql";
+import { chaptersOfAllCourseVersions } from "src/course-versions/course-version.sql";
 import { LESSON_TYPES } from "src/lesson/lesson.type";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB } from "src/storage/db/db.providers";
@@ -220,7 +221,7 @@ export class CourseStatisticsRepository {
       .innerJoin(studentLessonProgress, eq(studentLessonProgress.lessonId, lessons.id))
       .where(
         and(
-          eq(chapters.courseId, courseId),
+          chaptersOfAllCourseVersions(courseId),
           eq(lessons.type, LESSON_TYPES.QUIZ),
           isNotNull(studentLessonProgress.completedAt),
           isNotNull(studentLessonProgress.quizScore),
@@ -549,7 +550,7 @@ export class CourseStatisticsRepository {
       isNotNull(studentLessonProgress.completedAt),
       isNotNull(studentLessonProgress.attempts),
       eq(studentCourses.status, COURSE_ENROLLMENT.ENROLLED),
-      eq(chapters.courseId, courseId),
+      chaptersOfAllCourseVersions(courseId),
       isNull(users.deletedAt),
       or(
         sql`${quizNameExpression} ILIKE ${`%${searchQuery}%`}`,
@@ -572,7 +573,7 @@ export class CourseStatisticsRepository {
       eq(lessons.type, LESSON_TYPES.AI_MENTOR),
       eq(studentLessonProgress.id, aiMentorStudentLessonProgress.studentLessonProgressId),
       eq(studentCourses.status, COURSE_ENROLLMENT.ENROLLED),
-      eq(chapters.courseId, courseId),
+      chaptersOfAllCourseVersions(courseId),
       isNull(users.deletedAt),
       or(
         this.buildSearchQueryCondition(searchQuery, language),

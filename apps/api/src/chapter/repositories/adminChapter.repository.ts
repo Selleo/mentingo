@@ -4,6 +4,10 @@ import { and, eq, getTableColumns, gte, isNull, lte, sql } from "drizzle-orm";
 
 import { DatabasePg, type UUIDType } from "src/common";
 import { buildJsonbField, setJsonbField } from "src/common/helpers/sqlHelpers";
+import {
+  COURSE_VERSION_VIEWERS,
+  chaptersOfCourseVersion,
+} from "src/course-versions/course-version.sql";
 import { LocalizationService } from "src/localization/localization.service";
 import { ENTITY_TYPE } from "src/localization/localization.types";
 import {
@@ -79,11 +83,16 @@ export class AdminChapterRepository {
       const [current] = await trx
         .select({ displayOrder: chapters.displayOrder })
         .from(chapters)
-        .where(and(eq(chapters.courseId, courseId), eq(chapters.id, chapterId)));
+        .where(
+          and(
+            chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING),
+            eq(chapters.id, chapterId),
+          ),
+        );
       const [count] = await trx
         .select({ value: sql<number>`count(*)::int` })
         .from(chapters)
-        .where(eq(chapters.courseId, courseId));
+        .where(chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING));
       if (!current || current.displayOrder === null || !count) return [];
       const oldDisplayOrder = current.displayOrder;
       const boundedDisplayOrder = Math.max(1, Math.min(newDisplayOrder, count.value));
@@ -105,7 +114,7 @@ export class AdminChapterRepository {
           END
           `,
         })
-        .where(eq(chapters.courseId, courseId))
+        .where(chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING))
         .returning({
           ...getTableColumns(chapters),
           title: sql<string>`${chapters.title}->>${language}::text`,
@@ -120,13 +129,12 @@ export class AdminChapterRepository {
         WITH ranked_chapters AS (
           SELECT id, row_number() OVER (ORDER BY display_order, id) AS new_display_order
           FROM ${chapters}
-          WHERE course_id = ${courseId}
+          WHERE ${chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING)}
         )
         UPDATE ${chapters} cc
         SET display_order = rc.new_display_order
         FROM ranked_chapters rc
         WHERE cc.id = rc.id
-          AND cc.course_id = ${courseId}
       `);
   }
 
@@ -281,7 +289,7 @@ export class AdminChapterRepository {
         chapterCount: sql<number>`(
           SELECT COUNT(*)
           FROM ${chapters}
-          WHERE ${chapters.courseId} = ${courseId}
+          WHERE ${chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.PUBLISHED)}
       )`,
       })
       .where(eq(courses.id, courseId));

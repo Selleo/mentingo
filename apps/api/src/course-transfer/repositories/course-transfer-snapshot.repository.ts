@@ -4,6 +4,10 @@ import { and, asc, eq, getTableColumns, inArray, sql } from "drizzle-orm";
 
 import { DatabasePg, type UUIDType } from "src/common";
 import { buildJsonbField } from "src/common/helpers/sqlHelpers";
+import {
+  COURSE_VERSION_VIEWERS,
+  chaptersOfCourseVersion,
+} from "src/course-versions/course-version.sql";
 import { RESOURCE_RELATIONSHIP_TYPES } from "src/file/file.constants";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
@@ -103,7 +107,7 @@ export class CourseTransferSnapshotRepository {
     return this.db
       .select(getTableColumns(chapters))
       .from(chapters)
-      .where(eq(chapters.courseId, sourceCourseId))
+      .where(chaptersOfCourseVersion(sourceCourseId, COURSE_VERSION_VIEWERS.PUBLISHED))
       .orderBy(chapters.displayOrder);
   }
 
@@ -112,7 +116,7 @@ export class CourseTransferSnapshotRepository {
       .select(getTableColumns(lessons))
       .from(lessons)
       .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-      .where(eq(chapters.courseId, sourceCourseId))
+      .where(chaptersOfCourseVersion(sourceCourseId, COURSE_VERSION_VIEWERS.PUBLISHED))
       .orderBy(lessons.displayOrder);
   }
 

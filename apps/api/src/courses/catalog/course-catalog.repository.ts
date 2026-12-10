@@ -32,6 +32,10 @@ import { getSortOptions } from "src/common/helpers/getSortOptions";
 import { addPagination } from "src/common/pagination";
 import { getGroupManagerCourseScopeCondition } from "src/common/permissions/group-manager-scope.utils";
 import { hasPermission } from "src/common/permissions/permission.utils";
+import {
+  COURSE_VERSION_VIEWERS,
+  learnerCourseVersionViewer,
+} from "src/course-versions/course-version.sql";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB } from "src/storage/db/db.providers";
 import {
@@ -48,6 +52,7 @@ import { courseAuthorAvatarReferenceSql, courseAuthorNameSql } from "../utils/co
 import { localizedLearningOutcomesSql } from "../utils/course-learning-outcomes-sql";
 import {
   countedChapterCountSql,
+  enrolledLearnerChapterCountSql,
   repetitionFinishedChapterCountSql,
   studentCourseCompletedSql,
   studentCourseProgressOrderSql,
@@ -103,7 +108,7 @@ export class CourseCatalogRepository {
           categories,
         ),
         enrolledParticipantCount: courseEnrolledParticipantCountSql(),
-        courseChapterCount: countedChapterCountSql(),
+        courseChapterCount: countedChapterCountSql(COURSE_VERSION_VIEWERS.PUBLISHED),
         priceInCents: courses.priceInCents,
         currency: courses.currency,
         status: courses.status,
@@ -280,14 +285,14 @@ export class CourseCatalogRepository {
         ),
         enrolled: sql<boolean>`FALSE`,
         enrolledParticipantCount: courseEnrolledParticipantCountSql(),
-        courseChapterCount: countedChapterCountSql(),
-        lessonCount: courseLessonCountSql(),
+        courseChapterCount: countedChapterCountSql(COURSE_VERSION_VIEWERS.PUBLISHED),
+        lessonCount: courseLessonCountSql(COURSE_VERSION_VIEWERS.PUBLISHED),
         completedChapterCount: sql<number>`0`,
         isCompleted: sql<boolean>`FALSE`,
         progressPercentage: sql<number>`0`,
         priceInCents: courses.priceInCents,
         currency: courses.currency,
-        hasFreeChapters: courseHasFreeChaptersSql(),
+        hasFreeChapters: courseHasFreeChaptersSql(COURSE_VERSION_VIEWERS.PUBLISHED),
         dueDate: sql<string | null>`TO_CHAR(${groupCourses.dueDate}, 'YYYY-MM-DD"T"HH24:MI:SS"Z"')`,
         originType: courses.originType,
         isContentReadonly: sql<boolean>`${courses.originType} = 'exported'`,
@@ -407,12 +412,12 @@ export class CourseCatalogRepository {
         ),
         enrolled: sql<boolean>`FALSE`,
         enrolledParticipantCount: courseEnrolledParticipantCountSql(),
-        courseChapterCount: countedChapterCountSql(),
-        lessonCount: courseLessonCountSql(),
+        courseChapterCount: countedChapterCountSql(COURSE_VERSION_VIEWERS.PUBLISHED),
+        lessonCount: courseLessonCountSql(COURSE_VERSION_VIEWERS.PUBLISHED),
         completedChapterCount: sql<number>`0`,
         isCompleted: sql<boolean>`FALSE`,
         progressPercentage: sql<number>`0`,
-        hasFreeChapters: courseHasFreeChaptersSql(),
+        hasFreeChapters: courseHasFreeChaptersSql(COURSE_VERSION_VIEWERS.PUBLISHED),
         dueDate: sql<
           string | null
         >`TO_CHAR(MAX(${groupCourses.dueDate}), 'YYYY-MM-DD"T"HH24:MI:SS"Z"')`,
@@ -518,13 +523,13 @@ export class CourseCatalogRepository {
         ),
         enrolled: sql<boolean>`CASE WHEN ${studentCourses.status} = ${COURSE_ENROLLMENT.ENROLLED} THEN true ELSE false END`,
         enrolledParticipantCount: sql<number>`COUNT(DISTINCT CASE WHEN ${enrolledUsers.id} IS NOT NULL THEN ${enrolledStudentCourses.studentId} END)::int`,
-        courseChapterCount: countedChapterCountSql(),
+        courseChapterCount: countedChapterCountSql(COURSE_VERSION_VIEWERS.PUBLISHED),
         completedChapterCount: sql<number>`0`,
         isCompleted: sql<boolean>`FALSE`,
         progressPercentage: sql<number>`0`,
         priceInCents: courses.priceInCents,
         currency: courses.currency,
-        hasFreeChapters: courseHasFreeChaptersSql(),
+        hasFreeChapters: courseHasFreeChaptersSql(COURSE_VERSION_VIEWERS.PUBLISHED),
         dueDate: sql<string | null>`TO_CHAR(${groupCourses.dueDate}, 'YYYY-MM-DD"T"HH24:MI:SS"Z"')`,
         originType: courses.originType,
         isContentReadonly: sql<boolean>`${courses.originType} = 'exported'`,
@@ -834,15 +839,17 @@ export class CourseCatalogRepository {
       ),
       enrolled: sql<boolean>`CASE WHEN ${studentCourses.studentId} IS NOT NULL THEN TRUE ELSE FALSE END`,
       enrolledParticipantCount: courseEnrolledParticipantCountSql(),
-      courseChapterCount: countedChapterCountSql(),
-      lessonCount: courseLessonCountSql(),
+      courseChapterCount: enrolledLearnerChapterCountSql(),
+      lessonCount: courseLessonCountSql(learnerCourseVersionViewer(studentCourses.studentId)),
       completedChapterCount: sql<number>`COALESCE(${studentCourses.finishedChapterCount}, 0)`,
       isCompleted: studentCourseCompletedSql(),
       progressPercentage: studentCourseProgressPercentageSql(),
       repetitionCompletedChapterCount: repetitionFinishedChapterCountSql(),
       priceInCents: courses.priceInCents,
       currency: courses.currency,
-      hasFreeChapter: courseHasFreeChaptersSql(),
+      hasFreeChapter: courseHasFreeChaptersSql(
+        learnerCourseVersionViewer(studentCourses.studentId),
+      ),
       dueDate: sql<string | null>`TO_CHAR(${groupCourses.dueDate}, 'YYYY-MM-DD"T"HH24:MI:SS"Z"')`,
     };
   }

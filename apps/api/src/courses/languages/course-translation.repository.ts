@@ -4,6 +4,10 @@ import { camelCase } from "lodash";
 
 import { DatabasePg, type UUIDType } from "src/common";
 import { deleteJsonbField, setJsonbField } from "src/common/helpers/sqlHelpers";
+import {
+  COURSE_VERSION_VIEWERS,
+  chaptersOfCourseVersion,
+} from "src/course-versions/course-version.sql";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB } from "src/storage/db/db.providers";
 import {
@@ -351,7 +355,7 @@ export class CourseTranslationRepository {
       .from(assessments)
       .innerJoin(lessons, eq(lessons.id, assessments.lessonId))
       .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-      .where(eq(chapters.courseId, courseId));
+      .where(chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING));
 
     await this.addAssessmentLocale(
       quizLessonIds.map(({ id }) => id),
@@ -566,7 +570,7 @@ export class CourseTranslationRepository {
     const rows = await db
       .select({ id: chapters.id })
       .from(chapters)
-      .where(eq(chapters.courseId, courseId));
+      .where(chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING));
 
     return rows.map(({ id }) => id);
   }

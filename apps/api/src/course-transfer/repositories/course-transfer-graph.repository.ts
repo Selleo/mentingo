@@ -30,6 +30,10 @@ import {
 } from "src/common/helpers/sqlHelpers";
 import { userHasAnyPermissionsCondition } from "src/common/permissions/permission-sql.utils";
 import { COURSE_TRANSFER_ENTITY_MAP_SCOPES } from "src/course-transfer/course-transfer.constants";
+import {
+  COURSE_VERSION_VIEWERS,
+  chaptersOfCourseVersion,
+} from "src/course-versions/course-version.sql";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
 import {
@@ -292,7 +296,7 @@ export class CourseTransferGraphRepository {
       .select({ lessonId: lessons.id, chapterId: lessons.chapterId })
       .from(lessons)
       .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-      .where(eq(chapters.courseId, courseId));
+      .where(chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING));
 
     return new Map(courseLessons.map(({ lessonId, chapterId }) => [lessonId, chapterId]));
   }
@@ -513,7 +517,7 @@ export class CourseTransferGraphRepository {
     await transaction
       .update(chapters)
       .set({ lessonCount: sql<number>`(${chapterLessonCount})` })
-      .where(eq(chapters.courseId, courseId));
+      .where(chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING));
   }
 
   async insertTargetAssessmentIfMissing(values: AssessmentUpsertValues) {

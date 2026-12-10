@@ -280,7 +280,7 @@ describe("CourseAuthoringContextService selected lesson details", () => {
     expect(lessonOrdinal).toContain('"authoring_sibling_lesson"."id" < "lessons"."id"');
     expect(chapterOrdinal).toContain('from "chapters" as authoring_sibling_chapter');
     expect(chapterOrdinal).toContain(
-      '"authoring_sibling_chapter"."course_id" = "chapters"."course_id"',
+      '"authoring_sibling_chapter"."course_version_id" = "chapters"."course_version_id"',
     );
     expect(chapterOrdinal).toContain('"authoring_sibling_chapter"."id" < "chapters"."id"');
   });

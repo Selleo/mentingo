@@ -10,6 +10,10 @@ import { and, asc, eq, getTableColumns, inArray, sql } from "drizzle-orm";
 import { groupBy } from "lodash";
 
 import { DatabasePg } from "src/common";
+import {
+  COURSE_VERSION_VIEWERS,
+  chaptersOfCourseVersion,
+} from "src/course-versions/course-version.sql";
 import { RESOURCE_RELATIONSHIP_TYPES } from "src/file/file.constants";
 import { LESSON_TYPES } from "src/lesson/lesson.type";
 import { LocalizationService } from "src/localization/localization.service";
@@ -195,7 +199,7 @@ export class CourseScormSnapshotService {
       })
       .from(chapters)
       .innerJoin(courses, eq(courses.id, chapters.courseId))
-      .where(eq(chapters.courseId, courseId))
+      .where(chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.PUBLISHED))
       .orderBy(chapters.displayOrder);
   }
 
@@ -215,7 +219,7 @@ export class CourseScormSnapshotService {
       .leftJoin(assessments, eq(assessments.lessonId, lessons.id))
       .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
       .innerJoin(courses, eq(courses.id, chapters.courseId))
-      .where(eq(chapters.courseId, courseId))
+      .where(chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.PUBLISHED))
       .orderBy(chapters.displayOrder, lessons.displayOrder);
   }
 

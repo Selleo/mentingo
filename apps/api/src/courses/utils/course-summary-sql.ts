@@ -1,19 +1,22 @@
 import { sql } from "drizzle-orm";
 
+import { chaptersOfCourseVersion } from "src/course-versions/course-version.sql";
 import { chapters, courses, coursesSummaryStats, lessons } from "src/storage/schema";
 
-export const courseLessonCountSql = () => sql<number>`(
+import type { CourseVersionViewer } from "src/course-versions/course-version.types";
+
+export const courseLessonCountSql = (viewer: CourseVersionViewer) => sql<number>`(
   SELECT COUNT(*)::int
   FROM ${lessons}
   INNER JOIN ${chapters} ON ${chapters.id} = ${lessons.chapterId}
-  WHERE ${chapters.courseId} = ${courses.id}
+  WHERE ${chaptersOfCourseVersion(courses.id, viewer)}
 )`;
 
-export const courseHasFreeChaptersSql = () => sql<boolean>`
+export const courseHasFreeChaptersSql = (viewer: CourseVersionViewer) => sql<boolean>`
   EXISTS (
     SELECT 1
     FROM ${chapters}
-    WHERE ${chapters.courseId} = ${courses.id}
+    WHERE ${chaptersOfCourseVersion(courses.id, viewer)}
       AND ${chapters.isFreemium} = TRUE
   )
 `;

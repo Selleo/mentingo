@@ -27,6 +27,10 @@ import {
   normalizeCourseAuthoringHtml,
 } from "src/common/utils/courseAuthoringBlocks";
 import { currentLearningState } from "src/course-repetition/course-learning-state.sql";
+import {
+  COURSE_VERSION_VIEWERS,
+  chaptersOfCourseVersion,
+} from "src/course-versions/course-version.sql";
 import { AiJudgeConfigurationService } from "src/lesson/ai-judge-configuration/ai-judge-configuration.service";
 import { AiMentorConfigurationService } from "src/lesson/ai-mentor-configuration/services/ai-mentor-configuration.service";
 import { AdminLessonService } from "src/lesson/services/adminLesson.service";
@@ -136,7 +140,7 @@ export class CourseAuthoringContextService {
       .innerJoin(courses, eq(courses.id, chapters.courseId))
       .where(
         and(
-          eq(chapters.courseId, courseId),
+          chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING),
           eq(courses.tenantId, currentActor.tenantId),
           eq(lessons.type, "content"),
         ),
@@ -162,7 +166,7 @@ export class CourseAuthoringContextService {
         .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
         .where(
           and(
-            eq(chapters.courseId, courseId),
+            chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING),
             eq(lessons.type, "content"),
             ...(lessonIds ? [inArray(lessons.id, [...lessonIds])] : []),
           ),
@@ -223,7 +227,7 @@ export class CourseAuthoringContextService {
       })
       .from(chapters)
       .innerJoin(courses, eq(courses.id, chapters.courseId))
-      .where(eq(chapters.courseId, courseId))
+      .where(chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING))
       .orderBy(asc(chapters.displayOrder), asc(chapters.id));
     const lessonRows = await this.db
       .select({
@@ -241,7 +245,7 @@ export class CourseAuthoringContextService {
       .from(lessons)
       .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
       .innerJoin(courses, eq(courses.id, chapters.courseId))
-      .where(eq(chapters.courseId, courseId))
+      .where(chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING))
       .orderBy(asc(lessons.displayOrder), asc(lessons.id));
     const assessmentRows = await this.db
       .select({
@@ -264,7 +268,7 @@ export class CourseAuthoringContextService {
           currentLearningState(assessmentAttempts.learningStateId),
         ),
       )
-      .where(eq(chapters.courseId, courseId))
+      .where(chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING))
       .groupBy(assessments.id, assessments.lessonId, assessments.attemptCooldown);
     const selected = new Set(query.lessonIds ?? []);
     const selectedChapters = new Set(chapterIds);
@@ -291,7 +295,7 @@ export class CourseAuthoringContextService {
         aiJudgeConfigurations,
         eq(aiJudgeConfigurations.aiMentorLessonId, aiMentorLessons.id),
       )
-      .where(eq(chapters.courseId, courseId));
+      .where(chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING));
     if ([...selected].some((id) => !lessonRows.some((lesson) => lesson.id === id))) {
       throw new BadRequestException("courseAuthoring.errors.targetOutsideCourse");
     }
@@ -385,7 +389,12 @@ export class CourseAuthoringContextService {
       .from(lessons)
       .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
       .innerJoin(courses, eq(courses.id, chapters.courseId))
-      .where(and(eq(chapters.courseId, courseId), inArray(lessons.id, selectedIds)))
+      .where(
+        and(
+          chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING),
+          inArray(lessons.id, selectedIds),
+        ),
+      )
       .orderBy(asc(lessons.displayOrder), asc(lessons.id));
     if (
       selectedLessonRows.length !== selectedIds.length ||
@@ -401,7 +410,7 @@ export class CourseAuthoringContextService {
         displayOrder: chapters.displayOrder,
         authoringDisplayOrder: sql<number>`(
           select count(*)::int from ${chapters} as authoring_sibling_chapter
-          where ${siblingChapter.courseId} = ${chapters.courseId}
+          where ${siblingChapter.courseVersionId} = ${chapters.courseVersionId}
             and (${siblingChapter.displayOrder} < ${chapters.displayOrder}
               or (${siblingChapter.displayOrder} is not distinct from ${chapters.displayOrder}
                 and ${siblingChapter.id} < ${chapters.id})
@@ -410,7 +419,12 @@ export class CourseAuthoringContextService {
       })
       .from(chapters)
       .innerJoin(courses, eq(courses.id, chapters.courseId))
-      .where(and(eq(chapters.courseId, courseId), inArray(chapters.id, parentChapterIds)))
+      .where(
+        and(
+          chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING),
+          inArray(chapters.id, parentChapterIds),
+        ),
+      )
       .orderBy(asc(chapters.displayOrder), asc(chapters.id));
     if (
       chapterRows.length !== parentChapterIds.length ||
@@ -439,7 +453,12 @@ export class CourseAuthoringContextService {
           currentLearningState(assessmentAttempts.learningStateId),
         ),
       )
-      .where(and(eq(chapters.courseId, courseId), inArray(assessments.lessonId, selectedIds)))
+      .where(
+        and(
+          chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING),
+          inArray(assessments.lessonId, selectedIds),
+        ),
+      )
       .groupBy(assessments.id, assessments.lessonId, assessments.attemptCooldown);
     const mentorVersions = await this.db
       .select({
@@ -458,7 +477,12 @@ export class CourseAuthoringContextService {
         aiJudgeConfigurations,
         eq(aiJudgeConfigurations.aiMentorLessonId, aiMentorLessons.id),
       )
-      .where(and(eq(chapters.courseId, courseId), inArray(lessons.id, selectedIds)));
+      .where(
+        and(
+          chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING),
+          inArray(lessons.id, selectedIds),
+        ),
+      );
     const detailed = await this.buildDetailedLessons(
       selectedLessonRows,
       assessmentRows,

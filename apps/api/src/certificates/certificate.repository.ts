@@ -34,6 +34,7 @@ import {
 import { DatabasePg, type UUIDType } from "src/common";
 import { getUserNameSearchCondition } from "src/common/helpers/getUserNameSearchCondition";
 import { addPagination } from "src/common/pagination";
+import { chaptersOfAllCourseVersions } from "src/course-versions/course-version.sql";
 import { LESSON_TYPES } from "src/lesson/lesson.type";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
@@ -1083,14 +1084,14 @@ export class CertificateRepository {
     const courseChapterIds = dbInstance
       .select({ id: chapters.id })
       .from(chapters)
-      .where(eq(chapters.courseId, courseId));
+      .where(chaptersOfAllCourseVersions(courseId));
 
     const courseAssessmentIds = dbInstance
       .select({ id: assessments.id })
       .from(assessments)
       .innerJoin(lessons, eq(lessons.id, assessments.lessonId))
       .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-      .where(eq(chapters.courseId, courseId));
+      .where(chaptersOfAllCourseVersions(courseId));
 
     await dbInstance
       .delete(assessmentAttempts)

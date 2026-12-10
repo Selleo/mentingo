@@ -9,6 +9,11 @@ import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { DatabasePg, type UUIDType } from "src/common";
 import { getGroupManagerCourseScopeCondition } from "src/common/permissions/group-manager-scope.utils";
 import { activeLearningState } from "src/course-repetition/course-learning-state.sql";
+import {
+  COURSE_VERSION_VIEWERS,
+  chaptersOfCourseVersion,
+  learnerCourseVersionViewer,
+} from "src/course-versions/course-version.sql";
 import { LESSON_TYPES } from "src/lesson/lesson.type";
 import { LocalizationService } from "src/localization/localization.service";
 import { quizAwaitingReview } from "src/quiz/quiz-awaiting-review.sql";
@@ -115,7 +120,7 @@ export class CourseDetailRepository {
           ? this.localizationService.getFieldByLanguage(courses.description, language)
           : this.localizationService.getLocalizedSqlField(courses.description, language),
         learningOutcomes: localizedLearningOutcomesSql(language, !useExactLanguage),
-        courseChapterCount: countedChapterCountSql(),
+        courseChapterCount: countedChapterCountSql(learnerCourseVersionViewer(userId)),
         completedChapterCount: sql<number>`CASE WHEN ${studentCourses.status} = ${COURSE_ENROLLMENT.ENROLLED} THEN COALESCE(${studentCourses.finishedChapterCount}, 0) ELSE 0 END`,
         enrolled: sql<boolean>`CASE WHEN ${studentCourses.status} = ${COURSE_ENROLLMENT.ENROLLED} THEN TRUE ELSE FALSE END`,
         isCompleted: studentCourseCompletedSql(),
@@ -130,7 +135,7 @@ export class CourseDetailRepository {
         authorId: courses.authorId,
         authorMetadata: courses.authorMetadata,
         hasCertificate: courses.hasCertificate,
-        hasFreeChapter: courseHasFreeChaptersSql(),
+        hasFreeChapter: courseHasFreeChaptersSql(learnerCourseVersionViewer(userId)),
         stripeProductId: courses.stripeProductId,
         stripePriceId: courses.stripePriceId,
         availableLocales: sql<SupportedLanguages[]>`${courses.availableLocales}`,
@@ -293,7 +298,12 @@ export class CourseDetailRepository {
         and(eq(studentCourses.courseId, courseId), eq(studentCourses.studentId, userId)),
       )
       .innerJoin(courses, eq(courses.id, chapters.courseId))
-      .where(and(eq(chapters.courseId, courseId), isNotNull(chapters.title)))
+      .where(
+        and(
+          chaptersOfCourseVersion(courseId, learnerCourseVersionViewer(userId)),
+          isNotNull(chapters.title),
+        ),
+      )
       .orderBy(chapters.displayOrder);
   }
 
@@ -335,7 +345,7 @@ export class CourseDetailRepository {
         ),
         categoryId: categories.id,
         description: this.localizationService.getFieldByLanguage(courses.description, language),
-        courseChapterCount: countedChapterCountSql(),
+        courseChapterCount: countedChapterCountSql(COURSE_VERSION_VIEWERS.AUTHORING),
         status: courses.status,
         priceInCents: courses.priceInCents,
         currency: courses.currency,
@@ -378,7 +388,12 @@ export class CourseDetailRepository {
       })
       .from(chapters)
       .innerJoin(courses, eq(courses.id, chapters.courseId))
-      .where(and(eq(chapters.courseId, courseId), isNotNull(chapters.title)))
+      .where(
+        and(
+          chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING),
+          isNotNull(chapters.title),
+        ),
+      )
       .orderBy(chapters.displayOrder);
   }
 

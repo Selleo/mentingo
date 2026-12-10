@@ -11,6 +11,7 @@ import { DatabasePg, type UUIDType } from "src/common";
 import { getGroupManagerCourseScopeCondition } from "src/common/permissions/group-manager-scope.utils";
 import { hasPermission } from "src/common/permissions/permission.utils";
 import { activeLearningState } from "src/course-repetition/course-learning-state.sql";
+import { chaptersOfAllCourseVersions } from "src/course-versions/course-version.sql";
 import { hasPublicCoursePreviewAccess } from "src/lesson/repositories/public-course-preview-access";
 import { LocalizationService } from "src/localization/localization.service";
 import { ENTITY_TYPE } from "src/localization/localization.types";
@@ -91,10 +92,9 @@ export class LessonRepository {
   async getHasLessonAccess(id: UUIDType, userId: UUIDType, isStudent: boolean) {
     if (!isStudent) return true;
 
-    const [{ isSequenceEnabled, courseId }] = await this.db
+    const [{ isSequenceEnabled }] = await this.db
       .select({
         isSequenceEnabled: coursesSettingsHelpers.select("lessonSequenceEnabled"),
-        courseId: sql<UUIDType>`${courses.id}`,
       })
       .from(lessons)
       .leftJoin(chapters, eq(lessons.chapterId, chapters.id))
@@ -116,8 +116,12 @@ export class LessonRepository {
             SELECT bool_and(COALESCE(scp.completed_lesson_count, 0) = c.lesson_count)
             FROM ${chapters} c
             LEFT JOIN ${studentChapterProgress} scp
-              ON scp.chapter_id = c.id AND ${activeLearningState(sql.raw("scp.learning_state_id"))} AND scp.student_id = ${userId}
-            WHERE c.course_id = ${courseId} AND c.display_order < ${chapters.displayOrder}
+              ON scp.chapter_id = c.id AND ${activeLearningState(
+                sql.raw("scp.learning_state_id"),
+              )} AND scp.student_id = ${userId}
+            WHERE c.course_version_id = ${chapters.courseVersionId} AND c.display_order < ${
+              chapters.displayOrder
+            }
           )
         `,
         })
@@ -212,7 +216,9 @@ export class LessonRepository {
             'requiredScore', COALESCE(
               CASE
                 WHEN ${aiMentorStudentLessonProgress.maxScore} > 0
-                THEN CAST(${aiMentorStudentLessonProgress.minScore} AS FLOAT) / CAST(${aiMentorStudentLessonProgress.maxScore} AS FLOAT) * 100
+                THEN CAST(${aiMentorStudentLessonProgress.minScore} AS FLOAT) / CAST(${
+                  aiMentorStudentLessonProgress.maxScore
+                } AS FLOAT) * 100
               END,
               ${aiJudgeConfigurations.passingThresholdPercent}
             )
@@ -252,8 +258,10 @@ export class LessonRepository {
               SELECT l2.id
               FROM ${lessons} l2
               JOIN ${chapters} c ON c.id = l2.chapter_id
-              LEFT JOIN ${studentLessonProgress} slp ON slp.lesson_id = l2.id AND ${activeLearningState(sql.raw("slp.learning_state_id"))} AND slp.student_id = ${userId}
-              WHERE c.course_id = ${chapters.courseId}
+              LEFT JOIN ${studentLessonProgress} slp ON slp.lesson_id = l2.id AND ${activeLearningState(
+                sql.raw("slp.learning_state_id"),
+              )} AND slp.student_id = ${userId}
+              WHERE c.course_version_id = ${chapters.courseVersionId}
                 AND l2.id != ${lessons.id}
                 AND slp.completed_at IS NULL
               ORDER BY c.display_order, l2.display_order
@@ -456,7 +464,7 @@ export class LessonRepository {
       .leftJoin(chapters, eq(lessons.chapterId, chapters.id))
       .where(
         and(
-          eq(chapters.courseId, courseId),
+          chaptersOfAllCourseVersions(courseId),
           and(
             eq(studentLessonProgress.studentId, userId),
             activeLearningState(studentLessonProgress.learningStateId),

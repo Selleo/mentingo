@@ -96,6 +96,23 @@ Done when: every course has exactly one published version and all existing tests
 
 Done when: with one version per course the product behaves exactly as before; the audit list is closed.
 
+Which version each area reads (`src/course-versions/course-version.sql.ts`):
+
+| Viewer                                                                            | Areas                                                                                                                                                                                                                                        |
+| --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Learner (their run's version, or the current published version before they start) | Course view and lesson list, progress percentages, dashboard, next lesson, enrollment chapter progress, MCP student tools, global search lesson hits, integration training results, per-learner lesson totals in reports                     |
+| Published                                                                         | Catalog, admin and creator course lists, course chapter count, sharing and archive export snapshot (so duplication copies the published version), SCORM export, integration course API, course lesson totals in report facts, list durations |
+| Authoring                                                                         | Chapter and lesson management in the editor, translations, AI course authoring, duration estimate refresh, sharing sync into the receiving course                                                                                            |
+| All versions (explicit)                                                           | Learner results in course statistics and reports, course deletion, certificate reset, SCORM import rollback, legacy progress binding, the free-course freemium setting                                                                       |
+
+Queries that find a lesson's or chapter's siblings ("next lesson", "previous chapters") compare the version, not the course. Queries that go from a lesson up to its course need no resolution, because a lesson belongs to exactly one version.
+
+Left for stage 3:
+
+- Course-level stored values (`courses.chapter_count`, `courses.duration_estimates`) should be refreshed from the published version on publish, not from the draft while it is edited.
+- The search index holds lessons of every version; old-version lessons are filtered out of results by the resolver, but stay indexed.
+- `courses.available_locales` is shared by all versions.
+
 ### Stage 3 — Draft and structural publish
 
 - Draft created on first edit of a published course by copying the current version (files referenced, not copied); "preparing draft…" state while the copy runs.

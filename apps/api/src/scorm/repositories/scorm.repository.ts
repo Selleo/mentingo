@@ -22,6 +22,7 @@ import { DatabasePg } from "src/common";
 import { buildJsonbField } from "src/common/helpers/sqlHelpers";
 import { activeLearningState } from "src/course-repetition/course-learning-state.sql";
 import { activeLearningStateId } from "src/course-repetition/course-repetition.service";
+import { chaptersOfAllCourseVersions } from "src/course-versions/course-version.sql";
 import { LESSON_TYPES } from "src/lesson/lesson.type";
 import { hasPublicCoursePreviewAccess } from "src/lesson/repositories/public-course-preview-access";
 import {
@@ -533,7 +534,7 @@ export class ScormRepository {
         .select({ id: lessons.id })
         .from(lessons)
         .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-        .where(eq(chapters.courseId, courseId));
+        .where(chaptersOfAllCourseVersions(courseId));
 
       const lessonIds = importedCourseLessons.map((lesson) => lesson.id);
 

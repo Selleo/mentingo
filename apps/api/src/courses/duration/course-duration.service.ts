@@ -1,5 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
+import { COURSE_VERSION_VIEWERS } from "src/course-versions/course-version.sql";
+
 import { CourseDurationRepository } from "./course-duration.repository";
 import {
   calculateLessonDurationSeconds,
@@ -22,6 +24,7 @@ import type {
 } from "./course-duration.types";
 import type { SupportedLanguages } from "@repo/shared";
 import type { UUIDType } from "src/common";
+import type { CourseVersionViewer } from "src/course-versions/course-version.types";
 
 @Injectable()
 export class CourseDurationService {
@@ -30,6 +33,7 @@ export class CourseDurationService {
   async getCourseDurationHierarchy(
     courseId: UUIDType,
     language: SupportedLanguages | undefined,
+    viewer: CourseVersionViewer,
     dbInstance?: DurationDb,
   ): Promise<CourseDurationHierarchy> {
     const [course] = await this.courseDurationRepository.getCourseLocalization(
@@ -41,10 +45,12 @@ export class CourseDurationService {
     const selectedLanguage = selectDurationLanguage(course, language);
     const chapterRows = await this.courseDurationRepository.getChapterDurationRows(
       courseId,
+      viewer,
       dbInstance,
     );
     const lessonRows = await this.courseDurationRepository.getLessonDurationRows(
       courseId,
+      viewer,
       dbInstance,
     );
     const byChapterId: Record<UUIDType, number> = {};
@@ -181,9 +187,14 @@ export class CourseDurationService {
     const [course] = await this.courseDurationRepository.getCourseLocalization(courseId, db);
     if (!course) return null;
 
-    const chapterRows = await this.courseDurationRepository.getChapterDurationRows(courseId, db);
+    const chapterRows = await this.courseDurationRepository.getChapterDurationRows(
+      courseId,
+      COURSE_VERSION_VIEWERS.AUTHORING,
+      db,
+    );
     const lessonRows = (await this.courseDurationRepository.getLessonProjectionRows(
       courseId,
+      COURSE_VERSION_VIEWERS.AUTHORING,
       db,
     )) as DurationLessonRow[];
     const embeddedResourceIds = [

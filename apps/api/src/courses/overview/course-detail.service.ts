@@ -17,6 +17,7 @@ import { AdminChapterRepository } from "src/chapter/repositories/adminChapter.re
 import { canUpdateCourseByAuthor } from "src/common/permissions/course-permission.utils";
 import { hasPermission } from "src/common/permissions/permission.utils";
 import { CourseRepetitionService } from "src/course-repetition/course-repetition.service";
+import { learnerCourseVersionViewer } from "src/course-versions/course-version.sql";
 import { IMAGE_QUALITY } from "src/file/image-variants/image-variant.constants";
 import { LESSON_TYPES } from "src/lesson/lesson.type";
 import { AdminLessonService } from "src/lesson/services/adminLesson.service";
@@ -150,6 +151,7 @@ export class CourseDetailService {
     const durationHierarchy = await this.courseDurationService.getCourseDurationHierarchy(
       id,
       language,
+      learnerCourseVersionViewer(userId),
     );
 
     const chaptersWithDuration = courseChapterList.map((chapter) => ({

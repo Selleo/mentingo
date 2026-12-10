@@ -1,10 +1,14 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { COURSE_FEATURE, ENTITY_TYPES } from "@repo/shared";
-import { eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { isEqual } from "lodash";
 
 import { DatabasePg, type UUIDType } from "src/common";
 import { CourseVersionService } from "src/course-versions/course-version.service";
+import {
+  COURSE_VERSION_VIEWERS,
+  chaptersOfCourseVersion,
+} from "src/course-versions/course-version.sql";
 import { CourseFeaturePolicyService } from "src/courses/authoring/course-feature-policy.service";
 import { MasterCourseService } from "src/courses/master-course/master-course.service";
 import { CreateChapterEvent, DeleteChapterEvent, UpdateChapterEvent } from "src/events";
@@ -52,7 +56,7 @@ export class AdminChapterService {
       const [maxDisplayOrder] = await trx
         .select({ displayOrder: sql<number>`COALESCE(MAX(${chapters.displayOrder}), 0)` })
         .from(chapters)
-        .where(eq(chapters.courseId, body.courseId));
+        .where(chaptersOfCourseVersion(body.courseId, COURSE_VERSION_VIEWERS.AUTHORING));
 
       const localization = await this.localizationService.getBaseLanguage(
         ENTITY_TYPE.COURSE,

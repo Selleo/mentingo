@@ -10,6 +10,7 @@ import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { DatabasePg, type UUIDType } from "src/common";
 import { CourseVersionService } from "src/course-versions/course-version.service";
+import { chaptersOfAllCourseVersions } from "src/course-versions/course-version.sql";
 import { DB } from "src/storage/db/db.providers";
 import {
   aiMentorLessons,
@@ -135,7 +136,7 @@ export class CourseRepetitionService {
     const courseChapterIds = db
       .select({ id: chapters.id })
       .from(chapters)
-      .where(eq(chapters.courseId, courseId));
+      .where(chaptersOfAllCourseVersions(courseId));
     const courseLessonIds = db
       .select({ id: lessons.id })
       .from(lessons)

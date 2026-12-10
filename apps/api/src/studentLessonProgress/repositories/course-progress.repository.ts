@@ -6,7 +6,8 @@ import { DatabasePg } from "src/common";
 import { setJsonbField } from "src/common/helpers/sqlHelpers";
 import { activeLearningState } from "src/course-repetition/course-learning-state.sql";
 import { activeCourseLearningStateId } from "src/course-repetition/course-repetition.service";
-import { countedChapterCountSql } from "src/courses/utils/course-progress-sql";
+import { chaptersOfAllCourseVersions } from "src/course-versions/course-version.sql";
+import { enrolledLearnerChapterCountSql } from "src/courses/utils/course-progress-sql";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB } from "src/storage/db/db.providers";
 import {
@@ -117,7 +118,7 @@ export class CourseProgressRepository {
     const [chapter] = await dbInstance
       .select({ lessonCount: chapters.lessonCount })
       .from(chapters)
-      .where(and(eq(chapters.id, chapterId), eq(chapters.courseId, courseId)))
+      .where(and(eq(chapters.id, chapterId), chaptersOfAllCourseVersions(courseId)))
       .limit(1);
 
     return chapter?.lessonCount;
@@ -203,7 +204,7 @@ export class CourseProgressRepository {
       .where(
         and(
           eq(studentLessonProgress.studentId, studentId),
-          eq(chapters.courseId, courseId),
+          chaptersOfAllCourseVersions(courseId),
           activeLearningState(studentLessonProgress.learningStateId),
           isNotNull(studentLessonProgress.languageAnswered),
         ),
@@ -219,7 +220,10 @@ export class CourseProgressRepository {
     dbInstance: DatabasePg = this.db,
   ) {
     const [studentCourseCompletionState] = await dbInstance
-      .select({ chapterCount: countedChapterCountSql(), completedAt: studentCourses.completedAt })
+      .select({
+        chapterCount: enrolledLearnerChapterCountSql(),
+        completedAt: studentCourses.completedAt,
+      })
       .from(studentCourses)
       .leftJoin(courses, eq(courses.id, studentCourses.courseId))
       .where(and(eq(studentCourses.courseId, courseId), eq(studentCourses.studentId, studentId)));
