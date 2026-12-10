@@ -170,6 +170,14 @@ The audio driver sends chunks and `STOP_AUDIO`, then observes the final transcri
 
 Reassessment must retain original input/output and source-report hashes, identify imports explicitly, and preserve prior failures and contract corrections. If a local receipt is lost, recover only identities established by preserved strict verification and mark the recovery; never invent unavailable run names or media receipt fields. Keep any duplicate import separately and select the original verified root rather than replacing it opportunistically.
 
+### Compare course translation payloads
+
+Use the whole-course test from #2401 with `LIVE_COURSE_TRANSLATION_FIXTURE=scale`, a disposable Core runtime, and the same provider route and model for both runs. The benchmark compares the same six chapters, 24 rich-text lessons and one quiz through authenticated Core HTTP, then checks the saved locale.
+
+Ordinary content uses `courseTranslationCompactPrompt` and sends context shared by every item only once. Batches containing Mentor or Judge configuration use the existing `translationPrompt` with their full per-item context. Use the bundled compact prompt for review runs, or compare the effective prompt fingerprint with the reviewed Langfuse version. Before a managed rollout, publish the reviewed compact template under `courseTranslationCompactPrompt`. The app uses its bundled template if the managed prompt is unavailable.
+
+On 8 December 2026, paired Core runs with GPT-6 Luna both passed structural course readback with 16 translation calls. Estimated serialized input decreased from 28,787 to 19,666 tokens and the largest input decreased from 9,424 to 6,865 bytes. Estimated output was 25,898 and 26,103 tokens. Elapsed request and readback time was 11.6 and 12.5 seconds, respectively. These are single runs. Record actual billed usage and repeat runs before drawing conclusions about cost or latency. Spot-check key rules and quiz meaning in addition to the automated structural checks.
+
 ## 6. Record actual results in Langfuse
 
 First run the model/application and retain its real report. Then upload it separately. Python needs the OpenTelemetry SDK and OTLP HTTP exporter (the existing Luma API environment has these dependencies). Set `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` for the verified Core project through normal secret tooling. The recorder verifies the setup project ID; it never runs the model/application or creates model connections.

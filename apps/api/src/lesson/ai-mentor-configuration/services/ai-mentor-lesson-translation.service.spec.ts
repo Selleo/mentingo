@@ -60,6 +60,7 @@ describe("AiMentorLessonTranslationService", () => {
           idColumn: aiMentorConfigurations.id,
         },
         metadata: "AI Mentor additional instructions",
+        preserveAiBehavior: true,
         context: {
           courseTitle: "Sales course",
           lessonTitle: "Discovery call",

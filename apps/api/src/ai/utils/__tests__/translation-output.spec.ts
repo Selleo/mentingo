@@ -1,5 +1,6 @@
 import {
   alignTranslationItems,
+  commonTranslationContext,
   formatTranslationItem,
   getTranslationContext,
   validateTranslationStructure,
@@ -74,6 +75,25 @@ describe("translation output", () => {
         lessonDescription: "<p>Odcinek wprowadzający</p>",
       }),
     ).toEqual({ lessonTitle: 'Webinar "Co to jest AML?"' });
+  });
+
+  it("only lifts context shared by every item and keeps question-specific values local", () => {
+    expect(
+      commonTranslationContext([
+        {
+          courseTitle: "Equipment safety",
+          chapterTitle: "Approval",
+          questionTitle: "Who approves?",
+        },
+        {
+          courseTitle: "Equipment safety",
+          chapterTitle: "Approval",
+          questionTitle: "When to stop?",
+        },
+        { courseTitle: "Equipment safety", questionTitle: "When to stop?" },
+      ]),
+    ).toEqual({ courseTitle: "Equipment safety" });
+    expect(commonTranslationContext([{ courseTitle: "Equipment safety" }])).toEqual({});
   });
 
   it("rejects HTML contamination in titles and changed HTML structure in rich text", () => {
