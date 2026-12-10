@@ -533,7 +533,7 @@ export class LiveTrainingService {
       throw new NotFoundException("liveTraining.errors.notFound");
     }
 
-    this.assertCanDeleteLiveTraining(row.authorId, currentUser);
+    await this.assertCanDeleteLiveTraining(row.id, row.authorId, currentUser);
     await this.assertNoOpenSession(row.id);
     const linkedLessonCount = await this.liveTrainingRepository.getLinkedLessonCount(row.id);
 
@@ -556,15 +556,30 @@ export class LiveTrainingService {
     );
   }
 
-  private assertCanDeleteLiveTraining(authorId: UUIDType, currentUser: CurrentUserType) {
+  /**
+   * Trainers unrelated to the training get the same not-found answer as when editing it, so a
+   * refusal never confirms that the training exists. Hosts can see it, so they get forbidden.
+   */
+  private async assertCanDeleteLiveTraining(
+    liveTrainingId: UUIDType,
+    authorId: UUIDType,
+    currentUser: CurrentUserType,
+  ) {
     const canDeleteAny = hasPermission(currentUser.permissions, PERMISSIONS.LIVE_TRAINING_DELETE);
     const canDeleteOwn =
       hasPermission(currentUser.permissions, PERMISSIONS.LIVE_TRAINING_DELETE_OWN) &&
       authorId === currentUser.userId;
 
-    if (!canDeleteAny && !canDeleteOwn) {
-      throw new ForbiddenException({ message: "auth.error.missingPermission" });
+    if (canDeleteAny || canDeleteOwn) return;
+
+    const hosts = await this.liveTrainingRepository.getLiveTrainingHostRows(liveTrainingId);
+    const isHost = hosts.some((host) => host.id === currentUser.userId);
+
+    if (!isHost) {
+      throw new NotFoundException("liveTraining.errors.notFound");
     }
+
+    throw new ForbiddenException({ message: "auth.error.missingPermission" });
   }
 
   async uploadLiveTrainingResource(

@@ -13,6 +13,7 @@ import { createE2ETest } from "../../../test/create-e2e-test";
 import {
   DOCX_INGESTION_FIXTURE,
   PDF_INGESTION_FIXTURE,
+  calculateUploadChecksum,
   createFakeEmbedding,
   createIngestionHelpers,
   createTextUploadFixture,
@@ -266,6 +267,31 @@ describe("Document ingestion (e2e)", () => {
       expect(readEmbeddedContents(embeddingProvider)).toEqual([PLAIN_TEXT_CONTENT]);
     });
 
+    it("ingests a file that another tenant already ingested", async () => {
+      const { author, lessonId, aiMentorLessonId } = await arrangeAuthorWithLesson();
+      const otherTenantId = await helpers.arrangeOtherTenant();
+      const otherTenantDocument = await helpers.arrangeDocument({
+        tenantId: otherTenantId,
+        document: {
+          fileName: SAFETY_NOTES_FIXTURE.filename,
+          checksum: calculateUploadChecksum(SAFETY_NOTES_FIXTURE),
+          status: DOCUMENT_STATUS.READY,
+        },
+      });
+
+      await helpers.ingestFiles(author, lessonId, [SAFETY_NOTES_FIXTURE]).expect(201);
+
+      expect(await helpers.findStoredDocuments()).toEqual([
+        expect.objectContaining({ id: otherTenantDocument.id, tenantId: otherTenantId }),
+        readyDocument({
+          upload: SAFETY_NOTES_FIXTURE,
+          contentType: SAFETY_NOTES_FIXTURE.contentType,
+          chunkContents: [PLAIN_TEXT_CONTENT],
+          aiMentorLessonIds: [aiMentorLessonId],
+        }),
+      ]);
+    });
+
     it.each(UPLOAD_REJECTION_CASES)(
       "rejects $rejection without ingesting anything",
       async ({ rejection, expectedStatus, expectedMessage }) => {
@@ -450,6 +476,35 @@ describe("Document ingestion (e2e)", () => {
         .expect(200);
 
       expect(await helpers.findStoredDocuments()).toEqual([]);
+    });
+
+    it("deletes only the documents that a removed lesson alone used", async () => {
+      const { author, lessonId, aiMentorLessonId } = await arrangeAuthorWithLesson();
+      const keptLesson = await helpers.arrangeAiMentorLesson(author.user.id);
+      await helpers.arrangeDocument({ linkedAiMentorLessonIds: [aiMentorLessonId] });
+      const sharedDocument = await helpers.arrangeDocument({
+        linkedAiMentorLessonIds: [aiMentorLessonId, keptLesson.aiMentorLessonId],
+      });
+      const keptLessonDocument = await helpers.arrangeDocument({
+        linkedAiMentorLessonIds: [keptLesson.aiMentorLessonId],
+      });
+
+      await request(app.getHttpServer())
+        .delete("/api/lesson")
+        .query({ lessonId })
+        .set("Cookie", author.cookies)
+        .expect(200);
+
+      const remainingDocuments = await helpers.findStoredDocuments();
+      expect(
+        remainingDocuments.map(({ id, aiMentorLessonIds }) => ({ id, aiMentorLessonIds })),
+      ).toEqual(
+        expect.arrayContaining([
+          { id: sharedDocument.id, aiMentorLessonIds: [keptLesson.aiMentorLessonId] },
+          { id: keptLessonDocument.id, aiMentorLessonIds: [keptLesson.aiMentorLessonId] },
+        ]),
+      );
+      expect(remainingDocuments).toHaveLength(2);
     });
 
     it("answers not found for an unknown document link", async () => {

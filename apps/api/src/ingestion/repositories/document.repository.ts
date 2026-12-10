@@ -1,5 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { and, count, eq, inArray, lt, notExists, notInArray, sql } from "drizzle-orm";
+import { and, eq, inArray, lt, ne, notExists, notInArray, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 
 import { DatabasePg, type UUIDType } from "src/common";
 import { DOCUMENT_STATUS } from "src/ingestion/ingestion.constants";
@@ -247,6 +248,9 @@ export class DocumentRepository {
   }
 
   async findDocumentsWithLastLink(lessonId: UUIDType, trx: DatabasePg = this.db) {
+    const otherLessonLinks = alias(documentToAiMentorLesson, "other_lesson_links");
+    const otherAiMentorLessons = alias(aiMentorLessons, "other_ai_mentor_lessons");
+
     return trx
       .select({
         documentId: documents.id,
@@ -257,11 +261,20 @@ export class DocumentRepository {
       .where(
         and(
           eq(aiMentorLessons.lessonId, lessonId),
-          eq(
-            this.db
-              .select({ documentCount: count(documentToAiMentorLesson.documentId) })
-              .from(documentToAiMentorLesson),
-            1,
+          notExists(
+            trx
+              .select({ id: otherLessonLinks.id })
+              .from(otherLessonLinks)
+              .innerJoin(
+                otherAiMentorLessons,
+                eq(otherAiMentorLessons.id, otherLessonLinks.aiMentorLessonId),
+              )
+              .where(
+                and(
+                  eq(otherLessonLinks.documentId, documents.id),
+                  ne(otherAiMentorLessons.lessonId, lessonId),
+                ),
+              ),
           ),
         ),
       )

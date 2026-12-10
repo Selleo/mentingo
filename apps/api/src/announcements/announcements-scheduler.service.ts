@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import {
   ANNOUNCEMENT_EMAIL_TEMPLATES,
   ANNOUNCEMENT_SOURCE_TYPES,
@@ -37,6 +37,10 @@ export class AnnouncementsSchedulerService {
     createAnnouncementData: CreateAnnouncement,
     author: CurrentUserType,
   ) {
+    if (createAnnouncementData.groupId) {
+      await this.assertGroupExists(createAnnouncementData.groupId);
+    }
+
     return this.scheduleAnnouncement({
       groupId: createAnnouncementData.groupId,
       baseLanguage: createAnnouncementData.baseLanguage,
@@ -183,6 +187,14 @@ export class AnnouncementsSchedulerService {
     });
 
     return createdAnnouncement;
+  }
+
+  private async assertGroupExists(groupId: UUIDType) {
+    const groupExists = await this.announcementsRepository.groupExists(groupId);
+
+    if (!groupExists) {
+      throw new NotFoundException("adminGroupsView.updateGroup.groupNotFound");
+    }
   }
 
   private getTitleTranslations(translations: AnnouncementTranslationInput[]) {

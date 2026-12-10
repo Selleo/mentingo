@@ -9,6 +9,7 @@ import {
   DIRECTORY_SYNC_RUN_STATUSES,
   DIRECTORY_SYNC_RUN_TRIGGERS,
   PERMISSIONS,
+  SUPPORTED_LANGUAGES,
   SYSTEM_ROLE_SLUGS,
   type DirectorySyncRunStatus,
   type SystemRoleSlug,
@@ -21,8 +22,10 @@ import { AuthService } from "src/auth/auth.service";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
 import {
   activityLogs,
+  directorySyncGroupMappings,
   directorySyncRuns,
   groupUsers,
+  groups,
   permissionRoles,
   permissionUserRoles,
   settings,
@@ -712,6 +715,13 @@ describe("Directory sync (e2e)", () => {
           .expect(403);
 
         expect(await findRunsForConnection(connection.id)).toEqual([]);
+        expect(await baseDb.select({ id: groups.id }).from(groups)).toEqual([]);
+        expect(
+          await baseDb
+            .select({ id: directorySyncGroupMappings.id })
+            .from(directorySyncGroupMappings)
+            .where(eq(directorySyncGroupMappings.connectionId, connection.id)),
+        ).toEqual([]);
       },
     );
 
@@ -959,6 +969,21 @@ describe("Directory sync (e2e)", () => {
               priority: 0,
             },
           ]),
+      )
+      .with(DIRECTORY_CONFIGURATION_REQUESTS.GROUP_MAPPINGS, () =>
+        request(app.getHttpServer())
+          .put(`${connectionPath}/group-mappings`)
+          .send({
+            language: SUPPORTED_LANGUAGES.EN,
+            groupMappings: [
+              {
+                externalGroupId: GOOGLE_SALES_GROUP_ID,
+                externalGroupEmail: "sales@workspace.test",
+                externalGroupName: "Sales team",
+                groupId: null,
+              },
+            ],
+          }),
       )
       .with(DIRECTORY_CONFIGURATION_REQUESTS.MANUAL_SYNC, () =>
         request(app.getHttpServer()).post(`${connectionPath}/synchronizations`),

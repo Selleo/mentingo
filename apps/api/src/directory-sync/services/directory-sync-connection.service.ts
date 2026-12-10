@@ -214,6 +214,7 @@ export class DirectorySyncConnectionService {
     { language, groupMappings }: ReplaceDirectorySyncGroupMappingsBody,
     currentUser: CurrentUserType,
   ) {
+    this.assertCanManageUsers(currentUser);
     const connection = await this.getExistingConnection(provider);
 
     this.assertGroupMappingsAreUnique(groupMappings);

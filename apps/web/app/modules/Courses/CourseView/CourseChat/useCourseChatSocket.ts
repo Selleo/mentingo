@@ -9,7 +9,7 @@ import {
 } from "~/api/queries/course-chat/useCourseChat";
 import { acquireSocket, releaseSocket } from "~/api/socket";
 
-import type { DeleteMessageResponse, ToggleMessageReactionResponse } from "~/api/generated-api";
+import type { DeleteMessageResponse } from "~/api/generated-api";
 import type { CourseChatMessage } from "~/api/queries/course-chat/courseChatTypes";
 
 type PresenceChangedPayload = {
@@ -21,6 +21,11 @@ type PresenceChangedPayload = {
 type MentionedPayload = {
   courseId: string;
   message: CourseChatMessage;
+};
+
+type MessageReactionsUpdatedPayload = {
+  courseId: string;
+  messageId: string;
 };
 
 const COURSE_CHAT_PRESENCE_REFRESH_INTERVAL_MS = 60 * 1000;
@@ -54,7 +59,7 @@ export function useCourseChatSocket({
     const handleMentioned = (payload: MentionedPayload) => {
       if (payload.courseId === courseId) onMentioned?.(payload);
     };
-    const handleMessageReactionsUpdated = (payload: ToggleMessageReactionResponse["data"]) => {
+    const handleMessageReactionsUpdated = (payload: MessageReactionsUpdatedPayload) => {
       if (payload.courseId === courseId) invalidateMessageReactions(payload);
     };
     const handleMessageDeleted = (payload: DeleteMessageResponse["data"]) => {
