@@ -3100,7 +3100,9 @@
       "notAddedLanguages": "No agregado",
       "baseLanguage": "Predeterminado",
       "translationJobPreparing": "Preparando la traducción…",
-      "translationJobProgress": "Traducción: {{completedFields}} de {{totalFields}} elementos",
+      "translationJobRunning": "Traduciendo el curso…",
+      "translationJobSaving": "Guardando las traducciones…",
+      "translationJobProgress": "{{completedFields}} de {{totalFields}} elementos",
       "translationJobFailed": "La traducción se ha detenido. Vuelve a iniciarla para continuar.",
       "generateMissingTranslationsDescription": "La traducción se realiza en segundo plano. Puedes salir de esta página y consultar el progreso más tarde."
     },

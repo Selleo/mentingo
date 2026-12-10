@@ -3113,7 +3113,9 @@
       "notAddedLanguages": "Nepřidáno",
       "baseLanguage": "Výchozí",
       "translationJobPreparing": "Připravujeme překlad…",
-      "translationJobProgress": "Překlad: {{completedFields}} z {{totalFields}} položek",
+      "translationJobRunning": "Překládáme kurz…",
+      "translationJobSaving": "Ukládáme překlady…",
+      "translationJobProgress": "{{completedFields}} z {{totalFields}} položek",
       "translationJobFailed": "Překlad se nepodařilo dokončit. Spusťte ho znovu a pokračujte.",
       "generateMissingTranslationsDescription": "Překlad poběží na pozadí. Tuto stránku můžete zavřít a později zkontrolovat průběh."
     },

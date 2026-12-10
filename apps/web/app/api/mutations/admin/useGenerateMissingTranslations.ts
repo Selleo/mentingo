@@ -1,8 +1,9 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { ApiClient } from "~/api/api-client";
 import { courseTranslationJobKey } from "~/api/queries/admin/useCourseTranslationJob";
+import { queryClient } from "~/api/queryClient";
 import { getTranslatedApiErrorMessage } from "~/api/utils/getTranslatedApiErrorMessage";
 import { useToast } from "~/components/ui/use-toast";
 
@@ -15,7 +16,6 @@ type GenerateTranslationsOptions = {
 
 export default function useGenerateMissingTranslations() {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
   const { toast } = useToast();
 
   return useMutation({
@@ -28,8 +28,10 @@ export default function useGenerateMissingTranslations() {
 
       return response.data;
     },
-    onSuccess: (response, { courseId, language }) => {
-      queryClient.setQueryData(courseTranslationJobKey(courseId, language), response.data);
+    onSuccess: async (response, { courseId, language }) => {
+      const queryKey = courseTranslationJobKey(courseId, language);
+      await queryClient.cancelQueries({ queryKey, exact: true });
+      queryClient.setQueryData(queryKey, response.data);
     },
     onError: (error) => {
       toast({

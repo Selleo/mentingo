@@ -3357,7 +3357,9 @@
       "notAddedLanguages": "Niedodane",
       "baseLanguage": "Domyślny",
       "translationJobPreparing": "Przygotowujemy tłumaczenie…",
-      "translationJobProgress": "Tłumaczenie kursu: {{completedFields}} z {{totalFields}} elementów",
+      "translationJobRunning": "Tłumaczymy kurs…",
+      "translationJobSaving": "Zapisujemy tłumaczenia…",
+      "translationJobProgress": "{{completedFields}} z {{totalFields}} elementów",
       "translationJobFailed": "Tłumaczenie zostało przerwane. Uruchom je ponownie, aby wznowić pracę.",
       "generateMissingTranslationsDescription": "Tłumaczenie działa w tle. Możesz opuścić tę stronę i sprawdzić postęp później."
     },

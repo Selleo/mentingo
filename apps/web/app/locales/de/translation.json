@@ -3107,7 +3107,9 @@
       "notAddedLanguages": "Nicht hinzugefügt",
       "baseLanguage": "Standard",
       "translationJobPreparing": "Übersetzung wird vorbereitet …",
-      "translationJobProgress": "Übersetzung: {{completedFields}} von {{totalFields}} Einträgen",
+      "translationJobRunning": "Kurs wird übersetzt …",
+      "translationJobSaving": "Übersetzungen werden gespeichert …",
+      "translationJobProgress": "{{completedFields}} von {{totalFields}} Einträgen",
       "translationJobFailed": "Die Übersetzung wurde unterbrochen. Starten Sie sie erneut, um fortzufahren.",
       "generateMissingTranslationsDescription": "Die Übersetzung läuft im Hintergrund. Sie können diese Seite verlassen und den Fortschritt später prüfen."
     },

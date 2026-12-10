@@ -10,7 +10,7 @@ import {
 } from "@repo/shared";
 import { isAxiosError } from "axios";
 import { Building } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import useGenerateMissingTranslations from "~/api/mutations/admin/useGenerateMissingTranslations";
@@ -105,8 +105,15 @@ const EditCourse = () => {
   );
 
   const [openGenerateTranslationModal, setOpenGenerateTranslationModal] = useState(false);
-  const { mutateAsync: generateTranslations, isPending: isGenerationPending } =
-    useGenerateMissingTranslations();
+  const {
+    mutate: generateTranslations,
+    isPending: isGenerationPending,
+    variables: translationRequest,
+  } = useGenerateMissingTranslations();
+  const isStartingTranslation =
+    isGenerationPending &&
+    translationRequest?.courseId === id &&
+    translationRequest?.language === courseLanguage;
 
   const navigate = useNavigate();
   const duplicationJobId = searchParams.get("duplicationJobId");
@@ -162,7 +169,8 @@ const EditCourse = () => {
 
   const canGenerateTranslations =
     Boolean(hasMissingTranslations?.data.hasMissingTranslations && isAIConfigured?.enabled) &&
-    !isTranslationActive;
+    !isTranslationActive &&
+    !isStartingTranslation;
 
   const unsupportedScormExportLessonCount = useMemo(() => {
     const supportedLessonTypes = new Set<LessonType>([
@@ -196,10 +204,10 @@ const EditCourse = () => {
     }
   }, [language, courseLanguage, course, isFetching]);
 
-  const handleGenerate = useCallback(async () => {
-    await generateTranslations({ courseId: id, language: courseLanguage });
+  const handleGenerate = () => {
+    generateTranslations({ courseId: id, language: courseLanguage });
     setOpenGenerateTranslationModal(false);
-  }, [courseLanguage, generateTranslations, id]);
+  };
 
   const canRefetchChapterList =
     previousDataUpdatedAt && currentDataUpdatedAt && previousDataUpdatedAt < currentDataUpdatedAt;
@@ -393,12 +401,11 @@ const EditCourse = () => {
                       setOpenGenerateTranslationModal={setOpenGenerateTranslationModal}
                     />
 
-                    {translationJob && <CourseTranslationProgress {...translationJob} />}
-                    {canGenerateTranslations && (
-                      <Dialog
-                        open={openGenerateTranslationModal}
-                        onOpenChange={setOpenGenerateTranslationModal}
-                      >
+                    <Dialog
+                      open={openGenerateTranslationModal}
+                      onOpenChange={setOpenGenerateTranslationModal}
+                    >
+                      {canGenerateTranslations && (
                         <DialogTrigger asChild>
                           <Button
                             data-testid={COURSE_LANGUAGE_DIALOG_HANDLES.GENERATE_BUTTON}
@@ -409,41 +416,34 @@ const EditCourse = () => {
                             {t("adminCourseView.common.generateMissingTranslations")}
                           </Button>
                         </DialogTrigger>
-                        <DialogContent data-testid={COURSE_LANGUAGE_DIALOG_HANDLES.GENERATE_DIALOG}>
-                          <DialogTitle>
-                            {t("adminCourseView.common.generateMissingTranslations")}
-                          </DialogTitle>
-                          <DialogDescription>
-                            {t("adminCourseView.common.generateMissingTranslationsDescription")}
-                          </DialogDescription>
-                          <DialogFooter>
-                            <DialogClose asChild>
-                              <Button
-                                data-testid={COURSE_LANGUAGE_DIALOG_HANDLES.GENERATE_CANCEL_BUTTON}
-                                variant="outline"
-                              >
-                                {t("contentCreatorView.button.cancel")}
-                              </Button>
-                            </DialogClose>
+                      )}
+                      <DialogContent data-testid={COURSE_LANGUAGE_DIALOG_HANDLES.GENERATE_DIALOG}>
+                        <DialogTitle>
+                          {t("adminCourseView.common.generateMissingTranslations")}
+                        </DialogTitle>
+                        <DialogDescription>
+                          {t("adminCourseView.common.generateMissingTranslationsDescription")}
+                        </DialogDescription>
+                        <DialogFooter>
+                          <DialogClose asChild>
                             <Button
-                              data-testid={COURSE_LANGUAGE_DIALOG_HANDLES.GENERATE_CONFIRM_BUTTON}
-                              type="button"
-                              onClick={handleGenerate}
-                              disabled={isGenerationPending}
+                              data-testid={COURSE_LANGUAGE_DIALOG_HANDLES.GENERATE_CANCEL_BUTTON}
+                              variant="outline"
                             >
-                              {isGenerationPending ? (
-                                <span className="flex items-center gap-2">
-                                  <span className="size-4 border-2 border-t-2 border-gray-300 border-t-gray-900 rounded-full animate-spin"></span>
-                                  {t("contentCreatorView.button.confirm")}
-                                </span>
-                              ) : (
-                                t("contentCreatorView.button.confirm")
-                              )}
+                              {t("contentCreatorView.button.cancel")}
                             </Button>
-                          </DialogFooter>
-                        </DialogContent>
-                      </Dialog>
-                    )}
+                          </DialogClose>
+                          <Button
+                            data-testid={COURSE_LANGUAGE_DIALOG_HANDLES.GENERATE_CONFIRM_BUTTON}
+                            type="button"
+                            onClick={handleGenerate}
+                            disabled={isGenerationPending}
+                          >
+                            {t("contentCreatorView.button.confirm")}
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
                   </div>
 
                   <Separator orientation="vertical" className="h-10" decorative />
@@ -465,6 +465,7 @@ const EditCourse = () => {
             </div>
           </div>
         </div>
+        <CourseTranslationProgress {...translationJob} isStarting={isStartingTranslation} />
         {isDuplicationLocked && (
           <Alert variant={duplicationNotice.variant}>
             <AlertTitle>{duplicationNotice.title}</AlertTitle>

@@ -3101,7 +3101,9 @@
       "notAddedLanguages": "Non ajouté",
       "baseLanguage": "Par défaut",
       "translationJobPreparing": "Préparation de la traduction…",
-      "translationJobProgress": "Traduction : {{completedFields}} éléments sur {{totalFields}}",
+      "translationJobRunning": "Traduction du cours en cours…",
+      "translationJobSaving": "Enregistrement des traductions…",
+      "translationJobProgress": "{{completedFields}} éléments sur {{totalFields}}",
       "translationJobFailed": "La traduction s’est interrompue. Relancez-la pour reprendre.",
       "generateMissingTranslationsDescription": "La traduction s’effectue en arrière-plan. Vous pouvez quitter cette page et vérifier la progression plus tard."
     },

@@ -50,7 +50,7 @@ vi.mock("~/api/mutations", () => ({
 
 vi.mock("~/api/mutations/admin/useGenerateMissingTranslations", () => ({
   default: () => ({
-    mutateAsync: mocks.generateTranslations,
+    mutate: mocks.generateTranslations,
     isPending: false,
   }),
 }));

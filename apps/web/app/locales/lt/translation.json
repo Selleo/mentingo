@@ -3107,7 +3107,9 @@
       "notAddedLanguages": "Nepridėta",
       "baseLanguage": "Numatytoji",
       "translationJobPreparing": "Ruošiamas vertimas…",
-      "translationJobProgress": "Vertimas: {{completedFields}} iš {{totalFields}} elementų",
+      "translationJobRunning": "Verčiamas kursas…",
+      "translationJobSaving": "Saugomi vertimai…",
+      "translationJobProgress": "{{completedFields}} iš {{totalFields}} elementų",
       "translationJobFailed": "Vertimas sustojo. Paleiskite jį dar kartą, kad tęstumėte.",
       "generateMissingTranslationsDescription": "Vertimas vyksta fone. Galite užverti šį puslapį ir vėliau patikrinti eigą."
     },
