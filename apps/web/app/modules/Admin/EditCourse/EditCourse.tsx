@@ -464,8 +464,12 @@ const EditCourse = () => {
               </Button>
             </div>
           </div>
+          <CourseTranslationProgress
+            {...translationJob}
+            isStarting={isStartingTranslation}
+            className="border-t border-neutral-200 pt-4"
+          />
         </div>
-        <CourseTranslationProgress {...translationJob} isStarting={isStartingTranslation} />
         {isDuplicationLocked && (
           <Alert variant={duplicationNotice.variant}>
             <AlertTitle>{duplicationNotice.title}</AlertTitle>

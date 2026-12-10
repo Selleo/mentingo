@@ -486,7 +486,7 @@ export default function CourseOverview({
       </CourseHeroImage>
 
       {(isStartingTranslation || (translationJob && translationJob.status !== "completed")) && (
-        <div className="px-4 py-4 sm:px-6">
+        <div className="border-b border-neutral-200 px-4 py-3 sm:px-6 lg:px-8">
           <CourseTranslationProgress {...translationJob} isStarting={isStartingTranslation} />
         </div>
       )}
