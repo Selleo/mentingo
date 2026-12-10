@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { CourseVersionService } from "src/course-versions/course-version.service";
 import { COURSE_VERSION_VIEWERS } from "src/course-versions/course-version.sql";
 
 import { CourseDurationRepository } from "./course-duration.repository";
@@ -28,7 +29,10 @@ import type { CourseVersionViewer } from "src/course-versions/course-version.typ
 
 @Injectable()
 export class CourseDurationService {
-  constructor(private readonly courseDurationRepository: CourseDurationRepository) {}
+  constructor(
+    private readonly courseDurationRepository: CourseDurationRepository,
+    private readonly courseVersionService: CourseVersionService,
+  ) {}
 
   async getCourseDurationHierarchy(
     courseId: UUIDType,
@@ -138,7 +142,8 @@ export class CourseDurationService {
         if (chapterUpdates.length)
           await this.courseDurationRepository.updateChapterDurations(chapterUpdates, trx);
         const durationEstimates = projection.courses.get(courseId);
-        if (durationEstimates)
+        const projectsPublishedVersion = !(await this.courseVersionService.hasDraft(courseId, trx));
+        if (durationEstimates && projectsPublishedVersion)
           await this.courseDurationRepository.updateCourseDuration(
             courseId,
             durationEstimates,

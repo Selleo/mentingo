@@ -4,6 +4,7 @@ import { match } from "ts-pattern";
 
 import { AiService } from "src/ai/services/ai.service";
 import { DatabasePg, type UUIDType } from "src/common";
+import { CourseVersionService } from "src/course-versions/course-version.service";
 import { CourseDurationService } from "src/courses/duration/course-duration.service";
 import { CourseDurationRefreshRequestedEvent } from "src/events";
 import { SearchIndexService } from "src/global-search/search-index.service";
@@ -49,6 +50,7 @@ export class CourseTranslationService {
     @Inject(DB) private readonly db: DatabasePg,
     private readonly courseDetailService: CourseDetailService,
     private readonly courseTranslationRepository: CourseTranslationRepository,
+    private readonly courseVersionService: CourseVersionService,
     private readonly localizationService: LocalizationService,
     private readonly aiService: AiService,
     private readonly aiMentorLessonTranslationService: AiMentorLessonTranslationService,
@@ -66,6 +68,7 @@ export class CourseTranslationService {
     currentUser: CurrentUserType,
   ) {
     await this.masterCourseService.assertCourseContentEditable(courseId);
+    await this.courseVersionService.assertCourseContentWritable(courseId);
     await this.adminLessonService.validateAccess(ENTITY_TYPES.COURSE, currentUser, courseId);
 
     const { baseLanguage, availableLocales } = await this.localizationService.getBaseLanguage(
@@ -101,6 +104,7 @@ export class CourseTranslationService {
     currentUser: CurrentUserType,
   ) {
     await this.masterCourseService.assertCourseContentEditable(courseId);
+    await this.courseVersionService.assertCourseContentWritable(courseId);
 
     const { baseLanguage, availableLocales } = await this.localizationService.getBaseLanguage(
       ENTITY_TYPE.COURSE,
@@ -172,6 +176,7 @@ export class CourseTranslationService {
     currentUser: CurrentUserType,
   ) {
     await this.masterCourseService.assertCourseContentEditable(courseId);
+    await this.courseVersionService.assertCourseContentWritable(courseId);
 
     const { baseLanguage, availableLocales } = await this.localizationService.getBaseLanguage(
       ENTITY_TYPE.COURSE,

@@ -2,6 +2,7 @@ import { BadRequestException, Inject, Injectable, NotFoundException } from "@nes
 import { COURSE_FEATURE, ENTITY_TYPES, LESSON_TYPES, type SupportedLanguages } from "@repo/shared";
 
 import { DatabasePg, type UUIDType } from "src/common";
+import { CourseVersionService } from "src/course-versions/course-version.service";
 import { CourseFeaturePolicyService } from "src/courses/authoring/course-feature-policy.service";
 import { MasterCourseService } from "src/courses/master-course/master-course.service";
 import { AdminLessonService } from "src/lesson/services/adminLesson.service";
@@ -30,6 +31,7 @@ export class AiJudgeConfigurationService {
     @Inject(DB) private readonly db: DatabasePg,
     private readonly aiJudgeConfigurationRepository: AiJudgeConfigurationRepository,
     private readonly aiJudgeConfigurationGraphService: AiJudgeConfigurationGraphService,
+    private readonly courseVersionService: CourseVersionService,
     private readonly aiJudgeConfigurationTranslationService: AiJudgeConfigurationTranslationService,
     private readonly adminLessonService: AdminLessonService,
     private readonly masterCourseService: MasterCourseService,
@@ -90,6 +92,7 @@ export class AiJudgeConfigurationService {
     }
 
     await this.masterCourseService.assertCourseContentEditable(courseId);
+    await this.courseVersionService.assertCourseContentWritable(courseId);
     await this.courseFeaturePolicyService.assertCourseFeatureEnabled(
       courseId,
       COURSE_FEATURE.CURRICULUM_EDITING,

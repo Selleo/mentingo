@@ -14,6 +14,7 @@ import type {
   COURSE_TRANSFER_RESOURCE_REFERENCE_KINDS,
 } from "src/course-transfer/course-transfer.constants";
 import type {
+  CourseTransferContentCopyMode,
   CourseTransferCourseDestination,
   CourseTransferEntityMapScope,
   CourseTransferPolicy,
@@ -387,12 +388,14 @@ export type DeleteStaleTargetQuestionDetailsValues = {
 };
 
 export type DuplicateChaptersParams = {
+  mode: CourseTransferContentCopyMode;
   sourceSnapshot: SourceSnapshot;
   targetCourseId: UUIDType;
   targetAuthorId: UUIDType;
 };
 
 export type DuplicateLessonsParams = {
+  mode: CourseTransferContentCopyMode;
   sourceSnapshot: SourceSnapshot;
   chapterMap: Map<UUIDType, UUIDType>;
   resourceCollection: CourseTransferResourceCollection;

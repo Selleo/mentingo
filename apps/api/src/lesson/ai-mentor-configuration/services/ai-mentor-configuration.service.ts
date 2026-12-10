@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { AI_MENTOR_TYPE, COURSE_FEATURE, ENTITY_TYPES, LESSON_TYPES } from "@repo/shared";
 
+import { CourseVersionService } from "src/course-versions/course-version.service";
 import { CourseFeaturePolicyService } from "src/courses/authoring/course-feature-policy.service";
 import { MasterCourseService } from "src/courses/master-course/master-course.service";
 import { AdminLessonService } from "src/lesson/services/adminLesson.service";
@@ -34,6 +35,7 @@ export class AiMentorConfigurationService {
   constructor(
     private readonly aiMentorConfigurationRepository: AiMentorConfigurationRepository,
     private readonly aiMentorConfigurationGraphService: AiMentorConfigurationGraphService,
+    private readonly courseVersionService: CourseVersionService,
     private readonly adminLessonService: AdminLessonService,
     private readonly masterCourseService: MasterCourseService,
     private readonly courseFeaturePolicyService: CourseFeaturePolicyService,
@@ -80,6 +82,7 @@ export class AiMentorConfigurationService {
     }
 
     await this.masterCourseService.assertCourseContentEditable(courseId);
+    await this.courseVersionService.assertCourseContentWritable(courseId);
     await this.courseFeaturePolicyService.assertCourseFeatureEnabled(
       courseId,
       COURSE_FEATURE.CURRICULUM_EDITING,

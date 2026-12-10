@@ -1,11 +1,13 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { eq } from "drizzle-orm";
+import { COURSE_VERSION_STATUSES } from "@repo/shared";
+import { and, eq } from "drizzle-orm";
 
 import { DatabasePg } from "src/common";
 import { MasterCourseService } from "src/courses/master-course/master-course.service";
 import {
   BulkUpdateCourseCategoryEvent,
   CreateChapterEvent,
+  CourseVersionPublishedEvent,
   CreateLessonEvent,
   DeleteChapterEvent,
   DeleteLessonEvent,
@@ -15,13 +17,14 @@ import {
 } from "src/events";
 import { OutboxEventsHandler } from "src/outbox/outbox.decorators";
 import { DB } from "src/storage/db/db.providers";
-import { chapters, lessons } from "src/storage/schema";
+import { chapters, courseVersions, lessons } from "src/storage/schema";
 
 import type { OutboxEventsHandlerOf } from "src/outbox/outbox.types";
 
 type SyncEvents =
   | BulkUpdateCourseCategoryEvent
   | UpdateCourseEvent
+  | CourseVersionPublishedEvent
   | CreateChapterEvent
   | UpdateChapterEvent
   | DeleteChapterEvent
@@ -32,6 +35,7 @@ type SyncEvents =
 const SyncEvents = [
   BulkUpdateCourseCategoryEvent,
   UpdateCourseEvent,
+  CourseVersionPublishedEvent,
   CreateChapterEvent,
   UpdateChapterEvent,
   DeleteChapterEvent,
@@ -73,6 +77,9 @@ export class MasterCourseSyncHandler implements OutboxEventsHandlerOf<SyncEvents
 
   private async resolveCourseId(event: SyncEvents): Promise<string | null> {
     if (event instanceof UpdateCourseEvent) return event.courseUpdateData.courseId;
+    if (event instanceof CourseVersionPublishedEvent) {
+      return event.courseVersionPublishedData.courseId;
+    }
 
     if (
       event instanceof CreateChapterEvent ||
@@ -89,7 +96,13 @@ export class MasterCourseSyncHandler implements OutboxEventsHandlerOf<SyncEvents
       const [chapter] = await this.db
         .select({ courseId: chapters.courseId })
         .from(chapters)
-        .where(eq(chapters.id, chapterId))
+        .innerJoin(courseVersions, eq(courseVersions.id, chapters.courseVersionId))
+        .where(
+          and(
+            eq(chapters.id, chapterId),
+            eq(courseVersions.status, COURSE_VERSION_STATUSES.PUBLISHED),
+          ),
+        )
         .limit(1);
       return chapter?.courseId ?? null;
     }
@@ -104,7 +117,10 @@ export class MasterCourseSyncHandler implements OutboxEventsHandlerOf<SyncEvents
       .select({ courseId: chapters.courseId })
       .from(lessons)
       .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-      .where(eq(lessons.id, lessonId))
+      .innerJoin(courseVersions, eq(courseVersions.id, chapters.courseVersionId))
+      .where(
+        and(eq(lessons.id, lessonId), eq(courseVersions.status, COURSE_VERSION_STATUSES.PUBLISHED)),
+      )
       .limit(1);
 
     return lesson?.courseId ?? null;

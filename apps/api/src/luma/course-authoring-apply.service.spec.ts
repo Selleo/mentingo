@@ -195,6 +195,9 @@ describe("CourseAuthoringApplyService reviewed assessment guard", () => {
         replaceCourseAuthoringMentorContext,
       } as unknown as Dependencies[8],
       { createLessonResources } as unknown as Dependencies[9],
+      {
+        assertCourseContentWritable: jest.fn().mockResolvedValue(undefined),
+      } as unknown as Dependencies[10],
     );
     const input: PreparedCourseAuthoringApplication = {
       courseId,

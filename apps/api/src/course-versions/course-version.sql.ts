@@ -31,6 +31,17 @@ const currentPublishedCourseVersionId = (courseId: CourseIdReference) =>
     .orderBy(desc(resolvedVersion.major))
     .limit(1)})`;
 
+const draftCourseVersionId = (courseId: CourseIdReference) =>
+  sql<UUIDType>`(${queryBuilder
+    .select({ id: resolvedVersion.id })
+    .from(resolvedVersion)
+    .where(
+      and(
+        eq(resolvedVersion.courseId, courseId),
+        eq(resolvedVersion.status, COURSE_VERSION_STATUSES.DRAFT),
+      ),
+    )})`;
+
 const pinnedRunCourseVersionId = (courseId: CourseIdReference, learningStateId: UUIDType) =>
   sql<UUIDType>`(${queryBuilder
     .select({ courseVersionId: learnerRun.courseVersionId })
@@ -69,7 +80,7 @@ const learnerCourseVersionId = (courseId: CourseIdReference, studentId: UUIDType
  * The single place that decides which version of a course a reader sees:
  * - learners see the version of their run, or the current published version before they start;
  * - catalog, sharing and exports see the current published version;
- * - authoring sees the version editors write to (the current published version until drafts exist).
+ * - authoring sees the version editors write to: the draft, or the current published version.
  */
 export const resolvedCourseVersionId = (
   courseId: CourseIdReference,
@@ -82,8 +93,12 @@ export const resolvedCourseVersionId = (
     .with({ audience: COURSE_VERSION_AUDIENCES.PUBLISHED }, () =>
       currentPublishedCourseVersionId(courseId),
     )
-    .with({ audience: COURSE_VERSION_AUDIENCES.AUTHORING }, () =>
-      currentPublishedCourseVersionId(courseId),
+    .with(
+      { audience: COURSE_VERSION_AUDIENCES.AUTHORING },
+      () =>
+        sql<UUIDType>`COALESCE(${draftCourseVersionId(courseId)}, ${currentPublishedCourseVersionId(
+          courseId,
+        )})`,
     )
     .exhaustive();
 

@@ -162,10 +162,34 @@ export interface CourseTransferDuplicatePolicy {
   uploadedResourceIdsByFileKey?: ReadonlyMap<string, UUIDType>;
 }
 
+/** Copies a course's published version into its draft version, reusing its files. */
+export interface CourseTransferVersionDraftPolicy {
+  mode: typeof COURSE_TRANSFER_MODES.VERSION_DRAFT;
+  actorId: UUIDType;
+  draftVersionId: UUIDType;
+}
+
 export type CourseTransferPolicy =
   | CourseTransferSyncPolicy
   | CourseTransferArchiveSyncPolicy
-  | CourseTransferDuplicatePolicy;
+  | CourseTransferDuplicatePolicy
+  | CourseTransferVersionDraftPolicy;
+
+export type CourseTransferContentCopyMode =
+  | typeof COURSE_TRANSFER_MODES.DUPLICATE
+  | typeof COURSE_TRANSFER_MODES.VERSION_DRAFT;
+
+export interface CourseTransferContentCopy {
+  mode: CourseTransferContentCopyMode;
+  actorId: UUIDType;
+  uploadedResourceIdsByFileKey?: ReadonlyMap<string, UUIDType>;
+}
+
+export interface CourseTransferCopyPublishedVersionIntoDraftInput {
+  tenantId: UUIDType;
+  courseId: UUIDType;
+  policy: CourseTransferVersionDraftPolicy;
+}
 
 export type CourseTransferEntityMapScope =
   | { kind: typeof COURSE_TRANSFER_ENTITY_MAP_SCOPES.EXPORT; exportId: UUIDType }

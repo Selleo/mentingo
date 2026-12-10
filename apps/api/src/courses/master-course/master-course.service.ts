@@ -11,6 +11,7 @@ import { UUIDSchema } from "src/common";
 import { hasPermission } from "src/common/permissions/permission.utils";
 import { COURSE_TRANSFER_KINDS } from "src/course-transfer/course-transfer.constants";
 import { CourseTransferService } from "src/course-transfer/services/course-transfer.service";
+import { CourseVersionService } from "src/course-versions/course-version.service";
 import { MasterCourseQueueService } from "src/courses/master-course/master-course.queue.service";
 import { MasterCourseRepository } from "src/courses/master-course/master-course.repository";
 
@@ -31,6 +32,7 @@ export class MasterCourseService {
     private readonly masterCourseRepository: MasterCourseRepository,
     private readonly masterCourseQueueService: MasterCourseQueueService,
     private readonly courseTransferService: CourseTransferService,
+    private readonly courseVersionService: CourseVersionService,
   ) {}
 
   async exportCourseToTenants(
@@ -147,6 +149,7 @@ export class MasterCourseService {
 
     if (!courseId) throw new NotFoundException("masterCourse.error.chapterNotFound");
     await this.assertCourseContentEditable(courseId);
+    await this.courseVersionService.assertChapterContentWritable(chapterId);
   }
 
   async assertCourseContentEditableByLessonId(lessonId: UUIDType): Promise<void> {
@@ -154,6 +157,7 @@ export class MasterCourseService {
 
     if (!courseId) throw new NotFoundException("masterCourse.error.lessonNotFound");
     await this.assertCourseContentEditable(courseId);
+    await this.courseVersionService.assertLessonContentWritable(lessonId);
   }
 
   /** Requests a sync into every tenant that receives this master course. */

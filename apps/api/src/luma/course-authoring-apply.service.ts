@@ -28,6 +28,7 @@ import {
   normalizeCourseAuthoringHtml,
   replaceCourseAuthoringBlock,
 } from "src/common/utils/courseAuthoringBlocks";
+import { CourseVersionService } from "src/course-versions/course-version.service";
 import {
   COURSE_VERSION_VIEWERS,
   chaptersOfCourseVersion,
@@ -98,11 +99,13 @@ export class CourseAuthoringApplyService {
     private readonly judgeConfigurationService: AiJudgeConfigurationService,
     private readonly documents: DocumentService,
     private readonly lessonRepository: AdminLessonRepository,
+    private readonly courseVersionService: CourseVersionService,
   ) {}
 
   /** Validates baselines, applies operations, and returns the transaction receipt. */
   async applyPreparedExport(input: PreparedCourseAuthoringApplication, actor: CurrentUserType) {
     await this.contextService.authorize(input.courseId, actor);
+    await this.courseVersionService.assertCourseContentWritable(input.courseId);
     if (!isOutboxProcessingEnabled())
       throw new ServiceUnavailableException("courseAuthoring.errors.outboxUnavailable");
     if (

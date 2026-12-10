@@ -278,6 +278,17 @@ export class SettingsController {
     );
   }
 
+  @Patch("admin/course-versioning")
+  @RequirePermission(PERMISSIONS.SETTINGS_MANAGE)
+  @Validate({ response: baseResponse(globalSettingsJSONSchema) })
+  async updateCourseVersioningEnabled(
+    @CurrentUser() currentUser: CurrentUserType,
+  ): Promise<BaseResponse<GlobalSettingsJSONContentSchema>> {
+    return new BaseResponse(
+      await this.settingsService.updateGlobalCourseVersioningEnabled(currentUser),
+    );
+  }
+
   @Patch("admin/featured-course")
   @UseGuards(DisallowInSupportModeGuard)
   @RequirePermission(PERMISSIONS.SETTINGS_MANAGE)

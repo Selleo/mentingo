@@ -37,10 +37,12 @@ import { CourseTransferStructureMaterializerService } from "./materializer/cours
 import type { DatabasePg, UUIDType } from "src/common";
 import type {
   CourseTransferArchiveSyncPolicy,
+  CourseTransferContentCopy,
   CourseTransferCopyCourseResult,
   CourseTransferDuplicatePolicy,
   CourseTransferRelationship,
   CourseTransferSyncPolicy,
+  CourseTransferVersionDraftPolicy,
 } from "src/course-transfer/course-transfer.types";
 import type {
   CourseSelect,
@@ -137,10 +139,8 @@ export class CourseTransferMaterializerService {
     policy: CourseTransferDuplicatePolicy,
     targetCourse: CourseSelect,
   ): Promise<CourseTransferCopyCourseResult> {
-    const { snapshot: sourceSnapshot, resourceCollection, scormPackages } = prepared;
+    const { snapshot: sourceSnapshot, resourceCollection } = prepared;
     const targetCourseId = prepared.destination.courseId;
-    const tenantId = prepared.destination.tenantId;
-    const tenantHost = prepared.destination.host;
 
     const sourceCourseSettings = normalizeCourseSettings(sourceSnapshot.course.settings);
 
@@ -191,13 +191,51 @@ export class CourseTransferMaterializerService {
       sourceTenantId: null,
     });
 
+    const { chapterMap, lessonMap } = await this.copySourceContent(prepared, {
+      mode: policy.mode,
+      actorId: policy.actorId,
+      uploadedResourceIdsByFileKey: policy.uploadedResourceIdsByFileKey,
+    });
+
+    await this.courseTransferGraphRepository.updateTargetCourseChapterCount(
+      targetCourseId,
+      sourceSnapshot.chapters.length,
+    );
+
+    await this.courseDurationService.refreshCourseDurationEstimates(targetCourseId);
+    return { chapterMap, lessonMap };
+  }
+
+  /**
+   * Copies the published version of a course into its new draft version: chapters and lessons
+   * keep their lineage, files are referenced rather than copied, and the course row is untouched.
+   */
+  async copyPublishedVersionIntoDraft(
+    prepared: CourseTransferPreparedCourse,
+    policy: CourseTransferVersionDraftPolicy,
+  ): Promise<CourseTransferCopyCourseResult> {
+    return this.copySourceContent(prepared, { mode: policy.mode, actorId: policy.actorId });
+  }
+
+  /** Copies a prepared course's chapters, lessons and lesson content into the target course. */
+  private async copySourceContent(
+    prepared: CourseTransferPreparedCourse,
+    { mode, actorId, uploadedResourceIdsByFileKey }: CourseTransferContentCopy,
+  ): Promise<CourseTransferCopyCourseResult> {
+    const { snapshot: sourceSnapshot, resourceCollection, scormPackages } = prepared;
+    const targetCourseId = prepared.destination.courseId;
+    const tenantId = prepared.destination.tenantId;
+    const tenantHost = prepared.destination.host;
+
     const chapterMap = await this.courseTransferStructureMaterializerService.duplicateChapters({
+      mode,
       sourceSnapshot,
       targetCourseId,
-      targetAuthorId: policy.actorId,
+      targetAuthorId: actorId,
     });
 
     const lessonMap = await this.courseTransferStructureMaterializerService.duplicateLessons({
+      mode,
       sourceSnapshot,
       chapterMap,
       resourceCollection,
@@ -206,7 +244,7 @@ export class CourseTransferMaterializerService {
     const questionMap = await this.courseTransferAssessmentMaterializerService.duplicateQuestions({
       sourceSnapshot,
       lessonMap,
-      targetAuthorId: policy.actorId,
+      targetAuthorId: actorId,
       resourceCollection,
     });
 
@@ -244,9 +282,9 @@ export class CourseTransferMaterializerService {
       questionMap,
       targetCourseId,
       targetTenantId: tenantId,
-      targetAuthorId: policy.actorId,
+      targetAuthorId: actorId,
       resourceCollection,
-      uploadedResourceIdsByFileKey: policy.uploadedResourceIdsByFileKey,
+      uploadedResourceIdsByFileKey: uploadedResourceIdsByFileKey,
     });
 
     await this.courseTransferResourceMaterializerService.syncLessonResourceReferences({
@@ -263,12 +301,6 @@ export class CourseTransferMaterializerService {
       blankMap,
     });
 
-    await this.courseTransferGraphRepository.updateTargetCourseChapterCount(
-      targetCourseId,
-      sourceSnapshot.chapters.length,
-    );
-
-    await this.courseDurationService.refreshCourseDurationEstimates(targetCourseId);
     return { chapterMap, lessonMap };
   }
 

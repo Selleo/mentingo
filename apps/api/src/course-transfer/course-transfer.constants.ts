@@ -38,6 +38,7 @@ export const COURSE_TRANSFER_MODES = {
   SYNC: "sync",
   ARCHIVE_SYNC: "archive-sync",
   DUPLICATE: "duplicate",
+  VERSION_DRAFT: "version-draft",
 } as const;
 
 export const COURSE_TRANSFER_ENTITY_MAP_SCOPES = {

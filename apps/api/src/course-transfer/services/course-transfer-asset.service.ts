@@ -8,7 +8,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { ENTITY_TYPES } from "@repo/shared";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 
 import { BunnyStreamService } from "src/bunny/bunnyStream.service";
 import { processInBatches } from "src/common/utils/processInBatches";
@@ -84,11 +84,16 @@ export class CourseTransferAssetService {
         destination: "masterCourse.error.targetTenantMissing",
         foreignAsset: "masterCourse.error.foreignSourceAsset",
       }))
-      .with(COURSE_TRANSFER_MODES.ARCHIVE_SYNC, COURSE_TRANSFER_MODES.DUPLICATE, () => ({
-        source: "courseDuplication.error.tenantMissing",
-        destination: "courseDuplication.error.tenantMissing",
-        foreignAsset: "courseDuplication.error.foreignSourceAsset",
-      }))
+      .with(
+        COURSE_TRANSFER_MODES.ARCHIVE_SYNC,
+        COURSE_TRANSFER_MODES.DUPLICATE,
+        COURSE_TRANSFER_MODES.VERSION_DRAFT,
+        () => ({
+          source: "courseDuplication.error.tenantMissing",
+          destination: "courseDuplication.error.tenantMissing",
+          foreignAsset: "courseDuplication.error.foreignSourceAsset",
+        }),
+      )
       .exhaustive();
 
     const destinationHost = await this.courseTransferGraphRepository.getTenantHost(
@@ -99,32 +104,36 @@ export class CourseTransferAssetService {
     if (!sourceHost) throw new NotFoundException(errors.source);
 
     const resourceCollection = this.buildSourceResourceCollection(snapshot);
-    const scormScopeId = match(policy)
-      .with({ mode: COURSE_TRANSFER_MODES.SYNC }, ({ exportId }) => exportId)
-      .with(
-        { mode: P.union(COURSE_TRANSFER_MODES.ARCHIVE_SYNC, COURSE_TRANSFER_MODES.DUPLICATE) },
-        () => destination.courseId,
+
+    const scormPackages = await match(policy)
+      .with({ mode: COURSE_TRANSFER_MODES.VERSION_DRAFT }, ({ draftVersionId }) =>
+        this.reuseSourceAssets(resourceCollection, snapshot, {
+          draftVersionId,
+          tenantId: destination.tenantId,
+        }),
       )
-      .exhaustive();
+      .otherwise((copyPolicy) =>
+        this.copySourceAssets(async () => {
+          await this.copySourceResourceReferences(resourceCollection, {
+            targetCourseId: destination.courseId,
+            sourceTenantId,
+            sourceTenantOrigin: sourceHost,
+            targetTenantId: destination.tenantId,
+            uploadedResourceIdsByFileKey: match(copyPolicy)
+              .with({ mode: COURSE_TRANSFER_MODES.SYNC }, () => undefined)
+              .otherwise(({ uploadedResourceIdsByFileKey }) => uploadedResourceIdsByFileKey),
+          });
 
-    const scormPackages = await this.copySourceAssets(async () => {
-      await this.copySourceResourceReferences(resourceCollection, {
-        targetCourseId: destination.courseId,
-        sourceTenantId,
-        sourceTenantOrigin: sourceHost,
-        targetTenantId: destination.tenantId,
-        uploadedResourceIdsByFileKey: match(policy)
-          .with({ mode: COURSE_TRANSFER_MODES.SYNC }, () => undefined)
-          .otherwise(({ uploadedResourceIdsByFileKey }) => uploadedResourceIdsByFileKey),
-      });
-
-      return this.prepareScormPackages(
-        snapshot,
-        sourceTenantId,
-        destination.tenantId,
-        scormScopeId,
+          return this.prepareScormPackages(
+            snapshot,
+            sourceTenantId,
+            destination.tenantId,
+            match(copyPolicy)
+              .with({ mode: COURSE_TRANSFER_MODES.SYNC }, ({ exportId }) => exportId)
+              .otherwise(() => destination.courseId),
+          );
+        }, errors.foreignAsset),
       );
-    }, errors.foreignAsset);
 
     return {
       snapshot,
@@ -133,6 +142,28 @@ export class CourseTransferAssetService {
       source: { tenantId: sourceTenantId, host: sourceHost },
       destination: { ...destination, host: destinationHost },
     };
+  }
+
+  /**
+   * A draft version lives in the same course, so it points at the published version's files
+   * instead of copying them. SCORM packages get their own rows over the same stored package.
+   */
+  private reuseSourceAssets(
+    resourceCollection: CourseTransferResourceCollection,
+    snapshot: SourceSnapshot,
+    { draftVersionId, tenantId }: { draftVersionId: UUIDType; tenantId: UUIDType },
+  ): CourseTransferPreparedScormPackage[] {
+    for (const resourceReference of getAllResourceReferences(resourceCollection)) {
+      resourceReference.target.reference = resourceReference.source.reference;
+    }
+
+    return snapshot.scormPackages.map((sourcePackage) => ({
+      sourcePackage,
+      targetPackageId: getTargetScormStorage(draftVersionId, tenantId, sourcePackage)
+        .targetPackageId,
+      targetOriginalFileReference: sourcePackage.originalFileReference,
+      targetExtractedFilesReference: sourcePackage.extractedFilesReference,
+    }));
   }
 
   /** Turns an attempt to copy another tenant's asset into the caller's translated error. */

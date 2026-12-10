@@ -16,6 +16,8 @@ export function parseGlobalSettings(
     publicCoursePreviewEnabled:
       globalSettings.publicCoursePreviewEnabled ??
       DEFAULT_GLOBAL_SETTINGS.publicCoursePreviewEnabled,
+    courseVersioningEnabled:
+      globalSettings.courseVersioningEnabled ?? DEFAULT_GLOBAL_SETTINGS.courseVersioningEnabled,
     modernCourseListEnabled:
       globalSettings.modernCourseListEnabled ?? DEFAULT_GLOBAL_SETTINGS.modernCourseListEnabled,
     courseDiscussionsEnabled:

@@ -45,6 +45,7 @@ export class AdminChapterService {
     language?: SupportedLanguages,
   ) {
     await this.masterCourseService.assertCourseContentEditable(body.courseId);
+    await this.courseVersionService.assertCourseContentWritable(body.courseId);
     await this.courseFeaturePolicyService.assertCourseFeatureEnabled(
       body.courseId,
       COURSE_FEATURE.CURRICULUM_EDITING,

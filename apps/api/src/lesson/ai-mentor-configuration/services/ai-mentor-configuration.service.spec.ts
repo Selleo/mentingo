@@ -50,6 +50,7 @@ describe("AiMentorConfigurationService generation authoring gate", () => {
     const service = new AiMentorConfigurationService(
       repository as unknown as AiMentorConfigurationRepository,
       graphService as AiMentorConfigurationGraphService,
+      { assertCourseContentWritable: jest.fn().mockResolvedValue(undefined) } as never,
       adminLessonService as unknown as AdminLessonService,
       masterCourseService as unknown as MasterCourseService,
       courseFeaturePolicyService as unknown as CourseFeaturePolicyService,

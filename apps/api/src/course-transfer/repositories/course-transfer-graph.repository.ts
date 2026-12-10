@@ -58,6 +58,7 @@ import {
   learningPathExports,
   learningPaths,
   lessons,
+  liveLessons,
   masterCourseEntityMap,
   nativeArchiveEntityMap,
   assessmentQuestionChoiceOptions,
@@ -502,6 +503,23 @@ export class CourseTransferGraphRepository {
   async createTargetLesson(values: LessonJsonbInsert): Promise<UUIDType> {
     const [created] = await this.db.insert(lessons).values(values).returning({ id: lessons.id });
     return created.id;
+  }
+
+  async findLiveLessonLinks(lessonId: UUIDType) {
+    return this.db
+      .select({
+        liveTrainingId: liveLessons.liveTrainingId,
+        liveTrainingLinkId: liveLessons.liveTrainingLinkId,
+        language: liveLessons.language,
+      })
+      .from(liveLessons)
+      .where(eq(liveLessons.lessonId, lessonId));
+  }
+
+  async insertLiveLessonLinks(values: (typeof liveLessons.$inferInsert)[]) {
+    if (!values.length) return;
+
+    await this.db.insert(liveLessons).values(values);
   }
 
   async updateTargetLesson(lessonId: UUIDType, values: LessonJsonbUpdate) {
