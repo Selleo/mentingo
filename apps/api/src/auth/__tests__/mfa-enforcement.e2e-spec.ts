@@ -8,6 +8,7 @@ import {
   VIDEO_PROVIDERS,
   AUTH_SESSION_STATUS,
   AUTH_TOKEN_PURPOSE,
+  requireDefined,
   SYSTEM_ROLE_SLUGS,
 } from "@repo/shared";
 import { eq, isNull, sql } from "drizzle-orm";
@@ -107,11 +108,11 @@ describe("MFA enforcement", () => {
 
   function tokenFrom(response: request.Response) {
     const cookies = response.headers["set-cookie"] as unknown as string[];
-    return cookies
-      .filter((value) => value.startsWith("access_token="))
-      .pop()!
-      .split(";")[0]
-      .slice("access_token=".length);
+    const accessCookie = requireDefined(
+      cookies.filter((value) => value.startsWith("access_token=")).pop(),
+      "Missing access_token cookie",
+    );
+    return accessCookie.split(";")[0].slice("access_token=".length);
   }
 
   it("matches registry expiry to refresh tokens and honors shorter session lifetimes", async () => {
@@ -464,10 +465,12 @@ describe("MFA enforcement", () => {
         .set("Authorization", `Bearer ${accessToken}`)
         .expect(200);
       expect([...current.body.data.permissions].sort()).toEqual([...expected.permissions].sort());
-      const refreshCookie = (verified.headers["set-cookie"] as unknown as string[])
-        .filter((cookie) => cookie.startsWith("refresh_token="))
-        .pop()!
-        .split(";")[0];
+      const refreshCookie = requireDefined(
+        (verified.headers["set-cookie"] as unknown as string[])
+          .filter((cookie) => cookie.startsWith("refresh_token="))
+          .pop(),
+        "Missing refresh_token cookie",
+      ).split(";")[0];
       const refreshed = await request(app.getHttpServer())
         .post("/api/auth/refresh")
         .set("Cookie", refreshCookie)

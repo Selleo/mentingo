@@ -1,3 +1,4 @@
+import { requireDefined } from "@repo/shared";
 import { isNull } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js/driver";
 import postgres from "postgres";
@@ -10,7 +11,10 @@ import seedProduction from "./seed-prod";
 
 import type { DatabasePg } from "src/common";
 
-const connectionString = process.env.MIGRATOR_DATABASE_URL || process.env.DATABASE_URL!;
+const connectionString = requireDefined(
+  process.env.MIGRATOR_DATABASE_URL || process.env.DATABASE_URL,
+  "MIGRATOR_DATABASE_URL or DATABASE_URL is required",
+);
 const sql = postgres(connectionString);
 const db = drizzle(sql) as DatabasePg;
 

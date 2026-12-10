@@ -1,4 +1,4 @@
-import { VIDEO_AUTOPLAY, VIDEO_EMBED_PROVIDERS } from "@repo/shared";
+import { requireDefined, VIDEO_AUTOPLAY, VIDEO_EMBED_PROVIDERS } from "@repo/shared";
 import { load as loadHtml } from "cheerio";
 
 import { createLessonResourceIdRegex } from "src/lesson/lesson-resource-references";
@@ -76,11 +76,9 @@ describe("injectResourcesIntoContent", () => {
       },
     );
 
-    expect(result.html).not.toBeNull();
-    expect(getVideoAutoplayActions(result.html!)).toEqual([
-      VIDEO_AUTOPLAY.NO_AUTOPLAY,
-      VIDEO_AUTOPLAY.PLAY_NEXT,
-    ]);
+    expect(
+      getVideoAutoplayActions(requireDefined(result.html, "Injection returned no HTML")),
+    ).toEqual([VIDEO_AUTOPLAY.NO_AUTOPLAY, VIDEO_AUTOPLAY.PLAY_NEXT]);
     expect(result.internalVideoResourceEntityIds).toEqual([]);
     expect(result.hasAutoplayTrigger).toBe(false);
     expect(result.videos).toEqual([

@@ -303,6 +303,66 @@ export function WidgetAdminDeadlineRisks() {
     }
   };
 
+  const renderCourseList = () => {
+    if (coursesQuery.isLoading || coursesQuery.isError) {
+      return (
+        <DashboardWidgetQueryState
+          isLoading={coursesQuery.isLoading}
+          isError={coursesQuery.isError}
+          onRetry={() => void coursesQuery.refetch()}
+        />
+      );
+    }
+
+    if (courses.length === 0) {
+      return (
+        <p className="flex h-full items-center justify-center p-4 text-center text-neutral-600">
+          {t("dashboardHome.widgets.deadline_risks.empty")}
+        </p>
+      );
+    }
+
+    return (
+      <div
+        ref={coursesScrollFade.ref}
+        data-testid={DASHBOARD_DEADLINE_RISK_HANDLES.COURSE_LIST}
+        onScroll={handleCoursesScroll}
+        className={cn("h-full min-h-0 overflow-y-auto px-3 pb-3", coursesScrollFade.className)}
+      >
+        <div className="space-y-2">
+          {courses.map((course) => (
+            <button
+              key={course.id}
+              type="button"
+              data-testid={DASHBOARD_DEADLINE_RISK_HANDLES.course(course.id)}
+              onClick={() =>
+                dispatchDialog({
+                  type: DEADLINE_RISK_DIALOG_ACTIONS.SELECT_COURSE,
+                  courseId: course.id,
+                })
+              }
+              className="flex w-full items-center gap-3 rounded-mds-card border border-neutral-200 bg-white py-2 pl-2 pr-3 text-left transition-colors hover:border-primary-200 hover:bg-primary-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300 focus-visible:ring-offset-2"
+              aria-label={`${course.title}, ${t(`dashboardHome.widgets.deadline_risks.${course.urgency}`)}`}
+            >
+              <img
+                src={course.thumbnailUrl || DefaultPhotoCourse}
+                alt=""
+                className="h-12 w-20 shrink-0 rounded-mds-control object-cover"
+                onError={(event) => {
+                  event.currentTarget.src = DefaultPhotoCourse;
+                }}
+              />
+              <span className="body-sm-md min-w-0 flex-1 truncate text-neutral-950">
+                {course.title}
+              </span>
+              <ChevronRight className="size-4 shrink-0 text-neutral-500" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <>
       <DashboardWidgetCard testId={DASHBOARD_WIDGET_HANDLES.ADMIN_DEADLINE_RISKS}>
@@ -355,60 +415,7 @@ export function WidgetAdminDeadlineRisks() {
             </DropdownMenu>
           }
         />
-        <DashboardWidgetContent>
-          {coursesQuery.isLoading || coursesQuery.isError ? (
-            <DashboardWidgetQueryState
-              isLoading={coursesQuery.isLoading}
-              isError={coursesQuery.isError}
-              onRetry={() => void coursesQuery.refetch()}
-            />
-          ) : courses.length === 0 ? (
-            <p className="flex h-full items-center justify-center p-4 text-center text-neutral-600">
-              {t("dashboardHome.widgets.deadline_risks.empty")}
-            </p>
-          ) : (
-            <div
-              ref={coursesScrollFade.ref}
-              data-testid={DASHBOARD_DEADLINE_RISK_HANDLES.COURSE_LIST}
-              onScroll={handleCoursesScroll}
-              className={cn(
-                "h-full min-h-0 overflow-y-auto px-3 pb-3",
-                coursesScrollFade.className,
-              )}
-            >
-              <div className="space-y-2">
-                {courses.map((course) => (
-                  <button
-                    key={course.id}
-                    type="button"
-                    data-testid={DASHBOARD_DEADLINE_RISK_HANDLES.course(course.id)}
-                    onClick={() =>
-                      dispatchDialog({
-                        type: DEADLINE_RISK_DIALOG_ACTIONS.SELECT_COURSE,
-                        courseId: course.id,
-                      })
-                    }
-                    className="flex w-full items-center gap-3 rounded-mds-card border border-neutral-200 bg-white py-2 pl-2 pr-3 text-left transition-colors hover:border-primary-200 hover:bg-primary-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300 focus-visible:ring-offset-2"
-                    aria-label={`${course.title}, ${t(`dashboardHome.widgets.deadline_risks.${course.urgency}`)}`}
-                  >
-                    <img
-                      src={course.thumbnailUrl || DefaultPhotoCourse}
-                      alt=""
-                      className="h-12 w-20 shrink-0 rounded-mds-control object-cover"
-                      onError={(event) => {
-                        event.currentTarget.src = DefaultPhotoCourse;
-                      }}
-                    />
-                    <span className="body-sm-md min-w-0 flex-1 truncate text-neutral-950">
-                      {course.title}
-                    </span>
-                    <ChevronRight className="size-4 shrink-0 text-neutral-500" aria-hidden="true" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-        </DashboardWidgetContent>
+        <DashboardWidgetContent>{renderCourseList()}</DashboardWidgetContent>
       </DashboardWidgetCard>
 
       <Dialog

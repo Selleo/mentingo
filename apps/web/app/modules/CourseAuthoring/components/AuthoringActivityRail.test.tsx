@@ -1,3 +1,4 @@
+import { requireDefined } from "@repo/shared";
 import { act, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -100,7 +101,9 @@ describe("AuthoringActivityRail asset decisions", () => {
       );
       expect(screen.getByText(/Nie udało się potwierdzić, że ta grafika powstała/)).toBeVisible();
       expect(screen.getByText("Szczegóły")).toBeVisible();
-      expect(screen.getByText(assetTask.question!)).not.toBeVisible();
+      expect(
+        screen.getByText(requireDefined(assetTask.question, "Asset task has no question")),
+      ).not.toBeVisible();
     } finally {
       await act(async () => {
         await i18next.changeLanguage("en");

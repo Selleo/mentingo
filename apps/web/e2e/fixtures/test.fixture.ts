@@ -9,7 +9,7 @@ import {
   type Page,
   type TestInfo,
 } from "@playwright/test";
-import { SYSTEM_ROLE_SLUGS } from "@repo/shared";
+import { requireDefined, SYSTEM_ROLE_SLUGS } from "@repo/shared";
 
 import { TEST_PASSWORD } from "../data/test-data/credentials.data";
 import { createFixtureFactories } from "../factories";
@@ -413,7 +413,10 @@ export const test = mergedFixture.extend<
             tenant = await tenantFactory.create(tenantInput);
 
             const workspaceOrigin = new URL(tenant.host).origin;
-            const tenantAdminEmail = tenantInput.adminEmail!;
+            const tenantAdminEmail = requireDefined(
+              tenantInput.adminEmail,
+              "Tenant input has no admin email",
+            );
             const tenantAdminPassword = ACCOUNT_PASSWORD;
 
             const invitationMessage = await waitForMailhogMessage({
@@ -591,7 +594,8 @@ export const test = mergedFixture.extend<
   },
   createIsolatedWorkspace: async ({ browser, baseURL, cleanup }, use, workerInfo) => {
     await use(async (options = {}) => {
-      const origin = new URL(baseURL!).origin;
+      const workspaceBaseURL = requireDefined(baseURL, "Playwright baseURL is not configured");
+      const origin = new URL(workspaceBaseURL).origin;
       const adminContext = await browser.newContext();
       const adminPage = await adminContext.newPage();
       const tenantContext = await browser.newContext();
@@ -619,7 +623,7 @@ export const test = mergedFixture.extend<
       const cleanupTenantFactories = createFixtureFactories(cleanupAdminApiClient);
       const tenantFactory = tenantFactories.createTenantFactory();
       const cleanupTenantFactory = cleanupTenantFactories.createTenantFactory();
-      const tenantInput = createIsolatedTenantInput(baseURL!, options.tenant);
+      const tenantInput = createIsolatedTenantInput(workspaceBaseURL, options.tenant);
       const tenant = await tenantFactory.create(tenantInput);
 
       cleanup.add(async () => {
@@ -627,7 +631,10 @@ export const test = mergedFixture.extend<
       });
 
       const workspaceOrigin = new URL(tenant.host).origin;
-      const tenantAdminEmail = tenantInput.adminEmail!;
+      const tenantAdminEmail = requireDefined(
+        tenantInput.adminEmail,
+        "Tenant input has no admin email",
+      );
       const tenantAdminPassword = ACCOUNT_PASSWORD;
       await addWorkspaceInitScript(tenantContext, workspaceOrigin);
 

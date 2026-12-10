@@ -26,6 +26,20 @@ import { useLanguageStore } from "../Dashboard/Settings/Language/LanguageStore";
 import NewsItem from "./NewsItem";
 import { ITEMS_ON_FIRST_PAGE, ITEMS_ON_OTHER_PAGES } from "./utils";
 
+const getPageItemRange = (currentPage: number, totalItems: number) => {
+  const hasItems = totalItems > 0;
+  if (!hasItems) return { startItem: 0, endItem: 0 };
+
+  if (currentPage === 1) {
+    return { startItem: 1, endItem: Math.min(ITEMS_ON_FIRST_PAGE, totalItems) };
+  }
+
+  return {
+    startItem: ITEMS_ON_FIRST_PAGE + (currentPage - 2) * ITEMS_ON_OTHER_PAGES + 1,
+    endItem: Math.min(ITEMS_ON_FIRST_PAGE + (currentPage - 1) * ITEMS_ON_OTHER_PAGES, totalItems),
+  };
+};
+
 function NewsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -63,18 +77,7 @@ function NewsPage() {
   const remainingAfterFirst = Math.max(totalItems - ITEMS_ON_FIRST_PAGE, 0);
   const extraPages = Math.ceil(remainingAfterFirst / ITEMS_ON_OTHER_PAGES);
   const totalPages = totalItems > 0 ? 1 + extraPages : 1;
-  const startItem =
-    totalItems > 0
-      ? currentPage === 1
-        ? 1
-        : ITEMS_ON_FIRST_PAGE + (currentPage - 2) * ITEMS_ON_OTHER_PAGES + 1
-      : 0;
-  const endItem =
-    totalItems > 0
-      ? currentPage === 1
-        ? Math.min(ITEMS_ON_FIRST_PAGE, totalItems)
-        : Math.min(ITEMS_ON_FIRST_PAGE + (currentPage - 1) * ITEMS_ON_OTHER_PAGES, totalItems)
-      : 0;
+  const { startItem, endItem } = getPageItemRange(currentPage, totalItems);
 
   const changePage = (newPage: number) => {
     const clamped = Math.min(Math.max(newPage, 1), totalPages);

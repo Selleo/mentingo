@@ -12,6 +12,7 @@ import {
   ASSESSMENT_QUESTION_TYPES,
   LESSON_TYPES,
   MASTER_COURSE_EXPORT_SYNC_STATUSES,
+  requireDefined,
   SYSTEM_ROLE_SLUGS,
   TENANT_STATUSES,
 } from "@repo/shared";
@@ -1096,7 +1097,10 @@ describe("Master course export and sync (e2e)", () => {
     expect(targetCourse.thumbnailS3Key).not.toContain(`/${exportLink.id}/`);
     expect(mockS3Service.listFileKeysByPrefix).toHaveBeenCalledWith(`${sourceStem}-`);
 
-    const targetStem = targetCourse.thumbnailS3Key!.replace(/\.webp$/, "");
+    const targetStem = requireDefined(
+      targetCourse.thumbnailS3Key,
+      "Target course has no thumbnail",
+    ).replace(/\.webp$/, "");
     const targetVariantKeys = sourceVariantKeys.map(
       (sourceVariantKey) => `${targetStem}${sourceVariantKey.slice(sourceStem.length)}`,
     );

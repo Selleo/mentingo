@@ -171,6 +171,14 @@ export function EmailTemplateBlocks({
     handleInsertBlock(EMAIL_TEMPLATE_BLOCK_TYPES.TEXT, insertionIndex, token);
   };
 
+  const getTranslatedValidationError = (block: EmailTemplateBlock) => {
+    if (!showValidationErrors) return undefined;
+
+    const validationError = getEmailTemplateBlockValidationError(block);
+
+    return validationError ? t(validationError) : undefined;
+  };
+
   const renderedBlocks = blocks.map((block, index) => (
     <div key={getBlockId(block)} data-email-block-index={index}>
       <div
@@ -183,11 +191,7 @@ export function EmailTemplateBlocks({
         <EmailTemplateCanvasBlock
           id={getBlockId(block)}
           block={block}
-          validationError={
-            showValidationErrors && getEmailTemplateBlockValidationError(block)
-              ? t(getEmailTemplateBlockValidationError(block)!)
-              : undefined
-          }
+          validationError={getTranslatedValidationError(block)}
           index={index}
           count={blocks.length}
           variables={variables}

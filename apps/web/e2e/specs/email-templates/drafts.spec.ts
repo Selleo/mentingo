@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 
+import { requireDefined } from "@repo/shared";
+
 import { USER_ROLE } from "~/config/userRoles";
 import { AUTOMATION_WORKSPACE_TABS } from "~/modules/Admin/Automations/Workspace/workspace.constants";
 
@@ -37,9 +39,11 @@ test("copying a default creates an editable draft whose changes survive reopenin
     const title = `${EMAIL_TEMPLATE_DATA.namePrefix} ${randomUUID()}`;
     await editEmailTemplateFlow(page, { name: title, subject: title });
     // The default starts with branding; edit its first textual block.
-    const textIndex = original.content[original.baseLanguage]!.content.findIndex(
-      (block) => block.type === "text",
+    const originalContent = requireDefined(
+      original.content[original.baseLanguage],
+      "Default template has no base language content",
     );
+    const textIndex = originalContent.content.findIndex((block) => block.type === "text");
     await editEmailTextFlow(page, textIndex, "A personal invitation to learn");
     await saveEmailDraftFlow(page);
     await expect(page.getByTestId(EMAIL_TEMPLATES_HANDLES.SAVE_MENU)).toBeDisabled();

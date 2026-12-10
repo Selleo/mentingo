@@ -33,8 +33,10 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
   }
 
   private initializeQueue(name: QueueName): QueueInstance {
-    if (this.queues.has(name)) {
-      return this.queues.get(name)!;
+    const existingQueue = this.queues.get(name);
+
+    if (existingQueue) {
+      return existingQueue;
     }
 
     const queue = new Queue(name, { connection: this.connection });

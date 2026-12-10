@@ -3,6 +3,7 @@ import {
   SUPPORTED_LANGUAGES,
   GLOBAL_SEARCH_MODES,
   GLOBAL_SEARCH_SEMANTIC_STATUSES,
+  requireDefined,
 } from "@repo/shared";
 
 import { GlobalSearchService } from "./global-search.service";
@@ -207,7 +208,7 @@ describe("global search modes", () => {
       permissions: [PERMISSIONS.COURSE_READ, PERMISSIONS.ARTICLE_READ_PUBLIC],
     });
     expect(response.articles[0].relevanceScore).toBeGreaterThan(
-      response.lessons[0].relevanceScore!,
+      requireDefined(response.lessons[0].relevanceScore, "Lesson relevance score is missing"),
     );
     expect(response.lessons[0].matchedAttachmentFileName).toBe("legacy.pdf");
     expect(response.articles[0]).toMatchObject({

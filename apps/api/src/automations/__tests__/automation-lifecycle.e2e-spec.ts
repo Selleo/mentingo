@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 
+import { requireDefined } from "@repo/shared";
+
 import { BUILT_IN_AUTOMATIONS } from "src/automation-execution/catalog";
 
 import {
@@ -195,7 +197,10 @@ describe("Automation authoring and lifecycle (e2e)", () => {
     async ({ templateKey }) => {
       const catalog = (await t.requestAutomationApi("get", "/workflow-templates").expect(200)).body
         .data as AutomationWorkflowTemplateResponse[];
-      const body = catalog.find(({ key }) => key === templateKey)!.definition;
+      const body = requireDefined(
+        catalog.find(({ key }) => key === templateKey),
+        `Missing ${templateKey} workflow template`,
+      ).definition;
       const simulation = (
         await t
           .requestAutomationApi("post", "/simulate")

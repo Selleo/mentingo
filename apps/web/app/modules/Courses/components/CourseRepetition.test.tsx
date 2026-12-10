@@ -1,3 +1,4 @@
+import { requireDefined } from "@repo/shared";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -65,7 +66,13 @@ describe("CourseRepetition", () => {
   it("does not offer another repetition when opt-in is disabled", () => {
     renderWith().render(
       <CourseRepetition
-        course={{ ...course, learningState: { ...course.learningState!, enabled: false } }}
+        course={{
+          ...course,
+          learningState: {
+            ...requireDefined(course.learningState, "Course fixture has no learning state"),
+            enabled: false,
+          },
+        }}
       />,
     );
     expect(screen.queryByTestId("course-repeat-button")).not.toBeInTheDocument();

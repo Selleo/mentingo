@@ -32,6 +32,104 @@ export function WidgetStudentContinueLearning({
   const courses = data?.continueLearningCourses ?? [];
   const isCompact = widgetSize === DASHBOARD_WIDGET_SIZES.TWO_BY_ONE;
 
+  const renderWidgetContent = () => {
+    if (isLoading || isError) {
+      return (
+        <DashboardWidgetQueryState
+          isLoading={isLoading}
+          isError={isError}
+          onRetry={() => void refetch()}
+        />
+      );
+    }
+
+    if (courses.length === 0) {
+      return (
+        <div
+          data-testid={DASHBOARD_WIDGET_HANDLES.EMPTY_STATE}
+          className={cn(
+            "flex h-full items-center justify-center text-center text-neutral-800",
+            !isCompact && "min-h-32",
+          )}
+        >
+          {t("dashboardHome.widgets.studentTiles.continueLearning.empty")}
+        </div>
+      );
+    }
+
+    return (
+      <div className={isCompact ? "space-y-2" : "space-y-3"}>
+        {courses.map((course) => {
+          const progress = course.progressPercentage;
+          const destination = course.lesson
+            ? `/course/${course.slug}/lesson/${course.lesson.id}`
+            : `/course/${course.slug}`;
+
+          return (
+            <Link
+              key={course.courseId}
+              to={destination}
+              data-testid={DASHBOARD_STUDENT_HANDLES.continueCourse(course.courseId)}
+              className={cn(
+                "group grid items-center rounded-mds-card border border-neutral-100 transition-colors hover:border-primary-200 hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700",
+                isCompact
+                  ? "grid-cols-[4rem_minmax(0,1fr)_auto] gap-2 py-1 pl-1 pr-2"
+                  : "grid-cols-[6rem_minmax(0,1fr)_auto] gap-3 py-2 pl-2 pr-3",
+              )}
+            >
+              <img
+                src={course.thumbnailUrl || DefaultPhotoCourse}
+                alt=""
+                className={cn(
+                  "rounded-mds-control object-cover",
+                  isCompact ? "h-12 w-16" : "h-16 w-24",
+                )}
+                onError={(event) => {
+                  event.currentTarget.src = DefaultPhotoCourse;
+                }}
+              />
+              <div className="min-w-0">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+                  <h3 className="body-sm-md min-w-0 line-clamp-1 text-neutral-950">
+                    {course.title}
+                  </h3>
+                  <span className="details-md whitespace-nowrap text-neutral-800">{progress}%</span>
+                </div>
+                <div
+                  className={cn(
+                    "h-1.5 overflow-hidden rounded-full bg-neutral-100",
+                    isCompact ? "mt-1.5" : "mt-2",
+                  )}
+                >
+                  <div
+                    className="h-full rounded-full bg-primary-500"
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+                {!isCompact && (
+                  <p
+                    data-testid={DASHBOARD_STUDENT_HANDLES.CONTINUE_NEXT_LESSON}
+                    className="details mt-1.5 line-clamp-1 text-neutral-800"
+                  >
+                    {course.lesson?.title
+                      ? t("dashboardHome.widgets.studentTiles.continueLearning.nextLesson", {
+                          title: course.lesson.title,
+                        })
+                      : t("dashboardHome.widgets.studentTiles.continueLearning.openCourse")}
+                  </p>
+                )}
+              </div>
+              <ChevronRight
+                className="size-4 text-neutral-500 transition-transform group-hover:translate-x-0.5 group-hover:text-primary-700"
+                aria-hidden="true"
+              />
+            </Link>
+          );
+        })}
+      </div>
+    );
+  };
+
   return (
     <DashboardWidgetCard testId={DASHBOARD_WIDGET_HANDLES.STUDENT_CONTINUE_LEARNING}>
       <DashboardWidgetHeader
@@ -42,95 +140,7 @@ export function WidgetStudentContinueLearning({
         iconContainerClassName={metadata.iconContainerClassName}
       />
       <DashboardWidgetContent className={isCompact ? "px-2 pb-2" : "px-3 pb-3"}>
-        {isLoading || isError ? (
-          <DashboardWidgetQueryState
-            isLoading={isLoading}
-            isError={isError}
-            onRetry={() => void refetch()}
-          />
-        ) : courses.length === 0 ? (
-          <div
-            data-testid={DASHBOARD_WIDGET_HANDLES.EMPTY_STATE}
-            className={cn(
-              "flex h-full items-center justify-center text-center text-neutral-800",
-              !isCompact && "min-h-32",
-            )}
-          >
-            {t("dashboardHome.widgets.studentTiles.continueLearning.empty")}
-          </div>
-        ) : (
-          <div className={isCompact ? "space-y-2" : "space-y-3"}>
-            {courses.map((course) => {
-              const progress = course.progressPercentage;
-              const destination = course.lesson
-                ? `/course/${course.slug}/lesson/${course.lesson.id}`
-                : `/course/${course.slug}`;
-
-              return (
-                <Link
-                  key={course.courseId}
-                  to={destination}
-                  data-testid={DASHBOARD_STUDENT_HANDLES.continueCourse(course.courseId)}
-                  className={cn(
-                    "group grid items-center rounded-mds-card border border-neutral-100 transition-colors hover:border-primary-200 hover:bg-primary-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700",
-                    isCompact
-                      ? "grid-cols-[4rem_minmax(0,1fr)_auto] gap-2 py-1 pl-1 pr-2"
-                      : "grid-cols-[6rem_minmax(0,1fr)_auto] gap-3 py-2 pl-2 pr-3",
-                  )}
-                >
-                  <img
-                    src={course.thumbnailUrl || DefaultPhotoCourse}
-                    alt=""
-                    className={cn(
-                      "rounded-mds-control object-cover",
-                      isCompact ? "h-12 w-16" : "h-16 w-24",
-                    )}
-                    onError={(event) => {
-                      event.currentTarget.src = DefaultPhotoCourse;
-                    }}
-                  />
-                  <div className="min-w-0">
-                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-                      <h3 className="body-sm-md min-w-0 line-clamp-1 text-neutral-950">
-                        {course.title}
-                      </h3>
-                      <span className="details-md whitespace-nowrap text-neutral-800">
-                        {progress}%
-                      </span>
-                    </div>
-                    <div
-                      className={cn(
-                        "h-1.5 overflow-hidden rounded-full bg-neutral-100",
-                        isCompact ? "mt-1.5" : "mt-2",
-                      )}
-                    >
-                      <div
-                        className="h-full rounded-full bg-primary-500"
-                        style={{ width: `${progress}%` }}
-                      />
-                    </div>
-                    {!isCompact && (
-                      <p
-                        data-testid={DASHBOARD_STUDENT_HANDLES.CONTINUE_NEXT_LESSON}
-                        className="details mt-1.5 line-clamp-1 text-neutral-800"
-                      >
-                        {course.lesson?.title
-                          ? t("dashboardHome.widgets.studentTiles.continueLearning.nextLesson", {
-                              title: course.lesson.title,
-                            })
-                          : t("dashboardHome.widgets.studentTiles.continueLearning.openCourse")}
-                      </p>
-                    )}
-                  </div>
-                  <ChevronRight
-                    className="size-4 text-neutral-500 transition-transform group-hover:translate-x-0.5 group-hover:text-primary-700"
-                    aria-hidden="true"
-                  />
-                </Link>
-              );
-            })}
-          </div>
-        )}
+        {renderWidgetContent()}
       </DashboardWidgetContent>
     </DashboardWidgetCard>
   );

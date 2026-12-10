@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 
 import {
-  EMAIL_TEMPLATE_DEFINITIONS,
   EMAIL_TEMPLATE_EVENTS,
   getBuiltInTemplatePublication,
   getBuiltInTemplateEvent,
+  getEmailTemplateDefinition,
   VISIBLE_BUILT_IN_EMAIL_TEMPLATE_KEYS,
 } from "@repo/email-templates";
-import { SUPPORTED_LANGUAGES } from "@repo/shared";
+import { requireDefined, SUPPORTED_LANGUAGES } from "@repo/shared";
 import { isNull } from "drizzle-orm";
 import sharp from "sharp";
 import request from "supertest";
@@ -39,17 +39,18 @@ import type { EmailTemplateDefinition, EmailTemplateDocument } from "@repo/email
 import type { DatabasePg } from "src/common";
 
 export const ROOT = "/api/email-templates";
-export const welcome = EMAIL_TEMPLATE_DEFINITIONS.find(
-  ({ event }) => event === EMAIL_TEMPLATE_EVENTS.WELCOME,
-)!;
+export const welcome = getEmailTemplateDefinition(EMAIL_TEMPLATE_EVENTS.WELCOME);
 export const languages = Object.values(SUPPORTED_LANGUAGES);
 
 export const draftBody = (definition: EmailTemplateDefinition = welcome): CreateEmailTemplateBody =>
   (() => {
     const { name, subject, content, baseLanguage, placeholders } = getBuiltInTemplatePublication(
-      VISIBLE_BUILT_IN_EMAIL_TEMPLATE_KEYS.find(
-        (key) => getBuiltInTemplateEvent(key) === definition.event,
-      )!,
+      requireDefined(
+        VISIBLE_BUILT_IN_EMAIL_TEMPLATE_KEYS.find(
+          (key) => getBuiltInTemplateEvent(key) === definition.event,
+        ),
+        `Missing built-in email template for ${definition.event}`,
+      ),
     );
 
     return structuredClone({
@@ -70,7 +71,7 @@ export const previewBody = (
     placeholders,
     subject,
     content,
-    baseLanguage: baseLanguage!,
+    baseLanguage: requireDefined(baseLanguage, "Missing email template base language"),
     language: SUPPORTED_LANGUAGES.EN,
   };
 };
@@ -232,8 +233,9 @@ export async function setupEmailTemplateTest(
 
   const create = async (body = draftBody()) => {
     const response = await http("post").send(body).expect(201);
+    const template = response.body.data as EmailTemplateResponse;
 
-    return response.body.data as EmailTemplateResponse;
+    return { ...template, id: requireDefined(template.id, "Created email template has no id") };
   };
 
   const get = async (id: string) =>

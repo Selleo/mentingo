@@ -1,5 +1,5 @@
 import { EMAIL_TEMPLATE_EVENTS } from "@repo/email-templates";
-import { SUPPORTED_LANGUAGES } from "@repo/shared";
+import { requireDefined, SUPPORTED_LANGUAGES } from "@repo/shared";
 import { eq, sql } from "drizzle-orm";
 
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
@@ -35,6 +35,7 @@ describe("Email template translation updates (e2e)", () => {
     const template = await runner.runWithTenant(tenantId, () =>
       service.createDraftFromBuiltInEmailTemplate(EMAIL_TEMPLATE_EVENTS.WELCOME),
     );
+    const templateId = requireDefined(template.id, "Draft email template has no id");
     const [storedTypes] = await runner.runWithTenant(tenantId, () =>
       app
         .get<DatabasePg>(DB)
@@ -44,7 +45,7 @@ describe("Email template translation updates (e2e)", () => {
           content: sql<string>`jsonb_typeof(${emailTemplates.content})`,
         })
         .from(emailTemplates)
-        .where(eq(emailTemplates.id, template.id!)),
+        .where(eq(emailTemplates.id, templateId)),
     );
     expect(storedTypes).toEqual({ name: "object", subject: "object", content: "object" });
     const document = (text: string): EmailTemplateDocument => ({
@@ -61,23 +62,21 @@ describe("Email template translation updates (e2e)", () => {
     const plContent = document("Polska treść");
     await Promise.all([
       runner.runWithTenant(tenantId, () =>
-        service.updateEmailTemplate(template.id!, {
+        service.updateEmailTemplate(templateId, {
           name: { [SUPPORTED_LANGUAGES.EN]: "English name" },
           subject: { [SUPPORTED_LANGUAGES.EN]: "English subject" },
           content: { [SUPPORTED_LANGUAGES.EN]: enContent },
         }),
       ),
       runner.runWithTenant(tenantId, () =>
-        service.updateEmailTemplate(template.id!, {
+        service.updateEmailTemplate(templateId, {
           name: { [SUPPORTED_LANGUAGES.PL]: "Polska nazwa" },
           subject: { [SUPPORTED_LANGUAGES.PL]: "Polski temat" },
           content: { [SUPPORTED_LANGUAGES.PL]: plContent },
         }),
       ),
     ]);
-    const stored = await runner.runWithTenant(tenantId, () =>
-      service.getEmailTemplate(template.id!),
-    );
+    const stored = await runner.runWithTenant(tenantId, () => service.getEmailTemplate(templateId));
     expect(stored.name).toEqual({ ...template.name, en: "English name", pl: "Polska nazwa" });
     expect(stored.subject).toEqual({
       ...template.subject,
@@ -88,7 +87,7 @@ describe("Email template translation updates (e2e)", () => {
 
     // Clearing a draft field is a locale update, not deletion of the other translations.
     const cleared = await runner.runWithTenant(tenantId, () =>
-      service.updateEmailTemplate(template.id!, { subject: { [SUPPORTED_LANGUAGES.EN]: "" } }),
+      service.updateEmailTemplate(templateId, { subject: { [SUPPORTED_LANGUAGES.EN]: "" } }),
     );
     expect(cleared.subject.en).toBe("");
     expect(cleared.subject.pl).toBe("Polski temat");

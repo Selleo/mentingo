@@ -126,17 +126,13 @@ export class EmailTemplateValidationService {
     publication: PublishedEmailTemplate,
     sensitivePlaceholders: readonly string[],
   ): void {
-    const completeLocales = this.getCompleteEmailTemplateLocales(
+    const translations = this.getCompleteEmailTemplateTranslations(
       publication.subject,
       publication.content,
     );
 
-    for (const language of completeLocales) {
-      this.assertSafeAccountActionLinks(
-        publication.subject[language]!,
-        publication.content[language]!,
-        sensitivePlaceholders,
-      );
+    for (const { subject, document } of translations) {
+      this.assertSafeAccountActionLinks(subject, document, sensitivePlaceholders);
     }
   }
 
@@ -214,8 +210,8 @@ export class EmailTemplateValidationService {
     this.assertValidEmailTemplateDraft(event, subject, content);
     this.assertCompleteEmailTemplateTranslation(name, subject, content, baseLanguage);
 
-    for (const language of this.getCompleteEmailTemplateLocales(subject, content)) {
-      this.assertRequiredEmailActionLinks(event, content[language]!);
+    for (const { document } of this.getCompleteEmailTemplateTranslations(subject, content)) {
+      this.assertRequiredEmailActionLinks(event, document);
     }
   }
 
@@ -240,11 +236,25 @@ export class EmailTemplateValidationService {
     subject: LocalizedText,
     content: LocalizedEmailTemplateContent,
   ): SupportedLanguages[] {
-    return Object.values(SUPPORTED_LANGUAGES).filter(
-      (language) =>
-        Boolean(subject[language]?.trim()) &&
-        this.hasMeaningfulEmailTemplateContent(content[language]),
+    return this.getCompleteEmailTemplateTranslations(subject, content).map(
+      ({ language }) => language,
     );
+  }
+
+  getCompleteEmailTemplateTranslations(
+    subject: LocalizedText,
+    content: LocalizedEmailTemplateContent,
+  ) {
+    return Object.values(SUPPORTED_LANGUAGES).flatMap((language) => {
+      const localizedSubject = subject[language];
+      const document = content[language];
+
+      if (!localizedSubject?.trim() || !this.hasMeaningfulEmailTemplateContent(document)) {
+        return [];
+      }
+
+      return [{ language, subject: localizedSubject, document }];
+    });
   }
 
   collectEmailTemplateTranslationWarnings(
@@ -283,14 +293,26 @@ export class EmailTemplateValidationService {
     language: SupportedLanguages,
     baseLanguage: SupportedLanguages,
   ) {
-    const completeLocales = this.getCompleteEmailTemplateLocales(subject, content);
-    const resolvedLanguage = completeLocales.includes(language) ? language : baseLanguage;
+    return this.resolveEmailTemplateTranslation(subject, content, language, baseLanguage).language;
+  }
 
-    if (!completeLocales.includes(resolvedLanguage)) {
+  resolveEmailTemplateTranslation(
+    subject: LocalizedText,
+    content: LocalizedEmailTemplateContent,
+    language: SupportedLanguages,
+    baseLanguage: SupportedLanguages,
+  ) {
+    const translations = this.getCompleteEmailTemplateTranslations(subject, content);
+
+    const translation =
+      translations.find((candidate) => candidate.language === language) ??
+      translations.find((candidate) => candidate.language === baseLanguage);
+
+    if (!translation) {
       throw new BadRequestException("emailTemplates.errors.incompleteBaseLanguage");
     }
 
-    return resolvedLanguage;
+    return translation;
   }
 
   private assertRequiredEmailActionLinks(
@@ -713,7 +735,9 @@ export class EmailTemplateValidationService {
     );
   }
 
-  private hasMeaningfulEmailTemplateContent(document: EmailTemplateDocument | undefined) {
+  private hasMeaningfulEmailTemplateContent(
+    document: EmailTemplateDocument | undefined,
+  ): document is EmailTemplateDocument {
     if (!document) {
       return false;
     }

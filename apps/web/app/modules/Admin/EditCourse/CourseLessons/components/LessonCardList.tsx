@@ -122,7 +122,9 @@ export const LessonCardList = ({
       });
 
       await queryClient.invalidateQueries({ queryKey: [COURSE_QUERY_KEY, { id: courseId }] });
-      await queryClient.invalidateQueries({ queryKey: getCourseQueryKey(courseId!, language) });
+      if (courseId) {
+        await queryClient.invalidateQueries({ queryKey: getCourseQueryKey(courseId, language) });
+      }
       await queryClient.invalidateQueries({ queryKey: ["course"] });
     },
     [courseId, mutateLessonDisplayOrder, language, isCourseGenerationLocked],

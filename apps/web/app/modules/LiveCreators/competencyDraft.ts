@@ -56,16 +56,16 @@ export function projectCompetencyDraft(
   const category = items.find(
     (candidate) => candidate.kind === "category" && candidate.id === parsed.data.categoryId,
   );
+  const resolveCategoryName = () => {
+    if (typeof category?.value.name === "string") return category.value.name;
+
+    return original?.categoryId === parsed.data.categoryId ? original.categoryName : null;
+  };
   return {
     ...original,
     ...parsed.data,
     id: item.id,
-    categoryName:
-      typeof category?.value.name === "string"
-        ? category.value.name
-        : original?.categoryId === parsed.data.categoryId
-          ? original.categoryName
-          : null,
+    categoryName: resolveCategoryName(),
     archived: original?.archived ?? false,
     trackCount:
       (item.baseRevision === undefined ? 0 : (original?.trackCount ?? 0)) + linkedProfiles.length,

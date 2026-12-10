@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 
+import { requireDefined } from "@repo/shared";
+
 import { McpTokenService } from "./mcp-token.service";
 
 import type { McpAccessGrant } from "./mcp.types";
@@ -50,7 +52,9 @@ describe("McpTokenService integration scopes", () => {
     async (scope) => {
       const { service, values, resources, identity } = buildService();
       await service.store("token", { ...grant, scopes: [scope] });
-      expect(JSON.parse(values.get(tokenKey("token"))!).scopes).toEqual([scope]);
+      expect(
+        JSON.parse(requireDefined(values.get(tokenKey("token")), "Stored value is missing")).scopes,
+      ).toEqual([scope]);
       const actor = await service.resolve("token", resourceUrl);
       expect(actor).toEqual({
         email: "actor@example.com",

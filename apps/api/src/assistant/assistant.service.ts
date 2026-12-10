@@ -203,8 +203,9 @@ export class AssistantService {
       runs = await this.assistantRepository.boundActiveRuns(tenantId);
     }
     for (const run of runs) {
+      if (!run.workflowRunId) continue;
       try {
-        const state = await this.assistantRuntimeService.getRunState(run.workflowRunId!);
+        const state = await this.assistantRuntimeService.getRunState(run.workflowRunId);
         const update = match(state)
           .with(ASSISTANT_WORKFLOW_RUN_STATES.CANCELLED, () => ({
             status: ASSISTANT_RUN_STATUSES.CANCELLED,

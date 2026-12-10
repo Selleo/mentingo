@@ -28,8 +28,8 @@ export function CompetencyLevelNavigation({
         onChange={(items) =>
           setDraft((current) => ({
             ...current,
-            levels: items.map(
-              (item) => current.levels.find((level) => level.id === item.sortableId)!,
+            levels: items.flatMap((item) =>
+              current.levels.filter((level) => level.id === item.sortableId),
             ),
           }))
         }

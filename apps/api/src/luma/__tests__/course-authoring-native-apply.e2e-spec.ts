@@ -272,7 +272,7 @@ const enabled = Boolean(process.env.AUTHORING_TEST_DATABASE_URL);
       expect(stored[0]?.description?.en ?? "").toContain("data-authoring-block-id");
       expect(stored[0]?.description?.en ?? "").toContain("/api/lesson/lesson-resource/");
       expect(
-        await db.select().from(resourceEntity).where(eq(resourceEntity.entityId, stored[0]!.id)),
+        await db.select().from(resourceEntity).where(eq(resourceEntity.entityId, stored[0].id)),
       ).toHaveLength(1);
       expect(await db.select().from(assessments)).toHaveLength(1);
       expect(await db.select().from(assessmentQuestions)).toHaveLength(10);

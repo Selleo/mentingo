@@ -55,11 +55,13 @@ export function useLiveTrainingSessionStage({
         displayedAllDay ? "00:00" : editFormState.startTime,
       )
     : liveTraining.startsAt;
-  const displayedEndsAt = editFormState
-    ? displayedAllDay
-      ? buildLiveTrainingStageAllDayEndDateTime(editFormState.endDate)
-      : buildLiveTrainingStageDateTime(editFormState.endDate, editFormState.endTime)
-    : liveTraining.endsAt;
+  const getDisplayedEndsAt = () => {
+    if (!editFormState) return liveTraining.endsAt;
+    if (displayedAllDay) return buildLiveTrainingStageAllDayEndDateTime(editFormState.endDate);
+
+    return buildLiveTrainingStageDateTime(editFormState.endDate, editFormState.endTime);
+  };
+  const displayedEndsAt = getDisplayedEndsAt();
 
   const commitCurrentFormState = useCallback(() => {
     if (!editFormState) return;

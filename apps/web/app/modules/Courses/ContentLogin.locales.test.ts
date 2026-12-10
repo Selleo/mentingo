@@ -1,3 +1,4 @@
+import { requireDefined } from "@repo/shared";
 import { createInstance } from "i18next";
 import { describe, expect, it } from "vitest";
 
@@ -17,7 +18,7 @@ describe("content login translations", () => {
   it.each(Object.entries(locales))(
     "resolves localized login prompts in %s without fallback",
     async (path, resource) => {
-      const language = path.split("/").at(-2)!;
+      const language = requireDefined(path.split("/").at(-2), "Locale path has no language");
       const i18n = createInstance();
       await i18n.init({
         lng: language,

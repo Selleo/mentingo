@@ -83,7 +83,7 @@ export function SettingsNavigationTabs({
   const defaultTab =
     hideAccountTab && canManageSettings ? SETTINGS_TABS.ORGANIZATION : SETTINGS_TABS.ACCOUNT;
   const requestedTab = searchParams.get(SETTINGS_TAB_QUERY_PARAM);
-  const activeTab = allTabs.some((tab) => tab.value === requestedTab) ? requestedTab! : defaultTab;
+  const activeTab = allTabs.find((tab) => tab.value === requestedTab)?.value ?? defaultTab;
 
   const handleTabChange = (value: string) => {
     const nextParams = new URLSearchParams(searchParams);

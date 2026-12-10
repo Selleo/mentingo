@@ -178,10 +178,11 @@ export function groundAssistantText(text: string, sources: AssistantSource[]): s
     .map((part, index) =>
       index % 2
         ? part
-        : part.replace(
-            names,
-            (title) => `[${title.replace(/[\[\]\\]/g, "\\$&")}](${unique.get(title)!.url})`,
-          ),
+        : part.replace(names, (title) => {
+            const source = unique.get(title);
+            if (!source) return title;
+            return `[${title.replace(/[\[\]\\]/g, "\\$&")}](${source.url})`;
+          }),
     )
     .join("");
 }

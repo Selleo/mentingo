@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { ASSESSMENT_QUESTION_TYPES, ASSESSMENT_SCORING_MODES } from "@repo/shared";
+import { ASSESSMENT_QUESTION_TYPES, ASSESSMENT_SCORING_MODES, requireDefined } from "@repo/shared";
 import { FormatRegistry } from "@sinclair/typebox";
 import { Value } from "@sinclair/typebox/value";
 import { validate } from "uuid";
@@ -45,13 +45,19 @@ describe("canonical generated assessment validation", () => {
     ],
   };
 
+  const questionOfType = (questionType: string) =>
+    requireDefined(
+      questions.find((item) => item.questionType === questionType),
+      `${questionType} question is missing`,
+    );
+
   it("accepts all ten supported question families from the producer", () => {
     expect(new Set(questions.map((question) => question.questionType)).size).toBe(10);
     expect(validateCanonicalQuizQuestions(questions)).toEqual([]);
   });
 
   it("rejects an automatic single choice with no correct answer", () => {
-    const question = questions.find((item) => item.questionType === "single_choice")!;
+    const question = questionOfType("single_choice");
     expect(
       validateCanonicalQuizQuestions([
         {
@@ -63,18 +69,18 @@ describe("canonical generated assessment validation", () => {
   });
 
   it("rejects blank markers pointing at different answer identities", () => {
-    const question = questions.find((item) => item.questionType === "fill_in_the_blanks_text")!;
+    const question = questionOfType("fill_in_the_blanks_text");
     expect(validateCanonicalQuizQuestions([{ ...question, prompt: "Missing marker" }])).toContain(
       "invalid_blank_markers",
     );
   });
 
   it("rejects orphan drag targets and incomplete scales", () => {
-    const question = questions.find((item) => item.questionType === "fill_in_the_blanks_dnd")!;
+    const question = questionOfType("fill_in_the_blanks_dnd");
     expect(validateCanonicalQuizQuestions([{ ...question, dragAndDropOptions: [] }])).toContain(
       "invalid_drag_targets",
     );
-    const scale = questions.find((item) => item.questionType === "scale_1_5")!;
+    const scale = questionOfType("scale_1_5");
     expect(
       validateCanonicalQuizQuestions([{ ...scale, scaleOptions: scale.scaleOptions.slice(1) }]),
     ).toContain("invalid_scale");

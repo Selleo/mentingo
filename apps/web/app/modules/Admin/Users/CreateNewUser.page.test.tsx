@@ -1,4 +1,4 @@
-import { SUPPORTED_LANGUAGES, SYSTEM_ROLE_SLUGS } from "@repo/shared";
+import { SUPPORTED_LANGUAGES, SYSTEM_ROLE_SLUGS, requireDefined } from "@repo/shared";
 import { screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -50,7 +50,10 @@ it("returns to the users list after successfully creating a user", async () => {
   await user.type(screen.getByTestId(CREATE_USER_PAGE_HANDLES.LAST_NAME_INPUT), "User");
   await user.type(screen.getByTestId(CREATE_USER_PAGE_HANDLES.EMAIL_INPUT), "created@example.com");
   await user.click(
-    screen.getByTestId(CREATE_USER_PAGE_HANDLES.ROLE_SELECT).querySelector("input")!,
+    requireDefined(
+      screen.getByTestId(CREATE_USER_PAGE_HANDLES.ROLE_SELECT).querySelector("input"),
+      "Role select has no input",
+    ),
   );
   await user.click(
     await screen.findByTestId(CREATE_USER_PAGE_HANDLES.roleOption(SYSTEM_ROLE_SLUGS.STUDENT)),

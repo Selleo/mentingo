@@ -1,6 +1,7 @@
 import path from "node:path";
 
 import { CreateBucketCommand, HeadBucketCommand, S3Client } from "@aws-sdk/client-s3";
+import { requireDefined } from "@repo/shared";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
@@ -9,7 +10,10 @@ import { configureMcpHttpEnvironment } from "./mcp-http-environment";
 
 export default async function mcpHttpGlobalSetup(): Promise<void> {
   configureMcpHttpEnvironment();
-  const client = postgres(process.env.DATABASE_TEST_URL!, { max: 1, connect_timeout: 3 });
+  const client = postgres(
+    requireDefined(process.env.DATABASE_TEST_URL, "DATABASE_TEST_URL is missing"),
+    { max: 1, connect_timeout: 3 },
+  );
   try {
     await migrate(drizzle(client), {
       migrationsFolder: path.join(__dirname, "../src/storage/migrations"),
@@ -22,8 +26,11 @@ export default async function mcpHttpGlobalSetup(): Promise<void> {
     region: process.env.S3_REGION,
     forcePathStyle: true,
     credentials: {
-      accessKeyId: process.env.S3_ACCESS_KEY_ID!,
-      secretAccessKey: process.env.S3_SECRET_ACCESS_KEY!,
+      accessKeyId: requireDefined(process.env.S3_ACCESS_KEY_ID, "S3_ACCESS_KEY_ID is missing"),
+      secretAccessKey: requireDefined(
+        process.env.S3_SECRET_ACCESS_KEY,
+        "S3_SECRET_ACCESS_KEY is missing",
+      ),
     },
   });
   try {

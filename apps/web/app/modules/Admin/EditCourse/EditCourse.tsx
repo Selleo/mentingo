@@ -195,11 +195,8 @@ const EditCourse = () => {
     return { isExportedCourse, isMasterCourse };
   }, [course]);
 
-  const selectedTab = isEditCourseTab(rawSelectedTab)
-    ? rawSelectedTab
-    : isExportedCourse
-      ? EDIT_COURSE_TABS.STATUS
-      : EDIT_COURSE_TABS.CURRICULUM;
+  const defaultTab = isExportedCourse ? EDIT_COURSE_TABS.STATUS : EDIT_COURSE_TABS.CURRICULUM;
+  const selectedTab = isEditCourseTab(rawSelectedTab) ? rawSelectedTab : defaultTab;
 
   const { activeTab } = useMemo(() => {
     const canShowPricingTab = Boolean(isStripeConfigured?.enabled);
@@ -455,12 +452,13 @@ const EditCourse = () => {
         )}
         {canEditCurriculum && (
           <TabsContent value={EDIT_COURSE_TABS.CURRICULUM} className="h-full">
-            {isDuplicationLocked ? null : isExportedCourse ? (
+            {!isDuplicationLocked && isExportedCourse && (
               <SharedCourseReadonlyNotice
                 title={sharedCourseNotice.title}
                 description={sharedCourseNotice.description}
               />
-            ) : (
+            )}
+            {!isDuplicationLocked && !isExportedCourse && (
               <LeaveModalProvider>
                 <CourseLessons
                   showCourseGenerationButton={showCourseGenerationButton}

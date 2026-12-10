@@ -1,6 +1,7 @@
 import {
   ALLOWED_QA_SETTINGS,
   PERMISSIONS,
+  requireDefined,
   SUPPORTED_LANGUAGES,
   SYSTEM_ROLE_SLUGS,
 } from "@repo/shared";
@@ -109,7 +110,7 @@ describe("Activity Logs E2E", () => {
     const globalSettings = await db.query.settings.findFirst({
       where: (s, { isNull }) => isNull(s.userId),
     });
-    globalSettingsId = globalSettings!.id;
+    globalSettingsId = requireDefined(globalSettings, "Missing global settings").id;
 
     const adminUser = await userFactory.withAdminRole().create();
 

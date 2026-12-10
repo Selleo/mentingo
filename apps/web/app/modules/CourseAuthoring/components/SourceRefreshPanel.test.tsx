@@ -1,3 +1,4 @@
+import { requireDefined } from "@repo/shared";
 import { screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -139,7 +140,7 @@ describe("SourceRefreshPanel", () => {
       ...refresh,
       coverageImpacts: [
         {
-          ...refresh.coverageImpacts![0],
+          ...requireDefined(refresh.coverageImpacts, "Refresh fixture has no coverage impacts")[0],
           unmappedSectionIds: ["old-required"],
           updateEligible: false,
         },

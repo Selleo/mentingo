@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 
+import { requireDefined } from "@repo/shared";
 import { eq } from "drizzle-orm";
 
 import { hashToken } from "src/auth/utils/hash-auth-token";
@@ -39,7 +40,10 @@ describe("Automation account-action delivery (e2e)", () => {
     const catalog = (await t.requestAutomationApi("get", "/workflow-templates").expect(200)).body
       .data as AutomationWorkflowTemplateResponse[];
     await t.createEnabledAutomation(
-      catalog.find(({ key }) => key === "password_recovery")!.definition,
+      requireDefined(
+        catalog.find(({ key }) => key === "password_recovery"),
+        "Missing password_recovery workflow template",
+      ).definition,
     );
     const intent = await t.runAsTenant(t.defaultTenantId, () =>
       t.app.get(NotificationAccountActionService).createNotificationAccountActionIntent({
@@ -74,11 +78,14 @@ describe("Automation account-action delivery (e2e)", () => {
     expect(await tokens()).toEqual([]);
     expect((await intents())[0].encryptedToken).toBeNull();
     await t.deliverAutomationEmail(delivery.id);
-    const email = t.adapter.getLastEmail()!;
-    expect(email.html).toContain("https://academy.example");
-    const match = email.html!.match(/resetToken=([^"&<\s]+)/);
-    expect(match).not.toBeNull();
-    const token = decodeURIComponent(match![1]);
+    const email = requireDefined(t.adapter.getLastEmail(), "No email was sent");
+    const html = requireDefined(email.html, "Email has no HTML body");
+    expect(html).toContain("https://academy.example");
+    const match = requireDefined(
+      html.match(/resetToken=([^"&<\s]+)/),
+      "Email has no reset token link",
+    );
+    const token = decodeURIComponent(match[1]);
     expect((await tokens())[0].tokenHash).toBe(hashToken(token));
     expect(JSON.stringify(await intents())).not.toContain(token);
     expect(JSON.stringify(await t.getAutomationRun(run.id))).not.toContain(token);

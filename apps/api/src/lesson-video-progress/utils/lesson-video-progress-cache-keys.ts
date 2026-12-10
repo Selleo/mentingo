@@ -12,5 +12,9 @@ export const getLessonVideoWatchSessionKey = ({
   studentId: UUIDType;
   lessonId: UUIDType;
   resourceEntityId: UUIDType;
-}) =>
-  `${LESSON_VIDEO_WATCH_SESSION_KEY_PREFIX}:${studentId}:${lessonId}:${resourceEntityId}${courseLearningContext.getStore()?.learningStateId ? `:${courseLearningContext.getStore()!.learningStateId}` : ""}`;
+}) => {
+  const learningStateId = courseLearningContext.getStore()?.learningStateId;
+  const learningStateSuffix = learningStateId ? `:${learningStateId}` : "";
+
+  return `${LESSON_VIDEO_WATCH_SESSION_KEY_PREFIX}:${studentId}:${lessonId}:${resourceEntityId}${learningStateSuffix}`;
+};

@@ -115,7 +115,7 @@ describe("EmailTemplateEditor", () => {
         }),
       ),
     );
-    expect(api.save.mock.calls[0]![1]).not.toHaveProperty("event");
+    expect(api.save.mock.calls[0][1]).not.toHaveProperty("event");
   });
 
   it("keeps a block selected while editing its content", async () => {

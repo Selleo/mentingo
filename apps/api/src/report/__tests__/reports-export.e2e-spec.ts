@@ -1,6 +1,6 @@
 import { Readable } from "node:stream";
 
-import { COURSE_ENROLLMENT, SYSTEM_ROLE_SLUGS } from "@repo/shared";
+import { COURSE_ENROLLMENT, SYSTEM_ROLE_SLUGS, requireDefined } from "@repo/shared";
 import { and, eq } from "drizzle-orm";
 import readXlsxFile from "read-excel-file/node";
 import request from "supertest";
@@ -372,7 +372,9 @@ describe("Report exports (e2e)", () => {
     // Simulate a delayed-queue enqueue failure: the periodic tenant sweep must
     // still remove expired object storage artifacts.
     await app.get(ReportsExportsCron).cleanupExpiredArtifacts();
-    expect(artifacts.has(record.artifactKey!)).toBe(false);
+    expect(artifacts.has(requireDefined(record.artifactKey, "Artifact key is missing"))).toBe(
+      false,
+    );
 
     await request(app.getHttpServer())
       .get(`/api/report/exports/${created.body.data.id}/download`)

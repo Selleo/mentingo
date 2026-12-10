@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 
+import { requireDefined } from "@repo/shared";
+
 import { McpOAuthService } from "./mcp-oauth.service";
 import { MCP_REQUESTABLE_SCOPES } from "./mcp-tool-scope";
 
@@ -287,11 +289,11 @@ async function approvedCode(
 ): Promise<string> {
   const pageRes = buildRes();
   await service.authorizationPage(authorizationRequest(scope), pageRes);
-  const nonce = new URL(responseRedirect(pageRes), "https://tenant.example.com").searchParams.get(
-    "consent",
+  const nonce = requireDefined(
+    new URL(responseRedirect(pageRes), "https://tenant.example.com").searchParams.get("consent"),
+    "Consent nonce is missing",
   );
-  expect(nonce).toBeTruthy();
-  const consent = await service.consentDetails(authorizationRequest(scope), nonce!);
+  const consent = await service.consentDetails(authorizationRequest(scope), nonce);
   expect(consent.scopes).toEqual(expectedScope.split(" "));
   const approvalRes = buildRes();
   await service.authorize(
@@ -304,7 +306,7 @@ async function approvedCode(
   const callback = new URL(responseRedirect(approvalRes));
   expect(callback.searchParams.get("state")).toBe("client-state");
   expect(callback.searchParams.get("error")).toBeNull();
-  return callback.searchParams.get("code")!;
+  return requireDefined(callback.searchParams.get("code"), "Authorization code is missing");
 }
 
 describe("McpOAuthService explicit scopes", () => {
@@ -347,9 +349,10 @@ describe("McpOAuthService explicit scopes", () => {
       .join(" ");
     const res = buildRes();
     await service.authorizationPage(authorizationRequest(explicitScope), res);
-    const nonce = new URL(responseRedirect(res), "https://tenant.example.com").searchParams.get(
-      "consent",
-    )!;
+    const nonce = requireDefined(
+      new URL(responseRedirect(res), "https://tenant.example.com").searchParams.get("consent"),
+      "Consent nonce is missing",
+    );
     expect((await service.consentDetails(authorizationRequest(), nonce)).scopes).toEqual([
       "student:read",
     ]);
@@ -401,7 +404,9 @@ describe("McpOAuthService explicit scopes", () => {
         }),
       );
       const refreshKey = `mcp:oauth:refresh:${digest(exchange.refresh_token)}`;
-      expect(JSON.parse(redis.store.get(refreshKey)!).scope).toEqual(expectedScope.split(" "));
+      expect(
+        JSON.parse(requireDefined(redis.store.get(refreshKey), "Stored value is missing")).scope,
+      ).toEqual(expectedScope.split(" "));
 
       const escalationRes = buildRes();
       await service.token(
@@ -434,7 +439,12 @@ describe("McpOAuthService explicit scopes", () => {
         }),
       );
       expect(
-        JSON.parse(redis.store.get(`mcp:oauth:refresh:${digest(refreshed.refresh_token)}`)!).scope,
+        JSON.parse(
+          requireDefined(
+            redis.store.get(`mcp:oauth:refresh:${digest(refreshed.refresh_token)}`),
+            "Stored value is missing",
+          ),
+        ).scope,
       ).toEqual(expectedScope.split(" "));
     },
   );
@@ -481,11 +491,11 @@ describe("McpOAuthService explicit scopes", () => {
     for (let attempt = 0; attempt < 2; attempt++) {
       const res = buildRes();
       await service.authorizationPage(authorizationRequest(), res);
-      const nonce = new URL(responseRedirect(res), "https://tenant.example.com").searchParams.get(
-        "consent",
+      const nonce = requireDefined(
+        new URL(responseRedirect(res), "https://tenant.example.com").searchParams.get("consent"),
+        "Consent nonce is missing",
       );
-      expect(nonce).toBeTruthy();
-      expect((await service.consentDetails(authorizationRequest(), nonce!)).scopes).toEqual([
+      expect((await service.consentDetails(authorizationRequest(), nonce)).scopes).toEqual([
         "account:access",
       ]);
     }
@@ -540,7 +550,7 @@ describe("McpOAuthService stored grant validation", () => {
       );
       const code = await approvedCode(service, "search:read");
       const key = `mcp:oauth:code:${digest(code)}`;
-      const stored = JSON.parse(redis.store.get(key)!);
+      const stored = JSON.parse(requireDefined(redis.store.get(key), "Stored value is missing"));
       redis.store.set(key, JSON.stringify({ ...stored, scope }));
       const res = buildRes();
       await service.token(
@@ -609,7 +619,10 @@ describe("McpOAuthService stored grant validation", () => {
     const key = `mcp:oauth:refresh:${digest(refreshToken)}`;
     redis.store.set(
       key,
-      JSON.stringify({ ...JSON.parse(redis.store.get(key)!), scope: ["admin"] }),
+      JSON.stringify({
+        ...JSON.parse(requireDefined(redis.store.get(key), "Stored value is missing")),
+        scope: ["admin"],
+      }),
     );
     const res = buildRes();
     await service.token(
@@ -650,7 +663,12 @@ describe("McpOAuthService existing grants", () => {
         JSON.stringify({
           refreshToken,
           refreshTokenExpiresAt: new Date(Date.now() + 60000).toISOString(),
-          client: JSON.parse(redis.store.get("mcp:oauth:client:scoped-client")!),
+          client: JSON.parse(
+            requireDefined(
+              redis.store.get("mcp:oauth:client:scoped-client"),
+              "Stored value is missing",
+            ),
+          ),
           user: { userId, tenantId: tenantA, resource: resourceUrl },
           scope: [legacyScope],
         }),

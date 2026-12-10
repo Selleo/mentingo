@@ -121,11 +121,11 @@ export const SingleSelect = ({
       />
       <Icon
         name={
-          isQuizFeedbackRedacted && isStudentAnswer
+          (isQuizFeedbackRedacted && isStudentAnswer) ||
+          isCorrectAnswer ||
+          isCorrectAnswerNotSelected
             ? "InputRoundedMarkerSuccess"
-            : isCorrectAnswer || isCorrectAnswerNotSelected
-              ? "InputRoundedMarkerSuccess"
-              : "InputRoundedMarkerError"
+            : "InputRoundedMarkerError"
         }
         className={cn("!ml-0", {
           grayscale: isQuizFeedbackRedacted && isQuizSubmitted,

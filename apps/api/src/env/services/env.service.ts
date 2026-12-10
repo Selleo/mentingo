@@ -8,7 +8,7 @@ import {
 import { createPhishingClient } from "@mentingo/phishing-simulation-sdk";
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { DIRECTORY_SYNC_ERROR_KEYS, LOGIN_METHOD_ERROR_KEYS } from "@repo/shared";
+import { DIRECTORY_SYNC_ERROR_KEYS, LOGIN_METHOD_ERROR_KEYS, requireDefined } from "@repo/shared";
 import { Value } from "@sinclair/typebox/value";
 
 import { parseGoogleServiceAccountKey } from "src/directory-sync/utils/parse-google-service-account-key";
@@ -39,7 +39,10 @@ export class EnvService {
     private readonly configService: ConfigService,
     private readonly outboxPublisher?: OutboxPublisher,
   ) {
-    this.KEY_ENCRYPTION_KEY = Buffer.from(process.env.MASTER_KEY!, "base64");
+    this.KEY_ENCRYPTION_KEY = Buffer.from(
+      requireDefined(process.env.MASTER_KEY, "MASTER_KEY is required for env encryption"),
+      "base64",
+    );
   }
 
   async bulkUpsertEnv(data: BulkUpsertEnvBody, actor?: CurrentUserType) {

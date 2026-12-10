@@ -1076,6 +1076,19 @@ export const ProposalReview = ({
               const required = asset.required || podcast;
               const omittable = canOmitAsset(asset);
               const omitted = isAssetOmitted(asset);
+              const assetStatus = match({ ready, omitted })
+                .with({ ready: true }, () => ({
+                  variant: "success" as const,
+                  labelKey: "courseAuthoring.review.ready",
+                }))
+                .with({ omitted: true }, () => ({
+                  variant: "notStarted" as const,
+                  labelKey: "courseAuthoring.review.omitted",
+                }))
+                .otherwise(() => ({
+                  variant: "inProgress" as const,
+                  labelKey: "courseAuthoring.review.waiting",
+                }));
               let assetNotReadyKey = "courseAuthoring.review.optionalAssetOmitHint";
               if (required) assetNotReadyKey = "courseAuthoring.review.requiredAssetNotReady";
               if (podcast) assetNotReadyKey = "courseAuthoring.review.podcastNotReady";
@@ -1098,15 +1111,8 @@ export const ProposalReview = ({
                             ? t("courseAuthoring.activityRail.required")
                             : t("courseAuthoring.activityRail.optional")}
                         </Badge>
-                        <Badge
-                          variant={ready ? "success" : omitted ? "notStarted" : "inProgress"}
-                          className="text-[10px]"
-                        >
-                          {ready
-                            ? t("courseAuthoring.review.ready")
-                            : omitted
-                              ? t("courseAuthoring.review.omitted")
-                              : t("courseAuthoring.review.waiting")}
+                        <Badge variant={assetStatus.variant} className="text-[10px]">
+                          {t(assetStatus.labelKey)}
                         </Badge>
                       </div>
                       <p className="mt-1 text-xs text-neutral-600">

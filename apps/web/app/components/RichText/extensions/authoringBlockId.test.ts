@@ -1,3 +1,4 @@
+import { requireDefined } from "@repo/shared";
 import { Editor } from "@tiptap/core";
 import { Fragment, Slice } from "@tiptap/pm/model";
 
@@ -62,9 +63,8 @@ describe("AuthoringBlockId", () => {
     });
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    const sourceBlock = editor.getJSON().content?.[0];
-    expect(sourceBlock).toBeDefined();
-    editor.commands.insertContentAt(editor.state.doc.content.size, sourceBlock!);
+    const sourceBlock = requireDefined(editor.getJSON().content?.[0], "Editor has no source block");
+    editor.commands.insertContentAt(editor.state.doc.content.size, sourceBlock);
 
     let ids = getBlockIds(editor.getHTML());
     expect(ids).toHaveLength(2);
@@ -92,22 +92,20 @@ describe("AuthoringBlockId", () => {
       editor.schema.text("Pasted"),
     );
     const copiedSlice = new Slice(Fragment.from(copiedNode), 0, 0);
-    const transformPasted = editor.state.plugins.find((plugin) =>
-      Boolean(plugin.props.transformPasted),
+    const pastePlugin = requireDefined(
+      editor.state.plugins.find((plugin) => Boolean(plugin.props.transformPasted)),
+      "No plugin transforms pasted content",
     );
-
-    expect(transformPasted).toBeDefined();
-    const transformed = transformPasted!.props.transformPasted!.call(
-      transformPasted!,
-      copiedSlice,
-      editor.view,
-      false,
+    const transformPasted = requireDefined(
+      pastePlugin.props.transformPasted,
+      "Plugin has no transformPasted handler",
     );
+    const transformed = transformPasted.call(pastePlugin, copiedSlice, editor.view, false);
     expect(transformed.content.firstChild?.attrs.authoringBlockId).toBeNull();
 
     editor.commands.insertContentAt(
       editor.state.doc.content.size,
-      transformed.content.firstChild!.toJSON(),
+      requireDefined(transformed.content.firstChild, "Pasted slice is empty").toJSON(),
     );
     const ids = getBlockIds(editor.getHTML());
     expect(ids).toHaveLength(2);

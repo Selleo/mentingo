@@ -1,7 +1,7 @@
 import {
-  EMAIL_TEMPLATE_DEFINITIONS,
   EMAIL_TEMPLATE_EVENTS,
   EMAIL_TEMPLATE_STATUSES,
+  getEmailTemplateDefinition,
 } from "@repo/email-templates";
 import { SUPPORTED_LANGUAGES } from "@repo/shared";
 
@@ -44,7 +44,7 @@ describe("Email template HTTP lifecycle and translations (e2e)", () => {
           .expect(200),
       ),
     );
-    const stored = await t.get(template.id!);
+    const stored = await t.get(template.id);
     expect(stored.name).toEqual({ ...template.name, en: "Name en", pl: "Name pl" });
     expect(stored.subject).toEqual({ ...template.subject, en: "Subject en", pl: "Subject pl" });
     expect(stored.content).toEqual({
@@ -56,7 +56,7 @@ describe("Email template HTTP lifecycle and translations (e2e)", () => {
       .http("patch", `/${template.id}`)
       .send({ subject: { en: "" } })
       .expect(200);
-    const cleared = await t.get(template.id!);
+    const cleared = await t.get(template.id);
     expect(cleared.subject).toEqual({ ...stored.subject, en: "" });
     expect(cleared.content).toEqual(stored.content);
     expect(cleared.completeLocales).not.toContain(SUPPORTED_LANGUAGES.EN);
@@ -74,7 +74,7 @@ describe("Email template HTTP lifecycle and translations (e2e)", () => {
     expect(response.body.data.subject).not.toHaveProperty("pl");
     expect(response.body.data.content).not.toHaveProperty("pl");
     expect(response.body.data.availableLocales).not.toContain(SUPPORTED_LANGUAGES.PL);
-    expect((await t.get(template.id!)).content).not.toHaveProperty("pl");
+    expect((await t.get(template.id)).content).not.toHaveProperty("pl");
     expect(
       publishSpy.mock.calls.some(
         ([event]) =>
@@ -97,7 +97,7 @@ describe("Email template HTTP lifecycle and translations (e2e)", () => {
       .send({ name: { en: "Changed name" } })
       .expect(500);
 
-    expect(await t.get(template.id!)).toEqual(template);
+    expect(await t.get(template.id)).toEqual(template);
   });
 
   it.each(["name", "subject", "content"] as const)(
@@ -108,7 +108,7 @@ describe("Email template HTTP lifecycle and translations (e2e)", () => {
       const publication = await t.runAsTenant(t.defaultTenantId, () =>
         t.app
           .get(EmailTemplateRenderingService)
-          .getPublishedEmailTemplate({ type: "custom", id: template.id! }),
+          .getPublishedEmailTemplate({ type: "custom", id: template.id }),
       );
       const value = field === "content" ? { type: "doc", version: 1, content: [] } : "";
       const response = await t
@@ -120,7 +120,7 @@ describe("Email template HTTP lifecycle and translations (e2e)", () => {
         await t.runAsTenant(t.defaultTenantId, () =>
           t.app
             .get(EmailTemplateRenderingService)
-            .getPublishedEmailTemplate({ type: "custom", id: template.id! }),
+            .getPublishedEmailTemplate({ type: "custom", id: template.id }),
         ),
       ).toEqual(publication);
       await t.http("post", `/${template.id}/publish`).expect(400);
@@ -146,7 +146,7 @@ describe("Email template HTTP lifecycle and translations (e2e)", () => {
       const template = await t.create();
       if (status === "published") await t.http("post", `/${template.id}/publish`).expect(201);
       if (status === "archived") await t.http("post", `/${template.id}/archive`).expect(201);
-      const original = await t.get(template.id!);
+      const original = await t.get(template.id);
       const duplicate = (await t.http("post", `/${template.id}/duplicate`).expect(201)).body.data;
       expect(duplicate.id).not.toBe(template.id);
       expect(duplicate).toMatchObject({
@@ -163,7 +163,7 @@ describe("Email template HTTP lifecycle and translations (e2e)", () => {
         .http("patch", `/${duplicate.id}`)
         .send({ name: { en: "Duplicate" } })
         .expect(200);
-      expect(await t.get(template.id!)).toEqual(original);
+      expect(await t.get(template.id)).toEqual(original);
     },
   );
 
@@ -194,7 +194,7 @@ describe("Email template HTTP lifecycle and translations (e2e)", () => {
         .send({ baseLanguage: SUPPORTED_LANGUAGES.PL })
         .expect(400);
       expect(response.body.message).toBe("emailTemplates.errors.incompleteBaseLanguage");
-      expect(await t.get(template.id!)).toEqual(template);
+      expect(await t.get(template.id)).toEqual(template);
     },
   );
 
@@ -205,15 +205,11 @@ describe("Email template HTTP lifecycle and translations (e2e)", () => {
   ])("rejects malformed base-language payload %#", async (body) => {
     const template = await t.create();
     await t.http("patch", `/${template.id}/base-language`).send(body).expect(400);
-    expect(await t.get(template.id!)).toEqual(template);
+    expect(await t.get(template.id)).toEqual(template);
   });
 
   it("publishes generic content without deriving restrictions from placeholder names", async () => {
-    const body = draftBody(
-      EMAIL_TEMPLATE_DEFINITIONS.find(
-        ({ event }) => event === EMAIL_TEMPLATE_EVENTS.PASSWORD_RECOVERY,
-      )!,
-    );
+    const body = draftBody(getEmailTemplateDefinition(EMAIL_TEMPLATE_EVENTS.PASSWORD_RECOVERY));
     body.content = { en: textDocument("Generic content") };
     const template = await t.create(body);
     await t.http("post", `/${template.id}/publish`).expect(201);
@@ -223,11 +219,11 @@ describe("Email template HTTP lifecycle and translations (e2e)", () => {
   it("rejects incomplete publication without archiving the active override", async () => {
     const active = await t.create();
     await t.http("post", `/${active.id}/publish`).expect(201);
-    const before = await t.get(active.id!);
+    const before = await t.get(active.id);
     const invalid = await t.create({ ...draftBody(), name: {} });
     await t.http("post", `/${invalid.id}/publish`).expect(400);
-    expect(await t.get(active.id!)).toEqual(before);
-    expect(await t.get(invalid.id!)).toEqual(invalid);
+    expect(await t.get(active.id)).toEqual(before);
+    expect(await t.get(invalid.id)).toEqual(invalid);
   });
 
   it("publishes multiple resources independently and isolates other tenants", async () => {
@@ -238,25 +234,21 @@ describe("Email template HTTP lifecycle and translations (e2e)", () => {
     ).body.data;
     await t.http("post", `/${other.id}/publish`, t.otherCookie, t.otherTenant.host).expect(201);
     const different = await t.create(
-      draftBody(
-        EMAIL_TEMPLATE_DEFINITIONS.find(
-          ({ event }) => event === EMAIL_TEMPLATE_EVENTS.PASSWORD_RECOVERY,
-        )!,
-      ),
+      draftBody(getEmailTemplateDefinition(EMAIL_TEMPLATE_EVENTS.PASSWORD_RECOVERY)),
     );
     await t.http("post", `/${different.id}/publish`).expect(201);
-    const differentBefore = await t.get(different.id!);
+    const differentBefore = await t.get(different.id);
     await Promise.all(
       [first, second].map(({ id }) => t.http("post", `/${id}/publish`).expect(201)),
     );
-    const records = await Promise.all([t.get(first.id!), t.get(second.id!)]);
+    const records = await Promise.all([t.get(first.id), t.get(second.id)]);
     expect(records.filter(({ status }) => status === "published")).toHaveLength(2);
     expect(records.filter(({ status }) => status === "archived")).toHaveLength(0);
     expect(records.find(({ status }) => status === "published")).toMatchObject({
       publishedAt: expect.any(String),
       archivedAt: null,
     });
-    expect(await t.get(different.id!)).toEqual(differentBefore);
+    expect(await t.get(different.id)).toEqual(differentBefore);
     expect(
       (await t.http("get", `/${other.id}`, t.otherCookie, t.otherTenant.host).expect(200)).body.data
         .status,
@@ -274,7 +266,7 @@ describe("Email template HTTP lifecycle and translations (e2e)", () => {
       const response = await t.http("post", `/${template.id}/restore`).expect(400);
 
       expect(response.body.message).toBe("emailTemplates.errors.restoreRequiresArchived");
-      expect((await t.get(template.id!)).status).toBe(status);
+      expect((await t.get(template.id)).status).toBe(status);
     },
   );
 

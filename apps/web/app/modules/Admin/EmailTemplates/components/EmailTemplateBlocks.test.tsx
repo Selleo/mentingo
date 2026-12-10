@@ -1,3 +1,4 @@
+import { requireDefined } from "@repo/shared";
 import { fireEvent, screen, within, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -49,7 +50,12 @@ describe("EmailTemplateBlocks", () => {
       { type: "divider" },
       { type: "divider", attrs: { height: 8 } },
     ]);
-    rerender(<EmailTemplateBlocks {...props} blocks={onChange.mock.lastCall![0]} />);
+    rerender(
+      <EmailTemplateBlocks
+        {...props}
+        blocks={requireDefined(onChange.mock.lastCall, "onChange was not called")[0]}
+      />,
+    );
     expect(screen.getByRole("region", { name: "Divider 2" }).querySelector("hr")).toHaveStyle({
       borderTopWidth: "8px",
     });
@@ -72,7 +78,12 @@ describe("EmailTemplateBlocks", () => {
     await user.click(within(outline).getByRole("button", { name: "2. Spacer" }));
     await user.click(within(outline).getByRole("button", { name: "Remove block: 1. Divider" }));
     expect(onChange).toHaveBeenLastCalledWith([{ type: "spacer", attrs: { height: 24 } }]);
-    rerender(<EmailTemplateBlocks {...props} blocks={onChange.mock.lastCall![0]} />);
+    rerender(
+      <EmailTemplateBlocks
+        {...props}
+        blocks={requireDefined(onChange.mock.lastCall, "onChange was not called")[0]}
+      />,
+    );
     expect(within(outline).getByRole("button", { name: "1. Spacer" })).toHaveAttribute(
       "aria-current",
       "true",

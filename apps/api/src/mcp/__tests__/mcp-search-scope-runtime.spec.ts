@@ -8,6 +8,7 @@ import {
   PERMISSIONS,
   SYSTEM_ROLE_PERMISSIONS,
   SYSTEM_ROLE_SLUGS,
+  requireDefined,
 } from "@repo/shared";
 import express from "express";
 import request from "supertest";
@@ -91,9 +92,10 @@ describe("MCP search scope runtime enforcement", () => {
         .expect(200);
       if (response.body?.jsonrpc) return response.body;
       return JSON.parse(
-        response.text
-          .split(/\r?\n/)
-          .find((line: string) => line.startsWith("data:"))!
+        requireDefined(
+          response.text.split(/\r?\n/).find((line: string) => line.startsWith("data:")),
+          "Event stream data line is missing",
+        )
           .slice(5)
           .trim(),
       );

@@ -1,6 +1,6 @@
 import { useLocation } from "@remix-run/react";
 import { createRemixStub } from "@remix-run/testing";
-import { LOGIN_METHODS } from "@repo/shared";
+import { LOGIN_METHODS, requireDefined } from "@repo/shared";
 import { screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { vi, it, expect, beforeEach } from "vitest";
@@ -117,7 +117,12 @@ it("offers the configuration shortcut only for providers with missing credential
 it("explains on the blocked switch that the env variables are required", async () => {
   await renderLoginMethods();
 
-  await userEvent.hover(screen.getByRole("switch", { name: /Microsoft/ }).parentElement!);
+  await userEvent.hover(
+    requireDefined(
+      screen.getByRole("switch", { name: /Microsoft/ }).parentElement,
+      "Microsoft switch has no wrapper",
+    ),
+  );
 
   expect(
     await screen.findAllByText(

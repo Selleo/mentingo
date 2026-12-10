@@ -1,4 +1,9 @@
-import { PERMISSIONS, MAX_FILE_SIZE_BYTES, MAX_SETTINGS_IMAGE_FILE_SIZE_BYTES } from "@repo/shared";
+import {
+  PERMISSIONS,
+  MAX_FILE_SIZE_BYTES,
+  MAX_SETTINGS_IMAGE_FILE_SIZE_BYTES,
+  requireDefined,
+} from "@repo/shared";
 import { Value } from "@sinclair/typebox/value";
 
 import { REQUIRED_PERMISSIONS_KEY } from "src/common/decorators/require-permission.decorator";
@@ -14,6 +19,9 @@ import type { McpToolRunner } from "./mcp-tool-runner.types";
 import type { McpUploadGrantService } from "./mcp-upload-grant.service";
 import type { McpServer } from "@modelcontextprotocol/server";
 import type { SettingsService } from "src/settings/settings.service";
+
+const registeredTool = <Handler>(tools: Map<string, Handler>, name: string) =>
+  requireDefined(tools.get(name), `Tool ${name} is not registered`);
 
 const id = "11111111-1111-4111-8111-111111111111";
 const actor = {
@@ -67,7 +75,7 @@ describe("MCP platform customization", () => {
     const { handlers } = setup();
     expect([...handlers.keys()].sort()).toEqual([...MCP_CUSTOMIZATION_TOOL_NAMES].sort());
     expect(
-      (await handlers.get("get_platform_customization")!()).structuredContent.settings,
+      (await registeredTool(handlers, "get_platform_customization")()).structuredContent.settings,
     ).toEqual({ calendarEnabled: true });
     expect(handlers.has("update_platform_image")).toBe(false);
     expect(handlers.has("upload_platform_login_document")).toBe(false);
@@ -145,9 +153,9 @@ describe("MCP platform customization", () => {
   it("passes actor and exact target/file metadata to native grant issuance", async () => {
     const { handlers, uploads, grant } = setup();
     const image = { kind: "loginBackground", filename: "bg.png", mimeType: "image/png", size: 512 };
-    expect((await handlers.get("request_platform_image_upload")!(image)).structuredContent).toEqual(
-      grant,
-    );
+    expect(
+      (await registeredTool(handlers, "request_platform_image_upload")(image)).structuredContent,
+    ).toEqual(grant);
     expect(uploads.issuePlatformAssetGrant).toHaveBeenCalledWith(actor, {
       asset: "loginBackground",
       filename: "bg.png",
@@ -160,7 +168,7 @@ describe("MCP platform customization", () => {
       mimeType: "application/pdf",
       size: 10 * MAX_SETTINGS_IMAGE_FILE_SIZE_BYTES,
     };
-    await handlers.get("request_platform_login_document_upload")!(doc);
+    await registeredTool(handlers, "request_platform_login_document_upload")(doc);
     expect(uploads.issuePlatformAssetGrant).toHaveBeenLastCalledWith(actor, {
       asset: "loginDocument",
       ...doc,
@@ -172,22 +180,25 @@ describe("MCP platform customization", () => {
     expect(Value.Check(Schemas.customizationFlagInputSchema, { setting: "calendarEnabled" })).toBe(
       false,
     );
-    await handlers.get("toggle_platform_customization_flag")!({
+    await registeredTool(
+      handlers,
+      "toggle_platform_customization_flag",
+    )({
       setting: "calendarEnabled",
       idempotencyKey: "calendar-op",
     });
     expect(service.updateGlobalCalendarEnabled).toHaveBeenCalledWith(actor);
-    await handlers.get("remove_platform_image")!({ kind: "platformLogo" });
+    await registeredTool(handlers, "remove_platform_image")({ kind: "platformLogo" });
     expect(service.uploadPlatformLogo).toHaveBeenCalledWith(null, actor);
   });
 
   it("requires exact current name before deleting a login document", async () => {
     const { handlers, service } = setup();
     await expect(
-      handlers.get("delete_platform_login_document")!({ id, confirmName: "Wrong" }),
+      registeredTool(handlers, "delete_platform_login_document")({ id, confirmName: "Wrong" }),
     ).rejects.toThrow("Document name confirmation does not match");
     expect(service.deleteLoginPageFile).not.toHaveBeenCalled();
-    await handlers.get("delete_platform_login_document")!({ id, confirmName: "Policy" });
+    await registeredTool(handlers, "delete_platform_login_document")({ id, confirmName: "Policy" });
     expect(service.deleteLoginPageFile).toHaveBeenCalledWith(id);
   });
 

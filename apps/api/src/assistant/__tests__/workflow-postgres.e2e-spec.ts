@@ -4,6 +4,7 @@ import { dirname, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { promisify } from "node:util";
 
+import { requireDefined } from "@repo/shared";
 import postgres from "postgres";
 
 // Run explicitly with test/jest-workflow-postgres.json. This owns its Docker
@@ -247,7 +248,7 @@ describe("Workflow PostgreSQL migrations in the Core database", () => {
       "pgvector/pgvector:pg16",
     );
     const published = await docker("port", container, "5432/tcp");
-    port = published.stdout.trim().split(":").pop()!;
+    port = requireDefined(published.stdout.trim().split(":").pop(), "Missing published port");
     const readiness = postgres(
       `postgres://postgres:workflow_schema_test@127.0.0.1:${port}/postgres`,
       { max: 1, connect_timeout: 1 },

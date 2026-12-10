@@ -1,4 +1,4 @@
-import { ENTITY_TYPES } from "@repo/shared";
+import { ENTITY_TYPES, requireDefined } from "@repo/shared";
 
 import { buildMcpUploadFollowUp, MCP_UPLOAD_INSTRUCTIONS_SERVER } from "./mcp-upload-guidance";
 
@@ -43,7 +43,8 @@ describe("MCP file upload guidance", () => {
         needsFreshRevision: true,
         nextTool: resource === ENTITY_TYPES.ARTICLES ? "update_article" : "update_news",
       });
-      const templates = result!.htmlTemplates as Record<string, string>;
+      const templates = requireDefined(result, "Upload follow-up is missing")
+        .htmlTemplates as Record<string, string>;
       expect(templates.preview).toContain('data-node-type="image"');
       expect(templates.preview).toContain('data-resource-id="{resourceId}"');
       expect(templates.preview).toContain('data-alt="Guide &amp; &quot;photo&quot; &lt;a&gt;.png"');
@@ -65,26 +66,35 @@ describe("MCP file upload guidance", () => {
       revisionTool: "get_news",
       nextTool: "update_news",
     });
-    const templates = result!.htmlTemplates as Record<string, string>;
+    const templates = requireDefined(result, "Upload follow-up is missing").htmlTemplates as Record<
+      string,
+      string
+    >;
     expect(templates.preview).toContain('data-node-type="pdf-preview"');
     expect(templates.download).toContain('data-node-type="downloadable-file"');
   });
 
   it("supports native presentation and download-only document nodes", () => {
-    const presentation = buildMcpUploadFollowUp({
-      ...input,
-      mimeType: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-    })!;
+    const presentation = requireDefined(
+      buildMcpUploadFollowUp({
+        ...input,
+        mimeType: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      }),
+      "Presentation follow-up is missing",
+    );
     expect((presentation.htmlTemplates as Record<string, string>).preview).toContain(
       'data-node-type="presentation"',
     );
     expect((presentation.htmlTemplates as Record<string, string>).download).toContain(
       'data-node-type="downloadable-file"',
     );
-    const document = buildMcpUploadFollowUp({
-      ...input,
-      mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    })!;
+    const document = requireDefined(
+      buildMcpUploadFollowUp({
+        ...input,
+        mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      }),
+      "Document follow-up is missing",
+    );
     expect(document.displayModes).toEqual(["download"]);
   });
 
@@ -123,14 +133,14 @@ describe("MCP file upload guidance", () => {
       translations: [{ language: "en", title: "News" }],
     });
     expect(cover).toMatchObject({ purpose: "localizedCover", appliedByNativeUpload: true });
-    expect(cover!.htmlTemplates).toBeUndefined();
+    expect(requireDefined(cover, "Cover follow-up is missing").htmlTemplates).toBeUndefined();
     const video = buildMcpUploadFollowUp({ ...input, transport: "tus", mimeType: "video/mp4" });
     expect(video).toMatchObject({
       purpose: "video",
       transport: "tus",
       nextTool: "get_video_upload_status",
     });
-    expect(video!.htmlTemplates).toBeUndefined();
+    expect(requireDefined(video, "Video follow-up is missing").htmlTemplates).toBeUndefined();
   });
 
   it("does not give content upload instructions for platform, avatar or course media grants", () => {

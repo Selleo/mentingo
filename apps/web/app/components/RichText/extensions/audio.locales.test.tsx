@@ -1,3 +1,4 @@
+import { requireDefined } from "@repo/shared";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Editor } from "@tiptap/core";
 import { EditorContent } from "@tiptap/react";
@@ -29,8 +30,7 @@ describe("audio translations", () => {
   it.each(Object.entries(locales))(
     "provides native player loading and error messages in %s",
     async (path, locale) => {
-      const audio = locale.default.richText.audio;
-      expect(audio).toBeDefined();
+      const audio = requireDefined(locale.default.richText.audio, "Missing audio translations");
       for (const key of [
         "label",
         "drag",
@@ -50,7 +50,7 @@ describe("audio translations", () => {
       ]) {
         expect(audio?.[key]).toBeTruthy();
       }
-      const language = path.split("/").at(-2)!;
+      const language = requireDefined(path.split("/").at(-2), "Locale path has no language");
       const i18n = createInstance();
       await i18n.init({
         lng: language,
@@ -68,11 +68,11 @@ describe("audio translations", () => {
           <EditorContent editor={editor} />
         </I18nextProvider>,
       );
-      expect(await screen.findByRole("status")).toHaveTextContent(audio!.loading);
-      const player = container.querySelector("audio")!;
-      expect(player).toHaveAccessibleName(audio!.label);
+      expect(await screen.findByRole("status")).toHaveTextContent(audio.loading);
+      const player = requireDefined(container.querySelector("audio"), "Audio player not rendered");
+      expect(player).toHaveAccessibleName(audio.label);
       fireEvent.error(player);
-      expect(screen.getByRole("alert")).toHaveTextContent(audio!.error);
+      expect(screen.getByRole("alert")).toHaveTextContent(audio.error);
       unmount();
       act(() => editor.destroy());
     },
