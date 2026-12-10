@@ -11,6 +11,7 @@ import { COURSE_TRANSFER_MODES } from "src/course-transfer/course-transfer.const
 import { CourseTransferGraphRepository } from "src/course-transfer/repositories/course-transfer-graph.repository";
 import { CourseTransferService } from "src/course-transfer/services/course-transfer.service";
 import { getTargetScormStorage } from "src/course-transfer/utils/course-transfer-graph.utils";
+import { CourseVersionService } from "src/course-versions/course-version.service";
 import { prefixTenantStorageKey } from "src/file/utils/tenantStorageKey";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
 import { S3Service } from "src/s3/s3.service";
@@ -62,6 +63,7 @@ export class NativeArchiveImportService {
     private readonly tenantDbRunnerService: TenantDbRunnerService,
     private readonly courseTransferGraphRepository: CourseTransferGraphRepository,
     private readonly courseTransferService: CourseTransferService,
+    private readonly courseVersionService: CourseVersionService,
     private readonly nativeArchiveAssetsService: NativeArchiveAssetsService,
     private readonly nativeArchiveValidationService: NativeArchiveValidationService,
     private readonly nativeArchiveLiveTrainingService: NativeArchiveLiveTrainingService,
@@ -226,6 +228,7 @@ export class NativeArchiveImportService {
             targetCourseId,
             actor.userId,
           );
+          await this.courseVersionService.createInitialVersion(targetCourseId, actor.userId);
         }
 
         const { chapterMap } = await this.courseTransferService.syncPreparedArchiveCourse(
@@ -510,6 +513,7 @@ export class NativeArchiveImportService {
       buildNativeArchiveCourseInsert(source, actor.userId, categoryId, targetCourseId),
     );
     await this.courseTransferGraphRepository.ensureCourseSummaryStats(targetCourseId, actor.userId);
+    await this.courseVersionService.createInitialVersion(targetCourseId, actor.userId);
 
     const maps = await this.courseTransferService.copyCourseIntoExistingCourse({
       source: { tenantId: actor.tenantId, snapshot },

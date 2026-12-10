@@ -8,6 +8,7 @@ import {
   ASSESSMENT_GRADING_MODES,
   ASSESSMENT_QUESTION_TYPES,
   ASSESSMENT_TEXT_COMPARISON_MODES,
+  COURSE_VERSION_STATUSES,
   ENTITY_TYPES,
   RESOURCE_VISIBILITY,
   SYSTEM_ROLE_PERMISSIONS,
@@ -21,6 +22,7 @@ import { createCache } from "cache-manager";
 import { and, eq, sql } from "drizzle-orm/sql";
 
 import { buildJsonbField } from "src/common/helpers/sqlHelpers";
+import { INITIAL_COURSE_VERSION_NUMBER } from "src/course-versions/course-version.constants";
 import { EnvRepository } from "src/env/repositories/env.repository";
 import { EnvService } from "src/env/services/env.service";
 import { EXTENSION_TO_MIME_TYPE_MAP, RESOURCE_RELATIONSHIP_TYPES } from "src/file/file.constants";
@@ -41,6 +43,7 @@ import {
   categories,
   chapters,
   courses,
+  courseVersions,
   learningPaths,
   lessons,
   news,
@@ -347,6 +350,18 @@ export async function createNiceCourses(
       })
       .returning();
 
+    const [courseVersion] = await db
+      .insert(courseVersions)
+      .values({
+        courseId: course.id,
+        status: COURSE_VERSION_STATUSES.PUBLISHED,
+        major: INITIAL_COURSE_VERSION_NUMBER.MAJOR,
+        minor: INITIAL_COURSE_VERSION_NUMBER.MINOR,
+        publishedAt: createdAt,
+        tenantId,
+      })
+      .returning();
+
     for (const [index, chapterData] of courseData.chapters.entries()) {
       const [chapter] = await db
         .insert(chapters)
@@ -355,6 +370,7 @@ export async function createNiceCourses(
           title: buildJsonbField(courseLanguage, chapterData.title),
           authorId: creatorUserId,
           courseId: course.id,
+          courseVersionId: courseVersion.id,
           isFreemium: chapterData.isFreemium,
           createdAt: createdAt,
           updatedAt: createdAt,

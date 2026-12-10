@@ -5,6 +5,7 @@ import { Factory } from "fishery";
 import { buildJsonbField } from "src/common/helpers/sqlHelpers";
 import { chapters, users } from "src/storage/schema";
 
+import { ensurePublishedCourseVersionId } from "./course-version.factory";
 import { createCourseFactory } from "./course.factory";
 
 import type { CourseTest } from "./course.factory";
@@ -44,6 +45,8 @@ export const createChapterFactory = (db: DatabasePg) => {
     onCreate(async (chapter) => {
       const courseId = await ensureCourse(db, chapter.courseId);
       const authorId = await ensureAuthor(db, chapter.authorId);
+      const courseVersionId =
+        chapter.courseVersionId || (await ensurePublishedCourseVersionId(db, courseId));
 
       const [inserted] = await db
         .insert(chapters)
@@ -51,6 +54,7 @@ export const createChapterFactory = (db: DatabasePg) => {
           ...chapter,
           title: buildJsonbField("en", chapter.title as string),
           courseId,
+          courseVersionId,
           authorId,
         })
         .returning({
@@ -67,6 +71,8 @@ export const createChapterFactory = (db: DatabasePg) => {
       updatedAt: new Date().toISOString(),
       title: faker.commerce.productName(),
       courseId: "", // Will be auto-created if empty
+      courseVersionId: "", // Will be auto-created if empty
+      lineageId: faker.string.uuid(),
       authorId: "", // Will be auto-created if empty
       isFreemium: false,
       displayOrder: faker.number.int({ min: 1, max: 100 }),

@@ -21,6 +21,7 @@ import {
   applyCopiedCourseSettingsReferences,
   omitCopiedRowFields,
 } from "src/course-transfer/utils/course-transfer-materializer.utils";
+import { CourseVersionService } from "src/course-versions/course-version.service";
 import { CourseDurationService } from "src/courses/duration/course-duration.service";
 import { CourseProgressRecountRequestedEvent } from "src/events";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
@@ -68,6 +69,7 @@ export class CourseTransferMaterializerService {
     private readonly courseTransferAiMentorMaterializerService: CourseTransferAiMentorMaterializerService,
     private readonly courseTransferScormMaterializerService: CourseTransferScormMaterializerService,
     private readonly courseTransferResourceMaterializerService: CourseTransferResourceMaterializerService,
+    private readonly courseVersionService: CourseVersionService,
     private readonly outboxPublisher: OutboxPublisher,
   ) {}
 
@@ -539,6 +541,12 @@ export class CourseTransferMaterializerService {
     await this.courseTransferGraphRepository.ensureCourseSummaryStats(
       targetCourseId,
       params.targetAuthorId,
+    );
+
+    await this.courseVersionService.createInitialVersion(
+      targetCourseId,
+      params.targetAuthorId,
+      transaction,
     );
 
     await this.courseTransferGraphRepository.upsertMap(

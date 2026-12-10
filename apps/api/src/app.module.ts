@@ -12,6 +12,7 @@ import { AppStartupService } from "src/app-startup.service";
 import { AutomationExecutionModule } from "src/automation-execution/automation-execution.module";
 import { AutomationModule } from "src/automations/automation.module";
 import { CourseRepetitionModule } from "src/course-repetition/course-repetition.module";
+import { CourseVersionModule } from "src/course-versions/course-version.module";
 import { EnvModule } from "src/env/env.module";
 import { UploadTooLargeFilter } from "src/file/filters/upload-too-large.filter";
 import { LangfuseShutdownService } from "src/langfuse/instrumentation";
@@ -142,6 +143,7 @@ import type { RedisClient } from "src/redis";
     ConditionalModule.registerWhen(ScheduleModule.forRoot(), (env) => !env.JEST_WORKER_ID),
     CourseModule,
     CourseRepetitionModule,
+    CourseVersionModule,
     NativeArchiveModule,
     CourseChatModule,
     ForumModule,

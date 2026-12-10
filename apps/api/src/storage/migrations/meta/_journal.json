@@ -1933,6 +1933,27 @@
       "when": 1796651085933,
       "tag": "0275_assistant_capability_snapshot",
       "breakpoints": true
+    },
+    {
+      "idx": 276,
+      "version": "7",
+      "when": 1796906764487,
+      "tag": "0276_add_course_versions",
+      "breakpoints": true
+    },
+    {
+      "idx": 277,
+      "version": "7",
+      "when": 1796906782907,
+      "tag": "0277_course_versions_rls_and_backfill",
+      "breakpoints": true
+    },
+    {
+      "idx": 278,
+      "version": "7",
+      "when": 1796906799077,
+      "tag": "0278_require_course_version_ids",
+      "breakpoints": true
     }
   ]
 }

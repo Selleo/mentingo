@@ -52,6 +52,7 @@ export class AdminChapterRepository {
       .insert(chapters)
       .values({
         courseId: data.courseId,
+        courseVersionId: data.courseVersionId,
         authorId: data.authorId,
         title: buildJsonbField(data.language, data.title),
         displayOrder: data.displayOrder,

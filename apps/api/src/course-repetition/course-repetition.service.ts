@@ -9,6 +9,7 @@ import { COURSE_LEARNING_STATE_KINDS, COURSE_ENROLLMENT, COURSE_STATUSES } from 
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import { DatabasePg, type UUIDType } from "src/common";
+import { CourseVersionService } from "src/course-versions/course-version.service";
 import { DB } from "src/storage/db/db.providers";
 import {
   aiMentorLessons,
@@ -68,7 +69,10 @@ export async function activeCourseLearningStateId(
 
 @Injectable()
 export class CourseRepetitionService {
-  constructor(@Inject(DB) private readonly db: DatabasePg) {}
+  constructor(
+    @Inject(DB) private readonly db: DatabasePg,
+    private readonly courseVersionService: CourseVersionService,
+  ) {}
 
   async lock(courseId: string, studentId: string, db: DatabasePg) {
     await db.execute(
@@ -93,10 +97,15 @@ export class CourseRepetitionService {
       .select()
       .from(studentCourses)
       .where(and(eq(studentCourses.courseId, courseId), eq(studentCourses.studentId, studentId)));
+    const courseVersionId = await this.courseVersionService.getCurrentPublishedVersionId(
+      courseId,
+      db,
+    );
     await db
       .insert(courseLearningStates)
       .values({
         courseId,
+        courseVersionId,
         studentId,
         kind: COURSE_LEARNING_STATE_KINDS.CURRENT,
         completedAt: enrollment?.completedAt ?? null,
@@ -321,8 +330,13 @@ export class CourseRepetitionService {
       if (!course.settings.repetitionEnabled || !enrollment.completedAt || repetition)
         throw new BadRequestException("courseRepetition.errors.unavailable");
       await this.bindLegacyProgress(courseId, studentId, current.id, db);
+      const courseVersionId = await this.courseVersionService.getCurrentPublishedVersionId(
+        courseId,
+        db,
+      );
       await db.insert(courseLearningStates).values({
         courseId,
+        courseVersionId,
         studentId,
         kind: COURSE_LEARNING_STATE_KINDS.REPETITION,
         previousStateId: current.id,

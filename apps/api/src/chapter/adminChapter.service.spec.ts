@@ -54,6 +54,7 @@ function createService(availableLocales: string[] = ["en", "pl"]) {
   const service = new AdminChapterService(
     db as never,
     adminChapterRepository as never,
+    { getAuthoringVersionId: jest.fn().mockResolvedValue("course-version-id") } as never,
     { validateAccess: jest.fn().mockResolvedValue(undefined) } as never,
     { assertCourseContentEditable: jest.fn().mockResolvedValue(undefined) } as never,
     { assertCourseFeatureEnabled: jest.fn().mockResolvedValue(undefined) } as never,

@@ -76,6 +76,7 @@ export class ScormRepository {
           .insert(chapters)
           .values({
             courseId: params.courseId,
+            courseVersionId: params.courseVersionId,
             authorId: params.currentUser.userId,
             title: buildJsonbField(params.metadata.language, sco.item.title),
             displayOrder: sco.displayOrder,

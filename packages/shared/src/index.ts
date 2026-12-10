@@ -28,6 +28,7 @@ export * from "./constants/courseChat";
 export * from "./constants/courseDuplication";
 export * from "./constants/courseEnrollment";
 export * from "./constants/courseLearningState";
+export * from "./constants/courseVersion";
 export * from "./constants/dashboard";
 export * from "./constants/directorySync";
 export * from "./constants/discussionNotifications";

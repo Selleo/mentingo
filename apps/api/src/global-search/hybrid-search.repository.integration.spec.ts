@@ -1,7 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 
-import { COURSE_ENROLLMENT, LESSON_TYPES, PERMISSIONS, RESOURCE_VISIBILITY } from "@repo/shared";
+import {
+  COURSE_ENROLLMENT,
+  COURSE_VERSION_STATUSES,
+  LESSON_TYPES,
+  PERMISSIONS,
+  RESOURCE_VISIBILITY,
+} from "@repo/shared";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
@@ -134,7 +140,7 @@ integration("HybridSearchRepository real PostgreSQL integration", () => {
     const chapterId = randomUUID();
     lessonId = randomUUID();
     await fixtureDb.execute(
-      sql`INSERT INTO chapters (id, tenant_id, course_id, author_id) VALUES (${chapterId}, ${tenantId}, ${courseId}, ${authorId})`,
+      sql`INSERT INTO chapters (id, tenant_id, course_id, course_version_id, author_id) SELECT ${chapterId}, ${tenantId}, ${courseId}, id, ${authorId} FROM course_versions WHERE course_id = ${courseId}`,
     );
     await fixtureDb.execute(
       sql`INSERT INTO lessons (id, tenant_id, chapter_id, type) VALUES (${lessonId}, ${tenantId}, ${chapterId}, 'text')`,
@@ -157,6 +163,8 @@ integration("HybridSearchRepository real PostgreSQL integration", () => {
     const id = randomUUID();
     await fixtureDb.execute(sql`INSERT INTO courses (id, tenant_id, author_id, category_id, settings, status, available_locales)
       VALUES (${id}, ${scopeTenant}, ${authorId}, ${categoryId}, '{}'::jsonb, ${status}, ARRAY['en']::text[])`);
+    await fixtureDb.execute(sql`INSERT INTO course_versions (tenant_id, course_id, status, major, minor, published_at)
+      VALUES (${scopeTenant}, ${id}, ${COURSE_VERSION_STATUSES.PUBLISHED}, 1, 0, CURRENT_TIMESTAMP)`);
     return id;
   }
 
@@ -335,7 +343,7 @@ integration("HybridSearchRepository real PostgreSQL integration", () => {
       const chapterId = randomUUID();
       const idOfLesson = randomUUID();
       await fixtureDb.execute(
-        sql`INSERT INTO chapters (id, tenant_id, course_id, author_id) VALUES (${chapterId}, ${tenantId}, ${id}, ${authorId})`,
+        sql`INSERT INTO chapters (id, tenant_id, course_id, course_version_id, author_id) SELECT ${chapterId}, ${tenantId}, ${id}, id, ${authorId} FROM course_versions WHERE course_id = ${id}`,
       );
       await fixtureDb.execute(
         sql`INSERT INTO lessons (id, tenant_id, chapter_id, type) VALUES (${idOfLesson}, ${tenantId}, ${chapterId}, ${LESSON_TYPES.CONTENT})`,
@@ -573,7 +581,7 @@ integration("HybridSearchRepository real PostgreSQL integration", () => {
     const chapterId = randomUUID();
     const quizId = randomUUID();
     await fixtureDb.execute(
-      sql`INSERT INTO chapters (id, tenant_id, course_id, author_id) VALUES (${chapterId}, ${tenantId}, ${courseId}, ${authorId})`,
+      sql`INSERT INTO chapters (id, tenant_id, course_id, course_version_id, author_id) SELECT ${chapterId}, ${tenantId}, ${courseId}, id, ${authorId} FROM course_versions WHERE course_id = ${courseId}`,
     );
     await fixtureDb.execute(
       sql`INSERT INTO lessons (id, tenant_id, chapter_id, type, threshold_score) VALUES (${quizId}, ${tenantId}, ${chapterId}, ${LESSON_TYPES.QUIZ}, 50)`,

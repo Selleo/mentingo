@@ -1,10 +1,10 @@
 import { COURSE_LEARNING_STATE_KINDS, type CourseLearningStateKind } from "@repo/shared";
 import { sql } from "drizzle-orm";
-import { check, integer, pgTable, text, unique, uuid } from "drizzle-orm/pg-core";
+import { check, index, integer, pgTable, text, unique, uuid } from "drizzle-orm/pg-core";
 
 import { id, tenantId, timestamps, timestampWithTimezone, withTenantIdIndex } from "./utils";
 
-import { courses, users } from ".";
+import { courses, courseVersions, users } from ".";
 
 export const courseLearningStates = pgTable(
   "course_learning_states",
@@ -15,6 +15,9 @@ export const courseLearningStates = pgTable(
     courseId: uuid("course_id")
       .notNull()
       .references(() => courses.id, { onDelete: "cascade" }),
+    courseVersionId: uuid("course_version_id")
+      .notNull()
+      .references(() => courseVersions.id),
     studentId: uuid("student_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
@@ -27,6 +30,10 @@ export const courseLearningStates = pgTable(
     finishedChapterCount: integer("finished_chapter_count").notNull().default(0),
   },
   withTenantIdIndex("course_learning_states", (table) => ({
+    courseVersionIdx: index("course_learning_states_tenant_id_course_version_id_idx").on(
+      table.tenantId,
+      table.courseVersionId,
+    ),
     learnerCourseKind: unique("course_learning_states_learner_course_kind").on(
       table.studentId,
       table.courseId,

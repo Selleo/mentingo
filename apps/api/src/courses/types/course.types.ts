@@ -86,6 +86,7 @@ export type ContextualCourseTranslationType = {
 
 export type CreateChapterForCourseData = {
   courseId: UUIDType;
+  courseVersionId: UUIDType;
   authorId: UUIDType;
   title: string;
   displayOrder: number;

@@ -1,4 +1,5 @@
 export { courseLearningStates } from "./course-learning-state.schema";
+export { courseVersions } from "./course-version.schema";
 import {
   EMAIL_TEMPLATE_STATUSES,
   type EmailTemplateEvent,
@@ -133,6 +134,7 @@ import { OUTBOX_STATUSES, type OutboxStatus } from "src/outbox/outbox.types";
 import { safeJsonb } from "src/utils/safe-jsonb";
 
 import { courseLearningStates } from "./course-learning-state.schema";
+import { courseVersions } from "./course-version.schema";
 import { int4multirange, nativeJsonb, tsvector } from "./custom-types";
 export * from "./quiz.schema";
 export { tenants } from "./tenant.schema";
@@ -455,6 +457,10 @@ export const chapters = pgTable(
     courseId: uuid("course_id")
       .references(() => courses.id, { onDelete: "cascade" })
       .notNull(),
+    courseVersionId: uuid("course_version_id")
+      .references(() => courseVersions.id, { onDelete: "cascade" })
+      .notNull(),
+    lineageId: uuid("lineage_id").notNull().defaultRandom(),
     authorId: uuid("author_id")
       .references(() => users.id)
       .notNull(),
@@ -469,6 +475,11 @@ export const chapters = pgTable(
   },
   withTenantIdIndex("chapters", (table) => ({
     courseIdIdx: index("chapters_tenant_id_course_id_idx").on(table.tenantId, table.courseId),
+    courseVersionIdx: index("chapters_tenant_id_course_version_id_idx").on(
+      table.tenantId,
+      table.courseVersionId,
+    ),
+    lineageIdx: index("chapters_tenant_id_lineage_id_idx").on(table.tenantId, table.lineageId),
   })),
 );
 
@@ -480,6 +491,7 @@ export const lessons = pgTable(
     chapterId: uuid("chapter_id")
       .references(() => chapters.id, { onDelete: "cascade" })
       .notNull(),
+    lineageId: uuid("lineage_id").notNull().defaultRandom(),
     type: varchar("type", { length: 20 }).notNull(),
     title: jsonb("title").$type<LocalizedText>().default({}).notNull(),
     description: jsonb("description").$type<LocalizedText>(),
@@ -502,6 +514,7 @@ export const lessons = pgTable(
       table.chapterId,
       table.type,
     ),
+    lineageIdx: index("lessons_tenant_id_lineage_id_idx").on(table.tenantId, table.lineageId),
   })),
 );
 

@@ -19,6 +19,7 @@ import { pickBy } from "lodash";
 import { CertificatesService } from "src/certificates/certificates.service";
 import { buildJsonbField, buildJsonbStringArrayField } from "src/common/helpers/sqlHelpers";
 import { canUpdateCourseByAuthor } from "src/common/permissions/course-permission.utils";
+import { CourseVersionService } from "src/course-versions/course-version.service";
 import { UpdateHasCertificateEvent } from "src/courses/events/updateHasCertificate.event";
 import { EnvService } from "src/env/services/env.service";
 import { CreateCourseEvent, UpdateCourseEvent } from "src/events";
@@ -79,6 +80,7 @@ const NON_STORED_SETTING_KEYS = [
 export class CourseEditingService {
   constructor(
     private readonly courseEditingRepository: CourseEditingRepository,
+    private readonly courseVersionService: CourseVersionService,
     private readonly courseActivitySnapshotService: CourseActivitySnapshotService,
     private readonly courseAuthorService: CourseAuthorService,
     private readonly courseFeaturePolicyService: CourseFeaturePolicyService,
@@ -108,7 +110,7 @@ export class CourseEditingService {
     return newCourse;
   }
 
-  /** Creates the course, its Stripe product (when configured) and its statistics row. */
+  /** Creates the course, its Stripe product (when configured), its statistics row and its 1.0 version. */
   async createCourseInTransaction(
     createCourseBody: CreateCourseBody,
     currentUser: CurrentUserType,
@@ -187,6 +189,8 @@ export class CourseEditingService {
       currentUser.userId,
       trx,
     );
+
+    await this.courseVersionService.createInitialVersion(newCourse.id, currentUser.userId, trx);
 
     await this.searchIndexService.refreshCourse(newCourse.id, trx);
 

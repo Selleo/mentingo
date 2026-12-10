@@ -11,6 +11,7 @@ import {
   countSyncedLessonsInChapter,
   omitCopiedRowFields,
 } from "src/course-transfer/utils/course-transfer-materializer.utils";
+import { CourseVersionService } from "src/course-versions/course-version.service";
 import { toJsonbBuildObject, toNullableJsonbBuildObject } from "src/utils/jsonb";
 
 import { CourseTransferEntityMappingService } from "./course-transfer-entity-mapping.service";
@@ -29,10 +30,15 @@ export class CourseTransferStructureMaterializerService {
   constructor(
     private readonly courseTransferGraphRepository: CourseTransferGraphRepository,
     private readonly courseTransferEntityMappingService: CourseTransferEntityMappingService,
+    private readonly courseVersionService: CourseVersionService,
   ) {}
 
   async syncChapters(params: SyncChaptersParams, transaction: DatabasePg) {
     const chapterMap = new Map<UUIDType, UUIDType>();
+    const targetCourseVersionId = await this.courseVersionService.getAuthoringVersionId(
+      params.targetCourseId,
+      transaction,
+    );
 
     for (const sourceChapter of params.sourceSnapshot.chapters) {
       const chapterValues = {
@@ -48,7 +54,11 @@ export class CourseTransferStructureMaterializerService {
         params.entityMapScope,
         MASTER_COURSE_ENTITY_TYPES.CHAPTER,
         sourceChapter.id,
-        () => this.courseTransferGraphRepository.createTargetChapter(chapterValues),
+        () =>
+          this.courseTransferGraphRepository.createTargetChapter({
+            ...chapterValues,
+            courseVersionId: targetCourseVersionId,
+          }),
         transaction,
       );
 
@@ -62,6 +72,9 @@ export class CourseTransferStructureMaterializerService {
 
   async duplicateChapters(params: DuplicateChaptersParams) {
     const chapterMap = new Map<UUIDType, UUIDType>();
+    const targetCourseVersionId = await this.courseVersionService.getAuthoringVersionId(
+      params.targetCourseId,
+    );
 
     for (const sourceChapter of params.sourceSnapshot.chapters) {
       const syncedLessonCount = countSyncedLessonsInChapter(
@@ -74,6 +87,8 @@ export class CourseTransferStructureMaterializerService {
         "createdAt",
         "updatedAt",
         "courseId",
+        "courseVersionId",
+        "lineageId",
         "authorId",
         "tenantId",
       ] as const);
@@ -82,6 +97,7 @@ export class CourseTransferStructureMaterializerService {
         ...duplicatedChapterValues,
         title: toJsonbBuildObject(sourceChapter.title),
         courseId: params.targetCourseId,
+        courseVersionId: targetCourseVersionId,
         authorId: params.targetAuthorId,
         lessonCount: syncedLessonCount,
       });
@@ -169,6 +185,7 @@ export class CourseTransferStructureMaterializerService {
         "createdAt",
         "updatedAt",
         "chapterId",
+        "lineageId",
         "tenantId",
       ] as const);
 

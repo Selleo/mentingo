@@ -21,6 +21,7 @@ import {
 
 import { createE2ETest } from "../../../test/create-e2e-test";
 import { createChapterFactory } from "../../../test/factory/chapter.factory";
+import { ensurePublishedCourseVersionId } from "../../../test/factory/course-version.factory";
 import { createCourseFactory } from "../../../test/factory/course.factory";
 import { createGroupFactory } from "../../../test/factory/group.factory";
 import { createLessonFactory } from "../../../test/factory/lesson.factory";
@@ -203,7 +204,13 @@ describe("Competencies source snapshots (e2e)", () => {
       const completedAt = "2026-03-01T12:00:00.000Z";
       const [initial] = await db
         .insert(courseLearningStates)
-        .values({ studentId: user.id, courseId: course.id, kind: "current", completedAt })
+        .values({
+          studentId: user.id,
+          courseId: course.id,
+          courseVersionId: await ensurePublishedCourseVersionId(db, course.id),
+          kind: "current",
+          completedAt,
+        })
         .returning();
       await db
         .insert(studentCourses)
@@ -221,6 +228,7 @@ describe("Competencies source snapshots (e2e)", () => {
         .values({
           studentId: user.id,
           courseId: course.id,
+          courseVersionId: await ensurePublishedCourseVersionId(db, course.id),
           kind: "current",
           completedAt: "2026-04-01T12:00:00.000Z",
         })

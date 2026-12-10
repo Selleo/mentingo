@@ -4,6 +4,7 @@ import { eq, sql } from "drizzle-orm";
 import { isEqual } from "lodash";
 
 import { DatabasePg, type UUIDType } from "src/common";
+import { CourseVersionService } from "src/course-versions/course-version.service";
 import { CourseFeaturePolicyService } from "src/courses/authoring/course-feature-policy.service";
 import { MasterCourseService } from "src/courses/master-course/master-course.service";
 import { CreateChapterEvent, DeleteChapterEvent, UpdateChapterEvent } from "src/events";
@@ -26,6 +27,7 @@ export class AdminChapterService {
   constructor(
     @Inject("DB") private readonly db: DatabasePg,
     private readonly adminChapterRepository: AdminChapterRepository,
+    private readonly courseVersionService: CourseVersionService,
     private readonly adminLessonService: AdminLessonService,
     private readonly masterCourseService: MasterCourseService,
     private readonly courseFeaturePolicyService: CourseFeaturePolicyService,
@@ -68,9 +70,15 @@ export class AdminChapterService {
         });
       }
 
+      const courseVersionId = await this.courseVersionService.getAuthoringVersionId(
+        body.courseId,
+        trx,
+      );
+
       const chapter = await this.adminChapterRepository.createChapterForCourse(
         {
           courseId: body.courseId,
+          courseVersionId,
           authorId: currentUser.userId,
           title: body.title,
           displayOrder: maxDisplayOrder.displayOrder + 1,

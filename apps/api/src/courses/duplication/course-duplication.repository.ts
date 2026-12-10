@@ -3,6 +3,7 @@ import { COURSE_ORIGIN_TYPES } from "@repo/shared";
 import { eq } from "drizzle-orm";
 
 import { DatabasePg, type UUIDType } from "src/common";
+import { CourseVersionService } from "src/course-versions/course-version.service";
 import { SearchIndexService } from "src/global-search/search-index.service";
 import { DB } from "src/storage/db/db.providers";
 import { courses, coursesSummaryStats, userDetails, users } from "src/storage/schema";
@@ -17,6 +18,7 @@ export class CourseDuplicationRepository {
   constructor(
     @Inject(DB) private readonly db: DatabasePg,
     private readonly searchIndexService: SearchIndexService,
+    private readonly courseVersionService: CourseVersionService,
   ) {}
 
   async getSourceCourse(
@@ -95,6 +97,8 @@ export class CourseDuplicationRepository {
       if (!createdCourse) throw new NotFoundException("courseDuplication.error.createFailed");
 
       await trx.insert(coursesSummaryStats).values({ courseId: createdCourse.id, authorId });
+
+      await this.courseVersionService.createInitialVersion(createdCourse.id, authorId, trx);
 
       await this.searchIndexService.refreshCourse(createdCourse.id, trx);
 
