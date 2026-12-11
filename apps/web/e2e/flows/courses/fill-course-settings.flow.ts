@@ -44,6 +44,10 @@ export const fillCourseSettingsFlow = async (
       .locator('[contenteditable="true"]');
 
     await descriptionEditor.fill(description);
-    await descriptionEditor.blur();
+    // A click outside the editor ends the edit and saves; a plain blur leaves it open.
+    await page.getByTestId(COURSE_OVERVIEW_HANDLES.ABOUT_TAB).click();
+    await expect(page.getByTestId(COURSE_OVERVIEW_HANDLES.ABOUT_DESCRIPTION)).toHaveText(
+      description,
+    );
   }
 };
