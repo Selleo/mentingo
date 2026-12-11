@@ -10399,7 +10399,8 @@
   "coursesViewToggle": {
     "label": "Widok kursów",
     "catalogue": "Katalog",
-    "table": "Zarządzanie kursami"
+    "table": "Zarządzanie kursami",
+    "list": "Lista kursów"
   },
   "platformFeatures": {
     "needsSetup": {

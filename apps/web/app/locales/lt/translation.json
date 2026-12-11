@@ -10313,7 +10313,8 @@
   "coursesViewToggle": {
     "label": "Kursų rodinys",
     "catalogue": "Katalogas",
-    "table": "Kursų valdymas"
+    "table": "Kursų valdymas",
+    "list": "Kursų sąrašas"
   },
   "platformFeatures": {
     "needsSetup": {

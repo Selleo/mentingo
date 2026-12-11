@@ -10242,7 +10242,8 @@
   "coursesViewToggle": {
     "label": "Kursansicht",
     "catalogue": "Katalog",
-    "table": "Kursverwaltung"
+    "table": "Kursverwaltung",
+    "list": "Kursliste"
   },
   "platformFeatures": {
     "needsSetup": {
