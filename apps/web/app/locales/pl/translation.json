@@ -4935,6 +4935,10 @@
     }
   },
   "studentLessonView": {
+    "editMode": {
+      "title": "Tryb edycji",
+      "hint": "włącz tryb nauki, żeby przejść lekcję jak kursant"
+    },
     "error": {
       "loginTitle": "Zaloguj się, aby przejść do lekcji",
       "loginDescription": "Zaloguj się lub utwórz konto, aby przejść do lekcji.",

@@ -4665,6 +4665,10 @@
     }
   },
   "studentLessonView": {
+    "editMode": {
+      "title": "Bearbeitungsmodus",
+      "hint": "aktiviere den Lernmodus, um die Lektion wie Lernende zu durchlaufen"
+    },
     "error": {
       "loginTitle": "Melden Sie sich an, um zur Lektion zu gelangen",
       "loginDescription": "Melden Sie sich an oder erstellen Sie ein Konto, um zur Lektion zu gelangen.",

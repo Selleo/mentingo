@@ -60,6 +60,9 @@ vi.mock("~/components/PageWrapper", () => ({
   PageWrapper: ({ children }: { children: React.ReactNode }) => children,
 }));
 vi.mock("~/modules/Courses/Lesson/LearningModeBanner", () => ({ LearningModeBanner: () => null }));
+vi.mock("~/modules/Courses/Lesson/LessonEditModeBanner", () => ({
+  LessonEditModeBanner: () => null,
+}));
 vi.mock("~/modules/Courses/Lesson/LessonSidebar", () => ({ LessonSidebar: () => null }));
 vi.mock("~/modules/Courses/Lesson/LessonContent", () => ({
   LessonContent: ({

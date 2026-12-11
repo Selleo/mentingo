@@ -4666,6 +4666,10 @@
     }
   },
   "studentLessonView": {
+    "editMode": {
+      "title": "Edit mode",
+      "hint": "turn on learning mode to go through the lesson as a learner"
+    },
     "error": {
       "loginTitle": "Sign in to access the lesson",
       "loginDescription": "Please sign in or create an account to continue to the lesson.",

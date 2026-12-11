@@ -23,6 +23,7 @@ import {
 } from "~/modules/Courses/CourseView/TableOfContent/CourseOverviewTabs";
 import { LearningModeBanner } from "~/modules/Courses/Lesson/LearningModeBanner";
 import { LessonContent } from "~/modules/Courses/Lesson/LessonContent";
+import { LessonEditModeBanner } from "~/modules/Courses/Lesson/LessonEditModeBanner";
 import { LessonSidebar } from "~/modules/Courses/Lesson/LessonSidebar";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { setPageTitle } from "~/utils/setPageTitle";
@@ -242,6 +243,7 @@ export default function LessonPage() {
         aboveBreadcrumbs={<LearningModeBanner />}
       >
         <div className="flex w-full max-w-full flex-col gap-6">
+          <LessonEditModeBanner />
           <div className="flex w-full max-w-full flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:items-start">
             <div className="flex w-full min-w-0 flex-col">
               <LessonContent

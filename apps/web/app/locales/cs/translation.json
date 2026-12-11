@@ -4672,6 +4672,10 @@
     }
   },
   "studentLessonView": {
+    "editMode": {
+      "title": "Režim úprav",
+      "hint": "zapněte režim učení a projděte lekci jako student"
+    },
     "error": {
       "loginTitle": "Přihlaste se a pokračujte k lekci",
       "loginDescription": "Přihlaste se nebo si vytvořte účet a pokračujte k lekci.",

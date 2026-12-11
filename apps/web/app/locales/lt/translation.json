@@ -4667,6 +4667,10 @@
     }
   },
   "studentLessonView": {
+    "editMode": {
+      "title": "Redagavimo režimas",
+      "hint": "įjunkite mokymosi režimą, kad pereitumėte pamoką kaip besimokantysis"
+    },
     "error": {
       "loginTitle": "Prisijunkite, kad galėtumėte pereiti į pamoką",
       "loginDescription": "Prisijunkite arba sukurkite paskyrą, kad galėtumėte tęsti pamoką.",
