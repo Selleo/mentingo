@@ -53,7 +53,7 @@ These scenarios exercise outcomes that authors can observe in the application. [
 | **Recovery and latency** | Among eligible failures, count targeted recovery with preserved sibling work and the time and extra calls needed to reach it. Track time to review-ready and time from approval to durable application. Segment by workflow type, course size, model and provider path.                                                                                            |
 | **Educational quality**  | Review saved lessons for fidelity to approved scope and sources, teaching depth, and whether assessments test material actually taught. Use reviewed examples to calibrate a judge. Track disagreements and missing evidence separately.                                                                                                                           |
 
-Compare baseline and candidate on the same fixtures, feature model, prompt configuration and workflow route. Repeat the small set that must behave consistently and report how many runs completed correctly. Stage results tell us where to investigate. The whole workflow outcome tells us what the author got. See [course recovery product scenarios](core-test-case-matrix.md#course-authoring-and-recovery-product-scenarios) for existing checks.
+Compare baseline and candidate on the same fixtures, feature model, prompt configuration and workflow route. Repeat the small set that must behave consistently and report how many runs completed correctly. Stage results tell us where to investigate. The whole workflow outcome tells us what the author got. See [Core product tests](core-test-case-matrix.md#core-product-and-review-scenarios) for existing checks.
 
 ## Keep this reference usable
 
