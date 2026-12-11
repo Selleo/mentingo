@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { ProgressBadge } from "~/components/Badges/ProgressBadge";
 
 import { LEARNING_HANDLES } from "../../../../../e2e/data/learning/handles";
+import { LESSON_KICKER_CLASS_NAME } from "../lessonKicker";
 
 import { QuestionAnswerFeedback } from "./QuestionAnswerFeedback";
 
@@ -54,25 +55,27 @@ export const QuestionCard = ({
       aria-describedby={instructionId}
       className="flex min-w-0 flex-col gap-2 rounded-lg border border-neutral-200 bg-white p-8"
     >
-      <div className="flex items-center justify-between gap-2">
-        <div className="details uppercase text-primary-700">
-          {t("studentLessonView.other.question")} {questionNumber ?? 0}
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center justify-between gap-2">
+          <div className={LESSON_KICKER_CLASS_NAME}>
+            {t("studentLessonView.other.question")} {questionNumber ?? 0}
+          </div>
+          {isAwaitingReview && (
+            <span data-testid={LEARNING_HANDLES.QUESTION_AWAITING_REVIEW}>
+              <ProgressBadge progress="awaitingReview" />
+            </span>
+          )}
         </div>
-        {isAwaitingReview && (
-          <span data-testid={LEARNING_HANDLES.QUESTION_AWAITING_REVIEW}>
-            <ProgressBadge progress="awaitingReview" />
-          </span>
-        )}
+        <div
+          id={titleId}
+          className="h6 text-neutral-950"
+          dangerouslySetInnerHTML={{
+            __html: sanitizeQuizQuestionTitle(
+              title ?? t("studentLessonView.other.questionTitleNotProvided"),
+            ),
+          }}
+        />
       </div>
-      <div
-        id={titleId}
-        className="h6 text-neutral-950"
-        dangerouslySetInnerHTML={{
-          __html: sanitizeQuizQuestionTitle(
-            title ?? t("studentLessonView.other.questionTitleNotProvided"),
-          ),
-        }}
-      />
       <div id={instructionId} className="body-base text-neutral-900">
         {t(`studentLessonView.other.${questionType}`)}
       </div>

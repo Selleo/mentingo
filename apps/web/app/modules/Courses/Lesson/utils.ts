@@ -545,3 +545,33 @@ export const getLessonOutlineState = (status: ProgressStatus): LessonOutlineStat
       () => LESSON_OUTLINE_STATES.TODO,
     )
     .exhaustive();
+
+type CourseChapters = GetCourseResponse["data"]["chapters"];
+type CourseChapterLesson = CourseChapters[number]["lessons"][number];
+
+export type LessonPosition = {
+  chapterNumber: number;
+  lessonNumber: number;
+  lessonTotal: number;
+  lesson: CourseChapterLesson;
+};
+
+// Where a lesson sits in the course: its chapter number and its place in that chapter.
+export const getLessonPosition = (
+  chapters: CourseChapters,
+  lessonId: string,
+): LessonPosition | null => {
+  const chapterIndex = chapters.findIndex((chapter) =>
+    chapter.lessons.some(({ id }) => id === lessonId),
+  );
+  if (chapterIndex === -1) return null;
+
+  const chapter = chapters[chapterIndex];
+  const lessonIndex = chapter.lessons.findIndex(({ id }) => id === lessonId);
+  return {
+    chapterNumber: chapter.displayOrder ?? chapterIndex + 1,
+    lessonNumber: lessonIndex + 1,
+    lessonTotal: chapter.lessons.length,
+    lesson: chapter.lessons[lessonIndex],
+  };
+};

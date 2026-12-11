@@ -1,31 +1,33 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, ArrowRight, Info } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { match } from "ts-pattern";
 
 import { useMarkLessonAsCompleted } from "~/api/mutations";
 import { useCurrentUser } from "~/api/queries";
 import { getCourseQueryKey } from "~/api/queries/useCourse";
-import { Icon } from "~/components/Icon";
 import {
   pauseAllLessonAudios,
   resumeLessonAudio,
 } from "~/components/RichText/components/AudioPlayer";
 import { Button } from "~/components/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
 import { pauseAllLessonVideos, resumeLessonVideo } from "~/components/VideoPlayer/Video";
 import { useLessonsSequence } from "~/hooks/useLessonsSequence";
 import { LessonType } from "~/modules/Admin/EditCourse/EditCourse.types";
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
+import { formatDuration } from "~/modules/Courses/utils/formatDuration";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 
 import { LEARNING_HANDLES } from "../../../../e2e/data/learning/handles";
 
 import { CoursePreviewNotice } from "./CoursePreviewNotice";
 import { LessonContentRenderer } from "./LessonContentRenderer";
+import { LESSON_KICKER_CLASS_NAME } from "./lessonKicker";
 import { LessonVideoProgressStrip } from "./LessonVideoProgressStrip";
 import { createLessonVideoProgressStore } from "./LessonVideoProgressStrip.utils";
 import { RequiredVideoLeaveGuard } from "./RequiredVideoLeaveGuard";
-import { isNextBlocked, isPreviousBlocked } from "./utils";
+import { getLessonPosition, isNextBlocked, isPreviousBlocked } from "./utils";
 
 import type { GetCourseResponse, GetLessonByIdResponse } from "~/api/generated-api";
 import type { LessonPreviewUser } from "~/modules/Courses/Lesson/types";
@@ -307,97 +309,125 @@ export const LessonContent = ({
     ],
   );
 
+  const lessonPosition = getLessonPosition(course.chapters, lesson.id);
+  const kickerDurationSeconds =
+    lesson.type === LessonType.QUIZ ? null : lessonPosition?.lesson.estimatedDurationSeconds;
+  const kickerParts = lessonPosition
+    ? [
+        t("studentLessonView.lessonKicker.chapter", { number: lessonPosition.chapterNumber }),
+        t("studentLessonView.lessonKicker.lessonOf", {
+          current: lessonPosition.lessonNumber,
+          total: lessonPosition.lessonTotal,
+        }),
+        ...(kickerDurationSeconds ? [formatDuration(kickerDurationSeconds, t)] : []),
+      ]
+    : [];
+
+  // Says how a text lesson gets completed; nothing is shown once it already is.
+  const showCompletionNote =
+    lesson.type === LessonType.CONTENT &&
+    isEffectiveStudentExperience &&
+    !isPreviewMode &&
+    !lesson.lessonCompleted;
+  const completionNote = showCompletionNote
+    ? match({ mediaCoverage: shouldUseMediaCoverageCompletion, hasVideo: Boolean(lesson.hasVideo) })
+        .with({ mediaCoverage: true }, () => t("studentLessonView.completionNote.media"))
+        .with({ hasVideo: true }, () => t("studentLessonView.completionNote.video"))
+        .otherwise(() => t("studentLessonView.completionNote.auto"))
+    : null;
+
+  // In a quiz the next lesson button stays secondary (outline) until the quiz is passed.
+  const isUnpassedQuiz =
+    lesson.type === LessonType.QUIZ && !(lesson.isQuizPassed ?? lesson.lessonCompleted);
+
   return (
-    <div className="flex w-full min-w-0 flex-col items-center h-auto py-6 sm:py-10">
-      <div className="flex w-full min-w-0 flex-col px-6 sm:px-10 max-w-full 3xl:max-w-[1024px] 3xl:px-8 h-auto">
-        <div className="flex w-full flex-col pb-6">
-          <div className="flex w-full min-w-0 flex-col gap-y-4 overflow-x-hidden">
-            <h1
-              ref={titleRef}
-              tabIndex={-1}
-              data-testid={LEARNING_HANDLES.LESSON_TITLE}
-              className="h4 text-neutral-950 break-words min-w-0 focus:outline-none"
-            >
-              {lesson.title}
-            </h1>
-          </div>
-          {!hideControls && (
-            <div className="mt-4 flex flex-col gap-2 sm:ml-8 sm:mt-0 sm:items-end">
-              <TooltipProvider>
-                <div className="flex flex-row gap-x-4">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="w-full gap-x-1 sm:w-auto disabled:opacity-0"
-                        disabled={isPreviousDisabled || isFirstLesson}
-                        onClick={handlePrevious}
-                        aria-label={t("studentLessonView.navigation.previousLesson")}
-                      >
-                        <Icon
-                          name="ArrowRight"
-                          className="h-auto w-4 rotate-180"
-                          aria-hidden="true"
-                        />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      {t("studentLessonView.navigation.previousLesson")}
-                    </TooltipContent>
-                  </Tooltip>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        data-testid={LEARNING_HANDLES.NEXT_LESSON_BUTTON}
-                        variant="outline"
-                        disabled={isNextDisabled}
-                        className="w-full gap-x-1 sm:w-auto disabled:opacity-0"
-                        onClick={handleNext}
-                        aria-label={t("studentLessonView.navigation.nextLesson")}
-                      >
-                        <Icon name="ArrowRight" className="h-auto w-4" aria-hidden="true" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>{t("studentLessonView.navigation.nextLesson")}</TooltipContent>
-                  </Tooltip>
-                </div>
-              </TooltipProvider>
-            </div>
-          )}
-        </div>
-
-        {showPreviewNotice && <CoursePreviewNotice lessonType={lesson.type} />}
-
-        <LessonVideoProgressStrip
-          lessonId={lesson.id}
-          description={lesson.description}
-          enabled={shouldUseCoverageCompletion}
-          audioEnabled={shouldUseAudioCoverageCompletion}
-          showRequirementWarning={!lesson.lessonCompleted}
-          store={videoProgressStore}
-        />
-
-        <RequiredVideoLeaveGuard
-          courseId={course.id}
-          userId={user?.id ?? ""}
-          lessonCompleted={Boolean(lesson.lessonCompleted)}
-          enabled={shouldUseMediaCoverageCompletion}
-          store={videoProgressStore}
-          onPause={pauseAllLessonMedia}
-          onContinueWatching={resumeLessonMedia}
-        />
-
-        <LessonContentRenderer
-          lesson={lesson}
-          user={user}
-          previewUser={previewUser}
-          hideControls={hideControls}
-          lessonLoading={lessonLoading}
-          onVideoEnded={handleVideoEnded}
-          videoCoverageTracking={videoCoverageTracking}
-          audioCoverageTracking={audioCoverageTracking}
-        />
+    <article className="flex w-full min-w-0 max-w-[820px] flex-col gap-mds-16">
+      <div className="flex min-w-0 flex-col gap-mds-8">
+        {lessonPosition && (
+          <p data-testid="lesson-kicker" className={LESSON_KICKER_CLASS_NAME}>
+            {kickerParts.join(" · ")}
+          </p>
+        )}
+        <h1
+          ref={titleRef}
+          tabIndex={-1}
+          data-testid={LEARNING_HANDLES.LESSON_TITLE}
+          className="h4 min-w-0 break-words font-mds-display font-semibold tracking-[0.02em] text-mds-text focus:outline-none"
+        >
+          {lesson.title}
+        </h1>
       </div>
-    </div>
+
+      {showPreviewNotice && <CoursePreviewNotice lessonType={lesson.type} />}
+
+      <LessonVideoProgressStrip
+        lessonId={lesson.id}
+        description={lesson.description}
+        enabled={shouldUseCoverageCompletion}
+        audioEnabled={shouldUseAudioCoverageCompletion}
+        showRequirementWarning={!lesson.lessonCompleted}
+        store={videoProgressStore}
+      />
+
+      <RequiredVideoLeaveGuard
+        courseId={course.id}
+        userId={user?.id ?? ""}
+        lessonCompleted={Boolean(lesson.lessonCompleted)}
+        enabled={shouldUseMediaCoverageCompletion}
+        store={videoProgressStore}
+        onPause={pauseAllLessonMedia}
+        onContinueWatching={resumeLessonMedia}
+      />
+
+      <LessonContentRenderer
+        lesson={lesson}
+        user={user}
+        previewUser={previewUser}
+        hideControls={hideControls}
+        lessonLoading={lessonLoading}
+        onVideoEnded={handleVideoEnded}
+        videoCoverageTracking={videoCoverageTracking}
+        audioCoverageTracking={audioCoverageTracking}
+      />
+
+      {completionNote && (
+        <p
+          data-testid="lesson-completion-note"
+          className="flex items-start gap-mds-8 rounded-mds-field bg-mds-bg-subtle px-mds-16 py-mds-12 text-mds-body-sm text-mds-text"
+        >
+          <Info className="mt-mds-4 size-4 shrink-0 text-primary" aria-hidden="true" />
+          <span>{completionNote}</span>
+        </p>
+      )}
+
+      {!hideControls && (
+        <nav
+          aria-label={t("studentLessonView.navigation.label")}
+          className="flex flex-col gap-mds-16 border-t border-mds-border pt-mds-24 md:flex-row md:justify-between"
+        >
+          {!isFirstLesson && (
+            <Button
+              variant="secondary"
+              className="w-full gap-mds-8 md:w-auto"
+              disabled={isPreviousDisabled}
+              onClick={handlePrevious}
+            >
+              <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
+              {t("studentLessonView.navigation.previousLesson")}
+            </Button>
+          )}
+          <Button
+            data-testid={LEARNING_HANDLES.NEXT_LESSON_BUTTON}
+            variant={isUnpassedQuiz ? "outline" : "default"}
+            className="w-full gap-mds-8 md:ml-auto md:w-auto"
+            disabled={isNextDisabled}
+            onClick={handleNext}
+          >
+            {t("studentLessonView.navigation.nextLesson")}
+            <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+          </Button>
+        </nav>
+      )}
+    </article>
   );
 };

@@ -159,10 +159,6 @@ export default function LessonPage() {
 
   const { isFirst, isLast } = checkOverallLessonPosition(course.chapters, lessonId);
 
-  const currentChapter = course.chapters.find((chapter) =>
-    chapter?.lessons.some((l) => l.id === lessonId),
-  );
-
   function findCurrentLessonIndex(
     lessons: GetCourseResponse["data"]["chapters"][number]["lessons"],
     currentLessonId: string,
@@ -241,21 +237,13 @@ export default function LessonPage() {
     <CourseAccessProvider course={course}>
       <LessonLearningTimeTracker lessonId={lesson.id} learningStateId={lesson.learningStateId} />
       <PageWrapper
-        className="h-auto"
+        className="h-auto pt-6"
         topBarBackHeader={topBarBackHeader}
         aboveBreadcrumbs={<LearningModeBanner />}
       >
         <div className="flex w-full max-w-full flex-col gap-6">
           <div className="flex w-full max-w-full flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:items-start">
-            <div className="flex w-full min-w-0 flex-col divide-y rounded-lg bg-white">
-              <div className="flex items-center px-6 py-4 sm:p-6 sm:px-10 3xl:px-8">
-                <p className="h6 text-neutral-950">
-                  <span className="text-neutral-800">
-                    {t("studentLessonView.other.chapter")} {currentChapter?.displayOrder}:
-                  </span>{" "}
-                  {currentChapter?.title}
-                </p>
-              </div>
+            <div className="flex w-full min-w-0 flex-col">
               <LessonContent
                 showPreviewNotice
                 focusTitleOnMount={focusedLessonId !== lessonId}

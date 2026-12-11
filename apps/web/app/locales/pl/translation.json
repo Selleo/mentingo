@@ -5161,11 +5161,21 @@
     },
     "navigation": {
       "previousLesson": "Poprzednia lekcja",
-      "nextLesson": "Następna lekcja"
+      "nextLesson": "Następna lekcja",
+      "label": "Nawigacja między lekcjami"
     },
     "topBar": {
       "courseKicker": "Kurs",
       "backToCourse": "Wróć do spisu treści kursu"
+    },
+    "lessonKicker": {
+      "chapter": "Rozdział {{number}}",
+      "lessonOf": "Lekcja {{current}} z {{total}}"
+    },
+    "completionNote": {
+      "auto": "Lekcja zaliczy się sama po wyświetleniu.",
+      "video": "Lekcja zaliczy się sama, gdy obejrzysz wideo do końca.",
+      "media": "Lekcja zaliczy się sama, gdy obejrzysz lub odsłuchasz wymagany materiał do końca."
     }
   },
   "studentCourseView": {

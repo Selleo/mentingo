@@ -266,20 +266,22 @@ export default function LessonPreviewDialog({
               </div>
             )}
             <CourseAccessProvider course={course} forcePreviewMode>
-              <LessonContent
-                lesson={lesson}
-                course={course}
-                hideControls={isAiMentorLesson}
-                previewUser={{
-                  displayName: studentName,
-                  profilePictureUrl: studentAvatarUrl,
-                }}
-                handleNext={() => {}}
-                handlePrevious={() => {}}
-                isLastLesson={true}
-                isFirstLesson={true}
-                lessonLoading={isLoadingLesson}
-              />
+              <div className="px-6 sm:px-10 3xl:px-8">
+                <LessonContent
+                  lesson={lesson}
+                  course={course}
+                  hideControls={isAiMentorLesson}
+                  previewUser={{
+                    displayName: studentName,
+                    profilePictureUrl: studentAvatarUrl,
+                  }}
+                  handleNext={() => {}}
+                  handlePrevious={() => {}}
+                  isLastLesson={true}
+                  isFirstLesson={true}
+                  lessonLoading={isLoadingLesson}
+                />
+              </div>
             </CourseAccessProvider>
           </div>
         </DialogContent>

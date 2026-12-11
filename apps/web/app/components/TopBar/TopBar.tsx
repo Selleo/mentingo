@@ -59,7 +59,7 @@ export function TopBar() {
   // z-40 keeps the bar above page sections that use z-30 (e.g. the courses hero); dialogs and
   // popovers (z-50) still open above it. Height is --top-bar-height (index.css).
   return (
-    <header className="sticky top-0 z-40 flex h-[var(--top-bar-height)] shrink-0 items-center justify-between gap-mds-16 border-b border-mds-border bg-[color-mix(in_srgb,var(--primary-50)_85%,transparent)] px-mds-16 backdrop-blur-mds-pill md:px-mds-24 2xl:px-mds-32">
+    <header className="sticky top-0 z-40 flex h-[var(--top-bar-height)] shrink-0 items-center justify-between gap-mds-16 border-b border-mds-border bg-[color-mix(in_srgb,var(--primary-50)_85%,transparent)] px-mds-16 backdrop-blur-mds-pill md:px-mds-24 3xl:px-mds-32">
       <div className="flex min-w-0 items-center gap-mds-12">
         {/* Pages with a back header (lessons) leave through the back button, so no menu toggle. */}
         {!isDesktop && !backHeader && (

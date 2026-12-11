@@ -4889,11 +4889,21 @@
     },
     "navigation": {
       "previousLesson": "Vorherige Lektion",
-      "nextLesson": "Nächste Lektion"
+      "nextLesson": "Nächste Lektion",
+      "label": "Lektionsnavigation"
     },
     "topBar": {
       "courseKicker": "Kurs",
       "backToCourse": "Zurück zum Kursinhalt"
+    },
+    "lessonKicker": {
+      "chapter": "Kapitel {{number}}",
+      "lessonOf": "Lektion {{current}} von {{total}}"
+    },
+    "completionNote": {
+      "auto": "Diese Lektion wird automatisch abgeschlossen, sobald du sie öffnest.",
+      "video": "Diese Lektion wird automatisch abgeschlossen, sobald du das Video bis zum Ende angesehen hast.",
+      "media": "Diese Lektion wird automatisch abgeschlossen, sobald du das erforderliche Material bis zum Ende angesehen oder angehört hast."
     }
   },
   "studentCourseView": {

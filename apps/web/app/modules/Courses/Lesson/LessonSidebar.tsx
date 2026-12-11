@@ -237,7 +237,7 @@ export const LessonSidebar = ({ course, lessonId }: LessonSidebarProps) => {
                                     data-testid={LEARNING_HANDLES.lessonSidebarLessonItem(id)}
                                     aria-current={isCurrentLesson ? "page" : undefined}
                                     className={cn(
-                                      "flex items-center gap-mds-12 rounded-mds-field p-mds-8 text-mds-body-sm leading-[1.4] tracking-normal text-mds-text-secondary hover:bg-mds-bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--mds-color-focus-outline)]",
+                                      "flex items-start gap-mds-12 rounded-mds-field p-mds-8 text-mds-body-sm leading-[1.4] tracking-normal text-mds-text-secondary hover:bg-mds-bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--mds-color-focus-outline)]",
                                       {
                                         "cursor-not-allowed": isBlocked,
                                         "bg-mds-bg-surface font-semibold text-mds-text shadow-sm":
@@ -258,8 +258,10 @@ export const LessonSidebar = ({ course, lessonId }: LessonSidebarProps) => {
                                         }
                                       />
                                     )}
-                                    <span className="min-w-0 flex-1 break-words">{title}</span>
-                                    <span className="flex shrink-0 items-center gap-mds-8 whitespace-nowrap text-mds-button-sm font-normal text-mds-text-muted">
+                                    <span className="min-w-0 flex-1 break-words py-[2px]">
+                                      {title}
+                                    </span>
+                                    <span className="flex h-6 shrink-0 items-center gap-mds-8 whitespace-nowrap text-mds-button-sm font-normal text-mds-text-muted">
                                       <Tooltip>
                                         <TooltipTrigger asChild>
                                           <span

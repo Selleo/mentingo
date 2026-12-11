@@ -17,6 +17,7 @@ import {
   getDraftQuizAnswers,
   getEmptyQuizAnswers,
   getLessonOutlineState,
+  getLessonPosition,
   getRequiredMatchingAnswerCounts,
   getUserAnswers,
   isNextBlocked,
@@ -978,5 +979,41 @@ describe("getLessonOutlineState", () => {
     [LESSON_PROGRESS_STATUSES.BLOCKED, LESSON_OUTLINE_STATES.LOCKED],
   ])("maps %s to %s", (status, outlineState) => {
     expect(getLessonOutlineState(status)).toBe(outlineState);
+  });
+});
+
+describe("getLessonPosition", () => {
+  const chapters = [
+    makeChapter({
+      id: "chapter-1",
+      displayOrder: 1,
+      lessons: [
+        makeLesson({ id: "intro", title: "Intro" }),
+        makeLesson({ id: "basics", title: "Basics" }),
+      ],
+    }),
+    makeChapter({
+      id: "chapter-2",
+      displayOrder: 2,
+      lessons: [makeLesson({ id: "practice", title: "Practice" })],
+    }),
+  ];
+
+  it("gives the chapter number and the place in the chapter", () => {
+    expect(getLessonPosition(chapters, "basics")).toMatchObject({
+      chapterNumber: 1,
+      lessonNumber: 2,
+      lessonTotal: 2,
+      lesson: { title: "Basics" },
+    });
+    expect(getLessonPosition(chapters, "practice")).toMatchObject({
+      chapterNumber: 2,
+      lessonNumber: 1,
+      lessonTotal: 1,
+    });
+  });
+
+  it("returns null for a lesson outside the course", () => {
+    expect(getLessonPosition(chapters, "missing")).toBeNull();
   });
 });

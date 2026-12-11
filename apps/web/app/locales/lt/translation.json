@@ -4893,11 +4893,21 @@
     },
     "navigation": {
       "previousLesson": "Ankstesnė pamoka",
-      "nextLesson": "Kita pamoka"
+      "nextLesson": "Kita pamoka",
+      "label": "Pamokų navigacija"
     },
     "topBar": {
       "courseKicker": "Kursas",
       "backToCourse": "Grįžti į kurso turinį"
+    },
+    "lessonKicker": {
+      "chapter": "Skyrius {{number}}",
+      "lessonOf": "Pamoka {{current}} iš {{total}}"
+    },
+    "completionNote": {
+      "auto": "Pamoka bus užskaityta automatiškai, kai ją atidarysite.",
+      "video": "Pamoka bus užskaityta automatiškai, kai peržiūrėsite vaizdo įrašą iki galo.",
+      "media": "Pamoka bus užskaityta automatiškai, kai iki galo peržiūrėsite arba perklausysite privalomą medžiagą."
     }
   },
   "studentCourseView": {

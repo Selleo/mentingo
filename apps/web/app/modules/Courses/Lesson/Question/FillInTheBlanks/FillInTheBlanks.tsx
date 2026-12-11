@@ -5,6 +5,7 @@ import { Card } from "~/components/ui/card";
 import { useQuizContext } from "~/modules/Courses/components/QuizContextProvider";
 
 import { LEARNING_HANDLES } from "../../../../../../e2e/data/learning/handles";
+import { LESSON_KICKER_CLASS_NAME } from "../../lessonKicker";
 import { QuestionAnswerFeedback } from "../QuestionAnswerFeedback";
 
 import { getCorrectSentence } from "./correctSentence";
@@ -36,10 +37,12 @@ export const FillInTheBlanks = ({ question, isCompleted }: FillInTheBlanksProps)
 
   return (
     <Card className="flex flex-col gap-4 border-neutral-200 p-8">
-      <div className="details uppercase text-primary-700">
-        {t("studentLessonView.other.question")} {question.displayOrder}
+      <div className="flex flex-col gap-1">
+        <div className={LESSON_KICKER_CLASS_NAME}>
+          {t("studentLessonView.other.question")} {question.displayOrder}
+        </div>
+        <div className="h6 text-neutral-950">{t("studentLessonView.other.fillInTheBlanks")}</div>
       </div>
-      <div className="h6 text-neutral-950">{t("studentLessonView.other.fillInTheBlanks")}</div>
       <FillInTheTextBlanks
         content={question.description}
         replacement={(index, answerId, blankCount) => {

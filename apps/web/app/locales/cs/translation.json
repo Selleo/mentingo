@@ -4898,11 +4898,21 @@
     },
     "navigation": {
       "previousLesson": "Předchozí lekce",
-      "nextLesson": "Další lekce"
+      "nextLesson": "Další lekce",
+      "label": "Navigace mezi lekcemi"
     },
     "topBar": {
       "courseKicker": "Kurz",
       "backToCourse": "Zpět na obsah kurzu"
+    },
+    "lessonKicker": {
+      "chapter": "Kapitola {{number}}",
+      "lessonOf": "Lekce {{current}} z {{total}}"
+    },
+    "completionNote": {
+      "auto": "Lekce se splní automaticky, jakmile ji otevřete.",
+      "video": "Lekce se splní automaticky, jakmile video zhlédnete do konce.",
+      "media": "Lekce se splní automaticky, jakmile povinný materiál zhlédnete nebo poslechnete do konce."
     }
   },
   "studentCourseView": {
