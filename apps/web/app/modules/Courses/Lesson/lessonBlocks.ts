@@ -1,4 +1,4 @@
-import { Plugin, PluginKey } from "@tiptap/pm/state";
+import { Plugin, PluginKey, Selection } from "@tiptap/pm/state";
 import {
   FilePlus,
   Heading1,
@@ -76,7 +76,7 @@ const getBlockOffset = (doc: ProseMirrorNode, blockIndex: number): number | null
  * The text a block holds, from the start of its first text line to the end of its last one. The
  * ends have to be in text: a selection ending between list items would spill into the next block.
  */
-const getBlockTextRange = (block: ProseMirrorNode, offset: number) => {
+export const getBlockTextRange = (block: ProseMirrorNode, offset: number) => {
   const contentStart = offset + 1;
   if (block.isTextblock) return { from: contentStart, to: contentStart + block.content.size };
 
@@ -110,6 +110,22 @@ export const getSwitchableBlockType = (node: ProseMirrorNode): SwitchableBlockTy
     .with("orderedList", () => "orderedList" as const)
     .with("blockquote", () => "blockquote" as const)
     .otherwise(() => null);
+
+/**
+ * Selects all the text of a block and returns its range, or null for a block with no text. The
+ * editor does not take focus, so a comment field opened for the block can keep it.
+ */
+export const selectBlockText = (editor: Editor, blockIndex: number) => {
+  const { doc } = editor.state;
+  const offset = getBlockOffset(doc, blockIndex);
+  if (offset === null) return null;
+
+  const textRange = getBlockTextRange(doc.child(blockIndex), offset);
+  if (textRange.from >= textRange.to) return null;
+
+  editor.commands.setTextSelection(textRange);
+  return textRange;
+};
 
 export const getBlockNode = (editor: Editor, blockIndex: number): ProseMirrorNode | null => {
   const { doc } = editor.state;
@@ -209,6 +225,16 @@ export const replaceBlockText = (editor: Editor, blockIndex: number, text: strin
   editor.view.focus();
 };
 
+/** Puts new text in place of a range of the lesson text, e.g. the editor's selection. */
+export const replaceTextRange = (editor: Editor, from: number, to: number, text: string) => {
+  editor.view.dispatch(editor.state.tr.insertText(text, from, to));
+  editor.view.focus();
+};
+
+/** Index of the top-level block that holds a position in the lesson text. */
+export const getBlockIndexAt = (editor: Editor, position: number) =>
+  editor.state.doc.resolve(position).index(0);
+
 /** Adds a paragraph with the text right below a block. */
 export const insertParagraphAfter = (editor: Editor, blockIndex: number, text: string) => {
   const { doc, schema, tr } = editor.state;
@@ -223,9 +249,10 @@ export const insertParagraphAfter = (editor: Editor, blockIndex: number, text: s
 export const KEEP_BLOCKS_PLUGIN_KEY = new PluginKey("lessonKeepBlocks");
 
 /**
- * Keeps blocks apart while typing: Backspace at the start of a block and Delete at its end would
- * merge it into its neighbour, or remove it once it is empty. Blocks go away only with the delete
- * button; an emptied block stays and shows its placeholder.
+ * Keeps blocks apart while typing: Backspace at the start of a block and Delete at its end do not
+ * merge it into its neighbour, so emptying a block leaves it with its placeholder. Pressing
+ * Backspace or Delete again in that empty block removes it; the cursor goes to the end of the
+ * block above (Backspace) or the start of the block below (Delete). The last block always stays.
  */
 export const createKeepBlocksPlugin = () =>
   new Plugin({
@@ -238,8 +265,27 @@ export const createKeepBlocksPlugin = () =>
         // Only a cursor directly in a top-level text block; lists keep their own key handling.
         if (!empty || $from.depth !== 1 || !$from.parent.isTextblock) return false;
 
-        if (event.key === "Backspace") return $from.parentOffset === 0;
-        return $from.parentOffset === $from.parent.content.size;
+        const isBackspace = event.key === "Backspace";
+        if ($from.parent.content.size > 0) {
+          return isBackspace
+            ? $from.parentOffset === 0
+            : $from.parentOffset === $from.parent.content.size;
+        }
+
+        const { doc } = view.state;
+        if (doc.childCount === 1) return true;
+
+        const blockIndex = $from.index(0);
+        const blockStart = $from.before(1);
+        const transaction = view.state.tr.delete(blockStart, $from.after(1));
+        const hasBlockAbove = blockIndex > 0;
+        // Near the removed block: the end of the one above, or the start of the one below.
+        const cursorPosition =
+          isBackspace && hasBlockAbove
+            ? Selection.near(transaction.doc.resolve(blockStart), -1)
+            : Selection.near(transaction.doc.resolve(blockStart), 1);
+        view.dispatch(transaction.setSelection(cursorPosition).scrollIntoView());
+        return true;
       },
     },
   });

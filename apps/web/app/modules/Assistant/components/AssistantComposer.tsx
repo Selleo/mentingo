@@ -27,6 +27,8 @@ type AssistantComposerProps = {
   placeholder?: string;
   /** Used inside another surface (e.g. a dialog): no outer spacing and no AI disclosure below. */
   embedded?: boolean;
+  /** Lets an empty message be sent, e.g. when attached notes already say what to do. */
+  canSendEmpty?: boolean;
 };
 
 export function AssistantComposer({
@@ -41,6 +43,7 @@ export function AssistantComposer({
   compact = false,
   placeholder,
   embedded = false,
+  canSendEmpty = false,
 }: AssistantComposerProps) {
   const { t } = useTranslation();
   const composing = useRef(false);
@@ -65,7 +68,7 @@ export function AssistantComposer({
   const [bindingPerson, setBindingPerson] = useState(false);
   const canSend =
     !bindingPerson &&
-    Boolean(value.trim()) &&
+    (canSendEmpty || Boolean(value.trim())) &&
     !tooLong &&
     !disabled &&
     !submitting &&

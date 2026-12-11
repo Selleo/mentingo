@@ -106,6 +106,15 @@ describe("AssistantComposer", () => {
     expect(mic()).toBeDisabled();
   });
 
+  it("sends an empty message only when canSendEmpty is set", () => {
+    const input = props();
+    renderWith().render(<AssistantComposer {...input} value="" canSendEmpty />);
+
+    expect(screen.getByTestId(ASSISTANT_HANDLES.SEND)).toBeEnabled();
+    fireEvent.click(screen.getByTestId(ASSISTANT_HANDLES.SEND));
+    expect(input.onSend).toHaveBeenCalledTimes(1);
+  });
+
   it("appends dictated text to the latest typed draft without sending, including during Stop", async () => {
     const onSend = vi.fn();
     voice.stopRecording.mockImplementation(async () => {

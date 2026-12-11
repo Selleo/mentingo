@@ -5,11 +5,13 @@ import { contentViewerPlugins } from "~/components/RichText/plugins";
 import {
   createKeepBlocksPlugin,
   deleteBlock,
+  getBlockIndexAt,
   getBlockNode,
   getSwitchableBlockType,
   insertParagraphAfter,
   moveBlock,
   replaceBlockText,
+  replaceTextRange,
   setBlockType,
 } from "./lessonBlocks";
 
@@ -22,8 +24,18 @@ const LESSON_HTML = [
   "<h3>Next heading</h3>",
 ].join("");
 
-const createEditor = () =>
-  new Editor({ extensions: contentViewerPlugins, content: LESSON_HTML }) as unknown as ReactEditor;
+const createdEditors: Editor[] = [];
+
+// Editors are destroyed after each test, so nothing they scheduled (e.g. focus) runs after teardown.
+const createEditor = (content = LESSON_HTML) => {
+  const editor = new Editor({ extensions: contentViewerPlugins, content });
+  createdEditors.push(editor);
+  return editor as unknown as ReactEditor;
+};
+
+afterEach(() => {
+  createdEditors.splice(0).forEach((editor) => editor.destroy());
+});
 
 const getBlocks = (editor: ReactEditor) => {
   const blocks: string[] = [];
@@ -43,10 +55,7 @@ describe("lessonBlocks", () => {
   });
 
   it("leaves an empty paragraph when the last block is deleted", () => {
-    const editor = new Editor({
-      extensions: contentViewerPlugins,
-      content: "<p>Only block</p>",
-    }) as unknown as ReactEditor;
+    const editor = createEditor("<p>Only block</p>");
 
     deleteBlock(editor, 0);
 
@@ -122,6 +131,39 @@ describe("lessonBlocks", () => {
     expect(pressKey("Backspace")).toBeFalsy();
   });
 
+  it("removes an empty block on Backspace or Delete and keeps the cursor next to it", () => {
+    const editor = createEditor("<h2>Title</h2><p></p><p>Body</p><p></p>");
+    editor.registerPlugin(createKeepBlocksPlugin());
+    const pressKey = (key: string) =>
+      editor.view.someProp("handleKeyDown", (handleKeyDown) =>
+        handleKeyDown(editor.view, new KeyboardEvent("keydown", { key })),
+      );
+    const emptyParagraphStart = editor.state.doc.child(0).nodeSize + 1;
+
+    editor.commands.setTextSelection(emptyParagraphStart);
+    expect(pressKey("Backspace")).toBe(true);
+    expect(getBlocks(editor)).toEqual(["h2: Title", "paragraph: Body", "paragraph: "]);
+    expect(editor.state.selection.$from.parent.textContent).toBe("Title");
+    expect(editor.state.selection.$from.parentOffset).toBe("Title".length);
+
+    const lastParagraphStart = editor.state.doc.content.size - 1;
+    editor.commands.setTextSelection(lastParagraphStart);
+    expect(pressKey("Delete")).toBe(true);
+    expect(getBlocks(editor)).toEqual(["h2: Title", "paragraph: Body"]);
+  });
+
+  it("keeps the only block even when it is empty", () => {
+    const editor = createEditor("<p></p>");
+    editor.registerPlugin(createKeepBlocksPlugin());
+
+    editor.commands.setTextSelection(1);
+    editor.view.someProp("handleKeyDown", (handleKeyDown) =>
+      handleKeyDown(editor.view, new KeyboardEvent("keydown", { key: "Backspace" })),
+    );
+
+    expect(editor.state.doc.childCount).toBe(1);
+  });
+
   it("turns text into a quote and a quote back into text", () => {
     const editor = createEditor();
 
@@ -168,5 +210,17 @@ describe("lessonBlocks", () => {
       "paragraph: Added text",
       "paragraph: First paragraph",
     ]);
+  });
+
+  it("replaces only a selected part of a paragraph and finds its block", () => {
+    const editor = createEditor();
+    const paragraphStart = editor.state.doc.child(0).nodeSize + 1;
+    const from = paragraphStart + "First ".length;
+    const to = from + "paragraph".length;
+
+    expect(getBlockIndexAt(editor, to)).toBe(1);
+    replaceTextRange(editor, from, to, "sentence");
+
+    expect(getBlocks(editor)[1]).toBe("paragraph: First sentence");
   });
 });

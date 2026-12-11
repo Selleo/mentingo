@@ -43,9 +43,11 @@ import type { GetCourseResponse } from "~/api/generated-api";
 type LessonSidebarProps = {
   course: GetCourseResponse["data"];
   lessonId: string;
+  /** Fills the space it is given and scrolls inside it, instead of sticking to the page. */
+  fillHeight?: boolean;
 };
 
-export const LessonSidebar = ({ course, lessonId }: LessonSidebarProps) => {
+export const LessonSidebar = ({ course, lessonId, fillHeight = false }: LessonSidebarProps) => {
   const { t } = useTranslation();
   const { state } = useLocation();
   const { isCourseStudentModeActive, isPreviewMode } = useCourseAccessProvider();
@@ -92,7 +94,11 @@ export const LessonSidebar = ({ course, lessonId }: LessonSidebarProps) => {
     <TooltipProvider>
       <div
         data-testid={LEARNING_HANDLES.LESSON_SIDEBAR}
-        className="lg:sticky lg:top-[calc(var(--top-bar-height)+var(--mds-space-16))] lg:max-h-[calc(100vh-var(--top-bar-height)-var(--mds-space-32))] lg:overflow-y-auto rounded-mds-card border border-mds-border bg-mds-bg-surface"
+        className={cn("rounded-mds-card border border-mds-border bg-mds-bg-surface", {
+          "lg:sticky lg:top-[calc(var(--top-bar-height)+var(--mds-space-16))] lg:max-h-[calc(100vh-var(--top-bar-height)-var(--mds-space-32))] lg:overflow-y-auto":
+            !fillHeight,
+          "min-h-0 overflow-y-auto": fillHeight,
+        })}
       >
         <div className="flex flex-col gap-y-mds-16 p-mds-16">
           {/* Same type as the section headings in the side navigation. */}

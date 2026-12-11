@@ -1,4 +1,4 @@
-import { memo, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { match } from "ts-pattern";
 
 import Viewer from "~/components/RichText/Viever";
@@ -8,6 +8,7 @@ import { useOptionalCourseAccessProvider } from "~/modules/Courses/context/Cours
 import AiMentorLesson from "./AiMentorLesson/AiMentorLesson";
 import { EmbedLesson } from "./EmbedLesson/EmbedLesson";
 import { LessonBlockInserter } from "./LessonBlockInserter";
+import { useOptionalLessonEditor } from "./LessonEditorContext";
 import { LiveTrainingLesson } from "./LiveTrainingLesson/LiveTrainingLesson";
 import { Quiz } from "./Quiz";
 import { ScormLesson } from "./ScormLesson/ScormLesson";
@@ -79,6 +80,15 @@ export const LessonContentRenderer = memo(
     // Course editors outside learning mode can click text to change it and add blocks (UI mock).
     const isEditingLesson = Boolean(courseExperience?.isAdminExperience) && !hideControls;
     const [lessonEditor, setLessonEditor] = useState<Editor | null>(null);
+    const sharedLessonEditor = useOptionalLessonEditor();
+    const setSharedEditor = sharedLessonEditor?.setEditor;
+
+    // The AI panel in the side column works on this lesson's text while it is being edited.
+    useEffect(() => {
+      if (!setSharedEditor) return;
+      setSharedEditor(isEditingLesson ? lessonEditor : null);
+      return () => setSharedEditor(null);
+    }, [setSharedEditor, isEditingLesson, lessonEditor]);
     const isGuestScormPreview = lesson.type === "scorm" && !user;
     const isRestrictedPreviewActivity =
       isPreviewMode && (lesson.type === "live_training" || isGuestScormPreview);

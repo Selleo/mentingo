@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { MessageSquarePlus, Plus } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -10,7 +10,11 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 
-import { LessonBlockAiDialog } from "./LessonBlockAiDialog";
+import {
+  LESSON_AI_NOTES_PLUGIN_KEY,
+  addLessonAiNote,
+  createLessonAiNotesPlugin,
+} from "./lessonAiNotes";
 import {
   KEEP_BLOCKS_PLUGIN_KEY,
   LIST_BLOCK_TYPES,
@@ -20,9 +24,8 @@ import {
   deleteBlock,
   getBlockNode,
   getSwitchableBlockType,
-  insertParagraphAfter,
   moveBlock,
-  replaceBlockText,
+  selectBlockText,
   setBlockType,
 } from "./lessonBlocks";
 import {
@@ -30,6 +33,7 @@ import {
   BLOCK_MENU_ITEM_CLASS_NAME,
   LessonBlockToolbar,
 } from "./LessonBlockToolbar";
+import { LessonNoteCommentPopover, SelectionFloat } from "./LessonNoteCommentPopover";
 
 import type { BlockMoveDirection, SwitchableBlockType } from "./lessonBlocks";
 import type { Editor } from "@tiptap/react";
@@ -38,11 +42,14 @@ import type { MouseEvent, PropsWithChildren } from "react";
 // UI mock of the lesson edit mode, on top of the editable lesson text:
 // - hovering the gap between two blocks, or above the first or below the last one, shows a dashed
 //   line with a "+ Add block" button that opens a menu of block types (picking one does nothing yet);
-// - hovering a block outlines it and shows a toolbar to switch its type, move it, delete it or use AI
-//   (AI does nothing yet).
+// - hovering a block outlines it and shows a toolbar above it to switch its type, move it, delete
+//   it, or comment on all its text for AI;
+// - selecting text shows a "Comment" button; the comment becomes a note for the AI panel in the side
+//   column, which sends all notes to AI at once.
 // Text, type, order and delete changes happen in the editor only and are not saved.
 
 export const LESSON_BLOCK_INSERTER_TEST_ID = "lesson-block-inserter";
+export const LESSON_SELECTION_COMMENT_BUTTON_TEST_ID = "lesson-selection-comment-button";
 
 // How close (px) the pointer has to be to the middle of a gap for the line to show.
 const GAP_HOVER_DISTANCE = 14;
@@ -54,7 +61,8 @@ const BLOCK_OUTLINE_SIDE_OFFSET = 12;
 // Edit mode: room around and between blocks so the line and its button sit in a gap, not on text.
 const EDIT_MODE_CONTAINER_CLASS_NAME = [
   "relative py-mds-32",
-  "[&_.ProseMirror>*+*]:!mt-mds-32",
+  // Room for a block's toolbar, which sits above the block, without covering the block above.
+  "[&_.ProseMirror>*+*]:!mt-mds-48",
   "[&_.ProseMirror]:outline-none",
   "[&_.ProseMirror>:is(p,h1,h2,h3,h4,h5,h6,ul,ol,blockquote)]:cursor-text",
 ].join(" ");
@@ -70,6 +78,14 @@ type HoveredBlock = {
   left: number;
   width: number;
   height: number;
+};
+
+/** Selected lesson text and where its comment button goes (above the selection's first line). */
+type TextSelectionAnchor = {
+  from: number;
+  to: number;
+  top: number;
+  left: number;
 };
 
 type LessonBlockInserterProps = PropsWithChildren<{
@@ -136,6 +152,23 @@ const findBlockAtPointer = (container: HTMLElement, pointerY: number): HoveredBl
   return blockIndex === -1 ? null : measureBlock(container, blockIndex);
 };
 
+/** Where a comment button or popover goes for a piece of text: above its first line. */
+const measureTextRange = (
+  editor: Editor,
+  container: HTMLElement,
+  from: number,
+  to: number,
+): TextSelectionAnchor => {
+  const containerBox = container.getBoundingClientRect();
+  const start = editor.view.coordsAtPos(from);
+  const end = editor.view.coordsAtPos(to);
+  // On one line it is centred over the text; across lines, over the text's start.
+  const isOneLine = Math.abs(start.top - end.top) < 1;
+  const left = isOneLine ? (start.left + end.left) / 2 : start.left;
+
+  return { from, to, top: start.top - containerBox.top, left: left - containerBox.left };
+};
+
 const isSameBlock = (current: HoveredBlock | null, next: HoveredBlock) =>
   current?.index === next.index &&
   current.top === next.top &&
@@ -145,25 +178,35 @@ const isSameBlock = (current: HoveredBlock | null, next: HoveredBlock) =>
 export function LessonBlockInserter({ enabled, editor, children }: LessonBlockInserterProps) {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
-  const toolbarRef = useRef<HTMLDivElement>(null);
+  // The toolbar and the space between it and its block: the pointer may cross it to the toolbar.
+  const toolbarAreaRef = useRef<HTMLDivElement>(null);
   const [hoveredGap, setHoveredGap] = useState<BlockGap | null>(null);
   const [hoveredBlock, setHoveredBlock] = useState<HoveredBlock | null>(null);
   // While a menu is open the line or toolbar stays where it is, even when the pointer moves to it.
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
   const [isTypeMenuOpen, setIsTypeMenuOpen] = useState(false);
-  // The block the AI dialog works on, or null while it is closed.
-  const [aiBlockIndex, setAiBlockIndex] = useState<number | null>(null);
-  const isAnyMenuOpen = isAddMenuOpen || isTypeMenuOpen || aiBlockIndex !== null;
+  const [textSelection, setTextSelection] = useState<TextSelectionAnchor | null>(null);
+  // The text being commented on, while the comment popover is open.
+  const [commentTarget, setCommentTarget] = useState<TextSelectionAnchor | null>(null);
+  const isAnyMenuOpen = isAddMenuOpen || isTypeMenuOpen || commentTarget !== null;
 
   useEffect(() => {
     if (!enabled || !editor || editor.isDestroyed) return;
 
     // First in line, so it sees Backspace and Delete before the editor's own key handling.
     editor.registerPlugin(createKeepBlocksPlugin(), (plugin, plugins) => [plugin, ...plugins]);
+    editor.registerPlugin(
+      createLessonAiNotesPlugin({
+        accept: t("studentLessonView.editMode.aiNotes.accept"),
+        reject: t("studentLessonView.editMode.aiNotes.reject"),
+      }),
+    );
     return () => {
-      if (!editor.isDestroyed) editor.unregisterPlugin(KEEP_BLOCKS_PLUGIN_KEY);
+      if (editor.isDestroyed) return;
+      editor.unregisterPlugin(KEEP_BLOCKS_PLUGIN_KEY);
+      editor.unregisterPlugin(LESSON_AI_NOTES_PLUGIN_KEY);
     };
-  }, [enabled, editor]);
+  }, [enabled, editor, t]);
 
   // Typing or pasting resizes and moves blocks: keep the outline and toolbar on the block, and drop
   // the add-block line, which would now sit in the wrong place.
@@ -193,13 +236,37 @@ export function LessonBlockInserter({ enabled, editor, children }: LessonBlockIn
     };
   }, [enabled, editor]);
 
+  // Selecting text shows a comment button above it, to tell AI what to change there.
+  useEffect(() => {
+    if (!enabled || !editor) return;
+
+    const handleSelectionUpdate = () => {
+      const container = containerRef.current;
+      const { from, to, empty } = editor.state.selection;
+      const selectedText = editor.state.doc.textBetween(from, to, " ").trim();
+      if (!container || empty || !selectedText) {
+        setTextSelection(null);
+        return;
+      }
+      setTextSelection(measureTextRange(editor, container, from, to));
+    };
+    const handleBlur = () => setTextSelection(null);
+
+    editor.on("selectionUpdate", handleSelectionUpdate);
+    editor.on("blur", handleBlur);
+    return () => {
+      editor.off("selectionUpdate", handleSelectionUpdate);
+      editor.off("blur", handleBlur);
+    };
+  }, [enabled, editor]);
+
   const handleMouseMove = useCallback(
     (event: MouseEvent<HTMLDivElement>) => {
       const container = containerRef.current;
       if (!container || isAnyMenuOpen) return;
 
       // Moving onto the toolbar keeps the block it belongs to.
-      if (event.target instanceof Node && toolbarRef.current?.contains(event.target)) return;
+      if (event.target instanceof Node && toolbarAreaRef.current?.contains(event.target)) return;
 
       const blockAtPointer = findBlockAtPointer(container, event.clientY);
       if (blockAtPointer) {
@@ -257,10 +324,24 @@ export function LessonBlockInserter({ enabled, editor, children }: LessonBlockIn
     setHoveredBlock(null);
   };
 
+  const closeComment = useCallback(() => {
+    setCommentTarget(null);
+    setTextSelection(null);
+    setHoveredBlock(null);
+  }, []);
+
+  // The block toolbar's AI button: a comment on all the block's text.
+  const commentOnBlock = (blockIndex: number) => {
+    const container = containerRef.current;
+    if (!editor || !container) return;
+    const textRange = selectBlockText(editor, blockIndex);
+    if (!textRange) return;
+    setCommentTarget(measureTextRange(editor, container, textRange.from, textRange.to));
+  };
+
   if (!enabled) return <>{children}</>;
 
   const hoveredNode = editor && hoveredBlock ? getBlockNode(editor, hoveredBlock.index) : null;
-  const aiBlockNode = editor && aiBlockIndex !== null ? getBlockNode(editor, aiBlockIndex) : null;
   const hoveredBlockType = hoveredNode ? getSwitchableBlockType(hoveredNode) : null;
   const blockCount = editor?.state.doc.childCount ?? 0;
 
@@ -276,7 +357,8 @@ export function LessonBlockInserter({ enabled, editor, children }: LessonBlockIn
       }}
     >
       {children}
-      {hoveredBlock && (
+      {/* While text is selected, its AI button takes over from the block's toolbar. */}
+      {hoveredBlock && !textSelection && (
         <>
           {/* Only text blocks get an outline; images and videos have their own frame. */}
           {hoveredBlockType && (
@@ -291,43 +373,61 @@ export function LessonBlockInserter({ enabled, editor, children }: LessonBlockIn
               }}
             />
           )}
-          {/* The toolbar sits on the outline's top edge, at its right end. */}
+          {/* The toolbar sits above the outline, at its right end, so it never covers the block's
+              text. Its padding bridges the gap down to the block for the pointer. */}
           <div
-            className="absolute z-20 -translate-x-full -translate-y-1/2"
+            ref={toolbarAreaRef}
+            className="absolute z-20 -translate-x-full -translate-y-full"
             style={{
-              top: hoveredBlock.top - BLOCK_OUTLINE_OFFSET,
+              top: hoveredBlock.top,
               left: hoveredBlock.left + hoveredBlock.width + BLOCK_OUTLINE_SIDE_OFFSET,
+              paddingBottom: BLOCK_OUTLINE_OFFSET,
             }}
           >
             <LessonBlockToolbar
-              ref={toolbarRef}
               blockType={hoveredBlockType}
               canMoveUp={hoveredBlock.index > 0}
               canMoveDown={hoveredBlock.index < blockCount - 1}
               onTypeChange={handleTypeChange}
               onMove={handleMove}
               onDelete={handleDelete}
-              onAiClick={() => setAiBlockIndex(hoveredBlock.index)}
+              onAiClick={() => commentOnBlock(hoveredBlock.index)}
               onTypeMenuOpenChange={setIsTypeMenuOpen}
             />
           </div>
         </>
       )}
-      <LessonBlockAiDialog
-        open={aiBlockIndex !== null}
-        onOpenChange={(open) => {
-          if (open) return;
-          setAiBlockIndex(null);
-          setHoveredBlock(null);
-        }}
-        blockText={aiBlockNode?.textContent ?? ""}
-        onReplace={(text) => {
-          if (editor && aiBlockIndex !== null) replaceBlockText(editor, aiBlockIndex, text);
-        }}
-        onInsertBelow={(text) => {
-          if (editor && aiBlockIndex !== null) insertParagraphAfter(editor, aiBlockIndex, text);
-        }}
-      />
+      {textSelection && !commentTarget && containerRef.current && (
+        <SelectionFloat
+          top={textSelection.top}
+          left={textSelection.left}
+          containerWidth={containerRef.current.clientWidth}
+        >
+          <button
+            type="button"
+            data-testid={LESSON_SELECTION_COMMENT_BUTTON_TEST_ID}
+            // Keeps the editor's focus, so the selection stays highlighted.
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => setCommentTarget(textSelection)}
+            className="flex items-center gap-mds-8 whitespace-nowrap rounded-full border border-mds-border bg-mds-bg-surface px-mds-12 py-mds-4 text-mds-button-sm font-semibold text-primary-700 shadow-lg transition-colors hover:bg-primary-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--mds-color-focus-outline)]"
+          >
+            <MessageSquarePlus aria-hidden="true" className="size-4 shrink-0" />
+            {t("studentLessonView.editMode.aiNotes.comment")}
+          </button>
+        </SelectionFloat>
+      )}
+      {commentTarget && containerRef.current && (
+        <LessonNoteCommentPopover
+          top={commentTarget.top}
+          left={commentTarget.left}
+          containerWidth={containerRef.current.clientWidth}
+          onClose={closeComment}
+          onSubmit={(comment) => {
+            if (editor) addLessonAiNote(editor, { ...commentTarget, comment });
+            closeComment();
+          }}
+        />
+      )}
       {hoveredGap && (
         <div
           data-testid={LESSON_BLOCK_INSERTER_TEST_ID}

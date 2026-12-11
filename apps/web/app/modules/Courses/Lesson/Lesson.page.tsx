@@ -24,7 +24,8 @@ import {
 import { LearningModeBanner } from "~/modules/Courses/Lesson/LearningModeBanner";
 import { LessonContent } from "~/modules/Courses/Lesson/LessonContent";
 import { LessonEditModeBanner } from "~/modules/Courses/Lesson/LessonEditModeBanner";
-import { LessonSidebar } from "~/modules/Courses/Lesson/LessonSidebar";
+import { LessonEditorProvider } from "~/modules/Courses/Lesson/LessonEditorContext";
+import { LessonSideColumn } from "~/modules/Courses/Lesson/LessonSideColumn";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { setPageTitle } from "~/utils/setPageTitle";
 
@@ -243,25 +244,28 @@ export default function LessonPage() {
         aboveBreadcrumbs={<LearningModeBanner />}
       >
         <div className="flex w-full max-w-full flex-col gap-6">
-          <LessonEditModeBanner />
-          <div className="flex w-full max-w-full flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:items-start">
-            <div className="flex w-full min-w-0 flex-col">
-              <LessonContent
-                showPreviewNotice
-                focusTitleOnMount={focusedLessonId !== lessonId}
-                onTitleFocused={() => setFocusedLessonId(lessonId)}
-                key={`${lesson.id}:${lesson.learningStateId ?? "current"}`}
-                lesson={lesson}
-                course={course}
-                handlePrevious={() => handlePrevLesson(lessonId, course.chapters)}
-                handleNext={() => handleNextLesson(lessonId, course.chapters)}
-                isFirstLesson={isFirst}
-                isLastLesson={isLast}
-                lessonLoading={lessonLoading}
-              />
+          <LessonEditorProvider>
+            <div className="flex w-full max-w-full flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:items-start">
+              {/* Above the lesson content only, so the side column starts at the top. */}
+              <div className="flex w-full min-w-0 flex-col gap-6">
+                <LessonEditModeBanner />
+                <LessonContent
+                  showPreviewNotice
+                  focusTitleOnMount={focusedLessonId !== lessonId}
+                  onTitleFocused={() => setFocusedLessonId(lessonId)}
+                  key={`${lesson.id}:${lesson.learningStateId ?? "current"}`}
+                  lesson={lesson}
+                  course={course}
+                  handlePrevious={() => handlePrevLesson(lessonId, course.chapters)}
+                  handleNext={() => handleNextLesson(lessonId, course.chapters)}
+                  isFirstLesson={isFirst}
+                  isLastLesson={isLast}
+                  lessonLoading={lessonLoading}
+                />
+              </div>
+              <LessonSideColumn course={course} lessonId={lessonId} />
             </div>
-            <LessonSidebar course={course} lessonId={lessonId} />
-          </div>
+          </LessonEditorProvider>
         </div>
       </PageWrapper>
     </CourseAccessProvider>

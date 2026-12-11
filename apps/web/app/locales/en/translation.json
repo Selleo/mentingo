@@ -4672,31 +4672,9 @@
         "changeType": "Change block type",
         "moveUp": "Move up",
         "moveDown": "Move down",
-        "ai": "Edit with AI",
+        "ai": "Comment for AI",
         "edit": "Edit",
         "delete": "Delete block"
-      },
-      "aiDialog": {
-        "title": "Edit with AI",
-        "description": "Ask AI for changes and switch between versions. Use the finished text to replace the block or add it as a new block below.",
-        "instructionLabel": "What to change",
-        "instructionPlaceholder": "Describe what to change, e.g. make it friendlier",
-        "actions": {
-          "improve": "Improve writing",
-          "shorten": "Make shorter",
-          "expand": "Make longer",
-          "simplify": "Simplify",
-          "fixGrammar": "Fix spelling and grammar"
-        },
-        "currentText": "Current text",
-        "writing": "AI is writing…",
-        "send": "Send",
-        "replace": "Replace block",
-        "insertBelow": "Add as new block",
-        "versionOf": "Version {{number}} of {{count}}",
-        "previousVersion": "Previous version",
-        "nextVersion": "Next version",
-        "yourSuggestion": "Your suggestion"
       },
       "title": "Edit mode",
       "hint": "turn on learning mode to go through the lesson as a learner",
@@ -4708,6 +4686,30 @@
         "assetLibrary": "Asset library",
         "bulletList": "Bulleted list",
         "orderedList": "Numbered list"
+      },
+      "aiNotes": {
+        "panelTitle": "AI assistant",
+        "emptyNotes": "Write what to change in the whole lesson, or select text and add a comment. Collect several comments and send them together.",
+        "comment": "Comment",
+        "commentLabel": "Comment for AI",
+        "commentPlaceholder": "What should change here?",
+        "addComment": "Add comment",
+        "removeNote": "Remove comment",
+        "proposalReady": "Proposal in the lesson · version {{version}}",
+        "composerPlaceholder": "Describe the changes or send the comments as they are",
+        "proposalsCount_one": "{{count}} proposal",
+        "proposalsCount_other": "{{count}} proposals",
+        "acceptAll": "Accept all",
+        "rejectAll": "Reject all",
+        "accept": "Accept",
+        "reject": "Reject",
+        "refinePlaceholder": "Ask for more changes, e.g. even shorter",
+        "wholeLesson_one": "Whole lesson · {{count}} paragraph",
+        "wholeLesson_other": "Whole lesson · {{count}} paragraphs",
+        "lessonPlaceholder": "Write what to change in the whole lesson",
+        "writing": "AI is writing…",
+        "thinking_one": "AI is working on {{count}} piece…",
+        "thinking_other": "AI is working on {{count}} pieces…"
       }
     },
     "error": {

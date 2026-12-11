@@ -4671,31 +4671,9 @@
         "changeType": "Blocktyp ändern",
         "moveUp": "Nach oben verschieben",
         "moveDown": "Nach unten verschieben",
-        "ai": "Mit KI bearbeiten",
+        "ai": "Kommentar für die KI",
         "edit": "Bearbeiten",
         "delete": "Block löschen"
-      },
-      "aiDialog": {
-        "title": "Mit KI bearbeiten",
-        "description": "Bitte die KI um Änderungen und wechsle zwischen den Versionen. Ersetze mit dem fertigen Text den Block oder füge ihn als neuen Block darunter ein.",
-        "instructionLabel": "Was ändern",
-        "instructionPlaceholder": "Beschreibe die Änderung, z. B. freundlicher formulieren",
-        "actions": {
-          "improve": "Stil verbessern",
-          "shorten": "Kürzen",
-          "expand": "Erweitern",
-          "simplify": "Vereinfachen",
-          "fixGrammar": "Rechtschreibung und Grammatik korrigieren"
-        },
-        "currentText": "Aktueller Text",
-        "writing": "KI schreibt…",
-        "send": "Senden",
-        "replace": "Block ersetzen",
-        "insertBelow": "Als neuen Block hinzufügen",
-        "versionOf": "Version {{number}} von {{count}}",
-        "previousVersion": "Vorherige Version",
-        "nextVersion": "Nächste Version",
-        "yourSuggestion": "Dein Vorschlag"
       },
       "title": "Bearbeitungsmodus",
       "hint": "aktiviere den Lernmodus, um die Lektion wie Lernende zu durchlaufen",
@@ -4707,6 +4685,30 @@
         "assetLibrary": "Medienbibliothek",
         "bulletList": "Aufzählung",
         "orderedList": "Nummerierte Liste"
+      },
+      "aiNotes": {
+        "panelTitle": "KI-Assistent",
+        "emptyNotes": "Schreibe, was in der ganzen Lektion geändert werden soll, oder markiere Text und füge einen Kommentar hinzu. Sammle mehrere Kommentare und sende sie zusammen.",
+        "comment": "Kommentieren",
+        "commentLabel": "Kommentar für die KI",
+        "commentPlaceholder": "Was soll sich hier ändern?",
+        "addComment": "Kommentar hinzufügen",
+        "removeNote": "Kommentar entfernen",
+        "proposalReady": "Vorschlag in der Lektion · Version {{version}}",
+        "composerPlaceholder": "Beschreibe die Änderungen oder sende nur die Kommentare",
+        "proposalsCount_one": "{{count}} Vorschlag",
+        "proposalsCount_other": "{{count}} Vorschläge",
+        "acceptAll": "Alle annehmen",
+        "rejectAll": "Alle ablehnen",
+        "accept": "Annehmen",
+        "reject": "Ablehnen",
+        "refinePlaceholder": "Bitte um weitere Änderungen, z. B. noch kürzer",
+        "wholeLesson_one": "Ganze Lektion · {{count}} Absatz",
+        "wholeLesson_other": "Ganze Lektion · {{count}} Absätze",
+        "lessonPlaceholder": "Schreibe, was in der ganzen Lektion geändert werden soll",
+        "writing": "KI schreibt…",
+        "thinking_one": "KI arbeitet an {{count}} Abschnitt…",
+        "thinking_other": "KI arbeitet an {{count}} Abschnitten…"
       }
     },
     "error": {
