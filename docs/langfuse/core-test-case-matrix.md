@@ -462,7 +462,7 @@ These tests exercise application behavior using synthetic fixtures. The model ca
 
 | Feature | Repository tests and assertions |
 | --- | --- |
-| Course translation | [Batch retries and concurrent edits](../../apps/api/src/courses/__tests__/course-translation-batch.e2e-spec.ts) cover failed-batch isolation and the saved values. [Worker recovery](../../apps/api/src/courses/__tests__/course-translation-job.e2e-spec.ts) covers rate limits, restart and preserving an author edit. |
+| Course translation | [Batch retries and concurrent edits](../../apps/api/src/courses/__tests__/course-translation-batch.e2e-spec.ts) cover failed-batch isolation and the saved values. [Worker recovery](../../apps/api/src/courses/__tests__/course-translation-job.e2e-spec.ts) covers rate limits, restart and preserving an author edit. [Whole-course provider experiment](core-evaluation-runbook.md#evaluate-whole-course-translation) |
 | Course authoring | [Native apply](../../apps/api/src/luma/__tests__/course-authoring-native-apply.e2e-spec.ts) covers stale proposal rejection, preserving a concurrent edit and reuse of the apply receipt. |
 | Dictation | [Transcription tests](../../apps/api/src/audio/__tests__/audio-transcription.e2e-spec.ts) cover authorized recording, sequence ordering, cancellation and disconnect. |
 | Voice Mentor | [Session tests](../../apps/api/src/audio/__tests__/audio-voice-mentor-sessions.e2e-spec.ts) cover startup, cancellation and reconnect. [Turn tests](../../apps/api/src/audio/__tests__/audio-voice-mentor-turns.e2e-spec.ts) cover persisted exchanges and partial transcripts. |

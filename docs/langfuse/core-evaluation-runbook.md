@@ -170,13 +170,20 @@ The audio driver sends chunks and `STOP_AUDIO`, then observes the final transcri
 
 Reassessment must retain original input/output and source-report hashes, identify imports explicitly, and preserve prior failures and contract corrections. If a local receipt is lost, recover only identities established by preserved strict verification and mark the recovery; never invent unavailable run names or media receipt fields. Keep any duplicate import separately and select the original verified root rather than replacing it opportunistically.
 
-### Compare course translation payloads
+### Evaluate whole-course translation
 
-Use the whole-course test from #2401 with `LIVE_COURSE_TRANSLATION_FIXTURE=scale`, a disposable Core runtime, and the same provider route and model for both runs. The benchmark compares the same six chapters, 24 rich-text lessons and one quiz through authenticated Core HTTP, then checks the saved locale.
+Use disposable local PostgreSQL and Redis instances with the backend test environment and the intended translation provider configured. Set `DATABASE_TEST_URL` to a separate loopback database named `translation_eval_<hex>`. The experiment creates fresh English content with a Polish target locale, including two rich-text lessons and a quiz.
 
-Ordinary content uses `courseTranslationCompactPrompt` and sends context shared by every item only once. Batches containing Mentor or Judge configuration use the existing `translationPrompt` with their full per-item context. Use the bundled compact prompt for review runs, or compare the effective prompt fingerprint with the reviewed Langfuse version. Before a managed rollout, publish the reviewed compact template under `courseTranslationCompactPrompt`. The app uses its bundled template if the managed prompt is unavailable.
+```sh
+NODE_OPTIONS=--experimental-vm-modules RUN_LIVE_COURSE_TRANSLATION=1 \
+LIVE_COURSE_TRANSLATION_ROUTE=core LIVE_COURSE_TRANSLATION_REPORT=/tmp/course-translation.json \
+pnpm -C apps/api test:e2e --runInBand \
+  --runTestsByPath test/evaluations/long-course-translation-live.e2e-spec.ts
+```
 
-On 8 December 2026, paired Core runs with GPT-6 Luna both passed structural course readback with 16 translation calls. Estimated serialized input decreased from 28,787 to 19,666 tokens and the largest input decreased from 9,424 to 6,865 bytes. Estimated output was 25,898 and 26,103 tokens. Elapsed request and readback time was 11.6 and 12.5 seconds, respectively. These are single runs. Record actual billed usage and repeat runs before drawing conclusions about cost or latency. Spot-check key rules and quiz meaning in addition to the automated structural checks.
+Set `LIVE_COURSE_TRANSLATION_FIXTURE=scale` for six chapters, 24 rich-text lessons and one quiz. The test starts the translation job through authenticated Core HTTP, dispatches the outbox event to the worker and polls the same job until it settles. It verifies the completed field count, saved locale, original content, rich-text structure and quiz options. The selected route must match every observed translation call.
+
+The local report records prompt fingerprints, estimated serialized tokens, peak parallel batches, provider statuses seen by Core and time to persisted readback. Run comparisons sequentially with the same fixture, route, model and prompt configuration. For meaning and consistent terminology, review the synthetic saved output separately. Token estimates describe serialized messages. Provider billing may also include reasoning and retries.
 
 ## 6. Record actual results in Langfuse
 
