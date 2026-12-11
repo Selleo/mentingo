@@ -10284,7 +10284,8 @@
   "coursesViewToggle": {
     "label": "Courses view",
     "catalogue": "Catalogue",
-    "table": "Course management"
+    "table": "Course management",
+    "list": "Course list"
   },
   "platformFeatures": {
     "needsSetup": {

@@ -10180,7 +10180,8 @@
   "coursesViewToggle": {
     "label": "Vista de cursos",
     "catalogue": "Catálogo",
-    "table": "Tabla"
+    "table": "Tabla",
+    "list": "Lista de cursos"
   },
   "platformFeatures": {
     "needsSetup": {

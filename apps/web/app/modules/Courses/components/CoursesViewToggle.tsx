@@ -1,4 +1,5 @@
 import { Link } from "@remix-run/react";
+import { PERMISSIONS } from "@repo/shared";
 import { BookOpen, Folder } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -11,6 +12,7 @@ import {
   SegmentedControlCount,
   segmentedControlClassName,
 } from "~/components/ui/segmented-control";
+import { usePermissions } from "~/hooks/usePermissions";
 import { cn } from "~/lib/utils";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 
@@ -60,7 +62,10 @@ const MORPH_STYLE = { viewTransitionName: COURSES_VIEW_TOGGLE_MORPH_NAME };
 export function CoursesViewToggle({ active, className }: CoursesViewToggleProps) {
   const { t } = useTranslation();
   const language = useLanguageStore((state) => state.language);
-  // Courses in the unfiltered table (archived excluded), the same query the table opens with.
+  const { hasAccess: canManageCourses } = usePermissions({
+    required: [PERMISSIONS.COURSE_UPDATE, PERMISSIONS.COURSE_UPDATE_OWN],
+  });
+
   const { data: tableCourseCount } = useCoursesTableTotal({
     ...COURSES_TABLE_DEFAULT_PARAMS,
     language,
@@ -85,7 +90,7 @@ export function CoursesViewToggle({ active, className }: CoursesViewToggleProps)
     {
       view: COURSES_VIEWS.TABLE,
       path: COURSES_TABLE_PATH,
-      label: t("coursesViewToggle.table"),
+      label: canManageCourses ? t("coursesViewToggle.table") : t("coursesViewToggle.list"),
       Icon: Folder,
       count: tableCourseCount,
       onIntent: prefetchTableView,

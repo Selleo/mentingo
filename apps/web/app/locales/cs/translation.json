@@ -10315,7 +10315,8 @@
   "coursesViewToggle": {
     "label": "Zobrazení kurzů",
     "catalogue": "Katalog",
-    "table": "Správa kurzů"
+    "table": "Správa kurzů",
+    "list": "Seznam kurzů"
   },
   "platformFeatures": {
     "needsSetup": {

@@ -9764,7 +9764,8 @@
   "coursesViewToggle": {
     "label": "Vue des cours",
     "catalogue": "Catalogue",
-    "table": "Tableau"
+    "table": "Tableau",
+    "list": "Liste des cours"
   },
   "platformFeatures": {
     "needsSetup": {
