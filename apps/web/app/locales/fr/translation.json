@@ -8239,6 +8239,7 @@
       "discussionReply": "Nouvelles réponses dans une discussion",
       "tenantUserCapacity": "Alerte de capacité d'utilisateurs",
       "contentMarketplaceCourseUpdate": "Mise à jour de cours du marketplace",
+      "newPublicCourse": "Nouveau cours public",
       "courseDueDatesAtRisk": "Dates limites de cours menacées"
     },
     "recipients": {

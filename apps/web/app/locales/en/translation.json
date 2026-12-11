@@ -8724,6 +8724,7 @@
       "discussionReply": "New replies in a discussion",
       "tenantUserCapacity": "User capacity alert",
       "contentMarketplaceCourseUpdate": "Marketplace course update",
+      "newPublicCourse": "New public course",
       "courseDueDatesAtRisk": "Course due dates at risk"
     },
     "canvas": {
