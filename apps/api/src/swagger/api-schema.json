@@ -41387,6 +41387,13 @@
               },
               "isManagerPreview": {
                 "type": "boolean"
+              },
+              "enrolledParticipantCount": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "updatedAt": {
+                "type": "string"
               }
             },
             "required": [

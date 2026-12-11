@@ -7,6 +7,27 @@ import { renderWith } from "~/utils/testUtils";
 import DeadlineModal from "./DeadlineModal";
 
 describe("DeadlineModal", () => {
+  it("shows each group's current deadline in the app language date format", () => {
+    renderWith().render(
+      <DeadlineModal
+        deadlineEnabledDraft
+        groupDeadlines={[
+          { id: "group-1", name: "Sales", deadline: "2026-08-01", isMandatory: true },
+        ]}
+        isSaving={false}
+        onChangeGroupDeadlines={vi.fn()}
+        onClose={vi.fn()}
+        onSave={vi.fn()}
+        onToggleDeadline={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByText(`Current deadline: ${new Date(2026, 7, 1).toLocaleDateString("en")}`),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/2026-08-01/)).not.toBeInTheDocument();
+  });
+
   it("closes with Escape", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();

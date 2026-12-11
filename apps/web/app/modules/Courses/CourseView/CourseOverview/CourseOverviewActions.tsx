@@ -1,6 +1,6 @@
 import { Link, useLocation, useParams } from "@remix-run/react";
 import { PERMISSIONS, COURSE_STATUSES } from "@repo/shared";
-import { GraduationCap, Info, Play } from "lucide-react";
+import { GraduationCap, Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { useEnrollCourse } from "~/api/mutations";
@@ -25,15 +25,16 @@ import { CourseRepetition } from "../../components/CourseRepetition";
 import { useCourseAccessProvider } from "../../context/CourseAccessProvider";
 
 // Large buttons are 32px padded; on phones the hero card is narrower than "Enter learning mode" at
-// that size, so they use 16px there, never grow past the card and cut a long label.
-const ACTION_BUTTON_CLASS_NAME = "max-w-full px-mds-16 sm:px-[var(--mds-space-32)]";
+// that size, so they use 16px there, never grow past the card and cut a long label. The hero sits on
+// the brand colour, so its main action takes a darker shade of the same palette to stand out.
+const ACTION_BUTTON_CLASS_NAME =
+  "max-w-full bg-primary-950 px-mds-16 text-white sm:px-[var(--mds-space-32)]";
 const ACTION_LABEL_CLASS_NAME = "min-w-0 truncate";
 
 type CourseOverviewActionsProps = {
   isTogglingLearningMode: boolean;
   onContinueLearning: () => void;
   onEnrollmentCompleted: () => void;
-  onOpenDetails: () => void;
   onToggleLearningMode: () => void;
 };
 
@@ -41,7 +42,6 @@ export default function CourseOverviewActions({
   isTogglingLearningMode,
   onContinueLearning,
   onEnrollmentCompleted,
-  onOpenDetails,
   onToggleLearningMode,
 }: CourseOverviewActionsProps) {
   const { t } = useTranslation();
@@ -78,12 +78,31 @@ export default function CourseOverviewActions({
     onEnrollmentCompleted();
   };
 
+  const continueLearningButton = (
+    <Button
+      data-testid={COURSE_OVERVIEW_HANDLES.START_LEARNING_BUTTON}
+      size="lg"
+      onClick={onContinueLearning}
+      className={cn("flex items-center gap-2 shadow-2xl", ACTION_BUTTON_CLASS_NAME)}
+    >
+      <Play className="size-4 shrink-0" fill="currentColor" />
+
+      <span className={ACTION_LABEL_CLASS_NAME}>
+        {t("modernCourseView.overview.continueLearning")}
+      </span>
+    </Button>
+  );
+
   const renderPrimaryAction = () => {
-    if (isAdminExperience || (canEditCourse && isCourseStudentModeActive)) {
+    // Editors in learning mode study the course like a learner; they leave learning mode from the
+    // banner above the page.
+    if (canEditCourse && isCourseStudentModeActive) return continueLearningButton;
+
+    if (isAdminExperience) {
       const learningModeButton = (
         <Button
           data-testid={COURSE_OVERVIEW_HANDLES.STUDENT_MODE_BUTTON}
-          disabled={isTogglingLearningMode || (isDraftCourse && !isCourseStudentModeActive)}
+          disabled={isTogglingLearningMode || isDraftCourse}
           size="lg"
           onClick={onToggleLearningMode}
           className={cn(
@@ -94,16 +113,12 @@ export default function CourseOverviewActions({
           <GraduationCap className="size-4 shrink-0" />
 
           <span className={ACTION_LABEL_CLASS_NAME}>
-            {t(
-              isCourseStudentModeActive
-                ? "modernCourseView.learningMode.exit"
-                : "modernCourseView.learningMode.enter",
-            )}
+            {t("modernCourseView.learningMode.enter")}
           </span>
         </Button>
       );
 
-      if (isDraftCourse && !isCourseStudentModeActive) {
+      if (isDraftCourse) {
         return (
           <TooltipProvider>
             <Tooltip>
@@ -164,20 +179,7 @@ export default function CourseOverviewActions({
 
     if (isCourseAttemptCompleted(course)) return null;
 
-    return (
-      <Button
-        data-testid={COURSE_OVERVIEW_HANDLES.START_LEARNING_BUTTON}
-        size="lg"
-        onClick={onContinueLearning}
-        className={cn("flex items-center gap-2 shadow-2xl", ACTION_BUTTON_CLASS_NAME)}
-      >
-        <Play className="size-4 shrink-0" fill="currentColor" />
-
-        <span className={ACTION_LABEL_CLASS_NAME}>
-          {t("modernCourseView.overview.continueLearning")}
-        </span>
-      </Button>
-    );
+    return continueLearningButton;
   };
 
   return (
@@ -189,20 +191,6 @@ export default function CourseOverviewActions({
       {isEffectiveStudentExperience && !course.learningState?.repetition && (
         <CourseRepetition course={course} />
       )}
-
-      <Button
-        data-testid={COURSE_OVERVIEW_HANDLES.DETAILS_BUTTON}
-        variant="outline-inverse"
-        size="lg"
-        onClick={onOpenDetails}
-        className={cn("flex items-center gap-2 transition", ACTION_BUTTON_CLASS_NAME)}
-      >
-        <Info className="size-4 shrink-0" />
-
-        <span className={ACTION_LABEL_CLASS_NAME}>
-          {t("modernCourseView.overview.courseDetails")}
-        </span>
-      </Button>
     </div>
   );
 }

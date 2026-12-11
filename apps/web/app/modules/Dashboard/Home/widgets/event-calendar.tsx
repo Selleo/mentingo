@@ -266,7 +266,10 @@ export function WidgetEventCalendar() {
                   tbody: "grid min-h-0 flex-1 grid-rows-6",
                   row: "flex min-h-0 w-full",
                   cell: "flex min-h-0 flex-1 items-center justify-center p-0 text-center text-xs",
-                  day: "relative size-9 rounded-full p-0 text-xs text-mds-text hover:bg-mds-bg-subtle aria-selected:hover:bg-primary-600 after:absolute after:bottom-1.5 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:content-['']",
+                  // The card has a fixed height, so on laptops a week row can be lower than 36px:
+                  // the day circle follows the row height (up to 36px) instead of overlapping the
+                  // next week, and the event dot stays inside it.
+                  day: "relative aspect-square h-full max-h-9 w-auto rounded-full p-0 text-xs text-mds-text hover:bg-mds-bg-subtle aria-selected:hover:bg-primary-600 after:absolute after:bottom-[6%] after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:content-['']",
                 }}
               />
               <Separator className="my-2 md:hidden" />

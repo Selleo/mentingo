@@ -4376,7 +4376,10 @@
         "averageLearningTime": "Vidutinis mokymosi laikas",
         "averageLearningTimeTooltip": "Vidutinis laikas, kurį visi naudotojai praleidžia šiame kurse.",
         "activeStudents": "Aktyvūs mokiniai",
-        "activeStudentsTooltip": "Studentų, kurie įsitraukė į kursą, skaičius."
+        "activeStudentsTooltip": "Studentų, kurie įsitraukė į kursą, skaičius.",
+        "enrolledCountCaption": "žmonės kurse",
+        "completionRateCaption": "{{completed}} iš {{total}} žmonių",
+        "perPersonCaption": "vidutiniškai vienam žmogui"
       },
       "empty": {
         "noUsers": "Nėra vartotojų",
@@ -4472,13 +4475,27 @@
     }
   },
   "courseChapterView": {
+    "legend": {
+      "completed": "Baigta",
+      "inProgress": "Vykdoma",
+      "notStarted": "Reikia atlikti",
+      "blocked": "Užrakinta",
+      "awaitingReview": "Laukia įvertinimo",
+      "failed": "Neišlaikyta"
+    },
     "other": {
       "lesson": "Pamoka",
       "lessons": "Pamokos",
       "quiz": "Viktorina",
       "quizzes": "Viktorinos",
       "free": "Nemokama",
-      "public": "Viešas"
+      "public": "Viešas",
+      "editLesson": "Redaguoti pamoką {{title}}",
+      "questionCount_one": "{{count}} klausimas",
+      "questionCount_few": "{{count}} klausimai",
+      "questionCount_many": "{{count}} klausimo",
+      "questionCount_other": "{{count}} klausimų",
+      "statusLegend": "Pamokų būsenų legenda"
     }
   },
   "forgotPasswordView": {
@@ -5058,7 +5075,7 @@
     },
     "courseChat": {
       "title": "Kurso diskusija",
-      "newThreadPlaceholder": "Pradėkite naują diskusiją...",
+      "newThreadPlaceholder": "Užduokite klausimą arba pasidalykite mintimi…",
       "startThread": "Pradėti temą",
       "messagesTitle": "Žinutės",
       "noThreadSelected": "Pasirinkite temą",
@@ -5086,7 +5103,8 @@
       "mentionedToast": "Kažkas paminėjo jus kurso diskusijoje.",
       "sendError": "Nepavyko išsiųsti žinutės.",
       "deleteError": "Nepavyko ištrinti žinutės.",
-      "reactionError": "Nepavyko išsaugoti reakcijos."
+      "reactionError": "Nepavyko išsaugoti reakcijos.",
+      "publish": "Paskelbti"
     }
   },
   "studentChapterView": {
@@ -6907,6 +6925,10 @@
       "enabled": "Įjungta",
       "disabled": "Išjungta"
     },
+    "editMode": {
+      "title": "Redagavimo režimas",
+      "hint": "Spustelėkite elementą, kad jį pakeistumėte"
+    },
     "learningMode": {
       "title": "Šį kursą mokotės mokymosi režimu",
       "description": "Jūsų mokymosi pažanga stebima. Baigtos pamokos įtraukiamos į asmeninę pažangą ir kurso statistiką.",
@@ -6919,12 +6941,11 @@
       "manageCategories": "Tvarkyti kategorijas",
       "settingsDescription": "Tvarkykite šio kurso nustatymus.",
       "titlePlaceholder": "Įveskite kurso pavadinimą...",
-      "editMedia": "Redaguoti mediją",
+      "editMedia": "Keisti viršelį",
+      "chaptersProgress_one": "{{completed}} iš {{total}} skyriaus",
+      "chaptersProgress_few": "{{completed}} iš {{total}} skyrių",
+      "chaptersProgress_other": "{{completed}} iš {{total}} skyrių",
       "continueLearning": "Tęsti mokymąsi",
-      "courseDetails": "Kurso informacija",
-      "closeDetails": "Uždaryti kurso informaciją",
-      "aboutCourse": "Apie šį kursą",
-      "description": "Aprašymas",
       "descriptionPlaceholder": "Įveskite kurso aprašymą...",
       "whatYouWillMaster": "Ko išmoksite",
       "noLearningOutcomes": "Mokymosi rezultatai dar nepridėti.",
@@ -6959,8 +6980,10 @@
       "save": "Įkelti mediją"
     },
     "stats": {
+      "showCertificate": "Rodyti sertifikatą",
       "yourProgress": "Jūsų pažanga",
       "remaining": "liko",
+      "remainingApprox": "Liko apie {{time}}.",
       "courseFinished": "Kursas baigtas",
       "chapterProgress_one": "{{completed}} / {{total}} skyrius",
       "chapterProgress_few": "{{completed}} / {{total}} skyriai",
@@ -6970,7 +6993,7 @@
         "hours": "{{hours}} val.",
         "hoursAndMinutes": "{{hours}} val. {{minutes}} min."
       },
-      "trackProgress": "kad galėtumėte stebėti pažangą.",
+      "trackProgressHint": "Pažanga atsiras, kai pradėsite mokytis.",
       "deadline": "Terminas",
       "daysLeft_one": "Liko {{count}} diena",
       "daysLeft_few": "Liko {{count}} dienos",
@@ -6980,7 +7003,12 @@
       "notIssuedYet": "Dar neišduotas",
       "certificateDate": "Išduota",
       "certificateExpiry": "Galioja iki",
-      "aboutAuthor": "Apie autorių"
+      "aboutAuthor": "Apie autorių",
+      "language": "Kalba",
+      "participants": "Dalyviai",
+      "updated": "Atnaujinta",
+      "details": "Informacija",
+      "author": "Autorius"
     },
     "certificate": {
       "close": "Uždaryti sertifikato nustatymus",
@@ -7013,6 +7041,7 @@
     },
     "contents": {
       "title": "Turinys",
+      "students": "Studentai",
       "statistics": "Statistika",
       "edit": "Redaguoti turinį",
       "missingTranslationsTitle": "Trūksta vertimų",
@@ -7037,7 +7066,27 @@
         "quiz": "Testas",
         "aiMentor": "DI mentorius",
         "lesson": "Pamoka"
-      }
+      },
+      "about": "Apie kursą"
+    },
+    "about": {
+      "descriptionTitle": "Kurso aprašymas",
+      "learningOutcomesTitle": "Mokymosi rezultatai",
+      "empty": "Šis kursas dar neturi aprašymo ar mokymosi rezultatų.",
+      "editDescription": "Redaguoti kurso aprašymą"
+    },
+    "settingsCard": {
+      "title": "Kurso nustatymai",
+      "language": "Kalba",
+      "category": "Kategorija",
+      "certificate": "Sertifikatas",
+      "certificateDescription": "Užbaigus visas pamokas",
+      "configure": "Konfigūruoti",
+      "deadline": "Užbaigimo terminas",
+      "nearestDeadline": "Artimiausias terminas",
+      "noDeadline": "Termino nėra",
+      "moreSettings": "Daugiau nustatymų",
+      "lessSettings": "Mažiau nustatymų"
     }
   },
   "courseAuthoring": {

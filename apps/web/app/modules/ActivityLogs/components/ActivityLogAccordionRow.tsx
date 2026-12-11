@@ -26,7 +26,7 @@ export const ActivityLogAccordionRow = ({
       <TableRow
         key={row.id}
         data-state={isExpanded ? "open" : undefined}
-        className={cn("hover:bg-neutral-100", isExpanded && "bg-neutral-50")}
+        className={cn("hover:bg-neutral-50", isExpanded && "bg-neutral-50")}
       >
         {row.getVisibleCells().map((cell, index) => (
           <TableCell key={cell.id} className={index === columnsLength - 1 ? "text-right" : ""}>

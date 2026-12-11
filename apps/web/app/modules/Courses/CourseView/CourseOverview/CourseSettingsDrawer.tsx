@@ -1,5 +1,5 @@
 import { Settings } from "lucide-react";
-import { Suspense, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -9,7 +9,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "~/components/ui/sheet";
-import { CourseEnrolled } from "~/modules/Admin/EditCourse/CourseEnrolled/CourseEnrolled";
+import { TabNav, TabNavItem } from "~/components/ui/tab-nav";
 import CoursePricing from "~/modules/Admin/EditCourse/CoursePricing/CoursePricing";
 import { CourseSettingsSwitches } from "~/modules/Admin/EditCourse/CourseSettings/components/CourseSettingsSwitches";
 import CourseStatus from "~/modules/Admin/EditCourse/CourseStatus/CourseStatus";
@@ -17,7 +17,6 @@ import { EDIT_COURSE_TABS } from "~/modules/Admin/EditCourse/EditCourse.types";
 import { useEditCourseTabs } from "~/modules/Admin/EditCourse/hooks/useEditCourseTabs";
 
 import { COURSE_OVERVIEW_HANDLES } from "../../../../../e2e/data/courses/handles";
-import { CourseOverviewTabButton } from "../TableOfContent/CourseOverviewTabs";
 
 import CourseArchiveSetting from "./CourseArchiveSetting";
 import CourseSettingsSharingTab from "./CourseSettingsSharingTab";
@@ -29,7 +28,6 @@ const SETTINGS_TABS = {
   SETTINGS: "settings",
   STATUS: "status",
   PRICING: "pricing",
-  ENROLLED: "enrolled",
   SHARING: "sharing",
 } as const;
 
@@ -75,14 +73,6 @@ export default function CourseSettingsDrawer({
     ...(!isSharedCourse && visibleCourseTabValues.has(EDIT_COURSE_TABS.PRICING)
       ? [{ label: t("adminCourseView.common.pricing"), value: SETTINGS_TABS.PRICING }]
       : []),
-    ...(visibleCourseTabValues.has(EDIT_COURSE_TABS.ENROLLED)
-      ? [
-          {
-            label: t("adminCourseView.common.enrolledStudents"),
-            value: SETTINGS_TABS.ENROLLED,
-          },
-        ]
-      : []),
     ...(!isSharedCourse && visibleCourseTabValues.has(EDIT_COURSE_TABS.EXPORTS)
       ? [
           {
@@ -116,18 +106,18 @@ export default function CourseSettingsDrawer({
               </SheetHeader>
             </div>
 
-            <div className="flex gap-5 overflow-x-auto border-b border-neutral-200 px-4 pt-4 md:px-6">
+            <TabNav className="px-4 pt-4 md:px-6">
               {tabs.map((tab) => (
-                <CourseOverviewTabButton
+                <TabNavItem
                   key={tab.value}
-                  active={activeTab === tab.value}
+                  isActive={activeTab === tab.value}
                   onClick={() => setActiveTab(tab.value)}
-                  testId={COURSE_OVERVIEW_HANDLES.settingsTab(tab.value)}
+                  data-testid={COURSE_OVERVIEW_HANDLES.settingsTab(tab.value)}
                 >
                   {tab.label}
-                </CourseOverviewTabButton>
+                </TabNavItem>
               ))}
-            </div>
+            </TabNav>
 
             <div className="min-w-0 flex-1 overflow-auto p-4 md:p-6">
               {activeTab === SETTINGS_TABS.SETTINGS && !isSharedCourse && (
@@ -154,13 +144,6 @@ export default function CourseSettingsDrawer({
                   className="max-w-none p-0"
                   variant="settings"
                 />
-              )}
-              {activeTab === SETTINGS_TABS.ENROLLED && (
-                <Suspense
-                  fallback={<div className="h-48 animate-pulse rounded-xl bg-neutral-100" />}
-                >
-                  <CourseEnrolled courseId={courseId} language={language} />
-                </Suspense>
               )}
               {activeTab === SETTINGS_TABS.SHARING && (
                 <CourseSettingsSharingTab

@@ -85,7 +85,6 @@ const renderActions = ({
               isTogglingLearningMode={false}
               onContinueLearning={onContinueLearning}
               onEnrollmentCompleted={onEnrollmentCompleted}
-              onOpenDetails={vi.fn()}
               onToggleLearningMode={onToggleLearningMode}
             />
           }
@@ -107,7 +106,7 @@ describe("CourseOverviewActions", () => {
     isPreviewMode = false;
   });
 
-  it("keeps enrollment and details actions without an extra preview button", () => {
+  it("keeps enrollment without an extra preview button", () => {
     currentUser = { id: "student-1", permissions: [PERMISSIONS.LEARNING_PROGRESS_UPDATE] };
     isPreviewMode = true;
     const onContinueLearning = vi.fn();
@@ -117,7 +116,6 @@ describe("CourseOverviewActions", () => {
     expect(onContinueLearning).not.toHaveBeenCalled();
     expect(enrollCourse).not.toHaveBeenCalled();
     expect(screen.getByTestId(COURSE_OVERVIEW_HANDLES.ENROLL_BUTTON)).toBeInTheDocument();
-    expect(screen.getByTestId(COURSE_OVERVIEW_HANDLES.DETAILS_BUTTON)).toBeInTheDocument();
   });
 
   it("links unauthenticated users to registration when registration is open", () => {
@@ -140,18 +138,21 @@ describe("CourseOverviewActions", () => {
     );
   });
 
-  it("lets an administrator exit learning mode", async () => {
+  it("lets an administrator in learning mode continue learning instead of exiting", async () => {
     const user = userEvent.setup();
-    const onToggleLearningMode = vi.fn();
-    isAdminExperience = true;
+    const onContinueLearning = vi.fn();
+    canEditCourse = true;
+    isAdminExperience = false;
     isCourseStudentModeActive = true;
 
-    renderActions({ onToggleLearningMode });
+    renderActions({ onContinueLearning });
 
-    await user.click(screen.getByTestId(COURSE_OVERVIEW_HANDLES.STUDENT_MODE_BUTTON));
+    expect(
+      screen.queryByTestId(COURSE_OVERVIEW_HANDLES.STUDENT_MODE_BUTTON),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByTestId(COURSE_OVERVIEW_HANDLES.START_LEARNING_BUTTON));
 
-    expect(screen.getByText("Exit learning mode")).toBeInTheDocument();
-    expect(onToggleLearningMode).toHaveBeenCalledOnce();
+    expect(onContinueLearning).toHaveBeenCalledOnce();
   });
 
   it("disables learning-mode entry for draft courses", async () => {
@@ -212,7 +213,6 @@ describe("CourseOverviewActions", () => {
     expect(
       screen.queryByTestId(COURSE_OVERVIEW_HANDLES.START_LEARNING_BUTTON),
     ).not.toBeInTheDocument();
-    expect(screen.getByTestId(COURSE_OVERVIEW_HANDLES.DETAILS_BUTTON)).toBeVisible();
   });
 
   it("allows continuing an active repetition while retaining accepted completion", async () => {
@@ -251,15 +251,13 @@ describe("CourseOverviewActions", () => {
     expect(actions).toHaveClass("flex", "flex-wrap");
     expect(actions).not.toHaveClass("hidden");
     expect(screen.getByTestId(COURSE_OVERVIEW_HANDLES.START_LEARNING_BUTTON)).toBeVisible();
-    expect(screen.getByTestId(COURSE_OVERVIEW_HANDLES.DETAILS_BUTTON)).toBeVisible();
   });
 
-  it("hides enrollment while keeping course details available for Group Managers", () => {
+  it("hides enrollment for Group Managers", () => {
     currentUser = { id: "manager-1", permissions: [PERMISSIONS.MANAGED_GROUP_RESULTS_READ] };
 
     renderActions();
 
     expect(screen.queryByTestId(COURSE_OVERVIEW_HANDLES.ENROLL_BUTTON)).not.toBeInTheDocument();
-    expect(screen.getByTestId(COURSE_OVERVIEW_HANDLES.DETAILS_BUTTON)).toBeVisible();
   });
 });

@@ -4136,7 +4136,10 @@
         "averageLearningTime": "Temps d'apprentissage moyen",
         "averageLearningTimeTooltip": "Temps moyen passé par tous les utilisateurs sur ce cours.",
         "activeStudents": "Apprenants actifs",
-        "activeStudentsTooltip": "Nombre d'apprenants qui se sont engagés dans le cours."
+        "activeStudentsTooltip": "Nombre d'apprenants qui se sont engagés dans le cours.",
+        "enrolledCountCaption": "personnes dans le cours",
+        "completionRateCaption": "{{completed}} sur {{total}} personnes",
+        "perPersonCaption": "moyenne par personne"
       },
       "empty": {
         "noUsers": "Aucun utilisateur",
@@ -4232,13 +4235,26 @@
     }
   },
   "courseChapterView": {
+    "legend": {
+      "completed": "Terminée",
+      "inProgress": "En cours",
+      "notStarted": "À faire",
+      "blocked": "Verrouillée",
+      "awaitingReview": "En attente d’évaluation",
+      "failed": "Non réussie"
+    },
     "other": {
       "lesson": "Leçon",
       "lessons": "Leçons",
       "quiz": "Quiz",
       "quizzes": "Quiz",
       "free": "Gratuit",
-      "public": "Publique"
+      "public": "Publique",
+      "questionCount_one": "{{count}} question",
+      "questionCount_many": "{{count}} questions",
+      "questionCount_other": "{{count}} questions",
+      "statusLegend": "Légende des statuts des leçons",
+      "editLesson": "Modifier la leçon {{title}}"
     }
   },
   "forgotPasswordView": {
@@ -4781,7 +4797,7 @@
     },
     "courseChat": {
       "title": "Discussion sur le cours",
-      "newThreadPlaceholder": "Démarrer une nouvelle discussion...",
+      "newThreadPlaceholder": "Posez une question ou partagez une réflexion…",
       "startThread": "Démarrer le fil de discussion",
       "messagesTitle": "Messages",
       "noThreadSelected": "Sélectionnez un fil de discussion",
@@ -4807,7 +4823,8 @@
       "mentionedToast": "Quelqu'un vous a mentionné lors de la discussion sur le cours.",
       "sendError": "Impossible d'envoyer le message.",
       "deleteError": "Impossible de supprimer le message.",
-      "reactionError": "La réaction n'a pas pu être enregistrée."
+      "reactionError": "La réaction n'a pas pu être enregistrée.",
+      "publish": "Publier"
     }
   },
   "studentChapterView": {
@@ -6633,6 +6650,10 @@
       "enabled": "Activé",
       "disabled": "Désactivé"
     },
+    "editMode": {
+      "title": "Mode édition",
+      "hint": "Cliquez sur un élément pour le modifier"
+    },
     "learningMode": {
       "title": "Vous suivez ce cours en mode apprentissage",
       "description": "Votre progression est suivie. Les leçons terminées comptent dans votre progression personnelle et les statistiques du cours.",
@@ -6645,12 +6666,10 @@
       "manageCategories": "Gérer les catégories",
       "settingsDescription": "Gérer les paramètres de ce cours.",
       "titlePlaceholder": "Saisissez le titre du cours...",
-      "editMedia": "Modifier les médias",
+      "editMedia": "Changer la couverture",
+      "chaptersProgress_one": "{{completed}} sur {{total}} chapitre",
+      "chaptersProgress_other": "{{completed}} sur {{total}} chapitres",
       "continueLearning": "Continuer l'apprentissage",
-      "courseDetails": "Détails du cours",
-      "closeDetails": "Fermer les détails du cours",
-      "aboutCourse": "À propos de ce cours",
-      "description": "Description",
       "descriptionPlaceholder": "Saisissez la description du cours...",
       "whatYouWillMaster": "Ce que vous apprendrez",
       "noLearningOutcomes": "Aucun objectif d'apprentissage ajouté pour le moment.",
@@ -6685,6 +6704,7 @@
       "save": "Télécharger les médias"
     },
     "stats": {
+      "showCertificate": "Afficher le certificat",
       "yourProgress": "Votre progression",
       "remaining": "restant",
       "courseFinished": "Cours terminé",
@@ -6695,7 +6715,7 @@
         "hours": "{{hours}} h",
         "hoursAndMinutes": "{{hours}} h {{minutes}} min"
       },
-      "trackProgress": "pour suivre votre progression.",
+      "trackProgressHint": "Votre progression s'affichera dès que vous apprendrez.",
       "deadline": "Date limite",
       "daysLeft_one": "{{count}} jour restant",
       "daysLeft_other": "{{count}} jours restants",
@@ -6704,7 +6724,13 @@
       "notIssuedYet": "Pas encore délivré",
       "certificateDate": "Délivré",
       "certificateExpiry": "Expire le",
-      "aboutAuthor": "À propos de l'auteur"
+      "aboutAuthor": "À propos de l'auteur",
+      "language": "Langue",
+      "participants": "Participants",
+      "updated": "Mise à jour",
+      "remainingApprox": "Il reste environ {{time}}.",
+      "author": "Auteur",
+      "details": "Détails"
     },
     "certificate": {
       "close": "Fermer les paramètres du certificat",
@@ -6737,6 +6763,7 @@
     },
     "contents": {
       "title": "Table des matières",
+      "students": "Apprenants",
       "statistics": "Statistiques",
       "edit": "Modifier le contenu",
       "missingTranslationsTitle": "Traductions manquantes",
@@ -6759,7 +6786,27 @@
         "quiz": "Quiz",
         "aiMentor": "Mentor IA",
         "lesson": "Leçon"
-      }
+      },
+      "about": "À propos"
+    },
+    "about": {
+      "descriptionTitle": "Description du cours",
+      "learningOutcomesTitle": "Objectifs d'apprentissage",
+      "empty": "Ce cours n'a pas encore de description ni d'objectifs d'apprentissage.",
+      "editDescription": "Modifier la description du cours"
+    },
+    "settingsCard": {
+      "title": "Paramètres du cours",
+      "language": "Langue",
+      "category": "Catégorie",
+      "certificate": "Certificat",
+      "certificateDescription": "Après avoir terminé toutes les leçons",
+      "configure": "Configurer",
+      "deadline": "Date limite",
+      "nearestDeadline": "Prochaine échéance",
+      "noDeadline": "Aucune date limite",
+      "moreSettings": "Plus de paramètres",
+      "lessSettings": "Moins de paramètres"
     }
   },
   "courseAuthoring": {

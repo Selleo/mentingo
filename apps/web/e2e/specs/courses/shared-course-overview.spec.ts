@@ -108,6 +108,9 @@ test("shared course metadata and learning outcomes are read-only for recipient a
     recipientWorkspace.page.getByTestId(
       COURSE_OVERVIEW_HANDLES.settingsTab(COURSE_TAB_VALUES.ENROLLED.toLowerCase()),
     ),
+  ).toHaveCount(0);
+  await expect(
+    recipientWorkspace.page.getByTestId(COURSE_OVERVIEW_HANDLES.STUDENTS_TAB),
   ).toBeVisible();
   await expect(
     recipientWorkspace.page.getByTestId(

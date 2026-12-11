@@ -64,6 +64,7 @@ export const designTokensTheme = {
     "mds-button": "var(--mds-text-button-size)",
     "mds-button-lg": "var(--mds-text-button-lg-size)",
     "mds-button-sm": "var(--mds-text-button-sm-size)",
+    "mds-tab": "var(--mds-text-tab-size)",
     "mds-h1": [
       "var(--mds-text-h1-size)",
       {

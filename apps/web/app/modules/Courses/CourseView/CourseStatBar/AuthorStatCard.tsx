@@ -1,3 +1,4 @@
+import { User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { UserAvatar } from "~/components/UserProfile/UserAvatar";
@@ -31,33 +32,36 @@ export default function AuthorStatCard({
   const authorName = getAuthorName(author);
 
   return (
-    <button
-      type="button"
-      data-testid={COURSE_OVERVIEW_HANDLES.AUTHOR_CARD}
-      onClick={onOpen}
+    <div
       className={cn(
-        "relative cursor-pointer overflow-hidden rounded-2xl bg-white p-4 pl-6 text-left shadow-sm transition-all hover:bg-neutral-50 hover:shadow-xl",
-        {
-          "opacity-50 hover:bg-neutral-100 hover:opacity-75":
-            isAdminExperience && !showAuthorSection,
-        },
+        "flex flex-col gap-y-mds-16 rounded-mds-card border border-mds-border bg-mds-bg-surface p-5",
+        { "opacity-50": isAdminExperience && !showAuthorSection },
       )}
     >
-      <div className="absolute inset-y-0 left-0 w-1.5 bg-primary-700" aria-hidden="true" />
-      <div className="flex items-center gap-4">
+      <span className="flex items-center gap-x-mds-8 text-base font-bold text-mds-text">
+        <User aria-hidden className="size-mds-icon-md text-mds-text-muted" />
+        {t("modernCourseView.stats.author")}
+      </span>
+      <button
+        type="button"
+        data-testid={COURSE_OVERVIEW_HANDLES.AUTHOR_CARD}
+        onClick={onOpen}
+        className="group/author flex items-center gap-x-mds-16 rounded-mds-field-sm text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--mds-color-focus-outline)]"
+      >
         <UserAvatar
           userName={authorName}
           profilePictureUrl={author?.profilePictureUrl}
-          className="size-12 min-h-12 min-w-12 max-h-12 max-w-12 flex-none"
+          className="size-14 min-h-14 min-w-14 max-h-14 max-w-14 flex-none"
         />
-        <div className="min-w-0 flex-1">
-          <p className="mb-0.5 text-xs uppercase tracking-wider text-neutral-800">
-            {t("modernCourseView.stats.aboutAuthor")}
-          </p>
-          <p className="text-lg font-bold text-neutral-950">{authorName}</p>
-          <p className="text-xs text-neutral-800">{author?.jobTitle}</p>
-        </div>
-      </div>
-    </button>
+        <span className="flex min-w-0 flex-1 flex-col gap-y-mds-4">
+          <span className="font-mds-display text-base font-semibold text-mds-text transition-colors duration-mds-control group-hover/author:text-primary-700">
+            {authorName}
+          </span>
+          {author?.jobTitle && (
+            <span className="text-sm text-mds-text-muted">{author.jobTitle}</span>
+          )}
+        </span>
+      </button>
+    </div>
   );
 }

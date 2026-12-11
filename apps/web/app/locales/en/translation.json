@@ -4375,7 +4375,10 @@
         "averageLearningTime": "Average learning time",
         "averageLearningTimeTooltip": "Average time spent by all users on this course.",
         "activeStudents": "Active students",
-        "activeStudentsTooltip": "Number of students who have engaged with the course."
+        "activeStudentsTooltip": "Number of students who have engaged with the course.",
+        "enrolledCountCaption": "people in the course",
+        "completionRateCaption": "{{completed}} of {{total}} people",
+        "perPersonCaption": "average per person"
       },
       "empty": {
         "noUsers": "No users",
@@ -4471,13 +4474,25 @@
     }
   },
   "courseChapterView": {
+    "legend": {
+      "completed": "Completed",
+      "inProgress": "In progress",
+      "notStarted": "To do",
+      "blocked": "Locked",
+      "awaitingReview": "Awaiting review",
+      "failed": "Failed"
+    },
     "other": {
       "lesson": "Lesson",
       "lessons": "Lessons",
       "quiz": "Quiz",
       "quizzes": "Quizzes",
       "free": "Free",
-      "public": "Public"
+      "public": "Public",
+      "editLesson": "Edit lesson {{title}}",
+      "questionCount_one": "{{count}} question",
+      "questionCount_other": "{{count}} questions",
+      "statusLegend": "Lesson status legend"
     }
   },
   "forgotPasswordView": {
@@ -5057,7 +5072,7 @@
     },
     "courseChat": {
       "title": "Course discussion",
-      "newThreadPlaceholder": "Start a new discussion...",
+      "newThreadPlaceholder": "Ask a question or share a thought…",
       "startThread": "Start thread",
       "messagesTitle": "Messages",
       "noThreadSelected": "Select a thread",
@@ -5083,7 +5098,8 @@
       "mentionedToast": "Someone mentioned you in the course discussion.",
       "sendError": "The message could not be sent.",
       "deleteError": "The message could not be deleted.",
-      "reactionError": "The reaction could not be saved."
+      "reactionError": "The reaction could not be saved.",
+      "publish": "Publish"
     }
   },
   "studentChapterView": {
@@ -6920,6 +6936,10 @@
       "enabled": "Enabled",
       "disabled": "Disabled"
     },
+    "editMode": {
+      "title": "Edit mode",
+      "hint": "Click an element to change it"
+    },
     "learningMode": {
       "title": "You're taking this course in learning mode",
       "description": "Your learning progress is being tracked. Completed lessons count toward your personal completion and course statistics.",
@@ -6932,12 +6952,10 @@
       "manageCategories": "Manage categories",
       "settingsDescription": "Manage settings for this course.",
       "titlePlaceholder": "Enter course title...",
-      "editMedia": "Edit media",
+      "editMedia": "Change cover",
+      "chaptersProgress_one": "{{completed}} of {{total}} chapter",
+      "chaptersProgress_other": "{{completed}} of {{total}} chapters",
       "continueLearning": "Continue learning",
-      "courseDetails": "Course details",
-      "closeDetails": "Close course details",
-      "aboutCourse": "About this course",
-      "description": "Description",
       "descriptionPlaceholder": "Enter course description...",
       "whatYouWillMaster": "What you'll learn",
       "noLearningOutcomes": "No learning outcomes added yet.",
@@ -6972,8 +6990,10 @@
       "save": "Upload media"
     },
     "stats": {
+      "showCertificate": "Show certificate",
       "yourProgress": "Your progress",
       "remaining": "remaining",
+      "remainingApprox": "About {{time}} left.",
       "courseFinished": "Course finished",
       "chapterProgress_one": "{{completed}} / {{total}} chapter",
       "chapterProgress_other": "{{completed}} / {{total}} chapters",
@@ -6982,7 +7002,7 @@
         "hours": "{{hours}} h",
         "hoursAndMinutes": "{{hours}} h {{minutes}} min"
       },
-      "trackProgress": "to track your progress.",
+      "trackProgressHint": "Your progress shows up once you're learning.",
       "deadline": "Deadline",
       "daysLeft_one": "{{count}} day left",
       "daysLeft_other": "{{count}} days left",
@@ -6991,7 +7011,12 @@
       "notIssuedYet": "Not issued yet",
       "certificateDate": "Issued",
       "certificateExpiry": "Expires",
-      "aboutAuthor": "About author"
+      "aboutAuthor": "About author",
+      "language": "Language",
+      "participants": "Participants",
+      "updated": "Updated",
+      "details": "Details",
+      "author": "Author"
     },
     "certificate": {
       "close": "Close certificate settings",
@@ -7024,6 +7049,7 @@
     },
     "contents": {
       "title": "Table of contents",
+      "students": "Students",
       "statistics": "Statistics",
       "edit": "Edit content",
       "missingTranslationsTitle": "Missing translations",
@@ -7046,7 +7072,27 @@
         "quiz": "Quiz",
         "aiMentor": "AI Mentor",
         "lesson": "Lesson"
-      }
+      },
+      "about": "About"
+    },
+    "about": {
+      "descriptionTitle": "Course description",
+      "learningOutcomesTitle": "Learning outcomes",
+      "empty": "This course has no description or learning outcomes yet.",
+      "editDescription": "Edit course description"
+    },
+    "settingsCard": {
+      "title": "Course settings",
+      "language": "Language",
+      "category": "Category",
+      "certificate": "Certificate",
+      "certificateDescription": "After completing all lessons",
+      "configure": "Configure",
+      "deadline": "Completion deadline",
+      "nearestDeadline": "Nearest deadline",
+      "noDeadline": "No deadline",
+      "moreSettings": "More settings",
+      "lessSettings": "Fewer settings"
     }
   },
   "courseAuthoring": {

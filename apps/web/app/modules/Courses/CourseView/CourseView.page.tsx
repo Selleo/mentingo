@@ -13,18 +13,28 @@ import { PageWrapper } from "~/components/PageWrapper";
 import { ContentAccessGuard } from "~/Guards/AccessGuard";
 import { usePageTitle } from "~/hooks/usePageTitle";
 import { useNavigationHistoryStore } from "~/lib/stores/navigationHistory";
-import { CourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
+import {
+  CourseAccessProvider,
+  useCourseAccessProvider,
+} from "~/modules/Courses/context/CourseAccessProvider";
 import CourseOverview from "~/modules/Courses/CourseView/CourseOverview/CourseOverview";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { isSupportedLanguage } from "~/utils/browser-language";
 
+import { CourseLanguagePanel } from "./CourseOverview/CourseLanguagePanel";
+import {
+  CourseSettingsCard,
+  shouldShowCourseSettingsCard,
+} from "./CourseStatBar/CourseSettingsCard";
 import { CourseStatBar } from "./CourseStatBar/CourseStatBar";
 import CourseUnavailable from "./CourseUnavailable";
 import { COURSE_UNAVAILABLE_REASONS } from "./CourseView.constants";
+import { EditModeBanner } from "./EditModeBanner";
 import { LearningModeBanner } from "./LearningModeBanner";
 import { TableOfContent } from "./TableOfContent/TableOfContent";
 
 import type { SupportedLanguages } from "@repo/shared";
+import type { ComponentProps } from "react";
 
 export default function CourseViewPage() {
   const { data: currentUser } = useCurrentUserSessionSuspense();
@@ -193,22 +203,54 @@ function CourseContent({
   return (
     <ContentAccessGuard type={ACCESS_GUARD.UNREGISTERED_COURSE_ACCESS}>
       <CourseAccessProvider course={course}>
-        <PageWrapper breadcrumbs={breadcrumbs} aboveBreadcrumbs={<LearningModeBanner />}>
+        <PageWrapper breadcrumbs={breadcrumbs}>
           <div className="flex w-full min-w-0 max-w-full flex-col">
             <div className="flex min-w-0 flex-col gap-y-3 pb-3 md:gap-y-4 md:pb-4">
+              <EditModeBanner language={language} />
+              <LearningModeBanner />
               <CourseOverview
                 idOrSlug={id}
                 language={language}
-                onLanguageChange={handleCourseLanguageChange}
                 openGenerateTranslationModal={openGenerateTranslationModal}
                 setOpenGenerateTranslationModal={setOpenGenerateTranslationModal}
               />
-              <CourseStatBar language={language} />
-              <TableOfContent language={language} />
+              <div className="flex min-w-0 flex-col gap-3 md:gap-4 xl:flex-row-reverse xl:items-start">
+                <div className="flex shrink-0 flex-col gap-3 md:gap-4 xl:w-80 2xl:w-[23.75rem]">
+                  <SharedCourseLanguagePanel
+                    language={language}
+                    onLanguageChange={handleCourseLanguageChange}
+                    setOpenGenerateTranslationModal={setOpenGenerateTranslationModal}
+                  />
+                  <CourseSettingsCard
+                    idOrSlug={id}
+                    language={language}
+                    onLanguageChange={handleCourseLanguageChange}
+                    setOpenGenerateTranslationModal={setOpenGenerateTranslationModal}
+                  />
+                  <CourseStatBar language={language} layout="column" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <TableOfContent idOrSlug={id} language={language} />
+                </div>
+              </div>
             </div>
           </div>
         </PageWrapper>
       </CourseAccessProvider>
     </ContentAccessGuard>
   );
+}
+
+/**
+ * The language switcher lives in the course settings card; shared (exported) courses have no
+ * settings card, so their editors get the switcher on its own.
+ */
+function SharedCourseLanguagePanel(props: ComponentProps<typeof CourseLanguagePanel>) {
+  const { course, isAdminExperience } = useCourseAccessProvider();
+
+  if (shouldShowCourseSettingsCard({ isAdminExperience, originType: course.originType })) {
+    return null;
+  }
+
+  return <CourseLanguagePanel {...props} />;
 }

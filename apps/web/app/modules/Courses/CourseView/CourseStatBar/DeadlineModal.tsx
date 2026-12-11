@@ -10,7 +10,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover
 import { Separator } from "~/components/ui/separator";
 import { Switch } from "~/components/ui/switch";
 import { cn } from "~/lib/utils";
-import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { getDateLocale } from "~/utils/getDateLocale";
 
 export type GroupDeadline = {
@@ -36,10 +35,17 @@ type DeadlineDatePickerProps = {
   placeholder: string;
 };
 
+/** Formats a `yyyy-MM-dd` deadline like the other course deadlines (e.g. 6.12.2026 in Polish). */
+const formatDeadlineLabel = (deadline: string, language: string) => {
+  const parsedDate = parseISO(deadline);
+
+  return isValid(parsedDate) ? parsedDate.toLocaleDateString(language) : deadline;
+};
+
 function DeadlineDatePicker({ deadline, onChange, placeholder }: DeadlineDatePickerProps) {
   const [open, setOpen] = useState(false);
-  const language = useLanguageStore((state) => state.language);
-  const calendarLocale = getDateLocale(language);
+  const { i18n } = useTranslation();
+  const calendarLocale = getDateLocale(i18n.language);
   const parsedDate = deadline ? parseISO(deadline) : undefined;
   const selectedDate = parsedDate && isValid(parsedDate) ? parsedDate : undefined;
   const currentYear = new Date().getFullYear();
@@ -50,11 +56,12 @@ function DeadlineDatePicker({ deadline, onChange, placeholder }: DeadlineDatePic
         <Button
           type="button"
           variant="field"
+          size="sm"
           className={cn("w-full", { "text-mds-text-placeholder": !selectedDate })}
         >
           <CalendarDays className="size-4 shrink-0 text-mds-text-muted" aria-hidden="true" />
           <span className="truncate text-left">
-            {selectedDate ? format(selectedDate, "PPP", { locale: calendarLocale }) : placeholder}
+            {selectedDate ? format(selectedDate, "P", { locale: calendarLocale }) : placeholder}
           </span>
         </Button>
       </PopoverTrigger>
@@ -93,7 +100,7 @@ export default function DeadlineModal({
   onSave,
   onToggleDeadline,
 }: DeadlineModalProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   return (
     <Dialog open onOpenChange={(open) => !open && !isSaving && onClose()}>
@@ -151,10 +158,12 @@ export default function DeadlineModal({
                 <div className="flex-1">
                   <p className="font-semibold text-neutral-950">{group.name}</p>
                   <p className="text-sm text-neutral-800">
-                    {t("modernCourseView.deadline.current", { deadline: group.deadline })}
+                    {t("modernCourseView.deadline.current", {
+                      deadline: formatDeadlineLabel(group.deadline, i18n.language),
+                    })}
                   </p>
                 </div>
-                <div className="w-full sm:w-48">
+                <div className="w-full sm:w-40">
                   <DeadlineDatePicker
                     deadline={group.deadline}
                     onChange={(deadline) => {

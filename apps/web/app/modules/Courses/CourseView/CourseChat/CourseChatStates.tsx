@@ -3,10 +3,10 @@ import { Skeleton } from "~/components/ui/skeleton";
 export function EmptyState({ text, testId }: { text: string; testId?: string }) {
   return (
     <div
-      className="rounded-lg border border-dashed border-neutral-300 bg-background p-6 text-center"
+      className="rounded-mds-card border border-mds-border bg-mds-bg-surface p-mds-24 text-center"
       data-testid={testId}
     >
-      <p className="body-sm text-neutral-800">{text}</p>
+      <p className="text-sm text-mds-text-muted">{text}</p>
     </div>
   );
 }
@@ -14,9 +14,9 @@ export function EmptyState({ text, testId }: { text: string; testId?: string }) 
 export function MainFeedSkeleton() {
   return (
     <>
-      <Skeleton className="h-28 w-full" />
-      <Skeleton className="h-28 w-full" />
-      <Skeleton className="h-28 w-full" />
+      <Skeleton className="h-28 w-full rounded-mds-card" />
+      <Skeleton className="h-28 w-full rounded-mds-card" />
+      <Skeleton className="h-28 w-full rounded-mds-card" />
     </>
   );
 }

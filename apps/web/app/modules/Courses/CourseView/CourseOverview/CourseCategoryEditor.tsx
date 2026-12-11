@@ -1,8 +1,7 @@
 import { Link } from "@remix-run/react";
-import { Clock, Pencil, Settings } from "lucide-react";
+import { Pencil, Settings } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { Button } from "~/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -10,12 +9,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { statusBadgeVariants } from "~/components/ui/status-badge";
 import { cn } from "~/lib/utils";
-import {
-  formatDuration,
-  formatDurationToDisplayBucket,
-  sumChapterDisplayDurations,
-} from "~/modules/Courses/utils/formatDuration";
 
 import { COURSE_SETTINGS_HANDLES } from "../../../../../e2e/data/courses/handles";
 
@@ -31,8 +26,6 @@ type CourseCategoryEditorProps = {
   categoryId: string;
   categoryTitle: string;
   disabled: boolean;
-  durationSeconds?: number;
-  chapterDurationsSeconds?: readonly (number | null | undefined)[];
   isEditing: boolean;
   onChange: (categoryId: string) => Promise<void>;
   onClose: () => void;
@@ -46,8 +39,6 @@ export default function CourseCategoryEditor({
   categoryId,
   categoryTitle,
   disabled,
-  durationSeconds,
-  chapterDurationsSeconds,
   isEditing,
   onChange,
   onClose,
@@ -57,7 +48,7 @@ export default function CourseCategoryEditor({
   const hasSelectedCategory = categories.some((category) => category.id === categoryId);
 
   return (
-    <div className="mb-3 flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-mds-8">
       {canEdit && isEditing ? (
         <Select
           open={isEditing}
@@ -75,7 +66,11 @@ export default function CourseCategoryEditor({
           <SelectTrigger
             id="course-category"
             data-testid={COURSE_SETTINGS_HANDLES.CATEGORY_SELECT}
-            className="h-8 w-auto min-w-40 rounded-full border-neutral-200 bg-white px-3 py-1 text-xs font-semibold text-neutral-950 shadow-lg transition-colors hover:bg-neutral-50 focus:ring-2 focus:ring-white/70 data-[placeholder]:text-neutral-500"
+            className={cn(
+              statusBadgeVariants({ variant: "accent" }),
+              // The field's grey placeholder colour and dimmed chevron would make the badge look disabled.
+              "h-mds-24 min-w-40 gap-x-mds-8 border-0 px-mds-12 py-0 shadow-lg focus:ring-2 focus:ring-white/70 data-[placeholder]:text-black [&>svg]:opacity-100",
+            )}
           >
             <SelectValue placeholder={categoryTitle} />
           </SelectTrigger>
@@ -94,17 +89,14 @@ export default function CourseCategoryEditor({
 
             {canManageCategories && (
               <div className="mt-1 border-t border-neutral-200 pt-1">
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="sm"
-                  className="h-auto w-full justify-start rounded-sm px-2 py-1.5 text-sm"
+                {/* Styled like a select option (icon in the check mark column) instead of a button. */}
+                <Link
+                  to="/admin/categories"
+                  className="relative flex w-full items-center rounded-sm py-1.5 pl-8 pr-2 text-sm text-primary-700 outline-none hover:bg-neutral-100 focus-visible:bg-neutral-100"
                 >
-                  <Link to="/admin/categories">
-                    <Settings className="mr-2 size-4" />
-                    {t("modernCourseView.overview.manageCategories")}
-                  </Link>
-                </Button>
+                  <Settings aria-hidden className="absolute left-2 size-3.5" />
+                  {t("modernCourseView.overview.manageCategories")}
+                </Link>
               </div>
             )}
           </SelectContent>
@@ -120,28 +112,16 @@ export default function CourseCategoryEditor({
             }
           }}
           className={cn(
-            "rounded-full border border-white/30 bg-white/20 px-3 py-1 text-xs font-semibold backdrop-blur-sm transition-all duration-200",
-            {
-              "cursor-pointer outline-2 outline-dashed outline-transparent hover:bg-white/30 hover:outline-white focus-visible:bg-white/30 focus-visible:outline-white":
-                canEdit,
-              "text-neutral-200": !hasSelectedCategory,
-              "text-white": hasSelectedCategory,
-            },
+            statusBadgeVariants({ variant: "accent" }),
+            "h-mds-24 gap-x-mds-8 px-mds-12 py-0 outline-2 outline-offset-2 transition-all duration-200 disabled:cursor-default",
+            canEdit &&
+              "cursor-pointer outline-dashed outline-transparent hover:outline-white focus-visible:outline-white",
           )}
         >
-          <span className="flex items-center gap-1.5">
-            {categoryTitle}
-            {canEdit && <Pencil aria-hidden className="size-3 shrink-0 text-white/80" />}
-          </span>
+          {categoryTitle}
+          {canEdit && <Pencil aria-hidden className="size-3 shrink-0" />}
         </button>
       )}
-
-      <span className="flex items-center gap-1 rounded-full border border-white/30 bg-white/20 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-        <Clock className="size-3.5" />
-        {chapterDurationsSeconds
-          ? formatDuration(sumChapterDisplayDurations(chapterDurationsSeconds), t)
-          : formatDurationToDisplayBucket(durationSeconds, t)}
-      </span>
     </div>
   );
 }

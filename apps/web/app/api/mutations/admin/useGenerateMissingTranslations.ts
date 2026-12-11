@@ -9,7 +9,11 @@ import { useToast } from "~/components/ui/use-toast";
 
 import type { SupportedLanguages } from "@repo/shared";
 
-type GenerateTranslationsOptions = {
+export const GENERATE_MISSING_TRANSLATIONS_MUTATION_KEY = [
+  "generate-missing-translations",
+] as const;
+
+export type GenerateTranslationsOptions = {
   courseId: string;
   language: SupportedLanguages;
 };
@@ -19,6 +23,7 @@ export default function useGenerateMissingTranslations() {
   const { toast } = useToast();
 
   return useMutation({
+    mutationKey: GENERATE_MISSING_TRANSLATIONS_MUTATION_KEY,
     mutationFn: async (options: GenerateTranslationsOptions) => {
       const { courseId, language } = options;
 

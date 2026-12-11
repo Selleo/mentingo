@@ -9,36 +9,22 @@ import { renderWith } from "~/utils/testUtils";
 
 import { TableOfContent } from "./TableOfContent";
 
-const {
-  courseAccessState,
-  globalSettingsState,
-  currentUserState,
-  missingTranslationsState,
-  useMissingTranslationsMock,
-} = vi.hoisted(() => {
-  const missingTranslationsState = { hasMissingTranslations: false };
-
-  return {
-    courseAccessState: {
-      isAdminExperience: true,
-      isCourseStudentModeActive: false,
-      enrolled: false,
-    },
-    globalSettingsState: { courseDiscussionsEnabled: false },
-    currentUserState: {
-      id: "user-1",
-      permissions: ["course.statistics", "course.update_own"],
-    },
-    missingTranslationsState,
-    useMissingTranslationsMock: vi.fn(() => ({
-      data: {
-        data: {
-          hasMissingTranslations: missingTranslationsState.hasMissingTranslations,
-        },
+const { courseAccessState, globalSettingsState, currentUserState, editCourseTabsState } =
+  vi.hoisted(() => {
+    return {
+      courseAccessState: {
+        isAdminExperience: true,
+        isCourseStudentModeActive: false,
+        enrolled: false,
       },
-    })),
-  };
-});
+      globalSettingsState: { courseDiscussionsEnabled: false },
+      currentUserState: {
+        id: "user-1",
+        permissions: ["course.statistics", "course.update_own"],
+      },
+      editCourseTabsState: { values: ["Enrolled"] },
+    };
+  });
 
 vi.mock("@remix-run/react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@remix-run/react")>()),
@@ -55,10 +41,6 @@ vi.mock("~/api/queries/useGlobalSettings", () => ({
   useGlobalSettings: () => ({ data: globalSettingsState }),
 }));
 
-vi.mock("~/api/queries/admin/useHasMissingTranslations", () => ({
-  useMissingTranslations: useMissingTranslationsMock,
-}));
-
 vi.mock("../../context/CourseAccessProvider", () => ({
   useCourseAccessProvider: () => ({
     course: {
@@ -69,6 +51,18 @@ vi.mock("../../context/CourseAccessProvider", () => ({
     isAdminExperience: courseAccessState.isAdminExperience,
     isCourseStudentModeActive: courseAccessState.isCourseStudentModeActive,
   }),
+}));
+
+vi.mock("~/modules/Admin/EditCourse/hooks/useEditCourseTabs", () => ({
+  useEditCourseTabs: () => editCourseTabsState.values.map((value) => ({ label: value, value })),
+}));
+
+vi.mock("~/modules/Admin/EditCourse/CourseEnrolled/CourseEnrolled", () => ({
+  CourseEnrolled: () => <div>Course students content</div>,
+}));
+
+vi.mock("../CourseAbout/CourseAboutTab", () => ({
+  CourseAboutTab: () => <div>Course about content</div>,
 }));
 
 vi.mock("../CourseAdminStatistics/CourseAdminStatistics", () => ({
@@ -116,7 +110,7 @@ const tableOfContent = ({
   language = "en",
 }: { url?: string; language?: SupportedLanguages } = {}) => (
   <MemoryRouter initialEntries={[url]}>
-    <TableOfContent language={language} />
+    <TableOfContent idOrSlug="course-1" language={language} />
     <Link to={THREAD_LINK}>open the notification</Link>
     <CurrentSearch />
   </MemoryRouter>
@@ -141,21 +135,58 @@ describe("TableOfContent", () => {
     threadsShown.length = 0;
     currentUserState.id = "user-1";
     currentUserState.permissions = ["course.statistics", "course.update_own"];
-    missingTranslationsState.hasMissingTranslations = false;
-    useMissingTranslationsMock.mockClear();
+    editCourseTabsState.values = ["Enrolled"];
   });
 
-  it("shows the table of contents heading on mobile when there is no tab bar", () => {
-    Object.defineProperty(window, "innerWidth", {
-      configurable: true,
-      value: 375,
-    });
-    courseAccessState.isAdminExperience = false;
-    currentUserState.permissions = [];
+  it("shows enrolled students in the students tab to course editors", async () => {
+    const user = userEvent.setup();
 
     renderWith().render(tableOfContent());
 
-    expect(screen.getByRole("heading", { name: "Table of contents" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Students" }));
+
+    expect(await screen.findByText("Course students content")).toBeInTheDocument();
+    expect(screen.queryByText("Course chapters content")).not.toBeInTheDocument();
+  });
+
+  it("hides the students tab from editors who cannot see enrolled students", () => {
+    editCourseTabsState.values = [];
+
+    renderWith().render(tableOfContent());
+
+    expect(screen.queryByRole("button", { name: "Students" })).not.toBeInTheDocument();
+  });
+
+  it("hides the students tab in learning mode", () => {
+    courseAccessState.isAdminExperience = false;
+    courseAccessState.isCourseStudentModeActive = true;
+
+    renderWith().render(tableOfContent({ url: "/course/course-1?tab=students" }));
+
+    expect(screen.queryByRole("button", { name: "Students" })).not.toBeInTheDocument();
+    expect(screen.getByText("Course chapters content")).toBeInTheDocument();
+  });
+
+  it("gives a learner without statistics or discussion the contents and about tabs", async () => {
+    courseAccessState.isAdminExperience = false;
+    currentUserState.permissions = [];
+    const user = userEvent.setup();
+
+    renderWith().render(tableOfContent());
+
+    expect(screen.getByRole("button", { name: "Table of contents" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Statistics" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "About" }));
+
+    expect(screen.getByText("Course about content")).toBeInTheDocument();
+    expect(screen.queryByText("Course chapters content")).not.toBeInTheDocument();
+  });
+
+  it("opens the about tab from the tab link", () => {
+    renderWith().render(tableOfContent({ url: "/course/course-1?tab=about" }));
+
+    expect(screen.getByText("Course about content")).toBeInTheDocument();
   });
 
   it("returns to the table of contents when learning mode hides statistics", async () => {
@@ -243,14 +274,5 @@ describe("TableOfContent", () => {
     renderWith().render(tableOfContent());
 
     expect(screen.queryByRole("button", { name: "Statistics" })).not.toBeInTheDocument();
-  });
-
-  it("uses the existing missing translations query for the selected course language", () => {
-    missingTranslationsState.hasMissingTranslations = true;
-
-    renderWith().render(tableOfContent({ language: "pl" }));
-
-    expect(useMissingTranslationsMock).toHaveBeenCalledWith("course-1", "pl", true);
-    expect(screen.getByRole("button", { name: "Missing translations" })).toBeInTheDocument();
   });
 });

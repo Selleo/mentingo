@@ -31,7 +31,12 @@ const mocks = vi.hoisted(() => ({
   courseAccessState: {
     canEditCourse: true,
     dueDate: null as string | null,
+    enrolledParticipantCount: undefined as number | undefined,
     isAdminExperience: true,
+    updatedAt: undefined as string | undefined,
+    baseLanguage: undefined as string | undefined,
+    availableLocales: undefined as string[] | undefined,
+    originType: "regular" as "regular" | "master" | "exported",
   },
   toggleLearningMode: vi.fn(),
   transferCourseOwnership: vi.fn(),
@@ -107,9 +112,14 @@ vi.mock("../../context/CourseAccessProvider", () => ({
       completedChapterCount: 0,
       courseChapterCount: 0,
       dueDate: mocks.courseAccessState.dueDate,
+      enrolledParticipantCount: mocks.courseAccessState.enrolledParticipantCount,
       hasCertificate: false,
       showAuthorSection: true,
       title: "Course title",
+      updatedAt: mocks.courseAccessState.updatedAt,
+      baseLanguage: mocks.courseAccessState.baseLanguage,
+      availableLocales: mocks.courseAccessState.availableLocales,
+      originType: mocks.courseAccessState.originType,
     },
     canEditCourse: mocks.courseAccessState.canEditCourse,
     isAdminExperience: mocks.courseAccessState.isAdminExperience,
@@ -125,8 +135,8 @@ vi.mock("../CourseCertificate", () => ({
 }));
 
 vi.mock("./DeadlineStatCard", () => ({
-  default: ({ isAdminExperience, onOpen }: { isAdminExperience: boolean; onOpen: () => void }) =>
-    isAdminExperience ? (
+  default: ({ onOpen }: { onOpen?: () => void }) =>
+    onOpen ? (
       <button type="button" onClick={onOpen}>
         Open deadline settings
       </button>
@@ -136,7 +146,14 @@ vi.mock("./DeadlineStatCard", () => ({
 }));
 
 vi.mock("./CertificateStatCard", () => ({
-  default: () => null,
+  default: ({ onOpen }: { onOpen?: () => void }) =>
+    onOpen ? (
+      <button type="button" onClick={onOpen}>
+        Open certificate settings
+      </button>
+    ) : (
+      <div>Certificate row</div>
+    ),
 }));
 
 vi.mock("./AuthorStatCard", () => ({
@@ -151,6 +168,33 @@ describe("CourseStatBar", () => {
     mocks.courseAccessState.canEditCourse = true;
     mocks.courseAccessState.dueDate = null;
     mocks.courseAccessState.isAdminExperience = true;
+    mocks.courseAccessState.enrolledParticipantCount = undefined;
+    mocks.courseAccessState.updatedAt = undefined;
+    mocks.courseAccessState.baseLanguage = undefined;
+    mocks.courseAccessState.availableLocales = undefined;
+    mocks.courseAccessState.originType = "regular";
+  });
+
+  it("shows the deadline and certificate read-only to editors of their own course", () => {
+    renderWith().render(<CourseStatBar language="en" />);
+
+    expect(screen.getByText("Certificate row")).toBeInTheDocument();
+    expect(screen.getByText("Deadline information")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Open certificate settings" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Open deadline settings" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("lets editors of a shared course open the deadline and certificate settings", () => {
+    mocks.courseAccessState.originType = "exported";
+
+    renderWith().render(<CourseStatBar language="en" />);
+
+    expect(screen.getByRole("button", { name: "Open certificate settings" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open deadline settings" })).toBeInTheDocument();
   });
 
   it("loads all other published courses by the author", () => {
@@ -169,6 +213,8 @@ describe("CourseStatBar", () => {
 
   it("preserves each group's assignment status when disabling deadlines", async () => {
     const user = userEvent.setup();
+    // Shared-course editors still manage deadlines from the details card.
+    mocks.courseAccessState.originType = "exported";
 
     renderWith().render(<CourseStatBar language="en" />);
 
@@ -238,10 +284,56 @@ describe("CourseStatBar", () => {
 
     renderWith().render(<CourseStatBar language="en" />);
 
+    expect(screen.getByRole("heading", { name: "Details" })).toBeInTheDocument();
     expect(screen.getByText("Deadline information")).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Open deadline settings" }),
     ).not.toBeInTheDocument();
     expect(mocks.useGroupsByCourseQuery).toHaveBeenCalledWith("", "en");
+  });
+
+  it("lists the course language, participants and last update in the details card", () => {
+    mocks.courseAccessState.enrolledParticipantCount = 28;
+    mocks.courseAccessState.updatedAt = "2026-09-15T10:00:00.000Z";
+
+    renderWith().render(<CourseStatBar language="pl" />);
+
+    expect(screen.getByText("Language")).toBeInTheDocument();
+    expect(screen.getByText("Polish")).toBeInTheDocument();
+    expect(screen.getByText("Participants")).toBeInTheDocument();
+    expect(screen.getByText("28")).toBeInTheDocument();
+    expect(screen.getByText("Updated")).toBeInTheDocument();
+    expect(
+      screen.getByText(new Date("2026-09-15T10:00:00.000Z").toLocaleDateString("en")),
+    ).toBeInTheDocument();
+  });
+
+  it("hides the participant count from learners but keeps the last update", () => {
+    mocks.courseAccessState.isAdminExperience = false;
+    mocks.courseAccessState.enrolledParticipantCount = 28;
+    mocks.courseAccessState.updatedAt = "2026-09-15T10:00:00.000Z";
+
+    renderWith().render(<CourseStatBar language="en" />);
+
+    expect(screen.queryByText("Participants")).not.toBeInTheDocument();
+    expect(screen.queryByText("28")).not.toBeInTheDocument();
+    expect(screen.getByText("Updated")).toBeInTheDocument();
+  });
+
+  it("lists every language the course is available in, starting with its base language", () => {
+    mocks.courseAccessState.baseLanguage = "en";
+    mocks.courseAccessState.availableLocales = ["pl", "en", "de"];
+
+    renderWith().render(<CourseStatBar language="pl" />);
+
+    expect(screen.getByText("English, Polish, German")).toBeInTheDocument();
+  });
+
+  it("leaves out participants and last update when the course does not send them", () => {
+    renderWith().render(<CourseStatBar language="en" />);
+
+    expect(screen.getByText("Language")).toBeInTheDocument();
+    expect(screen.queryByText("Participants")).not.toBeInTheDocument();
+    expect(screen.queryByText("Updated")).not.toBeInTheDocument();
   });
 });
