@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { isSupportedLanguage } from "@repo/shared";
 import { Factory } from "fishery";
 
 import { buildJsonbField, buildJsonbFieldWithMultipleEntries } from "src/common/helpers/sqlHelpers";
@@ -37,18 +38,32 @@ const ensureSection = async (db: DatabasePg, sectionId?: UUIDType) => {
   return section.id;
 };
 
+type SectionTransientParams = { titles?: Partial<Record<SupportedLanguages, string>> };
+
+class ArticleSectionFactory extends Factory<ArticleSectionTest, SectionTransientParams> {
+  /** Stores one title per language and makes those languages the section's available locales. */
+  withTranslations(titles: Partial<Record<SupportedLanguages, string>>) {
+    return this.transient({ titles });
+  }
+}
+
 export const createArticleSectionFactory = (db: DatabasePg) => {
-  return Factory.define<ArticleSectionTest>(({ onCreate }) => {
+  return ArticleSectionFactory.define(({ onCreate, transientParams }) => {
     onCreate(async (section) => {
       const language = (section.baseLanguage as SupportedLanguages) ?? "en";
+      const { titles } = transientParams;
 
       const [inserted] = await db
         .insert(articleSections)
         .values({
           ...section,
-          title: buildJsonbField(language, section.title as string),
+          title: titles
+            ? buildJsonbFieldWithMultipleEntries(titles)
+            : buildJsonbField(language, section.title as string),
           baseLanguage: section.baseLanguage ?? language,
-          availableLocales: section.availableLocales ?? [language],
+          availableLocales: titles
+            ? Object.keys(titles).filter(isSupportedLanguage)
+            : (section.availableLocales ?? [language]),
         })
         .returning();
 
@@ -66,12 +81,39 @@ export const createArticleSectionFactory = (db: DatabasePg) => {
   });
 };
 
+export type ArticleTranslation = { title: string; summary?: string; content?: string };
+
+type ArticleTransientParams = {
+  translations?: Partial<Record<SupportedLanguages, ArticleTranslation>>;
+};
+
+const pickTranslatedField = (
+  translations: Partial<Record<SupportedLanguages, ArticleTranslation>>,
+  field: keyof ArticleTranslation,
+) =>
+  buildJsonbFieldWithMultipleEntries(
+    Object.fromEntries(
+      Object.entries(translations).map(([language, translation]) => [
+        language,
+        translation?.[field] ?? translation?.title ?? "",
+      ]),
+    ),
+  );
+
+class ArticleFactory extends Factory<ArticleTest, ArticleTransientParams> {
+  /** Stores title, summary and content per language and makes those languages available. */
+  withTranslations(translations: Partial<Record<SupportedLanguages, ArticleTranslation>>) {
+    return this.transient({ translations });
+  }
+}
+
 export const createArticleFactory = (db: DatabasePg) => {
-  return Factory.define<ArticleTest>(({ onCreate }) => {
+  return ArticleFactory.define(({ onCreate, transientParams }) => {
     onCreate(async (article) => {
       const language = (article.baseLanguage as SupportedLanguages) ?? "en";
       const sectionId = await ensureSection(db, article.articleSectionId as UUIDType);
       const authorId = await ensureAuthor(db, article.authorId as UUIDType);
+      const { translations } = transientParams;
 
       const status = article.status ?? "published";
       const publishedAt =
@@ -81,11 +123,19 @@ export const createArticleFactory = (db: DatabasePg) => {
         .insert(articles)
         .values({
           ...article,
-          title: buildJsonbField(language, article.title as string),
-          summary: buildJsonbField(language, article.summary as string),
-          content: buildJsonbField(language, article.content as string),
+          title: translations
+            ? pickTranslatedField(translations, "title")
+            : buildJsonbField(language, article.title as string),
+          summary: translations
+            ? pickTranslatedField(translations, "summary")
+            : buildJsonbField(language, article.summary as string),
+          content: translations
+            ? pickTranslatedField(translations, "content")
+            : buildJsonbField(language, article.content as string),
           baseLanguage: article.baseLanguage ?? language,
-          availableLocales: article.availableLocales ?? [language],
+          availableLocales: translations
+            ? Object.keys(translations).filter(isSupportedLanguage)
+            : (article.availableLocales ?? [language]),
           articleSectionId: sectionId,
           authorId,
           status,

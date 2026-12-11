@@ -13,6 +13,7 @@
     "unavailable": "Asmuo"
   },
   "aiChatGuidance": {
+    "productAnalytics": "Platformos teikėjas gali analizuoti pokalbių turinį, kad geriau suprastų naudotojų poreikius ir tobulintų platformą.",
     "label": "DI pokalbio patarimai",
     "message": "Rekomenduojame tikrinti atsakymų tikslumą ir neįvesti neskelbtinos informacijos."
   },
@@ -3105,7 +3106,12 @@
       "aiCourseCreation": "AI kursų kūrimas",
       "notAddedLanguages": "Nepridėta",
       "baseLanguage": "Numatytoji",
-      "generateMissingTranslationsDescription": "Ar tikrai norite sugeneruoti trūkstamus vertimus? Šis veiksmas gali užtrukti keletą akimirkų."
+      "translationJobPreparing": "Ruošiamas vertimas…",
+      "translationJobRunning": "Verčiamas kursas…",
+      "translationJobSaving": "Saugomi vertimai…",
+      "translationJobProgress": "{{completedFields}} iš {{totalFields}} elementų",
+      "translationJobFailed": "Vertimas sustojo. Paleiskite jį dar kartą, kad tęstumėte.",
+      "generateMissingTranslationsDescription": "Vertimas vyksta fone. Galite užverti šį puslapį ir vėliau patikrinti eigą."
     },
     "toast": {
       "courseNotFound": "Kursas nerastas",

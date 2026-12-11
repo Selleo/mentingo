@@ -13,6 +13,7 @@
     "unavailable": "Person"
   },
   "aiChatGuidance": {
+    "productAnalytics": "The platform provider may analyze the content of conversations to better understand users’ needs and improve the platform.",
     "label": "AI chat guidance",
     "message": "We advise you to review outputs for accuracy and avoid inputting sensitive information."
   },
@@ -3106,7 +3107,12 @@
       "aiCourseCreation": "AI Course Creation",
       "notAddedLanguages": "Not added",
       "baseLanguage": "Default",
-      "generateMissingTranslationsDescription": "Are you sure you want to generate missing translations? This action may take a few moments."
+      "translationJobPreparing": "Preparing translation…",
+      "translationJobRunning": "Translating course…",
+      "translationJobSaving": "Saving translations…",
+      "translationJobProgress": "{{completedFields}} of {{totalFields}} items",
+      "translationJobFailed": "Translation stopped. Generate translations again to resume.",
+      "generateMissingTranslationsDescription": "Translation runs in the background. You can leave this page and check progress later."
     },
     "toast": {
       "courseNotFound": "Course not found",

@@ -7,19 +7,25 @@ import { renderWith } from "~/utils/testUtils";
 
 import { EditContentAction } from "./EditContentAction";
 
-const { accessState, missingTranslationsState, navigateMock, useMissingTranslationsMock } =
-  vi.hoisted(() => {
-    const missingTranslationsState = { hasMissingTranslations: false };
+const {
+  accessState,
+  missingTranslationsState,
+  navigateMock,
+  translationState,
+  useMissingTranslationsMock,
+} = vi.hoisted(() => {
+  const missingTranslationsState = { hasMissingTranslations: false };
 
-    return {
-      accessState: { isAdminExperience: true, originType: null as string | null },
-      missingTranslationsState,
-      navigateMock: vi.fn(),
-      useMissingTranslationsMock: vi.fn(() => ({
-        data: { data: { hasMissingTranslations: missingTranslationsState.hasMissingTranslations } },
-      })),
-    };
-  });
+  return {
+    accessState: { isAdminExperience: true, originType: null as string | null },
+    missingTranslationsState,
+    translationState: { isTranslationInProgress: false },
+    navigateMock: vi.fn(),
+    useMissingTranslationsMock: vi.fn(() => ({
+      data: { data: { hasMissingTranslations: missingTranslationsState.hasMissingTranslations } },
+    })),
+  };
+});
 
 vi.mock("@remix-run/react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@remix-run/react")>()),
@@ -28,6 +34,10 @@ vi.mock("@remix-run/react", async (importOriginal) => ({
 
 vi.mock("~/api/queries/admin/useHasMissingTranslations", () => ({
   useMissingTranslations: useMissingTranslationsMock,
+}));
+
+vi.mock("./useCourseTranslationState", () => ({
+  useCourseTranslationState: () => translationState,
 }));
 
 vi.mock("../context/CourseAccessProvider", () => ({
@@ -42,6 +52,7 @@ describe("EditContentAction", () => {
     accessState.isAdminExperience = true;
     accessState.originType = null;
     missingTranslationsState.hasMissingTranslations = false;
+    translationState.isTranslationInProgress = false;
     navigateMock.mockClear();
     useMissingTranslationsMock.mockClear();
   });
@@ -77,6 +88,16 @@ describe("EditContentAction", () => {
         "Some course content is missing a translation in the selected language.",
       ),
     ).not.toHaveLength(0);
+  });
+
+  it("hides the missing-translation warning while an AI translation is filling the gaps", () => {
+    missingTranslationsState.hasMissingTranslations = true;
+    translationState.isTranslationInProgress = true;
+
+    renderWith().render(<EditContentAction language="pl" />);
+
+    expect(screen.queryByRole("button", { name: "Missing translations" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Edit content" })).toBeInTheDocument();
   });
 
   it("is hidden for exported courses and outside the editor view", () => {

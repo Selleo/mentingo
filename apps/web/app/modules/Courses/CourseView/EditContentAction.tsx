@@ -9,6 +9,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/comp
 
 import { useCourseAccessProvider } from "../context/CourseAccessProvider";
 
+import { useCourseTranslationState } from "./useCourseTranslationState";
+
 import type { SupportedLanguages } from "@repo/shared";
 
 type EditContentActionProps = {
@@ -27,7 +29,10 @@ export function EditContentAction({ language }: EditContentActionProps) {
   );
 
   const canEditContent = isAdminExperience && course.originType !== COURSE_ORIGIN_TYPES.EXPORTED;
-  const hasMissingTranslations = missingTranslationsResponse?.data.hasMissingTranslations ?? false;
+  const { isTranslationInProgress } = useCourseTranslationState(language);
+  // A running AI translation is filling the gaps, so the warning would only be noise meanwhile.
+  const hasMissingTranslations =
+    (missingTranslationsResponse?.data.hasMissingTranslations ?? false) && !isTranslationInProgress;
 
   if (!canEditContent) return null;
 

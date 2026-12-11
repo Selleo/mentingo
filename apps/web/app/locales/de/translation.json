@@ -13,6 +13,7 @@
     "unavailable": "Person"
   },
   "aiChatGuidance": {
+    "productAnalytics": "Der Plattformanbieter kann Gesprächsinhalte analysieren, um die Bedürfnisse der Nutzer besser zu verstehen und die Plattform weiterzuentwickeln.",
     "label": "Hinweise zum KI-Chat",
     "message": "Wir empfehlen, Antworten auf ihre Richtigkeit zu prüfen und keine sensiblen Informationen einzugeben."
   },
@@ -3105,7 +3106,12 @@
       "aiCourseCreation": "KI-Kurserstellung",
       "notAddedLanguages": "Nicht hinzugefügt",
       "baseLanguage": "Standard",
-      "generateMissingTranslationsDescription": "Sind Sie sicher, dass Sie fehlende Übersetzungen generieren möchten? Dieser Vorgang kann einige Momente dauern."
+      "translationJobPreparing": "Übersetzung wird vorbereitet …",
+      "translationJobRunning": "Kurs wird übersetzt …",
+      "translationJobSaving": "Übersetzungen werden gespeichert …",
+      "translationJobProgress": "{{completedFields}} von {{totalFields}} Einträgen",
+      "translationJobFailed": "Die Übersetzung wurde unterbrochen. Starten Sie sie erneut, um fortzufahren.",
+      "generateMissingTranslationsDescription": "Die Übersetzung läuft im Hintergrund. Sie können diese Seite verlassen und den Fortschritt später prüfen."
     },
     "toast": {
       "courseNotFound": "Kurs nicht gefunden",

@@ -167,6 +167,7 @@ export class AiMentorLessonTranslationService {
           idColumn: candidate.idColumn,
         },
         metadata: candidate.metadata,
+        preserveAiBehavior: true,
         context,
       },
     ];

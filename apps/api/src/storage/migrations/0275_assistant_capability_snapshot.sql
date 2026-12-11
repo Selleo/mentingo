@@ -1,0 +1,1 @@
+ALTER TABLE "assistant_runs" ADD COLUMN "capability_snapshot" jsonb;

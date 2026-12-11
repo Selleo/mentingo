@@ -13,6 +13,7 @@
     "unavailable": "Osoba"
   },
   "aiChatGuidance": {
+    "productAnalytics": "Poskytovatel platformy může analyzovat obsah konverzací, aby lépe porozuměl potřebám uživatelů a mohl platformu dále rozvíjet.",
     "label": "Doporučení pro chat s AI",
     "message": "Doporučujeme ověřovat správnost odpovědí a nezadávat citlivé informace."
   },
@@ -3111,7 +3112,12 @@
       "aiCourseCreation": "Vytvoření kurzu AI",
       "notAddedLanguages": "Nepřidáno",
       "baseLanguage": "Výchozí",
-      "generateMissingTranslationsDescription": "Opravdu chcete vygenerovat chybějící překlady? Tato akce může chvíli trvat."
+      "translationJobPreparing": "Připravujeme překlad…",
+      "translationJobRunning": "Překládáme kurz…",
+      "translationJobSaving": "Ukládáme překlady…",
+      "translationJobProgress": "{{completedFields}} z {{totalFields}} položek",
+      "translationJobFailed": "Překlad se nepodařilo dokončit. Spusťte ho znovu a pokračujte.",
+      "generateMissingTranslationsDescription": "Překlad poběží na pozadí. Tuto stránku můžete zavřít a později zkontrolovat průběh."
     },
     "toast": {
       "courseNotFound": "Kurz nenalezen",

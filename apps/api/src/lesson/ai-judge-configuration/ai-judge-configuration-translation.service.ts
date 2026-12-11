@@ -187,6 +187,7 @@ export class AiJudgeConfigurationTranslationService {
           idColumn: input.idColumn,
         },
         metadata: input.metadata,
+        preserveAiBehavior: true,
         context: input.context,
       },
     ];

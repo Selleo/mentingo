@@ -50,7 +50,7 @@ vi.mock("~/api/mutations", () => ({
 
 vi.mock("~/api/mutations/admin/useGenerateMissingTranslations", () => ({
   default: () => ({
-    mutateAsync: mocks.generateTranslations,
+    mutate: mocks.generateTranslations,
     isPending: false,
   }),
 }));
@@ -92,6 +92,11 @@ vi.mock("~/api/queries/useAIConfigured", () => ({
   useAIConfigured: () => ({
     data: { enabled: false },
   }),
+}));
+
+vi.mock("~/api/queries/admin/useCourseTranslationJob", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("~/api/queries/admin/useCourseTranslationJob")>()),
+  useCourseTranslationJob: () => undefined,
 }));
 
 vi.mock("~/api/queries/admin/useHasMissingTranslations", () => ({

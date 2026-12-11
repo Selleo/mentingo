@@ -14,6 +14,7 @@ import { DB, DB_ADMIN, DB_APP } from "src/storage/db/db.providers";
 import { createTenantAwareDb } from "src/storage/db/tenant-aware-session";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 import * as schema from "src/storage/schema";
+import { OrderedVoiceIoAdapter } from "src/websocket/ordered-voice-io.adapter";
 
 import { DEFAULT_TEST_TENANT_HOST, ensureTenant } from "./helpers/tenant-helpers";
 import { EmailTestingAdapter } from "./helpers/test-email.adapter";
@@ -28,6 +29,8 @@ type E2ETestOptions = {
   enableActivityLogs?: boolean;
   useDbProxy?: boolean;
   manualAutomationEmails?: boolean;
+  /** Serializes voice socket events like production does, for suites that connect real sockets. */
+  useOrderedVoiceSockets?: boolean;
 };
 
 const TEST_APP_ROLE = "lms_test_app_user";
@@ -181,6 +184,7 @@ export async function createE2ETest(optionsOrProviders: E2ETestOptions | Provide
     ["/api/file/videos/tus", "/api/scorm/import/tus", "/api/native-archives/tus"],
     express.raw({ type: "application/offset+octet-stream", limit: DEFAULT_TUS_CHUNK_SIZE }),
   );
+  app.use("/api/live-training/livekit/webhook", express.raw({ type: "*/*", limit: "1mb" }));
 
   app.use((req: express.Request, _res: express.Response, next: express.NextFunction) => {
     if (!req.headers.referer) {
@@ -210,6 +214,10 @@ export async function createE2ETest(optionsOrProviders: E2ETestOptions | Provide
       });
     }
   });
+
+  if (options.useOrderedVoiceSockets) {
+    app.useWebSocketAdapter(new OrderedVoiceIoAdapter(app));
+  }
 
   await app.init();
 

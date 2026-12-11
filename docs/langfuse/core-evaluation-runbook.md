@@ -170,6 +170,14 @@ The audio driver sends chunks and `STOP_AUDIO`, then observes the final transcri
 
 Reassessment must retain original input/output and source-report hashes, identify imports explicitly, and preserve prior failures and contract corrections. If a local receipt is lost, recover only identities established by preserved strict verification and mark the recovery; never invent unavailable run names or media receipt fields. Keep any duplicate import separately and select the original verified root rather than replacing it opportunistically.
 
+### Compare course translation payloads
+
+Use the whole-course test from #2401 with `LIVE_COURSE_TRANSLATION_FIXTURE=scale`, a disposable Core runtime, and the same provider route and model for both runs. The benchmark compares the same six chapters, 24 rich-text lessons and one quiz through authenticated Core HTTP, then checks the saved locale.
+
+Ordinary content uses `courseTranslationCompactPrompt` and sends context shared by every item only once. Batches containing Mentor or Judge configuration use the existing `translationPrompt` with their full per-item context. Use the bundled compact prompt for review runs, or compare the effective prompt fingerprint with the reviewed Langfuse version. Before a managed rollout, publish the reviewed compact template under `courseTranslationCompactPrompt`. The app uses its bundled template if the managed prompt is unavailable.
+
+On 8 December 2026, paired Core runs with GPT-6 Luna both passed structural course readback with 16 translation calls. Estimated serialized input decreased from 28,787 to 19,666 tokens and the largest input decreased from 9,424 to 6,865 bytes. Estimated output was 25,898 and 26,103 tokens. Elapsed request and readback time was 11.6 and 12.5 seconds, respectively. These are single runs. Record actual billed usage and repeat runs before drawing conclusions about cost or latency. Spot-check key rules and quiz meaning in addition to the automated structural checks.
+
 ## 6. Record actual results in Langfuse
 
 First run the model/application and retain its real report. Then upload it separately. Python needs the OpenTelemetry SDK and OTLP HTTP exporter (the existing Luma API environment has these dependencies). Set `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` for the verified Core project through normal secret tooling. The recorder verifies the setup project ID; it never runs the model/application or creates model connections.
@@ -316,3 +324,31 @@ pnpm -C apps/api exec tsx test/evaluations/run-live-creators.ts --config /tmp/cr
 ```
 
 For Automations, set the domain to `automations`. Ask for an event, a matching condition and an email, then request a change to the subject alone. Compare the step and template IDs across turns. Supply `--apply` only for a disposable session intended for persistence. The runner retries the same application ID and checks that both calls return the same receipt. Operations requiring individual verifier, deletion or shared-template approval go through the editor. Outputs stay local and include synthetic content from the session.
+
+### Live generated automation delivery
+
+Use disposable Core Postgres and Redis, with a matching loopback Luma API and worker using the configured creator model. The lab test accepts a local database named `automation_probe_<hex>`.
+
+```sh
+RUN_LIVE_AUTOMATION_DELIVERY=1 LIVE_AUTOMATION_REPORT=/tmp/automation-delivery.json \
+pnpm -C apps/api test:e2e --runInBand \
+  --runTestsByPath test/evaluations/live-automation-delivery.e2e-spec.ts
+```
+
+The test uses the real creator runner to generate, revise and apply a workflow. It publishes matching and nonmatching events through Core's outbox. The email adapter captures delivery locally. The report retains the draft turns and apply receipt, along with the observed email result.
+
+### Apply a recovered Course Creator export
+
+Run the native Luma eight-lesson recovery scenario with a synthetic course, one held provider failure, and a disposable worker. Keep the report envelope and leave that disposable Luma database and integration key available for Core's apply phase.
+
+Use a separate loopback Core test database named `authoring_probe_<hex>` and the loopback Luma API for the same fixture.
+
+```sh
+RUN_LIVE_COURSE_RECOVERY_APPLY=1 \
+LIVE_COURSE_RECOVERY_CAPTURE=/tmp/course-recovery.json \
+LIVE_COURSE_RECOVERY_APPLY_REPORT=/tmp/course-recovery-apply.json \
+pnpm -C apps/api test:e2e --runInBand \
+  --runTestsByPath test/evaluations/live-course-recovery-apply.e2e-spec.ts
+```
+
+The test takes the verified frozen export from that recovery run. Core downloads it from Luma through the application worker entry point, replays the apply, and reads all eight saved lessons through the course endpoint. Keep both report files together.

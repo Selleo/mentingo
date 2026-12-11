@@ -119,3 +119,5 @@ export * from "./email-template/delete-email-template.event";
 export * from "./automation/automation-activity.event";
 export * from "./native-archive/native-archive-exported.event";
 export * from "./native-archive/native-archive-imported.event";
+
+export * from "./course/course-translation-requested.event";

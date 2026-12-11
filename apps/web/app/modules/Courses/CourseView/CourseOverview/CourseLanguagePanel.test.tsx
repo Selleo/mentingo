@@ -5,7 +5,24 @@ import { renderWith } from "~/utils/testUtils";
 
 import { CourseLanguagePanel } from "./CourseLanguagePanel";
 
-const { accessState } = vi.hoisted(() => ({ accessState: { isAdminExperience: true } }));
+const { accessState, translationState } = vi.hoisted(() => ({
+  accessState: { isAdminExperience: true },
+  translationState: {
+    translationJob: undefined as
+      | {
+          status: "queued" | "running" | "completed" | "failed";
+          completedFields: number;
+          totalFields: number;
+        }
+      | undefined,
+    isStartingTranslation: false,
+    isTranslationInProgress: false,
+  },
+}));
+
+vi.mock("../useCourseTranslationState", () => ({
+  useCourseTranslationState: () => translationState,
+}));
 
 vi.mock("~/modules/Courses/context/CourseAccessProvider", () => ({
   useCourseAccessProvider: () => ({
@@ -38,12 +55,26 @@ const renderPanel = () =>
 describe("CourseLanguagePanel", () => {
   beforeEach(() => {
     accessState.isAdminExperience = true;
+    translationState.translationJob = undefined;
+    translationState.isStartingTranslation = false;
+    translationState.isTranslationInProgress = false;
   });
 
   it("shows the language switcher to course editors", () => {
     renderPanel();
 
     expect(screen.getByText("Language selector")).toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("shows the progress of a running AI translation under the language switcher", () => {
+    translationState.translationJob = { status: "running", completedFields: 3, totalFields: 12 };
+    translationState.isTranslationInProgress = true;
+
+    renderPanel();
+
+    expect(screen.getByRole("status")).toBeInTheDocument();
+    expect(screen.getByText("3 of 12 items")).toBeInTheDocument();
   });
 
   it("hides the language switcher outside the editor view", () => {

@@ -91,7 +91,7 @@ export default function CourseOverview({
   const { mutateAsync: updateCourse, isPending: isUpdatingCourse } = useUpdateCourse();
   const { mutateAsync: updateCourseMedia, isPending: isUpdatingMedia } = useUpdateCourseMedia();
   const { mutateAsync: initVideoUpload, isPending: isInitializingTrailer } = useInitVideoUpload();
-  const { mutateAsync: generateTranslations, isPending: isGeneratingTranslations } =
+  const { mutate: generateTranslations, isPending: isGeneratingTranslations } =
     useGenerateMissingTranslations();
   const { getSessionForFile, uploadVideo, isUploading: isUploadingTrailer } = useTusVideoUpload();
 
@@ -238,8 +238,8 @@ export default function CourseOverview({
     navigateToNextLesson(course, navigate, { openFirstLesson: true });
   };
 
-  const handleGenerateTranslations = async () => {
-    await generateTranslations({ courseId: course.id, language });
+  const handleGenerateTranslations = () => {
+    generateTranslations({ courseId: course.id, language });
     setOpenGenerateTranslationModal(false);
   };
 
@@ -442,14 +442,7 @@ export default function CourseOverview({
               onClick={handleGenerateTranslations}
               disabled={isGeneratingTranslations}
             >
-              {isGeneratingTranslations ? (
-                <span className="flex items-center gap-2">
-                  <span className="size-4 animate-spin rounded-full border-2 border-t-2 border-gray-300 border-t-gray-900" />
-                  {t("contentCreatorView.button.confirm")}
-                </span>
-              ) : (
-                t("contentCreatorView.button.confirm")
-              )}
+              {t("contentCreatorView.button.confirm")}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -81,6 +81,7 @@ export type CourseTranslationContext = {
 export type ContextualCourseTranslationType = {
   data: CourseTranslationType;
   metadata: string;
+  preserveAiBehavior?: true;
   context: CourseTranslationContext;
 };
 

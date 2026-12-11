@@ -22,6 +22,7 @@ const baseRun: AssistantRun = {
   sources: [],
   successfulToolCalls: 1,
   readableToolCalls: 0,
+  capabilitySnapshot: null,
 };
 
 describe("Assistant bound run reconciliation", () => {

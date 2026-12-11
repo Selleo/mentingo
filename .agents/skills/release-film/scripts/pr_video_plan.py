@@ -159,9 +159,37 @@ def _choices(value, allowed, maximum, label):
     return value
 
 
+def _flow_envelope_error(answer):
+    """Describe the envelope mismatch without logging model-supplied keys or values."""
+    expected = {"decision", "reason", "flows"}
+    missing = expected - answer.keys()
+    unexpected_count = len(answer.keys() - expected)
+    if not missing and not unexpected_count:
+        return None
+    return (
+        f"missing keys: {', '.join(sorted(missing)) or 'none'}; "
+        f"unexpected keys: {unexpected_count}"
+    )
+
+
+def _plan_flows(context, instructions, task):
+    proposed = _ask(context, instructions, task)
+    error = _flow_envelope_error(proposed)
+    if error:
+        proposed = _ask(
+            context,
+            instructions + "\nThe previous response had the wrong JSON object shape. "
+            "Return only the top-level keys decision, reason, and flows. "
+            "Make the decision from the supplied evidence.",
+            task + " envelope repair",
+        )
+        error = _flow_envelope_error(proposed)
+        if error:
+            raise PlanningError(f"Malformed planner result after one repair: {error}")
+    return proposed
+
+
 def _validate(answer, overview, sections, *, direct=False):
-    if set(answer) != {"decision", "reason", "flows"}:
-        raise PlanningError("Malformed planner result")
     _text(answer["reason"], "reason")
     decision, flows = answer["decision"], answer["flows"]
     if decision not in ("record", "skip"):
@@ -284,7 +312,7 @@ def plan(inputs, run):
     if selected["decision"] == "skip" and selected["paths"] == []:
         answer = {"decision": "skip", "reason": selected["reason"], "flows": []}
     elif selected["decision"] == "direct" and selected["paths"] == []:
-        proposed = _ask(
+        proposed = _plan_flows(
             {"overview": overview},
             FLOWS + "\n" + DIRECT_FLOW,
             "PR directly described flow planning",
@@ -318,7 +346,7 @@ def plan(inputs, run):
             retrieved["sectionIds"], sections, MAX_SECTIONS, "business-spec sections"
         )
         chosen = {identifier: sections[identifier] for identifier in section_ids}
-        proposed = _ask(
+        proposed = _plan_flows(
             {"overview": overview, "business_sections": list(chosen.values())},
             FLOWS + "\n" + FUNCTIONAL_FLOW,
             "PR flow planning",

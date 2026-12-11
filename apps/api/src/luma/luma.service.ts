@@ -2,6 +2,7 @@ import { createLumaClient } from "@mentingo/luma-sdk";
 import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { EnvService } from "src/env/services/env.service";
+import { dbAls } from "src/storage/db/db-als.store";
 
 @Injectable()
 export class LumaService {
@@ -21,6 +22,7 @@ export class LumaService {
     return createLumaClient({
       apiKey,
       baseURL,
+      tenantId: dbAls.getStore()?.tenantId,
     });
   }
 }

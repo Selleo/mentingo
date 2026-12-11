@@ -32,6 +32,7 @@ describe("Assistant durable progress", () => {
     sources: [],
     successfulToolCalls: 0,
     readableToolCalls: 0,
+    capabilitySnapshot: null,
   };
   let current: AssistantRun;
   let set: jest.Mock;

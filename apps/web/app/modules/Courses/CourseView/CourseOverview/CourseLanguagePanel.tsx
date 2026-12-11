@@ -3,9 +3,11 @@ import { COURSE_ORIGIN_TYPES } from "@repo/shared";
 import { useMissingTranslations } from "~/api/queries/admin/useHasMissingTranslations";
 import { useAIConfigured } from "~/api/queries/useAIConfigured";
 import { CourseLanguageSelector } from "~/modules/Admin/EditCourse/components/CourseLanguageSelector";
+import { CourseTranslationProgress } from "~/modules/Admin/EditCourse/components/CourseTranslationProgress";
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
 
 import { COURSE_OVERVIEW_HANDLES } from "../../../../../e2e/data/courses/handles";
+import { useCourseTranslationState } from "../useCourseTranslationState";
 
 import type { SupportedLanguages } from "@repo/shared";
 
@@ -30,11 +32,16 @@ export function CourseLanguagePanel({
     language,
     isAdminExperience,
   );
+  const { translationJob, isStartingTranslation, isTranslationInProgress } =
+    useCourseTranslationState(language);
 
   if (!isAdminExperience) return null;
 
   return (
-    <div data-testid={COURSE_OVERVIEW_HANDLES.LANGUAGE_PANEL} className="flex justify-end">
+    <div
+      data-testid={COURSE_OVERVIEW_HANDLES.LANGUAGE_PANEL}
+      className="flex flex-col items-stretch gap-y-mds-8"
+    >
       <CourseLanguageSelector
         courseLanguage={language}
         course={{
@@ -44,7 +51,10 @@ export function CourseLanguagePanel({
         }}
         isAIConfigured={isAIConfigured?.enabled ?? false}
         canAddLanguage={course.originType !== COURSE_ORIGIN_TYPES.EXPORTED}
-        hasMissingTranslations={missingTranslationsResponse?.data.hasMissingTranslations ?? false}
+        hasMissingTranslations={
+          (missingTranslationsResponse?.data.hasMissingTranslations ?? false) &&
+          !isTranslationInProgress
+        }
         onChange={onLanguageChange}
         setOpenGenerateTranslationModal={setOpenGenerateTranslationModal}
         className="w-full gap-2"
@@ -54,6 +64,7 @@ export function CourseLanguagePanel({
         infoIconPosition="end"
         tooltipIconClassName="w-5 text-mds-text-muted"
       />
+      <CourseTranslationProgress {...translationJob} isStarting={isStartingTranslation} />
     </div>
   );
 }
