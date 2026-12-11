@@ -4668,10 +4668,42 @@
   },
   "studentLessonView": {
     "editMode": {
+      "blockActions": {
+        "label": "Bloko veiksmai",
+        "changeType": "Keisti bloko tipą",
+        "moveUp": "Perkelti aukštyn",
+        "moveDown": "Perkelti žemyn",
+        "ai": "Redaguoti su DI",
+        "edit": "Redaguoti",
+        "delete": "Ištrinti bloką"
+      },
+      "aiDialog": {
+        "title": "Redaguoti su DI",
+        "description": "Prašykite DI pakeitimų ir perjunkite versijas. Galutiniu tekstu pakeiskite bloką arba pridėkite jį kaip naują bloką apačioje.",
+        "instructionLabel": "Ką pakeisti",
+        "instructionPlaceholder": "Aprašykite, ką pakeisti, pvz., parašyk draugiškiau",
+        "actions": {
+          "improve": "Pagerinti stilių",
+          "shorten": "Sutrumpinti",
+          "expand": "Išplėsti",
+          "simplify": "Supaprastinti",
+          "fixGrammar": "Ištaisyti rašybą ir gramatiką"
+        },
+        "currentText": "Dabartinis tekstas",
+        "writing": "DI rašo…",
+        "send": "Siųsti",
+        "replace": "Pakeisti bloką",
+        "insertBelow": "Pridėti kaip naują bloką",
+        "versionOf": "{{number}} versija iš {{count}}",
+        "previousVersion": "Ankstesnė versija",
+        "nextVersion": "Kita versija",
+        "yourSuggestion": "Jūsų pasiūlymas"
+      },
       "title": "Redagavimo režimas",
       "hint": "įjunkite mokymosi režimą, kad pereitumėte pamoką kaip besimokantysis",
       "addBlock": "Pridėti bloką",
       "blockTypes": {
+        "quote": "Citata",
         "image": "Paveikslėlis",
         "video": "Vaizdo įrašas",
         "assetLibrary": "Išteklių biblioteka",
@@ -5655,7 +5687,8 @@
   },
   "richTextEditor": {
     "placeholder": {
-      "lineHint": "Įklijuokite „YouTube“ / „Vimeo“ / „Canva“ nuorodą, pridėkite „Google“ dokumentus arba įkelkite failą."
+      "lineHint": "Įklijuokite „YouTube“ / „Vimeo“ / „Canva“ nuorodą, pridėkite „Google“ dokumentus arba įkelkite failą.",
+      "emptyBlock": "Įveskite tekstą…"
     },
     "upload": {
       "videoProgress": "Įkeliamas vaizdo įrašas..."

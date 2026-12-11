@@ -4673,10 +4673,42 @@
   },
   "studentLessonView": {
     "editMode": {
+      "blockActions": {
+        "label": "Akce bloku",
+        "changeType": "Změnit typ bloku",
+        "moveUp": "Posunout nahoru",
+        "moveDown": "Posunout dolů",
+        "ai": "Upravit s AI",
+        "edit": "Upravit",
+        "delete": "Smazat blok"
+      },
+      "aiDialog": {
+        "title": "Upravit s AI",
+        "description": "Požádejte AI o změny a přepínejte mezi verzemi. Hotovým textem nahraďte blok, nebo ho přidejte jako nový blok pod něj.",
+        "instructionLabel": "Co změnit",
+        "instructionPlaceholder": "Popište, co změnit, např. napiš to přátelštěji",
+        "actions": {
+          "improve": "Vylepšit styl",
+          "shorten": "Zkrátit",
+          "expand": "Rozšířit",
+          "simplify": "Zjednodušit",
+          "fixGrammar": "Opravit pravopis a gramatiku"
+        },
+        "currentText": "Aktuální text",
+        "writing": "AI píše…",
+        "send": "Odeslat",
+        "replace": "Nahradit blok",
+        "insertBelow": "Přidat jako nový blok",
+        "versionOf": "Verze {{number}} z {{count}}",
+        "previousVersion": "Předchozí verze",
+        "nextVersion": "Další verze",
+        "yourSuggestion": "Váš návrh"
+      },
       "title": "Režim úprav",
       "hint": "zapněte režim učení a projděte lekci jako student",
       "addBlock": "Přidat blok",
       "blockTypes": {
+        "quote": "Citace",
         "image": "Obrázek",
         "video": "Video",
         "assetLibrary": "Knihovna souborů",
@@ -5660,7 +5692,8 @@
   },
   "richTextEditor": {
     "placeholder": {
-      "lineHint": "Vložte odkaz na YouTube/Vimeo/Canva, přidejte Dokumenty Google nebo nahrajte soubor."
+      "lineHint": "Vložte odkaz na YouTube/Vimeo/Canva, přidejte Dokumenty Google nebo nahrajte soubor.",
+      "emptyBlock": "Napište text…"
     },
     "upload": {
       "videoProgress": "Nahrávání videa..."

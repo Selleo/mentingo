@@ -4666,10 +4666,42 @@
   },
   "studentLessonView": {
     "editMode": {
+      "blockActions": {
+        "label": "Blockaktionen",
+        "changeType": "Blocktyp ändern",
+        "moveUp": "Nach oben verschieben",
+        "moveDown": "Nach unten verschieben",
+        "ai": "Mit KI bearbeiten",
+        "edit": "Bearbeiten",
+        "delete": "Block löschen"
+      },
+      "aiDialog": {
+        "title": "Mit KI bearbeiten",
+        "description": "Bitte die KI um Änderungen und wechsle zwischen den Versionen. Ersetze mit dem fertigen Text den Block oder füge ihn als neuen Block darunter ein.",
+        "instructionLabel": "Was ändern",
+        "instructionPlaceholder": "Beschreibe die Änderung, z. B. freundlicher formulieren",
+        "actions": {
+          "improve": "Stil verbessern",
+          "shorten": "Kürzen",
+          "expand": "Erweitern",
+          "simplify": "Vereinfachen",
+          "fixGrammar": "Rechtschreibung und Grammatik korrigieren"
+        },
+        "currentText": "Aktueller Text",
+        "writing": "KI schreibt…",
+        "send": "Senden",
+        "replace": "Block ersetzen",
+        "insertBelow": "Als neuen Block hinzufügen",
+        "versionOf": "Version {{number}} von {{count}}",
+        "previousVersion": "Vorherige Version",
+        "nextVersion": "Nächste Version",
+        "yourSuggestion": "Dein Vorschlag"
+      },
       "title": "Bearbeitungsmodus",
       "hint": "aktiviere den Lernmodus, um die Lektion wie Lernende zu durchlaufen",
       "addBlock": "Block hinzufügen",
       "blockTypes": {
+        "quote": "Zitat",
         "image": "Bild",
         "video": "Video",
         "assetLibrary": "Medienbibliothek",
@@ -5649,7 +5681,8 @@
   },
   "richTextEditor": {
     "placeholder": {
-      "lineHint": "Fügen Sie einen YouTube-/Vimeo-/Canva-Link ein, fügen Sie Google Docs hinzu oder laden Sie eine Datei hoch."
+      "lineHint": "Fügen Sie einen YouTube-/Vimeo-/Canva-Link ein, fügen Sie Google Docs hinzu oder laden Sie eine Datei hoch.",
+      "emptyBlock": "Text eingeben…"
     },
     "upload": {
       "videoProgress": "Video wird hochgeladen..."

@@ -1,17 +1,5 @@
-import {
-  FilePlus,
-  Heading1,
-  Heading2,
-  Heading3,
-  Heading4,
-  ImageIcon,
-  List,
-  ListOrdered,
-  Plus,
-  Type,
-  Video,
-} from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { Plus } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -22,68 +10,53 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 
+import { LessonBlockAiDialog } from "./LessonBlockAiDialog";
+import {
+  KEEP_BLOCKS_PLUGIN_KEY,
+  LIST_BLOCK_TYPES,
+  MEDIA_BLOCK_TYPES,
+  TEXT_BLOCK_TYPES,
+  createKeepBlocksPlugin,
+  deleteBlock,
+  getBlockNode,
+  getSwitchableBlockType,
+  insertParagraphAfter,
+  moveBlock,
+  replaceBlockText,
+  setBlockType,
+} from "./lessonBlocks";
+import {
+  BLOCK_MENU_ICON_CLASS_NAME,
+  BLOCK_MENU_ITEM_CLASS_NAME,
+  LessonBlockToolbar,
+} from "./LessonBlockToolbar";
+
+import type { BlockMoveDirection, SwitchableBlockType } from "./lessonBlocks";
+import type { Editor } from "@tiptap/react";
 import type { MouseEvent, PropsWithChildren } from "react";
 
-// UI mock of the "add block" line in lesson edit mode: hovering the gap between two blocks of the
-// lesson text, or above the first or below the last one, shows a dashed line with a "+ Add block"
-// button that opens a menu of block types. Clicking text lets the editor change it in place. Picking
-// a block does nothing yet and text changes are not saved; that is still to be built.
+// UI mock of the lesson edit mode, on top of the editable lesson text:
+// - hovering the gap between two blocks, or above the first or below the last one, shows a dashed
+//   line with a "+ Add block" button that opens a menu of block types (picking one does nothing yet);
+// - hovering a block outlines it and shows a toolbar to switch its type, move it, delete it or use AI
+//   (AI does nothing yet).
+// Text, type, order and delete changes happen in the editor only and are not saved.
 
 export const LESSON_BLOCK_INSERTER_TEST_ID = "lesson-block-inserter";
 
 // How close (px) the pointer has to be to the middle of a gap for the line to show.
 const GAP_HOVER_DISTANCE = 14;
+// Space (px) between a block and its outline; the outline radius is field-sm (8) + this = 12.
+const BLOCK_OUTLINE_OFFSET = 4;
+// Space (px) at the block's sides: the outline sits wider than the text without moving it.
+const BLOCK_OUTLINE_SIDE_OFFSET = 12;
 
-const TEXT_BLOCK_TYPES = [
-  { value: "paragraph", icon: Type, labelKey: "richTextEditor.toolbar.format.paragraph" },
-  { value: "h1", icon: Heading1, labelKey: "richTextEditor.toolbar.format.h1" },
-  { value: "h2", icon: Heading2, labelKey: "richTextEditor.toolbar.format.h2" },
-  { value: "h3", icon: Heading3, labelKey: "richTextEditor.toolbar.format.h3" },
-  { value: "h4", icon: Heading4, labelKey: "richTextEditor.toolbar.format.h4" },
-] as const;
-
-const LIST_BLOCK_TYPES = [
-  {
-    value: "bulletList",
-    icon: List,
-    labelKey: "studentLessonView.editMode.blockTypes.bulletList",
-  },
-  {
-    value: "orderedList",
-    icon: ListOrdered,
-    labelKey: "studentLessonView.editMode.blockTypes.orderedList",
-  },
-] as const;
-
-const MEDIA_BLOCK_TYPES = [
-  { value: "image", icon: ImageIcon, labelKey: "studentLessonView.editMode.blockTypes.image" },
-  { value: "video", icon: Video, labelKey: "studentLessonView.editMode.blockTypes.video" },
-  {
-    value: "assetLibrary",
-    icon: FilePlus,
-    labelKey: "studentLessonView.editMode.blockTypes.assetLibrary",
-  },
-] as const;
-
-const BLOCK_TYPE_ITEM_CLASS_NAME =
-  "group flex cursor-pointer items-center gap-mds-12 rounded-mds-field px-mds-12 py-mds-8 text-mds-body text-mds-text outline-none data-[highlighted]:bg-primary-100 data-[highlighted]:text-primary-700";
-
-const BLOCK_TYPE_ICON_CLASS_NAME =
-  "size-5 shrink-0 text-mds-text-muted group-data-[highlighted]:text-current";
-
-// Edit mode: room around and between blocks so the line and its button sit in a gap, not on text,
-// and a dashed outline on the text block under the pointer to show it can be clicked and edited.
-// The outline's corner is the block's radius plus its offset: field-sm (8) + 4 = the input radius.
+// Edit mode: room around and between blocks so the line and its button sit in a gap, not on text.
 const EDIT_MODE_CONTAINER_CLASS_NAME = [
   "relative py-mds-32",
   "[&_.ProseMirror>*+*]:!mt-mds-32",
   "[&_.ProseMirror]:outline-none",
   "[&_.ProseMirror>:is(p,h1,h2,h3,h4,h5,h6,ul,ol,blockquote)]:cursor-text",
-  "[&_.ProseMirror>:is(p,h1,h2,h3,h4,h5,h6,ul,ol,blockquote)]:rounded-mds-field-sm",
-  "[&_.ProseMirror>:is(p,h1,h2,h3,h4,h5,h6,ul,ol,blockquote):hover]:outline-dashed",
-  "[&_.ProseMirror>:is(p,h1,h2,h3,h4,h5,h6,ul,ol,blockquote):hover]:outline-1",
-  "[&_.ProseMirror>:is(p,h1,h2,h3,h4,h5,h6,ul,ol,blockquote):hover]:outline-offset-4",
-  "[&_.ProseMirror>:is(p,h1,h2,h3,h4,h5,h6,ul,ol,blockquote):hover]:outline-primary-300",
 ].join(" ");
 
 type BlockGap = {
@@ -91,18 +64,34 @@ type BlockGap = {
   top: number;
 };
 
+type HoveredBlock = {
+  index: number;
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+};
+
 type LessonBlockInserterProps = PropsWithChildren<{
   enabled: boolean;
+  editor: Editor | null;
 }>;
+
+const getBlockElements = (container: HTMLElement): HTMLElement[] => {
+  const blocksRoot = container.querySelector<HTMLElement>(".ProseMirror");
+  if (!blocksRoot) return [];
+
+  return Array.from(blocksRoot.children).filter(
+    (element): element is HTMLElement =>
+      element instanceof HTMLElement && !element.classList.contains("ProseMirror-gapcursor"),
+  );
+};
 
 // Gaps where a block can be added: above the first block, between blocks and below the last one.
 // The container is padded in edit mode, so the first and last gaps have room for the line.
 const findBlockGaps = (container: HTMLElement): BlockGap[] => {
-  const blocksRoot = container.querySelector<HTMLElement>(".ProseMirror");
-  if (!blocksRoot) return [];
-
   const containerBox = container.getBoundingClientRect();
-  const blocks = Array.from(blocksRoot.children).map((block) => block.getBoundingClientRect());
+  const blocks = getBlockElements(container).map((block) => block.getBoundingClientRect());
   if (blocks.length === 0) return [];
 
   const gapEdges = [
@@ -120,18 +109,108 @@ const findBlockGaps = (container: HTMLElement): BlockGap[] => {
   }));
 };
 
-export function LessonBlockInserter({ enabled, children }: LessonBlockInserterProps) {
+const measureBlock = (container: HTMLElement, blockIndex: number): HoveredBlock | null => {
+  const block = getBlockElements(container)[blockIndex];
+  if (!block) return null;
+
+  const containerBox = container.getBoundingClientRect();
+  const blockBox = block.getBoundingClientRect();
+  return {
+    index: blockIndex,
+    top: blockBox.top - containerBox.top,
+    left: blockBox.left - containerBox.left,
+    width: blockBox.width,
+    height: blockBox.height,
+  };
+};
+
+const findBlockAtPointer = (container: HTMLElement, pointerY: number): HoveredBlock | null => {
+  const blockIndex = getBlockElements(container).findIndex((block) => {
+    const blockBox = block.getBoundingClientRect();
+    return (
+      pointerY >= blockBox.top - BLOCK_OUTLINE_OFFSET &&
+      pointerY <= blockBox.bottom + BLOCK_OUTLINE_OFFSET
+    );
+  });
+
+  return blockIndex === -1 ? null : measureBlock(container, blockIndex);
+};
+
+const isSameBlock = (current: HoveredBlock | null, next: HoveredBlock) =>
+  current?.index === next.index &&
+  current.top === next.top &&
+  current.height === next.height &&
+  current.width === next.width;
+
+export function LessonBlockInserter({ enabled, editor, children }: LessonBlockInserterProps) {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
   const [hoveredGap, setHoveredGap] = useState<BlockGap | null>(null);
-  // While the menu is open the line stays where it is, even when the pointer moves to the menu.
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [hoveredBlock, setHoveredBlock] = useState<HoveredBlock | null>(null);
+  // While a menu is open the line or toolbar stays where it is, even when the pointer moves to it.
+  const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
+  const [isTypeMenuOpen, setIsTypeMenuOpen] = useState(false);
+  // The block the AI dialog works on, or null while it is closed.
+  const [aiBlockIndex, setAiBlockIndex] = useState<number | null>(null);
+  const isAnyMenuOpen = isAddMenuOpen || isTypeMenuOpen || aiBlockIndex !== null;
+
+  useEffect(() => {
+    if (!enabled || !editor || editor.isDestroyed) return;
+
+    // First in line, so it sees Backspace and Delete before the editor's own key handling.
+    editor.registerPlugin(createKeepBlocksPlugin(), (plugin, plugins) => [plugin, ...plugins]);
+    return () => {
+      if (!editor.isDestroyed) editor.unregisterPlugin(KEEP_BLOCKS_PLUGIN_KEY);
+    };
+  }, [enabled, editor]);
+
+  // Typing or pasting resizes and moves blocks: keep the outline and toolbar on the block, and drop
+  // the add-block line, which would now sit in the wrong place.
+  useEffect(() => {
+    if (!enabled || !editor) return;
+
+    let frame = 0;
+    const handleUpdate = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const container = containerRef.current;
+        if (!container) return;
+
+        setHoveredGap(null);
+        setHoveredBlock((current) => {
+          if (!current) return current;
+          const next = measureBlock(container, current.index);
+          return next && isSameBlock(current, next) ? current : next;
+        });
+      });
+    };
+
+    editor.on("update", handleUpdate);
+    return () => {
+      cancelAnimationFrame(frame);
+      editor.off("update", handleUpdate);
+    };
+  }, [enabled, editor]);
 
   const handleMouseMove = useCallback(
     (event: MouseEvent<HTMLDivElement>) => {
       const container = containerRef.current;
-      if (!container || isMenuOpen) return;
+      if (!container || isAnyMenuOpen) return;
 
+      // Moving onto the toolbar keeps the block it belongs to.
+      if (event.target instanceof Node && toolbarRef.current?.contains(event.target)) return;
+
+      const blockAtPointer = findBlockAtPointer(container, event.clientY);
+      if (blockAtPointer) {
+        setHoveredGap(null);
+        setHoveredBlock((current) =>
+          isSameBlock(current, blockAtPointer) ? current : blockAtPointer,
+        );
+        return;
+      }
+
+      setHoveredBlock(null);
       const pointerTop = event.clientY - container.getBoundingClientRect().top;
       const closestGap = findBlockGaps(container).find(
         (gap) => Math.abs(gap.top - pointerTop) <= GAP_HOVER_DISTANCE,
@@ -145,15 +224,45 @@ export function LessonBlockInserter({ enabled, children }: LessonBlockInserterPr
         return closestGap;
       });
     },
-    [isMenuOpen],
+    [isAnyMenuOpen],
   );
 
-  const handleMenuOpenChange = (open: boolean) => {
-    setIsMenuOpen(open);
+  // After a change the block may have moved or changed size: follow it to its new place.
+  const followBlock = (blockIndex: number) => {
+    requestAnimationFrame(() => {
+      const container = containerRef.current;
+      setHoveredBlock(container ? measureBlock(container, blockIndex) : null);
+    });
+  };
+
+  const handleAddMenuOpenChange = (open: boolean) => {
+    setIsAddMenuOpen(open);
     if (!open) setHoveredGap(null);
   };
 
+  const handleTypeChange = (blockType: SwitchableBlockType) => {
+    if (!editor || !hoveredBlock) return;
+    setBlockType(editor, hoveredBlock.index, blockType);
+    followBlock(hoveredBlock.index);
+  };
+
+  const handleMove = (direction: BlockMoveDirection) => {
+    if (!editor || !hoveredBlock) return;
+    followBlock(moveBlock(editor, hoveredBlock.index, direction));
+  };
+
+  const handleDelete = () => {
+    if (!editor || !hoveredBlock) return;
+    deleteBlock(editor, hoveredBlock.index);
+    setHoveredBlock(null);
+  };
+
   if (!enabled) return <>{children}</>;
+
+  const hoveredNode = editor && hoveredBlock ? getBlockNode(editor, hoveredBlock.index) : null;
+  const aiBlockNode = editor && aiBlockIndex !== null ? getBlockNode(editor, aiBlockIndex) : null;
+  const hoveredBlockType = hoveredNode ? getSwitchableBlockType(hoveredNode) : null;
+  const blockCount = editor?.state.doc.childCount ?? 0;
 
   return (
     <div
@@ -161,10 +270,64 @@ export function LessonBlockInserter({ enabled, children }: LessonBlockInserterPr
       className={EDIT_MODE_CONTAINER_CLASS_NAME}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => {
-        if (!isMenuOpen) setHoveredGap(null);
+        if (isAnyMenuOpen) return;
+        setHoveredGap(null);
+        setHoveredBlock(null);
       }}
     >
       {children}
+      {hoveredBlock && (
+        <>
+          {/* Only text blocks get an outline; images and videos have their own frame. */}
+          {hoveredBlockType && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute z-10 rounded-mds-field border border-dashed border-primary-300"
+              style={{
+                top: hoveredBlock.top - BLOCK_OUTLINE_OFFSET,
+                left: hoveredBlock.left - BLOCK_OUTLINE_SIDE_OFFSET,
+                width: hoveredBlock.width + BLOCK_OUTLINE_SIDE_OFFSET * 2,
+                height: hoveredBlock.height + BLOCK_OUTLINE_OFFSET * 2,
+              }}
+            />
+          )}
+          {/* The toolbar sits on the outline's top edge, at its right end. */}
+          <div
+            className="absolute z-20 -translate-x-full -translate-y-1/2"
+            style={{
+              top: hoveredBlock.top - BLOCK_OUTLINE_OFFSET,
+              left: hoveredBlock.left + hoveredBlock.width + BLOCK_OUTLINE_SIDE_OFFSET,
+            }}
+          >
+            <LessonBlockToolbar
+              ref={toolbarRef}
+              blockType={hoveredBlockType}
+              canMoveUp={hoveredBlock.index > 0}
+              canMoveDown={hoveredBlock.index < blockCount - 1}
+              onTypeChange={handleTypeChange}
+              onMove={handleMove}
+              onDelete={handleDelete}
+              onAiClick={() => setAiBlockIndex(hoveredBlock.index)}
+              onTypeMenuOpenChange={setIsTypeMenuOpen}
+            />
+          </div>
+        </>
+      )}
+      <LessonBlockAiDialog
+        open={aiBlockIndex !== null}
+        onOpenChange={(open) => {
+          if (open) return;
+          setAiBlockIndex(null);
+          setHoveredBlock(null);
+        }}
+        blockText={aiBlockNode?.textContent ?? ""}
+        onReplace={(text) => {
+          if (editor && aiBlockIndex !== null) replaceBlockText(editor, aiBlockIndex, text);
+        }}
+        onInsertBelow={(text) => {
+          if (editor && aiBlockIndex !== null) insertParagraphAfter(editor, aiBlockIndex, text);
+        }}
+      />
       {hoveredGap && (
         <div
           data-testid={LESSON_BLOCK_INSERTER_TEST_ID}
@@ -175,7 +338,7 @@ export function LessonBlockInserter({ enabled, children }: LessonBlockInserterPr
             aria-hidden="true"
             className="absolute inset-x-0 border-t border-dashed border-primary-300"
           />
-          <DropdownMenu open={isMenuOpen} onOpenChange={handleMenuOpenChange}>
+          <DropdownMenu open={isAddMenuOpen} onOpenChange={handleAddMenuOpenChange}>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
@@ -196,23 +359,23 @@ export function LessonBlockInserter({ enabled, children }: LessonBlockInserterPr
               {/* Left column: text and headings. Right column: lists, then media. */}
               <div className="flex flex-col gap-y-mds-4">
                 {TEXT_BLOCK_TYPES.map(({ value, icon: BlockIcon, labelKey }) => (
-                  <DropdownMenuItem key={value} className={BLOCK_TYPE_ITEM_CLASS_NAME}>
-                    <BlockIcon aria-hidden="true" className={BLOCK_TYPE_ICON_CLASS_NAME} />
+                  <DropdownMenuItem key={value} className={BLOCK_MENU_ITEM_CLASS_NAME}>
+                    <BlockIcon aria-hidden="true" className={BLOCK_MENU_ICON_CLASS_NAME} />
                     {t(labelKey)}
                   </DropdownMenuItem>
                 ))}
               </div>
               <div className="flex flex-col gap-y-mds-4 border-l border-mds-border pl-mds-8">
                 {LIST_BLOCK_TYPES.map(({ value, icon: BlockIcon, labelKey }) => (
-                  <DropdownMenuItem key={value} className={BLOCK_TYPE_ITEM_CLASS_NAME}>
-                    <BlockIcon aria-hidden="true" className={BLOCK_TYPE_ICON_CLASS_NAME} />
+                  <DropdownMenuItem key={value} className={BLOCK_MENU_ITEM_CLASS_NAME}>
+                    <BlockIcon aria-hidden="true" className={BLOCK_MENU_ICON_CLASS_NAME} />
                     {t(labelKey)}
                   </DropdownMenuItem>
                 ))}
                 <DropdownMenuSeparator className="my-mds-4 bg-mds-border" />
                 {MEDIA_BLOCK_TYPES.map(({ value, icon: BlockIcon, labelKey }) => (
-                  <DropdownMenuItem key={value} className={BLOCK_TYPE_ITEM_CLASS_NAME}>
-                    <BlockIcon aria-hidden="true" className={BLOCK_TYPE_ICON_CLASS_NAME} />
+                  <DropdownMenuItem key={value} className={BLOCK_MENU_ITEM_CLASS_NAME}>
+                    <BlockIcon aria-hidden="true" className={BLOCK_MENU_ICON_CLASS_NAME} />
                     {t(labelKey)}
                   </DropdownMenuItem>
                 ))}

@@ -95,14 +95,20 @@ export const LessonSidebar = ({ course, lessonId }: LessonSidebarProps) => {
         className="lg:sticky lg:top-[calc(var(--top-bar-height)+var(--mds-space-16))] lg:max-h-[calc(100vh-var(--top-bar-height)-var(--mds-space-32))] lg:overflow-y-auto rounded-mds-card border border-mds-border bg-mds-bg-surface"
       >
         <div className="flex flex-col gap-y-mds-16 p-mds-16">
-          <CourseProgress
-            label={t("studentLessonView.sideSection.other.courseProgress")}
-            completedLessonCount={course.completedChapterCount ?? 0}
-            courseLessonCount={course.courseChapterCount ?? 0}
-            isCompleted={isCourseAttemptCompleted(course)}
-            redactProgress={isPreviewMode}
-            completedSegmentClassName="bg-primary"
-          />
+          {/* Same type as the section headings in the side navigation. */}
+          <h2 className="font-mds-display text-mds-button-sm font-semibold uppercase tracking-[var(--mds-text-label-tracking)] text-mds-text-muted">
+            {t("common.tableOfContents")}
+          </h2>
+          {/* Previews hide progress; skip it then, so it leaves no empty gap. */}
+          {!isPreviewMode && (
+            <CourseProgress
+              label={t("studentLessonView.sideSection.other.courseProgress")}
+              completedLessonCount={course.completedChapterCount ?? 0}
+              courseLessonCount={course.courseChapterCount ?? 0}
+              isCompleted={isCourseAttemptCompleted(course)}
+              completedSegmentClassName="bg-primary"
+            />
+          )}
 
           <div>
             {!isPreviewMode && (
@@ -245,6 +251,22 @@ export const LessonSidebar = ({ course, lessonId }: LessonSidebarProps) => {
                                       },
                                     )}
                                   >
+                                    {/* Edit mode and previews have no progress: the circle shows the lesson type. */}
+                                    {isPreviewMode && (
+                                      <Tooltip>
+                                        <TooltipTrigger asChild>
+                                          <span
+                                            data-testid={LEARNING_HANDLES.lessonSidebarTypeIcon(id)}
+                                            role="img"
+                                            aria-label={typeLabel}
+                                            className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-contrast"
+                                          >
+                                            <LessonTypeIcon type={type} className="size-3.5" />
+                                          </span>
+                                        </TooltipTrigger>
+                                        <TooltipContent side="top">{typeLabel}</TooltipContent>
+                                      </Tooltip>
+                                    )}
                                     {!isPreviewMode && (
                                       <LessonStateIcon
                                         state={getLessonOutlineState(badgeStatus)}
@@ -262,19 +284,23 @@ export const LessonSidebar = ({ course, lessonId }: LessonSidebarProps) => {
                                       {title}
                                     </span>
                                     <span className="flex h-6 shrink-0 items-center gap-mds-8 whitespace-nowrap text-mds-button-sm font-normal text-mds-text-muted">
-                                      <Tooltip>
-                                        <TooltipTrigger asChild>
-                                          <span
-                                            data-testid={LEARNING_HANDLES.lessonSidebarTypeIcon(id)}
-                                            className="flex size-4 items-center justify-center"
-                                            role="img"
-                                            aria-label={typeLabel}
-                                          >
-                                            <LessonTypeIcon type={type} className="size-4" />
-                                          </span>
-                                        </TooltipTrigger>
-                                        <TooltipContent side="top">{typeLabel}</TooltipContent>
-                                      </Tooltip>
+                                      {!isPreviewMode && (
+                                        <Tooltip>
+                                          <TooltipTrigger asChild>
+                                            <span
+                                              data-testid={LEARNING_HANDLES.lessonSidebarTypeIcon(
+                                                id,
+                                              )}
+                                              className="flex size-4 items-center justify-center"
+                                              role="img"
+                                              aria-label={typeLabel}
+                                            >
+                                              <LessonTypeIcon type={type} className="size-4" />
+                                            </span>
+                                          </TooltipTrigger>
+                                          <TooltipContent side="top">{typeLabel}</TooltipContent>
+                                        </Tooltip>
+                                      )}
                                       {type !== LessonType.QUIZ &&
                                         Boolean(estimatedDurationSeconds) && (
                                           <span>{formatDuration(estimatedDurationSeconds, t)}</span>

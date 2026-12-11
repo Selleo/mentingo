@@ -23,6 +23,10 @@ type AssistantComposerProps = {
   cancelling: boolean;
   disabled?: boolean;
   compact?: boolean;
+  /** Placeholder text; the assistant's own by default. */
+  placeholder?: string;
+  /** Used inside another surface (e.g. a dialog): no outer spacing and no AI disclosure below. */
+  embedded?: boolean;
 };
 
 export function AssistantComposer({
@@ -35,6 +39,8 @@ export function AssistantComposer({
   cancelling,
   disabled,
   compact = false,
+  placeholder,
+  embedded = false,
 }: AssistantComposerProps) {
   const { t } = useTranslation();
   const composing = useRef(false);
@@ -101,8 +107,8 @@ export function AssistantComposer({
   return (
     <div
       className={cn("mx-auto w-full", {
-        "max-w-[800px] px-4 pb-5 pt-4 sm:px-10 sm:pb-8": !compact,
-        "px-4 pb-4 pt-2": compact,
+        "max-w-[800px] px-4 pb-5 pt-4 sm:px-10 sm:pb-8": !compact && !embedded,
+        "px-4 pb-4 pt-2": compact && !embedded,
       })}
     >
       <form
@@ -119,7 +125,7 @@ export function AssistantComposer({
               data-testid={ASSISTANT_HANDLES.COMPOSER}
               aria-label={t("assistant.composerLabel")}
               aria-invalid={tooLong || undefined}
-              placeholder={t("assistant.placeholder")}
+              placeholder={placeholder ?? t("assistant.placeholder")}
               value={value}
               onPendingChange={setBindingPerson}
               onValueChange={(next) => {
@@ -253,10 +259,12 @@ export function AssistantComposer({
           </p>
         )}
       </form>
-      <div className="mx-auto mt-4 flex max-w-lg items-center justify-center gap-3 px-2 text-[11px] leading-4 text-neutral-500 dark:text-neutral-400">
-        <p className="text-center">{t("assistant.disclosure")}</p>
-        <AiChatGuidance productAnalytics />
-      </div>
+      {!embedded && (
+        <div className="mx-auto mt-4 flex max-w-lg items-center justify-center gap-3 px-2 text-[11px] leading-4 text-neutral-500 dark:text-neutral-400">
+          <p className="text-center">{t("assistant.disclosure")}</p>
+          <AiChatGuidance productAnalytics />
+        </div>
+      )}
     </div>
   );
 }

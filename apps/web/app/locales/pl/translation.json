@@ -4936,10 +4936,42 @@
   },
   "studentLessonView": {
     "editMode": {
+      "blockActions": {
+        "label": "Akcje bloku",
+        "changeType": "Zmień typ bloku",
+        "moveUp": "Przesuń w górę",
+        "moveDown": "Przesuń w dół",
+        "ai": "Edytuj z AI",
+        "edit": "Edytuj",
+        "delete": "Usuń blok"
+      },
+      "aiDialog": {
+        "title": "Edytuj z AI",
+        "description": "Proś AI o zmiany i przełączaj się między wersjami. Gotowym tekstem zastąp blok albo dodaj go jako nowy blok pod spodem.",
+        "instructionLabel": "Co zmienić",
+        "instructionPlaceholder": "Opisz, co zmienić, np. napisz to przyjaźniej",
+        "actions": {
+          "improve": "Popraw styl",
+          "shorten": "Skróć",
+          "expand": "Rozwiń",
+          "simplify": "Uprość",
+          "fixGrammar": "Popraw pisownię i gramatykę"
+        },
+        "currentText": "Obecny tekst",
+        "writing": "AI pisze…",
+        "send": "Wyślij",
+        "replace": "Zastąp blok",
+        "insertBelow": "Dodaj jako nowy blok",
+        "versionOf": "Wersja {{number}} z {{count}}",
+        "previousVersion": "Poprzednia wersja",
+        "nextVersion": "Następna wersja",
+        "yourSuggestion": "Twoja sugestia"
+      },
       "title": "Tryb edycji",
       "hint": "włącz tryb nauki, żeby przejść lekcję jak kursant",
       "addBlock": "Dodaj blok",
       "blockTypes": {
+        "quote": "Cytat",
         "image": "Obraz",
         "video": "Wideo",
         "assetLibrary": "Biblioteka zasobów",
@@ -5969,7 +6001,8 @@
   },
   "richTextEditor": {
     "placeholder": {
-      "lineHint": "Wklej link YouTube/Vimeo/Canva, dodaj Google Docs lub wgraj plik."
+      "lineHint": "Wklej link YouTube/Vimeo/Canva, dodaj Google Docs lub wgraj plik.",
+      "emptyBlock": "Wpisz tekst…"
     },
     "upload": {
       "videoProgress": "Przesyłanie wideo..."

@@ -4667,10 +4667,42 @@
   },
   "studentLessonView": {
     "editMode": {
+      "blockActions": {
+        "label": "Block actions",
+        "changeType": "Change block type",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "ai": "Edit with AI",
+        "edit": "Edit",
+        "delete": "Delete block"
+      },
+      "aiDialog": {
+        "title": "Edit with AI",
+        "description": "Ask AI for changes and switch between versions. Use the finished text to replace the block or add it as a new block below.",
+        "instructionLabel": "What to change",
+        "instructionPlaceholder": "Describe what to change, e.g. make it friendlier",
+        "actions": {
+          "improve": "Improve writing",
+          "shorten": "Make shorter",
+          "expand": "Make longer",
+          "simplify": "Simplify",
+          "fixGrammar": "Fix spelling and grammar"
+        },
+        "currentText": "Current text",
+        "writing": "AI is writing…",
+        "send": "Send",
+        "replace": "Replace block",
+        "insertBelow": "Add as new block",
+        "versionOf": "Version {{number}} of {{count}}",
+        "previousVersion": "Previous version",
+        "nextVersion": "Next version",
+        "yourSuggestion": "Your suggestion"
+      },
       "title": "Edit mode",
       "hint": "turn on learning mode to go through the lesson as a learner",
       "addBlock": "Add block",
       "blockTypes": {
+        "quote": "Quote",
         "image": "Image",
         "video": "Video",
         "assetLibrary": "Asset library",
@@ -5669,7 +5701,8 @@
   },
   "richTextEditor": {
     "placeholder": {
-      "lineHint": "Paste a YouTube/Vimeo/Canva link, add Google Docs, or upload a file."
+      "lineHint": "Paste a YouTube/Vimeo/Canva link, add Google Docs, or upload a file.",
+      "emptyBlock": "Type something…"
     },
     "upload": {
       "videoProgress": "Uploading video..."

@@ -5,7 +5,8 @@
 }
 
 .ProseMirror p.is-editor-empty:first-child::before,
-.ProseMirror p.is-empty::before {
+.ProseMirror p.is-empty::before,
+.ProseMirror :is(h1, h2, h3, h4, h5, h6).is-empty::before {
   content: attr(data-placeholder);
   float: left;
   color: var(--neutral-400);

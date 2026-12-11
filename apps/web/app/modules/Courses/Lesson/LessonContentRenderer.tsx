@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useState } from "react";
 import { match } from "ts-pattern";
 
 import Viewer from "~/components/RichText/Viever";
@@ -13,6 +13,7 @@ import { Quiz } from "./Quiz";
 import { ScormLesson } from "./ScormLesson/ScormLesson";
 
 import type { SupportedLanguages } from "@repo/shared";
+import type { Editor } from "@tiptap/react";
 import type { CurrentUserResponse, GetLessonByIdResponse } from "~/api/generated-api";
 import type { VideoCoverageSnapshotChange } from "~/components/VideoPlayer/videoCoverage.types";
 import type { LessonPreviewUser } from "~/modules/Courses/Lesson/types";
@@ -77,6 +78,7 @@ export const LessonContentRenderer = memo(
     const isPreviewMode = Boolean(courseExperience?.isPreviewMode);
     // Course editors outside learning mode can click text to change it and add blocks (UI mock).
     const isEditingLesson = Boolean(courseExperience?.isAdminExperience) && !hideControls;
+    const [lessonEditor, setLessonEditor] = useState<Editor | null>(null);
     const isGuestScormPreview = lesson.type === "scorm" && !user;
     const isRestrictedPreviewActivity =
       isPreviewMode && (lesson.type === "live_training" || isGuestScormPreview);
@@ -89,11 +91,12 @@ export const LessonContentRenderer = memo(
 
     return match(lesson.type)
       .with("content", () => (
-        <LessonBlockInserter enabled={isEditingLesson}>
+        <LessonBlockInserter enabled={isEditingLesson} editor={lessonEditor}>
           <Viewer
             variant={RICH_TEXT_VIEWER_VARIANT.CONTENT}
             className={LESSON_PROSE_CLASS_NAME}
             editable={isEditingLesson}
+            onEditorReady={setLessonEditor}
             content={lesson?.description ?? ""}
             onVideoEnded={onVideoEnded}
             videoTitle={lesson.title}
