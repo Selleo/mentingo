@@ -24,6 +24,8 @@ type ViewerProps = {
   style?: "default" | "prose";
   className?: string;
   variant?: RichTextViewerVariant;
+  /** Lets the reader change the text in place (lesson edit mode). Changes are not saved. */
+  editable?: boolean;
   onVideoEnded?: (index: number | null) => void;
   videoTitle?: string;
   videoCoverageTracking?: {
@@ -50,6 +52,7 @@ const Viewer = ({
   style,
   className,
   variant = RICH_TEXT_VIEWER_VARIANT.DEFAULT,
+  editable = false,
   onVideoEnded,
   videoTitle,
   videoCoverageTracking,
@@ -147,11 +150,15 @@ const Viewer = ({
     [normalizedContent],
   );
 
+  useEffect(() => {
+    editor?.setEditable(editable);
+  }, [editor, editable]);
+
   if (!editor) return <></>;
 
   return (
     <article className={classNames}>
-      <EditorContent editor={editor} readOnly={true} className={editorClasses} />
+      <EditorContent editor={editor} readOnly={!editable} className={editorClasses} />
     </article>
   );
 };

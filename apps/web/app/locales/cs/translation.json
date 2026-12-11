@@ -4674,7 +4674,15 @@
   "studentLessonView": {
     "editMode": {
       "title": "Režim úprav",
-      "hint": "zapněte režim učení a projděte lekci jako student"
+      "hint": "zapněte režim učení a projděte lekci jako student",
+      "addBlock": "Přidat blok",
+      "blockTypes": {
+        "image": "Obrázek",
+        "video": "Video",
+        "assetLibrary": "Knihovna souborů",
+        "bulletList": "Odrážkový seznam",
+        "orderedList": "Číslovaný seznam"
+      }
     },
     "error": {
       "loginTitle": "Přihlaste se a pokračujte k lekci",

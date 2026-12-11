@@ -4667,7 +4667,15 @@
   "studentLessonView": {
     "editMode": {
       "title": "Bearbeitungsmodus",
-      "hint": "aktiviere den Lernmodus, um die Lektion wie Lernende zu durchlaufen"
+      "hint": "aktiviere den Lernmodus, um die Lektion wie Lernende zu durchlaufen",
+      "addBlock": "Block hinzufügen",
+      "blockTypes": {
+        "image": "Bild",
+        "video": "Video",
+        "assetLibrary": "Medienbibliothek",
+        "bulletList": "Aufzählung",
+        "orderedList": "Nummerierte Liste"
+      }
     },
     "error": {
       "loginTitle": "Melden Sie sich an, um zur Lektion zu gelangen",

@@ -4937,7 +4937,15 @@
   "studentLessonView": {
     "editMode": {
       "title": "Tryb edycji",
-      "hint": "włącz tryb nauki, żeby przejść lekcję jak kursant"
+      "hint": "włącz tryb nauki, żeby przejść lekcję jak kursant",
+      "addBlock": "Dodaj blok",
+      "blockTypes": {
+        "image": "Obraz",
+        "video": "Wideo",
+        "assetLibrary": "Biblioteka zasobów",
+        "bulletList": "Lista punktowana",
+        "orderedList": "Lista numerowana"
+      }
     },
     "error": {
       "loginTitle": "Zaloguj się, aby przejść do lekcji",

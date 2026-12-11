@@ -352,7 +352,7 @@ export const LessonContent = ({
           ref={titleRef}
           tabIndex={-1}
           data-testid={LEARNING_HANDLES.LESSON_TITLE}
-          className="h4 min-w-0 break-words font-mds-display font-semibold tracking-[0.02em] text-mds-text focus:outline-none"
+          className="min-w-0 break-words font-mds-display text-mds-h2 font-semibold leading-tight text-mds-text focus:outline-none"
         >
           {lesson.title}
         </h1>

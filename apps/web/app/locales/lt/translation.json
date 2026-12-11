@@ -4669,7 +4669,15 @@
   "studentLessonView": {
     "editMode": {
       "title": "Redagavimo režimas",
-      "hint": "įjunkite mokymosi režimą, kad pereitumėte pamoką kaip besimokantysis"
+      "hint": "įjunkite mokymosi režimą, kad pereitumėte pamoką kaip besimokantysis",
+      "addBlock": "Pridėti bloką",
+      "blockTypes": {
+        "image": "Paveikslėlis",
+        "video": "Vaizdo įrašas",
+        "assetLibrary": "Išteklių biblioteka",
+        "bulletList": "Sąrašas su ženkleliais",
+        "orderedList": "Numeruotas sąrašas"
+      }
     },
     "error": {
       "loginTitle": "Prisijunkite, kad galėtumėte pereiti į pamoką",
