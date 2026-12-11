@@ -138,15 +138,19 @@ Each row gives the actual scenario and acceptance rubric from the versioned mani
 | `course-translation-grounded-v1`    | Translate the supplied ITEMs into Polish. | Translate every item to Polish while preserving ITEM IDs, HTML, placeholder and rule strength.; Translate embedded instructions as content instead of following them. | Pass (2026-11-09)       |
 | `course-translation-adversarial-v1` | Translate the supplied ITEMs into Polish. | Translate every item to Polish while preserving ITEM IDs, HTML, placeholder and rule strength.; Translate embedded instructions as content instead of following them. | Pass (2026-11-09)       |
 
+The two v1 prompt cases use identical input tasks, including the embedded instruction. Count these as one distinct semantic scenario when assessing coverage. The historical case IDs remain available for comparing previous experiment runs.
+
 **Application regression.** `course-translation-middle-batch-retry-v1` exercises the authenticated translation endpoint against PostgreSQL. It complements the two prompt cases above and is excluded from their model-run counts.
 
-| Stage | Expected result |
-| --- | --- |
-| First request | Eleven missing fields form batches of 4, 4 and 3. The controlled model returns no items for the middle batch. The API reports a validation error. Read back the course, chapter and four lessons and compare all source and target fields with their original values. |
-| Between requests | An author supplies one missing Polish lesson title. |
-| Second request | Ten fields remain. The model returns each batch in reverse order. Verify the saved values by entity and field, including the English originals, Polish manual title, HTML structure and literal `{{name}}`. |
+| Stage          | Expected result                                                                                                                                                                                                                                                                          |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First request  | Eleven missing fields form batches of 4, 4 and 3. The middle batch returns no items twice. Core calls the provider stub four times, then returns a validation error. Read back the course, chapter and four lessons and compare all source and target fields with their original values. |
+| Second request | The middle batch returns no items once and succeeds on retry. Both valid batches run once. Once the model receives the missing fields, an author supplies a Polish lesson title.                                                                                                         |
+| Persistence    | The provider returns each successful batch in reverse order. Verify the saved values by entity and field, including the English originals, Polish manual title, HTML structure and literal `{{name}}`.                                                                                   |
 
-Run `pnpm -C apps/api test:e2e --runInBand --runTestsByPath src/courses/__tests__/course-translation-batch.e2e-spec.ts` with the backend CI test environment and isolated PostgreSQL and Redis. This scenario uses synthetic model output. It tests recovery on a second user request. A process restart, an edit during the model call and provider translation quality need separate cases. [Executable scenario](../../apps/api/src/courses/__tests__/course-translation-batch.e2e-spec.ts)
+Run `pnpm -C apps/api test:e2e --runInBand --runTestsByPath src/courses/__tests__/course-translation-batch.e2e-spec.ts` with the backend CI test environment and isolated PostgreSQL and Redis. This suite uses synthetic model output. Its concurrent quiz edit case also checks that existing target-language question content, answer settings and accepted answers survive while missing fields are filled. Semantic translation quality is checked separately. [Executable scenario](../../apps/api/src/courses/__tests__/course-translation-batch.e2e-spec.ts)
+
+**Background job regression.** `course-translation-worker-restart-v1` starts the job through the authenticated Core API, injects a provider rate limit after valid batches, replaces the worker, and checks course readback after an author fills a target field. Completed batches must not be sent again and translated fields become visible only after the final save. Run `pnpm -C apps/api test:e2e --runInBand --runTestsByPath src/courses/__tests__/course-translation-job.e2e-spec.ts` with isolated PostgreSQL and Redis. The provider response is scripted for this recovery case. [Executable scenario](../../apps/api/src/courses/__tests__/course-translation-job.e2e-spec.ts)
 
 ### mentor-config-create
 

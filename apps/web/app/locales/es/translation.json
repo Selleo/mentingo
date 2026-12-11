@@ -3099,7 +3099,12 @@
       "aiCourseCreation": "Creación de cursos de IA",
       "notAddedLanguages": "No agregado",
       "baseLanguage": "Predeterminado",
-      "generateMissingTranslationsDescription": "¿Está seguro de que desea generar traducciones faltantes? Esta acción puede tardar unos momentos."
+      "translationJobPreparing": "Preparando la traducción…",
+      "translationJobRunning": "Traduciendo el curso…",
+      "translationJobSaving": "Guardando las traducciones…",
+      "translationJobProgress": "{{completedFields}} de {{totalFields}} elementos",
+      "translationJobFailed": "La traducción se ha detenido. Vuelve a iniciarla para continuar.",
+      "generateMissingTranslationsDescription": "La traducción se realiza en segundo plano. Puedes salir de esta página y consultar el progreso más tarde."
     },
     "toast": {
       "courseNotFound": "Curso no encontrado",

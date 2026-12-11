@@ -3870,3 +3870,4 @@ export * from "./assistant.schema";
 export * from "./gamification.schema";
 export * from "./directory-sync.schema";
 export * from "./calendar-subscription.schema";
+export * from "./course-translation-run.schema";

@@ -3106,7 +3106,12 @@
       "aiCourseCreation": "KI-Kurserstellung",
       "notAddedLanguages": "Nicht hinzugefügt",
       "baseLanguage": "Standard",
-      "generateMissingTranslationsDescription": "Sind Sie sicher, dass Sie fehlende Übersetzungen generieren möchten? Dieser Vorgang kann einige Momente dauern."
+      "translationJobPreparing": "Übersetzung wird vorbereitet …",
+      "translationJobRunning": "Kurs wird übersetzt …",
+      "translationJobSaving": "Übersetzungen werden gespeichert …",
+      "translationJobProgress": "{{completedFields}} von {{totalFields}} Einträgen",
+      "translationJobFailed": "Die Übersetzung wurde unterbrochen. Starten Sie sie erneut, um fortzufahren.",
+      "generateMissingTranslationsDescription": "Die Übersetzung läuft im Hintergrund. Sie können diese Seite verlassen und den Fortschritt später prüfen."
     },
     "toast": {
       "courseNotFound": "Kurs nicht gefunden",

@@ -17,6 +17,10 @@ import { useInitVideoUpload } from "~/api/mutations/admin/useInitVideoUpload";
 import { useUpdateCourse } from "~/api/mutations/admin/useUpdateCourse";
 import { useUpdateCourseMedia } from "~/api/mutations/admin/useUpdateCourseMedia";
 import { useCategories, useCurrentUser } from "~/api/queries";
+import {
+  isTranslationJobActive,
+  useCourseTranslationJob,
+} from "~/api/queries/admin/useCourseTranslationJob";
 import { useMissingTranslations } from "~/api/queries/admin/useHasMissingTranslations";
 import { useAIConfigured } from "~/api/queries/useAIConfigured";
 import { hasPermission } from "~/common/permissions/permission.utils";
@@ -34,6 +38,7 @@ import { useTusVideoUpload } from "~/hooks/useTusVideoUpload";
 import { cn } from "~/lib/utils";
 import { useObjectUrl } from "~/modules/Admin/AddCourse/hooks/useObjectUrl";
 import { CourseLanguageSelector } from "~/modules/Admin/EditCourse/components/CourseLanguageSelector";
+import { CourseTranslationProgress } from "~/modules/Admin/EditCourse/components/CourseTranslationProgress";
 import { LessonType } from "~/modules/Admin/EditCourse/EditCourse.types";
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
 import { navigateToNextLesson } from "~/modules/Courses/utils/navigateToNextLesson";
@@ -92,9 +97,24 @@ export default function CourseOverview({
   const { mutateAsync: updateCourse, isPending: isUpdatingCourse } = useUpdateCourse();
   const { mutateAsync: updateCourseMedia, isPending: isUpdatingMedia } = useUpdateCourseMedia();
   const { mutateAsync: initVideoUpload, isPending: isInitializingTrailer } = useInitVideoUpload();
-  const { mutateAsync: generateTranslations, isPending: isGeneratingTranslations } =
-    useGenerateMissingTranslations();
+  const {
+    mutate: generateTranslations,
+    isPending: isGeneratingTranslations,
+    variables: translationRequest,
+  } = useGenerateMissingTranslations();
+  const isStartingTranslation =
+    isGeneratingTranslations &&
+    translationRequest?.courseId === course.id &&
+    translationRequest?.language === language;
   const { data: isAIConfigured } = useAIConfigured();
+  const translationJob = useCourseTranslationJob(
+    course.id,
+    language,
+    canEditCourseMetadata &&
+      language !== course.baseLanguage &&
+      Boolean(course.availableLocales?.includes(language)),
+  );
+  const isTranslationActive = isTranslationJobActive(translationJob?.status);
   const { data: missingTranslationsResponse } = useMissingTranslations(
     course.id,
     language,
@@ -251,8 +271,8 @@ export default function CourseOverview({
     setShowDescriptionModal(true);
   };
 
-  const handleGenerateTranslations = async () => {
-    await generateTranslations({ courseId: course.id, language });
+  const handleGenerateTranslations = () => {
+    generateTranslations({ courseId: course.id, language });
     setOpenGenerateTranslationModal(false);
   };
 
@@ -395,7 +415,9 @@ export default function CourseOverview({
               }}
               isAIConfigured={isAIConfigured?.enabled ?? false}
               canAddLanguage={!isSharedCourse}
-              hasMissingTranslations={hasMissingTranslations}
+              hasMissingTranslations={
+                hasMissingTranslations && !isTranslationActive && !isStartingTranslation
+              }
               onChange={onLanguageChange}
               setOpenGenerateTranslationModal={setOpenGenerateTranslationModal}
               className="min-w-0 shrink-0 gap-1 sm:gap-2"
@@ -463,6 +485,12 @@ export default function CourseOverview({
         />
       </CourseHeroImage>
 
+      {(isStartingTranslation || (translationJob && translationJob.status !== "completed")) && (
+        <div className="border-b border-neutral-200 px-4 py-3 sm:px-6 lg:px-8">
+          <CourseTranslationProgress {...translationJob} isStarting={isStartingTranslation} />
+        </div>
+      )}
+
       {isMediaModalOpen && (
         <CourseMediaModal
           imagePreviewUrl={imagePreviewUrl}
@@ -505,14 +533,7 @@ export default function CourseOverview({
               onClick={handleGenerateTranslations}
               disabled={isGeneratingTranslations}
             >
-              {isGeneratingTranslations ? (
-                <span className="flex items-center gap-2">
-                  <span className="size-4 animate-spin rounded-full border-2 border-t-2 border-gray-300 border-t-gray-900" />
-                  {t("contentCreatorView.button.confirm")}
-                </span>
-              ) : (
-                t("contentCreatorView.button.confirm")
-              )}
+              {t("contentCreatorView.button.confirm")}
             </Button>
           </DialogFooter>
         </DialogContent>

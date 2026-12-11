@@ -9,6 +9,8 @@ import {
 import { eq, and, isNull, ne } from "drizzle-orm";
 import { Factory } from "fishery";
 
+import { buildJsonbFieldWithMultipleEntries } from "src/common/helpers/sqlHelpers";
+
 import {
   announcements,
   groupAnnouncements,
@@ -55,7 +57,12 @@ export const createAnnouncementFactory = (db: DatabasePg) => {
 
       const [inserted] = await db
         .insert(announcements)
-        .values({ ...announcement, tenantId })
+        .values({
+          ...announcement,
+          title: buildJsonbFieldWithMultipleEntries(announcement.title ?? {}),
+          content: buildJsonbFieldWithMultipleEntries(announcement.content ?? {}),
+          tenantId,
+        })
         .returning();
 
       const groupId = associations?.groupId;

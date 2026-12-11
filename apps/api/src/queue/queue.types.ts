@@ -17,6 +17,7 @@ export const QUEUE_NAMES = {
   SCORM_IMPORT: "scorm-import",
   NATIVE_ARCHIVE: "native-archive",
   COURSE_DUPLICATION: "course-duplication",
+  COURSE_TRANSLATION: "course-translation",
   COURSE_AUTHORING_APPLY: "course-authoring-apply",
   COURSE_AUTHORING_CONTEXT: "course-authoring-context",
   COURSE_AUTHORING_AUTONOMOUS: "course-authoring-autonomous",

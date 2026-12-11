@@ -3202,6 +3202,26 @@ export interface HasMissingTranslationsResponse {
   };
 }
 
+export interface StartTranslationJobResponse {
+  data: {
+    /** @format uuid */
+    dispatchId: string;
+    status: "queued" | "running" | "completed" | "failed";
+    completedFields: number;
+    totalFields: number;
+  } | null;
+}
+
+export interface GetTranslationJobResponse {
+  data: {
+    /** @format uuid */
+    dispatchId: string;
+    status: "queued" | "running" | "completed" | "failed";
+    completedFields: number;
+    totalFields: number;
+  } | null;
+}
+
 export interface SetCourseStudentModeBody {
   enabled: boolean;
 }
@@ -44346,6 +44366,50 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         path: `/api/course/language/${courseId}`,
         method: "DELETE",
         query: query,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerStartTranslationJob
+     * @request POST:/api/course/{courseId}/translation-job
+     */
+    courseControllerStartTranslationJob: (
+      courseId: string,
+      query?: {
+        /** @default "en" */
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<StartTranslationJobResponse, any>({
+        path: `/api/course/${courseId}/translation-job`,
+        method: "POST",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerGetTranslationJob
+     * @request GET:/api/course/{courseId}/translation-job
+     */
+    courseControllerGetTranslationJob: (
+      courseId: string,
+      query?: {
+        /** @default "en" */
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetTranslationJobResponse, any>({
+        path: `/api/course/${courseId}/translation-job`,
+        method: "GET",
+        query: query,
+        format: "json",
         ...params,
       }),
 

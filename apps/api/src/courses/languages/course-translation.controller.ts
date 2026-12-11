@@ -16,12 +16,19 @@ import {
   type CourseMissingTranslationsResponse,
 } from "src/courses/schemas/course.schema";
 
+import {
+  courseTranslationStatusSchema,
+  type CourseTranslationStatus,
+} from "./course-translation-job.schema";
+import { CourseTranslationJobService } from "./course-translation-job.service";
+
 @UsePipes(SanitizeRichTextPipe)
 @Controller("course")
 export class CourseTranslationController {
   constructor(
     private readonly courseService: CourseService,
     private readonly courseTranslationService: CourseTranslationService,
+    private readonly courseTranslationJobService: CourseTranslationJobService,
   ) {}
 
   @Get("beta-course-missing-translations")
@@ -80,6 +87,46 @@ export class CourseTranslationController {
     @CurrentUser() currentUser: CurrentUserType,
   ) {
     return this.courseService.deleteLanguage(courseId, language, currentUser);
+  }
+
+  @Post(":courseId/translation-job")
+  @RequirePermission(PERMISSIONS.COURSE_UPDATE, PERMISSIONS.COURSE_UPDATE_OWN)
+  @Validate({
+    request: [
+      { type: "param", name: "courseId", schema: UUIDSchema },
+      { type: "query", name: "language", schema: supportedLanguagesSchema },
+    ],
+    response: baseResponse(courseTranslationStatusSchema),
+  })
+  @ApiOperation({ operationId: "CourseController_startTranslationJob" })
+  async startTranslationJob(
+    @Param("courseId") courseId: UUIDType,
+    @Query("language") language: SupportedLanguages,
+    @CurrentUser() currentUser: CurrentUserType,
+  ): Promise<BaseResponse<CourseTranslationStatus>> {
+    return new BaseResponse(
+      await this.courseTranslationJobService.start(courseId, language, currentUser),
+    );
+  }
+
+  @Get(":courseId/translation-job")
+  @RequirePermission(PERMISSIONS.COURSE_UPDATE, PERMISSIONS.COURSE_UPDATE_OWN)
+  @Validate({
+    request: [
+      { type: "param", name: "courseId", schema: UUIDSchema },
+      { type: "query", name: "language", schema: supportedLanguagesSchema },
+    ],
+    response: baseResponse(courseTranslationStatusSchema),
+  })
+  @ApiOperation({ operationId: "CourseController_getTranslationJob" })
+  async getTranslationJob(
+    @Param("courseId") courseId: UUIDType,
+    @Query("language") language: SupportedLanguages,
+    @CurrentUser() currentUser: CurrentUserType,
+  ): Promise<BaseResponse<CourseTranslationStatus>> {
+    return new BaseResponse(
+      await this.courseTranslationJobService.status(courseId, language, currentUser),
+    );
   }
 
   @Post("generate-translations/:courseId")
