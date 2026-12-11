@@ -1413,9 +1413,6 @@
     "loading": "Ereignisse werden geladen",
     "empty": "Keine Ereignisse zum Anzeigen",
     "today": "Heute",
-    "legend": {
-      "label": "Quellen"
-    },
     "microsoft": {
       "staleWarning": "Microsoft-Termine sind möglicherweise veraltet. Verbinden Sie das Konto neu oder versuchen Sie es in den Kontoeinstellungen erneut.",
       "horizonNotice": "Microsoft-Termine werden von 30 Tagen in der Vergangenheit bis 6 Monate im Voraus importiert; dieser Zeitraum kann unvollständig sein."
@@ -1562,6 +1559,9 @@
       "courseDueDateRequired": "Zum Erstellen des Kurs-Kalenderereignisses ist ein Fälligkeitsdatum erforderlich.",
       "courseTitleRequired": "Zum Erstellen des Kurs-Kalenderereignisses ist ein Kurstitel erforderlich.",
       "courseDueDateCalendarSyncFailed": "Das Kursfälligkeitsdatum konnte nicht mit dem Kalender synchronisiert werden."
+    },
+    "sidebar": {
+      "myCalendars": "Meine Kalender"
     }
   },
   "liveTrainingView": {
@@ -10648,5 +10648,99 @@
   "topBar": {
     "notificationsUnread": "Benachrichtigungen, ungelesen: {{count}}",
     "helpMenu": "Hilfe"
+  },
+  "calendarSubscription": {
+    "sidebar": {
+      "title": "Weitere Kalender",
+      "alwaysVisible": "Immer sichtbar – von Ihrer Administration festgelegt",
+      "changeColor": "Farbe von {{name}} ändern",
+      "addCalendar": "Kalender hinzufügen"
+    },
+    "action": {
+      "add": "Kalender hinzufügen",
+      "save": "Änderungen speichern",
+      "edit": "Kalender bearbeiten",
+      "delete": "Kalender löschen",
+      "sync": "Jetzt synchronisieren",
+      "resetColor": "Standardfarbe verwenden",
+      "manage": "Geteilte Kalender verwalten"
+    },
+    "manage": {
+      "title": "Geteilte Kalender",
+      "description": "Verbinden Sie externe Kalender (z. B. Google Kalender), damit sie in Mentingo für alle, ausgewählte Gruppen oder bestimmte Personen sichtbar sind.",
+      "empty": "Noch keine geteilten Kalender. Fügen Sie den ersten hinzu."
+    },
+    "form": {
+      "createTitle": "Geteilten Kalender hinzufügen",
+      "editTitle": "Geteilten Kalender bearbeiten",
+      "description": "Termine werden von der iCal-Adresse des Kalenders übernommen und alle 30 Minuten aktualisiert. In Mentingo sind sie schreibgeschützt.",
+      "name": "Kalendername",
+      "namePlaceholder": "z. B. Betriebsferien",
+      "feedUrl": "iCal-Adresse",
+      "feedUrlHelp": "Google Kalender: Einstellungen → Ihr Kalender → Privatadresse im iCal-Format.",
+      "feedUrlKeepCurrent": "Leer lassen, um die aktuelle Adresse zu behalten ({{host}})",
+      "defaultColor": "Standardfarbe",
+      "visibility": {
+        "label": "Wer kann ihn sehen",
+        "everyone": "Alle",
+        "groups": "Gruppen",
+        "users": "Bestimmte Personen"
+      },
+      "groups": "Gruppen",
+      "groupsPlaceholder": "Gruppen suchen",
+      "users": "Personen",
+      "usersPlaceholder": "Personen suchen",
+      "noResults": "Keine Ergebnisse",
+      "alwaysVisible": "Immer sichtbar",
+      "alwaysVisibleHelp": "Personen können die Farbe ändern, den Kalender aber nicht ausblenden.",
+      "feedUrlPlaceholder": "https://calendar.google.com/calendar/ical/…/basic.ics",
+      "searching": "Suche läuft…"
+    },
+    "validation": {
+      "nameRequired": "Geben Sie einen Kalendernamen ein",
+      "feedUrlRequired": "Geben Sie die iCal-Adresse des Kalenders ein",
+      "targetsRequired": "Wählen Sie mindestens eine Option aus"
+    },
+    "status": {
+      "synced": "Synchronisiert",
+      "syncedAgo": "Synchronisiert {{time}}",
+      "syncing": "Wird synchronisiert…",
+      "error": {
+        "feed_unreachable": "Kalenderadresse ist nicht erreichbar",
+        "feed_invalid": "Die Adresse liefert keinen gültigen Kalender",
+        "feed_too_large": "Der Kalender ist zu groß für die Synchronisierung",
+        "sync_failed": "Synchronisierung fehlgeschlagen – sie wird automatisch wiederholt",
+        "feed_access_denied": "Zugriff verweigert – verwenden Sie die private iCal-Adresse des Kalenders oder machen Sie ihn öffentlich"
+      }
+    },
+    "delete": {
+      "title": "Geteilten Kalender löschen?",
+      "description": "„{{name}}“ und seine Termine werden für alle entfernt. Dies kann nicht rückgängig gemacht werden."
+    },
+    "details": {
+      "openLink": "Terminlink öffnen"
+    },
+    "toast": {
+      "created": "Kalender hinzugefügt. Termine erscheinen in Kürze.",
+      "updated": "Kalender aktualisiert",
+      "deleted": "Kalender gelöscht",
+      "syncQueued": "Kalendersynchronisierung gestartet",
+      "saveFailed": "Kalender konnte nicht gespeichert werden",
+      "deleteFailed": "Kalender konnte nicht gelöscht werden",
+      "syncFailed": "Synchronisierung konnte nicht gestartet werden",
+      "preferencesFailed": "Kalendereinstellungen konnten nicht aktualisiert werden"
+    },
+    "errors": {
+      "notFound": "Kalender nicht gefunden",
+      "invalidFeedUrl": "Geben Sie eine gültige öffentliche https://- oder webcal://-Kalenderadresse ein",
+      "targetsRequired": "Wählen Sie mindestens eine Gruppe oder Person aus",
+      "targetNotFound": "Einige ausgewählte Gruppen oder Personen existieren nicht mehr",
+      "alwaysVisible": "Dieser Kalender ist immer sichtbar und kann nicht ausgeblendet werden",
+      "syncCooldown": "Der Kalender wurde gerade synchronisiert. Versuchen Sie es in einer Minute erneut."
+    },
+    "eventTitle": {
+      "private": "Privater Termin",
+      "untitled": "Termin ohne Titel"
+    }
   }
 }
