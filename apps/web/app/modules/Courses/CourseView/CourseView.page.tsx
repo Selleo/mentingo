@@ -3,11 +3,13 @@ import { ACCESS_GUARD, PERMISSIONS } from "@repo/shared";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { getCourseAvailabilityQueryKey } from "~/api/queries/useCourse";
 import { useCourseAvailabilitySuspense } from "~/api/queries/useCourseAvailabilitySuspense";
-import { useCourseLookupSuspense } from "~/api/queries/useCourseLookup";
+import { getCourseLookupQueryKey, useCourseLookupSuspense } from "~/api/queries/useCourseLookup";
 import { useCurrentUserSessionSuspense } from "~/api/queries/useCurrentUserSessionSuspense";
 import { usePublicGlobalSettingsSuspense } from "~/api/queries/usePublicGlobalSettingsSuspense";
 import { useUserSettingsSuspense } from "~/api/queries/useUserSettings";
+import { queryClient } from "~/api/queryClient";
 import { hasPermission } from "~/common/permissions/permission.utils";
 import { PageWrapper } from "~/components/PageWrapper";
 import { ContentAccessGuard } from "~/Guards/AccessGuard";
@@ -35,6 +37,7 @@ import { TableOfContent } from "./TableOfContent/TableOfContent";
 
 import type { SupportedLanguages } from "@repo/shared";
 import type { ComponentProps } from "react";
+import type { LookupCourseResponse } from "~/api/generated-api";
 
 export default function CourseViewPage() {
   const { data: currentUser } = useCurrentUserSessionSuspense();
@@ -175,8 +178,16 @@ function CourseContent({
 
     if (!shouldCorrectUrl) return;
 
+    // The slug shows the course already on screen, so its queries start from it. Fetching them
+    // again would suspend the page and remount it, dropping an edit the user has already begun.
+    queryClient.setQueryData<LookupCourseResponse["data"]>(
+      getCourseLookupQueryKey(course.slug, language),
+      { status: "found", slug: course.slug },
+    );
+    queryClient.setQueryData(getCourseAvailabilityQueryKey(course.slug, language), course);
+
     navigate(`/course/${course.slug}${location.search}`, { replace: true });
-  }, [course?.slug, id, location.search, navigate]);
+  }, [course, id, language, location.search, navigate]);
 
   useEffect(() => {
     if (course && !course.availableLocales.includes(language)) {

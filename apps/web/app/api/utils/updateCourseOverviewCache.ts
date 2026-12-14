@@ -1,4 +1,4 @@
-import { getCourseQueryKey } from "~/api/queries/useCourse";
+import { getCourseAvailabilityQueryKey, getCourseQueryKey } from "~/api/queries/useCourse";
 import { queryClient } from "~/api/queryClient";
 
 import type { SupportedLanguages } from "@repo/shared";
@@ -25,11 +25,6 @@ type RestoreCourseOverviewCacheOptions = {
   snapshot: CourseOverviewCacheSnapshot;
 };
 
-const getAvailabilityQueryKey = (idOrSlug: string, language: SupportedLanguages) => [
-  ...getCourseQueryKey(idOrSlug, language),
-  "availability",
-];
-
 const applyCourseUpdate = (
   course: CourseData,
   data: UpdateCourseBody,
@@ -54,7 +49,7 @@ export function updateCourseOverviewCache({
   language,
 }: UpdateCourseOverviewCacheOptions): CourseOverviewCacheSnapshot {
   const courseQueryKey = getCourseQueryKey(idOrSlug, language);
-  const availabilityQueryKey = getAvailabilityQueryKey(idOrSlug, language);
+  const availabilityQueryKey = getCourseAvailabilityQueryKey(idOrSlug, language);
   const snapshot: CourseOverviewCacheSnapshot = {
     availabilityCourse: queryClient.getQueryData<CourseData | null>(availabilityQueryKey),
     courseResponse: queryClient.getQueryData<GetCourseResponse>(courseQueryKey),
@@ -82,7 +77,7 @@ export function restoreCourseOverviewCache({
 }: RestoreCourseOverviewCacheOptions) {
   queryClient.setQueryData(getCourseQueryKey(idOrSlug, language), snapshot.courseResponse);
   queryClient.setQueryData(
-    getAvailabilityQueryKey(idOrSlug, language),
+    getCourseAvailabilityQueryKey(idOrSlug, language),
     snapshot.availabilityCourse,
   );
 }

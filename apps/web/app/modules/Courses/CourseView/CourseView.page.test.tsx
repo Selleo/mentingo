@@ -3,6 +3,9 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { getCourseAvailabilityQueryKey } from "~/api/queries/useCourse";
+import { getCourseLookupQueryKey } from "~/api/queries/useCourseLookup";
+import { queryClient } from "~/api/queryClient";
 import { useNavigationHistoryStore } from "~/lib/stores/navigationHistory";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 
@@ -22,7 +25,10 @@ vi.mock("~/api/queries/usePublicGlobalSettingsSuspense", () => ({
   usePublicGlobalSettingsSuspense: mocks.settings,
 }));
 vi.mock("~/api/queries/useUserSettings", () => ({ useUserSettingsSuspense: mocks.userSettings }));
-vi.mock("~/api/queries/useCourseLookup", () => ({ useCourseLookupSuspense: mocks.lookup }));
+vi.mock("~/api/queries/useCourseLookup", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("~/api/queries/useCourseLookup")>()),
+  useCourseLookupSuspense: mocks.lookup,
+}));
 vi.mock("~/api/queries/useCourseAvailabilitySuspense", () => ({
   useCourseAvailabilitySuspense: mocks.course,
 }));
@@ -65,6 +71,7 @@ const renderCourse = (path = "/course/example?language=pl&source=email") =>
       <Routes>
         <Route path="/course/:id" element={<CourseViewPage />} />
         <Route path="/course/localized" element={<div>Localized course</div>} />
+        <Route path="/course/example-slug" element={<div>Course by slug</div>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -128,5 +135,27 @@ describe("course route access and suspense orchestration", () => {
     });
     renderCourse();
     expect(document.title).toBe("Course A – Acme Academy");
+  });
+
+  it("moves a course opened by id to its slug with the slug's queries already filled", async () => {
+    const course = {
+      title: "Course A",
+      slug: "example-slug",
+      availableLocales: [SUPPORTED_LANGUAGES.PL],
+    };
+    mocks.lookup.mockReturnValue({ data: { status: "found", slug: "example-slug" } });
+    mocks.course.mockReturnValue({ data: course });
+
+    renderCourse("/course/course-id?language=pl");
+
+    expect(await screen.findByText("Course by slug")).toBeInTheDocument();
+    expect(
+      queryClient.getQueryData(getCourseLookupQueryKey("example-slug", SUPPORTED_LANGUAGES.PL)),
+    ).toEqual({ status: "found", slug: "example-slug" });
+    expect(
+      queryClient.getQueryData(
+        getCourseAvailabilityQueryKey("example-slug", SUPPORTED_LANGUAGES.PL),
+      ),
+    ).toEqual(course);
   });
 });
