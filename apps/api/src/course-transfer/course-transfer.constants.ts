@@ -38,6 +38,7 @@ export const COURSE_TRANSFER_MODES = {
   SYNC: "sync",
   ARCHIVE_SYNC: "archive-sync",
   DUPLICATE: "duplicate",
+  VERSION_DRAFT: "version-draft",
 } as const;
 
 export const COURSE_TRANSFER_ENTITY_MAP_SCOPES = {
@@ -104,3 +105,9 @@ export const COURSE_TRANSFER_MAX_ATTEMPTS = 5;
 
 export const COURSE_TRANSFER_SCORM_COPY_BATCH_SIZE = 5;
 export const COURSE_TRANSFER_SCORM_PACKAGE_UUID_NAMESPACE = "8e3a79d8-0d25-4d4d-8b33-7d44c32c9f10";
+
+/** How a shared course's sync lands in the receiving course's versions. */
+export const TARGET_VERSION_SYNC_MODES = {
+  IN_PLACE: "in-place",
+  NEW_VERSION: "new-version",
+} as const;

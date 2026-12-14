@@ -209,6 +209,9 @@ export class LessonService {
       (await this.lessonRepository.getHasLessonAccess(id, effectiveUserId, isStudent));
 
     if (!hasLessonAccess) throw new UnauthorizedException("common.toast.lessonAccessDenied");
+    if (isStudent && !(await this.lessonRepository.isLessonInLearnerVersion(id, effectiveUserId))) {
+      throw new UnauthorizedException("common.toast.lessonAccessDenied");
+    }
     const learningContext = courseLearningContext.getStore();
     if (learningContext?.readOnly || isPublicCoursePreview) isManagerPreview = true;
     if (isManagerPreview && learningContext) learningContext.readOnly = true;

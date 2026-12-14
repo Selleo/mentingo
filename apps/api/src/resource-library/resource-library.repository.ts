@@ -482,6 +482,31 @@ export class ResourceLibraryRepository {
       );
   }
 
+  /** Lessons that show the asset in their content or have it attached. */
+  async getLessonIdsUsingAsset(resourceId: UUIDType) {
+    const pattern = this.getResourceIdSearchPattern(resourceId);
+    const attachedLessonIds = this.db
+      .select({ lessonId: resourceEntity.entityId })
+      .from(resourceEntity)
+      .where(
+        and(
+          eq(resourceEntity.resourceId, resourceId),
+          eq(resourceEntity.entityType, ENTITY_TYPES.LESSON),
+        ),
+      );
+    const rows = await this.db
+      .select({ id: lessons.id })
+      .from(lessons)
+      .where(
+        or(
+          this.localizationService.getLocalizedFieldSearchCondition(lessons.description, pattern),
+          inArray(lessons.id, attachedLessonIds),
+        ),
+      );
+
+    return rows.map(({ id }) => id);
+  }
+
   async getArticleRowsReferencingAsset(resourceId: UUIDType, dbInstance: DatabasePg = this.db) {
     const pattern = this.getResourceIdSearchPattern(resourceId);
 

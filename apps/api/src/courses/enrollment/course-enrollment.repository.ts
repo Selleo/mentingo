@@ -23,6 +23,10 @@ import { getGroupFilterConditions } from "src/common/helpers/getGroupFilterCondi
 import { getSortOptions } from "src/common/helpers/getSortOptions";
 import { userHasAnyPermissionsCondition } from "src/common/permissions/permission-sql.utils";
 import { activeCourseLearningStateId } from "src/course-repetition/course-repetition.service";
+import {
+  chaptersOfCourseVersion,
+  learnerCourseVersionViewer,
+} from "src/course-versions/course-version.sql";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB } from "src/storage/db/db.providers";
 import {
@@ -496,12 +500,16 @@ export class CourseEnrollmentRepository {
       .orderBy(groupUsers.createdAt);
   }
 
-  async findCourseChapterIds(courseId: UUIDType, db: DatabasePg = this.db) {
+  async findLearnerCourseChapterIds(
+    courseId: UUIDType,
+    studentId: UUIDType,
+    db: DatabasePg = this.db,
+  ) {
     const rows = await db
       .select({ id: chapters.id })
       .from(chapters)
       .leftJoin(lessons, eq(lessons.chapterId, chapters.id))
-      .where(eq(chapters.courseId, courseId))
+      .where(chaptersOfCourseVersion(courseId, learnerCourseVersionViewer(studentId)))
       .groupBy(chapters.id);
 
     return rows.map(({ id }) => id);

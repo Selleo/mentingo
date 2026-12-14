@@ -1,0 +1,653 @@
+import { isEqual, isPlainObject } from "lodash";
+import { match } from "ts-pattern";
+
+import {
+  COURSE_VERSION_CHANGE_KINDS,
+  LESSON_CONTENT_SNAPSHOT_KEYS,
+  LESSON_VERSION_CHANGE_STATUSES,
+  VERSION_IDENTITY_FIELDS,
+  VERSION_WORDING_FIELDS,
+  WORDING_UPDATE_KINDS,
+  WORDING_VALUE_KINDS,
+} from "./course-version-comparison.constants";
+
+import type {
+  CourseVersionComparison,
+  CourseVersionWordingChange,
+  LessonVersionChange,
+  LessonVersionChangeStatus,
+  VersionWordingSource,
+  VersionWordingUpdate,
+  VersionWordingValue,
+} from "./course-version-comparison.types";
+import type { LocalizedText } from "@repo/shared";
+import type { UUIDType } from "src/common";
+import type { SourceSnapshot } from "src/course-transfer/types/course-transfer-graph.types";
+
+type SnapshotRow = Record<string, unknown>;
+type ContentSource = (typeof LESSON_CONTENT_SNAPSHOT_KEYS)[number] | "aiMentorDocuments";
+
+type KeyedRow = { source: ContentSource | "lessons" | "chapters"; row: SnapshotRow; key: string };
+
+/** A version's content with every row keyed by what it is instead of its ID. */
+type DescribedVersion = {
+  chaptersByLineage: Map<string, SnapshotRow>;
+  lessonsByLineage: Map<string, SnapshotRow>;
+  lessonContentByLineage: Map<string, KeyedRow[]>;
+  lessonMediaByLineage: Map<string, string[]>;
+  textTokenById: Map<string, string>;
+  idByTextToken: Map<string, string>;
+  chapterLineageById: Map<string, string>;
+};
+
+const UUID_PATTERN = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+const RESOURCE_TOKEN_PREFIX = "resource:";
+
+const isReferenceField = (field: string) => field.endsWith("Id") || field.endsWith("Ids");
+
+const wordingFieldsOf = (source: string): string[] =>
+  source in VERSION_WORDING_FIELDS
+    ? Object.keys(VERSION_WORDING_FIELDS[source as VersionWordingSource])
+    : [];
+
+const stableStringify = (value: unknown): string => {
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
+  if (isPlainObject(value)) {
+    const entries = Object.entries(value as SnapshotRow).sort(([left], [right]) =>
+      left.localeCompare(right),
+    );
+    return `{${entries.map(([field, nested]) => `${field}:${stableStringify(nested)}`).join(",")}}`;
+  }
+  return JSON.stringify(value ?? null);
+};
+
+/** Copies may write resource links with the tenant host; both forms point at the same resource. */
+const TENANT_HOST_BEFORE_RESOURCE_PATH =
+  /https?:\/\/[^/"'\s<>]+(?=\/api\/(?:lesson|articles|news)\/)/g;
+
+const tokenizeTextIds = (text: string, tokenById: Map<string, string>) =>
+  text.replace(UUID_PATTERN, (id) => tokenById.get(id.toLowerCase()) ?? id);
+
+/** Changes every text of a value, recursively for localized values. */
+const mapTexts = (value: unknown, mapText: (text: string) => string): unknown => {
+  if (typeof value === "string") return mapText(value);
+  if (isPlainObject(value)) {
+    return Object.fromEntries(
+      Object.entries(value as SnapshotRow).map(([field, nested]) => [
+        field,
+        mapTexts(nested, mapText),
+      ]),
+    );
+  }
+  return value;
+};
+
+/**
+ * Text as compared: IDs inside it (resources, blanks) become tokens and resource links lose the
+ * tenant host. Only for comparing; stored text keeps its links as written.
+ */
+const normalizeText = (value: unknown, tokenById: Map<string, string>): unknown =>
+  mapTexts(value, (text) =>
+    tokenizeTextIds(text.replace(TENANT_HOST_BEFORE_RESOURCE_PATH, ""), tokenById),
+  );
+
+const collectTextTokens = (value: unknown, prefix: string): string[] => {
+  const normalized = stableStringify(value);
+  return [...normalized.matchAll(new RegExp(`${prefix}[^"\\\\)\\s]*`, "g"))].map(
+    ([token]) => token,
+  );
+};
+
+/** The fields that make up a row's structure, with references to sibling rows replaced by keys. */
+const structuralFields = (
+  source: string,
+  row: SnapshotRow,
+  keyById: Map<string, string>,
+  tokenById: Map<string, string>,
+) => {
+  const wordingFields = new Set(wordingFieldsOf(source));
+
+  return Object.fromEntries(
+    Object.entries(row)
+      .filter(([field]) => !VERSION_IDENTITY_FIELDS.has(field) && !wordingFields.has(field))
+      .flatMap(([field, value]): [string, unknown][] => {
+        if (!isReferenceField(field)) return [[field, normalizeText(value, tokenById)]];
+        const referencedKey = typeof value === "string" ? keyById.get(value) : undefined;
+        return referencedKey ? [[field, referencedKey]] : [];
+      }),
+  );
+};
+
+const blankIdsInPromptOrder = (question: SnapshotRow, blankIds: Set<string>) => {
+  const prompt = question.prompt;
+  const texts = isPlainObject(prompt)
+    ? Object.entries(prompt as SnapshotRow)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([, text]) => String(text ?? ""))
+    : [];
+  const ordered: string[] = [];
+
+  for (const text of texts) {
+    for (const [match] of text.matchAll(UUID_PATTERN)) {
+      const id = match.toLowerCase();
+      if (blankIds.has(id) && !ordered.includes(id)) ordered.push(id);
+    }
+  }
+
+  return ordered;
+};
+
+const buildResourceTokens = (snapshot: SourceSnapshot) => {
+  const tokenById = new Map<string, string>();
+  const register = (id: string, reference: string | null) => {
+    if (reference) tokenById.set(id.toLowerCase(), `${RESOURCE_TOKEN_PREFIX}${reference}`);
+  };
+
+  snapshot.lessonContentResources.forEach(({ id, reference }) => register(id, reference));
+  snapshot.lessonResources.forEach(({ resource }) => register(resource.id, resource.reference));
+  snapshot.questionResources.forEach(({ resource }) => register(resource.id, resource.reference));
+
+  return tokenById;
+};
+
+/** Finds the lesson-owned rows of one lesson by following references outward from the lesson. */
+const collectLessonRows = (snapshot: SourceSnapshot, lessonId: string) => {
+  const ownedIds = new Set<string>([lessonId]);
+  const parentIdByRow = new Map<SnapshotRow, string>();
+  const sourceByRow = new Map<SnapshotRow, ContentSource>();
+  const candidates = LESSON_CONTENT_SNAPSHOT_KEYS.flatMap((source) =>
+    (snapshot[source] as unknown as SnapshotRow[]).map((row) => ({ source, row })),
+  );
+  let foundRow = true;
+
+  while (foundRow) {
+    foundRow = false;
+    for (const { source, row } of candidates) {
+      if (sourceByRow.has(row)) continue;
+      const parentId = Object.entries(row).find(
+        ([field, value]) =>
+          field !== "id" &&
+          isReferenceField(field) &&
+          typeof value === "string" &&
+          ownedIds.has(value),
+      )?.[1] as string | undefined;
+      if (!parentId) continue;
+
+      sourceByRow.set(row, source);
+      parentIdByRow.set(row, parentId);
+      if (typeof row.id === "string") ownedIds.add(row.id);
+      foundRow = true;
+    }
+  }
+
+  const documentLinks = [...sourceByRow.entries()].filter(
+    ([, source]) => source === "aiMentorDocumentLinks",
+  );
+  for (const [link] of documentLinks) {
+    const document = (snapshot.aiMentorDocuments as unknown as SnapshotRow[]).find(
+      ({ id }) => id === link.documentId,
+    );
+    if (!document || sourceByRow.has(document)) continue;
+    sourceByRow.set(document, "aiMentorDocuments");
+    parentIdByRow.set(document, String(link.id));
+  }
+
+  return { sourceByRow, parentIdByRow };
+};
+
+const describeLessonContent = (
+  snapshot: SourceSnapshot,
+  lesson: SnapshotRow,
+  tokenById: Map<string, string>,
+) => {
+  const lessonId = String(lesson.id);
+  const { sourceByRow, parentIdByRow } = collectLessonRows(snapshot, lessonId);
+  const rowById = new Map(
+    [...sourceByRow.keys()].flatMap((row) => (typeof row.id === "string" ? [[row.id, row]] : [])),
+  );
+  const keyById = new Map<string, string>([[lessonId, "lesson"]]);
+  const keyByRow = new Map<SnapshotRow, string>();
+  const usedKeys = new Map<string, number>();
+  const blankIds = new Set(
+    [...sourceByRow.entries()]
+      .filter(([, source]) => source === "assessmentQuestionBlanks")
+      .flatMap(([row]) => (typeof row.id === "string" ? [row.id] : [])),
+  );
+
+  const keyOf = (row: SnapshotRow): string => {
+    const knownKey = keyByRow.get(row);
+    if (knownKey) return knownKey;
+
+    const source = sourceByRow.get(row) as ContentSource;
+    const parentId = parentIdByRow.get(row) as string;
+    const parent = rowById.get(parentId);
+    const parentKey = parent ? keyOf(parent) : "lesson";
+
+    if (source === "assessmentQuestionBlanks" && parent) {
+      const ordinal = blankIdsInPromptOrder(parent, blankIds).indexOf(String(row.id));
+      if (ordinal >= 0) {
+        const blankKey = `${parentKey}/blank#${ordinal}`;
+        keyByRow.set(row, blankKey);
+        keyById.set(String(row.id), blankKey);
+        tokenById.set(String(row.id).toLowerCase(), blankKey);
+        return blankKey;
+      }
+    }
+
+    for (const [field, value] of Object.entries(row)) {
+      const referenced = isReferenceField(field) && typeof value === "string" && rowById.get(value);
+      if (referenced && referenced !== row && field !== "id") keyOf(referenced);
+    }
+
+    const baseKey = `${parentKey}/${source}:${stableStringify(
+      structuralFields(source, row, keyById, tokenById),
+    )}`;
+    const occurrence = usedKeys.get(baseKey) ?? 0;
+    usedKeys.set(baseKey, occurrence + 1);
+    const rowKey = occurrence ? `${baseKey}#${occurrence}` : baseKey;
+
+    keyByRow.set(row, rowKey);
+    if (typeof row.id === "string") keyById.set(row.id, rowKey);
+    return rowKey;
+  };
+
+  const blankRows = [...sourceByRow.keys()].filter(
+    (row) => sourceByRow.get(row) === "assessmentQuestionBlanks",
+  );
+  [...blankRows, ...sourceByRow.keys()].forEach(keyOf);
+
+  return [...sourceByRow.keys()].map((row) => ({
+    source: sourceByRow.get(row) as ContentSource,
+    row,
+    key: keyOf(row),
+  }));
+};
+
+const describeVersion = (snapshot: SourceSnapshot): DescribedVersion => {
+  const textTokenById = buildResourceTokens(snapshot);
+  const chaptersByLineage = new Map<string, SnapshotRow>();
+  const chapterLineageById = new Map<string, string>();
+  const lessonsByLineage = new Map<string, SnapshotRow>();
+  const lessonContentByLineage = new Map<string, KeyedRow[]>();
+  const lessonMediaByLineage = new Map<string, string[]>();
+
+  for (const chapter of snapshot.chapters) {
+    chaptersByLineage.set(chapter.lineageId, chapter);
+    chapterLineageById.set(chapter.id, chapter.lineageId);
+  }
+
+  for (const lesson of snapshot.lessons) {
+    lessonsByLineage.set(lesson.lineageId, lesson);
+    lessonContentByLineage.set(
+      lesson.lineageId,
+      describeLessonContent(snapshot, lesson as unknown as SnapshotRow, textTokenById),
+    );
+  }
+
+  for (const lesson of snapshot.lessons) {
+    const contentRows = lessonContentByLineage.get(lesson.lineageId) ?? [];
+    const questionIds = new Set(
+      contentRows.filter(({ source }) => source === "questions").map(({ row }) => row.id),
+    );
+    const attachedMedia = [
+      ...snapshot.lessonResources
+        .filter(({ relation }) => relation.entityId === lesson.id)
+        .map(({ resource, relation }) => `${relation.relationshipType}:${resource.reference}`),
+      ...snapshot.questionResources
+        .filter(({ relation }) => questionIds.has(relation.entityId))
+        .map(
+          ({ resource, relation }) => `question-${relation.relationshipType}:${resource.reference}`,
+        ),
+    ];
+    const embeddedMedia = [lesson.description, ...contentRows.map(({ row }) => row)].flatMap(
+      (value) => collectTextTokens(normalizeText(value, textTokenById), RESOURCE_TOKEN_PREFIX),
+    );
+
+    lessonMediaByLineage.set(lesson.lineageId, [...attachedMedia, ...embeddedMedia].sort());
+  }
+
+  const idByTextToken = new Map<string, string>();
+  for (const [id, token] of textTokenById) {
+    if (!idByTextToken.has(token)) idByTextToken.set(token, id);
+  }
+
+  return {
+    chaptersByLineage,
+    lessonsByLineage,
+    lessonContentByLineage,
+    lessonMediaByLineage,
+    textTokenById,
+    idByTextToken,
+    chapterLineageById,
+  };
+};
+
+/** Where a lesson sits is compared separately, so a moved lesson can still be the same lesson. */
+const LESSON_PLACEMENT_FIELDS = new Set(["displayOrder", "chapterId"]);
+
+const lessonStructure = (version: DescribedVersion, lineageId: string) => {
+  const lesson = version.lessonsByLineage.get(lineageId) as SnapshotRow;
+  const lessonWithoutPlacement = Object.fromEntries(
+    Object.entries(lesson).filter(([field]) => !LESSON_PLACEMENT_FIELDS.has(field)),
+  );
+
+  return stableStringify({
+    lesson: structuralFields("lessons", lessonWithoutPlacement, new Map(), version.textTokenById),
+    content: (version.lessonContentByLineage.get(lineageId) ?? []).map(({ key }) => key).sort(),
+    media: version.lessonMediaByLineage.get(lineageId),
+  });
+};
+
+/**
+ * Converts draft text into the current version's text: draft resource and blank IDs become its
+ * own. Links keep the form the editor wrote them in.
+ */
+const toPublishedText = (
+  draftValue: unknown,
+  draft: DescribedVersion,
+  published: DescribedVersion,
+): VersionWordingValue => {
+  const tokenized = mapTexts(draftValue, (text) => tokenizeTextIds(text, draft.textTokenById));
+  const tokenPattern = new RegExp(
+    [...published.idByTextToken.keys()]
+      .sort((left, right) => right.length - left.length)
+      .map((token) => token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .join("|") || "$^",
+    "g",
+  );
+  return mapTexts(tokenized, (text) =>
+    text.replace(tokenPattern, (token) => published.idByTextToken.get(token) ?? token),
+  ) as VersionWordingValue;
+};
+
+const compareRowWording = (
+  source: VersionWordingSource,
+  publishedRow: SnapshotRow,
+  draftRow: SnapshotRow,
+  context: {
+    lessonLineageId: UUIDType | null;
+    draft: DescribedVersion;
+    published: DescribedVersion;
+  },
+): CourseVersionWordingChange[] =>
+  wordingFieldsOf(source).flatMap((field) => {
+    const before = publishedRow[field] ?? null;
+    const draftValue = draftRow[field] ?? null;
+    const unchanged = isEqual(
+      normalizeText(before, context.published.textTokenById),
+      normalizeText(draftValue, context.draft.textTokenById),
+    );
+    if (unchanged) return [];
+
+    return [
+      {
+        source,
+        field,
+        lessonLineageId: context.lessonLineageId,
+        publishedRowId: publishedRow.id as UUIDType,
+        before: before as VersionWordingValue,
+        after: toPublishedText(draftValue, context.draft, context.published),
+      } as CourseVersionWordingChange,
+    ];
+  });
+
+/** Lineages of lessons in course order: chapter by chapter, each chapter's lessons in order. */
+const lessonLineagesInCourseOrder = (version: DescribedVersion) => {
+  const chapterOrder = (lesson: SnapshotRow) => {
+    const chapterLineageId = version.chapterLineageById.get(String(lesson.chapterId));
+    const chapter = chapterLineageId ? version.chaptersByLineage.get(chapterLineageId) : undefined;
+    return Number(chapter?.displayOrder ?? 0);
+  };
+
+  return [...version.lessonsByLineage.entries()]
+    .sort(
+      ([, left], [, right]) =>
+        chapterOrder(left) - chapterOrder(right) ||
+        Number(left.displayOrder) - Number(right.displayOrder),
+    )
+    .map(([lineageId]) => lineageId);
+};
+
+/** The longest run of positions that is already in order; everything outside it has moved. */
+const longestIncreasingRun = (positions: number[]) => {
+  const runEndIndexByLength: number[] = [];
+  const previousIndexByIndex = new Array<number>(positions.length).fill(-1);
+
+  positions.forEach((position, index) => {
+    let low = 0;
+    let high = runEndIndexByLength.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (positions[runEndIndexByLength[middle]] < position) low = middle + 1;
+      else high = middle;
+    }
+    if (low > 0) previousIndexByIndex[index] = runEndIndexByLength[low - 1];
+    runEndIndexByLength[low] = index;
+  });
+
+  const inOrder = new Set<number>();
+  let index = runEndIndexByLength.at(-1) ?? -1;
+  while (index !== -1) {
+    inOrder.add(index);
+    index = previousIndexByIndex[index];
+  }
+
+  return inOrder;
+};
+
+/**
+ * Lessons in both versions that changed chapter or changed order relative to the other lessons.
+ * Moving one lesson marks only that lesson; lessons that shift because others were added or
+ * removed around them are not moved.
+ */
+const findMovedLessonLineages = (published: DescribedVersion, draft: DescribedVersion) => {
+  const publishedOrder = lessonLineagesInCourseOrder(published);
+  const publishedPositionByLineage = new Map(
+    publishedOrder.map((lineageId, position) => [lineageId, position]),
+  );
+  const sharedDraftOrder = lessonLineagesInCourseOrder(draft).filter((lineageId) =>
+    publishedPositionByLineage.has(lineageId),
+  );
+  const inOrder = longestIncreasingRun(
+    sharedDraftOrder.map((lineageId) => publishedPositionByLineage.get(lineageId) ?? 0),
+  );
+  const chapterLineageOf = (version: DescribedVersion, lineageId: string) =>
+    version.chapterLineageById.get(String(version.lessonsByLineage.get(lineageId)?.chapterId));
+
+  return new Set(
+    sharedDraftOrder.filter(
+      (lineageId, index) =>
+        !inOrder.has(index) ||
+        chapterLineageOf(published, lineageId) !== chapterLineageOf(draft, lineageId),
+    ),
+  );
+};
+
+const compareLesson = (
+  lineageId: string,
+  published: DescribedVersion,
+  draft: DescribedVersion,
+  movedLessonLineageIds: Set<string>,
+): { change: LessonVersionChange; wordingChanges: CourseVersionWordingChange[] } => {
+  const publishedLesson = published.lessonsByLineage.get(lineageId);
+  const draftLesson = draft.lessonsByLineage.get(lineageId);
+  const describe = (status: LessonVersionChangeStatus): LessonVersionChange => ({
+    lineageId: lineageId as UUIDType,
+    publishedLessonId: (publishedLesson?.id as UUIDType | undefined) ?? null,
+    draftLessonId: (draftLesson?.id as UUIDType | undefined) ?? null,
+    title: ((draftLesson ?? publishedLesson)?.title as LocalizedText | undefined) ?? null,
+    status,
+  });
+
+  if (!publishedLesson) {
+    return { change: describe(LESSON_VERSION_CHANGE_STATUSES.ADDED), wordingChanges: [] };
+  }
+  if (!draftLesson) {
+    return { change: describe(LESSON_VERSION_CHANGE_STATUSES.REMOVED), wordingChanges: [] };
+  }
+  if (lessonStructure(published, lineageId) !== lessonStructure(draft, lineageId)) {
+    return { change: describe(LESSON_VERSION_CHANGE_STATUSES.STRUCTURAL), wordingChanges: [] };
+  }
+
+  const context = { lessonLineageId: lineageId as UUIDType, draft, published };
+  const draftRowsByKey = new Map(
+    (draft.lessonContentByLineage.get(lineageId) ?? []).map((keyed) => [keyed.key, keyed]),
+  );
+  const wordingChanges = [
+    ...compareRowWording("lessons", publishedLesson, draftLesson, context),
+    ...(published.lessonContentByLineage.get(lineageId) ?? []).flatMap(({ source, row, key }) => {
+      const draftRow = draftRowsByKey.get(key)?.row;
+      if (!draftRow || !(source in VERSION_WORDING_FIELDS)) return [];
+      return compareRowWording(source as VersionWordingSource, row, draftRow, context);
+    }),
+  ];
+
+  const status = match({
+    hasWordingChanges: wordingChanges.length > 0,
+    isMoved: movedLessonLineageIds.has(lineageId),
+  })
+    .with({ hasWordingChanges: true }, () => LESSON_VERSION_CHANGE_STATUSES.WORDING)
+    .with({ isMoved: true }, () => LESSON_VERSION_CHANGE_STATUSES.MOVED)
+    .otherwise(() => LESSON_VERSION_CHANGE_STATUSES.IDENTICAL);
+
+  return { change: describe(status), wordingChanges };
+};
+
+const compareChapters = (published: DescribedVersion, draft: DescribedVersion) => {
+  const lineageIds = new Set([
+    ...published.chaptersByLineage.keys(),
+    ...draft.chaptersByLineage.keys(),
+  ]);
+  let chaptersChanged = false;
+  const wordingChanges: CourseVersionWordingChange[] = [];
+
+  for (const lineageId of lineageIds) {
+    const publishedChapter = published.chaptersByLineage.get(lineageId);
+    const draftChapter = draft.chaptersByLineage.get(lineageId);
+    const sameStructure =
+      publishedChapter &&
+      draftChapter &&
+      isEqual(
+        structuralFields("chapters", publishedChapter, new Map(), published.textTokenById),
+        structuralFields("chapters", draftChapter, new Map(), draft.textTokenById),
+      );
+
+    if (!sameStructure) {
+      chaptersChanged = true;
+      continue;
+    }
+
+    wordingChanges.push(
+      ...compareRowWording("chapters", publishedChapter, draftChapter, {
+        lessonLineageId: null,
+        draft,
+        published,
+      }),
+    );
+  }
+
+  return { chaptersChanged, wordingChanges };
+};
+
+/**
+ * Compares a draft with the current version. Lessons and chapters are matched by lineage; their
+ * content by what it is. A change outside the wording fields makes the draft structural.
+ */
+export const compareCourseVersions = (
+  publishedSnapshot: SourceSnapshot,
+  draftSnapshot: SourceSnapshot,
+): CourseVersionComparison => {
+  const published = describeVersion(publishedSnapshot);
+  const draft = describeVersion(draftSnapshot);
+  const chapterComparison = compareChapters(published, draft);
+  const lessonLineageIds = [
+    ...new Set([...published.lessonsByLineage.keys(), ...draft.lessonsByLineage.keys()]),
+  ];
+  const movedLessonLineageIds = findMovedLessonLineages(published, draft);
+  const lessonComparisons = lessonLineageIds.map((lineageId) =>
+    compareLesson(lineageId, published, draft, movedLessonLineageIds),
+  );
+  const wordingChanges = [
+    ...chapterComparison.wordingChanges,
+    ...lessonComparisons.flatMap(({ wordingChanges: lessonWording }) => lessonWording),
+  ];
+  const structural =
+    chapterComparison.chaptersChanged ||
+    movedLessonLineageIds.size > 0 ||
+    lessonComparisons.some(({ change }) =>
+      [
+        LESSON_VERSION_CHANGE_STATUSES.ADDED,
+        LESSON_VERSION_CHANGE_STATUSES.REMOVED,
+        LESSON_VERSION_CHANGE_STATUSES.STRUCTURAL,
+      ].some((status) => status === change.status),
+    );
+
+  const kind = match({ structural, hasWordingChanges: wordingChanges.length > 0 })
+    .with({ structural: true }, () => COURSE_VERSION_CHANGE_KINDS.STRUCTURAL)
+    .with({ hasWordingChanges: true }, () => COURSE_VERSION_CHANGE_KINDS.WORDING)
+    .otherwise(() => COURSE_VERSION_CHANGE_KINDS.NONE);
+
+  return {
+    kind,
+    chaptersChanged: chapterComparison.chaptersChanged,
+    lessons: lessonComparisons.map(({ change }) => change),
+    wordingChanges,
+  };
+};
+
+/** The translations of a localized value that differ from before; null removes one. */
+const changedTranslationsOf = (before: VersionWordingValue, after: LocalizedText) => {
+  const beforeTranslations: Record<string, unknown> = isPlainObject(before)
+    ? (before as Record<string, unknown>)
+    : {};
+  const languages = new Set([...Object.keys(beforeTranslations), ...Object.keys(after)]);
+
+  return Object.fromEntries(
+    [...languages].flatMap((language): [string, string | null][] => {
+      const afterText = (after as Record<string, string | undefined>)[language] ?? null;
+      return isEqual(beforeTranslations[language] ?? null, afterText)
+        ? []
+        : [[language, afterText]];
+    }),
+  );
+};
+
+/** The column write that applies a wording change to the current version's row. */
+export const toWordingUpdate = (change: CourseVersionWordingChange): VersionWordingUpdate => {
+  const fieldConfig = (
+    VERSION_WORDING_FIELDS[change.source] as Record<
+      string,
+      { column: string; kind: (typeof WORDING_VALUE_KINDS)[keyof typeof WORDING_VALUE_KINDS] }
+    >
+  )[change.field];
+  const target = {
+    source: change.source,
+    rowId: change.publishedRowId,
+    column: fieldConfig.column,
+  };
+  const plainTextUpdate = (text: string | null): VersionWordingUpdate => ({
+    ...target,
+    kind: WORDING_UPDATE_KINDS.TEXT,
+    text,
+  });
+
+  return match(fieldConfig.kind)
+    .with(WORDING_VALUE_KINDS.LOCALIZED, (): VersionWordingUpdate => {
+      if (!isPlainObject(change.after)) return plainTextUpdate(change.after as string | null);
+
+      return {
+        ...target,
+        kind: WORDING_UPDATE_KINDS.TRANSLATIONS,
+        changedTranslations: changedTranslationsOf(change.before, change.after as LocalizedText),
+      };
+    })
+    .with(WORDING_VALUE_KINDS.SINGLE_LANGUAGE_TEXT, () =>
+      plainTextUpdate(
+        isPlainObject(change.after)
+          ? (Object.values(change.after as Record<string, string>)[0] ?? "")
+          : (change.after as string | null),
+      ),
+    )
+    .with(WORDING_VALUE_KINDS.TEXT, () => plainTextUpdate(change.after as string | null))
+    .exhaustive();
+};

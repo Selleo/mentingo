@@ -1,0 +1,37 @@
+import { useMutation } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+
+import { ApiClient } from "~/api/api-client";
+import { COURSE_QUERY_KEY } from "~/api/queries/admin/useBetaCourse";
+import { COURSE_VERSIONS_QUERY_KEY } from "~/api/queries/admin/useCourseVersionOverview";
+import { COURSE_VIEW_QUERY_KEY } from "~/api/queries/useCourse";
+import { queryClient } from "~/api/queryClient";
+import { getTranslatedApiErrorMessage } from "~/api/utils/getTranslatedApiErrorMessage";
+import { useToast } from "~/components/ui/use-toast";
+
+export function useStartCourseDraft() {
+  const { toast } = useToast();
+  const { t } = useTranslation();
+
+  return useMutation({
+    mutationFn: async (courseId: string) => {
+      const response = await ApiClient.api.courseVersionControllerStartCourseDraft(courseId);
+      return response.data;
+    },
+    onSuccess: async () => {
+      // The editor has to know about the draft before its content arrives to keep its place.
+      await queryClient.invalidateQueries({ queryKey: COURSE_VERSIONS_QUERY_KEY });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: [COURSE_QUERY_KEY] }),
+        queryClient.invalidateQueries({ queryKey: COURSE_VIEW_QUERY_KEY }),
+      ]);
+      toast({ variant: "default", description: t("courseVersion.toast.draftStarted") });
+    },
+    onError: (error) => {
+      toast({
+        variant: "destructive",
+        description: getTranslatedApiErrorMessage(error, t, t("common.toast.somethingWentWrong")),
+      });
+    },
+  });
+}

@@ -1024,7 +1024,8 @@
     "error": {
       "fileRequired": "El archivo es obligatorio",
       "assetNotFound": "Recurso no encontrado",
-      "entityNotFound": "Entidad no encontrada"
+      "entityNotFound": "Entidad no encontrada",
+      "assetUsedByPublishedCourseVersion": "Este archivo se usa en una versión del curso que los estudiantes han empezado, por lo que no se puede eliminar."
     }
   },
   "adminCourseDuplication": {
@@ -5128,7 +5129,9 @@
       "publicCoursePreview": "Ver lecciones antes de inscribirse en un curso",
       "publicCoursePreviewDescription": "Permite a los usuarios con sesión iniciada abrir lecciones de cursos gratuitos antes de inscribirse. Los cuestionarios y el seguimiento del progreso siguen requiriendo inscripción.",
       "forum": "Habilitar foro",
-      "forumDescription": "Permitir que todos en la organización creen temas y respondan. Los usuarios inscritos también ven allí los debates de sus cursos."
+      "forumDescription": "Permitir que todos en la organización creen temas y respondan. Los usuarios inscritos también ven allí los debates de sus cursos.",
+      "courseVersioning": "Versiones de cursos",
+      "courseVersioningDescription": "Editar un curso que los alumnos ya empezaron crea una nueva versión. Los alumnos terminan la versión que empezaron y pueden cambiar a la más reciente."
     },
     "toast": {
       "newUserNotificationsPreferenceChangeSuccess": "Las preferencias de notificación de nuevos usuarios se han actualizado correctamente.",
@@ -5143,7 +5146,8 @@
       "overdueCourseNotificationsPreferenceChangeSuccess": "Las preferencias de notificación de cursos vencidos se han actualizado correctamente",
       "overdueCourseNotificationsPreferenceChangeError": "No se pudieron actualizar las preferencias de notificación de cursos vencidos",
       "publicCoursePreviewPreferenceChangeSuccess": "Preferencia de vista previa actualizada",
-      "forumPreferenceChangeSuccess": "La preferencia del foro se ha actualizado correctamente."
+      "forumPreferenceChangeSuccess": "La preferencia del foro se ha actualizado correctamente.",
+      "courseVersioningPreferenceChangeSuccess": "Preferencia de versiones de cursos actualizada"
     }
   },
   "registrationFormBuilder": {
@@ -6767,7 +6771,11 @@
       "play_scorm": "SCORM reproducido",
       "complete_scorm": "SCORM completado",
       "export": "Exportado",
-      "import": "Importado"
+      "import": "Importado",
+      "start_course_draft": "Borrador del curso iniciado",
+      "publish_course_version": "Versión del curso publicada",
+      "discard_course_draft": "Borrador del curso descartado",
+      "force_course_version_switch": "Participantes pasados a la versión más reciente del curso"
     },
     "entity": {
       "automation": "Automatización",
@@ -8682,7 +8690,8 @@
       "discussionReply": "Nuevas respuestas en una discusión",
       "tenantUserCapacity": "Alerta de capacidad de usuarios",
       "contentMarketplaceCourseUpdate": "Actualización de curso del marketplace",
-      "courseDueDatesAtRisk": "Fechas límite de cursos en riesgo"
+      "courseDueDatesAtRisk": "Fechas límite de cursos en riesgo",
+      "courseVersionSwitched": "Cambio a una nueva versión del curso"
     },
     "canvas": {
       "emptyTitle": "El lienzo de automatización está vacío",
@@ -8869,7 +8878,8 @@
       "reportUrl": "Enlace al informe",
       "atRiskCoursesSummary": "Cursos con fecha límite próxima",
       "atRiskLearnersCount": "Número de estudiantes que no han completado los cursos",
-      "atRiskCoursesCount": "Número de cursos con fecha límite próxima"
+      "atRiskCoursesCount": "Número de cursos con fecha límite próxima",
+      "courseVersion": "Versión del curso"
     },
     "simulation": {
       "title": "Resultado de la simulación",
@@ -10727,6 +10737,117 @@
     "eventTitle": {
       "private": "Evento privado",
       "untitled": "Evento sin título"
+    }
+  },
+  "courseVersion": {
+    "toast": {
+      "draftStarted": "Borrador de la próxima versión creado. Repite tu último cambio.",
+      "draftDiscarded": "Borrador descartado",
+      "versionPublished": "Nueva versión del curso publicada",
+      "wordingPublished": "Correcciones de texto publicadas",
+      "forcedSwitchQueued": "Los alumnos se están pasando a la versión más reciente",
+      "switchedToNewest": "Ahora estás en la versión más reciente de este curso"
+    },
+    "bar": {
+      "currentVersion": "Versión {{version}}",
+      "draftBadge": "Borrador en curso",
+      "forceSwitch": "Pasar alumnos a la versión más reciente",
+      "discardDraft": "Descartar borrador",
+      "publish": "Publicar",
+      "preparingDraft": "Preparando borrador…"
+    },
+    "forceSwitchDialog": {
+      "title": "¿Pasar a los alumnos a la versión más reciente?",
+      "description": "Todos los alumnos que siguen en una versión anterior pasarán a la versión {{version}}. Las lecciones sin cambios conservan su progreso. Los alumnos reciben un correo y no pueden volver atrás.",
+      "confirm": "Pasar alumnos"
+    },
+    "discardDialog": {
+      "title": "¿Descartar este borrador?",
+      "description": "Se eliminan todos los cambios del borrador. Las versiones publicadas no cambian.",
+      "confirm": "Descartar borrador"
+    },
+    "publishDialog": {
+      "title": "Publicar cambios",
+      "loadingChanges": "Comparando el borrador con la versión publicada…",
+      "structuralSummary": "La estructura del curso cambió, así que el borrador pasa a ser la versión {{version}}. Los alumnos en curso se quedan en su versión y pueden cambiar.",
+      "noChangesSummary": "El borrador es igual a la versión publicada. No hay nada que publicar.",
+      "chaptersChanged": "Se añadieron, eliminaron o reordenaron capítulos.",
+      "untitledLesson": "Lección sin título",
+      "publishWording": "Publicar como corrección ({{version}})",
+      "publishNewVersion": "Publicar versión {{version}}",
+      "wordingSummary_one": "Solo cambió el texto ({{count}} cambio). Puedes publicarlo como corrección de la versión actual ({{version}}).",
+      "wordingSummary_other": "Solo cambió el texto ({{count}} cambios). Puedes publicarlos como corrección de la versión actual ({{version}}).",
+      "lessonsToRedo_one": "Los alumnos que cambien tendrán que repetir {{count}} lección.",
+      "lessonsToRedo_other": "Los alumnos que cambien tendrán que repetir {{count}} lecciones.",
+      "lessonStatus": {
+        "added": "Añadida",
+        "removed": "Eliminada",
+        "identical": "Sin cambios",
+        "wording": "Texto",
+        "structural": "Modificada"
+      }
+    },
+    "learnerBanner": {
+      "title": "Hay una nueva versión de este curso disponible",
+      "switch": "Usar la nueva versión",
+      "confirmTitle": "¿Cambiar a la versión {{version}}?",
+      "confirm": "Cambiar",
+      "confirmKeepsProgress": "Tu progreso se conserva.",
+      "confirmLessonsToRedo_one": "{{count}} lección modificada deberá repetirse.",
+      "confirmLessonsToRedo_other": "{{count}} lecciones modificadas deberán repetirse.",
+      "confirmStartsOver": "Empezarás la nueva versión desde el principio.",
+      "confirmNoWayBack": "No podrás volver atrás."
+    },
+    "history": {
+      "completedBeforeVersioning": "Completado antes de las versiones",
+      "completedOn": "Completado el {{date}}",
+      "switchedAway": "Cambió a una versión más reciente",
+      "replacedByRepetition": "Sustituido por un repaso",
+      "inProgress": "En curso",
+      "title": "Historial de versiones: {{name}}",
+      "description": "Cada recorrido por el curso, con la versión usada y las lecciones hechas en él.",
+      "empty": "Este alumno aún no ha empezado el curso.",
+      "version": "Versión {{version}}",
+      "repetition": "Repaso",
+      "startedOn": "Iniciado el {{date}}",
+      "quizScore": "{{score}} %",
+      "notCompleted": "No completada"
+    },
+    "report": {
+      "versionColumn": "Versión",
+      "completedVersion": "Completó {{version}}",
+      "filterByVersion": "Filtrar por versión",
+      "allVersions": "Todas las versiones"
+    },
+    "errors": {
+      "alreadyOnNewestVersion": "Ya estás en la versión más reciente de este curso.",
+      "courseNotFound": "Curso no encontrado.",
+      "draftNotFound": "Este curso no tiene borrador.",
+      "draftRequired": "Los estudiantes han empezado esta versión. Los cambios van a un borrador de la próxima versión.",
+      "editDraftInstead": "Este curso tiene un borrador. Haz los cambios en el borrador.",
+      "learnerNotFound": "Alumno no encontrado.",
+      "manageAccessRequired": "No tienes permiso para gestionar las versiones de este curso.",
+      "noChanges": "El borrador no tiene cambios para publicar.",
+      "notEnrolled": "No estás inscrito en este curso.",
+      "notFound": "Versión del curso no encontrada.",
+      "notStarted": "Aún no has empezado este curso.",
+      "scormCourseNotVersioned": "Los cursos SCORM no tienen versiones.",
+      "structuralChanges": "El borrador cambia la estructura del curso. Publícalo como nueva versión.",
+      "versionFrozen": "Esta versión ya no se puede editar porque existe una más reciente.",
+      "versioningDisabled": "Las versiones de cursos están desactivadas.",
+      "draftStartedSelectAgain": "Se creó un borrador de la próxima versión. Selecciona la lección de nuevo y envía tu solicitud."
+    },
+    "versionHistory": {
+      "version": "Versión {{version}}",
+      "current": "Actual"
+    },
+    "versionViewer": {
+      "readOnly": "Solo lectura",
+      "backToEditing": "Volver a editar"
+    },
+    "versionSelect": {
+      "editing": "Versión editable",
+      "editingDraft": "Borrador de la próxima versión"
     }
   }
 }

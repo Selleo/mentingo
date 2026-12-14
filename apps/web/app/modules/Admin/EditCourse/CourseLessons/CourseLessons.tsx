@@ -29,6 +29,8 @@ import { ContentTypes, EDIT_COURSE_LESSON_SEARCH_PARAM } from "../EditCourse.typ
 import ChaptersList from "./components/ChaptersList";
 import { getContentTypeByLessonType } from "./components/courseLessonContentType.utils";
 import CourseLessonEmptyState from "./components/CourseLessonEmptyState";
+import { ReadOnlyFrame } from "./components/ReadOnlyFrame";
+import { findCounterpartAtSamePosition, isCourseVersionSwitch } from "./CourseLessons.helpers";
 import NewChapter from "./NewChapter/NewChapter";
 import AiMentorLessonForm from "./NewLesson/AiMentorLessonForm/AiMentorLessonForm";
 import SelectLessonType from "./NewLesson/components/SelectLessonType";
@@ -56,6 +58,10 @@ interface CourseLessonsProps {
   showCourseGenerationButton: boolean;
   coursePriceInCents?: number;
   unregisteredUserCoursesAccessibility: boolean;
+  /** Shows a published version: chapters and lessons open in their forms, but nothing changes. */
+  isReadOnly?: boolean;
+  /** The course's draft version, once one exists; tells a newly started draft apart from other version switches. */
+  draftVersionId?: string | null;
 }
 
 const CourseLessons = ({
@@ -68,6 +74,8 @@ const CourseLessons = ({
   showCourseGenerationButton,
   coursePriceInCents,
   unregisteredUserCoursesAccessibility,
+  isReadOnly = false,
+  draftVersionId = null,
 }: CourseLessonsProps) => {
   const [contentTypeToDisplay, setContentTypeToDisplay] = useState<string>(ContentTypes.EMPTY);
   const [selectedChapter, setSelectedChapter] = useState<Chapter | null>(null);
@@ -167,7 +175,7 @@ const CourseLessons = ({
   const isBaseLanguage = baseLanguage === language;
   const isCurriculumLocked = authoringCurriculumPreview !== null;
   const shouldShowAuthoringButton =
-    isBaseLanguage && showCourseGenerationButton && canUseCourseAuthoring;
+    !isReadOnly && isBaseLanguage && showCourseGenerationButton && canUseCourseAuthoring;
   const hasLessons = chapters?.some((chapter) => chapter.lessons.length > 0) ?? false;
 
   const baseLanguageLesson = useMemo(() => {
@@ -185,19 +193,49 @@ const CourseLessons = ({
     [baseLanguageChapters, selectedChapter?.id],
   );
 
+  const shownVersionRef = useRef({ chapters, draftVersionId });
+
   useEffect(() => {
     if (!chapters) return;
 
+    const shownVersion = shownVersionRef.current;
+    const hasNewChapters = shownVersion.chapters !== chapters;
+    if (hasNewChapters) shownVersionRef.current = { chapters, draftVersionId };
+
+    const previousChapters = shownVersion.chapters ?? [];
+    const hasSwitchedVersion = hasNewChapters && isCourseVersionSwitch(previousChapters, chapters);
+    const hasEnteredNewDraft =
+      hasSwitchedVersion && !shownVersion.draftVersionId && Boolean(draftVersionId);
+
+    if (hasSwitchedVersion && !hasEnteredNewDraft) {
+      setSelectedChapter(null);
+      setSelectedLesson(null);
+      setContentTypeToDisplay(ContentTypes.EMPTY);
+      return;
+    }
+
     if (selectedChapter) {
-      const updatedChapter = chapters.find((chapter) => chapter.id === selectedChapter.id);
+      const updatedChapter =
+        chapters.find((chapter) => chapter.id === selectedChapter.id) ??
+        (hasEnteredNewDraft
+          ? findCounterpartAtSamePosition(previousChapters, chapters, selectedChapter.id)
+          : undefined);
 
       if (updatedChapter) {
         setSelectedChapter(updatedChapter);
 
         if (selectedLesson) {
-          const updatedLesson = updatedChapter.lessons.find(
-            (lesson) => lesson.id === selectedLesson.id,
-          );
+          const previousLessons =
+            previousChapters.find(({ id }) => id === selectedChapter.id)?.lessons ?? [];
+          const updatedLesson =
+            updatedChapter.lessons.find((lesson) => lesson.id === selectedLesson.id) ??
+            (hasEnteredNewDraft
+              ? findCounterpartAtSamePosition(
+                  previousLessons,
+                  updatedChapter.lessons,
+                  selectedLesson.id,
+                )
+              : undefined);
 
           if (updatedLesson) {
             setSelectedLesson(updatedLesson);
@@ -205,7 +243,7 @@ const CourseLessons = ({
         }
       }
     }
-  }, [chapters, selectedChapter, selectedLesson]);
+  }, [chapters, draftVersionId, selectedChapter, selectedLesson]);
 
   useEffect(() => {
     reviewRequestRef.current += 1;
@@ -370,6 +408,17 @@ const CourseLessons = ({
     [chapters],
   );
   const isAddChapterDisabled = !isBaseLanguage || isCurriculumLocked;
+
+  const selectChapterReadOnly = useCallback((chapter: Chapter | null) => {
+    setSelectedChapter(chapter);
+    setContentTypeToDisplay(chapter ? ContentTypes.CHAPTER_FORM : ContentTypes.EMPTY);
+  }, []);
+
+  const selectLessonReadOnly = useCallback((chapter: Chapter, lesson: Lesson) => {
+    setSelectedChapter(chapter);
+    setSelectedLesson(lesson);
+    setContentTypeToDisplay(getContentTypeByLessonType(lesson.type));
+  }, []);
   const isLessonExitGuardEnabled = isCurrentFormDirty;
 
   return (
@@ -409,18 +458,21 @@ const CourseLessons = ({
                 chapters={sortableChapters}
                 baseLanguageChapters={baseLanguageChapters}
                 setContentTypeToDisplay={setContentTypeToDisplay}
-                setSelectedChapter={setSelectedChapter}
+                setSelectedChapter={isReadOnly ? selectChapterReadOnly : setSelectedChapter}
                 setSelectedLesson={setSelectedLesson}
                 selectedChapter={selectedChapter}
                 selectedLesson={selectedLesson}
                 language={language}
                 baseLanguage={baseLanguage}
-                isCourseGenerationLocked={isCurriculumLocked}
+                isCourseGenerationLocked={isCurriculumLocked || Boolean(isReadOnly)}
+                isReadOnlyPreview={isReadOnly}
+                onPreviewLessonSelect={isReadOnly ? selectLessonReadOnly : undefined}
+                isPreviewLessonReady={isReadOnly ? () => true : undefined}
                 coursePriceInCents={coursePriceInCents}
                 unregisteredUserCoursesAccessibility={unregisteredUserCoursesAccessibility}
               />
             </div>
-            <div className="mt-4 flex w-full gap-3">
+            <div className={cn("mt-4 flex w-full gap-3", isReadOnly && "hidden")}>
               {!isBaseLanguage ? (
                 <TooltipProvider delayDuration={0}>
                   <Tooltip>
@@ -478,7 +530,15 @@ const CourseLessons = ({
               )}
             </div>
           </div>
-          <div className="min-w-0 flex-1 self-start md:sticky md:top-8">{renderContent}</div>
+          <div className="min-w-0 flex-1 self-start md:sticky md:top-8">
+            {isReadOnly ? (
+              <ReadOnlyFrame testId={CURRICULUM_HANDLES.READ_ONLY_CONTENT}>
+                {renderContent}
+              </ReadOnlyFrame>
+            ) : (
+              renderContent
+            )}
+          </div>
         </>
       )}
       {shouldShowAuthoringButton && courseId && (

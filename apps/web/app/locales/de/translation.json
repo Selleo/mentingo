@@ -1021,7 +1021,8 @@
     "error": {
       "fileRequired": "Datei ist erforderlich",
       "assetNotFound": "Ressource nicht gefunden",
-      "entityNotFound": "Entität nicht gefunden"
+      "entityNotFound": "Entität nicht gefunden",
+      "assetUsedByPublishedCourseVersion": "Diese Datei wird in einer Kursversion verwendet, die Lernende begonnen haben, und kann daher nicht gelöscht werden."
     }
   },
   "adminCourseDuplication": {
@@ -5206,7 +5207,9 @@
       "publicCoursePreview": "Lektionen vor der Kurseinschreibung ansehen",
       "publicCoursePreviewDescription": "Erlaubt angemeldeten Nutzern, Lektionen kostenloser Kurse vor der Einschreibung zu öffnen. Quizze und Fortschrittsverfolgung erfordern weiterhin eine Einschreibung.",
       "forum": "Forum aktivieren",
-      "forumDescription": "Allen in der Organisation erlauben, Themen zu erstellen und zu antworten. Eingeschriebene Benutzer sehen dort auch die Diskussionen ihrer Kurse"
+      "forumDescription": "Allen in der Organisation erlauben, Themen zu erstellen und zu antworten. Eingeschriebene Benutzer sehen dort auch die Diskussionen ihrer Kurse",
+      "courseVersioning": "Kursversionen",
+      "courseVersioningDescription": "Wird ein Kurs bearbeitet, den Lernende bereits begonnen haben, entsteht eine neue Version. Lernende beenden ihre begonnene Version und können zur neuesten wechseln."
     },
     "toast": {
       "newUserNotificationsPreferenceChangeSuccess": "Die Benachrichtigungseinstellungen für neue Benutzer wurden erfolgreich aktualisiert",
@@ -5221,7 +5224,8 @@
       "overdueCourseNotificationsPreferenceChangeSuccess": "Die Benachrichtigungseinstellungen für überfällige Kurse wurden erfolgreich aktualisiert",
       "overdueCourseNotificationsPreferenceChangeError": "Die Benachrichtigungseinstellungen für überfällige Kurse konnten nicht aktualisiert werden",
       "publicCoursePreviewPreferenceChangeSuccess": "Einstellung zur Kursvorschau aktualisiert",
-      "forumPreferenceChangeSuccess": "Die Einstellung für das Forum wurde erfolgreich aktualisiert"
+      "forumPreferenceChangeSuccess": "Die Einstellung für das Forum wurde erfolgreich aktualisiert",
+      "courseVersioningPreferenceChangeSuccess": "Einstellung zur Kursversionierung aktualisiert"
     }
   },
   "registrationFormBuilder": {
@@ -6085,7 +6089,11 @@
       "play_scorm": "SCORM gestartet",
       "complete_scorm": "SCORM abgeschlossen",
       "export": "Exportiert",
-      "import": "Importiert"
+      "import": "Importiert",
+      "start_course_draft": "Kursentwurf gestartet",
+      "publish_course_version": "Kursversion veröffentlicht",
+      "discard_course_draft": "Kursentwurf verworfen",
+      "force_course_version_switch": "Lernende auf die neueste Kursversion umgestellt"
     },
     "entity": {
       "automation": "Automatisierung",
@@ -8434,7 +8442,8 @@
       "discussionReply": "Neue Antworten in einer Diskussion",
       "tenantUserCapacity": "Warnung zur Benutzerkapazität",
       "contentMarketplaceCourseUpdate": "Kursaktualisierung im Marketplace",
-      "courseDueDatesAtRisk": "Gefährdete Kursfristen"
+      "courseDueDatesAtRisk": "Gefährdete Kursfristen",
+      "courseVersionSwitched": "Auf neue Kursversion umgestellt"
     },
     "canvas": {
       "emptyTitle": "Ihre Automatisierungsleinwand ist leer",
@@ -8618,7 +8627,8 @@
       "reportUrl": "Link zum Bericht",
       "atRiskCoursesSummary": "Kurse mit bald ablaufender Frist",
       "atRiskLearnersCount": "Anzahl der Teilnehmenden, die die Kurse nicht abgeschlossen haben",
-      "atRiskCoursesCount": "Anzahl der Kurse mit bald ablaufender Frist"
+      "atRiskCoursesCount": "Anzahl der Kurse mit bald ablaufender Frist",
+      "courseVersion": "Kursversion"
     },
     "simulation": {
       "title": "Simulationsergebnis",
@@ -10788,6 +10798,117 @@
     "eventTitle": {
       "private": "Privater Termin",
       "untitled": "Termin ohne Titel"
+    }
+  },
+  "courseVersion": {
+    "toast": {
+      "draftStarted": "Entwurf der nächsten Version erstellt. Wiederholen Sie Ihre letzte Änderung.",
+      "draftDiscarded": "Entwurf verworfen",
+      "versionPublished": "Neue Kursversion veröffentlicht",
+      "wordingPublished": "Textkorrekturen veröffentlicht",
+      "forcedSwitchQueued": "Lernende werden auf die neueste Version umgestellt",
+      "switchedToNewest": "Du nutzt jetzt die neueste Version dieses Kurses"
+    },
+    "bar": {
+      "currentVersion": "Version {{version}}",
+      "draftBadge": "Entwurf in Arbeit",
+      "forceSwitch": "Lernende auf neueste Version umstellen",
+      "discardDraft": "Entwurf verwerfen",
+      "publish": "Veröffentlichen",
+      "preparingDraft": "Entwurf wird vorbereitet…"
+    },
+    "forceSwitchDialog": {
+      "title": "Lernende auf die neueste Version umstellen?",
+      "description": "Alle Lernenden, die noch an einer älteren Version arbeiten, wechseln zu Version {{version}}. Unveränderte Lektionen behalten ihren Fortschritt. Lernende erhalten eine E-Mail und können nicht zurückwechseln.",
+      "confirm": "Lernende umstellen"
+    },
+    "discardDialog": {
+      "title": "Diesen Entwurf verwerfen?",
+      "description": "Alle Änderungen im Entwurf werden gelöscht. Veröffentlichte Versionen bleiben unverändert.",
+      "confirm": "Entwurf verwerfen"
+    },
+    "publishDialog": {
+      "title": "Änderungen veröffentlichen",
+      "loadingChanges": "Entwurf wird mit der veröffentlichten Version verglichen…",
+      "structuralSummary": "Die Kursstruktur hat sich geändert, daher wird der Entwurf zu Version {{version}}. Lernende im Kurs bleiben auf ihrer Version und können wechseln.",
+      "noChangesSummary": "Der Entwurf entspricht der veröffentlichten Version. Es gibt nichts zu veröffentlichen.",
+      "chaptersChanged": "Kapitel wurden hinzugefügt, entfernt oder neu angeordnet.",
+      "untitledLesson": "Lektion ohne Titel",
+      "publishWording": "Als Korrektur veröffentlichen ({{version}})",
+      "publishNewVersion": "Version {{version}} veröffentlichen",
+      "wordingSummary_one": "Nur der Text wurde geändert ({{count}} Änderung). Du kannst sie als Korrektur der aktuellen Version ({{version}}) veröffentlichen.",
+      "wordingSummary_other": "Nur der Text wurde geändert ({{count}} Änderungen). Du kannst sie als Korrektur der aktuellen Version ({{version}}) veröffentlichen.",
+      "lessonsToRedo_one": "Lernende, die wechseln, müssen {{count}} Lektion wiederholen.",
+      "lessonsToRedo_other": "Lernende, die wechseln, müssen {{count}} Lektionen wiederholen.",
+      "lessonStatus": {
+        "added": "Hinzugefügt",
+        "removed": "Entfernt",
+        "identical": "Unverändert",
+        "wording": "Text",
+        "structural": "Geändert"
+      }
+    },
+    "learnerBanner": {
+      "title": "Eine neue Version dieses Kurses ist verfügbar",
+      "switch": "Neue Version verwenden",
+      "confirmTitle": "Zu Version {{version}} wechseln?",
+      "confirm": "Wechseln",
+      "confirmKeepsProgress": "Dein Fortschritt wird übernommen.",
+      "confirmLessonsToRedo_one": "{{count}} geänderte Lektion muss wiederholt werden.",
+      "confirmLessonsToRedo_other": "{{count}} geänderte Lektionen müssen wiederholt werden.",
+      "confirmStartsOver": "Du beginnst die neue Version von vorn.",
+      "confirmNoWayBack": "Du kannst nicht zurückwechseln."
+    },
+    "history": {
+      "completedBeforeVersioning": "Vor Einführung der Versionen abgeschlossen",
+      "completedOn": "Abgeschlossen am {{date}}",
+      "switchedAway": "Zu neuerer Version gewechselt",
+      "replacedByRepetition": "Durch Wiederholung ersetzt",
+      "inProgress": "In Bearbeitung",
+      "title": "Versionsverlauf: {{name}}",
+      "description": "Jeder Durchlauf des Kurses mit der verwendeten Version und den darin erledigten Lektionen.",
+      "empty": "Diese Person hat den Kurs noch nicht begonnen.",
+      "version": "Version {{version}}",
+      "repetition": "Wiederholung",
+      "startedOn": "Begonnen am {{date}}",
+      "quizScore": "{{score}} %",
+      "notCompleted": "Nicht abgeschlossen"
+    },
+    "report": {
+      "versionColumn": "Version",
+      "completedVersion": "{{version}} abgeschlossen",
+      "filterByVersion": "Nach Version filtern",
+      "allVersions": "Alle Versionen"
+    },
+    "errors": {
+      "alreadyOnNewestVersion": "Du nutzt bereits die neueste Version dieses Kurses.",
+      "courseNotFound": "Kurs nicht gefunden.",
+      "draftNotFound": "Dieser Kurs hat keinen Entwurf.",
+      "draftRequired": "Lernende haben diese Version begonnen. Änderungen gehen in einen Entwurf der nächsten Version.",
+      "editDraftInstead": "Dieser Kurs hat einen Entwurf. Nimm Änderungen im Entwurf vor.",
+      "learnerNotFound": "Lernende Person nicht gefunden.",
+      "manageAccessRequired": "Du darfst die Versionen dieses Kurses nicht verwalten.",
+      "noChanges": "Der Entwurf enthält keine Änderungen zum Veröffentlichen.",
+      "notEnrolled": "Du bist in diesem Kurs nicht eingeschrieben.",
+      "notFound": "Kursversion nicht gefunden.",
+      "notStarted": "Du hast diesen Kurs noch nicht begonnen.",
+      "scormCourseNotVersioned": "SCORM-Kurse haben keine Versionen.",
+      "structuralChanges": "Der Entwurf ändert die Kursstruktur. Veröffentliche ihn als neue Version.",
+      "versionFrozen": "Diese Version kann nicht mehr bearbeitet werden, da es eine neuere gibt.",
+      "versioningDisabled": "Die Kursversionierung ist ausgeschaltet.",
+      "draftStartedSelectAgain": "Ein Entwurf der nächsten Version wurde erstellt. Wählen Sie die Lektion erneut aus und senden Sie Ihre Anfrage."
+    },
+    "versionHistory": {
+      "version": "Version {{version}}",
+      "current": "Aktuell"
+    },
+    "versionViewer": {
+      "readOnly": "Schreibgeschützt",
+      "backToEditing": "Zurück zur Bearbeitung"
+    },
+    "versionSelect": {
+      "editing": "Bearbeitbare Version",
+      "editingDraft": "Entwurf der nächsten Version"
     }
   }
 }

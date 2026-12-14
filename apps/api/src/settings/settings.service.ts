@@ -95,6 +95,10 @@ export class SettingsService {
     return this.featureSettingsService.updateGlobalPublicCoursePreviewEnabled(actor);
   }
 
+  async updateGlobalCourseVersioningEnabled(actor?: CurrentUserType) {
+    return this.featureSettingsService.updateGlobalCourseVersioningEnabled(actor);
+  }
+
   async updateGlobalCourseDiscussionsEnabled(actor?: CurrentUserType) {
     return this.featureSettingsService.updateGlobalCourseDiscussionsEnabled(actor);
   }

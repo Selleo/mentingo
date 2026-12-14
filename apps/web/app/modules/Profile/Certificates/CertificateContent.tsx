@@ -24,6 +24,7 @@ interface CertificateContentProps {
   colorTheme?: CertificateColorTheme;
   certificateKind?: CertificateKind;
   certificateId?: string;
+  courseVersion?: string | null;
 }
 
 const CertificateContent = ({
@@ -40,6 +41,7 @@ const CertificateContent = ({
   colorTheme = defaultCertificateColorTheme,
   certificateKind = CERTIFICATE_KIND.COURSE,
   certificateId,
+  courseVersion,
 }: CertificateContentProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -78,6 +80,7 @@ const CertificateContent = ({
     colorTheme,
     certificateKind,
     certificateId,
+    courseVersion: courseVersion ?? undefined,
   });
 
   const certificateBody = (

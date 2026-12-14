@@ -211,6 +211,7 @@ export class DocumentRepository {
     const [author] = await this.db
       .select({
         author: courses.authorId,
+        lessonId: lessons.id,
       })
       .from(courses)
       .innerJoin(chapters, eq(courses.id, chapters.courseId))

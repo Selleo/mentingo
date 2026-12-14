@@ -9,6 +9,7 @@ import {
 import { PERMISSIONS, MAX_INGESTION_FILE_COUNT } from "@repo/shared";
 
 import { canUpdateCourseByAuthor } from "src/common/permissions/course-permission.utils";
+import { CourseVersionService } from "src/course-versions/course-version.service";
 import { IngestionRepository } from "src/ingestion/repositories/ingestion.repository";
 import { DocumentService } from "src/ingestion/services/document.service";
 import { IngestionProcessingService } from "src/ingestion/services/ingestion-processing.service";
@@ -28,6 +29,7 @@ export class IngestionService {
     private readonly documentService: DocumentService,
     private readonly ingestionProcessingService: IngestionProcessingService,
     private readonly queueService: IngestionQueueService,
+    private readonly courseVersionService: CourseVersionService,
   ) {}
 
   async ingest(lessonId: UUIDType, files: Express.Multer.File[], currentUser: CurrentUserType) {
@@ -39,6 +41,7 @@ export class IngestionService {
     if (!canUpdateCourseByAuthor(currentUser, author)) {
       throw new ForbiddenException("You can only upload files to your own lessons");
     }
+    await this.courseVersionService.assertContentWritable({ lessonId });
 
     const jobs: Job[] = [];
 
@@ -80,6 +83,7 @@ export class IngestionService {
     ) {
       throw new ForbiddenException("You can only upload files to your own lessons");
     }
+    await this.courseVersionService.assertContentWritable({ lessonId });
 
     let failedCount = 0;
 
@@ -137,18 +141,19 @@ export class IngestionService {
   }
 
   async deleteDocumentLink(documentLinkId: UUIDType, currentUser: CurrentUserType) {
-    const author = await this.getDocumentLinkAuthor(documentLinkId);
+    const { author, lessonId } = await this.getDocumentLinkLesson(documentLinkId);
     if (!canUpdateCourseByAuthor(currentUser, author)) {
       throw new ForbiddenException("You are not allowed to view files for this lesson.");
     }
+    return this.courseVersionService.runContentWrite({ lessonId }, async () => {
+      const { lastLink } = await this.documentService.deleteDocumentIfLastLink(documentLinkId);
 
-    const { lastLink } = await this.documentService.deleteDocumentIfLastLink(documentLinkId);
+      if (!lastLink) await this.documentService.deleteDocumentLink(documentLinkId);
 
-    if (!lastLink) await this.documentService.deleteDocumentLink(documentLinkId);
-
-    return {
-      message: "Successfully deleted document link",
-    };
+      return {
+        message: "Successfully deleted document link",
+      };
+    });
   }
 
   private async getLessonAuthor(lessonId: UUIDType): Promise<UUIDType> {
@@ -160,13 +165,13 @@ export class IngestionService {
     return lesson.author;
   }
 
-  private async getDocumentLinkAuthor(documentLinkId: UUIDType): Promise<UUIDType> {
+  private async getDocumentLinkLesson(documentLinkId: UUIDType) {
     const documentLink =
       await this.documentService.findCourseAuthorByDocumentLinkId(documentLinkId);
     if (!documentLink) {
       throw new NotFoundException("Document link not found");
     }
 
-    return documentLink.author;
+    return documentLink;
   }
 }

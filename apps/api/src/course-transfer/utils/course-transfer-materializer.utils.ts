@@ -3,7 +3,10 @@ import { createHash } from "crypto";
 import { ENTITY_TYPES, SCORM_PACKAGE_ENTITY_TYPE } from "@repo/shared";
 import { match } from "ts-pattern";
 
-import { COURSE_TRANSFER_RESOURCE_GROUPS } from "src/course-transfer/course-transfer.constants";
+import {
+  COURSE_TRANSFER_MODES,
+  COURSE_TRANSFER_RESOURCE_GROUPS,
+} from "src/course-transfer/course-transfer.constants";
 import {
   getCopiedInternalReference,
   shouldSyncLesson,
@@ -20,6 +23,7 @@ import {
 } from "src/resource-library/resource-library.utils";
 
 import type { UUIDType } from "src/common";
+import type { CourseTransferContentCopyMode } from "src/course-transfer/course-transfer.types";
 import type {
   AssessmentUpsertValues,
   CourseTransferExternalResourceReference,
@@ -205,3 +209,30 @@ export const groupReferencesBySourceResourceId = (
 
   return resourceBySourceId;
 };
+
+/** A draft keeps the lineage of the version it copies; any other copy starts new lineages. */
+export const copiedLineage = (
+  mode: CourseTransferContentCopyMode,
+  sourceLineageId: UUIDType,
+): { lineageId?: UUIDType } =>
+  match(mode)
+    .with(COURSE_TRANSFER_MODES.DUPLICATE, () => ({}))
+    .with(COURSE_TRANSFER_MODES.VERSION_DRAFT, () => ({ lineageId: sourceLineageId }))
+    .exhaustive();
+
+/** Live training lessons belong to their course's scheduled sessions; only a draft takes them. */
+export const shouldCopyLesson = (
+  mode: CourseTransferContentCopyMode,
+  sourceLesson: SourceSnapshot["lessons"][number],
+) =>
+  match(mode)
+    .with(COURSE_TRANSFER_MODES.DUPLICATE, () => shouldSyncLesson(sourceLesson))
+    .with(COURSE_TRANSFER_MODES.VERSION_DRAFT, () => true)
+    .exhaustive();
+
+/**
+ * A mirrored chapter or lesson shares its source's lineage, so the receiving course's versions
+ * line up the same way the source's do. Archives made before versioning carry no lineage.
+ */
+export const mirroredLineage = (sourceLineageId: UUIDType | undefined): { lineageId?: UUIDType } =>
+  sourceLineageId ? { lineageId: sourceLineageId } : {};

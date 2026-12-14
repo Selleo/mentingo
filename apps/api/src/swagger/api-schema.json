@@ -968,6 +968,23 @@
         }
       }
     },
+    "/api/settings/admin/course-versioning": {
+      "patch": {
+        "operationId": "SettingsController_updateCourseVersioningEnabled",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateCourseVersioningEnabledResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/admin/featured-course": {
       "patch": {
         "operationId": "SettingsController_updateFeaturedCourse",
@@ -3839,6 +3856,15 @@
                 }
               ]
             }
+          },
+          {
+            "name": "courseVersionId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -6451,6 +6477,107 @@
         }
       }
     },
+    "/api/course/{courseId}/statistics/versions": {
+      "get": {
+        "operationId": "CourseStatisticsController_getCourseStatisticsVersions",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetCourseStatisticsVersionsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/course/{courseId}/statistics/students/{studentId}/version-history": {
+      "get": {
+        "operationId": "CourseStatisticsController_getLearnerCourseVersionHistory",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "studentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "en",
+              "anyOf": [
+                {
+                  "const": "en",
+                  "type": "string"
+                },
+                {
+                  "const": "pl",
+                  "type": "string"
+                },
+                {
+                  "const": "de",
+                  "type": "string"
+                },
+                {
+                  "const": "lt",
+                  "type": "string"
+                },
+                {
+                  "const": "cs",
+                  "type": "string"
+                },
+                {
+                  "const": "es",
+                  "type": "string"
+                },
+                {
+                  "const": "fr",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetLearnerCourseVersionHistoryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/course/{courseId}/statistics": {
       "get": {
         "operationId": "CourseController_getCourseStatistics",
@@ -6856,6 +6983,15 @@
                   "type": "string"
                 }
               ]
+            }
+          },
+          {
+            "name": "courseVersionId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
             }
           }
         ],
@@ -14077,6 +14213,10 @@
                   "type": "string"
                 },
                 {
+                  "const": "course_version_switched",
+                  "type": "string"
+                },
+                {
                   "const": "admin_new_user",
                   "type": "string"
                 },
@@ -14245,6 +14385,10 @@
                 },
                 {
                   "const": "certificate_expiration_warning",
+                  "type": "string"
+                },
+                {
+                  "const": "course_version_switched",
                   "type": "string"
                 },
                 {
@@ -15205,6 +15349,10 @@
                 },
                 {
                   "const": "certificate_expiration_warning",
+                  "type": "string"
+                },
+                {
+                  "const": "course_version_switched",
                   "type": "string"
                 },
                 {
@@ -16420,6 +16568,322 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DeleteManyCategoriesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/course/{courseId}/versions/history": {
+      "get": {
+        "operationId": "CourseVersionController_getCourseVersionHistory",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetCourseVersionHistoryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/course/{courseId}/versions/force-switch": {
+      "post": {
+        "operationId": "CourseVersionController_forceCourseVersionSwitch",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForceCourseVersionSwitchBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForceCourseVersionSwitchResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/course/{courseId}/versions/mine": {
+      "get": {
+        "operationId": "CourseVersionController_getMyCourseVersion",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetMyCourseVersionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/course/{courseId}/versions/mine/switch": {
+      "post": {
+        "operationId": "CourseVersionController_switchToNewestCourseVersion",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SwitchToNewestCourseVersionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/course/{courseId}/versions": {
+      "get": {
+        "operationId": "CourseVersionController_getCourseVersionOverview",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetCourseVersionOverviewResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/course/{courseId}/versions/draft": {
+      "post": {
+        "operationId": "CourseVersionController_startCourseDraft",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartCourseDraftResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "CourseVersionController_discardCourseDraft",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscardCourseDraftResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/course/{courseId}/versions/draft/publish": {
+      "post": {
+        "operationId": "CourseVersionController_publishCourseDraft",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishCourseDraftResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/course/{courseId}/versions/draft/changes": {
+      "get": {
+        "operationId": "CourseVersionController_getCourseDraftChanges",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "language",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "en",
+              "anyOf": [
+                {
+                  "const": "en",
+                  "type": "string"
+                },
+                {
+                  "const": "pl",
+                  "type": "string"
+                },
+                {
+                  "const": "de",
+                  "type": "string"
+                },
+                {
+                  "const": "lt",
+                  "type": "string"
+                },
+                {
+                  "const": "cs",
+                  "type": "string"
+                },
+                {
+                  "const": "es",
+                  "type": "string"
+                },
+                {
+                  "const": "fr",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetCourseDraftChangesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/course/{courseId}/versions/draft/publish-wording": {
+      "post": {
+        "operationId": "CourseVersionController_publishCourseDraftWording",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishCourseDraftWordingResponse"
                 }
               }
             }
@@ -18040,7 +18504,7 @@
     },
     "/api/learning-path/certificates/certificate": {
       "get": {
-        "operationId": "LearningPathCertificateController_getCertificate",
+        "operationId": "LearningPathCertificateController_getLearningPathCertificate",
         "parameters": [
           {
             "name": "userId",
@@ -18104,7 +18568,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetCertificateResponse"
+                  "$ref": "#/components/schemas/GetLearningPathCertificateResponse"
                 }
               }
             }
@@ -26349,6 +26813,22 @@
                     {
                       "const": "import",
                       "type": "string"
+                    },
+                    {
+                      "const": "start_course_draft",
+                      "type": "string"
+                    },
+                    {
+                      "const": "publish_course_version",
+                      "type": "string"
+                    },
+                    {
+                      "const": "discard_course_draft",
+                      "type": "string"
+                    },
+                    {
+                      "const": "force_course_version_switch",
+                      "type": "string"
                     }
                   ]
                 },
@@ -26514,6 +26994,22 @@
                       },
                       {
                         "const": "import",
+                        "type": "string"
+                      },
+                      {
+                        "const": "start_course_draft",
+                        "type": "string"
+                      },
+                      {
+                        "const": "publish_course_version",
+                        "type": "string"
+                      },
+                      {
+                        "const": "discard_course_draft",
+                        "type": "string"
+                      },
+                      {
+                        "const": "force_course_version_switch",
                         "type": "string"
                       }
                     ]
@@ -27053,6 +27549,17 @@
             }
           },
           {
+            "name": "lessonIds",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
             "name": "language",
             "required": false,
             "in": "query",
@@ -27087,17 +27594,6 @@
                   "type": "string"
                 }
               ]
-            }
-          },
-          {
-            "name": "lessonIds",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
             }
           }
         ],
@@ -27263,43 +27759,6 @@
         "operationId": "PhishingController_searchPhishingOptions",
         "parameters": [
           {
-            "name": "language",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "anyOf": [
-                {
-                  "const": "en",
-                  "type": "string"
-                },
-                {
-                  "const": "pl",
-                  "type": "string"
-                },
-                {
-                  "const": "de",
-                  "type": "string"
-                },
-                {
-                  "const": "lt",
-                  "type": "string"
-                },
-                {
-                  "const": "cs",
-                  "type": "string"
-                },
-                {
-                  "const": "es",
-                  "type": "string"
-                },
-                {
-                  "const": "fr",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          {
             "name": "page",
             "required": true,
             "in": "query",
@@ -27333,6 +27792,43 @@
                 },
                 {
                   "const": "courses",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "name": "language",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "en",
+                  "type": "string"
+                },
+                {
+                  "const": "pl",
+                  "type": "string"
+                },
+                {
+                  "const": "de",
+                  "type": "string"
+                },
+                {
+                  "const": "lt",
+                  "type": "string"
+                },
+                {
+                  "const": "cs",
+                  "type": "string"
+                },
+                {
+                  "const": "es",
+                  "type": "string"
+                },
+                {
+                  "const": "fr",
                   "type": "string"
                 }
               ]
@@ -31063,6 +31559,9 @@
               "publicCoursePreviewEnabled": {
                 "type": "boolean"
               },
+              "courseVersioningEnabled": {
+                "type": "boolean"
+              },
               "featuredCourseId": {
                 "anyOf": [
                   {
@@ -31291,6 +31790,7 @@
               "unregisteredUserCoursesAccessibility",
               "modernCourseListEnabled",
               "publicCoursePreviewEnabled",
+              "courseVersioningEnabled",
               "featuredCourseId",
               "courseDiscussionsEnabled",
               "forumEnabled",
@@ -32996,6 +33496,9 @@
               "publicCoursePreviewEnabled": {
                 "type": "boolean"
               },
+              "courseVersioningEnabled": {
+                "type": "boolean"
+              },
               "featuredCourseId": {
                 "anyOf": [
                   {
@@ -33224,6 +33727,7 @@
               "unregisteredUserCoursesAccessibility",
               "modernCourseListEnabled",
               "publicCoursePreviewEnabled",
+              "courseVersioningEnabled",
               "featuredCourseId",
               "courseDiscussionsEnabled",
               "forumEnabled",
@@ -33275,6 +33779,9 @@
               "publicCoursePreviewEnabled": {
                 "type": "boolean"
               },
+              "courseVersioningEnabled": {
+                "type": "boolean"
+              },
               "featuredCourseId": {
                 "anyOf": [
                   {
@@ -33503,6 +34010,7 @@
               "unregisteredUserCoursesAccessibility",
               "modernCourseListEnabled",
               "publicCoursePreviewEnabled",
+              "courseVersioningEnabled",
               "featuredCourseId",
               "courseDiscussionsEnabled",
               "forumEnabled",
@@ -33554,6 +34062,9 @@
               "publicCoursePreviewEnabled": {
                 "type": "boolean"
               },
+              "courseVersioningEnabled": {
+                "type": "boolean"
+              },
               "featuredCourseId": {
                 "anyOf": [
                   {
@@ -33782,6 +34293,290 @@
               "unregisteredUserCoursesAccessibility",
               "modernCourseListEnabled",
               "publicCoursePreviewEnabled",
+              "courseVersioningEnabled",
+              "featuredCourseId",
+              "courseDiscussionsEnabled",
+              "forumEnabled",
+              "gamificationEnabled",
+              "leaderboardsEnabled",
+              "leaderboardVisibility",
+              "calendarEnabled",
+              "liveTrainingEnabled",
+              "liveTrainingMaxParallelSessions",
+              "certificateBackgroundImage",
+              "platformLogoS3Key",
+              "loginBackgroundImageS3Key",
+              "platformSimpleLogoS3Key",
+              "MFAEnforcedRoles",
+              "defaultCourseCurrency",
+              "inviteOnlyRegistration",
+              "primaryColor",
+              "contrastColor",
+              "backgroundColor",
+              "accentColor",
+              "unregisteredUserQAAccessibility",
+              "QAEnabled",
+              "unregisteredUserNewsAccessibility",
+              "newsEnabled",
+              "unregisteredUserArticlesAccessibility",
+              "articlesEnabled",
+              "learningPathsEnabled",
+              "ageLimit",
+              "loginPageFiles"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "UpdateCourseVersioningEnabledResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "unregisteredUserCoursesAccessibility": {
+                "type": "boolean"
+              },
+              "modernCourseListEnabled": {
+                "type": "boolean"
+              },
+              "publicCoursePreviewEnabled": {
+                "type": "boolean"
+              },
+              "courseVersioningEnabled": {
+                "type": "boolean"
+              },
+              "featuredCourseId": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "courseDiscussionsEnabled": {
+                "type": "boolean"
+              },
+              "forumEnabled": {
+                "type": "boolean"
+              },
+              "gamificationEnabled": {
+                "type": "boolean"
+              },
+              "leaderboardsEnabled": {
+                "type": "boolean"
+              },
+              "leaderboardVisibility": {
+                "anyOf": [
+                  {
+                    "const": "closed",
+                    "type": "string"
+                  },
+                  {
+                    "const": "public",
+                    "type": "string"
+                  }
+                ]
+              },
+              "calendarEnabled": {
+                "type": "boolean"
+              },
+              "liveTrainingEnabled": {
+                "type": "boolean"
+              },
+              "liveTrainingMaxParallelSessions": {
+                "minimum": 1,
+                "type": "number"
+              },
+              "trainerRoleUserCount": {
+                "type": "number"
+              },
+              "certificateBackgroundImage": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "companyInformation": {
+                "type": "object",
+                "properties": {
+                  "companyName": {
+                    "type": "string"
+                  },
+                  "companyShortName": {
+                    "maxLength": 10,
+                    "type": "string"
+                  },
+                  "registeredAddress": {
+                    "type": "string"
+                  },
+                  "taxNumber": {
+                    "type": "string"
+                  },
+                  "emailAddress": {
+                    "type": "string"
+                  },
+                  "courtRegisterNumber": {
+                    "type": "string"
+                  }
+                }
+              },
+              "platformLogoS3Key": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "loginBackgroundImageS3Key": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "platformSimpleLogoS3Key": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "MFAEnforcedRoles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "defaultCourseCurrency": {
+                "anyOf": [
+                  {
+                    "const": "pln",
+                    "type": "string"
+                  },
+                  {
+                    "const": "eur",
+                    "type": "string"
+                  },
+                  {
+                    "const": "gbp",
+                    "type": "string"
+                  },
+                  {
+                    "const": "usd",
+                    "type": "string"
+                  }
+                ]
+              },
+              "inviteOnlyRegistration": {
+                "type": "boolean"
+              },
+              "primaryColor": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "contrastColor": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "backgroundColor": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "accentColor": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "unregisteredUserQAAccessibility": {
+                "type": "boolean"
+              },
+              "QAEnabled": {
+                "type": "boolean"
+              },
+              "unregisteredUserNewsAccessibility": {
+                "type": "boolean"
+              },
+              "newsEnabled": {
+                "type": "boolean"
+              },
+              "unregisteredUserArticlesAccessibility": {
+                "type": "boolean"
+              },
+              "articlesEnabled": {
+                "type": "boolean"
+              },
+              "learningPathsEnabled": {
+                "type": "boolean"
+              },
+              "ageLimit": {
+                "anyOf": [
+                  {
+                    "const": 13,
+                    "type": "number"
+                  },
+                  {
+                    "const": 16,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "loginPageFiles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "unregisteredUserCoursesAccessibility",
+              "modernCourseListEnabled",
+              "publicCoursePreviewEnabled",
+              "courseVersioningEnabled",
               "featuredCourseId",
               "courseDiscussionsEnabled",
               "forumEnabled",
@@ -33852,6 +34647,9 @@
               "publicCoursePreviewEnabled": {
                 "type": "boolean"
               },
+              "courseVersioningEnabled": {
+                "type": "boolean"
+              },
               "featuredCourseId": {
                 "anyOf": [
                   {
@@ -34080,6 +34878,7 @@
               "unregisteredUserCoursesAccessibility",
               "modernCourseListEnabled",
               "publicCoursePreviewEnabled",
+              "courseVersioningEnabled",
               "featuredCourseId",
               "courseDiscussionsEnabled",
               "forumEnabled",
@@ -34131,6 +34930,9 @@
               "publicCoursePreviewEnabled": {
                 "type": "boolean"
               },
+              "courseVersioningEnabled": {
+                "type": "boolean"
+              },
               "featuredCourseId": {
                 "anyOf": [
                   {
@@ -34359,6 +35161,7 @@
               "unregisteredUserCoursesAccessibility",
               "modernCourseListEnabled",
               "publicCoursePreviewEnabled",
+              "courseVersioningEnabled",
               "featuredCourseId",
               "courseDiscussionsEnabled",
               "forumEnabled",
@@ -34410,6 +35213,9 @@
               "publicCoursePreviewEnabled": {
                 "type": "boolean"
               },
+              "courseVersioningEnabled": {
+                "type": "boolean"
+              },
               "featuredCourseId": {
                 "anyOf": [
                   {
@@ -34638,6 +35444,7 @@
               "unregisteredUserCoursesAccessibility",
               "modernCourseListEnabled",
               "publicCoursePreviewEnabled",
+              "courseVersioningEnabled",
               "featuredCourseId",
               "courseDiscussionsEnabled",
               "forumEnabled",
@@ -34710,6 +35517,9 @@
               "publicCoursePreviewEnabled": {
                 "type": "boolean"
               },
+              "courseVersioningEnabled": {
+                "type": "boolean"
+              },
               "featuredCourseId": {
                 "anyOf": [
                   {
@@ -34938,6 +35748,7 @@
               "unregisteredUserCoursesAccessibility",
               "modernCourseListEnabled",
               "publicCoursePreviewEnabled",
+              "courseVersioningEnabled",
               "featuredCourseId",
               "courseDiscussionsEnabled",
               "forumEnabled",
@@ -34989,6 +35800,9 @@
               "publicCoursePreviewEnabled": {
                 "type": "boolean"
               },
+              "courseVersioningEnabled": {
+                "type": "boolean"
+              },
               "featuredCourseId": {
                 "anyOf": [
                   {
@@ -35217,6 +36031,7 @@
               "unregisteredUserCoursesAccessibility",
               "modernCourseListEnabled",
               "publicCoursePreviewEnabled",
+              "courseVersioningEnabled",
               "featuredCourseId",
               "courseDiscussionsEnabled",
               "forumEnabled",
@@ -35268,6 +36083,9 @@
               "publicCoursePreviewEnabled": {
                 "type": "boolean"
               },
+              "courseVersioningEnabled": {
+                "type": "boolean"
+              },
               "featuredCourseId": {
                 "anyOf": [
                   {
@@ -35496,6 +36314,7 @@
               "unregisteredUserCoursesAccessibility",
               "modernCourseListEnabled",
               "publicCoursePreviewEnabled",
+              "courseVersioningEnabled",
               "featuredCourseId",
               "courseDiscussionsEnabled",
               "forumEnabled",
@@ -35559,6 +36378,9 @@
               "publicCoursePreviewEnabled": {
                 "type": "boolean"
               },
+              "courseVersioningEnabled": {
+                "type": "boolean"
+              },
               "featuredCourseId": {
                 "anyOf": [
                   {
@@ -35787,6 +36609,7 @@
               "unregisteredUserCoursesAccessibility",
               "modernCourseListEnabled",
               "publicCoursePreviewEnabled",
+              "courseVersioningEnabled",
               "featuredCourseId",
               "courseDiscussionsEnabled",
               "forumEnabled",
@@ -35838,6 +36661,9 @@
               "publicCoursePreviewEnabled": {
                 "type": "boolean"
               },
+              "courseVersioningEnabled": {
+                "type": "boolean"
+              },
               "featuredCourseId": {
                 "anyOf": [
                   {
@@ -36066,6 +36892,7 @@
               "unregisteredUserCoursesAccessibility",
               "modernCourseListEnabled",
               "publicCoursePreviewEnabled",
+              "courseVersioningEnabled",
               "featuredCourseId",
               "courseDiscussionsEnabled",
               "forumEnabled",
@@ -36117,6 +36944,9 @@
               "publicCoursePreviewEnabled": {
                 "type": "boolean"
               },
+              "courseVersioningEnabled": {
+                "type": "boolean"
+              },
               "featuredCourseId": {
                 "anyOf": [
                   {
@@ -36345,6 +37175,7 @@
               "unregisteredUserCoursesAccessibility",
               "modernCourseListEnabled",
               "publicCoursePreviewEnabled",
+              "courseVersioningEnabled",
               "featuredCourseId",
               "courseDiscussionsEnabled",
               "forumEnabled",
@@ -36583,6 +37414,9 @@
               "publicCoursePreviewEnabled": {
                 "type": "boolean"
               },
+              "courseVersioningEnabled": {
+                "type": "boolean"
+              },
               "featuredCourseId": {
                 "anyOf": [
                   {
@@ -36811,6 +37645,7 @@
               "unregisteredUserCoursesAccessibility",
               "modernCourseListEnabled",
               "publicCoursePreviewEnabled",
+              "courseVersioningEnabled",
               "featuredCourseId",
               "courseDiscussionsEnabled",
               "forumEnabled",
@@ -45842,6 +46677,218 @@
           "data"
         ]
       },
+      "GetCourseStatisticsVersionsResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "major": {
+                  "type": "integer"
+                },
+                "minor": {
+                  "type": "integer"
+                },
+                "publishedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "major",
+                "minor",
+                "publishedAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetLearnerCourseVersionHistoryResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "courseId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "studentId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "runs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "runId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "kind": {
+                      "anyOf": [
+                        {
+                          "const": "current",
+                          "type": "string"
+                        },
+                        {
+                          "const": "repetition",
+                          "type": "string"
+                        },
+                        {
+                          "const": "closed",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "closeReason": {
+                      "anyOf": [
+                        {
+                          "const": "switched_version",
+                          "type": "string"
+                        },
+                        {
+                          "const": "replaced_by_repetition",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "courseVersionId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "versionNumber": {
+                      "type": "string"
+                    },
+                    "startedAt": {
+                      "type": "string"
+                    },
+                    "completedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "completedBeforeVersioning": {
+                      "type": "boolean"
+                    },
+                    "closedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "lessons": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "lessonId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "title": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "completedAt": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "quizScore": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "isQuizPassed": {
+                            "anyOf": [
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "lessonId",
+                          "title",
+                          "type",
+                          "completedAt",
+                          "quizScore",
+                          "isQuizPassed"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "runId",
+                    "kind",
+                    "closeReason",
+                    "courseVersionId",
+                    "versionNumber",
+                    "startedAt",
+                    "completedAt",
+                    "completedBeforeVersioning",
+                    "closedAt",
+                    "lessons"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "courseId",
+              "studentId",
+              "runs"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "GetCourseStatisticsResponse": {
         "type": "object",
         "properties": {
@@ -46187,6 +47234,26 @@
                   ]
                 },
                 "lastCompletedLessonName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "learnerVersionNumber": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "completedVersionNumber": {
                   "anyOf": [
                     {
                       "type": "string"
@@ -67475,6 +68542,16 @@
                         }
                       ]
                     },
+                    "courseVersionNumber": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "courseTitle": {
                       "type": "string"
                     },
@@ -67510,6 +68587,7 @@
                     "status",
                     "issuedAt",
                     "expiresAt",
+                    "courseVersionNumber",
                     "courseTitle",
                     "certificateSignatureUrl",
                     "certificateFontColor",
@@ -67574,6 +68652,16 @@
                   "type": "string"
                 },
                 "courseTitle": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "courseVersionNumber": {
                   "anyOf": [
                     {
                       "type": "string"
@@ -67766,6 +68854,16 @@
                     }
                   ]
                 },
+                "courseVersionNumber": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "completionDate": {
                   "anyOf": [
                     {
@@ -67876,11 +68974,21 @@
                 "format": "uuid",
                 "type": "string"
               },
-              "learningPathId": {
+              "courseId": {
                 "format": "uuid",
                 "type": "string"
               },
               "courseTitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "courseVersionNumber": {
                 "anyOf": [
                   {
                     "type": "string"
@@ -67930,6 +69038,19 @@
                   }
                 ]
               },
+              "issuedAt": {
+                "type": "string"
+              },
+              "expiresAt": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "createdAt": {
                 "type": "string"
               }
@@ -67937,7 +69058,8 @@
             "required": [
               "id",
               "userId",
-              "learningPathId",
+              "courseId",
+              "issuedAt",
               "createdAt"
             ]
           },
@@ -79657,6 +80779,10 @@
                       "type": "string"
                     },
                     {
+                      "const": "course_version_switched",
+                      "type": "string"
+                    },
+                    {
                       "const": "certificate_expired",
                       "type": "string"
                     },
@@ -84051,6 +85177,10 @@
                         "type": "string"
                       },
                       {
+                        "const": "course_version_switched",
+                        "type": "string"
+                      },
+                      {
                         "const": "certificate_expired",
                         "type": "string"
                       },
@@ -84211,6 +85341,10 @@
                       },
                       {
                         "const": "certificate_expiration_warning",
+                        "type": "string"
+                      },
+                      {
+                        "const": "course_version_switched",
                         "type": "string"
                       },
                       {
@@ -88416,6 +89550,10 @@
                           "type": "string"
                         },
                         {
+                          "const": "course_version_switched",
+                          "type": "string"
+                        },
+                        {
                           "const": "certificate_expired",
                           "type": "string"
                         },
@@ -88576,6 +89714,10 @@
                         },
                         {
                           "const": "certificate_expiration_warning",
+                          "type": "string"
+                        },
+                        {
+                          "const": "course_version_switched",
                           "type": "string"
                         },
                         {
@@ -92806,6 +93948,10 @@
                         "type": "string"
                       },
                       {
+                        "const": "course_version_switched",
+                        "type": "string"
+                      },
+                      {
                         "const": "certificate_expired",
                         "type": "string"
                       },
@@ -92966,6 +94112,10 @@
                       },
                       {
                         "const": "certificate_expiration_warning",
+                        "type": "string"
+                      },
+                      {
+                        "const": "course_version_switched",
                         "type": "string"
                       },
                       {
@@ -97169,6 +98319,10 @@
                         "type": "string"
                       },
                       {
+                        "const": "course_version_switched",
+                        "type": "string"
+                      },
+                      {
                         "const": "certificate_expired",
                         "type": "string"
                       },
@@ -97329,6 +98483,10 @@
                       },
                       {
                         "const": "certificate_expiration_warning",
+                        "type": "string"
+                      },
+                      {
+                        "const": "course_version_switched",
                         "type": "string"
                       },
                       {
@@ -101532,6 +102690,10 @@
                         "type": "string"
                       },
                       {
+                        "const": "course_version_switched",
+                        "type": "string"
+                      },
+                      {
                         "const": "certificate_expired",
                         "type": "string"
                       },
@@ -101692,6 +102854,10 @@
                       },
                       {
                         "const": "certificate_expiration_warning",
+                        "type": "string"
+                      },
+                      {
+                        "const": "course_version_switched",
                         "type": "string"
                       },
                       {
@@ -105786,6 +106952,10 @@
                 "type": "string"
               },
               {
+                "const": "course_version_switched",
+                "type": "string"
+              },
+              {
                 "const": "certificate_expired",
                 "type": "string"
               },
@@ -109838,6 +111008,10 @@
                         "type": "string"
                       },
                       {
+                        "const": "course_version_switched",
+                        "type": "string"
+                      },
+                      {
                         "const": "certificate_expired",
                         "type": "string"
                       },
@@ -109998,6 +111172,10 @@
                       },
                       {
                         "const": "certificate_expiration_warning",
+                        "type": "string"
+                      },
+                      {
+                        "const": "course_version_switched",
                         "type": "string"
                       },
                       {
@@ -114094,6 +115272,10 @@
                     "type": "string"
                   },
                   {
+                    "const": "course_version_switched",
+                    "type": "string"
+                  },
+                  {
                     "const": "certificate_expired",
                     "type": "string"
                   },
@@ -118111,6 +119293,10 @@
                         "type": "string"
                       },
                       {
+                        "const": "course_version_switched",
+                        "type": "string"
+                      },
+                      {
                         "const": "certificate_expired",
                         "type": "string"
                       },
@@ -118271,6 +119457,10 @@
                       },
                       {
                         "const": "certificate_expiration_warning",
+                        "type": "string"
+                      },
+                      {
+                        "const": "course_version_switched",
                         "type": "string"
                       },
                       {
@@ -122516,6 +123706,10 @@
                         "type": "string"
                       },
                       {
+                        "const": "course_version_switched",
+                        "type": "string"
+                      },
+                      {
                         "const": "certificate_expired",
                         "type": "string"
                       },
@@ -122676,6 +123870,10 @@
                       },
                       {
                         "const": "certificate_expiration_warning",
+                        "type": "string"
+                      },
+                      {
+                        "const": "course_version_switched",
                         "type": "string"
                       },
                       {
@@ -126925,6 +128123,10 @@
                         "type": "string"
                       },
                       {
+                        "const": "course_version_switched",
+                        "type": "string"
+                      },
+                      {
                         "const": "certificate_expired",
                         "type": "string"
                       },
@@ -127085,6 +128287,10 @@
                       },
                       {
                         "const": "certificate_expiration_warning",
+                        "type": "string"
+                      },
+                      {
+                        "const": "course_version_switched",
                         "type": "string"
                       },
                       {
@@ -131288,6 +132494,10 @@
                         "type": "string"
                       },
                       {
+                        "const": "course_version_switched",
+                        "type": "string"
+                      },
+                      {
                         "const": "certificate_expired",
                         "type": "string"
                       },
@@ -131448,6 +132658,10 @@
                       },
                       {
                         "const": "certificate_expiration_warning",
+                        "type": "string"
+                      },
+                      {
+                        "const": "course_version_switched",
                         "type": "string"
                       },
                       {
@@ -135662,6 +136876,10 @@
                         "type": "string"
                       },
                       {
+                        "const": "course_version_switched",
+                        "type": "string"
+                      },
+                      {
                         "const": "certificate_expired",
                         "type": "string"
                       },
@@ -135822,6 +137040,10 @@
                       },
                       {
                         "const": "certificate_expiration_warning",
+                        "type": "string"
+                      },
+                      {
+                        "const": "course_version_switched",
                         "type": "string"
                       },
                       {
@@ -140025,6 +141247,10 @@
                         "type": "string"
                       },
                       {
+                        "const": "course_version_switched",
+                        "type": "string"
+                      },
+                      {
                         "const": "certificate_expired",
                         "type": "string"
                       },
@@ -140185,6 +141411,10 @@
                       },
                       {
                         "const": "certificate_expiration_warning",
+                        "type": "string"
+                      },
+                      {
+                        "const": "course_version_switched",
                         "type": "string"
                       },
                       {
@@ -148103,6 +149333,10 @@
                         "type": "string"
                       },
                       {
+                        "const": "course_version_switched",
+                        "type": "string"
+                      },
+                      {
                         "const": "certificate_expired",
                         "type": "string"
                       },
@@ -148425,6 +149659,10 @@
                                             "type": "string"
                                           },
                                           {
+                                            "const": "course_version_switched",
+                                            "type": "string"
+                                          },
+                                          {
                                             "const": "certificate_expired",
                                             "type": "string"
                                           },
@@ -148641,6 +149879,10 @@
                                                   },
                                                   {
                                                     "const": "certificate_expiration_warning",
+                                                    "type": "string"
+                                                  },
+                                                  {
+                                                    "const": "course_version_switched",
                                                     "type": "string"
                                                   },
                                                   {
@@ -149132,6 +150374,10 @@
                                                     "type": "string"
                                                   },
                                                   {
+                                                    "const": "course_version_switched",
+                                                    "type": "string"
+                                                  },
+                                                  {
                                                     "const": "certificate_expired",
                                                     "type": "string"
                                                   },
@@ -149348,6 +150594,10 @@
                                                           },
                                                           {
                                                             "const": "certificate_expiration_warning",
+                                                            "type": "string"
+                                                          },
+                                                          {
+                                                            "const": "course_version_switched",
                                                             "type": "string"
                                                           },
                                                           {
@@ -149811,6 +151061,10 @@
                       "type": "string"
                     },
                     {
+                      "const": "course_version_switched",
+                      "type": "string"
+                    },
+                    {
                       "const": "certificate_expired",
                       "type": "string"
                     },
@@ -150242,6 +151496,10 @@
                               "type": "string"
                             },
                             {
+                              "const": "course_version_switched",
+                              "type": "string"
+                            },
+                            {
                               "const": "admin_new_user",
                               "type": "string"
                             },
@@ -150557,6 +151815,10 @@
                       "type": "string"
                     },
                     {
+                      "const": "course_version_switched",
+                      "type": "string"
+                    },
+                    {
                       "const": "admin_new_user",
                       "type": "string"
                     },
@@ -150799,6 +152061,10 @@
                                                 "type": "string"
                                               },
                                               {
+                                                "const": "course_version_switched",
+                                                "type": "string"
+                                              },
+                                              {
                                                 "const": "certificate_expired",
                                                 "type": "string"
                                               },
@@ -151015,6 +152281,10 @@
                                                       },
                                                       {
                                                         "const": "certificate_expiration_warning",
+                                                        "type": "string"
+                                                      },
+                                                      {
+                                                        "const": "course_version_switched",
                                                         "type": "string"
                                                       },
                                                       {
@@ -151488,6 +152758,10 @@
                                       "type": "string"
                                     },
                                     {
+                                      "const": "course_version_switched",
+                                      "type": "string"
+                                    },
+                                    {
                                       "const": "certificate_expired",
                                       "type": "string"
                                     },
@@ -151704,6 +152978,10 @@
                                             },
                                             {
                                               "const": "certificate_expiration_warning",
+                                              "type": "string"
+                                            },
+                                            {
+                                              "const": "course_version_switched",
                                               "type": "string"
                                             },
                                             {
@@ -152446,6 +153724,10 @@
                                   "type": "string"
                                 },
                                 {
+                                  "const": "course_version_switched",
+                                  "type": "string"
+                                },
+                                {
                                   "const": "admin_new_user",
                                   "type": "string"
                                 },
@@ -152777,6 +154059,10 @@
                                       "type": "string"
                                     },
                                     {
+                                      "const": "course_version_switched",
+                                      "type": "string"
+                                    },
+                                    {
                                       "const": "certificate_expired",
                                       "type": "string"
                                     },
@@ -152993,6 +154279,10 @@
                                             },
                                             {
                                               "const": "certificate_expiration_warning",
+                                              "type": "string"
+                                            },
+                                            {
+                                              "const": "course_version_switched",
                                               "type": "string"
                                             },
                                             {
@@ -153462,6 +154752,10 @@
                                           "type": "string"
                                         },
                                         {
+                                          "const": "course_version_switched",
+                                          "type": "string"
+                                        },
+                                        {
                                           "const": "certificate_expired",
                                           "type": "string"
                                         },
@@ -153678,6 +154972,10 @@
                                                 },
                                                 {
                                                   "const": "certificate_expiration_warning",
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "const": "course_version_switched",
                                                   "type": "string"
                                                 },
                                                 {
@@ -154169,6 +155467,10 @@
                                                   "type": "string"
                                                 },
                                                 {
+                                                  "const": "course_version_switched",
+                                                  "type": "string"
+                                                },
+                                                {
                                                   "const": "certificate_expired",
                                                   "type": "string"
                                                 },
@@ -154385,6 +155687,10 @@
                                                         },
                                                         {
                                                           "const": "certificate_expiration_warning",
+                                                          "type": "string"
+                                                        },
+                                                        {
+                                                          "const": "course_version_switched",
                                                           "type": "string"
                                                         },
                                                         {
@@ -154884,6 +156190,10 @@
                                           "type": "string"
                                         },
                                         {
+                                          "const": "course_version_switched",
+                                          "type": "string"
+                                        },
+                                        {
                                           "const": "certificate_expired",
                                           "type": "string"
                                         },
@@ -155100,6 +156410,10 @@
                                                 },
                                                 {
                                                   "const": "certificate_expiration_warning",
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "const": "course_version_switched",
                                                   "type": "string"
                                                 },
                                                 {
@@ -155591,6 +156905,10 @@
                                                   "type": "string"
                                                 },
                                                 {
+                                                  "const": "course_version_switched",
+                                                  "type": "string"
+                                                },
+                                                {
                                                   "const": "certificate_expired",
                                                   "type": "string"
                                                 },
@@ -155807,6 +157125,10 @@
                                                         },
                                                         {
                                                           "const": "certificate_expiration_warning",
+                                                          "type": "string"
+                                                        },
+                                                        {
+                                                          "const": "course_version_switched",
                                                           "type": "string"
                                                         },
                                                         {
@@ -156306,6 +157628,10 @@
                                           "type": "string"
                                         },
                                         {
+                                          "const": "course_version_switched",
+                                          "type": "string"
+                                        },
+                                        {
                                           "const": "certificate_expired",
                                           "type": "string"
                                         },
@@ -156522,6 +157848,10 @@
                                                 },
                                                 {
                                                   "const": "certificate_expiration_warning",
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "const": "course_version_switched",
                                                   "type": "string"
                                                 },
                                                 {
@@ -157013,6 +158343,10 @@
                                                   "type": "string"
                                                 },
                                                 {
+                                                  "const": "course_version_switched",
+                                                  "type": "string"
+                                                },
+                                                {
                                                   "const": "certificate_expired",
                                                   "type": "string"
                                                 },
@@ -157229,6 +158563,10 @@
                                                         },
                                                         {
                                                           "const": "certificate_expiration_warning",
+                                                          "type": "string"
+                                                        },
+                                                        {
+                                                          "const": "course_version_switched",
                                                           "type": "string"
                                                         },
                                                         {
@@ -157725,6 +159063,10 @@
                                       "type": "string"
                                     },
                                     {
+                                      "const": "course_version_switched",
+                                      "type": "string"
+                                    },
+                                    {
                                       "const": "certificate_expired",
                                       "type": "string"
                                     },
@@ -157941,6 +159283,10 @@
                                             },
                                             {
                                               "const": "certificate_expiration_warning",
+                                              "type": "string"
+                                            },
+                                            {
+                                              "const": "course_version_switched",
                                               "type": "string"
                                             },
                                             {
@@ -158406,6 +159752,10 @@
                                           "type": "string"
                                         },
                                         {
+                                          "const": "course_version_switched",
+                                          "type": "string"
+                                        },
+                                        {
                                           "const": "certificate_expired",
                                           "type": "string"
                                         },
@@ -158622,6 +159972,10 @@
                                                 },
                                                 {
                                                   "const": "certificate_expiration_warning",
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "const": "course_version_switched",
                                                   "type": "string"
                                                 },
                                                 {
@@ -159113,6 +160467,10 @@
                                                   "type": "string"
                                                 },
                                                 {
+                                                  "const": "course_version_switched",
+                                                  "type": "string"
+                                                },
+                                                {
                                                   "const": "certificate_expired",
                                                   "type": "string"
                                                 },
@@ -159329,6 +160687,10 @@
                                                         },
                                                         {
                                                           "const": "certificate_expiration_warning",
+                                                          "type": "string"
+                                                        },
+                                                        {
+                                                          "const": "course_version_switched",
                                                           "type": "string"
                                                         },
                                                         {
@@ -159849,6 +161211,10 @@
                                           "type": "string"
                                         },
                                         {
+                                          "const": "course_version_switched",
+                                          "type": "string"
+                                        },
+                                        {
                                           "const": "certificate_expired",
                                           "type": "string"
                                         },
@@ -160065,6 +161431,10 @@
                                                 },
                                                 {
                                                   "const": "certificate_expiration_warning",
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "const": "course_version_switched",
                                                   "type": "string"
                                                 },
                                                 {
@@ -160556,6 +161926,10 @@
                                                   "type": "string"
                                                 },
                                                 {
+                                                  "const": "course_version_switched",
+                                                  "type": "string"
+                                                },
+                                                {
                                                   "const": "certificate_expired",
                                                   "type": "string"
                                                 },
@@ -160772,6 +162146,10 @@
                                                         },
                                                         {
                                                           "const": "certificate_expiration_warning",
+                                                          "type": "string"
+                                                        },
+                                                        {
+                                                          "const": "course_version_switched",
                                                           "type": "string"
                                                         },
                                                         {
@@ -161272,6 +162650,10 @@
                                           "type": "string"
                                         },
                                         {
+                                          "const": "course_version_switched",
+                                          "type": "string"
+                                        },
+                                        {
                                           "const": "certificate_expired",
                                           "type": "string"
                                         },
@@ -161488,6 +162870,10 @@
                                                 },
                                                 {
                                                   "const": "certificate_expiration_warning",
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "const": "course_version_switched",
                                                   "type": "string"
                                                 },
                                                 {
@@ -161959,6 +163345,10 @@
                                           "type": "string"
                                         },
                                         {
+                                          "const": "course_version_switched",
+                                          "type": "string"
+                                        },
+                                        {
                                           "const": "certificate_expired",
                                           "type": "string"
                                         },
@@ -162175,6 +163565,10 @@
                                                 },
                                                 {
                                                   "const": "certificate_expiration_warning",
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "const": "course_version_switched",
                                                   "type": "string"
                                                 },
                                                 {
@@ -162666,6 +164060,10 @@
                                                   "type": "string"
                                                 },
                                                 {
+                                                  "const": "course_version_switched",
+                                                  "type": "string"
+                                                },
+                                                {
                                                   "const": "certificate_expired",
                                                   "type": "string"
                                                 },
@@ -162882,6 +164280,10 @@
                                                         },
                                                         {
                                                           "const": "certificate_expiration_warning",
+                                                          "type": "string"
+                                                        },
+                                                        {
+                                                          "const": "course_version_switched",
                                                           "type": "string"
                                                         },
                                                         {
@@ -163381,6 +164783,10 @@
                                           "type": "string"
                                         },
                                         {
+                                          "const": "course_version_switched",
+                                          "type": "string"
+                                        },
+                                        {
                                           "const": "certificate_expired",
                                           "type": "string"
                                         },
@@ -163597,6 +165003,10 @@
                                                 },
                                                 {
                                                   "const": "certificate_expiration_warning",
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "const": "course_version_switched",
                                                   "type": "string"
                                                 },
                                                 {
@@ -164088,6 +165498,10 @@
                                                   "type": "string"
                                                 },
                                                 {
+                                                  "const": "course_version_switched",
+                                                  "type": "string"
+                                                },
+                                                {
                                                   "const": "certificate_expired",
                                                   "type": "string"
                                                 },
@@ -164304,6 +165718,10 @@
                                                         },
                                                         {
                                                           "const": "certificate_expiration_warning",
+                                                          "type": "string"
+                                                        },
+                                                        {
+                                                          "const": "course_version_switched",
                                                           "type": "string"
                                                         },
                                                         {
@@ -164803,6 +166221,10 @@
                                           "type": "string"
                                         },
                                         {
+                                          "const": "course_version_switched",
+                                          "type": "string"
+                                        },
+                                        {
                                           "const": "certificate_expired",
                                           "type": "string"
                                         },
@@ -165019,6 +166441,10 @@
                                                 },
                                                 {
                                                   "const": "certificate_expiration_warning",
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "const": "course_version_switched",
                                                   "type": "string"
                                                 },
                                                 {
@@ -165510,6 +166936,10 @@
                                                   "type": "string"
                                                 },
                                                 {
+                                                  "const": "course_version_switched",
+                                                  "type": "string"
+                                                },
+                                                {
                                                   "const": "certificate_expired",
                                                   "type": "string"
                                                 },
@@ -165726,6 +167156,10 @@
                                                         },
                                                         {
                                                           "const": "certificate_expiration_warning",
+                                                          "type": "string"
+                                                        },
+                                                        {
+                                                          "const": "course_version_switched",
                                                           "type": "string"
                                                         },
                                                         {
@@ -166225,6 +167659,10 @@
                                           "type": "string"
                                         },
                                         {
+                                          "const": "course_version_switched",
+                                          "type": "string"
+                                        },
+                                        {
                                           "const": "certificate_expired",
                                           "type": "string"
                                         },
@@ -166441,6 +167879,10 @@
                                                 },
                                                 {
                                                   "const": "certificate_expiration_warning",
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "const": "course_version_switched",
                                                   "type": "string"
                                                 },
                                                 {
@@ -166932,6 +168374,10 @@
                                                   "type": "string"
                                                 },
                                                 {
+                                                  "const": "course_version_switched",
+                                                  "type": "string"
+                                                },
+                                                {
                                                   "const": "certificate_expired",
                                                   "type": "string"
                                                 },
@@ -167148,6 +168594,10 @@
                                                         },
                                                         {
                                                           "const": "certificate_expiration_warning",
+                                                          "type": "string"
+                                                        },
+                                                        {
+                                                          "const": "course_version_switched",
                                                           "type": "string"
                                                         },
                                                         {
@@ -167617,6 +169067,10 @@
                       "type": "string"
                     },
                     {
+                      "const": "course_version_switched",
+                      "type": "string"
+                    },
+                    {
                       "const": "certificate_expired",
                       "type": "string"
                     },
@@ -167942,6 +169396,10 @@
                         "type": "string"
                       },
                       {
+                        "const": "course_version_switched",
+                        "type": "string"
+                      },
+                      {
                         "const": "certificate_expired",
                         "type": "string"
                       },
@@ -168200,6 +169658,10 @@
                                 },
                                 {
                                   "const": "certificate_expiration_warning",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "course_version_switched",
                                   "type": "string"
                                 },
                                 {
@@ -168962,6 +170424,827 @@
             },
             "required": [
               "message"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetCourseVersionHistoryResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "versions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "major": {
+                      "type": "integer"
+                    },
+                    "minor": {
+                      "type": "integer"
+                    },
+                    "publishedAt": {
+                      "type": "string"
+                    },
+                    "publishedByName": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "isCurrent": {
+                      "type": "boolean"
+                    },
+                    "learnerCount": {
+                      "type": "integer"
+                    },
+                    "revisions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "minor": {
+                            "type": "integer"
+                          },
+                          "publishedAt": {
+                            "type": "string"
+                          },
+                          "publishedByName": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "minor",
+                          "publishedAt",
+                          "publishedByName"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "major",
+                    "minor",
+                    "publishedAt",
+                    "publishedByName",
+                    "isCurrent",
+                    "learnerCount",
+                    "revisions"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "versions"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ForceCourseVersionSwitchBody": {
+        "type": "object",
+        "properties": {
+          "studentIds": {
+            "minItems": 1,
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ForceCourseVersionSwitchResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "courseVersionId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "queuedLearnerCount": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "courseVersionId",
+              "queuedLearnerCount"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetMyCourseVersionResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "courseId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "newestVersion": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "major": {
+                    "type": "integer"
+                  },
+                  "minor": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "id",
+                  "major",
+                  "minor"
+                ]
+              },
+              "learnerVersion": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "major": {
+                        "type": "integer"
+                      },
+                      "minor": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "major",
+                      "minor"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "completedLearnerVersion": {
+                "type": "boolean"
+              },
+              "newerVersionAvailable": {
+                "type": "boolean"
+              },
+              "lessonsToRedoCount": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "courseId",
+              "newestVersion",
+              "learnerVersion",
+              "completedLearnerVersion",
+              "newerVersionAvailable",
+              "lessonsToRedoCount"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SwitchToNewestCourseVersionResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "courseId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "newestVersion": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "major": {
+                    "type": "integer"
+                  },
+                  "minor": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "id",
+                  "major",
+                  "minor"
+                ]
+              },
+              "learnerVersion": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "major": {
+                        "type": "integer"
+                      },
+                      "minor": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "major",
+                      "minor"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "completedLearnerVersion": {
+                "type": "boolean"
+              },
+              "newerVersionAvailable": {
+                "type": "boolean"
+              },
+              "lessonsToRedoCount": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "courseId",
+              "newestVersion",
+              "learnerVersion",
+              "completedLearnerVersion",
+              "newerVersionAvailable",
+              "lessonsToRedoCount"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetCourseVersionOverviewResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "courseId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "versioningEnabled": {
+                "type": "boolean"
+              },
+              "currentVersion": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "major": {
+                    "type": "integer"
+                  },
+                  "minor": {
+                    "type": "integer"
+                  },
+                  "publishedAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "major",
+                  "minor",
+                  "publishedAt"
+                ]
+              },
+              "draft": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "createdAt"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "learnersStarted": {
+                "type": "boolean"
+              },
+              "draftRequired": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "courseId",
+              "versioningEnabled",
+              "currentVersion",
+              "draft",
+              "learnersStarted",
+              "draftRequired"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "StartCourseDraftResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "courseId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "versioningEnabled": {
+                "type": "boolean"
+              },
+              "currentVersion": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "major": {
+                    "type": "integer"
+                  },
+                  "minor": {
+                    "type": "integer"
+                  },
+                  "publishedAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "major",
+                  "minor",
+                  "publishedAt"
+                ]
+              },
+              "draft": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "createdAt"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "learnersStarted": {
+                "type": "boolean"
+              },
+              "draftRequired": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "courseId",
+              "versioningEnabled",
+              "currentVersion",
+              "draft",
+              "learnersStarted",
+              "draftRequired"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PublishCourseDraftResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "courseId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "versioningEnabled": {
+                "type": "boolean"
+              },
+              "currentVersion": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "major": {
+                    "type": "integer"
+                  },
+                  "minor": {
+                    "type": "integer"
+                  },
+                  "publishedAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "major",
+                  "minor",
+                  "publishedAt"
+                ]
+              },
+              "draft": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "createdAt"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "learnersStarted": {
+                "type": "boolean"
+              },
+              "draftRequired": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "courseId",
+              "versioningEnabled",
+              "currentVersion",
+              "draft",
+              "learnersStarted",
+              "draftRequired"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetCourseDraftChangesResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "anyOf": [
+                  {
+                    "const": "none",
+                    "type": "string"
+                  },
+                  {
+                    "const": "wording",
+                    "type": "string"
+                  },
+                  {
+                    "const": "structural",
+                    "type": "string"
+                  }
+                ]
+              },
+              "chaptersChanged": {
+                "type": "boolean"
+              },
+              "wordingChangeCount": {
+                "type": "integer"
+              },
+              "lessons": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "lineageId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "publishedLessonId": {
+                      "anyOf": [
+                        {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "draftLessonId": {
+                      "anyOf": [
+                        {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "title": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "status": {
+                      "anyOf": [
+                        {
+                          "const": "added",
+                          "type": "string"
+                        },
+                        {
+                          "const": "removed",
+                          "type": "string"
+                        },
+                        {
+                          "const": "identical",
+                          "type": "string"
+                        },
+                        {
+                          "const": "moved",
+                          "type": "string"
+                        },
+                        {
+                          "const": "wording",
+                          "type": "string"
+                        },
+                        {
+                          "const": "structural",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "redoRequiredOnSwitch": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "lineageId",
+                    "publishedLessonId",
+                    "draftLessonId",
+                    "title",
+                    "status",
+                    "redoRequiredOnSwitch"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "chaptersChanged",
+              "wordingChangeCount",
+              "lessons"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PublishCourseDraftWordingResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "courseId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "versioningEnabled": {
+                "type": "boolean"
+              },
+              "currentVersion": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "major": {
+                    "type": "integer"
+                  },
+                  "minor": {
+                    "type": "integer"
+                  },
+                  "publishedAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "major",
+                  "minor",
+                  "publishedAt"
+                ]
+              },
+              "draft": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "createdAt"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "learnersStarted": {
+                "type": "boolean"
+              },
+              "draftRequired": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "courseId",
+              "versioningEnabled",
+              "currentVersion",
+              "draft",
+              "learnersStarted",
+              "draftRequired"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "DiscardCourseDraftResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "courseId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "versioningEnabled": {
+                "type": "boolean"
+              },
+              "currentVersion": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "major": {
+                    "type": "integer"
+                  },
+                  "minor": {
+                    "type": "integer"
+                  },
+                  "publishedAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "major",
+                  "minor",
+                  "publishedAt"
+                ]
+              },
+              "draft": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "createdAt"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "learnersStarted": {
+                "type": "boolean"
+              },
+              "draftRequired": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "courseId",
+              "versioningEnabled",
+              "currentVersion",
+              "draft",
+              "learnersStarted",
+              "draftRequired"
             ]
           }
         },
@@ -173124,6 +175407,89 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "GetLearningPathCertificateResponse": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "userId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "learningPathId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "courseTitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "completionDate": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fullName": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "certificateSignatureUrl": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "certificateFontColor": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "createdAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "userId",
+              "learningPathId",
+              "createdAt"
+            ]
+          },
+          {
+            "type": "null"
+          }
         ]
       },
       "SearchResponse": {
@@ -191241,6 +193607,22 @@
                               {
                                 "const": "import",
                                 "type": "string"
+                              },
+                              {
+                                "const": "start_course_draft",
+                                "type": "string"
+                              },
+                              {
+                                "const": "publish_course_version",
+                                "type": "string"
+                              },
+                              {
+                                "const": "discard_course_draft",
+                                "type": "string"
+                              },
+                              {
+                                "const": "force_course_version_switch",
+                                "type": "string"
                               }
                             ]
                           }
@@ -195342,6 +197724,22 @@
                     },
                     {
                       "const": "import",
+                      "type": "string"
+                    },
+                    {
+                      "const": "start_course_draft",
+                      "type": "string"
+                    },
+                    {
+                      "const": "publish_course_version",
+                      "type": "string"
+                    },
+                    {
+                      "const": "discard_course_draft",
+                      "type": "string"
+                    },
+                    {
+                      "const": "force_course_version_switch",
                       "type": "string"
                     }
                   ]

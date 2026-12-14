@@ -12,6 +12,7 @@ import { isAxiosError } from "axios";
 import { Building } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { match, P } from "ts-pattern";
 
 import useGenerateMissingTranslations from "~/api/mutations/admin/useGenerateMissingTranslations";
 import { useCurrentUserSuspense } from "~/api/queries";
@@ -21,6 +22,7 @@ import {
   isTranslationJobActive,
   useCourseTranslationJob,
 } from "~/api/queries/admin/useCourseTranslationJob";
+import { useCourseVersionOverview } from "~/api/queries/admin/useCourseVersionOverview";
 import { useMissingTranslations } from "~/api/queries/admin/useHasMissingTranslations";
 import { useAIConfigured } from "~/api/queries/useAIConfigured";
 import { ALL_COURSES_QUERY_KEY } from "~/api/queries/useCourses";
@@ -47,6 +49,7 @@ import { Tabs, TabsContent } from "~/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
 import { LeaveModalProvider } from "~/context/LeaveModalContext";
 import { useTrackDataUpdatedAt } from "~/hooks/useTrackDataUpdatedAt";
+import { cn } from "~/lib/utils";
 import { CourseLanguageSelector } from "~/modules/Admin/EditCourse/components/CourseLanguageSelector";
 import { CourseTranslationProgress } from "~/modules/Admin/EditCourse/components/CourseTranslationProgress";
 import { CourseEnrolled } from "~/modules/Admin/EditCourse/CourseEnrolled/CourseEnrolled";
@@ -67,6 +70,9 @@ import {
 } from "../Courses/utils";
 
 import { CourseSharingTabContent } from "./components/CourseSharingTabContent";
+import { CourseContentLock } from "./components/CourseVersion/CourseContentLock";
+import { CourseVersionBar } from "./components/CourseVersion/CourseVersionBar";
+import { ViewedCourseVersionNotice } from "./components/CourseVersion/ViewedCourseVersionNotice";
 import { SharedCourseReadonlyNotice } from "./components/SharedCourseReadonlyNotice";
 import CourseLessons from "./CourseLessons/CourseLessons";
 import CoursePricing from "./CoursePricing/CoursePricing";
@@ -117,6 +123,8 @@ const EditCourse = () => {
 
   const navigate = useNavigate();
   const duplicationJobId = searchParams.get("duplicationJobId");
+  const viewedCourseVersionId = searchParams.get("version") ?? undefined;
+  const isViewingVersion = Boolean(viewedCourseVersionId);
   const { data: duplicationJobStatus } = useCourseDuplicationJobStatus(duplicationJobId);
   const duplicationJobState = duplicationJobStatus?.state;
   const isDuplicationCompleted = duplicationJobState === "completed";
@@ -131,9 +139,9 @@ const EditCourse = () => {
     isLoading,
     dataUpdatedAt,
     error,
-  } = useBetaCourseById(id, courseLanguage);
+  } = useBetaCourseById(id, courseLanguage, viewedCourseVersionId);
   const baseLanguage = course?.baseLanguage ?? courseLanguage;
-  const { data: baseLanguageCourse } = useBetaCourseById(id, baseLanguage);
+  const { data: baseLanguageCourse } = useBetaCourseById(id, baseLanguage, viewedCourseVersionId);
   const baseLanguageChapters =
     courseLanguage === baseLanguage ? undefined : (baseLanguageCourse?.chapters as Chapter[]);
   const { data: globalSettings } = useGlobalSettings();
@@ -219,6 +227,13 @@ const EditCourse = () => {
 
     return { isExportedCourse, isMasterCourse };
   }, [course]);
+
+  const canShowCourseVersions =
+    Boolean(course) && !isExportedCourse && canEditCurriculum && !isDuplicationLocked;
+  const { data: courseVersionOverview } = useCourseVersionOverview(id, canShowCourseVersions);
+  const isContentLockedUntilDraft =
+    canShowCourseVersions && !isViewingVersion && Boolean(courseVersionOverview?.draftRequired);
+  const canChangeLanguages = !isContentLockedUntilDraft && !isViewingVersion;
 
   const defaultTab = isExportedCourse ? EDIT_COURSE_TABS.STATUS : EDIT_COURSE_TABS.CURRICULUM;
   const selectedTab = isEditCourseTab(rawSelectedTab) ? rawSelectedTab : defaultTab;
@@ -393,7 +408,8 @@ const EditCourse = () => {
                         }
                       }
                       isAIConfigured={isAIConfigured?.enabled ?? false}
-                      canAddLanguage={!isExportedCourse}
+                      canAddLanguage={!isExportedCourse && canChangeLanguages}
+                      canChangeLanguageContent={canChangeLanguages}
                       onChange={setCourseLanguage}
                       setOpenGenerateTranslationModal={setOpenGenerateTranslationModal}
                     />
@@ -402,7 +418,7 @@ const EditCourse = () => {
                       open={openGenerateTranslationModal}
                       onOpenChange={setOpenGenerateTranslationModal}
                     >
-                      {canGenerateTranslations && (
+                      {canGenerateTranslations && canChangeLanguages && (
                         <DialogTrigger asChild>
                           <Button
                             data-testid={COURSE_LANGUAGE_DIALOG_HANDLES.GENERATE_BUTTON}
@@ -449,7 +465,10 @@ const EditCourse = () => {
 
               <Button
                 asChild
-                className="border border-neutral-200 bg-transparent text-accent-foreground"
+                className={cn(
+                  "border border-neutral-200 bg-transparent text-accent-foreground",
+                  isViewingVersion && "hidden",
+                )}
               >
                 <Link
                   data-testid={EDIT_COURSE_PAGE_HANDLES.PREVIEW_BUTTON}
@@ -466,6 +485,13 @@ const EditCourse = () => {
             isStarting={isStartingTranslation}
             className="border-t border-neutral-200 pt-4"
           />
+          {course &&
+            canShowCourseVersions &&
+            match(viewedCourseVersionId)
+              .with(P.string, (courseVersionId) => (
+                <ViewedCourseVersionNotice courseId={course.id} courseVersionId={courseVersionId} />
+              ))
+              .otherwise(() => <CourseVersionBar courseId={course.id} />)}
         </div>
         {isDuplicationLocked && (
           <Alert variant={duplicationNotice.variant}>
@@ -482,21 +508,25 @@ const EditCourse = () => {
               />
             )}
             {!isDuplicationLocked && !isExportedCourse && (
-              <LeaveModalProvider>
-                <CourseLessons
-                  showCourseGenerationButton={showCourseGenerationButton}
-                  chapters={course?.chapters as Chapter[]}
-                  trustedCourseDescription={course?.description ?? ""}
-                  baseLanguageChapters={baseLanguageChapters}
-                  canRefetchChapterList={!!canRefetchChapterList}
-                  language={courseLanguage}
-                  baseLanguage={baseLanguage}
-                  coursePriceInCents={course?.priceInCents}
-                  unregisteredUserCoursesAccessibility={Boolean(
-                    globalSettings?.unregisteredUserCoursesAccessibility,
-                  )}
-                />
-              </LeaveModalProvider>
+              <CourseContentLock courseId={id} isDraftRequired={isContentLockedUntilDraft}>
+                <LeaveModalProvider>
+                  <CourseLessons
+                    showCourseGenerationButton={showCourseGenerationButton}
+                    chapters={course?.chapters as Chapter[]}
+                    trustedCourseDescription={course?.description ?? ""}
+                    baseLanguageChapters={baseLanguageChapters}
+                    canRefetchChapterList={!!canRefetchChapterList}
+                    language={courseLanguage}
+                    baseLanguage={baseLanguage}
+                    coursePriceInCents={course?.priceInCents}
+                    unregisteredUserCoursesAccessibility={Boolean(
+                      globalSettings?.unregisteredUserCoursesAccessibility,
+                    )}
+                    isReadOnly={isViewingVersion}
+                    draftVersionId={courseVersionOverview?.draft?.id ?? null}
+                  />
+                </LeaveModalProvider>
+              </CourseContentLock>
             )}
           </TabsContent>
         )}

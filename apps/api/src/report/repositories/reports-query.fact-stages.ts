@@ -2,6 +2,10 @@ import { and, asc, desc, eq, exists, inArray, or, sql } from "drizzle-orm";
 
 import { currentLearningState } from "src/course-repetition/course-learning-state.sql";
 import {
+  COURSE_VERSION_VIEWERS,
+  chaptersOfCourseVersion,
+} from "src/course-versions/course-version.sql";
+import {
   chapters,
   certificates,
   courses,
@@ -107,7 +111,12 @@ function buildCourseLessonCounts({ db, access }: ReportQueryContext) {
       lessons,
       and(eq(lessons.chapterId, chapters.id), eq(lessons.tenantId, chapters.tenantId)),
     )
-    .where(eq(chapters.tenantId, access.tenantId))
+    .where(
+      and(
+        eq(chapters.tenantId, access.tenantId),
+        chaptersOfCourseVersion(chapters.courseId, COURSE_VERSION_VIEWERS.PUBLISHED),
+      ),
+    )
     .groupBy(chapters.tenantId, chapters.courseId);
 }
 

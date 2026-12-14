@@ -30,6 +30,7 @@ import {
 } from "./CourseStatBar/CourseSettingsCard";
 import { CourseStatBar } from "./CourseStatBar/CourseStatBar";
 import CourseUnavailable from "./CourseUnavailable";
+import { CourseVersionBanner } from "./CourseVersionBanner";
 import { COURSE_UNAVAILABLE_REASONS } from "./CourseView.constants";
 import { EditModeBanner } from "./EditModeBanner";
 import { LearningModeBanner } from "./LearningModeBanner";
@@ -225,6 +226,7 @@ function CourseContent({
                 openGenerateTranslationModal={openGenerateTranslationModal}
                 setOpenGenerateTranslationModal={setOpenGenerateTranslationModal}
               />
+              <CourseVersionBanner />
               <div className="flex min-w-0 flex-col gap-3 md:gap-4 xl:flex-row-reverse xl:items-start">
                 <div className="flex shrink-0 flex-col gap-3 md:gap-4 xl:w-80 2xl:w-[23.75rem]">
                   <SharedCourseLanguagePanel

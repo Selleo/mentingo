@@ -1,0 +1,318 @@
+import { COURSE_STATUSES, SUPPORTED_LANGUAGES, SYSTEM_ROLE_SLUGS } from "@repo/shared";
+import { and, asc, eq, sql } from "drizzle-orm";
+import request from "supertest";
+
+import { buildJsonbFieldWithMultipleEntries } from "src/common/helpers/sqlHelpers";
+import {
+  chapters,
+  courseLearningStates,
+  courseVersionRevisions,
+  courseVersions,
+  lessons,
+  studentLessonProgress,
+} from "src/storage/schema";
+
+import { createLessonFactory } from "../factory/lesson.factory";
+
+import { LESSON_PROGRESS_TABLES, createLessonProgressHelpers } from "./lesson-progress";
+
+import type { SignedInUser } from "./course-enrollment";
+import type { truncateTables } from "./test-helpers";
+import type { INestApplication } from "@nestjs/common";
+import type { LessonTypes } from "@repo/shared";
+import type { DatabasePg, UUIDType } from "src/common";
+import type { CourseTest } from "test/factory/course.factory";
+
+export const COURSE_VERSION_TABLES: Parameters<typeof truncateTables>[1] = [
+  "course_version_revisions",
+  "course_versions",
+  ...LESSON_PROGRESS_TABLES,
+];
+
+type RunInTenant = <T>(fn: () => Promise<T>) => Promise<T>;
+
+/**
+ * Drives course versions over HTTP (drafts, publishing, learner and forced switches) and reads
+ * back the version rows, learner runs and run progress they leave behind.
+ */
+export const createCourseVersionHelpers = ({
+  app,
+  db,
+  dbAdmin,
+  tenantId,
+  runInTenant,
+}: {
+  app: INestApplication;
+  db: DatabasePg;
+  dbAdmin: DatabasePg;
+  tenantId: UUIDType;
+  runInTenant: RunInTenant;
+}) => {
+  const progressHelpers = createLessonProgressHelpers({ app, db, dbAdmin, tenantId, runInTenant });
+  const server = () => app.getHttpServer();
+
+  const arrangeVersioningEnabled = () =>
+    progressHelpers.updateGlobalSetting("courseVersioningEnabled", true);
+
+  /** A published course owned by a signed-in content creator, who can manage its versions. */
+  const arrangeAuthoredCourse = async (
+    chapterLessonTypes: LessonTypes[][],
+    courseOverrides: Partial<CourseTest> = {},
+  ) => {
+    const author = await progressHelpers.arrangeSignedInUser(SYSTEM_ROLE_SLUGS.CONTENT_CREATOR);
+    const { course, chapters: courseChapters } = await progressHelpers.arrangeCourseWithContent({
+      authorId: author.user.id,
+      contentShape: chapterLessonTypes.map((lessonTypes) => ({ lessonTypes })),
+      course: {
+        status: COURSE_STATUSES.PUBLISHED,
+        chapterCount: chapterLessonTypes.length,
+        ...courseOverrides,
+      },
+    });
+
+    return {
+      author,
+      course,
+      chapters: courseChapters,
+      lessons: courseChapters.flatMap(({ lessons: chapterLessons }) => chapterLessons),
+    };
+  };
+
+  /** An enrolled learner who never opened the course, so they have no run on any version yet. */
+  const arrangeLearnerWhoHasNotStarted = (courseId: UUIDType) =>
+    progressHelpers.arrangeEnrolledStudent(courseId);
+
+  /** An enrolled learner who opened the course, which starts their run, and completed the lessons. */
+  const arrangeLearnerWithCompletedLessons = async (courseId: UUIDType, lessonIds: UUIDType[]) => {
+    const learner = await progressHelpers.arrangeEnrolledStudent(courseId);
+    await progressHelpers.fetchCourseProgress(learner, courseId);
+
+    for (const lessonId of lessonIds) {
+      await progressHelpers.completeLessonOverHttp(learner, lessonId);
+    }
+
+    return learner;
+  };
+
+  const fetchVersionOverview = (actor: SignedInUser, courseId: UUIDType, expectedStatus = 200) =>
+    request(server())
+      .get(`/api/course/${courseId}/versions`)
+      .set("Cookie", actor.cookies)
+      .expect(expectedStatus);
+
+  const startDraft = (actor: SignedInUser, courseId: UUIDType, expectedStatus = 201) =>
+    request(server())
+      .post(`/api/course/${courseId}/versions/draft`)
+      .set("Cookie", actor.cookies)
+      .expect(expectedStatus);
+
+  const publishDraft = (
+    actor: SignedInUser,
+    courseId: UUIDType,
+    { expectedStatus = 201 }: { expectedStatus?: number } = {},
+  ) =>
+    request(server())
+      .post(`/api/course/${courseId}/versions/draft/publish`)
+      .set("Cookie", actor.cookies)
+      .expect(expectedStatus);
+
+  const publishDraftWording = (
+    actor: SignedInUser,
+    courseId: UUIDType,
+    { expectedStatus = 201 }: { expectedStatus?: number } = {},
+  ) =>
+    request(server())
+      .post(`/api/course/${courseId}/versions/draft/publish-wording`)
+      .set("Cookie", actor.cookies)
+      .expect(expectedStatus);
+
+  const discardDraft = (actor: SignedInUser, courseId: UUIDType, expectedStatus = 200) =>
+    request(server())
+      .delete(`/api/course/${courseId}/versions/draft`)
+      .set("Cookie", actor.cookies)
+      .expect(expectedStatus);
+
+  const fetchDraftChanges = (actor: SignedInUser, courseId: UUIDType, expectedStatus = 200) =>
+    request(server())
+      .get(`/api/course/${courseId}/versions/draft/changes`)
+      .query({ language: SUPPORTED_LANGUAGES.EN })
+      .set("Cookie", actor.cookies)
+      .expect(expectedStatus);
+
+  const fetchMyVersion = (learner: SignedInUser, courseId: UUIDType, expectedStatus = 200) =>
+    request(server())
+      .get(`/api/course/${courseId}/versions/mine`)
+      .set("Cookie", learner.cookies)
+      .expect(expectedStatus);
+
+  const switchToNewestVersion = (learner: SignedInUser, courseId: UUIDType, expectedStatus = 201) =>
+    request(server())
+      .post(`/api/course/${courseId}/versions/mine/switch`)
+      .set("Cookie", learner.cookies)
+      .expect(expectedStatus);
+
+  const forceSwitch = (
+    actor: SignedInUser,
+    courseId: UUIDType,
+    { studentIds, expectedStatus = 201 }: { studentIds?: UUIDType[]; expectedStatus?: number } = {},
+  ) =>
+    request(server())
+      .post(`/api/course/${courseId}/versions/force-switch`)
+      .set("Cookie", actor.cookies)
+      .send(studentIds ? { studentIds } : {})
+      .expect(expectedStatus);
+
+  const removeChapter = (actor: SignedInUser, chapterId: UUIDType, expectedStatus: number) =>
+    request(server())
+      .delete("/api/chapter")
+      .query({ chapterId })
+      .set("Cookie", actor.cookies)
+      .expect(expectedStatus);
+
+  /** Starts a draft and publishes it as 2.0 after adding a lesson, so it differs structurally. */
+  const arrangeStructuralVersionPublished = async (author: SignedInUser, courseId: UUIDType) => {
+    const draft = await startDraftAndFindIt(author, courseId);
+    const addedLesson = await arrangeLessonAddedToDraft(draft.chapters[0].id);
+    await publishDraft(author, courseId);
+
+    return { draftVersionId: draft.versionId, addedLesson };
+  };
+
+  const startDraftAndFindIt = async (author: SignedInUser, courseId: UUIDType) => {
+    const response = await startDraft(author, courseId);
+    const versionId: UUIDType = response.body.data.draft.id;
+
+    return {
+      versionId,
+      chapters: await findVersionChapters(versionId),
+      lessons: await findVersionLessons(versionId),
+    };
+  };
+
+  const arrangeDraftLessonReworded = (lessonId: UUIDType, title: string) =>
+    runInTenant(() =>
+      db
+        .update(lessons)
+        .set({ title: buildJsonbFieldWithMultipleEntries({ [SUPPORTED_LANGUAGES.EN]: title }) })
+        .where(eq(lessons.id, lessonId)),
+    );
+
+  const arrangeLessonAddedToDraft = (draftChapterId: UUIDType) =>
+    runInTenant(async () => {
+      const [chapter] = await db
+        .update(chapters)
+        .set({ lessonCount: sql`${chapters.lessonCount} + 1` })
+        .where(eq(chapters.id, draftChapterId))
+        .returning({ lessonCount: chapters.lessonCount });
+
+      return createLessonFactory(db).create({
+        chapterId: draftChapterId,
+        displayOrder: chapter.lessonCount,
+      });
+    });
+
+  const findVersionChapters = (versionId: UUIDType) =>
+    runInTenant(() =>
+      db
+        .select({ id: chapters.id, lineageId: chapters.lineageId })
+        .from(chapters)
+        .where(eq(chapters.courseVersionId, versionId))
+        .orderBy(asc(chapters.displayOrder)),
+    );
+
+  const findVersionLessons = (versionId: UUIDType) =>
+    runInTenant(() =>
+      db
+        .select({
+          id: lessons.id,
+          lineageId: lessons.lineageId,
+          title: lessons.title,
+          chapterId: lessons.chapterId,
+        })
+        .from(lessons)
+        .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
+        .where(eq(chapters.courseVersionId, versionId))
+        .orderBy(asc(chapters.displayOrder), asc(lessons.displayOrder)),
+    );
+
+  const findCourseVersions = (courseId: UUIDType) =>
+    runInTenant(() =>
+      db
+        .select({
+          id: courseVersions.id,
+          status: courseVersions.status,
+          major: courseVersions.major,
+          minor: courseVersions.minor,
+        })
+        .from(courseVersions)
+        .where(eq(courseVersions.courseId, courseId)),
+    );
+
+  const findVersionRevisions = (versionId: UUIDType) =>
+    runInTenant(() =>
+      db
+        .select({ minor: courseVersionRevisions.minor })
+        .from(courseVersionRevisions)
+        .where(eq(courseVersionRevisions.courseVersionId, versionId)),
+    );
+
+  const findLearnerRuns = (studentId: UUIDType, courseId: UUIDType) =>
+    runInTenant(() =>
+      db
+        .select({
+          id: courseLearningStates.id,
+          kind: courseLearningStates.kind,
+          courseVersionId: courseLearningStates.courseVersionId,
+          completedAt: courseLearningStates.completedAt,
+          closedAt: courseLearningStates.closedAt,
+          closeReason: courseLearningStates.closeReason,
+        })
+        .from(courseLearningStates)
+        .where(
+          and(
+            eq(courseLearningStates.studentId, studentId),
+            eq(courseLearningStates.courseId, courseId),
+          ),
+        )
+        .orderBy(asc(courseLearningStates.createdAt)),
+    );
+
+  const findRunLessonProgress = (runId: UUIDType) =>
+    runInTenant(() =>
+      db
+        .select({
+          lessonId: studentLessonProgress.lessonId,
+          completedAt: studentLessonProgress.completedAt,
+        })
+        .from(studentLessonProgress)
+        .where(eq(studentLessonProgress.learningStateId, runId)),
+    );
+
+  return {
+    ...progressHelpers,
+    arrangeVersioningEnabled,
+    arrangeAuthoredCourse,
+    arrangeLearnerWhoHasNotStarted,
+    arrangeLearnerWithCompletedLessons,
+    arrangeStructuralVersionPublished,
+    arrangeDraftLessonReworded,
+    arrangeLessonAddedToDraft,
+    startDraftAndFindIt,
+    fetchVersionOverview,
+    startDraft,
+    publishDraft,
+    publishDraftWording,
+    discardDraft,
+    fetchDraftChanges,
+    fetchMyVersion,
+    switchToNewestVersion,
+    forceSwitch,
+    removeChapter,
+    findVersionChapters,
+    findVersionLessons,
+    findCourseVersions,
+    findVersionRevisions,
+    findLearnerRuns,
+    findRunLessonProgress,
+  };
+};

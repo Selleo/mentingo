@@ -28,6 +28,7 @@ export const globalSettingsJSONSchema = Type.Object({
   unregisteredUserCoursesAccessibility: Type.Boolean(),
   modernCourseListEnabled: Type.Boolean(),
   publicCoursePreviewEnabled: Type.Boolean(),
+  courseVersioningEnabled: Type.Boolean(),
   featuredCourseId: Type.Union([UUIDSchema, Type.Null()]),
   courseDiscussionsEnabled: Type.Boolean(),
   forumEnabled: Type.Boolean(),

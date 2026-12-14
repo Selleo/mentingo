@@ -2,6 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import {
   COURSE_ORIGIN_TYPES,
   ENTITY_TYPES,
+  MASTER_COURSE_ENTITY_TYPES,
   PERMISSIONS,
   SCORM_PACKAGE_ENTITY_TYPE,
   type LearningPathEntityType,
@@ -16,6 +17,7 @@ import {
   getTableColumns,
   inArray,
   isNull,
+  ne,
   notInArray,
   or,
   sql,
@@ -30,6 +32,10 @@ import {
 } from "src/common/helpers/sqlHelpers";
 import { userHasAnyPermissionsCondition } from "src/common/permissions/permission-sql.utils";
 import { COURSE_TRANSFER_ENTITY_MAP_SCOPES } from "src/course-transfer/course-transfer.constants";
+import {
+  COURSE_VERSION_VIEWERS,
+  chaptersOfCourseVersion,
+} from "src/course-versions/course-version.sql";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
 import {
@@ -54,6 +60,7 @@ import {
   learningPathExports,
   learningPaths,
   lessons,
+  liveLessons,
   masterCourseEntityMap,
   nativeArchiveEntityMap,
   assessmentQuestionChoiceOptions,
@@ -178,6 +185,18 @@ export class CourseTransferGraphRepository {
     return existing?.targetEntityId;
   }
 
+  /** Forgets which target rows mirror the source's content, so the next sync creates new ones. */
+  async clearExportContentMappings(exportId: UUIDType, transaction: DatabasePg) {
+    await transaction
+      .delete(masterCourseEntityMap)
+      .where(
+        and(
+          eq(masterCourseEntityMap.exportId, exportId),
+          ne(masterCourseEntityMap.entityType, MASTER_COURSE_ENTITY_TYPES.COURSE),
+        ),
+      );
+  }
+
   async upsertMap(
     scope: CourseTransferEntityMapScope,
     entityType: MasterCourseEntityType,
@@ -292,7 +311,7 @@ export class CourseTransferGraphRepository {
       .select({ lessonId: lessons.id, chapterId: lessons.chapterId })
       .from(lessons)
       .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-      .where(eq(chapters.courseId, courseId));
+      .where(chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING));
 
     return new Map(courseLessons.map(({ lessonId, chapterId }) => [lessonId, chapterId]));
   }
@@ -500,6 +519,23 @@ export class CourseTransferGraphRepository {
     return created.id;
   }
 
+  async findLiveLessonLinks(lessonId: UUIDType) {
+    return this.db
+      .select({
+        liveTrainingId: liveLessons.liveTrainingId,
+        liveTrainingLinkId: liveLessons.liveTrainingLinkId,
+        language: liveLessons.language,
+      })
+      .from(liveLessons)
+      .where(eq(liveLessons.lessonId, lessonId));
+  }
+
+  async insertLiveLessonLinks(values: (typeof liveLessons.$inferInsert)[]) {
+    if (!values.length) return;
+
+    await this.db.insert(liveLessons).values(values);
+  }
+
   async updateTargetLesson(lessonId: UUIDType, values: LessonJsonbUpdate) {
     await this.db.update(lessons).set(values).where(eq(lessons.id, lessonId));
   }
@@ -513,7 +549,7 @@ export class CourseTransferGraphRepository {
     await transaction
       .update(chapters)
       .set({ lessonCount: sql<number>`(${chapterLessonCount})` })
-      .where(eq(chapters.courseId, courseId));
+      .where(chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING));
   }
 
   async insertTargetAssessmentIfMissing(values: AssessmentUpsertValues) {

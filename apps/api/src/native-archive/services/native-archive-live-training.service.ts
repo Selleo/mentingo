@@ -321,7 +321,7 @@ export class NativeArchiveLiveTrainingService {
 
     if (existingLessonId) return existingLessonId;
 
-    const { id: _sourceLessonId, ...lessonFields } = item.sourceLesson;
+    const { id: _sourceLessonId, lineageId: _sourceLineageId, ...lessonFields } = item.sourceLesson;
     const lessonId = await this.nativeArchiveImportRepository.createLesson({
       ...lessonFields,
       chapterId: item.mappedChapterId,

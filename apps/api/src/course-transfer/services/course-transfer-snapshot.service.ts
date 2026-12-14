@@ -1,6 +1,8 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { LESSON_TYPES } from "@repo/shared";
 
+import { CourseVersionService } from "src/course-versions/course-version.service";
+import { COURSE_VERSION_VIEWERS } from "src/course-versions/course-version.sql";
 import {
   extractResourceIdsFromRichText,
   getLocalizedRichTextEntries,
@@ -14,12 +16,14 @@ import type {
   CourseSelect,
   SourceSnapshot,
 } from "src/course-transfer/types/course-transfer-graph.types";
+import type { CourseVersionViewer } from "src/course-versions/course-version.types";
 
 @Injectable()
 export class CourseTransferSnapshotService {
   constructor(
     private readonly courseTransferSnapshotRepository: CourseTransferSnapshotRepository,
     private readonly tenantDbRunnerService: TenantDbRunnerService,
+    private readonly courseVersionService: CourseVersionService,
   ) {}
 
   /** Reads the complete source course graph in one consistent read-only source transaction. */
@@ -71,7 +75,11 @@ export class CourseTransferSnapshotService {
   }
 
   /** Builds a course graph in the caller's current tenant context. */
-  async buildSourceSnapshot(sourceCourse: CourseSelect): Promise<SourceSnapshot | null> {
+  /** Reads a course's content graph; by default its published version, which sharing and copies use. */
+  async buildSourceSnapshot(
+    sourceCourse: CourseSelect,
+    viewer: CourseVersionViewer = COURSE_VERSION_VIEWERS.PUBLISHED,
+  ): Promise<SourceSnapshot | null> {
     const course = {
       ...sourceCourse,
       authorMetadata:
@@ -87,8 +95,14 @@ export class CourseTransferSnapshotService {
     if (!sourceCategoryRow) return null;
 
     const { baseTitle, ...sourceCategory } = sourceCategoryRow;
-    const chapterRows = await this.courseTransferSnapshotRepository.getSourceChapters(course.id);
-    const lessonRows = await this.courseTransferSnapshotRepository.getSourceLessons(course.id);
+    const chapterRows = await this.courseTransferSnapshotRepository.getSourceChapters(
+      course.id,
+      viewer,
+    );
+    const lessonRows = await this.courseTransferSnapshotRepository.getSourceLessons(
+      course.id,
+      viewer,
+    );
     const lessonIds = lessonRows.map((row) => row.id);
     const questionRows = await this.courseTransferSnapshotRepository.getSourceQuestions(lessonIds);
     const assessmentRows =
@@ -185,6 +199,7 @@ export class CourseTransferSnapshotService {
 
     return {
       course,
+      courseVersionId: await this.courseVersionService.getCurrentPublishedVersionId(course.id),
       category: sourceCategory,
       categoryBaseTitle: baseTitle,
       chapters: chapterRows,

@@ -1021,7 +1021,8 @@
     "error": {
       "fileRequired": "Failas yra būtinas",
       "assetNotFound": "Išteklius nerastas",
-      "entityNotFound": "Subjektas nerastas"
+      "entityNotFound": "Subjektas nerastas",
+      "assetUsedByPublishedCourseVersion": "Šis failas naudojamas kurso versijoje, kurią besimokantieji pradėjo, todėl jo ištrinti negalima."
     }
   },
   "adminCourseDuplication": {
@@ -5212,7 +5213,9 @@
       "publicCoursePreview": "Pamokų peržiūra prieš registraciją į kursą",
       "publicCoursePreviewDescription": "Leidžia prisijungusiems naudotojams atidaryti nemokamų kursų pamokas prieš užsiregistruojant. Testams ir pažangos sekimui vis tiek reikia registracijos.",
       "forum": "Įjungti forumą",
-      "forumDescription": "Leiskite visiems organizacijos nariams kurti temas ir atsakyti. Užsiregistravę naudotojai ten taip pat mato savo kursų diskusijas"
+      "forumDescription": "Leiskite visiems organizacijos nariams kurti temas ir atsakyti. Užsiregistravę naudotojai ten taip pat mato savo kursų diskusijas",
+      "courseVersioning": "Kursų versijos",
+      "courseVersioningDescription": "Redaguojant kursą, kurį besimokantieji jau pradėjo, sukuriama nauja versija. Besimokantieji baigia pradėtą versiją ir gali pereiti prie naujausios."
     },
     "toast": {
       "newUserNotificationsPreferenceChangeSuccess": "Naujos vartotojo pranešimų nuostatos sėkmingai atnaujintos",
@@ -5227,7 +5230,8 @@
       "overdueCourseNotificationsPreferenceChangeSuccess": "Pranešimų apie pradelstą kursą nuostatos sėkmingai atnaujintos",
       "overdueCourseNotificationsPreferenceChangeError": "Nepavyko atnaujinti pranešimų apie pradelstą kursą nuostatų",
       "publicCoursePreviewPreferenceChangeSuccess": "Kursų peržiūros nustatymas atnaujintas",
-      "forumPreferenceChangeSuccess": "Forumo nuostata sėkmingai atnaujinta"
+      "forumPreferenceChangeSuccess": "Forumo nuostata sėkmingai atnaujinta",
+      "courseVersioningPreferenceChangeSuccess": "Kursų versijų nustatymas atnaujintas"
     }
   },
   "registrationFormBuilder": {
@@ -6092,7 +6096,11 @@
       "play_scorm": "SCORM paleistas",
       "complete_scorm": "SCORM užbaigtas",
       "export": "Eksportuota",
-      "import": "Importuota"
+      "import": "Importuota",
+      "start_course_draft": "Pradėtas kurso juodraštis",
+      "publish_course_version": "Paskelbta kurso versija",
+      "discard_course_draft": "Atmestas kurso juodraštis",
+      "force_course_version_switch": "Besimokantieji perkelti į naujausią kurso versiją"
     },
     "entity": {
       "automation": "Automatizavimas",
@@ -8454,7 +8462,8 @@
       "discussionReply": "Nauji atsakymai diskusijoje",
       "tenantUserCapacity": "Įspėjimas apie naudotojų talpą",
       "contentMarketplaceCourseUpdate": "Kurso atnaujinimas marketplace",
-      "courseDueDatesAtRisk": "Kursų terminams kyla grėsmė"
+      "courseDueDatesAtRisk": "Kursų terminams kyla grėsmė",
+      "courseVersionSwitched": "Perkelta į naują kurso versiją"
     },
     "canvas": {
       "emptyTitle": "Jūsų automatizavimo drobė tuščia",
@@ -8638,7 +8647,8 @@
       "reportUrl": "Ataskaitos nuoroda",
       "atRiskCoursesSummary": "Kursai, kurių terminas artėja",
       "atRiskLearnersCount": "Kursų nebaigusių studentų skaičius",
-      "atRiskCoursesCount": "Kursų, kurių terminas artėja, skaičius"
+      "atRiskCoursesCount": "Kursų, kurių terminas artėja, skaičius",
+      "courseVersion": "Kurso versija"
     },
     "simulation": {
       "title": "Simuliacijos rezultatas",
@@ -10866,6 +10876,123 @@
     "eventTitle": {
       "private": "Privatus įvykis",
       "untitled": "Įvykis be pavadinimo"
+    }
+  },
+  "courseVersion": {
+    "toast": {
+      "draftStarted": "Sukurtas kitos versijos juodraštis. Pakartokite paskutinį pakeitimą.",
+      "draftDiscarded": "Juodraštis atmestas",
+      "versionPublished": "Paskelbta nauja kurso versija",
+      "wordingPublished": "Paskelbti teksto pataisymai",
+      "forcedSwitchQueued": "Besimokantieji perkeliami į naujausią versiją",
+      "switchedToNewest": "Dabar naudojate naujausią šio kurso versiją"
+    },
+    "bar": {
+      "currentVersion": "Versija {{version}}",
+      "draftBadge": "Juodraštis rengiamas",
+      "forceSwitch": "Perkelti besimokančiuosius į naujausią versiją",
+      "discardDraft": "Atmesti juodraštį",
+      "publish": "Paskelbti",
+      "preparingDraft": "Ruošiamas juodraštis…"
+    },
+    "forceSwitchDialog": {
+      "title": "Perkelti besimokančiuosius į naujausią versiją?",
+      "description": "Visi besimokantieji, vis dar dirbantys su senesne versija, bus perkelti į versiją {{version}}. Nepakeistos pamokos išsaugo pažangą. Besimokantieji gaus el. laišką ir negalės grįžti atgal.",
+      "confirm": "Perkelti besimokančiuosius"
+    },
+    "discardDialog": {
+      "title": "Atmesti šį juodraštį?",
+      "description": "Visi juodraščio pakeitimai bus ištrinti. Paskelbtos versijos liks nepakitusios.",
+      "confirm": "Atmesti juodraštį"
+    },
+    "publishDialog": {
+      "title": "Paskelbti pakeitimus",
+      "loadingChanges": "Juodraštis lyginamas su paskelbta versija…",
+      "structuralSummary": "Pasikeitė kurso struktūra, todėl juodraštis taps versija {{version}}. Besimokantieji lieka savo versijoje ir gali pereiti.",
+      "noChangesSummary": "Juodraštis toks pat kaip paskelbta versija. Nėra ką skelbti.",
+      "chaptersChanged": "Skyriai buvo pridėti, pašalinti arba pertvarkyti.",
+      "untitledLesson": "Pamoka be pavadinimo",
+      "publishWording": "Paskelbti kaip pataisymą ({{version}})",
+      "publishNewVersion": "Paskelbti versiją {{version}}",
+      "wordingSummary_one": "Pakeistas tik tekstas ({{count}} pakeitimas). Galite jį paskelbti kaip dabartinės versijos ({{version}}) pataisymą.",
+      "wordingSummary_few": "Pakeistas tik tekstas ({{count}} pakeitimai). Galite juos paskelbti kaip dabartinės versijos ({{version}}) pataisymą.",
+      "wordingSummary_many": "Pakeistas tik tekstas ({{count}} pakeitimų). Galite juos paskelbti kaip dabartinės versijos ({{version}}) pataisymą.",
+      "wordingSummary_other": "Pakeistas tik tekstas ({{count}} pakeitimų). Galite juos paskelbti kaip dabartinės versijos ({{version}}) pataisymą.",
+      "lessonsToRedo_one": "Perėję besimokantieji turės pakartoti {{count}} pamoką.",
+      "lessonsToRedo_few": "Perėję besimokantieji turės pakartoti {{count}} pamokas.",
+      "lessonsToRedo_many": "Perėję besimokantieji turės pakartoti {{count}} pamokų.",
+      "lessonsToRedo_other": "Perėję besimokantieji turės pakartoti {{count}} pamokų.",
+      "lessonStatus": {
+        "added": "Pridėta",
+        "removed": "Pašalinta",
+        "identical": "Nepakeista",
+        "wording": "Tekstas",
+        "structural": "Pakeista"
+      }
+    },
+    "learnerBanner": {
+      "title": "Yra nauja šio kurso versija",
+      "switch": "Naudoti naują versiją",
+      "confirmTitle": "Pereiti prie versijos {{version}}?",
+      "confirm": "Pereiti",
+      "lessonsToRedo_few": "{{count}} pamokos pasikeitė ir jas reikės pakartoti.",
+      "lessonsToRedo_many": "{{count}} pamokų pasikeitė ir jas reikės pakartoti.",
+      "confirmKeepsProgress": "Jūsų pažanga išsaugoma.",
+      "confirmLessonsToRedo_one": "{{count}} pakeistą pamoką reikės pakartoti.",
+      "confirmLessonsToRedo_other": "Pakeistų pamokų, kurias reikės pakartoti: {{count}}.",
+      "confirmStartsOver": "Naują versiją pradėsite nuo pradžių.",
+      "confirmNoWayBack": "Grįžti atgal nebegalėsite."
+    },
+    "history": {
+      "completedBeforeVersioning": "Baigta prieš įvedant versijas",
+      "completedOn": "Baigta {{date}}",
+      "switchedAway": "Perėjo prie naujesnės versijos",
+      "replacedByRepetition": "Pakeista kartojimu",
+      "inProgress": "Vykdoma",
+      "title": "Versijų istorija: {{name}}",
+      "description": "Kiekvienas kurso perėjimas su naudota versija ir joje atliktomis pamokomis.",
+      "empty": "Šis besimokantysis dar nepradėjo kurso.",
+      "version": "Versija {{version}}",
+      "repetition": "Kartojimas",
+      "startedOn": "Pradėta {{date}}",
+      "quizScore": "{{score}} %",
+      "notCompleted": "Nebaigta"
+    },
+    "report": {
+      "versionColumn": "Versija",
+      "completedVersion": "Baigta {{version}}",
+      "filterByVersion": "Filtruoti pagal versiją",
+      "allVersions": "Visos versijos"
+    },
+    "errors": {
+      "alreadyOnNewestVersion": "Jau naudojate naujausią šio kurso versiją.",
+      "courseNotFound": "Kursas nerastas.",
+      "draftNotFound": "Šis kursas neturi juodraščio.",
+      "draftRequired": "Besimokantieji pradėjo šią versiją. Pakeitimai patenka į kitos versijos juodraštį.",
+      "editDraftInstead": "Šis kursas turi juodraštį. Pakeitimus atlikite juodraštyje.",
+      "learnerNotFound": "Besimokantysis nerastas.",
+      "manageAccessRequired": "Neturite teisės valdyti šio kurso versijų.",
+      "noChanges": "Juodraštyje nėra pakeitimų, kuriuos būtų galima paskelbti.",
+      "notEnrolled": "Nesate užsiregistravę į šį kursą.",
+      "notFound": "Kurso versija nerasta.",
+      "notStarted": "Dar nepradėjote šio kurso.",
+      "scormCourseNotVersioned": "SCORM kursai neturi versijų.",
+      "structuralChanges": "Juodraštis keičia kurso struktūrą. Paskelbkite jį kaip naują versiją.",
+      "versionFrozen": "Šios versijos nebegalima redaguoti, nes yra naujesnė.",
+      "versioningDisabled": "Kursų versijos išjungtos.",
+      "draftStartedSelectAgain": "Sukurtas kitos versijos juodraštis. Dar kartą pasirinkite pamoką ir išsiųskite užklausą."
+    },
+    "versionHistory": {
+      "version": "Versija {{version}}",
+      "current": "Dabartinė"
+    },
+    "versionViewer": {
+      "readOnly": "Tik skaitymui",
+      "backToEditing": "Grįžti prie redagavimo"
+    },
+    "versionSelect": {
+      "editing": "Redaguojama versija",
+      "editingDraft": "Kitos versijos juodraštis"
     }
   }
 }

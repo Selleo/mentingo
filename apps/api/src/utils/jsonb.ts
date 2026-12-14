@@ -1,3 +1,5 @@
+import { sql } from "drizzle-orm";
+
 import { settingsToJSONBuildObject } from "src/utils/settings-to-json-build-object";
 
 export const tryParseJsonString = (value: string): unknown | undefined => {
@@ -43,6 +45,12 @@ export const getLocalizedText = (
 
 export const toJsonbBuildObject = (value: unknown) =>
   settingsToJSONBuildObject(normalizeJsonb<Record<string, unknown>>(value, {}));
+
+/**
+ * Writes any JSON value (object, array or text) to a jsonb column. Passing a plain object or
+ * array to drizzle stores it as a JSON string instead, which SQL operators like `->>` cannot read.
+ */
+export const toJsonbValue = (value: unknown) => sql`${JSON.stringify(value)}::text::jsonb`;
 
 export const toNullableJsonbBuildObject = (value: unknown) => {
   if (value === null || value === undefined) return null;

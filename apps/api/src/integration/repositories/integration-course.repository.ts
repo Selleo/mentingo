@@ -3,6 +3,10 @@ import { and, asc, countDistinct, eq, sql } from "drizzle-orm";
 
 import { DatabasePg } from "src/common";
 import { addPagination } from "src/common/pagination";
+import {
+  COURSE_VERSION_VIEWERS,
+  chaptersOfCourseVersion,
+} from "src/course-versions/course-version.sql";
 import { localizedLearningOutcomesSql } from "src/courses/utils/course-learning-outcomes-sql";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB } from "src/storage/db/db.providers";
@@ -49,7 +53,7 @@ export class IntegrationCourseRepository {
       })
       .from(courses)
       .leftJoin(categories, eq(categories.id, courses.categoryId))
-      .leftJoin(chapters, eq(chapters.courseId, courses.id))
+      .leftJoin(chapters, chaptersOfCourseVersion(courses.id, COURSE_VERSION_VIEWERS.PUBLISHED))
       .where(this.buildCourseConditions(query))
       .groupBy(courses.id, categories.id)
       .orderBy(asc(localizedTitle), asc(courses.id))
@@ -92,7 +96,7 @@ export class IntegrationCourseRepository {
       .from(chapters)
       .innerJoin(courses, eq(courses.id, chapters.courseId))
       .leftJoin(lessons, eq(lessons.chapterId, chapters.id))
-      .where(eq(chapters.courseId, courseId))
+      .where(chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.PUBLISHED))
       .orderBy(
         asc(chapters.displayOrder),
         asc(chapters.id),

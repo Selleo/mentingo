@@ -22,6 +22,7 @@ export const DEFAULT_GLOBAL_SETTINGS = {
   unregisteredUserCoursesAccessibility: false,
   modernCourseListEnabled: true,
   publicCoursePreviewEnabled: false,
+  courseVersioningEnabled: false,
   featuredCourseId: null,
   courseDiscussionsEnabled: false,
   forumEnabled: false,

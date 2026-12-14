@@ -1,9 +1,14 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { COURSE_FEATURE, ENTITY_TYPES } from "@repo/shared";
-import { eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { isEqual } from "lodash";
 
 import { DatabasePg, type UUIDType } from "src/common";
+import { CourseVersionService } from "src/course-versions/course-version.service";
+import {
+  COURSE_VERSION_VIEWERS,
+  chaptersOfCourseVersion,
+} from "src/course-versions/course-version.sql";
 import { CourseFeaturePolicyService } from "src/courses/authoring/course-feature-policy.service";
 import { MasterCourseService } from "src/courses/master-course/master-course.service";
 import { CreateChapterEvent, DeleteChapterEvent, UpdateChapterEvent } from "src/events";
@@ -26,6 +31,7 @@ export class AdminChapterService {
   constructor(
     @Inject("DB") private readonly db: DatabasePg,
     private readonly adminChapterRepository: AdminChapterRepository,
+    private readonly courseVersionService: CourseVersionService,
     private readonly adminLessonService: AdminLessonService,
     private readonly masterCourseService: MasterCourseService,
     private readonly courseFeaturePolicyService: CourseFeaturePolicyService,
@@ -39,27 +45,174 @@ export class AdminChapterService {
     language?: SupportedLanguages,
   ) {
     await this.masterCourseService.assertCourseContentEditable(body.courseId);
-    await this.courseFeaturePolicyService.assertCourseFeatureEnabled(
-      body.courseId,
-      COURSE_FEATURE.CURRICULUM_EDITING,
-    );
-
-    const chapter = await this.db.transaction(async (trx) => {
-      await this.adminLessonService.validateAccess(ENTITY_TYPES.COURSE, currentUser, body.courseId);
-
-      const [maxDisplayOrder] = await trx
-        .select({ displayOrder: sql<number>`COALESCE(MAX(${chapters.displayOrder}), 0)` })
-        .from(chapters)
-        .where(eq(chapters.courseId, body.courseId));
-
-      const localization = await this.localizationService.getBaseLanguage(
-        ENTITY_TYPE.COURSE,
+    return this.courseVersionService.runContentWrite({ courseId: body.courseId }, async () => {
+      await this.courseFeaturePolicyService.assertCourseFeatureEnabled(
         body.courseId,
+        COURSE_FEATURE.CURRICULUM_EDITING,
+      );
+
+      const chapter = await this.db.transaction(async (trx) => {
+        await this.adminLessonService.validateAccess(
+          ENTITY_TYPES.COURSE,
+          currentUser,
+          body.courseId,
+        );
+
+        const [maxDisplayOrder] = await trx
+          .select({ displayOrder: sql<number>`COALESCE(MAX(${chapters.displayOrder}), 0)` })
+          .from(chapters)
+          .where(chaptersOfCourseVersion(body.courseId, COURSE_VERSION_VIEWERS.AUTHORING));
+
+        const localization = await this.localizationService.getAuthoringBaseLanguage(
+          body.courseId,
+          language,
+        );
+        if (language && !localization.availableLocales.includes(language))
+          throw new BadRequestException("adminCourseView.toast.languageNotSupported");
+        const resolvedLanguage = localization.language;
+
+        if (body.title && body.title.length > MAX_LESSON_TITLE_LENGTH) {
+          throw new BadRequestException({
+            message: `adminCourseView.toast.maxTitleLengthExceeded`,
+            count: MAX_LESSON_TITLE_LENGTH,
+          });
+        }
+
+        const courseVersionId = await this.courseVersionService.getAuthoringVersionId(
+          body.courseId,
+          trx,
+        );
+
+        const chapter = await this.adminChapterRepository.createChapterForCourse(
+          {
+            courseId: body.courseId,
+            courseVersionId,
+            authorId: currentUser.userId,
+            title: body.title,
+            displayOrder: maxDisplayOrder.displayOrder + 1,
+            language: resolvedLanguage,
+            isFreemium: body.isFreemium,
+          },
+          trx,
+        );
+
+        if (!chapter) throw new NotFoundException("adminCourseView.errors.notFound.chapter");
+
+        await this.adminChapterRepository.updateChapterDisplayOrder(body.courseId, trx);
+
+        await this.adminChapterRepository.updateChapterCountForCourse(chapter.courseId, trx);
+
+        return chapter;
+      });
+
+      if (!chapter) throw new BadRequestException("adminCourseView.errors.create.chapterFailed");
+
+      const createdChapterSnapshot = await this.buildChapterActivitySnapshot(chapter.id, language);
+
+      await this.outboxPublisher.publish(
+        new CreateChapterEvent({
+          chapterId: chapter.id,
+          actor: currentUser,
+          createdChapter: createdChapterSnapshot,
+        }),
+      );
+
+      return chapter;
+    });
+  }
+
+  async updateFreemiumStatus(
+    chapterId: UUIDType,
+    isFreemium: boolean,
+    currentUser: CurrentUserType,
+  ) {
+    return this.masterCourseService.runChapterContentWrite(chapterId, async () => {
+      await this.courseFeaturePolicyService.assertCourseFeatureEnabledByChapterId(
+        chapterId,
+        COURSE_FEATURE.CURRICULUM_EDITING,
+      );
+
+      await this.adminLessonService.validateAccess(ENTITY_TYPES.CHAPTER, currentUser, chapterId);
+
+      if (isFreemium) {
+        await this.assertFreemiumStatusCanBeEnabled(chapterId);
+      }
+
+      return await this.adminChapterRepository.updateFreemiumStatus(chapterId, isFreemium);
+    });
+  }
+
+  async updateChapterDisplayOrder(chapterObject: {
+    chapterId: UUIDType;
+    displayOrder: number;
+    currentUser: CurrentUserType;
+  }): Promise<void> {
+    return this.masterCourseService.runChapterContentWrite(chapterObject.chapterId, async () => {
+      await this.courseFeaturePolicyService.assertCourseFeatureEnabledByChapterId(
+        chapterObject.chapterId,
+        COURSE_FEATURE.CURRICULUM_EDITING,
+      );
+
+      await this.adminLessonService.validateAccess(
+        "chapter",
+        chapterObject.currentUser,
+        chapterObject.chapterId,
+      );
+
+      const { language } = await this.localizationService.getBaseLanguage(
+        ENTITY_TYPE.CHAPTER,
+        chapterObject.chapterId,
+      );
+
+      const [chapterToUpdate] = await this.adminChapterRepository.getChapterById(
+        chapterObject.chapterId,
         language,
       );
-      if (language && !localization.availableLocales.includes(language))
-        throw new BadRequestException("adminCourseView.toast.languageNotSupported");
-      const resolvedLanguage = localization.language;
+
+      if (!chapterToUpdate || chapterToUpdate.displayOrder === null) {
+        throw new NotFoundException("adminCourseView.errors.notFound.chapter");
+      }
+
+      const newDisplayOrder = chapterObject.displayOrder;
+
+      const previousSnapshot = await this.buildChapterActivitySnapshot(
+        chapterObject.chapterId,
+        language,
+      );
+
+      await this.adminChapterRepository.changeChapterDisplayOrder(
+        chapterToUpdate.courseId,
+        chapterToUpdate.id,
+        newDisplayOrder,
+        language,
+      );
+
+      const updatedSnapshot = await this.buildChapterActivitySnapshot(
+        chapterObject.chapterId,
+        language,
+      );
+
+      if (this.areChapterSnapshotsEqual(previousSnapshot, updatedSnapshot)) return;
+
+      await this.outboxPublisher.publish(
+        new UpdateChapterEvent({
+          chapterId: chapterToUpdate.id,
+          actor: chapterObject.currentUser,
+          previousChapterData: previousSnapshot,
+          updatedChapterData: updatedSnapshot,
+        }),
+      );
+    });
+  }
+
+  async updateChapter(id: UUIDType, body: UpdateChapterBody, currentUser: CurrentUserType) {
+    return this.masterCourseService.runChapterContentWrite(id, async () => {
+      await this.courseFeaturePolicyService.assertCourseFeatureEnabledByChapterId(
+        id,
+        COURSE_FEATURE.CURRICULUM_EDITING,
+      );
+
+      await this.adminLessonService.validateAccess(ENTITY_TYPES.CHAPTER, currentUser, id);
 
       if (body.title && body.title.length > MAX_LESSON_TITLE_LENGTH) {
         throw new BadRequestException({
@@ -68,194 +221,62 @@ export class AdminChapterService {
         });
       }
 
-      const chapter = await this.adminChapterRepository.createChapterForCourse(
-        {
-          courseId: body.courseId,
-          authorId: currentUser.userId,
-          title: body.title,
-          displayOrder: maxDisplayOrder.displayOrder + 1,
-          language: resolvedLanguage,
-          isFreemium: body.isFreemium,
-        },
-        trx,
-      );
+      const { availableLocales, language: resolvedLanguage } =
+        await this.localizationService.getBaseLanguage(ENTITY_TYPE.CHAPTER, id, body.language);
+
+      const previousSnapshot = await this.buildChapterActivitySnapshot(id, resolvedLanguage);
+
+      if (!availableLocales.includes(body.language)) {
+        throw new BadRequestException("adminCourseView.toast.languageNotSupported");
+      }
+
+      const [chapter] = await this.adminChapterRepository.updateChapter(id, body);
 
       if (!chapter) throw new NotFoundException("adminCourseView.errors.notFound.chapter");
 
-      await this.adminChapterRepository.updateChapterDisplayOrder(body.courseId, trx);
+      const updatedSnapshot = await this.buildChapterActivitySnapshot(id, resolvedLanguage);
 
-      await this.adminChapterRepository.updateChapterCountForCourse(chapter.courseId, trx);
+      if (this.areChapterSnapshotsEqual(previousSnapshot, updatedSnapshot)) return;
 
-      return chapter;
+      await this.outboxPublisher.publish(
+        new UpdateChapterEvent({
+          chapterId: chapter.id,
+          actor: currentUser,
+          previousChapterData: previousSnapshot,
+          updatedChapterData: updatedSnapshot,
+        }),
+      );
     });
-
-    if (!chapter) throw new BadRequestException("adminCourseView.errors.create.chapterFailed");
-
-    const createdChapterSnapshot = await this.buildChapterActivitySnapshot(chapter.id, language);
-
-    await this.outboxPublisher.publish(
-      new CreateChapterEvent({
-        chapterId: chapter.id,
-        actor: currentUser,
-        createdChapter: createdChapterSnapshot,
-      }),
-    );
-
-    return chapter;
-  }
-
-  async updateFreemiumStatus(
-    chapterId: UUIDType,
-    isFreemium: boolean,
-    currentUser: CurrentUserType,
-  ) {
-    await this.masterCourseService.assertCourseContentEditableByChapterId(chapterId);
-    await this.courseFeaturePolicyService.assertCourseFeatureEnabledByChapterId(
-      chapterId,
-      COURSE_FEATURE.CURRICULUM_EDITING,
-    );
-
-    await this.adminLessonService.validateAccess(ENTITY_TYPES.CHAPTER, currentUser, chapterId);
-
-    if (isFreemium) {
-      await this.assertFreemiumStatusCanBeEnabled(chapterId);
-    }
-
-    return await this.adminChapterRepository.updateFreemiumStatus(chapterId, isFreemium);
-  }
-
-  async updateChapterDisplayOrder(chapterObject: {
-    chapterId: UUIDType;
-    displayOrder: number;
-    currentUser: CurrentUserType;
-  }): Promise<void> {
-    await this.masterCourseService.assertCourseContentEditableByChapterId(chapterObject.chapterId);
-    await this.courseFeaturePolicyService.assertCourseFeatureEnabledByChapterId(
-      chapterObject.chapterId,
-      COURSE_FEATURE.CURRICULUM_EDITING,
-    );
-
-    await this.adminLessonService.validateAccess(
-      "chapter",
-      chapterObject.currentUser,
-      chapterObject.chapterId,
-    );
-
-    const { language } = await this.localizationService.getBaseLanguage(
-      ENTITY_TYPE.CHAPTER,
-      chapterObject.chapterId,
-    );
-
-    const [chapterToUpdate] = await this.adminChapterRepository.getChapterById(
-      chapterObject.chapterId,
-      language,
-    );
-
-    if (!chapterToUpdate || chapterToUpdate.displayOrder === null) {
-      throw new NotFoundException("adminCourseView.errors.notFound.chapter");
-    }
-
-    const newDisplayOrder = chapterObject.displayOrder;
-
-    const previousSnapshot = await this.buildChapterActivitySnapshot(
-      chapterObject.chapterId,
-      language,
-    );
-
-    await this.adminChapterRepository.changeChapterDisplayOrder(
-      chapterToUpdate.courseId,
-      chapterToUpdate.id,
-      newDisplayOrder,
-      language,
-    );
-
-    const updatedSnapshot = await this.buildChapterActivitySnapshot(
-      chapterObject.chapterId,
-      language,
-    );
-
-    if (this.areChapterSnapshotsEqual(previousSnapshot, updatedSnapshot)) return;
-
-    await this.outboxPublisher.publish(
-      new UpdateChapterEvent({
-        chapterId: chapterToUpdate.id,
-        actor: chapterObject.currentUser,
-        previousChapterData: previousSnapshot,
-        updatedChapterData: updatedSnapshot,
-      }),
-    );
-  }
-
-  async updateChapter(id: UUIDType, body: UpdateChapterBody, currentUser: CurrentUserType) {
-    await this.masterCourseService.assertCourseContentEditableByChapterId(id);
-    await this.courseFeaturePolicyService.assertCourseFeatureEnabledByChapterId(
-      id,
-      COURSE_FEATURE.CURRICULUM_EDITING,
-    );
-
-    await this.adminLessonService.validateAccess(ENTITY_TYPES.CHAPTER, currentUser, id);
-
-    if (body.title && body.title.length > MAX_LESSON_TITLE_LENGTH) {
-      throw new BadRequestException({
-        message: `adminCourseView.toast.maxTitleLengthExceeded`,
-        count: MAX_LESSON_TITLE_LENGTH,
-      });
-    }
-
-    const { availableLocales, language: resolvedLanguage } =
-      await this.localizationService.getBaseLanguage(ENTITY_TYPE.CHAPTER, id, body.language);
-
-    const previousSnapshot = await this.buildChapterActivitySnapshot(id, resolvedLanguage);
-
-    if (!availableLocales.includes(body.language)) {
-      throw new BadRequestException("adminCourseView.toast.languageNotSupported");
-    }
-
-    const [chapter] = await this.adminChapterRepository.updateChapter(id, body);
-
-    if (!chapter) throw new NotFoundException("adminCourseView.errors.notFound.chapter");
-
-    const updatedSnapshot = await this.buildChapterActivitySnapshot(id, resolvedLanguage);
-
-    if (this.areChapterSnapshotsEqual(previousSnapshot, updatedSnapshot)) return;
-
-    await this.outboxPublisher.publish(
-      new UpdateChapterEvent({
-        chapterId: chapter.id,
-        actor: currentUser,
-        previousChapterData: previousSnapshot,
-        updatedChapterData: updatedSnapshot,
-      }),
-    );
   }
 
   async removeChapter(chapterId: UUIDType, currentUser: CurrentUserType) {
-    await this.masterCourseService.assertCourseContentEditableByChapterId(chapterId);
-    await this.courseFeaturePolicyService.assertCourseFeatureEnabledByChapterId(
-      chapterId,
-      COURSE_FEATURE.CURRICULUM_EDITING,
-    );
-
-    await this.adminLessonService.validateAccess(ENTITY_TYPES.CHAPTER, currentUser, chapterId);
-
-    const [chapter] = await this.adminChapterRepository.getChapterById(chapterId);
-
-    if (!chapter) throw new NotFoundException("adminCourseView.errors.notFound.chapter");
-
-    await this.db.transaction(async (trx) => {
-      await this.adminChapterRepository.removeChapter(chapterId, trx);
-      await this.adminChapterRepository.updateChapterDisplayOrder(chapter.courseId, trx);
-      await this.adminChapterRepository.updateChapterCountForCourse(chapter.courseId, trx);
-
-      await this.outboxPublisher.publish(
-        new DeleteChapterEvent({
-          chapterId: chapter.id,
-          courseId: chapter.courseId,
-          actor: currentUser,
-          chapterName: chapter.title,
-        }),
-        trx,
+    return this.masterCourseService.runChapterContentWrite(chapterId, async () => {
+      await this.courseFeaturePolicyService.assertCourseFeatureEnabledByChapterId(
+        chapterId,
+        COURSE_FEATURE.CURRICULUM_EDITING,
       );
+
+      await this.adminLessonService.validateAccess(ENTITY_TYPES.CHAPTER, currentUser, chapterId);
+
+      const [chapter] = await this.adminChapterRepository.getChapterById(chapterId);
+
+      if (!chapter) throw new NotFoundException("adminCourseView.errors.notFound.chapter");
+
+      await this.db.transaction(async (trx) => {
+        await this.adminChapterRepository.removeChapter(chapterId, trx);
+        await this.adminChapterRepository.updateChapterDisplayOrder(chapter.courseId, trx);
+        await this.adminChapterRepository.updateChapterCountForCourse(chapter.courseId, trx);
+
+        await this.outboxPublisher.publish(
+          new DeleteChapterEvent({
+            chapterId: chapter.id,
+            courseId: chapter.courseId,
+            actor: currentUser,
+            chapterName: chapter.title,
+          }),
+          trx,
+        );
+      });
     });
   }
 

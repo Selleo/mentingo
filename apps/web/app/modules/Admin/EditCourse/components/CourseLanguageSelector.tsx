@@ -47,6 +47,8 @@ type LanguageSelectorProps = {
   setOpenGenerateTranslationModal: (open: boolean) => void;
   isAIConfigured: boolean;
   canAddLanguage?: boolean;
+  /** Whether languages can be deleted and missing translations generated. */
+  canChangeLanguageContent?: boolean;
   hasMissingTranslations?: boolean;
   className?: string;
   compactOnMobile?: boolean;
@@ -67,6 +69,7 @@ export const CourseLanguageSelector = ({
   setOpenGenerateTranslationModal,
   isAIConfigured,
   canAddLanguage = true,
+  canChangeLanguageContent = true,
   hasMissingTranslations = false,
   className,
   compactOnMobile,
@@ -147,7 +150,7 @@ export const CourseLanguageSelector = ({
     <div className={cn("flex items-center gap-2", className)}>
       {infoIconPosition === "start" && infoTooltip}
 
-      {hasMissingTranslations && isAIConfigured && (
+      {canChangeLanguageContent && hasMissingTranslations && isAIConfigured && (
         <Button
           type="button"
           size="icon"
@@ -240,7 +243,7 @@ export const CourseLanguageSelector = ({
 
       {infoIconPosition === "end" && infoTooltip}
 
-      {course?.baseLanguage !== courseLanguage && (
+      {canChangeLanguageContent && course?.baseLanguage !== courseLanguage && (
         <Button
           data-testid={EDIT_COURSE_PAGE_HANDLES.DELETE_LANGUAGE_BUTTON}
           size="icon"

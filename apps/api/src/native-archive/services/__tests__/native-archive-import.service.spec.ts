@@ -108,6 +108,7 @@ describe("NativeArchiveImportService", () => {
       tenantRunner as never,
       courseTransferGraphRepository as never,
       courseTransferService as never,
+      { createInitialVersion: jest.fn().mockResolvedValue({ id: "course-version-id" }) } as never,
       assetsService as never,
       validationService as never,
       liveTrainingService as never,
@@ -180,6 +181,7 @@ describe("NativeArchiveImportService", () => {
       unusedDependency,
       unusedDependency,
       unusedDependency,
+      unusedDependency,
       assetsService as never,
       validationService as never,
       unusedDependency,
@@ -243,6 +245,7 @@ describe("NativeArchiveImportService", () => {
       unusedDependency,
       unusedDependency,
       unusedDependency,
+      unusedDependency,
     );
 
     await expect(service.importArchive("archive.zip", ACTOR)).rejects.toBeInstanceOf(
@@ -285,6 +288,7 @@ describe("NativeArchiveImportService", () => {
       unusedDependency,
       courseRepository as never,
       unusedDependency,
+      unusedDependency,
       assetsService as never,
       new NativeArchiveValidationService(),
       unusedDependency,
@@ -321,6 +325,7 @@ describe("NativeArchiveImportService category identity", () => {
       {} as never,
       {} as never,
       courseTransferGraphRepository as never,
+      {} as never,
       {} as never,
       {} as never,
       {} as never,

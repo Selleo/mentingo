@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Inject,
   Injectable,
@@ -14,10 +15,12 @@ import {
   type ResourceVisibility,
   type SupportedLanguages,
 } from "@repo/shared";
+import { match } from "ts-pattern";
 
 import { DatabasePg } from "src/common";
 import { parsePagination } from "src/common/pagination";
 import { hasPermission } from "src/common/permissions/permission.utils";
+import { CourseVersionService } from "src/course-versions/course-version.service";
 import { RESOURCE_CATEGORIES, RESOURCE_RELATIONSHIP_TYPES } from "src/file/file.constants";
 import { FileService } from "src/file/file.service";
 import { getVideoProviderFromReference } from "src/file/utils/videoProvider";
@@ -50,6 +53,7 @@ export class ResourceLibraryService {
     private readonly fileService: FileService,
     private readonly resourceLibraryRepository: ResourceLibraryRepository,
     @Inject(DB) private readonly db: DatabasePg,
+    private readonly courseVersionService: CourseVersionService,
   ) {}
 
   async getAssets(params: {
@@ -130,15 +134,16 @@ export class ResourceLibraryService {
   async linkAsset(resourceId: UUIDType, body: LinkAssetBody, currentUser: CurrentUserType) {
     await this.assertAssetAccess(resourceId, currentUser);
     await this.assertEntityAccess(body.entityType, body.entityId, currentUser);
-
     const relationshipType = body.relationshipType ?? RESOURCE_RELATIONSHIP_TYPES.ATTACHMENT;
 
-    await this.resourceLibraryRepository.createAssetRelation({
-      resourceId,
-      entityId: body.entityId,
-      entityType: body.entityType,
-      relationshipType,
-    });
+    await this.runEntityContentWrite(body.entityType, body.entityId, () =>
+      this.resourceLibraryRepository.createAssetRelation({
+        resourceId,
+        entityId: body.entityId,
+        entityType: body.entityType,
+        relationshipType,
+      }),
+    );
 
     return {
       resourceId,
@@ -149,15 +154,16 @@ export class ResourceLibraryService {
   async unlinkAsset(resourceId: UUIDType, body: UnlinkAssetBody, currentUser: CurrentUserType) {
     await this.assertAssetAccess(resourceId, currentUser);
     await this.assertEntityAccess(body.entityType, body.entityId, currentUser);
-
     const relationshipType = body.relationshipType ?? RESOURCE_RELATIONSHIP_TYPES.ATTACHMENT;
 
-    const deletedUsages = await this.resourceLibraryRepository.deleteAssetRelation({
-      resourceId,
-      entityId: body.entityId,
-      entityType: body.entityType,
-      relationshipType,
-    });
+    const deletedUsages = await this.runEntityContentWrite(body.entityType, body.entityId, () =>
+      this.resourceLibraryRepository.deleteAssetRelation({
+        resourceId,
+        entityId: body.entityId,
+        entityType: body.entityType,
+        relationshipType,
+      }),
+    );
 
     return {
       resourceId,
@@ -219,6 +225,8 @@ export class ResourceLibraryService {
         throw new ForbiddenException("common.toast.noAccess");
       }
     }
+
+    await this.assertAssetNotUsedByLockedLessons(resourceId);
 
     const deletedUsages = await this.db.transaction(async (trx) => {
       const relationCount = await this.resourceLibraryRepository.countAssetRelations(
@@ -370,6 +378,35 @@ export class ResourceLibraryService {
 
   private canManageAllAssets(currentUser: CurrentUserType) {
     return hasPermission(currentUser.permissions, PERMISSIONS.RESOURCE_LIBRARY_MANAGE);
+  }
+
+  /** Lesson content of a course version learners have started changes only through a draft. */
+  private async runEntityContentWrite<T>(
+    entityType: RichTextAssetEntityType,
+    entityId: UUIDType,
+    write: () => Promise<T>,
+  ): Promise<T> {
+    return match(entityType)
+      .with(ENTITY_TYPES.LESSON, () =>
+        this.courseVersionService.runContentWrite({ lessonId: entityId }, write),
+      )
+      .with(ENTITY_TYPES.ARTICLES, ENTITY_TYPES.NEWS, () => write())
+      .exhaustive();
+  }
+
+  /**
+   * Deleting an asset removes it from every lesson that uses it, and archiving it breaks it for
+   * anyone still reading those lessons, so it is refused while a version that can no longer be
+   * changed uses it.
+   */
+  private async assertAssetNotUsedByLockedLessons(resourceId: UUIDType) {
+    const lessonIds = await this.resourceLibraryRepository.getLessonIdsUsingAsset(resourceId);
+
+    for (const lessonId of lessonIds) {
+      if (!(await this.courseVersionService.canWriteLessonContent(lessonId))) {
+        throw new ConflictException("resourceLibrary.error.assetUsedByPublishedCourseVersion");
+      }
+    }
   }
 
   private async assertEntityAccess(

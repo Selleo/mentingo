@@ -21,6 +21,7 @@ export type CourseStatisticsListFilters = CourseStatisticsExpressionsParams & {
   currentUser: CurrentUserType;
   searchQuery: string;
   learnerScope: CourseStatisticsLearnerScope;
+  courseVersionId?: UUIDType;
 };
 
 export type CourseStudentQuizResultsFilters = CourseStatisticsListFilters & {

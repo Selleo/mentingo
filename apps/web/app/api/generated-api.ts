@@ -477,6 +477,7 @@ export interface GetPublicGlobalSettingsResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
+    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -807,6 +808,7 @@ export interface UpdateUnregisteredUserCoursesAccessibilityResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
+    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -855,6 +857,7 @@ export interface UpdateModernCourseListEnabledResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
+    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -903,6 +906,56 @@ export interface UpdatePublicCoursePreviewEnabledResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
+    courseVersioningEnabled: boolean;
+    featuredCourseId: string | null;
+    courseDiscussionsEnabled: boolean;
+    forumEnabled: boolean;
+    gamificationEnabled: boolean;
+    leaderboardsEnabled: boolean;
+    leaderboardVisibility: "closed" | "public";
+    calendarEnabled: boolean;
+    liveTrainingEnabled: boolean;
+    /** @min 1 */
+    liveTrainingMaxParallelSessions: number;
+    trainerRoleUserCount?: number;
+    certificateBackgroundImage: string | null;
+    companyInformation?: {
+      companyName?: string;
+      /** @maxLength 10 */
+      companyShortName?: string;
+      registeredAddress?: string;
+      taxNumber?: string;
+      emailAddress?: string;
+      courtRegisterNumber?: string;
+    };
+    platformLogoS3Key: string | null;
+    loginBackgroundImageS3Key: string | null;
+    platformSimpleLogoS3Key: string | null;
+    MFAEnforcedRoles: string[];
+    defaultCourseCurrency: "pln" | "eur" | "gbp" | "usd";
+    inviteOnlyRegistration: boolean;
+    primaryColor: string | null;
+    contrastColor: string | null;
+    backgroundColor: string | null;
+    accentColor: string | null;
+    unregisteredUserQAAccessibility: boolean;
+    QAEnabled: boolean;
+    unregisteredUserNewsAccessibility: boolean;
+    newsEnabled: boolean;
+    unregisteredUserArticlesAccessibility: boolean;
+    articlesEnabled: boolean;
+    learningPathsEnabled: boolean;
+    ageLimit: 13 | 16 | null;
+    loginPageFiles: string[];
+  };
+}
+
+export interface UpdateCourseVersioningEnabledResponse {
+  data: {
+    unregisteredUserCoursesAccessibility: boolean;
+    modernCourseListEnabled: boolean;
+    publicCoursePreviewEnabled: boolean;
+    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -955,6 +1008,7 @@ export interface UpdateFeaturedCourseResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
+    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -1003,6 +1057,7 @@ export interface UpdateCourseDiscussionsEnabledResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
+    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -1051,6 +1106,7 @@ export interface UpdateForumEnabledResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
+    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -1104,6 +1160,7 @@ export interface UpdateLeaderboardSettingsResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
+    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -1152,6 +1209,7 @@ export interface UpdateCalendarEnabledResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
+    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -1200,6 +1258,7 @@ export interface UpdateLiveTrainingEnabledResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
+    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -1253,6 +1312,7 @@ export interface UpdateLiveTrainingMaxParallelSessionsResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
+    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -1301,6 +1361,7 @@ export interface UpdateLearningPathsEnabledResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
+    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -1349,6 +1410,7 @@ export interface UpdateGamificationEnabledResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
+    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -1434,6 +1496,7 @@ export interface UpdateColorSchemaResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
+    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -3340,6 +3403,47 @@ export interface ExportCourseAsScormResponse {
   };
 }
 
+export interface GetCourseStatisticsVersionsResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    major: number;
+    minor: number;
+    publishedAt: string;
+  }[];
+}
+
+export interface GetLearnerCourseVersionHistoryResponse {
+  data: {
+    /** @format uuid */
+    courseId: string;
+    /** @format uuid */
+    studentId: string;
+    runs: {
+      /** @format uuid */
+      runId: string;
+      kind: "current" | "repetition" | "closed";
+      closeReason: "switched_version" | "replaced_by_repetition" | null;
+      /** @format uuid */
+      courseVersionId: string;
+      versionNumber: string;
+      startedAt: string;
+      completedAt: string | null;
+      completedBeforeVersioning: boolean;
+      closedAt: string | null;
+      lessons: {
+        /** @format uuid */
+        lessonId: string;
+        title: string | null;
+        type: string;
+        completedAt: string | null;
+        quizScore: number | null;
+        isQuizPassed: boolean | null;
+      }[];
+    }[];
+  };
+}
+
 export interface GetCourseStatisticsResponse {
   data: {
     enrolledCount: number;
@@ -3418,6 +3522,8 @@ export interface GetCourseStudentsProgressResponse {
     completedLessonsCount: number;
     lastActivity: string | null;
     lastCompletedLessonName: string | null;
+    learnerVersionNumber?: string | null;
+    completedVersionNumber?: string | null;
   }[];
   pagination: {
     totalItems: number;
@@ -8003,6 +8109,7 @@ export interface GetCourseCertificateRowsResponse {
       status: "not_earned" | "active" | "expired" | "revoked";
       issuedAt: string | null;
       expiresAt: string | null;
+      courseVersionNumber: string | null;
       courseTitle: string;
       certificateSignatureUrl: string | null;
       certificateFontColor: string | null;
@@ -8026,6 +8133,7 @@ export interface GetAllCertificatesResponse {
     /** @format uuid */
     courseId: string;
     courseTitle?: string | null;
+    courseVersionNumber?: string | null;
     completionDate?: string | null;
     fullName?: string | null;
     certificateSignatureUrl?: string | null;
@@ -8066,6 +8174,7 @@ export interface GetDashboardCertificatesResponse {
     /** @format uuid */
     courseId: string;
     courseTitle?: string | null;
+    courseVersionNumber?: string | null;
     completionDate?: string | null;
     fullName?: string | null;
     certificateSignatureUrl?: string | null;
@@ -8088,12 +8197,15 @@ export type GetCertificateResponse = {
   /** @format uuid */
   userId: string;
   /** @format uuid */
-  learningPathId: string;
+  courseId: string;
   courseTitle?: string | null;
+  courseVersionNumber?: string | null;
   completionDate?: string | null;
   fullName?: string | null;
   certificateSignatureUrl?: string | null;
   certificateFontColor?: string | null;
+  issuedAt: string;
+  expiresAt?: string | null;
   createdAt: string;
 } | null;
 
@@ -10240,6 +10352,7 @@ export interface ListEmailTemplateEventsResponse {
       | "user_finished_chapter"
       | "user_finished_course"
       | "certificate_expiration_warning"
+      | "course_version_switched"
       | "certificate_expired"
       | "admin_new_user"
       | "admin_finished_course"
@@ -11295,6 +11408,7 @@ export interface DuplicateEmailTemplateResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -11337,6 +11451,7 @@ export interface DuplicateEmailTemplateResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -12350,6 +12465,7 @@ export interface ListEmailTemplatesResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -12392,6 +12508,7 @@ export interface ListEmailTemplatesResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -13411,6 +13528,7 @@ export interface GetBuiltInEmailTemplateResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -13453,6 +13571,7 @@ export interface GetBuiltInEmailTemplateResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -14466,6 +14585,7 @@ export interface CreateDraftFromBuiltInEmailTemplateResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -14508,6 +14628,7 @@ export interface CreateDraftFromBuiltInEmailTemplateResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -15521,6 +15642,7 @@ export interface GetEmailTemplateResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -15563,6 +15685,7 @@ export interface GetEmailTemplateResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -16561,6 +16684,7 @@ export interface CreateEmailTemplateBody {
     | "user_finished_chapter"
     | "user_finished_course"
     | "certificate_expiration_warning"
+    | "course_version_switched"
     | "certificate_expired"
     | "admin_new_user"
     | "admin_finished_course"
@@ -17567,6 +17691,7 @@ export interface CreateEmailTemplateResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -17609,6 +17734,7 @@ export interface CreateEmailTemplateResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -18608,6 +18734,7 @@ export interface UpdateEmailTemplateBody {
         | "user_finished_chapter"
         | "user_finished_course"
         | "certificate_expiration_warning"
+        | "course_version_switched"
         | "certificate_expired"
         | "admin_new_user"
         | "admin_finished_course"
@@ -19613,6 +19740,7 @@ export interface UpdateEmailTemplateResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -19655,6 +19783,7 @@ export interface UpdateEmailTemplateResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -20673,6 +20802,7 @@ export interface UpdateEmailTemplateBaseLanguageResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -20715,6 +20845,7 @@ export interface UpdateEmailTemplateBaseLanguageResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -21735,6 +21866,7 @@ export interface PublishEmailTemplateResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -21777,6 +21909,7 @@ export interface PublishEmailTemplateResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -22790,6 +22923,7 @@ export interface ArchiveEmailTemplateResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -22832,6 +22966,7 @@ export interface ArchiveEmailTemplateResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -23849,6 +23984,7 @@ export interface RemoveEmailTemplateLanguageResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -23891,6 +24027,7 @@ export interface RemoveEmailTemplateLanguageResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -24904,6 +25041,7 @@ export interface RestoreEmailTemplateResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -24946,6 +25084,7 @@ export interface RestoreEmailTemplateResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -26897,6 +27036,7 @@ export interface PreviewEmailTemplateResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -26985,6 +27125,7 @@ export interface ListAutomationsResponse {
                     | "user_finished_chapter"
                     | "user_finished_course"
                     | "certificate_expiration_warning"
+                    | "course_version_switched"
                     | "certificate_expired"
                     | "admin_new_user"
                     | "admin_finished_course"
@@ -27042,6 +27183,7 @@ export interface ListAutomationsResponse {
                           | "user_first_login"
                           | "user_finished_chapter"
                           | "certificate_expiration_warning"
+                          | "course_version_switched"
                           | "admin_new_user"
                           | "admin_finished_course"
                           | "admin_overdue_courses"
@@ -27157,6 +27299,7 @@ export interface ListAutomationsResponse {
                       | "user_finished_chapter"
                       | "user_finished_course"
                       | "certificate_expiration_warning"
+                      | "course_version_switched"
                       | "certificate_expired"
                       | "admin_new_user"
                       | "admin_finished_course"
@@ -27214,6 +27357,7 @@ export interface ListAutomationsResponse {
                             | "user_first_login"
                             | "user_finished_chapter"
                             | "certificate_expiration_warning"
+                            | "course_version_switched"
                             | "admin_new_user"
                             | "admin_finished_course"
                             | "admin_overdue_courses"
@@ -27308,6 +27452,7 @@ export interface ListAutomationEventsResponse {
       | "user_finished_chapter"
       | "user_finished_course"
       | "certificate_expiration_warning"
+      | "course_version_switched"
       | "certificate_expired"
       | "admin_new_user"
       | "admin_finished_course"
@@ -27384,6 +27529,7 @@ export interface ListAvailableEmailTemplatesResponse {
             | "user_first_login"
             | "user_finished_chapter"
             | "certificate_expiration_warning"
+            | "course_version_switched"
             | "admin_new_user"
             | "admin_finished_course"
             | "admin_overdue_courses"
@@ -27443,6 +27589,7 @@ export interface ListBuiltInAutomationTemplatesResponse {
       | "user_first_login"
       | "user_finished_chapter"
       | "certificate_expiration_warning"
+      | "course_version_switched"
       | "admin_new_user"
       | "admin_finished_course"
       | "admin_overdue_courses"
@@ -27517,6 +27664,7 @@ export interface ListBuiltInAutomationTemplatesResponse {
                       | "user_finished_chapter"
                       | "user_finished_course"
                       | "certificate_expiration_warning"
+                      | "course_version_switched"
                       | "certificate_expired"
                       | "admin_new_user"
                       | "admin_finished_course"
@@ -27574,6 +27722,7 @@ export interface ListBuiltInAutomationTemplatesResponse {
                             | "user_first_login"
                             | "user_finished_chapter"
                             | "certificate_expiration_warning"
+                            | "course_version_switched"
                             | "admin_new_user"
                             | "admin_finished_course"
                             | "admin_overdue_courses"
@@ -27683,6 +27832,7 @@ export interface SimulateAutomationBody {
                   | "user_finished_chapter"
                   | "user_finished_course"
                   | "certificate_expiration_warning"
+                  | "course_version_switched"
                   | "certificate_expired"
                   | "admin_new_user"
                   | "admin_finished_course"
@@ -27740,6 +27890,7 @@ export interface SimulateAutomationBody {
                         | "user_first_login"
                         | "user_finished_chapter"
                         | "certificate_expiration_warning"
+                        | "course_version_switched"
                         | "admin_new_user"
                         | "admin_finished_course"
                         | "admin_overdue_courses"
@@ -27890,6 +28041,7 @@ export interface SimulateAutomationResponse {
               | "user_first_login"
               | "user_finished_chapter"
               | "certificate_expiration_warning"
+              | "course_version_switched"
               | "admin_new_user"
               | "admin_finished_course"
               | "admin_overdue_courses"
@@ -27978,6 +28130,7 @@ export interface CreateAutomationBody {
                   | "user_finished_chapter"
                   | "user_finished_course"
                   | "certificate_expiration_warning"
+                  | "course_version_switched"
                   | "certificate_expired"
                   | "admin_new_user"
                   | "admin_finished_course"
@@ -28035,6 +28188,7 @@ export interface CreateAutomationBody {
                         | "user_first_login"
                         | "user_finished_chapter"
                         | "certificate_expiration_warning"
+                        | "course_version_switched"
                         | "admin_new_user"
                         | "admin_finished_course"
                         | "admin_overdue_courses"
@@ -28148,6 +28302,7 @@ export interface CreateAutomationResponse {
                     | "user_finished_chapter"
                     | "user_finished_course"
                     | "certificate_expiration_warning"
+                    | "course_version_switched"
                     | "certificate_expired"
                     | "admin_new_user"
                     | "admin_finished_course"
@@ -28205,6 +28360,7 @@ export interface CreateAutomationResponse {
                           | "user_first_login"
                           | "user_finished_chapter"
                           | "certificate_expiration_warning"
+                          | "course_version_switched"
                           | "admin_new_user"
                           | "admin_finished_course"
                           | "admin_overdue_courses"
@@ -28320,6 +28476,7 @@ export interface CreateAutomationResponse {
                       | "user_finished_chapter"
                       | "user_finished_course"
                       | "certificate_expiration_warning"
+                      | "course_version_switched"
                       | "certificate_expired"
                       | "admin_new_user"
                       | "admin_finished_course"
@@ -28377,6 +28534,7 @@ export interface CreateAutomationResponse {
                             | "user_first_login"
                             | "user_finished_chapter"
                             | "certificate_expiration_warning"
+                            | "course_version_switched"
                             | "admin_new_user"
                             | "admin_finished_course"
                             | "admin_overdue_courses"
@@ -28494,6 +28652,7 @@ export interface CreateAutomationFromTemplateResponse {
                     | "user_finished_chapter"
                     | "user_finished_course"
                     | "certificate_expiration_warning"
+                    | "course_version_switched"
                     | "certificate_expired"
                     | "admin_new_user"
                     | "admin_finished_course"
@@ -28551,6 +28710,7 @@ export interface CreateAutomationFromTemplateResponse {
                           | "user_first_login"
                           | "user_finished_chapter"
                           | "certificate_expiration_warning"
+                          | "course_version_switched"
                           | "admin_new_user"
                           | "admin_finished_course"
                           | "admin_overdue_courses"
@@ -28666,6 +28826,7 @@ export interface CreateAutomationFromTemplateResponse {
                       | "user_finished_chapter"
                       | "user_finished_course"
                       | "certificate_expiration_warning"
+                      | "course_version_switched"
                       | "certificate_expired"
                       | "admin_new_user"
                       | "admin_finished_course"
@@ -28723,6 +28884,7 @@ export interface CreateAutomationFromTemplateResponse {
                             | "user_first_login"
                             | "user_finished_chapter"
                             | "certificate_expiration_warning"
+                            | "course_version_switched"
                             | "admin_new_user"
                             | "admin_finished_course"
                             | "admin_overdue_courses"
@@ -28840,6 +29002,7 @@ export interface GetAutomationResponse {
                     | "user_finished_chapter"
                     | "user_finished_course"
                     | "certificate_expiration_warning"
+                    | "course_version_switched"
                     | "certificate_expired"
                     | "admin_new_user"
                     | "admin_finished_course"
@@ -28897,6 +29060,7 @@ export interface GetAutomationResponse {
                           | "user_first_login"
                           | "user_finished_chapter"
                           | "certificate_expiration_warning"
+                          | "course_version_switched"
                           | "admin_new_user"
                           | "admin_finished_course"
                           | "admin_overdue_courses"
@@ -29012,6 +29176,7 @@ export interface GetAutomationResponse {
                       | "user_finished_chapter"
                       | "user_finished_course"
                       | "certificate_expiration_warning"
+                      | "course_version_switched"
                       | "certificate_expired"
                       | "admin_new_user"
                       | "admin_finished_course"
@@ -29069,6 +29234,7 @@ export interface GetAutomationResponse {
                             | "user_first_login"
                             | "user_finished_chapter"
                             | "certificate_expiration_warning"
+                            | "course_version_switched"
                             | "admin_new_user"
                             | "admin_finished_course"
                             | "admin_overdue_courses"
@@ -29185,6 +29351,7 @@ export interface UpdateAutomationBody {
                   | "user_finished_chapter"
                   | "user_finished_course"
                   | "certificate_expiration_warning"
+                  | "course_version_switched"
                   | "certificate_expired"
                   | "admin_new_user"
                   | "admin_finished_course"
@@ -29242,6 +29409,7 @@ export interface UpdateAutomationBody {
                         | "user_first_login"
                         | "user_finished_chapter"
                         | "certificate_expiration_warning"
+                        | "course_version_switched"
                         | "admin_new_user"
                         | "admin_finished_course"
                         | "admin_overdue_courses"
@@ -29355,6 +29523,7 @@ export interface UpdateAutomationResponse {
                     | "user_finished_chapter"
                     | "user_finished_course"
                     | "certificate_expiration_warning"
+                    | "course_version_switched"
                     | "certificate_expired"
                     | "admin_new_user"
                     | "admin_finished_course"
@@ -29412,6 +29581,7 @@ export interface UpdateAutomationResponse {
                           | "user_first_login"
                           | "user_finished_chapter"
                           | "certificate_expiration_warning"
+                          | "course_version_switched"
                           | "admin_new_user"
                           | "admin_finished_course"
                           | "admin_overdue_courses"
@@ -29527,6 +29697,7 @@ export interface UpdateAutomationResponse {
                       | "user_finished_chapter"
                       | "user_finished_course"
                       | "certificate_expiration_warning"
+                      | "course_version_switched"
                       | "certificate_expired"
                       | "admin_new_user"
                       | "admin_finished_course"
@@ -29584,6 +29755,7 @@ export interface UpdateAutomationResponse {
                             | "user_first_login"
                             | "user_finished_chapter"
                             | "certificate_expiration_warning"
+                            | "course_version_switched"
                             | "admin_new_user"
                             | "admin_finished_course"
                             | "admin_overdue_courses"
@@ -29708,6 +29880,7 @@ export interface DuplicateAutomationResponse {
                     | "user_finished_chapter"
                     | "user_finished_course"
                     | "certificate_expiration_warning"
+                    | "course_version_switched"
                     | "certificate_expired"
                     | "admin_new_user"
                     | "admin_finished_course"
@@ -29765,6 +29938,7 @@ export interface DuplicateAutomationResponse {
                           | "user_first_login"
                           | "user_finished_chapter"
                           | "certificate_expiration_warning"
+                          | "course_version_switched"
                           | "admin_new_user"
                           | "admin_finished_course"
                           | "admin_overdue_courses"
@@ -29880,6 +30054,7 @@ export interface DuplicateAutomationResponse {
                       | "user_finished_chapter"
                       | "user_finished_course"
                       | "certificate_expiration_warning"
+                      | "course_version_switched"
                       | "certificate_expired"
                       | "admin_new_user"
                       | "admin_finished_course"
@@ -29937,6 +30112,7 @@ export interface DuplicateAutomationResponse {
                             | "user_first_login"
                             | "user_finished_chapter"
                             | "certificate_expiration_warning"
+                            | "course_version_switched"
                             | "admin_new_user"
                             | "admin_finished_course"
                             | "admin_overdue_courses"
@@ -30054,6 +30230,7 @@ export interface ApplyAutomationBody {
                     | "user_finished_chapter"
                     | "user_finished_course"
                     | "certificate_expiration_warning"
+                    | "course_version_switched"
                     | "certificate_expired"
                     | "admin_new_user"
                     | "admin_finished_course"
@@ -30111,6 +30288,7 @@ export interface ApplyAutomationBody {
                           | "user_first_login"
                           | "user_finished_chapter"
                           | "certificate_expiration_warning"
+                          | "course_version_switched"
                           | "admin_new_user"
                           | "admin_finished_course"
                           | "admin_overdue_courses"
@@ -30225,6 +30403,7 @@ export interface ApplyAutomationResponse {
                     | "user_finished_chapter"
                     | "user_finished_course"
                     | "certificate_expiration_warning"
+                    | "course_version_switched"
                     | "certificate_expired"
                     | "admin_new_user"
                     | "admin_finished_course"
@@ -30282,6 +30461,7 @@ export interface ApplyAutomationResponse {
                           | "user_first_login"
                           | "user_finished_chapter"
                           | "certificate_expiration_warning"
+                          | "course_version_switched"
                           | "admin_new_user"
                           | "admin_finished_course"
                           | "admin_overdue_courses"
@@ -30397,6 +30577,7 @@ export interface ApplyAutomationResponse {
                       | "user_finished_chapter"
                       | "user_finished_course"
                       | "certificate_expiration_warning"
+                      | "course_version_switched"
                       | "certificate_expired"
                       | "admin_new_user"
                       | "admin_finished_course"
@@ -30454,6 +30635,7 @@ export interface ApplyAutomationResponse {
                             | "user_first_login"
                             | "user_finished_chapter"
                             | "certificate_expiration_warning"
+                            | "course_version_switched"
                             | "admin_new_user"
                             | "admin_finished_course"
                             | "admin_overdue_courses"
@@ -30571,6 +30753,7 @@ export interface EnableAutomationResponse {
                     | "user_finished_chapter"
                     | "user_finished_course"
                     | "certificate_expiration_warning"
+                    | "course_version_switched"
                     | "certificate_expired"
                     | "admin_new_user"
                     | "admin_finished_course"
@@ -30628,6 +30811,7 @@ export interface EnableAutomationResponse {
                           | "user_first_login"
                           | "user_finished_chapter"
                           | "certificate_expiration_warning"
+                          | "course_version_switched"
                           | "admin_new_user"
                           | "admin_finished_course"
                           | "admin_overdue_courses"
@@ -30743,6 +30927,7 @@ export interface EnableAutomationResponse {
                       | "user_finished_chapter"
                       | "user_finished_course"
                       | "certificate_expiration_warning"
+                      | "course_version_switched"
                       | "certificate_expired"
                       | "admin_new_user"
                       | "admin_finished_course"
@@ -30800,6 +30985,7 @@ export interface EnableAutomationResponse {
                             | "user_first_login"
                             | "user_finished_chapter"
                             | "certificate_expiration_warning"
+                            | "course_version_switched"
                             | "admin_new_user"
                             | "admin_finished_course"
                             | "admin_overdue_courses"
@@ -30917,6 +31103,7 @@ export interface DisableAutomationResponse {
                     | "user_finished_chapter"
                     | "user_finished_course"
                     | "certificate_expiration_warning"
+                    | "course_version_switched"
                     | "certificate_expired"
                     | "admin_new_user"
                     | "admin_finished_course"
@@ -30974,6 +31161,7 @@ export interface DisableAutomationResponse {
                           | "user_first_login"
                           | "user_finished_chapter"
                           | "certificate_expiration_warning"
+                          | "course_version_switched"
                           | "admin_new_user"
                           | "admin_finished_course"
                           | "admin_overdue_courses"
@@ -31089,6 +31277,7 @@ export interface DisableAutomationResponse {
                       | "user_finished_chapter"
                       | "user_finished_course"
                       | "certificate_expiration_warning"
+                      | "course_version_switched"
                       | "certificate_expired"
                       | "admin_new_user"
                       | "admin_finished_course"
@@ -31146,6 +31335,7 @@ export interface DisableAutomationResponse {
                             | "user_first_login"
                             | "user_finished_chapter"
                             | "certificate_expiration_warning"
+                            | "course_version_switched"
                             | "admin_new_user"
                             | "admin_finished_course"
                             | "admin_overdue_courses"
@@ -31263,6 +31453,7 @@ export interface ArchiveAutomationResponse {
                     | "user_finished_chapter"
                     | "user_finished_course"
                     | "certificate_expiration_warning"
+                    | "course_version_switched"
                     | "certificate_expired"
                     | "admin_new_user"
                     | "admin_finished_course"
@@ -31320,6 +31511,7 @@ export interface ArchiveAutomationResponse {
                           | "user_first_login"
                           | "user_finished_chapter"
                           | "certificate_expiration_warning"
+                          | "course_version_switched"
                           | "admin_new_user"
                           | "admin_finished_course"
                           | "admin_overdue_courses"
@@ -31435,6 +31627,7 @@ export interface ArchiveAutomationResponse {
                       | "user_finished_chapter"
                       | "user_finished_course"
                       | "certificate_expiration_warning"
+                      | "course_version_switched"
                       | "certificate_expired"
                       | "admin_new_user"
                       | "admin_finished_course"
@@ -31492,6 +31685,7 @@ export interface ArchiveAutomationResponse {
                             | "user_first_login"
                             | "user_finished_chapter"
                             | "certificate_expiration_warning"
+                            | "course_version_switched"
                             | "admin_new_user"
                             | "admin_finished_course"
                             | "admin_overdue_courses"
@@ -31588,6 +31782,7 @@ export interface ListAutomationRunsResponse {
       | "user_finished_chapter"
       | "user_finished_course"
       | "certificate_expiration_warning"
+      | "course_version_switched"
       | "certificate_expired"
       | "admin_new_user"
       | "admin_finished_course"
@@ -31660,6 +31855,7 @@ export interface GetAutomationRunResponse {
         | "user_finished_chapter"
         | "user_finished_course"
         | "certificate_expiration_warning"
+        | "course_version_switched"
         | "certificate_expired"
         | "admin_new_user"
         | "admin_finished_course"
@@ -31719,6 +31915,7 @@ export interface GetAutomationRunResponse {
               | "user_first_login"
               | "user_finished_chapter"
               | "certificate_expiration_warning"
+              | "course_version_switched"
               | "admin_new_user"
               | "admin_finished_course"
               | "admin_overdue_courses"
@@ -31837,6 +32034,213 @@ export type DeleteManyCategoriesBody = string[];
 export interface DeleteManyCategoriesResponse {
   data: {
     message: string;
+  };
+}
+
+export interface GetCourseVersionHistoryResponse {
+  data: {
+    versions: {
+      /** @format uuid */
+      id: string;
+      major: number;
+      minor: number;
+      publishedAt: string;
+      publishedByName: string | null;
+      isCurrent: boolean;
+      learnerCount: number;
+      revisions: {
+        minor: number;
+        publishedAt: string;
+        publishedByName: string | null;
+      }[];
+    }[];
+  };
+}
+
+export interface ForceCourseVersionSwitchBody {
+  /**
+   * @maxItems 1000
+   * @minItems 1
+   */
+  studentIds?: string[];
+}
+
+export interface ForceCourseVersionSwitchResponse {
+  data: {
+    /** @format uuid */
+    courseVersionId: string;
+    queuedLearnerCount: number;
+  };
+}
+
+export interface GetMyCourseVersionResponse {
+  data: {
+    /** @format uuid */
+    courseId: string;
+    newestVersion: {
+      /** @format uuid */
+      id: string;
+      major: number;
+      minor: number;
+    };
+    learnerVersion: {
+      /** @format uuid */
+      id: string;
+      major: number;
+      minor: number;
+    } | null;
+    completedLearnerVersion: boolean;
+    newerVersionAvailable: boolean;
+    lessonsToRedoCount: number;
+  };
+}
+
+export interface SwitchToNewestCourseVersionResponse {
+  data: {
+    /** @format uuid */
+    courseId: string;
+    newestVersion: {
+      /** @format uuid */
+      id: string;
+      major: number;
+      minor: number;
+    };
+    learnerVersion: {
+      /** @format uuid */
+      id: string;
+      major: number;
+      minor: number;
+    } | null;
+    completedLearnerVersion: boolean;
+    newerVersionAvailable: boolean;
+    lessonsToRedoCount: number;
+  };
+}
+
+export interface GetCourseVersionOverviewResponse {
+  data: {
+    /** @format uuid */
+    courseId: string;
+    versioningEnabled: boolean;
+    currentVersion: {
+      /** @format uuid */
+      id: string;
+      major: number;
+      minor: number;
+      publishedAt: string;
+    };
+    draft: {
+      /** @format uuid */
+      id: string;
+      createdAt: string;
+    } | null;
+    learnersStarted: boolean;
+    draftRequired: boolean;
+  };
+}
+
+export interface StartCourseDraftResponse {
+  data: {
+    /** @format uuid */
+    courseId: string;
+    versioningEnabled: boolean;
+    currentVersion: {
+      /** @format uuid */
+      id: string;
+      major: number;
+      minor: number;
+      publishedAt: string;
+    };
+    draft: {
+      /** @format uuid */
+      id: string;
+      createdAt: string;
+    } | null;
+    learnersStarted: boolean;
+    draftRequired: boolean;
+  };
+}
+
+export interface PublishCourseDraftResponse {
+  data: {
+    /** @format uuid */
+    courseId: string;
+    versioningEnabled: boolean;
+    currentVersion: {
+      /** @format uuid */
+      id: string;
+      major: number;
+      minor: number;
+      publishedAt: string;
+    };
+    draft: {
+      /** @format uuid */
+      id: string;
+      createdAt: string;
+    } | null;
+    learnersStarted: boolean;
+    draftRequired: boolean;
+  };
+}
+
+export interface GetCourseDraftChangesResponse {
+  data: {
+    kind: "none" | "wording" | "structural";
+    chaptersChanged: boolean;
+    wordingChangeCount: number;
+    lessons: {
+      /** @format uuid */
+      lineageId: string;
+      publishedLessonId: string | null;
+      draftLessonId: string | null;
+      title: string | null;
+      status: "added" | "removed" | "identical" | "moved" | "wording" | "structural";
+      redoRequiredOnSwitch: boolean;
+    }[];
+  };
+}
+
+export interface PublishCourseDraftWordingResponse {
+  data: {
+    /** @format uuid */
+    courseId: string;
+    versioningEnabled: boolean;
+    currentVersion: {
+      /** @format uuid */
+      id: string;
+      major: number;
+      minor: number;
+      publishedAt: string;
+    };
+    draft: {
+      /** @format uuid */
+      id: string;
+      createdAt: string;
+    } | null;
+    learnersStarted: boolean;
+    draftRequired: boolean;
+  };
+}
+
+export interface DiscardCourseDraftResponse {
+  data: {
+    /** @format uuid */
+    courseId: string;
+    versioningEnabled: boolean;
+    currentVersion: {
+      /** @format uuid */
+      id: string;
+      major: number;
+      minor: number;
+      publishedAt: string;
+    };
+    draft: {
+      /** @format uuid */
+      id: string;
+      createdAt: string;
+    } | null;
+    learnersStarted: boolean;
+    draftRequired: boolean;
   };
 }
 
@@ -32759,6 +33163,21 @@ export interface GetLearningPathJobStatusResponse {
     failedReason: string | null;
   };
 }
+
+export type GetLearningPathCertificateResponse = {
+  /** @format uuid */
+  id: string;
+  /** @format uuid */
+  userId: string;
+  /** @format uuid */
+  learningPathId: string;
+  courseTitle?: string | null;
+  completionDate?: string | null;
+  fullName?: string | null;
+  certificateSignatureUrl?: string | null;
+  certificateFontColor?: string | null;
+  createdAt: string;
+} | null;
 
 export interface SearchResponse {
   data: {
@@ -36831,7 +37250,11 @@ export interface FindAllTenantsResponse {
         | "play_scorm"
         | "complete_scorm"
         | "export"
-        | "import";
+        | "import"
+        | "start_course_draft"
+        | "publish_course_version"
+        | "discard_course_draft"
+        | "force_course_version_switch";
     }[];
     /** @min 0 */
     activityCountLast14Days: number;
@@ -37844,7 +38267,11 @@ export interface GetActivityLogsResponse {
       | "play_scorm"
       | "complete_scorm"
       | "export"
-      | "import";
+      | "import"
+      | "start_course_draft"
+      | "publish_course_version"
+      | "discard_course_draft"
+      | "force_course_version_switch";
     resourceType: (string | null) | null;
     resourceId: (string | null) | null;
     metadata: any;
@@ -42074,6 +42501,20 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
+     * @name SettingsControllerUpdateCourseVersioningEnabled
+     * @request PATCH:/api/settings/admin/course-versioning
+     */
+    settingsControllerUpdateCourseVersioningEnabled: (params: RequestParams = {}) =>
+      this.request<UpdateCourseVersioningEnabledResponse, any>({
+        path: `/api/settings/admin/course-versioning`,
+        method: "PATCH",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @name SettingsControllerUpdateFeaturedCourse
      * @request PATCH:/api/settings/admin/featured-course
      */
@@ -43614,6 +44055,8 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         id: string;
         /** @default "en" */
         language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+        /** @format uuid */
+        courseVersionId?: string;
       },
       params: RequestParams = {},
     ) =>
@@ -44585,6 +45028,46 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
+     * @name CourseStatisticsControllerGetCourseStatisticsVersions
+     * @request GET:/api/course/{courseId}/statistics/versions
+     */
+    courseStatisticsControllerGetCourseStatisticsVersions: (
+      courseId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<GetCourseStatisticsVersionsResponse, any>({
+        path: `/api/course/${courseId}/statistics/versions`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseStatisticsControllerGetLearnerCourseVersionHistory
+     * @request GET:/api/course/{courseId}/statistics/students/{studentId}/version-history
+     */
+    courseStatisticsControllerGetLearnerCourseVersionHistory: (
+      courseId: string,
+      studentId: string,
+      query?: {
+        /** @default "en" */
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetLearnerCourseVersionHistoryResponse, any>({
+        path: `/api/course/${courseId}/statistics/students/${studentId}/version-history`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @name CourseControllerGetCourseStatistics
      * @request GET:/api/course/{courseId}/statistics
      */
@@ -44705,6 +45188,8 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
           | "-lastCompletedLessonName";
         /** @default "en" */
         language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+        /** @format uuid */
+        courseVersionId?: string;
       },
       params: RequestParams = {},
     ) =>
@@ -48054,6 +48539,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         | "user_first_login"
         | "user_finished_chapter"
         | "certificate_expiration_warning"
+        | "course_version_switched"
         | "admin_new_user"
         | "admin_finished_course"
         | "admin_overdue_courses"
@@ -48107,6 +48593,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         | "user_first_login"
         | "user_finished_chapter"
         | "certificate_expiration_warning"
+        | "course_version_switched"
         | "admin_new_user"
         | "admin_finished_course"
         | "admin_overdue_courses"
@@ -48492,6 +48979,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         | "user_first_login"
         | "user_finished_chapter"
         | "certificate_expiration_warning"
+        | "course_version_switched"
         | "admin_new_user"
         | "admin_finished_course"
         | "admin_overdue_courses"
@@ -48958,6 +49446,172 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         method: "DELETE",
         body: data,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseVersionControllerGetCourseVersionHistory
+     * @request GET:/api/course/{courseId}/versions/history
+     */
+    courseVersionControllerGetCourseVersionHistory: (
+      courseId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<GetCourseVersionHistoryResponse, any>({
+        path: `/api/course/${courseId}/versions/history`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseVersionControllerForceCourseVersionSwitch
+     * @request POST:/api/course/{courseId}/versions/force-switch
+     */
+    courseVersionControllerForceCourseVersionSwitch: (
+      courseId: string,
+      data: ForceCourseVersionSwitchBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<ForceCourseVersionSwitchResponse, any>({
+        path: `/api/course/${courseId}/versions/force-switch`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseVersionControllerGetMyCourseVersion
+     * @request GET:/api/course/{courseId}/versions/mine
+     */
+    courseVersionControllerGetMyCourseVersion: (courseId: string, params: RequestParams = {}) =>
+      this.request<GetMyCourseVersionResponse, any>({
+        path: `/api/course/${courseId}/versions/mine`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseVersionControllerSwitchToNewestCourseVersion
+     * @request POST:/api/course/{courseId}/versions/mine/switch
+     */
+    courseVersionControllerSwitchToNewestCourseVersion: (
+      courseId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<SwitchToNewestCourseVersionResponse, any>({
+        path: `/api/course/${courseId}/versions/mine/switch`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseVersionControllerGetCourseVersionOverview
+     * @request GET:/api/course/{courseId}/versions
+     */
+    courseVersionControllerGetCourseVersionOverview: (
+      courseId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<GetCourseVersionOverviewResponse, any>({
+        path: `/api/course/${courseId}/versions`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseVersionControllerStartCourseDraft
+     * @request POST:/api/course/{courseId}/versions/draft
+     */
+    courseVersionControllerStartCourseDraft: (courseId: string, params: RequestParams = {}) =>
+      this.request<StartCourseDraftResponse, any>({
+        path: `/api/course/${courseId}/versions/draft`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseVersionControllerDiscardCourseDraft
+     * @request DELETE:/api/course/{courseId}/versions/draft
+     */
+    courseVersionControllerDiscardCourseDraft: (courseId: string, params: RequestParams = {}) =>
+      this.request<DiscardCourseDraftResponse, any>({
+        path: `/api/course/${courseId}/versions/draft`,
+        method: "DELETE",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseVersionControllerPublishCourseDraft
+     * @request POST:/api/course/{courseId}/versions/draft/publish
+     */
+    courseVersionControllerPublishCourseDraft: (courseId: string, params: RequestParams = {}) =>
+      this.request<PublishCourseDraftResponse, any>({
+        path: `/api/course/${courseId}/versions/draft/publish`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseVersionControllerGetCourseDraftChanges
+     * @request GET:/api/course/{courseId}/versions/draft/changes
+     */
+    courseVersionControllerGetCourseDraftChanges: (
+      courseId: string,
+      query?: {
+        /** @default "en" */
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetCourseDraftChangesResponse, any>({
+        path: `/api/course/${courseId}/versions/draft/changes`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseVersionControllerPublishCourseDraftWording
+     * @request POST:/api/course/{courseId}/versions/draft/publish-wording
+     */
+    courseVersionControllerPublishCourseDraftWording: (
+      courseId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<PublishCourseDraftWordingResponse, any>({
+        path: `/api/course/${courseId}/versions/draft/publish-wording`,
+        method: "POST",
         format: "json",
         ...params,
       }),
@@ -49754,10 +50408,10 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
-     * @name LearningPathCertificateControllerGetCertificate
+     * @name LearningPathCertificateControllerGetLearningPathCertificate
      * @request GET:/api/learning-path/certificates/certificate
      */
-    learningPathCertificateControllerGetCertificate: (
+    learningPathCertificateControllerGetLearningPathCertificate: (
       query?: {
         /** @format uuid */
         userId?: string;
@@ -49768,7 +50422,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       },
       params: RequestParams = {},
     ) =>
-      this.request<GetCertificateResponse, any>({
+      this.request<GetLearningPathCertificateResponse, any>({
         path: `/api/learning-path/certificates/certificate`,
         method: "GET",
         query: query,
@@ -53244,6 +53898,10 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
               | "complete_scorm"
               | "export"
               | "import"
+              | "start_course_draft"
+              | "publish_course_version"
+              | "discard_course_draft"
+              | "force_course_version_switch"
             )
           | (
               | "create"
@@ -53286,6 +53944,10 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
               | "complete_scorm"
               | "export"
               | "import"
+              | "start_course_draft"
+              | "publish_course_version"
+              | "discard_course_draft"
+              | "force_course_version_switch"
             )[];
       },
       params: RequestParams = {},
@@ -53543,8 +54205,8 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     courseAuthoringControllerGetAuthoringCourseContext: (
       courseId: string,
       query?: {
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
         lessonIds?: string[];
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
       },
       params: RequestParams = {},
     ) =>
@@ -53655,12 +54317,12 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
      */
     phishingControllerSearchPhishingOptions: (
       query: {
-        language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
         /** @min 1 */
         page: number;
         /** @maxLength 200 */
         search?: string;
         kind: "users" | "groups" | "courses";
+        language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
       },
       params: RequestParams = {},
     ) =>

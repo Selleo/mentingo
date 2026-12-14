@@ -17,6 +17,12 @@ import { AdminChapterRepository } from "src/chapter/repositories/adminChapter.re
 import { canUpdateCourseByAuthor } from "src/common/permissions/course-permission.utils";
 import { hasPermission } from "src/common/permissions/permission.utils";
 import { CourseRepetitionService } from "src/course-repetition/course-repetition.service";
+import { CourseVersionService } from "src/course-versions/course-version.service";
+import {
+  COURSE_VERSION_VIEWERS,
+  exactCourseVersionViewer,
+  learnerCourseVersionViewer,
+} from "src/course-versions/course-version.sql";
 import { IMAGE_QUALITY } from "src/file/image-variants/image-variant.constants";
 import { LESSON_TYPES } from "src/lesson/lesson.type";
 import { AdminLessonService } from "src/lesson/services/adminLesson.service";
@@ -54,6 +60,7 @@ export class CourseDetailService {
     private readonly settingsService: SettingsService,
     private readonly adminChapterRepository: AdminChapterRepository,
     private readonly adminLessonService: AdminLessonService,
+    private readonly courseVersionService: CourseVersionService,
     @Inject(forwardRef(() => UserService)) private readonly userService: UserService,
   ) {}
 
@@ -150,6 +157,7 @@ export class CourseDetailService {
     const durationHierarchy = await this.courseDurationService.getCourseDurationHierarchy(
       id,
       language,
+      learnerCourseVersionViewer(userId),
     );
 
     const chaptersWithDuration = courseChapterList.map((chapter) => ({
@@ -244,11 +252,15 @@ export class CourseDetailService {
       .exhaustive();
   }
 
-  /** Authoring view of the course with every chapter's lessons and signed media. */
+  /**
+   * The course as the editor works on it: the draft, or the current version. With a version ID
+   * it reads that published version instead, for looking back at it read-only.
+   */
   async getBetaCourseById(
     id: UUIDType,
     language: SupportedLanguages,
     currentUser: CurrentUserType,
+    courseVersionId?: UUIDType,
   ): Promise<CommonShowBetaCourse> {
     const course = await this.courseDetailRepository.findAuthoringCourse(id, language);
 
@@ -258,7 +270,17 @@ export class CourseDetailService {
       throw new ForbiddenException("adminCourseView.errors.forbidden.updateCourse");
     }
 
-    const courseChapterList = await this.courseDetailRepository.findAuthoringChapters(id, language);
+    if (courseVersionId) {
+      await this.courseVersionService.assertPublishedVersionOfCourse(id, courseVersionId);
+    }
+
+    const courseChapterList = await this.courseDetailRepository.findAuthoringChapters(
+      id,
+      language,
+      courseVersionId
+        ? exactCourseVersionViewer(courseVersionId)
+        : COURSE_VERSION_VIEWERS.AUTHORING,
+    );
 
     const thumbnailS3SingedUrl = course.thumbnailS3Key
       ? await this.courseMediaUrlService.getSignedCourseThumbnailUrl(

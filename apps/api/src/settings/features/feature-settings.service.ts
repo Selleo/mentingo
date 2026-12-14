@@ -75,6 +75,12 @@ export class FeatureSettingsService {
     );
   }
 
+  async updateGlobalCourseVersioningEnabled(actor?: CurrentUserType) {
+    return parseGlobalSettings(
+      (await this.toggleGlobalSetting("courseVersioningEnabled", actor)).settings,
+    );
+  }
+
   async updateGlobalCourseDiscussionsEnabled(actor?: CurrentUserType) {
     return parseGlobalSettings(
       (await this.toggleGlobalSetting("courseDiscussionsEnabled", actor)).settings,

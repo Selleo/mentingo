@@ -114,6 +114,8 @@ export const studentCourseProgressionSchema = Type.Object({
   completedLessonsCount: Type.Number(),
   lastActivity: Type.Union([Type.String(), Type.Null()]),
   lastCompletedLessonName: Type.Union([Type.String(), Type.Null()]),
+  learnerVersionNumber: Type.Optional(Type.Union([Type.String(), Type.Null()])),
+  completedVersionNumber: Type.Optional(Type.Union([Type.String(), Type.Null()])),
 });
 
 export const studentQuizResultSchema = Type.Object({
