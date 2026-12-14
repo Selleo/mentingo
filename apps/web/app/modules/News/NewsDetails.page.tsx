@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from "@remix-run/react";
-import { ACCESS_GUARD, PERMISSIONS } from "@repo/shared";
+import { ACCESS_GUARD, PERMISSIONS, requireDefined } from "@repo/shared";
 import { formatDate } from "date-fns";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -33,17 +33,14 @@ export default function NewsDetailsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { newsId } = useParams();
+  const requiredNewsId = requireDefined(newsId, "News details route requires a news id");
 
   const { language } = useLanguageStore();
   const { data: currentUser } = useCurrentUser();
   const { permissions } = usePermissions({
     required: [PERMISSIONS.NEWS_MANAGE, PERMISSIONS.NEWS_MANAGE_OWN],
   });
-  const { data: news, isLoading: isLoadingNews } = useNews(
-    newsId!,
-    { language },
-    { enabled: Boolean(newsId) },
-  );
+  const { data: news, isLoading: isLoadingNews } = useNews(requiredNewsId, { language });
   const { mutateAsync: deleteNews, isPending: isDeleting } = useDeleteNews();
 
   const [contentWithIds, setContentWithIds] = useState(news?.plainContent ?? "");

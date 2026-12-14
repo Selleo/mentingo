@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
 import { BadRequestException, ForbiddenException } from "@nestjs/common";
-import { ASSISTANT_SOURCE_TYPES, SUPPORTED_LANGUAGES } from "@repo/shared";
+import { ASSISTANT_SOURCE_TYPES, SUPPORTED_LANGUAGES, requireDefined } from "@repo/shared";
 
 import {
   collectAssistantSources,
@@ -283,7 +283,10 @@ describe("Authenticated public product guidance tools", () => {
       },
     } as unknown as McpServer;
     Reflect.apply(Reflect.get(f.service, "createServer"), f.service, [actor, [], {}, collector]);
-    const registration = registrations.get(MCP_HELPDESK_TOOL_NAMES.SEARCH)!;
+    const registration = requireDefined(
+      registrations.get(MCP_HELPDESK_TOOL_NAMES.SEARCH),
+      "Helpdesk search tool is not registered",
+    );
     expect(registration.enabled).toBe(false);
     const result = await (
       Reflect.get(f.service, "callContext") as AsyncLocalStorage<McpCallContext>

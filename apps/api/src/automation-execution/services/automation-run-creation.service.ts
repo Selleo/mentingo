@@ -11,6 +11,7 @@ import {
   AUTOMATION_TEMPLATE_TYPES,
   flattenAutomationWorkflow,
   evaluateAutomationWorkflow,
+  requireDefined,
   type AutomationStep,
   type AutomationWorkflow,
   type AutomationStepTrace,
@@ -145,11 +146,13 @@ export class AutomationRunCreationService {
     event: NotificationEventData,
     transaction: DatabasePg,
   ): Promise<void> {
-    if (!automation.appliedDefinition) {
+    const { appliedDefinition } = automation;
+
+    if (!appliedDefinition) {
       return;
     }
 
-    const path = flattenAutomationWorkflow(automation.appliedDefinition.workflow);
+    const path = flattenAutomationWorkflow(appliedDefinition.workflow);
     const trigger = path[0];
 
     const matchingEvent = this.alignCourseCompletionEventWithAutomation(automation, path, event);
@@ -163,13 +166,19 @@ export class AutomationRunCreationService {
     }
 
     const plan = await this.planAutomationRun(
-      automation.appliedDefinition.workflow,
+      appliedDefinition.workflow,
       path,
       matchingEvent,
       transaction,
     );
 
-    const run = await this.recordPlannedAutomationRun(automation, matchingEvent, plan, transaction);
+    const run = await this.recordPlannedAutomationRun(
+      automation,
+      appliedDefinition.name,
+      matchingEvent,
+      plan,
+      transaction,
+    );
 
     await this.createAndQueueRecipientDeliveries(run.id, plan.recipients, transaction);
   }
@@ -250,6 +259,7 @@ export class AutomationRunCreationService {
 
   private async recordPlannedAutomationRun(
     automation: AutomationRecord,
+    automationName: string,
     event: NotificationEventData,
     plan: AutomationRunPlan,
     transaction: DatabasePg,
@@ -268,7 +278,7 @@ export class AutomationRunCreationService {
     const run = await this.automationRunCreationRepository.insertAutomationRun(
       {
         automationId: automation.id,
-        automationName: automation.appliedDefinition!.name,
+        automationName,
         emailAddresses: [
           ...new Set([...recipientSteps.values()].map(({ recipient }) => recipient.email)),
         ],
@@ -318,7 +328,10 @@ export class AutomationRunCreationService {
       conditionFailed ||= Boolean(evaluation.issue);
 
       for (const result of evaluation.steps) {
-        const summary = trace.get(result.stepId)!;
+        const summary = requireDefined(
+          trace.get(result.stepId),
+          `Automation step ${result.stepId} is missing from the evaluation trace`,
+        );
 
         summary.matchedCount += result.matchedCount;
         summary.skippedCount += result.skippedCount;

@@ -66,7 +66,7 @@ describe("Email template HTTP contracts (e2e)", () => {
       const enqueue = jest.spyOn(t.app.get(QueueService), "enqueue");
       const req = t.http(
         route.method,
-        route.path.replace(":id", template.id!),
+        route.path.replace(":id", template.id),
         actor === "anonymous" ? "" : t.studentCookie,
       );
       if ("body" in route) req.send(route.body);
@@ -86,7 +86,7 @@ describe("Email template HTTP contracts (e2e)", () => {
   describe.each(idRoutes)("$method /:id$suffix isolation", (route) => {
     it.each(["malformed", "missing", "deleted", "foreign"])("rejects %s IDs", async (kind) => {
       const template = await t.create();
-      let id = template.id!;
+      let id = template.id;
       if (kind === "malformed") id = "not-a-uuid";
       if (kind === "missing") id = randomUUID();
       if (kind === "deleted") await t.http("delete", `/${id}`).expect(200);
@@ -97,7 +97,7 @@ describe("Email template HTTP contracts (e2e)", () => {
       const response = await req.expect(kind === "malformed" ? 400 : 404);
       if (kind !== "malformed")
         expect(response.body.message).toBe("emailTemplates.errors.notFound");
-      if (kind !== "deleted") expect(await t.get(template.id!)).toEqual(template);
+      if (kind !== "deleted") expect(await t.get(template.id)).toEqual(template);
       expect(t.adapter.getAllEmails()).toEqual([]);
     });
   });
@@ -209,7 +209,7 @@ describe("Email template HTTP contracts (e2e)", () => {
       availableLocales: [SUPPORTED_LANGUAGES.PL],
       completeLocales: [SUPPORTED_LANGUAGES.PL],
     });
-    expect(await t.get(explicit.id!)).toEqual(explicit);
+    expect(await t.get(explicit.id)).toEqual(explicit);
   });
 
   it.each([
@@ -230,7 +230,7 @@ describe("Email template HTTP contracts (e2e)", () => {
     async (body) => {
       const template = await t.create();
       await t.http("patch", `/${template.id}`).send(body).expect(400);
-      expect(await t.get(template.id!)).toEqual(template);
+      expect(await t.get(template.id)).toEqual(template);
     },
   );
 });

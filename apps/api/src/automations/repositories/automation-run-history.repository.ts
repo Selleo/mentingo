@@ -31,13 +31,15 @@ export class AutomationRunHistoryRepository {
     if (search) {
       const pattern = `%${search.replace(/[\\%_]/g, "\\$&")}%`;
 
-      conditions.push(
-        or(
-          ilike(automationRuns.automationName, pattern),
-          ilike(automationRuns.eventKind, pattern),
-          sql`EXISTS (SELECT 1 FROM jsonb_array_elements_text(${automationRuns.emailAddresses}) address WHERE address ILIKE ${pattern})`,
-        )!,
+      const searchCondition = or(
+        ilike(automationRuns.automationName, pattern),
+        ilike(automationRuns.eventKind, pattern),
+        sql`EXISTS (SELECT 1 FROM jsonb_array_elements_text(${automationRuns.emailAddresses}) address WHERE address ILIKE ${pattern})`,
       );
+
+      if (searchCondition) {
+        conditions.push(searchCondition);
+      }
     }
 
     return this.database.transaction(

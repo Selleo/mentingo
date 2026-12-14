@@ -24,7 +24,7 @@ import type { DatabasePg } from "src/common";
       useFactory(configService: ConfigService) {
         return {
           postgres: {
-            url: configService.get<string>("database.urlAdmin")!,
+            url: configService.getOrThrow<string>("database.urlAdmin"),
           },
           config: {
             schema: { ...schema },
@@ -38,7 +38,7 @@ import type { DatabasePg } from "src/common";
       useFactory(configService: ConfigService) {
         return {
           postgres: {
-            url: configService.get<string>("database.urlApp")!,
+            url: configService.getOrThrow<string>("database.urlApp"),
             config: {
               connection: {
                 idle_in_transaction_session_timeout: TENANT_DB_IDLE_TRANSACTION_TIMEOUT_MS,

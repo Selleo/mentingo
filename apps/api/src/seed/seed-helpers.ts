@@ -16,6 +16,7 @@ import {
   SUPPORTED_LANGUAGES,
   type SystemRoleSlug,
   type SupportedLanguages,
+  requireDefined,
 } from "@repo/shared";
 import { createCache } from "cache-manager";
 import { and, eq, sql } from "drizzle-orm/sql";
@@ -205,7 +206,10 @@ const createSeedAssessmentQuestion = async (
     );
     await db.insert(assessmentQuestionBlankAnswerSets).values(
       correctOptionIds.map((blankId) => {
-        const answer = options.find((option, optionIndex) => optionIds[optionIndex] === blankId)!;
+        const answer = requireDefined(
+          options.find((option, optionIndex) => optionIds[optionIndex] === blankId),
+          `Seed blank ${blankId} has no matching answer option`,
+        );
         return {
           blankId,
           language: language,

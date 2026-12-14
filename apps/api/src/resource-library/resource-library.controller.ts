@@ -8,6 +8,7 @@ import {
   Patch,
   Post,
   Query,
+  UnauthorizedException,
   UploadedFile,
   UseInterceptors,
 } from "@nestjs/common";
@@ -98,13 +99,15 @@ export class ResourceLibraryController {
     @Query("language") language?: SupportedLanguages,
     @CurrentUser() currentUser?: CurrentUserType,
   ): Promise<PaginatedResponse<AssetLibraryAsset[]>> {
+    if (!currentUser) throw new UnauthorizedException();
+
     const result = await this.resourceLibraryService.getAssets({
       page,
       perPage,
       search,
       type,
       language,
-      currentUser: currentUser!,
+      currentUser,
     });
 
     return new PaginatedResponse(result);
@@ -124,7 +127,9 @@ export class ResourceLibraryController {
     @Query("language") language?: SupportedLanguages,
     @CurrentUser() currentUser?: CurrentUserType,
   ): Promise<BaseResponse<AssetLibraryUsage[]>> {
-    const usages = await this.resourceLibraryService.getAssetUsages(id, language, currentUser!);
+    if (!currentUser) throw new UnauthorizedException();
+
+    const usages = await this.resourceLibraryService.getAssetUsages(id, language, currentUser);
 
     return new BaseResponse(usages);
   }

@@ -75,6 +75,80 @@ export function WidgetStudentCertificates({
       setPage((current) => current + 1);
   };
 
+  const renderWidgetContent = () => {
+    if (isLoading && certificates.length === 0) {
+      return <DashboardWidgetQueryState isLoading isError={false} onRetry={() => void refetch()} />;
+    }
+
+    if (isError) {
+      return <DashboardWidgetQueryState isLoading={false} isError onRetry={() => void refetch()} />;
+    }
+
+    if (certificates.length === 0) {
+      return (
+        <div
+          data-testid={DASHBOARD_WIDGET_HANDLES.EMPTY_STATE}
+          className={cn(
+            "flex h-full items-center justify-center px-4 text-center text-neutral-800",
+            !isCompact && "min-h-32",
+          )}
+        >
+          {t("dashboardHome.widgets.studentTiles.certificates.empty")}
+        </div>
+      );
+    }
+
+    return (
+      <div
+        ref={listScrollFade.ref}
+        data-testid={DASHBOARD_STUDENT_HANDLES.CERTIFICATE_LIST}
+        onScroll={handleScroll}
+        className={cn(
+          "h-full min-h-0 overflow-y-auto",
+          isCompact ? "space-y-1 px-2 pb-2" : "space-y-2 px-3 pb-3",
+          listScrollFade.className,
+        )}
+      >
+        {certificates.map((certificate) => (
+          <Button
+            key={certificate.id}
+            type="button"
+            data-testid={DASHBOARD_STUDENT_HANDLES.certificate(certificate.id)}
+            variant="ghost"
+            className={cn(
+              "group flex h-auto w-full items-center justify-start rounded-mds-card border border-neutral-100 text-left hover:border-primary-200 hover:bg-primary-50",
+              isCompact ? "gap-2 p-2" : "gap-3 p-3",
+            )}
+            onClick={() => setSelectedCertificate(certificate)}
+          >
+            <span
+              className={cn(
+                "flex shrink-0 items-center justify-center rounded-mds-control bg-primary-50 text-primary-700",
+                isCompact ? "size-8" : "size-9",
+              )}
+            >
+              <Award className="size-4" aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="body-sm-md block truncate text-neutral-950">
+                {certificate.courseTitle ??
+                  t("dashboardHome.widgets.studentTiles.certificates.title")}
+              </span>
+              <span className="details block truncate text-neutral-800">
+                {formatDate(certificate.completionDate ?? certificate.issuedAt)}
+              </span>
+            </span>
+          </Button>
+        ))}
+        {isFetching && (
+          <p className="details px-2 py-2 text-center text-neutral-800">
+            {t("common.button.loading")}
+          </p>
+        )}
+      </div>
+    );
+  };
+
   return (
     <>
       <DashboardWidgetCard testId={DASHBOARD_WIDGET_HANDLES.STUDENT_CERTIFICATES}>
@@ -83,71 +157,7 @@ export function WidgetStudentCertificates({
           icon={metadata.icon}
           dataScope={metadata.dataScope}
         />
-        <DashboardWidgetContent>
-          {isLoading && certificates.length === 0 ? (
-            <DashboardWidgetQueryState isLoading isError={false} onRetry={() => void refetch()} />
-          ) : isError ? (
-            <DashboardWidgetQueryState isLoading={false} isError onRetry={() => void refetch()} />
-          ) : certificates.length === 0 ? (
-            <div
-              data-testid={DASHBOARD_WIDGET_HANDLES.EMPTY_STATE}
-              className={cn(
-                "flex h-full items-center justify-center px-4 text-center text-neutral-800",
-                !isCompact && "min-h-32",
-              )}
-            >
-              {t("dashboardHome.widgets.studentTiles.certificates.empty")}
-            </div>
-          ) : (
-            <div
-              ref={listScrollFade.ref}
-              data-testid={DASHBOARD_STUDENT_HANDLES.CERTIFICATE_LIST}
-              onScroll={handleScroll}
-              className={cn(
-                "h-full min-h-0 overflow-y-auto",
-                isCompact ? "space-y-1 px-2 pb-2" : "space-y-2 px-3 pb-3",
-                listScrollFade.className,
-              )}
-            >
-              {certificates.map((certificate) => (
-                <Button
-                  key={certificate.id}
-                  type="button"
-                  data-testid={DASHBOARD_STUDENT_HANDLES.certificate(certificate.id)}
-                  variant="ghost"
-                  className={cn(
-                    "group flex h-auto w-full items-center justify-start rounded-mds-card border border-neutral-100 text-left hover:border-primary-200 hover:bg-primary-50",
-                    isCompact ? "gap-2 p-2" : "gap-3 p-3",
-                  )}
-                  onClick={() => setSelectedCertificate(certificate)}
-                >
-                  <span
-                    className={cn(
-                      "flex shrink-0 items-center justify-center rounded-mds-control bg-primary-50 text-primary-700",
-                      isCompact ? "size-8" : "size-9",
-                    )}
-                  >
-                    <Award className="size-4" aria-hidden="true" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="body-sm-md block truncate text-neutral-950">
-                      {certificate.courseTitle ??
-                        t("dashboardHome.widgets.studentTiles.certificates.title")}
-                    </span>
-                    <span className="details block truncate text-neutral-800">
-                      {formatDate(certificate.completionDate ?? certificate.issuedAt)}
-                    </span>
-                  </span>
-                </Button>
-              ))}
-              {isFetching && (
-                <p className="details px-2 py-2 text-center text-neutral-800">
-                  {t("common.button.loading")}
-                </p>
-              )}
-            </div>
-          )}
-        </DashboardWidgetContent>
+        <DashboardWidgetContent>{renderWidgetContent()}</DashboardWidgetContent>
       </DashboardWidgetCard>
 
       <CertificatePreviewModal

@@ -29,22 +29,27 @@ const lessonContext = {
   },
 } as const;
 
+const draftCriterion: ReferencedAiJudgeConfiguration["criteria"][number] = {
+  ref: "C1",
+  title: "Clarifies the objection",
+  expectedBehavior: "Asks a question before proposing a solution.",
+  maxScore: 1,
+  scoreGuidance: [
+    { score: 0, description: "Does not investigate the objection." },
+    { score: 1, description: "Clarifies the reason for the objection." },
+  ],
+};
+
+const draftBlockingError: ReferencedAiJudgeConfiguration["blockingErrors"][number] = {
+  ref: "B1",
+  description: "Invents contractual guarantees.",
+};
+
 const draft: ReferencedAiJudgeConfiguration = {
   taskGoal: "The learner agrees a concrete next step with the buyer.",
   passingThresholdPercent: 70,
-  criteria: [
-    {
-      ref: "C1",
-      title: "Clarifies the objection",
-      expectedBehavior: "Asks a question before proposing a solution.",
-      maxScore: 1,
-      scoreGuidance: [
-        { score: 0, description: "Does not investigate the objection." },
-        { score: 1, description: "Clarifies the reason for the objection." },
-      ],
-    },
-  ],
-  blockingErrors: [{ ref: "B1", description: "Invents contractual guarantees." }],
+  criteria: [draftCriterion],
+  blockingErrors: [draftBlockingError],
 };
 
 const passedValidation: AiJudgeConfigurationValidationResult = {
@@ -147,7 +152,7 @@ describe("AiJudgeConfigurationGenerationWorkflowService", () => {
       ...draft,
       criteria: [
         {
-          ...draft.criteria[0]!,
+          ...draftCriterion,
           expectedBehavior: "Asks a focused question before proposing a solution.",
         },
       ],
@@ -195,15 +200,14 @@ describe("AiJudgeConfigurationGenerationWorkflowService", () => {
 
   it("computes improvement changes from stable references", async () => {
     const { generatorService, validatorService, service, progress, options } = createService();
+    const improvedCriterion = {
+      ...draftCriterion,
+      expectedBehavior: "Asks a focused question before proposing a solution.",
+    };
     const improvedDraft: ReferencedAiJudgeConfiguration = {
       ...draft,
       taskGoal: "The learner agrees and confirms a concrete next step with the buyer.",
-      criteria: [
-        {
-          ...draft.criteria[0]!,
-          expectedBehavior: "Asks a focused question before proposing a solution.",
-        },
-      ],
+      criteria: [improvedCriterion],
     };
     generatorService.generate.mockResolvedValue(improvedDraft);
     validatorService.validate.mockResolvedValue(passedValidation);
@@ -233,8 +237,8 @@ describe("AiJudgeConfigurationGenerationWorkflowService", () => {
           type: "changed",
           targetRef: "C1",
           field: "expectedBehavior",
-          before: draft.criteria[0]!.expectedBehavior,
-          after: improvedDraft.criteria[0]!.expectedBehavior,
+          before: draftCriterion.expectedBehavior,
+          after: improvedCriterion.expectedBehavior,
         },
       ],
     });
@@ -292,7 +296,7 @@ describe("AiJudgeConfigurationGenerationWorkflowService", () => {
     const duplicateReferenceDraft: ReferencedAiJudgeConfiguration = {
       ...draft,
       blockingErrors: [
-        draft.blockingErrors[0]!,
+        draftBlockingError,
         { ref: "B1", description: "Promises an impossible deadline." },
       ],
     };

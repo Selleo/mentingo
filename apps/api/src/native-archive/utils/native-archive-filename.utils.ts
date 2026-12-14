@@ -13,17 +13,20 @@ export function buildNativeArchiveFilename(input: NativeArchiveBuildInput): stri
       : input.learningPath;
   if (!isRecord(root)) return NATIVE_ARCHIVE_DOWNLOAD_FILENAME;
 
-  const titles = root.title;
-  const title =
-    typeof titles === "string"
-      ? titles
-      : isRecord(titles)
-        ? titles[typeof root.baseLanguage === "string" ? root.baseLanguage : "en"]
-        : undefined;
+  const title = resolveRootTitle(root);
   const slug =
     typeof title === "string"
       ? slugify(title, { lower: true, replacement: "-", strict: true, trim: true })
       : "";
 
   return slug ? `${slug}.zip` : NATIVE_ARCHIVE_DOWNLOAD_FILENAME;
+}
+
+function resolveRootTitle(root: Record<string, unknown>) {
+  const titles = root.title;
+
+  if (typeof titles === "string") return titles;
+  if (!isRecord(titles)) return undefined;
+
+  return titles[typeof root.baseLanguage === "string" ? root.baseLanguage : "en"];
 }

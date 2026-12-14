@@ -120,10 +120,10 @@ describe("Native archive asset reuse (e2e)", () => {
     ]);
     expect(afterFirstSync).toEqual({ uploads: 1, copies: 1 });
     expect(countStoredFiles()).toEqual(afterFirstSync);
-    expect(storage.getBytes(storage.copiedKeys[0]!.targetKey)?.toString()).toBe(
+    expect(storage.getBytes(storage.copiedKeys[0].targetKey)?.toString()).toBe(
       LESSON_HANDOUT.content,
     );
     expect(await findImportedLessonFile(sourceCourseId)).toBe(lessonFileAfterFirstSync);
-    expect(lessonFileAfterFirstSync).toBe(storage.copiedKeys[0]!.targetKey);
+    expect(lessonFileAfterFirstSync).toBe(storage.copiedKeys[0].targetKey);
   });
 });

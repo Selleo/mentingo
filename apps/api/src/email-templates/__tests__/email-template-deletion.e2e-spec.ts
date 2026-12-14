@@ -1,5 +1,6 @@
 import { NotFoundException } from "@nestjs/common";
 import { EMAIL_TEMPLATE_EVENTS } from "@repo/email-templates";
+import { requireDefined } from "@repo/shared";
 import { v4 as uuidV4, v5 as uuidV5 } from "uuid";
 
 import { DB_ADMIN } from "src/storage/db/db.providers";
@@ -38,16 +39,15 @@ describe("Email template deletion (e2e)", () => {
       const template = await service.createDraftFromBuiltInEmailTemplate(
         EMAIL_TEMPLATE_EVENTS.WELCOME,
       );
-      await service.publishEmailTemplate(template.id!);
-      await service.deleteEmailTemplate(template.id!);
-      expect(await repository.findEmailTemplateById(template.id!)).toBeUndefined();
-      await expect(service.getEmailTemplate(template.id!)).rejects.toBeInstanceOf(
+      const templateId = requireDefined(template.id, "Draft email template has no id");
+      await service.publishEmailTemplate(templateId);
+      await service.deleteEmailTemplate(templateId);
+      expect(await repository.findEmailTemplateById(templateId)).toBeUndefined();
+      await expect(service.getEmailTemplate(templateId)).rejects.toBeInstanceOf(NotFoundException);
+      await expect(service.restoreEmailTemplate(templateId)).rejects.toBeInstanceOf(
         NotFoundException,
       );
-      await expect(service.restoreEmailTemplate(template.id!)).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
-      await expect(service.deleteEmailTemplate(template.id!)).rejects.toBeInstanceOf(
+      await expect(service.deleteEmailTemplate(templateId)).rejects.toBeInstanceOf(
         NotFoundException,
       );
       const list = await service.listEmailTemplates(1, 100);
@@ -72,11 +72,12 @@ describe("Email template deletion (e2e)", () => {
     const template = await runner.runWithTenant(tenantId, () =>
       service.createDraftFromBuiltInEmailTemplate(EMAIL_TEMPLATE_EVENTS.WELCOME),
     );
+    const templateId = requireDefined(template.id, "Draft email template has no id");
     await expect(
-      runner.runWithTenant(otherTenant.id, () => service.deleteEmailTemplate(template.id!)),
+      runner.runWithTenant(otherTenant.id, () => service.deleteEmailTemplate(templateId)),
     ).rejects.toBeInstanceOf(NotFoundException);
     await expect(
-      runner.runWithTenant(tenantId, () => service.getEmailTemplate(template.id!)),
+      runner.runWithTenant(tenantId, () => service.getEmailTemplate(templateId)),
     ).resolves.toMatchObject({ id: template.id });
   });
 

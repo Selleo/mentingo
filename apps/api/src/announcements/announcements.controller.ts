@@ -8,6 +8,7 @@ import {
   Post,
   UseGuards,
   Query,
+  UnauthorizedException,
 } from "@nestjs/common";
 import {
   PERMISSIONS,
@@ -136,6 +137,8 @@ export class AnnouncementsController {
     @Query("perPage") perPage?: number,
     @CurrentUser("userId") userId?: UUIDType,
   ): Promise<PaginatedResponse<UserAnnouncements>> {
+    if (!userId) throw new UnauthorizedException();
+
     const filters: AnnouncementFilters = {
       title,
       content,
@@ -143,7 +146,7 @@ export class AnnouncementsController {
       isRead: isRead ? isRead === "true" : undefined,
     };
     const announcements = await this.announcementsService.getAnnouncementsForUser(
-      userId!,
+      userId,
       filters,
       language,
       { page, perPage },

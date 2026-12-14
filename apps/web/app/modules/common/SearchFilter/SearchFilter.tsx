@@ -4,6 +4,7 @@ import { debounce } from "lodash-es";
 import { CalendarDays, Search } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { match } from "ts-pattern";
 
 import { Button } from "~/components/ui/button";
 import { Calendar } from "~/components/ui/calendar";
@@ -91,6 +92,12 @@ interface SearchFilterProps {
   onClearAll?: () => void;
   showClearAll?: boolean;
 }
+
+const getStatusSelectValue = (value: FilterValue) =>
+  match(value)
+    .with(undefined, () => "all")
+    .with(true, () => "archived")
+    .otherwise(() => "active");
 
 export const SearchFilter: React.FC<SearchFilterProps> = ({
   id,
@@ -326,13 +333,7 @@ export const SearchFilter: React.FC<SearchFilterProps> = ({
           return (
             <Select
               key={filter?.name}
-              value={
-                values?.[filter?.name] === undefined
-                  ? "all"
-                  : values?.[filter?.name] === true
-                    ? "archived"
-                    : "active"
-              }
+              value={getStatusSelectValue(values?.[filter?.name])}
               onValueChange={(value) => handleChange(filter?.name, value)}
               disabled={isLoading || filter.disabled}
             >

@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 
-import { PERMISSIONS } from "@repo/shared";
+import { PERMISSIONS, requireDefined } from "@repo/shared";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
@@ -203,7 +203,12 @@ describe("Phishing design system", () => {
     await userEvent.click(screen.getByRole("button", { name: "phishing.back" }));
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "phishing.cancel" }));
-    await userEvent.click(screen.getAllByRole("button", { name: "phishing.cancel" }).at(-1)!);
+    await userEvent.click(
+      requireDefined(
+        screen.getAllByRole("button", { name: "phishing.cancel" }).at(-1),
+        "No cancel button",
+      ),
+    );
     expect(fixtures.cancel).toHaveBeenCalledWith("campaign-1");
   });
   it("uses the design-system report table with an accessible name", () => {

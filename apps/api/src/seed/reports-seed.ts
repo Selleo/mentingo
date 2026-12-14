@@ -4,6 +4,7 @@ import {
   LEARNING_PATH_ENROLLMENT_TYPES,
   LEARNING_PATH_STATUSES,
   SYSTEM_ROLE_SLUGS,
+  requireDefined,
 } from "@repo/shared";
 import * as dotenv from "dotenv";
 import { and, asc, eq, inArray, ne } from "drizzle-orm";
@@ -54,7 +55,10 @@ if (!("DATABASE_URL" in process.env) && !("MIGRATOR_DATABASE_URL" in process.env
   throw new Error("MIGRATOR_DATABASE_URL or DATABASE_URL not found on .env");
 }
 
-const connectionString = process.env.MIGRATOR_DATABASE_URL || process.env.DATABASE_URL!;
+const connectionString = requireDefined(
+  process.env.MIGRATOR_DATABASE_URL || process.env.DATABASE_URL,
+  "MIGRATOR_DATABASE_URL or DATABASE_URL is required",
+);
 const sqlConnect = postgres(connectionString);
 const db = drizzle(sqlConnect) as DatabasePg;
 

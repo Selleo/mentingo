@@ -84,7 +84,7 @@ describe("native archive ZIP", () => {
           "course/b.txt",
         ]);
         expect(new Set(parsed.manifest.assets.map((asset) => asset.path)).size).toBe(1);
-        expect((await buffer(parsed.openAsset(parsed.manifest.assets[0]!.path))).toString()).toBe(
+        expect((await buffer(parsed.openAsset(parsed.manifest.assets[0].path))).toString()).toBe(
           "same bytes",
         );
       } finally {
@@ -145,7 +145,7 @@ describe("native archive ZIP", () => {
           asset.path,
           {
             uncompressedSize: asset.byteLength,
-            stream: () => Readable.from([contents[index]!]),
+            stream: () => Readable.from([contents[index]]),
           } as never,
         ]),
       );
@@ -249,7 +249,7 @@ describe("native archive ZIP", () => {
     try {
       const [handout] = parsed.manifest.assets;
 
-      expect((await buffer(parsed.openAsset(handout!.path))).toString()).toBe("handout bytes");
+      expect((await buffer(parsed.openAsset(handout.path))).toString()).toBe("handout bytes");
       expect(() => parsed.openAsset("manifest.json")).toThrow("nativeArchive.error.missingAsset");
     } finally {
       await parsed.cleanup();
@@ -270,7 +270,7 @@ describe("native archive ZIP", () => {
     ];
     const entriesByPath = new Map([
       [
-        assets[0]!.path,
+        assets[0].path,
         { uncompressedSize: content.length, stream: () => Readable.from([content]) } as never,
       ],
     ]);

@@ -17,6 +17,7 @@ import {
   type BuiltInEmailTemplateKey,
   ACCOUNT_SETTINGS_PATH,
   type LocalizedText,
+  requireDefined,
 } from "@repo/shared";
 import { isEqual } from "lodash";
 
@@ -113,9 +114,12 @@ export class DefaultAutomationSetupService {
       const placeholders = definition.variables.map(toTemplatePlaceholder);
 
       if (template.event === AUTOMATION_EVENT_KINDS.ADMIN_OVERDUE_COURSES) {
-        const summary = getBuiltInTemplatePublication(template.event).placeholders.find(
-          ({ name }) => name === "overdue_courses_summary",
-        )!;
+        const summary = requireDefined(
+          getBuiltInTemplatePublication(template.event).placeholders.find(
+            ({ name }) => name === "overdue_courses_summary",
+          ),
+          "Built-in overdue courses template is missing the overdue_courses_summary placeholder",
+        );
 
         const courses = placeholders.find(({ name }) => name === "courses");
 

@@ -4,6 +4,7 @@ import { Readable } from "node:stream";
 import {
   ENTITY_TYPES,
   LESSON_TYPES,
+  requireDefined,
   SUPPORTED_LANGUAGES,
   VIDEO_PROCESSING_STATUSES,
   VIDEO_PROVIDERS,
@@ -278,6 +279,15 @@ describe("Course transfer media (e2e)", () => {
     return transferDriver.transferOperation(operation.id);
   };
 
+  const exportCourseToTarget = async (courseId: UUIDType) => {
+    const { targetCourseId } = await exportCourseToTenant(app, sourceHttp, courseId, target);
+
+    return requireDefined(targetCourseId, "Course export did not create a target course");
+  };
+
+  const getProviderVideoId = (hostedVideo: { providerVideoId: string | null }) =>
+    requireDefined(hostedVideo.providerVideoId, "Hosted video has no provider video id");
+
   const sendBunnyWebhook = (videoGuid: string, bunnyStatus: number) =>
     request(app.getHttpServer())
       .post("/api/file/bunny/webhook")
@@ -367,9 +377,9 @@ describe("Course transfer media (e2e)", () => {
       const sourceReference = buildSourceVideoReference(videoRoute.sourceStorage);
       const { courseId } = await createCourseWithLessonVideo(sourceReference);
 
-      const { targetCourseId } = await exportCourseToTenant(app, sourceHttp, courseId, target);
+      const targetCourseId = await exportCourseToTarget(courseId);
 
-      const [targetLesson] = await findTargetLessons(db, runAsTenant, target, targetCourseId!);
+      const [targetLesson] = await findTargetLessons(db, runAsTenant, target, targetCourseId);
       await expectVideoCopyOutcome(videoRoute, sourceReference, targetLesson.fileS3Key);
     });
   });
@@ -383,8 +393,8 @@ describe("Course transfer media (e2e)", () => {
       const { courseId } = await createCourseWithEmbeddedVideo(
         buildSourceVideoReference(VIDEO_STORAGES.BUNNY),
       );
-      const { targetCourseId } = await exportCourseToTenant(app, sourceHttp, courseId, target);
-      const [targetLesson] = await findTargetLessons(db, runAsTenant, target, targetCourseId!);
+      const targetCourseId = await exportCourseToTarget(courseId);
+      const [targetLesson] = await findTargetLessons(db, runAsTenant, target, targetCourseId);
       const [hostedVideo] = await findTargetHostedVideos();
 
       expect(await readTargetLessonContent(targetLesson.id)).toContain(
@@ -392,7 +402,7 @@ describe("Course transfer media (e2e)", () => {
       );
 
       await sendBunnyWebhook(
-        hostedVideo.providerVideoId!,
+        getProviderVideoId(hostedVideo),
         BUNNY_WEBHOOK_VIDEO_STATUSES.FINISHED,
       ).expect(201);
 
@@ -404,12 +414,12 @@ describe("Course transfer media (e2e)", () => {
     it("reuses the copy when the course is synchronized again", async () => {
       const sourceReference = buildSourceVideoReference(VIDEO_STORAGES.BUNNY);
       const { courseId } = await createCourseWithLessonVideo(sourceReference);
-      const { targetCourseId } = await exportCourseToTenant(app, sourceHttp, courseId, target);
-      const [firstLesson] = await findTargetLessons(db, runAsTenant, target, targetCourseId!);
+      const targetCourseId = await exportCourseToTarget(courseId);
+      const [firstLesson] = await findTargetLessons(db, runAsTenant, target, targetCourseId);
 
       await syncExportedCourse(courseId);
 
-      const [syncedLesson] = await findTargetLessons(db, runAsTenant, target, targetCourseId!);
+      const [syncedLesson] = await findTargetLessons(db, runAsTenant, target, targetCourseId);
       expect(syncedLesson.fileS3Key).toBe(firstLesson.fileS3Key);
       expect(bunnyStreamServiceMock.createVideo).toHaveBeenCalledTimes(1);
       expect(await findTargetHostedVideos()).toHaveLength(1);
@@ -419,7 +429,7 @@ describe("Course transfer media (e2e)", () => {
       const { courseId } = await createCourseWithLessonVideo(
         buildSourceVideoReference(VIDEO_STORAGES.BUNNY),
       );
-      const { targetCourseId } = await exportCourseToTenant(app, sourceHttp, courseId, target);
+      const targetCourseId = await exportCourseToTarget(courseId);
       const [failedCopy] = await findTargetHostedVideos();
       await dbAdmin
         .update(hostedVideos)
@@ -429,7 +439,7 @@ describe("Course transfer media (e2e)", () => {
       await syncExportedCourse(courseId);
 
       const reuploadedCopy = await findHostedVideo(failedCopy.id);
-      const [syncedLesson] = await findTargetLessons(db, runAsTenant, target, targetCourseId!);
+      const [syncedLesson] = await findTargetLessons(db, runAsTenant, target, targetCourseId);
       expect(bunnyStreamServiceMock.delete).toHaveBeenCalledWith(failedCopy.providerVideoId);
       expect(reuploadedCopy.status).toBe(HOSTED_VIDEO_STATUSES.PROCESSING);
       expect(reuploadedCopy.providerVideoId).not.toBe(failedCopy.providerVideoId);
@@ -482,10 +492,10 @@ describe("Course transfer media (e2e)", () => {
         buildSourceVideoReference(VIDEO_STORAGES.BUNNY),
       );
 
-      const { targetCourseId } = await exportCourseToTenant(app, sourceHttp, courseId, target);
+      const targetCourseId = await exportCourseToTarget(courseId);
 
       const [hostedVideo] = await findTargetHostedVideos();
-      const [targetLesson] = await findTargetLessons(db, runAsTenant, target, targetCourseId!);
+      const [targetLesson] = await findTargetLessons(db, runAsTenant, target, targetCourseId);
       expect(bunnyStreamServiceMock.createVideo).toHaveBeenCalledTimes(1);
       expect(bunnyStreamServiceMock.uploadVideoContent).toHaveBeenCalledWith(
         expect.objectContaining({ videoId: adoptedVideoGuid }),
@@ -536,7 +546,11 @@ describe("Course transfer media (e2e)", () => {
         });
         await createResourceFactory(db)
           .linkedTo({ entityId: lesson.id, entityType: ENTITY_TYPES.LESSON })
-          .create({ id: resourceId, reference: hostedVideo.reference!, contentType: "video/mp4" });
+          .create({
+            id: resourceId,
+            reference: requireDefined(hostedVideo.reference, "Hosted video has no reference"),
+            contentType: "video/mp4",
+          });
         return lesson.id;
       });
 
@@ -548,7 +562,7 @@ describe("Course transfer media (e2e)", () => {
       async ({ bunnyStatus, hostedStatus, placeholder }) => {
         const { hostedVideo, lessonId } = await createTargetLessonWithProcessingCopy();
 
-        await sendBunnyWebhook(hostedVideo.providerVideoId!, bunnyStatus).expect(201);
+        await sendBunnyWebhook(getProviderVideoId(hostedVideo), bunnyStatus).expect(201);
 
         expect((await findHostedVideo(hostedVideo.id)).status).toBe(hostedStatus);
         const lessonContent = await readTargetLessonContent(lessonId);
@@ -568,7 +582,7 @@ describe("Course transfer media (e2e)", () => {
           tenantId: target.id,
           copiedFromTenantId: source.id,
         });
-        const videoGuid = isVideoKnown ? hostedVideo.providerVideoId! : randomUUID();
+        const videoGuid = isVideoKnown ? getProviderVideoId(hostedVideo) : randomUUID();
 
         await sendBunnyWebhook(videoGuid, BUNNY_WEBHOOK_VIDEO_STATUSES.FINISHED).expect(httpStatus);
 
@@ -590,7 +604,7 @@ describe("Course transfer media (e2e)", () => {
       });
 
       await sendBunnyWebhook(
-        hostedVideo.providerVideoId!,
+        getProviderVideoId(hostedVideo),
         BUNNY_WEBHOOK_VIDEO_STATUSES.FINISHED,
       ).expect(201);
 

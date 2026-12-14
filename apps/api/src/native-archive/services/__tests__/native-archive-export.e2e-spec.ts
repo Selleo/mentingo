@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
 import { faker } from "@faker-js/faker";
+import { requireDefined } from "@repo/shared";
 import request from "supertest";
 
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
@@ -304,11 +305,11 @@ describe("NativeArchive export (e2e)", () => {
     ];
     expect(archive.manifest.assets).toHaveLength(expectedAssets.length);
     for (const expected of expectedAssets) {
-      const manifestAsset = archive.manifest.assets.find(
-        (asset) => asset.sourceReference === expected.reference,
+      const manifestAsset = requireDefined(
+        archive.manifest.assets.find((asset) => asset.sourceReference === expected.reference),
+        `Manifest asset ${expected.reference} is missing`,
       );
-      expect(manifestAsset).toBeDefined();
-      expect(archive.assetContents.get(manifestAsset!.path)).toEqual(expected.bytes);
+      expect(archive.assetContents.get(manifestAsset.path)).toEqual(expected.bytes);
     }
     expect(
       archive.manifest.assets.find(
@@ -411,8 +412,8 @@ describe("NativeArchive export (e2e)", () => {
       expect.stringMatching(new RegExp(`^${getNativeArchiveExportPrefix(tenantId)}`)),
     ]);
     expect(storage.copiedKeys[0]).not.toBe(storage.uploadedKeys[0]);
-    expect((await storage.readArchive(storage.copiedKeys[0]!)).courses).toEqual(
-      (await storage.readArchive(storage.uploadedKeys[0]!)).courses,
+    expect((await storage.readArchive(storage.copiedKeys[0])).courses).toEqual(
+      (await storage.readArchive(storage.uploadedKeys[0])).courses,
     );
   });
 

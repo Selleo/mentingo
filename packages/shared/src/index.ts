@@ -93,6 +93,7 @@ export * from "./utils/iframeUrls";
 export * from "./utils/mentions";
 export * from "./utils/normalizeAuthoringQuizQuestionOrder";
 export * from "./utils/permissions";
+export * from "./utils/requireDefined";
 export * from "./utils/sanitizeQuizQuestionTitle";
 export * from "./utils/sanitizeRichText";
 export * from "./utils/sanitizeRichTextSummary";

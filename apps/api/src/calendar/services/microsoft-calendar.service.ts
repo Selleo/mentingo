@@ -390,8 +390,8 @@ export class MicrosoftCalendarService {
     const shouldRebuildWindow = forceFullSync || this.shouldRebuildWindow(connection);
     const window = shouldRebuildWindow ? this.buildSyncWindow() : null;
 
-    let nextUrl = shouldRebuildWindow
-      ? this.microsoftGraphApiClient.buildInitialDeltaUrl(window!.start, window!.end)
+    let nextUrl = window
+      ? this.microsoftGraphApiClient.buildInitialDeltaUrl(window.start, window.end)
       : connection.syncCursor;
 
     if (!nextUrl) {

@@ -229,6 +229,40 @@ export function WidgetTodoTasks({
     />
   );
 
+  const renderTaskList = () => {
+    if (isLoading || isError) {
+      return (
+        <DashboardWidgetQueryState
+          isLoading={isLoading}
+          isError={isError}
+          onRetry={() => void refetch()}
+        />
+      );
+    }
+
+    if (tasks.length === 0) {
+      return (
+        <p className="px-2 py-6 text-center text-sm text-neutral-800">
+          {t("dashboardHome.widgets.todoTasks.empty")}
+        </p>
+      );
+    }
+
+    return (
+      <DndContext collisionDetection={sectionCollisionDetection} onDragEnd={handleDragEnd}>
+        <SortableContext
+          items={tasks.map((task) => task.id)}
+          strategy={verticalListSortingStrategy}
+        >
+          <div className={isCompact ? "space-y-1" : "space-y-2"}>
+            {activeTasks.map(renderTask)}
+            {completedTasks.map(renderTask)}
+          </div>
+        </SortableContext>
+      </DndContext>
+    );
+  };
+
   return (
     <DashboardWidgetCard testId={DASHBOARD_WIDGET_HANDLES.TODO_TASKS}>
       <DashboardWidgetHeader
@@ -247,29 +281,7 @@ export function WidgetTodoTasks({
             listScrollFade.className,
           )}
         >
-          {isLoading || isError ? (
-            <DashboardWidgetQueryState
-              isLoading={isLoading}
-              isError={isError}
-              onRetry={() => void refetch()}
-            />
-          ) : tasks.length === 0 ? (
-            <p className="px-2 py-6 text-center text-sm text-neutral-800">
-              {t("dashboardHome.widgets.todoTasks.empty")}
-            </p>
-          ) : (
-            <DndContext collisionDetection={sectionCollisionDetection} onDragEnd={handleDragEnd}>
-              <SortableContext
-                items={tasks.map((task) => task.id)}
-                strategy={verticalListSortingStrategy}
-              >
-                <div className={isCompact ? "space-y-1" : "space-y-2"}>
-                  {activeTasks.map(renderTask)}
-                  {completedTasks.map(renderTask)}
-                </div>
-              </SortableContext>
-            </DndContext>
-          )}
+          {renderTaskList()}
         </div>
 
         <form

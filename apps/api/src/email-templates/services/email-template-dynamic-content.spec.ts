@@ -17,6 +17,7 @@ import {
   deriveAutomationBranchFieldValues,
   resolveAutomationEventFieldSourceKey,
   type AutomationEmailBranchPlan,
+  requireDefined,
   SUPPORTED_LANGUAGES,
   type SupportedLanguages,
 } from "@repo/shared";
@@ -50,8 +51,8 @@ function render(
   }
   const publication = getBuiltInTemplatePublication(plan.templateKey);
   return renderEmailTemplate({
-    document: publication.content[language]!,
-    subject: publication.subject[language]!,
+    document: requireDefined(publication.content[language], `Missing ${language} content`),
+    subject: requireDefined(publication.subject[language], `Missing ${language} subject`),
     variables: fields,
     language,
     branding,
@@ -103,8 +104,11 @@ describe.each(Object.values(SUPPORTED_LANGUAGES))(
             const platformLines = platform.text.split("\n").filter((line) => line.trim());
             const expectedLines = expected.text.split("\n").filter((line) => line.trim());
             expect(expectedLines.length).toBeGreaterThanOrEqual(4);
-            expectedLines[0] = platformLines[0]!;
-            expectedLines[expectedLines.length - 3] = platformLines[platformLines.length - 3]!;
+            expectedLines[0] = requireDefined(platformLines.at(0), "Missing first platform line");
+            expectedLines[expectedLines.length - 3] = requireDefined(
+              platformLines.at(-3),
+              "Missing platform footer line",
+            );
             expect(normalize(actual.text)).toContain(normalize(expectedLines.join("\n")));
           } else {
             expect(normalize(actual.text)).toContain(normalize(expected.text));

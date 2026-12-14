@@ -3,6 +3,7 @@ import { Link, useLocation, useSearchParams } from "@remix-run/react";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { match } from "ts-pattern";
 import { z } from "zod";
 
 import { version } from "~/../version.json";
@@ -125,11 +126,10 @@ export default function LoginPage() {
   };
 
   if (magicLinkToken) {
-    const statusMessage = isMagicLinkPending
-      ? t("loginView.magicLink.checking")
-      : isMagicLinkSuccess
-        ? t("loginView.magicLink.success")
-        : t("loginView.magicLink.error");
+    const statusMessage = match({ isMagicLinkPending, isMagicLinkSuccess })
+      .with({ isMagicLinkPending: true }, () => t("loginView.magicLink.checking"))
+      .with({ isMagicLinkSuccess: true }, () => t("loginView.magicLink.success"))
+      .otherwise(() => t("loginView.magicLink.error"));
 
     return (
       <MagicLinkVerificationCard
