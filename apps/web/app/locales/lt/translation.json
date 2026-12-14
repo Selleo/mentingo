@@ -1,4 +1,20 @@
 {
+  "voiceLimits": {
+    "name": "Voice Mentor",
+    "warning": "Liko nedaug laiko pokalbiui balsu.",
+    "grace": "Netrukus užbaikite pokalbį balsu.",
+    "blocked": "Balsas nepasiekiamas. Tęskite pokalbį raštu.",
+    "base": "Pradinis limitas",
+    "adjustment": "Pakeitimai",
+    "total": "Bendras limitas",
+    "used": "Panaudota",
+    "remaining": "Liko",
+    "individual": "Vienam asmeniui",
+    "renewal": "Atnaujinimas",
+    "trial": "Bandomojo laikotarpio pabaiga",
+    "updated": "Atnaujinta",
+    "unavailable": "Balso naudojimo duomenys laikinai nepasiekiami."
+  },
   "aiPerson": {
     "referenceUnavailable": "Šis asmuo šiame pokalbyje nepasiekiamas. Įveskite @ ir pasirinkite pasiekiamą asmenį.",
     "choose": "Pasirinkite asmenį arba prieš siųsdami pašalinkite @",

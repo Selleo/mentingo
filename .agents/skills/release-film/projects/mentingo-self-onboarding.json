@@ -4854,6 +4854,7 @@
       "title": "AI mentor practice",
       "description": "Learn to use ai mentor practice.",
       "specPaths": [
+        "docs/specs/organization-settings-business-spec.md",
         "docs/specs/ai-mentor-lessons-business-spec.md"
       ],
       "watchPaths": [
@@ -4968,6 +4969,7 @@
             "ai-mentor"
           ],
           "specPaths": [
+            "docs/specs/organization-settings-business-spec.md",
             "docs/specs/ai-mentor-lessons-business-spec.md",
             "docs/specs/personal-dashboard-business-spec.md"
           ],
@@ -4984,10 +4986,10 @@
           "actions": [
             "Select the voice action on the dashboard’s prepared practice card and open the same attempt in full-screen voice mode.",
             "Grant only the test browser's microphone fixture and speak the staged response.",
-            "Inspect the transcript and mentor reply, then return to text mode."
+            "Inspect the transcript and mentor reply. With a simulated voice limit, show the warning and continue by text in the same attempt."
           ],
           "outcomes": [
-            "Voice exchange and transcript are visible without losing the practice."
+            "Voice exchange and transcript remain available when voice access ends. The learner sees no usage figures."
           ]
         },
         {
@@ -5838,6 +5840,7 @@
           ],
           "actions": [
             "Open Organization settings.",
+            "When enabled, review Voice Mentor usage, remaining time and the renewal date.",
             "Adjust a supported age limit, default currency or parallel live-training limit.",
             "Save and reopen the settings."
           ],

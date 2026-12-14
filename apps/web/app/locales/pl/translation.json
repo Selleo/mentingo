@@ -1,4 +1,20 @@
 {
+  "voiceLimits": {
+    "name": "Voice Mentor",
+    "warning": "Zostało niewiele czasu na rozmowę głosową.",
+    "grace": "Dokończ rozmowę głosową. Za chwilę przejdziemy na tekst.",
+    "blocked": "Głos jest niedostępny. Możesz kontynuować na czacie tekstowym.",
+    "base": "Pula podstawowa",
+    "adjustment": "Korekty",
+    "total": "Łączna pula",
+    "used": "Wykorzystano",
+    "remaining": "Pozostało",
+    "individual": "Na osobę",
+    "renewal": "Odnowienie",
+    "trial": "Koniec okresu próbnego",
+    "updated": "Ostatnia aktualizacja",
+    "unavailable": "Dane o zużyciu głosu są chwilowo niedostępne."
+  },
   "aiPerson": {
     "referenceUnavailable": "Ta osoba jest niedostępna w tej rozmowie. Wpisz @, aby wybrać dostępną osobę.",
     "choose": "Wybierz osobę lub usuń @, aby wysłać",

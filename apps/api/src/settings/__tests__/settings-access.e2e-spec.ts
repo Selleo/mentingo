@@ -34,6 +34,46 @@ describe("Settings access (e2e)", () => {
     await context.app.close();
   });
 
+  it("shows a cached voice-usage summary to an organization administrator", async () => {
+    const actor = await arrangeSettingsActor(context, SETTINGS_ACTORS.ADMIN);
+    const summary = {
+      period: "2026-03",
+      baseMinutes: 600,
+      adjustment: 60,
+      total: 39600000,
+      used: 5000,
+      remaining: 39595000,
+      individualMinutes: 120,
+      percent: 0,
+      asOf: Date.now(),
+    };
+    const previousOrigin = process.env.VOICE_MC_ORIGIN;
+    const previousSecret = process.env.VOICE_CORE_SECRET;
+    process.env.VOICE_MC_ORIGIN = "https://control.test";
+    process.env.VOICE_CORE_SECRET = "test".repeat(12);
+    const fetchMock = jest.spyOn(global, "fetch").mockResolvedValue(Response.json(summary));
+    try {
+      const get = () =>
+        request(context.app.getHttpServer())
+          .get("/api/settings/voice-usage")
+          .set("Cookie", actor.cookie)
+          .expect(200);
+      expect((await get()).body.data).toEqual(summary);
+      await get();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock).toHaveBeenCalledWith(
+        `https://control.test/voice/v1/core/${actor.user.tenantId}/summary`,
+        expect.objectContaining({ redirect: "error" }),
+      );
+    } finally {
+      fetchMock.mockRestore();
+      if (previousOrigin === undefined) delete process.env.VOICE_MC_ORIGIN;
+      else process.env.VOICE_MC_ORIGIN = previousOrigin;
+      if (previousSecret === undefined) delete process.env.VOICE_CORE_SECRET;
+      else process.env.VOICE_CORE_SECRET = previousSecret;
+    }
+  });
+
   it.each(ADMIN_ONLY_SETTINGS_ENDPOINTS)(
     "forbids a student from calling $method $path",
     async ({ method, path, body }) => {

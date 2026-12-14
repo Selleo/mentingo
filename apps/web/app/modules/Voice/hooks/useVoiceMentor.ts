@@ -38,6 +38,7 @@ type VoiceMentorProps = {
   onLearnerTranscription?: (revision: LearnerTranscriptRevision) => void;
   onMentorResponseDelta?: (text: string) => void;
   onMentorResponseCompleted?: (text: string) => void;
+  onVoiceBlocked?: () => void;
   onAudioStarted?: () => void;
   onAudioOutputCompleted?: () => void;
   onAudioInterrupted?: () => void;
@@ -52,6 +53,7 @@ export function useVoiceMentor({
   onLearnerTranscription,
   onMentorResponseDelta,
   onMentorResponseCompleted,
+  onVoiceBlocked,
   onAudioStarted,
   onAudioOutputCompleted,
   onAudioInterrupted,
@@ -77,6 +79,11 @@ export function useVoiceMentor({
   const showErrorToastRef = useRef<(translationKey: string) => void>(() => undefined);
   const { t } = useTranslation();
   const { toast } = useToast();
+  const blockedRef = useRef(false);
+  const onBlockedRef = useRef(onVoiceBlocked);
+  useEffect(() => {
+    onBlockedRef.current = onVoiceBlocked;
+  }, [onVoiceBlocked]);
 
   const [isRecording, setIsRecording] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
@@ -280,11 +287,23 @@ export function useVoiceMentor({
       onAudioInterrupted: () => onAudioInterruptedRef.current?.(),
     });
 
+    const handleEntitlement = ({ state }: { state: string }) => {
+      if (state === "blocked") {
+        blockedRef.current = true;
+        void teardownVoiceMentorCapture().catch(() => undefined);
+        onBlockedRef.current?.();
+        showErrorToastRef.current("voiceLimits.blocked");
+      }
+      if (state === "warning") showErrorToastRef.current("voiceLimits.warning");
+      if (state === "grace") showErrorToastRef.current("voiceLimits.grace");
+    };
+    socketRef.current.on(VOICE_SOCKET_EVENT.ENTITLEMENT, handleEntitlement);
     for (const event of SUPPORTED_VOICE_MENTOR_SOCKET_EVENTS) {
       socketRef.current.on(event, handlers[event]);
     }
 
     return () => {
+      socketRef.current?.off(VOICE_SOCKET_EVENT.ENTITLEMENT, handleEntitlement);
       for (const event of SUPPORTED_VOICE_MENTOR_SOCKET_EVENTS) {
         socketRef.current?.off(event, handlers[event]);
       }
@@ -302,6 +321,7 @@ export function useVoiceMentor({
 
   const beginVoiceMentorCapture = async () => {
     if (!streamerRef.current || !audioPlayerRef.current) return false;
+    blockedRef.current = false;
     setIsStarting(true);
     setConnectionState(VOICE_CONNECTION_STATE.CONNECTED);
     setRecoveryErrorCode(null);
@@ -319,6 +339,7 @@ export function useVoiceMentor({
         ...voiceTarget,
       });
 
+      if (blockedRef.current) return false;
       setIsRecording(true);
       setIsMuted(false);
       return true;

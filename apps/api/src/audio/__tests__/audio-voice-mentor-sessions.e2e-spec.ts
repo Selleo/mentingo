@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 
 import { LUMA_SOCKET_EMIT_EVENTS } from "@mentingo/luma-sdk";
 import { SUPPORTED_LANGUAGES, VOICE_ACTION, VOICE_SOCKET_EVENT } from "@repo/shared";
@@ -322,6 +322,31 @@ describe("Voice mentor sessions over voice sockets (e2e)", () => {
     const confirmation = await fakeLuma.confirmAudioStarted(socket.sessionId, sessionRunId);
 
     expect(await socket.waitForMessage(VOICE_SOCKET_EVENT.AUDIO_STARTED)).toEqual(confirmation);
+  });
+
+  it("signs a voice session and forwards voice entitlement decisions until cutoff", async () => {
+    const previous = process.env.VOICE_CORE_SECRET;
+    const secret = randomUUID();
+    process.env.VOICE_CORE_SECRET = secret;
+    try {
+      const { lesson, socket, learner } = await arrangeEnrolledLearnerSocket();
+      await arrangeStartedVoiceMentor(socket, fakeLuma, lesson.lessonId, sessionRunId);
+      const auth = fakeLuma.connections[0].socket.handshake.auth;
+      expect(auth.tenantId).toBe(tenantId);
+      expect(auth.voiceProof).toBe(
+        createHmac("sha256", secret)
+          .update(JSON.stringify([tenantId, learner.id, socket.sessionId, auth.voiceTimestamp]))
+          .digest("hex"),
+      );
+      await fakeLuma.sendToSession(socket.sessionId, "audio:entitlement", { state: "blocked" });
+      expect(await socket.waitForMessage(VOICE_SOCKET_EVENT.ENTITLEMENT)).toEqual({
+        state: "blocked",
+      });
+      await fakeLuma.waitForDisconnect(socket.sessionId);
+    } finally {
+      if (previous === undefined) delete process.env.VOICE_CORE_SECRET;
+      else process.env.VOICE_CORE_SECRET = previous;
+    }
   });
 
   it("keeps one Luma session and one conversation when the learner restarts the same lesson", async () => {

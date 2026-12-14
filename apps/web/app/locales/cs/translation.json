@@ -1,4 +1,20 @@
 {
+  "voiceLimits": {
+    "name": "Voice Mentor",
+    "warning": "Zbývá málo času na hlasový hovor.",
+    "grace": "Brzy dokončete hlasový hovor.",
+    "blocked": "Hlas není k dispozici. Pokračujte v textovém chatu.",
+    "base": "Základní limit",
+    "adjustment": "Úpravy",
+    "total": "Celkový limit",
+    "used": "Využito",
+    "remaining": "Zbývá",
+    "individual": "Na osobu",
+    "renewal": "Obnovení",
+    "trial": "Konec zkušební doby",
+    "updated": "Aktualizováno",
+    "unavailable": "Údaje o využití hlasu jsou dočasně nedostupné."
+  },
   "aiPerson": {
     "referenceUnavailable": "Tato osoba není v této konverzaci dostupná. Pomocí @ vyberte dostupnou osobu.",
     "choose": "Pro odeslání vyberte osobu nebo odstraňte @",

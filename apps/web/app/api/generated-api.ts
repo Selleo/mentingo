@@ -472,6 +472,20 @@ export interface HandleMagicLinkResponse {
   };
 }
 
+export interface GetVoiceUsageResponse {
+  data: {
+    period: string;
+    baseMinutes: number;
+    adjustment: number;
+    total: number;
+    used: number;
+    remaining: number;
+    individualMinutes: number;
+    percent: number;
+    asOf: number;
+  } | null;
+}
+
 export interface GetPublicGlobalSettingsResponse {
   data: {
     unregisteredUserCoursesAccessibility: boolean;
@@ -36224,6 +36238,24 @@ export interface UpdateTenantResponse {
   };
 }
 
+export interface ReceiveEntitlementBody {
+  /** @format uuid */
+  eventId: string;
+  type: "entitlement.threshold_reached";
+  feature: "voice_mentor";
+  threshold: 80 | 100;
+  /** @min 0 */
+  usedSeconds: number;
+  /** @min 0 */
+  totalSeconds: number;
+  /** @format date-time */
+  occurredAt: string;
+}
+
+export interface ReceiveEntitlementResponse {
+  data: boolean;
+}
+
 export interface GetTenantUsageSummaryResponse {
   data: {
     /** @min 0 */
@@ -41855,6 +41887,20 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         path: `/api/auth/magic-link/verify`,
         method: "GET",
         query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name SettingsControllerGetVoiceUsage
+     * @request GET:/api/settings/voice-usage
+     */
+    settingsControllerGetVoiceUsage: (params: RequestParams = {}) =>
+      this.request<GetVoiceUsageResponse, any>({
+        path: `/api/settings/voice-usage`,
+        method: "GET",
         format: "json",
         ...params,
       }),
@@ -52026,6 +52072,27 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       this.request<void, void>({
         path: `/api/integration/tenants/${tenantId}`,
         method: "DELETE",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Integration
+     * @name IntegrationControllerReceiveEntitlement
+     * @request POST:/api/integration/tenants/{tenantId}/entitlements/events
+     */
+    integrationControllerReceiveEntitlement: (
+      tenantId: string,
+      data: ReceiveEntitlementBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<ReceiveEntitlementResponse, void>({
+        path: `/api/integration/tenants/${tenantId}/entitlements/events`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
         ...params,
       }),
 

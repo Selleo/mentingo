@@ -100,7 +100,9 @@ import {
   UpdateDashboardSettingsBody,
   ResetDashboardSettingsBody,
 } from "./schemas/update-settings.schema";
+import { voiceUsageSchema, type VoiceUsage } from "./schemas/voice-usage.schema";
 import { SettingsService } from "./settings.service";
+import { readVoiceUsage } from "./voice-usage";
 
 import type {
   PublicAdminSettings as AdminSettingsJSONContentSchema,
@@ -112,6 +114,15 @@ import type {
 @Controller("settings")
 export class SettingsController {
   constructor(private readonly settingsService: SettingsService) {}
+
+  @Get("voice-usage")
+  @RequirePermission(PERMISSIONS.SETTINGS_MANAGE)
+  @Validate({ response: baseResponse(Type.Union([voiceUsageSchema, Type.Null()])) })
+  async getVoiceUsage(
+    @CurrentUser() user: CurrentUserType,
+  ): Promise<BaseResponse<VoiceUsage | null>> {
+    return new BaseResponse(await readVoiceUsage(user.tenantId));
+  }
 
   @Public()
   @Get("global")

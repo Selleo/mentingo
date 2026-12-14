@@ -40,6 +40,7 @@ import { learningFactSchema } from "src/competencies/schemas/competencies.schema
 import { CourseService } from "src/courses/course.service";
 import { enrolledCourseGroupsPayload } from "src/courses/schemas/course.schema";
 import { createCoursesEnrollmentSchema } from "src/courses/schemas/createCoursesEnrollment";
+import { thresholdSchema, type Threshold } from "src/events/tenant/voice.event";
 import {
   allGroupsSchema,
   groupLanguageSchema,
@@ -417,6 +418,27 @@ export class IntegrationController {
         keyTenant,
       ),
     );
+  }
+
+  @Post("tenants/:tenantId/entitlements/events")
+  @RequirePermission(PERMISSIONS.INTEGRATION_API_USE)
+  @IntegrationTenantOptional()
+  @HttpCode(HttpStatus.OK)
+  @Validate({
+    request: [
+      { type: "param", name: "tenantId", schema: UUIDSchema },
+      { type: "body", schema: thresholdSchema },
+    ],
+    response: baseResponse(Type.Boolean()),
+  })
+  async receiveEntitlement(
+    @Param("tenantId") tenantId: UUIDType,
+    @Body() alert: Threshold,
+    @CurrentUser() actor: CurrentUserType,
+    @IntegrationKeyTenant() keyTenant: IntegrationKeyTenantContext,
+  ) {
+    await this.integrationService.receiveEntitlement(tenantId, actor, keyTenant, alert);
+    return new BaseResponse(true);
   }
 
   @Get("tenants/:tenantId/usage-summary")

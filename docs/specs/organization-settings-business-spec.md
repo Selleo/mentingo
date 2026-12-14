@@ -17,6 +17,8 @@ For HR and L&D, this matters because learning programs often need to follow comp
 
 ## Feature Functions
 
+Administrators with settings management access can review Voice Mentor usage when the connected service makes it available. Organization settings show the base allowance, adjustments, total, used and remaining time, per-person allowance, renewal and last update. A cached reading may be shown during an outage. Changes to allowances are managed outside the learning platform. Authorized integration alerts notify administrators in the application and by email.
+
 - Require SSO sign-in by turning off password login in the organization's login methods.
 - Require invite-only registration when open self-registration should be disabled.
 - Enable or disable user email triggers used by operational learning workflows.

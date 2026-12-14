@@ -1,4 +1,20 @@
 {
+  "voiceLimits": {
+    "name": "Voice Mentor",
+    "warning": "Die Sprachzeit wird knapp.",
+    "grace": "Bitte beende das Sprachgespräch bald.",
+    "blocked": "Sprache ist nicht verfügbar. Schreibe im Chat weiter.",
+    "base": "Grundkontingent",
+    "adjustment": "Anpassungen",
+    "total": "Gesamt",
+    "used": "Verbraucht",
+    "remaining": "Übrig",
+    "individual": "Pro Person",
+    "renewal": "Erneuerung",
+    "trial": "Ende der Testphase",
+    "updated": "Letzte Aktualisierung",
+    "unavailable": "Sprachnutzung ist vorübergehend nicht verfügbar."
+  },
   "aiPerson": {
     "referenceUnavailable": "Diese Person ist in dieser Unterhaltung nicht verfügbar. Wähle mit @ eine verfügbare Person aus.",
     "choose": "Person auswählen oder @ zum Senden entfernen",

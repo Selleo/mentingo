@@ -1,4 +1,20 @@
 {
+  "voiceLimits": {
+    "name": "Voice Mentor",
+    "warning": "Voice time is running low.",
+    "grace": "Please wrap up your voice conversation soon.",
+    "blocked": "Voice is unavailable. Continue in text chat.",
+    "base": "Base allowance",
+    "adjustment": "Adjustments",
+    "total": "Total allowance",
+    "used": "Used",
+    "remaining": "Remaining",
+    "individual": "Per person",
+    "renewal": "Renews",
+    "trial": "End of trial",
+    "updated": "Last updated",
+    "unavailable": "Voice usage is temporarily unavailable."
+  },
   "aiPerson": {
     "referenceUnavailable": "This person is unavailable in this conversation. Select an available person using @.",
     "choose": "Select a person or remove @ to send",

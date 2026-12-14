@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { faker } from "@faker-js/faker";
 import { ANNOUNCEMENT_SOURCE_TYPES, SYSTEM_ROLE_SLUGS } from "@repo/shared";
 import { eq } from "drizzle-orm";
@@ -5,6 +7,8 @@ import request from "supertest";
 import { match } from "ts-pattern";
 
 import { EmailAdapter } from "src/common/emails/adapters/email.adapter";
+import { VoiceThresholdEvent } from "src/events/tenant/voice.event";
+import { OutboxPublisher } from "src/outbox/outbox.publisher";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
 import { announcements, userAnnouncements } from "src/storage/schema";
 import { ADMIN_USERS_PAGE_PATH } from "src/user/user.constants";
@@ -199,6 +203,28 @@ describe("Tenant user capacity alerts (e2e)", () => {
     },
   );
 
+  it("sends a capacity hint after a committed seat change", async () => {
+    const { admin } = await arrangeTenantAfterApproachingAlert();
+    const previousOrigin = process.env.VOICE_MC_ORIGIN;
+    const previousSecret = process.env.VOICE_CORE_SECRET;
+    process.env.VOICE_MC_ORIGIN = "https://control.test";
+    process.env.VOICE_CORE_SECRET = randomUUID();
+    const fetchMock = jest.spyOn(global, "fetch").mockResolvedValue(Response.json({ ok: true }));
+    try {
+      await changeUserLimitAsSuperAdmin(admin, { ...ALERT_TEST_USER_LIMIT, maxUsers: 20 });
+      expect(fetchMock).toHaveBeenCalledWith(
+        `https://control.test/voice/v1/core/${context.tenantId}/capacity`,
+        expect.objectContaining({ method: "POST" }),
+      );
+    } finally {
+      fetchMock.mockRestore();
+      if (previousOrigin === undefined) delete process.env.VOICE_MC_ORIGIN;
+      else process.env.VOICE_MC_ORIGIN = previousOrigin;
+      if (previousSecret === undefined) delete process.env.VOICE_CORE_SECRET;
+      else process.env.VOICE_CORE_SECRET = previousSecret;
+    }
+  });
+
   it.each(LIMIT_CHANGE_SCENARIOS)("$behaviour", async ({ newUserLimit, expectedAlert }) => {
     const { admin } = await arrangeTenantAfterApproachingAlert();
     const alertIdsBeforeChange = new Set((await getCapacityAlerts(admin)).map(({ id }) => id));
@@ -262,6 +288,46 @@ describe("Tenant user capacity alerts (e2e)", () => {
 
     expect(await findCapacityAlertRecipientIds()).toEqual(
       [admin.user.id, secondAdmin.user.id].sort(),
+    );
+  });
+
+  it("delivers voice threshold notifications to tenant admins in-app and by email", async () => {
+    const { admin } = await arrangeTenantWithActiveUsers(context, 3);
+    await context.runAsTenant(context.tenantId, () =>
+      app.get(OutboxPublisher).publish(
+        new VoiceThresholdEvent({
+          tenantId: context.tenantId,
+          alert: {
+            eventId: randomUUID(),
+            type: "entitlement.threshold_reached",
+            feature: "voice_mentor",
+            threshold: 80,
+            usedSeconds: 80,
+            totalSeconds: 100,
+            occurredAt: new Date().toISOString(),
+          },
+        }),
+      ),
+    );
+    await dispatchOutbox(app);
+    await deliverPendingAutomationEmails(app, context.tenantId);
+    const response = await request(app.getHttpServer())
+      .get("/api/announcements/user/me")
+      .query({ language: "en", perPage: 50 })
+      .set("Cookie", admin.cookie)
+      .expect(200);
+    expect(response.body.data).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          sourceType: ANNOUNCEMENT_SOURCE_TYPES.VOICE_USAGE,
+          title: "Voice Mentor • 80%",
+        }),
+      ]),
+    );
+    expect(emailAdapter.getAllEmails()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ subject: "Voice Mentor • 80%", to: admin.user.email }),
+      ]),
     );
   });
 

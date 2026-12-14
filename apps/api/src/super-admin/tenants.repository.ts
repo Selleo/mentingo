@@ -19,8 +19,9 @@ import {
 
 import { DatabasePg } from "src/common";
 import { getSortOptions } from "src/common/helpers/getSortOptions";
+import { CapacityChangedEvent } from "src/events/tenant/voice.event";
 import { DB_ADMIN } from "src/storage/db/db.providers";
-import { activityLogs, tenants, users } from "src/storage/schema";
+import { activityLogs, tenants, users, outboxEvents } from "src/storage/schema";
 
 import type {
   CountAllTenantsParams,
@@ -229,13 +230,21 @@ export class TenantsRepository {
   }
 
   async update(id: string, updates: UpdateTenantRecord): Promise<Tenant | null> {
-    const [tenant] = await this.dbBase
-      .update(tenants)
-      .set(updates)
-      .where(eq(tenants.id, id))
-      .returning();
-
-    return tenant ?? null;
+    return this.dbBase.transaction(async (transaction) => {
+      const [tenant] = await transaction
+        .update(tenants)
+        .set(updates)
+        .where(eq(tenants.id, id))
+        .returning();
+      if (tenant && updates.maxUsers !== undefined && process.env.VOICE_MC_ORIGIN) {
+        await transaction.insert(outboxEvents).values({
+          tenantId: id,
+          eventType: CapacityChangedEvent.name,
+          payload: { tenantId: id },
+        });
+      }
+      return tenant ?? null;
+    });
   }
 
   /** Deactivates every active tenant whose access end has passed; returns how many were deactivated. */

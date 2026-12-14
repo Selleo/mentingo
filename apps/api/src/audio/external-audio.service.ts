@@ -1,3 +1,5 @@
+import { createHmac } from "node:crypto";
+
 import {
   createLumaSocket,
   LUMA_AUDIO_ACTIONS,
@@ -341,6 +343,17 @@ export class ExternalAudioService {
       },
     });
 
+    const secret = process.env.VOICE_CORE_SECRET;
+    if (secret) {
+      const voiceTimestamp = Date.now();
+      const voiceProof = createHmac("sha256", secret)
+        .update(
+          JSON.stringify([currentUser.tenantId, currentUser.userId, sessionId, voiceTimestamp]),
+        )
+        .digest("hex");
+      socket.auth = { ...socket.auth, voiceTimestamp, voiceProof };
+    }
+
     const session: ExternalAudioSession = {
       sessionId,
       socket,
@@ -436,6 +449,25 @@ export class ExternalAudioService {
     const { socket } = session;
     const handlers = this.createVoiceMentorSocketHandlers(session);
 
+    socket.onAny?.((event: string, payload: unknown) => {
+      if (
+        event !== "audio:entitlement" ||
+        !payload ||
+        typeof payload !== "object" ||
+        !("state" in payload) ||
+        typeof payload.state !== "string"
+      )
+        return;
+      if (
+        this.sessionStore.get(session.sessionId) !== session ||
+        !["active", "warning", "grace", "blocked"].includes(payload?.state)
+      )
+        return;
+      this.realtimePublisher.emitToRoom(VOICE_SOCKET_EVENT.ENTITLEMENT, session.sessionId, {
+        state: payload.state,
+      });
+      if (payload.state === "blocked") this.clearSession(session.sessionId);
+    });
     socket.on("connect", handlers.connect);
     socket.on("disconnect", handlers.disconnect);
     socket.onAudioChunked(handlers.audioChunked);

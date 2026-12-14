@@ -120,6 +120,15 @@ export const LessonForm = ({
     setVoiceMentorMuted,
     mentorSpeechPresentation,
   } = useVoiceMentor({
+    onVoiceBlocked: () => {
+      setShowVoiceEntry(false);
+      setIsVoiceMentorAudioStarted(false);
+      setIsVoiceTurnPending(false);
+      setVoiceLevel(0);
+      setMentorVoiceLevel(0);
+      voiceModeUI.onMicCaptureStopped();
+      onAudioOutputCompleted?.();
+    },
     voiceTarget,
     setInput,
     onLevelChange: setVoiceLevel,

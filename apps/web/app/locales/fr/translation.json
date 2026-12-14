@@ -1,4 +1,20 @@
 {
+  "voiceLimits": {
+    "name": "Voice Mentor",
+    "warning": "Il reste peu de temps de conversation vocale.",
+    "grace": "Terminez bientôt la conversation vocale.",
+    "blocked": "Le mode vocal est indisponible. Continuez par écrit.",
+    "base": "Quota de base",
+    "adjustment": "Ajustements",
+    "total": "Quota total",
+    "used": "Utilisé",
+    "remaining": "Restant",
+    "individual": "Par personne",
+    "renewal": "Renouvellement",
+    "trial": "Fin de l’essai",
+    "updated": "Mise à jour",
+    "unavailable": "Utilisation vocale temporairement indisponible."
+  },
   "aiPerson": {
     "referenceUnavailable": "Cette personne est indisponible dans cette conversation. Utilisez @ pour sélectionner une personne disponible.",
     "choose": "Sélectionnez une personne ou retirez @ pour envoyer",

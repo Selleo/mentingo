@@ -672,6 +672,23 @@
         }
       }
     },
+    "/api/settings/voice-usage": {
+      "get": {
+        "operationId": "SettingsController_getVoiceUsage",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetVoiceUsageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/global": {
       "get": {
         "operationId": "SettingsController_getPublicGlobalSettings",
@@ -22959,6 +22976,61 @@
         ]
       }
     },
+    "/api/integration/tenants/{tenantId}/entitlements/events": {
+      "post": {
+        "operationId": "IntegrationController_receiveEntitlement",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "description": "Integration API key used to authenticate every integration request.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tenantId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiveEntitlementBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiveEntitlementResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid integration API key."
+          },
+          "403": {
+            "description": "Authenticated integration key owner is not authorized."
+          }
+        },
+        "tags": [
+          "Integration"
+        ]
+      }
+    },
     "/api/integration/tenants/{tenantId}/usage-summary": {
       "get": {
         "operationId": "IntegrationController_getTenantUsageSummary",
@@ -31041,6 +31113,64 @@
               "requiresPasswordChange",
               "onboardingStatus",
               "isManagingTenantAdmin"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetVoiceUsageResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "period": {
+                    "type": "string"
+                  },
+                  "baseMinutes": {
+                    "type": "number"
+                  },
+                  "adjustment": {
+                    "type": "number"
+                  },
+                  "total": {
+                    "type": "number"
+                  },
+                  "used": {
+                    "type": "number"
+                  },
+                  "remaining": {
+                    "type": "number"
+                  },
+                  "individualMinutes": {
+                    "type": "number"
+                  },
+                  "percent": {
+                    "type": "number"
+                  },
+                  "asOf": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "period",
+                  "baseMinutes",
+                  "adjustment",
+                  "total",
+                  "used",
+                  "remaining",
+                  "individualMinutes",
+                  "percent",
+                  "asOf"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ]
           }
         },
@@ -188704,6 +188834,67 @@
               "createdAt",
               "updatedAt"
             ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ReceiveEntitlementBody": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "type": {
+            "const": "entitlement.threshold_reached",
+            "type": "string"
+          },
+          "feature": {
+            "const": "voice_mentor",
+            "type": "string"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "const": 80,
+                "type": "number"
+              },
+              {
+                "const": 100,
+                "type": "number"
+              }
+            ]
+          },
+          "usedSeconds": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "totalSeconds": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventId",
+          "type",
+          "feature",
+          "threshold",
+          "usedSeconds",
+          "totalSeconds",
+          "occurredAt"
+        ]
+      },
+      "ReceiveEntitlementResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "boolean"
           }
         },
         "required": [
