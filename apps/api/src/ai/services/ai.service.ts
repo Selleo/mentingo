@@ -270,6 +270,10 @@ export class AiService {
     );
   }
 
+  prepareVoiceTemplates() {
+    this.promptService.prepareVoiceTemplates();
+  }
+
   async streamMessage(
     data: AiStreamMessageInput,
     model: OpenAIModels,
@@ -279,10 +283,12 @@ export class AiService {
     return observe(
       async () => {
         const thread = await this.isThreadActive(data.threadId, currentUser.userId);
+        let authorizedLessonId: UUIDType | null = null;
         if (thread.aiMentorLessonId) {
           const { lessonId } = await this.aiRepository.findLessonIdByThreadId(data.threadId);
           if (!lessonId) throw new ForbiddenException("common.toast.lessonAccessDenied");
 
+          authorizedLessonId = lessonId;
           const isAuthorizedVoicePreview =
             isVoiceMentor &&
             (await canPreviewAiMentorLesson(this.aiRepository, lessonId, currentUser));
@@ -320,6 +326,9 @@ export class AiService {
               data.id,
               data.voiceTurnWasInterrupted,
               data.voiceDeliveryContext,
+              isVoiceMentor
+                ? { lessonId: authorizedLessonId, userLanguage: thread.userLanguage }
+                : undefined,
             );
 
             const generationConfig = isVoiceMentor
