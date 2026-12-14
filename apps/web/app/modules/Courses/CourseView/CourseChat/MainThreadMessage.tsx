@@ -4,16 +4,17 @@ import { useTranslation } from "react-i18next";
 import { match } from "ts-pattern";
 
 import { useSetCourseChatThreadFollowing } from "~/api/queries/course-chat/useCourseChat";
+import { useCurrentUser } from "~/api/queries/useCurrentUser";
 import { FollowDiscussionButton } from "~/components/FollowDiscussionButton/FollowDiscussionButton";
 import { Button } from "~/components/ui/button";
 import { UserAvatar } from "~/components/UserProfile/UserAvatar";
-import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
+import { cn } from "~/lib/utils";
 import { getDateLocale } from "~/utils/getDateLocale";
 
 import { COURSE_DISCUSSION_HANDLES } from "../../../../../e2e/data/courses/handles";
 
 import { ChatMessage } from "./ChatMessage";
-import { CourseChatMessageForm } from "./CourseChatMessageForm";
+import { CourseChatMessageForm, courseChatFieldClassName } from "./CourseChatMessageForm";
 import { MessagesSkeleton } from "./CourseChatStates";
 
 import type {
@@ -60,8 +61,9 @@ export function MainThreadMessage({
   onReplySubmit,
   onLoadMoreReplies,
 }: MainThreadMessageProps) {
-  const { t } = useTranslation();
-  const language = useLanguageStore((state) => state.language);
+  const { t, i18n } = useTranslation();
+  const { data: currentUser } = useCurrentUser();
+  const currentUserName = [currentUser?.firstName, currentUser?.lastName].filter(Boolean).join(" ");
   const { mutate: setFollowing, isPending: isChangingFollowing } = useSetCourseChatThreadFollowing(
     message.courseId,
   );
@@ -75,7 +77,7 @@ export function MainThreadMessage({
   const latestReplyDistance = message.latestReply
     ? formatDistanceToNow(new Date(message.latestReply.createdAt), {
         addSuffix: true,
-        locale: getDateLocale(language),
+        locale: getDateLocale(i18n.language),
       })
     : null;
   const repliesContent = match({ isLoadingReplies, hasReplies: replies.length > 0 })
@@ -106,7 +108,7 @@ export function MainThreadMessage({
   return (
     <article
       ref={isRequested ? scrollIntoView : undefined}
-      className="rounded-2xl bg-transparent"
+      className="rounded-mds-card border border-mds-border bg-mds-bg-surface p-mds-16 md:p-mds-24"
       data-testid={COURSE_DISCUSSION_HANDLES.thread(message.id)}
     >
       <ChatMessage
@@ -118,27 +120,26 @@ export function MainThreadMessage({
         onReply={message.deletedAt ? undefined : onToggle}
       />
 
-      <div className="mt-1 flex items-center gap-2 pl-10">
+      <div className="mt-mds-8 flex flex-wrap items-center gap-2 pl-11">
         {message.latestReply && (
           <LatestReplyAvatars
             replies={replies.length ? replies : message.replyParticipants}
             usersById={usersById}
           />
         )}
-        <Button
+        <button
           type="button"
-          variant="ghost"
-          size="sm"
-          className="h-6 gap-1.5 px-2 text-xs text-neutral-800"
+          className="inline-flex items-center gap-x-mds-4 rounded-mds-field px-mds-4 text-sm font-semibold text-mds-text-muted transition-colors duration-mds-control hover:text-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--mds-color-focus-outline)]"
           data-testid={COURSE_DISCUSSION_HANDLES.repliesToggle(message.id)}
           onClick={onToggle}
         >
-          <MessagesSquare className="size-3.5" />
+          <MessagesSquare aria-hidden className="size-4" />
           {replyCount ? displayedReplyCountText : t("studentCourseView.courseChat.reply")}
-        </Button>
+        </button>
         {!message.deletedAt && (
           <FollowDiscussionButton
             compact
+            className="h-auto px-mds-4 font-sans text-sm normal-case tracking-normal"
             isFollowing={message.isFollowing}
             isPending={isChangingFollowing}
             testId={COURSE_DISCUSSION_HANDLES.threadFollowButton(message.id)}
@@ -148,16 +149,16 @@ export function MainThreadMessage({
           />
         )}
         {latestReplyDistance && (
-          <span className="text-xs leading-4 text-neutral-800">{latestReplyDistance}</span>
+          <span className="text-sm text-mds-text-muted">{latestReplyDistance}</span>
         )}
       </div>
 
       {isOpen && (
         <div
-          className="mt-1.5 border-l border-primary-100 pl-3 md:ml-10"
+          className="mt-mds-12 pl-11"
           data-testid={COURSE_DISCUSSION_HANDLES.replies(message.id)}
         >
-          <div className="flex flex-col gap-2.5 pr-2">
+          <div className="flex flex-col gap-y-mds-16">
             {repliesContent}
 
             {hasMoreReplies && (
@@ -180,9 +181,16 @@ export function MainThreadMessage({
                 placeholder={t("studentCourseView.courseChat.replyPlaceholder")}
                 isSubmitting={isSendingReply}
                 onSubmit={onReplySubmit}
-                formClassName="flex flex-col gap-2"
-                wrapperClassName="flex flex-col gap-1.5 rounded-lg border border-neutral-200 bg-background p-1.5 shadow-sm transition focus-within:border-primary-300 focus-within:ring-2 focus-within:ring-primary-100"
-                textareaClassName="min-h-6 resize-none overflow-hidden border-0 px-1 py-0.5 text-sm leading-5 shadow-none focus-visible:ring-0"
+                formClassName="flex gap-x-mds-12"
+                wrapperClassName="flex min-w-0 flex-1 flex-col gap-y-mds-8"
+                leading={
+                  <UserAvatar
+                    className="size-8 shrink-0 bg-neutral-100 ring-1 ring-neutral-200"
+                    userName={currentUserName}
+                    profilePictureUrl={currentUser?.profilePictureUrl}
+                  />
+                }
+                textareaClassName={cn(courseChatFieldClassName, "min-h-20")}
                 testIds={{
                   form: COURSE_DISCUSSION_HANDLES.replyForm(message.id),
                   input: COURSE_DISCUSSION_HANDLES.replyInput(message.id),

@@ -18,6 +18,8 @@ type EditableTextProps = {
   className?: string;
   displayTextClassName?: string;
   inputClassName?: string;
+  /** Opens the field straight away, e.g. for an item the user has just added. */
+  startInEditMode?: boolean;
   onEditingChange?: (isEditing: boolean) => void;
   onSave: (value: string) => Promise<void>;
 };
@@ -34,10 +36,11 @@ export const LearningPathEditableText = ({
   className,
   displayTextClassName,
   inputClassName,
+  startInEditMode = false,
   onEditingChange,
   onSave,
 }: EditableTextProps) => {
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(startInEditMode);
   const [draftValue, setDraftValue] = useState(value);
 
   useEffect(() => {

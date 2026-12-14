@@ -203,7 +203,7 @@ export function CourseStudentsAiMentorResultsTable({
     <div
       data-testid={COURSE_STATISTICS_HANDLES.AI_MENTOR_RESULTS_TABLE}
       className={cn(
-        "rounded-lg overflow-hidden border border-neutral-200 relative",
+        "relative overflow-hidden rounded-lg border border-neutral-200 bg-white",
         isFetching && "shimmer-45",
       )}
     >
@@ -228,7 +228,7 @@ export function CourseStudentsAiMentorResultsTable({
                 row.original.lessonId,
               )}
               data-state={row.getIsSelected() && "selected"}
-              className="cursor-pointer hover:bg-neutral-100"
+              className="cursor-pointer hover:bg-neutral-50"
             >
               {row.getVisibleCells().map((cell) => (
                 <TableCell key={cell.id}>

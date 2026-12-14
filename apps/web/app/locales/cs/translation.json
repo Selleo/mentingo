@@ -4381,7 +4381,10 @@
         "averageLearningTime": "Průměrná doba učení",
         "averageLearningTimeTooltip": "Průměrný čas strávený všemi uživateli v tomto kurzu.",
         "activeStudents": "Aktivní studenti",
-        "activeStudentsTooltip": "Počet studentů, kteří se zapojili do kurzu."
+        "activeStudentsTooltip": "Počet studentů, kteří se zapojili do kurzu.",
+        "enrolledCountCaption": "osob v kurzu",
+        "completionRateCaption": "{{completed}} z {{total}} osob",
+        "perPersonCaption": "průměr na osobu"
       },
       "empty": {
         "noUsers": "Žádní uživatelé",
@@ -4477,13 +4480,27 @@
     }
   },
   "courseChapterView": {
+    "legend": {
+      "completed": "Dokončená",
+      "inProgress": "Probíhá",
+      "notStarted": "K dokončení",
+      "blocked": "Uzamčená",
+      "awaitingReview": "Čeká na hodnocení",
+      "failed": "Nesplněná"
+    },
     "other": {
       "lesson": "Lekce",
       "lessons": "Lekce",
       "quiz": "Kvíz",
       "quizzes": "Kvízy",
       "free": "Uvolnit",
-      "public": "Veřejné"
+      "public": "Veřejné",
+      "editLesson": "Upravit lekci {{title}}",
+      "questionCount_one": "{{count}} otázka",
+      "questionCount_few": "{{count}} otázky",
+      "questionCount_many": "{{count}} otázky",
+      "questionCount_other": "{{count}} otázek",
+      "statusLegend": "Legenda stavů lekcí"
     }
   },
   "forgotPasswordView": {
@@ -5063,7 +5080,7 @@
     },
     "courseChat": {
       "title": "Diskuze kurzu",
-      "newThreadPlaceholder": "Zahajte novou diskuzi...",
+      "newThreadPlaceholder": "Položte otázku nebo se podělte o myšlenku…",
       "startThread": "Zahájit vlákno",
       "messagesTitle": "Zprávy",
       "noThreadSelected": "Vyberte vlákno",
@@ -5091,7 +5108,8 @@
       "mentionedToast": "Někdo vás zmínil v diskuzi kurzu.",
       "sendError": "Zprávu se nepodařilo odeslat.",
       "deleteError": "Zprávu se nepodařilo smazat.",
-      "reactionError": "Reakci se nepodařilo uložit."
+      "reactionError": "Reakci se nepodařilo uložit.",
+      "publish": "Publikovat"
     }
   },
   "studentChapterView": {
@@ -6911,6 +6929,10 @@
       "enabled": "Zapnuto",
       "disabled": "Vypnuto"
     },
+    "editMode": {
+      "title": "Režim úprav",
+      "hint": "Kliknutím na prvek ho změníte"
+    },
     "learningMode": {
       "title": "Tento kurz absolvujete ve výukovém režimu",
       "description": "Váš pokrok je sledován. Dokončené lekce se započítávají do vašeho pokroku a statistik kurzu.",
@@ -6923,12 +6945,11 @@
       "manageCategories": "Spravovat kategorie",
       "settingsDescription": "Spravujte nastavení tohoto kurzu.",
       "titlePlaceholder": "Zadejte název kurzu...",
-      "editMedia": "Upravit média",
+      "editMedia": "Změnit obálku",
+      "chaptersProgress_one": "{{completed}} z {{total}} kapitoly",
+      "chaptersProgress_few": "{{completed}} z {{total}} kapitol",
+      "chaptersProgress_other": "{{completed}} z {{total}} kapitol",
       "continueLearning": "Pokračovat ve studiu",
-      "courseDetails": "Podrobnosti kurzu",
-      "closeDetails": "Zavřít podrobnosti kurzu",
-      "aboutCourse": "O tomto kurzu",
-      "description": "Popis",
       "descriptionPlaceholder": "Zadejte popis kurzu...",
       "whatYouWillMaster": "Co se naučíte",
       "noLearningOutcomes": "Zatím nebyly přidány žádné výsledky učení.",
@@ -6963,8 +6984,10 @@
       "save": "Nahrát média"
     },
     "stats": {
+      "showCertificate": "Zobrazit certifikát",
       "yourProgress": "Váš pokrok",
       "remaining": "zbývá",
+      "remainingApprox": "Zbývá přibližně {{time}}.",
       "courseFinished": "Kurz dokončen",
       "chapterProgress_one": "{{completed}} / {{total}} kapitola",
       "chapterProgress_few": "{{completed}} / {{total}} kapitoly",
@@ -6974,7 +6997,7 @@
         "hours": "{{hours}} h",
         "hoursAndMinutes": "{{hours}} h {{minutes}} min"
       },
-      "trackProgress": "pro sledování vašeho pokroku.",
+      "trackProgressHint": "Pokrok se zobrazí, jakmile začnete studovat.",
       "deadline": "Termín",
       "daysLeft_one": "Zbývá {{count}} den",
       "daysLeft_few": "Zbývají {{count}} dny",
@@ -6984,7 +7007,12 @@
       "notIssuedYet": "Zatím nevydán",
       "certificateDate": "Vydáno",
       "certificateExpiry": "Platí do",
-      "aboutAuthor": "O autorovi"
+      "aboutAuthor": "O autorovi",
+      "language": "Jazyk",
+      "participants": "Účastníci",
+      "updated": "Aktualizace",
+      "details": "Podrobnosti",
+      "author": "Autor"
     },
     "certificate": {
       "close": "Zavřít nastavení certifikátu",
@@ -7017,6 +7045,7 @@
     },
     "contents": {
       "title": "Obsah",
+      "students": "Studenti",
       "statistics": "Statistiky",
       "edit": "Upravit obsah",
       "missingTranslationsTitle": "Chybějící překlady",
@@ -7041,7 +7070,27 @@
         "quiz": "Kvíz",
         "aiMentor": "AI mentor",
         "lesson": "Lekce"
-      }
+      },
+      "about": "O kurzu"
+    },
+    "about": {
+      "descriptionTitle": "Popis kurzu",
+      "learningOutcomesTitle": "Výsledky učení",
+      "empty": "Tento kurz zatím nemá popis ani výsledky učení.",
+      "editDescription": "Upravit popis kurzu"
+    },
+    "settingsCard": {
+      "title": "Nastavení kurzu",
+      "language": "Jazyk",
+      "category": "Kategorie",
+      "certificate": "Certifikát",
+      "certificateDescription": "Po dokončení všech lekcí",
+      "configure": "Nastavit",
+      "deadline": "Termín dokončení",
+      "nearestDeadline": "Nejbližší termín",
+      "noDeadline": "Bez termínu",
+      "moreSettings": "Další nastavení",
+      "lessSettings": "Méně nastavení"
     }
   },
   "courseAuthoring": {

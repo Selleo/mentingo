@@ -1,5 +1,5 @@
-import { TabsList } from "@radix-ui/react-tabs";
-import { PERMISSIONS } from "@repo/shared";
+import { TabsList, TabsTrigger } from "@radix-ui/react-tabs";
+import { COURSE_PROGRESS_STATUSES, PERMISSIONS } from "@repo/shared";
 import { Download } from "lucide-react";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,7 +11,10 @@ import { useCourseStatistics } from "~/api/queries/admin/useCourseStatistics";
 import { useCourseStudentsAiMentorResults } from "~/api/queries/admin/useCourseStudentsAiMentorResults";
 import { useAIConfigured } from "~/api/queries/useAIConfigured";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardHeader } from "~/components/ui/card";
+import {
+  getSegmentedControlItemClassName,
+  segmentedControlClassName,
+} from "~/components/ui/segmented-control";
 import {
   Select,
   SelectContent,
@@ -19,9 +22,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import { Tabs, TabsContent, TabsTrigger } from "~/components/ui/tabs";
+import { Tabs, TabsContent } from "~/components/ui/tabs";
 import { TooltipProvider } from "~/components/ui/tooltip";
+import { useHorizontalScrollFade } from "~/hooks/useHorizontalScrollFade";
 import { usePermissions } from "~/hooks/usePermissions";
+import { cn } from "~/lib/utils";
 import { LessonType } from "~/modules/Admin/EditCourse/EditCourse.types";
 import {
   SearchFilter,
@@ -95,6 +100,8 @@ export function CourseAdminStatistics({ course, canManageCourse }: CourseAdminSt
 
   const [courseStatisticsParams, setCourseStatisticsParams] = useState<CourseStatisticsParams>({});
 
+  const { ref: statisticsTabsScrollRef, fadeStyle: statisticsTabsFadeStyle } =
+    useHorizontalScrollFade<HTMLDivElement>('[data-state="active"]');
   const [activeTab, setActiveTab] = useState<CourseAdminStatisticsTab>(
     CourseAdminStatisticsTabs.progress,
   );
@@ -305,231 +312,255 @@ export function CourseAdminStatistics({ course, canManageCourse }: CourseAdminSt
     }
   };
 
+  const enrolledCount = courseStatistics?.enrolledCount ?? 0;
+  const completedCount =
+    courseStatistics?.courseStatusDistribution.find(
+      (statusCount) => statusCount.status === COURSE_PROGRESS_STATUSES.COMPLETED,
+    )?.count ?? 0;
+
   return (
     <TooltipProvider>
-      <Card data-testid={COURSE_STATISTICS_HANDLES.ROOT}>
-        <CardHeader>
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h6 className="h6">{t("adminCourseView.statistics.title")}</h6>
-              <p className="body-base-md title-neutral-800">
-                {t("adminCourseView.statistics.subtitle")}
-              </p>
-            </div>
-            {canDownloadCourseReport && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => void downloadReport(courseId)}
-                disabled={isDownloading}
-              >
-                <Download className="mr-2 size-4" />
-                {t("adminStatisticsView.other.downloadReport")}
-              </Button>
+      <div data-testid={COURSE_STATISTICS_HANDLES.ROOT} className="flex flex-col gap-6">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-col gap-y-1">
+            <h2 className="h4 text-neutral-950">{t("adminCourseView.statistics.title")}</h2>
+            <p className="body-sm text-neutral-600">{t("adminCourseView.statistics.subtitle")}</p>
+          </div>
+          {canDownloadCourseReport && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void downloadReport(courseId)}
+              disabled={isDownloading}
+            >
+              <Download className="mr-2 size-4" />
+              {t("adminStatisticsView.other.downloadReport")}
+            </Button>
+          )}
+        </div>
+
+        <div>
+          <SearchFilter
+            filters={timeFilterConfig}
+            values={{
+              groupId,
+            }}
+            onChange={handleGroupFilterChange}
+            className="py-0"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-mds-card border border-mds-border bg-mds-border sm:grid-cols-2 xl:grid-cols-4">
+          <CourseAdminStatisticsCard
+            data-testid={COURSE_STATISTICS_HANDLES.OVERVIEW_ENROLLED_COUNT_CARD}
+            title={t("adminCourseView.statistics.overview.enrolledCount")}
+            tooltipText={t("adminCourseView.statistics.overview.enrolledCountTooltip")}
+            statistic={enrolledCount}
+            caption={t("adminCourseView.statistics.overview.enrolledCountCaption")}
+          />
+          <CourseAdminStatisticsCard
+            data-testid={COURSE_STATISTICS_HANDLES.OVERVIEW_COMPLETION_RATE_CARD}
+            title={t("adminCourseView.statistics.overview.completionRate")}
+            tooltipText={t("adminCourseView.statistics.overview.completionRateTooltip")}
+            statistic={courseStatistics?.completionPercentage ?? 0}
+            type="percentage"
+            caption={t("adminCourseView.statistics.overview.completionRateCaption", {
+              completed: completedCount,
+              total: enrolledCount,
+            })}
+            isHighlighted
+          />
+          <CourseAdminStatisticsCard
+            data-testid={COURSE_STATISTICS_HANDLES.OVERVIEW_AVERAGE_COMPLETION_CARD}
+            title={t("adminCourseView.statistics.overview.averageCompletionPercentage")}
+            tooltipText={t(
+              "adminCourseView.statistics.overview.averageCompletionPercentageTooltip",
             )}
-          </div>
-        </CardHeader>
+            statistic={courseStatistics?.averageCompletionPercentage ?? 0}
+            type="percentage"
+            caption={t("adminCourseView.statistics.overview.perPersonCaption")}
+          />
+          <CourseAdminStatisticsCard
+            data-testid={COURSE_STATISTICS_HANDLES.OVERVIEW_AVERAGE_LEARNING_TIME_CARD}
+            title={t("adminCourseView.statistics.overview.averageLearningTime")}
+            tooltipText={t("adminCourseView.statistics.overview.averageLearningTimeTooltip")}
+            statistic={formatLearningTime(courseStatistics?.averageSeconds ?? 0)}
+            type="text"
+            caption={t("adminCourseView.statistics.overview.perPersonCaption")}
+          />
+        </div>
 
-        <CardContent className="flex flex-col gap-8">
-          <div>
-            <SearchFilter
-              filters={timeFilterConfig}
-              values={{
-                groupId,
-              }}
-              onChange={handleGroupFilterChange}
-            />
+        <div className="grid grid-cols-1 gap-mds-16 lg:grid-cols-3">
+          <CourseStatusDistributionChart courseStatistics={courseStatistics} />
+          <div className="lg:col-span-2">
+            <AverageScorePerQuizChart averageQuizScores={averageQuizScores} />
           </div>
+        </div>
+        <Tabs value={activeTab} className="h-full">
+          <div className="flex items-start gap-2 flex-col pb-6">
+            <h2 className="h4 text-neutral-950">{t("adminCourseView.statistics.details")}</h2>
+            <div className="flex w-full flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+              <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-center xl:w-auto">
+                <div className="w-full min-w-0 sm:w-[360px]">
+                  <SearchFilter
+                    filters={filterConfig}
+                    values={{ search: getSearchValue() }}
+                    onChange={handleTabSearchChange}
+                    isLoading={isPending}
+                    className="flex-nowrap py-0"
+                    key={activeTab}
+                  />
+                </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 grid-rows-auto md:grid-rows-4">
-            <CourseAdminStatisticsCard
-              data-testid={COURSE_STATISTICS_HANDLES.OVERVIEW_ENROLLED_COUNT_CARD}
-              title={t("adminCourseView.statistics.overview.enrolledCount")}
-              tooltipText={t("adminCourseView.statistics.overview.enrolledCountTooltip")}
-              statistic={courseStatistics?.enrolledCount ?? 0}
-            />
-            <CourseAdminStatisticsCard
-              data-testid={COURSE_STATISTICS_HANDLES.OVERVIEW_COMPLETION_RATE_CARD}
-              title={t("adminCourseView.statistics.overview.completionRate")}
-              tooltipText={t("adminCourseView.statistics.overview.completionRateTooltip")}
-              statistic={courseStatistics?.completionPercentage ?? 0}
-              type="percentage"
-            />
-            <CourseAdminStatisticsCard
-              data-testid={COURSE_STATISTICS_HANDLES.OVERVIEW_AVERAGE_COMPLETION_CARD}
-              title={t("adminCourseView.statistics.overview.averageCompletionPercentage")}
-              tooltipText={t(
-                "adminCourseView.statistics.overview.averageCompletionPercentageTooltip",
-              )}
-              statistic={courseStatistics?.averageCompletionPercentage ?? 0}
-              type="percentage"
-            />
-            <CourseAdminStatisticsCard
-              data-testid={COURSE_STATISTICS_HANDLES.OVERVIEW_AVERAGE_LEARNING_TIME_CARD}
-              title={t("adminCourseView.statistics.overview.averageLearningTime")}
-              tooltipText={t("adminCourseView.statistics.overview.averageLearningTimeTooltip")}
-              statistic={formatLearningTime(courseStatistics?.averageSeconds ?? 0)}
-              type="text"
-            />
-            <CourseStatusDistributionChart
-              courseStatistics={courseStatistics}
-              className="md:row-span-4 md:row-start-1 md:col-start-2"
-            />
-          </div>
-          <AverageScorePerQuizChart averageQuizScores={averageQuizScores} />
-          <Tabs value={activeTab} className="h-full">
-            <div className="flex items-start gap-2 flex-col pb-6">
-              <h6 className="h6">{t("adminCourseView.statistics.details")}</h6>
-              <div className="flex w-full flex-col gap-3">
-                <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-                  <div className="w-full sm:w-[360px] sm:shrink-0">
-                    <SearchFilter
-                      filters={filterConfig}
-                      values={{ search: getSearchValue() }}
-                      onChange={handleTabSearchChange}
-                      isLoading={isPending}
-                      className="flex-nowrap py-0"
-                      key={activeTab}
-                    />
-                  </div>
-
-                  {match(activeTab)
-                    .with("quizResults", () => (
-                      <Select
-                        value={(quizSearchParams.quizId as string) || "all"}
-                        onValueChange={(value) => handleQuizFilterChange("quizId", value)}
+                {match(activeTab)
+                  .with("quizResults", () => (
+                    <Select
+                      value={(quizSearchParams.quizId as string) || "all"}
+                      onValueChange={(value) => handleQuizFilterChange("quizId", value)}
+                    >
+                      <SelectTrigger
+                        data-testid={COURSE_STATISTICS_HANDLES.QUIZ_FILTER}
+                        className="max-w-52"
+                        size="sm"
                       >
-                        <SelectTrigger
-                          data-testid={COURSE_STATISTICS_HANDLES.QUIZ_FILTER}
-                          className="max-w-52"
+                        <SelectValue placeholder={t("adminCourseView.statistics.filterByQuiz")} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem
+                          data-testid={COURSE_STATISTICS_HANDLES.quizFilterOption("all")}
+                          value="all"
                         >
-                          <SelectValue placeholder={t("adminCourseView.statistics.filterByQuiz")} />
-                        </SelectTrigger>
-                        <SelectContent>
+                          {t("adminCourseView.statistics.allQuizzes")}
+                        </SelectItem>
+                        {quizOptions.map((quiz) => (
                           <SelectItem
-                            data-testid={COURSE_STATISTICS_HANDLES.quizFilterOption("all")}
-                            value="all"
+                            key={quiz.id}
+                            data-testid={COURSE_STATISTICS_HANDLES.quizFilterOption(quiz.id)}
+                            value={quiz.id}
                           >
-                            {t("adminCourseView.statistics.allQuizzes")}
+                            {quiz.title}
                           </SelectItem>
-                          {quizOptions.map((quiz) => (
-                            <SelectItem
-                              key={quiz.id}
-                              data-testid={COURSE_STATISTICS_HANDLES.quizFilterOption(quiz.id)}
-                              value={quiz.id}
-                            >
-                              {quiz.title}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    ))
-                    .with("aiMentorResults", () => (
-                      <Select
-                        value={(aiMentorSearchParams.lessonId as string) || "all"}
-                        onValueChange={(value) => handleAiMentorFilterChange("lessonId", value)}
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ))
+                  .with("aiMentorResults", () => (
+                    <Select
+                      value={(aiMentorSearchParams.lessonId as string) || "all"}
+                      onValueChange={(value) => handleAiMentorFilterChange("lessonId", value)}
+                    >
+                      <SelectTrigger
+                        data-testid={COURSE_STATISTICS_HANDLES.AI_MENTOR_LESSON_FILTER}
+                        className="max-w-52"
+                        size="sm"
                       >
-                        <SelectTrigger
-                          data-testid={COURSE_STATISTICS_HANDLES.AI_MENTOR_LESSON_FILTER}
-                          className="max-w-52"
+                        <SelectValue placeholder={t("adminCourseView.statistics.filterByLesson")} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem
+                          data-testid={COURSE_STATISTICS_HANDLES.aiMentorLessonFilterOption("all")}
+                          value="all"
                         >
-                          <SelectValue
-                            placeholder={t("adminCourseView.statistics.filterByLesson")}
-                          />
-                        </SelectTrigger>
-                        <SelectContent>
+                          {t("adminCourseView.statistics.allLessons")}
+                        </SelectItem>
+                        {aiMentorLessons.map((aiMentorLesson) => (
                           <SelectItem
+                            key={aiMentorLesson.id}
                             data-testid={COURSE_STATISTICS_HANDLES.aiMentorLessonFilterOption(
-                              "all",
+                              aiMentorLesson.id,
                             )}
-                            value="all"
+                            value={aiMentorLesson.id}
                           >
-                            {t("adminCourseView.statistics.allLessons")}
+                            {aiMentorLesson.title}
                           </SelectItem>
-                          {aiMentorLessons.map((aiMentorLesson) => (
-                            <SelectItem
-                              key={aiMentorLesson.id}
-                              data-testid={COURSE_STATISTICS_HANDLES.aiMentorLessonFilterOption(
-                                aiMentorLesson.id,
-                              )}
-                              value={aiMentorLesson.id}
-                            >
-                              {aiMentorLesson.title}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    ))
-                    .otherwise(() => null)}
-                </div>
-                <div className="w-full overflow-x-auto pb-1">
-                  <TabsList className="flex h-[42px] min-w-full w-max items-center justify-start rounded-sm bg-primary-50 p-1">
-                    {visibleStatisticsTabs.map((tab) => (
-                      <TabsTrigger
-                        key={tab}
-                        data-testid={
-                          {
-                            progress: COURSE_STATISTICS_HANDLES.PROGRESS_TAB,
-                            quizResults: COURSE_STATISTICS_HANDLES.QUIZ_RESULTS_TAB,
-                            aiMentorResults: COURSE_STATISTICS_HANDLES.AI_MENTOR_RESULTS_TAB,
-                            learningTime: COURSE_STATISTICS_HANDLES.LEARNING_TIME_TAB,
-                            certificates: undefined,
-                          }[tab]
-                        }
-                        className="h-full grow"
-                        value={tab}
-                        onClick={() => setActiveTab(tab)}
-                      >
-                        {t(`adminCourseView.statistics.tabs.${tab}`)}
-                      </TabsTrigger>
-                    ))}
-                  </TabsList>
-                </div>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ))
+                  .otherwise(() => null)}
+              </div>
+              <div className="max-w-full">
+                <TabsList
+                  ref={statisticsTabsScrollRef}
+                  style={statisticsTabsFadeStyle}
+                  className={cn(
+                    segmentedControlClassName,
+                    "flex w-max [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+                  )}
+                >
+                  {visibleStatisticsTabs.map((tab) => (
+                    <TabsTrigger
+                      key={tab}
+                      data-testid={
+                        {
+                          progress: COURSE_STATISTICS_HANDLES.PROGRESS_TAB,
+                          quizResults: COURSE_STATISTICS_HANDLES.QUIZ_RESULTS_TAB,
+                          aiMentorResults: COURSE_STATISTICS_HANDLES.AI_MENTOR_RESULTS_TAB,
+                          learningTime: COURSE_STATISTICS_HANDLES.LEARNING_TIME_TAB,
+                          certificates: undefined,
+                        }[tab]
+                      }
+                      className={getSegmentedControlItemClassName(tab === activeTab)}
+                      value={tab}
+                      onClick={(event) => {
+                        // Bring a tab that is half cut off on a narrow screen fully into view.
+                        event.currentTarget.scrollIntoView({
+                          behavior: "smooth",
+                          block: "nearest",
+                          inline: "nearest",
+                        });
+                        setActiveTab(tab);
+                      }}
+                    >
+                      {t(`adminCourseView.statistics.tabs.${tab}`)}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
               </div>
             </div>
-            <TabsContent value={CourseAdminStatisticsTabs.progress}>
-              <CourseStudentsProgressTable
-                courseId={courseId}
-                lessonCount={lessonCount}
-                searchParams={progressSearchParams}
-                onFilterChange={handleProgressFilterChange}
-              />
-            </TabsContent>
-            <TabsContent value={CourseAdminStatisticsTabs.quizResults}>
-              <CourseStudentsQuizResultsTable
+          </div>
+          <TabsContent value={CourseAdminStatisticsTabs.progress}>
+            <CourseStudentsProgressTable
+              courseId={courseId}
+              lessonCount={lessonCount}
+              searchParams={progressSearchParams}
+              onFilterChange={handleProgressFilterChange}
+            />
+          </TabsContent>
+          <TabsContent value={CourseAdminStatisticsTabs.quizResults}>
+            <CourseStudentsQuizResultsTable
+              courseId={courseId}
+              course={course}
+              searchParams={quizSearchParams}
+              onFilterChange={handleQuizFilterChange}
+            />
+          </TabsContent>
+          {visibleStatisticsTabs.includes(CourseAdminStatisticsTabs.aiMentorResults) && (
+            <TabsContent value={CourseAdminStatisticsTabs.aiMentorResults}>
+              <CourseStudentsAiMentorResultsTable
                 courseId={courseId}
                 course={course}
-                searchParams={quizSearchParams}
-                onFilterChange={handleQuizFilterChange}
+                searchParams={aiMentorSearchParams}
+                onFilterChange={handleAiMentorFilterChange}
               />
             </TabsContent>
-            {visibleStatisticsTabs.includes(CourseAdminStatisticsTabs.aiMentorResults) && (
-              <TabsContent value={CourseAdminStatisticsTabs.aiMentorResults}>
-                <CourseStudentsAiMentorResultsTable
-                  courseId={courseId}
-                  course={course}
-                  searchParams={aiMentorSearchParams}
-                  onFilterChange={handleAiMentorFilterChange}
-                />
-              </TabsContent>
-            )}
-            <TabsContent value={CourseAdminStatisticsTabs.learningTime}>
-              <CourseStudentsLearningTimeTable
-                courseId={courseId}
-                searchParams={learningTimeParams}
-                onFilterChange={handleLearningTimeFilterChange}
-              />
-            </TabsContent>
-            <TabsContent value={CourseAdminStatisticsTabs.certificates}>
-              <CourseCertificateRowsTable
-                courseId={courseId}
-                groupId={groupId}
-                search={certificateSearch}
-              />
-            </TabsContent>
-          </Tabs>
-        </CardContent>
-      </Card>
+          )}
+          <TabsContent value={CourseAdminStatisticsTabs.learningTime}>
+            <CourseStudentsLearningTimeTable
+              courseId={courseId}
+              searchParams={learningTimeParams}
+              onFilterChange={handleLearningTimeFilterChange}
+            />
+          </TabsContent>
+          <TabsContent value={CourseAdminStatisticsTabs.certificates}>
+            <CourseCertificateRowsTable
+              courseId={courseId}
+              groupId={groupId}
+              search={certificateSearch}
+            />
+          </TabsContent>
+        </Tabs>
+      </div>
     </TooltipProvider>
   );
 }

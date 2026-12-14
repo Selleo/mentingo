@@ -2,14 +2,13 @@ import { Link } from "@remix-run/react";
 import { PERMISSIONS, isAllowedIframeUrl, stripHtmlTags } from "@repo/shared";
 import { formatDate } from "date-fns";
 import { isEqual } from "lodash-es";
-import { Check, Clock, Play } from "lucide-react";
+import { Check, CircleDollarSign, Clock, Play } from "lucide-react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { match } from "ts-pattern";
 
 import DefaultPhotoCourse from "~/assets/svgs/default-photo-course.svg";
-import { CardBadge } from "~/components/CardBadge";
-import { Icon } from "~/components/Icon";
+import { StatusBadge } from "~/components/ui/status-badge";
 import { usePermissions } from "~/hooks/usePermissions";
 import { cn } from "~/lib/utils";
 
@@ -201,7 +200,7 @@ const ModernCourseCard = (props: ModernCourseCardProps) => {
       label: t("studentCoursesView.modernView.badge.completed"),
       title: undefined,
       Icon: Check,
-      className: "bg-white text-primary-800",
+      variant: "surface" as const,
     }))
     .with({ hasDueDate: true }, () => ({
       label: t("studentCoursesView.modernView.badge.assigned"),
@@ -209,7 +208,7 @@ const ModernCourseCard = (props: ModernCourseCardProps) => {
         ? t("common.other.dueDate", { date: formatDate(dueDate, "dd.MM.yyyy") })
         : undefined,
       Icon: Clock,
-      className: "bg-mds-accent text-black",
+      variant: "accent" as const,
     }))
     .otherwise(() => null);
   const metaLabel = [durationLabel, lessonsLabel].filter(Boolean).join(" · ");
@@ -333,22 +332,18 @@ const ModernCourseCard = (props: ModernCourseCardProps) => {
             }}
           >
             {canUpdateLearningProgress && hasFreeChapters && !enrolled && (
-              <CardBadge variant="successFilled">
-                <Icon name="FreeRight" className="w-4" />
+              <StatusBadge variant="success" icon={CircleDollarSign}>
                 {t("studentCoursesView.other.freeLessons")}
-              </CardBadge>
+              </StatusBadge>
             )}
             {statusBadge && (
-              <span
+              <StatusBadge
+                variant={statusBadge.variant}
+                icon={statusBadge.Icon}
                 title={statusBadge.title}
-                className={cn(
-                  "inline-flex w-fit items-center gap-x-mds-4 rounded-mds-pill px-mds-8 py-mds-4 font-mds-display text-xs font-semibold uppercase leading-none tracking-[0.08em]",
-                  statusBadge.className,
-                )}
               >
-                <statusBadge.Icon className="size-3 shrink-0" strokeWidth={2.5} aria-hidden />
                 {statusBadge.label}
-              </span>
+              </StatusBadge>
             )}
           </div>
         )}

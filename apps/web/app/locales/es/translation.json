@@ -4319,7 +4319,10 @@
         "averageLearningTime": "Tiempo promedio de aprendizaje",
         "averageLearningTimeTooltip": "Tiempo medio dedicado por todos los usuarios a este curso.",
         "activeStudents": "Estudiantes activos",
-        "activeStudentsTooltip": "Número de estudiantes que han participado en el curso."
+        "activeStudentsTooltip": "Número de estudiantes que han participado en el curso.",
+        "enrolledCountCaption": "personas en el curso",
+        "completionRateCaption": "{{completed}} de {{total}} personas",
+        "perPersonCaption": "promedio por persona"
       },
       "empty": {
         "noUsers": "Sin usuarios",
@@ -4415,13 +4418,26 @@
     }
   },
   "courseChapterView": {
+    "legend": {
+      "completed": "Completada",
+      "inProgress": "En curso",
+      "notStarted": "Por hacer",
+      "blocked": "Bloqueada",
+      "awaitingReview": "Pendiente de revisión",
+      "failed": "No superada"
+    },
     "other": {
       "lesson": "Lección",
       "lessons": "Lecciones",
       "quiz": "Cuestionario",
       "quizzes": "Cuestionarios",
       "free": "Gratis",
-      "public": "Público"
+      "public": "Público",
+      "questionCount_one": "{{count}} pregunta",
+      "questionCount_many": "{{count}} preguntas",
+      "questionCount_other": "{{count}} preguntas",
+      "statusLegend": "Leyenda de estados de las lecciones",
+      "editLesson": "Editar lección {{title}}"
     }
   },
   "forgotPasswordView": {
@@ -4977,7 +4993,7 @@
     },
     "courseChat": {
       "title": "Discusión del curso",
-      "newThreadPlaceholder": "Iniciar una nueva discusión...",
+      "newThreadPlaceholder": "Haz una pregunta o comparte una idea…",
       "startThread": "Iniciar hilo",
       "messagesTitle": "Mensajes",
       "noThreadSelected": "Seleccione un hilo",
@@ -5003,7 +5019,8 @@
       "mentionedToast": "Alguien te mencionó en la discusión del curso.",
       "sendError": "No se pudo enviar el mensaje.",
       "deleteError": "No se pudo eliminar el mensaje.",
-      "reactionError": "No se pudo guardar la reacción."
+      "reactionError": "No se pudo guardar la reacción.",
+      "publish": "Publicar"
     }
   },
   "studentChapterView": {
@@ -6839,6 +6856,10 @@
       "enabled": "Activado",
       "disabled": "Desactivado"
     },
+    "editMode": {
+      "title": "Modo de edición",
+      "hint": "Haz clic en un elemento para cambiarlo"
+    },
     "learningMode": {
       "title": "Estás realizando este curso en modo aprendizaje",
       "description": "Se está registrando tu progreso. Las lecciones completadas cuentan para tu progreso y las estadísticas del curso.",
@@ -6851,12 +6872,10 @@
       "manageCategories": "Gestionar categorías",
       "settingsDescription": "Gestiona la configuración de este curso.",
       "titlePlaceholder": "Introduce el título del curso...",
-      "editMedia": "Editar contenido multimedia",
+      "editMedia": "Cambiar portada",
+      "chaptersProgress_one": "{{completed}} de {{total}} capítulo",
+      "chaptersProgress_other": "{{completed}} de {{total}} capítulos",
       "continueLearning": "Continuar aprendiendo",
-      "courseDetails": "Detalles del curso",
-      "closeDetails": "Cerrar los detalles del curso",
-      "aboutCourse": "Acerca de este curso",
-      "description": "Descripción",
       "descriptionPlaceholder": "Introduce la descripción del curso...",
       "whatYouWillMaster": "Lo que aprenderás",
       "noLearningOutcomes": "Aún no se han añadido resultados de aprendizaje.",
@@ -6891,6 +6910,7 @@
       "save": "Subir contenido multimedia"
     },
     "stats": {
+      "showCertificate": "Ver certificado",
       "yourProgress": "Tu progreso",
       "remaining": "restante",
       "courseFinished": "Curso finalizado",
@@ -6901,7 +6921,7 @@
         "hours": "{{hours}} h",
         "hoursAndMinutes": "{{hours}} h {{minutes}} min"
       },
-      "trackProgress": "para registrar tu progreso.",
+      "trackProgressHint": "Tu progreso aparecerá cuando empieces a aprender.",
       "deadline": "Fecha límite",
       "daysLeft_one": "Queda {{count}} día",
       "daysLeft_other": "Quedan {{count}} días",
@@ -6910,7 +6930,13 @@
       "notIssuedYet": "Aún no emitido",
       "certificateDate": "Emitido",
       "certificateExpiry": "Caduca",
-      "aboutAuthor": "Acerca del autor"
+      "aboutAuthor": "Acerca del autor",
+      "language": "Idioma",
+      "participants": "Participantes",
+      "updated": "Actualización",
+      "remainingApprox": "Quedan aprox. {{time}}.",
+      "author": "Autor",
+      "details": "Detalles"
     },
     "certificate": {
       "close": "Cerrar configuración del certificado",
@@ -6943,6 +6969,7 @@
     },
     "contents": {
       "title": "Índice",
+      "students": "Estudiantes",
       "statistics": "Estadísticas",
       "edit": "Editar contenido",
       "missingTranslationsTitle": "Faltan traducciones",
@@ -6965,7 +6992,27 @@
         "quiz": "Cuestionario",
         "aiMentor": "Mentor de IA",
         "lesson": "Lección"
-      }
+      },
+      "about": "Sobre el curso"
+    },
+    "about": {
+      "descriptionTitle": "Descripción del curso",
+      "learningOutcomesTitle": "Resultados de aprendizaje",
+      "empty": "Este curso aún no tiene descripción ni resultados de aprendizaje.",
+      "editDescription": "Editar la descripción del curso"
+    },
+    "settingsCard": {
+      "title": "Configuración del curso",
+      "language": "Idioma",
+      "category": "Categoría",
+      "certificate": "Certificado",
+      "certificateDescription": "Al completar todas las lecciones",
+      "configure": "Configurar",
+      "deadline": "Fecha límite",
+      "nearestDeadline": "Próxima fecha límite",
+      "noDeadline": "Sin fecha límite",
+      "moreSettings": "Más ajustes",
+      "lessSettings": "Menos ajustes"
     }
   },
   "courseAuthoring": {

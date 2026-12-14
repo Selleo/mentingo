@@ -61,7 +61,7 @@ export const variants: Record<string, React.FC<React.HTMLAttributes<HTMLElement>
   ),
   thead: ({ ...props }) => <thead className="bg-gray-100">{props.children}</thead>,
   tbody: ({ ...props }) => <tbody className="divide-y divide-gray-200">{props.children}</tbody>,
-  tr: ({ ...props }) => <tr className="hover:bg-gray-50 transition-colors">{props.children}</tr>,
+  tr: ({ ...props }) => <tr className="transition-colors hover:bg-neutral-50">{props.children}</tr>,
   th: ({ ...props }) => (
     <th
       className="px-4 py-2 text-left font-semibold text-gray-700 border-b border-gray-300"

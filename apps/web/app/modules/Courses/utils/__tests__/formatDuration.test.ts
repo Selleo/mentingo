@@ -5,6 +5,7 @@ import { LESSON_PROGRESS_STATUSES } from "~/modules/Courses/Lesson/types";
 import {
   formatDuration,
   formatDurationToDisplayBucket,
+  formatLessonClockDuration,
   roundDurationToDisplayBucket,
   sumChapterDisplayDurations,
   sumRemainingChapterDisplayDurations,
@@ -80,5 +81,16 @@ describe("chapter display aggregation", () => {
         },
       ]),
     ).toBe(1_800);
+  });
+});
+
+describe("formatLessonClockDuration", () => {
+  it("shows minutes and seconds under an hour", () => {
+    expect(formatLessonClockDuration(405)).toBe("06:45");
+    expect(formatLessonClockDuration(0)).toBe("00:00");
+  });
+
+  it("adds hours from one hour up", () => {
+    expect(formatLessonClockDuration(3900)).toBe("1:05:00");
   });
 });

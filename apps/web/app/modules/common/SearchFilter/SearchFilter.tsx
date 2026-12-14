@@ -203,7 +203,7 @@ export const SearchFilter: React.FC<SearchFilterProps> = ({
               hidePlaceholderWhenSelected
               hideClearAllButton
               maxSelectedVisible={2}
-              className="w-fit h-mds-button-height-small bg-background p-1.5 max-w-[320px] rounded-mds-field-sm"
+              className="flex w-fit h-mds-button-height-small items-center bg-background p-1.5 max-w-[320px] rounded-mds-field-sm"
               badgeClassName="bg-accent text-accent-foreground text-sm hover:bg-accent max-w-[120px]"
               commandProps={{
                 label: t("adminGroupsView.groupSelect.label"),

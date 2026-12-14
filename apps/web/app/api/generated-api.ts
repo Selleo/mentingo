@@ -2438,6 +2438,9 @@ export interface GetCourseResponse {
     baseLanguage: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
     dueDate: string | null;
     isManagerPreview?: boolean;
+    /** @min 0 */
+    enrolledParticipantCount?: number;
+    updatedAt?: string;
   };
 }
 

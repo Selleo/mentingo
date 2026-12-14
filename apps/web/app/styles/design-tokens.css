@@ -188,6 +188,7 @@
   --mds-text-button-size: 0.75rem; /* sm and default buttons: Gothic 600, uppercase, +10% */
   --mds-text-button-lg-size: 0.875rem; /* lg buttons */
   --mds-text-button-sm-size: 0.75rem; /* navigation labels and tags */
+  --mds-text-tab-size: 0.875rem; /* tab navigation labels: Gothic 600, uppercase, +10%; 16 px from large desktop (1536px) up */
 
   /* ---------- Typography ----------
      Default values = Mobile. Sizes grow in the media queries below.
@@ -279,6 +280,13 @@
     --mds-radius-section: 64px;
     --mds-radius-inner: 24px;
     --mds-radius-highlight: 12px;
+  }
+}
+
+/* Large desktop: tab labels stay compact on laptops and grow only on wide screens. */
+@media (min-width: 1536px) {
+  :root {
+    --mds-text-tab-size: 1rem;
   }
 }
 /* Full HD (≥ 1920 px): values from Figma */

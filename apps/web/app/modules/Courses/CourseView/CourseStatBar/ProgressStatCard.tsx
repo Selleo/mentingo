@@ -1,9 +1,8 @@
-import { Clock } from "lucide-react";
+import { Activity, GraduationCap } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "~/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
-import { cn } from "~/lib/utils";
 import { formatDuration } from "~/modules/Courses/utils/formatDuration";
 
 type ProgressStatCardProps = {
@@ -29,100 +28,73 @@ export default function ProgressStatCard({
 }: ProgressStatCardProps) {
   const { t } = useTranslation();
   const isCourseFinished = !isAdminExperience && isAttemptCompleted;
-  const timeLeftLabel = isAdminExperience ? 0 : formatDuration(timeLeftSeconds, t);
+  const remainingLabel = t("modernCourseView.stats.remainingApprox", {
+    time: formatDuration(timeLeftSeconds, t),
+  });
 
   return (
-    <div className="group relative flex h-full items-center overflow-hidden rounded-2xl bg-white p-4 pl-6 shadow-sm">
-      <div className="absolute inset-y-0 left-0 w-1.5 bg-success-500" aria-hidden="true" />
-      <div
-        className={cn("flex w-full items-center gap-4 transition-all duration-200", {
-          "group-hover:blur-[2px]": isAdminExperience,
-        })}
-      >
-        <div className="flex size-12 flex-shrink-0 items-center justify-center rounded-xl bg-success-50">
-          <Clock className="size-6 text-success-600" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="mb-0.5 text-xs uppercase tracking-wider text-neutral-800">
-            {t("modernCourseView.stats.yourProgress")}
-          </p>
-
-          <div className="mb-1.5">
-            {isCourseFinished ? (
-              <span className="whitespace-nowrap text-xl font-bold text-neutral-950">
-                {t("modernCourseView.stats.courseFinished")}
-              </span>
-            ) : (
-              <div className="flex items-baseline gap-1">
-                <span className="whitespace-nowrap text-xl font-bold text-neutral-950">
-                  {timeLeftLabel}
-                </span>
-                <span className="whitespace-nowrap text-sm text-neutral-800">
-                  {t("modernCourseView.stats.remaining")}
-                </span>
-              </div>
-            )}
+    <div className="group relative flex h-full flex-col overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface p-5">
+      <div className="flex flex-col gap-y-mds-16">
+        <h3 className="flex items-center gap-x-mds-8 text-base font-bold text-mds-text">
+          <Activity aria-hidden className="size-mds-icon-md text-mds-text-muted" />
+          {t("modernCourseView.stats.yourProgress")}
+        </h3>
+        <div className="flex items-center gap-x-mds-16">
+          <div
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progressPercentage}
+            aria-label={t("modernCourseView.overview.chaptersProgress", {
+              completed: completedChapterCount,
+              count: courseChapterCount,
+              total: courseChapterCount,
+            })}
+            className="h-2 flex-1 overflow-hidden rounded-mds-pill bg-mds-bg-subtle"
+          >
+            <div
+              className="h-full rounded-mds-pill bg-primary-700 transition-all duration-mds-element"
+              style={{ width: `${progressPercentage}%` }}
+            />
           </div>
-
-          {!isAdminExperience && (
-            <div>
-              <div className="mb-1.5 flex items-center justify-between">
-                <span className="text-xs font-medium text-neutral-800">
-                  {t("modernCourseView.stats.chapterProgress", {
-                    completed: completedChapterCount,
-                    count: courseChapterCount,
-                    total: courseChapterCount,
-                  })}
-                </span>
-                <span className="text-xs font-semibold text-success-700">
-                  {progressPercentage}%
-                </span>
-              </div>
-              <div className="h-1.5 rounded-full bg-primary-100">
-                <div
-                  className="h-1.5 rounded-full bg-success-500 transition-all"
-                  style={{ width: `${progressPercentage}%` }}
-                />
-              </div>
-            </div>
-          )}
+          <span className="text-sm font-bold text-mds-text">{progressPercentage}%</span>
         </div>
+        {isCourseFinished && (
+          <p className="text-sm text-mds-text-muted">
+            {t("modernCourseView.stats.courseFinished")}
+          </p>
+        )}
+        {!isCourseFinished && timeLeftSeconds > 0 && (
+          <p className="text-sm text-mds-text-muted">{remainingLabel}</p>
+        )}
       </div>
       {isAdminExperience && (
-        <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-neutral-950/35 opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100">
-          <p className="mx-3 rounded-xl  bg-white/95 px-4 py-3 text-center text-sm font-semibold text-neutral-950 ">
-            {isDraftCourse ? (
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span>
-                      <Button
-                        type="button"
-                        disabled
-                        variant="link"
-                        className="h-auto p-0 text-primary-700 underline"
-                      >
-                        {t("modernCourseView.learningMode.enter")}
-                      </Button>
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent variant="black">
-                    {t("modernCourseView.draftCourseTooltip")}
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            ) : (
-              <Button
-                type="button"
-                onClick={onEnterLearningMode}
-                variant="link"
-                className="h-auto p-0 text-primary-700 underline transition-colors hover:text-primary-800"
-              >
-                {t("modernCourseView.learningMode.enter")}
-              </Button>
-            )}
-            {t("modernCourseView.stats.trackProgress")}
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-y-mds-12 bg-white/80 p-5 text-center opacity-0 backdrop-blur-sm transition-opacity duration-mds-control focus-within:opacity-100 group-hover:opacity-100">
+          <p className="text-sm font-semibold text-mds-text">
+            {t("modernCourseView.stats.trackProgressHint")}
           </p>
+          {isDraftCourse ? (
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span>
+                    <Button type="button" size="sm" className="gap-x-mds-8" disabled>
+                      <GraduationCap aria-hidden className="size-4 shrink-0" />
+                      {t("modernCourseView.learningMode.enter")}
+                    </Button>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent variant="black">
+                  {t("modernCourseView.draftCourseTooltip")}
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          ) : (
+            <Button type="button" size="sm" className="gap-x-mds-8" onClick={onEnterLearningMode}>
+              <GraduationCap aria-hidden className="size-4 shrink-0" />
+              {t("modernCourseView.learningMode.enter")}
+            </Button>
+          )}
         </div>
       )}
     </div>

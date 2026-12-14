@@ -4374,7 +4374,10 @@
         "averageLearningTime": "Durchschnittliche Lernzeit",
         "averageLearningTimeTooltip": "Durchschnittliche Zeit, die alle Benutzer in diesem Kurs verbracht haben.",
         "activeStudents": "Aktive Studierende",
-        "activeStudentsTooltip": "Anzahl der Studierenden, die sich mit dem Kurs beschäftigt haben."
+        "activeStudentsTooltip": "Anzahl der Studierenden, die sich mit dem Kurs beschäftigt haben.",
+        "enrolledCountCaption": "Personen im Kurs",
+        "completionRateCaption": "{{completed}} von {{total}} Personen",
+        "perPersonCaption": "Durchschnitt pro Person"
       },
       "empty": {
         "noUsers": "Keine Benutzer",
@@ -4470,13 +4473,25 @@
     }
   },
   "courseChapterView": {
+    "legend": {
+      "completed": "Abgeschlossen",
+      "inProgress": "In Bearbeitung",
+      "notStarted": "Zu erledigen",
+      "blocked": "Gesperrt",
+      "awaitingReview": "Wartet auf Bewertung",
+      "failed": "Nicht bestanden"
+    },
     "other": {
       "lesson": "Lektion",
       "lessons": "Unterricht",
       "quiz": "Quiz",
       "quizzes": "Quiz",
       "free": "Frei",
-      "public": "Öffentlich"
+      "public": "Öffentlich",
+      "editLesson": "Lektion {{title}} bearbeiten",
+      "questionCount_one": "{{count}} Frage",
+      "questionCount_other": "{{count}} Fragen",
+      "statusLegend": "Legende der Lektionsstatus"
     }
   },
   "forgotPasswordView": {
@@ -5056,7 +5071,7 @@
     },
     "courseChat": {
       "title": "Kursdiskussion",
-      "newThreadPlaceholder": "Neue Diskussion starten...",
+      "newThreadPlaceholder": "Stell eine Frage oder teile einen Gedanken…",
       "startThread": "Thread starten",
       "messagesTitle": "Nachrichten",
       "noThreadSelected": "Thread auswählen",
@@ -5082,7 +5097,8 @@
       "mentionedToast": "Jemand hat Sie in der Kursdiskussion erwähnt.",
       "sendError": "Die Nachricht konnte nicht gesendet werden.",
       "deleteError": "Die Nachricht konnte nicht gelöscht werden.",
-      "reactionError": "Die Reaktion konnte nicht gespeichert werden."
+      "reactionError": "Die Reaktion konnte nicht gespeichert werden.",
+      "publish": "Veröffentlichen"
     }
   },
   "studentChapterView": {
@@ -6898,6 +6914,10 @@
       "enabled": "Aktiviert",
       "disabled": "Deaktiviert"
     },
+    "editMode": {
+      "title": "Bearbeitungsmodus",
+      "hint": "Klicke auf ein Element, um es zu ändern"
+    },
     "learningMode": {
       "title": "Du absolvierst diesen Kurs im Lernmodus",
       "description": "Dein Lernfortschritt wird erfasst. Abgeschlossene Lektionen zählen zu deinem Fortschritt und den Kursstatistiken.",
@@ -6910,12 +6930,10 @@
       "manageCategories": "Kategorien verwalten",
       "settingsDescription": "Verwalten Sie die Einstellungen für diesen Kurs.",
       "titlePlaceholder": "Kurstitel eingeben...",
-      "editMedia": "Medien bearbeiten",
+      "editMedia": "Titelbild ändern",
+      "chaptersProgress_one": "{{completed}} von {{total}} Kapitel",
+      "chaptersProgress_other": "{{completed}} von {{total}} Kapiteln",
       "continueLearning": "Weiterlernen",
-      "courseDetails": "Kursdetails",
-      "closeDetails": "Kursdetails schließen",
-      "aboutCourse": "Über diesen Kurs",
-      "description": "Beschreibung",
       "descriptionPlaceholder": "Kursbeschreibung eingeben...",
       "whatYouWillMaster": "Was du lernen wirst",
       "noLearningOutcomes": "Noch keine Lernergebnisse hinzugefügt.",
@@ -6950,8 +6968,10 @@
       "save": "Medien hochladen"
     },
     "stats": {
+      "showCertificate": "Zertifikat anzeigen",
       "yourProgress": "Dein Fortschritt",
       "remaining": "verbleibend",
+      "remainingApprox": "Noch etwa {{time}}.",
       "courseFinished": "Kurs abgeschlossen",
       "chapterProgress_one": "{{completed}} / {{total}} Kapitel",
       "chapterProgress_other": "{{completed}} / {{total}} Kapitel",
@@ -6960,7 +6980,7 @@
         "hours": "{{hours}} Std.",
         "hoursAndMinutes": "{{hours}} Std. {{minutes}} Min."
       },
-      "trackProgress": "um deinen Fortschritt zu verfolgen.",
+      "trackProgressHint": "Dein Fortschritt erscheint, sobald du lernst.",
       "deadline": "Frist",
       "daysLeft_one": "Noch {{count}} Tag",
       "daysLeft_other": "Noch {{count}} Tage",
@@ -6969,7 +6989,12 @@
       "notIssuedYet": "Noch nicht ausgestellt",
       "certificateDate": "Ausgestellt",
       "certificateExpiry": "Läuft ab",
-      "aboutAuthor": "Über den Autor"
+      "aboutAuthor": "Über den Autor",
+      "language": "Sprache",
+      "participants": "Teilnehmer",
+      "updated": "Aktualisiert",
+      "details": "Details",
+      "author": "Autor"
     },
     "certificate": {
       "close": "Zertifikateinstellungen schließen",
@@ -7002,6 +7027,7 @@
     },
     "contents": {
       "title": "Inhaltsverzeichnis",
+      "students": "Studierende",
       "statistics": "Statistiken",
       "edit": "Inhalt bearbeiten",
       "missingTranslationsTitle": "Fehlende Übersetzungen",
@@ -7024,7 +7050,27 @@
         "quiz": "Quiz",
         "aiMentor": "KI-Mentor",
         "lesson": "Lektion"
-      }
+      },
+      "about": "Über den Kurs"
+    },
+    "about": {
+      "descriptionTitle": "Kursbeschreibung",
+      "learningOutcomesTitle": "Lernziele",
+      "empty": "Dieser Kurs hat noch keine Beschreibung und keine Lernziele.",
+      "editDescription": "Kursbeschreibung bearbeiten"
+    },
+    "settingsCard": {
+      "title": "Kurseinstellungen",
+      "language": "Sprache",
+      "category": "Kategorie",
+      "certificate": "Zertifikat",
+      "certificateDescription": "Nach Abschluss aller Lektionen",
+      "configure": "Konfigurieren",
+      "deadline": "Abschlussfrist",
+      "nearestDeadline": "Nächste Frist",
+      "noDeadline": "Keine Frist",
+      "moreSettings": "Weitere Einstellungen",
+      "lessSettings": "Weniger Einstellungen"
     }
   },
   "courseAuthoring": {

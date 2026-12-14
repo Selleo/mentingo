@@ -278,13 +278,15 @@ export const CourseEnrolled = ({
     },
   ];
 
-  const filterConfig: FilterConfig[] = [
+  const keywordFilterConfig: FilterConfig[] = [
     {
       type: "text",
       name: "keyword",
       placeholder: t("adminCourseView.enrolled.filters.placeholder.searchByKeyword"),
       testId: COURSE_ENROLLED_HANDLES.SEARCH_INPUT,
     },
+  ];
+  const groupsFilterConfig: FilterConfig[] = [
     {
       name: "groups",
       type: "multiselect",
@@ -298,6 +300,18 @@ export const CourseEnrolled = ({
         })) ?? [],
     },
   ];
+
+  const filterValues = {
+    ...searchParams,
+    page: String(searchParams.page),
+    perPage: String(searchParams.perPage),
+  };
+
+  const clearFilters = () => {
+    startTransition(() => {
+      setSearchParams((prev) => ({ ...prev, keyword: undefined, groups: undefined, page: 1 }));
+    });
+  };
 
   const handleFilterChange = (name: string, value: FilterValue) => {
     startTransition(() => {
@@ -412,16 +426,14 @@ export const CourseEnrolled = ({
 
   return (
     <div data-testid={COURSE_ENROLLED_HANDLES.ROOT} className="flex flex-col">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-mds-8 pt-mds-24">
         <SearchFilter
-          filters={filterConfig}
-          values={{
-            ...searchParams,
-            page: String(searchParams.page),
-            perPage: String(searchParams.perPage),
-          }}
+          filters={keywordFilterConfig}
+          values={filterValues}
           onChange={handleFilterChange}
           isLoading={false}
+          showClearAll={false}
+          className="py-0"
         />
 
         <GroupEnrollModal
@@ -568,49 +580,56 @@ export const CourseEnrolled = ({
           </DialogPortal>
         </Dialog>
       </div>
-      <Table
-        data-testid={COURSE_ENROLLED_HANDLES.TABLE}
-        className="w-max min-w-full border bg-neutral-50"
-      >
-        <TableHeader>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map((header, index) => (
-                <TableHead key={header.id} className={cn({ "size-12": index === 0 })}>
-                  {flexRender(header.column.columnDef.header, header.getContext())}
-                </TableHead>
-              ))}
-            </TableRow>
-          ))}
-        </TableHeader>
-        <TableBody>
-          {table.getRowModel().rows.map((row: Row<EnrolledStudent>) => (
-            <TableRow
-              key={row.id}
-              data-course-id={row.original.id}
-              data-testid={COURSE_ENROLLED_HANDLES.row(row.original.id)}
-              data-state={row.getIsSelected() && "selected"}
-              onClick={handleRowClick(row)}
-              className="cursor-pointer hover:bg-neutral-100"
-            >
-              {row.getVisibleCells().map((cell, index) => (
-                <TableCell key={cell.id} className={cn({ "size-12": index === 0 })}>
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </TableCell>
-              ))}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      <Pagination
-        className="border-b border-x bg-neutral-50 rounded-b-lg"
-        emptyDataClassName="border-b border-x bg-neutral-50 rounded-b-lg"
-        totalItems={totalItems}
-        currentPage={page}
-        itemsPerPage={perPage as ItemsPerPageOption}
-        onPageChange={handlePageChange}
-        onItemsPerPageChange={handleItemsPerPageChange}
+      <SearchFilter
+        filters={groupsFilterConfig}
+        values={filterValues}
+        onChange={handleFilterChange}
+        onClearAll={clearFilters}
+        isLoading={false}
+        className="pb-mds-16 pt-0"
       />
+      <div className="overflow-hidden rounded-lg border border-neutral-200 bg-white">
+        <Table data-testid={COURSE_ENROLLED_HANDLES.TABLE} className="w-max min-w-full">
+          <TableHeader>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow key={headerGroup.id}>
+                {headerGroup.headers.map((header, index) => (
+                  <TableHead key={header.id} className={cn({ "size-12": index === 0 })}>
+                    {flexRender(header.column.columnDef.header, header.getContext())}
+                  </TableHead>
+                ))}
+              </TableRow>
+            ))}
+          </TableHeader>
+          <TableBody>
+            {table.getRowModel().rows.map((row: Row<EnrolledStudent>) => (
+              <TableRow
+                key={row.id}
+                data-course-id={row.original.id}
+                data-testid={COURSE_ENROLLED_HANDLES.row(row.original.id)}
+                data-state={row.getIsSelected() && "selected"}
+                onClick={handleRowClick(row)}
+                className="cursor-pointer hover:bg-neutral-50"
+              >
+                {row.getVisibleCells().map((cell, index) => (
+                  <TableCell key={cell.id} className={cn({ "size-12": index === 0 })}>
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        <Pagination
+          className="border-t"
+          emptyDataClassName="border-t"
+          totalItems={totalItems}
+          currentPage={page}
+          itemsPerPage={perPage as ItemsPerPageOption}
+          onPageChange={handlePageChange}
+          onItemsPerPageChange={handleItemsPerPageChange}
+        />
+      </div>
     </div>
   );
 };

@@ -581,6 +581,7 @@ describe("Course detail access (e2e)", () => {
           .exhaustive();
         expect(response.status).toBe(200);
         expect(response.body.data.category).toBe(expectedCategory);
+        expect(response.body.data.categoryId).toBe(course.categoryId);
       },
     );
   });

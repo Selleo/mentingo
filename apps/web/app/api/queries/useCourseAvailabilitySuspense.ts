@@ -3,13 +3,13 @@ import { isAxiosError } from "axios";
 
 import { ApiClient } from "../api-client";
 
-import { getCourseQueryKey } from "./useCourse";
+import { getCourseAvailabilityQueryKey } from "./useCourse";
 
 import type { SupportedLanguages } from "@repo/shared";
 
 export function useCourseAvailabilitySuspense(idOrSlug: string, language: SupportedLanguages) {
   return useSuspenseQuery({
-    queryKey: [...getCourseQueryKey(idOrSlug, language), "availability"],
+    queryKey: getCourseAvailabilityQueryKey(idOrSlug, language),
     queryFn: async () => {
       try {
         const response = await ApiClient.api.courseControllerGetCourse({ id: idOrSlug, language });

@@ -898,7 +898,7 @@
           ],
           "actions": [
             "Open the course overview.",
-            "Edit its title, description, category and up to five learning outcomes in place.",
+            "Edit its title and category in the hero, then open the About tab and edit the description and up to five learning outcomes in place.",
             "Save and inspect the displayed details."
           ],
           "outcomes": [
