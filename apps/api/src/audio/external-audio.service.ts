@@ -346,7 +346,12 @@ export class ExternalAudioService {
     const secret = process.env.VOICE_CORE_SECRET;
     if (secret) {
       const voiceTimestamp = Date.now();
-      const voiceProof = createHmac("sha256", secret)
+      const voiceProof = createHmac(
+        "sha256",
+        createHmac("sha256", secret)
+          .update("voice-session:" + currentUser.tenantId)
+          .digest("hex"),
+      )
         .update(
           JSON.stringify([currentUser.tenantId, currentUser.userId, sessionId, voiceTimestamp]),
         )

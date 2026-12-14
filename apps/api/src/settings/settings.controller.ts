@@ -1,5 +1,6 @@
 import {
   Controller,
+  Inject,
   Get,
   Body,
   Patch,
@@ -49,6 +50,8 @@ import { getBaseFileTypePipe } from "src/file/utils/baseFileTypePipe";
 import { buildFileTypeRegex } from "src/file/utils/fileTypeRegex";
 import { assertPlatformAssetUploadGrant } from "src/mcp/mcp-upload-grant.assertions";
 import { McpRequest } from "src/mcp/mcp.types";
+import { REDIS_CLIENT } from "src/redis/redis.tokens";
+import { RedisClient } from "src/redis/redis.types";
 
 import { SETTINGS_IMAGE_ASSET } from "./constants/settings-image.constants";
 import { CompanyInformaitonJSONSchema } from "./schemas/company-information.schema";
@@ -113,6 +116,7 @@ import type {
 
 @Controller("settings")
 export class SettingsController {
+  @Inject(REDIS_CLIENT) private readonly voiceRedis: RedisClient;
   constructor(private readonly settingsService: SettingsService) {}
 
   @Get("voice-usage")
@@ -121,7 +125,7 @@ export class SettingsController {
   async getVoiceUsage(
     @CurrentUser() user: CurrentUserType,
   ): Promise<BaseResponse<VoiceUsage | null>> {
-    return new BaseResponse(await readVoiceUsage(user.tenantId));
+    return new BaseResponse(await readVoiceUsage(user.tenantId, this.voiceRedis));
   }
 
   @Public()

@@ -137,6 +137,17 @@ export function useVoiceMentor({
 
   useEffect(() => {
     showErrorToastRef.current = (translationKey: string) => {
+      if (translationKey.startsWith("voiceLimits.")) {
+        toast({
+          title: t("voiceLimits.name"),
+          description: t(translationKey),
+          className:
+            translationKey === "voiceLimits.blocked"
+              ? "border-primary/30 bg-background text-foreground sm:mb-40"
+              : "border-amber-300 bg-amber-50 text-amber-950",
+        });
+        return;
+      }
       toast({
         variant: "destructive",
         description: t(translationKey),

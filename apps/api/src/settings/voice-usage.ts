@@ -3,7 +3,7 @@ import { Value } from "@sinclair/typebox/value";
 
 import { voiceUsageSchema, type VoiceUsage } from "./schemas/voice-usage.schema";
 
-const summaries = new Map<string, VoiceUsage>();
+import type { RedisClient } from "src/redis/redis.types";
 export async function voiceRequest(tenantId: string, action: "capacity" | "summary") {
   const origin = process.env.VOICE_MC_ORIGIN;
   const secret = process.env.VOICE_CORE_SECRET;
@@ -20,20 +20,54 @@ export async function voiceRequest(tenantId: string, action: "capacity" | "summa
   if (!response.ok) throw new ServiceUnavailableException();
   return response.json() as Promise<unknown>;
 }
-export async function readVoiceUsage(tenantId: string) {
+const billingMonth = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Europe/Warsaw",
+  year: "numeric",
+  month: "2-digit",
+});
+const prefix = (tenantId: string) => "voice:summary:" + tenantId + ":";
+
+export async function invalidateVoiceUsage(tenantId: string, redis: RedisClient) {
+  // A concurrent read may finish after this event. Version its key to fence stale writes.
+  const key = prefix(tenantId) + "version";
+  await redis.multi().incr(key).expire(key, 86400).exec();
+}
+
+function decode(raw: string | null): VoiceUsage | undefined {
+  if (!raw) return;
+  try {
+    const data: unknown = JSON.parse(raw);
+    if (Value.Check(voiceUsageSchema, data)) return data;
+  } catch {
+    return;
+  }
+}
+
+export async function readVoiceUsage(tenantId: string, redis: RedisClient) {
   if (!process.env.VOICE_MC_ORIGIN || !process.env.VOICE_CORE_SECRET) return null;
-  const previous = summaries.get(tenantId);
-  if (previous && Date.now() - previous.asOf < 60000) return previous;
+  const base = prefix(tenantId);
+  const version = await redis.get(base + "version").catch(() => null);
+  const fresh = base + billingMonth.format(new Date()) + ":" + (version ?? "0");
+  const last = base + "last";
+  const cached = decode(await redis.get(fresh).catch(() => null));
+  if (cached) return cached;
   try {
     const result = await voiceRequest(tenantId, "summary");
     if (result === null) {
-      summaries.delete(tenantId);
+      await redis.del(last).catch(() => undefined);
       return null;
     }
     if (!Value.Check(voiceUsageSchema, result)) throw new ServiceUnavailableException();
-    summaries.set(tenantId, result);
+    const snapshot = JSON.stringify(result);
+    await redis
+      .multi()
+      .set(fresh, snapshot, { EX: 60 })
+      .set(last, snapshot, { EX: 86400 })
+      .exec()
+      .catch(() => undefined);
     return result;
   } catch {
+    const previous = decode(await redis.get(last).catch(() => null));
     if (previous) return previous;
     throw new ServiceUnavailableException();
   }

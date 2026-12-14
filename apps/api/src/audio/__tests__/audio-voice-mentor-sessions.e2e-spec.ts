@@ -334,7 +334,12 @@ describe("Voice mentor sessions over voice sockets (e2e)", () => {
       const auth = fakeLuma.connections[0].socket.handshake.auth;
       expect(auth.tenantId).toBe(tenantId);
       expect(auth.voiceProof).toBe(
-        createHmac("sha256", secret)
+        createHmac(
+          "sha256",
+          createHmac("sha256", secret)
+            .update("voice-session:" + tenantId)
+            .digest("hex"),
+        )
           .update(JSON.stringify([tenantId, learner.id, socket.sessionId, auth.voiceTimestamp]))
           .digest("hex"),
       );

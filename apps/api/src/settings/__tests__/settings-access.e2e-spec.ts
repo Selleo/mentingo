@@ -1,5 +1,7 @@
 import request from "supertest";
 
+import { REDIS_CLIENT } from "src/redis/redis.tokens";
+
 import {
   SETTINGS_ACTORS,
   arrangeGlobalSettings,
@@ -8,12 +10,15 @@ import {
   truncateSettingsTables,
   type SettingsE2EContext,
 } from "../../../test/helpers/settings-actors";
+import { invalidateVoiceUsage } from "../voice-usage";
 
 import {
   ADMIN_ONLY_SETTINGS_ENDPOINTS,
   PUBLIC_SETTINGS_ENDPOINTS,
   SELF_SETTINGS_ENDPOINTS,
 } from "./settings-access.scenarios";
+
+import type { RedisClient } from "src/redis/redis.types";
 
 describe("Settings access (e2e)", () => {
   let context: SettingsE2EContext;
@@ -61,6 +66,12 @@ describe("Settings access (e2e)", () => {
       expect((await get()).body.data).toEqual(summary);
       await get();
       expect(fetchMock).toHaveBeenCalledTimes(1);
+      await invalidateVoiceUsage(actor.user.tenantId, context.app.get<RedisClient>(REDIS_CLIENT));
+      fetchMock.mockRejectedValueOnce(new Error("offline"));
+      expect((await get()).body.data).toEqual(summary);
+      fetchMock.mockResolvedValueOnce(Response.json({ ...summary, used: 9000 }));
+      expect((await get()).body.data.used).toBe(9000);
+      expect(fetchMock).toHaveBeenCalledTimes(3);
       expect(fetchMock).toHaveBeenCalledWith(
         `https://control.test/voice/v1/core/${actor.user.tenantId}/summary`,
         expect.objectContaining({ redirect: "error" }),

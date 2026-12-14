@@ -17,7 +17,9 @@ import { CapacityChangedEvent, VoiceThresholdEvent } from "src/events/tenant/voi
 import { NotificationCollectorService } from "src/notifications/services/notification-collector.service";
 import { OutboxEventsHandler } from "src/outbox/outbox.decorators";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
-import { voiceRequest } from "src/settings/voice-usage";
+import { REDIS_CLIENT } from "src/redis/redis.tokens";
+import { RedisClient } from "src/redis/redis.types";
+import { invalidateVoiceUsage, voiceRequest } from "src/settings/voice-usage";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
 import { UserLimitRepository } from "src/user/repositories/user-limit.repository";
 
@@ -26,8 +28,10 @@ import type { OutboxDeliveryContext } from "src/outbox/outbox.types";
 @Injectable()
 @OutboxEventsHandler(CapacityChangedEvent)
 export class CapacityChangedHandler {
+  constructor(@Inject(REDIS_CLIENT) private readonly redis: RedisClient) {}
   async handleOutboxEvent(event: CapacityChangedEvent) {
     await voiceRequest(event.tenantId, "capacity");
+    await invalidateVoiceUsage(event.tenantId, this.redis);
   }
 }
 
@@ -35,6 +39,7 @@ export class CapacityChangedHandler {
 @OutboxEventsHandler(VoiceThresholdEvent)
 export class VoiceThresholdHandler {
   constructor(
+    @Inject(REDIS_CLIENT) private readonly redis: RedisClient,
     private readonly recipients: UserLimitRepository,
     private readonly announcements: AnnouncementsRepository,
     private readonly publisher: OutboxPublisher,
@@ -47,6 +52,7 @@ export class VoiceThresholdHandler {
     { data: { tenantId, alert } }: VoiceThresholdEvent,
     { eventId }: OutboxDeliveryContext,
   ) {
+    await invalidateVoiceUsage(tenantId, this.redis);
     await this.notifications.publishCollectedNotifications(eventId, async () => {
       const admins = await this.recipients.findUserCapacityAlertRecipients(tenantId, this.db);
       if (!admins.length) return;

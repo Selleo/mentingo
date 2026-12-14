@@ -20,7 +20,7 @@ AI-assisted authoring prepares reviewable Mentor behavior and completion-conditi
 
 ## Feature Functions
 
-Voice participants see a low-availability warning without usage figures. A conversation may have a short closing period. When voice becomes unavailable the microphone and audio stop, and learners can continue in the same text conversation. Organization administrators can check the shared allowance in settings. Text access remains subject to ordinary lesson permissions.
+Voice participants see a low-availability warning without usage figures. A conversation may have a short closing period. When voice becomes unavailable the microphone and audio stop, and learners can continue in the same text conversation. After a top-up, learners with remaining personal time can restart voice in the same conversation. Organization administrators can check the shared allowance in settings. Text access remains subject to ordinary lesson permissions.
 
 - Create interactive AI mentor lessons from the curriculum builder.
 - Configure the learner-facing task description separately from the mentor's internal Teacher or Roleplay behavior, alongside the mentor name, avatar, focused behavior fields, Judge task goal, optional scored criteria and blocking errors, and supporting files.
