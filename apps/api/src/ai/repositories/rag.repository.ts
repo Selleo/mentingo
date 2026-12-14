@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { sql } from "drizzle-orm";
+import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { ceil } from "lodash";
 
 import { SIMILARITY_THRESHOLD } from "src/ai/ai.constants";
@@ -16,6 +16,22 @@ import type { UUIDType } from "src/common";
 @Injectable()
 export class RagRepository {
   constructor(@Inject("DB") private readonly db: DatabasePg) {}
+
+  async hasIndexedLessonChunks(lessonId: UUIDType) {
+    const [chunk] = await this.db
+      .select({ id: docChunks.id })
+      .from(aiMentorLessons)
+      .innerJoin(
+        documentToAiMentorLesson,
+        eq(documentToAiMentorLesson.aiMentorLessonId, aiMentorLessons.id),
+      )
+      .innerJoin(documents, eq(documents.id, documentToAiMentorLesson.documentId))
+      .innerJoin(docChunks, eq(docChunks.documentId, documents.id))
+      .where(and(eq(aiMentorLessons.lessonId, lessonId), isNotNull(docChunks.embedding)))
+      .limit(1);
+
+    return Boolean(chunk);
+  }
 
   async findTopKDocumentChunksWithNeighboursForAiMentorLesson(
     lessonId: UUIDType,
