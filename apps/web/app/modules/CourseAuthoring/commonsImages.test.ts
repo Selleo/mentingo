@@ -1,3 +1,5 @@
+import { webcrypto } from "node:crypto";
+
 import { describe, it, expect, vi, afterEach } from "vitest";
 
 import { eligibleImage, searchCommons, downloadCommons, wikipediaPage } from "./commonsImages";
@@ -89,6 +91,22 @@ describe("image source policy", () => {
       "rights changed",
     );
     expect(fetchImage).toHaveBeenCalledTimes(1);
+  });
+  it.each([
+    [320, "Image changed"],
+    [321, "Image changed"],
+    [322, "Unexpected size"],
+  ] as const)("blocks a mismatched download of %i bytes", async (length, error) => {
+    vi.stubGlobal("crypto", webcrypto);
+    const request = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ query: { pages: [file()] } }) })
+      .mockResolvedValueOnce(new Response(new Uint8Array(length)));
+    vi.stubGlobal("fetch", request);
+    const image = eligibleImage(file());
+    if (!image) throw new Error("Missing test image");
+    await expect(downloadCommons(image, new AbortController().signal)).rejects.toThrow(error);
+    expect(request).toHaveBeenCalledTimes(2);
   });
   it("only sends article titles to supported Wikimedia endpoints", async () => {
     const request = vi.fn();
