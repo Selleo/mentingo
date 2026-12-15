@@ -23,6 +23,8 @@ import { invalidateVoiceUsage, voiceRequest } from "src/settings/voice-usage";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
 import { UserLimitRepository } from "src/user/repositories/user-limit.repository";
 
+import { voiceAlert } from "./voice-alert";
+
 import type { OutboxDeliveryContext } from "src/outbox/outbox.types";
 
 @Injectable()
@@ -56,25 +58,18 @@ export class VoiceThresholdHandler {
     await this.notifications.publishCollectedNotifications(eventId, async () => {
       const admins = await this.recipients.findUserCapacityAlertRecipients(tenantId, this.db);
       if (!admins.length) return;
-      const title = "Voice Mentor • " + alert.threshold + "%";
-      const content = mapValues(
-        {
-          en: "Organization voice allowance used",
-          pl: "Wykorzystanie puli głosowej organizacji",
-          de: "Verbrauchtes Sprachkontingent der Organisation",
-          fr: "Quota vocal utilisé par l’organisation",
-          es: "Cuota de voz utilizada por la organización",
-          lt: "Organizacijos balso limito panaudojimas",
-          cs: "Využití hlasového limitu organizace",
-        },
-        (label) => label + " • " + alert.threshold + "%",
+      const localized = Object.fromEntries(
+        Object.values(SUPPORTED_LANGUAGES).map((language) => [
+          language,
+          voiceAlert(alert, language),
+        ]),
       );
       const userIds = admins.map((admin) => admin.id);
-      const linkPath = "/settings";
+      const linkPath = "/settings?tab=organization";
       await this.announcements.createAnnouncement({
         groupId: null,
-        title: mapValues(content, () => title),
-        content,
+        title: mapValues(localized, (message) => message.title),
+        content: mapValues(localized, (message) => message.content),
         baseLanguage: SUPPORTED_LANGUAGES.EN,
         availableLocales: Object.values(SUPPORTED_LANGUAGES),
         authorId: null,
@@ -99,7 +94,7 @@ export class VoiceThresholdHandler {
             template: {
               event: EMAIL_TEMPLATE_EVENTS.ANNOUNCEMENT,
               language,
-              variables: { title, content: content[language], button_link: origin + linkPath },
+              variables: { ...localized[language], button_link: origin + linkPath },
             },
           },
         );

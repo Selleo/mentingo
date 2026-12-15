@@ -15,6 +15,11 @@ export const HTTP_METHODS = {
 const UNREGISTERED_RESOURCE_ID = "00000000-0000-4000-8000-000000000000";
 
 export const ADMIN_ONLY_SETTINGS_ENDPOINTS = [
+  {
+    method: HTTP_METHODS.POST,
+    path: "/api/settings/voice-usage/requests",
+    body: { period: "trial", poolHours: 5 },
+  },
   { method: HTTP_METHODS.GET, path: "/api/settings/voice-usage", body: undefined },
   { method: HTTP_METHODS.PATCH, path: "/api/settings/admin/new-user-notification", body: {} },
   {

@@ -4,6 +4,8 @@ import { useVoiceUsage } from "~/api/queries/useVoiceUsage";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "~/components/ui/card";
 import { Progress } from "~/components/ui/progress";
 
+import { VoiceTimeRequest } from "./VoiceTimeRequest";
+
 export function VoiceUsage() {
   const { t, i18n } = useTranslation();
   const { data, error } = useVoiceUsage();
@@ -41,7 +43,7 @@ export function VoiceUsage() {
     [t("voiceLimits.renewal"), renewal],
   ];
   return (
-    <Card role="region" aria-label={t("voiceLimits.name")}>
+    <Card id="voice-usage" role="region" aria-label={t("voiceLimits.name")}>
       <CardHeader>
         <CardTitle className="flex items-center justify-between">
           {t("voiceLimits.name")} <span className="text-base tabular-nums">{data.percent}%</span>
@@ -64,11 +66,12 @@ export function VoiceUsage() {
           ))}
         </dl>
       </CardContent>
-      <CardFooter>
+      <CardFooter className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
           {period && period + " · "}
           {t("voiceLimits.updated")} {new Date(data.asOf).toLocaleString(i18n.language)}
         </p>
+        <VoiceTimeRequest key={data.period} period={data.period} pending={data.pendingRequest} />
       </CardFooter>
     </Card>
   );

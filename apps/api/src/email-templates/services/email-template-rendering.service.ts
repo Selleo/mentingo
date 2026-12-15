@@ -119,6 +119,7 @@ export class EmailTemplateRenderingService {
     return {
       ...renderEmailTemplate({
         document: resolved.document,
+        announcement: options.announcement,
         subject,
         language,
         variables,

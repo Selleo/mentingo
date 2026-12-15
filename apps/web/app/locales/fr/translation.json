@@ -1,9 +1,25 @@
 {
   "voiceLimits": {
+    "request": {
+      "title": "Demander plus de temps",
+      "intro": "De combien d’heures supplémentaires de Voice Mentor votre organisation a-t-elle besoin pour cette période ?",
+      "pool": "Heures supplémentaires",
+      "notes": "Remarques (facultatif)",
+      "confirm": "Nous confirmerons le tarif par e-mail. La demande est gratuite.",
+      "send": "Envoyer la demande",
+      "pending": "Demande reçue",
+      "error": "Impossible de confirmer la demande. Actualisez la page pour vérifier son état."
+    },
     "name": "Voice Mentor",
     "warning": "Il reste peu de temps de conversation vocale.",
-    "grace": "Terminez bientôt la conversation vocale.",
-    "blocked": "Le mode vocal est indisponible. Continuez par écrit.",
+    "grace": "Terminez votre phrase avant la fin du mode vocal.",
+    "contactAdmin": "Demandez à votre administrateur de vérifier votre quota vocal.",
+    "viewUsage": "Voir la consommation vocale",
+    "blocked": "Le mode vocal est actuellement indisponible.",
+    "wrappingUp": "Limite de temps de parole atteinte",
+    "afterGrace": "Vous pouvez continuer par écrit dans cette conversation.",
+    "ended": "La conversation vocale a pris fin car la limite de temps a été atteinte.",
+    "continueHere": "Écrivez votre prochain message ci-dessous pour poursuivre la conversation.",
     "base": "Quota de base",
     "adjustment": "Ajustements",
     "total": "Quota total",

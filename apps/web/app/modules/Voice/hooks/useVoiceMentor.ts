@@ -80,6 +80,10 @@ export function useVoiceMentor({
   const { t } = useTranslation();
   const { toast } = useToast();
   const blockedRef = useRef(false);
+  const [voiceNotice, setVoiceNotice] = useState<"grace" | "ended" | "unavailable" | null>(null);
+  useEffect(() => {
+    setVoiceNotice(null);
+  }, [voiceTarget.lessonId, voiceTarget.practiceSessionId, voiceTarget.threadId]);
   const onBlockedRef = useRef(onVoiceBlocked);
   useEffect(() => {
     onBlockedRef.current = onVoiceBlocked;
@@ -137,14 +141,12 @@ export function useVoiceMentor({
 
   useEffect(() => {
     showErrorToastRef.current = (translationKey: string) => {
-      if (translationKey.startsWith("voiceLimits.")) {
+      if (translationKey === "voiceLimits.warning") {
         toast({
           title: t("voiceLimits.name"),
           description: t(translationKey),
           className:
-            translationKey === "voiceLimits.blocked"
-              ? "border-primary/30 bg-background text-foreground sm:mb-40"
-              : "border-amber-300 bg-amber-50 text-amber-950",
+            "rounded-mds-card border-mds-border bg-mds-bg-surface py-4 pl-4 pr-10 text-mds-text shadow-md [&_[toast-close]]:opacity-100",
         });
         return;
       }
@@ -300,13 +302,17 @@ export function useVoiceMentor({
 
     const handleEntitlement = ({ state }: { state: string }) => {
       if (state === "blocked") {
+        if (blockedRef.current) return;
         blockedRef.current = true;
+        setVoiceNotice((current) => (current === "grace" ? "ended" : "unavailable"));
         void teardownVoiceMentorCapture().catch(() => undefined);
         onBlockedRef.current?.();
-        showErrorToastRef.current("voiceLimits.blocked");
       }
+      if (state === "active" || state === "warning") setVoiceNotice(null);
       if (state === "warning") showErrorToastRef.current("voiceLimits.warning");
-      if (state === "grace") showErrorToastRef.current("voiceLimits.grace");
+      if (state === "grace") {
+        setVoiceNotice("grace");
+      }
     };
     socketRef.current.on(VOICE_SOCKET_EVENT.ENTITLEMENT, handleEntitlement);
     for (const event of SUPPORTED_VOICE_MENTOR_SOCKET_EVENTS) {
@@ -351,6 +357,7 @@ export function useVoiceMentor({
       });
 
       if (blockedRef.current) return false;
+      setVoiceNotice((current) => (current === "grace" ? current : null));
       setIsRecording(true);
       setIsMuted(false);
       return true;
@@ -381,6 +388,7 @@ export function useVoiceMentor({
 
     try {
       await streamerRef.current.stop();
+      setVoiceNotice(null);
       setIsRecording(false);
       setIsMuted(false);
       return true;
@@ -411,6 +419,7 @@ export function useVoiceMentor({
   const cancelVoiceMentor = async () => {
     try {
       await teardownVoiceMentorCapture();
+      setVoiceNotice(null);
       setConnectionState(VOICE_CONNECTION_STATE.CONNECTED);
       setRecoveryErrorCode(null);
       return true;
@@ -434,6 +443,8 @@ export function useVoiceMentor({
   };
 
   return {
+    voiceNotice,
+    dismissVoiceNotice: () => setVoiceNotice(null),
     isRecording,
     isStarting,
     isMuted,

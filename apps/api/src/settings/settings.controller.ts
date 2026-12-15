@@ -1,4 +1,5 @@
 import {
+  ServiceUnavailableException,
   Controller,
   Inject,
   Get,
@@ -103,9 +104,14 @@ import {
   UpdateDashboardSettingsBody,
   ResetDashboardSettingsBody,
 } from "./schemas/update-settings.schema";
-import { voiceUsageSchema, type VoiceUsage } from "./schemas/voice-usage.schema";
+import {
+  voiceUsageSchema,
+  voiceTimeRequestSchema,
+  type VoiceTimeRequest,
+  type VoiceUsage,
+} from "./schemas/voice-usage.schema";
 import { SettingsService } from "./settings.service";
-import { readVoiceUsage } from "./voice-usage";
+import { invalidateVoiceUsage, readVoiceUsage, voiceRequest } from "./voice-usage";
 
 import type {
   PublicAdminSettings as AdminSettingsJSONContentSchema,
@@ -126,6 +132,32 @@ export class SettingsController {
     @CurrentUser() user: CurrentUserType,
   ): Promise<BaseResponse<VoiceUsage | null>> {
     return new BaseResponse(await readVoiceUsage(user.tenantId, this.voiceRedis));
+  }
+
+  @Post("voice-usage/requests")
+  @RequirePermission(PERMISSIONS.SETTINGS_MANAGE)
+  @Validate({
+    request: [{ type: "body", schema: voiceTimeRequestSchema }],
+    response: baseResponse(Type.Boolean()),
+  })
+  async requestVoiceTime(
+    @Body() input: VoiceTimeRequest,
+    @CurrentUser() user: CurrentUserType,
+  ): Promise<BaseResponse<boolean>> {
+    const { period, poolHours } = input;
+    try {
+      const result = await voiceRequest(user.tenantId, "requests", {
+        period,
+        poolHours,
+        customerNote: input.customerNote?.trim() || undefined,
+        email: user.email,
+      });
+      if (!result || typeof result !== "object" || !("ok" in result) || result.ok !== true)
+        throw new ServiceUnavailableException();
+      return new BaseResponse(true);
+    } finally {
+      await invalidateVoiceUsage(user.tenantId, this.voiceRedis).catch(() => undefined);
+    }
   }
 
   @Public()

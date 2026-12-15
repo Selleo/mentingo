@@ -5808,6 +5808,37 @@
           ]
         },
         {
+          "id": "request-voice-time",
+          "title": "Request more Voice Mentor time",
+          "description": "Request extra hours for the shared pool.",
+          "audiences": [
+            "administrator"
+          ],
+          "featureRequirements": [],
+          "pageKeys": [
+            "settings"
+          ],
+          "specPaths": [
+            "docs/specs/organization-settings-business-spec.md"
+          ],
+          "watchPaths": [
+            "apps/web/app/modules/Dashboard/Settings/**",
+            "apps/api/src/settings/**"
+          ],
+          "goal": "Ask for more voice time and verify the pending request.",
+          "preconditions": [
+            "Use an isolated organization with Voice Mentor enforcement enabled, settings access, no pending request and all email captured locally."
+          ],
+          "actions": [
+            "Open Organization settings and review Voice Mentor usage.",
+            "Request five shared hours and add an optional note.",
+            "Submit the request and verify the current allowance."
+          ],
+          "outcomes": [
+            "The pending request shows five hours and the allowance stays unchanged until approval."
+          ]
+        },
+        {
           "id": "organization-learning-settings",
           "title": "Configure organization learning preferences",
           "description": "Configure organization learning preferences in Mentingo.",
@@ -6059,6 +6090,14 @@
             "change-account-password",
             "configure-login-policy",
             "configure-mfa-policy"
+          ]
+        },
+        {
+          "key": "personal-settings.voice-time",
+          "title": "Request Voice Mentor time",
+          "description": "Review usage and request more time.",
+          "flowIds": [
+            "request-voice-time"
           ]
         },
         {

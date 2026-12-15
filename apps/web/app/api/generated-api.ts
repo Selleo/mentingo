@@ -482,8 +482,38 @@ export interface GetVoiceUsageResponse {
     remaining: number;
     individualMinutes: number;
     percent: number;
+    pendingRequest?: {
+      /** @pattern ^(trial|[0-9]{4}-(0[1-9]|1[0-2]))$ */
+      period: string;
+      /**
+       * @min 0
+       * @max 10000
+       */
+      poolHours: number;
+      /**
+       * @min 0
+       * @max 600000
+       */
+      personMinutes: number;
+    };
     asOf: number;
   } | null;
+}
+
+export interface RequestVoiceTimeBody {
+  /** @pattern ^(trial|[0-9]{4}-(0[1-9]|1[0-2]))$ */
+  period: string;
+  /**
+   * @min 1
+   * @max 10000
+   */
+  poolHours: number;
+  /** @maxLength 500 */
+  customerNote?: string;
+}
+
+export interface RequestVoiceTimeResponse {
+  data: boolean;
 }
 
 export interface GetPublicGlobalSettingsResponse {
@@ -36248,6 +36278,7 @@ export interface ReceiveEntitlementBody {
   usedSeconds: number;
   /** @min 0 */
   totalSeconds: number;
+  trial?: boolean;
   /** @format date-time */
   occurredAt: string;
 }
@@ -41901,6 +41932,22 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       this.request<GetVoiceUsageResponse, any>({
         path: `/api/settings/voice-usage`,
         method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name SettingsControllerRequestVoiceTime
+     * @request POST:/api/settings/voice-usage/requests
+     */
+    settingsControllerRequestVoiceTime: (data: RequestVoiceTimeBody, params: RequestParams = {}) =>
+      this.request<RequestVoiceTimeResponse, any>({
+        path: `/api/settings/voice-usage/requests`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
         format: "json",
         ...params,
       }),

@@ -320,13 +320,16 @@ describe("Tenant user capacity alerts (e2e)", () => {
       expect.arrayContaining([
         expect.objectContaining({
           sourceType: ANNOUNCEMENT_SOURCE_TYPES.VOICE_USAGE,
-          title: "Voice Mentor • 80%",
+          title: "You've used 80% of your Voice Mentor allowance",
         }),
       ]),
     );
     expect(emailAdapter.getAllEmails()).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ subject: "Voice Mentor • 80%", to: admin.user.email }),
+        expect.objectContaining({
+          subject: "You've used 80% of your Voice Mentor allowance",
+          to: admin.user.email,
+        }),
       ]),
     );
   });

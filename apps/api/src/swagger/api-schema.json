@@ -689,6 +689,33 @@
         }
       }
     },
+    "/api/settings/voice-usage/requests": {
+      "post": {
+        "operationId": "SettingsController_requestVoiceTime",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestVoiceTimeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestVoiceTimeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/global": {
       "get": {
         "operationId": "SettingsController_getPublicGlobalSettings",
@@ -31152,6 +31179,31 @@
                   "percent": {
                     "type": "number"
                   },
+                  "pendingRequest": {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "properties": {
+                      "period": {
+                        "pattern": "^(trial|[0-9]{4}-(0[1-9]|1[0-2]))$",
+                        "type": "string"
+                      },
+                      "poolHours": {
+                        "minimum": 0,
+                        "maximum": 10000,
+                        "type": "integer"
+                      },
+                      "personMinutes": {
+                        "minimum": 0,
+                        "maximum": 600000,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "period",
+                      "poolHours",
+                      "personMinutes"
+                    ]
+                  },
                   "asOf": {
                     "type": "number"
                   }
@@ -31172,6 +31224,40 @@
                 "type": "null"
               }
             ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "RequestVoiceTimeBody": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "period": {
+            "pattern": "^(trial|[0-9]{4}-(0[1-9]|1[0-2]))$",
+            "type": "string"
+          },
+          "poolHours": {
+            "minimum": 1,
+            "maximum": 10000,
+            "type": "integer"
+          },
+          "customerNote": {
+            "maxLength": 500,
+            "type": "string"
+          }
+        },
+        "required": [
+          "period",
+          "poolHours"
+        ]
+      },
+      "RequestVoiceTimeResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -188874,6 +188960,9 @@
           "totalSeconds": {
             "minimum": 0,
             "type": "number"
+          },
+          "trial": {
+            "type": "boolean"
           },
           "occurredAt": {
             "format": "date-time",

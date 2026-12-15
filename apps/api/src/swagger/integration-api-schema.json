@@ -3584,6 +3584,9 @@
             "minimum": 0,
             "type": "number"
           },
+          "trial": {
+            "type": "boolean"
+          },
           "occurredAt": {
             "format": "date-time",
             "type": "string"

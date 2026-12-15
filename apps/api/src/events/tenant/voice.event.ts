@@ -10,6 +10,7 @@ export const thresholdSchema = Type.Object({
   threshold: Type.Union([Type.Literal(80), Type.Literal(100)]),
   usedSeconds: Type.Number({ minimum: 0 }),
   totalSeconds: Type.Number({ minimum: 0 }),
+  trial: Type.Optional(Type.Boolean()),
   occurredAt: Type.String({ format: "date-time" }),
 });
 export type Threshold = Static<typeof thresholdSchema>;

@@ -1,9 +1,25 @@
 {
   "voiceLimits": {
+    "request": {
+      "title": "Request more time",
+      "intro": "How many extra Voice Mentor hours does your organization need this period?",
+      "pool": "Extra hours",
+      "notes": "Notes (optional)",
+      "confirm": "We’ll email you to confirm the price. Sending a request is free.",
+      "send": "Send request",
+      "pending": "Request received",
+      "error": "We couldn’t confirm your request. Refresh to check its status before trying again."
+    },
     "name": "Voice Mentor",
     "warning": "Voice time is running low.",
-    "grace": "Please wrap up your voice conversation soon.",
-    "blocked": "Voice is unavailable. Continue in text chat.",
+    "grace": "Finish your thought before voice ends.",
+    "contactAdmin": "Ask your administrator to check your voice allowance.",
+    "viewUsage": "View voice usage",
+    "blocked": "Voice is currently unavailable.",
+    "wrappingUp": "Voice time limit reached",
+    "afterGrace": "You can continue in this chat by typing.",
+    "ended": "Voice ended because the time limit was reached.",
+    "continueHere": "Type your next message below to continue this conversation.",
     "base": "Base allowance",
     "adjustment": "Adjustments",
     "total": "Total allowance",

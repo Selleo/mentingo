@@ -53,8 +53,9 @@ it("warns without stopping speech, then releases capture and preserves the text 
   for (const state of ["warning", "grace"]) {
     act(() => listener({ state }));
     expect(result.current.isRecording).toBe(true);
+    expect(result.current.voiceNotice).toBe(state === "grace" ? "grace" : null);
     expect(mocks.toast).toHaveBeenLastCalledWith(
-      expect.objectContaining({ description: "voiceLimits." + state }),
+      expect.objectContaining({ description: "voiceLimits.warning" }),
     );
   }
   await act(async () => {
@@ -63,7 +64,27 @@ it("warns without stopping speech, then releases capture and preserves the text 
   expect(result.current.isRecording).toBe(false);
   expect(mocks.cancel).toHaveBeenCalledOnce();
   expect(mocks.reset).toHaveBeenCalledOnce();
+  expect(result.current.voiceNotice).toBe("ended");
+  act(() => listener({ state: "blocked" }));
+  expect(result.current.voiceNotice).toBe("ended");
   expect(onVoiceBlocked).toHaveBeenCalledOnce();
+  act(() => result.current.dismissVoiceNotice());
+  expect(result.current.voiceNotice).toBeNull();
+  await act(async () => {
+    await result.current.startVoiceMentor();
+  });
+  act(() => listener({ state: "grace" }));
+  act(() => listener({ state: "active" }));
+  expect(result.current.voiceNotice).toBeNull();
+  await act(async () => {
+    listener({ state: "blocked" });
+  });
+  expect(result.current.voiceNotice).toBe("unavailable");
+  expect(mocks.toast).toHaveBeenCalledTimes(1);
+  await act(async () => {
+    await result.current.startVoiceMentor();
+  });
+  expect(result.current.voiceNotice).toBeNull();
   expect(setInput).not.toHaveBeenCalled();
   unmount();
   expect(mocks.off).toHaveBeenCalledWith(VOICE_SOCKET_EVENT.ENTITLEMENT, listener);

@@ -1,9 +1,25 @@
 {
   "voiceLimits": {
+    "request": {
+      "title": "Mehr Zeit anfragen",
+      "intro": "Wie viele zusätzliche Voice Mentor-Stunden benötigt Ihre Organisation in diesem Zeitraum?",
+      "pool": "Zusätzliche Stunden",
+      "notes": "Anmerkungen (optional)",
+      "confirm": "Wir bestätigen den Preis per E-Mail. Die Anfrage ist kostenlos.",
+      "send": "Anfrage senden",
+      "pending": "Anfrage erhalten",
+      "error": "Anfrage nicht bestätigt. Bitte prüfen Sie den Status nach dem Neuladen."
+    },
     "name": "Voice Mentor",
-    "warning": "Die Sprachzeit wird knapp.",
-    "grace": "Bitte beende das Sprachgespräch bald.",
-    "blocked": "Sprache ist nicht verfügbar. Schreibe im Chat weiter.",
+    "warning": "Die Zeit für Sprachgespräche wird knapp.",
+    "grace": "Beende deinen Gedanken, bevor der Sprachmodus endet.",
+    "contactAdmin": "Bitten Sie Ihre Administration, Ihr Sprachkontingent zu prüfen.",
+    "viewUsage": "Sprachnutzung ansehen",
+    "blocked": "Der Sprachmodus ist derzeit nicht verfügbar.",
+    "wrappingUp": "Zeitlimit für Sprachgespräche erreicht",
+    "afterGrace": "Du kannst hier im Chat weiterschreiben.",
+    "ended": "Das Sprachgespräch wurde beendet, weil das Zeitlimit erreicht ist.",
+    "continueHere": "Schreibe unten deine nächste Nachricht, um das Gespräch fortzusetzen.",
     "base": "Grundkontingent",
     "adjustment": "Anpassungen",
     "total": "Gesamt",

@@ -1,9 +1,25 @@
 {
   "voiceLimits": {
+    "request": {
+      "title": "Požádat o více času",
+      "intro": "Kolik dalších hodin služby Voice Mentor potřebuje vaše organizace v tomto období?",
+      "pool": "Další hodiny",
+      "notes": "Poznámky (volitelné)",
+      "confirm": "Cenu potvrdíme e-mailem. Podání žádosti je zdarma.",
+      "send": "Odeslat žádost",
+      "pending": "Žádost přijata",
+      "error": "Žádost se nepodařilo potvrdit. Obnovte stránku a zkontrolujte stav."
+    },
     "name": "Voice Mentor",
     "warning": "Zbývá málo času na hlasový hovor.",
-    "grace": "Brzy dokončete hlasový hovor.",
-    "blocked": "Hlas není k dispozici. Pokračujte v textovém chatu.",
+    "grace": "Dokončete myšlenku, než se hlasový režim vypne.",
+    "contactAdmin": "Požádejte správce o kontrolu limitu hlasových konverzací.",
+    "viewUsage": "Zobrazit využití hlasových konverzací",
+    "blocked": "Hlasový režim je momentálně nedostupný.",
+    "wrappingUp": "Časový limit pro hlasový hovor byl vyčerpán",
+    "afterGrace": "Můžete pokračovat písemně v tomto chatu.",
+    "ended": "Hlasový hovor skončil kvůli vyčerpání časového limitu.",
+    "continueHere": "Chcete-li pokračovat v konverzaci, napište další zprávu níže.",
     "base": "Základní limit",
     "adjustment": "Úpravy",
     "total": "Celkový limit",

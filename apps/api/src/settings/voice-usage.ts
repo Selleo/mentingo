@@ -1,10 +1,18 @@
-import { ServiceUnavailableException } from "@nestjs/common";
+import { ConflictException, ServiceUnavailableException } from "@nestjs/common";
 import { Value } from "@sinclair/typebox/value";
 
-import { voiceUsageSchema, type VoiceUsage } from "./schemas/voice-usage.schema";
+import {
+  voiceUsageSchema,
+  type VoiceUsage,
+  type VoiceTimeRequest,
+} from "./schemas/voice-usage.schema";
 
 import type { RedisClient } from "src/redis/redis.types";
-export async function voiceRequest(tenantId: string, action: "capacity" | "summary") {
+export async function voiceRequest(
+  tenantId: string,
+  action: "capacity" | "summary" | "requests",
+  request?: VoiceTimeRequest & { email: string },
+) {
   const origin = process.env.VOICE_MC_ORIGIN;
   const secret = process.env.VOICE_CORE_SECRET;
   if (!origin || !secret) return null;
@@ -12,11 +20,18 @@ export async function voiceRequest(tenantId: string, action: "capacity" | "summa
   if (url.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(url.hostname))
     throw new Error("Untrusted voice endpoint");
   const response = await fetch(url.href, {
-    headers: { Authorization: "Bearer " + secret },
-    method: action === "capacity" ? "POST" : "GET",
+    headers: {
+      Authorization: "Bearer " + secret,
+      ...(request && { "Content-Type": "application/json" }),
+    },
+    body: request ? JSON.stringify(request) : undefined,
+    method: action === "summary" ? "GET" : "POST",
     redirect: "error",
     signal: AbortSignal.timeout(3500),
+  }).catch(() => {
+    throw new ServiceUnavailableException();
   });
+  if (response.status === 409 && action === "requests") throw new ConflictException();
   if (!response.ok) throw new ServiceUnavailableException();
   return response.json() as Promise<unknown>;
 }

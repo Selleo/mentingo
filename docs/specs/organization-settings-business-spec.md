@@ -19,6 +19,8 @@ For HR and L&D, this matters because learning programs often need to follow comp
 
 Administrators with settings management access can review Voice Mentor usage when the connected service makes it available. Organization settings show the base allowance, adjustments, total, used and remaining time, per-person allowance, renewal and last update. The billing month and last update remain visible. A previously confirmed reading can be shown for up to 24 hours during an outage. Changes to allowances are managed outside the learning platform. Authorized integration alerts notify administrators in the application and by email.
 
+Administrators who can manage settings can request more Voice Mentor time from the usage card when enforcement is active. They can request whole hours for the current shared pool. The team receives the organization, current period, hours, signed-in administrator's email and any optional note (up to 500 characters). The note is included in the team's request email and request history. All settings administrators see the pending request until the team approves or rejects it. Approval adds the hours once for that period and preserves usage and individual limits. The team agrees pricing separately. Payment is handled outside the platform. Only customer requests appear in request history. Operators can still make manual changes independently.
+
 - Require SSO sign-in by turning off password login in the organization's login methods.
 - Require invite-only registration when open self-registration should be disabled.
 - Enable or disable user email triggers used by operational learning workflows.
