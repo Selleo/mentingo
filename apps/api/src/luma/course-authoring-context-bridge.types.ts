@@ -36,6 +36,7 @@ export type CourseAuthoringContextBinding = {
   actorId: UUIDType;
   language: SupportedLanguages;
   cursorSequence: number;
+  deliveryBindingId?: string | null;
 };
 
 export type PendingCourseAuthoringContextRequest = {

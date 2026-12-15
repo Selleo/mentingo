@@ -7,7 +7,7 @@ import { eq } from "drizzle-orm";
 import httpRequest from "supertest";
 
 import { CourseAuthoringApplicationService } from "src/luma/course-authoring-application.service";
-import { CourseAuthoringContextBridgeService } from "src/luma/course-authoring-context-bridge.service";
+import { CourseAuthoringDeliveryService } from "src/luma/course-authoring-delivery.service";
 import { LumaService } from "src/luma/luma.service";
 import { authoringSessionSchema } from "src/luma/schema/course-authoring-session.schema";
 import * as outboxConstants from "src/outbox/outbox.constants";
@@ -236,7 +236,8 @@ integration("course authoring Core to AI HTTP roundtrip", () => {
         const snapshot = snapshotResponse.body.data as Awaited<
           ReturnType<CourseAuthoringSessionService["get"]>
         >;
-        expect(snapshot.records.some((record) => record.kind === "application")).toBe(true);
+        // Session-wide receipts are projected separately from request-scoped turn records.
+        expect(snapshot.applicationDelta?.appliedOperationIds).toEqual([operations[0].operationId]);
         expect(
           snapshot.turns?.some((turn) =>
             turn.parts.some(
@@ -315,8 +316,8 @@ integration("course authoring Core to AI HTTP roundtrip", () => {
       const originalTitle = context.title;
       let updatedTitle: string | undefined;
       for (let attempt = 0; attempt < 120; attempt += 1) {
-        // Jest disables ScheduleModule; invoke the server-side sweep that cron runs in production.
-        await app.get(CourseAuthoringContextBridgeService).pollDisconnectedSessions();
+        // The schedule is disabled in Jest. Never invoke the recovery scanner in this proof.
+        if (attempt % 10 === 0) await app.get(CourseAuthoringDeliveryService).reconcile();
         const [course] = await db
           .select({ title: courses.title })
           .from(courses)
@@ -373,7 +374,11 @@ async function waitForProposal(
       const payload = record.payload as {
         id: string;
         revision: number;
-        operations: Array<{ type: string; payload: { title?: string | null } }>;
+        operations: Array<{
+          operationId: string;
+          type: string;
+          payload: { title?: string | null };
+        }>;
       };
       return { id: payload.id, revision: payload.revision, operations: payload.operations };
     }

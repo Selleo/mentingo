@@ -24,6 +24,8 @@ import { CourseAuthoringContextBridgeRepository } from "./course-authoring-conte
 import { CourseAuthoringContextBridgeService } from "./course-authoring-context-bridge.service";
 import { CourseAuthoringContextBridgeWorker } from "./course-authoring-context-bridge.worker";
 import { CourseAuthoringContextService } from "./course-authoring-context.service";
+import { CourseAuthoringDeliveryRepository } from "./course-authoring-delivery.repository";
+import { CourseAuthoringDeliveryService } from "./course-authoring-delivery.service";
 import { CourseAuthoringDraftApplyService } from "./course-authoring-draft-apply.service";
 import { CourseAuthoringDraftContextService } from "./course-authoring-draft-context.service";
 import { CourseAuthoringDraftLifecycleService } from "./course-authoring-draft-lifecycle.service";
@@ -72,6 +74,8 @@ import { LumaService } from "./luma.service";
     CourseAuthoringContextService,
     CourseAuthoringContextBridgeRepository,
     CourseAuthoringContextBridgeService,
+    CourseAuthoringDeliveryService,
+    CourseAuthoringDeliveryRepository,
     CourseAuthoringContextBridgeWorker,
     CourseAuthoringApplicationRepository,
     CourseAuthoringSessionService,

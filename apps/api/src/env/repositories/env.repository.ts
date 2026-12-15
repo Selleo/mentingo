@@ -43,6 +43,21 @@ export class EnvRepository {
       .where(isNull(settings.userId));
   }
 
+  async insertSecretOnce(item: EncryptedEnvBody) {
+    await this.db
+      .insert(secrets)
+      .values({
+        secretName: item.name,
+        ciphertext: item.ciphertext,
+        iv: item.iv,
+        tag: item.tag,
+        encryptedDek: item.encryptedDek,
+        encryptedDekIV: item.dekIv,
+        encryptedDekTag: item.dekTag,
+      })
+      .onConflictDoNothing({ target: [secrets.tenantId, secrets.secretName] });
+  }
+
   async bulkUpsertEnv(data: EncryptedEnvBody[]) {
     await this.db
       .insert(secrets)

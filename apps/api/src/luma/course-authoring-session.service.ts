@@ -131,6 +131,7 @@ export class CourseAuthoringSessionService {
       actorId: actor.userId,
       language: session.language,
       cursorSequence: session.snapshotSequence,
+      deliveryBindingId: this.lumaService.bindingFor?.(client, session.sessionId),
     });
     return session;
   }
@@ -177,7 +178,13 @@ export class CourseAuthoringSessionService {
     if (session.courseId !== draft.id)
       throw new BadGatewayException("courseAuthoring.errors.invalidServiceResponse");
     await this.bindPeople(currentActor, session.sessionId, input, handoff?.history);
-    await this.drafts.bindSession(actor.tenantId, draft.id, session.sessionId);
+    const deliveryBindingId = this.lumaService.bindingFor?.(client, session.sessionId);
+    await this.drafts.bindSession(
+      actor.tenantId,
+      draft.id,
+      session.sessionId,
+      ...(deliveryBindingId ? [deliveryBindingId] : []),
+    );
     return session;
   }
 
