@@ -17,6 +17,7 @@ import {
   BLANK_ANSWER_MARKER_REGEX,
 } from "src/questions/fill-in-the-blanks.utils";
 import { QUESTION_TYPE } from "src/questions/schema/question.types";
+import { normalizeBlankPromptMarkers } from "src/quiz/mappers/quiz-authoring-mapper.utils";
 import {
   buildTenantResourceUrl,
   mapLocalizedTextEntries,
@@ -150,6 +151,34 @@ export const rewriteLocalizedBlankAnswerIds = (
 
   return mapLocalizedTextEntries(value, (content) => rewriteBlankAnswerIds(content, idMap));
 };
+
+const compareCodePoints = (left: string, right: string) => {
+  if (left === right) return 0;
+  return left < right ? -1 : 1;
+};
+
+/** The copied blanks of a question in the order the quiz reads blanks: creation time, then ID. */
+export const getCopiedBlankIdsInQuizOrder = (
+  sourceQuestion: SourceSnapshot["questions"][number],
+  params: Pick<SyncFillInTheBlanksQuestionReferencesParams, "blankMap" | "sourceSnapshot">,
+) =>
+  params.sourceSnapshot.assessmentQuestionBlanks
+    .filter((blank) => blank.questionId === sourceQuestion.id)
+    .sort(
+      (left, right) =>
+        compareCodePoints(left.createdAt, right.createdAt) || compareCodePoints(left.id, right.id),
+    )
+    .flatMap((blank) => {
+      const copiedBlankId = params.blankMap.get(blank.id);
+      return copiedBlankId ? [copiedBlankId] : [];
+    });
+
+/**
+ * Points prompt markers that name none of the copied blanks at the blanks the quiz shows learners
+ * for them, so a copy never stores markers of another course.
+ */
+export const assignUnknownLocalizedBlankMarkers = (value: unknown, copiedBlankIds: string[]) =>
+  mapLocalizedTextEntries(value, (content) => normalizeBlankPromptMarkers(content, copiedBlankIds));
 
 export const getQuestionBlankMarkerMap = (
   sourceQuestion: SourceSnapshot["questions"][number],

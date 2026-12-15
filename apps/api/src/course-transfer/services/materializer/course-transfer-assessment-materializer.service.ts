@@ -13,6 +13,8 @@ import { COURSE_TRANSFER_RESOURCE_GROUPS } from "src/course-transfer/course-tran
 import { CourseTransferGraphRepository } from "src/course-transfer/repositories/course-transfer-graph.repository";
 import { getCopiedInternalReference } from "src/course-transfer/utils/course-transfer-graph.utils";
 import {
+  assignUnknownLocalizedBlankMarkers,
+  getCopiedBlankIdsInQuizOrder,
   getQuestionBlankMarkerMap,
   isFillInTheBlanksQuestion,
   mapTargetAssessmentValues,
@@ -465,10 +467,16 @@ export class CourseTransferAssessmentMaterializerService {
         ...params,
         blankMap,
       });
-      const prompt = rewriteLocalizedBlankAnswerIds(sourceQuestion.prompt, {
+      const rewrittenPrompt = rewriteLocalizedBlankAnswerIds(sourceQuestion.prompt, {
         ...params,
         blankMap,
       });
+      const prompt = params.repairsUnknownMarkers
+        ? assignUnknownLocalizedBlankMarkers(
+            rewrittenPrompt,
+            getCopiedBlankIdsInQuizOrder(sourceQuestion, params),
+          )
+        : rewrittenPrompt;
 
       await this.courseTransferGraphRepository.updateTargetQuestion(mappedQuestionId, {
         prompt: toJsonbBuildObject(prompt),

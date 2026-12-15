@@ -760,8 +760,8 @@ export type SyncFillInTheBlanksQuestionReferencesParams = {
   blankMap: Map<UUIDType, UUIDType>;
   /**
    * Points markers that name none of the question's blanks at its blanks in order, repairing text
-   * left by the legacy quiz model. A version draft keeps them as they are, so it stays an exact
-   * copy of the version it was made from.
+   * left by the legacy quiz model or by copies made before every marker was rewritten. A version
+   * draft keeps them as they are, so it stays an exact copy of the version it was made from.
    */
   repairsUnknownMarkers: boolean;
 };

@@ -1982,6 +1982,13 @@
       "when": 1796989541233,
       "tag": "0282_require_course_version_ids",
       "breakpoints": true
+    },
+    {
+      "idx": 283,
+      "version": "7",
+      "when": 1797346074497,
+      "tag": "0283_repair_fill_in_the_blanks_markers",
+      "breakpoints": true
     }
   ]
 }
