@@ -76,6 +76,7 @@ export function eligibleImage(input: unknown) {
   if (!accepted) return;
   return {
     pageid,
+    requiresAttribution: meta("AttributionRequired") === "true",
     title: title.slice(5),
     artist,
     license,
@@ -224,6 +225,7 @@ export async function downloadCommons(image: CommonsImage, signal: AbortSignal) 
     !fresh ||
     fresh.sha1 !== image.sha1 ||
     fresh.license !== image.license ||
+    fresh.requiresAttribution !== image.requiresAttribution ||
     fresh.title !== image.title ||
     fresh.artist !== image.artist ||
     fresh.pageid !== image.pageid ||
@@ -262,19 +264,21 @@ export async function creditedFile(image: CommonsImage, blob: Blob) {
     const canvas = document.createElement("canvas");
     const width = Math.round(bitmap.width * scale);
     const height = Math.round(bitmap.height * scale);
-    canvas.width = Math.max(800, width);
+    canvas.width = image.requiresAttribution ? Math.max(800, width) : width;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas unavailable");
     const font = Math.round(canvas.width / 49) + "px sans-serif";
     ctx.font = font;
     const lines: string[] = [];
-    for (const text of [
-      image.title,
-      image.artist,
-      image.source,
-      [image.license, image.link].filter(Boolean).join(" · "),
-      "Reformatted for course use",
-    ]) {
+    for (const text of image.requiresAttribution
+      ? [
+          image.title,
+          image.artist,
+          image.source,
+          [image.license, image.link].filter(Boolean).join(" · "),
+          "Reformatted for course use",
+        ]
+      : []) {
       let line = "";
       for (const character of text) {
         if (ctx.measureText(line + character).width > canvas.width - 32) {
@@ -286,7 +290,7 @@ export async function creditedFile(image: CommonsImage, blob: Blob) {
       if (line) lines.push(line);
     }
     const step = Math.ceil(canvas.width / 34);
-    canvas.height = height + step * (lines.length + 1);
+    canvas.height = lines.length ? height + step * (lines.length + 1) : height;
     ctx.fillStyle = "white";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(bitmap, (canvas.width - width) / 2, 0, width, height);
@@ -300,7 +304,12 @@ export async function creditedFile(image: CommonsImage, blob: Blob) {
       ),
     );
     if (encoded.size > maxSize) throw new Error("Too large");
-    return new File([encoded], "Commons-" + image.pageid + "-" + image.sha1.slice(0, 12) + ".png", {
+    // Keep the entire credited original portable. Core uses the dimensions only as
+    // a presentation hint after matching the source version and final PNG size.
+    const prefix = image.requiresAttribution
+      ? ["CommonsBY4", image.pageid, canvas.width, height, canvas.height].join("-")
+      : "Commons-" + image.pageid;
+    return new File([encoded], prefix + "-" + image.sha1.slice(0, 12) + ".png", {
       type: "image/png",
     });
   } finally {

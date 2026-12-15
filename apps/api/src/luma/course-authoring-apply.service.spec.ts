@@ -639,6 +639,7 @@ describe("CourseAuthoringApplyService reviewed assessment guard", () => {
   it("preserves lesson HTML around figure images while creating native resources", async () => {
     const test = setup();
     test.persistedLessonType.mockReturnValue("content");
+    test.input.commonsCredits = { image: "123-800-600-744" };
     test.input.assetMappings = { image: `${chapterId}/image.png` };
     test.input.assetMimeTypes = { image: "image/png" };
     test.input.operations = [
@@ -662,6 +663,7 @@ describe("CourseAuthoringApplyService reviewed assessment guard", () => {
     const patch = test.updateLesson.mock.calls[0][1];
     expect(patch.title).toBeUndefined();
     expect(patch.description).toContain('data-node-type="image"');
+    expect(patch.description).toContain('data-commons-credit="123-800-600-744"');
     expect(patch.description).toContain("data-authoring-block-id");
     expect(patch.description).not.toContain("data-authoring-asset-id");
     expect(patch.description).toContain("<h2");

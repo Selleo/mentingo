@@ -5805,6 +5805,7 @@
       }
     },
     "image": {
+      "credits": "Zdroje obrázků",
       "ariaLabel": {
         "drag": "Přetáhněte obrázek",
         "remove": "Odebrat obrázek"

@@ -516,6 +516,7 @@ export class CourseAuthoringApplicationService {
     if (existing && existing.exportHash !== exported.exportHash)
       throw new ConflictException("courseAuthoring.errors.exportChanged");
     const assets: Record<string, string> = {};
+    const commonsCredits: Record<string, string> = {};
     const assetMimeTypes: Record<string, string> = {};
     const audioDurations: Record<string, number> = {};
     const preparedDocumentIds: Record<string, string[]> = {};
@@ -536,6 +537,14 @@ export class CourseAuthoringApplicationService {
           createHash("sha256").update(buffer).digest("hex") !== asset.sha256
         )
           throw new BadGatewayException("courseAuthoring.errors.assetHashMismatch");
+        if (asset.role === "visual" && asset.sourceVersionId && asset.mimeType === "image/png") {
+          const source = session.records.find(
+            (record) =>
+              record.kind === "source" && record.payload.sourceVersionId === asset.sourceVersionId,
+          );
+          const credit = commonsCredit(source?.payload.filename, buffer);
+          if (credit) commonsCredits[asset.assetId] = credit;
+        }
         const file: Express.Multer.File = {
           fieldname: "asset",
           originalname: asset.assetId,
@@ -658,6 +667,7 @@ export class CourseAuthoringApplicationService {
     const application = {
       ...exported,
       assetMappings: assets,
+      commonsCredits,
       preparedDocumentIds,
       assetMimeTypes,
       audioDurations,
@@ -697,4 +707,31 @@ export class CourseAuthoringApplicationService {
     await this.receipts.markDelivered(actor.tenantId, data.exportId, receipt.exportHash);
     return receipt;
   }
+}
+
+/** Treat the filename as an optional layout hint. Missing or resized originals stay fully visible. */
+export function commonsCredit(filename: unknown, bytes: Buffer) {
+  if (
+    typeof filename !== "string" ||
+    bytes.length < 24 ||
+    bytes.toString("hex", 0, 8) !== "89504e470d0a1a0a"
+  )
+    return;
+  const match = /^CommonsBY4-([1-9]\d{0,10}-\d{3,4}-\d{1,4}-\d{3,4})-[a-f0-9]{12}\.png$/.exec(
+    filename,
+  );
+  if (!match) return;
+  const [, width, height, total] = match[1].split("-").map(Number);
+  if (
+    width < 800 ||
+    width > 1800 ||
+    height < 1 ||
+    height > 1800 ||
+    total <= height ||
+    total - height > Math.ceil(width / 34) * 36 ||
+    bytes.readUInt32BE(16) !== width ||
+    bytes.readUInt32BE(20) !== total
+  )
+    return;
+  return match[1];
 }

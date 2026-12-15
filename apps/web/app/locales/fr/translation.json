@@ -5528,6 +5528,7 @@
       }
     },
     "image": {
+      "credits": "Crédits des images",
       "ariaLabel": {
         "drag": "Faites glisser l'image",
         "remove": "Supprimer l'image"

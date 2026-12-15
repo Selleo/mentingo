@@ -3,7 +3,10 @@ import { createHash } from "node:crypto";
 import { FormatRegistry } from "@sinclair/typebox";
 import { v5 as uuidv5, validate } from "uuid";
 
-import { CourseAuthoringApplicationService } from "./course-authoring-application.service";
+import {
+  commonsCredit,
+  CourseAuthoringApplicationService,
+} from "./course-authoring-application.service";
 import { courseAuthoringExportHash } from "./course-authoring-export-hash";
 import producerQuizExport from "./fixtures/authoring-quiz-export.json";
 
@@ -959,4 +962,17 @@ describe("CourseAuthoringApplicationService immutable preparation", () => {
     expect(test.applyPreparedExport).not.toHaveBeenCalled();
     expect(test.client.authoring.recordReceipt).not.toHaveBeenCalled();
   });
+});
+
+it("only separates the credit strip on intact Commons BY4 imports", () => {
+  const file = Buffer.alloc(24);
+  file.write("89504e470d0a1a0a", 0, "hex");
+  file.writeUInt32BE(800, 16);
+  file.writeUInt32BE(744, 20);
+  const original = "CommonsBY4-123-800-600-744-abcdef123456.png";
+  expect(commonsCredit(original, file)).toBe("123-800-600-744");
+  expect(commonsCredit("Commons-123-abcdef123456.png", file)).toBeUndefined();
+  expect(commonsCredit(undefined, file)).toBeUndefined();
+  file.writeUInt32BE(600, 20);
+  expect(commonsCredit(original, file)).toBeUndefined();
 });

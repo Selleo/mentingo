@@ -6114,6 +6114,7 @@
       }
     },
     "image": {
+      "credits": "Źródła ilustracji",
       "ariaLabel": {
         "drag": "Przeciągnij obraz",
         "remove": "Usuń obraz"

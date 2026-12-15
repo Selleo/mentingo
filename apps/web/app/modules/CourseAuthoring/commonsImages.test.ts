@@ -2,7 +2,13 @@ import { webcrypto } from "node:crypto";
 
 import { describe, it, expect, vi, afterEach } from "vitest";
 
-import { eligibleImage, searchCommons, downloadCommons, wikipediaPage } from "./commonsImages";
+import {
+  creditedFile,
+  eligibleImage,
+  searchCommons,
+  downloadCommons,
+  wikipediaPage,
+} from "./commonsImages";
 import { lessonImages } from "./courseImages";
 
 function file(metadata: Partial<Record<string, string>> = {}) {
@@ -39,6 +45,49 @@ describe("image source policy", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
+  it.each([
+    ["CC0", "cc-zero", "https://creativecommons.org/publicdomain/zero/1.0"],
+    ["Public domain", "pd", ""],
+    ["CC BY 4.0", "cc-by-4.0", "https://creativecommons.org/licenses/by/4.0"],
+  ])("renders only required attribution for %s", async (license, code, link) => {
+    const required = license === "CC BY 4.0";
+    const image = eligibleImage(
+      file({
+        LicenseShortName: license,
+        License: code,
+        LicenseUrl: link,
+        AttributionRequired: String(required),
+        Copyrighted: String(required),
+      }),
+    );
+    if (!image) throw new Error("Missing eligible image");
+    expect(image.artist).toBe("Author");
+    expect(image.source).toContain("curid=123");
+    const context = {
+      measureText: () => ({ width: 1 }),
+      fillRect: vi.fn(),
+      drawImage: vi.fn(),
+      fillText: vi.fn(),
+    };
+    const canvas = {
+      width: 0,
+      height: 0,
+      getContext: () => context,
+      toBlob: (callback: (blob: Blob) => void) => callback(new Blob()),
+    };
+    vi.stubGlobal("document", { createElement: () => canvas });
+    vi.stubGlobal("createImageBitmap", async () => ({ width: 500, height: 300, close: vi.fn() }));
+    const imported = await creditedFile(image, new Blob());
+    expect(imported.name.startsWith("CommonsBY4-123-800-300-")).toBe(required);
+    if (required) {
+      expect(context.fillText).toHaveBeenCalledWith("Author", 16, expect.any(Number));
+      expect(context.fillText).toHaveBeenCalledWith(image.source, 16, expect.any(Number));
+    } else {
+      expect(context.fillText).not.toHaveBeenCalled();
+      expect(canvas).toMatchObject({ width: 500, height: 300 });
+    }
+  });
+
   it("retains a plain credit and exact source", () => {
     expect(eligibleImage(file())).toMatchObject({
       artist: "Author",
