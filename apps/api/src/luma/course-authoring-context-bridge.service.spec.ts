@@ -15,6 +15,45 @@ describe("CourseAuthoringContextBridgeService", () => {
 
   beforeAll(() => FormatRegistry.Set("uuid", isUuid));
 
+  it("defers a missing session without blocking another binding or advancing the failed cursor", async () => {
+    const missing = { id: courseId, sessionId, cursorSequence: 4, pollFailures: 2 };
+    const healthy = { ...missing, id: eventId, sessionId: requestId, pollFailures: 0 };
+    const repository = {
+      pollableBindings: jest.fn().mockResolvedValue([missing, healthy]),
+      deferPoll: jest.fn(),
+      touchPollTime: jest.fn(),
+      persistPage: jest.fn(),
+      pending: jest.fn().mockResolvedValue([]),
+    };
+    const getEvents = jest
+      .fn()
+      .mockRejectedValueOnce({
+        isAxiosError: true,
+        response: { status: 404, data: { detail: "AUTHORING_SESSION_NOT_FOUND" } },
+      })
+      .mockResolvedValue({ events: [], nextSequence: 4, hasMore: false });
+    const service = new CourseAuthoringContextBridgeService(
+      repository as never,
+      { getLumaClient: async () => ({ authoring: { getEvents } }) } as never,
+      {} as never,
+      {
+        runForEachTenant: (fn: (id: string) => Promise<unknown>) => fn(tenantId),
+        runWithTenant: (_id: string, fn: () => Promise<unknown>) => fn(),
+      } as never,
+    );
+    await service.pollDisconnectedSessions();
+    expect(repository.deferPoll).toHaveBeenCalledWith(tenantId, missing, expect.any(Number));
+    expect(repository.deferPoll.mock.calls[0][2]).toBeGreaterThanOrEqual(1800000);
+    expect(repository.touchPollTime).toHaveBeenCalledTimes(1);
+    expect(repository.touchPollTime).toHaveBeenCalledWith(tenantId, healthy.id);
+    expect(repository.persistPage).not.toHaveBeenCalledWith(
+      missing,
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
   it("replays the durable event cursor and enqueues pending work with a stable job id", async () => {
     const binding = {
       id: "00000000-0000-4000-8000-000000000009",

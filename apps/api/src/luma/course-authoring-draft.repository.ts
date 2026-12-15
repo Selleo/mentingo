@@ -1,10 +1,12 @@
 /** Stores private pre-course session ownership, activity and the one-time native course binding. */
 import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { and, asc, eq, gt, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
+import { and, asc, eq, lte, gt, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 
 import { DatabasePg } from "src/common";
 import { DB } from "src/storage/db/db.providers";
 import { courseAuthoringDrafts } from "src/storage/schema";
+
+import { deferredPoll } from "./course-authoring-poll-retry";
 
 import type {
   CourseAuthoringDraftIdentity,
@@ -135,6 +137,24 @@ export class CourseAuthoringDraftRepository {
   }
 
   /** Lists a fair, bounded batch for durable autonomous event replay. */
+  async deferPoll(
+    tenantId: string,
+    row: { id: string; cursorSequence: number; pollFailures: number },
+    delayMs: number,
+  ) {
+    await this.db
+      .update(courseAuthoringDrafts)
+      .set({ ...deferredPoll(row.pollFailures, delayMs), lastPolledAt: sql`now()` })
+      .where(
+        and(
+          eq(courseAuthoringDrafts.tenantId, tenantId),
+          eq(courseAuthoringDrafts.id, row.id),
+          eq(courseAuthoringDrafts.cursorSequence, row.cursorSequence),
+          eq(courseAuthoringDrafts.pollFailures, row.pollFailures),
+        ),
+      );
+  }
+
   async pollable(tenantId: string, limit: number) {
     return this.db
       .select()
@@ -143,6 +163,7 @@ export class CourseAuthoringDraftRepository {
         and(
           eq(courseAuthoringDrafts.tenantId, tenantId),
           isNotNull(courseAuthoringDrafts.lumaSessionId),
+          lte(courseAuthoringDrafts.nextPollAt, sql`now()`),
           isNull(courseAuthoringDrafts.courseId),
           isNull(courseAuthoringDrafts.expiredAt),
         ),
@@ -155,7 +176,12 @@ export class CourseAuthoringDraftRepository {
   async markPolled(tenantId: string, placeholderCourseId: string, from: number, through: number) {
     await this.db
       .update(courseAuthoringDrafts)
-      .set({ cursorSequence: through, lastPolledAt: sql`now()` })
+      .set({
+        pollFailures: 0,
+        nextPollAt: sql`now()`,
+        cursorSequence: through,
+        lastPolledAt: sql`now()`,
+      })
       .where(
         and(
           eq(courseAuthoringDrafts.tenantId, tenantId),

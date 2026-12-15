@@ -12,6 +12,7 @@ import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { enqueueAuthoringAutonomousEvent } from "./course-authoring-autonomous-event";
 import { CourseAuthoringContextBridgeRepository } from "./course-authoring-context-bridge.repository";
+import { authoringPollRetry } from "./course-authoring-poll-retry";
 import { LumaService } from "./luma.service";
 import { authoringEventsSchema } from "./schema/course-authoring-session.schema";
 
@@ -101,11 +102,21 @@ export class CourseAuthoringContextBridgeService {
             for (const binding of bindings) {
               try {
                 await this.pollBinding(binding);
-              } catch {
+              } catch (error) {
+                const retry = authoringPollRetry(error, binding.pollFailures);
+                if (retry) {
+                  await this.repository.deferPoll(tenantId, binding, retry.delayMs);
+                  this.logger.warn({
+                    message: "Deferred authoring binding event poll",
+                    tenantId,
+                    bindingId: binding.id,
+                    ...retry,
+                  });
+                  continue;
+                }
                 this.logger.warn("A context-request event page will be replayed on the next scan");
-              } finally {
-                await this.repository.touchPollTime(tenantId, binding.id);
               }
+              await this.repository.touchPollTime(tenantId, binding.id);
             }
             await this.enqueuePending(tenantId);
           });

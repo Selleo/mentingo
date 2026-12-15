@@ -1,10 +1,12 @@
 /** Persists the Core actor binding, event cursor, and replayable context requests. */
 import { ConflictException, Inject, Injectable } from "@nestjs/common";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, lte, sql } from "drizzle-orm";
 
 import { DatabasePg } from "src/common";
 import { DB } from "src/storage/db/db.providers";
 import { courseAuthoringContextBindings, courseAuthoringContextRequests } from "src/storage/schema";
+
+import { deferredPoll } from "./course-authoring-poll-retry";
 
 import type {
   CourseAuthoringContextBinding,
@@ -43,19 +45,42 @@ export class CourseAuthoringContextBridgeRepository {
     return binding as CourseAuthoringContextBinding;
   }
 
+  async deferPoll(
+    tenantId: string,
+    row: { id: string; cursorSequence: number; pollFailures: number },
+    delayMs: number,
+  ) {
+    await this.db
+      .update(courseAuthoringContextBindings)
+      .set({ ...deferredPoll(row.pollFailures, delayMs), updatedAt: sql`now()` })
+      .where(
+        and(
+          eq(courseAuthoringContextBindings.tenantId, tenantId),
+          eq(courseAuthoringContextBindings.id, row.id),
+          eq(courseAuthoringContextBindings.cursorSequence, row.cursorSequence),
+          eq(courseAuthoringContextBindings.pollFailures, row.pollFailures),
+        ),
+      );
+  }
+
   async pollableBindings(tenantId: UUIDType, limit: number) {
     return this.db
       .select()
       .from(courseAuthoringContextBindings)
-      .where(eq(courseAuthoringContextBindings.tenantId, tenantId))
+      .where(
+        and(
+          eq(courseAuthoringContextBindings.tenantId, tenantId),
+          lte(courseAuthoringContextBindings.nextPollAt, sql`now()`),
+        ),
+      )
       .orderBy(asc(courseAuthoringContextBindings.updatedAt))
-      .limit(limit) as Promise<CourseAuthoringContextBinding[]>;
+      .limit(limit) as Promise<(CourseAuthoringContextBinding & { pollFailures: number })[]>;
   }
 
   async touchPollTime(tenantId: UUIDType, bindingId: UUIDType) {
     await this.db
       .update(courseAuthoringContextBindings)
-      .set({ updatedAt: sql`CURRENT_TIMESTAMP` })
+      .set({ pollFailures: 0, nextPollAt: sql`now()`, updatedAt: sql`CURRENT_TIMESTAMP` })
       .where(
         and(
           eq(courseAuthoringContextBindings.tenantId, tenantId),

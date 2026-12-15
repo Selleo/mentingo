@@ -11,7 +11,14 @@ const eventId = "00000000-0000-4000-8000-000000000005";
 const requestId = "00000000-0000-4000-8000-000000000006";
 const proposalId = "00000000-0000-4000-8000-000000000007";
 
-const draft = { id: draftId, lumaSessionId: sessionId, cursorSequence: 1, tenantId, ownerId };
+const draft = {
+  pollFailures: 0,
+  id: draftId,
+  lumaSessionId: sessionId,
+  cursorSequence: 1,
+  tenantId,
+  ownerId,
+};
 const snapshot = { courseId: draftId, sessionId, status: "active", tasks: [] };
 
 function setup() {
@@ -21,6 +28,7 @@ function setup() {
     markDiscarded: jest.fn().mockResolvedValue(undefined),
     touch: jest.fn().mockResolvedValue(draft),
     pollable: jest.fn().mockResolvedValue([draft]),
+    deferPoll: jest.fn(),
     markPolled: jest.fn().mockResolvedValue(undefined),
   };
   const applicationRepo = {
@@ -75,6 +83,18 @@ function setup() {
 
 describe(CourseAuthoringDraftLifecycleService.name, () => {
   beforeAll(() => FormatRegistry.Set("uuid", validate));
+
+  it("resumes a deferred draft from the same cursor on its next eligible scan", async () => {
+    const { service, repo, luma, queue } = setup();
+    luma.getEvents.mockRejectedValueOnce({ isAxiosError: true, response: { status: 404 } });
+    await service.pollDraftEvents();
+    expect(repo.deferPoll).toHaveBeenCalledWith(tenantId, draft, expect.any(Number));
+    expect(repo.markPolled).not.toHaveBeenCalled();
+    expect(queue.enqueue).not.toHaveBeenCalled();
+    await service.pollDraftEvents();
+    expect(luma.getEvents).toHaveBeenLastCalledWith({ sessionId, afterSequence: 1, limit: 100 });
+    expect(repo.markPolled).toHaveBeenCalledWith(tenantId, draftId, 1, 2);
+  });
 
   it("queues the owner-bound autonomous event before persisting its draft cursor", async () => {
     const { service, repo, queue } = setup();

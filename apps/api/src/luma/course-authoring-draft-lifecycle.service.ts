@@ -15,6 +15,7 @@ import {
   InvalidAutonomousApplyRequestError,
 } from "./course-authoring-autonomous-event";
 import { CourseAuthoringDraftRepository } from "./course-authoring-draft.repository";
+import { authoringPollRetry } from "./course-authoring-poll-retry";
 import { LumaService } from "./luma.service";
 import {
   authoringDraftActivitySchema,
@@ -59,7 +60,18 @@ export class CourseAuthoringDraftLifecycleService {
         for (const draft of await this.courseAuthoringDraftRepository.pollable(tenantId, 50)) {
           try {
             await this.pollDraft(draft);
-          } catch {
+          } catch (error) {
+            const retry = authoringPollRetry(error, draft.pollFailures);
+            if (retry) {
+              await this.courseAuthoringDraftRepository.deferPoll(tenantId, draft, retry.delayMs);
+              this.logger.warn({
+                message: "Deferred authoring draft event poll",
+                tenantId,
+                draftId: draft.id,
+                ...retry,
+              });
+              continue;
+            }
             this.logger.warn("An AI course draft event page will be replayed on the next poll");
             await this.courseAuthoringDraftRepository.markPolled(
               tenantId,
