@@ -69,17 +69,12 @@ export class PromptService implements OnModuleInit {
     voiceTurnWasInterrupted: boolean = false,
     voiceDeliveryContext?: AiVoiceDeliveryContext,
   ) {
-    const { history } = await this.messageService.findMessageHistory(threadId, false);
-
-    const systemPrompt = await this.aiRepository.findFirstMessageByRoleAndThread(
-      threadId,
-      MESSAGE_ROLE.SYSTEM,
-    );
-
-    const summary = await this.aiRepository.findFirstMessageByRoleAndThread(
-      threadId,
-      MESSAGE_ROLE.SUMMARY,
-    );
+    const [{ history }, systemPrompt, summary, { lessonId }] = await Promise.all([
+      this.messageService.findMessageHistory(threadId, false),
+      this.aiRepository.findFirstMessageByRoleAndThread(threadId, MESSAGE_ROLE.SYSTEM),
+      this.aiRepository.findFirstMessageByRoleAndThread(threadId, MESSAGE_ROLE.SUMMARY),
+      this.aiRepository.findLessonIdByThreadId(threadId),
+    ]);
 
     const metaMessages: Array<{
       id: string;
@@ -98,8 +93,10 @@ export class PromptService implements OnModuleInit {
     }
 
     if (isVoiceMentor) {
-      const thread = await this.aiRepository.findThread([eq(aiMentorThreads.id, threadId)]);
-      const { voiceTtsProvider } = await this.envService.getLumaConfigured();
+      const [thread, { voiceTtsProvider }] = await Promise.all([
+        this.aiRepository.findThread([eq(aiMentorThreads.id, threadId)]),
+        this.envService.getLumaConfigured(),
+      ]);
       const voicePromptId =
         voiceTtsProvider === "elevenlabs" ? "voiceMentorElevenLabsAddon" : "voiceMentorAddon";
       // All voice turns use bundled transport guidance; other prompts stay managed.
@@ -171,7 +168,6 @@ export class PromptService implements OnModuleInit {
 
     history.unshift(...metaMessages);
 
-    const { lessonId } = await this.aiRepository.findLessonIdByThreadId(threadId);
     const lastHistoryEntry = history[history.length - 1];
     const contextInfo = content + (lastHistoryEntry?.content ?? "");
 
