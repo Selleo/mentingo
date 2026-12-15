@@ -1,17 +1,14 @@
-import { AxiosError } from "axios";
-
-import type { ApiErrorResponse } from "~/api/types";
-
-const DRAFT_REQUIRED_ERROR = "courseVersion.errors.draftRequired";
-
-/** Controls whose activation changes content: toggles, choices, file pickers and drag handles. */
+/**
+ * Controls whose activation changes content: toggles, choices and file pickers. Drag handles are
+ * left out: a draft started mid-drag reloads the list and drops the dragged item, so a reorder
+ * starts the draft when it is saved instead.
+ */
 const EDITING_CONTROL_SELECTOR = [
   '[role="switch"]',
   '[role="checkbox"]',
   '[role="radio"]',
   '[role="combobox"]',
   '[role="slider"]',
-  '[aria-roledescription="sortable"]',
   'input[type="checkbox"]',
   'input[type="radio"]',
   'input[type="file"]',
@@ -61,13 +58,4 @@ export const isEditingKey = (event: KeyboardEvent) => {
     return true;
 
   return isEditingTarget(event.target, { includeTextFields: true });
-};
-
-export const isDraftRequiredError = (error: unknown) => {
-  if (!(error instanceof AxiosError)) return false;
-
-  const message = (error.response?.data as ApiErrorResponse | undefined)?.message;
-  const messages = Array.isArray(message) ? message : [message];
-
-  return messages.includes(DRAFT_REQUIRED_ERROR);
 };

@@ -19,7 +19,6 @@ export const PLATFORM_FEATURE_IDS = {
   QA: "qa",
   COURSES_FOR_VISITORS: "coursesForVisitors",
   PUBLIC_COURSE_PREVIEW: "publicCoursePreview",
-  COURSE_VERSIONING: "courseVersioning",
 } as const;
 
 export type PlatformFeatureId = (typeof PLATFORM_FEATURE_IDS)[keyof typeof PLATFORM_FEATURE_IDS];
@@ -145,13 +144,6 @@ export const PLATFORM_FEATURES: PlatformFeatureDefinition[] = [
     iconName: "Eye",
     switchTestId: SETTINGS_PAGE_HANDLES.PUBLIC_COURSE_PREVIEW_SWITCH,
   },
-  {
-    id: PLATFORM_FEATURE_IDS.COURSE_VERSIONING,
-    labelKey: "adminPreferences.field.courseVersioning",
-    descriptionKey: "adminPreferences.field.courseVersioningDescription",
-    iconName: "Course",
-    switchTestId: SETTINGS_PAGE_HANDLES.COURSE_VERSIONING_SWITCH,
-  },
 ];
 
 export type PlatformFeatureSection = {
@@ -171,7 +163,6 @@ export const PLATFORM_FEATURE_SECTIONS: PlatformFeatureSection[] = [
     featureIds: [
       PLATFORM_FEATURE_IDS.COURSES_FOR_VISITORS,
       PLATFORM_FEATURE_IDS.PUBLIC_COURSE_PREVIEW,
-      PLATFORM_FEATURE_IDS.COURSE_VERSIONING,
       PLATFORM_FEATURE_IDS.COURSE_DISCUSSIONS,
       PLATFORM_FEATURE_IDS.FORUM,
       PLATFORM_FEATURE_IDS.LIVE_TRAINING,

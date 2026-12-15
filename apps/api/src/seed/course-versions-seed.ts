@@ -13,14 +13,14 @@ import {
 } from "@repo/shared";
 import { subDays } from "date-fns";
 import * as dotenv from "dotenv";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { groupBy } from "lodash";
 import postgres from "postgres";
 import { match } from "ts-pattern";
 
 import hashPassword from "../common/helpers/hashPassword";
-import { buildJsonbField, setJsonbField } from "../common/helpers/sqlHelpers";
+import { buildJsonbField } from "../common/helpers/sqlHelpers";
 import { DEFAULT_STUDENT_SETTINGS } from "../settings/constants/settings.constants";
 import {
   certificates,
@@ -127,7 +127,6 @@ async function seedTenant(origin: string) {
     return;
   }
 
-  await enableCourseVersioning(tenant.id);
   const seededCourse = await createCourseWithVersionHistory(tenant.id, authorId);
 
   for (const { emailKey, journey } of COURSE_VERSIONS_SEED_LEARNERS) {
@@ -145,7 +144,7 @@ async function seedTenant(origin: string) {
 
   console.log(
     `✅ ${origin}: "${COURSE_VERSIONS_SEED_COURSE.title}" with versions ${seededCourse.firstVersion.number} and ${seededCourse.secondVersion.number}, ` +
-      `${COURSE_VERSIONS_SEED_LEARNERS.length} learners (user+versions+…@example.com, password "${COURSE_VERSIONS_SEED_LEARNER_PASSWORD}"); course versioning is on`,
+      `${COURSE_VERSIONS_SEED_LEARNERS.length} learners (user+versions+…@example.com, password "${COURSE_VERSIONS_SEED_LEARNER_PASSWORD}")`,
   );
 }
 
@@ -169,13 +168,6 @@ async function hasVersionedCourse(tenantId: UUIDType) {
       (title as Record<string, string> | null)?.[COURSE_LANGUAGE] ===
       COURSE_VERSIONS_SEED_COURSE.title,
   );
-}
-
-async function enableCourseVersioning(tenantId: UUIDType) {
-  await db
-    .update(settings)
-    .set({ settings: setJsonbField(settings.settings, "courseVersioningEnabled", true) })
-    .where(and(eq(settings.tenantId, tenantId), isNull(settings.userId)));
 }
 
 /** 1.0 goes out first, a wording fix makes it 1.1, then 2.0 adds a lesson and changes a quiz. */

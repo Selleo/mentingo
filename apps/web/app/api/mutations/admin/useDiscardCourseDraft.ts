@@ -6,6 +6,7 @@ import { COURSE_QUERY_KEY } from "~/api/queries/admin/useBetaCourse";
 import { COURSE_VERSIONS_QUERY_KEY } from "~/api/queries/admin/useCourseVersionOverview";
 import { COURSE_VIEW_QUERY_KEY } from "~/api/queries/useCourse";
 import { queryClient } from "~/api/queryClient";
+import { forgetDraftIds } from "~/api/utils/courseDraftHandoff";
 import { getTranslatedApiErrorMessage } from "~/api/utils/getTranslatedApiErrorMessage";
 import { useToast } from "~/components/ui/use-toast";
 
@@ -19,6 +20,7 @@ export function useDiscardCourseDraft() {
       return response.data;
     },
     onSuccess: async () => {
+      forgetDraftIds();
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: COURSE_VERSIONS_QUERY_KEY }),
         queryClient.invalidateQueries({ queryKey: [COURSE_QUERY_KEY] }),

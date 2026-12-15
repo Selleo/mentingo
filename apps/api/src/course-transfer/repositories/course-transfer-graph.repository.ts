@@ -22,6 +22,7 @@ import {
   or,
   sql,
 } from "drizzle-orm";
+import { chunk } from "lodash";
 import { match } from "ts-pattern";
 
 import { DatabasePg, type UUIDType } from "src/common";
@@ -31,7 +32,10 @@ import {
   getFirstJsonbObjectValue,
 } from "src/common/helpers/sqlHelpers";
 import { userHasAnyPermissionsCondition } from "src/common/permissions/permission-sql.utils";
-import { COURSE_TRANSFER_ENTITY_MAP_SCOPES } from "src/course-transfer/course-transfer.constants";
+import {
+  COURSE_TRANSFER_ENTITY_MAP_SCOPES,
+  COURSE_TRANSFER_INSERT_BATCH_SIZE,
+} from "src/course-transfer/course-transfer.constants";
 import {
   COURSE_VERSION_VIEWERS,
   chaptersOfCourseVersion,
@@ -82,6 +86,7 @@ import {
   users,
 } from "src/storage/schema";
 
+import type { SQL } from "drizzle-orm";
 import type { AnyPgColumn, AnyPgTable } from "drizzle-orm/pg-core";
 import type { CourseTransferEntityMapScope } from "src/course-transfer/course-transfer.types";
 import type {
@@ -100,6 +105,7 @@ import type {
   AssessmentUpsertValues,
   CategoryJsonbInsert,
   CategoryJsonbUpdate,
+  ChoiceOptionInsert,
   ChapterJsonbInsert,
   ChapterJsonbUpdate,
   CourseJsonbInsert,
@@ -114,6 +120,7 @@ import type {
   QuestionJsonbInsert,
   QuestionJsonbUpdate,
   ResourceEntityInsert,
+  ResourceInsert,
   ResourceJsonbInsert,
   ScormPackageInsert,
   ScormScoInsert,
@@ -127,6 +134,7 @@ import type {
   UpsertTargetMatchingPairValues,
   UpsertTargetScaleOptionValues,
   UpsertTargetTrueFalseStatementValues,
+  WithId,
 } from "src/course-transfer/types/course-transfer-graph.types";
 
 @Injectable()
@@ -505,6 +513,18 @@ export class CourseTransferGraphRepository {
     await this.db.update(courses).set({ chapterCount }).where(eq(courses.id, courseId));
   }
 
+  async createTargetChapters(values: WithId<ChapterJsonbInsert>[]) {
+    for (const batch of chunk(values, COURSE_TRANSFER_INSERT_BATCH_SIZE)) {
+      await this.db.insert(chapters).values(batch);
+    }
+  }
+
+  async createTargetLessons(values: WithId<LessonJsonbInsert>[]) {
+    for (const batch of chunk(values, COURSE_TRANSFER_INSERT_BATCH_SIZE)) {
+      await this.db.insert(lessons).values(batch);
+    }
+  }
+
   async createTargetChapter(values: ChapterJsonbInsert): Promise<UUIDType> {
     const [created] = await this.db.insert(chapters).values(values).returning({ id: chapters.id });
     return created.id;
@@ -536,6 +556,24 @@ export class CourseTransferGraphRepository {
     await this.db.insert(liveLessons).values(values);
   }
 
+  async updateTargetLessonDescriptions(
+    descriptions: { lessonId: UUIDType; description: SQL<unknown> | null }[],
+  ) {
+    for (const batch of chunk(descriptions, COURSE_TRANSFER_INSERT_BATCH_SIZE)) {
+      const rows = sql.join(
+        batch.map(({ lessonId, description }) => sql`(${lessonId}::uuid, ${description}::jsonb)`),
+        sql`, `,
+      );
+
+      await this.db.execute(sql`
+        UPDATE ${lessons}
+        SET description = updated.description
+        FROM (VALUES ${rows}) AS updated (id, description)
+        WHERE ${lessons.id} = updated.id
+      `);
+    }
+  }
+
   async updateTargetLesson(lessonId: UUIDType, values: LessonJsonbUpdate) {
     await this.db.update(lessons).set(values).where(eq(lessons.id, lessonId));
   }
@@ -557,6 +595,15 @@ export class CourseTransferGraphRepository {
       .insert(assessments)
       .values(values)
       .onConflictDoNothing({ target: [assessments.tenantId, assessments.lessonId] });
+  }
+
+  async insertTargetAssessmentsIfMissing(values: AssessmentUpsertValues[]) {
+    for (const batch of chunk(values, COURSE_TRANSFER_INSERT_BATCH_SIZE)) {
+      await this.db
+        .insert(assessments)
+        .values(batch)
+        .onConflictDoNothing({ target: [assessments.tenantId, assessments.lessonId] });
+    }
   }
 
   async findAssessmentIdByLessonId(lessonId: UUIDType) {
@@ -599,6 +646,28 @@ export class CourseTransferGraphRepository {
       .returning({ id: assessmentQuestions.id });
 
     return created.id;
+  }
+
+  async createTargetQuestions(
+    questions: { id: UUIDType; assessmentId: UUIDType; values: QuestionJsonbInsert }[],
+  ) {
+    for (const batch of chunk(questions, COURSE_TRANSFER_INSERT_BATCH_SIZE)) {
+      await this.db.insert(assessmentQuestions).values(
+        batch.map(({ id, assessmentId, values }) => ({
+          id,
+          assessmentId,
+          questionType: values.type,
+          displayOrder: values.displayOrder,
+          prompt: values.prompt,
+          title: values.title,
+          description: values.description,
+          correctFeedback: values.correctFeedback,
+          incorrectFeedback: values.incorrectFeedback,
+          gradingMode: values.gradingMode,
+          scoringMode: values.scoringMode,
+        })),
+      );
+    }
   }
 
   async updateTargetQuestion(questionId: UUIDType, values: QuestionJsonbUpdate) {
@@ -652,6 +721,12 @@ export class CourseTransferGraphRepository {
       .returning({ id: assessmentQuestionChoiceOptions.id });
 
     return created.id;
+  }
+
+  async createTargetOptions(options: WithId<ChoiceOptionInsert>[]) {
+    for (const batch of chunk(options, COURSE_TRANSFER_INSERT_BATCH_SIZE)) {
+      await this.db.insert(assessmentQuestionChoiceOptions).values(batch);
+    }
   }
 
   async updateTargetOption(optionId: UUIDType, values: QuestionAnswerOptionJsonbUpdate) {
@@ -1127,6 +1202,12 @@ export class CourseTransferGraphRepository {
     return created.id;
   }
 
+  async createResources(values: WithId<ResourceInsert>[]) {
+    for (const batch of chunk(values, COURSE_TRANSFER_INSERT_BATCH_SIZE)) {
+      await this.db.insert(resources).values(batch);
+    }
+  }
+
   async updateResource(resourceId: UUIDType, values: Partial<ResourceJsonbInsert>) {
     await this.db.update(resources).set(values).where(eq(resources.id, resourceId));
   }
@@ -1139,6 +1220,12 @@ export class CourseTransferGraphRepository {
 
   async createResourceRelation(values: ResourceEntityInsert) {
     await this.db.insert(resourceEntity).values(values);
+  }
+
+  async createResourceRelations(values: ResourceEntityInsert[]) {
+    for (const batch of chunk(values, COURSE_TRANSFER_INSERT_BATCH_SIZE)) {
+      await this.db.insert(resourceEntity).values(batch);
+    }
   }
 
   async removeScormPackagesForMappedTargets(params: RemoveScormPackagesForMappedTargetsParams) {

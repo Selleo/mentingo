@@ -477,7 +477,6 @@ export interface GetPublicGlobalSettingsResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
-    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -808,7 +807,6 @@ export interface UpdateUnregisteredUserCoursesAccessibilityResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
-    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -857,7 +855,6 @@ export interface UpdateModernCourseListEnabledResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
-    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -906,56 +903,6 @@ export interface UpdatePublicCoursePreviewEnabledResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
-    courseVersioningEnabled: boolean;
-    featuredCourseId: string | null;
-    courseDiscussionsEnabled: boolean;
-    forumEnabled: boolean;
-    gamificationEnabled: boolean;
-    leaderboardsEnabled: boolean;
-    leaderboardVisibility: "closed" | "public";
-    calendarEnabled: boolean;
-    liveTrainingEnabled: boolean;
-    /** @min 1 */
-    liveTrainingMaxParallelSessions: number;
-    trainerRoleUserCount?: number;
-    certificateBackgroundImage: string | null;
-    companyInformation?: {
-      companyName?: string;
-      /** @maxLength 10 */
-      companyShortName?: string;
-      registeredAddress?: string;
-      taxNumber?: string;
-      emailAddress?: string;
-      courtRegisterNumber?: string;
-    };
-    platformLogoS3Key: string | null;
-    loginBackgroundImageS3Key: string | null;
-    platformSimpleLogoS3Key: string | null;
-    MFAEnforcedRoles: string[];
-    defaultCourseCurrency: "pln" | "eur" | "gbp" | "usd";
-    inviteOnlyRegistration: boolean;
-    primaryColor: string | null;
-    contrastColor: string | null;
-    backgroundColor: string | null;
-    accentColor: string | null;
-    unregisteredUserQAAccessibility: boolean;
-    QAEnabled: boolean;
-    unregisteredUserNewsAccessibility: boolean;
-    newsEnabled: boolean;
-    unregisteredUserArticlesAccessibility: boolean;
-    articlesEnabled: boolean;
-    learningPathsEnabled: boolean;
-    ageLimit: 13 | 16 | null;
-    loginPageFiles: string[];
-  };
-}
-
-export interface UpdateCourseVersioningEnabledResponse {
-  data: {
-    unregisteredUserCoursesAccessibility: boolean;
-    modernCourseListEnabled: boolean;
-    publicCoursePreviewEnabled: boolean;
-    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -1008,7 +955,6 @@ export interface UpdateFeaturedCourseResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
-    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -1057,7 +1003,6 @@ export interface UpdateCourseDiscussionsEnabledResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
-    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -1106,7 +1051,6 @@ export interface UpdateForumEnabledResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
-    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -1160,7 +1104,6 @@ export interface UpdateLeaderboardSettingsResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
-    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -1209,7 +1152,6 @@ export interface UpdateCalendarEnabledResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
-    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -1258,7 +1200,6 @@ export interface UpdateLiveTrainingEnabledResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
-    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -1312,7 +1253,6 @@ export interface UpdateLiveTrainingMaxParallelSessionsResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
-    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -1361,7 +1301,6 @@ export interface UpdateLearningPathsEnabledResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
-    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -1410,7 +1349,6 @@ export interface UpdateGamificationEnabledResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
-    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -1496,7 +1434,6 @@ export interface UpdateColorSchemaResponse {
     unregisteredUserCoursesAccessibility: boolean;
     modernCourseListEnabled: boolean;
     publicCoursePreviewEnabled: boolean;
-    courseVersioningEnabled: boolean;
     featuredCourseId: string | null;
     courseDiscussionsEnabled: boolean;
     forumEnabled: boolean;
@@ -32121,7 +32058,6 @@ export interface GetCourseVersionOverviewResponse {
   data: {
     /** @format uuid */
     courseId: string;
-    versioningEnabled: boolean;
     currentVersion: {
       /** @format uuid */
       id: string;
@@ -32143,7 +32079,6 @@ export interface StartCourseDraftResponse {
   data: {
     /** @format uuid */
     courseId: string;
-    versioningEnabled: boolean;
     currentVersion: {
       /** @format uuid */
       id: string;
@@ -32158,6 +32093,12 @@ export interface StartCourseDraftResponse {
     } | null;
     learnersStarted: boolean;
     draftRequired: boolean;
+    copiedIds: {
+      /** @format uuid */
+      publishedId: string;
+      /** @format uuid */
+      draftId: string;
+    }[];
   };
 }
 
@@ -32165,7 +32106,6 @@ export interface PublishCourseDraftResponse {
   data: {
     /** @format uuid */
     courseId: string;
-    versioningEnabled: boolean;
     currentVersion: {
       /** @format uuid */
       id: string;
@@ -32204,7 +32144,6 @@ export interface PublishCourseDraftWordingResponse {
   data: {
     /** @format uuid */
     courseId: string;
-    versioningEnabled: boolean;
     currentVersion: {
       /** @format uuid */
       id: string;
@@ -32226,7 +32165,6 @@ export interface DiscardCourseDraftResponse {
   data: {
     /** @format uuid */
     courseId: string;
-    versioningEnabled: boolean;
     currentVersion: {
       /** @format uuid */
       id: string;
@@ -42493,20 +42431,6 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     settingsControllerUpdatePublicCoursePreviewEnabled: (params: RequestParams = {}) =>
       this.request<UpdatePublicCoursePreviewEnabledResponse, any>({
         path: `/api/settings/admin/public-course-preview`,
-        method: "PATCH",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name SettingsControllerUpdateCourseVersioningEnabled
-     * @request PATCH:/api/settings/admin/course-versioning
-     */
-    settingsControllerUpdateCourseVersioningEnabled: (params: RequestParams = {}) =>
-      this.request<UpdateCourseVersioningEnabledResponse, any>({
-        path: `/api/settings/admin/course-versioning`,
         method: "PATCH",
         format: "json",
         ...params,
@@ -54205,8 +54129,8 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     courseAuthoringControllerGetAuthoringCourseContext: (
       courseId: string,
       query?: {
-        lessonIds?: string[];
         language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+        lessonIds?: string[];
       },
       params: RequestParams = {},
     ) =>
@@ -54317,12 +54241,12 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
      */
     phishingControllerSearchPhishingOptions: (
       query: {
+        language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
         /** @min 1 */
         page: number;
         /** @maxLength 200 */
         search?: string;
         kind: "users" | "groups" | "courses";
-        language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
       },
       params: RequestParams = {},
     ) =>

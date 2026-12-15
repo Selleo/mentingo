@@ -26,12 +26,26 @@ export const courseQueryOptions = (
     select: (data: GetBetaCourseByIdResponse) => data.data,
   });
 
+const isQueryOfCourse = (queryKey: readonly unknown[] | undefined, id: string) => {
+  const params = queryKey?.[1];
+
+  return Boolean(params && typeof params === "object" && "id" in params && params.id === id);
+};
+
+/**
+ * Keeps showing the course while another of its languages or versions loads, so the editor does
+ * not fall back to its loading state.
+ */
 export function useBetaCourseById(
   id: string,
   language: SupportedLanguages,
   courseVersionId?: string,
 ) {
-  return useQuery(courseQueryOptions(id, language, courseVersionId));
+  return useQuery({
+    ...courseQueryOptions(id, language, courseVersionId),
+    placeholderData: (previousData, previousQuery) =>
+      isQueryOfCourse(previousQuery?.queryKey, id) ? previousData : undefined,
+  });
 }
 
 export function useBetaCourseByIdSuspense(id: string, language: SupportedLanguages) {

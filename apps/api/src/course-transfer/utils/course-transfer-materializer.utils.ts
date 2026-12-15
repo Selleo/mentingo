@@ -2,6 +2,7 @@ import { createHash } from "crypto";
 
 import { ENTITY_TYPES, SCORM_PACKAGE_ENTITY_TYPE } from "@repo/shared";
 import { match } from "ts-pattern";
+import { v5 as uuidv5 } from "uuid";
 
 import {
   COURSE_TRANSFER_MODES,
@@ -152,7 +153,10 @@ export const rewriteLocalizedBlankAnswerIds = (
 
 export const getQuestionBlankMarkerMap = (
   sourceQuestion: SourceSnapshot["questions"][number],
-  params: Pick<SyncFillInTheBlanksQuestionReferencesParams, "blankMap" | "sourceSnapshot">,
+  params: Pick<
+    SyncFillInTheBlanksQuestionReferencesParams,
+    "blankMap" | "sourceSnapshot" | "repairsUnknownMarkers"
+  >,
 ) => {
   const questionBlanks = params.sourceSnapshot.assessmentQuestionBlanks.filter(
     (blank) => blank.questionId === sourceQuestion.id,
@@ -170,7 +174,8 @@ export const getQuestionBlankMarkerMap = (
 
   markerIds.forEach((markerId, index) => {
     const sourceBlank =
-      questionBlanks.find((blank) => blank.id === markerId) ?? questionBlanks[index];
+      questionBlanks.find((blank) => blank.id === markerId) ??
+      (params.repairsUnknownMarkers ? questionBlanks[index] : undefined);
     const targetBlankId = sourceBlank ? params.blankMap.get(sourceBlank.id) : undefined;
 
     if (targetBlankId) markerMap.set(markerId, targetBlankId);
@@ -236,3 +241,20 @@ export const shouldCopyLesson = (
  */
 export const mirroredLineage = (sourceLineageId: UUIDType | undefined): { lineageId?: UUIDType } =>
   sourceLineageId ? { lineageId: sourceLineageId } : {};
+
+/** Question details and feedback ranges are copied under IDs derived from the target course. */
+export const toTargetDetailId = (sourceDetailId: UUIDType, targetCourseId: UUIDType) =>
+  uuidv5(sourceDetailId, targetCourseId) as UUIDType;
+
+/** Source to copy IDs of the question details and feedback ranges a copy creates. */
+export const getCopiedDetailIds = (sourceSnapshot: SourceSnapshot, targetCourseId: UUIDType) =>
+  new Map(
+    [
+      ...sourceSnapshot.assessmentQuestionMatchingPairs,
+      ...sourceSnapshot.assessmentQuestionScaleOptions,
+      ...sourceSnapshot.assessmentQuestionTrueFalseStatements,
+      ...sourceSnapshot.assessmentQuestionBlanks,
+      ...sourceSnapshot.assessmentQuestionDragAndDropOptions,
+      ...sourceSnapshot.assessmentFeedbackRanges,
+    ].map(({ id }) => [id, toTargetDetailId(id, targetCourseId)]),
+  );

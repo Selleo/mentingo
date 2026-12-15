@@ -5218,9 +5218,7 @@
       "publicCoursePreview": "Náhled lekcí před zápisem do kurzu",
       "publicCoursePreviewDescription": "Umožňuje přihlášeným uživatelům otevírat lekce bezplatných kurzů před zápisem. Kvízy a sledování postupu stále vyžadují zápis.",
       "forum": "Povolit fórum",
-      "forumDescription": "Umožnit všem v organizaci zakládat témata a odpovídat. Zapsaní uživatelé zde uvidí i diskuse ze svých kurzů",
-      "courseVersioning": "Verze kurzů",
-      "courseVersioningDescription": "Úprava kurzu, který studenti už začali, vytvoří novou verzi. Studenti dokončí začatou verzi a mohou přejít na nejnovější."
+      "forumDescription": "Umožnit všem v organizaci zakládat témata a odpovídat. Zapsaní uživatelé zde uvidí i diskuse ze svých kurzů"
     },
     "toast": {
       "newUserNotificationsPreferenceChangeSuccess": "Předvolby upozornění pro nové uživatele byly úspěšně aktualizovány",
@@ -5235,8 +5233,7 @@
       "overdueCourseNotificationsPreferenceChangeSuccess": "Předvolby oznámení o zpoždění kurzu byly úspěšně aktualizovány",
       "overdueCourseNotificationsPreferenceChangeError": "Aktualizace předvoleb oznámení o zpožděném kurzu se nezdařila",
       "publicCoursePreviewPreferenceChangeSuccess": "Nastavení náhledu kurzů aktualizováno",
-      "forumPreferenceChangeSuccess": "Předvolba fóra byla úspěšně aktualizována",
-      "courseVersioningPreferenceChangeSuccess": "Nastavení verzí kurzů bylo aktualizováno"
+      "forumPreferenceChangeSuccess": "Předvolba fóra byla úspěšně aktualizována"
     }
   },
   "registrationFormBuilder": {
@@ -10882,7 +10879,7 @@
   },
   "courseVersion": {
     "toast": {
-      "draftStarted": "Koncept další verze byl vytvořen. Zopakujte poslední změnu.",
+      "draftStarted": "Koncept další verze byl vytvořen. Vaše změny se ukládají do něj.",
       "draftDiscarded": "Koncept byl zahozen",
       "versionPublished": "Nová verze kurzu byla zveřejněna",
       "wordingPublished": "Opravy textu byly zveřejněny",
@@ -10890,8 +10887,6 @@
       "switchedToNewest": "Nyní používáte nejnovější verzi tohoto kurzu"
     },
     "bar": {
-      "currentVersion": "Verze {{version}}",
-      "draftBadge": "Rozpracovaný koncept",
       "forceSwitch": "Převést studenty na nejnovější verzi",
       "discardDraft": "Zahodit koncept",
       "publish": "Zveřejnit",
@@ -10910,6 +10905,7 @@
     "publishDialog": {
       "title": "Zveřejnit změny",
       "loadingChanges": "Porovnávání konceptu se zveřejněnou verzí…",
+      "changesFailed": "Změny se nepodařilo porovnat. Zkuste to znovu, a pokud chyba přetrvává, kontaktujte podporu.",
       "structuralSummary": "Struktura kurzu se změnila, proto se koncept stane verzí {{version}}. Studenti v průběhu zůstanou na své verzi a mohou přejít.",
       "noChangesSummary": "Koncept je stejný jako zveřejněná verze. Není co zveřejnit.",
       "chaptersChanged": "Kapitoly byly přidány, odebrány nebo přeuspořádány.",
@@ -10981,7 +10977,6 @@
       "scormCourseNotVersioned": "Kurzy SCORM nemají verze.",
       "structuralChanges": "Koncept mění strukturu kurzu. Zveřejněte jej jako novou verzi.",
       "versionFrozen": "Tuto verzi již nelze upravit, protože existuje novější.",
-      "versioningDisabled": "Verze kurzů jsou vypnuté.",
       "draftStartedSelectAgain": "Byl vytvořen koncept další verze. Vyberte lekci znovu a odešlete požadavek."
     },
     "versionHistory": {

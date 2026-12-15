@@ -144,7 +144,6 @@ export const EDIT_COURSE_PAGE_HANDLES = {
 
 export const COURSE_VERSION_HANDLES = {
   BAR: "course-version-bar",
-  CURRENT_VERSION: "course-version-current",
   LOCKED_CONTENT: "course-version-locked-content",
   DISCARD_DRAFT_BUTTON: "course-version-discard-draft-button",
   DISCARD_DRAFT_CONFIRM_BUTTON: "course-version-discard-draft-confirm-button",

@@ -1,9 +1,21 @@
-import { COURSE_STATUSES, SUPPORTED_LANGUAGES, SYSTEM_ROLE_SLUGS } from "@repo/shared";
+import { randomUUID } from "node:crypto";
+
+import {
+  ASSESSMENT_GRADING_MODES,
+  ASSESSMENT_QUESTION_TYPES,
+  COURSE_STATUSES,
+  SUPPORTED_LANGUAGES,
+  SYSTEM_ROLE_SLUGS,
+} from "@repo/shared";
 import { and, asc, eq, sql } from "drizzle-orm";
 import request from "supertest";
 
 import { buildJsonbFieldWithMultipleEntries } from "src/common/helpers/sqlHelpers";
 import {
+  assessmentQuestionBlankAnswerSets,
+  assessmentQuestionBlanks,
+  assessmentQuestions,
+  assessments,
   chapters,
   courseLearningStates,
   courseVersionRevisions,
@@ -13,6 +25,7 @@ import {
 } from "src/storage/schema";
 
 import { createLessonFactory } from "../factory/lesson.factory";
+import { createQuizAssessmentFactory } from "../factory/quiz-assessment.factory";
 
 import { LESSON_PROGRESS_TABLES, createLessonProgressHelpers } from "./lesson-progress";
 
@@ -50,9 +63,6 @@ export const createCourseVersionHelpers = ({
 }) => {
   const progressHelpers = createLessonProgressHelpers({ app, db, dbAdmin, tenantId, runInTenant });
   const server = () => app.getHttpServer();
-
-  const arrangeVersioningEnabled = () =>
-    progressHelpers.updateGlobalSetting("courseVersioningEnabled", true);
 
   /** A published course owned by a signed-in content creator, who can manage its versions. */
   const arrangeAuthoredCourse = async (
@@ -211,6 +221,83 @@ export const createCourseVersionHelpers = ({
       });
     });
 
+  /**
+   * A quiz shaped like ones migrated from the legacy quiz model: the assessment shares the lesson's
+   * ID, a fill-in-the-blanks prompt marks its blanks with unclosed tags, and the description keeps
+   * the legacy text, whose markers name blanks that no longer exist.
+   */
+  const arrangeLegacyBlanksQuiz = (lessonId: UUIDType, blankCount: number) =>
+    runInTenant(async () => {
+      const { assessment } = await createQuizAssessmentFactory(db).create({
+        id: lessonId,
+        lessonId,
+      });
+      const [question] = await db
+        .insert(assessmentQuestions)
+        .values({
+          assessmentId: assessment.id,
+          questionType: ASSESSMENT_QUESTION_TYPES.FILL_IN_THE_BLANKS_TEXT,
+          gradingMode: ASSESSMENT_GRADING_MODES.AUTOMATIC,
+          displayOrder: 2,
+          prompt: buildJsonbFieldWithMultipleEntries({ [SUPPORTED_LANGUAGES.EN]: "Fill in" }),
+          title: buildJsonbFieldWithMultipleEntries({ [SUPPORTED_LANGUAGES.EN]: "Fill in" }),
+        })
+        .returning();
+      const blanks = await db
+        .insert(assessmentQuestionBlanks)
+        .values(Array.from({ length: blankCount }, () => ({ questionId: question.id })))
+        .returning();
+      await db.insert(assessmentQuestionBlankAnswerSets).values(
+        blanks.map((blank, index) => ({
+          blankId: blank.id,
+          language: SUPPORTED_LANGUAGES.EN,
+          preferredAnswer: `answer ${index}`,
+          acceptedAnswers: [`answer ${index}`],
+        })),
+      );
+      const textMarking = (blankIds: string[]) =>
+        blankIds
+          .map((blankId, index) => `Statement ${index}<br />→ <blank-answer-${blankId}>`)
+          .join("<br />");
+      const prompt = textMarking(blanks.map(({ id }) => id));
+      const legacyDescription = textMarking(blanks.map(() => randomUUID()));
+      await db
+        .update(assessmentQuestions)
+        .set({
+          prompt: buildJsonbFieldWithMultipleEntries({ [SUPPORTED_LANGUAGES.EN]: prompt }),
+          description: buildJsonbFieldWithMultipleEntries({
+            [SUPPORTED_LANGUAGES.EN]: legacyDescription,
+          }),
+        })
+        .where(eq(assessmentQuestions.id, question.id));
+
+      return { questionId: question.id };
+    });
+
+  const findBlanksQuizOfLesson = (lessonId: UUIDType) =>
+    runInTenant(async () => {
+      const [question] = await db
+        .select({ id: assessmentQuestions.id, prompt: assessmentQuestions.prompt })
+        .from(assessmentQuestions)
+        .innerJoin(assessments, eq(assessments.id, assessmentQuestions.assessmentId))
+        .where(
+          and(
+            eq(assessments.lessonId, lessonId),
+            eq(assessmentQuestions.questionType, ASSESSMENT_QUESTION_TYPES.FILL_IN_THE_BLANKS_TEXT),
+          ),
+        );
+      const blanks = await db
+        .select({ id: assessmentQuestionBlanks.id })
+        .from(assessmentQuestionBlanks)
+        .where(eq(assessmentQuestionBlanks.questionId, question.id));
+
+      return {
+        questionId: question.id,
+        prompt: question.prompt,
+        blankIds: blanks.map(({ id }) => id),
+      };
+    });
+
   const findVersionChapters = (versionId: UUIDType) =>
     runInTenant(() =>
       db
@@ -290,13 +377,14 @@ export const createCourseVersionHelpers = ({
 
   return {
     ...progressHelpers,
-    arrangeVersioningEnabled,
     arrangeAuthoredCourse,
     arrangeLearnerWhoHasNotStarted,
     arrangeLearnerWithCompletedLessons,
     arrangeStructuralVersionPublished,
     arrangeDraftLessonReworded,
     arrangeLessonAddedToDraft,
+    arrangeLegacyBlanksQuiz,
+    findBlanksQuizOfLesson,
     startDraftAndFindIt,
     fetchVersionOverview,
     startDraft,

@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Injectable } from "@nestjs/common";
 import { ENTITY_TYPES, MASTER_COURSE_ENTITY_TYPES } from "@repo/shared";
 import { match } from "ts-pattern";
@@ -28,8 +30,10 @@ import type { DatabasePg, UUIDType } from "src/common";
 import type {
   DuplicateChaptersParams,
   DuplicateLessonsParams,
+  LessonJsonbInsert,
   SyncChaptersParams,
   SyncLessonsParams,
+  WithId,
 } from "src/course-transfer/types/course-transfer-graph.types";
 
 /** Copies a course's chapters and lessons, either kept in sync with the source or duplicated once. */
@@ -85,7 +89,7 @@ export class CourseTransferStructureMaterializerService {
       params.targetCourseId,
     );
 
-    for (const sourceChapter of params.sourceSnapshot.chapters) {
+    const targetChapters = params.sourceSnapshot.chapters.map((sourceChapter) => {
       const copiedLessonCount = match(params.mode)
         .with(COURSE_TRANSFER_MODES.DUPLICATE, () =>
           countSyncedLessonsInChapter(params.sourceSnapshot, sourceChapter.id),
@@ -104,18 +108,22 @@ export class CourseTransferStructureMaterializerService {
         "tenantId",
       ] as const);
 
-      const targetChapterId = await this.courseTransferGraphRepository.createTargetChapter({
+      const targetChapterId = randomUUID();
+      chapterMap.set(sourceChapter.id, targetChapterId);
+
+      return {
         ...duplicatedChapterValues,
+        id: targetChapterId,
         title: toJsonbBuildObject(sourceChapter.title),
         ...copiedLineage(params.mode, sourceChapter.lineageId),
         courseId: params.targetCourseId,
         courseVersionId: targetCourseVersionId,
         authorId: params.targetAuthorId,
         lessonCount: copiedLessonCount,
-      });
+      };
+    });
 
-      chapterMap.set(sourceChapter.id, targetChapterId);
-    }
+    await this.courseTransferGraphRepository.createTargetChapters(targetChapters);
 
     return chapterMap;
   }
@@ -186,6 +194,8 @@ export class CourseTransferStructureMaterializerService {
 
   async duplicateLessons(params: DuplicateLessonsParams) {
     const lessonMap = new Map<UUIDType, UUIDType>();
+    const targetLessons: WithId<LessonJsonbInsert>[] = [];
+    const copiedLiveTrainingLessons: { sourceLessonId: UUIDType; targetLessonId: UUIDType }[] = [];
 
     for (const sourceLesson of params.sourceSnapshot.lessons) {
       if (!shouldCopyLesson(params.mode, sourceLesson)) continue;
@@ -202,8 +212,11 @@ export class CourseTransferStructureMaterializerService {
         "tenantId",
       ] as const);
 
-      const targetLessonId = await this.courseTransferGraphRepository.createTargetLesson({
+      const targetLessonId = randomUUID();
+      lessonMap.set(sourceLesson.id, targetLessonId);
+      targetLessons.push({
         ...duplicatedLessonValues,
+        id: targetLessonId,
         ...copiedLineage(params.mode, sourceLesson.lineageId),
         chapterId: mappedChapterId,
         title: toJsonbBuildObject(sourceLesson.title),
@@ -218,11 +231,14 @@ export class CourseTransferStructureMaterializerService {
         ),
       });
 
-      lessonMap.set(sourceLesson.id, targetLessonId);
-
       if (sourceLesson.type === LESSON_TYPES.LIVE_TRAINING) {
-        await this.copyLiveTrainingLinks(sourceLesson.id, targetLessonId);
+        copiedLiveTrainingLessons.push({ sourceLessonId: sourceLesson.id, targetLessonId });
       }
+    }
+
+    await this.courseTransferGraphRepository.createTargetLessons(targetLessons);
+    for (const { sourceLessonId, targetLessonId } of copiedLiveTrainingLessons) {
+      await this.copyLiveTrainingLinks(sourceLessonId, targetLessonId);
     }
 
     return lessonMap;

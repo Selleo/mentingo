@@ -218,6 +218,11 @@ export interface CourseTransferCopyCourseResult {
   lessonMap: Map<UUIDType, UUIDType>;
 }
 
+export interface CourseTransferCopyContentResult extends CourseTransferCopyCourseResult {
+  /** Every copied row's source ID mapped to the ID of its copy. */
+  copiedIds: Map<UUIDType, UUIDType>;
+}
+
 export interface CourseTransferExportCandidatesQuery {
   kind: CourseTransferKind;
   sourceTenantId: UUIDType;

@@ -4922,9 +4922,7 @@
       "publicCoursePreview": "Consulter les leçons avant de s’inscrire à un cours",
       "publicCoursePreviewDescription": "Permet aux utilisateurs connectés d'ouvrir les leçons des cours gratuits avant de s'inscrire. Les quiz et le suivi de la progression nécessitent toujours une inscription.",
       "forum": "Activer le forum",
-      "forumDescription": "Permettre à tous les membres de l'organisation de créer des sujets et d'y répondre. Les utilisateurs inscrits y voient aussi les discussions de leurs cours",
-      "courseVersioning": "Versions des cours",
-      "courseVersioningDescription": "Modifier un cours que des apprenants ont commencé crée une nouvelle version. Les apprenants terminent la version commencée et peuvent passer à la plus récente."
+      "forumDescription": "Permettre à tous les membres de l'organisation de créer des sujets et d'y répondre. Les utilisateurs inscrits y voient aussi les discussions de leurs cours"
     },
     "toast": {
       "newUserNotificationsPreferenceChangeSuccess": "Les préférences de notification des nouveaux utilisateurs ont été mises à jour avec succès",
@@ -4939,8 +4937,7 @@
       "overdueCourseNotificationsPreferenceChangeSuccess": "Les préférences de notification de cours en retard ont été mises à jour avec succès",
       "overdueCourseNotificationsPreferenceChangeError": "Échec de la mise à jour des préférences de notification de cours en retard",
       "publicCoursePreviewPreferenceChangeSuccess": "Préférence d’aperçu des cours mise à jour",
-      "forumPreferenceChangeSuccess": "La préférence du forum a été mise à jour avec succès",
-      "courseVersioningPreferenceChangeSuccess": "Préférence de versionnage des cours mise à jour"
+      "forumPreferenceChangeSuccess": "La préférence du forum a été mise à jour avec succès"
     }
   },
   "registrationFormBuilder": {
@@ -10325,7 +10322,7 @@
   },
   "courseVersion": {
     "toast": {
-      "draftStarted": "Brouillon de la prochaine version créé. Répétez votre dernière modification.",
+      "draftStarted": "Brouillon de la prochaine version créé. Vos modifications y sont enregistrées.",
       "draftDiscarded": "Brouillon abandonné",
       "versionPublished": "Nouvelle version du cours publiée",
       "wordingPublished": "Corrections de texte publiées",
@@ -10333,8 +10330,6 @@
       "switchedToNewest": "Vous utilisez désormais la version la plus récente de ce cours"
     },
     "bar": {
-      "currentVersion": "Version {{version}}",
-      "draftBadge": "Brouillon en cours",
       "forceSwitch": "Passer les apprenants à la dernière version",
       "discardDraft": "Abandonner le brouillon",
       "publish": "Publier",
@@ -10353,6 +10348,7 @@
     "publishDialog": {
       "title": "Publier les modifications",
       "loadingChanges": "Comparaison du brouillon avec la version publiée…",
+      "changesFailed": "Impossible de comparer les modifications. Réessayez et, si le problème persiste, contactez le support.",
       "structuralSummary": "La structure du cours a changé : le brouillon devient la version {{version}}. Les apprenants en cours restent sur leur version et peuvent changer.",
       "noChangesSummary": "Le brouillon est identique à la version publiée. Il n'y a rien à publier.",
       "chaptersChanged": "Des chapitres ont été ajoutés, supprimés ou réordonnés.",
@@ -10418,7 +10414,6 @@
       "scormCourseNotVersioned": "Les cours SCORM n'ont pas de versions.",
       "structuralChanges": "Le brouillon modifie la structure du cours. Publiez-le comme nouvelle version.",
       "versionFrozen": "Cette version n'est plus modifiable car une version plus récente existe.",
-      "versioningDisabled": "Le versionnage des cours est désactivé.",
       "draftStartedSelectAgain": "Un brouillon de la prochaine version a été créé. Sélectionnez à nouveau la leçon et envoyez votre demande."
     },
     "versionHistory": {

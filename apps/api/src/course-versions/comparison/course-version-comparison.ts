@@ -28,6 +28,8 @@ type SnapshotRow = Record<string, unknown>;
 type ContentSource = (typeof LESSON_CONTENT_SNAPSHOT_KEYS)[number] | "aiMentorDocuments";
 
 type KeyedRow = { source: ContentSource | "lessons" | "chapters"; row: SnapshotRow; key: string };
+type RowReference = { field: string; id: string };
+type ReferenceKeyResolver = (field: string, id: string) => string | undefined;
 
 /** A version's content with every row keyed by what it is instead of its ID. */
 type DescribedVersion = {
@@ -42,6 +44,14 @@ type DescribedVersion = {
 
 const UUID_PATTERN = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 const RESOURCE_TOKEN_PREFIX = "resource:";
+const LESSON_KEY = "lesson";
+/**
+ * Lesson-owned rows may share their ID with the lesson (assessments backfilled from the legacy quiz
+ * model do), so a reference to the lesson is told apart by its field, not by the ID alone.
+ */
+const LESSON_REFERENCE_FIELD = "lessonId";
+
+const noReferenceKeys: ReferenceKeyResolver = () => undefined;
 
 const isReferenceField = (field: string) => field.endsWith("Id") || field.endsWith("Ids");
 
@@ -102,7 +112,7 @@ const collectTextTokens = (value: unknown, prefix: string): string[] => {
 const structuralFields = (
   source: string,
   row: SnapshotRow,
-  keyById: Map<string, string>,
+  keyOfReference: ReferenceKeyResolver,
   tokenById: Map<string, string>,
 ) => {
   const wordingFields = new Set(wordingFieldsOf(source));
@@ -112,7 +122,7 @@ const structuralFields = (
       .filter(([field]) => !VERSION_IDENTITY_FIELDS.has(field) && !wordingFields.has(field))
       .flatMap(([field, value]): [string, unknown][] => {
         if (!isReferenceField(field)) return [[field, normalizeText(value, tokenById)]];
-        const referencedKey = typeof value === "string" ? keyById.get(value) : undefined;
+        const referencedKey = typeof value === "string" ? keyOfReference(field, value) : undefined;
         return referencedKey ? [[field, referencedKey]] : [];
       }),
   );
@@ -153,7 +163,7 @@ const buildResourceTokens = (snapshot: SourceSnapshot) => {
 /** Finds the lesson-owned rows of one lesson by following references outward from the lesson. */
 const collectLessonRows = (snapshot: SourceSnapshot, lessonId: string) => {
   const ownedIds = new Set<string>([lessonId]);
-  const parentIdByRow = new Map<SnapshotRow, string>();
+  const parentByRow = new Map<SnapshotRow, RowReference>();
   const sourceByRow = new Map<SnapshotRow, ContentSource>();
   const candidates = LESSON_CONTENT_SNAPSHOT_KEYS.flatMap((source) =>
     (snapshot[source] as unknown as SnapshotRow[]).map((row) => ({ source, row })),
@@ -164,17 +174,17 @@ const collectLessonRows = (snapshot: SourceSnapshot, lessonId: string) => {
     foundRow = false;
     for (const { source, row } of candidates) {
       if (sourceByRow.has(row)) continue;
-      const parentId = Object.entries(row).find(
+      const parentField = Object.entries(row).find(
         ([field, value]) =>
           field !== "id" &&
           isReferenceField(field) &&
           typeof value === "string" &&
           ownedIds.has(value),
-      )?.[1] as string | undefined;
-      if (!parentId) continue;
+      );
+      if (!parentField) continue;
 
       sourceByRow.set(row, source);
-      parentIdByRow.set(row, parentId);
+      parentByRow.set(row, { field: parentField[0], id: String(parentField[1]) });
       if (typeof row.id === "string") ownedIds.add(row.id);
       foundRow = true;
     }
@@ -189,10 +199,10 @@ const collectLessonRows = (snapshot: SourceSnapshot, lessonId: string) => {
     );
     if (!document || sourceByRow.has(document)) continue;
     sourceByRow.set(document, "aiMentorDocuments");
-    parentIdByRow.set(document, String(link.id));
+    parentByRow.set(document, { field: "aiMentorDocumentLinkId", id: String(link.id) });
   }
 
-  return { sourceByRow, parentIdByRow };
+  return { sourceByRow, parentByRow };
 };
 
 const describeLessonContent = (
@@ -201,11 +211,17 @@ const describeLessonContent = (
   tokenById: Map<string, string>,
 ) => {
   const lessonId = String(lesson.id);
-  const { sourceByRow, parentIdByRow } = collectLessonRows(snapshot, lessonId);
+  const { sourceByRow, parentByRow } = collectLessonRows(snapshot, lessonId);
   const rowById = new Map(
     [...sourceByRow.keys()].flatMap((row) => (typeof row.id === "string" ? [[row.id, row]] : [])),
   );
-  const keyById = new Map<string, string>([[lessonId, "lesson"]]);
+  const keyById = new Map<string, string>();
+  const rowOfReference = (field: string, id: string) =>
+    field === LESSON_REFERENCE_FIELD ? undefined : rowById.get(id);
+  const keyOfReference: ReferenceKeyResolver = (field, id) => {
+    if (field === LESSON_REFERENCE_FIELD) return LESSON_KEY;
+    return keyById.get(id) ?? (id === lessonId ? LESSON_KEY : undefined);
+  };
   const keyByRow = new Map<SnapshotRow, string>();
   const usedKeys = new Map<string, number>();
   const blankIds = new Set(
@@ -219,9 +235,9 @@ const describeLessonContent = (
     if (knownKey) return knownKey;
 
     const source = sourceByRow.get(row) as ContentSource;
-    const parentId = parentIdByRow.get(row) as string;
-    const parent = rowById.get(parentId);
-    const parentKey = parent ? keyOf(parent) : "lesson";
+    const parentReference = parentByRow.get(row);
+    const parent = parentReference && rowOfReference(parentReference.field, parentReference.id);
+    const parentKey = parent ? keyOf(parent) : LESSON_KEY;
 
     if (source === "assessmentQuestionBlanks" && parent) {
       const ordinal = blankIdsInPromptOrder(parent, blankIds).indexOf(String(row.id));
@@ -235,12 +251,13 @@ const describeLessonContent = (
     }
 
     for (const [field, value] of Object.entries(row)) {
-      const referenced = isReferenceField(field) && typeof value === "string" && rowById.get(value);
+      const referenced =
+        isReferenceField(field) && typeof value === "string" && rowOfReference(field, value);
       if (referenced && referenced !== row && field !== "id") keyOf(referenced);
     }
 
     const baseKey = `${parentKey}/${source}:${stableStringify(
-      structuralFields(source, row, keyById, tokenById),
+      structuralFields(source, row, keyOfReference, tokenById),
     )}`;
     const occurrence = usedKeys.get(baseKey) ?? 0;
     usedKeys.set(baseKey, occurrence + 1);
@@ -332,7 +349,12 @@ const lessonStructure = (version: DescribedVersion, lineageId: string) => {
   );
 
   return stableStringify({
-    lesson: structuralFields("lessons", lessonWithoutPlacement, new Map(), version.textTokenById),
+    lesson: structuralFields(
+      "lessons",
+      lessonWithoutPlacement,
+      noReferenceKeys,
+      version.textTokenById,
+    ),
     content: (version.lessonContentByLineage.get(lineageId) ?? []).map(({ key }) => key).sort(),
     media: version.lessonMediaByLineage.get(lineageId),
   });
@@ -528,8 +550,8 @@ const compareChapters = (published: DescribedVersion, draft: DescribedVersion) =
       publishedChapter &&
       draftChapter &&
       isEqual(
-        structuralFields("chapters", publishedChapter, new Map(), published.textTokenById),
-        structuralFields("chapters", draftChapter, new Map(), draft.textTokenById),
+        structuralFields("chapters", publishedChapter, noReferenceKeys, published.textTokenById),
+        structuralFields("chapters", draftChapter, noReferenceKeys, draft.textTokenById),
       );
 
     if (!sameStructure) {

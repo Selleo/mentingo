@@ -47,7 +47,11 @@ export const PublishCourseDraftDialog = ({
   onOpenChange,
 }: PublishCourseDraftDialogProps) => {
   const { t } = useTranslation();
-  const { data: changes, isFetching: isComparingDraft } = useCourseDraftChanges(courseId, open);
+  const {
+    data: changes,
+    isFetching: isComparingDraft,
+    isError: hasComparisonFailed,
+  } = useCourseDraftChanges(courseId, open);
   const { mutateAsync: publishDraft, isPending: isPublishPending } = usePublishCourseDraft();
   const { mutateAsync: publishDraftWording, isPending: isWordingPending } =
     usePublishCourseDraftWording();
@@ -90,6 +94,11 @@ export const PublishCourseDraftDialog = ({
     .with("none", () => t("courseVersion.publishDialog.noChangesSummary"))
     .otherwise(() => null);
 
+  const description = match({ isComparingDraft, hasComparisonFailed })
+    .with({ isComparingDraft: true }, () => t("courseVersion.publishDialog.loadingChanges"))
+    .with({ hasComparisonFailed: true }, () => t("courseVersion.publishDialog.changesFailed"))
+    .otherwise(() => summary);
+
   const getLessonStatusLabel = (status: LessonChangeStatus) =>
     t(`courseVersion.publishDialog.lessonStatus.${status}`);
 
@@ -97,9 +106,7 @@ export const PublishCourseDraftDialog = ({
     <Dialog open={open} onOpenChange={(isOpen) => (isOpen ? onOpenChange(true) : closeDialog())}>
       <DialogContent data-testid={COURSE_VERSION_HANDLES.PUBLISH_DIALOG} className="max-w-xl">
         <DialogTitle>{t("courseVersion.publishDialog.title")}</DialogTitle>
-        <DialogDescription>
-          {isComparingDraft ? t("courseVersion.publishDialog.loadingChanges") : summary}
-        </DialogDescription>
+        <DialogDescription>{description}</DialogDescription>
 
         {changes?.chaptersChanged && (
           <p className="body-sm text-neutral-700">
@@ -145,7 +152,7 @@ export const PublishCourseDraftDialog = ({
           <Button
             data-testid={COURSE_VERSION_HANDLES.PUBLISH_NEW_VERSION_BUTTON}
             onClick={handlePublishNewVersion}
-            disabled={isPending || isComparingDraft || changes?.kind === "none"}
+            disabled={isPending || isComparingDraft || !changes || changes.kind === "none"}
           >
             {t("courseVersion.publishDialog.publishNewVersion", { version: nextMajorVersion })}
           </Button>

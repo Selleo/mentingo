@@ -5207,9 +5207,7 @@
       "publicCoursePreview": "Lektionen vor der Kurseinschreibung ansehen",
       "publicCoursePreviewDescription": "Erlaubt angemeldeten Nutzern, Lektionen kostenloser Kurse vor der Einschreibung zu öffnen. Quizze und Fortschrittsverfolgung erfordern weiterhin eine Einschreibung.",
       "forum": "Forum aktivieren",
-      "forumDescription": "Allen in der Organisation erlauben, Themen zu erstellen und zu antworten. Eingeschriebene Benutzer sehen dort auch die Diskussionen ihrer Kurse",
-      "courseVersioning": "Kursversionen",
-      "courseVersioningDescription": "Wird ein Kurs bearbeitet, den Lernende bereits begonnen haben, entsteht eine neue Version. Lernende beenden ihre begonnene Version und können zur neuesten wechseln."
+      "forumDescription": "Allen in der Organisation erlauben, Themen zu erstellen und zu antworten. Eingeschriebene Benutzer sehen dort auch die Diskussionen ihrer Kurse"
     },
     "toast": {
       "newUserNotificationsPreferenceChangeSuccess": "Die Benachrichtigungseinstellungen für neue Benutzer wurden erfolgreich aktualisiert",
@@ -5224,8 +5222,7 @@
       "overdueCourseNotificationsPreferenceChangeSuccess": "Die Benachrichtigungseinstellungen für überfällige Kurse wurden erfolgreich aktualisiert",
       "overdueCourseNotificationsPreferenceChangeError": "Die Benachrichtigungseinstellungen für überfällige Kurse konnten nicht aktualisiert werden",
       "publicCoursePreviewPreferenceChangeSuccess": "Einstellung zur Kursvorschau aktualisiert",
-      "forumPreferenceChangeSuccess": "Die Einstellung für das Forum wurde erfolgreich aktualisiert",
-      "courseVersioningPreferenceChangeSuccess": "Einstellung zur Kursversionierung aktualisiert"
+      "forumPreferenceChangeSuccess": "Die Einstellung für das Forum wurde erfolgreich aktualisiert"
     }
   },
   "registrationFormBuilder": {
@@ -10802,7 +10799,7 @@
   },
   "courseVersion": {
     "toast": {
-      "draftStarted": "Entwurf der nächsten Version erstellt. Wiederholen Sie Ihre letzte Änderung.",
+      "draftStarted": "Entwurf der nächsten Version erstellt. Ihre Änderungen werden darin gespeichert.",
       "draftDiscarded": "Entwurf verworfen",
       "versionPublished": "Neue Kursversion veröffentlicht",
       "wordingPublished": "Textkorrekturen veröffentlicht",
@@ -10810,8 +10807,6 @@
       "switchedToNewest": "Du nutzt jetzt die neueste Version dieses Kurses"
     },
     "bar": {
-      "currentVersion": "Version {{version}}",
-      "draftBadge": "Entwurf in Arbeit",
       "forceSwitch": "Lernende auf neueste Version umstellen",
       "discardDraft": "Entwurf verwerfen",
       "publish": "Veröffentlichen",
@@ -10830,6 +10825,7 @@
     "publishDialog": {
       "title": "Änderungen veröffentlichen",
       "loadingChanges": "Entwurf wird mit der veröffentlichten Version verglichen…",
+      "changesFailed": "Die Änderungen konnten nicht verglichen werden. Versuche es erneut und wende dich an den Support, falls es weiterhin fehlschlägt.",
       "structuralSummary": "Die Kursstruktur hat sich geändert, daher wird der Entwurf zu Version {{version}}. Lernende im Kurs bleiben auf ihrer Version und können wechseln.",
       "noChangesSummary": "Der Entwurf entspricht der veröffentlichten Version. Es gibt nichts zu veröffentlichen.",
       "chaptersChanged": "Kapitel wurden hinzugefügt, entfernt oder neu angeordnet.",
@@ -10895,7 +10891,6 @@
       "scormCourseNotVersioned": "SCORM-Kurse haben keine Versionen.",
       "structuralChanges": "Der Entwurf ändert die Kursstruktur. Veröffentliche ihn als neue Version.",
       "versionFrozen": "Diese Version kann nicht mehr bearbeitet werden, da es eine neuere gibt.",
-      "versioningDisabled": "Die Kursversionierung ist ausgeschaltet.",
       "draftStartedSelectAgain": "Ein Entwurf der nächsten Version wurde erstellt. Wählen Sie die Lektion erneut aus und senden Sie Ihre Anfrage."
     },
     "versionHistory": {

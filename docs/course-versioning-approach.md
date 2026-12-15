@@ -77,7 +77,7 @@ Rejected alternatives:
 
 ## Delivery stages
 
-Each stage is mergeable on its own and leaves the product working. Stages 1–2 change no behaviour. From stage 3 on, versioning is switched on per tenant through a platform setting, so it can be merged before it is complete; it is turned on for customers after stage 5.
+Each stage is mergeable on its own and leaves the product working. Stages 1–2 change no behaviour. Versioning is always on for every tenant; there is no setting to turn it off.
 
 ### Stage 1 — Data foundation (no behaviour change)
 
@@ -116,7 +116,7 @@ Left for stage 3:
 
 ### Stage 3 — Draft and structural publish
 
-- Draft created on first edit of a published course by copying the current version (files referenced, not copied); "preparing draft…" state while the copy runs.
+- Draft created in the background on the first edit of a published course by copying the current version (files referenced, not copied); editing continues while the copy runs and the edit lands in the draft.
 - Editor, preview, AI course generation and the assistant work on the draft.
 - Discard draft.
 - Structural publish: draft becomes the new current version; learners who haven't started get it; in-progress learners stay on their version through their run.
@@ -130,11 +130,11 @@ Done when: an editor can change a course without learners seeing it, publish 2.0
 
 Decisions made while building it (backend only; the editor UI is separate work):
 
-- Versioning is switched on per tenant with the `courseVersioningEnabled` platform setting (`PATCH /api/settings/admin/course-versioning`). While it is off, content is edited in place as before.
+- Versioning is always on; there is no per-tenant setting.
 - A draft is needed only once a learner has started the current version (has a run on it). Until then the current version is edited in place, so new courses are authored as today.
-- Drafts are started explicitly with `POST /api/course/:courseId/versions/draft`; there is no implicit draft on first edit and no ID redirection. A content edit sent to a version that needs a draft is rejected with `courseVersion.errors.draftRequired`, an edit sent to the published version while a draft exists with `courseVersion.errors.editDraftInstead`, and older versions are never edited (`courseVersion.errors.versionFrozen`).
+- Drafts are started with `POST /api/course/:courseId/versions/draft`, either from the editor on the first change or by authoring paths that start one when it is required; there is no ID redirection. A content edit sent to a version that needs a draft is rejected with `courseVersion.errors.draftRequired`, an edit sent to the published version while a draft exists with `courseVersion.errors.editDraftInstead`, and older versions are never edited (`courseVersion.errors.versionFrozen`).
 - `GET /api/course/:courseId/versions` returns the current version, the draft, whether learners started and whether a draft is required. `POST .../versions/draft/publish` publishes the draft as the next major version; `DELETE .../versions/draft` discards it.
-- The draft is copied in one transaction through the course copy pipeline in a `version-draft` mode: chapters and lessons keep their `lineage_id`; files and SCORM storage are referenced, not copied; the draft gets its own resource rows over the same files, so editing or archiving a draft resource never affects the published version; live training lessons are copied and keep pointing at the same live training; AI Mentor knowledge documents are copied.
+- The draft is copied in one transaction through the course copy pipeline in a `version-draft` mode: chapters and lessons keep their `lineage_id`; files and SCORM storage are referenced, not copied; the draft gets its own resource rows over the same files, so editing or archiving a draft resource never affects the published version; live training lessons are copied and keep pointing at the same live training; AI Mentor knowledge documents are copied. Copied rows get their IDs up front and are inserted in batches, so starting a draft takes a fraction of a second even for large courses. Starting a draft returns every copied row's published ID paired with its draft ID (`copiedIds`; empty when the draft already existed).
 - SCORM-type courses (one course-level package) cannot have drafts yet; a new SCORM version means uploading a new package. Courses received through sharing cannot have drafts.
 - Course details (title, description, media, settings, availability) are not versioned and keep applying immediately.
 - On publish the course's stored chapter count and duration are refreshed from the new version, its lessons are reindexed for search and a `CourseVersionPublishedEvent` is published. Shared courses sync on that event; edits to draft rows no longer queue syncs. While a draft exists, duration refreshes update the draft's chapters and lessons but keep the published version's course total.
@@ -164,7 +164,7 @@ Decisions made while building it:
 - In-progress learner banner "newer version available" with the switch action.
 - Completed learner reopening the course sees their completed version read-only, with the banner and an option to start the new version.
 
-Done when: a learner can move from 1.0 to 2.0 keeping identical lessons, and both runs with their answers remain queryable. Versioning can be turned on for customers.
+Done when: a learner can move from 1.0 to 2.0 keeping identical lessons, and both runs with their answers remain queryable.
 
 Decisions made while building it:
 
@@ -213,16 +213,15 @@ Decisions made while building it:
 
 - The source snapshot carries the source course's current version, and each version of a receiving course records the source version it mirrors (`course_versions.source_course_version_id`).
 - A sync whose source version is the one the receiving course already mirrors (wording publishes, course detail changes) updates the receiving course's current version in place, as before.
-- A sync bringing a new source version (a structural publish) becomes a new major version of the receiving course when versioning is on in the receiving tenant, its course is not a SCORM course and learners there have started its current version: the receiving course gets an empty draft, the sync's content mappings are cleared so it builds every chapter, lesson, question and resource anew in the draft, and the draft is published as the next major version. Learners in progress there stay on their version and can switch, as anywhere else. Otherwise the new source version is synced in place.
+- A sync bringing a new source version (a structural publish) becomes a new major version of the receiving course when the receiving course is not a SCORM course and learners there have started its current version: the receiving course gets an empty draft, the sync's content mappings are cleared so it builds every chapter, lesson, question and resource anew in the draft, and the draft is published as the next major version. Learners in progress there stay on their version and can switch, as anywhere else. Otherwise the new source version is synced in place.
 - Mirrored chapters and lessons take their source's `lineage_id`, so the receiving course's versions line up and a switch there keeps identical lessons.
 - The first sync after rollout records the mirrored source version in place; version-aware behaviour starts with the next structural publish of the source.
 - The receiving tenant's new version is published by the sync, not by a person, so it creates no activity log entry there.
 
 ### Web UI
 
-- Settings → Features → Courses has a "Course versions" switch for `courseVersioningEnabled`.
-- The course editor header shows a version bar while versioning is on, except for shared copies and SCORM courses: a version dropdown (the editable course, then every published version), the current version number, "Publish" and "Discard draft" while a draft exists, and "Move learners to newest version" from version 2.0 on.
-- While a draft is required (learners started the current version and there is no draft), the curriculum can be browsed freely. The first change (typing, a toggle or choice, a file, dragging to reorder) starts the draft (`POST …/versions/draft`) instead of being applied; a change the page cannot see in advance, such as a confirmed delete, is refused by the API with `draftRequired`, and that refusal starts the draft. "Preparing draft…" shows until the editor reloads on the draft with the same chapter and lesson open, and a toast asks to repeat the change. Adding or deleting languages and generating missing translations are hidden until then.
+- The course editor header shows a version bar, except for shared copies and SCORM courses: a version dropdown (the editable course, then every published version), the current version number, "Publish" and "Discard draft" while a draft exists, and "Move learners to newest version" from version 2.0 on.
+- While a draft is required (learners started the current version and there is no draft), the curriculum can be browsed freely. The first change (typing, a toggle or choice, a file) goes through and starts the draft (`POST …/versions/draft`) in the background, with a "Preparing draft…" loading toast that is replaced by a confirmation once the editor is on the draft. Saves made meanwhile wait for the draft and are sent to it with the published IDs in their path and body replaced by the draft IDs from `copiedIds`; reads are left alone, so earlier versions stay viewable. A reorder starts the draft only when it is saved, since a draft started mid-drag would reload the list and drop the dragged item; it, and a change the page cannot see in advance, such as a confirmed delete, is refused by the API with `draftRequired`; that refusal starts the draft and the change is sent again to it, once. The editor then moves onto the draft with the same chapter and lesson open, and open forms keep their unsaved edits, with the IDs in them pointed at the draft. Adding or deleting languages and generating missing translations are hidden until the draft exists.
 - Writes outside the editor follow the same content guard: attaching or detaching a library asset on a lesson, and adding or removing AI Mentor documents, are refused with the guard's errors on a version that can no longer change. Deleting a library asset is refused (`resourceLibrary.error.assetUsedByPublishedCourseVersion`) while any lesson of such a version uses it, because deletion rewrites those lessons and archives the file.
 - Luma (AI course authoring) starts the draft itself when a request is sent for a course whose current version learners have started, so its proposals are made and applied against the draft. A request that targeted specific lessons or chapters is refused once with `draftStartedSelectAgain`, because its targets point at the published version. Preparing block anchors never writes to a version learners have started.
 - The publish dialog compares the draft with the published version (`GET …/versions/draft/changes`): it lists changed lessons and how many lessons learners who switch must redo. A structural change can only be published as the next major version; a wording-only change can be published as a fix (next minor) or as the next major version; a draft without changes cannot be published.

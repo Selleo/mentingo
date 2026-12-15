@@ -21,7 +21,6 @@ import {
 import { SearchIndexService } from "src/global-search/search-index.service";
 import { LocalizationService } from "src/localization/localization.service";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
-import { SettingsService } from "src/settings/settings.service";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { compareCourseVersions, toWordingUpdate } from "./comparison/course-version-comparison";
@@ -38,6 +37,7 @@ import type {
   CourseDraftChanges,
   CourseVersionNumber,
   CourseVersionOverview,
+  StartedCourseDraft,
 } from "./schemas/course-version.schema";
 import type { DatabasePg, UUIDType } from "src/common";
 import type { CurrentUserType } from "src/common/types/current-user.type";
@@ -55,7 +55,6 @@ export class CourseVersionLifecycleService {
     private readonly localizationService: LocalizationService,
     private readonly courseDurationService: CourseDurationService,
     private readonly searchIndexService: SearchIndexService,
-    private readonly settingsService: SettingsService,
     private readonly tenantDbRunnerService: TenantDbRunnerService,
     private readonly outboxPublisher: OutboxPublisher,
   ) {}
@@ -67,7 +66,6 @@ export class CourseVersionLifecycleService {
     const course = await this.courseVersionRepository.findCourseVersioningSubject(courseId);
     this.assertCanManageCourseVersions(course, actor);
 
-    const { courseVersioningEnabled } = await this.settingsService.getGlobalSettings();
     const currentVersion = await this.findCurrentVersion(courseId);
     const draft = await this.courseVersionRepository.findDraftVersion(courseId);
     const learnersStarted = await this.courseVersionRepository.hasStartedLearnerRuns(
@@ -76,11 +74,10 @@ export class CourseVersionLifecycleService {
 
     return {
       courseId,
-      versioningEnabled: courseVersioningEnabled,
       currentVersion,
       draft: draft ? { id: draft.id, createdAt: draft.createdAt } : null,
       learnersStarted,
-      draftRequired: courseVersioningEnabled && learnersStarted && !draft,
+      draftRequired: learnersStarted && !draft,
     };
   }
 
@@ -88,15 +85,16 @@ export class CourseVersionLifecycleService {
    * Creates the course's draft by copying its current version. Editors then change the draft;
    * learners keep seeing published versions. Starting a draft that already exists returns it.
    */
-  async startDraft(courseId: UUIDType, actor: CurrentUserType): Promise<CourseVersionOverview> {
-    const { courseVersioningEnabled } = await this.settingsService.getGlobalSettings();
-    if (!courseVersioningEnabled) {
-      throw new BadRequestException("courseVersion.errors.versioningDisabled");
-    }
+  async startDraft(courseId: UUIDType, actor: CurrentUserType): Promise<StartedCourseDraft> {
+    const draftIdByPublishedId = await this.createDraftUnlessExists(courseId, actor);
 
-    await this.createDraftUnlessExists(courseId, actor);
-
-    return this.getVersionOverview(courseId, actor);
+    return {
+      ...(await this.getVersionOverview(courseId, actor)),
+      copiedIds: [...(draftIdByPublishedId ?? [])].map(([publishedId, draftId]) => ({
+        publishedId,
+        draftId,
+      })),
+    };
   }
 
   /**
@@ -105,9 +103,6 @@ export class CourseVersionLifecycleService {
    * drafts are left as they are. Returns whether this call created the draft.
    */
   async startDraftIfRequired(courseId: UUIDType, actor: CurrentUserType): Promise<boolean> {
-    const { courseVersioningEnabled } = await this.settingsService.getGlobalSettings();
-    if (!courseVersioningEnabled) return false;
-
     const course = await this.courseVersionRepository.findCourseVersioningSubject(courseId);
     if (!course || !this.canHaveDrafts(course)) return false;
     if (await this.courseVersionRepository.findDraftVersion(courseId)) return false;
@@ -116,20 +111,23 @@ export class CourseVersionLifecycleService {
     if (!(await this.courseVersionRepository.hasStartedLearnerRuns(currentVersion.id)))
       return false;
 
-    return this.createDraftUnlessExists(courseId, actor);
+    return Boolean(await this.createDraftUnlessExists(courseId, actor));
   }
 
-  /** Copies the current version into a new draft; returns false when a draft already existed. */
+  /**
+   * Copies the current version into a new draft and returns the draft ID of every copied row by
+   * its published ID; returns null when a draft already existed.
+   */
   private async createDraftUnlessExists(courseId: UUIDType, actor: CurrentUserType) {
     return this.tenantDbRunnerService.transactionWithHandle(async (transaction) => {
       const course = await this.courseVersionRepository.lockCourse(courseId);
       this.assertCanManageCourseVersions(course, actor);
       this.assertCourseCanHaveDrafts(course);
 
-      if (await this.courseVersionRepository.findDraftVersion(courseId)) return false;
+      if (await this.courseVersionRepository.findDraftVersion(courseId)) return null;
 
       const draftVersion = await this.courseVersionRepository.insertDraftVersion(courseId);
-      await this.courseTransferService.copyPublishedVersionIntoDraft({
+      const { copiedIds } = await this.courseTransferService.copyPublishedVersionIntoDraft({
         tenantId: actor.tenantId,
         courseId,
         policy: {
@@ -142,7 +140,7 @@ export class CourseVersionLifecycleService {
         new CourseDraftStartedEvent({ courseId, courseVersionId: draftVersion.id, actor }),
         transaction,
       );
-      return true;
+      return copiedIds;
     });
   }
 

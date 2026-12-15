@@ -17,15 +17,26 @@ export const courseVersionNumberSchema = Type.Object({
 
 export const courseVersionOverviewSchema = Type.Object({
   courseId: UUIDSchema,
-  versioningEnabled: Type.Boolean(),
   currentVersion: courseVersionNumberSchema,
   draft: Type.Union([Type.Object({ id: UUIDSchema, createdAt: Type.String() }), Type.Null()]),
   learnersStarted: Type.Boolean(),
   draftRequired: Type.Boolean(),
 });
 
+export const startedCourseDraftSchema = Type.Composite([
+  courseVersionOverviewSchema,
+  Type.Object({
+    /**
+     * Each copied row's ID in the published version paired with its ID in the draft, so editors
+     * can carry unsaved changes over. Empty when the draft already existed.
+     */
+    copiedIds: Type.Array(Type.Object({ publishedId: UUIDSchema, draftId: UUIDSchema })),
+  }),
+]);
+
 export type CourseVersionNumber = Static<typeof courseVersionNumberSchema>;
 export type CourseVersionOverview = Static<typeof courseVersionOverviewSchema>;
+export type StartedCourseDraft = Static<typeof startedCourseDraftSchema>;
 
 export const lessonVersionChangeSchema = Type.Object({
   lineageId: UUIDSchema,

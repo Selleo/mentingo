@@ -5208,9 +5208,7 @@
       "publicCoursePreview": "View lessons before enrolling in a course",
       "publicCoursePreviewDescription": "Lets signed-in users open lessons of free courses before they enroll. Quizzes and progress tracking still require enrolling.",
       "forum": "Enable forum",
-      "forumDescription": "Let everyone in the organization start topics and reply. Enrolled users also see their course discussions there",
-      "courseVersioning": "Course versions",
-      "courseVersioningDescription": "Editing a course learners have started creates a new version. Learners finish the version they started and can switch to the newest one."
+      "forumDescription": "Let everyone in the organization start topics and reply. Enrolled users also see their course discussions there"
     },
     "toast": {
       "newUserNotificationsPreferenceChangeSuccess": "New user notification preferences have been successfully updated",
@@ -5225,8 +5223,7 @@
       "overdueCourseNotificationsPreferenceChangeSuccess": "Overdue course notification preferences have been successfully updated",
       "overdueCourseNotificationsPreferenceChangeError": "Failed to update overdue course notification preferences",
       "publicCoursePreviewPreferenceChangeSuccess": "Course preview preference updated",
-      "forumPreferenceChangeSuccess": "Forum preference has been updated successfully",
-      "courseVersioningPreferenceChangeSuccess": "Course versioning preference updated"
+      "forumPreferenceChangeSuccess": "Forum preference has been updated successfully"
     }
   },
   "registrationFormBuilder": {
@@ -10844,7 +10841,7 @@
   },
   "courseVersion": {
     "toast": {
-      "draftStarted": "Draft of the next version created. Repeat your last change.",
+      "draftStarted": "Draft of the next version created. Your changes are saved to it.",
       "draftDiscarded": "Draft discarded",
       "versionPublished": "New course version published",
       "wordingPublished": "Wording fixes published",
@@ -10852,8 +10849,6 @@
       "switchedToNewest": "You are now on the newest version of this course"
     },
     "bar": {
-      "currentVersion": "Version {{version}}",
-      "draftBadge": "Draft in progress",
       "forceSwitch": "Move learners to newest version",
       "discardDraft": "Discard draft",
       "publish": "Publish",
@@ -10872,6 +10867,7 @@
     "publishDialog": {
       "title": "Publish changes",
       "loadingChanges": "Comparing the draft with the published version…",
+      "changesFailed": "The changes could not be compared. Try again, and if it keeps failing, contact support.",
       "structuralSummary": "The course structure changed, so the draft becomes version {{version}}. Learners in progress stay on their version and can switch.",
       "noChangesSummary": "The draft is the same as the published version. There is nothing to publish.",
       "chaptersChanged": "Chapters were added, removed or reordered.",
@@ -10937,7 +10933,6 @@
       "scormCourseNotVersioned": "SCORM courses do not have versions.",
       "structuralChanges": "The draft changes the course structure. Publish it as a new version.",
       "versionFrozen": "This version is no longer editable because a newer version exists.",
-      "versioningDisabled": "Course versioning is turned off.",
       "draftStartedSelectAgain": "A draft of the next version was created. Select the lesson again and send your request."
     },
     "versionHistory": {

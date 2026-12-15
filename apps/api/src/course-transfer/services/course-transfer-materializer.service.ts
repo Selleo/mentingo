@@ -11,6 +11,7 @@ import { v5 as uuidv5 } from "uuid";
 
 import {
   COURSE_TRANSFER_ENTITY_MAP_SCOPES,
+  COURSE_TRANSFER_MODES,
   COURSE_TRANSFER_RESOURCE_GROUPS,
   TARGET_VERSION_SYNC_MODES,
 } from "src/course-transfer/course-transfer.constants";
@@ -21,6 +22,7 @@ import {
 } from "src/course-transfer/utils/course-transfer-graph.utils";
 import {
   applyCopiedCourseSettingsReferences,
+  getCopiedDetailIds,
   omitCopiedRowFields,
 } from "src/course-transfer/utils/course-transfer-materializer.utils";
 import { CourseVersionRepository } from "src/course-versions/course-version.repository";
@@ -41,6 +43,7 @@ import type { DatabasePg, UUIDType } from "src/common";
 import type {
   CourseTransferArchiveSyncPolicy,
   CourseTransferContentCopy,
+  CourseTransferCopyContentResult,
   CourseTransferCopyCourseResult,
   CourseTransferDuplicatePolicy,
   CourseTransferRelationship,
@@ -142,7 +145,6 @@ export class CourseTransferMaterializerService {
 
     const learnersKeepTheirVersion =
       targetCourse.courseType !== COURSE_TYPE.SCORM &&
-      (await this.courseVersionService.isVersioningEnabled()) &&
       (await this.courseVersionRepository.hasStartedLearnerRuns(currentVersion.id));
     if (!learnersKeepTheirVersion) return inPlace;
 
@@ -307,7 +309,7 @@ export class CourseTransferMaterializerService {
   async copyPublishedVersionIntoDraft(
     prepared: CourseTransferPreparedCourse,
     policy: CourseTransferVersionDraftPolicy,
-  ): Promise<CourseTransferCopyCourseResult> {
+  ): Promise<CourseTransferCopyContentResult> {
     return this.copySourceContent(prepared, { mode: policy.mode, actorId: policy.actorId });
   }
 
@@ -315,7 +317,7 @@ export class CourseTransferMaterializerService {
   private async copySourceContent(
     prepared: CourseTransferPreparedCourse,
     { mode, actorId, uploadedResourceIdsByFileKey }: CourseTransferContentCopy,
-  ): Promise<CourseTransferCopyCourseResult> {
+  ): Promise<CourseTransferCopyContentResult> {
     const { snapshot: sourceSnapshot, resourceCollection, scormPackages } = prepared;
     const targetCourseId = prepared.destination.courseId;
     const tenantId = prepared.destination.tenantId;
@@ -371,7 +373,7 @@ export class CourseTransferMaterializerService {
       targetCourseId,
     });
 
-    await this.courseTransferResourceMaterializerService.duplicateResources({
+    const resourceMap = await this.courseTransferResourceMaterializerService.duplicateResources({
       lessonMap,
       questionMap,
       targetCourseId,
@@ -393,9 +395,19 @@ export class CourseTransferMaterializerService {
       questionMap,
       optionMap,
       blankMap,
+      repairsUnknownMarkers: mode !== COURSE_TRANSFER_MODES.VERSION_DRAFT,
     });
 
-    return { chapterMap, lessonMap };
+    const copiedIds = new Map([
+      ...chapterMap,
+      ...lessonMap,
+      ...questionMap,
+      ...optionMap,
+      ...resourceMap,
+      ...getCopiedDetailIds(sourceSnapshot, targetCourseId),
+    ]);
+
+    return { chapterMap, lessonMap, copiedIds };
   }
 
   async resolveSyncTargetCourseId(
@@ -511,6 +523,7 @@ export class CourseTransferMaterializerService {
       questionMap,
       optionMap,
       blankMap,
+      repairsUnknownMarkers: true,
     });
 
     const removedContent =

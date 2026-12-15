@@ -11,7 +11,6 @@ import { useChangeArticlesSetting } from "~/api/mutations/admin/useChangeArticle
 import { useChangeNewsSetting } from "~/api/mutations/admin/useChangeNewsSetting";
 import { useChangeQASetting } from "~/api/mutations/admin/useChangeQASetting";
 import { useToggleCourseDiscussions } from "~/api/mutations/admin/useToggleCourseDiscussions";
-import { useToggleCourseVersioning } from "~/api/mutations/admin/useToggleCourseVersioning";
 import { useToggleForum } from "~/api/mutations/admin/useToggleForum";
 import { useToggleGamificationEnabled } from "~/api/mutations/admin/useToggleGamificationEnabled";
 import { useToggleLearningPathsEnabled } from "~/api/mutations/admin/useToggleLearningPathsEnabled";
@@ -60,8 +59,6 @@ export function usePlatformFeatures(globalSettings: GlobalSettings, canManageEnv
     useUnregisteredUserCoursesAccessibility();
   const { mutate: togglePublicCoursePreview, isPending: isPublicCoursePreviewPending } =
     useTogglePublicCoursePreview();
-  const { mutate: toggleCourseVersioning, isPending: isCourseVersioningPending } =
-    useToggleCourseVersioning();
 
   const trainerRoleUserCount = globalSettings.trainerRoleUserCount ?? 0;
 
@@ -150,12 +147,6 @@ export function usePlatformFeatures(globalSettings: GlobalSettings, canManageEnv
         isPublic: false,
         isPending: isPublicCoursePreviewPending,
         toggle: () => togglePublicCoursePreview(),
-      }))
-      .with(PLATFORM_FEATURE_IDS.COURSE_VERSIONING, () => ({
-        isEnabled: globalSettings.courseVersioningEnabled,
-        isPublic: false,
-        isPending: isCourseVersioningPending,
-        toggle: () => toggleCourseVersioning(),
       }))
       .exhaustive();
 

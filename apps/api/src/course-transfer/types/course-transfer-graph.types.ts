@@ -180,6 +180,9 @@ export type ChapterSelect = InferSelectModel<typeof chapters>;
 
 export type ChapterInsert = InferInsertModel<typeof chapters>;
 
+/** Copied rows get their IDs up front so they can be inserted in batches. */
+export type WithId<TValues> = TValues & { id: UUIDType };
+
 export type ChapterJsonbInsert = Omit<ChapterInsert, "title"> & {
   title: SQL<unknown>;
 };
@@ -268,6 +271,8 @@ export type QuestionAnswerOptionInsert = Omit<
   QuestionAnswerOptionSelect,
   "id" | "createdAt" | "updatedAt" | "tenantId"
 >;
+
+export type ChoiceOptionInsert = InferInsertModel<typeof assessmentQuestionChoiceOptions>;
 
 export type AssessmentQuestionBlankSelect = InferSelectModel<typeof assessmentQuestionBlanks>;
 
@@ -753,6 +758,12 @@ export type SyncFillInTheBlanksQuestionReferencesParams = {
   questionMap: Map<UUIDType, UUIDType>;
   optionMap: Map<UUIDType, UUIDType>;
   blankMap: Map<UUIDType, UUIDType>;
+  /**
+   * Points markers that name none of the question's blanks at its blanks in order, repairing text
+   * left by the legacy quiz model. A version draft keeps them as they are, so it stays an exact
+   * copy of the version it was made from.
+   */
+  repairsUnknownMarkers: boolean;
 };
 
 export type AddExternalResourceReferenceParams = {

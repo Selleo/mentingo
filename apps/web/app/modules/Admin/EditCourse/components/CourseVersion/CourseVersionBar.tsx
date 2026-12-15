@@ -15,7 +15,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "~/components/ui/alert-dialog";
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
   Dialog,
@@ -38,10 +37,7 @@ type CourseVersionBarProps = {
   courseId: string;
 };
 
-/**
- * Shows the course's current version and lets editors publish or discard its draft. A draft stays
- * manageable after versioning is turned off, so it is never left without a way out.
- */
+/** Lets editors pick a version of the course and publish or discard its draft. */
 export const CourseVersionBar = ({ courseId }: CourseVersionBarProps) => {
   const { t } = useTranslation();
   const [isPublishDialogOpen, setIsPublishDialogOpen] = useState(false);
@@ -51,7 +47,7 @@ export const CourseVersionBar = ({ courseId }: CourseVersionBarProps) => {
   const { mutateAsync: forceSwitch, isPending: isForceSwitchPending } =
     useForceCourseVersionSwitch();
 
-  if (!overview || (!overview.versioningEnabled && !overview.draft)) return null;
+  if (!overview) return null;
 
   const currentVersion = formatCourseVersion(overview.currentVersion);
   const canForceSwitch = !overview.draft && overview.currentVersion.major > 1;
@@ -64,18 +60,6 @@ export const CourseVersionBar = ({ courseId }: CourseVersionBarProps) => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <CourseVersionSelect courseId={courseId} hasDraft={Boolean(overview.draft)} />
-          <Badge
-            data-testid={COURSE_VERSION_HANDLES.CURRENT_VERSION}
-            variant="secondaryWithOutline"
-            fontWeight="bold"
-          >
-            {t("courseVersion.bar.currentVersion", { version: currentVersion })}
-          </Badge>
-          {overview.draft && (
-            <Badge variant="outline" fontWeight="bold">
-              {t("courseVersion.bar.draftBadge")}
-            </Badge>
-          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { fetchAuthoringReviewCourse } from "~/api/queries/fetchAuthoringReviewCourse";
+import { draftIdOf } from "~/api/utils/courseDraftHandoff";
 import { Icon } from "~/components/Icon";
 import { Button } from "~/components/ui/button";
 import {
@@ -80,7 +81,8 @@ const CourseLessons = ({
   const [contentTypeToDisplay, setContentTypeToDisplay] = useState<string>(ContentTypes.EMPTY);
   const [selectedChapter, setSelectedChapter] = useState<Chapter | null>(null);
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
-  const { setIsLeavingContent, isCurrentFormDirty, openLeaveModal } = useLeaveModal();
+  const { setIsLeavingContent, isCurrentFormDirty, openLeaveModal, setIsCurrectFormDirty } =
+    useLeaveModal();
   const { id: courseId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const isAuthoringDrawerOpen = searchParams.get("aiGeneration") === "true";
@@ -208,6 +210,7 @@ const CourseLessons = ({
       hasSwitchedVersion && !shownVersion.draftVersionId && Boolean(draftVersionId);
 
     if (hasSwitchedVersion && !hasEnteredNewDraft) {
+      setIsCurrectFormDirty(false);
       setSelectedChapter(null);
       setSelectedLesson(null);
       setContentTypeToDisplay(ContentTypes.EMPTY);
@@ -218,7 +221,8 @@ const CourseLessons = ({
       const updatedChapter =
         chapters.find((chapter) => chapter.id === selectedChapter.id) ??
         (hasEnteredNewDraft
-          ? findCounterpartAtSamePosition(previousChapters, chapters, selectedChapter.id)
+          ? (chapters.find((chapter) => chapter.id === draftIdOf(selectedChapter.id)) ??
+            findCounterpartAtSamePosition(previousChapters, chapters, selectedChapter.id))
           : undefined);
 
       if (updatedChapter) {
@@ -230,11 +234,14 @@ const CourseLessons = ({
           const updatedLesson =
             updatedChapter.lessons.find((lesson) => lesson.id === selectedLesson.id) ??
             (hasEnteredNewDraft
-              ? findCounterpartAtSamePosition(
+              ? (updatedChapter.lessons.find(
+                  (lesson) => lesson.id === draftIdOf(selectedLesson.id),
+                ) ??
+                findCounterpartAtSamePosition(
                   previousLessons,
                   updatedChapter.lessons,
                   selectedLesson.id,
-                )
+                ))
               : undefined);
 
           if (updatedLesson) {
@@ -243,7 +250,7 @@ const CourseLessons = ({
         }
       }
     }
-  }, [chapters, draftVersionId, selectedChapter, selectedLesson]);
+  }, [chapters, draftVersionId, selectedChapter, selectedLesson, setIsCurrectFormDirty]);
 
   useEffect(() => {
     reviewRequestRef.current += 1;

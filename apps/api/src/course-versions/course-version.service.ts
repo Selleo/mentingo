@@ -2,7 +2,6 @@ import { ConflictException, Injectable, NotFoundException } from "@nestjs/common
 import { COURSE_VERSION_STATUSES, type SupportedLanguages } from "@repo/shared";
 import { match, P } from "ts-pattern";
 
-import { SettingsService } from "src/settings/settings.service";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import {
@@ -23,7 +22,6 @@ import type { DatabasePg, UUIDType } from "src/common";
 export class CourseVersionService {
   constructor(
     private readonly courseVersionRepository: CourseVersionRepository,
-    private readonly settingsService: SettingsService,
     private readonly tenantDbRunnerService: TenantDbRunnerService,
   ) {}
 
@@ -104,12 +102,6 @@ export class CourseVersionService {
     );
 
     if (!version) throw new NotFoundException("courseVersion.errors.notFound");
-  }
-
-  async isVersioningEnabled() {
-    const { courseVersioningEnabled } = await this.settingsService.getGlobalSettings();
-
-    return courseVersioningEnabled;
   }
 
   async hasDraft(courseId: UUIDType, dbInstance?: DatabasePg) {
@@ -221,9 +213,6 @@ export class CourseVersionService {
 
     const currentVersionId = await this.getCurrentPublishedVersionId(version.courseId);
     if (version.id !== currentVersionId) return COURSE_CONTENT_WRITE_BLOCKERS.VERSION_FROZEN;
-
-    const { courseVersioningEnabled } = await this.settingsService.getGlobalSettings();
-    if (!courseVersioningEnabled) return null;
 
     if (await this.courseVersionRepository.hasStartedLearnerRuns(version.id)) {
       return COURSE_CONTENT_WRITE_BLOCKERS.DRAFT_REQUIRED;

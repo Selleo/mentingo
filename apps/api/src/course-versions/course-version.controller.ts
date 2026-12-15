@@ -19,12 +19,14 @@ import {
   forceCourseVersionSwitchSchema,
   forcedCourseVersionSwitchSchema,
   learnerCourseVersionStatusSchema,
+  startedCourseDraftSchema,
   type CourseDraftChanges,
   type CourseVersionHistory,
   type CourseVersionOverview,
   type ForceCourseVersionSwitchBody,
   type ForcedCourseVersionSwitch,
   type LearnerCourseVersionStatus,
+  type StartedCourseDraft,
 } from "./schemas/course-version.schema";
 
 @Controller("course")
@@ -123,12 +125,12 @@ export class CourseVersionController {
   @RequirePermission(PERMISSIONS.COURSE_UPDATE, PERMISSIONS.COURSE_UPDATE_OWN)
   @Validate({
     request: [{ type: "param", name: "courseId", schema: UUIDSchema }],
-    response: baseResponse(courseVersionOverviewSchema),
+    response: baseResponse(startedCourseDraftSchema),
   })
   async startCourseDraft(
     @Param("courseId") courseId: UUIDType,
     @CurrentUser() currentUser: CurrentUserType,
-  ): Promise<BaseResponse<CourseVersionOverview>> {
+  ): Promise<BaseResponse<StartedCourseDraft>> {
     return new BaseResponse(
       await this.courseVersionLifecycleService.startDraft(courseId, currentUser),
     );

@@ -40,9 +40,6 @@ const createService = ({
       return learnersStarted;
     }),
   };
-  const settingsService = {
-    getGlobalSettings: jest.fn().mockResolvedValue({ courseVersioningEnabled: true }),
-  };
   const tenantDbRunnerService = {
     transaction: jest.fn(async (callback: () => Promise<unknown>) => {
       steps.push("transaction");
@@ -51,7 +48,6 @@ const createService = ({
   };
   const service = new CourseVersionService(
     courseVersionRepository as never,
-    settingsService as never,
     tenantDbRunnerService as never,
   );
 

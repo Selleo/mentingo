@@ -6,7 +6,6 @@ import { CourseDurationModule } from "src/courses/duration/course-duration.modul
 import { SearchIndexModule } from "src/global-search/search-index.module";
 import { LocalizationModule } from "src/localization/localization.module";
 import { NotificationsModule } from "src/notifications/notifications.module";
-import { SettingsModule } from "src/settings/settings.module";
 import { StudentLessonProgressModule } from "src/studentLessonProgress/studentLessonProgress.module";
 
 import { CourseVersionForcedSwitchService } from "./course-version-forced-switch.service";
@@ -27,7 +26,6 @@ import { CourseVersionSwitchWorker } from "./workers/course-version-switch.worke
     LocalizationModule,
     NotificationsModule,
     SearchIndexModule,
-    SettingsModule,
     StudentLessonProgressModule,
   ],
   controllers: [CourseVersionController],

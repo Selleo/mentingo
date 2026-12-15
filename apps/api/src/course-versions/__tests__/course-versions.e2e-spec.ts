@@ -10,6 +10,10 @@ import {
 } from "@repo/shared";
 import { match } from "ts-pattern";
 
+import {
+  COURSE_VERSION_CHANGE_KINDS,
+  LESSON_VERSION_CHANGE_STATUSES,
+} from "src/course-versions/comparison/course-version-comparison.constants";
 import { FileService } from "src/file/file.service";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
 
@@ -36,6 +40,8 @@ import {
   DRAFT_EDITS,
   LEARNER_SWITCH_REFUSAL_CASES,
   LEARNER_SWITCH_STATES,
+  LEGACY_QUIZ_BLANK_COUNT,
+  QUIZ_AND_CONTENT_LESSONS,
   REWORDED_LESSON_TITLE,
   THREE_CONTENT_LESSONS,
   VERSION_MANAGEMENT_ACCESS_CASES,
@@ -46,6 +52,11 @@ import {
 import type { INestApplication } from "@nestjs/common";
 import type { DatabasePg, UUIDType } from "src/common";
 import type { SignedInUser } from "test/helpers/course-enrollment";
+
+const BLANK_MARKER_REGEX = /<blank-answer-([0-9a-f-]{36})>/g;
+const blankMarkerIdsOf = (prompt: string) =>
+  [...prompt.matchAll(BLANK_MARKER_REGEX)].map(([, blankId]) => blankId);
+const withoutBlankMarkerIds = (prompt: string) => prompt.replace(BLANK_MARKER_REGEX, "<blank>");
 
 const fileServiceMock = createFileServiceMock();
 const cacheManagerMock = createCacheManagerMock();
@@ -89,7 +100,6 @@ describe("Course versions (e2e)", () => {
     resetFileServiceMock(fileServiceMock);
     resetCacheManagerMock(cacheManagerMock);
     await helpers.arrangeGlobalSettings();
-    await helpers.arrangeVersioningEnabled();
   });
 
   afterEach(async () => {
@@ -124,22 +134,12 @@ describe("Course versions (e2e)", () => {
       .exhaustive();
 
   describe("drafts", () => {
-    it("refuses to start a draft while versioning is off", async () => {
-      await helpers.updateGlobalSetting("courseVersioningEnabled", false);
-      const { author, course } = await helpers.arrangeAuthoredCourse(THREE_CONTENT_LESSONS);
-
-      const response = await helpers.startDraft(author, course.id, 400);
-
-      expect(response.body.message).toBe("courseVersion.errors.versioningDisabled");
-    });
-
     it("reports that a draft is required once a learner has started the course", async () => {
       const { author, course } = await arrangeCourseWithStartedLearner();
 
       const response = await helpers.fetchVersionOverview(author, course.id);
 
       expect(response.body.data).toMatchObject({
-        versioningEnabled: true,
         currentVersion: { major: 1, minor: 0 },
         draft: null,
         learnersStarted: true,
@@ -168,7 +168,43 @@ describe("Course versions (e2e)", () => {
       const secondResponse = await helpers.startDraft(author, course.id);
 
       expect(secondResponse.body.data.draft.id).toBe(firstResponse.body.data.draft.id);
+      expect(secondResponse.body.data.copiedIds).toEqual([]);
       expect(await helpers.findCourseVersions(course.id)).toHaveLength(2);
+    });
+
+    it("returns the draft ID of every copied chapter, lesson, question and blank", async () => {
+      const { author, course, lessons } =
+        await helpers.arrangeAuthoredCourse(QUIZ_AND_CONTENT_LESSONS);
+      const [quizLesson, contentLesson] = lessons;
+      await helpers.arrangeLegacyBlanksQuiz(quizLesson.id, LEGACY_QUIZ_BLANK_COUNT);
+      await helpers.arrangeLearnerWithCompletedLessons(course.id, [contentLesson.id]);
+      const [publishedVersion] = await helpers.findCourseVersions(course.id);
+      const publishedChapters = await helpers.findVersionChapters(publishedVersion.id);
+      const publishedLessons = await helpers.findVersionLessons(publishedVersion.id);
+      const publishedQuiz = await helpers.findBlanksQuizOfLesson(quizLesson.id);
+
+      const response = await helpers.startDraft(author, course.id);
+
+      const copiedIds: { publishedId: string; draftId: string }[] = response.body.data.copiedIds;
+      const draftIdByPublishedId = new Map(
+        copiedIds.map(({ publishedId, draftId }) => [publishedId, draftId]),
+      );
+      const draftVersionId: UUIDType = response.body.data.draft.id;
+      const draftChapters = await helpers.findVersionChapters(draftVersionId);
+      const draftLessons = await helpers.findVersionLessons(draftVersionId);
+      const [draftQuizLesson] = draftLessons;
+      const draftQuiz = await helpers.findBlanksQuizOfLesson(draftQuizLesson.id);
+      const draftIdsOf = (publishedIds: string[]) =>
+        publishedIds.map((publishedId) => draftIdByPublishedId.get(publishedId));
+
+      expect(draftIdsOf(publishedChapters.map(({ id }) => id))).toEqual(
+        draftChapters.map(({ id }) => id),
+      );
+      expect(draftIdsOf(publishedLessons.map(({ id }) => id))).toEqual(
+        draftLessons.map(({ id }) => id),
+      );
+      expect(draftIdsOf([publishedQuiz.questionId])).toEqual([draftQuiz.questionId]);
+      expect(draftIdsOf(publishedQuiz.blankIds).sort()).toEqual([...draftQuiz.blankIds].sort());
     });
 
     it.each(CONTENT_WRITE_GUARD_CASES)(
@@ -311,6 +347,40 @@ describe("Course versions (e2e)", () => {
         );
       },
     );
+
+    it("keeps a quiz migrated from the legacy quiz model identical in the draft", async () => {
+      const { author, course, lessons } =
+        await helpers.arrangeAuthoredCourse(QUIZ_AND_CONTENT_LESSONS);
+      const [quizLesson, contentLesson] = lessons;
+      await helpers.arrangeLegacyBlanksQuiz(quizLesson.id, LEGACY_QUIZ_BLANK_COUNT);
+      await helpers.arrangeLearnerWithCompletedLessons(course.id, [contentLesson.id]);
+      const draft = await helpers.startDraftAndFindIt(author, course.id);
+      const [draftQuizLesson, draftContentLesson] = draft.lessons;
+      await helpers.arrangeDraftLessonReworded(draftContentLesson.id, REWORDED_LESSON_TITLE);
+
+      const response = await helpers.fetchDraftChanges(author, course.id);
+      const publishedQuiz = await helpers.findBlanksQuizOfLesson(quizLesson.id);
+      const draftQuiz = await helpers.findBlanksQuizOfLesson(draftQuizLesson.id);
+
+      expect(response.body.data.kind).toBe(COURSE_VERSION_CHANGE_KINDS.WORDING);
+      expect(response.body.data.lessons).toContainEqual(
+        expect.objectContaining({
+          lineageId: draftQuizLesson.lineageId,
+          status: LESSON_VERSION_CHANGE_STATUSES.IDENTICAL,
+        }),
+      );
+      const draftPrompt = requirePresent(
+        draftQuiz.prompt[SUPPORTED_LANGUAGES.EN],
+        "draft quiz prompt",
+      );
+      const publishedPrompt = requirePresent(
+        publishedQuiz.prompt[SUPPORTED_LANGUAGES.EN],
+        "published quiz prompt",
+      );
+      expect(draftQuiz.blankIds).toHaveLength(LEGACY_QUIZ_BLANK_COUNT);
+      expect(blankMarkerIdsOf(draftPrompt).sort()).toEqual([...draftQuiz.blankIds].sort());
+      expect(withoutBlankMarkerIds(draftPrompt)).toBe(withoutBlankMarkerIds(publishedPrompt));
+    });
   });
 
   describe("structural publish", () => {

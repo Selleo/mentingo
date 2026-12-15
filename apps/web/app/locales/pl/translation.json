@@ -5523,9 +5523,7 @@
       "publicCoursePreview": "Podgląd lekcji przed zapisem do kursu",
       "publicCoursePreviewDescription": "Pozwala zalogowanym użytkownikom otwierać lekcje darmowych kursów przed zapisaniem się. Quizy i śledzenie postępu nadal wymagają zapisu.",
       "forum": "Włącz forum",
-      "forumDescription": "Pozwól wszystkim w organizacji zakładać tematy i odpowiadać. Zapisani użytkownicy widzą tam też dyskusje ze swoich kursów",
-      "courseVersioning": "Wersje kursów",
-      "courseVersioningDescription": "Edycja kursu, który kursanci już rozpoczęli, tworzy nową wersję. Kursanci kończą rozpoczętą wersję i mogą przejść na najnowszą."
+      "forumDescription": "Pozwól wszystkim w organizacji zakładać tematy i odpowiadać. Zapisani użytkownicy widzą tam też dyskusje ze swoich kursów"
     },
     "toast": {
       "newUserNotificationsPreferenceChangeSuccess": "Preferencje powiadomień o nowych użytkownikach zostały pomyślnie zaktualizowane",
@@ -5540,8 +5538,7 @@
       "overdueCourseNotificationsPreferenceChangeSuccess": "Preferencje powiadomień o zaległych kursach zostały pomyślnie zaktualizowane",
       "overdueCourseNotificationsPreferenceChangeError": "Nie udało się zaktualizować preferencji powiadomień o zaległych kursach",
       "publicCoursePreviewPreferenceChangeSuccess": "Zaktualizowano ustawienie podglądu kursów",
-      "forumPreferenceChangeSuccess": "Preferencje forum zostały pomyślnie zaktualizowane",
-      "courseVersioningPreferenceChangeSuccess": "Zaktualizowano ustawienie wersjonowania kursów"
+      "forumPreferenceChangeSuccess": "Preferencje forum zostały pomyślnie zaktualizowane"
     },
     "globalActionWarning": "Ta akcja ma globalny wpływ na aplikację. Zmieni zachowanie dla wszystkich użytkowników."
   },
@@ -10967,7 +10964,7 @@
   },
   "courseVersion": {
     "toast": {
-      "draftStarted": "Utworzono szkic kolejnej wersji. Powtórz ostatnią zmianę.",
+      "draftStarted": "Utworzono szkic kolejnej wersji. Twoje zmiany są w nim zapisywane.",
       "draftDiscarded": "Odrzucono szkic",
       "versionPublished": "Opublikowano nową wersję kursu",
       "wordingPublished": "Opublikowano poprawki treści",
@@ -10975,8 +10972,6 @@
       "switchedToNewest": "Korzystasz teraz z najnowszej wersji kursu"
     },
     "bar": {
-      "currentVersion": "Wersja {{version}}",
-      "draftBadge": "Szkic w toku",
       "forceSwitch": "Przenieś kursantów na najnowszą wersję",
       "discardDraft": "Odrzuć szkic",
       "publish": "Opublikuj",
@@ -10995,6 +10990,7 @@
     "publishDialog": {
       "title": "Opublikuj zmiany",
       "loadingChanges": "Porównywanie szkicu z opublikowaną wersją…",
+      "changesFailed": "Nie udało się porównać zmian. Spróbuj ponownie, a jeśli błąd się powtarza, skontaktuj się z pomocą techniczną.",
       "structuralSummary": "Zmieniła się struktura kursu, więc szkic stanie się wersją {{version}}. Kursanci w trakcie nauki zostają na swojej wersji i mogą przejść na nową.",
       "noChangesSummary": "Szkic jest taki sam jak opublikowana wersja. Nie ma czego publikować.",
       "chaptersChanged": "Rozdziały zostały dodane, usunięte lub zmieniono ich kolejność.",
@@ -11066,7 +11062,6 @@
       "scormCourseNotVersioned": "Kursy SCORM nie mają wersji.",
       "structuralChanges": "Szkic zmienia strukturę kursu. Opublikuj go jako nową wersję.",
       "versionFrozen": "Tej wersji nie można już edytować, ponieważ istnieje nowsza.",
-      "versioningDisabled": "Wersjonowanie kursów jest wyłączone.",
       "draftStartedSelectAgain": "Utworzono szkic kolejnej wersji. Wybierz lekcję ponownie i wyślij prośbę."
     },
     "versionHistory": {

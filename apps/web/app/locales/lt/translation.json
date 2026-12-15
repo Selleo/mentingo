@@ -5213,9 +5213,7 @@
       "publicCoursePreview": "Pamokų peržiūra prieš registraciją į kursą",
       "publicCoursePreviewDescription": "Leidžia prisijungusiems naudotojams atidaryti nemokamų kursų pamokas prieš užsiregistruojant. Testams ir pažangos sekimui vis tiek reikia registracijos.",
       "forum": "Įjungti forumą",
-      "forumDescription": "Leiskite visiems organizacijos nariams kurti temas ir atsakyti. Užsiregistravę naudotojai ten taip pat mato savo kursų diskusijas",
-      "courseVersioning": "Kursų versijos",
-      "courseVersioningDescription": "Redaguojant kursą, kurį besimokantieji jau pradėjo, sukuriama nauja versija. Besimokantieji baigia pradėtą versiją ir gali pereiti prie naujausios."
+      "forumDescription": "Leiskite visiems organizacijos nariams kurti temas ir atsakyti. Užsiregistravę naudotojai ten taip pat mato savo kursų diskusijas"
     },
     "toast": {
       "newUserNotificationsPreferenceChangeSuccess": "Naujos vartotojo pranešimų nuostatos sėkmingai atnaujintos",
@@ -5230,8 +5228,7 @@
       "overdueCourseNotificationsPreferenceChangeSuccess": "Pranešimų apie pradelstą kursą nuostatos sėkmingai atnaujintos",
       "overdueCourseNotificationsPreferenceChangeError": "Nepavyko atnaujinti pranešimų apie pradelstą kursą nuostatų",
       "publicCoursePreviewPreferenceChangeSuccess": "Kursų peržiūros nustatymas atnaujintas",
-      "forumPreferenceChangeSuccess": "Forumo nuostata sėkmingai atnaujinta",
-      "courseVersioningPreferenceChangeSuccess": "Kursų versijų nustatymas atnaujintas"
+      "forumPreferenceChangeSuccess": "Forumo nuostata sėkmingai atnaujinta"
     }
   },
   "registrationFormBuilder": {
@@ -10880,7 +10877,7 @@
   },
   "courseVersion": {
     "toast": {
-      "draftStarted": "Sukurtas kitos versijos juodraštis. Pakartokite paskutinį pakeitimą.",
+      "draftStarted": "Sukurtas kitos versijos juodraštis. Jūsų pakeitimai išsaugomi jame.",
       "draftDiscarded": "Juodraštis atmestas",
       "versionPublished": "Paskelbta nauja kurso versija",
       "wordingPublished": "Paskelbti teksto pataisymai",
@@ -10888,8 +10885,6 @@
       "switchedToNewest": "Dabar naudojate naujausią šio kurso versiją"
     },
     "bar": {
-      "currentVersion": "Versija {{version}}",
-      "draftBadge": "Juodraštis rengiamas",
       "forceSwitch": "Perkelti besimokančiuosius į naujausią versiją",
       "discardDraft": "Atmesti juodraštį",
       "publish": "Paskelbti",
@@ -10908,6 +10903,7 @@
     "publishDialog": {
       "title": "Paskelbti pakeitimus",
       "loadingChanges": "Juodraštis lyginamas su paskelbta versija…",
+      "changesFailed": "Nepavyko palyginti pakeitimų. Bandykite dar kartą, o jei klaida kartojasi, susisiekite su pagalba.",
       "structuralSummary": "Pasikeitė kurso struktūra, todėl juodraštis taps versija {{version}}. Besimokantieji lieka savo versijoje ir gali pereiti.",
       "noChangesSummary": "Juodraštis toks pat kaip paskelbta versija. Nėra ką skelbti.",
       "chaptersChanged": "Skyriai buvo pridėti, pašalinti arba pertvarkyti.",
@@ -10979,7 +10975,6 @@
       "scormCourseNotVersioned": "SCORM kursai neturi versijų.",
       "structuralChanges": "Juodraštis keičia kurso struktūrą. Paskelbkite jį kaip naują versiją.",
       "versionFrozen": "Šios versijos nebegalima redaguoti, nes yra naujesnė.",
-      "versioningDisabled": "Kursų versijos išjungtos.",
       "draftStartedSelectAgain": "Sukurtas kitos versijos juodraštis. Dar kartą pasirinkite pamoką ir išsiųskite užklausą."
     },
     "versionHistory": {
