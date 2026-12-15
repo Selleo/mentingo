@@ -3,7 +3,7 @@ import { observe } from "@langfuse/tracing";
 import { LUMA_VOICE_TIMING_PRECISION, type LumaVoiceTimingPrecision } from "@mentingo/luma-sdk";
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { PROMPT_MAP, promptTemplates } from "@repo/prompts";
-import { AI_MENTOR_TYPE, type AiMentorType } from "@repo/shared";
+import { AI_MENTOR_TYPE, type AiMentorType, type SupportedLanguages } from "@repo/shared";
 import { Value } from "@sinclair/typebox/value";
 import { eq } from "drizzle-orm";
 import Handlebars from "handlebars";
@@ -68,12 +68,13 @@ export class PromptService implements OnModuleInit {
     tempMessageId?: string,
     voiceTurnWasInterrupted: boolean = false,
     voiceDeliveryContext?: AiVoiceDeliveryContext,
+    authorizedTurn?: { lessonId: UUIDType | null; userLanguage: SupportedLanguages },
   ) {
     const [{ history }, systemPrompt, summary, { lessonId }] = await Promise.all([
       this.messageService.findMessageHistory(threadId, false),
       this.aiRepository.findFirstMessageByRoleAndThread(threadId, MESSAGE_ROLE.SYSTEM),
       this.aiRepository.findFirstMessageByRoleAndThread(threadId, MESSAGE_ROLE.SUMMARY),
-      this.aiRepository.findLessonIdByThreadId(threadId),
+      authorizedTurn ?? this.aiRepository.findLessonIdByThreadId(threadId),
     ]);
 
     const metaMessages: Array<{
@@ -94,7 +95,7 @@ export class PromptService implements OnModuleInit {
 
     if (isVoiceMentor) {
       const [thread, { voiceTtsProvider }] = await Promise.all([
-        this.aiRepository.findThread([eq(aiMentorThreads.id, threadId)]),
+        authorizedTurn ?? this.aiRepository.findThread([eq(aiMentorThreads.id, threadId)]),
         this.envService.getLumaConfigured(),
       ]);
       const voicePromptId =
@@ -274,10 +275,32 @@ export class PromptService implements OnModuleInit {
     return prompt;
   }
 
+  // Only immutable template reads can overlap speech. The SDK owns cache expiry.
+  private readonly pendingTemplates = new Map<string, ReturnType<PromptService["readTemplate"]>>();
+
+  private async readTemplate(id: string) {
+    return this.langfuseClient?.prompt?.get(id, { type: "text" });
+  }
+
+  private getTemplate(id: string) {
+    const pending = this.pendingTemplates.get(id);
+    if (pending) return pending;
+    const request = this.readTemplate(id)
+      .catch(() => undefined)
+      .finally(() => this.pendingTemplates.delete(id));
+    this.pendingTemplates.set(id, request);
+    return request;
+  }
+
+  prepareVoiceTemplates() {
+    if (!this.langfuseClient) return;
+    void this.getTemplate("voiceMentorInterruptionPolicy");
+    void this.getTemplate("voiceMentorTimingAddon");
+  }
+
   async loadPrompt<K extends keyof typeof PROMPT_MAP>(id: K, vars: Static<(typeof PROMPT_MAP)[K]>) {
-    const langfusePrompt = await this.langfuseClient?.prompt
-      ?.get(id, { type: "text" })
-      .catch(() => undefined);
+    const langfusePrompt = await (this.pendingTemplates.get(id) ??
+      this.readTemplate(id).catch(() => undefined));
 
     if (langfusePrompt?.prompt) {
       return langfusePrompt.compile(vars as Record<string, string>);

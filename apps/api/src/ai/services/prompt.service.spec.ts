@@ -72,6 +72,39 @@ describe("PromptService learner-name personalization", () => {
     return { aiRepository, messageService, ragService, service, tokenService, envService };
   };
 
+  it("shares only pending template reads and retries failed warmups without learner data", async () => {
+    const { service, messageService, ragService } = createService();
+    const get = jest
+      .fn()
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValue({ prompt: "ok", compile: () => "managed" });
+    Object.assign(service, { langfuseClient: { prompt: { get } } });
+    service.prepareVoiceTemplates();
+    service.prepareVoiceTemplates();
+    expect(get.mock.calls).toEqual([
+      ["voiceMentorInterruptionPolicy", { type: "text" }],
+      ["voiceMentorTimingAddon", { type: "text" }],
+    ]);
+    expect(messageService.findMessageHistory).not.toHaveBeenCalled();
+    expect(ragService.getContext).not.toHaveBeenCalled();
+    await expect(service.loadPrompt("voiceMentorInterruptionPolicy", {})).resolves.toBeTruthy();
+    expect(get).toHaveBeenCalledTimes(2);
+    await expect(service.loadPrompt("voiceMentorInterruptionPolicy", {})).resolves.toBe("managed");
+    expect(get).toHaveBeenCalledTimes(3);
+  });
+
+  it("reuses authorized voice context while reading current messages", async () => {
+    const { service, aiRepository, messageService, ragService } = createService();
+    await service.buildPrompt(threadId, "Hello", true, undefined, false, undefined, {
+      lessonId: null,
+      userLanguage: "pl",
+    });
+    expect(aiRepository.findThread).not.toHaveBeenCalled();
+    expect(aiRepository.findLessonIdByThreadId).not.toHaveBeenCalled();
+    expect(messageService.findMessageHistory).toHaveBeenCalled();
+    expect(ragService.getContext).not.toHaveBeenCalled();
+  });
+
   it("uses bundled transport guidance while leaving other managed prompts available", async () => {
     const { service, envService } = createService();
     service.onModuleInit();
