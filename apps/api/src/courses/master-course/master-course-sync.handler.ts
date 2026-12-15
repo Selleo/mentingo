@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { COURSE_VERSION_STATUSES } from "@repo/shared";
 import { and, eq } from "drizzle-orm";
 
-import { DatabasePg } from "src/common";
+import { DatabasePg, type UUIDType } from "src/common";
 import { MasterCourseService } from "src/courses/master-course/master-course.service";
 import {
   BulkUpdateCourseCategoryEvent,
@@ -86,7 +86,9 @@ export class MasterCourseSyncHandler implements OutboxEventsHandlerOf<SyncEvents
       event instanceof UpdateChapterEvent ||
       event instanceof DeleteChapterEvent
     ) {
-      if (event instanceof DeleteChapterEvent) return event.deleteChapterData.courseId;
+      if (event instanceof DeleteChapterEvent) {
+        return this.courseIdIfRemovalSyncs(event.deleteChapterData);
+      }
 
       const chapterId =
         event instanceof CreateChapterEvent
@@ -107,7 +109,9 @@ export class MasterCourseSyncHandler implements OutboxEventsHandlerOf<SyncEvents
       return chapter?.courseId ?? null;
     }
 
-    if (event instanceof DeleteLessonEvent) return event.deleteLessonData.courseId;
+    if (event instanceof DeleteLessonEvent) {
+      return this.courseIdIfRemovalSyncs(event.deleteLessonData);
+    }
     let lessonId: string | null = null;
     if (event instanceof CreateLessonEvent) lessonId = event.lessonCreationData.lessonId;
     if (event instanceof UpdateLessonEvent) lessonId = event.lessonUpdateData.lessonId;
@@ -124,5 +128,15 @@ export class MasterCourseSyncHandler implements OutboxEventsHandlerOf<SyncEvents
       .limit(1);
 
     return lesson?.courseId ?? null;
+  }
+
+  private async courseIdIfRemovalSyncs(removal: {
+    courseId: UUIDType;
+    courseVersionId?: UUIDType;
+  }): Promise<UUIDType | null> {
+    const removalSyncs = await this.masterCourseService.isRemovalSyncedToCopies(
+      removal.courseVersionId,
+    );
+    return removalSyncs ? removal.courseId : null;
   }
 }

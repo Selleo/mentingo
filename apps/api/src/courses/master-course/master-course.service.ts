@@ -181,6 +181,15 @@ export class MasterCourseService {
   }
 
   /** Requests a sync into every tenant that receives this master course. */
+  /**
+   * Copies follow the published version only, so content removed from a draft leaves them as
+   * they are. Removals recorded before versioning name no version and always count.
+   */
+  async isRemovalSyncedToCopies(removedFromVersionId: UUIDType | undefined) {
+    if (!removedFromVersionId) return true;
+    return this.courseVersionService.isPublishedVersion(removedFromVersionId);
+  }
+
   async queueSyncForSourceCourse(sourceCourseId: UUIDType, triggerEventType: string) {
     const originType = await this.masterCourseRepository.findCourseOriginType(sourceCourseId);
     if (originType !== COURSE_ORIGIN_TYPES.MASTER) return;

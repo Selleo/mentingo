@@ -3,6 +3,7 @@ import { match } from "ts-pattern";
 
 import {
   COURSE_VERSION_CHANGE_KINDS,
+  DERIVED_MARKUP_ATTRIBUTES,
   LESSON_CONTENT_SNAPSHOT_KEYS,
   LESSON_VERSION_CHANGE_STATUSES,
   VERSION_IDENTITY_FIELDS,
@@ -75,6 +76,15 @@ const stableStringify = (value: unknown): string => {
 const TENANT_HOST_BEFORE_RESOURCE_PATH =
   /https?:\/\/[^/"'\s<>]+(?=\/api\/(?:lesson|articles|news)\/)/g;
 
+const MARKUP_TAG = /<[a-z][^<>]*>/gi;
+const DERIVED_MARKUP_ATTRIBUTE = new RegExp(
+  `\\s+(?:${DERIVED_MARKUP_ATTRIBUTES.join("|")})(?=[\\s/>=])(?:\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s"'=<>\`]+))?`,
+  "gi",
+);
+
+const withoutDerivedMarkup = (text: string) =>
+  text.replace(MARKUP_TAG, (tag) => tag.replace(DERIVED_MARKUP_ATTRIBUTE, ""));
+
 const tokenizeTextIds = (text: string, tokenById: Map<string, string>) =>
   text.replace(UUID_PATTERN, (id) => tokenById.get(id.toLowerCase()) ?? id);
 
@@ -93,12 +103,16 @@ const mapTexts = (value: unknown, mapText: (text: string) => string): unknown =>
 };
 
 /**
- * Text as compared: IDs inside it (resources, blanks) become tokens and resource links lose the
- * tenant host. Only for comparing; stored text keeps its links as written.
+ * Text as compared: IDs inside it (resources, blanks) become tokens, resource links lose the
+ * tenant host and markup loses the attributes that are not content. Only for comparing; stored
+ * text keeps its links and markup as written.
  */
 const normalizeText = (value: unknown, tokenById: Map<string, string>): unknown =>
   mapTexts(value, (text) =>
-    tokenizeTextIds(text.replace(TENANT_HOST_BEFORE_RESOURCE_PATH, ""), tokenById),
+    tokenizeTextIds(
+      withoutDerivedMarkup(text).replace(TENANT_HOST_BEFORE_RESOURCE_PATH, ""),
+      tokenById,
+    ),
   );
 
 const collectTextTokens = (value: unknown, prefix: string): string[] => {
@@ -615,6 +629,52 @@ export const compareCourseVersions = (
     lessons: lessonComparisons.map(({ change }) => change),
     wordingChanges,
   };
+};
+
+/**
+ * Pairs each current-version row with the draft row it was copied into, for a draft whose copy
+ * IDs are no longer known: chapters and lessons by lineage, their content by what it is, files by
+ * what they point at. Rows the draft has since changed beyond their wording have no pair.
+ */
+export const matchDraftRowIds = (
+  publishedSnapshot: SourceSnapshot,
+  draftSnapshot: SourceSnapshot,
+): Map<UUIDType, UUIDType> => {
+  const published = describeVersion(publishedSnapshot);
+  const draft = describeVersion(draftSnapshot);
+  const draftIdByPublishedId = new Map<UUIDType, UUIDType>();
+  const pairRows = (publishedRow: SnapshotRow | undefined, draftRow: SnapshotRow | undefined) => {
+    if (typeof publishedRow?.id === "string" && typeof draftRow?.id === "string") {
+      draftIdByPublishedId.set(publishedRow.id as UUIDType, draftRow.id as UUIDType);
+    }
+  };
+
+  for (const [lineageId, chapter] of published.chaptersByLineage) {
+    pairRows(chapter, draft.chaptersByLineage.get(lineageId));
+  }
+
+  for (const [lineageId, lesson] of published.lessonsByLineage) {
+    pairRows(lesson, draft.lessonsByLineage.get(lineageId));
+
+    const draftRowsByKey = new Map(
+      (draft.lessonContentByLineage.get(lineageId) ?? []).map(({ key, row }) => [key, row]),
+    );
+    for (const { key, row } of published.lessonContentByLineage.get(lineageId) ?? []) {
+      pairRows(row, draftRowsByKey.get(key));
+    }
+  }
+
+  const resourceTokens = [...published.textTokenById].filter(([, token]) =>
+    token.startsWith(RESOURCE_TOKEN_PREFIX),
+  );
+  for (const [publishedResourceId, token] of resourceTokens) {
+    const draftResourceId = draft.idByTextToken.get(token);
+    if (draftResourceId) {
+      draftIdByPublishedId.set(publishedResourceId as UUIDType, draftResourceId as UUIDType);
+    }
+  }
+
+  return draftIdByPublishedId;
 };
 
 /** The translations of a localized value that differ from before; null removes one. */

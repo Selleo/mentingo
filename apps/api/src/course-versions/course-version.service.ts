@@ -104,6 +104,11 @@ export class CourseVersionService {
     if (!version) throw new NotFoundException("courseVersion.errors.notFound");
   }
 
+  async isPublishedVersion(versionId: UUIDType) {
+    const version = await this.courseVersionRepository.findVersionById(versionId);
+    return version?.status === COURSE_VERSION_STATUSES.PUBLISHED;
+  }
+
   async hasDraft(courseId: UUIDType, dbInstance?: DatabasePg) {
     return Boolean(await this.courseVersionRepository.findDraftVersionId(courseId, dbInstance));
   }

@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 import {
+  COURSE_LEARNING_STATE_CLOSE_REASONS,
+  COURSE_LEARNING_STATE_KINDS,
   LESSON_TYPES,
   CERTIFICATE_VALIDITY_TYPES,
   CERTIFICATE_VALIDITY_UNITS,
@@ -1004,8 +1006,17 @@ describe("Course repetition (e2e)", () => {
         .select()
         .from(studentLessonProgress)
         .where(eq(studentLessonProgress.studentId, repetitionFixture.user.id));
-      expect(progress).toHaveLength(1);
-      expect(progress[0].learningStateId).toBe(after.current?.id);
+      expect(progress.map(({ learningStateId }) => learningStateId).sort()).toEqual(
+        [repetitionFixture.current.id, afterCurrent.id].sort(),
+      );
+      const [replacedRun] = await db
+        .select()
+        .from(courseLearningStates)
+        .where(eq(courseLearningStates.id, repetitionFixture.current.id));
+      expect(replacedRun).toMatchObject({
+        kind: COURSE_LEARNING_STATE_KINDS.CLOSED,
+        closeReason: COURSE_LEARNING_STATE_CLOSE_REASONS.REPLACED_BY_REPETITION,
+      });
       const [stats] = await db
         .select()
         .from(coursesSummaryStats)
@@ -1133,7 +1144,7 @@ describe("Course repetition (e2e)", () => {
     });
   });
 
-  it("starts fresh quiz, video, SCORM and AI state, resumes it, and removes old runtime records on promotion", async () => {
+  it("starts fresh quiz, video, SCORM and AI state, resumes it, and keeps old runtime records with the replaced run on promotion", async () => {
     const repetitionFixture = await fixture();
     const cookie = await cookieFor(repetitionFixture.user, app);
     await inTenant(async () => {
@@ -1293,7 +1304,7 @@ describe("Course repetition (e2e)", () => {
             .select({ id: table.id })
             .from(table)
             .where(eq(table.learningStateId, repetitionFixture.current.id)),
-        ).toHaveLength(0);
+        ).toHaveLength(1);
         expect(
           await db
             .select({ id: table.id })

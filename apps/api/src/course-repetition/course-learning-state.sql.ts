@@ -14,6 +14,7 @@ import {
 } from "drizzle-orm";
 import { alias, QueryBuilder } from "drizzle-orm/pg-core";
 
+import { chaptersOfAllCourseVersions } from "src/course-versions/course-version.sql";
 import {
   aiMentorLessons,
   aiMentorThreads,
@@ -130,7 +131,7 @@ export const learningStateStarted = (learningStates: LearningStateColumns) => {
   const courseChapterIds = queryBuilder
     .select({ id: chapters.id })
     .from(chapters)
-    .where(eq(chapters.courseId, learningStates.courseId));
+    .where(chaptersOfAllCourseVersions(learningStates.courseId));
   const courseLessonIds = queryBuilder
     .select({ id: lessons.id })
     .from(lessons)

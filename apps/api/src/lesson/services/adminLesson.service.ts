@@ -856,6 +856,7 @@ export class AdminLessonService {
         new DeleteLessonEvent({
           lessonId: lesson.id,
           courseId: lesson.courseId,
+          courseVersionId: lesson.courseVersionId,
           actor: currentUser,
           lessonName: lesson.title,
         }),

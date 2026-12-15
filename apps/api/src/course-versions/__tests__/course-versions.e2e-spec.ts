@@ -168,7 +168,9 @@ describe("Course versions (e2e)", () => {
       const secondResponse = await helpers.startDraft(author, course.id);
 
       expect(secondResponse.body.data.draft.id).toBe(firstResponse.body.data.draft.id);
-      expect(secondResponse.body.data.copiedIds).toEqual([]);
+      expect(secondResponse.body.data.copiedIds).toEqual(
+        expect.arrayContaining(firstResponse.body.data.copiedIds),
+      );
       expect(await helpers.findCourseVersions(course.id)).toHaveLength(2);
     });
 

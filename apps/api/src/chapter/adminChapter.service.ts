@@ -271,6 +271,7 @@ export class AdminChapterService {
           new DeleteChapterEvent({
             chapterId: chapter.id,
             courseId: chapter.courseId,
+            courseVersionId: chapter.courseVersionId,
             actor: currentUser,
             chapterName: chapter.title,
           }),

@@ -105,3 +105,15 @@ export const VERSION_IDENTITY_FIELDS = new Set([
   "checksum",
   "lessonCount",
 ]);
+
+/**
+ * Attributes the editors write into rich text that are not content: Luma's block identities and
+ * the video state the reader adds (errors, indexes, processing). Ignored when comparing text.
+ */
+export const DERIVED_MARKUP_ATTRIBUTES = [
+  "data-authoring-block-id",
+  "data-block-index",
+  "data-error",
+  "data-index",
+  "data-processing-status",
+] as const;

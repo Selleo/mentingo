@@ -23,7 +23,11 @@ import { LocalizationService } from "src/localization/localization.service";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
-import { compareCourseVersions, toWordingUpdate } from "./comparison/course-version-comparison";
+import {
+  compareCourseVersions,
+  matchDraftRowIds,
+  toWordingUpdate,
+} from "./comparison/course-version-comparison";
 import {
   COURSE_VERSION_CHANGE_KINDS,
   LESSON_VERSION_CHANGE_STATUSES,
@@ -83,14 +87,17 @@ export class CourseVersionLifecycleService {
 
   /**
    * Creates the course's draft by copying its current version. Editors then change the draft;
-   * learners keep seeing published versions. Starting a draft that already exists returns it.
+   * learners keep seeing published versions. Starting a draft that already exists returns it,
+   * with its rows matched to the current version's.
    */
   async startDraft(courseId: UUIDType, actor: CurrentUserType): Promise<StartedCourseDraft> {
-    const draftIdByPublishedId = await this.createDraftUnlessExists(courseId, actor);
+    const draftIdByPublishedId =
+      (await this.createDraftUnlessExists(courseId, actor)) ??
+      (await this.matchExistingDraftRowIds(courseId));
 
     return {
       ...(await this.getVersionOverview(courseId, actor)),
-      copiedIds: [...(draftIdByPublishedId ?? [])].map(([publishedId, draftId]) => ({
+      copiedIds: [...draftIdByPublishedId].map(([publishedId, draftId]) => ({
         publishedId,
         draftId,
       })),
@@ -305,6 +312,22 @@ export class CourseVersionLifecycleService {
   }
 
   private async compareDraftWithCurrentVersion(courseId: UUIDType) {
+    const { sourceCourse, publishedSnapshot, draftSnapshot } =
+      await this.readCurrentVersionAndDraft(courseId);
+
+    return {
+      comparison: compareCourseVersions(publishedSnapshot, draftSnapshot),
+      baseLanguage: sourceCourse.baseLanguage,
+      lessonSequenceEnabled: sourceCourse.settings.lessonSequenceEnabled,
+    };
+  }
+
+  private async matchExistingDraftRowIds(courseId: UUIDType) {
+    const { publishedSnapshot, draftSnapshot } = await this.readCurrentVersionAndDraft(courseId);
+    return matchDraftRowIds(publishedSnapshot, draftSnapshot);
+  }
+
+  private async readCurrentVersionAndDraft(courseId: UUIDType) {
     const draft = await this.courseVersionRepository.findDraftVersion(courseId);
     if (!draft) throw new NotFoundException("courseVersion.errors.draftNotFound");
 
@@ -323,11 +346,7 @@ export class CourseVersionLifecycleService {
       throw new Error(`Course ${courseId} content could not be read for comparison`);
     }
 
-    return {
-      comparison: compareCourseVersions(publishedSnapshot, draftSnapshot),
-      baseLanguage: sourceCourse.baseLanguage,
-      lessonSequenceEnabled: sourceCourse.settings.lessonSequenceEnabled,
-    };
+    return { sourceCourse, publishedSnapshot, draftSnapshot };
   }
 
   /** Makes the draft's languages the course's; tells whether the draft had changed them. */

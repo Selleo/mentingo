@@ -28,7 +28,8 @@ export const startedCourseDraftSchema = Type.Composite([
   Type.Object({
     /**
      * Each copied row's ID in the published version paired with its ID in the draft, so editors
-     * can carry unsaved changes over. Empty when the draft already existed.
+     * can carry unsaved changes over. For a draft that already existed, only rows it has not
+     * changed beyond their wording are paired.
      */
     copiedIds: Type.Array(Type.Object({ publishedId: UUIDSchema, draftId: UUIDSchema })),
   }),
