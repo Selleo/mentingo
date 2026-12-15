@@ -212,13 +212,13 @@ describe("NativeArchiveAssetsService", () => {
       .mockResolvedValue({ ext: "png", mime: "image/png" } as never);
     const assets = [IMAGE_VARIANT, SCORM_FILE, UNUSED_FILE].map(archiveAsset);
     const { directory, filePath: imagePath, byteLength } = await createImageFile();
-    assets[0]!.byteLength = byteLength;
+    assets[0].byteLength = byteLength;
     const archive = archiveFromFiles(
       assets,
       new Map(
         assets.map((asset) => [
           asset.path,
-          asset.path === assets[0]!.path ? imagePath : "/unused/test-file",
+          asset.path === assets[0].path ? imagePath : "/unused/test-file",
         ]),
       ),
     );
@@ -329,7 +329,7 @@ describe("NativeArchiveAssetsService", () => {
     ).stageArchiveAssets(archive, ACTOR, [courseSnapshot("course/variants/cover.webp")]);
 
     expect(fileService.uploadResource).toHaveBeenCalledTimes(1);
-    expect(fileService.uploadResource.mock.calls[0]![0].file.buffer).toEqual(
+    expect(fileService.uploadResource.mock.calls[0][0].file.buffer).toEqual(
       await readFile(filePath),
     );
     expect(staged.rewriteReference("course/variants/cover.webp")).toBe(IMAGE_FILE_KEY);
@@ -438,8 +438,8 @@ describe("NativeArchiveAssetsService", () => {
     );
     const snapshot = {
       ...courseSnapshot(null),
-      lessons: [{ fileS3Key: assets[0]!.sourceReference }],
-      lessonContentResources: [{ reference: assets[1]!.sourceReference }],
+      lessons: [{ fileS3Key: assets[0].sourceReference }],
+      lessonContentResources: [{ reference: assets[1].sourceReference }],
       courseResources: assets
         .slice(2)
         .map((asset) => ({ resource: { reference: asset.sourceReference } })),
@@ -499,7 +499,7 @@ describe("NativeArchiveAssetsService", () => {
       ),
     );
     const snapshot = {
-      ...courseSnapshot(references[0]!),
+      ...courseSnapshot(references[0]),
       liveTrainingLessons: [{ materials: [{ resource: { reference: references[3] } }] }],
     } as SourceSnapshot;
     const learningPath = {
@@ -528,7 +528,7 @@ describe("NativeArchiveAssetsService", () => {
     references.slice(0, 3).forEach((reference) => {
       expect(staged.rewriteReference(reference)).toBe(IMAGE_FILE_KEY);
     });
-    expect(staged.rewriteReference(references[3]!)).toMatch(
+    expect(staged.rewriteReference(references[3])).toMatch(
       new RegExp(`^${TENANT_ID}/native-archive/assets/`),
     );
     await rm(directory, { recursive: true, force: true });

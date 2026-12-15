@@ -81,12 +81,13 @@ export class EmailTemplateRenderingService {
     branding: EmailTemplateBranding,
     options: MappedTemplateRenderOptions = {},
   ) {
-    const language = this.emailTemplateValidationService.resolveEmailTemplateLanguage(
-      publication.subject,
-      publication.content,
-      requestedLanguage,
-      publication.baseLanguage,
-    );
+    const { language, subject, document } =
+      this.emailTemplateValidationService.resolveEmailTemplateTranslation(
+        publication.subject,
+        publication.content,
+        requestedLanguage,
+        publication.baseLanguage,
+      );
 
     const variables = this.resolveEmailTemplateVariables(
       publication,
@@ -94,9 +95,6 @@ export class EmailTemplateRenderingService {
       language,
       branding.companyName,
     );
-
-    const document = publication.content[language]!;
-    const subject = publication.subject[language]!;
 
     this.emailTemplateValidationService.assertEmailTemplateVariableValues(
       publication.placeholders,

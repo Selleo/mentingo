@@ -13,6 +13,12 @@ export const getCourseQueryKey = (idOrSlug: string, language?: SupportedLanguage
   { id: idOrSlug, ...(language ? { language } : {}) },
 ];
 
+/** The course page reads the course through this query, which turns a 404 into `null`. */
+export const getCourseAvailabilityQueryKey = (
+  idOrSlug: string,
+  language: SupportedLanguages,
+) => [...getCourseQueryKey(idOrSlug, language), "availability"];
+
 export const courseQueryOptions = (
   idOrSlug: string,
   language?: SupportedLanguages,

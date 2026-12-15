@@ -4,6 +4,7 @@ import { debounce } from "lodash-es";
 import { CalendarDays, Search } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { match } from "ts-pattern";
 
 import { Button } from "~/components/ui/button";
 import { Calendar } from "~/components/ui/calendar";
@@ -91,6 +92,12 @@ interface SearchFilterProps {
   onClearAll?: () => void;
   showClearAll?: boolean;
 }
+
+const getStatusSelectValue = (value: FilterValue) =>
+  match(value)
+    .with(undefined, () => "all")
+    .with(true, () => "archived")
+    .otherwise(() => "active");
 
 export const SearchFilter: React.FC<SearchFilterProps> = ({
   id,
@@ -203,7 +210,7 @@ export const SearchFilter: React.FC<SearchFilterProps> = ({
               hidePlaceholderWhenSelected
               hideClearAllButton
               maxSelectedVisible={2}
-              className="w-fit h-mds-button-height-small bg-background p-1.5 max-w-[320px] rounded-mds-field-sm"
+              className="flex w-fit h-mds-button-height-small items-center bg-background p-1.5 max-w-[320px] rounded-mds-field-sm"
               badgeClassName="bg-accent text-accent-foreground text-sm hover:bg-accent max-w-[120px]"
               commandProps={{
                 label: t("adminGroupsView.groupSelect.label"),
@@ -326,13 +333,7 @@ export const SearchFilter: React.FC<SearchFilterProps> = ({
           return (
             <Select
               key={filter?.name}
-              value={
-                values?.[filter?.name] === undefined
-                  ? "all"
-                  : values?.[filter?.name] === true
-                    ? "archived"
-                    : "active"
-              }
+              value={getStatusSelectValue(values?.[filter?.name])}
               onValueChange={(value) => handleChange(filter?.name, value)}
               disabled={isLoading || filter.disabled}
             >

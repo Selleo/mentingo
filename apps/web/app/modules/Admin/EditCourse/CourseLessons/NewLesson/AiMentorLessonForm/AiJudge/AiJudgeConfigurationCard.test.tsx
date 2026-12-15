@@ -1,3 +1,4 @@
+import { requireDefined } from "@repo/shared";
 import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -113,7 +114,7 @@ describe("AiJudgeConfigurationCard", () => {
     const aiAction = screen.getByRole("button", { name: "Create with AI" });
     expect(aiAction).toBeDisabled();
 
-    await user.hover(aiAction.parentElement!);
+    await user.hover(requireDefined(aiAction.parentElement, "AI action has no wrapper"));
     const tooltipCopies = await screen.findAllByText(
       "Configure AI Mentor behavior before creating completion conditions with AI.",
     );
@@ -129,7 +130,7 @@ describe("AiJudgeConfigurationCard", () => {
     expect(aiAction).toBeVisible();
     expect(aiAction).toBeDisabled();
 
-    await user.hover(aiAction.parentElement!);
+    await user.hover(requireDefined(aiAction.parentElement, "AI action has no wrapper"));
     const tooltipCopies = await screen.findAllByText(
       "Assessment structure can only be changed in the course base language.",
     );
@@ -146,7 +147,9 @@ describe("AiJudgeConfigurationCard", () => {
     const dialog = await screen.findByTestId("curriculum-ai-mentor-judge-dialog");
     expect(dialog).toContainElement(screen.getByTestId("curriculum-ai-mentor-judge-read-only"));
     expect(screen.queryByTestId("curriculum-ai-mentor-judge-apply-button")).toBeNull();
-    await user.click(screen.getAllByRole("button", { name: "Close" }).at(-1)!);
+    await user.click(
+      requireDefined(screen.getAllByRole("button", { name: "Close" }).at(-1), "No close button"),
+    );
     expect(screen.queryByTestId("curriculum-ai-mentor-judge-dialog")).toBeNull();
   });
 });

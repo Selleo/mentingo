@@ -310,6 +310,8 @@ describe("AI Judge configuration diff", () => {
     const before = referenceAiJudgeConfiguration(configuration).configuration;
     const firstCriterion = before.criteria[0];
     if (!firstCriterion) throw new Error("Expected criterion fixture");
+    const [firstGuidance, secondGuidance] = firstCriterion.scoreGuidance;
+    if (!firstGuidance || !secondGuidance) throw new Error("Expected score guidance fixture");
 
     const after: ReferencedAiJudgeConfiguration = {
       ...before,
@@ -320,8 +322,8 @@ describe("AI Judge configuration diff", () => {
           ...firstCriterion,
           title: "Focused discovery",
           scoreGuidance: [
-            { ...firstCriterion.scoreGuidance[0]!, description: "Skips discovery" },
-            firstCriterion.scoreGuidance[1]!,
+            { ...firstGuidance, description: "Skips discovery" },
+            secondGuidance,
             { score: 3, description: "Fully clarifies priorities" },
           ],
         },

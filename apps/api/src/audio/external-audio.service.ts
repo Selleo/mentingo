@@ -192,6 +192,7 @@ export class ExternalAudioService {
       type: EXTERNAL_AUDIO_OPERATION.SPEECH_START,
       payload: boundary,
     });
+    this.aiService.prepareVoiceTemplates();
     return true;
   }
 

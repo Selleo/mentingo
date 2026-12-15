@@ -4,6 +4,7 @@ import {
   MAX_AVATAR_FILE_SIZE_BYTES,
   MAX_FILE_SIZE_BYTES,
   MAX_SETTINGS_IMAGE_FILE_SIZE_BYTES,
+  requireDefined,
 } from "@repo/shared";
 
 import {
@@ -227,7 +228,9 @@ describe("MCP platform and own avatar native multipart grants", () => {
     const { service, store } = setup();
     const issued = await service.issueUserAvatarGrant(actor, image);
     const key = mcpUploadGrantKey(issued.token);
-    const grant = JSON.parse(store.get(key)!) as McpUserAvatarUploadGrant;
+    const grant = JSON.parse(
+      requireDefined(store.get(key), "Stored value is missing"),
+    ) as McpUserAvatarUploadGrant;
     store.set(key, JSON.stringify({ ...grant, targetId: tenantId }));
     await expect(service.authenticate(request(issued.token, issued.uploadPath))).rejects.toThrow(
       "Invalid avatar upload grant",
@@ -248,7 +251,7 @@ describe("MCP platform and own avatar native multipart grants", () => {
       name: "Policy",
     });
     const grant = JSON.parse(
-      store.get(mcpUploadGrantKey(issued.token))!,
+      requireDefined(store.get(mcpUploadGrantKey(issued.token)), "Stored value is missing"),
     ) as McpPlatformAssetUploadGrant;
     const file = {
       fieldname: "file",
@@ -296,7 +299,7 @@ describe("MCP platform and own avatar native multipart grants", () => {
     const { service, store } = setup();
     const issued = await service.issueUserAvatarGrant(actor, image);
     const grant = JSON.parse(
-      store.get(mcpUploadGrantKey(issued.token))!,
+      requireDefined(store.get(mcpUploadGrantKey(issued.token)), "Stored value is missing"),
     ) as McpUserAvatarUploadGrant;
     expect(grant.kind).toBe(MCP_UPLOAD_GRANT_KIND.USER_AVATAR);
     const file = {

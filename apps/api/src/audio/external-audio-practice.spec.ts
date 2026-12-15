@@ -3,6 +3,7 @@ import {
   AI_MENTOR_PRACTICE_STATUSES,
   AI_MENTOR_TTS_PRESET,
   PERMISSIONS,
+  requireDefined,
   SUPPORTED_LANGUAGES,
   VOICE_ACTION,
 } from "@repo/shared";
@@ -501,7 +502,7 @@ describe("Practice voice sessions", () => {
   it("aborts the previous stream and binds a replay to the new attempt", async () => {
     const { service, store, repository, socket } = setup();
     await service.startAudio("socket-1", user, payload);
-    const session = store.get("socket-1")!;
+    const session = requireDefined(store.get("socket-1"), "Missing audio session");
     const abortController = new AbortController();
     session.activeMentorStream = { turnId: "turn-1", abortController };
     const nextThreadId = "00000000-0000-4000-8000-000000000003";

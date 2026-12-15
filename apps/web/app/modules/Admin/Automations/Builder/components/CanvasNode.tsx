@@ -105,6 +105,15 @@ export function CanvasNode(props: CanvasNodeProps) {
   const isCondition = node.type === AUTOMATION_STEP_TYPES.CONDITION;
   const isTrigger = node.type === AUTOMATION_STEP_TYPES.TRIGGER;
   const groupConditionId = getGroupConditionId(node, workflow);
+  const renderNodeLabel = () => {
+    if (groupConditionId) {
+      return <GroupConditionLabel groupId={groupConditionId} fallbackLabel={labelFor(node)} />;
+    }
+
+    if (templateRef) return t("automationBuilder.blocks.sendEmail");
+
+    return labelFor(node);
+  };
   const { setNodeRef, isOver } = useDroppable({
     id: `canvas-node-${node.id}`,
     data: { parentStepId: node.id },
@@ -149,16 +158,7 @@ export function CanvasNode(props: CanvasNodeProps) {
                   )}
                 </span>
                 <span className="min-w-0 flex-1 break-words text-sm font-medium">
-                  {groupConditionId ? (
-                    <GroupConditionLabel
-                      groupId={groupConditionId}
-                      fallbackLabel={labelFor(node)}
-                    />
-                  ) : templateRef ? (
-                    t("automationBuilder.blocks.sendEmail")
-                  ) : (
-                    labelFor(node)
-                  )}
+                  {renderNodeLabel()}
                 </span>
                 <CreatorCursor itemId={node.id} />
               </button>

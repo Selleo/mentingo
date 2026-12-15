@@ -164,6 +164,11 @@ export class CourseLearnerDashboardRepository {
   async findNextLessons(courseIds: UUIDType[], studentId: UUIDType, language: SupportedLanguages) {
     if (!courseIds.length) return [];
 
+    const lessonCompleted = and(
+      isNotNull(studentLessonProgress.completedAt),
+      or(eq(studentLessonProgress.isQuizPassed, true), isNull(studentLessonProgress.isQuizPassed)),
+    );
+
     return this.db
       .selectDistinctOn([chapters.courseId], {
         courseId: chapters.courseId,
@@ -181,20 +186,7 @@ export class CourseLearnerDashboardRepository {
           eq(studentLessonProgress.studentId, studentId),
         ),
       )
-      .where(
-        and(
-          inArray(chapters.courseId, courseIds),
-          not(
-            and(
-              isNotNull(studentLessonProgress.completedAt),
-              or(
-                eq(studentLessonProgress.isQuizPassed, true),
-                isNull(studentLessonProgress.isQuizPassed),
-              ),
-            )!,
-          ),
-        ),
-      )
+      .where(and(inArray(chapters.courseId, courseIds), lessonCompleted && not(lessonCompleted)))
       .orderBy(chapters.courseId, chapters.displayOrder, lessons.displayOrder);
   }
 }

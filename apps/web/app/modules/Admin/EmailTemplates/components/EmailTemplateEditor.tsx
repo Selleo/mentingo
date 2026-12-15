@@ -1,5 +1,5 @@
 import { useNavigate } from "@remix-run/react";
-import { AUTOMATION_RESERVED_BRANDING_PLACEHOLDER } from "@repo/shared";
+import { AUTOMATION_RESERVED_BRANDING_PLACEHOLDER, requireDefined } from "@repo/shared";
 import { AlertTriangle, FileText, Mail } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -208,6 +208,9 @@ export function EmailTemplateEditor({ template }: EmailTemplateEditorProps) {
     setContent(result.content);
   };
 
+  const getSavedTemplateId = () =>
+    requireDefined(savedTemplate.id, "Email template action requires a saved template");
+
   const runTemplateAction = async <T,>(action: () => Promise<T>, validateContent = false) => {
     setIsActionPending(true);
     setFormError("");
@@ -347,7 +350,7 @@ export function EmailTemplateEditor({ template }: EmailTemplateEditorProps) {
             void runTemplateAction(async () => {
               applySavedTemplate(
                 await updateTemplateBaseLanguage({
-                  id: savedTemplate.id!,
+                  id: getSavedTemplateId(),
                   body: { baseLanguage: selectedLanguage },
                 }),
               );
@@ -360,13 +363,18 @@ export function EmailTemplateEditor({ template }: EmailTemplateEditorProps) {
           }
           onCopyDefault={() =>
             void runTemplateAction(async () => {
-              const copiedTemplate = await copyDefaultTemplate(savedTemplate.event!);
+              const copiedTemplate = await copyDefaultTemplate(
+                requireDefined(
+                  savedTemplate.event,
+                  "Copying a default email template requires an event",
+                ),
+              );
               navigate(`${EMAIL_TEMPLATE_LIST_PATH}/${copiedTemplate.id}`);
             })
           }
           onDuplicate={() =>
             void runTemplateAction(async () => {
-              const copiedTemplate = await duplicateTemplate(savedTemplate.id!);
+              const copiedTemplate = await duplicateTemplate(getSavedTemplateId());
               navigate(`${EMAIL_TEMPLATE_LIST_PATH}/${copiedTemplate.id}`);
             })
           }
@@ -374,7 +382,7 @@ export function EmailTemplateEditor({ template }: EmailTemplateEditorProps) {
           onArchive={() => setPendingConfirmation(EMAIL_TEMPLATE_ACTIONS.ARCHIVE)}
           onRestore={() =>
             void runTemplateAction(async () => {
-              applySavedTemplate(await restoreTemplate(savedTemplate.id!));
+              applySavedTemplate(await restoreTemplate(getSavedTemplateId()));
             })
           }
           onSave={() => void runTemplateAction(handleSaveTemplate, true)}
@@ -488,16 +496,16 @@ export function EmailTemplateEditor({ template }: EmailTemplateEditorProps) {
 
               applySavedTemplate(
                 await publishTemplate({
-                  id: savedTemplate.id!,
+                  id: getSavedTemplateId(),
                   confirmedAutomationIds: publicationConflicts.map(({ id }) => id),
                 }),
               );
               setPublicationConflicts([]);
             }
             if (pendingConfirmation === EMAIL_TEMPLATE_ACTIONS.ARCHIVE)
-              applySavedTemplate(await archiveTemplate(savedTemplate.id!));
+              applySavedTemplate(await archiveTemplate(getSavedTemplateId()));
             if (pendingConfirmation === EMAIL_TEMPLATE_ACTIONS.DELETE) {
-              await deleteTemplate(savedTemplate.id!);
+              await deleteTemplate(getSavedTemplateId());
               navigate(EMAIL_TEMPLATE_LIST_PATH);
             }
             setPendingConfirmation(null);

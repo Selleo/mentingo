@@ -1,3 +1,4 @@
+import { requireDefined } from "@repo/shared";
 import { createInstance } from "i18next";
 import { describe, expect, it } from "vitest";
 
@@ -15,7 +16,7 @@ const statuses = ["draft", "published", "private"] as const;
 describe("learning path publication status translations", () => {
   describe.each(Object.entries(locales))("%s", (path, locale) => {
     it.each(statuses)("matches the course status selector label for %s", async (status) => {
-      const language = path.split("/").at(-2)!;
+      const language = requireDefined(path.split("/").at(-2), "Locale path has no language");
       const i18n = createInstance();
       await i18n.init({
         lng: language,

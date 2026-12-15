@@ -150,7 +150,10 @@ export function CompetenciesDocumentGroup({
                         type="button"
                         disabled={downloading}
                         className="details-md ml-auto inline-flex items-center gap-1 rounded text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600"
-                        onClick={() => void download(record.attachmentId!).catch(() => undefined)}
+                        onClick={() => {
+                          if (!record.attachmentId) return;
+                          void download(record.attachmentId).catch(() => undefined);
+                        }}
                       >
                         <Paperclip className="size-3.5" aria-hidden="true" />
                         {t("competencies.downloadEvidence")}

@@ -33,6 +33,7 @@ import {
   ALLOWED_PDF_FILE_TYPES,
   MAX_FILE_SIZE_BYTES,
   MAX_SETTINGS_IMAGE_FILE_SIZE_BYTES,
+  requireDefined,
 } from "@repo/shared";
 import { Type } from "@sinclair/typebox";
 import { Request, Response } from "express";
@@ -566,7 +567,7 @@ export class SettingsController {
   ): Promise<void> {
     if (request.mcpUploadGrant) {
       assertPlatformAssetUploadGrant(request.mcpUploadGrant, "platformLogo", logo, request.body);
-      await FileGuard.validateFile(logo!, {
+      await FileGuard.validateFile(requireDefined(logo, "MCP upload grant requires a file"), {
         allowedTypes: ALLOWED_LESSON_IMAGE_FILE_TYPES,
         maxSize: MAX_SETTINGS_IMAGE_FILE_SIZE_BYTES,
       });
@@ -638,7 +639,7 @@ export class SettingsController {
         logo,
         request.body,
       );
-      await FileGuard.validateFile(logo!, {
+      await FileGuard.validateFile(requireDefined(logo, "MCP upload grant requires a file"), {
         allowedTypes: ALLOWED_LESSON_IMAGE_FILE_TYPES,
         maxSize: MAX_SETTINGS_IMAGE_FILE_SIZE_BYTES,
       });
@@ -709,10 +710,13 @@ export class SettingsController {
         loginBackground,
         request.body,
       );
-      await FileGuard.validateFile(loginBackground!, {
-        allowedTypes: ALLOWED_LESSON_IMAGE_FILE_TYPES,
-        maxSize: MAX_SETTINGS_IMAGE_FILE_SIZE_BYTES,
-      });
+      await FileGuard.validateFile(
+        requireDefined(loginBackground, "MCP upload grant requires a file"),
+        {
+          allowedTypes: ALLOWED_LESSON_IMAGE_FILE_TYPES,
+          maxSize: MAX_SETTINGS_IMAGE_FILE_SIZE_BYTES,
+        },
+      );
     }
     await this.settingsService.uploadLoginBackgroundImage(loginBackground, currentUser);
   }
@@ -798,10 +802,13 @@ export class SettingsController {
         certificateBackground,
         request.body,
       );
-      await FileGuard.validateFile(certificateBackground!, {
-        allowedTypes: ALLOWED_LESSON_IMAGE_FILE_TYPES,
-        maxSize: MAX_SETTINGS_IMAGE_FILE_SIZE_BYTES,
-      });
+      await FileGuard.validateFile(
+        requireDefined(certificateBackground, "MCP upload grant requires a file"),
+        {
+          allowedTypes: ALLOWED_LESSON_IMAGE_FILE_TYPES,
+          maxSize: MAX_SETTINGS_IMAGE_FILE_SIZE_BYTES,
+        },
+      );
     }
     return new BaseResponse(
       await this.settingsService.updateCertificateBackground(certificateBackground, currentUser),

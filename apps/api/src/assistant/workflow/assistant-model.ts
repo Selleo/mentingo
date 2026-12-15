@@ -68,8 +68,10 @@ export class AssistantModel implements LanguageModelV4 {
               );
               replyInputs.set(chunk.id, "");
             }
-            if (chunk.type === "tool-input-delta" && replyInputs.has(chunk.id)) {
-              replyInput = replyInputs.get(chunk.id)! + chunk.delta;
+            const previousReplyInput =
+              chunk.type === "tool-input-delta" ? replyInputs.get(chunk.id) : undefined;
+            if (chunk.type === "tool-input-delta" && previousReplyInput !== undefined) {
+              replyInput = previousReplyInput + chunk.delta;
               replyInputs.set(chunk.id, replyInput);
               if (Date.now() - lastCheckpoint >= 400) await checkpointReply();
             }

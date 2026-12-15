@@ -185,4 +185,15 @@ describe("CourseSettingsSwitches", () => {
       expect(mockMutate).not.toHaveBeenCalled();
     });
   });
+
+  it("lists the settings as rows with the switch on the right", () => {
+    renderWith({ withQuery: true }).render(
+      <CourseSettingsSwitches courseId="test-course-id" variant="rows" />,
+    );
+
+    const lessonSequenceRow = screen.getByLabelText(/enforce lesson sequence/i).parentElement;
+
+    expect(lessonSequenceRow).toHaveClass("flex-row-reverse", "justify-between");
+    expect(lessonSequenceRow).not.toHaveClass("rounded-lg");
+  });
 });

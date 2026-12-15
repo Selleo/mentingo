@@ -1,5 +1,5 @@
 import { getBuiltInTemplatePublication, getBuiltInTemplateEvent } from "@repo/email-templates";
-import { BUILT_IN_EMAIL_TEMPLATE_KEYS, SUPPORTED_LANGUAGES } from "@repo/shared";
+import { BUILT_IN_EMAIL_TEMPLATE_KEYS, requireDefined, SUPPORTED_LANGUAGES } from "@repo/shared";
 
 import { findAutomationEventDefinition } from "src/automations/catalog/automation-event-catalog";
 import {
@@ -32,7 +32,10 @@ describe("EmailTemplateRenderingService", () => {
       "renders the complete occurrence contract in %s",
       async (language) => {
         const publication = getBuiltInTemplatePublication(key);
-        const event = findAutomationEventDefinition(getBuiltInTemplateEvent(key))!;
+        const event = requireDefined(
+          findAutomationEventDefinition(getBuiltInTemplateEvent(key)),
+          `Missing automation event for ${key}`,
+        );
         const mappings: AutomationPlaceholderMappings = Object.fromEntries(
           publication.placeholders.map((placeholder) => [
             placeholder.name,

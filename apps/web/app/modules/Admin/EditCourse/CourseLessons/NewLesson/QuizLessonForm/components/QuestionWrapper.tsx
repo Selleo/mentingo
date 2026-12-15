@@ -49,11 +49,9 @@ const QuestionWrapper = ({
           data-testid={QUIZ_LESSON_FORM_HANDLES.questionCard(questionIndex)}
           className={cn(
             "mt-4 rounded-xl border p-2 transition-all duration-300",
-            errors?.questions?.[questionIndex]
-              ? "border-red-500"
-              : isOpen && !isOpenQuestion
-                ? "border-primary-500"
-                : "border-gray-200",
+            "border-gray-200",
+            isOpen && !isOpenQuestion && "border-primary-500",
+            errors?.questions?.[questionIndex] && "border-red-500",
           )}
         >
           <QuestionTitle

@@ -66,7 +66,7 @@ export function CourseCertificateRowsTable({
     <>
       <div
         className={cn(
-          "relative overflow-hidden rounded-lg border border-neutral-200",
+          "relative overflow-hidden rounded-lg border border-neutral-200 bg-white",
           isFetching && "shimmer-45",
         )}
       >
@@ -87,7 +87,7 @@ export function CourseCertificateRowsTable({
           </TableHeader>
           <TableBody>
             {table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id} className="hover:bg-neutral-100">
+              <TableRow key={row.id} className="hover:bg-neutral-50">
                 {row.getVisibleCells().map((cell) => (
                   <TableCell key={cell.id}>
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

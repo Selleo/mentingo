@@ -110,7 +110,10 @@ export function CompetenciesReviewDetails({
                   <button
                     type="button"
                     className="body-sm inline-flex items-center gap-1.5 rounded text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600"
-                    onClick={() => void download(selected.attachmentId!).catch(() => undefined)}
+                    onClick={() => {
+                      if (!selected.attachmentId) return;
+                      void download(selected.attachmentId).catch(() => undefined);
+                    }}
                   >
                     <Paperclip className="size-4" aria-hidden="true" />
                     {t("competencies.downloadEvidence")}

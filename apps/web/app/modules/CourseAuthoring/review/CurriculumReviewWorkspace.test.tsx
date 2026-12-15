@@ -1,3 +1,4 @@
+import { requireDefined } from "@repo/shared";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { AxiosError } from "axios";
@@ -94,6 +95,9 @@ const preview: CurriculumPreview = {
   ],
 };
 
+const previewOperations = requireDefined(preview.operations, "Preview fixture has no operations");
+const previewProposals = requireDefined(preview.proposals, "Preview fixture has no proposals");
+
 const renderWorkspace = (
   applyReview = vi.fn().mockResolvedValue(undefined),
   reviewPreview = preview,
@@ -170,10 +174,10 @@ describe("CurriculumReviewWorkspace", () => {
       readyAssetIds: [assetId],
       operations: [
         {
-          ...preview.operations![0],
+          ...previewOperations[0],
           payload: { blockId: "b1", html: imageHtml },
         },
-        preview.operations![1],
+        previewOperations[1],
       ],
     };
     let releasePreview!: (response: { data: Blob }) => void;
@@ -247,7 +251,7 @@ describe("CurriculumReviewWorkspace", () => {
           readyAssetIds: [assetId],
           operations: [
             {
-              ...preview.operations![0],
+              ...previewOperations[0],
               payload: {
                 blockId: "b1",
                 html: `<img data-authoring-asset-id="${assetId}" alt="Diagram">`,
@@ -662,7 +666,7 @@ describe("CurriculumReviewWorkspace", () => {
     renderWorkspace(applyReview, {
       ...preview,
       proposals: [
-        { ...preview.proposals![0], blockedQuality: true, warnings: ["Add a worked example"] },
+        { ...previewProposals[0], blockedQuality: true, warnings: ["Add a worked example"] },
       ],
     });
 

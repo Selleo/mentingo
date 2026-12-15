@@ -38,7 +38,9 @@ export function hasPhishingBodyWithinLimit(
   request: RawBodyRequest<Request>,
   maxBytes: number,
 ): request is SignedPhishingRequest {
-  return Boolean(request.rawBody) && request.rawBody!.length <= maxBytes;
+  const { rawBody } = request;
+
+  return rawBody ? rawBody.length <= maxBytes : false;
 }
 
 export function isSignedByPhishingPlugin(

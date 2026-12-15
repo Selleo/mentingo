@@ -72,16 +72,40 @@ export const COMPONENT_SECTIONS: DesignSystemSection[] = [
     lead: "Checkbox oraz RadioGroup z app/components/ui: wybór wielu opcji albo jednej z listy.",
   },
   {
-    id: "przelacznik",
+    id: "wlacznik",
     number: "11",
+    title: "Włącznik",
+    lead: "Switch z app/components/ui/switch: włączanie i wyłączanie pojedynczego ustawienia, np. certyfikatu kursu.",
+  },
+  {
+    id: "przelacznik",
+    number: "12",
     title: "Przełącznik",
     lead: "Segmented control z app/components/ui/segmented-control: wybór jednego z kilku widoków tej samej treści.",
   },
   {
+    id: "zakladki",
+    number: "13",
+    title: "Zakładki",
+    lead: "TabNavItem z app/components/ui/tab-nav: przełączanie sekcji jednej strony, np. spisu treści, statystyk i dyskusji kursu.",
+  },
+  {
     id: "karty",
-    number: "12",
+    number: "14",
     title: "Karty",
     lead: "Card z app/components/ui na treść w panelach, karta kursu z katalogu oraz karta widżetu panelu głównego.",
+  },
+  {
+    id: "odznaki",
+    number: "15",
+    title: "Odznaki statusu",
+    lead: "StatusBadge z app/components/ui/status-badge: krótka etykieta stanu z ikoną, np. przypisany kurs na karcie albo darmowy rozdział.",
+  },
+  {
+    id: "tabela",
+    number: "16",
+    title: "Tabela",
+    lead: "Table z app/components/ui/table: dane w wierszach i kolumnach w białej karcie, np. zapisani studenci albo statystyki kursu.",
   },
 ];
 
