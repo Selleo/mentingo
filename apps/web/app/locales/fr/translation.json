@@ -6810,6 +6810,16 @@
     }
   },
   "courseAuthoring": {
+    "images": {
+      "title": "Ajouter une image source",
+      "lesson": "Choisir une leçon",
+      "search": "Rechercher sur Commons ou coller un lien",
+      "review": "Seule la recherche est envoyée à Wikimedia. Vérifiez la source et les droits. Les crédits restent sur l’image.",
+      "attach": "Joindre",
+      "empty": "Aucune image admissible.",
+      "failed": "Impossible de charger ou vérifier cette image. Essayez une autre.",
+      "loading": "Chargement…"
+    },
     "draft": {
       "starting": "Ouverture du brouillon…",
       "startFailed": "Impossible d’ouvrir le brouillon du cours.",

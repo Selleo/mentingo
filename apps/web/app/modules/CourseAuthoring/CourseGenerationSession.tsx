@@ -46,6 +46,7 @@ import { requestGenerationPending } from "./authoringReviewReadiness";
 import { isUnavailableAuthoringSession } from "./authoringSessionRecovery";
 import { authoringTaskDisplayLabels } from "./authoringTaskLabels";
 import { attachAuthoringWorkProgress } from "./authoringWorkProgress";
+import { wikipediaPage } from "./commonsImages";
 import { AuthoringActivityRail } from "./components/AuthoringActivityRail";
 import { AuthoringAssistantMessages } from "./components/AuthoringAssistantMessages";
 import { AuthoringBriefPanel, freshSessionPolicy } from "./components/AuthoringBriefPanel";
@@ -2028,6 +2029,16 @@ const CourseGenerationWorkspace = ({
           }
           composer={
             <AuthoringBriefPanel
+              articles={Array.from(
+                new Set(
+                  toolParts.flatMap(
+                    ({ part }) =>
+                      part.data.tool?.result?.sources?.flatMap(
+                        (source) => wikipediaPage(source.url) ?? [],
+                      ) ?? [],
+                  ),
+                ),
+              ).slice(-3)}
               sourceFocus={sourceFocus}
               initialInstruction={projection.requests.length ? undefined : initialInstruction}
               course={context ?? { language: session.language, chapters: [] }}

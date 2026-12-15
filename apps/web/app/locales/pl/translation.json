@@ -7154,6 +7154,16 @@
     }
   },
   "courseAuthoring": {
+    "images": {
+      "title": "Dodaj obraz jako źródło",
+      "lesson": "Wybierz lekcję",
+      "search": "Szukaj w Commons lub wklej link do pliku",
+      "review": "Do Wikimedia wysyłamy tylko zapytanie. Przed dołączeniem sprawdź źródło i prawa do użycia. Podpis pozostanie na obrazie.",
+      "attach": "Dołącz",
+      "empty": "Brak obrazów spełniających kryteria.",
+      "failed": "Nie udało się pobrać lub zweryfikować obrazu. Wybierz inny.",
+      "loading": "Wczytywanie…"
+    },
     "draft": {
       "starting": "Otwieramy szkic…",
       "startFailed": "Nie udało się otworzyć szkicu kursu.",

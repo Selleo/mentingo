@@ -7090,6 +7090,16 @@
     }
   },
   "courseAuthoring": {
+    "images": {
+      "title": "Pridėti vaizdą kaip šaltinį",
+      "lesson": "Pasirinkite pamoką",
+      "search": "Ieškoti Commons arba įklijuoti nuorodą",
+      "review": "Wikimedia siunčiama tik užklausa. Patikrinkite šaltinį ir teises. Autorystė lieka paveikslėlyje.",
+      "attach": "Pridėti",
+      "empty": "Tinkamų vaizdų nerasta.",
+      "failed": "Vaizdo nepavyko įkelti arba patikrinti. Bandykite kitą.",
+      "loading": "Įkeliama…"
+    },
     "draft": {
       "starting": "Atidaromas juodraštis…",
       "startFailed": "Nepavyko atidaryti kurso juodraščio.",

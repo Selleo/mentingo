@@ -7094,6 +7094,16 @@
     }
   },
   "courseAuthoring": {
+    "images": {
+      "title": "Přidat obrázek jako zdroj",
+      "lesson": "Vyberte lekci",
+      "search": "Hledat na Commons nebo vložit odkaz",
+      "review": "Wikimedia obdrží pouze dotaz. Zkontrolujte zdroj a práva. Údaje o autorovi zůstanou na obrázku.",
+      "attach": "Přiložit",
+      "empty": "Žádné vhodné obrázky.",
+      "failed": "Obrázek nelze načíst nebo ověřit. Zkuste jiný.",
+      "loading": "Načítání…"
+    },
     "draft": {
       "starting": "Otevíráme koncept…",
       "startFailed": "Koncept kurzu se nepodařilo otevřít.",
