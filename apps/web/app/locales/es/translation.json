@@ -6095,6 +6095,7 @@
       }
     },
     "image": {
+      "credits": "Créditos de las imágenes",
       "ariaLabel": {
         "drag": "Arrastrar imagen",
         "remove": "Quitar imagen"

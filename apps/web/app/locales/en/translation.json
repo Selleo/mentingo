@@ -6173,6 +6173,7 @@
       }
     },
     "image": {
+      "credits": "Image credits",
       "ariaLabel": {
         "drag": "Drag image",
         "remove": "Remove image"
