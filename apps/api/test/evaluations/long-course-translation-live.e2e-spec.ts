@@ -43,8 +43,9 @@ function providerStatus(error: unknown): number | undefined {
     if ("statusCode" in current && typeof current.statusCode === "number")
       return current.statusCode;
     if ("status" in current && typeof current.status === "number") return current.status;
-    current =
-      "lastError" in current ? current.lastError : "cause" in current ? current.cause : undefined;
+    if ("lastError" in current) current = current.lastError;
+    else if ("cause" in current) current = current.cause;
+    else break;
   }
 }
 
