@@ -751,6 +751,42 @@ const parseAssistantMessage = (record: AuthoringRecord): AssistantMessageView | 
   };
 };
 
+function parseImageLookup(value: unknown): Pick<QuestionView, "imageLookup"> {
+  if (!isObject(value)) return {};
+  if (Array.isArray(value.figures)) {
+    const figures = value.figures.slice(0, 12).flatMap((figure: unknown) => {
+      if (!isObject(figure)) return [];
+      const sectionId = stringValue(figure.sectionId);
+      const filename = stringValue(figure.filename);
+      if (!sectionId || !filename) return [];
+      const title = [filename, numberValue(figure.pageNumber), stringValue(figure.label)]
+        .filter(Boolean)
+        .join(" · ");
+      return [{ sectionId, title, recommended: figure.recommended === true }];
+    });
+    return { imageLookup: { figures } };
+  }
+  if (Array.isArray(value.lessonIds)) {
+    return {
+      imageLookup: {
+        lessonIds: value.lessonIds.filter((item): item is string => typeof item === "string"),
+      },
+    };
+  }
+  const query = stringValue(value.query);
+  const lessonId = stringValue(value.lessonId);
+  if (query && query.length <= 240 && !lessonId) {
+    const rankedIds = Array.isArray(value.rankedIds)
+      ? value.rankedIds
+          .filter((id): id is number => typeof id === "number" && Number.isSafeInteger(id))
+          .slice(0, 6)
+      : undefined;
+    return { imageLookup: { query, literalQuery: value.literalQuery === "true", rankedIds } };
+  }
+  if (lessonId && !query) return { imageLookup: { lessonId } };
+  return {};
+}
+
 /** Projects a normal author question; asset tasks remain a separate action path. */
 const parseQuestion = (
   record: AuthoringRecord,
@@ -775,6 +811,7 @@ const parseQuestion = (
       null,
     revision,
     prompt,
+    ...parseImageLookup(record.payload.imageLookup),
     choices: questionChoices(record.payload.choices),
     capability:
       (record.payload.capability === "web_search" ||

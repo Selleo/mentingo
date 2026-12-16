@@ -27,7 +27,6 @@ type ComposerCourse = Pick<CourseContext, "language" | "chapters"> &
   Partial<Pick<CourseContext, "courseId">>;
 
 type Props = {
-  articles?: string[];
   initialInstruction?: string;
   sourceFocus?: boolean;
   course: ComposerCourse;
@@ -149,7 +148,6 @@ export const AuthoringBriefPanel = ({
   onSubmit,
   onAnswerWithFiles,
   onSelectSources,
-  articles,
   onUploadSource,
   isUploadingSource,
   initialSourcePolicy,
@@ -525,7 +523,6 @@ export const AuthoringBriefPanel = ({
         }
         tools={
           <AuthoringToolsPopover
-            articles={articles}
             course={course}
             policy={policy}
             strictSourceMode={strictSourceMode}

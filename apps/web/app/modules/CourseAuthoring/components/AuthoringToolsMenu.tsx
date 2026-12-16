@@ -7,12 +7,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover
 import { cn } from "~/lib/utils";
 
 import { useAuthoringPopupRef } from "../hooks/useAuthoringPopupRef";
-export const TOOLS_VIEW = { ROOT: "root", IMAGES: "images", SCOPE: "scope" } as const;
+export const TOOLS_VIEW = { ROOT: "root", SCOPE: "scope" } as const;
 type ToolsView = (typeof TOOLS_VIEW)[keyof typeof TOOLS_VIEW];
 
 const VIEW_WIDTH_PX: Record<ToolsView, number> = {
   [TOOLS_VIEW.ROOT]: 320,
-  [TOOLS_VIEW.IMAGES]: 448,
   [TOOLS_VIEW.SCOPE]: 448,
 };
 
