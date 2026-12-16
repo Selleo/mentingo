@@ -83,6 +83,7 @@ type Props = {
   disabled?: boolean;
   isSubmitting?: boolean;
   sendBlocked?: boolean;
+  attachmentAnswer?: boolean;
   hasActiveGeneration?: boolean;
   onStopGeneration?: () => void;
   showExamples?: boolean;
@@ -103,6 +104,7 @@ export const AuthoringComposer = ({
   disabled,
   isSubmitting,
   sendBlocked = false,
+  attachmentAnswer = false,
   hasActiveGeneration = false,
   onStopGeneration,
   onInstructionChange,
@@ -156,7 +158,9 @@ export const AuthoringComposer = ({
     [t],
   );
   const placeholders = copy?.placeholders ?? coursePlaceholders;
-  const currentPlaceholder = placeholders[placeholderIndex] ?? placeholders[0] ?? "";
+  const currentPlaceholder = attachmentAnswer
+    ? t("courseAuthoring.conversation.useAttachedFiles")
+    : (placeholders[placeholderIndex] ?? placeholders[0] ?? "");
 
   useEffect(() => {
     if (instruction.trim().length > 0 || isFocused || placeholders.length < 2) return;
@@ -176,7 +180,7 @@ export const AuthoringComposer = ({
     !isVoiceMode &&
     !voiceBusy &&
     !hasActiveGeneration &&
-    instruction.trim().length > 0;
+    (attachmentAnswer || instruction.trim().length > 0);
   const submit = () => {
     if (canSend && isIdle()) onSubmit();
   };
@@ -356,7 +360,10 @@ export const AuthoringComposer = ({
               (!canStopGeneration && isSubmitting) ||
               (!canStopGeneration && sendBlocked) ||
               voiceBusy ||
-              (!isVoiceMode && !hasActiveGeneration && instruction.trim().length === 0)
+              (!isVoiceMode &&
+                !hasActiveGeneration &&
+                !attachmentAnswer &&
+                instruction.trim().length === 0)
             }
             onClick={primaryAction.onClick}
             aria-label={primaryAction.label}

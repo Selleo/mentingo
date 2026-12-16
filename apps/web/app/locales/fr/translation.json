@@ -7116,6 +7116,7 @@
       "deepResearchAllowed": "Recherche approfondie activée",
       "deepResearchDenied": "Recherche approfondie refusée",
       "answer": "Répondre",
+      "useAttachedFiles": "Utilise les fichiers joints pour répondre à cette question.",
       "questionAnswered": "Répondu",
       "questionOther": "Autre réponse…",
       "questionSuggestions": "Suggestions",
