@@ -192,6 +192,10 @@ async function articleImages(address: string, signal: AbortSignal) {
 }
 
 /** Resolve pasted Commons file links against the repository. Never fetch the pasted address. */
+export function verifyCommonsPages(pageIds: string, signal: AbortSignal) {
+  return query({ pageids: pageIds }, signal);
+}
+
 export async function searchCommons(term: string, signal: AbortSignal) {
   const value = term.trim();
   if (/^https?:/i.test(value)) {
@@ -257,7 +261,20 @@ export async function downloadCommons(image: CommonsImage, signal: AbortSignal) 
 }
 
 /** Keep credit visible after source cleanup, image-only insertion and course export. */
-export async function creditedFile(image: CommonsImage, blob: Blob) {
+export async function creditedFile(
+  image:
+    | CommonsImage
+    | {
+        title: string;
+        artist: string;
+        source: string;
+        requiresAttribution: boolean;
+        license: string;
+        link: string;
+        openverseDigest: string;
+      },
+  blob: Blob,
+) {
   const bitmap = await createImageBitmap(blob);
   try {
     const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
@@ -306,6 +323,11 @@ export async function creditedFile(image: CommonsImage, blob: Blob) {
     if (encoded.size > maxSize) throw new Error("Too large");
     // Keep the entire credited original portable. Core uses the dimensions only as
     // a presentation hint after matching the source version and final PNG size.
+    if ("openverseDigest" in image) {
+      return new File([encoded], "Openverse-" + image.openverseDigest.slice(0, 16) + ".png", {
+        type: "image/png",
+      });
+    }
     const prefix = image.requiresAttribution
       ? ["CommonsBY4", image.pageid, canvas.width, height, canvas.height].join("-")
       : "Commons-" + image.pageid;
