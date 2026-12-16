@@ -48,9 +48,9 @@ import { authoringTaskDisplayLabels } from "./authoringTaskLabels";
 import { attachAuthoringWorkProgress } from "./authoringWorkProgress";
 import { AuthoringActivityRail } from "./components/AuthoringActivityRail";
 import { AuthoringAssistantMessages } from "./components/AuthoringAssistantMessages";
-import { ImageLookupContext } from "./components/AuthoringImageLookup";
 import { AuthoringBriefPanel, freshSessionPolicy } from "./components/AuthoringBriefPanel";
 import { AuthoringConnectionNotice } from "./components/AuthoringConnectionNotice";
+import { ImageLookupContext } from "./components/AuthoringImageLookup";
 import {
   CourseCreationProposal,
   isCourseCreationApplied,

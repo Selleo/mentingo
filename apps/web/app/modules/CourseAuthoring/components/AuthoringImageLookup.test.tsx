@@ -3,6 +3,7 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { ApiClient } from "~/api/api-client";
+import * as assetPreviews from "~/api/queries/useAuthoringAssetPreviewUrls";
 import { renderWith } from "~/utils/testUtils";
 
 import * as commons from "../commonsImages";
@@ -240,4 +241,57 @@ it("waits for confirmation before submitting a rewritten multi-provider query", 
   await user.click(screen.getAllByRole("button")[0]);
   expect(submit).toHaveBeenCalledWith("search");
   expect(search).not.toHaveBeenCalled();
+});
+
+it("opens preview-only pages at the source and only searches again on an explicit action", async () => {
+  const submit = vi.fn();
+  const upload = vi.fn();
+  const search = vi.spyOn(commons, "searchCommons");
+  const user = userEvent.setup();
+  vi.spyOn(assetPreviews, "useAuthoringAssetPreviewUrls").mockReturnValue({
+    urls: { photo: "blob:preview" },
+    failedAssetIds: [],
+    loadingAssetIds: [],
+    isRetrying: false,
+    retryFailedPreviews: vi.fn(),
+  });
+  const image = {
+    assetId: "photo",
+    provider: "Page" as const,
+    landing: "https://example.org/",
+    title: "Roof beams",
+    digest: "a".repeat(64),
+    similar: "Steel beams",
+    recommended: true,
+  };
+  renderWith().render(
+    <ImageLookupContext.Provider
+      value={{
+        course: { courseId: "course", language: "en", chapters: [] },
+        requests: [],
+        web: true,
+        sources: [],
+        upload,
+      }}
+    >
+      <AuthoringImageLookup
+        lookup={{ query: image.landing, literalQuery: true, gallery: [image] }}
+        disabled={false}
+        submit={submit}
+        requestId="req"
+      />
+    </ImageLookupContext.Provider>,
+  );
+  expect(screen.getByRole("link", { name: /Roof beams/ })).toHaveAttribute("href", image.landing);
+  expect(search).not.toHaveBeenCalled();
+  expect(submit).not.toHaveBeenCalled();
+  const phrase = screen.getByText("Steel beams");
+  const details = phrase.closest("details");
+  if (!details) throw new Error("Missing query review");
+  await user.click(details.querySelector("summary") ?? details);
+  const confirm = details.querySelector("button");
+  if (!confirm) throw new Error("Missing confirmation");
+  await user.click(confirm);
+  expect(submit).toHaveBeenCalledWith("similar:photo");
+  expect(upload).not.toHaveBeenCalled();
 });
