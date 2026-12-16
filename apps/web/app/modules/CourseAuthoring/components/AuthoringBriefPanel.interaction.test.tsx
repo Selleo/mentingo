@@ -801,6 +801,9 @@ describe("AuthoringBriefPanel", () => {
       <AuthoringBriefPanel {...props} sources={[readySource("catalog", "catalog.pdf")]} />,
     );
     await vi.waitFor(() => expect(send).toBeEnabled());
+    expect(screen.getByTestId("course-authoring-brief-panel")).not.toHaveTextContent(
+      "Use the attached files to answer this question.",
+    );
     await user.click(send);
     await vi.waitFor(() =>
       expect(onAnswerWithFiles).toHaveBeenCalledWith(
