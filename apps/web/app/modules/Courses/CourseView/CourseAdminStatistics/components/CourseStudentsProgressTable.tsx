@@ -192,26 +192,28 @@ export function CourseStudentsProgressTable({
             {
               id: "version",
               header: () => (
-                <span className="body-sm whitespace-nowrap">
-                  {t("courseVersion.report.versionColumn")}
-                </span>
+                <span className="whitespace-nowrap">{t("courseVersion.report.versionColumn")}</span>
               ),
               cell: ({ row }: { row: { original: CourseStudentsProgressColumn } }) => (
                 <div
                   data-testid={COURSE_STATISTICS_HANDLES.progressVersionCell(
                     row.original.studentId,
                   )}
-                  className="whitespace-nowrap"
+                  className="flex w-max items-center gap-2 whitespace-nowrap"
                 >
-                  <div>{row.original.learnerVersionNumber ?? "—"}</div>
+                  {row.original.learnerVersionNumber ? (
+                    <Badge variant="default">{row.original.learnerVersionNumber}</Badge>
+                  ) : (
+                    <span className="text-neutral-500">—</span>
+                  )}
                   {row.original.completedAt && (
-                    <p className="text-xs text-neutral-700">
+                    <Badge variant="successFilled">
                       {row.original.completedVersionNumber
                         ? t("courseVersion.report.completedVersion", {
                             version: row.original.completedVersionNumber,
                           })
                         : t("courseVersion.history.completedBeforeVersioning")}
-                    </p>
+                    </Badge>
                   )}
                 </div>
               ),
