@@ -7096,7 +7096,10 @@
   },
   "courseAuthoring": {
     "images": {
-      "confirmQuery": "Vyhledat tuto frázi na Wikimedia Commons?",
+      "confirmQuery": "Vyhledat tuto frázi na webu?",
+      "similar": "Najít podobné obrázky",
+      "previewOnly": "Pouze náhled · Neověřená práva",
+      "confirmRights": "Práva ověřena. Přiložit",
       "recommended": "Doporučeno",
       "attach": "Přiložit",
       "empty": "Žádné vhodné obrázky.",

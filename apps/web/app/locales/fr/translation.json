@@ -6812,7 +6812,10 @@
   },
   "courseAuthoring": {
     "images": {
-      "confirmQuery": "Rechercher cette expression sur Wikimedia Commons ?",
+      "confirmQuery": "Rechercher cette expression sur le Web ?",
+      "similar": "Trouver des images similaires",
+      "previewOnly": "Aperçu uniquement · Droits non vérifiés",
+      "confirmRights": "Droits vérifiés. Joindre",
       "recommended": "Recommandée",
       "attach": "Joindre",
       "empty": "Aucune image admissible.",

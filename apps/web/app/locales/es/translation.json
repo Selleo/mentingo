@@ -7018,7 +7018,10 @@
   },
   "courseAuthoring": {
     "images": {
-      "confirmQuery": "¿Buscar esta frase en Wikimedia Commons?",
+      "confirmQuery": "¿Buscar esta frase en la web?",
+      "similar": "Buscar imágenes similares",
+      "previewOnly": "Solo vista previa · Derechos sin verificar",
+      "confirmRights": "He verificado los derechos. Adjuntar",
       "recommended": "Recomendada",
       "attach": "Adjuntar",
       "empty": "No hay imágenes aptas.",

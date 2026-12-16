@@ -3,11 +3,18 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useAuthoringAssetPreviewUrls } from "~/api/queries/useAuthoringAssetPreviewUrls";
-import { cn } from "~/lib/utils";
 import { Button } from "~/components/ui/button";
+import { cn } from "~/lib/utils";
 
-import { searchCommons, downloadCommons, creditedFile, type CommonsImage } from "../commonsImages";
+import {
+  searchCommons,
+  verifyCommonsPages,
+  downloadCommons,
+  creditedFile,
+  type CommonsImage,
+} from "../commonsImages";
 import { listCourseImages, listLessonImages, lessonFile } from "../courseImages";
+import { confirmedOriginal } from "../publicGallery";
 
 import type {
   CourseContext,
@@ -123,7 +130,20 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
         .join(",")
     : "";
   const figures = "figures" in lookup ? lookup.figures : [];
-  const figureIds = figures.map((figure) => figure.sectionId);
+  const gallery =
+    "query" in lookup && context?.web && lookup.literalQuery ? lookup.gallery : undefined;
+  const pageIds = gallery
+    ?.flatMap((image) => (image.provider === "Commons" && image.pageId ? [image.pageId] : []))
+    .join("|");
+  const useFallback = "query" in lookup && lookup.fallbackCommons;
+  const confirmSearch = "query" in lookup && lookup.confirmSearch;
+  const [confirmId, setConfirmId] = useState<string>();
+  const figureIds = [
+    ...figures.map((figure) => figure.sectionId),
+    ...(gallery ?? [])
+      .filter((image) => image.provider !== "Commons")
+      .map((image) => image.assetId),
+  ];
   const previews = useAuthoringAssetPreviewUrls({
     courseId: courseId ?? "",
     sessionId: context?.sessionId,
@@ -132,21 +152,22 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
   });
   const rankedIds = "query" in lookup ? (lookup.rankedIds ?? []) : [];
   const bestId = rankedIds.find((id) => allResults.some((image) => image.pageid === id));
-  const results = allResults.slice(0, 6);
+  const results = gallery && !useFallback ? [] : allResults.slice(0, 6);
   const best = allResults.find((image) => image.pageid === bestId);
-  if (best && !results.includes(best)) results.splice(5, 1, best);
+  if (!gallery && best && !results.includes(best)) results.splice(5, 1, best);
   let recommended = -1;
   if (bestId !== undefined) recommended = results.findIndex((image) => image.pageid === bestId);
-  else if (!("query" in lookup && lookup.rankedIds))
+  else if (!gallery && !("query" in lookup && lookup.rankedIds))
     recommended = matchingImage(
       query,
       results.map((image) => image.title),
     );
   const web = Boolean(query && context?.web);
   const instruction = context?.requests.find((item) => item.requestId === requestId)?.instruction;
-  // A model-composed query may contain private context. Show it before sending it to Commons.
+  // A model-composed query may contain private context. Show it before sending it to public indexes.
   const allowedSearch =
     web &&
+    !confirmSearch &&
     (approved ||
       ("query" in lookup && lookup.literalQuery) ||
       Boolean(instruction?.includes(query)));
@@ -168,7 +189,10 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
       setBusy(true);
       try {
         if (allowedSearch) {
-          const found = await searchCommons(query, abort.signal);
+          if (pageIds === "" && !useFallback) return;
+          const found = pageIds
+            ? await verifyCommonsPages(pageIds, abort.signal)
+            : await searchCommons(query, abort.signal);
           if (!abort.signal.aborted) setResults(found);
         } else if (courseId && language && scopedIds) {
           const found = await listCourseImages(
@@ -190,7 +214,17 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
     };
     void load();
     return () => abort.abort();
-  }, [allowedLesson, allowedSearch, courseId, language, lessonId, query, scopedIds]);
+  }, [
+    allowedLesson,
+    allowedSearch,
+    courseId,
+    language,
+    lessonId,
+    query,
+    scopedIds,
+    pageIds,
+    useFallback,
+  ]);
 
   useEffect(() => {
     if (!disabled && pending && source?.status === "ready" && !sent.current) {
@@ -221,9 +255,10 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
 
   return (
     <div className="max-h-[65vh] w-full space-y-2 overflow-auto p-1" aria-busy={busy}>
-      {prompt && (results.length > 0 || images.length > 0 || figures.length > 0) && (
-        <p className="text-sm">{prompt}</p>
-      )}
+      {prompt &&
+        (gallery?.length || results.length > 0 || images.length > 0 || figures.length > 0) && (
+          <p className="text-sm">{prompt}</p>
+        )}
       {web && !allowedSearch && (
         <div className="space-y-2 rounded-xl border p-3">
           <p className="text-sm">{t("courseAuthoring.images.confirmQuery")}</p>
@@ -233,7 +268,10 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
             variant="outline"
             size="sm"
             disabled={disabled}
-            onClick={() => setApproved(true)}
+            onClick={() => {
+              if (confirmSearch) void submit("search");
+              else setApproved(true);
+            }}
           >
             {t("courseAuthoring.tools.webSearch")}
           </Button>
@@ -254,6 +292,10 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
       )}
       {!busy &&
         !error &&
+        !gallery?.some(
+          (image) =>
+            image.provider !== "Commons" || allResults.some((file) => file.pageid === image.pageId),
+        ) &&
         !figures.length &&
         !images.length &&
         !results.length &&
@@ -263,7 +305,10 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
           {t("courseAuthoring.images.attach")}
         </Button>
       )}
-      {(images.length > 0 || figures.length > 0 || results.length > 0) && (
+      {(Boolean(gallery?.length) ||
+        images.length > 0 ||
+        figures.length > 0 ||
+        results.length > 0) && (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3 p-1">
           {images.map((image, index) => (
             <ImageChoice
@@ -287,6 +332,116 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
                 />
               ),
           )}
+          {gallery?.map((image) => {
+            const commons =
+              image.provider === "Commons"
+                ? allResults.find((file) => file.pageid === image.pageId)
+                : undefined;
+            const src = commons?.preview ?? previews.urls[image.assetId];
+            if (!src) return null;
+            const importable = image.provider === "Openverse" && image.importId && image.license;
+            const source = commons?.source ?? image.landing;
+            const label = commons?.title ?? image.title;
+            const license = commons?.license ?? image.license;
+            const artist = commons?.artist ?? image.creator;
+            return (
+              <div key={image.assetId} className="min-w-0 space-y-1">
+                {commons || importable ? (
+                  <ImageChoice
+                    src={src}
+                    title={label}
+                    external={Boolean(commons)}
+                    recommended={image.recommended}
+                    disabled={locked}
+                    onSelect={() => {
+                      if (commons)
+                        void attach(async (signal) =>
+                          creditedFile(commons, await downloadCommons(commons, signal)),
+                        );
+                      else setConfirmId(image.assetId);
+                    }}
+                  />
+                ) : (
+                  <a
+                    href={source}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={cn(
+                      "relative flex w-full flex-col overflow-hidden rounded-xl border bg-white focus-visible:ring-2",
+                      image.recommended && "ring-2 ring-primary-500",
+                    )}
+                  >
+                    <img
+                      src={src}
+                      loading="lazy"
+                      alt=""
+                      className="aspect-[4/3] w-full bg-neutral-50 object-contain"
+                    />
+                    {image.recommended && (
+                      <span className="absolute left-2 top-2 rounded-md bg-primary-600 px-2 py-1 text-xs text-white">
+                        {t("courseAuthoring.images.recommended")}
+                      </span>
+                    )}
+                    <span className="px-3 py-2 text-xs">
+                      <span className="line-clamp-2 h-8 break-words leading-4">{label}</span>
+                    </span>
+                  </a>
+                )}
+                <a
+                  className="block truncate px-2 text-xs text-neutral-600 underline"
+                  href={source}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {new URL(source).hostname} ↗
+                </a>
+                {license ? (
+                  <details className="px-2 text-xs text-neutral-600">
+                    <summary className="cursor-pointer">{license}</summary>
+                    <p className="break-words">{artist}</p>
+                  </details>
+                ) : (
+                  <span className="block px-2 text-xs text-neutral-600">
+                    {t("courseAuthoring.images.previewOnly")}
+                  </span>
+                )}
+                {image.similar && (
+                  <details className="px-2 text-xs">
+                    <summary className="cursor-pointer text-primary-700">
+                      {t("courseAuthoring.images.similar")}
+                    </summary>
+                    <p className="my-1 break-words">{image.similar}</p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={locked}
+                      onClick={() => void submit("similar:" + image.assetId)}
+                    >
+                      {t("courseAuthoring.tools.webSearch")}
+                    </Button>
+                  </details>
+                )}
+                {confirmId === image.assetId && importable && courseId && context?.sessionId && (
+                  <Button
+                    type="button"
+                    className="h-auto whitespace-normal"
+                    size="sm"
+                    disabled={locked}
+                    onClick={() => {
+                      const sessionId = context.sessionId;
+                      if (sessionId)
+                        void attach((signal) =>
+                          confirmedOriginal(image, courseId, sessionId, signal),
+                        );
+                    }}
+                  >
+                    {t("courseAuthoring.images.confirmRights")}
+                  </Button>
+                )}
+              </div>
+            );
+          })}
           {web &&
             results.map((image, index) => (
               <div className="min-w-0 space-y-1" key={image.pageid}>

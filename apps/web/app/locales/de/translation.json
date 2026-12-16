@@ -7076,7 +7076,10 @@
   },
   "courseAuthoring": {
     "images": {
-      "confirmQuery": "Diesen Ausdruck auf Wikimedia Commons suchen?",
+      "confirmQuery": "Im Web nach diesem Ausdruck suchen?",
+      "similar": "Ähnliche Bilder finden",
+      "previewOnly": "Nur Vorschau · Rechte ungeklärt",
+      "confirmRights": "Rechte geprüft. Anhängen",
       "recommended": "Empfohlen",
       "attach": "Anhängen",
       "empty": "Keine passenden Bilder gefunden.",

@@ -7098,7 +7098,10 @@
   },
   "courseAuthoring": {
     "images": {
-      "confirmQuery": "Search Wikimedia Commons for this phrase?",
+      "confirmQuery": "Search the web for this phrase?",
+      "similar": "Find similar images",
+      "previewOnly": "Preview only · Rights unverified",
+      "confirmRights": "I verified the rights. Attach",
       "recommended": "Recommended",
       "attach": "Attach",
       "empty": "No eligible images found.",

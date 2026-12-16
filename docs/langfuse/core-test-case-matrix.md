@@ -476,3 +476,5 @@ These tests exercise application behavior using synthetic fixtures. The model ca
 - [Underlying regression catalogue](./core-test-case-matrix.md#underlying-regression-catalogue-54-cases)
 - [Evaluator calibration cases](./core-test-case-matrix.md#evaluator-calibration-cases)
 - [Course-media fixtures](../evaluation-datasets/course-generator-media-v1.json)
+
+See [Public image discovery v2](./core-evaluation-runbook.md#public-image-discovery-v2) for the manual gallery scenarios. These do not increment the automated counts.

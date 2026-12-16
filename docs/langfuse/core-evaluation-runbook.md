@@ -398,3 +398,16 @@ Record the model, source identity, proposed operations, apply receipt, readback 
 ### Image gallery acceptance · v1
 
 With web access disabled, ask for all course images. Use two content lessons sharing one resource and a third out of scope. Expect one tile for the shared resource and no restricted images. Repeat with a selected illustrated PDF. Check the filename and page, select a figure by keyboard and verify no duplicate upload. Reopening its preview after answering must fail. Check that Skip leaves the course unchanged. With web access enabled verify the credit link opens independently and clicking a photo imports only the selected licensed result. A unique matching title may be highlighted. Ambiguous results must not receive a default recommendation. These are manual acceptance cases, separate from the automated registry.
+
+### Public image discovery v2
+
+| Request or condition                                            | Acceptance check                                                                                                           |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Find construction-site photos with web on and standard research | Confirm a rewritten phrase before discovery. Compare thumbnails. At most one recommendation. No automatic insert.          |
+| Show images on a named public page                              | Page results only. Links open the source. No import or fallback to unrelated results.                                      |
+| Find similar                                                    | Inspect the phrase before submitting. Only that candidate's saved phrase should be used. The previous preview must expire. |
+| Select an eligible Openverse photo                              | Check source and confirm. Changed file or metadata blocks import. CC BY 4.0 retains credit. CC0 has no strip.              |
+| Disable web or decline                                          | No public discovery. Course and selected document images remain available.                                                 |
+| Ranking fails or one index times out                            | Show remaining usable choices. No invented recommendation. Skip preserves the course.                                      |
+
+Manual acceptance scenarios. The browser, provider and saved-lesson checks require separate evidence.

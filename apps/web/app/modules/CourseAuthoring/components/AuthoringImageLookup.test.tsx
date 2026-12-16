@@ -172,24 +172,22 @@ it("selects a saved figure without another upload", async () => {
 });
 
 it("shows a verified literal query immediately and highlights only an eligible ranked file", async () => {
-  const search = vi
-    .spyOn(commons, "searchCommons")
-    .mockResolvedValue(
-      [11, 12].map((pageid) => ({
-        pageid,
-        requiresAttribution: false,
-        title: "Construction " + pageid,
-        artist: "Author",
-        license: "CC0",
-        link: "",
-        source: "https://commons.wikimedia.org/",
-        url: "https://upload.wikimedia.org/image.png",
-        preview: "https://upload.wikimedia.org/thumb.png",
-        sha1: "a".repeat(40),
-        size: 1220,
-        mime: "image/png" as const,
-      })),
-    );
+  const search = vi.spyOn(commons, "searchCommons").mockResolvedValue(
+    [11, 12].map((pageid) => ({
+      pageid,
+      requiresAttribution: false,
+      title: "Construction " + pageid,
+      artist: "Author",
+      license: "CC0",
+      link: "",
+      source: "https://commons.wikimedia.org/",
+      url: "https://upload.wikimedia.org/image.png",
+      preview: "https://upload.wikimedia.org/thumb.png",
+      sha1: "a".repeat(40),
+      size: 1220,
+      mime: "image/png" as const,
+    })),
+  );
   renderWith().render(
     <ImageLookupContext.Provider
       value={{
@@ -213,4 +211,33 @@ it("shows a verified literal query immediately and highlights only an eligible r
   expect(tile).toHaveClass("ring-2");
   expect(screen.getByRole("button", { name: /Construction 11/ })).not.toHaveClass("ring-2");
   expect(search).toHaveBeenCalledWith("construction sites", expect.anything());
+});
+
+it("waits for confirmation before submitting a rewritten multi-provider query", async () => {
+  const submit = vi.fn();
+  const search = vi.spyOn(globalThis, "fetch");
+  const user = userEvent.setup();
+  renderWith().render(
+    <ImageLookupContext.Provider
+      value={{
+        course: { courseId: "course", language: "en", chapters: [] },
+        web: true,
+        upload: vi.fn(),
+        requests: [],
+        sources: [],
+      }}
+    >
+      <AuthoringImageLookup
+        lookup={{ query: "construction sites", confirmSearch: true }}
+        requestId="req"
+        disabled={false}
+        submit={submit}
+      />
+    </ImageLookupContext.Provider>,
+  );
+  expect(screen.getByText("construction sites")).toBeVisible();
+  expect(submit).not.toHaveBeenCalled();
+  await user.click(screen.getAllByRole("button")[0]);
+  expect(submit).toHaveBeenCalledWith("search");
+  expect(search).not.toHaveBeenCalled();
 });

@@ -7092,7 +7092,10 @@
   },
   "courseAuthoring": {
     "images": {
-      "confirmQuery": "Ieškoti šios frazės „Wikimedia Commons“?",
+      "confirmQuery": "Ieškoti šios frazės internete?",
+      "similar": "Rasti panašių vaizdų",
+      "previewOnly": "Tik peržiūra · Teisės nepatvirtintos",
+      "confirmRights": "Teisės patikrintos. Pridėti",
       "recommended": "Rekomenduojama",
       "attach": "Pridėti",
       "empty": "Tinkamų vaizdų nerasta.",

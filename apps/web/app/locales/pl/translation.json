@@ -7156,7 +7156,10 @@
   },
   "courseAuthoring": {
     "images": {
-      "confirmQuery": "Wyszukać tę frazę w Wikimedia Commons?",
+      "confirmQuery": "Wyszukać tę frazę w internecie?",
+      "similar": "Znajdź podobne grafiki",
+      "previewOnly": "Tylko podgląd · Niezweryfikowane prawa",
+      "confirmRights": "Potwierdzam prawa do użycia. Załącz",
       "recommended": "Polecana",
       "attach": "Dołącz",
       "empty": "Brak obrazów spełniających kryteria.",
