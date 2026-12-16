@@ -221,7 +221,9 @@
       "accessDenied": "Vous n'avez pas l'autorisation d'exporter ce contenu.",
       "liveTrainingIncomplete": "Une formation en direct liée à ce cours est incomplète et ne peut pas être exportée.",
       "courseNotFound": "Le cours à exporter est introuvable.",
-      "categoryNotFound": "La catégorie du cours est introuvable."
+      "categoryNotFound": "La catégorie du cours est introuvable.",
+      "assetTooLarge": "Les fichiers du cours sont trop volumineux pour un paquet Mentingo.",
+      "archiveTooLarge": "Le paquet Mentingo est trop volumineux."
     },
     "progress": {
       "waiting": "En attente de démarrage…",

@@ -221,7 +221,9 @@
       "accessDenied": "You do not have permission to export this content.",
       "liveTrainingIncomplete": "A Live Training linked to this course is incomplete and cannot be exported.",
       "courseNotFound": "The course to export was not found.",
-      "categoryNotFound": "The course category was not found."
+      "categoryNotFound": "The course category was not found.",
+      "assetTooLarge": "The course's files are too large to fit in a Mentingo package.",
+      "archiveTooLarge": "The Mentingo package is too large."
     },
     "progress": {
       "waiting": "Waiting to start…",
