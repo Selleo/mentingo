@@ -68,7 +68,7 @@ it.each([{ lessonId: "lesson" }, { lessonIds: ["lesson", "outside"] }])(
       .spyOn(ApiClient.api, "lessonControllerGetLessonResource")
       .mockResolvedValue({ data: new Blob(["pixels"], { type: "image/png" }) } as never);
     const upload = vi.fn().mockResolvedValue("source");
-    renderWith().render(
+    renderWith({ withQuery: true }).render(
       <ImageLookupContext.Provider
         value={{ course, web: false, upload, requests: [], sources: [] }}
       >
@@ -98,7 +98,7 @@ it("never searches externally when web is off, and lets the author skip", async 
   const submit = vi.fn();
   const search = vi.spyOn(globalThis, "fetch");
   const user = userEvent.setup();
-  renderWith().render(
+  renderWith({ withQuery: true }).render(
     <ImageLookupContext.Provider
       value={{
         course: { courseId: "course", language: "en", chapters: [] },
@@ -144,7 +144,7 @@ it("selects a saved figure without another upload", async () => {
     },
   );
   try {
-    const view = renderWith().render(
+    const view = renderWith({ withQuery: true }).render(
       <ImageLookupContext.Provider
         value={{
           course: { courseId: "course", language: "en", chapters: [] },
@@ -189,7 +189,7 @@ it("shows a verified literal query immediately and highlights only an eligible r
       mime: "image/png" as const,
     })),
   );
-  renderWith().render(
+  renderWith({ withQuery: true }).render(
     <ImageLookupContext.Provider
       value={{
         course: { courseId: "course", language: "en", chapters: [] },
@@ -218,7 +218,7 @@ it("waits for confirmation before submitting a rewritten multi-provider query", 
   const submit = vi.fn();
   const search = vi.spyOn(globalThis, "fetch");
   const user = userEvent.setup();
-  renderWith().render(
+  renderWith({ withQuery: true }).render(
     <ImageLookupContext.Provider
       value={{
         course: { courseId: "course", language: "en", chapters: [] },
@@ -264,7 +264,7 @@ it("opens preview-only pages at the source and only searches again on an explici
     similar: "Steel beams",
     recommended: true,
   };
-  renderWith().render(
+  renderWith({ withQuery: true }).render(
     <ImageLookupContext.Provider
       value={{
         course: { courseId: "course", language: "en", chapters: [] },
