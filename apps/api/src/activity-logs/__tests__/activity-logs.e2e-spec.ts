@@ -199,9 +199,8 @@ describe("Activity Logs E2E", () => {
         isFreemium: false,
       };
 
-      const { id: chapterId } = await adminChapterService.createChapterForCourse(
-        createBody,
-        currentAdminUser,
+      const { id: chapterId } = await inTenant(() =>
+        adminChapterService.createChapterForCourse(createBody, currentAdminUser),
       );
 
       return chapterId;
@@ -221,14 +220,16 @@ describe("Activity Logs E2E", () => {
     it("should record UPDATE activity log when chapter is updated", async () => {
       const chapterId = await createChapter();
 
-      await adminChapterService.updateChapter(
-        chapterId,
-        {
-          title: "Updated Chapter",
-          language: "en",
-          isFreemium: true,
-        },
-        currentAdminUser,
+      await inTenant(() =>
+        adminChapterService.updateChapter(
+          chapterId,
+          {
+            title: "Updated Chapter",
+            language: "en",
+            isFreemium: true,
+          },
+          currentAdminUser,
+        ),
       );
 
       const logsAfterUpdate = await waitForLogs({ resourceId: chapterId }, 2);
@@ -246,7 +247,7 @@ describe("Activity Logs E2E", () => {
     it("should record DELETE activity log when chapter is deleted", async () => {
       const chapterId = await createChapter();
 
-      await adminChapterService.removeChapter(chapterId, currentAdminUser);
+      await inTenant(() => adminChapterService.removeChapter(chapterId, currentAdminUser));
 
       const logsAfterDelete = await waitForLogs({ resourceId: chapterId }, 2);
       const deleteLog = logsAfterDelete[logsAfterDelete.length - 1];
@@ -262,23 +263,27 @@ describe("Activity Logs E2E", () => {
     const createLesson = async () => {
       const course = await courseFactory.create({ authorId: currentAdminUser.userId });
 
-      const { id: chapterId } = await adminChapterService.createChapterForCourse(
-        {
-          courseId: course.id,
-          title: "Lesson Chapter",
-          isFreemium: false,
-        },
-        currentAdminUser,
+      const { id: chapterId } = await inTenant(() =>
+        adminChapterService.createChapterForCourse(
+          {
+            courseId: course.id,
+            title: "Lesson Chapter",
+            isFreemium: false,
+          },
+          currentAdminUser,
+        ),
       );
 
-      const lessonId = await adminLessonService.createLessonForChapter(
-        {
-          chapterId: chapterId,
-          title: "Initial Lesson",
-          type: LESSON_TYPES.CONTENT,
-          description: "Lesson description",
-        } satisfies CreateLessonBody,
-        currentAdminUser,
+      const lessonId = await inTenant(() =>
+        adminLessonService.createLessonForChapter(
+          {
+            chapterId: chapterId,
+            title: "Initial Lesson",
+            type: LESSON_TYPES.CONTENT,
+            description: "Lesson description",
+          } satisfies CreateLessonBody,
+          currentAdminUser,
+        ),
       );
 
       return lessonId;
@@ -298,15 +303,17 @@ describe("Activity Logs E2E", () => {
     it("should record UPDATE activity log when lesson is updated", async () => {
       const lessonId = await createLesson();
 
-      await adminLessonService.updateLesson(
-        lessonId,
-        {
-          language: "en",
-          title: "Updated Lesson",
-          description: "Updated description",
-          type: LESSON_TYPES.CONTENT,
-        } satisfies UpdateLessonBody,
-        currentAdminUser,
+      await inTenant(() =>
+        adminLessonService.updateLesson(
+          lessonId,
+          {
+            language: "en",
+            title: "Updated Lesson",
+            description: "Updated description",
+            type: LESSON_TYPES.CONTENT,
+          } satisfies UpdateLessonBody,
+          currentAdminUser,
+        ),
       );
 
       const logsAfterUpdate = await waitForLogs({ resourceId: lessonId }, 2);
@@ -323,7 +330,7 @@ describe("Activity Logs E2E", () => {
     it("should record DELETE activity log when lesson is deleted", async () => {
       const lessonId = await createLesson();
 
-      await adminLessonService.removeLesson(lessonId, currentAdminUser);
+      await inTenant(() => adminLessonService.removeLesson(lessonId, currentAdminUser));
 
       const logsAfterDelete = await waitForLogs({ resourceId: lessonId }, 2);
       const deleteLog = logsAfterDelete[logsAfterDelete.length - 1];
