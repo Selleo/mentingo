@@ -1,7 +1,7 @@
+import { COURSE_VERSION_CHANGE_KINDS } from "@repo/shared";
 import { Type } from "@sinclair/typebox";
 
 import { UUIDSchema } from "src/common";
-import { COURSE_VERSION_CHANGE_KINDS } from "src/course-versions/comparison/course-version-comparison.constants";
 
 import { courseVersionActorSchema } from "./course-version-actor.schema";
 

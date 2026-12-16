@@ -56,6 +56,19 @@ export class CourseVersionService {
     return currentVersionId;
   }
 
+  async getCurrentPublishedVersion(courseId: UUIDType, dbInstance?: DatabasePg) {
+    const currentVersion = await this.courseVersionRepository.findLatestPublishedVersion(
+      courseId,
+      dbInstance,
+    );
+
+    if (!currentVersion) {
+      throw new Error(`Course ${courseId} has no published version`);
+    }
+
+    return currentVersion;
+  }
+
   /** The version that authoring writes new content into: the draft, or the current version. */
   async getAuthoringVersionId(courseId: UUIDType, dbInstance?: DatabasePg) {
     const draftVersionId = await this.courseVersionRepository.findDraftVersionId(
@@ -177,8 +190,8 @@ export class CourseVersionService {
     return version;
   }
 
-  async canWriteLessonContent(lessonId: UUIDType) {
-    const version = await this.courseVersionRepository.findVersionOfLesson(lessonId);
+  async canWriteVersionContent(courseVersionId: UUIDType) {
+    const version = await this.courseVersionRepository.findVersionById(courseVersionId);
 
     return !version || (await this.findContentWriteBlocker(version)) === null;
   }

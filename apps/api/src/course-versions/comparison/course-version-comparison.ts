@@ -1,11 +1,14 @@
+import {
+  COURSE_VERSION_CHANGE_KINDS,
+  LESSON_VERSION_CHANGE_STATUSES,
+  SUPPORTED_LANGUAGES,
+} from "@repo/shared";
 import { isEqual, isPlainObject } from "lodash";
 import { match } from "ts-pattern";
 
 import {
-  COURSE_VERSION_CHANGE_KINDS,
   DERIVED_MARKUP_ATTRIBUTES,
   LESSON_CONTENT_SNAPSHOT_KEYS,
-  LESSON_VERSION_CHANGE_STATUSES,
   VERSION_IDENTITY_FIELDS,
   VERSION_WORDING_FIELDS,
   WORDING_UPDATE_KINDS,
@@ -21,7 +24,7 @@ import type {
   VersionWordingUpdate,
   VersionWordingValue,
 } from "./course-version-comparison.types";
-import type { LocalizedText } from "@repo/shared";
+import type { LocalizedText, SupportedLanguages } from "@repo/shared";
 import type { UUIDType } from "src/common";
 import type { SourceSnapshot } from "src/course-transfer/types/course-transfer-graph.types";
 
@@ -122,6 +125,26 @@ const collectTextTokens = (value: unknown, prefix: string): string[] => {
   );
 };
 
+const singleLanguageTextFieldsOf = (source: string): string[] =>
+  source in VERSION_WORDING_FIELDS
+    ? Object.entries(
+        VERSION_WORDING_FIELDS[source as VersionWordingSource] as Record<string, { kind: string }>,
+      )
+        .filter(([, { kind }]) => kind === WORDING_VALUE_KINDS.SINGLE_LANGUAGE_TEXT)
+        .map(([field]) => field)
+    : [];
+
+/**
+ * Rows stored once per language carry their language only inside the wording value; the language
+ * is structure, so each language's row pairs only with the same language's row.
+ */
+const wordingLanguagesOf = (source: string, row: SnapshotRow): [string, unknown][] =>
+  singleLanguageTextFieldsOf(source).map((field) => {
+    const value = row[field];
+    const languages = isPlainObject(value) ? Object.keys(value as SnapshotRow).sort() : [];
+    return [`${field}:languages`, languages];
+  });
+
 /** The fields that make up a row's structure, with references to sibling rows replaced by keys. */
 const structuralFields = (
   source: string,
@@ -131,15 +154,16 @@ const structuralFields = (
 ) => {
   const wordingFields = new Set(wordingFieldsOf(source));
 
-  return Object.fromEntries(
-    Object.entries(row)
+  return Object.fromEntries([
+    ...Object.entries(row)
       .filter(([field]) => !VERSION_IDENTITY_FIELDS.has(field) && !wordingFields.has(field))
       .flatMap(([field, value]): [string, unknown][] => {
         if (!isReferenceField(field)) return [[field, normalizeText(value, tokenById)]];
         const referencedKey = typeof value === "string" ? keyOfReference(field, value) : undefined;
         return referencedKey ? [[field, referencedKey]] : [];
       }),
-  );
+    ...wordingLanguagesOf(source, row),
+  ]);
 };
 
 const blankIdsInPromptOrder = (question: SnapshotRow, blankIds: Set<string>) => {
@@ -585,16 +609,82 @@ const compareChapters = (published: DescribedVersion, draft: DescribedVersion) =
   return { chaptersChanged, wordingChanges };
 };
 
+const SUPPORTED_LANGUAGE_CODES = new Set<string>(Object.values(SUPPORTED_LANGUAGES));
+
+const isLanguageKeyed = (value: unknown): value is Record<string, unknown> =>
+  isPlainObject(value) &&
+  Object.keys(value as object).length > 0 &&
+  Object.keys(value as object).every((key) => SUPPORTED_LANGUAGE_CODES.has(key));
+
+const isLanguageList = (value: unknown): value is string[] =>
+  Array.isArray(value) &&
+  value.length > 0 &&
+  value.every((item) => typeof item === "string" && SUPPORTED_LANGUAGE_CODES.has(item));
+
+/** The languages a row is stored for, when it is stored once per language. */
+const rowLanguagesOf = (source: string, row: SnapshotRow): string[] => {
+  if (typeof row.language === "string") return [row.language];
+
+  return singleLanguageTextFieldsOf(source).flatMap((field) =>
+    isLanguageKeyed(row[field]) ? Object.keys(row[field] as object) : [],
+  );
+};
+
+const valueInLanguages = (value: unknown, languages: Set<string>): unknown => {
+  if (isLanguageKeyed(value)) {
+    return Object.fromEntries(
+      Object.entries(value).filter(([language]) => languages.has(language)),
+    );
+  }
+  if (isLanguageList(value)) return value.filter((language) => languages.has(language));
+  return value;
+};
+
+/**
+ * The snapshot as learners of the given languages see it: translations into other languages, rows
+ * stored only for other languages and other languages in language lists are left out.
+ */
+const snapshotInLanguages = (
+  snapshot: SourceSnapshot,
+  comparedLanguages: SupportedLanguages[],
+): SourceSnapshot => {
+  const languages = new Set<string>(comparedLanguages);
+  const rowInLanguages = (source: string, row: SnapshotRow): SnapshotRow[] => {
+    const rowLanguages = rowLanguagesOf(source, row);
+    if (rowLanguages.length && !rowLanguages.some((language) => languages.has(language))) return [];
+
+    return [
+      Object.fromEntries(
+        Object.entries(row).map(([field, value]) => [field, valueInLanguages(value, languages)]),
+      ),
+    ];
+  };
+
+  return Object.fromEntries(
+    Object.entries(snapshot).map(([source, rows]) => [
+      source,
+      Array.isArray(rows)
+        ? rows.flatMap((row) =>
+            isPlainObject(row) ? rowInLanguages(source, row as SnapshotRow) : [row],
+          )
+        : rows,
+    ]),
+  ) as unknown as SourceSnapshot;
+};
+
 /**
  * Compares a draft with the current version. Lessons and chapters are matched by lineage; their
- * content by what it is. A change outside the wording fields makes the draft structural.
+ * content by what it is. A change outside the wording fields makes the draft structural. Only the
+ * current version's languages are compared: content added in a new language changes nothing for
+ * its learners.
  */
 export const compareCourseVersions = (
   publishedSnapshot: SourceSnapshot,
   draftSnapshot: SourceSnapshot,
 ): CourseVersionComparison => {
-  const published = describeVersion(publishedSnapshot);
-  const draft = describeVersion(draftSnapshot);
+  const comparedLanguages = publishedSnapshot.course.availableLocales;
+  const published = describeVersion(snapshotInLanguages(publishedSnapshot, comparedLanguages));
+  const draft = describeVersion(snapshotInLanguages(draftSnapshot, comparedLanguages));
   const chapterComparison = compareChapters(published, draft);
   const lessonLineageIds = [
     ...new Set([...published.lessonsByLineage.keys(), ...draft.lessonsByLineage.keys()]),

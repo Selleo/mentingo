@@ -20,8 +20,8 @@ export function usePublishCourseDraftWording() {
         await ApiClient.api.courseVersionControllerPublishCourseDraftWording(courseId);
       return response.data;
     },
-    onSuccess: async () => {
-      forgetDraftIds();
+    onSuccess: async (_data, courseId) => {
+      forgetDraftIds(courseId);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: COURSE_VERSIONS_QUERY_KEY }),
         queryClient.invalidateQueries({ queryKey: [COURSE_QUERY_KEY] }),

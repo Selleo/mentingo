@@ -1,4 +1,4 @@
-import { COURSE_VERSION_STATUSES } from "@repo/shared";
+import { COURSE_LEARNING_STATE_KINDS, COURSE_VERSION_STATUSES } from "@repo/shared";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { alias, QueryBuilder } from "drizzle-orm/pg-core";
 import { match } from "ts-pattern";
@@ -66,6 +66,40 @@ const activeRunCourseVersionId = (courseId: CourseIdReference, studentId: UUIDTy
     )
     .orderBy(...activeLearningStateFirst(learnerRun))
     .limit(1)})`;
+
+const currentRunCourseVersionId = (courseId: CourseIdReference, studentId: UUIDType | SQLWrapper) =>
+  sql<UUIDType>`(${queryBuilder
+    .select({ courseVersionId: learnerRun.courseVersionId })
+    .from(learnerRun)
+    .where(
+      and(
+        eq(learnerRun.courseId, courseId),
+        eq(learnerRun.studentId, studentId),
+        eq(learnerRun.kind, COURSE_LEARNING_STATE_KINDS.CURRENT),
+      ),
+    )
+    .orderBy(desc(learnerRun.createdAt))
+    .limit(1)})`;
+
+/**
+ * Limits `chapters` to the version of the learner's current run, where their course progress and
+ * completion are recorded, otherwise to the current published version. A repetition run does
+ * not change it, so a completed course keeps reporting the version the learner completed.
+ */
+export const chaptersOfLearnerCurrentRunVersion = (
+  courseId: CourseIdReference,
+  studentId: UUIDType | SQLWrapper,
+): SQL =>
+  sql`${and(
+    eq(chapters.courseId, courseId),
+    eq(
+      chapters.courseVersionId,
+      sql<UUIDType>`COALESCE(${currentRunCourseVersionId(
+        courseId,
+        studentId,
+      )}, ${currentPublishedCourseVersionId(courseId)})`,
+    ),
+  )}`;
 
 /**
  * The version a learner sees: the run pinned for this request when it belongs to the course,

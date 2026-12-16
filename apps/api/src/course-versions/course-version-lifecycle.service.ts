@@ -5,6 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { COURSE_VERSION_CHANGE_KINDS, LESSON_VERSION_CHANGE_STATUSES } from "@repo/shared";
 import { COURSE_ORIGIN_TYPES, COURSE_TYPE, type SupportedLanguages } from "@repo/shared";
 import { match } from "ts-pattern";
 
@@ -28,10 +29,6 @@ import {
   matchDraftRowIds,
   toWordingUpdate,
 } from "./comparison/course-version-comparison";
-import {
-  COURSE_VERSION_CHANGE_KINDS,
-  LESSON_VERSION_CHANGE_STATUSES,
-} from "./comparison/course-version-comparison.constants";
 import { isRedoRequiredOnSwitch } from "./course-version-switch.utils";
 import { QUESTION_PART_TABLES } from "./course-version.constants";
 import { CourseVersionRepository } from "./course-version.repository";
@@ -164,6 +161,14 @@ export class CourseVersionLifecycleService {
       const draft = await this.courseVersionRepository.findDraftVersion(courseId);
       if (!draft) throw new NotFoundException("courseVersion.errors.draftNotFound");
 
+      const { comparison } = await this.compareDraftWithCurrentVersion(courseId);
+      if (
+        comparison.kind === COURSE_VERSION_CHANGE_KINDS.NONE &&
+        !this.changesLocales(course, draft)
+      ) {
+        throw new ConflictException("courseVersion.errors.noChanges");
+      }
+
       await this.publishDraftLocales(course, draft, transaction);
       const previousVersion = await this.findCurrentVersion(courseId);
       const publishedVersion = await this.courseVersionRepository.publishDraftVersion({
@@ -204,7 +209,7 @@ export class CourseVersionLifecycleService {
     await this.tenantDbRunnerService.transactionWithHandle(async (transaction) => {
       const { draft } = await this.lockDraftAndCourse(courseId, actor);
 
-      await this.removeDraft(draft.id);
+      await this.removeDraft(draft);
       await this.outboxPublisher.publish(
         new CourseDraftDiscardedEvent({ courseId, courseVersionId: draft.id, actor }),
         transaction,
@@ -223,12 +228,16 @@ export class CourseVersionLifecycleService {
     const course = await this.courseVersionRepository.findCourseVersioningSubject(courseId);
     this.assertCanManageCourseVersions(course, actor);
 
+    const draft = await this.courseVersionRepository.findDraftVersion(courseId);
+    if (!draft) throw new NotFoundException("courseVersion.errors.draftNotFound");
+
     const { comparison, baseLanguage, lessonSequenceEnabled } =
       await this.compareDraftWithCurrentVersion(courseId);
 
     return {
       kind: comparison.kind,
       chaptersChanged: comparison.chaptersChanged,
+      localesChanged: this.changesLocales(course, draft),
       wordingChangeCount: comparison.wordingChanges.length,
       lessons: comparison.lessons.map((lesson) => ({
         lineageId: lesson.lineageId,
@@ -265,6 +274,9 @@ export class CourseVersionLifecycleService {
           throw new ConflictException("courseVersion.errors.noChanges");
         })
         .exhaustive();
+      if (this.changesLocales(course, draft)) {
+        throw new ConflictException("courseVersion.errors.languagesNeedNewVersion");
+      }
 
       const localesChanged = await this.publishDraftLocales(course, draft, transaction);
       const currentVersion = await this.findCurrentVersion(courseId);
@@ -280,7 +292,7 @@ export class CourseVersionLifecycleService {
         changes: comparison.wordingChanges,
       });
       await this.courseVersionRepository.updateVersionMinor(currentVersion.id, minor);
-      await this.removeDraft(draft.id);
+      await this.removeDraft(draft);
 
       await this.courseDurationService.refreshCourseDurationEstimates(courseId);
       const rewordedLessonIds = comparison.lessons.flatMap(({ status, publishedLessonId }) =>
@@ -349,6 +361,16 @@ export class CourseVersionLifecycleService {
     return { sourceCourse, publishedSnapshot, draftSnapshot };
   }
 
+  private changesLocales(course: NonNullable<VersionedCourse>, draft: CourseDraft) {
+    const { pendingAvailableLocales } = draft;
+    if (!pendingAvailableLocales) return false;
+
+    return (
+      pendingAvailableLocales.length !== course.availableLocales.length ||
+      pendingAvailableLocales.some((language) => !course.availableLocales.includes(language))
+    );
+  }
+
   /** Makes the draft's languages the course's; tells whether the draft had changed them. */
   private async publishDraftLocales(
     course: NonNullable<VersionedCourse>,
@@ -415,10 +437,10 @@ export class CourseVersionLifecycleService {
   }
 
   /** Deletes a draft; its own resource and SCORM rows go, the files they point at stay. */
-  private async removeDraft(draftVersionId: UUIDType) {
-    await this.courseVersionRepository.archiveResourcesOfVersion(draftVersionId);
-    await this.courseVersionRepository.deleteScormPackagesOfVersion(draftVersionId);
-    await this.courseVersionRepository.deleteVersion(draftVersionId);
+  private async removeDraft(draft: CourseDraft) {
+    await this.courseVersionRepository.releaseResourcesOfDraft(draft);
+    await this.courseVersionRepository.deleteScormPackagesOfVersion(draft.id);
+    await this.courseVersionRepository.deleteVersion(draft.id);
   }
 
   private async findCurrentVersion(courseId: UUIDType): Promise<CourseVersionNumber> {

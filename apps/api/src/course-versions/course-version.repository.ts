@@ -5,7 +5,20 @@ import {
   SCORM_PACKAGE_ENTITY_TYPE,
   type SupportedLanguages,
 } from "@repo/shared";
-import { and, count, desc, eq, getTableColumns, inArray, ne, not, or, sql } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  getTableColumns,
+  inArray,
+  ne,
+  not,
+  notExists,
+  or,
+  sql,
+} from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { match } from "ts-pattern";
 
 import { DatabasePg, type UUIDType } from "src/common";
@@ -314,28 +327,54 @@ export class CourseVersionRepository {
     await dbInstance.delete(courseVersions).where(eq(courseVersions.id, versionId));
   }
 
-  /** The version's own resource rows; the stored files they point at are shared and stay. */
-  async archiveResourcesOfVersion(versionId: UUIDType, dbInstance: DatabasePg = this.db) {
-    const versionLessonIds = this.versionLessonIds(versionId, dbInstance);
-    const versionQuestionIds = dbInstance
+  /**
+   * Removes the draft's links to resources and archives the resource rows the draft copy made:
+   * rows created in the transaction that started the draft that nothing outside the draft links
+   * to. Library assets, including ones uploaded while the draft was open, stay as they are; the
+   * stored files are shared and stay too.
+   */
+  async releaseResourcesOfDraft(draft: { id: UUIDType }, dbInstance: DatabasePg = this.db) {
+    const draftStartedAt = dbInstance
+      .select({ createdAt: courseVersions.createdAt })
+      .from(courseVersions)
+      .where(eq(courseVersions.id, draft.id));
+    const draftLessonIds = this.versionLessonIds(draft.id, dbInstance);
+    const draftQuestionIds = dbInstance
       .select({ id: assessmentQuestions.id })
       .from(assessmentQuestions)
       .innerJoin(assessments, eq(assessments.id, assessmentQuestions.assessmentId))
-      .where(inArray(assessments.lessonId, versionLessonIds));
-    const versionResourceIds = dbInstance
-      .select({ id: resourceEntity.resourceId })
-      .from(resourceEntity)
+      .where(inArray(assessments.lessonId, draftLessonIds));
+    const isDraftRelation = or(
+      inArray(resourceEntity.entityId, draftLessonIds),
+      inArray(resourceEntity.entityId, draftQuestionIds),
+    );
+    const otherRelation = alias(resourceEntity, "other_relation");
+    const linkedOutsideDraft = dbInstance
+      .select({ id: otherRelation.id })
+      .from(otherRelation)
       .where(
-        or(
-          inArray(resourceEntity.entityId, versionLessonIds),
-          inArray(resourceEntity.entityId, versionQuestionIds),
+        and(
+          eq(otherRelation.resourceId, resources.id),
+          not(inArray(otherRelation.entityId, draftLessonIds)),
+          not(inArray(otherRelation.entityId, draftQuestionIds)),
         ),
       );
+    const draftResourceIds = dbInstance
+      .select({ id: resourceEntity.resourceId })
+      .from(resourceEntity)
+      .where(isDraftRelation);
 
     await dbInstance
       .update(resources)
       .set({ archived: true })
-      .where(inArray(resources.id, versionResourceIds));
+      .where(
+        and(
+          inArray(resources.id, draftResourceIds),
+          eq(resources.createdAt, sql`(${draftStartedAt})`),
+          notExists(linkedOutsideDraft),
+        ),
+      );
+    await dbInstance.delete(resourceEntity).where(isDraftRelation);
   }
 
   /** Removes the version's SCORM package rows; the stored packages are shared and stay. */

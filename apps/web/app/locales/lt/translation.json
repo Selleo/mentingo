@@ -4395,6 +4395,7 @@
       "title": "Sukurti naują kalbą",
       "description": "Ar tikrai norite sukurti naują šio kurso kalbą?",
       "success": "Kalba sėkmingai sukurta",
+      "addedToDraft": "Kalba pridėta prie kitos versijos juodraščio. Ji bus matoma paskelbus juodraštį.",
       "alreadyExists": "Ši kalba jau egzistuoja.",
       "editConstraints": "Kitomis kalbomis nei {{baseLanguage}} negalite kurti naujų pamokų, skyrių ar pridėti naujų klausimų prie viktorinų."
     },
@@ -10906,6 +10907,7 @@
       "changesFailed": "Nepavyko palyginti pakeitimų. Bandykite dar kartą, o jei klaida kartojasi, susisiekite su pagalba.",
       "structuralSummary": "Pasikeitė kurso struktūra, todėl juodraštis taps versija {{version}}. Besimokantieji lieka savo versijoje ir gali pereiti.",
       "noChangesSummary": "Juodraštis toks pat kaip paskelbta versija. Nėra ką skelbti.",
+      "localesSummary": "Pasikeitė kurso kalbos, todėl juodraštis tampa {{version}} versija. Besimokantieji išlaiko pažangą nepakeistose pamokose.",
       "chaptersChanged": "Skyriai buvo pridėti, pašalinti arba pertvarkyti.",
       "untitledLesson": "Pamoka be pavadinimo",
       "publishWording": "Paskelbti kaip pataisymą ({{version}})",
@@ -10928,7 +10930,7 @@
     },
     "learnerBanner": {
       "title": "Yra nauja šio kurso versija",
-      "switch": "Naudoti naują versiją",
+      "switch": "Pereiti prie {{version}}",
       "confirmTitle": "Pereiti prie versijos {{version}}?",
       "confirm": "Pereiti",
       "lessonsToRedo_few": "{{count}} pamokos pasikeitė ir jas reikės pakartoti.",
@@ -10973,6 +10975,7 @@
       "notFound": "Kurso versija nerasta.",
       "notStarted": "Dar nepradėjote šio kurso.",
       "scormCourseNotVersioned": "SCORM kursai neturi versijų.",
+      "languagesNeedNewVersion": "Juodraštis keičia kurso kalbas. Paskelbkite jį kaip naują versiją.",
       "structuralChanges": "Juodraštis keičia kurso struktūrą. Paskelbkite jį kaip naują versiją.",
       "versionFrozen": "Šios versijos nebegalima redaguoti, nes yra naujesnė.",
       "draftStartedSelectAgain": "Sukurtas kitos versijos juodraštis. Dar kartą pasirinkite pamoką ir išsiųskite užklausą."

@@ -1,6 +1,5 @@
+import { LESSON_VERSION_CHANGE_STATUSES } from "@repo/shared";
 import { match } from "ts-pattern";
-
-import { LESSON_VERSION_CHANGE_STATUSES } from "./comparison/course-version-comparison.constants";
 
 import type { LessonVersionChangeStatus } from "./comparison/course-version-comparison.types";
 

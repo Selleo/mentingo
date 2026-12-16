@@ -4400,6 +4400,7 @@
       "title": "Vytvořte nový jazyk",
       "description": "Opravdu chcete pro tento kurz vytvořit nový jazyk?",
       "success": "Jazyk byl úspěšně vytvořen",
+      "addedToDraft": "Jazyk byl přidán do konceptu další verze. Zobrazí se po zveřejnění konceptu.",
       "alreadyExists": "Tento jazyk již existuje.",
       "editConstraints": "V jiných jazycích než {{baseLanguage}} nemůžete vytvářet nové lekce, kapitoly ani přidávat nové otázky do kvízů."
     },
@@ -10908,6 +10909,7 @@
       "changesFailed": "Změny se nepodařilo porovnat. Zkuste to znovu, a pokud chyba přetrvává, kontaktujte podporu.",
       "structuralSummary": "Struktura kurzu se změnila, proto se koncept stane verzí {{version}}. Studenti v průběhu zůstanou na své verzi a mohou přejít.",
       "noChangesSummary": "Koncept je stejný jako zveřejněná verze. Není co zveřejnit.",
+      "localesSummary": "Jazyky kurzu se změnily, takže koncept se stane verzí {{version}}. Studenti si u nezměněných lekcí zachovají svůj postup.",
       "chaptersChanged": "Kapitoly byly přidány, odebrány nebo přeuspořádány.",
       "untitledLesson": "Lekce bez názvu",
       "publishWording": "Zveřejnit jako opravu ({{version}})",
@@ -10930,7 +10932,7 @@
     },
     "learnerBanner": {
       "title": "K dispozici je nová verze tohoto kurzu",
-      "switch": "Použít novou verzi",
+      "switch": "Přejít na {{version}}",
       "confirmTitle": "Přejít na verzi {{version}}?",
       "confirm": "Přejít",
       "lessonsToRedo_few": "{{count}} lekce se změnily a bude potřeba je zopakovat.",
@@ -10975,6 +10977,7 @@
       "notFound": "Verze kurzu nebyla nalezena.",
       "notStarted": "Tento kurz jste ještě nezačali.",
       "scormCourseNotVersioned": "Kurzy SCORM nemají verze.",
+      "languagesNeedNewVersion": "Koncept mění jazyky kurzu. Zveřejněte jej jako novou verzi.",
       "structuralChanges": "Koncept mění strukturu kurzu. Zveřejněte jej jako novou verzi.",
       "versionFrozen": "Tuto verzi již nelze upravit, protože existuje novější.",
       "draftStartedSelectAgain": "Byl vytvořen koncept další verze. Vyberte lekci znovu a odešlete požadavek."

@@ -197,9 +197,12 @@ export class CourseTransferSnapshotService {
       course.id,
     );
 
+    const currentVersion = await this.courseVersionService.getCurrentPublishedVersion(course.id);
+
     return {
       course,
-      courseVersionId: await this.courseVersionService.getCurrentPublishedVersionId(course.id),
+      courseVersionId: currentVersion.id,
+      courseVersionMajor: currentVersion.major,
       category: sourceCategory,
       categoryBaseTitle: baseTitle,
       chapters: chapterRows,

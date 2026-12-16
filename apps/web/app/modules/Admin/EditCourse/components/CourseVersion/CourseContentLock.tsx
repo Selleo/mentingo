@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 
 type CourseContentLockProps = {
   courseId: string;
+  canStartDraft: boolean;
   isDraftRequired: boolean;
   children: ReactNode;
 };
@@ -25,10 +26,13 @@ const ACTIVATION_EVENTS = ["pointerdown", "click"] as const;
  * first change to it starts a draft of the next version in the background while editing goes on:
  * saves wait for the draft and are sent to it, and the editor moves onto the draft keeping what
  * was typed. Changes the browser events don't reveal, such as a delete confirmed in a dialog, are
- * refused by the API, and that refusal starts the draft and sends the change again.
+ * refused by the API, and that refusal starts the draft and sends the change again. The refusal
+ * does so even when the editor still thinks no draft is needed, for example when a learner started
+ * the course after the editor last checked.
  */
 export const CourseContentLock = ({
   courseId,
+  canStartDraft,
   isDraftRequired,
   children,
 }: CourseContentLockProps) => {
@@ -36,10 +40,10 @@ export const CourseContentLock = ({
   const { mutateAsync: startDraft } = useStartCourseDraft();
 
   useEffect(() => {
-    if (!isDraftRequired) return;
+    if (!canStartDraft) return;
 
     return registerDraftStarter(courseId, () => startDraft(courseId));
-  }, [courseId, isDraftRequired, startDraft]);
+  }, [courseId, canStartDraft, startDraft]);
 
   useEffect(() => {
     const content = contentRef.current;

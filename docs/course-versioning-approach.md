@@ -215,7 +215,7 @@ Decisions made while building it:
 - A sync whose source version is the one the receiving course already mirrors (wording publishes, course detail changes) updates the receiving course's current version in place, as before.
 - A sync bringing a new source version (a structural publish) becomes a new major version of the receiving course when the receiving course is not a SCORM course and learners there have started its current version: the receiving course gets an empty draft, the sync's content mappings are cleared so it builds every chapter, lesson, question and resource anew in the draft, and the draft is published as the next major version. Learners in progress there stay on their version and can switch, as anywhere else. Otherwise the new source version is synced in place.
 - Mirrored chapters and lessons take their source's `lineage_id`, so the receiving course's versions line up and a switch there keeps identical lessons.
-- The first sync after rollout records the mirrored source version in place; version-aware behaviour starts with the next structural publish of the source.
+- A receiving course synced before rollout records no mirrored source version; it counts as mirroring the source's first version. Its first sync after rollout records the mirrored version in place while the source is still on 1.x, and is treated as a new source version (the rule above) once the source is past its first major version.
 - The receiving tenant's new version is published by the sync, not by a person, so it creates no activity log entry there.
 
 ### Web UI

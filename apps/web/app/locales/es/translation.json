@@ -4338,6 +4338,7 @@
       "title": "Crear nuevo idioma",
       "description": "¿Está seguro de que desea crear un nuevo idioma para este curso?",
       "success": "Idioma creado exitosamente",
+      "addedToDraft": "Idioma añadido a un borrador de la próxima versión. Estará disponible cuando se publique el borrador.",
       "alreadyExists": "Este idioma ya existe.",
       "editConstraints": "En idiomas distintos de {{baseLanguage}}, no puede crear nuevas lecciones, capítulos ni agregar nuevas preguntas a los cuestionarios."
     },
@@ -10767,6 +10768,7 @@
       "changesFailed": "No se pudieron comparar los cambios. Inténtalo de nuevo y, si sigue fallando, contacta con soporte.",
       "structuralSummary": "La estructura del curso cambió, así que el borrador pasa a ser la versión {{version}}. Los alumnos en curso se quedan en su versión y pueden cambiar.",
       "noChangesSummary": "El borrador es igual a la versión publicada. No hay nada que publicar.",
+      "localesSummary": "Los idiomas del curso cambiaron, por lo que el borrador se convierte en la versión {{version}}. Los estudiantes conservan su progreso en las lecciones sin cambios.",
       "chaptersChanged": "Se añadieron, eliminaron o reordenaron capítulos.",
       "untitledLesson": "Lección sin título",
       "publishWording": "Publicar como corrección ({{version}})",
@@ -10785,7 +10787,7 @@
     },
     "learnerBanner": {
       "title": "Hay una nueva versión de este curso disponible",
-      "switch": "Usar la nueva versión",
+      "switch": "Cambiar a {{version}}",
       "confirmTitle": "¿Cambiar a la versión {{version}}?",
       "confirm": "Cambiar",
       "confirmKeepsProgress": "Tu progreso se conserva.",
@@ -10828,6 +10830,7 @@
       "notFound": "Versión del curso no encontrada.",
       "notStarted": "Aún no has empezado este curso.",
       "scormCourseNotVersioned": "Los cursos SCORM no tienen versiones.",
+      "languagesNeedNewVersion": "El borrador cambia los idiomas del curso. Publícalo como una nueva versión.",
       "structuralChanges": "El borrador cambia la estructura del curso. Publícalo como nueva versión.",
       "versionFrozen": "Esta versión ya no se puede editar porque existe una más reciente.",
       "draftStartedSelectAgain": "Se creó un borrador de la próxima versión. Selecciona la lección de nuevo y envía tu solicitud."

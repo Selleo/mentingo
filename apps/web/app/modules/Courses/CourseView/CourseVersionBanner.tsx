@@ -1,10 +1,10 @@
+import { ArrowUpCircle, Layers } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { match, P } from "ts-pattern";
 
 import { useSwitchToNewestCourseVersion } from "~/api/mutations/useSwitchToNewestCourseVersion";
 import { useMyCourseVersion } from "~/api/queries/useMyCourseVersion";
-import { Alert, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import {
   Dialog,
@@ -46,37 +46,50 @@ export function CourseVersionBanner() {
     switchToNewest(course.id, { onSuccess: () => setIsConfirmOpen(false) });
 
   return (
-    <Alert data-testid={COURSE_VERSION_HANDLES.LEARNER_BANNER}>
-      <div className="flex flex-col items-start justify-between gap-3 md:flex-row md:items-center">
-        <AlertTitle className="mb-0">{t("courseVersion.learnerBanner.title")}</AlertTitle>
-        <Dialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
-          <DialogTrigger asChild>
-            <Button data-testid={COURSE_VERSION_HANDLES.LEARNER_SWITCH_BUTTON} disabled={isPending}>
-              {t("courseVersion.learnerBanner.switch")}
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle>
-                {t("courseVersion.learnerBanner.confirmTitle", { version: newestVersion })}
-              </DialogTitle>
-              <DialogDescription>
-                {switchConsequence} {t("courseVersion.learnerBanner.confirmNoWayBack")}
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter className="gap-2">
-              <DialogClose asChild>
-                <Button variant="outline" disabled={isPending}>
-                  {t("common.button.cancel")}
-                </Button>
-              </DialogClose>
-              <Button onClick={confirmSwitch} disabled={isPending}>
-                {t("courseVersion.learnerBanner.confirm")}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+    <div
+      role="status"
+      data-testid={COURSE_VERSION_HANDLES.LEARNER_BANNER}
+      className="flex flex-col items-start justify-between gap-mds-12 rounded-mds-card border border-dashed border-primary-300 bg-primary-100 px-mds-24 py-mds-16 md:flex-row md:items-center"
+    >
+      <div className="flex min-w-0 items-center gap-mds-12">
+        <Layers aria-hidden className="size-5 shrink-0 text-primary-600" />
+        <p className="min-w-0 font-mds-display text-base font-semibold text-mds-text">
+          {t("courseVersion.learnerBanner.title")}
+        </p>
       </div>
-    </Alert>
+      <Dialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
+        <DialogTrigger asChild>
+          <Button
+            data-testid={COURSE_VERSION_HANDLES.LEARNER_SWITCH_BUTTON}
+            variant="outline"
+            className="flex shrink-0 items-center gap-2"
+            disabled={isPending}
+          >
+            <ArrowUpCircle aria-hidden className="size-4" />
+            {t("courseVersion.learnerBanner.switch", { version: newestVersion })}
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {t("courseVersion.learnerBanner.confirmTitle", { version: newestVersion })}
+            </DialogTitle>
+            <DialogDescription>
+              {switchConsequence} {t("courseVersion.learnerBanner.confirmNoWayBack")}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <DialogClose asChild>
+              <Button variant="outline" disabled={isPending}>
+                {t("common.button.cancel")}
+              </Button>
+            </DialogClose>
+            <Button onClick={confirmSwitch} disabled={isPending}>
+              {t("courseVersion.learnerBanner.confirm")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }

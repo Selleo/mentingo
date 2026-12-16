@@ -37,7 +37,7 @@ const withDraftIdsInRequest = (config: InternalAxiosRequestConfig) => {
   return config;
 };
 
-const isDraftRequiredError = (error: unknown) => {
+export const isDraftRequiredError = (error: unknown) => {
   if (!(error instanceof AxiosError)) return false;
 
   const message = (error.response?.data as ApiErrorResponse | undefined)?.message;

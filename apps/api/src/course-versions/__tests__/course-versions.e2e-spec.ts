@@ -4,16 +4,14 @@ import {
   COURSE_LEARNING_STATE_KINDS,
   COURSE_PROGRESS_STATUSES,
   COURSE_TYPE,
+  COURSE_VERSION_CHANGE_KINDS,
   COURSE_VERSION_STATUSES,
+  LESSON_VERSION_CHANGE_STATUSES,
   SUPPORTED_LANGUAGES,
   SYSTEM_ROLE_SLUGS,
 } from "@repo/shared";
 import { match } from "ts-pattern";
 
-import {
-  COURSE_VERSION_CHANGE_KINDS,
-  LESSON_VERSION_CHANGE_STATUSES,
-} from "src/course-versions/comparison/course-version-comparison.constants";
 import { FileService } from "src/file/file.service";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
 
@@ -41,8 +39,10 @@ import {
   LEARNER_SWITCH_REFUSAL_CASES,
   LEARNER_SWITCH_STATES,
   LEGACY_QUIZ_BLANK_COUNT,
+  ONE_OF_THREE_LESSONS_PROGRESS,
   QUIZ_AND_CONTENT_LESSONS,
   REWORDED_LESSON_TITLE,
+  REWORDED_OPTION_LABEL,
   THREE_CONTENT_LESSONS,
   VERSION_MANAGEMENT_ACCESS_CASES,
   VERSION_MANAGEMENT_ACTIONS,
@@ -308,6 +308,25 @@ describe("Course versions (e2e)", () => {
       },
     );
 
+    it("archives the resources the draft copied and keeps library assets it only linked", async () => {
+      const { author, course, lessons } = await arrangeCourseWithStartedLearner();
+      const attachedResource = await helpers.arrangeResourceAttachedToLesson(lessons[1].id);
+      const libraryAsset = await helpers.arrangeLibraryAsset();
+      const draft = await helpers.startDraftAndFindIt(author, course.id);
+      const draftLessonId = draft.lessons[1].id;
+      const [draftCopy] = await helpers.findLessonResources(draftLessonId);
+      await helpers.arrangeLibraryAssetLinkedToLesson(libraryAsset.id, draftLessonId);
+
+      await helpers.discardDraft(author, course.id);
+
+      expect(draftCopy).toMatchObject({ reference: attachedResource.reference });
+      expect(draftCopy.id).not.toBe(attachedResource.id);
+      expect(await helpers.findResource(draftCopy.id)).toMatchObject({ archived: true });
+      expect(await helpers.findResource(attachedResource.id)).toMatchObject({ archived: false });
+      expect(await helpers.findResource(libraryAsset.id)).toMatchObject({ archived: false });
+      expect(await helpers.findLessonResources(draftLessonId)).toEqual([]);
+    });
+
     it("records starting and discarding a draft in activity logs", async () => {
       const { author, course } = await arrangeCourseWithStartedLearner();
       await helpers.startDraft(author, course.id);
@@ -405,6 +424,19 @@ describe("Course versions (e2e)", () => {
       );
     });
 
+    it("refuses to publish a draft without changes as a new version", async () => {
+      const { author, course } = await arrangeCourseWithStartedLearner();
+      await helpers.startDraftAndFindIt(author, course.id);
+
+      const response = await helpers.publishDraft(author, course.id, { expectedStatus: 409 });
+
+      expect(response.body.message).toBe("courseVersion.errors.noChanges");
+      expect(await helpers.findCourseVersions(course.id)).toEqual([
+        expect.objectContaining({ status: COURSE_VERSION_STATUSES.PUBLISHED }),
+        expect.objectContaining({ status: COURSE_VERSION_STATUSES.DRAFT }),
+      ]);
+    });
+
     it("refuses to publish when there is no draft", async () => {
       const { author, course } = await arrangeCourseWithStartedLearner();
 
@@ -441,6 +473,20 @@ describe("Course versions (e2e)", () => {
         expect.objectContaining({
           kind: COURSE_LEARNING_STATE_KINDS.CURRENT,
           courseVersionId: draftVersionId,
+        }),
+      ]);
+    });
+
+    it("reports a learner's progress against the lessons of the version they are on", async () => {
+      const { author, course, learner } = await arrangeCourseWithStartedLearner();
+      await helpers.arrangeStructuralVersionPublished(author, course.id);
+
+      const response = await helpers.fetchCourseReport(author, course.id);
+
+      expect(response.body.data.rows).toEqual([
+        expect.objectContaining({
+          learner: expect.objectContaining({ id: learner.user.id }),
+          progress: ONE_OF_THREE_LESSONS_PROGRESS,
         }),
       ]);
     });
@@ -491,6 +537,36 @@ describe("Course versions (e2e)", () => {
         newerVersionAvailable: false,
         lessonsToRedoCount: 0,
       });
+    });
+
+    it("rewords only the language of a choice option stored once per language", async () => {
+      const { author, course, lessons } =
+        await helpers.arrangeAuthoredCourse(QUIZ_AND_CONTENT_LESSONS);
+      const [quizLesson, contentLesson] = lessons;
+      await helpers.arrangeBilingualChoiceQuiz(quizLesson.id);
+      await helpers.arrangeLearnerWithCompletedLessons(course.id, [contentLesson.id]);
+      const publishedLabels = await helpers.findChoiceOptionLabels(quizLesson.id);
+      const draft = await helpers.startDraftAndFindIt(author, course.id);
+      await helpers.arrangeDraftChoiceOptionRelabeled(draft.lessons[0].id, {
+        language: SUPPORTED_LANGUAGES.EN,
+        displayOrder: 1,
+        label: REWORDED_OPTION_LABEL,
+      });
+
+      const changes = await helpers.fetchDraftChanges(author, course.id);
+      await helpers.publishDraftWording(author, course.id);
+
+      expect(changes.body.data).toMatchObject({
+        kind: COURSE_VERSION_CHANGE_KINDS.WORDING,
+        wordingChangeCount: 1,
+      });
+      expect(await helpers.findChoiceOptionLabels(quizLesson.id)).toEqual(
+        publishedLabels.map((option) =>
+          option.language === SUPPORTED_LANGUAGES.EN && option.displayOrder === 1
+            ? { ...option, label: REWORDED_OPTION_LABEL }
+            : option,
+        ),
+      );
     });
 
     it.each(WORDING_PUBLISH_REFUSAL_CASES)(

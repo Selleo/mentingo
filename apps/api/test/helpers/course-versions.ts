@@ -4,16 +4,19 @@ import {
   ASSESSMENT_GRADING_MODES,
   ASSESSMENT_QUESTION_TYPES,
   COURSE_STATUSES,
+  ENTITY_TYPES,
   SUPPORTED_LANGUAGES,
   SYSTEM_ROLE_SLUGS,
 } from "@repo/shared";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import request from "supertest";
 
 import { buildJsonbFieldWithMultipleEntries } from "src/common/helpers/sqlHelpers";
+import { REPORT_VIEWS } from "src/report/constants/reports.constants";
 import {
   assessmentQuestionBlankAnswerSets,
   assessmentQuestionBlanks,
+  assessmentQuestionChoiceOptions,
   assessmentQuestions,
   assessments,
   chapters,
@@ -21,18 +24,21 @@ import {
   courseVersionRevisions,
   courseVersions,
   lessons,
+  resourceEntity,
+  resources,
   studentLessonProgress,
 } from "src/storage/schema";
 
 import { createLessonFactory } from "../factory/lesson.factory";
 import { createQuizAssessmentFactory } from "../factory/quiz-assessment.factory";
+import { createResourceEntityFactory, createResourceFactory } from "../factory/resource.factory";
 
 import { LESSON_PROGRESS_TABLES, createLessonProgressHelpers } from "./lesson-progress";
 
 import type { SignedInUser } from "./course-enrollment";
 import type { truncateTables } from "./test-helpers";
 import type { INestApplication } from "@nestjs/common";
-import type { LessonTypes } from "@repo/shared";
+import type { LessonTypes, SupportedLanguages } from "@repo/shared";
 import type { DatabasePg, UUIDType } from "src/common";
 import type { CourseTest } from "test/factory/course.factory";
 
@@ -179,6 +185,21 @@ export const createCourseVersionHelpers = ({
       .set("Cookie", actor.cookies)
       .expect(expectedStatus);
 
+  const fetchCourseReport = (actor: SignedInUser, courseId: UUIDType) =>
+    request(server())
+      .post("/api/report/query")
+      .set("Cookie", actor.cookies)
+      .send({
+        view: REPORT_VIEWS.COURSE,
+        subjectId: courseId,
+        groupIds: [],
+        timezone: "UTC",
+        language: SUPPORTED_LANGUAGES.EN,
+        page: 1,
+        pageSize: 25,
+      })
+      .expect(201);
+
   /** Starts a draft and publishes it as 2.0 after adding a lesson, so it differs structurally. */
   const arrangeStructuralVersionPublished = async (author: SignedInUser, courseId: UUIDType) => {
     const draft = await startDraftAndFindIt(author, courseId);
@@ -272,6 +293,98 @@ export const createCourseVersionHelpers = ({
         .where(eq(assessmentQuestions.id, question.id));
 
       return { questionId: question.id };
+    });
+
+  /** A single-choice quiz whose options are stored once per language, in English and Polish. */
+  const arrangeBilingualChoiceQuiz = (lessonId: UUIDType) =>
+    runInTenant(async () => {
+      const { question, options } = await createQuizAssessmentFactory(db).create({ lessonId });
+      await db.insert(assessmentQuestionChoiceOptions).values(
+        options.map(({ displayOrder, isCorrect, label }) => ({
+          questionId: question.id,
+          language: SUPPORTED_LANGUAGES.PL,
+          displayOrder,
+          isCorrect,
+          label: `${label} (pl)`,
+        })),
+      );
+    });
+
+  const arrangeDraftChoiceOptionRelabeled = (
+    lessonId: UUIDType,
+    option: { language: SupportedLanguages; displayOrder: number; label: string },
+  ) =>
+    runInTenant(() =>
+      db
+        .update(assessmentQuestionChoiceOptions)
+        .set({ label: option.label })
+        .where(
+          and(
+            inArray(assessmentQuestionChoiceOptions.questionId, questionIdsOfLesson(lessonId)),
+            eq(assessmentQuestionChoiceOptions.language, option.language),
+            eq(assessmentQuestionChoiceOptions.displayOrder, option.displayOrder),
+          ),
+        ),
+    );
+
+  const findChoiceOptionLabels = (lessonId: UUIDType) =>
+    runInTenant(() =>
+      db
+        .select({
+          language: assessmentQuestionChoiceOptions.language,
+          displayOrder: assessmentQuestionChoiceOptions.displayOrder,
+          label: assessmentQuestionChoiceOptions.label,
+        })
+        .from(assessmentQuestionChoiceOptions)
+        .where(inArray(assessmentQuestionChoiceOptions.questionId, questionIdsOfLesson(lessonId)))
+        .orderBy(
+          asc(assessmentQuestionChoiceOptions.language),
+          asc(assessmentQuestionChoiceOptions.displayOrder),
+        ),
+    );
+
+  const questionIdsOfLesson = (lessonId: UUIDType) =>
+    db
+      .select({ id: assessmentQuestions.id })
+      .from(assessmentQuestions)
+      .innerJoin(assessments, eq(assessments.id, assessmentQuestions.assessmentId))
+      .where(eq(assessments.lessonId, lessonId));
+
+  const arrangeResourceAttachedToLesson = (lessonId: UUIDType) =>
+    runInTenant(() =>
+      createResourceFactory(db)
+        .linkedTo({ entityId: lessonId, entityType: ENTITY_TYPES.LESSON })
+        .create(),
+    );
+
+  const arrangeLibraryAssetLinkedToLesson = (resourceId: UUIDType, lessonId: UUIDType) =>
+    runInTenant(() =>
+      createResourceEntityFactory(db).create({
+        resourceId,
+        entityId: lessonId,
+        entityType: ENTITY_TYPES.LESSON,
+      }),
+    );
+
+  const arrangeLibraryAsset = () => runInTenant(() => createResourceFactory(db).create());
+
+  const findLessonResources = (lessonId: UUIDType) =>
+    runInTenant(() =>
+      db
+        .select({ id: resources.id, reference: resources.reference, archived: resources.archived })
+        .from(resources)
+        .innerJoin(resourceEntity, eq(resourceEntity.resourceId, resources.id))
+        .where(eq(resourceEntity.entityId, lessonId)),
+    );
+
+  const findResource = (resourceId: UUIDType) =>
+    runInTenant(async () => {
+      const [resource] = await db
+        .select({ id: resources.id, archived: resources.archived })
+        .from(resources)
+        .where(eq(resources.id, resourceId));
+
+      return resource;
     });
 
   const findBlanksQuizOfLesson = (lessonId: UUIDType) =>
@@ -384,6 +497,14 @@ export const createCourseVersionHelpers = ({
     arrangeDraftLessonReworded,
     arrangeLessonAddedToDraft,
     arrangeLegacyBlanksQuiz,
+    arrangeBilingualChoiceQuiz,
+    arrangeDraftChoiceOptionRelabeled,
+    arrangeResourceAttachedToLesson,
+    arrangeLibraryAsset,
+    arrangeLibraryAssetLinkedToLesson,
+    findChoiceOptionLabels,
+    findLessonResources,
+    findResource,
     findBlanksQuizOfLesson,
     startDraftAndFindIt,
     fetchVersionOverview,
@@ -391,6 +512,7 @@ export const createCourseVersionHelpers = ({
     publishDraft,
     publishDraftWording,
     discardDraft,
+    fetchCourseReport,
     fetchDraftChanges,
     fetchMyVersion,
     switchToNewestVersion,

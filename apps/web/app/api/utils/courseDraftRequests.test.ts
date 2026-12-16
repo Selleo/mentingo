@@ -7,7 +7,7 @@ import { server } from "~/utils/mocks/node";
 import { ApiClient } from "../api-client";
 
 import {
-  forgetDraftIds,
+  openCourseEditor,
   registerDraftStarter,
   rememberDraftIds,
   startDraftInBackground,
@@ -15,6 +15,7 @@ import {
 } from "./courseDraftHandoff";
 
 const COURSE_ID = "2b0e8a4e-5f43-4d0c-9f1e-6c1d1b7a0f10";
+const OTHER_COURSE_ID = "8c4d2f1a-6b3e-4a9d-8e7f-1d2c3b4a5f60";
 const PUBLISHED_LESSON_ID = "0f6c1e4b-1c7a-4c59-9d43-2f1a8f6b3e21";
 const DRAFT_LESSON_ID = "7d2b9c35-8e61-4f0a-b7d4-5c3e2a1f9b08";
 const COPIED_IDS = [{ publishedId: PUBLISHED_LESSON_ID, draftId: DRAFT_LESSON_ID }];
@@ -75,12 +76,11 @@ describe("writes made while a course draft is started", () => {
 
   beforeEach(() => {
     useAuthStore.setState({ isLoggedIn: true });
-    forgetDraftIds();
+    cleanups.push(openCourseEditor(COURSE_ID));
   });
 
   afterEach(() => {
     cleanups.splice(0).forEach((cleanup) => cleanup());
-    forgetDraftIds();
   });
 
   it("waits for the draft and sends the write to the draft's copy of the lesson", async () => {
@@ -158,5 +158,25 @@ describe("writes made while a course draft is started", () => {
 
     expect(status).toBe(400);
     expect(receivedWrites).toHaveLength(1);
+  });
+
+  it("sends writes to published lessons once the editor has left the course", async () => {
+    const { receivedWrites } = arrangeLessonEndpoints();
+    rememberDraftIds(COURSE_ID, COPIED_IDS);
+    cleanups.splice(0).forEach((cleanup) => cleanup());
+
+    await saveLessonTitle(PUBLISHED_LESSON_ID).catch(() => undefined);
+
+    expect(receivedWrites.map(({ lessonId }) => lessonId)).toEqual([PUBLISHED_LESSON_ID]);
+  });
+
+  it("leaves writes alone while another course is being edited", async () => {
+    const { receivedWrites } = arrangeLessonEndpoints();
+    rememberDraftIds(COURSE_ID, COPIED_IDS);
+    cleanups.push(openCourseEditor(OTHER_COURSE_ID));
+
+    await saveLessonTitle(PUBLISHED_LESSON_ID).catch(() => undefined);
+
+    expect(receivedWrites.map(({ lessonId }) => lessonId)).toEqual([PUBLISHED_LESSON_ID]);
   });
 });

@@ -1,10 +1,7 @@
+import { COURSE_VERSION_CHANGE_KINDS, LESSON_VERSION_CHANGE_STATUSES } from "@repo/shared";
 import { Type } from "@sinclair/typebox";
 
 import { UUIDSchema } from "src/common";
-import {
-  COURSE_VERSION_CHANGE_KINDS,
-  LESSON_VERSION_CHANGE_STATUSES,
-} from "src/course-versions/comparison/course-version-comparison.constants";
 
 import type { Static } from "@sinclair/typebox";
 
@@ -62,6 +59,7 @@ export const courseDraftChangesSchema = Type.Object({
     Type.Literal(COURSE_VERSION_CHANGE_KINDS.STRUCTURAL),
   ]),
   chaptersChanged: Type.Boolean(),
+  localesChanged: Type.Boolean(),
   wordingChangeCount: Type.Integer(),
   lessons: Type.Array(lessonVersionChangeSchema),
 });

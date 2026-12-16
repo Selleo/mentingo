@@ -400,10 +400,11 @@ export class ResourceLibraryService {
    * changed uses it.
    */
   private async assertAssetNotUsedByLockedLessons(resourceId: UUIDType) {
-    const lessonIds = await this.resourceLibraryRepository.getLessonIdsUsingAsset(resourceId);
+    const courseVersionIds =
+      await this.resourceLibraryRepository.getCourseVersionIdsUsingAsset(resourceId);
 
-    for (const lessonId of lessonIds) {
-      if (!(await this.courseVersionService.canWriteLessonContent(lessonId))) {
+    for (const courseVersionId of courseVersionIds) {
+      if (!(await this.courseVersionService.canWriteVersionContent(courseVersionId))) {
         throw new ConflictException("resourceLibrary.error.assetUsedByPublishedCourseVersion");
       }
     }

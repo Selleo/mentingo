@@ -4393,6 +4393,7 @@
       "title": "Erstellen Sie eine neue Sprache",
       "description": "Sind Sie sicher, dass Sie für diesen Kurs eine neue Sprache erstellen möchten?",
       "success": "Sprache erfolgreich erstellt",
+      "addedToDraft": "Sprache wurde einem Entwurf der nächsten Version hinzugefügt. Sie wird mit der Veröffentlichung des Entwurfs sichtbar.",
       "alreadyExists": "Diese Sprache existiert bereits.",
       "editConstraints": "In anderen Sprachen als {{baseLanguage}} können Sie keine neuen Lektionen oder Kapitel erstellen oder neue Fragen zu Tests hinzufügen."
     },
@@ -10828,6 +10829,7 @@
       "changesFailed": "Die Änderungen konnten nicht verglichen werden. Versuche es erneut und wende dich an den Support, falls es weiterhin fehlschlägt.",
       "structuralSummary": "Die Kursstruktur hat sich geändert, daher wird der Entwurf zu Version {{version}}. Lernende im Kurs bleiben auf ihrer Version und können wechseln.",
       "noChangesSummary": "Der Entwurf entspricht der veröffentlichten Version. Es gibt nichts zu veröffentlichen.",
+      "localesSummary": "Die Kurssprachen wurden geändert, daher wird der Entwurf zu Version {{version}}. Lernende behalten ihren Fortschritt in unveränderten Lektionen.",
       "chaptersChanged": "Kapitel wurden hinzugefügt, entfernt oder neu angeordnet.",
       "untitledLesson": "Lektion ohne Titel",
       "publishWording": "Als Korrektur veröffentlichen ({{version}})",
@@ -10846,7 +10848,7 @@
     },
     "learnerBanner": {
       "title": "Eine neue Version dieses Kurses ist verfügbar",
-      "switch": "Neue Version verwenden",
+      "switch": "Zu {{version}} wechseln",
       "confirmTitle": "Zu Version {{version}} wechseln?",
       "confirm": "Wechseln",
       "confirmKeepsProgress": "Dein Fortschritt wird übernommen.",
@@ -10889,6 +10891,7 @@
       "notFound": "Kursversion nicht gefunden.",
       "notStarted": "Du hast diesen Kurs noch nicht begonnen.",
       "scormCourseNotVersioned": "SCORM-Kurse haben keine Versionen.",
+      "languagesNeedNewVersion": "Der Entwurf ändert die Kurssprachen. Veröffentliche ihn als neue Version.",
       "structuralChanges": "Der Entwurf ändert die Kursstruktur. Veröffentliche ihn als neue Version.",
       "versionFrozen": "Diese Version kann nicht mehr bearbeitet werden, da es eine neuere gibt.",
       "draftStartedSelectAgain": "Ein Entwurf der nächsten Version wurde erstellt. Wählen Sie die Lektion erneut aus und senden Sie Ihre Anfrage."

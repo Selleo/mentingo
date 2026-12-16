@@ -4660,6 +4660,7 @@
       "title": "Utwórz nowy język",
       "description": "Czy na pewno chcesz utworzyć nowy język dla tego kursu?",
       "success": "Język został utworzony pomyślnie",
+      "addedToDraft": "Język dodano do szkicu następnej wersji. Będzie widoczny po opublikowaniu szkicu.",
       "alreadyExists": "Ten język już istnieje.",
       "editConstraints": "W językach innych niż {{baseLanguage}} nie możesz tworzyć nowych lekcji, rozdziałów ani dodawać nowych pytań do quizów."
     },
@@ -10993,6 +10994,7 @@
       "changesFailed": "Nie udało się porównać zmian. Spróbuj ponownie, a jeśli błąd się powtarza, skontaktuj się z pomocą techniczną.",
       "structuralSummary": "Zmieniła się struktura kursu, więc szkic stanie się wersją {{version}}. Kursanci w trakcie nauki zostają na swojej wersji i mogą przejść na nową.",
       "noChangesSummary": "Szkic jest taki sam jak opublikowana wersja. Nie ma czego publikować.",
+      "localesSummary": "Zmieniły się języki kursu, więc szkic stanie się wersją {{version}}. Uczestnicy zachowują postępy w niezmienionych lekcjach.",
       "chaptersChanged": "Rozdziały zostały dodane, usunięte lub zmieniono ich kolejność.",
       "untitledLesson": "Lekcja bez tytułu",
       "publishWording": "Opublikuj jako poprawkę ({{version}})",
@@ -11015,7 +11017,7 @@
     },
     "learnerBanner": {
       "title": "Dostępna jest nowa wersja tego kursu",
-      "switch": "Użyj nowej wersji",
+      "switch": "Przejdź na {{version}}",
       "confirmTitle": "Przejść na wersję {{version}}?",
       "confirm": "Przejdź",
       "lessonsToRedo_few": "{{count}} lekcje zostały zmienione i trzeba będzie je powtórzyć.",
@@ -11060,6 +11062,7 @@
       "notFound": "Nie znaleziono wersji kursu.",
       "notStarted": "Nie rozpoczęto jeszcze tego kursu.",
       "scormCourseNotVersioned": "Kursy SCORM nie mają wersji.",
+      "languagesNeedNewVersion": "Szkic zmienia języki kursu. Opublikuj go jako nową wersję.",
       "structuralChanges": "Szkic zmienia strukturę kursu. Opublikuj go jako nową wersję.",
       "versionFrozen": "Tej wersji nie można już edytować, ponieważ istnieje nowsza.",
       "draftStartedSelectAgain": "Utworzono szkic kolejnej wersji. Wybierz lekcję ponownie i wyślij prośbę."

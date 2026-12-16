@@ -4155,6 +4155,7 @@
       "title": "Créer une nouvelle langue",
       "description": "Êtes-vous sûr de vouloir créer une nouvelle langue pour ce cours ?",
       "success": "Langue créée avec succès",
+      "addedToDraft": "Langue ajoutée à un brouillon de la prochaine version. Elle sera visible une fois le brouillon publié.",
       "alreadyExists": "Cette langue existe déjà.",
       "editConstraints": "Dans des langues autres que {{baseLanguage}}, vous ne pouvez pas créer de nouvelles leçons, de nouveaux chapitres ou ajouter de nouvelles questions aux quiz."
     },
@@ -10351,6 +10352,7 @@
       "changesFailed": "Impossible de comparer les modifications. Réessayez et, si le problème persiste, contactez le support.",
       "structuralSummary": "La structure du cours a changé : le brouillon devient la version {{version}}. Les apprenants en cours restent sur leur version et peuvent changer.",
       "noChangesSummary": "Le brouillon est identique à la version publiée. Il n'y a rien à publier.",
+      "localesSummary": "Les langues du cours ont changé : le brouillon devient la version {{version}}. Les apprenants conservent leur progression dans les leçons inchangées.",
       "chaptersChanged": "Des chapitres ont été ajoutés, supprimés ou réordonnés.",
       "untitledLesson": "Leçon sans titre",
       "publishWording": "Publier comme correction ({{version}})",
@@ -10369,7 +10371,7 @@
     },
     "learnerBanner": {
       "title": "Une nouvelle version de ce cours est disponible",
-      "switch": "Utiliser la nouvelle version",
+      "switch": "Passer à la {{version}}",
       "confirmTitle": "Passer à la version {{version}} ?",
       "confirm": "Changer",
       "confirmKeepsProgress": "Votre progression est conservée.",
@@ -10412,6 +10414,7 @@
       "notFound": "Version du cours introuvable.",
       "notStarted": "Vous n'avez pas encore commencé ce cours.",
       "scormCourseNotVersioned": "Les cours SCORM n'ont pas de versions.",
+      "languagesNeedNewVersion": "Le brouillon modifie les langues du cours. Publiez-le comme nouvelle version.",
       "structuralChanges": "Le brouillon modifie la structure du cours. Publiez-le comme nouvelle version.",
       "versionFrozen": "Cette version n'est plus modifiable car une version plus récente existe.",
       "draftStartedSelectAgain": "Un brouillon de la prochaine version a été créé. Sélectionnez à nouveau la leçon et envoyez votre demande."

@@ -25,6 +25,7 @@ import {
   getCopiedDetailIds,
   omitCopiedRowFields,
 } from "src/course-transfer/utils/course-transfer-materializer.utils";
+import { INITIAL_COURSE_VERSION_NUMBER } from "src/course-versions/course-version.constants";
 import { CourseVersionRepository } from "src/course-versions/course-version.repository";
 import { CourseVersionService } from "src/course-versions/course-version.service";
 import { CourseDurationService } from "src/courses/duration/course-duration.service";
@@ -136,9 +137,10 @@ export class CourseTransferMaterializerService {
     const currentVersion = await this.courseVersionRepository.findLatestPublishedVersion(
       targetCourse.id,
     );
-    const mirroredSourceVersionId = currentVersion?.sourceCourseVersionId;
-    const sourcePublishedNewVersion =
-      Boolean(mirroredSourceVersionId) && mirroredSourceVersionId !== sourceCourseVersionId;
+    const sourcePublishedNewVersion = this.sourcePublishedNewVersion(
+      currentVersion?.sourceCourseVersionId ?? null,
+      prepared.snapshot,
+    );
     if (!currentVersion || currentVersion.major === null || !sourcePublishedNewVersion) {
       return inPlace;
     }
@@ -161,6 +163,25 @@ export class CourseTransferMaterializerService {
       draftVersionId: draftVersion.id,
       previousMajor: currentVersion.major,
     };
+  }
+
+  /**
+   * Whether the source moved to a version the receiving course does not mirror yet. A receiving
+   * course synced before versioning records no source version; it mirrors the source's first
+   * version, so any later major version is new to it.
+   */
+  private sourcePublishedNewVersion(
+    mirroredSourceVersionId: UUIDType | null,
+    snapshot: CourseTransferPreparedCourse["snapshot"],
+  ) {
+    return match(mirroredSourceVersionId)
+      .with(
+        null,
+        () =>
+          (snapshot.courseVersionMajor ?? INITIAL_COURSE_VERSION_NUMBER.MAJOR) >
+          INITIAL_COURSE_VERSION_NUMBER.MAJOR,
+      )
+      .otherwise((sourceVersionId) => sourceVersionId !== snapshot.courseVersionId);
   }
 
   private async completeTargetVersionSync(

@@ -32127,6 +32127,7 @@ export interface GetCourseDraftChangesResponse {
   data: {
     kind: "none" | "wording" | "structural";
     chaptersChanged: boolean;
+    localesChanged: boolean;
     wordingChangeCount: number;
     lessons: {
       /** @format uuid */

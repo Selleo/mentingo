@@ -1,9 +1,8 @@
-import { LESSON_TYPES } from "@repo/shared";
-
 import {
   COURSE_VERSION_CHANGE_KINDS,
   LESSON_VERSION_CHANGE_STATUSES,
-} from "src/course-versions/comparison/course-version-comparison.constants";
+  LESSON_TYPES,
+} from "@repo/shared";
 
 export const DRAFT_EDITS = {
   NONE: "none",
@@ -42,6 +41,10 @@ export const QUIZ_AND_CONTENT_LESSONS = [[LESSON_TYPES.QUIZ, LESSON_TYPES.CONTEN
 export const LEGACY_QUIZ_BLANK_COUNT = 3;
 
 export const REWORDED_LESSON_TITLE = "Reworded lesson title";
+
+export const REWORDED_OPTION_LABEL = "Reworded option label";
+
+export const ONE_OF_THREE_LESSONS_PROGRESS = 33.33;
 
 export const CONTENT_WRITE_GUARD_CASES = [
   {

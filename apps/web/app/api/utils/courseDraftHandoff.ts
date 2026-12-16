@@ -1,3 +1,5 @@
+import { match, P } from "ts-pattern";
+
 import type { StartCourseDraftResponse } from "../generated-api";
 
 type CopiedIds = StartCourseDraftResponse["data"]["copiedIds"];
@@ -6,12 +8,38 @@ type PendingDraftStart = { promise: Promise<void>; settle: () => void };
 
 const UUID_REGEX = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 
-const draftIdByPublishedId = new Map<string, string>();
-const publishedIdByDraftId = new Map<string, string>();
+type DraftIds = {
+  draftIdByPublishedId: Map<string, string>;
+  publishedIdByDraftId: Map<string, string>;
+};
+
+const draftIdsByCourseId = new Map<string, DraftIds>();
+let editedCourseId: string | null = null;
 const draftStarters = new Map<string, DraftStarter>();
 const pendingDraftStarts = new Map<string, PendingDraftStart>();
 const draftWriteIdleListeners: (() => void)[] = [];
 let draftWritesInFlight = 0;
+
+const editedCourseDraftIds = () =>
+  editedCourseId ? draftIdsByCourseId.get(editedCourseId) : undefined;
+
+/** Call it once the course's draft is published or discarded; its rows are no longer edited by those IDs. */
+export const forgetDraftIds = (courseId: string) => {
+  draftIdsByCourseId.delete(courseId);
+};
+
+/**
+ * Marks the course as the one being edited, so only its writes are sent to its draft. Returns
+ * the function to call when the editor leaves it, which forgets the course's draft IDs.
+ */
+export const openCourseEditor = (courseId: string) => {
+  editedCourseId = courseId;
+
+  return () => {
+    if (editedCourseId === courseId) editedCourseId = null;
+    forgetDraftIds(courseId);
+  };
+};
 
 /**
  * Lets edits made before a course's draft exists start that draft. Returns the function that
@@ -35,17 +63,15 @@ const settleDraftStart = (courseId: string) => {
  * can carry unsaved edits over when it reloads on the draft.
  */
 export const rememberDraftIds = (courseId: string, copiedIds: CopiedIds) => {
-  copiedIds.forEach(({ publishedId, draftId }) => {
-    draftIdByPublishedId.set(publishedId, draftId);
-    publishedIdByDraftId.set(draftId, publishedId);
+  draftIdsByCourseId.set(courseId, {
+    draftIdByPublishedId: new Map(
+      copiedIds.map(({ publishedId, draftId }) => [publishedId, draftId]),
+    ),
+    publishedIdByDraftId: new Map(
+      copiedIds.map(({ publishedId, draftId }) => [draftId, publishedId]),
+    ),
   });
   settleDraftStart(courseId);
-};
-
-/** Call it once the draft is published or discarded; its rows are no longer edited by those IDs. */
-export const forgetDraftIds = () => {
-  draftIdByPublishedId.clear();
-  publishedIdByDraftId.clear();
 };
 
 /**
@@ -105,43 +131,53 @@ export const isDraftStarting = () => pendingDraftStarts.size > 0;
 export const waitForDraftStarts = () =>
   Promise.all([...pendingDraftStarts.values()].map(({ promise }) => promise)).then(() => undefined);
 
-export const hasDraftIds = () => draftIdByPublishedId.size > 0;
+/** Whether the course being edited has a draft its writes go to. */
+export const hasDraftIds = () => Boolean(editedCourseDraftIds()?.draftIdByPublishedId.size);
 
-export const draftIdOf = (publishedId: string) => draftIdByPublishedId.get(publishedId);
+export const draftIdOf = (publishedId: string) =>
+  editedCourseDraftIds()?.draftIdByPublishedId.get(publishedId);
 
 /** The same item before and after the editor moved onto a new draft, for keeping it mounted. */
 export const sameItemKeyOf = ({ sortableId }: { sortableId: string }) =>
-  publishedIdByDraftId.get(sortableId) ?? sortableId;
+  editedCourseDraftIds()?.publishedIdByDraftId.get(sortableId) ?? sortableId;
 
-const withDraftIdsInText = (text: string) =>
-  text.replace(UUID_REGEX, (id) => draftIdByPublishedId.get(id.toLowerCase()) ?? id);
+const isPlainRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
 
-const withDraftIdsInValue = (value: unknown): unknown => {
-  if (typeof value === "string") return withDraftIdsInText(value);
-  if (Array.isArray(value)) return value.map(withDraftIdsInValue);
-  if (value instanceof FormData) {
-    const formData = new FormData();
-    value.forEach((entry, key) =>
-      formData.append(key, typeof entry === "string" ? withDraftIdsInText(entry) : entry),
+const draftIdReplacer = (draftIdByPublishedId: Map<string, string>) => {
+  const inText = (text: string) =>
+    text.replace(UUID_REGEX, (id) => draftIdByPublishedId.get(id.toLowerCase()) ?? id);
+
+  const inFormData = (formData: FormData) => {
+    const replaced = new FormData();
+    formData.forEach((entry, key) =>
+      replaced.append(key, typeof entry === "string" ? inText(entry) : entry),
     );
-    return formData;
-  }
-  if (value instanceof Blob || value instanceof Date) return value;
-  if (value && typeof value === "object") {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, entry]) => [key, withDraftIdsInValue(entry)]),
-    );
-  }
+    return replaced;
+  };
 
-  return value;
+  const inValue = (value: unknown): unknown =>
+    match(value)
+      .with(P.string, inText)
+      .with(P.array(), (entries) => entries.map(inValue))
+      .with(P.instanceOf(FormData), inFormData)
+      .with(P.union(P.instanceOf(Blob), P.instanceOf(Date)), (unchanged) => unchanged)
+      .when(isPlainRecord, (record) =>
+        Object.fromEntries(Object.entries(record).map(([key, entry]) => [key, inValue(entry)])),
+      )
+      .otherwise((unchanged) => unchanged);
+
+  return inValue;
 };
 
 /**
- * Replaces every ID of a published row with the ID of its copy in the draft, anywhere in the
- * value, including inside text such as rich text links. Other values are returned unchanged.
+ * Replaces every ID of a published row of the course being edited with the ID of its copy in the
+ * draft, anywhere in the value, including inside text such as rich text links. Other values, and
+ * every value while no course with a draft is being edited, are returned unchanged.
  */
 export const withDraftIds = <TValue>(value: TValue): TValue => {
-  if (!hasDraftIds()) return value;
+  const draftIds = editedCourseDraftIds();
+  if (!draftIds?.draftIdByPublishedId.size) return value;
 
-  return withDraftIdsInValue(value) as TValue;
+  return draftIdReplacer(draftIds.draftIdByPublishedId)(value) as TValue;
 };

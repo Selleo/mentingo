@@ -4394,6 +4394,7 @@
       "title": "Create new language",
       "description": "Are you sure you want to create a new language for this course?",
       "success": "Language created successfully",
+      "addedToDraft": "Language added to a draft of the next version. It goes live when the draft is published.",
       "alreadyExists": "This language already exists.",
       "editConstraints": "In languages other than {{baseLanguage}}, you cannot create new lessons, chapters, or add new questions to quizzes."
     },
@@ -10870,6 +10871,7 @@
       "changesFailed": "The changes could not be compared. Try again, and if it keeps failing, contact support.",
       "structuralSummary": "The course structure changed, so the draft becomes version {{version}}. Learners in progress stay on their version and can switch.",
       "noChangesSummary": "The draft is the same as the published version. There is nothing to publish.",
+      "localesSummary": "The course languages changed, so the draft becomes version {{version}}. Learners keep their progress where lessons are unchanged.",
       "chaptersChanged": "Chapters were added, removed or reordered.",
       "untitledLesson": "Untitled lesson",
       "publishWording": "Publish as fix ({{version}})",
@@ -10888,7 +10890,7 @@
     },
     "learnerBanner": {
       "title": "A new version of this course is available",
-      "switch": "Use new version",
+      "switch": "Switch to {{version}}",
       "confirmTitle": "Switch to version {{version}}?",
       "confirm": "Switch",
       "confirmKeepsProgress": "Your progress carries over.",
@@ -10931,6 +10933,7 @@
       "notFound": "Course version not found.",
       "notStarted": "You have not started this course yet.",
       "scormCourseNotVersioned": "SCORM courses do not have versions.",
+      "languagesNeedNewVersion": "The draft changes the course languages. Publish it as a new version.",
       "structuralChanges": "The draft changes the course structure. Publish it as a new version.",
       "versionFrozen": "This version is no longer editable because a newer version exists.",
       "draftStartedSelectAgain": "A draft of the next version was created. Select the lesson again and send your request."

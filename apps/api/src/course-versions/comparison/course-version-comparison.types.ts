@@ -1,10 +1,12 @@
 import type {
-  COURSE_VERSION_CHANGE_KINDS,
-  LESSON_VERSION_CHANGE_STATUSES,
   VERSION_WORDING_FIELDS,
   WORDING_UPDATE_KINDS,
 } from "./course-version-comparison.constants";
-import type { LocalizedText } from "@repo/shared";
+import type {
+  COURSE_VERSION_CHANGE_KINDS,
+  LESSON_VERSION_CHANGE_STATUSES,
+  LocalizedText,
+} from "@repo/shared";
 import type { UUIDType } from "src/common";
 
 export type CourseVersionChangeKind =

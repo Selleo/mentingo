@@ -5857,6 +5857,15 @@
         "summary": "",
         "parameters": [
           {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
             "name": "language",
             "required": false,
             "in": "query",
@@ -5892,15 +5901,6 @@
                   "type": "string"
                 }
               ]
-            }
-          },
-          {
-            "name": "courseId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
             }
           }
         ],
@@ -6107,6 +6107,15 @@
         "summary": "",
         "parameters": [
           {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
             "name": "language",
             "required": false,
             "in": "query",
@@ -6142,15 +6151,6 @@
                   "type": "string"
                 }
               ]
-            }
-          },
-          {
-            "name": "courseId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
             }
           }
         ],
@@ -170644,6 +170644,9 @@
               "chaptersChanged": {
                 "type": "boolean"
               },
+              "localesChanged": {
+                "type": "boolean"
+              },
               "wordingChangeCount": {
                 "type": "integer"
               },
@@ -170734,6 +170737,7 @@
             "required": [
               "kind",
               "chaptersChanged",
+              "localesChanged",
               "wordingChangeCount",
               "lessons"
             ]

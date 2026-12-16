@@ -1,18 +1,3 @@
-export const COURSE_VERSION_CHANGE_KINDS = {
-  NONE: "none",
-  WORDING: "wording",
-  STRUCTURAL: "structural",
-} as const;
-
-export const LESSON_VERSION_CHANGE_STATUSES = {
-  ADDED: "added",
-  REMOVED: "removed",
-  IDENTICAL: "identical",
-  MOVED: "moved",
-  WORDING: "wording",
-  STRUCTURAL: "structural",
-} as const;
-
 /** How a wording field is stored: a localized JSON object, or plain text in one language's row. */
 export const WORDING_VALUE_KINDS = {
   LOCALIZED: "localized",

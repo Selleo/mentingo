@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { useForm } from "react-hook-form";
 
-import { forgetDraftIds, rememberDraftIds } from "~/api/utils/courseDraftHandoff";
+import { openCourseEditor, rememberDraftIds } from "~/api/utils/courseDraftHandoff";
 
 import { useDraftHandoffReset } from "./useDraftHandoffReset";
 
@@ -31,15 +31,17 @@ const renderQuizForm = () =>
   );
 
 describe("useDraftHandoffReset", () => {
+  let closeCourseEditor: () => void;
+
   beforeEach(() => {
-    forgetDraftIds();
+    closeCourseEditor = openCourseEditor(COURSE_ID);
     rememberDraftIds(COURSE_ID, [
       { publishedId: PUBLISHED_LESSON_ID, draftId: DRAFT_LESSON_ID },
       { publishedId: PUBLISHED_QUESTION_ID, draftId: DRAFT_QUESTION_ID },
     ]);
   });
 
-  afterEach(() => forgetDraftIds());
+  afterEach(() => closeCourseEditor());
 
   it("keeps unsaved edits pointed at the draft when the editor moves onto the draft", () => {
     const { result, rerender } = renderQuizForm();

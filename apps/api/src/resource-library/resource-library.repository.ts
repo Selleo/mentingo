@@ -483,7 +483,8 @@ export class ResourceLibraryRepository {
   }
 
   /** Lessons that show the asset in their content or have it attached. */
-  async getLessonIdsUsingAsset(resourceId: UUIDType) {
+  /** The course versions with a lesson that embeds or attaches the asset, each listed once. */
+  async getCourseVersionIdsUsingAsset(resourceId: UUIDType) {
     const pattern = this.getResourceIdSearchPattern(resourceId);
     const attachedLessonIds = this.db
       .select({ lessonId: resourceEntity.entityId })
@@ -495,8 +496,9 @@ export class ResourceLibraryRepository {
         ),
       );
     const rows = await this.db
-      .select({ id: lessons.id })
+      .selectDistinct({ courseVersionId: chapters.courseVersionId })
       .from(lessons)
+      .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
       .where(
         or(
           this.localizationService.getLocalizedFieldSearchCondition(lessons.description, pattern),
@@ -504,7 +506,7 @@ export class ResourceLibraryRepository {
         ),
       );
 
-    return rows.map(({ id }) => id);
+    return rows.map(({ courseVersionId }) => courseVersionId);
   }
 
   async getArticleRowsReferencingAsset(resourceId: UUIDType, dbInstance: DatabasePg = this.db) {

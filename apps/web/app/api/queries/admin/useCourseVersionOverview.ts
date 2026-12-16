@@ -10,6 +10,7 @@ export const courseVersionOverviewQueryOptions = (courseId: string, enabled = tr
   queryOptions({
     queryKey: [...COURSE_VERSIONS_QUERY_KEY, "overview", { courseId }],
     enabled,
+    staleTime: 0,
     queryFn: async () => {
       const response =
         await ApiClient.api.courseVersionControllerGetCourseVersionOverview(courseId);

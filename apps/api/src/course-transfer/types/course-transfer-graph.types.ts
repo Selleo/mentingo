@@ -601,6 +601,8 @@ export type SourceSnapshot = {
   course: CourseSelect;
   /** The source course's current published version; absent in archives made before versioning. */
   courseVersionId?: UUIDType | null;
+  /** The major number of `courseVersionId`; absent in archives made before it was recorded. */
+  courseVersionMajor?: number | null;
   category: CategorySelect;
   categoryBaseTitle: string;
   chapters: Array<ChapterSelect>;

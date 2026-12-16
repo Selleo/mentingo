@@ -78,6 +78,7 @@ import CourseLessons from "./CourseLessons/CourseLessons";
 import CoursePricing from "./CoursePricing/CoursePricing";
 import CourseStatus from "./CourseStatus/CourseStatus";
 import { EDIT_COURSE_TABS, LessonType, type Chapter, type NavigationTab } from "./EditCourse.types";
+import { useCourseEditorDraftIds } from "./hooks/useCourseEditorDraftIds";
 
 export const meta: MetaFunction = ({ matches }) => setPageTitle(matches, "pages.editCourse");
 
@@ -234,6 +235,7 @@ const EditCourse = () => {
   const isContentLockedUntilDraft =
     canShowCourseVersions && !isViewingVersion && Boolean(courseVersionOverview?.draftRequired);
   const canChangeLanguages = !isContentLockedUntilDraft && !isViewingVersion;
+  useCourseEditorDraftIds(id, courseVersionOverview && Boolean(courseVersionOverview.draft));
 
   const defaultTab = isExportedCourse ? EDIT_COURSE_TABS.STATUS : EDIT_COURSE_TABS.CURRICULUM;
   const selectedTab = isEditCourseTab(rawSelectedTab) ? rawSelectedTab : defaultTab;
@@ -408,7 +410,7 @@ const EditCourse = () => {
                         }
                       }
                       isAIConfigured={isAIConfigured?.enabled ?? false}
-                      canAddLanguage={!isExportedCourse && canChangeLanguages}
+                      canAddLanguage={!isExportedCourse && !isViewingVersion}
                       canChangeLanguageContent={canChangeLanguages}
                       onChange={setCourseLanguage}
                       setOpenGenerateTranslationModal={setOpenGenerateTranslationModal}
@@ -508,7 +510,11 @@ const EditCourse = () => {
               />
             )}
             {!isDuplicationLocked && !isExportedCourse && (
-              <CourseContentLock courseId={id} isDraftRequired={isContentLockedUntilDraft}>
+              <CourseContentLock
+                courseId={id}
+                canStartDraft={canShowCourseVersions && !isViewingVersion}
+                isDraftRequired={isContentLockedUntilDraft}
+              >
                 <LeaveModalProvider>
                   <CourseLessons
                     showCourseGenerationButton={showCourseGenerationButton}
