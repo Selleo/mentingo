@@ -7092,14 +7092,13 @@
   },
   "courseAuthoring": {
     "images": {
-      "title": "Pridėti vaizdą kaip šaltinį",
-      "lesson": "Pasirinkite pamoką",
-      "search": "Ieškoti Commons arba įklijuoti nuorodą",
-      "review": "Wikimedia siunčiama tik užklausa. Patikrinkite šaltinį ir teises. Autorystė lieka paveikslėlyje.",
+      "confirmQuery": "Ieškoti šios frazės „Wikimedia Commons“?",
+      "recommended": "Rekomenduojama",
       "attach": "Pridėti",
       "empty": "Tinkamų vaizdų nerasta.",
       "failed": "Vaizdo nepavyko įkelti arba patikrinti. Bandykite kitą.",
-      "loading": "Įkeliama…"
+      "preparing": "Ruošiamas pasirinktas vaizdas…",
+      "loading": "Ieškoma vaizdų…"
     },
     "draft": {
       "starting": "Atidaromas juodraštis…",

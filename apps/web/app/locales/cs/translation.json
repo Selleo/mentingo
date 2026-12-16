@@ -7096,14 +7096,13 @@
   },
   "courseAuthoring": {
     "images": {
-      "title": "Přidat obrázek jako zdroj",
-      "lesson": "Vyberte lekci",
-      "search": "Hledat na Commons nebo vložit odkaz",
-      "review": "Wikimedia obdrží pouze dotaz. Zkontrolujte zdroj a práva. Údaje o autorovi zůstanou na obrázku.",
+      "confirmQuery": "Vyhledat tuto frázi na Wikimedia Commons?",
+      "recommended": "Doporučeno",
       "attach": "Přiložit",
       "empty": "Žádné vhodné obrázky.",
       "failed": "Obrázek nelze načíst nebo ověřit. Zkuste jiný.",
-      "loading": "Načítání…"
+      "preparing": "Připravuji vybraný obrázek…",
+      "loading": "Hledám obrázky…"
     },
     "draft": {
       "starting": "Otevíráme koncept…",

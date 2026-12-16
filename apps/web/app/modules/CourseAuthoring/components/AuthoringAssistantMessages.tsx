@@ -42,6 +42,7 @@ import { compactSourceReadActivity } from "../sourceReadActivity";
 
 import { AuthoringToolActivity } from "./AuthoringActivityRail";
 import { AuthoringCollapsibleSection } from "./AuthoringCollapsibleSection";
+import { AuthoringImageLookup } from "./AuthoringImageLookup";
 import { AuthoringPendingIndicator } from "./AuthoringPendingIndicator";
 import { AuthoringPlanStepList } from "./AuthoringPlanStepList";
 import { AuthoringMarkdownLink, AuthoringSourceChipRow } from "./AuthoringSourceCitation";
@@ -185,6 +186,28 @@ const AuthoringQuestionCard = ({
     prompt = t("courseAuthoring.conversation.deepResearchPrompt");
   } else if (question.capability === "web_search") {
     prompt = t("courseAuthoring.conversation.webSearchPrompt");
+  }
+
+  if (question.imageLookup) {
+    return (
+      <div className="space-y-2 text-sm">
+        {header}
+        {resolved ? (
+          <span>
+            {resolvedAnswer === "skip" ? t("courseAuthoring.conversation.skip") : resolvedLabel}
+          </span>
+        ) : (
+          <AuthoringImageLookup
+            key={question.id}
+            prompt={hidePrompt ? undefined : prompt}
+            lookup={question.imageLookup}
+            requestId={question.requestId}
+            disabled={submitting || !onAnswer}
+            submit={submit}
+          />
+        )}
+      </div>
+    );
   }
 
   if (capability) {

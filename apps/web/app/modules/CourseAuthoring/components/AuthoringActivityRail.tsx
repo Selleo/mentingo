@@ -451,6 +451,7 @@ const AuthoringResearchSources = ({ tools }: { tools: ToolActivity[] }) => {
 
 /** Keeps failed search attempts visible without presenting them as verified citations. */
 const AuthoringResearchDiagnostics = ({ tools }: { tools: ToolActivity[] }) => {
+  const { t } = useTranslation();
   const messages = Array.from(
     new Set(
       tools.flatMap(({ tool }) =>
@@ -466,13 +467,14 @@ const AuthoringResearchDiagnostics = ({ tools }: { tools: ToolActivity[] }) => {
   );
   if (messages.length === 0) return null;
   return (
-    <div className={cn(ROW_DETAIL_CLASS, "space-y-1 text-xs text-neutral-600")}>
+    <details className={cn(ROW_DETAIL_CLASS, "space-y-1 text-xs text-neutral-600")}>
+      <summary className="cursor-pointer">{t("courseAuthoring.activityRail.assetDetails")}</summary>
       {messages.map((message) => (
         <p key={message} className="whitespace-pre-line break-words">
           {message}
         </p>
       ))}
-    </div>
+    </details>
   );
 };
 
@@ -588,7 +590,7 @@ export const AuthoringToolActivity = ({
       <div
         data-testid={`course-authoring-tool-${tool.toolCallId}`}
         role="status"
-        title={isWebToolActivity && tool.display !== label ? tool.display : undefined}
+        title={isWebToolActivity && !isProblem && tool.display !== label ? tool.display : undefined}
         className={cn(ROW_CLASS, "text-neutral-600")}
       >
         {icon}

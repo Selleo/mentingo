@@ -7098,14 +7098,13 @@
   },
   "courseAuthoring": {
     "images": {
-      "title": "Add an image source",
-      "lesson": "Choose a lesson",
-      "search": "Search Commons or paste a file link",
-      "review": "Only your search goes to Wikimedia. Check the source and usage rights before attaching. Credits stay on the image.",
+      "confirmQuery": "Search Wikimedia Commons for this phrase?",
+      "recommended": "Recommended",
       "attach": "Attach",
       "empty": "No eligible images found.",
       "failed": "Could not load or verify this image. Try another.",
-      "loading": "Loading…"
+      "preparing": "Preparing the selected image…",
+      "loading": "Looking for images…"
     },
     "draft": {
       "starting": "Opening your draft…",

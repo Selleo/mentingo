@@ -12,7 +12,6 @@ import {
   ChevronRight,
   FileText,
   Globe2,
-  ImagePlus,
   SlidersHorizontal,
 } from "lucide-react";
 import { useCallback, useEffect, useId, useState } from "react";
@@ -24,7 +23,6 @@ import { cn } from "~/lib/utils";
 
 import { COURSE_AUTHORING_HANDLES } from "../../../../e2e/data/curriculum/handles";
 
-import { AuthoringImagePicker } from "./AuthoringImagePicker";
 import {
   AuthoringToolsMenu,
   AuthoringToolGroup,
@@ -44,7 +42,6 @@ import type {
 } from "../courseAuthoring.types";
 
 type Props = {
-  articles?: string[];
   course: Pick<CourseContext, "chapters"> & Partial<Pick<CourseContext, "courseId" | "language">>;
   policy: SourcePolicy;
   strictSourceMode: boolean;
@@ -406,7 +403,6 @@ export const AuthoringToolsPopover = ({
   sourceRefreshes,
   onPolicyChange,
   onStrictSourceModeChange,
-  articles,
   onUploadSource,
   onSourceUploadError,
   onSelectedTargetIdsChange,
@@ -474,17 +470,6 @@ export const AuthoringToolsPopover = ({
       testId={COURSE_AUTHORING_HANDLES.TOOLS_TRIGGER}
       view={view}
     >
-      {view === TOOLS_VIEW.IMAGES && onUploadSource && (
-        <AuthoringImagePicker
-          articles={articles}
-          key={course.courseId}
-          course={course}
-          web={policy.webEnabled && !strictSourceMode}
-          disabled={Boolean(disabled || isUploadingSource)}
-          back={() => setView(TOOLS_VIEW.ROOT)}
-          upload={onUploadSource}
-        />
-      )}
       {view === TOOLS_VIEW.SCOPE && (
         <ScopeView
           course={course}
@@ -526,24 +511,6 @@ export const AuthoringToolsPopover = ({
               }}
             />
           </AuthoringFileRow>
-          {onUploadSource &&
-            ((policy.webEnabled && !strictSourceMode) ||
-              (course.courseId &&
-                course.chapters.some((chapter) =>
-                  chapter.lessons.some((lesson) => lesson.lessonType === "content"),
-                ))) && (
-              <button
-                className={MENU_ROW_CLASS}
-                type="button"
-                disabled={disabled || isUploadingSource}
-                onClick={() => setView(TOOLS_VIEW.IMAGES)}
-              >
-                <MenuIcon>
-                  <ImagePlus className="size-4" />
-                </MenuIcon>
-                <span className="text-sm font-medium">{t("courseAuthoring.images.title")}</span>
-              </button>
-            )}
           {sourceUploadError && (
             <p role="alert" className="mx-2 mb-1 text-xs text-destructive">
               {t(sourceUploadError)}

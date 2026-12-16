@@ -7018,14 +7018,13 @@
   },
   "courseAuthoring": {
     "images": {
-      "title": "Añadir imagen como fuente",
-      "lesson": "Elige una lección",
-      "search": "Buscar en Commons o pegar enlace",
-      "review": "Solo se envía la consulta a Wikimedia. Comprueba la fuente y los derechos. Los créditos se mantienen en la imagen.",
+      "confirmQuery": "¿Buscar esta frase en Wikimedia Commons?",
+      "recommended": "Recomendada",
       "attach": "Adjuntar",
       "empty": "No hay imágenes aptas.",
       "failed": "No se pudo cargar o verificar la imagen. Prueba con otra.",
-      "loading": "Cargando…"
+      "preparing": "Preparando la imagen seleccionada…",
+      "loading": "Buscando imágenes…"
     },
     "draft": {
       "starting": "Abriendo el borrador…",

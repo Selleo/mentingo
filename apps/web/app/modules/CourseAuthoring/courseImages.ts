@@ -38,6 +38,36 @@ export async function listLessonImages(
   return lessonImages(lesson?.description ?? "");
 }
 
+/** Fetch only scoped lessons in bounded batches. Repeated resource ids appear once. */
+export async function listCourseImages(
+  courseId: string,
+  language: SupportedLanguages,
+  lessonIds: string[],
+  signal: AbortSignal,
+) {
+  const found = new Map<string, ReturnType<typeof lessonImages>[number]>();
+  const allowed = new Set(lessonIds);
+  for (let offset = 0; offset < lessonIds.length; offset += 25) {
+    signal.throwIfAborted();
+    const response = await ApiClient.api.courseAuthoringControllerGetAuthoringCourseContext(
+      courseId,
+      { language, lessonIds: lessonIds.slice(offset, offset + 25) },
+      { signal },
+    );
+    for (const lesson of response.data.data.chapters.flatMap((chapter) => chapter.lessons)) {
+      if (!allowed.has(lesson.id)) continue;
+      for (const image of lessonImages(lesson.description ?? "")) {
+        if (!found.has(image.id))
+          found.set(image.id, {
+            ...image,
+            title: [lesson.title, image.title].filter(Boolean).join(" · "),
+          });
+      }
+    }
+  }
+  return Array.from(found.values());
+}
+
 export async function lessonFile(resourceId: string, signal: AbortSignal) {
   const response = await ApiClient.api.lessonControllerGetLessonResource(resourceId, undefined, {
     format: "blob",

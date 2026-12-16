@@ -6812,14 +6812,13 @@
   },
   "courseAuthoring": {
     "images": {
-      "title": "Ajouter une image source",
-      "lesson": "Choisir une leçon",
-      "search": "Rechercher sur Commons ou coller un lien",
-      "review": "Seule la recherche est envoyée à Wikimedia. Vérifiez la source et les droits. Les crédits restent sur l’image.",
+      "confirmQuery": "Rechercher cette expression sur Wikimedia Commons ?",
+      "recommended": "Recommandée",
       "attach": "Joindre",
       "empty": "Aucune image admissible.",
       "failed": "Impossible de charger ou vérifier cette image. Essayez une autre.",
-      "loading": "Chargement…"
+      "preparing": "Préparation de l’image sélectionnée…",
+      "loading": "Recherche d’images…"
     },
     "draft": {
       "starting": "Ouverture du brouillon…",

@@ -7076,14 +7076,13 @@
   },
   "courseAuthoring": {
     "images": {
-      "title": "Bild als Quelle hinzufügen",
-      "lesson": "Lektion auswählen",
-      "search": "Commons durchsuchen oder Dateilink einfügen",
-      "review": "Nur die Suchanfrage geht an Wikimedia. Quelle und Rechte vor dem Anhängen prüfen. Der Bildnachweis bleibt im Bild.",
+      "confirmQuery": "Diesen Ausdruck auf Wikimedia Commons suchen?",
+      "recommended": "Empfohlen",
       "attach": "Anhängen",
       "empty": "Keine passenden Bilder gefunden.",
       "failed": "Bild konnte nicht geladen oder geprüft werden. Wähle ein anderes.",
-      "loading": "Laden…"
+      "preparing": "Ausgewähltes Bild wird vorbereitet…",
+      "loading": "Bilder werden gesucht…"
     },
     "draft": {
       "starting": "Ihr Entwurf wird geöffnet…",

@@ -492,7 +492,16 @@ export type SourceRefreshCoverageImpact = {
   updateEligible: boolean;
 };
 
+export type ImageLookup =
+  | { query: string; literalQuery?: boolean; rankedIds?: number[] }
+  | { lessonId: string }
+  | { lessonIds: string[] }
+  | {
+      figures: Array<{ sectionId: string; title: string; recommended: boolean }>;
+    };
+
 export type QuestionView = {
+  imageLookup?: ImageLookup;
   id: string;
   taskId: string;
   requestId: string | null;

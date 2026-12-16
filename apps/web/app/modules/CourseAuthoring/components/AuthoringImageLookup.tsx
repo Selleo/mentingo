@@ -1,0 +1,326 @@
+import { LoaderCircle } from "lucide-react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+
+import { useAuthoringAssetPreviewUrls } from "~/api/queries/useAuthoringAssetPreviewUrls";
+import { cn } from "~/lib/utils";
+import { Button } from "~/components/ui/button";
+
+import { searchCommons, downloadCommons, creditedFile, type CommonsImage } from "../commonsImages";
+import { listCourseImages, listLessonImages, lessonFile } from "../courseImages";
+
+import type {
+  CourseContext,
+  ImageLookup,
+  SourceView,
+  AuthoringRequestView,
+} from "../courseAuthoring.types";
+
+export const ImageLookupContext = createContext<{
+  course: Pick<CourseContext, "courseId" | "language" | "chapters">;
+  sessionId?: string;
+  web: boolean;
+  requests: AuthoringRequestView[];
+  sources: SourceView[];
+  upload: (file: File) => Promise<string>;
+} | null>(null);
+
+type Props = {
+  lookup: ImageLookup;
+  requestId: string | null;
+  disabled: boolean;
+  prompt?: string;
+  submit: (answer: string) => Promise<void>;
+};
+
+/** Recommend only a unique title match. Search order alone is not evidence of fit. */
+export function matchingImage(query: string, titles: string[]) {
+  const tokens = (value: string) => value.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const wanted = new Set(tokens(query));
+  if (!wanted.size) return -1;
+  const matches = titles.flatMap((title, index) => {
+    const words = new Set(tokens(title));
+    return [...wanted].every((word) => words.has(word)) ? [index] : [];
+  });
+  return matches.length === 1 ? matches[0] : -1;
+}
+
+function ImageChoice({
+  src,
+  title,
+  recommended,
+  disabled,
+  onSelect,
+  external = false,
+}: {
+  src: string;
+  title: string;
+  recommended?: boolean;
+  disabled: boolean;
+  onSelect: () => void;
+  external?: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      className={cn(
+        "group relative flex w-full flex-col overflow-hidden rounded-xl border bg-white text-left transition-colors enabled:hover:border-primary-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600 disabled:opacity-60",
+        recommended && "border-primary-600 ring-2 ring-primary-500",
+      )}
+      onClick={onSelect}
+    >
+      <img
+        src={src}
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        crossOrigin={external ? "anonymous" : undefined}
+        alt=""
+        className="aspect-[4/3] w-full shrink-0 bg-neutral-50 object-contain"
+      />
+      <span className="w-full px-3 py-2 text-xs">
+        {recommended && (
+          <span className="absolute left-2 top-2 rounded-md bg-primary-600 px-2 py-1 font-semibold text-white">
+            {t("courseAuthoring.images.recommended")}
+          </span>
+        )}
+        <span title={title} className="line-clamp-2 h-8 break-words leading-4">
+          {title}
+        </span>
+      </span>
+    </button>
+  );
+}
+
+export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prompt }: Props) {
+  const { t } = useTranslation();
+  const context = useContext(ImageLookupContext);
+  const [images, setImages] = useState<Awaited<ReturnType<typeof listLessonImages>>>([]);
+  const [allResults, setResults] = useState<CommonsImage[]>([]);
+  const [approved, setApproved] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [attaching, setAttaching] = useState(false);
+  const [error, setError] = useState(false);
+  const [pending, setPending] = useState<string>();
+  const controller = useRef<AbortController | null>(null);
+  const sent = useRef(false);
+  const query = "query" in lookup ? lookup.query : "";
+  const lessonId = "lessonId" in lookup ? lookup.lessonId : "";
+  const courseId = context?.course.courseId;
+  const language = context?.course.language;
+  const allowedLesson = context?.course.chapters.some((chapter) =>
+    chapter.lessons.some((lesson) => lesson.id === lessonId && lesson.lessonType === "content"),
+  );
+  const scope = "lessonIds" in lookup ? new Set(lookup.lessonIds) : undefined;
+  const scopedIds = scope
+    ? context?.course.chapters
+        .flatMap((chapter) =>
+          chapter.lessons
+            .filter((lesson) => lesson.lessonType === "content" && scope.has(lesson.id))
+            .map((lesson) => lesson.id),
+        )
+        .join(",")
+    : "";
+  const figures = "figures" in lookup ? lookup.figures : [];
+  const figureIds = figures.map((figure) => figure.sectionId);
+  const previews = useAuthoringAssetPreviewUrls({
+    courseId: courseId ?? "",
+    sessionId: context?.sessionId,
+    assetIds: figureIds,
+    readyAssetIds: figureIds,
+  });
+  const rankedIds = "query" in lookup ? (lookup.rankedIds ?? []) : [];
+  const bestId = rankedIds.find((id) => allResults.some((image) => image.pageid === id));
+  const results = allResults.slice(0, 6);
+  const best = allResults.find((image) => image.pageid === bestId);
+  if (best && !results.includes(best)) results.splice(5, 1, best);
+  let recommended = -1;
+  if (bestId !== undefined) recommended = results.findIndex((image) => image.pageid === bestId);
+  else if (!("query" in lookup && lookup.rankedIds))
+    recommended = matchingImage(
+      query,
+      results.map((image) => image.title),
+    );
+  const web = Boolean(query && context?.web);
+  const instruction = context?.requests.find((item) => item.requestId === requestId)?.instruction;
+  // A model-composed query may contain private context. Show it before sending it to Commons.
+  const allowedSearch =
+    web &&
+    (approved ||
+      ("query" in lookup && lookup.literalQuery) ||
+      Boolean(instruction?.includes(query)));
+  const source = context?.sources.find((item) => item.id === pending);
+  const failed = source && ["failed", "partial"].includes(source.status);
+  const locked = Boolean(disabled || busy || (pending && !failed));
+
+  useEffect(() => {
+    const abort = new AbortController();
+    controller.current = abort;
+    const load = async () => {
+      setImages([]);
+      setResults([]);
+      setError(false);
+      if (!allowedSearch && !allowedLesson && !scopedIds) {
+        setBusy(false);
+        return;
+      }
+      setBusy(true);
+      try {
+        if (allowedSearch) {
+          const found = await searchCommons(query, abort.signal);
+          if (!abort.signal.aborted) setResults(found);
+        } else if (courseId && language && scopedIds) {
+          const found = await listCourseImages(
+            courseId,
+            language,
+            scopedIds.split(","),
+            abort.signal,
+          );
+          if (!abort.signal.aborted) setImages(found);
+        } else if (courseId && language && lessonId) {
+          const found = await listLessonImages(courseId, language, lessonId, abort.signal);
+          if (!abort.signal.aborted) setImages(found);
+        }
+      } catch {
+        if (!abort.signal.aborted) setError(true);
+      } finally {
+        if (!abort.signal.aborted) setBusy(false);
+      }
+    };
+    void load();
+    return () => abort.abort();
+  }, [allowedLesson, allowedSearch, courseId, language, lessonId, query, scopedIds]);
+
+  useEffect(() => {
+    if (!disabled && pending && source?.status === "ready" && !sent.current) {
+      sent.current = true;
+      void submit(pending);
+    }
+  }, [disabled, pending, source?.status, submit]);
+
+  const attach = async (load: (signal: AbortSignal) => Promise<File>) => {
+    const signal = controller.current?.signal;
+    if (!context || locked || !signal || signal.aborted) return;
+    setBusy(true);
+    setAttaching(true);
+    setError(false);
+    try {
+      const file = await load(signal);
+      signal.throwIfAborted();
+      const version = await context.upload(file);
+      sent.current = false;
+      if (!signal.aborted) setPending(version);
+    } catch {
+      if (!signal.aborted) setError(true);
+    } finally {
+      setAttaching(false);
+      if (!signal.aborted) setBusy(false);
+    }
+  };
+
+  return (
+    <div className="max-h-[65vh] w-full space-y-2 overflow-auto p-1" aria-busy={busy}>
+      {prompt && (results.length > 0 || images.length > 0 || figures.length > 0) && (
+        <p className="text-sm">{prompt}</p>
+      )}
+      {web && !allowedSearch && (
+        <div className="space-y-2 rounded-xl border p-3">
+          <p className="text-sm">{t("courseAuthoring.images.confirmQuery")}</p>
+          <p className="break-words font-medium">{query}</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={disabled}
+            onClick={() => setApproved(true)}
+          >
+            {t("courseAuthoring.tools.webSearch")}
+          </Button>
+        </div>
+      )}
+      {(busy ||
+        previews.loadingAssetIds.length > 0 ||
+        (pending && !failed && source?.status !== "ready")) && (
+        <div role="status" className="flex items-center gap-2 py-2 text-sm text-neutral-600">
+          <LoaderCircle aria-hidden className="size-4 text-primary-600 motion-safe:animate-spin" />
+          {attaching || pending
+            ? t("courseAuthoring.images.preparing")
+            : t("courseAuthoring.images.loading")}
+        </div>
+      )}
+      {(error || failed || previews.failedAssetIds.length > 0) && (
+        <p role="alert">{t("courseAuthoring.images.failed")}</p>
+      )}
+      {!busy &&
+        !error &&
+        !figures.length &&
+        !images.length &&
+        !results.length &&
+        (!web || allowedSearch) && <p role="status">{t("courseAuthoring.images.empty")}</p>}
+      {pending && source?.status === "ready" && (
+        <Button type="button" disabled={disabled} onClick={() => void submit(pending)}>
+          {t("courseAuthoring.images.attach")}
+        </Button>
+      )}
+      {(images.length > 0 || figures.length > 0 || results.length > 0) && (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3 p-1">
+          {images.map((image, index) => (
+            <ImageChoice
+              key={image.id}
+              src={image.url}
+              title={image.title || "#" + (index + 1)}
+              disabled={locked}
+              onSelect={() => void attach((signal) => lessonFile(image.id, signal))}
+            />
+          ))}
+          {figures.map(
+            (figure) =>
+              previews.urls[figure.sectionId] && (
+                <ImageChoice
+                  key={figure.sectionId}
+                  src={previews.urls[figure.sectionId]}
+                  title={figure.title}
+                  recommended={figure.recommended}
+                  disabled={locked}
+                  onSelect={() => void submit(figure.sectionId)}
+                />
+              ),
+          )}
+          {web &&
+            results.map((image, index) => (
+              <div className="min-w-0 space-y-1" key={image.pageid}>
+                <ImageChoice
+                  external
+                  src={image.preview}
+                  title={image.title}
+                  recommended={index === recommended}
+                  disabled={locked}
+                  onSelect={() =>
+                    void attach(async (signal) =>
+                      creditedFile(image, await downloadCommons(image, signal)),
+                    )
+                  }
+                />
+                <details className="px-2 text-xs text-neutral-600">
+                  <summary className="cursor-pointer">{image.license}</summary>
+                  <p className="break-words">{image.artist}</p>
+                  <a href={image.source} target="_blank" rel="noreferrer" className="underline">
+                    Wikimedia Commons ↗
+                  </a>
+                </details>
+              </div>
+            ))}
+        </div>
+      )}
+      <Button
+        type="button"
+        variant="ghost"
+        disabled={disabled || busy}
+        onClick={() => void submit("skip")}
+      >
+        {t("courseAuthoring.conversation.skip")}
+      </Button>
+    </div>
+  );
+}

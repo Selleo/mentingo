@@ -871,7 +871,7 @@ describe("AuthoringActivityRail live work", () => {
     ]);
   });
 
-  it("keeps each failed search diagnostic visible beside queries and verified source links", () => {
+  it("keeps failed search diagnostics under details beside queries and verified sources", async () => {
     const unreadable = "Could not read https://example.com/blocked: HTTP 403.";
     const unavailable = "Search provider unavailable; no pages were searched.";
     renderWith().render(
@@ -919,6 +919,8 @@ describe("AuthoringActivityRail live work", () => {
     );
 
     expect(screen.getByText("Web search failed")).toBeVisible();
+    expect(screen.getByText(unreadable)).not.toBeVisible();
+    await userEvent.setup().click(screen.getByText("Details"));
     expect(screen.getByText(unreadable)).toBeVisible();
     expect(screen.getByText(unavailable)).toBeVisible();
     expect(screen.getByText("First exact query")).toBeVisible();
@@ -927,7 +929,7 @@ describe("AuthoringActivityRail live work", () => {
     expect(screen.getByTestId("authoring-source-chip")).toHaveTextContent("example.org");
   });
 
-  it("shows a failed search diagnostic in the assistant transcript tool row", () => {
+  it("shows a failed search diagnostic on demand in the assistant transcript", async () => {
     renderWith().render(
       <AuthoringToolActivity
         tool={{
@@ -939,6 +941,8 @@ describe("AuthoringActivityRail live work", () => {
         }}
       />,
     );
+    expect(screen.getByText(/No search was executed/)).not.toBeVisible();
+    await userEvent.setup().click(screen.getByText("Details"));
     expect(screen.getByText(/No search was executed/)).toBeVisible();
     expect(screen.queryByTestId("authoring-source-chip")).not.toBeInTheDocument();
   });

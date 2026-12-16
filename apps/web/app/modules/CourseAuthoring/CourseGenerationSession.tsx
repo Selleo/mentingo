@@ -46,9 +46,9 @@ import { requestGenerationPending } from "./authoringReviewReadiness";
 import { isUnavailableAuthoringSession } from "./authoringSessionRecovery";
 import { authoringTaskDisplayLabels } from "./authoringTaskLabels";
 import { attachAuthoringWorkProgress } from "./authoringWorkProgress";
-import { wikipediaPage } from "./commonsImages";
 import { AuthoringActivityRail } from "./components/AuthoringActivityRail";
 import { AuthoringAssistantMessages } from "./components/AuthoringAssistantMessages";
+import { ImageLookupContext } from "./components/AuthoringImageLookup";
 import { AuthoringBriefPanel, freshSessionPolicy } from "./components/AuthoringBriefPanel";
 import { AuthoringConnectionNotice } from "./components/AuthoringConnectionNotice";
 import {
@@ -2011,34 +2011,35 @@ const CourseGenerationWorkspace = ({
                   </Button>
                 </div>
               )}
-              <AuthoringAssistantMessages
-                chatMessages={chatMessages}
-                pendingTasks={pendingAssistantTasks}
-                taskActivities={taskActivities}
-                taskLabels={taskLabels}
-                plans={plans}
-                proposalById={proposalById}
-                proposalGroups={proposalGroups}
-                questionsByRequest={questionsByRequest}
-                onAnswerQuestion={answerQuestion}
-                sources={projection.sources}
-                chatError={authoringChat.error}
-                onRetryChat={() => void authoringChat.retryLatestRequest()}
-              />
+              <ImageLookupContext.Provider
+                value={{
+                  sessionId,
+                  course: context ?? { language, courseId: id, chapters: [] },
+                  web: (projection.sourcePolicy ?? freshSessionPolicy).webEnabled,
+                  requests: projection.requests,
+                  sources: projection.sources,
+                  upload: async (file) => (await uploadMutation.mutateAsync(file)).sourceVersionId,
+                }}
+              >
+                <AuthoringAssistantMessages
+                  chatMessages={chatMessages}
+                  pendingTasks={pendingAssistantTasks}
+                  taskActivities={taskActivities}
+                  taskLabels={taskLabels}
+                  plans={plans}
+                  proposalById={proposalById}
+                  proposalGroups={proposalGroups}
+                  questionsByRequest={questionsByRequest}
+                  onAnswerQuestion={answerQuestion}
+                  sources={projection.sources}
+                  chatError={authoringChat.error}
+                  onRetryChat={() => void authoringChat.retryLatestRequest()}
+                />
+              </ImageLookupContext.Provider>
             </>
           }
           composer={
             <AuthoringBriefPanel
-              articles={Array.from(
-                new Set(
-                  toolParts.flatMap(
-                    ({ part }) =>
-                      part.data.tool?.result?.sources?.flatMap(
-                        (source) => wikipediaPage(source.url) ?? [],
-                      ) ?? [],
-                  ),
-                ),
-              ).slice(-3)}
               sourceFocus={sourceFocus}
               initialInstruction={projection.requests.length ? undefined : initialInstruction}
               course={context ?? { language: session.language, chapters: [] }}
