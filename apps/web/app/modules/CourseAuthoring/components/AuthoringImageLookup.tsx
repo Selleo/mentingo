@@ -274,7 +274,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
   };
 
   return (
-    <div className="w-full space-y-2 p-1" aria-busy={busy}>
+    <div className="w-full space-y-2" aria-busy={busy}>
       {preview && (
         <Dialog
           open
@@ -392,7 +392,8 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
         images.length > 0 ||
         figures.length > 0 ||
         results.length > 0) && (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3 p-1">
+        // Center only the grid in the scroll viewport. The message body starts after a 2.5rem avatar and 0.75rem gap.
+        <div className="relative left-[calc(50%-1.625rem)] grid w-[min(100cqw,90rem)] -translate-x-1/2 grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3 p-1">
           {images.map((image, index) => (
             <ImageChoice
               key={image.id}
