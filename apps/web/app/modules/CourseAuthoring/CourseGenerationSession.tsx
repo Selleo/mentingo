@@ -1784,22 +1784,18 @@ const CourseGenerationWorkspace = ({
       };
     });
   });
-  const previews = projection.assistantMessages.flatMap((message) =>
-    message.imagePreview && message.requestId
-      ? [
-          {
-            taskId: `preview-${message.id}`,
-            requestId: message.requestId,
-            content: (
-              <AuthoringImagePreviews
-                preview={message.imagePreview}
-                pictures={readyPictures(projection.assetTasks, omittedOptionalAssetIds)}
-              />
-            ),
-          },
-        ]
-      : [],
-  );
+  const previewByPartId = new Map<string, React.ReactNode>();
+  for (const message of projection.assistantMessages) {
+    if (message.imagePreview && message.partId) {
+      previewByPartId.set(
+        message.partId,
+        <AuthoringImagePreviews
+          preview={message.imagePreview}
+          pictures={readyPictures(projection.assetTasks, omittedOptionalAssetIds)}
+        />,
+      );
+    }
+  }
   const questionsByRequest = projection.questions.reduce<Record<string, QuestionView[]>>(
     (groups, question) => {
       if (!question.requestId) return groups;
@@ -2052,7 +2048,8 @@ const CourseGenerationWorkspace = ({
                 <AuthoringAssistantMessages
                   chatMessages={chatMessages}
                   pendingTasks={pendingAssistantTasks}
-                  taskActivities={[...taskActivities, ...previews]}
+                  taskActivities={taskActivities}
+                  previewByPartId={previewByPartId}
                   taskLabels={taskLabels}
                   plans={plans}
                   proposalById={proposalById}
