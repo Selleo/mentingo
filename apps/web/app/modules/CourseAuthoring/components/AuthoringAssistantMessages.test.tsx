@@ -198,9 +198,11 @@ describe("AuthoringAssistantMessages", () => {
     expect(request).toHaveTextContent("manager-guide.pdf");
     const content = screen.getByTestId("course-authoring-request-content-request-1");
     expect(content).not.toHaveClass("px-4", "py-2", "bg-primary-100");
-    expect(content.querySelector(".bg-primary-100")).toHaveClass("px-4", "py-2");
-    expect(screen.getAllByTestId("course-authoring-message-attachments")).toHaveLength(1);
-    expect(screen.getByText("Use the uploaded guide")).toHaveClass("text-foreground");
+    const bubble = screen.getByText("Use the uploaded guide");
+    const attachments = screen.getByTestId("course-authoring-message-attachments");
+    expect(content).toContainElement(attachments);
+    expect(bubble).not.toContainElement(attachments);
+    expect(bubble).toHaveClass("text-foreground", "bg-primary-50", "px-4", "py-3");
     expect(screen.getByText("manager-guide.pdf")).toHaveClass("font-medium");
   });
 
@@ -719,9 +721,8 @@ describe("AuthoringAssistantMessages", () => {
 
     const status = screen.getByRole("status");
     expect(status).toHaveTextContent("Working on your request");
-    expect(status.querySelector(".loading-text-shimmer")).toHaveTextContent(
-      "Working on your request",
-    );
+    expect(status.closest("[data-request-id]")).toHaveAttribute("data-request-id", "request-1");
+    expect(status).toHaveTextContent("0:00");
   });
 
   it("keeps concurrent live work inside its request response", () => {
