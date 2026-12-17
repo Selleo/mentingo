@@ -40,6 +40,7 @@ import { CourseTranslationService } from "src/courses/languages/course-translati
 import { FileService } from "src/file/file.service";
 import { GlobalSearchService } from "src/global-search/global-search.service";
 import { GroupService } from "src/group/group.service";
+import { LearningPathCourseService } from "src/learning-path/services/learning-path-course.service";
 import { LearningPathService } from "src/learning-path/services/learning-path.service";
 import { AiJudgeConfigurationGenerationService } from "src/lesson/ai-judge-configuration/ai-judge-configuration-generation.service";
 import { AiJudgeConfigurationService } from "src/lesson/ai-judge-configuration/ai-judge-configuration.service";
@@ -159,6 +160,7 @@ export class McpHttpService {
     private readonly articlesService: ArticlesService,
     private readonly newsService: NewsService,
     private readonly learningPathService: LearningPathService,
+    private readonly learningPathCourseService: LearningPathCourseService,
     private readonly settingsService: SettingsService,
     private readonly uploadGrantService: McpUploadGrantService,
     private readonly fileService: FileService,
@@ -414,6 +416,7 @@ export class McpHttpService {
       courseTranslationService: this.courseTranslationService,
       fileService: this.fileService,
       learningPathService: this.learningPathService,
+      learningPathCourseService: this.learningPathCourseService,
       lessonService: this.lessonService,
       newsService: this.newsService,
       qaService: this.qaService,

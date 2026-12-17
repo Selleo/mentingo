@@ -1,4 +1,4 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import {
   COURSE_ENROLLMENT,
   LEARNING_PATH_ENROLLMENT_TYPES,
@@ -6,7 +6,6 @@ import {
   type LearningPathProgressStatus,
 } from "@repo/shared";
 
-import { DatabasePg } from "src/common";
 import { CourseService } from "src/courses/course.service";
 import {
   CompleteLearningPathEvent,
@@ -14,14 +13,18 @@ import {
   StartLearningPathEvent,
 } from "src/events";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
-import { DB } from "src/storage/db/db.providers";
 
-import { LearningPathRepository } from "../learning-path.repository";
+import { LearningPathCertificateRepository } from "../repositories/learning-path-certificate.repository";
+import { LearningPathCourseRepository } from "../repositories/learning-path-course.repository";
+import { LearningPathEnrollmentRepository } from "../repositories/learning-path-enrollment.repository";
+import { LearningPathProgressRepository } from "../repositories/learning-path-progress.repository";
+import { LearningPathRepository } from "../repositories/learning-path.repository";
 
 import { LearningPathCertificateService } from "./learning-path-certificate.service";
+import { LearningPathProgressService } from "./learning-path-progress.service";
 
 import type { LearningPathCourseLink } from "../learning-path.types";
-import type { UUIDType } from "src/common";
+import type { DatabasePg, UUIDType } from "src/common";
 import type { ActorUserType } from "src/common/types/actor-user.type";
 
 const PATH_LINK_ENROLLMENT_TIME_TOLERANCE_MS = 1000;
@@ -29,10 +32,14 @@ const PATH_LINK_ENROLLMENT_TIME_TOLERANCE_MS = 1000;
 @Injectable()
 export class LearningPathCourseSyncService {
   constructor(
-    @Inject(DB) private readonly db: DatabasePg,
     private readonly learningPathRepository: LearningPathRepository,
+    private readonly learningPathCourseRepository: LearningPathCourseRepository,
+    private readonly learningPathEnrollmentRepository: LearningPathEnrollmentRepository,
+    private readonly learningPathProgressRepository: LearningPathProgressRepository,
+    private readonly learningPathCertificateRepository: LearningPathCertificateRepository,
     private readonly courseService: CourseService,
     private readonly learningPathCertificateService: LearningPathCertificateService,
+    private readonly learningPathProgressService: LearningPathProgressService,
     private readonly outboxPublisher: OutboxPublisher,
   ) {}
 
@@ -42,8 +49,8 @@ export class LearningPathCourseSyncService {
     if (!learningPath) return;
 
     const [studentIds, courseLinks] = await Promise.all([
-      this.learningPathRepository.getLearningPathStudentIds(learningPathId),
-      this.learningPathRepository.getLearningPathCourses(learningPathId),
+      this.learningPathEnrollmentRepository.getLearningPathStudentIds(learningPathId),
+      this.learningPathCourseRepository.getLearningPathCourses(learningPathId),
     ]);
 
     if (!studentIds.length) return;
@@ -70,7 +77,7 @@ export class LearningPathCourseSyncService {
   }
 
   async syncStudentLearningPathsForFinishedCourse(studentId: string, courseId: string) {
-    const pathIds = await this.learningPathRepository.getLearningPathIdsForStudentCourse(
+    const pathIds = await this.learningPathProgressRepository.getLearningPathIdsForStudentCourse(
       studentId,
       courseId,
     );
@@ -85,13 +92,13 @@ export class LearningPathCourseSyncService {
     courseId: string,
     actor: ActorUserType,
   ) {
-    const pathIds = await this.learningPathRepository.getLearningPathIdsForStudentCourse(
+    const pathIds = await this.learningPathProgressRepository.getLearningPathIdsForStudentCourse(
       studentId,
       courseId,
     );
 
     for (const { learningPathId } of pathIds) {
-      const enrollment = await this.learningPathRepository.getStudentLearningPathEnrollment(
+      const enrollment = await this.learningPathProgressRepository.getStudentLearningPathEnrollment(
         learningPathId,
         studentId,
       );
@@ -100,7 +107,7 @@ export class LearningPathCourseSyncService {
         continue;
       }
 
-      await this.learningPathRepository.updateStudentLearningPathProgress(
+      await this.learningPathProgressRepository.updateStudentLearningPathProgress(
         learningPathId,
         studentId,
         LEARNING_PATH_PROGRESS_STATUSES.IN_PROGRESS,
@@ -123,25 +130,26 @@ export class LearningPathCourseSyncService {
     tenantId: string,
     actor?: ActorUserType,
   ) {
-    const pathIds = await this.learningPathRepository.getLearningPathIdsByGroupId(groupId);
+    const pathIds =
+      await this.learningPathEnrollmentRepository.getLearningPathIdsByGroupId(groupId);
 
     for (const { learningPathId } of pathIds) {
-      const newStudentIds = await this.learningPathRepository.getNotEnrolledUserIds(
+      const newStudentIds = await this.learningPathEnrollmentRepository.getNotEnrolledUserIds(
         learningPathId,
         [studentId],
       );
 
       if (newStudentIds.length) {
         const courseIds =
-          await this.learningPathRepository.getLearningPathCourseIds(learningPathId);
+          await this.learningPathCourseRepository.getLearningPathCourseIds(learningPathId);
 
-        await this.learningPathRepository.insertStudentLearningPaths(
+        await this.learningPathEnrollmentRepository.insertStudentLearningPaths(
           learningPathId,
           newStudentIds,
           LEARNING_PATH_ENROLLMENT_TYPES.GROUP,
           tenantId,
         );
-        await this.learningPathRepository.insertStudentLearningPathCourses(
+        await this.learningPathEnrollmentRepository.insertStudentLearningPathCourses(
           learningPathId,
           newStudentIds,
           courseIds,
@@ -156,7 +164,6 @@ export class LearningPathCourseSyncService {
               userIds: newStudentIds,
               groupIds: [groupId],
             }),
-            this.db,
           );
         }
       }
@@ -168,7 +175,7 @@ export class LearningPathCourseSyncService {
   async removeLearningPathCourseAccess(
     learningPathId: string,
     studentIds: string[],
-    dbInstance: DatabasePg = this.db,
+    dbInstance?: DatabasePg,
   ) {
     for (const studentId of studentIds) {
       await this.clearLearningPathEnrollment(learningPathId, studentId, dbInstance);
@@ -186,15 +193,19 @@ export class LearningPathCourseSyncService {
         ? await this.learningPathRepository.findLearningPathById(learningPathId)
         : null;
     const currentCourseLinks =
-      courseLinks ?? (await this.learningPathRepository.getLearningPathCourses(learningPathId));
+      courseLinks ??
+      (await this.learningPathCourseRepository.getLearningPathCourses(learningPathId));
     const shouldUseSequence = sequenceEnabled ?? learningPath?.sequenceEnabled ?? false;
 
     const [studentCourseRows, existingPathLinks] = await Promise.all([
-      this.learningPathRepository.getStudentCourseProgressByCourseIds(
+      this.learningPathProgressRepository.getStudentCourseProgressByCourseIds(
         studentId,
         currentCourseLinks.map(({ courseId }) => courseId),
       ),
-      this.learningPathRepository.getStudentLearningPathCourseLinks(learningPathId, studentId),
+      this.learningPathProgressRepository.getStudentLearningPathCourseLinks(
+        learningPathId,
+        studentId,
+      ),
     ]);
 
     const existingPathCourseIds = new Set(existingPathLinks.map(({ courseId }) => courseId));
@@ -237,7 +248,7 @@ export class LearningPathCourseSyncService {
     studentId: string,
     courseIds: string[],
   ) {
-    return this.learningPathRepository.insertStudentLearningPathCourseLinks(
+    return this.learningPathProgressRepository.insertStudentLearningPathCourseLinks(
       learningPathId,
       studentId,
       courseIds,
@@ -248,16 +259,17 @@ export class LearningPathCourseSyncService {
     learningPathId: string,
     studentId: string,
     courseIds: string[],
-    dbInstance: DatabasePg = this.db,
+    dbInstance?: DatabasePg,
   ) {
     if (!courseIds.length) return;
 
-    const removedLinks = await this.learningPathRepository.deleteStudentLearningPathCourseLinks(
-      learningPathId,
-      studentId,
-      courseIds,
-      dbInstance,
-    );
+    const removedLinks =
+      await this.learningPathProgressRepository.deleteStudentLearningPathCourseLinks(
+        learningPathId,
+        studentId,
+        courseIds,
+        dbInstance,
+      );
     const removableCourseIds = await this.resolveRemovableCourseIds(
       learningPathId,
       studentId,
@@ -318,14 +330,14 @@ export class LearningPathCourseSyncService {
     studentId: string,
     pathLinks: Array<{ courseId: string; createdAt?: string }>,
     includeMissingEnrollment: boolean,
-    dbInstance: DatabasePg = this.db,
+    dbInstance?: DatabasePg,
   ) {
     const courseIds = pathLinks.map(({ courseId }) => courseId);
 
     if (!courseIds.length) return [];
 
     const [otherPathCourseIds, courseEnrollments] = await Promise.all([
-      this.learningPathRepository.getCourseIdsWithOtherLearningPathAccess(
+      this.learningPathProgressRepository.getCourseIdsWithOtherLearningPathAccess(
         learningPathId,
         studentId,
         courseIds,
@@ -407,13 +419,14 @@ export class LearningPathCourseSyncService {
   private async clearLearningPathEnrollment(
     learningPathId: string,
     studentId: string,
-    dbInstance: DatabasePg = this.db,
+    dbInstance?: DatabasePg,
   ) {
-    const existingPathLinks = await this.learningPathRepository.getStudentLearningPathCourseLinks(
-      learningPathId,
-      studentId,
-      dbInstance,
-    );
+    const existingPathLinks =
+      await this.learningPathProgressRepository.getStudentLearningPathCourseLinks(
+        learningPathId,
+        studentId,
+        dbInstance,
+      );
 
     if (!existingPathLinks.length) return;
 
@@ -427,7 +440,7 @@ export class LearningPathCourseSyncService {
 
   private async recalculateStudentLearningPathProgress(learningPathId: string, studentId: string) {
     const learningPath = await this.learningPathRepository.findLearningPathById(learningPathId);
-    const progressState = await this.learningPathRepository.getLearningPathProgressState(
+    const progressState = await this.learningPathProgressService.getLearningPathProgressState(
       learningPathId,
       studentId,
     );
@@ -446,13 +459,13 @@ export class LearningPathCourseSyncService {
       hasStartedCourses,
     );
 
-    const enrollment = await this.learningPathRepository.getStudentLearningPathEnrollment(
+    const enrollment = await this.learningPathProgressRepository.getStudentLearningPathEnrollment(
       learningPathId,
       studentId,
     );
     const previousProgress = enrollment?.progress ?? LEARNING_PATH_PROGRESS_STATUSES.NOT_STARTED;
 
-    await this.learningPathRepository.updateStudentLearningPathProgress(
+    await this.learningPathProgressRepository.updateStudentLearningPathProgress(
       learningPathId,
       studentId,
       newProgress,
@@ -472,7 +485,7 @@ export class LearningPathCourseSyncService {
       completedCourses.length === progressState.courses.length
     ) {
       const existingCertificate =
-        await this.learningPathRepository.findLearningPathCertificateByUserAndPath(
+        await this.learningPathCertificateRepository.findLearningPathCertificateByUserAndPath(
           studentId,
           learningPathId,
         );
@@ -503,7 +516,7 @@ export class LearningPathCourseSyncService {
     if (!isStarted && !isCompleted) return;
 
     const actor: ActorUserType | null =
-      await this.learningPathRepository.getStudentActorInfo(studentId);
+      await this.learningPathProgressRepository.getStudentActorInfo(studentId);
 
     if (!actor) return;
 
