@@ -6812,8 +6812,11 @@
   },
   "courseAuthoring": {
     "images": {
-      "confirmQuery": "Rechercher cette expression sur le Web ?",
+      "confirmQuery": "Recherche suggérée",
       "similar": "Trouver des images similaires",
+      "searchImages": "Rechercher des images",
+      "similarShort": "Similaires",
+      "previewLabel": "Aperçu uniquement",
       "previewOnly": "Aperçu uniquement · Droits non vérifiés",
       "confirmRights": "Droits vérifiés. Joindre",
       "recommended": "Recommandée",
@@ -7112,7 +7115,7 @@
       "edited": "Votre brouillon modifié est prêt à être vérifié.",
       "unsupported": "Certains changements enregistrés ne peuvent pas être affichés. Actualisez pour charger la dernière version.",
       "earlierRequests": "Demandes précédentes ({{count}})",
-      "webSearchPrompt": "Rechercher sur le Web ?",
+      "webSearchPrompt": "Activer la recherche web ?",
       "deepResearchPrompt": "Activer la recherche approfondie ?",
       "allow": "Autoriser",
       "skip": "Ignorer",

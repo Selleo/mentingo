@@ -7018,8 +7018,11 @@
   },
   "courseAuthoring": {
     "images": {
-      "confirmQuery": "¿Buscar esta frase en la web?",
+      "confirmQuery": "Búsqueda de imágenes sugerida",
       "similar": "Buscar imágenes similares",
+      "searchImages": "Buscar imágenes",
+      "similarShort": "Similares",
+      "previewLabel": "Solo vista previa",
       "previewOnly": "Solo vista previa · Derechos sin verificar",
       "confirmRights": "He verificado los derechos. Adjuntar",
       "recommended": "Recomendada",
@@ -7318,7 +7321,7 @@
       "edited": "Tu borrador editado está listo para revisar.",
       "unsupported": "Algunos cambios guardados no se pueden mostrar. Actualiza para cargar la versión más reciente.",
       "earlierRequests": "Solicitudes anteriores ({{count}})",
-      "webSearchPrompt": "¿Buscar en la web?",
+      "webSearchPrompt": "¿Activar la búsqueda web?",
       "deepResearchPrompt": "¿Activar la investigación profunda?",
       "allow": "Permitir",
       "skip": "Omitir",

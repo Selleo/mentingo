@@ -7076,8 +7076,11 @@
   },
   "courseAuthoring": {
     "images": {
-      "confirmQuery": "Im Web nach diesem Ausdruck suchen?",
+      "confirmQuery": "Vorgeschlagene Bildersuche",
       "similar": "Ähnliche Bilder finden",
+      "searchImages": "Bilder suchen",
+      "similarShort": "Ähnliche",
+      "previewLabel": "Nur Vorschau",
       "previewOnly": "Nur Vorschau · Rechte ungeklärt",
       "confirmRights": "Rechte geprüft. Anhängen",
       "recommended": "Empfohlen",
@@ -7376,7 +7379,7 @@
       "edited": "Dein bearbeiteter Entwurf ist zur Prüfung bereit.",
       "unsupported": "Einige gespeicherte Änderungen können nicht angezeigt werden. Lade die neuesten Daten.",
       "earlierRequests": "Frühere Anfragen ({{count}})",
-      "webSearchPrompt": "Im Web suchen?",
+      "webSearchPrompt": "Websuche aktivieren?",
       "deepResearchPrompt": "Vertiefte Recherche aktivieren?",
       "allow": "Erlauben",
       "skip": "Überspringen",

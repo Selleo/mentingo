@@ -7156,8 +7156,11 @@
   },
   "courseAuthoring": {
     "images": {
-      "confirmQuery": "Wyszukać tę frazę w internecie?",
+      "confirmQuery": "Proponowana fraza",
       "similar": "Znajdź podobne grafiki",
+      "searchImages": "Szukaj grafik",
+      "similarShort": "Podobne",
+      "previewLabel": "Tylko podgląd",
       "previewOnly": "Tylko podgląd · Niezweryfikowane prawa",
       "confirmRights": "Potwierdzam prawa do użycia. Załącz",
       "recommended": "Polecana",
@@ -7456,7 +7459,7 @@
       "edited": "Twój edytowany szkic jest gotowy do przeglądu.",
       "unsupported": "Niektórych zapisanych zmian nie można wyświetlić. Odśwież, aby pobrać najnowszą wersję.",
       "earlierRequests": "Wcześniejsze prośby ({{count}})",
-      "webSearchPrompt": "Szukać w internecie?",
+      "webSearchPrompt": "Włączyć wyszukiwanie w internecie?",
       "deepResearchPrompt": "Włączyć pogłębiony research?",
       "allow": "Zezwól",
       "skip": "Pomiń",

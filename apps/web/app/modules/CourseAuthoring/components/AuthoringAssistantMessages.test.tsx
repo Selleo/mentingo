@@ -1109,10 +1109,10 @@ describe("AuthoringAssistantMessages", () => {
     );
     expect(screen.getAllByText("Assistant")).toHaveLength(2);
     expect(transcriptText.indexOf("Checking your request and course context")).toBeLessThan(
-      transcriptText.indexOf("Search the web?"),
+      transcriptText.indexOf("Enable web search?"),
     );
     expect(transcriptText.indexOf("Here is the result.")).toBeLessThan(
-      transcriptText.indexOf("Search the web?"),
+      transcriptText.indexOf("Enable web search?"),
     );
     expect(transcriptText).not.toContain(question.prompt);
     expect(transcriptText).not.toContain(question.reason);
@@ -1413,7 +1413,7 @@ describe("AuthoringAssistantMessages", () => {
         />,
       );
       expect(screen.getByText("Enable deep research?")).toBeInTheDocument();
-      expect(screen.queryByText("Search the web?")).not.toBeInTheDocument();
+      expect(screen.queryByText("Enable web search?")).not.toBeInTheDocument();
       await user.click(screen.getByRole("button", { name: answer === "allow" ? "Allow" : "Deny" }));
       expect(onAnswerQuestion).toHaveBeenCalledWith(question, answer);
       expect(

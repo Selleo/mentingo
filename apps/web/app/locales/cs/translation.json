@@ -7096,8 +7096,11 @@
   },
   "courseAuthoring": {
     "images": {
-      "confirmQuery": "Vyhledat tuto frázi na webu?",
+      "confirmQuery": "Navržený dotaz",
       "similar": "Najít podobné obrázky",
+      "searchImages": "Hledat obrázky",
+      "similarShort": "Podobné",
+      "previewLabel": "Pouze náhled",
       "previewOnly": "Pouze náhled · Neověřená práva",
       "confirmRights": "Práva ověřena. Přiložit",
       "recommended": "Doporučeno",
@@ -7396,7 +7399,7 @@
       "edited": "Váš upravený koncept je připraven ke kontrole.",
       "unsupported": "Některé uložené změny nelze zobrazit. Načtěte nejnovější verzi.",
       "earlierRequests": "Předchozí požadavky ({{count}})",
-      "webSearchPrompt": "Prohledat web?",
+      "webSearchPrompt": "Povolit vyhledávání na webu?",
       "deepResearchPrompt": "Povolit hloubkový výzkum?",
       "allow": "Povolit",
       "skip": "Přeskočit",

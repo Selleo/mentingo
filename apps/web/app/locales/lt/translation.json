@@ -7092,8 +7092,11 @@
   },
   "courseAuthoring": {
     "images": {
-      "confirmQuery": "Ieškoti šios frazės internete?",
+      "confirmQuery": "Siūloma vaizdų paieška",
       "similar": "Rasti panašių vaizdų",
+      "searchImages": "Ieškoti vaizdų",
+      "similarShort": "Panašūs",
+      "previewLabel": "Tik peržiūra",
       "previewOnly": "Tik peržiūra · Teisės nepatvirtintos",
       "confirmRights": "Teisės patikrintos. Pridėti",
       "recommended": "Rekomenduojama",
@@ -7392,7 +7395,7 @@
       "edited": "Jūsų redaguotas juodraštis paruoštas peržiūrai.",
       "unsupported": "Kai kurių išsaugotų pakeitimų nepavyksta parodyti. Įkelkite naujausią versiją.",
       "earlierRequests": "Ankstesnės užklausos ({{count}})",
-      "webSearchPrompt": "Ieškoti internete?",
+      "webSearchPrompt": "Įjungti paiešką internete?",
       "deepResearchPrompt": "Įjungti išsamų tyrimą?",
       "allow": "Leisti",
       "skip": "Praleisti",

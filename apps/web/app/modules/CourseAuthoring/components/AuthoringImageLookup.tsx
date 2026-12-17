@@ -1,9 +1,10 @@
-import { LoaderCircle } from "lucide-react";
+import { ArrowUpRight, Info, LoaderCircle, Search } from "lucide-react";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useAuthoringAssetPreviewUrls } from "~/api/queries/useAuthoringAssetPreviewUrls";
 import { Button } from "~/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
 import { cn } from "~/lib/utils";
 
 import {
@@ -260,9 +261,11 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
           <p className="text-sm">{prompt}</p>
         )}
       {web && !allowedSearch && (
-        <div className="space-y-2 rounded-xl border p-3">
-          <p className="text-sm">{t("courseAuthoring.images.confirmQuery")}</p>
-          <p className="break-words font-medium">{query}</p>
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border p-3">
+          <div className="min-w-0 flex-1 basis-40">
+            <p className="text-xs text-neutral-600">{t("courseAuthoring.images.confirmQuery")}</p>
+            <p className="break-words font-medium">{query}</p>
+          </div>
           <Button
             type="button"
             variant="outline"
@@ -273,7 +276,8 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
               else setApproved(true);
             }}
           >
-            {t("courseAuthoring.tools.webSearch")}
+            <Search aria-hidden className="mr-1.5 size-4" />
+            {t("courseAuthoring.images.searchImages")}
           </Button>
         </div>
       )}
@@ -371,12 +375,20 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
                       image.recommended && "ring-2 ring-primary-500",
                     )}
                   >
-                    <img
-                      src={src}
-                      loading="lazy"
-                      alt=""
-                      className="aspect-[4/3] w-full bg-neutral-50 object-contain"
-                    />
+                    <div className="relative w-full">
+                      <img
+                        src={src}
+                        loading="lazy"
+                        alt=""
+                        className="aspect-[4/3] w-full bg-neutral-50 object-contain"
+                      />
+                      <span
+                        title={t("courseAuthoring.images.previewOnly")}
+                        className="absolute bottom-1.5 left-1.5 rounded bg-black/75 px-1.5 py-0.5 text-xs text-white"
+                      >
+                        {t("courseAuthoring.images.previewLabel")}
+                      </span>
+                    </div>
                     {image.recommended && (
                       <span className="absolute left-2 top-2 rounded-md bg-primary-600 px-2 py-1 text-xs text-white">
                         {t("courseAuthoring.images.recommended")}
@@ -387,41 +399,63 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
                     </span>
                   </a>
                 )}
-                <a
-                  className="block truncate px-2 text-xs text-neutral-600 underline"
-                  href={source}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {new URL(source).hostname} ↗
-                </a>
-                {license ? (
-                  <details className="px-2 text-xs text-neutral-600">
-                    <summary className="cursor-pointer">{license}</summary>
-                    <p className="break-words">{artist}</p>
-                  </details>
-                ) : (
-                  <span className="block px-2 text-xs text-neutral-600">
-                    {t("courseAuthoring.images.previewOnly")}
-                  </span>
-                )}
-                {image.similar && (
-                  <details className="px-2 text-xs">
-                    <summary className="cursor-pointer text-primary-700">
-                      {t("courseAuthoring.images.similar")}
-                    </summary>
-                    <p className="my-1 break-words">{image.similar}</p>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={locked}
-                      onClick={() => void submit("similar:" + image.assetId)}
-                    >
-                      {t("courseAuthoring.tools.webSearch")}
-                    </Button>
-                  </details>
-                )}
+                <div className="flex items-center justify-between gap-1 px-1 text-xs">
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <button
+                        type="button"
+                        className="flex min-h-8 min-w-0 items-center gap-1 text-neutral-600 hover:underline"
+                      >
+                        <span className="truncate">{license || new URL(source).hostname}</span>
+                        <Info aria-hidden className="size-3.5 shrink-0" />
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent align="start" className="space-y-1 p-3 text-sm">
+                      <p className="break-words">
+                        {license || t("courseAuthoring.images.previewOnly")}
+                      </p>
+                      {artist && <p className="break-words text-neutral-600">{artist}</p>}
+                      <a
+                        className="inline-flex max-w-full items-center gap-1 text-primary-700 underline"
+                        href={source}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <span className="truncate">{new URL(source).hostname}</span>
+                        <ArrowUpRight aria-hidden className="size-4 shrink-0" />
+                      </a>
+                    </PopoverContent>
+                  </Popover>
+                  {image.similar && (
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <button
+                          type="button"
+                          disabled={locked}
+                          aria-label={t("courseAuthoring.images.similar")}
+                          className="flex min-h-8 shrink-0 items-center gap-1 rounded-md px-1.5 font-medium text-primary-700 hover:bg-primary-50 disabled:opacity-50"
+                        >
+                          <Search aria-hidden className="size-3.5" />
+                          {t("courseAuthoring.images.similarShort")}
+                        </button>
+                      </PopoverTrigger>
+                      <PopoverContent align="end" className="space-y-2 p-3">
+                        <p className="text-xs text-neutral-600">
+                          {t("courseAuthoring.images.confirmQuery")}
+                        </p>
+                        <p className="break-words text-sm font-medium">{image.similar}</p>
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={locked}
+                          onClick={() => void submit("similar:" + image.assetId)}
+                        >
+                          {t("courseAuthoring.images.searchImages")}
+                        </Button>
+                      </PopoverContent>
+                    </Popover>
+                  )}
+                </div>
                 {confirmId === image.assetId && importable && courseId && context?.sessionId && (
                   <Button
                     type="button"
