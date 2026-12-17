@@ -56,6 +56,70 @@ const authoringPart = (
 });
 
 describe("AuthoringAssistantMessages", () => {
+  it("folds searches and synthesis together without swallowing the reply or a later search", async () => {
+    const user = userEvent.setup();
+    const search = (
+      sequence: number,
+      status: "completed" | "failed" | "started",
+      name = "web_search",
+    ) =>
+      authoringPart(
+        "request-1",
+        "reply",
+        {
+          partId: `tool-${sequence}`,
+          partKind: "tool",
+          status: status === "started" ? "streaming" : status,
+          tool: {
+            toolCallId: `tool-${sequence}`,
+            toolName: name,
+            display: name === "research_synthesis" ? "2/2" : "Search",
+            status,
+            result: { query: `Internal query ${sequence}` },
+          },
+        },
+        sequence,
+      );
+    renderWith().render(
+      <AuthoringAssistantMessages
+        chatMessages={[
+          {
+            role: "assistant",
+            id: "reply",
+            metadata: { requestId: "request-1" },
+            parts: [
+              search(1, "failed"),
+              search(2, "completed"),
+              search(3, "completed", "research_synthesis"),
+              authoringPart(
+                "request-1",
+                "reply",
+                {
+                  partId: "answer",
+                  partKind: "text",
+                  status: "completed",
+                  text: "Here is the first example.",
+                },
+                4,
+              ),
+              search(5, "started"),
+            ],
+          },
+        ]}
+      />,
+    );
+    const summaries = screen.getAllByRole("status");
+    expect(summaries).toHaveLength(2);
+    expect(summaries[0]).toHaveTextContent("Some sources were unavailable");
+    expect(summaries[1]).toHaveTextContent("Searching the web");
+    expect(screen.getByText("Here is the first example.")).toBeVisible();
+    expect(screen.getByText("Internal query 2")).not.toBeVisible();
+    expect(screen.getByText("Source synthesis complete")).not.toBeVisible();
+    await user.click(summaries[0]);
+    expect(screen.getByText("Internal query 2")).toBeVisible();
+    expect(screen.getByText("Internal query 5")).not.toBeVisible();
+  });
+
   it("renders paginated selected-source reads once after replaying the conversation", () => {
     renderWith().render(
       <AuthoringAssistantMessages
@@ -2000,7 +2064,7 @@ describe("AuthoringAssistantMessages", () => {
     expect(screen.getByText("Drafting")).toBeInTheDocument();
   });
 
-  it("shows web tool failures and result counts without a raw status badge", () => {
+  it("keeps a failed lesson visible in the summary and search counts in details", async () => {
     renderWith().render(
       <AuthoringAssistantMessages
         chatMessages={[
@@ -2053,6 +2117,9 @@ describe("AuthoringAssistantMessages", () => {
       />,
     );
 
+    const summary = screen.getByRole("status");
+    expect(summary).toHaveTextContent(/Generating lesson.*failed/);
+    await userEvent.setup().click(summary);
     const done = screen.getByTestId("course-authoring-tool-tool-done");
     expect(done).toHaveTextContent("Searched the web");
     expect(done).toHaveTextContent("6 sources");
