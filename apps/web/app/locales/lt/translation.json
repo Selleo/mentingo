@@ -7093,9 +7093,7 @@
   "courseAuthoring": {
     "images": {
       "confirmQuery": "Siūloma vaizdų paieška",
-      "similar": "Rasti panašių vaizdų",
       "searchImages": "Ieškoti vaizdų",
-      "similarShort": "Panašūs",
       "previewLabel": "Tik peržiūra",
       "previewOnly": "Tik peržiūra · Teisės nepatvirtintos",
       "confirmRights": "Teisės patikrintos. Pridėti",

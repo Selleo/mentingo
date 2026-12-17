@@ -4,7 +4,6 @@ import type { PublicImage } from "./courseAuthoring.types";
 
 const publicImage = z.object({
   assetId: z.string().uuid(),
-  similar: z.string().max(100).optional(),
   title: z.string().max(400),
   provider: z.enum(["Commons", "Openverse", "Page", "Web"]),
   landing: z

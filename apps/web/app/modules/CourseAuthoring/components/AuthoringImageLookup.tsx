@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { useAuthoringAssetPreviewUrls } from "~/api/queries/useAuthoringAssetPreviewUrls";
 import { Button } from "~/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "~/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
 import { cn } from "~/lib/utils";
 
@@ -60,6 +61,7 @@ function ImageChoice({
   disabled,
   onSelect,
   external = false,
+  previewOnly = false,
 }: {
   src: string;
   title: string;
@@ -67,6 +69,7 @@ function ImageChoice({
   disabled: boolean;
   onSelect: () => void;
   external?: boolean;
+  previewOnly?: boolean;
 }) {
   const { t } = useTranslation();
   return (
@@ -88,11 +91,14 @@ function ImageChoice({
         className="aspect-[4/3] w-full shrink-0 bg-neutral-50 object-contain"
       />
       <span className="w-full px-3 py-2 text-xs">
-        {recommended && (
-          <span className="absolute left-2 top-2 rounded-md bg-primary-600 px-2 py-1 font-semibold text-white">
-            {t("courseAuthoring.images.recommended")}
-          </span>
-        )}
+        <span className="block h-5 truncate text-xs font-medium">
+          {recommended && (
+            <span className="text-primary-700">{t("courseAuthoring.images.recommended")}</span>
+          )}
+          {previewOnly && (
+            <span className="text-neutral-700">{t("courseAuthoring.images.previewLabel")}</span>
+          )}
+        </span>
         <span title={title} className="line-clamp-2 h-8 break-words leading-4">
           {title}
         </span>
@@ -138,6 +144,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
     .join("|");
   const useFallback = "query" in lookup && lookup.fallbackCommons;
   const confirmSearch = "query" in lookup && lookup.confirmSearch;
+  const [preview, setPreview] = useState<{ src: string; title: string; source: string }>();
   const [confirmId, setConfirmId] = useState<string>();
   const figureIds = [
     ...figures.map((figure) => figure.sectionId),
@@ -151,6 +158,15 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
     assetIds: figureIds,
     readyAssetIds: figureIds,
   });
+  const canAttachPublic =
+    allResults.length > 0 ||
+    gallery?.some(
+      (image) =>
+        image.provider === "Openverse" &&
+        image.importId &&
+        image.license &&
+        previews.urls[image.assetId],
+    );
   const rankedIds = "query" in lookup ? (lookup.rankedIds ?? []) : [];
   const bestId = rankedIds.find((id) => allResults.some((image) => image.pageid === id));
   const results = gallery && !useFallback ? [] : allResults.slice(0, 6);
@@ -256,10 +272,39 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
 
   return (
     <div className="max-h-[65vh] w-full space-y-2 overflow-auto p-1" aria-busy={busy}>
-      {prompt &&
-        (gallery?.length || results.length > 0 || images.length > 0 || figures.length > 0) && (
-          <p className="text-sm">{prompt}</p>
-        )}
+      {preview && (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setPreview(undefined);
+          }}
+        >
+          <DialogContent>
+            <DialogTitle className="break-words pr-6">{preview.title}</DialogTitle>
+            <img
+              className="max-h-[55vh] w-full object-contain"
+              src={preview.src}
+              alt={preview.title}
+            />
+            <DialogDescription>{t("courseAuthoring.images.previewOnly")}</DialogDescription>
+            <a
+              className="inline-flex items-center gap-1 text-sm text-primary-700 underline"
+              href={preview.source}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {new URL(preview.source).hostname}
+              <ArrowUpRight aria-hidden className="size-4" />
+            </a>
+          </DialogContent>
+        </Dialog>
+      )}
+      {prompt && (canAttachPublic || images.length > 0 || figures.length > 0) && (
+        <p className="text-sm">{prompt}</p>
+      )}
+      {!busy && gallery?.some((image) => previews.urls[image.assetId]) && !canAttachPublic && (
+        <p className="text-sm">{t("courseAuthoring.images.previewOnly")}</p>
+      )}
       {web && !allowedSearch && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border p-3">
           <div className="min-w-0 flex-1 basis-40">
@@ -349,57 +394,27 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
             const license = commons?.license ?? image.license;
             const artist = commons?.artist ?? image.creator;
             return (
-              <div key={image.assetId} className="min-w-0 space-y-1">
-                {commons || importable ? (
-                  <ImageChoice
-                    src={src}
-                    title={label}
-                    external={Boolean(commons)}
-                    recommended={image.recommended}
-                    disabled={locked}
-                    onSelect={() => {
-                      if (commons)
-                        void attach(async (signal) =>
-                          creditedFile(commons, await downloadCommons(commons, signal)),
-                        );
-                      else setConfirmId(image.assetId);
-                    }}
-                  />
-                ) : (
-                  <a
-                    href={source}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={cn(
-                      "relative flex w-full flex-col overflow-hidden rounded-xl border bg-white focus-visible:ring-2",
-                      image.recommended && "ring-2 ring-primary-500",
-                    )}
-                  >
-                    <div className="relative w-full">
-                      <img
-                        src={src}
-                        loading="lazy"
-                        alt=""
-                        className="aspect-[4/3] w-full bg-neutral-50 object-contain"
-                      />
-                      <span
-                        title={t("courseAuthoring.images.previewOnly")}
-                        className="absolute bottom-1.5 left-1.5 rounded bg-black/75 px-1.5 py-0.5 text-xs text-white"
-                      >
-                        {t("courseAuthoring.images.previewLabel")}
-                      </span>
-                    </div>
-                    {image.recommended && (
-                      <span className="absolute left-2 top-2 rounded-md bg-primary-600 px-2 py-1 text-xs text-white">
-                        {t("courseAuthoring.images.recommended")}
-                      </span>
-                    )}
-                    <span className="px-3 py-2 text-xs">
-                      <span className="line-clamp-2 h-8 break-words leading-4">{label}</span>
-                    </span>
-                  </a>
-                )}
-                <div className="flex items-center justify-between gap-1 px-1 text-xs">
+              <div
+                key={image.assetId}
+                className={cn("min-w-0 space-y-1", !commons && !importable && "order-last")}
+              >
+                <ImageChoice
+                  src={src}
+                  title={label}
+                  external={Boolean(commons)}
+                  recommended={Boolean(commons || importable) && image.recommended}
+                  previewOnly={!commons && !importable}
+                  disabled={locked}
+                  onSelect={() => {
+                    if (commons)
+                      void attach(async (signal) =>
+                        creditedFile(commons, await downloadCommons(commons, signal)),
+                      );
+                    else if (importable) setConfirmId(image.assetId);
+                    else setPreview({ src, title: label, source });
+                  }}
+                />
+                <div className="flex items-center px-1 text-xs">
                   <Popover>
                     <PopoverTrigger asChild>
                       <button
@@ -426,35 +441,6 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
                       </a>
                     </PopoverContent>
                   </Popover>
-                  {image.similar && (
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <button
-                          type="button"
-                          disabled={locked}
-                          aria-label={t("courseAuthoring.images.similar")}
-                          className="flex min-h-8 shrink-0 items-center gap-1 rounded-md px-1.5 font-medium text-primary-700 hover:bg-primary-50 disabled:opacity-50"
-                        >
-                          <Search aria-hidden className="size-3.5" />
-                          {t("courseAuthoring.images.similarShort")}
-                        </button>
-                      </PopoverTrigger>
-                      <PopoverContent align="end" className="space-y-2 p-3">
-                        <p className="text-xs text-neutral-600">
-                          {t("courseAuthoring.images.confirmQuery")}
-                        </p>
-                        <p className="break-words text-sm font-medium">{image.similar}</p>
-                        <Button
-                          type="button"
-                          size="sm"
-                          disabled={locked}
-                          onClick={() => void submit("similar:" + image.assetId)}
-                        >
-                          {t("courseAuthoring.images.searchImages")}
-                        </Button>
-                      </PopoverContent>
-                    </Popover>
-                  )}
                 </div>
                 {confirmId === image.assetId && importable && courseId && context?.sessionId && (
                   <Button

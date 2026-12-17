@@ -6813,9 +6813,7 @@
   "courseAuthoring": {
     "images": {
       "confirmQuery": "Recherche suggérée",
-      "similar": "Trouver des images similaires",
       "searchImages": "Rechercher des images",
-      "similarShort": "Similaires",
       "previewLabel": "Aperçu uniquement",
       "previewOnly": "Aperçu uniquement · Droits non vérifiés",
       "confirmRights": "Droits vérifiés. Joindre",

@@ -7097,9 +7097,7 @@
   "courseAuthoring": {
     "images": {
       "confirmQuery": "Navržený dotaz",
-      "similar": "Najít podobné obrázky",
       "searchImages": "Hledat obrázky",
-      "similarShort": "Podobné",
       "previewLabel": "Pouze náhled",
       "previewOnly": "Pouze náhled · Neověřená práva",
       "confirmRights": "Práva ověřena. Přiložit",

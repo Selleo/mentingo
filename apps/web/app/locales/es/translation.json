@@ -7019,9 +7019,7 @@
   "courseAuthoring": {
     "images": {
       "confirmQuery": "Búsqueda de imágenes sugerida",
-      "similar": "Buscar imágenes similares",
       "searchImages": "Buscar imágenes",
-      "similarShort": "Similares",
       "previewLabel": "Solo vista previa",
       "previewOnly": "Solo vista previa · Derechos sin verificar",
       "confirmRights": "He verificado los derechos. Adjuntar",

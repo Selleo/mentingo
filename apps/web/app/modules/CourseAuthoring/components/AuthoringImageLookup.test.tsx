@@ -243,7 +243,7 @@ it("waits for confirmation before submitting a rewritten multi-provider query", 
   expect(search).not.toHaveBeenCalled();
 });
 
-it("opens preview-only pages at the source and only searches again on an explicit action", async () => {
+it("shows the source of a preview without suggesting another search", async () => {
   const submit = vi.fn();
   const upload = vi.fn();
   const search = vi.spyOn(commons, "searchCommons");
@@ -261,7 +261,6 @@ it("opens preview-only pages at the source and only searches again on an explici
     landing: "https://example.org/",
     title: "Roof beams",
     digest: "a".repeat(64),
-    similar: "Steel beams",
     recommended: true,
   };
   renderWith({ withQuery: true }).render(
@@ -275,6 +274,7 @@ it("opens preview-only pages at the source and only searches again on an explici
       }}
     >
       <AuthoringImageLookup
+        prompt="Choose an image."
         lookup={{ query: image.landing, literalQuery: true, gallery: [image] }}
         disabled={false}
         submit={submit}
@@ -282,15 +282,14 @@ it("opens preview-only pages at the source and only searches again on an explici
       />
     </ImageLookupContext.Provider>,
   );
-  expect(screen.getByRole("link", { name: /Roof beams/ })).toHaveAttribute("href", image.landing);
+  expect(screen.queryByText("Choose an image.")).toBeNull();
+  expect(screen.queryByText("Recommended")).toBeNull();
+  expect(screen.queryByRole("button", { name: /similar/i })).toBeNull();
+  expect(screen.queryByRole("link")).toBeNull();
+  await user.click(screen.getByRole("button", { name: /Roof beams/ }));
+  expect(await screen.findByRole("dialog")).toBeVisible();
+  expect(screen.getByRole("link", { name: /example.org/ })).toHaveAttribute("href", image.landing);
   expect(search).not.toHaveBeenCalled();
   expect(submit).not.toHaveBeenCalled();
-  expect(screen.getByText("Preview only")).toBeVisible();
-  expect(screen.queryByText("Steel beams")).toBeNull();
-  await user.click(screen.getByRole("button", { name: "Find similar images" }));
-  expect(await screen.findByText("Steel beams")).toBeVisible();
-  expect(submit).not.toHaveBeenCalled();
-  await user.click(screen.getByRole("button", { name: "Search images" }));
-  expect(submit).toHaveBeenCalledWith("similar:photo");
   expect(upload).not.toHaveBeenCalled();
 });
