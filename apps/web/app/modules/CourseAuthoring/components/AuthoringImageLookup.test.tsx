@@ -243,55 +243,80 @@ it("supports review of a legacy pending search", async () => {
   expect(search).not.toHaveBeenCalled();
 });
 
-it("shows the source of a preview without suggesting another search", async () => {
-  const submit = vi.fn();
-  const upload = vi.fn();
-  const search = vi.spyOn(commons, "searchCommons");
-  const user = userEvent.setup();
-  vi.spyOn(assetPreviews, "useAuthoringAssetPreviewUrls").mockReturnValue({
-    urls: { photo: "blob:preview" },
-    failedAssetIds: [],
-    loadingAssetIds: [],
-    isRetrying: false,
-    retryFailedPreviews: vi.fn(),
-  });
-  const image = {
-    assetId: "photo",
-    provider: "Page" as const,
-    landing: "https://example.org/",
-    title: "Roof beams",
-    digest: "a".repeat(64),
-    recommended: true,
-  };
-  renderWith({ withQuery: true }).render(
-    <ImageLookupContext.Provider
-      value={{
-        course: { courseId: "course", language: "en", chapters: [] },
-        requests: [],
-        web: true,
-        sources: [],
-        upload,
-      }}
-    >
-      <AuthoringImageLookup
-        prompt="Choose an image."
-        lookup={{ query: image.landing, literalQuery: true, gallery: [image] }}
-        disabled={false}
-        submit={submit}
-        requestId="req"
-      />
-    </ImageLookupContext.Provider>,
-  );
-  expect(screen.queryByText("Choose an image.")).toBeNull();
-  expect(screen.queryByText("Recommended")).toBeNull();
-  expect(screen.queryByText("Preview only")).toBeNull();
-  expect(screen.queryByRole("button", { name: "Search images" })).toBeNull();
-  expect(screen.queryByRole("button", { name: /similar/i })).toBeNull();
-  expect(screen.queryByRole("link")).toBeNull();
-  await user.click(screen.getByRole("button", { name: /Roof beams/ }));
-  expect(await screen.findByRole("dialog")).toBeVisible();
-  expect(screen.getByRole("link", { name: /example.org/ })).toHaveAttribute("href", image.landing);
-  expect(search).not.toHaveBeenCalled();
-  expect(submit).not.toHaveBeenCalled();
-  expect(upload).not.toHaveBeenCalled();
-});
+it.each(["Web", "Page"] as const)(
+  "requires permission before attaching a %s preview",
+  async (provider) => {
+    const submit = vi.fn();
+    const upload = vi.fn().mockResolvedValue("version");
+    const download = vi
+      .spyOn(ApiClient.api, "courseAuthoringControllerPreviewAuthoringAsset")
+      .mockResolvedValue({ data: new Blob(["png"], { type: "image/png" }) } as never);
+    const search = vi.spyOn(commons, "searchCommons");
+    const user = userEvent.setup();
+    vi.spyOn(assetPreviews, "useAuthoringAssetPreviewUrls").mockReturnValue({
+      urls: { photo: "blob:preview" },
+      failedAssetIds: [],
+      loadingAssetIds: [],
+      isRetrying: false,
+      retryFailedPreviews: vi.fn(),
+    });
+    const image = {
+      assetId: "photo",
+      provider,
+      landing: "https://example.org/",
+      title: "Roof beams",
+      digest: "a".repeat(64),
+      recommended: true,
+    };
+    renderWith({ withQuery: true }).render(
+      <ImageLookupContext.Provider
+        value={{
+          course: { courseId: "course", language: "en", chapters: [] },
+          sessionId: "session",
+          requests: [],
+          web: true,
+          sources: [],
+          upload,
+        }}
+      >
+        <AuthoringImageLookup
+          prompt="Choose an image."
+          lookup={{ query: image.landing, literalQuery: true, gallery: [image] }}
+          disabled={false}
+          submit={submit}
+          requestId="req"
+        />
+      </ImageLookupContext.Provider>,
+    );
+    expect(screen.getByText("Choose an image.")).toBeVisible();
+    expect(screen.queryByText("Recommended")).toBeNull();
+    expect(screen.queryByText("Preview only")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Search images" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /similar/i })).toBeNull();
+    expect(screen.queryByRole("link")).toBeNull();
+    await user.click(screen.getByRole("button", { name: /Roof beams/ }));
+    expect(await screen.findByRole("dialog")).toBeVisible();
+    expect(screen.getByRole("link", { name: /example.org/ })).toHaveAttribute(
+      "href",
+      image.landing,
+    );
+    expect(search).not.toHaveBeenCalled();
+    expect(submit).not.toHaveBeenCalled();
+    expect(upload).not.toHaveBeenCalled();
+    expect(screen.getByText(/low-resolution preview/)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(download).not.toHaveBeenCalled();
+    expect(upload).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: /Roof beams/ }));
+    await user.click(await screen.findByRole("button", { name: "I have permission. Use image" }));
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
+    expect(download).toHaveBeenCalledWith(
+      "course",
+      "session",
+      "photo",
+      { revision: 1 },
+      expect.anything(),
+    );
+    expect(upload).toHaveBeenCalledWith(expect.objectContaining({ name: "Web-preview-photo.png" }));
+  },
+);
