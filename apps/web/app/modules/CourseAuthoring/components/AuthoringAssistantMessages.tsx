@@ -944,14 +944,7 @@ export const AuthoringAssistantMessages = ({
         </section>
       ))}
       {activePendingQuestion && (
-        <div
-          data-image-gallery={activePendingQuestion.imageLookup ? "true" : undefined}
-          className={
-            activePendingQuestion.imageLookup
-              ? "relative left-1/2 w-[min(100cqw,90rem)] -translate-x-1/2"
-              : undefined
-          }
-        >
+        <div data-image-gallery={activePendingQuestion.imageLookup ? "true" : undefined}>
           <ChatMessage
             messageMaxWidthClass={
               activePendingQuestion.imageLookup ? "flex-1 [&>div]:w-full" : undefined
