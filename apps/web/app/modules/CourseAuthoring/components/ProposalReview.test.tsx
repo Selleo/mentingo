@@ -442,6 +442,47 @@ describe("ProposalReview", () => {
     expect(onDiscard).toHaveBeenCalled();
   });
 
+  it("expands distinct targets with identical titles and opens the correct proposal", async () => {
+    const user = userEvent.setup();
+    const onReview = vi.fn();
+    const proposals = ["first", "second", "third", "fourth"].map((id) => ({
+      ...groupProposals[0],
+      id,
+      operations: [{ ...attemptedQuizProposal.operations[0], operationId: id, targetId: id }],
+    }));
+    renderWith().render(
+      <ProposalGroup
+        requestId="long-request"
+        proposals={proposals}
+        targetLabelById={Object.fromEntries(proposals.map(({ id }) => [id, "Quick quiz"]))}
+        onReview={onReview}
+      />,
+    );
+
+    expect(screen.getAllByText("Quick quiz")).toHaveLength(3);
+    await user.click(screen.getByRole("button", { name: "+1 more" }));
+    expect(screen.getAllByText("Quick quiz")).toHaveLength(4);
+    await user.click(screen.getAllByRole("button", { name: /Quick quiz/ })[3]);
+    expect(onReview).toHaveBeenCalledWith("fourth");
+    await user.click(screen.getByRole("button", { name: "Show less" }));
+    expect(screen.getAllByText("Quick quiz")).toHaveLength(3);
+  });
+
+  it("does not present a superseded proposal as part of the applied result", () => {
+    renderWith().render(
+      <ProposalGroup
+        requestId="edited-request"
+        proposals={[
+          { ...groupProposals[0], decision: "superseded", summary: "Previous draft" },
+          { ...groupProposals[1], decision: "applied", summary: "Final draft" },
+        ]}
+      />,
+    );
+    expect(screen.getByText("Applied")).toBeVisible();
+    expect(screen.getByText("Final draft")).toBeVisible();
+    expect(screen.queryByText("Previous draft")).not.toBeInTheDocument();
+  });
+
   it("keeps discarded request changes visible as read-only history", () => {
     const { rerender } = renderWith().render(
       <ProposalGroup

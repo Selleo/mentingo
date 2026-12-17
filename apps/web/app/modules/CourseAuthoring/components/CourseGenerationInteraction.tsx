@@ -3,9 +3,12 @@
  * The host supplies durable results and command controls; this view owns no routing,
  * API calls or authoring state and can fit a narrow editor panel.
  */
-import { FileUp, LoaderCircle } from "lucide-react";
+import { ArrowDown, BookOpen, FileUp, LoaderCircle } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+
+import { Button } from "~/components/ui/button";
+import { cn } from "~/lib/utils";
 
 import { CourseGenerationFileDropContext } from "./CourseGenerationFileDropContext";
 
@@ -47,6 +50,7 @@ export const CourseGenerationInteraction = ({
 }: Props) => {
   const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [showJump, setShowJump] = useState(false);
   const followLatest = useRef(true);
   const dropHandler = useRef<((files: File[]) => void) | null>(null);
   const [draggingFiles, setDraggingFiles] = useState(false);
@@ -140,26 +144,49 @@ export const CourseGenerationInteraction = ({
         <div className="relative flex min-h-0 flex-1">
           <div
             ref={scrollRef}
-            className="scrollbar-hide min-h-0 flex-1 space-y-4 [container-type:inline-size] overflow-y-auto overscroll-contain pb-4"
+            role={welcome ? undefined : "region"}
+            aria-label={welcome ? undefined : t("courseAuthoring.title")}
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Keyboard scrolling and focus after jumping to the latest message.
+            tabIndex={welcome ? undefined : 0}
+            className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pb-4 [container-type:inline-size] [scrollbar-width:thin]"
             onScroll={(event) => {
               const viewport = event.currentTarget;
               followLatest.current =
                 viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 80;
+              if (welcome) return;
+              const gallery = viewport.querySelector('[data-image-gallery="true"]');
+              const atGallery =
+                gallery &&
+                Math.abs(
+                  gallery.getBoundingClientRect().top - viewport.getBoundingClientRect().top,
+                ) < 8;
+              setShowJump(!followLatest.current && !atGallery);
             }}
           >
-            <div className="mx-auto w-full max-w-3xl space-y-4">
+            <div
+              className={cn(
+                "mx-auto w-full space-y-4",
+                welcome ? "max-w-3xl" : "max-w-5xl",
+                !hasWork && !welcome && "flex min-h-full flex-col justify-center",
+              )}
+            >
               {!hasWork &&
                 (welcome ?? (
-                  <div className="pb-2 pt-4">
-                    <h2 className="text-2xl font-semibold tracking-tight text-neutral-950">
+                  <div className="mx-auto max-w-xl py-4 text-center">
+                    <BookOpen className="mx-auto mb-4 size-8 text-primary-700" aria-hidden />
+                    <h2 className="h3 text-mds-text">
                       {t(
                         hasExistingContent
                           ? "courseAuthoring.conversation.emptyEdit"
                           : "courseAuthoring.conversation.emptyCreate",
                       )}
                     </h2>
-                    <p className="mt-3 text-sm leading-6 text-neutral-600">
-                      {t("courseAuthoring.conversation.intro")}
+                    <p className="mt-3 text-base leading-6 text-mds-text-muted">
+                      {t(
+                        hasExistingContent
+                          ? "courseAuthoring.conversation.editHint"
+                          : "courseAuthoring.conversation.createHint",
+                      )}
                     </p>
                   </div>
                 ))}
@@ -180,6 +207,24 @@ export const CourseGenerationInteraction = ({
               {hasWork && activityAndQuestions}
             </div>
           </div>
+          {hasWork && showJump && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 gap-2 rounded-full bg-white shadow-md"
+              onClick={() => {
+                if (!scrollRef.current) return;
+                followLatest.current = true;
+                scrollRef.current.focus({ preventScroll: true });
+                revealLatest(scrollRef.current);
+                setShowJump(false);
+              }}
+            >
+              <ArrowDown className="size-4" aria-hidden />
+              {t("courseAuthoring.conversation.jumpToLatest")}
+            </Button>
+          )}
           {draggingFiles && (
             <div
               data-testid="course-authoring-file-drop-overlay"
@@ -194,7 +239,12 @@ export const CourseGenerationInteraction = ({
             </div>
           )}
         </div>
-        <div className="scrollbar-hide mx-auto w-full max-w-3xl max-h-full shrink-0 overflow-y-auto overscroll-contain bg-white pb-1 pt-2">
+        <div
+          className={cn(
+            "mx-auto max-h-full w-full shrink-0 overflow-y-auto overscroll-contain bg-white p-1 pt-2",
+            welcome ? "max-w-3xl" : "max-w-5xl",
+          )}
+        >
           {composer}
         </div>
       </main>

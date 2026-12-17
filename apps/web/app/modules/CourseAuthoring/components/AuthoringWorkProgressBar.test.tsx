@@ -126,6 +126,21 @@ describe("authoring progress", () => {
     );
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "37.5");
   });
+  it("keeps verified lesson counts visible in the collapsed activity summary", () => {
+    render(
+      <AuthoringWorkProgressBar
+        showLabel={false}
+        tasks={[
+          task({
+            workProgress: { stage: "lesson_generation", totalLessons: 8, completedLessons: 3 },
+          }),
+        ]}
+      />,
+    );
+
+    expect(screen.getByText("3 of 8 lessons complete")).not.toHaveClass("sr-only");
+  });
+
   it("does not combine progress from separate requests", () => {
     render(
       <AuthoringWorkProgressBar
