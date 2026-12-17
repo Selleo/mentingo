@@ -659,9 +659,15 @@ describe("CourseAuthoringApplyService reviewed assessment guard", () => {
       const resourceId = sourceVersionId;
       const checksum = "a".repeat(64);
       const source = `<figure><div data-node-type="image" data-resource-id="${resourceId}" data-src="/api/lesson/lesson-resource/${resourceId}" data-alt="Concept &amp; model" data-commons-credit="123-800-600-744"></div><figcaption>Diagram, not a photo &lt;Mars&gt;</figcaption></figure>`;
-      test.lockedRows.mockResolvedValueOnce([]).mockResolvedValueOnce([]).mockResolvedValueOnce([
-        { id: operationId, description: { en: source, pl: source.replace("Diagram", "Schemat") } },
-      ]);
+      test.lockedRows
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([
+          {
+            id: operationId,
+            description: { en: source, pl: source.replace("Diagram", "Schemat") },
+          },
+        ]);
       test.imageResources.mockResolvedValue([
         {
           id: resourceId,
@@ -687,7 +693,10 @@ describe("CourseAuthoringApplyService reviewed assessment guard", () => {
           dependencies: [],
           payload: {
             description:
-              '<p>Keep this.</p><figure><img data-authoring-asset-id="image" alt="Photo"><figcaption>Orbital image</figcaption></figure>',
+              '<p>Keep this.</p><figure><img data-authoring-asset-id="image" alt="Photo"><figcaption>Orbital image</figcaption></figure>' +
+              (removed
+                ? `<div data-node-type="image" data-resource-id="${resourceId}" data-src="/api/lesson/lesson-resource/${resourceId}"></div>`
+                : ""),
           },
         },
       ];
@@ -715,8 +724,11 @@ describe("CourseAuthoringApplyService reviewed assessment guard", () => {
       const $ = loadHtml(target?.[1].description);
       expect($("p").text()).toBe("Keep this.");
       expect($("figcaption")).toHaveLength(1);
-      expect($("figcaption").text()).toBe(restore ? "Diagram, not a photo <Mars>" : "Orbital image");
+      expect($("figcaption").text()).toBe(
+        restore ? "Diagram, not a photo <Mars>" : "Orbital image",
+      );
       const image = $('[data-node-type="image"]');
+      expect(image).toHaveLength(1);
       expect(image.attr("data-alt")).toBe(restore ? "Concept & model" : "Photo");
       expect(image.attr("data-commons-credit")).toBe(restore ? "123-800-600-744" : undefined);
       expect(image.attr("data-resource-id")).toBe(lessonId);

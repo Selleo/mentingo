@@ -1061,6 +1061,28 @@ export class CourseAuthoringApplyService {
   ) {
     validateAuthoringHtml(content);
     const $ = loadHtml(content);
+    let removedDuplicate = false;
+    // A transfer can contain both the staged figure and an adjacent copy of the
+    // removed native node. Only discard that exact, hash-verified empty duplicate.
+    for (const element of $("figure > img[data-authoring-asset-id]").toArray()) {
+      const asset = $(element);
+      const original = input.originalImageLabels?.get(asset.attr("data-authoring-asset-id") ?? "");
+      if (!original?.removedResourceId) continue;
+      const figure = asset.parent();
+      for (const sibling of [figure.next(), figure.prev()]) {
+        if (
+          sibling.is('div[data-node-type="image"]') &&
+          sibling.attr("data-resource-id") === original.removedResourceId &&
+          sibling.attr("data-src") ===
+            `/api/lesson/lesson-resource/${original.removedResourceId}` &&
+          !sibling.contents().length
+        ) {
+          sibling.remove();
+          removedDuplicate = true;
+          break;
+        }
+      }
+    }
     const existingIds = [
       ...new Set(
         $("[data-resource-id]")
@@ -1086,7 +1108,7 @@ export class CourseAuthoringApplyService {
         throw new BadRequestException("courseAuthoring.errors.resourceOutsideCourse");
     }
     validateAuthoringMedia(
-      content,
+      removedDuplicate ? $.html() : content,
       allowedMedia,
       new Set(existingIds),
       new Set(Object.keys(input.assetMappings)),
