@@ -27,7 +27,7 @@ import type {
   MentorSpeechAlignment,
   MentorSpeechPresentation,
 } from "../voice-mentor-presentation.types";
-import type { VoiceMentorTarget } from "@repo/shared";
+import type { AudioEntitlementPayload, VoiceMentorTarget } from "@repo/shared";
 import type { Dispatch, SetStateAction } from "react";
 import type { Socket } from "socket.io-client";
 
@@ -300,7 +300,7 @@ export function useVoiceMentor({
       onAudioInterrupted: () => onAudioInterruptedRef.current?.(),
     });
 
-    const handleEntitlement = ({ state }: { state: string }) => {
+    const handleEntitlement = ({ state }: AudioEntitlementPayload) => {
       if (state === "blocked") {
         if (blockedRef.current) return;
         blockedRef.current = true;

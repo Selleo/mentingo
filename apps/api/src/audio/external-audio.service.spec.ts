@@ -137,6 +137,7 @@ describe("ExternalAudioService recovery", () => {
           handlers[event] = handler;
         }
       }),
+      onAudioEntitlement: jest.fn(),
       onAudioStarted: jest.fn((handler: RecoveryHandlers["audioStarted"]) => {
         handlers.audioStarted = handler;
       }),

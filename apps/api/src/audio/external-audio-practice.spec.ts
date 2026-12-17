@@ -73,6 +73,7 @@ function setup(practice: unknown = readyPractice) {
     onAudioOutputInterrupted: jest.fn(),
     onAudioOutputError: jest.fn(),
     onAudioOutputComplete: jest.fn(),
+    onAudioEntitlement: jest.fn(),
     onAudioStarted: jest.fn(),
   };
   jest.mocked(createLumaSocket).mockReturnValue(socket as unknown as LumaSocket);

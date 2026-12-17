@@ -1,6 +1,6 @@
 import { createPublicKey, verify, randomUUID } from "node:crypto";
 
-import { LUMA_SOCKET_EMIT_EVENTS } from "@mentingo/luma-sdk";
+import { LUMA_SOCKET_EMIT_EVENTS, LUMA_SOCKET_LISTEN_EVENTS } from "@mentingo/luma-sdk";
 import { SUPPORTED_LANGUAGES, VOICE_ACTION, VOICE_SOCKET_EVENT } from "@repo/shared";
 import { match } from "ts-pattern";
 
@@ -353,10 +353,14 @@ describe("Voice mentor sessions over voice sockets (e2e)", () => {
         Buffer.from(signature, "base64url"),
       ),
     ).toBe(true);
-    await fakeLuma.sendToSession(socket.sessionId, "audio:entitlement", { state: "blocked" });
-    expect(await socket.waitForMessage(VOICE_SOCKET_EVENT.ENTITLEMENT)).toEqual({
-      state: "blocked",
-    });
+    const event = LUMA_SOCKET_LISTEN_EVENTS.AUDIO_ENTITLEMENT;
+    await fakeLuma.sendToSession(socket.sessionId, event, { state: "unknown" });
+    for (const [index, state] of ["active", "warning", "grace", "blocked"].entries()) {
+      await fakeLuma.sendToSession(socket.sessionId, event, { state });
+      expect(await socket.waitForMessage(VOICE_SOCKET_EVENT.ENTITLEMENT, index + 1)).toEqual({
+        state,
+      });
+    }
     await fakeLuma.waitForDisconnect(socket.sessionId);
   });
 

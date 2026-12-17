@@ -1,4 +1,5 @@
 import {
+  AUDIO_ENTITLEMENT_STATES,
   createLumaSocket,
   LUMA_AUDIO_ACTIONS,
   LUMA_AUDIO_FORMATS,
@@ -340,7 +341,7 @@ export class ExternalAudioService {
       currentUser.userId,
       sessionId,
     );
-    const socket = createLumaSocket({
+    const socketOptions = {
       tenantId: currentUser.tenantId,
       apiKey,
       baseURL,
@@ -350,9 +351,8 @@ export class ExternalAudioService {
         // Identify Practice in Luma logs through its existing lesson metadata field.
         lessonId: payload.lessonId ?? `practice:${payload.practiceSessionId}`,
       },
-    });
-
-    if (proof) socket.auth = { ...socket.auth, ...proof };
+    };
+    const socket = createLumaSocket(proof ? { ...socketOptions, ...proof } : socketOptions);
 
     const session: ExternalAudioSession = {
       sessionId,
@@ -449,24 +449,16 @@ export class ExternalAudioService {
     const { socket } = session;
     const handlers = this.createVoiceMentorSocketHandlers(session);
 
-    socket.onAny?.((event: string, payload: unknown) => {
-      if (
-        event !== "audio:entitlement" ||
-        !payload ||
-        typeof payload !== "object" ||
-        !("state" in payload) ||
-        typeof payload.state !== "string"
-      )
-        return;
+    socket.onAudioEntitlement((payload) => {
       if (
         this.sessionStore.get(session.sessionId) !== session ||
-        !["active", "warning", "grace", "blocked"].includes(payload?.state)
+        !Object.values(AUDIO_ENTITLEMENT_STATES).includes(payload?.state)
       )
         return;
       this.realtimePublisher.emitToRoom(VOICE_SOCKET_EVENT.ENTITLEMENT, session.sessionId, {
         state: payload.state,
       });
-      if (payload.state === "blocked") this.clearSession(session.sessionId);
+      if (payload.state === AUDIO_ENTITLEMENT_STATES.BLOCKED) this.clearSession(session.sessionId);
     });
     socket.on("connect", handlers.connect);
     socket.on("disconnect", handlers.disconnect);
