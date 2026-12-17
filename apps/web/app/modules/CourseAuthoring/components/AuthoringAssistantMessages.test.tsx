@@ -1137,6 +1137,7 @@ describe("AuthoringAssistantMessages", () => {
     await user.click(allowButton);
     expect(onAnswerQuestion).toHaveBeenCalledWith(question, "allow");
     expect(await screen.findByRole("status")).toHaveTextContent("Web search allowed");
+    expect(screen.queryByText("Enable web search?")).toBeNull();
     expect(screen.queryByRole("button", { name: "Allow" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Deny" })).not.toBeInTheDocument();
   });

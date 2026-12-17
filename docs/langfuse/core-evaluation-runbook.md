@@ -403,7 +403,7 @@ With web access disabled, ask for all course images. Use two content lessons sha
 
 | Request or condition                                            | Acceptance check                                                                                                           |
 | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Find construction-site photos with web on and standard research | Confirm a rewritten phrase before discovery. Compare thumbnails. At most one recommendation. No automatic insert.          |
+| Find construction-site photos with web on and standard research | No second confirmation after granting web access. Compare thumbnails. At most one recommendation. No automatic insert.          |
 | Show images on a named public page                              | Page results only. Clicking a tile opens an in-app preview. Only the source link opens a tab. No recommendation or import.                                      |
 | Refine the request | Skip the gallery and ask for a different image in chat. The previous preview must expire. |
 | Select an eligible Openverse photo                              | Check source and confirm. Changed file or metadata blocks import. CC BY 4.0 retains credit. CC0 has no strip.              |

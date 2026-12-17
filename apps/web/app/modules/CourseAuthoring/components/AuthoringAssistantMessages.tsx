@@ -189,12 +189,17 @@ const AuthoringQuestionCard = ({
   }
 
   if (question.imageLookup) {
+    const lookup = question.imageLookup;
+    let imageAction = t("courseAuthoring.images.selectedImage");
+    if (resolvedAnswer === "skip") imageAction = t("courseAuthoring.images.skippedImage");
+    else if ("query" in lookup && lookup.confirmSearch) imageAction = lookup.query;
     return (
       <div className="space-y-2 text-sm">
         {header}
         {resolved ? (
-          <span>
-            {resolvedAnswer === "skip" ? t("courseAuthoring.conversation.skip") : resolvedLabel}
+          <span className="inline-flex items-center gap-1.5 text-xs text-neutral-600">
+            <Check aria-hidden className="size-3.5 shrink-0 text-success-700" />
+            {imageAction}
           </span>
         ) : (
           <AuthoringImageLookup
@@ -217,10 +222,12 @@ const AuthoringQuestionCard = ({
         className="flex max-w-xl flex-wrap items-center gap-x-2 gap-y-1.5 text-sm"
         data-testid={`course-authoring-question-${question.id}`}
       >
-        <span className="inline-flex items-center gap-1.5 font-medium text-neutral-800">
-          <CapabilityIcon className="size-4 shrink-0 text-primary-700" aria-hidden="true" />
-          {prompt}
-        </span>
+        {!resolved && (
+          <span className="inline-flex items-center gap-1.5 font-medium text-neutral-800">
+            <CapabilityIcon className="size-4 shrink-0 text-primary-700" aria-hidden="true" />
+            {prompt}
+          </span>
+        )}
         {resolved ? (
           <span className="inline-flex items-center gap-1.5 text-xs text-neutral-600" role="status">
             <Check className="size-3.5 shrink-0 text-success-700" aria-hidden="true" />
@@ -937,55 +944,67 @@ export const AuthoringAssistantMessages = ({
         </section>
       ))}
       {activePendingQuestion && (
-        <ChatMessage
-          id={`pending-question-${activePendingQuestion.taskId}-${activePendingQuestion.revision}`}
-          role={"assistant" as const}
-          aiName={aiName}
-          contentNode={
-            <AuthoringQuestionCard
-              key={`${activePendingQuestion.taskId}-${activePendingQuestion.revision}`}
-              question={activePendingQuestion}
-              onAnswer={onAnswerQuestion}
-              shortcuts
-              header={
-                pendingQuestions.length > 1 && (
-                  <div className="flex items-center gap-1">
-                    <span className="text-xs font-medium tabular-nums text-primary-800">
-                      {t("courseAuthoring.conversation.questionProgress", {
-                        current: activePendingIndex + 1,
-                        total: pendingQuestions.length,
-                      })}
-                    </span>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="size-7 rounded-md text-primary-800 hover:bg-primary-100"
-                      disabled={activePendingIndex === 0}
-                      aria-label={t("courseAuthoring.conversation.questionPrevious")}
-                      title={t("courseAuthoring.conversation.questionPrevious")}
-                      onClick={() => setPendingQuestionIndex(activePendingIndex - 1)}
-                    >
-                      <ChevronLeft className="size-4" aria-hidden="true" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="size-7 rounded-md text-primary-800 hover:bg-primary-100"
-                      disabled={activePendingIndex === pendingQuestions.length - 1}
-                      aria-label={t("courseAuthoring.conversation.questionNext")}
-                      title={t("courseAuthoring.conversation.questionNext")}
-                      onClick={() => setPendingQuestionIndex(activePendingIndex + 1)}
-                    >
-                      <ChevronRight className="size-4" aria-hidden="true" />
-                    </Button>
-                  </div>
-                )
-              }
-            />
+        <div
+          data-image-gallery={activePendingQuestion.imageLookup ? "true" : undefined}
+          className={
+            activePendingQuestion.imageLookup
+              ? "relative left-1/2 w-[min(100cqw,90rem)] -translate-x-1/2"
+              : undefined
           }
-        />
+        >
+          <ChatMessage
+            messageMaxWidthClass={
+              activePendingQuestion.imageLookup ? "flex-1 [&>div]:w-full" : undefined
+            }
+            id={`pending-question-${activePendingQuestion.taskId}-${activePendingQuestion.revision}`}
+            role={"assistant" as const}
+            aiName={aiName}
+            contentNode={
+              <AuthoringQuestionCard
+                key={`${activePendingQuestion.taskId}-${activePendingQuestion.revision}`}
+                question={activePendingQuestion}
+                onAnswer={onAnswerQuestion}
+                shortcuts
+                header={
+                  pendingQuestions.length > 1 && (
+                    <div className="flex items-center gap-1">
+                      <span className="text-xs font-medium tabular-nums text-primary-800">
+                        {t("courseAuthoring.conversation.questionProgress", {
+                          current: activePendingIndex + 1,
+                          total: pendingQuestions.length,
+                        })}
+                      </span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="size-7 rounded-md text-primary-800 hover:bg-primary-100"
+                        disabled={activePendingIndex === 0}
+                        aria-label={t("courseAuthoring.conversation.questionPrevious")}
+                        title={t("courseAuthoring.conversation.questionPrevious")}
+                        onClick={() => setPendingQuestionIndex(activePendingIndex - 1)}
+                      >
+                        <ChevronLeft className="size-4" aria-hidden="true" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="size-7 rounded-md text-primary-800 hover:bg-primary-100"
+                        disabled={activePendingIndex === pendingQuestions.length - 1}
+                        aria-label={t("courseAuthoring.conversation.questionNext")}
+                        title={t("courseAuthoring.conversation.questionNext")}
+                        onClick={() => setPendingQuestionIndex(activePendingIndex + 1)}
+                      >
+                        <ChevronRight className="size-4" aria-hidden="true" />
+                      </Button>
+                    </div>
+                  )
+                }
+              />
+            }
+          />
+        </div>
       )}
       {chatError && <ChatErrorNotice error={chatError} onRetry={onRetryChat} />}
     </div>
