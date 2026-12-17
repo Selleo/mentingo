@@ -44,8 +44,8 @@ it("queues a personalized welcome only when the group condition matches the assi
       executionVersion: 1,
     }) as AutomationRecord;
   const insertRun = jest.fn(async () => ({ id: "run" }));
-  const insertDelivery = jest.fn(async () => ({ id: "delivery" }));
-  const publish = jest.fn();
+  const insertDeliveries = jest.fn();
+  const publishMany = jest.fn();
   const listRecipients = jest.fn();
   const resolver = new AutomationRecipientResolverService({
     listAutomationRecipients: listRecipients,
@@ -61,11 +61,11 @@ it("queues a personalized welcome only when the group condition matches the assi
       {
         insertNotificationOccurrenceIfNew: async () => ({}),
         insertAutomationRun: insertRun,
-        insertAutomationEmailDelivery: insertDelivery,
+        insertAutomationEmailDeliveries: insertDeliveries,
       },
       {},
       {},
-      { publish },
+      { publishMany },
       {},
       { ensureTenantDefaultAutomations: async () => undefined },
       resolver,
@@ -84,8 +84,9 @@ it("queues a personalized welcome only when the group condition matches the assi
     expect.objectContaining({ automationId: "matching" }),
     expect.anything(),
   );
-  expect(insertDelivery).toHaveBeenCalledTimes(1);
-  expect(insertDelivery).toHaveBeenCalledWith(
+  const storedDeliveries = insertDeliveries.mock.calls.flatMap(([deliveries]) => deliveries);
+
+  expect(storedDeliveries).toEqual([
     expect.objectContaining({
       recipientEmail: "alex@example.com",
       recipientItemId: "learner",
@@ -98,11 +99,14 @@ it("queues a personalized welcome only when the group condition matches the assi
         userEmail: "alex@example.com",
       }),
     }),
-    expect.anything(),
-  );
+  ]);
   expect(listRecipients).not.toHaveBeenCalled();
-  expect(publish).toHaveBeenCalledWith(
-    expect.objectContaining({ emailDeliveryRequestData: { emailDeliveryId: "delivery" } }),
+  expect(publishMany).toHaveBeenCalledWith(
+    [
+      expect.objectContaining({
+        emailDeliveryRequestData: { emailDeliveryId: storedDeliveries[0].id },
+      }),
+    ],
     expect.anything(),
   );
 });

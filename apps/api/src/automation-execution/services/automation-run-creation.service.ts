@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Injectable } from "@nestjs/common";
 import {
   AUTOMATION_VALIDATION_ISSUE_CODES,
@@ -18,6 +20,7 @@ import {
   type AutomationRunStatus,
   type AutomationTemplateReference,
 } from "@repo/shared";
+import { chunk } from "lodash";
 
 import { AutomationDefinitionStorageService } from "src/automations/services/automation-definition-storage.service";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
@@ -29,6 +32,7 @@ import {
   BUILT_IN_TEMPLATE_VERSION,
   AUTOMATION_EMAIL_DELIVERY_JOB_NAME,
   AUTOMATION_RETRY_DELAY_MS,
+  AUTOMATION_EMAIL_DELIVERY_INSERT_BATCH_SIZE,
   CLAIMABLE_AUTOMATION_EMAIL_DELIVERY_STATUSES,
 } from "../automation-execution.constants";
 import { AutomationEmailDeliveryRequestedEvent } from "../events/notification-event";
@@ -44,6 +48,7 @@ import type {
   AutomationRunPlan,
   AutomationWorkflowEvaluationSummary,
   AutomationEmailDeliveryJob,
+  CreateAutomationEmailDelivery,
 } from "../automation-execution.types";
 import type { NotificationEventData } from "../events/notification-event";
 import type { AutomationRecord } from "src/automations/automation.types";
@@ -386,11 +391,20 @@ export class AutomationRunCreationService {
     return { recipients: recipientSteps, conditionFailed };
   }
 
+  /** Batched, so a tenant-wide audience does not cost several sequential queries per recipient. */
   private async createAndQueueRecipientDeliveries(
     runId: UUIDType,
     recipientSteps: AutomationRecipientEmailPlans["recipients"],
     transaction: DatabasePg,
   ): Promise<void> {
+    const templateVersionsByStepId = await this.getTemplateVersionsByStepId(
+      recipientSteps,
+      transaction,
+    );
+
+    const deliveries: CreateAutomationEmailDelivery[] = [];
+    const deliveryRequests: AutomationEmailDeliveryRequestedEvent[] = [];
+
     for (const { steps } of recipientSteps.values()) {
       let firstEmailDeliveryId: UUIDType | undefined;
 
@@ -399,38 +413,70 @@ export class AutomationRunCreationService {
           continue;
         }
 
-        const templateVersion = await this.getEmailTemplatePublicationVersion(
-          step.config.template,
-          transaction,
-        );
+        const deliveryId = randomUUID();
 
-        const delivery = await this.automationRunCreationRepository.insertAutomationEmailDelivery(
-          {
-            runId,
-            stepId: step.id,
-            stepOrder: deliveryStepOrder,
-            recipientItemId: recipient.itemId,
-            recipientEmail: recipient.email,
-            language: recipient.language,
-            eventFields: recipient.eventFields,
-            accountActionIntentId: recipient.accountActionIntentId,
-            template: step.config.template,
-            templateVersion,
-            status: AUTOMATION_EMAIL_DELIVERY_STATUSES.PENDING,
-          },
-          transaction,
-        );
+        deliveries.push({
+          id: deliveryId,
+          runId,
+          stepId: step.id,
+          stepOrder: deliveryStepOrder,
+          recipientItemId: recipient.itemId,
+          recipientEmail: recipient.email,
+          language: recipient.language,
+          eventFields: recipient.eventFields,
+          accountActionIntentId: recipient.accountActionIntentId,
+          template: step.config.template,
+          templateVersion: requireDefined(
+            templateVersionsByStepId.get(step.id),
+            `Automation step ${step.id} has no resolved template version`,
+          ),
+          status: AUTOMATION_EMAIL_DELIVERY_STATUSES.PENDING,
+        });
 
-        firstEmailDeliveryId ??= delivery.id;
+        firstEmailDeliveryId ??= deliveryId;
       }
 
       if (firstEmailDeliveryId) {
-        await this.outboxPublisher.publish(
+        deliveryRequests.push(
           new AutomationEmailDeliveryRequestedEvent({ emailDeliveryId: firstEmailDeliveryId }),
-          transaction,
         );
       }
     }
+
+    for (const deliveryBatch of chunk(deliveries, AUTOMATION_EMAIL_DELIVERY_INSERT_BATCH_SIZE)) {
+      await this.automationRunCreationRepository.insertAutomationEmailDeliveries(
+        deliveryBatch,
+        transaction,
+      );
+    }
+
+    await this.outboxPublisher.publishMany(deliveryRequests, transaction);
+  }
+
+  private async getTemplateVersionsByStepId(
+    recipientSteps: AutomationRecipientEmailPlans["recipients"],
+    transaction: DatabasePg,
+  ): Promise<Map<string, number>> {
+    const templatesByStepId = new Map<string, AutomationTemplateReference>();
+
+    for (const { steps } of recipientSteps.values()) {
+      for (const { step } of steps) {
+        if (step.type === AUTOMATION_STEP_TYPES.SEND_EMAIL && step.config.template) {
+          templatesByStepId.set(step.id, step.config.template);
+        }
+      }
+    }
+
+    const templateVersionsByStepId = new Map<string, number>();
+
+    for (const [stepId, template] of templatesByStepId) {
+      templateVersionsByStepId.set(
+        stepId,
+        await this.getEmailTemplatePublicationVersion(template, transaction),
+      );
+    }
+
+    return templateVersionsByStepId;
   }
 
   private async getEmailTemplatePublicationVersion(
