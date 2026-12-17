@@ -5,8 +5,11 @@ import { AxiosError } from "axios";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiClient } from "~/api/api-client";
+import * as assetPreviews from "~/api/queries/useAuthoringAssetPreviewUrls";
 import i18next from "~/utils/mocks/i18next.mock";
 import { renderWith } from "~/utils/testUtils";
+
+import { RICH_TEXT_HANDLES } from "../../../../e2e/data/common/handles";
 
 import { CurriculumReviewWorkspace } from "./CurriculumReviewWorkspace";
 
@@ -142,6 +145,7 @@ describe("CurriculumReviewWorkspace", () => {
     renderWorkspace();
 
     const tree = screen.getByTestId("course-authoring-review-tree");
+    expect(within(tree).getByTestId("curriculum-chapter-card-c1")).toHaveTextContent("Basics");
     expect(
       within(screen.getByTestId("curriculum-lesson-card-l1")).getByText("Edited"),
     ).toBeVisible();
@@ -163,6 +167,38 @@ describe("CurriculumReviewWorkspace", () => {
     expect(title).toHaveAttribute("readonly");
     await userEvent.setup().type(title, " changed");
     expect(title).toHaveValue("Intro");
+  });
+
+  it("allows podcast playback inside the read-only native lesson form", async () => {
+    const assetId = "22222222-2222-4222-8222-222222222222";
+    const html = `<audio data-node-type="audio" data-authoring-asset-id="${assetId}" data-name="Interview"></audio>`;
+    const previews = vi.spyOn(assetPreviews, "useAuthoringAssetPreviewUrls").mockReturnValue({
+      urls: { [assetId]: "blob:interview" },
+      loadingAssetIds: [],
+      failedAssetIds: [],
+      retryFailedPreviews: vi.fn(),
+      isRetrying: false,
+    });
+    try {
+      renderWorkspace(vi.fn(), {
+        ...preview,
+        readyAssetIds: [assetId],
+        operations: [
+          { ...previewOperations[0], payload: { blockId: "b1", html } },
+          previewOperations[1],
+        ],
+      });
+      const form = screen.getByTestId("course-authoring-review-native-form");
+      const button = await within(form).findByTestId(RICH_TEXT_HANDLES.AUDIO_PLAY_BUTTON);
+      const audio = requireDefined(form.querySelector("audio"), "Podcast player missing");
+      expect(audio).toHaveAttribute("src", "blob:interview");
+      const play = vi.spyOn(audio, "play").mockResolvedValue(undefined);
+      await userEvent.setup().click(button);
+      expect(play).toHaveBeenCalledOnce();
+      expect(within(form).getByDisplayValue("Intro")).toHaveAttribute("readonly");
+    } finally {
+      previews.mockRestore();
+    }
   });
 
   it("resolves ready generated images after the native form first renders", async () => {

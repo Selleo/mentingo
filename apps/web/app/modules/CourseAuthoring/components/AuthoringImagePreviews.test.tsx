@@ -8,12 +8,34 @@ import { renderWith } from "~/utils/testUtils";
 import { AUTHORING_TASK_STATUS } from "../courseAuthoring.constants";
 
 import { ImageLookupContext } from "./AuthoringImageLookup";
-import { AuthoringImagePreviews, readyPictures } from "./AuthoringImagePreviews";
+import {
+  AuthoringImagePreviews,
+  completedCoverTaskIds,
+  readyPictures,
+} from "./AuthoringImagePreviews";
 
 import type { AssetTaskView } from "../courseAuthoring.types";
 
 afterEach(() => {
   vi.restoreAllMocks();
+});
+
+it("leaves the completed cover to its proposal and preserves explicit previews and retries", () => {
+  const cover = {
+    taskId: "cover-task",
+    ready: true,
+    status: AUTHORING_TASK_STATUS.SUCCEEDED,
+    request: { assetId: "cover", purpose: "thumbnail" },
+  } as AssetTaskView;
+  const tasks = [
+    cover,
+    { ...cover, taskId: "loading", ready: false },
+    { ...cover, taskId: "retry", status: AUTHORING_TASK_STATUS.FAILED },
+    { ...cover, taskId: "other", request: { ...cover.request, assetId: "other" } },
+  ];
+  expect(completedCoverTaskIds(tasks, new Set(["cover"]))).toEqual(new Set(["cover-task"]));
+  expect(completedCoverTaskIds(tasks, new Set()).size).toBe(0);
+  expect(readyPictures([cover], [])).toEqual([cover.request]);
 });
 
 it("only enlarges pinned, completed pictures without requiring an answer", async () => {

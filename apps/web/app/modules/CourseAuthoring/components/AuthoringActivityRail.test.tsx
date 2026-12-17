@@ -633,7 +633,7 @@ describe("AuthoringActivityRail asset decisions", () => {
 });
 
 describe("AuthoringActivityRail live work", () => {
-  const compactRail = (status: "running" | "succeeded") => (
+  const compactRail = (status: "running" | "succeeded", withFailedSearch = false) => (
     <AuthoringActivityRail
       compact
       tasks={[
@@ -647,6 +647,23 @@ describe("AuthoringActivityRail live work", () => {
           outputId: null,
         },
       ]}
+      tools={
+        withFailedSearch
+          ? [
+              {
+                taskId: "task-1",
+                sequence: 1,
+                tool: {
+                  toolCallId: "failed-search",
+                  toolName: "web_search",
+                  display: "Search temporarily unavailable",
+                  status: "failed",
+                  result: null,
+                },
+              },
+            ]
+          : []
+      }
       questions={[]}
       assetTasks={[]}
       applications={[]}
@@ -984,6 +1001,23 @@ describe("AuthoringActivityRail live work", () => {
     expect(screen.getByText("search query 13")).not.toBeVisible();
     await user.click(screen.getByText("+1 more queries"));
     expect(screen.getByText("search query 13")).toBeVisible();
+  });
+
+  it("keeps a failed search in details while its planner continues and succeeds", async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderWith().render(compactRail("running", true));
+    const toggle = screen.getByRole("button", { name: /Live work/ });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).not.toHaveClass("bg-error-50");
+    expect(toggle).toHaveTextContent("Planning the course outline…");
+    await user.click(toggle);
+    expect(screen.getByText("Web search failed")).toBeVisible();
+    await user.click(screen.getByText("Details"));
+    expect(screen.getByText("Search temporarily unavailable")).toBeVisible();
+    await user.click(toggle);
+    rerender(compactRail("succeeded", true));
+    expect(toggle).not.toHaveClass("bg-error-50");
+    expect(toggle).toHaveTextContent("1 of 1 complete");
   });
 
   it("shows the current step while work runs and a summary once it is done", async () => {

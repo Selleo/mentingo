@@ -773,11 +773,7 @@ export const AuthoringActivityRail = ({
           AUTHORING_TASK_STATUS.STOPPED,
         ].some((value) => value === task.status),
     ) ||
-    tools.some(
-      ({ tool }) =>
-        tool.status === AUTHORING_TOOL_STATUS.STARTED ||
-        tool.status === AUTHORING_TOOL_STATUS.FAILED,
-    );
+    tools.some(({ tool }) => tool.status === AUTHORING_TOOL_STATUS.STARTED);
   const workItems: WorkItem[] = [
     ...tasks.map((task, index) => ({
       kind: "task" as const,
@@ -793,15 +789,18 @@ export const AuthoringActivityRail = ({
     })),
   ].sort((left, right) => left.sequence - right.sequence || left.index - right.index);
   const compactWorkItems = groupResearchActivity(groupLessonWorkByChapter(workItems));
-  const hasFailedWork =
-    tasks.some((task) => task.status === AUTHORING_TASK_STATUS.FAILED) ||
-    tools.some(({ tool }) => tool.status === AUTHORING_TOOL_STATUS.FAILED);
   const hasRunningWork =
     tasks.some((task) =>
       [AUTHORING_TASK_STATUS.QUEUED, AUTHORING_TASK_STATUS.RUNNING].some(
         (value) => value === task.status,
       ),
     ) || tools.some(({ tool }) => tool.status === AUTHORING_TOOL_STATUS.STARTED);
+  // A planner can recover from a tool error. Its task owns the final outcome.
+  const hasFailedWork =
+    tasks.some((task) => task.status === AUTHORING_TASK_STATUS.FAILED) ||
+    (!hasRunningWork &&
+      tasks.length === 0 &&
+      tools.some(({ tool }) => tool.status === AUTHORING_TOOL_STATUS.FAILED));
   let liveWorkTone: "neutral" | "success" | "danger" = "neutral";
   if (hasFailedWork) liveWorkTone = "danger";
   else if (!hasOpenWork && tasks.length + tools.length > 0) liveWorkTone = "success";
@@ -845,11 +844,15 @@ export const AuthoringActivityRail = ({
       total: plannedChapters.length,
     });
   } else {
+    const steps = tasks.length
+      ? tools.filter(({ tool }) => tool.status !== AUTHORING_TOOL_STATUS.FAILED)
+      : tools;
+    const completedTools = steps.filter(
+      ({ tool }) => tool.status === AUTHORING_TOOL_STATUS.COMPLETED,
+    );
     workSummary = t("courseAuthoring.activityRail.stepsComplete", {
-      completed:
-        succeeded +
-        tools.filter(({ tool }) => tool.status === AUTHORING_TOOL_STATUS.COMPLETED).length,
-      total: tasks.length + tools.length,
+      completed: succeeded + completedTools.length,
+      total: tasks.length + steps.length,
     });
   }
 

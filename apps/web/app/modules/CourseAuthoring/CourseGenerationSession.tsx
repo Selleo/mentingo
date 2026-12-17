@@ -51,7 +51,11 @@ import { AuthoringAssistantMessages } from "./components/AuthoringAssistantMessa
 import { AuthoringBriefPanel, freshSessionPolicy } from "./components/AuthoringBriefPanel";
 import { AuthoringConnectionNotice } from "./components/AuthoringConnectionNotice";
 import { ImageLookupContext } from "./components/AuthoringImageLookup";
-import { AuthoringImagePreviews, readyPictures } from "./components/AuthoringImagePreviews";
+import {
+  AuthoringImagePreviews,
+  completedCoverTaskIds,
+  readyPictures,
+} from "./components/AuthoringImagePreviews";
 import {
   CourseCreationProposal,
   isCourseCreationApplied,
@@ -1631,7 +1635,21 @@ const CourseGenerationWorkspace = ({
         : [],
     ),
   ];
+  const coverIds = new Set<string>();
+  if (isDraft) {
+    for (const proposal of projection.proposals) {
+      if (isCourseCreationApplied(proposal, applicationStatusByProposalId[proposal.id])) continue;
+      const creation = proposal.operations.find(
+        (operation) => operation.type === AUTHORING_OPERATION_TYPE.COURSE_CREATE,
+      );
+      const coverId = creation?.payload.thumbnailAssetId;
+      if (typeof coverId === "string") coverIds.add(coverId);
+    }
+  }
+  const coverTasks = completedCoverTaskIds(projection.assetTasks, coverIds);
+  const activityAssets = projection.assetTasks.filter((asset) => !coverTasks.has(asset.taskId));
   const activityTasks = agentTasks.filter((task) => {
+    if (coverTasks.has(task.taskId)) return false;
     const toolTaskIds = canonicalTools.taskIdsByRequest.get(task.requestId) ?? new Set<string>();
     return !isDuplicateResearchTask(task, toolTaskIds);
   });
@@ -1640,7 +1658,7 @@ const CourseGenerationWorkspace = ({
   );
   const requestIdsWithWork = new Set([
     ...activityTasks.map((task) => task.requestId),
-    ...projection.assetTasks.flatMap((asset) => {
+    ...activityAssets.flatMap((asset) => {
       const task = taskById.get(asset.taskId);
       return task && !sourceTaskIds.has(task.taskId) ? [task.requestId] : [];
     }),
@@ -1648,7 +1666,7 @@ const CourseGenerationWorkspace = ({
   ]);
   const taskActivities = [...requestIdsWithWork].flatMap((requestId) => {
     const requestTasks = activityTasks.filter((task) => task.requestId === requestId);
-    const assetTasks = projection.assetTasks.filter(
+    const assetTasks = activityAssets.filter(
       (asset) => taskById.get(asset.taskId)?.requestId === requestId,
     );
     const requestWorkParts = workParts.filter((item) => item.requestId === requestId);

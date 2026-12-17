@@ -1673,6 +1673,8 @@ describe("AuthoringAssistantMessages", () => {
     await user.keyboard("d");
     const answer = screen.getByRole("textbox", { name: "Your answer" });
     expect(answer).toHaveFocus();
+    expect(answer).toHaveAttribute("rows", "1");
+    expect(answer).toHaveAccessibleDescription("Enter to send · Shift+Enter for a new line");
     await user.type(answer, "Team leads{Enter}");
     expect(onAnswerQuestion).toHaveBeenCalledWith(question, "Team leads");
     expect(await screen.findByText("Team leads", { exact: true })).toBeVisible();

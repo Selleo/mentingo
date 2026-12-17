@@ -12,6 +12,21 @@ import { ImageLookupContext } from "./AuthoringImageLookup";
 
 import type { AssetTaskView, AssistantMessageView } from "../courseAuthoring.types";
 
+/** The proposal already shows its cover. Explicit chat previews still use all assets. */
+export function completedCoverTaskIds(tasks: AssetTaskView[], coverIds: ReadonlySet<string>) {
+  return new Set(
+    tasks
+      .filter(
+        ({ request, ready, status }) =>
+          ready &&
+          status === AUTHORING_TASK_STATUS.SUCCEEDED &&
+          request.purpose === "thumbnail" &&
+          coverIds.has(request.assetId),
+      )
+      .map(({ taskId }) => taskId),
+  );
+}
+
 export function readyPictures(tasks: AssetTaskView[], omitted: string[]) {
   return tasks
     .filter(

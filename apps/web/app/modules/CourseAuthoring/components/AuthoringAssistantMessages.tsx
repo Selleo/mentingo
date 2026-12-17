@@ -10,12 +10,11 @@ import {
   Globe,
   ListChecks,
   LoaderCircle,
-  MessageCircleQuestion,
   Pencil,
   RotateCcw,
   Telescope,
 } from "lucide-react";
-import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Markdown, { type Components } from "react-markdown";
 import rehypeKatex from "rehype-katex";
@@ -122,6 +121,7 @@ const AuthoringQuestionCard = ({
   const [localAnswer, setLocalAnswer] = useState<string | null>(null);
   const [submittingAnswer, setSubmittingAnswer] = useState<string | null>(null);
   const [otherSelected, setOtherSelected] = useState(false);
+  const answerHintId = useId();
   const otherInputRef = useRef<HTMLTextAreaElement>(null);
   const shortcutRef = useRef<(key: string) => boolean>(() => false);
   const submitting = submittingAnswer !== null;
@@ -297,7 +297,7 @@ const AuthoringQuestionCard = ({
 
   const answerForm = (
     <form
-      className="rounded-xl border border-neutral-300 bg-white p-2 transition-colors focus-within:border-primary-500"
+      className="flex items-end gap-2"
       onSubmit={(event) => {
         event.preventDefault();
         void submit(answerText.trim());
@@ -305,8 +305,9 @@ const AuthoringQuestionCard = ({
     >
       <Textarea
         ref={otherInputRef}
-        rows={2}
-        className="min-h-[44px] resize-none border-0 bg-transparent p-1.5"
+        rows={1}
+        aria-describedby={answerHintId}
+        className="min-h-10 min-w-0 flex-1 resize-y rounded-lg px-3 py-2 text-sm leading-5"
         value={answerText}
         aria-label={t("courseAuthoring.activityRail.yourAnswer")}
         placeholder={t("courseAuthoring.activityRail.yourAnswer")}
@@ -322,40 +323,33 @@ const AuthoringQuestionCard = ({
           void submit(answerText.trim());
         }}
       />
-      <div className="flex items-center justify-between gap-2 px-1.5 pt-1">
-        <span className="hidden text-[11px] text-neutral-500 sm:inline">
-          {t("courseAuthoring.conversation.questionSubmitHint")}
-        </span>
-        <Button
-          type="submit"
-          size="sm"
-          className="ml-auto h-8 shrink-0 gap-1.5"
-          disabled={submitting || !answerText.trim() || !onAnswer}
-        >
-          {submitting && (
-            <LoaderCircle className="size-3.5 motion-safe:animate-spin" aria-hidden="true" />
-          )}
-          {t("courseAuthoring.conversation.answer")}
-        </Button>
-      </div>
+      <span id={answerHintId} className="sr-only">
+        {t("courseAuthoring.conversation.questionSubmitHint")}
+      </span>
+      <Button
+        type="submit"
+        size="sm"
+        className="h-10 shrink-0 gap-1.5"
+        disabled={submitting || !answerText.trim() || !onAnswer}
+      >
+        {submitting && (
+          <LoaderCircle className="size-3.5 motion-safe:animate-spin" aria-hidden="true" />
+        )}
+        {t("courseAuthoring.conversation.answer")}
+      </Button>
     </form>
   );
 
   return (
     <div
-      className="w-full overflow-hidden rounded-2xl border border-primary-200 bg-white text-sm shadow-sm"
+      className="w-full space-y-2 text-sm"
       data-testid={`course-authoring-question-${question.id}`}
     >
-      <div className="flex min-h-10 items-center gap-2 border-b border-primary-100 bg-primary-50/70 px-4 py-1.5">
-        <MessageCircleQuestion className="size-4 shrink-0 text-primary-700" aria-hidden="true" />
-        <span className="text-xs font-semibold text-primary-800">
-          {t("courseAuthoring.conversation.questionNeedsInput")}
-        </span>
-        {header && <div className="ml-auto">{header}</div>}
-      </div>
-      <div className="space-y-4 p-4">
+      <span className="sr-only">{t("courseAuthoring.conversation.questionNeedsInput")}</span>
+      {header && <div className="flex justify-end">{header}</div>}
+      <div className="space-y-3">
         {!hidePrompt && (
-          <p className="text-base font-semibold leading-6 text-neutral-950">{prompt}</p>
+          <p className="whitespace-pre-wrap break-words leading-relaxed text-mds-text">{prompt}</p>
         )}
         {choices.length > 0 ? (
           <div className="space-y-2" role="group" aria-label={prompt}>
@@ -365,7 +359,7 @@ const AuthoringQuestionCard = ({
                 type="button"
                 variant="outline"
                 className={cn(
-                  "group h-auto min-h-12 w-full justify-start gap-3 whitespace-normal border-neutral-200 bg-white px-3 py-2.5 text-left font-normal text-neutral-800 hover:border-primary-400 hover:bg-primary-50 hover:text-neutral-950 hover:opacity-100",
+                  "group h-auto min-h-10 w-full justify-start gap-2 whitespace-normal border-neutral-200 bg-white px-3 py-1.5 text-left font-normal text-neutral-800 hover:border-primary-400 hover:bg-primary-50 hover:text-neutral-950 hover:opacity-100",
                   submittingAnswer === choice && "border-primary-500 bg-primary-50",
                 )}
                 disabled={submitting || !onAnswer}
@@ -392,7 +386,7 @@ const AuthoringQuestionCard = ({
               type="button"
               variant="outline"
               className={cn(
-                "group h-auto min-h-12 w-full justify-start gap-3 border-dashed border-neutral-300 bg-white px-3 py-2.5 text-left font-normal text-neutral-600 hover:border-primary-400 hover:bg-primary-50 hover:text-neutral-900",
+                "group h-auto min-h-10 w-full justify-start gap-2 border-dashed border-neutral-300 bg-white px-3 py-1.5 text-left font-normal text-neutral-600 hover:border-primary-400 hover:bg-primary-50 hover:text-neutral-900",
                 otherSelected && "border-solid border-primary-400 bg-primary-50 text-primary-800",
               )}
               disabled={submitting || !onAnswer}

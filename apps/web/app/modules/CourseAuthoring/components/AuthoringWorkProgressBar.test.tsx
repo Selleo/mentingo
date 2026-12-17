@@ -104,6 +104,13 @@ describe("authoring progress", () => {
     expect(screen.getByRole("progressbar")).toHaveAccessibleName(/Preparing outline for review/);
   });
 
+  it("keeps unknown progress accessible without showing a second loader in chat", () => {
+    render(<AuthoringWorkProgressBar tasks={[task()]} showLabel={false} />);
+    const progress = screen.getByRole("progressbar");
+    expect(progress).toHaveClass("sr-only");
+    expect(progress).not.toHaveAttribute("aria-valuenow");
+  });
+
   it("shows indeterminate progress when tasks may still expand", () => {
     render(
       <AuthoringWorkProgressBar tasks={[task(), task({ taskId: "failed", status: "failed" })]} />,
