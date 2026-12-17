@@ -43,10 +43,14 @@ function providerStatus(error: unknown): number | undefined {
     if ("statusCode" in current && typeof current.statusCode === "number")
       return current.statusCode;
     if ("status" in current && typeof current.status === "number") return current.status;
-    if ("lastError" in current) current = current.lastError;
-    else if ("cause" in current) current = current.cause;
-    else return undefined;
+    current = nextWrappedError(current);
   }
+}
+
+function nextWrappedError(error: object): unknown {
+  if ("lastError" in error) return error.lastError;
+  if ("cause" in error) return error.cause;
+  return undefined;
 }
 
 function assertDisposableDatabase() {

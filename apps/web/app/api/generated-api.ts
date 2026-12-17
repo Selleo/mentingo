@@ -3473,7 +3473,7 @@ export interface GetCourseStudentsAiMentorResultsResponse {
 export interface InitTusImportBody {
   /**
    * @min 1
-   * @max 838860800
+   * @max 5368709120
    */
   sizeBytes: number;
 }
@@ -10257,7 +10257,8 @@ export interface ListEmailTemplateEventsResponse {
       | "forum_mention"
       | "discussion_reply"
       | "tenant_user_capacity"
-      | "content_marketplace_course_update";
+      | "content_marketplace_course_update"
+      | "new_public_course";
     label: string;
     description: string;
     recipientPolicy: string;
@@ -11313,6 +11314,7 @@ export interface DuplicateEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -11353,6 +11355,7 @@ export interface DuplicateEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -12368,6 +12371,7 @@ export interface ListEmailTemplatesResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -12408,6 +12412,7 @@ export interface ListEmailTemplatesResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -13429,6 +13434,7 @@ export interface GetBuiltInEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -13469,6 +13475,7 @@ export interface GetBuiltInEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -14484,6 +14491,7 @@ export interface CreateDraftFromBuiltInEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -14524,6 +14532,7 @@ export interface CreateDraftFromBuiltInEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -15539,6 +15548,7 @@ export interface GetEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -15579,6 +15589,7 @@ export interface GetEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -16578,7 +16589,8 @@ export interface CreateEmailTemplateBody {
     | "forum_mention"
     | "discussion_reply"
     | "tenant_user_capacity"
-    | "content_marketplace_course_update";
+    | "content_marketplace_course_update"
+    | "new_public_course";
   populateEventTags?: boolean;
   /** @maxItems 100 */
   placeholders?: {
@@ -17585,6 +17597,7 @@ export interface CreateEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -17625,6 +17638,7 @@ export interface CreateEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -18626,6 +18640,7 @@ export interface UpdateEmailTemplateBody {
         | "discussion_reply"
         | "tenant_user_capacity"
         | "content_marketplace_course_update"
+        | "new_public_course"
       )
     | null;
   name?: {
@@ -19631,6 +19646,7 @@ export interface UpdateEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -19671,6 +19687,7 @@ export interface UpdateEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -20691,6 +20708,7 @@ export interface UpdateEmailTemplateBaseLanguageResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -20731,6 +20749,7 @@ export interface UpdateEmailTemplateBaseLanguageResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -21753,6 +21772,7 @@ export interface PublishEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -21793,6 +21813,7 @@ export interface PublishEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -22808,6 +22829,7 @@ export interface ArchiveEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -22848,6 +22870,7 @@ export interface ArchiveEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -23867,6 +23890,7 @@ export interface RemoveEmailTemplateLanguageResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -23907,6 +23931,7 @@ export interface RemoveEmailTemplateLanguageResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -24922,6 +24947,7 @@ export interface RestoreEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -24962,6 +24988,7 @@ export interface RestoreEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -26915,6 +26942,7 @@ export interface PreviewEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @default "en" */
@@ -27003,6 +27031,7 @@ export interface ListAutomationsResponse {
                     | "discussion_reply"
                     | "tenant_user_capacity"
                     | "content_marketplace_course_update"
+                    | "new_public_course"
                   )
                 | null;
             };
@@ -27057,7 +27086,8 @@ export interface ListAutomationsResponse {
                           | "forum_mention"
                           | "discussion_reply"
                           | "tenant_user_capacity"
-                          | "content_marketplace_course_update";
+                          | "content_marketplace_course_update"
+                          | "new_public_course";
                       }
                     | {
                         type: "custom";
@@ -27175,6 +27205,7 @@ export interface ListAutomationsResponse {
                       | "discussion_reply"
                       | "tenant_user_capacity"
                       | "content_marketplace_course_update"
+                      | "new_public_course"
                     )
                   | null;
               };
@@ -27229,7 +27260,8 @@ export interface ListAutomationsResponse {
                             | "forum_mention"
                             | "discussion_reply"
                             | "tenant_user_capacity"
-                            | "content_marketplace_course_update";
+                            | "content_marketplace_course_update"
+                            | "new_public_course";
                         }
                       | {
                           type: "custom";
@@ -27325,7 +27357,8 @@ export interface ListAutomationEventsResponse {
       | "forum_mention"
       | "discussion_reply"
       | "tenant_user_capacity"
-      | "content_marketplace_course_update";
+      | "content_marketplace_course_update"
+      | "new_public_course";
     label: string;
     description: string;
     recipientPolicy: string;
@@ -27399,7 +27432,8 @@ export interface ListAvailableEmailTemplatesResponse {
             | "forum_mention"
             | "discussion_reply"
             | "tenant_user_capacity"
-            | "content_marketplace_course_update";
+            | "content_marketplace_course_update"
+            | "new_public_course";
         }
       | {
           type: "custom";
@@ -27458,7 +27492,8 @@ export interface ListBuiltInAutomationTemplatesResponse {
       | "forum_mention"
       | "discussion_reply"
       | "tenant_user_capacity"
-      | "content_marketplace_course_update";
+      | "content_marketplace_course_update"
+      | "new_public_course";
     definition: {
       /**
        * @minLength 1
@@ -27535,6 +27570,7 @@ export interface ListBuiltInAutomationTemplatesResponse {
                       | "discussion_reply"
                       | "tenant_user_capacity"
                       | "content_marketplace_course_update"
+                      | "new_public_course"
                     )
                   | null;
               };
@@ -27589,7 +27625,8 @@ export interface ListBuiltInAutomationTemplatesResponse {
                             | "forum_mention"
                             | "discussion_reply"
                             | "tenant_user_capacity"
-                            | "content_marketplace_course_update";
+                            | "content_marketplace_course_update"
+                            | "new_public_course";
                         }
                       | {
                           type: "custom";
@@ -27701,6 +27738,7 @@ export interface SimulateAutomationBody {
                   | "discussion_reply"
                   | "tenant_user_capacity"
                   | "content_marketplace_course_update"
+                  | "new_public_course"
                 )
               | null;
           };
@@ -27755,7 +27793,8 @@ export interface SimulateAutomationBody {
                         | "forum_mention"
                         | "discussion_reply"
                         | "tenant_user_capacity"
-                        | "content_marketplace_course_update";
+                        | "content_marketplace_course_update"
+                        | "new_public_course";
                     }
                   | {
                       type: "custom";
@@ -27905,7 +27944,8 @@ export interface SimulateAutomationResponse {
               | "forum_mention"
               | "discussion_reply"
               | "tenant_user_capacity"
-              | "content_marketplace_course_update";
+              | "content_marketplace_course_update"
+              | "new_public_course";
           }
         | {
             type: "custom";
@@ -27996,6 +28036,7 @@ export interface CreateAutomationBody {
                   | "discussion_reply"
                   | "tenant_user_capacity"
                   | "content_marketplace_course_update"
+                  | "new_public_course"
                 )
               | null;
           };
@@ -28050,7 +28091,8 @@ export interface CreateAutomationBody {
                         | "forum_mention"
                         | "discussion_reply"
                         | "tenant_user_capacity"
-                        | "content_marketplace_course_update";
+                        | "content_marketplace_course_update"
+                        | "new_public_course";
                     }
                   | {
                       type: "custom";
@@ -28166,6 +28208,7 @@ export interface CreateAutomationResponse {
                     | "discussion_reply"
                     | "tenant_user_capacity"
                     | "content_marketplace_course_update"
+                    | "new_public_course"
                   )
                 | null;
             };
@@ -28220,7 +28263,8 @@ export interface CreateAutomationResponse {
                           | "forum_mention"
                           | "discussion_reply"
                           | "tenant_user_capacity"
-                          | "content_marketplace_course_update";
+                          | "content_marketplace_course_update"
+                          | "new_public_course";
                       }
                     | {
                         type: "custom";
@@ -28338,6 +28382,7 @@ export interface CreateAutomationResponse {
                       | "discussion_reply"
                       | "tenant_user_capacity"
                       | "content_marketplace_course_update"
+                      | "new_public_course"
                     )
                   | null;
               };
@@ -28392,7 +28437,8 @@ export interface CreateAutomationResponse {
                             | "forum_mention"
                             | "discussion_reply"
                             | "tenant_user_capacity"
-                            | "content_marketplace_course_update";
+                            | "content_marketplace_course_update"
+                            | "new_public_course";
                         }
                       | {
                           type: "custom";
@@ -28512,6 +28558,7 @@ export interface CreateAutomationFromTemplateResponse {
                     | "discussion_reply"
                     | "tenant_user_capacity"
                     | "content_marketplace_course_update"
+                    | "new_public_course"
                   )
                 | null;
             };
@@ -28566,7 +28613,8 @@ export interface CreateAutomationFromTemplateResponse {
                           | "forum_mention"
                           | "discussion_reply"
                           | "tenant_user_capacity"
-                          | "content_marketplace_course_update";
+                          | "content_marketplace_course_update"
+                          | "new_public_course";
                       }
                     | {
                         type: "custom";
@@ -28684,6 +28732,7 @@ export interface CreateAutomationFromTemplateResponse {
                       | "discussion_reply"
                       | "tenant_user_capacity"
                       | "content_marketplace_course_update"
+                      | "new_public_course"
                     )
                   | null;
               };
@@ -28738,7 +28787,8 @@ export interface CreateAutomationFromTemplateResponse {
                             | "forum_mention"
                             | "discussion_reply"
                             | "tenant_user_capacity"
-                            | "content_marketplace_course_update";
+                            | "content_marketplace_course_update"
+                            | "new_public_course";
                         }
                       | {
                           type: "custom";
@@ -28858,6 +28908,7 @@ export interface GetAutomationResponse {
                     | "discussion_reply"
                     | "tenant_user_capacity"
                     | "content_marketplace_course_update"
+                    | "new_public_course"
                   )
                 | null;
             };
@@ -28912,7 +28963,8 @@ export interface GetAutomationResponse {
                           | "forum_mention"
                           | "discussion_reply"
                           | "tenant_user_capacity"
-                          | "content_marketplace_course_update";
+                          | "content_marketplace_course_update"
+                          | "new_public_course";
                       }
                     | {
                         type: "custom";
@@ -29030,6 +29082,7 @@ export interface GetAutomationResponse {
                       | "discussion_reply"
                       | "tenant_user_capacity"
                       | "content_marketplace_course_update"
+                      | "new_public_course"
                     )
                   | null;
               };
@@ -29084,7 +29137,8 @@ export interface GetAutomationResponse {
                             | "forum_mention"
                             | "discussion_reply"
                             | "tenant_user_capacity"
-                            | "content_marketplace_course_update";
+                            | "content_marketplace_course_update"
+                            | "new_public_course";
                         }
                       | {
                           type: "custom";
@@ -29203,6 +29257,7 @@ export interface UpdateAutomationBody {
                   | "discussion_reply"
                   | "tenant_user_capacity"
                   | "content_marketplace_course_update"
+                  | "new_public_course"
                 )
               | null;
           };
@@ -29257,7 +29312,8 @@ export interface UpdateAutomationBody {
                         | "forum_mention"
                         | "discussion_reply"
                         | "tenant_user_capacity"
-                        | "content_marketplace_course_update";
+                        | "content_marketplace_course_update"
+                        | "new_public_course";
                     }
                   | {
                       type: "custom";
@@ -29373,6 +29429,7 @@ export interface UpdateAutomationResponse {
                     | "discussion_reply"
                     | "tenant_user_capacity"
                     | "content_marketplace_course_update"
+                    | "new_public_course"
                   )
                 | null;
             };
@@ -29427,7 +29484,8 @@ export interface UpdateAutomationResponse {
                           | "forum_mention"
                           | "discussion_reply"
                           | "tenant_user_capacity"
-                          | "content_marketplace_course_update";
+                          | "content_marketplace_course_update"
+                          | "new_public_course";
                       }
                     | {
                         type: "custom";
@@ -29545,6 +29603,7 @@ export interface UpdateAutomationResponse {
                       | "discussion_reply"
                       | "tenant_user_capacity"
                       | "content_marketplace_course_update"
+                      | "new_public_course"
                     )
                   | null;
               };
@@ -29599,7 +29658,8 @@ export interface UpdateAutomationResponse {
                             | "forum_mention"
                             | "discussion_reply"
                             | "tenant_user_capacity"
-                            | "content_marketplace_course_update";
+                            | "content_marketplace_course_update"
+                            | "new_public_course";
                         }
                       | {
                           type: "custom";
@@ -29726,6 +29786,7 @@ export interface DuplicateAutomationResponse {
                     | "discussion_reply"
                     | "tenant_user_capacity"
                     | "content_marketplace_course_update"
+                    | "new_public_course"
                   )
                 | null;
             };
@@ -29780,7 +29841,8 @@ export interface DuplicateAutomationResponse {
                           | "forum_mention"
                           | "discussion_reply"
                           | "tenant_user_capacity"
-                          | "content_marketplace_course_update";
+                          | "content_marketplace_course_update"
+                          | "new_public_course";
                       }
                     | {
                         type: "custom";
@@ -29898,6 +29960,7 @@ export interface DuplicateAutomationResponse {
                       | "discussion_reply"
                       | "tenant_user_capacity"
                       | "content_marketplace_course_update"
+                      | "new_public_course"
                     )
                   | null;
               };
@@ -29952,7 +30015,8 @@ export interface DuplicateAutomationResponse {
                             | "forum_mention"
                             | "discussion_reply"
                             | "tenant_user_capacity"
-                            | "content_marketplace_course_update";
+                            | "content_marketplace_course_update"
+                            | "new_public_course";
                         }
                       | {
                           type: "custom";
@@ -30072,6 +30136,7 @@ export interface ApplyAutomationBody {
                     | "discussion_reply"
                     | "tenant_user_capacity"
                     | "content_marketplace_course_update"
+                    | "new_public_course"
                   )
                 | null;
             };
@@ -30126,7 +30191,8 @@ export interface ApplyAutomationBody {
                           | "forum_mention"
                           | "discussion_reply"
                           | "tenant_user_capacity"
-                          | "content_marketplace_course_update";
+                          | "content_marketplace_course_update"
+                          | "new_public_course";
                       }
                     | {
                         type: "custom";
@@ -30243,6 +30309,7 @@ export interface ApplyAutomationResponse {
                     | "discussion_reply"
                     | "tenant_user_capacity"
                     | "content_marketplace_course_update"
+                    | "new_public_course"
                   )
                 | null;
             };
@@ -30297,7 +30364,8 @@ export interface ApplyAutomationResponse {
                           | "forum_mention"
                           | "discussion_reply"
                           | "tenant_user_capacity"
-                          | "content_marketplace_course_update";
+                          | "content_marketplace_course_update"
+                          | "new_public_course";
                       }
                     | {
                         type: "custom";
@@ -30415,6 +30483,7 @@ export interface ApplyAutomationResponse {
                       | "discussion_reply"
                       | "tenant_user_capacity"
                       | "content_marketplace_course_update"
+                      | "new_public_course"
                     )
                   | null;
               };
@@ -30469,7 +30538,8 @@ export interface ApplyAutomationResponse {
                             | "forum_mention"
                             | "discussion_reply"
                             | "tenant_user_capacity"
-                            | "content_marketplace_course_update";
+                            | "content_marketplace_course_update"
+                            | "new_public_course";
                         }
                       | {
                           type: "custom";
@@ -30589,6 +30659,7 @@ export interface EnableAutomationResponse {
                     | "discussion_reply"
                     | "tenant_user_capacity"
                     | "content_marketplace_course_update"
+                    | "new_public_course"
                   )
                 | null;
             };
@@ -30643,7 +30714,8 @@ export interface EnableAutomationResponse {
                           | "forum_mention"
                           | "discussion_reply"
                           | "tenant_user_capacity"
-                          | "content_marketplace_course_update";
+                          | "content_marketplace_course_update"
+                          | "new_public_course";
                       }
                     | {
                         type: "custom";
@@ -30761,6 +30833,7 @@ export interface EnableAutomationResponse {
                       | "discussion_reply"
                       | "tenant_user_capacity"
                       | "content_marketplace_course_update"
+                      | "new_public_course"
                     )
                   | null;
               };
@@ -30815,7 +30888,8 @@ export interface EnableAutomationResponse {
                             | "forum_mention"
                             | "discussion_reply"
                             | "tenant_user_capacity"
-                            | "content_marketplace_course_update";
+                            | "content_marketplace_course_update"
+                            | "new_public_course";
                         }
                       | {
                           type: "custom";
@@ -30935,6 +31009,7 @@ export interface DisableAutomationResponse {
                     | "discussion_reply"
                     | "tenant_user_capacity"
                     | "content_marketplace_course_update"
+                    | "new_public_course"
                   )
                 | null;
             };
@@ -30989,7 +31064,8 @@ export interface DisableAutomationResponse {
                           | "forum_mention"
                           | "discussion_reply"
                           | "tenant_user_capacity"
-                          | "content_marketplace_course_update";
+                          | "content_marketplace_course_update"
+                          | "new_public_course";
                       }
                     | {
                         type: "custom";
@@ -31107,6 +31183,7 @@ export interface DisableAutomationResponse {
                       | "discussion_reply"
                       | "tenant_user_capacity"
                       | "content_marketplace_course_update"
+                      | "new_public_course"
                     )
                   | null;
               };
@@ -31161,7 +31238,8 @@ export interface DisableAutomationResponse {
                             | "forum_mention"
                             | "discussion_reply"
                             | "tenant_user_capacity"
-                            | "content_marketplace_course_update";
+                            | "content_marketplace_course_update"
+                            | "new_public_course";
                         }
                       | {
                           type: "custom";
@@ -31281,6 +31359,7 @@ export interface ArchiveAutomationResponse {
                     | "discussion_reply"
                     | "tenant_user_capacity"
                     | "content_marketplace_course_update"
+                    | "new_public_course"
                   )
                 | null;
             };
@@ -31335,7 +31414,8 @@ export interface ArchiveAutomationResponse {
                           | "forum_mention"
                           | "discussion_reply"
                           | "tenant_user_capacity"
-                          | "content_marketplace_course_update";
+                          | "content_marketplace_course_update"
+                          | "new_public_course";
                       }
                     | {
                         type: "custom";
@@ -31453,6 +31533,7 @@ export interface ArchiveAutomationResponse {
                       | "discussion_reply"
                       | "tenant_user_capacity"
                       | "content_marketplace_course_update"
+                      | "new_public_course"
                     )
                   | null;
               };
@@ -31507,7 +31588,8 @@ export interface ArchiveAutomationResponse {
                             | "forum_mention"
                             | "discussion_reply"
                             | "tenant_user_capacity"
-                            | "content_marketplace_course_update";
+                            | "content_marketplace_course_update"
+                            | "new_public_course";
                         }
                       | {
                           type: "custom";
@@ -31605,7 +31687,8 @@ export interface ListAutomationRunsResponse {
       | "forum_mention"
       | "discussion_reply"
       | "tenant_user_capacity"
-      | "content_marketplace_course_update";
+      | "content_marketplace_course_update"
+      | "new_public_course";
     status: "pending" | "processing" | "succeeded" | "warnings" | "failed" | "cancelled";
     createdAt: string;
     completedAt: string | null;
@@ -31677,7 +31760,8 @@ export interface GetAutomationRunResponse {
         | "forum_mention"
         | "discussion_reply"
         | "tenant_user_capacity"
-        | "content_marketplace_course_update";
+        | "content_marketplace_course_update"
+        | "new_public_course";
       status: "pending" | "processing" | "succeeded" | "warnings" | "failed" | "cancelled";
       createdAt: string;
       completedAt: string | null;
@@ -31734,7 +31818,8 @@ export interface GetAutomationRunResponse {
               | "forum_mention"
               | "discussion_reply"
               | "tenant_user_capacity"
-              | "content_marketplace_course_update";
+              | "content_marketplace_course_update"
+              | "new_public_course";
           }
         | {
             type: "custom";
@@ -42798,9 +42883,6 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
      */
     statisticsControllerGetDashboardDeadlineRisks: (
       query?: {
-        /** @default "en" */
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-        type?: "overdue" | "dueSoon";
         /**
          * @min 1
          * @default 1
@@ -42812,6 +42894,9 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
          * @default 20
          */
         perPage?: number;
+        /** @default "en" */
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+        type?: "overdue" | "dueSoon";
       },
       params: RequestParams = {},
     ) =>
@@ -42863,11 +42948,11 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       query?: {
         /** @default "en" */
         language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-        sortBy?: "name" | "dueDate" | "urgency" | "studentCount";
-        sortDirection?: "asc" | "desc";
         urgency?: "overdue" | "dueSoon";
         /** @maxLength 200 */
         search?: string;
+        sortBy?: "name" | "dueDate" | "urgency" | "studentCount";
+        sortDirection?: "asc" | "desc";
         /** @min 1 */
         page?: number;
         /**
@@ -45962,12 +46047,12 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       query?: {
         /** @format uuid */
         userId?: string;
-        /** @default "en" */
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
         /** @min 1 */
         page?: number;
         perPage?: number;
         sort?: string;
+        /** @default "en" */
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
       },
       params: RequestParams = {},
     ) =>
@@ -47031,13 +47116,13 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
      */
     announcementsControllerGetAllAnnouncements: (
       query?: {
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-        feed?: "all" | "admin_announcements" | "system";
-        status?: "scheduled" | "published";
         /** @min 1 */
         page?: number;
         /** @min 1 */
         perPage?: number;
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+        feed?: "all" | "admin_announcements" | "system";
+        status?: "scheduled" | "published";
       },
       params: RequestParams = {},
     ) =>
@@ -47094,11 +47179,11 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         content?: string;
         search?: string;
         isRead?: string;
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
         /** @min 1 */
         page?: number;
         /** @min 1 */
         perPage?: number;
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
       },
       params: RequestParams = {},
     ) =>
@@ -48069,7 +48154,8 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         | "forum_mention"
         | "discussion_reply"
         | "tenant_user_capacity"
-        | "content_marketplace_course_update",
+        | "content_marketplace_course_update"
+        | "new_public_course",
       params: RequestParams = {},
     ) =>
       this.request<GetBuiltInEmailTemplateResponse, any>({
@@ -48122,7 +48208,8 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         | "forum_mention"
         | "discussion_reply"
         | "tenant_user_capacity"
-        | "content_marketplace_course_update",
+        | "content_marketplace_course_update"
+        | "new_public_course",
       params: RequestParams = {},
     ) =>
       this.request<CreateDraftFromBuiltInEmailTemplateResponse, any>({
@@ -48507,7 +48594,8 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         | "forum_mention"
         | "discussion_reply"
         | "tenant_user_capacity"
-        | "content_marketplace_course_update",
+        | "content_marketplace_course_update"
+        | "new_public_course",
       query?: {
         /** @default "en" */
         language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
@@ -53181,25 +53269,6 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         perPage?: number;
         keyword?: string;
         email?: string;
-        resourceType?:
-          | "user"
-          | "course"
-          | "chapter"
-          | "lesson"
-          | "announcement"
-          | "group"
-          | "settings"
-          | "integration"
-          | "category"
-          | "qa"
-          | "news"
-          | "article"
-          | "articleSection"
-          | "live_training"
-          | "learning_path"
-          | "scorm"
-          | "email_template"
-          | "automation";
         from?: string;
         to?: string;
         actionTypes?:
@@ -53287,6 +53356,25 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
               | "export"
               | "import"
             )[];
+        resourceType?:
+          | "user"
+          | "course"
+          | "chapter"
+          | "lesson"
+          | "announcement"
+          | "group"
+          | "settings"
+          | "integration"
+          | "category"
+          | "qa"
+          | "news"
+          | "article"
+          | "articleSection"
+          | "live_training"
+          | "learning_path"
+          | "scorm"
+          | "email_template"
+          | "automation";
       },
       params: RequestParams = {},
     ) =>

@@ -221,7 +221,9 @@
       "accessDenied": "No tienes permiso para exportar este contenido.",
       "liveTrainingIncomplete": "Una formación en vivo vinculada a este curso está incompleta y no se puede exportar.",
       "courseNotFound": "No se encontró el curso que se va a exportar.",
-      "categoryNotFound": "No se encontró la categoría del curso."
+      "categoryNotFound": "No se encontró la categoría del curso.",
+      "assetTooLarge": "Los archivos del curso son demasiado grandes para un paquete de Mentingo.",
+      "archiveTooLarge": "El paquete de Mentingo es demasiado grande."
     },
     "progress": {
       "waiting": "Esperando para empezar…",
@@ -8701,6 +8703,7 @@
       "discussionReply": "Nuevas respuestas en una discusión",
       "tenantUserCapacity": "Alerta de capacidad de usuarios",
       "contentMarketplaceCourseUpdate": "Actualización de curso del marketplace",
+      "newPublicCourse": "Nuevo curso público",
       "courseDueDatesAtRisk": "Fechas límite de cursos en riesgo"
     },
     "canvas": {

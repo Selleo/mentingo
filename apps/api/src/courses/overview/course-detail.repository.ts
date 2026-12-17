@@ -20,7 +20,6 @@ import {
   categories,
   chapters,
   courses,
-  coursesSummaryStats,
   groupCourses,
   lessons,
   studentChapterProgress,
@@ -148,7 +147,6 @@ export class CourseDetailRepository {
       })
       .from(courses)
       .leftJoin(categories, eq(courses.categoryId, categories.id))
-      .leftJoin(coursesSummaryStats, eq(courses.id, coursesSummaryStats.courseId))
       .leftJoin(
         studentCourses,
         and(eq(courses.id, studentCourses.courseId), eq(studentCourses.studentId, userId)),

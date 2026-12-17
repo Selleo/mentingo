@@ -627,9 +627,7 @@ const enabled = Boolean(process.env.AUTHORING_TEST_DATABASE_URL);
       );
       expect(await db.select().from(lessons).where(eq(lessons.id, lessonId))).toEqual([before]);
       const repository = app.get(CourseAuthoringApplicationRepository);
-      expect(
-        await repository.findReceipt(courseId, stale.exportId, actor.tenantId),
-      ).toBeNull();
+      expect(await repository.findReceipt(courseId, stale.exportId, actor.tenantId)).toBeNull();
 
       const refreshed = prepare(await readBaseline());
       await apply.applyPreparedExport(refreshed, actor);
