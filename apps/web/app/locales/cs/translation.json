@@ -253,7 +253,9 @@
       "accessDenied": "Nemáte oprávnění exportovat tento obsah.",
       "liveTrainingIncomplete": "Živé školení propojené s tímto kurzem je neúplné a nelze jej exportovat.",
       "courseNotFound": "Kurz k exportu nebyl nalezen.",
-      "categoryNotFound": "Kategorie kurzu nebyla nalezena."
+      "categoryNotFound": "Kategorie kurzu nebyla nalezena.",
+      "assetTooLarge": "Soubory kurzu jsou příliš velké, aby se vešly do balíčku Mentingo.",
+      "archiveTooLarge": "Balíček Mentingo je příliš velký."
     },
     "progress": {
       "waiting": "Čekání na spuštění…",
@@ -8810,6 +8812,7 @@
       "discussionReply": "Nové odpovědi v diskusi",
       "tenantUserCapacity": "Upozornění na kapacitu uživatelů",
       "contentMarketplaceCourseUpdate": "Aktualizace kurzu z marketplace",
+      "newPublicCourse": "Nový veřejný kurz",
       "courseDueDatesAtRisk": "Ohrožené termíny kurzů"
     },
     "canvas": {

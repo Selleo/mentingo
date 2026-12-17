@@ -1,3 +1,33 @@
+<a name="v4.40.0"></a>
+
+## [v4.40.0] - 15.12.2026
+
+### Bug Fixes:
+
+- keep the rich text toolbar on one row and make the whole editor clickable ([#2424](https://github.com/Selleo/mentingo/issues/2424))
+
+- stop showing Course Creator progress after changes apply ([#2418](https://github.com/Selleo/mentingo/issues/2418))
+
+### Chores:
+
+- enforce no-non-null-assertion and no-nested-ternary lint rules ([#2395](https://github.com/Selleo/mentingo/issues/2395))
+
+- give the course page a cleaner, more consistent look ([#2398](https://github.com/Selleo/mentingo/issues/2398))
+
+### Code Refactoring:
+
+- prepare voice templates and reuse authorized turn context ([#2422](https://github.com/Selleo/mentingo/issues/2422))
+
+- skip empty Mentor retrieval and overlap prompt reads ([#2421](https://github.com/Selleo/mentingo/issues/2421))
+
+### Documentation:
+
+- consolidate Mentingo AI feature coverage and scenarios ([#2399](https://github.com/Selleo/mentingo/issues/2399))
+
+### Tests:
+
+- verify background translation for long courses ([#2401](https://github.com/Selleo/mentingo/issues/2401))
+
 <a name="v4.39.0"></a>
 
 ## [v4.39.0] - 11.12.2026
@@ -57,6 +87,10 @@
 ### Code Refactoring:
 
 - split course controller into feature controllers ([#2386](https://github.com/Selleo/mentingo/issues/2386))
+
+### Documentation:
+
+- update changelog for version v4.39.0
 
 ### Tests:
 
@@ -4210,7 +4244,8 @@ Extend NotifyAdminsHandler to support both UserRegisteredEvent and UserPasswordC
 
 - add afterAll hook for cleaning up test context
 
-[Unreleased]: https://github.com/Selleo/mentingo/compare/v4.39.0...HEAD
+[Unreleased]: https://github.com/Selleo/mentingo/compare/v4.40.0...HEAD
+[v4.40.0]: https://github.com/Selleo/mentingo/compare/v4.39.0...v4.40.0
 [v4.39.0]: https://github.com/Selleo/mentingo/compare/v4.38.1...v4.39.0
 [v4.38.1]: https://github.com/Selleo/mentingo/compare/v4.38.0...v4.38.1
 [v4.38.0]: https://github.com/Selleo/mentingo/compare/v4.37.0...v4.38.0

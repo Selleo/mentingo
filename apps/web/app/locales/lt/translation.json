@@ -253,7 +253,9 @@
       "accessDenied": "Neturite leidimo eksportuoti šio turinio.",
       "liveTrainingIncomplete": "Su šiuo kursu susieti tiesioginiai mokymai yra neišsamūs ir negali būti eksportuoti.",
       "courseNotFound": "Eksportuojamas kursas nerastas.",
-      "categoryNotFound": "Kurso kategorija nerasta."
+      "categoryNotFound": "Kurso kategorija nerasta.",
+      "assetTooLarge": "Kurso failai per dideli, kad tilptų į Mentingo paketą.",
+      "archiveTooLarge": "Mentingo paketas per didelis."
     },
     "progress": {
       "waiting": "Laukiama pradžios…",
@@ -8486,6 +8488,7 @@
       "discussionReply": "Nauji atsakymai diskusijoje",
       "tenantUserCapacity": "Įspėjimas apie naudotojų talpą",
       "contentMarketplaceCourseUpdate": "Kurso atnaujinimas marketplace",
+      "newPublicCourse": "Naujas viešas kursas",
       "courseDueDatesAtRisk": "Kursų terminams kyla grėsmė"
     },
     "canvas": {

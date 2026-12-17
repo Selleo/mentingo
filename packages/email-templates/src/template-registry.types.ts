@@ -53,6 +53,7 @@ export const EMAIL_TEMPLATE_EVENTS = {
   DISCUSSION_REPLY: "discussion_reply",
   TENANT_USER_CAPACITY: "tenant_user_capacity",
   CONTENT_MARKETPLACE_COURSE_UPDATE: "content_marketplace_course_update",
+  NEW_PUBLIC_COURSE: "new_public_course",
 } as const;
 
 export type EmailTemplateEvent = (typeof EMAIL_TEMPLATE_EVENTS)[keyof typeof EMAIL_TEMPLATE_EVENTS];
