@@ -7256,6 +7256,13 @@
         "stopped": "Detenido",
         "discarded": "Descartado"
       },
+      "activity": {
+        "done": "Comprobación finalizada",
+        "partialSearch": "Algunas fuentes no estaban disponibles",
+        "searchDone": "Búsqueda web finalizada",
+        "reviewing": "Revisando fuentes",
+        "stopped": "Comprobación detenida"
+      },
       "webSearchTool": {
         "started": "Buscando en la web",
         "completed": "Búsqueda web completada",

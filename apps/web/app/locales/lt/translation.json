@@ -7330,6 +7330,13 @@
         "stopped": "Sustabdytas",
         "discarded": "Atmestas"
       },
+      "activity": {
+        "done": "Patikra baigta",
+        "partialSearch": "Kai kurie šaltiniai buvo nepasiekiami",
+        "searchDone": "Paieška internete baigta",
+        "reviewing": "Peržiūriu šaltinius",
+        "stopped": "Patikra sustabdyta"
+      },
       "webSearchTool": {
         "started": "Ieškoma internete",
         "completed": "Paieška internete baigta",

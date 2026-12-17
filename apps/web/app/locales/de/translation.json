@@ -7314,6 +7314,13 @@
         "stopped": "Gestoppt",
         "discarded": "Verworfen"
       },
+      "activity": {
+        "done": "Prüfung abgeschlossen",
+        "partialSearch": "Einige Quellen waren nicht verfügbar",
+        "searchDone": "Websuche abgeschlossen",
+        "reviewing": "Quellen werden geprüft",
+        "stopped": "Prüfung gestoppt"
+      },
       "webSearchTool": {
         "started": "Web wird durchsucht",
         "completed": "Web durchsucht",

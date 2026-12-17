@@ -7394,6 +7394,13 @@
         "stopped": "Zatrzymany",
         "discarded": "Odrzucony"
       },
+      "activity": {
+        "done": "Sprawdzanie zakończone",
+        "partialSearch": "Część źródeł była niedostępna",
+        "searchDone": "Wyszukiwanie w sieci zakończone",
+        "reviewing": "Przeglądam źródła",
+        "stopped": "Sprawdzanie przerwane"
+      },
       "webSearchTool": {
         "started": "Przeszukiwanie internetu",
         "completed": "Przeszukano internet",

@@ -7334,6 +7334,13 @@
         "stopped": "Zastaveno",
         "discarded": "Zahozeno"
       },
+      "activity": {
+        "done": "Kontrola dokončena",
+        "partialSearch": "Některé zdroje nebyly dostupné",
+        "searchDone": "Vyhledávání na webu dokončeno",
+        "reviewing": "Procházím zdroje",
+        "stopped": "Kontrola zastavena"
+      },
       "webSearchTool": {
         "started": "Prohledávání webu",
         "completed": "Web prohledán",

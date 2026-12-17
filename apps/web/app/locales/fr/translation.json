@@ -7050,6 +7050,13 @@
         "stopped": "Arrêtée",
         "discarded": "Abandonnée"
       },
+      "activity": {
+        "done": "Vérification terminée",
+        "partialSearch": "Certaines sources étaient indisponibles",
+        "searchDone": "Recherche web terminée",
+        "reviewing": "Examen des sources",
+        "stopped": "Vérification interrompue"
+      },
       "webSearchTool": {
         "started": "Recherche sur le web",
         "completed": "Recherche web terminée",
