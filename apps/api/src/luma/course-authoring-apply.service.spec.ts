@@ -124,10 +124,19 @@ describe("CourseAuthoringApplyService reviewed assessment guard", () => {
     const countQuery = { from: jest.fn(), where: jest.fn() };
     countQuery.from.mockReturnValue(countQuery);
     countQuery.where.mockImplementation(async () => [{ value: persistedLessonCount() }]);
+    const imageResources = jest.fn().mockResolvedValue([]);
     const transaction = {
       execute: jest.fn(),
       select: jest.fn().mockImplementation((fields: Record<string, unknown>) => {
         lessonRowsSelected = "chapterId" in fields;
+        if ("reference" in fields && "id" in fields) {
+          const images = {
+            from: jest.fn().mockReturnThis(),
+            innerJoin: jest.fn().mockReturnThis(),
+            where: imageResources,
+          };
+          return images;
+        }
         return "value" in fields ? countQuery : query;
       }),
     };
@@ -218,6 +227,8 @@ describe("CourseAuthoringApplyService reviewed assessment guard", () => {
     return {
       service,
       persistedLessonCount,
+      imageResources,
+      lockedRows: query.for,
       persistedLessonType,
       persistedLessonDescription,
       readChapters,
@@ -635,6 +646,82 @@ describe("CourseAuthoringApplyService reviewed assessment guard", () => {
       expect(test.removeLesson).not.toHaveBeenCalled();
     }
   });
+
+  it.each([
+    { sameBytes: true, picked: true, removed: false, restore: true },
+    { sameBytes: false, picked: true, removed: false, restore: false },
+    { sameBytes: true, picked: false, removed: true, restore: true },
+    { sameBytes: true, picked: false, removed: false, restore: false },
+  ])(
+    "restores verified labels (same bytes=$sameBytes, picker=$picked, removal=$removed)",
+    async ({ sameBytes, picked, removed, restore }) => {
+      const test = setup();
+      const resourceId = sourceVersionId;
+      const checksum = "a".repeat(64);
+      const source = `<figure><div data-node-type="image" data-resource-id="${resourceId}" data-src="/api/lesson/lesson-resource/${resourceId}" data-alt="Concept &amp; model" data-commons-credit="123-800-600-744"></div><figcaption>Diagram, not a photo &lt;Mars&gt;</figcaption></figure>`;
+      test.lockedRows.mockResolvedValueOnce([]).mockResolvedValueOnce([]).mockResolvedValueOnce([
+        { id: operationId, description: { en: source, pl: source.replace("Diagram", "Schemat") } },
+      ]);
+      test.imageResources.mockResolvedValue([
+        {
+          id: resourceId,
+          reference: `${chapterId}/course-authoring/${chapterId}/${resourceId}/1/${checksum}`,
+        },
+      ]);
+      test.persistedLessonType.mockReturnValue("content");
+      test.input.assetMappings = { image: `${chapterId}/image.png` };
+      test.input.assetMimeTypes = { image: "image/png" };
+      test.input.sourceImages = {
+        image: {
+          checksum: sameBytes ? checksum : "b".repeat(64),
+          filename: picked ? `lesson-${resourceId}.png` : "upload.png",
+        },
+      };
+      test.input.operations = [
+        {
+          type: "lesson.metadata.update",
+          operationId,
+          targetId: lessonId,
+          language: "en",
+          baselineHash: "b".repeat(64),
+          dependencies: [],
+          payload: {
+            description:
+              '<p>Keep this.</p><figure><img data-authoring-asset-id="image" alt="Photo"><figcaption>Orbital image</figcaption></figure>',
+          },
+        },
+      ];
+      if (removed) {
+        const context = await test.context.getContext();
+        context.chapters[0].lessons.push({
+          id: operationId,
+          lessonType: "content",
+          assessmentAttemptCount: 0,
+          baselineHash: "b".repeat(64),
+        });
+        test.input.operations.unshift({
+          type: "lesson.metadata.update",
+          operationId: sourceVersionId,
+          targetId: operationId,
+          language: "en",
+          baselineHash: "b".repeat(64),
+          dependencies: [],
+          payload: { description: "<p>Other lesson.</p>" },
+        });
+      }
+      await test.service.applyPreparedExport(test.input, actor);
+      const target = test.updateLesson.mock.calls.find(([id]) => id === lessonId);
+      expect(target).toBeDefined();
+      const $ = loadHtml(target?.[1].description);
+      expect($("p").text()).toBe("Keep this.");
+      expect($("figcaption")).toHaveLength(1);
+      expect($("figcaption").text()).toBe(restore ? "Diagram, not a photo <Mars>" : "Orbital image");
+      const image = $('[data-node-type="image"]');
+      expect(image.attr("data-alt")).toBe(restore ? "Concept & model" : "Photo");
+      expect(image.attr("data-commons-credit")).toBe(restore ? "123-800-600-744" : undefined);
+      expect(image.attr("data-resource-id")).toBe(lessonId);
+    },
+  );
 
   it("preserves lesson HTML around figure images while creating native resources", async () => {
     const test = setup();

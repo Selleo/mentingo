@@ -59,6 +59,7 @@ import {
 } from "./course-authoring-html";
 import {
   authoringImageFigure,
+  originalCourseImageLabels,
   referencedAuthoringAssets,
 } from "./course-authoring-image-insertion";
 import {
@@ -380,9 +381,35 @@ export class CourseAuthoringApplyService {
           }
         }
         try {
+          const checksums = Object.values(input.sourceImages ?? {}).map(({ checksum }) => checksum);
+          const originals = checksums.length
+            ? await transaction
+                .select({ id: resources.id, reference: resources.reference })
+                .from(resources)
+                .innerJoin(resourceEntity, eq(resourceEntity.resourceId, resources.id))
+                .innerJoin(lessons, eq(lessons.id, resourceEntity.entityId))
+                .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
+                .where(
+                  and(
+                    eq(chapters.courseId, input.courseId),
+                    eq(resources.tenantId, actor.tenantId),
+                    eq(resourceEntity.entityType, "lesson"),
+                    inArray(sql<string>`split_part(${resources.reference}, '/', 6)`, checksums),
+                  ),
+                )
+            : [];
           const appliedOperations = orderCourseAuthoringOperations(input.operations);
+          // Snapshot labels before either side of a transfer can remove the source figure.
+          const originalImageLabels = originalCourseImageLabels(
+            input.operations,
+            input.sourceImages ?? {},
+            originals,
+            lockedLessons,
+            actor.tenantId,
+          );
+          const prepared = { ...input, originalImageLabels };
           for (const operation of appliedOperations)
-            await this.execute(operation, input, actor, mappings, allowedMedia);
+            await this.execute(operation, prepared, actor, mappings, allowedMedia);
           const finalChapters = await transaction
             .select({ id: chapters.id })
             .from(chapters)
@@ -1090,6 +1117,15 @@ export class CourseAuthoringApplyService {
         },
       ]);
       const resourceUrl = `/api/lesson/lesson-resource/${resource.id}`;
+      const original = input.originalImageLabels?.get(assetId);
+      if (original) {
+        const figure = node.closest("figure");
+        if (figure.length !== 1 || figure.find("[data-authoring-asset-id]").length !== 1)
+          throw new BadRequestException("courseAuthoring.errors.invalidOperations");
+        figure.children("figcaption").remove();
+        if (original.caption !== null)
+          figure.append($("<figcaption></figcaption>").text(original.caption));
+      }
       const replacement = isAudio
         ? $("<audio></audio>")
             .attr("data-node-type", "audio")
@@ -1100,8 +1136,8 @@ export class CourseAuthoringApplyService {
         : $("<div></div>")
             .attr("data-node-type", "image")
             .attr("data-src", resourceUrl)
-            .attr("data-alt", node.attr("alt") ?? "");
-      const credit = input.commonsCredits?.[assetId];
+            .attr("data-alt", original?.alt ?? node.attr("alt") ?? "");
+      const credit = original?.credit ?? input.commonsCredits?.[assetId];
       if (!isAudio && credit) replacement.attr("data-commons-credit", credit);
       replacement.attr("data-resource-id", resource.id);
       const blockId = node.attr("data-authoring-block-id");

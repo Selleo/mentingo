@@ -45,6 +45,7 @@ import type {
   CourseAuthoringApplyJob,
   CourseAuthoringAutonomousFence,
   CourseAuthoringReceiptJob,
+  PreparedCourseAuthoringApplication,
 } from "./course-authoring.types";
 import type {
   AuthoringApplyStatus,
@@ -517,6 +518,7 @@ export class CourseAuthoringApplicationService {
       throw new ConflictException("courseAuthoring.errors.exportChanged");
     const assets: Record<string, string> = {};
     const commonsCredits: Record<string, string> = {};
+    const sourceImages: NonNullable<PreparedCourseAuthoringApplication["sourceImages"]> = {};
     const assetMimeTypes: Record<string, string> = {};
     const audioDurations: Record<string, number> = {};
     const preparedDocumentIds: Record<string, string[]> = {};
@@ -542,6 +544,18 @@ export class CourseAuthoringApplicationService {
             (record) =>
               record.kind === "source" && record.payload.sourceVersionId === asset.sourceVersionId,
           );
+          // The picker uploads the native bytes. Luma's normalized PNG can have a different hash.
+          const checksum = source?.payload.checksum;
+          if (
+            typeof checksum === "string" &&
+            /^[a-f0-9]{64}$/.test(checksum) &&
+            typeof source?.payload.mediaType === "string" &&
+            source.payload.mediaType.startsWith("image/")
+          )
+            sourceImages[asset.assetId] = {
+              checksum,
+              filename: typeof source.payload.filename === "string" ? source.payload.filename : undefined,
+            };
           const credit = commonsCredit(source?.payload.filename, buffer);
           if (credit) commonsCredits[asset.assetId] = credit;
         }
@@ -668,6 +682,7 @@ export class CourseAuthoringApplicationService {
       ...exported,
       assetMappings: assets,
       commonsCredits,
+      sourceImages,
       preparedDocumentIds,
       assetMimeTypes,
       audioDurations,
