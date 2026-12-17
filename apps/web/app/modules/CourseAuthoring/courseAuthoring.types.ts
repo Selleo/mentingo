@@ -495,7 +495,6 @@ export type SourceRefreshCoverageImpact = {
 export type PublicImage = {
   assetId: string;
   title: string;
-  similar?: string;
   provider: "Commons" | "Openverse" | "Page" | "Web";
   landing: string;
   pageId?: number | null;

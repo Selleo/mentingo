@@ -16,7 +16,7 @@ it("drops unsafe source links and keeps private fetch fields out of display data
       ...["http://example.org", "https://user@example.org", "invalid", "javascript:alert(1)"].map(
         (landing) => ({ ...image, landing }),
       ),
-      { ...image, preview: "private", openId: "internal" },
+      { ...image, preview: "private", openId: "internal", similar: "old suggestion" },
     ]),
   ).toEqual([image]);
   expect(parseGallery(Array(25).fill(image))).toHaveLength(12);

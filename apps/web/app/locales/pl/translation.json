@@ -7530,9 +7530,7 @@
   "courseAuthoring": {
     "images": {
       "confirmQuery": "Proponowana fraza",
-      "similar": "Znajdź podobne grafiki",
       "searchImages": "Szukaj grafik",
-      "similarShort": "Podobne",
       "previewLabel": "Tylko podgląd",
       "previewOnly": "Tylko podgląd · Niezweryfikowane prawa",
       "confirmRights": "Potwierdzam prawa do użycia. Załącz",

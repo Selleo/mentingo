@@ -7436,9 +7436,7 @@
   "courseAuthoring": {
     "images": {
       "confirmQuery": "Vorgeschlagene Bildersuche",
-      "similar": "Ähnliche Bilder finden",
       "searchImages": "Bilder suchen",
-      "similarShort": "Ähnliche",
       "previewLabel": "Nur Vorschau",
       "previewOnly": "Nur Vorschau · Rechte ungeklärt",
       "confirmRights": "Rechte geprüft. Anhängen",
