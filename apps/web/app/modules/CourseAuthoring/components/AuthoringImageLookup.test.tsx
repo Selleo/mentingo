@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -334,7 +334,8 @@ it("accepts only explicit references within this gallery", () => {
   expect(imageNumbers("do not use 2", 3)).toEqual([]);
 });
 
-it("requires review and submits one ordered answer for multiple ready files", async () => {
+it.each(["cards", "chat"])("requires review for multiple files selected via %s", async (via) => {
+  const galleryReply: { current: ((instruction: string) => boolean) | null } = { current: null };
   const user = userEvent.setup();
   const submit = vi.fn();
   const upload = vi.fn().mockResolvedValueOnce("second").mockResolvedValueOnce("first");
@@ -364,6 +365,7 @@ it("requires review and submits one ordered answer for multiple ready files", as
         requests: [],
         web: true,
         upload,
+        galleryReply,
         sources: gallery.map(({ assetId }) => ({
           id: assetId,
           status: "ready" as const,
@@ -385,9 +387,20 @@ it("requires review and submits one ordered answer for multiple ready files", as
       />
     </ImageLookupContext.Provider>,
   );
-  await user.click(await screen.findByRole("button", { name: /second/ }));
-  await user.click(screen.getByRole("button", { name: /first/ }));
-  await user.click(screen.getByRole("button", { name: /Attach \(2\)/ }));
+  const second = await screen.findByRole("button", { name: /second/ });
+  expect(screen.queryByRole("textbox")).toBeNull();
+  expect(screen.queryByRole("button", { name: /Attach/ })).toBeNull();
+  if (via === "chat") {
+    await waitFor(() => expect(galleryReply.current).toBeTypeOf("function"));
+    expect(galleryReply.current?.("Find more examples")).toBe(false);
+    act(() => {
+      expect(galleryReply.current?.("use 2 and 1")).toBe(true);
+    });
+  } else {
+    await user.click(second);
+    await user.click(screen.getByRole("button", { name: /first/ }));
+    await user.click(screen.getByRole("button", { name: /Attach \(2\)/ }));
+  }
   expect(upload).not.toHaveBeenCalled();
   await user.click(screen.getByRole("button", { name: /I verified the rights/ }));
   await waitFor(() => expect(submit).toHaveBeenCalledWith("second,first"));
