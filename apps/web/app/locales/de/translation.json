@@ -221,7 +221,9 @@
       "accessDenied": "Sie haben keine Berechtigung, diesen Inhalt zu exportieren.",
       "liveTrainingIncomplete": "Eine mit diesem Kurs verknüpfte Live-Schulung ist unvollständig und kann nicht exportiert werden.",
       "courseNotFound": "Der zu exportierende Kurs wurde nicht gefunden.",
-      "categoryNotFound": "Die Kurskategorie wurde nicht gefunden."
+      "categoryNotFound": "Die Kurskategorie wurde nicht gefunden.",
+      "assetTooLarge": "Die Dateien des Kurses sind zu groß für ein Mentingo-Paket.",
+      "archiveTooLarge": "Das Mentingo-Paket ist zu groß."
     },
     "progress": {
       "waiting": "Warten auf den Start…",
