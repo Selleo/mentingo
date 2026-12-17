@@ -31,6 +31,7 @@ export const ImageLookupContext = createContext<{
   web: boolean;
   requests: AuthoringRequestView[];
   sources: SourceView[];
+  galleryReply?: { current: ((instruction: string) => boolean) | null };
   upload: (file: File) => Promise<string>;
 } | null>(null);
 
@@ -211,14 +212,15 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
     .map((id) => context?.sources.find((item) => item.id === id)?.status);
   const failed = statuses?.some((status) => status === "failed" || status === "partial");
   const ready = statuses?.every((status) => status === "ready");
-  const [choice, setChoice] = useState("");
+  const [numbers, setNumbers] = useState<number[]>([]);
   const [review, setReview] = useState(false);
   const multiple = (gallery?.length ?? 0) > 1;
-  const numbers = imageNumbers(choice, gallery?.length ?? 0);
-  const chosen = numbers.flatMap((number) => gallery?.[number - 1] ?? []);
-  const available =
-    chosen.length > 0 &&
-    chosen.every((image) =>
+  const selectedImages = (positions: number[]) =>
+    positions.flatMap((position) => gallery?.[position - 1] ?? []);
+  const chosen = selectedImages(numbers);
+  const canAttach = (selection: typeof chosen) =>
+    selection.length > 0 &&
+    selection.every((image) =>
       image.provider === "Commons"
         ? allResults.some((file) => file.pageid === image.pageId)
         : Boolean(
@@ -227,6 +229,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
                 (image.provider === "Openverse" && image.importId && image.license)),
           ),
     );
+  const available = canAttach(chosen);
   const uploaded = useRef(new Map<string, string>());
   const locked = Boolean(disabled || busy || (pending && !failed));
 
@@ -288,11 +291,11 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
     }
   }, [disabled, pending, ready, submit]);
 
-  const attachSelected = async () => {
+  const attachSelected = async (selection = chosen) => {
     const signal = controller.current?.signal;
     const sessionId = context?.sessionId;
     if (
-      !available ||
+      !canAttach(selection) ||
       locked ||
       !signal ||
       signal.aborted ||
@@ -307,7 +310,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
     setError(false);
     try {
       const versions: string[] = [];
-      for (const image of chosen) {
+      for (const image of selection) {
         signal.throwIfAborted();
         const cached = uploaded.current.get(image.assetId);
         if (
@@ -342,6 +345,29 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
       }
     }
   };
+
+  const confirmSelection = (selection: typeof chosen) => {
+    if (selection.some((item) => item.provider !== "Commons")) setReview(true);
+    else void attachSelected(selection);
+  };
+
+  // Only a mounted picker can consume a numbered reply. All other messages stay in chat.
+  useEffect(() => {
+    const reply = context?.galleryReply;
+    if (!reply || !multiple || locked || review) return;
+    const handle = (instruction: string) => {
+      const positions = imageNumbers(instruction, gallery?.length ?? 0);
+      const selection = selectedImages(positions);
+      if (!canAttach(selection)) return false;
+      setNumbers(positions);
+      confirmSelection(selection);
+      return true;
+    };
+    reply.current = handle;
+    return () => {
+      if (reply.current === handle) reply.current = null;
+    };
+  });
 
   const attach = async (load: (signal: AbortSignal) => Promise<File>) => {
     const signal = controller.current?.signal;
@@ -540,11 +566,10 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
                   onSelect={() => {
                     if (multiple && (commons || importable || manual)) {
                       const number = index + 1;
-                      setChoice(
-                        (numbers.includes(number)
+                      setNumbers(
+                        numbers.includes(number)
                           ? numbers.filter((value) => value !== number)
-                          : [...numbers, number]
-                        ).join(", "),
+                          : [...numbers, number],
                       );
                       return;
                     }
@@ -633,25 +658,14 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
             ))}
         </div>
       )}
-      {multiple && canAttachPublic && (
-        <div className="flex flex-wrap gap-2">
-          <input
-            aria-label={t("courseAuthoring.images.numbers")}
-            placeholder={t("courseAuthoring.images.numbers")}
-            className="min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm"
-            disabled={locked}
-            value={choice}
-            onChange={(event) => setChoice(event.target.value)}
-          />
+      {multiple && chosen.length > 0 && (!pending || failed) && (
+        <div className="flex justify-end">
           <Button
             type="button"
             disabled={!available || locked}
-            onClick={() => {
-              if (chosen.some((item) => item.provider !== "Commons")) setReview(true);
-              else void attachSelected();
-            }}
+            onClick={() => confirmSelection(chosen)}
           >
-            {t("courseAuthoring.images.attach")} {chosen.length > 0 && "(" + chosen.length + ")"}
+            {t("courseAuthoring.images.attach")} ({chosen.length})
           </Button>
         </div>
       )}

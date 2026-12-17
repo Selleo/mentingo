@@ -7107,7 +7107,6 @@
       "reviewNotice": "Confirm you have permission to use each image below in your course.",
       "permissionNotice": "We couldn’t verify the license. Confirm that you have permission to use this image in your course.",
       "permissionConfirm": "I have permission. Use image",
-      "numbers": "Image numbers, e.g. 1, 3",
       "selectedImage": "Image selected",
       "skippedImage": "Image selection skipped",
       "previewOnly": "These images are for reference. To use one, upload a copy you have permission to use.",

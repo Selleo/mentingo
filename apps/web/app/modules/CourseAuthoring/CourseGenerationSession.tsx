@@ -310,6 +310,7 @@ const CourseGenerationWorkspace = ({
   const refreshedAppliedExportsRef = useRef(new Set<string>());
   const latestSourcePolicyRef = useRef<SourcePolicy | null>(null);
   const sourcePolicySessionRef = useRef<string | null>(null);
+  const galleryReply = useRef<((instruction: string) => boolean) | null>(null);
   const authoringSessionRef = useRef<AuthoringSession | undefined>(undefined);
   const authoringEventListenersRef = useRef(
     new Set<(event: import("./courseAuthoring.types").AuthoringEvent) => void>(),
@@ -2041,6 +2042,7 @@ const CourseGenerationWorkspace = ({
                 value={{
                   sessionId,
                   course: context ?? { language, courseId: id, chapters: [] },
+                  galleryReply,
                   web: (projection.sourcePolicy ?? freshSessionPolicy).webEnabled,
                   requests: projection.requests,
                   sources: projection.sources,
@@ -2085,7 +2087,14 @@ const CourseGenerationWorkspace = ({
                 command({ action: "session.stop" });
                 authoringChat.stop();
               }}
-              onSubmit={authoringChat.sendRequest}
+              onSubmit={async (request) => {
+                if (
+                  !request.attachedSourceVersionIds?.length &&
+                  galleryReply.current?.(request.instruction)
+                )
+                  return;
+                await authoringChat.sendRequest(request);
+              }}
               onSelectSources={selectSources}
               onUploadSource={async (file) =>
                 (await uploadMutation.mutateAsync(file)).sourceVersionId
