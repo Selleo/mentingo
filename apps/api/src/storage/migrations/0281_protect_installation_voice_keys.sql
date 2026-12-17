@@ -1,0 +1,1 @@
+ALTER TABLE "voice_signing_keys" ENABLE ROW LEVEL SECURITY;

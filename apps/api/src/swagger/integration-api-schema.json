@@ -599,6 +599,42 @@
         ]
       }
     },
+    "/api/integration/entitlements/signing-key": {
+      "get": {
+        "operationId": "IntegrationController_voiceSigningKey",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "description": "Integration API key used to authenticate every integration request.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceSigningKeyResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid integration API key."
+          },
+          "403": {
+            "description": "Authenticated integration key owner is not authorized."
+          }
+        },
+        "tags": [
+          "Integration"
+        ]
+      }
+    },
     "/api/integration/tenants/{tenantId}/entitlements/events": {
       "post": {
         "operationId": "IntegrationController_receiveEntitlement",
@@ -3542,6 +3578,37 @@
               "maxUsersOverflowPercentage",
               "createdAt",
               "updatedAt"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "VoiceSigningKeyResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "number"
+              },
+              "algorithm": {
+                "type": "string"
+              },
+              "keyId": {
+                "type": "string"
+              },
+              "publicKey": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "algorithm",
+              "keyId",
+              "publicKey"
             ]
           }
         },

@@ -50,6 +50,7 @@ import { supportedLanguagesSchema } from "src/courses/schemas/course.schema";
 import { FileGuard } from "src/file/guards/file.guard";
 import { getBaseFileTypePipe } from "src/file/utils/baseFileTypePipe";
 import { buildFileTypeRegex } from "src/file/utils/fileTypeRegex";
+import { VoiceSigningService } from "src/integration/voice-signing.service";
 import { assertPlatformAssetUploadGrant } from "src/mcp/mcp-upload-grant.assertions";
 import { McpRequest } from "src/mcp/mcp.types";
 import { REDIS_CLIENT } from "src/redis/redis.tokens";
@@ -123,6 +124,7 @@ import type {
 
 @Controller("settings")
 export class SettingsController {
+  @Inject(VoiceSigningService) private readonly voiceSigner: VoiceSigningService;
   @Inject(REDIS_CLIENT) private readonly voiceRedis: RedisClient;
   constructor(private readonly settingsService: SettingsService) {}
 
@@ -132,7 +134,7 @@ export class SettingsController {
   async getVoiceUsage(
     @CurrentUser() user: CurrentUserType,
   ): Promise<BaseResponse<VoiceUsage | null>> {
-    return new BaseResponse(await readVoiceUsage(user.tenantId, this.voiceRedis));
+    return new BaseResponse(await readVoiceUsage(this.voiceSigner, user.tenantId, this.voiceRedis));
   }
 
   @Post("voice-usage/requests")
@@ -147,7 +149,7 @@ export class SettingsController {
   ): Promise<BaseResponse<boolean>> {
     const { period, poolHours } = input;
     try {
-      const result = await voiceRequest(user.tenantId, "requests", {
+      const result = await voiceRequest(this.voiceSigner, user.tenantId, "requests", {
         period,
         poolHours,
         customerNote: input.customerNote?.trim() || undefined,

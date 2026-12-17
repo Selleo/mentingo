@@ -206,9 +206,7 @@ describe("Tenant user capacity alerts (e2e)", () => {
   it("sends a capacity hint after a committed seat change", async () => {
     const { admin } = await arrangeTenantAfterApproachingAlert();
     const previousOrigin = process.env.VOICE_MC_ORIGIN;
-    const previousSecret = process.env.VOICE_CORE_SECRET;
     process.env.VOICE_MC_ORIGIN = "https://control.test";
-    process.env.VOICE_CORE_SECRET = randomUUID();
     const fetchMock = jest.spyOn(global, "fetch").mockResolvedValue(Response.json({ ok: true }));
     try {
       await changeUserLimitAsSuperAdmin(admin, { ...ALERT_TEST_USER_LIMIT, maxUsers: 20 });
@@ -220,8 +218,6 @@ describe("Tenant user capacity alerts (e2e)", () => {
       fetchMock.mockRestore();
       if (previousOrigin === undefined) delete process.env.VOICE_MC_ORIGIN;
       else process.env.VOICE_MC_ORIGIN = previousOrigin;
-      if (previousSecret === undefined) delete process.env.VOICE_CORE_SECRET;
-      else process.env.VOICE_CORE_SECRET = previousSecret;
     }
   });
 

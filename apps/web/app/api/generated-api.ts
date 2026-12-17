@@ -36271,6 +36271,15 @@ export interface UpdateTenantResponse {
   };
 }
 
+export interface VoiceSigningKeyResponse {
+  data: {
+    version: number;
+    algorithm: string;
+    keyId: string;
+    publicKey: string;
+  };
+}
+
 export interface ReceiveEntitlementBody {
   /** @format uuid */
   eventId: string;
@@ -52122,6 +52131,21 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       this.request<void, void>({
         path: `/api/integration/tenants/${tenantId}`,
         method: "DELETE",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Integration
+     * @name IntegrationControllerVoiceSigningKey
+     * @request GET:/api/integration/entitlements/signing-key
+     */
+    integrationControllerVoiceSigningKey: (params: RequestParams = {}) =>
+      this.request<VoiceSigningKeyResponse, void>({
+        path: `/api/integration/entitlements/signing-key`,
+        method: "GET",
+        format: "json",
         ...params,
       }),
 

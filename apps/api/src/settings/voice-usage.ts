@@ -7,31 +7,37 @@ import {
   type VoiceTimeRequest,
 } from "./schemas/voice-usage.schema";
 
+import type { VoiceSigningService } from "src/integration/voice-signing.service";
 import type { RedisClient } from "src/redis/redis.types";
+class VoiceAuthorizationError extends ServiceUnavailableException {}
+
 export async function voiceRequest(
+  signer: VoiceSigningService,
   tenantId: string,
   action: "capacity" | "summary" | "requests",
   request?: VoiceTimeRequest & { email: string },
 ) {
   const origin = process.env.VOICE_MC_ORIGIN;
-  const secret = process.env.VOICE_CORE_SECRET;
-  if (!origin || !secret) return null;
-  const url = new URL("/voice/v1/core/" + encodeURIComponent(tenantId) + "/" + action, origin);
+  if (!origin) return null;
+  const body = request ? JSON.stringify(request) : undefined;
+  const signed = await signer.admin(tenantId, action, body ?? "");
+  const url = new URL(signed.path, origin);
   if (url.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(url.hostname))
     throw new Error("Untrusted voice endpoint");
   const response = await fetch(url.href, {
     headers: {
-      Authorization: "Bearer " + secret,
+      ...signed.headers,
       ...(request && { "Content-Type": "application/json" }),
     },
-    body: request ? JSON.stringify(request) : undefined,
-    method: action === "summary" ? "GET" : "POST",
+    body,
+    method: signed.method,
     redirect: "error",
     signal: AbortSignal.timeout(3500),
   }).catch(() => {
     throw new ServiceUnavailableException();
   });
   if (response.status === 409 && action === "requests") throw new ConflictException();
+  if (response.status === 401 || response.status === 403) throw new VoiceAuthorizationError();
   if (!response.ok) throw new ServiceUnavailableException();
   return response.json() as Promise<unknown>;
 }
@@ -58,16 +64,25 @@ function decode(raw: string | null): VoiceUsage | undefined {
   }
 }
 
-export async function readVoiceUsage(tenantId: string, redis: RedisClient) {
-  if (!process.env.VOICE_MC_ORIGIN || !process.env.VOICE_CORE_SECRET) return null;
-  const base = prefix(tenantId);
-  const version = await redis.get(base + "version").catch(() => null);
+export async function readVoiceUsage(
+  signer: VoiceSigningService,
+  tenantId: string,
+  redis: RedisClient,
+) {
+  if (!process.env.VOICE_MC_ORIGIN) return null;
+  const base =
+    prefix(tenantId) +
+    new URL(process.env.VOICE_MC_ORIGIN).origin +
+    ":" +
+    (await signer.discovery()).keyId +
+    ":";
+  const version = await redis.get(prefix(tenantId) + "version").catch(() => null);
   const fresh = base + billingMonth.format(new Date()) + ":" + (version ?? "0");
   const last = base + "last";
   const cached = decode(await redis.get(fresh).catch(() => null));
   if (cached) return cached;
   try {
-    const result = await voiceRequest(tenantId, "summary");
+    const result = await voiceRequest(signer, tenantId, "summary");
     if (result === null) {
       await redis.del(last).catch(() => undefined);
       return null;
@@ -81,7 +96,11 @@ export async function readVoiceUsage(tenantId: string, redis: RedisClient) {
       .exec()
       .catch(() => undefined);
     return result;
-  } catch {
+  } catch (error) {
+    if (error instanceof VoiceAuthorizationError) {
+      await redis.del(last).catch(() => undefined);
+      throw error;
+    }
     const previous = decode(await redis.get(last).catch(() => null));
     if (previous) return previous;
     throw new ServiceUnavailableException();

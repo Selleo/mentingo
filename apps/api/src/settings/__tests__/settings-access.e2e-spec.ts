@@ -53,9 +53,7 @@ describe("Settings access (e2e)", () => {
       asOf: Date.now(),
     };
     const previousOrigin = process.env.VOICE_MC_ORIGIN;
-    const previousSecret = process.env.VOICE_CORE_SECRET;
     process.env.VOICE_MC_ORIGIN = "https://control.test";
-    process.env.VOICE_CORE_SECRET = "test".repeat(12);
     const fetchMock = jest.spyOn(global, "fetch").mockResolvedValue(Response.json(summary));
     try {
       const get = () =>
@@ -80,8 +78,6 @@ describe("Settings access (e2e)", () => {
       fetchMock.mockRestore();
       if (previousOrigin === undefined) delete process.env.VOICE_MC_ORIGIN;
       else process.env.VOICE_MC_ORIGIN = previousOrigin;
-      if (previousSecret === undefined) delete process.env.VOICE_CORE_SECRET;
-      else process.env.VOICE_CORE_SECRET = previousSecret;
     }
   });
 

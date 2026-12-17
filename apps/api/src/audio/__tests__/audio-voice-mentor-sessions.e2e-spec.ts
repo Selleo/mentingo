@@ -1,10 +1,11 @@
-import { createHmac, randomUUID } from "node:crypto";
+import { createPublicKey, verify, randomUUID } from "node:crypto";
 
 import { LUMA_SOCKET_EMIT_EVENTS } from "@mentingo/luma-sdk";
 import { SUPPORTED_LANGUAGES, VOICE_ACTION, VOICE_SOCKET_EVENT } from "@repo/shared";
 import { match } from "ts-pattern";
 
 import { THREAD_STATUS } from "src/ai/utils/ai.type";
+import { VoiceSigningService } from "src/integration/voice-signing.service";
 import { DB } from "src/storage/db/db.providers";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
@@ -325,32 +326,43 @@ describe("Voice mentor sessions over voice sockets (e2e)", () => {
   });
 
   it("signs a voice session and forwards voice entitlement decisions until cutoff", async () => {
-    const previous = process.env.VOICE_CORE_SECRET;
-    const secret = randomUUID();
-    process.env.VOICE_CORE_SECRET = secret;
+    const previous = process.env.VOICE_MC_ORIGIN;
+    const secret = "https://control.test";
+    process.env.VOICE_MC_ORIGIN = secret;
     try {
       const { lesson, socket, learner } = await arrangeEnrolledLearnerSocket();
       await arrangeStartedVoiceMentor(socket, fakeLuma, lesson.lessonId, sessionRunId);
       const auth = fakeLuma.connections[0].socket.handshake.auth;
       expect(auth.tenantId).toBe(tenantId);
-      expect(auth.voiceProof).toBe(
-        createHmac(
-          "sha256",
-          createHmac("sha256", secret)
-            .update("voice-session:" + tenantId)
-            .digest("hex"),
-        )
-          .update(JSON.stringify([tenantId, learner.id, socket.sessionId, auth.voiceTimestamp]))
-          .digest("hex"),
-      );
+      const { keyId, publicKey } = await app.get(VoiceSigningService).discovery();
+      const [version, issuer, nonce, signature] = String(auth.voiceProof).split(".");
+      expect([version, issuer]).toEqual(["v1", keyId]);
+      const payload = JSON.stringify([
+        "voice-start:v1",
+        secret,
+        keyId,
+        tenantId,
+        learner.id,
+        socket.sessionId,
+        auth.voiceTimestamp,
+        nonce,
+      ]);
+      expect(
+        verify(
+          null,
+          Buffer.from(payload),
+          createPublicKey({ format: "jwk", key: { kty: "OKP", crv: "Ed25519", x: publicKey } }),
+          Buffer.from(signature, "base64url"),
+        ),
+      ).toBe(true);
       await fakeLuma.sendToSession(socket.sessionId, "audio:entitlement", { state: "blocked" });
       expect(await socket.waitForMessage(VOICE_SOCKET_EVENT.ENTITLEMENT)).toEqual({
         state: "blocked",
       });
       await fakeLuma.waitForDisconnect(socket.sessionId);
     } finally {
-      if (previous === undefined) delete process.env.VOICE_CORE_SECRET;
-      else process.env.VOICE_CORE_SECRET = previous;
+      if (previous === undefined) delete process.env.VOICE_MC_ORIGIN;
+      else process.env.VOICE_MC_ORIGIN = previous;
     }
   });
 

@@ -1,5 +1,6 @@
 import {
   Body,
+  Inject,
   Controller,
   Delete,
   Get,
@@ -90,6 +91,7 @@ import {
   type SetUserGroupsBody,
   type UnenrollGroupsPayload,
 } from "src/integration/schemas/integration.schema";
+import { VoiceSigningService } from "src/integration/voice-signing.service";
 import {
   tenantUsageSnapshotSchema,
   tenantUsageWindowSchema,
@@ -124,6 +126,7 @@ import {
   type IntegrationPluginConfigured,
   type IntegrationPluginStatus,
 } from "./schemas/integration-plugin-connection.schema";
+import { assertCanManageTenants } from "./utils/integration-tenant-access.utils";
 
 import type { GroupKeywordFilterBody } from "src/group/group.schema";
 import type { AllGroupsResponse } from "src/group/group.types";
@@ -418,6 +421,28 @@ export class IntegrationController {
         keyTenant,
       ),
     );
+  }
+
+  @Inject(VoiceSigningService) private readonly voiceSigner: VoiceSigningService;
+  @Get("entitlements/signing-key")
+  @RequirePermission(PERMISSIONS.INTEGRATION_API_USE)
+  @IntegrationTenantOptional()
+  @Validate({
+    response: baseResponse(
+      Type.Object({
+        version: Type.Number(),
+        algorithm: Type.String(),
+        keyId: Type.String(),
+        publicKey: Type.String(),
+      }),
+    ),
+  })
+  async voiceSigningKey(
+    @CurrentUser() actor: CurrentUserType,
+    @IntegrationKeyTenant() keyTenant: IntegrationKeyTenantContext,
+  ) {
+    assertCanManageTenants(actor, keyTenant);
+    return new BaseResponse(await this.voiceSigner.discovery());
   }
 
   @Post("tenants/:tenantId/entitlements/events")

@@ -1,5 +1,3 @@
-import { createHmac } from "node:crypto";
-
 import {
   createLumaSocket,
   LUMA_AUDIO_ACTIONS,
@@ -30,7 +28,7 @@ import {
   type StartAudioPayload,
   TRANSCRIPTION_MODES,
 } from "@mentingo/luma-sdk";
-import { Inject, Injectable, Logger } from "@nestjs/common";
+import { Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import {
   AI_MENTOR_PRACTICE_STATUSES,
   AI_MENTOR_TTS_PRESET,
@@ -52,6 +50,7 @@ import { stripVoiceControlTags, VoiceMarkupDisplayParser } from "src/ai/utils/vo
 import { ExternalAudioSessionStore } from "src/audio/external-audio-session.store";
 import { hasAnyPermission } from "src/common/permissions/permission.utils";
 import { EnvService } from "src/env/services/env.service";
+import { VoiceSigningService } from "src/integration/voice-signing.service";
 import { LocalizationService } from "src/localization/localization.service";
 import { ENTITY_TYPE } from "src/localization/localization.types";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
@@ -99,6 +98,7 @@ type VoiceMentorSocketHandlers = {
 
 @Injectable()
 export class ExternalAudioService {
+  @Inject(VoiceSigningService) private readonly voiceSigner: VoiceSigningService;
   private readonly logger = new Logger(ExternalAudioService.name);
   private static readonly MENTOR_DELTA_FLUSH_MAX_CHARS = 140;
 
@@ -322,7 +322,10 @@ export class ExternalAudioService {
     const apiKey = await this.envService
       .getEnv("LUMA_API_KEY")
       .then((result) => result.value)
-      .catch(() => process.env.LUMA_API_KEY);
+      .catch((error: unknown) => {
+        if (error instanceof NotFoundException) return process.env.LUMA_API_KEY;
+        throw error;
+      });
     const baseURL = process.env.LUMA_BASE_URL;
 
     if (!apiKey || !baseURL) {
@@ -332,6 +335,9 @@ export class ExternalAudioService {
 
     const voiceStartConfig = this.resolveVoiceStartConfig(context.voiceConfig);
 
+    const proof = process.env.VOICE_MC_ORIGIN
+      ? await this.voiceSigner.session(currentUser.tenantId, currentUser.userId, sessionId)
+      : undefined;
     const socket = createLumaSocket({
       tenantId: currentUser.tenantId,
       apiKey,
@@ -344,21 +350,7 @@ export class ExternalAudioService {
       },
     });
 
-    const secret = process.env.VOICE_CORE_SECRET;
-    if (secret) {
-      const voiceTimestamp = Date.now();
-      const voiceProof = createHmac(
-        "sha256",
-        createHmac("sha256", secret)
-          .update("voice-session:" + currentUser.tenantId)
-          .digest("hex"),
-      )
-        .update(
-          JSON.stringify([currentUser.tenantId, currentUser.userId, sessionId, voiceTimestamp]),
-        )
-        .digest("hex");
-      socket.auth = { ...socket.auth, voiceTimestamp, voiceProof };
-    }
+    if (proof) socket.auth = { ...socket.auth, ...proof };
 
     const session: ExternalAudioSession = {
       sessionId,

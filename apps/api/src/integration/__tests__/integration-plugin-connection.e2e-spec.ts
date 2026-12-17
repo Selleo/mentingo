@@ -63,6 +63,26 @@ describe("plugin connection (e2e)", () => {
       .expect(201);
     return { admin, apiKey: response.body.data.key as string };
   };
+  it("only lets the managing integration discover the stable public Voice key", async () => {
+    const read = (key: string) =>
+      request(app.getHttpServer())
+        .get("/api/integration/entitlements/signing-key")
+        .set("x-api-key", key);
+    const ordinary = await createApiKey({ isManaging: false });
+    await read(ordinary.apiKey).expect(404);
+    const managing = await createApiKey({ isManaging: true });
+    const [first, second] = await Promise.all([
+      read(managing.apiKey).expect(200),
+      read(managing.apiKey).expect(200),
+    ]);
+    expect(first.body.data).toEqual({
+      version: 1,
+      algorithm: "Ed25519",
+      keyId: expect.any(String),
+      publicKey: expect.any(String),
+    });
+    expect(second.body.data).toEqual(first.body.data);
+  });
   describe("plugin connection", () => {
     const body = {
       baseUrl: "https://plugins.example.test",

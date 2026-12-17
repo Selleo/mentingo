@@ -14,6 +14,7 @@ import { EmailService } from "src/common/emails/emails.service";
 import { resolveTenantOrigin } from "src/common/helpers/resolveTenantOrigin";
 import { UserNotificationsCreatedEvent } from "src/events/announcement/user-notifications-created.event";
 import { CapacityChangedEvent, VoiceThresholdEvent } from "src/events/tenant/voice.event";
+import { VoiceSigningService } from "src/integration/voice-signing.service";
 import { NotificationCollectorService } from "src/notifications/services/notification-collector.service";
 import { OutboxEventsHandler } from "src/outbox/outbox.decorators";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
@@ -30,9 +31,10 @@ import type { OutboxDeliveryContext } from "src/outbox/outbox.types";
 @Injectable()
 @OutboxEventsHandler(CapacityChangedEvent)
 export class CapacityChangedHandler {
+  @Inject(VoiceSigningService) private readonly voiceSigner: VoiceSigningService;
   constructor(@Inject(REDIS_CLIENT) private readonly redis: RedisClient) {}
   async handleOutboxEvent(event: CapacityChangedEvent) {
-    await voiceRequest(event.tenantId, "capacity");
+    await voiceRequest(this.voiceSigner, event.tenantId, "capacity");
     await invalidateVoiceUsage(event.tenantId, this.redis);
   }
 }
