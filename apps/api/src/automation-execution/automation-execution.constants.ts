@@ -48,6 +48,9 @@ export const AUTOMATION_INTERRUPTED_DELIVERY_TIMEOUT_MS = 5 * 60 * 1000;
 /** Keeps a multi-row insert well under Postgres' bind parameter limit. */
 export const AUTOMATION_EMAIL_DELIVERY_INSERT_BATCH_SIZE = 1000;
 
+/** How many deliveries one outbox event requests and one bulk queue call enqueues. */
+export const AUTOMATION_EMAIL_DELIVERY_REQUEST_BATCH_SIZE = 1000;
+
 export const NOTIFICATION_ACCOUNT_ACTION_KINDS = {
   CREATE_PASSWORD: "create_password",
   RESET_PASSWORD: "reset_password",

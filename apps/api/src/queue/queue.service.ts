@@ -77,6 +77,15 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     return queue.add(jobName, data, options);
   }
 
+  async enqueueBulk<T>(
+    queueName: QueueName,
+    jobs: { name: string; data: T; opts?: JobsOptions }[],
+  ): Promise<Job<T>[]> {
+    if (!jobs.length) return [];
+
+    return this.getQueue(queueName).addBulk(jobs);
+  }
+
   async waitForJobsCompletion(queueName: QueueName, jobs: Job[]) {
     const events = this.getQueueEvents(queueName);
     await events.waitUntilReady();

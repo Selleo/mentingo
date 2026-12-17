@@ -104,7 +104,7 @@ it("queues a personalized welcome only when the group condition matches the assi
   expect(publishMany).toHaveBeenCalledWith(
     [
       expect.objectContaining({
-        emailDeliveryRequestData: { emailDeliveryId: storedDeliveries[0].id },
+        emailDeliveriesRequestData: { emailDeliveryIds: [storedDeliveries[0].id] },
       }),
     ],
     expect.anything(),

@@ -33,9 +33,10 @@ import {
   AUTOMATION_EMAIL_DELIVERY_JOB_NAME,
   AUTOMATION_RETRY_DELAY_MS,
   AUTOMATION_EMAIL_DELIVERY_INSERT_BATCH_SIZE,
+  AUTOMATION_EMAIL_DELIVERY_REQUEST_BATCH_SIZE,
   CLAIMABLE_AUTOMATION_EMAIL_DELIVERY_STATUSES,
 } from "../automation-execution.constants";
-import { AutomationEmailDeliveryRequestedEvent } from "../events/notification-event";
+import { AutomationEmailDeliveriesRequestedEvent } from "../events/notification-event";
 import { AutomationEmailDeliveryRepository } from "../repositories/automation-email-delivery.repository";
 import { AutomationRunCreationRepository } from "../repositories/automation-run-creation.repository";
 import { acquireAutomationLifecycleLock } from "../utils/acquire-automation-lifecycle-lock";
@@ -83,30 +84,36 @@ export class AutomationRunCreationService {
   }
 
   async enqueueAutomationEmailDelivery(emailDeliveryId: UUIDType): Promise<void> {
+    await this.enqueueAutomationEmailDeliveries([emailDeliveryId]);
+  }
+
+  /** Deliveries that are no longer claimable are skipped; a job already queued is not added twice. */
+  async enqueueAutomationEmailDeliveries(emailDeliveryIds: UUIDType[]): Promise<void> {
     const tenantId = dbAls.getStore()?.tenantId;
 
     if (!tenantId) {
       throw new Error("Automation delivery requires tenant context");
     }
 
-    const delivery =
-      await this.automationEmailDeliveryRepository.findAutomationEmailDeliveryById(emailDeliveryId);
+    const claimableDeliveryIds =
+      await this.automationEmailDeliveryRepository.findAutomationEmailDeliveryIdsWithStatuses(
+        emailDeliveryIds,
+        CLAIMABLE_AUTOMATION_EMAIL_DELIVERY_STATUSES,
+      );
 
-    if (!delivery || !CLAIMABLE_AUTOMATION_EMAIL_DELIVERY_STATUSES.includes(delivery.status)) {
-      return;
-    }
-
-    await this.queueService.enqueue<AutomationEmailDeliveryJob>(
+    await this.queueService.enqueueBulk<AutomationEmailDeliveryJob>(
       QUEUE_NAMES.AUTOMATION_EMAIL,
-      AUTOMATION_EMAIL_DELIVERY_JOB_NAME,
-      { tenantId, emailDeliveryId },
-      {
-        jobId: this.buildAutomationEmailJobId(emailDeliveryId),
-        attempts: AUTOMATION_MAX_EMAIL_DELIVERY_ATTEMPTS,
-        backoff: { type: "exponential", delay: AUTOMATION_RETRY_DELAY_MS },
-        removeOnComplete: true,
-        removeOnFail: true,
-      },
+      claimableDeliveryIds.map((emailDeliveryId) => ({
+        name: AUTOMATION_EMAIL_DELIVERY_JOB_NAME,
+        data: { tenantId, emailDeliveryId },
+        opts: {
+          jobId: this.buildAutomationEmailJobId(emailDeliveryId),
+          attempts: AUTOMATION_MAX_EMAIL_DELIVERY_ATTEMPTS,
+          backoff: { type: "exponential", delay: AUTOMATION_RETRY_DELAY_MS },
+          removeOnComplete: true,
+          removeOnFail: true,
+        },
+      })),
     );
   }
 
@@ -403,7 +410,7 @@ export class AutomationRunCreationService {
     );
 
     const deliveries: CreateAutomationEmailDelivery[] = [];
-    const deliveryRequests: AutomationEmailDeliveryRequestedEvent[] = [];
+    const firstEmailDeliveryIds: UUIDType[] = [];
 
     for (const { steps } of recipientSteps.values()) {
       let firstEmailDeliveryId: UUIDType | undefined;
@@ -437,9 +444,7 @@ export class AutomationRunCreationService {
       }
 
       if (firstEmailDeliveryId) {
-        deliveryRequests.push(
-          new AutomationEmailDeliveryRequestedEvent({ emailDeliveryId: firstEmailDeliveryId }),
-        );
+        firstEmailDeliveryIds.push(firstEmailDeliveryId);
       }
     }
 
@@ -450,7 +455,12 @@ export class AutomationRunCreationService {
       );
     }
 
-    await this.outboxPublisher.publishMany(deliveryRequests, transaction);
+    await this.outboxPublisher.publishMany(
+      chunk(firstEmailDeliveryIds, AUTOMATION_EMAIL_DELIVERY_REQUEST_BATCH_SIZE).map(
+        (emailDeliveryIds) => new AutomationEmailDeliveriesRequestedEvent({ emailDeliveryIds }),
+      ),
+      transaction,
+    );
   }
 
   private async getTemplateVersionsByStepId(
