@@ -702,7 +702,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
 export function imageNumbers(text: string, count: number) {
   const numbers = text
     .trim()
-    .replace(/^(?:use|use images|użyj|uzyj|użyj grafik|uzyj grafik)\s+/iu, "")
+    .replace(/^(?:use(?: images?)?|u[żz]yj(?: grafik)?)\s+/iu, "")
     .replace(/[.!]$/, "");
   if (!/^#?\d+(?:(?:\s*,\s*|\s+(?:(?:and|i|und|et|y|ir|a)\s+)?)#?\d+)*$/iu.test(numbers)) return [];
   const values = (numbers.match(/\d+/g) ?? []).map(Number);

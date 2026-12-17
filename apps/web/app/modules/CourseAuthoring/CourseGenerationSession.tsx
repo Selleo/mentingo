@@ -50,8 +50,8 @@ import { AuthoringActivityRail } from "./components/AuthoringActivityRail";
 import { AuthoringAssistantMessages } from "./components/AuthoringAssistantMessages";
 import { AuthoringBriefPanel, freshSessionPolicy } from "./components/AuthoringBriefPanel";
 import { AuthoringConnectionNotice } from "./components/AuthoringConnectionNotice";
-import { AuthoringImagePreviews, readyPictures } from "./components/AuthoringImagePreviews";
 import { ImageLookupContext } from "./components/AuthoringImageLookup";
+import { AuthoringImagePreviews, readyPictures } from "./components/AuthoringImagePreviews";
 import {
   CourseCreationProposal,
   isCourseCreationApplied,
