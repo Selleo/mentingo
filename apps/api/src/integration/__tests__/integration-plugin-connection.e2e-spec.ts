@@ -7,6 +7,7 @@ import { eq } from "drizzle-orm";
 import request from "supertest";
 
 import { EnvService } from "src/env/services/env.service";
+import { VoiceSigningService } from "src/integration/voice-signing.service";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 import { tenants, secrets } from "src/storage/schema";
@@ -63,18 +64,34 @@ describe("plugin connection (e2e)", () => {
       .expect(201);
     return { admin, apiKey: response.body.data.key as string };
   };
-  it("only lets the managing integration discover the stable public Voice key", async () => {
-    const read = (key: string) =>
-      request(app.getHttpServer())
-        .get("/api/integration/entitlements/signing-key")
-        .set("x-api-key", key);
+  const register = (key: string, origin: string) =>
+    request(app.getHttpServer())
+      .put("/api/integration/entitlements/installation")
+      .set("x-api-key", key)
+      .send({ origin });
+
+  it("pins the managing integration origin and rejects subsequent destination changes", async () => {
+    const signer = app.get(VoiceSigningService);
+    const origin = "https://control.test";
     const ordinary = await createApiKey({ isManaging: false });
-    await read(ordinary.apiKey).expect(404);
+    await register(ordinary.apiKey, origin).expect(404);
+    expect(await signer.session("tenant", "user", "session")).toBeUndefined();
+    expect(await signer.admin("tenant", "capacity", "")).toBeUndefined();
     const managing = await createApiKey({ isManaging: true });
+    for (const invalid of [
+      "http://control.test",
+      "https://control.test/path",
+      "https://10.1.1.1",
+      "https://name@control.test",
+    ]) {
+      await register(managing.apiKey, invalid).expect(400);
+    }
     const [first, second] = await Promise.all([
-      read(managing.apiKey).expect(200),
-      read(managing.apiKey).expect(200),
+      register(managing.apiKey, origin).expect(200),
+      register(managing.apiKey, "https://CONTROL.test:443/").expect(200),
     ]);
+    await register(managing.apiKey, "https://different.test").expect(409);
+    expect((await signer.admin("tenant", "summary", ""))?.origin).toBe(origin);
     expect(first.body.data).toEqual({
       version: 1,
       algorithm: "Ed25519",
@@ -82,6 +99,15 @@ describe("plugin connection (e2e)", () => {
       publicKey: expect.any(String),
     });
     expect(second.body.data).toEqual(first.body.data);
+  });
+  it("keeps a single winner when two destinations register concurrently", async () => {
+    const managing = await createApiKey({ isManaging: true });
+    const results = await Promise.all(
+      ["https://first.test", "https://second.test"].map((origin) =>
+        register(managing.apiKey, origin),
+      ),
+    );
+    expect(results.map((result) => result.status).sort()).toEqual([200, 409]);
   });
   describe("plugin connection", () => {
     const body = {

@@ -98,7 +98,6 @@ type VoiceMentorSocketHandlers = {
 
 @Injectable()
 export class ExternalAudioService {
-  @Inject(VoiceSigningService) private readonly voiceSigner: VoiceSigningService;
   private readonly logger = new Logger(ExternalAudioService.name);
   private static readonly MENTOR_DELTA_FLUSH_MAX_CHARS = 140;
 
@@ -111,6 +110,7 @@ export class ExternalAudioService {
     private readonly sessionStore: ExternalAudioSessionStore,
     private readonly tenantDbRunner: TenantDbRunnerService,
     @Inject(REALTIME_PUBLISHER) private readonly realtimePublisher: RealtimePublisher,
+    private readonly voiceSigningService: VoiceSigningService,
   ) {}
 
   async startAudio(
@@ -335,9 +335,11 @@ export class ExternalAudioService {
 
     const voiceStartConfig = this.resolveVoiceStartConfig(context.voiceConfig);
 
-    const proof = process.env.VOICE_MC_ORIGIN
-      ? await this.voiceSigner.session(currentUser.tenantId, currentUser.userId, sessionId)
-      : undefined;
+    const proof = await this.voiceSigningService.session(
+      currentUser.tenantId,
+      currentUser.userId,
+      sessionId,
+    );
     const socket = createLumaSocket({
       tenantId: currentUser.tenantId,
       apiKey,

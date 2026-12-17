@@ -3871,4 +3871,4 @@ export * from "./gamification.schema";
 export * from "./directory-sync.schema";
 export * from "./calendar-subscription.schema";
 export * from "./course-translation-run.schema";
-export { voiceSigningKeys } from "./voice-signing.schema";
+export { voiceControlOrigins, voiceSigningKeys } from "./voice-signing.schema";

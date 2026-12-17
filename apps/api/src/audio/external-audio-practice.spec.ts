@@ -114,6 +114,7 @@ function setup(practice: unknown = readyPractice) {
     store,
     { runWithTenant: async (_tenantId: string, work: () => Promise<void>) => work() } as never,
     publisher as never,
+    { session: jest.fn().mockResolvedValue(undefined) } as never,
   );
   return { service, socket, store, repository, threadService, localization, aiService, publisher };
 }

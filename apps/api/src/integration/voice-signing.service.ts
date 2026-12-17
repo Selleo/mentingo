@@ -9,15 +9,17 @@ import {
   sign,
 } from "node:crypto";
 
-import { Inject, Injectable } from "@nestjs/common";
+import { ConflictException, Inject, Injectable } from "@nestjs/common";
 import { requireDefined } from "@repo/shared";
 import { eq } from "drizzle-orm";
 
 import { DatabasePg } from "src/common";
 import { DB_ADMIN } from "src/storage/db/db.providers";
-import { voiceSigningKeys } from "src/storage/schema";
+import { voiceControlOrigins, voiceSigningKeys } from "src/storage/schema";
 
-const slot = "voice-installation:v1";
+import { toPluginOrigin } from "./utils/integration-plugin-origin.utils";
+import { VOICE_INSTALLATION_SLOT as slot } from "./voice-installation.constants";
+
 const aad = Buffer.from(slot);
 
 @Injectable()
@@ -81,33 +83,60 @@ export class VoiceSigningService {
     return { version: 1, algorithm: "Ed25519", keyId, publicKey };
   }
 
-  private async proof(purpose: string, fields: string[]) {
-    const origin = new URL(requireDefined(process.env.VOICE_MC_ORIGIN, "Missing Voice destination"))
-      .origin;
+  private async origin() {
+    const [pin] = await this.database
+      .select()
+      .from(voiceControlOrigins)
+      .where(eq(voiceControlOrigins.slot, slot));
+    return pin?.origin;
+  }
+
+  async register(destination: string) {
+    const origin = await toPluginOrigin(destination);
+    const identity = await this.discovery();
+    // Concurrent first registrations converge on one installation-wide destination.
+    await this.database.insert(voiceControlOrigins).values({ slot, origin }).onConflictDoNothing();
+    if ((await this.origin()) !== origin) {
+      throw new ConflictException("Mission Control origin change requires operator approval");
+    }
+    return identity;
+  }
+
+  private async proof(origin: string, purpose: string, fields: string[]) {
     const { keyId, privateKey } = await this.identity();
     const timestamp = Date.now();
     const nonce = randomBytes(16).toString("base64url");
     const data = JSON.stringify([purpose, origin, keyId, ...fields, timestamp, nonce]);
     const signature = sign(null, Buffer.from(data), privateKey).toString("base64url");
-    return { timestamp, proof: ["v1", keyId, nonce, signature].join(".") };
+    return { timestamp, keyId, proof: ["v1", keyId, nonce, signature].join(".") };
   }
 
   async session(tenant: string, user: string, session: string) {
-    const { timestamp, proof } = await this.proof("voice-start:v1", [tenant, user, session]);
+    const origin = await this.origin();
+    if (!origin) return;
+    const { timestamp, proof } = await this.proof(origin, "voice-start:v1", [
+      tenant,
+      user,
+      session,
+    ]);
     return { voiceTimestamp: timestamp, voiceProof: proof };
   }
 
   async admin(tenant: string, action: "capacity" | "summary" | "requests", body: string) {
+    const origin = await this.origin();
+    if (!origin) return;
     const method = action === "summary" ? "GET" : "POST";
     const path = "/voice/v1/core/" + encodeURIComponent(tenant) + "/" + action;
     const digest = createHash("sha256").update(body).digest("hex");
-    const { proof, timestamp } = await this.proof("voice-" + action + ":v1", [
+    const { proof, timestamp, keyId } = await this.proof(origin, "voice-" + action + ":v1", [
       tenant,
       method,
       path,
       digest,
     ]);
     return {
+      origin,
+      keyId,
       method,
       path,
       headers: { "X-Voice-Proof": proof, "X-Voice-Timestamp": String(timestamp) },

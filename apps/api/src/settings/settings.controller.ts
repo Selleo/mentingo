@@ -124,9 +124,11 @@ import type {
 
 @Controller("settings")
 export class SettingsController {
-  @Inject(VoiceSigningService) private readonly voiceSigner: VoiceSigningService;
-  @Inject(REDIS_CLIENT) private readonly voiceRedis: RedisClient;
-  constructor(private readonly settingsService: SettingsService) {}
+  constructor(
+    private readonly settingsService: SettingsService,
+    @Inject(REDIS_CLIENT) private readonly voiceRedis: RedisClient,
+    private readonly voiceSigningService: VoiceSigningService,
+  ) {}
 
   @Get("voice-usage")
   @RequirePermission(PERMISSIONS.SETTINGS_MANAGE)
@@ -134,7 +136,9 @@ export class SettingsController {
   async getVoiceUsage(
     @CurrentUser() user: CurrentUserType,
   ): Promise<BaseResponse<VoiceUsage | null>> {
-    return new BaseResponse(await readVoiceUsage(this.voiceSigner, user.tenantId, this.voiceRedis));
+    return new BaseResponse(
+      await readVoiceUsage(this.voiceSigningService, user.tenantId, this.voiceRedis),
+    );
   }
 
   @Post("voice-usage/requests")
@@ -149,7 +153,7 @@ export class SettingsController {
   ): Promise<BaseResponse<boolean>> {
     const { period, poolHours } = input;
     try {
-      const result = await voiceRequest(this.voiceSigner, user.tenantId, "requests", {
+      const result = await voiceRequest(this.voiceSigningService, user.tenantId, "requests", {
         period,
         poolHours,
         customerNote: input.customerNote?.trim() || undefined,

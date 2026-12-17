@@ -599,9 +599,9 @@
         ]
       }
     },
-    "/api/integration/entitlements/signing-key": {
-      "get": {
-        "operationId": "IntegrationController_voiceSigningKey",
+    "/api/integration/entitlements/installation": {
+      "put": {
+        "operationId": "IntegrationController_registerVoiceInstallation",
         "parameters": [
           {
             "name": "X-API-Key",
@@ -613,12 +613,22 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterVoiceInstallationBody"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VoiceSigningKeyResponse"
+                  "$ref": "#/components/schemas/RegisterVoiceInstallationResponse"
                 }
               }
             }
@@ -3585,7 +3595,21 @@
           "data"
         ]
       },
-      "VoiceSigningKeyResponse": {
+      "RegisterVoiceInstallationBody": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "origin": {
+            "minLength": 1,
+            "maxLength": 2048,
+            "type": "string"
+          }
+        },
+        "required": [
+          "origin"
+        ]
+      },
+      "RegisterVoiceInstallationResponse": {
         "type": "object",
         "properties": {
           "data": {

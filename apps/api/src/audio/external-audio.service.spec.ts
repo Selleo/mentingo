@@ -182,6 +182,7 @@ describe("ExternalAudioService recovery", () => {
       sessionStore,
       {} as never,
       realtimePublisher as never,
+      { session: jest.fn().mockResolvedValue(undefined) } as never,
     );
 
     await service.startAudio("session-1", currentUser, startPayload);
@@ -333,6 +334,7 @@ describe("ExternalAudioService voice markup streaming", () => {
           runWithTenant: async (_id: string, callback: () => Promise<void>) => callback(),
         } as never,
         realtimePublisher as never,
+        { session: jest.fn().mockResolvedValue(undefined) } as never,
       );
       await service["handleLearnerTranscription"]("session-1", {
         jobId: "turn-1",
@@ -385,6 +387,7 @@ describe("ExternalAudioService voice markup streaming", () => {
       sessionStore,
       {} as never,
       realtimePublisher as never,
+      { session: jest.fn().mockResolvedValue(undefined) } as never,
     );
     const handlers = service["createVoiceMentorSocketHandlers"](session);
     await service.triggerTTS("session-1", { content: "Welcome" });
@@ -477,6 +480,7 @@ describe("ExternalAudioService voice markup streaming", () => {
           runWithTenant: async (_tenantId: string, callback: () => Promise<void>) => callback(),
         } as never,
         realtimePublisher as never,
+        { session: jest.fn().mockResolvedValue(undefined) } as never,
       );
       await service["handleLearnerTranscription"]("session-1", {
         jobId: "turn-1",

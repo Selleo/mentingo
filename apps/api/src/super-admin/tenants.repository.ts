@@ -20,8 +20,15 @@ import {
 import { DatabasePg } from "src/common";
 import { getSortOptions } from "src/common/helpers/getSortOptions";
 import { CapacityChangedEvent } from "src/events/tenant/voice.event";
+import { VOICE_INSTALLATION_SLOT } from "src/integration/voice-installation.constants";
 import { DB_ADMIN } from "src/storage/db/db.providers";
-import { activityLogs, tenants, users, outboxEvents } from "src/storage/schema";
+import {
+  activityLogs,
+  tenants,
+  users,
+  outboxEvents,
+  voiceControlOrigins,
+} from "src/storage/schema";
 
 import type {
   CountAllTenantsParams,
@@ -236,14 +243,19 @@ export class TenantsRepository {
         .set(updates)
         .where(eq(tenants.id, id))
         .returning();
-      if (tenant && updates.maxUsers !== undefined && process.env.VOICE_MC_ORIGIN) {
+      if (!tenant || updates.maxUsers === undefined) return tenant ?? null;
+      const [installation] = await transaction
+        .select({ slot: voiceControlOrigins.slot })
+        .from(voiceControlOrigins)
+        .where(eq(voiceControlOrigins.slot, VOICE_INSTALLATION_SLOT));
+      if (installation) {
         await transaction.insert(outboxEvents).values({
           tenantId: id,
           eventType: CapacityChangedEvent.name,
           payload: { tenantId: id },
         });
       }
-      return tenant ?? null;
+      return tenant;
     });
   }
 

@@ -326,44 +326,38 @@ describe("Voice mentor sessions over voice sockets (e2e)", () => {
   });
 
   it("signs a voice session and forwards voice entitlement decisions until cutoff", async () => {
-    const previous = process.env.VOICE_MC_ORIGIN;
-    const secret = "https://control.test";
-    process.env.VOICE_MC_ORIGIN = secret;
-    try {
-      const { lesson, socket, learner } = await arrangeEnrolledLearnerSocket();
-      await arrangeStartedVoiceMentor(socket, fakeLuma, lesson.lessonId, sessionRunId);
-      const auth = fakeLuma.connections[0].socket.handshake.auth;
-      expect(auth.tenantId).toBe(tenantId);
-      const { keyId, publicKey } = await app.get(VoiceSigningService).discovery();
-      const [version, issuer, nonce, signature] = String(auth.voiceProof).split(".");
-      expect([version, issuer]).toEqual(["v1", keyId]);
-      const payload = JSON.stringify([
-        "voice-start:v1",
-        secret,
-        keyId,
-        tenantId,
-        learner.id,
-        socket.sessionId,
-        auth.voiceTimestamp,
-        nonce,
-      ]);
-      expect(
-        verify(
-          null,
-          Buffer.from(payload),
-          createPublicKey({ format: "jwk", key: { kty: "OKP", crv: "Ed25519", x: publicKey } }),
-          Buffer.from(signature, "base64url"),
-        ),
-      ).toBe(true);
-      await fakeLuma.sendToSession(socket.sessionId, "audio:entitlement", { state: "blocked" });
-      expect(await socket.waitForMessage(VOICE_SOCKET_EVENT.ENTITLEMENT)).toEqual({
-        state: "blocked",
-      });
-      await fakeLuma.waitForDisconnect(socket.sessionId);
-    } finally {
-      if (previous === undefined) delete process.env.VOICE_MC_ORIGIN;
-      else process.env.VOICE_MC_ORIGIN = previous;
-    }
+    const origin = "http://127.0.0.1:57358";
+    await app.get(VoiceSigningService).register(origin);
+    const { lesson, socket, learner } = await arrangeEnrolledLearnerSocket();
+    await arrangeStartedVoiceMentor(socket, fakeLuma, lesson.lessonId, sessionRunId);
+    const auth = fakeLuma.connections[0].socket.handshake.auth;
+    expect(auth.tenantId).toBe(tenantId);
+    const { keyId, publicKey } = await app.get(VoiceSigningService).discovery();
+    const [version, issuer, nonce, signature] = String(auth.voiceProof).split(".");
+    expect([version, issuer]).toEqual(["v1", keyId]);
+    const payload = JSON.stringify([
+      "voice-start:v1",
+      origin,
+      keyId,
+      tenantId,
+      learner.id,
+      socket.sessionId,
+      auth.voiceTimestamp,
+      nonce,
+    ]);
+    expect(
+      verify(
+        null,
+        Buffer.from(payload),
+        createPublicKey({ format: "jwk", key: { kty: "OKP", crv: "Ed25519", x: publicKey } }),
+        Buffer.from(signature, "base64url"),
+      ),
+    ).toBe(true);
+    await fakeLuma.sendToSession(socket.sessionId, "audio:entitlement", { state: "blocked" });
+    expect(await socket.waitForMessage(VOICE_SOCKET_EVENT.ENTITLEMENT)).toEqual({
+      state: "blocked",
+    });
+    await fakeLuma.waitForDisconnect(socket.sessionId);
   });
 
   it("keeps one Luma session and one conversation when the learner restarts the same lesson", async () => {

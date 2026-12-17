@@ -1,6 +1,5 @@
 import {
   Body,
-  Inject,
   Controller,
   Delete,
   Get,
@@ -127,6 +126,11 @@ import {
   type IntegrationPluginStatus,
 } from "./schemas/integration-plugin-connection.schema";
 import { assertCanManageTenants } from "./utils/integration-tenant-access.utils";
+import {
+  voiceRegistrationSchema,
+  voiceRegistrationResponseSchema,
+  type VoiceRegistrationResponse,
+} from "./voice-registration.schema";
 
 import type { GroupKeywordFilterBody } from "src/group/group.schema";
 import type { AllGroupsResponse } from "src/group/group.types";
@@ -153,6 +157,7 @@ export class IntegrationController {
     private readonly userService: UserService,
     private readonly groupService: GroupService,
     private readonly courseService: CourseService,
+    private readonly voiceSigningService: VoiceSigningService,
     private readonly learningFactsRepository: LearningFactsRepository,
   ) {}
 
@@ -423,26 +428,20 @@ export class IntegrationController {
     );
   }
 
-  @Inject(VoiceSigningService) private readonly voiceSigner: VoiceSigningService;
-  @Get("entitlements/signing-key")
+  @Put("entitlements/installation")
   @RequirePermission(PERMISSIONS.INTEGRATION_API_USE)
   @IntegrationTenantOptional()
   @Validate({
-    response: baseResponse(
-      Type.Object({
-        version: Type.Number(),
-        algorithm: Type.String(),
-        keyId: Type.String(),
-        publicKey: Type.String(),
-      }),
-    ),
+    request: [{ type: "body", schema: voiceRegistrationSchema }],
+    response: baseResponse(voiceRegistrationResponseSchema),
   })
-  async voiceSigningKey(
+  async registerVoiceInstallation(
+    @Body() body: Static<typeof voiceRegistrationSchema>,
     @CurrentUser() actor: CurrentUserType,
     @IntegrationKeyTenant() keyTenant: IntegrationKeyTenantContext,
-  ) {
+  ): Promise<BaseResponse<VoiceRegistrationResponse>> {
     assertCanManageTenants(actor, keyTenant);
-    return new BaseResponse(await this.voiceSigner.discovery());
+    return new BaseResponse(await this.voiceSigningService.register(body.origin));
   }
 
   @Post("tenants/:tenantId/entitlements/events")

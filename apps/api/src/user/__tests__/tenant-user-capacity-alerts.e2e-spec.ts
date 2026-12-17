@@ -8,6 +8,7 @@ import { match } from "ts-pattern";
 
 import { EmailAdapter } from "src/common/emails/adapters/email.adapter";
 import { VoiceThresholdEvent } from "src/events/tenant/voice.event";
+import { VoiceSigningService } from "src/integration/voice-signing.service";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
 import { announcements, userAnnouncements } from "src/storage/schema";
@@ -205,19 +206,16 @@ describe("Tenant user capacity alerts (e2e)", () => {
 
   it("sends a capacity hint after a committed seat change", async () => {
     const { admin } = await arrangeTenantAfterApproachingAlert();
-    const previousOrigin = process.env.VOICE_MC_ORIGIN;
-    process.env.VOICE_MC_ORIGIN = "https://control.test";
+    await app.get(VoiceSigningService).register("http://127.0.0.1:57358");
     const fetchMock = jest.spyOn(global, "fetch").mockResolvedValue(Response.json({ ok: true }));
     try {
       await changeUserLimitAsSuperAdmin(admin, { ...ALERT_TEST_USER_LIMIT, maxUsers: 20 });
       expect(fetchMock).toHaveBeenCalledWith(
-        `https://control.test/voice/v1/core/${context.tenantId}/capacity`,
+        `http://127.0.0.1:57358/voice/v1/core/${context.tenantId}/capacity`,
         expect.objectContaining({ method: "POST" }),
       );
     } finally {
       fetchMock.mockRestore();
-      if (previousOrigin === undefined) delete process.env.VOICE_MC_ORIGIN;
-      else process.env.VOICE_MC_ORIGIN = previousOrigin;
     }
   });
 

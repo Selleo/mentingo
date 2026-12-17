@@ -1,5 +1,6 @@
 import request from "supertest";
 
+import { VoiceSigningService } from "src/integration/voice-signing.service";
 import { REDIS_CLIENT } from "src/redis/redis.tokens";
 
 import {
@@ -52,8 +53,7 @@ describe("Settings access (e2e)", () => {
       percent: 0,
       asOf: Date.now(),
     };
-    const previousOrigin = process.env.VOICE_MC_ORIGIN;
-    process.env.VOICE_MC_ORIGIN = "https://control.test";
+    await context.app.get(VoiceSigningService).register("http://127.0.0.1:57358");
     const fetchMock = jest.spyOn(global, "fetch").mockResolvedValue(Response.json(summary));
     try {
       const get = () =>
@@ -71,13 +71,11 @@ describe("Settings access (e2e)", () => {
       expect((await get()).body.data.used).toBe(9000);
       expect(fetchMock).toHaveBeenCalledTimes(3);
       expect(fetchMock).toHaveBeenCalledWith(
-        `https://control.test/voice/v1/core/${actor.user.tenantId}/summary`,
+        `http://127.0.0.1:57358/voice/v1/core/${actor.user.tenantId}/summary`,
         expect.objectContaining({ redirect: "error" }),
       );
     } finally {
       fetchMock.mockRestore();
-      if (previousOrigin === undefined) delete process.env.VOICE_MC_ORIGIN;
-      else process.env.VOICE_MC_ORIGIN = previousOrigin;
     }
   });
 

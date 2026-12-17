@@ -31,10 +31,12 @@ import type { OutboxDeliveryContext } from "src/outbox/outbox.types";
 @Injectable()
 @OutboxEventsHandler(CapacityChangedEvent)
 export class CapacityChangedHandler {
-  @Inject(VoiceSigningService) private readonly voiceSigner: VoiceSigningService;
-  constructor(@Inject(REDIS_CLIENT) private readonly redis: RedisClient) {}
+  constructor(
+    @Inject(REDIS_CLIENT) private readonly redis: RedisClient,
+    private readonly voiceSigningService: VoiceSigningService,
+  ) {}
   async handleOutboxEvent(event: CapacityChangedEvent) {
-    await voiceRequest(this.voiceSigner, event.tenantId, "capacity");
+    await voiceRequest(this.voiceSigningService, event.tenantId, "capacity");
     await invalidateVoiceUsage(event.tenantId, this.redis);
   }
 }

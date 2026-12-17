@@ -1,6 +1,8 @@
 import { ConflictException, ServiceUnavailableException } from "@nestjs/common";
 import { Value } from "@sinclair/typebox/value";
 
+import { isAllowedPluginOrigin } from "src/integration/utils/integration-plugin-origin.utils";
+
 import {
   voiceUsageSchema,
   type VoiceUsage,
@@ -17,17 +19,23 @@ export async function voiceRequest(
   action: "capacity" | "summary" | "requests",
   request?: VoiceTimeRequest & { email: string },
 ) {
-  const origin = process.env.VOICE_MC_ORIGIN;
-  if (!origin) return null;
   const body = request ? JSON.stringify(request) : undefined;
   const signed = await signer.admin(tenantId, action, body ?? "");
-  const url = new URL(signed.path, origin);
-  if (url.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(url.hostname))
-    throw new Error("Untrusted voice endpoint");
+  if (!signed) return null;
+  return sendVoiceRequest(signed, action, body);
+}
+
+async function sendVoiceRequest(
+  signed: NonNullable<Awaited<ReturnType<VoiceSigningService["admin"]>>>,
+  action: "capacity" | "summary" | "requests",
+  body?: string,
+) {
+  if (!(await isAllowedPluginOrigin(signed.origin))) throw new VoiceAuthorizationError();
+  const url = new URL(signed.path, signed.origin);
   const response = await fetch(url.href, {
     headers: {
       ...signed.headers,
-      ...(request && { "Content-Type": "application/json" }),
+      ...(body && { "Content-Type": "application/json" }),
     },
     body,
     method: signed.method,
@@ -69,20 +77,16 @@ export async function readVoiceUsage(
   tenantId: string,
   redis: RedisClient,
 ) {
-  if (!process.env.VOICE_MC_ORIGIN) return null;
-  const base =
-    prefix(tenantId) +
-    new URL(process.env.VOICE_MC_ORIGIN).origin +
-    ":" +
-    (await signer.discovery()).keyId +
-    ":";
+  const signed = await signer.admin(tenantId, "summary", "");
+  if (!signed) return null;
+  const base = prefix(tenantId) + signed.origin + ":" + signed.keyId + ":";
   const version = await redis.get(prefix(tenantId) + "version").catch(() => null);
   const fresh = base + billingMonth.format(new Date()) + ":" + (version ?? "0");
   const last = base + "last";
   const cached = decode(await redis.get(fresh).catch(() => null));
   if (cached) return cached;
   try {
-    const result = await voiceRequest(signer, tenantId, "summary");
+    const result = await sendVoiceRequest(signed, "summary");
     if (result === null) {
       await redis.del(last).catch(() => undefined);
       return null;
