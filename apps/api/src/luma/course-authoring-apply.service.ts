@@ -1144,9 +1144,17 @@ export class CourseAuthoringApplyService {
         const figure = node.closest("figure");
         if (figure.length !== 1 || figure.find("[data-authoring-asset-id]").length !== 1)
           throw new BadRequestException("courseAuthoring.errors.invalidOperations");
-        figure.children("figcaption").remove();
-        if (original.caption !== null)
+        const proposedCaption = figure.children("figcaption");
+        const following = figure.next();
+        if (original.caption !== null) {
+          proposedCaption.remove();
           figure.append($("<figcaption></figcaption>").text(original.caption));
+        } else if (
+          following.is("p") &&
+          proposedCaption.text().trim() === following.text().trim()
+        ) {
+          proposedCaption.remove();
+        }
       }
       const replacement = isAudio
         ? $("<audio></audio>")
