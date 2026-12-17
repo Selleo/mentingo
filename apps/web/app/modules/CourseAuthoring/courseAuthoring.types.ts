@@ -558,6 +558,7 @@ export type OptimisticAuthoringRequest = AuthoringRequestView & {
 
 /** Sanitized assistant response emitted by an authoring route. */
 export type AssistantMessageView = {
+  imagePreview?: { assetIds: string[]; lessonIds: string[] };
   id: string;
   requestId: string | null;
   taskId: string | null;

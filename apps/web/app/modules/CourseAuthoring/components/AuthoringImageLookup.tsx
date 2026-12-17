@@ -1,4 +1,4 @@
-import { ArrowUpRight, Info, LoaderCircle, Search } from "lucide-react";
+import { ArrowUpRight, Info, LoaderCircle, Search, X } from "lucide-react";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -62,6 +62,8 @@ function ImageChoice({
   onSelect,
   external = false,
   previewOnly = false,
+  number,
+  selected,
 }: {
   src: string;
   title: string;
@@ -70,15 +72,18 @@ function ImageChoice({
   onSelect: () => void;
   external?: boolean;
   previewOnly?: boolean;
+  number?: number;
+  selected?: boolean;
 }) {
   const { t } = useTranslation();
   return (
     <button
       type="button"
       disabled={disabled}
+      aria-pressed={selected}
       className={cn(
         "group relative flex w-full flex-col overflow-hidden rounded-xl border bg-white text-left transition-colors enabled:hover:border-primary-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600 disabled:opacity-60",
-        recommended && "border-primary-600 ring-2 ring-primary-500",
+        (recommended || selected) && "border-primary-600 ring-2 ring-primary-500",
       )}
       onClick={onSelect}
     >
@@ -92,6 +97,16 @@ function ImageChoice({
       />
       <span className="w-full px-3 py-2 text-xs">
         <span className="block h-5 truncate text-xs font-medium">
+          {number && (
+            <span
+              className={cn(
+                "mr-2 rounded px-1",
+                selected ? "bg-primary-700 text-white" : "bg-neutral-100",
+              )}
+            >
+              {selected && "✓ "}#{number}
+            </span>
+          )}
           {recommended && (
             <span className="text-primary-700">{t("courseAuthoring.images.recommended")}</span>
           )}
@@ -191,8 +206,28 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
     (approved ||
       ("query" in lookup && lookup.literalQuery) ||
       Boolean(instruction?.includes(query)));
-  const source = context?.sources.find((item) => item.id === pending);
-  const failed = source && ["failed", "partial"].includes(source.status);
+  const statuses = pending
+    ?.split(",")
+    .map((id) => context?.sources.find((item) => item.id === id)?.status);
+  const failed = statuses?.some((status) => status === "failed" || status === "partial");
+  const ready = statuses?.every((status) => status === "ready");
+  const [choice, setChoice] = useState("");
+  const [review, setReview] = useState(false);
+  const multiple = (gallery?.length ?? 0) > 1;
+  const numbers = imageNumbers(choice, gallery?.length ?? 0);
+  const chosen = numbers.flatMap((number) => gallery?.[number - 1] ?? []);
+  const available =
+    chosen.length > 0 &&
+    chosen.every((image) =>
+      image.provider === "Commons"
+        ? allResults.some((file) => file.pageid === image.pageId)
+        : Boolean(
+            previews.urls[image.assetId] &&
+              (needsPermission(image) ||
+                (image.provider === "Openverse" && image.importId && image.license)),
+          ),
+    );
+  const uploaded = useRef(new Map<string, string>());
   const locked = Boolean(disabled || busy || (pending && !failed));
 
   useEffect(() => {
@@ -247,11 +282,66 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
   ]);
 
   useEffect(() => {
-    if (!disabled && pending && source?.status === "ready" && !sent.current) {
+    if (!disabled && pending && ready && !sent.current) {
       sent.current = true;
       void submit(pending);
     }
-  }, [disabled, pending, source?.status, submit]);
+  }, [disabled, pending, ready, submit]);
+
+  const attachSelected = async () => {
+    const signal = controller.current?.signal;
+    const sessionId = context?.sessionId;
+    if (
+      !available ||
+      locked ||
+      !signal ||
+      signal.aborted ||
+      !courseId ||
+      !sessionId ||
+      !context?.web
+    )
+      return;
+    setReview(false);
+    setAttaching(true);
+    setBusy(true);
+    setError(false);
+    try {
+      const versions: string[] = [];
+      for (const image of chosen) {
+        signal.throwIfAborted();
+        const cached = uploaded.current.get(image.assetId);
+        if (
+          cached &&
+          !context.sources.some(
+            (item) => item.id === cached && ["failed", "partial"].includes(item.status),
+          )
+        ) {
+          versions.push(cached);
+          continue;
+        }
+        const file = allResults.find(
+          (file) => image.provider === "Commons" && file.pageid === image.pageId,
+        );
+        const data = file
+          ? creditedFile(file, await downloadCommons(file, signal))
+          : await confirmedOriginal(image, courseId, sessionId, signal);
+        signal.throwIfAborted();
+        const id = await context.upload(data);
+        uploaded.current.set(image.assetId, id);
+        versions.push(id);
+      }
+      signal.throwIfAborted();
+      sent.current = false;
+      setPending([...new Set(versions)].join(","));
+    } catch {
+      if (!signal.aborted) setError(true);
+    } finally {
+      if (!signal.aborted) {
+        setBusy(false);
+        setAttaching(false);
+      }
+    }
+  };
 
   const attach = async (load: (signal: AbortSignal) => Promise<File>) => {
     const signal = controller.current?.signal;
@@ -293,11 +383,6 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
               {needsPermission(preview)
                 ? t("courseAuthoring.images.permissionNotice")
                 : t("courseAuthoring.images.previewOnly")}
-              {needsPermission(preview) && !preview.importId && (
-                <span className="mt-1 block font-medium">
-                  {t("courseAuthoring.images.thumbnailOnly")}
-                </span>
-              )}
             </DialogDescription>
             <a
               className="inline-flex items-center gap-1 text-sm text-primary-700 underline"
@@ -333,9 +418,20 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
           </DialogContent>
         </Dialog>
       )}
-      {prompt && (canAttachPublic || images.length > 0 || figures.length > 0) && (
-        <p className="text-sm">{prompt}</p>
-      )}
+      <div className="flex items-center justify-between gap-2">
+        {prompt && (canAttachPublic || images.length > 0 || figures.length > 0) && (
+          <p className="text-sm">{prompt}</p>
+        )}
+        <button
+          type="button"
+          className="ml-auto rounded-full p-2 text-neutral-600 hover:bg-neutral-100"
+          aria-label={t("courseAuthoring.conversation.skip")}
+          disabled={disabled || busy}
+          onClick={() => void submit("skip")}
+        >
+          <X aria-hidden className="size-4" />
+        </button>
+      </div>
       {!busy && gallery?.some((image) => previews.urls[image.assetId]) && !canAttachPublic && (
         <p className="text-sm">{t("courseAuthoring.images.previewOnly")}</p>
       )}
@@ -360,9 +456,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
           </Button>
         </div>
       )}
-      {(busy ||
-        previews.loadingAssetIds.length > 0 ||
-        (pending && !failed && source?.status !== "ready")) && (
+      {(busy || previews.loadingAssetIds.length > 0 || (pending && !failed && !ready)) && (
         <div role="status" className="flex items-center gap-2 py-2 text-sm text-neutral-600">
           <LoaderCircle aria-hidden className="size-4 text-primary-600 motion-safe:animate-spin" />
           {attaching || pending
@@ -383,7 +477,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
         !images.length &&
         !results.length &&
         (!web || allowedSearch) && <p role="status">{t("courseAuthoring.images.empty")}</p>}
-      {pending && source?.status === "ready" && (
+      {pending && ready && (
         <Button type="button" disabled={disabled} onClick={() => void submit(pending)}>
           {t("courseAuthoring.images.attach")}
         </Button>
@@ -416,7 +510,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
                 />
               ),
           )}
-          {gallery?.map((image) => {
+          {gallery?.map((image, index) => {
             const commons =
               image.provider === "Commons"
                 ? allResults.find((file) => file.pageid === image.pageId)
@@ -430,13 +524,12 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
             const license = commons?.license ?? image.license;
             const artist = commons?.artist ?? image.creator;
             return (
-              <div
-                key={image.assetId}
-                className={cn("min-w-0 space-y-1", !commons && !importable && "order-last")}
-              >
+              <div key={image.assetId} className="min-w-0 space-y-1">
                 <ImageChoice
                   src={src}
                   title={label}
+                  number={multiple ? index + 1 : undefined}
+                  selected={multiple ? numbers.includes(index + 1) : undefined}
                   external={Boolean(commons)}
                   recommended={
                     Boolean(commons || importable || (manual && image.importId)) &&
@@ -445,6 +538,16 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
                   previewOnly={Boolean(canAttachPublic) && !commons && !importable && !manual}
                   disabled={locked}
                   onSelect={() => {
+                    if (multiple && (commons || importable || manual)) {
+                      const number = index + 1;
+                      setChoice(
+                        (numbers.includes(number)
+                          ? numbers.filter((value) => value !== number)
+                          : [...numbers, number]
+                        ).join(", "),
+                      );
+                      return;
+                    }
                     if (commons)
                       void attach(async (signal) =>
                         creditedFile(commons, await downloadCommons(commons, signal)),
@@ -530,14 +633,88 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
             ))}
         </div>
       )}
-      <Button
-        type="button"
-        variant="ghost"
-        disabled={disabled || busy}
-        onClick={() => void submit("skip")}
-      >
-        {t("courseAuthoring.conversation.skip")}
-      </Button>
+      {multiple && canAttachPublic && (
+        <div className="flex flex-wrap gap-2">
+          <input
+            aria-label={t("courseAuthoring.images.numbers")}
+            placeholder={t("courseAuthoring.images.numbers")}
+            className="min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm"
+            disabled={locked}
+            value={choice}
+            onChange={(event) => setChoice(event.target.value)}
+          />
+          <Button
+            type="button"
+            disabled={!available || locked}
+            onClick={() => {
+              if (chosen.some((item) => item.provider !== "Commons")) setReview(true);
+              else void attachSelected();
+            }}
+          >
+            {t("courseAuthoring.images.attach")} {chosen.length > 0 && "(" + chosen.length + ")"}
+          </Button>
+        </div>
+      )}
+      {review && (
+        <Dialog open onOpenChange={setReview}>
+          <DialogContent className="max-h-[90dvh] overflow-y-auto">
+            <DialogTitle>{t("courseAuthoring.images.confirmRights")}</DialogTitle>
+            <DialogDescription>
+              {chosen.some(needsPermission)
+                ? t("courseAuthoring.images.permissionNotice")
+                : t("courseAuthoring.images.confirmRights")}
+            </DialogDescription>
+            {chosen
+              .filter((item) => item.provider !== "Commons")
+              .map((item) => (
+                <div key={item.assetId} className="flex items-center gap-3">
+                  <img
+                    className="size-24 object-contain"
+                    src={previews.urls[item.assetId]}
+                    alt={item.title}
+                  />
+                  <a
+                    className="break-words text-sm text-primary-700 underline"
+                    href={item.landing}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {item.title} · {new URL(item.landing).hostname} {item.license}
+                  </a>
+                </div>
+              ))}
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setReview(false)}>
+                {t("common.button.cancel")}
+              </Button>
+              <Button
+                type="button"
+                disabled={locked || !available}
+                onClick={() => void attachSelected()}
+              >
+                {t("courseAuthoring.images.confirmRights")}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
+}
+
+/** Only accept explicit gallery numbers. Never infer consent from descriptive text. */
+export function imageNumbers(text: string, count: number) {
+  const numbers = text
+    .trim()
+    .replace(/^(?:use|use images|użyj|uzyj|użyj grafik|uzyj grafik)\s+/iu, "")
+    .replace(/[.!]$/, "");
+  if (!/^#?\d+(?:(?:\s*,\s*|\s+(?:(?:and|i|und|et|y|ir|a)\s+)?)#?\d+)*$/iu.test(numbers)) return [];
+  const values = (numbers.match(/\d+/g) ?? []).map(Number);
+  if (
+    !values.length ||
+    values.length > 12 ||
+    values.some((value) => !Number.isInteger(value) || value < 1 || value > count)
+  )
+    return [];
+  return [...new Set(values)];
 }

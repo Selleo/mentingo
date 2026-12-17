@@ -8,7 +8,12 @@ import { renderWith } from "~/utils/testUtils";
 
 import * as commons from "../commonsImages";
 
-import { AuthoringImageLookup, ImageLookupContext, matchingImage } from "./AuthoringImageLookup";
+import {
+  AuthoringImageLookup,
+  ImageLookupContext,
+  imageNumbers,
+  matchingImage,
+} from "./AuthoringImageLookup";
 
 import type { CourseContext } from "../courseAuthoring.types";
 
@@ -303,7 +308,7 @@ it.each(["Web", "Page"] as const)(
     expect(search).not.toHaveBeenCalled();
     expect(submit).not.toHaveBeenCalled();
     expect(upload).not.toHaveBeenCalled();
-    expect(screen.getByText(/low-resolution preview/)).toBeVisible();
+    expect(screen.queryByText(/low-resolution preview/)).toBeNull();
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(download).not.toHaveBeenCalled();
     expect(upload).not.toHaveBeenCalled();
@@ -320,3 +325,71 @@ it.each(["Web", "Page"] as const)(
     expect(upload).toHaveBeenCalledWith(expect.objectContaining({ name: "Web-preview-photo.png" }));
   },
 );
+
+it("accepts only explicit references within this gallery", () => {
+  expect(imageNumbers("Use images #3 and #1", 3)).toEqual([3, 1]);
+  expect(imageNumbers("użyj 1 i 3", 3)).toEqual([1, 3]);
+  expect(imageNumbers("1, 2, 1", 3)).toEqual([1, 2]);
+  expect(imageNumbers("use 1 and 4", 3)).toEqual([]);
+  expect(imageNumbers("do not use 2", 3)).toEqual([]);
+});
+
+it("requires review and submits one ordered answer for multiple ready files", async () => {
+  const user = userEvent.setup();
+  const submit = vi.fn();
+  const upload = vi.fn().mockResolvedValueOnce("second").mockResolvedValueOnce("first");
+  vi.spyOn(ApiClient.api, "courseAuthoringControllerPreviewAuthoringAsset").mockResolvedValue({
+    data: new Blob(["png"], { type: "image/png" }),
+  } as never);
+  vi.spyOn(assetPreviews, "useAuthoringAssetPreviewUrls").mockReturnValue({
+    urls: { first: "blob:first", second: "blob:second" },
+    failedAssetIds: [],
+    loadingAssetIds: [],
+    isRetrying: false,
+    retryFailedPreviews: vi.fn(),
+  });
+  const gallery = ["first", "second"].map((assetId) => ({
+    assetId,
+    provider: "Web" as const,
+    landing: "https://example.org/",
+    title: assetId,
+    digest: "a".repeat(64),
+    recommended: false,
+  }));
+  renderWith({ withQuery: true }).render(
+    <ImageLookupContext.Provider
+      value={{
+        course: { courseId: "course", language: "en", chapters: [] },
+        sessionId: "session",
+        requests: [],
+        web: true,
+        upload,
+        sources: gallery.map(({ assetId }) => ({
+          id: assetId,
+          status: "ready" as const,
+          name: assetId,
+          selected: true,
+          mediaType: "image/png",
+          readableSections: null,
+          totalSections: null,
+          warning: null,
+          sections: [],
+        })),
+      }}
+    >
+      <AuthoringImageLookup
+        lookup={{ query: "roofs", literalQuery: true, gallery }}
+        requestId="req"
+        disabled={false}
+        submit={submit}
+      />
+    </ImageLookupContext.Provider>,
+  );
+  await user.click(await screen.findByRole("button", { name: /second/ }));
+  await user.click(screen.getByRole("button", { name: /first/ }));
+  await user.click(screen.getByRole("button", { name: /Attach \(2\)/ }));
+  expect(upload).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("button", { name: /I verified the rights/ }));
+  await waitFor(() => expect(submit).toHaveBeenCalledWith("second,first"));
+  expect(submit).toHaveBeenCalledTimes(1);
+});
