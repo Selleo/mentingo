@@ -22,6 +22,7 @@ import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 
+import { Icon } from "~/components/Icon";
 import { Button } from "~/components/ui/button";
 import { Textarea } from "~/components/ui/textarea";
 import { cn } from "~/lib/utils";
@@ -342,7 +343,7 @@ const AuthoringQuestionCard = ({
 
   return (
     <div
-      className="w-full max-w-xl overflow-hidden rounded-2xl border border-primary-200 bg-white text-sm shadow-sm"
+      className="w-full overflow-hidden rounded-2xl border border-primary-200 bg-white text-sm shadow-sm"
       data-testid={`course-authoring-question-${question.id}`}
     >
       <div className="flex min-h-10 items-center gap-2 border-b border-primary-100 bg-primary-50/70 px-4 py-1.5">
@@ -422,22 +423,13 @@ const AuthoringQuestionCard = ({
 const authoringQuestionKey = (question: QuestionView) =>
   `assistant-question-${question.taskId}-${question.revision}`;
 
-const AuthoringPlanSteps = ({
-  planId,
-  steps,
-  defaultOpen,
-}: {
-  planId: string;
-  steps: string[];
-  defaultOpen?: boolean;
-}) => {
+const AuthoringPlanSteps = ({ planId, steps }: { planId: string; steps: string[] }) => {
   const { t } = useTranslation();
   return (
     <AuthoringCollapsibleSection
       title={t("courseAuthoring.activityRail.plan")}
       icon={<ListChecks className="size-3.5 text-primary-700" />}
       summary={t("courseAuthoring.activityRail.planStepCount", { count: steps.length })}
-      defaultOpen={defaultOpen}
       testId={`course-authoring-plan-${planId}`}
     >
       <AuthoringPlanStepList steps={steps} />
@@ -450,20 +442,27 @@ const authoringMarkdownComponents = {
   a: AuthoringMarkdownLink,
 } as Components;
 
-/** Indents follow-up assistant content under the previous avatar instead of repeating it. */
-const AssistantContinuation = ({
+/** Keep rich output and subsequent updates on the same edge, including in narrow drawers. */
+const AssistantTurn = ({
   children,
+  name,
   testId,
   contentTestId,
 }: {
   children: ReactNode;
+  name?: string;
   testId?: string;
   contentTestId?: string;
 }) => (
-  <div className="flex max-w-full gap-3" data-testid={testId}>
-    <div className="w-10 shrink-0" aria-hidden="true" />
+  <div className="min-w-0 space-y-2" data-testid={testId}>
+    {name && (
+      <div className="flex items-center gap-2 text-sm font-semibold text-primary-800">
+        <Icon name="AiMentor" className="size-5" />
+        {name}
+      </div>
+    )}
     <div
-      className="min-w-0 max-w-[90%] break-words text-sm leading-relaxed text-gray-800"
+      className="w-full break-words text-sm leading-relaxed text-mds-text [overflow-wrap:anywhere]"
       data-testid={contentTestId}
     >
       {children}
@@ -546,7 +545,7 @@ const AssistantChatMessage = ({
               className={
                 isActiveProgress || isFailedProgress
                   ? "text-sm text-muted-foreground"
-                  : "text-foreground"
+                  : "max-w-prose text-foreground"
               }
               data-testid={isActiveProgress ? "authoring-progress-part" : undefined}
             >
@@ -600,24 +599,14 @@ const AssistantChatMessage = ({
     </div>
   );
 
-  if (continuation) {
-    return (
-      <AssistantContinuation testId={baseTestId} contentTestId={baseContentTestId}>
-        {contentNode}
-      </AssistantContinuation>
-    );
-  }
-
   return (
-    <ChatMessage
-      id={`${message.id}${testIdSuffix ?? ""}`}
-      role={"assistant" as const}
-      content=""
-      contentNode={contentNode}
-      aiName={aiName}
+    <AssistantTurn
+      name={continuation ? undefined : aiName}
       testId={baseTestId}
       contentTestId={baseContentTestId}
-    />
+    >
+      {contentNode}
+    </AssistantTurn>
   );
 };
 
@@ -643,7 +632,7 @@ const ChatErrorNotice = ({ error, onRetry }: { error: Error; onRetry?: () => voi
     <div
       role="alert"
       title={error.message}
-      className="ml-[52px] flex max-w-xl items-center gap-3 rounded-xl border border-neutral-200 bg-white px-3 py-2.5 shadow-sm"
+      className="flex w-full flex-wrap items-center gap-3 rounded-xl border border-neutral-200 bg-white px-3 py-2.5 shadow-sm"
       data-testid="course-authoring-chat-error"
     >
       <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-error-50 text-error-600">
@@ -750,7 +739,6 @@ export const AuthoringAssistantMessages = ({
     ),
   );
   const visiblePlans = plans.filter((plan) => plan.planSteps.length > 0);
-  const latestPlanId = visiblePlans.at(-1)?.id;
   const timelineDecorations: AuthoringTimelineDecoration<ReactNode>[] = [
     ...visiblePlans.map((plan) => ({
       id: `plan-${plan.id}`,
@@ -759,13 +747,7 @@ export const AuthoringAssistantMessages = ({
       taskId: plan.taskId,
       partId: plan.partId,
       sequence: plan.firstSequence,
-      value: (
-        <AuthoringPlanSteps
-          planId={plan.id}
-          steps={plan.planSteps.slice(0, 6)}
-          defaultOpen={plan.id === latestPlanId}
-        />
-      ),
+      value: <AuthoringPlanSteps planId={plan.id} steps={plan.planSteps} />,
     })),
     ...Object.entries(questionsByRequest).flatMap(([requestId, questions]) =>
       questions
@@ -832,15 +814,10 @@ export const AuthoringAssistantMessages = ({
   const renderAssistantBlock = (key: string, content: ReactNode) => {
     const continuation = lastRenderedRole === "assistant";
     lastRenderedRole = "assistant";
-    if (continuation) return <AssistantContinuation key={key}>{content}</AssistantContinuation>;
     return (
-      <ChatMessage
-        key={key}
-        id={key}
-        role={"assistant" as const}
-        aiName={aiName}
-        contentNode={content}
-      />
+      <AssistantTurn key={key} name={continuation ? undefined : aiName}>
+        {content}
+      </AssistantTurn>
     );
   };
   const hasVisiblePart = (part: ChatPart, requestId: string) => {
@@ -894,7 +871,7 @@ export const AuthoringAssistantMessages = ({
             contentNodeOwnsSurface
             contentNode={
               <div className="flex flex-col items-end gap-2">
-                <div className="w-fit max-w-full rounded-xl bg-primary-100 px-4 py-2 text-sm leading-relaxed text-foreground">
+                <div className="w-fit max-w-full rounded-2xl rounded-br-sm bg-primary-50 px-4 py-3 text-sm leading-relaxed text-foreground">
                   <PersonMessageText text={getUiMessageText(item.message)} />
                 </div>
                 {requestAttachmentChips(item.message)}
@@ -953,11 +930,11 @@ export const AuthoringAssistantMessages = ({
   };
 
   return (
-    <div className="space-y-4 pt-4" data-testid="course-authoring-assistant-messages">
+    <div className="space-y-8 py-4" data-testid="course-authoring-assistant-messages">
       {sections.map((section, index) => (
         <section
           key={`${section.requestId}-${index}`}
-          className="space-y-3"
+          className="space-y-4"
           data-request-id={section.requestId}
         >
           {renderSection(section.items)}
@@ -965,58 +942,50 @@ export const AuthoringAssistantMessages = ({
       ))}
       {activePendingQuestion && (
         <div data-image-gallery={activePendingQuestion.imageLookup ? "true" : undefined}>
-          <ChatMessage
-            messageMaxWidthClass={
-              activePendingQuestion.imageLookup ? "flex-1 [&>div]:w-full" : undefined
-            }
-            id={`pending-question-${activePendingQuestion.taskId}-${activePendingQuestion.revision}`}
-            role={"assistant" as const}
-            aiName={aiName}
-            contentNode={
-              <AuthoringQuestionCard
-                key={`${activePendingQuestion.taskId}-${activePendingQuestion.revision}`}
-                question={activePendingQuestion}
-                onAnswer={onAnswerQuestion}
-                shortcuts
-                header={
-                  pendingQuestions.length > 1 && (
-                    <div className="flex items-center gap-1">
-                      <span className="text-xs font-medium tabular-nums text-primary-800">
-                        {t("courseAuthoring.conversation.questionProgress", {
-                          current: activePendingIndex + 1,
-                          total: pendingQuestions.length,
-                        })}
-                      </span>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="size-7 rounded-md text-primary-800 hover:bg-primary-100"
-                        disabled={activePendingIndex === 0}
-                        aria-label={t("courseAuthoring.conversation.questionPrevious")}
-                        title={t("courseAuthoring.conversation.questionPrevious")}
-                        onClick={() => setPendingQuestionIndex(activePendingIndex - 1)}
-                      >
-                        <ChevronLeft className="size-4" aria-hidden="true" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="size-7 rounded-md text-primary-800 hover:bg-primary-100"
-                        disabled={activePendingIndex === pendingQuestions.length - 1}
-                        aria-label={t("courseAuthoring.conversation.questionNext")}
-                        title={t("courseAuthoring.conversation.questionNext")}
-                        onClick={() => setPendingQuestionIndex(activePendingIndex + 1)}
-                      >
-                        <ChevronRight className="size-4" aria-hidden="true" />
-                      </Button>
-                    </div>
-                  )
-                }
-              />
-            }
-          />
+          <AssistantTurn name={aiName}>
+            <AuthoringQuestionCard
+              key={`${activePendingQuestion.taskId}-${activePendingQuestion.revision}`}
+              question={activePendingQuestion}
+              onAnswer={onAnswerQuestion}
+              shortcuts
+              header={
+                pendingQuestions.length > 1 && (
+                  <div className="flex items-center gap-1">
+                    <span className="text-xs font-medium tabular-nums text-primary-800">
+                      {t("courseAuthoring.conversation.questionProgress", {
+                        current: activePendingIndex + 1,
+                        total: pendingQuestions.length,
+                      })}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-7 rounded-md text-primary-800 hover:bg-primary-100"
+                      disabled={activePendingIndex === 0}
+                      aria-label={t("courseAuthoring.conversation.questionPrevious")}
+                      title={t("courseAuthoring.conversation.questionPrevious")}
+                      onClick={() => setPendingQuestionIndex(activePendingIndex - 1)}
+                    >
+                      <ChevronLeft className="size-4" aria-hidden="true" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-7 rounded-md text-primary-800 hover:bg-primary-100"
+                      disabled={activePendingIndex === pendingQuestions.length - 1}
+                      aria-label={t("courseAuthoring.conversation.questionNext")}
+                      title={t("courseAuthoring.conversation.questionNext")}
+                      onClick={() => setPendingQuestionIndex(activePendingIndex + 1)}
+                    >
+                      <ChevronRight className="size-4" aria-hidden="true" />
+                    </Button>
+                  </div>
+                )
+              }
+            />
+          </AssistantTurn>
         </div>
       )}
       {chatError && <ChatErrorNotice error={chatError} onRetry={onRetryChat} />}

@@ -7199,6 +7199,12 @@
       "lessonCount_other": "Pamokos: {{count}}"
     },
     "reviewMode": {
+      "showLess": "Rodyti mažiau",
+      "linkedHint": "Susiję pakeitimai pasirenkami kartu.",
+      "removalCount": "Taikant pakeitimus bus ištrinta elementų: {{count}}",
+      "excludedCount": "Taikant pakeitimus bus atmesta pasiūlymų: {{count}}",
+      "excluded": "Neįtraukta",
+      "partialSelection": "Iš dalies įtraukta",
       "requestChanges": "Prašyti pakeitimų",
       "closeRevisionForm": "Uždaryti prašymą",
       "revisionHeading": "Ką DI turėtų pakeisti?",
@@ -7346,6 +7352,9 @@
       "toolFindingCount": "Įžvalgos: {{count}}",
       "opening": "Atidaromas kursas…",
       "back": "Grįžti į kursą",
+      "jumpToLatest": "Grįžti prie naujausio pranešimo",
+      "createHint": "Aprašykite temą, kam skirtas kursas ir ką dalyviai turėtų praktikuoti. Čia galite nuvilkti failus.",
+      "editHint": "Nurodykite pamoką ir aprašykite pakeitimą arba pasirinkite apimtį įrankių meniu.",
       "emptyCreate": "Ką norite sukurti?",
       "emptyEdit": "Ką norite pakeisti?",
       "intro": "Aprašykite poreikį. Prieš pritaikydami pakeitimus juos peržiūrėkite.",

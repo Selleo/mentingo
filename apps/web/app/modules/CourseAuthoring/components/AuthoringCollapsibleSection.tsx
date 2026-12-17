@@ -35,17 +35,21 @@ export const AuthoringCollapsibleSection = ({
   const open = userOpen ?? defaultOpen;
 
   return (
-    <section aria-label={title} className={cn("max-w-xl", className)} data-testid={testId}>
+    <section aria-label={title} className={cn("w-full", className)} data-testid={testId}>
       <button
         type="button"
         aria-expanded={open}
-        aria-controls={contentId}
+        aria-controls={open ? contentId : undefined}
         onClick={() => setUserOpen(!open)}
-        className="flex min-h-8 w-full items-center gap-1.5 rounded-md px-1 text-left text-xs text-neutral-600 hover:bg-neutral-100"
+        className={cn(
+          "flex min-h-10 w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-lg px-3 py-2 text-left text-xs text-mds-text-muted hover:bg-neutral-100",
+          detail && "bg-mds-bg-subtle",
+          tone === "danger" && "bg-error-50",
+        )}
       >
         <ChevronRight
           className={cn(
-            "size-3.5 shrink-0 text-neutral-500 transition-transform motion-reduce:transition-none",
+            "order-last size-4 shrink-0 transition-transform motion-reduce:transition-none",
             open && "rotate-90",
           )}
           aria-hidden="true"
@@ -55,12 +59,16 @@ export const AuthoringCollapsibleSection = ({
             {icon}
           </span>
         )}
-        <span className="shrink-0 font-semibold text-neutral-800">{title}</span>
-        {detail && <span className="min-w-0 flex-1 truncate text-neutral-600">{detail}</span>}
+        <span className={cn("font-semibold text-mds-text", detail && "sr-only")}>{title}</span>
+        {detail && (
+          <span className="min-w-0 flex-1 break-words text-sm font-medium text-mds-text">
+            {detail}
+          </span>
+        )}
         {summary && (
           <span
             className={cn(
-              "ml-auto shrink-0 truncate pl-3 tabular-nums",
+              "ml-auto max-w-full tabular-nums",
               tone === "success" && "font-medium text-success-700",
               tone === "danger" && "font-medium text-error-700",
             )}
@@ -69,9 +77,9 @@ export const AuthoringCollapsibleSection = ({
           </span>
         )}
       </button>
-      {progress && <div className="pb-1 pl-[26px] pr-1">{progress}</div>}
+      {progress && <div className="pt-1">{progress}</div>}
       {open && (
-        <div id={contentId} className="ml-[11px] border-l border-neutral-200 pl-3 pt-1">
+        <div id={contentId} className="ml-3 border-l border-mds-border pl-4 pt-2">
           {children}
         </div>
       )}

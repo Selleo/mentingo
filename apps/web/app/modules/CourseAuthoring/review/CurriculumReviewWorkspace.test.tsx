@@ -294,6 +294,64 @@ describe("CurriculumReviewWorkspace", () => {
     expect(within(detail).getByText("the course")).toHaveClass("line-through");
   });
 
+  it("shows which deletion is excluded before committing a partial review", async () => {
+    const user = userEvent.setup();
+    const { applyReview } = renderWorkspace();
+    const deletion = screen.getByTestId("curriculum-lesson-card-l2");
+
+    expect(screen.getByText("Items to delete on apply: 1")).toBeVisible();
+    await user.click(deletion);
+    expect(deletion).toHaveAttribute("aria-current", "true");
+    await user.click(screen.getByRole("button", { name: "Exclude change" }));
+
+    expect(within(deletion).getByText("Excluded")).toBeVisible();
+    expect(screen.getByText("Proposals to discard on apply: 1")).toBeVisible();
+    expect(screen.queryByText("Items to delete on apply: 1")).not.toBeInTheDocument();
+    expect(applyReview).not.toHaveBeenCalled();
+
+    await user.click(screen.getByTestId("course-authoring-review-apply"));
+    expect(applyReview).toHaveBeenCalledWith({
+      acceptedProposalIds: ["p-edit"],
+      rejectedProposalIds: ["p-delete"],
+      acknowledgeAssessmentChanges: false,
+    });
+  });
+
+  it("blocks an empty apply and restores linked selections together", async () => {
+    const user = userEvent.setup();
+    const { applyReview } = renderWorkspace(vi.fn().mockResolvedValue(undefined), {
+      ...preview,
+      proposals: [
+        previewProposals[0],
+        { ...previewProposals[1], dependsOnProposalIds: ["p-edit"] },
+      ],
+    });
+    const apply = screen.getByTestId("course-authoring-review-apply");
+
+    await user.keyboard("r");
+    expect(screen.getAllByText("Excluded")).toHaveLength(2);
+    expect(apply).toBeDisabled();
+    await user.click(apply);
+    expect(applyReview).not.toHaveBeenCalled();
+
+    await user.click(screen.getByTestId("curriculum-lesson-card-l2"));
+    await user.click(screen.getByRole("button", { name: "Include change" }));
+    expect(screen.queryByText("Excluded")).not.toBeInTheDocument();
+    expect(apply).toBeEnabled();
+  });
+
+  it("discards the entire request even after excluding a single item", async () => {
+    const user = userEvent.setup();
+    const { applyReview } = renderWorkspace();
+    await user.click(screen.getByRole("button", { name: "Exclude change" }));
+    await user.click(screen.getByRole("button", { name: "Discard" }));
+    expect(applyReview).toHaveBeenCalledWith({
+      acceptedProposalIds: [],
+      rejectedProposalIds: expect.arrayContaining(["p-edit", "p-delete"]),
+      acknowledgeAssessmentChanges: false,
+    });
+  });
+
   it("applies every proposed change in one batch", async () => {
     const { applyReview, onApplied } = renderWorkspace();
 

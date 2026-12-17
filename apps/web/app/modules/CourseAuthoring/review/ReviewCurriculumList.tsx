@@ -2,7 +2,6 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Icon } from "~/components/Icon";
-import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { cn } from "~/lib/utils";
 import ChaptersList from "~/modules/Admin/EditCourse/CourseLessons/components/ChaptersList";
@@ -16,7 +15,6 @@ import { nodeDecision } from "./reviewDecisions";
 import type {
   CurriculumReviewMarker,
   CurriculumReviewModel,
-  ReviewChapterNode,
   ReviewLessonNode,
 } from "./curriculumReview.types";
 import type { StagedDecisions } from "./reviewDecisions";
@@ -28,17 +26,12 @@ type Props = {
   model: CurriculumReviewModel;
   decisions: StagedDecisions;
   selectedKey: string | null;
-  changesOnly: boolean;
   language: SupportedLanguages;
   baseLanguage: SupportedLanguages;
   onSelect: (key: string) => void;
 };
 
 const noop = () => undefined;
-
-const hasChanges = (chapter: ReviewChapterNode) =>
-  chapter.kind !== REVIEW_CHANGE_KIND.UNCHANGED ||
-  chapter.lessons.some((lesson) => lesson.kind !== REVIEW_CHANGE_KIND.UNCHANGED);
 
 const toLesson = (node: ReviewLessonNode, index: number): Lesson => ({
   ...(proposedLesson(node) ??
@@ -58,7 +51,6 @@ export const ReviewCurriculumList = ({
   model,
   decisions,
   selectedKey,
-  changesOnly,
   language,
   baseLanguage,
   onSelect,
@@ -78,19 +70,14 @@ export const ReviewCurriculumList = ({
   const { chapters, chapterMarkers, lessonMarkers } = useMemo(() => {
     const chapterMarkers = new Map<string, CurriculumReviewMarker>();
     const lessonMarkers = new Map<string, CurriculumReviewMarker>();
-    const visible = changesOnly ? model.chapters.filter(hasChanges) : model.chapters;
-    const chapters: Sortable<Chapter>[] = visible.map((node, chapterIndex) => {
+    const chapters: Sortable<Chapter>[] = model.chapters.map((node, chapterIndex) => {
       chapterMarkers.set(node.id, {
         kind: node.kind,
         decision: nodeDecision(node.proposalIds, decisions),
         previousTitle: node.previousTitle,
         note: null,
       });
-      const lessons = (
-        changesOnly
-          ? node.lessons.filter((lesson) => lesson.kind !== REVIEW_CHANGE_KIND.UNCHANGED)
-          : node.lessons
-      ).map((lesson, lessonIndex) => {
+      const lessons = node.lessons.map((lesson, lessonIndex) => {
         const movedChapterId = lesson.movedFrom?.chapterId;
         lessonMarkers.set(lesson.id, {
           kind: lesson.kind,
@@ -116,7 +103,7 @@ export const ReviewCurriculumList = ({
       } as Sortable<Chapter>;
     });
     return { chapters, chapterMarkers, lessonMarkers };
-  }, [changesOnly, decisions, liveChapterNumber, model.chapters, t]);
+  }, [decisions, liveChapterNumber, model.chapters, t]);
 
   const [selectedType, selectedId] = selectedKey?.split(/:(.+)/) ?? [];
   const selectedChapter =
@@ -198,16 +185,6 @@ export const ReviewCurriculumList = ({
         review={review}
         unregisteredUserCoursesAccessibility={false}
       />
-      <div className="mt-4 flex w-full gap-3">
-        <Button disabled className="w-1/2 px-4 py-2">
-          <Icon name="Plus" className="mr-2" />
-          {t("adminCourseView.curriculum.chapter.button.addChapter")}
-        </Button>
-        <Button disabled variant="outline" className="w-1/2 gap-2 px-4 py-2">
-          <Icon name="WandSparkles" className="size-4" />
-          {t("courseAuthoring.openWorkspace")}
-        </Button>
-      </div>
     </div>
   );
 };

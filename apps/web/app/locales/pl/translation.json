@@ -7263,6 +7263,12 @@
       "lessonCount_other": "Lekcje: {{count}}"
     },
     "reviewMode": {
+      "showLess": "Pokaż mniej",
+      "linkedHint": "Powiązane zmiany wybierasz razem.",
+      "removalCount": "Elementy do usunięcia po zastosowaniu zmian: {{count}}",
+      "excludedCount": "Propozycje do odrzucenia po zastosowaniu zmian: {{count}}",
+      "excluded": "Wykluczono",
+      "partialSelection": "Uwzględniono częściowo",
       "requestChanges": "Poproś o zmiany",
       "closeRevisionForm": "Zamknij prośbę",
       "revisionHeading": "Co AI ma zmienić?",
@@ -7410,6 +7416,9 @@
       "toolFindingCount": "Ustalenia: {{count}}",
       "opening": "Otwieranie kursu…",
       "back": "Wróć do kursu",
+      "jumpToLatest": "Wróć do najnowszej wiadomości",
+      "createHint": "Opisz temat, odbiorców i to, co mają przećwiczyć. Możesz tu też przeciągnąć pliki.",
+      "editHint": "Podaj nazwę lekcji i opisz zmianę lub wybierz zakres w menu narzędzi.",
       "emptyCreate": "Co chcesz utworzyć?",
       "emptyEdit": "Co chcesz zmienić?",
       "intro": "Opisz, czego potrzebujesz. Przejrzyj zmiany przed zastosowaniem.",

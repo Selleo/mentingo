@@ -7205,6 +7205,12 @@
       "lessonCount_other": "{{count}} lessons"
     },
     "reviewMode": {
+      "showLess": "Show less",
+      "linkedHint": "Linked changes are selected together.",
+      "removalCount": "Items to delete on apply: {{count}}",
+      "excludedCount": "Proposals to discard on apply: {{count}}",
+      "excluded": "Excluded",
+      "partialSelection": "Partly included",
       "requestChanges": "Request changes",
       "closeRevisionForm": "Close request",
       "revisionHeading": "What should the AI change?",
@@ -7351,6 +7357,9 @@
       "toolFindingCount": "{{count}} findings",
       "opening": "Opening course…",
       "back": "Back to course",
+      "jumpToLatest": "Back to latest",
+      "createHint": "Describe the topic, who the course is for and what they should practise. You can drop files here.",
+      "editHint": "Name a lesson and describe the change, or choose the scope in the tools menu.",
       "emptyCreate": "What would you like to create?",
       "emptyEdit": "What would you like to change?",
       "intro": "Describe what you need. Review changes before applying them.",

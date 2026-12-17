@@ -72,6 +72,24 @@ describe("AuthoringComposer", () => {
     expect(onInstructionChange).not.toHaveBeenCalled();
   });
 
+  it("keeps the course prompt before the toolbar in keyboard order", async () => {
+    const user = userEvent.setup();
+    renderWith().render(
+      <AuthoringComposer
+        instruction=""
+        onInstructionChange={vi.fn()}
+        onSubmit={vi.fn()}
+        tools={<button type="button">Course tools</button>}
+      />,
+    );
+
+    const input = screen.getByLabelText("Describe your request");
+    expect(input).toHaveAttribute("placeholder", "Tell AI what to create or change…");
+    await user.click(input);
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Course tools" })).toHaveFocus();
+  });
+
   it("submits only non-empty instructions", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();

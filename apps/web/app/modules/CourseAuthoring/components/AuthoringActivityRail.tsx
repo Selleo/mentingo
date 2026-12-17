@@ -1240,18 +1240,14 @@ export const AuthoringActivityRail = ({
           icon={liveWorkIcon}
           detail={
             hasRunningWork && currentActivity ? (
-              <span className="loading-text-shimmer">{currentActivity}</span>
+              <span aria-live="polite">{currentActivity}</span>
             ) : undefined
           }
           summary={hasRunningWork ? <AuthoringElapsedTime className="text-xs" /> : workSummary}
           tone={liveWorkTone}
           progress={
             liveWorkTone === "success" ? undefined : (
-              <AuthoringWorkProgressBar
-                tasks={tasks}
-                busy={busy || hasRunningWork}
-                showLabel={false}
-              />
+              <AuthoringWorkProgressBar tasks={tasks} busy={hasRunningWork} showLabel={false} />
             )
           }
           defaultOpen={needsAttention}

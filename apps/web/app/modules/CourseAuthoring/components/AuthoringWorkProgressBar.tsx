@@ -99,7 +99,7 @@ export const AuthoringWorkProgressBar = ({
         className={cn(
           "flex items-center gap-1.5 text-xs text-neutral-600",
           done && "font-medium text-success-700",
-          !showLabel && "sr-only",
+          !showLabel && !hasCount && "sr-only",
         )}
       >
         {done && <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />}
@@ -119,7 +119,6 @@ export const AuthoringWorkProgressBar = ({
             "h-full rounded-full bg-primary-700 transition-[width,background-color] duration-500",
             {
               "w-1/3 animate-pulse motion-reduce:animate-none": !hasCount,
-              "animate-pulse motion-reduce:animate-none": hasCount && !done && (active || busy),
               "bg-success-600": done,
             },
           )}

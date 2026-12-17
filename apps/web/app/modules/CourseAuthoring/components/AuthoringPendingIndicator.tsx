@@ -17,13 +17,13 @@ export const AuthoringPendingIndicator = ({ label }: { label: string }) => {
   }, []);
 
   return (
-    <div className="max-w-xl space-y-0.5" role="status">
-      <div className="flex min-h-7 items-center gap-2 text-[13px] leading-5 text-neutral-700">
+    <div className="w-full space-y-1 rounded-lg bg-mds-bg-subtle px-3 py-2" role="status">
+      <div className="flex min-h-7 items-center gap-2 text-sm leading-5 text-mds-text">
         <LoaderCircle
           className="size-3.5 shrink-0 text-primary-600 motion-safe:animate-spin"
           aria-hidden="true"
         />
-        <span className="loading-text-shimmer min-w-0 truncate">{label}</span>
+        <span className="min-w-0 break-words font-medium">{label}</span>
         <AuthoringElapsedTime className="ml-auto shrink-0 text-xs" />
       </div>
       {slow && (

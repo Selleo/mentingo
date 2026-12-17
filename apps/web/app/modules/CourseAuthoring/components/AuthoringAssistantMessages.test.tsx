@@ -1366,6 +1366,9 @@ describe("AuthoringAssistantMessages", () => {
     );
 
     const planToggle = screen.getByRole("button", { name: /^Plan/ });
+    expect(planToggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText("Confirm the title")).not.toBeInTheDocument();
+    await userEvent.click(planToggle);
     expect(planToggle).toHaveAttribute("aria-expanded", "true");
     expect(planToggle).toHaveTextContent("2 steps");
     expect(screen.getByText("Confirm the title")).toBeVisible();
@@ -1922,6 +1925,7 @@ describe("AuthoringAssistantMessages", () => {
       />,
     );
 
+    await userEvent.click(screen.getByRole("button", { name: /^Plan/ }));
     const transcript = screen.getByTestId("course-authoring-assistant-messages").textContent ?? "";
     expect(transcript.indexOf("I will prepare it.")).toBeLessThan(transcript.indexOf("Plan steps"));
     expect(transcript.indexOf("Plan steps")).toBeLessThan(transcript.indexOf("Changes are ready."));

@@ -4,6 +4,16 @@
 
 Course authors describe the course material or changes they need in AI course generation. They can review proposals before applying them, or opt into Autopilot for automatic outline/change approvals and application after clarifying their needs. The interface is being simplified to one text-led interaction with a single plus menu for sources, curriculum scope, and AI behavior, replacing the earlier three-column workspace. Saved requests and results remain available after navigation or a live-update interruption.
 
+## Review before applying
+
+The author can follow the current stage while work is running, expand the plan for details and return to the latest message after reading earlier responses. The composer keeps source and scope controls together.
+
+For a new outline, review the chapter and lesson structure in context. For changes to an existing course, start with the changed items and open a lesson to inspect the proposed result. Switch to the full curriculum to check where a change belongs.
+
+- Include or exclude pending proposals before applying. Linked edits can move together. Check the deletion and exclusion counts before confirming.
+- Applying saves the included changes and discards excluded proposals. With nothing included, Apply is unavailable. Use Discard to reject the whole set.
+- A proposal is still a draft until the application succeeds. Autopilot can approve and apply eligible work on the author's behalf. Publishing remains a separate action.
+
 ## Who Uses It
 
 - Editors with access to a particular course and AI-generation permission prepare new lessons or targeted revisions for that course.
