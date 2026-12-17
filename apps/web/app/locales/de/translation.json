@@ -221,7 +221,9 @@
       "accessDenied": "Sie haben keine Berechtigung, diesen Inhalt zu exportieren.",
       "liveTrainingIncomplete": "Eine mit diesem Kurs verknüpfte Live-Schulung ist unvollständig und kann nicht exportiert werden.",
       "courseNotFound": "Der zu exportierende Kurs wurde nicht gefunden.",
-      "categoryNotFound": "Die Kurskategorie wurde nicht gefunden."
+      "categoryNotFound": "Die Kurskategorie wurde nicht gefunden.",
+      "assetTooLarge": "Die Dateien des Kurses sind zu groß für ein Mentingo-Paket.",
+      "archiveTooLarge": "Das Mentingo-Paket ist zu groß."
     },
     "progress": {
       "waiting": "Warten auf den Start…",
@@ -1413,9 +1415,6 @@
     "loading": "Ereignisse werden geladen",
     "empty": "Keine Ereignisse zum Anzeigen",
     "today": "Heute",
-    "legend": {
-      "label": "Quellen"
-    },
     "microsoft": {
       "staleWarning": "Microsoft-Termine sind möglicherweise veraltet. Verbinden Sie das Konto neu oder versuchen Sie es in den Kontoeinstellungen erneut.",
       "horizonNotice": "Microsoft-Termine werden von 30 Tagen in der Vergangenheit bis 6 Monate im Voraus importiert; dieser Zeitraum kann unvollständig sein."
@@ -1562,6 +1561,9 @@
       "courseDueDateRequired": "Zum Erstellen des Kurs-Kalenderereignisses ist ein Fälligkeitsdatum erforderlich.",
       "courseTitleRequired": "Zum Erstellen des Kurs-Kalenderereignisses ist ein Kurstitel erforderlich.",
       "courseDueDateCalendarSyncFailed": "Das Kursfälligkeitsdatum konnte nicht mit dem Kalender synchronisiert werden."
+    },
+    "sidebar": {
+      "myCalendars": "Meine Kalender"
     }
   },
   "liveTrainingView": {
@@ -3106,7 +3108,12 @@
       "aiCourseCreation": "KI-Kurserstellung",
       "notAddedLanguages": "Nicht hinzugefügt",
       "baseLanguage": "Standard",
-      "generateMissingTranslationsDescription": "Sind Sie sicher, dass Sie fehlende Übersetzungen generieren möchten? Dieser Vorgang kann einige Momente dauern."
+      "translationJobPreparing": "Übersetzung wird vorbereitet …",
+      "translationJobRunning": "Kurs wird übersetzt …",
+      "translationJobSaving": "Übersetzungen werden gespeichert …",
+      "translationJobProgress": "{{completedFields}} von {{totalFields}} Einträgen",
+      "translationJobFailed": "Die Übersetzung wurde unterbrochen. Starten Sie sie erneut, um fortzufahren.",
+      "generateMissingTranslationsDescription": "Die Übersetzung läuft im Hintergrund. Sie können diese Seite verlassen und den Fortschritt später prüfen."
     },
     "toast": {
       "courseNotFound": "Kurs nicht gefunden",
@@ -4369,7 +4376,10 @@
         "averageLearningTime": "Durchschnittliche Lernzeit",
         "averageLearningTimeTooltip": "Durchschnittliche Zeit, die alle Benutzer in diesem Kurs verbracht haben.",
         "activeStudents": "Aktive Studierende",
-        "activeStudentsTooltip": "Anzahl der Studierenden, die sich mit dem Kurs beschäftigt haben."
+        "activeStudentsTooltip": "Anzahl der Studierenden, die sich mit dem Kurs beschäftigt haben.",
+        "enrolledCountCaption": "Personen im Kurs",
+        "completionRateCaption": "{{completed}} von {{total}} Personen",
+        "perPersonCaption": "Durchschnitt pro Person"
       },
       "empty": {
         "noUsers": "Keine Benutzer",
@@ -4465,13 +4475,25 @@
     }
   },
   "courseChapterView": {
+    "legend": {
+      "completed": "Abgeschlossen",
+      "inProgress": "In Bearbeitung",
+      "notStarted": "Zu erledigen",
+      "blocked": "Gesperrt",
+      "awaitingReview": "Wartet auf Bewertung",
+      "failed": "Nicht bestanden"
+    },
     "other": {
       "lesson": "Lektion",
       "lessons": "Unterricht",
       "quiz": "Quiz",
       "quizzes": "Quiz",
       "free": "Frei",
-      "public": "Öffentlich"
+      "public": "Öffentlich",
+      "editLesson": "Lektion {{title}} bearbeiten",
+      "questionCount_one": "{{count}} Frage",
+      "questionCount_other": "{{count}} Fragen",
+      "statusLegend": "Legende der Lektionsstatus"
     }
   },
   "forgotPasswordView": {
@@ -5051,7 +5073,7 @@
     },
     "courseChat": {
       "title": "Kursdiskussion",
-      "newThreadPlaceholder": "Neue Diskussion starten...",
+      "newThreadPlaceholder": "Stell eine Frage oder teile einen Gedanken…",
       "startThread": "Thread starten",
       "messagesTitle": "Nachrichten",
       "noThreadSelected": "Thread auswählen",
@@ -5077,7 +5099,8 @@
       "mentionedToast": "Jemand hat Sie in der Kursdiskussion erwähnt.",
       "sendError": "Die Nachricht konnte nicht gesendet werden.",
       "deleteError": "Die Nachricht konnte nicht gelöscht werden.",
-      "reactionError": "Die Reaktion konnte nicht gespeichert werden."
+      "reactionError": "Die Reaktion konnte nicht gespeichert werden.",
+      "publish": "Veröffentlichen"
     }
   },
   "studentChapterView": {
@@ -6893,6 +6916,10 @@
       "enabled": "Aktiviert",
       "disabled": "Deaktiviert"
     },
+    "editMode": {
+      "title": "Bearbeitungsmodus",
+      "hint": "Klicke auf ein Element, um es zu ändern"
+    },
     "learningMode": {
       "title": "Du absolvierst diesen Kurs im Lernmodus",
       "description": "Dein Lernfortschritt wird erfasst. Abgeschlossene Lektionen zählen zu deinem Fortschritt und den Kursstatistiken.",
@@ -6905,12 +6932,10 @@
       "manageCategories": "Kategorien verwalten",
       "settingsDescription": "Verwalten Sie die Einstellungen für diesen Kurs.",
       "titlePlaceholder": "Kurstitel eingeben...",
-      "editMedia": "Medien bearbeiten",
+      "editMedia": "Titelbild ändern",
+      "chaptersProgress_one": "{{completed}} von {{total}} Kapitel",
+      "chaptersProgress_other": "{{completed}} von {{total}} Kapiteln",
       "continueLearning": "Weiterlernen",
-      "courseDetails": "Kursdetails",
-      "closeDetails": "Kursdetails schließen",
-      "aboutCourse": "Über diesen Kurs",
-      "description": "Beschreibung",
       "descriptionPlaceholder": "Kursbeschreibung eingeben...",
       "whatYouWillMaster": "Was du lernen wirst",
       "noLearningOutcomes": "Noch keine Lernergebnisse hinzugefügt.",
@@ -6945,8 +6970,10 @@
       "save": "Medien hochladen"
     },
     "stats": {
+      "showCertificate": "Zertifikat anzeigen",
       "yourProgress": "Dein Fortschritt",
       "remaining": "verbleibend",
+      "remainingApprox": "Noch etwa {{time}}.",
       "courseFinished": "Kurs abgeschlossen",
       "chapterProgress_one": "{{completed}} / {{total}} Kapitel",
       "chapterProgress_other": "{{completed}} / {{total}} Kapitel",
@@ -6955,7 +6982,7 @@
         "hours": "{{hours}} Std.",
         "hoursAndMinutes": "{{hours}} Std. {{minutes}} Min."
       },
-      "trackProgress": "um deinen Fortschritt zu verfolgen.",
+      "trackProgressHint": "Dein Fortschritt erscheint, sobald du lernst.",
       "deadline": "Frist",
       "daysLeft_one": "Noch {{count}} Tag",
       "daysLeft_other": "Noch {{count}} Tage",
@@ -6964,7 +6991,12 @@
       "notIssuedYet": "Noch nicht ausgestellt",
       "certificateDate": "Ausgestellt",
       "certificateExpiry": "Läuft ab",
-      "aboutAuthor": "Über den Autor"
+      "aboutAuthor": "Über den Autor",
+      "language": "Sprache",
+      "participants": "Teilnehmer",
+      "updated": "Aktualisiert",
+      "details": "Details",
+      "author": "Autor"
     },
     "certificate": {
       "close": "Zertifikateinstellungen schließen",
@@ -6997,6 +7029,7 @@
     },
     "contents": {
       "title": "Inhaltsverzeichnis",
+      "students": "Studierende",
       "statistics": "Statistiken",
       "edit": "Inhalt bearbeiten",
       "missingTranslationsTitle": "Fehlende Übersetzungen",
@@ -7019,7 +7052,27 @@
         "quiz": "Quiz",
         "aiMentor": "KI-Mentor",
         "lesson": "Lektion"
-      }
+      },
+      "about": "Über den Kurs"
+    },
+    "about": {
+      "descriptionTitle": "Kursbeschreibung",
+      "learningOutcomesTitle": "Lernziele",
+      "empty": "Dieser Kurs hat noch keine Beschreibung und keine Lernziele.",
+      "editDescription": "Kursbeschreibung bearbeiten"
+    },
+    "settingsCard": {
+      "title": "Kurseinstellungen",
+      "language": "Sprache",
+      "category": "Kategorie",
+      "certificate": "Zertifikat",
+      "certificateDescription": "Nach Abschluss aller Lektionen",
+      "configure": "Konfigurieren",
+      "deadline": "Abschlussfrist",
+      "nearestDeadline": "Nächste Frist",
+      "noDeadline": "Keine Frist",
+      "moreSettings": "Weitere Einstellungen",
+      "lessSettings": "Weniger Einstellungen"
     }
   },
   "courseAuthoring": {
@@ -8383,6 +8436,7 @@
       "discussionReply": "Neue Antworten in einer Diskussion",
       "tenantUserCapacity": "Warnung zur Benutzerkapazität",
       "contentMarketplaceCourseUpdate": "Kursaktualisierung im Marketplace",
+      "newPublicCourse": "Neuer öffentlicher Kurs",
       "courseDueDatesAtRisk": "Gefährdete Kursfristen"
     },
     "canvas": {
@@ -10237,7 +10291,8 @@
   "coursesViewToggle": {
     "label": "Kursansicht",
     "catalogue": "Katalog",
-    "table": "Kursverwaltung"
+    "table": "Kursverwaltung",
+    "list": "Kursliste"
   },
   "platformFeatures": {
     "needsSetup": {
@@ -10643,5 +10698,99 @@
   "topBar": {
     "notificationsUnread": "Benachrichtigungen, ungelesen: {{count}}",
     "helpMenu": "Hilfe"
+  },
+  "calendarSubscription": {
+    "sidebar": {
+      "title": "Weitere Kalender",
+      "alwaysVisible": "Immer sichtbar – von Ihrer Administration festgelegt",
+      "changeColor": "Farbe von {{name}} ändern",
+      "addCalendar": "Kalender hinzufügen"
+    },
+    "action": {
+      "add": "Kalender hinzufügen",
+      "save": "Änderungen speichern",
+      "edit": "Kalender bearbeiten",
+      "delete": "Kalender löschen",
+      "sync": "Jetzt synchronisieren",
+      "resetColor": "Standardfarbe verwenden",
+      "manage": "Geteilte Kalender verwalten"
+    },
+    "manage": {
+      "title": "Geteilte Kalender",
+      "description": "Verbinden Sie externe Kalender (z. B. Google Kalender), damit sie in Mentingo für alle, ausgewählte Gruppen oder bestimmte Personen sichtbar sind.",
+      "empty": "Noch keine geteilten Kalender. Fügen Sie den ersten hinzu."
+    },
+    "form": {
+      "createTitle": "Geteilten Kalender hinzufügen",
+      "editTitle": "Geteilten Kalender bearbeiten",
+      "description": "Termine werden von der iCal-Adresse des Kalenders übernommen und alle 30 Minuten aktualisiert. In Mentingo sind sie schreibgeschützt.",
+      "name": "Kalendername",
+      "namePlaceholder": "z. B. Betriebsferien",
+      "feedUrl": "iCal-Adresse",
+      "feedUrlHelp": "Google Kalender: Einstellungen → Ihr Kalender → Privatadresse im iCal-Format.",
+      "feedUrlKeepCurrent": "Leer lassen, um die aktuelle Adresse zu behalten ({{host}})",
+      "defaultColor": "Standardfarbe",
+      "visibility": {
+        "label": "Wer kann ihn sehen",
+        "everyone": "Alle",
+        "groups": "Gruppen",
+        "users": "Bestimmte Personen"
+      },
+      "groups": "Gruppen",
+      "groupsPlaceholder": "Gruppen suchen",
+      "users": "Personen",
+      "usersPlaceholder": "Personen suchen",
+      "noResults": "Keine Ergebnisse",
+      "alwaysVisible": "Immer sichtbar",
+      "alwaysVisibleHelp": "Personen können die Farbe ändern, den Kalender aber nicht ausblenden.",
+      "feedUrlPlaceholder": "https://calendar.google.com/calendar/ical/…/basic.ics",
+      "searching": "Suche läuft…"
+    },
+    "validation": {
+      "nameRequired": "Geben Sie einen Kalendernamen ein",
+      "feedUrlRequired": "Geben Sie die iCal-Adresse des Kalenders ein",
+      "targetsRequired": "Wählen Sie mindestens eine Option aus"
+    },
+    "status": {
+      "synced": "Synchronisiert",
+      "syncedAgo": "Synchronisiert {{time}}",
+      "syncing": "Wird synchronisiert…",
+      "error": {
+        "feed_unreachable": "Kalenderadresse ist nicht erreichbar",
+        "feed_invalid": "Die Adresse liefert keinen gültigen Kalender",
+        "feed_too_large": "Der Kalender ist zu groß für die Synchronisierung",
+        "sync_failed": "Synchronisierung fehlgeschlagen – sie wird automatisch wiederholt",
+        "feed_access_denied": "Zugriff verweigert – verwenden Sie die private iCal-Adresse des Kalenders oder machen Sie ihn öffentlich"
+      }
+    },
+    "delete": {
+      "title": "Geteilten Kalender löschen?",
+      "description": "„{{name}}“ und seine Termine werden für alle entfernt. Dies kann nicht rückgängig gemacht werden."
+    },
+    "details": {
+      "openLink": "Terminlink öffnen"
+    },
+    "toast": {
+      "created": "Kalender hinzugefügt. Termine erscheinen in Kürze.",
+      "updated": "Kalender aktualisiert",
+      "deleted": "Kalender gelöscht",
+      "syncQueued": "Kalendersynchronisierung gestartet",
+      "saveFailed": "Kalender konnte nicht gespeichert werden",
+      "deleteFailed": "Kalender konnte nicht gelöscht werden",
+      "syncFailed": "Synchronisierung konnte nicht gestartet werden",
+      "preferencesFailed": "Kalendereinstellungen konnten nicht aktualisiert werden"
+    },
+    "errors": {
+      "notFound": "Kalender nicht gefunden",
+      "invalidFeedUrl": "Geben Sie eine gültige öffentliche https://- oder webcal://-Kalenderadresse ein",
+      "targetsRequired": "Wählen Sie mindestens eine Gruppe oder Person aus",
+      "targetNotFound": "Einige ausgewählte Gruppen oder Personen existieren nicht mehr",
+      "alwaysVisible": "Dieser Kalender ist immer sichtbar und kann nicht ausgeblendet werden",
+      "syncCooldown": "Der Kalender wurde gerade synchronisiert. Versuchen Sie es in einer Minute erneut."
+    },
+    "eventTitle": {
+      "private": "Privater Termin",
+      "untitled": "Termin ohne Titel"
+    }
   }
 }

@@ -56,7 +56,7 @@ export const ConfigurationTextField = ({
                     "after:!ring-error-500": fieldState.invalid,
                   })}
                   contentClassName="min-h-0 flex-1 overflow-y-auto"
-                  editorClassName="!min-h-0"
+                  editorClassName="!min-h-full"
                   placeholder={placeholder}
                 />
               </div>

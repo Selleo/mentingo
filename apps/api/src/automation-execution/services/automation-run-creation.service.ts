@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Injectable } from "@nestjs/common";
 import {
   AUTOMATION_VALIDATION_ISSUE_CODES,
@@ -11,12 +13,14 @@ import {
   AUTOMATION_TEMPLATE_TYPES,
   flattenAutomationWorkflow,
   evaluateAutomationWorkflow,
+  requireDefined,
   type AutomationStep,
   type AutomationWorkflow,
   type AutomationStepTrace,
   type AutomationRunStatus,
   type AutomationTemplateReference,
 } from "@repo/shared";
+import { chunk } from "lodash";
 
 import { AutomationDefinitionStorageService } from "src/automations/services/automation-definition-storage.service";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
@@ -28,9 +32,11 @@ import {
   BUILT_IN_TEMPLATE_VERSION,
   AUTOMATION_EMAIL_DELIVERY_JOB_NAME,
   AUTOMATION_RETRY_DELAY_MS,
+  AUTOMATION_EMAIL_DELIVERY_INSERT_BATCH_SIZE,
+  AUTOMATION_EMAIL_DELIVERY_REQUEST_BATCH_SIZE,
   CLAIMABLE_AUTOMATION_EMAIL_DELIVERY_STATUSES,
 } from "../automation-execution.constants";
-import { AutomationEmailDeliveryRequestedEvent } from "../events/notification-event";
+import { AutomationEmailDeliveriesRequestedEvent } from "../events/notification-event";
 import { AutomationEmailDeliveryRepository } from "../repositories/automation-email-delivery.repository";
 import { AutomationRunCreationRepository } from "../repositories/automation-run-creation.repository";
 import { acquireAutomationLifecycleLock } from "../utils/acquire-automation-lifecycle-lock";
@@ -43,6 +49,7 @@ import type {
   AutomationRunPlan,
   AutomationWorkflowEvaluationSummary,
   AutomationEmailDeliveryJob,
+  CreateAutomationEmailDelivery,
 } from "../automation-execution.types";
 import type { NotificationEventData } from "../events/notification-event";
 import type { AutomationRecord } from "src/automations/automation.types";
@@ -77,30 +84,36 @@ export class AutomationRunCreationService {
   }
 
   async enqueueAutomationEmailDelivery(emailDeliveryId: UUIDType): Promise<void> {
+    await this.enqueueAutomationEmailDeliveries([emailDeliveryId]);
+  }
+
+  /** Deliveries that are no longer claimable are skipped; a job already queued is not added twice. */
+  async enqueueAutomationEmailDeliveries(emailDeliveryIds: UUIDType[]): Promise<void> {
     const tenantId = dbAls.getStore()?.tenantId;
 
     if (!tenantId) {
       throw new Error("Automation delivery requires tenant context");
     }
 
-    const delivery =
-      await this.automationEmailDeliveryRepository.findAutomationEmailDeliveryById(emailDeliveryId);
+    const claimableDeliveryIds =
+      await this.automationEmailDeliveryRepository.findAutomationEmailDeliveryIdsWithStatuses(
+        emailDeliveryIds,
+        CLAIMABLE_AUTOMATION_EMAIL_DELIVERY_STATUSES,
+      );
 
-    if (!delivery || !CLAIMABLE_AUTOMATION_EMAIL_DELIVERY_STATUSES.includes(delivery.status)) {
-      return;
-    }
-
-    await this.queueService.enqueue<AutomationEmailDeliveryJob>(
+    await this.queueService.enqueueBulk<AutomationEmailDeliveryJob>(
       QUEUE_NAMES.AUTOMATION_EMAIL,
-      AUTOMATION_EMAIL_DELIVERY_JOB_NAME,
-      { tenantId, emailDeliveryId },
-      {
-        jobId: this.buildAutomationEmailJobId(emailDeliveryId),
-        attempts: AUTOMATION_MAX_EMAIL_DELIVERY_ATTEMPTS,
-        backoff: { type: "exponential", delay: AUTOMATION_RETRY_DELAY_MS },
-        removeOnComplete: true,
-        removeOnFail: true,
-      },
+      claimableDeliveryIds.map((emailDeliveryId) => ({
+        name: AUTOMATION_EMAIL_DELIVERY_JOB_NAME,
+        data: { tenantId, emailDeliveryId },
+        opts: {
+          jobId: this.buildAutomationEmailJobId(emailDeliveryId),
+          attempts: AUTOMATION_MAX_EMAIL_DELIVERY_ATTEMPTS,
+          backoff: { type: "exponential", delay: AUTOMATION_RETRY_DELAY_MS },
+          removeOnComplete: true,
+          removeOnFail: true,
+        },
+      })),
     );
   }
 
@@ -145,11 +158,13 @@ export class AutomationRunCreationService {
     event: NotificationEventData,
     transaction: DatabasePg,
   ): Promise<void> {
-    if (!automation.appliedDefinition) {
+    const { appliedDefinition } = automation;
+
+    if (!appliedDefinition) {
       return;
     }
 
-    const path = flattenAutomationWorkflow(automation.appliedDefinition.workflow);
+    const path = flattenAutomationWorkflow(appliedDefinition.workflow);
     const trigger = path[0];
 
     const matchingEvent = this.alignCourseCompletionEventWithAutomation(automation, path, event);
@@ -163,13 +178,19 @@ export class AutomationRunCreationService {
     }
 
     const plan = await this.planAutomationRun(
-      automation.appliedDefinition.workflow,
+      appliedDefinition.workflow,
       path,
       matchingEvent,
       transaction,
     );
 
-    const run = await this.recordPlannedAutomationRun(automation, matchingEvent, plan, transaction);
+    const run = await this.recordPlannedAutomationRun(
+      automation,
+      appliedDefinition.name,
+      matchingEvent,
+      plan,
+      transaction,
+    );
 
     await this.createAndQueueRecipientDeliveries(run.id, plan.recipients, transaction);
   }
@@ -250,6 +271,7 @@ export class AutomationRunCreationService {
 
   private async recordPlannedAutomationRun(
     automation: AutomationRecord,
+    automationName: string,
     event: NotificationEventData,
     plan: AutomationRunPlan,
     transaction: DatabasePg,
@@ -268,7 +290,7 @@ export class AutomationRunCreationService {
     const run = await this.automationRunCreationRepository.insertAutomationRun(
       {
         automationId: automation.id,
-        automationName: automation.appliedDefinition!.name,
+        automationName,
         emailAddresses: [
           ...new Set([...recipientSteps.values()].map(({ recipient }) => recipient.email)),
         ],
@@ -318,7 +340,10 @@ export class AutomationRunCreationService {
       conditionFailed ||= Boolean(evaluation.issue);
 
       for (const result of evaluation.steps) {
-        const summary = trace.get(result.stepId)!;
+        const summary = requireDefined(
+          trace.get(result.stepId),
+          `Automation step ${result.stepId} is missing from the evaluation trace`,
+        );
 
         summary.matchedCount += result.matchedCount;
         summary.skippedCount += result.skippedCount;
@@ -373,11 +398,20 @@ export class AutomationRunCreationService {
     return { recipients: recipientSteps, conditionFailed };
   }
 
+  /** Batched, so a tenant-wide audience does not cost several sequential queries per recipient. */
   private async createAndQueueRecipientDeliveries(
     runId: UUIDType,
     recipientSteps: AutomationRecipientEmailPlans["recipients"],
     transaction: DatabasePg,
   ): Promise<void> {
+    const templateVersionsByStepId = await this.getTemplateVersionsByStepId(
+      recipientSteps,
+      transaction,
+    );
+
+    const deliveries: CreateAutomationEmailDelivery[] = [];
+    const firstEmailDeliveryIds: UUIDType[] = [];
+
     for (const { steps } of recipientSteps.values()) {
       let firstEmailDeliveryId: UUIDType | undefined;
 
@@ -386,38 +420,73 @@ export class AutomationRunCreationService {
           continue;
         }
 
-        const templateVersion = await this.getEmailTemplatePublicationVersion(
-          step.config.template,
-          transaction,
-        );
+        const deliveryId = randomUUID();
 
-        const delivery = await this.automationRunCreationRepository.insertAutomationEmailDelivery(
-          {
-            runId,
-            stepId: step.id,
-            stepOrder: deliveryStepOrder,
-            recipientItemId: recipient.itemId,
-            recipientEmail: recipient.email,
-            language: recipient.language,
-            eventFields: recipient.eventFields,
-            accountActionIntentId: recipient.accountActionIntentId,
-            template: step.config.template,
-            templateVersion,
-            status: AUTOMATION_EMAIL_DELIVERY_STATUSES.PENDING,
-          },
-          transaction,
-        );
+        deliveries.push({
+          id: deliveryId,
+          runId,
+          stepId: step.id,
+          stepOrder: deliveryStepOrder,
+          recipientItemId: recipient.itemId,
+          recipientEmail: recipient.email,
+          language: recipient.language,
+          eventFields: recipient.eventFields,
+          accountActionIntentId: recipient.accountActionIntentId,
+          template: step.config.template,
+          templateVersion: requireDefined(
+            templateVersionsByStepId.get(step.id),
+            `Automation step ${step.id} has no resolved template version`,
+          ),
+          status: AUTOMATION_EMAIL_DELIVERY_STATUSES.PENDING,
+        });
 
-        firstEmailDeliveryId ??= delivery.id;
+        firstEmailDeliveryId ??= deliveryId;
       }
 
       if (firstEmailDeliveryId) {
-        await this.outboxPublisher.publish(
-          new AutomationEmailDeliveryRequestedEvent({ emailDeliveryId: firstEmailDeliveryId }),
-          transaction,
-        );
+        firstEmailDeliveryIds.push(firstEmailDeliveryId);
       }
     }
+
+    for (const deliveryBatch of chunk(deliveries, AUTOMATION_EMAIL_DELIVERY_INSERT_BATCH_SIZE)) {
+      await this.automationRunCreationRepository.insertAutomationEmailDeliveries(
+        deliveryBatch,
+        transaction,
+      );
+    }
+
+    await this.outboxPublisher.publishMany(
+      chunk(firstEmailDeliveryIds, AUTOMATION_EMAIL_DELIVERY_REQUEST_BATCH_SIZE).map(
+        (emailDeliveryIds) => new AutomationEmailDeliveriesRequestedEvent({ emailDeliveryIds }),
+      ),
+      transaction,
+    );
+  }
+
+  private async getTemplateVersionsByStepId(
+    recipientSteps: AutomationRecipientEmailPlans["recipients"],
+    transaction: DatabasePg,
+  ): Promise<Map<string, number>> {
+    const templatesByStepId = new Map<string, AutomationTemplateReference>();
+
+    for (const { steps } of recipientSteps.values()) {
+      for (const { step } of steps) {
+        if (step.type === AUTOMATION_STEP_TYPES.SEND_EMAIL && step.config.template) {
+          templatesByStepId.set(step.id, step.config.template);
+        }
+      }
+    }
+
+    const templateVersionsByStepId = new Map<string, number>();
+
+    for (const [stepId, template] of templatesByStepId) {
+      templateVersionsByStepId.set(
+        stepId,
+        await this.getEmailTemplatePublicationVersion(template, transaction),
+      );
+    }
+
+    return templateVersionsByStepId;
   }
 
   private async getEmailTemplatePublicationVersion(

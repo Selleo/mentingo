@@ -221,7 +221,9 @@
       "accessDenied": "Nemáte oprávnění exportovat tento obsah.",
       "liveTrainingIncomplete": "Živé školení propojené s tímto kurzem je neúplné a nelze jej exportovat.",
       "courseNotFound": "Kurz k exportu nebyl nalezen.",
-      "categoryNotFound": "Kategorie kurzu nebyla nalezena."
+      "categoryNotFound": "Kategorie kurzu nebyla nalezena.",
+      "assetTooLarge": "Soubory kurzu jsou příliš velké, aby se vešly do balíčku Mentingo.",
+      "archiveTooLarge": "Balíček Mentingo je příliš velký."
     },
     "progress": {
       "waiting": "Čekání na spuštění…",
@@ -1419,9 +1421,6 @@
     "loading": "Načítání událostí",
     "empty": "Žádné události k zobrazení",
     "today": "Dnes",
-    "legend": {
-      "label": "Zdroje"
-    },
     "microsoft": {
       "staleWarning": "Události Microsoft mohou být zastaralé. Připojte účet znovu nebo opakujte akci v nastavení účtu.",
       "horizonNotice": "Události Microsoft se importují od 30 dnů zpětně do 6 měsíců dopředu, takže tento rozsah může být neúplný."
@@ -1568,6 +1567,9 @@
       "courseDueDateRequired": "K vytvoření události kurzu v kalendáři je vyžadován termín.",
       "courseTitleRequired": "K vytvoření události kurzu v kalendáři je vyžadován název kurzu.",
       "courseDueDateCalendarSyncFailed": "Termín kurzu se nepodařilo synchronizovat s kalendářem."
+    },
+    "sidebar": {
+      "myCalendars": "Moje kalendáře"
     }
   },
   "liveTrainingView": {
@@ -3112,7 +3114,12 @@
       "aiCourseCreation": "Vytvoření kurzu AI",
       "notAddedLanguages": "Nepřidáno",
       "baseLanguage": "Výchozí",
-      "generateMissingTranslationsDescription": "Opravdu chcete vygenerovat chybějící překlady? Tato akce může chvíli trvat."
+      "translationJobPreparing": "Připravujeme překlad…",
+      "translationJobRunning": "Překládáme kurz…",
+      "translationJobSaving": "Ukládáme překlady…",
+      "translationJobProgress": "{{completedFields}} z {{totalFields}} položek",
+      "translationJobFailed": "Překlad se nepodařilo dokončit. Spusťte ho znovu a pokračujte.",
+      "generateMissingTranslationsDescription": "Překlad poběží na pozadí. Tuto stránku můžete zavřít a později zkontrolovat průběh."
     },
     "toast": {
       "courseNotFound": "Kurz nenalezen",
@@ -4376,7 +4383,10 @@
         "averageLearningTime": "Průměrná doba učení",
         "averageLearningTimeTooltip": "Průměrný čas strávený všemi uživateli v tomto kurzu.",
         "activeStudents": "Aktivní studenti",
-        "activeStudentsTooltip": "Počet studentů, kteří se zapojili do kurzu."
+        "activeStudentsTooltip": "Počet studentů, kteří se zapojili do kurzu.",
+        "enrolledCountCaption": "osob v kurzu",
+        "completionRateCaption": "{{completed}} z {{total}} osob",
+        "perPersonCaption": "průměr na osobu"
       },
       "empty": {
         "noUsers": "Žádní uživatelé",
@@ -4472,13 +4482,27 @@
     }
   },
   "courseChapterView": {
+    "legend": {
+      "completed": "Dokončená",
+      "inProgress": "Probíhá",
+      "notStarted": "K dokončení",
+      "blocked": "Uzamčená",
+      "awaitingReview": "Čeká na hodnocení",
+      "failed": "Nesplněná"
+    },
     "other": {
       "lesson": "Lekce",
       "lessons": "Lekce",
       "quiz": "Kvíz",
       "quizzes": "Kvízy",
       "free": "Uvolnit",
-      "public": "Veřejné"
+      "public": "Veřejné",
+      "editLesson": "Upravit lekci {{title}}",
+      "questionCount_one": "{{count}} otázka",
+      "questionCount_few": "{{count}} otázky",
+      "questionCount_many": "{{count}} otázky",
+      "questionCount_other": "{{count}} otázek",
+      "statusLegend": "Legenda stavů lekcí"
     }
   },
   "forgotPasswordView": {
@@ -5058,7 +5082,7 @@
     },
     "courseChat": {
       "title": "Diskuze kurzu",
-      "newThreadPlaceholder": "Zahajte novou diskuzi...",
+      "newThreadPlaceholder": "Položte otázku nebo se podělte o myšlenku…",
       "startThread": "Zahájit vlákno",
       "messagesTitle": "Zprávy",
       "noThreadSelected": "Vyberte vlákno",
@@ -5086,7 +5110,8 @@
       "mentionedToast": "Někdo vás zmínil v diskuzi kurzu.",
       "sendError": "Zprávu se nepodařilo odeslat.",
       "deleteError": "Zprávu se nepodařilo smazat.",
-      "reactionError": "Reakci se nepodařilo uložit."
+      "reactionError": "Reakci se nepodařilo uložit.",
+      "publish": "Publikovat"
     }
   },
   "studentChapterView": {
@@ -6906,6 +6931,10 @@
       "enabled": "Zapnuto",
       "disabled": "Vypnuto"
     },
+    "editMode": {
+      "title": "Režim úprav",
+      "hint": "Kliknutím na prvek ho změníte"
+    },
     "learningMode": {
       "title": "Tento kurz absolvujete ve výukovém režimu",
       "description": "Váš pokrok je sledován. Dokončené lekce se započítávají do vašeho pokroku a statistik kurzu.",
@@ -6918,12 +6947,11 @@
       "manageCategories": "Spravovat kategorie",
       "settingsDescription": "Spravujte nastavení tohoto kurzu.",
       "titlePlaceholder": "Zadejte název kurzu...",
-      "editMedia": "Upravit média",
+      "editMedia": "Změnit obálku",
+      "chaptersProgress_one": "{{completed}} z {{total}} kapitoly",
+      "chaptersProgress_few": "{{completed}} z {{total}} kapitol",
+      "chaptersProgress_other": "{{completed}} z {{total}} kapitol",
       "continueLearning": "Pokračovat ve studiu",
-      "courseDetails": "Podrobnosti kurzu",
-      "closeDetails": "Zavřít podrobnosti kurzu",
-      "aboutCourse": "O tomto kurzu",
-      "description": "Popis",
       "descriptionPlaceholder": "Zadejte popis kurzu...",
       "whatYouWillMaster": "Co se naučíte",
       "noLearningOutcomes": "Zatím nebyly přidány žádné výsledky učení.",
@@ -6958,8 +6986,10 @@
       "save": "Nahrát média"
     },
     "stats": {
+      "showCertificate": "Zobrazit certifikát",
       "yourProgress": "Váš pokrok",
       "remaining": "zbývá",
+      "remainingApprox": "Zbývá přibližně {{time}}.",
       "courseFinished": "Kurz dokončen",
       "chapterProgress_one": "{{completed}} / {{total}} kapitola",
       "chapterProgress_few": "{{completed}} / {{total}} kapitoly",
@@ -6969,7 +6999,7 @@
         "hours": "{{hours}} h",
         "hoursAndMinutes": "{{hours}} h {{minutes}} min"
       },
-      "trackProgress": "pro sledování vašeho pokroku.",
+      "trackProgressHint": "Pokrok se zobrazí, jakmile začnete studovat.",
       "deadline": "Termín",
       "daysLeft_one": "Zbývá {{count}} den",
       "daysLeft_few": "Zbývají {{count}} dny",
@@ -6979,7 +7009,12 @@
       "notIssuedYet": "Zatím nevydán",
       "certificateDate": "Vydáno",
       "certificateExpiry": "Platí do",
-      "aboutAuthor": "O autorovi"
+      "aboutAuthor": "O autorovi",
+      "language": "Jazyk",
+      "participants": "Účastníci",
+      "updated": "Aktualizace",
+      "details": "Podrobnosti",
+      "author": "Autor"
     },
     "certificate": {
       "close": "Zavřít nastavení certifikátu",
@@ -7012,6 +7047,7 @@
     },
     "contents": {
       "title": "Obsah",
+      "students": "Studenti",
       "statistics": "Statistiky",
       "edit": "Upravit obsah",
       "missingTranslationsTitle": "Chybějící překlady",
@@ -7036,7 +7072,27 @@
         "quiz": "Kvíz",
         "aiMentor": "AI mentor",
         "lesson": "Lekce"
-      }
+      },
+      "about": "O kurzu"
+    },
+    "about": {
+      "descriptionTitle": "Popis kurzu",
+      "learningOutcomesTitle": "Výsledky učení",
+      "empty": "Tento kurz zatím nemá popis ani výsledky učení.",
+      "editDescription": "Upravit popis kurzu"
+    },
+    "settingsCard": {
+      "title": "Nastavení kurzu",
+      "language": "Jazyk",
+      "category": "Kategorie",
+      "certificate": "Certifikát",
+      "certificateDescription": "Po dokončení všech lekcí",
+      "configure": "Nastavit",
+      "deadline": "Termín dokončení",
+      "nearestDeadline": "Nejbližší termín",
+      "noDeadline": "Bez termínu",
+      "moreSettings": "Další nastavení",
+      "lessSettings": "Méně nastavení"
     }
   },
   "courseAuthoring": {
@@ -8724,6 +8780,7 @@
       "discussionReply": "Nové odpovědi v diskusi",
       "tenantUserCapacity": "Upozornění na kapacitu uživatelů",
       "contentMarketplaceCourseUpdate": "Aktualizace kurzu z marketplace",
+      "newPublicCourse": "Nový veřejný kurz",
       "courseDueDatesAtRisk": "Ohrožené termíny kurzů"
     },
     "canvas": {
@@ -10310,7 +10367,8 @@
   "coursesViewToggle": {
     "label": "Zobrazení kurzů",
     "catalogue": "Katalog",
-    "table": "Správa kurzů"
+    "table": "Správa kurzů",
+    "list": "Seznam kurzů"
   },
   "platformFeatures": {
     "needsSetup": {
@@ -10720,5 +10778,99 @@
   "topBar": {
     "notificationsUnread": "Oznámení, nepřečtená: {{count}}",
     "helpMenu": "Nápověda"
+  },
+  "calendarSubscription": {
+    "sidebar": {
+      "title": "Další kalendáře",
+      "alwaysVisible": "Vždy viditelný – nastaveno administrátorem",
+      "changeColor": "Změnit barvu kalendáře {{name}}",
+      "addCalendar": "Přidat kalendář"
+    },
+    "action": {
+      "add": "Přidat kalendář",
+      "save": "Uložit změny",
+      "edit": "Upravit kalendář",
+      "delete": "Smazat kalendář",
+      "sync": "Synchronizovat nyní",
+      "resetColor": "Použít výchozí barvu",
+      "manage": "Spravovat sdílené kalendáře"
+    },
+    "manage": {
+      "title": "Sdílené kalendáře",
+      "description": "Připojte externí kalendáře (např. Kalendář Google), aby byly v Mentingo viditelné pro všechny, vybrané skupiny nebo konkrétní osoby.",
+      "empty": "Zatím žádné sdílené kalendáře. Přidejte první."
+    },
+    "form": {
+      "createTitle": "Přidat sdílený kalendář",
+      "editTitle": "Upravit sdílený kalendář",
+      "description": "Události se kopírují z adresy iCal kalendáře a obnovují se každých 30 minut. V Mentingo jsou pouze pro čtení.",
+      "name": "Název kalendáře",
+      "namePlaceholder": "např. Firemní volno",
+      "feedUrl": "Adresa iCal",
+      "feedUrlHelp": "Kalendář Google: Nastavení → váš kalendář → Tajná adresa ve formátu iCal.",
+      "feedUrlKeepCurrent": "Ponechte prázdné pro zachování současné adresy ({{host}})",
+      "defaultColor": "Výchozí barva",
+      "visibility": {
+        "label": "Kdo ho uvidí",
+        "everyone": "Všichni",
+        "groups": "Skupiny",
+        "users": "Konkrétní osoby"
+      },
+      "groups": "Skupiny",
+      "groupsPlaceholder": "Hledat skupiny",
+      "users": "Osoby",
+      "usersPlaceholder": "Hledat osoby",
+      "noResults": "Žádné výsledky",
+      "alwaysVisible": "Vždy viditelný",
+      "alwaysVisibleHelp": "Uživatelé mohou změnit barvu, ale nemohou kalendář skrýt.",
+      "feedUrlPlaceholder": "https://calendar.google.com/calendar/ical/…/basic.ics",
+      "searching": "Vyhledávání…"
+    },
+    "validation": {
+      "nameRequired": "Zadejte název kalendáře",
+      "feedUrlRequired": "Zadejte adresu iCal kalendáře",
+      "targetsRequired": "Vyberte alespoň jednu možnost"
+    },
+    "status": {
+      "synced": "Synchronizováno",
+      "syncedAgo": "Synchronizováno {{time}}",
+      "syncing": "Synchronizace…",
+      "error": {
+        "feed_unreachable": "Adresa kalendáře není dostupná",
+        "feed_invalid": "Adresa nevrací platný kalendář",
+        "feed_too_large": "Kalendář je příliš velký na synchronizaci",
+        "sync_failed": "Synchronizace selhala – bude automaticky zopakována",
+        "feed_access_denied": "Přístup odepřen – použijte tajnou adresu iCal kalendáře nebo kalendář zveřejněte"
+      }
+    },
+    "delete": {
+      "title": "Smazat sdílený kalendář?",
+      "description": "„{{name}}“ a jeho události budou odstraněny pro všechny. Tuto akci nelze vrátit."
+    },
+    "details": {
+      "openLink": "Otevřít odkaz události"
+    },
+    "toast": {
+      "created": "Kalendář přidán. Události se brzy zobrazí.",
+      "updated": "Kalendář aktualizován",
+      "deleted": "Kalendář smazán",
+      "syncQueued": "Synchronizace kalendáře zahájena",
+      "saveFailed": "Kalendář se nepodařilo uložit",
+      "deleteFailed": "Kalendář se nepodařilo smazat",
+      "syncFailed": "Synchronizaci se nepodařilo spustit",
+      "preferencesFailed": "Nastavení kalendáře se nepodařilo aktualizovat"
+    },
+    "errors": {
+      "notFound": "Kalendář nebyl nalezen",
+      "invalidFeedUrl": "Zadejte platnou veřejnou adresu kalendáře https:// nebo webcal://",
+      "targetsRequired": "Vyberte alespoň jednu skupinu nebo osobu",
+      "targetNotFound": "Některé vybrané skupiny nebo osoby už neexistují",
+      "alwaysVisible": "Tento kalendář je vždy viditelný a nelze ho skrýt",
+      "syncCooldown": "Kalendář byl právě synchronizován. Zkuste to znovu za minutu."
+    },
+    "eventTitle": {
+      "private": "Soukromá událost",
+      "untitled": "Událost bez názvu"
+    }
   }
 }

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { EMAIL_TEMPLATE_DEFINITIONS } from "@repo/email-templates";
-import { RESOURCE_VISIBILITY, SUPPORTED_LANGUAGES } from "@repo/shared";
+import { requireDefined, RESOURCE_VISIBILITY, SUPPORTED_LANGUAGES } from "@repo/shared";
 import { eq } from "drizzle-orm";
 import sharp from "sharp";
 
@@ -195,7 +195,7 @@ describe("Email template preview and image HTTP endpoints (e2e)", () => {
           }
           const response = await req.send(body as object).expect(400);
           if (error) expect(response.body.message).toBe(error);
-          expect(await t.get(template.id!)).toEqual(template);
+          expect(await t.get(template.id)).toEqual(template);
           expect(
             await t.runAsTenant(t.defaultTenantId, () => t.db.select().from(emailTemplates)),
           ).toHaveLength(1);
@@ -348,7 +348,7 @@ describe("Email template preview and image HTTP endpoints (e2e)", () => {
     const asset = (await t.http("post", "/images").attach("file", t.png, "image.png").expect(201))
       .body.data;
     const body = draftBody();
-    body.content.en!.content.push(
+    requireDefined(body.content.en, "Missing English content").content.push(
       { type: "image", attrs: { src: asset.src, alt: "Uploaded" } },
       { type: "image", attrs: { src: asset.src, alt: "Repeated" } },
     );
@@ -366,7 +366,7 @@ describe("Email template preview and image HTTP endpoints (e2e)", () => {
     expect(preview.html).not.toContain(asset.src);
     expect(preview.html).not.toContain("https://storage.example");
     expect(t.read).toHaveBeenCalledTimes(1);
-    expect((await t.get(template.id!)).content).toEqual(body.content);
+    expect((await t.get(template.id)).content).toEqual(body.content);
   });
 
   it.each(["create", "update", "preview", "publish", "duplicate"] as const)(
@@ -400,15 +400,15 @@ describe("Email template preview and image HTTP endpoints (e2e)", () => {
       if (operation === "publish" || operation === "duplicate") {
         // Model a previously stored asset that is no longer accessible.
         await t.runAsTenant(t.defaultTenantId, () =>
-          t.db.update(emailTemplates).set({ content }).where(eq(emailTemplates.id, template.id!)),
+          t.db.update(emailTemplates).set({ content }).where(eq(emailTemplates.id, template.id)),
         );
         req = t.http("post", `/${template.id}/${operation}`);
         body = {};
       }
-      const before = await t.get(template.id!);
+      const before = await t.get(template.id);
       const response = await req.send(body).expect(400);
       expect(response.body.message).toBe("files.toast.invalidData");
-      expect(await t.get(template.id!)).toEqual(before);
+      expect(await t.get(template.id)).toEqual(before);
       expect(t.read).not.toHaveBeenCalled();
     },
   );

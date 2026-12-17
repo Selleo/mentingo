@@ -94,7 +94,7 @@ export function CourseStudentsProgressTable({
       {
         accessorKey: "groups",
         header: () => (
-          <span className="body-sm whitespace-nowrap">
+          <span className="whitespace-nowrap">
             {t("adminCourseView.statistics.field.groupName")}
           </span>
         ),
@@ -248,7 +248,7 @@ export function CourseStudentsProgressTable({
     <div
       data-testid={COURSE_STATISTICS_HANDLES.PROGRESS_TABLE}
       className={cn(
-        "rounded-lg overflow-hidden border border-neutral-200 relative",
+        "relative overflow-hidden rounded-lg border border-neutral-200 bg-white",
         isFetching && "shimmer-45",
       )}
     >
@@ -271,7 +271,7 @@ export function CourseStudentsProgressTable({
               data-testid={COURSE_STATISTICS_HANDLES.progressRow(row.original.studentId)}
               data-course-id={row.original.studentId}
               data-state={row.getIsSelected() && "selected"}
-              className="cursor-pointer hover:bg-neutral-100"
+              className="cursor-pointer hover:bg-neutral-50"
             >
               {row.getVisibleCells().map((cell) => (
                 <TableCell key={cell.id}>

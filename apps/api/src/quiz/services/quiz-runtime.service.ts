@@ -328,10 +328,10 @@ export class QuizRuntimeService {
       (answer) => answer.questionAnswerId === questionAnswer?.id,
     );
     const openTextFeedbackOption =
-      hasFeedback && openTextAnswer
+      questionAnswer && openTextAnswer
         ? this.mapDeliveryOption(
             question.id,
-            questionAnswer!.id,
+            questionAnswer.id,
             "",
             1,
             undefined,

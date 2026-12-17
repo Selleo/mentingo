@@ -19,6 +19,7 @@ import { CalendarEventDetailsSkeleton } from "./CalendarEventDetailsSkeleton";
 import { CalendarGoogleEventDetailsDialog } from "./CalendarGoogleEventDetailsDialog";
 import { CalendarLiveTrainingEventDetailsDialog } from "./CalendarLiveTrainingEventDetailsDialog";
 import { CalendarOutlookEventDetailsDialog } from "./CalendarOutlookEventDetailsDialog";
+import { CalendarSubscribedEventDetailsDialog } from "./CalendarSubscribedEventDetailsDialog";
 
 import type {
   CalendarEventDetails,
@@ -26,6 +27,7 @@ import type {
   GoogleCalendarEventDetails,
   LiveTrainingCalendarEventDetails,
   OutlookCalendarEventDetails,
+  SubscribedCalendarEventDetails,
 } from "../calendarEventDetails.types";
 import type { SupportedLanguages } from "@repo/shared";
 import type { ReactNode } from "react";
@@ -60,6 +62,12 @@ const isGoogleEventDetails = (
 ): eventDetails is GoogleCalendarEventDetails =>
   eventDetails.sourceType === CALENDAR_EVENT_SOURCE_TYPES.GOOGLE_CALENDAR &&
   "googleCalendar" in eventDetails.payload;
+
+const isSubscribedCalendarEventDetails = (
+  eventDetails: CalendarEventDetails,
+): eventDetails is SubscribedCalendarEventDetails =>
+  eventDetails.sourceType === CALENDAR_EVENT_SOURCE_TYPES.SUBSCRIBED_CALENDAR &&
+  "subscribedCalendar" in eventDetails.payload;
 
 function CalendarEventDetailsLoadingContent() {
   return (
@@ -149,6 +157,9 @@ export function CalendarEventDetailsDialog({
           open={open}
           onOpenChange={onOpenChange}
         />
+      ))
+      .when(isSubscribedCalendarEventDetails, (subscribedEventDetails) => (
+        <CalendarSubscribedEventDetailsDialog eventDetails={subscribedEventDetails} />
       ))
       .otherwise(() => <CalendarEventDetailsLoadingContent />);
   }

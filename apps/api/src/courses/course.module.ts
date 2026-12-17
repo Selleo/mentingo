@@ -2,6 +2,7 @@ import { forwardRef, Module } from "@nestjs/common";
 
 import { AiModule } from "src/ai/ai.module";
 import { AnnouncementsModule } from "src/announcements/announcements.module";
+import { AutomationDefinitionStorageModule } from "src/automations/automation-definition-storage.module";
 import { BunnyStreamModule } from "src/bunny/bunnyStream.module";
 import { CertificatesModule } from "src/certificates/certificates.module";
 import { ChapterModule } from "src/chapter/chapter.module";
@@ -18,6 +19,7 @@ import { LessonModule } from "src/lesson/lesson.module";
 import { LocalizationModule } from "src/localization/localization.module";
 import { LocalizationService } from "src/localization/localization.service";
 import { NativeArchiveModule } from "src/native-archive/native-archive.module";
+import { PermissionsModule } from "src/permissions/permissions.module";
 import { S3Module } from "src/s3/s3.module";
 import { SettingsModule } from "src/settings/settings.module";
 import { StatisticsModule } from "src/statistics/statistics.module";
@@ -57,9 +59,13 @@ import { CourseDuplicationWorker } from "./duplication/course-duplication.worker
 import { CourseEnrollmentController } from "./enrollment/course-enrollment.controller";
 import { CourseEnrollmentRepository } from "./enrollment/course-enrollment.repository";
 import { CourseEnrollmentService } from "./enrollment/course-enrollment.service";
+import { CourseTranslationJobService } from "./languages/course-translation-job.service";
+import { CourseTranslationRequestedHandler } from "./languages/course-translation-requested.handler";
+import { CourseTranslationRunRepository } from "./languages/course-translation-run.repository";
 import { CourseTranslationController } from "./languages/course-translation.controller";
 import { CourseTranslationRepository } from "./languages/course-translation.repository";
 import { CourseTranslationService } from "./languages/course-translation.service";
+import { CourseTranslationWorker } from "./languages/course-translation.worker";
 import { CourseStudentModeController } from "./learning-mode/course-student-mode.controller";
 import { CourseStudentModeRepository } from "./learning-mode/course-student-mode.repository";
 import { CourseStudentModeService } from "./learning-mode/course-student-mode.service";
@@ -71,6 +77,9 @@ import { MasterCourseWorker } from "./master-course/master-course.worker";
 import { CourseLessonMediaService } from "./media/course-lesson-media.service";
 import { CourseMediaUrlService } from "./media/course-media-url.service";
 import { CourseMediaRepository } from "./media/course-media.repository";
+import { NewPublicCourseNotificationHandler } from "./new-public-course/new-public-course-notification.handler";
+import { NewPublicCourseNotificationRepository } from "./new-public-course/new-public-course-notification.repository";
+import { NewPublicCourseNotificationService } from "./new-public-course/new-public-course-notification.service";
 import { CourseDetailRepository } from "./overview/course-detail.repository";
 import { CourseDetailService } from "./overview/course-detail.service";
 import { CourseAuthorRepository } from "./ownership/course-author.repository";
@@ -84,6 +93,7 @@ import { CourseStatisticsService } from "./statistics/course-statistics.service"
 
 @Module({
   imports: [
+    PermissionsModule,
     CourseTransferModule,
     CourseDurationModule,
     CourseScormExportModule,
@@ -99,6 +109,7 @@ import { CourseStatisticsService } from "./statistics/course-statistics.service"
     LocalizationModule,
     CertificatesModule,
     AnnouncementsModule,
+    AutomationDefinitionStorageModule,
     EmailModule,
     SearchIndexModule,
     AiModule,
@@ -137,9 +148,16 @@ import { CourseStatisticsService } from "./statistics/course-statistics.service"
     MasterCourseService,
     MasterCourseRepository,
     CourseTranslationRepository,
+    CourseTranslationRunRepository,
+    CourseTranslationJobService,
+    CourseTranslationRequestedHandler,
+    CourseTranslationWorker,
     CourseTranslationService,
     CourseDueDateNotificationRepository,
     CourseDueDateNotificationService,
+    NewPublicCourseNotificationRepository,
+    NewPublicCourseNotificationService,
+    NewPublicCourseNotificationHandler,
     CourseAuthorRepository,
     CourseAuthorService,
     CourseStudentModeRepository,

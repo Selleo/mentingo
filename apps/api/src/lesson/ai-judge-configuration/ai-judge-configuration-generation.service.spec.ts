@@ -276,7 +276,7 @@ describe("AiJudgeConfigurationGenerationService", () => {
               { score: 1, description: "Offers a suitable next step." },
             ],
           },
-          referencedDraft.criteria[0]!,
+          referencedDraft.criteria[0],
         ],
       },
       {

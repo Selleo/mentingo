@@ -13,7 +13,6 @@ export const selectCourseOverviewSettingsTabFlow = async (page: Page, tab: strin
   const settingsTabValues: Record<string, string> = {
     [COURSE_TAB_VALUES.STATUS]: "status",
     [COURSE_TAB_VALUES.PRICING]: "pricing",
-    [COURSE_TAB_VALUES.ENROLLED]: "enrolled",
     [COURSE_TAB_VALUES.EXPORTS]: "sharing",
   };
 

@@ -58,6 +58,104 @@ export function WidgetAdminTrainingCompletion({
     fill,
   }));
 
+  const renderWidgetContent = () => {
+    if (isLoading || isError) {
+      return (
+        <DashboardWidgetQueryState
+          isLoading={isLoading}
+          isError={isError}
+          onRetry={() => void refetch()}
+        />
+      );
+    }
+
+    if (total === 0) {
+      return (
+        <div className="flex flex-1 flex-col items-start justify-center gap-3">
+          <p data-testid={DASHBOARD_WIDGET_HANDLES.EMPTY_STATE} className="text-neutral-600">
+            {t("dashboardHome.widgets.training_completion.empty")}
+          </p>
+          <Button asChild size="sm">
+            <Link to={COURSES_TABLE_PATH}>
+              {t("dashboardHome.widgets.training_completion.assignCourses")}
+            </Link>
+          </Button>
+        </div>
+      );
+    }
+
+    return (
+      <>
+        <ChartContainer
+          config={chartConfig}
+          data-testid={DASHBOARD_WIDGET_HANDLES.CHART}
+          role="img"
+          aria-label={t("dashboardHome.widgets.trainingCompletionChartLabel", {
+            completed: stats?.completed ?? 0,
+            total,
+            percentage,
+          })}
+          className={cn(
+            "aspect-square h-full max-h-64 w-auto max-w-full shrink-0",
+            isCompact && "max-h-24",
+          )}
+        >
+          <PieChart accessibilityLayer>
+            <ChartTooltip
+              cursor={false}
+              content={<ChartTooltipContent hideLabel nameKey="status" />}
+            />
+            <Pie
+              data={chartData}
+              dataKey="value"
+              nameKey="status"
+              innerRadius="55%"
+              outerRadius="94%"
+              stroke="var(--background)"
+              strokeWidth={4}
+              startAngle={90}
+              endAngle={-270}
+            >
+              <Label
+                content={({ viewBox }) => {
+                  if (!viewBox || !("cx" in viewBox) || !("cy" in viewBox)) return null;
+
+                  return (
+                    <text
+                      x={viewBox.cx}
+                      y={viewBox.cy}
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                    >
+                      <tspan
+                        x={viewBox.cx}
+                        y={(viewBox.cy ?? 0) + (isCompact ? 5 : -8)}
+                        className={cn("fill-neutral-950", isCompact ? "body-base-md" : "h4")}
+                        data-testid={DASHBOARD_WIDGET_HANDLES.CHART_PERCENTAGE}
+                      >
+                        {percentage}%
+                      </tspan>
+                      {!isCompact && (
+                        <tspan
+                          x={viewBox.cx}
+                          y={(viewBox.cy ?? 0) + 16}
+                          className="details fill-neutral-500"
+                          data-testid={DASHBOARD_WIDGET_HANDLES.CHART_COMPLETED_OF_TOTAL}
+                        >
+                          {stats?.completed}/{total}
+                        </tspan>
+                      )}
+                    </text>
+                  );
+                }}
+              />
+            </Pie>
+          </PieChart>
+        </ChartContainer>
+      </>
+    );
+  };
+
   return (
     <DashboardWidgetCard
       className="relative !overflow-visible hover:z-10 focus-within:z-10"
@@ -71,93 +169,7 @@ export function WidgetAdminTrainingCompletion({
         iconContainerClassName={metadata.iconContainerClassName}
       />
       <DashboardWidgetContent className="flex min-h-0 flex-col items-center justify-center !overflow-visible p-0">
-        {isLoading || isError ? (
-          <DashboardWidgetQueryState
-            isLoading={isLoading}
-            isError={isError}
-            onRetry={() => void refetch()}
-          />
-        ) : total === 0 ? (
-          <div className="flex flex-1 flex-col items-start justify-center gap-3">
-            <p data-testid={DASHBOARD_WIDGET_HANDLES.EMPTY_STATE} className="text-neutral-600">
-              {t("dashboardHome.widgets.training_completion.empty")}
-            </p>
-            <Button asChild size="sm">
-              <Link to={COURSES_TABLE_PATH}>
-                {t("dashboardHome.widgets.training_completion.assignCourses")}
-              </Link>
-            </Button>
-          </div>
-        ) : (
-          <>
-            <ChartContainer
-              config={chartConfig}
-              data-testid={DASHBOARD_WIDGET_HANDLES.CHART}
-              role="img"
-              aria-label={t("dashboardHome.widgets.trainingCompletionChartLabel", {
-                completed: stats?.completed ?? 0,
-                total,
-                percentage,
-              })}
-              className={cn(
-                "aspect-square h-full max-h-64 w-auto max-w-full shrink-0",
-                isCompact && "max-h-24",
-              )}
-            >
-              <PieChart accessibilityLayer>
-                <ChartTooltip
-                  cursor={false}
-                  content={<ChartTooltipContent hideLabel nameKey="status" />}
-                />
-                <Pie
-                  data={chartData}
-                  dataKey="value"
-                  nameKey="status"
-                  innerRadius="55%"
-                  outerRadius="94%"
-                  stroke="var(--background)"
-                  strokeWidth={4}
-                  startAngle={90}
-                  endAngle={-270}
-                >
-                  <Label
-                    content={({ viewBox }) => {
-                      if (!viewBox || !("cx" in viewBox) || !("cy" in viewBox)) return null;
-
-                      return (
-                        <text
-                          x={viewBox.cx}
-                          y={viewBox.cy}
-                          textAnchor="middle"
-                          dominantBaseline="middle"
-                        >
-                          <tspan
-                            x={viewBox.cx}
-                            y={(viewBox.cy ?? 0) + (isCompact ? 5 : -8)}
-                            className={cn("fill-neutral-950", isCompact ? "body-base-md" : "h4")}
-                            data-testid={DASHBOARD_WIDGET_HANDLES.CHART_PERCENTAGE}
-                          >
-                            {percentage}%
-                          </tspan>
-                          {!isCompact && (
-                            <tspan
-                              x={viewBox.cx}
-                              y={(viewBox.cy ?? 0) + 16}
-                              className="details fill-neutral-500"
-                              data-testid={DASHBOARD_WIDGET_HANDLES.CHART_COMPLETED_OF_TOTAL}
-                            >
-                              {stats?.completed}/{total}
-                            </tspan>
-                          )}
-                        </text>
-                      );
-                    }}
-                  />
-                </Pie>
-              </PieChart>
-            </ChartContainer>
-          </>
-        )}
+        {renderWidgetContent()}
       </DashboardWidgetContent>
     </DashboardWidgetCard>
   );

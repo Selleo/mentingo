@@ -1937,8 +1937,36 @@
     {
       "idx": 276,
       "version": "7",
-      "when": 1796802023269,
-      "tag": "0276_scope_document_checksum_to_tenant",
+      "when": 1796735607960,
+      "tag": "0276_course_translation_runs",
+      "breakpoints": true
+    },
+    {
+      "idx": 277,
+      "version": "7",
+      "when": 1796735611831,
+      "tag": "0277_enable_course_translation_runs_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 278,
+      "version": "7",
+      "when": 1796989532611,
+      "tag": "0278_add_calendar_subscriptions",
+      "breakpoints": true
+    },
+    {
+      "idx": 279,
+      "version": "7",
+      "when": 1796989538233,
+      "tag": "0279_enable_calendar_subscriptions_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 280,
+      "version": "7",
+      "when": 1797516610988,
+      "tag": "0280_scope_document_checksum_to_tenant",
       "breakpoints": true
     }
   ]

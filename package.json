@@ -80,7 +80,8 @@
       "workflow>@workflow/next": "-",
       "cacache>tar": "7.5.23",
       "tinypool@<2.1.2": "2.2.0",
-      "toml@<5.0.1": "5.0.1"
+      "toml@<5.0.1": "5.0.1",
+      "cross-spawn@>=7.0.0 <7.1.0": "7.1.2"
     },
     "packageExtensions": {
       "@hookform/resolvers@3.9.0": {

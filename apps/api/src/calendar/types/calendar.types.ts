@@ -1,3 +1,4 @@
+import type { SubscribedCalendarEventPayload } from "./calendar-subscription.types";
 import type { microsoftCalendarConnectionSchema } from "../schemas/microsoft-calendar-connection.schema";
 import type {
   CalendarEventSourceRole,
@@ -34,7 +35,8 @@ export type CalendarEventSourcePayload =
   | LiveTrainingCalendarEventPayload
   | CourseDueDateCalendarEventPayload
   | MicrosoftOutlookCalendarEventPayload
-  | GoogleCalendarEventPayload;
+  | GoogleCalendarEventPayload
+  | SubscribedCalendarEventPayload;
 
 export type ExternalCalendarEventDetails = {
   webLink: string | null;
@@ -94,6 +96,10 @@ export type CalendarEventNormalizedRow = {
   status: CalendarEventStatus;
   payload: CalendarEventSourcePayload;
   authorId: UUIDType | null;
+};
+
+export type SubscribedCalendarEventRow = Omit<CalendarEventNormalizedRow, "payload"> & {
+  payload: SubscribedCalendarEventPayload;
 };
 
 export type ExternalCalendarEventRow = Omit<CalendarEventNormalizedRow, "payload"> & {

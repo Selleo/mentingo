@@ -221,7 +221,9 @@
       "accessDenied": "Vous n'avez pas l'autorisation d'exporter ce contenu.",
       "liveTrainingIncomplete": "Une formation en direct liée à ce cours est incomplète et ne peut pas être exportée.",
       "courseNotFound": "Le cours à exporter est introuvable.",
-      "categoryNotFound": "La catégorie du cours est introuvable."
+      "categoryNotFound": "La catégorie du cours est introuvable.",
+      "assetTooLarge": "Les fichiers du cours sont trop volumineux pour un paquet Mentingo.",
+      "archiveTooLarge": "Le paquet Mentingo est trop volumineux."
     },
     "progress": {
       "waiting": "En attente de démarrage…",
@@ -1413,9 +1415,6 @@
     "loading": "Chargement des événements",
     "empty": "Aucun événement à afficher",
     "today": "Aujourd'hui",
-    "legend": {
-      "label": "Sources"
-    },
     "microsoft": {
       "staleWarning": "Les événements Microsoft peuvent être obsolètes. Reconnectez-vous ou réessayez à partir des paramètres du compte.",
       "horizonNotice": "Les événements Microsoft sont importés d’il y a 30 jours jusqu’à 6 mois à l’avance, cette plage peut donc être incomplète."
@@ -1562,6 +1561,9 @@
       "courseDueDateRequired": "La date d'échéance est requise pour créer l'événement du calendrier du cours.",
       "courseTitleRequired": "Le titre du cours est requis pour créer l’événement du calendrier du cours.",
       "courseDueDateCalendarSyncFailed": "Échec de la synchronisation de l'échéance du cours avec le calendrier."
+    },
+    "sidebar": {
+      "myCalendars": "Mes agendas"
     }
   },
   "liveTrainingView": {
@@ -3100,7 +3102,12 @@
       "aiCourseCreation": "Création de cours d'IA",
       "notAddedLanguages": "Non ajouté",
       "baseLanguage": "Par défaut",
-      "generateMissingTranslationsDescription": "Êtes-vous sûr de vouloir générer des traductions manquantes ? Cette action peut prendre quelques instants."
+      "translationJobPreparing": "Préparation de la traduction…",
+      "translationJobRunning": "Traduction du cours en cours…",
+      "translationJobSaving": "Enregistrement des traductions…",
+      "translationJobProgress": "{{completedFields}} éléments sur {{totalFields}}",
+      "translationJobFailed": "La traduction s’est interrompue. Relancez-la pour reprendre.",
+      "generateMissingTranslationsDescription": "La traduction s’effectue en arrière-plan. Vous pouvez quitter cette page et vérifier la progression plus tard."
     },
     "toast": {
       "courseNotFound": "Cours introuvable",
@@ -4131,7 +4138,10 @@
         "averageLearningTime": "Temps d'apprentissage moyen",
         "averageLearningTimeTooltip": "Temps moyen passé par tous les utilisateurs sur ce cours.",
         "activeStudents": "Apprenants actifs",
-        "activeStudentsTooltip": "Nombre d'apprenants qui se sont engagés dans le cours."
+        "activeStudentsTooltip": "Nombre d'apprenants qui se sont engagés dans le cours.",
+        "enrolledCountCaption": "personnes dans le cours",
+        "completionRateCaption": "{{completed}} sur {{total}} personnes",
+        "perPersonCaption": "moyenne par personne"
       },
       "empty": {
         "noUsers": "Aucun utilisateur",
@@ -4227,13 +4237,26 @@
     }
   },
   "courseChapterView": {
+    "legend": {
+      "completed": "Terminée",
+      "inProgress": "En cours",
+      "notStarted": "À faire",
+      "blocked": "Verrouillée",
+      "awaitingReview": "En attente d’évaluation",
+      "failed": "Non réussie"
+    },
     "other": {
       "lesson": "Leçon",
       "lessons": "Leçons",
       "quiz": "Quiz",
       "quizzes": "Quiz",
       "free": "Gratuit",
-      "public": "Publique"
+      "public": "Publique",
+      "questionCount_one": "{{count}} question",
+      "questionCount_many": "{{count}} questions",
+      "questionCount_other": "{{count}} questions",
+      "statusLegend": "Légende des statuts des leçons",
+      "editLesson": "Modifier la leçon {{title}}"
     }
   },
   "forgotPasswordView": {
@@ -4776,7 +4799,7 @@
     },
     "courseChat": {
       "title": "Discussion sur le cours",
-      "newThreadPlaceholder": "Démarrer une nouvelle discussion...",
+      "newThreadPlaceholder": "Posez une question ou partagez une réflexion…",
       "startThread": "Démarrer le fil de discussion",
       "messagesTitle": "Messages",
       "noThreadSelected": "Sélectionnez un fil de discussion",
@@ -4802,7 +4825,8 @@
       "mentionedToast": "Quelqu'un vous a mentionné lors de la discussion sur le cours.",
       "sendError": "Impossible d'envoyer le message.",
       "deleteError": "Impossible de supprimer le message.",
-      "reactionError": "La réaction n'a pas pu être enregistrée."
+      "reactionError": "La réaction n'a pas pu être enregistrée.",
+      "publish": "Publier"
     }
   },
   "studentChapterView": {
@@ -6628,6 +6652,10 @@
       "enabled": "Activé",
       "disabled": "Désactivé"
     },
+    "editMode": {
+      "title": "Mode édition",
+      "hint": "Cliquez sur un élément pour le modifier"
+    },
     "learningMode": {
       "title": "Vous suivez ce cours en mode apprentissage",
       "description": "Votre progression est suivie. Les leçons terminées comptent dans votre progression personnelle et les statistiques du cours.",
@@ -6640,12 +6668,10 @@
       "manageCategories": "Gérer les catégories",
       "settingsDescription": "Gérer les paramètres de ce cours.",
       "titlePlaceholder": "Saisissez le titre du cours...",
-      "editMedia": "Modifier les médias",
+      "editMedia": "Changer la couverture",
+      "chaptersProgress_one": "{{completed}} sur {{total}} chapitre",
+      "chaptersProgress_other": "{{completed}} sur {{total}} chapitres",
       "continueLearning": "Continuer l'apprentissage",
-      "courseDetails": "Détails du cours",
-      "closeDetails": "Fermer les détails du cours",
-      "aboutCourse": "À propos de ce cours",
-      "description": "Description",
       "descriptionPlaceholder": "Saisissez la description du cours...",
       "whatYouWillMaster": "Ce que vous apprendrez",
       "noLearningOutcomes": "Aucun objectif d'apprentissage ajouté pour le moment.",
@@ -6680,6 +6706,7 @@
       "save": "Télécharger les médias"
     },
     "stats": {
+      "showCertificate": "Afficher le certificat",
       "yourProgress": "Votre progression",
       "remaining": "restant",
       "courseFinished": "Cours terminé",
@@ -6690,7 +6717,7 @@
         "hours": "{{hours}} h",
         "hoursAndMinutes": "{{hours}} h {{minutes}} min"
       },
-      "trackProgress": "pour suivre votre progression.",
+      "trackProgressHint": "Votre progression s'affichera dès que vous apprendrez.",
       "deadline": "Date limite",
       "daysLeft_one": "{{count}} jour restant",
       "daysLeft_other": "{{count}} jours restants",
@@ -6699,7 +6726,13 @@
       "notIssuedYet": "Pas encore délivré",
       "certificateDate": "Délivré",
       "certificateExpiry": "Expire le",
-      "aboutAuthor": "À propos de l'auteur"
+      "aboutAuthor": "À propos de l'auteur",
+      "language": "Langue",
+      "participants": "Participants",
+      "updated": "Mise à jour",
+      "remainingApprox": "Il reste environ {{time}}.",
+      "author": "Auteur",
+      "details": "Détails"
     },
     "certificate": {
       "close": "Fermer les paramètres du certificat",
@@ -6732,6 +6765,7 @@
     },
     "contents": {
       "title": "Table des matières",
+      "students": "Apprenants",
       "statistics": "Statistiques",
       "edit": "Modifier le contenu",
       "missingTranslationsTitle": "Traductions manquantes",
@@ -6754,7 +6788,27 @@
         "quiz": "Quiz",
         "aiMentor": "Mentor IA",
         "lesson": "Leçon"
-      }
+      },
+      "about": "À propos"
+    },
+    "about": {
+      "descriptionTitle": "Description du cours",
+      "learningOutcomesTitle": "Objectifs d'apprentissage",
+      "empty": "Ce cours n'a pas encore de description ni d'objectifs d'apprentissage.",
+      "editDescription": "Modifier la description du cours"
+    },
+    "settingsCard": {
+      "title": "Paramètres du cours",
+      "language": "Langue",
+      "category": "Catégorie",
+      "certificate": "Certificat",
+      "certificateDescription": "Après avoir terminé toutes les leçons",
+      "configure": "Configurer",
+      "deadline": "Date limite",
+      "nearestDeadline": "Prochaine échéance",
+      "noDeadline": "Aucune date limite",
+      "moreSettings": "Plus de paramètres",
+      "lessSettings": "Moins de paramètres"
     }
   },
   "courseAuthoring": {
@@ -8234,6 +8288,7 @@
       "discussionReply": "Nouvelles réponses dans une discussion",
       "tenantUserCapacity": "Alerte de capacité d'utilisateurs",
       "contentMarketplaceCourseUpdate": "Mise à jour de cours du marketplace",
+      "newPublicCourse": "Nouveau cours public",
       "courseDueDatesAtRisk": "Dates limites de cours menacées"
     },
     "recipients": {
@@ -9759,7 +9814,8 @@
   "coursesViewToggle": {
     "label": "Vue des cours",
     "catalogue": "Catalogue",
-    "table": "Tableau"
+    "table": "Tableau",
+    "list": "Liste des cours"
   },
   "platformFeatures": {
     "needsSetup": {
@@ -10165,5 +10221,99 @@
   "topBar": {
     "notificationsUnread": "Notifications non lues : {{count}}",
     "helpMenu": "Aide"
+  },
+  "calendarSubscription": {
+    "sidebar": {
+      "title": "Autres agendas",
+      "alwaysVisible": "Toujours visible – défini par votre administrateur",
+      "changeColor": "Changer la couleur de {{name}}",
+      "addCalendar": "Ajouter un agenda"
+    },
+    "action": {
+      "add": "Ajouter un agenda",
+      "save": "Enregistrer",
+      "edit": "Modifier l'agenda",
+      "delete": "Supprimer l'agenda",
+      "sync": "Synchroniser maintenant",
+      "resetColor": "Utiliser la couleur par défaut",
+      "manage": "Gérer les agendas partagés"
+    },
+    "manage": {
+      "title": "Agendas partagés",
+      "description": "Connectez des agendas externes (par exemple Google Agenda) pour qu'ils apparaissent dans Mentingo pour tout le monde, pour des groupes choisis ou pour des personnes précises.",
+      "empty": "Aucun agenda partagé pour le moment. Ajoutez-en un pour commencer."
+    },
+    "form": {
+      "createTitle": "Ajouter un agenda partagé",
+      "editTitle": "Modifier l'agenda partagé",
+      "description": "Les événements sont copiés depuis l'adresse iCal de l'agenda et actualisés toutes les 30 minutes. Ils sont en lecture seule dans Mentingo.",
+      "name": "Nom de l'agenda",
+      "namePlaceholder": "ex. Congés de l'entreprise",
+      "feedUrl": "Adresse iCal",
+      "feedUrlHelp": "Google Agenda : Paramètres → votre agenda → Adresse secrète au format iCal.",
+      "feedUrlKeepCurrent": "Laissez vide pour conserver l'adresse actuelle ({{host}})",
+      "defaultColor": "Couleur par défaut",
+      "visibility": {
+        "label": "Qui peut le voir",
+        "everyone": "Tout le monde",
+        "groups": "Groupes",
+        "users": "Personnes précises"
+      },
+      "groups": "Groupes",
+      "groupsPlaceholder": "Rechercher des groupes",
+      "users": "Personnes",
+      "usersPlaceholder": "Rechercher des personnes",
+      "noResults": "Aucun résultat",
+      "alwaysVisible": "Toujours visible",
+      "alwaysVisibleHelp": "Les utilisateurs peuvent changer la couleur, mais pas masquer cet agenda.",
+      "feedUrlPlaceholder": "https://calendar.google.com/calendar/ical/…/basic.ics",
+      "searching": "Recherche…"
+    },
+    "validation": {
+      "nameRequired": "Saisissez un nom d'agenda",
+      "feedUrlRequired": "Saisissez l'adresse iCal de l'agenda",
+      "targetsRequired": "Sélectionnez au moins une option"
+    },
+    "status": {
+      "synced": "Synchronisé",
+      "syncedAgo": "Synchronisé {{time}}",
+      "syncing": "Synchronisation…",
+      "error": {
+        "feed_unreachable": "L'adresse de l'agenda est inaccessible",
+        "feed_invalid": "L'adresse ne renvoie pas un agenda valide",
+        "feed_too_large": "L'agenda est trop volumineux pour être synchronisé",
+        "sync_failed": "La synchronisation a échoué – elle sera relancée automatiquement",
+        "feed_access_denied": "Accès refusé – utilisez l'adresse iCal secrète de l'agenda ou rendez-le public"
+      }
+    },
+    "delete": {
+      "title": "Supprimer l'agenda partagé ?",
+      "description": "« {{name}} » et ses événements seront supprimés pour tout le monde. Cette action est irréversible."
+    },
+    "details": {
+      "openLink": "Ouvrir le lien de l'événement"
+    },
+    "toast": {
+      "created": "Agenda ajouté. Les événements apparaîtront sous peu.",
+      "updated": "Agenda mis à jour",
+      "deleted": "Agenda supprimé",
+      "syncQueued": "Synchronisation de l'agenda lancée",
+      "saveFailed": "Impossible d'enregistrer l'agenda",
+      "deleteFailed": "Impossible de supprimer l'agenda",
+      "syncFailed": "Impossible de lancer la synchronisation",
+      "preferencesFailed": "Impossible de mettre à jour vos paramètres d'agenda"
+    },
+    "errors": {
+      "notFound": "Agenda introuvable",
+      "invalidFeedUrl": "Saisissez une adresse d'agenda publique valide en https:// ou webcal://",
+      "targetsRequired": "Sélectionnez au moins un groupe ou une personne",
+      "targetNotFound": "Certains groupes ou personnes sélectionnés n'existent plus",
+      "alwaysVisible": "Cet agenda est toujours visible et ne peut pas être masqué",
+      "syncCooldown": "L'agenda vient d'être synchronisé. Réessayez dans une minute."
+    },
+    "eventTitle": {
+      "private": "Événement privé",
+      "untitled": "Événement sans titre"
+    }
   }
 }

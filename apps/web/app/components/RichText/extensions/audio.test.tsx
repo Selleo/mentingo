@@ -1,4 +1,4 @@
-import { ENTITY_TYPES } from "@repo/shared";
+import { ENTITY_TYPES, requireDefined } from "@repo/shared";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Editor } from "@tiptap/core";
@@ -89,7 +89,7 @@ describe("rich text audio", () => {
       content: `<audio data-node-type="audio" src="${src}" data-name="Interview.mp3"></audio>`,
     });
     const { container, unmount } = render(<EditorContent editor={editor} />);
-    const player = container.querySelector("audio")!;
+    const player = requireDefined(container.querySelector("audio"), "Audio player not rendered");
     expect(player).toHaveAttribute("aria-label", "Interview.mp3");
     expect(player).not.toHaveAttribute("controls");
     expect(player).not.toHaveAttribute("autoplay");
@@ -117,7 +117,7 @@ describe("rich text audio", () => {
       content: `<audio data-node-type="audio" src="${src}" data-name="Interview.mp3"></audio>`,
     });
     const { container, unmount } = render(<EditorContent editor={editor} />);
-    const player = container.querySelector("audio")!;
+    const player = requireDefined(container.querySelector("audio"), "Audio player not rendered");
     fireEvent.play(player);
     expect(
       screen.getByRole("button", { name: i18n.t("richText.audio.pause") }),
@@ -137,7 +137,7 @@ describe("rich text audio", () => {
       content: `<audio data-node-type="audio" src="${src}" data-name="Interview.mp3"></audio>`,
     });
     const { container, unmount } = render(<EditorContent editor={editor} />);
-    const player = container.querySelector("audio")!;
+    const player = requireDefined(container.querySelector("audio"), "Audio player not rendered");
     const speedButton = screen.getByRole("button", {
       name: i18n.t("richText.audio.playbackSpeed"),
     });

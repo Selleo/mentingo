@@ -3,6 +3,7 @@ import {
   PERMISSIONS,
   SYSTEM_ROLE_SLUGS,
   type PermissionKey,
+  requireDefined,
 } from "@repo/shared";
 
 import { findMatchingRoute, getNavigationConfig, mapNavigationItems } from "../navigationConfig";
@@ -298,9 +299,12 @@ describe("getNavigationConfig", () => {
   ])(
     "shows Assistant to every authenticated permission set while preserving history oversight: $visiblePaths",
     ({ permissions, visiblePaths }) => {
-      const aiGroup = mapNavigationItems(forRoles([SYSTEM_ROLE_SLUGS.ADMIN])).find(
-        (group) => group.title === "navigationSideBar.ai",
-      )!;
+      const aiGroup = requireDefined(
+        mapNavigationItems(forRoles([SYSTEM_ROLE_SLUGS.ADMIN])).find(
+          (group) => group.title === "navigationSideBar.ai",
+        ),
+        "AI navigation group not found",
+      );
       const groupVisible = matchesRequirement(permissions, aiGroup.restrictedAccessRequirement);
       expect(groupVisible).toBe(visiblePaths.length > 0);
       const visibleItems = groupVisible
@@ -330,9 +334,12 @@ describe("getNavigationConfig", () => {
   });
 
   it("groups multi-role admins while keeping Conversations independently permission-gated", () => {
-    const group = forRoles([SYSTEM_ROLE_SLUGS.STUDENT, SYSTEM_ROLE_SLUGS.ADMIN]).find(
-      (item) => item.title === "navigationSideBar.ai",
-    )!;
+    const group = requireDefined(
+      forRoles([SYSTEM_ROLE_SLUGS.STUDENT, SYSTEM_ROLE_SLUGS.ADMIN]).find(
+        (item) => item.title === "navigationSideBar.ai",
+      ),
+      "AI navigation group not found",
+    );
     expect(group.isExpandable).toBe(true);
     expect(matchesRequirement([], group.items[0].accessRequirement)).toBe(true);
     expect(matchesRequirement([], group.items[1].accessRequirement)).toBe(false);
@@ -343,9 +350,10 @@ describe("getNavigationConfig", () => {
 
   it("retains a permission-authorized standalone Conversations destination for custom non-admin roles", () => {
     const groups = forRoles(["custom-reviewer"]);
-    const conversations = groups.find((group) =>
-      group.items.some((item) => item.path === "admin/ai-conversations"),
-    )!;
+    const conversations = requireDefined(
+      groups.find((group) => group.items.some((item) => item.path === "admin/ai-conversations")),
+      "Conversations navigation group not found",
+    );
     expect(conversations.isExpandable).toBe(false);
     expect(conversations.items).toHaveLength(1);
     expect(matchesRequirement([], conversations.restrictedAccessRequirement)).toBe(false);

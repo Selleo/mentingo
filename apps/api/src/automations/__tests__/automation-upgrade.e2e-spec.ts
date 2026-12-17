@@ -6,6 +6,7 @@ import {
   AUTOMATION_EVENT_KINDS,
   AUTOMATION_MAPPING_TYPES,
   AUTOMATION_NODE_KINDS,
+  requireDefined,
 } from "@repo/shared";
 import { and, eq, inArray, sql } from "drizzle-orm";
 
@@ -47,7 +48,7 @@ describe("Automation upgrade compatibility (e2e)", () => {
             event,
             name: { en: "Existing custom notification" },
             subject: { en: "Existing custom subject" },
-            content: { en: legacy.defaultDocuments.en! },
+            content: { en: requireDefined(legacy.defaultDocuments.en, "Missing English document") },
             baseLanguage: "en",
             availableLocales: ["en"],
             status: "published",
@@ -217,14 +218,20 @@ describe("Automation upgrade compatibility (e2e)", () => {
       name: publication.name,
       placeholders: publication.placeholders,
       baseLanguage: publication.baseLanguage,
-      subject: { en: publication.subject.en!, pl: "" },
-      content: { en: publication.content.en!, pl: { type: "doc", version: 1, content: [] } },
+      subject: { en: requireDefined(publication.subject.en, "Missing English subject"), pl: "" },
+      content: {
+        en: requireDefined(publication.content.en, "Missing English content"),
+        pl: { type: "doc", version: 1, content: [] },
+      },
     });
     await t.requestEmailTemplateApi("post", `/${template.id}/publish`).expect(201);
     const catalog = (await t.requestAutomationApi("get", "/workflow-templates").expect(200)).body
       .data as AutomationWorkflowTemplateResponse[];
-    const definition = catalog.find(({ key }) => key === "password_recovery")!.definition;
-    getFirstEmailStep(definition).config.template = { type: "custom", id: template.id! };
+    const { definition } = requireDefined(
+      catalog.find(({ key }) => key === "password_recovery"),
+      "Missing password_recovery workflow template",
+    );
+    getFirstEmailStep(definition).config.template = { type: "custom", id: template.id };
     const automation = await t.createAutomation(definition);
     await t.requestAutomationApi("post", `/${automation.id}/apply`).expect(201);
     await t.requestAutomationApi("post", `/${automation.id}/enable`).expect(201);

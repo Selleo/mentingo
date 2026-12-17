@@ -2,6 +2,7 @@ import {
   CALENDAR_EVENT_SOURCE_ROLES,
   CALENDAR_EVENT_SOURCE_TYPES,
   CALENDAR_EVENT_STATUSES,
+  CALENDAR_SUBSCRIPTION_EVENT_TITLE_PLACEHOLDERS,
   LIVE_TRAINING_DELIVERY_TYPES,
   LIVE_TRAINING_RESOURCE_RELATIONSHIP_TYPES,
   LIVE_TRAINING_SESSION_STATUSES,
@@ -44,6 +45,19 @@ export const calendarEventExternalPayloadSchema = Type.Object({
   availability: Type.Enum(OUTLOOK_EVENT_AVAILABILITIES),
 });
 
+export const calendarEventTitlePlaceholderSchema = Type.Union([
+  Type.Enum(CALENDAR_SUBSCRIPTION_EVENT_TITLE_PLACEHOLDERS),
+  Type.Null(),
+]);
+
+export const calendarEventSubscribedCalendarPayloadSchema = Type.Object({
+  subscriptionId: UUIDSchema,
+  calendarName: Type.String(),
+  color: Type.String(),
+  webLink: Type.Union([Type.String(), Type.Null()]),
+  titlePlaceholder: calendarEventTitlePlaceholderSchema,
+});
+
 export const calendarEventPayloadSchema = Type.Union([
   Type.Object({
     liveTraining: calendarEventLiveTrainingPayloadSchema,
@@ -56,6 +70,9 @@ export const calendarEventPayloadSchema = Type.Union([
   }),
   Type.Object({
     googleCalendar: calendarEventExternalPayloadSchema,
+  }),
+  Type.Object({
+    subscribedCalendar: calendarEventSubscribedCalendarPayloadSchema,
   }),
 ]);
 
@@ -137,6 +154,9 @@ export const calendarEventDetailsPayloadSchema = Type.Union([
   }),
   Type.Object({
     googleCalendar: calendarEventExternalPayloadSchema,
+  }),
+  Type.Object({
+    subscribedCalendar: calendarEventSubscribedCalendarPayloadSchema,
   }),
 ]);
 

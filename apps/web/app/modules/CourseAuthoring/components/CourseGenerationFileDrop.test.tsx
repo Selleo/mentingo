@@ -1,3 +1,4 @@
+import { requireDefined } from "@repo/shared";
 import { act, fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -48,7 +49,10 @@ const setup = (onUploadSource = vi.fn().mockResolvedValue("source-1"), disabled 
 describe("course generation conversation file drop", () => {
   it("uploads multiple files dropped on the full-width conversation through the composer", async () => {
     const { onUploadSource, onSelectSources } = setup(vi.fn(async (file: File) => file.name));
-    const area = screen.getByText("Conversation history").parentElement!;
+    const area = requireDefined(
+      screen.getByText("Conversation history").parentElement,
+      "Conversation history has no container",
+    );
     fireEvent.dragEnter(area, transfer());
     expect(screen.getByTestId("course-authoring-file-drop-overlay")).toHaveTextContent(
       "Attach files",

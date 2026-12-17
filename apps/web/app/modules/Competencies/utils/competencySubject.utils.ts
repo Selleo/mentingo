@@ -1,3 +1,4 @@
+import { requireDefined } from "@repo/shared";
 import { match } from "ts-pattern";
 
 import { canVerifyConditions } from "./competenciesVerifiers.utils";
@@ -73,7 +74,10 @@ export function getSubjectRequirements(
     const requirement = assessment?.requirements.find(
       (item) => item.requirement.competencyId === definition.id,
     );
-    const standing = standings.find((item) => item.competencyId === definition.id)!;
+    const standing = requireDefined(
+      standings.find((item) => item.competencyId === definition.id),
+      "Competency standing is missing for a definition",
+    );
     const currentIndex = definition.levels.findIndex(
       (level) => level.id === standing.currentLevelId,
     );
@@ -108,7 +112,10 @@ export function getCompetencySubjectDetails(
 ) {
   const standings = workspace.standings;
   const records = workspace.evidence;
-  const standing = standings.find((item) => item.competencyId === definition.id)!;
+  const standing = requireDefined(
+    standings.find((item) => item.competencyId === definition.id),
+    "Competency standing is missing for a definition",
+  );
   const current = definition.levels.find((level) => level.id === standing.currentLevelId);
   const currentIndex = definition.levels.findIndex((level) => level.id === current?.id);
   const nextLevel = definition.levels[currentIndex + 1];

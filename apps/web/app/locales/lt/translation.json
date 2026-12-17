@@ -221,7 +221,9 @@
       "accessDenied": "Neturite leidimo eksportuoti šio turinio.",
       "liveTrainingIncomplete": "Su šiuo kursu susieti tiesioginiai mokymai yra neišsamūs ir negali būti eksportuoti.",
       "courseNotFound": "Eksportuojamas kursas nerastas.",
-      "categoryNotFound": "Kurso kategorija nerasta."
+      "categoryNotFound": "Kurso kategorija nerasta.",
+      "assetTooLarge": "Kurso failai per dideli, kad tilptų į Mentingo paketą.",
+      "archiveTooLarge": "Mentingo paketas per didelis."
     },
     "progress": {
       "waiting": "Laukiama pradžios…",
@@ -1413,9 +1415,6 @@
     "loading": "Įvykiai įkeliami",
     "empty": "Nėra įvykių",
     "today": "Šiandien",
-    "legend": {
-      "label": "Šaltiniai"
-    },
     "microsoft": {
       "staleWarning": "Microsoft įvykiai gali būti pasenę. Prijunkite iš naujo arba kartokite paskyros nustatymuose.",
       "horizonNotice": "Microsoft įvykiai importuojami nuo 30 dienų praeityje iki 6 mėnesių į priekį, todėl šis laikotarpis gali būti nepilnas."
@@ -1562,6 +1561,9 @@
       "courseDueDateRequired": "Norint sukurti kurso kalendoriaus įvykį, būtina nurodyti terminą.",
       "courseTitleRequired": "Norint sukurti kurso kalendoriaus įvykį, būtinas kurso pavadinimas.",
       "courseDueDateCalendarSyncFailed": "Nepavyko sinchronizuoti kurso termino su kalendoriumi."
+    },
+    "sidebar": {
+      "myCalendars": "Mano kalendoriai"
     }
   },
   "liveTrainingView": {
@@ -3106,7 +3108,12 @@
       "aiCourseCreation": "AI kursų kūrimas",
       "notAddedLanguages": "Nepridėta",
       "baseLanguage": "Numatytoji",
-      "generateMissingTranslationsDescription": "Ar tikrai norite sugeneruoti trūkstamus vertimus? Šis veiksmas gali užtrukti keletą akimirkų."
+      "translationJobPreparing": "Ruošiamas vertimas…",
+      "translationJobRunning": "Verčiamas kursas…",
+      "translationJobSaving": "Saugomi vertimai…",
+      "translationJobProgress": "{{completedFields}} iš {{totalFields}} elementų",
+      "translationJobFailed": "Vertimas sustojo. Paleiskite jį dar kartą, kad tęstumėte.",
+      "generateMissingTranslationsDescription": "Vertimas vyksta fone. Galite užverti šį puslapį ir vėliau patikrinti eigą."
     },
     "toast": {
       "courseNotFound": "Kursas nerastas",
@@ -4371,7 +4378,10 @@
         "averageLearningTime": "Vidutinis mokymosi laikas",
         "averageLearningTimeTooltip": "Vidutinis laikas, kurį visi naudotojai praleidžia šiame kurse.",
         "activeStudents": "Aktyvūs mokiniai",
-        "activeStudentsTooltip": "Studentų, kurie įsitraukė į kursą, skaičius."
+        "activeStudentsTooltip": "Studentų, kurie įsitraukė į kursą, skaičius.",
+        "enrolledCountCaption": "žmonės kurse",
+        "completionRateCaption": "{{completed}} iš {{total}} žmonių",
+        "perPersonCaption": "vidutiniškai vienam žmogui"
       },
       "empty": {
         "noUsers": "Nėra vartotojų",
@@ -4467,13 +4477,27 @@
     }
   },
   "courseChapterView": {
+    "legend": {
+      "completed": "Baigta",
+      "inProgress": "Vykdoma",
+      "notStarted": "Reikia atlikti",
+      "blocked": "Užrakinta",
+      "awaitingReview": "Laukia įvertinimo",
+      "failed": "Neišlaikyta"
+    },
     "other": {
       "lesson": "Pamoka",
       "lessons": "Pamokos",
       "quiz": "Viktorina",
       "quizzes": "Viktorinos",
       "free": "Nemokama",
-      "public": "Viešas"
+      "public": "Viešas",
+      "editLesson": "Redaguoti pamoką {{title}}",
+      "questionCount_one": "{{count}} klausimas",
+      "questionCount_few": "{{count}} klausimai",
+      "questionCount_many": "{{count}} klausimo",
+      "questionCount_other": "{{count}} klausimų",
+      "statusLegend": "Pamokų būsenų legenda"
     }
   },
   "forgotPasswordView": {
@@ -5053,7 +5077,7 @@
     },
     "courseChat": {
       "title": "Kurso diskusija",
-      "newThreadPlaceholder": "Pradėkite naują diskusiją...",
+      "newThreadPlaceholder": "Užduokite klausimą arba pasidalykite mintimi…",
       "startThread": "Pradėti temą",
       "messagesTitle": "Žinutės",
       "noThreadSelected": "Pasirinkite temą",
@@ -5081,7 +5105,8 @@
       "mentionedToast": "Kažkas paminėjo jus kurso diskusijoje.",
       "sendError": "Nepavyko išsiųsti žinutės.",
       "deleteError": "Nepavyko ištrinti žinutės.",
-      "reactionError": "Nepavyko išsaugoti reakcijos."
+      "reactionError": "Nepavyko išsaugoti reakcijos.",
+      "publish": "Paskelbti"
     }
   },
   "studentChapterView": {
@@ -6902,6 +6927,10 @@
       "enabled": "Įjungta",
       "disabled": "Išjungta"
     },
+    "editMode": {
+      "title": "Redagavimo režimas",
+      "hint": "Spustelėkite elementą, kad jį pakeistumėte"
+    },
     "learningMode": {
       "title": "Šį kursą mokotės mokymosi režimu",
       "description": "Jūsų mokymosi pažanga stebima. Baigtos pamokos įtraukiamos į asmeninę pažangą ir kurso statistiką.",
@@ -6914,12 +6943,11 @@
       "manageCategories": "Tvarkyti kategorijas",
       "settingsDescription": "Tvarkykite šio kurso nustatymus.",
       "titlePlaceholder": "Įveskite kurso pavadinimą...",
-      "editMedia": "Redaguoti mediją",
+      "editMedia": "Keisti viršelį",
+      "chaptersProgress_one": "{{completed}} iš {{total}} skyriaus",
+      "chaptersProgress_few": "{{completed}} iš {{total}} skyrių",
+      "chaptersProgress_other": "{{completed}} iš {{total}} skyrių",
       "continueLearning": "Tęsti mokymąsi",
-      "courseDetails": "Kurso informacija",
-      "closeDetails": "Uždaryti kurso informaciją",
-      "aboutCourse": "Apie šį kursą",
-      "description": "Aprašymas",
       "descriptionPlaceholder": "Įveskite kurso aprašymą...",
       "whatYouWillMaster": "Ko išmoksite",
       "noLearningOutcomes": "Mokymosi rezultatai dar nepridėti.",
@@ -6954,8 +6982,10 @@
       "save": "Įkelti mediją"
     },
     "stats": {
+      "showCertificate": "Rodyti sertifikatą",
       "yourProgress": "Jūsų pažanga",
       "remaining": "liko",
+      "remainingApprox": "Liko apie {{time}}.",
       "courseFinished": "Kursas baigtas",
       "chapterProgress_one": "{{completed}} / {{total}} skyrius",
       "chapterProgress_few": "{{completed}} / {{total}} skyriai",
@@ -6965,7 +6995,7 @@
         "hours": "{{hours}} val.",
         "hoursAndMinutes": "{{hours}} val. {{minutes}} min."
       },
-      "trackProgress": "kad galėtumėte stebėti pažangą.",
+      "trackProgressHint": "Pažanga atsiras, kai pradėsite mokytis.",
       "deadline": "Terminas",
       "daysLeft_one": "Liko {{count}} diena",
       "daysLeft_few": "Liko {{count}} dienos",
@@ -6975,7 +7005,12 @@
       "notIssuedYet": "Dar neišduotas",
       "certificateDate": "Išduota",
       "certificateExpiry": "Galioja iki",
-      "aboutAuthor": "Apie autorių"
+      "aboutAuthor": "Apie autorių",
+      "language": "Kalba",
+      "participants": "Dalyviai",
+      "updated": "Atnaujinta",
+      "details": "Informacija",
+      "author": "Autorius"
     },
     "certificate": {
       "close": "Uždaryti sertifikato nustatymus",
@@ -7008,6 +7043,7 @@
     },
     "contents": {
       "title": "Turinys",
+      "students": "Studentai",
       "statistics": "Statistika",
       "edit": "Redaguoti turinį",
       "missingTranslationsTitle": "Trūksta vertimų",
@@ -7032,7 +7068,27 @@
         "quiz": "Testas",
         "aiMentor": "DI mentorius",
         "lesson": "Pamoka"
-      }
+      },
+      "about": "Apie kursą"
+    },
+    "about": {
+      "descriptionTitle": "Kurso aprašymas",
+      "learningOutcomesTitle": "Mokymosi rezultatai",
+      "empty": "Šis kursas dar neturi aprašymo ar mokymosi rezultatų.",
+      "editDescription": "Redaguoti kurso aprašymą"
+    },
+    "settingsCard": {
+      "title": "Kurso nustatymai",
+      "language": "Kalba",
+      "category": "Kategorija",
+      "certificate": "Sertifikatas",
+      "certificateDescription": "Užbaigus visas pamokas",
+      "configure": "Konfigūruoti",
+      "deadline": "Užbaigimo terminas",
+      "nearestDeadline": "Artimiausias terminas",
+      "noDeadline": "Termino nėra",
+      "moreSettings": "Daugiau nustatymų",
+      "lessSettings": "Mažiau nustatymų"
     }
   },
   "courseAuthoring": {
@@ -8400,6 +8456,7 @@
       "discussionReply": "Nauji atsakymai diskusijoje",
       "tenantUserCapacity": "Įspėjimas apie naudotojų talpą",
       "contentMarketplaceCourseUpdate": "Kurso atnaujinimas marketplace",
+      "newPublicCourse": "Naujas viešas kursas",
       "courseDueDatesAtRisk": "Kursų terminams kyla grėsmė"
     },
     "canvas": {
@@ -10308,7 +10365,8 @@
   "coursesViewToggle": {
     "label": "Kursų rodinys",
     "catalogue": "Katalogas",
-    "table": "Kursų valdymas"
+    "table": "Kursų valdymas",
+    "list": "Kursų sąrašas"
   },
   "platformFeatures": {
     "needsSetup": {
@@ -10718,5 +10776,99 @@
   "topBar": {
     "notificationsUnread": "Pranešimai, neskaityti: {{count}}",
     "helpMenu": "Pagalba"
+  },
+  "calendarSubscription": {
+    "sidebar": {
+      "title": "Kiti kalendoriai",
+      "alwaysVisible": "Visada matomas – nustatė administratorius",
+      "changeColor": "Keisti {{name}} spalvą",
+      "addCalendar": "Pridėti kalendorių"
+    },
+    "action": {
+      "add": "Pridėti kalendorių",
+      "save": "Išsaugoti pakeitimus",
+      "edit": "Redaguoti kalendorių",
+      "delete": "Ištrinti kalendorių",
+      "sync": "Sinchronizuoti dabar",
+      "resetColor": "Naudoti numatytąją spalvą",
+      "manage": "Tvarkyti bendrinamus kalendorius"
+    },
+    "manage": {
+      "title": "Bendrinami kalendoriai",
+      "description": "Prijunkite išorinius kalendorius (pvz., „Google“ kalendorių), kad jie būtų matomi Mentingo visiems, pasirinktoms grupėms arba konkretiems žmonėms.",
+      "empty": "Bendrinamų kalendorių dar nėra. Pridėkite pirmąjį."
+    },
+    "form": {
+      "createTitle": "Pridėti bendrinamą kalendorių",
+      "editTitle": "Redaguoti bendrinamą kalendorių",
+      "description": "Įvykiai kopijuojami iš kalendoriaus iCal adreso ir atnaujinami kas 30 minučių. Mentingo jie skirti tik skaityti.",
+      "name": "Kalendoriaus pavadinimas",
+      "namePlaceholder": "pvz., Įmonės atostogos",
+      "feedUrl": "iCal adresas",
+      "feedUrlHelp": "„Google“ kalendorius: Nustatymai → jūsų kalendorius → Slaptas adresas iCal formatu.",
+      "feedUrlKeepCurrent": "Palikite tuščią, kad liktų dabartinis adresas ({{host}})",
+      "defaultColor": "Numatytoji spalva",
+      "visibility": {
+        "label": "Kas gali matyti",
+        "everyone": "Visi",
+        "groups": "Grupės",
+        "users": "Konkretūs žmonės"
+      },
+      "groups": "Grupės",
+      "groupsPlaceholder": "Ieškoti grupių",
+      "users": "Žmonės",
+      "usersPlaceholder": "Ieškoti žmonių",
+      "noResults": "Rezultatų nėra",
+      "alwaysVisible": "Visada matomas",
+      "alwaysVisibleHelp": "Žmonės gali keisti spalvą, bet negali paslėpti šio kalendoriaus.",
+      "feedUrlPlaceholder": "https://calendar.google.com/calendar/ical/…/basic.ics",
+      "searching": "Ieškoma…"
+    },
+    "validation": {
+      "nameRequired": "Įveskite kalendoriaus pavadinimą",
+      "feedUrlRequired": "Įveskite kalendoriaus iCal adresą",
+      "targetsRequired": "Pasirinkite bent vieną parinktį"
+    },
+    "status": {
+      "synced": "Sinchronizuota",
+      "syncedAgo": "Sinchronizuota {{time}}",
+      "syncing": "Sinchronizuojama…",
+      "error": {
+        "feed_unreachable": "Kalendoriaus adresas nepasiekiamas",
+        "feed_invalid": "Adresas negrąžina tinkamo kalendoriaus",
+        "feed_too_large": "Kalendorius per didelis sinchronizuoti",
+        "sync_failed": "Sinchronizuoti nepavyko – bus bandoma dar kartą automatiškai",
+        "feed_access_denied": "Prieiga uždrausta – naudokite slaptą kalendoriaus iCal adresą arba padarykite kalendorių viešą"
+      }
+    },
+    "delete": {
+      "title": "Ištrinti bendrinamą kalendorių?",
+      "description": "„{{name}}“ ir jo įvykiai bus pašalinti visiems. Šio veiksmo anuliuoti negalima."
+    },
+    "details": {
+      "openLink": "Atidaryti įvykio nuorodą"
+    },
+    "toast": {
+      "created": "Kalendorius pridėtas. Įvykiai netrukus pasirodys.",
+      "updated": "Kalendorius atnaujintas",
+      "deleted": "Kalendorius ištrintas",
+      "syncQueued": "Kalendoriaus sinchronizavimas pradėtas",
+      "saveFailed": "Nepavyko išsaugoti kalendoriaus",
+      "deleteFailed": "Nepavyko ištrinti kalendoriaus",
+      "syncFailed": "Nepavyko pradėti sinchronizavimo",
+      "preferencesFailed": "Nepavyko atnaujinti kalendoriaus nustatymų"
+    },
+    "errors": {
+      "notFound": "Kalendorius nerastas",
+      "invalidFeedUrl": "Įveskite tinkamą viešą https:// arba webcal:// kalendoriaus adresą",
+      "targetsRequired": "Pasirinkite bent vieną grupę arba žmogų",
+      "targetNotFound": "Kai kurių pasirinktų grupių ar žmonių nebėra",
+      "alwaysVisible": "Šis kalendorius visada matomas ir jo paslėpti negalima",
+      "syncCooldown": "Kalendorius ką tik sinchronizuotas. Bandykite dar kartą po minutės."
+    },
+    "eventTitle": {
+      "private": "Privatus įvykis",
+      "untitled": "Įvykis be pavadinimo"
+    }
   }
 }

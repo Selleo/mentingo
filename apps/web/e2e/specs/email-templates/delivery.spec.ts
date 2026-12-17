@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 
+import { requireDefined } from "@repo/shared";
+
 import { USER_ROLE } from "~/config/userRoles";
 
 import { TOAST_HANDLES } from "../../data/common/handles";
@@ -22,11 +24,13 @@ test("send test delivers unsaved content with sample variables only to the curre
   await withWorkerPage(USER_ROLE.admin, async ({ page }) => {
     const template = await createEmailTemplate();
     const user = (await apiClient.api.authControllerCurrentUser()).data.data;
-    const sample = template.placeholders!.find(
-      (placeholder) => placeholder.name === EMAIL_TEMPLATE_DATA.variable,
-    )!.sampleValue;
+    const placeholders = requireDefined(template.placeholders, "Template has no placeholders");
+    const sample = requireDefined(
+      placeholders.find((placeholder) => placeholder.name === EMAIL_TEMPLATE_DATA.variable),
+      "Template has no sample placeholder",
+    ).sampleValue;
     const subject = `E2E delivery ${randomUUID()}`;
-    await openEmailTemplateFlow(page, template.id!);
+    await openEmailTemplateFlow(page, template.id);
     await editEmailTemplateFlow(page, {
       subject: subject,
       text: { index: 0, value: `Unsaved invitation: {{ ${EMAIL_TEMPLATE_DATA.variable} }}` },
@@ -38,15 +42,18 @@ test("send test delivers unsaved content with sample variables only to the curre
       recipient: user.email,
       subjectIncludes: subject,
     });
-    const recipients = message.Content?.Headers?.To ?? message.headers?.To;
+    const recipients = requireDefined(
+      message.Content?.Headers?.To ?? message.headers?.To,
+      "Message has no recipients",
+    );
     expect(recipients).toHaveLength(1);
-    expect(recipients![0]).toContain(user.email);
+    expect(recipients[0]).toContain(user.email);
     const bodies = getMessageBodies(message).join("\n");
     expect(bodies).toContain(`Unsaved invitation: ${sample}`);
     expect(bodies).not.toContain(`{{ ${EMAIL_TEMPLATE_DATA.variable} }}`);
     await expect(page.getByTestId(EMAIL_TEMPLATES_HANDLES.SUBJECT)).toHaveValue(subject);
     await expect(page.getByTestId(EMAIL_TEMPLATES_HANDLES.SAVE_MENU)).toBeEnabled();
-    const saved = await factory.getById(template.id!);
+    const saved = await factory.getById(template.id);
     expect(saved.subject).toEqual(template.subject);
     expect(saved.content).toEqual(template.content);
   });

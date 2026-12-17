@@ -1,4 +1,4 @@
-import { BadRequestException, Inject, Injectable, Logger } from "@nestjs/common";
+import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import { ENTITY_TYPES, type SupportedLanguages } from "@repo/shared";
 import { match } from "ts-pattern";
 
@@ -37,14 +37,13 @@ import { CourseDetailService } from "../overview/course-detail.service";
 
 import { CourseTranslationRepository } from "./course-translation.repository";
 
+import type { CourseTranslationPlan } from "./course-translation-job.types";
 import type { ContextualCourseTranslationType, CourseTranslationType } from "../types/course.types";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import type { CurrentUserType } from "src/common/types/current-user.type";
 
 @Injectable()
 export class CourseTranslationService {
-  private readonly logger = new Logger(CourseTranslationService.name);
-
   constructor(
     @Inject(DB) private readonly db: DatabasePg,
     private readonly courseDetailService: CourseDetailService,
@@ -171,6 +170,26 @@ export class CourseTranslationService {
     language: SupportedLanguages,
     currentUser: CurrentUserType,
   ) {
+    const plan = await this.getTranslationPlan(courseId, language, currentUser);
+    if (!plan.fields.length) {
+      throw new BadRequestException({ message: "adminCourseView.toast.noMissingTranslations" });
+    }
+
+    const generatedChunks = await this.aiService.generateMissingTranslations(
+      plan.fields,
+      language,
+      courseId,
+    );
+    await this.db.transaction((trx) =>
+      this.applyTranslationPlan(courseId, language, plan, generatedChunks.flat(), trx),
+    );
+  }
+
+  async getTranslationPlan(
+    courseId: UUIDType,
+    language: SupportedLanguages,
+    currentUser: CurrentUserType,
+  ): Promise<CourseTranslationPlan> {
     await this.masterCourseService.assertCourseContentEditable(courseId);
 
     const { baseLanguage, availableLocales } = await this.localizationService.getBaseLanguage(
@@ -207,65 +226,53 @@ export class CourseTranslationService {
       ),
     ]);
 
-    const contextualTranslations = [
-      ...fieldTranslations,
-      ...quizTranslations,
-      ...mentorTranslations,
-      ...judgeTranslations,
-    ];
-
-    if (!contextualTranslations.length) {
-      throw new BadRequestException({ message: "adminCourseView.toast.noMissingTranslations" });
-    }
-
-    this.logger.debug(
-      `Generating missing course translations courseId=${courseId} language=${language} count=${contextualTranslations.length}`,
-    );
-
-    const generatedChunks = await this.aiService.generateMissingTranslations(
-      contextualTranslations,
-      language,
-      courseId,
-    );
-
-    const translatedValues = generatedChunks.flat(1);
-    if (contextualTranslations.length !== translatedValues.length) {
-      throw new BadRequestException("adminCourseView.toast.mismatchContentLength");
-    }
-
-    await this.db.transaction(async (trx) => {
-      for (let index = 0; index < translatedValues.length; index++) {
-        const translation = contextualTranslations[index].data;
-        const translatedValue =
-          translation.field === assessmentQuestions.prompt
-            ? this.preserveBlankPromptMarkers(translation.base, translatedValues[index])
-            : translatedValues[index];
-
-        if (translation.quizTarget) {
-          await this.persistQuizTranslation(translation, translatedValue, language, trx);
-          continue;
-        }
-
-        await this.courseTranslationRepository.updateLocalizedField(
-          translation,
-          language,
-          translatedValue,
-          trx,
-        );
-      }
-
-      const quizLessonIds = baseCourse.chapters.flatMap((chapter) =>
+    return {
+      fields: [
+        ...fieldTranslations,
+        ...quizTranslations,
+        ...mentorTranslations,
+        ...judgeTranslations,
+      ],
+      quizLessonIds: baseCourse.chapters.flatMap((chapter) =>
         (chapter.lessons ?? [])
           .filter((lesson) => lesson.type === LESSON_TYPES.QUIZ)
           .map(({ id }) => id),
-      );
-      await this.courseTranslationRepository.addAssessmentLocale(quizLessonIds, language, trx);
-    });
+      ),
+      baseLanguage,
+    };
+  }
 
-    await this.outboxPublisher.publish(new CourseDurationRefreshRequestedEvent({ courseId }));
-    this.logger.debug(
-      `Imported missing course translations courseId=${courseId} language=${language} count=${translatedValues.length}`,
-    );
+  async applyTranslationPlan(
+    courseId: UUIDType,
+    language: SupportedLanguages,
+    plan: CourseTranslationPlan,
+    values: string[],
+    trx: DatabasePg,
+  ) {
+    if (plan.fields.length !== values.length) {
+      throw new BadRequestException("adminCourseView.toast.mismatchContentLength");
+    }
+    for (const [index, { data: translation }] of plan.fields.entries()) {
+      const translatedValue =
+        translation.field === assessmentQuestions.prompt
+          ? this.preserveBlankPromptMarkers(translation.base, values[index])
+          : values[index];
+
+      if (translation.quizTarget) {
+        await this.persistQuizTranslation(translation, translatedValue, language, trx);
+        continue;
+      }
+
+      await this.courseTranslationRepository.updateLocalizedField(
+        translation,
+        language,
+        translatedValue,
+        trx,
+      );
+    }
+
+    await this.courseTranslationRepository.addAssessmentLocale(plan.quizLessonIds, language, trx);
+    await this.outboxPublisher.publish(new CourseDurationRefreshRequestedEvent({ courseId }), trx);
   }
 
   private async collectMissingQuizTranslations(

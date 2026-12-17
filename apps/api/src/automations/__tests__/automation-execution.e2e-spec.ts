@@ -1,14 +1,28 @@
 import { randomUUID } from "node:crypto";
 
-import { AUTOMATION_MAX_EMAIL_DELIVERY_ATTEMPTS, SYSTEM_ROLE_SLUGS } from "@repo/shared";
+import {
+  AUTOMATION_EVENT_KINDS,
+  AUTOMATION_MAX_EMAIL_DELIVERY_ATTEMPTS,
+  requireDefined,
+  SUPPORTED_LANGUAGES,
+  SYSTEM_ROLE_SLUGS,
+} from "@repo/shared";
 import { eq } from "drizzle-orm";
 
-import { NotificationEvent } from "src/automation-execution/events/notification-event";
+import {
+  AUTOMATION_EMAIL_DELIVERY_INSERT_BATCH_SIZE,
+  AUTOMATION_EMAIL_DELIVERY_REQUEST_BATCH_SIZE,
+} from "src/automation-execution/automation-execution.constants";
+import {
+  AutomationEmailDeliveriesRequestedEvent,
+  NotificationEvent,
+} from "src/automation-execution/events/notification-event";
 import { AutomationEmailDeliveryStateService } from "src/automation-execution/services/automation-email-delivery-state.service";
 import { AutomationRecoveryAndCleanupService } from "src/automation-execution/services/automation-recovery-and-cleanup.service";
 import {
   automationEmailDeliveries,
   automationRuns,
+  outboxEvents,
   permissionRoles,
   users,
 } from "src/storage/schema";
@@ -201,6 +215,71 @@ describe("Automation event-to-delivery execution (e2e)", () => {
     expect(t.adapter.getAllEmails()).toHaveLength(2);
   });
 
+  it("creates every delivery of a large audience and queues each recipient's first email in bulk", async () => {
+    const template = await t.createEmailTemplate();
+    await t.requestEmailTemplateApi("post", `/${template.id}/publish`).expect(201);
+    const body = createWelcomeAutomationDefinition();
+    const first = getFirstEmailStep(body);
+    first.config.template = { type: "custom", id: template.id };
+    body.workflow.steps.push({ ...structuredClone(first), id: randomUUID(), parentId: first.id });
+    await t.createEnabledAutomation(body);
+    const recipientsCount =
+      Math.max(
+        AUTOMATION_EMAIL_DELIVERY_INSERT_BATCH_SIZE,
+        AUTOMATION_EMAIL_DELIVERY_REQUEST_BATCH_SIZE,
+      ) + 1;
+    const notification = new NotificationEvent({
+      occurrenceId: randomUUID(),
+      kind: AUTOMATION_EVENT_KINDS.WELCOME,
+      recipients: [...Array(recipientsCount).keys()].map((index) => ({
+        itemId: `learner-${index}`,
+        email: `learner-${index}@example.com`,
+        language: SUPPORTED_LANGUAGES.EN,
+        eventFields: { courses_link: "https://academy.example/courses" },
+      })),
+    });
+    const countDeliveryRequestEvents = async () =>
+      (
+        await t.runAsTenant(t.defaultTenantId, () =>
+          t.db
+            .select({ id: outboxEvents.id })
+            .from(outboxEvents)
+            .where(eq(outboxEvents.eventType, AutomationEmailDeliveriesRequestedEvent.name)),
+        )
+      ).length;
+    const deliveryRequestEventsBefore = await countDeliveryRequestEvents();
+
+    await t.publishNotificationAndGetRuns(notification);
+
+    const deliveries = await t.runAsTenant(t.defaultTenantId, () =>
+      t.db
+        .select({
+          id: automationEmailDeliveries.id,
+          stepOrder: automationEmailDeliveries.stepOrder,
+        })
+        .from(automationEmailDeliveries)
+        .innerJoin(automationRuns, eq(automationRuns.id, automationEmailDeliveries.runId))
+        .where(eq(automationRuns.occurrenceId, notification.notificationData.occurrenceId)),
+    );
+    const queuedJobs = await t.queue.getJobs(["waiting"]);
+    const firstStepDeliveryIds = deliveries
+      .filter(({ stepOrder }) => stepOrder === 0)
+      .map(({ id }) => id);
+
+    expect({
+      deliveriesCount: deliveries.length,
+      deliveryRequestEventsCount:
+        (await countDeliveryRequestEvents()) - deliveryRequestEventsBefore,
+      queuedDeliveryIds: queuedJobs.map(({ data }) => data.emailDeliveryId).sort(),
+    }).toEqual({
+      deliveriesCount: recipientsCount * 2,
+      deliveryRequestEventsCount: Math.ceil(
+        recipientsCount / AUTOMATION_EMAIL_DELIVERY_REQUEST_BATCH_SIZE,
+      ),
+      queuedDeliveryIds: firstStepDeliveryIds.sort(),
+    });
+  });
+
   it("retries transient transport failures and records only safe reason codes", async () => {
     const { run, deliveries } = await start();
     const send = jest
@@ -238,8 +317,14 @@ describe("Automation event-to-delivery execution (e2e)", () => {
     });
     const [run] = await t.publishNotificationAndGetRuns(event);
     const deliveries = (await t.getAutomationRun(run.id)).deliveries;
-    const failing = deliveries.find(({ recipientEmail }) => recipientEmail === t.student.email)!;
-    const success = deliveries.find(({ recipientEmail }) => recipientEmail === t.admin.email)!;
+    const failing = requireDefined(
+      deliveries.find(({ recipientEmail }) => recipientEmail === t.student.email),
+      "Missing student delivery",
+    );
+    const success = requireDefined(
+      deliveries.find(({ recipientEmail }) => recipientEmail === t.admin.email),
+      "Missing admin delivery",
+    );
     await t.deliverAutomationEmail(success.id);
     const send = jest.spyOn(t.adapter, "sendMail").mockRejectedValue(new Error("Unavailable"));
     try {
@@ -351,7 +436,7 @@ describe("Automation event-to-delivery execution (e2e)", () => {
     const template = await t.createEmailTemplate();
     await t.requestEmailTemplateApi("post", `/${template.id}/publish`).expect(201);
     const body = createWelcomeAutomationDefinition();
-    getFirstEmailStep(body).config.template = { type: "custom", id: template.id! };
+    getFirstEmailStep(body).config.template = { type: "custom", id: template.id };
     const { run, deliveries } = await start(body);
     await t
       .requestEmailTemplateApi("patch", `/${template.id}`)

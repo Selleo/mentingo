@@ -170,6 +170,21 @@ The audio driver sends chunks and `STOP_AUDIO`, then observes the final transcri
 
 Reassessment must retain original input/output and source-report hashes, identify imports explicitly, and preserve prior failures and contract corrections. If a local receipt is lost, recover only identities established by preserved strict verification and mark the recovery; never invent unavailable run names or media receipt fields. Keep any duplicate import separately and select the original verified root rather than replacing it opportunistically.
 
+### Evaluate whole-course translation
+
+Use disposable local PostgreSQL and Redis instances with the backend test environment and the intended translation provider configured. Set `DATABASE_TEST_URL` to a separate loopback database named `translation_eval_<hex>`. The experiment creates fresh English content with a Polish target locale, including two rich-text lessons and a quiz.
+
+```sh
+NODE_OPTIONS=--experimental-vm-modules RUN_LIVE_COURSE_TRANSLATION=1 \
+LIVE_COURSE_TRANSLATION_ROUTE=core LIVE_COURSE_TRANSLATION_REPORT=/tmp/course-translation.json \
+pnpm -C apps/api test:e2e --runInBand \
+  --runTestsByPath test/evaluations/long-course-translation-live.e2e-spec.ts
+```
+
+Set `LIVE_COURSE_TRANSLATION_FIXTURE=scale` for six chapters, 24 rich-text lessons and one quiz. The test starts the translation job through authenticated Core HTTP, dispatches the outbox event to the worker and polls the same job until it settles. It verifies the completed field count, saved locale, original content, rich-text structure and quiz options. The selected route must match every observed translation call.
+
+The local report records prompt fingerprints, estimated serialized tokens, peak parallel batches, provider statuses seen by Core and time to persisted readback. Run comparisons sequentially with the same fixture, route, model and prompt configuration. For meaning and consistent terminology, review the synthetic saved output separately. Token estimates describe serialized messages. Provider billing may also include reasoning and retries.
+
 ## 6. Record actual results in Langfuse
 
 First run the model/application and retain its real report. Then upload it separately. Python needs the OpenTelemetry SDK and OTLP HTTP exporter (the existing Luma API environment has these dependencies). Set `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` for the verified Core project through normal secret tooling. The recorder verifies the setup project ID; it never runs the model/application or creates model connections.

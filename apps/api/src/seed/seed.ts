@@ -6,6 +6,7 @@ import {
   COURSE_ENROLLMENT,
   SYSTEM_ROLE_SLUGS,
   SUPPORTED_LANGUAGES,
+  requireDefined,
 } from "@repo/shared";
 import { addDays, format, subMonths } from "date-fns";
 import * as dotenv from "dotenv";
@@ -73,7 +74,10 @@ if (!("DATABASE_URL" in process.env) && !("MIGRATOR_DATABASE_URL" in process.env
   throw new Error("MIGRATOR_DATABASE_URL or DATABASE_URL not found on .env");
 }
 
-const connectionString = process.env.MIGRATOR_DATABASE_URL || process.env.DATABASE_URL!;
+const connectionString = requireDefined(
+  process.env.MIGRATOR_DATABASE_URL || process.env.DATABASE_URL,
+  "MIGRATOR_DATABASE_URL or DATABASE_URL is required",
+);
 const sqlConnect = postgres(connectionString);
 const db = drizzle(sqlConnect) as DatabasePg;
 

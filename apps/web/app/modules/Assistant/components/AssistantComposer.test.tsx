@@ -1,3 +1,4 @@
+import { requireDefined } from "@repo/shared";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -166,13 +167,13 @@ describe("AssistantComposer", () => {
     fireEvent.click(mic());
     expect(mic()).toBeDisabled();
     fireEvent.keyDown(textarea(), { key: "Enter" });
-    fireEvent.submit(textarea().closest("form")!);
+    fireEvent.submit(requireDefined(textarea().closest("form"), "Composer form not found"));
     await act(async () => starting.resolve(true));
     fireEvent.keyDown(textarea(), { key: "Enter" });
     fireEvent.click(stop());
     expect(screen.getByRole("status")).toHaveTextContent("Transcribing…");
     fireEvent.keyDown(textarea(), { key: "Enter" });
-    fireEvent.submit(textarea().closest("form")!);
+    fireEvent.submit(requireDefined(textarea().closest("form"), "Composer form not found"));
     expect(screen.getByTestId(ASSISTANT_HANDLES.SEND)).toBeDisabled();
     await act(async () => stopping.resolve());
     // Stop acknowledgement can precede the socket's final transcript.

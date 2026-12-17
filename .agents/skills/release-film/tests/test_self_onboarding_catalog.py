@@ -569,7 +569,7 @@ class RegistryTests(unittest.TestCase):
         loaded = catalog.load_catalog(repo / '.agents/skills/release-film/projects/mentingo-self-onboarding.json')
         public = json.loads((repo / 'packages/shared/src/constants/self-onboarding-areas.json').read_text())
         report = catalog.validate_app_coverage(loaded, public, repo)
-        self.assertEqual(report, {'areas': 33, 'specs': 62, 'flows': 251, 'videos': 108})
+        self.assertEqual(report, {'areas': 33, 'specs': 62, 'flows': 253, 'videos': 109})
         original_glob = Path.glob
         def python312_glob(path, pattern):
             found = original_glob(path, pattern)
@@ -722,7 +722,7 @@ class RegistryTests(unittest.TestCase):
                     for feature in loaded['domains'] if feature['domain'] in original_ids]
         self.assertEqual(sum(len(row[1]) for row in retained), 81)
         self.assertEqual(sum(len(row[2]) for row in retained), 29)
-        self.assertEqual(hashlib.sha256(json.dumps(retained, sort_keys=True).encode()).hexdigest(), '6636b00ec4dc6ee0f06148784f0f8a61b7d5e0b17ab9a6c587d98bf15efc6708')
+        self.assertEqual(hashlib.sha256(json.dumps(retained, sort_keys=True).encode()).hexdigest(), '51df89e83c0e9f741d140ad2d65a596ed46571e701cb56cf70b2604e9971c577')
 
     def test_articles_spec_selects_its_supported_ui_flows(self):
         path = Path(__file__).resolve().parents[1] / 'projects' / 'mentingo-self-onboarding.json'

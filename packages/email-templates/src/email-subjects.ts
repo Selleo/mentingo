@@ -237,6 +237,15 @@ export const EMAIL_SUBJECTS_TRANSLATIONS = {
     es: "Actualizaciones de cursos en el marketplace",
     fr: "Mises à jour de cours dans le marketplace",
   },
+  newPublicCourseEmail: {
+    en: "New course available - {{courseName}}",
+    pl: "Nowy kurs dostępny - {{courseName}}",
+    de: "Neuer Kurs verfügbar - {{courseName}}",
+    lt: "Naujas kursas prieinamas - {{courseName}}",
+    cs: "Nový kurz k dispozici - {{courseName}}",
+    es: "Nuevo curso disponible - {{courseName}}",
+    fr: "Nouveau cours disponible - {{courseName}}",
+  },
 } as const;
 
 export const getEmailSubject = (

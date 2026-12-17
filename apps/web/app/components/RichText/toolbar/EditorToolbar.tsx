@@ -51,7 +51,7 @@ type ToolbarButtonProps = {
 };
 
 const ToolbarSection = ({ children }: { children: React.ReactNode }) => (
-  <div className="flex items-center gap-x-1 border-r border-neutral-200 pr-2 last:border-r-0 last:pr-0">
+  <div className="flex items-center gap-x-0.5 border-r border-neutral-200 pr-1.5 last:border-r-0 last:pr-0">
     {children}
   </div>
 );
@@ -69,9 +69,10 @@ const ToolbarIconButton = ({
       <Button
         data-testid={testId}
         type="button"
-        size="sm"
+        variant="ghost"
+        size="icon"
         disabled={disabled}
-        className={cn("bg-transparent text-black", {
+        className={cn("size-8 rounded-md bg-transparent text-black", {
           "bg-primary-100": isActive,
           "hover:bg-primary-100": !isActive && !disabled,
         })}
@@ -118,11 +119,11 @@ const EditorToolbar = ({
 
   return (
     <Toolbar
-      className="m-0 flex w-full max-w-full flex-wrap items-center justify-between gap-y-2 p-2"
+      className="m-0 flex w-full max-w-full flex-wrap items-center justify-between gap-y-2 rounded-b-none rounded-t-[inherit] p-2"
       aria-label={t("a11y.formattingOptions")}
     >
       <TooltipProvider>
-        <ToggleGroup className="flex flex-row flex-wrap items-center gap-2" type="multiple">
+        <ToggleGroup className="flex flex-row flex-wrap items-center gap-1.5" type="multiple">
           {showBlockFormatting && (
             <ToolbarSection>
               <FormatType editor={editor} />
@@ -228,7 +229,7 @@ const EditorToolbar = ({
         </ToggleGroup>
         {showBlockFormatting && (
           <ToggleGroup
-            className="hidden shrink-0 flex-row items-center gap-x-2 sm:flex"
+            className="hidden shrink-0 flex-row items-center gap-x-1.5 sm:flex"
             type="multiple"
           >
             <ToolbarSection>

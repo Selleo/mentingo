@@ -10,6 +10,7 @@ import {
 import { BookOpen, CheckCircle2, ClipboardCheck, XCircle } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { match } from "ts-pattern";
 
 import { useJudgeLesson } from "~/api/mutations/useJudgeLesson";
 import { useRetakeLesson } from "~/api/mutations/useRetakeLesson";
@@ -310,6 +311,10 @@ const AiMentorLesson = ({
   }, [lesson.aiMentorDetails]);
   const evaluation = latestEvaluation ?? persistedEvaluation;
   const shouldShowEvaluation = hasEvaluationData(evaluation);
+  const EvaluationResultIcon = match(evaluation?.passed)
+    .with(true, () => CheckCircle2)
+    .with(false, () => XCircle)
+    .otherwise(() => ClipboardCheck);
   const shouldAutoOpenTaskDescription =
     !isReadOnly && !isLessonCompleted && !shouldShowEvaluation && hasTaskDescription;
 
@@ -441,13 +446,7 @@ const AiMentorLesson = ({
                         disabled={!shouldShowEvaluation}
                         onClick={() => setShowEvaluationDialog(true)}
                       >
-                        {evaluation?.passed === true ? (
-                          <CheckCircle2 className="size-4 shrink-0" />
-                        ) : evaluation?.passed === false ? (
-                          <XCircle className="size-4 shrink-0" />
-                        ) : (
-                          <ClipboardCheck className="size-4 shrink-0" />
-                        )}
+                        <EvaluationResultIcon className="size-4 shrink-0" />
                         <span className="truncate">
                           {t("studentCourseView.lesson.aiMentorLesson.resultButton")}
                         </span>

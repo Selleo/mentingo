@@ -34,7 +34,10 @@ import {
   activeAttemptProgressPercentageSql,
   studentCourseCompletedSql,
 } from "../utils/course-progress-sql";
-import { courseHasFreeChaptersSql } from "../utils/course-summary-sql";
+import {
+  courseEnrolledParticipantCountSql,
+  courseHasFreeChaptersSql,
+} from "../utils/course-summary-sql";
 
 import type { CurrentUserType } from "src/common/types/current-user.type";
 import type { LessonForChapterSchema } from "src/lesson/lesson.schema";
@@ -109,6 +112,7 @@ export class CourseDetailRepository {
           language,
           categories,
         ),
+        categoryId: courses.categoryId,
         showAuthorSection: courses.showAuthorSection,
         thumbnailPositionY: courses.thumbnailPositionY,
         description: useExactLanguage
@@ -138,6 +142,8 @@ export class CourseDetailRepository {
         dueDate: sql<string | null>`TO_CHAR(${groupCourses.dueDate}, 'YYYY-MM-DD"T"HH24:MI:SS"Z"')`,
         originType: courses.originType,
         isContentReadonly: sql<boolean>`${courses.originType} = 'exported'`,
+        enrolledParticipantCount: courseEnrolledParticipantCountSql(),
+        updatedAt: courses.updatedAt,
       })
       .from(courses)
       .leftJoin(categories, eq(courses.categoryId, categories.id))

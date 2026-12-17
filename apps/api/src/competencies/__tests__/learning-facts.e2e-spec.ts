@@ -3,6 +3,7 @@ import {
   CERTIFICATE_STATUSES,
   CERTIFICATE_ARCHIVE_REASONS,
   PERMISSIONS,
+  requireDefined,
 } from "@repo/shared";
 import { eq } from "drizzle-orm";
 
@@ -234,6 +235,10 @@ describe("Competencies source snapshots (e2e)", () => {
         learningStateId: repeated.id,
         occurredAt: "2026-04-01T12:00:00.000Z",
       });
-      expect(after.facts[0].id).not.toBe(before.facts.find((fact) => fact.kind === "course")!.id);
+      const beforeCourseFact = requireDefined(
+        before.facts.find((fact) => fact.kind === "course"),
+        "Missing course fact before repetition",
+      );
+      expect(after.facts[0].id).not.toBe(beforeCourseFact.id);
     }));
 });

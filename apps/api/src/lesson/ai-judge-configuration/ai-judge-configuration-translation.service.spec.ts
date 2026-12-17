@@ -125,6 +125,7 @@ describe("AiJudgeConfigurationTranslationService", () => {
 
     const result = await service.getMissingTranslations(courseId, "pl", "en");
 
+    expect(result.every(({ preserveAiBehavior }) => preserveAiBehavior)).toBe(true);
     expect(result.map(({ metadata }) => metadata)).toEqual([
       "AI Judge task goal",
       "AI Judge criterion expected behavior",

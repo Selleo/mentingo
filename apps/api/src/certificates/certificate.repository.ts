@@ -822,15 +822,15 @@ export class CertificateRepository {
     if (trimmedSearch) {
       const searchPattern = `%${trimmedSearch}%`;
 
-      conditions.push(
-        or(
-          ilike(users.firstName, searchPattern),
-          ilike(users.lastName, searchPattern),
-          ilike(users.email, searchPattern),
-          sql<boolean>`concat(${users.firstName}, ' ', ${users.lastName}) ilike ${searchPattern}`,
-          sql<boolean>`concat(${users.lastName}, ' ', ${users.firstName}) ilike ${searchPattern}`,
-        )!,
+      const searchCondition = or(
+        ilike(users.firstName, searchPattern),
+        ilike(users.lastName, searchPattern),
+        ilike(users.email, searchPattern),
+        sql<boolean>`concat(${users.firstName}, ' ', ${users.lastName}) ilike ${searchPattern}`,
+        sql<boolean>`concat(${users.lastName}, ' ', ${users.firstName}) ilike ${searchPattern}`,
       );
+
+      if (searchCondition) conditions.push(searchCondition);
     }
 
     return conditions;

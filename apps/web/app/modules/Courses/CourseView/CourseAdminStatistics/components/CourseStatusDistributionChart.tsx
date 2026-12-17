@@ -31,7 +31,7 @@ export function CourseStatusDistributionChart({
   return (
     <div
       className={cn(
-        "flex flex-col p-6 outline outline-1 outline-neutral-200 h-full justify-between items-center",
+        "flex flex-col rounded-sm bg-white p-6 outline outline-1 outline-neutral-200 h-full justify-between items-center",
         className,
       )}
     >
@@ -89,10 +89,13 @@ export function CourseStatusDistributionChart({
         </ChartContainer>
       </div>
       {!isEmpty && (
-        <div className="flex flex-col items-center gap-4 xl:flex-row">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
           {chartData.map((entry) => (
-            <div key={entry.status} className="flex items-center">
-              <div className="size-2 mr-2 rounded-full" style={{ backgroundColor: entry.fill }} />
+            <div key={entry.status} className="flex items-center whitespace-nowrap">
+              <div
+                className="size-2 mr-2 shrink-0 rounded-full"
+                style={{ backgroundColor: entry.fill }}
+              />
               <span className="details-md">{entry.status}</span>
             </div>
           ))}

@@ -1,4 +1,4 @@
-import { LESSON_TYPES, SUPPORTED_LANGUAGES } from "@repo/shared";
+import { LESSON_TYPES, SUPPORTED_LANGUAGES, requireDefined } from "@repo/shared";
 
 import {
   registerMcpStudentLessonTools,
@@ -8,6 +8,9 @@ import {
 import type { McpStudentLessonRepository } from "./mcp-student-lesson.repository";
 import type { McpToolRunner } from "./mcp-tool-runner.types";
 import type { McpServer } from "@modelcontextprotocol/server";
+
+const registeredTool = <Handler>(tools: Map<string, Handler>, name: string) =>
+  requireDefined(tools.get(name), `Tool ${name} is not registered`);
 
 const id = "00000000-0000-4000-8000-000000000001";
 const language = SUPPORTED_LANGUAGES.EN;
@@ -78,7 +81,10 @@ describe("MCP learner lesson adapters", () => {
   });
   it("preserves bound identity, parent ids and selected language on lesson reads", async () => {
     const { handlers, repository } = setup();
-    const result = await handlers.get("get_lesson")!({
+    const result = await registeredTool(
+      handlers,
+      "get_lesson",
+    )({
       courseId: id,
       chapterId: id,
       lessonId: id,
@@ -107,13 +113,16 @@ describe("MCP learner lesson adapters", () => {
     const { handlers, row } = setup();
     row.description = "a".repeat(17000);
     const read = (
-      await handlers.get("get_lesson")!({ courseId: id, chapterId: id, lessonId: id, language })
+      await registeredTool(
+        handlers,
+        "get_lesson",
+      )({ courseId: id, chapterId: id, lessonId: id, language })
     ).structuredContent.lesson as Record<string, unknown>;
     expect((read.content as string).length).toBe(16000);
     expect(read.contentTruncated).toBe(true);
-    const results = (await handlers.get("search_lessons")!({ query: "a", language }))
+    const results = (await registeredTool(handlers, "search_lessons")({ query: "a", language }))
       .structuredContent.data as { summary: string }[];
-    expect(results[0]!.summary.length).toBe(2000);
+    expect(results[0].summary.length).toBe(2000);
   });
   it.each([LESSON_TYPES.QUIZ, LESSON_TYPES.AI_MENTOR, LESSON_TYPES.EMBED])(
     "does not expose configuration for %s lessons",
@@ -121,7 +130,10 @@ describe("MCP learner lesson adapters", () => {
       const { handlers, row } = setup();
       row.type = type as typeof row.type;
       row.description = "secret-internal-configuration";
-      const result = await handlers.get("get_lesson")!({
+      const result = await registeredTool(
+        handlers,
+        "get_lesson",
+      )({
         courseId: id,
         chapterId: id,
         lessonId: id,
@@ -140,21 +152,30 @@ describe("MCP learner lesson adapters", () => {
       pagination: { page: 1, perPage: 10, totalItems: 0 },
     });
     await expect(
-      handlers.get("get_lesson")!({ courseId: id, chapterId: id, lessonId: id, language }),
+      registeredTool(
+        handlers,
+        "get_lesson",
+      )({ courseId: id, chapterId: id, lessonId: id, language }),
     ).rejects.toThrow("Lesson not found or unavailable");
     repository.listChapters.mockResolvedValue([]);
     await expect(
-      handlers.get("get_chapter")!({ courseId: id, chapterId: id, language }),
+      registeredTool(handlers, "get_chapter")({ courseId: id, chapterId: id, language }),
     ).rejects.toThrow("Chapter not found or unavailable");
   });
   it("lists safe chapter and lesson metadata and forwards scoped content search", async () => {
     const { handlers, repository } = setup();
-    const chapters = await handlers.get("list_chapters")!({ courseId: id, language });
+    const chapters = await registeredTool(handlers, "list_chapters")({ courseId: id, language });
     expect(repository.listChapters).toHaveBeenCalledWith(id, language, actor);
     expect(JSON.stringify(chapters)).not.toContain("secret");
-    const listed = await handlers.get("list_lessons")!({ courseId: id, chapterId: id, language });
+    const listed = await registeredTool(
+      handlers,
+      "list_lessons",
+    )({ courseId: id, chapterId: id, language });
     expect(JSON.stringify(listed)).not.toContain("Visible lesson text");
-    await handlers.get("search_lessons")!({
+    await registeredTool(
+      handlers,
+      "search_lessons",
+    )({
       courseId: id,
       query: "lesson",
       page: 2,

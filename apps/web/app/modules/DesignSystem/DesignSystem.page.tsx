@@ -22,6 +22,10 @@ import { RadiusShadowSection } from "./sections/RadiusShadowSection";
 import { SegmentedControlSection } from "./sections/SegmentedControlSection";
 import { SelectionControlsSection } from "./sections/SelectionControlsSection";
 import { SpacingSection } from "./sections/SpacingSection";
+import { StatusBadgeSection } from "./sections/StatusBadgeSection";
+import { SwitchSection } from "./sections/SwitchSection";
+import { TableSection } from "./sections/TableSection";
+import { TabNavSection } from "./sections/TabNavSection";
 import { TextareaSection } from "./sections/TextareaSection";
 import { TypographySection } from "./sections/TypographySection";
 import { scrollToSection } from "./utils/scrollToSection";
@@ -45,7 +49,11 @@ const SECTION_CONTENT: Record<string, ComponentType> = {
   textarea: TextareaSection,
   "checkbox-radio": SelectionControlsSection,
   przelacznik: SegmentedControlSection,
+  zakladki: TabNavSection,
   karty: CardsSection,
+  odznaki: StatusBadgeSection,
+  wlacznik: SwitchSection,
+  tabela: TableSection,
 };
 
 const FIRST_SECTION_ID = ALL_SECTIONS[0].id;

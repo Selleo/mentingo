@@ -1498,7 +1498,8 @@ const CourseGenerationWorkspace = ({
     }),
   ]);
   const taskLabels = authoringTaskDisplayLabels(agentTasks, knownTaskLabels, t);
-  const turnByRequestId = new Map((session?.turns ?? []).map((turn) => [turn.requestId, turn]));
+  const turnByRequestId = new Map(visibleTurns.map((turn) => [turn.requestId, turn]));
+  const taskById = new Map((session?.tasks ?? []).map((task) => [task.taskId, task]));
   const activeTurnRequestIds = authoringChat.awaitingRequestReceipt
     ? new Set<string>()
     : activeAssistantRequestIds(session?.turns, projection.conversation, authoringChat.messages);
@@ -1511,7 +1512,39 @@ const CourseGenerationWorkspace = ({
       )
     );
   };
-  const canonicalTools = canonicalToolTaskState(authoringChat.messages);
+  // A restored tool start can outlive its owner when the terminal tool event was missed.
+  const chatMessages = authoringChat.messages.map((message) => {
+    if (message.role !== "assistant") return message;
+    const parts = message.parts.filter((part) => {
+      if (
+        part.type !== "data-authoringPart" ||
+        part.data.partKind !== AUTHORING_PART_KIND.TOOL ||
+        part.data.tool?.status !== AUTHORING_TOOL_STATUS.STARTED
+      ) {
+        return true;
+      }
+
+      const task = part.data.taskId ? taskById.get(part.data.taskId) : undefined;
+      if (task) {
+        return ![
+          AUTHORING_TASK_STATUS.SUCCEEDED,
+          AUTHORING_TASK_STATUS.FAILED,
+          AUTHORING_TASK_STATUS.SUPERSEDED,
+          AUTHORING_TASK_STATUS.STOPPED,
+        ].some((status) => status === task.status);
+      }
+
+      const turn = turnByRequestId.get(part.data.requestId);
+      if (!turn || part.data.updatedSequence > turn.updatedSequence) return true;
+      return ![
+        AUTHORING_TURN_STATUS.COMPLETED,
+        AUTHORING_TURN_STATUS.FAILED,
+        AUTHORING_TURN_STATUS.STOPPED,
+      ].some((status) => status === turn.status);
+    });
+    return parts.length === message.parts.length ? message : { ...message, parts };
+  });
+  const canonicalTools = canonicalToolTaskState(chatMessages);
   const chatRequestId = activeChatRequestId(authoringChat.messages, authoringChat.status);
   const chatIsProcessing = chatRequestId !== null || activeTurnRequestIds.size > 0;
   // Requests whose work already has a visible task: Live work shows them, so the standalone
@@ -1554,7 +1587,7 @@ const CourseGenerationWorkspace = ({
       phaseLabel: t("courseAuthoring.conversation.preparingResponse"),
     });
   }
-  const workParts = projectAuthoringTimeline(authoringChat.messages).filter(
+  const workParts = projectAuthoringTimeline(chatMessages).filter(
     (item): item is Extract<AuthoringTimelineItem<unknown>, { kind: "part" }> =>
       item.kind === "part",
   );
@@ -1598,7 +1631,6 @@ const CourseGenerationWorkspace = ({
     const toolTaskIds = canonicalTools.taskIdsByRequest.get(task.requestId) ?? new Set<string>();
     return !isDuplicateResearchTask(task, toolTaskIds);
   });
-  const taskById = new Map((session?.tasks ?? []).map((task) => [task.taskId, task]));
   const toolParts = workParts.filter(
     (item) => item.part.data.partKind === AUTHORING_PART_KIND.TOOL && item.part.data.tool,
   );
@@ -1979,7 +2011,7 @@ const CourseGenerationWorkspace = ({
                 </div>
               )}
               <AuthoringAssistantMessages
-                chatMessages={authoringChat.messages}
+                chatMessages={chatMessages}
                 pendingTasks={pendingAssistantTasks}
                 taskActivities={taskActivities}
                 taskLabels={taskLabels}

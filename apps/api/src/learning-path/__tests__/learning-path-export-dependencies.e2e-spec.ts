@@ -1,4 +1,8 @@
-import { MASTER_COURSE_EXPORT_SYNC_STATUSES, SUPPORTED_LANGUAGES } from "@repo/shared";
+import {
+  MASTER_COURSE_EXPORT_SYNC_STATUSES,
+  SUPPORTED_LANGUAGES,
+  requireDefined,
+} from "@repo/shared";
 import { and, asc, count, eq, sql } from "drizzle-orm";
 
 import { BunnyStreamService } from "src/bunny/bunnyStream.service";
@@ -209,7 +213,12 @@ describe("Learning path sharing through course dependencies (e2e)", () => {
     const links = await dbAdmin
       .select({ courseId: learningPathCourses.courseId })
       .from(learningPathCourses)
-      .where(eq(learningPathCourses.learningPathId, targetLearningPathId!))
+      .where(
+        eq(
+          learningPathCourses.learningPathId,
+          requireDefined(targetLearningPathId, "Target learning path is missing"),
+        ),
+      )
       .orderBy(asc(learningPathCourses.displayOrder));
     return links.map(({ courseId }) => courseId);
   };

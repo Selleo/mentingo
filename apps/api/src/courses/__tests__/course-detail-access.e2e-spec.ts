@@ -21,6 +21,7 @@ import { createE2ETest } from "../../../test/create-e2e-test";
 import { createAiMentorLessonFactory } from "../../../test/factory/ai-mentor-lesson.factory";
 import { createCategoryFactory } from "../../../test/factory/category.factory";
 import { createChapterFactory } from "../../../test/factory/chapter.factory";
+import { createCourseSummaryStatsFactory } from "../../../test/factory/course-summary-stats.factory";
 import { createCourseFactory } from "../../../test/factory/course.factory";
 import {
   createGroupCourseFactory,
@@ -96,6 +97,7 @@ const COURSE_DETAIL_TABLES: Parameters<typeof truncateTables>[1] = [
   "student_courses",
   "group_users",
   "groups",
+  "courses_summary_stats",
   "courses",
   "categories",
   "settings",
@@ -444,6 +446,34 @@ describe("Course detail access (e2e)", () => {
       expect(response.status).toBe(404);
     });
 
+    it("counts only active enrolled learners regardless of drifted summary statistics", async () => {
+      const author = await createContentCreator();
+      const course = await arrangeCourse(COURSE_STATES.PUBLISHED, author.id);
+      const viewer = await createStudent();
+      await seedInTenant(async () => {
+        await createCourseSummaryStatsFactory(db).create({
+          courseId: course.id,
+          authorId: author.id,
+          freePurchasedCount: -4,
+        });
+        const [firstLearner, secondLearner, unenrolledLearner] = await userFactory.createList(3);
+        const deletedLearner = await userFactory.create({ deletedAt: new Date().toISOString() });
+        await studentCourseFactory.create({ studentId: firstLearner.id, courseId: course.id });
+        await studentCourseFactory.create({ studentId: secondLearner.id, courseId: course.id });
+        await studentCourseFactory.create({ studentId: deletedLearner.id, courseId: course.id });
+        await studentCourseFactory.create({
+          studentId: unenrolledLearner.id,
+          courseId: course.id,
+          status: COURSE_ENROLLMENT.NOT_ENROLLED,
+        });
+      });
+
+      const response = await getCourseAs(viewer, course.id);
+
+      expect(response.status).toBe(200);
+      expect(response.body.data.enrolledParticipantCount).toBe(2);
+    });
+
     it("returns not found for an unknown course", async () => {
       const admin = await createAdmin();
 
@@ -581,6 +611,7 @@ describe("Course detail access (e2e)", () => {
           .exhaustive();
         expect(response.status).toBe(200);
         expect(response.body.data.category).toBe(expectedCategory);
+        expect(response.body.data.categoryId).toBe(course.categoryId);
       },
     );
   });

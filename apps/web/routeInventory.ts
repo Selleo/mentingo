@@ -33,20 +33,23 @@ export const getRouteLeaves = (): RouteLeaf[] => {
   const manifest = loadRouteManifest();
 
   const entries = Object.values(manifest);
-  const hasParent = (id: string) => {
+  const getParentId = (id: string) => {
     const { parentId } = manifest[id];
-    return Boolean(parentId && manifest[parentId]);
+    return parentId && manifest[parentId] ? parentId : undefined;
   };
 
   const fullPath = (id: string): string => {
-    const entry = manifest[id];
-    const parentPath = hasParent(id) ? fullPath(entry.parentId!) : "";
-    return [parentPath, entry.path].filter(Boolean).join("/");
+    const parentId = getParentId(id);
+    const parentPath = parentId ? fullPath(parentId) : "";
+    return [parentPath, manifest[id].path].filter(Boolean).join("/");
   };
 
-  const isInsideSessionLayout = (id: string): boolean =>
-    manifest[id].file === SESSION_LAYOUT_FILE ||
-    (hasParent(id) && isInsideSessionLayout(manifest[id].parentId!));
+  const isInsideSessionLayout = (id: string): boolean => {
+    if (manifest[id].file === SESSION_LAYOUT_FILE) return true;
+
+    const parentId = getParentId(id);
+    return Boolean(parentId && isInsideSessionLayout(parentId));
+  };
 
   const leaves = entries
     .filter((entry) => !entries.some((child) => child.parentId === entry.id))

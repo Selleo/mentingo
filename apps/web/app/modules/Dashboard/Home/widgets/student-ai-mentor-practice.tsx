@@ -342,6 +342,119 @@ export function WidgetStudentAiMentorPractice({
     isSending &&
     !(lastMessage?.role === "assistant" && getUiMessageText(lastMessage).trim().length > 0);
 
+  const renderWidgetContent = () => {
+    if (isLoading || isError) {
+      return (
+        <DashboardWidgetQueryState
+          isLoading={isLoading}
+          isError={isError}
+          onRetry={() => void refetch()}
+        />
+      );
+    }
+
+    if (!data) {
+      return (
+        <div
+          ref={introScrollFade.ref}
+          className={cn(
+            "flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 pb-3 sm:gap-4 sm:px-4 sm:pb-4",
+            introScrollFade.className,
+          )}
+        >
+          <div className="max-w-2xl shrink-0">
+            <p className="body-base-md text-neutral-950">
+              {t("dashboardHome.widgets.studentTiles.aiMentorPractice.emptyPrompt")}
+            </p>
+            <p className="body-sm mt-1 text-neutral-800">
+              {t("aiMentorPractice.form.scenarioHint")}
+            </p>
+          </div>
+          <div className="mt-auto w-full shrink-0">
+            <ScenarioComposer
+              compact={scenarioMaxRows === 1}
+              currentPlaceholder={
+                placeholders[placeholderIndex] ?? t("aiMentorPractice.form.scenarioPlaceholder")
+              }
+              inputTestId={AI_MENTOR_PRACTICE_HANDLES.SCENARIO_INPUT}
+              isPending={isCreating}
+              scenario={scenario}
+              onScenarioChange={setScenario}
+              onFocusChange={setIsScenarioFocused}
+              onSubmit={() => void handleCreate()}
+              maxRows={scenarioMaxRows}
+            />
+          </div>
+        </div>
+      );
+    }
+
+    if (
+      data.status === AI_MENTOR_PRACTICE_STATUSES.QUEUED ||
+      data.status === AI_MENTOR_PRACTICE_STATUSES.PROCESSING
+    ) {
+      return (
+        <AiMentorReplayLoader
+          testId={AI_MENTOR_PRACTICE_HANDLES.WIDGET_GENERATING}
+          text={t(`dashboardHome.widgets.studentTiles.aiMentorPractice.status.${data.status}`)}
+          className="py-5"
+        />
+      );
+    }
+
+    if (data.status === AI_MENTOR_PRACTICE_STATUSES.FAILED) {
+      return (
+        <div
+          data-testid={AI_MENTOR_PRACTICE_HANDLES.WIDGET_FAILED}
+          className="flex flex-1 flex-col items-center justify-center gap-3 px-5 text-center"
+        >
+          <p className="body-sm text-neutral-800">
+            {t("dashboardHome.widgets.studentTiles.aiMentorPractice.status.failed")}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isRetrying}
+            data-testid={AI_MENTOR_PRACTICE_HANDLES.WIDGET_RETRY}
+            onClick={() => void retryPractice(data.id)}
+          >
+            {isRetrying ? t("common.button.loading") : t("aiMentorPractice.retry")}
+          </Button>
+        </div>
+      );
+    }
+
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div className="shrink-0 border-b border-neutral-100 px-4 py-2.5">
+          <p className="body-sm-md truncate text-neutral-900">
+            {data.title ?? t("dashboardHome.widgets.studentTiles.aiMentorPractice.emptyPrompt")}
+          </p>
+        </div>
+
+        <AiMentorPracticeMessages
+          messages={messages}
+          isMessagesLoading={isMessagesLoading}
+          showChatLoader={showChatLoader}
+          aiMentorName={data.aiMentorName ?? t("aiMentorPractice.mentorName")}
+          messagesContainerRef={messagesContainerRef}
+        />
+
+        {isActive && (
+          <div className="shrink-0 border-t border-neutral-100 bg-neutral-50/70 px-3 py-2.5">
+            <ConversationComposer
+              disabled={isSending}
+              message={message}
+              onMessageChange={setMessage}
+              onSubmit={handleSend}
+            />
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <DashboardWidgetCard testId={AI_MENTOR_PRACTICE_HANDLES.WIDGET} className="h-full">
       <DashboardWidgetHeader
@@ -396,98 +509,7 @@ export function WidgetStudentAiMentorPractice({
         }
       />
       <DashboardWidgetContent className="relative flex min-h-0 flex-col !overflow-hidden">
-        {isLoading || isError ? (
-          <DashboardWidgetQueryState
-            isLoading={isLoading}
-            isError={isError}
-            onRetry={() => void refetch()}
-          />
-        ) : !data ? (
-          <div
-            ref={introScrollFade.ref}
-            className={cn(
-              "flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 pb-3 sm:gap-4 sm:px-4 sm:pb-4",
-              introScrollFade.className,
-            )}
-          >
-            <div className="max-w-2xl shrink-0">
-              <p className="body-base-md text-neutral-950">
-                {t("dashboardHome.widgets.studentTiles.aiMentorPractice.emptyPrompt")}
-              </p>
-              <p className="body-sm mt-1 text-neutral-800">
-                {t("aiMentorPractice.form.scenarioHint")}
-              </p>
-            </div>
-            <div className="mt-auto w-full shrink-0">
-              <ScenarioComposer
-                compact={scenarioMaxRows === 1}
-                currentPlaceholder={
-                  placeholders[placeholderIndex] ?? t("aiMentorPractice.form.scenarioPlaceholder")
-                }
-                inputTestId={AI_MENTOR_PRACTICE_HANDLES.SCENARIO_INPUT}
-                isPending={isCreating}
-                scenario={scenario}
-                onScenarioChange={setScenario}
-                onFocusChange={setIsScenarioFocused}
-                onSubmit={() => void handleCreate()}
-                maxRows={scenarioMaxRows}
-              />
-            </div>
-          </div>
-        ) : data.status === AI_MENTOR_PRACTICE_STATUSES.QUEUED ||
-          data.status === AI_MENTOR_PRACTICE_STATUSES.PROCESSING ? (
-          <AiMentorReplayLoader
-            testId={AI_MENTOR_PRACTICE_HANDLES.WIDGET_GENERATING}
-            text={t(`dashboardHome.widgets.studentTiles.aiMentorPractice.status.${data.status}`)}
-            className="py-5"
-          />
-        ) : data.status === AI_MENTOR_PRACTICE_STATUSES.FAILED ? (
-          <div
-            data-testid={AI_MENTOR_PRACTICE_HANDLES.WIDGET_FAILED}
-            className="flex flex-1 flex-col items-center justify-center gap-3 px-5 text-center"
-          >
-            <p className="body-sm text-neutral-800">
-              {t("dashboardHome.widgets.studentTiles.aiMentorPractice.status.failed")}
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={isRetrying}
-              data-testid={AI_MENTOR_PRACTICE_HANDLES.WIDGET_RETRY}
-              onClick={() => void retryPractice(data.id)}
-            >
-              {isRetrying ? t("common.button.loading") : t("aiMentorPractice.retry")}
-            </Button>
-          </div>
-        ) : (
-          <div className="flex min-h-0 flex-1 flex-col">
-            <div className="shrink-0 border-b border-neutral-100 px-4 py-2.5">
-              <p className="body-sm-md truncate text-neutral-900">
-                {data.title ?? t("dashboardHome.widgets.studentTiles.aiMentorPractice.emptyPrompt")}
-              </p>
-            </div>
-
-            <AiMentorPracticeMessages
-              messages={messages}
-              isMessagesLoading={isMessagesLoading}
-              showChatLoader={showChatLoader}
-              aiMentorName={data.aiMentorName ?? t("aiMentorPractice.mentorName")}
-              messagesContainerRef={messagesContainerRef}
-            />
-
-            {isActive && (
-              <div className="shrink-0 border-t border-neutral-100 bg-neutral-50/70 px-3 py-2.5">
-                <ConversationComposer
-                  disabled={isSending}
-                  message={message}
-                  onMessageChange={setMessage}
-                  onSubmit={handleSend}
-                />
-              </div>
-            )}
-          </div>
-        )}
+        {renderWidgetContent()}
       </DashboardWidgetContent>
     </DashboardWidgetCard>
   );

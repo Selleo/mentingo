@@ -374,15 +374,20 @@ export class CourseTranslationRepository {
     translatedValue: string,
     db: DatabasePg,
   ) {
-    const translatedField =
-      translation.storageType === COURSE_TRANSLATION_STORAGE_TYPES.TEXT
-        ? translatedValue
-        : setJsonbField(translation.field, language, translatedValue);
+    const isText = translation.storageType === COURSE_TRANSLATION_STORAGE_TYPES.TEXT;
+    const currentValue = isText
+      ? translation.field
+      : this.localizationService.getFieldByLanguage(translation.field, language);
+    const translatedField = isText
+      ? translatedValue
+      : setJsonbField(translation.field, language, translatedValue);
 
     return db
       .update(translation.field.table)
       .set({ [camelCase(translation.field.name)]: translatedField })
-      .where(eq(translation.idColumn, translation.id));
+      .where(
+        and(eq(translation.idColumn, translation.id), sql`coalesce(${currentValue}, '') = ''`),
+      );
   }
 
   upsertChoiceOption(
@@ -405,7 +410,8 @@ export class CourseTranslationRepository {
           assessmentQuestionChoiceOptions.language,
           assessmentQuestionChoiceOptions.displayOrder,
         ],
-        set: { label: translatedValue, isCorrect },
+        set: { label: translatedValue },
+        setWhere: sql`${assessmentQuestionChoiceOptions.label} = ''`,
       });
   }
 
@@ -437,6 +443,7 @@ export class CourseTranslationRepository {
           assessmentQuestionChoiceOptions.displayOrder,
         ],
         set: { feedback: translatedValue },
+        setWhere: sql`coalesce(${assessmentQuestionChoiceOptions.feedback}, '') = ''`,
       });
   }
 
@@ -460,7 +467,8 @@ export class CourseTranslationRepository {
           assessmentQuestionTrueFalseStatements.language,
           assessmentQuestionTrueFalseStatements.displayOrder,
         ],
-        set: { statement: translatedValue, correctValue },
+        set: { statement: translatedValue },
+        setWhere: sql`${assessmentQuestionTrueFalseStatements.statement} = ''`,
       });
   }
 
@@ -493,6 +501,7 @@ export class CourseTranslationRepository {
           assessmentQuestionMatchingPairs.displayOrder,
         ],
         set: { [side]: translatedValue },
+        setWhere: sql`${assessmentQuestionMatchingPairs[side]} = ''`,
       });
   }
 
@@ -516,7 +525,8 @@ export class CourseTranslationRepository {
           assessmentQuestionDragAndDropOptions.language,
           assessmentQuestionDragAndDropOptions.displayOrder,
         ],
-        set: { label: translatedValue, targetBlankId },
+        set: { label: translatedValue },
+        setWhere: sql`${assessmentQuestionDragAndDropOptions.label} = ''`,
       });
   }
 
@@ -543,7 +553,15 @@ export class CourseTranslationRepository {
           assessmentQuestionBlankAnswerSets.blankId,
           assessmentQuestionBlankAnswerSets.language,
         ],
-        set: { preferredAnswer: translatedValue, acceptedAnswers: [translatedValue] },
+        set: {
+          preferredAnswer: translatedValue,
+          acceptedAnswers: sql`CASE
+            WHEN ${translatedValue} = ANY(${assessmentQuestionBlankAnswerSets.acceptedAnswers})
+              THEN ${assessmentQuestionBlankAnswerSets.acceptedAnswers}
+            ELSE array_prepend(${translatedValue}, ${assessmentQuestionBlankAnswerSets.acceptedAnswers})
+          END`,
+        },
+        setWhere: sql`${assessmentQuestionBlankAnswerSets.preferredAnswer} = ''`,
       });
   }
 
