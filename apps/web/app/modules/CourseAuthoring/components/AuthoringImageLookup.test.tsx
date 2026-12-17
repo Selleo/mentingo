@@ -238,7 +238,7 @@ it("waits for confirmation before submitting a rewritten multi-provider query", 
   );
   expect(screen.getByText("construction sites")).toBeVisible();
   expect(submit).not.toHaveBeenCalled();
-  await user.click(screen.getAllByRole("button")[0]);
+  await user.click(screen.getByRole("button", { name: "Search images" }));
   expect(submit).toHaveBeenCalledWith("search");
   expect(search).not.toHaveBeenCalled();
 });
@@ -285,13 +285,12 @@ it("opens preview-only pages at the source and only searches again on an explici
   expect(screen.getByRole("link", { name: /Roof beams/ })).toHaveAttribute("href", image.landing);
   expect(search).not.toHaveBeenCalled();
   expect(submit).not.toHaveBeenCalled();
-  const phrase = screen.getByText("Steel beams");
-  const details = phrase.closest("details");
-  if (!details) throw new Error("Missing query review");
-  await user.click(details.querySelector("summary") ?? details);
-  const confirm = details.querySelector("button");
-  if (!confirm) throw new Error("Missing confirmation");
-  await user.click(confirm);
+  expect(screen.getByText("Preview only")).toBeVisible();
+  expect(screen.queryByText("Steel beams")).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Find similar images" }));
+  expect(await screen.findByText("Steel beams")).toBeVisible();
+  expect(submit).not.toHaveBeenCalled();
+  await user.click(screen.getByRole("button", { name: "Search images" }));
   expect(submit).toHaveBeenCalledWith("similar:photo");
   expect(upload).not.toHaveBeenCalled();
 });
