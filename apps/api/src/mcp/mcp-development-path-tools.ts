@@ -11,6 +11,7 @@ export function registerMcpDevelopmentPathTools(
   server: McpServer,
   {
     assertLearningPathsEnabled,
+    learningPathCourseService,
     learningPathService,
     run,
     withExpectedLearningPathRevision,
@@ -228,7 +229,7 @@ export function registerMcpDevelopmentPathTools(
         [PERMISSIONS.LEARNING_PATH_COURSE_UPDATE, PERMISSIONS.LEARNING_PATH_COURSE_UPDATE_OWN],
         async (user) => {
           await assertLearningPathsEnabled();
-          const added = await learningPathService.addCoursesToLearningPath(
+          const added = await learningPathCourseService.addCoursesToLearningPath(
             pathId,
             { courseIds },
             user,
@@ -249,7 +250,11 @@ export function registerMcpDevelopmentPathTools(
         [PERMISSIONS.LEARNING_PATH_COURSE_UPDATE, PERMISSIONS.LEARNING_PATH_COURSE_UPDATE_OWN],
         async (user) => {
           await assertLearningPathsEnabled();
-          return await learningPathService.reorderLearningPathCourses(pathId, { courseIds }, user);
+          return await learningPathCourseService.reorderLearningPathCourses(
+            pathId,
+            { courseIds },
+            user,
+          );
         },
       ),
   );
@@ -268,7 +273,7 @@ export function registerMcpDevelopmentPathTools(
           await assertLearningPathsEnabled();
           if (courseId !== confirmCourseId)
             throw new ForbiddenException("Course confirmation does not match");
-          await learningPathService.removeCourseFromLearningPath(pathId, courseId, user);
+          await learningPathCourseService.removeCourseFromLearningPath(pathId, courseId, user);
           return { pathId, removedCourseId: courseId };
         },
       ),

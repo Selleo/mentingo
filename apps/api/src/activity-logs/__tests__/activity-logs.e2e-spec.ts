@@ -15,6 +15,7 @@ import { AdminChapterService } from "src/chapter/adminChapter.service";
 import { CourseService } from "src/courses/course.service";
 import { EnvService } from "src/env/services/env.service";
 import { GroupService } from "src/group/group.service";
+import { LearningPathEnrollmentService } from "src/learning-path/services/learning-path-enrollment.service";
 import { LearningPathService } from "src/learning-path/services/learning-path.service";
 import { LESSON_TYPES } from "src/lesson/lesson.type";
 import { AdminLessonService } from "src/lesson/services/adminLesson.service";
@@ -58,6 +59,7 @@ describe("Activity Logs E2E", () => {
   let envService: EnvService;
   let groupService: GroupService;
   let learningPathService: LearningPathService;
+  let learningPathEnrollmentService: LearningPathEnrollmentService;
   let authService: AuthService;
   let authController: AuthController;
   let db: DatabasePg;
@@ -91,6 +93,7 @@ describe("Activity Logs E2E", () => {
     envService = app.get(EnvService);
     groupService = app.get(GroupService);
     learningPathService = app.get(LearningPathService);
+    learningPathEnrollmentService = app.get(LearningPathEnrollmentService);
     authService = app.get(AuthService);
     authController = app.get(AuthController);
 
@@ -896,7 +899,7 @@ describe("Activity Logs E2E", () => {
       const student = await userFactory.withUserSettings(db).create();
       const learningPath = await createLearningPath();
 
-      await learningPathService.enrollUsersToLearningPath(
+      await learningPathEnrollmentService.enrollUsersToLearningPath(
         learningPath.id,
         { studentIds: [student.id] },
         currentAdminUser,
@@ -935,7 +938,7 @@ describe("Activity Logs E2E", () => {
         tenantId: student.tenantId,
       };
 
-      await learningPathService.enrollCurrentUserToLearningPath(
+      await learningPathEnrollmentService.enrollCurrentUserToLearningPath(
         publishedLearningPath.id,
         currentStudentUser,
       );
