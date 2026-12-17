@@ -1109,7 +1109,17 @@ export const projectWorkspaceRecords = (
 
       if (!question.answered) {
         const task = tasks.find((candidate) => candidate.taskId === question.taskId);
-        if (task && task.status !== AUTHORING_TASK_STATUS.WAITING_AUTHOR) return;
+        if (task && task.status !== AUTHORING_TASK_STATUS.WAITING_AUTHOR) {
+          const lookup = question.imageLookup;
+          if (
+            task.status !== AUTHORING_TASK_STATUS.SUPERSEDED ||
+            !lookup ||
+            !("query" in lookup) ||
+            !lookup.gallery?.length
+          )
+            return;
+          question.archived = true;
+        }
       }
 
       projection.questions.push(question);

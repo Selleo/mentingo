@@ -21,6 +21,7 @@ import { confirmedOriginal, needsPermission } from "../publicGallery";
 import type {
   CourseContext,
   ImageLookup,
+  PublicImage,
   SourceView,
   AuthoringRequestView,
 } from "../courseAuthoring.types";
@@ -747,4 +748,46 @@ export function imageNumbers(text: string, count: number) {
   )
     return [];
   return [...new Set(values)];
+}
+
+/** Closed questions retain results but never renew an expired preview or import permission. */
+export function AuthoringImageHistory({ images }: { images: PublicImage[] }) {
+  const context = useContext(ImageLookupContext);
+  const ids = images.map((image) => image.assetId);
+  const previews = useAuthoringAssetPreviewUrls({
+    courseId: context?.course.courseId ?? "",
+    sessionId: context?.sessionId,
+    assetIds: ids,
+    readyAssetIds: ids,
+    cacheOnly: true,
+  });
+  return (
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {images.map((image) => (
+        <li key={image.assetId} className="min-w-0">
+          <a
+            href={image.landing}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block rounded-lg border border-neutral-200 hover:border-primary-500 focus-visible:ring-2 focus-visible:ring-primary-500"
+          >
+            {previews.urls[image.assetId] && (
+              <img
+                className="h-28 w-full rounded-t-lg bg-neutral-50 object-contain"
+                src={previews.urls[image.assetId]}
+                alt=""
+              />
+            )}
+            <span className="block p-2">
+              <span className="line-clamp-2 min-h-10 break-words">{image.title}</span>
+              <span className="flex items-center gap-1 text-xs text-neutral-600">
+                <span className="truncate">{new URL(image.landing).hostname}</span>
+                <ArrowUpRight aria-hidden className="size-3 shrink-0" />
+              </span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
 }

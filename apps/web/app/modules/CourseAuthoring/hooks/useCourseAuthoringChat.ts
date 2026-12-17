@@ -184,6 +184,28 @@ const mergeDurableMessages = (
   return unchanged ? current : merged;
 };
 
+/** Even when the request record is still loading, the turn already owns its position. */
+export function anchorRequestMessages(
+  messages: AuthoringChatMessage[],
+  owners: Map<string, string>,
+  turns: AuthoringTurn[] | undefined,
+) {
+  const sequences = new Map(turns?.map((turn) => [turn.requestId, turn.firstSequence]));
+  return messages.map((message) => {
+    if (message.role !== "user") return message;
+    const commandId = message.metadata?.commandId;
+    const requestId = (commandId && owners.get(commandId)) || message.metadata?.requestId;
+    if (!requestId) return message;
+    const firstSequence = sequences.get(requestId) ?? message.metadata?.firstSequence;
+    if (
+      message.metadata?.requestId === requestId &&
+      message.metadata.firstSequence === firstSequence
+    )
+      return message;
+    return { ...message, metadata: { ...message.metadata, requestId, firstSequence } };
+  });
+}
+
 /** Owns the SDK transcript while durable session records remain the recovery source. */
 export const useCourseAuthoringChat = ({
   chatId,
@@ -256,15 +278,10 @@ export const useCourseAuthoringChat = ({
   const { sendMessage, setMessages, stop: stopChat } = chat;
 
   const acknowledgedMessages = useMemo(
-    () =>
-      chat.messages.map((message) => {
-        const commandId = message.metadata?.commandId;
-        const requestId = commandId ? requestIdByCommandId.get(commandId) : undefined;
-        if (!requestId || message.metadata?.requestId === requestId) return message;
-        return { ...message, metadata: { ...message.metadata, requestId } };
-      }),
-    [chat.messages, requestIdByCommandId],
+    () => anchorRequestMessages(chat.messages, requestIdByCommandId, turns),
+    [chat.messages, requestIdByCommandId, turns],
   );
+
   const awaitingRequestReceipt = useMemo(() => {
     if (chat.status !== "submitted" && chat.status !== "streaming") return false;
     const latestUserMessage = [...chat.messages]

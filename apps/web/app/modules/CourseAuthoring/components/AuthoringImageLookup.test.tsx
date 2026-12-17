@@ -9,6 +9,7 @@ import { renderWith } from "~/utils/testUtils";
 import * as commons from "../commonsImages";
 
 import {
+  AuthoringImageHistory,
   AuthoringImageLookup,
   ImageLookupContext,
   imageNumbers,
@@ -423,4 +424,31 @@ it.each(["cards", "chat"])("requires review for multiple files selected via %s",
   await user.click(screen.getByRole("button", { name: /I verified the rights/ }));
   await waitFor(() => expect(submit).toHaveBeenCalledWith("second,first"));
   expect(submit).toHaveBeenCalledTimes(1);
+});
+
+it("keeps closed search results readable without renewing preview or import access", () => {
+  const previews = vi.spyOn(assetPreviews, "useAuthoringAssetPreviewUrls").mockReturnValue({
+    urls: { photo: "blob:preview" },
+    loadingAssetIds: [],
+    failedAssetIds: [],
+    isRetrying: false,
+    retryFailedPreviews: vi.fn(),
+  });
+  const image = {
+    assetId: "photo",
+    title: "Studio",
+    provider: "Web" as const,
+    landing: "https://example.org/studio",
+    recommended: false,
+    digest: "a".repeat(64),
+  };
+  renderWith({ withQuery: true }).render(
+    <AuthoringImageHistory images={[image, { ...image, assetId: "expired", title: "Other" }]} />,
+  );
+  expect(previews).toHaveBeenCalledWith(expect.objectContaining({ cacheOnly: true }));
+  expect(screen.getByRole("link", { name: /Studio/ }).querySelector("img")?.src).toBe(
+    "blob:preview",
+  );
+  expect(screen.getByRole("link", { name: /Other/ }).getAttribute("href")).toBe(image.landing);
+  expect(screen.queryByRole("button")).toBeNull();
 });
