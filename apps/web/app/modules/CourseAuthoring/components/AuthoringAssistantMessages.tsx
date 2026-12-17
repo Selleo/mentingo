@@ -81,6 +81,7 @@ type Props = {
   taskActivities?: TaskActivity[];
   taskLabels?: Record<string, string>;
   plans?: PlanView[];
+  previewByPartId?: ReadonlyMap<string, ReactNode>;
   proposalById?: Record<string, ReactNode>;
   proposalGroups?: ProposalGroup[];
   sources?: SourceView[];
@@ -467,6 +468,7 @@ const AssistantChatMessage = ({
   aiName,
   requestId,
   taskLabels,
+  previewByPartId,
   proposalById,
   questions,
   onAnswerQuestion,
@@ -477,6 +479,7 @@ const AssistantChatMessage = ({
   aiName: string;
   requestId: string;
   taskLabels: Record<string, string>;
+  previewByPartId?: ReadonlyMap<string, ReactNode>;
   proposalById?: Record<string, ReactNode>;
   questions: QuestionView[];
   onAnswerQuestion?: (question: QuestionView, answer: string) => Promise<void>;
@@ -519,6 +522,8 @@ const AssistantChatMessage = ({
         if (!isPartMarker(part)) return null;
         let partNode: ReactNode = null;
         if (part.data.partKind === AUTHORING_PART_KIND.TEXT && part.data.text) {
+          const preview = previewByPartId?.get(part.data.partId);
+          if (preview) return <Fragment key={part.data.partId}>{preview}</Fragment>;
           const isActiveProgress =
             (part.data.status === AUTHORING_PART_STATUS.STREAMING ||
               part.data.status === AUTHORING_PART_STATUS.STARTED) &&
@@ -666,6 +671,7 @@ export const AuthoringAssistantMessages = ({
   taskActivities = [],
   taskLabels = {},
   plans = [],
+  previewByPartId,
   proposalById = {},
   proposalGroups = [],
   sources = [],
@@ -914,6 +920,7 @@ export const AuthoringAssistantMessages = ({
               taskLabels={taskLabels}
               continuation={lastRenderedRole === "assistant"}
               requestId={item.requestId}
+              previewByPartId={previewByPartId}
               proposalById={proposalById}
               questions={questionsByRequest[item.requestId] ?? []}
               onAnswerQuestion={onAnswerQuestion}

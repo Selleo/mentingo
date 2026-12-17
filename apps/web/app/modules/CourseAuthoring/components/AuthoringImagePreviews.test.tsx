@@ -7,6 +7,7 @@ import { renderWith } from "~/utils/testUtils";
 
 import { AUTHORING_TASK_STATUS } from "../courseAuthoring.constants";
 
+import { ImageLookupContext } from "./AuthoringImageLookup";
 import { AuthoringImagePreviews, readyPictures } from "./AuthoringImagePreviews";
 
 import type { AssetTaskView } from "../courseAuthoring.types";
@@ -51,4 +52,45 @@ it("only enlarges pinned, completed pictures without requiring an answer", async
   expect(await screen.findByRole("dialog")).toBeVisible();
   await user.keyboard("{Escape}");
   expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+it("shows a previously selected upload without a generated asset task", () => {
+  const hook = vi.spyOn(assetPreviews, "useAuthoringAssetPreviewUrls").mockReturnValue({
+    urls: { picked: "blob:picked" },
+    failedAssetIds: [],
+    loadingAssetIds: [],
+    isRetrying: false,
+    retryFailedPreviews: vi.fn(),
+  });
+  renderWith({ withQuery: true }).render(
+    <ImageLookupContext.Provider
+      value={{
+        course: { courseId: "course", language: "pl", chapters: [] },
+        sessionId: "session",
+        requests: [],
+        web: false,
+        upload: vi.fn(),
+        sources: [
+          {
+            id: "picked",
+            name: "Roof",
+            status: "ready",
+            mediaType: "image/png",
+            selected: false,
+            readableSections: null,
+            totalSections: null,
+            warning: null,
+            sections: [],
+          },
+        ],
+      }}
+    >
+      <AuthoringImagePreviews
+        pictures={[]}
+        preview={{ assetIds: [], lessonIds: [], sourceVersionIds: ["picked", "unrelated"] }}
+      />
+    </ImageLookupContext.Provider>,
+  );
+  expect(hook).toHaveBeenCalledWith(expect.objectContaining({ assetIds: ["picked"] }));
+  expect(screen.getByRole("img", { name: "Roof" })).toHaveAttribute("src", "blob:picked");
 });

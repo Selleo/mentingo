@@ -55,9 +55,18 @@ export function AuthoringImagePreviews({ pictures, preview }: Props) {
     queryFn: ({ signal }) =>
       course ? listCourseImages(course.courseId, course.language, lessonIds, signal) : [],
   });
-  const selected = preview
+  const generated = preview
     ? pictures.filter((item) => preview.assetIds.includes(item.assetId))
     : pictures;
+  const selected = preview?.sourceVersionIds?.length
+    ? preview.sourceVersionIds.flatMap((id) => {
+        const source = context?.sources.find(
+          (item) =>
+            item.id === id && item.status === "ready" && item.mediaType?.startsWith("image/"),
+        );
+        return source ? [{ assetId: id, altText: source.name }] : [];
+      })
+    : generated;
   const assetIds = selected.slice(0, limit).map((item) => item.assetId);
   const assets = useAuthoringAssetPreviewUrls({
     courseId: course?.courseId ?? "",

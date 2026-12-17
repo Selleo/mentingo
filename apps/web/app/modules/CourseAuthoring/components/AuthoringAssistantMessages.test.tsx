@@ -2135,3 +2135,28 @@ describe("AuthoringAssistantMessages", () => {
     expect(onRetryChat).toHaveBeenCalled();
   });
 });
+
+it("renders an inline preview in place of its text part, without a separate header", () => {
+  renderWith().render(
+    <AuthoringAssistantMessages
+      chatMessages={[
+        {
+          id: "reply",
+          role: "assistant",
+          metadata: { requestId: "req", turnStatus: "completed", updatedSequence: 2 },
+          parts: [
+            authoringPart(
+              "req",
+              "reply",
+              { partId: "picture", partKind: "text", status: "completed", text: "Podgląd grafik" },
+              2,
+            ),
+          ],
+        },
+      ]}
+      previewByPartId={new Map([["picture", <span key="photo">Selected photo</span>]])}
+    />,
+  );
+  expect(screen.getByText("Selected photo")).toBeVisible();
+  expect(screen.queryByText("Podgląd grafik")).toBeNull();
+});

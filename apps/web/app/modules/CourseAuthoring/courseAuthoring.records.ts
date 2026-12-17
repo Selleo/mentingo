@@ -751,6 +751,7 @@ const parseAssistantMessage = (record: AuthoringRecord): AssistantMessageView | 
       ? {
           imagePreview: {
             lessonIds: stringList(record.payload.imagePreview.lessonIds),
+            sourceVersionIds: stringList(record.payload.imagePreview.sourceVersionIds).slice(0, 12),
             assetIds: stringList(record.payload.imagePreview.assetIds).slice(0, 12),
           },
         }
