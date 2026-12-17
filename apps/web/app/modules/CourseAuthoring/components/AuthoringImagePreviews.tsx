@@ -25,11 +25,12 @@ export function readyPictures(tasks: AssetTaskView[], omitted: string[]) {
 }
 
 type Props = {
+  partId?: string;
   pictures: ReturnType<typeof readyPictures>;
   preview?: AssistantMessageView["imagePreview"];
 };
 
-export function AuthoringImagePreviews({ pictures, preview }: Props) {
+export function AuthoringImagePreviews({ pictures, preview, partId }: Props) {
   const { t } = useTranslation();
   const context = useContext(ImageLookupContext);
   const [active, setActive] = useState<string>();
@@ -95,6 +96,18 @@ export function AuthoringImagePreviews({ pictures, preview }: Props) {
           <img
             className="h-32 w-44 max-w-full rounded-lg object-contain"
             loading="lazy"
+            onLoad={() => {
+              const lessonId = lessonIds[0];
+              if (
+                partId &&
+                lessonId &&
+                lessonIds.length === 1 &&
+                lessons.data?.length === 1 &&
+                lessons.data[0]?.id === id
+              ) {
+                context?.previewedImages?.current.set(partId, { lessonId, resourceId: id });
+              }
+            }}
             src={url}
             alt={title || "#" + (index + 1)}
           />

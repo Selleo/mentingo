@@ -31,6 +31,7 @@ export const ImageLookupContext = createContext<{
   web: boolean;
   requests: AuthoringRequestView[];
   sources: SourceView[];
+  previewedImages?: { current: Map<string, { lessonId: string; resourceId: string }> };
   galleryReply?: { current: ((instruction: string) => boolean) | null };
   upload: (file: File) => Promise<string>;
 } | null>(null);
@@ -388,6 +389,25 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
       if (!signal.aborted) setBusy(false);
     }
   };
+
+  // Only inspect the exact resource that loaded in this chat. A fresh scoped
+  // lesson read must still resolve to that single image before sending pixels.
+  const inspectionStarted = useRef(false);
+  const inspectionPart = "inspectPreviewPartId" in lookup ? lookup.inspectPreviewPartId : undefined;
+  useEffect(() => {
+    if (!inspectionPart || inspectionStarted.current || locked || error || !allowedLesson) return;
+    const displayed = context?.previewedImages?.current.get(inspectionPart);
+    const image = images[0];
+    if (
+      !image ||
+      images.length !== 1 ||
+      displayed?.lessonId !== lessonId ||
+      displayed.resourceId !== image.id
+    )
+      return;
+    inspectionStarted.current = true;
+    void attach((signal) => lessonFile(image.id, signal));
+  });
 
   return (
     <div className="w-full space-y-2" aria-busy={busy}>

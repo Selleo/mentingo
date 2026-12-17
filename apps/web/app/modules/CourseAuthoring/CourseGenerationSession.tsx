@@ -310,6 +310,7 @@ const CourseGenerationWorkspace = ({
   const refreshedAppliedExportsRef = useRef(new Set<string>());
   const latestSourcePolicyRef = useRef<SourcePolicy | null>(null);
   const sourcePolicySessionRef = useRef<string | null>(null);
+  const previewedImages = useRef(new Map<string, { lessonId: string; resourceId: string }>());
   const galleryReply = useRef<((instruction: string) => boolean) | null>(null);
   const authoringSessionRef = useRef<AuthoringSession | undefined>(undefined);
   const authoringEventListenersRef = useRef(
@@ -1790,6 +1791,7 @@ const CourseGenerationWorkspace = ({
       previewByPartId.set(
         message.partId,
         <AuthoringImagePreviews
+          partId={message.partId}
           preview={message.imagePreview}
           pictures={readyPictures(projection.assetTasks, omittedOptionalAssetIds)}
         />,
@@ -2039,6 +2041,7 @@ const CourseGenerationWorkspace = ({
                   sessionId,
                   course: context ?? { language, courseId: id, chapters: [] },
                   galleryReply,
+                  previewedImages,
                   web: (projection.sourcePolicy ?? freshSessionPolicy).webEnabled,
                   requests: projection.requests,
                   sources: projection.sources,

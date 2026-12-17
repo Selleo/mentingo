@@ -514,7 +514,7 @@ export type ImageLookup =
       confirmSearch?: boolean;
       fallbackCommons?: boolean;
     }
-  | { lessonId: string }
+  | { lessonId: string; inspectPreviewPartId?: string }
   | { lessonIds: string[] }
   | {
       figures: Array<{ sectionId: string; title: string; recommended: boolean }>;

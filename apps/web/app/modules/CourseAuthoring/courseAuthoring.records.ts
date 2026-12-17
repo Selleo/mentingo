@@ -802,7 +802,12 @@ function parseImageLookup(value: unknown): Pick<QuestionView, "imageLookup"> {
       },
     };
   }
-  if (lessonId && !query) return { imageLookup: { lessonId } };
+  if (lessonId && !query) {
+    const previewPartId = stringValue(value.previewPartId);
+    if (value.purpose === "inspect" && previewPartId)
+      return { imageLookup: { lessonId, inspectPreviewPartId: previewPartId } };
+    return { imageLookup: { lessonId } };
+  }
   return {};
 }
 
