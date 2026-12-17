@@ -102,6 +102,7 @@ export const originalCourseImageLabels = (
           const figure = image.closest("figure");
           const caption = figure.children("figcaption");
           const original = {
+            removedResourceId: removed ? id : undefined,
             alt: image.attr("data-alt") ?? "",
             caption: caption.length ? caption.text() : null,
             credit: image.attr("data-commons-credit"),

@@ -40,6 +40,7 @@ export type CourseAuthoringAutonomousFence = {
 };
 
 export type CourseImageLabels = {
+  removedResourceId?: string;
   alt: string;
   caption: string | null;
   credit?: string;
