@@ -36,7 +36,6 @@ import {
 } from "./curriculumReview.constants";
 import { CurriculumReviewBar } from "./CurriculumReviewBar";
 import { ReviewChangeDetail } from "./ReviewChangeDetail";
-import { ReviewChangeList } from "./ReviewChangeList";
 import { ReviewCurriculumList } from "./ReviewCurriculumList";
 import {
   acceptProposals,
@@ -261,6 +260,7 @@ export const CurriculumReviewWorkspace = ({
 
   const select = useCallback((key: string) => {
     setSelectedKey(key);
+    if (detailRef.current) detailRef.current.scrollTop = 0;
     requestAnimationFrame(() => {
       document
         .querySelector(`[data-testid="${CSS.escape(reviewCardTestId(key))}"]`)
@@ -571,27 +571,22 @@ export const CurriculumReviewWorkspace = ({
               </AlertDescription>
             </Alert>
           )}
-          <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(18rem,34%)_minmax(0,1fr)]">
-            <div className="max-h-[28dvh] min-w-0 overflow-y-auto lg:sticky lg:top-52 lg:max-h-[calc(100dvh-14rem)]">
-              {changesOnly && model.changes.length > 0 ? (
-                <ReviewChangeList
-                  model={model}
-                  decisions={decisions}
-                  selectedKey={selectedKey}
-                  onSelect={select}
-                />
-              ) : (
-                <ReviewCurriculumList
-                  model={model}
-                  decisions={decisions}
-                  selectedKey={selectedKey}
-                  language={language}
-                  baseLanguage={baseLanguage}
-                  onSelect={select}
-                />
-              )}
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+            <div className="w-full min-w-0 max-lg:max-h-[32dvh] max-lg:overflow-y-auto lg:w-[30rem] lg:shrink-0">
+              <ReviewCurriculumList
+                model={model}
+                decisions={decisions}
+                selectedKey={selectedKey}
+                changesOnly={changesOnly && model.changes.length > 0}
+                language={language}
+                baseLanguage={baseLanguage}
+                onSelect={select}
+              />
             </div>
-            <div ref={detailRef} className="min-w-0 scroll-mt-52 space-y-3">
+            <div
+              ref={detailRef}
+              className="min-w-0 flex-1 scroll-mt-52 space-y-3 lg:sticky lg:top-52 lg:max-h-[calc(100dvh-14rem)] lg:overflow-y-auto"
+            >
               {canStage && (
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="body-sm min-w-0 flex-1 text-mds-text-secondary">

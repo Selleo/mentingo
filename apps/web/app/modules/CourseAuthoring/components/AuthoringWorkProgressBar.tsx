@@ -91,6 +91,11 @@ export const AuthoringWorkProgressBar = ({
     : t("courseAuthoring.activityRail.inProgress");
   if (outlineProgress) label = authoringOutlineProgressLabel(outlineProgress, t);
 
+  // The compact row already announces the current action and shows a spinner.
+  if (!showLabel && !hasCount) {
+    return <span className="sr-only" role="progressbar" aria-label={label} />;
+  }
+
   const done = hasCount && completed >= total;
 
   return (
@@ -99,7 +104,6 @@ export const AuthoringWorkProgressBar = ({
         className={cn(
           "flex items-center gap-1.5 text-xs text-neutral-600",
           done && "font-medium text-success-700",
-          !showLabel && !hasCount && "sr-only",
         )}
       >
         {done && <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />}
@@ -122,7 +126,7 @@ export const AuthoringWorkProgressBar = ({
               "bg-success-600": done,
             },
           )}
-          style={hasCount ? { width: `${Math.max(value ?? 0, done ? 0 : 4)}%` } : undefined}
+          style={hasCount ? { width: `${value ?? 0}%` } : undefined}
         />
       </div>
     </div>

@@ -42,8 +42,7 @@ export const AuthoringCollapsibleSection = ({
         aria-controls={open ? contentId : undefined}
         onClick={() => setUserOpen(!open)}
         className={cn(
-          "flex min-h-10 w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-lg px-3 py-2 text-left text-xs text-mds-text-muted hover:bg-neutral-100",
-          detail && "bg-mds-bg-subtle",
+          "flex min-h-8 w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-md px-1 py-1 text-left text-xs text-mds-text-muted hover:bg-neutral-100",
           tone === "danger" && "bg-error-50",
         )}
       >
@@ -59,16 +58,16 @@ export const AuthoringCollapsibleSection = ({
             {icon}
           </span>
         )}
-        <span className={cn("font-semibold text-mds-text", detail && "sr-only")}>{title}</span>
+        <span className={cn("font-medium", detail && "sr-only")}>{title}</span>
         {detail && (
-          <span className="min-w-0 flex-1 break-words text-sm font-medium text-mds-text">
+          <span className="min-w-0 flex-1 break-words text-sm text-mds-text">
             {detail}
           </span>
         )}
         {summary && (
           <span
             className={cn(
-              "ml-auto max-w-full tabular-nums",
+              "max-w-full tabular-nums",
               tone === "success" && "font-medium text-success-700",
               tone === "danger" && "font-medium text-error-700",
             )}
@@ -77,7 +76,7 @@ export const AuthoringCollapsibleSection = ({
           </span>
         )}
       </button>
-      {progress && <div className="pt-1">{progress}</div>}
+      {progress && <div className="px-1">{progress}</div>}
       {open && (
         <div id={contentId} className="ml-3 border-l border-mds-border pl-4 pt-2">
           {children}
