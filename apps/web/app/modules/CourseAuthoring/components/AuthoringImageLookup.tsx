@@ -16,7 +16,7 @@ import {
   type CommonsImage,
 } from "../commonsImages";
 import { listCourseImages, listLessonImages, lessonFile } from "../courseImages";
-import { confirmedOriginal } from "../publicGallery";
+import { confirmedOriginal, needsPermission } from "../publicGallery";
 
 import type {
   CourseContext,
@@ -144,7 +144,8 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
     .join("|");
   const useFallback = "query" in lookup && lookup.fallbackCommons;
   const confirmSearch = "query" in lookup && lookup.confirmSearch;
-  const [preview, setPreview] = useState<{ src: string; title: string; source: string }>();
+  const [previewId, setPreviewId] = useState<string>();
+
   const [confirmId, setConfirmId] = useState<string>();
   const figureIds = [
     ...figures.map((figure) => figure.sectionId),
@@ -158,13 +159,15 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
     assetIds: figureIds,
     readyAssetIds: figureIds,
   });
+  const preview = gallery?.find(
+    (image) => image.assetId === previewId && previews.urls[image.assetId],
+  );
   const canAttachPublic =
     allResults.length > 0 ||
     gallery?.some(
       (image) =>
-        image.provider === "Openverse" &&
-        image.importId &&
-        image.license &&
+        (needsPermission(image) ||
+          (image.provider === "Openverse" && image.importId && image.license)) &&
         previews.urls[image.assetId],
     );
   const rankedIds = "query" in lookup ? (lookup.rankedIds ?? []) : [];
@@ -276,26 +279,57 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
         <Dialog
           open
           onOpenChange={(open) => {
-            if (!open) setPreview(undefined);
+            if (!open) setPreviewId(undefined);
           }}
         >
-          <DialogContent>
+          <DialogContent className="max-h-[90dvh] overflow-y-auto">
             <DialogTitle className="break-words pr-6">{preview.title}</DialogTitle>
             <img
               className="max-h-[55vh] w-full object-contain"
-              src={preview.src}
+              src={previews.urls[preview.assetId]}
               alt={preview.title}
             />
-            <DialogDescription>{t("courseAuthoring.images.previewOnly")}</DialogDescription>
+            <DialogDescription>
+              {needsPermission(preview)
+                ? t("courseAuthoring.images.permissionNotice")
+                : t("courseAuthoring.images.previewOnly")}
+              {needsPermission(preview) && !preview.importId && (
+                <span className="mt-1 block font-medium">
+                  {t("courseAuthoring.images.thumbnailOnly")}
+                </span>
+              )}
+            </DialogDescription>
             <a
               className="inline-flex items-center gap-1 text-sm text-primary-700 underline"
-              href={preview.source}
+              href={preview.landing}
               target="_blank"
               rel="noreferrer"
             >
-              {new URL(preview.source).hostname}
+              {new URL(preview.landing).hostname}
               <ArrowUpRight aria-hidden className="size-4" />
             </a>
+            {needsPermission(preview) && courseId && context?.sessionId && (
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button type="button" variant="outline" onClick={() => setPreviewId(undefined)}>
+                  {t("common.button.cancel")}
+                </Button>
+                <Button
+                  type="button"
+                  className="h-auto whitespace-normal"
+                  disabled={locked}
+                  onClick={() => {
+                    const sessionId = context.sessionId;
+                    if (!sessionId || !context.web || locked) return;
+                    setPreviewId(undefined);
+                    void attach((signal) =>
+                      confirmedOriginal(preview, courseId, sessionId, signal),
+                    );
+                  }}
+                >
+                  {t("courseAuthoring.images.permissionConfirm")}
+                </Button>
+              </div>
+            )}
           </DialogContent>
         </Dialog>
       )}
@@ -389,6 +423,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
             const src = commons?.preview ?? previews.urls[image.assetId];
             if (!src) return null;
             const importable = image.provider === "Openverse" && image.importId && image.license;
+            const manual = needsPermission(image);
             const source = commons?.source ?? image.landing;
             const label = commons?.title ?? image.title;
             const license = commons?.license ?? image.license;
@@ -402,8 +437,11 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
                   src={src}
                   title={label}
                   external={Boolean(commons)}
-                  recommended={Boolean(commons || importable) && image.recommended}
-                  previewOnly={Boolean(canAttachPublic) && !commons && !importable}
+                  recommended={
+                    Boolean(commons || importable || (manual && image.importId)) &&
+                    image.recommended
+                  }
+                  previewOnly={Boolean(canAttachPublic) && !commons && !importable && !manual}
                   disabled={locked}
                   onSelect={() => {
                     if (commons)
@@ -411,7 +449,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
                         creditedFile(commons, await downloadCommons(commons, signal)),
                       );
                     else if (importable) setConfirmId(image.assetId);
-                    else setPreview({ src, title: label, source });
+                    else setPreviewId(image.assetId);
                   }}
                 />
                 <div className="flex items-center px-1 text-xs">
@@ -427,7 +465,10 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
                     </PopoverTrigger>
                     <PopoverContent align="start" className="space-y-1 p-3 text-sm">
                       <p className="break-words">
-                        {license || t("courseAuthoring.images.previewLabel")}
+                        {license ||
+                          (manual
+                            ? t("courseAuthoring.images.permissionNotice")
+                            : t("courseAuthoring.images.previewLabel"))}
                       </p>
                       {artist && <p className="break-words text-neutral-600">{artist}</p>}
                       <a
