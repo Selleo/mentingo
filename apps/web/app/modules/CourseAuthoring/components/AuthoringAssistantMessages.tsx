@@ -465,7 +465,7 @@ const AssistantTurn = ({
   return (
     <ChatMessage
       id={id}
-      role="assistant"
+      role={"assistant" as const}
       aiName={name}
       messageMaxWidthClass="flex-1 [&>div]:w-full [overflow-wrap:anywhere]"
       testId={testId}
