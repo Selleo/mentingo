@@ -144,11 +144,34 @@ export class EnvService {
     }
   }
 
+  async authoringProof(originHash: string, create: boolean) {
+    const name = "authoring-proof-" + originHash;
+    const existing = await this.envRepository.getEnv(name);
+    if (!existing) {
+      if (!create) return;
+      const [secret] = this.encryptEnvValues([
+        { name, value: crypto.randomBytes(32).toString("hex") },
+      ]);
+      await this.envRepository.insertSecretOnce(secret);
+    }
+    const row = existing ?? (await this.envRepository.getEnv(name));
+    if (!row) throw new Error("Missing authoring enrollment");
+    return { id: row.id, proof: this.decryptEnv(name, row).value, metadata: row.metadata };
+  }
+
   async getEnv(envName: string) {
+    if (envName.startsWith("authoring-proof-")) throw new NotFoundException("Secret not found");
     const env = await this.envRepository.getEnv(envName);
 
     if (!env) throw new NotFoundException("Secret not found");
 
+    return this.decryptEnv(envName, env);
+  }
+
+  private decryptEnv(
+    envName: string,
+    env: NonNullable<Awaited<ReturnType<EnvRepository["getEnv"]>>>,
+  ) {
     const decipherDek = crypto.createDecipheriv(
       ENCRYPTION_ALG,
       this.KEY_ENCRYPTION_KEY,

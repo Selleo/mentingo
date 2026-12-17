@@ -42,6 +42,7 @@ export class CourseAuthoringDraftTransitionService {
       actorId: draft.ownerId,
       language: session.language,
       cursorSequence: session.snapshotSequence,
+      deliveryBindingId: draft.deliveryBindingId ?? undefined,
     });
     const [owner] = await this.db
       .select({ id: users.id, email: users.email })

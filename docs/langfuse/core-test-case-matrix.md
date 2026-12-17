@@ -475,3 +475,13 @@ These tests exercise application behavior using synthetic fixtures. The model ca
 - [Underlying regression catalogue](./core-test-case-matrix.md#underlying-regression-catalogue-54-cases)
 - [Evaluator calibration cases](./core-test-case-matrix.md#evaluator-calibration-cases)
 - [Course-media fixtures](../evaluation-datasets/course-generator-media-v1.json)
+
+### Course authoring delivery v1
+
+| Scenario | Verification | Boundary |
+| --- | --- | --- |
+| Tenants share a credential, a handler fails, or a replica loses ownership | `course-authoring-delivery.service.spec.ts` checks membership routing, acknowledgements, stream shutdown and splitting at 100 memberships | Controlled streams and storage |
+| A notification arrives after 205 events or is delivered twice | The same suite checks three contiguous pages and skips a persisted duplicate | Controlled event pages |
+| The browser leaves during autonomous editing | `apps/api/src/luma/__tests__/course-authoring-http-roundtrip.e2e-spec.ts` checks the saved edit with a running compatible service | Integration only, controlled model responses |
+
+These checks cover transport and persistence. They do not measure writing quality, production latency or failover under sustained load.

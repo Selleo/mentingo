@@ -76,6 +76,20 @@ export class CourseAuthoringDraftLifecycleService {
   }
 
   /** Verifies contiguous producer events and commits the cursor after durable queue handoff. */
+  async replayDelivery(tenantId: string, sessionId: string, bindingId: string, through: number) {
+    for (let page = 0; page <= 10; page++) {
+      const draft = await this.courseAuthoringDraftRepository.forDelivery(
+        tenantId,
+        sessionId,
+        bindingId,
+      );
+      if (!draft) return false;
+      if (draft.cursorSequence >= through) return true;
+      if (page === 10 || !(await this.pollDraft(draft))) return false;
+    }
+    return false;
+  }
+
   private async pollDraft(draft: CourseAuthoringDraft) {
     const sessionId = draft.lumaSessionId;
     if (!sessionId) return;
@@ -98,6 +112,7 @@ export class CourseAuthoringDraftLifecycleService {
           event,
         );
       } catch (error) {
+        if (draft.deliveryBindingId) throw error;
         if (
           !(error instanceof InvalidAutonomousApplyRequestError) &&
           !this.exhaustedEnqueueAttempts(draft, event.sequence)
@@ -116,6 +131,7 @@ export class CourseAuthoringDraftLifecycleService {
       draft.cursorSequence,
       cursor,
     );
+    return cursor > draft.cursorSequence;
   }
 
   /** Expires inactive owner-only drafts and retries recoverable cleanup failures. */

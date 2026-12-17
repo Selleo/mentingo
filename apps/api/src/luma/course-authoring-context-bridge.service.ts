@@ -59,6 +59,7 @@ export class CourseAuthoringContextBridgeService {
     actorId: UUIDType;
     language: CourseAuthoringContextRequest["language"];
     cursorSequence: number;
+    deliveryBindingId?: string;
   }) {
     return this.repository.bind(input);
   }
@@ -120,6 +121,19 @@ export class CourseAuthoringContextBridgeService {
     }
   }
 
+  async replayDelivery(tenantId: string, sessionId: string, bindingId: string, through: number) {
+    for (let page = 0; page <= 10; page++) {
+      const binding = await this.repository.forDelivery(tenantId, sessionId, bindingId);
+      if (!binding) return false;
+      if (binding.cursorSequence >= through) {
+        await this.enqueuePending(tenantId);
+        return true;
+      }
+      if (page === 10 || !(await this.pollBinding(binding))) return false;
+    }
+    return false;
+  }
+
   private async pollBinding(binding: CourseAuthoringContextBinding) {
     const client = await this.luma.getLumaClient();
     const page = await client.authoring.getEvents({
@@ -131,7 +145,7 @@ export class CourseAuthoringContextBridgeService {
       throw new Error("Invalid authoring event page");
     let lastSequence = binding.cursorSequence;
     for (const event of page.events) {
-      if (event.sequence !== lastSequence + 1)
+      if (event.sessionId !== binding.sessionId || event.sequence !== lastSequence + 1)
         throw new Error("Authoring event page is not contiguous with its cursor");
       lastSequence = event.sequence;
     }
@@ -157,6 +171,7 @@ export class CourseAuthoringContextBridgeService {
     if (lastSequence > binding.cursorSequence || requests.length) {
       await this.repository.persistPage(binding, binding.cursorSequence, lastSequence, requests);
     }
+    return lastSequence > binding.cursorSequence;
   }
 
   private async enqueuePending(tenantId: UUIDType) {

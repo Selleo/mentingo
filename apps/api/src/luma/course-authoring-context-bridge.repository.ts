@@ -6,6 +6,8 @@ import { DatabasePg } from "src/common";
 import { DB } from "src/storage/db/db.providers";
 import { courseAuthoringContextBindings, courseAuthoringContextRequests } from "src/storage/schema";
 
+import { needsRecovery } from "./course-authoring-delivery.repository";
+
 import type {
   CourseAuthoringContextBinding,
   CourseAuthoringContextRequest,
@@ -43,11 +45,31 @@ export class CourseAuthoringContextBridgeRepository {
     return binding as CourseAuthoringContextBinding;
   }
 
+  async forDelivery(tenantId: string, sessionId: string, bindingId: string) {
+    const [row] = await this.db
+      .select()
+      .from(courseAuthoringContextBindings)
+      .where(
+        and(
+          eq(courseAuthoringContextBindings.tenantId, tenantId),
+          eq(courseAuthoringContextBindings.sessionId, sessionId),
+          eq(courseAuthoringContextBindings.deliveryBindingId, bindingId),
+        ),
+      )
+      .limit(1);
+    return row as CourseAuthoringContextBinding | undefined;
+  }
+
   async pollableBindings(tenantId: UUIDType, limit: number) {
     return this.db
       .select()
       .from(courseAuthoringContextBindings)
-      .where(eq(courseAuthoringContextBindings.tenantId, tenantId))
+      .where(
+        and(
+          eq(courseAuthoringContextBindings.tenantId, tenantId),
+          needsRecovery(courseAuthoringContextBindings.deliveryBindingId, tenantId),
+        ),
+      )
       .orderBy(asc(courseAuthoringContextBindings.updatedAt))
       .limit(limit) as Promise<CourseAuthoringContextBinding[]>;
   }
