@@ -21,7 +21,6 @@ import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 
-import { Icon } from "~/components/Icon";
 import { Button } from "~/components/ui/button";
 import { Textarea } from "~/components/ui/textarea";
 import { cn } from "~/lib/utils";
@@ -349,7 +348,9 @@ const AuthoringQuestionCard = ({
       {header && <div className="flex justify-end">{header}</div>}
       <div className="space-y-3">
         {!hidePrompt && (
-          <p className="whitespace-pre-wrap break-words leading-relaxed text-mds-text">{prompt}</p>
+          <p className="max-w-prose whitespace-pre-wrap break-words font-medium leading-6 text-mds-text">
+            {prompt}
+          </p>
         )}
         {choices.length > 0 ? (
           <div className="space-y-2" role="group" aria-label={prompt}>
@@ -447,22 +448,32 @@ const AssistantTurn = ({
   name?: string;
   testId?: string;
   contentTestId?: string;
-}) => (
-  <div className="min-w-0 space-y-2" data-testid={testId}>
-    {name && (
-      <div className="flex items-center gap-2 text-sm font-semibold text-primary-800">
-        <Icon name="AiMentor" className="size-5" />
-        {name}
+}) => {
+  const id = useId();
+  if (!name) {
+    return (
+      <div className="min-w-0 pl-[52px]" data-testid={testId}>
+        <div
+          className="break-words text-sm leading-relaxed text-mds-text [overflow-wrap:anywhere]"
+          data-testid={contentTestId}
+        >
+          {children}
+        </div>
       </div>
-    )}
-    <div
-      className="w-full break-words text-sm leading-relaxed text-mds-text [overflow-wrap:anywhere]"
-      data-testid={contentTestId}
-    >
-      {children}
-    </div>
-  </div>
-);
+    );
+  }
+  return (
+    <ChatMessage
+      id={id}
+      role="assistant"
+      aiName={name}
+      messageMaxWidthClass="flex-1 [&>div]:w-full [overflow-wrap:anywhere]"
+      testId={testId}
+      contentTestId={contentTestId}
+      contentNode={children}
+    />
+  );
+};
 
 const AssistantChatMessage = ({
   message,

@@ -1631,6 +1631,7 @@ describe("AuthoringAssistantMessages", () => {
       />,
     );
 
+    expect(screen.getByText("Assistant")).toBeVisible();
     expect(screen.getByText("Question 1 of 2")).toBeVisible();
     expect(screen.getByText(first.prompt)).toBeVisible();
     expect(screen.queryByText(second.prompt)).not.toBeInTheDocument();
