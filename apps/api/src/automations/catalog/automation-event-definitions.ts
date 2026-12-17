@@ -912,7 +912,7 @@ export const AUTOMATION_EVENT_DEFINITIONS: Omit<AutomationEventDefinition, "prov
       description:
         "Sent once per course, the first time it is published to everyone. Unpublishing and publishing it again does not repeat it.",
       recipientPolicy:
-        "Active learners who can browse public courses, except the person who published the course.",
+        "Active learners who can browse public courses, except course authors and the person who published the course.",
       fields: [
         {
           key: "course_name",

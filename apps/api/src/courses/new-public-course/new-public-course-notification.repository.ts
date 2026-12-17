@@ -3,7 +3,10 @@ import { COURSE_STATUSES, PERMISSIONS } from "@repo/shared";
 import { and, eq, isNull, ne, sql } from "drizzle-orm";
 
 import { DatabasePg, type UUIDType } from "src/common";
-import { userHasPermissionCondition } from "src/common/permissions/permission-sql.utils";
+import {
+  userHasPermissionCondition,
+  userLacksAnyPermissionsCondition,
+} from "src/common/permissions/permission-sql.utils";
 import { DB } from "src/storage/db/db.providers";
 import { courses, settings, users } from "src/storage/schema";
 
@@ -37,7 +40,7 @@ export class NewPublicCourseNotificationRepository {
     return course;
   }
 
-  /** Learners who can browse public courses, without the person who published this one. */
+  /** Learners who can browse public courses, excluding authors and its publisher. */
   async findLearnersToNotify(
     tenantId: UUIDType,
     publisherId: UUIDType,
@@ -66,6 +69,10 @@ export class NewPublicCourseNotificationRepository {
             users.tenantId,
             PERMISSIONS.LEARNING_PROGRESS_UPDATE,
           ),
+          userLacksAnyPermissionsCondition(this.db, users.id, users.tenantId, [
+            PERMISSIONS.COURSE_UPDATE,
+            PERMISSIONS.COURSE_UPDATE_OWN,
+          ]),
         ),
       )
       .orderBy(users.id);

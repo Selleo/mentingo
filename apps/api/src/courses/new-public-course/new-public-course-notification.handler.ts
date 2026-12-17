@@ -33,9 +33,7 @@ export class NewPublicCourseNotificationHandler
     if (event instanceof CreateCourseEvent) {
       const { courseId, actor, createdCourse } = event.courseCreationData;
 
-      return this.becamePublic(null, createdCourse)
-        ? [{ courseId, publisherId: actor.userId }]
-        : [];
+      return this.isPublic(createdCourse) ? [{ courseId, publisherId: actor.userId }] : [];
     }
 
     if (event instanceof UpdateCourseEvent) {
@@ -55,14 +53,20 @@ export class NewPublicCourseNotificationHandler
       .map(({ courseId }) => ({ courseId, publisherId: actor.userId }));
   }
 
+  /**
+   * A missing previous snapshot tells nothing about the earlier state, so it never counts as a
+   * transition. Unarchiving a published course makes it public too.
+   */
   private becamePublic(
     previousCourse: CourseActivityLogSnapshot | null,
     updatedCourse: CourseActivityLogSnapshot | null,
   ): boolean {
     return (
-      updatedCourse?.status === COURSE_STATUSES.PUBLISHED &&
-      !updatedCourse.archived &&
-      previousCourse?.status !== COURSE_STATUSES.PUBLISHED
+      previousCourse !== null && !this.isPublic(previousCourse) && this.isPublic(updatedCourse)
     );
+  }
+
+  private isPublic(course: CourseActivityLogSnapshot | null): boolean {
+    return course?.status === COURSE_STATUSES.PUBLISHED && !course.isArchived;
   }
 }

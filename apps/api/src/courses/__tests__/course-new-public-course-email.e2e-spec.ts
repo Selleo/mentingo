@@ -10,6 +10,8 @@ import request from "supertest";
 
 import { DefaultAutomationSetupService } from "src/automation-execution/services/default-automation-setup.service";
 import { EmailAdapter } from "src/common/emails/adapters/email.adapter";
+import { UpdateCourseEvent } from "src/events";
+import { OutboxPublisher } from "src/outbox/outbox.publisher";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
 import { automations } from "src/storage/schema";
 
@@ -119,6 +121,13 @@ describe("New public course emails (e2e)", () => {
       .send({ ids, status })
       .expect(200);
 
+  const changeCoursesArchived = (ids: UUIDType[], isArchived: boolean, cookies: string) =>
+    request(app.getHttpServer())
+      .patch("/api/course/bulk/archive")
+      .set("Cookie", cookies)
+      .send({ ids, isArchived })
+      .expect(200);
+
   const deliverEmails = () => deliverPendingAutomationEmails(app, defaultTenantId);
 
   const newPublicCourseEmails = () =>
@@ -136,6 +145,20 @@ describe("New public course emails (e2e)", () => {
     await deliverEmails();
 
     expect(newPublicCourseEmails()).toHaveLength(0);
+  });
+
+  it("emails learners about a course published while disabled once it is published again after enabling", async () => {
+    await enrollmentHelpers.arrangeUser(SYSTEM_ROLE_SLUGS.STUDENT);
+    const { admin, course } = await arrangeAdminCourse();
+
+    await changeCourseStatus(course.id, COURSE_STATUSES.PUBLISHED, admin.cookies);
+    await deliverEmails();
+    await setNewPublicCourseAutomationStatus(AUTOMATION_STATUSES.ENABLED);
+    await changeCourseStatus(course.id, COURSE_STATUSES.PRIVATE, admin.cookies);
+    await changeCourseStatus(course.id, COURSE_STATUSES.PUBLISHED, admin.cookies);
+    await deliverEmails();
+
+    expect(newPublicCourseEmails()).toHaveLength(1);
   });
 
   describe("when enabled", () => {
@@ -158,6 +181,77 @@ describe("New public course emails (e2e)", () => {
         subject: `${NEW_PUBLIC_COURSE_SUBJECT_PREFIX}Cyber hygiene basics`,
       });
       expect(emails[0].text?.replace(/\s+/g, " ")).toContain(`/course/${course.id}`);
+    });
+
+    it("does not email course authors", async () => {
+      const student = await enrollmentHelpers.arrangeUser(SYSTEM_ROLE_SLUGS.STUDENT);
+      await enrollmentHelpers.arrangeUser(SYSTEM_ROLE_SLUGS.CONTENT_CREATOR);
+      const { admin, course } = await arrangeAdminCourse();
+
+      await changeCourseStatus(course.id, COURSE_STATUSES.PUBLISHED, admin.cookies);
+      await deliverEmails();
+
+      expect(newPublicCourseEmails().map(({ to }) => to)).toEqual([student.email]);
+    });
+
+    it("emails learners when a published course is unarchived", async () => {
+      const student = await enrollmentHelpers.arrangeUser(SYSTEM_ROLE_SLUGS.STUDENT);
+      const admin = await enrollmentHelpers.arrangeSignedInUser(SYSTEM_ROLE_SLUGS.ADMIN);
+      const course = await authoringHelpers.arrangeCourse({
+        authorId: admin.user.id,
+        status: COURSE_STATUSES.PUBLISHED,
+        isArchived: true,
+        title: "Cyber hygiene basics",
+      });
+
+      await changeCoursesArchived([course.id], false, admin.cookies);
+      await deliverEmails();
+
+      expect(newPublicCourseEmails().map(({ to }) => to)).toEqual([student.email]);
+    });
+
+    it("does not email learners when an archived course is published", async () => {
+      await enrollmentHelpers.arrangeUser(SYSTEM_ROLE_SLUGS.STUDENT);
+      const admin = await enrollmentHelpers.arrangeSignedInUser(SYSTEM_ROLE_SLUGS.ADMIN);
+      const course = await authoringHelpers.arrangeCourse({
+        authorId: admin.user.id,
+        status: COURSE_STATUSES.DRAFT,
+        isArchived: true,
+      });
+
+      await changeCoursesStatusInBulk([course.id], COURSE_STATUSES.PUBLISHED, admin.cookies);
+      await deliverEmails();
+
+      expect(newPublicCourseEmails()).toHaveLength(0);
+    });
+
+    it("does not email learners when the previous course state is unknown", async () => {
+      await enrollmentHelpers.arrangeUser(SYSTEM_ROLE_SLUGS.STUDENT);
+      const { admin, course } = await arrangeAdminCourse(COURSE_STATUSES.PUBLISHED);
+
+      await runInTenant(() =>
+        app.get(OutboxPublisher).publish(
+          new UpdateCourseEvent({
+            courseId: course.id,
+            actor: {
+              userId: admin.user.id,
+              email: admin.user.email,
+              roleSlugs: [SYSTEM_ROLE_SLUGS.ADMIN],
+              permissions: [],
+              tenantId: defaultTenantId,
+            },
+            previousCourseData: null,
+            updatedCourseData: {
+              id: course.id,
+              status: COURSE_STATUSES.PUBLISHED,
+              isArchived: false,
+            },
+          }),
+        ),
+      );
+      await deliverEmails();
+
+      expect(newPublicCourseEmails()).toHaveLength(0);
     });
 
     it("emails learners only once when the same course is published again", async () => {

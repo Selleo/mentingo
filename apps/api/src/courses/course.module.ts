@@ -2,6 +2,7 @@ import { forwardRef, Module } from "@nestjs/common";
 
 import { AiModule } from "src/ai/ai.module";
 import { AnnouncementsModule } from "src/announcements/announcements.module";
+import { AutomationDefinitionStorageModule } from "src/automations/automation-definition-storage.module";
 import { BunnyStreamModule } from "src/bunny/bunnyStream.module";
 import { CertificatesModule } from "src/certificates/certificates.module";
 import { ChapterModule } from "src/chapter/chapter.module";
@@ -108,6 +109,7 @@ import { CourseStatisticsService } from "./statistics/course-statistics.service"
     LocalizationModule,
     CertificatesModule,
     AnnouncementsModule,
+    AutomationDefinitionStorageModule,
     EmailModule,
     SearchIndexModule,
     AiModule,
