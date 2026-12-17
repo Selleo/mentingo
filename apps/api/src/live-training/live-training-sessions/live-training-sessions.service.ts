@@ -694,20 +694,29 @@ export class LiveTrainingSessionsService {
     if (!participantRow) return;
 
     const joinedAt = this.getWebhookTimestamp(event);
+    const openAttendanceInterval =
+      await this.liveTrainingSessionsRepository.findOpenAttendanceInterval(
+        sessionTenant.id,
+        userId,
+      );
 
     await this.liveTrainingSessionsRepository.markSessionActive(sessionTenant.id);
-    await this.liveTrainingSessionsRepository.openAttendanceInterval({
-      liveTrainingSessionParticipantId: participantRow.id,
-      liveTrainingSessionId: sessionTenant.id,
-      liveTrainingId: sessionTenant.liveTrainingId,
-      userId,
-      joinedAt,
-      livekitParticipantSid: participant.sid ?? null,
-    });
-    await this.liveTrainingSessionsRepository.updateParticipantAfterJoin(
-      participantRow.id,
-      joinedAt,
-    );
+
+    if (!openAttendanceInterval) {
+      await this.liveTrainingSessionsRepository.insertAttendanceInterval({
+        liveTrainingSessionParticipantId: participantRow.id,
+        liveTrainingSessionId: sessionTenant.id,
+        liveTrainingId: sessionTenant.liveTrainingId,
+        userId,
+        joinedAt,
+        livekitParticipantSid: participant.sid ?? null,
+      });
+      await this.liveTrainingSessionsRepository.updateParticipantAfterJoin(
+        participantRow.id,
+        joinedAt,
+      );
+    }
+
     await this.liveTrainingSessionsRepository.updateSessionCounters(sessionTenant.id);
     await this.publishSessionEvent(event.event, sessionTenant, userId);
   }
@@ -813,10 +822,11 @@ export class LiveTrainingSessionsService {
       );
     }
 
-    await this.liveTrainingSessionsRepository.markSessionFailed(
-      sessionTenant.id,
-      UNEXPECTED_ROOM_FINISHED_REASON,
-    );
+    await this.liveTrainingSessionsRepository.failSessionAndEndLiveTraining({
+      liveTrainingId: sessionTenant.liveTrainingId,
+      sessionId: sessionTenant.id,
+      reason: UNEXPECTED_ROOM_FINISHED_REASON,
+    });
     await this.liveTrainingSessionsRepository.updateSessionCounters(sessionTenant.id);
     await this.publishSessionEvent(event.event, sessionTenant);
 

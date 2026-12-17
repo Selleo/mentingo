@@ -1961,6 +1961,13 @@
       "when": 1796989538233,
       "tag": "0279_enable_calendar_subscriptions_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 280,
+      "version": "7",
+      "when": 1797516610988,
+      "tag": "0280_scope_document_checksum_to_tenant",
+      "breakpoints": true
     }
   ]
 }

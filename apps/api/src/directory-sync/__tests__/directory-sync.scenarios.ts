@@ -176,6 +176,7 @@ export const RENAMED_USER_SIGN_IN_CASES = [
 export const DIRECTORY_CONFIGURATION_REQUESTS = {
   CONNECTION_SETTINGS: "connection_settings",
   ROLE_MAPPINGS: "role_mappings",
+  GROUP_MAPPINGS: "group_mappings",
   MANUAL_SYNC: "manual_sync",
 } as const;
 
@@ -190,6 +191,10 @@ export const DIRECTORY_CONFIGURATION_WITHOUT_USER_MANAGEMENT_CASES = [
   {
     title: "refuses to map directory groups to roles without user management",
     configurationRequest: DIRECTORY_CONFIGURATION_REQUESTS.ROLE_MAPPINGS,
+  },
+  {
+    title: "refuses to map directory groups to Mentingo groups without user management",
+    configurationRequest: DIRECTORY_CONFIGURATION_REQUESTS.GROUP_MAPPINGS,
   },
   {
     title: "refuses to start a sync without user management",
