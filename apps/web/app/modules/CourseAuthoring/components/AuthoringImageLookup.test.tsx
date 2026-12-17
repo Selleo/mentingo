@@ -214,7 +214,7 @@ it("shows a verified literal query immediately and highlights only an eligible r
   expect(search).toHaveBeenCalledWith("construction sites", expect.anything());
 });
 
-it("waits for confirmation before submitting a rewritten multi-provider query", async () => {
+it("supports review of a legacy pending search", async () => {
   const submit = vi.fn();
   const search = vi.spyOn(globalThis, "fetch");
   const user = userEvent.setup();
@@ -284,6 +284,8 @@ it("shows the source of a preview without suggesting another search", async () =
   );
   expect(screen.queryByText("Choose an image.")).toBeNull();
   expect(screen.queryByText("Recommended")).toBeNull();
+  expect(screen.queryByText("Preview only")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Search images" })).toBeNull();
   expect(screen.queryByRole("button", { name: /similar/i })).toBeNull();
   expect(screen.queryByRole("link")).toBeNull();
   await user.click(screen.getByRole("button", { name: /Roof beams/ }));

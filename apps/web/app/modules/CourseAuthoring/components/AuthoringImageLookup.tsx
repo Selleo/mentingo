@@ -271,7 +271,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
   };
 
   return (
-    <div className="max-h-[65vh] w-full space-y-2 overflow-auto p-1" aria-busy={busy}>
+    <div className="w-full space-y-2 p-1" aria-busy={busy}>
       {preview && (
         <Dialog
           open
@@ -358,7 +358,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
         images.length > 0 ||
         figures.length > 0 ||
         results.length > 0) && (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3 p-1">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3 p-1">
           {images.map((image, index) => (
             <ImageChoice
               key={image.id}
@@ -403,7 +403,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
                   title={label}
                   external={Boolean(commons)}
                   recommended={Boolean(commons || importable) && image.recommended}
-                  previewOnly={!commons && !importable}
+                  previewOnly={Boolean(canAttachPublic) && !commons && !importable}
                   disabled={locked}
                   onSelect={() => {
                     if (commons)
@@ -427,7 +427,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
                     </PopoverTrigger>
                     <PopoverContent align="start" className="space-y-1 p-3 text-sm">
                       <p className="break-words">
-                        {license || t("courseAuthoring.images.previewOnly")}
+                        {license || t("courseAuthoring.images.previewLabel")}
                       </p>
                       {artist && <p className="break-words text-neutral-600">{artist}</p>}
                       <a
