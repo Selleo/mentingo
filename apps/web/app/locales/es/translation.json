@@ -7023,6 +7023,8 @@
       "confirmQuery": "Búsqueda de imágenes sugerida",
       "searchImages": "Buscar imágenes",
       "previewLabel": "Solo vista previa",
+      "review": "Revisa los permisos",
+      "reviewNotice": "Confirma que tienes permiso para usar cada una de estas imágenes en tu curso.",
       "permissionNotice": "No hemos podido verificar la licencia. Confirma que tienes permiso para usar esta imagen en el curso.",
       "permissionConfirm": "Tengo permiso. Usar imagen",
       "numbers": "Números de imagen, p. ej. 1, 3",

@@ -7101,6 +7101,8 @@
       "confirmQuery": "Navržený dotaz",
       "searchImages": "Hledat obrázky",
       "previewLabel": "Pouze náhled",
+      "review": "Ověřte oprávnění",
+      "reviewNotice": "Potvrďte, že máte oprávnění použít každý z níže uvedených obrázků v kurzu.",
       "permissionNotice": "Licenci nelze ověřit. Potvrďte, že máte oprávnění použít tento obrázek v kurzu.",
       "permissionConfirm": "Mám oprávnění. Použít obrázek",
       "numbers": "Čísla obrázků, např. 1, 3",

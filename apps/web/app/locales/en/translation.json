@@ -7103,6 +7103,8 @@
       "confirmQuery": "Suggested image search",
       "searchImages": "Search images",
       "previewLabel": "Preview only",
+      "review": "Review image permissions",
+      "reviewNotice": "Confirm you have permission to use each image below in your course.",
       "permissionNotice": "We couldn’t verify the license. Confirm that you have permission to use this image in your course.",
       "permissionConfirm": "I have permission. Use image",
       "numbers": "Image numbers, e.g. 1, 3",

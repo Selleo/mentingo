@@ -7081,6 +7081,8 @@
       "confirmQuery": "Vorgeschlagene Bildersuche",
       "searchImages": "Bilder suchen",
       "previewLabel": "Nur Vorschau",
+      "review": "Bildrechte prüfen",
+      "reviewNotice": "Bestätige, dass du alle unten aufgeführten Bilder im Kurs verwenden darfst.",
       "permissionNotice": "Die Lizenz konnte nicht geprüft werden. Bestätigen Sie, dass Sie dieses Bild im Kurs verwenden dürfen.",
       "permissionConfirm": "Ich darf das Bild verwenden. Hinzufügen",
       "numbers": "Bildnummern, z. B. 1, 3",

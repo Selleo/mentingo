@@ -7097,6 +7097,8 @@
       "confirmQuery": "Siūloma vaizdų paieška",
       "searchImages": "Ieškoti vaizdų",
       "previewLabel": "Tik peržiūra",
+      "review": "Patikrinkite naudojimo teises",
+      "reviewNotice": "Patvirtinkite, kad turite leidimą kurse naudoti kiekvieną toliau pateiktą vaizdą.",
       "permissionNotice": "Nepavyko patvirtinti licencijos. Patvirtinkite, kad turite teisę naudoti šį vaizdą kurse.",
       "permissionConfirm": "Turiu leidimą. Naudoti vaizdą",
       "numbers": "Vaizdų numeriai, pvz., 1, 3",

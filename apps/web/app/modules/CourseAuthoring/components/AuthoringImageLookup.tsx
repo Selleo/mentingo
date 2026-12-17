@@ -323,7 +323,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
           (file) => image.provider === "Commons" && file.pageid === image.pageId,
         );
         const data = file
-          ? creditedFile(file, await downloadCommons(file, signal))
+          ? await creditedFile(file, await downloadCommons(file, signal))
           : await confirmedOriginal(image, courseId, sessionId, signal);
         signal.throwIfAborted();
         const id = await context.upload(data);
@@ -658,12 +658,8 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
       {review && (
         <Dialog open onOpenChange={setReview}>
           <DialogContent className="max-h-[90dvh] overflow-y-auto">
-            <DialogTitle>{t("courseAuthoring.images.confirmRights")}</DialogTitle>
-            <DialogDescription>
-              {chosen.some(needsPermission)
-                ? t("courseAuthoring.images.permissionNotice")
-                : t("courseAuthoring.images.confirmRights")}
-            </DialogDescription>
+            <DialogTitle>{t("courseAuthoring.images.review")}</DialogTitle>
+            <DialogDescription>{t("courseAuthoring.images.reviewNotice")}</DialogDescription>
             {chosen
               .filter((item) => item.provider !== "Commons")
               .map((item) => (

@@ -6817,6 +6817,8 @@
       "confirmQuery": "Recherche suggérée",
       "searchImages": "Rechercher des images",
       "previewLabel": "Aperçu uniquement",
+      "review": "Vérifier les droits",
+      "reviewNotice": "Confirmez que vous avez le droit d’utiliser chacune de ces images dans votre cours.",
       "permissionNotice": "La licence n’a pas pu être vérifiée. Confirmez que vous avez le droit d’utiliser cette image dans votre cours.",
       "permissionConfirm": "J’ai l’autorisation. Utiliser l’image",
       "numbers": "Numéros des images, ex. 1, 3",

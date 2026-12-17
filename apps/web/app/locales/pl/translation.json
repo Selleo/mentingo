@@ -7161,6 +7161,8 @@
       "confirmQuery": "Proponowana fraza",
       "searchImages": "Szukaj grafik",
       "previewLabel": "Tylko podgląd",
+      "review": "Sprawdź prawa do grafik",
+      "reviewNotice": "Potwierdź, że możesz użyć każdej z poniższych grafik w kursie.",
       "permissionNotice": "Nie udało się potwierdzić licencji. Potwierdź, że masz prawo użyć tej grafiki w kursie.",
       "permissionConfirm": "Mam prawo użyć tej grafiki. Dodaj ją",
       "numbers": "Numery grafik, np. 1, 3",
