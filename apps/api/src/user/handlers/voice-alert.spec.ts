@@ -19,18 +19,15 @@ describe("Voice Mentor customer alerts", () => {
     const result = voiceAlert(alert, "en");
     expect(result.content).toContain("February 1, 2027");
     expect(result.content).toContain("Remaining 2 hr");
-    expect(result.usage_percent).toBe(80);
   });
   it("never promises a renewal for a trial or shows negative remaining time", () => {
     const result = voiceAlert({ ...alert, threshold: 100, usedSeconds: 36001, trial: true }, "en");
     expect(result.content).toContain("Remaining 0 sec");
     expect(result.content).toContain("trial");
     expect(result.content).not.toContain("renews");
-    expect(result.usage_percent).toBe(100);
   });
-  it.each(Object.values(SUPPORTED_LANGUAGES))("localizes the CTA and summary in %s", (language) => {
+  it.each(Object.values(SUPPORTED_LANGUAGES))("localizes the summary in %s", (language) => {
     const result = voiceAlert(alert, language);
-    expect(result.button_label).toBeTruthy();
     expect(result.content).toContain("2027");
     expect(result.title).toContain("80");
   });

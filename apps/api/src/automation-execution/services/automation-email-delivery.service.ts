@@ -4,8 +4,6 @@ import {
   AUTOMATION_MAX_EMAIL_DELIVERY_ATTEMPTS,
   AUTOMATION_EMAIL_DELIVERY_STATUSES,
   AUTOMATION_MAPPING_TYPES,
-  AUTOMATION_TEMPLATE_TYPES,
-  BUILT_IN_EMAIL_TEMPLATE_KEYS,
   SUPPORTED_LANGUAGES,
   type AutomationPlaceholderValue,
 } from "@repo/shared";
@@ -188,22 +186,13 @@ export class AutomationEmailDeliveryService {
       getUsedEmailTemplateVariables({ [language]: subject }, { [language]: document }),
     );
 
-    // Keep custom publications and ordinary announcements exactly as authored.
-    const announcement =
-      delivery.template.type === AUTOMATION_TEMPLATE_TYPES.BUILTIN &&
-      delivery.template.key === BUILT_IN_EMAIL_TEMPLATE_KEYS.ANNOUNCEMENT &&
-      typeof fields.button_label === "string" &&
-      typeof fields.usage_percent === "number"
-        ? { buttonLabel: fields.button_label, progress: fields.usage_percent }
-        : undefined;
-
     return this.emailTemplateRenderingService.renderEmailTemplatePublication(
       tenantId,
       publication,
       language,
       variables,
       { ...branding, logoUrl: "cid:logo", borderCircleUrl: "cid:border-circle" },
-      { sensitivePlaceholderKeys, ...(announcement ? { announcement } : {}) },
+      { sensitivePlaceholderKeys },
     );
   }
 }

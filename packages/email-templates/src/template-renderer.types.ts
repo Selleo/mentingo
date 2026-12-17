@@ -14,7 +14,6 @@ export type EmailTemplateBranding = {
 };
 
 export type RenderEmailTemplateInput = {
-  announcement?: { buttonLabel: string; progress: number };
   event?: EmailTemplateEvent;
   document: EmailTemplateDocument;
   subject: string;

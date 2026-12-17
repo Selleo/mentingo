@@ -10,7 +10,7 @@ import { EnvService } from "src/env/services/env.service";
 import { VoiceSigningService } from "src/integration/voice-signing.service";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
-import { tenants, secrets } from "src/storage/schema";
+import { tenants, secrets, outboxEvents } from "src/storage/schema";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
 import { createSettingsFactory } from "../../../test/factory/settings.factory";
@@ -69,6 +69,38 @@ describe("plugin connection (e2e)", () => {
       .put("/api/integration/entitlements/installation")
       .set("x-api-key", key)
       .send({ origin });
+
+  it("returns admin contacts only to managing integrations and deduplicates threshold events", async () => {
+    const { admin, apiKey } = await createApiKey({ isManaging: false });
+    const alert = {
+      eventId: randomUUID(),
+      type: "entitlement.threshold_reached",
+      feature: "voice_mentor",
+      threshold: 80,
+      usedSeconds: 80,
+      totalSeconds: 100,
+      occurredAt: new Date().toISOString(),
+    };
+    const deliver = () =>
+      request(app.getHttpServer())
+        .post(`/api/integration/tenants/${admin.tenantId}/entitlements/events`)
+        .set("x-api-key", apiKey)
+        .send(alert);
+    await deliver().expect(404);
+    await dbAdmin.update(tenants).set({ isManaging: true }).where(eq(tenants.id, admin.tenantId));
+    await userFactory.create({ role: SYSTEM_ROLE_SLUGS.STUDENT });
+    const result = await deliver().expect(200);
+    expect(result.body.data.recipients).toEqual([
+      { email: admin.email, language: expect.any(String) },
+    ]);
+    expect((await deliver().expect(200)).body).toEqual(result.body);
+    expect(
+      await dbAdmin
+        .select()
+        .from(outboxEvents)
+        .where(eq(outboxEvents.eventType, "VoiceThresholdEvent")),
+    ).toHaveLength(1);
+  });
 
   it("pins the managing integration origin and rejects subsequent destination changes", async () => {
     const signer = app.get(VoiceSigningService);

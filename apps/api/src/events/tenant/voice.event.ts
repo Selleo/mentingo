@@ -13,6 +13,10 @@ export const thresholdSchema = Type.Object({
   trial: Type.Optional(Type.Boolean()),
   occurredAt: Type.String({ format: "date-time" }),
 });
+export const thresholdResponseSchema = Type.Object({
+  recipients: Type.Array(Type.Object({ email: Type.String(), language: Type.String() })),
+});
+export type ThresholdResponse = Static<typeof thresholdResponseSchema>;
 export type Threshold = Static<typeof thresholdSchema>;
 @OutboxEvent({
   payloadSchema: Type.Object({

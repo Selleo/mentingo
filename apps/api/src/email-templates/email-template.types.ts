@@ -2,11 +2,7 @@ import type {
   PublishEmailTemplateBody,
   PreviewEmailTemplateBody,
 } from "./schemas/email-template.schema";
-import type {
-  EmailTemplateEvent,
-  PublishedEmailTemplate,
-  RenderEmailTemplateInput,
-} from "@repo/email-templates";
+import type { EmailTemplateEvent, PublishedEmailTemplate } from "@repo/email-templates";
 import type { AutomationTemplateReference } from "@repo/shared";
 import type { DatabasePg, UUIDType } from "src/common";
 import type { ActorUserType } from "src/common/types/actor-user.type";
@@ -68,7 +64,6 @@ export interface EmailTemplateDependencies {
 }
 
 export type MappedTemplateRenderOptions = {
-  announcement?: RenderEmailTemplateInput["announcement"];
   preview?: boolean;
   sensitivePlaceholderKeys?: readonly string[];
 };

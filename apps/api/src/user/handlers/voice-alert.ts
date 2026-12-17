@@ -12,7 +12,6 @@ const copy = {
     warning: "When the allowance runs out, learners can continue in text chat.",
     blocked: "Learners can still chat by text. New voice conversations are paused.",
     contact: "Contact your account manager for more voice time.",
-    button: "View usage",
   },
   pl: {
     low: "Wykorzystano 80% puli Voice Mentora",
@@ -24,7 +23,6 @@ const copy = {
     warning: "Po wyczerpaniu puli kursanci będą mogli kontynuować rozmowę na czacie tekstowym.",
     blocked: "Kursanci nadal mogą pisać na czacie. Nowe rozmowy głosowe są wstrzymane.",
     contact: "Aby dokupić czas rozmów, skontaktuj się z opiekunem klienta.",
-    button: "Sprawdź zużycie",
   },
   de: {
     low: "80 % Ihres Voice Mentor-Kontingents sind verbraucht",
@@ -36,7 +34,6 @@ const copy = {
     warning: "Wenn das Kontingent aufgebraucht ist, können Lernende im Textchat fortfahren.",
     blocked: "Der Textchat bleibt verfügbar. Neue Sprachgespräche sind pausiert.",
     contact: "Für mehr Gesprächszeit wenden Sie sich an Ihre Kundenbetreuung.",
-    button: "Nutzung ansehen",
   },
   fr: {
     low: "Vous avez utilisé 80 % du quota de Voice Mentor",
@@ -49,7 +46,6 @@ const copy = {
     blocked:
       "Les apprenants peuvent toujours écrire. Les nouvelles conversations vocales sont suspendues.",
     contact: "Contactez votre responsable de compte pour obtenir plus de temps.",
-    button: "Voir la consommation",
   },
   es: {
     low: "Has usado el 80 % de tu cuota de Voice Mentor",
@@ -61,7 +57,6 @@ const copy = {
     warning: "Cuando se agote la cuota, los estudiantes podrán seguir por escrito.",
     blocked: "El chat de texto sigue disponible. Las nuevas conversaciones de voz están en pausa.",
     contact: "Contacta con tu gestor de cuenta para ampliar la cuota.",
-    button: "Ver consumo",
   },
   cs: {
     low: "Využili jste 80 % limitu Voice Mentor",
@@ -73,7 +68,6 @@ const copy = {
     warning: "Po vyčerpání limitu mohou studenti pokračovat v textovém chatu.",
     blocked: "Textový chat je stále dostupný. Nové hlasové konverzace jsou pozastaveny.",
     contact: "Pro navýšení limitu kontaktujte svého obchodního zástupce.",
-    button: "Zobrazit využití",
   },
   lt: {
     low: "Panaudota 80 % „Voice Mentor“ limito",
@@ -85,7 +79,6 @@ const copy = {
     warning: "Išnaudoję limitą, besimokantieji galės tęsti pokalbį raštu.",
     blocked: "Pokalbiai raštu veikia. Nauji pokalbiai balsu laikinai sustabdyti.",
     contact: "Dėl papildomo laiko kreipkitės į savo paskyros vadybininką.",
-    button: "Peržiūrėti naudojimą",
   },
 };
 
@@ -137,7 +130,5 @@ export function voiceAlert(alert: Threshold, language: SupportedLanguages) {
     content: [summary, full ? labels.blocked : labels.warning, period + " " + labels.contact].join(
       "\n\n",
     ),
-    button_label: labels.button,
-    usage_percent: full ? 100 : Math.floor((100 * used) / total),
   };
 }

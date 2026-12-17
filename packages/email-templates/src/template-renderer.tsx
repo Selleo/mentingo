@@ -60,7 +60,6 @@ const EmailTemplateDocumentComponent = ({
   document,
   variables,
   branding,
-  announcement,
 }: Omit<RenderEmailTemplateInput, "subject" | "event">) => {
   const styles = getBaseEmailStyles(branding.primaryColor);
 
@@ -83,26 +82,9 @@ const EmailTemplateDocumentComponent = ({
         );
       case EMAIL_TEMPLATE_BLOCK_TYPES.HEADING:
         return block.content.map((paragraph, paragraphIndex) => (
-          <React.Fragment key={`${blockIndex}-${paragraphIndex}`}>
-            <Text style={styles.heading}>
-              {renderInlineNodes(paragraph.content ?? [], variables)}
-            </Text>
-            {announcement && paragraphIndex === 0 && (
-              <div
-                aria-hidden="true"
-                style={{ backgroundColor: "#e5e9f2", borderRadius: 6, marginBottom: 20 }}
-              >
-                <div
-                  style={{
-                    width: Math.min(100, Math.max(0, announcement.progress)) + "%",
-                    backgroundColor: branding.primaryColor,
-                    height: 8,
-                    borderRadius: 6,
-                  }}
-                />
-              </div>
-            )}
-          </React.Fragment>
+          <Text key={`${blockIndex}-${paragraphIndex}`} style={styles.heading}>
+            {renderInlineNodes(paragraph.content ?? [], variables)}
+          </Text>
         ));
       case EMAIL_TEMPLATE_BLOCK_TYPES.TEXT:
         return block.content.map((paragraph, paragraphIndex) => {
@@ -126,7 +108,7 @@ const EmailTemplateDocumentComponent = ({
               href={replaceVariables(block.attrs.url, variables)}
             >
               <Text style={styles.buttonText}>
-                {announcement?.buttonLabel ?? replaceVariables(block.attrs.label, variables)}
+                {replaceVariables(block.attrs.label, variables)}
               </Text>
             </Button>
           </Section>
@@ -198,7 +180,6 @@ export const renderEmailTemplate = ({
   subject,
   variables,
   branding,
-  announcement,
   language = SUPPORTED_LANGUAGES.EN,
 }: RenderEmailTemplateInput): RenderedEmailTemplate => {
   const resolvedVariables = {
@@ -211,7 +192,6 @@ export const renderEmailTemplate = ({
       document={document}
       variables={resolvedVariables}
       branding={branding}
-      announcement={announcement}
     />
   );
 

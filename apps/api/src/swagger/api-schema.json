@@ -189433,7 +189433,30 @@
         "type": "object",
         "properties": {
           "data": {
-            "type": "boolean"
+            "type": "object",
+            "properties": {
+              "recipients": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    },
+                    "language": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "email",
+                    "language"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "recipients"
+            ]
           }
         },
         "required": [

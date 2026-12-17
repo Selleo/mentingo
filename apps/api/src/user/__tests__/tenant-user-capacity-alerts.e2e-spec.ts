@@ -285,7 +285,7 @@ describe("Tenant user capacity alerts (e2e)", () => {
     );
   });
 
-  it("delivers voice threshold notifications to tenant admins in-app and by email", async () => {
+  it("delivers voice threshold notifications to tenant admins in-app without sending a second email", async () => {
     const { admin } = await arrangeTenantWithActiveUsers(context, 3);
     await context.runAsTenant(context.tenantId, () =>
       app.get(OutboxPublisher).publish(
@@ -318,7 +318,7 @@ describe("Tenant user capacity alerts (e2e)", () => {
         }),
       ]),
     );
-    expect(emailAdapter.getAllEmails()).toEqual(
+    expect(emailAdapter.getAllEmails()).not.toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           subject: "You've used 80% of your Voice Mentor allowance",

@@ -36389,7 +36389,12 @@ export interface ReceiveEntitlementBody {
 }
 
 export interface ReceiveEntitlementResponse {
-  data: boolean;
+  data: {
+    recipients: {
+      email: string;
+      language: string;
+    }[];
+  };
 }
 
 export interface GetTenantUsageSummaryResponse {
