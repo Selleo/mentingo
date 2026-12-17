@@ -401,15 +401,18 @@ With web access disabled, ask for all course images. Use two content lessons sha
 
 ### Public image discovery v2
 
-| Request or condition                                            | Acceptance check                                                                                                           |
-| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Find construction-site photos with web on and standard research | No second confirmation after granting web access. Compare thumbnails. At most one recommendation. No automatic insert.          |
-| Show images on a named public page                              | Page results only. Clicking a tile opens an in-app preview. Only the source link opens a tab. Require explicit permission before uploading.                                      |
-| Unverified web or page result | Cancel or dismiss. No upload. Reopen and confirm. Upload only the selected file once. A changed original must fail. |
-| Thumbnail only | Warn about resolution before confirmation. Do not assign a licence or bypass catalogue checks. |
-| Refine the request | Skip the gallery and ask for a different image in chat. The previous preview must expire. |
-| Select an eligible Openverse photo                              | Check source and confirm. Changed file or metadata blocks import. CC BY 4.0 retains credit. CC0 has no strip.              |
-| Disable web or decline                                          | No public discovery. Course and selected document images remain available.                                                 |
-| Ranking fails or one index times out                            | Show remaining usable choices. No invented recommendation. Skip preserves the course.                                      |
+| Request or condition                                            | Acceptance check                                                                                                                                         |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Find construction-site photos with web on and standard research | No second confirmation after granting web access. Compare thumbnails. At most one recommendation. No automatic insert.                                   |
+| Show images on a named public page                              | Page results only. Clicking a tile opens an in-app preview. Only the source link opens a tab. Require explicit permission before uploading.              |
+| Unverified web or page result                                   | Cancel or dismiss. No upload. Reopen and confirm. Upload only the selected file once. A changed original must fail.                                      |
+| Thumbnail only                                                  | Keep the permission check without an extra resolution notice. Do not assign a licence or bypass catalogue checks.                                        |
+| Preview a finished picture                                      | Enlarge it in chat. Ask to see the last batch, then reopen the session. No upload, approval or new generation.                                           |
+| Show images in a lesson                                         | With web off, fetch only permitted content lessons. Empty lessons finish without a picker.                                                               |
+| Choose several web results                                      | Select 3 and 1 or enter their numbers. Cancel the rights dialog before upload. Repeat and confirm. Resume once both files are ready, in selection order. |
+| Refine the request                                              | Close the gallery and ask for a different image in chat. The previous preview must expire.                                                               |
+| Select an eligible Openverse photo                              | Check source and confirm. Changed file or metadata blocks import. CC BY 4.0 retains credit. CC0 has no strip.                                            |
+| Disable web or decline                                          | No public discovery. Course and selected document images remain available.                                                                               |
+| Ranking fails or one index times out                            | Show remaining usable choices. No invented recommendation. Skip preserves the course.                                                                    |
 
 Manual acceptance scenarios. The browser, provider and saved-lesson checks require separate evidence.

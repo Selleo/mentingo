@@ -747,6 +747,14 @@ const parseAssistantMessage = (record: AuthoringRecord): AssistantMessageView | 
     taskId: stringValue(record.payload.taskId),
     route,
     message,
+    ...(isObject(record.payload.imagePreview)
+      ? {
+          imagePreview: {
+            lessonIds: stringList(record.payload.imagePreview.lessonIds),
+            assetIds: stringList(record.payload.imagePreview.assetIds).slice(0, 12),
+          },
+        }
+      : {}),
     planSteps: stringList(record.payload.planSteps),
     partId: stringValue(record.payload.partId) ?? undefined,
   };

@@ -50,6 +50,7 @@ import { AuthoringActivityRail } from "./components/AuthoringActivityRail";
 import { AuthoringAssistantMessages } from "./components/AuthoringAssistantMessages";
 import { AuthoringBriefPanel, freshSessionPolicy } from "./components/AuthoringBriefPanel";
 import { AuthoringConnectionNotice } from "./components/AuthoringConnectionNotice";
+import { AuthoringImagePreviews, readyPictures } from "./components/AuthoringImagePreviews";
 import { ImageLookupContext } from "./components/AuthoringImageLookup";
 import {
   CourseCreationProposal,
@@ -1734,45 +1735,70 @@ const CourseGenerationWorkspace = ({
       if (phase === "lessons" && Number.isFinite(outlineSequence)) {
         sequence = outlineSequence + 0.5;
       }
+      const pictures =
+        phase === "lessons" || phase === "request"
+          ? readyPictures(assetTasks, omittedOptionalAssetIds)
+          : [];
       return {
         taskId: `request-${requestId}-${phase}`,
         requestId,
         sequence: Number.isFinite(sequence) ? sequence : undefined,
         toolsIncluded: true,
         content: (
-          <AuthoringActivityRail
-            key={`activity-${requestId}-${phase}`}
-            compact
-            tasks={tasks}
-            tools={tools}
-            taskSequences={taskSequences}
-            taskLabels={taskLabels}
-            questions={[]}
-            assetTasks={phase === "lessons" || phase === "request" ? assetTasks : []}
-            applications={[]}
-            connection={connection}
-            busy={busy}
-            onRetry={(retryTaskId) => command({ action: "task.retry", targetId: retryTaskId })}
-            onStopRequest={(requestId) => command({ action: "request.stop", targetId: requestId })}
-            onDiscardRequest={(requestId) =>
-              command({ action: "request.discard", targetId: requestId })
-            }
-            onAnswer={answerQuestion}
-            onAssetAction={actOnAsset}
-            omittedOptionalAssetIds={omittedOptionalAssetIds}
-            onRestoreAsset={(assetId) =>
-              setOmittedOptionalAssetIds((current) => current.filter((id) => id !== assetId))
-            }
-            onSkipAsset={(assetId) =>
-              setOmittedOptionalAssetIds((current) =>
-                current.includes(assetId) ? current : [...current, assetId],
-              )
-            }
-          />
+          <>
+            <AuthoringActivityRail
+              key={`activity-${requestId}-${phase}`}
+              compact
+              tasks={tasks}
+              tools={tools}
+              taskSequences={taskSequences}
+              taskLabels={taskLabels}
+              questions={[]}
+              assetTasks={phase === "lessons" || phase === "request" ? assetTasks : []}
+              applications={[]}
+              connection={connection}
+              busy={busy}
+              onRetry={(retryTaskId) => command({ action: "task.retry", targetId: retryTaskId })}
+              onStopRequest={(requestId) =>
+                command({ action: "request.stop", targetId: requestId })
+              }
+              onDiscardRequest={(requestId) =>
+                command({ action: "request.discard", targetId: requestId })
+              }
+              onAnswer={answerQuestion}
+              onAssetAction={actOnAsset}
+              omittedOptionalAssetIds={omittedOptionalAssetIds}
+              onRestoreAsset={(assetId) =>
+                setOmittedOptionalAssetIds((current) => current.filter((id) => id !== assetId))
+              }
+              onSkipAsset={(assetId) =>
+                setOmittedOptionalAssetIds((current) =>
+                  current.includes(assetId) ? current : [...current, assetId],
+                )
+              }
+            />
+            {pictures.length > 0 && <AuthoringImagePreviews pictures={pictures} />}
+          </>
         ),
       };
     });
   });
+  const previews = projection.assistantMessages.flatMap((message) =>
+    message.imagePreview && message.requestId
+      ? [
+          {
+            taskId: `preview-${message.id}`,
+            requestId: message.requestId,
+            content: (
+              <AuthoringImagePreviews
+                preview={message.imagePreview}
+                pictures={readyPictures(projection.assetTasks, omittedOptionalAssetIds)}
+              />
+            ),
+          },
+        ]
+      : [],
+  );
   const questionsByRequest = projection.questions.reduce<Record<string, QuestionView[]>>(
     (groups, question) => {
       if (!question.requestId) return groups;
@@ -2024,7 +2050,7 @@ const CourseGenerationWorkspace = ({
                 <AuthoringAssistantMessages
                   chatMessages={chatMessages}
                   pendingTasks={pendingAssistantTasks}
-                  taskActivities={taskActivities}
+                  taskActivities={[...taskActivities, ...previews]}
                   taskLabels={taskLabels}
                   plans={plans}
                   proposalById={proposalById}
