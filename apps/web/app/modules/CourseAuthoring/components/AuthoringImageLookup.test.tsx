@@ -21,7 +21,14 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it.each([{ lessonId: "lesson" }, { lessonIds: ["lesson", "outside"] }])(
+const lessonLookups = [
+  { lessonId: "lesson" },
+  { lessonIds: ["lesson", "outside"] },
+  { lessonId: "lesson", inspectPreviewPartId: "changed" },
+  { lessonId: "lesson", inspectPreviewPartId: "displayed" },
+];
+
+it.each(lessonLookups)(
   "loads only authorized course images without web search %j",
   async (lookup) => {
     const user = userEvent.setup();
@@ -73,16 +80,27 @@ it.each([{ lessonId: "lesson" }, { lessonIds: ["lesson", "outside"] }])(
       .spyOn(ApiClient.api, "lessonControllerGetLessonResource")
       .mockResolvedValue({ data: new Blob(["pixels"], { type: "image/png" }) } as never);
     const upload = vi.fn().mockResolvedValue("source");
+    const previewedImages = {
+      current: new Map([
+        ["displayed", { lessonId: "lesson", resourceId: resource }],
+        ["changed", { lessonId: "lesson", resourceId: "old" }],
+      ]),
+    };
     renderWith({ withQuery: true }).render(
       <ImageLookupContext.Provider
-        value={{ course, web: false, upload, requests: [], sources: [] }}
+        value={{ course, web: false, upload, requests: [], sources: [], previewedImages }}
       >
         <AuthoringImageLookup lookup={lookup} disabled={false} requestId="req" submit={vi.fn()} />
       </ImageLookupContext.Provider>,
     );
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.queryByRole("combobox")).toBeNull();
-    await user.click(await screen.findByRole("button", { name: /Chloroplast/ }));
+    if (!("inspectPreviewPartId" in lookup && lookup.inspectPreviewPartId === "displayed")) {
+      const button = await screen.findByRole("button", { name: /Chloroplast/ });
+      expect(download).not.toHaveBeenCalled();
+      await user.click(button);
+    }
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
     expect(context).toHaveBeenCalledWith(
       "course",
       { language: "en", lessonIds: ["lesson"] },
