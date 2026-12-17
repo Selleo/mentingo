@@ -1788,3 +1788,45 @@ it("merges identical shared chapter prerequisites across independently reviewabl
     "duplicateOperation",
   );
 });
+
+it("retains a superseded gallery as history without fabricating an answer", () => {
+  const image = {
+    assetId: "1ccc5f02-b569-4a1f-a0de-77788dd40010",
+    provider: "Web",
+    title: "Studio",
+    landing: "https://example.org/studio",
+    recommended: false,
+    digest: "a".repeat(64),
+  };
+  const result = projectWorkspaceRecords(
+    [
+      {
+        id: "old-question",
+        kind: "question",
+        payload: {
+          taskId: "old-task",
+          revision: 2,
+          requestId: "old-request",
+          action: "request.clarification",
+          question: "Choose",
+          imageLookup: { query: "web design", literalQuery: "true", gallery: [image] },
+        },
+      },
+    ],
+    [
+      {
+        taskId: "old-task",
+        requestId: "old-request",
+        status: "superseded",
+        errorCode: null,
+        outputId: null,
+      },
+    ],
+  );
+  expect(result.questions[0]).toMatchObject({
+    archived: true,
+    answered: false,
+    answer: null,
+    imageLookup: { gallery: [image] },
+  });
+});

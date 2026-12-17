@@ -521,6 +521,7 @@ export type ImageLookup =
     };
 
 export type QuestionView = {
+  archived?: boolean;
   imageLookup?: ImageLookup;
   id: string;
   taskId: string;

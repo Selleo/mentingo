@@ -42,7 +42,7 @@ import { compactSourceReadActivity } from "../sourceReadActivity";
 
 import { AuthoringToolActivity } from "./AuthoringActivityRail";
 import { AuthoringCollapsibleSection } from "./AuthoringCollapsibleSection";
-import { AuthoringImageLookup } from "./AuthoringImageLookup";
+import { AuthoringImageHistory, AuthoringImageLookup } from "./AuthoringImageLookup";
 import { AuthoringPendingIndicator } from "./AuthoringPendingIndicator";
 import { AuthoringPlanStepList } from "./AuthoringPlanStepList";
 import { AuthoringMarkdownLink, AuthoringSourceChipRow } from "./AuthoringSourceCitation";
@@ -125,7 +125,7 @@ const AuthoringQuestionCard = ({
   const shortcutRef = useRef<(key: string) => boolean>(() => false);
   const submitting = submittingAnswer !== null;
   const resolvedAnswer = question.answer ?? localAnswer;
-  const resolved = question.answered || resolvedAnswer !== null;
+  const resolved = question.archived || question.answered || resolvedAnswer !== null;
   const capability = question.capability !== null;
   const choices = question.choices.slice(0, 3);
   const shortcutsEnabled = shortcuts && !resolved && !capability && choices.length > 0;
@@ -191,6 +191,14 @@ const AuthoringQuestionCard = ({
 
   if (question.imageLookup) {
     const lookup = question.imageLookup;
+    if (question.archived && "query" in lookup && lookup.gallery?.length) {
+      return (
+        <div className="space-y-2 text-sm">
+          {header}
+          <AuthoringImageHistory images={lookup.gallery} />
+        </div>
+      );
+    }
     let imageAction = t("courseAuthoring.images.selectedImage");
     if (resolvedAnswer === "skip") imageAction = t("courseAuthoring.images.skippedImage");
     else if ("query" in lookup && lookup.confirmSearch) imageAction = lookup.query;
@@ -684,7 +692,9 @@ export const AuthoringAssistantMessages = ({
   const [pendingQuestionIndex, setPendingQuestionIndex] = useState(0);
   const pendingQuestions = Object.values(questionsByRequest)
     .flat()
-    .filter((question) => !question.answered && typeof question.answer !== "string");
+    .filter(
+      (question) => !question.archived && !question.answered && typeof question.answer !== "string",
+    );
   const activePendingIndex = Math.min(
     pendingQuestionIndex,
     Math.max(0, pendingQuestions.length - 1),
@@ -759,7 +769,10 @@ export const AuthoringAssistantMessages = ({
     })),
     ...Object.entries(questionsByRequest).flatMap(([requestId, questions]) =>
       questions
-        .filter((question) => question.answered || typeof question.answer === "string")
+        .filter(
+          (question) =>
+            question.archived || question.answered || typeof question.answer === "string",
+        )
         .map((question) => ({
           id: `question-${question.id}-${question.revision}`,
           requestId,
@@ -841,7 +854,7 @@ export const AuthoringAssistantMessages = ({
         (questionsByRequest[requestId] ?? []).some(
           (question) =>
             question.id === part.data.artifact?.artifactId &&
-            (question.answered || typeof question.answer === "string"),
+            (question.archived || question.answered || typeof question.answer === "string"),
         )
       );
     }
