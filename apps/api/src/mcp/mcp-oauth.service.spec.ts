@@ -52,6 +52,7 @@ function buildService(
     ),
   };
   const mcpTokens = {
+    bindGrantVersion: jest.fn().mockResolvedValue("mcp-version"),
     resolveIdentity: jest.fn(() => Promise.resolve(email)),
     resolve: jest.fn(),
     store: tokenStore,
@@ -79,6 +80,7 @@ function buildService(
     sessionService as never,
     mcpTokens as never,
     resources as never,
+    redis as never,
   );
 }
 
@@ -408,6 +410,7 @@ describe("McpOAuthService explicit scopes", () => {
         JSON.parse(requireDefined(redis.store.get(refreshKey), "Stored value is missing")).scope,
       ).toEqual(expectedScope.split(" "));
 
+      expect(redis.store.get(refreshKey)).not.toContain(exchange.refresh_token);
       const escalationRes = buildRes();
       await service.token(
         tokenRequest({
