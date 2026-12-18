@@ -125,3 +125,4 @@ export * from "./native-archive/native-archive-exported.event";
 export * from "./native-archive/native-archive-imported.event";
 
 export * from "./course/course-translation-requested.event";
+export * from "./course/course-language-content-changed.event";

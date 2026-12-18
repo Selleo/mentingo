@@ -7,6 +7,7 @@ import { MasterCourseService } from "src/courses/master-course/master-course.ser
 import {
   BulkUpdateCourseCategoryEvent,
   CreateChapterEvent,
+  CourseLanguageContentChangedEvent,
   CourseVersionPublishedEvent,
   CreateLessonEvent,
   DeleteChapterEvent,
@@ -25,6 +26,7 @@ type SyncEvents =
   | BulkUpdateCourseCategoryEvent
   | UpdateCourseEvent
   | CourseVersionPublishedEvent
+  | CourseLanguageContentChangedEvent
   | CreateChapterEvent
   | UpdateChapterEvent
   | DeleteChapterEvent
@@ -36,6 +38,7 @@ const SyncEvents = [
   BulkUpdateCourseCategoryEvent,
   UpdateCourseEvent,
   CourseVersionPublishedEvent,
+  CourseLanguageContentChangedEvent,
   CreateChapterEvent,
   UpdateChapterEvent,
   DeleteChapterEvent,
@@ -80,6 +83,9 @@ export class MasterCourseSyncHandler implements OutboxEventsHandlerOf<SyncEvents
     if (event instanceof CourseVersionPublishedEvent) {
       return event.courseVersionPublishedData.courseId;
     }
+    if (event instanceof CourseLanguageContentChangedEvent) {
+      return this.courseIdIfVersionSyncs(event.courseLanguageContentChangedData);
+    }
 
     if (
       event instanceof CreateChapterEvent ||
@@ -87,7 +93,7 @@ export class MasterCourseSyncHandler implements OutboxEventsHandlerOf<SyncEvents
       event instanceof DeleteChapterEvent
     ) {
       if (event instanceof DeleteChapterEvent) {
-        return this.courseIdIfRemovalSyncs(event.deleteChapterData);
+        return this.courseIdIfVersionSyncs(event.deleteChapterData);
       }
 
       const chapterId =
@@ -110,7 +116,7 @@ export class MasterCourseSyncHandler implements OutboxEventsHandlerOf<SyncEvents
     }
 
     if (event instanceof DeleteLessonEvent) {
-      return this.courseIdIfRemovalSyncs(event.deleteLessonData);
+      return this.courseIdIfVersionSyncs(event.deleteLessonData);
     }
     let lessonId: string | null = null;
     if (event instanceof CreateLessonEvent) lessonId = event.lessonCreationData.lessonId;
@@ -130,13 +136,13 @@ export class MasterCourseSyncHandler implements OutboxEventsHandlerOf<SyncEvents
     return lesson?.courseId ?? null;
   }
 
-  private async courseIdIfRemovalSyncs(removal: {
+  private async courseIdIfVersionSyncs(change: {
     courseId: UUIDType;
     courseVersionId?: UUIDType;
   }): Promise<UUIDType | null> {
-    const removalSyncs = await this.masterCourseService.isRemovalSyncedToCopies(
-      removal.courseVersionId,
+    const changeSyncs = await this.masterCourseService.isVersionChangeSyncedToCopies(
+      change.courseVersionId,
     );
-    return removalSyncs ? removal.courseId : null;
+    return changeSyncs ? change.courseId : null;
   }
 }

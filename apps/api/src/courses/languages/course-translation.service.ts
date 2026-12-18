@@ -6,7 +6,7 @@ import { AiService } from "src/ai/services/ai.service";
 import { DatabasePg, type UUIDType } from "src/common";
 import { CourseVersionService } from "src/course-versions/course-version.service";
 import { CourseDurationService } from "src/courses/duration/course-duration.service";
-import { CourseDurationRefreshRequestedEvent } from "src/events";
+import { CourseDurationRefreshRequestedEvent, CourseLanguageContentChangedEvent } from "src/events";
 import { SearchIndexService } from "src/global-search/search-index.service";
 import { AiJudgeConfigurationTranslationService } from "src/lesson/ai-judge-configuration/ai-judge-configuration-translation.service";
 import { AiMentorLessonTranslationService } from "src/lesson/ai-mentor-configuration/services/ai-mentor-lesson-translation.service";
@@ -84,6 +84,7 @@ export class CourseTranslationService {
           trx,
         );
         await this.searchIndexService.refreshCourse(courseId, trx);
+        await this.publishLanguageContentChanged(courseId, language, trx);
       });
 
       await this.courseDurationService.refreshCourseDurationEstimates(courseId);
@@ -115,6 +116,7 @@ export class CourseTranslationService {
           trx,
         );
         await this.searchIndexService.refreshLessons(lessonIds, trx);
+        await this.publishLanguageContentChanged(courseId, language, trx);
       });
 
       await this.courseDurationService.refreshCourseDurationEstimates(courseId);
@@ -278,6 +280,7 @@ export class CourseTranslationService {
         new CourseDurationRefreshRequestedEvent({ courseId }),
         trx,
       );
+      await this.publishLanguageContentChanged(courseId, language, trx);
     });
   }
 
@@ -816,6 +819,22 @@ export class CourseTranslationService {
     );
 
     return lessonIds;
+  }
+
+  /** Copies of a shared course follow the change once it lands in the published version. */
+  private async publishLanguageContentChanged(
+    courseId: UUIDType,
+    language: SupportedLanguages,
+    trx: DatabasePg,
+  ) {
+    await this.outboxPublisher.publish(
+      new CourseLanguageContentChangedEvent({
+        courseId,
+        courseVersionId: await this.courseVersionService.getAuthoringVersionId(courseId, trx),
+        language,
+      }),
+      trx,
+    );
   }
 
   /**

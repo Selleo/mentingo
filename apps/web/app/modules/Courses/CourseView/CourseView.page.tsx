@@ -23,6 +23,7 @@ import CourseOverview from "~/modules/Courses/CourseView/CourseOverview/CourseOv
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { isSupportedLanguage } from "~/utils/browser-language";
 
+import { editableCourseLocales } from "./courseLanguages.utils";
 import { CourseLanguagePanel } from "./CourseOverview/CourseLanguagePanel";
 import {
   CourseSettingsCard,
@@ -191,7 +192,7 @@ function CourseContent({
   }, [course, id, language, location.search, navigate]);
 
   useEffect(() => {
-    if (course && !course.availableLocales.includes(language)) {
+    if (course && !editableCourseLocales(course).includes(language)) {
       handleCourseLanguageChange(course.baseLanguage);
     }
   }, [course, handleCourseLanguageChange, language]);

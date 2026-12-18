@@ -26,6 +26,7 @@ import {
 import { IMAGE_QUALITY } from "src/file/image-variants/image-variant.constants";
 import { LESSON_TYPES } from "src/lesson/lesson.type";
 import { AdminLessonService } from "src/lesson/services/adminLesson.service";
+import { LocalizationService } from "src/localization/localization.service";
 import { SettingsService } from "src/settings/settings.service";
 import { UserService } from "src/user/user.service";
 
@@ -61,12 +62,14 @@ export class CourseDetailService {
     private readonly adminChapterRepository: AdminChapterRepository,
     private readonly adminLessonService: AdminLessonService,
     private readonly courseVersionService: CourseVersionService,
+    private readonly localizationService: LocalizationService,
     @Inject(forwardRef(() => UserService)) private readonly userService: UserService,
   ) {}
 
   /**
-   * Course page for learners, editors and group managers. Editors read the exact language unless
-   * they are previewing as a student; `learnerOnly` reads apply learner access rules only.
+   * Course page for learners, editors and group managers. Editors read the version they edit (the
+   * draft, or the current version) in the exact language unless they are previewing as a student,
+   * who reads their own version; `learnerOnly` reads apply learner access rules only.
    */
   async getCourse(
     idOrSlug: UUIDType | string,
@@ -109,12 +112,17 @@ export class CourseDetailService {
       ? await this.courseStudentModeService.isCourseStudentModeEnabled(id, userId)
       : false;
     const shouldUseExactLanguage = canEditCourse && !isCourseStudentModeActive;
+    const versionViewer = match(shouldUseExactLanguage)
+      .with(true, () => COURSE_VERSION_VIEWERS.AUTHORING)
+      .with(false, () => learnerCourseVersionViewer(userId))
+      .exhaustive();
 
     const course = await this.courseDetailRepository.findCourseDetail(
       id,
       userId,
       language,
       shouldUseExactLanguage,
+      versionViewer,
     );
 
     if (!course) throw new NotFoundException("adminCourseView.errors.notFound.course");
@@ -152,12 +160,14 @@ export class CourseDetailService {
       userId,
       language,
       isEnrolled || canPreviewPublicCourse,
+      versionViewer,
+      shouldUseExactLanguage,
     );
 
     const durationHierarchy = await this.courseDurationService.getCourseDurationHierarchy(
       id,
       language,
-      learnerCourseVersionViewer(userId),
+      versionViewer,
     );
 
     const chaptersWithDuration = courseChapterList.map((chapter) => ({
@@ -202,6 +212,10 @@ export class CourseDetailService {
       chapters: chaptersWithDuration,
       slug: currentSlug,
       isManagerPreview,
+      ...(shouldUseExactLanguage && {
+        authoringAvailableLocales: (await this.localizationService.getAuthoringBaseLanguage(id))
+          .availableLocales,
+      }),
     };
   }
 

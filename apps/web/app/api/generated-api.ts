@@ -2479,6 +2479,7 @@ export interface GetCourseResponse {
     stripeProductId: string | null;
     stripePriceId: string | null;
     availableLocales: ("en" | "pl" | "de" | "lt" | "cs" | "es" | "fr")[];
+    authoringAvailableLocales?: ("en" | "pl" | "de" | "lt" | "cs" | "es" | "fr")[];
     baseLanguage: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
     dueDate: string | null;
     isManagerPreview?: boolean;
