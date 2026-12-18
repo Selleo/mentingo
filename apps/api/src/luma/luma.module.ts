@@ -3,6 +3,7 @@ import { Module, forwardRef } from "@nestjs/common";
 import { AssistantModule } from "src/assistant/assistant.module";
 import { CategoryModule } from "src/category/category.module";
 import { ChapterModule } from "src/chapter/chapter.module";
+import { CourseVersionLifecycleModule } from "src/course-versions/course-version-lifecycle.module";
 import { CourseModule } from "src/courses/course.module";
 import { FileModule } from "src/file/files.module";
 import { IngestionModule } from "src/ingestion/ingestion.module";
@@ -42,6 +43,7 @@ import { LumaService } from "./luma.service";
 @Module({
   imports: [
     forwardRef(() => CourseModule),
+    CourseVersionLifecycleModule,
     forwardRef(() => AssistantModule),
     S3Module,
     QuizModule,

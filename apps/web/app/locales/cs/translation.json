@@ -1061,7 +1061,8 @@
     "error": {
       "fileRequired": "Soubor je povinný",
       "assetNotFound": "Zdroj nebyl nalezen",
-      "entityNotFound": "Prostředek nebyl nalezen"
+      "entityNotFound": "Prostředek nebyl nalezen",
+      "assetUsedByPublishedCourseVersion": "Tento soubor se používá ve verzi kurzu, kterou studenti začali, proto ho nelze smazat."
     }
   },
   "adminCourseDuplication": {
@@ -4433,6 +4434,7 @@
       "title": "Vytvořte nový jazyk",
       "description": "Opravdu chcete pro tento kurz vytvořit nový jazyk?",
       "success": "Jazyk byl úspěšně vytvořen",
+      "addedToDraft": "Jazyk byl přidán do konceptu další verze. Zobrazí se po zveřejnění konceptu.",
       "alreadyExists": "Tento jazyk již existuje.",
       "editConstraints": "V jiných jazycích než {{baseLanguage}} nemůžete vytvářet nové lekce, kapitoly ani přidávat nové otázky do kvízů."
     },
@@ -6130,7 +6132,11 @@
       "play_scorm": "SCORM spuštěn",
       "complete_scorm": "SCORM dokončen",
       "export": "Exportováno",
-      "import": "Importováno"
+      "import": "Importováno",
+      "start_course_draft": "Koncept kurzu zahájen",
+      "publish_course_version": "Verze kurzu publikována",
+      "discard_course_draft": "Koncept kurzu zahozen",
+      "force_course_version_switch": "Účastníci převedeni na nejnovější verzi kurzu"
     },
     "entity": {
       "automation": "Automatizace",
@@ -8812,8 +8818,9 @@
       "discussionReply": "Nové odpovědi v diskusi",
       "tenantUserCapacity": "Upozornění na kapacitu uživatelů",
       "contentMarketplaceCourseUpdate": "Aktualizace kurzu z marketplace",
-      "newPublicCourse": "Nový veřejný kurz",
-      "courseDueDatesAtRisk": "Ohrožené termíny kurzů"
+      "courseDueDatesAtRisk": "Ohrožené termíny kurzů",
+      "courseVersionSwitched": "Převod na novou verzi kurzu",
+      "newPublicCourse": "Nový veřejný kurz"
     },
     "canvas": {
       "emptyTitle": "Vaše plátno automatizace je prázdné",
@@ -8996,7 +9003,8 @@
       "reportUrl": "Odkaz na přehled",
       "atRiskCoursesSummary": "Kurzy s blížícím se termínem",
       "atRiskLearnersCount": "Počet studentů, kteří kurzy nedokončili",
-      "atRiskCoursesCount": "Počet kurzů s blížícím se termínem"
+      "atRiskCoursesCount": "Počet kurzů s blížícím se termínem",
+      "courseVersion": "Verze kurzu"
     },
     "simulation": {
       "title": "Výsledek simulace",
@@ -10903,6 +10911,125 @@
     "eventTitle": {
       "private": "Soukromá událost",
       "untitled": "Událost bez názvu"
+    }
+  },
+  "courseVersion": {
+    "toast": {
+      "draftStarted": "Koncept další verze byl vytvořen. Vaše změny se ukládají do něj.",
+      "draftDiscarded": "Koncept byl zahozen",
+      "versionPublished": "Nová verze kurzu byla zveřejněna",
+      "wordingPublished": "Opravy textu byly zveřejněny",
+      "forcedSwitchQueued": "Studenti jsou převáděni na nejnovější verzi",
+      "switchedToNewest": "Nyní používáte nejnovější verzi tohoto kurzu"
+    },
+    "bar": {
+      "forceSwitch": "Převést studenty na nejnovější verzi",
+      "discardDraft": "Zahodit koncept",
+      "publish": "Zveřejnit",
+      "preparingDraft": "Připravuje se koncept…"
+    },
+    "forceSwitchDialog": {
+      "title": "Převést studenty na nejnovější verzi?",
+      "description": "Všichni studenti, kteří stále pracují na starší verzi, přejdou na verzi {{version}}. Nezměněné lekce si ponechají postup. Studenti dostanou e-mail a nemohou se vrátit.",
+      "confirm": "Převést studenty"
+    },
+    "discardDialog": {
+      "title": "Zahodit tento koncept?",
+      "description": "Všechny změny v konceptu budou smazány. Zveřejněné verze zůstanou beze změny.",
+      "confirm": "Zahodit koncept"
+    },
+    "publishDialog": {
+      "title": "Zveřejnit změny",
+      "loadingChanges": "Porovnávání konceptu se zveřejněnou verzí…",
+      "changesFailed": "Změny se nepodařilo porovnat. Zkuste to znovu, a pokud chyba přetrvává, kontaktujte podporu.",
+      "structuralSummary": "Struktura kurzu se změnila, proto se koncept stane verzí {{version}}. Studenti v průběhu zůstanou na své verzi a mohou přejít.",
+      "noChangesSummary": "Koncept je stejný jako zveřejněná verze. Není co zveřejnit.",
+      "localesSummary": "Jazyky kurzu se změnily, takže koncept se stane verzí {{version}}. Studenti si u nezměněných lekcí zachovají svůj postup.",
+      "chaptersChanged": "Kapitoly byly přidány, odebrány nebo přeuspořádány.",
+      "untitledLesson": "Lekce bez názvu",
+      "publishWording": "Zveřejnit jako opravu ({{version}})",
+      "publishNewVersion": "Zveřejnit verzi {{version}}",
+      "wordingSummary_one": "Změnil se pouze text ({{count}} změna). Můžete ji zveřejnit jako opravu aktuální verze ({{version}}).",
+      "wordingSummary_few": "Změnil se pouze text ({{count}} změny). Můžete je zveřejnit jako opravu aktuální verze ({{version}}).",
+      "wordingSummary_many": "Změnil se pouze text ({{count}} změny). Můžete je zveřejnit jako opravu aktuální verze ({{version}}).",
+      "wordingSummary_other": "Změnil se pouze text ({{count}} změn). Můžete je zveřejnit jako opravu aktuální verze ({{version}}).",
+      "lessonsToRedo_one": "Studenti, kteří přejdou, budou muset zopakovat {{count}} lekci.",
+      "lessonsToRedo_few": "Studenti, kteří přejdou, budou muset zopakovat {{count}} lekce.",
+      "lessonsToRedo_many": "Studenti, kteří přejdou, budou muset zopakovat {{count}} lekce.",
+      "lessonsToRedo_other": "Studenti, kteří přejdou, budou muset zopakovat {{count}} lekcí.",
+      "lessonStatus": {
+        "added": "Přidána",
+        "removed": "Odebrána",
+        "identical": "Beze změny",
+        "wording": "Text",
+        "structural": "Změněna"
+      }
+    },
+    "learnerBanner": {
+      "title": "K dispozici je nová verze tohoto kurzu",
+      "switch": "Přejít na {{version}}",
+      "confirmTitle": "Přejít na verzi {{version}}?",
+      "confirm": "Přejít",
+      "lessonsToRedo_few": "{{count}} lekce se změnily a bude potřeba je zopakovat.",
+      "lessonsToRedo_many": "{{count}} lekce se změnily a bude potřeba je zopakovat.",
+      "confirmKeepsProgress": "Váš postup zůstane zachován.",
+      "confirmLessonsToRedo_one": "{{count}} změněnou lekci bude nutné zopakovat.",
+      "confirmLessonsToRedo_other": "Změněné lekce k zopakování: {{count}}.",
+      "confirmStartsOver": "Novou verzi začnete od začátku.",
+      "confirmNoWayBack": "Zpět už přepnout nelze."
+    },
+    "history": {
+      "completedBeforeVersioning": "Dokončeno před zavedením verzí",
+      "completedOn": "Dokončeno {{date}}",
+      "switchedAway": "Přešel na novější verzi",
+      "replacedByRepetition": "Nahrazeno opakováním",
+      "inProgress": "Probíhá",
+      "title": "Historie verzí: {{name}}",
+      "description": "Každý průchod kurzem s použitou verzí a lekcemi v něm dokončenými.",
+      "empty": "Tento student kurz ještě nezačal.",
+      "version": "Verze {{version}}",
+      "repetition": "Opakování",
+      "startedOn": "Zahájeno {{date}}",
+      "quizScore": "{{score}} %",
+      "notCompleted": "Nedokončeno"
+    },
+    "report": {
+      "versionColumn": "Verze",
+      "completedVersion": "Dokončena {{version}}",
+      "filterByVersion": "Filtrovat podle verze",
+      "allVersions": "Všechny verze"
+    },
+    "errors": {
+      "alreadyOnNewestVersion": "Již používáte nejnovější verzi tohoto kurzu.",
+      "alreadyOnNewerVersion": "Již používáte tuto nebo novější verzi kurzu.",
+      "learnerCompletedVersion": "Tuto verzi kurzu jste dokončili, proto vám zůstává.",
+      "courseNotFound": "Kurz nebyl nalezen.",
+      "draftNotFound": "Tento kurz nemá koncept.",
+      "draftRequired": "Studenti tuto verzi začali. Změny se ukládají do konceptu další verze.",
+      "editDraftInstead": "Tento kurz má koncept. Provádějte změny v konceptu.",
+      "learnerNotFound": "Student nebyl nalezen.",
+      "manageAccessRequired": "Nemáte oprávnění spravovat verze tohoto kurzu.",
+      "noChanges": "Koncept neobsahuje žádné změny ke zveřejnění.",
+      "notEnrolled": "Nejste zapsáni do tohoto kurzu.",
+      "notFound": "Verze kurzu nebyla nalezena.",
+      "notStarted": "Tento kurz jste ještě nezačali.",
+      "scormCourseNotVersioned": "Kurzy SCORM nemají verze.",
+      "languagesNeedNewVersion": "Koncept mění jazyky kurzu. Zveřejněte jej jako novou verzi.",
+      "structuralChanges": "Koncept mění strukturu kurzu. Zveřejněte jej jako novou verzi.",
+      "versionFrozen": "Tuto verzi již nelze upravit, protože existuje novější.",
+      "draftStartedSelectAgain": "Byl vytvořen koncept další verze. Vyberte lekci znovu a odešlete požadavek."
+    },
+    "versionHistory": {
+      "version": "Verze {{version}}",
+      "current": "Aktuální"
+    },
+    "versionViewer": {
+      "readOnly": "Jen pro čtení",
+      "backToEditing": "Zpět k úpravám"
+    },
+    "versionSelect": {
+      "editing": "Upravitelná verze",
+      "editingDraft": "Koncept další verze"
     }
   }
 }

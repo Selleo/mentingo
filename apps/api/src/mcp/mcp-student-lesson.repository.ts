@@ -4,6 +4,10 @@ import { and, count, eq, or, sql } from "drizzle-orm";
 
 import { DatabasePg } from "src/common";
 import { hasPermission } from "src/common/permissions/permission.utils";
+import {
+  chaptersOfCourseVersion,
+  learnerCourseVersionViewer,
+} from "src/course-versions/course-version.sql";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB } from "src/storage/db/db.providers";
 import { chapters, courses, lessons, studentCourses } from "src/storage/schema";
@@ -69,7 +73,12 @@ export class McpStudentLessonRepository {
       })
       .from(chapters)
       .innerJoin(courses, eq(courses.id, chapters.courseId))
-      .where(and(eq(courses.id, courseId), this.courseAccess(user)))
+      .where(
+        and(
+          chaptersOfCourseVersion(courseId, learnerCourseVersionViewer(user.userId)),
+          this.courseAccess(user),
+        ),
+      )
       .orderBy(chapters.displayOrder, chapters.id);
   }
 
@@ -82,6 +91,7 @@ export class McpStudentLessonRepository {
     const conditions = and(
       this.courseAccess(user),
       eq(lessons.tenantId, user.tenantId),
+      chaptersOfCourseVersion(chapters.courseId, learnerCourseVersionViewer(user.userId)),
       input.courseId ? eq(courses.id, input.courseId) : undefined,
       input.chapterId ? eq(chapters.id, input.chapterId) : undefined,
       input.lessonId ? eq(lessons.id, input.lessonId) : undefined,

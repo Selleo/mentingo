@@ -36,6 +36,7 @@ import {
 import { createE2ETest } from "../../../test/create-e2e-test";
 import { createCategoryFactory } from "../../../test/factory/category.factory";
 import { createChapterFactory } from "../../../test/factory/chapter.factory";
+import { ensurePublishedCourseVersionId } from "../../../test/factory/course-version.factory";
 import { createCourseFactory } from "../../../test/factory/course.factory";
 import { createSettingsFactory } from "../../../test/factory/settings.factory";
 import { createUserFactory } from "../../../test/factory/user.factory";
@@ -548,9 +549,10 @@ describe("QuizGradingController (e2e)", () => {
     await submitQuiz(t.studentCookie, t.lesson.id, t.briefId, t.detailedId);
     const [first] = (await listAnswers(t.reviewerCookie).expect(200)).body.data;
 
-    await runAsTenant(defaultTenantId, () =>
+    await runAsTenant(defaultTenantId, async () =>
       db.insert(courseLearningStates).values({
         courseId: t.course.id,
+        courseVersionId: await ensurePublishedCourseVersionId(db, t.course.id),
         studentId: t.student.id,
         kind: COURSE_LEARNING_STATE_KINDS.REPETITION,
         previousStateId: randomUUID(),

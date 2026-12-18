@@ -71,6 +71,7 @@ import {
   getSeedTenantOrigins,
   getTenantEmailSuffix,
 } from "./seed-helpers";
+import { attachSeededLearningToCourseVersions } from "./seed-learner-runs";
 
 import type { DashboardSeedCourse } from "./seed.types";
 import type { DatabasePg, UUIDType } from "../common";
@@ -149,6 +150,7 @@ async function seedTenant(origin: string) {
   await createTodoTasks(tenant.id, adminId, DASHBOARD_SEED_ADMIN_TODOS);
   await createGamification(tenant.id, studentId, DASHBOARD_SEED_STUDENT_XP, true);
   await createGamification(tenant.id, adminId, DASHBOARD_SEED_ADMIN_XP, false);
+  await attachSeededLearningToCourseVersions(db, tenant.id);
 
   console.log(
     `✅ ${origin}: ${learnerIds.length} learners in ${DASHBOARD_SEED_GROUPS.length} groups, ` +

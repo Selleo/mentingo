@@ -17,6 +17,10 @@ import {
   activeLearningState,
   currentLearningState,
 } from "src/course-repetition/course-learning-state.sql";
+import {
+  learnerCourseVersionViewer,
+  resolvedCourseVersionId,
+} from "src/course-versions/course-version.sql";
 import { LocalizationService } from "src/localization/localization.service";
 import {
   chapters,
@@ -787,7 +791,8 @@ export class StatisticsRepository {
                slp.student_id,
                slp.lesson_id,
                slp.chapter_id,
-               c.course_id
+               c.course_id,
+               c.course_version_id
              FROM student_lesson_progress slp
                     JOIN chapters c ON slp.chapter_id = c.id
              WHERE slp.completed_at IS NOT NULL
@@ -804,7 +809,7 @@ export class StatisticsRepository {
         c.course_id
       FROM lessons l
         JOIN chapters c ON l.chapter_id = c.id
-        JOIN last_completed_lesson lcl ON c.course_id = lcl.course_id
+        JOIN last_completed_lesson lcl ON c.course_version_id = lcl.course_version_id
         LEFT JOIN student_lesson_progress slp ON slp.lesson_id = l.id
         AND ${activeLearningState(
           sql.raw("slp.learning_state_id"),
@@ -823,6 +828,10 @@ export class StatisticsRepository {
       FROM lessons l
         JOIN chapters c ON l.chapter_id = c.id
         JOIN user_courses uc ON c.course_id = uc.course_id
+          AND c.course_version_id = ${resolvedCourseVersionId(
+            sql.raw("c.course_id"),
+            learnerCourseVersionViewer(studentId),
+          )}
         LEFT JOIN student_lesson_progress slp ON slp.lesson_id = l.id
         AND ${activeLearningState(
           sql.raw("slp.learning_state_id"),

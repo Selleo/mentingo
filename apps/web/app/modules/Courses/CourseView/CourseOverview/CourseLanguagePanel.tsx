@@ -7,6 +7,7 @@ import { CourseTranslationProgress } from "~/modules/Admin/EditCourse/components
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
 
 import { COURSE_OVERVIEW_HANDLES } from "../../../../../e2e/data/courses/handles";
+import { editableCourseLocales } from "../courseLanguages.utils";
 import { useCourseTranslationState } from "../useCourseTranslationState";
 
 import type { SupportedLanguages } from "@repo/shared";
@@ -47,7 +48,7 @@ export function CourseLanguagePanel({
         course={{
           id: course.id,
           baseLanguage: course.baseLanguage,
-          availableLocales: course.availableLocales,
+          availableLocales: editableCourseLocales(course),
         }}
         isAIConfigured={isAIConfigured?.enabled ?? false}
         canAddLanguage={course.originType !== COURSE_ORIGIN_TYPES.EXPORTED}

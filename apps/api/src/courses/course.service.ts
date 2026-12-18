@@ -153,8 +153,9 @@ export class CourseService {
     id: UUIDType,
     language: SupportedLanguages,
     currentUser: CurrentUserType,
+    courseVersionId?: UUIDType,
   ): Promise<CommonShowBetaCourse> {
-    return this.courseDetailService.getBetaCourseById(id, language, currentUser);
+    return this.courseDetailService.getBetaCourseById(id, language, currentUser, courseVersionId);
   }
 
   async getContentCreatorCourses(

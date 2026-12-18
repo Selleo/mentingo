@@ -71,6 +71,7 @@ export class LessonVideoProgressService {
 
       if (
         lessonProgressAccess?.isPublicCoursePreview ||
+        !lessonProgressAccess?.isInLearnerVersion ||
         (!lessonProgressAccess?.canTrackProgress && !lessonProgressAccess?.isFreemium)
       ) {
         throw new ForbiddenException(LESSON_VIDEO_PROGRESS_ERROR_KEYS.ACCESS_DENIED);

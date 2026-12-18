@@ -175,6 +175,7 @@ export function WidgetStudentCertificates({
         certificateBackgroundImageUrl={globalSettings?.certificateBackgroundImage}
         certificateSignatureUrl={selectedCertificate?.certificateSignatureUrl}
         certificateId={selectedCertificate?.id}
+        courseVersion={selectedCertificate?.courseVersionNumber}
         initialColor={selectedCertificate?.certificateFontColor}
         showShareButton={Boolean(selectedCertificate?.id)}
       />

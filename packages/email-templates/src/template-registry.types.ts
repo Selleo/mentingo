@@ -35,6 +35,7 @@ export const EMAIL_TEMPLATE_EVENTS = {
   USER_FINISHED_CHAPTER: "user_finished_chapter",
   USER_FINISHED_COURSE: "user_finished_course",
   CERTIFICATE_EXPIRATION_WARNING: "certificate_expiration_warning",
+  COURSE_VERSION_SWITCHED: "course_version_switched",
   CERTIFICATE_EXPIRED: "certificate_expired",
   ADMIN_NEW_USER: "admin_new_user",
   ADMIN_FINISHED_COURSE: "admin_finished_course",

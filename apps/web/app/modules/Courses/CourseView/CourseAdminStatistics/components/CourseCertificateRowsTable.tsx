@@ -131,6 +131,7 @@ export function CourseCertificateRowsTable({
             <div className="relative">
               <CertificatePreview
                 certificateId={preview.certificateId ?? undefined}
+                courseVersion={preview.courseVersionNumber}
                 studentName={preview.learnerName}
                 courseName={preview.courseTitle}
                 completionDate={preview.issuedAt ?? undefined}

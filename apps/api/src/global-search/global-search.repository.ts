@@ -10,6 +10,10 @@ import { and, desc, eq, inArray, isNotNull, ne, or, sql } from "drizzle-orm";
 import { DatabasePg } from "src/common";
 import { hasPermission } from "src/common/permissions/permission.utils";
 import { normalizeSearchTerm } from "src/common/utils/normalizeSearchTerm";
+import {
+  chaptersOfCourseVersion,
+  learnerCourseVersionViewer,
+} from "src/course-versions/course-version.sql";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB } from "src/storage/db/db.providers";
 import {
@@ -238,6 +242,10 @@ export class GlobalSearchRepository {
           eq(chapters.tenantId, currentUser.tenantId),
           eq(courses.tenantId, currentUser.tenantId),
           eq(courses.isArchived, false),
+          chaptersOfCourseVersion(
+            chapters.courseId,
+            learnerCourseVersionViewer(currentUser.userId),
+          ),
           or(publicAccess, enrolledAccess),
         ),
       );
@@ -266,7 +274,13 @@ export class GlobalSearchRepository {
       .innerJoin(courses, eq(courses.id, chapters.courseId))
       .leftJoin(categories, eq(categories.id, courses.categoryId))
       .leftJoin(studentCourses, eq(studentCourses.courseId, courses.id))
-      .where(and(inArray(lessons.id, ids), accessCondition))
+      .where(
+        and(
+          inArray(lessons.id, ids),
+          chaptersOfCourseVersion(chapters.courseId, learnerCourseVersionViewer(options.userId)),
+          accessCondition,
+        ),
+      )
       .groupBy(lessons.id, chapters.id, courses.id, courses.baseLanguage, categories.id);
 
     return this.sortByMatches(

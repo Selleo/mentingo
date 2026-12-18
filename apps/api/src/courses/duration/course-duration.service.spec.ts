@@ -31,7 +31,12 @@ describe("CourseDurationService", () => {
       updateChapterDurations: jest.fn().mockResolvedValue(undefined),
       updateCourseDuration: jest.fn().mockResolvedValue(undefined),
     };
-    const service = new CourseDurationService(repository as never);
+    const service = new CourseDurationService(
+      repository as never,
+      {
+        hasDraft: jest.fn().mockResolvedValue(false),
+      } as never,
+    );
 
     await service.refreshCourseDurationEstimates("course-id" as never);
 
@@ -82,7 +87,12 @@ describe("CourseDurationService", () => {
       updateChapterDurations: jest.fn().mockResolvedValue(undefined),
       updateCourseDuration: jest.fn().mockResolvedValue(undefined),
     };
-    const service = new CourseDurationService(repository as never);
+    const service = new CourseDurationService(
+      repository as never,
+      {
+        hasDraft: jest.fn().mockResolvedValue(false),
+      } as never,
+    );
 
     await service.refreshCourseDurationEstimates("course-id" as never);
 

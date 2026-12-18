@@ -51,6 +51,7 @@ import {
   getCertificateImageDataUri,
 } from "src/common/utils/certificate-renderer";
 import { processInBatches } from "src/common/utils/processInBatches";
+import { CourseVersionService } from "src/course-versions/course-version.service";
 import { CertificateArchivedEmailEvent } from "src/events/certificate/certificate-archived-email.event";
 import { CertificateExpirationWarningEmailEvent } from "src/events/certificate/certificate-expiration-warning-email.event";
 import { LearningSourceWithdrawnEvent } from "src/events/learning/learning-source-withdrawn.event";
@@ -120,6 +121,7 @@ export class CertificatesService implements OnModuleDestroy {
     private readonly s3Service: S3Service,
     private readonly outboxPublisher: OutboxPublisher,
     private readonly activityLogsService: ActivityLogsService,
+    private readonly courseVersionService: CourseVersionService,
   ) {}
 
   async onModuleDestroy() {
@@ -300,11 +302,18 @@ export class CertificatesService implements OnModuleDestroy {
           issuedAt,
         );
 
+        const completedVersion = await this.courseVersionService.getCompletedVersion(
+          courseId,
+          userId,
+          issuedAt,
+          transactionInstance,
+        );
         const createdCertificate = await this.certificateRepository.create(
           userId,
           courseId,
           issuedAt,
           expiresAt,
+          completedVersion,
           transactionInstance,
         );
 
@@ -728,6 +737,7 @@ export class CertificatesService implements OnModuleDestroy {
     const html = buildCertificateMarkup({
       studentName: certificate.fullName || "",
       courseName: certificate.courseTitle || "",
+      courseVersion: certificate.courseVersionNumber ?? undefined,
       completionDate: this.formatDate(certificateDate || null),
       expiryDate: this.formatDate(certificate.expiresAt || null),
       platformLogoUrl: platformLogoImageUrl,
@@ -987,6 +997,7 @@ export class CertificatesService implements OnModuleDestroy {
     return buildCertificateMarkup({
       studentName: context.certificate.fullName || "",
       courseName: context.certificate.courseTitle || "",
+      courseVersion: context.certificate.courseVersionNumber ?? undefined,
       completionDate: context.formattedDate,
       expiryDate: this.formatDate(context.certificate.expiresAt || null),
       platformLogoUrl: context.platformLogoDataUri,

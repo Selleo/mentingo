@@ -8,6 +8,8 @@ import { LESSON_SEQUENCE_ENABLED, QUIZ_FEEDBACK_ENABLED } from "src/courses/cons
 
 import { categories, courses, users } from "../../src/storage/schema";
 
+import { createCourseVersionFactory } from "./course-version.factory";
+
 import type { InferSelectModel } from "drizzle-orm";
 import type { DatabasePg, UUIDType } from "src/common";
 
@@ -83,6 +85,8 @@ export const createCourseFactory = (db: DatabasePg) => {
           title: sql<string>`courses.title->>'en'`,
           description: sql<string>`courses.description->>'en'`,
         });
+
+      await createCourseVersionFactory(db).create({ courseId: inserted.id });
 
       return inserted;
     });

@@ -1055,7 +1055,8 @@
     "error": {
       "fileRequired": "File is required",
       "assetNotFound": "Asset not found",
-      "entityNotFound": "Entity not found"
+      "entityNotFound": "Entity not found",
+      "assetUsedByPublishedCourseVersion": "This file is used in a course version learners have started, so it can't be deleted."
     }
   },
   "adminCourseDuplication": {
@@ -4427,6 +4428,7 @@
       "title": "Create new language",
       "description": "Are you sure you want to create a new language for this course?",
       "success": "Language created successfully",
+      "addedToDraft": "Language added to a draft of the next version. It goes live when the draft is published.",
       "alreadyExists": "This language already exists.",
       "editConstraints": "In languages other than {{baseLanguage}}, you cannot create new lessons, chapters, or add new questions to quizzes."
     },
@@ -6881,7 +6883,11 @@
       "play_scorm": "SCORM played",
       "complete_scorm": "SCORM completed",
       "export": "Exported",
-      "import": "Imported"
+      "import": "Imported",
+      "start_course_draft": "Course draft started",
+      "publish_course_version": "Course version published",
+      "discard_course_draft": "Course draft discarded",
+      "force_course_version_switch": "Learners moved to the newest course version"
     },
     "entity": {
       "automation": "Automation",
@@ -8804,8 +8810,9 @@
       "discussionReply": "New replies in a discussion",
       "tenantUserCapacity": "User capacity alert",
       "contentMarketplaceCourseUpdate": "Marketplace course update",
-      "newPublicCourse": "New public course",
-      "courseDueDatesAtRisk": "Course due dates at risk"
+      "courseDueDatesAtRisk": "Course due dates at risk",
+      "courseVersionSwitched": "Moved to a new course version",
+      "newPublicCourse": "New public course"
     },
     "canvas": {
       "emptyTitle": "Your automation canvas is empty",
@@ -8992,7 +8999,8 @@
       "reportUrl": "Report link",
       "atRiskCoursesSummary": "Courses with an approaching due date",
       "atRiskLearnersCount": "Number of learners who have not completed the courses",
-      "atRiskCoursesCount": "Number of courses with an approaching due date"
+      "atRiskCoursesCount": "Number of courses with an approaching due date",
+      "courseVersion": "Course version"
     },
     "simulation": {
       "title": "Simulation Result",
@@ -10865,6 +10873,119 @@
     "eventTitle": {
       "private": "Private event",
       "untitled": "Untitled event"
+    }
+  },
+  "courseVersion": {
+    "toast": {
+      "draftStarted": "Draft of the next version created. Your changes are saved to it.",
+      "draftDiscarded": "Draft discarded",
+      "versionPublished": "New course version published",
+      "wordingPublished": "Wording fixes published",
+      "forcedSwitchQueued": "Learners are being moved to the newest version",
+      "switchedToNewest": "You are now on the newest version of this course"
+    },
+    "bar": {
+      "forceSwitch": "Move learners to newest version",
+      "discardDraft": "Discard draft",
+      "publish": "Publish",
+      "preparingDraft": "Preparing draft…"
+    },
+    "forceSwitchDialog": {
+      "title": "Move learners to the newest version?",
+      "description": "Every learner still working through an older version moves to version {{version}}. Lessons that did not change keep their progress. Learners get an email and cannot switch back.",
+      "confirm": "Move learners"
+    },
+    "discardDialog": {
+      "title": "Discard this draft?",
+      "description": "All changes in the draft are deleted. Published versions stay as they are.",
+      "confirm": "Discard draft"
+    },
+    "publishDialog": {
+      "title": "Publish changes",
+      "loadingChanges": "Comparing the draft with the published version…",
+      "changesFailed": "The changes could not be compared. Try again, and if it keeps failing, contact support.",
+      "structuralSummary": "The course structure changed, so the draft becomes version {{version}}. Learners in progress stay on their version and can switch.",
+      "noChangesSummary": "The draft is the same as the published version. There is nothing to publish.",
+      "localesSummary": "The course languages changed, so the draft becomes version {{version}}. Learners keep their progress where lessons are unchanged.",
+      "chaptersChanged": "Chapters were added, removed or reordered.",
+      "untitledLesson": "Untitled lesson",
+      "publishWording": "Publish as fix ({{version}})",
+      "publishNewVersion": "Publish version {{version}}",
+      "wordingSummary_one": "Only wording changed ({{count}} change). You can publish it as a fix to the current version ({{version}}).",
+      "wordingSummary_other": "Only wording changed ({{count}} changes). You can publish it as a fix to the current version ({{version}}).",
+      "lessonsToRedo_one": "Learners who switch will need to redo {{count}} lesson.",
+      "lessonsToRedo_other": "Learners who switch will need to redo {{count}} lessons.",
+      "lessonStatus": {
+        "added": "Added",
+        "removed": "Removed",
+        "identical": "Unchanged",
+        "wording": "Wording",
+        "structural": "Changed"
+      }
+    },
+    "learnerBanner": {
+      "title": "A new version of this course is available",
+      "switch": "Switch to {{version}}",
+      "confirmTitle": "Switch to version {{version}}?",
+      "confirm": "Switch",
+      "confirmKeepsProgress": "Your progress carries over.",
+      "confirmLessonsToRedo_one": "{{count}} changed lesson will need to be redone.",
+      "confirmLessonsToRedo_other": "{{count}} changed lessons will need to be redone.",
+      "confirmStartsOver": "You'll start the new version from the beginning.",
+      "confirmNoWayBack": "You can't switch back."
+    },
+    "history": {
+      "completedBeforeVersioning": "Completed before versioning",
+      "completedOn": "Completed {{date}}",
+      "switchedAway": "Switched to a newer version",
+      "replacedByRepetition": "Replaced by a repetition",
+      "inProgress": "In progress",
+      "title": "Version history: {{name}}",
+      "description": "Each run through the course, with the version it used and the lessons done in it.",
+      "empty": "This learner has not started the course yet.",
+      "version": "Version {{version}}",
+      "repetition": "Repetition",
+      "startedOn": "Started {{date}}",
+      "quizScore": "{{score}}%",
+      "notCompleted": "Not completed"
+    },
+    "report": {
+      "versionColumn": "Version",
+      "completedVersion": "Completed {{version}}",
+      "filterByVersion": "Filter by version",
+      "allVersions": "All versions"
+    },
+    "errors": {
+      "alreadyOnNewestVersion": "You are already on the newest version of this course.",
+      "alreadyOnNewerVersion": "You are already on this version of the course or a newer one.",
+      "learnerCompletedVersion": "You completed this version of the course, so you keep it.",
+      "courseNotFound": "Course not found.",
+      "draftNotFound": "This course has no draft.",
+      "draftRequired": "Learners have started this version. Changes go into a draft of the next version.",
+      "editDraftInstead": "This course has a draft. Make changes in the draft.",
+      "learnerNotFound": "Learner not found.",
+      "manageAccessRequired": "You do not have permission to manage this course's versions.",
+      "noChanges": "The draft has no changes to publish.",
+      "notEnrolled": "You are not enrolled in this course.",
+      "notFound": "Course version not found.",
+      "notStarted": "You have not started this course yet.",
+      "scormCourseNotVersioned": "SCORM courses do not have versions.",
+      "languagesNeedNewVersion": "The draft changes the course languages. Publish it as a new version.",
+      "structuralChanges": "The draft changes the course structure. Publish it as a new version.",
+      "versionFrozen": "This version is no longer editable because a newer version exists.",
+      "draftStartedSelectAgain": "A draft of the next version was created. Select the lesson again and send your request."
+    },
+    "versionHistory": {
+      "version": "Version {{version}}",
+      "current": "Current"
+    },
+    "versionViewer": {
+      "readOnly": "Read-only",
+      "backToEditing": "Back to editing"
+    },
+    "versionSelect": {
+      "editing": "Editable version",
+      "editingDraft": "Draft of next version"
     }
   }
 }
