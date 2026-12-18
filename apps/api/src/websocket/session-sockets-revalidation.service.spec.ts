@@ -32,7 +32,7 @@ const revalidate = async (sockets: ReturnType<typeof createSocket>[]) => {
 
   await new SessionSocketsRevalidationService(
     wsGateway,
-    new SessionRevocationService(redisClient, {} as never),
+    new SessionRevocationService(redisClient),
   ).disconnectRevokedSessionSockets();
 };
 

@@ -420,12 +420,13 @@ export class McpOAuthService {
       );
       const resource = await this.resources.fromRequest(req);
       if (payload.tenantId !== resource.tenantId) return null;
-      const email = await this.mcpTokens.resolveIdentity(payload);
+      const sessionVersion = await this.mcpTokens.bindGrantVersion(payload);
+      const email = await this.mcpTokens.resolveIdentity({ ...payload, sessionVersion });
       return email
         ? {
             userId: payload.userId,
             tenantId: payload.tenantId,
-            sessionVersion: payload.sessionVersion,
+            sessionVersion,
             mfaVerified: payload.mfaVerified,
             resource: resource.url,
             email,

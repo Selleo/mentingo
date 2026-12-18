@@ -3878,7 +3878,7 @@ export * from "./calendar-subscription.schema";
 export * from "./course-translation-run.schema";
 
 // Cross-tenant authentication records resolved before a tenant session exists.
-export const userSessionVersions = pgTable("user_session_versions", {
+export const mcpGrantVersions = pgTable("mcp_grant_versions", {
   userId: uuid("user_id")
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),

@@ -25,6 +25,7 @@ import { ExternalConversationsController } from "./external-conversations.contro
 import { ExternalConversationsRepository } from "./external-conversations.repository";
 import { ExternalTranscriptSignatureGuard } from "./external-transcript-signature.guard";
 import { McpActorRepository } from "./mcp-actor.repository";
+import { McpArchiveHandler } from "./mcp-archive.handler";
 import { McpAuthGuard } from "./mcp-auth.guard";
 import { McpConsentController } from "./mcp-consent.controller";
 import { McpHttpService } from "./mcp-http.service";
@@ -68,6 +69,7 @@ import { McpController } from "./mcp.controller";
     McpStudentLessonRepository,
     McpActorRepository,
     McpToolUsageRepository,
+    McpArchiveHandler,
     McpAuthGuard,
     McpTokenService,
     McpUploadGrantService,

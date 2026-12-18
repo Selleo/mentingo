@@ -9,16 +9,20 @@ import {
 import { eq } from "drizzle-orm";
 import request from "supertest";
 
+import { ArchiveUsersEvent } from "src/events/user/archive-users.event";
 import { REDIS_CLIENT, type RedisClient, SessionRevocationService } from "src/redis";
-import { tenants } from "src/storage/schema";
+import { DB_ADMIN, DB_APP } from "src/storage/db/db.providers";
+import { mcpGrantVersions, mcpOAuthRecords, tenants, users } from "src/storage/schema";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
 import { createSettingsFactory } from "../../../test/factory/settings.factory";
 import { createUserFactory } from "../../../test/factory/user.factory";
+import { McpArchiveHandler } from "../mcp-archive.handler";
 import { McpOAuthRepository } from "../mcp-oauth.repository";
 import { MCP_HELPDESK_TOOL_NAMES } from "../mcp-self-onboarding.constants";
 
 import type { INestApplication } from "@nestjs/common";
+import type { DatabasePg } from "src/common";
 import type { Test } from "supertest";
 
 /** Real OAuth HTTP exchange against the guarded disposable MCP test stack. */
@@ -274,41 +278,81 @@ describe("MCP OAuth HTTP authorization (e2e)", () => {
     },
   );
 
-  it("upgrades a Redis-only client and refresh token at the next rotation", async () => {
-    const auth = await authorizationCode();
+  it("denies direct access to both MCP tables for the tenant app role", async () => {
+    await consent();
+    const dbApp = app.get<DatabasePg>(DB_APP);
+    const repository = app.get(McpOAuthRepository);
+    expect(await repository.get(`mcp:oauth:client:${clientId}`)).toBeTruthy();
+    expect(await repository.grantVersion(userId)).toBeTruthy();
+    expect(await dbApp.select().from(mcpOAuthRecords)).toEqual([]);
+    expect(await dbApp.select().from(mcpGrantVersions)).toEqual([]);
+    await expect(
+      dbApp.insert(mcpOAuthRecords).values({
+        key: randomUUID(),
+        payload: {},
+        expiresAt: new Date(),
+      }),
+    ).rejects.toMatchObject({ code: "42501" });
+    await expect(
+      dbApp.insert(mcpGrantVersions).values({
+        userId,
+        version: randomUUID(),
+      }),
+    ).rejects.toMatchObject({ code: "42501" });
+  });
+
+  it("ignores Redis-only clients and stale copies of revoked tokens", async () => {
+    const auth = await authorizationCode("student:read");
     const issued = await exchange(auth.code, auth.verifier).expect(200);
     const redis = app.get<RedisClient>(REDIS_CLIENT);
     const repository = app.get(McpOAuthRepository);
-    const clientKey = `mcp:oauth:client:${clientId}`;
+    const oldClient = randomUUID();
+    const clientKey = `mcp:oauth:client:${oldClient}`;
+    const client = requireDefined(
+      await repository.get(`mcp:oauth:client:${clientId}`),
+      "Missing client",
+    );
+    const access = issued.body.access_token as string;
     const token = issued.body.refresh_token as string;
+    const accessKey = `mcp:access:${createHash("sha256").update(access).digest("hex")}`;
     const refreshKey = `mcp:oauth:refresh:${createHash("sha256").update(token).digest("hex")}`;
-    const client = requireDefined(await repository.get(clientKey), "Missing client");
     const grant = requireDefined(await repository.get(refreshKey), "Missing refresh grant");
-    await repository.del(clientKey);
+    const actor = requireDefined(await repository.get(accessKey), "Missing access grant");
+    await repository.del(accessKey);
     await repository.del(refreshKey);
-    await redis.set(clientKey, client, { EX: 60 });
+    await redis.set(clientKey, JSON.stringify({ ...JSON.parse(client), id: oldClient }), {
+      EX: 60,
+    });
+    await redis.set(accessKey, actor, { EX: 60 });
     await redis.set(refreshKey, JSON.stringify({ ...JSON.parse(grant), refreshToken: token }), {
       EX: 60,
     });
-
-    const refresh = (refreshToken: string) =>
-      http("/api/oauth/token", "post")
+    try {
+      await http("/api/oauth/revoke", "post")
+        .type("form")
+        .send({ client_id: oldClient, token })
+        .expect(400, { error: "invalid_client" });
+      await http("/api/mcp", "post")
+        .set("Authorization", `Bearer ${access}`)
+        .set("Accept", "application/json, text/event-stream")
+        .send({ jsonrpc: "2.0", id: 1, method: "tools/list" })
+        .expect(401);
+      await http("/api/oauth/token", "post")
         .type("form")
         .send({
           grant_type: "refresh_token",
-          refresh_token: refreshToken,
+          refresh_token: token,
           client_id: clientId,
           resource: `http://${host}/api/mcp`,
-        });
-    const rotated = await refresh(token).expect(200);
-    expect(await redis.get(refreshKey)).toBeNull();
-    await redis.del(clientKey);
-    await refresh(token).expect(400, { error: "invalid_grant" });
-    await refresh(rotated.body.refresh_token).expect(200);
+        })
+        .expect(400, { error: "invalid_grant" });
+    } finally {
+      await redis.del([clientKey, accessKey, refreshKey]);
+    }
   });
 
-  it("survives Redis key loss and rotation but still honors session revocation", async () => {
-    const auth = await authorizationCode();
+  it("survives Redis loss and browser session changes but rejects grants after archive", async () => {
+    const auth = await authorizationCode("student:read");
     const issued = await exchange(auth.code, auth.verifier).expect(200);
     const pending = await consent();
     const redis = app.get<RedisClient>(REDIS_CLIENT);
@@ -345,9 +389,17 @@ describe("MCP OAuth HTTP authorization (e2e)", () => {
     await callMcp(renewed.body.access_token).expect(200);
     const sessions = app.get(SessionRevocationService);
     await sessions.getOrCreateUserSessionVersion(userId);
-    await http(`/api/oauth/consent/${pending.nonce}`).set("Cookie", cookie).expect(200);
+    await http(`/api/oauth/consent/${pending.nonce}`).set("Cookie", cookie).expect(401);
+    await callMcp(renewed.body.access_token).expect(200);
     await sessions.revokeUserSessions(userId);
     await http(`/api/oauth/consent/${pending.nonce}`).set("Cookie", cookie).expect(401);
+    await callMcp(renewed.body.access_token).expect(200);
+
+    const dbAdmin = app.get<DatabasePg>(DB_ADMIN);
+    await dbAdmin.update(users).set({ archived: true }).where(eq(users.id, userId));
+    await callMcp(renewed.body.access_token).expect(401);
+    await app.get(McpArchiveHandler).handleOutboxEvent(new ArchiveUsersEvent([userId]));
+    await dbAdmin.update(users).set({ archived: false }).where(eq(users.id, userId));
     await dropKeys(renewed.body.access_token, renewed.body.refresh_token);
     await callMcp(renewed.body.access_token).expect(401);
     await refresh(renewed.body.refresh_token).expect(400, { error: "invalid_grant" });

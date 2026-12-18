@@ -52,6 +52,7 @@ function buildService(
     ),
   };
   const mcpTokens = {
+    bindGrantVersion: jest.fn().mockResolvedValue("mcp-version"),
     resolveIdentity: jest.fn(() => Promise.resolve(email)),
     resolve: jest.fn(),
     store: tokenStore,

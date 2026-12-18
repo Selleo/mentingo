@@ -29,8 +29,9 @@ export class McpTokenService {
   ) {}
 
   async issue(grant: Omit<McpAccessGrant, "expiresAt">): Promise<string> {
+    const sessionVersion = await this.bindGrantVersion(grant);
     const token = randomBytes(32).toString("base64url");
-    await this.store(token, grant);
+    await this.store(token, { ...grant, sessionVersion });
     return token;
   }
 
@@ -75,9 +76,18 @@ export class McpTokenService {
     return email ? { grant, email } : null;
   }
 
+  async bindGrantVersion(owner: McpCredentialOwner): Promise<string> {
+    const version = await this.mcpOAuthRepository.ensureGrantVersion(owner.userId);
+    await this.sessionRevocationService.assertUserSessionVersion(
+      owner.userId,
+      owner.sessionVersion,
+    );
+    return version;
+  }
+
   /**
    * Resolves the email of an MCP credential's owner while the account is active, the credential
-   * belongs to their current session version (so revoking their sessions also voids MCP access),
+   * belongs to their current MCP grant version,
    * and the MFA assurance it was issued with still satisfies their current MFA policy.
    */
   async resolveIdentity({
@@ -87,7 +97,11 @@ export class McpTokenService {
     mfaVerified,
   }: McpCredentialOwner): Promise<string | null> {
     try {
-      await this.sessionRevocationService.assertMcpSessionVersion(userId, sessionVersion);
+      if (
+        !sessionVersion ||
+        (await this.mcpOAuthRepository.grantVersion(userId)) !== sessionVersion
+      )
+        return null;
       await this.sessionService.assertMfaAssurance({ userId, tenantId, mfaVerified });
     } catch (error) {
       // A storage outage must not turn into invalid_grant and unlink the client.

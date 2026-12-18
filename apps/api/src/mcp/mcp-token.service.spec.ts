@@ -29,29 +29,27 @@ function buildService() {
     }),
     get: jest.fn((key: string) => Promise.resolve(values.get(key) ?? null)),
     del: jest.fn(),
+    grantVersion: jest.fn().mockResolvedValue(grant.sessionVersion),
   };
   const resources = {
     forTenant: jest.fn(() => Promise.resolve({ url: resourceUrl })),
   };
-  const assertMcpSessionVersion = jest.fn().mockResolvedValue(undefined);
   const service = new McpTokenService(
     repository as never,
     {} as never,
     resources as never,
-    {
-      assertMcpSessionVersion,
-    } as never,
+    { assertUserSessionVersion: jest.fn() } as never,
     { assertMfaAssurance: jest.fn().mockResolvedValue(undefined) } as never,
   );
   const identity = jest.spyOn(service, "resolveIdentity").mockResolvedValue("actor@example.com");
-  return { service, repository, values, resources, identity, assertMcpSessionVersion };
+  return { service, repository, values, resources, identity };
 }
 
 describe("McpTokenService integration scopes", () => {
-  it("propagates transient session storage failures instead of rejecting the grant", async () => {
-    const { service, identity, assertMcpSessionVersion } = buildService();
+  it("propagates transient MCP storage failures instead of rejecting the grant", async () => {
+    const { service, identity, repository } = buildService();
     identity.mockRestore();
-    assertMcpSessionVersion.mockRejectedValue(new Error("storage unavailable"));
+    repository.grantVersion.mockRejectedValue(new Error("storage unavailable"));
     await expect(service.resolveIdentity(grant)).rejects.toThrow("storage unavailable");
   });
 

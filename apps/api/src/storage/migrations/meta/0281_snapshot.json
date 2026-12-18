@@ -1,5 +1,5 @@
 {
-  "id": "460fd1f8-e129-4cb0-b458-acb50334e1fd",
+  "id": "f0b12f66-a6d4-4870-b55a-b7151202f045",
   "prevId": "17d9ddfa-1729-40e5-85f3-649dd99a0945",
   "version": "7",
   "dialect": "postgresql",
@@ -18181,6 +18181,42 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {}
     },
+    "public.mcp_grant_versions": {
+      "name": "mcp_grant_versions",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "mcp_grant_versions_user_id_users_id_fk": {
+          "name": "mcp_grant_versions_user_id_users_id_fk",
+          "tableFrom": "mcp_grant_versions",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
     "public.mcp_oauth_records": {
       "name": "mcp_oauth_records",
       "schema": "",
@@ -23982,42 +24018,6 @@
           ]
         }
       }
-    },
-    "public.user_session_versions": {
-      "name": "user_session_versions",
-      "schema": "",
-      "columns": {
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "version": {
-          "name": "version",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "user_session_versions_user_id_users_id_fk": {
-          "name": "user_session_versions_user_id_users_id_fk",
-          "tableFrom": "user_session_versions",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
     },
     "public.user_statistics": {
       "name": "user_statistics",
