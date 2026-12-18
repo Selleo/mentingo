@@ -973,7 +973,10 @@ export const AuthoringActivityRail = ({
               </Button>
             )}
           </div>
-          {task.workProgress?.repairAttempt !== undefined &&
+          {task.status === AUTHORING_TASK_STATUS.RUNNING &&
+            task.workProgress?.stage === AUTHORING_WORK_PROGRESS_STAGE.REPAIRING &&
+            task.workProgress.repairAttempt !== undefined &&
+            task.workProgress.repairAttempt > 0 &&
             task.workProgress.repairLimit !== undefined && (
               <p className={cn(ROW_DETAIL_CLASS, "text-xs text-neutral-500")}>
                 {t("courseAuthoring.activityRail.repairProgress", {
