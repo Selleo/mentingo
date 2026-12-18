@@ -1056,6 +1056,8 @@ describe("AuthoringActivityRail live work", () => {
             outputId: null,
             workProgress: {
               stage: "validation",
+              repairAttempt: 0,
+              repairLimit: 2,
               chapters: [
                 { chapterId: "chapter-1", title: "Foundations", lessonCount: 3, status: "running" },
                 { chapterId: "chapter-2", title: "Practice", lessonCount: 2, status: "pending" },
@@ -1079,6 +1081,7 @@ describe("AuthoringActivityRail live work", () => {
 
     await user.click(screen.getByRole("button", { name: /Live work/ }));
     expect(screen.getByText(/2 of 2 chapters planned/)).toBeVisible();
+    expect(screen.queryByText(/Improving the result/)).toBeNull();
     expect(screen.getByText("Foundations")).toBeVisible();
     expect(screen.getByText("Practice")).toBeVisible();
     expect(screen.getByText("3 lessons")).toBeVisible();
