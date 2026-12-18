@@ -88,9 +88,10 @@ export async function truncateTables(
   connection: DatabasePg,
   tables: Array<CamelToSnake<StringKeys<NonNullable<DatabasePg["_"]["schema"]>>>>,
 ): Promise<void> {
-  for (const table of tables) {
-    await connection.execute(sql.raw(`TRUNCATE TABLE "${table}" CASCADE;`));
-  }
+  if (tables.length === 0) return;
+
+  const tableList = tables.map((table) => `"${table}"`).join(", ");
+  await connection.execute(sql.raw(`TRUNCATE TABLE ${tableList} CASCADE;`));
 }
 
 export async function cookieFor(
