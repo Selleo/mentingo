@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
 
 import { AUTHORING_TASK_STATUS } from "../courseAuthoring.constants";
 import { listCourseImages } from "../courseImages";
+import { useCourseCover } from "../hooks/useCourseCover";
 
 import { ImageLookupContext } from "./AuthoringImageLookup";
 
@@ -51,6 +52,7 @@ export function AuthoringImagePreviews({ pictures, preview, partId }: Props) {
   const [active, setActive] = useState<string>();
   const [limit, setLimit] = useState(6);
   const course = context?.course;
+  const cover = useCourseCover(preview?.cover ? course?.courseId : undefined);
   const permitted = new Set(preview?.lessonIds);
   const lessonIds =
     course?.chapters.flatMap(({ lessons }) =>
@@ -91,14 +93,23 @@ export function AuthoringImagePreviews({ pictures, preview, partId }: Props) {
     readyAssetIds: assetIds,
   });
   const items = [
+    ...(cover.image
+      ? [
+          {
+            id: "cover",
+            url: cover.image.url,
+            title: t("adminCourseView.settings.field.thumbnail"),
+          },
+        ]
+      : []),
     ...selected
       .slice(0, limit)
       .map((item) => ({ id: item.assetId, url: assets.urls[item.assetId], title: item.altText })),
     ...(lessons.data ?? []).slice(0, limit),
   ].filter((item) => item.url);
   const current = items.find((item) => item.id === active);
-  const loading = lessons.isFetching || assets.loadingAssetIds.length > 0;
-  const failed = lessons.isError || assets.failedAssetIds.length > 0;
+  const loading = cover.loading || lessons.isFetching || assets.loadingAssetIds.length > 0;
+  const failed = cover.failed || lessons.isError || assets.failedAssetIds.length > 0;
   return (
     <div className="flex flex-wrap gap-2 py-2">
       {items.map(({ id, url, title }, index) => (

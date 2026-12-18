@@ -1165,10 +1165,7 @@ export class CourseAuthoringApplyService {
         if (original.caption !== null) {
           proposedCaption.remove();
           figure.append($("<figcaption></figcaption>").text(original.caption));
-        } else if (
-          following.is("p") &&
-          proposedCaption.text().trim() === following.text().trim()
-        ) {
+        } else if (following.is("p") && proposedCaption.text().trim() === following.text().trim()) {
           proposedCaption.remove();
         }
       }
