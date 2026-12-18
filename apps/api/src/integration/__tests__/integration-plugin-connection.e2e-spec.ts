@@ -7,10 +7,11 @@ import { eq } from "drizzle-orm";
 import request from "supertest";
 
 import { EnvService } from "src/env/services/env.service";
+import { VOICE_INSTALLATION_SLOT } from "src/integration/voice-installation.constants";
 import { VoiceSigningService } from "src/integration/voice-signing.service";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
-import { tenants, secrets, outboxEvents } from "src/storage/schema";
+import { tenants, secrets, outboxEvents, voiceSigningKeys } from "src/storage/schema";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
 import { createSettingsFactory } from "../../../test/factory/settings.factory";
@@ -132,6 +133,38 @@ describe("plugin connection (e2e)", () => {
     });
     expect(second.body.data).toEqual(first.body.data);
   });
+  it("reuses the signing identity and detects tampering and rotation across replicas", async () => {
+    const signer = app.get(VoiceSigningService);
+    const replica = new VoiceSigningService(dbAdmin);
+    const origin = "https://control.test";
+    const original = await signer.register(origin);
+    expect(await replica.discovery()).toEqual(original);
+    const first = await signer.admin("tenant", "summary", "");
+    const second = await signer.admin("tenant", "summary", "");
+    expect(first?.keyId).toBe(original.keyId);
+    expect(second?.keyId).toBe(original.keyId);
+    expect(first?.headers["X-Voice-Proof"]).not.toBe(second?.headers["X-Voice-Proof"]);
+
+    const slot = eq(voiceSigningKeys.slot, VOICE_INSTALLATION_SLOT);
+    const [stored] = await dbAdmin.select().from(voiceSigningKeys).where(slot);
+    const bytes = Buffer.from(stored.encryptedPrivateKey, "base64");
+    bytes[bytes.length - 1] ^= 1;
+    await dbAdmin
+      .update(voiceSigningKeys)
+      .set({ encryptedPrivateKey: bytes.toString("base64") })
+      .where(slot);
+    await expect(signer.session("tenant", "user", "session")).rejects.toThrow();
+
+    await dbAdmin.delete(voiceSigningKeys).where(slot);
+    const replacement = await replica.discovery();
+    expect(replacement.keyId).not.toBe(original.keyId);
+    expect(await signer.admin("tenant", "summary", "")).toMatchObject({
+      origin,
+      keyId: replacement.keyId,
+    });
+    expect(await signer.discovery()).toEqual(replacement);
+  });
+
   it("keeps a single winner when two destinations register concurrently", async () => {
     const managing = await createApiKey({ isManaging: true });
     const results = await Promise.all(
