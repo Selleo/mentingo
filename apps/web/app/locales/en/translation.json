@@ -5848,6 +5848,7 @@
       }
     },
     "image": {
+      "credits": "Image credits",
       "ariaLabel": {
         "drag": "Drag image",
         "remove": "Remove image"
@@ -7130,6 +7131,25 @@
     }
   },
   "courseAuthoring": {
+    "images": {
+      "confirmQuery": "Suggested image search",
+      "searchImages": "Search images",
+      "previewLabel": "Preview only",
+      "review": "Review image permissions",
+      "reviewNotice": "Confirm you have permission to use each image below in your course.",
+      "permissionNotice": "We couldn’t verify the license. Confirm that you have permission to use this image in your course.",
+      "permissionConfirm": "I have permission. Use image",
+      "selectedImage": "Image selected",
+      "skippedImage": "Image selection skipped",
+      "previewOnly": "These images are for reference. To use one, upload a copy you have permission to use.",
+      "confirmRights": "I verified the rights. Attach",
+      "recommended": "Recommended",
+      "attach": "Attach",
+      "empty": "No eligible images found.",
+      "failed": "Could not load or verify this image. Try another.",
+      "preparing": "Preparing the selected image…",
+      "loading": "Looking for images…"
+    },
     "draft": {
       "starting": "Opening your draft…",
       "startFailed": "We couldn’t open the course draft.",
@@ -7347,6 +7367,13 @@
         "stopped": "Stopped",
         "discarded": "Discarded"
       },
+      "activity": {
+        "done": "Finished checking",
+        "partialSearch": "Some sources were unavailable",
+        "searchDone": "Web search finished",
+        "reviewing": "Reviewing sources",
+        "stopped": "Checks stopped"
+      },
       "webSearchTool": {
         "started": "Searching the web",
         "completed": "Searched the web",
@@ -7418,7 +7445,7 @@
       "edited": "Your edited draft is ready for review.",
       "unsupported": "Some saved updates cannot be displayed. Refresh to load the latest version.",
       "earlierRequests": "Earlier requests ({{count}})",
-      "webSearchPrompt": "Search the web?",
+      "webSearchPrompt": "Enable web search?",
       "deepResearchPrompt": "Enable deep research?",
       "allow": "Allow",
       "skip": "Skip",

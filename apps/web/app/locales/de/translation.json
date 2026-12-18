@@ -5828,6 +5828,7 @@
       }
     },
     "image": {
+      "credits": "Bildnachweise",
       "ariaLabel": {
         "drag": "Bild ziehen",
         "remove": "Bild entfernen"
@@ -7108,6 +7109,25 @@
     }
   },
   "courseAuthoring": {
+    "images": {
+      "confirmQuery": "Vorgeschlagene Bildersuche",
+      "searchImages": "Bilder suchen",
+      "previewLabel": "Nur Vorschau",
+      "review": "Bildrechte prüfen",
+      "reviewNotice": "Bestätige, dass du alle unten aufgeführten Bilder im Kurs verwenden darfst.",
+      "permissionNotice": "Die Lizenz konnte nicht geprüft werden. Bestätigen Sie, dass Sie dieses Bild im Kurs verwenden dürfen.",
+      "permissionConfirm": "Ich darf das Bild verwenden. Hinzufügen",
+      "selectedImage": "Bild ausgewählt",
+      "skippedImage": "Bildauswahl übersprungen",
+      "previewOnly": "Diese Bilder dienen zur Ansicht. Wenn Sie ein Bild verwenden dürfen, laden Sie es als Datei hoch.",
+      "confirmRights": "Rechte geprüft. Anhängen",
+      "recommended": "Empfohlen",
+      "attach": "Anhängen",
+      "empty": "Keine passenden Bilder gefunden.",
+      "failed": "Bild konnte nicht geladen oder geprüft werden. Wähle ein anderes.",
+      "preparing": "Ausgewähltes Bild wird vorbereitet…",
+      "loading": "Bilder werden gesucht…"
+    },
     "draft": {
       "starting": "Ihr Entwurf wird geöffnet…",
       "startFailed": "Der Kursentwurf konnte nicht geöffnet werden.",
@@ -7326,6 +7346,13 @@
         "stopped": "Gestoppt",
         "discarded": "Verworfen"
       },
+      "activity": {
+        "done": "Prüfung abgeschlossen",
+        "partialSearch": "Einige Quellen waren nicht verfügbar",
+        "searchDone": "Websuche abgeschlossen",
+        "reviewing": "Quellen werden geprüft",
+        "stopped": "Prüfung gestoppt"
+      },
       "webSearchTool": {
         "started": "Web wird durchsucht",
         "completed": "Web durchsucht",
@@ -7397,7 +7424,7 @@
       "edited": "Dein bearbeiteter Entwurf ist zur Prüfung bereit.",
       "unsupported": "Einige gespeicherte Änderungen können nicht angezeigt werden. Lade die neuesten Daten.",
       "earlierRequests": "Frühere Anfragen ({{count}})",
-      "webSearchPrompt": "Im Web suchen?",
+      "webSearchPrompt": "Websuche aktivieren?",
       "deepResearchPrompt": "Vertiefte Recherche aktivieren?",
       "allow": "Erlauben",
       "skip": "Überspringen",

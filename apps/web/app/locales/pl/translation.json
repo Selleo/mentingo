@@ -6148,6 +6148,7 @@
       }
     },
     "image": {
+      "credits": "Źródła ilustracji",
       "ariaLabel": {
         "drag": "Przeciągnij obraz",
         "remove": "Usuń obraz"
@@ -7188,6 +7189,25 @@
     }
   },
   "courseAuthoring": {
+    "images": {
+      "confirmQuery": "Proponowana fraza",
+      "searchImages": "Szukaj grafik",
+      "previewLabel": "Tylko podgląd",
+      "review": "Sprawdź prawa do grafik",
+      "reviewNotice": "Potwierdź, że możesz użyć każdej z poniższych grafik w kursie.",
+      "permissionNotice": "Nie udało się potwierdzić licencji. Potwierdź, że masz prawo użyć tej grafiki w kursie.",
+      "permissionConfirm": "Mam prawo użyć tej grafiki. Dodaj ją",
+      "selectedImage": "Wybrano grafikę",
+      "skippedImage": "Pominięto wybór grafiki",
+      "previewOnly": "Te grafiki możesz obejrzeć. Jeśli masz prawo użyć którejś z nich, prześlij ją jako plik.",
+      "confirmRights": "Potwierdzam prawa do użycia. Załącz",
+      "recommended": "Polecana",
+      "attach": "Dołącz",
+      "empty": "Brak obrazów spełniających kryteria.",
+      "failed": "Nie udało się pobrać lub zweryfikować obrazu. Wybierz inny.",
+      "preparing": "Przygotowuję wybraną grafikę…",
+      "loading": "Szukam grafik…"
+    },
     "draft": {
       "starting": "Otwieramy szkic…",
       "startFailed": "Nie udało się otworzyć szkicu kursu.",
@@ -7406,6 +7426,13 @@
         "stopped": "Zatrzymany",
         "discarded": "Odrzucony"
       },
+      "activity": {
+        "done": "Sprawdzanie zakończone",
+        "partialSearch": "Część źródeł była niedostępna",
+        "searchDone": "Wyszukiwanie w sieci zakończone",
+        "reviewing": "Przeglądam źródła",
+        "stopped": "Sprawdzanie przerwane"
+      },
       "webSearchTool": {
         "started": "Przeszukiwanie internetu",
         "completed": "Przeszukano internet",
@@ -7477,7 +7504,7 @@
       "edited": "Twój edytowany szkic jest gotowy do przeglądu.",
       "unsupported": "Niektórych zapisanych zmian nie można wyświetlić. Odśwież, aby pobrać najnowszą wersję.",
       "earlierRequests": "Wcześniejsze prośby ({{count}})",
-      "webSearchPrompt": "Szukać w internecie?",
+      "webSearchPrompt": "Włączyć wyszukiwanie w internecie?",
       "deepResearchPrompt": "Włączyć pogłębiony research?",
       "allow": "Zezwól",
       "skip": "Pomiń",

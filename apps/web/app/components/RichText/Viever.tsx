@@ -1,11 +1,13 @@
 import { sanitizeRichText } from "@repo/shared";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { match } from "ts-pattern";
 
 import { useRichTextContentPolicy } from "~/components/RichText/contentPolicyContext";
 import { cn } from "~/lib/utils";
 
+import { normalizeImageEmbedAttributes, parseCredit } from "./extensions/utils/image";
 import { baseViewerPlugins, contentViewerPlugins } from "./plugins";
 import {
   newsVariantClasses,
@@ -55,6 +57,7 @@ const Viewer = ({
   videoCoverageTracking,
   audioCoverageTracking,
 }: ViewerProps) => {
+  const { t } = useTranslation();
   const variantStyles = {
     default: {
       wrapper: "",
@@ -147,11 +150,66 @@ const Viewer = ({
     [normalizedContent],
   );
 
+  const credits = useMemo(() => {
+    const entries = new Map<
+      string,
+      { page: number; src: string; alt: string; width: number; height: number; total: number }
+    >();
+    editor?.state.doc.descendants((node) => {
+      if (node.type.name !== "image") return;
+      const attrs = normalizeImageEmbedAttributes(node.attrs);
+      const credit = parseCredit(attrs.credit);
+      if (credit && attrs.src)
+        entries.set(attrs.src, { ...credit, src: attrs.src, alt: attrs.alt ?? "" });
+    });
+    return Array.from(entries.values());
+  }, [editor]);
+
   if (!editor) return <></>;
 
   return (
     <article className={classNames}>
       <EditorContent editor={editor} readOnly={true} className={editorClasses} />
+      {credits.length > 0 && (
+        <details className="mt-6 border-t border-neutral-200 pt-3 text-sm text-neutral-600">
+          <summary className="cursor-pointer">{t("richText.image.credits")}</summary>
+          {credits.map((credit) => (
+            <div key={credit.src} className="mt-3">
+              <a
+                href={"https://commons.wikimedia.org/?curid=" + credit.page}
+                target="_blank"
+                rel="noreferrer"
+                className="underline"
+              >
+                {credit.alt || "Wikimedia Commons"}
+              </a>
+              {" · "}
+              <a
+                href="https://creativecommons.org/licenses/by/4.0/"
+                target="_blank"
+                rel="noreferrer"
+                className="underline"
+              >
+                CC BY 4.0
+              </a>
+              <a href={credit.src} target="_blank" rel="noreferrer" className="block">
+                <img
+                  src={credit.src}
+                  loading="lazy"
+                  alt={t("richText.image.credits") + " · " + credit.alt}
+                  className="m-0 h-auto max-w-full"
+                  style={{
+                    width: credit.width,
+                    aspectRatio: credit.width + "/" + (credit.total - credit.height),
+                    objectFit: "cover",
+                    objectPosition: "bottom",
+                  }}
+                />
+              </a>
+            </div>
+          ))}
+        </details>
+      )}
     </article>
   );
 };

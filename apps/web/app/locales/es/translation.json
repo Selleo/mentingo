@@ -5768,6 +5768,7 @@
       }
     },
     "image": {
+      "credits": "Créditos de las imágenes",
       "ariaLabel": {
         "drag": "Arrastrar imagen",
         "remove": "Quitar imagen"
@@ -7050,6 +7051,25 @@
     }
   },
   "courseAuthoring": {
+    "images": {
+      "confirmQuery": "Búsqueda de imágenes sugerida",
+      "searchImages": "Buscar imágenes",
+      "previewLabel": "Solo vista previa",
+      "review": "Revisa los permisos",
+      "reviewNotice": "Confirma que tienes permiso para usar cada una de estas imágenes en tu curso.",
+      "permissionNotice": "No hemos podido verificar la licencia. Confirma que tienes permiso para usar esta imagen en el curso.",
+      "permissionConfirm": "Tengo permiso. Usar imagen",
+      "selectedImage": "Imagen seleccionada",
+      "skippedImage": "Selección omitida",
+      "previewOnly": "Estas imágenes son de referencia. Si tienes permiso para usar una, sube el archivo.",
+      "confirmRights": "He verificado los derechos. Adjuntar",
+      "recommended": "Recomendada",
+      "attach": "Adjuntar",
+      "empty": "No hay imágenes aptas.",
+      "failed": "No se pudo cargar o verificar la imagen. Prueba con otra.",
+      "preparing": "Preparando la imagen seleccionada…",
+      "loading": "Buscando imágenes…"
+    },
     "draft": {
       "starting": "Abriendo el borrador…",
       "startFailed": "No se pudo abrir el borrador del curso.",
@@ -7268,6 +7288,13 @@
         "stopped": "Detenido",
         "discarded": "Descartado"
       },
+      "activity": {
+        "done": "Comprobación finalizada",
+        "partialSearch": "Algunas fuentes no estaban disponibles",
+        "searchDone": "Búsqueda web finalizada",
+        "reviewing": "Revisando fuentes",
+        "stopped": "Comprobación detenida"
+      },
       "webSearchTool": {
         "started": "Buscando en la web",
         "completed": "Búsqueda web completada",
@@ -7339,7 +7366,7 @@
       "edited": "Tu borrador editado está listo para revisar.",
       "unsupported": "Algunos cambios guardados no se pueden mostrar. Actualiza para cargar la versión más reciente.",
       "earlierRequests": "Solicitudes anteriores ({{count}})",
-      "webSearchPrompt": "¿Buscar en la web?",
+      "webSearchPrompt": "¿Activar la búsqueda web?",
       "deepResearchPrompt": "¿Activar la investigación profunda?",
       "allow": "Permitir",
       "skip": "Omitir",

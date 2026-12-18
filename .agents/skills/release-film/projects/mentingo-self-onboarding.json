@@ -1799,7 +1799,8 @@
             "Open an empty base-language curriculum and its AI generation action.",
             "Enter a realistic learning brief and optionally attach a synthetic source document.",
             "Follow progress, then review the generated chapters and lessons.",
-            "When the generated lesson includes a podcast, play it inline during review."
+            "When the generated lesson includes a podcast, play it inline during review.",
+            "After applying a lesson with a synthetic image, ask in chat to preview the lesson image and enlarge it. Skip public search during recording."
           ],
           "outcomes": [
             "The generated curriculum is available for normal creator editing."

@@ -40,8 +40,9 @@ import {
 } from "../courseAuthoring.constants";
 import { compactSourceReadActivity } from "../sourceReadActivity";
 
-import { AuthoringToolActivity } from "./AuthoringActivityRail";
+import { AuthoringToolHistory } from "./AuthoringActivityRail";
 import { AuthoringCollapsibleSection } from "./AuthoringCollapsibleSection";
+import { AuthoringImageHistory, AuthoringImageLookup } from "./AuthoringImageLookup";
 import { AuthoringPendingIndicator } from "./AuthoringPendingIndicator";
 import { AuthoringPlanStepList } from "./AuthoringPlanStepList";
 import { AuthoringMarkdownLink, AuthoringSourceChipRow } from "./AuthoringSourceCitation";
@@ -80,6 +81,7 @@ type Props = {
   taskActivities?: TaskActivity[];
   taskLabels?: Record<string, string>;
   plans?: PlanView[];
+  previewByPartId?: ReadonlyMap<string, ReactNode>;
   proposalById?: Record<string, ReactNode>;
   proposalGroups?: ProposalGroup[];
   sources?: SourceView[];
@@ -123,7 +125,7 @@ const AuthoringQuestionCard = ({
   const shortcutRef = useRef<(key: string) => boolean>(() => false);
   const submitting = submittingAnswer !== null;
   const resolvedAnswer = question.answer ?? localAnswer;
-  const resolved = question.answered || resolvedAnswer !== null;
+  const resolved = question.archived || question.answered || resolvedAnswer !== null;
   const capability = question.capability !== null;
   const choices = question.choices.slice(0, 3);
   const shortcutsEnabled = shortcuts && !resolved && !capability && choices.length > 0;
@@ -187,6 +189,41 @@ const AuthoringQuestionCard = ({
     prompt = t("courseAuthoring.conversation.webSearchPrompt");
   }
 
+  if (question.imageLookup) {
+    const lookup = question.imageLookup;
+    if (question.archived && "query" in lookup && lookup.gallery?.length) {
+      return (
+        <div className="space-y-2 text-sm">
+          {header}
+          <AuthoringImageHistory images={lookup.gallery} />
+        </div>
+      );
+    }
+    let imageAction = t("courseAuthoring.images.selectedImage");
+    if (resolvedAnswer === "skip") imageAction = t("courseAuthoring.images.skippedImage");
+    else if ("query" in lookup && lookup.confirmSearch) imageAction = lookup.query;
+    return (
+      <div className="space-y-2 text-sm">
+        {header}
+        {resolved ? (
+          <span className="inline-flex items-center gap-1.5 text-xs text-neutral-600">
+            <Check aria-hidden className="size-3.5 shrink-0 text-success-700" />
+            {imageAction}
+          </span>
+        ) : (
+          <AuthoringImageLookup
+            key={question.id}
+            prompt={hidePrompt ? undefined : prompt}
+            lookup={question.imageLookup}
+            requestId={question.requestId}
+            disabled={submitting || !onAnswer}
+            submit={submit}
+          />
+        )}
+      </div>
+    );
+  }
+
   if (capability) {
     const CapabilityIcon = question.capability === "deep_research" ? Telescope : Globe;
     return (
@@ -194,10 +231,12 @@ const AuthoringQuestionCard = ({
         className="flex max-w-xl flex-wrap items-center gap-x-2 gap-y-1.5 text-sm"
         data-testid={`course-authoring-question-${question.id}`}
       >
-        <span className="inline-flex items-center gap-1.5 font-medium text-neutral-800">
-          <CapabilityIcon className="size-4 shrink-0 text-primary-700" aria-hidden="true" />
-          {prompt}
-        </span>
+        {!resolved && (
+          <span className="inline-flex items-center gap-1.5 font-medium text-neutral-800">
+            <CapabilityIcon className="size-4 shrink-0 text-primary-700" aria-hidden="true" />
+            {prompt}
+          </span>
+        )}
         {resolved ? (
           <span className="inline-flex items-center gap-1.5 text-xs text-neutral-600" role="status">
             <Check className="size-3.5 shrink-0 text-success-700" aria-hidden="true" />
@@ -437,6 +476,7 @@ const AssistantChatMessage = ({
   aiName,
   requestId,
   taskLabels,
+  previewByPartId,
   proposalById,
   questions,
   onAnswerQuestion,
@@ -447,6 +487,7 @@ const AssistantChatMessage = ({
   aiName: string;
   requestId: string;
   taskLabels: Record<string, string>;
+  previewByPartId?: ReadonlyMap<string, ReactNode>;
   proposalById?: Record<string, ReactNode>;
   questions: QuestionView[];
   onAnswerQuestion?: (question: QuestionView, answer: string) => Promise<void>;
@@ -481,14 +522,31 @@ const AssistantChatMessage = ({
 
   const baseTestId = `course-authoring-assistant-${requestId}${testIdSuffix ?? ""}`;
   const baseContentTestId = `course-authoring-assistant-content-${requestId}${testIdSuffix ?? ""}`;
+  // Keep the transcript order. A reply, question or proposal ends the current run.
+  const groups: PartMarker[][] = [];
+  for (const part of compactSourceReadActivity(message.parts, (entry) =>
+    isPartMarker(entry) ? entry.data : undefined,
+  )) {
+    if (!isPartMarker(part)) continue;
+    const previous = groups.at(-1);
+    if (
+      part.data.partKind === AUTHORING_PART_KIND.TOOL &&
+      previous?.[0]?.data.partKind === AUTHORING_PART_KIND.TOOL
+    ) {
+      previous.push(part);
+    } else {
+      groups.push([part]);
+    }
+  }
   const contentNode = (
     <div className="space-y-2">
-      {compactSourceReadActivity(message.parts, (part) =>
-        isPartMarker(part) ? part.data : undefined,
-      ).map((part, index) => {
-        if (!isPartMarker(part)) return null;
+      {groups.map((group) => {
+        const part = group[0];
+        if (!part) return null;
         let partNode: ReactNode = null;
         if (part.data.partKind === AUTHORING_PART_KIND.TEXT && part.data.text) {
+          const preview = previewByPartId?.get(part.data.partId);
+          if (preview) return <Fragment key={part.data.partId}>{preview}</Fragment>;
           const isActiveProgress =
             (part.data.status === AUTHORING_PART_STATUS.STREAMING ||
               part.data.status === AUTHORING_PART_STATUS.STARTED) &&
@@ -520,11 +578,19 @@ const AssistantChatMessage = ({
             </div>
           );
         }
-        if (part.data.partKind === AUTHORING_PART_KIND.TOOL && part.data.tool) {
+        if (part.data.partKind === AUTHORING_PART_KIND.TOOL) {
           partNode = (
-            <AuthoringToolActivity
-              tool={part.data.tool}
-              taskLabel={part.data.taskId ? taskLabels[part.data.taskId] : undefined}
+            <AuthoringToolHistory
+              entries={group.flatMap(({ data }) =>
+                data.tool
+                  ? [
+                      {
+                        tool: data.tool,
+                        taskLabel: data.taskId ? taskLabels[data.taskId] : undefined,
+                      },
+                    ]
+                  : [],
+              )}
             />
           );
         }
@@ -552,7 +618,7 @@ const AssistantChatMessage = ({
             );
           }
         }
-        return partNode && <Fragment key={`assistant-part-${index}`}>{partNode}</Fragment>;
+        return partNode && <Fragment key={part.data.partId}>{partNode}</Fragment>;
       })}
     </div>
   );
@@ -636,6 +702,7 @@ export const AuthoringAssistantMessages = ({
   taskActivities = [],
   taskLabels = {},
   plans = [],
+  previewByPartId,
   proposalById = {},
   proposalGroups = [],
   sources = [],
@@ -648,7 +715,9 @@ export const AuthoringAssistantMessages = ({
   const [pendingQuestionIndex, setPendingQuestionIndex] = useState(0);
   const pendingQuestions = Object.values(questionsByRequest)
     .flat()
-    .filter((question) => !question.answered && typeof question.answer !== "string");
+    .filter(
+      (question) => !question.archived && !question.answered && typeof question.answer !== "string",
+    );
   const activePendingIndex = Math.min(
     pendingQuestionIndex,
     Math.max(0, pendingQuestions.length - 1),
@@ -723,7 +792,10 @@ export const AuthoringAssistantMessages = ({
     })),
     ...Object.entries(questionsByRequest).flatMap(([requestId, questions]) =>
       questions
-        .filter((question) => question.answered || typeof question.answer === "string")
+        .filter(
+          (question) =>
+            question.archived || question.answered || typeof question.answer === "string",
+        )
         .map((question) => ({
           id: `question-${question.id}-${question.revision}`,
           requestId,
@@ -805,7 +877,7 @@ export const AuthoringAssistantMessages = ({
         (questionsByRequest[requestId] ?? []).some(
           (question) =>
             question.id === part.data.artifact?.artifactId &&
-            (question.answered || typeof question.answer === "string"),
+            (question.archived || question.answered || typeof question.answer === "string"),
         )
       );
     }
@@ -884,6 +956,7 @@ export const AuthoringAssistantMessages = ({
               taskLabels={taskLabels}
               continuation={lastRenderedRole === "assistant"}
               requestId={item.requestId}
+              previewByPartId={previewByPartId}
               proposalById={proposalById}
               questions={questionsByRequest[item.requestId] ?? []}
               onAnswerQuestion={onAnswerQuestion}
@@ -914,55 +987,60 @@ export const AuthoringAssistantMessages = ({
         </section>
       ))}
       {activePendingQuestion && (
-        <ChatMessage
-          id={`pending-question-${activePendingQuestion.taskId}-${activePendingQuestion.revision}`}
-          role={"assistant" as const}
-          aiName={aiName}
-          contentNode={
-            <AuthoringQuestionCard
-              key={`${activePendingQuestion.taskId}-${activePendingQuestion.revision}`}
-              question={activePendingQuestion}
-              onAnswer={onAnswerQuestion}
-              shortcuts
-              header={
-                pendingQuestions.length > 1 && (
-                  <div className="flex items-center gap-1">
-                    <span className="text-xs font-medium tabular-nums text-primary-800">
-                      {t("courseAuthoring.conversation.questionProgress", {
-                        current: activePendingIndex + 1,
-                        total: pendingQuestions.length,
-                      })}
-                    </span>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="size-7 rounded-md text-primary-800 hover:bg-primary-100"
-                      disabled={activePendingIndex === 0}
-                      aria-label={t("courseAuthoring.conversation.questionPrevious")}
-                      title={t("courseAuthoring.conversation.questionPrevious")}
-                      onClick={() => setPendingQuestionIndex(activePendingIndex - 1)}
-                    >
-                      <ChevronLeft className="size-4" aria-hidden="true" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="size-7 rounded-md text-primary-800 hover:bg-primary-100"
-                      disabled={activePendingIndex === pendingQuestions.length - 1}
-                      aria-label={t("courseAuthoring.conversation.questionNext")}
-                      title={t("courseAuthoring.conversation.questionNext")}
-                      onClick={() => setPendingQuestionIndex(activePendingIndex + 1)}
-                    >
-                      <ChevronRight className="size-4" aria-hidden="true" />
-                    </Button>
-                  </div>
-                )
-              }
-            />
-          }
-        />
+        <div data-image-gallery={activePendingQuestion.imageLookup ? "true" : undefined}>
+          <ChatMessage
+            messageMaxWidthClass={
+              activePendingQuestion.imageLookup ? "flex-1 [&>div]:w-full" : undefined
+            }
+            id={`pending-question-${activePendingQuestion.taskId}-${activePendingQuestion.revision}`}
+            role={"assistant" as const}
+            aiName={aiName}
+            contentNode={
+              <AuthoringQuestionCard
+                key={`${activePendingQuestion.taskId}-${activePendingQuestion.revision}`}
+                question={activePendingQuestion}
+                onAnswer={onAnswerQuestion}
+                shortcuts
+                header={
+                  pendingQuestions.length > 1 && (
+                    <div className="flex items-center gap-1">
+                      <span className="text-xs font-medium tabular-nums text-primary-800">
+                        {t("courseAuthoring.conversation.questionProgress", {
+                          current: activePendingIndex + 1,
+                          total: pendingQuestions.length,
+                        })}
+                      </span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="size-7 rounded-md text-primary-800 hover:bg-primary-100"
+                        disabled={activePendingIndex === 0}
+                        aria-label={t("courseAuthoring.conversation.questionPrevious")}
+                        title={t("courseAuthoring.conversation.questionPrevious")}
+                        onClick={() => setPendingQuestionIndex(activePendingIndex - 1)}
+                      >
+                        <ChevronLeft className="size-4" aria-hidden="true" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="size-7 rounded-md text-primary-800 hover:bg-primary-100"
+                        disabled={activePendingIndex === pendingQuestions.length - 1}
+                        aria-label={t("courseAuthoring.conversation.questionNext")}
+                        title={t("courseAuthoring.conversation.questionNext")}
+                        onClick={() => setPendingQuestionIndex(activePendingIndex + 1)}
+                      >
+                        <ChevronRight className="size-4" aria-hidden="true" />
+                      </Button>
+                    </div>
+                  )
+                }
+              />
+            }
+          />
+        </div>
       )}
       {chatError && <ChatErrorNotice error={chatError} onRetry={onRetryChat} />}
     </div>
