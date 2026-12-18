@@ -1,4 +1,36 @@
 {
+  "voiceLimits": {
+    "request": {
+      "title": "Poproś o więcej czasu",
+      "intro": "Ile dodatkowych godzin Voice Mentora potrzebuje Twoja organizacja w tym okresie?",
+      "pool": "Dodatkowe godziny",
+      "notes": "Uwagi (opcjonalnie)",
+      "confirm": "Cenę potwierdzimy mailowo. Wysłanie prośby jest bezpłatne.",
+      "send": "Wyślij prośbę",
+      "pending": "Prośba przyjęta",
+      "error": "Nie udało się potwierdzić zgłoszenia. Odśwież stronę, aby sprawdzić jego status przed ponowną próbą."
+    },
+    "name": "Voice Mentor",
+    "warning": "Kończy się czas na rozmowy głosowe.",
+    "grace": "Dokończ myśl, zanim mikrofon się wyłączy.",
+    "contactAdmin": "Poproś administratora o sprawdzenie limitu rozmów głosowych.",
+    "viewUsage": "Sprawdź zużycie czasu rozmów",
+    "blocked": "Tryb głosowy jest teraz niedostępny.",
+    "wrappingUp": "Limit czasu rozmów głosowych został osiągnięty",
+    "afterGrace": "Możesz kontynuować rozmowę na tym czacie.",
+    "ended": "Rozmowa głosowa zakończyła się z powodu wyczerpania limitu czasu.",
+    "continueHere": "Wpisz kolejną wiadomość poniżej, aby kontynuować rozmowę.",
+    "base": "Pula podstawowa",
+    "adjustment": "Korekty",
+    "total": "Łączna pula",
+    "used": "Wykorzystano",
+    "remaining": "Pozostało",
+    "individual": "Na osobę",
+    "renewal": "Odnowienie",
+    "trial": "Koniec okresu próbnego",
+    "updated": "Ostatnia aktualizacja",
+    "unavailable": "Dane o zużyciu głosu są chwilowo niedostępne."
+  },
   "aiPerson": {
     "referenceUnavailable": "Ta osoba jest niedostępna w tej rozmowie. Wpisz @, aby wybrać dostępną osobę.",
     "choose": "Wybierz osobę lub usuń @, aby wysłać",

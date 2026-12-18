@@ -1982,6 +1982,20 @@
       "when": 1797586045592,
       "tag": "0282_restrict_mcp_auth_records",
       "breakpoints": true
+    },
+    {
+      "idx": 283,
+      "version": "7",
+      "when": 1797594389664,
+      "tag": "0283_installation_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 284,
+      "version": "7",
+      "when": 1797594392501,
+      "tag": "0284_protect_installation_settings",
+      "breakpoints": true
     }
   ]
 }

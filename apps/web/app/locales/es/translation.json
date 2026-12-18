@@ -1,4 +1,36 @@
 {
+  "voiceLimits": {
+    "request": {
+      "title": "Solicitar más tiempo",
+      "intro": "¿Cuántas horas adicionales de Voice Mentor necesita tu organización este periodo?",
+      "pool": "Horas adicionales",
+      "notes": "Notas (opcional)",
+      "confirm": "Confirmaremos el precio por correo. Enviar la solicitud es gratis.",
+      "send": "Enviar solicitud",
+      "pending": "Solicitud recibida",
+      "error": "No pudimos confirmar la solicitud. Actualiza la página para consultar su estado."
+    },
+    "name": "Voice Mentor",
+    "warning": "Queda poco tiempo de voz.",
+    "grace": "Termina tu idea antes de que finalice el modo de voz.",
+    "contactAdmin": "Pide al administrador que revise tu límite de voz.",
+    "viewUsage": "Ver uso de voz",
+    "blocked": "El modo de voz no está disponible en este momento.",
+    "wrappingUp": "Has alcanzado el límite de tiempo de voz",
+    "afterGrace": "Puedes seguir escribiendo en este chat.",
+    "ended": "La conversación de voz terminó porque se alcanzó el límite de tiempo.",
+    "continueHere": "Escribe tu próximo mensaje abajo para continuar la conversación.",
+    "base": "Cuota base",
+    "adjustment": "Ajustes",
+    "total": "Cuota total",
+    "used": "Usado",
+    "remaining": "Restante",
+    "individual": "Por persona",
+    "renewal": "Renovación",
+    "trial": "Fin de la prueba",
+    "updated": "Actualizado",
+    "unavailable": "El uso de voz no está disponible temporalmente."
+  },
   "aiPerson": {
     "referenceUnavailable": "Esta persona no está disponible en esta conversación. Usa @ para seleccionar a alguien disponible.",
     "choose": "Selecciona a una persona o elimina @ para enviar",

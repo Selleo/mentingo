@@ -144,7 +144,10 @@
     {
       "key": "ai-mentor",
       "title": "AI mentor practice",
-      "specPaths": ["docs/specs/ai-mentor-lessons-business-spec.md"],
+      "specPaths": [
+        "docs/specs/ai-mentor-lessons-business-spec.md",
+        "docs/specs/organization-settings-business-spec.md"
+      ],
       "routes": [
         {
           "prefix": "/ai-mentor/practice",
