@@ -63,6 +63,16 @@ export class CourseAuthoringContextBridgeService {
     return this.repository.bind(input);
   }
 
+  /** Use the authorized stream binding and the same replay-safe job as the background scanner. */
+  async acceptLiveApply(
+    binding: { tenantId: string; courseId: string; sessionId: string; ownerId: string },
+    value: unknown,
+  ) {
+    if (!Value.Check(authoringEventsSchema.properties.data.properties.events.items, value))
+      throw new Error("Invalid autonomous event envelope");
+    await enqueueAuthoringAutonomousEvent(this.queue, binding, value);
+  }
+
   /** Persists and queues a live event hint without relying on a connected browser for durability. */
   async acceptRealtimeEvent(tenantId: UUIDType, value: unknown) {
     if (!value || typeof value !== "object") return;

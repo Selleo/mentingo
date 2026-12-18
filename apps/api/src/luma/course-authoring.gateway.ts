@@ -206,6 +206,29 @@ export class CourseAuthoringGateway implements OnGatewayDisconnect, OnModuleDest
                   streamAbort.abort();
                   return;
                 }
+                if (event.type === "autonomous.apply_requested") {
+                  const member = [...subscription.members.values()].find(
+                    (socket) =>
+                      !socket.disconnected && socket.data.user.userId === event.payload?.actorId,
+                  );
+                  if (member) {
+                    try {
+                      await this.contextBridge.acceptLiveApply(
+                        {
+                          tenantId: subscription.tenantId,
+                          sessionId: subscription.sessionId,
+                          courseId: subscription.courseId,
+                          ownerId: member.data.user.userId,
+                        },
+                        event,
+                      );
+                    } catch {
+                      this.logger.warn(
+                        "A live autonomous request will be replayed by the durable scanner",
+                      );
+                    }
+                  }
+                }
                 if (event.type === "context.requested") {
                   try {
                     await this.contextBridge.acceptRealtimeEvent(subscription.tenantId, event);

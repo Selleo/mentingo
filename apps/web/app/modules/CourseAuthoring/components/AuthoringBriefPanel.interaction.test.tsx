@@ -32,6 +32,34 @@ const readySource = (id: string, name: string): SourceView => ({
 });
 
 describe("AuthoringBriefPanel", () => {
+  it("keeps Autopilot only for the opted-in session through course attachment", async () => {
+    const user = userEvent.setup();
+    const mount = (sessionId: string) =>
+      renderWith().render(
+        <AuthoringBriefPanel
+          sessionId={sessionId}
+          course={course}
+          initialSourcePolicy={null}
+          onSubmit={vi.fn()}
+          onSelectSources={vi.fn()}
+        />,
+      );
+    const tools = () => user.click(screen.getByTestId("course-authoring-tools-trigger"));
+    const toggle = () => screen.getByRole("button", { name: "Autopilot" });
+    const draft = mount("autopilot-draft");
+    await tools();
+    await user.click(toggle());
+    draft.unmount();
+    const other = mount("autopilot-other");
+    await tools();
+    expect(toggle()).toHaveAttribute("aria-pressed", "false");
+    other.unmount();
+    mount("autopilot-draft");
+    await tools();
+    expect(toggle()).toHaveAttribute("aria-pressed", "true");
+    await user.click(toggle());
+  });
+
   it("sends the opt-in autopilot mode with the request", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn().mockResolvedValue(undefined);
