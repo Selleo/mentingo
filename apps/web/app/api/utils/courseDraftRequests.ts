@@ -1,5 +1,6 @@
 import { AxiosError } from "axios";
 
+import { isCourseAuthoringWrite } from "./courseAuthoringWriteRoutes";
 import {
   beginDraftWrite,
   hasDraftIds,
@@ -14,18 +15,11 @@ import type { ApiErrorResponse } from "../types";
 import type { AxiosInstance, InternalAxiosRequestConfig } from "axios";
 
 const DRAFT_REQUIRED_ERROR = "courseVersion.errors.draftRequired";
-const START_DRAFT_PATH_REGEX = /\/api\/course\/[^/]+\/versions\/draft$/;
 
 type DraftWriteConfig = InternalAxiosRequestConfig & {
   isDraftRetry?: boolean;
   endDraftWrite?: () => void;
 };
-
-const isWrite = (config: InternalAxiosRequestConfig) =>
-  Boolean(config.method) && config.method?.toLowerCase() !== "get";
-
-const isDraftStartRequest = (config: InternalAxiosRequestConfig) =>
-  START_DRAFT_PATH_REGEX.test(config.url ?? "");
 
 const withDraftIdsInRequest = (config: InternalAxiosRequestConfig) => {
   if (!hasDraftIds()) return config;
@@ -47,11 +41,12 @@ export const isDraftRequiredError = (error: unknown) => {
 };
 
 /**
- * Holds writes while a course draft is being started, then sends them to the draft's copies of
- * the rows they name. Reads are left alone, so earlier versions can still be viewed.
+ * Holds course content writes while a course draft is being started, then sends them to the
+ * draft's copies of the rows they name. Reads and every other write are left alone, so earlier
+ * versions can still be viewed and unrelated requests are never rewritten.
  */
 export const sendWritesToDraft = async (config: DraftWriteConfig) => {
-  if (!isWrite(config) || isDraftStartRequest(config)) return config;
+  if (!isCourseAuthoringWrite(config)) return config;
 
   if (isDraftStarting()) {
     config.endDraftWrite = beginDraftWrite();
@@ -72,7 +67,7 @@ export const retryWriteInDraft = async (error: unknown, instance: AxiosInstance)
   if (!isDraftRequiredError(error) || !(error instanceof AxiosError) || !error.config) return null;
 
   const config: DraftWriteConfig = error.config;
-  if (config.isDraftRetry || !hasDraftStarter()) return null;
+  if (config.isDraftRetry || !isCourseAuthoringWrite(config) || !hasDraftStarter()) return null;
 
   const endDraftWrite = beginDraftWrite();
 

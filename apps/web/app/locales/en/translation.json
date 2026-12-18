@@ -10925,6 +10925,8 @@
     },
     "errors": {
       "alreadyOnNewestVersion": "You are already on the newest version of this course.",
+      "alreadyOnNewerVersion": "You are already on this version of the course or a newer one.",
+      "learnerCompletedVersion": "You completed this version of the course, so you keep it.",
       "courseNotFound": "Course not found.",
       "draftNotFound": "This course has no draft.",
       "draftRequired": "Learners have started this version. Changes go into a draft of the next version.",

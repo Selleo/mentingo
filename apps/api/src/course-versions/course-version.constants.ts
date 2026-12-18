@@ -34,6 +34,7 @@ export const LEARNER_NO_LONGER_SWITCHABLE_ERRORS = [
   "courseVersion.errors.alreadyOnNewestVersion",
   "courseVersion.errors.notStarted",
   "courseVersion.errors.courseNotFound",
+  "courseVersion.errors.notFound",
   "adminUserView.error.userNotFound",
 ] as const;
 

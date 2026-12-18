@@ -201,6 +201,13 @@ export const createCourseVersionHelpers = ({
       .expect(201);
 
   /** Starts a draft and publishes it as 2.0 after adding a lesson, so it differs structurally. */
+  const fetchStudentsProgress = (actor: SignedInUser, courseId: UUIDType) =>
+    request(server())
+      .get(`/api/course/${courseId}/statistics/students-progress`)
+      .query({ language: SUPPORTED_LANGUAGES.EN })
+      .set("Cookie", actor.cookies)
+      .expect(200);
+
   const arrangeStructuralVersionPublished = async (author: SignedInUser, courseId: UUIDType) => {
     const draft = await startDraftAndFindIt(author, courseId);
     const addedLesson = await arrangeLessonAddedToDraft(draft.chapters[0].id);
@@ -513,6 +520,7 @@ export const createCourseVersionHelpers = ({
     publishDraftWording,
     discardDraft,
     fetchCourseReport,
+    fetchStudentsProgress,
     fetchDraftChanges,
     fetchMyVersion,
     switchToNewestVersion,

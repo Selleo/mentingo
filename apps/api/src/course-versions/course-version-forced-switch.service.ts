@@ -6,8 +6,9 @@ import {
   Logger,
   NotFoundException,
 } from "@nestjs/common";
+import { PERMISSIONS } from "@repo/shared";
 
-import { canUpdateCourseByAuthor } from "src/common/permissions/course-permission.utils";
+import { hasPermission } from "src/common/permissions/permission.utils";
 import { CourseVersionSwitchRequestedEvent } from "src/events";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
 import { QUEUE_NAMES, QueueService } from "src/queue";
@@ -49,6 +50,7 @@ export class CourseVersionForcedSwitchService {
   ) {}
 
   /**
+   * Administrators only: authors publish versions but do not move other people's learners.
    * Selects the learners still in progress on an older version (all of them, or the given ones)
    * and requests their switch. Learners who completed keep their completion and are not moved.
    */
@@ -59,7 +61,7 @@ export class CourseVersionForcedSwitchService {
   ): Promise<ForcedCourseVersionSwitch> {
     const course = await this.courseVersionRepository.findCourseVersioningSubject(courseId);
     if (!course) throw new NotFoundException("courseVersion.errors.courseNotFound");
-    if (!canUpdateCourseByAuthor(actor, course.authorId)) {
+    if (!hasPermission(actor.permissions, PERMISSIONS.COURSE_UPDATE)) {
       throw new ForbiddenException("courseVersion.errors.manageAccessRequired");
     }
 
@@ -109,34 +111,30 @@ export class CourseVersionForcedSwitchService {
   }
 
   /**
-   * Switches each learner in its own transaction. Learners who completed, left the course, have no
-   * open run or are already on the newest version meanwhile, and learners of a deleted course, are
-   * skipped; the learners whose switch failed are returned so only they are retried.
+   * Switches each learner to the version the administrator approved, in its own transaction.
+   * Learners who completed (also meanwhile), left the course, have no open run or are already on
+   * that version or a newer one, and learners of a deleted course, are skipped; the learners whose
+   * switch failed are returned so only they are retried.
    */
   async switchLearners({
     courseId,
+    courseVersionId,
     actorId,
     studentIds,
-  }: Omit<CourseVersionSwitchJobData, "tenantId" | "courseVersionId">) {
+  }: Omit<CourseVersionSwitchJobData, "tenantId">) {
     const administrator = await this.findAdministratorActor(actorId);
     const failedStudentIds: UUIDType[] = [];
     const comparisons: NewestVersionComparisons = new Map();
 
     for (const studentId of studentIds) {
       try {
-        const status = await this.courseVersionSwitchService.getLearnerVersionStatus(
-          courseId,
-          studentId,
-          comparisons,
-        );
-        if (!status.newerVersionAvailable || status.completedLearnerVersion) continue;
-
         const actor =
           administrator ??
           (await this.lessonProgressAccessService.resolveProgressActor(studentId, undefined));
 
-        await this.courseVersionSwitchService.switchToNewestVersion(courseId, studentId, actor, {
-          forcedByActorId: actorId,
+        await this.courseVersionSwitchService.forceSwitchToVersion(courseId, studentId, actor, {
+          actorId,
+          targetVersionId: courseVersionId,
           comparisons,
         });
       } catch (error) {

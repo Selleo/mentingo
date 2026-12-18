@@ -1,3 +1,4 @@
+import { PERMISSIONS } from "@repo/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -26,6 +27,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "~/components/ui/dialog";
+import { usePermissions } from "~/hooks/usePermissions";
 import { formatCourseVersion } from "~/utils/formatCourseVersion";
 
 import { COURSE_VERSION_HANDLES } from "../../../../../../e2e/data/courses/handles";
@@ -46,11 +48,12 @@ export const CourseVersionBar = ({ courseId }: CourseVersionBarProps) => {
   const { mutate: discardDraft, isPending: isDiscardPending } = useDiscardCourseDraft();
   const { mutateAsync: forceSwitch, isPending: isForceSwitchPending } =
     useForceCourseVersionSwitch();
+  const { hasAccess: canMoveLearners } = usePermissions({ all: [PERMISSIONS.COURSE_UPDATE] });
 
   if (!overview) return null;
 
   const currentVersion = formatCourseVersion(overview.currentVersion);
-  const canForceSwitch = !overview.draft && overview.currentVersion.major > 1;
+  const canForceSwitch = canMoveLearners && !overview.draft && overview.currentVersion.major > 1;
 
   const handleDiscardDraft = () =>
     discardDraft(courseId, { onSuccess: () => setIsDiscardDialogOpen(false) });

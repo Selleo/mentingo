@@ -1,5 +1,5 @@
 import { COURSE_LEARNING_STATE_KINDS, COURSE_VERSION_STATUSES } from "@repo/shared";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, lte, max, sql } from "drizzle-orm";
 import { alias, QueryBuilder } from "drizzle-orm/pg-core";
 import { match } from "ts-pattern";
 
@@ -8,9 +8,18 @@ import {
   activeLearningStateFirst,
   openLearningState,
 } from "src/course-repetition/course-learning-state.sql";
-import { chapters, courseLearningStates, courses, courseVersions } from "src/storage/schema";
+import {
+  chapters,
+  courseLearningStates,
+  courses,
+  courseVersionRevisions,
+  courseVersions,
+} from "src/storage/schema";
 
-import { COURSE_VERSION_AUDIENCES } from "./course-version.constants";
+import {
+  COURSE_VERSION_AUDIENCES,
+  INITIAL_COURSE_VERSION_NUMBER,
+} from "./course-version.constants";
 
 import type { CourseVersionViewer } from "./course-version.types";
 import type { SupportedLanguages } from "@repo/shared";
@@ -220,3 +229,21 @@ export const courseVersionLocales = () =>
   sql<
     SupportedLanguages[]
   >`COALESCE(${courseVersions.pendingAvailableLocales}, ${courses.availableLocales})`;
+
+/**
+ * The minor number a version had at the given moment. Wording publishes raise a version's minor in
+ * place, so a completion keeps the number that was live when the learner completed it.
+ */
+export const courseVersionMinorAt = (
+  courseVersionId: SQLWrapper | UUIDType,
+  moment: SQLWrapper | string,
+) =>
+  sql<number>`COALESCE((${queryBuilder
+    .select({ minor: max(courseVersionRevisions.minor) })
+    .from(courseVersionRevisions)
+    .where(
+      and(
+        eq(courseVersionRevisions.courseVersionId, courseVersionId),
+        lte(courseVersionRevisions.publishedAt, moment),
+      ),
+    )}), ${INITIAL_COURSE_VERSION_NUMBER.MINOR})`;

@@ -14,6 +14,7 @@ import { activeLearningState } from "src/course-repetition/course-learning-state
 import {
   chaptersOfAllCourseVersions,
   chaptersOfCourseVersion,
+  COURSE_VERSION_VIEWERS,
   learnerCourseVersionViewer,
 } from "src/course-versions/course-version.sql";
 import { hasPublicCoursePreviewAccess } from "src/lesson/repositories/public-course-preview-access";
@@ -378,6 +379,7 @@ export class LessonRepository {
         and(
           eq(lessons.id, id),
           eq(lessons.type, LESSON_TYPES.CONTENT),
+          chaptersOfCourseVersion(chapters.courseId, COURSE_VERSION_VIEWERS.PUBLISHED),
           eq(chapters.isFreemium, true),
           sql`COALESCE((${settings.settings}->>'unregisteredUserCoursesAccessibility')::boolean, false)`,
         ),
@@ -397,6 +399,7 @@ export class LessonRepository {
         and(
           eq(lessons.id, id),
           eq(lessons.type, LESSON_TYPES.CONTENT),
+          chaptersOfCourseVersion(chapters.courseId, COURSE_VERSION_VIEWERS.PUBLISHED),
           eq(chapters.isFreemium, true),
           sql`COALESCE((${settings.settings}->>'unregisteredUserCoursesAccessibility')::boolean, false)`,
         ),
@@ -420,6 +423,7 @@ export class LessonRepository {
           eq(resources.archived, false),
           eq(resourceEntity.entityType, ENTITY_TYPE.LESSON),
           eq(lessons.type, LESSON_TYPES.CONTENT),
+          chaptersOfCourseVersion(chapters.courseId, COURSE_VERSION_VIEWERS.PUBLISHED),
           eq(chapters.isFreemium, true),
           sql`COALESCE((${settings.settings}->>'unregisteredUserCoursesAccessibility')::boolean, false)`,
         ),

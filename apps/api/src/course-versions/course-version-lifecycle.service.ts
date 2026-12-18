@@ -155,11 +155,7 @@ export class CourseVersionLifecycleService {
   async publishDraft(courseId: UUIDType, actor: CurrentUserType): Promise<CourseVersionOverview> {
     await this.tenantDbRunnerService.transactionWithHandle(async (transaction) => {
       await this.courseVersionRepository.lockCourseLearningWrites(courseId);
-      const course = await this.courseVersionRepository.lockCourse(courseId);
-      this.assertCanManageCourseVersions(course, actor);
-
-      const draft = await this.courseVersionRepository.findDraftVersion(courseId);
-      if (!draft) throw new NotFoundException("courseVersion.errors.draftNotFound");
+      const { course, draft } = await this.lockDraftAndCourse(courseId, actor);
 
       const { comparison } = await this.compareDraftWithCurrentVersion(courseId);
       if (
@@ -392,8 +388,9 @@ export class CourseVersionLifecycleService {
   }
 
   /**
-   * Locks the draft's content before the course row, the order editors take them in, so a publish
-   * or discard does not deadlock with an edit that refreshes the course's totals.
+   * Locks the draft and its content before the course row, the order editors take them in, so a
+   * publish or discard does not deadlock with an edit that refreshes the course's totals. Saves to
+   * the draft wait until the caller's transaction ends, so what is compared is what is published.
    */
   private async lockDraftAndCourse(courseId: UUIDType, actor: CurrentUserType) {
     this.assertCanManageCourseVersions(
@@ -404,6 +401,7 @@ export class CourseVersionLifecycleService {
     const draft = await this.courseVersionRepository.findDraftVersion(courseId);
     if (!draft) throw new NotFoundException("courseVersion.errors.draftNotFound");
 
+    await this.courseVersionRepository.lockVersion(draft.id);
     await this.holdDraftEdits(draft.id);
     const course = await this.courseVersionRepository.lockCourse(courseId);
     this.assertCanManageCourseVersions(course, actor);

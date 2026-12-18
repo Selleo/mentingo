@@ -1121,6 +1121,16 @@ export class LessonService {
     }
 
     if (
+      isStudent &&
+      !(await this.lessonRepository.isLessonInLearnerVersion(
+        lessonResource.entityId,
+        currentUser.userId,
+      ))
+    ) {
+      throw new ForbiddenException("common.toast.lessonAccessDenied");
+    }
+
+    if (
       !lesson.isAssigned &&
       isStudent &&
       !lesson.isFreemium &&
@@ -1203,6 +1213,8 @@ export class LessonService {
       return true;
 
     if (!isLearnerReachable) return false;
+    if (!(await this.lessonRepository.isLessonInLearnerVersion(audioLesson.lessonId, userId)))
+      return false;
 
     return this.lessonRepository.getHasLessonAccess(audioLesson.lessonId, userId, true);
   }

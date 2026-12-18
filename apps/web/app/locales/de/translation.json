@@ -10883,6 +10883,8 @@
     },
     "errors": {
       "alreadyOnNewestVersion": "Du nutzt bereits die neueste Version dieses Kurses.",
+      "alreadyOnNewerVersion": "Du nutzt bereits diese oder eine neuere Version dieses Kurses.",
+      "learnerCompletedVersion": "Du hast diese Version des Kurses abgeschlossen und behältst sie.",
       "courseNotFound": "Kurs nicht gefunden.",
       "draftNotFound": "Dieser Kurs hat keinen Entwurf.",
       "draftRequired": "Lernende haben diese Version begonnen. Änderungen gehen in einen Entwurf der nächsten Version.",

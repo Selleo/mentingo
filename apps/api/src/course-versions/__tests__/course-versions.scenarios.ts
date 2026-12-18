@@ -29,7 +29,6 @@ export const VERSION_MANAGEMENT_ACTIONS = {
   PUBLISH_DRAFT: "publish_draft",
   PUBLISH_DRAFT_WORDING: "publish_draft_wording",
   DISCARD_DRAFT: "discard_draft",
-  FORCE_SWITCH: "force_switch",
 } as const;
 
 export const THREE_CONTENT_LESSONS = [

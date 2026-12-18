@@ -274,7 +274,10 @@ export class CourseTranslationService {
       }
 
       await this.courseTranslationRepository.addAssessmentLocale(plan.quizLessonIds, language, trx);
-      await this.outboxPublisher.publish(new CourseDurationRefreshRequestedEvent({ courseId }), trx);
+      await this.outboxPublisher.publish(
+        new CourseDurationRefreshRequestedEvent({ courseId }),
+        trx,
+      );
     });
   }
 

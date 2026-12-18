@@ -54,10 +54,15 @@ import {
 import { toJsonbValue } from "src/utils/jsonb";
 
 import { WORDING_UPDATE_KINDS } from "./comparison/course-version-comparison.constants";
-import { chaptersOfCourseVersion, COURSE_VERSION_VIEWERS } from "./course-version.sql";
+import {
+  chaptersOfCourseVersion,
+  COURSE_VERSION_VIEWERS,
+  courseVersionMinorAt,
+} from "./course-version.sql";
 
 import type { VersionWordingUpdate } from "./comparison/course-version-comparison.types";
 import type {
+  CompletedRunVersionQuery,
   CourseLocalesUpdate,
   CourseVersionRevisionInsert,
   DraftVersionPublication,
@@ -127,6 +132,29 @@ export class CourseVersionRepository {
       .where(eq(courseVersions.id, versionId));
 
     return version;
+  }
+
+  /**
+   * Locks a version against publishing or discarding while content is written to it, and reads its
+   * status as of the lock, so the write sees whether the version is still a draft.
+   */
+  async lockVersionForContentWrite(versionId: UUIDType, dbInstance: DatabasePg = this.db) {
+    const [version] = await dbInstance
+      .select(this.versionSummaryColumns())
+      .from(courseVersions)
+      .where(eq(courseVersions.id, versionId))
+      .for("share");
+
+    return version;
+  }
+
+  /** Waits for content writes in progress on the version and holds new ones until the end. */
+  async lockVersion(versionId: UUIDType, dbInstance: DatabasePg = this.db) {
+    await dbInstance
+      .select({ id: courseVersions.id })
+      .from(courseVersions)
+      .where(eq(courseVersions.id, versionId))
+      .for("update");
   }
 
   async findVersionOfChapter(chapterId: UUIDType, dbInstance: DatabasePg = this.db) {
@@ -600,17 +628,19 @@ export class CourseVersionRepository {
     });
   }
 
-  /** The version of the learner's completed current run, with when that version was published. */
+  /**
+   * The version of the learner's completed current run, with when that version was published and
+   * the minor number it had when the learner completed it.
+   */
   async findCompletedRunVersion(
-    courseId: UUIDType,
-    studentId: UUIDType,
+    { courseId, studentId, completedAt }: CompletedRunVersionQuery,
     dbInstance: DatabasePg = this.db,
   ) {
     const [completedRunVersion] = await dbInstance
       .select({
         id: courseVersions.id,
         major: courseVersions.major,
-        minor: courseVersions.minor,
+        minor: courseVersionMinorAt(courseVersions.id, completedAt.toISOString()),
         publishedAt: courseVersions.publishedAt,
       })
       .from(courseLearningStates)

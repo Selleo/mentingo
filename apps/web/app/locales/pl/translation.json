@@ -11054,6 +11054,8 @@
     },
     "errors": {
       "alreadyOnNewestVersion": "Korzystasz już z najnowszej wersji tego kursu.",
+      "alreadyOnNewerVersion": "Korzystasz już z tej wersji kursu lub nowszej.",
+      "learnerCompletedVersion": "Ukończyłeś tę wersję kursu, więc zostaje ona zachowana.",
       "courseNotFound": "Nie znaleziono kursu.",
       "draftNotFound": "Ten kurs nie ma szkicu.",
       "draftRequired": "Uczestnicy rozpoczęli tę wersję. Zmiany trafiają do szkicu kolejnej wersji.",

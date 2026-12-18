@@ -76,6 +76,7 @@ export type CourseVersionRunInsert = {
 export type CourseVersionSwitchPlan = {
   sourceRunId: UUIDType;
   sourceVersionId: UUIDType;
+  sourceMajor: number;
   closesSourceRun: boolean;
   newRunKind: CourseVersionRunInsert["kind"];
   previousStateId: UUIDType | null;
@@ -125,8 +126,30 @@ export type NewestVersionComparison = {
 export type NewestVersionComparisons = Map<string, Promise<NewestVersionComparison>>;
 
 export type CourseVersionSwitchOptions = {
-  forcedByActorId?: UUIDType;
   comparisons?: NewestVersionComparisons;
+};
+
+/** The version an administrator approved for a forced switch, and who approved it. */
+export type ForcedVersionSwitchTarget = {
+  actorId: UUIDType;
+  targetVersionId: UUIDType;
+};
+
+export type ForcedVersionSwitchRequest = ForcedVersionSwitchTarget & {
+  comparisons: NewestVersionComparisons;
+};
+
+export type LearnerVersionSwitch = {
+  comparisons: NewestVersionComparisons;
+  forcedSwitch?: ForcedVersionSwitchTarget;
+};
+
+export type SwitchTargetVersion = { id: UUIDType; major: number; minor: number };
+
+export type CompletedRunVersionQuery = {
+  courseId: UUIDType;
+  studentId: UUIDType;
+  completedAt: Date;
 };
 
 export type CompletedCourseVersion = {

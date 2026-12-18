@@ -38,6 +38,7 @@ import {
 import { currentLearningState } from "src/course-repetition/course-learning-state.sql";
 import {
   chaptersOfAllCourseVersions,
+  courseVersionMinorAt,
   learnerCourseVersionViewer,
   resolvedCourseVersionId,
 } from "src/course-versions/course-version.sql";
@@ -570,7 +571,12 @@ export class CourseStatisticsRepository {
   /** The version the listed learner completed; null before versioning or while not completed. */
   private completedVersionNumber(courseId: UUIDType) {
     return sql<string | null>`(${this.db
-      .select({ number: sql`${courseVersions.major} || '.' || ${courseVersions.minor}` })
+      .select({
+        number: sql`${courseVersions.major} || '.' || ${courseVersionMinorAt(
+          courseVersions.id,
+          courseLearningStates.completedAt,
+        )}`,
+      })
       .from(courseLearningStates)
       .innerJoin(courseVersions, eq(courseVersions.id, courseLearningStates.courseVersionId))
       .where(
@@ -614,7 +620,10 @@ export class CourseStatisticsRepository {
         closedAt: courseLearningStates.closedAt,
         courseVersionId: courseVersions.id,
         major: sql<number>`${courseVersions.major}`,
-        minor: sql<number>`${courseVersions.minor}`,
+        minor: courseVersionMinorAt(
+          courseVersions.id,
+          sql`COALESCE(${courseLearningStates.completedAt}, ${courseLearningStates.closedAt}, now())`,
+        ),
         versionPublishedAt: courseVersions.publishedAt,
       })
       .from(courseLearningStates)

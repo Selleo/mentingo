@@ -90,8 +90,7 @@ export class CourseVersionService {
     dbInstance?: DatabasePg,
   ): Promise<CompletedCourseVersion> {
     const completedRunVersion = await this.courseVersionRepository.findCompletedRunVersion(
-      courseId,
-      studentId,
+      { courseId, studentId, completedAt },
       dbInstance,
     );
     const completedBeforeVersioning =
@@ -156,7 +155,7 @@ export class CourseVersionService {
    */
   async runContentWrite<T>(target: CourseContentWriteTarget, write: () => Promise<T>): Promise<T> {
     return this.tenantDbRunnerService.transaction(async () => {
-      const version = await this.findContentWriteVersion(target);
+      const version = await this.lockContentWriteVersion(target);
 
       if (version.status !== COURSE_VERSION_STATUSES.DRAFT) {
         await this.courseVersionRepository.lockCourseLearningWrites(version.courseId);
@@ -173,6 +172,19 @@ export class CourseVersionService {
    */
   async assertContentWritable(target: CourseContentWriteTarget) {
     await this.assertVersionContentWritable(await this.findContentWriteVersion(target));
+  }
+
+  /**
+   * Holds the version against publishing or discarding until the write commits. A draft published
+   * while the write waited reads as published here, so the write is checked by the rules for a
+   * published version instead of slipping into it as a draft edit.
+   */
+  private async lockContentWriteVersion(target: CourseContentWriteTarget) {
+    const { id } = await this.findContentWriteVersion(target);
+    const lockedVersion = await this.courseVersionRepository.lockVersionForContentWrite(id);
+
+    if (!lockedVersion) throw new NotFoundException("courseVersion.errors.notFound");
+    return lockedVersion;
   }
 
   private async findContentWriteVersion(target: CourseContentWriteTarget) {

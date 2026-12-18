@@ -13,7 +13,7 @@ import {
   type CourseVersionSwitchJobData,
 } from "../schemas/course-version-switch-job.schema";
 
-/** Moves the learners named by a forced switch to their course's newest version. */
+/** Moves the learners named by a forced switch to the course version the administrator approved. */
 @Injectable()
 export class CourseVersionSwitchWorker implements OnModuleDestroy {
   private readonly logger = new Logger(CourseVersionSwitchWorker.name);
@@ -43,9 +43,14 @@ export class CourseVersionSwitchWorker implements OnModuleDestroy {
     if (!Value.Check(courseVersionSwitchJobSchema, job.data))
       throw new Error(`Invalid course version switch job data in job ${job.id}`);
 
-    const { tenantId, courseId, actorId, studentIds } = job.data;
+    const { tenantId, courseId, courseVersionId, actorId, studentIds } = job.data;
     const failedStudentIds = await this.tenantDbRunnerService.runWithTenant(tenantId, () =>
-      this.courseVersionForcedSwitchService.switchLearners({ courseId, actorId, studentIds }),
+      this.courseVersionForcedSwitchService.switchLearners({
+        courseId,
+        courseVersionId,
+        actorId,
+        studentIds,
+      }),
     );
 
     if (failedStudentIds.length === 0) return;

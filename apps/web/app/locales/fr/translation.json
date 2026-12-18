@@ -10406,6 +10406,8 @@
     },
     "errors": {
       "alreadyOnNewestVersion": "Vous êtes déjà sur la version la plus récente de ce cours.",
+      "alreadyOnNewerVersion": "Vous êtes déjà sur cette version du cours ou sur une version plus récente.",
+      "learnerCompletedVersion": "Vous avez terminé cette version du cours, vous la conservez donc.",
       "courseNotFound": "Cours introuvable.",
       "draftNotFound": "Ce cours n'a pas de brouillon.",
       "draftRequired": "Des apprenants ont commencé cette version. Les modifications vont dans un brouillon de la prochaine version.",

@@ -29,7 +29,7 @@ const arrangeLessonEndpoints = () => {
   const receivedReads: string[] = [];
 
   server.use(
-    http.patch("*/api/test-lessons/:lessonId", async ({ params, request }) => {
+    http.put("*/api/lesson/:lessonId/ai-judge-configuration", async ({ params, request }) => {
       const lessonId = String(params.lessonId);
       receivedWrites.push({ lessonId, body: await request.json() });
 
@@ -39,7 +39,7 @@ const arrangeLessonEndpoints = () => {
 
       return HttpResponse.json({ data: { lessonId } });
     }),
-    http.get("*/api/test-lessons/:lessonId", ({ params }) => {
+    http.get("*/api/lesson/:lessonId/ai-judge-configuration", ({ params }) => {
       receivedReads.push(String(params.lessonId));
 
       return HttpResponse.json({ data: { lessonId: params.lessonId } });
@@ -66,7 +66,7 @@ const arrangeDraftStarter = () => {
 };
 
 const saveLessonTitle = (lessonId: string) =>
-  ApiClient.instance.patch(`/api/test-lessons/${lessonId}`, {
+  ApiClient.instance.put(`/api/lesson/${lessonId}/ai-judge-configuration`, {
     lessonId,
     description: `<a href="/api/lesson/${lessonId}">link</a>`,
   });
@@ -143,7 +143,7 @@ describe("writes made while a course draft is started", () => {
     const { receivedReads } = arrangeLessonEndpoints();
     rememberDraftIds(COURSE_ID, COPIED_IDS);
 
-    await ApiClient.instance.get(`/api/test-lessons/${PUBLISHED_LESSON_ID}`);
+    await ApiClient.instance.get(`/api/lesson/${PUBLISHED_LESSON_ID}/ai-judge-configuration`);
 
     expect(receivedReads).toEqual([PUBLISHED_LESSON_ID]);
   });
@@ -168,6 +168,22 @@ describe("writes made while a course draft is started", () => {
     await saveLessonTitle(PUBLISHED_LESSON_ID).catch(() => undefined);
 
     expect(receivedWrites.map(({ lessonId }) => lessonId)).toEqual([PUBLISHED_LESSON_ID]);
+  });
+
+  it("leaves writes that are not course authoring alone while a draft is edited", async () => {
+    const receivedBodies: unknown[] = [];
+    server.use(
+      http.post("*/api/lesson/evaluation-quiz", async ({ request }) => {
+        receivedBodies.push(await request.json());
+
+        return HttpResponse.json({ data: {} });
+      }),
+    );
+    rememberDraftIds(COURSE_ID, COPIED_IDS);
+
+    await ApiClient.instance.post("/api/lesson/evaluation-quiz", { lessonId: PUBLISHED_LESSON_ID });
+
+    expect(receivedBodies).toEqual([{ lessonId: PUBLISHED_LESSON_ID }]);
   });
 
   it("leaves writes alone while another course is being edited", async () => {

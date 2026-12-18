@@ -21,7 +21,10 @@ import { COURSE_PROGRESS_RECOUNT_REASONS } from "src/studentLessonProgress/stude
 import { compareCourseVersions } from "./comparison/course-version-comparison";
 import { CourseVersionRunRepository } from "./course-version-run.repository";
 import { isRedoRequiredOnSwitch } from "./course-version-switch.utils";
-import { LESSONS_TO_REDO_CACHE_TTL_MS } from "./course-version.constants";
+import {
+  INITIAL_COURSE_VERSION_NUMBER,
+  LESSONS_TO_REDO_CACHE_TTL_MS,
+} from "./course-version.constants";
 import { CourseVersionRepository } from "./course-version.repository";
 import { exactCourseVersionViewer } from "./course-version.sql";
 
@@ -32,8 +35,11 @@ import type {
   CourseVersionRevisionReference,
   CourseVersionSwitchOptions,
   CourseVersionSwitchPlan,
+  ForcedVersionSwitchRequest,
+  LearnerVersionSwitch,
   NewestVersionComparison,
   NewestVersionComparisons,
+  SwitchTargetVersion,
 } from "./course-version.types";
 import type { LearnerCourseVersionStatus } from "./schemas/course-version.schema";
 import type { DatabasePg, UUIDType } from "src/common";
@@ -105,7 +111,36 @@ export class CourseVersionSwitchService {
     courseId: UUIDType,
     studentId: UUIDType,
     actor: ActorUserType,
-    { forcedByActorId, comparisons = new Map() }: CourseVersionSwitchOptions = {},
+    { comparisons = new Map() }: CourseVersionSwitchOptions = {},
+  ) {
+    await this.switchLearnerVersion(courseId, studentId, actor, { comparisons });
+
+    return this.getLearnerVersionStatus(courseId, studentId, comparisons);
+  }
+
+  /**
+   * Moves a learner still in progress to the version the administrator approved, even when a newer
+   * one was published since. Learners who completed their version, including those who completed
+   * it while the switch was queued, and learners already on that version or a newer one are left
+   * as they are.
+   */
+  async forceSwitchToVersion(
+    courseId: UUIDType,
+    studentId: UUIDType,
+    actor: ActorUserType,
+    { actorId, targetVersionId, comparisons }: ForcedVersionSwitchRequest,
+  ) {
+    await this.switchLearnerVersion(courseId, studentId, actor, {
+      comparisons,
+      forcedSwitch: { actorId, targetVersionId },
+    });
+  }
+
+  private async switchLearnerVersion(
+    courseId: UUIDType,
+    studentId: UUIDType,
+    actor: ActorUserType,
+    { comparisons, forcedSwitch }: LearnerVersionSwitch,
   ) {
     if (!(await this.courseVersionRunRepository.hasActiveEnrollment(courseId, studentId))) {
       throw new ForbiddenException("courseVersion.errors.notEnrolled");
@@ -114,13 +149,16 @@ export class CourseVersionSwitchService {
     await this.tenantDbRunnerService.transactionWithHandle(async (transaction) => {
       await this.courseRepetitionService.lock(courseId, studentId, transaction);
 
-      const newestVersion = await this.findNewestVersion(courseId);
+      const targetVersion = forcedSwitch
+        ? await this.findForcedTargetVersion(courseId, forcedSwitch.targetVersionId)
+        : await this.findNewestVersion(courseId);
       const openRuns = await this.courseVersionRunRepository.findOpenRuns(courseId, studentId);
       const switchPlan = this.planSwitch(openRuns);
 
-      if (switchPlan.sourceVersionId === newestVersion.id) {
+      if (switchPlan.sourceVersionId === targetVersion.id) {
         throw new ConflictException("courseVersion.errors.alreadyOnNewestVersion");
       }
+      if (forcedSwitch) this.assertForcedSwitchApplies(switchPlan, targetVersion);
 
       const currentRun = openRuns.find(({ kind }) => kind === COURSE_LEARNING_STATE_KINDS.CURRENT);
       if (currentRun) {
@@ -140,7 +178,7 @@ export class CourseVersionSwitchService {
 
       const newRun = await this.courseVersionRunRepository.insertRun({
         courseId,
-        courseVersionId: newestVersion.id,
+        courseVersionId: targetVersion.id,
         studentId,
         kind: switchPlan.newRunKind,
         previousStateId: switchPlan.previousStateId,
@@ -148,30 +186,44 @@ export class CourseVersionSwitchService {
 
       await this.carryOverIdenticalLessons(
         courseId,
-        { switchPlan, newestVersionId: newestVersion.id, newRunId: newRun.id },
+        { switchPlan, newestVersionId: targetVersion.id, newRunId: newRun.id },
         comparisons,
       );
       await this.recountProgressOnVersion(
-        { courseId, studentId, courseVersionId: newestVersion.id, actor },
+        { courseId, studentId, courseVersionId: targetVersion.id, actor },
         transaction,
       );
 
-      if (forcedByActorId) {
+      if (forcedSwitch) {
         await this.outboxPublisher.publish(
           new CourseVersionSwitchedEvent({
             courseId,
             studentId,
-            courseVersionId: newestVersion.id,
-            major: newestVersion.major,
-            minor: newestVersion.minor,
-            actorId: forcedByActorId,
+            courseVersionId: targetVersion.id,
+            major: targetVersion.major,
+            minor: targetVersion.minor,
+            actorId: forcedSwitch.actorId,
           }),
           transaction,
         );
       }
     });
+  }
 
-    return this.getLearnerVersionStatus(courseId, studentId, comparisons);
+  /**
+   * A forced switch only replaces a run in progress. Read under the learner's lock, so a learner
+   * who completed meanwhile keeps their completion instead of being put into a repetition.
+   */
+  private assertForcedSwitchApplies(
+    switchPlan: CourseVersionSwitchPlan,
+    targetVersion: SwitchTargetVersion,
+  ) {
+    if (!switchPlan.closesSourceRun) {
+      throw new ConflictException("courseVersion.errors.learnerCompletedVersion");
+    }
+    if (switchPlan.sourceMajor >= targetVersion.major) {
+      throw new ConflictException("courseVersion.errors.alreadyOnNewerVersion");
+    }
   }
 
   private planSwitch(openRuns: OpenRun[]): CourseVersionSwitchPlan {
@@ -184,6 +236,7 @@ export class CourseVersionSwitchService {
       .with({ repetitionRun: P.nonNullable }, ({ repetitionRun: run }) => ({
         sourceRunId: run.id,
         sourceVersionId: run.courseVersionId,
+        sourceMajor: run.major ?? INITIAL_COURSE_VERSION_NUMBER.MAJOR,
         closesSourceRun: true,
         newRunKind: COURSE_LEARNING_STATE_KINDS.REPETITION,
         previousStateId: run.previousStateId,
@@ -191,6 +244,7 @@ export class CourseVersionSwitchService {
       .with({ currentRun: { completedAt: P.string } }, ({ currentRun: run }) => ({
         sourceRunId: run.id,
         sourceVersionId: run.courseVersionId,
+        sourceMajor: run.major ?? INITIAL_COURSE_VERSION_NUMBER.MAJOR,
         closesSourceRun: false,
         newRunKind: COURSE_LEARNING_STATE_KINDS.REPETITION,
         previousStateId: run.id,
@@ -198,6 +252,7 @@ export class CourseVersionSwitchService {
       .with({ currentRun: P.nonNullable }, ({ currentRun: run }) => ({
         sourceRunId: run.id,
         sourceVersionId: run.courseVersionId,
+        sourceMajor: run.major ?? INITIAL_COURSE_VERSION_NUMBER.MAJOR,
         closesSourceRun: true,
         newRunKind: COURSE_LEARNING_STATE_KINDS.CURRENT,
         previousStateId: null,
@@ -363,7 +418,26 @@ export class CourseVersionSwitchService {
     };
   }
 
-  private async findNewestVersion(courseId: UUIDType) {
+  private async findForcedTargetVersion(
+    courseId: UUIDType,
+    targetVersionId: UUIDType,
+  ): Promise<SwitchTargetVersion> {
+    const targetVersion = await this.courseVersionRepository.findPublishedVersionOfCourse(
+      courseId,
+      targetVersionId,
+    );
+    if (!targetVersion || targetVersion.major === null) {
+      throw new NotFoundException("courseVersion.errors.notFound");
+    }
+
+    return {
+      id: targetVersion.id,
+      major: targetVersion.major,
+      minor: targetVersion.minor ?? INITIAL_COURSE_VERSION_NUMBER.MINOR,
+    };
+  }
+
+  private async findNewestVersion(courseId: UUIDType): Promise<SwitchTargetVersion> {
     const newestVersion = await this.courseVersionRepository.findLatestPublishedVersion(courseId);
     if (!newestVersion || newestVersion.major === null) {
       throw new NotFoundException("courseVersion.errors.courseNotFound");

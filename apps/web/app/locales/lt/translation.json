@@ -10967,6 +10967,8 @@
     },
     "errors": {
       "alreadyOnNewestVersion": "Jau naudojate naujausią šio kurso versiją.",
+      "alreadyOnNewerVersion": "Jau naudojate šią arba naujesnę šio kurso versiją.",
+      "learnerCompletedVersion": "Baigėte šią kurso versiją, todėl ji išlieka.",
       "courseNotFound": "Kursas nerastas.",
       "draftNotFound": "Šis kursas neturi juodraščio.",
       "draftRequired": "Besimokantieji pradėjo šią versiją. Pakeitimai patenka į kitos versijos juodraštį.",

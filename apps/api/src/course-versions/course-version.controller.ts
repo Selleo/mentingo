@@ -54,7 +54,7 @@ export class CourseVersionController {
   }
 
   @Post(":courseId/versions/force-switch")
-  @RequirePermission(PERMISSIONS.COURSE_UPDATE, PERMISSIONS.COURSE_UPDATE_OWN)
+  @RequirePermission(PERMISSIONS.COURSE_UPDATE)
   @Validate({
     request: [
       { type: "param", name: "courseId", schema: UUIDSchema },

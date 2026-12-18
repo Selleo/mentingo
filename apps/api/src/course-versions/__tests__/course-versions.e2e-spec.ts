@@ -10,10 +10,14 @@ import {
   SUPPORTED_LANGUAGES,
   SYSTEM_ROLE_SLUGS,
 } from "@repo/shared";
+import { eq } from "drizzle-orm";
+import request from "supertest";
 import { match } from "ts-pattern";
 
+import { CourseVersionForcedSwitchService } from "src/course-versions/course-version-forced-switch.service";
 import { FileService } from "src/file/file.service";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
+import { chapters } from "src/storage/schema";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
 import {
@@ -68,6 +72,7 @@ describe("Course versions (e2e)", () => {
   let db: DatabasePg;
   let dbAdmin: DatabasePg;
   let helpers: ReturnType<typeof createCourseVersionHelpers>;
+  let runInTenant: <T>(fn: () => Promise<T>) => Promise<T>;
 
   beforeAll(async () => {
     const e2e = await createE2ETest({
@@ -82,12 +87,13 @@ describe("Course versions (e2e)", () => {
     app = e2e.app;
     db = app.get(DB);
     dbAdmin = app.get(DB_ADMIN);
+    runInTenant = (fn) => e2e.runAsTenant(e2e.defaultTenantId, fn);
     helpers = createCourseVersionHelpers({
       app,
       db,
       dbAdmin,
       tenantId: e2e.defaultTenantId,
-      runInTenant: (fn) => e2e.runAsTenant(e2e.defaultTenantId, fn),
+      runInTenant,
     });
   });
 
@@ -298,9 +304,6 @@ describe("Course versions (e2e)", () => {
           )
           .with(VERSION_MANAGEMENT_ACTIONS.DISCARD_DRAFT, () =>
             helpers.discardDraft(otherCreator, course.id, 403),
-          )
-          .with(VERSION_MANAGEMENT_ACTIONS.FORCE_SWITCH, () =>
-            helpers.forceSwitch(otherCreator, course.id, { expectedStatus: 403 }),
           )
           .exhaustive();
 
@@ -749,7 +752,15 @@ describe("Course versions (e2e)", () => {
         authored.course.id,
       );
 
-      return { ...authored, inProgressLearners, completedLearner, newestVersionId: draftVersionId };
+      const admin = await helpers.arrangeSignedInUser(SYSTEM_ROLE_SLUGS.ADMIN);
+
+      return {
+        ...authored,
+        admin,
+        inProgressLearners,
+        completedLearner,
+        newestVersionId: draftVersionId,
+      };
     };
 
     const findLearnerVersionId = async (learner: SignedInUser, courseId: UUIDType) => {
@@ -758,12 +769,66 @@ describe("Course versions (e2e)", () => {
       return response.body.data.learnerVersion?.id;
     };
 
+    const switchLearnersAsWorker = (
+      courseId: UUIDType,
+      courseVersionId: UUIDType,
+      admin: SignedInUser,
+      studentIds: UUIDType[],
+    ) =>
+      runInTenant(() =>
+        app.get(CourseVersionForcedSwitchService).switchLearners({
+          courseId,
+          courseVersionId,
+          actorId: admin.user.id,
+          studentIds,
+        }),
+      );
+
+    it("refuses a forced switch from the course's author, since it is for administrators", async () => {
+      const { author, course } = await arrangeLearnersOnFirstVersionAndPublishSecond();
+
+      await helpers.forceSwitch(author, course.id, { expectedStatus: 403 });
+    });
+
+    it("moves learners to the approved version even when a newer one was published since", async () => {
+      const { admin, author, course, inProgressLearners, newestVersionId } =
+        await arrangeLearnersOnFirstVersionAndPublishSecond();
+      const [learner] = inProgressLearners;
+      const { draftVersionId: laterVersionId } = await helpers.arrangeStructuralVersionPublished(
+        author,
+        course.id,
+      );
+
+      const failedStudentIds = await switchLearnersAsWorker(course.id, newestVersionId, admin, [
+        learner.user.id,
+      ]);
+
+      expect(failedStudentIds).toEqual([]);
+      expect(await findLearnerVersionId(learner, course.id)).toBe(newestVersionId);
+      expect(await findLearnerVersionId(learner, course.id)).not.toBe(laterVersionId);
+    });
+
+    it("leaves a learner who completed after the switch was requested on their completion", async () => {
+      const { admin, course, completedLearner, newestVersionId } =
+        await arrangeLearnersOnFirstVersionAndPublishSecond();
+      const runsBefore = await helpers.findLearnerRuns(completedLearner.user.id, course.id);
+
+      const failedStudentIds = await switchLearnersAsWorker(course.id, newestVersionId, admin, [
+        completedLearner.user.id,
+      ]);
+
+      expect(failedStudentIds).toEqual([]);
+      expect(await helpers.findLearnerRuns(completedLearner.user.id, course.id)).toEqual(
+        runsBefore,
+      );
+    });
+
     it("moves every learner in progress on an older version and leaves completed learners", async () => {
-      const { author, course, inProgressLearners, completedLearner, newestVersionId } =
+      const { admin, course, inProgressLearners, completedLearner, newestVersionId } =
         await arrangeLearnersOnFirstVersionAndPublishSecond();
       const completedLearnerVersionId = await findLearnerVersionId(completedLearner, course.id);
 
-      const response = await helpers.forceSwitch(author, course.id);
+      const response = await helpers.forceSwitch(admin, course.id);
 
       expect(response.body.data).toEqual({
         courseVersionId: newestVersionId,
@@ -784,12 +849,12 @@ describe("Course versions (e2e)", () => {
     });
 
     it("moves only the selected learners", async () => {
-      const { author, course, inProgressLearners, newestVersionId } =
+      const { admin, course, inProgressLearners, newestVersionId } =
         await arrangeLearnersOnFirstVersionAndPublishSecond();
       const [selectedLearner, otherLearner] = inProgressLearners;
       const otherLearnerVersionId = await findLearnerVersionId(otherLearner, course.id);
 
-      const response = await helpers.forceSwitch(author, course.id, {
+      const response = await helpers.forceSwitch(admin, course.id, {
         studentIds: [selectedLearner.user.id],
       });
 
@@ -803,9 +868,9 @@ describe("Course versions (e2e)", () => {
     });
 
     it("publishes a switched event for every learner it moves", async () => {
-      const { author, course } = await arrangeLearnersOnFirstVersionAndPublishSecond();
+      const { admin, course } = await arrangeLearnersOnFirstVersionAndPublishSecond();
 
-      await helpers.forceSwitch(author, course.id);
+      await helpers.forceSwitch(admin, course.id);
 
       const eventCounts = await waitForOutbox(
         app,
@@ -816,26 +881,90 @@ describe("Course versions (e2e)", () => {
     });
 
     it("records the forced switch in activity logs", async () => {
-      const { author, course } = await arrangeLearnersOnFirstVersionAndPublishSecond();
+      const { admin, course } = await arrangeLearnersOnFirstVersionAndPublishSecond();
 
-      await helpers.forceSwitch(author, course.id);
+      await helpers.forceSwitch(admin, course.id);
 
       const logs = await helpers.waitForActivityLogs(
         ACTIVITY_LOG_ACTION_TYPES.FORCE_COURSE_VERSION_SWITCH,
       );
-      expect(logs).toEqual([{ resourceId: course.id, actorId: author.user.id }]);
+      expect(logs).toEqual([{ resourceId: course.id, actorId: admin.user.id }]);
     });
 
     it("queues nobody when every learner is on the newest version or completed", async () => {
-      const { author, course, inProgressLearners } =
+      const { admin, course, inProgressLearners } =
         await arrangeLearnersOnFirstVersionAndPublishSecond();
       for (const learner of inProgressLearners) {
         await helpers.switchToNewestVersion(learner, course.id);
       }
 
-      const response = await helpers.forceSwitch(author, course.id);
+      const response = await helpers.forceSwitch(admin, course.id);
 
       expect(response.body.data.queuedLearnerCount).toBe(0);
+    });
+  });
+
+  describe("guest access", () => {
+    const arrangeFreeCourseWithDraftLesson = async () => {
+      await helpers.updateGlobalSetting("unregisteredUserCoursesAccessibility", true);
+      const { author, course, lessons } = await arrangeCourseWithStartedLearner();
+      const draft = await helpers.startDraftAndFindIt(author, course.id);
+      const draftOnlyLesson = await helpers.arrangeLessonAddedToDraft(draft.chapters[0].id);
+      await runInTenant(() =>
+        db.update(chapters).set({ isFreemium: true }).where(eq(chapters.courseId, course.id)),
+      );
+
+      return { publishedLesson: lessons[0], draftOnlyLesson };
+    };
+
+    const getLessonAsGuest = (lessonId: UUIDType) =>
+      request(app.getHttpServer())
+        .get(`/api/lesson/${lessonId}`)
+        .query({ language: SUPPORTED_LANGUAGES.EN });
+
+    it("shows guests a free lesson of the published version but not one only in the draft", async () => {
+      const { publishedLesson, draftOnlyLesson } = await arrangeFreeCourseWithDraftLesson();
+
+      await getLessonAsGuest(publishedLesson.id).expect(200);
+      await getLessonAsGuest(draftOnlyLesson.id).expect(401);
+    });
+
+    it("refuses guests the resources of a lesson only in the draft", async () => {
+      const { draftOnlyLesson } = await arrangeFreeCourseWithDraftLesson();
+      const draftResource = await helpers.arrangeResourceAttachedToLesson(draftOnlyLesson.id);
+
+      await request(app.getHttpServer())
+        .get(`/api/lesson/lesson-resource/${draftResource.id}`)
+        .expect(403);
+    });
+  });
+
+  describe("completed version", () => {
+    it("keeps the version number a learner completed when its wording is fixed later", async () => {
+      const { author, course, lessons } =
+        await helpers.arrangeAuthoredCourse(THREE_CONTENT_LESSONS);
+      const learner = await helpers.arrangeLearnerWithCompletedLessons(
+        course.id,
+        lessons.map(({ id }) => id),
+      );
+      await helpers.waitForCourseEnrollmentProgress(
+        learner.user.id,
+        course.id,
+        (enrollment) => enrollment?.progress === COURSE_PROGRESS_STATUSES.COMPLETED,
+      );
+      const draft = await helpers.startDraftAndFindIt(author, course.id);
+      await helpers.arrangeDraftLessonReworded(draft.lessons[0].id, REWORDED_LESSON_TITLE);
+      await helpers.publishDraftWording(author, course.id);
+      const admin = await helpers.arrangeSignedInUser(SYSTEM_ROLE_SLUGS.ADMIN);
+
+      const response = await helpers.fetchStudentsProgress(admin, course.id);
+
+      expect(response.body.data).toEqual([
+        expect.objectContaining({
+          completedVersionNumber: "1.0",
+          learnerVersionNumber: "1.1",
+        }),
+      ]);
     });
   });
 });

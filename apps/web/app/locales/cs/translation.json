@@ -10969,6 +10969,8 @@
     },
     "errors": {
       "alreadyOnNewestVersion": "Již používáte nejnovější verzi tohoto kurzu.",
+      "alreadyOnNewerVersion": "Již používáte tuto nebo novější verzi kurzu.",
+      "learnerCompletedVersion": "Tuto verzi kurzu jste dokončili, proto vám zůstává.",
       "courseNotFound": "Kurz nebyl nalezen.",
       "draftNotFound": "Tento kurz nemá koncept.",
       "draftRequired": "Studenti tuto verzi začali. Změny se ukládají do konceptu další verze.",
