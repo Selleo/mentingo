@@ -9,13 +9,10 @@ import {
   sign,
 } from "node:crypto";
 
-import { ConflictException, Inject, Injectable } from "@nestjs/common";
+import { ConflictException, Injectable } from "@nestjs/common";
 import { requireDefined } from "@repo/shared";
-import { isNull } from "drizzle-orm";
 
-import { DatabasePg } from "src/common";
-import { DB_ADMIN } from "src/storage/db/db.providers";
-import { installationSettings } from "src/storage/schema";
+import { InstallationSettingsRepository } from "src/storage/db/installation-settings.repository";
 
 import { toPluginOrigin } from "./utils/integration-plugin-origin.utils";
 
@@ -29,7 +26,7 @@ const KEY_FORMAT = { format: "der", type: "pkcs8" } as const;
 
 @Injectable()
 export class InstallationSigningService {
-  constructor(@Inject(DB_ADMIN) private readonly database: DatabasePg) {}
+  constructor(private readonly installationSettingsRepository: InstallationSettingsRepository) {}
 
   #cachedIdentity?: ReturnType<InstallationSigningService["decryptIdentity"]>;
 
@@ -69,30 +66,11 @@ export class InstallationSigningService {
     return { encryptedPrivateKey, privateKey, publicKey, keyId };
   }
 
-  private async settings() {
-    const [settings] = await this.database
-      .select({
-        origin: installationSettings.missionControlOrigin,
-        encryptedPrivateKey: installationSettings.encryptedSigningKey,
-      })
-      .from(installationSettings)
-      .limit(1);
-    return settings;
-  }
-
   private async getOrCreateIdentity(encryptedPrivateKey: string | null | undefined) {
     if (encryptedPrivateKey == null) {
-      // Initialize only the missing key. A concurrent registration must keep the winner.
-      const encryptedSigningKey = this.generateEncryptedPrivateKey();
-      await this.database
-        .insert(installationSettings)
-        .values({ encryptedSigningKey })
-        .onConflictDoUpdate({
-          target: installationSettings.singleton,
-          set: { encryptedSigningKey },
-          setWhere: isNull(installationSettings.encryptedSigningKey),
-        });
-      encryptedPrivateKey = (await this.settings())?.encryptedPrivateKey;
+      encryptedPrivateKey = await this.installationSettingsRepository.initializeSigningKeyIfMissing(
+        this.generateEncryptedPrivateKey(),
+      );
       if (!encryptedPrivateKey) throw new Error("Missing installation signing key");
     }
     if (this.#cachedIdentity?.encryptedPrivateKey !== encryptedPrivateKey) {
@@ -103,13 +81,13 @@ export class InstallationSigningService {
 
   async discovery() {
     const { keyId, publicKey } = await this.getOrCreateIdentity(
-      (await this.settings())?.encryptedPrivateKey,
+      (await this.installationSettingsRepository.getSettings())?.encryptedPrivateKey,
     );
     return { version: 1, algorithm: "Ed25519", keyId, publicKey };
   }
 
   private async installation() {
-    const settings = await this.settings();
+    const settings = await this.installationSettingsRepository.getSettings();
     if (!settings?.origin) return;
     return { origin: settings.origin, encryptedPrivateKey: settings.encryptedPrivateKey };
   }
@@ -117,11 +95,9 @@ export class InstallationSigningService {
   async register(destination: string) {
     const origin = await toPluginOrigin(destination);
     const identity = await this.discovery();
-    await this.database
-      .update(installationSettings)
-      .set({ missionControlOrigin: origin })
-      .where(isNull(installationSettings.missionControlOrigin));
-    if ((await this.installation())?.origin !== origin) {
+    const registeredOrigin =
+      await this.installationSettingsRepository.registerMissionControlOriginIfMissing(origin);
+    if (registeredOrigin !== origin) {
       throw new ConflictException("Mission Control origin change requires operator approval");
     }
     return identity;

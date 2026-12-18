@@ -9,6 +9,7 @@ import request from "supertest";
 import { EnvService } from "src/env/services/env.service";
 import { InstallationSigningService } from "src/integration/installation-signing.service";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
+import { InstallationSettingsRepository } from "src/storage/db/installation-settings.repository";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 import { tenants, secrets, outboxEvents, installationSettings } from "src/storage/schema";
 
@@ -150,7 +151,7 @@ describe("plugin connection (e2e)", () => {
 
   it("reuses the signing identity and detects tampering and rotation across replicas", async () => {
     const signer = app.get(InstallationSigningService);
-    const replica = new InstallationSigningService(dbAdmin);
+    const replica = new InstallationSigningService(new InstallationSettingsRepository(dbAdmin));
     const origin = "https://control.test";
     const original = await signer.register(origin);
     expect(await replica.discovery()).toEqual(original);

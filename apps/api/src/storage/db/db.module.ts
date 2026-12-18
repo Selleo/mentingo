@@ -9,6 +9,7 @@ import * as schema from "src/storage/schema";
 import { DatabaseMigrationService } from "./database-migration.service";
 import { TENANT_DB_IDLE_TRANSACTION_TIMEOUT_MS } from "./db.constants";
 import { DB, DB_APP, DB_ADMIN } from "./db.providers";
+import { InstallationSettingsRepository } from "./installation-settings.repository";
 import { createTenantAwareDb } from "./tenant-aware-session";
 import { TenantDbRunnerService } from "./tenant-db-runner.service";
 import { TenantResolverService } from "./tenant-resolver.service";
@@ -55,6 +56,7 @@ import type { DatabasePg } from "src/common";
     }),
   ],
   providers: [
+    InstallationSettingsRepository,
     InstallationSigningService,
     {
       provide: DB,
