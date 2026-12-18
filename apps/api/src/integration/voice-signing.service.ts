@@ -11,18 +11,18 @@ import {
 
 import { ConflictException, Inject, Injectable } from "@nestjs/common";
 import { requireDefined } from "@repo/shared";
-import { eq } from "drizzle-orm";
+import { isNull } from "drizzle-orm";
 
 import { DatabasePg } from "src/common";
 import { DB_ADMIN } from "src/storage/db/db.providers";
-import { voiceControlOrigins, voiceSigningKeys } from "src/storage/schema";
+import { installationSettings } from "src/storage/schema";
 
 import { toPluginOrigin } from "./utils/integration-plugin-origin.utils";
-import { VOICE_INSTALLATION_SLOT as slot } from "./voice-installation.constants";
 
 import type { VoiceSessionAuth } from "@mentingo/luma-sdk";
 
-const VOICE_SIGNING_KEY_AAD = Buffer.from(slot);
+// Keep the encryption context stable independently of how the key is stored.
+const VOICE_SIGNING_KEY_AAD = Buffer.from("voice-installation:v1");
 const IV_BYTES = 12;
 const TAG_BYTES = 16;
 const KEY_FORMAT = { format: "der", type: "pkcs8" } as const;
@@ -69,22 +69,30 @@ export class VoiceSigningService {
     return { encryptedPrivateKey, privateKey, publicKey, keyId };
   }
 
-  private async readEncryptedKey() {
-    const [stored] = await this.database
-      .select()
-      .from(voiceSigningKeys)
-      .where(eq(voiceSigningKeys.slot, slot));
-    return stored?.encryptedPrivateKey;
+  private async settings() {
+    const [settings] = await this.database
+      .select({
+        origin: installationSettings.missionControlOrigin,
+        encryptedPrivateKey: installationSettings.encryptedVoiceSigningKey,
+      })
+      .from(installationSettings)
+      .limit(1);
+    return settings;
   }
 
   private async getOrCreateIdentity(encryptedPrivateKey: string | null | undefined) {
     if (encryptedPrivateKey == null) {
-      // Only the winning insert is authoritative across replicas.
+      // Initialize only the missing key. A concurrent registration must keep the winner.
+      const encryptedVoiceSigningKey = this.generateEncryptedPrivateKey();
       await this.database
-        .insert(voiceSigningKeys)
-        .values({ slot, encryptedPrivateKey: this.generateEncryptedPrivateKey() })
-        .onConflictDoNothing();
-      encryptedPrivateKey = await this.readEncryptedKey();
+        .insert(installationSettings)
+        .values({ encryptedVoiceSigningKey })
+        .onConflictDoUpdate({
+          target: installationSettings.singleton,
+          set: { encryptedVoiceSigningKey },
+          setWhere: isNull(installationSettings.encryptedVoiceSigningKey),
+        });
+      encryptedPrivateKey = (await this.settings())?.encryptedPrivateKey;
       if (!encryptedPrivateKey) throw new Error("Missing Voice signing key");
     }
     if (this.#cachedIdentity?.encryptedPrivateKey !== encryptedPrivateKey) {
@@ -94,28 +102,25 @@ export class VoiceSigningService {
   }
 
   async discovery() {
-    const { keyId, publicKey } = await this.getOrCreateIdentity(await this.readEncryptedKey());
+    const { keyId, publicKey } = await this.getOrCreateIdentity(
+      (await this.settings())?.encryptedPrivateKey,
+    );
     return { version: 1, algorithm: "Ed25519", keyId, publicKey };
   }
 
-  // Read the pin and key together so each replica observes rotation on its next request.
   private async installation() {
-    const [pin] = await this.database
-      .select({
-        origin: voiceControlOrigins.origin,
-        encryptedPrivateKey: voiceSigningKeys.encryptedPrivateKey,
-      })
-      .from(voiceControlOrigins)
-      .leftJoin(voiceSigningKeys, eq(voiceSigningKeys.slot, voiceControlOrigins.slot))
-      .where(eq(voiceControlOrigins.slot, slot));
-    return pin;
+    const settings = await this.settings();
+    if (!settings?.origin) return;
+    return { origin: settings.origin, encryptedPrivateKey: settings.encryptedPrivateKey };
   }
 
   async register(destination: string) {
     const origin = await toPluginOrigin(destination);
     const identity = await this.discovery();
-    // Concurrent first registrations converge on one installation-wide destination.
-    await this.database.insert(voiceControlOrigins).values({ slot, origin }).onConflictDoNothing();
+    await this.database
+      .update(installationSettings)
+      .set({ missionControlOrigin: origin })
+      .where(isNull(installationSettings.missionControlOrigin));
     if ((await this.installation())?.origin !== origin) {
       throw new ConflictException("Mission Control origin change requires operator approval");
     }

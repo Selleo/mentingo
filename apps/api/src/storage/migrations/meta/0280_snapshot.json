@@ -1,5 +1,5 @@
 {
-  "id": "de46eef1-eedf-4f25-ab28-09e5af93ecbb",
+  "id": "17d9ddfa-1729-40e5-85f3-649dd99a0945",
   "prevId": "afdb07a1-6f10-4294-847d-36b804e87fca",
   "version": "7",
   "dialect": "postgresql",
@@ -12313,6 +12313,27 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "documents_tenant_id_check_sum_unique_idx": {
+          "name": "documents_tenant_id_check_sum_unique_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "check_sum",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -12331,15 +12352,7 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "documents_check_sum_unique": {
-          "name": "documents_check_sum_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "check_sum"
-          ]
-        }
-      }
+      "uniqueConstraints": {}
     },
     "public.email_templates": {
       "name": "email_templates",
@@ -24171,28 +24184,6 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
-    },
-    "public.voice_signing_keys": {
-      "name": "voice_signing_keys",
-      "schema": "",
-      "columns": {
-        "slot": {
-          "name": "slot",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "encrypted_private_key": {
-          "name": "encrypted_private_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {}
     },

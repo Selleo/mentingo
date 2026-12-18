@@ -23,3 +23,8 @@ export type LearningPathListQuery = {
   visibility?: { canReadAll: boolean; canReadOwn: boolean; studentId: UUIDType };
   scopeCondition?: SQL;
 };
+
+export type LearningPathEnrolledStudentsFilters = Omit<
+  LearningPathEnrolledStudentsQuery,
+  "learningPathId" | "learnerScope" | "managedByUserId"
+>;

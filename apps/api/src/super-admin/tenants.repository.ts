@@ -20,14 +20,13 @@ import {
 import { DatabasePg } from "src/common";
 import { getSortOptions } from "src/common/helpers/getSortOptions";
 import { CapacityChangedEvent } from "src/events/tenant/voice.event";
-import { VOICE_INSTALLATION_SLOT } from "src/integration/voice-installation.constants";
 import { DB_ADMIN } from "src/storage/db/db.providers";
 import {
   activityLogs,
   tenants,
   users,
   outboxEvents,
-  voiceControlOrigins,
+  installationSettings,
 } from "src/storage/schema";
 
 import type {
@@ -245,9 +244,9 @@ export class TenantsRepository {
         .returning();
       if (!tenant || updates.maxUsers === undefined) return tenant ?? null;
       const [installation] = await transaction
-        .select({ slot: voiceControlOrigins.slot })
-        .from(voiceControlOrigins)
-        .where(eq(voiceControlOrigins.slot, VOICE_INSTALLATION_SLOT));
+        .select({ origin: installationSettings.missionControlOrigin })
+        .from(installationSettings)
+        .where(isNotNull(installationSettings.missionControlOrigin));
       if (installation) {
         await transaction.insert(outboxEvents).values({
           tenantId: id,

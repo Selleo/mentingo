@@ -1,1 +1,0 @@
-ALTER TABLE "voice_control_origins" ENABLE ROW LEVEL SECURITY;

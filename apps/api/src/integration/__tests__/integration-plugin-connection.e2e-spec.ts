@@ -7,11 +7,10 @@ import { eq } from "drizzle-orm";
 import request from "supertest";
 
 import { EnvService } from "src/env/services/env.service";
-import { VOICE_INSTALLATION_SLOT } from "src/integration/voice-installation.constants";
 import { VoiceSigningService } from "src/integration/voice-signing.service";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
-import { tenants, secrets, outboxEvents, voiceSigningKeys } from "src/storage/schema";
+import { tenants, secrets, outboxEvents, installationSettings } from "src/storage/schema";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
 import { createSettingsFactory } from "../../../test/factory/settings.factory";
@@ -133,6 +132,22 @@ describe("plugin connection (e2e)", () => {
     });
     expect(second.body.data).toEqual(first.body.data);
   });
+  it("enforces a single settings row and supports an existing unregistered installation", async () => {
+    await dbAdmin.insert(installationSettings).values({});
+    await expect(
+      dbAdmin.insert(installationSettings).values({ singleton: false }),
+    ).rejects.toMatchObject({ code: "23514" });
+    await expect(dbAdmin.insert(installationSettings).values({})).rejects.toMatchObject({
+      code: "23505",
+    });
+    const signer = app.get(VoiceSigningService);
+    expect(await signer.session("tenant", "user", "session")).toBeUndefined();
+    const identity = await signer.discovery();
+    expect(await signer.admin("tenant", "summary", "")).toBeUndefined();
+    expect(await signer.register("https://control.test")).toEqual(identity);
+    expect(await dbAdmin.select().from(installationSettings)).toHaveLength(1);
+  });
+
   it("reuses the signing identity and detects tampering and rotation across replicas", async () => {
     const signer = app.get(VoiceSigningService);
     const replica = new VoiceSigningService(dbAdmin);
@@ -145,17 +160,21 @@ describe("plugin connection (e2e)", () => {
     expect(second?.keyId).toBe(original.keyId);
     expect(first?.headers["X-Voice-Proof"]).not.toBe(second?.headers["X-Voice-Proof"]);
 
-    const slot = eq(voiceSigningKeys.slot, VOICE_INSTALLATION_SLOT);
-    const [stored] = await dbAdmin.select().from(voiceSigningKeys).where(slot);
-    const bytes = Buffer.from(stored.encryptedPrivateKey, "base64");
+    const singleton = eq(installationSettings.singleton, true);
+    const [stored] = await dbAdmin.select().from(installationSettings).where(singleton);
+    if (!stored.encryptedVoiceSigningKey) throw new Error("Missing signing key");
+    const bytes = Buffer.from(stored.encryptedVoiceSigningKey, "base64");
     bytes[bytes.length - 1] ^= 1;
     await dbAdmin
-      .update(voiceSigningKeys)
-      .set({ encryptedPrivateKey: bytes.toString("base64") })
-      .where(slot);
+      .update(installationSettings)
+      .set({ encryptedVoiceSigningKey: bytes.toString("base64") })
+      .where(singleton);
     await expect(signer.session("tenant", "user", "session")).rejects.toThrow();
 
-    await dbAdmin.delete(voiceSigningKeys).where(slot);
+    await dbAdmin
+      .update(installationSettings)
+      .set({ encryptedVoiceSigningKey: null })
+      .where(singleton);
     const replacement = await replica.discovery();
     expect(replacement.keyId).not.toBe(original.keyId);
     expect(await signer.admin("tenant", "summary", "")).toMatchObject({
