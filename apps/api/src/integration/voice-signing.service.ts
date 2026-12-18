@@ -20,6 +20,8 @@ import { voiceControlOrigins, voiceSigningKeys } from "src/storage/schema";
 import { toPluginOrigin } from "./utils/integration-plugin-origin.utils";
 import { VOICE_INSTALLATION_SLOT as slot } from "./voice-installation.constants";
 
+import type { VoiceSessionAuth } from "@mentingo/luma-sdk";
+
 const aad = Buffer.from(slot);
 
 @Injectable()
@@ -111,7 +113,11 @@ export class VoiceSigningService {
     return { timestamp, keyId, proof: ["v1", keyId, nonce, signature].join(".") };
   }
 
-  async session(tenant: string, user: string, session: string) {
+  async session(
+    tenant: string,
+    user: string,
+    session: string,
+  ): Promise<VoiceSessionAuth | undefined> {
     const origin = await this.origin();
     if (!origin) return;
     const { timestamp, proof } = await this.proof(origin, "voice-start:v1", [
