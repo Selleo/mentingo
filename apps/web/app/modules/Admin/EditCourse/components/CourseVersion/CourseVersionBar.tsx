@@ -5,17 +5,6 @@ import { useTranslation } from "react-i18next";
 import { useDiscardCourseDraft } from "~/api/mutations/admin/useDiscardCourseDraft";
 import { useForceCourseVersionSwitch } from "~/api/mutations/admin/useForceCourseVersionSwitch";
 import { useCourseVersionOverview } from "~/api/queries/admin/useCourseVersionOverview";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
 import {
   Dialog,
@@ -44,10 +33,10 @@ export const CourseVersionBar = ({ courseId }: CourseVersionBarProps) => {
   const { t } = useTranslation();
   const [isPublishDialogOpen, setIsPublishDialogOpen] = useState(false);
   const [isDiscardDialogOpen, setIsDiscardDialogOpen] = useState(false);
+  const [isForceSwitchDialogOpen, setIsForceSwitchDialogOpen] = useState(false);
   const { data: overview } = useCourseVersionOverview(courseId);
   const { mutate: discardDraft, isPending: isDiscardPending } = useDiscardCourseDraft();
-  const { mutateAsync: forceSwitch, isPending: isForceSwitchPending } =
-    useForceCourseVersionSwitch();
+  const { mutate: forceSwitch, isPending: isForceSwitchPending } = useForceCourseVersionSwitch();
   const { hasAccess: canMoveLearners } = usePermissions({ all: [PERMISSIONS.COURSE_UPDATE] });
 
   if (!overview) return null;
@@ -58,6 +47,9 @@ export const CourseVersionBar = ({ courseId }: CourseVersionBarProps) => {
   const handleDiscardDraft = () =>
     discardDraft(courseId, { onSuccess: () => setIsDiscardDialogOpen(false) });
 
+  const handleForceSwitch = () =>
+    forceSwitch({ courseId }, { onSuccess: () => setIsForceSwitchDialogOpen(false) });
+
   return (
     <div data-testid={COURSE_VERSION_HANDLES.BAR} className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -67,8 +59,8 @@ export const CourseVersionBar = ({ courseId }: CourseVersionBarProps) => {
 
         <div className="flex flex-wrap items-center gap-2">
           {canForceSwitch && (
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
+            <Dialog open={isForceSwitchDialogOpen} onOpenChange={setIsForceSwitchDialogOpen}>
+              <DialogTrigger asChild>
                 <Button
                   data-testid={COURSE_VERSION_HANDLES.FORCE_SWITCH_BUTTON}
                   variant="outline"
@@ -76,25 +68,30 @@ export const CourseVersionBar = ({ courseId }: CourseVersionBarProps) => {
                 >
                   {t("courseVersion.bar.forceSwitch")}
                 </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>{t("courseVersion.forceSwitchDialog.title")}</AlertDialogTitle>
-                  <AlertDialogDescription>
+              </DialogTrigger>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>{t("courseVersion.forceSwitchDialog.title")}</DialogTitle>
+                  <DialogDescription>
                     {t("courseVersion.forceSwitchDialog.description", { version: currentVersion })}
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>{t("common.button.cancel")}</AlertDialogCancel>
-                  <AlertDialogAction
+                  </DialogDescription>
+                </DialogHeader>
+                <DialogFooter className="gap-2">
+                  <DialogClose asChild>
+                    <Button variant="outline" disabled={isForceSwitchPending}>
+                      {t("common.button.cancel")}
+                    </Button>
+                  </DialogClose>
+                  <Button
                     data-testid={COURSE_VERSION_HANDLES.FORCE_SWITCH_CONFIRM_BUTTON}
-                    onClick={() => forceSwitch({ courseId })}
+                    disabled={isForceSwitchPending}
+                    onClick={handleForceSwitch}
                   >
                     {t("courseVersion.forceSwitchDialog.confirm")}
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           )}
 
           {overview.draft && (
