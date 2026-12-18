@@ -1968,6 +1968,13 @@
       "when": 1797516610988,
       "tag": "0280_scope_document_checksum_to_tenant",
       "breakpoints": true
+    },
+    {
+      "idx": 281,
+      "version": "7",
+      "when": 1797585002332,
+      "tag": "0281_durable_mcp_oauth",
+      "breakpoints": true
     }
   ]
 }

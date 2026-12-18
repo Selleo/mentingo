@@ -29,6 +29,7 @@ import { McpAuthGuard } from "./mcp-auth.guard";
 import { McpConsentController } from "./mcp-consent.controller";
 import { McpHttpService } from "./mcp-http.service";
 import { McpOAuthController } from "./mcp-oauth.controller";
+import { McpOAuthRepository } from "./mcp-oauth.repository";
 import { McpOAuthService } from "./mcp-oauth.service";
 import { McpResourceService } from "./mcp-resource.service";
 import { McpStudentLessonRepository } from "./mcp-student-lesson.repository";
@@ -70,6 +71,7 @@ import { McpController } from "./mcp.controller";
     McpAuthGuard,
     McpTokenService,
     McpUploadGrantService,
+    McpOAuthRepository,
     McpOAuthService,
     McpResourceService,
   ],

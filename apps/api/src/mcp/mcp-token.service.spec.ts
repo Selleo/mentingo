@@ -22,7 +22,7 @@ function tokenKey(token: string): string {
 
 function buildService() {
   const values = new Map<string, string>();
-  const redis = {
+  const repository = {
     set: jest.fn((key: string, value: string) => {
       values.set(key, value);
       return Promise.resolve("OK");
@@ -33,20 +33,28 @@ function buildService() {
   const resources = {
     forTenant: jest.fn(() => Promise.resolve({ url: resourceUrl })),
   };
+  const assertMcpSessionVersion = jest.fn().mockResolvedValue(undefined);
   const service = new McpTokenService(
-    redis as never,
+    repository as never,
     {} as never,
     resources as never,
     {
-      assertUserSessionVersion: jest.fn().mockResolvedValue(undefined),
+      assertMcpSessionVersion,
     } as never,
     { assertMfaAssurance: jest.fn().mockResolvedValue(undefined) } as never,
   );
   const identity = jest.spyOn(service, "resolveIdentity").mockResolvedValue("actor@example.com");
-  return { service, redis, values, resources, identity };
+  return { service, repository, values, resources, identity, assertMcpSessionVersion };
 }
 
 describe("McpTokenService integration scopes", () => {
+  it("propagates transient session storage failures instead of rejecting the grant", async () => {
+    const { service, identity, assertMcpSessionVersion } = buildService();
+    identity.mockRestore();
+    assertMcpSessionVersion.mockRejectedValue(new Error("storage unavailable"));
+    await expect(service.resolveIdentity(grant)).rejects.toThrow("storage unavailable");
+  });
+
   it.each(["authoring", "search", "student:read", "search:read", "courses:read"])(
     "stores and resolves %s with tenant/resource identity checks",
     async (scope) => {
@@ -93,11 +101,11 @@ describe("McpTokenService integration scopes", () => {
   );
 
   it("refuses to combine legacy and explicit scopes", async () => {
-    const { service, redis } = buildService();
+    const { service, repository } = buildService();
     await expect(
       service.store("token", { ...grant, scopes: ["search", "authoring"] }),
     ).rejects.toThrow("Invalid MCP token scope");
-    expect(redis.set).not.toHaveBeenCalled();
+    expect(repository.set).not.toHaveBeenCalled();
   });
 
   it("preserves a granular multi-scope grant without granting student access", async () => {

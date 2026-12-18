@@ -8,6 +8,7 @@ import { SessionService } from "src/auth/session/session.service";
 import { REDIS_CLIENT, type RedisClient } from "src/redis";
 
 import { ACCESS_TTL, CLIENT_TTL, CODE_TTL, CONSENT_TTL, REFRESH_TTL } from "./mcp-oauth.constants";
+import { McpOAuthRepository } from "./mcp-oauth.repository";
 import { McpResourceService } from "./mcp-resource.service";
 import { McpTokenService } from "./mcp-token.service";
 import {
@@ -43,6 +44,7 @@ export class McpOAuthService {
     private readonly sessionService: SessionService,
     private readonly mcpTokens: McpTokenService,
     private readonly resources: McpResourceService,
+    private readonly mcpOAuthRepository: McpOAuthRepository,
   ) {
     const model: OAuth2Server.AuthorizationCodeModel & OAuth2Server.RefreshTokenModel = {
       getClient: (id, secret) => this.getClient(id, secret),
@@ -69,7 +71,7 @@ export class McpOAuthService {
       },
       getRefreshToken: (token) => this.getRefreshToken(token),
       revokeToken: async (token) =>
-        (await this.redis.del(`mcp:oauth:refresh:${digest(token.refreshToken)}`)) > 0,
+        (await this.mcpOAuthRepository.del(`mcp:oauth:refresh:${digest(token.refreshToken)}`)) > 0,
     };
     this.oauth = new OAuth2Server({
       model,
@@ -142,7 +144,7 @@ export class McpOAuthService {
       accessTokenLifetime: ACCESS_TTL,
       refreshTokenLifetime: REFRESH_TTL,
     };
-    await this.redis.set(`mcp:oauth:client:${id}`, JSON.stringify(client), { EX: CLIENT_TTL });
+    await this.mcpOAuthRepository.set(`mcp:oauth:client:${id}`, JSON.stringify(client), CLIENT_TTL);
     res.status(201).json({
       client_id: id,
       client_name: client.name,
@@ -359,7 +361,7 @@ export class McpOAuthService {
       refresh.client.id === clientId &&
       (refresh.user as McpUser).resource === resource.url
     ) {
-      await this.redis.del(`mcp:oauth:refresh:${digest(token)}`);
+      await this.mcpOAuthRepository.del(`mcp:oauth:refresh:${digest(token)}`);
     } else {
       const actor = await this.mcpTokens.resolve(token);
       if (actor && actor.grant.clientId === clientId && actor.grant.resource === resource.url) {
@@ -437,8 +439,7 @@ export class McpOAuthService {
   private async getClient(id: string, secret: string | null): Promise<McpClient | false> {
     if (secret) return false;
     const key = `mcp:oauth:client:${id}`;
-    const raw = await this.redis.get(key);
-    if (raw) await this.redis.expire(key, CLIENT_TTL);
+    const raw = await this.mcpOAuthRepository.get(key, CLIENT_TTL);
     return raw ? (JSON.parse(raw) as McpClient) : false;
   }
 
@@ -493,24 +494,23 @@ export class McpOAuthService {
       scopes: token.scope,
     });
     if (token.refreshToken && token.refreshTokenExpiresAt) {
-      const refresh: OAuth2Server.RefreshToken = {
-        refreshToken: token.refreshToken,
+      const refresh = {
         refreshTokenExpiresAt: token.refreshTokenExpiresAt,
         client,
         user,
         scope: token.scope,
       };
-      await this.redis.set(
+      await this.mcpOAuthRepository.set(
         `mcp:oauth:refresh:${digest(token.refreshToken)}`,
         JSON.stringify(refresh),
-        { EX: REFRESH_TTL },
+        REFRESH_TTL,
       );
     }
     return { ...token, client, user };
   }
 
   private async getRefreshToken(token: string): Promise<OAuth2Server.RefreshToken | false> {
-    const raw = await this.redis.get(`mcp:oauth:refresh:${digest(token)}`);
+    const raw = await this.mcpOAuthRepository.get(`mcp:oauth:refresh:${digest(token)}`);
     if (!raw) return false;
     const stored = JSON.parse(raw) as StoredRefresh;
     if (!isMcpScopeSet(stored.scope)) return false;
@@ -518,6 +518,7 @@ export class McpOAuthService {
     if (!(await this.mcpTokens.resolveIdentity(stored.user as McpUser))) return false;
     return {
       ...stored,
+      refreshToken: token,
       refreshTokenExpiresAt: new Date(stored.refreshTokenExpiresAt),
     } as OAuth2Server.RefreshToken;
   }

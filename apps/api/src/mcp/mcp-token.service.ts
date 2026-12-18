@@ -1,15 +1,16 @@
 import { createHash, randomBytes } from "node:crypto";
 
-import { Inject, Injectable } from "@nestjs/common";
+import { ForbiddenException, Inject, Injectable, UnauthorizedException } from "@nestjs/common";
 import { and, eq, isNull } from "drizzle-orm";
 
 import { SessionService } from "src/auth/session/session.service";
 import { DatabasePg } from "src/common";
 import { isTenantAccessActive } from "src/common/utils/tenantAccess";
-import { REDIS_CLIENT, RedisClient, SessionRevocationService } from "src/redis";
+import { SessionRevocationService } from "src/redis";
 import { DB_ADMIN } from "src/storage/db/db.providers";
 import { credentials, tenants, users } from "src/storage/schema";
 
+import { McpOAuthRepository } from "./mcp-oauth.repository";
 import { McpResourceService } from "./mcp-resource.service";
 import { isMcpScopeSet } from "./mcp-tool-scope";
 
@@ -20,7 +21,7 @@ const TOKEN_TTL_SECONDS = 60 * 60;
 @Injectable()
 export class McpTokenService {
   constructor(
-    @Inject(REDIS_CLIENT) private readonly redis: RedisClient,
+    private readonly mcpOAuthRepository: McpOAuthRepository,
     @Inject(DB_ADMIN) private readonly dbAdmin: DatabasePg,
     private readonly resources: McpResourceService,
     private readonly sessionRevocationService: SessionRevocationService,
@@ -45,13 +46,17 @@ export class McpTokenService {
       expiresAt: Date.now() + TOKEN_TTL_SECONDS * 1000,
     };
 
-    await this.redis.set(this.key(token), JSON.stringify(storedGrant), { EX: TOKEN_TTL_SECONDS });
+    await this.mcpOAuthRepository.set(
+      this.key(token),
+      JSON.stringify(storedGrant),
+      TOKEN_TTL_SECONDS,
+    );
   }
 
   async resolve(token: string, expectedResource?: string): Promise<McpToolActor | null> {
     if (!token || token.length > 256) return null;
 
-    const serialized = await this.redis.get(this.key(token));
+    const serialized = await this.mcpOAuthRepository.get(this.key(token));
     if (!serialized) return null;
 
     let grant: McpAccessGrant;
@@ -81,21 +86,15 @@ export class McpTokenService {
     sessionVersion,
     mfaVerified,
   }: McpCredentialOwner): Promise<string | null> {
-    const isCurrentSession = await this.sessionRevocationService
-      .assertUserSessionVersion(userId, sessionVersion)
-      .then(
-        () => true,
-        () => false,
-      );
-    if (!isCurrentSession) return null;
-
-    const isMfaSatisfied = await this.sessionService
-      .assertMfaAssurance({ userId, tenantId, mfaVerified })
-      .then(
-        () => true,
-        () => false,
-      );
-    if (!isMfaSatisfied) return null;
+    try {
+      await this.sessionRevocationService.assertMcpSessionVersion(userId, sessionVersion);
+      await this.sessionService.assertMfaAssurance({ userId, tenantId, mfaVerified });
+    } catch (error) {
+      // A storage outage must not turn into invalid_grant and unlink the client.
+      if (error instanceof UnauthorizedException || error instanceof ForbiddenException)
+        return null;
+      throw error;
+    }
 
     const [identity] = await this.dbAdmin
       .select({
@@ -132,7 +131,7 @@ export class McpTokenService {
   }
 
   async revoke(token: string): Promise<void> {
-    await this.redis.del(this.key(token));
+    await this.mcpOAuthRepository.del(this.key(token));
   }
 
   private key(token: string): string {

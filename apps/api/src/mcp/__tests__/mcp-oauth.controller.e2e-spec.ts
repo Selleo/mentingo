@@ -9,12 +9,13 @@ import {
 import { eq } from "drizzle-orm";
 import request from "supertest";
 
-import { SessionRevocationService } from "src/redis";
+import { REDIS_CLIENT, type RedisClient, SessionRevocationService } from "src/redis";
 import { tenants } from "src/storage/schema";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
 import { createSettingsFactory } from "../../../test/factory/settings.factory";
 import { createUserFactory } from "../../../test/factory/user.factory";
+import { McpOAuthRepository } from "../mcp-oauth.repository";
 import { MCP_HELPDESK_TOOL_NAMES } from "../mcp-self-onboarding.constants";
 
 import type { INestApplication } from "@nestjs/common";
@@ -273,26 +274,82 @@ describe("MCP OAuth HTTP authorization (e2e)", () => {
     },
   );
 
-  it("voids the browser session and every issued MCP credential when sessions are revoked", async () => {
+  it("upgrades a Redis-only client and refresh token at the next rotation", async () => {
+    const auth = await authorizationCode();
+    const issued = await exchange(auth.code, auth.verifier).expect(200);
+    const redis = app.get<RedisClient>(REDIS_CLIENT);
+    const repository = app.get(McpOAuthRepository);
+    const clientKey = `mcp:oauth:client:${clientId}`;
+    const token = issued.body.refresh_token as string;
+    const refreshKey = `mcp:oauth:refresh:${createHash("sha256").update(token).digest("hex")}`;
+    const client = requireDefined(await repository.get(clientKey), "Missing client");
+    const grant = requireDefined(await repository.get(refreshKey), "Missing refresh grant");
+    await repository.del(clientKey);
+    await repository.del(refreshKey);
+    await redis.set(clientKey, client, { EX: 60 });
+    await redis.set(refreshKey, JSON.stringify({ ...JSON.parse(grant), refreshToken: token }), {
+      EX: 60,
+    });
+
+    const refresh = (refreshToken: string) =>
+      http("/api/oauth/token", "post")
+        .type("form")
+        .send({
+          grant_type: "refresh_token",
+          refresh_token: refreshToken,
+          client_id: clientId,
+          resource: `http://${host}/api/mcp`,
+        });
+    const rotated = await refresh(token).expect(200);
+    expect(await redis.get(refreshKey)).toBeNull();
+    await redis.del(clientKey);
+    await refresh(token).expect(400, { error: "invalid_grant" });
+    await refresh(rotated.body.refresh_token).expect(200);
+  });
+
+  it("survives Redis key loss and rotation but still honors session revocation", async () => {
     const auth = await authorizationCode();
     const issued = await exchange(auth.code, auth.verifier).expect(200);
     const pending = await consent();
-    await app.get(SessionRevocationService).revokeUserSessions(userId);
+    const redis = app.get<RedisClient>(REDIS_CLIENT);
+    const digest = (token: string) => createHash("sha256").update(token).digest("hex");
+    const dropKeys = async (access: string, refresh: string) => {
+      // Limit deletion to this fixture even when the test Redis is shared.
+      await redis.del([
+        `auth:session-version:${userId}`,
+        `mcp:oauth:client:${clientId}`,
+        `mcp:access:${digest(access)}`,
+        `mcp:oauth:refresh:${digest(refresh)}`,
+      ]);
+    };
+    const callMcp = (access: string) =>
+      http("/api/mcp", "post")
+        .set("Authorization", `Bearer ${access}`)
+        .set("Accept", "application/json, text/event-stream")
+        .send({ jsonrpc: "2.0", id: 1, method: "tools/list" });
+    const refresh = (token: string) =>
+      http("/api/oauth/token", "post")
+        .type("form")
+        .send({
+          grant_type: "refresh_token",
+          refresh_token: token,
+          client_id: clientId,
+          resource: `http://${host}/api/mcp`,
+        });
 
+    await dropKeys(issued.body.access_token, issued.body.refresh_token);
+    await callMcp(issued.body.access_token).expect(200);
+    const renewed = await refresh(issued.body.refresh_token).expect(200);
+    await refresh(issued.body.refresh_token).expect(400, { error: "invalid_grant" });
+    await dropKeys(renewed.body.access_token, renewed.body.refresh_token);
+    await callMcp(renewed.body.access_token).expect(200);
+    const sessions = app.get(SessionRevocationService);
+    await sessions.getOrCreateUserSessionVersion(userId);
+    await http(`/api/oauth/consent/${pending.nonce}`).set("Cookie", cookie).expect(200);
+    await sessions.revokeUserSessions(userId);
     await http(`/api/oauth/consent/${pending.nonce}`).set("Cookie", cookie).expect(401);
-    await http("/api/mcp", "post")
-      .set("Authorization", `Bearer ${issued.body.access_token}`)
-      .set("Accept", "application/json, text/event-stream")
-      .send({ jsonrpc: "2.0", id: 1, method: "tools/list" })
-      .expect(401);
-    await http("/api/oauth/token", "post")
-      .type("form")
-      .send({
-        grant_type: "refresh_token",
-        refresh_token: issued.body.refresh_token,
-        client_id: clientId,
-        resource: `http://${host}/api/mcp`,
-      })
-      .expect(400);
+    await dropKeys(renewed.body.access_token, renewed.body.refresh_token);
+    await callMcp(renewed.body.access_token).expect(401);
+    await refresh(renewed.body.refresh_token).expect(400, { error: "invalid_grant" });
   });
 });

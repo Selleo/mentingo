@@ -1,11 +1,15 @@
 import { Inject, Injectable, UnauthorizedException } from "@nestjs/common";
 import { AUTH_ERROR_KEYS } from "@repo/shared";
+import { eq } from "drizzle-orm";
 import { chunk } from "lodash";
 import { nanoid } from "nanoid";
 
 import { REFRESH_TOKEN_EXPIRATION_SECONDS } from "src/auth/consts";
+import { DatabasePg } from "src/common";
 import { REDIS_CLIENT } from "src/redis/redis.tokens";
 import { RedisClient } from "src/redis/redis.types";
+import { DB_ADMIN } from "src/storage/db/db.providers";
+import { userSessionVersions } from "src/storage/schema";
 
 import type {
   AccessTokenIdentity,
@@ -19,18 +23,53 @@ const ACCESS_VERSION_TTL_SECONDS = REFRESH_TOKEN_EXPIRATION_SECONDS;
 
 @Injectable()
 export class SessionRevocationService {
-  constructor(@Inject(REDIS_CLIENT) private readonly redisClient: RedisClient) {}
+  constructor(
+    @Inject(REDIS_CLIENT) private readonly redisClient: RedisClient,
+    @Inject(DB_ADMIN) private readonly dbAdmin: DatabasePg,
+  ) {}
+
+  private async durableVersion(userId: string) {
+    const [record] = await this.dbAdmin
+      .select({ version: userSessionVersions.version })
+      .from(userSessionVersions)
+      .where(eq(userSessionVersions.userId, userId));
+    return record?.version;
+  }
+
+  // Only an already verified Redis version can bootstrap a pre-migration account.
+  // Never recreate browser sessions or trust a version supplied by a bearer alone.
+  async assertMcpSessionVersion(userId: string, version?: string): Promise<void> {
+    if (!version) throw new UnauthorizedException(AUTH_ERROR_KEYS.SESSION_REVOKED);
+    let current = await this.durableVersion(userId);
+    if (!current) {
+      await this.assertUserSessionVersion(userId, version);
+      await this.dbAdmin
+        .insert(userSessionVersions)
+        .values({ userId, version })
+        .onConflictDoNothing();
+      current = await this.durableVersion(userId);
+    }
+    if (current !== version) throw new UnauthorizedException(AUTH_ERROR_KEYS.SESSION_REVOKED);
+  }
 
   async getOrCreateUserSessionVersion(userId: string): Promise<string> {
     const key = this.getUserVersionKey(userId);
-    await this.redisClient.set(key, nanoid(32), { NX: true });
+    const cached = await this.redisClient.get(key);
+    if (cached) return cached;
+    const durable = await this.durableVersion(userId);
+    await this.redisClient.set(key, durable ?? nanoid(32), { NX: true });
     const version = await this.redisClient.get(key);
     if (!version) throw new UnauthorizedException(AUTH_ERROR_KEYS.SESSION_REVOKED);
     return version;
   }
 
   async revokeUserSessions(userId: string): Promise<void> {
-    await this.redisClient.set(this.getUserVersionKey(userId), nanoid(32));
+    const version = nanoid(32);
+    await this.dbAdmin
+      .insert(userSessionVersions)
+      .values({ userId, version })
+      .onConflictDoUpdate({ target: userSessionVersions.userId, set: { version } });
+    await this.redisClient.set(this.getUserVersionKey(userId), version);
   }
 
   /**
