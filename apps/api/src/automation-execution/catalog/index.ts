@@ -15,6 +15,7 @@ import { liveTrainingEndedAutomation } from "./live-training-ended.automation";
 import { liveTrainingReminderAutomation } from "./live-training-reminder.automation";
 import { liveTrainingStartedAutomation } from "./live-training-started.automation";
 import { magicLinkAutomation } from "./magic-link.automation";
+import { newPublicCourseAutomation } from "./new-public-course.automation";
 import { passwordRecoveryAutomation } from "./password-recovery.automation";
 import { passwordReminderAutomation } from "./password-reminder.automation";
 import { quizAttemptGradedAutomation } from "./quiz-attempt-graded.automation";
@@ -60,4 +61,5 @@ export const BUILT_IN_AUTOMATIONS = [
   tenantUserCapacityAutomation,
   contentMarketplaceCourseUpdateAutomation,
   adminCourseDueDatesAtRiskAutomation,
+  newPublicCourseAutomation,
 ];

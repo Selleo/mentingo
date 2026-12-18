@@ -1,9 +1,10 @@
 import { Injectable } from "@nestjs/common";
-import { mapValues } from "lodash";
+import { chunk, mapValues } from "lodash";
 import { match, P } from "ts-pattern";
 
 import { isRecord } from "src/common/utils/object.utils";
 
+import { OUTBOX_INSERT_BATCH_SIZE } from "./outbox.constants";
 import { OutboxRepository } from "./outbox.repository";
 
 import type { OutboxPublication } from "./outbox.types";
@@ -19,6 +20,20 @@ export class OutboxPublisher {
    */
   async publish(event: object, transaction?: DatabasePg): Promise<void> {
     await this.outboxRepository.createPending(this.buildPublication(event), transaction);
+    await this.outboxRepository.notifyPending(transaction);
+  }
+
+  /** Like `publish`, for many events at once: stored in batched inserts, dispatchers woken once. */
+  async publishMany(events: object[], transaction?: DatabasePg): Promise<void> {
+    if (!events.length) return;
+
+    for (const eventBatch of chunk(events, OUTBOX_INSERT_BATCH_SIZE)) {
+      await this.outboxRepository.createPendingMany(
+        eventBatch.map((event) => this.buildPublication(event)),
+        transaction,
+      );
+    }
+
     await this.outboxRepository.notifyPending(transaction);
   }
 

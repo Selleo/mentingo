@@ -221,7 +221,9 @@
       "accessDenied": "Nie masz uprawnień do eksportu tej treści.",
       "liveTrainingIncomplete": "Szkolenie na żywo powiązane z tym kursem jest niekompletne i nie może zostać wyeksportowane.",
       "courseNotFound": "Nie znaleziono kursu do eksportu.",
-      "categoryNotFound": "Nie znaleziono kategorii kursu."
+      "categoryNotFound": "Nie znaleziono kategorii kursu.",
+      "assetTooLarge": "Pliki kursu są za duże, aby zmieściły się w pakiecie Mentingo.",
+      "archiveTooLarge": "Pakiet Mentingo jest za duży."
     },
     "progress": {
       "waiting": "Oczekiwanie na rozpoczęcie…",
@@ -8527,7 +8529,8 @@
       "tenantUserCapacity": "Alert o limicie użytkowników",
       "contentMarketplaceCourseUpdate": "Aktualizacja kursu z katalogu kursów",
       "courseDueDatesAtRisk": "Zagrożone terminy kursów",
-      "courseVersionSwitched": "Przeniesienie do nowej wersji kursu"
+      "courseVersionSwitched": "Przeniesienie do nowej wersji kursu",
+      "newPublicCourse": "Nowy publiczny kurs"
     },
     "canvas": {
       "emptyTitle": "Płótno automatyzacji jest puste",

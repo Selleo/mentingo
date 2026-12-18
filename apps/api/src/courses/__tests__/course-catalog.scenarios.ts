@@ -289,7 +289,5 @@ export const LISTED_COURSE_DETAILS = {
   chapterCount: 5,
   priceInCents: 2999,
   currency: "usd",
-  freePurchasedCount: 1,
-  paidPurchasedCount: 1,
-  expectedParticipantCount: 2,
+  enrolledLearnerCount: 2,
 };

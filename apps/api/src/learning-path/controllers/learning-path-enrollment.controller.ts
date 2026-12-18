@@ -32,14 +32,14 @@ import {
   type LearningPathMessageResponse,
   type LearningPathStudentIdsBody,
 } from "../learning-path.schema";
-import { LearningPathService } from "../services/learning-path.service";
+import { LearningPathEnrollmentService } from "../services/learning-path-enrollment.service";
 
 import type { EnrolledStudent } from "src/courses/schemas/enrolledStudent.schema";
 
 @Controller("learning-path")
 @UseGuards(LearningPathsEnabledGuard)
 export class LearningPathEnrollmentController {
-  constructor(private readonly learningPathService: LearningPathService) {}
+  constructor(private readonly learningPathEnrollmentService: LearningPathEnrollmentService) {}
 
   @Get(":learningPathId/enroll-users")
   @RequirePermission(PERMISSIONS.LEARNING_PATH_ENROLLMENT, PERMISSIONS.MANAGED_GROUP_RESULTS_READ)
@@ -63,7 +63,7 @@ export class LearningPathEnrollmentController {
     @Query("perPage") perPage: number,
     @CurrentUser() currentUser: CurrentUserType,
   ): Promise<PaginatedResponse<EnrolledStudent[]>> {
-    const enrolledStudents = await this.learningPathService.getStudentsWithEnrollmentDate(
+    const enrolledStudents = await this.learningPathEnrollmentService.getStudentsWithEnrollmentDate(
       learningPathId,
       { keyword, sort, groups, page, perPage },
       currentUser,
@@ -82,7 +82,10 @@ export class LearningPathEnrollmentController {
     @Param("learningPathId") learningPathId: UUIDType,
     @CurrentUser() currentUser: CurrentUserType,
   ): Promise<BaseResponse<LearningPathMessageResponse>> {
-    await this.learningPathService.enrollCurrentUserToLearningPath(learningPathId, currentUser);
+    await this.learningPathEnrollmentService.enrollCurrentUserToLearningPath(
+      learningPathId,
+      currentUser,
+    );
 
     return new BaseResponse({ message: LEARNING_PATH_SUCCESS_MESSAGES.USERS_ENROLLED });
   }
@@ -101,7 +104,11 @@ export class LearningPathEnrollmentController {
     @Body() body: LearningPathStudentIdsBody,
     @CurrentUser() currentUser: CurrentUserType,
   ): Promise<BaseResponse<LearningPathMessageResponse>> {
-    await this.learningPathService.enrollUsersToLearningPath(learningPathId, body, currentUser);
+    await this.learningPathEnrollmentService.enrollUsersToLearningPath(
+      learningPathId,
+      body,
+      currentUser,
+    );
 
     return new BaseResponse({ message: LEARNING_PATH_SUCCESS_MESSAGES.USERS_ENROLLED });
   }
@@ -120,7 +127,11 @@ export class LearningPathEnrollmentController {
     @Body() body: LearningPathStudentIdsBody,
     @CurrentUser() currentUser: CurrentUserType,
   ): Promise<BaseResponse<LearningPathMessageResponse>> {
-    await this.learningPathService.unenrollUsersFromLearningPath(learningPathId, body, currentUser);
+    await this.learningPathEnrollmentService.unenrollUsersFromLearningPath(
+      learningPathId,
+      body,
+      currentUser,
+    );
 
     return new BaseResponse({ message: LEARNING_PATH_SUCCESS_MESSAGES.USERS_UNENROLLED });
   }
@@ -139,7 +150,11 @@ export class LearningPathEnrollmentController {
     @Body() body: LearningPathGroupIdsBody,
     @CurrentUser() currentUser: CurrentUserType,
   ): Promise<BaseResponse<LearningPathMessageResponse>> {
-    await this.learningPathService.enrollGroupsToLearningPath(learningPathId, body, currentUser);
+    await this.learningPathEnrollmentService.enrollGroupsToLearningPath(
+      learningPathId,
+      body,
+      currentUser,
+    );
 
     return new BaseResponse({ message: LEARNING_PATH_SUCCESS_MESSAGES.GROUPS_ENROLLED });
   }
@@ -158,7 +173,7 @@ export class LearningPathEnrollmentController {
     @Body() body: LearningPathGroupIdsBody,
     @CurrentUser() currentUser: CurrentUserType,
   ): Promise<BaseResponse<LearningPathMessageResponse>> {
-    await this.learningPathService.unenrollGroupsFromLearningPath(
+    await this.learningPathEnrollmentService.unenrollGroupsFromLearningPath(
       learningPathId,
       body,
       currentUser,

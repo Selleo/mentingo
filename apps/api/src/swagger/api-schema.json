@@ -1990,6 +1990,27 @@
         "operationId": "StatisticsController_getDashboardDeadlineRisks",
         "parameters": [
           {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "perPage",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "integer"
+            }
+          },
+          {
             "name": "language",
             "required": false,
             "in": "query",
@@ -2042,27 +2063,6 @@
                   "type": "string"
                 }
               ]
-            }
-          },
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "default": 1,
-              "type": "integer"
-            }
-          },
-          {
-            "name": "perPage",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20,
-              "type": "integer"
             }
           }
         ],
@@ -2223,6 +2223,32 @@
             }
           },
           {
+            "name": "urgency",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "overdue",
+                  "type": "string"
+                },
+                {
+                  "const": "dueSoon",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
             "name": "sortBy",
             "required": false,
             "in": "query",
@@ -2262,32 +2288,6 @@
                   "type": "string"
                 }
               ]
-            }
-          },
-          {
-            "name": "urgency",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "anyOf": [
-                {
-                  "const": "overdue",
-                  "type": "string"
-                },
-                {
-                  "const": "dueSoon",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          {
-            "name": "search",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "maxLength": 200,
-              "type": "string"
             }
           },
           {
@@ -9519,6 +9519,31 @@
             }
           },
           {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "perPage",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "language",
             "required": false,
             "in": "query",
@@ -9554,31 +9579,6 @@
                   "type": "string"
                 }
               ]
-            }
-          },
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "perPage",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "number"
-            }
-          },
-          {
-            "name": "sort",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
             }
           }
         ],
@@ -12168,6 +12168,24 @@
         "operationId": "AnnouncementsController_getAllAnnouncements",
         "parameters": [
           {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "perPage",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
             "name": "language",
             "required": false,
             "in": "query",
@@ -12240,24 +12258,6 @@
                   "type": "string"
                 }
               ]
-            }
-          },
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "perPage",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "type": "number"
             }
           }
         ],
@@ -12353,6 +12353,24 @@
             }
           },
           {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "perPage",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
             "name": "language",
             "required": false,
             "in": "query",
@@ -12387,24 +12405,6 @@
                   "type": "string"
                 }
               ]
-            }
-          },
-          {
-            "name": "page",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "perPage",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "minimum": 1,
-              "type": "number"
             }
           }
         ],
@@ -14262,6 +14262,10 @@
                 {
                   "const": "content_marketplace_course_update",
                   "type": "string"
+                },
+                {
+                  "const": "new_public_course",
+                  "type": "string"
                 }
               ]
             }
@@ -14436,6 +14440,10 @@
                 },
                 {
                   "const": "content_marketplace_course_update",
+                  "type": "string"
+                },
+                {
+                  "const": "new_public_course",
                   "type": "string"
                 }
               ]
@@ -15400,6 +15408,10 @@
                 },
                 {
                   "const": "content_marketplace_course_update",
+                  "type": "string"
+                },
+                {
+                  "const": "new_public_course",
                   "type": "string"
                 }
               ]
@@ -26533,87 +26545,6 @@
             }
           },
           {
-            "name": "resourceType",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "anyOf": [
-                {
-                  "const": "user",
-                  "type": "string"
-                },
-                {
-                  "const": "course",
-                  "type": "string"
-                },
-                {
-                  "const": "chapter",
-                  "type": "string"
-                },
-                {
-                  "const": "lesson",
-                  "type": "string"
-                },
-                {
-                  "const": "announcement",
-                  "type": "string"
-                },
-                {
-                  "const": "group",
-                  "type": "string"
-                },
-                {
-                  "const": "settings",
-                  "type": "string"
-                },
-                {
-                  "const": "integration",
-                  "type": "string"
-                },
-                {
-                  "const": "category",
-                  "type": "string"
-                },
-                {
-                  "const": "qa",
-                  "type": "string"
-                },
-                {
-                  "const": "news",
-                  "type": "string"
-                },
-                {
-                  "const": "article",
-                  "type": "string"
-                },
-                {
-                  "const": "articleSection",
-                  "type": "string"
-                },
-                {
-                  "const": "live_training",
-                  "type": "string"
-                },
-                {
-                  "const": "learning_path",
-                  "type": "string"
-                },
-                {
-                  "const": "scorm",
-                  "type": "string"
-                },
-                {
-                  "const": "email_template",
-                  "type": "string"
-                },
-                {
-                  "const": "automation",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          {
             "name": "from",
             "required": false,
             "in": "query",
@@ -26997,6 +26928,87 @@
                       }
                     ]
                   }
+                }
+              ]
+            }
+          },
+          {
+            "name": "resourceType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "user",
+                  "type": "string"
+                },
+                {
+                  "const": "course",
+                  "type": "string"
+                },
+                {
+                  "const": "chapter",
+                  "type": "string"
+                },
+                {
+                  "const": "lesson",
+                  "type": "string"
+                },
+                {
+                  "const": "announcement",
+                  "type": "string"
+                },
+                {
+                  "const": "group",
+                  "type": "string"
+                },
+                {
+                  "const": "settings",
+                  "type": "string"
+                },
+                {
+                  "const": "integration",
+                  "type": "string"
+                },
+                {
+                  "const": "category",
+                  "type": "string"
+                },
+                {
+                  "const": "qa",
+                  "type": "string"
+                },
+                {
+                  "const": "news",
+                  "type": "string"
+                },
+                {
+                  "const": "article",
+                  "type": "string"
+                },
+                {
+                  "const": "articleSection",
+                  "type": "string"
+                },
+                {
+                  "const": "live_training",
+                  "type": "string"
+                },
+                {
+                  "const": "learning_path",
+                  "type": "string"
+                },
+                {
+                  "const": "scorm",
+                  "type": "string"
+                },
+                {
+                  "const": "email_template",
+                  "type": "string"
+                },
+                {
+                  "const": "automation",
+                  "type": "string"
                 }
               ]
             }
@@ -47144,7 +47156,7 @@
         "properties": {
           "sizeBytes": {
             "minimum": 1,
-            "maximum": 838860800,
+            "maximum": 5368709120,
             "type": "integer"
           }
         },
@@ -80497,6 +80509,10 @@
                     {
                       "const": "content_marketplace_course_update",
                       "type": "string"
+                    },
+                    {
+                      "const": "new_public_course",
+                      "type": "string"
                     }
                   ]
                 },
@@ -84895,6 +84911,10 @@
                       {
                         "const": "content_marketplace_course_update",
                         "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
+                        "type": "string"
                       }
                     ]
                   },
@@ -85053,6 +85073,10 @@
                       },
                       {
                         "const": "content_marketplace_course_update",
+                        "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
                         "type": "string"
                       }
                     ]
@@ -89268,6 +89292,10 @@
                         {
                           "const": "content_marketplace_course_update",
                           "type": "string"
+                        },
+                        {
+                          "const": "new_public_course",
+                          "type": "string"
                         }
                       ]
                     },
@@ -89426,6 +89454,10 @@
                         },
                         {
                           "const": "content_marketplace_course_update",
+                          "type": "string"
+                        },
+                        {
+                          "const": "new_public_course",
                           "type": "string"
                         }
                       ]
@@ -93666,6 +93698,10 @@
                       {
                         "const": "content_marketplace_course_update",
                         "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
+                        "type": "string"
                       }
                     ]
                   },
@@ -93824,6 +93860,10 @@
                       },
                       {
                         "const": "content_marketplace_course_update",
+                        "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
                         "type": "string"
                       }
                     ]
@@ -98037,6 +98077,10 @@
                       {
                         "const": "content_marketplace_course_update",
                         "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
+                        "type": "string"
                       }
                     ]
                   },
@@ -98195,6 +98239,10 @@
                       },
                       {
                         "const": "content_marketplace_course_update",
+                        "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
                         "type": "string"
                       }
                     ]
@@ -102408,6 +102456,10 @@
                       {
                         "const": "content_marketplace_course_update",
                         "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
+                        "type": "string"
                       }
                     ]
                   },
@@ -102566,6 +102618,10 @@
                       },
                       {
                         "const": "content_marketplace_course_update",
+                        "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
                         "type": "string"
                       }
                     ]
@@ -106670,6 +106726,10 @@
               {
                 "const": "content_marketplace_course_update",
                 "type": "string"
+              },
+              {
+                "const": "new_public_course",
+                "type": "string"
               }
             ]
           },
@@ -110726,6 +110786,10 @@
                       {
                         "const": "content_marketplace_course_update",
                         "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
+                        "type": "string"
                       }
                     ]
                   },
@@ -110884,6 +110948,10 @@
                       },
                       {
                         "const": "content_marketplace_course_update",
+                        "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
                         "type": "string"
                       }
                     ]
@@ -114990,6 +115058,10 @@
                   {
                     "const": "content_marketplace_course_update",
                     "type": "string"
+                  },
+                  {
+                    "const": "new_public_course",
+                    "type": "string"
                   }
                 ]
               },
@@ -119011,6 +119083,10 @@
                       {
                         "const": "content_marketplace_course_update",
                         "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
+                        "type": "string"
                       }
                     ]
                   },
@@ -119169,6 +119245,10 @@
                       },
                       {
                         "const": "content_marketplace_course_update",
+                        "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
                         "type": "string"
                       }
                     ]
@@ -123424,6 +123504,10 @@
                       {
                         "const": "content_marketplace_course_update",
                         "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
+                        "type": "string"
                       }
                     ]
                   },
@@ -123582,6 +123666,10 @@
                       },
                       {
                         "const": "content_marketplace_course_update",
+                        "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
                         "type": "string"
                       }
                     ]
@@ -127841,6 +127929,10 @@
                       {
                         "const": "content_marketplace_course_update",
                         "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
+                        "type": "string"
                       }
                     ]
                   },
@@ -127999,6 +128091,10 @@
                       },
                       {
                         "const": "content_marketplace_course_update",
+                        "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
                         "type": "string"
                       }
                     ]
@@ -132212,6 +132308,10 @@
                       {
                         "const": "content_marketplace_course_update",
                         "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
+                        "type": "string"
                       }
                     ]
                   },
@@ -132370,6 +132470,10 @@
                       },
                       {
                         "const": "content_marketplace_course_update",
+                        "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
                         "type": "string"
                       }
                     ]
@@ -136594,6 +136698,10 @@
                       {
                         "const": "content_marketplace_course_update",
                         "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
+                        "type": "string"
                       }
                     ]
                   },
@@ -136752,6 +136860,10 @@
                       },
                       {
                         "const": "content_marketplace_course_update",
+                        "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
                         "type": "string"
                       }
                     ]
@@ -140965,6 +141077,10 @@
                       {
                         "const": "content_marketplace_course_update",
                         "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
+                        "type": "string"
                       }
                     ]
                   },
@@ -141123,6 +141239,10 @@
                       },
                       {
                         "const": "content_marketplace_course_update",
+                        "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
                         "type": "string"
                       }
                     ]
@@ -149051,6 +149171,10 @@
                       {
                         "const": "content_marketplace_course_update",
                         "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
+                        "type": "string"
                       }
                     ]
                   },
@@ -149377,6 +149501,10 @@
                                           {
                                             "const": "content_marketplace_course_update",
                                             "type": "string"
+                                          },
+                                          {
+                                            "const": "new_public_course",
+                                            "type": "string"
                                           }
                                         ]
                                       },
@@ -149591,6 +149719,10 @@
                                                   },
                                                   {
                                                     "const": "content_marketplace_course_update",
+                                                    "type": "string"
+                                                  },
+                                                  {
+                                                    "const": "new_public_course",
                                                     "type": "string"
                                                   }
                                                 ]
@@ -150092,6 +150224,10 @@
                                                   {
                                                     "const": "content_marketplace_course_update",
                                                     "type": "string"
+                                                  },
+                                                  {
+                                                    "const": "new_public_course",
+                                                    "type": "string"
                                                   }
                                                 ]
                                               },
@@ -150306,6 +150442,10 @@
                                                           },
                                                           {
                                                             "const": "content_marketplace_course_update",
+                                                            "type": "string"
+                                                          },
+                                                          {
+                                                            "const": "new_public_course",
                                                             "type": "string"
                                                           }
                                                         ]
@@ -150779,6 +150919,10 @@
                     {
                       "const": "content_marketplace_course_update",
                       "type": "string"
+                    },
+                    {
+                      "const": "new_public_course",
+                      "type": "string"
                     }
                   ]
                 },
@@ -151206,6 +151350,10 @@
                             {
                               "const": "content_marketplace_course_update",
                               "type": "string"
+                            },
+                            {
+                              "const": "new_public_course",
+                              "type": "string"
                             }
                           ]
                         }
@@ -151525,6 +151673,10 @@
                     {
                       "const": "content_marketplace_course_update",
                       "type": "string"
+                    },
+                    {
+                      "const": "new_public_course",
+                      "type": "string"
                     }
                   ]
                 },
@@ -151779,6 +151931,10 @@
                                               {
                                                 "const": "content_marketplace_course_update",
                                                 "type": "string"
+                                              },
+                                              {
+                                                "const": "new_public_course",
+                                                "type": "string"
                                               }
                                             ]
                                           },
@@ -151993,6 +152149,10 @@
                                                       },
                                                       {
                                                         "const": "content_marketplace_course_update",
+                                                        "type": "string"
+                                                      },
+                                                      {
+                                                        "const": "new_public_course",
                                                         "type": "string"
                                                       }
                                                     ]
@@ -152476,6 +152636,10 @@
                                     {
                                       "const": "content_marketplace_course_update",
                                       "type": "string"
+                                    },
+                                    {
+                                      "const": "new_public_course",
+                                      "type": "string"
                                     }
                                   ]
                                 },
@@ -152690,6 +152854,10 @@
                                             },
                                             {
                                               "const": "content_marketplace_course_update",
+                                              "type": "string"
+                                            },
+                                            {
+                                              "const": "new_public_course",
                                               "type": "string"
                                             }
                                           ]
@@ -153434,6 +153602,10 @@
                                 {
                                   "const": "content_marketplace_course_update",
                                   "type": "string"
+                                },
+                                {
+                                  "const": "new_public_course",
+                                  "type": "string"
                                 }
                               ]
                             }
@@ -153777,6 +153949,10 @@
                                     {
                                       "const": "content_marketplace_course_update",
                                       "type": "string"
+                                    },
+                                    {
+                                      "const": "new_public_course",
+                                      "type": "string"
                                     }
                                   ]
                                 },
@@ -153991,6 +154167,10 @@
                                             },
                                             {
                                               "const": "content_marketplace_course_update",
+                                              "type": "string"
+                                            },
+                                            {
+                                              "const": "new_public_course",
                                               "type": "string"
                                             }
                                           ]
@@ -154470,6 +154650,10 @@
                                         {
                                           "const": "content_marketplace_course_update",
                                           "type": "string"
+                                        },
+                                        {
+                                          "const": "new_public_course",
+                                          "type": "string"
                                         }
                                       ]
                                     },
@@ -154684,6 +154868,10 @@
                                                 },
                                                 {
                                                   "const": "content_marketplace_course_update",
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "const": "new_public_course",
                                                   "type": "string"
                                                 }
                                               ]
@@ -155185,6 +155373,10 @@
                                                 {
                                                   "const": "content_marketplace_course_update",
                                                   "type": "string"
+                                                },
+                                                {
+                                                  "const": "new_public_course",
+                                                  "type": "string"
                                                 }
                                               ]
                                             },
@@ -155399,6 +155591,10 @@
                                                         },
                                                         {
                                                           "const": "content_marketplace_course_update",
+                                                          "type": "string"
+                                                        },
+                                                        {
+                                                          "const": "new_public_course",
                                                           "type": "string"
                                                         }
                                                       ]
@@ -155908,6 +156104,10 @@
                                         {
                                           "const": "content_marketplace_course_update",
                                           "type": "string"
+                                        },
+                                        {
+                                          "const": "new_public_course",
+                                          "type": "string"
                                         }
                                       ]
                                     },
@@ -156122,6 +156322,10 @@
                                                 },
                                                 {
                                                   "const": "content_marketplace_course_update",
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "const": "new_public_course",
                                                   "type": "string"
                                                 }
                                               ]
@@ -156623,6 +156827,10 @@
                                                 {
                                                   "const": "content_marketplace_course_update",
                                                   "type": "string"
+                                                },
+                                                {
+                                                  "const": "new_public_course",
+                                                  "type": "string"
                                                 }
                                               ]
                                             },
@@ -156837,6 +157045,10 @@
                                                         },
                                                         {
                                                           "const": "content_marketplace_course_update",
+                                                          "type": "string"
+                                                        },
+                                                        {
+                                                          "const": "new_public_course",
                                                           "type": "string"
                                                         }
                                                       ]
@@ -157346,6 +157558,10 @@
                                         {
                                           "const": "content_marketplace_course_update",
                                           "type": "string"
+                                        },
+                                        {
+                                          "const": "new_public_course",
+                                          "type": "string"
                                         }
                                       ]
                                     },
@@ -157560,6 +157776,10 @@
                                                 },
                                                 {
                                                   "const": "content_marketplace_course_update",
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "const": "new_public_course",
                                                   "type": "string"
                                                 }
                                               ]
@@ -158061,6 +158281,10 @@
                                                 {
                                                   "const": "content_marketplace_course_update",
                                                   "type": "string"
+                                                },
+                                                {
+                                                  "const": "new_public_course",
+                                                  "type": "string"
                                                 }
                                               ]
                                             },
@@ -158275,6 +158499,10 @@
                                                         },
                                                         {
                                                           "const": "content_marketplace_course_update",
+                                                          "type": "string"
+                                                        },
+                                                        {
+                                                          "const": "new_public_course",
                                                           "type": "string"
                                                         }
                                                       ]
@@ -158781,6 +159009,10 @@
                                     {
                                       "const": "content_marketplace_course_update",
                                       "type": "string"
+                                    },
+                                    {
+                                      "const": "new_public_course",
+                                      "type": "string"
                                     }
                                   ]
                                 },
@@ -158995,6 +159227,10 @@
                                             },
                                             {
                                               "const": "content_marketplace_course_update",
+                                              "type": "string"
+                                            },
+                                            {
+                                              "const": "new_public_course",
                                               "type": "string"
                                             }
                                           ]
@@ -159470,6 +159706,10 @@
                                         {
                                           "const": "content_marketplace_course_update",
                                           "type": "string"
+                                        },
+                                        {
+                                          "const": "new_public_course",
+                                          "type": "string"
                                         }
                                       ]
                                     },
@@ -159684,6 +159924,10 @@
                                                 },
                                                 {
                                                   "const": "content_marketplace_course_update",
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "const": "new_public_course",
                                                   "type": "string"
                                                 }
                                               ]
@@ -160185,6 +160429,10 @@
                                                 {
                                                   "const": "content_marketplace_course_update",
                                                   "type": "string"
+                                                },
+                                                {
+                                                  "const": "new_public_course",
+                                                  "type": "string"
                                                 }
                                               ]
                                             },
@@ -160399,6 +160647,10 @@
                                                         },
                                                         {
                                                           "const": "content_marketplace_course_update",
+                                                          "type": "string"
+                                                        },
+                                                        {
+                                                          "const": "new_public_course",
                                                           "type": "string"
                                                         }
                                                       ]
@@ -160929,6 +161181,10 @@
                                         {
                                           "const": "content_marketplace_course_update",
                                           "type": "string"
+                                        },
+                                        {
+                                          "const": "new_public_course",
+                                          "type": "string"
                                         }
                                       ]
                                     },
@@ -161143,6 +161399,10 @@
                                                 },
                                                 {
                                                   "const": "content_marketplace_course_update",
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "const": "new_public_course",
                                                   "type": "string"
                                                 }
                                               ]
@@ -161644,6 +161904,10 @@
                                                 {
                                                   "const": "content_marketplace_course_update",
                                                   "type": "string"
+                                                },
+                                                {
+                                                  "const": "new_public_course",
+                                                  "type": "string"
                                                 }
                                               ]
                                             },
@@ -161858,6 +162122,10 @@
                                                         },
                                                         {
                                                           "const": "content_marketplace_course_update",
+                                                          "type": "string"
+                                                        },
+                                                        {
+                                                          "const": "new_public_course",
                                                           "type": "string"
                                                         }
                                                       ]
@@ -162368,6 +162636,10 @@
                                         {
                                           "const": "content_marketplace_course_update",
                                           "type": "string"
+                                        },
+                                        {
+                                          "const": "new_public_course",
+                                          "type": "string"
                                         }
                                       ]
                                     },
@@ -162582,6 +162854,10 @@
                                                 },
                                                 {
                                                   "const": "content_marketplace_course_update",
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "const": "new_public_course",
                                                   "type": "string"
                                                 }
                                               ]
@@ -163063,6 +163339,10 @@
                                         {
                                           "const": "content_marketplace_course_update",
                                           "type": "string"
+                                        },
+                                        {
+                                          "const": "new_public_course",
+                                          "type": "string"
                                         }
                                       ]
                                     },
@@ -163277,6 +163557,10 @@
                                                 },
                                                 {
                                                   "const": "content_marketplace_course_update",
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "const": "new_public_course",
                                                   "type": "string"
                                                 }
                                               ]
@@ -163778,6 +164062,10 @@
                                                 {
                                                   "const": "content_marketplace_course_update",
                                                   "type": "string"
+                                                },
+                                                {
+                                                  "const": "new_public_course",
+                                                  "type": "string"
                                                 }
                                               ]
                                             },
@@ -163992,6 +164280,10 @@
                                                         },
                                                         {
                                                           "const": "content_marketplace_course_update",
+                                                          "type": "string"
+                                                        },
+                                                        {
+                                                          "const": "new_public_course",
                                                           "type": "string"
                                                         }
                                                       ]
@@ -164501,6 +164793,10 @@
                                         {
                                           "const": "content_marketplace_course_update",
                                           "type": "string"
+                                        },
+                                        {
+                                          "const": "new_public_course",
+                                          "type": "string"
                                         }
                                       ]
                                     },
@@ -164715,6 +165011,10 @@
                                                 },
                                                 {
                                                   "const": "content_marketplace_course_update",
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "const": "new_public_course",
                                                   "type": "string"
                                                 }
                                               ]
@@ -165216,6 +165516,10 @@
                                                 {
                                                   "const": "content_marketplace_course_update",
                                                   "type": "string"
+                                                },
+                                                {
+                                                  "const": "new_public_course",
+                                                  "type": "string"
                                                 }
                                               ]
                                             },
@@ -165430,6 +165734,10 @@
                                                         },
                                                         {
                                                           "const": "content_marketplace_course_update",
+                                                          "type": "string"
+                                                        },
+                                                        {
+                                                          "const": "new_public_course",
                                                           "type": "string"
                                                         }
                                                       ]
@@ -165939,6 +166247,10 @@
                                         {
                                           "const": "content_marketplace_course_update",
                                           "type": "string"
+                                        },
+                                        {
+                                          "const": "new_public_course",
+                                          "type": "string"
                                         }
                                       ]
                                     },
@@ -166153,6 +166465,10 @@
                                                 },
                                                 {
                                                   "const": "content_marketplace_course_update",
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "const": "new_public_course",
                                                   "type": "string"
                                                 }
                                               ]
@@ -166654,6 +166970,10 @@
                                                 {
                                                   "const": "content_marketplace_course_update",
                                                   "type": "string"
+                                                },
+                                                {
+                                                  "const": "new_public_course",
+                                                  "type": "string"
                                                 }
                                               ]
                                             },
@@ -166868,6 +167188,10 @@
                                                         },
                                                         {
                                                           "const": "content_marketplace_course_update",
+                                                          "type": "string"
+                                                        },
+                                                        {
+                                                          "const": "new_public_course",
                                                           "type": "string"
                                                         }
                                                       ]
@@ -167377,6 +167701,10 @@
                                         {
                                           "const": "content_marketplace_course_update",
                                           "type": "string"
+                                        },
+                                        {
+                                          "const": "new_public_course",
+                                          "type": "string"
                                         }
                                       ]
                                     },
@@ -167591,6 +167919,10 @@
                                                 },
                                                 {
                                                   "const": "content_marketplace_course_update",
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "const": "new_public_course",
                                                   "type": "string"
                                                 }
                                               ]
@@ -168092,6 +168424,10 @@
                                                 {
                                                   "const": "content_marketplace_course_update",
                                                   "type": "string"
+                                                },
+                                                {
+                                                  "const": "new_public_course",
+                                                  "type": "string"
                                                 }
                                               ]
                                             },
@@ -168306,6 +168642,10 @@
                                                         },
                                                         {
                                                           "const": "content_marketplace_course_update",
+                                                          "type": "string"
+                                                        },
+                                                        {
+                                                          "const": "new_public_course",
                                                           "type": "string"
                                                         }
                                                       ]
@@ -168785,6 +169125,10 @@
                     {
                       "const": "content_marketplace_course_update",
                       "type": "string"
+                    },
+                    {
+                      "const": "new_public_course",
+                      "type": "string"
                     }
                   ]
                 },
@@ -169114,6 +169458,10 @@
                       {
                         "const": "content_marketplace_course_update",
                         "type": "string"
+                      },
+                      {
+                        "const": "new_public_course",
+                        "type": "string"
                       }
                     ]
                   },
@@ -169370,6 +169718,10 @@
                                 },
                                 {
                                   "const": "content_marketplace_course_update",
+                                  "type": "string"
+                                },
+                                {
+                                  "const": "new_public_course",
                                   "type": "string"
                                 }
                               ]

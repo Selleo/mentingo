@@ -109,7 +109,7 @@ export type LessonActivityLogSnapshot = {
 
 export type CourseActivityLogSnapshot = {
   id: UUIDType;
-  archived?: boolean;
+  isArchived?: boolean;
   title?: string | null;
   description?: string | null;
   status?: string | null;

@@ -24,6 +24,7 @@ import {
   MessagesSquare,
   PackageCheck,
   RefreshCw,
+  Sparkles,
   UserCheck,
   UserPlus,
   UsersRound,
@@ -67,6 +68,7 @@ const TRIGGER_ICONS: Record<AutomationEventKind, LucideIcon> = {
   [AUTOMATION_EVENT_KINDS.DISCUSSION_REPLY]: MessagesSquare,
   [AUTOMATION_EVENT_KINDS.TENANT_USER_CAPACITY]: UsersRound,
   [AUTOMATION_EVENT_KINDS.CONTENT_MARKETPLACE_COURSE_UPDATE]: PackageCheck,
+  [AUTOMATION_EVENT_KINDS.NEW_PUBLIC_COURSE]: Sparkles,
 };
 
 export function AutomationNodeIcon({ eventKind }: { eventKind?: AutomationEventKind | null }) {

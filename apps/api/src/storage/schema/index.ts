@@ -2193,13 +2193,18 @@ export const documents = pgTable(
     fileName: text("file_name").notNull(),
     contentType: text("content_type").notNull(),
     byteSize: bigint("byte_size", { mode: "number" }).notNull(),
-    checksum: text("check_sum").notNull().unique(),
+    checksum: text("check_sum").notNull(),
     status: text("status").notNull().default("processing"), // 'processing' | 'ready' | 'failed'
     errorMessage: text("error_message"),
     metadata: jsonb("metadata"),
     tenantId,
   },
-  withTenantIdIndex("documents"),
+  withTenantIdIndex("documents", (table) => ({
+    tenantChecksumUniqueIdx: uniqueIndex("documents_tenant_id_check_sum_unique_idx").on(
+      table.tenantId,
+      table.checksum,
+    ),
+  })),
 );
 
 export const docChunks = pgTable(
@@ -3885,3 +3890,23 @@ export * from "./gamification.schema";
 export * from "./directory-sync.schema";
 export * from "./calendar-subscription.schema";
 export * from "./course-translation-run.schema";
+
+// Cross-tenant authentication records resolved before a tenant session exists.
+export const mcpGrantVersions = pgTable("mcp_grant_versions", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  version: text("version").notNull(),
+});
+
+export const mcpOAuthRecords = pgTable(
+  "mcp_oauth_records",
+  {
+    key: text("key").primaryKey(),
+    payload: jsonb("payload").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (table) => ({
+    expiryIndex: index("mcp_oauth_records_expiry_idx").on(table.expiresAt),
+  }),
+);

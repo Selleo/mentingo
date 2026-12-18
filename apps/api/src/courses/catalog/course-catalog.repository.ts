@@ -38,14 +38,7 @@ import {
 } from "src/course-versions/course-version.sql";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB } from "src/storage/db/db.providers";
-import {
-  categories,
-  courses,
-  coursesSummaryStats,
-  groupCourses,
-  studentCourses,
-  users,
-} from "src/storage/schema";
+import { categories, courses, groupCourses, studentCourses, users } from "src/storage/schema";
 
 import { COURSE_ENROLLMENT_SCOPES, CourseSortFields } from "../schemas/courseQuery";
 import { courseAuthorAvatarReferenceSql, courseAuthorNameSql } from "../utils/course-author-sql";
@@ -123,7 +116,6 @@ export class CourseCatalogRepository {
       .from(courses)
       .leftJoin(categories, eq(courses.categoryId, categories.id))
       .leftJoin(users, eq(courses.authorId, users.id))
-      .leftJoin(coursesSummaryStats, eq(courses.id, coursesSummaryStats.courseId))
       .where(and(...this.buildManagedCoursesConditions(managedCoursesFilters)))
       .groupBy(
         courses.id,
@@ -140,8 +132,6 @@ export class CourseCatalogRepository {
         courses.currency,
         courses.status,
         courses.originType,
-        coursesSummaryStats.freePurchasedCount,
-        coursesSummaryStats.paidPurchasedCount,
         courses.createdAt,
         courses.availableLocales,
         courses.baseLanguage,
@@ -157,7 +147,6 @@ export class CourseCatalogRepository {
       .from(courses)
       .leftJoin(categories, eq(courses.categoryId, categories.id))
       .leftJoin(users, eq(courses.authorId, users.id))
-      .leftJoin(coursesSummaryStats, eq(courses.id, coursesSummaryStats.courseId))
       .where(and(...this.buildManagedCoursesConditions(managedCoursesFilters)));
 
     return totalItems;
@@ -177,7 +166,6 @@ export class CourseCatalogRepository {
       .innerJoin(courses, eq(studentCourses.courseId, courses.id))
       .innerJoin(categories, eq(courses.categoryId, categories.id))
       .leftJoin(users, eq(courses.authorId, users.id))
-      .leftJoin(coursesSummaryStats, eq(courses.id, coursesSummaryStats.courseId))
       .leftJoin(
         groupCourses,
         and(
@@ -200,8 +188,6 @@ export class CourseCatalogRepository {
         categories.title,
         categories.availableLocales,
         categories.baseLanguage,
-        coursesSummaryStats.freePurchasedCount,
-        coursesSummaryStats.paidPurchasedCount,
         studentCourses.finishedChapterCount,
         studentCourses.completedAt,
         studentCourses.status,
@@ -300,7 +286,6 @@ export class CourseCatalogRepository {
       .from(courses)
       .leftJoin(categories, eq(courses.categoryId, categories.id))
       .leftJoin(users, eq(courses.authorId, users.id))
-      .leftJoin(coursesSummaryStats, eq(courses.id, coursesSummaryStats.courseId))
       .leftJoin(
         studentCourses,
         and(
@@ -329,8 +314,6 @@ export class CourseCatalogRepository {
         categories.title,
         categories.availableLocales,
         categories.baseLanguage,
-        coursesSummaryStats.freePurchasedCount,
-        coursesSummaryStats.paidPurchasedCount,
         courses.availableLocales,
         courses.baseLanguage,
         courses.originType,
@@ -425,7 +408,6 @@ export class CourseCatalogRepository {
       .from(courses)
       .leftJoin(categories, eq(courses.categoryId, categories.id))
       .leftJoin(users, eq(courses.authorId, users.id))
-      .leftJoin(coursesSummaryStats, eq(courses.id, coursesSummaryStats.courseId))
       .leftJoin(
         studentCourses,
         and(
@@ -461,8 +443,6 @@ export class CourseCatalogRepository {
         categories.title,
         categories.availableLocales,
         categories.baseLanguage,
-        coursesSummaryStats.freePurchasedCount,
-        coursesSummaryStats.paidPurchasedCount,
         courses.availableLocales,
         courses.baseLanguage,
       )

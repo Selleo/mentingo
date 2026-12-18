@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { and, asc, desc, eq, gt, lt } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, lt } from "drizzle-orm";
 
 import { DatabasePg, type UUIDType } from "src/common";
 import { DB } from "src/storage/db/db.providers";
@@ -11,7 +11,7 @@ import type {
   AutomationEmailDeliveryDirection,
   UpdateAutomationEmailDelivery,
 } from "../automation-execution.types";
-import type { AutomationRunStatus } from "@repo/shared";
+import type { AutomationEmailDeliveryStatus, AutomationRunStatus } from "@repo/shared";
 
 @Injectable()
 export class AutomationEmailDeliveryRepository {
@@ -57,6 +57,27 @@ export class AutomationEmailDeliveryRepository {
     const [delivery] = await (lock ? query.for("update") : query);
 
     return delivery;
+  }
+
+  async findAutomationEmailDeliveryIdsWithStatuses(
+    emailDeliveryIds: UUIDType[],
+    statuses: AutomationEmailDeliveryStatus[],
+  ): Promise<UUIDType[]> {
+    if (!emailDeliveryIds.length) {
+      return [];
+    }
+
+    const deliveries = await this.database
+      .select({ id: automationEmailDeliveries.id })
+      .from(automationEmailDeliveries)
+      .where(
+        and(
+          inArray(automationEmailDeliveries.id, emailDeliveryIds),
+          inArray(automationEmailDeliveries.status, statuses),
+        ),
+      );
+
+    return deliveries.map(({ id }) => id);
   }
 
   async findAutomationRunById(runId: UUIDType, transaction: DatabasePg) {

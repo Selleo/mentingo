@@ -16,11 +16,20 @@ import { LearningPathController } from "./controllers/learning-path.controller";
 import { LearningPathsEnabledGuard } from "./guards/learning-paths-enabled.guard";
 import { LearningPathCourseSyncHandler } from "./handlers/learning-path-course-sync.handler";
 import { LearningPathQueueService } from "./learning-path.queue.service";
-import { LearningPathRepository } from "./learning-path.repository";
 import { LearningPathWorker } from "./learning-path.worker";
+import { LearningPathCertificateRepository } from "./repositories/learning-path-certificate.repository";
+import { LearningPathCourseRepository } from "./repositories/learning-path-course.repository";
+import { LearningPathEnrollmentRepository } from "./repositories/learning-path-enrollment.repository";
+import { LearningPathExportRepository } from "./repositories/learning-path-export.repository";
+import { LearningPathProgressRepository } from "./repositories/learning-path-progress.repository";
+import { LearningPathRepository } from "./repositories/learning-path.repository";
+import { LearningPathAccessService } from "./services/learning-path-access.service";
 import { LearningPathCertificateService } from "./services/learning-path-certificate.service";
 import { LearningPathCourseSyncService } from "./services/learning-path-course-sync.service";
+import { LearningPathCourseService } from "./services/learning-path-course.service";
+import { LearningPathEnrollmentService } from "./services/learning-path-enrollment.service";
 import { LearningPathExportService } from "./services/learning-path-export.service";
+import { LearningPathProgressService } from "./services/learning-path-progress.service";
 import { LearningPathService } from "./services/learning-path.service";
 
 @Module({
@@ -42,7 +51,16 @@ import { LearningPathService } from "./services/learning-path.service";
   ],
   providers: [
     LearningPathService,
+    LearningPathAccessService,
+    LearningPathCourseService,
+    LearningPathEnrollmentService,
+    LearningPathProgressService,
     LearningPathRepository,
+    LearningPathCourseRepository,
+    LearningPathEnrollmentRepository,
+    LearningPathProgressRepository,
+    LearningPathCertificateRepository,
+    LearningPathExportRepository,
     LearningPathCourseSyncService,
     LearningPathCourseSyncHandler,
     LearningPathExportService,
@@ -51,6 +69,6 @@ import { LearningPathService } from "./services/learning-path.service";
     LearningPathWorker,
     LearningPathsEnabledGuard,
   ],
-  exports: [LearningPathService, LearningPathRepository],
+  exports: [LearningPathService, LearningPathCourseService],
 })
 export class LearningPathModule {}

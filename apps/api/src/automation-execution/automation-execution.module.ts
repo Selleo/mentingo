@@ -13,6 +13,7 @@ import { EmailTemplateRenderingModule } from "src/email-templates/email-template
 import { EMAIL_TEMPLATE_DEPENDENCIES } from "src/email-templates/email-template.types";
 
 import { AutomationRecoveryAndCleanupCron } from "./automation-recovery-and-cleanup.cron";
+import { AutomationEmailDeliveriesRequestedHandler } from "./handlers/automation-email-deliveries-requested.handler";
 import { AutomationEmailDeliveryRequestedHandler } from "./handlers/automation-email-delivery-requested.handler";
 import { NotificationEventHandler } from "./handlers/notification-event.handler";
 import { AutomationEmailDeliveryRepository } from "./repositories/automation-email-delivery.repository";
@@ -55,6 +56,7 @@ import { AutomationEmailWorker } from "./workers/automation-email.worker";
     AutomationRunCreationService,
     NotificationEventHandler,
     AutomationEmailDeliveryRequestedHandler,
+    AutomationEmailDeliveriesRequestedHandler,
     AutomationRecoveryAndCleanupService,
     AutomationRecoveryAndCleanupCron,
     DefaultAutomationSetupService,

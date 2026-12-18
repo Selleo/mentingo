@@ -842,7 +842,7 @@ describe("Course repetition (e2e)", () => {
       "utf8",
     );
     const courseVersionBackfill = await readFile(
-      resolve(__dirname, "../../storage/migrations/0281_course_versions_rls_and_backfill.sql"),
+      resolve(__dirname, "../../storage/migrations/0284_course_versions_rls_and_backfill.sql"),
       "utf8",
     );
     await inTenant(async () => {

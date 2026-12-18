@@ -35,12 +35,6 @@ const live = process.env.RUN_LIVE_COURSE_TRANSLATION === "1";
 const scale = process.env.LIVE_COURSE_TRANSLATION_FIXTURE === "scale";
 const fixture = scale ? courseTranslationScaleV1 : longCourseTranslationV1;
 
-function wrappedError(error: object): unknown {
-  if ("lastError" in error) return error.lastError;
-  if ("cause" in error) return error.cause;
-  return undefined;
-}
-
 function providerStatus(error: unknown): number | undefined {
   const inspected = new Set<object>();
   let current = error;
@@ -49,8 +43,14 @@ function providerStatus(error: unknown): number | undefined {
     if ("statusCode" in current && typeof current.statusCode === "number")
       return current.statusCode;
     if ("status" in current && typeof current.status === "number") return current.status;
-    current = wrappedError(current);
+    current = nextWrappedError(current);
   }
+}
+
+function nextWrappedError(error: object): unknown {
+  if ("lastError" in error) return error.lastError;
+  if ("cause" in error) return error.cause;
+  return undefined;
 }
 
 function assertDisposableDatabase() {

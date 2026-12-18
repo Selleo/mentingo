@@ -4,35 +4,35 @@ Use this guide to find which product behaviors the Core repository checks. The [
 
 ## How to read the evidence
 
-| Check | What it establishes |
-| --- | --- |
-| Live product run | A configured provider and the feature ran through the endpoint, socket, delivery or storage boundary stated in the run report. |
-| Controlled product test | Application code handles a repeatable response, injected failure or controlled transport. Tests can verify authorization, recovery and persistence. |
-| Prompt or model experiment | A model's response is assessed against the case's expected behavior. |
-| Fixture | The case defines expected behavior and is available for execution. |
+| Check                      | What it establishes                                                                                                                                 |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Live product run           | A configured provider and the feature ran through the endpoint, socket, delivery or storage boundary stated in the run report.                      |
+| Controlled product test    | Application code handles a repeatable response, injected failure or controlled transport. Tests can verify authorization, recovery and persistence. |
+| Prompt or model experiment | A model's response is assessed against the case's expected behavior.                                                                                |
+| Fixture                    | The case defines expected behavior and is available for execution.                                                                                  |
 
 The registry inventories the 115 Core feature cases in the [versioned manifest](../../apps/api/test/evaluations/feature-catalogue.v1.json). Some cases share identical inputs. Use representative inputs and report the run boundary when comparing coverage.
 
 ## Learning and assessment
 
-| Feature | Repository coverage |
-| --- | --- |
-| Text AI Mentor | Welcome, teaching, roleplay, learner identity, grounding and summaries. The native chat driver checks replies in an owned learner thread. [Mentor chat](core-test-case-matrix.md#mentor-native-chat) |
-| Voice Mentor and dictation | Socket tests cover transcription, cancellation, ordering, reconnect and persisted turns with controlled dependencies. A provider and playback run is needed to measure perceived latency and audio quality. [Core socket tests](core-test-case-matrix.md#core-product-and-review-scenarios) |
-| Mentor assessment | Native assessment cases cover decisions and stored results. Prompt cases distinguish direct learner statements from quotation and hypotheticals. [Assessment](core-test-case-matrix.md#mentor-verified-judge) |
-| Mentor and assessment configuration | Create, improve, repair and validate both configurations. [Mentor configuration](core-test-case-matrix.md#mentor-config-create) · [Assessment configuration](core-test-case-matrix.md#judge-config-create) |
-| Daily Practice | Prompt scenarios exercise activity generation with learner context. [Daily Practice](core-test-case-matrix.md#daily-practice) |
+| Feature                             | Repository coverage                                                                                                                                                                                                                                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Text AI Mentor                      | Welcome, teaching, roleplay, learner identity, grounding and summaries. The native chat driver checks replies in an owned learner thread. [Mentor chat](core-test-case-matrix.md#mentor-native-chat)                                                                                        |
+| Voice Mentor and dictation          | Socket tests cover transcription, cancellation, ordering, reconnect and persisted turns with controlled dependencies. A provider and playback run is needed to measure perceived latency and audio quality. [Core socket tests](core-test-case-matrix.md#core-product-and-review-scenarios) |
+| Mentor assessment                   | Native assessment cases cover decisions and stored results. Prompt cases distinguish direct learner statements from quotation and hypotheticals. [Assessment](core-test-case-matrix.md#mentor-verified-judge)                                                                               |
+| Mentor and assessment configuration | Create, improve, repair and validate both configurations. [Mentor configuration](core-test-case-matrix.md#mentor-config-create) · [Assessment configuration](core-test-case-matrix.md#judge-config-create)                                                                                  |
+| Daily Practice                      | Prompt scenarios exercise activity generation with learner context. [Daily Practice](core-test-case-matrix.md#daily-practice)                                                                                                                                                               |
 
 ## Authoring, translation and assistants
 
-| Feature | Repository coverage |
-| --- | --- |
-| Course Creator | Core integration scenarios cover scoped proposals, stale baseline rejection, idempotent application and saved changes. [Authoring apply](core-test-case-matrix.md#core-luma-authoring-apply) · [Product tests](core-test-case-matrix.md#core-product-and-review-scenarios) |
-| Sources and media | Core tests cover source ingestion and preparation, and the media review fixture checks targeted retry for a failed podcast. [Product tests](core-test-case-matrix.md#core-product-and-review-scenarios) · [Media fixture](core-test-case-matrix.md#course-generator-and-mentor-conduct) |
-| Course translation | Prompt cases cover rich text and placeholders. Controlled application tests cover invalid batches, job restart, rate limiting and preserving author edits. [Translation](core-test-case-matrix.md#course-translation) [Whole-course provider experiment](core-evaluation-runbook.md#evaluate-whole-course-translation) |
-| Search and retrieval | Embedding scenarios assess relevance. The native search driver checks authenticated multilingual results. [Native search](core-test-case-matrix.md#global-search-native) |
-| Core Assistant | Native scenarios exercise conversation context, authorized reads, tool failures and handoffs. [Assistant scenarios](core-test-case-matrix.md#assistant-conversation) |
-| Automation and Competencies Creators | Core product tests exercise automation delivery and scoped competency draft application. [Product tests](core-test-case-matrix.md#core-product-and-review-scenarios) |
+| Feature                              | Repository coverage                                                                                                                                                                                                                                                                                                    |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Course Creator                       | Core integration scenarios cover scoped proposals, stale baseline rejection, idempotent application and saved changes. [Authoring apply](core-test-case-matrix.md#core-luma-authoring-apply) · [Product tests](core-test-case-matrix.md#core-product-and-review-scenarios)                                             |
+| Sources and media                    | Core tests cover source ingestion and preparation, and the media review fixture checks targeted retry for a failed podcast. [Product tests](core-test-case-matrix.md#core-product-and-review-scenarios) · [Media fixture](core-test-case-matrix.md#course-generator-and-mentor-conduct)                                |
+| Course translation                   | Prompt cases cover rich text and placeholders. Controlled application tests cover invalid batches, job restart, rate limiting and preserving author edits. [Translation](core-test-case-matrix.md#course-translation) [Whole-course provider experiment](core-evaluation-runbook.md#evaluate-whole-course-translation) |
+| Search and retrieval                 | Embedding scenarios assess relevance. The native search driver checks authenticated multilingual results. [Native search](core-test-case-matrix.md#global-search-native)                                                                                                                                               |
+| Core Assistant                       | Native scenarios exercise conversation context, authorized reads, tool failures and handoffs. [Assistant scenarios](core-test-case-matrix.md#assistant-conversation)                                                                                                                                                   |
+| Automation and Competencies Creators | Core product tests exercise automation delivery and scoped competency draft application. [Product tests](core-test-case-matrix.md#core-product-and-review-scenarios)                                                                                                                                                   |
 
 ## Course Creator reliability review
 
