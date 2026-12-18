@@ -159,9 +159,24 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
         .join(",")
     : "";
   const figures = "figures" in lookup ? lookup.figures : [];
-  const gallery =
+  const suppliedGallery =
     "query" in lookup && context?.web && lookup.literalQuery ? lookup.gallery : undefined;
-  const pageIds = gallery
+  const secondSubject =
+    "query" in lookup && lookup.literalQuery && lookup.fallbackCommons && !suppliedGallery?.length
+      ? lookup.secondSubject
+      : undefined;
+  const gallery = secondSubject
+    ? allResults.map<PublicImage>((image) => ({
+        assetId: "commons-" + image.pageid,
+        pageId: image.pageid,
+        title: image.title,
+        landing: image.source,
+        provider: "Commons",
+        digest: image.sha1,
+        recommended: false,
+      }))
+    : suppliedGallery;
+  const pageIds = suppliedGallery
     ?.flatMap((image) => (image.provider === "Commons" && image.pageId ? [image.pageId] : []))
     .join("|");
   const useFallback = "query" in lookup && lookup.fallbackCommons;
@@ -194,7 +209,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
     );
   const rankedIds = "query" in lookup ? (lookup.rankedIds ?? []) : [];
   const bestId = rankedIds.find((id) => allResults.some((image) => image.pageid === id));
-  const results = gallery && !useFallback ? [] : allResults.slice(0, 6);
+  const results = gallery && (!useFallback || secondSubject) ? [] : allResults.slice(0, 6);
   const best = allResults.find((image) => image.pageid === bestId);
   if (!gallery && best && !results.includes(best)) results.splice(5, 1, best);
   let recommended = -1;
@@ -226,6 +241,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
   const chosen = selectedImages(numbers);
   const canAttach = (selection: typeof chosen) =>
     selection.length > 0 &&
+    (!secondSubject || selection.length <= 2) &&
     selection.every((image) =>
       image.provider === "Commons"
         ? allResults.some((file) => file.pageid === image.pageId)
@@ -254,6 +270,20 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
       try {
         if (allowedSearch) {
           if (pageIds === "" && !useFallback) return;
+          if (secondSubject) {
+            const searches = await Promise.allSettled(
+              [query, secondSubject].map((term) => searchCommons(term, abort.signal)),
+            );
+            if (abort.signal.aborted) return;
+            const combined = new Map<number, CommonsImage>();
+            for (const search of searches) {
+              if (search.status === "rejected") continue;
+              for (const file of search.value.slice(0, 3)) combined.set(file.pageid, file);
+            }
+            setResults([...combined.values()]);
+            setError(searches.every((search) => search.status === "rejected"));
+            return;
+          }
           const found = pageIds
             ? await verifyCommonsPages(pageIds, abort.signal)
             : await searchCommons(query, abort.signal);
@@ -287,6 +317,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
     query,
     scopedIds,
     pageIds,
+    secondSubject,
     useFallback,
   ]);
 
@@ -604,7 +635,10 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
                     image.recommended
                   }
                   previewOnly={Boolean(canAttachPublic) && !commons && !importable && !manual}
-                  disabled={locked}
+                  disabled={
+                    locked ||
+                    Boolean(secondSubject && numbers.length >= 2 && !numbers.includes(index + 1))
+                  }
                   onSelect={() => {
                     if (multiple && (commons || importable || manual)) {
                       const number = index + 1;

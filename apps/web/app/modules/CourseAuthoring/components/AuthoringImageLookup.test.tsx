@@ -452,3 +452,58 @@ it("keeps closed search results readable without renewing preview or import acce
   expect(screen.getByRole("link", { name: /Other/ }).getAttribute("href")).toBe(image.landing);
   expect(screen.queryByRole("button")).toBeNull();
 });
+
+it("keeps both authorized Commons subjects selectable when no gallery was returned", async () => {
+  const user = userEvent.setup();
+  const search = vi.spyOn(commons, "searchCommons").mockImplementation(async (term) => {
+    const pageid = term === "horizontal" ? 11 : 12;
+    return [
+      {
+        pageid,
+        requiresAttribution: false,
+        title: "Construction " + pageid,
+        artist: "Author",
+        license: "CC0",
+        link: "",
+        source: "https://commons.wikimedia.org/",
+        url: "https://upload.wikimedia.org/image.png",
+        preview: "https://upload.wikimedia.org/thumb.png",
+        sha1: "a".repeat(40),
+        size: 1220,
+        mime: "image/png" as const,
+      },
+    ];
+  });
+  renderWith({ withQuery: true }).render(
+    <ImageLookupContext.Provider
+      value={{
+        course: { courseId: "course", language: "en", chapters: [] },
+        requests: [],
+        web: true,
+        sources: [],
+        upload: vi.fn(),
+      }}
+    >
+      <AuthoringImageLookup
+        lookup={{
+          query: "horizontal",
+          literalQuery: true,
+          fallbackCommons: true,
+          secondSubject: "vertical",
+          gallery: [],
+        }}
+        requestId="req"
+        disabled={false}
+        submit={vi.fn()}
+        prompt="Choose an image."
+      />
+    </ImageLookupContext.Provider>,
+  );
+  const first = await screen.findByRole("button", { name: /Construction 11/ });
+  const second = screen.getByRole("button", { name: /Construction 12/ });
+  expect(search).toHaveBeenCalledWith("horizontal", expect.anything());
+  expect(search).toHaveBeenCalledWith("vertical", expect.anything());
+  await user.click(first);
+  await user.click(second);
+  expect(screen.getByRole("button", { name: /\(2\)/ })).toBeEnabled();
+});

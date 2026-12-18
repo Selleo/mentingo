@@ -513,6 +513,7 @@ export type ImageLookup =
       gallery?: PublicImage[];
       confirmSearch?: boolean;
       fallbackCommons?: boolean;
+      secondSubject?: string;
     }
   | { scope: "cover" }
   | { lessonId: string; inspectPreviewPartId?: string }
