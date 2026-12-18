@@ -4854,6 +4854,7 @@
       "title": "AI mentor practice",
       "description": "Learn to use ai mentor practice.",
       "specPaths": [
+        "docs/specs/organization-settings-business-spec.md",
         "docs/specs/ai-mentor-lessons-business-spec.md"
       ],
       "watchPaths": [
@@ -4968,6 +4969,7 @@
             "ai-mentor"
           ],
           "specPaths": [
+            "docs/specs/organization-settings-business-spec.md",
             "docs/specs/ai-mentor-lessons-business-spec.md",
             "docs/specs/personal-dashboard-business-spec.md"
           ],
@@ -4984,10 +4986,10 @@
           "actions": [
             "Select the voice action on the dashboard’s prepared practice card and open the same attempt in full-screen voice mode.",
             "Grant only the test browser's microphone fixture and speak the staged response.",
-            "Inspect the transcript and mentor reply, then return to text mode."
+            "Inspect the transcript and mentor reply. With a simulated voice limit, show the warning and continue by text in the same attempt."
           ],
           "outcomes": [
-            "Voice exchange and transcript are visible without losing the practice."
+            "Voice exchange and transcript remain available when voice access ends. The learner sees no usage figures."
           ]
         },
         {
@@ -5806,6 +5808,37 @@
           ]
         },
         {
+          "id": "request-voice-time",
+          "title": "Request more Voice Mentor time",
+          "description": "Request extra hours for the shared pool.",
+          "audiences": [
+            "administrator"
+          ],
+          "featureRequirements": [],
+          "pageKeys": [
+            "settings"
+          ],
+          "specPaths": [
+            "docs/specs/organization-settings-business-spec.md"
+          ],
+          "watchPaths": [
+            "apps/web/app/modules/Dashboard/Settings/**",
+            "apps/api/src/settings/**"
+          ],
+          "goal": "Ask for more voice time and verify the pending request.",
+          "preconditions": [
+            "Use an isolated organization with Voice Mentor enforcement enabled, settings access, no pending request and all email captured locally."
+          ],
+          "actions": [
+            "Open Organization settings and review Voice Mentor usage.",
+            "Request five shared hours and add an optional note.",
+            "Submit the request and verify the current allowance."
+          ],
+          "outcomes": [
+            "The pending request shows five hours and the allowance stays unchanged until approval."
+          ]
+        },
+        {
           "id": "organization-learning-settings",
           "title": "Configure organization learning preferences",
           "description": "Configure organization learning preferences in Mentingo.",
@@ -5838,6 +5871,7 @@
           ],
           "actions": [
             "Open Organization settings.",
+            "When enabled, review Voice Mentor usage, remaining time and the renewal date.",
             "Adjust a supported age limit, default currency or parallel live-training limit.",
             "Save and reopen the settings."
           ],
@@ -6056,6 +6090,14 @@
             "change-account-password",
             "configure-login-policy",
             "configure-mfa-policy"
+          ]
+        },
+        {
+          "key": "personal-settings.voice-time",
+          "title": "Request Voice Mentor time",
+          "description": "Review usage and request more time.",
+          "flowIds": [
+            "request-voice-time"
           ]
         },
         {

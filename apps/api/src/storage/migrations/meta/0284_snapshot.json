@@ -1,6 +1,6 @@
 {
-  "id": "bbff0d39-9641-4695-ba65-3c3dfb36be7a",
-  "prevId": "1ddc7669-068b-4ca5-9d23-c19f66174c91",
+  "id": "47af6da0-a92d-40c7-9d20-7dc85aeea044",
+  "prevId": "52c56582-3d9b-41fe-abbd-42b097d4fbe8",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1434,24 +1434,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": 0
-        },
-        "course_version_id": {
-          "name": "course_version_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "closed_at": {
-          "name": "closed_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "close_reason": {
-          "name": "close_reason",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -1469,55 +1451,6 @@
           "with": {},
           "method": "btree",
           "concurrently": false
-        },
-        "course_learning_states_tenant_id_course_version_id_idx": {
-          "name": "course_learning_states_tenant_id_course_version_id_idx",
-          "columns": [
-            {
-              "expression": "tenant_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "course_version_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "course_learning_states_learner_course_open_kind_idx": {
-          "name": "course_learning_states_learner_course_open_kind_idx",
-          "columns": [
-            {
-              "expression": "student_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "course_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "kind",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"course_learning_states\".\"kind\" <> 'closed'",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -1559,23 +1492,20 @@
           ],
           "onUpdate": "no action",
           "onDelete": "cascade"
-        },
-        "course_learning_states_course_version_id_course_versions_id_fk": {
-          "name": "course_learning_states_course_version_id_course_versions_id_fk",
-          "tableFrom": "course_learning_states",
-          "tableTo": "course_versions",
-          "columnsFrom": [
-            "course_version_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
+      "uniqueConstraints": {
+        "course_learning_states_learner_course_kind": {
+          "name": "course_learning_states_learner_course_kind",
+          "columns": [
+            "student_id",
+            "course_id",
+            "kind"
+          ],
+          "nullsNotDistinct": false
+        }
+      }
     },
     "public.course_translation_runs": {
       "name": "course_translation_runs",
@@ -8385,12 +8315,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "current_setting('app.tenant_id', true)::uuid"
-        },
-        "course_version_number": {
-          "name": "course_version_number",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -8581,19 +8505,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "current_setting('app.tenant_id', true)::uuid"
-        },
-        "course_version_id": {
-          "name": "course_version_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "lineage_id": {
-          "name": "lineage_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "gen_random_uuid()"
         }
       },
       "indexes": {
@@ -8632,48 +8543,6 @@
           "with": {},
           "method": "btree",
           "concurrently": false
-        },
-        "chapters_tenant_id_course_version_id_idx": {
-          "name": "chapters_tenant_id_course_version_id_idx",
-          "columns": [
-            {
-              "expression": "tenant_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "course_version_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "chapters_tenant_id_lineage_id_idx": {
-          "name": "chapters_tenant_id_lineage_id_idx",
-          "columns": [
-            {
-              "expression": "tenant_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "lineage_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -8715,19 +8584,6 @@
           ],
           "onUpdate": "no action",
           "onDelete": "cascade"
-        },
-        "chapters_course_version_id_course_versions_id_fk": {
-          "name": "chapters_course_version_id_course_versions_id_fk",
-          "tableFrom": "chapters",
-          "tableTo": "course_versions",
-          "columnsFrom": [
-            "course_version_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -14116,6 +13972,35 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {}
     },
+    "public.installation_settings": {
+      "name": "installation_settings",
+      "schema": "",
+      "columns": {
+        "singleton": {
+          "name": "singleton",
+          "type": "boolean",
+          "primaryKey": true,
+          "notNull": true,
+          "default": true
+        },
+        "mission_control_origin": {
+          "name": "mission_control_origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "encrypted_voice_signing_key": {
+          "name": "encrypted_voice_signing_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
     "public.integration_api_keys": {
       "name": "integration_api_keys",
       "schema": "",
@@ -15830,13 +15715,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "current_setting('app.tenant_id', true)::uuid"
-        },
-        "lineage_id": {
-          "name": "lineage_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "gen_random_uuid()"
         }
       },
       "indexes": {
@@ -15881,27 +15759,6 @@
           "with": {},
           "method": "btree",
           "concurrently": false
-        },
-        "lessons_tenant_id_lineage_id_idx": {
-          "name": "lessons_tenant_id_lineage_id_idx",
-          "columns": [
-            {
-              "expression": "tenant_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "lineage_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -18350,6 +18207,86 @@
           "onDelete": "cascade"
         }
       },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.mcp_grant_versions": {
+      "name": "mcp_grant_versions",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "mcp_grant_versions_user_id_users_id_fk": {
+          "name": "mcp_grant_versions_user_id_users_id_fk",
+          "tableFrom": "mcp_grant_versions",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "tableTo": "users",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.mcp_oauth_records": {
+      "name": "mcp_oauth_records",
+      "schema": "",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "mcp_oauth_records_expiry_idx": {
+          "name": "mcp_oauth_records_expiry_idx",
+          "columns": [
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {}
     },
@@ -27554,420 +27491,6 @@
           "onDelete": "cascade"
         }
       },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
-    },
-    "public.course_version_revisions": {
-      "name": "course_version_revisions",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "CURRENT_TIMESTAMP"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "CURRENT_TIMESTAMP"
-        },
-        "tenant_id": {
-          "name": "tenant_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "current_setting('app.tenant_id', true)::uuid"
-        },
-        "course_version_id": {
-          "name": "course_version_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "minor": {
-          "name": "minor",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "published_by_id": {
-          "name": "published_by_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "published_at": {
-          "name": "published_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "changes": {
-          "name": "changes",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "course_version_revisions_tenant_id_idx": {
-          "name": "course_version_revisions_tenant_id_idx",
-          "columns": [
-            {
-              "expression": "tenant_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "course_version_revisions_tenant_id_tenants_id_fk": {
-          "name": "course_version_revisions_tenant_id_tenants_id_fk",
-          "tableFrom": "course_version_revisions",
-          "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "course_version_revisions_course_version_id_course_versions_id_fk": {
-          "name": "course_version_revisions_course_version_id_course_versions_id_fk",
-          "tableFrom": "course_version_revisions",
-          "tableTo": "course_versions",
-          "columnsFrom": [
-            "course_version_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "course_version_revisions_published_by_id_users_id_fk": {
-          "name": "course_version_revisions_published_by_id_users_id_fk",
-          "tableFrom": "course_version_revisions",
-          "tableTo": "users",
-          "columnsFrom": [
-            "published_by_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "course_version_revisions_version_minor_unique": {
-          "name": "course_version_revisions_version_minor_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "course_version_id",
-            "minor"
-          ]
-        }
-      }
-    },
-    "public.course_versions": {
-      "name": "course_versions",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "CURRENT_TIMESTAMP"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "CURRENT_TIMESTAMP"
-        },
-        "tenant_id": {
-          "name": "tenant_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "current_setting('app.tenant_id', true)::uuid"
-        },
-        "course_id": {
-          "name": "course_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "major": {
-          "name": "major",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "minor": {
-          "name": "minor",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "published_by_id": {
-          "name": "published_by_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "published_at": {
-          "name": "published_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "source_course_version_id": {
-          "name": "source_course_version_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "pending_available_locales": {
-          "name": "pending_available_locales",
-          "type": "text[]",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "course_versions_tenant_id_idx": {
-          "name": "course_versions_tenant_id_idx",
-          "columns": [
-            {
-              "expression": "tenant_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "course_versions_tenant_id_course_id_idx": {
-          "name": "course_versions_tenant_id_course_id_idx",
-          "columns": [
-            {
-              "expression": "tenant_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "course_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "course_versions_single_draft_per_course_idx": {
-          "name": "course_versions_single_draft_per_course_idx",
-          "columns": [
-            {
-              "expression": "course_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"course_versions\".\"status\" = 'draft'",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "course_versions_published_major_per_course_idx": {
-          "name": "course_versions_published_major_per_course_idx",
-          "columns": [
-            {
-              "expression": "course_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "major",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"course_versions\".\"status\" = 'published'",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "course_versions_tenant_id_tenants_id_fk": {
-          "name": "course_versions_tenant_id_tenants_id_fk",
-          "tableFrom": "course_versions",
-          "tableTo": "tenants",
-          "columnsFrom": [
-            "tenant_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "course_versions_course_id_courses_id_fk": {
-          "name": "course_versions_course_id_courses_id_fk",
-          "tableFrom": "course_versions",
-          "tableTo": "courses",
-          "columnsFrom": [
-            "course_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "course_versions_published_by_id_users_id_fk": {
-          "name": "course_versions_published_by_id_users_id_fk",
-          "tableFrom": "course_versions",
-          "tableTo": "users",
-          "columnsFrom": [
-            "published_by_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
-    },
-    "public.mcp_grant_versions": {
-      "name": "mcp_grant_versions",
-      "schema": "",
-      "columns": {
-        "user_id": {
-          "name": "user_id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "version": {
-          "name": "version",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "mcp_grant_versions_user_id_users_id_fk": {
-          "name": "mcp_grant_versions_user_id_users_id_fk",
-          "tableFrom": "mcp_grant_versions",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "tableTo": "users",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
-    },
-    "public.mcp_oauth_records": {
-      "name": "mcp_oauth_records",
-      "schema": "",
-      "columns": {
-        "key": {
-          "name": "key",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "payload": {
-          "name": "payload",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "expires_at": {
-          "name": "expires_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "mcp_oauth_records_expiry_idx": {
-          "name": "mcp_oauth_records_expiry_idx",
-          "columns": [
-            {
-              "expression": "expires_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "with": {},
-          "method": "btree",
-          "concurrently": false
-        }
-      },
-      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {}
     }

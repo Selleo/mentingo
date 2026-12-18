@@ -472,6 +472,50 @@ export interface HandleMagicLinkResponse {
   };
 }
 
+export interface GetVoiceUsageResponse {
+  data: {
+    period: string;
+    baseMinutes: number;
+    adjustment: number;
+    total: number;
+    used: number;
+    remaining: number;
+    individualMinutes: number;
+    percent: number;
+    pendingRequest?: {
+      /** @pattern ^(trial|[0-9]{4}-(0[1-9]|1[0-2]))$ */
+      period: string;
+      /**
+       * @min 0
+       * @max 10000
+       */
+      poolHours: number;
+      /**
+       * @min 0
+       * @max 600000
+       */
+      personMinutes: number;
+    };
+    asOf: number;
+  } | null;
+}
+
+export interface RequestVoiceTimeBody {
+  /** @pattern ^(trial|[0-9]{4}-(0[1-9]|1[0-2]))$ */
+  period: string;
+  /**
+   * @min 1
+   * @max 10000
+   */
+  poolHours: number;
+  /** @maxLength 500 */
+  customerNote?: string;
+}
+
+export interface RequestVoiceTimeResponse {
+  data: boolean;
+}
+
 export interface GetPublicGlobalSettingsResponse {
   data: {
     unregisteredUserCoursesAccessibility: boolean;
@@ -36670,6 +36714,47 @@ export interface UpdateTenantResponse {
   };
 }
 
+export interface RegisterVoiceInstallationBody {
+  /**
+   * @minLength 1
+   * @maxLength 2048
+   */
+  origin: string;
+}
+
+export interface RegisterVoiceInstallationResponse {
+  data: {
+    version: number;
+    algorithm: string;
+    keyId: string;
+    publicKey: string;
+  };
+}
+
+export interface ReceiveEntitlementBody {
+  /** @format uuid */
+  eventId: string;
+  type: "entitlement.threshold_reached";
+  feature: "voice_mentor";
+  threshold: 80 | 100;
+  /** @min 0 */
+  usedSeconds: number;
+  /** @min 0 */
+  totalSeconds: number;
+  trial?: boolean;
+  /** @format date-time */
+  occurredAt: string;
+}
+
+export interface ReceiveEntitlementResponse {
+  data: {
+    recipients: {
+      email: string;
+      language: string;
+    }[];
+  };
+}
+
 export interface GetTenantUsageSummaryResponse {
   data: {
     /** @min 0 */
@@ -42316,6 +42401,36 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
+     * @name SettingsControllerGetVoiceUsage
+     * @request GET:/api/settings/voice-usage
+     */
+    settingsControllerGetVoiceUsage: (params: RequestParams = {}) =>
+      this.request<GetVoiceUsageResponse, any>({
+        path: `/api/settings/voice-usage`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name SettingsControllerRequestVoiceTime
+     * @request POST:/api/settings/voice-usage/requests
+     */
+    settingsControllerRequestVoiceTime: (data: RequestVoiceTimeBody, params: RequestParams = {}) =>
+      this.request<RequestVoiceTimeResponse, any>({
+        path: `/api/settings/voice-usage/requests`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @name SettingsControllerGetPublicGlobalSettings
      * @request GET:/api/settings/global
      */
@@ -43249,6 +43364,9 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
      */
     statisticsControllerGetDashboardDeadlineRisks: (
       query?: {
+        /** @default "en" */
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+        type?: "overdue" | "dueSoon";
         /**
          * @min 1
          * @default 1
@@ -43260,9 +43378,6 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
          * @default 20
          */
         perPage?: number;
-        /** @default "en" */
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-        type?: "overdue" | "dueSoon";
       },
       params: RequestParams = {},
     ) =>
@@ -43314,11 +43429,11 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       query?: {
         /** @default "en" */
         language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+        sortBy?: "name" | "dueDate" | "urgency" | "studentCount";
+        sortDirection?: "asc" | "desc";
         urgency?: "overdue" | "dueSoon";
         /** @maxLength 200 */
         search?: string;
-        sortBy?: "name" | "dueDate" | "urgency" | "studentCount";
-        sortDirection?: "asc" | "desc";
         /** @min 1 */
         page?: number;
         /**
@@ -46457,12 +46572,12 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       query?: {
         /** @format uuid */
         userId?: string;
+        /** @default "en" */
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
         /** @min 1 */
         page?: number;
         perPage?: number;
         sort?: string;
-        /** @default "en" */
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
       },
       params: RequestParams = {},
     ) =>
@@ -47526,13 +47641,13 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
      */
     announcementsControllerGetAllAnnouncements: (
       query?: {
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+        feed?: "all" | "admin_announcements" | "system";
+        status?: "scheduled" | "published";
         /** @min 1 */
         page?: number;
         /** @min 1 */
         perPage?: number;
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-        feed?: "all" | "admin_announcements" | "system";
-        status?: "scheduled" | "published";
       },
       params: RequestParams = {},
     ) =>
@@ -47589,11 +47704,11 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         content?: string;
         search?: string;
         isRead?: string;
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
         /** @min 1 */
         page?: number;
         /** @min 1 */
         perPage?: number;
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
       },
       params: RequestParams = {},
     ) =>
@@ -52700,6 +52815,47 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
+     * No description
+     *
+     * @tags Integration
+     * @name IntegrationControllerRegisterVoiceInstallation
+     * @request PUT:/api/integration/entitlements/installation
+     */
+    integrationControllerRegisterVoiceInstallation: (
+      data: RegisterVoiceInstallationBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<RegisterVoiceInstallationResponse, void>({
+        path: `/api/integration/entitlements/installation`,
+        method: "PUT",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Integration
+     * @name IntegrationControllerReceiveEntitlement
+     * @request POST:/api/integration/tenants/{tenantId}/entitlements/events
+     */
+    integrationControllerReceiveEntitlement: (
+      tenantId: string,
+      data: ReceiveEntitlementBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<ReceiveEntitlementResponse, void>({
+        path: `/api/integration/tenants/${tenantId}/entitlements/events`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
      * @description Returns how many courses (not archived) and AI Mentor lessons the target tenant has. Works for tenants whose access has ended. Only integration API keys owned by a managing tenant with tenant management permission can use this endpoint.
      *
      * @tags Integration
@@ -53848,6 +54004,25 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         perPage?: number;
         keyword?: string;
         email?: string;
+        resourceType?:
+          | "user"
+          | "course"
+          | "chapter"
+          | "lesson"
+          | "announcement"
+          | "group"
+          | "settings"
+          | "integration"
+          | "category"
+          | "qa"
+          | "news"
+          | "article"
+          | "articleSection"
+          | "live_training"
+          | "learning_path"
+          | "scorm"
+          | "email_template"
+          | "automation";
         from?: string;
         to?: string;
         actionTypes?:
@@ -53943,25 +54118,6 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
               | "discard_course_draft"
               | "force_course_version_switch"
             )[];
-        resourceType?:
-          | "user"
-          | "course"
-          | "chapter"
-          | "lesson"
-          | "announcement"
-          | "group"
-          | "settings"
-          | "integration"
-          | "category"
-          | "qa"
-          | "news"
-          | "article"
-          | "articleSection"
-          | "live_training"
-          | "learning_path"
-          | "scorm"
-          | "email_template"
-          | "automation";
       },
       params: RequestParams = {},
     ) =>

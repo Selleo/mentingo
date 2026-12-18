@@ -1,4 +1,36 @@
 {
+  "voiceLimits": {
+    "request": {
+      "title": "Prašyti daugiau laiko",
+      "intro": "Kiek papildomų „Voice Mentor“ valandų jūsų organizacijai reikia šį laikotarpį?",
+      "pool": "Papildomos valandos",
+      "notes": "Pastabos (neprivaloma)",
+      "confirm": "Kainą patvirtinsime el. paštu. Pateikti prašymą nieko nekainuoja.",
+      "send": "Siųsti prašymą",
+      "pending": "Prašymas gautas",
+      "error": "Prašymo patvirtinti nepavyko. Atnaujinkite puslapį ir patikrinkite būseną."
+    },
+    "name": "Voice Mentor",
+    "warning": "Liko nedaug laiko pokalbiui balsu.",
+    "grace": "Užbaikite mintį, kol pokalbis balsu dar nesibaigė.",
+    "contactAdmin": "Paprašykite administratoriaus patikrinti pokalbių balsu limitą.",
+    "viewUsage": "Peržiūrėti pokalbių balsu naudojimą",
+    "blocked": "Balso režimas šiuo metu nepasiekiamas.",
+    "wrappingUp": "Pasiektas pokalbių balsu laiko limitas",
+    "afterGrace": "Galite tęsti šį pokalbį raštu.",
+    "ended": "Pokalbis balsu baigėsi, nes pasiektas laiko limitas.",
+    "continueHere": "Norėdami tęsti pokalbį, toliau įveskite kitą žinutę.",
+    "base": "Pradinis limitas",
+    "adjustment": "Pakeitimai",
+    "total": "Bendras limitas",
+    "used": "Panaudota",
+    "remaining": "Liko",
+    "individual": "Vienam asmeniui",
+    "renewal": "Atnaujinimas",
+    "trial": "Bandomojo laikotarpio pabaiga",
+    "updated": "Atnaujinta",
+    "unavailable": "Balso naudojimo duomenys laikinai nepasiekiami."
+  },
   "aiPerson": {
     "referenceUnavailable": "Šis asmuo šiame pokalbyje nepasiekiamas. Įveskite @ ir pasirinkite pasiekiamą asmenį.",
     "choose": "Pasirinkite asmenį arba prieš siųsdami pašalinkite @",

@@ -66,6 +66,7 @@ describe("Integration tenant API key updates", () => {
       envService,
       { runWithTenantTransaction } as never,
       undefined as never,
+      undefined as never,
     );
     return {
       service,

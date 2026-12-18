@@ -2,6 +2,7 @@ import type { VoiceAction } from "../constants/voiceAction";
 
 export type {
   AudioChunkedPayload,
+  AudioEntitlementPayload,
   AudioProtocolErrorPayload,
   AudioReconnectPayload,
   AudioRecoveryPayload,

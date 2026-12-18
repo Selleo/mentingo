@@ -3890,6 +3890,7 @@ export * from "./gamification.schema";
 export * from "./directory-sync.schema";
 export * from "./calendar-subscription.schema";
 export * from "./course-translation-run.schema";
+export { installationSettings } from "./installation-settings.schema";
 
 // Cross-tenant authentication records resolved before a tenant session exists.
 export const mcpGrantVersions = pgTable("mcp_grant_versions", {

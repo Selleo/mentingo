@@ -1,6 +1,6 @@
 {
-  "id": "a2374177-e708-45d8-91b6-9a3ad53c4ba3",
-  "prevId": "bbff0d39-9641-4695-ba65-3c3dfb36be7a",
+  "id": "1ddc7669-068b-4ca5-9d23-c19f66174c91",
+  "prevId": "47af6da0-a92d-40c7-9d20-7dc85aeea044",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1439,7 +1439,7 @@
           "name": "course_version_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "closed_at": {
           "name": "closed_at",
@@ -8586,7 +8586,7 @@
           "name": "course_version_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "lineage_id": {
           "name": "lineage_id",
@@ -27967,6 +27967,35 @@
           "concurrently": false
         }
       },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.installation_settings": {
+      "name": "installation_settings",
+      "schema": "",
+      "columns": {
+        "singleton": {
+          "name": "singleton",
+          "type": "boolean",
+          "primaryKey": true,
+          "notNull": true,
+          "default": true
+        },
+        "mission_control_origin": {
+          "name": "mission_control_origin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "encrypted_voice_signing_key": {
+          "name": "encrypted_voice_signing_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {}
