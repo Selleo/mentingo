@@ -293,6 +293,8 @@ Run `pnpm -C apps/api test:e2e --runInBand --runTestsByPath src/courses/__tests_
 
 **Background job regression.** `course-translation-worker-restart-v1` starts the job through the authenticated Core API, injects a provider rate limit after valid batches, replaces the worker, and checks course readback after an author fills a target field. Completed batches must not be sent again and translated fields become visible only after the final save. Run `pnpm -C apps/api test:e2e --runInBand --runTestsByPath src/courses/__tests__/course-translation-job.e2e-spec.ts` with isolated PostgreSQL and Redis. The provider response is scripted for this recovery case. [Executable scenario](../../apps/api/src/courses/__tests__/course-translation-job.e2e-spec.ts)
 
+**Image descriptions.** `course-translation-image-text-v1` uses scripted model responses to check native image descriptions, HTML alt text and titles, escaped characters, decorative images, and a missing authoring index. Descriptions must return to the correct fields even when the provider reverses the results. Run `pnpm -C apps/api test --runInBand src/ai/services/ai-course-translation.spec.ts src/ai/utils/__tests__/translation-output.spec.ts`. This [service test](../../apps/api/src/ai/services/ai-course-translation.spec.ts) checks structure and routing. Language quality requires separate live review.
+
 #### core-luma-authoring-proposal
 
 | Case ID                                       | Scenario / input intent                                                    | Acceptance requirements                                                                                                                           |
