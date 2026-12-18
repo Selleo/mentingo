@@ -6,7 +6,7 @@
 import { Link } from "@remix-run/react";
 import { CourseAuthoringOrderError } from "@repo/shared";
 import { isAxiosError } from "axios";
-import { ArrowLeft, CloudOff, RotateCcw } from "lucide-react";
+import { ArrowLeft, CloudOff, LoaderCircle, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { match } from "ts-pattern";
@@ -432,8 +432,29 @@ const CourseGenerationWorkspace = ({
     },
     [id, sessionId],
   );
+  // The draft ID cannot be used to open the editor. Keep the stream mounted
+  // until Core supplies the committed course ID, even while hiding the form.
+  const [openingDraft, setOpeningDraft] = useState<AuthoringEvent | null>(null);
+  const openingCourse =
+    isDraft &&
+    openingDraft?.sessionId === sessionId &&
+    openingDraft.payload.courseId === id &&
+    session?.status === AUTHORING_SESSION_STATUS.ACTIVE;
+  useEffect(() => {
+    if (!openingCourse) return;
+    // Recover a missed terminal event without keeping the author locked out.
+    const timeout = window.setTimeout(() => {
+      setOpeningDraft(null);
+      void refetchSnapshot().catch(() => undefined);
+    }, 15000);
+    return () => window.clearTimeout(timeout);
+  }, [openingCourse, openingDraft, refetchSnapshot]);
+
   const handleEvent = useCallback(
     (eventSession: AuthoringSession, event: AuthoringEvent) => {
+      if (isDraft && event.type === "autonomous.apply_requested") setOpeningDraft(event);
+      if (event.type === "autonomous.apply_failed" || event.type === "session.course_attached")
+        setOpeningDraft(null);
       authoringSessionRef.current = eventSession;
       queryClient.setQueryData<AuthoringSession>(authoringSessionKey(id, sessionId), (current) =>
         !current || eventSession.snapshotSequence >= current.snapshotSequence
@@ -449,7 +470,7 @@ const CourseGenerationWorkspace = ({
         void refreshAfterConfirmedApply(event.payload.exportId).catch(() => undefined);
       }
     },
-    [id, refreshAfterConfirmedApply, sessionId],
+    [id, isDraft, refreshAfterConfirmedApply, sessionId],
   );
   const [reconnectAttempt, setReconnectAttempt] = useState(0);
   const connection = useCourseAuthoringSocket({
@@ -1870,6 +1891,15 @@ const CourseGenerationWorkspace = ({
         pendingApplyRequest.omitOptionalAssetIds,
       ),
   );
+  if (openingCourse && !accessUnavailable) {
+    return (
+      <div role="status" className="flex h-full items-center justify-center gap-2 text-sm">
+        <LoaderCircle aria-hidden className="size-4 animate-spin" />
+        {t("courseAuthoring.draft.creatingCourse")}
+      </div>
+    );
+  }
+
   const renderCourseCreation = (
     proposal: ProposalView,
     waiting: boolean,

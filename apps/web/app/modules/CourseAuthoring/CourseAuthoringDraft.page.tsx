@@ -17,6 +17,7 @@ import {
   STANDARD_COURSE_CREATION_PATH,
   withAddCourseContext,
 } from "~/modules/Admin/AddCourse/utils/addCourseOrigin";
+import { EDIT_COURSE_TABS } from "~/modules/Admin/EditCourse/EditCourse.types";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { setPageTitle } from "~/utils/setPageTitle";
 
@@ -75,11 +76,13 @@ const DraftWorkspace = ({ draftId, sessionId }: { draftId: string; sessionId: st
   }
   if (attachedCourse) {
     const destination = new URLSearchParams({ sessionId, language: attachedCourse.language });
+    destination.set("tab", EDIT_COURSE_TABS.CURRICULUM);
+    destination.set("aiGeneration", "true");
     writeCourseHandoffAnchor(destination, sessionId, anchor);
     return (
       <Navigate
         replace
-        to={`/admin/beta-courses/${encodeURIComponent(attachedCourse.courseId)}/authoring?${destination}`}
+        to={`/admin/beta-courses/${encodeURIComponent(attachedCourse.courseId)}?${destination}`}
       />
     );
   }
