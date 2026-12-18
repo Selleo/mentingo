@@ -6756,6 +6756,15 @@
       "nameUnavailable": "Nombre no disponible",
       "notAvailable": "N/D"
     },
+    "resourceSummaries": {
+      "platformSettings": "Configuración de la plataforma",
+      "courses_one": "{{count}} curso",
+      "courses_many": "{{count}} cursos",
+      "courses_other": "{{count}} cursos",
+      "users_one": "{{count}} usuario",
+      "users_many": "{{count}} usuarios",
+      "users_other": "{{count}} usuarios"
+    },
     "labels": {
       "action": "Acción:",
       "entity": "Recurso:",

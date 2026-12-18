@@ -5,6 +5,7 @@ import { OutboxEventsHandler } from "src/outbox/outbox.decorators";
 
 import { ActivityLogsService } from "../activity-logs.service";
 import { ACTIVITY_LOG_ACTION_TYPES, ACTIVITY_LOG_RESOURCE_TYPES } from "../types";
+import { buildActivityLogMetadata } from "../utils/build-activity-log-metadata";
 
 import type { OutboxEventsHandlerOf } from "src/outbox/outbox.types";
 
@@ -20,14 +21,33 @@ export class EnvActivityHandler implements OutboxEventsHandlerOf<EnvEventType> {
   }
 
   private async handleUpdate(event: UpdateEnvEvent) {
-    const envKeys = event.updateEnvData.updatedEnvKeys ?? [];
+    const { actor, updatedEnvKeys, previousValues, updatedValues, context } = event.updateEnvData;
+
+    if (!previousValues || !updatedValues) {
+      return await this.activityLogsService.recordActivity({
+        actor,
+        operation: ACTIVITY_LOG_ACTION_TYPES.UPDATE,
+        resourceType: ACTIVITY_LOG_RESOURCE_TYPES.INTEGRATION,
+        resourceId: null,
+        changedFields: updatedEnvKeys ?? [],
+      });
+    }
+
+    const metadata = buildActivityLogMetadata({
+      previous: previousValues,
+      updated: updatedValues,
+      context: context ?? null,
+    });
 
     await this.activityLogsService.recordActivity({
-      actor: event.updateEnvData.actor,
+      actor,
       operation: ACTIVITY_LOG_ACTION_TYPES.UPDATE,
       resourceType: ACTIVITY_LOG_RESOURCE_TYPES.INTEGRATION,
       resourceId: null,
-      changedFields: envKeys,
+      changedFields: metadata.changedFields,
+      before: metadata.before,
+      after: metadata.after,
+      context: metadata.context ?? null,
     });
   }
 }

@@ -760,6 +760,12 @@ describe("Activity Logs E2E", () => {
       expect(log.resourceId).toBeNull();
       expect(log.actorId).toBe(currentAdminUser.userId);
       expect(changedFields).toEqual(expect.arrayContaining(envKeys));
+      expect(metadata).toMatchObject({
+        before: { STRIPE_SECRET_KEY: "not_set", STRIPE_WEBHOOK_SECRET: "not_set" },
+        after: { STRIPE_SECRET_KEY: "set", STRIPE_WEBHOOK_SECRET: "set" },
+        context: { integration: "stripe" },
+      });
+      expect(JSON.stringify(metadata)).not.toContain("test_value");
     });
   });
 

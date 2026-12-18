@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import { TableCell, TableRow } from "~/components/ui/table";
 import { cn } from "~/lib/utils";
 
+import { getActivityLogResourceName } from "../utils/getActivityLogResourceName";
+
 import { ActivityLogMetadata } from "./ActivityLogMetadata";
 
 import type { ActivityLogItem } from "../activityLogs.utils";
@@ -46,7 +48,8 @@ export const ActivityLogAccordionRow = ({
                       {t("activityLogsView.details.resourceName")}
                     </dt>
                     <dd className="mt-1 break-words text-sm text-neutral-900">
-                      {row.original.resourceName ?? t("activityLogsView.fallbacks.nameUnavailable")}
+                      {getActivityLogResourceName(t, row.original) ??
+                        t("activityLogsView.fallbacks.nameUnavailable")}
                     </dd>
                   </div>
                   <div>
@@ -59,10 +62,7 @@ export const ActivityLogAccordionRow = ({
                   </div>
                 </dl>
               )}
-              <ActivityLogMetadata
-                metadata={row.original.metadata}
-                actionType={row.original.actionType}
-              />
+              <ActivityLogMetadata metadata={row.original.metadata} />
             </div>
           </TableCell>
         </TableRow>
