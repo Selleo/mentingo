@@ -8,6 +8,7 @@ import { CourseAuthoringContextService } from "./course-authoring-context.servic
 
 import type { DatabasePg } from "src/common";
 import type { CurrentUserType } from "src/common/types/current-user.type";
+import type { FileService } from "src/file/file.service";
 import type { AiJudgeConfigurationService } from "src/lesson/ai-judge-configuration/ai-judge-configuration.service";
 import type { AiMentorConfigurationService } from "src/lesson/ai-mentor-configuration/services/ai-mentor-configuration.service";
 import type { AdminLessonService } from "src/lesson/services/adminLesson.service";
@@ -27,6 +28,7 @@ describe("CourseAuthoringContextService authorization", () => {
     {} as AiMentorConfigurationService,
     {} as AiJudgeConfigurationService,
     { tenantPalette: jest.fn().mockResolvedValue([]) } as never,
+    {} as FileService,
   );
   const actor: CurrentUserType = {
     userId: "00000000-0000-4000-8000-000000000001",
@@ -39,6 +41,11 @@ describe("CourseAuthoringContextService authorization", () => {
   beforeEach(() => {
     validateAccess.mockReset();
     getUserAccess.mockReset().mockResolvedValue({ permissions: actor.permissions, roleSlugs: [] });
+  });
+
+  it("denies cover reads before resolving storage when editing is forbidden", async () => {
+    validateAccess.mockRejectedValueOnce(new ForbiddenException());
+    await expect(service.readCover(actor.userId, actor)).rejects.toThrow(ForbiddenException);
   });
 
   it("does not allow course editing permission alone to grant AI access", async () => {
@@ -99,6 +106,7 @@ describe("CourseAuthoringContextService legacy block preparation", () => {
       {} as AiMentorConfigurationService,
       {} as AiJudgeConfigurationService,
       { tenantPalette: jest.fn().mockResolvedValue([]) } as never,
+      {} as FileService,
     );
     await service.prepareBlockIdentities("00000000-0000-4000-8000-000000000005", "en", {
       userId: "00000000-0000-4000-8000-000000000001",
@@ -171,6 +179,7 @@ describe("CourseAuthoringContextService selected lesson details", () => {
       mentorConfigurations as unknown as AiMentorConfigurationService,
       judgeConfigurations as unknown as AiJudgeConfigurationService,
       { tenantPalette: jest.fn().mockResolvedValue([]) } as never,
+      {} as FileService,
     );
     return { service, select, quizAuthoring, mentorConfigurations, judgeConfigurations };
   };
