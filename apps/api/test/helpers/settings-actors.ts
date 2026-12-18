@@ -34,7 +34,13 @@ export type SettingsE2EContext = {
 
 const SETTINGS_ACTOR_PASSWORD = "Password123@@";
 
-const SETTINGS_E2E_TABLES = ["form_field_answers", "form_fields", "forms", "settings"] as const;
+const SETTINGS_E2E_TABLES = [
+  "form_field_answers",
+  "form_fields",
+  "forms",
+  "settings",
+  "installation_settings",
+] as const;
 
 /** Boots the API with RLS enforced through the restricted app role for settings specs. */
 export async function createSettingsE2EContext(

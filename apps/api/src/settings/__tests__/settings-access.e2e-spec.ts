@@ -1,3 +1,6 @@
+import { createServer } from "node:http";
+
+import axios from "axios";
 import request from "supertest";
 
 import { InstallationSigningService } from "src/integration/installation-signing.service";
@@ -40,6 +43,39 @@ describe("Settings access (e2e)", () => {
     await context.app.close();
   });
 
+  it("sends the signed voice time request unchanged and preserves conflicts", async () => {
+    const actor = await arrangeSettingsActor(context, SETTINGS_ACTORS.ADMIN);
+    const input = { period: "2026-03", poolHours: 5, customerNote: "Więcej czasu" };
+    const received = { body: "", proof: "" };
+    const server = createServer((incoming, response) => {
+      received.proof = String(incoming.headers["x-voice-proof"] ?? "");
+      incoming.setEncoding("utf8");
+      incoming.on("data", (chunk: string) => {
+        received.body += chunk;
+      });
+      incoming.on("end", () => response.writeHead(409).end());
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const signer = context.app.get(InstallationSigningService);
+    const signRequest = jest.spyOn(signer, "signVoiceAdminRequest");
+    try {
+      const address = server.address();
+      if (!address || typeof address === "string") throw new Error("Missing test server address");
+      await signer.register(`http://127.0.0.1:${address.port}`);
+      await request(context.app.getHttpServer())
+        .post("/api/settings/voice-usage/requests")
+        .set("Cookie", actor.cookie)
+        .send(input)
+        .expect(409);
+      expect(received.proof).toMatch(/^v1\./);
+      expect(signRequest).toHaveBeenCalledWith(actor.user.tenantId, "requests", received.body);
+      expect(JSON.parse(received.body)).toMatchObject(input);
+    } finally {
+      signRequest.mockRestore();
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+
   it("shows a cached voice-usage summary to an organization administrator", async () => {
     const actor = await arrangeSettingsActor(context, SETTINGS_ACTORS.ADMIN);
     const summary = {
@@ -54,7 +90,9 @@ describe("Settings access (e2e)", () => {
       asOf: Date.now(),
     };
     await context.app.get(InstallationSigningService).register("http://127.0.0.1:57358");
-    const fetchMock = jest.spyOn(global, "fetch").mockResolvedValue(Response.json(summary));
+    const requestMock = jest
+      .spyOn(axios, "request")
+      .mockResolvedValue({ status: 200, data: summary });
     try {
       const get = () =>
         request(context.app.getHttpServer())
@@ -63,19 +101,22 @@ describe("Settings access (e2e)", () => {
           .expect(200);
       expect((await get()).body.data).toEqual(summary);
       await get();
-      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(requestMock).toHaveBeenCalledTimes(1);
       await invalidateVoiceUsage(actor.user.tenantId, context.app.get<RedisClient>(REDIS_CLIENT));
-      fetchMock.mockRejectedValueOnce(new Error("offline"));
+      requestMock.mockRejectedValueOnce(new Error("offline"));
       expect((await get()).body.data).toEqual(summary);
-      fetchMock.mockResolvedValueOnce(Response.json({ ...summary, used: 9000 }));
+      requestMock.mockResolvedValueOnce({ status: 200, data: { ...summary, used: 9000 } });
       expect((await get()).body.data.used).toBe(9000);
-      expect(fetchMock).toHaveBeenCalledTimes(3);
-      expect(fetchMock).toHaveBeenCalledWith(
-        `http://127.0.0.1:57358/voice/v1/core/${actor.user.tenantId}/summary`,
-        expect.objectContaining({ redirect: "error" }),
+      expect(requestMock).toHaveBeenCalledTimes(3);
+      expect(requestMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          url: `http://127.0.0.1:57358/voice/v1/core/${actor.user.tenantId}/summary`,
+          method: "GET",
+          maxRedirects: 0,
+        }),
       );
     } finally {
-      fetchMock.mockRestore();
+      requestMock.mockRestore();
     }
   });
 

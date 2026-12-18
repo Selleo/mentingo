@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { faker } from "@faker-js/faker";
 import { ANNOUNCEMENT_SOURCE_TYPES, SYSTEM_ROLE_SLUGS } from "@repo/shared";
+import axios from "axios";
 import { eq } from "drizzle-orm";
 import request from "supertest";
 import { match } from "ts-pattern";
@@ -207,15 +208,20 @@ describe("Tenant user capacity alerts (e2e)", () => {
   it("sends a capacity hint after a committed seat change", async () => {
     const { admin } = await arrangeTenantAfterApproachingAlert();
     await app.get(InstallationSigningService).register("http://127.0.0.1:57358");
-    const fetchMock = jest.spyOn(global, "fetch").mockResolvedValue(Response.json({ ok: true }));
+    const requestMock = jest
+      .spyOn(axios, "request")
+      .mockResolvedValue({ status: 200, data: { ok: true } });
     try {
       await changeUserLimitAsSuperAdmin(admin, { ...ALERT_TEST_USER_LIMIT, maxUsers: 20 });
-      expect(fetchMock).toHaveBeenCalledWith(
-        `http://127.0.0.1:57358/voice/v1/core/${context.tenantId}/capacity`,
-        expect.objectContaining({ method: "POST" }),
+      expect(requestMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          url: `http://127.0.0.1:57358/voice/v1/core/${context.tenantId}/capacity`,
+          method: "POST",
+          maxRedirects: 0,
+        }),
       );
     } finally {
-      fetchMock.mockRestore();
+      requestMock.mockRestore();
     }
   });
 

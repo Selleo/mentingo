@@ -1,5 +1,6 @@
 import { ConflictException, ServiceUnavailableException } from "@nestjs/common";
 import { Value } from "@sinclair/typebox/value";
+import axios from "axios";
 
 import { isAllowedPluginOrigin } from "src/integration/utils/integration-plugin-origin.utils";
 
@@ -32,22 +33,27 @@ async function sendVoiceRequest(
 ) {
   if (!(await isAllowedPluginOrigin(signed.origin))) throw new VoiceAuthorizationError();
   const url = new URL(signed.path, signed.origin);
-  const response = await fetch(url.href, {
-    headers: {
-      ...signed.headers,
-      ...(body && { "Content-Type": "application/json" }),
-    },
-    body,
-    method: signed.method,
-    redirect: "error",
-    signal: AbortSignal.timeout(3500),
-  }).catch(() => {
-    throw new ServiceUnavailableException();
-  });
+  const response = await axios
+    .request<unknown>({
+      url: url.href,
+      headers: {
+        ...signed.headers,
+        ...(body && { "Content-Type": "application/json" }),
+      },
+      data: body,
+      method: signed.method,
+      maxRedirects: 0,
+      proxy: false,
+      validateStatus: () => true,
+      signal: AbortSignal.timeout(3500),
+    })
+    .catch(() => {
+      throw new ServiceUnavailableException();
+    });
   if (response.status === 409 && action === "requests") throw new ConflictException();
   if (response.status === 401 || response.status === 403) throw new VoiceAuthorizationError();
-  if (!response.ok) throw new ServiceUnavailableException();
-  return response.json() as Promise<unknown>;
+  if (response.status < 200 || response.status >= 300) throw new ServiceUnavailableException();
+  return response.data;
 }
 const billingMonth = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Europe/Warsaw",
