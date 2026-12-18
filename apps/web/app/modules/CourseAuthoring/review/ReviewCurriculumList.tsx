@@ -2,7 +2,6 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Icon } from "~/components/Icon";
-import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
 import { cn } from "~/lib/utils";
 import ChaptersList from "~/modules/Admin/EditCourse/CourseLessons/components/ChaptersList";
@@ -198,16 +197,6 @@ export const ReviewCurriculumList = ({
         review={review}
         unregisteredUserCoursesAccessibility={false}
       />
-      <div className="mt-4 flex w-full gap-3">
-        <Button disabled className="w-1/2 px-4 py-2">
-          <Icon name="Plus" className="mr-2" />
-          {t("adminCourseView.curriculum.chapter.button.addChapter")}
-        </Button>
-        <Button disabled variant="outline" className="w-1/2 gap-2 px-4 py-2">
-          <Icon name="WandSparkles" className="size-4" />
-          {t("courseAuthoring.openWorkspace")}
-        </Button>
-      </div>
     </div>
   );
 };

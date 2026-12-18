@@ -710,6 +710,41 @@ describe("CourseAuthoringApplicationService immutable preparation", () => {
       }),
     );
   });
+  it("binds a normalized image to the original upload checksum through its source version", async () => {
+    const test = setup();
+    const bytes = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",
+      "base64",
+    );
+    const checksum = "a".repeat(64);
+    test.getSession.mockResolvedValue({
+      courseId,
+      sessionId,
+      records: [
+        { kind: "source", payload: { sourceVersionId: exportId, mediaType: "image/png", checksum } },
+      ],
+    });
+    test.exported.assets = [
+      {
+        assetId,
+        sha256: createHash("sha256").update(bytes).digest("hex"),
+        mimeType: "image/png",
+        byteSize: bytes.length,
+        revision: 1,
+        required: true,
+        role: "visual",
+        sourceVersionId: exportId,
+      },
+    ];
+    test.exported.exportHash = courseAuthoringExportHash(test.exported);
+    test.client.authoring.downloadAsset.mockResolvedValue({ assetId, revision: 1, bytes });
+    await test.service.process({ courseId, sessionId, exportId, actor });
+    expect(test.applyPreparedExport).toHaveBeenCalledWith(
+      expect.objectContaining({ sourceImages: { [assetId]: { checksum, filename: undefined } } }),
+      actor,
+    );
+  });
+
   it("stores visual SVG assets as rasterized WebP instead of the producer's raw SVG", async () => {
     const test = setup();
     const bytes = Buffer.from(

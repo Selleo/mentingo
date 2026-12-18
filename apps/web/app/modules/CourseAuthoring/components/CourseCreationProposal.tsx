@@ -1,6 +1,6 @@
 import { isSupportedLanguage, stripHtmlTags } from "@repo/shared";
 import { useQuery } from "@tanstack/react-query";
-import { ImageOff, LoaderCircle } from "lucide-react";
+import { CircleCheck, ImageOff, LoaderCircle } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -47,8 +47,9 @@ export const CourseCreationProposal = (props: Props) => {
 
   const { title } = operation.payload;
   return (
-    <section className="space-y-1 rounded-xl border border-neutral-200 bg-white p-5">
-      <p role="status" className="text-sm font-medium text-neutral-700">
+    <section className="space-y-1 rounded-mds-card border border-mds-border bg-mds-bg-surface p-5">
+      <p role="status" className="body-sm-md flex items-center gap-2 text-success-700">
+        <CircleCheck className="size-4" aria-hidden />
         {t("courseAuthoring.draft.courseCreated")}
       </p>
       <h3 className="h4 break-words text-neutral-950">
@@ -112,12 +113,16 @@ const CourseCreationProposalPreview = ({
       proposal.decision === PROPOSAL_DECISION.ACCEPTED);
 
   return (
-    <section className="overflow-hidden rounded-xl border border-neutral-200 bg-white">
+    <section className="overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface shadow-sm">
       {cover && (
-        <img className="aspect-video w-full object-cover" src={cover} alt={coverAlt ?? ""} />
+        <img
+          className="aspect-video max-h-72 w-full object-cover"
+          src={cover}
+          alt={coverAlt ?? ""}
+        />
       )}
       {!cover && coverId && (
-        <div className="flex aspect-video w-full items-center justify-center bg-neutral-50 text-neutral-600">
+        <div className="flex aspect-video max-h-72 w-full items-center justify-center bg-neutral-50 text-neutral-600">
           {waiting || coverPreviewLoading ? (
             <p role="status" className="flex items-center gap-2 text-sm">
               <LoaderCircle className="size-4 animate-spin" aria-hidden />
@@ -146,7 +151,7 @@ const CourseCreationProposalPreview = ({
           <p className="text-sm font-medium text-primary-800">
             {t("courseAuthoring.draft.proposalTitle")}
           </p>
-          <h3 className="h4 text-neutral-950">
+          <h3 className="h4 break-words text-mds-text">
             {typeof title === "string" ? title : proposal.summary}
           </h3>
           {typeof description === "string" && (
@@ -190,7 +195,7 @@ const CourseCreationProposalPreview = ({
           </div>
         )}
         {canReview && (
-          <div className="flex flex-wrap gap-2 pt-1">
+          <div className="flex flex-wrap gap-2 border-t border-mds-border-quiet pt-4">
             <Button
               type="button"
               disabled={busy || waiting || coverPreviewLoading}

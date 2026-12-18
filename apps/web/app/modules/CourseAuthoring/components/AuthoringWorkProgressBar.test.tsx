@@ -104,6 +104,13 @@ describe("authoring progress", () => {
     expect(screen.getByRole("progressbar")).toHaveAccessibleName(/Preparing outline for review/);
   });
 
+  it("keeps unknown progress accessible without showing a second loader in chat", () => {
+    render(<AuthoringWorkProgressBar tasks={[task()]} showLabel={false} />);
+    const progress = screen.getByRole("progressbar");
+    expect(progress).toHaveClass("sr-only");
+    expect(progress).not.toHaveAttribute("aria-valuenow");
+  });
+
   it("shows indeterminate progress when tasks may still expand", () => {
     render(
       <AuthoringWorkProgressBar tasks={[task(), task({ taskId: "failed", status: "failed" })]} />,
@@ -126,6 +133,21 @@ describe("authoring progress", () => {
     );
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "37.5");
   });
+  it("keeps verified lesson counts visible in the collapsed activity summary", () => {
+    render(
+      <AuthoringWorkProgressBar
+        showLabel={false}
+        tasks={[
+          task({
+            workProgress: { stage: "lesson_generation", totalLessons: 8, completedLessons: 3 },
+          }),
+        ]}
+      />,
+    );
+
+    expect(screen.getByText("3 of 8 lessons complete")).not.toHaveClass("sr-only");
+  });
+
   it("does not combine progress from separate requests", () => {
     render(
       <AuthoringWorkProgressBar

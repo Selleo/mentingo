@@ -7203,6 +7203,12 @@
       "lessonCount_other": "Lekce: {{count}}"
     },
     "reviewMode": {
+      "showLess": "Zobrazit méně",
+      "linkedHint": "Propojené změny se vybírají společně.",
+      "removalCount": "Položky ke smazání při použití změn: {{count}}",
+      "excludedCount": "Návrhy k zamítnutí při použití změn: {{count}}",
+      "excluded": "Vyloučeno",
+      "partialSelection": "Částečně zahrnuto",
       "requestChanges": "Požádat o změny",
       "closeRevisionForm": "Zavřít požadavek",
       "revisionHeading": "Co má AI změnit?",
@@ -7357,6 +7363,9 @@
       "toolFindingCount": "Zjištění: {{count}}",
       "opening": "Otevírání kurzu…",
       "back": "Zpět na kurz",
+      "jumpToLatest": "Zpět na poslední zprávu",
+      "createHint": "Popište téma, cílovou skupinu a co si má procvičit. Sem můžete přetáhnout soubory.",
+      "editHint": "Uveďte název lekce a popište změnu nebo vyberte rozsah v nabídce nástrojů.",
       "emptyCreate": "Co chcete vytvořit?",
       "emptyEdit": "Co chcete změnit?",
       "intro": "Popište, co potřebujete. Před použitím změny zkontrolujte.",

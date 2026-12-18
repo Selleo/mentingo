@@ -7183,6 +7183,12 @@
       "lessonCount_other": "{{count}} Lektionen"
     },
     "reviewMode": {
+      "showLess": "Weniger anzeigen",
+      "linkedHint": "Verknüpfte Änderungen werden zusammen ausgewählt.",
+      "removalCount": "Beim Anwenden zu löschende Elemente: {{count}}",
+      "excludedCount": "Beim Anwenden zu verwerfende Vorschläge: {{count}}",
+      "excluded": "Ausgeschlossen",
+      "partialSelection": "Teilweise enthalten",
       "requestChanges": "Änderungen anfordern",
       "closeRevisionForm": "Anfrage schließen",
       "revisionHeading": "Was soll die KI ändern?",
@@ -7337,6 +7343,9 @@
       "toolFindingCount": "{{count}} Ergebnisse",
       "opening": "Kurs wird geöffnet …",
       "back": "Zurück zum Kurs",
+      "jumpToLatest": "Zur neuesten Nachricht",
+      "createHint": "Beschreibe Thema, Zielgruppe und Lernaufgaben. Du kannst Dateien hierher ziehen.",
+      "editHint": "Nenne die Lektion und die gewünschte Änderung oder wähle den Bereich im Werkzeugmenü.",
       "emptyCreate": "Was möchtest du erstellen?",
       "emptyEdit": "Was möchtest du ändern?",
       "intro": "Beschreibe deinen Bedarf. Prüfe die Änderungen vor dem Anwenden.",

@@ -12,6 +12,8 @@ import {
   ASSESSMENT_ATTEMPT_SUBMISSION_STATUSES,
   ASSESSMENT_QUESTION_TYPES,
   ENTITY_TYPES,
+  MAX_COURSE_AUTHORING_SOURCE_SIZE_BYTES,
+  SUPPORTED_IMAGE_VARIANT_MIME_TYPES,
   PERMISSIONS,
   hasPermission,
   type LessonTypes,
@@ -27,6 +29,8 @@ import {
   normalizeCourseAuthoringHtml,
 } from "src/common/utils/courseAuthoringBlocks";
 import { currentLearningState } from "src/course-repetition/course-learning-state.sql";
+import { FileService } from "src/file/file.service";
+import { FileGuard } from "src/file/guards/file.guard";
 import { AiJudgeConfigurationService } from "src/lesson/ai-judge-configuration/ai-judge-configuration.service";
 import { AiMentorConfigurationService } from "src/lesson/ai-mentor-configuration/services/ai-mentor-configuration.service";
 import { AdminLessonService } from "src/lesson/services/adminLesson.service";
@@ -98,6 +102,7 @@ export class CourseAuthoringContextService {
     private readonly mentorConfigurations: AiMentorConfigurationService,
     private readonly judgeConfigurations: AiJudgeConfigurationService,
     private readonly draftContext: CourseAuthoringDraftContextService,
+    private readonly files: FileService,
   ) {}
 
   /** Re-resolves permissions and course access for each request or background command. */
@@ -114,6 +119,35 @@ export class CourseAuthoringContextService {
   /** Applies native course edit rights to a caller that has already refreshed their permissions. */
   async assertCourseAccess(courseId: UUIDType, currentActor: CurrentUserType) {
     await this.adminLessonService.validateAccess(ENTITY_TYPES.COURSE, currentActor, courseId);
+  }
+
+  /** Read the stored cover only. Neither the model nor the caller supplies a storage key. */
+  async readCover(courseId: UUIDType, actor: CurrentUserType) {
+    const currentActor = await this.authorize(courseId, actor);
+    const [course] = await this.db
+      .select({ key: courses.thumbnailS3Key })
+      .from(courses)
+      .where(and(eq(courses.id, courseId), eq(courses.tenantId, currentActor.tenantId)));
+    if (!course?.key) throw new NotFoundException("courseAuthoring.errors.assetPreviewUnsupported");
+    await this.files.assertImageReference(course.key, currentActor.tenantId);
+    const { stream } = await this.files.getFileStream(
+      course.key,
+      `bytes=0-${MAX_COURSE_AUTHORING_SOURCE_SIZE_BYTES}`,
+    );
+    const chunks: Buffer[] = [];
+    let size = 0;
+    for await (const chunk of stream) {
+      const buffer = Buffer.from(chunk);
+      size += buffer.length;
+      if (size > MAX_COURSE_AUTHORING_SOURCE_SIZE_BYTES)
+        throw new BadRequestException("courseAuthoring.errors.assetPreviewUnsupported");
+      chunks.push(buffer);
+    }
+    const bytes = Buffer.concat(chunks);
+    const detected = await FileGuard.getFileType(bytes);
+    if (!detected || !SUPPORTED_IMAGE_VARIANT_MIME_TYPES.some((type) => type === detected.mime))
+      throw new BadRequestException("courseAuthoring.errors.assetPreviewUnsupported");
+    return { bytes, mimeType: detected.mime };
   }
 
   /** Reads only localized content lesson bodies within the actor-authorized course and tenant. */

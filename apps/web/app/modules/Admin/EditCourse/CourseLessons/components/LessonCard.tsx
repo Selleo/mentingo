@@ -84,6 +84,7 @@ const LessonCard = ({
       onKeyDown={handleKeyDown}
       tabIndex={isInteractionLocked ? undefined : 0}
       role={isInteractionLocked ? undefined : "button"}
+      aria-current={reviewMarker ? selectedLesson?.id === item.id : undefined}
       aria-disabled={isInteractionLocked ? true : undefined}
       aria-label={t("a11y.lessonWithTitle", { title: displayTitle })}
       className={cn(

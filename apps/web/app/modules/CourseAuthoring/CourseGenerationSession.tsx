@@ -6,7 +6,7 @@
 import { Link } from "@remix-run/react";
 import { CourseAuthoringOrderError } from "@repo/shared";
 import { isAxiosError } from "axios";
-import { ArrowLeft, CloudOff, RotateCcw } from "lucide-react";
+import { ArrowLeft, CloudOff, LoaderCircle, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { match } from "ts-pattern";
@@ -51,7 +51,11 @@ import { AuthoringAssistantMessages } from "./components/AuthoringAssistantMessa
 import { AuthoringBriefPanel, freshSessionPolicy } from "./components/AuthoringBriefPanel";
 import { AuthoringConnectionNotice } from "./components/AuthoringConnectionNotice";
 import { ImageLookupContext } from "./components/AuthoringImageLookup";
-import { AuthoringImagePreviews, readyPictures } from "./components/AuthoringImagePreviews";
+import {
+  AuthoringImagePreviews,
+  completedCoverTaskIds,
+  readyPictures,
+} from "./components/AuthoringImagePreviews";
 import {
   CourseCreationProposal,
   isCourseCreationApplied,
@@ -428,8 +432,29 @@ const CourseGenerationWorkspace = ({
     },
     [id, sessionId],
   );
+  // The draft ID cannot be used to open the editor. Keep the stream mounted
+  // until Core supplies the committed course ID, even while hiding the form.
+  const [openingDraft, setOpeningDraft] = useState<AuthoringEvent | null>(null);
+  const openingCourse =
+    isDraft &&
+    openingDraft?.sessionId === sessionId &&
+    openingDraft.payload.courseId === id &&
+    session?.status === AUTHORING_SESSION_STATUS.ACTIVE;
+  useEffect(() => {
+    if (!openingCourse) return;
+    // Recover a missed terminal event without keeping the author locked out.
+    const timeout = window.setTimeout(() => {
+      setOpeningDraft(null);
+      void refetchSnapshot().catch(() => undefined);
+    }, 15000);
+    return () => window.clearTimeout(timeout);
+  }, [openingCourse, openingDraft, refetchSnapshot]);
+
   const handleEvent = useCallback(
     (eventSession: AuthoringSession, event: AuthoringEvent) => {
+      if (isDraft && event.type === "autonomous.apply_requested") setOpeningDraft(event);
+      if (event.type === "autonomous.apply_failed" || event.type === "session.course_attached")
+        setOpeningDraft(null);
       authoringSessionRef.current = eventSession;
       queryClient.setQueryData<AuthoringSession>(authoringSessionKey(id, sessionId), (current) =>
         !current || eventSession.snapshotSequence >= current.snapshotSequence
@@ -445,7 +470,7 @@ const CourseGenerationWorkspace = ({
         void refreshAfterConfirmedApply(event.payload.exportId).catch(() => undefined);
       }
     },
-    [id, refreshAfterConfirmedApply, sessionId],
+    [id, isDraft, refreshAfterConfirmedApply, sessionId],
   );
   const [reconnectAttempt, setReconnectAttempt] = useState(0);
   const connection = useCourseAuthoringSocket({
@@ -1631,7 +1656,21 @@ const CourseGenerationWorkspace = ({
         : [],
     ),
   ];
+  const coverIds = new Set<string>();
+  if (isDraft) {
+    for (const proposal of projection.proposals) {
+      if (isCourseCreationApplied(proposal, applicationStatusByProposalId[proposal.id])) continue;
+      const creation = proposal.operations.find(
+        (operation) => operation.type === AUTHORING_OPERATION_TYPE.COURSE_CREATE,
+      );
+      const coverId = creation?.payload.thumbnailAssetId;
+      if (typeof coverId === "string") coverIds.add(coverId);
+    }
+  }
+  const coverTasks = completedCoverTaskIds(projection.assetTasks, coverIds);
+  const activityAssets = projection.assetTasks.filter((asset) => !coverTasks.has(asset.taskId));
   const activityTasks = agentTasks.filter((task) => {
+    if (coverTasks.has(task.taskId)) return false;
     const toolTaskIds = canonicalTools.taskIdsByRequest.get(task.requestId) ?? new Set<string>();
     return !isDuplicateResearchTask(task, toolTaskIds);
   });
@@ -1640,7 +1679,7 @@ const CourseGenerationWorkspace = ({
   );
   const requestIdsWithWork = new Set([
     ...activityTasks.map((task) => task.requestId),
-    ...projection.assetTasks.flatMap((asset) => {
+    ...activityAssets.flatMap((asset) => {
       const task = taskById.get(asset.taskId);
       return task && !sourceTaskIds.has(task.taskId) ? [task.requestId] : [];
     }),
@@ -1648,7 +1687,7 @@ const CourseGenerationWorkspace = ({
   ]);
   const taskActivities = [...requestIdsWithWork].flatMap((requestId) => {
     const requestTasks = activityTasks.filter((task) => task.requestId === requestId);
-    const assetTasks = projection.assetTasks.filter(
+    const assetTasks = activityAssets.filter(
       (asset) => taskById.get(asset.taskId)?.requestId === requestId,
     );
     const requestWorkParts = workParts.filter((item) => item.requestId === requestId);
@@ -1852,6 +1891,15 @@ const CourseGenerationWorkspace = ({
         pendingApplyRequest.omitOptionalAssetIds,
       ),
   );
+  if (openingCourse && !accessUnavailable) {
+    return (
+      <div role="status" className="flex h-full items-center justify-center gap-2 text-sm">
+        <LoaderCircle aria-hidden className="size-4 animate-spin" />
+        {t("courseAuthoring.draft.creatingCourse")}
+      </div>
+    );
+  }
+
   const renderCourseCreation = (
     proposal: ProposalView,
     waiting: boolean,

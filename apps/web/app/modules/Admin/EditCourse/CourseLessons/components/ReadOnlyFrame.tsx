@@ -30,6 +30,8 @@ const isAllowedControl = (element: Element | null) => {
     element.parentElement instanceof HTMLDetailsElement
   )
     return true;
+  if (element instanceof HTMLInputElement && element.type === "range")
+    return element.hasAttribute(READ_ONLY_ALLOW_ATTRIBUTE);
   if (element instanceof HTMLAnchorElement)
     return element.hasAttribute(READ_ONLY_ALLOW_ATTRIBUTE) && element.hasAttribute("href");
   return (
@@ -77,7 +79,9 @@ export const ReadOnlyFrame = ({
     if (!isOwnEvent(event)) return;
     if (
       isAllowedControl(
-        event.target instanceof Element ? event.target.closest("button, a[href], summary") : null,
+        event.target instanceof Element
+          ? event.target.closest("button, a[href], summary, input")
+          : null,
       )
     )
       return;
@@ -90,6 +94,7 @@ export const ReadOnlyFrame = ({
     if (!frame) return;
     const markReadOnly = () =>
       frame.querySelectorAll(READ_ONLY_FIELD_SELECTOR).forEach((field) => {
+        if (isAllowedControl(field)) return;
         field.setAttribute("readonly", "");
         field.setAttribute("aria-readonly", "true");
       });
