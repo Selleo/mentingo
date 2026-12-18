@@ -13,6 +13,8 @@ import { THREAD_STATUS } from "src/ai/utils/ai.type";
 import { ExternalAudioSessionStore } from "src/audio/external-audio-session.store";
 import { ExternalAudioService } from "src/audio/external-audio.service";
 
+import { createUnregisteredVoiceSigner } from "../../test/helpers/voice-session-signing";
+
 import type { LearnerTranscriptionPayload, LumaSocket } from "@mentingo/luma-sdk";
 import type { StartAudioBody } from "src/audio/types/audio.types";
 import type { WsUser } from "src/websocket/websocket.types";
@@ -115,7 +117,7 @@ function setup(practice: unknown = readyPractice) {
     store,
     { runWithTenant: async (_tenantId: string, work: () => Promise<void>) => work() } as never,
     publisher as never,
-    { session: jest.fn().mockResolvedValue(undefined) } as never,
+    createUnregisteredVoiceSigner(),
   );
   return { service, socket, store, repository, threadService, localization, aiService, publisher };
 }
