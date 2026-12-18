@@ -9,6 +9,8 @@ import { CourseGenerationSession } from "./CourseGenerationSession";
 import type { AuthoringChatMessage } from "./authoringChatTransport";
 import type {
   AuthoringConnectionState,
+  AuthoringEvent,
+  AuthoringSession,
   AuthoringTurn,
   AssetRequestView,
   CurriculumPreviewActions,
@@ -17,6 +19,7 @@ import type {
 const state = vi.hoisted(() => ({
   connection: "live" as AuthoringConnectionState,
   snapshotMissing: false,
+  deliver: null as null | ((event: AuthoringEvent) => void),
   reconnectAttempt: 0,
   missingDependency: false,
   assetRequests: [] as AssetRequestView[],
@@ -322,7 +325,14 @@ vi.mock("~/api/queries/useCourseAuthoringTurnHistoryQuery", () => ({
   }),
 }));
 vi.mock("./hooks/useCourseAuthoringSocket", () => ({
-  useCourseAuthoringSocket: (options: { reconnectAttempt: number }) => {
+  useCourseAuthoringSocket: (options: {
+    reconnectAttempt: number;
+    session?: AuthoringSession;
+    onEvent: (session: AuthoringSession, event: AuthoringEvent) => void;
+  }) => {
+    state.deliver = (event) => {
+      if (options.session) options.onEvent(options.session, event);
+    };
     state.reconnectAttempt = options.reconnectAttempt;
     return state.connection;
   },
@@ -522,6 +532,50 @@ describe("CourseGenerationSession proposal decisions", () => {
     const work = within(screen.getByTestId("request-draft-request-request"));
     expect(work.getByText(/Reading your request/)).toBeInTheDocument();
     expect(work.getByText("failed")).toBeInTheDocument();
+  });
+
+  it("removes draft actions during automatic creation and restores them on failure", () => {
+    state.courseCreationDecision = "pending";
+    state.groupedReview = true;
+    state.outlineOnly = true;
+    state.siblingTasks = [
+      {
+        taskId: "create-task",
+        requestId: "request-1",
+        kind: "edit",
+        status: "succeeded",
+        errorCode: null,
+        outputId: null,
+      },
+    ];
+    renderWith({ withQuery: true }).render(
+      <CourseGenerationSession
+        courseId="draft"
+        language="en"
+        sessionId="session"
+        embedded
+        isDraft
+      />,
+    );
+    const createButton = () => screen.queryByRole("button", { name: "Create course" });
+    expect(createButton()).toBeInTheDocument();
+    const deliver = (type: string, sequence: number) =>
+      act(() => {
+        state.deliver?.({
+          type,
+          sequence,
+          schemaVersion: 1,
+          sessionId: "session",
+          eventId: String(sequence),
+          occurredAt: new Date().toISOString(),
+          payload: { courseId: "draft" },
+        });
+      });
+    deliver("autonomous.apply_requested", 2);
+    expect(createButton()).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Creating your course");
+    deliver("autonomous.apply_failed", 3);
+    expect(createButton()).toBeInTheDocument();
   });
 
   it("keeps the created course in chat after the editor opens and the outline is approved", () => {
