@@ -9,24 +9,24 @@ import {
   type VoiceTimeRequest,
 } from "./schemas/voice-usage.schema";
 
-import type { VoiceSigningService } from "src/integration/voice-signing.service";
+import type { InstallationSigningService } from "src/integration/installation-signing.service";
 import type { RedisClient } from "src/redis/redis.types";
 class VoiceAuthorizationError extends ServiceUnavailableException {}
 
 export async function voiceRequest(
-  signer: VoiceSigningService,
+  signer: InstallationSigningService,
   tenantId: string,
   action: "capacity" | "summary" | "requests",
   request?: VoiceTimeRequest & { email: string },
 ) {
   const body = request ? JSON.stringify(request) : undefined;
-  const signed = await signer.admin(tenantId, action, body ?? "");
+  const signed = await signer.signVoiceAdminRequest(tenantId, action, body ?? "");
   if (!signed) return null;
   return sendVoiceRequest(signed, action, body);
 }
 
 async function sendVoiceRequest(
-  signed: NonNullable<Awaited<ReturnType<VoiceSigningService["admin"]>>>,
+  signed: NonNullable<Awaited<ReturnType<InstallationSigningService["signVoiceAdminRequest"]>>>,
   action: "capacity" | "summary" | "requests",
   body?: string,
 ) {
@@ -73,11 +73,11 @@ function decode(raw: string | null): VoiceUsage | undefined {
 }
 
 export async function readVoiceUsage(
-  signer: VoiceSigningService,
+  signer: InstallationSigningService,
   tenantId: string,
   redis: RedisClient,
 ) {
-  const signed = await signer.admin(tenantId, "summary", "");
+  const signed = await signer.signVoiceAdminRequest(tenantId, "summary", "");
   if (!signed) return null;
   const base = prefix(tenantId) + signed.origin + ":" + signed.keyId + ":";
   const version = await redis.get(prefix(tenantId) + "version").catch(() => null);

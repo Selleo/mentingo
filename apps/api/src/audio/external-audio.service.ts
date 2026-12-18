@@ -51,7 +51,7 @@ import { stripVoiceControlTags, VoiceMarkupDisplayParser } from "src/ai/utils/vo
 import { ExternalAudioSessionStore } from "src/audio/external-audio-session.store";
 import { hasAnyPermission } from "src/common/permissions/permission.utils";
 import { EnvService } from "src/env/services/env.service";
-import { VoiceSigningService } from "src/integration/voice-signing.service";
+import { InstallationSigningService } from "src/integration/installation-signing.service";
 import { LocalizationService } from "src/localization/localization.service";
 import { ENTITY_TYPE } from "src/localization/localization.types";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
@@ -111,7 +111,7 @@ export class ExternalAudioService {
     private readonly sessionStore: ExternalAudioSessionStore,
     private readonly tenantDbRunner: TenantDbRunnerService,
     @Inject(REALTIME_PUBLISHER) private readonly realtimePublisher: RealtimePublisher,
-    private readonly voiceSigningService: VoiceSigningService,
+    private readonly installationSigningService: InstallationSigningService,
   ) {}
 
   async startAudio(
@@ -336,7 +336,7 @@ export class ExternalAudioService {
 
     const voiceStartConfig = this.resolveVoiceStartConfig(context.voiceConfig);
 
-    const proof = await this.voiceSigningService.session(
+    const proof = await this.installationSigningService.signVoiceSession(
       currentUser.tenantId,
       currentUser.userId,
       sessionId,

@@ -7,7 +7,7 @@ export const installationSettings = pgTable(
   {
     singleton: boolean("singleton").primaryKey().default(true),
     missionControlOrigin: text("mission_control_origin"),
-    encryptedVoiceSigningKey: text("encrypted_voice_signing_key"),
+    encryptedSigningKey: text("encrypted_voice_signing_key"),
   },
   (table) => ({
     singletonCheck: check("installation_settings_singleton", sql`${table.singleton} IS TRUE`),

@@ -57,6 +57,7 @@ import { GroupSortFieldsOptions, GroupsFilterSchema } from "src/group/group.type
 import { IntegrationKeyTenant } from "src/integration/decorators/integration-key-tenant.decorator";
 import { IntegrationTenantOptional } from "src/integration/decorators/tenant-optional.decorator";
 import { IntegrationApiKeyGuard } from "src/integration/guards/integration-api-key.guard";
+import { InstallationSigningService } from "src/integration/installation-signing.service";
 import { IntegrationService } from "src/integration/integration.service";
 import { IntegrationKeyTenantContext } from "src/integration/integration.types";
 import {
@@ -95,7 +96,6 @@ import {
   type SetUserGroupsBody,
   type UnenrollGroupsPayload,
 } from "src/integration/schemas/integration.schema";
-import { VoiceSigningService } from "src/integration/voice-signing.service";
 import {
   tenantUsageSnapshotSchema,
   tenantUsageWindowSchema,
@@ -162,7 +162,7 @@ export class IntegrationController {
     private readonly userService: UserService,
     private readonly groupService: GroupService,
     private readonly courseService: CourseService,
-    private readonly voiceSigningService: VoiceSigningService,
+    private readonly installationSigningService: InstallationSigningService,
     private readonly learningFactsRepository: LearningFactsRepository,
   ) {}
 
@@ -446,7 +446,7 @@ export class IntegrationController {
     @IntegrationKeyTenant() keyTenant: IntegrationKeyTenantContext,
   ): Promise<BaseResponse<VoiceRegistrationResponse>> {
     assertCanManageTenants(actor, keyTenant);
-    return new BaseResponse(await this.voiceSigningService.register(body.origin));
+    return new BaseResponse(await this.installationSigningService.register(body.origin));
   }
 
   @Post("tenants/:tenantId/entitlements/events")

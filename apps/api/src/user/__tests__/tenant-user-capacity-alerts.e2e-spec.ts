@@ -8,7 +8,7 @@ import { match } from "ts-pattern";
 
 import { EmailAdapter } from "src/common/emails/adapters/email.adapter";
 import { VoiceThresholdEvent } from "src/events/tenant/voice.event";
-import { VoiceSigningService } from "src/integration/voice-signing.service";
+import { InstallationSigningService } from "src/integration/installation-signing.service";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
 import { announcements, userAnnouncements } from "src/storage/schema";
@@ -206,7 +206,7 @@ describe("Tenant user capacity alerts (e2e)", () => {
 
   it("sends a capacity hint after a committed seat change", async () => {
     const { admin } = await arrangeTenantAfterApproachingAlert();
-    await app.get(VoiceSigningService).register("http://127.0.0.1:57358");
+    await app.get(InstallationSigningService).register("http://127.0.0.1:57358");
     const fetchMock = jest.spyOn(global, "fetch").mockResolvedValue(Response.json({ ok: true }));
     try {
       await changeUserLimitAsSuperAdmin(admin, { ...ALERT_TEST_USER_LIMIT, maxUsers: 20 });

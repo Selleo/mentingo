@@ -3,7 +3,7 @@ import { Global, Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 
 import { TokenService } from "src/auth/token.service";
-import { VoiceSigningService } from "src/integration/voice-signing.service";
+import { InstallationSigningService } from "src/integration/installation-signing.service";
 import * as schema from "src/storage/schema";
 
 import { DatabaseMigrationService } from "./database-migration.service";
@@ -55,7 +55,7 @@ import type { DatabasePg } from "src/common";
     }),
   ],
   providers: [
-    VoiceSigningService,
+    InstallationSigningService,
     {
       provide: DB,
       inject: [DB_APP, TenantDbRunnerService],
@@ -69,7 +69,7 @@ import type { DatabasePg } from "src/common";
     TokenService,
   ],
   exports: [
-    VoiceSigningService,
+    InstallationSigningService,
     DB,
     DatabaseMigrationService,
     TenantDbRunnerService,

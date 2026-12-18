@@ -50,7 +50,7 @@ import { supportedLanguagesSchema } from "src/courses/schemas/course.schema";
 import { FileGuard } from "src/file/guards/file.guard";
 import { getBaseFileTypePipe } from "src/file/utils/baseFileTypePipe";
 import { buildFileTypeRegex } from "src/file/utils/fileTypeRegex";
-import { VoiceSigningService } from "src/integration/voice-signing.service";
+import { InstallationSigningService } from "src/integration/installation-signing.service";
 import { assertPlatformAssetUploadGrant } from "src/mcp/mcp-upload-grant.assertions";
 import { McpRequest } from "src/mcp/mcp.types";
 import { REDIS_CLIENT } from "src/redis/redis.tokens";
@@ -127,7 +127,7 @@ export class SettingsController {
   constructor(
     private readonly settingsService: SettingsService,
     @Inject(REDIS_CLIENT) private readonly voiceRedis: RedisClient,
-    private readonly voiceSigningService: VoiceSigningService,
+    private readonly installationSigningService: InstallationSigningService,
   ) {}
 
   @Get("voice-usage")
@@ -137,7 +137,7 @@ export class SettingsController {
     @CurrentUser() user: CurrentUserType,
   ): Promise<BaseResponse<VoiceUsage | null>> {
     return new BaseResponse(
-      await readVoiceUsage(this.voiceSigningService, user.tenantId, this.voiceRedis),
+      await readVoiceUsage(this.installationSigningService, user.tenantId, this.voiceRedis),
     );
   }
 
@@ -153,12 +153,17 @@ export class SettingsController {
   ): Promise<BaseResponse<boolean>> {
     const { period, poolHours } = input;
     try {
-      const result = await voiceRequest(this.voiceSigningService, user.tenantId, "requests", {
-        period,
-        poolHours,
-        customerNote: input.customerNote?.trim() || undefined,
-        email: user.email,
-      });
+      const result = await voiceRequest(
+        this.installationSigningService,
+        user.tenantId,
+        "requests",
+        {
+          period,
+          poolHours,
+          customerNote: input.customerNote?.trim() || undefined,
+          email: user.email,
+        },
+      );
       if (!result || typeof result !== "object" || !("ok" in result) || result.ok !== true)
         throw new ServiceUnavailableException();
       return new BaseResponse(true);

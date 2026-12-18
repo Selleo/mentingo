@@ -22,16 +22,16 @@ import { toPluginOrigin } from "./utils/integration-plugin-origin.utils";
 import type { VoiceSessionAuth } from "@mentingo/luma-sdk";
 
 // Keep the encryption context stable independently of how the key is stored.
-const VOICE_SIGNING_KEY_AAD = Buffer.from("voice-installation:v1");
+const INSTALLATION_SIGNING_KEY_AAD = Buffer.from("voice-installation:v1");
 const IV_BYTES = 12;
 const TAG_BYTES = 16;
 const KEY_FORMAT = { format: "der", type: "pkcs8" } as const;
 
 @Injectable()
-export class VoiceSigningService {
+export class InstallationSigningService {
   constructor(@Inject(DB_ADMIN) private readonly database: DatabasePg) {}
 
-  #cachedIdentity?: ReturnType<VoiceSigningService["decryptIdentity"]>;
+  #cachedIdentity?: ReturnType<InstallationSigningService["decryptIdentity"]>;
 
   private masterKey() {
     return Buffer.from(requireDefined(process.env.MASTER_KEY, "Missing encryption key"), "base64");
@@ -40,7 +40,7 @@ export class VoiceSigningService {
   private generateEncryptedPrivateKey() {
     const iv = randomBytes(IV_BYTES);
     const cipher = createCipheriv("aes-256-gcm", this.masterKey(), iv);
-    cipher.setAAD(VOICE_SIGNING_KEY_AAD);
+    cipher.setAAD(INSTALLATION_SIGNING_KEY_AAD);
     const key = generateKeyPairSync("ed25519").privateKey.export(KEY_FORMAT);
     const encrypted = Buffer.concat([cipher.update(key), cipher.final()]);
     return Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString("base64");
@@ -50,7 +50,7 @@ export class VoiceSigningService {
     const bytes = Buffer.from(encryptedPrivateKey, "base64");
     const keyOffset = IV_BYTES + TAG_BYTES;
     const decipher = createDecipheriv("aes-256-gcm", this.masterKey(), bytes.subarray(0, IV_BYTES));
-    decipher.setAAD(VOICE_SIGNING_KEY_AAD);
+    decipher.setAAD(INSTALLATION_SIGNING_KEY_AAD);
     decipher.setAuthTag(bytes.subarray(IV_BYTES, keyOffset));
     return createPrivateKey({
       key: Buffer.concat([decipher.update(bytes.subarray(keyOffset)), decipher.final()]),
@@ -62,7 +62,7 @@ export class VoiceSigningService {
     const privateKey = this.decryptPrivateKey(encryptedPrivateKey);
     const publicKey = createPublicKey(privateKey).export({ format: "jwk" }).x;
     if (!publicKey || privateKey.asymmetricKeyType !== "ed25519")
-      throw new Error("Invalid Voice key");
+      throw new Error("Invalid installation signing key");
     const keyId = createHash("sha256")
       .update(Buffer.from(publicKey, "base64url"))
       .digest("base64url");
@@ -73,7 +73,7 @@ export class VoiceSigningService {
     const [settings] = await this.database
       .select({
         origin: installationSettings.missionControlOrigin,
-        encryptedPrivateKey: installationSettings.encryptedVoiceSigningKey,
+        encryptedPrivateKey: installationSettings.encryptedSigningKey,
       })
       .from(installationSettings)
       .limit(1);
@@ -83,17 +83,17 @@ export class VoiceSigningService {
   private async getOrCreateIdentity(encryptedPrivateKey: string | null | undefined) {
     if (encryptedPrivateKey == null) {
       // Initialize only the missing key. A concurrent registration must keep the winner.
-      const encryptedVoiceSigningKey = this.generateEncryptedPrivateKey();
+      const encryptedSigningKey = this.generateEncryptedPrivateKey();
       await this.database
         .insert(installationSettings)
-        .values({ encryptedVoiceSigningKey })
+        .values({ encryptedSigningKey })
         .onConflictDoUpdate({
           target: installationSettings.singleton,
-          set: { encryptedVoiceSigningKey },
-          setWhere: isNull(installationSettings.encryptedVoiceSigningKey),
+          set: { encryptedSigningKey },
+          setWhere: isNull(installationSettings.encryptedSigningKey),
         });
       encryptedPrivateKey = (await this.settings())?.encryptedPrivateKey;
-      if (!encryptedPrivateKey) throw new Error("Missing Voice signing key");
+      if (!encryptedPrivateKey) throw new Error("Missing installation signing key");
     }
     if (this.#cachedIdentity?.encryptedPrivateKey !== encryptedPrivateKey) {
       this.#cachedIdentity = this.decryptIdentity(encryptedPrivateKey);
@@ -140,7 +140,7 @@ export class VoiceSigningService {
     return { timestamp, keyId, proof: ["v1", keyId, nonce, signature].join(".") };
   }
 
-  async session(
+  async signVoiceSession(
     tenant: string,
     user: string,
     session: string,
@@ -155,7 +155,11 @@ export class VoiceSigningService {
     return { voiceTimestamp: timestamp, voiceProof: proof };
   }
 
-  async admin(tenant: string, action: "capacity" | "summary" | "requests", body: string) {
+  async signVoiceAdminRequest(
+    tenant: string,
+    action: "capacity" | "summary" | "requests",
+    body: string,
+  ) {
     const installation = await this.installation();
     if (!installation) return;
     const method = action === "summary" ? "GET" : "POST";

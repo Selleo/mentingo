@@ -5,7 +5,7 @@ import { SUPPORTED_LANGUAGES, VOICE_ACTION, VOICE_SOCKET_EVENT } from "@repo/sha
 import { match } from "ts-pattern";
 
 import { THREAD_STATUS } from "src/ai/utils/ai.type";
-import { VoiceSigningService } from "src/integration/voice-signing.service";
+import { InstallationSigningService } from "src/integration/installation-signing.service";
 import { DB } from "src/storage/db/db.providers";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
@@ -327,12 +327,12 @@ describe("Voice mentor sessions over voice sockets (e2e)", () => {
 
   it("signs a voice session and forwards voice entitlement decisions until cutoff", async () => {
     const origin = "http://127.0.0.1:57358";
-    await app.get(VoiceSigningService).register(origin);
+    await app.get(InstallationSigningService).register(origin);
     const { lesson, socket, learner } = await arrangeEnrolledLearnerSocket();
     await arrangeStartedVoiceMentor(socket, fakeLuma, lesson.lessonId, sessionRunId);
     const auth = fakeLuma.connections[0].socket.handshake.auth;
     expect(auth.tenantId).toBe(tenantId);
-    const { keyId, publicKey } = await app.get(VoiceSigningService).discovery();
+    const { keyId, publicKey } = await app.get(InstallationSigningService).discovery();
     const [version, issuer, nonce, signature] = String(auth.voiceProof).split(".");
     expect([version, issuer]).toEqual(["v1", keyId]);
     const payload = JSON.stringify([

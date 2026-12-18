@@ -7,7 +7,7 @@ import { eq } from "drizzle-orm";
 import request from "supertest";
 
 import { EnvService } from "src/env/services/env.service";
-import { VoiceSigningService } from "src/integration/voice-signing.service";
+import { InstallationSigningService } from "src/integration/installation-signing.service";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 import { tenants, secrets, outboxEvents, installationSettings } from "src/storage/schema";
@@ -103,12 +103,12 @@ describe("plugin connection (e2e)", () => {
   });
 
   it("pins the managing integration origin and rejects subsequent destination changes", async () => {
-    const signer = app.get(VoiceSigningService);
+    const signer = app.get(InstallationSigningService);
     const origin = "https://control.test";
     const ordinary = await createApiKey({ isManaging: false });
     await register(ordinary.apiKey, origin).expect(404);
-    expect(await signer.session("tenant", "user", "session")).toBeUndefined();
-    expect(await signer.admin("tenant", "capacity", "")).toBeUndefined();
+    expect(await signer.signVoiceSession("tenant", "user", "session")).toBeUndefined();
+    expect(await signer.signVoiceAdminRequest("tenant", "capacity", "")).toBeUndefined();
     const managing = await createApiKey({ isManaging: true });
     for (const invalid of [
       "http://control.test",
@@ -123,7 +123,7 @@ describe("plugin connection (e2e)", () => {
       register(managing.apiKey, "https://CONTROL.test:443/").expect(200),
     ]);
     await register(managing.apiKey, "https://different.test").expect(409);
-    expect((await signer.admin("tenant", "summary", ""))?.origin).toBe(origin);
+    expect((await signer.signVoiceAdminRequest("tenant", "summary", ""))?.origin).toBe(origin);
     expect(first.body.data).toEqual({
       version: 1,
       algorithm: "Ed25519",
@@ -140,44 +140,41 @@ describe("plugin connection (e2e)", () => {
     await expect(dbAdmin.insert(installationSettings).values({})).rejects.toMatchObject({
       code: "23505",
     });
-    const signer = app.get(VoiceSigningService);
-    expect(await signer.session("tenant", "user", "session")).toBeUndefined();
+    const signer = app.get(InstallationSigningService);
+    expect(await signer.signVoiceSession("tenant", "user", "session")).toBeUndefined();
     const identity = await signer.discovery();
-    expect(await signer.admin("tenant", "summary", "")).toBeUndefined();
+    expect(await signer.signVoiceAdminRequest("tenant", "summary", "")).toBeUndefined();
     expect(await signer.register("https://control.test")).toEqual(identity);
     expect(await dbAdmin.select().from(installationSettings)).toHaveLength(1);
   });
 
   it("reuses the signing identity and detects tampering and rotation across replicas", async () => {
-    const signer = app.get(VoiceSigningService);
-    const replica = new VoiceSigningService(dbAdmin);
+    const signer = app.get(InstallationSigningService);
+    const replica = new InstallationSigningService(dbAdmin);
     const origin = "https://control.test";
     const original = await signer.register(origin);
     expect(await replica.discovery()).toEqual(original);
-    const first = await signer.admin("tenant", "summary", "");
-    const second = await signer.admin("tenant", "summary", "");
+    const first = await signer.signVoiceAdminRequest("tenant", "summary", "");
+    const second = await signer.signVoiceAdminRequest("tenant", "summary", "");
     expect(first?.keyId).toBe(original.keyId);
     expect(second?.keyId).toBe(original.keyId);
     expect(first?.headers["X-Voice-Proof"]).not.toBe(second?.headers["X-Voice-Proof"]);
 
     const singleton = eq(installationSettings.singleton, true);
     const [stored] = await dbAdmin.select().from(installationSettings).where(singleton);
-    if (!stored.encryptedVoiceSigningKey) throw new Error("Missing signing key");
-    const bytes = Buffer.from(stored.encryptedVoiceSigningKey, "base64");
+    if (!stored.encryptedSigningKey) throw new Error("Missing signing key");
+    const bytes = Buffer.from(stored.encryptedSigningKey, "base64");
     bytes[bytes.length - 1] ^= 1;
     await dbAdmin
       .update(installationSettings)
-      .set({ encryptedVoiceSigningKey: bytes.toString("base64") })
+      .set({ encryptedSigningKey: bytes.toString("base64") })
       .where(singleton);
-    await expect(signer.session("tenant", "user", "session")).rejects.toThrow();
+    await expect(signer.signVoiceSession("tenant", "user", "session")).rejects.toThrow();
 
-    await dbAdmin
-      .update(installationSettings)
-      .set({ encryptedVoiceSigningKey: null })
-      .where(singleton);
+    await dbAdmin.update(installationSettings).set({ encryptedSigningKey: null }).where(singleton);
     const replacement = await replica.discovery();
     expect(replacement.keyId).not.toBe(original.keyId);
-    expect(await signer.admin("tenant", "summary", "")).toMatchObject({
+    expect(await signer.signVoiceAdminRequest("tenant", "summary", "")).toMatchObject({
       origin,
       keyId: replacement.keyId,
     });

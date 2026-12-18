@@ -11,7 +11,7 @@ import { AnnouncementsRepository } from "src/announcements/announcements.reposit
 import { DatabasePg } from "src/common";
 import { UserNotificationsCreatedEvent } from "src/events/announcement/user-notifications-created.event";
 import { CapacityChangedEvent, VoiceThresholdEvent } from "src/events/tenant/voice.event";
-import { VoiceSigningService } from "src/integration/voice-signing.service";
+import { InstallationSigningService } from "src/integration/installation-signing.service";
 import { OutboxEventsHandler } from "src/outbox/outbox.decorators";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
 import { REDIS_CLIENT } from "src/redis/redis.tokens";
@@ -27,10 +27,10 @@ import { voiceAlert } from "./voice-alert";
 export class CapacityChangedHandler {
   constructor(
     @Inject(REDIS_CLIENT) private readonly redis: RedisClient,
-    private readonly voiceSigningService: VoiceSigningService,
+    private readonly installationSigningService: InstallationSigningService,
   ) {}
   async handleOutboxEvent(event: CapacityChangedEvent) {
-    await voiceRequest(this.voiceSigningService, event.tenantId, "capacity");
+    await voiceRequest(this.installationSigningService, event.tenantId, "capacity");
     await invalidateVoiceUsage(event.tenantId, this.redis);
   }
 }

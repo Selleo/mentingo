@@ -1,6 +1,6 @@
 import request from "supertest";
 
-import { VoiceSigningService } from "src/integration/voice-signing.service";
+import { InstallationSigningService } from "src/integration/installation-signing.service";
 import { REDIS_CLIENT } from "src/redis/redis.tokens";
 
 import {
@@ -53,7 +53,7 @@ describe("Settings access (e2e)", () => {
       percent: 0,
       asOf: Date.now(),
     };
-    await context.app.get(VoiceSigningService).register("http://127.0.0.1:57358");
+    await context.app.get(InstallationSigningService).register("http://127.0.0.1:57358");
     const fetchMock = jest.spyOn(global, "fetch").mockResolvedValue(Response.json(summary));
     try {
       const get = () =>
