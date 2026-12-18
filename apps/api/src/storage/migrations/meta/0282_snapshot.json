@@ -1,6 +1,6 @@
 {
-  "id": "b6a09cd4-9dcc-4bf7-8a92-8c269cbf00e3",
-  "prevId": "28437961-fdf6-4ed4-892a-9aa7c613223d",
+  "id": "4d6048d5-ad5a-452b-823a-040effc89910",
+  "prevId": "f0b12f66-a6d4-4870-b55a-b7151202f045",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -13972,35 +13972,6 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {}
     },
-    "public.installation_settings": {
-      "name": "installation_settings",
-      "schema": "",
-      "columns": {
-        "singleton": {
-          "name": "singleton",
-          "type": "boolean",
-          "primaryKey": true,
-          "notNull": true,
-          "default": true
-        },
-        "mission_control_origin": {
-          "name": "mission_control_origin",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "encrypted_voice_signing_key": {
-          "name": "encrypted_voice_signing_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
-    },
     "public.integration_api_keys": {
       "name": "integration_api_keys",
       "schema": "",
@@ -18207,6 +18178,86 @@
           "onDelete": "cascade"
         }
       },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.mcp_grant_versions": {
+      "name": "mcp_grant_versions",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "mcp_grant_versions_user_id_users_id_fk": {
+          "name": "mcp_grant_versions_user_id_users_id_fk",
+          "tableFrom": "mcp_grant_versions",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "tableTo": "users",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.mcp_oauth_records": {
+      "name": "mcp_oauth_records",
+      "schema": "",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "mcp_oauth_records_expiry_idx": {
+          "name": "mcp_oauth_records_expiry_idx",
+          "columns": [
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {}
     },
