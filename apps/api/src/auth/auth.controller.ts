@@ -249,7 +249,9 @@ export class AuthController {
   @Public()
   @Get("support/callback")
   @Validate({
-    request: [{ type: "query", name: "grant", schema: Type.String({ minLength: 1 }) }],
+    request: [
+      { type: "query", name: "grant", schema: Type.String({ minLength: 1 }), required: true },
+    ],
   })
   async supportCallback(
     @Query("grant") grant: string,

@@ -352,7 +352,7 @@
         "parameters": [
           {
             "name": "grant",
-            "required": false,
+            "required": true,
             "in": "query",
             "schema": {
               "minLength": 1,

@@ -154,6 +154,16 @@ describe("AuthController (e2e)", () => {
     });
   });
 
+  describe("GET /api/auth/support/callback", () => {
+    it("rejects a request without a grant", async () => {
+      const response = await request(app.getHttpServer())
+        .get("/api/auth/support/callback")
+        .expect(400);
+
+      expect(response.body.message).toEqual("Validation failed (query)");
+    });
+  });
+
   describe("POST /api/auth/register", () => {
     it("should register a new user", async () => {
       const user = await userFactory.withCredentials({ password: "Password123@" }).build();
