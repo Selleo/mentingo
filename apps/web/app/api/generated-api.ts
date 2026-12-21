@@ -42128,9 +42128,9 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
      * @request GET:/api/auth/support/callback
      */
     authControllerSupportCallback: (
-      query?: {
+      query: {
         /** @minLength 1 */
-        grant?: string;
+        grant: string;
       },
       params: RequestParams = {},
     ) =>
