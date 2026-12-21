@@ -1,13 +1,7 @@
 import { transcribePart } from "./openai-transcription";
-import { transcriptionEnabled } from "./transcript.utils";
 
 describe("OpenAI video captions", () => {
-  const original = process.env;
-  beforeEach(() => {
-    process.env = { ...original, OPENAI_API_KEY: "test-key", VIDEO_TRANSCRIPT_TENANTS: "demo" };
-  });
   afterEach(() => {
-    process.env = original;
     jest.restoreAllMocks();
   });
 
@@ -15,9 +9,7 @@ describe("OpenAI video captions", () => {
     const request = jest
       .spyOn(globalThis, "fetch")
       .mockResolvedValue(Response.json({ segments: [] }));
-    expect(transcriptionEnabled("demo")).toBe(true);
-    expect(transcriptionEnabled("other")).toBe(false);
-    await transcribePart(Buffer.from("fixture"));
+    await transcribePart(Buffer.from("fixture"), "test-key");
     expect(request).toHaveBeenCalledTimes(1);
     const [url, options] = request.mock.calls[0];
     expect(url).toBe("https://api.openai.com/v1/audio/transcriptions");
@@ -33,10 +25,8 @@ describe("OpenAI video captions", () => {
     const request = jest
       .spyOn(globalThis, "fetch")
       .mockResolvedValue(new Response(null, { status: 401 }));
-    await expect(transcribePart(Buffer.alloc(1))).rejects.toThrow("HTTP 401");
-    process.env.OPENAI_API_KEY = " ";
-    expect(transcriptionEnabled("demo")).toBe(false);
-    await expect(transcribePart(Buffer.alloc(1))).rejects.toThrow("not configured");
+    await expect(transcribePart(Buffer.alloc(1), "test-key")).rejects.toThrow("HTTP 401");
+    await expect(transcribePart(Buffer.alloc(1), " ")).rejects.toThrow("not configured");
     expect(request).toHaveBeenCalledTimes(1);
   });
 });

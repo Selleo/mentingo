@@ -17,9 +17,9 @@ People can follow training without sound, revisit difficult passages and find re
 
 ## How It Works
 
-After a new upload is processed, participating organizations can have speech transcribed by OpenAI. Authors can request generation for an existing recording or upload subtitles themselves. They can correct the wording and download a WebVTT file. Saving edits affects every use of that video and requires authority to edit all linked content. A competing update requires the author to refresh before saving again.
+All organizations with an OpenAI key get automatic transcription after a new upload is processed. Authors can request generation for an existing recording or upload subtitles themselves. They can correct the wording and download a WebVTT file. Saving edits affects every use of that video and requires authority to edit all linked content. A competing update requires the author to refresh before saving again.
 
-For participating organizations, new captions and saved corrections or imports automatically produce Polish and English tracks. A recording in one of these languages keeps its original and adds the other language. For mixed conversations, Original preserves language changes while Polish and English each cover the entire recording. The same timestamps apply across tracks. Learners can choose their caption language and independently read, search or copy a transcript in either language.
+With a key configured, new captions and saved corrections or imports automatically produce Polish and English tracks. A recording in one of these languages keeps its original and adds the other language. For mixed conversations, Original preserves language changes while Polish and English each cover the entire recording. The same timestamps apply across tracks. Learners can choose their caption language and independently read, search or copy a transcript in either language.
 
 Authors can request translations for existing captions, preview and download individual language tracks, and edit the original to regenerate translations. The original remains available during processing or if translation fails. Speaker identification and descriptions of non-speech sounds are outside this version. Third-party embeds retain their own controls.
 
@@ -27,9 +27,9 @@ Search uses the current recording in the relevant content language and respects 
 
 ## Key Technical Context
 
-- Automatic transcription requires a tenant opt-in and provider key. A failed background job leaves playback available. Automatic processing supports recordings up to six hours with known duration.
+- Mentingo uses the organization’s OpenAI key first and falls back to the server key. Without either key, authors can still import, edit and play captions. A failed background job leaves playback available. Automatic processing supports recordings up to six hours with known duration.
 - Mentingo uses the same transcript for Bunny and S3 video playback. Only the extracted audio is sent to OpenAI for transcription. OpenAI also receives caption text for translation and creates search embeddings from the original transcript. Translated tracks do not create extra global search results.
-- Video search indexing requires the same opt-in, including for manual uploads. Semantic matching requires compatible query and transcript embedding models. Keyword matching remains available for indexed captions.
+- Video search indexing uses the same key, including for manual uploads. Semantic matching requires compatible query and transcript embedding models. Keyword matching remains available for indexed captions.
 
 ## Test Evidence
 

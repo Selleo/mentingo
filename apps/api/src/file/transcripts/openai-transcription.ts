@@ -1,9 +1,8 @@
 import { OPENAI_MODELS } from "src/ai/utils/ai.type";
 
 // Only this OpenAI model currently supports native segment timing for the caption track.
-export async function transcribePart(audio: Buffer): Promise<unknown> {
-  const apiKey = process.env.OPENAI_API_KEY?.trim();
-  if (!apiKey) throw new Error("OpenAI transcription is not configured");
+export async function transcribePart(audio: Buffer, apiKey: string | undefined): Promise<unknown> {
+  if (!apiKey?.trim()) throw new Error("OpenAI transcription is not configured");
 
   const body = new FormData();
   body.append("model", OPENAI_MODELS.TRANSCRIBE);

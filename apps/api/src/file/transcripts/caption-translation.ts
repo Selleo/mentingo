@@ -3,8 +3,6 @@ import { SUPPORTED_LANGUAGES } from "@repo/shared";
 import { loadAiSdk, loadOpenAiSdk } from "src/ai/utils/ai-esm";
 import { OPENAI_MODELS } from "src/ai/utils/ai.type";
 
-import { transcriptionEnabled } from "./transcript.utils";
-
 import type { TranscriptTrack } from "./transcript.schema";
 import type { TranslatedCue } from "./transcript.types";
 
@@ -17,9 +15,9 @@ const system = [
   "Preserve names, product names, numbers, technical terms, tone and meaning. Use concise plain text only.",
 ].join(" ");
 
-async function translateBatch(texts: string[]): Promise<TranslatedCue[]> {
+async function translateBatch(texts: string[], apiKey: string): Promise<TranslatedCue[]> {
   const { createOpenAI } = await loadOpenAiSdk();
-  const provider = createOpenAI({ apiKey: process.env.OPENAI_API_KEY?.trim() });
+  const provider = createOpenAI({ apiKey });
   const { generateText, jsonSchema, Output } = await loadAiSdk();
   const translation = { anyOf: [{ type: "string" as const }, { type: "null" as const }] };
   const schema = jsonSchema<{ cues: TranslatedCue[] }>({
@@ -53,12 +51,12 @@ async function translateBatch(texts: string[]): Promise<TranslatedCue[]> {
 
 export async function translateCaptions(
   track: TranscriptTrack,
-  tenantId: string,
+  apiKey: string | undefined,
   translate = translateBatch,
 ) {
   const translated: TranslatedCue[] = [];
   for (let offset = 0; offset < track.segments.length; ) {
-    if (!transcriptionEnabled(tenantId)) throw new Error("Caption translation disabled");
+    if (!apiKey?.trim()) throw new Error("Caption translation disabled");
     const texts: string[] = [];
     let length = 0;
     while (offset < track.segments.length && texts.length < 48 && length < 5000) {
@@ -66,7 +64,7 @@ export async function translateCaptions(
       texts.push(text);
       length += text.length;
     }
-    const rows = await translate(texts);
+    const rows = await translate(texts, apiKey);
     if (
       !Array.isArray(rows) ||
       rows.length !== texts.length ||

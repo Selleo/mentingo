@@ -8,6 +8,8 @@ import { Injectable, type OnModuleDestroy } from "@nestjs/common";
 import { Worker, type Job } from "bullmq";
 
 import { BunnyStreamService } from "src/bunny/bunnyStream.service";
+import { resolveOpenAIKey } from "src/env/openai-api-key";
+import { EnvService } from "src/env/services/env.service";
 import { ResourceVideoDurationUpdatedEvent } from "src/events";
 import { OutboxEventsHandler } from "src/outbox/outbox.decorators";
 import { QUEUE_NAMES, QueueService } from "src/queue";
@@ -27,7 +29,6 @@ import {
   translationKey,
   PART_SECONDS,
   currentTranscript,
-  transcriptionEnabled,
   validTrack,
 } from "./transcript.utils";
 
@@ -44,7 +45,7 @@ export class TranscriptHandler {
   ) {}
   async handleOutboxEvent(event: ResourceVideoDurationUpdatedEvent) {
     const tenantId = dbAls.getStore()?.tenantId;
-    if (!tenantId || !transcriptionEnabled(tenantId)) return;
+    if (!tenantId) return;
     const { resourceId } = event.resourceVideoDurationUpdatedData;
     if (await this.transcriptRepository.isVideo(resourceId))
       await this.transcriptService.generate(resourceId);
@@ -61,6 +62,7 @@ export class TranscriptWorker implements OnModuleDestroy {
     private readonly transcriptRepository: TranscriptRepository,
     private readonly bunnyStreamService: BunnyStreamService,
     private readonly s3Service: S3Service,
+    private readonly envService: EnvService,
   ) {
     this.worker = new Worker<TranscriptJob>(
       QUEUE_NAMES.VIDEO_TRANSCRIPT,
@@ -87,7 +89,10 @@ export class TranscriptWorker implements OnModuleDestroy {
         const track: TranscriptTrack = JSON.parse(
           await this.s3Service.getFileContent(transcriptKey(job.data)),
         );
-        const translations = await translateCaptions(track, video.tenantId);
+        const translations = await translateCaptions(
+          track,
+          await resolveOpenAIKey(this.envService),
+        );
         await this.s3Service.uploadFile(
           Buffer.from(JSON.stringify(translations)),
           translationKey(job.data),
@@ -109,8 +114,9 @@ export class TranscriptWorker implements OnModuleDestroy {
     }
     if (state?.status !== "processing" || state.revision !== job.data.revision) return;
     try {
-      if (!transcriptionEnabled(video.tenantId)) throw new Error("Disabled");
-      const track = await this.transcribe(video);
+      const apiKey = await resolveOpenAIKey(this.envService);
+      if (!apiKey) throw new Error("Disabled");
+      const track = await this.transcribe(video, apiKey);
       if (!validTrack(track, video.metadata?.durationSeconds)) throw new Error("Invalid captions");
       await this.transcriptService.publish(video, track);
     } catch {
@@ -119,7 +125,7 @@ export class TranscriptWorker implements OnModuleDestroy {
       throw new Error("Video transcription failed");
     }
   }
-  private async transcribe(video: VideoResource) {
+  private async transcribe(video: VideoResource, apiKey: string) {
     const duration = video.metadata?.durationSeconds;
     if (!duration || duration > MAX_SECONDS) throw new Error("Unsupported duration");
     const bunnyId = getBunnyVideoId(video.reference);
@@ -161,10 +167,9 @@ export class TranscriptWorker implements OnModuleDestroy {
       );
       const track: TranscriptTrack = { language: "und", segments: [], source: "ai" };
       for (const [index, name] of (await readdir(dir)).sort().entries()) {
-        if (!transcriptionEnabled(video.tenantId)) throw new Error("Disabled");
         const audio = await readFile(join(dir, name));
         const part = parseSpeech(
-          await transcribePart(audio),
+          await transcribePart(audio, apiKey),
           index * PART_SECONDS * 1000,
           Math.round(duration * 1000),
         );

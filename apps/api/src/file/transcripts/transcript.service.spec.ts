@@ -20,7 +20,7 @@ const track: TranscriptTrack = {
   segments: [{ startMs: 0, endMs: 500, text: "Test" }],
 };
 
-function fixture() {
+function fixture(storedKey?: string) {
   const video: VideoResource = {
     tenantId: actor.tenantId,
     id: "resource",
@@ -41,11 +41,31 @@ function fixture() {
     { assertCanUpload } as unknown as Dependencies[1],
     { uploadFile } as unknown as Dependencies[2],
     { enqueue } as unknown as Dependencies[3],
+    { getEnv: jest.fn().mockResolvedValue({ value: storedKey }) } as unknown as Dependencies[4],
   );
   return { service, video, bindings, transition, assertCanUpload, uploadFile, enqueue };
 }
 
 describe("shared video caption ownership", () => {
+  const originalEnv = process.env;
+  beforeEach(() => {
+    process.env = { ...originalEnv, OPENAI_API_KEY: "" };
+  });
+  afterEach(() => {
+    process.env = originalEnv;
+  });
+  it("uses a stored key with no server key and never queues credentials", async () => {
+    const { service, video, enqueue } = fixture("tenant-secret");
+    await service.generate(video.id);
+    expect(enqueue).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(enqueue.mock.calls)).not.toContain("tenant-secret");
+  });
+  it("leaves automatic speech disabled when neither key exists", async () => {
+    const { service, video, enqueue, transition } = fixture();
+    await service.generate(video.id);
+    expect(enqueue).not.toHaveBeenCalled();
+    expect(transition).not.toHaveBeenCalled();
+  });
   it("denies edits when one parent is outside the author's scope", async () => {
     const { service, bindings, assertCanUpload, uploadFile } = fixture();
     bindings.mockResolvedValue([
@@ -96,7 +116,6 @@ describe("caption translation jobs", () => {
     process.env = {
       ...originalEnv,
       OPENAI_API_KEY: "fixture",
-      VIDEO_TRANSCRIPT_TENANTS: actor.tenantId,
     };
   });
   afterEach(() => {

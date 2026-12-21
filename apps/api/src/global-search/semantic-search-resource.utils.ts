@@ -1,14 +1,13 @@
 import { RESOURCE_VISIBILITY, SUPPORTED_LANGUAGES } from "@repo/shared";
 import { sql } from "drizzle-orm";
 
-import { transcriptionEnabled } from "src/file/transcripts/transcript.utils";
 import { SEARCH_EXTRACTABLE_FILE_TYPES } from "src/ingestion/ingestion.config";
 import { RICH_TEXT_RELATIONSHIP_TYPES } from "src/resource-library/resource-library.constants";
 
 import { SEARCH_ENTITY_TYPES } from "./global-search.constants";
 
 /** Canonical file bindings, scoped before projecting search sources. No file/provider I/O. */
-export function semanticSearchResourceSources(tenantId: string) {
+export function semanticSearchResourceSources(tenantId: string, includeVideos = false) {
   return sql`
     WITH entity_locales AS (
       SELECT ${SEARCH_ENTITY_TYPES.LESSON}::text AS entity_type, l.id AS entity_id,
@@ -47,7 +46,7 @@ export function semanticSearchResourceSources(tenantId: string) {
         AND (r.content_type IN (${sql.join(
           SEARCH_EXTRACTABLE_FILE_TYPES.map((type) => sql`${type}`),
           sql`, `,
-        )}) OR (${transcriptionEnabled(tenantId)} AND r.content_type LIKE 'video/%' AND r.video_transcript->>'status' = 'ready'
+        )}) OR (${includeVideos} AND r.content_type LIKE 'video/%' AND r.video_transcript->>'status' = 'ready'
           AND r.video_transcript->>'reference' = r.reference
           AND strpos(e.body->>locale.lang, r.id::text) > 0))
         AND locale.lang IN (${sql.join(

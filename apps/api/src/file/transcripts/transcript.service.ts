@@ -9,19 +9,15 @@ import {
 import { ENTITY_TYPES, PERMISSIONS } from "@repo/shared";
 
 import { hasPermission } from "src/common/permissions/permission.utils";
+import { resolveOpenAIKey } from "src/env/openai-api-key";
+import { EnvService } from "src/env/services/env.service";
 import { QueueService, QUEUE_NAMES } from "src/queue";
 import { S3Service } from "src/s3/s3.service";
 
 import { VideoUploadAuthorizationService } from "../video-upload-authorization.service";
 
 import { TranscriptRepository } from "./transcript.repository";
-import {
-  currentTranscript,
-  transcriptKey,
-  translationKey,
-  transcriptionEnabled,
-  validTrack,
-} from "./transcript.utils";
+import { currentTranscript, transcriptKey, translationKey, validTrack } from "./transcript.utils";
 
 import type { TranscriptResponse, SaveTranscript, TranscriptTrack } from "./transcript.schema";
 import type { VideoResource, TranscriptJob } from "./transcript.types";
@@ -34,6 +30,7 @@ export class TranscriptService {
     private readonly videoUploadAuthorizationService: VideoUploadAuthorizationService,
     private readonly s3Service: S3Service,
     private readonly queueService: QueueService,
+    private readonly envService: EnvService,
   ) {}
   private async authorize(video: VideoResource, actor: CurrentUserType) {
     if (actor.tenantId !== video.tenantId) throw new ForbiddenException();
@@ -63,7 +60,7 @@ export class TranscriptService {
     const result: TranscriptResponse = {
       status: state?.status ?? "missing",
       shared,
-      canGenerate: !!editor && transcriptionEnabled(video.tenantId),
+      canGenerate: !!editor && !!(await resolveOpenAIKey(this.envService)),
     };
     if (editor) {
       result.filename = video.metadata?.originalFilename;
@@ -99,7 +96,7 @@ export class TranscriptService {
   async generate(resourceId: string, actor?: CurrentUserType) {
     const video = await this.transcriptRepository.video(resourceId);
     if (actor) await this.authorize(video, actor);
-    if (!transcriptionEnabled(video.tenantId)) return;
+    if (!(await resolveOpenAIKey(this.envService))) return;
     const state = currentTranscript(video);
     if (actor && state?.status === "ready") {
       if (state.translation?.status === "processing") return;
@@ -156,7 +153,7 @@ export class TranscriptService {
       status: "ready" as const,
     };
     try {
-      if (transcriptionEnabled(video.tenantId)) await this.queueTranslations(video, state);
+      if (!!(await resolveOpenAIKey(this.envService))) await this.queueTranslations(video, state);
       else await this.transcriptRepository.transition(video, state);
     } catch (error) {
       if (error instanceof ConflictException) await this.s3Service.deleteFile(key);

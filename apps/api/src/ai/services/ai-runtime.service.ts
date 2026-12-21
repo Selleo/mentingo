@@ -41,6 +41,7 @@ import { aiJudgeJudgementSchema, generateTranslationSchema } from "src/ai/utils/
 import { OPENAI_MODELS } from "src/ai/utils/ai.type";
 import { FallbackLanguageModel } from "src/ai/utils/fallback-language-model";
 import { NativeLumaLanguageModel } from "src/ai/utils/native-luma-language-model";
+import { resolveOpenAIKey } from "src/env/openai-api-key";
 import { EnvService } from "src/env/services/env.service";
 import { dbAls } from "src/storage/db/db-als.store";
 
@@ -80,10 +81,7 @@ export class AiRuntimeService {
     const { createOpenAI } = await loadOpenAiSdk();
 
     return createOpenAI({
-      apiKey: await this.envService
-        .getEnv("OPENAI_API_KEY")
-        .then((r) => r.value)
-        .catch(() => process.env.OPENAI_API_KEY),
+      apiKey: await resolveOpenAIKey(this.envService),
     });
   }
 

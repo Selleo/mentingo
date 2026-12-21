@@ -369,4 +369,4 @@ pnpm eval:ai --mode captions --case speech-pl --case speech-en --allow-model-req
 pnpm eval:ai --mode captions --case captions-pl --case captions-en --case captions-mixed --case captions-instructions --allow-model-requests --out /tmp/mentingo-captions.json
 ```
 
-Each case makes a billable OpenAI request. The runner uses a synthetic tenant in its own process and writes local results without Langfuse recording. Review every original and track against the video caption matrix, including natural phrasing, omissions and language consistency. Report this review separately from the automated exit code.
+Each case makes a billable OpenAI request. The runner uses the shell key directly for synthetic inputs and writes local results without Langfuse recording. Review every original and track against the video caption matrix, including natural phrasing, omissions and language consistency. Report this review separately from the automated exit code.

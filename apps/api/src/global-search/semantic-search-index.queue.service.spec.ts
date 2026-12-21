@@ -21,14 +21,18 @@ describe("file source reconciliation", () => {
       getJob: jest.fn().mockResolvedValue(undefined),
     };
     const queue = { getQueue: jest.fn().mockReturnValue(jobs), enqueue: jest.fn() };
-    const service = new SemanticSearchIndexQueueService(repository as never, queue as never);
+    const service = new SemanticSearchIndexQueueService(
+      repository as never,
+      queue as never,
+      { getEnv: jest.fn().mockResolvedValue({ value: "stored" }) } as never,
+    );
     return { repository, queue, service };
   }
 
   it("discovers canonical files before reading and enqueueing pending sources", async () => {
     const { repository, queue, service } = setup();
     const result = await service.reconcile("tenant");
-    expect(repository.synchronizeResourceDocuments).toHaveBeenCalledTimes(1);
+    expect(repository.synchronizeResourceDocuments).toHaveBeenCalledWith(true);
     expect(repository.synchronizeResourceDocuments.mock.invocationCallOrder[0]).toBeLessThan(
       repository.findPending.mock.invocationCallOrder[0],
     );
@@ -54,7 +58,7 @@ describe("file source reconciliation", () => {
     expect(repository.synchronizeResourceDocuments).not.toHaveBeenCalled();
     expect(repository.cleanupDeleted).not.toHaveBeenCalled();
     expect(repository.findPending).not.toHaveBeenCalled();
-    expect(repository.previewPendingCount).toHaveBeenCalledWith(50, 0);
+    expect(repository.previewPendingCount).toHaveBeenCalledWith(50, 0, true);
     expect(queue.getQueue).not.toHaveBeenCalled();
     expect(queue.enqueue).not.toHaveBeenCalled();
   });

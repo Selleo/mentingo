@@ -71,55 +71,48 @@ export async function runCaptionCases(ids: string[], path: string) {
     !process.env.OPENAI_API_KEY?.trim()
   )
     throw new Error("Check case selection and OpenAI configuration");
-  const tenant = "synthetic-caption-evaluation";
-  const previous = process.env.VIDEO_TRANSCRIPT_TENANTS;
   const results = [];
-  try {
-    process.env.VIDEO_TRANSCRIPT_TENANTS = tenant;
-    for (const item of speech) {
-      const dir = mkdtempSync(join(tmpdir(), "caption-eval-"));
-      let audio: Buffer;
-      try {
-        const input = join(dir, "speech.aiff");
-        execFileSync("say", ["-v", item.voice, "-o", input, item.text]);
-        audio = execFileSync("ffmpeg", [
-          "-v",
-          "error",
-          "-i",
-          input,
-          "-ar",
-          "16000",
-          "-ac",
-          "1",
-          "-f",
-          "mp3",
-          "pipe:1",
-        ]);
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
-      }
-      const track = parseSpeech(await transcribePart(audio), 0);
-      results.push({
-        id: item.id,
-        model: OPENAI_MODELS.TRANSCRIBE,
-        original: item.text,
-        track,
-        errors: checkSpeech(item.text, track),
-      });
+  const apiKey = process.env.OPENAI_API_KEY.trim();
+  for (const item of speech) {
+    const dir = mkdtempSync(join(tmpdir(), "caption-eval-"));
+    let audio: Buffer;
+    try {
+      const input = join(dir, "speech.aiff");
+      execFileSync("say", ["-v", item.voice, "-o", input, item.text]);
+      audio = execFileSync("ffmpeg", [
+        "-v",
+        "error",
+        "-i",
+        input,
+        "-ar",
+        "16000",
+        "-ac",
+        "1",
+        "-f",
+        "mp3",
+        "pipe:1",
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
-    for (const item of selected) {
-      const tracks = await translateCaptions(sourceTrack(item), tenant);
-      results.push({
-        id: item.id,
-        model: OPENAI_MODELS.TRANSLATION,
-        original: item.texts,
-        tracks,
-        errors: checkCaptions(item, tracks),
-      });
-    }
-  } finally {
-    if (previous === undefined) delete process.env.VIDEO_TRANSCRIPT_TENANTS;
-    else process.env.VIDEO_TRANSCRIPT_TENANTS = previous;
+    const track = parseSpeech(await transcribePart(audio, apiKey), 0);
+    results.push({
+      id: item.id,
+      model: OPENAI_MODELS.TRANSCRIBE,
+      original: item.text,
+      track,
+      errors: checkSpeech(item.text, track),
+    });
+  }
+  for (const item of selected) {
+    const tracks = await translateCaptions(sourceTrack(item), apiKey);
+    results.push({
+      id: item.id,
+      model: OPENAI_MODELS.TRANSLATION,
+      original: item.texts,
+      tracks,
+      errors: checkCaptions(item, tracks),
+    });
   }
   writeFileSync(path, JSON.stringify({ version: catalogue.version, results }, null, 2), {
     mode: 0o600,

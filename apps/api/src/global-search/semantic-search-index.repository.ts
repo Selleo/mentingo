@@ -93,9 +93,9 @@ export class SemanticSearchIndexRepository {
       ))`;
   }
 
-  async synchronizeResourceDocuments() {
+  async synchronizeResourceDocuments(includeVideos = false) {
     const tenantId = this.tenantId();
-    const sources = semanticSearchResourceSources(tenantId);
+    const sources = semanticSearchResourceSources(tenantId, includeVideos);
     await this.db.transaction(async (trx) => {
       await trx.execute(sql`${sources}
         DELETE FROM search_documents s
@@ -140,7 +140,9 @@ export class SemanticSearchIndexRepository {
         AND ${searchChunks.sourceRevision} = CASE WHEN ${
           resources.id
         } IS NULL THEN '' ELSE ${semanticSearchResourceRevision()} END
-        AND (${resources.contentType} IS NULL OR ${resources.contentType} NOT LIKE 'video/%' OR ${searchChunks.metadata} ? 'videoCues')
+        AND (${resources.contentType} IS NULL OR ${resources.contentType} NOT LIKE 'video/%' OR ${
+          searchChunks.metadata
+        } ? 'videoCues')
         AND ${searchChunks.indexVersion} = ${SEMANTIC_SEARCH_INDEX_VERSION}
     )`,
       ),
@@ -159,8 +161,8 @@ export class SemanticSearchIndexRepository {
       .offset(offset);
   }
 
-  async previewPendingCount(limit: number, offset = 0): Promise<number> {
-    const sources = semanticSearchResourceSources(this.tenantId());
+  async previewPendingCount(limit: number, offset = 0, includeVideos = false): Promise<number> {
+    const sources = semanticSearchResourceSources(this.tenantId(), includeVideos);
     const pending = this.pendingSourcesQuery();
     const result = await this.db.execute(sql`${sources}, pending_keys AS (
       SELECT p.entity_type, p.entity_id, p.document_type, p.language FROM (${pending}) p
@@ -290,7 +292,18 @@ export class SemanticSearchIndexRepository {
           sourceRevision: source.sourceRevision,
           embeddingModel: identity.model,
           indexVersion: SEMANTIC_SEARCH_INDEX_VERSION,
-          metadata: sql`${JSON.stringify(source.videoCues ? { ...source.metadata, videoCues: source.videoCues[chunkIndex], video: { resourceId: source.metadata.resourceId, startMs: source.videoCues[chunkIndex][0].startMs } } : source.metadata)}::text::jsonb`,
+          metadata: sql`${JSON.stringify(
+            source.videoCues
+              ? {
+                  ...source.metadata,
+                  videoCues: source.videoCues[chunkIndex],
+                  video: {
+                    resourceId: source.metadata.resourceId,
+                    startMs: source.videoCues[chunkIndex][0].startMs,
+                  },
+                }
+              : source.metadata,
+          )}::text::jsonb`,
         })),
       );
       return true;

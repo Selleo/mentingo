@@ -514,7 +514,9 @@ integration("HybridSearchRepository real PostgreSQL integration", () => {
     const resourceId = await attachment();
     if (reason === "hidden" || reason === "private")
       await fixtureDb.execute(
-        sql`UPDATE resources SET visibility = ${reason === "hidden" ? RESOURCE_VISIBILITY.HIDDEN : RESOURCE_VISIBILITY.PRIVATE} WHERE id = ${resourceId}`,
+        sql`UPDATE resources SET visibility = ${
+          reason === "hidden" ? RESOURCE_VISIBILITY.HIDDEN : RESOURCE_VISIBILITY.PRIVATE
+        } WHERE id = ${resourceId}`,
       );
     if (reason === "archived")
       await fixtureDb.execute(sql`UPDATE resources SET archived = true WHERE id = ${resourceId}`);
@@ -635,7 +637,11 @@ integration("HybridSearchRepository real PostgreSQL integration", () => {
     await contentFile(SEARCH_ENTITY_TYPES.NEWS, { scopeTenant: otherTenantId });
     const index = new SemanticSearchIndexRepository(fixtureDb);
     const queue = { getQueue: jest.fn(), enqueue: jest.fn() };
-    const service = new SemanticSearchIndexQueueService(index, queue as never);
+    const service = new SemanticSearchIndexQueueService(
+      index,
+      queue as never,
+      { getEnv: jest.fn().mockResolvedValue({ value: "stored" }) } as never,
+    );
     await dbAls.run({ tenantId }, async () => {
       expect(await service.reconcile(tenantId, { dryRun: true, limit: 50 })).toEqual({
         pending: 2,

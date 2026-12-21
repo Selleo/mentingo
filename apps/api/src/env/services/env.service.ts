@@ -21,6 +21,7 @@ import {
   SERVICE_GROUPS,
 } from "src/env/env.config";
 import { entraDirectoryIdSchema } from "src/env/env.schema";
+import { resolveOpenAIKey } from "src/env/openai-api-key";
 import { EnvRepository } from "src/env/repositories/env.repository";
 import { resolveVoiceTtsProvider } from "src/env/voice-tts-provider";
 import { UpdateEnvEvent } from "src/events";
@@ -233,13 +234,7 @@ export class EnvService {
   }
 
   async getAIConfigured() {
-    const aiKey = await this.getEnv("OPENAI_API_KEY")
-      .then((r) => r.value)
-      .catch(() => process.env.OPENAI_API_KEY);
-
-    const enabled = !!aiKey;
-
-    return { enabled };
+    return { enabled: !!(await resolveOpenAIKey(this)) };
   }
 
   async getLumaConfigured() {

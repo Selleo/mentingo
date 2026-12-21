@@ -35,14 +35,6 @@ export function validTrack(track: TranscriptTrack, duration?: number) {
     })
   );
 }
-export function transcriptionEnabled(tenantId: string) {
-  return Boolean(
-    process.env.OPENAI_API_KEY?.trim() &&
-      process.env.VIDEO_TRANSCRIPT_TENANTS?.split(",")
-        .map((value) => value.trim())
-        .includes(tenantId),
-  );
-}
 
 export const PART_SECONDS = 1800;
 export function parseSpeech(input: unknown, offset: number, durationMs = Infinity) {
