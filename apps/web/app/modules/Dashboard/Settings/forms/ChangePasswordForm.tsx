@@ -8,20 +8,13 @@ import { useChangePassword } from "~/api/mutations/useChangePassword";
 import { usePasswordStatusSuspense } from "~/api/queries";
 import PasswordValidationDisplay from "~/components/PasswordValidation/PasswordValidationDisplay";
 import { Button } from "~/components/ui/button";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-  CardFooter,
-} from "~/components/ui/card";
 import { FormValidationError } from "~/components/ui/form-validation-error";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { cn } from "~/lib/utils";
 
 import { SETTINGS_PAGE_HANDLES } from "../../../../../e2e/data/settings/handles";
+import { SettingsSection } from "../components/SettingsSection";
 import { passwordSchema } from "../schema/password.schema";
 
 import type { ChangePasswordBody } from "~/api/generated-api";
@@ -81,79 +74,18 @@ export default function ChangePasswordForm() {
 
   return (
     <FormProvider {...methods}>
-      <Card id="change-password">
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <CardHeader>
-            <CardTitle className="h5">
-              {t(
-                hasPassword ? "changePasswordView.header" : "changePasswordView.setPasswordHeader",
-              )}
-            </CardTitle>
-            <CardDescription className="body-lg-md">
-              {t(
-                hasPassword
-                  ? "changePasswordView.subHeader"
-                  : "changePasswordView.setPasswordSubHeader",
-              )}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {hasPassword && (
-              <>
-                <Label htmlFor="oldPassword" className="body-base-md">
-                  {t("changePasswordView.field.oldPassword")}
-                </Label>
-                <Input
-                  id="oldPassword"
-                  type="password"
-                  data-testid={SETTINGS_PAGE_HANDLES.PASSWORD_OLD}
-                  className={cn({
-                    "border-red-500 focus:!ring-red-500": errors.oldPassword,
-                  })}
-                  {...register("oldPassword")}
-                />
-                {errors.oldPassword?.message && (
-                  <FormValidationError message={t(errors.oldPassword.message)} />
-                )}
-              </>
-            )}
-
-            <div className="space-y-2">
-              <Label htmlFor="newPassword" className="body-base-md">
-                {t("changePasswordView.field.newPassword")}
-              </Label>
-              <Input
-                id="newPassword"
-                type="password"
-                data-testid={SETTINGS_PAGE_HANDLES.PASSWORD_NEW}
-                className={cn({
-                  "border-red-500 focus:!ring-red-500": errors.newPassword,
-                })}
-                {...register("newPassword")}
-              />
-
-              <Label htmlFor="confirmPassword" className="body-base-md">
-                {t("changePasswordView.field.confirmPassword")}
-              </Label>
-              <Input
-                id="confirmPassword"
-                type="password"
-                data-testid={SETTINGS_PAGE_HANDLES.PASSWORD_CONFIRM}
-                className={cn({
-                  "border-red-500 focus:!ring-red-500": errors.confirmPassword,
-                })}
-                {...register("confirmPassword")}
-              />
-
-              <div id="password-hints" className="mb-3">
-                <PasswordValidationDisplay
-                  fieldName="newPassword"
-                  confirmFieldName="confirmPassword"
-                />
-              </div>
-            </div>
-          </CardContent>
-          <CardFooter className="border-t px-6 py-4">
+      <form id="change-password" onSubmit={handleSubmit(onSubmit)}>
+        <SettingsSection
+          title={t(
+            hasPassword ? "changePasswordView.header" : "changePasswordView.setPasswordHeader",
+          )}
+          description={t(
+            hasPassword
+              ? "changePasswordView.subHeader"
+              : "changePasswordView.setPasswordSubHeader",
+          )}
+          contentClassName="grid grid-cols-1 gap-mds-16 md:grid-cols-2"
+          footer={
             <Button
               disabled={!isValid}
               type="submit"
@@ -161,9 +93,63 @@ export default function ChangePasswordForm() {
             >
               {t("common.button.save")}
             </Button>
-          </CardFooter>
-        </form>
-      </Card>
+          }
+        >
+          {hasPassword && (
+            <div className="flex flex-col gap-mds-8 md:col-span-2">
+              <Label htmlFor="oldPassword" className="text-sm font-semibold text-mds-text">
+                {t("changePasswordView.field.oldPassword")}
+              </Label>
+              <Input
+                id="oldPassword"
+                type="password"
+                data-testid={SETTINGS_PAGE_HANDLES.PASSWORD_OLD}
+                className={cn({
+                  "border-red-500 focus:!ring-red-500": errors.oldPassword,
+                })}
+                {...register("oldPassword")}
+              />
+              {errors.oldPassword?.message && (
+                <FormValidationError message={t(errors.oldPassword.message)} />
+              )}
+            </div>
+          )}
+
+          <div className="flex flex-col gap-mds-8">
+            <Label htmlFor="newPassword" className="text-sm font-semibold text-mds-text">
+              {t("changePasswordView.field.newPassword")}
+            </Label>
+            <Input
+              id="newPassword"
+              type="password"
+              data-testid={SETTINGS_PAGE_HANDLES.PASSWORD_NEW}
+              className={cn({
+                "border-red-500 focus:!ring-red-500": errors.newPassword,
+              })}
+              {...register("newPassword")}
+            />
+          </div>
+
+          <div className="flex flex-col gap-mds-8">
+            <Label htmlFor="confirmPassword" className="text-sm font-semibold text-mds-text">
+              {t("changePasswordView.field.confirmPassword")}
+            </Label>
+            <Input
+              id="confirmPassword"
+              type="password"
+              data-testid={SETTINGS_PAGE_HANDLES.PASSWORD_CONFIRM}
+              className={cn({
+                "border-red-500 focus:!ring-red-500": errors.confirmPassword,
+              })}
+              {...register("confirmPassword")}
+            />
+          </div>
+
+          <div id="password-hints" className="md:col-span-2">
+            <PasswordValidationDisplay fieldName="newPassword" confirmFieldName="confirmPassword" />
+          </div>
+        </SettingsSection>
+      </form>
     </FormProvider>
   );
 }

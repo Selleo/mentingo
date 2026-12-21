@@ -191,7 +191,16 @@
       "untrustedDirectory": "Esta cuenta no pertenece al directorio de Entra ID de su organización.",
       "save": "No se pudieron guardar los métodos de acceso.",
       "load": "No se pudieron cargar los métodos de acceso."
-    }
+    },
+    "methodDescriptions": {
+      "password": "Correo electrónico y contraseña",
+      "magicLink": "Enlace de acceso de un solo uso por correo, sin contraseña",
+      "google": "Cuenta de Google Workspace",
+      "microsoft": "Cuenta de Microsoft 365",
+      "slack": "Cuenta del espacio de trabajo de Slack",
+      "entraId": "Inicio de sesión único para toda la organización"
+    },
+    "requiresConfiguration": "Requiere configuración en el entorno"
   },
   "mcpConnection": {
     "platformLogo": "Logotipo de la plataforma",
@@ -2046,7 +2055,11 @@
         "slack_authorization": "Slack OAuth",
         "openAI": "OpenAI",
         "luma": "Luma",
-        "livekit": "LiveKit"
+        "livekit": "LiveKit",
+        "competencies": "Competencias",
+        "google_calendar": "Google Calendar",
+        "entra_id_authorization": "Microsoft Entra ID",
+        "google_workspace_directory_sync": "Sincronización del directorio de Google Workspace"
       },
       "serviceDescriptions": {
         "phishing": "Realiza ejercicios controlados y asigna formación tras acciones de riesgo.",
@@ -2059,7 +2072,11 @@
         "slack_authorization": "Permitir que los usuarios inicien sesión con su cuenta Slack",
         "openAI": "Habilitar las funciones de AI Mentor",
         "luma": "Habilite las funciones de generación de cursos de IA",
-        "livekit": "Configura LiveKit para habilitar sesiones de vídeo de formación en vivo en línea. Sin él, solo estarán disponibles las formaciones presenciales."
+        "livekit": "Configura LiveKit para habilitar sesiones de vídeo de formación en vivo en línea. Sin él, solo estarán disponibles las formaciones presenciales.",
+        "competencies": "Sigue los perfiles de competencias y las evaluaciones de las personas de tu organización.",
+        "google_calendar": "Sincroniza las formaciones en directo con los calendarios de Google.",
+        "entra_id_authorization": "Permite iniciar sesión con el directorio Entra ID de tu organización",
+        "google_workspace_directory_sync": "Sincroniza usuarios y grupos desde Google Workspace."
       }
     }
   },
@@ -5083,10 +5100,13 @@
     },
     "tabs": {
       "account": "Cuenta",
-      "integrations": "Integraciones",
+      "notifications": "Notificaciones",
+      "security": "Seguridad",
       "organization": "Organización",
+      "loginMethods": "Métodos de inicio de sesión",
       "platformCustomization": "Personalización de la plataforma",
-      "features": "Funciones"
+      "features": "Funciones",
+      "integrations": "Integraciones"
     },
     "breadcrumbs": {
       "settings": "Configuración"
@@ -5101,6 +5121,44 @@
       "newsSettingUpdatedSuccessfully": "Configuración de noticias actualizada exitosamente",
       "articlesSettingUpdatedSuccessfully": "La configuración de la base de conocimientos se actualizó correctamente",
       "learningPathsUpdatedSuccessfully": "La configuración de las rutas de desarrollo se actualizó correctamente"
+    },
+    "account": {
+      "personalDetails": {
+        "title": "Datos personales",
+        "description": "Tu nombre, foto y descripción son visibles para otros participantes en los debates."
+      },
+      "photo": {
+        "label": "Foto",
+        "hint": "JPG, PNG o WEBP, hasta {{maxSize}}",
+        "currentPhoto": "Foto actual",
+        "newPhoto": "Nueva foto: guarda para aplicarla",
+        "noPhoto": "Aún no hay foto",
+        "change": "Cambiar",
+        "remove": "Eliminar foto",
+        "cropTitle": "Recorta tu foto",
+        "apply": "Aplicar",
+        "tooLarge": "El archivo es demasiado grande. El tamaño máximo es {{maxSize}}."
+      },
+      "field": {
+        "firstName": "Nombre",
+        "lastName": "Apellido",
+        "about": "Sobre mí",
+        "contactEmailHint": "Dirección de contacto visible en tu perfil"
+      },
+      "validation": {
+        "nameRequired": "Este campo es obligatorio"
+      },
+      "saveChanges": "Guardar cambios",
+      "languageRegion": {
+        "title": "Idioma",
+        "description": "Idioma de la interfaz, también usado en cursos disponibles en varios idiomas.",
+        "interfaceLanguage": "Idioma de la interfaz"
+      },
+      "introduction": {
+        "title": "Introducción",
+        "description": "Una breve guía de la plataforma que ves tras tu primer inicio de sesión.",
+        "button": "Mostrar la introducción de nuevo"
+      }
     }
   },
   "certificateBackgroundUpload": {
@@ -5216,8 +5274,14 @@
       "linkOnlyHint": "Texto sin formato solo con enlaces.",
       "addLink": "Agregar enlace",
       "archive": "Archivo",
-      "restore": "Restaurar"
-    }
+      "restore": "Restaurar",
+      "missingLanguages": "Añade una etiqueta en: {{languages}}"
+    },
+    "sectionTitle": "Registro",
+    "sectionDescription": "Quién puede unirse a la plataforma y cómo.",
+    "consentsTitle": "Formulario de registro · consentimientos",
+    "inviteOnlyTitle": "Registro solo por invitación",
+    "inviteOnlyDescription": "Solo las personas invitadas por un administrador pueden crear una cuenta"
   },
   "mfa": {
     "setup": {
@@ -5245,9 +5309,9 @@
     }
   },
   "MFAEnforcementView": {
-    "header": "Aplicación de autenticación multifactor basada en roles",
+    "header": "MFA obligatoria",
     "subHeader": "Aplicar MFA para roles de usuario específicos",
-    "description": "Esta configuración le permite aplicar la autenticación multifactor (MFA) para roles de usuario específicos dentro de su organización.",
+    "description": "Roles que deben iniciar sesión con un código de una aplicación de autenticación.",
     "roles": {
       "admin": "Administrador",
       "student": "Estudiante",
@@ -5448,7 +5512,11 @@
   },
   "brandingImages": {
     "title": "Imágenes de marca",
-    "description": "Logotipos e imágenes de fondo usados en la plataforma, la página de inicio de sesión y los certificados."
+    "description": "Logotipos e imágenes de fondo usados en la plataforma, la página de inicio de sesión y los certificados.",
+    "change": "Cambiar",
+    "upload": "Subir",
+    "currentImage": "Imagen actual",
+    "noImage": "No se ha subido ninguna imagen"
   },
   "organizationTheme": {
     "title": "Tema de organización",
@@ -5608,7 +5676,11 @@
       "resourceNotFound": "Recurso no encontrado",
       "successfullyDeletedFile": "Archivo eliminado exitosamente"
     },
-    "addButton": "Agregar nuevo archivo"
+    "addButton": "Agregar nuevo archivo",
+    "dropzone": {
+      "title": "Añadir otro archivo",
+      "hint": "PDF · {{current}} de {{max}} archivos"
+    }
   },
   "richTextEditor": {
     "placeholder": {

@@ -191,7 +191,16 @@
       "untrustedDirectory": "This account doesn't belong to your organization's Entra ID directory.",
       "save": "Unable to save login methods.",
       "load": "Unable to load login methods."
-    }
+    },
+    "methodDescriptions": {
+      "password": "Email and password",
+      "magicLink": "One-time sign-in link sent by email, no password",
+      "google": "Google Workspace account",
+      "microsoft": "Microsoft 365 account",
+      "slack": "Slack workspace account",
+      "entraId": "Single sign-on for the whole organization"
+    },
+    "requiresConfiguration": "Requires configuration in the environment"
   },
   "mcpConnection": {
     "platformLogo": "Platform logo",
@@ -2053,7 +2062,11 @@
         "slack_authorization": "Slack OAuth",
         "openAI": "OpenAI",
         "luma": "Luma",
-        "livekit": "LiveKit"
+        "livekit": "LiveKit",
+        "competencies": "Competencies",
+        "google_calendar": "Google Calendar",
+        "entra_id_authorization": "Microsoft Entra ID",
+        "google_workspace_directory_sync": "Google Workspace directory sync"
       },
       "serviceDescriptions": {
         "phishing": "Run controlled exercises and assign learning after risky actions.",
@@ -2066,7 +2079,11 @@
         "slack_authorization": "Allow users to sign in with their Slack account",
         "openAI": "Enable AI Mentor features",
         "luma": "Enable AI Course Generation features",
-        "livekit": "Configure LiveKit to enable online Live Training video sessions. Without it, only offline Live Trainings are available."
+        "livekit": "Configure LiveKit to enable online Live Training video sessions. Without it, only offline Live Trainings are available.",
+        "competencies": "Track competency profiles and assessments for people in your organization.",
+        "google_calendar": "Sync live training sessions to Google calendars.",
+        "entra_id_authorization": "Allow users to sign in with your organization's Entra ID directory",
+        "google_workspace_directory_sync": "Sync users and groups from Google Workspace."
       }
     }
   },
@@ -5162,10 +5179,13 @@
     },
     "tabs": {
       "account": "Account",
-      "integrations": "Integrations",
+      "notifications": "Notifications",
+      "security": "Security",
       "organization": "Organization",
-      "platformCustomization": "Platform Customization",
-      "features": "Features"
+      "loginMethods": "Login methods",
+      "platformCustomization": "Platform appearance",
+      "features": "Features",
+      "integrations": "Integrations"
     },
     "breadcrumbs": {
       "settings": "Settings"
@@ -5180,6 +5200,44 @@
       "newsSettingUpdatedSuccessfully": "News settings updated successfully",
       "articlesSettingUpdatedSuccessfully": "Knowledge base settings updated successfully",
       "learningPathsUpdatedSuccessfully": "Development Paths settings updated successfully"
+    },
+    "account": {
+      "personalDetails": {
+        "title": "Personal details",
+        "description": "Your name, photo and bio are visible to other participants in discussions."
+      },
+      "photo": {
+        "label": "Photo",
+        "hint": "JPG, PNG or WEBP, up to {{maxSize}}",
+        "currentPhoto": "Current photo",
+        "newPhoto": "New photo — save to apply",
+        "noPhoto": "No photo yet",
+        "change": "Change",
+        "remove": "Remove photo",
+        "cropTitle": "Crop your photo",
+        "apply": "Apply",
+        "tooLarge": "The file is too large. Maximum size is {{maxSize}}."
+      },
+      "field": {
+        "firstName": "First name",
+        "lastName": "Last name",
+        "about": "About me",
+        "contactEmailHint": "Contact address shown on your profile"
+      },
+      "validation": {
+        "nameRequired": "This field is required"
+      },
+      "saveChanges": "Save changes",
+      "languageRegion": {
+        "title": "Language",
+        "description": "Interface language, also used for courses available in several languages.",
+        "interfaceLanguage": "Interface language"
+      },
+      "introduction": {
+        "title": "Introduction",
+        "description": "A short guide to the platform that you see after your first sign-in.",
+        "button": "Show the introduction again"
+      }
     }
   },
   "certificateBackgroundUpload": {
@@ -5295,8 +5353,14 @@
       "linkOnlyHint": "Plain text with links only.",
       "addLink": "Add link",
       "archive": "Archive",
-      "restore": "Restore"
-    }
+      "restore": "Restore",
+      "missingLanguages": "Add a label in: {{languages}}"
+    },
+    "sectionTitle": "Registration",
+    "sectionDescription": "Who can join the platform and how.",
+    "consentsTitle": "Registration form · consents",
+    "inviteOnlyTitle": "Invite-only registration",
+    "inviteOnlyDescription": "Only people invited by an administrator can create an account"
   },
   "mfa": {
     "setup": {
@@ -5324,9 +5388,9 @@
     }
   },
   "MFAEnforcementView": {
-    "header": "Role based Multi-Factor Authentication Enforcement",
+    "header": "MFA enforcement",
     "subHeader": "Enforce MFA for specific user roles",
-    "description": "This setting allows you to enforce Multi-Factor Authentication (MFA) for specific user roles within your organization.",
+    "description": "Roles that must sign in with a code from an authenticator app.",
     "roles": {
       "admin": "Administrator",
       "student": "Student",
@@ -5528,7 +5592,11 @@
   },
   "brandingImages": {
     "title": "Branding Images",
-    "description": "Logos and background images used across the platform, the login page and certificates."
+    "description": "Logos and background images used across the platform, the login page and certificates.",
+    "change": "Change",
+    "upload": "Upload",
+    "currentImage": "Current image",
+    "noImage": "No image uploaded"
   },
   "organizationTheme": {
     "title": "Organization Theme",
@@ -5688,7 +5756,11 @@
       "resourceNotFound": "Resource not found",
       "successfullyDeletedFile": "File deleted successfully"
     },
-    "addButton": "Add new file"
+    "addButton": "Add new file",
+    "dropzone": {
+      "title": "Add another file",
+      "hint": "PDF · {{current}} of {{max}} files"
+    }
   },
   "richTextEditor": {
     "placeholder": {

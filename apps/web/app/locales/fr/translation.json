@@ -191,7 +191,16 @@
       "untrustedDirectory": "Ce compte n'appartient pas à l'annuaire Entra ID de votre organisation.",
       "save": "Impossible d’enregistrer les méthodes de connexion.",
       "load": "Impossible de charger les méthodes de connexion."
-    }
+    },
+    "methodDescriptions": {
+      "password": "E-mail et mot de passe",
+      "magicLink": "Lien de connexion unique par e-mail, sans mot de passe",
+      "google": "Compte Google Workspace",
+      "microsoft": "Compte Microsoft 365",
+      "slack": "Compte de l'espace de travail Slack",
+      "entraId": "Authentification unique pour toute l'organisation"
+    },
+    "requiresConfiguration": "Nécessite une configuration dans l'environnement"
   },
   "mcpConnection": {
     "platformLogo": "Logo de la plateforme",
@@ -2048,7 +2057,11 @@
         "slack_authorization": "Slack OAuth",
         "openAI": "OpenAI",
         "luma": "Luma",
-        "livekit": "LiveKit"
+        "livekit": "LiveKit",
+        "competencies": "Compétences",
+        "google_calendar": "Google Agenda",
+        "entra_id_authorization": "Microsoft Entra ID",
+        "google_workspace_directory_sync": "Synchronisation de l'annuaire Google Workspace"
       },
       "serviceDescriptions": {
         "phishing": "Organisez des exercices contrôlés et attribuez des formations après les actions à risque.",
@@ -2061,7 +2074,11 @@
         "slack_authorization": "Autoriser les utilisateurs à se connecter avec leur compte Slack",
         "openAI": "Activer les fonctionnalités d'AI Mentor",
         "luma": "Activer les fonctionnalités de génération de cours par l'IA",
-        "livekit": "Configurez LiveKit pour activer les sessions vidéo de formation en direct en ligne. Sans cela, seules les formations en direct hors ligne sont disponibles."
+        "livekit": "Configurez LiveKit pour activer les sessions vidéo de formation en direct en ligne. Sans cela, seules les formations en direct hors ligne sont disponibles.",
+        "competencies": "Suivez les profils de compétences et les évaluations des personnes de votre organisation.",
+        "google_calendar": "Synchronisez les formations en direct avec les agendas Google.",
+        "entra_id_authorization": "Autorisez la connexion via l'annuaire Entra ID de votre organisation",
+        "google_workspace_directory_sync": "Synchronisez les utilisateurs et les groupes depuis Google Workspace."
       }
     }
   },
@@ -4887,10 +4904,13 @@
     },
     "tabs": {
       "account": "Compte",
-      "integrations": "Intégrations",
+      "notifications": "Notifications",
+      "security": "Sécurité",
       "organization": "Organisation",
+      "loginMethods": "Méthodes de connexion",
       "platformCustomization": "Personnalisation de la plateforme",
-      "features": "Fonctionnalités"
+      "features": "Fonctionnalités",
+      "integrations": "Intégrations"
     },
     "breadcrumbs": {
       "settings": "Paramètres"
@@ -4905,6 +4925,44 @@
       "newsSettingUpdatedSuccessfully": "Paramètres d'actualités mis à jour avec succès",
       "articlesSettingUpdatedSuccessfully": "Paramètres de la base de connaissances mis à jour avec succès",
       "learningPathsUpdatedSuccessfully": "Paramètres des parcours de développement mis à jour avec succès"
+    },
+    "account": {
+      "personalDetails": {
+        "title": "Informations personnelles",
+        "description": "Votre nom, votre photo et votre description sont visibles par les autres participants dans les discussions."
+      },
+      "photo": {
+        "label": "Photo",
+        "hint": "JPG, PNG ou WEBP, jusqu'à {{maxSize}}",
+        "currentPhoto": "Photo actuelle",
+        "newPhoto": "Nouvelle photo – enregistrez pour l'appliquer",
+        "noPhoto": "Pas encore de photo",
+        "change": "Modifier",
+        "remove": "Supprimer la photo",
+        "cropTitle": "Recadrer votre photo",
+        "apply": "Appliquer",
+        "tooLarge": "Le fichier est trop volumineux. Taille maximale : {{maxSize}}."
+      },
+      "field": {
+        "firstName": "Prénom",
+        "lastName": "Nom",
+        "about": "À propos de moi",
+        "contactEmailHint": "Adresse de contact affichée sur votre profil"
+      },
+      "validation": {
+        "nameRequired": "Ce champ est obligatoire"
+      },
+      "saveChanges": "Enregistrer les modifications",
+      "languageRegion": {
+        "title": "Langue",
+        "description": "Langue de l'interface, également utilisée pour les cours disponibles en plusieurs langues.",
+        "interfaceLanguage": "Langue de l'interface"
+      },
+      "introduction": {
+        "title": "Introduction",
+        "description": "Un court guide de la plateforme que vous voyez après votre première connexion.",
+        "button": "Afficher à nouveau l'introduction"
+      }
     }
   },
   "certificateBackgroundUpload": {
@@ -5009,8 +5067,14 @@
       "linkOnlyHint": "Texte brut avec liens uniquement.",
       "addLink": "Ajouter un lien",
       "archive": "Archiver",
-      "restore": "Restaurer"
-    }
+      "restore": "Restaurer",
+      "missingLanguages": "Ajoutez un libellé en : {{languages}}"
+    },
+    "sectionTitle": "Inscription",
+    "sectionDescription": "Qui peut rejoindre la plateforme et comment.",
+    "consentsTitle": "Formulaire d'inscription · consentements",
+    "inviteOnlyTitle": "Inscription sur invitation uniquement",
+    "inviteOnlyDescription": "Seules les personnes invitées par un administrateur peuvent créer un compte"
   },
   "mfa": {
     "setup": {
@@ -5038,9 +5102,9 @@
     }
   },
   "MFAEnforcementView": {
-    "header": "Application de l’authentification multifacteur basée sur les rôles",
+    "header": "MFA obligatoire",
     "subHeader": "Appliquer MFA pour des rôles d'utilisateur spécifiques",
-    "description": "Ce paramètre vous permet d'appliquer l'authentification multifacteur (MFA) pour des rôles d'utilisateur spécifiques au sein de votre organisation.",
+    "description": "Rôles qui doivent se connecter avec un code d'une application d'authentification.",
     "roles": {
       "admin": "Administrateur",
       "student": "Apprenant",
@@ -5242,7 +5306,11 @@
   },
   "brandingImages": {
     "title": "Images de marque",
-    "description": "Logos et images d'arrière-plan utilisés sur la plateforme, la page de connexion et les certificats."
+    "description": "Logos et images d'arrière-plan utilisés sur la plateforme, la page de connexion et les certificats.",
+    "change": "Modifier",
+    "upload": "Téléverser",
+    "currentImage": "Image actuelle",
+    "noImage": "Aucune image téléversée"
   },
   "organizationTheme": {
     "title": "Thème de l'organisation",
@@ -5402,7 +5470,11 @@
       "resourceNotFound": "Ressource introuvable",
       "successfullyDeletedFile": "Fichier supprimé avec succès"
     },
-    "addButton": "Ajouter un nouveau fichier"
+    "addButton": "Ajouter un nouveau fichier",
+    "dropzone": {
+      "title": "Ajouter un autre fichier",
+      "hint": "PDF · {{current}} sur {{max}} fichiers"
+    }
   },
   "richTextEditor": {
     "placeholder": {

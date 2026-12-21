@@ -28,7 +28,7 @@ export function DirectorySyncSetupGuide({
         tone={DIRECTORY_SYNC_NOTICE_TONES.WARNING}
         title={t("directorySync.setup.keyMissingTitle")}
       >
-        <p className="text-neutral-700">{t("directorySync.setup.keyMissingDescription")}</p>
+        <p className="text-mds-text-secondary">{t("directorySync.setup.keyMissingDescription")}</p>
         <Button asChild size="sm" variant="outline" className="mt-2">
           <Link to="/admin/envs">{t("directorySync.setup.openEnvs")}</Link>
         </Button>
@@ -52,34 +52,46 @@ export function DirectorySyncSetupInstructions({ setupDetails }: { setupDetails:
   ];
 
   return (
-    <div className="space-y-4 rounded-lg bg-neutral-50 p-4">
-      <ol className="space-y-2">
+    <div className="flex flex-col gap-mds-16 rounded-mds-field border border-mds-border p-mds-16">
+      <ol className="flex flex-col gap-mds-8">
         {setupSteps.map((setupStep, index) => (
-          <li key={setupStep} className="flex gap-3 text-sm text-neutral-800">
-            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-white text-xs font-semibold text-neutral-700 shadow-sm">
+          <li key={setupStep} className="flex gap-mds-8 text-xs leading-5 text-mds-text-secondary">
+            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-mds-bg-subtle text-[11px] font-semibold text-mds-text">
               {index + 1}
             </span>
             <span>{setupStep}</span>
           </li>
         ))}
       </ol>
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="flex flex-col gap-mds-12">
         <SetupValue label={t("directorySync.setup.clientId")} value={setupDetails.clientId} />
-        <SetupValue label={t("directorySync.setup.scopes")} value={setupDetails.scopes.join(",")} />
+        <SetupValue
+          label={t("directorySync.setup.scopes")}
+          value={setupDetails.scopes.join(",")}
+          displayValue={setupDetails.scopes.join("\n")}
+        />
       </div>
     </div>
   );
 }
 
-function SetupValue({ label, value }: { label: string; value: string }) {
+function SetupValue({
+  label,
+  value,
+  displayValue = value,
+}: {
+  label: string;
+  value: string;
+  displayValue?: string;
+}) {
   const { t } = useTranslation();
 
   return (
-    <div className="min-w-0 space-y-1">
-      <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">{label}</p>
-      <div className="flex items-center gap-2 rounded-lg border border-neutral-200 bg-white p-2">
-        <code className="line-clamp-2 min-w-0 flex-1 break-all text-xs text-neutral-800">
-          {value}
+    <div className="flex min-w-0 flex-col gap-mds-4">
+      <p className="text-sm font-semibold text-mds-text">{label}</p>
+      <div className="flex items-center gap-mds-8 rounded-mds-field-sm border border-mds-border bg-mds-bg-field py-mds-4 pl-mds-12 pr-mds-4">
+        <code className="min-w-0 flex-1 whitespace-pre-line break-all text-xs leading-5 text-mds-text">
+          {displayValue}
         </code>
         <Button
           size="sm"

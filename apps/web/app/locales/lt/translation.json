@@ -191,7 +191,16 @@
       "untrustedDirectory": "Ši paskyra nepriklauso jūsų organizacijos Entra ID katalogui.",
       "save": "Nepavyko išsaugoti prisijungimo būdų.",
       "load": "Nepavyko įkelti prisijungimo būdų."
-    }
+    },
+    "methodDescriptions": {
+      "password": "El. paštas ir slaptažodis",
+      "magicLink": "Vienkartinė prisijungimo nuoroda el. paštu, be slaptažodžio",
+      "google": "Google Workspace paskyra",
+      "microsoft": "Microsoft 365 paskyra",
+      "slack": "Slack darbo erdvės paskyra",
+      "entraId": "Vieningas prisijungimas visai organizacijai"
+    },
+    "requiresConfiguration": "Reikia konfigūracijos aplinkoje"
   },
   "mcpConnection": {
     "platformLogo": "Platformos logotipas",
@@ -2052,7 +2061,11 @@
         "slack_authorization": "Slack OAuth",
         "openAI": "OpenAI",
         "luma": "Luma",
-        "livekit": "LiveKit"
+        "livekit": "LiveKit",
+        "competencies": "Kompetencijos",
+        "google_calendar": "Google kalendorius",
+        "entra_id_authorization": "Microsoft Entra ID",
+        "google_workspace_directory_sync": "Google Workspace katalogo sinchronizavimas"
       },
       "serviceDescriptions": {
         "phishing": "Vykdykite kontroliuojamas pratybas ir skirkite mokymus po rizikingų veiksmų.",
@@ -2065,7 +2078,11 @@
         "slack_authorization": "Leisti vartotojams prisijungti naudojant savo „Slack“ paskyrą",
         "openAI": "Įgalinti AI Mentor funkcijas",
         "luma": "Įgalinti AI kursų generavimo funkcijas",
-        "livekit": "Sukonfigūruokite LiveKit, kad įjungtumėte online Tiesioginiai mokymai vaizdo sesijas. Be jo pasiekiami tik offline mokymai."
+        "livekit": "Sukonfigūruokite LiveKit, kad įjungtumėte online Tiesioginiai mokymai vaizdo sesijas. Be jo pasiekiami tik offline mokymai.",
+        "competencies": "Stebėkite organizacijos žmonių kompetencijų profilius ir vertinimus.",
+        "google_calendar": "Sinchronizuokite gyvus mokymus su Google kalendoriais.",
+        "entra_id_authorization": "Leiskite prisijungti per jūsų organizacijos Entra ID katalogą",
+        "google_workspace_directory_sync": "Sinchronizuokite naudotojus ir grupes iš Google Workspace."
       }
     }
   },
@@ -5167,10 +5184,13 @@
     },
     "tabs": {
       "account": "sąskaita",
-      "integrations": "Integracijos",
+      "notifications": "Pranešimai",
+      "security": "Saugumas",
       "organization": "Organizacija",
+      "loginMethods": "Prisijungimo būdai",
       "platformCustomization": "Platformos pritaikymas",
-      "features": "Funkcijos"
+      "features": "Funkcijos",
+      "integrations": "Integracijos"
     },
     "breadcrumbs": {
       "settings": "Nustatymai"
@@ -5185,6 +5205,44 @@
       "newsSettingUpdatedSuccessfully": "Naujienų nustatymai sėkmingai atnaujinti",
       "articlesSettingUpdatedSuccessfully": "Žinių bazės nustatymai sėkmingai atnaujinti",
       "learningPathsUpdatedSuccessfully": "Tobulėjimo kelių nustatymai sėkmingai atnaujinti"
+    },
+    "account": {
+      "personalDetails": {
+        "title": "Asmeniniai duomenys",
+        "description": "Vardą, nuotrauką ir aprašymą diskusijose mato kiti dalyviai."
+      },
+      "photo": {
+        "label": "Nuotrauka",
+        "hint": "JPG, PNG arba WEBP, iki {{maxSize}}",
+        "currentPhoto": "Dabartinė nuotrauka",
+        "newPhoto": "Nauja nuotrauka – išsaugokite, kad pritaikytumėte",
+        "noPhoto": "Nuotraukos dar nėra",
+        "change": "Keisti",
+        "remove": "Pašalinti nuotrauką",
+        "cropTitle": "Apkirpti nuotrauką",
+        "apply": "Pritaikyti",
+        "tooLarge": "Failas per didelis. Didžiausias dydis – {{maxSize}}."
+      },
+      "field": {
+        "firstName": "Vardas",
+        "lastName": "Pavardė",
+        "about": "Apie mane",
+        "contactEmailHint": "Kontaktinis adresas, rodomas jūsų profilyje"
+      },
+      "validation": {
+        "nameRequired": "Šis laukas privalomas"
+      },
+      "saveChanges": "Išsaugoti pakeitimus",
+      "languageRegion": {
+        "title": "Kalba",
+        "description": "Sąsajos kalba, taip pat naudojama kursams, prieinamiems keliomis kalbomis.",
+        "interfaceLanguage": "Sąsajos kalba"
+      },
+      "introduction": {
+        "title": "Įvadas",
+        "description": "Trumpas platformos gidas, kurį matote po pirmojo prisijungimo.",
+        "button": "Rodyti įvadą iš naujo"
+      }
     }
   },
   "certificateBackgroundUpload": {
@@ -5300,8 +5358,14 @@
       "linkOnlyHint": "Tik paprastas tekstas su nuorodomis.",
       "addLink": "Pridėti nuorodą",
       "archive": "Archyvas",
-      "restore": "Atkurti"
-    }
+      "restore": "Atkurti",
+      "missingLanguages": "Pridėkite etiketę šiomis kalbomis: {{languages}}"
+    },
+    "sectionTitle": "Registracija",
+    "sectionDescription": "Kas ir kaip gali prisijungti prie platformos.",
+    "consentsTitle": "Registracijos forma · sutikimai",
+    "inviteOnlyTitle": "Registracija tik su kvietimu",
+    "inviteOnlyDescription": "Paskyrą gali susikurti tik administratoriaus pakviesti žmonės"
   },
   "mfa": {
     "setup": {
@@ -5329,9 +5393,9 @@
     }
   },
   "MFAEnforcementView": {
-    "header": "Vaidmenimis pagrįstas kelių veiksnių autentifikavimo vykdymas",
+    "header": "MFA privalomumas",
     "subHeader": "Įgyvendinti MFA konkretiems naudotojų vaidmenims",
-    "description": "Šis parametras leidžia taikyti kelių veiksnių autentifikavimą (MFA) tam tikriems naudotojų vaidmenims jūsų organizacijoje.",
+    "description": "Vaidmenys, kurie turi prisijungti naudodami kodą iš autentifikavimo programėlės.",
     "roles": {
       "admin": "Administratorius",
       "student": "Studentas",
@@ -5514,7 +5578,11 @@
   },
   "brandingImages": {
     "title": "Prekės ženklo vaizdai",
-    "description": "Logotipai ir fono vaizdai, naudojami platformoje, prisijungimo puslapyje ir sertifikatuose."
+    "description": "Logotipai ir fono vaizdai, naudojami platformoje, prisijungimo puslapyje ir sertifikatuose.",
+    "change": "Keisti",
+    "upload": "Įkelti",
+    "currentImage": "Dabartinis vaizdas",
+    "noImage": "Vaizdas neįkeltas"
   },
   "organizationTheme": {
     "title": "Organizacijos tema",
@@ -5674,7 +5742,11 @@
       "resourceNotFound": "Išteklius nerastas",
       "successfullyDeletedFile": "Failas sėkmingai ištrintas"
     },
-    "addButton": "Pridėti naują failą"
+    "addButton": "Pridėti naują failą",
+    "dropzone": {
+      "title": "Pridėti dar vieną failą",
+      "hint": "PDF · {{current}} iš {{max}} failų"
+    }
   },
   "richTextEditor": {
     "placeholder": {

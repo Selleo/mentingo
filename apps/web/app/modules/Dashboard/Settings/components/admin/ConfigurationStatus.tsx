@@ -3,8 +3,10 @@ import { useTranslation } from "react-i18next";
 
 import { useConfigurationState } from "~/api/queries/admin/useConfigurationState";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { cn } from "~/lib/utils";
 import { EnvSetupDialog } from "~/modules/Dashboard/components/ConfigurationDialog";
+
+import { SettingsSection } from "../SettingsSection";
 
 export function ConfigurationStatus() {
   const { t } = useTranslation();
@@ -19,24 +21,23 @@ export function ConfigurationStatus() {
 
   return (
     <>
-      <Card
+      <SettingsSection
         id="environment-configuration"
-        className={showWarning ? "border-warning-500 border-2" : undefined}
+        className={cn({ "border-2 border-warning-500": showWarning })}
+        title={t("environmentConfigurationView.header")}
+        description={t("environmentConfigurationView.description")}
+        contentClassName="flex items-center lg:justify-end"
       >
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle className="h5">{t("environmentConfigurationView.header")}</CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent className="body-sm-md flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
-          <p className="md:w-3/4">{t("environmentConfigurationView.description")}</p>
-          <Button onClick={() => setIsDialogOpen(true)} disabled={isLoading} className="shrink-0">
-            {isLoading
-              ? t("environmentConfigurationView.button.loading")
-              : t("environmentConfigurationView.button.viewStatus")}
-          </Button>
-        </CardContent>
-      </Card>
+        <Button
+          variant="outline"
+          onClick={() => setIsDialogOpen(true)}
+          disabled={isLoading || !configurationState}
+        >
+          {isLoading
+            ? t("environmentConfigurationView.button.loading")
+            : t("environmentConfigurationView.button.viewStatus")}
+        </Button>
+      </SettingsSection>
 
       {configurationState && (
         <EnvSetupDialog
