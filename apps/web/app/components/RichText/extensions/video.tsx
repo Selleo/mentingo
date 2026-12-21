@@ -10,6 +10,9 @@ import {
 } from "~/components/RichText/extensions/utils/videoUploadNode";
 import { Button } from "~/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
+import { videoAsset } from "~/components/VideoPlayer/transcripts/captions";
+import { TranscriptEditor } from "~/components/VideoPlayer/transcripts/TranscriptEditor";
+import { useTranscript } from "~/components/VideoPlayer/transcripts/useTranscript";
 import { Video } from "~/components/VideoPlayer/Video";
 import { VideoProcessingPlaceholder } from "~/components/VideoPlayer/VideoProcessingPlaceholder";
 import { cn } from "~/lib/utils";
@@ -114,40 +117,59 @@ const VideoEditorContent = ({
   removeLabel: string;
   containerClassName?: string;
   linkClassName?: string;
-}) => (
-  <div
-    className={cn(
-      "inline-flex max-w-full items-center gap-2 rounded border border-dashed border-neutral-300 bg-neutral-50 px-3 py-2 text-sm text-primary-700",
-      attrs.hasError && "border-red-500 border-2 bg-red-500/10",
-      containerClassName,
-    )}
-  >
-    <Button
-      type="button"
-      size="xs"
-      variant="ghost"
-      className="rounded-full text-neutral-500 hover:bg-neutral-200"
-      aria-label={dragLabel}
-      data-drag-handle
+}) => {
+  const src = attrs.sourceType === "internal" && !attrs.hasError ? attrs.src : undefined;
+  const asset = videoAsset(src);
+  const { data } = useTranscript(src, true);
+  return (
+    <div
+      className={cn(
+        "inline-flex max-w-full items-center gap-2 rounded border border-dashed border-neutral-300 bg-neutral-50 px-3 py-2 text-sm text-primary-700",
+        data &&
+          "not-prose my-3 w-full flex-wrap gap-x-2 gap-y-3 rounded-mds-card border-solid border-mds-border bg-mds-bg-surface p-3 sm:p-4",
+        attrs.hasError && "border-red-500 border-2 bg-red-500/10",
+        containerClassName,
+      )}
     >
-      <GripVertical className="size-4" aria-hidden />
-    </Button>
-    <a
-      {...getVideoDataAttributes(attrs)}
-      href={attrs.src}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={cn("inline-flex min-w-0 items-center gap-2 underline", linkClassName)}
-      contentEditable={false}
-    >
-      <VideoIcon className="size-4 text-primary-700" aria-hidden />
-      <span className="truncate">{attrs.src}</span>
-    </a>
-    <Button type="button" onClick={onRemove} aria-label={removeLabel} size="xs" variant="ghost">
-      <X className="size-3.5" aria-hidden />
-    </Button>
-  </div>
-);
+      <Button
+        type="button"
+        size="xs"
+        variant="ghost"
+        className="rounded-full text-neutral-500 hover:bg-neutral-200"
+        aria-label={dragLabel}
+        data-drag-handle
+      >
+        <GripVertical className="size-4" aria-hidden />
+      </Button>
+      <a
+        {...getVideoDataAttributes(attrs)}
+        href={attrs.src}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cn(
+          "inline-flex min-w-0 flex-1 items-center gap-2 underline",
+          data && "font-medium text-mds-text-body no-underline hover:underline",
+          linkClassName,
+        )}
+        contentEditable={false}
+      >
+        <VideoIcon className="size-4 text-primary-700" aria-hidden />
+        <span className="truncate">{data?.filename ?? attrs.src}</span>
+      </a>
+      <Button type="button" onClick={onRemove} aria-label={removeLabel} size="xs" variant="ghost">
+        <X className="size-3.5" aria-hidden />
+      </Button>
+      {asset && data && (
+        <TranscriptEditor
+          videoId={asset.id}
+          data={data}
+          src={attrs.src}
+          provider={attrs.provider}
+        />
+      )}
+    </div>
+  );
+};
 
 const VideoEditorView = ({ node, editor, getPos }: NodeViewProps) => {
   const { t } = useTranslation();

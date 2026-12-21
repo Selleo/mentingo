@@ -15,6 +15,10 @@ import { ImageVariantService } from "./image-variants/image-variant.service";
 import { BunnyVideoProvider } from "./providers/bunny-video.provider";
 import { S3VideoProvider } from "./providers/s3-video.provider";
 import { ThumbnailService } from "./thumbnail.service";
+import { TranscriptController } from "./transcripts/transcript.controller";
+import { TranscriptRepository } from "./transcripts/transcript.repository";
+import { TranscriptService } from "./transcripts/transcript.service";
+import { TranscriptWorker, TranscriptHandler } from "./transcripts/transcript.worker";
 import { TusUploadService } from "./tus/tus-upload.service";
 import { VideoMetadataQueueService } from "./video-metadata.queue.service";
 import { VideoMetadataRepository } from "./video-metadata.repository";
@@ -27,8 +31,11 @@ import { VideoUploadNotificationGateway } from "./video-upload-notification.gate
 
 @Module({
   imports: [S3Module, BunnyStreamModule],
-  controllers: [FileController],
+  controllers: [FileController, TranscriptController],
   providers: [
+    TranscriptHandler,
+    TranscriptRepository,
+    TranscriptService,
     HostedVideoRepository,
     HostedVideoCopyService,
     HostedVideoStatusService,
@@ -47,9 +54,10 @@ import { VideoUploadNotificationGateway } from "./video-upload-notification.gate
     VideoMetadataRepository,
     VideoMetadataService,
     AudioDurationBackfillCron,
-    ...(isQueueSandboxProcess() ? [] : [VideoMetadataWorker]),
+    ...(isQueueSandboxProcess() ? [] : [VideoMetadataWorker, TranscriptWorker]),
   ],
   exports: [
+    TranscriptService,
     FileService,
     ImageVariantService,
     VideoMetadataQueueService,

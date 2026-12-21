@@ -359,3 +359,14 @@ pnpm -C apps/api test:e2e --runInBand \
 ```
 
 The test takes the verified frozen export from that recovery run. Core downloads it from Luma through the application worker entry point, replays the apply, and reads all eight saved lessons through the course endpoint. Keep both report files together.
+
+### Video caption checks
+
+Run `pnpm test:ai:regression` for offline checks. The following opt-in commands use production OpenAI adapters with fixed synthetic inputs. Export `OPENAI_API_KEY` in the shell and choose new local output files. Speech cases also require macOS with Zosia and Samantha voices and ffmpeg on PATH.
+
+```sh
+pnpm eval:ai --mode captions --case speech-pl --case speech-en --allow-model-requests --out /tmp/mentingo-speech.json
+pnpm eval:ai --mode captions --case captions-pl --case captions-en --case captions-mixed --case captions-instructions --allow-model-requests --out /tmp/mentingo-captions.json
+```
+
+Each case makes a billable OpenAI request. The runner uses a synthetic tenant in its own process and writes local results without Langfuse recording. Review every original and track against the video caption matrix, including natural phrasing, omissions and language consistency. Report this review separately from the automated exit code.

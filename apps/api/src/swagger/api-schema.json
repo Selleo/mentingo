@@ -241,6 +241,93 @@
         }
       }
     },
+    "/api/video-transcripts/{resourceId}": {
+      "get": {
+        "operationId": "TranscriptController_getVideoTranscriptEditor",
+        "parameters": [
+          {
+            "name": "resourceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetVideoTranscriptEditorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "TranscriptController_generateVideoTranscript",
+        "parameters": [
+          {
+            "name": "resourceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateVideoTranscriptResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "TranscriptController_saveVideoTranscript",
+        "parameters": [
+          {
+            "name": "resourceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveVideoTranscriptBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveVideoTranscriptResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/register": {
       "post": {
         "operationId": "AuthController_register",
@@ -8653,6 +8740,33 @@
         "responses": {
           "200": {
             "description": ""
+          }
+        }
+      }
+    },
+    "/api/lesson/lesson-resource/{resourceId}/transcript": {
+      "get": {
+        "operationId": "LessonController_getLessonVideoTranscript",
+        "parameters": [
+          {
+            "name": "resourceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetLessonVideoTranscriptResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -20868,6 +20982,33 @@
         }
       }
     },
+    "/api/articles/articles-resource/{resourceId}/transcript": {
+      "get": {
+        "operationId": "ArticlesController_getArticleVideoTranscript",
+        "parameters": [
+          {
+            "name": "resourceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetArticleVideoTranscriptResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/articles/articles-resource/{resourceId}": {
       "get": {
         "operationId": "ArticlesController_getArticleResource",
@@ -21377,6 +21518,33 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GenerateNewsPreviewResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/news/news-resource/{resourceId}/transcript": {
+      "get": {
+        "operationId": "NewsController_getNewsVideoTranscript",
+        "parameters": [
+          {
+            "name": "resourceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetNewsVideoTranscriptResponse"
                 }
               }
             }
@@ -30134,6 +30302,630 @@
             },
             "required": [
               "url"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetVideoTranscriptEditorResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "anyOf": [
+                  {
+                    "const": "missing",
+                    "type": "string"
+                  },
+                  {
+                    "const": "processing",
+                    "type": "string"
+                  },
+                  {
+                    "const": "ready",
+                    "type": "string"
+                  },
+                  {
+                    "const": "failed",
+                    "type": "string"
+                  }
+                ]
+              },
+              "revision": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "track": {
+                "type": "object",
+                "properties": {
+                  "language": {
+                    "minLength": 1,
+                    "maxLength": 50,
+                    "type": "string"
+                  },
+                  "segments": {
+                    "minItems": 1,
+                    "maxItems": 20000,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "startMs": {
+                          "minimum": 0,
+                          "maximum": 86400000,
+                          "type": "integer"
+                        },
+                        "endMs": {
+                          "minimum": 1,
+                          "maximum": 86400000,
+                          "type": "integer"
+                        },
+                        "text": {
+                          "minLength": 1,
+                          "maxLength": 1000,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "startMs",
+                        "endMs",
+                        "text"
+                      ]
+                    }
+                  },
+                  "source": {
+                    "anyOf": [
+                      {
+                        "const": "ai",
+                        "type": "string"
+                      },
+                      {
+                        "const": "manual",
+                        "type": "string"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "language",
+                  "segments",
+                  "source"
+                ]
+              },
+              "translations": {
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "language": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "type": "string"
+                    },
+                    "segments": {
+                      "minItems": 1,
+                      "maxItems": 20000,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "startMs": {
+                            "minimum": 0,
+                            "maximum": 86400000,
+                            "type": "integer"
+                          },
+                          "endMs": {
+                            "minimum": 1,
+                            "maximum": 86400000,
+                            "type": "integer"
+                          },
+                          "text": {
+                            "minLength": 1,
+                            "maxLength": 1000,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "startMs",
+                          "endMs",
+                          "text"
+                        ]
+                      }
+                    },
+                    "source": {
+                      "anyOf": [
+                        {
+                          "const": "ai",
+                          "type": "string"
+                        },
+                        {
+                          "const": "manual",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "language",
+                    "segments",
+                    "source"
+                  ]
+                }
+              },
+              "translationStatus": {
+                "anyOf": [
+                  {
+                    "const": "processing",
+                    "type": "string"
+                  },
+                  {
+                    "const": "ready",
+                    "type": "string"
+                  },
+                  {
+                    "const": "failed",
+                    "type": "string"
+                  }
+                ]
+              },
+              "filename": {
+                "type": "string"
+              },
+              "canGenerate": {
+                "type": "boolean"
+              },
+              "shared": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "status",
+              "canGenerate",
+              "shared"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GenerateVideoTranscriptResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "anyOf": [
+                  {
+                    "const": "missing",
+                    "type": "string"
+                  },
+                  {
+                    "const": "processing",
+                    "type": "string"
+                  },
+                  {
+                    "const": "ready",
+                    "type": "string"
+                  },
+                  {
+                    "const": "failed",
+                    "type": "string"
+                  }
+                ]
+              },
+              "revision": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "track": {
+                "type": "object",
+                "properties": {
+                  "language": {
+                    "minLength": 1,
+                    "maxLength": 50,
+                    "type": "string"
+                  },
+                  "segments": {
+                    "minItems": 1,
+                    "maxItems": 20000,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "startMs": {
+                          "minimum": 0,
+                          "maximum": 86400000,
+                          "type": "integer"
+                        },
+                        "endMs": {
+                          "minimum": 1,
+                          "maximum": 86400000,
+                          "type": "integer"
+                        },
+                        "text": {
+                          "minLength": 1,
+                          "maxLength": 1000,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "startMs",
+                        "endMs",
+                        "text"
+                      ]
+                    }
+                  },
+                  "source": {
+                    "anyOf": [
+                      {
+                        "const": "ai",
+                        "type": "string"
+                      },
+                      {
+                        "const": "manual",
+                        "type": "string"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "language",
+                  "segments",
+                  "source"
+                ]
+              },
+              "translations": {
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "language": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "type": "string"
+                    },
+                    "segments": {
+                      "minItems": 1,
+                      "maxItems": 20000,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "startMs": {
+                            "minimum": 0,
+                            "maximum": 86400000,
+                            "type": "integer"
+                          },
+                          "endMs": {
+                            "minimum": 1,
+                            "maximum": 86400000,
+                            "type": "integer"
+                          },
+                          "text": {
+                            "minLength": 1,
+                            "maxLength": 1000,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "startMs",
+                          "endMs",
+                          "text"
+                        ]
+                      }
+                    },
+                    "source": {
+                      "anyOf": [
+                        {
+                          "const": "ai",
+                          "type": "string"
+                        },
+                        {
+                          "const": "manual",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "language",
+                    "segments",
+                    "source"
+                  ]
+                }
+              },
+              "translationStatus": {
+                "anyOf": [
+                  {
+                    "const": "processing",
+                    "type": "string"
+                  },
+                  {
+                    "const": "ready",
+                    "type": "string"
+                  },
+                  {
+                    "const": "failed",
+                    "type": "string"
+                  }
+                ]
+              },
+              "filename": {
+                "type": "string"
+              },
+              "canGenerate": {
+                "type": "boolean"
+              },
+              "shared": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "status",
+              "canGenerate",
+              "shared"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SaveVideoTranscriptBody": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "track": {
+            "type": "object",
+            "properties": {
+              "language": {
+                "minLength": 1,
+                "maxLength": 50,
+                "type": "string"
+              },
+              "segments": {
+                "minItems": 1,
+                "maxItems": 20000,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "startMs": {
+                      "minimum": 0,
+                      "maximum": 86400000,
+                      "type": "integer"
+                    },
+                    "endMs": {
+                      "minimum": 1,
+                      "maximum": 86400000,
+                      "type": "integer"
+                    },
+                    "text": {
+                      "minLength": 1,
+                      "maxLength": 1000,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "startMs",
+                    "endMs",
+                    "text"
+                  ]
+                }
+              },
+              "source": {
+                "anyOf": [
+                  {
+                    "const": "ai",
+                    "type": "string"
+                  },
+                  {
+                    "const": "manual",
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "language",
+              "segments",
+              "source"
+            ]
+          }
+        },
+        "required": [
+          "track"
+        ]
+      },
+      "SaveVideoTranscriptResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "anyOf": [
+                  {
+                    "const": "missing",
+                    "type": "string"
+                  },
+                  {
+                    "const": "processing",
+                    "type": "string"
+                  },
+                  {
+                    "const": "ready",
+                    "type": "string"
+                  },
+                  {
+                    "const": "failed",
+                    "type": "string"
+                  }
+                ]
+              },
+              "revision": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "track": {
+                "type": "object",
+                "properties": {
+                  "language": {
+                    "minLength": 1,
+                    "maxLength": 50,
+                    "type": "string"
+                  },
+                  "segments": {
+                    "minItems": 1,
+                    "maxItems": 20000,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "startMs": {
+                          "minimum": 0,
+                          "maximum": 86400000,
+                          "type": "integer"
+                        },
+                        "endMs": {
+                          "minimum": 1,
+                          "maximum": 86400000,
+                          "type": "integer"
+                        },
+                        "text": {
+                          "minLength": 1,
+                          "maxLength": 1000,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "startMs",
+                        "endMs",
+                        "text"
+                      ]
+                    }
+                  },
+                  "source": {
+                    "anyOf": [
+                      {
+                        "const": "ai",
+                        "type": "string"
+                      },
+                      {
+                        "const": "manual",
+                        "type": "string"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "language",
+                  "segments",
+                  "source"
+                ]
+              },
+              "translations": {
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "language": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "type": "string"
+                    },
+                    "segments": {
+                      "minItems": 1,
+                      "maxItems": 20000,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "startMs": {
+                            "minimum": 0,
+                            "maximum": 86400000,
+                            "type": "integer"
+                          },
+                          "endMs": {
+                            "minimum": 1,
+                            "maximum": 86400000,
+                            "type": "integer"
+                          },
+                          "text": {
+                            "minLength": 1,
+                            "maxLength": 1000,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "startMs",
+                          "endMs",
+                          "text"
+                        ]
+                      }
+                    },
+                    "source": {
+                      "anyOf": [
+                        {
+                          "const": "ai",
+                          "type": "string"
+                        },
+                        {
+                          "const": "manual",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "language",
+                    "segments",
+                    "source"
+                  ]
+                }
+              },
+              "translationStatus": {
+                "anyOf": [
+                  {
+                    "const": "processing",
+                    "type": "string"
+                  },
+                  {
+                    "const": "ready",
+                    "type": "string"
+                  },
+                  {
+                    "const": "failed",
+                    "type": "string"
+                  }
+                ]
+              },
+              "filename": {
+                "type": "string"
+              },
+              "canGenerate": {
+                "type": "boolean"
+              },
+              "shared": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "status",
+              "canGenerate",
+              "shared"
             ]
           }
         },
@@ -55013,6 +55805,191 @@
             },
             "required": [
               "message"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetLessonVideoTranscriptResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "anyOf": [
+                  {
+                    "const": "missing",
+                    "type": "string"
+                  },
+                  {
+                    "const": "processing",
+                    "type": "string"
+                  },
+                  {
+                    "const": "ready",
+                    "type": "string"
+                  },
+                  {
+                    "const": "failed",
+                    "type": "string"
+                  }
+                ]
+              },
+              "revision": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "track": {
+                "type": "object",
+                "properties": {
+                  "language": {
+                    "minLength": 1,
+                    "maxLength": 50,
+                    "type": "string"
+                  },
+                  "segments": {
+                    "minItems": 1,
+                    "maxItems": 20000,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "startMs": {
+                          "minimum": 0,
+                          "maximum": 86400000,
+                          "type": "integer"
+                        },
+                        "endMs": {
+                          "minimum": 1,
+                          "maximum": 86400000,
+                          "type": "integer"
+                        },
+                        "text": {
+                          "minLength": 1,
+                          "maxLength": 1000,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "startMs",
+                        "endMs",
+                        "text"
+                      ]
+                    }
+                  },
+                  "source": {
+                    "anyOf": [
+                      {
+                        "const": "ai",
+                        "type": "string"
+                      },
+                      {
+                        "const": "manual",
+                        "type": "string"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "language",
+                  "segments",
+                  "source"
+                ]
+              },
+              "translations": {
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "language": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "type": "string"
+                    },
+                    "segments": {
+                      "minItems": 1,
+                      "maxItems": 20000,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "startMs": {
+                            "minimum": 0,
+                            "maximum": 86400000,
+                            "type": "integer"
+                          },
+                          "endMs": {
+                            "minimum": 1,
+                            "maximum": 86400000,
+                            "type": "integer"
+                          },
+                          "text": {
+                            "minLength": 1,
+                            "maxLength": 1000,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "startMs",
+                          "endMs",
+                          "text"
+                        ]
+                      }
+                    },
+                    "source": {
+                      "anyOf": [
+                        {
+                          "const": "ai",
+                          "type": "string"
+                        },
+                        {
+                          "const": "manual",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "language",
+                    "segments",
+                    "source"
+                  ]
+                }
+              },
+              "translationStatus": {
+                "anyOf": [
+                  {
+                    "const": "processing",
+                    "type": "string"
+                  },
+                  {
+                    "const": "ready",
+                    "type": "string"
+                  },
+                  {
+                    "const": "failed",
+                    "type": "string"
+                  }
+                ]
+              },
+              "filename": {
+                "type": "string"
+              },
+              "canGenerate": {
+                "type": "boolean"
+              },
+              "shared": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "status",
+              "canGenerate",
+              "shared"
             ]
           }
         },
@@ -175836,6 +176813,21 @@
                           "description": "Query-local rank fusion score, comparable across content types; not a probability.",
                           "type": "number"
                         },
+                        "matchedVideo": {
+                          "type": "object",
+                          "properties": {
+                            "resourceId": {
+                              "type": "string"
+                            },
+                            "startMs": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "resourceId",
+                            "startMs"
+                          ]
+                        },
                         "matchedPassage": {
                           "type": "string"
                         },
@@ -175891,6 +176883,21 @@
                               "relevanceScore": {
                                 "description": "Query-local rank fusion score, comparable across content types; not a probability.",
                                 "type": "number"
+                              },
+                              "matchedVideo": {
+                                "type": "object",
+                                "properties": {
+                                  "resourceId": {
+                                    "type": "string"
+                                  },
+                                  "startMs": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "resourceId",
+                                  "startMs"
+                                ]
                               },
                               "matchedPassage": {
                                 "type": "string"
@@ -175953,6 +176960,21 @@
                           "description": "Query-local rank fusion score, comparable across content types; not a probability.",
                           "type": "number"
                         },
+                        "matchedVideo": {
+                          "type": "object",
+                          "properties": {
+                            "resourceId": {
+                              "type": "string"
+                            },
+                            "startMs": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "resourceId",
+                            "startMs"
+                          ]
+                        },
                         "matchedPassage": {
                           "type": "string"
                         },
@@ -176004,6 +177026,21 @@
                         "relevanceScore": {
                           "description": "Query-local rank fusion score, comparable across content types; not a probability.",
                           "type": "number"
+                        },
+                        "matchedVideo": {
+                          "type": "object",
+                          "properties": {
+                            "resourceId": {
+                              "type": "string"
+                            },
+                            "startMs": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "resourceId",
+                            "startMs"
+                          ]
                         },
                         "matchedPassage": {
                           "type": "string"
@@ -176116,6 +177153,21 @@
                     "relevanceScore": {
                       "description": "Query-local rank fusion score, comparable across content types; not a probability.",
                       "type": "number"
+                    },
+                    "matchedVideo": {
+                      "type": "object",
+                      "properties": {
+                        "resourceId": {
+                          "type": "string"
+                        },
+                        "startMs": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "resourceId",
+                        "startMs"
+                      ]
                     },
                     "matchedPassage": {
                       "type": "string"
@@ -186973,6 +188025,191 @@
           "data"
         ]
       },
+      "GetArticleVideoTranscriptResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "anyOf": [
+                  {
+                    "const": "missing",
+                    "type": "string"
+                  },
+                  {
+                    "const": "processing",
+                    "type": "string"
+                  },
+                  {
+                    "const": "ready",
+                    "type": "string"
+                  },
+                  {
+                    "const": "failed",
+                    "type": "string"
+                  }
+                ]
+              },
+              "revision": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "track": {
+                "type": "object",
+                "properties": {
+                  "language": {
+                    "minLength": 1,
+                    "maxLength": 50,
+                    "type": "string"
+                  },
+                  "segments": {
+                    "minItems": 1,
+                    "maxItems": 20000,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "startMs": {
+                          "minimum": 0,
+                          "maximum": 86400000,
+                          "type": "integer"
+                        },
+                        "endMs": {
+                          "minimum": 1,
+                          "maximum": 86400000,
+                          "type": "integer"
+                        },
+                        "text": {
+                          "minLength": 1,
+                          "maxLength": 1000,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "startMs",
+                        "endMs",
+                        "text"
+                      ]
+                    }
+                  },
+                  "source": {
+                    "anyOf": [
+                      {
+                        "const": "ai",
+                        "type": "string"
+                      },
+                      {
+                        "const": "manual",
+                        "type": "string"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "language",
+                  "segments",
+                  "source"
+                ]
+              },
+              "translations": {
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "language": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "type": "string"
+                    },
+                    "segments": {
+                      "minItems": 1,
+                      "maxItems": 20000,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "startMs": {
+                            "minimum": 0,
+                            "maximum": 86400000,
+                            "type": "integer"
+                          },
+                          "endMs": {
+                            "minimum": 1,
+                            "maximum": 86400000,
+                            "type": "integer"
+                          },
+                          "text": {
+                            "minLength": 1,
+                            "maxLength": 1000,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "startMs",
+                          "endMs",
+                          "text"
+                        ]
+                      }
+                    },
+                    "source": {
+                      "anyOf": [
+                        {
+                          "const": "ai",
+                          "type": "string"
+                        },
+                        {
+                          "const": "manual",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "language",
+                    "segments",
+                    "source"
+                  ]
+                }
+              },
+              "translationStatus": {
+                "anyOf": [
+                  {
+                    "const": "processing",
+                    "type": "string"
+                  },
+                  {
+                    "const": "ready",
+                    "type": "string"
+                  },
+                  {
+                    "const": "failed",
+                    "type": "string"
+                  }
+                ]
+              },
+              "filename": {
+                "type": "string"
+              },
+              "canGenerate": {
+                "type": "boolean"
+              },
+              "shared": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "status",
+              "canGenerate",
+              "shared"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "GetArticleResponse": {
         "type": "object",
         "properties": {
@@ -188300,6 +189537,191 @@
             },
             "required": [
               "parsedContent"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetNewsVideoTranscriptResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "anyOf": [
+                  {
+                    "const": "missing",
+                    "type": "string"
+                  },
+                  {
+                    "const": "processing",
+                    "type": "string"
+                  },
+                  {
+                    "const": "ready",
+                    "type": "string"
+                  },
+                  {
+                    "const": "failed",
+                    "type": "string"
+                  }
+                ]
+              },
+              "revision": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "track": {
+                "type": "object",
+                "properties": {
+                  "language": {
+                    "minLength": 1,
+                    "maxLength": 50,
+                    "type": "string"
+                  },
+                  "segments": {
+                    "minItems": 1,
+                    "maxItems": 20000,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "startMs": {
+                          "minimum": 0,
+                          "maximum": 86400000,
+                          "type": "integer"
+                        },
+                        "endMs": {
+                          "minimum": 1,
+                          "maximum": 86400000,
+                          "type": "integer"
+                        },
+                        "text": {
+                          "minLength": 1,
+                          "maxLength": 1000,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "startMs",
+                        "endMs",
+                        "text"
+                      ]
+                    }
+                  },
+                  "source": {
+                    "anyOf": [
+                      {
+                        "const": "ai",
+                        "type": "string"
+                      },
+                      {
+                        "const": "manual",
+                        "type": "string"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "language",
+                  "segments",
+                  "source"
+                ]
+              },
+              "translations": {
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "language": {
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "type": "string"
+                    },
+                    "segments": {
+                      "minItems": 1,
+                      "maxItems": 20000,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "startMs": {
+                            "minimum": 0,
+                            "maximum": 86400000,
+                            "type": "integer"
+                          },
+                          "endMs": {
+                            "minimum": 1,
+                            "maximum": 86400000,
+                            "type": "integer"
+                          },
+                          "text": {
+                            "minLength": 1,
+                            "maxLength": 1000,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "startMs",
+                          "endMs",
+                          "text"
+                        ]
+                      }
+                    },
+                    "source": {
+                      "anyOf": [
+                        {
+                          "const": "ai",
+                          "type": "string"
+                        },
+                        {
+                          "const": "manual",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "language",
+                    "segments",
+                    "source"
+                  ]
+                }
+              },
+              "translationStatus": {
+                "anyOf": [
+                  {
+                    "const": "processing",
+                    "type": "string"
+                  },
+                  {
+                    "const": "ready",
+                    "type": "string"
+                  },
+                  {
+                    "const": "failed",
+                    "type": "string"
+                  }
+                ]
+              },
+              "filename": {
+                "type": "string"
+              },
+              "canGenerate": {
+                "type": "boolean"
+              },
+              "shared": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "status",
+              "canGenerate",
+              "shared"
             ]
           }
         },

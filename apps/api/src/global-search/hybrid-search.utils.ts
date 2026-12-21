@@ -23,6 +23,7 @@ export function fuseSearchMatches<T extends MatchRow & { entityType?: SearchEnti
         ...previous,
         languages: [...new Set([...(previous?.languages ?? []), ...candidate.languages])],
         rank: (previous?.rank ?? 0) + 1 / (60 + position),
+        matchedVideo: evidence.matchedVideo,
         matchedPassage: evidence.matchedPassage,
         matchedAttachmentFileName: evidence.matchedAttachmentFileName,
       });

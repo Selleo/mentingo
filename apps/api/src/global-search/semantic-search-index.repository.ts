@@ -9,6 +9,7 @@ import { MissingTenantContextError } from "src/storage/db/db-errors";
 import { DB } from "src/storage/db/db.providers";
 import { resourceEntity, resources, searchChunks, searchDocuments } from "src/storage/schema";
 
+import { isVideoOnlyIndexing } from "./semantic-search-index.config";
 import {
   SEMANTIC_SEARCH_INDEX_VERSION,
   SEMANTIC_SEARCH_MODEL,
@@ -61,6 +62,9 @@ export class SemanticSearchIndexRepository {
         metadata: searchDocuments.metadata,
         resourceReference: resources.reference,
         resourceContentType: resources.contentType,
+        videoRevision: sql<
+          string | null
+        >`CASE WHEN ${resources.videoTranscript}->>'status'='ready' AND ${resources.videoTranscript}->>'reference'=${resources.reference} THEN ${resources.videoTranscript}->>'revision' END`,
       })
       .from(searchDocuments)
       .leftJoin(
@@ -124,6 +128,7 @@ export class SemanticSearchIndexRepository {
     return this.sourceQuery().where(
       and(
         this.eligibleSource(),
+        isVideoOnlyIndexing() ? sql`${resources.contentType} LIKE 'video/%'` : undefined,
         sql`NOT EXISTS (
       SELECT 1 FROM ${searchChunks}
       WHERE ${searchChunks.tenantId} = ${searchDocuments.tenantId}
@@ -135,6 +140,7 @@ export class SemanticSearchIndexRepository {
         AND ${searchChunks.sourceRevision} = CASE WHEN ${
           resources.id
         } IS NULL THEN '' ELSE ${semanticSearchResourceRevision()} END
+        AND (${resources.contentType} IS NULL OR ${resources.contentType} NOT LIKE 'video/%' OR ${searchChunks.metadata} ? 'videoCues')
         AND ${searchChunks.indexVersion} = ${SEMANTIC_SEARCH_INDEX_VERSION}
     )`,
       ),
@@ -162,11 +168,13 @@ export class SemanticSearchIndexRepository {
       SELECT r.entity_type, r.entity_id, r.document_type, r.language FROM resource_sources r
       JOIN resources file ON file.id::text = r.metadata->>'resourceId'
         AND file.tenant_id = r.tenant_id
-      WHERE NOT EXISTS (SELECT 1 FROM search_chunks c
+      WHERE ${isVideoOnlyIndexing() ? sql`file.content_type LIKE 'video/%' AND` : sql.empty()}
+        NOT EXISTS (SELECT 1 FROM search_chunks c
         WHERE c.tenant_id = r.tenant_id AND c.entity_type = r.entity_type
           AND c.entity_id = r.entity_id AND c.document_type = r.document_type
           AND c.language = r.language AND c.source_hash = md5(r.content)
           AND c.source_revision = md5(coalesce(file.reference, '') || ':' || file.updated_at::text || ':' || file.content_type)
+          AND (file.content_type NOT LIKE 'video/%' OR c.metadata ? 'videoCues')
           AND c.index_version = ${SEMANTIC_SEARCH_INDEX_VERSION})
     )
     SELECT count(*)::integer AS pending FROM (
@@ -282,7 +290,7 @@ export class SemanticSearchIndexRepository {
           sourceRevision: source.sourceRevision,
           embeddingModel: identity.model,
           indexVersion: SEMANTIC_SEARCH_INDEX_VERSION,
-          metadata: sql`${JSON.stringify(source.metadata)}::text::jsonb`,
+          metadata: sql`${JSON.stringify(source.videoCues ? { ...source.metadata, videoCues: source.videoCues[chunkIndex], video: { resourceId: source.metadata.resourceId, startMs: source.videoCues[chunkIndex][0].startMs } } : source.metadata)}::text::jsonb`,
         })),
       );
       return true;

@@ -348,20 +348,27 @@ export class NewsService {
     currentUser?: CurrentUserType,
     preview?: FilePreviewFormat,
   ) {
+    const resource = await this.resolveNewsResource(resourceId, currentUser);
+
+    return this.streamNewsResource(req, res, resource.reference, {
+      contentType: resource.contentType,
+      preview,
+    });
+  }
+
+  async resolveNewsResource(resourceId: UUIDType, currentUser: CurrentUserType | undefined) {
     await this.checkContentReadAccess(currentUser);
 
     const resource = await this.newsRepository.findNewsResource(resourceId);
 
     if (!resource) throw new NotFoundException("newsView.resourceNotFound");
 
-    const deliveryOptions = { contentType: resource.contentType, preview };
-
     if (!resource.entityId) {
       if (!this.canManageAllNews(currentUser)) {
         throw new NotFoundException("newsView.resourceNotFound");
       }
 
-      return this.streamNewsResource(req, res, resource.reference, deliveryOptions);
+      return resource;
     }
 
     const ownerNews = await this.newsRepository.findNews(resource.entityId);
@@ -370,7 +377,7 @@ export class NewsService {
       throw new NotFoundException("newsView.resourceNotFound");
     }
 
-    return this.streamNewsResource(req, res, resource.reference, deliveryOptions);
+    return resource;
   }
 
   async createNewsLanguage(

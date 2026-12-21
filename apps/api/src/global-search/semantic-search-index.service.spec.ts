@@ -41,6 +41,19 @@ describe("semantic search indexing", () => {
     return { service, repository, embedding, s3, extraction };
   }
 
+  it("does not embed imported captions for a tenant without video AI consent", async () => {
+    const { service, repository, embedding } = setup();
+    repository.findSource.mockResolvedValue({
+      ...source,
+      resourceContentType: "video/mp4",
+      videoRevision: "revision",
+      metadata: { resourceId: "recording" },
+    });
+    await service.process({ ...source, tenantId: "disabled-fixture" } as never);
+    expect(embedding.embedTexts).not.toHaveBeenCalled();
+    expect(repository.replace).not.toHaveBeenCalled();
+  });
+
   it.each(Object.values(SEARCH_FILE_TYPES_MAP))(
     "extracts supported attachment %s before embedding",
     async (mimetype) => {

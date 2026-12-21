@@ -110,7 +110,8 @@ export const AssetLibraryAssetList = ({
                     key={header.id}
                     className={cn({
                       "w-11": header.id === ASSET_LIBRARY_COLUMN_IDS.SELECT,
-                      "w-40 text-right": header.id === ASSET_LIBRARY_COLUMN_IDS.ACTIONS,
+                      "w-40 whitespace-nowrap px-3 text-right":
+                        header.id === ASSET_LIBRARY_COLUMN_IDS.ACTIONS,
                     })}
                   >
                     {header.isPlaceholder

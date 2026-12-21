@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { MAX_INGESTION_FILE_SIZE_BYTES } from "@repo/shared";
 
+import { transcriptionEnabled, transcriptKey } from "src/file/transcripts/transcript.utils";
 import { SEARCH_EXTRACTABLE_FILE_TYPES } from "src/ingestion/ingestion.config";
 import { ChunkService } from "src/ingestion/services/chunk.service";
 import { S3Service } from "src/s3/s3.service";
@@ -8,6 +9,7 @@ import { S3Service } from "src/s3/s3.service";
 import { chunkSearchText, normalizeSearchText } from "./semantic-search-index.chunking";
 import { SemanticSearchEmbeddingService } from "./semantic-search-index.embedding.service";
 import { SemanticSearchIndexRepository } from "./semantic-search-index.repository";
+import { videoPassages } from "./video-passages";
 
 import type {
   SemanticSearchEmbeddingIdentity,
@@ -47,12 +49,27 @@ export class SemanticSearchIndexService {
       } as Express.Multer.File);
       text = [source.content, ...pages.map((page) => page.pageContent)].join("\n\n");
     }
-    const chunks = chunkSearchText(text);
+    let chunks = chunkSearchText(text);
+    if (source.resourceContentType?.startsWith("video/")) {
+      if (!transcriptionEnabled(data.tenantId)) return;
+      if (!source.videoRevision || typeof source.metadata.resourceId !== "string") return;
+      const key = transcriptKey({
+        tenantId: data.tenantId,
+        resourceId: source.metadata.resourceId,
+        revision: source.videoRevision,
+      });
+      const passages = videoPassages(JSON.parse(await this.s3.getFileContent(key)));
+      chunks = passages.map((passage) => passage.content);
+      source.videoCues = passages.map((passage) => passage.cues);
+    }
     if (!chunks.length) return;
     const vectors: number[][] = [];
     let identity: SemanticSearchEmbeddingIdentity | undefined;
     for (let offset = 0; offset < chunks.length; offset += 32) {
-      const batch = await this.embeddings.embedTexts(chunks.slice(offset, offset + 32));
+      const values = chunks.slice(offset, offset + 32);
+      const batch = source.videoCues
+        ? await this.embeddings.embedTexts(values, undefined, "video")
+        : await this.embeddings.embedTexts(values);
       // A mid-source fallback would store one source in two spaces; the job retries instead.
       if (identity && identity.model !== batch.identity.model) {
         throw new Error("Semantic search embedding model changed while indexing a source");

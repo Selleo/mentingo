@@ -1,4 +1,35 @@
 {
+  "videoText": {
+    "original": "Oryginał",
+    "captionLanguage": "Język napisów",
+    "translate": "Przetłumacz napisy",
+    "translating": "Tłumaczenie napisów…",
+    "retryTranslation": "Ponów tłumaczenie",
+    "translationHint": "Zapisanie oryginału ponownie wygeneruje polskie i angielskie napisy.",
+    "captions": "Napisy",
+    "off": "Wyłączone",
+    "appearance": "Wygląd",
+    "reset": "Przywróć domyślne",
+    "speed": "Prędkość odtwarzania",
+    "title": "Transkrypcja",
+    "copy": "Kopiuj transkrypcję",
+    "search": "Szukaj w transkrypcji",
+    "empty": "Brak wyników",
+    "follow": "Wróć do odtwarzanego fragmentu",
+    "processing": "Generowanie napisów…",
+    "error": "Nie udało się zapisać zmian. Odśwież dane i spróbuj ponownie.",
+    "edit": "Edytuj napisy",
+    "retry": "Ponów generowanie",
+    "generate": "Wygeneruj napisy",
+    "import": "Wczytaj VTT lub SRT",
+    "invalid": "Sprawdź format i czasy napisów (maks. 2 MB).",
+    "editor": "Napisy i transkrypcja",
+    "shared": "Zmiany będą widoczne wszędzie, gdzie użyto tego filmu.",
+    "language": "Język nagrania",
+    "download": "Pobierz VTT",
+    "cancel": "Anuluj",
+    "save": "Zapisz zmiany"
+  },
   "voiceLimits": {
     "request": {
       "title": "Poproś o więcej czasu",
@@ -6183,6 +6214,7 @@
       "insert": "Insert",
       "delete": "Delete",
       "columns": {
+        "actions": "Akcje",
         "asset": "Zasób"
       },
       "visibility": {

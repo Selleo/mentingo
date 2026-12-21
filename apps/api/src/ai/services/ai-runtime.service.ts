@@ -305,31 +305,33 @@ export class AiRuntimeService {
    * Returns the model that actually produced the vectors, so callers never compare vectors from
    * the Luma profile with vectors from the OpenAI fallback.
    */
-  async createSemanticSearchEmbeddings({
-    values,
-    dimensions,
-    coreModel,
-    timeoutMs,
-  }: SemanticEmbeddingRequest): Promise<SemanticEmbeddingResult> {
-    const options = { maxRetries: 0, telemetry: { isEnabled: false } } as const;
-
+  async createSemanticSearchEmbeddings(
+    request: SemanticEmbeddingRequest,
+  ): Promise<SemanticEmbeddingResult> {
+    const { values, dimensions, timeoutMs } = request;
     return this.runWithLumaFallback({
       capability: AiCapability.AiMentorRagEmbeddings,
       operation: "semantic search embeddings",
       runLuma: (luma) => this.createLumaEmbeddings(luma, values, dimensions, timeoutMs),
-      runCore: async () => {
-        const provider = await this.getAISdkOpenAI();
-        const { embedMany } = await loadAiSdk();
-        const { embeddings } = await embedMany({
-          model: provider.embedding(coreModel),
-          values,
-          abortSignal: AbortSignal.timeout(timeoutMs),
-          ...options,
-        });
-
-        return { embeddings, model: coreModel };
-      },
+      runCore: () => this.createOpenAISearchEmbeddings(request),
     });
+  }
+
+  async createOpenAISearchEmbeddings({
+    values,
+    coreModel,
+    timeoutMs,
+  }: SemanticEmbeddingRequest): Promise<SemanticEmbeddingResult> {
+    const provider = await this.getAISdkOpenAI();
+    const { embedMany } = await loadAiSdk();
+    const { embeddings } = await embedMany({
+      model: provider.embedding(coreModel),
+      values,
+      abortSignal: AbortSignal.timeout(timeoutMs),
+      maxRetries: 0,
+      telemetry: { isEnabled: false },
+    });
+    return { embeddings, model: coreModel };
   }
 
   async resolveSource(capability: AiCapability): Promise<AiRuntimeSource> {

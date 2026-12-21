@@ -1049,6 +1049,18 @@ export class LessonService {
     resourceId: UUIDType,
     preview?: FilePreviewFormat,
   ) {
+    const resource = await this.resolveLessonResource(resourceId, currentUser);
+    if (resource.contentType?.startsWith("audio/")) {
+      res.setHeader("Cache-Control", "private, no-store");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+    }
+    return this.streamResource(req, res, resource.reference, {
+      contentType: resource.contentType,
+      preview,
+    });
+  }
+
+  async resolveLessonResource(resourceId: UUIDType, currentUser: CurrentUserType | null) {
     const lessonResource = await this.lessonRepository.getResource(resourceId);
 
     if (!lessonResource) {
@@ -1063,12 +1075,8 @@ export class LessonService {
       if (!(await this.canStreamAudioResource(resourceId, lessonResource, currentUser))) {
         throw new ForbiddenException("common.toast.lessonAccessDenied");
       }
-      res.setHeader("Cache-Control", "private, no-store");
-      res.setHeader("X-Content-Type-Options", "nosniff");
-      return this.streamResource(req, res, lessonResource.reference, {
-        contentType: lessonResource.contentType,
-        preview,
-      });
+
+      return lessonResource;
     }
 
     if (!currentUser) {
@@ -1083,10 +1091,7 @@ export class LessonService {
         throw new ForbiddenException("common.toast.lessonAccessDenied");
       }
 
-      return this.streamResource(req, res, lessonResource.reference, {
-        contentType: lessonResource.contentType,
-        preview,
-      });
+      return lessonResource;
     }
 
     const isStudent = this.isLearnerOnly(currentUser.permissions);
@@ -1098,10 +1103,7 @@ export class LessonService {
           PERMISSIONS.COURSE_UPDATE_OWN,
         ])
       ) {
-        return this.streamResource(req, res, lessonResource.reference, {
-          contentType: lessonResource.contentType,
-          preview,
-        });
+        return lessonResource;
       }
 
       throw new NotFoundException("common.toast.notFound");
@@ -1142,10 +1144,7 @@ export class LessonService {
       throw new ForbiddenException("common.toast.lessonAccessDenied");
     }
 
-    return this.streamResource(req, res, lessonResource.reference, {
-      contentType: lessonResource.contentType,
-      preview,
-    });
+    return lessonResource;
   }
 
   /**

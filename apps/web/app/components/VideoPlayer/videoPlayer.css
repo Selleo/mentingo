@@ -2,9 +2,8 @@
   --vjs-theme-primary: var(--primary);
   --vjs-theme-contrast: var(--contrast, #fff);
   --vjs-watched-marker: color-mix(in srgb, var(--primary) 72%, var(--vjs-theme-contrast) 28%);
-  --vjs-surface: color-mix(in srgb, var(--ring) 40%, #000 80%);
+  --vjs-surface: rgb(15 17 24 / 82%);
   --vjs-border: color-mix(in srgb, var(--vjs-theme-contrast) 12%, transparent);
-  --vjs-track: color-mix(in srgb, var(--vjs-theme-contrast) 20%, transparent);
   font-family: "Open Sans", sans-serif;
   width: 100%;
   height: 100%;
@@ -36,22 +35,23 @@
 }
 
 .mentingo-video-js .vjs-control-bar {
+  --control-size: 2.25rem;
+  --control-inset: 0.75rem;
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3rem;
-  background: var(--vjs-surface);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-top: 1px solid var(--vjs-border);
-  padding: 0 0.5rem;
+  left: var(--control-inset);
+  right: var(--control-inset);
+  width: auto;
+  bottom: var(--control-inset);
+  height: 3.25rem;
+  padding: 0.5rem;
+  gap: 0.25rem;
+  color: var(--mds-color-text);
+  background: var(--mds-color-bg-surface);
+  border-radius: var(--mds-radius-card);
+  box-shadow: 0 3px 16px rgb(0 0 0 / 18%);
   display: flex;
   align-items: center;
-  gap: 0.125rem;
   opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
   transition: opacity 180ms ease;
 }
 
@@ -84,7 +84,7 @@
   .mentingo-video-js:has(.vjs-menu.vjs-lock-showing)
   .vjs-control-bar,
 .mentingo-video-player--controls-hidden
-  .mentingo-video-js:has(.mentingo-vjs-quality-selector__menu)
+  .mentingo-video-js:has(.mentingo-player-trigger[data-state="open"])
   .vjs-control-bar {
   visibility: visible !important;
   opacity: 1 !important;
@@ -96,101 +96,111 @@
   z-index: 2;
 }
 
-.mentingo-video-js .vjs-button {
-  width: 2.25rem;
-  height: 2.25rem;
-  min-width: 2.25rem;
+.mentingo-video-js .vjs-control-bar :is(.vjs-button, .mentingo-player-trigger) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--control-size);
+  height: var(--control-size);
+  border-radius: var(--mds-radius-button);
+  color: var(--mds-color-text-secondary);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+.mentingo-video-js .vjs-control-bar :is(.vjs-button, .mentingo-player-trigger):hover {
+  background: var(--mds-color-bg-subtle);
+}
+.mentingo-video-js .vjs-control-bar :is(.vjs-button, .mentingo-player-trigger):focus-visible,
+.mentingo-video-js .vjs-control-bar .vjs-slider:focus-visible {
+  outline: 2px solid var(--mds-color-focus-outline);
+  outline-offset: 2px;
+}
+.mentingo-video-js .vjs-control-bar .vjs-play-control {
+  color: var(--contrast);
+  background: var(--brand, var(--primary));
+}
+.mentingo-video-js .vjs-control-bar .vjs-play-control:hover {
+  background: color-mix(in srgb, var(--brand, var(--primary)) 90%, black);
+}
+.mentingo-video-js .vjs-button:has(.mentingo-toolbar-icon) > .vjs-icon-placeholder,
+.mentingo-toolbar-icon svg:not(:first-child) {
+  display: none;
+}
+.mentingo-toolbar-icon {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.mentingo-toolbar-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.mentingo-video-js .vjs-play-control .mentingo-toolbar-icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+.vjs-play-control:is(.vjs-playing, .vjs-ended) .mentingo-toolbar-icon svg:first-child,
+.vjs-mute-control:is(.vjs-vol-0, .vjs-vol-1, .vjs-vol-2) .mentingo-toolbar-icon svg:first-child,
+.vjs-picture-in-picture .vjs-picture-in-picture-control .mentingo-toolbar-icon svg:first-child,
+.vjs-fullscreen .vjs-fullscreen-control .mentingo-toolbar-icon svg:first-child {
+  display: none;
+}
+.vjs-play-control.vjs-playing:not(.vjs-ended) .mentingo-toolbar-icon svg:nth-child(2),
+.vjs-play-control.vjs-ended .mentingo-toolbar-icon svg:last-child,
+.vjs-mute-control:is(.vjs-vol-1, .vjs-vol-2) .mentingo-toolbar-icon svg:nth-child(2),
+.vjs-mute-control.vjs-vol-0 .mentingo-toolbar-icon svg:last-child,
+.vjs-picture-in-picture .vjs-picture-in-picture-control .mentingo-toolbar-icon svg:last-child,
+.vjs-fullscreen .vjs-fullscreen-control .mentingo-toolbar-icon svg:last-child {
+  display: block;
+}
+.mentingo-video-js .vjs-control-bar .vjs-time-control {
   display: flex;
   align-items: center;
-  justify-content: center;
-  border-radius: 0.375rem;
-  flex-shrink: 0;
-  outline: none;
-  text-shadow: none;
-}
-
-.mentingo-video-js .vjs-button:hover,
-.mentingo-video-js .vjs-button:active {
-  background: color-mix(in srgb, var(--vjs-theme-contrast) 10%, transparent);
-}
-
-.mentingo-video-js .vjs-button:focus,
-.mentingo-video-js .vjs-button:focus-visible {
-  outline: none;
-  box-shadow: none;
-  text-shadow: none;
-}
-
-.mentingo-video-js *,
-.mentingo-video-js *::before,
-.mentingo-video-js *::after {
-  text-shadow: none !important;
-}
-
-.mentingo-video-js .vjs-play-progress:before,
-.mentingo-video-js .vjs-volume-level:before {
-  color: var(--vjs-theme-primary);
-  font-size: 0.75rem;
-  top: 50%;
-  transform: translateY(-50%);
-  line-height: 1;
-}
-
-.mentingo-video-js .vjs-button > .vjs-icon-placeholder:before,
-.mentingo-video-js .vjs-icon-volume-high:before,
-.mentingo-video-js .vjs-icon-volume-mid:before,
-.mentingo-video-js .vjs-icon-volume-low:before,
-.mentingo-video-js .vjs-icon-volume-mute:before {
-  color: var(--vjs-theme-contrast);
-  font-size: 1.25rem;
-  line-height: 1;
-  position: static;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-}
-
-.mentingo-video-js .vjs-time-control {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: color-mix(in srgb, var(--vjs-theme-contrast) 70%, transparent);
-  padding: 0 0.75rem;
-  min-width: auto;
-  display: flex;
-  align-items: center;
-  line-height: 1;
-}
-
-.mentingo-video-js .vjs-current-time,
-.mentingo-video-js .vjs-duration,
-.mentingo-video-js .vjs-remaining-time {
-  display: flex;
-  align-items: center;
-}
-
-.mentingo-video-js .vjs-time-divider {
+  flex: none;
+  min-width: 0;
   padding: 0;
-  min-width: auto;
+  color: var(--mds-color-text-muted);
+  font: 500 0.8125rem/1 var(--mds-font-text);
+  font-variant-numeric: tabular-nums;
 }
-
+.mentingo-video-js .vjs-control-bar .vjs-current-time {
+  margin-left: 0.5rem;
+  color: var(--mds-color-text);
+  font-weight: 600;
+}
+.mentingo-video-js .vjs-control-bar .vjs-time-divider {
+  padding: 0 0.125rem;
+  color: var(--mds-color-text-subtle);
+}
+.mentingo-video-js .vjs-control-bar .vjs-remaining-time {
+  display: none;
+}
 .mentingo-video-js .vjs-progress-control {
   flex: 1;
   display: flex;
   align-items: center;
   height: 100%;
+  margin: 0 0.75rem;
 }
-
-.mentingo-video-js .vjs-progress-control .vjs-progress-holder {
-  height: 0.25rem;
-  border-radius: 0.125rem;
+.mentingo-video-js .vjs-progress-control .vjs-progress-holder,
+.mentingo-video-js .vjs-volume-bar.vjs-slider-horizontal {
+  height: 0.3125rem;
+  border-radius: var(--mds-radius-pill);
   margin: 0;
-  background: var(--vjs-track);
-  overflow: hidden;
+  background: var(--mds-color-bg-subtle);
   position: relative;
 }
-
+.mentingo-video-js :is(.vjs-play-progress, .vjs-volume-level)::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translate(50%, -50%);
+  width: 0.75rem;
+  height: 0.75rem;
+  background: var(--vjs-theme-primary);
+  border-radius: 50%;
+}
 .mentingo-video-js .mentingo-video-coverage-markers {
   position: absolute;
   inset: 0;
@@ -206,202 +216,53 @@
   background: var(--vjs-watched-marker);
 }
 
-.mentingo-video-js .vjs-slider {
-  background: var(--vjs-track);
-  border-radius: 0.125rem;
-}
-
-.mentingo-video-js .vjs-play-progress {
+.mentingo-video-js :is(.vjs-play-progress, .vjs-volume-level) {
   background: var(--vjs-theme-primary);
-  border-radius: 0.125rem;
+  border-radius: var(--mds-radius-pill);
+  height: 100%;
   z-index: 1;
 }
-
-.mentingo-video-js .vjs-volume-level {
-  background: var(--vjs-theme-primary);
-  border-radius: 0.125rem;
-  z-index: 1;
-}
-
 .mentingo-video-js .vjs-load-progress,
 .mentingo-video-js .vjs-load-progress div {
-  background: color-mix(in srgb, var(--vjs-theme-contrast) 25%, transparent);
-  border-radius: 9999px;
+  background: color-mix(in srgb, var(--vjs-theme-primary) 16%, transparent);
+  border-radius: var(--mds-radius-pill);
 }
-
-.mentingo-video-js .vjs-volume-panel,
-.mentingo-video-js .vjs-volume-panel.vjs-volume-panel-horizontal,
-.mentingo-video-js .vjs-volume-panel:hover,
-.mentingo-video-js .vjs-volume-panel.vjs-hover {
+.mentingo-video-js .vjs-volume-panel.vjs-volume-panel-horizontal {
   display: flex;
   align-items: center;
-  width: 6.5rem !important;
-  transition: none !important;
+  width: 6.25rem !important;
+  transition: none;
 }
-
-.mentingo-video-js .vjs-volume-panel .vjs-mute-control {
-  width: 2.25rem;
-  height: 2.25rem;
-  min-width: 2.25rem;
-}
-
-.mentingo-video-js .vjs-volume-panel .vjs-volume-control,
 .mentingo-video-js .vjs-volume-panel .vjs-volume-control.vjs-volume-horizontal {
   display: flex;
   align-items: center;
-  width: 4rem !important;
+  width: 3.5rem !important;
   height: 100%;
-  margin: 0;
-  margin-left: 0.5rem;
-  padding-right: 0.25rem;
-  transition: none !important;
+  margin: 0 0.25rem;
   opacity: 1 !important;
 }
-
 .mentingo-video-js .vjs-volume-bar.vjs-slider-horizontal {
   width: 100%;
-  height: 0.25rem;
-  margin: 0;
 }
-
-.mentingo-video-js .vjs-volume-level {
-  height: 0.25rem;
-}
-
-.mentingo-video-js .vjs-volume-panel *,
-.mentingo-video-js .vjs-volume-panel *::before,
-.mentingo-video-js .vjs-volume-panel *::after {
-  transition: none !important;
-}
-
-.mentingo-video-js .vjs-playback-rate {
-  position: relative;
-  width: 3rem;
-  min-width: 3rem;
-  height: 2.25rem;
-  flex-shrink: 0;
-  color: var(--vjs-theme-contrast) !important;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.mentingo-video-js .vjs-playback-rate .vjs-playback-rate-value {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  color: var(--vjs-theme-contrast) !important;
-  font-size: inherit;
-  font-family: "Open Sans", sans-serif;
-  font-weight: 600;
-  line-height: 1;
-  pointer-events: none;
-  text-align: center;
-}
-
-.mentingo-video-js .vjs-playback-rate .vjs-menu-button {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: 0.375rem;
-  color: var(--vjs-theme-contrast) !important;
-}
-
-.mentingo-video-js .vjs-playback-rate .vjs-menu-button .vjs-icon-placeholder {
-  display: none;
-}
-
-.mentingo-video-js .vjs-playback-rate .vjs-menu-button:hover,
-.mentingo-video-js .vjs-playback-rate .vjs-menu-button:active {
-  background: color-mix(in srgb, var(--vjs-theme-contrast) 10%, transparent);
-}
-
-.mentingo-video-js .vjs-playback-rate .vjs-menu {
-  left: 50%;
-  width: 4rem;
-  transform: translateX(-50%);
-}
-
-.mentingo-video-js .mentingo-vjs-quality-selector-host {
-  position: relative;
-  width: 4.25rem;
-  min-width: 4.25rem;
-  height: 2.25rem;
-  flex-shrink: 0;
-  color: var(--vjs-theme-contrast) !important;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  line-height: 1;
-}
-
+.mentingo-video-js .mentingo-vjs-quality-selector-host,
 .mentingo-video-js .mentingo-vjs-quality-selector {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-
-.mentingo-video-js .mentingo-vjs-quality-selector__button {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: 0.375rem;
-  color: var(--vjs-theme-contrast) !important;
   display: flex;
   align-items: center;
-  justify-content: center;
-  font-family: "Open Sans", sans-serif;
-  font-size: inherit;
-  font-weight: inherit;
-  line-height: 1;
-  text-align: center;
+  gap: 0.25rem;
+  flex: none;
 }
-
-.mentingo-video-js .mentingo-vjs-quality-selector__button:hover,
-.mentingo-video-js .mentingo-vjs-quality-selector__button:active {
-  background: color-mix(in srgb, var(--vjs-theme-contrast) 10%, transparent);
+.mentingo-video-js .vjs-control-bar .mentingo-player-trigger {
+  width: auto;
+  min-width: var(--control-size);
+  padding: 0 0.375rem;
+  font: 600 0.875rem/1 var(--mds-font-display);
 }
-
-.mentingo-video-js .mentingo-vjs-quality-selector__menu {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 0.5rem);
-  z-index: 3;
-  display: grid;
-  min-width: 5rem;
-  padding: 0.25rem 0;
-  transform: translateX(-50%);
-  background: var(--vjs-surface);
-  border: 1px solid var(--vjs-border);
-  border-radius: 0.5rem;
+.mentingo-video-js
+  .vjs-control-bar
+  .mentingo-player-trigger:is([data-state="open"], [data-active="true"]) {
+  background: color-mix(in srgb, var(--vjs-theme-primary) 11%, white);
+  color: var(--vjs-theme-primary);
 }
-
-.mentingo-video-js .mentingo-vjs-quality-selector__item {
-  padding: 0.375rem 0.625rem;
-  color: var(--vjs-theme-contrast) !important;
-  font-family: "Open Sans", sans-serif;
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1;
-  text-align: center;
-  white-space: nowrap;
-}
-
-.mentingo-video-js .mentingo-vjs-quality-selector__item:hover,
-.mentingo-video-js .mentingo-vjs-quality-selector__item:focus,
-.mentingo-video-js .mentingo-vjs-quality-selector__item[data-selected="true"] {
-  background: color-mix(in srgb, var(--vjs-theme-contrast) 10%, transparent);
-  outline: none;
-}
-
 .mentingo-video-js .vjs-menu .vjs-menu-content {
   background: var(--vjs-surface);
   border: 1px solid var(--vjs-border);
@@ -435,52 +296,100 @@
   display: none !important;
 }
 
-@media (max-width: 768px) {
-  .mentingo-video-js .vjs-control-bar {
-    height: 2.75rem;
-    padding: 0 0.375rem;
-  }
+.mentingo-video-js {
+  container-type: inline-size;
+}
+.mentingo-video-js.video-js .vjs-text-track-display {
+  bottom: 4.25rem;
+}
+/* Our generated WebVTT has one active cue. Let it grow upwards when narrow screens wrap it. */
+.mentingo-video-with-captions .vjs-text-track-cue {
+  top: auto !important;
+  bottom: 0.25rem !important;
+  height: auto !important;
+  overflow-wrap: anywhere;
+}
+.mentingo-video-with-captions .vjs-text-track-cue > div {
+  font-size: max(calc(13px * var(--caption-scale, 1)), 1em);
+  line-height: 1.35;
+}
 
-  .mentingo-video-js .vjs-time-control {
-    font-size: 0.7rem;
+@container (max-width: 580px) {
+  .mentingo-video-js .vjs-control-bar {
+    --control-inset: 0.5rem;
+    --control-size: 2rem;
+    gap: 0.125rem;
+    padding: 0.375rem;
+    height: 2.75rem;
+  }
+  .mentingo-video-js .vjs-volume-panel.vjs-volume-panel-horizontal {
+    width: var(--control-size) !important;
+  }
+  .mentingo-video-js .vjs-volume-panel .vjs-volume-control.vjs-volume-horizontal {
+    display: none;
+  }
+  .mentingo-video-js .vjs-control-bar .vjs-current-time {
+    margin-left: 0.125rem;
+  }
+  .mentingo-video-js.video-js .vjs-text-track-display {
+    bottom: 3.5rem;
+  }
+}
+@container (max-width: 500px) {
+  .mentingo-video-js .vjs-control-bar {
+    height: 3.5rem;
+    padding-top: 1.125rem;
+  }
+  .mentingo-video-js.video-js .vjs-control-bar .vjs-progress-control {
+    display: flex;
+    position: absolute;
+    inset: 0 0.875rem auto;
+    margin: 0;
+    height: 1.25rem;
+    width: auto;
+  }
+  .mentingo-video-js .mentingo-vjs-quality-selector-host {
+    margin-left: auto;
+  }
+  .mentingo-video-js.video-js .vjs-text-track-display {
+    bottom: 4.125rem;
+  }
+  .mentingo-video-js .vjs-control-bar .vjs-time-control {
+    font-size: 0.75rem;
+  }
+}
+@container (max-width: 365px) {
+  .mentingo-video-js .vjs-control-bar :is(.vjs-duration, .vjs-time-divider) {
+    display: none;
+  }
+  .mentingo-video-js .vjs-control-bar .mentingo-player-trigger {
     padding: 0 0.25rem;
   }
-
-  .mentingo-video-js .vjs-button {
-    width: 2rem;
-    height: 2rem;
-    min-width: 2rem;
+}
+@container (max-width: 315px) {
+  .mentingo-video-js .vjs-control-bar:has(.mentingo-player-trigger:nth-child(3)) .vjs-current-time {
+    display: none;
   }
-
-  .mentingo-video-js .vjs-volume-panel,
-  .mentingo-video-js .vjs-volume-panel.vjs-volume-panel-horizontal,
-  .mentingo-video-js .vjs-volume-panel:hover,
-  .mentingo-video-js .vjs-volume-panel.vjs-hover {
-    width: 5.5rem !important;
+  .mentingo-video-js .vjs-control-bar {
+    --control-inset: 0.25rem;
+    gap: 0;
   }
+}
 
-  .mentingo-video-js .vjs-volume-panel .vjs-mute-control {
-    width: 2rem;
-    height: 2rem;
-    min-width: 2rem;
-  }
-
-  .mentingo-video-js .vjs-volume-panel .vjs-volume-control,
-  .mentingo-video-js .vjs-volume-panel .vjs-volume-control.vjs-volume-horizontal {
-    width: 3.25rem !important;
-  }
-
-  .mentingo-video-js .vjs-playback-rate {
-    width: 2.75rem;
-    min-width: 2.75rem;
-    height: 2rem;
-    font-size: 0.625rem;
-  }
-
-  .mentingo-video-js .mentingo-vjs-quality-selector-host {
-    width: 3.75rem;
-    min-width: 3.75rem;
-    height: 2rem;
-    font-size: 0.625rem;
-  }
+/* The elapsed time is already visible next to the seek bar. Show only the pointer preview. */
+.mentingo-video-js
+  .vjs-control-bar
+  .vjs-progress-control:hover
+  .vjs-play-progress
+  .vjs-time-tooltip {
+  display: none;
+}
+.mentingo-video-js .vjs-control-bar .vjs-mouse-display :is(.vjs-time-tooltip, .vjs-volume-tooltip) {
+  top: -3.5rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--mds-radius-field-sm);
+  background: var(--mds-color-text);
+  color: var(--mds-color-text-inverse);
+  font: 600 0.75rem/1.4 var(--mds-font-text);
+  font-variant-numeric: tabular-nums;
 }

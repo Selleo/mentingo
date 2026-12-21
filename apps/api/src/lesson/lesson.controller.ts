@@ -1,4 +1,5 @@
 import {
+  Header,
   forwardRef,
   ForbiddenException,
   NotFoundException,
@@ -70,6 +71,11 @@ import {
 } from "src/course-repetition/course-repetition.service";
 import { CourseService } from "src/courses/course.service";
 import { supportedLanguagesSchema } from "src/courses/schemas/course.schema";
+import {
+  transcriptResponse,
+  type TranscriptResponse,
+} from "src/file/transcripts/transcript.schema";
+import { TranscriptService } from "src/file/transcripts/transcript.service";
 import { filePreviewQuerySchema, FilePreviewQuery } from "src/file/types/file-preview.type";
 import { getBaseFileTypePipe } from "src/file/utils/baseFileTypePipe";
 import { buildFileTypeRegex } from "src/file/utils/fileTypeRegex";
@@ -130,6 +136,7 @@ import type {
 @Controller("lesson")
 export class LessonController {
   constructor(
+    private readonly transcriptService: TranscriptService,
     private readonly adminLessonsService: AdminLessonService,
     private readonly lessonService: LessonService,
     private readonly aiService: AiService,
@@ -735,6 +742,21 @@ export class LessonController {
     @Res() res: Response,
   ) {
     return this.lessonService.getLessonResource(req, res, currentUser, resourceId, preview);
+  }
+
+  @Public()
+  @Get("lesson-resource/:resourceId/transcript")
+  @Header("Cache-Control", "private, no-store")
+  @Validate({
+    request: [{ type: "param", schema: UUIDSchema, name: "resourceId" }],
+    response: transcriptResponse,
+  })
+  async getLessonVideoTranscript(
+    @Param("resourceId") resourceId: UUIDType,
+    @CurrentUser() actor: CurrentUserType,
+  ): Promise<BaseResponse<TranscriptResponse>> {
+    await this.lessonService.resolveLessonResource(resourceId, actor);
+    return new BaseResponse(await this.transcriptService.read(resourceId));
   }
 
   @Get("lesson-resource/:resourceId")

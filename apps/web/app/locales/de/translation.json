@@ -1,4 +1,35 @@
 {
+  "videoText": {
+    "original": "Original",
+    "captionLanguage": "Untertitelsprache",
+    "translate": "Untertitel übersetzen",
+    "translating": "Untertitel werden übersetzt…",
+    "retryTranslation": "Übersetzung wiederholen",
+    "translationHint": "Beim Speichern des Originals werden polnische und englische Untertitel neu erstellt.",
+    "captions": "Untertitel",
+    "off": "Aus",
+    "appearance": "Darstellung",
+    "reset": "Zurücksetzen",
+    "speed": "Wiedergabegeschwindigkeit",
+    "title": "Transkript",
+    "copy": "Transkript kopieren",
+    "search": "Transkript durchsuchen",
+    "empty": "Keine Treffer",
+    "follow": "Wiedergabe folgen",
+    "processing": "Untertitel werden erstellt…",
+    "error": "Speichern fehlgeschlagen. Aktualisieren und erneut versuchen.",
+    "edit": "Untertitel bearbeiten",
+    "retry": "Erneut versuchen",
+    "generate": "Untertitel erstellen",
+    "import": "VTT oder SRT importieren",
+    "invalid": "Format und Zeitangaben prüfen (max. 2 MB).",
+    "editor": "Untertitel und Transkript",
+    "shared": "Änderungen gelten überall, wo dieses Video verwendet wird.",
+    "language": "Audiosprache",
+    "download": "VTT herunterladen",
+    "cancel": "Abbrechen",
+    "save": "Änderungen speichern"
+  },
   "voiceLimits": {
     "request": {
       "title": "Mehr Zeit anfragen",
@@ -5863,6 +5894,7 @@
       "insert": "Insert",
       "delete": "Delete",
       "columns": {
+        "actions": "Aktionen",
         "asset": "Asset"
       },
       "visibility": {

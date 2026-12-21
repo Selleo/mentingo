@@ -23,6 +23,7 @@
         "docs/specs/course-authoring-management-business-spec.md",
         "docs/specs/course-overview-management-business-spec.md",
         "docs/specs/curriculum-lesson-builder-business-spec.md",
+        "docs/specs/video-transcripts-business-spec.md",
         "docs/specs/ai-course-generation-business-spec.md",
         "docs/specs/ai-course-translation-business-spec.md",
         "docs/specs/course-duplication-business-spec.md",
@@ -47,6 +48,7 @@
       "title": "Learning in courses",
       "specPaths": [
         "docs/specs/lesson-delivery-learning-mode-business-spec.md",
+        "docs/specs/video-transcripts-business-spec.md",
         "docs/specs/course-enrollment-business-spec.md",
         "docs/specs/course-repetition-business-spec.md",
         "docs/specs/quiz-assessment-engine-business-spec.md",

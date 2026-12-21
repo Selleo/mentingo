@@ -781,7 +781,8 @@
         "docs/specs/course-authoring-business-spec.md",
         "docs/specs/resource-library-business-spec.md",
         "docs/specs/course-duration-estimates-business-spec.md",
-        "docs/specs/learning-time-tracking-business-spec.md"
+        "docs/specs/learning-time-tracking-business-spec.md",
+        "docs/specs/video-transcripts-business-spec.md"
       ],
       "watchPaths": [
         "apps/web/app/modules/Admin/AddCourse/**",
@@ -2122,6 +2123,38 @@
           "outcomes": [
             "Only opted-in open questions wait for reviewer grading; questions without the setting retain their automatic behavior."
           ]
+        },
+        {
+          "id": "edit-video-captions",
+          "title": "Edit video captions",
+          "description": "Edit video captions in Mentingo.",
+          "audiences": [
+            "course-author"
+          ],
+          "featureRequirements": [],
+          "pageKeys": [
+            "admin.course.curriculum"
+          ],
+          "specPaths": [
+            "docs/specs/video-transcripts-business-spec.md"
+          ],
+          "watchPaths": [
+            "apps/web/app/components/VideoPlayer/**",
+            "apps/api/src/file/transcripts/**"
+          ],
+          "goal": "Edit video captions.",
+          "preconditions": [
+            "An accessible synthetic lesson contains a mixed Polish and English video with automatic translations enabled."
+          ],
+          "actions": [
+            "Open the video in the lesson editor.",
+            "Preview a timestamp and correct its wording.",
+            "Save and reopen the transcript.",
+            "Preview the translated captions after processing finishes."
+          ],
+          "outcomes": [
+            "The saved correction appears in the transcript."
+          ]
         }
       ],
       "videos": [
@@ -2255,6 +2288,14 @@
           "flowIds": [
             "configure-reviewer-grading"
           ]
+        },
+        {
+          "key": "course-authoring.video-transcripts",
+          "title": "Edit video captions",
+          "description": "Edit video captions in Mentingo.",
+          "flowIds": [
+            "edit-video-captions"
+          ]
         }
       ]
     },
@@ -2272,7 +2313,8 @@
         "docs/specs/course-discussions-business-spec.md",
         "docs/specs/certificates-business-spec.md",
         "docs/specs/learning-time-tracking-business-spec.md",
-        "docs/specs/course-duration-estimates-business-spec.md"
+        "docs/specs/course-duration-estimates-business-spec.md",
+        "docs/specs/video-transcripts-business-spec.md"
       ],
       "watchPaths": [
         "apps/web/app/modules/Courses/**",
@@ -2896,6 +2938,38 @@
           "outcomes": [
             "The learner receives the final result; passing completes the lesson and feedback visibility follows course settings."
           ]
+        },
+        {
+          "id": "read-video-transcript",
+          "title": "Find a passage in a lesson video",
+          "description": "Find a passage in a lesson video in Mentingo.",
+          "audiences": [
+            "learner"
+          ],
+          "featureRequirements": [],
+          "pageKeys": [
+            "student.course"
+          ],
+          "specPaths": [
+            "docs/specs/video-transcripts-business-spec.md"
+          ],
+          "watchPaths": [
+            "apps/web/app/components/VideoPlayer/**",
+            "apps/api/src/file/transcripts/**"
+          ],
+          "goal": "Find a passage in a lesson video.",
+          "preconditions": [
+            "An accessible synthetic lesson contains a mixed Polish and English video with automatic translations enabled."
+          ],
+          "actions": [
+            "Enable captions on the lesson video.",
+            "Choose Polish or English and select a transcript language.",
+            "Search the transcript for a spoken phrase.",
+            "Select the matching timestamp."
+          ],
+          "outcomes": [
+            "The player seeks to the selected passage."
+          ]
         }
       ],
       "videos": [
@@ -2964,6 +3038,14 @@
           "flowIds": [
             "submit-reviewer-graded-quiz",
             "read-reviewed-quiz-result"
+          ]
+        },
+        {
+          "key": "course-learning.video-transcripts",
+          "title": "Find a passage in a lesson video",
+          "description": "Find a passage in a lesson video in Mentingo.",
+          "flowIds": [
+            "read-video-transcript"
           ]
         }
       ]

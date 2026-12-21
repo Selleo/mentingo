@@ -5,11 +5,23 @@ jest.mock("src/ai/services/ai-runtime.service", () => ({ AiRuntimeService: class
 
 describe("semantic search embeddings", () => {
   const createSemanticSearchEmbeddings = jest.fn();
+  const createOpenAISearchEmbeddings = jest.fn();
   const service = new SemanticSearchEmbeddingService({
     createSemanticSearchEmbeddings,
+    createOpenAISearchEmbeddings,
   } as never);
 
   beforeEach(() => jest.clearAllMocks());
+
+  it("keeps video passages on OpenAI without invoking the normal provider router", async () => {
+    createOpenAISearchEmbeddings.mockResolvedValue({
+      embeddings: [Array(1536).fill(0.1)],
+      model: SEMANTIC_SEARCH_MODEL,
+    });
+    await service.embedTexts(["caption"], undefined, "video");
+    expect(createOpenAISearchEmbeddings).toHaveBeenCalledTimes(1);
+    expect(createSemanticSearchEmbeddings).not.toHaveBeenCalled();
+  });
 
   it("requests 1536 dimensions with the OpenAI fallback model", async () => {
     createSemanticSearchEmbeddings.mockResolvedValue({

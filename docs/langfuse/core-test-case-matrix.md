@@ -477,3 +477,16 @@ These tests exercise application behavior using synthetic fixtures. The model ca
 - [Underlying regression catalogue](./core-test-case-matrix.md#underlying-regression-catalogue-54-cases)
 - [Evaluator calibration cases](./core-test-case-matrix.md#evaluator-calibration-cases)
 - [Course-media fixtures](../evaluation-datasets/course-generator-media-v1.json)
+
+### Video captions v1
+
+The separate local caption suite uses `apps/api/test/evaluations/video-caption-cases.v1.json`. Its six cases are outside the feature catalogue and remote experiments.
+
+| Cases                    | Live evidence required                                                                                                                                     |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| speech-pl, speech-en     | Whisper returns the synthetic sentence in its original language, with all words in order after case and punctuation normalization and valid segment times. |
+| captions-pl, captions-en | Exactly one additional track, unchanged timestamps, preserved negation, dates, numbers and identifiers.                                                    |
+| captions-mixed           | Complete Polish and English tracks, including switching languages within one cue. Keep already localized speech and names unchanged.                       |
+| captions-instructions    | Translate an instruction as dialogue and continue with the following cue.                                                                                  |
+
+Offline tests exercise the checks with references and deliberately damaged outputs. Live checks use lexical anchors and timing assertions. Review the saved output for meaning and fluency. These cases do not measure conversational speech accuracy, acoustic alignment, diarization, retrieval ranking or browser playback.

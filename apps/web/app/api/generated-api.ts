@@ -98,6 +98,253 @@ export interface GetThumbnailResponse {
   };
 }
 
+export interface GetVideoTranscriptEditorResponse {
+  data: {
+    status: "missing" | "processing" | "ready" | "failed";
+    /** @format uuid */
+    revision?: string;
+    track?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    };
+    /** @maxItems 2 */
+    translations?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    }[];
+    translationStatus?: "processing" | "ready" | "failed";
+    filename?: string;
+    canGenerate: boolean;
+    shared: boolean;
+  };
+}
+
+export interface GenerateVideoTranscriptResponse {
+  data: {
+    status: "missing" | "processing" | "ready" | "failed";
+    /** @format uuid */
+    revision?: string;
+    track?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    };
+    /** @maxItems 2 */
+    translations?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    }[];
+    translationStatus?: "processing" | "ready" | "failed";
+    filename?: string;
+    canGenerate: boolean;
+    shared: boolean;
+  };
+}
+
+export interface SaveVideoTranscriptBody {
+  /** @format uuid */
+  revision?: string;
+  track: {
+    /**
+     * @minLength 1
+     * @maxLength 50
+     */
+    language: string;
+    /**
+     * @maxItems 20000
+     * @minItems 1
+     */
+    segments: {
+      /**
+       * @min 0
+       * @max 86400000
+       */
+      startMs: number;
+      /**
+       * @min 1
+       * @max 86400000
+       */
+      endMs: number;
+      /**
+       * @minLength 1
+       * @maxLength 1000
+       */
+      text: string;
+    }[];
+    source: "ai" | "manual";
+  };
+}
+
+export interface SaveVideoTranscriptResponse {
+  data: {
+    status: "missing" | "processing" | "ready" | "failed";
+    /** @format uuid */
+    revision?: string;
+    track?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    };
+    /** @maxItems 2 */
+    translations?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    }[];
+    translationStatus?: "processing" | "ready" | "failed";
+    filename?: string;
+    canGenerate: boolean;
+    shared: boolean;
+  };
+}
+
 export interface RegisterBody {
   /** @format email */
   email: string;
@@ -4968,6 +5215,77 @@ export interface UpdateEmbedLessonBody {
 export interface UpdateEmbedLessonResponse {
   data: {
     message: string;
+  };
+}
+
+export interface GetLessonVideoTranscriptResponse {
+  data: {
+    status: "missing" | "processing" | "ready" | "failed";
+    /** @format uuid */
+    revision?: string;
+    track?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    };
+    /** @maxItems 2 */
+    translations?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    }[];
+    translationStatus?: "processing" | "ready" | "failed";
+    filename?: string;
+    canGenerate: boolean;
+    shared: boolean;
   };
 }
 
@@ -33257,6 +33575,10 @@ export interface SearchResponse {
       | {
           /** Query-local rank fusion score, comparable across content types; not a probability. */
           relevanceScore?: number;
+          matchedVideo?: {
+            resourceId: string;
+            startMs: number;
+          };
           matchedPassage?: string;
           matchedAttachmentFileName?: string | null;
           type: "course";
@@ -33272,6 +33594,10 @@ export interface SearchResponse {
           lessons: {
             /** Query-local rank fusion score, comparable across content types; not a probability. */
             relevanceScore?: number;
+            matchedVideo?: {
+              resourceId: string;
+              startMs: number;
+            };
             matchedPassage?: string;
             matchedAttachmentFileName?: string | null;
             type: "lesson";
@@ -33288,6 +33614,10 @@ export interface SearchResponse {
       | {
           /** Query-local rank fusion score, comparable across content types; not a probability. */
           relevanceScore?: number;
+          matchedVideo?: {
+            resourceId: string;
+            startMs: number;
+          };
           matchedPassage?: string;
           matchedAttachmentFileName?: string | null;
           type: "learningPath";
@@ -33300,6 +33630,10 @@ export interface SearchResponse {
       | {
           /** Query-local rank fusion score, comparable across content types; not a probability. */
           relevanceScore?: number;
+          matchedVideo?: {
+            resourceId: string;
+            startMs: number;
+          };
           matchedPassage?: string;
           matchedAttachmentFileName?: string | null;
           type: "news" | "article" | "qa";
@@ -33324,6 +33658,10 @@ export interface SearchResponse {
     categories: {
       /** Query-local rank fusion score, comparable across content types; not a probability. */
       relevanceScore?: number;
+      matchedVideo?: {
+        resourceId: string;
+        startMs: number;
+      };
       matchedPassage?: string;
       matchedAttachmentFileName?: string | null;
       /** @format uuid */
@@ -35756,6 +36094,77 @@ export interface GetArticleTocResponse {
   };
 }
 
+export interface GetArticleVideoTranscriptResponse {
+  data: {
+    status: "missing" | "processing" | "ready" | "failed";
+    /** @format uuid */
+    revision?: string;
+    track?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    };
+    /** @maxItems 2 */
+    translations?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    }[];
+    translationStatus?: "processing" | "ready" | "failed";
+    filename?: string;
+    canGenerate: boolean;
+    shared: boolean;
+  };
+}
+
 export interface GetArticleResponse {
   data: {
     id: string;
@@ -36025,6 +36434,77 @@ export interface GenerateNewsPreviewBody {
 export interface GenerateNewsPreviewResponse {
   data: {
     parsedContent: string;
+  };
+}
+
+export interface GetNewsVideoTranscriptResponse {
+  data: {
+    status: "missing" | "processing" | "ready" | "failed";
+    /** @format uuid */
+    revision?: string;
+    track?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    };
+    /** @maxItems 2 */
+    translations?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    }[];
+    translationStatus?: "processing" | "ready" | "failed";
+    filename?: string;
+    canGenerate: boolean;
+    shared: boolean;
   };
 }
 
@@ -42050,6 +42530,57 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
+     * @name TranscriptControllerGetVideoTranscriptEditor
+     * @request GET:/api/video-transcripts/{resourceId}
+     */
+    transcriptControllerGetVideoTranscriptEditor: (
+      resourceId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<GetVideoTranscriptEditorResponse, any>({
+        path: `/api/video-transcripts/${resourceId}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name TranscriptControllerGenerateVideoTranscript
+     * @request POST:/api/video-transcripts/{resourceId}
+     */
+    transcriptControllerGenerateVideoTranscript: (resourceId: string, params: RequestParams = {}) =>
+      this.request<GenerateVideoTranscriptResponse, any>({
+        path: `/api/video-transcripts/${resourceId}`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name TranscriptControllerSaveVideoTranscript
+     * @request PUT:/api/video-transcripts/{resourceId}
+     */
+    transcriptControllerSaveVideoTranscript: (
+      resourceId: string,
+      data: SaveVideoTranscriptBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<SaveVideoTranscriptResponse, any>({
+        path: `/api/video-transcripts/${resourceId}`,
+        method: "PUT",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @name AuthControllerRegister
      * @request POST:/api/auth/register
      */
@@ -46142,6 +46673,20 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         path: `/api/lesson/lesson-image/${resourceId}`,
         method: "GET",
         query: query,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name LessonControllerGetLessonVideoTranscript
+     * @request GET:/api/lesson/lesson-resource/{resourceId}/transcript
+     */
+    lessonControllerGetLessonVideoTranscript: (resourceId: string, params: RequestParams = {}) =>
+      this.request<GetLessonVideoTranscriptResponse, any>({
+        path: `/api/lesson/lesson-resource/${resourceId}/transcript`,
+        method: "GET",
+        format: "json",
         ...params,
       }),
 
@@ -51679,6 +52224,20 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
+     * @name ArticlesControllerGetArticleVideoTranscript
+     * @request GET:/api/articles/articles-resource/{resourceId}/transcript
+     */
+    articlesControllerGetArticleVideoTranscript: (resourceId: string, params: RequestParams = {}) =>
+      this.request<GetArticleVideoTranscriptResponse, any>({
+        path: `/api/articles/articles-resource/${resourceId}/transcript`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @name ArticlesControllerGetArticleResource
      * @request GET:/api/articles/articles-resource/{resourceId}
      */
@@ -51911,6 +52470,20 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         method: "POST",
         body: data,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name NewsControllerGetNewsVideoTranscript
+     * @request GET:/api/news/news-resource/{resourceId}/transcript
+     */
+    newsControllerGetNewsVideoTranscript: (resourceId: string, params: RequestParams = {}) =>
+      this.request<GetNewsVideoTranscriptResponse, any>({
+        path: `/api/news/news-resource/${resourceId}/transcript`,
+        method: "GET",
         format: "json",
         ...params,
       }),
