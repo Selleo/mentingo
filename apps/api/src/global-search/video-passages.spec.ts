@@ -1,13 +1,12 @@
 import { resolveVideoCue, videoPassages } from "./video-passages";
 
 describe("transcript search timestamps", () => {
-  const quote =
-    "and we can't stay stuck here. For my three-month project, will you send weekly stuff? Okay,";
+  const quote = "we can't start yet. For the two-week workshop, can you print extra copies? Okay,";
   const [passage] = videoPassages({
     source: "ai",
     language: "en",
     segments: [
-      { startMs: 0, endMs: 21000, text: "Okay, Libby. 👋" },
+      { startMs: 0, endMs: 21000, text: "Welcome! 👋" },
       { startMs: 21420, endMs: 27770, text: quote },
       { startMs: 27770, endMs: 32000, text: "Now let's go." },
     ],
@@ -26,7 +25,7 @@ describe("transcript search timestamps", () => {
     expect(result).not.toHaveProperty("videoCues");
   });
   it("ignores punctuation and case, even across cues", () => {
-    const result = resolveVideoCue({ ...match, videoCues: passage.cues }, "Weekly stuff okay NOW");
+    const result = resolveVideoCue({ ...match, videoCues: passage.cues }, "Extra copies okay NOW");
     expect(result.matchedVideo?.startMs).toBe(21420);
     expect(result.matchedPassage).toContain("Okay, Now");
   });

@@ -21,8 +21,8 @@ import type {
 @Injectable()
 export class SemanticSearchIndexQueueService {
   constructor(
-    private readonly repository: SemanticSearchIndexRepository,
-    private readonly queue: QueueService,
+    private readonly semanticSearchIndexRepository: SemanticSearchIndexRepository,
+    private readonly queueService: QueueService,
     private readonly envService: EnvService,
   ) {}
 
@@ -31,7 +31,7 @@ export class SemanticSearchIndexQueueService {
     const includeVideos = !!(await resolveOpenAIKey(this.envService));
     if (options.dryRun) {
       return {
-        pending: await this.repository.previewPendingCount(
+        pending: await this.semanticSearchIndexRepository.previewPendingCount(
           limit,
           options.offset ?? 0,
           includeVideos,
@@ -39,10 +39,13 @@ export class SemanticSearchIndexQueueService {
         enqueued: 0,
       };
     }
-    await this.repository.synchronizeResourceDocuments(includeVideos);
-    const sources = await this.repository.findPending(limit, options.offset ?? 0);
-    await this.repository.cleanupDeleted();
-    const queue = this.queue.getQueue(QUEUE_NAMES.SEMANTIC_SEARCH_INDEX);
+    await this.semanticSearchIndexRepository.synchronizeResourceDocuments(includeVideos);
+    const sources = await this.semanticSearchIndexRepository.findPending(
+      limit,
+      options.offset ?? 0,
+    );
+    await this.semanticSearchIndexRepository.cleanupDeleted();
+    const queue = this.queueService.getQueue(QUEUE_NAMES.SEMANTIC_SEARCH_INDEX);
     const counts = await queue.getJobCounts("waiting", "active", "delayed");
     let capacity = Math.max(0, 500 - counts.waiting - counts.active - counts.delayed);
     let enqueued = 0;
@@ -81,7 +84,7 @@ export class SemanticSearchIndexQueueService {
         documentType: source.documentType,
         language: source.language,
       };
-      await this.queue.enqueue(QUEUE_NAMES.SEMANTIC_SEARCH_INDEX, "index-source", data, {
+      await this.queueService.enqueue(QUEUE_NAMES.SEMANTIC_SEARCH_INDEX, "index-source", data, {
         jobId,
         attempts: 4,
         backoff: { type: "exponential", delay: 30_000 },

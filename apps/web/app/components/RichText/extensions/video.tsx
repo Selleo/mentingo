@@ -3,6 +3,7 @@ import { NodeViewWrapper, ReactNodeViewRenderer } from "@tiptap/react";
 import { GripVertical, Video as VideoIcon, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { useTranscript } from "~/api/queries/useTranscript";
 import {
   VIDEO_UPLOAD_NODE_STATUS,
   getVideoUploadNodeDataAttributes,
@@ -12,7 +13,6 @@ import { Button } from "~/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
 import { videoAsset } from "~/components/VideoPlayer/transcripts/captions";
 import { TranscriptEditor } from "~/components/VideoPlayer/transcripts/TranscriptEditor";
-import { useTranscript } from "~/components/VideoPlayer/transcripts/useTranscript";
 import { Video } from "~/components/VideoPlayer/Video";
 import { VideoProcessingPlaceholder } from "~/components/VideoPlayer/VideoProcessingPlaceholder";
 import { cn } from "~/lib/utils";
@@ -120,7 +120,7 @@ const VideoEditorContent = ({
 }) => {
   const src = attrs.sourceType === "internal" && !attrs.hasError ? attrs.src : undefined;
   const asset = videoAsset(src);
-  const { data } = useTranscript(src, true);
+  const { data } = useTranscript(asset, true);
   return (
     <div
       className={cn(

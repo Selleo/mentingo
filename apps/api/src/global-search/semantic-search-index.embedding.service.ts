@@ -14,7 +14,7 @@ import type {
 
 @Injectable()
 export class SemanticSearchEmbeddingService {
-  constructor(private readonly runtime: AiRuntimeService) {}
+  constructor(private readonly aiRuntimeService: AiRuntimeService) {}
 
   async embedQuery(text: string): Promise<SemanticSearchQueryEmbedding> {
     const { embeddings, identity } = await this.embedTexts([text], 3000);
@@ -36,8 +36,8 @@ export class SemanticSearchEmbeddingService {
     };
     const { embeddings, model } =
       source === "video"
-        ? await this.runtime.createOpenAISearchEmbeddings(request)
-        : await this.runtime.createSemanticSearchEmbeddings(request);
+        ? await this.aiRuntimeService.createOpenAISearchEmbeddings(request)
+        : await this.aiRuntimeService.createSemanticSearchEmbeddings(request);
     if (
       embeddings.length !== texts.length ||
       embeddings.some(

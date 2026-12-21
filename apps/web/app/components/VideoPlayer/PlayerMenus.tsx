@@ -198,7 +198,7 @@ function PlayerMenu({
         aria-label={label}
         onKeyDown={(event) => event.stopPropagation()}
         className={cn(
-          "mentingo-vjs-quality-selector z-[60] max-h-[min(80dvh,var(--radix-popover-content-available-height))] max-w-[calc(100vw-20px)] overflow-y-auto rounded-mds-card border-mds-border bg-mds-bg-surface p-2 text-left text-sm text-mds-text-body shadow-xl",
+          "mentingo-vjs-quality-selector z-[60] max-h-[min(80dvh,var(--radix-popover-content-available-height))] max-w-[calc(100vw-var(--mds-space-24))] overflow-y-auto rounded-mds-card border-mds-border bg-mds-bg-surface p-2 text-left text-sm text-mds-text-body shadow-xl",
           appearance ? "w-[28rem]" : "w-60",
         )}
       >

@@ -552,6 +552,69 @@ integration("HybridSearchRepository real PostgreSQL integration", () => {
     ).toEqual([]);
   });
 
+  it("indexes a ready lesson video and resolves the matching cue until the source changes", async () => {
+    const resourceId = randomUUID();
+    const revision = randomUUID();
+    const entityType = SEARCH_ENTITY_TYPES.LESSON;
+    const reference = "fixtures/example.mp4";
+    const state = { revision, reference, status: "ready", startedAt: Date.now() };
+    await fixtureDb.execute(sql`INSERT INTO resources
+      (id,tenant_id,reference,content_type,visibility,uploaded_by_id,video_transcript)
+      VALUES (${resourceId},${tenantId},${reference},'video/mp4',${RESOURCE_VISIBILITY.PUBLIC},${authorId},${JSON.stringify(state)}::text::jsonb)`);
+    await fixtureDb.execute(sql`INSERT INTO resource_entity (tenant_id,resource_id,entity_type,entity_id,relationship_type)
+      VALUES (${tenantId},${resourceId},${entityType},${lessonId},'attachment')`);
+    await fixtureDb.execute(
+      sql`UPDATE lessons SET type=${LESSON_TYPES.CONTENT},description=jsonb_build_object('en',${resourceId}::text) WHERE id=${lessonId}`,
+    );
+    const index = new SemanticSearchIndexRepository(fixtureDb);
+    await dbAls.run({ tenantId }, async () => {
+      await index.synchronizeResourceDocuments(true);
+      const current = requireDefined(
+        await index.findSource({
+          entityType,
+          entityId: lessonId,
+          documentType: "resource:" + resourceId,
+          language: "en",
+        }),
+        "Video source missing",
+      );
+      expect(current.videoRevision).toBe(revision);
+      current.videoCues = [
+        [
+          { startMs: 0, offset: 0 },
+          { startMs: 4300, offset: 9 },
+        ],
+      ];
+      expect(await index.replace(current, ["Welcome. Budget planning."], [queryVector])).toBe(true);
+    });
+    const keyword = () => repository.findKeywordMatches(entityType, "budget planning", actor);
+    const semantic = () => repository.findSemanticMatches(entityType, queryVector, actor);
+    expect((await keyword())[0]?.matchedVideo).toEqual({ resourceId, startMs: 4300 });
+    expect((await semantic())[0]?.matchedVideo).toEqual({ resourceId, startMs: 0 });
+    await fixtureDb.execute(
+      sql`UPDATE resources SET updated_at=updated_at+interval '1 second' WHERE id=${resourceId}`,
+    );
+    expect(await keyword()).toEqual([]);
+    expect(await semantic()).toEqual([]);
+  });
+
+  it("excludes draft chapters from keyword and semantic lesson candidates", async () => {
+    const entityType = SEARCH_ENTITY_TYPES.LESSON;
+    await source({ entityId: lessonId, entityType, documentType: "title", content: "Captions" });
+    const keyword = () => repository.findKeywordMatches(entityType, "Captions", actor);
+    const semantic = () => repository.findSemanticMatches(entityType, queryVector, actor);
+    expect(await keyword()).toHaveLength(1);
+    expect(await semantic()).toHaveLength(1);
+    const draftId = randomUUID();
+    await fixtureDb.execute(sql`INSERT INTO course_versions (id, tenant_id, course_id, status)
+      VALUES (${draftId}, ${tenantId}, ${courseId}, ${COURSE_VERSION_STATUSES.DRAFT})`);
+    await fixtureDb.execute(
+      sql`UPDATE chapters SET course_version_id = ${draftId} WHERE course_id = ${courseId}`,
+    );
+    expect(await keyword()).toEqual([]);
+    expect(await semantic()).toEqual([]);
+  });
+
   it("searches only current safe learner chunks and excludes quiz, unbound resource and raw HTML sources", async () => {
     await fixtureDb.execute(
       sql`UPDATE lessons SET type = ${LESSON_TYPES.CONTENT} WHERE id = ${lessonId}`,

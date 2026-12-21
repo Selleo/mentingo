@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useThumbnail } from "~/api/queries/useThumbnail";
+import { useTranscript } from "~/api/queries/useTranscript";
 import { Icon } from "~/components/Icon";
 
 import {
@@ -14,7 +15,6 @@ import {
 } from "./aspectRatio";
 import { videoAsset } from "./transcripts/captions";
 import { Transcript } from "./transcripts/Transcript";
-import { useTranscript } from "./transcripts/useTranscript";
 import { VideoPlayer } from "./VideoPlayer";
 
 import type { VideoCoverageTrackingOptions } from "./videoCoverage.types";
@@ -61,7 +61,7 @@ export function Video(props: Props) {
   return <VideoContent {...props} />;
 }
 function ResourceVideo(props: Props) {
-  const { data } = useTranscript(props.src);
+  const { data } = useTranscript(videoAsset(props.src));
   const location = useLocation();
   return <VideoContent {...props} data={data} location={location} />;
 }

@@ -48,11 +48,11 @@
   color: var(--mds-color-text);
   background: var(--mds-color-bg-surface);
   border-radius: var(--mds-radius-card);
-  box-shadow: 0 3px 16px rgb(0 0 0 / 18%);
+  @apply shadow-lg;
   display: flex;
   align-items: center;
   opacity: 1;
-  transition: opacity 180ms ease;
+  transition: opacity var(--mds-duration-control) ease;
 }
 
 .mentingo-video-js.vjs-controls-enabled .vjs-control-bar {
@@ -105,15 +105,15 @@
   border-radius: var(--mds-radius-button);
   color: var(--mds-color-text-secondary);
   cursor: pointer;
-  transition: background-color 150ms ease;
+  transition: background-color var(--mds-duration-control) ease;
 }
 .mentingo-video-js .vjs-control-bar :is(.vjs-button, .mentingo-player-trigger):hover {
   background: var(--mds-color-bg-subtle);
 }
 .mentingo-video-js .vjs-control-bar :is(.vjs-button, .mentingo-player-trigger):focus-visible,
 .mentingo-video-js .vjs-control-bar .vjs-slider:focus-visible {
-  outline: 2px solid var(--mds-color-focus-outline);
-  outline-offset: 2px;
+  @apply outline outline-2 outline-offset-2;
+  outline-color: var(--mds-color-focus-outline);
 }
 .mentingo-video-js .vjs-control-bar .vjs-play-control {
   color: var(--contrast);
@@ -310,11 +310,11 @@
   overflow-wrap: anywhere;
 }
 .mentingo-video-with-captions .vjs-text-track-cue > div {
-  font-size: max(calc(13px * var(--caption-scale, 1)), 1em);
+  font-size: max(calc(0.8125rem * var(--caption-scale, 1)), 1em);
   line-height: 1.35;
 }
 
-@container (max-width: 580px) {
+@container (max-width: 36.25rem) {
   .mentingo-video-js .vjs-control-bar {
     --control-inset: 0.5rem;
     --control-size: 2rem;
@@ -335,7 +335,7 @@
     bottom: 3.5rem;
   }
 }
-@container (max-width: 500px) {
+@container (max-width: 31.25rem) {
   .mentingo-video-js .vjs-control-bar {
     height: 3.5rem;
     padding-top: 1.125rem;
@@ -358,7 +358,7 @@
     font-size: 0.75rem;
   }
 }
-@container (max-width: 365px) {
+@container (max-width: 22.8125rem) {
   .mentingo-video-js .vjs-control-bar :is(.vjs-duration, .vjs-time-divider) {
     display: none;
   }
@@ -366,7 +366,7 @@
     padding: 0 0.25rem;
   }
 }
-@container (max-width: 315px) {
+@container (max-width: 19.6875rem) {
   .mentingo-video-js .vjs-control-bar:has(.mentingo-player-trigger:nth-child(3)) .vjs-current-time {
     display: none;
   }

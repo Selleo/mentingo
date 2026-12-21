@@ -1,4 +1,5 @@
 import { Inject, Injectable, NotFoundException, ConflictException } from "@nestjs/common";
+import { ALLOWED_VIDEO_FILE_TYPES } from "@repo/shared";
 import { and, eq, sql } from "drizzle-orm";
 
 import { DatabasePg } from "src/common";
@@ -24,7 +25,7 @@ export class TranscriptRepository {
           eq(resources.archived, false),
         ),
       );
-    return item?.contentType.startsWith("video/");
+    return !!item && ALLOWED_VIDEO_FILE_TYPES.includes(item.contentType);
   }
   async video(resourceId: string): Promise<VideoResource> {
     const tenantId = dbAls.getStore()?.tenantId;
@@ -39,7 +40,8 @@ export class TranscriptRepository {
           eq(resources.archived, false),
         ),
       );
-    if (!video?.contentType.startsWith("video/")) throw new NotFoundException();
+    if (!video || !ALLOWED_VIDEO_FILE_TYPES.includes(video.contentType))
+      throw new NotFoundException();
     return video;
   }
   bindings(video: VideoResource) {
@@ -67,7 +69,9 @@ export class TranscriptRepository {
           eq(resources.tenantId, video.tenantId),
           eq(resources.archived, false),
           eq(resources.reference, video.reference),
-          sql`${resources.videoTranscript} IS NOT DISTINCT FROM ${video.videoTranscript ? JSON.stringify(video.videoTranscript) : null}::text::jsonb`,
+          sql`${resources.videoTranscript} IS NOT DISTINCT FROM ${
+            video.videoTranscript ? JSON.stringify(video.videoTranscript) : null
+          }::text::jsonb`,
         ),
       )
       .returning({ id: resources.id });

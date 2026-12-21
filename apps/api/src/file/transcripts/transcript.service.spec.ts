@@ -121,6 +121,19 @@ describe("caption translation jobs", () => {
   afterEach(() => {
     process.env = originalEnv;
   });
+  it("reuses the event ID for both the claim and queued job on outbox redelivery", async () => {
+    const { service, video, transition, enqueue } = fixture();
+    const eventId = "10d57026-815f-4aff-b949-219aa95ae191";
+    // A rolled-back dispatcher transaction can leave a job in Redis without a persisted claim.
+    await service.generate(video.id, undefined, eventId);
+    await service.generate(video.id, undefined, eventId);
+    for (const [, state] of transition.mock.calls) expect(state.revision).toBe(eventId);
+    expect(enqueue).toHaveBeenCalledTimes(2);
+    for (const [, , job, options] of enqueue.mock.calls) {
+      expect(options.jobId).toBe(eventId);
+      expect(job.revision).toBe(eventId);
+    }
+  });
   it("allows an immediate retry after failing to enqueue speech recognition", async () => {
     const { service, video, transition, enqueue } = fixture();
     enqueue.mockRejectedValueOnce(new Error("queue down"));

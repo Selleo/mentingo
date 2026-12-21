@@ -93,7 +93,7 @@ export class TranscriptService {
     }
     return result;
   }
-  async generate(resourceId: string, actor?: CurrentUserType) {
+  async generate(resourceId: string, actor?: CurrentUserType, eventId?: string) {
     const video = await this.transcriptRepository.video(resourceId);
     if (actor) await this.authorize(video, actor);
     if (!(await resolveOpenAIKey(this.envService))) return;
@@ -108,7 +108,11 @@ export class TranscriptService {
       return this.queueTranslations(video, state);
     }
     if (state && (state.status !== "failed" || !actor)) return;
-    const job: TranscriptJob = { tenantId: video.tenantId, resourceId, revision: randomUUID() };
+    const job: TranscriptJob = {
+      tenantId: video.tenantId,
+      resourceId,
+      revision: eventId ?? randomUUID(),
+    };
     const pending = {
       revision: job.revision,
       reference: video.reference,
@@ -153,7 +157,7 @@ export class TranscriptService {
       status: "ready" as const,
     };
     try {
-      if (!!(await resolveOpenAIKey(this.envService))) await this.queueTranslations(video, state);
+      if (await resolveOpenAIKey(this.envService)) await this.queueTranslations(video, state);
       else await this.transcriptRepository.transition(video, state);
     } catch (error) {
       if (error instanceof ConflictException) await this.s3Service.deleteFile(key);

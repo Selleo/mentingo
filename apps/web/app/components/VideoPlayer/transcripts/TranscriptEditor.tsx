@@ -1,10 +1,11 @@
 import { SUPPORTED_LANGUAGES, type VideoProvider } from "@repo/shared";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Captions as CaptionsIcon, Download, Pencil, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ApiClient } from "~/api/api-client";
+import { useGenerateVideoTranscript } from "~/api/mutations/useGenerateVideoTranscript";
+import { useSaveVideoTranscript } from "~/api/mutations/useSaveVideoTranscript";
+import { getTranslatedApiErrorMessage } from "~/api/utils/getTranslatedApiErrorMessage";
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "~/components/ui/dialog";
 import {
@@ -19,17 +20,11 @@ import { cn } from "~/lib/utils";
 
 import { VideoPlayer } from "../VideoPlayer";
 
-import {
-  type Captions,
-  captionChoices,
-  captionLabel,
-  parseSubtitles,
-  timeLabel,
-  toVtt,
-} from "./captions";
+import { captionChoices, captionLabel, parseSubtitles, timeLabel, toVtt } from "./captions";
 import { TranscriptSearch, timestampClassName } from "./TranscriptSearch";
 
 import type { GetVideoTranscriptEditorResponse } from "~/api/generated-api";
+import type { Captions } from "~/components/VideoPlayer/transcripts/captions.types";
 
 type Props = {
   videoId: string;
@@ -39,7 +34,19 @@ type Props = {
 };
 export function TranscriptEditor({ videoId, src, provider, data }: Props) {
   const { t, i18n } = useTranslation();
-  const cache = useQueryClient();
+  const {
+    mutate: generate,
+    isPending: isGenerating,
+    error: generationError,
+    reset: resetGeneration,
+  } = useGenerateVideoTranscript(videoId);
+  const {
+    mutate: save,
+    isPending: isSaving,
+    error: saveError,
+    reset: resetSave,
+  } = useSaveVideoTranscript(videoId);
+  const isPending = isGenerating || isSaving;
   const file = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState<{ track: Captions; revision?: string; imported: boolean }>();
   const [languageKey, setLanguageKey] = useState("original");
@@ -47,27 +54,13 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
   const [seek, setSeek] = useState({ seconds: 0, request: 0 });
   const [seconds, setSeconds] = useState(0);
   const [invalid, setInvalid] = useState(false);
-  const mutation = useMutation({
-    mutationFn: async (action: "save" | "generate") => {
-      if (action === "generate")
-        return ApiClient.api.transcriptControllerGenerateVideoTranscript(videoId);
-      if (!draft) throw new Error("Missing draft");
-      return ApiClient.api.transcriptControllerSaveVideoTranscript(videoId, {
-        track: draft.track,
-        revision: draft.revision,
-      });
-    },
-    onSuccess: async () => {
-      setDraft(undefined);
-      await cache.invalidateQueries({ queryKey: ["video-transcript", videoId] });
-    },
-  });
   const open = (track: Captions, imported: boolean) => {
     setDraft({ track, revision: data.revision, imported });
     setLanguageKey("original");
     setFilter("");
     setInvalid(false);
-    mutation.reset();
+    resetSave();
+    resetGeneration();
     setSeconds(0);
     setSeek({ seconds: 0, request: 0 });
   };
@@ -86,9 +79,12 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
       )
     : [];
   const preview = choices.find((choice) => choice.key === languageKey) ?? choices[0];
-  const error = mutation.isError && (
+  const mutationError = draft ? saveError : generationError;
+  const error = mutationError && (
     <span role="alert" className="text-error-600">
-      {t("videoText.error")}
+      {getTranslatedApiErrorMessage(mutationError, t, t("videoText.error"), {
+        allowUntranslatedMessage: false,
+      })}
     </span>
   );
   return (
@@ -119,8 +115,8 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
               type="button"
               size="xs"
               variant="ghost"
-              disabled={mutation.isPending}
-              onClick={() => mutation.mutate("generate")}
+              disabled={isPending}
+              onClick={() => generate()}
             >
               {data.translationStatus === "failed"
                 ? t("videoText.retryTranslation")
@@ -132,6 +128,7 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
             className="ml-auto gap-2 px-3"
             size="xs"
             variant="outline"
+            disabled={isPending}
             onClick={() => {
               if (data.track) open(data.track, false);
             }}
@@ -145,9 +142,9 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
         <Button
           type="button"
           size="xs"
-          disabled={mutation.isPending}
+          disabled={isPending}
           variant="ghost"
-          onClick={() => mutation.mutate("generate")}
+          onClick={() => generate()}
         >
           {data.status === "failed" ? t("videoText.retry") : t("videoText.generate")}
         </Button>
@@ -181,6 +178,7 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
         size="xs"
         aria-label={t("videoText.import")}
         title={t("videoText.import")}
+        disabled={isPending}
         onClick={() => file.current?.click()}
       >
         <Upload className="size-4" />
@@ -192,11 +190,11 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
         <Dialog
           open
           onOpenChange={(value) => {
-            if (!value && !mutation.isPending) setDraft(undefined);
+            if (!value && !isPending) setDraft(undefined);
           }}
         >
           <DialogContent
-            className="not-prose flex max-h-[92dvh] w-[calc(100vw-24px)] max-w-6xl flex-col gap-0 overflow-hidden rounded-mds-card border-mds-border bg-mds-bg-surface p-0 text-mds-text-body sm:rounded-mds-card"
+            className="not-prose flex max-h-[92dvh] w-[calc(100vw-var(--mds-space-24))] max-w-6xl flex-col gap-0 overflow-hidden rounded-mds-card border-mds-border bg-mds-bg-surface p-0 text-mds-text-body sm:rounded-mds-card"
             onPointerDownOutside={(event) => event.preventDefault()}
             onKeyDown={(event) => event.stopPropagation()}
           >
@@ -338,7 +336,7 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
                           {timeLabel(segment.startMs)}
                         </button>
                         <Textarea
-                          readOnly={preview.key !== "original"}
+                          readOnly={isPending || preview.key !== "original"}
                           rows={2}
                           className="min-h-6 min-w-0 resize-y rounded-none border-0 bg-transparent p-0 text-sm leading-6 focus:ring-0 [field-sizing:content] supports-[field-sizing:content]:resize-none"
                           aria-label={timeLabel(segment.startMs)}
@@ -361,7 +359,7 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
               <Button
                 type="button"
                 variant="outline"
-                disabled={mutation.isPending}
+                disabled={isPending}
                 onClick={() => setDraft(undefined)}
               >
                 {t("videoText.cancel")}
@@ -369,11 +367,16 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
               <Button
                 type="button"
                 disabled={
-                  mutation.isPending ||
+                  isPending ||
                   preview.key !== "original" ||
                   draft.track.segments.some((segment) => !segment.text.trim())
                 }
-                onClick={() => mutation.mutate("save")}
+                onClick={() =>
+                  save(
+                    { track: draft.track, revision: draft.revision },
+                    { onSuccess: () => setDraft(undefined) },
+                  )
+                }
               >
                 {t("videoText.save")}
               </Button>

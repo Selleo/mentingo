@@ -27,7 +27,7 @@ import {
 } from "./hlsQuality";
 import { addHlsQualityControlComponent } from "./hlsQualityControlComponent";
 import { PlayerMenus } from "./PlayerMenus";
-import { type Captions, captionChoices, toVtt } from "./transcripts/captions";
+import { captionChoices, toVtt } from "./transcripts/captions";
 import "./videojs-vimeo-tech";
 import "./videoPlayer.css";
 import { useVideoCoverageTracker } from "./useVideoCoverageTracker";
@@ -36,6 +36,7 @@ import { resolveVideoJsLanguage } from "./videoJsLanguage";
 import type { VideoAspectRatio } from "./aspectRatio";
 import type { VideoCoverageTrackingOptions } from "./videoCoverage.types";
 import type { KeyboardEvent } from "react";
+import type { Captions } from "~/components/VideoPlayer/transcripts/captions.types";
 
 interface VideoPlayerProps {
   url: string;

@@ -12,8 +12,10 @@ import {
 } from "~/components/ui/select";
 import { cn } from "~/lib/utils";
 
-import { type Captions, captionChoices, timeLabel } from "./captions";
+import { captionChoices, timeLabel } from "./captions";
 import { TranscriptSearch, timestampClassName } from "./TranscriptSearch";
+
+import type { Captions } from "~/components/VideoPlayer/transcripts/captions.types";
 
 export function Transcript({
   track: original,
@@ -133,7 +135,7 @@ export function Transcript({
                 onKeyDown={() => setFollow(false)}
                 type="button"
                 aria-current={segment === track.segments[active]}
-                className="flex w-full items-start gap-3 rounded-mds-field-sm px-2 py-2.5 text-left leading-6 hover:bg-mds-bg-page focus-visible:outline-offset-[-2px] aria-current:bg-primary-50"
+                className="flex w-full items-start gap-3 rounded-mds-field-sm px-2 py-2.5 text-left leading-6 hover:bg-mds-bg-page focus-visible:-outline-offset-2 aria-current:bg-primary-50"
                 onClick={() => {
                   seek(segment.startMs / 1000);
                   setFollow(true);

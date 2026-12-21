@@ -18,13 +18,13 @@ describe("Transcript", () => {
           source: "ai",
           segments: [
             { startMs: 0, endMs: 2000, text: "Hello" },
-            { startMs: 49960, endMs: 54000, text: "na to, żeby pójść tam?" },
+            { startMs: 49960, endMs: 54000, text: "Czy możemy już zacząć?" },
           ],
         }}
       />,
     );
     const search = screen.getByRole("searchbox");
-    fireEvent.change(search, { target: { value: "NA TO, ŻEBY" } });
+    fireEvent.change(search, { target: { value: "CZY MOŻEMY" } });
     expect(screen.queryByText("Hello")).toBeNull();
     const row = screen.getByRole("button", { name: /00:49/ });
     expect(row).toHaveAttribute("aria-current", "true");

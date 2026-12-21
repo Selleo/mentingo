@@ -2,12 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 
 import { ApiClient } from "~/api/api-client";
 
-import { videoAsset } from "./captions";
+import type { VideoAsset } from "~/components/VideoPlayer/transcripts/captions.types";
 
-export function useTranscript(src?: string | null, editing = false) {
-  const asset = videoAsset(src);
+export const transcriptQueryKey = (videoId?: string) => ["video-transcript", videoId] as const;
+
+export function useTranscript(asset: VideoAsset | undefined, editing = false) {
   return useQuery({
-    queryKey: ["video-transcript", asset?.id, asset?.scope, editing],
+    queryKey: [...transcriptQueryKey(asset?.id), asset?.scope, editing],
     enabled: !!asset,
     retry: false,
     staleTime: 0,

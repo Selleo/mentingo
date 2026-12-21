@@ -34,21 +34,26 @@ import {
 
 import type { TranscriptTrack } from "./transcript.schema";
 import type { TranscriptJob, VideoResource } from "./transcript.types";
+import type { OutboxDeliveryContext, OutboxEventsHandlerOf } from "src/outbox/outbox.types";
 
 const MAX_SECONDS = 6 * 3600;
 
+@Injectable()
 @OutboxEventsHandler(ResourceVideoDurationUpdatedEvent)
-export class TranscriptHandler {
+export class TranscriptHandler implements OutboxEventsHandlerOf<ResourceVideoDurationUpdatedEvent> {
   constructor(
     private readonly transcriptService: TranscriptService,
     private readonly transcriptRepository: TranscriptRepository,
   ) {}
-  async handleOutboxEvent(event: ResourceVideoDurationUpdatedEvent) {
+  async handleOutboxEvent(
+    event: ResourceVideoDurationUpdatedEvent,
+    { eventId }: OutboxDeliveryContext,
+  ) {
     const tenantId = dbAls.getStore()?.tenantId;
     if (!tenantId) return;
     const { resourceId } = event.resourceVideoDurationUpdatedData;
     if (await this.transcriptRepository.isVideo(resourceId))
-      await this.transcriptService.generate(resourceId);
+      await this.transcriptService.generate(resourceId, undefined, eventId);
   }
 }
 

@@ -12,6 +12,10 @@ import { sql } from "drizzle-orm";
 import { DatabasePg } from "src/common";
 import { hasAnyPermission, hasPermission } from "src/common/permissions/permission.utils";
 import { normalizeSearchTerm } from "src/common/utils/normalizeSearchTerm";
+import {
+  learnerCourseVersionViewer,
+  resolvedCourseVersionId,
+} from "src/course-versions/course-version.sql";
 import { RICH_TEXT_RELATIONSHIP_TYPES } from "src/resource-library/resource-library.constants";
 import { DB } from "src/storage/db/db.providers";
 
@@ -47,9 +51,11 @@ export class HybridSearchRepository {
     metadataOnly = false,
     learnerLessons = false,
   ): Promise<MatchRow[]> {
-    const sourceEligibility = sql`(${this.eligibility(entityType, actor, learnerLessons)}) AND ${this.sourceAccess(
+    const sourceEligibility = sql`(${this.eligibility(
+      entityType,
       actor,
-    )}`;
+      learnerLessons,
+    )}) AND ${this.sourceAccess(actor)}`;
     const eligibility = sql`${sourceEligibility} AND ${
       metadataOnly
         ? sql`s.document_type IN (${SEARCH_DOCUMENT_TYPES.TITLE}, ${SEARCH_DOCUMENT_TYPES.DESCRIPTION})`
@@ -171,10 +177,18 @@ export class HybridSearchRepository {
         WHERE c.tenant_id = ${actor.tenantId} AND c.entity_type = ${entityType}
           AND ${this.currentEmbeddingSpace(identity)}
           AND ${unseen}
-          AND ${metadataOnly ? sql`c.document_type IN (${SEARCH_DOCUMENT_TYPES.TITLE}, ${SEARCH_DOCUMENT_TYPES.DESCRIPTION})` : sql`true`}
+          AND ${
+            metadataOnly
+              ? sql`c.document_type IN (${SEARCH_DOCUMENT_TYPES.TITLE}, ${SEARCH_DOCUMENT_TYPES.DESCRIPTION})`
+              : sql`true`
+          }
           -- OFFSET 0 keeps the source/access check correlated, preserving the HNSW scan.
           AND EXISTS (SELECT 1 FROM search_documents s
-            WHERE ${this.currentSource(actor)} AND ${this.eligibility(entityType, actor, learnerLessons)}
+            WHERE ${this.currentSource(actor)} AND ${this.eligibility(
+              entityType,
+              actor,
+              learnerLessons,
+            )}
             OFFSET 0)
         ORDER BY c.embedding <=> ${vector}::vector
         LIMIT ${limit}
@@ -317,6 +331,11 @@ export class HybridSearchRepository {
         AND (${sql.join(scope, sql` OR `)}))`;
     }
     if (type === SEARCH_ENTITY_TYPES.LESSON) {
+      // Apply the same version as hydration before other versions can consume the result limit.
+      const visibleVersion = resolvedCourseVersionId(
+        sql`ch.course_id`,
+        learnerCourseVersionViewer(actor.userId),
+      );
       if (learnerLessons) {
         const publicAccess = can(PERMISSIONS.COURSE_READ)
           ? sql`e.status = ${COURSE_STATUSES.PUBLISHED} AND e.price_in_cents = 0`
@@ -330,7 +349,7 @@ export class HybridSearchRepository {
           : sql`false`;
         return sql`EXISTS (SELECT 1 FROM lessons l JOIN chapters ch ON ch.id = l.chapter_id
             JOIN courses e ON e.id = ch.course_id
-            WHERE l.id = s.entity_id
+            WHERE l.id = s.entity_id AND ch.course_version_id = ${visibleVersion}
               AND l.tenant_id = ${actor.tenantId} AND ch.tenant_id = ${actor.tenantId}
               AND e.tenant_id = ${actor.tenantId} AND e.is_archived = false
               AND ((${publicAccess}) OR (${enrolledAccess}))
@@ -356,7 +375,7 @@ export class HybridSearchRepository {
       if (can(PERMISSIONS.COURSE_UPDATE)) scope = sql`true`;
       else if (can(PERMISSIONS.COURSE_UPDATE_OWN)) scope = sql`e.author_id = ${actor.userId}`;
       return sql`EXISTS (SELECT 1 FROM lessons l JOIN chapters ch ON ch.id = l.chapter_id
-        JOIN courses e ON e.id = ch.course_id WHERE l.id = s.entity_id AND ${scope}
+        JOIN courses e ON e.id = ch.course_id WHERE l.id = s.entity_id AND ch.course_version_id = ${visibleVersion} AND ${scope}
           AND s.language = ANY(e.available_locales))`;
     }
     if (type === SEARCH_ENTITY_TYPES.LEARNING_PATH) {

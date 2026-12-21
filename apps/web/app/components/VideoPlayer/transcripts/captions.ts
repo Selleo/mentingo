@@ -1,11 +1,12 @@
 import { SUPPORTED_LANGUAGES } from "@repo/shared";
 
-import type { SaveVideoTranscriptBody } from "~/api/generated-api";
+import type { Captions, VideoAsset } from "./captions.types";
 
-export type Captions = SaveVideoTranscriptBody["track"];
-export function videoAsset(src?: string | null) {
+export function videoAsset(src?: string | null): VideoAsset | undefined {
   const match = src?.match(/\/api\/(lesson|news|articles)\/\1-resource\/([\da-f-]{36})(?:[?#]|$)/i);
-  if (match) return { scope: match[1], id: match[2] };
+  const scope = match?.[1].toLowerCase();
+  if (match && (scope === "lesson" || scope === "articles" || scope === "news"))
+    return { scope, id: match[2] };
 }
 export function timeLabel(milliseconds: number) {
   const value = new Date(milliseconds).toISOString();

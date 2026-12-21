@@ -43,7 +43,7 @@ it("links a transcript hit to its cue and shows the spoken text in keyword mode"
           isActive={false}
           matchedAttachmentFileName="video.mov"
           matchedVideo={{ resourceId: "video-id", startMs: 49960 }}
-          matchedPassage="na to, żeby pójść tam?"
+          matchedPassage="Czy możemy już zacząć?"
           showPassage={false}
         />
       ),
@@ -54,5 +54,5 @@ it("links a transcript hit to its cue and shows the spoken text in keyword mode"
     "href",
     "/course/1/lesson/2?video=video-id&startMs=49960",
   );
-  expect(screen.getByText("na to, żeby pójść tam?")).toBeInTheDocument();
+  expect(screen.getByText("Czy możemy już zacząć?")).toBeInTheDocument();
 });
