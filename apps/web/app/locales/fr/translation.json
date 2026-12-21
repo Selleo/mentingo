@@ -6552,6 +6552,15 @@
       "nameUnavailable": "Nom indisponible",
       "notAvailable": "s/o"
     },
+    "resourceSummaries": {
+      "platformSettings": "Paramètres de la plateforme",
+      "courses_one": "{{count}} cours",
+      "courses_many": "{{count}} cours",
+      "courses_other": "{{count}} cours",
+      "users_one": "{{count}} utilisateur",
+      "users_many": "{{count}} utilisateurs",
+      "users_other": "{{count}} utilisateurs"
+    },
     "labels": {
       "action": "Action :",
       "entity": "Ressource :",

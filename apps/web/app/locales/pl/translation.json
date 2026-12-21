@@ -6889,6 +6889,17 @@
       "nameUnavailable": "Nazwa niedostępna",
       "notAvailable": "b.d."
     },
+    "resourceSummaries": {
+      "platformSettings": "Ustawienia platformy",
+      "courses_one": "{{count}} kurs",
+      "courses_few": "{{count}} kursy",
+      "courses_many": "{{count}} kursów",
+      "courses_other": "{{count}} kursu",
+      "users_one": "{{count}} użytkownik",
+      "users_few": "{{count}} użytkowników",
+      "users_many": "{{count}} użytkowników",
+      "users_other": "{{count}} użytkownika"
+    },
     "labels": {
       "action": "Akcja:",
       "entity": "Zasób:",

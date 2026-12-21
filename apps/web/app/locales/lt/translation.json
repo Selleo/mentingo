@@ -6083,6 +6083,17 @@
       "nameUnavailable": "Pavadinimas nepasiekiamas",
       "notAvailable": "nėra"
     },
+    "resourceSummaries": {
+      "platformSettings": "Platformos nustatymai",
+      "courses_one": "{{count}} kursas",
+      "courses_few": "{{count}} kursai",
+      "courses_many": "{{count}} kurso",
+      "courses_other": "{{count}} kursų",
+      "users_one": "{{count}} naudotojas",
+      "users_few": "{{count}} naudotojai",
+      "users_many": "{{count}} naudotojo",
+      "users_other": "{{count}} naudotojų"
+    },
     "labels": {
       "action": "Veiksmas:",
       "entity": "Išteklius:",

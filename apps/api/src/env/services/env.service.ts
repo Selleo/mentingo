@@ -6,7 +6,7 @@ import {
   type PublicConfigurationResponse,
 } from "@mentingo/luma-sdk";
 import { createPhishingClient } from "@mentingo/phishing-simulation-sdk";
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { DIRECTORY_SYNC_ERROR_KEYS, LOGIN_METHOD_ERROR_KEYS, requireDefined } from "@repo/shared";
 import { Value } from "@sinclair/typebox/value";
@@ -22,6 +22,11 @@ import {
 } from "src/env/env.config";
 import { entraDirectoryIdSchema } from "src/env/env.schema";
 import { EnvRepository } from "src/env/repositories/env.repository";
+import {
+  UNREADABLE_ENV_VALUE,
+  buildEnvActivityDetails,
+  type StoredEnvActivityValue,
+} from "src/env/utils/env-activity-snapshot.utils";
 import { resolveVoiceTtsProvider } from "src/env/voice-tts-provider";
 import { UpdateEnvEvent } from "src/events";
 import { toPluginOrigin } from "src/integration/utils/integration-plugin-origin.utils";
@@ -30,9 +35,11 @@ import { dbAls } from "src/storage/db/db-als.store";
 
 import type { CurrentUserType } from "src/common/types/current-user.type";
 import type { BulkUpsertEnvBody, EncryptedEnvBody } from "src/env/env.schema";
+import type { UpdateEnvActivityDetails } from "src/events/env/update-env.event";
 
 @Injectable()
 export class EnvService {
+  private readonly logger = new Logger(EnvService.name);
   private readonly KEY_ENCRYPTION_KEY;
   constructor(
     private readonly envRepository: EnvRepository,
@@ -49,11 +56,19 @@ export class EnvService {
     return this.persistEnvValues(await this.prepareEnvValues(data), actor);
   }
 
-  async bulkUpsertInternalEnv(data: BulkUpsertEnvBody, actor?: CurrentUserType) {
+  /**
+   * @param activityDetails - Replaces the generic before/after snapshots in the activity log when
+   * the caller can describe the change better, e.g. a login method switch.
+   */
+  async bulkUpsertInternalEnv(
+    data: BulkUpsertEnvBody,
+    actor?: CurrentUserType,
+    activityDetails?: UpdateEnvActivityDetails,
+  ) {
     if (data.some((env) => !INTERNAL_SECRETS.includes(env.name))) {
       throw new Error("Secret is not an internal secret");
     }
-    await this.persistEnvValues(this.encryptEnvValues(data), actor);
+    await this.persistEnvValues(this.encryptEnvValues(data), actor, activityDetails);
   }
 
   async prepareEnvValues(data: BulkUpsertEnvBody): Promise<EncryptedEnvBody[]> {
@@ -116,31 +131,77 @@ export class EnvService {
     return processedEnvs;
   }
 
-  async persistEnvValues(data: EncryptedEnvBody[], actor?: CurrentUserType) {
+  async persistEnvValues(
+    data: EncryptedEnvBody[],
+    actor?: CurrentUserType,
+    activityDetails?: UpdateEnvActivityDetails,
+  ) {
+    const envNames = data.map((env) => env.name);
+    const previousValues = await this.readStoredEnvValuesForActivity(envNames, actor);
+
     await this.envRepository.bulkUpsertEnv(data);
 
-    if (actor && this.outboxPublisher) {
-      const updatedEnvKeys = data.map((env) => env.name);
-      await this.outboxPublisher.publish(
-        new UpdateEnvEvent({
-          actor,
-          updatedEnvKeys,
-        }),
-      );
-    }
+    await this.publishEnvUpdate(envNames, previousValues, actor, activityDetails);
   }
 
   /** Removes tenant env values; names that are not set are ignored. */
   async removeEnvValues(envNames: string[], actor?: CurrentUserType) {
+    const previousValues = await this.readStoredEnvValuesForActivity(envNames, actor);
+
     await this.envRepository.deleteEnvs(envNames);
 
-    if (actor && this.outboxPublisher) {
-      await this.outboxPublisher.publish(
-        new UpdateEnvEvent({
-          actor,
-          updatedEnvKeys: envNames,
-        }),
+    await this.publishEnvUpdate(envNames, previousValues, actor);
+  }
+
+  private async publishEnvUpdate(
+    envNames: string[],
+    previousValues: Map<string, StoredEnvActivityValue>,
+    actor?: CurrentUserType,
+    activityDetails?: UpdateEnvActivityDetails,
+  ) {
+    if (!actor || !this.outboxPublisher) return;
+
+    const details =
+      activityDetails ??
+      buildEnvActivityDetails(
+        envNames,
+        previousValues,
+        await this.readStoredEnvValuesForActivity(envNames, actor),
       );
+
+    await this.outboxPublisher.publish(
+      new UpdateEnvEvent({ actor, updatedEnvKeys: envNames, ...details }),
+    );
+  }
+
+  /**
+   * Reads the stored values only when the change is recorded in the activity log. A value that
+   * cannot be decrypted is marked unreadable, so logging never blocks overwriting or removing it.
+   */
+  private async readStoredEnvValuesForActivity(
+    envNames: string[],
+    actor?: CurrentUserType,
+  ): Promise<Map<string, StoredEnvActivityValue>> {
+    if (!actor || !this.outboxPublisher) return new Map();
+
+    const storedValues = await Promise.all(
+      envNames.map(
+        async (envName) => [envName, await this.findStoredEnvValueForActivity(envName)] as const,
+      ),
+    );
+
+    return new Map(storedValues);
+  }
+
+  private async findStoredEnvValueForActivity(envName: string): Promise<StoredEnvActivityValue> {
+    try {
+      return (await this.getEnv(envName)).value;
+    } catch (error) {
+      if (error instanceof NotFoundException) return null;
+
+      this.logger.warn(`Stored value of ${envName} could not be read for the activity log`);
+
+      return UNREADABLE_ENV_VALUE;
     }
   }
 

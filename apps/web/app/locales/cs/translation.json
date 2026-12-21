@@ -6087,6 +6087,17 @@
       "nameUnavailable": "Název není k dispozici",
       "notAvailable": "n/a"
     },
+    "resourceSummaries": {
+      "platformSettings": "Nastavení platformy",
+      "courses_one": "{{count}} kurz",
+      "courses_few": "{{count}} kurzy",
+      "courses_many": "{{count}} kurzu",
+      "courses_other": "{{count}} kurzů",
+      "users_one": "{{count}} uživatel",
+      "users_few": "{{count}} uživatelé",
+      "users_many": "{{count}} uživatele",
+      "users_other": "{{count}} uživatelů"
+    },
     "labels": {
       "action": "Akce:",
       "entity": "Zdroj:",

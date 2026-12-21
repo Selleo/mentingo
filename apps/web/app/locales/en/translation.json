@@ -6838,6 +6838,13 @@
       "nameUnavailable": "Name unavailable",
       "notAvailable": "n/a"
     },
+    "resourceSummaries": {
+      "platformSettings": "Platform settings",
+      "courses_one": "{{count}} course",
+      "courses_other": "{{count}} courses",
+      "users_one": "{{count}} user",
+      "users_other": "{{count}} users"
+    },
     "labels": {
       "action": "Action:",
       "entity": "Resource:",
