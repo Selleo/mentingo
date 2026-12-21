@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { AiRuntimeModule } from "src/ai/ai-runtime.module";
 import { BunnyStreamModule } from "src/bunny/bunnyStream.module";
 import { isQueueSandboxProcess } from "src/queue/queue.constants";
 import { S3Module } from "src/s3/s3.module";
@@ -30,7 +31,7 @@ import { VideoUploadAuthorizationService } from "./video-upload-authorization.se
 import { VideoUploadNotificationGateway } from "./video-upload-notification.gateway";
 
 @Module({
-  imports: [S3Module, BunnyStreamModule],
+  imports: [AiRuntimeModule, S3Module, BunnyStreamModule],
   controllers: [FileController, TranscriptController],
   providers: [
     TranscriptHandler,

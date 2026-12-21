@@ -3,9 +3,10 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { loadOpenAiSdk } from "src/ai/utils/ai-esm";
 import { OPENAI_MODELS } from "src/ai/utils/ai.type";
+import { transcribeVideoAudio } from "src/ai/utils/video-transcription";
 import { translateCaptions } from "src/file/transcripts/caption-translation";
-import { transcribePart } from "src/file/transcripts/openai-transcription";
 import { parseSpeech, validTrack } from "src/file/transcripts/transcript.utils";
 
 import catalogue from "./video-caption-cases.v1.json";
@@ -95,7 +96,8 @@ export async function runCaptionCases(ids: string[], path: string) {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-    const track = parseSpeech(await transcribePart(audio, apiKey), 0);
+    const { createOpenAI } = await loadOpenAiSdk();
+    const track = parseSpeech(await transcribeVideoAudio(createOpenAI({ apiKey }), audio), 0);
     results.push({
       id: item.id,
       model: OPENAI_MODELS.TRANSCRIBE,

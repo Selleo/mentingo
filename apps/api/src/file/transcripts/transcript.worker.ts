@@ -7,6 +7,7 @@ import { promisify } from "node:util";
 import { Injectable, type OnModuleDestroy } from "@nestjs/common";
 import { Worker, type Job } from "bullmq";
 
+import { AiRuntimeService } from "src/ai/services/ai-runtime.service";
 import { BunnyStreamService } from "src/bunny/bunnyStream.service";
 import { resolveOpenAIKey } from "src/env/openai-api-key";
 import { EnvService } from "src/env/services/env.service";
@@ -20,7 +21,6 @@ import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 import { getBunnyVideoId } from "../video-metadata.utils";
 
 import { translateCaptions } from "./caption-translation";
-import { transcribePart } from "./openai-transcription";
 import { TranscriptRepository } from "./transcript.repository";
 import { TranscriptService } from "./transcript.service";
 import {
@@ -63,6 +63,7 @@ export class TranscriptWorker implements OnModuleDestroy {
     private readonly bunnyStreamService: BunnyStreamService,
     private readonly s3Service: S3Service,
     private readonly envService: EnvService,
+    private readonly aiRuntimeService: AiRuntimeService,
   ) {
     this.worker = new Worker<TranscriptJob>(
       QUEUE_NAMES.VIDEO_TRANSCRIPT,
@@ -114,9 +115,8 @@ export class TranscriptWorker implements OnModuleDestroy {
     }
     if (state?.status !== "processing" || state.revision !== job.data.revision) return;
     try {
-      const apiKey = await resolveOpenAIKey(this.envService);
-      if (!apiKey) throw new Error("Disabled");
-      const track = await this.transcribe(video, apiKey);
+      if (!(await resolveOpenAIKey(this.envService))) throw new Error("Disabled");
+      const track = await this.transcribe(video);
       if (!validTrack(track, video.metadata?.durationSeconds)) throw new Error("Invalid captions");
       await this.transcriptService.publish(video, track);
     } catch {
@@ -125,7 +125,7 @@ export class TranscriptWorker implements OnModuleDestroy {
       throw new Error("Video transcription failed");
     }
   }
-  private async transcribe(video: VideoResource, apiKey: string) {
+  private async transcribe(video: VideoResource) {
     const duration = video.metadata?.durationSeconds;
     if (!duration || duration > MAX_SECONDS) throw new Error("Unsupported duration");
     const bunnyId = getBunnyVideoId(video.reference);
@@ -169,7 +169,7 @@ export class TranscriptWorker implements OnModuleDestroy {
       for (const [index, name] of (await readdir(dir)).sort().entries()) {
         const audio = await readFile(join(dir, name));
         const part = parseSpeech(
-          await transcribePart(audio, apiKey),
+          await this.aiRuntimeService.transcribeVideoPart(audio),
           index * PART_SECONDS * 1000,
           Math.round(duration * 1000),
         );
