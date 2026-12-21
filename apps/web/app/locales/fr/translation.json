@@ -7455,6 +7455,7 @@
       "invalidCommand": "Cela n’a pas fonctionné. La dernière version de votre discussion a été restaurée.",
       "invalidExportValue": "Certaines modifications contiennent des valeurs que le cours ne peut pas utiliser. Demandez à l’IA de les mettre à jour.",
       "invalidFieldBaseline": "Un champ a été modifié après votre vérification. Consultez la dernière version.",
+      "mentorEmbeddingQuotaExceeded": "Le quota du fournisseur d’IA est épuisé. Demandez à un administrateur de vérifier la limite avant de relancer la préparation des contenus AI Mentor.",
       "invalidMentorMaterial": "Certains contenus AI Mentor sont manquants ou vous n’y avez plus accès.",
       "invalidOperations": "Certaines modifications proposées ne peuvent pas être appliquées. Demandez à l’IA de les mettre à jour.",
       "invalidReorder": "L’ordre proposé ne correspond pas au cours actuel. Demandez à l’IA de le mettre à jour.",

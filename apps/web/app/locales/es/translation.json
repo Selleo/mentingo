@@ -7661,6 +7661,7 @@
       "invalidCommand": "No funcionó. Se restauró la versión más reciente de tu chat.",
       "invalidExportValue": "Algunos cambios contienen valores que el curso no puede usar. Pide a la IA que los actualice.",
       "invalidFieldBaseline": "Un campo se editó después de que lo revisaras. Revisa la versión más reciente.",
+      "mentorEmbeddingQuotaExceeded": "Se ha agotado la cuota del proveedor de IA. Pide al administrador que revise el límite antes de volver a preparar el material del AI Mentor.",
       "invalidMentorMaterial": "Falta parte del material de AI Mentor o ya no tienes acceso a él.",
       "invalidOperations": "Algunos cambios sugeridos no se pueden aplicar. Pide a la IA que los actualice.",
       "invalidReorder": "El orden sugerido no coincide con el curso actual. Pide a la IA que lo actualice.",

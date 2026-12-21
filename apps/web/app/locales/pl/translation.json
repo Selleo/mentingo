@@ -7799,6 +7799,7 @@
       "invalidCommand": "To się nie udało. Przywrócono najnowszą wersję czatu.",
       "invalidExportValue": "Niektóre zmiany zawierają wartości, których kurs nie obsługuje. Poproś AI o ich aktualizację.",
       "invalidFieldBaseline": "Pole zostało zmienione po Twoim przeglądzie. Sprawdź najnowszą wersję.",
+      "mentorEmbeddingQuotaExceeded": "Wyczerpano limit u dostawcy AI. Poproś administratora o sprawdzenie limitu, zanim ponowisz przygotowanie materiałów AI Mentora.",
       "invalidMentorMaterial": "Brakuje części materiałów AI Mentora albo nie masz już do nich dostępu.",
       "invalidOperations": "Niektórych proponowanych zmian nie można zastosować. Poproś AI o ich aktualizację.",
       "invalidReorder": "Proponowana kolejność nie pasuje do obecnego kursu. Poproś AI o jej aktualizację.",

@@ -7738,6 +7738,7 @@
       "invalidCommand": "To se nepovedlo. Byla obnovena nejnovější verze chatu.",
       "invalidExportValue": "Některé změny obsahují hodnoty, které kurz nemůže použít. Požádejte AI o jejich aktualizaci.",
       "invalidFieldBaseline": "Pole bylo po vaší kontrole upraveno. Zkontrolujte nejnovější verzi.",
+      "mentorEmbeddingQuotaExceeded": "Limit u poskytovatele AI byl vyčerpán. Než znovu zkusíte připravit materiály pro AI mentora, požádejte správce o kontrolu limitu.",
       "invalidMentorMaterial": "Některé materiály AI mentora chybí nebo k nim už nemáte přístup.",
       "invalidOperations": "Některé navržené změny nelze použít. Požádejte AI o jejich aktualizaci.",
       "invalidReorder": "Navržené pořadí neodpovídá aktuálnímu kurzu. Požádejte AI o aktualizaci.",

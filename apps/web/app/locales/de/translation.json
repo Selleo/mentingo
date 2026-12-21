@@ -7717,6 +7717,7 @@
       "invalidCommand": "Das hat nicht funktioniert. Die neueste Version Ihres Chats wurde wiederhergestellt.",
       "invalidExportValue": "Einige Änderungen enthalten Werte, die der Kurs nicht verwenden kann. Bitten Sie die KI, sie zu aktualisieren.",
       "invalidFieldBaseline": "Ein Feld wurde nach Ihrer Prüfung geändert. Prüfen Sie die aktuelle Version.",
+      "mentorEmbeddingQuotaExceeded": "Das Kontingent beim KI-Anbieter ist ausgeschöpft. Bitte die Administration, das Limit zu prüfen, bevor du die Materialien für den AI Mentor erneut vorbereitest.",
       "invalidMentorMaterial": "Einige Materialien des AI Mentors fehlen oder Sie haben keinen Zugriff mehr darauf.",
       "invalidOperations": "Einige vorgeschlagene Änderungen können nicht übernommen werden. Bitten Sie die KI, sie zu aktualisieren.",
       "invalidReorder": "Die vorgeschlagene Reihenfolge passt nicht zum aktuellen Kurs. Bitten Sie die KI, sie zu aktualisieren.",

@@ -7738,6 +7738,7 @@
       "invalidCommand": "That didn't work. The latest version of your chat has been restored.",
       "invalidExportValue": "Some changes contain values the course can't use. Ask the AI to update them.",
       "invalidFieldBaseline": "A field was edited after you reviewed it. Review the latest version.",
+      "mentorEmbeddingQuotaExceeded": "The AI provider’s quota has been reached. Ask an administrator to check the limit before retrying AI Mentor material preparation.",
       "invalidMentorMaterial": "Some material for the AI Mentor lesson is missing, or you no longer have access to it.",
       "invalidOperations": "Some suggested changes can't be applied. Ask the AI to update them.",
       "invalidReorder": "The suggested order doesn't match the current course. Ask the AI to update it.",

@@ -7733,6 +7733,7 @@
       "invalidCommand": "Nepavyko. Atkurta naujausia pokalbio versija.",
       "invalidExportValue": "Kai kuriuose pakeitimuose yra reikšmių, kurių kursas negali naudoti. Paprašykite DI juos atnaujinti.",
       "invalidFieldBaseline": "Laukas buvo pakeistas po jūsų peržiūros. Peržiūrėkite naujausią versiją.",
+      "mentorEmbeddingQuotaExceeded": "Pasiektas DI paslaugų teikėjo limitas. Prieš bandydami dar kartą paruošti DI mentoriaus medžiagą, paprašykite administratoriaus patikrinti limitą.",
       "invalidMentorMaterial": "Trūksta dalies DI mentoriaus medžiagos arba nebeturite prieigos prie jos.",
       "invalidOperations": "Kai kurių siūlomų pakeitimų pritaikyti negalima. Paprašykite DI juos atnaujinti.",
       "invalidReorder": "Siūloma tvarka neatitinka dabartinio kurso. Paprašykite DI ją atnaujinti.",
