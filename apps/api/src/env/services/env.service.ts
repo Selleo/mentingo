@@ -6,7 +6,7 @@ import {
   type PublicConfigurationResponse,
 } from "@mentingo/luma-sdk";
 import { createPhishingClient } from "@mentingo/phishing-simulation-sdk";
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { DIRECTORY_SYNC_ERROR_KEYS, LOGIN_METHOD_ERROR_KEYS, requireDefined } from "@repo/shared";
 import { Value } from "@sinclair/typebox/value";
@@ -22,7 +22,11 @@ import {
 } from "src/env/env.config";
 import { entraDirectoryIdSchema } from "src/env/env.schema";
 import { EnvRepository } from "src/env/repositories/env.repository";
-import { buildEnvActivityDetails } from "src/env/utils/env-activity-snapshot.utils";
+import {
+  UNREADABLE_ENV_VALUE,
+  buildEnvActivityDetails,
+  type StoredEnvActivityValue,
+} from "src/env/utils/env-activity-snapshot.utils";
 import { resolveVoiceTtsProvider } from "src/env/voice-tts-provider";
 import { UpdateEnvEvent } from "src/events";
 import { toPluginOrigin } from "src/integration/utils/integration-plugin-origin.utils";
@@ -35,6 +39,7 @@ import type { UpdateEnvActivityDetails } from "src/events/env/update-env.event";
 
 @Injectable()
 export class EnvService {
+  private readonly logger = new Logger(EnvService.name);
   private readonly KEY_ENCRYPTION_KEY;
   constructor(
     private readonly envRepository: EnvRepository,
@@ -150,7 +155,7 @@ export class EnvService {
 
   private async publishEnvUpdate(
     envNames: string[],
-    previousValues: Map<string, string | null>,
+    previousValues: Map<string, StoredEnvActivityValue>,
     actor?: CurrentUserType,
     activityDetails?: UpdateEnvActivityDetails,
   ) {
@@ -169,27 +174,34 @@ export class EnvService {
     );
   }
 
-  /** Reads the stored values only when the change is recorded in the activity log. */
+  /**
+   * Reads the stored values only when the change is recorded in the activity log. A value that
+   * cannot be decrypted is marked unreadable, so logging never blocks overwriting or removing it.
+   */
   private async readStoredEnvValuesForActivity(
     envNames: string[],
     actor?: CurrentUserType,
-  ): Promise<Map<string, string | null>> {
+  ): Promise<Map<string, StoredEnvActivityValue>> {
     if (!actor || !this.outboxPublisher) return new Map();
 
     const storedValues = await Promise.all(
-      envNames.map(async (envName) => [envName, await this.findStoredEnvValue(envName)] as const),
+      envNames.map(
+        async (envName) => [envName, await this.findStoredEnvValueForActivity(envName)] as const,
+      ),
     );
 
     return new Map(storedValues);
   }
 
-  private async findStoredEnvValue(envName: string) {
+  private async findStoredEnvValueForActivity(envName: string): Promise<StoredEnvActivityValue> {
     try {
       return (await this.getEnv(envName)).value;
     } catch (error) {
       if (error instanceof NotFoundException) return null;
 
-      throw error;
+      this.logger.warn(`Stored value of ${envName} could not be read for the activity log`);
+
+      return UNREADABLE_ENV_VALUE;
     }
   }
 

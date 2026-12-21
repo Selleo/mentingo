@@ -90,8 +90,42 @@ describe("getActivityLogResourceName", () => {
       },
       expectedName: "5 users",
     },
+    {
+      title: "a bulk course update with the count stored as a number",
+      activityLog: {
+        resourceType: "course",
+        actionType: "bulk_course_category_update",
+        metadata: { context: { updatedCount: 4 } },
+      },
+      expectedName: "4 courses",
+    },
   ] as const)("describes $title from its metadata", ({ activityLog, expectedName }) => {
     expect(getActivityLogResourceName(t, buildActivityLog(activityLog))).toBe(expectedName);
+  });
+
+  it.each([
+    {
+      title: "a bulk course update without a count",
+      activityLog: { resourceType: "course", actionType: "bulk_course_status_update" },
+    },
+    {
+      title: "a users import with an empty count",
+      activityLog: {
+        resourceType: "user",
+        actionType: "users_import",
+        metadata: { context: { importedUsersCount: " " } },
+      },
+    },
+    {
+      title: "password emails with a count that is not a number",
+      activityLog: {
+        resourceType: "user",
+        actionType: "resend_password_creation_email",
+        metadata: { context: { sentCount: "many" } },
+      },
+    },
+  ] as const)("returns null for $title instead of a zero count", ({ activityLog }) => {
+    expect(getActivityLogResourceName(t, buildActivityLog(activityLog))).toBeNull();
   });
 
   it("returns null when an integration change has no details, as in entries logged before", () => {

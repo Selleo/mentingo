@@ -22,15 +22,29 @@ const getContextString = (context: ActivityLogContext, key: string) => {
   return typeof value === "string" && value.trim() ? value : null;
 };
 
+const getContextCount = (context: ActivityLogContext, key: string) => {
+  const value = context[key];
+
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+
+  const countText = getContextString(context, key);
+
+  if (countText === null) return null;
+
+  const count = Number(countText);
+
+  return Number.isFinite(count) ? count : null;
+};
+
 const getCountSummary = (
   t: typeof i18next.t,
   summaryKey: "courses" | "users",
   context: ActivityLogContext,
   countKey: string,
 ) => {
-  const count = Number(getContextString(context, countKey));
+  const count = getContextCount(context, countKey);
 
-  if (!Number.isFinite(count)) return null;
+  if (count === null) return null;
 
   return t(`activityLogsView.resourceSummaries.${summaryKey}`, { count });
 };

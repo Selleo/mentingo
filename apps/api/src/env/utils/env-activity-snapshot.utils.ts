@@ -9,6 +9,12 @@ export const ENV_ACTIVITY_SECRET_STATES = {
   CHANGED: "changed",
 } as const;
 
+/** Marks a stored value that exists but could not be decrypted. */
+export const UNREADABLE_ENV_VALUE = Symbol("unreadable-env-value");
+
+/** A stored env value: its plaintext, null when it is not set, or unreadable. */
+export type StoredEnvActivityValue = string | null | typeof UNREADABLE_ENV_VALUE;
+
 /** Login method switches are plain booleans, so their values can be shown in the activity log. */
 const PLAIN_TEXT_ENV_KEYS = new Set<string>(
   Object.values(LOGIN_METHOD_ENV_KEYS).flatMap(({ enabledFlag, publicEnabledFlag }) =>
@@ -16,19 +22,26 @@ const PLAIN_TEXT_ENV_KEYS = new Set<string>(
   ),
 );
 
-const hasValue = (value: string | null | undefined): value is string => Boolean(value?.trim());
+const isSet = (value: StoredEnvActivityValue) =>
+  value === UNREADABLE_ENV_VALUE || Boolean(value?.trim());
 
-const describeSecretBefore = (previousValue: string | null) =>
-  hasValue(previousValue) ? ENV_ACTIVITY_SECRET_STATES.SET : ENV_ACTIVITY_SECRET_STATES.NOT_SET;
+const describeSecretBefore = (previousValue: StoredEnvActivityValue) =>
+  isSet(previousValue) ? ENV_ACTIVITY_SECRET_STATES.SET : ENV_ACTIVITY_SECRET_STATES.NOT_SET;
 
-const describeSecretAfter = (previousValue: string | null, updatedValue: string | null) => {
-  if (!hasValue(updatedValue)) return ENV_ACTIVITY_SECRET_STATES.NOT_SET;
-  if (hasValue(previousValue) && previousValue !== updatedValue) {
+const describeSecretAfter = (
+  previousValue: StoredEnvActivityValue,
+  updatedValue: StoredEnvActivityValue,
+) => {
+  if (!isSet(updatedValue)) return ENV_ACTIVITY_SECRET_STATES.NOT_SET;
+  if (isSet(previousValue) && previousValue !== updatedValue) {
     return ENV_ACTIVITY_SECRET_STATES.CHANGED;
   }
 
   return ENV_ACTIVITY_SECRET_STATES.SET;
 };
+
+const describePlainTextValue = (value: StoredEnvActivityValue) =>
+  value === UNREADABLE_ENV_VALUE ? ENV_ACTIVITY_SECRET_STATES.SET : (value ?? "");
 
 const findIntegrationNames = (envNames: string[]) =>
   Object.entries(SERVICE_GROUPS)
@@ -41,8 +54,8 @@ const findIntegrationNames = (envNames: string[]) =>
  */
 export const buildEnvActivityDetails = (
   envNames: string[],
-  previousValues: Map<string, string | null>,
-  updatedValues: Map<string, string | null>,
+  previousValues: Map<string, StoredEnvActivityValue>,
+  updatedValues: Map<string, StoredEnvActivityValue>,
 ): UpdateEnvActivityDetails => {
   const previousSnapshot: Record<string, string> = {};
   const updatedSnapshot: Record<string, string> = {};
@@ -52,8 +65,8 @@ export const buildEnvActivityDetails = (
     const updatedValue = updatedValues.get(envName) ?? null;
 
     if (PLAIN_TEXT_ENV_KEYS.has(envName)) {
-      previousSnapshot[envName] = previousValue ?? "";
-      updatedSnapshot[envName] = updatedValue ?? "";
+      previousSnapshot[envName] = describePlainTextValue(previousValue);
+      updatedSnapshot[envName] = describePlainTextValue(updatedValue);
       continue;
     }
 

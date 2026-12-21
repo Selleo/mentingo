@@ -1,4 +1,8 @@
-import { ENV_ACTIVITY_SECRET_STATES, buildEnvActivityDetails } from "./env-activity-snapshot.utils";
+import {
+  ENV_ACTIVITY_SECRET_STATES,
+  UNREADABLE_ENV_VALUE,
+  buildEnvActivityDetails,
+} from "./env-activity-snapshot.utils";
 
 describe("buildEnvActivityDetails", () => {
   it("keeps login method switch values readable", () => {
@@ -55,6 +59,32 @@ describe("buildEnvActivityDetails", () => {
     expect(details).toEqual({
       previousValues: { OPENAI_API_KEY: ENV_ACTIVITY_SECRET_STATES.SET },
       updatedValues: { OPENAI_API_KEY: ENV_ACTIVITY_SECRET_STATES.NOT_SET },
+      context: { integration: "openAI" },
+    });
+  });
+
+  it("reports a value that cannot be decrypted as set, and overwriting it as a change", () => {
+    const details = buildEnvActivityDetails(
+      ["OPENAI_API_KEY", "MAGIC_LINK_LOGIN_ENABLED"],
+      new Map([
+        ["OPENAI_API_KEY", UNREADABLE_ENV_VALUE],
+        ["MAGIC_LINK_LOGIN_ENABLED", UNREADABLE_ENV_VALUE],
+      ]),
+      new Map([
+        ["OPENAI_API_KEY", "sk-openai"],
+        ["MAGIC_LINK_LOGIN_ENABLED", "true"],
+      ]),
+    );
+
+    expect(details).toEqual({
+      previousValues: {
+        OPENAI_API_KEY: ENV_ACTIVITY_SECRET_STATES.SET,
+        MAGIC_LINK_LOGIN_ENABLED: ENV_ACTIVITY_SECRET_STATES.SET,
+      },
+      updatedValues: {
+        OPENAI_API_KEY: ENV_ACTIVITY_SECRET_STATES.CHANGED,
+        MAGIC_LINK_LOGIN_ENABLED: "true",
+      },
       context: { integration: "openAI" },
     });
   });
