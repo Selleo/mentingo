@@ -110,6 +110,7 @@ const createService = () => {
       canTrackProgress: true,
       isFreemium: false,
       isPublicCoursePreview: false,
+      isInLearnerVersion: true,
     }),
     markLessonAsCompleted: jest.fn().mockResolvedValue(undefined),
   };
@@ -436,6 +437,7 @@ describe("LessonVideoProgressService", () => {
       canTrackProgress: false,
       isFreemium: true,
       isPublicCoursePreview: false,
+      isInLearnerVersion: true,
     });
 
     await service.upsertProgress(body(), currentUser);
@@ -450,6 +452,7 @@ describe("LessonVideoProgressService", () => {
       canTrackProgress: false,
       isFreemium: true,
       isPublicCoursePreview: true,
+      isInLearnerVersion: true,
     });
 
     await expect(service.upsertProgress(body(), currentUser)).rejects.toThrow(ForbiddenException);
@@ -482,6 +485,7 @@ describe("LessonVideoProgressService", () => {
       canTrackProgress: false,
       isFreemium: false,
       isPublicCoursePreview: false,
+      isInLearnerVersion: true,
     });
 
     await expect(service.upsertProgress(body(), currentUser)).rejects.toThrow(ForbiddenException);

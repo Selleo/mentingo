@@ -35,6 +35,7 @@ export interface CertificatePreviewProps {
   onColorChange?: (color: string) => void;
   onColorPickerOpenChange?: (isOpen: boolean) => void;
   certificateKind?: CertificateKind;
+  courseVersion?: string | null;
 }
 
 const CertificatePreview = ({
@@ -55,6 +56,7 @@ const CertificatePreview = ({
   onColorChange,
   onColorPickerOpenChange,
   certificateKind = CERTIFICATE_KIND.COURSE,
+  courseVersion,
 }: CertificatePreviewProps) => {
   const currentLanguage = useLanguageStore((state) => state.language);
   const { downloadCertificatePdf, isPreparingDownload } = useCertificatePDF(certificateKind);
@@ -148,6 +150,7 @@ const CertificatePreview = ({
             colorTheme={colorTheme}
             certificateKind={certificateKind}
             certificateId={certificateId}
+            courseVersion={courseVersion}
           />
         </div>
       </div>

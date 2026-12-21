@@ -40,20 +40,28 @@ function createService(availableLocales: string[] = ["en", "pl"]) {
     updateChapterCountForCourse: jest.fn().mockResolvedValue(undefined),
     getChapterById: jest.fn().mockResolvedValue([chapterSnapshot]),
   };
+  const localizationFor = (requestedLanguage?: string) => ({
+    baseLanguage: "en",
+    language:
+      requestedLanguage && availableLocales.includes(requestedLanguage) ? requestedLanguage : "en",
+    availableLocales,
+  });
   const localizationService = {
-    getBaseLanguage: jest.fn().mockImplementation((_type, _id, requestedLanguage) => ({
-      baseLanguage: "en",
-      language:
-        requestedLanguage && availableLocales.includes(requestedLanguage)
-          ? requestedLanguage
-          : "en",
-      availableLocales,
-    })),
+    getBaseLanguage: jest
+      .fn()
+      .mockImplementation((_type, _id, requestedLanguage) => localizationFor(requestedLanguage)),
+    getAuthoringBaseLanguage: jest
+      .fn()
+      .mockImplementation((_courseId, requestedLanguage) => localizationFor(requestedLanguage)),
   };
   const outboxPublisher = { publish: jest.fn().mockResolvedValue(undefined) };
   const service = new AdminChapterService(
     db as never,
     adminChapterRepository as never,
+    {
+      getAuthoringVersionId: jest.fn().mockResolvedValue("course-version-id"),
+      runContentWrite: jest.fn((_target: unknown, write: () => Promise<unknown>) => write()),
+    } as never,
     { validateAccess: jest.fn().mockResolvedValue(undefined) } as never,
     { assertCourseContentEditable: jest.fn().mockResolvedValue(undefined) } as never,
     { assertCourseFeatureEnabled: jest.fn().mockResolvedValue(undefined) } as never,

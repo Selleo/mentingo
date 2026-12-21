@@ -8,6 +8,7 @@ import {
   ASSESSMENT_GRADING_MODES,
   ASSESSMENT_QUESTION_TYPES,
   ASSESSMENT_TEXT_COMPARISON_MODES,
+  COURSE_VERSION_STATUSES,
   ENTITY_TYPES,
   RESOURCE_VISIBILITY,
   SYSTEM_ROLE_PERMISSIONS,
@@ -22,6 +23,7 @@ import { createCache } from "cache-manager";
 import { and, eq, sql } from "drizzle-orm/sql";
 
 import { buildJsonbField } from "src/common/helpers/sqlHelpers";
+import { INITIAL_COURSE_VERSION_NUMBER } from "src/course-versions/course-version.constants";
 import { EnvRepository } from "src/env/repositories/env.repository";
 import { EnvService } from "src/env/services/env.service";
 import { EXTENSION_TO_MIME_TYPE_MAP, RESOURCE_RELATIONSHIP_TYPES } from "src/file/file.constants";
@@ -42,6 +44,7 @@ import {
   categories,
   chapters,
   courses,
+  courseVersions,
   learningPaths,
   lessons,
   news,
@@ -351,152 +354,207 @@ export async function createNiceCourses(
       })
       .returning();
 
-    for (const [index, chapterData] of courseData.chapters.entries()) {
-      const [chapter] = await db
-        .insert(chapters)
-        .values({
-          id: crypto.randomUUID(),
-          title: buildJsonbField(courseLanguage, chapterData.title),
-          authorId: creatorUserId,
-          courseId: course.id,
-          isFreemium: chapterData.isFreemium,
-          createdAt: createdAt,
-          updatedAt: createdAt,
-          displayOrder: index + 1,
-          lessonCount: chapterData.lessons.length,
-          tenantId,
-        })
-        .returning();
+    const [courseVersion] = await db
+      .insert(courseVersions)
+      .values({
+        courseId: course.id,
+        status: COURSE_VERSION_STATUSES.PUBLISHED,
+        major: INITIAL_COURSE_VERSION_NUMBER.MAJOR,
+        minor: INITIAL_COURSE_VERSION_NUMBER.MINOR,
+        publishedAt: createdAt,
+        tenantId,
+      })
+      .returning();
 
-      for (const [index, lessonData] of chapterData.lessons.entries()) {
-        const [lesson] = await db
-          .insert(lessons)
-          .values({
-            id: crypto.randomUUID(),
-            title: buildJsonbField(courseLanguage, lessonData.title),
-            description: buildJsonbField(courseLanguage, lessonData.description ?? ""),
-            type: lessonData.type,
-            displayOrder: index + 1,
-            fileS3Key: null,
-            fileType: null,
-            thresholdScore: lessonData.type === LESSON_TYPES.QUIZ ? 0 : null,
-            chapterId: chapter.id,
-            createdAt: createdAt,
-            updatedAt: createdAt,
-            tenantId,
-          })
-          .returning();
-        if (
-          lessonData.type === LESSON_TYPES.AI_MENTOR &&
-          lessonData.additionalInstructions &&
-          lessonData.aiJudgeConfiguration
-        ) {
-          const [aiMentorLesson] = await db
-            .insert(aiMentorLessons)
-            .values({
-              lessonId: lesson.id,
-              tenantId,
-            })
-            .returning();
-
-          const [aiMentorConfiguration] = await db
-            .insert(aiMentorConfigurations)
-            .values({
-              aiMentorLessonId: aiMentorLesson.id,
-              type: AI_MENTOR_TYPE.ROLEPLAY,
-              additionalInstructions: buildJsonbField(
-                courseLanguage,
-                lessonData.additionalInstructions,
-              ),
-              tenantId,
-            })
-            .returning();
-
-          await db.insert(aiMentorRoleplayConfigurations).values({
-            configurationId: aiMentorConfiguration.id,
-            difficulty: AI_MENTOR_ROLEPLAY_DIFFICULTY.REALISTIC,
-            tenantId,
-          });
-
-          const [configuration] = await db
-            .insert(aiJudgeConfigurations)
-            .values({
-              aiMentorLessonId: aiMentorLesson.id,
-              taskGoal: buildJsonbField(courseLanguage, lessonData.aiJudgeConfiguration.taskGoal),
-              passingThresholdPercent: lessonData.aiJudgeConfiguration.passingThresholdPercent,
-              tenantId,
-            })
-            .returning();
-
-          for (const criterionData of lessonData.aiJudgeConfiguration.criteria) {
-            const [criterion] = await db
-              .insert(aiJudgeCriteria)
-              .values({
-                configurationId: configuration.id,
-                title: buildJsonbField(courseLanguage, criterionData.title),
-                expectedBehavior: buildJsonbField(courseLanguage, criterionData.expectedBehavior),
-                maxScore: criterionData.maxScore,
-                tenantId,
-              })
-              .returning();
-
-            await db.insert(aiJudgeScoreGuidance).values(
-              criterionData.scoreGuidance.map((guidance) => ({
-                criterionId: criterion.id,
-                score: guidance.score,
-                description: buildJsonbField(courseLanguage, guidance.description),
-                example: guidance.example
-                  ? buildJsonbField(courseLanguage, guidance.example)
-                  : undefined,
-                tenantId,
-              })),
-            );
-          }
-
-          if (lessonData.aiJudgeConfiguration.blockingErrors.length)
-            await db.insert(aiJudgeBlockingErrors).values(
-              lessonData.aiJudgeConfiguration.blockingErrors.map((blockingError) => ({
-                configurationId: configuration.id,
-                description: buildJsonbField(courseLanguage, blockingError.description),
-                tenantId,
-              })),
-            );
-        }
-        if (lessonData.type === LESSON_TYPES.QUIZ && lessonData.questions) {
-          const [assessment] = await db
-            .insert(assessments)
-            .values({
-              lessonId: lesson.id,
-              passingScorePercentage: "0",
-              attemptLimitMode: ASSESSMENT_ATTEMPT_LIMIT_MODES.NONE,
-              maximumAttempts: null,
-              attemptCooldown: null,
-              feedbackMode: ASSESSMENT_FEEDBACK_MODES.FULL,
-              baseLanguage: courseLanguage,
-              availableLocales: [courseLanguage],
-              createdAt,
-              updatedAt: createdAt,
-              tenantId,
-            })
-            .returning({ id: assessments.id });
-          for (const [index, questionData] of lessonData.questions.entries()) {
-            await createSeedAssessmentQuestion(
-              db,
-              assessment.id,
-              questionData,
-              index + 1,
-              createdAt,
-              tenantId,
-              courseLanguage,
-            );
-          }
-        }
-      }
-    }
+    await insertSeedCourseVersionContent(db, {
+      courseId: course.id,
+      courseVersionId: courseVersion.id,
+      creatorUserId,
+      chapters: courseData.chapters,
+      courseLanguage,
+      createdAt,
+      tenantId,
+    });
     createdCourses.push(course);
   }
 
   return createdCourses;
+}
+
+type SeededVersionLesson = { id: UUIDType; title: string; type: string };
+type SeededVersionChapter = { id: UUIDType; title: string; lessons: SeededVersionLesson[] };
+
+/** Writes a course version's chapters and lessons, including quizzes and AI Mentor setups. */
+export async function insertSeedCourseVersionContent(
+  db: DatabasePg,
+  {
+    courseId,
+    courseVersionId,
+    creatorUserId,
+    chapters: chapterContents,
+    courseLanguage,
+    createdAt,
+    tenantId,
+  }: {
+    courseId: UUIDType;
+    courseVersionId: UUIDType;
+    creatorUserId: UUIDType;
+    chapters: NiceCourseData["chapters"];
+    courseLanguage: SupportedLanguages;
+    createdAt: string;
+    tenantId: UUIDType;
+  },
+): Promise<SeededVersionChapter[]> {
+  const insertedChapters: SeededVersionChapter[] = [];
+
+  for (const [index, chapterData] of chapterContents.entries()) {
+    const [chapter] = await db
+      .insert(chapters)
+      .values({
+        id: crypto.randomUUID(),
+        title: buildJsonbField(courseLanguage, chapterData.title),
+        authorId: creatorUserId,
+        courseId,
+        courseVersionId,
+        isFreemium: chapterData.isFreemium,
+        createdAt: createdAt,
+        updatedAt: createdAt,
+        displayOrder: index + 1,
+        lessonCount: chapterData.lessons.length,
+        tenantId,
+      })
+      .returning();
+    const insertedLessons: SeededVersionLesson[] = [];
+    insertedChapters.push({ id: chapter.id, title: chapterData.title, lessons: insertedLessons });
+
+    for (const [index, lessonData] of chapterData.lessons.entries()) {
+      const [lesson] = await db
+        .insert(lessons)
+        .values({
+          id: crypto.randomUUID(),
+          title: buildJsonbField(courseLanguage, lessonData.title),
+          description: buildJsonbField(courseLanguage, lessonData.description ?? ""),
+          type: lessonData.type,
+          displayOrder: index + 1,
+          fileS3Key: null,
+          fileType: null,
+          thresholdScore: lessonData.type === LESSON_TYPES.QUIZ ? 0 : null,
+          chapterId: chapter.id,
+          createdAt: createdAt,
+          updatedAt: createdAt,
+          tenantId,
+        })
+        .returning();
+      insertedLessons.push({ id: lesson.id, title: lessonData.title, type: lessonData.type });
+      if (
+        lessonData.type === LESSON_TYPES.AI_MENTOR &&
+        lessonData.additionalInstructions &&
+        lessonData.aiJudgeConfiguration
+      ) {
+        const [aiMentorLesson] = await db
+          .insert(aiMentorLessons)
+          .values({
+            lessonId: lesson.id,
+            tenantId,
+          })
+          .returning();
+
+        const [aiMentorConfiguration] = await db
+          .insert(aiMentorConfigurations)
+          .values({
+            aiMentorLessonId: aiMentorLesson.id,
+            type: AI_MENTOR_TYPE.ROLEPLAY,
+            additionalInstructions: buildJsonbField(
+              courseLanguage,
+              lessonData.additionalInstructions,
+            ),
+            tenantId,
+          })
+          .returning();
+
+        await db.insert(aiMentorRoleplayConfigurations).values({
+          configurationId: aiMentorConfiguration.id,
+          difficulty: AI_MENTOR_ROLEPLAY_DIFFICULTY.REALISTIC,
+          tenantId,
+        });
+
+        const [configuration] = await db
+          .insert(aiJudgeConfigurations)
+          .values({
+            aiMentorLessonId: aiMentorLesson.id,
+            taskGoal: buildJsonbField(courseLanguage, lessonData.aiJudgeConfiguration.taskGoal),
+            passingThresholdPercent: lessonData.aiJudgeConfiguration.passingThresholdPercent,
+            tenantId,
+          })
+          .returning();
+
+        for (const criterionData of lessonData.aiJudgeConfiguration.criteria) {
+          const [criterion] = await db
+            .insert(aiJudgeCriteria)
+            .values({
+              configurationId: configuration.id,
+              title: buildJsonbField(courseLanguage, criterionData.title),
+              expectedBehavior: buildJsonbField(courseLanguage, criterionData.expectedBehavior),
+              maxScore: criterionData.maxScore,
+              tenantId,
+            })
+            .returning();
+
+          await db.insert(aiJudgeScoreGuidance).values(
+            criterionData.scoreGuidance.map((guidance) => ({
+              criterionId: criterion.id,
+              score: guidance.score,
+              description: buildJsonbField(courseLanguage, guidance.description),
+              example: guidance.example
+                ? buildJsonbField(courseLanguage, guidance.example)
+                : undefined,
+              tenantId,
+            })),
+          );
+        }
+
+        if (lessonData.aiJudgeConfiguration.blockingErrors.length)
+          await db.insert(aiJudgeBlockingErrors).values(
+            lessonData.aiJudgeConfiguration.blockingErrors.map((blockingError) => ({
+              configurationId: configuration.id,
+              description: buildJsonbField(courseLanguage, blockingError.description),
+              tenantId,
+            })),
+          );
+      }
+      if (lessonData.type === LESSON_TYPES.QUIZ && lessonData.questions) {
+        const [assessment] = await db
+          .insert(assessments)
+          .values({
+            lessonId: lesson.id,
+            passingScorePercentage: "0",
+            attemptLimitMode: ASSESSMENT_ATTEMPT_LIMIT_MODES.NONE,
+            maximumAttempts: null,
+            attemptCooldown: null,
+            feedbackMode: ASSESSMENT_FEEDBACK_MODES.FULL,
+            baseLanguage: courseLanguage,
+            availableLocales: [courseLanguage],
+            createdAt,
+            updatedAt: createdAt,
+            tenantId,
+          })
+          .returning({ id: assessments.id });
+        for (const [index, questionData] of lessonData.questions.entries()) {
+          await createSeedAssessmentQuestion(
+            db,
+            assessment.id,
+            questionData,
+            index + 1,
+            createdAt,
+            tenantId,
+            courseLanguage,
+          );
+        }
+      }
+    }
+  }
+
+  return insertedChapters;
 }
 
 export async function seedTruncateAllTables(db: DatabasePg): Promise<void> {

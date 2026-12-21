@@ -1054,7 +1054,8 @@
     "error": {
       "fileRequired": "Le fichier est requis",
       "assetNotFound": "Ressource introuvable",
-      "entityNotFound": "Entité introuvable"
+      "entityNotFound": "Entité introuvable",
+      "assetUsedByPublishedCourseVersion": "Ce fichier est utilisé dans une version du cours que des apprenants ont commencée, il ne peut donc pas être supprimé."
     }
   },
   "adminCourseDuplication": {
@@ -4188,6 +4189,7 @@
       "title": "Créer une nouvelle langue",
       "description": "Êtes-vous sûr de vouloir créer une nouvelle langue pour ce cours ?",
       "success": "Langue créée avec succès",
+      "addedToDraft": "Langue ajoutée à un brouillon de la prochaine version. Elle sera visible une fois le brouillon publié.",
       "alreadyExists": "Cette langue existe déjà.",
       "editConstraints": "Dans des langues autres que {{baseLanguage}}, vous ne pouvez pas créer de nouvelles leçons, de nouveaux chapitres ou ajouter de nouvelles questions aux quiz."
     },
@@ -6595,7 +6597,11 @@
       "play_scorm": "SCORM joué",
       "complete_scorm": "SCORM terminé",
       "export": "Exporté",
-      "import": "Importé"
+      "import": "Importé",
+      "start_course_draft": "Brouillon du cours commencé",
+      "publish_course_version": "Version du cours publiée",
+      "discard_course_draft": "Brouillon du cours abandonné",
+      "force_course_version_switch": "Apprenants passés à la dernière version du cours"
     },
     "entity": {
       "automation": "Automatisation",
@@ -8320,8 +8326,9 @@
       "discussionReply": "Nouvelles réponses dans une discussion",
       "tenantUserCapacity": "Alerte de capacité d'utilisateurs",
       "contentMarketplaceCourseUpdate": "Mise à jour de cours du marketplace",
-      "newPublicCourse": "Nouveau cours public",
-      "courseDueDatesAtRisk": "Dates limites de cours menacées"
+      "courseDueDatesAtRisk": "Dates limites de cours menacées",
+      "courseVersionSwitched": "Passage à une nouvelle version du cours",
+      "newPublicCourse": "Nouveau cours public"
     },
     "recipients": {
       "title": "Destinataires",
@@ -8550,7 +8557,8 @@
       "reportUrl": "Lien vers le rapport",
       "atRiskCoursesSummary": "Cours dont la date limite approche",
       "atRiskLearnersCount": "Nombre d'apprenants n'ayant pas terminé les cours",
-      "atRiskCoursesCount": "Nombre de cours dont la date limite approche"
+      "atRiskCoursesCount": "Nombre de cours dont la date limite approche",
+      "courseVersion": "Version du cours"
     },
     "simulation": {
       "title": "Résultat de la simulation",
@@ -10346,6 +10354,119 @@
     "eventTitle": {
       "private": "Événement privé",
       "untitled": "Événement sans titre"
+    }
+  },
+  "courseVersion": {
+    "toast": {
+      "draftStarted": "Brouillon de la prochaine version créé. Vos modifications y sont enregistrées.",
+      "draftDiscarded": "Brouillon abandonné",
+      "versionPublished": "Nouvelle version du cours publiée",
+      "wordingPublished": "Corrections de texte publiées",
+      "forcedSwitchQueued": "Les apprenants passent à la version la plus récente",
+      "switchedToNewest": "Vous utilisez désormais la version la plus récente de ce cours"
+    },
+    "bar": {
+      "forceSwitch": "Passer les apprenants à la dernière version",
+      "discardDraft": "Abandonner le brouillon",
+      "publish": "Publier",
+      "preparingDraft": "Préparation du brouillon…"
+    },
+    "forceSwitchDialog": {
+      "title": "Passer les apprenants à la version la plus récente ?",
+      "description": "Tous les apprenants encore sur une version antérieure passent à la version {{version}}. Les leçons inchangées conservent leur progression. Les apprenants reçoivent un e-mail et ne peuvent pas revenir en arrière.",
+      "confirm": "Passer les apprenants"
+    },
+    "discardDialog": {
+      "title": "Abandonner ce brouillon ?",
+      "description": "Toutes les modifications du brouillon sont supprimées. Les versions publiées restent inchangées.",
+      "confirm": "Abandonner le brouillon"
+    },
+    "publishDialog": {
+      "title": "Publier les modifications",
+      "loadingChanges": "Comparaison du brouillon avec la version publiée…",
+      "changesFailed": "Impossible de comparer les modifications. Réessayez et, si le problème persiste, contactez le support.",
+      "structuralSummary": "La structure du cours a changé : le brouillon devient la version {{version}}. Les apprenants en cours restent sur leur version et peuvent changer.",
+      "noChangesSummary": "Le brouillon est identique à la version publiée. Il n'y a rien à publier.",
+      "localesSummary": "Les langues du cours ont changé : le brouillon devient la version {{version}}. Les apprenants conservent leur progression dans les leçons inchangées.",
+      "chaptersChanged": "Des chapitres ont été ajoutés, supprimés ou réordonnés.",
+      "untitledLesson": "Leçon sans titre",
+      "publishWording": "Publier comme correction ({{version}})",
+      "publishNewVersion": "Publier la version {{version}}",
+      "wordingSummary_one": "Seul le texte a changé ({{count}} modification). Vous pouvez la publier comme correction de la version actuelle ({{version}}).",
+      "wordingSummary_other": "Seul le texte a changé ({{count}} modifications). Vous pouvez les publier comme correction de la version actuelle ({{version}}).",
+      "lessonsToRedo_one": "Les apprenants qui changent devront refaire {{count}} leçon.",
+      "lessonsToRedo_other": "Les apprenants qui changent devront refaire {{count}} leçons.",
+      "lessonStatus": {
+        "added": "Ajoutée",
+        "removed": "Supprimée",
+        "identical": "Inchangée",
+        "wording": "Texte",
+        "structural": "Modifiée"
+      }
+    },
+    "learnerBanner": {
+      "title": "Une nouvelle version de ce cours est disponible",
+      "switch": "Passer à la {{version}}",
+      "confirmTitle": "Passer à la version {{version}} ?",
+      "confirm": "Changer",
+      "confirmKeepsProgress": "Votre progression est conservée.",
+      "confirmLessonsToRedo_one": "{{count}} leçon modifiée devra être refaite.",
+      "confirmLessonsToRedo_other": "{{count}} leçons modifiées devront être refaites.",
+      "confirmStartsOver": "Vous commencerez la nouvelle version depuis le début.",
+      "confirmNoWayBack": "Vous ne pourrez pas revenir en arrière."
+    },
+    "history": {
+      "completedBeforeVersioning": "Terminé avant le versionnage",
+      "completedOn": "Terminé le {{date}}",
+      "switchedAway": "Passé à une version plus récente",
+      "replacedByRepetition": "Remplacé par une révision",
+      "inProgress": "En cours",
+      "title": "Historique des versions : {{name}}",
+      "description": "Chaque parcours du cours, avec la version utilisée et les leçons faites.",
+      "empty": "Cet apprenant n'a pas encore commencé le cours.",
+      "version": "Version {{version}}",
+      "repetition": "Révision",
+      "startedOn": "Commencé le {{date}}",
+      "quizScore": "{{score}} %",
+      "notCompleted": "Non terminée"
+    },
+    "report": {
+      "versionColumn": "Version",
+      "completedVersion": "{{version}} terminée",
+      "filterByVersion": "Filtrer par version",
+      "allVersions": "Toutes les versions"
+    },
+    "errors": {
+      "alreadyOnNewestVersion": "Vous êtes déjà sur la version la plus récente de ce cours.",
+      "alreadyOnNewerVersion": "Vous êtes déjà sur cette version du cours ou sur une version plus récente.",
+      "learnerCompletedVersion": "Vous avez terminé cette version du cours, vous la conservez donc.",
+      "courseNotFound": "Cours introuvable.",
+      "draftNotFound": "Ce cours n'a pas de brouillon.",
+      "draftRequired": "Des apprenants ont commencé cette version. Les modifications vont dans un brouillon de la prochaine version.",
+      "editDraftInstead": "Ce cours a un brouillon. Apportez les modifications dans le brouillon.",
+      "learnerNotFound": "Apprenant introuvable.",
+      "manageAccessRequired": "Vous n'êtes pas autorisé à gérer les versions de ce cours.",
+      "noChanges": "Le brouillon ne contient aucune modification à publier.",
+      "notEnrolled": "Vous n'êtes pas inscrit à ce cours.",
+      "notFound": "Version du cours introuvable.",
+      "notStarted": "Vous n'avez pas encore commencé ce cours.",
+      "scormCourseNotVersioned": "Les cours SCORM n'ont pas de versions.",
+      "languagesNeedNewVersion": "Le brouillon modifie les langues du cours. Publiez-le comme nouvelle version.",
+      "structuralChanges": "Le brouillon modifie la structure du cours. Publiez-le comme nouvelle version.",
+      "versionFrozen": "Cette version n'est plus modifiable car une version plus récente existe.",
+      "draftStartedSelectAgain": "Un brouillon de la prochaine version a été créé. Sélectionnez à nouveau la leçon et envoyez votre demande."
+    },
+    "versionHistory": {
+      "version": "Version {{version}}",
+      "current": "Actuelle"
+    },
+    "versionViewer": {
+      "readOnly": "Lecture seule",
+      "backToEditing": "Retour à la modification"
+    },
+    "versionSelect": {
+      "editing": "Version modifiable",
+      "editingDraft": "Brouillon de la prochaine version"
     }
   }
 }

@@ -257,3 +257,19 @@ export const mergeCurriculumPreview = (
     })),
   }));
 };
+
+/** When the editor moves to another version of the course, every chapter has a different ID. */
+export const isCourseVersionSwitch = (previousChapters: Chapter[], nextChapters: Chapter[]) =>
+  previousChapters.length > 0 &&
+  !previousChapters.some(({ id }) => nextChapters.some((chapter) => chapter.id === id));
+
+/** A newly started draft is an exact copy of the version it was made from, so positions line up. */
+export const findCounterpartAtSamePosition = <Item extends { id: string }>(
+  previousItems: Item[],
+  nextItems: Item[],
+  itemId: string,
+) => {
+  const position = previousItems.findIndex(({ id }) => id === itemId);
+
+  return position === -1 ? undefined : nextItems[position];
+};

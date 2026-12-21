@@ -36,6 +36,7 @@ export const ENROLLED_LESSON_ACCESS: LessonAccessDetails = {
   courseStatus: COURSE_STATUSES.PUBLISHED,
   isPublicCoursePreview: false,
   isCourseAuthor: false,
+  isInLearnerVersion: true,
 };
 
 export const PUBLIC_PREVIEW_LESSON_ACCESS: LessonAccessDetails = {

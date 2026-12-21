@@ -1058,7 +1058,8 @@
     "error": {
       "fileRequired": "Plik jest wymagany",
       "assetNotFound": "Zasób nie został znaleziony",
-      "entityNotFound": "Nie znaleziono encji"
+      "entityNotFound": "Nie znaleziono encji",
+      "assetUsedByPublishedCourseVersion": "Ten plik jest używany w wersji kursu rozpoczętej przez uczestników, więc nie można go usunąć."
     }
   },
   "adminCourseDuplication": {
@@ -4693,6 +4694,7 @@
       "title": "Utwórz nowy język",
       "description": "Czy na pewno chcesz utworzyć nowy język dla tego kursu?",
       "success": "Język został utworzony pomyślnie",
+      "addedToDraft": "Język dodano do szkicu następnej wersji. Będzie widoczny po opublikowaniu szkicu.",
       "alreadyExists": "Ten język już istnieje.",
       "editConstraints": "W językach innych niż {{baseLanguage}} nie możesz tworzyć nowych lekcji, rozdziałów ani dodawać nowych pytań do quizów."
     },
@@ -6932,7 +6934,11 @@
       "play_scorm": "Uruchomiono SCORM",
       "complete_scorm": "Ukończono SCORM",
       "export": "Wyeksportowano",
-      "import": "Zaimportowano"
+      "import": "Zaimportowano",
+      "start_course_draft": "Rozpoczęto szkic kursu",
+      "publish_course_version": "Opublikowano wersję kursu",
+      "discard_course_draft": "Odrzucono szkic kursu",
+      "force_course_version_switch": "Przeniesiono uczestników do najnowszej wersji kursu"
     },
     "entity": {
       "automation": "Automatyzacja",
@@ -8554,8 +8560,9 @@
       "discussionReply": "Nowe odpowiedzi w dyskusji",
       "tenantUserCapacity": "Alert o limicie użytkowników",
       "contentMarketplaceCourseUpdate": "Aktualizacja kursu z katalogu kursów",
-      "newPublicCourse": "Nowy publiczny kurs",
-      "courseDueDatesAtRisk": "Zagrożone terminy kursów"
+      "courseDueDatesAtRisk": "Zagrożone terminy kursów",
+      "courseVersionSwitched": "Przeniesienie do nowej wersji kursu",
+      "newPublicCourse": "Nowy publiczny kurs"
     },
     "canvas": {
       "emptyTitle": "Płótno automatyzacji jest puste",
@@ -8742,7 +8749,8 @@
       "reportUrl": "Link do raportu",
       "atRiskCoursesSummary": "Kursy ze zbliżającym się terminem",
       "atRiskLearnersCount": "Liczba uczestników, którzy nie ukończyli kursów",
-      "atRiskCoursesCount": "Liczba kursów ze zbliżającym się terminem"
+      "atRiskCoursesCount": "Liczba kursów ze zbliżającym się terminem",
+      "courseVersion": "Wersja kursu"
     },
     "simulation": {
       "title": "Wynik symulacji",
@@ -10988,6 +10996,125 @@
     "eventTitle": {
       "private": "Wydarzenie prywatne",
       "untitled": "Wydarzenie bez tytułu"
+    }
+  },
+  "courseVersion": {
+    "toast": {
+      "draftStarted": "Utworzono szkic kolejnej wersji. Twoje zmiany są w nim zapisywane.",
+      "draftDiscarded": "Odrzucono szkic",
+      "versionPublished": "Opublikowano nową wersję kursu",
+      "wordingPublished": "Opublikowano poprawki treści",
+      "forcedSwitchQueued": "Kursanci są przenoszeni na najnowszą wersję",
+      "switchedToNewest": "Korzystasz teraz z najnowszej wersji kursu"
+    },
+    "bar": {
+      "forceSwitch": "Przenieś kursantów na najnowszą wersję",
+      "discardDraft": "Odrzuć szkic",
+      "publish": "Opublikuj",
+      "preparingDraft": "Przygotowywanie szkicu…"
+    },
+    "forceSwitchDialog": {
+      "title": "Przenieść kursantów na najnowszą wersję?",
+      "description": "Wszyscy kursanci pracujący na starszej wersji zostaną przeniesieni na wersję {{version}}. Niezmienione lekcje zachowają postęp. Kursanci otrzymają e-mail i nie będą mogli wrócić.",
+      "confirm": "Przenieś kursantów"
+    },
+    "discardDialog": {
+      "title": "Odrzucić ten szkic?",
+      "description": "Wszystkie zmiany w szkicu zostaną usunięte. Opublikowane wersje pozostaną bez zmian.",
+      "confirm": "Odrzuć szkic"
+    },
+    "publishDialog": {
+      "title": "Opublikuj zmiany",
+      "loadingChanges": "Porównywanie szkicu z opublikowaną wersją…",
+      "changesFailed": "Nie udało się porównać zmian. Spróbuj ponownie, a jeśli błąd się powtarza, skontaktuj się z pomocą techniczną.",
+      "structuralSummary": "Zmieniła się struktura kursu, więc szkic stanie się wersją {{version}}. Kursanci w trakcie nauki zostają na swojej wersji i mogą przejść na nową.",
+      "noChangesSummary": "Szkic jest taki sam jak opublikowana wersja. Nie ma czego publikować.",
+      "localesSummary": "Zmieniły się języki kursu, więc szkic stanie się wersją {{version}}. Uczestnicy zachowują postępy w niezmienionych lekcjach.",
+      "chaptersChanged": "Rozdziały zostały dodane, usunięte lub zmieniono ich kolejność.",
+      "untitledLesson": "Lekcja bez tytułu",
+      "publishWording": "Opublikuj jako poprawkę ({{version}})",
+      "publishNewVersion": "Opublikuj wersję {{version}}",
+      "wordingSummary_one": "Zmieniono tylko treść ({{count}} zmiana). Możesz opublikować ją jako poprawkę bieżącej wersji ({{version}}).",
+      "wordingSummary_few": "Zmieniono tylko treść ({{count}} zmiany). Możesz opublikować je jako poprawkę bieżącej wersji ({{version}}).",
+      "wordingSummary_many": "Zmieniono tylko treść ({{count}} zmian). Możesz opublikować je jako poprawkę bieżącej wersji ({{version}}).",
+      "wordingSummary_other": "Zmieniono tylko treść ({{count}} zmiany). Możesz opublikować je jako poprawkę bieżącej wersji ({{version}}).",
+      "lessonsToRedo_one": "Kursanci, którzy przejdą na nową wersję, będą musieli powtórzyć {{count}} lekcję.",
+      "lessonsToRedo_few": "Kursanci, którzy przejdą na nową wersję, będą musieli powtórzyć {{count}} lekcje.",
+      "lessonsToRedo_many": "Kursanci, którzy przejdą na nową wersję, będą musieli powtórzyć {{count}} lekcji.",
+      "lessonsToRedo_other": "Kursanci, którzy przejdą na nową wersję, będą musieli powtórzyć {{count}} lekcji.",
+      "lessonStatus": {
+        "added": "Dodana",
+        "removed": "Usunięta",
+        "identical": "Bez zmian",
+        "wording": "Treść",
+        "structural": "Zmieniona"
+      }
+    },
+    "learnerBanner": {
+      "title": "Dostępna jest nowa wersja tego kursu",
+      "switch": "Przejdź na {{version}}",
+      "confirmTitle": "Przejść na wersję {{version}}?",
+      "confirm": "Przejdź",
+      "lessonsToRedo_few": "{{count}} lekcje zostały zmienione i trzeba będzie je powtórzyć.",
+      "lessonsToRedo_many": "{{count}} lekcji zostało zmienionych i trzeba będzie je powtórzyć.",
+      "confirmKeepsProgress": "Twoje postępy zostaną zachowane.",
+      "confirmLessonsToRedo_one": "{{count}} zmieniona lekcja będzie do powtórzenia.",
+      "confirmLessonsToRedo_other": "Zmienione lekcje do powtórzenia: {{count}}.",
+      "confirmStartsOver": "Zaczniesz nową wersję od początku.",
+      "confirmNoWayBack": "Nie można wrócić do poprzedniej wersji."
+    },
+    "history": {
+      "completedBeforeVersioning": "Ukończono przed wprowadzeniem wersji",
+      "completedOn": "Ukończono {{date}}",
+      "switchedAway": "Przeniesiono na nowszą wersję",
+      "replacedByRepetition": "Zastąpiono powtórką",
+      "inProgress": "W trakcie",
+      "title": "Historia wersji: {{name}}",
+      "description": "Każde podejście do kursu z użytą wersją i ukończonymi lekcjami.",
+      "empty": "Ten kursant nie rozpoczął jeszcze kursu.",
+      "version": "Wersja {{version}}",
+      "repetition": "Powtórka",
+      "startedOn": "Rozpoczęto {{date}}",
+      "quizScore": "{{score}}%",
+      "notCompleted": "Nieukończona"
+    },
+    "report": {
+      "versionColumn": "Wersja",
+      "completedVersion": "Ukończono {{version}}",
+      "filterByVersion": "Filtruj według wersji",
+      "allVersions": "Wszystkie wersje"
+    },
+    "errors": {
+      "alreadyOnNewestVersion": "Korzystasz już z najnowszej wersji tego kursu.",
+      "alreadyOnNewerVersion": "Korzystasz już z tej wersji kursu lub nowszej.",
+      "learnerCompletedVersion": "Ukończyłeś tę wersję kursu, więc zostaje ona zachowana.",
+      "courseNotFound": "Nie znaleziono kursu.",
+      "draftNotFound": "Ten kurs nie ma szkicu.",
+      "draftRequired": "Uczestnicy rozpoczęli tę wersję. Zmiany trafiają do szkicu kolejnej wersji.",
+      "editDraftInstead": "Ten kurs ma szkic. Wprowadzaj zmiany w szkicu.",
+      "learnerNotFound": "Nie znaleziono kursanta.",
+      "manageAccessRequired": "Nie masz uprawnień do zarządzania wersjami tego kursu.",
+      "noChanges": "Szkic nie zawiera zmian do opublikowania.",
+      "notEnrolled": "Nie jesteś zapisany na ten kurs.",
+      "notFound": "Nie znaleziono wersji kursu.",
+      "notStarted": "Nie rozpoczęto jeszcze tego kursu.",
+      "scormCourseNotVersioned": "Kursy SCORM nie mają wersji.",
+      "languagesNeedNewVersion": "Szkic zmienia języki kursu. Opublikuj go jako nową wersję.",
+      "structuralChanges": "Szkic zmienia strukturę kursu. Opublikuj go jako nową wersję.",
+      "versionFrozen": "Tej wersji nie można już edytować, ponieważ istnieje nowsza.",
+      "draftStartedSelectAgain": "Utworzono szkic kolejnej wersji. Wybierz lekcję ponownie i wyślij prośbę."
+    },
+    "versionHistory": {
+      "version": "Wersja {{version}}",
+      "current": "Aktualna"
+    },
+    "versionViewer": {
+      "readOnly": "Tylko do odczytu",
+      "backToEditing": "Wróć do edycji"
+    },
+    "versionSelect": {
+      "editing": "Wersja do edycji",
+      "editingDraft": "Wersja robocza kolejnej wersji"
     }
   }
 }

@@ -11,6 +11,7 @@ import { courseQueryOptions } from "~/api/queries/admin/useBetaCourse";
 import { queryClient } from "~/api/queryClient";
 import { useLeaveModal } from "~/context/LeaveModalContext";
 import { ContentTypes } from "~/modules/Admin/EditCourse/EditCourse.types";
+import { useDraftHandoffReset } from "~/modules/Admin/EditCourse/hooks/useDraftHandoffReset";
 
 import { embedLessonFormSchema } from "../schemas/embedLessonForm.schema";
 
@@ -50,7 +51,7 @@ export const useEmbedLessonForm = ({
     mode: "onChange",
   });
 
-  const { reset } = form;
+  const reset = useDraftHandoffReset(form, lessonToEdit?.id);
 
   useEffect(() => {
     reset({

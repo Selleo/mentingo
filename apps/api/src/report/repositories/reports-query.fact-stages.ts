@@ -1,6 +1,8 @@
+import { COURSE_ENROLLMENT } from "@repo/shared";
 import { and, asc, desc, eq, exists, inArray, or, sql } from "drizzle-orm";
 
 import { currentLearningState } from "src/course-repetition/course-learning-state.sql";
+import { chaptersOfLearnerCurrentRunVersion } from "src/course-versions/course-version.sql";
 import {
   chapters,
   certificates,
@@ -95,20 +97,34 @@ function buildScopedEnrollments({ db, query, access, managedGroupIds }: ReportQu
     );
 }
 
+/** Lessons of the course version each enrolled learner's progress is reported from. */
 function buildCourseLessonCounts({ db, access }: ReportQueryContext) {
   return db
     .select({
-      tenant_id: chapters.tenantId,
-      course_id: chapters.courseId,
+      tenant_id: studentCourses.tenantId,
+      student_id: studentCourses.studentId,
+      course_id: studentCourses.courseId,
       total_lessons: sql<number>`COUNT(${lessons.id})::int`.as("total_lessons"),
     })
-    .from(chapters)
+    .from(studentCourses)
+    .innerJoin(
+      chapters,
+      and(
+        eq(chapters.tenantId, studentCourses.tenantId),
+        chaptersOfLearnerCurrentRunVersion(studentCourses.courseId, studentCourses.studentId),
+      ),
+    )
     .innerJoin(
       lessons,
       and(eq(lessons.chapterId, chapters.id), eq(lessons.tenantId, chapters.tenantId)),
     )
-    .where(eq(chapters.tenantId, access.tenantId))
-    .groupBy(chapters.tenantId, chapters.courseId);
+    .where(
+      and(
+        eq(studentCourses.tenantId, access.tenantId),
+        eq(studentCourses.status, COURSE_ENROLLMENT.ENROLLED),
+      ),
+    )
+    .groupBy(studentCourses.tenantId, studentCourses.studentId, studentCourses.courseId);
 }
 
 function buildLearnerCourseProgress({ db, access }: ReportQueryContext) {
@@ -141,6 +157,7 @@ function buildLearnerCourseProgress({ db, access }: ReportQueryContext) {
         eq(chapters.id, studentLessonProgress.chapterId),
         eq(chapters.tenantId, studentLessonProgress.tenantId),
         eq(chapters.id, lessons.chapterId),
+        chaptersOfLearnerCurrentRunVersion(chapters.courseId, studentLessonProgress.studentId),
       ),
     )
     .where(

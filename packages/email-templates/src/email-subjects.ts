@@ -102,6 +102,15 @@ export const EMAIL_SUBJECTS_TRANSLATIONS = {
     es: "Curso completado - {{courseName}}",
     fr: "Cours terminé - {{courseName}}",
   },
+  courseVersionSwitchedEmail: {
+    en: "New course version - {{courseName}}",
+    pl: "Nowa wersja kursu - {{courseName}}",
+    de: "Neue Kursversion - {{courseName}}",
+    lt: "Nauja kurso versija - {{courseName}}",
+    cs: "Nová verze kurzu - {{courseName}}",
+    es: "Nueva versión del curso - {{courseName}}",
+    fr: "Nouvelle version du cours - {{courseName}}",
+  },
   certificateExpirationWarningEmail: {
     en: "Certificate expires soon - {{courseName}}",
     pl: "Certyfikat wkrótce wygaśnie - {{courseName}}",

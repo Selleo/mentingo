@@ -31,6 +31,6 @@ import { CourseProgressRecountWorker } from "./workers/course-progress-recount.w
     CourseProgressRepository,
     LocalizationService,
   ],
-  exports: [StudentLessonProgressService],
+  exports: [StudentLessonProgressService, CourseCompletionService, LessonProgressAccessService],
 })
 export class StudentLessonProgressModule {}

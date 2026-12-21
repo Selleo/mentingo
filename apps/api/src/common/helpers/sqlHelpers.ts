@@ -110,7 +110,7 @@ export function buildJsonbStringArrayField(key?: string | null, value?: string[]
   return sql`jsonb_build_object(${key}::text, ${stringArrayToJsonb(value)})`;
 }
 
-export function deleteJsonbField(field: AnyPgColumn, key: string) {
+export function deleteJsonbField(field: SqlExpression, key: string) {
   return sql`${field} - ${key}::text`;
 }
 

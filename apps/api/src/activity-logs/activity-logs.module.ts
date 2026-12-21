@@ -15,6 +15,7 @@ import { AutomationActivityHandler } from "./handlers/automation-activity.handle
 import { CategoryActivityHandler } from "./handlers/category-activity.handler";
 import { ChapterActivityHandler } from "./handlers/chapter-activity.handler";
 import { CourseActivityHandler } from "./handlers/course-activity.handler";
+import { CourseVersionActivityHandler } from "./handlers/course-version-activity.handler";
 import { EmailTemplateActivityHandler } from "./handlers/email-template-activity.handler";
 import { EnvActivityHandler } from "./handlers/env-activity.handler";
 import { GroupActivityHandler } from "./handlers/group-activity.handler";
@@ -41,6 +42,7 @@ import { ActivityLogsWorker } from "./workers/activity-logs.worker";
     ChapterActivityHandler,
     LessonActivityHandler,
     CourseActivityHandler,
+    CourseVersionActivityHandler,
     EmailTemplateActivityHandler,
     AnnouncementActivityHandler,
     GroupActivityHandler,

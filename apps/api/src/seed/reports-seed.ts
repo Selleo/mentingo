@@ -45,6 +45,7 @@ import {
   getSeedTenantOrigins,
   getTenantEmailSuffix,
 } from "./seed-helpers";
+import { attachSeededLearningToCourseVersions } from "./seed-learner-runs";
 
 import type { ReportsSeedCourse } from "./seed.types";
 import type { DatabasePg, UUIDType } from "../common";
@@ -117,6 +118,7 @@ async function seedTenant(origin: string) {
     groupIdsByName.get(REPORTS_SEED_PATH.groupName),
   );
   await createDevelopmentPath(tenant.id, seedCourses, pathLearnerIds);
+  await attachSeededLearningToCourseVersions(db, tenant.id);
 
   console.log(
     `✅ ${origin}: ${learnerIds.length} learners in ${groupIdsByName.size} groups with enrollments, progress, quiz attempts and certificates`,

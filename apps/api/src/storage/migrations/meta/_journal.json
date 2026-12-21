@@ -1996,6 +1996,27 @@
       "when": 1797594392501,
       "tag": "0284_protect_installation_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 285,
+      "version": "7",
+      "when": 1797594393501,
+      "tag": "0285_add_course_versions",
+      "breakpoints": true
+    },
+    {
+      "idx": 286,
+      "version": "7",
+      "when": 1797594394501,
+      "tag": "0286_course_versions_rls_and_backfill",
+      "breakpoints": true
+    },
+    {
+      "idx": 287,
+      "version": "7",
+      "when": 1797594396501,
+      "tag": "0287_repair_fill_in_the_blanks_markers",
+      "breakpoints": true
     }
   ]
 }

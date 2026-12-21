@@ -16,6 +16,7 @@ import {
   ContentTypes,
   type Lesson,
 } from "~/modules/Admin/EditCourse/EditCourse.types";
+import { useDraftHandoffReset } from "~/modules/Admin/EditCourse/hooks/useDraftHandoffReset";
 
 import { mapAiJudgeConfigurationDraftToBaseInput } from "../AiJudge/aiJudgeConfiguration.mappers";
 import { mapAiMentorConfigurationDraftToBaseInput } from "../AiMentorConfiguration/aiMentorConfiguration.mappers";
@@ -66,7 +67,8 @@ export const useAiMentorLessonForm = ({
     defaultValues: getAiMentorLessonFormDefaultValues(lessonToEdit),
   });
 
-  const { register, reset } = form;
+  const { register } = form;
+  const reset = useDraftHandoffReset(form, lessonToEdit?.id);
   register("aiMentorConfiguration");
   register("aiJudgeConfiguration");
 

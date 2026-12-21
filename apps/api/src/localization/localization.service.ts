@@ -4,7 +4,18 @@ import { alias, type AnyPgColumn } from "drizzle-orm/pg-core";
 
 import { DatabasePg } from "src/common";
 import { setJsonbField } from "src/common/helpers/sqlHelpers";
-import { chapters, courses, learningPaths, lessons, questionsAndAnswers } from "src/storage/schema";
+import {
+  authoringCourseLocales,
+  courseVersionLocales,
+} from "src/course-versions/course-version.sql";
+import {
+  chapters,
+  courses,
+  courseVersions,
+  learningPaths,
+  lessons,
+  questionsAndAnswers,
+} from "src/storage/schema";
 
 import { ENTITY_TYPE } from "./localization.types";
 
@@ -46,21 +57,23 @@ export class LocalizationService {
         query = db
           .select({
             baseLanguage: sql<SupportedLanguages>`${courses.baseLanguage}`,
-            availableLocales: sql<SupportedLanguages[]>`${courses.availableLocales}`,
+            availableLocales: courseVersionLocales(),
           })
           .from(chapters)
           .innerJoin(courses, eq(courses.id, chapters.courseId))
+          .innerJoin(courseVersions, eq(courseVersions.id, chapters.courseVersionId))
           .where(eq(chapters.id, entityId));
         break;
       case ENTITY_TYPE.LESSON:
         query = db
           .select({
             baseLanguage: sql<SupportedLanguages>`${courses.baseLanguage}`,
-            availableLocales: sql<SupportedLanguages[]>`${courses.availableLocales}`,
+            availableLocales: courseVersionLocales(),
           })
           .from(lessons)
           .innerJoin(chapters, eq(lessons.chapterId, chapters.id))
           .innerJoin(courses, eq(courses.id, chapters.courseId))
+          .innerJoin(courseVersions, eq(courseVersions.id, chapters.courseVersionId))
           .where(eq(lessons.id, entityId));
         break;
       case ENTITY_TYPE.QA:
@@ -95,6 +108,33 @@ export class LocalizationService {
     return {
       baseLanguage: courseLocalization.baseLanguage,
       language: newLanguage,
+      availableLocales: courseLocalization.availableLocales,
+    };
+  }
+
+  /**
+   * The course's languages as editors work with them: a draft that added or removed a language
+   * already has its own languages, which learners get only when the draft is published.
+   */
+  async getAuthoringBaseLanguage(
+    courseId: UUIDType,
+    language?: SupportedLanguages,
+    db: DatabasePg = this.db,
+  ): Promise<EntityLocalization> {
+    const [courseLocalization] = await db
+      .select({
+        baseLanguage: sql<SupportedLanguages>`${courses.baseLanguage}`,
+        availableLocales: authoringCourseLocales(courses.id),
+      })
+      .from(courses)
+      .where(eq(courses.id, courseId));
+
+    return {
+      baseLanguage: courseLocalization.baseLanguage,
+      language:
+        language && courseLocalization.availableLocales.includes(language)
+          ? language
+          : courseLocalization.baseLanguage,
       availableLocales: courseLocalization.availableLocales,
     };
   }
