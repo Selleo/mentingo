@@ -11111,5 +11111,53 @@
       "editing": "Redaguojama versija",
       "editingDraft": "Kitos versijos juodraštis"
     }
+  },
+  "profileView": {
+    "editProfile": "Redaguoti profilį",
+    "certificatesDescription": "Atidarykite sertifikatą, kad atsisiųstumėte PDF arba pasidalintumėte juo „LinkedIn“",
+    "certificateIssued": "Išduotas {{date}}",
+    "certificateValidUntil": "galioja iki {{date}}",
+    "certificateNoExpiry": "galioja neterminuotai",
+    "stats": {
+      "title": "Mokymosi suvestinė",
+      "completedCourses": "Baigti kursai",
+      "startedCourses_one": "pradėtas {{count}} kursas",
+      "startedCourses_few": "pradėti {{count}} kursai",
+      "startedCourses_many": "pradėta {{count}} kursų",
+      "startedCourses_other": "pradėta {{count}} kursų",
+      "completedLessons": "Baigtos pamokos",
+      "completionRate": "{{rate}} % pradėtų pamokų",
+      "certificates": "Sertifikatai",
+      "certificatesMeta": "Gauti už baigtus kursus",
+      "longestStreak": "Ilgiausia serija",
+      "daysUnit_one": "diena",
+      "daysUnit_few": "dienos",
+      "daysUnit_many": "dienų",
+      "daysUnit_other": "dienų",
+      "currentStreak_one": "dabartinė serija: {{count}} diena",
+      "currentStreak_few": "dabartinė serija: {{count}} dienos",
+      "currentStreak_many": "dabartinė serija: {{count}} dienų",
+      "currentStreak_other": "dabartinė serija: {{count}} dienų"
+    },
+    "learningHistory": {
+      "title": "Mokymosi istorija",
+      "completed": "Baigta",
+      "inProgress": "Vykdoma · {{progress}} %",
+      "empty": "Dar nepradėjote jokio kurso."
+    },
+    "settingsLinks": {
+      "title": "Paskyros nustatymai",
+      "account": "Vardas, nuotrauka, el. paštas ir kalba",
+      "notifications": "Priminimai ir el. laiškai",
+      "security": "Slaptažodis ir prisijungimas"
+    },
+    "badges": {
+      "showAll": "Rodyti visus",
+      "next": "Kitas: {{title}}",
+      "earnedCount": "Gauta {{earned}} iš {{total}} pasiekimų",
+      "dialogTitle": "Jūsų ženkleliai",
+      "dialogDescription": "Gauta: {{earned}} iš {{total}}. Ženkleliai suteikiami automatiškai, kai įvykdote sąlygą.",
+      "toEarn": "dar negautas"
+    }
   }
 }

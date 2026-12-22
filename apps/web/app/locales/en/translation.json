@@ -11065,5 +11065,47 @@
       "editing": "Editable version",
       "editingDraft": "Draft of next version"
     }
+  },
+  "profileView": {
+    "editProfile": "Edit profile",
+    "certificatesDescription": "Open a certificate to download the PDF or share it on LinkedIn",
+    "certificateIssued": "Issued {{date}}",
+    "certificateValidUntil": "valid until {{date}}",
+    "certificateNoExpiry": "no expiry",
+    "stats": {
+      "title": "Learning summary",
+      "completedCourses": "Completed courses",
+      "startedCourses_one": "{{count}} course started",
+      "startedCourses_other": "{{count}} courses started",
+      "completedLessons": "Completed lessons",
+      "completionRate": "{{rate}}% of started lessons",
+      "certificates": "Certificates",
+      "certificatesMeta": "Earned for completed courses",
+      "longestStreak": "Longest streak",
+      "daysUnit_one": "day",
+      "daysUnit_other": "days",
+      "currentStreak_one": "current streak: {{count}} day",
+      "currentStreak_other": "current streak: {{count}} days"
+    },
+    "learningHistory": {
+      "title": "Learning history",
+      "completed": "Completed",
+      "inProgress": "In progress · {{progress}}%",
+      "empty": "You haven't started any courses yet."
+    },
+    "settingsLinks": {
+      "title": "Account settings",
+      "account": "Name, photo, email and language",
+      "notifications": "Reminders and emails",
+      "security": "Password and sign-in"
+    },
+    "badges": {
+      "showAll": "Show all",
+      "next": "Next: {{title}}",
+      "earnedCount": "{{earned}} of {{total}} achievements earned",
+      "dialogTitle": "Your badges",
+      "dialogDescription": "Earned: {{earned}} of {{total}}. Badges are awarded automatically once you meet the condition.",
+      "toEarn": "to earn"
+    }
   }
 }

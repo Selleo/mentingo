@@ -11198,5 +11198,53 @@
       "editing": "Wersja do edycji",
       "editingDraft": "Wersja robocza kolejnej wersji"
     }
+  },
+  "profileView": {
+    "editProfile": "Edytuj profil",
+    "certificatesDescription": "Otwórz certyfikat, aby pobrać PDF albo udostępnić go na LinkedIn",
+    "certificateIssued": "Wydany {{date}}",
+    "certificateValidUntil": "ważny do {{date}}",
+    "certificateNoExpiry": "ważny bezterminowo",
+    "stats": {
+      "title": "Podsumowanie nauki",
+      "completedCourses": "Ukończone kursy",
+      "startedCourses_one": "{{count}} rozpoczęty kurs",
+      "startedCourses_few": "{{count}} rozpoczęte kursy",
+      "startedCourses_many": "{{count}} rozpoczętych kursów",
+      "startedCourses_other": "{{count}} rozpoczętych kursów",
+      "completedLessons": "Ukończone lekcje",
+      "completionRate": "{{rate}}% rozpoczętych lekcji",
+      "certificates": "Certyfikaty",
+      "certificatesMeta": "Zdobyte za ukończone kursy",
+      "longestStreak": "Najdłuższa seria",
+      "daysUnit_one": "dzień",
+      "daysUnit_few": "dni",
+      "daysUnit_many": "dni",
+      "daysUnit_other": "dni",
+      "currentStreak_one": "obecna seria: {{count}} dzień",
+      "currentStreak_few": "obecna seria: {{count}} dni",
+      "currentStreak_many": "obecna seria: {{count}} dni",
+      "currentStreak_other": "obecna seria: {{count}} dni"
+    },
+    "learningHistory": {
+      "title": "Historia nauki",
+      "completed": "Ukończono",
+      "inProgress": "W trakcie · {{progress}}%",
+      "empty": "Nie rozpocząłeś jeszcze żadnego kursu."
+    },
+    "settingsLinks": {
+      "title": "Ustawienia konta",
+      "account": "Imię, zdjęcie, e-mail i język",
+      "notifications": "Przypomnienia i e-maile",
+      "security": "Hasło i logowanie"
+    },
+    "badges": {
+      "showAll": "Wszystkie",
+      "next": "Następna: {{title}}",
+      "earnedCount": "Zdobyte: {{earned}} z {{total}} odznak",
+      "dialogTitle": "Twoje odznaki",
+      "dialogDescription": "Zdobyte: {{earned}} z {{total}}. Odznaki przyznają się same, gdy spełnisz warunek.",
+      "toEarn": "do zdobycia"
+    }
   }
 }

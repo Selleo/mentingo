@@ -11113,5 +11113,53 @@
       "editing": "Upravitelná verze",
       "editingDraft": "Koncept další verze"
     }
+  },
+  "profileView": {
+    "editProfile": "Upravit profil",
+    "certificatesDescription": "Otevřete certifikát a stáhněte PDF nebo jej sdílejte na LinkedIn",
+    "certificateIssued": "Vydán {{date}}",
+    "certificateValidUntil": "platný do {{date}}",
+    "certificateNoExpiry": "platnost neomezená",
+    "stats": {
+      "title": "Přehled učení",
+      "completedCourses": "Dokončené kurzy",
+      "startedCourses_one": "{{count}} zahájený kurz",
+      "startedCourses_few": "{{count}} zahájené kurzy",
+      "startedCourses_many": "{{count}} zahájených kurzů",
+      "startedCourses_other": "{{count}} zahájených kurzů",
+      "completedLessons": "Dokončené lekce",
+      "completionRate": "{{rate}} % zahájených lekcí",
+      "certificates": "Certifikáty",
+      "certificatesMeta": "Získané za dokončené kurzy",
+      "longestStreak": "Nejdelší série",
+      "daysUnit_one": "den",
+      "daysUnit_few": "dny",
+      "daysUnit_many": "dní",
+      "daysUnit_other": "dní",
+      "currentStreak_one": "aktuální série: {{count}} den",
+      "currentStreak_few": "aktuální série: {{count}} dny",
+      "currentStreak_many": "aktuální série: {{count}} dní",
+      "currentStreak_other": "aktuální série: {{count}} dní"
+    },
+    "learningHistory": {
+      "title": "Historie učení",
+      "completed": "Dokončeno",
+      "inProgress": "Probíhá · {{progress}} %",
+      "empty": "Zatím jste nezahájili žádný kurz."
+    },
+    "settingsLinks": {
+      "title": "Nastavení účtu",
+      "account": "Jméno, fotka, e-mail a jazyk",
+      "notifications": "Připomínky a e-maily",
+      "security": "Heslo a přihlášení"
+    },
+    "badges": {
+      "showAll": "Zobrazit vše",
+      "next": "Další: {{title}}",
+      "earnedCount": "Získáno {{earned}} z {{total}} úspěchů",
+      "dialogTitle": "Vaše odznaky",
+      "dialogDescription": "Získáno: {{earned}} z {{total}}. Odznaky se udělují automaticky, jakmile splníte podmínku.",
+      "toEarn": "k získání"
+    }
   }
 }
