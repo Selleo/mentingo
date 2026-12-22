@@ -41,6 +41,7 @@ export function SelectionFloat({ top, left, containerWidth, children }: Selectio
 export function LessonNoteCommentPopover({
   onSubmit,
   onClose,
+  placeholder,
   ...position
 }: LessonNoteCommentPopoverProps) {
   const { t } = useTranslation();
@@ -92,7 +93,7 @@ export function LessonNoteCommentPopover({
           onChange={(event) => setComment(event.target.value)}
           onKeyDown={handleKeyDown}
           aria-label={t("studentLessonView.editMode.aiNotes.commentLabel")}
-          placeholder={t("studentLessonView.editMode.aiNotes.commentPlaceholder")}
+          placeholder={placeholder ?? t("studentLessonView.editMode.aiNotes.commentPlaceholder")}
           className="min-h-0 flex-1 resize-none bg-transparent px-mds-4 py-mds-4 text-mds-body-sm text-mds-text outline-none placeholder:text-mds-text-muted"
         />
         <button

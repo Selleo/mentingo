@@ -4743,26 +4743,69 @@
         "bulletList": "Bulleted list",
         "orderedList": "Numbered list"
       },
+      "newQuestion": {
+        "titlePlaceholder": "Type the question",
+        "answerPlaceholder": "Type an answer",
+        "title": "New question",
+        "option": "Answer {{number}}",
+        "blanks": "Fill in the {{blank}} sentence.",
+        "pair": "Pair {{number}}"
+      },
+      "questionActions": {
+        "label": "Question actions",
+        "delete": "Delete question"
+      },
+      "answerEditor": {
+        "drag": "Drag to reorder",
+        "correct": "Correct",
+        "feedback": "Feedback",
+        "feedbackPlaceholder": "E.g. why this answer is right or wrong",
+        "delete": "Delete answer",
+        "add": "Add answer",
+        "pairPlaceholder": "Matching word",
+        "trueLabel": "True",
+        "falseLabel": "False"
+      },
+      "imageEditor": {
+        "dropHint": "Drag an image here or click to choose one",
+        "change": "Change image",
+        "ai": "Generate image with AI",
+        "aiPlaceholder": "E.g. a colourful illustration of three apples and two pears on a table",
+        "generating": "AI is creating the image…",
+        "label": "Question image"
+      },
+      "fillInBlanks": {
+        "removeWord": "Remove word",
+        "sentencePlaceholder": "Write the sentence here",
+        "newWordPlaceholder": "New word"
+      },
+      "questionFeedback": {
+        "add": "Add feedback (optional)",
+        "placeholder": "E.g. what learners should take away from this question"
+      },
       "aiNotes": {
         "panelTitle": "AI assistant",
-        "emptyNotes": "Write what to change in the whole lesson, or select text and add a comment. Collect several comments and send them together.",
+        "emptyNotes": "Write what to change in the whole lesson, or select text and add a comment. AI suggests a change in the text right away.",
         "comment": "Comment",
         "commentLabel": "Comment for AI",
         "commentPlaceholder": "What should change here?",
         "addComment": "Add comment",
         "removeNote": "Remove comment",
         "proposalReady": "Proposal in the lesson · version {{version}}",
-        "composerPlaceholder": "Describe the changes or send the comments as they are",
         "proposalsCount_one": "{{count}} proposal",
         "proposalsCount_other": "{{count}} proposals",
         "acceptAll": "Accept all",
         "rejectAll": "Reject all",
         "accept": "Accept",
         "reject": "Reject",
+        "refine": "Ask for changes",
         "refinePlaceholder": "Ask for more changes, e.g. even shorter",
         "wholeLesson_one": "Whole lesson · {{count}} paragraph",
         "wholeLesson_other": "Whole lesson · {{count}} paragraphs",
         "lessonPlaceholder": "Write what to change in the whole lesson",
+        "quizScope": "Whole quiz",
+        "quizEmpty": "Write what to change in the quiz: add questions, simplify them or change the answers.",
+        "quizPlaceholder": "Write what to change in the quiz",
         "writing": "AI is writing…",
         "thinking_one": "AI is working on {{count}} piece…",
         "thinking_other": "AI is working on {{count}} pieces…"

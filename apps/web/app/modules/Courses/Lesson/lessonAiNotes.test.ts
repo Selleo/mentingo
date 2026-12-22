@@ -2,7 +2,7 @@ import { Editor } from "@tiptap/core";
 
 import { contentViewerPlugins } from "~/components/RichText/plugins";
 
-import { mockRewriteNotes } from "./lessonAiMock";
+import { MOCK_WRITING_TIME, mockRewriteNotes, runLessonAiOnNote } from "./lessonAiMock";
 import {
   acceptAllLessonAiProposals,
   acceptLessonAiProposal,
@@ -124,7 +124,92 @@ describe("lessonAiNotes", () => {
 
     removeLessonAiNote(editor, note.id);
 
-    expect(getLessonAiNotes(editor)).toEqual({ notes: [], proposals: [], isWriting: false });
+    expect(getLessonAiNotes(editor)).toEqual({
+      notes: [],
+      proposals: [],
+      isWriting: false,
+      writingNoteIds: [],
+    });
+  });
+
+  it("starts AI on one note at once, and a request on its card gives the next version", () => {
+    vi.useFakeTimers();
+    const editor = createEditor();
+    const learners = addLessonAiNote(editor, { ...findText(editor, "Learners"), comment: "" });
+    const short = addLessonAiNote(editor, { ...findText(editor, "Short"), comment: "" });
+    setLessonAiProposals(editor, [{ noteId: short.id, text: "Brief", version: 1 }]);
+
+    runLessonAiOnNote(editor, learners.id);
+    expect(getLessonAiNotes(editor).writingNoteIds).toEqual([learners.id]);
+    expect(editor.view.dom.querySelector(".lesson-ai-note--writing")?.textContent).toBe("Learners");
+
+    vi.advanceTimersByTime(MOCK_WRITING_TIME);
+    runLessonAiOnNote(editor, learners.id, "shorter");
+    vi.advanceTimersByTime(MOCK_WRITING_TIME);
+
+    const { notes, proposals, writingNoteIds } = getLessonAiNotes(editor);
+    expect(writingNoteIds).toEqual([]);
+    // The panel shows the latest request on the note.
+    expect(notes.find((note) => note.id === learners.id)?.comment).toBe("shorter");
+    expect(proposals.find((proposal) => proposal.noteId === learners.id)?.version).toBe(2);
+    // The other proposal stays as it was.
+    expect(proposals.find((proposal) => proposal.noteId === short.id)).toEqual({
+      noteId: short.id,
+      text: "Brief",
+      version: 1,
+    });
+    vi.useRealTimers();
+  });
+
+  it("closes a proposal's card on a click away or Esc, and opens it from the proposal", () => {
+    const editor = createEditor();
+    const note = addLessonAiNote(editor, { ...findText(editor, "Learners"), comment: "" });
+    setLessonAiProposals(editor, [{ noteId: note.id, text: "Students", version: 1 }]);
+    const proposal = editor.view.dom.querySelector(".lesson-ai-proposal");
+    const proposalText = editor.view.dom.querySelector(".lesson-ai-proposal__text");
+    if (!proposal || !proposalText) throw new Error("No proposal in the lesson");
+    const isOpen = () => proposal.classList.contains("lesson-ai-proposal--open");
+
+    expect(isOpen()).toBe(true);
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    expect(isOpen()).toBe(false);
+
+    proposalText.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(isOpen()).toBe(true);
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(isOpen()).toBe(false);
+  });
+
+  it("asks for more changes from the field on a proposal's card", () => {
+    const onRefine = vi.fn();
+    const editor = new Editor({
+      extensions: contentViewerPlugins,
+      content: "<p>Learners rarely read a lesson.</p>",
+    });
+    editor.registerPlugin(
+      createLessonAiNotesPlugin({
+        accept: "Accept",
+        reject: "Reject",
+        refine: { label: "Ask for changes", placeholder: "Even shorter", onRefine },
+      }),
+    );
+    createdEditors.push(editor);
+    const reactEditor = editor as unknown as ReactEditor;
+    const note = addLessonAiNote(reactEditor, {
+      ...findText(reactEditor, "Learners"),
+      comment: "",
+    });
+    setLessonAiProposals(reactEditor, [{ noteId: note.id, text: "Students", version: 1 }]);
+
+    const field = editor.view.dom.querySelector<HTMLTextAreaElement>(
+      ".lesson-ai-proposal__refine-input",
+    );
+    if (!field) throw new Error("The proposal card has no refine field");
+    field.value = "simpler";
+    field.dispatchEvent(new Event("input"));
+    field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+
+    expect(onRefine).toHaveBeenCalledWith(note.id, "simpler");
   });
 });
 

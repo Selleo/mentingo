@@ -4751,16 +4751,55 @@
         "bulletList": "Odrážkový seznam",
         "orderedList": "Číslovaný seznam"
       },
+      "newQuestion": {
+        "titlePlaceholder": "Napište otázku",
+        "answerPlaceholder": "Napište odpověď",
+        "title": "Nová otázka",
+        "option": "Odpověď {{number}}",
+        "blanks": "Doplňte {{blank}} větu.",
+        "pair": "Pár {{number}}"
+      },
+      "questionActions": {
+        "label": "Akce otázky",
+        "delete": "Smazat otázku"
+      },
+      "answerEditor": {
+        "drag": "Přetažením změníte pořadí",
+        "correct": "Správná",
+        "feedback": "Zpětná vazba",
+        "feedbackPlaceholder": "Např. proč je tato odpověď správná nebo špatná",
+        "delete": "Smazat odpověď",
+        "add": "Přidat odpověď",
+        "pairPlaceholder": "Odpovídající slovo",
+        "trueLabel": "Pravda",
+        "falseLabel": "Nepravda"
+      },
+      "imageEditor": {
+        "dropHint": "Přetáhněte obrázek sem nebo klikněte a vyberte ho",
+        "change": "Změnit obrázek",
+        "ai": "Vytvořit obrázek pomocí AI",
+        "aiPlaceholder": "Např. barevná ilustrace tří jablek a dvou hrušek na stole",
+        "generating": "AI vytváří obrázek…",
+        "label": "Obrázek otázky"
+      },
+      "fillInBlanks": {
+        "removeWord": "Odebrat slovo",
+        "sentencePlaceholder": "Napište sem větu",
+        "newWordPlaceholder": "Nové slovo"
+      },
+      "questionFeedback": {
+        "add": "Přidat zpětnou vazbu (volitelné)",
+        "placeholder": "Např. co si mají studující z této otázky odnést"
+      },
       "aiNotes": {
         "panelTitle": "AI asistent",
-        "emptyNotes": "Napište, co změnit v celé lekci, nebo označte text a přidejte komentář. Posbírejte víc komentářů a pošlete je najednou.",
+        "emptyNotes": "Napište, co změnit v celé lekci, nebo označte text a přidejte komentář. AI hned navrhne změnu v textu.",
         "comment": "Komentovat",
         "commentLabel": "Komentář pro AI",
         "commentPlaceholder": "Co tu změnit?",
         "addComment": "Přidat komentář",
         "removeNote": "Odebrat komentář",
         "proposalReady": "Návrh v lekci · verze {{version}}",
-        "composerPlaceholder": "Popište změny nebo pošlete jen komentáře",
         "proposalsCount_one": "{{count}} návrh",
         "proposalsCount_few": "{{count}} návrhy",
         "proposalsCount_many": "{{count}} návrhů",
@@ -4769,12 +4808,16 @@
         "rejectAll": "Odmítnout vše",
         "accept": "Přijmout",
         "reject": "Odmítnout",
+        "refine": "Požádat o změny",
         "refinePlaceholder": "Požádejte o další změny, např. ještě kratší",
         "wholeLesson_one": "Celá lekce · {{count}} odstavec",
         "wholeLesson_few": "Celá lekce · {{count}} odstavce",
         "wholeLesson_many": "Celá lekce · {{count}} odstavců",
         "wholeLesson_other": "Celá lekce · {{count}} odstavců",
         "lessonPlaceholder": "Napište, co změnit v celé lekci",
+        "quizScope": "Celý kvíz",
+        "quizEmpty": "Napište, co změnit v kvízu: přidat otázky, zjednodušit je nebo změnit odpovědi.",
+        "quizPlaceholder": "Napište, co změnit v kvízu",
         "writing": "AI píše…",
         "thinking_one": "AI pracuje na {{count}} úryvku…",
         "thinking_few": "AI pracuje na {{count}} úryvcích…",

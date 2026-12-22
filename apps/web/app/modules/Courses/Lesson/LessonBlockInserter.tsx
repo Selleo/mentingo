@@ -2,6 +2,7 @@ import { MessageSquarePlus, Plus } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import placeholderImage from "~/assets/placeholders/card-placeholder.jpg";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 
+import { runLessonAiOnNote } from "./lessonAiMock";
 import {
   LESSON_AI_NOTES_PLUGIN_KEY,
   addLessonAiNote,
@@ -17,6 +19,7 @@ import {
 } from "./lessonAiNotes";
 import {
   KEEP_BLOCKS_PLUGIN_KEY,
+  insertBlockAt,
   LIST_BLOCK_TYPES,
   MEDIA_BLOCK_TYPES,
   TEXT_BLOCK_TYPES,
@@ -35,7 +38,7 @@ import {
 } from "./LessonBlockToolbar";
 import { LessonNoteCommentPopover, SelectionFloat } from "./LessonNoteCommentPopover";
 
-import type { BlockMoveDirection, SwitchableBlockType } from "./lessonBlocks";
+import type { BlockMoveDirection, InsertableBlockType, SwitchableBlockType } from "./lessonBlocks";
 import type { Editor } from "@tiptap/react";
 import type { MouseEvent, PropsWithChildren } from "react";
 
@@ -199,6 +202,11 @@ export function LessonBlockInserter({ enabled, editor, children }: LessonBlockIn
       createLessonAiNotesPlugin({
         accept: t("studentLessonView.editMode.aiNotes.accept"),
         reject: t("studentLessonView.editMode.aiNotes.reject"),
+        refine: {
+          label: t("studentLessonView.editMode.aiNotes.refine"),
+          placeholder: t("studentLessonView.editMode.aiNotes.refinePlaceholder"),
+          onRefine: (noteId, request) => runLessonAiOnNote(editor, noteId, request),
+        },
       }),
     );
     return () => {
@@ -305,6 +313,12 @@ export function LessonBlockInserter({ enabled, editor, children }: LessonBlockIn
   const handleAddMenuOpenChange = (open: boolean) => {
     setIsAddMenuOpen(open);
     if (!open) setHoveredGap(null);
+  };
+
+  const handleAddBlock = (blockType: InsertableBlockType) => {
+    if (!editor || !hoveredGap) return;
+    insertBlockAt(editor, hoveredGap.index, blockType, placeholderImage);
+    setHoveredGap(null);
   };
 
   const handleTypeChange = (blockType: SwitchableBlockType) => {
@@ -423,7 +437,9 @@ export function LessonBlockInserter({ enabled, editor, children }: LessonBlockIn
           containerWidth={containerRef.current.clientWidth}
           onClose={closeComment}
           onSubmit={(comment) => {
-            if (editor) addLessonAiNote(editor, { ...commentTarget, comment });
+            // AI starts on the comment right away; there is nothing more to send.
+            if (editor)
+              runLessonAiOnNote(editor, addLessonAiNote(editor, { ...commentTarget, comment }).id);
             closeComment();
           }}
         />
@@ -459,7 +475,11 @@ export function LessonBlockInserter({ enabled, editor, children }: LessonBlockIn
               {/* Left column: text and headings. Right column: lists, then media. */}
               <div className="flex flex-col gap-y-mds-4">
                 {TEXT_BLOCK_TYPES.map(({ value, icon: BlockIcon, labelKey }) => (
-                  <DropdownMenuItem key={value} className={BLOCK_MENU_ITEM_CLASS_NAME}>
+                  <DropdownMenuItem
+                    key={value}
+                    className={BLOCK_MENU_ITEM_CLASS_NAME}
+                    onSelect={() => handleAddBlock(value)}
+                  >
                     <BlockIcon aria-hidden="true" className={BLOCK_MENU_ICON_CLASS_NAME} />
                     {t(labelKey)}
                   </DropdownMenuItem>
@@ -467,14 +487,22 @@ export function LessonBlockInserter({ enabled, editor, children }: LessonBlockIn
               </div>
               <div className="flex flex-col gap-y-mds-4 border-l border-mds-border pl-mds-8">
                 {LIST_BLOCK_TYPES.map(({ value, icon: BlockIcon, labelKey }) => (
-                  <DropdownMenuItem key={value} className={BLOCK_MENU_ITEM_CLASS_NAME}>
+                  <DropdownMenuItem
+                    key={value}
+                    className={BLOCK_MENU_ITEM_CLASS_NAME}
+                    onSelect={() => handleAddBlock(value)}
+                  >
                     <BlockIcon aria-hidden="true" className={BLOCK_MENU_ICON_CLASS_NAME} />
                     {t(labelKey)}
                   </DropdownMenuItem>
                 ))}
                 <DropdownMenuSeparator className="my-mds-4 bg-mds-border" />
                 {MEDIA_BLOCK_TYPES.map(({ value, icon: BlockIcon, labelKey }) => (
-                  <DropdownMenuItem key={value} className={BLOCK_MENU_ITEM_CLASS_NAME}>
+                  <DropdownMenuItem
+                    key={value}
+                    className={BLOCK_MENU_ITEM_CLASS_NAME}
+                    onSelect={() => handleAddBlock(value)}
+                  >
                     <BlockIcon aria-hidden="true" className={BLOCK_MENU_ICON_CLASS_NAME} />
                     {t(labelKey)}
                   </DropdownMenuItem>

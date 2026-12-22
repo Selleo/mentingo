@@ -5014,16 +5014,55 @@
         "bulletList": "Lista punktowana",
         "orderedList": "Lista numerowana"
       },
+      "newQuestion": {
+        "titlePlaceholder": "Wpisz treść pytania",
+        "answerPlaceholder": "Wpisz odpowiedź",
+        "title": "Nowe pytanie",
+        "option": "Odpowiedź {{number}}",
+        "blanks": "Uzupełnij {{blank}} zdanie.",
+        "pair": "Para {{number}}"
+      },
+      "questionActions": {
+        "label": "Akcje pytania",
+        "delete": "Usuń pytanie"
+      },
+      "answerEditor": {
+        "drag": "Przeciągnij, aby zmienić kolejność",
+        "correct": "Poprawna",
+        "feedback": "Informacja zwrotna",
+        "feedbackPlaceholder": "Np. dlaczego ta odpowiedź jest dobra lub zła",
+        "delete": "Usuń odpowiedź",
+        "add": "Dodaj odpowiedź",
+        "pairPlaceholder": "Dopasowane słowo",
+        "trueLabel": "Prawda",
+        "falseLabel": "Fałsz"
+      },
+      "imageEditor": {
+        "dropHint": "Przeciągnij obrazek tutaj albo kliknij, aby wybrać",
+        "change": "Zmień obrazek",
+        "ai": "Wygeneruj obrazek z AI",
+        "aiPlaceholder": "Np. kolorowa ilustracja trzech jabłek i dwóch gruszek na stole",
+        "generating": "AI tworzy obrazek…",
+        "label": "Obrazek pytania"
+      },
+      "fillInBlanks": {
+        "removeWord": "Usuń słowo",
+        "sentencePlaceholder": "Napisz tu zdanie",
+        "newWordPlaceholder": "Nowe słowo"
+      },
+      "questionFeedback": {
+        "add": "Dodaj informację zwrotną (opcjonalnie)",
+        "placeholder": "Np. co kursant powinien wynieść z tego pytania"
+      },
       "aiNotes": {
         "panelTitle": "Asystent AI",
-        "emptyNotes": "Napisz, co zmienić w całej lekcji, albo zaznacz fragment i dodaj komentarz. Zbierz kilka komentarzy i wyślij je razem.",
+        "emptyNotes": "Napisz, co zmienić w całej lekcji, albo zaznacz fragment i dodaj komentarz. AI od razu zaproponuje zmianę w tekście.",
         "comment": "Skomentuj",
         "commentLabel": "Komentarz dla AI",
         "commentPlaceholder": "Co tu zmienić?",
         "addComment": "Dodaj komentarz",
         "removeNote": "Usuń komentarz",
         "proposalReady": "Propozycja w lekcji · wersja {{version}}",
-        "composerPlaceholder": "Opisz zmiany albo wyślij same komentarze",
         "proposalsCount_one": "{{count}} propozycja",
         "proposalsCount_few": "{{count}} propozycje",
         "proposalsCount_many": "{{count}} propozycji",
@@ -5032,12 +5071,16 @@
         "rejectAll": "Odrzuć wszystkie",
         "accept": "Akceptuj",
         "reject": "Odrzuć",
+        "refine": "Poproś o zmiany",
         "refinePlaceholder": "Poproś o kolejne zmiany, np. jeszcze krócej",
         "wholeLesson_one": "Cała lekcja · {{count}} akapit",
         "wholeLesson_few": "Cała lekcja · {{count}} akapity",
         "wholeLesson_many": "Cała lekcja · {{count}} akapitów",
         "wholeLesson_other": "Cała lekcja · {{count}} akapitu",
         "lessonPlaceholder": "Napisz, co zmienić w całej lekcji",
+        "quizScope": "Cały quiz",
+        "quizEmpty": "Napisz, co zmienić w quizie: dodać pytania, uprościć je albo zmienić odpowiedzi.",
+        "quizPlaceholder": "Napisz, co zmienić w quizie",
         "writing": "AI pisze…",
         "thinking_one": "AI pracuje nad {{count}} fragmentem…",
         "thinking_few": "AI pracuje nad {{count}} fragmentami…",

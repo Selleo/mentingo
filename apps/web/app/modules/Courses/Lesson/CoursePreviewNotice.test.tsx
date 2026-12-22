@@ -12,6 +12,7 @@ import type { GetLessonByIdResponse } from "~/api/generated-api";
 
 const state = vi.hoisted(() => ({
   preview: true,
+  adminExperience: false,
   permissions: [] as PermissionKey[],
   status: "published",
   enrolled: false,
@@ -44,6 +45,7 @@ vi.mock("~/modules/Courses/context/CourseAccessProvider", () => ({
       stripePriceId: "price-1",
     },
     isPreviewMode: state.preview,
+    isAdminExperience: state.adminExperience,
   }),
 }));
 
@@ -58,6 +60,7 @@ describe("CoursePreviewNotice", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     state.preview = true;
+    state.adminExperience = false;
     state.permissions = [PERMISSIONS.LEARNING_PROGRESS_UPDATE];
     state.status = "published";
     state.enrolled = false;
@@ -83,6 +86,14 @@ describe("CoursePreviewNotice", () => {
 
     expect(state.toggleLearningMode).toHaveBeenCalledWith({ enabled: true });
     expect(state.enroll).not.toHaveBeenCalled();
+  });
+
+  it("leaves Learn mode to the edit mode banner for a course editor", () => {
+    state.permissions.push(PERMISSIONS.LEARNING_MODE_USE);
+    state.adminExperience = true;
+    renderNotice();
+
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
   });
 
   it("uses checkout for a paid course rather than free enrollment", async () => {

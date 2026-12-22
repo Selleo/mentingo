@@ -24,19 +24,20 @@ import type { LessonAiNoteCardProps } from "./LessonAiPanel.types";
 import type { Editor } from "@tiptap/react";
 
 // The AI panel of the lesson edit mode mock, below the table of contents. Comments on selected
-// lesson text gather here as notes; one message sends them all to AI, and AI's proposals show in
-// the lesson text to accept or reject. AI is mocked: `mockRewriteNotes` stands in for it.
+// lesson text are listed here as notes; AI starts on each as soon as it is added, and its proposals
+// show in the lesson text to accept, reject or refine. A message here is about the whole lesson, or
+// refines every proposal at once. AI is mocked: `mockRewriteNotes` stands in for it.
 
 export const LESSON_AI_PANEL_TEST_ID = "lesson-ai-panel";
 export const LESSON_AI_PANEL_WRITING_TEST_ID = "lesson-ai-panel-writing";
 
-const EMPTY_NOTES_STATE = { notes: [], proposals: [], isWriting: false };
+const EMPTY_NOTES_STATE = { notes: [], proposals: [], isWriting: false, writingNoteIds: [] };
 
-// Same look as the accept and reject buttons next to each proposal in the lesson text.
+// Same look as the accept and reject buttons on each proposal's card in the lesson text.
 const PROPOSAL_BUTTON_CLASS_NAME =
   "inline-flex h-7 items-center gap-mds-4 rounded-full px-mds-12 text-mds-button-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--mds-color-focus-outline)]";
 
-const SECTION_HEADING_CLASS_NAME =
+export const LESSON_PANEL_HEADING_CLASS_NAME =
   "flex items-center gap-mds-8 font-mds-display text-mds-button-sm font-semibold uppercase tracking-[var(--mds-text-label-tracking)] text-mds-text-muted";
 
 /** Notes and proposals of the editor, kept in step with every change to the lesson. */
@@ -52,7 +53,7 @@ const useLessonAiNotes = (editor: Editor) =>
     () => EMPTY_NOTES_STATE,
   );
 
-function LessonAiNoteCard({
+export function LessonAiNoteCard({
   quote,
   comment,
   proposalVersion,
@@ -102,7 +103,9 @@ function LessonAiNoteCard({
 
 export function LessonAiPanel({ editor, className }: { editor: Editor; className?: string }) {
   const { t } = useTranslation();
-  const { notes, proposals, isWriting } = useLessonAiNotes(editor);
+  const { notes, proposals, isWriting, writingNoteIds } = useLessonAiNotes(editor);
+  // AI working on anything: a panel request, or single notes (new comments, card requests).
+  const isAnyWriting = isWriting || writingNoteIds.length > 0;
   const [instruction, setInstruction] = useState("");
   // Whole-lesson notes added for the request AI is answering, taken back if it is stopped.
   const addedLessonNoteIds = useRef<string[]>([]);
@@ -168,7 +171,7 @@ export function LessonAiPanel({ editor, className }: { editor: Editor; className
     >
       <h2
         id="lesson-ai-panel-title"
-        className={cn(SECTION_HEADING_CLASS_NAME, "p-mds-16 pb-mds-12")}
+        className={cn(LESSON_PANEL_HEADING_CLASS_NAME, "p-mds-16 pb-mds-12")}
       >
         <Sparkles aria-hidden="true" className="size-4 text-primary-700" />
         {t("studentLessonView.editMode.aiNotes.panelTitle")}
@@ -202,7 +205,7 @@ export function LessonAiPanel({ editor, className }: { editor: Editor; className
                 key={note.id}
                 quote={note.quote}
                 comment={note.comment}
-                isWriting={isWriting}
+                isWriting={isWriting || writingNoteIds.includes(note.id)}
                 proposalVersion={
                   proposals.find((proposal) => proposal.noteId === note.id)?.version ?? null
                 }
@@ -215,7 +218,7 @@ export function LessonAiPanel({ editor, className }: { editor: Editor; className
       </div>
 
       <div className="flex flex-col gap-mds-8 p-mds-12">
-        {proposals.length > 0 && !isWriting && (
+        {proposals.length > 0 && !isAnyWriting && (
           <div
             role="status"
             className="flex flex-wrap items-center justify-between gap-mds-8 rounded-mds-field bg-primary-50 px-mds-12 py-mds-8"
@@ -229,7 +232,7 @@ export function LessonAiPanel({ editor, className }: { editor: Editor; className
                 onClick={() => rejectAllLessonAiProposals(editor)}
                 className={cn(
                   PROPOSAL_BUTTON_CLASS_NAME,
-                  "text-mds-text-secondary hover:bg-mds-bg-surface",
+                  "border border-brand bg-mds-bg-surface text-brand hover:opacity-80",
                 )}
               >
                 <X aria-hidden="true" className="size-3.5" strokeWidth={2.5} />
@@ -250,17 +253,19 @@ export function LessonAiPanel({ editor, className }: { editor: Editor; className
           </div>
         )}
         {/* The AI assistant's own "working on it" message, with this request's progress. */}
-        {isWriting && (
+        {isAnyWriting && (
           <div data-testid={LESSON_AI_PANEL_WRITING_TEST_ID} className="px-mds-4 py-mds-4">
             <ChatLoader
               aiName={t("navigationSideBar.aiAssistant")}
-              status={t("studentLessonView.editMode.aiNotes.thinking", { count: notes.length })}
+              status={t("studentLessonView.editMode.aiNotes.thinking", {
+                count: isWriting ? notes.length : writingNoteIds.length,
+              })}
             />
           </div>
         )}
         <AssistantComposer
           embedded
-          canSendEmpty={notes.length > 0}
+          canSendEmpty={false}
           value={instruction}
           onChange={setInstruction}
           onSend={send}
@@ -269,14 +274,10 @@ export function LessonAiPanel({ editor, className }: { editor: Editor; className
           submitting={false}
           cancelling={false}
           placeholder={t(
-            match({ hasNotes: notes.length > 0, hasProposals: proposals.length > 0 })
+            match({ hasProposals: proposals.length > 0 })
               .with(
                 { hasProposals: true },
                 () => "studentLessonView.editMode.aiNotes.refinePlaceholder",
-              )
-              .with(
-                { hasNotes: true },
-                () => "studentLessonView.editMode.aiNotes.composerPlaceholder",
               )
               .otherwise(() => "studentLessonView.editMode.aiNotes.lessonPlaceholder"),
           )}

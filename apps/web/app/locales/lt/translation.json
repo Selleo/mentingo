@@ -4746,16 +4746,55 @@
         "bulletList": "Sąrašas su ženkleliais",
         "orderedList": "Numeruotas sąrašas"
       },
+      "newQuestion": {
+        "titlePlaceholder": "Įveskite klausimą",
+        "answerPlaceholder": "Įveskite atsakymą",
+        "title": "Naujas klausimas",
+        "option": "Atsakymas {{number}}",
+        "blanks": "Užpildykite {{blank}} sakinį.",
+        "pair": "Pora {{number}}"
+      },
+      "questionActions": {
+        "label": "Klausimo veiksmai",
+        "delete": "Ištrinti klausimą"
+      },
+      "answerEditor": {
+        "drag": "Vilkite, kad pakeistumėte tvarką",
+        "correct": "Teisingas",
+        "feedback": "Grįžtamasis ryšys",
+        "feedbackPlaceholder": "Pvz., kodėl šis atsakymas teisingas ar klaidingas",
+        "delete": "Ištrinti atsakymą",
+        "add": "Pridėti atsakymą",
+        "pairPlaceholder": "Atitinkantis žodis",
+        "trueLabel": "Tiesa",
+        "falseLabel": "Netiesa"
+      },
+      "imageEditor": {
+        "dropHint": "Nuvilkite paveikslėlį čia arba spustelėkite, kad pasirinktumėte",
+        "change": "Keisti paveikslėlį",
+        "ai": "Sukurti paveikslėlį su DI",
+        "aiPlaceholder": "Pvz., spalvinga iliustracija su trimis obuoliais ir dviem kriaušėmis ant stalo",
+        "generating": "DI kuria paveikslėlį…",
+        "label": "Klausimo paveikslėlis"
+      },
+      "fillInBlanks": {
+        "removeWord": "Pašalinti žodį",
+        "sentencePlaceholder": "Parašykite sakinį čia",
+        "newWordPlaceholder": "Naujas žodis"
+      },
+      "questionFeedback": {
+        "add": "Pridėti grįžtamąjį ryšį (neprivaloma)",
+        "placeholder": "Pvz., ką besimokantieji turėtų išmokti iš šio klausimo"
+      },
       "aiNotes": {
         "panelTitle": "DI asistentas",
-        "emptyNotes": "Parašykite, ką pakeisti visoje pamokoje, arba pažymėkite tekstą ir pridėkite komentarą. Surinkite kelis komentarus ir išsiųskite kartu.",
+        "emptyNotes": "Parašykite, ką pakeisti visoje pamokoje, arba pažymėkite tekstą ir pridėkite komentarą. DI iš karto pasiūlys pakeitimą tekste.",
         "comment": "Komentuoti",
         "commentLabel": "Komentaras DI",
         "commentPlaceholder": "Ką čia pakeisti?",
         "addComment": "Pridėti komentarą",
         "removeNote": "Pašalinti komentarą",
         "proposalReady": "Pasiūlymas pamokoje · {{version}} versija",
-        "composerPlaceholder": "Aprašykite pakeitimus arba siųskite tik komentarus",
         "proposalsCount_one": "{{count}} pasiūlymas",
         "proposalsCount_few": "{{count}} pasiūlymai",
         "proposalsCount_many": "{{count}} pasiūlymo",
@@ -4764,12 +4803,16 @@
         "rejectAll": "Atmesti visus",
         "accept": "Priimti",
         "reject": "Atmesti",
+        "refine": "Prašyti pakeitimų",
         "refinePlaceholder": "Paprašykite daugiau pakeitimų, pvz., dar trumpiau",
         "wholeLesson_one": "Visa pamoka · {{count}} pastraipa",
         "wholeLesson_few": "Visa pamoka · {{count}} pastraipos",
         "wholeLesson_many": "Visa pamoka · {{count}} pastraipos",
         "wholeLesson_other": "Visa pamoka · {{count}} pastraipų",
         "lessonPlaceholder": "Parašykite, ką pakeisti visoje pamokoje",
+        "quizScope": "Visas testas",
+        "quizEmpty": "Parašykite, ką pakeisti teste: pridėti klausimų, juos supaprastinti ar pakeisti atsakymus.",
+        "quizPlaceholder": "Parašykite, ką pakeisti teste",
         "writing": "DI rašo…",
         "thinking_one": "DI dirba su {{count}} fragmentu…",
         "thinking_few": "DI dirba su {{count}} fragmentais…",

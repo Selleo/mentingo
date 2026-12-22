@@ -4742,26 +4742,69 @@
         "bulletList": "Aufzählung",
         "orderedList": "Nummerierte Liste"
       },
+      "newQuestion": {
+        "titlePlaceholder": "Frage eingeben",
+        "answerPlaceholder": "Antwort eingeben",
+        "title": "Neue Frage",
+        "option": "Antwort {{number}}",
+        "blanks": "Ergänze den {{blank}} Satz.",
+        "pair": "Paar {{number}}"
+      },
+      "questionActions": {
+        "label": "Fragenaktionen",
+        "delete": "Frage löschen"
+      },
+      "answerEditor": {
+        "drag": "Zum Sortieren ziehen",
+        "correct": "Richtig",
+        "feedback": "Feedback",
+        "feedbackPlaceholder": "Z. B. warum diese Antwort richtig oder falsch ist",
+        "delete": "Antwort löschen",
+        "add": "Antwort hinzufügen",
+        "pairPlaceholder": "Passendes Wort",
+        "trueLabel": "Wahr",
+        "falseLabel": "Falsch"
+      },
+      "imageEditor": {
+        "dropHint": "Bild hierher ziehen oder klicken, um eines auszuwählen",
+        "change": "Bild ändern",
+        "ai": "Bild mit KI erstellen",
+        "aiPlaceholder": "Z. B. eine bunte Illustration von drei Äpfeln und zwei Birnen auf einem Tisch",
+        "generating": "KI erstellt das Bild…",
+        "label": "Bild zur Frage"
+      },
+      "fillInBlanks": {
+        "removeWord": "Wort entfernen",
+        "sentencePlaceholder": "Schreibe hier den Satz",
+        "newWordPlaceholder": "Neues Wort"
+      },
+      "questionFeedback": {
+        "add": "Feedback hinzufügen (optional)",
+        "placeholder": "Z. B. was Lernende aus dieser Frage mitnehmen sollen"
+      },
       "aiNotes": {
         "panelTitle": "KI-Assistent",
-        "emptyNotes": "Schreibe, was in der ganzen Lektion geändert werden soll, oder markiere Text und füge einen Kommentar hinzu. Sammle mehrere Kommentare und sende sie zusammen.",
+        "emptyNotes": "Schreibe, was in der ganzen Lektion geändert werden soll, oder markiere Text und füge einen Kommentar hinzu. Die KI schlägt sofort eine Änderung im Text vor.",
         "comment": "Kommentieren",
         "commentLabel": "Kommentar für die KI",
         "commentPlaceholder": "Was soll sich hier ändern?",
         "addComment": "Kommentar hinzufügen",
         "removeNote": "Kommentar entfernen",
         "proposalReady": "Vorschlag in der Lektion · Version {{version}}",
-        "composerPlaceholder": "Beschreibe die Änderungen oder sende nur die Kommentare",
         "proposalsCount_one": "{{count}} Vorschlag",
         "proposalsCount_other": "{{count}} Vorschläge",
         "acceptAll": "Alle annehmen",
         "rejectAll": "Alle ablehnen",
         "accept": "Annehmen",
         "reject": "Ablehnen",
+        "refine": "Änderungen anfordern",
         "refinePlaceholder": "Bitte um weitere Änderungen, z. B. noch kürzer",
         "wholeLesson_one": "Ganze Lektion · {{count}} Absatz",
         "wholeLesson_other": "Ganze Lektion · {{count}} Absätze",
         "lessonPlaceholder": "Schreibe, was in der ganzen Lektion geändert werden soll",
+        "quizScope": "Ganzes Quiz",
+        "quizEmpty": "Schreibe, was im Quiz geändert werden soll: Fragen hinzufügen, vereinfachen oder Antworten ändern.",
+        "quizPlaceholder": "Schreibe, was im Quiz geändert werden soll",
         "writing": "KI schreibt…",
         "thinking_one": "KI arbeitet an {{count}} Abschnitt…",
         "thinking_other": "KI arbeitet an {{count}} Abschnitten…"

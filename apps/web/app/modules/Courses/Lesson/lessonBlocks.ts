@@ -246,6 +246,50 @@ export const insertParagraphAfter = (editor: Editor, blockIndex: number, text: s
   editor.view.focus();
 };
 
+export type InsertableBlockType = SwitchableBlockType | (typeof MEDIA_BLOCK_TYPES)[number]["value"];
+
+/**
+ * Adds a new block at a gap: 0 is above the first block, n below the n-th one. A text block or a
+ * list starts empty with the cursor in it. Media are a mock: each adds a placeholder picture.
+ */
+export const insertBlockAt = (
+  editor: Editor,
+  gapIndex: number,
+  blockType: InsertableBlockType,
+  placeholderImageSrc: string,
+) => {
+  const { doc, schema, tr } = editor.state;
+  const blockIndex = Math.min(Math.max(gapIndex, 0), doc.childCount);
+  const position =
+    blockIndex === doc.childCount ? doc.content.size : (getBlockOffset(doc, blockIndex) ?? 0);
+
+  const isMedia = MEDIA_BLOCK_TYPES.some(({ value }) => value === blockType);
+  const imageNode = schema.nodes.image;
+  if (isMedia && imageNode) {
+    editor.view.dispatch(tr.insert(position, imageNode.create({ src: placeholderImageSrc })));
+    return;
+  }
+
+  editor.view.dispatch(tr.insert(position, schema.nodes.paragraph.create()));
+  editor
+    .chain()
+    .focus()
+    .setTextSelection(position + 1)
+    .run();
+  const switchableType = SWITCHABLE_BLOCK_TYPES.find(({ value }) => value === blockType)?.value;
+  if (switchableType && switchableType !== "paragraph") {
+    // Empty blocks have no text to select, so switch the type at the cursor.
+    match(switchableType)
+      .with("h1", "h2", "h3", "h4", (heading) =>
+        editor.chain().setHeading({ level: HEADING_LEVELS[heading] }).run(),
+      )
+      .with("blockquote", () => editor.chain().setBlockquote().run())
+      .with("bulletList", () => editor.chain().toggleBulletList().run())
+      .with("orderedList", () => editor.chain().toggleOrderedList().run())
+      .exhaustive();
+  }
+};
+
 export const KEEP_BLOCKS_PLUGIN_KEY = new PluginKey("lessonKeepBlocks");
 
 /**

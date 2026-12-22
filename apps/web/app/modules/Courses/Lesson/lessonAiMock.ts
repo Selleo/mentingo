@@ -1,3 +1,12 @@
+import {
+  getLessonAiNotes,
+  setLessonAiNoteComment,
+  setLessonAiNoteWriting,
+  updateLessonAiProposal,
+} from "./lessonAiNotes";
+
+import type { Editor } from "@tiptap/react";
+
 // Stand-in for AI in the lesson edit mode mock: quick, visible rewrites so the flow can be tried.
 // The team replaces this with a real AI call.
 
@@ -110,3 +119,26 @@ export const mockRewriteNotes = (
       version: current.version + 1,
     };
   });
+
+/**
+ * AI starts on one note at once: a new comment gets its first proposal, and a request from a
+ * proposal's card gets the next version of that proposal, and becomes the note's comment in the
+ * AI panel. The note's text shows AI working.
+ */
+export const runLessonAiOnNote = (editor: Editor, noteId: string, request = "") => {
+  if (request.trim()) setLessonAiNoteComment(editor, noteId, request.trim());
+  setLessonAiNoteWriting(editor, noteId);
+  window.setTimeout(() => {
+    if (editor.isDestroyed) return;
+    const { notes, proposals } = getLessonAiNotes(editor);
+    const note = notes.find((candidate) => candidate.id === noteId);
+    // The note was removed (or its text deleted) while AI was writing.
+    if (!note) return;
+    const [proposal] = mockRewriteNotes(
+      [note],
+      request,
+      proposals.filter((candidate) => candidate.noteId === noteId),
+    );
+    updateLessonAiProposal(editor, proposal);
+  }, MOCK_WRITING_TIME);
+};

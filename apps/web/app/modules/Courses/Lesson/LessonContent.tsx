@@ -14,6 +14,7 @@ import {
 import { Button } from "~/components/ui/button";
 import { pauseAllLessonVideos, resumeLessonVideo } from "~/components/VideoPlayer/Video";
 import { useLessonsSequence } from "~/hooks/useLessonsSequence";
+import { cn } from "~/lib/utils";
 import { LessonType } from "~/modules/Admin/EditCourse/EditCourse.types";
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
 import { formatDuration } from "~/modules/Courses/utils/formatDuration";
@@ -62,7 +63,8 @@ export const LessonContent = ({
   isLastLesson,
 }: LessonContentProps) => {
   const { t } = useTranslation();
-  const { isEffectiveStudentExperience, isPreviewMode } = useCourseAccessProvider();
+  const { isEffectiveStudentExperience, isPreviewMode, isAdminExperience } =
+    useCourseAccessProvider();
 
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [isPreviousDisabled, setIsPreviousDisabled] = useState(false);
@@ -348,11 +350,29 @@ export const LessonContent = ({
             {kickerParts.join(" · ")}
           </p>
         )}
+        {/* The title stays a heading; in edit mode it is also typed over in place (a mock). */}
+        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
         <h1
           ref={titleRef}
           tabIndex={-1}
           data-testid={LEARNING_HANDLES.LESSON_TITLE}
-          className="min-w-0 break-words font-mds-display text-mds-h2 font-semibold leading-tight text-mds-text focus:outline-none"
+          // Edit mode mock: the title is typed over in place; Enter or Esc ends it. Not saved yet.
+          key={lesson.id}
+          contentEditable={isAdminExperience}
+          suppressContentEditableWarning
+          spellCheck={isAdminExperience}
+          onKeyDown={(event) => {
+            if (!isAdminExperience) return;
+            if (event.key === "Enter" || event.key === "Escape") {
+              event.preventDefault();
+              event.currentTarget.blur();
+            }
+          }}
+          className={cn(
+            "min-w-0 break-words font-mds-display text-mds-h2 font-semibold leading-tight text-mds-text focus:outline-none",
+            isAdminExperience &&
+              "-mx-mds-8 -my-mds-4 cursor-text rounded-mds-field-sm border border-dashed border-transparent px-mds-8 py-mds-4 transition-colors hover:border-primary-300 focus:border-primary-300",
+          )}
         >
           {lesson.title}
         </h1>

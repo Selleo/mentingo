@@ -20,10 +20,10 @@ import type { ReactNode } from "react";
 export const LESSON_BLOCK_TOOLBAR_TEST_ID = "lesson-block-toolbar";
 
 export const BLOCK_MENU_ITEM_CLASS_NAME =
-  "group flex cursor-pointer items-center gap-mds-12 rounded-mds-field px-mds-12 py-mds-8 text-mds-body text-mds-text outline-none data-[highlighted]:bg-primary-100 data-[highlighted]:text-primary-700";
+  "group flex cursor-pointer items-center gap-mds-8 rounded-mds-field px-mds-12 py-mds-8 text-mds-body-sm text-mds-text outline-none data-[highlighted]:bg-primary-100 data-[highlighted]:text-primary-700";
 
 export const BLOCK_MENU_ICON_CLASS_NAME =
-  "size-5 shrink-0 text-mds-text-muted group-data-[highlighted]:text-current";
+  "size-4 shrink-0 text-mds-text-muted group-data-[highlighted]:text-current";
 
 const TOOLBAR_BUTTON_CLASS_NAME =
   "grid size-8 shrink-0 place-items-center rounded-mds-field-sm text-mds-text-secondary transition-colors hover:bg-primary-100 hover:text-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--mds-color-focus-outline)] disabled:pointer-events-none disabled:opacity-40";

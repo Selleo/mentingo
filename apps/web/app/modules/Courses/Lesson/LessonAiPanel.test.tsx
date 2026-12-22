@@ -7,7 +7,7 @@ import { renderWith } from "~/utils/testUtils";
 
 import { ASSISTANT_HANDLES } from "../../../../e2e/data/assistant/handles";
 
-import { MOCK_WRITING_TIME } from "./lessonAiMock";
+import { MOCK_WRITING_TIME, runLessonAiOnNote } from "./lessonAiMock";
 import { addLessonAiNote, createLessonAiNotesPlugin, getLessonAiNotes } from "./lessonAiNotes";
 import { LESSON_AI_PANEL_WRITING_TEST_ID, LessonAiPanel } from "./LessonAiPanel";
 
@@ -110,15 +110,15 @@ describe("LessonAiPanel", () => {
     expect(screen.queryByText("Say students")).not.toBeInTheDocument();
   });
 
-  it("sends the notes without a message and accepts all proposals", () => {
+  it("shows AI working on a new comment at once and accepts all proposals", () => {
     vi.useFakeTimers();
     const editor = createEditor();
     renderWith().render(<LessonAiPanel editor={editor} />);
     act(() => {
-      noteLearners(editor, "");
+      runLessonAiOnNote(editor, noteLearners(editor, "").id);
     });
 
-    fireEvent.click(screen.getByTestId(ASSISTANT_HANDLES.SEND));
+    expect(screen.getByTestId(LESSON_AI_PANEL_WRITING_TEST_ID)).toBeInTheDocument();
     act(() => {
       vi.advanceTimersByTime(MOCK_WRITING_TIME);
     });

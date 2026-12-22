@@ -8,6 +8,7 @@ import {
   getBlockIndexAt,
   getBlockNode,
   getSwitchableBlockType,
+  insertBlockAt,
   insertParagraphAfter,
   moveBlock,
   replaceBlockText,
@@ -46,6 +47,33 @@ const getBlocks = (editor: ReactEditor) => {
 };
 
 describe("lessonBlocks", () => {
+  it("adds an empty block of the chosen type at a gap", () => {
+    const editor = createEditor();
+
+    insertBlockAt(editor, 0, "h3", "/placeholder.jpg");
+    insertBlockAt(editor, 2, "bulletList", "/placeholder.jpg");
+    insertBlockAt(editor, editor.state.doc.childCount, "paragraph", "/placeholder.jpg");
+
+    expect(getBlocks(editor)).toEqual([
+      "h3: ",
+      "h2: Intro",
+      "bulletList: ",
+      "paragraph: First paragraph",
+      "bulletList: OneTwo",
+      "h3: Next heading",
+      "paragraph: ",
+    ]);
+  });
+
+  it("adds a placeholder picture for a media block", () => {
+    const editor = createEditor();
+
+    insertBlockAt(editor, 1, "video", "/placeholder.jpg");
+
+    expect(editor.state.doc.child(1).type.name).toBe("image");
+    expect(editor.state.doc.child(1).attrs.src).toBe("/placeholder.jpg");
+  });
+
   it("deletes a block", () => {
     const editor = createEditor();
 
