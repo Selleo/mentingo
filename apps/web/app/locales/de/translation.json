@@ -11049,7 +11049,8 @@
       "title": "Lernverlauf",
       "completed": "Abgeschlossen",
       "inProgress": "In Bearbeitung · {{progress}} %",
-      "empty": "Du hast noch keinen Kurs begonnen."
+      "empty": "Du hast noch keinen Kurs begonnen.",
+      "loadError": "Dein Lernverlauf konnte nicht geladen werden."
     },
     "settingsLinks": {
       "title": "Kontoeinstellungen",

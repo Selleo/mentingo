@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 
+import { useInfiniteCertificates } from "~/api/queries/useInfiniteCertificates";
 import { useUserStatistics } from "~/api/queries/useUserStatistics";
 import { cn } from "~/lib/utils";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
@@ -7,20 +8,27 @@ import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/Language
 import { PROFILE_CARD_CLASS_NAME } from "../profile.styles";
 
 type ProfileStatsProps = {
-  certificateCount: number;
+  userId: string;
+  canReadCertificates: boolean;
 };
+
+const UNKNOWN_VALUE = "-";
 
 type ProfileStat = {
   label: string;
-  value: number;
+  value: number | string;
   unit?: string;
   meta: string;
 };
 
-export const ProfileStats = ({ certificateCount }: ProfileStatsProps) => {
+export const ProfileStats = ({ userId, canReadCertificates }: ProfileStatsProps) => {
   const { t } = useTranslation();
-  const { language } = useLanguageStore();
+  const language = useLanguageStore((state) => state.language);
   const { data: statistics } = useUserStatistics(language);
+  const { data: certificatesData } = useInfiniteCertificates(
+    { userId, language },
+    { enabled: canReadCertificates },
+  );
 
   if (!statistics) return null;
 
@@ -39,11 +47,15 @@ export const ProfileStats = ({ certificateCount }: ProfileStatsProps) => {
         rate: Math.round(lessonStats.completionRate),
       }),
     },
-    {
-      label: t("profileView.stats.certificates"),
-      value: certificateCount,
-      meta: t("profileView.stats.certificatesMeta"),
-    },
+    ...(canReadCertificates
+      ? [
+          {
+            label: t("profileView.stats.certificates"),
+            value: certificatesData?.totalItems ?? UNKNOWN_VALUE,
+            meta: t("profileView.stats.certificatesMeta"),
+          },
+        ]
+      : []),
     {
       label: t("profileView.stats.longestStreak"),
       value: statistics.streak.longest,

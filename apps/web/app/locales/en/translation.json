@@ -11091,7 +11091,8 @@
       "title": "Learning history",
       "completed": "Completed",
       "inProgress": "In progress · {{progress}}%",
-      "empty": "You haven't started any courses yet."
+      "empty": "You haven't started any courses yet.",
+      "loadError": "Your learning history could not be loaded."
     },
     "settingsLinks": {
       "title": "Account settings",

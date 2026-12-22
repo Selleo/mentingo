@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useLogoutUser } from "~/api/mutations";
 import { cn } from "~/lib/utils";
 import { SETTINGS_TAB_QUERY_PARAM, SETTINGS_TABS } from "~/modules/Dashboard/Settings/constants";
+import { useNotificationSettingsAvailability } from "~/modules/Dashboard/Settings/hooks/useNotificationSettingsAvailability";
 
 import { PROFILE_CARD_CLASS_NAME } from "../profile.styles";
 
@@ -16,6 +17,7 @@ const ICON_CLASS_NAME =
 export const ProfileSettingsLinks = () => {
   const { t } = useTranslation();
   const { mutate: logout } = useLogoutUser();
+  const { hasNotificationSettings } = useNotificationSettingsAvailability();
 
   const settingsLinks = [
     {
@@ -24,12 +26,16 @@ export const ProfileSettingsLinks = () => {
       label: t("settings.tabs.account"),
       description: t("profileView.settingsLinks.account"),
     },
-    {
-      tab: SETTINGS_TABS.NOTIFICATIONS,
-      icon: Bell,
-      label: t("settings.tabs.notifications"),
-      description: t("profileView.settingsLinks.notifications"),
-    },
+    ...(hasNotificationSettings
+      ? [
+          {
+            tab: SETTINGS_TABS.NOTIFICATIONS,
+            icon: Bell,
+            label: t("settings.tabs.notifications"),
+            description: t("profileView.settingsLinks.notifications"),
+          },
+        ]
+      : []),
     {
       tab: SETTINGS_TABS.SECURITY,
       icon: LockKeyhole,

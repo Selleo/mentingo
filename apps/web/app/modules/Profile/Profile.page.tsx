@@ -5,12 +5,10 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useCurrentUser } from "~/api/queries";
-import { useCertificates } from "~/api/queries/useCertificates";
 import { useGlobalSettings } from "~/api/queries/useGlobalSettings";
 import { useUserDetails } from "~/api/queries/useUserDetails";
 import { PageWrapper } from "~/components/PageWrapper";
 import { usePermissions } from "~/hooks/usePermissions";
-import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { copyToClipboard } from "~/utils/copyToClipboard";
 import { getPrimarySystemRoleLabel } from "~/utils/getSystemRoleLabel";
 import { setPageTitle } from "~/utils/setPageTitle";
@@ -49,7 +47,6 @@ type ProfilePageContentProps = {
 function ProfilePageContent({ currentUser }: ProfilePageContentProps) {
   const { t } = useTranslation();
   const { id = "" } = useParams();
-  const { language } = useLanguageStore();
 
   const { hasAccess: canUpdateLearningProgress } = usePermissions({
     required: PERMISSIONS.LEARNING_PROGRESS_UPDATE,
@@ -60,11 +57,27 @@ function ProfilePageContent({ currentUser }: ProfilePageContentProps) {
   const { hasAccess: canUpdateOwnAccount } = usePermissions({
     required: PERMISSIONS.ACCOUNT_UPDATE_SELF,
   });
+  const { hasAccess: canReadOwnStatistics } = usePermissions({
+    required: PERMISSIONS.STATISTICS_READ_SELF,
+  });
+  const { hasAccess: canReadAssignedCourses } = usePermissions({
+    required: PERMISSIONS.COURSE_READ_ASSIGNED,
+  });
+  const { hasAccess: canReadCertificates } = usePermissions({
+    required: PERMISSIONS.CERTIFICATE_READ,
+  });
+  const { hasAccess: canRenderCertificates } = usePermissions({
+    required: [PERMISSIONS.CERTIFICATE_RENDER, PERMISSIONS.MANAGED_GROUP_RESULTS_READ],
+  });
+  const { hasAccess: canCreateShareLinks } = usePermissions({
+    required: PERMISSIONS.CERTIFICATE_SHARE,
+  });
   const { data: userDetails, error } = useUserDetails(id);
   const { data: globalSettings } = useGlobalSettings();
-  const { data: certificates = [] } = useCertificates({ userId: id, language });
 
   const isProfileOwner = currentUser?.id === userDetails?.id;
+  const canDownloadCertificates = isProfileOwner && canRenderCertificates;
+  const canShareCertificates = isProfileOwner && canCreateShareLinks;
 
   const steps = useMemo(
     () => (canUpdateLearningProgress && isProfileOwner ? studentProfileSteps(t) : []),
@@ -158,8 +171,8 @@ function ProfilePageContent({ currentUser }: ProfilePageContentProps) {
         certificateBackgroundImageUrl={globalSettings?.certificateBackgroundImage || null}
         certificateSignatureUrl={certificatePreview.certData?.certificateSignatureUrl || null}
         initialColor={certificatePreview.certData?.certificateFontColor || null}
-        showDownloadButton={isProfileOwner}
-        showShareButton={Boolean(certificatePreview.certData?.id)}
+        showDownloadButton={canDownloadCertificates}
+        showShareButton={canShareCertificates}
       />
       <div className="flex flex-col gap-mds-24">
         <ProfileHeader
@@ -167,22 +180,28 @@ function ProfilePageContent({ currentUser }: ProfilePageContentProps) {
           roleLabel={roleLabel}
           showContactDetails={canManageCourses}
           canEditProfile={isProfileOwner && canUpdateOwnAccount}
+          canShareProfile={isProfileOwner}
           onShare={copyLinkToClipboard}
         />
         {isProfileOwner && <ProfileSettingsLinks />}
         {isProfileOwner && (
           <>
-            <ProfileStats certificateCount={certificates.length} />
-            <div className="grid gap-mds-24 lg:grid-cols-2">
+            {canReadOwnStatistics && (
+              <ProfileStats userId={id} canReadCertificates={canReadCertificates} />
+            )}
+            <div className="grid gap-mds-24 empty:hidden lg:grid-cols-2">
               <ProfileAchievements userId={id} />
-              <ProfileLearningHistory />
+              {canReadAssignedCourses && <ProfileLearningHistory />}
             </div>
           </>
         )}
-        <Certificates
-          canDownload={isProfileOwner}
-          onOpenCertificatePreview={handleOpenCertificatePreview}
-        />
+        {canReadCertificates && (
+          <Certificates
+            canDownload={canDownloadCertificates}
+            canShare={canShareCertificates}
+            onOpenCertificatePreview={handleOpenCertificatePreview}
+          />
+        )}
       </div>
     </PageWrapper>
   );

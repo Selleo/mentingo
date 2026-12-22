@@ -135,21 +135,25 @@ export function ProfileAchievements({ userId }: ProfileAchievementsProps) {
           })}
         </ul>
       )}
-      {nextAchievement?.nextLevel && (
+      {profile.achievements.length > 0 && (
         <div className="mt-auto flex flex-col gap-mds-8 rounded-mds-field bg-mds-bg-page p-mds-16">
-          <div className="flex flex-col gap-mds-4">
-            <span className="text-sm font-semibold text-mds-text">
-              {t("profileView.badges.next", { title: nextAchievement.achievement.title })}
-            </span>
-            <span className="line-clamp-2 text-xs text-mds-text-muted">
-              {nextAchievement.achievement.description}
-            </span>
-          </div>
-          <Progress
-            value={nextAchievement.percent}
-            className="h-1.5 bg-mds-bg-subtle"
-            aria-label={nextAchievement.achievement.title}
-          />
+          {nextAchievement && (
+            <>
+              <div className="flex flex-col gap-mds-4">
+                <span className="text-sm font-semibold text-mds-text">
+                  {t("profileView.badges.next", { title: nextAchievement.achievement.title })}
+                </span>
+                <span className="line-clamp-2 text-xs text-mds-text-muted">
+                  {nextAchievement.achievement.description}
+                </span>
+              </div>
+              <Progress
+                value={nextAchievement.percent}
+                className="h-1.5 bg-mds-bg-subtle"
+                aria-label={nextAchievement.achievement.title}
+              />
+            </>
+          )}
           <span className="text-xs text-mds-text-muted">
             {earnedSummary}
             {" · "}

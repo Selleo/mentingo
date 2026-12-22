@@ -10990,7 +10990,8 @@
       "title": "Historial de aprendizaje",
       "completed": "Completado",
       "inProgress": "En curso · {{progress}} %",
-      "empty": "Aún no has empezado ningún curso."
+      "empty": "Aún no has empezado ningún curso.",
+      "loadError": "No se pudo cargar tu historial de aprendizaje."
     },
     "settingsLinks": {
       "title": "Ajustes de la cuenta",

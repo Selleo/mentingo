@@ -11145,7 +11145,8 @@
       "title": "Historie učení",
       "completed": "Dokončeno",
       "inProgress": "Probíhá · {{progress}} %",
-      "empty": "Zatím jste nezahájili žádný kurz."
+      "empty": "Zatím jste nezahájili žádný kurz.",
+      "loadError": "Historii učení se nepodařilo načíst."
     },
     "settingsLinks": {
       "title": "Nastavení účtu",

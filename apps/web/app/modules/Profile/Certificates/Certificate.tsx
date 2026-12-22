@@ -1,7 +1,6 @@
 import { Download, Share2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { useCreateCertificateShareLink } from "~/api/mutations/useCreateCertificateShareLink";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
@@ -11,6 +10,7 @@ import { PROFILE_CARD_CLASS_NAME } from "../profile.styles";
 import CertificateContent from "./CertificateContent";
 import { getCertificateColorTheme } from "./certificateTheme";
 import useCertificatePDF from "./useCertificatePDF";
+import { useShareCertificateOnLinkedIn } from "./useShareCertificateOnLinkedIn";
 
 import type { CertificateType } from "~/types/certificate";
 
@@ -22,6 +22,7 @@ interface CertificateProps {
   platformLogo?: string | null;
   backgroundImageUrl?: string | null;
   canDownload: boolean;
+  canShare: boolean;
   onOpenCertificatePreview?: (data: {
     studentName: string;
     courseName: string;
@@ -41,13 +42,13 @@ const Certificate = ({
   platformLogo,
   backgroundImageUrl,
   canDownload,
+  canShare,
   onOpenCertificatePreview,
 }: CertificateProps) => {
   const { t } = useTranslation();
   const language = useLanguageStore((state) => state.language);
   const { downloadCertificatePdf, isPreparingDownload } = useCertificatePDF();
-  const { mutateAsync: createShareLink, isPending: isPreparingShare } =
-    useCreateCertificateShareLink();
+  const { shareCertificateOnLinkedIn, isPreparingShare } = useShareCertificateOnLinkedIn();
 
   const openPreview = () =>
     onOpenCertificatePreview?.({
@@ -57,11 +58,6 @@ const Certificate = ({
       expiryDate: courseExpiryDate,
       certData,
     });
-
-  const shareOnLinkedIn = async () => {
-    const { linkedinShareUrl } = await createShareLink({ certificateId: certData.id, language });
-    window.open(linkedinShareUrl, "_blank", "noopener,noreferrer");
-  };
 
   return (
     <article className={cn(PROFILE_CARD_CLASS_NAME, "flex flex-col gap-mds-16 p-mds-16")}>
@@ -115,18 +111,20 @@ const Certificate = ({
             <Download className="size-4" aria-hidden="true" />
           </Button>
         )}
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className={ACTION_CLASS_NAME}
-          disabled={isPreparingShare}
-          aria-label={t("studentCertificateView.button.shareLinkedIn")}
-          title={t("studentCertificateView.button.shareLinkedIn")}
-          onClick={shareOnLinkedIn}
-        >
-          <Share2 className="size-4" aria-hidden="true" />
-        </Button>
+        {canShare && (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className={ACTION_CLASS_NAME}
+            disabled={isPreparingShare}
+            aria-label={t("studentCertificateView.button.shareLinkedIn")}
+            title={t("studentCertificateView.button.shareLinkedIn")}
+            onClick={() => shareCertificateOnLinkedIn({ certificateId: certData.id, language })}
+          >
+            <Share2 className="size-4" aria-hidden="true" />
+          </Button>
+        )}
       </div>
     </article>
   );

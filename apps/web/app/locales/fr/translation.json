@@ -10574,7 +10574,8 @@
       "title": "Historique d'apprentissage",
       "completed": "Terminé",
       "inProgress": "En cours · {{progress}} %",
-      "empty": "Vous n'avez encore commencé aucun cours."
+      "empty": "Vous n'avez encore commencé aucun cours.",
+      "loadError": "Impossible de charger votre historique d'apprentissage."
     },
     "settingsLinks": {
       "title": "Paramètres du compte",

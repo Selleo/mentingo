@@ -2,8 +2,9 @@ import { useLocation, useParams } from "@remix-run/react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useCertificates } from "~/api/queries/useCertificates";
 import { useGlobalSettings } from "~/api/queries/useGlobalSettings";
+import { useInfiniteCertificates } from "~/api/queries/useInfiniteCertificates";
+import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { formatCertificateDate } from "~/utils/formatCertificateDate";
@@ -15,6 +16,7 @@ import { CERTIFICATES_SECTION_ID } from "./certificates.constants";
 
 interface CertificatesProps {
   canDownload: boolean;
+  canShare: boolean;
   onOpenCertificatePreview?: (data: {
     studentName: string;
     courseName: string;
@@ -24,13 +26,15 @@ interface CertificatesProps {
 }
 
 const SECTION_CLASS_NAME = "flex flex-col gap-mds-16";
-const Certificates = ({ canDownload, onOpenCertificatePreview }: CertificatesProps) => {
+const Certificates = ({ canDownload, canShare, onOpenCertificatePreview }: CertificatesProps) => {
   const { id = "" } = useParams();
   const { t } = useTranslation();
 
-  const { language } = useLanguageStore();
+  const language = useLanguageStore((state) => state.language);
 
-  const { data: certificates, isLoading, error } = useCertificates({ userId: id, language });
+  const { data, isLoading, isError, hasNextPage, isFetchingNextPage, fetchNextPage } =
+    useInfiniteCertificates({ userId: id, language });
+  const certificates = data?.certificates ?? [];
   const { data: globalSettings } = useGlobalSettings();
   const { hash } = useLocation();
 
@@ -47,7 +51,9 @@ const Certificates = ({ canDownload, onOpenCertificatePreview }: CertificatesPro
   const sectionHeader = (
     <header className="flex flex-col gap-mds-4">
       <h2 className={PROFILE_SECTION_TITLE_CLASS_NAME}>{t("studentCertificateView.header")}</h2>
-      <p className="text-sm text-mds-text-muted">{t("profileView.certificatesDescription")}</p>
+      {(canDownload || canShare) && (
+        <p className="text-sm text-mds-text-muted">{t("profileView.certificatesDescription")}</p>
+      )}
     </header>
   );
 
@@ -68,9 +74,10 @@ const Certificates = ({ canDownload, onOpenCertificatePreview }: CertificatesPro
 
   if (isLoading) return renderMessage(t("studentCertificateView.informations.loading"));
 
-  if (error) return renderMessage(t("studentCertificateView.informations.failedToLoad"), true);
+  if (isError && !data)
+    return renderMessage(t("studentCertificateView.informations.failedToLoad"), true);
 
-  if (!certificates || certificates.length === 0) {
+  if (certificates.length === 0) {
     return renderMessage(t("studentCertificateView.informations.noCertificates"));
   }
 
@@ -94,10 +101,22 @@ const Certificates = ({ canDownload, onOpenCertificatePreview }: CertificatesPro
               backgroundImageUrl={globalSettings?.certificateBackgroundImage}
               platformLogo={globalSettings?.platformLogoS3Key}
               canDownload={canDownload}
+              canShare={canShare}
             />
           );
         })}
       </div>
+      {hasNextPage && (
+        <Button
+          type="button"
+          variant="outline"
+          className="self-center"
+          disabled={isFetchingNextPage}
+          onClick={() => void fetchNextPage()}
+        >
+          {t("contentCreatorView.button.showMore")}
+        </Button>
+      )}
     </section>
   );
 };

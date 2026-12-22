@@ -11230,7 +11230,8 @@
       "title": "Historia nauki",
       "completed": "Ukończono",
       "inProgress": "W trakcie · {{progress}}%",
-      "empty": "Nie rozpocząłeś jeszcze żadnego kursu."
+      "empty": "Nie rozpocząłeś jeszcze żadnego kursu.",
+      "loadError": "Nie udało się wczytać historii nauki."
     },
     "settingsLinks": {
       "title": "Ustawienia konta",

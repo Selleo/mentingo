@@ -6222,6 +6222,7 @@
       "title": "User profiles",
       "description": "Learn to use user profiles.",
       "specPaths": [
+        "docs/specs/user-profile-business-spec.md",
         "docs/specs/user-management-business-spec.md",
         "docs/specs/personal-dashboard-business-spec.md",
         "docs/specs/statistics-analytics-business-spec.md"
@@ -6245,6 +6246,7 @@
             "profiles"
           ],
           "specPaths": [
+            "docs/specs/user-profile-business-spec.md",
             "docs/specs/user-management-business-spec.md",
             "docs/specs/personal-dashboard-business-spec.md",
             "docs/specs/statistics-analytics-business-spec.md"
@@ -6261,7 +6263,8 @@
           ],
           "actions": [
             "Open the current person's profile from the account menu.",
-            "Inspect permitted identity and learning summary fields."
+            "Inspect permitted identity and learning summary fields.",
+            "Review badges and the most recently active courses in the learning history."
           ],
           "outcomes": [
             "The profile shows information allowed for the current viewer."
@@ -6279,12 +6282,14 @@
             "profiles"
           ],
           "specPaths": [
+            "docs/specs/user-profile-business-spec.md",
             "docs/specs/user-management-business-spec.md",
             "docs/specs/personal-dashboard-business-spec.md",
             "docs/specs/statistics-analytics-business-spec.md"
           ],
           "watchPaths": [
             "apps/web/app/modules/Profile/**",
+            "apps/web/app/modules/Dashboard/Settings/**",
             "apps/api/src/user/**",
             "apps/api/src/statistics/**",
             "apps/api/src/certificates/**"
@@ -6294,7 +6299,7 @@
             "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
           ],
           "actions": [
-            "Open own-profile editing.",
+            "Choose Edit profile on the own profile to open the Account tab in Settings.",
             "Change a supported biography or profile field and optionally a neutral avatar.",
             "Save and reopen the profile."
           ],
@@ -6314,6 +6319,7 @@
             "profiles"
           ],
           "specPaths": [
+            "docs/specs/user-profile-business-spec.md",
             "docs/specs/user-management-business-spec.md",
             "docs/specs/personal-dashboard-business-spec.md",
             "docs/specs/statistics-analytics-business-spec.md"
@@ -6330,7 +6336,7 @@
           ],
           "actions": [
             "Open own profile certificates.",
-            "Preview a seeded earned certificate and use its available download action."
+            "Preview a seeded earned certificate and use its available download and share actions."
           ],
           "outcomes": [
             "The authorized person can inspect their own earned certificate."

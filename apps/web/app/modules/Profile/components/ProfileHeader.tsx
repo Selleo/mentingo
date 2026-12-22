@@ -16,6 +16,7 @@ type ProfileHeaderProps = {
   roleLabel: string | null;
   showContactDetails: boolean;
   canEditProfile: boolean;
+  canShareProfile: boolean;
   onShare: () => void;
 };
 
@@ -27,6 +28,7 @@ export const ProfileHeader = ({
   roleLabel,
   showContactDetails,
   canEditProfile,
+  canShareProfile,
   onShare,
 }: ProfileHeaderProps) => {
   const { t } = useTranslation();
@@ -83,7 +85,7 @@ export const ProfileHeader = ({
             </div>
           )}
         </div>
-        <div className="grid grid-cols-2 gap-mds-12 md:flex md:pt-mds-12">
+        <div className="grid grid-cols-2 gap-mds-12 empty:hidden md:flex md:pt-mds-12">
           {canEditProfile && (
             <Button asChild variant="outline">
               <Link to={`/settings?${SETTINGS_TAB_QUERY_PARAM}=${SETTINGS_TABS.ACCOUNT}`}>
@@ -92,10 +94,12 @@ export const ProfileHeader = ({
               </Link>
             </Button>
           )}
-          <Button onClick={onShare} className={cn({ "col-span-2": !canEditProfile })}>
-            <Link2 className="mr-2 size-4" aria-hidden="true" />
-            {t("contentCreatorView.button.share")}
-          </Button>
+          {canShareProfile && (
+            <Button onClick={onShare} className={cn({ "col-span-2": !canEditProfile })}>
+              <Link2 className="mr-2 size-4" aria-hidden="true" />
+              {t("contentCreatorView.button.share")}
+            </Button>
+          )}
         </div>
       </div>
       {description && (

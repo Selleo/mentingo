@@ -11143,7 +11143,8 @@
       "title": "Mokymosi istorija",
       "completed": "Baigta",
       "inProgress": "Vykdoma · {{progress}} %",
-      "empty": "Dar nepradėjote jokio kurso."
+      "empty": "Dar nepradėjote jokio kurso.",
+      "loadError": "Nepavyko įkelti mokymosi istorijos."
     },
     "settingsLinks": {
       "title": "Paskyros nustatymai",

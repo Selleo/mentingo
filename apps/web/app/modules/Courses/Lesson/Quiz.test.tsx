@@ -31,7 +31,7 @@ vi.mock("~/api/queries", () => ({
   lessonQueryOptions: () => ({ queryKey: ["lesson"] }),
 }));
 vi.mock("~/api/queries/useCertificates", () => ({
-  certificatesQueryOptions: () => ({ queryKey: ["certificates"] }),
+  getCertificatesQueryKey: () => ["certificates"],
 }));
 vi.mock("~/api/queryClient", () => ({
   queryClient: {
