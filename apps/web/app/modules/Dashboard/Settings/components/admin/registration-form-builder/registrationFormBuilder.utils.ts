@@ -2,11 +2,14 @@ import { SUPPORTED_LANGUAGES } from "@repo/shared";
 import { escape } from "lodash-es";
 import { z } from "zod";
 
+import type { RegistrationFormFieldType } from "@repo/shared";
 import type { UpdateRegistrationFormBody } from "~/api/generated-api";
+
+const CHECKBOX_FIELD_TYPE = "checkbox" satisfies RegistrationFormFieldType;
 
 const fieldSchema = z.object({
   id: z.string().optional(),
-  type: z.literal("checkbox"),
+  type: z.literal(CHECKBOX_FIELD_TYPE),
   label: z.record(z.nativeEnum(SUPPORTED_LANGUAGES), z.string()),
   required: z.boolean(),
   displayOrder: z.number(),
@@ -34,7 +37,7 @@ export type RegistrationFormValues = z.infer<typeof registrationFormSchema>;
 export const createEmptyField = (
   displayOrder: number,
 ): RegistrationFormValues["fields"][number] => ({
-  type: "checkbox",
+  type: CHECKBOX_FIELD_TYPE,
   required: false,
   displayOrder,
   archived: false,
@@ -46,7 +49,7 @@ export const buildUpdateRegistrationFormBody = (
 ): UpdateRegistrationFormBody => ({
   fields: fields.map((field, index) => ({
     id: field.id,
-    type: "checkbox",
+    type: CHECKBOX_FIELD_TYPE,
     required: field.required,
     archived: field.archived,
     displayOrder: index,

@@ -5455,6 +5455,63 @@
         }
       }
     },
+    "/api/course/learning-history": {
+      "get": {
+        "operationId": "CourseController_getLearningHistory",
+        "summary": "",
+        "parameters": [
+          {
+            "name": "language",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "en",
+              "anyOf": [
+                {
+                  "const": "en",
+                  "type": "string"
+                },
+                {
+                  "const": "pl",
+                  "type": "string"
+                },
+                {
+                  "const": "de",
+                  "type": "string"
+                },
+                {
+                  "const": "lt",
+                  "type": "string"
+                },
+                {
+                  "const": "cs",
+                  "type": "string"
+                },
+                {
+                  "const": "es",
+                  "type": "string"
+                },
+                {
+                  "const": "fr",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetLearningHistoryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/course/{courseId}/open": {
       "post": {
         "operationId": "CourseController_markCourseOpened",
@@ -46388,6 +46445,58 @@
               "requiredCourses",
               "completion"
             ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetLearningHistoryResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "courseId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "thumbnailUrl": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "isCompleted": {
+                  "type": "boolean"
+                },
+                "progressPercentage": {
+                  "minimum": 0,
+                  "maximum": 100,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "courseId",
+                "slug",
+                "title",
+                "thumbnailUrl",
+                "isCompleted",
+                "progressPercentage"
+              ]
+            }
           }
         },
         "required": [

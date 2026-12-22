@@ -222,7 +222,16 @@
       "untrustedDirectory": "To konto nie należy do katalogu Entra ID Twojej organizacji.",
       "save": "Nie udało się zapisać metod logowania.",
       "load": "Nie udało się pobrać metod logowania."
-    }
+    },
+    "methodDescriptions": {
+      "password": "E-mail i hasło",
+      "magicLink": "Jednorazowy link na e-mail, bez hasła",
+      "google": "Konto Google Workspace",
+      "microsoft": "Konto Microsoft 365",
+      "slack": "Konto w przestrzeni Slack",
+      "entraId": "SSO dla całej organizacji"
+    },
+    "requiresConfiguration": "Wymaga konfiguracji w środowisku"
   },
   "mcpConnection": {
     "platformLogo": "Logo platformy",
@@ -2326,7 +2335,11 @@
         "slack_authorization": "Slack OAuth",
         "openAI": "OpenAI",
         "luma": "Luma",
-        "livekit": "LiveKit"
+        "livekit": "LiveKit",
+        "competencies": "Kompetencje",
+        "google_calendar": "Kalendarz Google",
+        "entra_id_authorization": "Microsoft Entra ID",
+        "google_workspace_directory_sync": "Synchronizacja katalogu Google Workspace"
       },
       "serviceDescriptions": {
         "phishing": "Prowadź kontrolowane ćwiczenia i przypisuj szkolenia po ryzykownych działaniach.",
@@ -2339,7 +2352,11 @@
         "slack_authorization": "Umożliwia użytkownikom logowanie przez konto Slack",
         "openAI": "Włączenie funkcji AI Mentora",
         "luma": "Włącz funkcje generowania kursów AI",
-        "livekit": "Skonfiguruj LiveKit, aby włączyć sesje wideo szkoleń na żywo online. Bez tego dostępne są tylko szkolenia stacjonarne."
+        "livekit": "Skonfiguruj LiveKit, aby włączyć sesje wideo szkoleń na żywo online. Bez tego dostępne są tylko szkolenia stacjonarne.",
+        "competencies": "Śledź profile kompetencji i oceny osób w organizacji.",
+        "google_calendar": "Synchronizuj szkolenia na żywo z kalendarzami Google.",
+        "entra_id_authorization": "Pozwól użytkownikom logować się przez katalog Entra ID Twojej organizacji",
+        "google_workspace_directory_sync": "Synchronizuj użytkowników i grupy z Google Workspace."
       }
     }
   },
@@ -5466,10 +5483,13 @@
     },
     "tabs": {
       "account": "Konto",
-      "integrations": "Integracje",
+      "notifications": "Powiadomienia",
+      "security": "Bezpieczeństwo",
       "organization": "Organizacja",
-      "platformCustomization": "Dostosowanie Platformy",
-      "features": "Funkcje"
+      "loginMethods": "Metody logowania",
+      "platformCustomization": "Wygląd platformy",
+      "features": "Funkcje",
+      "integrations": "Integracje"
     },
     "breadcrumbs": {
       "settings": "Ustawienia"
@@ -5483,6 +5503,44 @@
       "newsSettingUpdatedSuccessfully": "Ustawienia aktualności zostały pomyślnie zaktualizowane",
       "articlesSettingUpdatedSuccessfully": "Ustawienia bazy wiedzy zostały pomyślnie zaktualizowane",
       "learningPathsUpdatedSuccessfully": "Ustawienia ścieżek rozwoju zostały pomyślnie zaktualizowane"
+    },
+    "account": {
+      "personalDetails": {
+        "title": "Dane osobowe",
+        "description": "Imię, zdjęcie i opis widzą inni uczestnicy w dyskusjach."
+      },
+      "photo": {
+        "label": "Zdjęcie",
+        "hint": "JPG, PNG lub WEBP, do {{maxSize}}",
+        "currentPhoto": "Obecne zdjęcie",
+        "newPhoto": "Nowe zdjęcie — zapisz, aby zastosować",
+        "noPhoto": "Brak zdjęcia",
+        "change": "Zmień",
+        "remove": "Usuń zdjęcie",
+        "cropTitle": "Przytnij zdjęcie",
+        "apply": "Zastosuj",
+        "tooLarge": "Plik jest za duży. Maksymalny rozmiar to {{maxSize}}."
+      },
+      "field": {
+        "firstName": "Imię",
+        "lastName": "Nazwisko",
+        "about": "O mnie",
+        "contactEmailHint": "Adres kontaktowy widoczny w Twoim profilu"
+      },
+      "validation": {
+        "nameRequired": "To pole jest wymagane"
+      },
+      "saveChanges": "Zapisz zmiany",
+      "languageRegion": {
+        "title": "Język",
+        "description": "Język interfejsu i kursów, jeśli są dostępne w kilku wersjach.",
+        "interfaceLanguage": "Język interfejsu"
+      },
+      "introduction": {
+        "title": "Wprowadzenie",
+        "description": "Krótki przewodnik po platformie, który widzisz po pierwszym logowaniu.",
+        "button": "Pokaż wprowadzenie od nowa"
+      }
     }
   },
   "platformSimpleLogo": {
@@ -5642,8 +5700,13 @@
       "linkOnlyHint": "Tylko zwykły tekst i linki.",
       "addLink": "Dodaj link",
       "archive": "Archiwizuj",
-      "restore": "Przywróć"
-    }
+      "restore": "Przywróć",
+      "missingLanguages": "Dodaj etykietę w językach: {{languages}}"
+    },
+    "sectionTitle": "Rejestracja",
+    "sectionDescription": "Kto i jak może dołączyć do platformy.",
+    "inviteOnlyTitle": "Rejestracja tylko na zaproszenie",
+    "inviteOnlyDescription": "Konto założy tylko osoba zaproszona przez administratora"
   },
   "mfa": {
     "setup": {
@@ -5671,9 +5734,9 @@
     }
   },
   "MFAEnforcementView": {
-    "header": "Wymuszenie uwierzytelniania dwuskładnikowego na podstawie ról",
+    "header": "Wymuszenie MFA",
     "subHeader": "Wymuś MFA dla określonych ról użytkowników",
-    "description": "To ustawienie pozwala na wymuszenie uwierzytelniania dwuskładnikowego (MFA) dla określonych ról użytkowników w Twojej organizacji.",
+    "description": "Role, które muszą logować się z kodem z aplikacji uwierzytelniającej.",
     "roles": {
       "admin": "Administrator",
       "student": "Student",
@@ -5859,7 +5922,11 @@
   },
   "brandingImages": {
     "title": "Grafiki marki",
-    "description": "Logotypy i obrazy tła używane na platformie, stronie logowania i certyfikatach."
+    "description": "Logotypy i obrazy tła używane na platformie, stronie logowania i certyfikatach.",
+    "change": "Zmień",
+    "upload": "Prześlij",
+    "currentImage": "Aktualny obraz",
+    "noImage": "Brak obrazu"
   },
   "organizationTheme": {
     "title": "Motyw organizacji",
@@ -6019,6 +6086,10 @@
       "maxResourceCount": "Osiągnięto maksymalną liczbę zasobów ({{count}})",
       "resourceNotFound": "Nie znaleziono zasobu",
       "successfullyDeletedFile": "Plik został pomyślnie usunięty"
+    },
+    "dropzone": {
+      "title": "Dodaj kolejny plik",
+      "hint": "PDF · {{current}} z {{max}} plików"
     }
   },
   "richTextEditor": {
@@ -6920,6 +6991,17 @@
       "unknown": "Nieznane",
       "nameUnavailable": "Nazwa niedostępna",
       "notAvailable": "b.d."
+    },
+    "resourceSummaries": {
+      "platformSettings": "Ustawienia platformy",
+      "courses_one": "{{count}} kurs",
+      "courses_few": "{{count}} kursy",
+      "courses_many": "{{count}} kursów",
+      "courses_other": "{{count}} kursu",
+      "users_one": "{{count}} użytkownik",
+      "users_few": "{{count}} użytkowników",
+      "users_many": "{{count}} użytkowników",
+      "users_other": "{{count}} użytkownika"
     },
     "labels": {
       "action": "Akcja:",
@@ -11147,6 +11229,55 @@
     "versionSelect": {
       "editing": "Wersja do edycji",
       "editingDraft": "Wersja robocza kolejnej wersji"
+    }
+  },
+  "profileView": {
+    "editProfile": "Edytuj profil",
+    "certificatesDescription": "Otwórz certyfikat, aby pobrać PDF albo udostępnić go na LinkedIn",
+    "certificateIssued": "Wydany {{date}}",
+    "certificateValidUntil": "ważny do {{date}}",
+    "certificateNoExpiry": "ważny bezterminowo",
+    "stats": {
+      "title": "Podsumowanie nauki",
+      "completedCourses": "Ukończone kursy",
+      "startedCourses_one": "{{count}} rozpoczęty kurs",
+      "startedCourses_few": "{{count}} rozpoczęte kursy",
+      "startedCourses_many": "{{count}} rozpoczętych kursów",
+      "startedCourses_other": "{{count}} rozpoczętych kursów",
+      "completedLessons": "Ukończone lekcje",
+      "completionRate": "{{rate}}% rozpoczętych lekcji",
+      "certificates": "Certyfikaty",
+      "certificatesMeta": "Zdobyte za ukończone kursy",
+      "longestStreak": "Najdłuższa seria",
+      "daysUnit_one": "dzień",
+      "daysUnit_few": "dni",
+      "daysUnit_many": "dni",
+      "daysUnit_other": "dni",
+      "currentStreak_one": "obecna seria: {{count}} dzień",
+      "currentStreak_few": "obecna seria: {{count}} dni",
+      "currentStreak_many": "obecna seria: {{count}} dni",
+      "currentStreak_other": "obecna seria: {{count}} dni"
+    },
+    "learningHistory": {
+      "title": "Historia nauki",
+      "completed": "Ukończono",
+      "inProgress": "W trakcie · {{progress}}%",
+      "empty": "Nie rozpocząłeś jeszcze żadnego kursu.",
+      "loadError": "Nie udało się wczytać historii nauki."
+    },
+    "settingsLinks": {
+      "title": "Ustawienia konta",
+      "account": "Imię, zdjęcie, e-mail i język",
+      "notifications": "Przypomnienia i e-maile",
+      "security": "Hasło i logowanie"
+    },
+    "badges": {
+      "showAll": "Wszystkie",
+      "next": "Następna: {{title}}",
+      "earnedCount": "Zdobyte: {{earned}} z {{total}} odznak",
+      "dialogTitle": "Twoje odznaki",
+      "dialogDescription": "Zdobyte: {{earned}} z {{total}}. Odznaki przyznają się same, gdy spełnisz warunek.",
+      "toEarn": "do zdobycia"
     }
   }
 }

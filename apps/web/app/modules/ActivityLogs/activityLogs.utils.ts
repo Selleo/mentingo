@@ -350,16 +350,12 @@ const activityLogDetailKeys = ["before", "after", "context"] as const;
 
 export const getActivityLogDetailSections = (
   metadata: ActivityLogMetadataPayload | null | undefined,
-  actionType?: ActivityLogActionType | string | null,
 ): ActivityLogDetailSection[] => {
   if (metadata == null || typeof metadata !== "object" || Array.isArray(metadata)) {
     return [];
   }
 
-  const keys: ActivityLogDetailSection["key"][] =
-    actionType === "update" ? ["before", "after"] : [...activityLogDetailKeys];
-
-  return keys.flatMap((key) => {
+  return activityLogDetailKeys.flatMap((key) => {
     const value = metadata[key as keyof ActivityLogMetadataPayload];
 
     if (value === null || value === undefined) {

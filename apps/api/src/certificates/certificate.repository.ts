@@ -108,7 +108,7 @@ export class CertificateRepository {
           isNull(users.deletedAt),
         ),
       )
-      .orderBy(sortOrder(certificates.createdAt));
+      .orderBy(sortOrder(certificates.createdAt), certificates.id);
 
     return addPagination(queryDB.$dynamic(), page, perPage);
   }

@@ -1,8 +1,9 @@
 import { useTranslation } from "react-i18next";
 
 import { useVoiceUsage } from "~/api/queries/useVoiceUsage";
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "~/components/ui/card";
 import { Progress } from "~/components/ui/progress";
+
+import { SettingsSection } from "../SettingsSection";
 
 import { VoiceTimeRequest } from "./VoiceTimeRequest";
 
@@ -43,36 +44,40 @@ export function VoiceUsage() {
     [t("voiceLimits.renewal"), renewal],
   ];
   return (
-    <Card id="voice-usage" role="region" aria-label={t("voiceLimits.name")}>
-      <CardHeader>
-        <CardTitle className="flex items-center justify-between">
-          {t("voiceLimits.name")} <span className="text-base tabular-nums">{data.percent}%</span>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-5">
-        <Progress
-          aria-label={t("voiceLimits.used")}
-          value={Math.min(100, data.percent)}
-          max={100}
-          className="h-2 bg-muted"
-          indicatorClassName={data.percent >= 80 ? "bg-amber-600" : "bg-primary"}
-        />
-        <dl className="grid grid-cols-2 gap-5 lg:grid-cols-4">
-          {values.map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-sm text-muted-foreground">{label}</dt>
-              <dd className="font-medium tabular-nums">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </CardContent>
-      <CardFooter className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
-          {period && period + " · "}
-          {t("voiceLimits.updated")} {new Date(data.asOf).toLocaleString(i18n.language)}
-        </p>
-        <VoiceTimeRequest key={data.period} period={data.period} pending={data.pendingRequest} />
-      </CardFooter>
-    </Card>
+    <SettingsSection
+      id="voice-usage"
+      role="region"
+      aria-label={t("voiceLimits.name")}
+      title={t("voiceLimits.name")}
+      headerAside={
+        <span className="text-sm font-semibold tabular-nums text-mds-text">{data.percent}%</span>
+      }
+      contentClassName="flex flex-col gap-mds-24"
+      footer={
+        <>
+          <p className="mr-auto text-xs text-mds-text-muted">
+            {period && period + " · "}
+            {t("voiceLimits.updated")} {new Date(data.asOf).toLocaleString(i18n.language)}
+          </p>
+          <VoiceTimeRequest key={data.period} period={data.period} pending={data.pendingRequest} />
+        </>
+      }
+    >
+      <Progress
+        aria-label={t("voiceLimits.used")}
+        value={Math.min(100, data.percent)}
+        max={100}
+        className="h-2 bg-muted"
+        indicatorClassName={data.percent >= 80 ? "bg-amber-600" : "bg-primary"}
+      />
+      <dl className="grid grid-cols-2 gap-mds-16 xl:grid-cols-4">
+        {values.map(([label, value]) => (
+          <div key={label}>
+            <dt className="text-xs text-mds-text-muted">{label}</dt>
+            <dd className="text-sm font-semibold tabular-nums text-mds-text">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </SettingsSection>
   );
 }

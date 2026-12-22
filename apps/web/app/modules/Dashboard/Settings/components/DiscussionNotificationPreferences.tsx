@@ -2,11 +2,11 @@ import { DISCUSSION_NOTIFICATION_PREFERENCES } from "@repo/shared";
 import { useTranslation } from "react-i18next";
 
 import { useUpdateNotificationPreferences } from "~/api/mutations/useUpdateNotificationPreferences";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 
 import { SETTINGS_PAGE_HANDLES } from "../../../../../e2e/data/settings/handles";
 
 import { SettingItem } from "./SettingItem";
+import { SettingsSection } from "./SettingsSection";
 
 import type { UserSettings } from "../types";
 import type { DiscussionNotificationPreference } from "@repo/shared";
@@ -31,29 +31,28 @@ export function DiscussionNotificationPreferences({
   const { mutate: updatePreferences, isPending } = useUpdateNotificationPreferences();
 
   return (
-    <Card data-testid={SETTINGS_PAGE_HANDLES.DISCUSSION_NOTIFICATIONS_CARD}>
-      <CardHeader>
-        <CardTitle className="h5">{t("discussionNotifications.preferences.title")}</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-2">
-        {PREFERENCES.map(({ preference, translationKey }) => {
-          const isEnabled = settings[preference] !== false;
+    <SettingsSection
+      data-testid={SETTINGS_PAGE_HANDLES.DISCUSSION_NOTIFICATIONS_CARD}
+      title={t("discussionNotifications.preferences.title")}
+      contentClassName="flex flex-col divide-y divide-mds-border"
+    >
+      {PREFERENCES.map(({ preference, translationKey }) => {
+        const isEnabled = settings[preference] !== false;
 
-          return (
-            <SettingItem
-              key={preference}
-              id={preference}
-              label={t(`discussionNotifications.preferences.${translationKey}.label`)}
-              description={t(`discussionNotifications.preferences.${translationKey}.description`)}
-              checked={isEnabled}
-              disabled={isPending}
-              tooltipTranslationKey="discussionNotifications.preferences.saving"
-              testId={SETTINGS_PAGE_HANDLES.discussionNotificationSwitch(preference)}
-              onCheckedChange={() => updatePreferences({ [preference]: !isEnabled })}
-            />
-          );
-        })}
-      </CardContent>
-    </Card>
+        return (
+          <SettingItem
+            key={preference}
+            id={preference}
+            label={t(`discussionNotifications.preferences.${translationKey}.label`)}
+            description={t(`discussionNotifications.preferences.${translationKey}.description`)}
+            checked={isEnabled}
+            disabled={isPending}
+            tooltipTranslationKey="discussionNotifications.preferences.saving"
+            testId={SETTINGS_PAGE_HANDLES.discussionNotificationSwitch(preference)}
+            onCheckedChange={() => updatePreferences({ [preference]: !isEnabled })}
+          />
+        );
+      })}
+    </SettingsSection>
   );
 }

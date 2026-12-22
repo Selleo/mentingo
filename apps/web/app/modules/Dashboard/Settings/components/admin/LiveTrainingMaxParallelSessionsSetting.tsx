@@ -7,6 +7,7 @@ import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 
 import { SETTINGS_PAGE_HANDLES } from "../../../../../../e2e/data/settings/handles";
+import { SettingsSection } from "../SettingsSection";
 
 type LiveTrainingMaxParallelSessionsSettingProps = {
   value: number;
@@ -33,16 +34,16 @@ export function LiveTrainingMaxParallelSessionsSetting({
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-      <div className="space-y-0.5">
-        <Label htmlFor="liveTrainingMaxParallelSessions" className="body-base-md">
-          {t("adminPreferences.field.liveTrainingMaxParallelSessions")}
-        </Label>
-        <p className="body-sm-md text-muted-foreground">
-          {t("adminPreferences.field.liveTrainingMaxParallelSessionsDescription")}
-        </p>
-      </div>
-      <div className="flex items-center gap-2 sm:w-56">
+    <SettingsSection
+      id="live-training-max-parallel-sessions"
+      title={t("adminPreferences.field.liveTrainingMaxParallelSessions")}
+      description={t("adminPreferences.field.liveTrainingMaxParallelSessionsDescription")}
+      contentClassName="flex items-center lg:justify-end"
+    >
+      <Label htmlFor="liveTrainingMaxParallelSessions" className="sr-only">
+        {t("adminPreferences.field.liveTrainingMaxParallelSessions")}
+      </Label>
+      <div className="flex w-full items-center gap-mds-8 lg:w-auto">
         <Input
           id="liveTrainingMaxParallelSessions"
           type="number"
@@ -53,12 +54,11 @@ export function LiveTrainingMaxParallelSessionsSetting({
           data-testid={SETTINGS_PAGE_HANDLES.LIVE_TRAINING_MAX_PARALLEL_SESSIONS_INPUT}
           onChange={(event) => setCurrentValue(event.target.value)}
           onBlur={() => setCurrentValue(String(normalizedValue))}
-          className="h-9"
+          className="w-full sm:w-64"
         />
         {isDirty && (
           <Button
             type="button"
-            size="sm"
             disabled={isPending}
             onClick={handleSave}
             data-testid={SETTINGS_PAGE_HANDLES.LIVE_TRAINING_MAX_PARALLEL_SESSIONS_SAVE}
@@ -67,6 +67,6 @@ export function LiveTrainingMaxParallelSessionsSetting({
           </Button>
         )}
       </div>
-    </div>
+    </SettingsSection>
   );
 }

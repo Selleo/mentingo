@@ -7,7 +7,7 @@ import { CURRICULUM_TEST_DATA } from "../../data/curriculum/curriculum.data";
 import { SETTINGS_PAGE_HANDLES } from "../../data/settings/handles";
 import { expect, test } from "../../fixtures/test.fixture";
 import { openLoginPageFlow } from "../../flows/auth/open-login-page.flow";
-import { openOrganizationSettingsFlow } from "../../flows/settings/open-organization-settings.flow";
+import { openLoginMethodsSettingsFlow } from "../../flows/settings/open-login-methods-settings.flow";
 import { uploadLoginPageDocumentFlow } from "../../flows/settings/upload-login-page-document.flow";
 import { waitForApiResponse } from "../../utils/api-requests";
 import {
@@ -29,7 +29,7 @@ test("admin uploads, previews and deletes a login-page document that visitors se
   cleanup.add(() => visitor.context.close());
 
   await withWorkerPage(USER_ROLE.admin, async ({ page }) => {
-    await openOrganizationSettingsFlow(page);
+    await openLoginMethodsSettingsFlow(page);
     await uploadLoginPageDocumentFlow(page, displayName);
 
     await expect(
@@ -78,7 +78,7 @@ test("login-page file upload validates that the display name is present", async 
   withWorkerPage,
 }) => {
   await withWorkerPage(USER_ROLE.admin, async ({ page }) => {
-    await openOrganizationSettingsFlow(page);
+    await openLoginMethodsSettingsFlow(page);
 
     await page
       .getByTestId(SETTINGS_PAGE_HANDLES.LOGIN_PAGE_FILES_INPUT)
@@ -90,7 +90,7 @@ test("login-page file upload validates that the display name is present", async 
   });
 });
 
-test("add-file button is disabled when the maximum number of login-page files is reached", async ({
+test("add-file button is hidden when the maximum number of login-page files is reached", async ({
   apiClient,
   cleanup,
   withWorkerPage,
@@ -105,8 +105,13 @@ test("add-file button is disabled when the maximum number of login-page files is
       await uploadLoginPageFile(apiClient, `${prefix}-max-${index}`);
     }
 
-    await openOrganizationSettingsFlow(page);
+    const uploadedFiles = await getLoginPageFiles(apiClient);
 
-    await expect(page.getByTestId(SETTINGS_PAGE_HANDLES.LOGIN_PAGE_FILES_ADD)).toBeDisabled();
+    await openLoginMethodsSettingsFlow(page);
+
+    for (const { name } of uploadedFiles) {
+      await expect(page.getByTestId(SETTINGS_PAGE_HANDLES.loginPageFileItem(name))).toBeVisible();
+    }
+    await expect(page.getByTestId(SETTINGS_PAGE_HANDLES.LOGIN_PAGE_FILES_ADD)).toHaveCount(0);
   });
 });

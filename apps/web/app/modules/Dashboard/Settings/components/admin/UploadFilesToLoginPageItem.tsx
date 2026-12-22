@@ -24,18 +24,18 @@ export const UploadFilesToLoginPageItem = ({
 
   return (
     <div
-      className="flex items-center justify-between gap-4 rounded-lg border bg-white px-4 py-3 shadow-sm transition-colors hover:border-primary-200 hover:bg-primary-50/40"
+      className="flex items-center justify-between gap-mds-12 rounded-mds-field border border-mds-border bg-mds-bg-surface px-mds-12 py-mds-8 transition-colors duration-mds-control hover:border-primary-200"
       data-testid={SETTINGS_PAGE_HANDLES.loginPageFileItem(resource.name)}
     >
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="flex size-10 items-center justify-center rounded-lg bg-primary-50 text-primary-700">
-          <Icon name="Article" className="size-5" />
+      <div className="flex min-w-0 items-center gap-mds-12">
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-mds-field-sm bg-primary-50 text-primary-700">
+          <Icon name="Article" className="size-4" />
         </div>
         <div className="min-w-0">
           <button
             type="button"
             onClick={() => onPreview(resource)}
-            className="body-base-md block w-full truncate text-left text-neutral-900 underline-offset-2 hover:underline"
+            className="block w-full truncate text-left text-xs font-medium text-mds-text underline-offset-2 hover:underline"
             data-testid={SETTINGS_PAGE_HANDLES.loginPageFilePreview(resource.name)}
           >
             {resource.name}

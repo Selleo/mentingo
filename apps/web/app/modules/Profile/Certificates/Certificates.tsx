@@ -2,16 +2,21 @@ import { useLocation, useParams } from "@remix-run/react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useCertificates } from "~/api/queries/useCertificates";
 import { useGlobalSettings } from "~/api/queries/useGlobalSettings";
+import { useInfiniteCertificates } from "~/api/queries/useInfiniteCertificates";
+import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { formatCertificateDate } from "~/utils/formatCertificateDate";
+
+import { PROFILE_CARD_CLASS_NAME, PROFILE_SECTION_TITLE_CLASS_NAME } from "../profile.styles";
 
 import { default as CertificateComponent } from "./Certificate";
 import { CERTIFICATES_SECTION_ID } from "./certificates.constants";
 
 interface CertificatesProps {
+  canDownload: boolean;
+  canShare: boolean;
   onOpenCertificatePreview?: (data: {
     studentName: string;
     courseName: string;
@@ -20,17 +25,16 @@ interface CertificatesProps {
   }) => void;
 }
 
-const containerClasses =
-  "justify-between flex w-full max-w-[720px] flex-col gap-y-6 rounded-b-lg rounded-t-2xl bg-white p-6 drop-shadow";
-const textClasses = "body-sm-md";
-
-const Certificates = ({ onOpenCertificatePreview }: CertificatesProps) => {
+const SECTION_CLASS_NAME = "flex flex-col gap-mds-16";
+const Certificates = ({ canDownload, canShare, onOpenCertificatePreview }: CertificatesProps) => {
   const { id = "" } = useParams();
   const { t } = useTranslation();
 
-  const { language } = useLanguageStore();
+  const language = useLanguageStore((state) => state.language);
 
-  const { data: certificates, isLoading, error } = useCertificates({ userId: id, language });
+  const { data, isLoading, isError, hasNextPage, isFetchingNextPage, fetchNextPage } =
+    useInfiniteCertificates({ userId: id, language });
+  const certificates = data?.certificates ?? [];
   const { data: globalSettings } = useGlobalSettings();
   const { hash } = useLocation();
 
@@ -44,65 +48,76 @@ const Certificates = ({ onOpenCertificatePreview }: CertificatesProps) => {
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [hash, isLoading]);
 
-  if (isLoading) {
-    return (
-      <div id={CERTIFICATES_SECTION_ID} className={containerClasses}>
-        <h5 className="h6 md:h4">{t("studentCertificateView.header")}</h5>
-        <div className="flex items-center gap-2">
-          <div className="size-4 animate-spin rounded-full border-b-2 border-primary-600"></div>
-          <p className={textClasses}>{t("studentCertificateView.informations.loading")}</p>
-        </div>
-      </div>
-    );
-  }
+  const sectionHeader = (
+    <header className="flex flex-col gap-mds-4">
+      <h2 className={PROFILE_SECTION_TITLE_CLASS_NAME}>{t("studentCertificateView.header")}</h2>
+      {(canDownload || canShare) && (
+        <p className="text-sm text-mds-text-muted">{t("profileView.certificatesDescription")}</p>
+      )}
+    </header>
+  );
 
-  if (error) {
-    console.error("Certificates error:", error);
-    return (
-      <div id={CERTIFICATES_SECTION_ID} className={containerClasses}>
-        <h5 className="h5">{t("studentCertificateView.header")}</h5>
-        <p className={cn(textClasses, "text-red-600")}>
-          {t("studentCertificateView.informations.failedToLoad")}
-        </p>
-      </div>
-    );
-  }
+  const renderMessage = (message: string, isError = false) => (
+    <section id={CERTIFICATES_SECTION_ID} className={SECTION_CLASS_NAME}>
+      {sectionHeader}
+      <p
+        className={cn(
+          PROFILE_CARD_CLASS_NAME,
+          "p-mds-24 text-sm",
+          isError ? "text-mds-text-error" : "text-mds-text-muted",
+        )}
+      >
+        {message}
+      </p>
+    </section>
+  );
 
-  if (!certificates || certificates.length === 0) {
-    return (
-      <div id={CERTIFICATES_SECTION_ID} className={containerClasses}>
-        <h5 className="h5">{t("studentCertificateView.header")}</h5>
-        <p className={cn(textClasses, "text-gray-600")}>
-          {t("studentCertificateView.informations.noCertificates")}
-        </p>
-      </div>
-    );
+  if (isLoading) return renderMessage(t("studentCertificateView.informations.loading"));
+
+  if (isError && !data)
+    return renderMessage(t("studentCertificateView.informations.failedToLoad"), true);
+
+  if (certificates.length === 0) {
+    return renderMessage(t("studentCertificateView.informations.noCertificates"));
   }
 
   return (
-    <div id={CERTIFICATES_SECTION_ID} className={containerClasses}>
-      <h5 className="h5">{t("studentCertificateView.header")}</h5>
-      <div className="flex flex-col gap-4 sm:grid sm:grid-cols-3">
+    <section id={CERTIFICATES_SECTION_ID} className={SECTION_CLASS_NAME}>
+      {sectionHeader}
+      <div className="grid gap-mds-16 sm:grid-cols-2 xl:grid-cols-3">
         {certificates.map((certificate) => {
           const completionDate = certificate.completionDate || certificate.createdAt;
           const formattedDate = formatCertificateDate(completionDate);
           const formattedExpiryDate = formatCertificateDate(certificate.expiresAt);
 
           return (
-            <div key={certificate.id} className="w-full">
-              <CertificateComponent
-                courseName={certificate.courseTitle || ""}
-                courseExpiryDate={formattedExpiryDate || undefined}
-                certData={certificate}
-                courseCompletionDate={formattedDate}
-                onOpenCertificatePreview={onOpenCertificatePreview}
-                platformLogo={globalSettings?.platformLogoS3Key}
-              />
-            </div>
+            <CertificateComponent
+              key={certificate.id}
+              courseName={certificate.courseTitle || ""}
+              courseExpiryDate={formattedExpiryDate || undefined}
+              certData={certificate}
+              courseCompletionDate={formattedDate}
+              onOpenCertificatePreview={onOpenCertificatePreview}
+              backgroundImageUrl={globalSettings?.certificateBackgroundImage}
+              platformLogo={globalSettings?.platformLogoS3Key}
+              canDownload={canDownload}
+              canShare={canShare}
+            />
           );
         })}
       </div>
-    </div>
+      {hasNextPage && (
+        <Button
+          type="button"
+          variant="outline"
+          className="self-center"
+          disabled={isFetchingNextPage}
+          onClick={() => void fetchNextPage()}
+        >
+          {t("contentCreatorView.button.showMore")}
+        </Button>
+      )}
+    </section>
   );
 };
 

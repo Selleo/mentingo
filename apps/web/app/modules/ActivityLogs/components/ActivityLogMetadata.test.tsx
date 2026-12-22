@@ -24,6 +24,21 @@ describe("ActivityLogMetadata", () => {
     }
   });
 
+  it("shows the context of an update next to its before and after values", () => {
+    renderWith().render(
+      <ActivityLogMetadata
+        metadata={{
+          before: { enabled: "false" },
+          after: { enabled: "true" },
+          context: { loginMethod: "magicLink" },
+        }}
+      />,
+    );
+
+    expect(screen.getByText("Context")).toBeInTheDocument();
+    expect(screen.getByText(/"loginMethod": "magicLink"/)).toBeInTheDocument();
+  });
+
   it("removes only the outermost braces from metadata objects", () => {
     const { container } = renderWith().render(
       <ActivityLogMetadata

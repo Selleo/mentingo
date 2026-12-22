@@ -1,6 +1,6 @@
 import { useLocation } from "@remix-run/react";
 import { createRemixStub } from "@remix-run/testing";
-import { LOGIN_METHODS, requireDefined } from "@repo/shared";
+import { LOGIN_METHODS } from "@repo/shared";
 import { screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { vi, it, expect, beforeEach } from "vitest";
@@ -61,7 +61,7 @@ beforeEach(() => {
 it("blocks enabling a provider with missing credentials and links to its env section", async () => {
   await renderLoginMethods();
 
-  expect(screen.getByRole("switch", { name: /Microsoft/ })).toBeDisabled();
+  expect(screen.queryByRole("switch", { name: /Microsoft/ })).not.toBeInTheDocument();
   await userEvent.click(
     screen.getByTestId(SETTINGS_PAGE_HANDLES.loginMethodEnvsLink(LOGIN_METHODS.MICROSOFT)),
   );
@@ -114,19 +114,8 @@ it("offers the configuration shortcut only for providers with missing credential
   expect(screen.getAllByRole("link", { name: /Go to configuration/ })).toHaveLength(2);
 });
 
-it("explains on the blocked switch that the env variables are required", async () => {
+it("explains on a blocked provider that it needs configuration", async () => {
   await renderLoginMethods();
 
-  await userEvent.hover(
-    requireDefined(
-      screen.getByRole("switch", { name: /Microsoft/ }).parentElement,
-      "Microsoft switch has no wrapper",
-    ),
-  );
-
-  expect(
-    await screen.findAllByText(
-      "Add all required environment variables to enable this login method.",
-    ),
-  ).not.toHaveLength(0);
+  expect(screen.getAllByText("Requires configuration in the environment")).not.toHaveLength(0);
 });

@@ -3379,6 +3379,22 @@ export interface GetStudentDashboardSummaryResponse {
   };
 }
 
+export interface GetLearningHistoryResponse {
+  data: {
+    /** @format uuid */
+    courseId: string;
+    slug: string;
+    title: string;
+    thumbnailUrl: string | null;
+    isCompleted: boolean;
+    /**
+     * @min 0
+     * @max 100
+     */
+    progressPercentage: number;
+  }[];
+}
+
 export interface MarkCourseOpenedResponse {
   data: null;
 }
@@ -45198,6 +45214,27 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     ) =>
       this.request<GetStudentDashboardSummaryResponse, any>({
         path: `/api/course/dashboard-summary`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseControllerGetLearningHistory
+     * @request GET:/api/course/learning-history
+     */
+    courseControllerGetLearningHistory: (
+      query?: {
+        /** @default "en" */
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetLearningHistoryResponse, any>({
+        path: `/api/course/learning-history`,
         method: "GET",
         query: query,
         format: "json",

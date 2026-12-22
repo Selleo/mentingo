@@ -1,3 +1,4 @@
+import { NotFoundException } from "@nestjs/common";
 import {
   ALLOWED_QA_SETTINGS,
   PERMISSIONS,
@@ -22,11 +23,12 @@ import { AdminLessonService } from "src/lesson/services/adminLesson.service";
 import { OUTBOX_STATUSES } from "src/outbox/outbox.types";
 import { SettingsService } from "src/settings/settings.service";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
-import { activityLogs, outboxEvents } from "src/storage/schema";
+import { activityLogs, outboxEvents, secrets } from "src/storage/schema";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
 import { createCategoryFactory } from "../../../test/factory/category.factory";
 import { createCourseFactory } from "../../../test/factory/course.factory";
+import { createSecretFactory } from "../../../test/factory/secret.factory";
 import { createUserFactory } from "../../../test/factory/user.factory";
 import { truncateAllTables } from "../../../test/helpers/test-helpers";
 import { waitForOutbox } from "../../../test/helpers/wait-for-outbox";
@@ -68,6 +70,7 @@ describe("Activity Logs E2E", () => {
   let courseFactory: ReturnType<typeof createCourseFactory>;
   let categoryFactory: ReturnType<typeof createCategoryFactory>;
   let userFactory: ReturnType<typeof createUserFactory>;
+  let secretFactory: ReturnType<typeof createSecretFactory>;
 
   let globalSettingsId: UUIDType;
   let currentAdminUser: CurrentUserType;
@@ -100,6 +103,7 @@ describe("Activity Logs E2E", () => {
     courseFactory = createCourseFactory(db);
     categoryFactory = createCategoryFactory(db);
     userFactory = createUserFactory(db);
+    secretFactory = createSecretFactory(envService);
   }, 60000);
 
   afterAll(async () => {
@@ -174,6 +178,12 @@ describe("Activity Logs E2E", () => {
       50,
     );
   };
+
+  const corruptStoredSecret = (secretName: string) =>
+    baseDb
+      .update(secrets)
+      .set({ encryptedDekTag: Buffer.alloc(16).toString("base64") })
+      .where(eq(secrets.secretName, secretName));
 
   const parseMetadata = (metadata: any) =>
     typeof metadata === "string" ? JSON.parse(metadata) : metadata;
@@ -767,6 +777,68 @@ describe("Activity Logs E2E", () => {
       expect(log.resourceId).toBeNull();
       expect(log.actorId).toBe(currentAdminUser.userId);
       expect(changedFields).toEqual(expect.arrayContaining(envKeys));
+      expect(metadata).toMatchObject({
+        before: { STRIPE_SECRET_KEY: "not_set", STRIPE_WEBHOOK_SECRET: "not_set" },
+        after: { STRIPE_SECRET_KEY: "set", STRIPE_WEBHOOK_SECRET: "set" },
+        context: { integration: "stripe" },
+      });
+      expect(JSON.stringify(metadata)).not.toContain("test_value");
+    });
+
+    it("overwrites a stored secret that can no longer be decrypted", async () => {
+      await inTenant(() => secretFactory.create({ name: "OPENAI_API_KEY", value: "sk-old" }));
+      await corruptStoredSecret("OPENAI_API_KEY");
+
+      await inTenant(() =>
+        envService.bulkUpsertEnv([{ name: "OPENAI_API_KEY", value: "sk-new" }], currentAdminUser),
+      );
+
+      const [log] = await waitForLogs({ resourceType: ACTIVITY_LOG_RESOURCE_TYPES.INTEGRATION });
+
+      await expect(inTenant(() => envService.getEnv("OPENAI_API_KEY"))).resolves.toEqual({
+        name: "OPENAI_API_KEY",
+        value: "sk-new",
+      });
+      expect(parseMetadata(log.metadata)).toMatchObject({
+        changedFields: ["OPENAI_API_KEY"],
+        before: { OPENAI_API_KEY: "set" },
+        after: { OPENAI_API_KEY: "changed" },
+      });
+    });
+
+    it("removes a stored secret that can no longer be decrypted", async () => {
+      await inTenant(() => secretFactory.create({ name: "OPENAI_API_KEY", value: "sk-old" }));
+      await corruptStoredSecret("OPENAI_API_KEY");
+
+      await inTenant(() => envService.removeEnvValues(["OPENAI_API_KEY"], currentAdminUser));
+
+      const [log] = await waitForLogs({ resourceType: ACTIVITY_LOG_RESOURCE_TYPES.INTEGRATION });
+
+      await expect(inTenant(() => envService.getEnv("OPENAI_API_KEY"))).rejects.toThrow(
+        NotFoundException,
+      );
+      expect(parseMetadata(log.metadata)).toMatchObject({
+        changedFields: ["OPENAI_API_KEY"],
+        before: { OPENAI_API_KEY: "set" },
+        after: { OPENAI_API_KEY: "not_set" },
+      });
+    });
+
+    it("records the saved keys when a secret is saved again with the same value", async () => {
+      await inTenant(() => secretFactory.create({ name: "OPENAI_API_KEY", value: "sk-same" }));
+
+      await inTenant(() =>
+        envService.bulkUpsertEnv([{ name: "OPENAI_API_KEY", value: "sk-same" }], currentAdminUser),
+      );
+
+      const [log] = await waitForLogs({ resourceType: ACTIVITY_LOG_RESOURCE_TYPES.INTEGRATION });
+
+      expect(parseMetadata(log.metadata)).toMatchObject({
+        changedFields: ["OPENAI_API_KEY"],
+        before: { OPENAI_API_KEY: "set" },
+        after: { OPENAI_API_KEY: "set" },
+        context: { integration: "openAI" },
+      });
     });
   });
 
