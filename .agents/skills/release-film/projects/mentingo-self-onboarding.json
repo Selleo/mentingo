@@ -5597,7 +5597,7 @@
             "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
           ],
           "actions": [
-            "Open account settings and choose another supported interface language.",
+            "Open the Account tab in Settings and choose another supported interface language.",
             "Save if prompted and navigate to another app page.",
             "Return to the original recording language."
           ],
@@ -5637,7 +5637,7 @@
             "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
           ],
           "actions": [
-            "Open account settings.",
+            "Open the Account tab in Settings.",
             "Reset onboarding using the visible action and confirmation.",
             "Open an eligible learner page."
           ],
@@ -5677,7 +5677,7 @@
             "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
           ],
           "actions": [
-            "Open notification preferences in account settings.",
+            "Open the Notifications tab in Settings.",
             "Change a supported preference and save.",
             "Reopen settings."
           ],
@@ -5717,7 +5717,7 @@
             "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
           ],
           "actions": [
-            "Open the password controls in account settings.",
+            "Open the Security tab in Settings.",
             "Enter the current synthetic password and a new matching password.",
             "Save and sign in again with the new demo password."
           ],
@@ -5758,9 +5758,9 @@
             "Keep a seeded administrator session available; restore the isolated tenant's initial policy off camera."
           ],
           "actions": [
-            "Open Organization settings and inspect enabled login methods.",
-            "Change invite-only or SSO enforcement for a disposable isolated tenant.",
-            "Save and inspect the matching registration/login availability."
+            "Open the Login methods tab in Settings and inspect enabled login methods.",
+            "Switch a login method, or open the Organization tab and switch invite-only registration, for a disposable isolated tenant.",
+            "Inspect the matching registration/login availability."
           ],
           "outcomes": [
             "The chosen account-access policy takes effect."
@@ -5799,7 +5799,7 @@
             "Known test MFA secrets are available for any staged account required to verify."
           ],
           "actions": [
-            "Open organization security settings.",
+            "Open the Login methods tab in Settings and find the MFA requirement.",
             "Choose the roles that require MFA and save.",
             "Inspect the setting and its effect on a disposable matching account."
           ],
@@ -5911,7 +5911,7 @@
             "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
           ],
           "actions": [
-            "Open platform customization.",
+            "Open the Platform appearance tab in Settings.",
             "Upload a neutral local logo or login/certificate background fixture.",
             "Save, inspect its visible use and remove or restore the disposable asset."
           ],
@@ -5951,7 +5951,7 @@
             "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
           ],
           "actions": [
-            "Open theme customization and change primary/contrast colors.",
+            "Open the Platform appearance tab in Settings and change primary/contrast colors.",
             "Preview then cancel the change.",
             "Choose another valid combination and save it."
           ],
@@ -5991,7 +5991,7 @@
             "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
           ],
           "actions": [
-            "Open the registration form builder.",
+            "Open the Organization tab in Settings and find the registration form builder.",
             "Add a localized checkbox, choose required/optional and reorder it.",
             "Save and inspect the isolated registration page."
           ],

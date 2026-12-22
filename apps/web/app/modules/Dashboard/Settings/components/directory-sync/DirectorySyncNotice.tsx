@@ -26,7 +26,7 @@ export function DirectorySyncNotice({ tone, title, children, testId }: Directory
   return (
     <div
       className={cn(
-        "flex gap-3 rounded-lg border p-4",
+        "flex gap-mds-12 rounded-mds-field border p-mds-16",
         match(tone)
           .with(NOTICE_TONES.INFO, () => "border-primary-200 bg-primary-50 text-neutral-900")
           .with(NOTICE_TONES.WARNING, () => "border-warning-200 bg-warning-50 text-neutral-900")
@@ -36,8 +36,8 @@ export function DirectorySyncNotice({ tone, title, children, testId }: Directory
       data-testid={testId}
     >
       <NoticeIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-      <div className="min-w-0 space-y-1 text-sm">
-        <p className="font-semibold">{title}</p>
+      <div className="flex min-w-0 flex-col gap-mds-4 text-xs leading-5">
+        <p className="text-sm font-semibold">{title}</p>
         {children}
       </div>
     </div>

@@ -3,8 +3,6 @@ import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useUploadBackgroundImage } from "~/api/mutations/admin/useUploadBackgroundImage";
-import { IMAGE_UPLOAD_SIZES } from "~/components/FileUploadInput/imageUpload.constants";
-import ImageUploadInput from "~/components/FileUploadInput/ImageUploadInput";
 import { Icon } from "~/components/Icon";
 import { useHandleImageUpload } from "~/hooks/useHandleImageUpload";
 
@@ -50,34 +48,27 @@ export function OrganizationLoginBackgroundUpload({
       id="organization-login-background-image-upload"
       testId={SETTINGS_PAGE_HANDLES.LOGIN_BACKGROUND_CARD}
       title={t("organizationLoginBackgroundImageUpload.title")}
-      description={t("organizationLoginBackgroundImageUpload.description")}
-    >
-      <ImageUploadInput
-        field={{ value: backgroundImage || undefined }}
-        handleImageUpload={handleImageUpload}
-        isUploading={isUploading || isPending}
-        imageUrl={backgroundImage}
-        fileInputRef={fileInputRef}
-        variant="video"
-        size={IMAGE_UPLOAD_SIZES.COMPACT}
-        detailsText={t("organizationLoginBackgroundImageUpload.field.imageRequirements", {
-          maxSize: formatFileSize(MAX_SETTINGS_IMAGE_FILE_SIZE_BYTES),
-        })}
-        inputTestId={SETTINGS_PAGE_HANDLES.LOGIN_BACKGROUND_INPUT}
-        actions={
-          backgroundImage && (
-            <BrandingImageAction
-              label={t("organizationLoginBackgroundImageUpload.button.removeBackgroundImage")}
-              onClick={removeImage}
-              testId={SETTINGS_PAGE_HANDLES.LOGIN_BACKGROUND_REMOVE}
-              isDestructive
-            >
-              <Icon name="TrashIcon" className="size-4" />
-            </BrandingImageAction>
-          )
-        }
-      />
-      {isUploading && <p className="details-md text-neutral-500">{t("common.button.uploading")}</p>}
-    </BrandingImageTile>
+      imageUrl={backgroundImage}
+      requirements={t("organizationLoginBackgroundImageUpload.field.imageRequirements", {
+        maxSize: formatFileSize(MAX_SETTINGS_IMAGE_FILE_SIZE_BYTES),
+      })}
+      isUploading={isUploading || isPending}
+      onSelectFile={handleImageUpload}
+      inputId="login-background-image"
+      inputTestId={SETTINGS_PAGE_HANDLES.LOGIN_BACKGROUND_INPUT}
+      fileInputRef={fileInputRef}
+      actions={
+        backgroundImage && (
+          <BrandingImageAction
+            label={t("organizationLoginBackgroundImageUpload.button.removeBackgroundImage")}
+            onClick={removeImage}
+            testId={SETTINGS_PAGE_HANDLES.LOGIN_BACKGROUND_REMOVE}
+            isDestructive
+          >
+            <Icon name="TrashIcon" className="size-4" />
+          </BrandingImageAction>
+        )
+      }
+    />
   );
 }

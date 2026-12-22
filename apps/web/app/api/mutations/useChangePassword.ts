@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
+import { getTranslatedApiErrorMessage } from "~/api/utils/getTranslatedApiErrorMessage";
 import { useToast } from "~/components/ui/use-toast";
 
 import { ApiClient } from "../api-client";
@@ -9,8 +10,6 @@ import { useCurrentUserSuspense } from "../queries/useCurrentUser";
 import { queryClient } from "../queryClient";
 
 import type { ChangePasswordBody } from "../generated-api";
-import type { AxiosError } from "axios";
-import type { ApiErrorResponse } from "~/api/types";
 
 type ChangePasswordOptions = {
   data: ChangePasswordBody;
@@ -44,10 +43,11 @@ export function useChangePassword() {
         ),
       });
     },
-    onError: (error: AxiosError) => {
-      const { message } = error.response?.data as ApiErrorResponse;
-
-      toast({ description: t(message), variant: "destructive" });
+    onError: (error) => {
+      toast({
+        variant: "destructive",
+        description: getTranslatedApiErrorMessage(error, t, t("common.toast.somethingWentWrong")),
+      });
     },
   });
 }

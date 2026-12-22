@@ -191,7 +191,16 @@
       "untrustedDirectory": "Dieses Konto gehört nicht zum Entra-ID-Verzeichnis Ihrer Organisation.",
       "save": "Anmeldemethoden konnten nicht gespeichert werden.",
       "load": "Anmeldemethoden konnten nicht geladen werden."
-    }
+    },
+    "methodDescriptions": {
+      "password": "E-Mail und Passwort",
+      "magicLink": "Einmaliger Anmeldelink per E-Mail, ohne Passwort",
+      "google": "Google-Workspace-Konto",
+      "microsoft": "Microsoft-365-Konto",
+      "slack": "Slack-Workspace-Konto",
+      "entraId": "Single Sign-on für die gesamte Organisation"
+    },
+    "requiresConfiguration": "Erfordert Konfiguration in der Umgebung"
   },
   "mcpConnection": {
     "platformLogo": "Plattformlogo",
@@ -2052,7 +2061,11 @@
         "slack_authorization": "Slack OAuth",
         "openAI": "OpenAI",
         "luma": "Luma",
-        "livekit": "LiveKit"
+        "livekit": "LiveKit",
+        "competencies": "Kompetenzen",
+        "google_calendar": "Google Kalender",
+        "entra_id_authorization": "Microsoft Entra ID",
+        "google_workspace_directory_sync": "Google-Workspace-Verzeichnissynchronisierung"
       },
       "serviceDescriptions": {
         "phishing": "Führen Sie kontrollierte Übungen durch und weisen Sie nach riskanten Aktionen Schulungen zu.",
@@ -2065,7 +2078,11 @@
         "slack_authorization": "Erlauben Sie Benutzern, sich mit ihrem Slack-Konto anzumelden",
         "openAI": "Aktivieren Sie AI Mentor-Funktionen",
         "luma": "Aktivieren Sie die Funktionen zur KI-Kursgenerierung",
-        "livekit": "Konfigurieren Sie LiveKit, um Online-Video-Sitzungen für Live-Schulung zu aktivieren. Ohne LiveKit sind nur Offline-Trainings verfügbar."
+        "livekit": "Konfigurieren Sie LiveKit, um Online-Video-Sitzungen für Live-Schulung zu aktivieren. Ohne LiveKit sind nur Offline-Trainings verfügbar.",
+        "competencies": "Kompetenzprofile und Bewertungen der Personen in deiner Organisation verfolgen.",
+        "google_calendar": "Live-Trainings mit Google-Kalendern synchronisieren.",
+        "entra_id_authorization": "Anmeldung über das Entra-ID-Verzeichnis deiner Organisation erlauben",
+        "google_workspace_directory_sync": "Benutzer und Gruppen aus Google Workspace synchronisieren."
       }
     }
   },
@@ -5161,10 +5178,13 @@
     },
     "tabs": {
       "account": "Konto",
-      "integrations": "Integrationen",
+      "notifications": "Benachrichtigungen",
+      "security": "Sicherheit",
       "organization": "Organisation",
+      "loginMethods": "Anmeldemethoden",
       "platformCustomization": "Plattformanpassung",
-      "features": "Funktionen"
+      "features": "Funktionen",
+      "integrations": "Integrationen"
     },
     "breadcrumbs": {
       "settings": "Einstellungen"
@@ -5179,6 +5199,44 @@
       "newsSettingUpdatedSuccessfully": "Nachrichteneinstellungen erfolgreich aktualisiert",
       "articlesSettingUpdatedSuccessfully": "Die Einstellungen der Wissensdatenbank wurden erfolgreich aktualisiert",
       "learningPathsUpdatedSuccessfully": "Die Entwicklungspfad-Einstellungen wurden erfolgreich aktualisiert"
+    },
+    "account": {
+      "personalDetails": {
+        "title": "Persönliche Daten",
+        "description": "Name, Foto und Beschreibung sind für andere Teilnehmende in Diskussionen sichtbar."
+      },
+      "photo": {
+        "label": "Foto",
+        "hint": "JPG, PNG oder WEBP, bis {{maxSize}}",
+        "currentPhoto": "Aktuelles Foto",
+        "newPhoto": "Neues Foto – zum Übernehmen speichern",
+        "noPhoto": "Noch kein Foto",
+        "change": "Ändern",
+        "remove": "Foto entfernen",
+        "cropTitle": "Foto zuschneiden",
+        "apply": "Übernehmen",
+        "tooLarge": "Die Datei ist zu groß. Maximale Größe: {{maxSize}}."
+      },
+      "field": {
+        "firstName": "Vorname",
+        "lastName": "Nachname",
+        "about": "Über mich",
+        "contactEmailHint": "Kontaktadresse, die in deinem Profil angezeigt wird"
+      },
+      "validation": {
+        "nameRequired": "Dieses Feld ist erforderlich"
+      },
+      "saveChanges": "Änderungen speichern",
+      "languageRegion": {
+        "title": "Sprache",
+        "description": "Sprache der Oberfläche und von Kursen, die in mehreren Sprachen verfügbar sind.",
+        "interfaceLanguage": "Sprache der Oberfläche"
+      },
+      "introduction": {
+        "title": "Einführung",
+        "description": "Eine kurze Tour durch die Plattform, die du nach der ersten Anmeldung siehst.",
+        "button": "Einführung erneut anzeigen"
+      }
     }
   },
   "certificateBackgroundUpload": {
@@ -5294,8 +5352,13 @@
       "linkOnlyHint": "Nur reiner Text mit Links.",
       "addLink": "Link hinzufügen",
       "archive": "Archiv",
-      "restore": "Wiederherstellen"
-    }
+      "restore": "Wiederherstellen",
+      "missingLanguages": "Füge eine Beschriftung hinzu in: {{languages}}"
+    },
+    "sectionTitle": "Registrierung",
+    "sectionDescription": "Wer der Plattform beitreten kann und wie.",
+    "inviteOnlyTitle": "Registrierung nur auf Einladung",
+    "inviteOnlyDescription": "Nur von einem Administrator eingeladene Personen können ein Konto erstellen"
   },
   "mfa": {
     "setup": {
@@ -5323,9 +5386,9 @@
     }
   },
   "MFAEnforcementView": {
-    "header": "Rollenbasierte Durchsetzung der Multi-Faktor-Authentifizierung",
+    "header": "MFA-Pflicht",
     "subHeader": "Erzwingen Sie MFA für bestimmte Benutzerrollen",
-    "description": "Mit dieser Einstellung können Sie die Multi-Faktor-Authentifizierung (MFA) für bestimmte Benutzerrollen innerhalb Ihrer Organisation erzwingen.",
+    "description": "Rollen, die sich mit einem Code aus einer Authenticator-App anmelden müssen.",
     "roles": {
       "admin": "Administrator",
       "student": "Student",
@@ -5508,7 +5571,11 @@
   },
   "brandingImages": {
     "title": "Markenbilder",
-    "description": "Logos und Hintergrundbilder für die Plattform, die Anmeldeseite und Zertifikate."
+    "description": "Logos und Hintergrundbilder für die Plattform, die Anmeldeseite und Zertifikate.",
+    "change": "Ändern",
+    "upload": "Hochladen",
+    "currentImage": "Aktuelles Bild",
+    "noImage": "Kein Bild hochgeladen"
   },
   "organizationTheme": {
     "title": "Organisationsthema",
@@ -5668,7 +5735,11 @@
       "resourceNotFound": "Ressource nicht gefunden",
       "successfullyDeletedFile": "Datei erfolgreich gelöscht"
     },
-    "addButton": "Neue Datei hinzufügen"
+    "addButton": "Neue Datei hinzufügen",
+    "dropzone": {
+      "title": "Weitere Datei hinzufügen",
+      "hint": "PDF · {{current}} von {{max}} Dateien"
+    }
   },
   "richTextEditor": {
     "placeholder": {
