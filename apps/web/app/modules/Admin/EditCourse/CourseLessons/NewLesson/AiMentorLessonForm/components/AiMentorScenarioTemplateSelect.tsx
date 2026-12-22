@@ -21,7 +21,7 @@ export const AiMentorScenarioTemplateSelect = ({
       <h3 className="mb-3 text-sm font-semibold text-neutral-900">
         {t("adminCourseView.curriculum.lesson.aiMentorConfiguration.scenarioTemplates.label")}
       </h3>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="flex flex-wrap gap-2">
         {AI_MENTOR_SCENARIO_TEMPLATES.map((template) => (
           <Button
             key={template}
@@ -29,12 +29,10 @@ export const AiMentorScenarioTemplateSelect = ({
             variant="outline"
             size="sm"
             data-testid={`curriculum-ai-mentor-scenario-template-${template}`}
-            className="box-border min-w-0 justify-center px-4 text-center"
+            className="px-4"
             onClick={() => onSelect(template)}
           >
-            <span className="block w-full truncate">
-              {t(`adminCourseView.curriculum.lesson.other.${template}`)}
-            </span>
+            {t(`adminCourseView.curriculum.lesson.other.${template}`)}
           </Button>
         ))}
       </div>

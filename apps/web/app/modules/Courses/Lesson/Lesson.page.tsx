@@ -1,4 +1,4 @@
-import { useLocation, useNavigate, useParams } from "@remix-run/react";
+import { useLocation, useNavigate, useParams, useSearchParams } from "@remix-run/react";
 import { first, get, last, orderBy } from "lodash-es";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -21,8 +21,14 @@ import {
   COURSE_OVERVIEW_TAB_SEARCH_PARAM,
   COURSE_OVERVIEW_TABS,
 } from "~/modules/Courses/CourseView/TableOfContent/CourseOverviewTabs";
+import {
+  DRAFT_LESSON_CHAPTER_PARAM,
+  DRAFT_LESSON_TYPE_PARAM,
+  isLessonType,
+} from "~/modules/Courses/Lesson/draftLessonUrl";
 import { LearningModeBanner } from "~/modules/Courses/Lesson/LearningModeBanner";
 import { LessonContent } from "~/modules/Courses/Lesson/LessonContent";
+import { DraftLesson } from "~/modules/Courses/Lesson/LessonDraft";
 import { LessonEditModeBanner } from "~/modules/Courses/Lesson/LessonEditModeBanner";
 import { LessonEditorProvider } from "~/modules/Courses/Lesson/LessonEditorContext";
 import { LessonSideColumn } from "~/modules/Courses/Lesson/LessonSideColumn";
@@ -56,6 +62,10 @@ export default function LessonPage() {
   const location = useLocation();
   const { t } = useTranslation();
   const { courseId = "", lessonId = "" } = useParams();
+  // Edit mode mock: "Add lesson" opens an empty lesson here instead of the one in the URL.
+  const [searchParams] = useSearchParams();
+  const draftLessonType = searchParams.get(DRAFT_LESSON_TYPE_PARAM);
+  const draftChapterId = searchParams.get(DRAFT_LESSON_CHAPTER_PARAM);
 
   const { language, setLanguage } = useLanguageStore();
   const { data: user } = useCurrentUser();
@@ -254,21 +264,30 @@ export default function LessonPage() {
               {/* Above the lesson content only, so the side column starts at the top. */}
               <div className="flex w-full min-w-0 flex-col gap-6">
                 <LessonEditModeBanner />
-                <LessonContent
-                  showPreviewNotice
-                  focusTitleOnMount={focusedLessonId !== lessonId}
-                  onTitleFocused={() => setFocusedLessonId(lessonId)}
-                  key={`${lesson.id}:${lesson.learningStateId ?? "current"}`}
-                  lesson={lesson}
-                  course={course}
-                  handlePrevious={() => handlePrevLesson(lessonId, course.chapters)}
-                  handleNext={() => handleNextLesson(lessonId, course.chapters)}
-                  isFirstLesson={isFirst}
-                  isLastLesson={isLast}
-                  lessonLoading={lessonLoading}
-                />
+                {isLessonType(draftLessonType) && draftChapterId ? (
+                  <DraftLesson type={draftLessonType} course={course} chapterId={draftChapterId} />
+                ) : (
+                  <LessonContent
+                    showPreviewNotice
+                    focusTitleOnMount={focusedLessonId !== lessonId}
+                    onTitleFocused={() => setFocusedLessonId(lessonId)}
+                    key={`${lesson.id}:${lesson.learningStateId ?? "current"}`}
+                    lesson={lesson}
+                    course={course}
+                    handlePrevious={() => handlePrevLesson(lessonId, course.chapters)}
+                    handleNext={() => handleNextLesson(lessonId, course.chapters)}
+                    isFirstLesson={isFirst}
+                    isLastLesson={isLast}
+                    lessonLoading={lessonLoading}
+                  />
+                )}
               </div>
-              <LessonSideColumn course={course} lessonId={lessonId} />
+              {/* With a draft open no saved lesson is current. */}
+              <LessonSideColumn
+                course={course}
+                lessonId={isLessonType(draftLessonType) && draftChapterId ? "" : lessonId}
+                isDraftQuiz={draftLessonType === "quiz" && Boolean(draftChapterId)}
+              />
             </div>
           </LessonEditorProvider>
         </div>

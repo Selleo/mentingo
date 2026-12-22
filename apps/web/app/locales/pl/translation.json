@@ -5041,7 +5041,7 @@
         "dropHint": "Przeciągnij obrazek tutaj albo kliknij, aby wybrać",
         "change": "Zmień obrazek",
         "ai": "Wygeneruj obrazek z AI",
-        "aiPlaceholder": "Np. kolorowa ilustracja trzech jabłek i dwóch gruszek na stole",
+        "aiPlaceholder": "Opisz obrazek, np. prosty schemat obiegu wody w przyrodzie",
         "generating": "AI tworzy obrazek…",
         "label": "Obrazek pytania"
       },
@@ -5051,8 +5051,38 @@
         "newWordPlaceholder": "Nowe słowo"
       },
       "questionFeedback": {
-        "add": "Dodaj informację zwrotną (opcjonalnie)",
+        "add": "Dodaj informację zwrotną",
+        "optional": "(opcjonalnie)",
         "placeholder": "Np. co kursant powinien wynieść z tego pytania"
+      },
+      "addLesson": {
+        "label": "Dodaj lekcję:",
+        "added": "Dodano lekcję: {{type}}",
+        "newLesson": "Nowa lekcja"
+      },
+      "quizSettings": {
+        "title": "Ustawienia quizu",
+        "open": "Ustawienia",
+        "done": "Gotowe",
+        "thresholdLabel": "Próg zaliczenia",
+        "threshold": "{{value}}%",
+        "timeLabel": "Limit czasu",
+        "timeLimit": "{{minutes}} min",
+        "noLimit": "Bez limitu",
+        "attemptsLabel": "Limit prób",
+        "attempts": "{{count}}, potem blokada {{hours}} h",
+        "orderLabel": "Kolejność pytań",
+        "orderAuthor": "Jak w quizie",
+        "orderRandom": "Losowa",
+        "feedbackLabel": "Informacja zwrotna",
+        "feedbackFull": "Wynik i komunikaty",
+        "noMessagesWarning": "Nie wpisano komunikatów",
+        "feedbackScoreOnly": "Tylko wynik",
+        "feedbackNone": "Brak"
+      },
+      "draftLesson": {
+        "chapter": "Rozdział {{number}}",
+        "titlePlaceholder": "Tytuł lekcji"
       },
       "aiNotes": {
         "panelTitle": "Asystent AI",

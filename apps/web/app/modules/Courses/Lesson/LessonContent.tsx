@@ -27,6 +27,7 @@ import { LessonContentRenderer } from "./LessonContentRenderer";
 import { LESSON_KICKER_CLASS_NAME } from "./lessonKicker";
 import { LessonVideoProgressStrip } from "./LessonVideoProgressStrip";
 import { createLessonVideoProgressStore } from "./LessonVideoProgressStrip.utils";
+import { QuizSettingsBox } from "./QuizSettingsBox";
 import { RequiredVideoLeaveGuard } from "./RequiredVideoLeaveGuard";
 import { getLessonPosition, isNextBlocked, isPreviousBlocked } from "./utils";
 
@@ -132,9 +133,11 @@ export const LessonContent = ({
   useEffect(() => {
     if (!focusTitleOnMount) return;
 
-    titleRef.current?.focus();
+    // In edit mode the title is typed over in place, so focusing it would put a caret in it as if
+    // editing had started; there the focus stays where it is.
+    if (!isAdminExperience) titleRef.current?.focus();
     onTitleFocused?.();
-  }, [focusTitleOnMount, onTitleFocused]);
+  }, [focusTitleOnMount, onTitleFocused, isAdminExperience]);
 
   const pauseAllLessonMedia = useCallback(() => {
     pauseAllLessonVideos();
@@ -376,6 +379,12 @@ export const LessonContent = ({
         >
           {lesson.title}
         </h1>
+        {isAdminExperience && lesson.type === LessonType.QUIZ && (
+          <QuizSettingsBox
+            settings={lesson}
+            questionsCount={lesson.quizDetails?.questions.length ?? 0}
+          />
+        )}
       </div>
 
       {showPreviewNotice && <CoursePreviewNotice lessonType={lesson.type} />}

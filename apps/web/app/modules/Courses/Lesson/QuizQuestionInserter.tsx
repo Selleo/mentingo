@@ -55,11 +55,13 @@ const OPEN_QUESTION_TYPES: QuestionTypeChoice[] = [
 
 type QuizQuestionInserterProps = {
   onAdd: (type: QuizQuestion["type"]) => void;
+  /** An empty quiz has nothing to hover between: the button shows, with its label, from the start. */
+  isAlwaysShown?: boolean;
 };
 
 // A gap between quiz questions in edit mode: hovering it shows a dashed line with a plus, like the
 // "Add block" line in a lesson's text. The plus opens the question types.
-export function QuizQuestionInserter({ onAdd }: QuizQuestionInserterProps) {
+export function QuizQuestionInserter({ onAdd, isAlwaysShown = false }: QuizQuestionInserterProps) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -84,7 +86,7 @@ export function QuizQuestionInserter({ onAdd }: QuizQuestionInserterProps) {
         aria-hidden="true"
         className={cn(
           "absolute inset-x-0 border-t border-dashed border-primary-300 opacity-0 transition-opacity group-hover/gap:opacity-100",
-          isOpen && "opacity-100",
+          (isOpen || isAlwaysShown) && "opacity-100",
         )}
       />
       <DropdownMenu modal={false} open={isOpen} onOpenChange={setIsOpen}>
@@ -93,12 +95,17 @@ export function QuizQuestionInserter({ onAdd }: QuizQuestionInserterProps) {
             type="button"
             aria-label={t("adminCourseView.curriculum.lesson.button.addQuestion")}
             className={cn(
-              "group relative flex h-9 min-w-9 items-center justify-center gap-mds-8 rounded-full border border-brand bg-background px-mds-8 text-brand opacity-0 shadow-lg transition-all hover:px-mds-16 focus-visible:px-mds-16 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--mds-color-focus-outline)] group-hover/gap:opacity-100 data-[state=open]:px-mds-16",
-              isOpen && "opacity-100",
+              "group relative flex h-7 min-w-7 items-center justify-center gap-mds-4 rounded-full border border-brand bg-background px-mds-8 text-brand opacity-0 shadow-lg transition-all hover:px-mds-12 focus-visible:px-mds-12 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--mds-color-focus-outline)] group-hover/gap:opacity-100 data-[state=open]:px-mds-12",
+              (isOpen || isAlwaysShown) && "px-mds-12 opacity-100",
             )}
           >
-            <Plus aria-hidden="true" className="size-4 shrink-0" strokeWidth={3} />
-            <span className="hidden whitespace-nowrap text-mds-button-sm font-semibold group-hover:inline group-focus-visible:inline group-data-[state=open]:inline">
+            <Plus aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={3} />
+            <span
+              className={cn(
+                "hidden whitespace-nowrap text-[0.75rem] font-semibold group-hover:inline group-focus-visible:inline group-data-[state=open]:inline",
+                isAlwaysShown && "inline",
+              )}
+            >
               {t("adminCourseView.curriculum.lesson.button.addQuestion")}
             </span>
           </button>

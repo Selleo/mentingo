@@ -28,6 +28,7 @@ import { formatDuration } from "~/modules/Courses/utils/formatDuration";
 import { LEARNING_HANDLES } from "../../../../e2e/data/learning/handles";
 import { getChaptersWithAccess } from "../utils";
 
+import { ChapterLessonInserter } from "./ChapterLessonInserter";
 import { ChapterProgressRing } from "./ChapterProgressRing";
 import { LessonStateIcon } from "./LessonStateIcon";
 import {
@@ -57,7 +58,7 @@ export const LessonSidebar = ({
 }: LessonSidebarProps) => {
   const { t } = useTranslation();
   const { state } = useLocation();
-  const { isCourseStudentModeActive, isPreviewMode } = useCourseAccessProvider();
+  const { isCourseStudentModeActive, isPreviewMode, isAdminExperience } = useCourseAccessProvider();
 
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [activeChapter, setActiveChapter] = useState<string | undefined>(
@@ -370,6 +371,14 @@ export const LessonSidebar = ({
                                     </li>
                                   );
                                 },
+                              )}
+                              {isAdminExperience && (
+                                <ChapterLessonInserter
+                                  courseSlug={course.slug}
+                                  chapterId={id}
+                                  routeLessonId={lessons?.[0]?.id ?? lessonId}
+                                  isCompact
+                                />
                               )}
                             </ol>
                           </AccordionContent>

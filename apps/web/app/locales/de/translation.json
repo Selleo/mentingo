@@ -4769,7 +4769,7 @@
         "dropHint": "Bild hierher ziehen oder klicken, um eines auszuwählen",
         "change": "Bild ändern",
         "ai": "Bild mit KI erstellen",
-        "aiPlaceholder": "Z. B. eine bunte Illustration von drei Äpfeln und zwei Birnen auf einem Tisch",
+        "aiPlaceholder": "Beschreibe das Bild, z. B. ein einfaches Schema des Wasserkreislaufs",
         "generating": "KI erstellt das Bild…",
         "label": "Bild zur Frage"
       },
@@ -4779,8 +4779,38 @@
         "newWordPlaceholder": "Neues Wort"
       },
       "questionFeedback": {
-        "add": "Feedback hinzufügen (optional)",
+        "add": "Feedback hinzufügen",
+        "optional": "(optional)",
         "placeholder": "Z. B. was Lernende aus dieser Frage mitnehmen sollen"
+      },
+      "addLesson": {
+        "label": "Lektion hinzufügen:",
+        "added": "Lektion hinzugefügt: {{type}}",
+        "newLesson": "Neue Lektion"
+      },
+      "quizSettings": {
+        "title": "Quiz-Einstellungen",
+        "open": "Einstellungen",
+        "done": "Fertig",
+        "thresholdLabel": "Bestehensgrenze",
+        "threshold": "{{value}} %",
+        "timeLabel": "Zeitlimit",
+        "timeLimit": "{{minutes}} Min.",
+        "noLimit": "Kein Limit",
+        "attemptsLabel": "Versuchslimit",
+        "attempts": "{{count}}, danach {{hours}} Std. Sperre",
+        "orderLabel": "Fragenreihenfolge",
+        "orderAuthor": "Wie im Quiz",
+        "orderRandom": "Zufällig",
+        "feedbackLabel": "Feedback",
+        "feedbackFull": "Ergebnis und Meldungen",
+        "noMessagesWarning": "Keine Meldungen eingetragen",
+        "feedbackScoreOnly": "Nur Ergebnis",
+        "feedbackNone": "Keins"
+      },
+      "draftLesson": {
+        "chapter": "Kapitel {{number}}",
+        "titlePlaceholder": "Titel der Lektion"
       },
       "aiNotes": {
         "panelTitle": "KI-Assistent",

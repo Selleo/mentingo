@@ -19,7 +19,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { match } from "ts-pattern";
 
-import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
 import {
@@ -148,16 +147,17 @@ export function EditableAnswerList({ question, kind }: EditableAnswerListProps) 
           </RadioGroup>
         </SortableContext>
       </DndContext>
-      <Button
+      {/* The plus sits in the grip column and the label where the answers' text starts. */}
+      <button
         type="button"
-        variant="ghost"
-        size="sm"
         onClick={addAnswer}
-        className="mt-mds-4 w-fit gap-mds-8"
+        className="group/add flex w-fit items-center gap-mds-4 rounded-mds-field-sm text-mds-button-sm font-semibold text-primary-700 transition-colors hover:text-primary-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--mds-color-focus-outline)]"
       >
-        <Plus aria-hidden="true" className="size-4" />
+        <span className="grid size-8 shrink-0 place-items-center rounded-mds-field-sm transition-colors group-hover/add:bg-primary-100">
+          <Plus aria-hidden="true" className="size-3.5" />
+        </span>
         {t("studentLessonView.editMode.answerEditor.add")}
-      </Button>
+      </button>
     </div>
   );
 }

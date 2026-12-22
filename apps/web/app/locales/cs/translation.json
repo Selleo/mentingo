@@ -4778,7 +4778,7 @@
         "dropHint": "Přetáhněte obrázek sem nebo klikněte a vyberte ho",
         "change": "Změnit obrázek",
         "ai": "Vytvořit obrázek pomocí AI",
-        "aiPlaceholder": "Např. barevná ilustrace tří jablek a dvou hrušek na stole",
+        "aiPlaceholder": "Popište obrázek, např. jednoduché schéma koloběhu vody v přírodě",
         "generating": "AI vytváří obrázek…",
         "label": "Obrázek otázky"
       },
@@ -4788,8 +4788,38 @@
         "newWordPlaceholder": "Nové slovo"
       },
       "questionFeedback": {
-        "add": "Přidat zpětnou vazbu (volitelné)",
+        "add": "Přidat zpětnou vazbu",
+        "optional": "(volitelné)",
         "placeholder": "Např. co si mají studující z této otázky odnést"
+      },
+      "addLesson": {
+        "label": "Přidat lekci:",
+        "added": "Lekce přidána: {{type}}",
+        "newLesson": "Nová lekce"
+      },
+      "quizSettings": {
+        "title": "Nastavení kvízu",
+        "open": "Nastavení",
+        "done": "Hotovo",
+        "thresholdLabel": "Hranice úspěchu",
+        "threshold": "{{value}} %",
+        "timeLabel": "Časový limit",
+        "timeLimit": "{{minutes}} min",
+        "noLimit": "Bez limitu",
+        "attemptsLabel": "Limit pokusů",
+        "attempts": "{{count}}, pak blokace {{hours}} h",
+        "orderLabel": "Pořadí otázek",
+        "orderAuthor": "Jako v kvízu",
+        "orderRandom": "Náhodné",
+        "feedbackLabel": "Zpětná vazba",
+        "feedbackFull": "Výsledek a zprávy",
+        "noMessagesWarning": "Nejsou zadány žádné zprávy",
+        "feedbackScoreOnly": "Pouze výsledek",
+        "feedbackNone": "Žádná"
+      },
+      "draftLesson": {
+        "chapter": "Kapitola {{number}}",
+        "titlePlaceholder": "Název lekce"
       },
       "aiNotes": {
         "panelTitle": "AI asistent",

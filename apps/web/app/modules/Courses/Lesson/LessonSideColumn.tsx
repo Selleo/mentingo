@@ -10,6 +10,8 @@ import type { GetCourseResponse } from "~/api/generated-api";
 type LessonSideColumnProps = {
   course: GetCourseResponse["data"];
   lessonId: string;
+  /** A new, unsaved quiz is open (edit mode mock): it gets the quiz AI panel too. */
+  isDraftQuiz?: boolean;
 };
 
 const PANEL_CLASS_NAME = "max-lg:h-[28rem] lg:min-h-0 lg:flex-1";
@@ -19,12 +21,14 @@ const PANEL_CLASS_NAME = "max-lg:h-[28rem] lg:min-h-0 lg:flex-1";
 // working one, beside a quiz a mock. Each scrolls on its own. Beside the lesson (lg and up) the
 // column has a fixed height: the screen below the top bar, with the same space above and below, so
 // the AI panel's message field is always in view.
-export function LessonSideColumn({ course, lessonId }: LessonSideColumnProps) {
+export function LessonSideColumn({ course, lessonId, isDraftQuiz = false }: LessonSideColumnProps) {
   const editor = useOptionalLessonEditor()?.editor;
   const { isAdminExperience } = useCourseAccessProvider();
-  const isQuiz = course.chapters.some((chapter) =>
-    chapter.lessons.some((lesson) => lesson.id === lessonId && lesson.type === "quiz"),
-  );
+  const isQuiz =
+    isDraftQuiz ||
+    course.chapters.some((chapter) =>
+      chapter.lessons.some((lesson) => lesson.id === lessonId && lesson.type === "quiz"),
+    );
   const showQuizPanel = !editor && isQuiz && isAdminExperience;
 
   if (!editor && !showQuizPanel) return <LessonSidebar course={course} lessonId={lessonId} />;

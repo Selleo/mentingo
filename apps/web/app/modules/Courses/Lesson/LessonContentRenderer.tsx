@@ -22,7 +22,7 @@ import type { LessonPreviewUser } from "~/modules/Courses/Lesson/types";
 // Lesson redesign typography for text lessons: design system fonts and colours (body text in
 // text-body, bold and headings in text), text blocks capped at 760px. Headings step down the design
 // system scale, below the lesson title (mds-h2): H1 mds-h3, H2 mds-h4, H3 mds-h5, H4 body.
-const LESSON_PROSE_CLASS_NAME = [
+export const LESSON_PROSE_CLASS_NAME = [
   "[&_.prose]:font-mds-text",
   "[&_.prose]:[--tw-prose-body:var(--mds-color-text-body)]",
   "[&_.prose]:[--tw-prose-bullets:var(--mds-color-text-body)]",

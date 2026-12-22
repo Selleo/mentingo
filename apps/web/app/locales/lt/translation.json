@@ -4773,7 +4773,7 @@
         "dropHint": "Nuvilkite paveikslėlį čia arba spustelėkite, kad pasirinktumėte",
         "change": "Keisti paveikslėlį",
         "ai": "Sukurti paveikslėlį su DI",
-        "aiPlaceholder": "Pvz., spalvinga iliustracija su trimis obuoliais ir dviem kriaušėmis ant stalo",
+        "aiPlaceholder": "Aprašykite paveikslėlį, pvz., paprastą vandens apytakos gamtoje schemą",
         "generating": "DI kuria paveikslėlį…",
         "label": "Klausimo paveikslėlis"
       },
@@ -4783,8 +4783,38 @@
         "newWordPlaceholder": "Naujas žodis"
       },
       "questionFeedback": {
-        "add": "Pridėti grįžtamąjį ryšį (neprivaloma)",
+        "add": "Pridėti grįžtamąjį ryšį",
+        "optional": "(neprivaloma)",
         "placeholder": "Pvz., ką besimokantieji turėtų išmokti iš šio klausimo"
+      },
+      "addLesson": {
+        "label": "Pridėti pamoką:",
+        "added": "Pamoka pridėta: {{type}}",
+        "newLesson": "Nauja pamoka"
+      },
+      "quizSettings": {
+        "title": "Testo nustatymai",
+        "open": "Nustatymai",
+        "done": "Atlikta",
+        "thresholdLabel": "Išlaikymo riba",
+        "threshold": "{{value}}%",
+        "timeLabel": "Laiko limitas",
+        "timeLimit": "{{minutes}} min.",
+        "noLimit": "Be limito",
+        "attemptsLabel": "Bandymų limitas",
+        "attempts": "{{count}}, po to {{hours}} val. blokavimas",
+        "orderLabel": "Klausimų tvarka",
+        "orderAuthor": "Kaip teste",
+        "orderRandom": "Atsitiktinė",
+        "feedbackLabel": "Grįžtamasis ryšys",
+        "feedbackFull": "Rezultatas ir pranešimai",
+        "noMessagesWarning": "Pranešimai neįrašyti",
+        "feedbackScoreOnly": "Tik rezultatas",
+        "feedbackNone": "Nėra"
+      },
+      "draftLesson": {
+        "chapter": "{{number}} skyrius",
+        "titlePlaceholder": "Pamokos pavadinimas"
       },
       "aiNotes": {
         "panelTitle": "DI asistentas",

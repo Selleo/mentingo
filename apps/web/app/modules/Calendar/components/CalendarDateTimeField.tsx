@@ -15,6 +15,8 @@ import { CalendarTimeSelect } from "./CalendarTimeSelect";
 
 type CalendarDateTimeFieldTimeInputVariant = "select" | "native";
 
+import type { FieldSize } from "~/components/ui/input";
+
 type CalendarDateTimeFieldProps = {
   label: string;
   tooltip?: string;
@@ -29,6 +31,8 @@ type CalendarDateTimeFieldProps = {
   timeSelectTestId?: string;
   onDateChange: (date: string) => void;
   onTimeChange: (time: string) => void;
+  /** Smaller fields, e.g. in a card beside other small inputs. */
+  fieldSize?: FieldSize;
 };
 
 const parseDateInputValue = (date: string) => {
@@ -52,6 +56,7 @@ export function CalendarDateTimeField({
   timeSelectTestId,
   onDateChange,
   onTimeChange,
+  fieldSize = "default",
 }: CalendarDateTimeFieldProps) {
   const { t } = useTranslation();
   const language = useLanguageStore((state) => state.language);
@@ -63,8 +68,11 @@ export function CalendarDateTimeField({
       <CalendarFormFieldLabel label={label} tooltip={tooltip} />
       <div
         className={cn("grid gap-2", {
-          "grid-cols-[1fr_8.5rem]": !hideTime && timeInputVariant === "select",
-          "grid-cols-[1fr_12rem]": !hideTime && timeInputVariant === "native",
+          "grid-cols-[minmax(0,1fr)_8.5rem]":
+            !hideTime && timeInputVariant === "select" && fieldSize === "default",
+          "grid-cols-[minmax(0,1fr)_6.5rem]":
+            !hideTime && timeInputVariant === "select" && fieldSize === "sm",
+          "grid-cols-[minmax(0,1fr)_12rem]": !hideTime && timeInputVariant === "native",
         })}
       >
         <Popover>
@@ -72,9 +80,10 @@ export function CalendarDateTimeField({
             <Button
               type="button"
               variant="field"
+              size={fieldSize}
               data-testid={dateButtonTestId}
               aria-label={label}
-              className={cn("w-full", { "text-mds-text-placeholder": !selectedDate })}
+              className={cn("w-full min-w-0", { "text-mds-text-placeholder": !selectedDate })}
             >
               <CalendarDays className="size-4 shrink-0 text-mds-text-muted" aria-hidden="true" />
               <span className="truncate text-left">
@@ -122,6 +131,7 @@ export function CalendarDateTimeField({
               stepMinutes={timeStepMinutes}
               testId={timeSelectTestId}
               onChange={onTimeChange}
+              size={fieldSize}
             />
           ))}
       </div>

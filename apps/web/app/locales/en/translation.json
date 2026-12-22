@@ -4770,7 +4770,7 @@
         "dropHint": "Drag an image here or click to choose one",
         "change": "Change image",
         "ai": "Generate image with AI",
-        "aiPlaceholder": "E.g. a colourful illustration of three apples and two pears on a table",
+        "aiPlaceholder": "Describe the image, e.g. a simple diagram of the water cycle",
         "generating": "AI is creating the image…",
         "label": "Question image"
       },
@@ -4780,8 +4780,38 @@
         "newWordPlaceholder": "New word"
       },
       "questionFeedback": {
-        "add": "Add feedback (optional)",
+        "add": "Add feedback",
+        "optional": "(optional)",
         "placeholder": "E.g. what learners should take away from this question"
+      },
+      "addLesson": {
+        "label": "Add lesson:",
+        "added": "Lesson added: {{type}}",
+        "newLesson": "New lesson"
+      },
+      "quizSettings": {
+        "title": "Quiz settings",
+        "open": "Settings",
+        "done": "Done",
+        "thresholdLabel": "Pass mark",
+        "threshold": "{{value}}%",
+        "timeLabel": "Time limit",
+        "timeLimit": "{{minutes}} min",
+        "noLimit": "No limit",
+        "attemptsLabel": "Attempt limit",
+        "attempts": "{{count}}, then a {{hours}} h lock",
+        "orderLabel": "Question order",
+        "orderAuthor": "As in the quiz",
+        "orderRandom": "Random",
+        "feedbackLabel": "Feedback",
+        "feedbackFull": "Score and messages",
+        "noMessagesWarning": "No messages written",
+        "feedbackScoreOnly": "Score only",
+        "feedbackNone": "None"
+      },
+      "draftLesson": {
+        "chapter": "Chapter {{number}}",
+        "titlePlaceholder": "Lesson title"
       },
       "aiNotes": {
         "panelTitle": "AI assistant",

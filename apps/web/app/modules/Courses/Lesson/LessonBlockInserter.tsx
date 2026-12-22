@@ -55,7 +55,7 @@ export const LESSON_BLOCK_INSERTER_TEST_ID = "lesson-block-inserter";
 export const LESSON_SELECTION_COMMENT_BUTTON_TEST_ID = "lesson-selection-comment-button";
 
 // How close (px) the pointer has to be to the middle of a gap for the line to show.
-const GAP_HOVER_DISTANCE = 14;
+const GAP_HOVER_DISTANCE = 10;
 // Space (px) between a block and its outline; the outline radius is field-sm (8) + this = 12.
 const BLOCK_OUTLINE_OFFSET = 4;
 // Space (px) at the block's sides: the outline sits wider than the text without moving it.
@@ -64,8 +64,8 @@ const BLOCK_OUTLINE_SIDE_OFFSET = 12;
 // Edit mode: room around and between blocks so the line and its button sit in a gap, not on text.
 const EDIT_MODE_CONTAINER_CLASS_NAME = [
   "relative py-mds-32",
-  // Room for a block's toolbar, which sits above the block, without covering the block above.
-  "[&_.ProseMirror>*+*]:!mt-mds-48",
+  // Close to the reading spacing; the block's toolbar may overlap the end of the block above.
+  "[&_.ProseMirror>*+*]:!mt-mds-24",
   "[&_.ProseMirror]:outline-none",
   "[&_.ProseMirror>:is(p,h1,h2,h3,h4,h5,h6,ul,ol,blockquote)]:cursor-text",
 ].join(" ");
@@ -378,7 +378,7 @@ export function LessonBlockInserter({ enabled, editor, children }: LessonBlockIn
           {hoveredBlockType && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute z-10 rounded-mds-field border border-dashed border-primary-300"
+              className="pointer-events-none absolute z-10 rounded-mds-field-sm border border-dashed border-primary-300"
               style={{
                 top: hoveredBlock.top - BLOCK_OUTLINE_OFFSET,
                 left: hoveredBlock.left - BLOCK_OUTLINE_SIDE_OFFSET,
@@ -458,11 +458,11 @@ export function LessonBlockInserter({ enabled, editor, children }: LessonBlockIn
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="group pointer-events-auto relative flex h-9 min-w-9 items-center justify-center gap-mds-8 rounded-full border border-brand bg-background px-mds-8 text-brand shadow-lg transition-all hover:px-mds-16 focus-visible:px-mds-16 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--mds-color-focus-outline)] data-[state=open]:px-mds-16"
+                className="group pointer-events-auto relative flex h-7 min-w-7 items-center justify-center gap-mds-4 rounded-full border border-brand bg-background px-mds-8 text-brand shadow-lg transition-all hover:px-mds-12 focus-visible:px-mds-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--mds-color-focus-outline)] data-[state=open]:px-mds-12"
                 aria-label={t("studentLessonView.editMode.addBlock")}
               >
-                <Plus aria-hidden="true" className="size-4 shrink-0" strokeWidth={3} />
-                <span className="hidden whitespace-nowrap text-mds-button-sm font-semibold group-hover:inline group-focus-visible:inline group-data-[state=open]:inline">
+                <Plus aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={3} />
+                <span className="hidden whitespace-nowrap text-[0.75rem] font-semibold group-hover:inline group-focus-visible:inline group-data-[state=open]:inline">
                   {t("studentLessonView.editMode.addBlock")}
                 </span>
               </button>

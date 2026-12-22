@@ -108,7 +108,10 @@ function EditableQuestions({ questions, lessonId }: { questions: Questions; less
 
   return (
     <QuizEditModeProvider>
-      <QuizQuestionInserter onAdd={(type) => addQuestion(0, type)} />
+      <QuizQuestionInserter
+        onAdd={(type) => addQuestion(0, type)}
+        isAlwaysShown={shownQuestions.length === 0}
+      />
       {shownQuestions.map((question, index) => {
         const shownQuestion = (
           <Question
