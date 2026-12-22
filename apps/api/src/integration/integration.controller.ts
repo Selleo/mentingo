@@ -444,7 +444,7 @@ export class IntegrationController {
     @CurrentUser() actor: CurrentUserType,
     @IntegrationKeyTenant() keyTenant: IntegrationKeyTenantContext,
   ): Promise<BaseResponse<VoiceRegistrationResponse>> {
-    await this.integrationService.assertCanRegisterInstallation(actor, keyTenant, body.origin);
+    await this.integrationService.assertCanRegisterInstallation(actor, keyTenant);
     return new BaseResponse(await this.installationSigningService.register(body.origin));
   }
 

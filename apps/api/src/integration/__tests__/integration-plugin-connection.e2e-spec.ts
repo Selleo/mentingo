@@ -103,12 +103,12 @@ describe("plugin connection (e2e)", () => {
     ).toHaveLength(1);
   });
 
-  it("allows only hosted Voice registration for a sole tenant and rechecks on retry", async () => {
+  it("lets a sole tenant pin a custom Mission Control origin and rechecks on retry", async () => {
     const { admin, apiKey } = await createApiKey({ isManaging: false });
     // The test reset preserves tenants, including the legacy tenant from migration 0081.
     await dbAdmin.delete(tenants).where(ne(tenants.id, admin.tenantId));
-    const origin = "https://mc.mentingo.com";
-    await register(apiKey, "https://mc.mentingo.com.example.org").expect(404);
+    const origin = "https://custom-control.test";
+    await register(apiKey, "http://custom-control.test").expect(400);
     const first = await register(apiKey, origin).expect(200);
     expect(first.body.data).toEqual({
       version: 1,
@@ -119,6 +119,7 @@ describe("plugin connection (e2e)", () => {
     expect(first.text).not.toContain(apiKey);
     const retry = await register(apiKey, origin).expect(200);
     expect(retry.body.data).toEqual(first.body.data);
+    await register(apiKey, "https://different.test").expect(409);
 
     const secondTenantId = randomUUID();
     await dbAdmin.insert(tenants).values({
@@ -138,6 +139,7 @@ describe("plugin connection (e2e)", () => {
   it("pins the managing integration origin and rejects subsequent destination changes", async () => {
     const signer = app.get(InstallationSigningService);
     const origin = "https://control.test";
+    await dbAdmin.insert(tenants).values({ name: "Other tenant", host: uniqueTenantHost("other") });
     const ordinary = await createApiKey({ isManaging: false });
     await register(ordinary.apiKey, origin).expect(404);
     expect(await signer.signVoiceSession("tenant", "user", "session")).toBeUndefined();

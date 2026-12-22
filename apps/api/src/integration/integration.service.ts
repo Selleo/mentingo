@@ -35,7 +35,6 @@ import {
   COMPETENCIES_PLUGIN_ENV_NAMES,
   INTEGRATION_KEY_ROLE_SLUG,
   PHISHING_PLUGIN_ENV_NAMES,
-  STANDALONE_MISSION_CONTROL_ORIGIN,
 } from "./integration.constants";
 import { IntegrationRepository } from "./integration.repository";
 import { isAllowedPluginOrigin, toPluginOrigin } from "./utils/integration-plugin-origin.utils";
@@ -203,12 +202,9 @@ export class IntegrationService {
   async assertCanRegisterInstallation(
     actor: CurrentUserType,
     keyTenant: IntegrationKeyTenantContext,
-    origin: string,
   ) {
-    // Only the operator-approved destination can be pinned by a standalone key.
     if (
       !keyTenant.isManaging &&
-      origin === STANDALONE_MISSION_CONTROL_ORIGIN &&
       actor.tenantId === keyTenant.tenantId &&
       hasPermission(actor.permissions, PERMISSIONS.TENANT_MANAGE) &&
       (await this.integrationRepository.isOnlyTenant(keyTenant.tenantId))
