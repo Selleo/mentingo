@@ -71,8 +71,61 @@ describe("plugin connection (e2e)", () => {
       .set("x-api-key", key)
       .send({ origin });
 
-  it("returns admin contacts only to managing integrations and deduplicates threshold events", async () => {
-    const { admin, apiKey } = await createApiKey({ isManaging: false });
+  const createStandaloneKey = async () => {
+    const credentials = await createApiKey({ isManaging: false });
+    // The test reset preserves tenants, including the legacy tenant from migration 0081.
+    await dbAdmin.delete(tenants).where(ne(tenants.id, credentials.admin.tenantId));
+    return credentials;
+  };
+
+  it("allows a standalone key to pair plugins and read usage only for its own tenant", async () => {
+    const { admin, apiKey } = await createStandaloneKey();
+    const http = request(app.getHttpServer());
+    const discovery = () =>
+      http.get("/api/integration/plugins/connection").set("X-API-Key", apiKey);
+    const tenantPath = `/api/integration/tenants/${admin.tenantId}`;
+    const initial = await discovery().expect(200);
+    expect(initial.body.data).toMatchObject({
+      canPairStandalone: true,
+      canConfigurePlugins: false,
+      tenants: [{ id: admin.tenantId }],
+    });
+    const usage = await http
+      .get("/api/integration/tenants/usage")
+      .set("X-API-Key", apiKey)
+      .expect(200);
+    expect(usage.body.data.tenants).toMatchObject([{ tenantId: admin.tenantId }]);
+    await http.get(`${tenantPath}/usage-summary`).set("X-API-Key", apiKey).expect(200);
+    await http.get(`${tenantPath}/integration-keys`).set("X-API-Key", apiKey).expect(404);
+    const input = { baseUrl: "https://plugins.test", apiKey: randomUUID() };
+    for (const plugin of ["phishing", "competencies", "content-marketplace"]) {
+      const path = `${tenantPath}/plugins/${plugin}`;
+      const payload = plugin === "phishing" ? { ...input, webhookSecret: randomUUID() } : input;
+      await http.put(path).set("X-API-Key", apiKey).send(payload).expect(200);
+      await http.delete(path).set("X-API-Key", apiKey).expect(200);
+      await http.get(path).set("X-API-Key", apiKey).expect(200);
+      await http
+        .put(`/api/integration/tenants/${randomUUID()}/plugins/${plugin}`)
+        .set("X-API-Key", apiKey)
+        .send(payload)
+        .expect(404);
+    }
+    await dbAdmin.insert(tenants).values({
+      name: "Other organization",
+      host: uniqueTenantHost("other"),
+      status: TENANT_STATUSES.INACTIVE,
+    });
+    expect((await discovery().expect(200)).body.data.canPairStandalone).toBe(false);
+    await http.get("/api/integration/tenants/usage").set("X-API-Key", apiKey).expect(404);
+    await http
+      .put(`${tenantPath}/plugins/competencies`)
+      .set("X-API-Key", apiKey)
+      .send(input)
+      .expect(404);
+  });
+
+  it("returns contacts for the paired organization and deduplicates threshold events", async () => {
+    const { admin, apiKey } = await createStandaloneKey();
     const alert = {
       eventId: randomUUID(),
       type: "entitlement.threshold_reached",
@@ -87,6 +140,8 @@ describe("plugin connection (e2e)", () => {
         .post(`/api/integration/tenants/${admin.tenantId}/entitlements/events`)
         .set("x-api-key", apiKey)
         .send(alert);
+    await deliver().expect(200);
+    await dbAdmin.insert(tenants).values({ name: "Other tenant", host: uniqueTenantHost("other") });
     await deliver().expect(404);
     await dbAdmin.update(tenants).set({ isManaging: true }).where(eq(tenants.id, admin.tenantId));
     await userFactory.create({ role: SYSTEM_ROLE_SLUGS.STUDENT });
@@ -104,9 +159,7 @@ describe("plugin connection (e2e)", () => {
   });
 
   it("lets a sole tenant pin a custom Mission Control origin and rechecks on retry", async () => {
-    const { admin, apiKey } = await createApiKey({ isManaging: false });
-    // The test reset preserves tenants, including the legacy tenant from migration 0081.
-    await dbAdmin.delete(tenants).where(ne(tenants.id, admin.tenantId));
+    const { apiKey } = await createStandaloneKey();
     const origin = "https://custom-control.test";
     await register(apiKey, "http://custom-control.test").expect(400);
     const first = await register(apiKey, origin).expect(200);
@@ -351,7 +404,10 @@ describe("plugin connection (e2e)", () => {
         failure.mockRestore();
       }
     });
-    it("lists only the owner's tenant and refuses configuration for a non-managing key", async () => {
+    it("refuses a non-managing key on a multi-tenant installation", async () => {
+      await dbAdmin
+        .insert(tenants)
+        .values({ name: "Other tenant", host: uniqueTenantHost("other") });
       const { apiKey, admin } = await createApiKey({ isManaging: false });
       const discovery = await request(app.getHttpServer())
         .get("/api/integration/plugins/connection")

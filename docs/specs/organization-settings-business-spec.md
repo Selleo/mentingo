@@ -17,7 +17,9 @@ For HR and L&D, this matters because learning programs often need to follow comp
 
 ## Feature Functions
 
-An installation with exactly one organization can use its integration key with tenant management permission to connect Voice Mentor to a hosted or self-managed Mission Control. The first registration sets the destination for the whole installation. Changing it requires operator intervention. Once a second organization exists, even if inactive, further registration requires a managing organization’s key. The existing connection stays in place. This exception grants no additional access to other organizations.
+An installation with exactly one organization can pair with Mission Control using its own integration key with tenant management permission. The operator can connect or disconnect Phishing, Competencies and Content Marketplace, review usage, register Voice Mentor and deliver usage alerts. Voice registration pins the initial Mission Control destination for the installation. Changing it requires operator intervention.
+
+This access does not allow managing other organizations, changing subscription terms or issuing integration keys. Adding a second organization, even an inactive one, ends standalone authorization on subsequent requests. Previously saved settings remain in place.
 
 Administrators with settings management access can review Voice Mentor usage when the connected service makes it available. Organization settings show the base allowance, adjustments, total, used and remaining time, per-person allowance, renewal and last update. The billing month and last update remain visible. A previously confirmed reading can be shown for up to 24 hours during an outage. Changes to allowances are managed outside the learning platform. When the shared Voice Mentor pool reaches 80% or 100% in enforcement mode, tenant administrators receive an in-app notification. Mission Control sends a separate Mentingo-branded email in each administrator’s preferred language with a link to organization settings. The email uses Mentingo’s sender and logo independently of the organization’s announcement templates.
 
