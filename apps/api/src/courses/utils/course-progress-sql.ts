@@ -38,6 +38,12 @@ END`;
 export const studentCourseCompletedSql = () =>
   sql<boolean>`COALESCE(${studentCourses.status} = ${COURSE_ENROLLMENT.ENROLLED} AND ${studentCourses.completedAt} IS NOT NULL, FALSE)`;
 
+/** When the learner last opened or completed the course; enrollments older than open tracking use their enrollment date. */
+export const studentCourseLastActivitySql = () =>
+  sql<
+    string | null
+  >`COALESCE(GREATEST(${studentCourses.lastOpenedAt}, ${studentCourses.completedAt}), ${studentCourses.enrolledAt})`;
+
 /** Finished chapters of the learner's repetition in progress, or null when not repeating. */
 export const repetitionFinishedChapterCountSql = () =>
   sql<number | null>`${queryBuilder

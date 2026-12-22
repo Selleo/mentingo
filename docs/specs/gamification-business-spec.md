@@ -61,7 +61,7 @@ Administrators manage achievements on the Gamification page under Manage. Defaul
 
 Hidden achievements do not appear on profiles until they are earned. Learners, content creators and trainers can earn them. Administrators and group managers cannot.
 
-The user's own profile shows their level and XP, then each achievement with its description, the levels earned and the date of the latest one, plus a progress bar toward the next level. The dashboard widget shows the current user's level and their latest rewards. While the learner uses the app, it checks for new rewards about every 30 seconds and shows a toast for each new one.
+The user's own profile previews up to four badges, earned ones first, with progress toward the next badge, the number of achievements earned and the current level. Show all opens every achievement with its description, the levels earned and the date of the latest one. The earned count and level stay visible once every achievement is complete. The dashboard widget shows the current user's level and their latest rewards. While the learner uses the app, it checks for new rewards about every 30 seconds and shows a toast for each new one.
 
 ## Leaderboards
 

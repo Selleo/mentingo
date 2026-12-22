@@ -6,7 +6,7 @@ import {
   STUDENT_DASHBOARD_LIMITS,
   type SupportedLanguages,
 } from "@repo/shared";
-import { and, asc, desc, eq, inArray, isNotNull, isNull, not, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, not, or, sql } from "drizzle-orm";
 
 import { DatabasePg, type UUIDType } from "src/common";
 import {
@@ -31,7 +31,9 @@ import {
   enrolledLearnerChapterCountSql,
   activeAttemptProgressPercentageSql,
   studentCourseCompletedSql,
+  studentCourseLastActivitySql,
   studentCourseProgressOrderSql,
+  studentCourseProgressPercentageSql,
 } from "../utils/course-progress-sql";
 
 @Injectable()
@@ -104,6 +106,33 @@ export class CourseLearnerDashboardRepository {
         desc(studentCourses.updatedAt),
       )
       .limit(STUDENT_DASHBOARD_LIMITS.CONTINUE_COURSES);
+  }
+
+  /** Started or completed courses, most recently active first. */
+  async findRecentlyActiveCourses(studentId: UUIDType, language: SupportedLanguages) {
+    return this.db
+      .select({
+        courseId: courses.id,
+        title: this.localizationService.getLocalizedSqlField(courses.title, language),
+        thumbnailS3Key: courses.thumbnailS3Key,
+        isCompleted: studentCourseCompletedSql(),
+        progressPercentage: studentCourseProgressPercentageSql(),
+      })
+      .from(studentCourses)
+      .innerJoin(courses, eq(courses.id, studentCourses.courseId))
+      .where(
+        and(
+          eq(studentCourses.studentId, studentId),
+          eq(studentCourses.status, COURSE_ENROLLMENT.ENROLLED),
+          or(
+            ne(studentCourses.progress, PROGRESS_STATUSES.NOT_STARTED),
+            isNotNull(studentCourses.completedAt),
+          ),
+          inArray(courses.status, [COURSE_STATUSES.PUBLISHED, COURSE_STATUSES.PRIVATE]),
+        ),
+      )
+      .orderBy(sql`${studentCourseLastActivitySql()} DESC NULLS LAST`, asc(courses.id))
+      .limit(STUDENT_DASHBOARD_LIMITS.LEARNING_HISTORY_COURSES);
   }
 
   /** Unfinished mandatory group courses, earliest due date first. */

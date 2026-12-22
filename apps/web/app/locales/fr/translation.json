@@ -10548,5 +10548,48 @@
       "editing": "Version modifiable",
       "editingDraft": "Brouillon de la prochaine version"
     }
+  },
+  "profileView": {
+    "editProfile": "Modifier le profil",
+    "certificatesDescription": "Ouvrez un certificat pour télécharger le PDF ou le partager sur LinkedIn",
+    "certificateIssued": "Délivré le {{date}}",
+    "certificateValidUntil": "valable jusqu'au {{date}}",
+    "certificateNoExpiry": "sans expiration",
+    "stats": {
+      "title": "Résumé d'apprentissage",
+      "completedCourses": "Cours terminés",
+      "startedCourses_one": "{{count}} cours commencé",
+      "startedCourses_other": "{{count}} cours commencés",
+      "completedLessons": "Leçons terminées",
+      "completionRate": "{{rate}} % des leçons commencées",
+      "certificates": "Certificats",
+      "certificatesMeta": "Obtenus pour les cours terminés",
+      "longestStreak": "Plus longue série",
+      "daysUnit_one": "jour",
+      "daysUnit_other": "jours",
+      "currentStreak_one": "série actuelle : {{count}} jour",
+      "currentStreak_other": "série actuelle : {{count}} jours"
+    },
+    "learningHistory": {
+      "title": "Historique d'apprentissage",
+      "completed": "Terminé",
+      "inProgress": "En cours · {{progress}} %",
+      "empty": "Vous n'avez encore commencé aucun cours.",
+      "loadError": "Impossible de charger votre historique d'apprentissage."
+    },
+    "settingsLinks": {
+      "title": "Paramètres du compte",
+      "account": "Nom, photo, e-mail et langue",
+      "notifications": "Rappels et e-mails",
+      "security": "Mot de passe et connexion"
+    },
+    "badges": {
+      "showAll": "Tout afficher",
+      "next": "Suivant : {{title}}",
+      "earnedCount": "{{earned}} succès obtenus sur {{total}}",
+      "dialogTitle": "Vos badges",
+      "dialogDescription": "Obtenus : {{earned}} sur {{total}}. Les badges sont attribués automatiquement dès que la condition est remplie.",
+      "toEarn": "à obtenir"
+    }
   }
 }

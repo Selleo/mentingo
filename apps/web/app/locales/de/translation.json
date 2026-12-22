@@ -11023,5 +11023,48 @@
       "editing": "Bearbeitbare Version",
       "editingDraft": "Entwurf der nächsten Version"
     }
+  },
+  "profileView": {
+    "editProfile": "Profil bearbeiten",
+    "certificatesDescription": "Öffne ein Zertifikat, um das PDF herunterzuladen oder es auf LinkedIn zu teilen",
+    "certificateIssued": "Ausgestellt am {{date}}",
+    "certificateValidUntil": "gültig bis {{date}}",
+    "certificateNoExpiry": "unbefristet gültig",
+    "stats": {
+      "title": "Lernübersicht",
+      "completedCourses": "Abgeschlossene Kurse",
+      "startedCourses_one": "{{count}} Kurs begonnen",
+      "startedCourses_other": "{{count}} Kurse begonnen",
+      "completedLessons": "Abgeschlossene Lektionen",
+      "completionRate": "{{rate}} % der begonnenen Lektionen",
+      "certificates": "Zertifikate",
+      "certificatesMeta": "Für abgeschlossene Kurse erhalten",
+      "longestStreak": "Längste Serie",
+      "daysUnit_one": "Tag",
+      "daysUnit_other": "Tage",
+      "currentStreak_one": "aktuelle Serie: {{count}} Tag",
+      "currentStreak_other": "aktuelle Serie: {{count}} Tage"
+    },
+    "learningHistory": {
+      "title": "Lernverlauf",
+      "completed": "Abgeschlossen",
+      "inProgress": "In Bearbeitung · {{progress}} %",
+      "empty": "Du hast noch keinen Kurs begonnen.",
+      "loadError": "Dein Lernverlauf konnte nicht geladen werden."
+    },
+    "settingsLinks": {
+      "title": "Kontoeinstellungen",
+      "account": "Name, Foto, E-Mail und Sprache",
+      "notifications": "Erinnerungen und E-Mails",
+      "security": "Passwort und Anmeldung"
+    },
+    "badges": {
+      "showAll": "Alle anzeigen",
+      "next": "Nächste: {{title}}",
+      "earnedCount": "{{earned}} von {{total}} Erfolgen erreicht",
+      "dialogTitle": "Deine Abzeichen",
+      "dialogDescription": "Erreicht: {{earned}} von {{total}}. Abzeichen werden automatisch vergeben, sobald du die Bedingung erfüllst.",
+      "toEarn": "noch offen"
+    }
   }
 }

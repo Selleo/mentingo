@@ -19,7 +19,6 @@ import { useGlobalSettings } from "~/api/queries/useGlobalSettings";
 import { useUserSettings } from "~/api/queries/useUserSettings";
 import { hasAnyPermission, hasPermission } from "~/common/permissions/permission.utils";
 import { usePermissions } from "~/hooks/usePermissions";
-import { isAdminSettings } from "~/utils/isAdminSettings";
 
 import { SETTINGS_PAGE_HANDLES } from "../../../../../e2e/data/settings/handles";
 import AccountTabContent from "../components/AccountTabContent";
@@ -32,6 +31,8 @@ import { NotificationsTabContent } from "../components/NotificationsTabContent";
 import { SecurityTabContent } from "../components/SecurityTabContent";
 import { SETTINGS_TABS } from "../constants";
 
+import { useNotificationSettingsAvailability } from "./useNotificationSettingsAvailability";
+
 import type { SettingsTab } from "../components/SettingsNavigationTabs";
 
 /** Builds the settings tabs the current user may open, in display order. */
@@ -39,8 +40,6 @@ export function useSettingsTabs() {
   const { t } = useTranslation();
   const { permissions } = usePermissions();
 
-  const canReadForum = hasPermission(permissions, PERMISSIONS.FORUM_READ);
-  const canReadCourseDiscussions = hasPermission(permissions, PERMISSIONS.COURSE_DISCUSSION_READ);
   const canManageEnvs = hasPermission(permissions, PERMISSIONS.ENV_MANAGE);
   const canManageCourses = hasAnyPermission(permissions, [
     PERMISSIONS.COURSE_UPDATE,
@@ -60,6 +59,7 @@ export function useSettingsTabs() {
   const isSupportMode = Boolean(user?.isSupportMode);
   const { data: userSettings, isLoading: isLoadingUserSettings } = useUserSettings(!isSupportMode);
   const { data: globalSettings, isLoading: isLoadingGlobalSettings } = useGlobalSettings();
+  const { hasDiscussions, hasNotificationSettings } = useNotificationSettingsAvailability();
   const { data: microsoftCalendarConnection } = useMicrosoftCalendarConnection(!isSupportMode);
   const { data: googleCalendarConnection } = useGoogleCalendarConnection(!isSupportMode);
   const { data: configurationState } = useConfigurationState({
@@ -79,10 +79,6 @@ export function useSettingsTabs() {
   const hasConfigurationIssues = Boolean(
     canManageEnvs && configurationState?.hasIssues && !configurationState?.isWarningDismissed,
   );
-  const hasDiscussions =
-    Boolean(globalSettings?.forumEnabled && canReadForum) ||
-    Boolean(globalSettings?.courseDiscussionsEnabled && canReadCourseDiscussions);
-  const hasNotificationSettings = hasDiscussions || isAdminSettings(accountSettings);
   const hasIntegrationsAvailable =
     canManageIntegrationApi ||
     canManageDirectorySync ||

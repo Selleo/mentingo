@@ -10964,5 +10964,48 @@
       "editing": "Versión editable",
       "editingDraft": "Borrador de la próxima versión"
     }
+  },
+  "profileView": {
+    "editProfile": "Editar perfil",
+    "certificatesDescription": "Abre un certificado para descargar el PDF o compartirlo en LinkedIn",
+    "certificateIssued": "Emitido el {{date}}",
+    "certificateValidUntil": "válido hasta {{date}}",
+    "certificateNoExpiry": "sin caducidad",
+    "stats": {
+      "title": "Resumen de aprendizaje",
+      "completedCourses": "Cursos completados",
+      "startedCourses_one": "{{count}} curso iniciado",
+      "startedCourses_other": "{{count}} cursos iniciados",
+      "completedLessons": "Lecciones completadas",
+      "completionRate": "{{rate}} % de las lecciones iniciadas",
+      "certificates": "Certificados",
+      "certificatesMeta": "Obtenidos por cursos completados",
+      "longestStreak": "Racha más larga",
+      "daysUnit_one": "día",
+      "daysUnit_other": "días",
+      "currentStreak_one": "racha actual: {{count}} día",
+      "currentStreak_other": "racha actual: {{count}} días"
+    },
+    "learningHistory": {
+      "title": "Historial de aprendizaje",
+      "completed": "Completado",
+      "inProgress": "En curso · {{progress}} %",
+      "empty": "Aún no has empezado ningún curso.",
+      "loadError": "No se pudo cargar tu historial de aprendizaje."
+    },
+    "settingsLinks": {
+      "title": "Ajustes de la cuenta",
+      "account": "Nombre, foto, correo e idioma",
+      "notifications": "Recordatorios y correos",
+      "security": "Contraseña e inicio de sesión"
+    },
+    "badges": {
+      "showAll": "Ver todos",
+      "next": "Siguiente: {{title}}",
+      "earnedCount": "{{earned}} de {{total}} logros conseguidos",
+      "dialogTitle": "Tus insignias",
+      "dialogDescription": "Conseguidas: {{earned}} de {{total}}. Las insignias se otorgan automáticamente al cumplir la condición.",
+      "toEarn": "por conseguir"
+    }
   }
 }

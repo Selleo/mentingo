@@ -9,7 +9,10 @@ import { useSettingsTabs } from "./useSettingsTabs";
 const session = vi.hoisted(() => ({ permissions: [] as string[], isSupportMode: false }));
 
 vi.mock("~/hooks/usePermissions", () => ({
-  usePermissions: () => ({ permissions: session.permissions }),
+  usePermissions: ({ required }: { required?: string } = {}) => ({
+    permissions: session.permissions,
+    hasAccess: required !== undefined && session.permissions.includes(required),
+  }),
 }));
 vi.mock("~/api/queries", async (importOriginal) => ({
   ...(await importOriginal<object>()),
