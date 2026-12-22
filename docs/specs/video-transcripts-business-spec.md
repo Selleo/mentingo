@@ -28,8 +28,8 @@ Search uses the current recording in the relevant content language and respects 
 ## Key Technical Context
 
 - Mentingo uses the organization’s OpenAI key first and falls back to the server key. Without either key, authors can still import, edit and play captions. A failed background job leaves playback available. Automatic processing supports recordings up to six hours with known duration.
-- Mentingo uses the same transcript for Bunny and S3 video playback. Only the extracted audio is sent to OpenAI for transcription. OpenAI also receives caption text for translation and creates search embeddings from the original transcript. Translated tracks do not create extra global search results.
-- Video search indexing uses the same key, including for manual uploads. Semantic matching requires compatible query and transcript embedding models. Keyword matching remains available for indexed captions.
+- Mentingo uses the same transcript for Bunny and S3 video playback. Only the extracted audio is sent to OpenAI for transcription. Caption translation and search indexing each use Luma when enabled for that task, with OpenAI as fallback when available. Translated tracks do not create extra global search results.
+- Imported subtitles can be translated and indexed with Luma alone. Original captions use the same embedding routing as search queries. Semantic matching requires compatible query and transcript embedding models. Keyword matching remains available for indexed captions.
 
 ## Test Evidence
 

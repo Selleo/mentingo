@@ -54,7 +54,10 @@ describe("caption localization", () => {
       providers: [
         CaptionTranslationService,
         PromptService,
-        { provide: AiRuntimeService, useValue: { translateVideoCaptions } },
+        {
+          provide: AiRuntimeService,
+          useValue: { translateVideoCaptions, isConfiguredFor: async () => enabled },
+        },
         { provide: EnvService, useValue: { getAIConfigured: async () => ({ enabled }) } },
       ],
     })
@@ -94,7 +97,7 @@ describe("caption localization", () => {
     );
   });
 
-  it("skips template and model requests without an OpenAI key", async () => {
+  it("skips template and model requests without a translation provider", async () => {
     const { get, service, translateVideoCaptions } = await fixture(false);
     await expect(service.translate(track)).rejects.toThrow("disabled");
     expect(get).not.toHaveBeenCalled();

@@ -41,7 +41,11 @@ import { aiJudgeJudgementSchema, generateTranslationSchema } from "src/ai/utils/
 import { OPENAI_MODELS } from "src/ai/utils/ai.type";
 import { FallbackLanguageModel } from "src/ai/utils/fallback-language-model";
 import { NativeLumaLanguageModel } from "src/ai/utils/native-luma-language-model";
-import { generateVideoCaptionTranslations } from "src/ai/utils/video-caption-translation";
+import {
+  generateVideoCaptionTranslations,
+  parseCaptionTranslations,
+  captionTranslationInput,
+} from "src/ai/utils/video-caption-translation";
 import { transcribeVideoAudio } from "src/ai/utils/video-transcription";
 import { resolveOpenAIKey } from "src/env/openai-api-key";
 import { EnvService } from "src/env/services/env.service";
@@ -172,7 +176,15 @@ export class AiRuntimeService {
     input: GenerateTranslationsOptions,
     generateCoreTranslations: () => Promise<GenerateTranslationsResponse>,
   ): Promise<GenerateTranslationsResponse> {
-    return this.runWithLumaFallback({
+    return this.runTranslation(input, (result) => result, generateCoreTranslations);
+  }
+
+  private runTranslation<T>(
+    input: GenerateTranslationsOptions,
+    parse: (result: GenerateTranslationsResponse) => T,
+    generateCoreTranslations: () => Promise<T>,
+  ): Promise<T> {
+    return this.runWithLumaFallback<T>({
       capability: AiCapability.TranslationGeneration,
       operation: "translation generation",
       runLuma: async (luma) => {
@@ -182,7 +194,7 @@ export class AiRuntimeService {
           throw new Error("Luma translation generation returned an invalid structured result");
         }
 
-        return result;
+        return parse(result);
       },
       runCore: generateCoreTranslations,
     });
@@ -266,7 +278,11 @@ export class AiRuntimeService {
   }
 
   async translateVideoCaptions(system: string, texts: string[]) {
-    return generateVideoCaptionTranslations(await this.getAISdkOpenAI(), system, texts);
+    return this.runTranslation(
+      captionTranslationInput(system, texts),
+      ({ translations }) => parseCaptionTranslations(translations, texts.length),
+      async () => generateVideoCaptionTranslations(await this.getAISdkOpenAI(), system, texts),
+    );
   }
 
   async transcribeVideoPart(audio: Buffer) {
@@ -325,7 +341,7 @@ export class AiRuntimeService {
     });
   }
 
-  async createOpenAISearchEmbeddings({
+  private async createOpenAISearchEmbeddings({
     values,
     coreModel,
     timeoutMs,
@@ -340,6 +356,13 @@ export class AiRuntimeService {
       telemetry: { isEnabled: false },
     });
     return { embeddings, model: coreModel };
+  }
+
+  async isConfiguredFor(capability: AiCapability): Promise<boolean> {
+    return (
+      (await this.envService.getAIConfigured()).enabled ||
+      (await this.resolveSource(capability)) === AI_RUNTIME_SOURCES.LUMA
+    );
   }
 
   async resolveSource(capability: AiCapability): Promise<AiRuntimeSource> {

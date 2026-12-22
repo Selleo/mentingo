@@ -22,22 +22,14 @@ export class SemanticSearchEmbeddingService {
   }
 
   /** Luma first with OpenAI fallback; the identity names the model that produced the vectors. */
-  async embedTexts(
-    texts: string[],
-    timeoutMs = 30_000,
-    source: "video" | "general" = "general",
-  ): Promise<SemanticSearchEmbeddings> {
+  async embedTexts(texts: string[], timeoutMs = 30_000): Promise<SemanticSearchEmbeddings> {
     if (!texts.length) return { embeddings: [], identity: { model: SEMANTIC_SEARCH_MODEL } };
-    const request = {
+    const { embeddings, model } = await this.aiRuntimeService.createSemanticSearchEmbeddings({
       values: texts,
       dimensions: SEMANTIC_SEARCH_EMBEDDING_DIMENSIONS,
       coreModel: SEMANTIC_SEARCH_MODEL,
       timeoutMs,
-    };
-    const { embeddings, model } =
-      source === "video"
-        ? await this.aiRuntimeService.createOpenAISearchEmbeddings(request)
-        : await this.aiRuntimeService.createSemanticSearchEmbeddings(request);
+    });
     if (
       embeddings.length !== texts.length ||
       embeddings.some(

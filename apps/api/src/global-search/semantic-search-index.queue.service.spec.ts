@@ -24,7 +24,7 @@ describe("file source reconciliation", () => {
     const service = new SemanticSearchIndexQueueService(
       repository as never,
       queue as never,
-      { getAIConfigured: jest.fn().mockResolvedValue({ enabled: true }) } as never,
+      { isConfiguredFor: jest.fn().mockResolvedValue(true) } as never,
     );
     return { repository, queue, service };
   }

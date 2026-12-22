@@ -1,7 +1,8 @@
+import { AiCapability } from "@mentingo/luma-sdk";
 import { Injectable } from "@nestjs/common";
 import { MAX_INGESTION_FILE_SIZE_BYTES } from "@repo/shared";
 
-import { EnvService } from "src/env/services/env.service";
+import { AiRuntimeService } from "src/ai/services/ai-runtime.service";
 import { transcriptKey } from "src/file/transcripts/transcript.utils";
 import { SEARCH_EXTRACTABLE_FILE_TYPES } from "src/ingestion/ingestion.config";
 import { ChunkService } from "src/ingestion/services/chunk.service";
@@ -24,7 +25,7 @@ export class SemanticSearchIndexService {
     private readonly semanticSearchEmbeddingService: SemanticSearchEmbeddingService,
     private readonly s3Service: S3Service,
     private readonly chunkService: ChunkService,
-    private readonly envService: EnvService,
+    private readonly aiRuntimeService: AiRuntimeService,
   ) {}
 
   async process(data: SemanticSearchIndexJob) {
@@ -53,7 +54,8 @@ export class SemanticSearchIndexService {
     }
     let chunks = chunkSearchText(text);
     if (source.resourceContentType?.startsWith("video/")) {
-      if (!(await this.envService.getAIConfigured()).enabled) return;
+      if (!(await this.aiRuntimeService.isConfiguredFor(AiCapability.AiMentorRagEmbeddings)))
+        return;
       if (!source.videoRevision || typeof source.metadata.resourceId !== "string") return;
       const key = transcriptKey({
         tenantId: data.tenantId,
@@ -69,9 +71,7 @@ export class SemanticSearchIndexService {
     let identity: SemanticSearchEmbeddingIdentity | undefined;
     for (let offset = 0; offset < chunks.length; offset += 32) {
       const values = chunks.slice(offset, offset + 32);
-      const batch = source.videoCues
-        ? await this.semanticSearchEmbeddingService.embedTexts(values, undefined, "video")
-        : await this.semanticSearchEmbeddingService.embedTexts(values);
+      const batch = await this.semanticSearchEmbeddingService.embedTexts(values);
       // A mid-source fallback would store one source in two spaces; the job retries instead.
       if (identity && identity.model !== batch.identity.model) {
         throw new Error("Semantic search embedding model changed while indexing a source");

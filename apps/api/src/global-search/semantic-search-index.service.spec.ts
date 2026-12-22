@@ -19,7 +19,7 @@ const source = {
 const qwen = { model: "Qwen/Qwen3-Embedding-4B" };
 
 describe("semantic search indexing", () => {
-  function setup() {
+  function setup(configured = false) {
     const repository = {
       findSource: jest.fn().mockResolvedValue(source),
       deleteSource: jest.fn(),
@@ -30,19 +30,40 @@ describe("semantic search indexing", () => {
         .fn()
         .mockResolvedValue({ embeddings: [Array(1536).fill(0.2)], identity: qwen }),
     };
-    const s3 = { getFileSize: jest.fn(), getFileBuffer: jest.fn() };
+    const s3 = { getFileContent: jest.fn(), getFileSize: jest.fn(), getFileBuffer: jest.fn() };
     const extraction = { extractSearchText: jest.fn() };
     const service = new SemanticSearchIndexService(
       repository as never,
       embedding as never,
       s3 as never,
       extraction as never,
-      { getAIConfigured: jest.fn().mockResolvedValue({ enabled: false }) } as never,
+      { isConfiguredFor: jest.fn().mockResolvedValue(configured) } as never,
     );
     return { service, repository, embedding, s3, extraction };
   }
 
-  it("skips imported captions when both keys are absent", async () => {
+  it("indexes video passages with the standard embedding model and preserves its identity", async () => {
+    const { service, repository, embedding, s3 } = setup(true);
+    repository.findSource.mockResolvedValue({
+      ...source,
+      resourceContentType: "video/mp4",
+      videoRevision: "revision",
+      metadata: { resourceId: "recording" },
+    });
+    s3.getFileContent.mockResolvedValue(
+      JSON.stringify({ segments: [{ startMs: 0, text: "Hello" }] }),
+    );
+    await service.process({ ...source, tenantId: "tenant" } as never);
+    expect(embedding.embedTexts).toHaveBeenCalledWith(["Hello"]);
+    expect(repository.replace).toHaveBeenCalledWith(
+      expect.anything(),
+      ["Hello"],
+      expect.any(Array),
+      qwen,
+    );
+  });
+
+  it("skips imported captions without an embedding provider", async () => {
     const { service, repository, embedding } = setup();
     repository.findSource.mockResolvedValue({
       ...source,

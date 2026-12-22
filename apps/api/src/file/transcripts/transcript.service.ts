@@ -15,6 +15,7 @@ import { S3Service } from "src/s3/s3.service";
 
 import { VideoUploadAuthorizationService } from "../video-upload-authorization.service";
 
+import { CaptionTranslationService } from "./caption-translation.service";
 import { TranscriptRepository } from "./transcript.repository";
 import { currentTranscript, transcriptKey, translationKey, validTrack } from "./transcript.utils";
 
@@ -30,7 +31,13 @@ export class TranscriptService {
     private readonly s3Service: S3Service,
     private readonly queueService: QueueService,
     private readonly envService: EnvService,
+    private readonly captionTranslationService: CaptionTranslationService,
   ) {}
+  private async canGenerate(hasTranscript: boolean) {
+    if (hasTranscript) return this.captionTranslationService.isConfigured();
+    return (await this.envService.getAIConfigured()).enabled;
+  }
+
   private async authorize(video: VideoResource, actor: CurrentUserType) {
     if (actor.tenantId !== video.tenantId) throw new ForbiddenException();
     const bindings = await this.transcriptRepository.bindings(video);
@@ -59,7 +66,7 @@ export class TranscriptService {
     const result: TranscriptResponse = {
       status: state?.status ?? "missing",
       shared,
-      canGenerate: !!editor && (await this.envService.getAIConfigured()).enabled,
+      canGenerate: !!editor && (await this.canGenerate(state?.status === "ready")),
     };
     if (editor) {
       result.filename = video.metadata?.originalFilename;
@@ -95,8 +102,8 @@ export class TranscriptService {
   async generate(resourceId: string, actor?: CurrentUserType, eventId?: string) {
     const video = await this.transcriptRepository.video(resourceId);
     if (actor) await this.authorize(video, actor);
-    if (!(await this.envService.getAIConfigured()).enabled) return;
     const state = currentTranscript(video);
+    if (!(await this.canGenerate(state?.status === "ready"))) return;
     if (actor && state?.status === "ready") {
       if (state.translation?.status === "processing") return;
       if (
@@ -156,7 +163,7 @@ export class TranscriptService {
       status: "ready" as const,
     };
     try {
-      if ((await this.envService.getAIConfigured()).enabled)
+      if (await this.captionTranslationService.isConfigured())
         await this.queueTranslations(video, state);
       else await this.transcriptRepository.transition(video, state);
     } catch (error) {

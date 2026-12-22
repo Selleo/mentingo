@@ -22,7 +22,7 @@ const track: TranscriptTrack = {
   segments: [{ startMs: 0, endMs: 500, text: "Test" }],
 };
 
-function fixture(storedKey?: string) {
+function fixture(storedKey?: string, lumaTranslation = false) {
   const video: VideoResource = {
     tenantId: actor.tenantId,
     id: "resource",
@@ -47,6 +47,9 @@ function fixture(storedKey?: string) {
       getAIConfigured: EnvService.prototype.getAIConfigured,
       getEnv: jest.fn().mockResolvedValue({ value: storedKey }),
     } as unknown as Dependencies[4],
+    {
+      isConfigured: async () => lumaTranslation || !!storedKey || !!process.env.OPENAI_API_KEY,
+    } as unknown as Dependencies[5],
   );
   return { service, video, bindings, transition, assertCanUpload, uploadFile, enqueue };
 }
@@ -70,6 +73,14 @@ describe("shared video caption ownership", () => {
     await service.generate(video.id);
     expect(enqueue).not.toHaveBeenCalled();
     expect(transition).not.toHaveBeenCalled();
+  });
+  it("queues translation of imported captions with Luma alone but skips speech", async () => {
+    const { service, video, enqueue } = fixture(undefined, true);
+    await service.generate(video.id);
+    expect(enqueue).not.toHaveBeenCalled();
+    await service.save(video.id, actor, { track });
+    expect(enqueue).toHaveBeenCalledTimes(1);
+    expect(enqueue.mock.calls[0][1]).toBe("translate");
   });
   it("denies edits when one parent is outside the author's scope", async () => {
     const { service, bindings, assertCanUpload, uploadFile } = fixture();

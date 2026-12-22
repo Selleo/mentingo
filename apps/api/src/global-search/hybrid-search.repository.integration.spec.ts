@@ -705,7 +705,7 @@ integration("HybridSearchRepository real PostgreSQL integration", () => {
     const service = new SemanticSearchIndexQueueService(
       index,
       queue as never,
-      { getAIConfigured: jest.fn().mockResolvedValue({ enabled: true }) } as never,
+      { isConfiguredFor: jest.fn().mockResolvedValue(true) } as never,
     );
     await dbAls.run({ tenantId }, async () => {
       expect(await service.reconcile(tenantId, { dryRun: true, limit: 50 })).toEqual({

@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
 
+import { AiCapability } from "@mentingo/luma-sdk";
 import { Injectable } from "@nestjs/common";
 
-import { EnvService } from "src/env/services/env.service";
+import { AiRuntimeService } from "src/ai/services/ai-runtime.service";
 import { QUEUE_NAMES, QueueService } from "src/queue";
 
 import {
@@ -22,12 +23,14 @@ export class SemanticSearchIndexQueueService {
   constructor(
     private readonly semanticSearchIndexRepository: SemanticSearchIndexRepository,
     private readonly queueService: QueueService,
-    private readonly envService: EnvService,
+    private readonly aiRuntimeService: AiRuntimeService,
   ) {}
 
   async reconcile(tenantId: string, options: SemanticSearchReconcileOptions = {}) {
     const limit = Math.min(options.limit ?? SEMANTIC_SEARCH_BATCH_SIZE, 500);
-    const includeVideos = (await this.envService.getAIConfigured()).enabled;
+    const includeVideos = await this.aiRuntimeService.isConfiguredFor(
+      AiCapability.AiMentorRagEmbeddings,
+    );
     if (options.dryRun) {
       return {
         pending: await this.semanticSearchIndexRepository.previewPendingCount(
