@@ -90,7 +90,7 @@ export function EditableFillInTheBlanks({ question }: { question: QuizQuestion }
     newWordInput.current?.focus();
   };
 
-  const startDrag = (event: DragEvent<HTMLButtonElement>, word: string) => {
+  const startDrag = (event: DragEvent<HTMLSpanElement>, word: string) => {
     event.dataTransfer.setData("text/html", wordChipHtml(word, chipLabels));
     event.dataTransfer.setData("text/plain", word);
     event.dataTransfer.effectAllowed = "copy";
@@ -168,9 +168,9 @@ export function EditableFillInTheBlanks({ question }: { question: QuizQuestion }
         </span>
         <div className="mt-mds-4 flex flex-wrap items-center gap-mds-8">
           {words.map((word) => (
-            <button
+            // The chip drags into the sentence; its × takes the word off the list.
+            <span
               key={word.id}
-              type="button"
               draggable
               onDragStart={(event) => startDrag(event, word.text)}
               className={cn(
@@ -180,7 +180,15 @@ export function EditableFillInTheBlanks({ question }: { question: QuizQuestion }
             >
               <GripVertical aria-hidden="true" className="size-3.5 opacity-60" />
               {word.text}
-            </button>
+              <button
+                type="button"
+                aria-label={chipLabels.remove}
+                onClick={() => setWords((current) => current.filter(({ id }) => id !== word.id))}
+                className={REMOVE_WORD_CLASS_NAME}
+              >
+                ×
+              </button>
+            </span>
           ))}
           {/* Not a form: the card sits inside the quiz's form, so Enter is handled here. */}
           <div className="flex items-center gap-mds-4">
