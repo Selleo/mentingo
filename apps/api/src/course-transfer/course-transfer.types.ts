@@ -135,10 +135,6 @@ export interface CourseTransferJobStatus {
   failedReason: string | null;
 }
 
-export type CourseTransferCourseSource =
-  | { tenantId: UUIDType; courseId: UUIDType }
-  | { tenantId: UUIDType; snapshot: SourceSnapshot };
-
 export interface CourseTransferCourseDestination {
   tenantId: UUIDType;
   courseId: UUIDType;
@@ -197,7 +193,7 @@ export type CourseTransferEntityMapScope =
   | { kind: typeof COURSE_TRANSFER_ENTITY_MAP_SCOPES.ARCHIVE_COURSE; courseId: UUIDType };
 
 export interface CourseTransferCopyCourseInput {
-  source: CourseTransferCourseSource;
+  source: { tenantId: UUIDType; courseId: UUIDType };
   destination: CourseTransferCourseDestination;
   policy: CourseTransferDuplicatePolicy;
 }
@@ -211,6 +207,17 @@ export interface CourseTransferSyncArchiveCourseInput {
 export interface CourseTransferPreparedArchiveCourseSync {
   preparedCourse: CourseTransferPreparedCourse;
   policy: CourseTransferArchiveSyncPolicy;
+}
+
+export interface CourseTransferCopyArchiveCourseInput {
+  source: { tenantId: UUIDType; snapshot: SourceSnapshot };
+  destination: CourseTransferCourseDestination;
+  policy: Omit<CourseTransferDuplicatePolicy, "targetCategoryId">;
+}
+
+export interface CourseTransferPreparedArchiveCourseCopy {
+  preparedCourse: CourseTransferPreparedCourse;
+  policy: CourseTransferCopyArchiveCourseInput["policy"];
 }
 
 export interface CourseTransferCopyCourseResult {
