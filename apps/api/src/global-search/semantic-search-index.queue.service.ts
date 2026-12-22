@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 
 import { Injectable } from "@nestjs/common";
 
-import { resolveOpenAIKey } from "src/env/openai-api-key";
 import { EnvService } from "src/env/services/env.service";
 import { QUEUE_NAMES, QueueService } from "src/queue";
 
@@ -28,7 +27,7 @@ export class SemanticSearchIndexQueueService {
 
   async reconcile(tenantId: string, options: SemanticSearchReconcileOptions = {}) {
     const limit = Math.min(options.limit ?? SEMANTIC_SEARCH_BATCH_SIZE, 500);
-    const includeVideos = !!(await resolveOpenAIKey(this.envService));
+    const includeVideos = (await this.envService.getAIConfigured()).enabled;
     if (options.dryRun) {
       return {
         pending: await this.semanticSearchIndexRepository.previewPendingCount(

@@ -369,4 +369,6 @@ pnpm eval:ai --mode captions --case speech-pl --case speech-en --allow-model-req
 pnpm eval:ai --mode captions --case captions-pl --case captions-en --case captions-mixed --case captions-instructions --allow-model-requests --out /tmp/mentingo-captions.json
 ```
 
-Each case makes a billable OpenAI request. The runner uses the shell key directly for synthetic inputs and writes local results without Langfuse recording. Review every original and track against the video caption matrix, including natural phrasing, omissions and language consistency. Report this review separately from the automated exit code.
+The application loads `videoCaptionTranslationPrompt` through `PromptService` once per translation attempt. Langfuse receives only the template lookup. Caption text goes into the OpenAI input separately. When the managed prompt is unavailable, the application uses the bundled YAML template.
+
+The local translation cases always use the bundled template and record its ID and version. They do not verify a deployed Langfuse version. Each case makes a billable OpenAI request. The runner uses the shell key directly for synthetic inputs and writes local results without Langfuse recording. Review every original and track against the video caption matrix, including natural phrasing, omissions and language consistency. Report this review separately from the automated exit code.

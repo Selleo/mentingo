@@ -41,6 +41,7 @@ import { aiJudgeJudgementSchema, generateTranslationSchema } from "src/ai/utils/
 import { OPENAI_MODELS } from "src/ai/utils/ai.type";
 import { FallbackLanguageModel } from "src/ai/utils/fallback-language-model";
 import { NativeLumaLanguageModel } from "src/ai/utils/native-luma-language-model";
+import { generateVideoCaptionTranslations } from "src/ai/utils/video-caption-translation";
 import { transcribeVideoAudio } from "src/ai/utils/video-transcription";
 import { resolveOpenAIKey } from "src/env/openai-api-key";
 import { EnvService } from "src/env/services/env.service";
@@ -262,6 +263,10 @@ export class AiRuntimeService {
       },
       runCore: validateCoreConfiguration,
     });
+  }
+
+  async translateVideoCaptions(system: string, texts: string[]) {
+    return generateVideoCaptionTranslations(await this.getAISdkOpenAI(), system, texts);
   }
 
   async transcribeVideoPart(audio: Buffer) {

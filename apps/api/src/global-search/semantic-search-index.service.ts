@@ -1,7 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { MAX_INGESTION_FILE_SIZE_BYTES } from "@repo/shared";
 
-import { resolveOpenAIKey } from "src/env/openai-api-key";
 import { EnvService } from "src/env/services/env.service";
 import { transcriptKey } from "src/file/transcripts/transcript.utils";
 import { SEARCH_EXTRACTABLE_FILE_TYPES } from "src/ingestion/ingestion.config";
@@ -54,7 +53,7 @@ export class SemanticSearchIndexService {
     }
     let chunks = chunkSearchText(text);
     if (source.resourceContentType?.startsWith("video/")) {
-      if (!(await resolveOpenAIKey(this.envService))) return;
+      if (!(await this.envService.getAIConfigured()).enabled) return;
       if (!source.videoRevision || typeof source.metadata.resourceId !== "string") return;
       const key = transcriptKey({
         tenantId: data.tenantId,

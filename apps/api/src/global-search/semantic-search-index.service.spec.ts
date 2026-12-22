@@ -37,28 +37,22 @@ describe("semantic search indexing", () => {
       embedding as never,
       s3 as never,
       extraction as never,
-      { getEnv: jest.fn().mockResolvedValue(undefined) } as never,
+      { getAIConfigured: jest.fn().mockResolvedValue({ enabled: false }) } as never,
     );
     return { service, repository, embedding, s3, extraction };
   }
 
   it("skips imported captions when both keys are absent", async () => {
-    const original = process.env;
-    try {
-      process.env = { ...original, OPENAI_API_KEY: "" };
-      const { service, repository, embedding } = setup();
-      repository.findSource.mockResolvedValue({
-        ...source,
-        resourceContentType: "video/mp4",
-        videoRevision: "revision",
-        metadata: { resourceId: "recording" },
-      });
-      await service.process({ ...source, tenantId: "disabled-fixture" } as never);
-      expect(embedding.embedTexts).not.toHaveBeenCalled();
-      expect(repository.replace).not.toHaveBeenCalled();
-    } finally {
-      process.env = original;
-    }
+    const { service, repository, embedding } = setup();
+    repository.findSource.mockResolvedValue({
+      ...source,
+      resourceContentType: "video/mp4",
+      videoRevision: "revision",
+      metadata: { resourceId: "recording" },
+    });
+    await service.process({ ...source, tenantId: "disabled-fixture" } as never);
+    expect(embedding.embedTexts).not.toHaveBeenCalled();
+    expect(repository.replace).not.toHaveBeenCalled();
   });
 
   it.each(Object.values(SEARCH_FILE_TYPES_MAP))(

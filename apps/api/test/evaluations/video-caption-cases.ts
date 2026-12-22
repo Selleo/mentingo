@@ -3,10 +3,13 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { promptTemplates } from "@repo/prompts";
+
 import { loadOpenAiSdk } from "src/ai/utils/ai-esm";
 import { OPENAI_MODELS } from "src/ai/utils/ai.type";
+import { generateVideoCaptionTranslations } from "src/ai/utils/video-caption-translation";
 import { transcribeVideoAudio } from "src/ai/utils/video-transcription";
-import { translateCaptions } from "src/file/transcripts/caption-translation";
+import { translateCaptions } from "src/file/transcripts/caption-translation.utils";
 import { parseSpeech, validTrack } from "src/file/transcripts/transcript.utils";
 
 import catalogue from "./video-caption-cases.v1.json";
@@ -74,6 +77,8 @@ export async function runCaptionCases(ids: string[], path: string) {
     throw new Error("Check case selection and OpenAI configuration");
   const results = [];
   const apiKey = process.env.OPENAI_API_KEY.trim();
+  const { createOpenAI } = await loadOpenAiSdk();
+  const provider = createOpenAI({ apiKey });
   for (const item of speech) {
     const dir = mkdtempSync(join(tmpdir(), "caption-eval-"));
     let audio: Buffer;
@@ -96,8 +101,7 @@ export async function runCaptionCases(ids: string[], path: string) {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-    const { createOpenAI } = await loadOpenAiSdk();
-    const track = parseSpeech(await transcribeVideoAudio(createOpenAI({ apiKey }), audio), 0);
+    const track = parseSpeech(await transcribeVideoAudio(provider, audio), 0);
     results.push({
       id: item.id,
       model: OPENAI_MODELS.TRANSCRIBE,
@@ -107,10 +111,14 @@ export async function runCaptionCases(ids: string[], path: string) {
     });
   }
   for (const item of selected) {
-    const tracks = await translateCaptions(sourceTrack(item), apiKey);
+    const prompt = promptTemplates.videoCaptionTranslationPrompt;
+    const tracks = await translateCaptions(sourceTrack(item), (texts) =>
+      generateVideoCaptionTranslations(provider, prompt.template, texts),
+    );
     results.push({
       id: item.id,
       model: OPENAI_MODELS.TRANSLATION,
+      bundledPrompt: { id: prompt.id, version: prompt.version },
       original: item.texts,
       tracks,
       errors: checkCaptions(item, tracks),

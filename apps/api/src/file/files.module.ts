@@ -1,6 +1,5 @@
 import { Module } from "@nestjs/common";
 
-import { AiRuntimeModule } from "src/ai/ai-runtime.module";
 import { BunnyStreamModule } from "src/bunny/bunnyStream.module";
 import { isQueueSandboxProcess } from "src/queue/queue.constants";
 import { S3Module } from "src/s3/s3.module";
@@ -16,10 +15,6 @@ import { ImageVariantService } from "./image-variants/image-variant.service";
 import { BunnyVideoProvider } from "./providers/bunny-video.provider";
 import { S3VideoProvider } from "./providers/s3-video.provider";
 import { ThumbnailService } from "./thumbnail.service";
-import { TranscriptController } from "./transcripts/transcript.controller";
-import { TranscriptRepository } from "./transcripts/transcript.repository";
-import { TranscriptService } from "./transcripts/transcript.service";
-import { TranscriptWorker, TranscriptHandler } from "./transcripts/transcript.worker";
 import { TusUploadService } from "./tus/tus-upload.service";
 import { VideoMetadataQueueService } from "./video-metadata.queue.service";
 import { VideoMetadataRepository } from "./video-metadata.repository";
@@ -31,12 +26,9 @@ import { VideoUploadAuthorizationService } from "./video-upload-authorization.se
 import { VideoUploadNotificationGateway } from "./video-upload-notification.gateway";
 
 @Module({
-  imports: [AiRuntimeModule, S3Module, BunnyStreamModule],
-  controllers: [FileController, TranscriptController],
+  imports: [S3Module, BunnyStreamModule],
+  controllers: [FileController],
   providers: [
-    TranscriptHandler,
-    TranscriptRepository,
-    TranscriptService,
     HostedVideoRepository,
     HostedVideoCopyService,
     HostedVideoStatusService,
@@ -55,10 +47,10 @@ import { VideoUploadNotificationGateway } from "./video-upload-notification.gate
     VideoMetadataRepository,
     VideoMetadataService,
     AudioDurationBackfillCron,
-    ...(isQueueSandboxProcess() ? [] : [VideoMetadataWorker, TranscriptWorker]),
+    ...(isQueueSandboxProcess() ? [] : [VideoMetadataWorker]),
   ],
   exports: [
-    TranscriptService,
+    VideoUploadAuthorizationService,
     FileService,
     ImageVariantService,
     VideoMetadataQueueService,

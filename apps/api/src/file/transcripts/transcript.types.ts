@@ -9,5 +9,3 @@ export type TranscriptJob = {
   revision: string;
   translationId?: string;
 };
-
-export type TranslatedCue = { id: number; pl: string | null; en: string | null };

@@ -560,7 +560,9 @@ integration("HybridSearchRepository real PostgreSQL integration", () => {
     const state = { revision, reference, status: "ready", startedAt: Date.now() };
     await fixtureDb.execute(sql`INSERT INTO resources
       (id,tenant_id,reference,content_type,visibility,uploaded_by_id,video_transcript)
-      VALUES (${resourceId},${tenantId},${reference},'video/mp4',${RESOURCE_VISIBILITY.PUBLIC},${authorId},${JSON.stringify(state)}::text::jsonb)`);
+      VALUES (${resourceId},${tenantId},${reference},'video/mp4',${
+        RESOURCE_VISIBILITY.PUBLIC
+      },${authorId},${JSON.stringify(state)}::text::jsonb)`);
     await fixtureDb.execute(sql`INSERT INTO resource_entity (tenant_id,resource_id,entity_type,entity_id,relationship_type)
       VALUES (${tenantId},${resourceId},${entityType},${lessonId},'attachment')`);
     await fixtureDb.execute(
@@ -703,7 +705,7 @@ integration("HybridSearchRepository real PostgreSQL integration", () => {
     const service = new SemanticSearchIndexQueueService(
       index,
       queue as never,
-      { getEnv: jest.fn().mockResolvedValue({ value: "stored" }) } as never,
+      { getAIConfigured: jest.fn().mockResolvedValue({ enabled: true }) } as never,
     );
     await dbAls.run({ tenantId }, async () => {
       expect(await service.reconcile(tenantId, { dryRun: true, limit: 50 })).toEqual({

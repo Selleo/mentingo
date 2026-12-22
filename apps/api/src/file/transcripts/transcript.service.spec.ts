@@ -1,6 +1,8 @@
 import { ConflictException, ForbiddenException } from "@nestjs/common";
 import { ENTITY_TYPES } from "@repo/shared";
 
+import { EnvService } from "src/env/services/env.service";
+
 import { TranscriptService } from "./transcript.service";
 
 import type { TranscriptTrack } from "./transcript.schema";
@@ -41,7 +43,10 @@ function fixture(storedKey?: string) {
     { assertCanUpload } as unknown as Dependencies[1],
     { uploadFile } as unknown as Dependencies[2],
     { enqueue } as unknown as Dependencies[3],
-    { getEnv: jest.fn().mockResolvedValue({ value: storedKey }) } as unknown as Dependencies[4],
+    {
+      getAIConfigured: EnvService.prototype.getAIConfigured,
+      getEnv: jest.fn().mockResolvedValue({ value: storedKey }),
+    } as unknown as Dependencies[4],
   );
   return { service, video, bindings, transition, assertCanUpload, uploadFile, enqueue };
 }

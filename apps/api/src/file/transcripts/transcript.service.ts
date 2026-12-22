@@ -9,7 +9,6 @@ import {
 import { ENTITY_TYPES, PERMISSIONS } from "@repo/shared";
 
 import { hasPermission } from "src/common/permissions/permission.utils";
-import { resolveOpenAIKey } from "src/env/openai-api-key";
 import { EnvService } from "src/env/services/env.service";
 import { QueueService, QUEUE_NAMES } from "src/queue";
 import { S3Service } from "src/s3/s3.service";
@@ -60,7 +59,7 @@ export class TranscriptService {
     const result: TranscriptResponse = {
       status: state?.status ?? "missing",
       shared,
-      canGenerate: !!editor && !!(await resolveOpenAIKey(this.envService)),
+      canGenerate: !!editor && (await this.envService.getAIConfigured()).enabled,
     };
     if (editor) {
       result.filename = video.metadata?.originalFilename;
@@ -96,7 +95,7 @@ export class TranscriptService {
   async generate(resourceId: string, actor?: CurrentUserType, eventId?: string) {
     const video = await this.transcriptRepository.video(resourceId);
     if (actor) await this.authorize(video, actor);
-    if (!(await resolveOpenAIKey(this.envService))) return;
+    if (!(await this.envService.getAIConfigured()).enabled) return;
     const state = currentTranscript(video);
     if (actor && state?.status === "ready") {
       if (state.translation?.status === "processing") return;
@@ -157,7 +156,8 @@ export class TranscriptService {
       status: "ready" as const,
     };
     try {
-      if (await resolveOpenAIKey(this.envService)) await this.queueTranslations(video, state);
+      if ((await this.envService.getAIConfigured()).enabled)
+        await this.queueTranslations(video, state);
       else await this.transcriptRepository.transition(video, state);
     } catch (error) {
       if (error instanceof ConflictException) await this.s3Service.deleteFile(key);
