@@ -140,6 +140,8 @@ export const EDIT_COURSE_PAGE_HANDLES = {
   languageOption: (language: SupportedLanguages) => `edit-course-language-option-${language}`,
   DELETE_LANGUAGE_BUTTON: "edit-course-delete-language-button",
   tab: (tab: CourseTabValue) => `edit-course-tab-${tab}`,
+  DUPLICATION_PROCESSING_NOTICE: "edit-course-duplication-processing-notice",
+  DUPLICATION_FAILED_NOTICE: "edit-course-duplication-failed-notice",
 } as const;
 
 export const COURSE_VERSION_HANDLES = {

@@ -306,11 +306,13 @@ const EditCourse = () => {
   const duplicationNotice = isDuplicationFailed
     ? {
         variant: "destructive" as const,
+        testId: EDIT_COURSE_PAGE_HANDLES.DUPLICATION_FAILED_NOTICE,
         title: t("adminCourseDuplication.failedTitle"),
         description: t("adminCourseDuplication.failedDescription"),
       }
     : {
         variant: "default" as const,
+        testId: EDIT_COURSE_PAGE_HANDLES.DUPLICATION_PROCESSING_NOTICE,
         title: t("adminCourseDuplication.processingTitle"),
         description: t("adminCourseDuplication.processingDescription"),
       };
@@ -496,7 +498,7 @@ const EditCourse = () => {
               .otherwise(() => <CourseVersionBar courseId={course.id} />)}
         </div>
         {isDuplicationLocked && (
-          <Alert variant={duplicationNotice.variant}>
+          <Alert variant={duplicationNotice.variant} data-testid={duplicationNotice.testId}>
             <AlertTitle>{duplicationNotice.title}</AlertTitle>
             <AlertDescription>{duplicationNotice.description}</AlertDescription>
           </Alert>
