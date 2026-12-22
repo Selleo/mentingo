@@ -876,6 +876,11 @@
     "send": "Senden"
   },
   "common": {
+    "unsavedChanges": {
+      "title": "Ungespeicherte Änderungen",
+      "message": "Sie haben ungespeicherte Änderungen. Wenn Sie jetzt gehen, gehen sie verloren.",
+      "leave": "Ohne Speichern verlassen"
+    },
     "deletedUser": "Gelöschter Benutzer",
     "button": {
       "previous": "Zurück",

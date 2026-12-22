@@ -882,6 +882,11 @@
     "send": "Odeslat"
   },
   "common": {
+    "unsavedChanges": {
+      "title": "Neuložené změny",
+      "message": "Máte neuložené změny. Pokud nyní odejdete, budou ztraceny.",
+      "leave": "Opustit bez uložení"
+    },
     "deletedUser": "Smazaný uživatel",
     "button": {
       "previous": "Předchozí",

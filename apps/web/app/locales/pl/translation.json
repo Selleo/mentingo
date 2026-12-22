@@ -878,6 +878,11 @@
     "send": "Wyślij"
   },
   "common": {
+    "unsavedChanges": {
+      "title": "Niezapisane zmiany",
+      "message": "Masz niezapisane zmiany. Jeśli teraz wyjdziesz, zostaną utracone.",
+      "leave": "Wyjdź bez zapisywania"
+    },
     "deletedUser": "Usunięty użytkownik",
     "button": {
       "previous": "Poprzednia",

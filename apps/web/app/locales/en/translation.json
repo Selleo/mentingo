@@ -876,6 +876,11 @@
     "send": "Send"
   },
   "common": {
+    "unsavedChanges": {
+      "title": "Unsaved changes",
+      "message": "You have unsaved changes. If you leave now, they will be lost.",
+      "leave": "Leave without saving"
+    },
     "deletedUser": "Deleted user",
     "button": {
       "save": "Save",
