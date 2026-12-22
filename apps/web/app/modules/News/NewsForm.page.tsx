@@ -19,9 +19,11 @@ import {
   RICH_TEXT_ACCEPTED_FILE_TYPES,
 } from "~/hooks/buildRichTextFileUploadHandler";
 import { useEntityResourceUpload } from "~/hooks/useEntityResourceUpload";
+import { useNavigateAfterSave } from "~/hooks/useNavigateAfterSave";
 import { useRichTextUploadQueue } from "~/hooks/useRichTextUploadQueue";
 import { useTusVideoUpload } from "~/hooks/useTusVideoUpload";
 import { useUploadDisplayModeDialog } from "~/hooks/useUploadDisplayModeDialog";
+import { UnsavedChangesExitGuard } from "~/modules/Admin/components/UnsavedChangesExitGuard";
 
 import { NEWS_FORM_PAGE_HANDLES } from "../../../e2e/data/news/handles";
 import { useDeleteNewsLanguage, useUpdateNews, type UpdateNewsPayload } from "../../api/mutations";
@@ -61,6 +63,7 @@ function NewsFormPage() {
   const { newsId } = useParams();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { isNavigatingAfterSave, navigateAfterSave } = useNavigateAfterSave();
   const location = useLocation();
 
   const createdNewsId = location.state?.usr?.createdNewsId as string | undefined;
@@ -228,12 +231,13 @@ function NewsFormPage() {
 
   const persistedLocales = existingNews?.availableLocales ?? [];
 
-  const hasFormChanges =
-    availableLocales.some(
-      (language) => hasDirtyTranslation(language) || !persistedLocales.includes(language),
-    ) ||
+  const hasUnsavedChanges =
+    availableLocales.some(hasDirtyTranslation) ||
     Boolean(formState.dirtyFields.status) ||
     Boolean(formState.dirtyFields.isPublic);
+
+  const hasFormChanges =
+    hasUnsavedChanges || availableLocales.some((language) => !persistedLocales.includes(language));
 
   const saveNews = async (values: NewsFormValues) => {
     if (!id || items.length || !hasFormChanges) return;
@@ -256,7 +260,7 @@ function NewsFormPage() {
     };
 
     await updateNews({ id, data });
-    navigate(`/news/${id}`);
+    navigateAfterSave(`/news/${id}`);
   };
 
   const invalidSubmit = (errors: typeof formState.errors) => {
@@ -505,10 +509,7 @@ function NewsFormPage() {
                   data-testid={NEWS_FORM_PAGE_HANDLES.CANCEL_BUTTON}
                   type="button"
                   variant="ghost"
-                  onClick={() => {
-                    if (!formState.isDirty || window.confirm(t("common.button.cancel")))
-                      navigate(-1);
-                  }}
+                  onClick={() => navigate(-1)}
                 >
                   {t("common.button.cancel")}
                 </Button>
@@ -525,6 +526,10 @@ function NewsFormPage() {
         </div>
       </div>
       {uploadDisplayModeDialog}
+      <UnsavedChangesExitGuard
+        enabled={hasUnsavedChanges}
+        isNavigatingAfterSave={isNavigatingAfterSave}
+      />
     </PageWrapper>
   );
 }

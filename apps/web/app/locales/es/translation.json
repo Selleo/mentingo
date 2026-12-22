@@ -889,6 +889,11 @@
     "send": "Enviar"
   },
   "common": {
+    "unsavedChanges": {
+      "title": "Cambios sin guardar",
+      "message": "Tienes cambios sin guardar. Si sales ahora, se perderán.",
+      "leave": "Salir sin guardar"
+    },
     "button": {
       "previous": "Anterior",
       "next": "Siguiente",

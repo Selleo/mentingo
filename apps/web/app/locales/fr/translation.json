@@ -889,6 +889,11 @@
     "send": "Envoyer"
   },
   "common": {
+    "unsavedChanges": {
+      "title": "Modifications non enregistrées",
+      "message": "Vous avez des modifications non enregistrées. Si vous partez maintenant, elles seront perdues.",
+      "leave": "Quitter sans enregistrer"
+    },
     "button": {
       "save": "Enregistrer",
       "saving": "Enregistrement...",

@@ -885,6 +885,11 @@
     "send": "Siųsti"
   },
   "common": {
+    "unsavedChanges": {
+      "title": "Neišsaugoti pakeitimai",
+      "message": "Turite neišsaugotų pakeitimų. Jei išeisite dabar, jie bus prarasti.",
+      "leave": "Išeiti neišsaugojus"
+    },
     "deletedUser": "Ištrintas naudotojas",
     "button": {
       "previous": "Ankstesnis",

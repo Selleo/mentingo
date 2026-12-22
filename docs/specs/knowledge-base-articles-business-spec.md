@@ -29,7 +29,7 @@ The Knowledge Base gives employees a consistent source of truth inside the learn
 
 ## How It Works
 
-A content manager adds sections from the end of the section list. Selecting "New article" at the end of an expanded section immediately creates the entry in that section and opens its editor. They can update public visibility while editing title, summary, content, and cover independently for each language. Switching language does not overwrite another translation. The editor submits only translations changed during the session, while a single save can include changes from several languages.
+A content manager adds sections from the end of the section list. Selecting "New article" at the end of an expanded section immediately creates the entry in that section and opens its editor. They can update public visibility while editing title, summary, content, and cover independently for each language. Switching language does not overwrite another translation. The editor submits only translations changed during the session, while a single save can include changes from several languages. Leaving the editor with unsaved changes asks the content manager to confirm first.
 
 In the current authoring flow, creating an article immediately creates a published entry and opens it for editing.
 There is no separate publish/unpublish control in this editor; tutorials should demonstrate the visible create/save
