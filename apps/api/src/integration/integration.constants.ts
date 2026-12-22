@@ -2,6 +2,8 @@ import { SYSTEM_ROLE_SLUGS } from "@repo/shared";
 
 import { IMAGE_QUALITY } from "src/file/image-variants/image-variant.constants";
 
+export const STANDALONE_MISSION_CONTROL_ORIGIN = "https://mc.mentingo.com";
+
 export const INTEGRATION_TENANT_API_KEYS = {
   LUMA_API_KEY: "LUMA_API_KEY",
 } as const;

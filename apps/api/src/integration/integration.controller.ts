@@ -130,7 +130,6 @@ import {
   type IntegrationPluginConfigured,
   type IntegrationPluginStatus,
 } from "./schemas/integration-plugin-connection.schema";
-import { assertCanManageTenants } from "./utils/integration-tenant-access.utils";
 import {
   voiceRegistrationSchema,
   voiceRegistrationResponseSchema,
@@ -445,7 +444,7 @@ export class IntegrationController {
     @CurrentUser() actor: CurrentUserType,
     @IntegrationKeyTenant() keyTenant: IntegrationKeyTenantContext,
   ): Promise<BaseResponse<VoiceRegistrationResponse>> {
-    assertCanManageTenants(actor, keyTenant);
+    await this.integrationService.assertCanRegisterInstallation(actor, keyTenant, body.origin);
     return new BaseResponse(await this.installationSigningService.register(body.origin));
   }
 

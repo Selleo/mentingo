@@ -2,8 +2,8 @@ import { randomUUID, createHmac } from "node:crypto";
 import { lookup } from "node:dns/promises";
 import { createServer } from "node:http";
 
-import { SYSTEM_ROLE_SLUGS } from "@repo/shared";
-import { eq } from "drizzle-orm";
+import { SYSTEM_ROLE_SLUGS, TENANT_STATUSES } from "@repo/shared";
+import { eq, ne } from "drizzle-orm";
 import request from "supertest";
 
 import { EnvService } from "src/env/services/env.service";
@@ -39,8 +39,8 @@ describe("plugin connection (e2e)", () => {
     app = context.app;
     db = context.db;
     dbAdmin = context.dbAdmin;
-    userFactory = createUserFactory(dbAdmin);
-    settingsFactory = createSettingsFactory(dbAdmin);
+    userFactory = createUserFactory(db);
+    settingsFactory = createSettingsFactory(db);
   });
   afterAll(async () => {
     if (app) await app.close();
@@ -54,7 +54,7 @@ describe("plugin connection (e2e)", () => {
   const createApiKey = async ({ isManaging }: { isManaging: boolean }) => {
     const admin = await userFactory
       .withCredentials({ password })
-      .withAdminSettings(dbAdmin)
+      .withAdminSettings(db)
       .create({ role: SYSTEM_ROLE_SLUGS.ADMIN });
     const cookies = await cookieFor(admin, app);
     await dbAdmin.update(tenants).set({ isManaging }).where(eq(tenants.id, admin.tenantId));
@@ -101,6 +101,38 @@ describe("plugin connection (e2e)", () => {
         .from(outboxEvents)
         .where(eq(outboxEvents.eventType, "VoiceThresholdEvent")),
     ).toHaveLength(1);
+  });
+
+  it("allows only hosted Voice registration for a sole tenant and rechecks on retry", async () => {
+    const { admin, apiKey } = await createApiKey({ isManaging: false });
+    // The test reset preserves tenants, including the legacy tenant from migration 0081.
+    await dbAdmin.delete(tenants).where(ne(tenants.id, admin.tenantId));
+    const origin = "https://mc.mentingo.com";
+    await register(apiKey, "https://mc.mentingo.com.example.org").expect(404);
+    const first = await register(apiKey, origin).expect(200);
+    expect(first.body.data).toEqual({
+      version: 1,
+      algorithm: "Ed25519",
+      keyId: expect.any(String),
+      publicKey: expect.any(String),
+    });
+    expect(first.text).not.toContain(apiKey);
+    const retry = await register(apiKey, origin).expect(200);
+    expect(retry.body.data).toEqual(first.body.data);
+
+    const secondTenantId = randomUUID();
+    await dbAdmin.insert(tenants).values({
+      id: secondTenantId,
+      name: "Second tenant",
+      host: uniqueTenantHost("second"),
+      status: TENANT_STATUSES.INACTIVE,
+    });
+    const denied = await register(apiKey, origin).expect(404);
+    expect(denied.text).not.toContain(secondTenantId);
+    expect(denied.text).not.toContain(apiKey);
+    expect(denied.body.data).toBeUndefined();
+    const settings = await app.get(InstallationSettingsRepository).getSettings();
+    expect(settings?.origin).toBe(origin);
   });
 
   it("pins the managing integration origin and rejects subsequent destination changes", async () => {

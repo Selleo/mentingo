@@ -135,6 +135,12 @@ export class IntegrationRepository {
     return key;
   }
 
+  async isOnlyTenant(tenantId: string) {
+    // Count across the installation, including inactive tenants hidden from this key.
+    const rows = await this.dbAdmin.select({ id: tenants.id }).from(tenants).limit(2);
+    return rows.length === 1 && rows[0].id === tenantId;
+  }
+
   async getAllTenants() {
     return this.dbAdmin
       .select({
