@@ -431,8 +431,9 @@ describe("Course duplication (e2e)", () => {
           .where(eq(courses.id, sourceCourse.courseId)),
       );
 
-      const { courseId } = await duplicateCourseAndWait(adminHttp, sourceCourse.courseId);
+      const { courseId, job } = await duplicateCourseAndWait(adminHttp, sourceCourse.courseId);
 
+      expect(job).toMatchObject({ state: "completed", failedReason: null });
       expect(await readCourse(courseId)).toMatchObject({
         title: TRANSLATED_SOURCE_COURSE.expectedCopyTitle,
         availableLocales: TRANSLATED_SOURCE_COURSE.availableLocales,
@@ -445,8 +446,9 @@ describe("Course duplication (e2e)", () => {
         const sourceCourse = await createCourseAuthoredBy(admin.id);
         await arrangeLearnerRecord(learnerRecord, sourceCourse);
 
-        const { courseId } = await duplicateCourseAndWait(adminHttp, sourceCourse.courseId);
+        const { courseId, job } = await duplicateCourseAndWait(adminHttp, sourceCourse.courseId);
 
+        expect(job).toMatchObject({ state: "completed", failedReason: null });
         expect({
           source: await countLearnerRecords(learnerRecord, sourceCourse.courseId),
           copy: await countLearnerRecords(learnerRecord, courseId),
