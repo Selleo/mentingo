@@ -269,19 +269,9 @@ const canonicalTurnUpdate = (event: AuthoringEvent): CanonicalTurnUpdate | null 
     return null;
   }
 
-  const text =
-    rawPart.text === null || rawPart.text === undefined
-      ? null
-      : typeof rawPart.text === "string"
-        ? rawPart.text
-        : null;
+  const text = typeof rawPart.text === "string" ? rawPart.text : null;
   if (rawPart.text !== null && rawPart.text !== undefined && text === null) return null;
-  const answer =
-    rawPart.answer === null || rawPart.answer === undefined
-      ? null
-      : typeof rawPart.answer === "string"
-        ? rawPart.answer
-        : null;
+  const answer = typeof rawPart.answer === "string" ? rawPart.answer : null;
   if (rawPart.answer !== null && rawPart.answer !== undefined && answer === null) return null;
   const phase = typeof rawPart.phase === "string" ? rawPart.phase : null;
   const planSteps = Array.isArray(rawPart.planSteps)

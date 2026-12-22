@@ -132,20 +132,20 @@ describe("Native archive SCORM import (e2e)", () => {
       identifier: "ITEM-1",
       launchPath: `${targetPackage?.extractedFilesReference}/index.html`,
     });
-    expect(storage.getBytes(targetPackage!.originalFileReference)).toEqual(
+    expect(storage.getBytes(targetPackage.originalFileReference)).toEqual(
       fixture.originalPackageBytes,
     );
-    expect(storage.getBytes(`${targetPackage!.extractedFilesReference}/index.html`)).toEqual(
+    expect(storage.getBytes(`${targetPackage.extractedFilesReference}/index.html`)).toEqual(
       fixture.extractedFileBytes,
     );
-    expect(
-      storage.getBytes(`${targetPackage!.extractedFilesReference}/scripts/runtime.js`),
-    ).toEqual(fixture.nestedFileBytes);
-    expect(storage.getContentType(`${targetPackage!.extractedFilesReference}/index.html`)).toBe(
+    expect(storage.getBytes(`${targetPackage.extractedFilesReference}/scripts/runtime.js`)).toEqual(
+      fixture.nestedFileBytes,
+    );
+    expect(storage.getContentType(`${targetPackage.extractedFilesReference}/index.html`)).toBe(
       "text/html",
     );
     expect(
-      storage.getContentType(`${targetPackage!.extractedFilesReference}/scripts/runtime.js`),
+      storage.getContentType(`${targetPackage.extractedFilesReference}/scripts/runtime.js`),
     ).toContain("javascript");
     expect(storage.copiedKeys).toEqual(
       expect.arrayContaining([
@@ -155,7 +155,7 @@ describe("Native archive SCORM import (e2e)", () => {
         }),
       ]),
     );
-    expect(storage.has(fixture.snapshot.scormPackages[0]!.originalFileReference)).toBe(false);
+    expect(storage.has(fixture.snapshot.scormPackages[0].originalFileReference)).toBe(false);
 
     const launched = await request(app.getHttpServer())
       .get("/api/scorm/runtime/launch")

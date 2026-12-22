@@ -208,12 +208,17 @@ export class CourseAuthoringContextBridgeService {
   }
 
   private static canonicalHash(value: unknown) {
+    const compareKeys = (left: string, right: string) => {
+      if (left < right) return -1;
+      if (left > right) return 1;
+      return 0;
+    };
     const canonicalize = (value: unknown): unknown => {
       if (Array.isArray(value)) return value.map(canonicalize);
       if (!value || typeof value !== "object") return value;
       return Object.fromEntries(
         Object.entries(value as Record<string, unknown>)
-          .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
+          .sort(([left], [right]) => compareKeys(left, right))
           .map(([key, item]) => [key, canonicalize(item)]),
       );
     };

@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 
+import { requireDefined } from "@repo/shared";
+
 import { McpTokenService } from "./mcp-token.service";
 
 import type { McpAccessGrant } from "./mcp.types";
@@ -20,37 +22,45 @@ function tokenKey(token: string): string {
 
 function buildService() {
   const values = new Map<string, string>();
-  const redis = {
+  const repository = {
     set: jest.fn((key: string, value: string) => {
       values.set(key, value);
       return Promise.resolve("OK");
     }),
     get: jest.fn((key: string) => Promise.resolve(values.get(key) ?? null)),
     del: jest.fn(),
+    grantVersion: jest.fn().mockResolvedValue(grant.sessionVersion),
   };
   const resources = {
     forTenant: jest.fn(() => Promise.resolve({ url: resourceUrl })),
   };
   const service = new McpTokenService(
-    redis as never,
+    repository as never,
     {} as never,
     resources as never,
-    {
-      assertUserSessionVersion: jest.fn().mockResolvedValue(undefined),
-    } as never,
+    { assertUserSessionVersion: jest.fn() } as never,
     { assertMfaAssurance: jest.fn().mockResolvedValue(undefined) } as never,
   );
   const identity = jest.spyOn(service, "resolveIdentity").mockResolvedValue("actor@example.com");
-  return { service, redis, values, resources, identity };
+  return { service, repository, values, resources, identity };
 }
 
 describe("McpTokenService integration scopes", () => {
+  it("propagates transient MCP storage failures instead of rejecting the grant", async () => {
+    const { service, identity, repository } = buildService();
+    identity.mockRestore();
+    repository.grantVersion.mockRejectedValue(new Error("storage unavailable"));
+    await expect(service.resolveIdentity(grant)).rejects.toThrow("storage unavailable");
+  });
+
   it.each(["authoring", "search", "student:read", "search:read", "courses:read"])(
     "stores and resolves %s with tenant/resource identity checks",
     async (scope) => {
       const { service, values, resources, identity } = buildService();
       await service.store("token", { ...grant, scopes: [scope] });
-      expect(JSON.parse(values.get(tokenKey("token"))!).scopes).toEqual([scope]);
+      expect(
+        JSON.parse(requireDefined(values.get(tokenKey("token")), "Stored value is missing")).scopes,
+      ).toEqual([scope]);
       const actor = await service.resolve("token", resourceUrl);
       expect(actor).toEqual({
         email: "actor@example.com",
@@ -89,11 +99,11 @@ describe("McpTokenService integration scopes", () => {
   );
 
   it("refuses to combine legacy and explicit scopes", async () => {
-    const { service, redis } = buildService();
+    const { service, repository } = buildService();
     await expect(
       service.store("token", { ...grant, scopes: ["search", "authoring"] }),
     ).rejects.toThrow("Invalid MCP token scope");
-    expect(redis.set).not.toHaveBeenCalled();
+    expect(repository.set).not.toHaveBeenCalled();
   });
 
   it("preserves a granular multi-scope grant without granting student access", async () => {

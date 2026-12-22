@@ -8,6 +8,7 @@ import { ConfigurationStatus } from "./ConfigurationStatus";
 import { DefaultCourseCurrencySelect } from "./DefaultCourseCurrencySelect";
 import LoginMethods from "./LoginMethods";
 import RoleBasedMFAEnforcementSwitch from "./RoleBasedMFAEnforcementSwitch";
+import { VoiceUsage } from "./VoiceUsage";
 
 import type { GlobalSettings } from "../../types";
 
@@ -25,6 +26,7 @@ export default function OrganizationTabContent({
   return (
     <>
       <ConfigurationStatus />
+      <VoiceUsage />
       {canManageEnvs && <LoginMethods />}
       <InviteOnlyRegistration inviteOnlyRegistration={globalSettings.inviteOnlyRegistration} />
       <LiveTrainingMaxParallelSessionsSetting

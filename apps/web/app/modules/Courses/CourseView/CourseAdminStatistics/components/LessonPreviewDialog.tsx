@@ -1,6 +1,7 @@
 import { BookOpen, CheckCircle2, ClipboardCheck, XCircle } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { match } from "ts-pattern";
 
 import { useLesson } from "~/api/queries";
 import { Icon } from "~/components/Icon";
@@ -88,6 +89,10 @@ export default function LessonPreviewDialog({
     };
   }, [aiMentorDetails, isAiMentorLesson]);
   const shouldShowEvaluation = hasEvaluationData(aiMentorEvaluation);
+  const EvaluationResultIcon = match(aiMentorEvaluation?.passed)
+    .with(true, () => CheckCircle2)
+    .with(false, () => XCircle)
+    .otherwise(() => ClipboardCheck);
 
   if (!lesson || !course) {
     return null;
@@ -239,13 +244,7 @@ export default function LessonPreviewDialog({
                         disabled={!shouldShowEvaluation}
                         onClick={() => setShowEvaluationDialog(true)}
                       >
-                        {aiMentorEvaluation?.passed === true ? (
-                          <CheckCircle2 className="size-4 shrink-0" />
-                        ) : aiMentorEvaluation?.passed === false ? (
-                          <XCircle className="size-4 shrink-0" />
-                        ) : (
-                          <ClipboardCheck className="size-4 shrink-0" />
-                        )}
+                        <EvaluationResultIcon className="size-4 shrink-0" />
                         <span className="truncate">
                           {t("studentCourseView.lesson.aiMentorLesson.resultButton")}
                         </span>

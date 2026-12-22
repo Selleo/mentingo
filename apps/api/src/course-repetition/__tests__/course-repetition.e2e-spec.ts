@@ -2,15 +2,19 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 import {
+  COURSE_LEARNING_STATE_CLOSE_REASONS,
+  COURSE_LEARNING_STATE_KINDS,
   LESSON_TYPES,
   CERTIFICATE_VALIDITY_TYPES,
   CERTIFICATE_VALIDITY_UNITS,
   LIVE_TRAINING_DELIVERY_TYPES,
   PERMISSIONS,
+  requireDefined,
   SUPPORTED_LANGUAGES,
   SCORM_STANDARD,
   SYSTEM_ROLE_SLUGS,
 } from "@repo/shared";
+import { Job } from "bullmq";
 import { and, eq, sql } from "drizzle-orm";
 import request from "supertest";
 import { match } from "ts-pattern";
@@ -29,7 +33,7 @@ import { QuizRuntimeRepository } from "src/quiz/repositories/quiz-runtime.reposi
 import { ScormRepository } from "src/scorm/repositories/scorm.repository";
 import { StatisticsRepository } from "src/statistics/repositories/statistics.repository";
 import { dbAls } from "src/storage/db/db-als.store";
-import { DB } from "src/storage/db/db.providers";
+import { DB, DB_ADMIN } from "src/storage/db/db.providers";
 import {
   certificates,
   courseLearningStates,
@@ -80,6 +84,7 @@ import type { AuthenticatedSocket } from "src/websocket/websocket.types";
 describe("Course repetition (e2e)", () => {
   let app: INestApplication;
   let db: DatabasePg;
+  let dbAdmin: DatabasePg;
   let inTenant: <T>(fn: () => Promise<T>) => Promise<T>;
   let repetitionService: CourseRepetitionService;
 
@@ -87,6 +92,7 @@ describe("Course repetition (e2e)", () => {
     const setup = await createE2ETest({ useDbProxy: true });
     app = setup.app;
     db = app.get(DB);
+    dbAdmin = app.get(DB_ADMIN);
     inTenant = (fn) => setup.runAsTenant(setup.defaultTenantId, fn);
     repetitionService = app.get(CourseRepetitionService);
     jest
@@ -199,7 +205,13 @@ describe("Course repetition (e2e)", () => {
   it("counts learning time from an old tab before and after another tab starts repetition", async () => {
     const repetitionFixture = await fixture();
     const service = app.get(LearningTimeService);
-    const enqueue = jest.spyOn(app.get(QueueService), "enqueue").mockResolvedValue(undefined!);
+    const queueService = app.get(QueueService);
+    const enqueue = jest
+      .spyOn(queueService, "enqueue")
+      .mockImplementation(
+        async (queueName, jobName, data) =>
+          new Job(queueService.getQueue(queueName), jobName, data),
+      );
     const socket = {
       id: repetitionFixture.user.id,
       data: {
@@ -474,7 +486,7 @@ describe("Course repetition (e2e)", () => {
         repetitionFixture.current.id,
       ),
     );
-    const repeat = info.repetition!;
+    const repeat = requireDefined(info.repetition, "Repeat did not start a repetition");
     const repeatThread = await inTenant(() =>
       courseLearningContext.run({ learningStateId: repeat.id }, async () => {
         const thread = await app.get(AiRepository).createThread({
@@ -648,11 +660,12 @@ describe("Course repetition (e2e)", () => {
         repetitionFixture.user.id,
         repetitionFixture.current.id,
       );
+      const repetition = requireDefined(info.repetition, "Repeat did not start a repetition");
       await db.insert(studentLessonProgress).values({
         studentId: repetitionFixture.user.id,
         lessonId: repetitionFixture.lesson.id,
         chapterId: repetitionFixture.chapter.id,
-        learningStateId: info.repetition!.id,
+        learningStateId: repetition.id,
         completedAt: new Date().toISOString(),
       });
       const viewer = {
@@ -671,7 +684,7 @@ describe("Course repetition (e2e)", () => {
           viewer,
         );
       const selects = jest.spyOn(db, "select");
-      let initialQueryCount: number;
+      let initialQueryCount = 0;
       try {
         const first = await read();
         expect(first.data[0]).toMatchObject({
@@ -696,7 +709,7 @@ describe("Course repetition (e2e)", () => {
         expect(
           expanded.data.filter((row) => row.repetitionCompletedLessonsCount === null),
         ).toHaveLength(4);
-        expect(expandedSelects.mock.calls.length).toBe(initialQueryCount!);
+        expect(expandedSelects.mock.calls.length).toBe(initialQueryCount);
       } finally {
         expandedSelects.mockRestore();
       }
@@ -732,6 +745,7 @@ describe("Course repetition (e2e)", () => {
           repetitionFixture.user.id,
           repetitionFixture.current.id,
         );
+        const repetition = requireDefined(info.repetition, "Repeat did not start a repetition");
         const repository = app.get(LiveTrainingSessionsRepository);
         const method =
           deliveryType === LIVE_TRAINING_DELIVERY_TYPES.OFFLINE
@@ -739,7 +753,7 @@ describe("Course repetition (e2e)", () => {
             : "getOnlineLiveLessonCompletionRows";
         const rows = jest.spyOn(repository, method);
         try {
-          for (const learningStateId of [repetitionFixture.current.id, info.repetition!.id]) {
+          for (const learningStateId of [repetitionFixture.current.id, repetition.id]) {
             rows.mockResolvedValueOnce([
               {
                 lessonId: repetitionFixture.lesson.id,
@@ -764,14 +778,14 @@ describe("Course repetition (e2e)", () => {
               repetitionFixture.user.id,
             );
             expect(after.current?.id).toBe(repetitionFixture.current.id);
-            expect(after.repetition?.id).toBe(info.repetition!.id);
+            expect(after.repetition?.id).toBe(repetition.id);
           }
           rows.mockResolvedValueOnce([
             {
               lessonId: repetitionFixture.lesson.id,
               studentId: repetitionFixture.user.id,
               courseId: repetitionFixture.course.id,
-              learningStateId: info.repetition!.id,
+              learningStateId: repetition.id,
               language: SUPPORTED_LANGUAGES.EN,
             },
           ]);
@@ -789,7 +803,7 @@ describe("Course repetition (e2e)", () => {
             repetitionFixture.course.id,
             repetitionFixture.user.id,
           );
-          expect(completed.current?.id).toBe(info.repetition!.id);
+          expect(completed.current?.id).toBe(repetition.id);
           expect(completed.repetition).toBeNull();
         } finally {
           rows.mockRestore();
@@ -827,6 +841,10 @@ describe("Course repetition (e2e)", () => {
       resolve(__dirname, "../../storage/migrations/0225_course_repetition_backfill.sql"),
       "utf8",
     );
+    const courseVersionBackfill = await readFile(
+      resolve(__dirname, "../../storage/migrations/0286_course_versions_rls_and_backfill.sql"),
+      "utf8",
+    );
     await inTenant(async () => {
       await db
         .update(studentLessonProgress)
@@ -847,16 +865,29 @@ describe("Course repetition (e2e)", () => {
       await db
         .delete(studentCourses)
         .where(eq(studentCourses.studentId, repetitionFixture.user.id));
-      await db.transaction(async (tx) => {
+      // Replays the historical upgrade path: the repetition backfill ran before runs had a
+      // course version, which the course versions backfill then assigned.
+      await dbAdmin.transaction(async (tx) => {
+        await tx.execute(
+          sql`ALTER TABLE course_learning_states ALTER COLUMN course_version_id DROP NOT NULL`,
+        );
         for (const statement of migration.split("--> statement-breakpoint")) {
           if (/^\s*(INSERT|UPDATE)\b/.test(statement)) await tx.execute(sql.raw(statement));
         }
+        for (const statement of courseVersionBackfill.split("--> statement-breakpoint")) {
+          if (/^\s*UPDATE "course_learning_states"/.test(statement))
+            await tx.execute(sql.raw(statement));
+        }
+        await tx.execute(
+          sql`ALTER TABLE course_learning_states ALTER COLUMN course_version_id SET NOT NULL`,
+        );
       });
       const info = await repetitionService.getInfo(
         repetitionFixture.course.id,
         repetitionFixture.user.id,
       );
-      expect(info.current?.id).toBeTruthy();
+      const current = requireDefined(info.current, "Missing current learning state");
+      expect(current.id).toBeTruthy();
       expect(info.repetition).toBeNull();
       const [lesson] = await db
         .select()
@@ -866,9 +897,11 @@ describe("Course repetition (e2e)", () => {
         .select()
         .from(studentChapterProgress)
         .where(eq(studentChapterProgress.studentId, repetitionFixture.user.id));
-      expect(lesson.learningStateId).toBe(info.current!.id);
-      expect(new Date(lesson.completedAt!).toISOString()).toBe(completedAt);
-      expect(chapter.learningStateId).toBe(info.current!.id);
+      expect(lesson.learningStateId).toBe(current.id);
+      expect(
+        new Date(requireDefined(lesson.completedAt, "Lesson is not completed")).toISOString(),
+      ).toBe(completedAt);
+      expect(chapter.learningStateId).toBe(current.id);
       expect(chapter.completedLessonCount).toBe(1);
       expect(chapter.completedAsFreemium).toBe(true);
       expect(
@@ -940,6 +973,7 @@ describe("Course repetition (e2e)", () => {
         repetitionFixture.current.id,
       ),
     );
+    const repetition = requireDefined(info.repetition, "Repeat did not start a repetition");
     const cookie = await cookieFor(repetitionFixture.user, app);
     const endpoint = `/api/studentLessonProgress?id=${repetitionFixture.lesson.id}&language=en`;
     await request(app.getHttpServer())
@@ -957,7 +991,7 @@ describe("Course repetition (e2e)", () => {
     await request(app.getHttpServer())
       .post(endpoint)
       .set("Cookie", cookie)
-      .set("x-course-learning-state-id", info.repetition!.id)
+      .set("x-course-learning-state-id", repetition.id)
       .expect(201);
     await inTenant(async () => {
       const after = await repetitionService.getInfo(
@@ -967,12 +1001,22 @@ describe("Course repetition (e2e)", () => {
       expect(after.repetition).toBeNull();
       expect(after.current?.id).toBe(info.repetition?.id);
       expect(after.current?.completedAt).toBeTruthy();
+      const afterCurrent = requireDefined(after.current, "Missing promoted learning state");
       const progress = await db
         .select()
         .from(studentLessonProgress)
         .where(eq(studentLessonProgress.studentId, repetitionFixture.user.id));
-      expect(progress).toHaveLength(1);
-      expect(progress[0].learningStateId).toBe(after.current?.id);
+      expect(progress.map(({ learningStateId }) => learningStateId).sort()).toEqual(
+        [repetitionFixture.current.id, afterCurrent.id].sort(),
+      );
+      const [replacedRun] = await db
+        .select()
+        .from(courseLearningStates)
+        .where(eq(courseLearningStates.id, repetitionFixture.current.id));
+      expect(replacedRun).toMatchObject({
+        kind: COURSE_LEARNING_STATE_KINDS.CLOSED,
+        closeReason: COURSE_LEARNING_STATE_CLOSE_REASONS.REPLACED_BY_REPETITION,
+      });
       const [stats] = await db
         .select()
         .from(coursesSummaryStats)
@@ -982,7 +1026,7 @@ describe("Course repetition (e2e)", () => {
         repetitionService.repeat(
           repetitionFixture.course.id,
           repetitionFixture.user.id,
-          after.current!.id,
+          afterCurrent.id,
         ),
       ).rejects.toThrow();
       await db
@@ -994,7 +1038,7 @@ describe("Course repetition (e2e)", () => {
           await repetitionService.repeat(
             repetitionFixture.course.id,
             repetitionFixture.user.id,
-            after.current!.id,
+            afterCurrent.id,
           )
         ).repetition,
       ).not.toBeNull();
@@ -1100,7 +1144,7 @@ describe("Course repetition (e2e)", () => {
     });
   });
 
-  it("starts fresh quiz, video, SCORM and AI state, resumes it, and removes old runtime records on promotion", async () => {
+  it("starts fresh quiz, video, SCORM and AI state, resumes it, and keeps old runtime records with the replaced run on promotion", async () => {
     const repetitionFixture = await fixture();
     const cookie = await cookieFor(repetitionFixture.user, app);
     await inTenant(async () => {
@@ -1207,6 +1251,7 @@ describe("Course repetition (e2e)", () => {
         repetitionFixture.user.id,
         repetitionFixture.current.id,
       );
+      const repetition = requireDefined(info.repetition, "Repeat did not start a repetition");
       for (const table of legacyProgressTables) {
         expect(
           await db
@@ -1218,12 +1263,12 @@ describe("Course repetition (e2e)", () => {
       await request(app.getHttpServer())
         .post(`/api/ai/judge/${oldThread.id}`)
         .set("Cookie", cookie)
-        .set("x-course-learning-state-id", info.repetition!.id)
+        .set("x-course-learning-state-id", repetition.id)
         .expect(409);
       await request(app.getHttpServer())
         .post("/api/scorm/runtime/commit")
         .set("Cookie", cookie)
-        .set("x-course-learning-state-id", info.repetition!.id)
+        .set("x-course-learning-state-id", repetition.id)
         .send({ attemptId: oldScorm.attempt.id, data: {} })
         .expect(409);
       expect(await quiz.findLatestAttempt(assessment.id, repetitionFixture.user.id)).toBeNull();
@@ -1238,7 +1283,7 @@ describe("Course repetition (e2e)", () => {
       expect((await scorm.findOrCreateAttempt(scormParams)).attempt.id).toBe(freshScorm.attempt.id);
       const freshThread = await ai.createThread(threadValues);
       expect(freshThread.learningStateId).toBe(info.repetition?.id);
-      await courseLearningContext.run({ learningStateId: info.repetition!.id }, () =>
+      await courseLearningContext.run({ learningStateId: repetition.id }, () =>
         db.transaction((tx) => quiz.insertAttempt({ ...quizValues, scorePercentage: "80" }, tx)),
       );
       expect(
@@ -1259,12 +1304,12 @@ describe("Course repetition (e2e)", () => {
             .select({ id: table.id })
             .from(table)
             .where(eq(table.learningStateId, repetitionFixture.current.id)),
-        ).toHaveLength(0);
+        ).toHaveLength(1);
         expect(
           await db
             .select({ id: table.id })
             .from(table)
-            .where(eq(table.learningStateId, info.repetition!.id)),
+            .where(eq(table.learningStateId, repetition.id)),
         ).toHaveLength(1);
       }
     });
@@ -1287,6 +1332,7 @@ describe("Course repetition (e2e)", () => {
         repetitionFixture.current.id,
       ),
     );
+    const repetition = requireDefined(info.repetition, "Repeat did not start a repetition");
     await inTenant(async () => {
       const [old] = await db
         .select()
@@ -1298,7 +1344,7 @@ describe("Course repetition (e2e)", () => {
     await request(app.getHttpServer())
       .post(`/api/studentLessonProgress?id=${repetitionFixture.lesson.id}&language=en`)
       .set("Cookie", cookie)
-      .set("x-course-learning-state-id", info.repetition!.id)
+      .set("x-course-learning-state-id", repetition.id)
       .expect(201);
     await inTenant(async () => {
       const rows = await db
@@ -1497,6 +1543,7 @@ describe("Course repetition (e2e)", () => {
         repetitionFixture.current.id,
       ),
     );
+    const repetition = requireDefined(info.repetition, "Repeat did not start a repetition");
     const failedIssuance = jest
       .spyOn(service, "createCertificate")
       .mockRejectedValueOnce(new Error("Certificate issuance failed"));
@@ -1505,7 +1552,7 @@ describe("Course repetition (e2e)", () => {
       await request(app.getHttpServer())
         .post(`/api/studentLessonProgress?id=${repetitionFixture.lesson.id}&language=en`)
         .set("Cookie", cookie)
-        .set("x-course-learning-state-id", info.repetition!.id)
+        .set("x-course-learning-state-id", repetition.id)
         .expect(500);
       await inTenant(async () => {
         const after = await repetitionService.getInfo(

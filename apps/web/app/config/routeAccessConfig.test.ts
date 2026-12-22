@@ -1,4 +1,9 @@
-import { matchesRequirement, PERMISSIONS, SYSTEM_ROLE_PERMISSIONS } from "@repo/shared";
+import {
+  matchesRequirement,
+  PERMISSIONS,
+  SYSTEM_ROLE_PERMISSIONS,
+  requireDefined,
+} from "@repo/shared";
 
 import { getRouteLeaves } from "../../routeInventory";
 import { checkRouteAccess } from "../Guards/RouteGuard";
@@ -12,10 +17,10 @@ describe("route access inventory", () => {
 
   it("audits every leaf against the permission matrix of every built-in role", () => {
     for (const { path, requirement } of getRouteLeaves()) {
-      expect(requirement, path).toBeDefined();
+      const definedRequirement = requireDefined(requirement, `${path} has no access requirement`);
       for (const [role, permissions] of Object.entries(SYSTEM_ROLE_PERMISSIONS)) {
         expect(checkRouteAccess(path, permissions), `${role}: ${path}`).toBe(
-          matchesRequirement(permissions, requirement!),
+          matchesRequirement(permissions, definedRequirement),
         );
       }
     }

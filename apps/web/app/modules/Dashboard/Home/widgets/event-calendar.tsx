@@ -16,11 +16,13 @@ import {
 import { SquareArrowRightEnter } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { match } from "ts-pattern";
 
 import { useDashboardEventCalendar } from "~/api/queries/useDashboardEventCalendar";
 import { Calendar } from "~/components/ui/calendar";
 import { Separator } from "~/components/ui/separator";
 import { cn } from "~/lib/utils";
+import { getCalendarEventDisplayTitle } from "~/modules/Calendar/calendarEventTitle.utils";
 import { CalendarEventDetailsDialog } from "~/modules/Calendar/components/CalendarEventDetailsDialog";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { getDateLocale } from "~/utils/getDateLocale";
@@ -62,9 +64,16 @@ function CalendarEventList({
       {events.map((event) => {
         const startsAt = new Date(event.startsAt);
         const eventType = t(
-          event.sourceType === CALENDAR_EVENT_SOURCE_TYPES.LIVE_TRAINING
-            ? "dashboardHome.widgets.event_calendar.liveTraining"
-            : "dashboardHome.widgets.event_calendar.courseDeadline",
+          match(event.sourceType)
+            .with(
+              CALENDAR_EVENT_SOURCE_TYPES.LIVE_TRAINING,
+              () => "dashboardHome.widgets.event_calendar.liveTraining",
+            )
+            .with(
+              CALENDAR_EVENT_SOURCE_TYPES.SUBSCRIBED_CALENDAR,
+              () => "calendarSubscription.sidebar.title",
+            )
+            .otherwise(() => "dashboardHome.widgets.event_calendar.courseDeadline"),
         );
 
         return (
@@ -103,7 +112,7 @@ function CalendarEventList({
                   "line-clamp-1": !showDateIcon,
                 })}
               >
-                {event.title}
+                {getCalendarEventDisplayTitle(t, event.title, event.titlePlaceholder)}
               </span>
               {!showDateIcon && (
                 <span className="details mt-0.5 block truncate text-neutral-800">
@@ -189,6 +198,31 @@ export function WidgetEventCalendar() {
     setSelectedEvent(null);
   }
 
+  const renderUpcomingEvents = () => {
+    if (isUpcomingEventsError) {
+      return (
+        <DashboardWidgetQueryState
+          isLoading={false}
+          isError
+          onRetry={() => void refetchUpcomingEvents()}
+        />
+      );
+    }
+
+    if (upcomingEvents.length === 0) {
+      return (
+        <p
+          data-testid={DASHBOARD_WIDGET_HANDLES.EMPTY_STATE}
+          className="flex min-h-24 items-center justify-center px-3 text-center text-neutral-800"
+        >
+          {t("dashboardHome.widgets.event_calendar.empty")}
+        </p>
+      );
+    }
+
+    return <CalendarEventList events={upcomingEvents} showDateIcon openDialog={openEventDialog} />;
+  };
+
   return (
     <>
       <DashboardWidgetCard testId={DASHBOARD_WIDGET_HANDLES.EVENT_CALENDAR} className="w-full">
@@ -266,7 +300,10 @@ export function WidgetEventCalendar() {
                   tbody: "grid min-h-0 flex-1 grid-rows-6",
                   row: "flex min-h-0 w-full",
                   cell: "flex min-h-0 flex-1 items-center justify-center p-0 text-center text-xs",
-                  day: "relative size-9 rounded-full p-0 text-xs text-mds-text hover:bg-mds-bg-subtle aria-selected:hover:bg-primary-600 after:absolute after:bottom-1.5 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:content-['']",
+                  // The card has a fixed height, so on laptops a week row can be lower than 36px:
+                  // the day circle follows the row height (up to 36px) instead of overlapping the
+                  // next week, and the event dot stays inside it.
+                  day: "relative aspect-square h-full max-h-9 w-auto rounded-full p-0 text-xs text-mds-text hover:bg-mds-bg-subtle aria-selected:hover:bg-primary-600 after:absolute after:bottom-[6%] after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:content-['']",
                 }}
               />
               <Separator className="my-2 md:hidden" />
@@ -295,26 +332,7 @@ export function WidgetEventCalendar() {
                   <h3 className="mb-2 pl-3 font-mds-display text-xs font-semibold uppercase tracking-[var(--mds-text-label-tracking)] text-mds-text-muted">
                     {t("dashboardHome.widgets.event_calendar.upcoming")}
                   </h3>
-                  {isUpcomingEventsError ? (
-                    <DashboardWidgetQueryState
-                      isLoading={false}
-                      isError
-                      onRetry={() => void refetchUpcomingEvents()}
-                    />
-                  ) : upcomingEvents.length === 0 ? (
-                    <p
-                      data-testid={DASHBOARD_WIDGET_HANDLES.EMPTY_STATE}
-                      className="flex min-h-24 items-center justify-center px-3 text-center text-neutral-800"
-                    >
-                      {t("dashboardHome.widgets.event_calendar.empty")}
-                    </p>
-                  ) : (
-                    <CalendarEventList
-                      events={upcomingEvents}
-                      showDateIcon
-                      openDialog={openEventDialog}
-                    />
-                  )}
+                  {renderUpcomingEvents()}
                 </section>
               </div>
             </>

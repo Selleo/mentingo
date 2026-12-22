@@ -10,13 +10,19 @@ import {
 } from "@repo/shared";
 import { isAxiosError } from "axios";
 import { Building } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { match, P } from "ts-pattern";
 
 import useGenerateMissingTranslations from "~/api/mutations/admin/useGenerateMissingTranslations";
 import { useCurrentUserSuspense } from "~/api/queries";
 import { COURSE_QUERY_KEY, useBetaCourseById } from "~/api/queries/admin/useBetaCourse";
 import { useCourseDuplicationJobStatus } from "~/api/queries/admin/useCourseDuplicationJobStatus";
+import {
+  isTranslationJobActive,
+  useCourseTranslationJob,
+} from "~/api/queries/admin/useCourseTranslationJob";
+import { useCourseVersionOverview } from "~/api/queries/admin/useCourseVersionOverview";
 import { useMissingTranslations } from "~/api/queries/admin/useHasMissingTranslations";
 import { useAIConfigured } from "~/api/queries/useAIConfigured";
 import { ALL_COURSES_QUERY_KEY } from "~/api/queries/useCourses";
@@ -43,7 +49,9 @@ import { Tabs, TabsContent } from "~/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
 import { LeaveModalProvider } from "~/context/LeaveModalContext";
 import { useTrackDataUpdatedAt } from "~/hooks/useTrackDataUpdatedAt";
+import { cn } from "~/lib/utils";
 import { CourseLanguageSelector } from "~/modules/Admin/EditCourse/components/CourseLanguageSelector";
+import { CourseTranslationProgress } from "~/modules/Admin/EditCourse/components/CourseTranslationProgress";
 import { CourseEnrolled } from "~/modules/Admin/EditCourse/CourseEnrolled/CourseEnrolled";
 import { useEditCourseTabs } from "~/modules/Admin/EditCourse/hooks/useEditCourseTabs";
 import { COURSES_TABLE_PATH } from "~/modules/Courses/utils/coursesView";
@@ -62,11 +70,15 @@ import {
 } from "../Courses/utils";
 
 import { CourseSharingTabContent } from "./components/CourseSharingTabContent";
+import { CourseContentLock } from "./components/CourseVersion/CourseContentLock";
+import { CourseVersionBar } from "./components/CourseVersion/CourseVersionBar";
+import { ViewedCourseVersionNotice } from "./components/CourseVersion/ViewedCourseVersionNotice";
 import { SharedCourseReadonlyNotice } from "./components/SharedCourseReadonlyNotice";
 import CourseLessons from "./CourseLessons/CourseLessons";
 import CoursePricing from "./CoursePricing/CoursePricing";
 import CourseStatus from "./CourseStatus/CourseStatus";
 import { EDIT_COURSE_TABS, LessonType, type Chapter, type NavigationTab } from "./EditCourse.types";
+import { useCourseEditorDraftIds } from "./hooks/useCourseEditorDraftIds";
 
 export const meta: MetaFunction = ({ matches }) => setPageTitle(matches, "pages.editCourse");
 
@@ -100,11 +112,20 @@ const EditCourse = () => {
   );
 
   const [openGenerateTranslationModal, setOpenGenerateTranslationModal] = useState(false);
-  const { mutateAsync: generateTranslations, isPending: isGenerationPending } =
-    useGenerateMissingTranslations();
+  const {
+    mutate: generateTranslations,
+    isPending: isGenerationPending,
+    variables: translationRequest,
+  } = useGenerateMissingTranslations();
+  const isStartingTranslation =
+    isGenerationPending &&
+    translationRequest?.courseId === id &&
+    translationRequest?.language === courseLanguage;
 
   const navigate = useNavigate();
   const duplicationJobId = searchParams.get("duplicationJobId");
+  const viewedCourseVersionId = searchParams.get("version") ?? undefined;
+  const isViewingVersion = Boolean(viewedCourseVersionId);
   const { data: duplicationJobStatus } = useCourseDuplicationJobStatus(duplicationJobId);
   const duplicationJobState = duplicationJobStatus?.state;
   const isDuplicationCompleted = duplicationJobState === "completed";
@@ -119,9 +140,9 @@ const EditCourse = () => {
     isLoading,
     dataUpdatedAt,
     error,
-  } = useBetaCourseById(id, courseLanguage);
+  } = useBetaCourseById(id, courseLanguage, viewedCourseVersionId);
   const baseLanguage = course?.baseLanguage ?? courseLanguage;
-  const { data: baseLanguageCourse } = useBetaCourseById(id, baseLanguage);
+  const { data: baseLanguageCourse } = useBetaCourseById(id, baseLanguage, viewedCourseVersionId);
   const baseLanguageChapters =
     courseLanguage === baseLanguage ? undefined : (baseLanguageCourse?.chapters as Chapter[]);
   const { data: globalSettings } = useGlobalSettings();
@@ -137,6 +158,17 @@ const EditCourse = () => {
     [isLumaConfigured?.courseGenerationEnabled],
   );
 
+  const translationJob = useCourseTranslationJob(
+    id,
+    courseLanguage,
+    Boolean(
+      course &&
+        course.originType !== COURSE_ORIGIN_TYPES.EXPORTED &&
+        courseLanguage !== baseLanguage &&
+        course.availableLocales?.includes(courseLanguage),
+    ),
+  );
+  const isTranslationActive = isTranslationJobActive(translationJob?.status);
   const { data: hasMissingTranslations } = useMissingTranslations(
     id,
     courseLanguage,
@@ -144,8 +176,10 @@ const EditCourse = () => {
   );
   const { previousDataUpdatedAt, currentDataUpdatedAt } = useTrackDataUpdatedAt(dataUpdatedAt);
 
-  const hasMissingCourseTranslations =
-    hasMissingTranslations?.data?.hasMissingTranslations ?? false;
+  const canGenerateTranslations =
+    Boolean(hasMissingTranslations?.data.hasMissingTranslations && isAIConfigured?.enabled) &&
+    !isTranslationActive &&
+    !isStartingTranslation;
 
   const unsupportedScormExportLessonCount = useMemo(() => {
     const supportedLessonTypes = new Set<LessonType>([
@@ -179,10 +213,10 @@ const EditCourse = () => {
     }
   }, [language, courseLanguage, course, isFetching]);
 
-  const handleGenerate = useCallback(async () => {
-    await generateTranslations({ courseId: id, language: courseLanguage });
+  const handleGenerate = () => {
+    generateTranslations({ courseId: id, language: courseLanguage });
     setOpenGenerateTranslationModal(false);
-  }, [courseLanguage, generateTranslations, id]);
+  };
 
   const canRefetchChapterList =
     previousDataUpdatedAt && currentDataUpdatedAt && previousDataUpdatedAt < currentDataUpdatedAt;
@@ -195,11 +229,16 @@ const EditCourse = () => {
     return { isExportedCourse, isMasterCourse };
   }, [course]);
 
-  const selectedTab = isEditCourseTab(rawSelectedTab)
-    ? rawSelectedTab
-    : isExportedCourse
-      ? EDIT_COURSE_TABS.STATUS
-      : EDIT_COURSE_TABS.CURRICULUM;
+  const canShowCourseVersions =
+    Boolean(course) && !isExportedCourse && canEditCurriculum && !isDuplicationLocked;
+  const { data: courseVersionOverview } = useCourseVersionOverview(id, canShowCourseVersions);
+  const isContentLockedUntilDraft =
+    canShowCourseVersions && !isViewingVersion && Boolean(courseVersionOverview?.draftRequired);
+  const canChangeLanguages = !isContentLockedUntilDraft && !isViewingVersion;
+  useCourseEditorDraftIds(id, courseVersionOverview && Boolean(courseVersionOverview.draft));
+
+  const defaultTab = isExportedCourse ? EDIT_COURSE_TABS.STATUS : EDIT_COURSE_TABS.CURRICULUM;
+  const selectedTab = isEditCourseTab(rawSelectedTab) ? rawSelectedTab : defaultTab;
 
   const { activeTab } = useMemo(() => {
     const canShowPricingTab = Boolean(isStripeConfigured?.enabled);
@@ -371,16 +410,17 @@ const EditCourse = () => {
                         }
                       }
                       isAIConfigured={isAIConfigured?.enabled ?? false}
-                      canAddLanguage={!isExportedCourse}
+                      canAddLanguage={!isExportedCourse && !isViewingVersion}
+                      canChangeLanguageContent={canChangeLanguages}
                       onChange={setCourseLanguage}
                       setOpenGenerateTranslationModal={setOpenGenerateTranslationModal}
                     />
 
-                    {hasMissingCourseTranslations && isAIConfigured?.enabled && (
-                      <Dialog
-                        open={openGenerateTranslationModal}
-                        onOpenChange={setOpenGenerateTranslationModal}
-                      >
+                    <Dialog
+                      open={openGenerateTranslationModal}
+                      onOpenChange={setOpenGenerateTranslationModal}
+                    >
+                      {canGenerateTranslations && canChangeLanguages && (
                         <DialogTrigger asChild>
                           <Button
                             data-testid={COURSE_LANGUAGE_DIALOG_HANDLES.GENERATE_BUTTON}
@@ -391,41 +431,34 @@ const EditCourse = () => {
                             {t("adminCourseView.common.generateMissingTranslations")}
                           </Button>
                         </DialogTrigger>
-                        <DialogContent data-testid={COURSE_LANGUAGE_DIALOG_HANDLES.GENERATE_DIALOG}>
-                          <DialogTitle>
-                            {t("adminCourseView.common.generateMissingTranslations")}
-                          </DialogTitle>
-                          <DialogDescription>
-                            {t("adminCourseView.common.generateMissingTranslationsDescription")}
-                          </DialogDescription>
-                          <DialogFooter>
-                            <DialogClose asChild>
-                              <Button
-                                data-testid={COURSE_LANGUAGE_DIALOG_HANDLES.GENERATE_CANCEL_BUTTON}
-                                variant="outline"
-                              >
-                                {t("contentCreatorView.button.cancel")}
-                              </Button>
-                            </DialogClose>
+                      )}
+                      <DialogContent data-testid={COURSE_LANGUAGE_DIALOG_HANDLES.GENERATE_DIALOG}>
+                        <DialogTitle>
+                          {t("adminCourseView.common.generateMissingTranslations")}
+                        </DialogTitle>
+                        <DialogDescription>
+                          {t("adminCourseView.common.generateMissingTranslationsDescription")}
+                        </DialogDescription>
+                        <DialogFooter>
+                          <DialogClose asChild>
                             <Button
-                              data-testid={COURSE_LANGUAGE_DIALOG_HANDLES.GENERATE_CONFIRM_BUTTON}
-                              type="button"
-                              onClick={handleGenerate}
-                              disabled={isGenerationPending}
+                              data-testid={COURSE_LANGUAGE_DIALOG_HANDLES.GENERATE_CANCEL_BUTTON}
+                              variant="outline"
                             >
-                              {isGenerationPending ? (
-                                <span className="flex items-center gap-2">
-                                  <span className="size-4 border-2 border-t-2 border-gray-300 border-t-gray-900 rounded-full animate-spin"></span>
-                                  {t("contentCreatorView.button.confirm")}
-                                </span>
-                              ) : (
-                                t("contentCreatorView.button.confirm")
-                              )}
+                              {t("contentCreatorView.button.cancel")}
                             </Button>
-                          </DialogFooter>
-                        </DialogContent>
-                      </Dialog>
-                    )}
+                          </DialogClose>
+                          <Button
+                            data-testid={COURSE_LANGUAGE_DIALOG_HANDLES.GENERATE_CONFIRM_BUTTON}
+                            type="button"
+                            onClick={handleGenerate}
+                            disabled={isGenerationPending}
+                          >
+                            {t("contentCreatorView.button.confirm")}
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
                   </div>
 
                   <Separator orientation="vertical" className="h-10" decorative />
@@ -434,7 +467,10 @@ const EditCourse = () => {
 
               <Button
                 asChild
-                className="border border-neutral-200 bg-transparent text-accent-foreground"
+                className={cn(
+                  "border border-neutral-200 bg-transparent text-accent-foreground",
+                  isViewingVersion && "hidden",
+                )}
               >
                 <Link
                   data-testid={EDIT_COURSE_PAGE_HANDLES.PREVIEW_BUTTON}
@@ -446,6 +482,18 @@ const EditCourse = () => {
               </Button>
             </div>
           </div>
+          <CourseTranslationProgress
+            {...translationJob}
+            isStarting={isStartingTranslation}
+            className="border-t border-neutral-200 pt-4"
+          />
+          {course &&
+            canShowCourseVersions &&
+            match(viewedCourseVersionId)
+              .with(P.string, (courseVersionId) => (
+                <ViewedCourseVersionNotice courseId={course.id} courseVersionId={courseVersionId} />
+              ))
+              .otherwise(() => <CourseVersionBar courseId={course.id} />)}
         </div>
         {isDuplicationLocked && (
           <Alert variant={duplicationNotice.variant}>
@@ -455,27 +503,36 @@ const EditCourse = () => {
         )}
         {canEditCurriculum && (
           <TabsContent value={EDIT_COURSE_TABS.CURRICULUM} className="h-full">
-            {isDuplicationLocked ? null : isExportedCourse ? (
+            {!isDuplicationLocked && isExportedCourse && (
               <SharedCourseReadonlyNotice
                 title={sharedCourseNotice.title}
                 description={sharedCourseNotice.description}
               />
-            ) : (
-              <LeaveModalProvider>
-                <CourseLessons
-                  showCourseGenerationButton={showCourseGenerationButton}
-                  chapters={course?.chapters as Chapter[]}
-                  trustedCourseDescription={course?.description ?? ""}
-                  baseLanguageChapters={baseLanguageChapters}
-                  canRefetchChapterList={!!canRefetchChapterList}
-                  language={courseLanguage}
-                  baseLanguage={baseLanguage}
-                  coursePriceInCents={course?.priceInCents}
-                  unregisteredUserCoursesAccessibility={Boolean(
-                    globalSettings?.unregisteredUserCoursesAccessibility,
-                  )}
-                />
-              </LeaveModalProvider>
+            )}
+            {!isDuplicationLocked && !isExportedCourse && (
+              <CourseContentLock
+                courseId={id}
+                canStartDraft={canShowCourseVersions && !isViewingVersion}
+                isDraftRequired={isContentLockedUntilDraft}
+              >
+                <LeaveModalProvider>
+                  <CourseLessons
+                    showCourseGenerationButton={showCourseGenerationButton}
+                    chapters={course?.chapters as Chapter[]}
+                    trustedCourseDescription={course?.description ?? ""}
+                    baseLanguageChapters={baseLanguageChapters}
+                    canRefetchChapterList={!!canRefetchChapterList}
+                    language={courseLanguage}
+                    baseLanguage={baseLanguage}
+                    coursePriceInCents={course?.priceInCents}
+                    unregisteredUserCoursesAccessibility={Boolean(
+                      globalSettings?.unregisteredUserCoursesAccessibility,
+                    )}
+                    isReadOnly={isViewingVersion}
+                    draftVersionId={courseVersionOverview?.draft?.id ?? null}
+                  />
+                </LeaveModalProvider>
+              </CourseContentLock>
             )}
           </TabsContent>
         )}

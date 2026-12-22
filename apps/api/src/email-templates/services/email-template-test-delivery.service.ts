@@ -28,18 +28,19 @@ export class EmailTemplateTestDeliveryService {
       body.content,
     );
 
-    const language = this.emailTemplateValidationService.resolveEmailTemplateLanguage(
-      body.subject,
-      body.content,
-      body.language,
-      body.baseLanguage,
-    );
+    const { language, subject, document } =
+      this.emailTemplateValidationService.resolveEmailTemplateTranslation(
+        body.subject,
+        body.content,
+        body.language,
+        body.baseLanguage,
+      );
 
     this.emailTemplateValidationService.assertEmailTemplateVariableValues(
       placeholders,
-      body.content[language]!,
+      document,
       this.emailTemplateValidationService.buildSafeEmailPreviewVariables(placeholders, language),
-      body.subject[language]!,
+      subject,
     );
 
     const job = await this.queueService.enqueue<EmailTemplateTestJobData>(

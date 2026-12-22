@@ -6,6 +6,7 @@ import {
   COURSE_ENROLLMENT,
   SYSTEM_ROLE_SLUGS,
   SUPPORTED_LANGUAGES,
+  requireDefined,
 } from "@repo/shared";
 import { addDays, format, subMonths } from "date-fns";
 import * as dotenv from "dotenv";
@@ -60,6 +61,7 @@ import {
   seedTruncateAllTables,
   seedUserRoleGrantSql,
 } from "./seed-helpers";
+import { attachSeededLearningToCourseVersions } from "./seed-learner-runs";
 import { selfOnboardingCourses } from "./self-onboarding-data-seed";
 import { admin, contentCreators, students, trainers } from "./users-seed";
 
@@ -73,7 +75,10 @@ if (!("DATABASE_URL" in process.env) && !("MIGRATOR_DATABASE_URL" in process.env
   throw new Error("MIGRATOR_DATABASE_URL or DATABASE_URL not found on .env");
 }
 
-const connectionString = process.env.MIGRATOR_DATABASE_URL || process.env.DATABASE_URL!;
+const connectionString = requireDefined(
+  process.env.MIGRATOR_DATABASE_URL || process.env.DATABASE_URL,
+  "MIGRATOR_DATABASE_URL or DATABASE_URL is required",
+);
 const sqlConnect = postgres(connectionString);
 const db = drizzle(sqlConnect) as DatabasePg;
 
@@ -765,6 +770,8 @@ async function seed() {
           await createQuizAttempts(studentId, tenantId);
         }),
       );
+      await attachSeededLearningToCourseVersions(db, tenantId);
+      console.log("Started learner runs on published course versions");
       await createCourseStudentsStats(tenantId);
       console.log("Created student course students stats");
       console.log(`Seeding completed successfully for tenant ${origin}`);

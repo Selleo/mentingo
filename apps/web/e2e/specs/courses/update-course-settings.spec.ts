@@ -29,7 +29,7 @@ test("admin can update course settings", async ({ cleanup, factories, withWorker
       currentCategoryTitle: originalCategory.title,
       categoryTitle: updatedCategory.title,
     });
-    await page.getByTestId(COURSE_OVERVIEW_HANDLES.DETAILS_BUTTON).click();
+    await page.getByTestId(COURSE_OVERVIEW_HANDLES.ABOUT_TAB).click();
     await fillCourseSettingsFlow(page, {
       description: updatedDescription,
     });

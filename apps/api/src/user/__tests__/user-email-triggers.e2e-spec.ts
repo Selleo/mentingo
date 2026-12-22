@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { requireDefined } from "@repo/shared";
 import { eq } from "drizzle-orm";
 
 import { BUILT_IN_AUTOMATIONS } from "src/automation-execution/catalog";
@@ -68,7 +69,10 @@ describe("legacy organization email switches migrate to automation state (e2e)",
       expect(defaults.find((item) => item.builtInKey === "welcome")?.status).toBe("enabled");
       const visible = await app.get(SettingsService).getPublicGlobalSettings();
       expect(visible).not.toHaveProperty("userEmailTriggers");
-      const firstLogin = defaults.find((item) => item.builtInKey === "user_first_login")!;
+      const firstLogin = requireDefined(
+        defaults.find((item) => item.builtInKey === "user_first_login"),
+        "user_first_login automation is missing",
+      );
       await db
         .update(automations)
         .set({ status: "archived" })

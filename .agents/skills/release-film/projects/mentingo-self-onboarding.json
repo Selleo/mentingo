@@ -898,7 +898,7 @@
           ],
           "actions": [
             "Open the course overview.",
-            "Edit its title, description, category and up to five learning outcomes in place.",
+            "Edit its title and category in the hero, then open the About tab and edit the description and up to five learning outcomes in place.",
             "Save and inspect the displayed details."
           ],
           "outcomes": [
@@ -1848,7 +1848,7 @@
           ],
           "actions": [
             "Open a course with an added language containing missing translations.",
-            "Use the AI translation action.",
+            "Start AI translation and follow its status while the background job runs.",
             "Inspect the resulting localized course/lesson fields while preserving existing authored translations."
           ],
           "outcomes": [
@@ -4854,6 +4854,7 @@
       "title": "AI mentor practice",
       "description": "Learn to use ai mentor practice.",
       "specPaths": [
+        "docs/specs/organization-settings-business-spec.md",
         "docs/specs/ai-mentor-lessons-business-spec.md"
       ],
       "watchPaths": [
@@ -4968,6 +4969,7 @@
             "ai-mentor"
           ],
           "specPaths": [
+            "docs/specs/organization-settings-business-spec.md",
             "docs/specs/ai-mentor-lessons-business-spec.md",
             "docs/specs/personal-dashboard-business-spec.md"
           ],
@@ -4984,10 +4986,10 @@
           "actions": [
             "Select the voice action on the dashboard’s prepared practice card and open the same attempt in full-screen voice mode.",
             "Grant only the test browser's microphone fixture and speak the staged response.",
-            "Inspect the transcript and mentor reply, then return to text mode."
+            "Inspect the transcript and mentor reply. With a simulated voice limit, show the warning and continue by text in the same attempt."
           ],
           "outcomes": [
-            "Voice exchange and transcript are visible without losing the practice."
+            "Voice exchange and transcript remain available when voice access ends. The learner sees no usage figures."
           ]
         },
         {
@@ -5806,6 +5808,37 @@
           ]
         },
         {
+          "id": "request-voice-time",
+          "title": "Request more Voice Mentor time",
+          "description": "Request extra hours for the shared pool.",
+          "audiences": [
+            "administrator"
+          ],
+          "featureRequirements": [],
+          "pageKeys": [
+            "settings"
+          ],
+          "specPaths": [
+            "docs/specs/organization-settings-business-spec.md"
+          ],
+          "watchPaths": [
+            "apps/web/app/modules/Dashboard/Settings/**",
+            "apps/api/src/settings/**"
+          ],
+          "goal": "Ask for more voice time and verify the pending request.",
+          "preconditions": [
+            "Use an isolated organization with Voice Mentor enforcement enabled, settings access, no pending request and all email captured locally."
+          ],
+          "actions": [
+            "Open Organization settings and review Voice Mentor usage.",
+            "Request five shared hours and add an optional note.",
+            "Submit the request and verify the current allowance."
+          ],
+          "outcomes": [
+            "The pending request shows five hours and the allowance stays unchanged until approval."
+          ]
+        },
+        {
           "id": "organization-learning-settings",
           "title": "Configure organization learning preferences",
           "description": "Configure organization learning preferences in Mentingo.",
@@ -5838,6 +5871,7 @@
           ],
           "actions": [
             "Open Organization settings.",
+            "When enabled, review Voice Mentor usage, remaining time and the renewal date.",
             "Adjust a supported age limit, default currency or parallel live-training limit.",
             "Save and reopen the settings."
           ],
@@ -6056,6 +6090,14 @@
             "change-account-password",
             "configure-login-policy",
             "configure-mfa-policy"
+          ]
+        },
+        {
+          "key": "personal-settings.voice-time",
+          "title": "Request Voice Mentor time",
+          "description": "Review usage and request more time.",
+          "flowIds": [
+            "request-voice-time"
           ]
         },
         {
@@ -6482,6 +6524,72 @@
           "outcomes": [
             "Connection and synchronization state are visible."
           ]
+        },
+        {
+          "id": "share-external-calendar",
+          "title": "Share an external calendar",
+          "description": "Share an external calendar in Mentingo.",
+          "audiences": [
+            "administrator"
+          ],
+          "featureRequirements": [],
+          "pageKeys": [
+            "calendar"
+          ],
+          "specPaths": [
+            "docs/specs/calendar-business-spec.md"
+          ],
+          "watchPaths": [
+            "apps/web/app/modules/Calendar/**",
+            "apps/api/src/calendar/**",
+            "apps/api/src/live-training/**"
+          ],
+          "goal": "Share an external calendar.",
+          "preconditions": [
+            "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera.",
+            "A synthetic public iCal feed is staged; do not use a real customer or personal calendar address."
+          ],
+          "actions": [
+            "Open Calendar and choose Manage shared calendars.",
+            "Add the staged iCal address, pick a name, color and audience.",
+            "Wait for synchronization and inspect the shared events."
+          ],
+          "outcomes": [
+            "The shared calendar and its events appear for the chosen audience."
+          ]
+        },
+        {
+          "id": "personalize-shared-calendars",
+          "title": "Personalize shared calendars",
+          "description": "Personalize shared calendars in Mentingo.",
+          "audiences": [
+            "learner"
+          ],
+          "featureRequirements": [],
+          "pageKeys": [
+            "calendar"
+          ],
+          "specPaths": [
+            "docs/specs/calendar-business-spec.md"
+          ],
+          "watchPaths": [
+            "apps/web/app/modules/Calendar/**",
+            "apps/api/src/calendar/**",
+            "apps/api/src/live-training/**"
+          ],
+          "goal": "Personalize shared calendars.",
+          "preconditions": [
+            "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera.",
+            "A shared calendar with events is staged for the learner."
+          ],
+          "actions": [
+            "Open Calendar and find Other calendars.",
+            "Hide and show a shared calendar.",
+            "Change its color."
+          ],
+          "outcomes": [
+            "Only the learner's own view changes."
+          ]
         }
       ],
       "videos": [
@@ -6509,6 +6617,15 @@
           "description": "Manage Google Calendar synchronization in Mentingo.",
           "flowIds": [
             "connect-google-calendar"
+          ]
+        },
+        {
+          "key": "calendar.shared-calendars",
+          "title": "Share and personalize calendars",
+          "description": "Share and personalize calendars in Mentingo.",
+          "flowIds": [
+            "share-external-calendar",
+            "personalize-shared-calendars"
           ]
         }
       ]

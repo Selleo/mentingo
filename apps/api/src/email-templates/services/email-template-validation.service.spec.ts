@@ -30,7 +30,7 @@ describe("EmailTemplateValidationService", () => {
       const preview = service.buildEmailPreviewVariables(placeholders);
       expect(Array.isArray(preview.items)).toBe(true);
       expect(preview.items).toEqual(
-        service.buildEmailPreviewVariables([{ ...placeholders[0]!, sampleValue: [] }]).items,
+        service.buildEmailPreviewVariables([{ ...placeholders[0], sampleValue: [] }]).items,
       );
     },
   );

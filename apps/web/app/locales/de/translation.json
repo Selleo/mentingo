@@ -1,4 +1,36 @@
 {
+  "voiceLimits": {
+    "request": {
+      "title": "Mehr Zeit anfragen",
+      "intro": "Wie viele zusätzliche Voice Mentor-Stunden benötigt Ihre Organisation in diesem Zeitraum?",
+      "pool": "Zusätzliche Stunden",
+      "notes": "Anmerkungen (optional)",
+      "confirm": "Wir bestätigen den Preis per E-Mail. Die Anfrage ist kostenlos.",
+      "send": "Anfrage senden",
+      "pending": "Anfrage erhalten",
+      "error": "Anfrage nicht bestätigt. Bitte prüfen Sie den Status nach dem Neuladen."
+    },
+    "name": "Voice Mentor",
+    "warning": "Die Zeit für Sprachgespräche wird knapp.",
+    "grace": "Beende deinen Gedanken, bevor der Sprachmodus endet.",
+    "contactAdmin": "Bitten Sie Ihre Administration, Ihr Sprachkontingent zu prüfen.",
+    "viewUsage": "Sprachnutzung ansehen",
+    "blocked": "Der Sprachmodus ist derzeit nicht verfügbar.",
+    "wrappingUp": "Zeitlimit für Sprachgespräche erreicht",
+    "afterGrace": "Du kannst hier im Chat weiterschreiben.",
+    "ended": "Das Sprachgespräch wurde beendet, weil das Zeitlimit erreicht ist.",
+    "continueHere": "Schreibe unten deine nächste Nachricht, um das Gespräch fortzusetzen.",
+    "base": "Grundkontingent",
+    "adjustment": "Anpassungen",
+    "total": "Gesamt",
+    "used": "Verbraucht",
+    "remaining": "Übrig",
+    "individual": "Pro Person",
+    "renewal": "Erneuerung",
+    "trial": "Ende der Testphase",
+    "updated": "Letzte Aktualisierung",
+    "unavailable": "Sprachnutzung ist vorübergehend nicht verfügbar."
+  },
   "aiPerson": {
     "referenceUnavailable": "Diese Person ist in dieser Unterhaltung nicht verfügbar. Wähle mit @ eine verfügbare Person aus.",
     "choose": "Person auswählen oder @ zum Senden entfernen",
@@ -221,7 +253,9 @@
       "accessDenied": "Sie haben keine Berechtigung, diesen Inhalt zu exportieren.",
       "liveTrainingIncomplete": "Eine mit diesem Kurs verknüpfte Live-Schulung ist unvollständig und kann nicht exportiert werden.",
       "courseNotFound": "Der zu exportierende Kurs wurde nicht gefunden.",
-      "categoryNotFound": "Die Kurskategorie wurde nicht gefunden."
+      "categoryNotFound": "Die Kurskategorie wurde nicht gefunden.",
+      "assetTooLarge": "Die Dateien des Kurses sind zu groß für ein Mentingo-Paket.",
+      "archiveTooLarge": "Das Mentingo-Paket ist zu groß."
     },
     "progress": {
       "waiting": "Warten auf den Start…",
@@ -1021,7 +1055,8 @@
     "error": {
       "fileRequired": "Datei ist erforderlich",
       "assetNotFound": "Ressource nicht gefunden",
-      "entityNotFound": "Entität nicht gefunden"
+      "entityNotFound": "Entität nicht gefunden",
+      "assetUsedByPublishedCourseVersion": "Diese Datei wird in einer Kursversion verwendet, die Lernende begonnen haben, und kann daher nicht gelöscht werden."
     }
   },
   "adminCourseDuplication": {
@@ -1413,9 +1448,6 @@
     "loading": "Ereignisse werden geladen",
     "empty": "Keine Ereignisse zum Anzeigen",
     "today": "Heute",
-    "legend": {
-      "label": "Quellen"
-    },
     "microsoft": {
       "staleWarning": "Microsoft-Termine sind möglicherweise veraltet. Verbinden Sie das Konto neu oder versuchen Sie es in den Kontoeinstellungen erneut.",
       "horizonNotice": "Microsoft-Termine werden von 30 Tagen in der Vergangenheit bis 6 Monate im Voraus importiert; dieser Zeitraum kann unvollständig sein."
@@ -1562,6 +1594,9 @@
       "courseDueDateRequired": "Zum Erstellen des Kurs-Kalenderereignisses ist ein Fälligkeitsdatum erforderlich.",
       "courseTitleRequired": "Zum Erstellen des Kurs-Kalenderereignisses ist ein Kurstitel erforderlich.",
       "courseDueDateCalendarSyncFailed": "Das Kursfälligkeitsdatum konnte nicht mit dem Kalender synchronisiert werden."
+    },
+    "sidebar": {
+      "myCalendars": "Meine Kalender"
     }
   },
   "liveTrainingView": {
@@ -3106,7 +3141,12 @@
       "aiCourseCreation": "KI-Kurserstellung",
       "notAddedLanguages": "Nicht hinzugefügt",
       "baseLanguage": "Standard",
-      "generateMissingTranslationsDescription": "Sind Sie sicher, dass Sie fehlende Übersetzungen generieren möchten? Dieser Vorgang kann einige Momente dauern."
+      "translationJobPreparing": "Übersetzung wird vorbereitet …",
+      "translationJobRunning": "Kurs wird übersetzt …",
+      "translationJobSaving": "Übersetzungen werden gespeichert …",
+      "translationJobProgress": "{{completedFields}} von {{totalFields}} Einträgen",
+      "translationJobFailed": "Die Übersetzung wurde unterbrochen. Starten Sie sie erneut, um fortzufahren.",
+      "generateMissingTranslationsDescription": "Die Übersetzung läuft im Hintergrund. Sie können diese Seite verlassen und den Fortschritt später prüfen."
     },
     "toast": {
       "courseNotFound": "Kurs nicht gefunden",
@@ -4369,7 +4409,10 @@
         "averageLearningTime": "Durchschnittliche Lernzeit",
         "averageLearningTimeTooltip": "Durchschnittliche Zeit, die alle Benutzer in diesem Kurs verbracht haben.",
         "activeStudents": "Aktive Studierende",
-        "activeStudentsTooltip": "Anzahl der Studierenden, die sich mit dem Kurs beschäftigt haben."
+        "activeStudentsTooltip": "Anzahl der Studierenden, die sich mit dem Kurs beschäftigt haben.",
+        "enrolledCountCaption": "Personen im Kurs",
+        "completionRateCaption": "{{completed}} von {{total}} Personen",
+        "perPersonCaption": "Durchschnitt pro Person"
       },
       "empty": {
         "noUsers": "Keine Benutzer",
@@ -4384,6 +4427,7 @@
       "title": "Erstellen Sie eine neue Sprache",
       "description": "Sind Sie sicher, dass Sie für diesen Kurs eine neue Sprache erstellen möchten?",
       "success": "Sprache erfolgreich erstellt",
+      "addedToDraft": "Sprache wurde einem Entwurf der nächsten Version hinzugefügt. Sie wird mit der Veröffentlichung des Entwurfs sichtbar.",
       "alreadyExists": "Diese Sprache existiert bereits.",
       "editConstraints": "In anderen Sprachen als {{baseLanguage}} können Sie keine neuen Lektionen oder Kapitel erstellen oder neue Fragen zu Tests hinzufügen."
     },
@@ -4465,13 +4509,25 @@
     }
   },
   "courseChapterView": {
+    "legend": {
+      "completed": "Abgeschlossen",
+      "inProgress": "In Bearbeitung",
+      "notStarted": "Zu erledigen",
+      "blocked": "Gesperrt",
+      "awaitingReview": "Wartet auf Bewertung",
+      "failed": "Nicht bestanden"
+    },
     "other": {
       "lesson": "Lektion",
       "lessons": "Unterricht",
       "quiz": "Quiz",
       "quizzes": "Quiz",
       "free": "Frei",
-      "public": "Öffentlich"
+      "public": "Öffentlich",
+      "editLesson": "Lektion {{title}} bearbeiten",
+      "questionCount_one": "{{count}} Frage",
+      "questionCount_other": "{{count}} Fragen",
+      "statusLegend": "Legende der Lektionsstatus"
     }
   },
   "forgotPasswordView": {
@@ -5119,7 +5175,7 @@
     },
     "courseChat": {
       "title": "Kursdiskussion",
-      "newThreadPlaceholder": "Neue Diskussion starten...",
+      "newThreadPlaceholder": "Stell eine Frage oder teile einen Gedanken…",
       "startThread": "Thread starten",
       "messagesTitle": "Nachrichten",
       "noThreadSelected": "Thread auswählen",
@@ -5145,7 +5201,8 @@
       "mentionedToast": "Jemand hat Sie in der Kursdiskussion erwähnt.",
       "sendError": "Die Nachricht konnte nicht gesendet werden.",
       "deleteError": "Die Nachricht konnte nicht gelöscht werden.",
-      "reactionError": "Die Reaktion konnte nicht gespeichert werden."
+      "reactionError": "Die Reaktion konnte nicht gespeichert werden.",
+      "publish": "Veröffentlichen"
     }
   },
   "studentChapterView": {
@@ -6088,6 +6145,13 @@
       "nameUnavailable": "Name nicht verfügbar",
       "notAvailable": "k. A."
     },
+    "resourceSummaries": {
+      "platformSettings": "Plattformeinstellungen",
+      "courses_one": "{{count}} Kurs",
+      "courses_other": "{{count}} Kurse",
+      "users_one": "{{count}} Benutzer",
+      "users_other": "{{count}} Benutzer"
+    },
     "labels": {
       "action": "Aktion:",
       "entity": "Ressource:",
@@ -6133,7 +6197,11 @@
       "play_scorm": "SCORM gestartet",
       "complete_scorm": "SCORM abgeschlossen",
       "export": "Exportiert",
-      "import": "Importiert"
+      "import": "Importiert",
+      "start_course_draft": "Kursentwurf gestartet",
+      "publish_course_version": "Kursversion veröffentlicht",
+      "discard_course_draft": "Kursentwurf verworfen",
+      "force_course_version_switch": "Lernende auf die neueste Kursversion umgestellt"
     },
     "entity": {
       "automation": "Automatisierung",
@@ -6962,6 +7030,10 @@
       "enabled": "Aktiviert",
       "disabled": "Deaktiviert"
     },
+    "editMode": {
+      "title": "Bearbeitungsmodus",
+      "hint": "Klicke auf ein Element, um es zu ändern"
+    },
     "learningMode": {
       "title": "Du absolvierst diesen Kurs im Lernmodus",
       "description": "Dein Lernfortschritt wird erfasst. Abgeschlossene Lektionen zählen zu deinem Fortschritt und den Kursstatistiken.",
@@ -6974,12 +7046,10 @@
       "manageCategories": "Kategorien verwalten",
       "settingsDescription": "Verwalten Sie die Einstellungen für diesen Kurs.",
       "titlePlaceholder": "Kurstitel eingeben...",
-      "editMedia": "Medien bearbeiten",
+      "editMedia": "Titelbild ändern",
+      "chaptersProgress_one": "{{completed}} von {{total}} Kapitel",
+      "chaptersProgress_other": "{{completed}} von {{total}} Kapiteln",
       "continueLearning": "Weiterlernen",
-      "courseDetails": "Kursdetails",
-      "closeDetails": "Kursdetails schließen",
-      "aboutCourse": "Über diesen Kurs",
-      "description": "Beschreibung",
       "descriptionPlaceholder": "Kursbeschreibung eingeben...",
       "whatYouWillMaster": "Was du lernen wirst",
       "noLearningOutcomes": "Noch keine Lernergebnisse hinzugefügt.",
@@ -7014,8 +7084,10 @@
       "save": "Medien hochladen"
     },
     "stats": {
+      "showCertificate": "Zertifikat anzeigen",
       "yourProgress": "Dein Fortschritt",
       "remaining": "verbleibend",
+      "remainingApprox": "Noch etwa {{time}}.",
       "courseFinished": "Kurs abgeschlossen",
       "chapterProgress_one": "{{completed}} / {{total}} Kapitel",
       "chapterProgress_other": "{{completed}} / {{total}} Kapitel",
@@ -7024,7 +7096,7 @@
         "hours": "{{hours}} Std.",
         "hoursAndMinutes": "{{hours}} Std. {{minutes}} Min."
       },
-      "trackProgress": "um deinen Fortschritt zu verfolgen.",
+      "trackProgressHint": "Dein Fortschritt erscheint, sobald du lernst.",
       "deadline": "Frist",
       "daysLeft_one": "Noch {{count}} Tag",
       "daysLeft_other": "Noch {{count}} Tage",
@@ -7033,7 +7105,12 @@
       "notIssuedYet": "Noch nicht ausgestellt",
       "certificateDate": "Ausgestellt",
       "certificateExpiry": "Läuft ab",
-      "aboutAuthor": "Über den Autor"
+      "aboutAuthor": "Über den Autor",
+      "language": "Sprache",
+      "participants": "Teilnehmer",
+      "updated": "Aktualisiert",
+      "details": "Details",
+      "author": "Autor"
     },
     "certificate": {
       "close": "Zertifikateinstellungen schließen",
@@ -7066,6 +7143,7 @@
     },
     "contents": {
       "title": "Inhaltsverzeichnis",
+      "students": "Studierende",
       "statistics": "Statistiken",
       "edit": "Inhalt bearbeiten",
       "missingTranslationsTitle": "Fehlende Übersetzungen",
@@ -7088,7 +7166,27 @@
         "quiz": "Quiz",
         "aiMentor": "KI-Mentor",
         "lesson": "Lektion"
-      }
+      },
+      "about": "Über den Kurs"
+    },
+    "about": {
+      "descriptionTitle": "Kursbeschreibung",
+      "learningOutcomesTitle": "Lernziele",
+      "empty": "Dieser Kurs hat noch keine Beschreibung und keine Lernziele.",
+      "editDescription": "Kursbeschreibung bearbeiten"
+    },
+    "settingsCard": {
+      "title": "Kurseinstellungen",
+      "language": "Sprache",
+      "category": "Kategorie",
+      "certificate": "Zertifikat",
+      "certificateDescription": "Nach Abschluss aller Lektionen",
+      "configure": "Konfigurieren",
+      "deadline": "Abschlussfrist",
+      "nearestDeadline": "Nächste Frist",
+      "noDeadline": "Keine Frist",
+      "moreSettings": "Weitere Einstellungen",
+      "lessSettings": "Weniger Einstellungen"
     }
   },
   "courseAuthoring": {
@@ -8452,7 +8550,9 @@
       "discussionReply": "Neue Antworten in einer Diskussion",
       "tenantUserCapacity": "Warnung zur Benutzerkapazität",
       "contentMarketplaceCourseUpdate": "Kursaktualisierung im Marketplace",
-      "courseDueDatesAtRisk": "Gefährdete Kursfristen"
+      "courseDueDatesAtRisk": "Gefährdete Kursfristen",
+      "courseVersionSwitched": "Auf neue Kursversion umgestellt",
+      "newPublicCourse": "Neuer öffentlicher Kurs"
     },
     "canvas": {
       "emptyTitle": "Ihre Automatisierungsleinwand ist leer",
@@ -8636,7 +8736,8 @@
       "reportUrl": "Link zum Bericht",
       "atRiskCoursesSummary": "Kurse mit bald ablaufender Frist",
       "atRiskLearnersCount": "Anzahl der Teilnehmenden, die die Kurse nicht abgeschlossen haben",
-      "atRiskCoursesCount": "Anzahl der Kurse mit bald ablaufender Frist"
+      "atRiskCoursesCount": "Anzahl der Kurse mit bald ablaufender Frist",
+      "courseVersion": "Kursversion"
     },
     "simulation": {
       "title": "Simulationsergebnis",
@@ -10306,7 +10407,8 @@
   "coursesViewToggle": {
     "label": "Kursansicht",
     "catalogue": "Katalog",
-    "table": "Kursverwaltung"
+    "table": "Kursverwaltung",
+    "list": "Kursliste"
   },
   "platformFeatures": {
     "needsSetup": {
@@ -10712,5 +10814,212 @@
   "topBar": {
     "notificationsUnread": "Benachrichtigungen, ungelesen: {{count}}",
     "helpMenu": "Hilfe"
+  },
+  "calendarSubscription": {
+    "sidebar": {
+      "title": "Weitere Kalender",
+      "alwaysVisible": "Immer sichtbar – von Ihrer Administration festgelegt",
+      "changeColor": "Farbe von {{name}} ändern",
+      "addCalendar": "Kalender hinzufügen"
+    },
+    "action": {
+      "add": "Kalender hinzufügen",
+      "save": "Änderungen speichern",
+      "edit": "Kalender bearbeiten",
+      "delete": "Kalender löschen",
+      "sync": "Jetzt synchronisieren",
+      "resetColor": "Standardfarbe verwenden",
+      "manage": "Geteilte Kalender verwalten"
+    },
+    "manage": {
+      "title": "Geteilte Kalender",
+      "description": "Verbinden Sie externe Kalender (z. B. Google Kalender), damit sie in Mentingo für alle, ausgewählte Gruppen oder bestimmte Personen sichtbar sind.",
+      "empty": "Noch keine geteilten Kalender. Fügen Sie den ersten hinzu."
+    },
+    "form": {
+      "createTitle": "Geteilten Kalender hinzufügen",
+      "editTitle": "Geteilten Kalender bearbeiten",
+      "description": "Termine werden von der iCal-Adresse des Kalenders übernommen und alle 30 Minuten aktualisiert. In Mentingo sind sie schreibgeschützt.",
+      "name": "Kalendername",
+      "namePlaceholder": "z. B. Betriebsferien",
+      "feedUrl": "iCal-Adresse",
+      "feedUrlHelp": "Google Kalender: Einstellungen → Ihr Kalender → Privatadresse im iCal-Format.",
+      "feedUrlKeepCurrent": "Leer lassen, um die aktuelle Adresse zu behalten ({{host}})",
+      "defaultColor": "Standardfarbe",
+      "visibility": {
+        "label": "Wer kann ihn sehen",
+        "everyone": "Alle",
+        "groups": "Gruppen",
+        "users": "Bestimmte Personen"
+      },
+      "groups": "Gruppen",
+      "groupsPlaceholder": "Gruppen suchen",
+      "users": "Personen",
+      "usersPlaceholder": "Personen suchen",
+      "noResults": "Keine Ergebnisse",
+      "alwaysVisible": "Immer sichtbar",
+      "alwaysVisibleHelp": "Personen können die Farbe ändern, den Kalender aber nicht ausblenden.",
+      "feedUrlPlaceholder": "https://calendar.google.com/calendar/ical/…/basic.ics",
+      "searching": "Suche läuft…"
+    },
+    "validation": {
+      "nameRequired": "Geben Sie einen Kalendernamen ein",
+      "feedUrlRequired": "Geben Sie die iCal-Adresse des Kalenders ein",
+      "targetsRequired": "Wählen Sie mindestens eine Option aus"
+    },
+    "status": {
+      "synced": "Synchronisiert",
+      "syncedAgo": "Synchronisiert {{time}}",
+      "syncing": "Wird synchronisiert…",
+      "error": {
+        "feed_unreachable": "Kalenderadresse ist nicht erreichbar",
+        "feed_invalid": "Die Adresse liefert keinen gültigen Kalender",
+        "feed_too_large": "Der Kalender ist zu groß für die Synchronisierung",
+        "sync_failed": "Synchronisierung fehlgeschlagen – sie wird automatisch wiederholt",
+        "feed_access_denied": "Zugriff verweigert – verwenden Sie die private iCal-Adresse des Kalenders oder machen Sie ihn öffentlich"
+      }
+    },
+    "delete": {
+      "title": "Geteilten Kalender löschen?",
+      "description": "„{{name}}“ und seine Termine werden für alle entfernt. Dies kann nicht rückgängig gemacht werden."
+    },
+    "details": {
+      "openLink": "Terminlink öffnen"
+    },
+    "toast": {
+      "created": "Kalender hinzugefügt. Termine erscheinen in Kürze.",
+      "updated": "Kalender aktualisiert",
+      "deleted": "Kalender gelöscht",
+      "syncQueued": "Kalendersynchronisierung gestartet",
+      "saveFailed": "Kalender konnte nicht gespeichert werden",
+      "deleteFailed": "Kalender konnte nicht gelöscht werden",
+      "syncFailed": "Synchronisierung konnte nicht gestartet werden",
+      "preferencesFailed": "Kalendereinstellungen konnten nicht aktualisiert werden"
+    },
+    "errors": {
+      "notFound": "Kalender nicht gefunden",
+      "invalidFeedUrl": "Geben Sie eine gültige öffentliche https://- oder webcal://-Kalenderadresse ein",
+      "targetsRequired": "Wählen Sie mindestens eine Gruppe oder Person aus",
+      "targetNotFound": "Einige ausgewählte Gruppen oder Personen existieren nicht mehr",
+      "alwaysVisible": "Dieser Kalender ist immer sichtbar und kann nicht ausgeblendet werden",
+      "syncCooldown": "Der Kalender wurde gerade synchronisiert. Versuchen Sie es in einer Minute erneut."
+    },
+    "eventTitle": {
+      "private": "Privater Termin",
+      "untitled": "Termin ohne Titel"
+    }
+  },
+  "courseVersion": {
+    "toast": {
+      "draftStarted": "Entwurf der nächsten Version erstellt. Ihre Änderungen werden darin gespeichert.",
+      "draftDiscarded": "Entwurf verworfen",
+      "versionPublished": "Neue Kursversion veröffentlicht",
+      "wordingPublished": "Textkorrekturen veröffentlicht",
+      "forcedSwitchQueued": "Lernende werden auf die neueste Version umgestellt",
+      "switchedToNewest": "Du nutzt jetzt die neueste Version dieses Kurses"
+    },
+    "bar": {
+      "forceSwitch": "Lernende auf neueste Version umstellen",
+      "discardDraft": "Entwurf verwerfen",
+      "publish": "Veröffentlichen",
+      "preparingDraft": "Entwurf wird vorbereitet…"
+    },
+    "forceSwitchDialog": {
+      "title": "Lernende auf die neueste Version umstellen?",
+      "description": "Alle Lernenden, die noch an einer älteren Version arbeiten, wechseln zu Version {{version}}. Unveränderte Lektionen behalten ihren Fortschritt. Lernende erhalten eine E-Mail und können nicht zurückwechseln.",
+      "confirm": "Lernende umstellen"
+    },
+    "discardDialog": {
+      "title": "Diesen Entwurf verwerfen?",
+      "description": "Alle Änderungen im Entwurf werden gelöscht. Veröffentlichte Versionen bleiben unverändert.",
+      "confirm": "Entwurf verwerfen"
+    },
+    "publishDialog": {
+      "title": "Änderungen veröffentlichen",
+      "loadingChanges": "Entwurf wird mit der veröffentlichten Version verglichen…",
+      "changesFailed": "Die Änderungen konnten nicht verglichen werden. Versuche es erneut und wende dich an den Support, falls es weiterhin fehlschlägt.",
+      "structuralSummary": "Die Kursstruktur hat sich geändert, daher wird der Entwurf zu Version {{version}}. Lernende im Kurs bleiben auf ihrer Version und können wechseln.",
+      "noChangesSummary": "Der Entwurf entspricht der veröffentlichten Version. Es gibt nichts zu veröffentlichen.",
+      "localesSummary": "Die Kurssprachen wurden geändert, daher wird der Entwurf zu Version {{version}}. Lernende behalten ihren Fortschritt in unveränderten Lektionen.",
+      "chaptersChanged": "Kapitel wurden hinzugefügt, entfernt oder neu angeordnet.",
+      "untitledLesson": "Lektion ohne Titel",
+      "publishWording": "Als Korrektur veröffentlichen ({{version}})",
+      "publishNewVersion": "Version {{version}} veröffentlichen",
+      "wordingSummary_one": "Nur der Text wurde geändert ({{count}} Änderung). Du kannst sie als Korrektur der aktuellen Version ({{version}}) veröffentlichen.",
+      "wordingSummary_other": "Nur der Text wurde geändert ({{count}} Änderungen). Du kannst sie als Korrektur der aktuellen Version ({{version}}) veröffentlichen.",
+      "lessonsToRedo_one": "Lernende, die wechseln, müssen {{count}} Lektion wiederholen.",
+      "lessonsToRedo_other": "Lernende, die wechseln, müssen {{count}} Lektionen wiederholen.",
+      "lessonStatus": {
+        "added": "Hinzugefügt",
+        "removed": "Entfernt",
+        "identical": "Unverändert",
+        "wording": "Text",
+        "structural": "Geändert"
+      }
+    },
+    "learnerBanner": {
+      "title": "Eine neue Version dieses Kurses ist verfügbar",
+      "switch": "Zu {{version}} wechseln",
+      "confirmTitle": "Zu Version {{version}} wechseln?",
+      "confirm": "Wechseln",
+      "confirmKeepsProgress": "Dein Fortschritt wird übernommen.",
+      "confirmLessonsToRedo_one": "{{count}} geänderte Lektion muss wiederholt werden.",
+      "confirmLessonsToRedo_other": "{{count}} geänderte Lektionen müssen wiederholt werden.",
+      "confirmStartsOver": "Du beginnst die neue Version von vorn.",
+      "confirmNoWayBack": "Du kannst nicht zurückwechseln."
+    },
+    "history": {
+      "completedBeforeVersioning": "Vor Einführung der Versionen abgeschlossen",
+      "completedOn": "Abgeschlossen am {{date}}",
+      "switchedAway": "Zu neuerer Version gewechselt",
+      "replacedByRepetition": "Durch Wiederholung ersetzt",
+      "inProgress": "In Bearbeitung",
+      "title": "Versionsverlauf: {{name}}",
+      "description": "Jeder Durchlauf des Kurses mit der verwendeten Version und den darin erledigten Lektionen.",
+      "empty": "Diese Person hat den Kurs noch nicht begonnen.",
+      "version": "Version {{version}}",
+      "repetition": "Wiederholung",
+      "startedOn": "Begonnen am {{date}}",
+      "quizScore": "{{score}} %",
+      "notCompleted": "Nicht abgeschlossen"
+    },
+    "report": {
+      "versionColumn": "Version",
+      "completedVersion": "{{version}} abgeschlossen",
+      "filterByVersion": "Nach Version filtern",
+      "allVersions": "Alle Versionen"
+    },
+    "errors": {
+      "alreadyOnNewestVersion": "Du nutzt bereits die neueste Version dieses Kurses.",
+      "alreadyOnNewerVersion": "Du nutzt bereits diese oder eine neuere Version dieses Kurses.",
+      "learnerCompletedVersion": "Du hast diese Version des Kurses abgeschlossen und behältst sie.",
+      "courseNotFound": "Kurs nicht gefunden.",
+      "draftNotFound": "Dieser Kurs hat keinen Entwurf.",
+      "draftRequired": "Lernende haben diese Version begonnen. Änderungen gehen in einen Entwurf der nächsten Version.",
+      "editDraftInstead": "Dieser Kurs hat einen Entwurf. Nimm Änderungen im Entwurf vor.",
+      "learnerNotFound": "Lernende Person nicht gefunden.",
+      "manageAccessRequired": "Du darfst die Versionen dieses Kurses nicht verwalten.",
+      "noChanges": "Der Entwurf enthält keine Änderungen zum Veröffentlichen.",
+      "notEnrolled": "Du bist in diesem Kurs nicht eingeschrieben.",
+      "notFound": "Kursversion nicht gefunden.",
+      "notStarted": "Du hast diesen Kurs noch nicht begonnen.",
+      "scormCourseNotVersioned": "SCORM-Kurse haben keine Versionen.",
+      "languagesNeedNewVersion": "Der Entwurf ändert die Kurssprachen. Veröffentliche ihn als neue Version.",
+      "structuralChanges": "Der Entwurf ändert die Kursstruktur. Veröffentliche ihn als neue Version.",
+      "versionFrozen": "Diese Version kann nicht mehr bearbeitet werden, da es eine neuere gibt.",
+      "draftStartedSelectAgain": "Ein Entwurf der nächsten Version wurde erstellt. Wählen Sie die Lektion erneut aus und senden Sie Ihre Anfrage."
+    },
+    "versionHistory": {
+      "version": "Version {{version}}",
+      "current": "Aktuell"
+    },
+    "versionViewer": {
+      "readOnly": "Schreibgeschützt",
+      "backToEditing": "Zurück zur Bearbeitung"
+    },
+    "versionSelect": {
+      "editing": "Bearbeitbare Version",
+      "editingDraft": "Entwurf der nächsten Version"
+    }
   }
 }

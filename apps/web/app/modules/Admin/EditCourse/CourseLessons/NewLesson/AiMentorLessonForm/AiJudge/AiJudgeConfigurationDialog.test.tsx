@@ -1,3 +1,4 @@
+import { requireDefined } from "@repo/shared";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -186,14 +187,19 @@ describe("AiJudgeConfigurationDialog criterion accordion", () => {
 
     expect(addCriterion).toBeVisible();
     expect(addCriterion).toBeDisabled();
-    await user.click(screen.getByText("Blocking errors").closest("summary")!);
+    await user.click(
+      requireDefined(
+        screen.getByText("Blocking errors").closest("summary"),
+        "Blocking errors summary not found",
+      ),
+    );
     expect(addBlockingError).toBeVisible();
     expect(addBlockingError).toBeDisabled();
     expect(
       screen.queryByText("You can translate assessment text here.", { exact: false }),
     ).toBeNull();
 
-    await user.hover(addCriterion.parentElement!);
+    await user.hover(requireDefined(addCriterion.parentElement, "Add criterion has no wrapper"));
     const tooltipCopies = await screen.findAllByText(
       "Assessment structure can only be changed in the course base language.",
     );

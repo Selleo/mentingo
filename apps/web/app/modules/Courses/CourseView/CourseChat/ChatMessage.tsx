@@ -1,7 +1,6 @@
-import { format } from "date-fns";
+import { format, formatDistanceToNow } from "date-fns";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { match } from "ts-pattern";
 
 import {
   useDeleteCourseChatMessage,
@@ -9,6 +8,7 @@ import {
 } from "~/api/queries/course-chat/useCourseChat";
 import { UserAvatar } from "~/components/UserProfile/UserAvatar";
 import { cn } from "~/lib/utils";
+import { getDateLocale } from "~/utils/getDateLocale";
 
 import { COURSE_DISCUSSION_HANDLES } from "../../../../../e2e/data/courses/handles";
 
@@ -40,7 +40,7 @@ export function ChatMessage({
   showMeta = true,
   onReply,
 }: ChatMessageProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const authorPresence = usersById.get(message.userId);
   const authorName = authorPresence
     ? `${authorPresence.firstName} ${authorPresence.lastName}`
@@ -53,22 +53,21 @@ export function ChatMessage({
   const deleteMessage = useDeleteCourseChatMessage();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const reactions = message.reactions ?? [];
-  const messageBubbleClassName = match({ isDeleted, isOwnMessage })
-    .with(
-      { isDeleted: true },
-      () => "border border-dashed border-neutral-200 bg-neutral-100 text-neutral-800 shadow-none",
-    )
-    .with({ isOwnMessage: true }, () => "border border-primary-100 bg-primary-50 text-neutral-950")
-    .otherwise(() => "border border-neutral-100 bg-background text-neutral-950");
   const confirmDelete = () => {
     deleteMessage.mutate(message.id, {
       onSuccess: () => setDeleteDialogOpen(false),
     });
   };
 
+  const relativeCreatedAt = formatDistanceToNow(new Date(message.createdAt), {
+    addSuffix: true,
+    locale: getDateLocale(i18n.language),
+  });
+  const showsMeta = showMeta && !isDeleted;
+
   return (
     <div
-      className="group flex w-full min-w-0 gap-2.5"
+      className="group flex w-full min-w-0 gap-x-mds-12"
       data-testid={COURSE_DISCUSSION_HANDLES.message(message.id)}
     >
       {showAvatar && !isDeleted ? (
@@ -77,17 +76,19 @@ export function ChatMessage({
           userName={authorName}
           avatarReference={avatarReference}
           isOnline={Boolean(authorPresence?.isOnline)}
-          hasMeta={showMeta}
         />
       ) : (
         <div className="size-8 shrink-0" />
       )}
-      <div className="relative w-full min-w-0 max-w-[calc(100%-2.75rem)] md:max-w-[min(36rem,86%)]">
-        {showMeta && !isDeleted && (
-          <div className="mb-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className="body-sm-md text-neutral-950">{authorName}</span>
-            <span className="text-xs leading-4 text-neutral-800">
-              {format(new Date(message.createdAt), "dd.MM.yyyy HH:mm")}
+      <div className="relative w-full min-w-0">
+        {showsMeta && (
+          <div className="mb-mds-4 flex flex-wrap items-baseline gap-x-mds-8 gap-y-0.5">
+            <span className="text-sm font-bold text-mds-text">{authorName}</span>
+            <span
+              className="text-xs text-mds-text-muted"
+              title={format(new Date(message.createdAt), "dd.MM.yyyy HH:mm")}
+            >
+              {relativeCreatedAt}
             </span>
           </div>
         )}
@@ -104,15 +105,13 @@ export function ChatMessage({
             />
           )}
           <div
-            className={cn(
-              "inline-block max-w-full rounded-xl px-3 py-2 text-[0.875rem] leading-5 shadow-sm",
-              "rounded-tl-md",
-              messageBubbleClassName,
-            )}
+            className={cn("max-w-full text-sm text-mds-text", {
+              "italic text-mds-text-muted": isDeleted,
+            })}
             data-testid={COURSE_DISCUSSION_HANDLES.messageContent(message.id)}
             data-deleted={isDeleted}
           >
-            <p className={cn("whitespace-pre-wrap break-words", { italic: isDeleted })}>
+            <p className="whitespace-pre-wrap break-words">
               {isDeleted
                 ? t("studentCourseView.courseChat.deletedMessage")
                 : renderMessageContent(message.content, users)}
@@ -162,19 +161,17 @@ export function ChatMessage({
 
 function MessageAvatar({
   avatarReference,
-  hasMeta,
   isOnline,
   messageId,
   userName,
 }: {
   avatarReference: string | null;
-  hasMeta: boolean;
   isOnline: boolean;
   messageId: string;
   userName: string;
 }) {
   return (
-    <div className={cn("relative size-8 shrink-0 overflow-visible", { "mt-4": hasMeta })}>
+    <div className="relative size-8 shrink-0 overflow-visible">
       <UserAvatar
         className="size-8 bg-neutral-100 ring-1 ring-neutral-200"
         userName={userName}

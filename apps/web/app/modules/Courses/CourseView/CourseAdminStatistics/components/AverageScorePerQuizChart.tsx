@@ -21,7 +21,7 @@ export function AverageScorePerQuizChart({ averageQuizScores }: AverageScorePerQ
   );
 
   return (
-    <div className="rounded-sm p-6 outline outline-1 outline-neutral-200 flex flex-col justify-center gap-6">
+    <div className="rounded-sm bg-white p-6 outline outline-1 outline-neutral-200 flex flex-col justify-center gap-6">
       <div className="text-center space-y-2">
         <p className="body-base-md">
           {t("adminCourseView.statistics.overview.averageScorePerQuiz")}

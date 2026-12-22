@@ -28,7 +28,6 @@ const defaultProps: ComponentProps<typeof CourseCategoryEditor> = {
   categoryId: "polish-category",
   categoryTitle: "Matematyka",
   disabled: false,
-  durationSeconds: 3600,
   isEditing: true,
   onChange: vi.fn().mockResolvedValue(undefined),
   onClose: vi.fn(),
@@ -70,7 +69,7 @@ describe("CourseCategoryEditor", () => {
     expect(screen.getByTestId(COURSE_SETTINGS_HANDLES.CATEGORY_SELECT)).toBeDisabled();
   });
 
-  it("styles the missing-category placeholder like the missing course title", () => {
+  it("shows the missing-category placeholder as an editable badge", () => {
     renderEditor({
       ...defaultProps,
       categoryId: "missing-category",
@@ -80,7 +79,6 @@ describe("CourseCategoryEditor", () => {
 
     const editButton = screen.getByRole("button", { name: "Select category" });
 
-    expect(editButton).toHaveClass("text-neutral-200");
     expect(editButton.querySelector("svg")).toBeInTheDocument();
   });
 });

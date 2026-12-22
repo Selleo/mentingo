@@ -616,12 +616,13 @@ export class AutomationValidationAndSimulationService {
 
     const requestedLanguage = simulationLanguage ?? SUPPORTED_LANGUAGES.EN;
 
-    const language = this.emailTemplateValidationService.resolveEmailTemplateLanguage(
-      publication.subject,
-      publication.content,
-      requestedLanguage,
-      publication.baseLanguage,
-    );
+    const { language, subject, document } =
+      this.emailTemplateValidationService.resolveEmailTemplateTranslation(
+        publication.subject,
+        publication.content,
+        requestedLanguage,
+        publication.baseLanguage,
+      );
 
     const branding = await this.emailService.getDefaultEmailProperties(
       actor.tenantId,
@@ -638,10 +639,7 @@ export class AutomationValidationAndSimulationService {
       localizedFields,
       language,
       publication.baseLanguage,
-      getUsedEmailTemplateVariables(
-        { [language]: publication.subject[language] },
-        { [language]: publication.content[language]! },
-      ),
+      getUsedEmailTemplateVariables({ [language]: subject }, { [language]: document }),
     );
 
     const sensitivePlaceholderKeys = getAccountActionPlaceholderNames(event, mappings);

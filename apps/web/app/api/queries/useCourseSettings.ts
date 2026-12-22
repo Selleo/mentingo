@@ -1,3 +1,4 @@
+import { requireDefined } from "@repo/shared";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 
 import { ApiClient } from "../api-client";
@@ -14,7 +15,9 @@ export const getCourseSettingsQueryKey = (searchParams: CourseSettingsParams) =>
 export const courseSettingsQueryOptions = (searchParams: CourseSettingsParams) => ({
   queryKey: getCourseSettingsQueryKey(searchParams),
   queryFn: async () => {
-    const response = await ApiClient.api.courseControllerGetCourseSettings(searchParams.courseId!);
+    const response = await ApiClient.api.courseControllerGetCourseSettings(
+      requireDefined(searchParams.courseId, "Course settings query requires a course id"),
+    );
     return response.data.data;
   },
   enabled: !!searchParams.courseId,

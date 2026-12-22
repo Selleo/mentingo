@@ -133,7 +133,7 @@ export function TenantSharingPicker({
                 key={row.id}
                 data-state={row.getIsSelected() && "selected"}
                 onClick={() => row.getCanSelect() && row.toggleSelected()}
-                className={cn(row.getCanSelect() && "cursor-pointer hover:bg-neutral-100")}
+                className={cn(row.getCanSelect() && "cursor-pointer hover:bg-neutral-50")}
               >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell

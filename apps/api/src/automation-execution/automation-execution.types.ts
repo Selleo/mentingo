@@ -149,6 +149,8 @@ export interface BuiltInAutomationDefinition {
   mappings: AutomationPlaceholderMappings;
   legacySettingKey?: string;
   legacyDescription?: string;
+  /** Built-ins that email a broad audience start disabled so tenants opt in. */
+  isDisabledByDefault?: boolean;
 }
 
 export type NotificationAccountActionKind =

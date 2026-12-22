@@ -3,6 +3,7 @@ import {
   AI_MENTOR_PRACTICE_STATUSES,
   AI_MENTOR_TTS_PRESET,
   PERMISSIONS,
+  requireDefined,
   SUPPORTED_LANGUAGES,
   VOICE_ACTION,
 } from "@repo/shared";
@@ -11,6 +12,8 @@ import { AI_RUNTIME_SOURCES } from "src/ai/ai-runtime.types";
 import { THREAD_STATUS } from "src/ai/utils/ai.type";
 import { ExternalAudioSessionStore } from "src/audio/external-audio-session.store";
 import { ExternalAudioService } from "src/audio/external-audio.service";
+
+import { createUnregisteredVoiceSigner } from "../../test/helpers/voice-session-signing";
 
 import type { LearnerTranscriptionPayload, LumaSocket } from "@mentingo/luma-sdk";
 import type { StartAudioBody } from "src/audio/types/audio.types";
@@ -72,6 +75,7 @@ function setup(practice: unknown = readyPractice) {
     onAudioOutputInterrupted: jest.fn(),
     onAudioOutputError: jest.fn(),
     onAudioOutputComplete: jest.fn(),
+    onAudioEntitlement: jest.fn(),
     onAudioStarted: jest.fn(),
   };
   jest.mocked(createLumaSocket).mockReturnValue(socket as unknown as LumaSocket);
@@ -113,6 +117,7 @@ function setup(practice: unknown = readyPractice) {
     store,
     { runWithTenant: async (_tenantId: string, work: () => Promise<void>) => work() } as never,
     publisher as never,
+    createUnregisteredVoiceSigner(),
   );
   return { service, socket, store, repository, threadService, localization, aiService, publisher };
 }
@@ -501,7 +506,7 @@ describe("Practice voice sessions", () => {
   it("aborts the previous stream and binds a replay to the new attempt", async () => {
     const { service, store, repository, socket } = setup();
     await service.startAudio("socket-1", user, payload);
-    const session = store.get("socket-1")!;
+    const session = requireDefined(store.get("socket-1"), "Missing audio session");
     const abortController = new AbortController();
     session.activeMentorStream = { turnId: "turn-1", abortController };
     const nextThreadId = "00000000-0000-4000-8000-000000000003";

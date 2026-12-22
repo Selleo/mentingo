@@ -29,6 +29,8 @@ export class RagService {
       fileName: unknown;
     }[];
   }> {
+    if (!(await this.ragRepository.hasIndexedLessonChunks(lessonId))) return { chunks: [] };
+
     const embedding = await this.getEmbedding(content);
 
     const chunks = await this.ragRepository.findTopKDocumentChunksWithNeighboursForAiMentorLesson(

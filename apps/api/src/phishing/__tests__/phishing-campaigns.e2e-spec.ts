@@ -9,6 +9,7 @@ import {
   SYSTEM_RULE_SET_SLUGS,
   SYSTEM_ROLE_SLUGS,
   type SystemRoleSlug,
+  requireDefined,
 } from "@repo/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import request from "supertest";
@@ -241,7 +242,9 @@ describe("Phishing campaigns (e2e)", () => {
         await match(failure)
           .with(PLUGIN_FAILURES.MISSING_SETTINGS, () => truncateTables(baseDb, ["secrets"]))
           .with(PLUGIN_FAILURES.SIMULATIONS_DISABLED, async () => plugin.disableSimulations())
-          .with(PLUGIN_FAILURES.PLUGIN_ERROR, async () => plugin.failRequestsWith(pluginStatus!))
+          .with(PLUGIN_FAILURES.PLUGIN_ERROR, async () =>
+            plugin.failRequestsWith(requireDefined(pluginStatus, "Plugin status is missing")),
+          )
           .exhaustive();
         const cookie = await loginAs(await arrangeUser(SYSTEM_ROLE_SLUGS.ADMIN));
 

@@ -16,6 +16,7 @@ import {
   type SupportedLanguages,
 } from "@repo/shared";
 import { and, eq, gt, isNull, lt, or, sql, type SQL } from "drizzle-orm";
+import { match, P } from "ts-pattern";
 
 import {
   getGroupManagerGroupCourseScopeCondition,
@@ -35,6 +36,8 @@ import {
 } from "src/storage/schema";
 
 import { CalendarRepository } from "../repositories/calendar.repository";
+
+import { CalendarSubscriptionService } from "./calendar-subscription.service";
 
 import type { CalendarEventDetails } from "../schemas/calendar-event-details.schema";
 import type {
@@ -60,6 +63,7 @@ export class CalendarService {
   constructor(
     private readonly calendarRepository: CalendarRepository,
     private readonly settingsService: SettingsService,
+    private readonly calendarSubscriptionService: CalendarSubscriptionService,
   ) {}
 
   async getEvents(
@@ -85,6 +89,12 @@ export class CalendarService {
       targetId:
         "courseDueDate" in event.payload ? event.payload.courseDueDate.courseId : event.sourceId,
       title: event.title,
+      titlePlaceholder: match(event.payload)
+        .with(
+          { subscribedCalendar: P.select() },
+          (subscribedCalendar) => subscribedCalendar.titlePlaceholder,
+        )
+        .otherwise(() => null),
       startsAt: event.startsAt,
       allDay: event.allDay,
     }));
@@ -141,6 +151,11 @@ export class CalendarService {
       this.getCourseDueDateEvents(query, currentUser),
       this.getExternalCalendarEvents(CALENDAR_PROVIDERS.MICROSOFT, query, currentUser),
       this.getExternalCalendarEvents(CALENDAR_PROVIDERS.GOOGLE, query, currentUser),
+      this.calendarSubscriptionService.listVisibleEventsInRange(
+        { start: query.start, end: query.end },
+        query.language,
+        currentUser,
+      ),
     ]);
   }
 
@@ -164,6 +179,7 @@ export class CalendarService {
         language,
         currentUser,
       ),
+      this.calendarSubscriptionService.getAccessibleEventDetails(eventId, language, currentUser),
     ]);
   }
 

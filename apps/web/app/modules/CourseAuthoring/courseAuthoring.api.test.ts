@@ -1,3 +1,4 @@
+import { requireDefined } from "@repo/shared";
 import { describe, expect, it, vi } from "vitest";
 
 import { getAuthoringSession, getOlderAuthoringTurns } from "./courseAuthoring.api";
@@ -112,7 +113,7 @@ describe("persisted authoring citations", () => {
         {
           ...turns[0].parts[0],
           tool: {
-            ...turns[0].parts[0].tool!,
+            ...requireDefined(turns[0].parts[0].tool, "Turn fixture has no tool"),
             result: { sources: null },
           },
         },

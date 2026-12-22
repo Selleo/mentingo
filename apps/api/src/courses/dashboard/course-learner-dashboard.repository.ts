@@ -9,6 +9,10 @@ import {
 import { and, asc, desc, eq, inArray, isNotNull, isNull, not, or, sql } from "drizzle-orm";
 
 import { DatabasePg, type UUIDType } from "src/common";
+import {
+  chaptersOfEachCourseVersion,
+  learnerCourseVersionViewer,
+} from "src/course-versions/course-version.sql";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB } from "src/storage/db/db.providers";
 import {
@@ -24,7 +28,7 @@ import {
 import { PROGRESS_STATUSES } from "src/utils/types/progress.type";
 
 import {
-  countedChapterCountSql,
+  enrolledLearnerChapterCountSql,
   activeAttemptProgressPercentageSql,
   studentCourseCompletedSql,
   studentCourseProgressOrderSql,
@@ -66,7 +70,7 @@ export class CourseLearnerDashboardRepository {
         title: continueCourseTitle,
         thumbnailS3Key: courses.thumbnailS3Key,
         completedChapterCount: sql<number>`COALESCE(${courseLearningStates.finishedChapterCount}, ${studentCourses.finishedChapterCount})`,
-        courseChapterCount: countedChapterCountSql(),
+        courseChapterCount: enrolledLearnerChapterCountSql(),
         progressPercentage: activeAttemptProgressPercentageSql(),
       })
       .from(studentCourses)
@@ -164,6 +168,11 @@ export class CourseLearnerDashboardRepository {
   async findNextLessons(courseIds: UUIDType[], studentId: UUIDType, language: SupportedLanguages) {
     if (!courseIds.length) return [];
 
+    const lessonCompleted = and(
+      isNotNull(studentLessonProgress.completedAt),
+      or(eq(studentLessonProgress.isQuizPassed, true), isNull(studentLessonProgress.isQuizPassed)),
+    );
+
     return this.db
       .selectDistinctOn([chapters.courseId], {
         courseId: chapters.courseId,
@@ -183,16 +192,8 @@ export class CourseLearnerDashboardRepository {
       )
       .where(
         and(
-          inArray(chapters.courseId, courseIds),
-          not(
-            and(
-              isNotNull(studentLessonProgress.completedAt),
-              or(
-                eq(studentLessonProgress.isQuizPassed, true),
-                isNull(studentLessonProgress.isQuizPassed),
-              ),
-            )!,
-          ),
+          chaptersOfEachCourseVersion(courseIds, learnerCourseVersionViewer(studentId)),
+          lessonCompleted && not(lessonCompleted),
         ),
       )
       .orderBy(chapters.courseId, chapters.displayOrder, lessons.displayOrder);

@@ -17,6 +17,7 @@ export const QUEUE_NAMES = {
   SCORM_IMPORT: "scorm-import",
   NATIVE_ARCHIVE: "native-archive",
   COURSE_DUPLICATION: "course-duplication",
+  COURSE_TRANSLATION: "course-translation",
   COURSE_AUTHORING_APPLY: "course-authoring-apply",
   COURSE_AUTHORING_CONTEXT: "course-authoring-context",
   COURSE_AUTHORING_AUTONOMOUS: "course-authoring-autonomous",
@@ -24,6 +25,7 @@ export const QUEUE_NAMES = {
   AI_MENTOR_CONFIGURATION_GENERATION: "ai-mentor-configuration-generation",
   MICROSOFT_CALENDAR_SYNC: "microsoft-calendar-sync",
   GOOGLE_CALENDAR_SYNC: "google-calendar-sync",
+  CALENDAR_SUBSCRIPTION_SYNC: "calendar-subscription-sync",
   DIRECTORY_SYNC: "directory-sync",
   AI_MENTOR_PRACTICE: "ai-mentor-practice",
   VIDEO_METADATA: "video-metadata",
@@ -33,6 +35,7 @@ export const QUEUE_NAMES = {
   GAMIFICATION: "gamification",
   QUIZ_ATTEMPT_EXPIRATION: "quiz-attempt-expiration",
   COURSE_PROGRESS_RECOUNT: "course-progress-recount",
+  COURSE_VERSION_SWITCH: "course-version-switch",
 } as const;
 
 export type QueueName = (typeof QUEUE_NAMES)[keyof typeof QUEUE_NAMES];

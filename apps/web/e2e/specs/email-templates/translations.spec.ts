@@ -23,7 +23,7 @@ test("translations persist independently and a complete saved translation can be
 }) => {
   await withWorkerPage(USER_ROLE.admin, async ({ page }) => {
     const template = await createEmailTemplate();
-    await openEmailTemplateFlow(page, template.id!);
+    await openEmailTemplateFlow(page, template.id);
     await editEmailTemplateFlow(page, {
       subject: "English subject",
       text: { index: 0, value: "English body" },
@@ -38,7 +38,7 @@ test("translations persist independently and a complete saved translation can be
     await expect(page.getByTestId(EMAIL_TEMPLATES_HANDLES.BASE_LANGUAGE)).toBeEnabled();
     await page.getByTestId(EMAIL_TEMPLATES_HANDLES.BASE_LANGUAGE).click();
     await expect
-      .poll(async () => (await factory.getById(template.id!)).baseLanguage)
+      .poll(async () => (await factory.getById(template.id)).baseLanguage)
       .toBe(EMAIL_TEMPLATE_DATA.polish);
     await page.reload();
     await selectEmailLanguageFlow(page, EMAIL_TEMPLATE_DATA.polish);
@@ -64,13 +64,13 @@ test("saving English preserves another administrator's Polish changes", async ({
         pl: emailTemplateDocument("Old Polish body"),
       },
     });
-    await openEmailTemplateFlow(page, template.id!);
+    await openEmailTemplateFlow(page, template.id);
     await editEmailTemplateFlow(page, {
       name: "Updated English name",
       subject: "Updated English subject",
       text: { index: 0, value: "Updated English body" },
     });
-    await factory.update(template.id!, {
+    await factory.update(template.id, {
       name: { pl: "Updated Polish name" },
       subject: { pl: "Updated Polish subject" },
       content: { pl: emailTemplateDocument("Updated Polish body") },
@@ -78,7 +78,7 @@ test("saving English preserves another administrator's Polish changes", async ({
     await saveEmailDraftFlow(page);
     await expect(page.getByTestId(EMAIL_TEMPLATES_HANDLES.SAVE_MENU)).toBeDisabled();
     await expect
-      .poll(async () => (await factory.getById(template.id!)).content)
+      .poll(async () => (await factory.getById(template.id)).content)
       .toMatchObject({
         en: emailTemplateDocument("Updated English body"),
         pl: emailTemplateDocument("Updated Polish body"),

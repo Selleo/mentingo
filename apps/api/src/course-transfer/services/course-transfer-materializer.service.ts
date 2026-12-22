@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from "@nestjs/comm
 import {
   COURSE_ORIGIN_TYPES,
   COURSE_STATUSES,
+  COURSE_TYPE,
   ENTITY_TYPES,
   MASTER_COURSE_ENTITY_TYPES,
 } from "@repo/shared";
@@ -10,7 +11,9 @@ import { v5 as uuidv5 } from "uuid";
 
 import {
   COURSE_TRANSFER_ENTITY_MAP_SCOPES,
+  COURSE_TRANSFER_MODES,
   COURSE_TRANSFER_RESOURCE_GROUPS,
+  TARGET_VERSION_SYNC_MODES,
 } from "src/course-transfer/course-transfer.constants";
 import { CourseTransferGraphRepository } from "src/course-transfer/repositories/course-transfer-graph.repository";
 import {
@@ -19,8 +22,12 @@ import {
 } from "src/course-transfer/utils/course-transfer-graph.utils";
 import {
   applyCopiedCourseSettingsReferences,
+  getCopiedDetailIds,
   omitCopiedRowFields,
 } from "src/course-transfer/utils/course-transfer-materializer.utils";
+import { INITIAL_COURSE_VERSION_NUMBER } from "src/course-versions/course-version.constants";
+import { CourseVersionRepository } from "src/course-versions/course-version.repository";
+import { CourseVersionService } from "src/course-versions/course-version.service";
 import { CourseDurationService } from "src/courses/duration/course-duration.service";
 import { CourseProgressRecountRequestedEvent } from "src/events";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
@@ -36,10 +43,14 @@ import { CourseTransferStructureMaterializerService } from "./materializer/cours
 import type { DatabasePg, UUIDType } from "src/common";
 import type {
   CourseTransferArchiveSyncPolicy,
+  CourseTransferContentCopy,
+  CourseTransferCopyContentResult,
   CourseTransferCopyCourseResult,
   CourseTransferDuplicatePolicy,
   CourseTransferRelationship,
   CourseTransferSyncPolicy,
+  CourseTransferVersionDraftPolicy,
+  TargetVersionSyncPlan,
 } from "src/course-transfer/course-transfer.types";
 import type {
   CourseSelect,
@@ -68,6 +79,8 @@ export class CourseTransferMaterializerService {
     private readonly courseTransferAiMentorMaterializerService: CourseTransferAiMentorMaterializerService,
     private readonly courseTransferScormMaterializerService: CourseTransferScormMaterializerService,
     private readonly courseTransferResourceMaterializerService: CourseTransferResourceMaterializerService,
+    private readonly courseVersionService: CourseVersionService,
+    private readonly courseVersionRepository: CourseVersionRepository,
     private readonly outboxPublisher: OutboxPublisher,
   ) {}
 
@@ -83,6 +96,7 @@ export class CourseTransferMaterializerService {
 
     if (!targetAuthor) throw new BadRequestException("masterCourse.error.targetAuthorMissing");
 
+    const versionSyncPlan = await this.planTargetVersionSync(prepared, policy, transaction);
     const { courseId } = await this.mirrorCourse(
       prepared,
       {
@@ -95,8 +109,115 @@ export class CourseTransferMaterializerService {
       },
       transaction,
     );
+    await this.completeTargetVersionSync(courseId, versionSyncPlan, targetAuthor.id);
 
     return courseId;
+  }
+
+  /**
+   * A new source version becomes a new version of the receiving course once its learners have
+   * started, so they finish the version they began. The receiving course gets an empty draft and
+   * the sync builds it from scratch; otherwise, as for wording fixes, the sync updates in place.
+   */
+  private async planTargetVersionSync(
+    prepared: CourseTransferPreparedCourse,
+    policy: CourseTransferSyncPolicy,
+    transaction: DatabasePg,
+  ): Promise<TargetVersionSyncPlan> {
+    const sourceCourseVersionId = prepared.snapshot.courseVersionId ?? null;
+    const inPlace = {
+      mode: TARGET_VERSION_SYNC_MODES.IN_PLACE,
+      sourceCourseVersionId,
+    } as const;
+    const targetCourse = await this.courseTransferGraphRepository.findCourseByIdInTenant(
+      prepared.destination.courseId,
+    );
+    if (!sourceCourseVersionId || !targetCourse) return inPlace;
+
+    const currentVersion = await this.courseVersionRepository.findLatestPublishedVersion(
+      targetCourse.id,
+    );
+    const sourcePublishedNewVersion = this.sourcePublishedNewVersion(
+      currentVersion?.sourceCourseVersionId ?? null,
+      prepared.snapshot,
+    );
+    if (!currentVersion || currentVersion.major === null || !sourcePublishedNewVersion) {
+      return inPlace;
+    }
+
+    const learnersKeepTheirVersion =
+      targetCourse.courseType !== COURSE_TYPE.SCORM &&
+      (await this.courseVersionRepository.hasStartedLearnerRuns(currentVersion.id));
+    if (!learnersKeepTheirVersion) return inPlace;
+
+    await this.courseVersionRepository.lockCourseLearningWrites(targetCourse.id);
+    const draftVersion = await this.courseVersionRepository.insertDraftVersion(targetCourse.id);
+    await this.courseTransferGraphRepository.clearExportContentMappings(
+      policy.exportId,
+      transaction,
+    );
+
+    return {
+      mode: TARGET_VERSION_SYNC_MODES.NEW_VERSION,
+      sourceCourseVersionId,
+      draftVersionId: draftVersion.id,
+      previousMajor: currentVersion.major,
+    };
+  }
+
+  /**
+   * Whether the source moved to a version the receiving course does not mirror yet. A receiving
+   * course synced before versioning records no source version; it mirrors the source's first
+   * version, so any later major version is new to it.
+   */
+  private sourcePublishedNewVersion(
+    mirroredSourceVersionId: UUIDType | null,
+    snapshot: CourseTransferPreparedCourse["snapshot"],
+  ) {
+    return match(mirroredSourceVersionId)
+      .with(
+        null,
+        () =>
+          (snapshot.courseVersionMajor ?? INITIAL_COURSE_VERSION_NUMBER.MAJOR) >
+          INITIAL_COURSE_VERSION_NUMBER.MAJOR,
+      )
+      .otherwise((sourceVersionId) => sourceVersionId !== snapshot.courseVersionId);
+  }
+
+  private async completeTargetVersionSync(
+    courseId: UUIDType,
+    versionSyncPlan: TargetVersionSyncPlan,
+    targetAuthorId: UUIDType,
+  ) {
+    await match(versionSyncPlan)
+      .with({ mode: TARGET_VERSION_SYNC_MODES.IN_PLACE }, async ({ sourceCourseVersionId }) => {
+        if (!sourceCourseVersionId) return;
+
+        const currentVersionId =
+          await this.courseVersionService.getCurrentPublishedVersionId(courseId);
+        await this.courseVersionRepository.updateSourceCourseVersionId(
+          currentVersionId,
+          sourceCourseVersionId,
+        );
+      })
+      .with(
+        { mode: TARGET_VERSION_SYNC_MODES.NEW_VERSION },
+        async ({ draftVersionId, previousMajor, sourceCourseVersionId }) => {
+          await this.courseVersionRepository.publishDraftVersion({
+            versionId: draftVersionId,
+            major: previousMajor + 1,
+            publishedById: targetAuthorId,
+          });
+          await this.courseVersionRepository.updateSourceCourseVersionId(
+            draftVersionId,
+            sourceCourseVersionId,
+          );
+          await this.courseVersionRepository.moveUnstartedRunsToVersion(courseId, draftVersionId);
+          await this.courseVersionRepository.refreshCourseChapterCount(courseId);
+          await this.courseDurationService.refreshCourseDurationEstimates(courseId);
+        },
+      )
+      .exhaustive();
   }
 
   async syncArchiveCourse(
@@ -135,10 +256,8 @@ export class CourseTransferMaterializerService {
     policy: CourseTransferDuplicatePolicy,
     targetCourse: CourseSelect,
   ): Promise<CourseTransferCopyCourseResult> {
-    const { snapshot: sourceSnapshot, resourceCollection, scormPackages } = prepared;
+    const { snapshot: sourceSnapshot, resourceCollection } = prepared;
     const targetCourseId = prepared.destination.courseId;
-    const tenantId = prepared.destination.tenantId;
-    const tenantHost = prepared.destination.host;
 
     const sourceCourseSettings = normalizeCourseSettings(sourceSnapshot.course.settings);
 
@@ -189,13 +308,51 @@ export class CourseTransferMaterializerService {
       sourceTenantId: null,
     });
 
+    const { chapterMap, lessonMap } = await this.copySourceContent(prepared, {
+      mode: policy.mode,
+      actorId: policy.actorId,
+      uploadedResourceIdsByFileKey: policy.uploadedResourceIdsByFileKey,
+    });
+
+    await this.courseTransferGraphRepository.updateTargetCourseChapterCount(
+      targetCourseId,
+      sourceSnapshot.chapters.length,
+    );
+
+    await this.courseDurationService.refreshCourseDurationEstimates(targetCourseId);
+    return { chapterMap, lessonMap };
+  }
+
+  /**
+   * Copies the published version of a course into its new draft version: chapters and lessons
+   * keep their lineage, files are referenced rather than copied, and the course row is untouched.
+   */
+  async copyPublishedVersionIntoDraft(
+    prepared: CourseTransferPreparedCourse,
+    policy: CourseTransferVersionDraftPolicy,
+  ): Promise<CourseTransferCopyContentResult> {
+    return this.copySourceContent(prepared, { mode: policy.mode, actorId: policy.actorId });
+  }
+
+  /** Copies a prepared course's chapters, lessons and lesson content into the target course. */
+  private async copySourceContent(
+    prepared: CourseTransferPreparedCourse,
+    { mode, actorId, uploadedResourceIdsByFileKey }: CourseTransferContentCopy,
+  ): Promise<CourseTransferCopyContentResult> {
+    const { snapshot: sourceSnapshot, resourceCollection, scormPackages } = prepared;
+    const targetCourseId = prepared.destination.courseId;
+    const tenantId = prepared.destination.tenantId;
+    const tenantHost = prepared.destination.host;
+
     const chapterMap = await this.courseTransferStructureMaterializerService.duplicateChapters({
+      mode,
       sourceSnapshot,
       targetCourseId,
-      targetAuthorId: policy.actorId,
+      targetAuthorId: actorId,
     });
 
     const lessonMap = await this.courseTransferStructureMaterializerService.duplicateLessons({
+      mode,
       sourceSnapshot,
       chapterMap,
       resourceCollection,
@@ -204,7 +361,7 @@ export class CourseTransferMaterializerService {
     const questionMap = await this.courseTransferAssessmentMaterializerService.duplicateQuestions({
       sourceSnapshot,
       lessonMap,
-      targetAuthorId: policy.actorId,
+      targetAuthorId: actorId,
       resourceCollection,
     });
 
@@ -237,14 +394,14 @@ export class CourseTransferMaterializerService {
       targetCourseId,
     });
 
-    await this.courseTransferResourceMaterializerService.duplicateResources({
+    const resourceMap = await this.courseTransferResourceMaterializerService.duplicateResources({
       lessonMap,
       questionMap,
       targetCourseId,
       targetTenantId: tenantId,
-      targetAuthorId: policy.actorId,
+      targetAuthorId: actorId,
       resourceCollection,
-      uploadedResourceIdsByFileKey: policy.uploadedResourceIdsByFileKey,
+      uploadedResourceIdsByFileKey: uploadedResourceIdsByFileKey,
     });
 
     await this.courseTransferResourceMaterializerService.syncLessonResourceReferences({
@@ -259,15 +416,19 @@ export class CourseTransferMaterializerService {
       questionMap,
       optionMap,
       blankMap,
+      repairsUnknownMarkers: mode !== COURSE_TRANSFER_MODES.VERSION_DRAFT,
     });
 
-    await this.courseTransferGraphRepository.updateTargetCourseChapterCount(
-      targetCourseId,
-      sourceSnapshot.chapters.length,
-    );
+    const copiedIds = new Map([
+      ...chapterMap,
+      ...lessonMap,
+      ...questionMap,
+      ...optionMap,
+      ...resourceMap,
+      ...getCopiedDetailIds(sourceSnapshot, targetCourseId),
+    ]);
 
-    await this.courseDurationService.refreshCourseDurationEstimates(targetCourseId);
-    return { chapterMap, lessonMap };
+    return { chapterMap, lessonMap, copiedIds };
   }
 
   async resolveSyncTargetCourseId(
@@ -383,6 +544,7 @@ export class CourseTransferMaterializerService {
       questionMap,
       optionMap,
       blankMap,
+      repairsUnknownMarkers: true,
     });
 
     const removedContent =
@@ -539,6 +701,12 @@ export class CourseTransferMaterializerService {
     await this.courseTransferGraphRepository.ensureCourseSummaryStats(
       targetCourseId,
       params.targetAuthorId,
+    );
+
+    await this.courseVersionService.createInitialVersion(
+      targetCourseId,
+      params.targetAuthorId,
+      transaction,
     );
 
     await this.courseTransferGraphRepository.upsertMap(

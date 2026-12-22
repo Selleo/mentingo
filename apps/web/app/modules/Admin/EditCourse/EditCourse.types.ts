@@ -18,6 +18,9 @@ export const EDIT_COURSE_TABS = {
   EXPORTS: "Exports",
 } as const;
 
+/** Opens this lesson in the curriculum editor, e.g. from the course page: `?lessonId=…`. */
+export const EDIT_COURSE_LESSON_SEARCH_PARAM = "lessonId";
+
 export type EditCourseTab = (typeof EDIT_COURSE_TABS)[keyof typeof EDIT_COURSE_TABS];
 export type NavigationTab = EditCourseTab;
 

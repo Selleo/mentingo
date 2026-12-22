@@ -1,5 +1,10 @@
 import { faker } from "@faker-js/faker";
-import { COURSE_ENROLLMENT, COURSE_STATUSES, SYSTEM_ROLE_SLUGS } from "@repo/shared";
+import {
+  COURSE_ENROLLMENT,
+  COURSE_STATUSES,
+  SYSTEM_ROLE_SLUGS,
+  requireDefined,
+} from "@repo/shared";
 import { addDays } from "date-fns";
 import * as dotenv from "dotenv";
 import { and, asc, eq, inArray, ne, sql } from "drizzle-orm";
@@ -7,6 +12,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
 import {
+  courseLearningStates,
   courses,
   groupCourses,
   groups,
@@ -32,6 +38,7 @@ import {
   getSeedTenantOrigins,
   getTenantEmailSuffix,
 } from "./seed-helpers";
+import { attachSeededLearningToCourseVersions } from "./seed-learner-runs";
 
 import type { DatabasePg, UUIDType } from "../common";
 
@@ -41,7 +48,10 @@ if (!("DATABASE_URL" in process.env) && !("MIGRATOR_DATABASE_URL" in process.env
   throw new Error("MIGRATOR_DATABASE_URL or DATABASE_URL not found on .env");
 }
 
-const connectionString = process.env.MIGRATOR_DATABASE_URL || process.env.DATABASE_URL!;
+const connectionString = requireDefined(
+  process.env.MIGRATOR_DATABASE_URL || process.env.DATABASE_URL,
+  "MIGRATOR_DATABASE_URL or DATABASE_URL is required",
+);
 const sqlConnect = postgres(connectionString);
 const db = drizzle(sqlConnect) as DatabasePg;
 
@@ -89,6 +99,7 @@ async function seedTenant(origin: string) {
       ...dueDateCourse,
     });
   }
+  await attachSeededLearningToCourseVersions(db, tenant.id);
 
   console.log(
     `✅ ${origin}: ${learnerIds.length} learners in "${DUE_DATES_SEED_GROUP_NAME}" with ${DUE_DATES_SEED_COURSES.length} due-dated courses, dated from today`,
@@ -196,6 +207,7 @@ async function findOrCreateGroupWithLearners(tenantId: UUIDType, learnerIds: UUI
 /** Only the demo group's course assignments and the demo learners' enrollments are removed. */
 async function clearPreviousDueDateAssignments(groupId: UUIDType, learnerIds: UUIDType[]) {
   await db.delete(groupCourses).where(eq(groupCourses.groupId, groupId));
+  await db.delete(courseLearningStates).where(inArray(courseLearningStates.studentId, learnerIds));
   await db.delete(studentCourses).where(inArray(studentCourses.studentId, learnerIds));
 }
 

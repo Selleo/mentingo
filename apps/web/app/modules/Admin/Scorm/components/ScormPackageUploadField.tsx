@@ -86,6 +86,8 @@ export const ScormPackageUploadField = ({
     },
   });
 
+  const isReadonly = disabled && !isProcessing;
+
   return (
     <div className="min-w-0">
       <div
@@ -95,13 +97,12 @@ export const ScormPackageUploadField = ({
           file ? "border-primary-200" : "border-neutral-300 hover:border-primary-400",
           isDragActive && "border-primary-600 bg-primary-50",
           error && "border-red-400 bg-red-50/40",
-          disabled &&
-            !isProcessing &&
+          isReadonly &&
             "cursor-not-allowed border-neutral-200 bg-neutral-50 opacity-75 hover:border-neutral-200",
         )}
       >
         <input {...getInputProps()} aria-label={inputAriaLabel} data-testid={testIds?.input} />
-        {disabled && !isProcessing ? (
+        {isReadonly && (
           <div data-testid={testIds?.readonly} className="flex w-full min-w-0 items-start gap-4">
             <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-600">
               <SelectedIcon className="size-6" aria-hidden="true" />
@@ -115,7 +116,8 @@ export const ScormPackageUploadField = ({
               </p>
             </div>
           </div>
-        ) : file ? (
+        )}
+        {!isReadonly && file && (
           <div data-testid={testIds?.selectedFile} className="flex w-full min-w-0 flex-col gap-5">
             <div className="flex w-full min-w-0 items-start gap-4">
               <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-800">
@@ -152,7 +154,8 @@ export const ScormPackageUploadField = ({
               </Button>
             </div>
           </div>
-        ) : (
+        )}
+        {!isReadonly && !file && (
           <div className="flex flex-col items-center px-4 py-8 text-center">
             <div className="mb-4 flex size-14 items-center justify-center rounded-lg bg-primary-50 text-primary-800">
               <EmptyIcon className="size-7" aria-hidden="true" />

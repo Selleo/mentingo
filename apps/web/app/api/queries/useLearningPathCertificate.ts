@@ -1,8 +1,9 @@
+import { requireDefined } from "@repo/shared";
 import { useQuery } from "@tanstack/react-query";
 
 import { ApiClient } from "../api-client";
 
-import type { GetCertificateResponse } from "../generated-api";
+import type { GetLearningPathCertificateResponse } from "../generated-api";
 import type { SupportedLanguages } from "@repo/shared";
 import type { CertificateType } from "~/types/certificate";
 
@@ -23,14 +24,18 @@ export const learningPathCertificateQueryOptions = (
   ],
   enabled: !!params.userId && !!params.learningPathId,
   queryFn: async () => {
-    const response = await ApiClient.api.learningPathCertificateControllerGetCertificate({
-      userId: params.userId,
-      learningPathId: params.learningPathId!,
-      language: params.language,
-    });
+    const response =
+      await ApiClient.api.learningPathCertificateControllerGetLearningPathCertificate({
+        userId: params.userId,
+        learningPathId: requireDefined(
+          params.learningPathId,
+          "Learning path certificate query requires a learning path id",
+        ),
+        language: params.language,
+      });
     return response.data;
   },
-  select: (data: GetCertificateResponse): CertificateType | null => data,
+  select: (data: GetLearningPathCertificateResponse): CertificateType | null => data,
 });
 
 export function useLearningPathCertificate(params: LearningPathCertificateQueryParams) {

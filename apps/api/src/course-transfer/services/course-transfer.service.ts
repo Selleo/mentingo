@@ -33,7 +33,9 @@ import type {
   CourseTransferExportCandidatesPage,
   CourseTransferExportCandidatesQuery,
   CourseTransferCopyCourseInput,
+  CourseTransferCopyContentResult,
   CourseTransferCopyCourseResult,
+  CourseTransferCopyPublishedVersionIntoDraftInput,
   CourseTransferSyncArchiveCourseInput,
   CourseTransferPreparedArchiveCourseSync,
   CourseTransferDependency,
@@ -210,6 +212,25 @@ export class CourseTransferService {
       preparedCourse,
       policy,
       targetCourse,
+    );
+  }
+
+  /** Copies a course's current published version into its draft version. */
+  async copyPublishedVersionIntoDraft(
+    input: CourseTransferCopyPublishedVersionIntoDraftInput,
+  ): Promise<CourseTransferCopyContentResult> {
+    const { tenantId, courseId, policy } = input;
+    const snapshot = await this.readCourseToCopy(courseId);
+    const preparedCourse = await this.courseTransferAssetService.prepareCourse({
+      snapshot,
+      sourceTenantId: tenantId,
+      destination: { tenantId, courseId },
+      policy,
+    });
+
+    return this.courseTransferMaterializerService.copyPublishedVersionIntoDraft(
+      preparedCourse,
+      policy,
     );
   }
 

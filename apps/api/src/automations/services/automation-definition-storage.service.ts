@@ -7,6 +7,7 @@ import {
   AUTOMATION_STEP_TYPES,
   AUTOMATION_STATUSES,
   SUPPORTED_LANGUAGES,
+  flattenAutomationWorkflow,
   type AutomationStep,
   type AutomationDefinition,
   type AutomationDefinitionKind,
@@ -130,6 +131,25 @@ export class AutomationDefinitionStorageService {
     );
 
     return this.loadAutomationRecordsWithSteps(rows, transaction);
+  }
+
+  async hasEnabledAutomationForEventKind(
+    eventKind: AutomationEventKind,
+    transaction: DatabasePg,
+  ): Promise<boolean> {
+    const enabledAutomations = await this.listEnabledAutomations(transaction);
+
+    return enabledAutomations.some((automation) => {
+      if (!automation.appliedDefinition) {
+        return false;
+      }
+
+      const [trigger] = flattenAutomationWorkflow(automation.appliedDefinition.workflow);
+
+      return (
+        trigger?.type === AUTOMATION_STEP_TYPES.TRIGGER && trigger.config.eventKind === eventKind
+      );
+    });
   }
 
   async createAutomation(

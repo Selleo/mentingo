@@ -60,7 +60,7 @@ test("student can start learning and continue to the next content lesson", async
     });
 
     await openCourseOverviewFlow(page, courseId);
-    await expect(page.getByTestId(COURSE_OVERVIEW_HANDLES.DETAILS_BUTTON)).toBeVisible();
+    await expect(page.getByTestId(COURSE_OVERVIEW_HANDLES.ABOUT_TAB)).toBeVisible();
     await expect(page.getByTestId(COURSE_OVERVIEW_HANDLES.START_LEARNING_BUTTON)).toHaveCount(0);
   });
 });

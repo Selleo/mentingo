@@ -81,11 +81,13 @@ export type CourseTranslationContext = {
 export type ContextualCourseTranslationType = {
   data: CourseTranslationType;
   metadata: string;
+  preserveAiBehavior?: true;
   context: CourseTranslationContext;
 };
 
 export type CreateChapterForCourseData = {
   courseId: UUIDType;
+  courseVersionId: UUIDType;
   authorId: UUIDType;
   title: string;
   displayOrder: number;

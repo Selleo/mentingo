@@ -8,6 +8,7 @@ import { useUpdateLessonFreemiumStatus } from "~/api/mutations/admin/useUpdateLe
 import { COURSE_QUERY_KEY } from "~/api/queries/admin/useBetaCourse";
 import { getCourseQueryKey } from "~/api/queries/useCourse";
 import { queryClient } from "~/api/queryClient";
+import { draftIdOf, sameItemKeyOf } from "~/api/utils/courseDraftHandoff";
 import { Icon } from "~/components/Icon";
 import { type Sortable, SortableList } from "~/components/SortableList/SortableList";
 import {
@@ -287,7 +288,9 @@ const ChapterCard = ({
         console.error("Failed to update chapter premium status:", error);
       } finally {
         await queryClient.invalidateQueries({ queryKey: [COURSE_QUERY_KEY, { id: courseId }] });
-        await queryClient.invalidateQueries({ queryKey: getCourseQueryKey(courseId!, language) });
+        if (courseId) {
+          await queryClient.invalidateQueries({ queryKey: getCourseQueryKey(courseId, language) });
+        }
         await queryClient.invalidateQueries({ queryKey: ["available-courses"] });
         setTimeout(() => {
           setOpenItem(currentOpenState);
@@ -362,7 +365,6 @@ const ChapterCard = ({
                 selectedLesson={selectedLesson}
                 setSelectedLesson={setSelectedLesson}
                 setContentTypeToDisplay={setContentTypeToDisplay}
-                language={language}
                 setSelectedChapter={setSelectedChapter}
                 chapter={chapter}
                 baseLanguageChapter={baseLanguageChapter}
@@ -497,6 +499,10 @@ type ChaptersListProps = {
   unregisteredUserCoursesAccessibility: boolean;
 };
 
+/** A chapter copied into a newly started draft is shown by its copy's ID. */
+const inDraftIfCopied = (chapterId: string | undefined) =>
+  (chapterId && draftIdOf(chapterId)) || chapterId;
+
 function getChapterWithLatestLesson(chapters: Chapter[]): string | null {
   let latestTime = 0;
   let latestChapterId: string | null = null;
@@ -542,13 +548,19 @@ const ChaptersList = ({
 }: ChaptersListProps) => {
   const { id: courseId } = useParams();
   const [openItem, setOpenItem] = useState<string | undefined>(undefined);
-  const { mutateAsync: mutateChapterDisplayOrder } = useChangeChapterDisplayOrder();
+  const { mutate: changeChapterDisplayOrder } = useChangeChapterDisplayOrder();
   const chapterId = getChapterWithLatestLesson(chapters ?? []);
-  const [chapterList, setChapterList] = useState<Sortable<Chapter>[]>(chapters ?? []);
+
+  const [orderedChapters, setOrderedChapters] = useState(chapters);
+  const shownOpenItem = (chapters ?? []).some(({ id }) => id === openItem)
+    ? openItem
+    : inDraftIfCopied(openItem);
+
+  useEffect(() => setOrderedChapters(chapters), [chapters]);
 
   useEffect(() => {
-    setChapterList(chapters);
-  }, [chapters]);
+    if (shownOpenItem !== openItem) setOpenItem(shownOpenItem);
+  }, [openItem, shownOpenItem]);
 
   const reviewOpenChapterId = review?.openChapterId;
   useEffect(() => {
@@ -562,39 +574,19 @@ const ChaptersList = ({
   }, [chapters, canRefetchChapterList, chapterId]);
 
   const handleChapterOrderChange = useCallback(
-    async (
-      updatedItems: Sortable<Chapter>[],
-      newChapterPosition: number,
-      newDisplayOrder: number,
-    ) => {
-      if (!courseId) return;
-      if (isCourseGenerationLocked) return;
-      setChapterList(updatedItems);
+    (updatedItems: Sortable<Chapter>[], newChapterPosition: number, newDisplayOrder: number) => {
+      if (!courseId || isCourseGenerationLocked) return;
 
-      await mutateChapterDisplayOrder({
+      setOrderedChapters(updatedItems);
+      changeChapterDisplayOrder({
+        courseId,
         chapter: {
           chapterId: updatedItems[newChapterPosition].sortableId,
           displayOrder: newDisplayOrder,
         },
       });
-
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: [COURSE_QUERY_KEY, { id: courseId }],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: getCourseQueryKey(courseId, language),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: ["course"],
-        }),
-      ]);
-
-      setTimeout(() => {
-        setOpenItem(openItem);
-      }, 0);
     },
-    [courseId, mutateChapterDisplayOrder, openItem, language, isCourseGenerationLocked],
+    [courseId, changeChapterDisplayOrder, isCourseGenerationLocked],
   );
 
   if (!chapters) return;
@@ -604,29 +596,30 @@ const ChaptersList = ({
       data-testid={CURRICULUM_HANDLES.CHAPTER_LIST}
       type="single"
       collapsible
-      value={openItem}
+      value={shownOpenItem}
       onValueChange={setOpenItem}
-      defaultValue={openItem}
+      defaultValue={shownOpenItem}
     >
       <SortableList
-        items={chapterList}
+        items={orderedChapters}
+        getItemKey={sameItemKeyOf}
         onChange={handleChapterOrderChange}
         className="grid grid-cols-1"
         renderItem={(chapter) => (
           <SortableList.Item id={chapter.sortableId} data-id={chapter.id}>
             <ChapterCard
               key={chapter.sortableId}
-              chapterNumber={chapterList.findIndex((item) => item.id === chapter.id) + 1}
+              chapterNumber={orderedChapters.findIndex((item) => item.id === chapter.id) + 1}
               chapter={chapter}
               baseLanguageChapter={baseLanguageChapters?.find(({ id }) => id === chapter.id)}
-              isOpen={openItem === chapter.sortableId}
+              isOpen={shownOpenItem === chapter.sortableId}
               setContentTypeToDisplay={setContentTypeToDisplay}
               setSelectedChapter={setSelectedChapter}
               setSelectedLesson={setSelectedLesson}
               selectedLesson={selectedLesson}
               selectedChapter={selectedChapter}
               setOpenItem={setOpenItem}
-              openItem={openItem}
+              openItem={shownOpenItem}
               language={language}
               baseLanguage={baseLanguage}
               isCourseGenerationLocked={isCourseGenerationLocked}

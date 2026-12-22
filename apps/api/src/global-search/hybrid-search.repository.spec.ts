@@ -1,4 +1,10 @@
-import { COURSE_ENROLLMENT, COURSE_STATUSES, LESSON_TYPES, PERMISSIONS } from "@repo/shared";
+import {
+  COURSE_ENROLLMENT,
+  COURSE_STATUSES,
+  LESSON_TYPES,
+  PERMISSIONS,
+  requireDefined,
+} from "@repo/shared";
 import { PgDialect } from "drizzle-orm/pg-core";
 
 import { SEARCH_ENTITY_TYPES } from "./global-search.constants";
@@ -201,9 +207,11 @@ describe("HybridSearchRepository MCP learner lesson eligibility", () => {
       expect(query.sql.indexOf("e.is_archived = false")).toBeLessThan(query.sql.indexOf("LIMIT"));
     }
     const sourceBranch = keyword.sql.split("UNION ALL")[0];
-    const gate = sourceBranch.match(/AND \$(\d+)\s+AND/);
-    expect(gate).not.toBeNull();
-    expect(keyword.params[Number(gate![1]) - 1]).toBe(false);
+    const gate = requireDefined(
+      sourceBranch.match(/AND \$(\d+)\s+AND/),
+      "Source branch gate parameter is missing",
+    );
+    expect(keyword.params[Number(gate[1]) - 1]).toBe(false);
   });
 
   it("compares the query vector only with chunks from the model that produced it", () => {

@@ -3,11 +3,13 @@ import { Global, Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 
 import { TokenService } from "src/auth/token.service";
+import { InstallationSigningService } from "src/integration/installation-signing.service";
 import * as schema from "src/storage/schema";
 
 import { DatabaseMigrationService } from "./database-migration.service";
 import { TENANT_DB_IDLE_TRANSACTION_TIMEOUT_MS } from "./db.constants";
 import { DB, DB_APP, DB_ADMIN } from "./db.providers";
+import { InstallationSettingsRepository } from "./installation-settings.repository";
 import { createTenantAwareDb } from "./tenant-aware-session";
 import { TenantDbRunnerService } from "./tenant-db-runner.service";
 import { TenantResolverService } from "./tenant-resolver.service";
@@ -24,7 +26,7 @@ import type { DatabasePg } from "src/common";
       useFactory(configService: ConfigService) {
         return {
           postgres: {
-            url: configService.get<string>("database.urlAdmin")!,
+            url: configService.getOrThrow<string>("database.urlAdmin"),
           },
           config: {
             schema: { ...schema },
@@ -38,7 +40,7 @@ import type { DatabasePg } from "src/common";
       useFactory(configService: ConfigService) {
         return {
           postgres: {
-            url: configService.get<string>("database.urlApp")!,
+            url: configService.getOrThrow<string>("database.urlApp"),
             config: {
               connection: {
                 idle_in_transaction_session_timeout: TENANT_DB_IDLE_TRANSACTION_TIMEOUT_MS,
@@ -54,6 +56,8 @@ import type { DatabasePg } from "src/common";
     }),
   ],
   providers: [
+    InstallationSettingsRepository,
+    InstallationSigningService,
     {
       provide: DB,
       inject: [DB_APP, TenantDbRunnerService],
@@ -67,6 +71,7 @@ import type { DatabasePg } from "src/common";
     TokenService,
   ],
   exports: [
+    InstallationSigningService,
     DB,
     DatabaseMigrationService,
     TenantDbRunnerService,

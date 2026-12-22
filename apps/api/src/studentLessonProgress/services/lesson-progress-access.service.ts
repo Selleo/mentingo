@@ -60,8 +60,9 @@ export class LessonProgressAccessService {
   }
 
   /**
-   * Guards every progress write: rejects previews and draft courses, returns null when the
-   * learner's progress is not tracked, and enrolls learners who study in learning mode.
+   * Guards every progress write: rejects previews, draft courses and lessons outside the learner's
+   * course version, returns null when the learner's progress is not tracked, and enrolls learners
+   * who study in learning mode.
    */
   async resolveTrackableLessonAccess({
     lessonId,
@@ -99,6 +100,10 @@ export class LessonProgressAccessService {
 
     if (!this.canTrackProgress(lessonAccessDetails, isLearningModeActive, userPermissions))
       return null;
+
+    if (!lessonAccessDetails.isInLearnerVersion) {
+      throw new ForbiddenException("common.toast.lessonAccessDenied");
+    }
 
     if (isLearningModeActive && !lessonAccessDetails.isAssigned) {
       await this.lessonProgressAccessRepository.upsertCourseEnrollment(

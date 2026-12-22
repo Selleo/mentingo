@@ -19,7 +19,7 @@ export class OutboxListenerService implements OnModuleInit, OnModuleDestroy {
     configService: ConfigService,
     private readonly outboxDispatcherService: OutboxDispatcherService,
   ) {
-    this.client = postgres(configService.get<string>("database.urlApp")!, {
+    this.client = postgres(configService.getOrThrow<string>("database.urlApp"), {
       max: 1,
       idle_timeout: 0,
       max_lifetime: 0,

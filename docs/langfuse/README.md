@@ -6,8 +6,9 @@ pnpm test:ai:regression
 
 Run this after meaningful AI changes, as required by `AGENTS.md`. It checks the deterministic evaluation harness and recording/configuration code without a running app or model credentials. Also run affected product tests.
 
+- [AI feature coverage report](core-evaluation-guide.md) for the behaviors we cover and how we check them.
 - [Runbook](core-evaluation-runbook.md): local prerequisites, package commands, fixture configuration and optional Langfuse recording.
-- [Case matrix](core-test-case-matrix.md): scenarios, expected outcomes, execution layers and coverage gaps.
+- [AI scenario registry](core-test-case-matrix.md) for Core scenarios grouped by feature.
 - [Exact checks](core-evaluator-checks.md): code assertions and LLM judging rubrics.
 - [Langfuse configuration](remote-evaluation-setup.md): maintain evaluator/rule configuration using this repository's scripts.
 

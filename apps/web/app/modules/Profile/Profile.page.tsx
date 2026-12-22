@@ -227,6 +227,7 @@ function ProfilePageContent({ currentUser }: ProfilePageContentProps) {
           if (!isOpen) handleCloseCertificatePreview();
         }}
         certificateId={certificatePreview.certData?.id}
+        courseVersion={certificatePreview.certData?.courseVersionNumber}
         studentName={certificatePreview.certData?.fullName || ""}
         courseName={certificatePreview.certData?.courseTitle || ""}
         completionDate={formatedDate}

@@ -142,6 +142,25 @@ export const EDIT_COURSE_PAGE_HANDLES = {
   tab: (tab: CourseTabValue) => `edit-course-tab-${tab}`,
 } as const;
 
+export const COURSE_VERSION_HANDLES = {
+  BAR: "course-version-bar",
+  LOCKED_CONTENT: "course-version-locked-content",
+  DISCARD_DRAFT_BUTTON: "course-version-discard-draft-button",
+  DISCARD_DRAFT_CONFIRM_BUTTON: "course-version-discard-draft-confirm-button",
+  PUBLISH_BUTTON: "course-version-publish-button",
+  PUBLISH_DIALOG: "course-version-publish-dialog",
+  PUBLISH_NEW_VERSION_BUTTON: "course-version-publish-new-version-button",
+  PUBLISH_WORDING_BUTTON: "course-version-publish-wording-button",
+  FORCE_SWITCH_BUTTON: "course-version-force-switch-button",
+  FORCE_SWITCH_CONFIRM_BUTTON: "course-version-force-switch-confirm-button",
+  LEARNER_BANNER: "course-version-learner-banner",
+  LEARNER_SWITCH_BUTTON: "course-version-learner-switch-button",
+  VIEWED_VERSION_NOTICE: "course-version-viewed-version-notice",
+  BACK_TO_EDITING_BUTTON: "course-version-back-to-editing-button",
+  VERSION_SELECT: "course-version-select",
+  versionSelectOption: (value: string) => `course-version-select-option-${value}`,
+} as const;
+
 export const COURSE_SETTINGS_HANDLES = {
   TITLE_INPUT: "course-settings-title-input",
   CATEGORY_SELECT: "course-settings-category-select",
@@ -158,6 +177,12 @@ export const COURSE_SETTINGS_HANDLES = {
   AUDIO_COMPLETION_TRACKING_SWITCH: "course-settings-audio-completion-tracking-switch",
   REPETITION_SWITCH: "course-repetition-switch",
   CERTIFICATE_SWITCH: "course-settings-certificate-switch",
+  SETTINGS_CARD: "course-settings-card",
+  SETTINGS_CARD_CATEGORY_SELECT: "course-settings-card-category-select",
+  SETTINGS_CARD_CERTIFICATE_SWITCH: "course-settings-card-certificate-switch",
+  CERTIFICATE_CONFIGURE_BUTTON: "course-settings-card-certificate-configure-button",
+  DEADLINE_CONFIGURE_BUTTON: "course-settings-card-deadline-configure-button",
+  SETTINGS_CARD_MORE_TOGGLE: "course-settings-card-more-toggle",
 } as const;
 
 export const COURSE_STATUS_HANDLES = {
@@ -198,6 +223,9 @@ export const COURSE_OVERVIEW_HANDLES = {
   HERO: "course-overview-hero",
   HERO_CONTENT: "course-overview-hero-content",
   HERO_TITLE: "course-overview-hero-title",
+  HERO_META: "course-overview-hero-meta",
+  HERO_PROGRESS: "course-overview-hero-progress",
+  LANGUAGE_PANEL: "course-overview-language-panel",
   STUDENT_MODE_BUTTON: "course-overview-student-mode-button",
   SETTINGS_BUTTON: "course-overview-settings-button",
   SETTINGS_BUTTON_LABEL: "course-overview-settings-button-label",
@@ -215,8 +243,11 @@ export const COURSE_OVERVIEW_HANDLES = {
   START_LEARNING_BUTTON: "course-overview-start-learning-button",
   REPEAT_BUTTON: "course-repeat-button",
   REPETITION_PROGRESS: "course-repetition-progress",
-  DETAILS_BUTTON: "course-overview-details-button",
   LEARNING_OUTCOMES: "course-overview-learning-outcomes",
+  ABOUT_TAB: "course-overview-about-tab",
+  STUDENTS_TAB: "course-overview-students-tab",
+  ABOUT_PANEL: "course-overview-about-panel",
+  ABOUT_DESCRIPTION: "course-overview-about-description",
 } as const;
 
 export const COURSE_TOC_HANDLES = {

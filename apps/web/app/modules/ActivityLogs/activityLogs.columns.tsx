@@ -10,6 +10,7 @@ import {
   getActivityLogActionLabel,
   getActivityLogEntityLabel,
 } from "./activityLogs.utils";
+import { getActivityLogResourceName } from "./utils/getActivityLogResourceName";
 
 import type { ActivityLogItem } from "./activityLogs.utils";
 import type { ColumnDef } from "@tanstack/react-table";
@@ -107,7 +108,7 @@ export const getActivityLogsColumns = (
     header: t("activityLogsView.table.resourceName"),
     cell: ({ row }) => (
       <p className="max-w-64 truncate text-sm font-medium text-neutral-900">
-        {row.original.resourceName ??
+        {getActivityLogResourceName(t, row.original) ??
           (row.original.resourceId
             ? t("activityLogsView.fallbacks.nameUnavailable")
             : t("activityLogsView.fallbacks.notAvailable"))}

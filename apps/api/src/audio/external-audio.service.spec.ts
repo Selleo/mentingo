@@ -11,6 +11,8 @@ import { streamVoiceSentenceMarkup } from "src/ai/utils/voice-delivery";
 import { ExternalAudioSessionStore } from "src/audio/external-audio-session.store";
 import { ExternalAudioService } from "src/audio/external-audio.service";
 
+import { createUnregisteredVoiceSigner } from "../../test/helpers/voice-session-signing";
+
 import type {
   AudioChunkedPayload,
   AudioProtocolErrorPayload,
@@ -137,6 +139,7 @@ describe("ExternalAudioService recovery", () => {
           handlers[event] = handler;
         }
       }),
+      onAudioEntitlement: jest.fn(),
       onAudioStarted: jest.fn((handler: RecoveryHandlers["audioStarted"]) => {
         handlers.audioStarted = handler;
       }),
@@ -182,6 +185,7 @@ describe("ExternalAudioService recovery", () => {
       sessionStore,
       {} as never,
       realtimePublisher as never,
+      createUnregisteredVoiceSigner(),
     );
 
     await service.startAudio("session-1", currentUser, startPayload);
@@ -333,6 +337,7 @@ describe("ExternalAudioService voice markup streaming", () => {
           runWithTenant: async (_id: string, callback: () => Promise<void>) => callback(),
         } as never,
         realtimePublisher as never,
+        createUnregisteredVoiceSigner(),
       );
       await service["handleLearnerTranscription"]("session-1", {
         jobId: "turn-1",
@@ -385,6 +390,7 @@ describe("ExternalAudioService voice markup streaming", () => {
       sessionStore,
       {} as never,
       realtimePublisher as never,
+      createUnregisteredVoiceSigner(),
     );
     const handlers = service["createVoiceMentorSocketHandlers"](session);
     await service.triggerTTS("session-1", { content: "Welcome" });
@@ -477,6 +483,7 @@ describe("ExternalAudioService voice markup streaming", () => {
           runWithTenant: async (_tenantId: string, callback: () => Promise<void>) => callback(),
         } as never,
         realtimePublisher as never,
+        createUnregisteredVoiceSigner(),
       );
       await service["handleLearnerTranscription"]("session-1", {
         jobId: "turn-1",

@@ -53,9 +53,12 @@ export const commonShowCourseSchema = Type.Object({
   stripeProductId: Type.Union([Type.String(), Type.Null()]),
   stripePriceId: Type.Union([Type.String(), Type.Null()]),
   availableLocales: Type.Array(Type.Enum(SUPPORTED_LANGUAGES)),
+  authoringAvailableLocales: Type.Optional(Type.Array(Type.Enum(SUPPORTED_LANGUAGES))),
   baseLanguage: Type.Enum(SUPPORTED_LANGUAGES),
   dueDate: Type.Union([Type.String(), Type.Null()]),
   isManagerPreview: Type.Optional(Type.Boolean()),
+  enrolledParticipantCount: Type.Optional(Type.Number({ minimum: 0 })),
+  updatedAt: Type.Optional(Type.String()),
 });
 
 export const commonShowBetaCourseSchema = Type.Object({

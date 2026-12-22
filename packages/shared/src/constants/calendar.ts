@@ -3,6 +3,7 @@ export const CALENDAR_EVENT_SOURCE_TYPES = {
   COURSE_DUE_DATE: "course_due_date",
   MICROSOFT_OUTLOOK: "microsoft_outlook",
   GOOGLE_CALENDAR: "google_calendar",
+  SUBSCRIBED_CALENDAR: "subscribed_calendar",
 } as const;
 
 export const CALENDAR_PROVIDERS = {
@@ -103,3 +104,58 @@ export const OUTLOOK_EVENT_SENSITIVITIES = {
 
 export type OutlookEventSensitivity =
   (typeof OUTLOOK_EVENT_SENSITIVITIES)[keyof typeof OUTLOOK_EVENT_SENSITIVITIES];
+
+export const CALENDAR_SUBSCRIPTION_VISIBILITY_SCOPES = {
+  EVERYONE: "everyone",
+  GROUPS: "groups",
+  USERS: "users",
+} as const;
+
+export type CalendarSubscriptionVisibilityScope =
+  (typeof CALENDAR_SUBSCRIPTION_VISIBILITY_SCOPES)[keyof typeof CALENDAR_SUBSCRIPTION_VISIBILITY_SCOPES];
+
+export const CALENDAR_SUBSCRIPTION_STATUSES = {
+  SYNCING: "syncing",
+  SYNCED: "synced",
+  ERROR: "error",
+} as const;
+
+export type CalendarSubscriptionStatus =
+  (typeof CALENDAR_SUBSCRIPTION_STATUSES)[keyof typeof CALENDAR_SUBSCRIPTION_STATUSES];
+
+export const CALENDAR_SUBSCRIPTION_ERROR_CODES = {
+  FEED_UNREACHABLE: "feed_unreachable",
+  FEED_ACCESS_DENIED: "feed_access_denied",
+  FEED_INVALID: "feed_invalid",
+  FEED_TOO_LARGE: "feed_too_large",
+  SYNC_FAILED: "sync_failed",
+} as const;
+
+export type CalendarSubscriptionErrorCode =
+  (typeof CALENDAR_SUBSCRIPTION_ERROR_CODES)[keyof typeof CALENDAR_SUBSCRIPTION_ERROR_CODES];
+
+export const CALENDAR_SUBSCRIPTION_EVENT_TITLE_PLACEHOLDERS = {
+  PRIVATE: "private",
+  UNTITLED: "untitled",
+} as const;
+
+export type CalendarSubscriptionEventTitlePlaceholder =
+  (typeof CALENDAR_SUBSCRIPTION_EVENT_TITLE_PLACEHOLDERS)[keyof typeof CALENDAR_SUBSCRIPTION_EVENT_TITLE_PLACEHOLDERS];
+
+export const CALENDAR_SUBSCRIPTION_COLOR_PATTERN = "^#[0-9a-fA-F]{6}$";
+
+export const CALENDAR_SUBSCRIPTION_DEFAULT_COLOR = "#039BE5";
+
+export const CALENDAR_SUBSCRIPTION_COLORS = [
+  "#D50000",
+  "#E67C73",
+  "#F4511E",
+  "#F6BF26",
+  "#33B679",
+  "#0B8043",
+  "#039BE5",
+  "#3F51B5",
+  "#7986CB",
+  "#8E24AA",
+  "#616161",
+] as const;

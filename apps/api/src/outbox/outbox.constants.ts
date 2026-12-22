@@ -27,6 +27,9 @@ export const OUTBOX_STALLED_CLAIM_SECONDS = 5 * 60;
 
 export const OUTBOX_MAX_ERROR_LENGTH = 4000;
 
+/** Keeps a multi-row insert well under Postgres' bind parameter limit. */
+export const OUTBOX_INSERT_BATCH_SIZE = 1000;
+
 export const OUTBOX_HANDLER_DELIVERY_OUTCOMES = {
   DELIVERED: "delivered",
   /** Another dispatcher took the event over after this one's claim went stale. */

@@ -1,18 +1,18 @@
-import { BadRequestException, Inject, Injectable, Logger } from "@nestjs/common";
+import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import { ENTITY_TYPES, type SupportedLanguages } from "@repo/shared";
 import { match } from "ts-pattern";
 
 import { AiService } from "src/ai/services/ai.service";
 import { DatabasePg, type UUIDType } from "src/common";
+import { CourseVersionService } from "src/course-versions/course-version.service";
 import { CourseDurationService } from "src/courses/duration/course-duration.service";
-import { CourseDurationRefreshRequestedEvent } from "src/events";
+import { CourseDurationRefreshRequestedEvent, CourseLanguageContentChangedEvent } from "src/events";
 import { SearchIndexService } from "src/global-search/search-index.service";
 import { AiJudgeConfigurationTranslationService } from "src/lesson/ai-judge-configuration/ai-judge-configuration-translation.service";
 import { AiMentorLessonTranslationService } from "src/lesson/ai-mentor-configuration/services/ai-mentor-lesson-translation.service";
 import { LESSON_TYPES } from "src/lesson/lesson.type";
 import { AdminLessonService } from "src/lesson/services/adminLesson.service";
 import { LocalizationService } from "src/localization/localization.service";
-import { ENTITY_TYPE } from "src/localization/localization.types";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
 import { BLANK_ANSWER_MARKER_REGEX } from "src/questions/fill-in-the-blanks.utils";
 import { DB } from "src/storage/db/db.providers";
@@ -37,18 +37,18 @@ import { CourseDetailService } from "../overview/course-detail.service";
 
 import { CourseTranslationRepository } from "./course-translation.repository";
 
+import type { CourseTranslationPlan } from "./course-translation-job.types";
 import type { ContextualCourseTranslationType, CourseTranslationType } from "../types/course.types";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import type { CurrentUserType } from "src/common/types/current-user.type";
 
 @Injectable()
 export class CourseTranslationService {
-  private readonly logger = new Logger(CourseTranslationService.name);
-
   constructor(
     @Inject(DB) private readonly db: DatabasePg,
     private readonly courseDetailService: CourseDetailService,
     private readonly courseTranslationRepository: CourseTranslationRepository,
+    private readonly courseVersionService: CourseVersionService,
     private readonly localizationService: LocalizationService,
     private readonly aiService: AiService,
     private readonly aiMentorLessonTranslationService: AiMentorLessonTranslationService,
@@ -66,32 +66,29 @@ export class CourseTranslationService {
     currentUser: CurrentUserType,
   ) {
     await this.masterCourseService.assertCourseContentEditable(courseId);
-    await this.adminLessonService.validateAccess(ENTITY_TYPES.COURSE, currentUser, courseId);
+    return this.courseVersionService.runContentWrite({ courseId }, async () => {
+      await this.adminLessonService.validateAccess(ENTITY_TYPES.COURSE, currentUser, courseId);
 
-    const { baseLanguage, availableLocales } = await this.localizationService.getBaseLanguage(
-      ENTITY_TYPE.COURSE,
-      courseId,
-    );
-    if (availableLocales.includes(language)) {
-      throw new BadRequestException("adminCourseView.createLanguage.alreadyExists");
-    }
+      const { baseLanguage, availableLocales } =
+        await this.localizationService.getAuthoringBaseLanguage(courseId);
+      if (availableLocales.includes(language)) {
+        throw new BadRequestException("adminCourseView.createLanguage.alreadyExists");
+      }
 
-    await this.db.transaction(async (trx) => {
-      await this.courseTranslationRepository.updateCourseAvailableLocales(
-        courseId,
-        [...availableLocales, language],
-        trx,
-      );
-      await this.courseTranslationRepository.initializeQuizLanguage(
-        courseId,
-        language,
-        baseLanguage,
-        trx,
-      );
-      await this.searchIndexService.refreshCourse(courseId, trx);
+      await this.db.transaction(async (trx) => {
+        await this.updateAuthoringLocales(courseId, [...availableLocales, language], trx);
+        await this.courseTranslationRepository.initializeQuizLanguage(
+          courseId,
+          language,
+          baseLanguage,
+          trx,
+        );
+        await this.searchIndexService.refreshCourse(courseId, trx);
+        await this.publishLanguageContentChanged(courseId, language, trx);
+      });
+
+      await this.courseDurationService.refreshCourseDurationEstimates(courseId);
     });
-
-    await this.courseDurationService.refreshCourseDurationEstimates(courseId);
   }
 
   /** Removes a non-base language from the course and every piece of its content. */
@@ -101,23 +98,29 @@ export class CourseTranslationService {
     currentUser: CurrentUserType,
   ) {
     await this.masterCourseService.assertCourseContentEditable(courseId);
+    return this.courseVersionService.runContentWrite({ courseId }, async () => {
+      const { baseLanguage, availableLocales } =
+        await this.localizationService.getAuthoringBaseLanguage(courseId);
 
-    const { baseLanguage, availableLocales } = await this.localizationService.getBaseLanguage(
-      ENTITY_TYPE.COURSE,
-      courseId,
-    );
+      if (!availableLocales.includes(language) || baseLanguage === language) {
+        throw new BadRequestException("adminCourseView.toast.invalidLanguageToDelete");
+      }
 
-    if (!availableLocales.includes(language) || baseLanguage === language) {
-      throw new BadRequestException("adminCourseView.toast.invalidLanguageToDelete");
-    }
+      await this.adminLessonService.validateAccess(ENTITY_TYPES.COURSE, currentUser, courseId);
 
-    await this.adminLessonService.validateAccess(ENTITY_TYPES.COURSE, currentUser, courseId);
+      await this.courseTranslationRepository.runInTransaction(async (trx) => {
+        const lessonIds = await this.removeCourseContentInLanguage(courseId, language, trx);
+        await this.removeCourseLanguage(
+          courseId,
+          { language, remainingLocales: availableLocales.filter((locale) => locale !== language) },
+          trx,
+        );
+        await this.searchIndexService.refreshLessons(lessonIds, trx);
+        await this.publishLanguageContentChanged(courseId, language, trx);
+      });
 
-    await this.courseTranslationRepository.runInTransaction((trx) =>
-      this.removeCourseContentInLanguage(courseId, language, trx),
-    );
-
-    await this.courseDurationService.refreshCourseDurationEstimates(courseId);
+      await this.courseDurationService.refreshCourseDurationEstimates(courseId);
+    });
   }
 
   async hasMissingTranslations(
@@ -171,12 +174,31 @@ export class CourseTranslationService {
     language: SupportedLanguages,
     currentUser: CurrentUserType,
   ) {
-    await this.masterCourseService.assertCourseContentEditable(courseId);
+    const plan = await this.getTranslationPlan(courseId, language, currentUser);
+    if (!plan.fields.length) {
+      throw new BadRequestException({ message: "adminCourseView.toast.noMissingTranslations" });
+    }
 
-    const { baseLanguage, availableLocales } = await this.localizationService.getBaseLanguage(
-      ENTITY_TYPE.COURSE,
+    const generatedChunks = await this.aiService.generateMissingTranslations(
+      plan.fields,
+      language,
       courseId,
     );
+    await this.db.transaction((trx) =>
+      this.applyTranslationPlan(courseId, language, plan, generatedChunks.flat(), trx),
+    );
+  }
+
+  async getTranslationPlan(
+    courseId: UUIDType,
+    language: SupportedLanguages,
+    currentUser: CurrentUserType,
+  ): Promise<CourseTranslationPlan> {
+    await this.masterCourseService.assertCourseContentEditable(courseId);
+    await this.courseVersionService.assertContentWritable({ courseId });
+
+    const { baseLanguage, availableLocales } =
+      await this.localizationService.getAuthoringBaseLanguage(courseId);
 
     if (!availableLocales.includes(language) || baseLanguage === language) {
       throw new BadRequestException({ message: "adminCourseView.toast.languageNotSupported" });
@@ -207,39 +229,38 @@ export class CourseTranslationService {
       ),
     ]);
 
-    const contextualTranslations = [
-      ...fieldTranslations,
-      ...quizTranslations,
-      ...mentorTranslations,
-      ...judgeTranslations,
-    ];
+    return {
+      fields: [
+        ...fieldTranslations,
+        ...quizTranslations,
+        ...mentorTranslations,
+        ...judgeTranslations,
+      ],
+      quizLessonIds: baseCourse.chapters.flatMap((chapter) =>
+        (chapter.lessons ?? [])
+          .filter((lesson) => lesson.type === LESSON_TYPES.QUIZ)
+          .map(({ id }) => id),
+      ),
+      baseLanguage,
+    };
+  }
 
-    if (!contextualTranslations.length) {
-      throw new BadRequestException({ message: "adminCourseView.toast.noMissingTranslations" });
-    }
-
-    this.logger.debug(
-      `Generating missing course translations courseId=${courseId} language=${language} count=${contextualTranslations.length}`,
-    );
-
-    const generatedChunks = await this.aiService.generateMissingTranslations(
-      contextualTranslations,
-      language,
-      courseId,
-    );
-
-    const translatedValues = generatedChunks.flat(1);
-    if (contextualTranslations.length !== translatedValues.length) {
-      throw new BadRequestException("adminCourseView.toast.mismatchContentLength");
-    }
-
-    await this.db.transaction(async (trx) => {
-      for (let index = 0; index < translatedValues.length; index++) {
-        const translation = contextualTranslations[index].data;
+  async applyTranslationPlan(
+    courseId: UUIDType,
+    language: SupportedLanguages,
+    plan: CourseTranslationPlan,
+    values: string[],
+    trx: DatabasePg,
+  ) {
+    await this.courseVersionService.runContentWrite({ courseId }, async () => {
+      if (plan.fields.length !== values.length) {
+        throw new BadRequestException("adminCourseView.toast.mismatchContentLength");
+      }
+      for (const [index, { data: translation }] of plan.fields.entries()) {
         const translatedValue =
           translation.field === assessmentQuestions.prompt
-            ? this.preserveBlankPromptMarkers(translation.base, translatedValues[index])
-            : translatedValues[index];
+            ? this.preserveBlankPromptMarkers(translation.base, values[index])
+            : values[index];
 
         if (translation.quizTarget) {
           await this.persistQuizTranslation(translation, translatedValue, language, trx);
@@ -254,18 +275,13 @@ export class CourseTranslationService {
         );
       }
 
-      const quizLessonIds = baseCourse.chapters.flatMap((chapter) =>
-        (chapter.lessons ?? [])
-          .filter((lesson) => lesson.type === LESSON_TYPES.QUIZ)
-          .map(({ id }) => id),
+      await this.courseTranslationRepository.addAssessmentLocale(plan.quizLessonIds, language, trx);
+      await this.outboxPublisher.publish(
+        new CourseDurationRefreshRequestedEvent({ courseId }),
+        trx,
       );
-      await this.courseTranslationRepository.addAssessmentLocale(quizLessonIds, language, trx);
+      await this.publishLanguageContentChanged(courseId, language, trx);
     });
-
-    await this.outboxPublisher.publish(new CourseDurationRefreshRequestedEvent({ courseId }));
-    this.logger.debug(
-      `Imported missing course translations courseId=${courseId} language=${language} count=${translatedValues.length}`,
-    );
   }
 
   private async collectMissingQuizTranslations(
@@ -801,10 +817,57 @@ export class CourseTranslationService {
       language,
       trx,
     );
-    await this.courseTranslationRepository.removeCourseTranslation(courseId, language, trx);
 
+    return lessonIds;
+  }
+
+  /** Copies of a shared course follow the change once it lands in the published version. */
+  private async publishLanguageContentChanged(
+    courseId: UUIDType,
+    language: SupportedLanguages,
+    trx: DatabasePg,
+  ) {
+    await this.outboxPublisher.publish(
+      new CourseLanguageContentChangedEvent({
+        courseId,
+        courseVersionId: await this.courseVersionService.getAuthoringVersionId(courseId, trx),
+        language,
+      }),
+      trx,
+    );
+  }
+
+  /**
+   * Languages change where editors work: in the draft, which learners get on publish, or on the
+   * course itself when there is no draft.
+   */
+  private async updateAuthoringLocales(
+    courseId: UUIDType,
+    availableLocales: SupportedLanguages[],
+    trx: DatabasePg,
+  ) {
+    if (await this.courseVersionService.updateDraftLocales(courseId, availableLocales, trx)) return;
+
+    await this.courseTranslationRepository.updateCourseAvailableLocales(
+      courseId,
+      availableLocales,
+      trx,
+    );
+  }
+
+  /** The course's own texts in the language go now, or when the draft without it is published. */
+  private async removeCourseLanguage(
+    courseId: UUIDType,
+    {
+      language,
+      remainingLocales,
+    }: { language: SupportedLanguages; remainingLocales: SupportedLanguages[] },
+    trx: DatabasePg,
+  ) {
+    if (await this.courseVersionService.updateDraftLocales(courseId, remainingLocales, trx)) return;
+
+    await this.courseTranslationRepository.removeCourseTranslation(courseId, language, trx);
     await this.searchIndexService.refreshCourse(courseId, trx);
-    await this.searchIndexService.refreshLessons(lessonIds, trx);
   }
 
   private async removeAiMentorContentInLanguage(

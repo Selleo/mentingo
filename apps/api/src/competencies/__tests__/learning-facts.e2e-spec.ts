@@ -3,6 +3,7 @@ import {
   CERTIFICATE_STATUSES,
   CERTIFICATE_ARCHIVE_REASONS,
   PERMISSIONS,
+  requireDefined,
 } from "@repo/shared";
 import { eq } from "drizzle-orm";
 
@@ -21,6 +22,7 @@ import {
 
 import { createE2ETest } from "../../../test/create-e2e-test";
 import { createChapterFactory } from "../../../test/factory/chapter.factory";
+import { ensurePublishedCourseVersionId } from "../../../test/factory/course-version.factory";
 import { createCourseFactory } from "../../../test/factory/course.factory";
 import { createGroupFactory } from "../../../test/factory/group.factory";
 import { createLessonFactory } from "../../../test/factory/lesson.factory";
@@ -203,7 +205,13 @@ describe("Competencies source snapshots (e2e)", () => {
       const completedAt = "2026-03-01T12:00:00.000Z";
       const [initial] = await db
         .insert(courseLearningStates)
-        .values({ studentId: user.id, courseId: course.id, kind: "current", completedAt })
+        .values({
+          studentId: user.id,
+          courseId: course.id,
+          courseVersionId: await ensurePublishedCourseVersionId(db, course.id),
+          kind: "current",
+          completedAt,
+        })
         .returning();
       await db
         .insert(studentCourses)
@@ -221,6 +229,7 @@ describe("Competencies source snapshots (e2e)", () => {
         .values({
           studentId: user.id,
           courseId: course.id,
+          courseVersionId: await ensurePublishedCourseVersionId(db, course.id),
           kind: "current",
           completedAt: "2026-04-01T12:00:00.000Z",
         })
@@ -234,6 +243,10 @@ describe("Competencies source snapshots (e2e)", () => {
         learningStateId: repeated.id,
         occurredAt: "2026-04-01T12:00:00.000Z",
       });
-      expect(after.facts[0].id).not.toBe(before.facts.find((fact) => fact.kind === "course")!.id);
+      const beforeCourseFact = requireDefined(
+        before.facts.find((fact) => fact.kind === "course"),
+        "Missing course fact before repetition",
+      );
+      expect(after.facts[0].id).not.toBe(beforeCourseFact.id);
     }));
 });

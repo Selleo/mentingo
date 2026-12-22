@@ -66,6 +66,7 @@ describe("Integration tenant API key updates", () => {
       envService,
       { runWithTenantTransaction } as never,
       undefined as never,
+      undefined as never,
     );
     return {
       service,
@@ -135,7 +136,13 @@ describe("Integration tenant API key updates", () => {
     );
     expect(publish).toHaveBeenCalledWith(
       expect.objectContaining({
-        updateEnvData: { actor: { ...actor, tenantId }, updatedEnvKeys: ["LUMA_API_KEY"] },
+        updateEnvData: {
+          actor: { ...actor, tenantId },
+          updatedEnvKeys: ["LUMA_API_KEY"],
+          previousValues: { LUMA_API_KEY: "not_set" },
+          updatedValues: { LUMA_API_KEY: "set" },
+          context: { integration: "luma" },
+        },
       }),
     );
     expect(JSON.stringify(publish.mock.calls)).not.toContain(apiKey);
@@ -354,7 +361,13 @@ describe("Integration tenant API key updates", () => {
     );
     expect(publish).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        updateEnvData: { actor: { ...actor, tenantId }, updatedEnvKeys: ["OPENAI_API_KEY"] },
+        updateEnvData: {
+          actor: { ...actor, tenantId },
+          updatedEnvKeys: ["OPENAI_API_KEY"],
+          previousValues: { OPENAI_API_KEY: "not_set" },
+          updatedValues: { OPENAI_API_KEY: "set" },
+          context: { integration: "openAI" },
+        },
       }),
     );
     expect(JSON.stringify(publish.mock.calls)).not.toContain("openai-test-key");

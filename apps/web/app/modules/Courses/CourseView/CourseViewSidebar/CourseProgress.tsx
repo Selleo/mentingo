@@ -1,6 +1,7 @@
 import { useNavigate } from "@remix-run/react";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import { match } from "ts-pattern";
 
 import { CopyUrlButton } from "~/components/CopyUrlButton";
 import { Icon } from "~/components/Icon";
@@ -29,6 +30,18 @@ export const CourseProgress = ({ course }: CourseProgressProps) => {
   const hasCourseProgress = course.chapters.some(
     ({ completedLessonCount }) => completedLessonCount,
   );
+  const learningButtonLabelKey = match({
+    isPreviewMode,
+    hasCourseProgress,
+    hasLessonToContinue: Boolean(notStartedLessonId || firstInProgressLessonId),
+  })
+    .with({ isPreviewMode: true }, () => "adminCourseView.common.preview")
+    .with({ hasCourseProgress: false }, () => "studentCourseView.sideSection.button.startLearning")
+    .with(
+      { hasLessonToContinue: true },
+      () => "studentCourseView.sideSection.button.continueLearning",
+    )
+    .otherwise(() => "studentCourseView.sideSection.button.repeatLessons");
   const isCourseEmpty = !course.chapters.length || course.chapters?.[0]?.lessonCount === 0;
 
   const handleNavigateToLesson = useCallback(() => {
@@ -62,17 +75,7 @@ export const CourseProgress = ({ course }: CourseProgressProps) => {
             disabled={isCourseEmpty}
           >
             <Icon name="Play" className="text-contrast h-auto w-6" />
-            <span>
-              {t(
-                isPreviewMode
-                  ? "adminCourseView.common.preview"
-                  : !hasCourseProgress
-                    ? "studentCourseView.sideSection.button.startLearning"
-                    : notStartedLessonId || firstInProgressLessonId
-                      ? "studentCourseView.sideSection.button.continueLearning"
-                      : "studentCourseView.sideSection.button.repeatLessons",
-              )}
-            </span>
+            <span>{t(learningButtonLabelKey)}</span>
           </Button>
           <p className="details flex items-center justify-center gap-x-2 text-neutral-800">
             <Icon name="Info" className="h-auto w-4 text-neutral-800 details" />

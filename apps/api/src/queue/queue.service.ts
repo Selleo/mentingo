@@ -33,8 +33,10 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
   }
 
   private initializeQueue(name: QueueName): QueueInstance {
-    if (this.queues.has(name)) {
-      return this.queues.get(name)!;
+    const existingQueue = this.queues.get(name);
+
+    if (existingQueue) {
+      return existingQueue;
     }
 
     const queue = new Queue(name, { connection: this.connection });
@@ -73,6 +75,15 @@ export class QueueService implements OnModuleInit, OnModuleDestroy {
     const queue = this.getQueue(queueName);
 
     return queue.add(jobName, data, options);
+  }
+
+  async enqueueBulk<T>(
+    queueName: QueueName,
+    jobs: { name: string; data: T; opts?: JobsOptions }[],
+  ): Promise<Job<T>[]> {
+    if (!jobs.length) return [];
+
+    return this.getQueue(queueName).addBulk(jobs);
   }
 
   async waitForJobsCompletion(queueName: QueueName, jobs: Job[]) {

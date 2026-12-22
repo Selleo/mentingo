@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { AUTOMATION_EVENT_KINDS, SUPPORTED_LANGUAGES } from "@repo/shared";
+import { AUTOMATION_EVENT_KINDS, requireDefined, SUPPORTED_LANGUAGES } from "@repo/shared";
 import { eq } from "drizzle-orm";
 
 import { NotificationEvent } from "src/automation-execution/events/notification-event";
@@ -117,7 +117,10 @@ describe("Automation recipient scenarios (e2e)", () => {
     await t.deliverAutomationEmail(student[1].id);
     expect(t.adapter.getAllEmails()).toEqual([]);
     await t.deliverAutomationEmail(
-      deliveries.find(({ recipientEmail }) => recipientEmail === t.admin.email)!.id,
+      requireDefined(
+        deliveries.find(({ recipientEmail }) => recipientEmail === t.admin.email),
+        "Missing admin delivery",
+      ).id,
     );
     await t.deliverAutomationEmail(student[0].id);
     await t.deliverAutomationEmail(student[1].id);

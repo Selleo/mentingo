@@ -19,6 +19,8 @@ type SortableListProps<T extends BaseItem> = {
   renderItem(item: T, index: number): ReactNode;
   className?: string;
   portalOverlay?: boolean;
+  /** Keeps an item mounted when its ID changes but it stays the same item, such as a draft copy. */
+  getItemKey?: (item: T) => UniqueIdentifier;
 };
 
 export type Sortable<T> = T & { sortableId: string };
@@ -32,6 +34,7 @@ export type Sortable<T> = T & { sortableId: string };
  * @param {Function} renderItem - Function to render each item in the list. It receives an item as a parameter and should return a React node.
  * @param {string} [className] - Additional CSS classes for styling the container.
  * @param {boolean} [portalOverlay] - Renders the drag preview in document.body (use inside dialogs).
+ * @param {Function} [getItemKey] - React key of an item; its sortableId by default.
  *
  */
 export function SortableList<T extends BaseItem>({
@@ -40,6 +43,7 @@ export function SortableList<T extends BaseItem>({
   renderItem,
   className,
   portalOverlay = false,
+  getItemKey = (item) => item.sortableId,
 }: SortableListProps<T>) {
   const [active, setActive] = useState<Active | null>(null);
   const activeItem = useMemo(
@@ -70,9 +74,9 @@ export function SortableList<T extends BaseItem>({
           displayOrder: index + 1,
         }));
 
-        const updatedItem = updatedItemsWithOrder.find((item) => item.sortableId === active?.id);
-
-        const newChapterPosition = updatedItemsWithOrder.indexOf(updatedItem!);
+        const newChapterPosition = updatedItemsWithOrder.findIndex(
+          (item) => item.sortableId === active?.id,
+        );
 
         const newDisplayOrder = newChapterPosition + 1;
 
@@ -86,7 +90,7 @@ export function SortableList<T extends BaseItem>({
       <SortableContext items={items.map((item) => item.sortableId)}>
         <ul {...(className && { className })} role="application">
           {items.map((item, index) => (
-            <Fragment key={item.sortableId}>{renderItem(item, index)}</Fragment>
+            <Fragment key={getItemKey(item)}>{renderItem(item, index)}</Fragment>
           ))}
         </ul>
       </SortableContext>

@@ -74,7 +74,7 @@ export default function LessonPage() {
     isFetching: lessonLoading,
     isError: lessonError,
   } = useLesson(lessonId, language, user?.id || "");
-  const { data: course } = useCourse(courseId, language);
+  const { data: course, isFetching: isCourseFetching } = useCourse(courseId, language);
 
   usePageTitle([lesson?.id === lessonId ? lesson.title : undefined, course?.title]);
 
@@ -114,7 +114,14 @@ export default function LessonPage() {
     }
   }, [lessonError]);
 
-  if (error) {
+  const isLessonReady = lesson?.id === lessonId && freshLessonRequestKey === lessonRequestKey;
+  const isLessonInCourse = Boolean(
+    course?.chapters.some((chapter) => chapter.lessons.some(({ id }) => id === lessonId)),
+  );
+  const isLessonOutsideCourse =
+    isLessonReady && Boolean(course) && !isCourseFetching && !isLessonInCourse;
+
+  if (error || isLessonOutsideCourse) {
     if (!user) {
       return (
         <ErrorPage
@@ -141,9 +148,7 @@ export default function LessonPage() {
     );
   }
 
-  const isLessonReady = lesson?.id === lessonId && freshLessonRequestKey === lessonRequestKey;
-
-  if (!isLessonReady || !course) {
+  if (!isLessonReady || !course || !isLessonInCourse) {
     const targetLessonType = course?.chapters
       .flatMap((chapter) => chapter.lessons)
       .find((courseLesson) => courseLesson.id === lessonId)?.type;

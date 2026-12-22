@@ -40,11 +40,14 @@ import {
   type OpenAIModels,
   THREAD_STATUS,
 } from "src/ai/utils/ai.type";
+import { translateWithImages } from "src/ai/utils/translation-images";
 import {
   alignTranslationItems,
+  commonTranslationContext,
   getTranslationContext,
+  TranslationAlignmentError,
   TranslationStructureError,
-  validateTranslationStructure,
+  restoreTranslationStructure,
 } from "src/ai/utils/translation-output";
 import { streamVoiceSentenceMarkup } from "src/ai/utils/voice-delivery";
 import { stripVoiceControlTags } from "src/ai/utils/voiceControlTags";
@@ -81,10 +84,7 @@ import type {
 } from "src/ai/utils/ai.schema";
 import type { UUIDType } from "src/common";
 import type { CurrentUserType } from "src/common/types/current-user.type";
-import type {
-  ContextualCourseTranslationType,
-  CourseTranslationType,
-} from "src/courses/types/course.types";
+import type { ContextualCourseTranslationType } from "src/courses/types/course.types";
 
 @Injectable()
 export class AiService {
@@ -271,6 +271,10 @@ export class AiService {
     );
   }
 
+  prepareVoiceTemplates() {
+    this.promptService.prepareVoiceTemplates();
+  }
+
   async streamMessage(
     data: AiStreamMessageInput,
     model: OpenAIModels,
@@ -280,10 +284,12 @@ export class AiService {
     return observe(
       async () => {
         const thread = await this.isThreadActive(data.threadId, currentUser.userId);
+        let authorizedLessonId: UUIDType | null = null;
         if (thread.aiMentorLessonId) {
           const { lessonId } = await this.aiRepository.findLessonIdByThreadId(data.threadId);
           if (!lessonId) throw new ForbiddenException("common.toast.lessonAccessDenied");
 
+          authorizedLessonId = lessonId;
           const isAuthorizedVoicePreview =
             isVoiceMentor &&
             (await canPreviewAiMentorLesson(this.aiRepository, lessonId, currentUser));
@@ -321,6 +327,9 @@ export class AiService {
               data.id,
               data.voiceTurnWasInterrupted,
               data.voiceDeliveryContext,
+              isVoiceMentor
+                ? { lessonId: authorizedLessonId, userLanguage: thread.userLanguage }
+                : undefined,
             );
 
             const generationConfig = isVoiceMentor
@@ -721,48 +730,65 @@ export class AiService {
         propagateAttributes(
           { sessionId: `generate-missing-translations-${courseId}` },
           async () => {
-            const prompt = await this.promptService.loadPrompt("translationPrompt", { language });
+            const chunked = _.chunk(data, chunkSize);
+            let compactPrompt: Promise<string> | undefined;
+            let behaviorPrompt: Promise<string> | undefined;
+            const formatContext = (context: Record<string, string | undefined>) =>
+              [
+                context.courseTitle && `Course: ${context.courseTitle}`,
+                context.chapterTitle && `Chapter: ${context.chapterTitle}`,
+                context.lessonTitle && `Lesson: ${context.lessonTitle}`,
+                context.lessonDescription && `Lesson description: ${context.lessonDescription}`,
+                context.questionTitle && `Question: ${context.questionTitle}`,
+                context.questionDescription &&
+                  `Question description: ${context.questionDescription}`,
+                context.questionOptions && `Options:\n${context.questionOptions}`,
+                context.optionText && `Option: ${context.optionText}`,
+                context.aiJudgeTaskGoal && `AI Judge task goal: ${context.aiJudgeTaskGoal}`,
+                context.aiJudgeCriterionTitle &&
+                  `AI Judge criterion: ${context.aiJudgeCriterionTitle}`,
+                context.aiJudgeExpectedBehavior &&
+                  `Expected behavior: ${context.aiJudgeExpectedBehavior}`,
+                context.aiJudgeScore && `Score guidance: ${context.aiJudgeScore}`,
+              ]
+                .filter(Boolean)
+                .join("\n");
 
             const translateChunk = async (
-              chunk: Array<{
-                data: CourseTranslationType;
-                metadata: string;
-                context: Record<string, string | undefined>;
-                itemId: string;
-              }>,
+              items: ContextualCourseTranslationType[],
+              offset: number,
             ) => {
+              const chunk = items.map((item, index) => ({
+                ...item,
+                itemId: `translation-item-${offset + index + 1}`,
+              }));
+              const preserveAiBehavior = chunk.some((item) => item.preserveAiBehavior);
+              const prompt = preserveAiBehavior
+                ? await (behaviorPrompt ??= this.promptService.loadPrompt("translationPrompt", {
+                    language,
+                  }))
+                : await (compactPrompt ??= this.promptService.loadPrompt(
+                    "courseTranslationCompactPrompt",
+                    { language },
+                  ));
               const preparedChunk = chunk.map((item) => ({
                 ...item,
                 context: getTranslationContext(item.metadata, item.data.base, item.context),
               }));
+              const shared = preserveAiBehavior
+                ? {}
+                : commonTranslationContext(preparedChunk.map(({ context }) => context));
+              const sharedContext = formatContext(shared);
               const formatted = preparedChunk
-                .map(({ data: c, metadata, context, itemId }, i) => {
-                  const ctxLines = [
-                    context.courseTitle && `Course: ${context.courseTitle}`,
-                    context.chapterTitle && `Chapter: ${context.chapterTitle}`,
-                    context.lessonTitle && `Lesson: ${context.lessonTitle}`,
-                    context.lessonDescription && `Lesson description: ${context.lessonDescription}`,
-                    context.questionTitle && `Question: ${context.questionTitle}`,
-                    context.questionDescription &&
-                      `Question description: ${context.questionDescription}`,
-                    context.questionOptions && `Options:\n${context.questionOptions}`,
-                    context.optionText && `Option: ${context.optionText}`,
-                    context.aiJudgeTaskGoal && `AI Judge task goal: ${context.aiJudgeTaskGoal}`,
-                    context.aiJudgeCriterionTitle &&
-                      `AI Judge criterion: ${context.aiJudgeCriterionTitle}`,
-                    context.aiJudgeExpectedBehavior &&
-                      `Expected behavior: ${context.aiJudgeExpectedBehavior}`,
-                    context.aiJudgeScore && `Score guidance: ${context.aiJudgeScore}`,
-                  ]
-                    .filter(Boolean)
-                    .join("\n");
+                .map(({ data: item, metadata, context, itemId }, index) => {
+                  const localContext = formatContext(_.omit(context, Object.keys(shared)));
 
                   return [
-                    `ITEM ${i + 1}`,
+                    `ITEM ${index + 1}`,
                     `ITEM ID: ${itemId}`,
                     `METADATA: ${metadata}`,
-                    ctxLines ? `CONTEXT:\n${ctxLines}` : undefined,
-                    `TEXT TO TRANSLATE:\n${c.base}`,
+                    localContext ? `CONTEXT:\n${localContext}` : undefined,
+                    `TEXT TO TRANSLATE:\n${item.base}`,
                   ]
                     .filter(Boolean)
                     .join("\n");
@@ -772,7 +798,13 @@ export class AiService {
               const { jsonSchema } = await loadAiSdk();
               const schema = jsonSchema(generateTranslationSchema);
 
-              const userContent = `Return exactly ${chunk.length} strings. Each output string MUST start with the matching ITEM ID, followed by one newline and the translated text. Preserve each ITEM ID exactly. Each ITEM provides context; only translate the TEXT TO TRANSLATE.\n\n${formatted}`;
+              const userContent = [
+                `Return exactly ${chunk.length} strings. Each output string MUST start with the matching ITEM ID, followed by one newline and the translated text. Preserve each ITEM ID exactly. Each ITEM provides context; only translate the TEXT TO TRANSLATE.`,
+                sharedContext && `SHARED CONTEXT FOR EVERY ITEM:\n${sharedContext}`,
+                formatted,
+              ]
+                .filter(Boolean)
+                .join("\n\n");
 
               const run = async () => {
                 return await this.aiRuntimeService.generateTranslations(
@@ -810,35 +842,38 @@ export class AiService {
                 );
               };
 
-              const { translations } = await run();
-
-              try {
-                const alignedTranslations = alignTranslationItems(
-                  translations,
-                  chunk.map(({ itemId }) => itemId),
-                );
-
-                alignedTranslations.forEach((translatedText, index) => {
-                  validateTranslationStructure(chunk[index].data.base, translatedText);
-                });
-
-                return alignedTranslations;
-              } catch (error) {
-                const translationErrorKey =
-                  error instanceof TranslationStructureError
-                    ? "adminCourseView.toast.invalidTranslationStructure"
-                    : "adminCourseView.toast.mismatchContentLength";
-
-                throw new BadRequestException(translationErrorKey);
+              const expectedIds = chunk.map(({ itemId }) => itemId);
+              for (let retryInvalidOutput = true; ; retryInvalidOutput = false) {
+                const { translations } = await run();
+                try {
+                  const alignedTranslations = alignTranslationItems(translations, expectedIds);
+                  return alignedTranslations.map((translatedText, index) =>
+                    restoreTranslationStructure(chunk[index].data.base, translatedText),
+                  );
+                } catch (error) {
+                  if (
+                    !(error instanceof TranslationStructureError) &&
+                    !(error instanceof TranslationAlignmentError)
+                  ) {
+                    throw error;
+                  }
+                  if (retryInvalidOutput) continue;
+                  const translationErrorKey =
+                    error instanceof TranslationStructureError
+                      ? "adminCourseView.toast.invalidTranslationStructure"
+                      : "adminCourseView.toast.mismatchContentLength";
+                  throw new BadRequestException(translationErrorKey);
+                }
               }
             };
 
-            const chunked = _.chunk(
-              data.map((item, index) => ({ ...item, itemId: `translation-item-${index + 1}` })),
-              chunkSize,
+            return Promise.all(
+              chunked.map((chunk, index) =>
+                translateWithImages(chunk, chunkSize, (items) =>
+                  translateChunk(items, index * chunkSize),
+                ),
+              ),
             );
-
-            return Promise.all(chunked.map(translateChunk));
           },
         ),
       { name: "translation-generator", asType: "generation" },

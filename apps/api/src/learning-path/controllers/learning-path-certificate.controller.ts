@@ -40,7 +40,7 @@ export class LearningPathCertificateController {
     ],
     response: learningPathCertificateShareSchema,
   })
-  async getCertificate(
+  async getLearningPathCertificate(
     @Query("userId") userId: UUIDType,
     @Query("learningPathId") learningPathId: UUIDType,
     @Query("language") language: SupportedLanguages,

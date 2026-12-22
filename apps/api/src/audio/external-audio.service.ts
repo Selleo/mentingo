@@ -1,4 +1,5 @@
 import {
+  AUDIO_ENTITLEMENT_STATES,
   createLumaSocket,
   LUMA_AUDIO_ACTIONS,
   LUMA_AUDIO_FORMATS,
@@ -28,7 +29,7 @@ import {
   type StartAudioPayload,
   TRANSCRIPTION_MODES,
 } from "@mentingo/luma-sdk";
-import { Inject, Injectable, Logger } from "@nestjs/common";
+import { Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import {
   AI_MENTOR_PRACTICE_STATUSES,
   AI_MENTOR_TTS_PRESET,
@@ -50,6 +51,7 @@ import { stripVoiceControlTags, VoiceMarkupDisplayParser } from "src/ai/utils/vo
 import { ExternalAudioSessionStore } from "src/audio/external-audio-session.store";
 import { hasAnyPermission } from "src/common/permissions/permission.utils";
 import { EnvService } from "src/env/services/env.service";
+import { InstallationSigningService } from "src/integration/installation-signing.service";
 import { LocalizationService } from "src/localization/localization.service";
 import { ENTITY_TYPE } from "src/localization/localization.types";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
@@ -109,6 +111,7 @@ export class ExternalAudioService {
     private readonly sessionStore: ExternalAudioSessionStore,
     private readonly tenantDbRunner: TenantDbRunnerService,
     @Inject(REALTIME_PUBLISHER) private readonly realtimePublisher: RealtimePublisher,
+    private readonly installationSigningService: InstallationSigningService,
   ) {}
 
   async startAudio(
@@ -190,6 +193,7 @@ export class ExternalAudioService {
       type: EXTERNAL_AUDIO_OPERATION.SPEECH_START,
       payload: boundary,
     });
+    this.aiService.prepareVoiceTemplates();
     return true;
   }
 
@@ -319,7 +323,10 @@ export class ExternalAudioService {
     const apiKey = await this.envService
       .getEnv("LUMA_API_KEY")
       .then((result) => result.value)
-      .catch(() => process.env.LUMA_API_KEY);
+      .catch((error: unknown) => {
+        if (error instanceof NotFoundException) return process.env.LUMA_API_KEY;
+        throw error;
+      });
     const baseURL = process.env.LUMA_BASE_URL;
 
     if (!apiKey || !baseURL) {
@@ -329,7 +336,12 @@ export class ExternalAudioService {
 
     const voiceStartConfig = this.resolveVoiceStartConfig(context.voiceConfig);
 
-    const socket = createLumaSocket({
+    const proof = await this.installationSigningService.signVoiceSession(
+      currentUser.tenantId,
+      currentUser.userId,
+      sessionId,
+    );
+    const socketOptions = {
       tenantId: currentUser.tenantId,
       apiKey,
       baseURL,
@@ -339,7 +351,8 @@ export class ExternalAudioService {
         // Identify Practice in Luma logs through its existing lesson metadata field.
         lessonId: payload.lessonId ?? `practice:${payload.practiceSessionId}`,
       },
-    });
+    };
+    const socket = createLumaSocket(proof ? { ...socketOptions, ...proof } : socketOptions);
 
     const session: ExternalAudioSession = {
       sessionId,
@@ -436,6 +449,17 @@ export class ExternalAudioService {
     const { socket } = session;
     const handlers = this.createVoiceMentorSocketHandlers(session);
 
+    socket.onAudioEntitlement((payload) => {
+      if (
+        this.sessionStore.get(session.sessionId) !== session ||
+        !Object.values(AUDIO_ENTITLEMENT_STATES).includes(payload?.state)
+      )
+        return;
+      this.realtimePublisher.emitToRoom(VOICE_SOCKET_EVENT.ENTITLEMENT, session.sessionId, {
+        state: payload.state,
+      });
+      if (payload.state === AUDIO_ENTITLEMENT_STATES.BLOCKED) this.clearSession(session.sessionId);
+    });
     socket.on("connect", handlers.connect);
     socket.on("disconnect", handlers.disconnect);
     socket.onAudioChunked(handlers.audioChunked);

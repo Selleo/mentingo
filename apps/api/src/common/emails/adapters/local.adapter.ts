@@ -16,8 +16,9 @@ export class LocalAdapter extends EmailAdapter {
     let host = this.configService.get<string>("email.SMTP_HOST");
     let port = this.configService.get<number>("email.SMTP_PORT");
 
-    if (!host) {
-      host = "localhost";
+    // MailHog in the local Docker stack publishes its SMTP port on IPv4.
+    if (!host || host === "localhost") {
+      host = "127.0.0.1";
     }
     if (!port) {
       port = 1025;

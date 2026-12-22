@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, UnauthorizedException } from "@nestjs/common";
 import { getBuiltInTemplatePublication, renderEmailTemplate } from "@repo/email-templates";
+import { requireDefined } from "@repo/shared";
 
 import { EmailService } from "src/common/emails/emails.service";
 import { SettingsService } from "src/settings/settings.service";
@@ -65,8 +66,14 @@ export class PhishingEmailService {
 
     const publication = getBuiltInTemplatePublication(PHISHING_EMAIL_TEMPLATES[scenarioId]);
     const rendered = renderEmailTemplate({
-      document: publication.content[branding.language]!,
-      subject: publication.subject[branding.language]!,
+      document: requireDefined(
+        publication.content[branding.language],
+        `Phishing email template is missing ${branding.language} content`,
+      ),
+      subject: requireDefined(
+        publication.subject[branding.language],
+        `Phishing email template is missing ${branding.language} subject`,
+      ),
       language: branding.language,
       variables: {
         name: user.firstName,

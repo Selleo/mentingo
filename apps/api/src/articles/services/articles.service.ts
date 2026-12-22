@@ -631,16 +631,7 @@ export class ArticlesService {
 
     const [article] = await this.articlesRepository.getArticleById(resource.entityId);
 
-    if (!article) throw new NotFoundException("Article not found");
-
-    const isAuthor = Boolean(
-      currentUser?.userId &&
-        hasPermission(currentUser?.permissions, PERMISSIONS.ARTICLE_MANAGE_OWN) &&
-        article.authorId === currentUser.userId,
-    );
-    const isPublic = Boolean(article.isPublic && article.publishedAt !== null);
-
-    if (!isAdminLike && !isAuthor && !isPublic) {
+    if (!article || !this.canReadArticle(article, currentUser)) {
       throw new NotFoundException("articlesView.resourceNotFound");
     }
 
@@ -825,14 +816,9 @@ export class ArticlesService {
       { requireLanguage: true },
     );
 
-    if (existingCover.length) {
-      const coverIds = existingCover.map((cover) => cover.id);
-      await this.fileService.archiveResources(coverIds);
-    }
-
     const filePath = this.getMonthlyFolderPath("covers");
 
-    return this.fileService.uploadResource({
+    const uploadedCover = await this.fileService.uploadResource({
       file,
       folder: filePath,
       resource: RESOURCE_CATEGORIES.ARTICLES,
@@ -844,6 +830,12 @@ export class ArticlesService {
       currentUser,
       options: { folderIncludesResource: true },
     });
+
+    if (existingCover.length) {
+      await this.fileService.archiveResources(existingCover.map((cover) => cover.id));
+    }
+
+    return uploadedCover;
   }
 
   private async getArticleResources(
@@ -1126,6 +1118,8 @@ export class ArticlesService {
   private async checkEditAccess(articleId: UUIDType, currentUser?: CurrentUserType) {
     const [article] = await this.articlesRepository.getArticleAuthorId(articleId);
 
+    if (!article) throw new NotFoundException("adminArticleView.toast.notFoundError");
+
     if (
       !currentUser ||
       !(
@@ -1337,6 +1331,26 @@ export class ArticlesService {
     if (!hasAccess) {
       throw new ForbiddenException({ message: "common.toast.noAccess" });
     }
+  }
+
+  private canReadArticle(
+    article: Pick<
+      InferSelectModel<typeof articles>,
+      "authorId" | "archived" | "publishedAt" | "isPublic"
+    >,
+    currentUser?: CurrentUserType,
+  ) {
+    if (hasPermission(currentUser?.permissions, PERMISSIONS.ARTICLE_MANAGE)) return true;
+
+    const isAuthor =
+      hasPermission(currentUser?.permissions, PERMISSIONS.ARTICLE_MANAGE_OWN) &&
+      article.authorId === currentUser?.userId;
+
+    if (isAuthor) return true;
+
+    const isPublished = !article.archived && article.publishedAt !== null;
+
+    return isPublished && (article.isPublic || Boolean(currentUser));
   }
 
   private getArticleScope(currentUser?: CurrentUserType, isDraftMode = false) {

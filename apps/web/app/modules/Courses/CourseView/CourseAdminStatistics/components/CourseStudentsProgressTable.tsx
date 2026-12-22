@@ -26,6 +26,8 @@ import { tanstackSortingToParam } from "~/utils/tanstackSortingToParam";
 import { COURSE_STATISTICS_HANDLES } from "../../../../../../e2e/data/statistics/handles";
 import { COURSE_STATISTICS_VIEW_PERMISSIONS } from "../utils/courseStatisticsAccess";
 
+import { LearnerVersionHistoryDialog } from "./LearnerVersionHistoryDialog";
+
 import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import type { GetCourseStudentsProgressResponse } from "~/api/generated-api";
 import type { CourseStudentsProgressQueryParams } from "~/api/queries/admin/useCourseStudentsProgress";
@@ -39,6 +41,7 @@ interface CourseStudentsProgressTableProps {
   lessonCount: number;
   searchParams: CourseStudentsProgressQueryParams;
   onFilterChange: (name: string, value: FilterValue) => void;
+  showVersions?: boolean;
 }
 
 export function CourseStudentsProgressTable({
@@ -46,8 +49,13 @@ export function CourseStudentsProgressTable({
   lessonCount,
   searchParams,
   onFilterChange,
+  showVersions = false,
 }: CourseStudentsProgressTableProps) {
   const { t } = useTranslation();
+  const [historyLearner, setHistoryLearner] = useState<{
+    studentId: string;
+    studentName: string;
+  } | null>(null);
 
   const { hasAccess: canViewStatistics } = usePermissions({
     required: COURSE_STATISTICS_VIEW_PERMISSIONS,
@@ -94,7 +102,7 @@ export function CourseStudentsProgressTable({
       {
         accessorKey: "groups",
         header: () => (
-          <span className="body-sm whitespace-nowrap">
+          <span className="whitespace-nowrap">
             {t("adminCourseView.statistics.field.groupName")}
           </span>
         ),
@@ -179,6 +187,39 @@ export function CourseStudentsProgressTable({
           );
         },
       },
+      ...(showVersions
+        ? [
+            {
+              id: "version",
+              header: () => (
+                <span className="whitespace-nowrap">{t("courseVersion.report.versionColumn")}</span>
+              ),
+              cell: ({ row }: { row: { original: CourseStudentsProgressColumn } }) => (
+                <div
+                  data-testid={COURSE_STATISTICS_HANDLES.progressVersionCell(
+                    row.original.studentId,
+                  )}
+                  className="flex w-max items-center gap-2 whitespace-nowrap"
+                >
+                  {row.original.learnerVersionNumber ? (
+                    <Badge variant="default">{row.original.learnerVersionNumber}</Badge>
+                  ) : (
+                    <span className="text-neutral-500">—</span>
+                  )}
+                  {row.original.completedAt && (
+                    <Badge variant="successFilled">
+                      {row.original.completedVersionNumber
+                        ? t("courseVersion.report.completedVersion", {
+                            version: row.original.completedVersionNumber,
+                          })
+                        : t("courseVersion.history.completedBeforeVersioning")}
+                    </Badge>
+                  )}
+                </div>
+              ),
+            },
+          ]
+        : []),
       {
         accessorKey: "lastActivity",
         header: ({ column }) => (
@@ -216,7 +257,7 @@ export function CourseStudentsProgressTable({
         },
       },
     ],
-    [t, lessonCount],
+    [t, lessonCount, showVersions],
   );
 
   const handleSortingChange = useCallback(
@@ -248,7 +289,7 @@ export function CourseStudentsProgressTable({
     <div
       data-testid={COURSE_STATISTICS_HANDLES.PROGRESS_TABLE}
       className={cn(
-        "rounded-lg overflow-hidden border border-neutral-200 relative",
+        "relative overflow-hidden rounded-lg border border-neutral-200 bg-white",
         isFetching && "shimmer-45",
       )}
     >
@@ -271,7 +312,14 @@ export function CourseStudentsProgressTable({
               data-testid={COURSE_STATISTICS_HANDLES.progressRow(row.original.studentId)}
               data-course-id={row.original.studentId}
               data-state={row.getIsSelected() && "selected"}
-              className="cursor-pointer hover:bg-neutral-100"
+              className="cursor-pointer hover:bg-neutral-50"
+              onClick={() =>
+                showVersions &&
+                setHistoryLearner({
+                  studentId: row.original.studentId,
+                  studentName: row.original.studentName,
+                })
+              }
             >
               {row.getVisibleCells().map((cell) => (
                 <TableCell key={cell.id}>
@@ -292,6 +340,11 @@ export function CourseStudentsProgressTable({
           handleFilterChange("page", "1");
           handleFilterChange("perPage", newPerPage);
         }}
+      />
+      <LearnerVersionHistoryDialog
+        courseId={courseId}
+        learner={historyLearner}
+        onClose={() => setHistoryLearner(null)}
       />
     </div>
   );

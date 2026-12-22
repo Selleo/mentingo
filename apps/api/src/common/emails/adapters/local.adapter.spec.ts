@@ -18,6 +18,15 @@ describe("LocalAdapter", () => {
     adapter = new LocalAdapter({ get: () => undefined } as unknown as ConfigService);
   });
 
+  it.each(["localhost", "mailhog", "::1"])("connects to the local mail sink at %s", (host) => {
+    new LocalAdapter({
+      get: (key: string) => (key === "email.SMTP_HOST" ? host : 28480),
+    } as unknown as ConfigService);
+    expect(nodemailer.createTransport).toHaveBeenLastCalledWith(
+      expect.objectContaining({ host: host === "localhost" ? "127.0.0.1" : host, port: 28480 }),
+    );
+  });
+
   it("embeds branding and uploaded images without creating related MIME parts", async () => {
     const attachments = ["logo", "border-circle", "uploaded-image"].map((cid) => ({
       cid,

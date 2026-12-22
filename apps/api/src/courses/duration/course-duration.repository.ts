@@ -2,6 +2,11 @@ import { Inject, Injectable } from "@nestjs/common";
 import { and, count, eq, inArray, or, sql } from "drizzle-orm";
 
 import { DatabasePg, type UUIDType } from "src/common";
+import {
+  COURSE_VERSION_VIEWERS,
+  chaptersOfCourseVersion,
+  chaptersOfEachCourseVersion,
+} from "src/course-versions/course-version.sql";
 import { LocalizationService } from "src/localization/localization.service";
 import { ENTITY_TYPE } from "src/localization/localization.types";
 import { DB } from "src/storage/db/db.providers";
@@ -22,6 +27,7 @@ import type {
   DurationEstimatesByLanguage,
   DurationProjectionUpdate,
 } from "./course-duration.types";
+import type { CourseVersionViewer } from "src/course-versions/course-version.types";
 
 @Injectable()
 export class CourseDurationRepository {
@@ -62,21 +68,29 @@ export class CourseDurationRepository {
       .where(inArray(courses.id, courseIds));
   }
 
-  async getChapterDurationRows(courseId: UUIDType, db: DurationDb = this.db) {
+  async getChapterDurationRows(
+    courseId: UUIDType,
+    viewer: CourseVersionViewer,
+    db: DurationDb = this.db,
+  ) {
     return db
       .select({ id: chapters.id, durationEstimates: chapters.durationEstimates })
       .from(chapters)
-      .where(eq(chapters.courseId, courseId));
+      .where(chaptersOfCourseVersion(courseId, viewer));
   }
 
   async getChapterDurationRowsForCourses(courseIds: UUIDType[], db: DurationDb = this.db) {
     return db
       .select({ courseId: chapters.courseId, durationEstimates: chapters.durationEstimates })
       .from(chapters)
-      .where(inArray(chapters.courseId, courseIds));
+      .where(chaptersOfEachCourseVersion(courseIds, COURSE_VERSION_VIEWERS.PUBLISHED));
   }
 
-  async getLessonDurationRows(courseId: UUIDType, db: DurationDb = this.db) {
+  async getLessonDurationRows(
+    courseId: UUIDType,
+    viewer: CourseVersionViewer,
+    db: DurationDb = this.db,
+  ) {
     return db
       .select({
         id: lessons.id,
@@ -85,7 +99,7 @@ export class CourseDurationRepository {
       })
       .from(lessons)
       .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-      .where(eq(chapters.courseId, courseId));
+      .where(chaptersOfCourseVersion(courseId, viewer));
   }
 
   async getCourseIdByChapterId(chapterId: UUIDType, db: DurationDb = this.db) {
@@ -105,7 +119,11 @@ export class CourseDurationRepository {
       .limit(1);
   }
 
-  async getLessonProjectionRows(courseId: UUIDType, db: DurationDb = this.db) {
+  async getLessonProjectionRows(
+    courseId: UUIDType,
+    viewer: CourseVersionViewer,
+    db: DurationDb = this.db,
+  ) {
     return db
       .select({
         id: lessons.id,
@@ -118,7 +136,7 @@ export class CourseDurationRepository {
       .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
       .leftJoin(assessments, eq(assessments.lessonId, lessons.id))
       .leftJoin(assessmentQuestions, eq(assessmentQuestions.assessmentId, assessments.id))
-      .where(eq(chapters.courseId, courseId))
+      .where(chaptersOfCourseVersion(courseId, viewer))
       .groupBy(lessons.id);
   }
 

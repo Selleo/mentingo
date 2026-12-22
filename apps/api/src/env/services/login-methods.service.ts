@@ -72,7 +72,13 @@ export class LoginMethodsService {
         await this.assertAnotherLoginMethodRemainsUsable(method);
       }
 
-      await this.envService.bulkUpsertInternalEnv(this.buildEnabledFlags(method, enabled), actor);
+      const wasEnabled = await this.isLoginMethodEnabled(method);
+
+      await this.envService.bulkUpsertInternalEnv(this.buildEnabledFlags(method, enabled), actor, {
+        previousValues: { enabled: String(wasEnabled) },
+        updatedValues: { enabled: String(enabled) },
+        context: { loginMethod: method },
+      });
     });
   }
 

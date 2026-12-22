@@ -1,6 +1,8 @@
+import { NotFoundException } from "@nestjs/common";
 import {
   ALLOWED_QA_SETTINGS,
   PERMISSIONS,
+  requireDefined,
   SUPPORTED_LANGUAGES,
   SYSTEM_ROLE_SLUGS,
 } from "@repo/shared";
@@ -14,17 +16,19 @@ import { AdminChapterService } from "src/chapter/adminChapter.service";
 import { CourseService } from "src/courses/course.service";
 import { EnvService } from "src/env/services/env.service";
 import { GroupService } from "src/group/group.service";
+import { LearningPathEnrollmentService } from "src/learning-path/services/learning-path-enrollment.service";
 import { LearningPathService } from "src/learning-path/services/learning-path.service";
 import { LESSON_TYPES } from "src/lesson/lesson.type";
 import { AdminLessonService } from "src/lesson/services/adminLesson.service";
 import { OUTBOX_STATUSES } from "src/outbox/outbox.types";
 import { SettingsService } from "src/settings/settings.service";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
-import { activityLogs, outboxEvents } from "src/storage/schema";
+import { activityLogs, outboxEvents, secrets } from "src/storage/schema";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
 import { createCategoryFactory } from "../../../test/factory/category.factory";
 import { createCourseFactory } from "../../../test/factory/course.factory";
+import { createSecretFactory } from "../../../test/factory/secret.factory";
 import { createUserFactory } from "../../../test/factory/user.factory";
 import { truncateAllTables } from "../../../test/helpers/test-helpers";
 import { waitForOutbox } from "../../../test/helpers/wait-for-outbox";
@@ -57,6 +61,7 @@ describe("Activity Logs E2E", () => {
   let envService: EnvService;
   let groupService: GroupService;
   let learningPathService: LearningPathService;
+  let learningPathEnrollmentService: LearningPathEnrollmentService;
   let authService: AuthService;
   let authController: AuthController;
   let db: DatabasePg;
@@ -65,6 +70,7 @@ describe("Activity Logs E2E", () => {
   let courseFactory: ReturnType<typeof createCourseFactory>;
   let categoryFactory: ReturnType<typeof createCategoryFactory>;
   let userFactory: ReturnType<typeof createUserFactory>;
+  let secretFactory: ReturnType<typeof createSecretFactory>;
 
   let globalSettingsId: UUIDType;
   let currentAdminUser: CurrentUserType;
@@ -90,12 +96,14 @@ describe("Activity Logs E2E", () => {
     envService = app.get(EnvService);
     groupService = app.get(GroupService);
     learningPathService = app.get(LearningPathService);
+    learningPathEnrollmentService = app.get(LearningPathEnrollmentService);
     authService = app.get(AuthService);
     authController = app.get(AuthController);
 
     courseFactory = createCourseFactory(db);
     categoryFactory = createCategoryFactory(db);
     userFactory = createUserFactory(db);
+    secretFactory = createSecretFactory(envService);
   }, 60000);
 
   afterAll(async () => {
@@ -109,7 +117,7 @@ describe("Activity Logs E2E", () => {
     const globalSettings = await db.query.settings.findFirst({
       where: (s, { isNull }) => isNull(s.userId),
     });
-    globalSettingsId = globalSettings!.id;
+    globalSettingsId = requireDefined(globalSettings, "Missing global settings").id;
 
     const adminUser = await userFactory.withAdminRole().create();
 
@@ -171,6 +179,12 @@ describe("Activity Logs E2E", () => {
     );
   };
 
+  const corruptStoredSecret = (secretName: string) =>
+    baseDb
+      .update(secrets)
+      .set({ encryptedDekTag: Buffer.alloc(16).toString("base64") })
+      .where(eq(secrets.secretName, secretName));
+
   const parseMetadata = (metadata: any) =>
     typeof metadata === "string" ? JSON.parse(metadata) : metadata;
 
@@ -198,9 +212,8 @@ describe("Activity Logs E2E", () => {
         isFreemium: false,
       };
 
-      const { id: chapterId } = await adminChapterService.createChapterForCourse(
-        createBody,
-        currentAdminUser,
+      const { id: chapterId } = await inTenant(() =>
+        adminChapterService.createChapterForCourse(createBody, currentAdminUser),
       );
 
       return chapterId;
@@ -220,14 +233,16 @@ describe("Activity Logs E2E", () => {
     it("should record UPDATE activity log when chapter is updated", async () => {
       const chapterId = await createChapter();
 
-      await adminChapterService.updateChapter(
-        chapterId,
-        {
-          title: "Updated Chapter",
-          language: "en",
-          isFreemium: true,
-        },
-        currentAdminUser,
+      await inTenant(() =>
+        adminChapterService.updateChapter(
+          chapterId,
+          {
+            title: "Updated Chapter",
+            language: "en",
+            isFreemium: true,
+          },
+          currentAdminUser,
+        ),
       );
 
       const logsAfterUpdate = await waitForLogs({ resourceId: chapterId }, 2);
@@ -245,7 +260,7 @@ describe("Activity Logs E2E", () => {
     it("should record DELETE activity log when chapter is deleted", async () => {
       const chapterId = await createChapter();
 
-      await adminChapterService.removeChapter(chapterId, currentAdminUser);
+      await inTenant(() => adminChapterService.removeChapter(chapterId, currentAdminUser));
 
       const logsAfterDelete = await waitForLogs({ resourceId: chapterId }, 2);
       const deleteLog = logsAfterDelete[logsAfterDelete.length - 1];
@@ -261,23 +276,27 @@ describe("Activity Logs E2E", () => {
     const createLesson = async () => {
       const course = await courseFactory.create({ authorId: currentAdminUser.userId });
 
-      const { id: chapterId } = await adminChapterService.createChapterForCourse(
-        {
-          courseId: course.id,
-          title: "Lesson Chapter",
-          isFreemium: false,
-        },
-        currentAdminUser,
+      const { id: chapterId } = await inTenant(() =>
+        adminChapterService.createChapterForCourse(
+          {
+            courseId: course.id,
+            title: "Lesson Chapter",
+            isFreemium: false,
+          },
+          currentAdminUser,
+        ),
       );
 
-      const lessonId = await adminLessonService.createLessonForChapter(
-        {
-          chapterId: chapterId,
-          title: "Initial Lesson",
-          type: LESSON_TYPES.CONTENT,
-          description: "Lesson description",
-        } satisfies CreateLessonBody,
-        currentAdminUser,
+      const lessonId = await inTenant(() =>
+        adminLessonService.createLessonForChapter(
+          {
+            chapterId: chapterId,
+            title: "Initial Lesson",
+            type: LESSON_TYPES.CONTENT,
+            description: "Lesson description",
+          } satisfies CreateLessonBody,
+          currentAdminUser,
+        ),
       );
 
       return lessonId;
@@ -297,15 +316,17 @@ describe("Activity Logs E2E", () => {
     it("should record UPDATE activity log when lesson is updated", async () => {
       const lessonId = await createLesson();
 
-      await adminLessonService.updateLesson(
-        lessonId,
-        {
-          language: "en",
-          title: "Updated Lesson",
-          description: "Updated description",
-          type: LESSON_TYPES.CONTENT,
-        } satisfies UpdateLessonBody,
-        currentAdminUser,
+      await inTenant(() =>
+        adminLessonService.updateLesson(
+          lessonId,
+          {
+            language: "en",
+            title: "Updated Lesson",
+            description: "Updated description",
+            type: LESSON_TYPES.CONTENT,
+          } satisfies UpdateLessonBody,
+          currentAdminUser,
+        ),
       );
 
       const logsAfterUpdate = await waitForLogs({ resourceId: lessonId }, 2);
@@ -322,7 +343,7 @@ describe("Activity Logs E2E", () => {
     it("should record DELETE activity log when lesson is deleted", async () => {
       const lessonId = await createLesson();
 
-      await adminLessonService.removeLesson(lessonId, currentAdminUser);
+      await inTenant(() => adminLessonService.removeLesson(lessonId, currentAdminUser));
 
       const logsAfterDelete = await waitForLogs({ resourceId: lessonId }, 2);
       const deleteLog = logsAfterDelete[logsAfterDelete.length - 1];
@@ -756,6 +777,68 @@ describe("Activity Logs E2E", () => {
       expect(log.resourceId).toBeNull();
       expect(log.actorId).toBe(currentAdminUser.userId);
       expect(changedFields).toEqual(expect.arrayContaining(envKeys));
+      expect(metadata).toMatchObject({
+        before: { STRIPE_SECRET_KEY: "not_set", STRIPE_WEBHOOK_SECRET: "not_set" },
+        after: { STRIPE_SECRET_KEY: "set", STRIPE_WEBHOOK_SECRET: "set" },
+        context: { integration: "stripe" },
+      });
+      expect(JSON.stringify(metadata)).not.toContain("test_value");
+    });
+
+    it("overwrites a stored secret that can no longer be decrypted", async () => {
+      await inTenant(() => secretFactory.create({ name: "OPENAI_API_KEY", value: "sk-old" }));
+      await corruptStoredSecret("OPENAI_API_KEY");
+
+      await inTenant(() =>
+        envService.bulkUpsertEnv([{ name: "OPENAI_API_KEY", value: "sk-new" }], currentAdminUser),
+      );
+
+      const [log] = await waitForLogs({ resourceType: ACTIVITY_LOG_RESOURCE_TYPES.INTEGRATION });
+
+      await expect(inTenant(() => envService.getEnv("OPENAI_API_KEY"))).resolves.toEqual({
+        name: "OPENAI_API_KEY",
+        value: "sk-new",
+      });
+      expect(parseMetadata(log.metadata)).toMatchObject({
+        changedFields: ["OPENAI_API_KEY"],
+        before: { OPENAI_API_KEY: "set" },
+        after: { OPENAI_API_KEY: "changed" },
+      });
+    });
+
+    it("removes a stored secret that can no longer be decrypted", async () => {
+      await inTenant(() => secretFactory.create({ name: "OPENAI_API_KEY", value: "sk-old" }));
+      await corruptStoredSecret("OPENAI_API_KEY");
+
+      await inTenant(() => envService.removeEnvValues(["OPENAI_API_KEY"], currentAdminUser));
+
+      const [log] = await waitForLogs({ resourceType: ACTIVITY_LOG_RESOURCE_TYPES.INTEGRATION });
+
+      await expect(inTenant(() => envService.getEnv("OPENAI_API_KEY"))).rejects.toThrow(
+        NotFoundException,
+      );
+      expect(parseMetadata(log.metadata)).toMatchObject({
+        changedFields: ["OPENAI_API_KEY"],
+        before: { OPENAI_API_KEY: "set" },
+        after: { OPENAI_API_KEY: "not_set" },
+      });
+    });
+
+    it("records the saved keys when a secret is saved again with the same value", async () => {
+      await inTenant(() => secretFactory.create({ name: "OPENAI_API_KEY", value: "sk-same" }));
+
+      await inTenant(() =>
+        envService.bulkUpsertEnv([{ name: "OPENAI_API_KEY", value: "sk-same" }], currentAdminUser),
+      );
+
+      const [log] = await waitForLogs({ resourceType: ACTIVITY_LOG_RESOURCE_TYPES.INTEGRATION });
+
+      expect(parseMetadata(log.metadata)).toMatchObject({
+        changedFields: ["OPENAI_API_KEY"],
+        before: { OPENAI_API_KEY: "set" },
+        after: { OPENAI_API_KEY: "set" },
+        context: { integration: "openAI" },
+      });
     });
   });
 
@@ -895,7 +978,7 @@ describe("Activity Logs E2E", () => {
       const student = await userFactory.withUserSettings(db).create();
       const learningPath = await createLearningPath();
 
-      await learningPathService.enrollUsersToLearningPath(
+      await learningPathEnrollmentService.enrollUsersToLearningPath(
         learningPath.id,
         { studentIds: [student.id] },
         currentAdminUser,
@@ -934,7 +1017,7 @@ describe("Activity Logs E2E", () => {
         tenantId: student.tenantId,
       };
 
-      await learningPathService.enrollCurrentUserToLearningPath(
+      await learningPathEnrollmentService.enrollCurrentUserToLearningPath(
         publishedLearningPath.id,
         currentStudentUser,
       );

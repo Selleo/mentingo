@@ -1,5 +1,7 @@
 import {
+  ServiceUnavailableException,
   Controller,
+  Inject,
   Get,
   Body,
   Patch,
@@ -31,6 +33,7 @@ import {
   ALLOWED_PDF_FILE_TYPES,
   MAX_FILE_SIZE_BYTES,
   MAX_SETTINGS_IMAGE_FILE_SIZE_BYTES,
+  requireDefined,
 } from "@repo/shared";
 import { Type } from "@sinclair/typebox";
 import { Request, Response } from "express";
@@ -47,8 +50,11 @@ import { supportedLanguagesSchema } from "src/courses/schemas/course.schema";
 import { FileGuard } from "src/file/guards/file.guard";
 import { getBaseFileTypePipe } from "src/file/utils/baseFileTypePipe";
 import { buildFileTypeRegex } from "src/file/utils/fileTypeRegex";
+import { InstallationSigningService } from "src/integration/installation-signing.service";
 import { assertPlatformAssetUploadGrant } from "src/mcp/mcp-upload-grant.assertions";
 import { McpRequest } from "src/mcp/mcp.types";
+import { REDIS_CLIENT } from "src/redis/redis.tokens";
+import { RedisClient } from "src/redis/redis.types";
 
 import { SETTINGS_IMAGE_ASSET } from "./constants/settings-image.constants";
 import { CompanyInformaitonJSONSchema } from "./schemas/company-information.schema";
@@ -100,7 +106,14 @@ import {
   UpdateDashboardSettingsBody,
   ResetDashboardSettingsBody,
 } from "./schemas/update-settings.schema";
+import {
+  voiceUsageSchema,
+  voiceTimeRequestSchema,
+  type VoiceTimeRequest,
+  type VoiceUsage,
+} from "./schemas/voice-usage.schema";
 import { SettingsService } from "./settings.service";
+import { invalidateVoiceUsage, readVoiceUsage, voiceRequest } from "./voice-usage";
 
 import type {
   PublicAdminSettings as AdminSettingsJSONContentSchema,
@@ -111,7 +124,53 @@ import type {
 
 @Controller("settings")
 export class SettingsController {
-  constructor(private readonly settingsService: SettingsService) {}
+  constructor(
+    private readonly settingsService: SettingsService,
+    @Inject(REDIS_CLIENT) private readonly voiceRedis: RedisClient,
+    private readonly installationSigningService: InstallationSigningService,
+  ) {}
+
+  @Get("voice-usage")
+  @RequirePermission(PERMISSIONS.SETTINGS_MANAGE)
+  @Validate({ response: baseResponse(Type.Union([voiceUsageSchema, Type.Null()])) })
+  async getVoiceUsage(
+    @CurrentUser() user: CurrentUserType,
+  ): Promise<BaseResponse<VoiceUsage | null>> {
+    return new BaseResponse(
+      await readVoiceUsage(this.installationSigningService, user.tenantId, this.voiceRedis),
+    );
+  }
+
+  @Post("voice-usage/requests")
+  @RequirePermission(PERMISSIONS.SETTINGS_MANAGE)
+  @Validate({
+    request: [{ type: "body", schema: voiceTimeRequestSchema }],
+    response: baseResponse(Type.Boolean()),
+  })
+  async requestVoiceTime(
+    @Body() input: VoiceTimeRequest,
+    @CurrentUser() user: CurrentUserType,
+  ): Promise<BaseResponse<boolean>> {
+    const { period, poolHours } = input;
+    try {
+      const result = await voiceRequest(
+        this.installationSigningService,
+        user.tenantId,
+        "requests",
+        {
+          period,
+          poolHours,
+          customerNote: input.customerNote?.trim() || undefined,
+          email: user.email,
+        },
+      );
+      if (!result || typeof result !== "object" || !("ok" in result) || result.ok !== true)
+        throw new ServiceUnavailableException();
+      return new BaseResponse(true);
+    } finally {
+      await invalidateVoiceUsage(user.tenantId, this.voiceRedis).catch(() => undefined);
+    }
+  }
 
   @Public()
   @Get("global")
@@ -519,7 +578,7 @@ export class SettingsController {
   ): Promise<void> {
     if (request.mcpUploadGrant) {
       assertPlatformAssetUploadGrant(request.mcpUploadGrant, "platformLogo", logo, request.body);
-      await FileGuard.validateFile(logo!, {
+      await FileGuard.validateFile(requireDefined(logo, "MCP upload grant requires a file"), {
         allowedTypes: ALLOWED_LESSON_IMAGE_FILE_TYPES,
         maxSize: MAX_SETTINGS_IMAGE_FILE_SIZE_BYTES,
       });
@@ -591,7 +650,7 @@ export class SettingsController {
         logo,
         request.body,
       );
-      await FileGuard.validateFile(logo!, {
+      await FileGuard.validateFile(requireDefined(logo, "MCP upload grant requires a file"), {
         allowedTypes: ALLOWED_LESSON_IMAGE_FILE_TYPES,
         maxSize: MAX_SETTINGS_IMAGE_FILE_SIZE_BYTES,
       });
@@ -662,10 +721,13 @@ export class SettingsController {
         loginBackground,
         request.body,
       );
-      await FileGuard.validateFile(loginBackground!, {
-        allowedTypes: ALLOWED_LESSON_IMAGE_FILE_TYPES,
-        maxSize: MAX_SETTINGS_IMAGE_FILE_SIZE_BYTES,
-      });
+      await FileGuard.validateFile(
+        requireDefined(loginBackground, "MCP upload grant requires a file"),
+        {
+          allowedTypes: ALLOWED_LESSON_IMAGE_FILE_TYPES,
+          maxSize: MAX_SETTINGS_IMAGE_FILE_SIZE_BYTES,
+        },
+      );
     }
     await this.settingsService.uploadLoginBackgroundImage(loginBackground, currentUser);
   }
@@ -751,10 +813,13 @@ export class SettingsController {
         certificateBackground,
         request.body,
       );
-      await FileGuard.validateFile(certificateBackground!, {
-        allowedTypes: ALLOWED_LESSON_IMAGE_FILE_TYPES,
-        maxSize: MAX_SETTINGS_IMAGE_FILE_SIZE_BYTES,
-      });
+      await FileGuard.validateFile(
+        requireDefined(certificateBackground, "MCP upload grant requires a file"),
+        {
+          allowedTypes: ALLOWED_LESSON_IMAGE_FILE_TYPES,
+          maxSize: MAX_SETTINGS_IMAGE_FILE_SIZE_BYTES,
+        },
+      );
     }
     return new BaseResponse(
       await this.settingsService.updateCertificateBackground(certificateBackground, currentUser),

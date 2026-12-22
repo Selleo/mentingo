@@ -1,4 +1,36 @@
 {
+  "voiceLimits": {
+    "request": {
+      "title": "Request more time",
+      "intro": "How many extra Voice Mentor hours does your organization need this period?",
+      "pool": "Extra hours",
+      "notes": "Notes (optional)",
+      "confirm": "We’ll email you to confirm the price. Sending a request is free.",
+      "send": "Send request",
+      "pending": "Request received",
+      "error": "We couldn’t confirm your request. Refresh to check its status before trying again."
+    },
+    "name": "Voice Mentor",
+    "warning": "Voice time is running low.",
+    "grace": "Finish your thought before voice ends.",
+    "contactAdmin": "Ask your administrator to check your voice allowance.",
+    "viewUsage": "View voice usage",
+    "blocked": "Voice is currently unavailable.",
+    "wrappingUp": "Voice time limit reached",
+    "afterGrace": "You can continue in this chat by typing.",
+    "ended": "Voice ended because the time limit was reached.",
+    "continueHere": "Type your next message below to continue this conversation.",
+    "base": "Base allowance",
+    "adjustment": "Adjustments",
+    "total": "Total allowance",
+    "used": "Used",
+    "remaining": "Remaining",
+    "individual": "Per person",
+    "renewal": "Renews",
+    "trial": "End of trial",
+    "updated": "Last updated",
+    "unavailable": "Voice usage is temporarily unavailable."
+  },
   "aiPerson": {
     "referenceUnavailable": "This person is unavailable in this conversation. Select an available person using @.",
     "choose": "Select a person or remove @ to send",
@@ -221,7 +253,9 @@
       "accessDenied": "You do not have permission to export this content.",
       "liveTrainingIncomplete": "A Live Training linked to this course is incomplete and cannot be exported.",
       "courseNotFound": "The course to export was not found.",
-      "categoryNotFound": "The course category was not found."
+      "categoryNotFound": "The course category was not found.",
+      "assetTooLarge": "The course's files are too large to fit in a Mentingo package.",
+      "archiveTooLarge": "The Mentingo package is too large."
     },
     "progress": {
       "waiting": "Waiting to start…",
@@ -1021,7 +1055,8 @@
     "error": {
       "fileRequired": "File is required",
       "assetNotFound": "Asset not found",
-      "entityNotFound": "Entity not found"
+      "entityNotFound": "Entity not found",
+      "assetUsedByPublishedCourseVersion": "This file is used in a course version learners have started, so it can't be deleted."
     }
   },
   "adminCourseDuplication": {
@@ -1414,9 +1449,6 @@
     "loading": "Loading events",
     "empty": "No events to display",
     "today": "Today",
-    "legend": {
-      "label": "Sources"
-    },
     "microsoft": {
       "staleWarning": "Microsoft events may be out of date. Reconnect or retry from Account settings.",
       "horizonNotice": "Microsoft events are imported from 30 days ago through 6 months ahead, so this range may be incomplete."
@@ -1563,6 +1595,9 @@
       "courseDueDateRequired": "Due date is required to create the course calendar event.",
       "courseTitleRequired": "Course title is required to create the course calendar event.",
       "courseDueDateCalendarSyncFailed": "Failed to sync the course due date with the calendar."
+    },
+    "sidebar": {
+      "myCalendars": "My calendars"
     }
   },
   "liveTrainingView": {
@@ -3107,7 +3142,12 @@
       "aiCourseCreation": "AI Course Creation",
       "notAddedLanguages": "Not added",
       "baseLanguage": "Default",
-      "generateMissingTranslationsDescription": "Are you sure you want to generate missing translations? This action may take a few moments."
+      "translationJobPreparing": "Preparing translation…",
+      "translationJobRunning": "Translating course…",
+      "translationJobSaving": "Saving translations…",
+      "translationJobProgress": "{{completedFields}} of {{totalFields}} items",
+      "translationJobFailed": "Translation stopped. Generate translations again to resume.",
+      "generateMissingTranslationsDescription": "Translation runs in the background. You can leave this page and check progress later."
     },
     "toast": {
       "courseNotFound": "Course not found",
@@ -4370,7 +4410,10 @@
         "averageLearningTime": "Average learning time",
         "averageLearningTimeTooltip": "Average time spent by all users on this course.",
         "activeStudents": "Active students",
-        "activeStudentsTooltip": "Number of students who have engaged with the course."
+        "activeStudentsTooltip": "Number of students who have engaged with the course.",
+        "enrolledCountCaption": "people in the course",
+        "completionRateCaption": "{{completed}} of {{total}} people",
+        "perPersonCaption": "average per person"
       },
       "empty": {
         "noUsers": "No users",
@@ -4385,6 +4428,7 @@
       "title": "Create new language",
       "description": "Are you sure you want to create a new language for this course?",
       "success": "Language created successfully",
+      "addedToDraft": "Language added to a draft of the next version. It goes live when the draft is published.",
       "alreadyExists": "This language already exists.",
       "editConstraints": "In languages other than {{baseLanguage}}, you cannot create new lessons, chapters, or add new questions to quizzes."
     },
@@ -4466,13 +4510,25 @@
     }
   },
   "courseChapterView": {
+    "legend": {
+      "completed": "Completed",
+      "inProgress": "In progress",
+      "notStarted": "To do",
+      "blocked": "Locked",
+      "awaitingReview": "Awaiting review",
+      "failed": "Failed"
+    },
     "other": {
       "lesson": "Lesson",
       "lessons": "Lessons",
       "quiz": "Quiz",
       "quizzes": "Quizzes",
       "free": "Free",
-      "public": "Public"
+      "public": "Public",
+      "editLesson": "Edit lesson {{title}}",
+      "questionCount_one": "{{count}} question",
+      "questionCount_other": "{{count}} questions",
+      "statusLegend": "Lesson status legend"
     }
   },
   "forgotPasswordView": {
@@ -5120,7 +5176,7 @@
     },
     "courseChat": {
       "title": "Course discussion",
-      "newThreadPlaceholder": "Start a new discussion...",
+      "newThreadPlaceholder": "Ask a question or share a thought…",
       "startThread": "Start thread",
       "messagesTitle": "Messages",
       "noThreadSelected": "Select a thread",
@@ -5146,7 +5202,8 @@
       "mentionedToast": "Someone mentioned you in the course discussion.",
       "sendError": "The message could not be sent.",
       "deleteError": "The message could not be deleted.",
-      "reactionError": "The reaction could not be saved."
+      "reactionError": "The reaction could not be saved.",
+      "publish": "Publish"
     }
   },
   "studentChapterView": {
@@ -6850,6 +6907,13 @@
       "nameUnavailable": "Name unavailable",
       "notAvailable": "n/a"
     },
+    "resourceSummaries": {
+      "platformSettings": "Platform settings",
+      "courses_one": "{{count}} course",
+      "courses_other": "{{count}} courses",
+      "users_one": "{{count}} user",
+      "users_other": "{{count}} users"
+    },
     "labels": {
       "action": "Action:",
       "entity": "Resource:",
@@ -6895,7 +6959,11 @@
       "play_scorm": "SCORM played",
       "complete_scorm": "SCORM completed",
       "export": "Exported",
-      "import": "Imported"
+      "import": "Imported",
+      "start_course_draft": "Course draft started",
+      "publish_course_version": "Course version published",
+      "discard_course_draft": "Course draft discarded",
+      "force_course_version_switch": "Learners moved to the newest course version"
     },
     "entity": {
       "automation": "Automation",
@@ -6984,6 +7052,10 @@
       "enabled": "Enabled",
       "disabled": "Disabled"
     },
+    "editMode": {
+      "title": "Edit mode",
+      "hint": "Click an element to change it"
+    },
     "learningMode": {
       "title": "You're taking this course in learning mode",
       "description": "Your learning progress is being tracked. Completed lessons count toward your personal completion and course statistics.",
@@ -6996,12 +7068,10 @@
       "manageCategories": "Manage categories",
       "settingsDescription": "Manage settings for this course.",
       "titlePlaceholder": "Enter course title...",
-      "editMedia": "Edit media",
+      "editMedia": "Change cover",
+      "chaptersProgress_one": "{{completed}} of {{total}} chapter",
+      "chaptersProgress_other": "{{completed}} of {{total}} chapters",
       "continueLearning": "Continue learning",
-      "courseDetails": "Course details",
-      "closeDetails": "Close course details",
-      "aboutCourse": "About this course",
-      "description": "Description",
       "descriptionPlaceholder": "Enter course description...",
       "whatYouWillMaster": "What you'll learn",
       "noLearningOutcomes": "No learning outcomes added yet.",
@@ -7036,8 +7106,10 @@
       "save": "Upload media"
     },
     "stats": {
+      "showCertificate": "Show certificate",
       "yourProgress": "Your progress",
       "remaining": "remaining",
+      "remainingApprox": "About {{time}} left.",
       "courseFinished": "Course finished",
       "chapterProgress_one": "{{completed}} / {{total}} chapter",
       "chapterProgress_other": "{{completed}} / {{total}} chapters",
@@ -7046,7 +7118,7 @@
         "hours": "{{hours}} h",
         "hoursAndMinutes": "{{hours}} h {{minutes}} min"
       },
-      "trackProgress": "to track your progress.",
+      "trackProgressHint": "Your progress shows up once you're learning.",
       "deadline": "Deadline",
       "daysLeft_one": "{{count}} day left",
       "daysLeft_other": "{{count}} days left",
@@ -7055,7 +7127,12 @@
       "notIssuedYet": "Not issued yet",
       "certificateDate": "Issued",
       "certificateExpiry": "Expires",
-      "aboutAuthor": "About author"
+      "aboutAuthor": "About author",
+      "language": "Language",
+      "participants": "Participants",
+      "updated": "Updated",
+      "details": "Details",
+      "author": "Author"
     },
     "certificate": {
       "close": "Close certificate settings",
@@ -7088,6 +7165,7 @@
     },
     "contents": {
       "title": "Table of contents",
+      "students": "Students",
       "statistics": "Statistics",
       "edit": "Edit content",
       "missingTranslationsTitle": "Missing translations",
@@ -7110,7 +7188,27 @@
         "quiz": "Quiz",
         "aiMentor": "AI Mentor",
         "lesson": "Lesson"
-      }
+      },
+      "about": "About"
+    },
+    "about": {
+      "descriptionTitle": "Course description",
+      "learningOutcomesTitle": "Learning outcomes",
+      "empty": "This course has no description or learning outcomes yet.",
+      "editDescription": "Edit course description"
+    },
+    "settingsCard": {
+      "title": "Course settings",
+      "language": "Language",
+      "category": "Category",
+      "certificate": "Certificate",
+      "certificateDescription": "After completing all lessons",
+      "configure": "Configure",
+      "deadline": "Completion deadline",
+      "nearestDeadline": "Nearest deadline",
+      "noDeadline": "No deadline",
+      "moreSettings": "More settings",
+      "lessSettings": "Fewer settings"
     }
   },
   "courseAuthoring": {
@@ -8788,7 +8886,9 @@
       "discussionReply": "New replies in a discussion",
       "tenantUserCapacity": "User capacity alert",
       "contentMarketplaceCourseUpdate": "Marketplace course update",
-      "courseDueDatesAtRisk": "Course due dates at risk"
+      "courseDueDatesAtRisk": "Course due dates at risk",
+      "courseVersionSwitched": "Moved to a new course version",
+      "newPublicCourse": "New public course"
     },
     "canvas": {
       "emptyTitle": "Your automation canvas is empty",
@@ -8975,7 +9075,8 @@
       "reportUrl": "Report link",
       "atRiskCoursesSummary": "Courses with an approaching due date",
       "atRiskLearnersCount": "Number of learners who have not completed the courses",
-      "atRiskCoursesCount": "Number of courses with an approaching due date"
+      "atRiskCoursesCount": "Number of courses with an approaching due date",
+      "courseVersion": "Course version"
     },
     "simulation": {
       "title": "Simulation Result",
@@ -10348,7 +10449,8 @@
   "coursesViewToggle": {
     "label": "Courses view",
     "catalogue": "Catalogue",
-    "table": "Course management"
+    "table": "Course management",
+    "list": "Course list"
   },
   "platformFeatures": {
     "needsSetup": {
@@ -10754,5 +10856,212 @@
   "topBar": {
     "notificationsUnread": "Notifications, unread: {{count}}",
     "helpMenu": "Help"
+  },
+  "calendarSubscription": {
+    "sidebar": {
+      "title": "Other calendars",
+      "alwaysVisible": "Always visible – set by your administrator",
+      "changeColor": "Change color of {{name}}",
+      "addCalendar": "Add a calendar"
+    },
+    "action": {
+      "add": "Add calendar",
+      "save": "Save changes",
+      "edit": "Edit calendar",
+      "delete": "Delete calendar",
+      "sync": "Sync now",
+      "resetColor": "Use default color",
+      "manage": "Manage shared calendars"
+    },
+    "manage": {
+      "title": "Shared calendars",
+      "description": "Connect external calendars (for example Google Calendar) so they show up in Mentingo for everyone, selected groups or specific people.",
+      "empty": "No shared calendars yet. Add one to get started."
+    },
+    "form": {
+      "createTitle": "Add shared calendar",
+      "editTitle": "Edit shared calendar",
+      "description": "Events are copied from the calendar's iCal address and refreshed every 30 minutes. They are read-only in Mentingo.",
+      "name": "Calendar name",
+      "namePlaceholder": "e.g. Company holidays",
+      "feedUrl": "iCal address",
+      "feedUrlHelp": "Google Calendar: Settings → your calendar → Secret address in iCal format.",
+      "feedUrlKeepCurrent": "Leave empty to keep the current address ({{host}})",
+      "defaultColor": "Default color",
+      "visibility": {
+        "label": "Who can see it",
+        "everyone": "Everyone",
+        "groups": "Groups",
+        "users": "Specific people"
+      },
+      "groups": "Groups",
+      "groupsPlaceholder": "Search groups",
+      "users": "People",
+      "usersPlaceholder": "Search people",
+      "noResults": "No results",
+      "alwaysVisible": "Always visible",
+      "alwaysVisibleHelp": "People can still change the color, but cannot hide this calendar.",
+      "feedUrlPlaceholder": "https://calendar.google.com/calendar/ical/…/basic.ics",
+      "searching": "Searching…"
+    },
+    "validation": {
+      "nameRequired": "Enter a calendar name",
+      "feedUrlRequired": "Enter the calendar's iCal address",
+      "targetsRequired": "Select at least one option"
+    },
+    "status": {
+      "synced": "Synced",
+      "syncedAgo": "Synced {{time}}",
+      "syncing": "Syncing…",
+      "error": {
+        "feed_unreachable": "Calendar address can't be reached",
+        "feed_invalid": "Calendar address doesn't return a valid calendar",
+        "feed_too_large": "Calendar is too large to sync",
+        "sync_failed": "Sync failed – it will be retried automatically",
+        "feed_access_denied": "Access denied – use the calendar's secret iCal address, or make the calendar public"
+      }
+    },
+    "delete": {
+      "title": "Delete shared calendar?",
+      "description": "\"{{name}}\" and its events will be removed for everyone. This can't be undone."
+    },
+    "details": {
+      "openLink": "Open event link"
+    },
+    "toast": {
+      "created": "Calendar added. Events will appear shortly.",
+      "updated": "Calendar updated",
+      "deleted": "Calendar deleted",
+      "syncQueued": "Calendar sync started",
+      "saveFailed": "Couldn't save the calendar",
+      "deleteFailed": "Couldn't delete the calendar",
+      "syncFailed": "Couldn't start the sync",
+      "preferencesFailed": "Couldn't update your calendar settings"
+    },
+    "errors": {
+      "notFound": "Calendar not found",
+      "invalidFeedUrl": "Enter a valid public https:// or webcal:// calendar address",
+      "targetsRequired": "Select at least one group or person",
+      "targetNotFound": "Some selected groups or people no longer exist",
+      "alwaysVisible": "This calendar is always visible and can't be hidden",
+      "syncCooldown": "The calendar was synced a moment ago. Try again in a minute."
+    },
+    "eventTitle": {
+      "private": "Private event",
+      "untitled": "Untitled event"
+    }
+  },
+  "courseVersion": {
+    "toast": {
+      "draftStarted": "Draft of the next version created. Your changes are saved to it.",
+      "draftDiscarded": "Draft discarded",
+      "versionPublished": "New course version published",
+      "wordingPublished": "Wording fixes published",
+      "forcedSwitchQueued": "Learners are being moved to the newest version",
+      "switchedToNewest": "You are now on the newest version of this course"
+    },
+    "bar": {
+      "forceSwitch": "Move learners to newest version",
+      "discardDraft": "Discard draft",
+      "publish": "Publish",
+      "preparingDraft": "Preparing draft…"
+    },
+    "forceSwitchDialog": {
+      "title": "Move learners to the newest version?",
+      "description": "Every learner still working through an older version moves to version {{version}}. Lessons that did not change keep their progress. Learners get an email and cannot switch back.",
+      "confirm": "Move learners"
+    },
+    "discardDialog": {
+      "title": "Discard this draft?",
+      "description": "All changes in the draft are deleted. Published versions stay as they are.",
+      "confirm": "Discard draft"
+    },
+    "publishDialog": {
+      "title": "Publish changes",
+      "loadingChanges": "Comparing the draft with the published version…",
+      "changesFailed": "The changes could not be compared. Try again, and if it keeps failing, contact support.",
+      "structuralSummary": "The course structure changed, so the draft becomes version {{version}}. Learners in progress stay on their version and can switch.",
+      "noChangesSummary": "The draft is the same as the published version. There is nothing to publish.",
+      "localesSummary": "The course languages changed, so the draft becomes version {{version}}. Learners keep their progress where lessons are unchanged.",
+      "chaptersChanged": "Chapters were added, removed or reordered.",
+      "untitledLesson": "Untitled lesson",
+      "publishWording": "Publish as fix ({{version}})",
+      "publishNewVersion": "Publish version {{version}}",
+      "wordingSummary_one": "Only wording changed ({{count}} change). You can publish it as a fix to the current version ({{version}}).",
+      "wordingSummary_other": "Only wording changed ({{count}} changes). You can publish it as a fix to the current version ({{version}}).",
+      "lessonsToRedo_one": "Learners who switch will need to redo {{count}} lesson.",
+      "lessonsToRedo_other": "Learners who switch will need to redo {{count}} lessons.",
+      "lessonStatus": {
+        "added": "Added",
+        "removed": "Removed",
+        "identical": "Unchanged",
+        "wording": "Wording",
+        "structural": "Changed"
+      }
+    },
+    "learnerBanner": {
+      "title": "A new version of this course is available",
+      "switch": "Switch to {{version}}",
+      "confirmTitle": "Switch to version {{version}}?",
+      "confirm": "Switch",
+      "confirmKeepsProgress": "Your progress carries over.",
+      "confirmLessonsToRedo_one": "{{count}} changed lesson will need to be redone.",
+      "confirmLessonsToRedo_other": "{{count}} changed lessons will need to be redone.",
+      "confirmStartsOver": "You'll start the new version from the beginning.",
+      "confirmNoWayBack": "You can't switch back."
+    },
+    "history": {
+      "completedBeforeVersioning": "Completed before versioning",
+      "completedOn": "Completed {{date}}",
+      "switchedAway": "Switched to a newer version",
+      "replacedByRepetition": "Replaced by a repetition",
+      "inProgress": "In progress",
+      "title": "Version history: {{name}}",
+      "description": "Each run through the course, with the version it used and the lessons done in it.",
+      "empty": "This learner has not started the course yet.",
+      "version": "Version {{version}}",
+      "repetition": "Repetition",
+      "startedOn": "Started {{date}}",
+      "quizScore": "{{score}}%",
+      "notCompleted": "Not completed"
+    },
+    "report": {
+      "versionColumn": "Version",
+      "completedVersion": "Completed {{version}}",
+      "filterByVersion": "Filter by version",
+      "allVersions": "All versions"
+    },
+    "errors": {
+      "alreadyOnNewestVersion": "You are already on the newest version of this course.",
+      "alreadyOnNewerVersion": "You are already on this version of the course or a newer one.",
+      "learnerCompletedVersion": "You completed this version of the course, so you keep it.",
+      "courseNotFound": "Course not found.",
+      "draftNotFound": "This course has no draft.",
+      "draftRequired": "Learners have started this version. Changes go into a draft of the next version.",
+      "editDraftInstead": "This course has a draft. Make changes in the draft.",
+      "learnerNotFound": "Learner not found.",
+      "manageAccessRequired": "You do not have permission to manage this course's versions.",
+      "noChanges": "The draft has no changes to publish.",
+      "notEnrolled": "You are not enrolled in this course.",
+      "notFound": "Course version not found.",
+      "notStarted": "You have not started this course yet.",
+      "scormCourseNotVersioned": "SCORM courses do not have versions.",
+      "languagesNeedNewVersion": "The draft changes the course languages. Publish it as a new version.",
+      "structuralChanges": "The draft changes the course structure. Publish it as a new version.",
+      "versionFrozen": "This version is no longer editable because a newer version exists.",
+      "draftStartedSelectAgain": "A draft of the next version was created. Select the lesson again and send your request."
+    },
+    "versionHistory": {
+      "version": "Version {{version}}",
+      "current": "Current"
+    },
+    "versionViewer": {
+      "readOnly": "Read-only",
+      "backToEditing": "Back to editing"
+    },
+    "versionSelect": {
+      "editing": "Editable version",
+      "editingDraft": "Draft of next version"
+    }
   }
 }

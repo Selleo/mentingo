@@ -24,6 +24,7 @@ import {
   ALLOWED_LESSON_IMAGE_FILE_TYPES,
   MAX_AVATAR_FILE_SIZE_BYTES,
   MAX_FILE_SIZE_BYTES,
+  requireDefined,
 } from "@repo/shared";
 import { Type } from "@sinclair/typebox";
 import { memoryStorage } from "multer";
@@ -317,7 +318,7 @@ export class UserController {
         userInfo.data,
         request.body,
       );
-      await FileGuard.validateFile(userAvatar!, {
+      await FileGuard.validateFile(requireDefined(userAvatar, "MCP upload grant requires a file"), {
         allowedTypes: ALLOWED_LESSON_IMAGE_FILE_TYPES,
         maxSize: MAX_AVATAR_FILE_SIZE_BYTES,
       });

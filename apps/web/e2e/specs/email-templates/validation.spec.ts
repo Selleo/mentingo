@@ -14,7 +14,7 @@ test("incomplete button validation prevents saving until the administrator fixes
 }) => {
   await withWorkerPage(USER_ROLE.admin, async ({ page }) => {
     const template = await createEmailTemplate();
-    await openEmailTemplateFlow(page, template.id!);
+    await openEmailTemplateFlow(page, template.id);
     await page.getByTestId(EMAIL_TEMPLATES_HANDLES.PALETTE_BLOCK("button")).click();
     await editEmailButtonFlow(page, { label: "", url: "" });
     await saveEmailDraftFlow(page);
@@ -22,7 +22,7 @@ test("incomplete button validation prevents saving until the administrator fixes
     await expect(invalidBlock).toHaveAttribute("aria-describedby", /-error$/);
     const errorId = await invalidBlock.getAttribute("aria-describedby");
     await expect(page.locator(`[id="${errorId}"]`)).toBeVisible();
-    expect((await factory.getById(template.id!)).content).toEqual(template.content);
+    expect((await factory.getById(template.id)).content).toEqual(template.content);
     await editEmailButtonFlow(page, { label: "Start learning", url: "https://example.com/learn" });
     await expect(invalidBlock).not.toHaveAttribute("aria-describedby", /-error$/);
     await page.locator(`[id="${errorId}"]`).waitFor({ state: "detached" });
@@ -30,7 +30,7 @@ test("incomplete button validation prevents saving until the administrator fixes
     await saveEmailDraftFlow(page);
     await expect(page.getByTestId(EMAIL_TEMPLATES_HANDLES.SAVE_MENU)).toBeDisabled();
     await expect
-      .poll(async () => (await factory.getById(template.id!)).content.en?.content.at(-1))
+      .poll(async () => (await factory.getById(template.id)).content.en?.content.at(-1))
       .toEqual({
         type: "button",
         attrs: { label: "Start learning", url: "https://example.com/learn" },
@@ -49,10 +49,10 @@ test("publishing an incomplete base-language subject fails without activating th
 }) => {
   await withWorkerPage(USER_ROLE.admin, async ({ page }) => {
     const template = await createEmailTemplate({ subject: { en: "" } });
-    await openEmailTemplateFlow(page, template.id!);
+    await openEmailTemplateFlow(page, template.id);
     await page.getByTestId(EMAIL_TEMPLATES_HANDLES.PUBLISH).click();
     await page.getByTestId(EMAIL_TEMPLATES_HANDLES.CONFIRM).click();
     await expect(page.getByTestId(EMAIL_TEMPLATES_HANDLES.ERROR)).toBeVisible();
-    await expect.poll(async () => (await factory.getById(template.id!)).status).toBe("draft");
+    await expect.poll(async () => (await factory.getById(template.id)).status).toBe("draft");
   });
 });
