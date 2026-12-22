@@ -70,59 +70,71 @@ export default function PersonalDetailsForm({ canEditContactDetails }: PersonalD
     register,
     handleSubmit,
     reset,
-    formState: { errors, dirtyFields, isDirty },
+    resetField,
+    formState: { errors, dirtyFields, isDirty, isSubmitting },
   } = useForm<PersonalDetailsFormValues>({
     resolver: zodResolver(createPersonalDetailsSchema(t)),
     defaultValues: savedValues,
   });
 
-  const { mutate: updateUserProfile, isPending: isUpdatingProfile } = useUpdateUserProfile({
+  const { mutateAsync: updateUserProfile } = useUpdateUserProfile({
     handleOnSuccess: () => setPendingPhoto(undefined),
   });
-  const { mutate: upsertUserDetails, isPending: isUpdatingContactDetails } = useUpsertUserDetails();
+  const { mutateAsync: upsertUserDetails } = useUpsertUserDetails();
 
   const hasPendingPhoto = pendingPhoto !== undefined;
   const hasChanges = isDirty || hasPendingPhoto;
-  const isSaving = isUpdatingProfile || isUpdatingContactDetails;
 
   const discardChanges = () => {
-    reset(savedValues);
+    reset();
     setPendingPhoto(undefined);
   };
 
-  const savePersonalDetails = (values: PersonalDetailsFormValues) => {
+  const markFieldsAsSaved = (
+    fields: readonly (keyof PersonalDetailsFormValues)[],
+    values: PersonalDetailsFormValues,
+  ) => fields.forEach((field) => resetField(field, { defaultValue: values[field] }));
+
+  const saveContactDetails = async (values: PersonalDetailsFormValues) => {
+    await upsertUserDetails({
+      data: {
+        description: values.description,
+        contactEmail: values.contactEmail,
+        contactPhoneNumber: values.contactPhoneNumber,
+        jobTitle: values.jobTitle,
+      },
+    });
+    markFieldsAsSaved(CONTACT_FIELDS, values);
+  };
+
+  const saveProfile = async (values: PersonalDetailsFormValues) => {
+    await updateUserProfile({
+      id: currentUser?.id ?? "",
+      data: {
+        firstName: values.firstName,
+        lastName: values.lastName,
+        ...(pendingPhoto === null && { userAvatar: null }),
+      },
+      userAvatar: pendingPhoto ?? undefined,
+    });
+    markFieldsAsSaved(PROFILE_FIELDS, values);
+  };
+
+  const savePersonalDetails = async (values: PersonalDetailsFormValues) => {
     const hasProfileChanges = hasPendingPhoto || PROFILE_FIELDS.some((field) => dirtyFields[field]);
     const hasContactChanges =
       canEditContactDetails && CONTACT_FIELDS.some((field) => dirtyFields[field]);
 
-    if (hasContactChanges) {
-      upsertUserDetails({
-        data: {
-          description: values.description,
-          contactEmail: values.contactEmail,
-          contactPhoneNumber: values.contactPhoneNumber,
-          jobTitle: values.jobTitle,
-        },
-      });
+    try {
+      if (hasContactChanges) await saveContactDetails(values);
+      if (hasProfileChanges) await saveProfile(values);
+    } catch {
+      // The mutation hooks show the error; fields that were not saved stay dirty for a retry.
     }
-
-    if (hasProfileChanges) {
-      updateUserProfile({
-        id: currentUser?.id ?? "",
-        data: {
-          firstName: values.firstName,
-          lastName: values.lastName,
-          ...(pendingPhoto === null && { userAvatar: null }),
-        },
-        userAvatar: pendingPhoto ?? undefined,
-      });
-    }
-
-    reset(values);
   };
 
   return (
-    <form id="user-details" onSubmit={handleSubmit(savePersonalDetails)}>
+    <form id="user-details" noValidate onSubmit={handleSubmit(savePersonalDetails)}>
       <SettingsSection
         title={t("settings.account.personalDetails.title")}
         description={t("settings.account.personalDetails.description")}
@@ -132,7 +144,7 @@ export default function PersonalDetailsForm({ canEditContactDetails }: PersonalD
             <Button
               type="button"
               variant="outline"
-              disabled={!hasChanges || isSaving}
+              disabled={!hasChanges || isSubmitting}
               onClick={discardChanges}
               data-testid={SETTINGS_PAGE_HANDLES.USER_DETAILS_CANCEL}
             >
@@ -140,7 +152,7 @@ export default function PersonalDetailsForm({ canEditContactDetails }: PersonalD
             </Button>
             <Button
               type="submit"
-              disabled={!hasChanges || isSaving}
+              disabled={!hasChanges || isSubmitting}
               data-testid={SETTINGS_PAGE_HANDLES.USER_DETAILS_SAVE}
             >
               {t("settings.account.saveChanges")}
@@ -148,108 +160,112 @@ export default function PersonalDetailsForm({ canEditContactDetails }: PersonalD
           </>
         }
       >
-        <div className="md:col-span-2">
-          <ProfilePhotoField
-            userName={`${savedValues.firstName} ${savedValues.lastName}`}
-            savedPhotoUrl={currentUserDetails?.profilePictureUrl ?? null}
-            pendingPhoto={pendingPhoto}
-            onPendingPhotoChange={setPendingPhoto}
-          />
-        </div>
+        <fieldset disabled={isSubmitting} className="contents">
+          <div className="md:col-span-2">
+            <ProfilePhotoField
+              userName={`${savedValues.firstName} ${savedValues.lastName}`}
+              savedPhotoUrl={currentUserDetails?.profilePictureUrl ?? null}
+              pendingPhoto={pendingPhoto}
+              onPendingPhotoChange={setPendingPhoto}
+            />
+          </div>
 
-        <div className="flex flex-col gap-mds-8">
-          <Label htmlFor="firstName" className={FIELD_LABEL_CLASS_NAME}>
-            {t("settings.account.field.firstName")}
-          </Label>
-          <Input
-            id="firstName"
-            data-testid={SETTINGS_PAGE_HANDLES.USER_DETAILS_FIRST_NAME}
-            className={cn({ [INVALID_FIELD_CLASS_NAME]: errors.firstName })}
-            {...register("firstName")}
-          />
-          {errors.firstName?.message && <FormValidationError message={errors.firstName.message} />}
-        </div>
+          <div className="flex flex-col gap-mds-8">
+            <Label htmlFor="firstName" className={FIELD_LABEL_CLASS_NAME}>
+              {t("settings.account.field.firstName")}
+            </Label>
+            <Input
+              id="firstName"
+              data-testid={SETTINGS_PAGE_HANDLES.USER_DETAILS_FIRST_NAME}
+              className={cn({ [INVALID_FIELD_CLASS_NAME]: errors.firstName })}
+              {...register("firstName")}
+            />
+            {errors.firstName?.message && (
+              <FormValidationError message={errors.firstName.message} />
+            )}
+          </div>
 
-        <div className="flex flex-col gap-mds-8">
-          <Label htmlFor="lastName" className={FIELD_LABEL_CLASS_NAME}>
-            {t("settings.account.field.lastName")}
-          </Label>
-          <Input
-            id="lastName"
-            data-testid={SETTINGS_PAGE_HANDLES.USER_DETAILS_LAST_NAME}
-            className={cn({ [INVALID_FIELD_CLASS_NAME]: errors.lastName })}
-            {...register("lastName")}
-          />
-          {errors.lastName?.message && <FormValidationError message={errors.lastName.message} />}
-        </div>
+          <div className="flex flex-col gap-mds-8">
+            <Label htmlFor="lastName" className={FIELD_LABEL_CLASS_NAME}>
+              {t("settings.account.field.lastName")}
+            </Label>
+            <Input
+              id="lastName"
+              data-testid={SETTINGS_PAGE_HANDLES.USER_DETAILS_LAST_NAME}
+              className={cn({ [INVALID_FIELD_CLASS_NAME]: errors.lastName })}
+              {...register("lastName")}
+            />
+            {errors.lastName?.message && <FormValidationError message={errors.lastName.message} />}
+          </div>
 
-        {canEditContactDetails && (
-          <>
-            <div className="flex flex-col gap-mds-8">
-              <Label htmlFor="jobTitle" className={FIELD_LABEL_CLASS_NAME}>
-                {t("changeUserInformationView.field.jobTitle")}
-              </Label>
-              <Input
-                id="jobTitle"
-                data-testid={SETTINGS_PAGE_HANDLES.USER_DETAILS_JOB_TITLE}
-                placeholder={t("changeUserInformationView.placeholder.jobTitle")}
-                {...register("jobTitle")}
-              />
-            </div>
+          {canEditContactDetails && (
+            <>
+              <div className="flex flex-col gap-mds-8">
+                <Label htmlFor="jobTitle" className={FIELD_LABEL_CLASS_NAME}>
+                  {t("changeUserInformationView.field.jobTitle")}
+                </Label>
+                <Input
+                  id="jobTitle"
+                  data-testid={SETTINGS_PAGE_HANDLES.USER_DETAILS_JOB_TITLE}
+                  placeholder={t("changeUserInformationView.placeholder.jobTitle")}
+                  {...register("jobTitle")}
+                />
+              </div>
 
-            <div className="flex flex-col gap-mds-8">
-              <Label htmlFor="contactPhoneNumber" className={FIELD_LABEL_CLASS_NAME}>
-                {t("changeUserInformationView.field.phoneNumber")}
-              </Label>
-              <Input
-                id="contactPhoneNumber"
-                type="tel"
-                data-testid={SETTINGS_PAGE_HANDLES.USER_DETAILS_CONTACT_PHONE}
-                placeholder={t("changeUserInformationView.placeholder.phoneNumber")}
-                {...register("contactPhoneNumber")}
-              />
-            </div>
+              <div className="flex flex-col gap-mds-8">
+                <Label htmlFor="contactPhoneNumber" className={FIELD_LABEL_CLASS_NAME}>
+                  {t("changeUserInformationView.field.phoneNumber")}
+                </Label>
+                <Input
+                  id="contactPhoneNumber"
+                  type="tel"
+                  data-testid={SETTINGS_PAGE_HANDLES.USER_DETAILS_CONTACT_PHONE}
+                  placeholder={t("changeUserInformationView.placeholder.phoneNumber")}
+                  {...register("contactPhoneNumber")}
+                />
+              </div>
 
-            <div className="flex flex-col gap-mds-8 md:col-span-2">
-              <Label htmlFor="contactEmail" className={FIELD_LABEL_CLASS_NAME}>
-                {t("changeUserInformationView.field.email")}
-              </Label>
-              <Input
-                id="contactEmail"
-                type="email"
-                data-testid={SETTINGS_PAGE_HANDLES.USER_DETAILS_CONTACT_EMAIL}
-                placeholder="user@email.com"
-                className={cn({ [INVALID_FIELD_CLASS_NAME]: errors.contactEmail })}
-                {...register("contactEmail")}
-              />
-              {errors.contactEmail ? (
-                <p
-                  className="text-xs text-red-500"
-                  data-testid={SETTINGS_PAGE_HANDLES.USER_DETAILS_CONTACT_EMAIL_ERROR}
-                >
-                  {errors.contactEmail.message}
-                </p>
-              ) : (
-                <small className="text-mds-button-sm text-mds-text-muted">
-                  {t("settings.account.field.contactEmailHint")}
-                </small>
-              )}
-            </div>
+              <div className="flex flex-col gap-mds-8 md:col-span-2">
+                <Label htmlFor="contactEmail" className={FIELD_LABEL_CLASS_NAME}>
+                  {t("changeUserInformationView.field.email")}
+                </Label>
+                <Input
+                  id="contactEmail"
+                  type="email"
+                  data-testid={SETTINGS_PAGE_HANDLES.USER_DETAILS_CONTACT_EMAIL}
+                  placeholder="user@email.com"
+                  className={cn({ [INVALID_FIELD_CLASS_NAME]: errors.contactEmail })}
+                  {...register("contactEmail")}
+                />
+                {errors.contactEmail ? (
+                  <p
+                    className="text-xs text-red-500"
+                    data-testid={SETTINGS_PAGE_HANDLES.USER_DETAILS_CONTACT_EMAIL_ERROR}
+                  >
+                    {errors.contactEmail.message}
+                  </p>
+                ) : (
+                  <small className="text-mds-button-sm text-mds-text-muted">
+                    {t("settings.account.field.contactEmailHint")}
+                  </small>
+                )}
+              </div>
 
-            <div className="flex flex-col gap-mds-8 md:col-span-2">
-              <Label htmlFor="description" className={FIELD_LABEL_CLASS_NAME}>
-                {t("settings.account.field.about")}
-              </Label>
-              <Textarea
-                id="description"
-                data-testid={SETTINGS_PAGE_HANDLES.USER_DETAILS_DESCRIPTION}
-                placeholder={t("changeUserInformationView.placeholder.description")}
-                className="min-h-[9rem] resize-none"
-                {...register("description")}
-              />
-            </div>
-          </>
-        )}
+              <div className="flex flex-col gap-mds-8 md:col-span-2">
+                <Label htmlFor="description" className={FIELD_LABEL_CLASS_NAME}>
+                  {t("settings.account.field.about")}
+                </Label>
+                <Textarea
+                  id="description"
+                  data-testid={SETTINGS_PAGE_HANDLES.USER_DETAILS_DESCRIPTION}
+                  placeholder={t("changeUserInformationView.placeholder.description")}
+                  className="min-h-[9rem] resize-none"
+                  {...register("description")}
+                />
+              </div>
+            </>
+          )}
+        </fieldset>
       </SettingsSection>
     </form>
   );

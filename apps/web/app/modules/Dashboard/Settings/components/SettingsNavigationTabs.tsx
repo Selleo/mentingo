@@ -1,7 +1,9 @@
 import { useSearchParams } from "@remix-run/react";
+import { Suspense } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import Loader from "~/modules/common/Loader/Loader";
 
 import { SETTINGS_PAGE_HANDLES } from "../../../../../e2e/data/settings/handles";
 import { SETTINGS_TAB_QUERY_PARAM } from "../constants";
@@ -82,7 +84,7 @@ export function SettingsNavigationTabs({ tabs }: SettingsNavigationTabsProps) {
                 key={value}
                 value={value}
                 data-testid={tabTestId}
-                className="relative h-mds-40 shrink-0 justify-start gap-mds-12 rounded-mds-highlight px-mds-12 py-0 text-[15px] font-medium text-mds-text-secondary transition-colors duration-mds-control ease-mds-out hover:bg-primary-50 hover:text-mds-text data-[state=active]:bg-primary-100 data-[state=active]:text-primary-800 data-[state=active]:shadow-none lg:w-full"
+                className="relative h-mds-40 shrink-0 justify-start gap-mds-12 rounded-mds-highlight px-mds-12 py-0 text-sm font-medium text-mds-text-secondary transition-colors duration-mds-control ease-mds-out hover:bg-primary-50 hover:text-mds-text data-[state=active]:bg-primary-100 data-[state=active]:text-primary-800 data-[state=active]:shadow-none lg:w-full"
               >
                 <Icon className="size-mds-icon-md shrink-0" aria-hidden="true" />
                 {label}
@@ -105,7 +107,15 @@ export function SettingsNavigationTabs({ tabs }: SettingsNavigationTabsProps) {
               className="m-0 flex flex-col gap-mds-24"
               data-testid={contentTestId}
             >
-              {content}
+              <Suspense
+                fallback={
+                  <div className="flex h-full items-center justify-center">
+                    <Loader />
+                  </div>
+                }
+              >
+                {content}
+              </Suspense>
             </TabsContent>
           ))}
         </div>

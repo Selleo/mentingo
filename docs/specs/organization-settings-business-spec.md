@@ -24,7 +24,7 @@ Administrators who can manage settings can request more Voice Mentor time from t
 - Require SSO sign-in by turning off password login in the organization's login methods.
 - Require invite-only registration when open self-registration should be disabled.
 - Enable or disable user email triggers used by operational learning workflows.
-- Require MFA for selected roles.
+- Require MFA for selected roles, including group managers.
 - Let signed-in learners browse public free courses before enrolling, using an optional course-preview setting.
 - Set the default course currency when Stripe-based course pricing is configured.
 - Set, change, or clear the tenant age limit.
@@ -38,19 +38,25 @@ Organization Settings help administrators keep Mentingo aligned with company pol
 
 ## How It Works
 
-An administrator opens Settings and uses the Organization tab to review configuration status and adjust tenant-wide controls. New tenants start with invite-only registration enabled, and an administrator can allow self-registration when appropriate. Mentingo shows controls that are relevant to the current tenant setup, such as login methods only for administrators who can manage environment settings and default currency only when Stripe is configured. There is no separate SSO enforcement switch: an organization that wants SSO-only access turns off password login, and tenants that had the former switch enabled were migrated to password login turned off.
+Settings are grouped into tabs in a side menu: Account, Notifications, Security, Organization, Login methods, Platform appearance, Features, and Integrations. Personal details, the profile photo, interface language, and onboarding reset are in Account; discussion and administrator notification preferences are in Notifications; the password is in Security. Each user sees only the tabs their permissions allow, and the page address keeps the open tab.
 
-Changes are saved through dedicated settings controls and immediately affect the tenant's platform behavior. Login-page documents can be added with a display name, previewed, and removed; these files are available publicly on the login page so unauthenticated learners or visitors can access the organization's supporting materials.
+An administrator uses the Organization tab to review configuration status and adjust registration, currency, age limit, and live-training limits. The Login methods tab holds sign-in methods, MFA requirements by role, and login-page documents. New tenants start with invite-only registration enabled, and an administrator can allow self-registration when appropriate. Mentingo shows controls that are relevant to the current tenant setup, such as login methods only for administrators who can manage environment settings and default currency only when Stripe is configured. There is no separate SSO enforcement switch: an organization that wants SSO-only access turns off password login, and tenants that had the former switch enabled were migrated to password login turned off.
+
+The invite-only switch has its own section and applies as soon as it is changed. The registration form is saved or cancelled separately. Other changes are saved through dedicated settings controls and immediately affect the tenant's platform behavior.
+
+When personal details are only partly saved because a request fails, the saved part is kept and the rest stays in the form so the user can try again or cancel it.
+
+Login-page documents can be added with a display name, previewed, and removed, and the add option is hidden once the document limit is reached; these files are available publicly on the login page so unauthenticated learners or visitors can access the organization's supporting materials.
 
 The public course preview switch starts disabled. When enabled, signed-in learners can browse published, unarchived free courses before enrolling. Students with AI access can chat with mentors and restart their preview conversations without enrolling or entering Learn mode. Lesson pages explain that quizzes and learning progress require enrollment and offer an enrollment action. Administrators previewing a course see a Learn-mode action instead. Paid lessons retain their existing access rules, and anonymous course access remains a separate setting.
 
-The Features tab gathers every platform feature switch in one place, as cards for course settings, Q&A, news, knowledge base, development paths, gamification, and leaderboards. Each switch shows the icon of the feature's page in the sidebar. Visitor access for news, knowledge base, and Q&A and the leaderboard visibility mode stay disabled until their feature is on, and leaderboards stay locked until gamification is on. Features that depend on an integration, such as live training, cannot be switched on until it is configured and link to the matching integration. Turning a feature off asks for confirmation and explains that nothing is deleted. Branding, theme, and the course-list layout remain under Platform customization.
+The Features tab gathers every platform feature switch in one place, as cards for course settings, Q&A, news, knowledge base, development paths, gamification, and leaderboards. Each switch shows the icon of the feature's page in the sidebar. Visitor access for news, knowledge base, and Q&A and the leaderboard visibility mode stay disabled until their feature is on, and leaderboards stay locked until gamification is on. Features that depend on an integration, such as live training, cannot be switched on until it is configured and link to the matching integration. Turning a feature off asks for confirmation and explains that nothing is deleted. Branding, theme, and the course-list layout remain under Platform appearance.
 
 Users without settings-management access do not see administrator organization controls. The Settings navigation also adapts by showing only the tabs and cards the current user's permissions allow.
 
 ## Key Technical Context
 
-- The Organization tab is assembled in `apps/web/app/modules/Dashboard/Settings/components/admin/OrganizationTabContent.tsx`.
+- The Organization tab is assembled in `apps/web/app/modules/Dashboard/Settings/components/admin/OrganizationTabContent.tsx` and the Login methods tab in `LoginMethodsTabContent.tsx` in the same directory.
 - Organization settings are handled by `apps/api/src/settings/settings.controller.ts` and the settings service, with public global settings used where unauthenticated pages need tenant configuration.
 - Administrative changes require `PERMISSIONS.SETTINGS_MANAGE`.
 - Settings behavior is tenant-scoped and stored in global tenant settings rather than per-user settings.

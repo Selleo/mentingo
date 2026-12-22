@@ -3,8 +3,9 @@ import { useStripeConfigured } from "~/api/queries/useStripeConfigured";
 import { AgeLimitSelect } from "./AgeLimitSelect";
 import { ConfigurationStatus } from "./ConfigurationStatus";
 import { DefaultCourseCurrencySelect } from "./DefaultCourseCurrencySelect";
+import { InviteOnlyRegistration } from "./InviteOnlyRegistration";
 import { LiveTrainingMaxParallelSessionsSetting } from "./LiveTrainingMaxParallelSessionsSetting";
-import { RegistrationSettings } from "./RegistrationSettings";
+import { RegistrationFormBuilder } from "./RegistrationFormBuilder";
 import { VoiceUsage } from "./VoiceUsage";
 
 import type { GlobalSettings } from "../../types";
@@ -23,10 +24,8 @@ export default function OrganizationTabContent({
   return (
     <>
       <ConfigurationStatus />
-      <RegistrationSettings
-        inviteOnlyRegistration={globalSettings.inviteOnlyRegistration}
-        canManageRegistrationForm={canManageUsers}
-      />
+      <InviteOnlyRegistration inviteOnlyRegistration={globalSettings.inviteOnlyRegistration} />
+      {canManageUsers && <RegistrationFormBuilder />}
       {stripeConfigured?.enabled && (
         <DefaultCourseCurrencySelect currentCurrency={globalSettings.defaultCourseCurrency} />
       )}

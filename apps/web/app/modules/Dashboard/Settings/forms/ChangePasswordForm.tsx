@@ -34,7 +34,7 @@ const getChangePasswordSchema = (hasPassword: boolean) =>
     });
 
 export default function ChangePasswordForm() {
-  const { mutate: changePassword } = useChangePassword();
+  const { mutateAsync: changePassword } = useChangePassword();
   const { t } = useTranslation();
 
   const {
@@ -57,10 +57,10 @@ export default function ChangePasswordForm() {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isValid },
+    formState: { errors, isValid, isSubmitting },
   } = methods;
 
-  const onSubmit = (data: ChangePasswordBody) => {
+  const onSubmit = async (data: ChangePasswordBody) => {
     const passwordData = hasPassword
       ? data
       : {
@@ -68,8 +68,12 @@ export default function ChangePasswordForm() {
           confirmPassword: data.confirmPassword,
         };
 
-    changePassword({ data: passwordData, hasPassword });
-    reset();
+    try {
+      await changePassword({ data: passwordData, hasPassword });
+      reset();
+    } catch {
+      // The mutation hook shows the error; the entered values stay in the form for a retry.
+    }
   };
 
   return (
@@ -87,7 +91,7 @@ export default function ChangePasswordForm() {
           contentClassName="grid grid-cols-1 gap-mds-16 md:grid-cols-2"
           footer={
             <Button
-              disabled={!isValid}
+              disabled={!isValid || isSubmitting}
               type="submit"
               data-testid={SETTINGS_PAGE_HANDLES.PASSWORD_SAVE}
             >

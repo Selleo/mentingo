@@ -169,13 +169,13 @@ export function RegistrationFormBuilderField({
         {labelPreview || headingLabel}
       </button>
       {isArchived && (
-        <span className="shrink-0 rounded-mds-pill bg-mds-bg-subtle px-mds-12 py-mds-4 font-mds-display text-[11px] font-semibold uppercase tracking-[0.1em] text-mds-text-secondary">
+        <span className="shrink-0 rounded-mds-pill bg-mds-bg-subtle px-mds-12 py-mds-4 font-mds-display text-mds-button-sm font-semibold uppercase tracking-[0.1em] text-mds-text-secondary">
           {t("registrationFormBuilder.field.archivedBadge")}
         </span>
       )}
       <span
         className={cn(
-          "shrink-0 rounded-mds-pill px-mds-12 py-mds-4 font-mds-display text-[11px] font-semibold uppercase tracking-[0.1em]",
+          "shrink-0 rounded-mds-pill px-mds-12 py-mds-4 font-mds-display text-mds-button-sm font-semibold uppercase tracking-[0.1em]",
           isRequired
             ? "bg-primary-100 text-primary-800"
             : "border border-primary-200 text-primary-700",

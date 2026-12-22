@@ -5358,7 +5358,6 @@
     },
     "sectionTitle": "Registration",
     "sectionDescription": "Who can join the platform and how.",
-    "consentsTitle": "Registration form · consents",
     "inviteOnlyTitle": "Invite-only registration",
     "inviteOnlyDescription": "Only people invited by an administrator can create an account"
   },

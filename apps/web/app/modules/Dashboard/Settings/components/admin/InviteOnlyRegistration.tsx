@@ -2,27 +2,19 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useUpdateInviteOnlyRegistration } from "~/api/mutations/admin/useUpdateInviteOnlyRegistration";
-import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
 import { Switch } from "~/components/ui/switch";
 
 import { SETTINGS_PAGE_HANDLES } from "../../../../../../e2e/data/settings/handles";
 import { SettingsSection } from "../SettingsSection";
 
-import { REGISTRATION_FORM_ID, RegistrationFormBuilder } from "./RegistrationFormBuilder";
-
-type RegistrationSettingsProps = {
+type InviteOnlyRegistrationProps = {
   inviteOnlyRegistration: boolean;
-  canManageRegistrationForm: boolean;
 };
 
-export function RegistrationSettings({
-  inviteOnlyRegistration,
-  canManageRegistrationForm,
-}: RegistrationSettingsProps) {
+export function InviteOnlyRegistration({ inviteOnlyRegistration }: InviteOnlyRegistrationProps) {
   const { t } = useTranslation();
   const [isInviteOnly, setIsInviteOnly] = useState(inviteOnlyRegistration);
-  const [isRegistrationFormDirty, setIsRegistrationFormDirty] = useState(false);
   const { mutate: toggleInviteOnlyRegistration, isPending } = useUpdateInviteOnlyRegistration();
 
   const changeInviteOnly = (isEnabled: boolean) => {
@@ -38,29 +30,6 @@ export function RegistrationSettings({
       data-testid={SETTINGS_PAGE_HANDLES.INVITE_ONLY_REGISTRATION_CARD}
       title={t("registrationFormBuilder.sectionTitle")}
       description={t("registrationFormBuilder.sectionDescription")}
-      contentClassName="flex flex-col gap-mds-24"
-      footer={
-        canManageRegistrationForm && (
-          <>
-            <Button
-              type="reset"
-              form={REGISTRATION_FORM_ID}
-              variant="outline"
-              disabled={!isRegistrationFormDirty}
-            >
-              {t("common.button.cancel")}
-            </Button>
-            <Button
-              type="submit"
-              form={REGISTRATION_FORM_ID}
-              disabled={!isRegistrationFormDirty}
-              data-testid={SETTINGS_PAGE_HANDLES.REGISTRATION_FORM_SAVE}
-            >
-              {t("settings.account.saveChanges")}
-            </Button>
-          </>
-        )
-      }
     >
       <div className="flex items-center justify-between gap-mds-24">
         <div className="flex flex-col gap-mds-4">
@@ -82,11 +51,6 @@ export function RegistrationSettings({
           data-testid={SETTINGS_PAGE_HANDLES.INVITE_ONLY_REGISTRATION_SWITCH}
         />
       </div>
-      {canManageRegistrationForm && (
-        <div>
-          <RegistrationFormBuilder onDirtyChange={setIsRegistrationFormDirty} />
-        </div>
-      )}
     </SettingsSection>
   );
 }

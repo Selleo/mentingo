@@ -90,7 +90,6 @@ export const SETTINGS_PAGE_HANDLES = {
   GOOGLE_CALENDAR_DISCONNECT_CONFIRM: "settings-google-calendar-disconnect-confirm",
   INVITE_ONLY_REGISTRATION_CARD: "settings-invite-only-registration-card",
   INVITE_ONLY_REGISTRATION_SWITCH: "settings-invite-only-registration-switch",
-  INVITE_ONLY_REGISTRATION_SAVE: "settings-invite-only-registration-save",
   USER_EMAIL_TRIGGERS_CARD: "settings-user-email-triggers-card",
   userEmailTriggerSwitch: (triggerKey: string) => `settings-user-email-trigger-${triggerKey}`,
   MFA_ENFORCEMENT_CARD: "settings-mfa-enforcement-card",
