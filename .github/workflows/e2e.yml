@@ -273,7 +273,7 @@ jobs:
           docker run --rm --network host "${api_env[@]}" mentingo-e2e-api migrate
           pnpm --filter api db:seed-e2e
           docker run -d --name e2e-api --network host "${api_env[@]}" mentingo-e2e-api server
-          docker run -d --name e2e-web -p 8080:8080 mentingo-e2e-web
+          docker run -d --name e2e-web --network host -e CSP_API_URL=http://127.0.0.1:3000 mentingo-e2e-web
           caddy start --config apps/web/Caddyfile.e2e-images
 
           for i in {1..120}; do

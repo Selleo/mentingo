@@ -124,6 +124,16 @@ export class BunnyStreamService {
     });
   }
 
+  /** The tenant's CDN host, without requiring the rest of the Bunny configuration to be set. */
+  async getCdnUrl(): Promise<string | null> {
+    const cdnUrl = await this.envService
+      .getEnv("BUNNY_STREAM_CDN_URL")
+      .then(({ value }) => value)
+      .catch(() => this.configService.get<string>("bunny.BUNNY_STREAM_CDN_URL"));
+
+    return cdnUrl || null;
+  }
+
   async isConfigured(): Promise<boolean> {
     const [apiKey, readOnlyApiKey, libraryId, cdnUrl, tokenSigningKey] = await Promise.all([
       this.envService

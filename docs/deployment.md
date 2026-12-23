@@ -620,6 +620,9 @@ video library for the tenant before starting the API container.
         restart: unless-stopped
         logging: *default-logging
         env_file: .env.prd.ui
+        environment:
+          # Turns on the full Content-Security-Policy; see docs/security/content-security-policy.md
+          CSP_API_URL: http://app:3000
         ports:
           - "3080:8080"
 
