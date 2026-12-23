@@ -26167,6 +26167,70 @@
         }
       }
     },
+    "/api/super-admin/dead-outbox-events": {
+      "get": {
+        "operationId": "DeadOutboxEventsController_listDeadOutboxEvents",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "perPage",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListDeadOutboxEventsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/super-admin/dead-outbox-events/replay": {
+      "post": {
+        "operationId": "DeadOutboxEventsController_replayDeadOutboxEvents",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplayDeadOutboxEventsBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayDeadOutboxEventsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/gamification/users/{userId}": {
       "get": {
         "operationId": "GamificationController_getUserGamificationProfile",
@@ -196162,6 +196226,127 @@
             },
             "required": [
               "url"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ListDeadOutboxEventsResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "eventType": {
+                  "type": "string"
+                },
+                "lastError": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "tenantId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "tenantName": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "diedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "eventType",
+                "lastError",
+                "tenantId",
+                "tenantName",
+                "createdAt",
+                "diedAt"
+              ]
+            }
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "totalItems": {
+                "type": "number"
+              },
+              "page": {
+                "type": "number"
+              },
+              "perPage": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "totalItems",
+              "page",
+              "perPage"
+            ]
+          },
+          "appliedFilters": {
+            "type": "object",
+            "patternProperties": {
+              "^(.*)$": {}
+            }
+          }
+        },
+        "required": [
+          "data",
+          "pagination"
+        ]
+      },
+      "ReplayDeadOutboxEventsBody": {
+        "type": "object",
+        "properties": {
+          "eventIds": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "eventIds"
+        ]
+      },
+      "ReplayDeadOutboxEventsResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "replayedEventIds": {
+                "type": "array",
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "replayedEventIds"
             ]
           }
         },
