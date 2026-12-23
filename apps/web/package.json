@@ -4,7 +4,7 @@
   "sideEffects": false,
   "type": "module",
   "scripts": {
-    "build": "remix vite:build",
+    "build": "remix vite:build && node scripts/generate-csp-build-config.mjs",
     "dev": "vite dev",
     "dev:test": "VITE_E2E=true vite dev",
     "dev_ssr": "node ./server.js",

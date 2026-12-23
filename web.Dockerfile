@@ -24,4 +24,7 @@ RUN pnpm build --filter=web
 
 FROM nginx:1.27.1
 COPY ./apps/web/nginx.conf /etc/nginx/nginx.conf
+COPY ./apps/web/nginx/csp /etc/nginx/csp
+COPY --chmod=755 ./apps/web/nginx/docker-entrypoint.d/ /docker-entrypoint.d/
+COPY --from=builder /app/apps/web/build/nginx/csp-build.conf /etc/nginx/csp/build.conf
 COPY --from=builder /app/apps/web/build/client /usr/share/nginx/html
