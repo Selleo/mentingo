@@ -3,6 +3,7 @@ import { forwardRef, Module } from "@nestjs/common";
 import { AiModule } from "src/ai/ai.module";
 import { CourseModule } from "src/courses/course.module";
 import { FileModule } from "src/file/files.module";
+import { TranscriptModule } from "src/file/transcripts/transcript.module";
 import { SearchIndexModule } from "src/global-search/search-index.module";
 import { IngestionModule } from "src/ingestion/ingestion.module";
 import { LessonAudioProgressModule } from "src/lesson-audio-progress/lesson-audio-progress.module";
@@ -45,6 +46,7 @@ import { LessonService } from "./services/lesson.service";
 @Module({
   imports: [
     FileModule,
+    TranscriptModule,
     SearchIndexModule,
     QuizModule,
     StudentLessonProgressModule,

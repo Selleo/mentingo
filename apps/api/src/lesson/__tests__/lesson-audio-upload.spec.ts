@@ -11,6 +11,7 @@ import { FeaturesGuard } from "src/common/guards/features.guard";
 import { CourseLearningWriteInterceptor } from "src/course-repetition/course-learning-write.interceptor";
 import { CourseRepetitionService } from "src/course-repetition/course-repetition.service";
 import { CourseService } from "src/courses/course.service";
+import { TranscriptService } from "src/file/transcripts/transcript.service";
 
 jest.mock("../services/adminLesson.service", () => ({ AdminLessonService: class {} }));
 jest.mock("../services/lesson.service", () => ({ LessonService: class {} }));
@@ -46,6 +47,7 @@ describe("lesson audio multipart upload", () => {
       providers: [
         { provide: AdminLessonService, useValue: { uploadFileToLesson: upload } },
         { provide: LessonService, useValue: {} },
+        { provide: TranscriptService, useValue: {} },
         { provide: AiService, useValue: {} },
         { provide: "DB", useValue: {} },
         { provide: CourseRepetitionService, useValue: {} },

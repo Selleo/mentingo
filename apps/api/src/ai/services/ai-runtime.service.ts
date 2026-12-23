@@ -41,6 +41,13 @@ import { aiJudgeJudgementSchema, generateTranslationSchema } from "src/ai/utils/
 import { OPENAI_MODELS } from "src/ai/utils/ai.type";
 import { FallbackLanguageModel } from "src/ai/utils/fallback-language-model";
 import { NativeLumaLanguageModel } from "src/ai/utils/native-luma-language-model";
+import {
+  generateVideoCaptionTranslations,
+  parseCaptionTranslations,
+  captionTranslationInput,
+} from "src/ai/utils/video-caption-translation";
+import { transcribeVideoAudio } from "src/ai/utils/video-transcription";
+import { resolveOpenAIKey } from "src/env/openai-api-key";
 import { EnvService } from "src/env/services/env.service";
 import { dbAls } from "src/storage/db/db-als.store";
 
@@ -80,10 +87,7 @@ export class AiRuntimeService {
     const { createOpenAI } = await loadOpenAiSdk();
 
     return createOpenAI({
-      apiKey: await this.envService
-        .getEnv("OPENAI_API_KEY")
-        .then((r) => r.value)
-        .catch(() => process.env.OPENAI_API_KEY),
+      apiKey: await resolveOpenAIKey(this.envService),
     });
   }
 
@@ -172,7 +176,15 @@ export class AiRuntimeService {
     input: GenerateTranslationsOptions,
     generateCoreTranslations: () => Promise<GenerateTranslationsResponse>,
   ): Promise<GenerateTranslationsResponse> {
-    return this.runWithLumaFallback({
+    return this.runTranslation(input, (result) => result, generateCoreTranslations);
+  }
+
+  private runTranslation<T>(
+    input: GenerateTranslationsOptions,
+    parse: (result: GenerateTranslationsResponse) => T,
+    generateCoreTranslations: () => Promise<T>,
+  ): Promise<T> {
+    return this.runWithLumaFallback<T>({
       capability: AiCapability.TranslationGeneration,
       operation: "translation generation",
       runLuma: async (luma) => {
@@ -182,7 +194,7 @@ export class AiRuntimeService {
           throw new Error("Luma translation generation returned an invalid structured result");
         }
 
-        return result;
+        return parse(result);
       },
       runCore: generateCoreTranslations,
     });
@@ -265,6 +277,18 @@ export class AiRuntimeService {
     });
   }
 
+  async translateVideoCaptions(system: string, texts: string[]) {
+    return this.runTranslation(
+      captionTranslationInput(system, texts),
+      ({ translations }) => parseCaptionTranslations(translations, texts.length),
+      async () => generateVideoCaptionTranslations(await this.getAISdkOpenAI(), system, texts),
+    );
+  }
+
+  async transcribeVideoPart(audio: Buffer) {
+    return transcribeVideoAudio(await this.getAISdkOpenAI(), audio);
+  }
+
   async transcribeDictation(
     input: TranscribeDictationOptions,
     transcribeCore: () => Promise<TranscribeDictationResponse | undefined>,
@@ -305,31 +329,40 @@ export class AiRuntimeService {
    * Returns the model that actually produced the vectors, so callers never compare vectors from
    * the Luma profile with vectors from the OpenAI fallback.
    */
-  async createSemanticSearchEmbeddings({
-    values,
-    dimensions,
-    coreModel,
-    timeoutMs,
-  }: SemanticEmbeddingRequest): Promise<SemanticEmbeddingResult> {
-    const options = { maxRetries: 0, telemetry: { isEnabled: false } } as const;
-
+  async createSemanticSearchEmbeddings(
+    request: SemanticEmbeddingRequest,
+  ): Promise<SemanticEmbeddingResult> {
+    const { values, dimensions, timeoutMs } = request;
     return this.runWithLumaFallback({
       capability: AiCapability.AiMentorRagEmbeddings,
       operation: "semantic search embeddings",
       runLuma: (luma) => this.createLumaEmbeddings(luma, values, dimensions, timeoutMs),
-      runCore: async () => {
-        const provider = await this.getAISdkOpenAI();
-        const { embedMany } = await loadAiSdk();
-        const { embeddings } = await embedMany({
-          model: provider.embedding(coreModel),
-          values,
-          abortSignal: AbortSignal.timeout(timeoutMs),
-          ...options,
-        });
-
-        return { embeddings, model: coreModel };
-      },
+      runCore: () => this.createOpenAISearchEmbeddings(request),
     });
+  }
+
+  private async createOpenAISearchEmbeddings({
+    values,
+    coreModel,
+    timeoutMs,
+  }: SemanticEmbeddingRequest): Promise<SemanticEmbeddingResult> {
+    const provider = await this.getAISdkOpenAI();
+    const { embedMany } = await loadAiSdk();
+    const { embeddings } = await embedMany({
+      model: provider.embedding(coreModel),
+      values,
+      abortSignal: AbortSignal.timeout(timeoutMs),
+      maxRetries: 0,
+      telemetry: { isEnabled: false },
+    });
+    return { embeddings, model: coreModel };
+  }
+
+  async isConfiguredFor(capability: AiCapability): Promise<boolean> {
+    return (
+      (await this.envService.getAIConfigured()).enabled ||
+      (await this.resolveSource(capability)) === AI_RUNTIME_SOURCES.LUMA
+    );
   }
 
   async resolveSource(capability: AiCapability): Promise<AiRuntimeSource> {

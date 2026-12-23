@@ -166,6 +166,36 @@ describe("HybridSearchRepository MCP learner lesson eligibility", () => {
   };
   const dialect = new PgDialect();
 
+  it.each([true, false])(
+    "filters by viewer version before ranking lessons (learner mode %s)",
+    async (learnerMode) => {
+      const execute = jest.fn().mockResolvedValue([]);
+      const repository = new HybridSearchRepository({ execute } as unknown as DatabasePg);
+      await repository.findKeywordMatches(
+        SEARCH_ENTITY_TYPES.LESSON,
+        "captions",
+        actor,
+        false,
+        learnerMode,
+      );
+      const semantic = repository.buildSemanticCandidateQuery(
+        SEARCH_ENTITY_TYPES.LESSON,
+        [1, 0],
+        actor,
+        200,
+        [],
+        false,
+        learnerMode,
+      );
+      for (const statement of [execute.mock.calls[0][0], semantic]) {
+        const query = dialect.sqlToQuery(statement);
+        expect(query.sql).toContain("ch.course_version_id =");
+        expect(query.sql).toContain("learner_course_run");
+        expect(query.params).toContain(actor.userId);
+      }
+    },
+  );
+
   it("filters lesson documents and actor entitlement before keyword rank and semantic candidate limits", async () => {
     const execute = jest.fn().mockResolvedValue([]);
     const repository = new HybridSearchRepository({ execute } as unknown as DatabasePg);

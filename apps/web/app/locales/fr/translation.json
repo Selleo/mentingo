@@ -1,4 +1,40 @@
 {
+  "videoText": {
+    "original": "Original",
+    "captionLanguage": "Langue des sous-titres",
+    "translate": "Traduire les sous-titres",
+    "translating": "Traduction en cours…",
+    "retryTranslation": "Réessayer la traduction",
+    "translationHint": "Enregistrer l’original régénère les sous-titres en polonais et en anglais.",
+    "captions": "Sous-titres",
+    "off": "Désactivés",
+    "appearance": "Apparence",
+    "reset": "Réinitialiser",
+    "speed": "Vitesse de lecture",
+    "title": "Transcription",
+    "copy": "Copier la transcription",
+    "search": "Rechercher dans la transcription",
+    "empty": "Aucun résultat",
+    "follow": "Suivre la lecture",
+    "waiting": "En attente du traitement de la vidéo…",
+    "processing": "Création des sous-titres…",
+    "error": "Échec de l’enregistrement. Actualisez et réessayez.",
+    "edit": "Modifier les sous-titres",
+    "retry": "Réessayer",
+    "generate": "Générer les sous-titres",
+    "savedCaptions": "Sous-titres actuels",
+    "importedCaptions": "Fichier importé",
+    "replaceHint": "Les sous-titres actuels restent en place jusqu’à ce que vous choisissiez « Remplacer les sous-titres ».",
+    "replaceCaptions": "Remplacer les sous-titres",
+    "import": "Importer un fichier VTT ou SRT",
+    "invalid": "Vérifiez le format et les minutages (2 Mo max.).",
+    "editor": "Sous-titres et transcription",
+    "shared": "Ces modifications concernent toutes les utilisations de cette vidéo.",
+    "language": "Langue audio",
+    "download": "Télécharger le VTT",
+    "cancel": "Annuler",
+    "save": "Enregistrer"
+  },
   "voiceLimits": {
     "request": {
       "title": "Demander plus de temps",
@@ -5673,6 +5709,7 @@
       "insert": "Insérer",
       "delete": "Supprimer",
       "columns": {
+        "actions": "Actions",
         "asset": "Ressource"
       },
       "visibility": {

@@ -1,8 +1,10 @@
+import { useLocation } from "@remix-run/react";
 import { VIDEO_EMBED_PROVIDERS } from "@repo/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useThumbnail } from "~/api/queries/useThumbnail";
+import { useTranscript } from "~/api/queries/useTranscript";
 import { Icon } from "~/components/Icon";
 
 import {
@@ -11,6 +13,8 @@ import {
   getVideoAspectRatio,
   isVerticalVideoAspectRatio,
 } from "./aspectRatio";
+import { videoAsset } from "./transcripts/captions";
+import { Transcript } from "./transcripts/Transcript";
 import { VideoPlayer } from "./VideoPlayer";
 
 import type { VideoCoverageTrackingOptions } from "./videoCoverage.types";
@@ -52,7 +56,18 @@ export const resumeLessonVideo = (resourceEntityId: string) => {
   );
 };
 
-export function Video({
+export function Video(props: Props) {
+  if (videoAsset(props.src)) return <ResourceVideo key={props.src} {...props} />;
+  return <VideoContent {...props} />;
+}
+function ResourceVideo(props: Props) {
+  const { data } = useTranscript(videoAsset(props.src));
+  const location = useLocation();
+  return <VideoContent {...props} data={data} location={location} />;
+}
+function VideoContent({
+  data,
+  location = { search: "", key: "" },
   src,
   url,
   provider,
@@ -60,8 +75,16 @@ export function Video({
   onEnded,
   coverageTracking,
   title,
-}: Props) {
+}: Props & {
+  data?: ReturnType<typeof useTranscript>["data"];
+  location?: { search: string; key: string };
+}) {
   const { t } = useTranslation();
+
+  const [time, setTime] = useState(0);
+  const [seek, setSeek] = useState<{ seconds: number; request: number }>();
+  const target = new URLSearchParams(location.search);
+  const linked = !!src && target.get("video") === videoAsset(src)?.id && target.has("startMs");
   const [isActive, setIsActive] = useState(false);
   const [pauseRequestId, setPauseRequestId] = useState<number>();
   const [resumeRequestId, setResumeRequestId] = useState<number>();
@@ -107,6 +130,17 @@ export function Video({
     };
   }, [coverageTracking?.resourceEntityId, handleActivate]);
 
+  const appliedLink = useRef<string>();
+  useEffect(() => {
+    if (!linked || !data?.track || appliedLink.current === location.key) return;
+    const milliseconds = Number(new URLSearchParams(location.search).get("startMs"));
+    if (!Number.isFinite(milliseconds) || milliseconds < 0) return;
+    appliedLink.current = location.key;
+    setTime(milliseconds / 1000);
+    setSeek({ seconds: milliseconds / 1000, request: ++playbackRequestId });
+    setIsActive(true);
+    containerRef.current?.scrollIntoView({ block: "center" });
+  }, [linked, location.key, location.search, data?.track]);
   const handleThumbnailLoad = useCallback((event: SyntheticEvent<HTMLImageElement>) => {
     const { naturalWidth, naturalHeight } = event.currentTarget;
 
@@ -143,13 +177,22 @@ export function Video({
 
   return (
     <div ref={containerRef} className="w-full">
-      <div className="relative w-full overflow-hidden rounded-none bg-black" style={wrapperStyle}>
+      <div
+        className="relative w-full overflow-hidden rounded-mds-field bg-black"
+        style={wrapperStyle}
+      >
         {isActive && resolvedUrl ? (
           <div className="relative size-full rounded-none bg-black">
             <VideoPlayer
               provider={resolvedProvider ?? VIDEO_EMBED_PROVIDERS.UNKNOWN}
               url={resolvedUrl}
-              autoPlay
+              autoPlay={!linked}
+              captions={data?.track}
+              translations={data?.translations}
+              translating={data?.translationStatus === "processing"}
+              seekTo={seek?.seconds}
+              seekRequestId={seek?.request}
+              onTimeUpdate={data?.track ? setTime : undefined}
               focusOnMount
               onAspectRatioChange={setAspectRatio}
               onEnded={handleEnded}
@@ -184,6 +227,18 @@ export function Video({
           </button>
         )}
       </div>
+      {data?.track && (
+        <Transcript
+          track={data.track}
+          translations={data.translations}
+          time={time}
+          expanded={linked}
+          seek={(seconds) => {
+            setSeek({ seconds, request: ++playbackRequestId });
+            if (!isActive) handleActivate();
+          }}
+        />
+      )}
     </div>
   );
 }

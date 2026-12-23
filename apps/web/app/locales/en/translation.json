@@ -1,4 +1,40 @@
 {
+  "videoText": {
+    "original": "Original",
+    "captionLanguage": "Caption language",
+    "translate": "Translate captions",
+    "translating": "Translating captions…",
+    "retryTranslation": "Retry translation",
+    "translationHint": "Saving the original regenerates Polish and English captions.",
+    "captions": "Captions",
+    "off": "Off",
+    "appearance": "Appearance",
+    "reset": "Reset",
+    "speed": "Playback speed",
+    "title": "Transcript",
+    "copy": "Copy transcript",
+    "search": "Search transcript",
+    "empty": "No matches",
+    "follow": "Follow playback",
+    "waiting": "Waiting for video processing…",
+    "processing": "Generating captions…",
+    "error": "Unable to save. Refresh and retry.",
+    "edit": "Edit captions",
+    "retry": "Retry generation",
+    "generate": "Generate captions",
+    "savedCaptions": "Current captions",
+    "importedCaptions": "Imported file",
+    "replaceHint": "Your current captions stay in place until you choose “Replace captions”.",
+    "replaceCaptions": "Replace captions",
+    "import": "Import VTT or SRT",
+    "invalid": "Check the file format and timing (max 2 MB).",
+    "editor": "Captions and transcript",
+    "shared": "Changes apply everywhere this video is used.",
+    "language": "Audio language",
+    "download": "Download VTT",
+    "cancel": "Cancel",
+    "save": "Save changes"
+  },
   "voiceLimits": {
     "request": {
       "title": "Request more time",
@@ -5959,6 +5995,7 @@
       "insert": "Insert",
       "delete": "Delete",
       "columns": {
+        "actions": "Actions",
         "asset": "Asset"
       },
       "visibility": {

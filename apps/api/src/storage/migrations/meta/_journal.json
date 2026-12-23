@@ -2017,6 +2017,13 @@
       "when": 1797594396501,
       "tag": "0287_repair_fill_in_the_blanks_markers",
       "breakpoints": true
+    },
+    {
+      "idx": 288,
+      "version": "7",
+      "when": 1797844308683,
+      "tag": "0288_video_transcript_revision",
+      "breakpoints": true
     }
   ]
 }

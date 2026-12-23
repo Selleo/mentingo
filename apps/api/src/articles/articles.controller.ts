@@ -1,4 +1,5 @@
 import {
+  Header,
   Body,
   Controller,
   Delete,
@@ -49,6 +50,11 @@ import { CurrentUser } from "src/common/decorators/user.decorator";
 import { SanitizeRichTextPipe } from "src/common/pipes/sanitize-rich-text.pipe";
 import { CurrentUserType } from "src/common/types/current-user.type";
 import { supportedLanguagesSchema } from "src/courses/schemas/course.schema";
+import {
+  transcriptResponse,
+  type TranscriptResponse,
+} from "src/file/transcripts/transcript.schema";
+import { TranscriptService } from "src/file/transcripts/transcript.service";
 import { filePreviewQuerySchema, FilePreviewQuery } from "src/file/types/file-preview.type";
 import { getBaseFileTypePipe } from "src/file/utils/baseFileTypePipe";
 import { buildFileTypeRegex } from "src/file/utils/fileTypeRegex";
@@ -103,7 +109,10 @@ const parseBooleanQuery = (value?: BooleanQuery) => value === true || value === 
 @UsePipes(SanitizeRichTextPipe)
 @Controller("articles")
 export class ArticlesController {
-  constructor(private readonly articlesService: ArticlesService) {}
+  constructor(
+    private readonly transcriptService: TranscriptService,
+    private readonly articlesService: ArticlesService,
+  ) {}
 
   @Post("section")
   @Validate({
@@ -259,6 +268,22 @@ export class ArticlesController {
     );
 
     return new BaseResponse(toc);
+  }
+
+  @Public()
+  @Get("articles-resource/:resourceId/transcript")
+  @Header("Cache-Control", "private, no-store")
+  @RequireFeature({ features: [FEATURES.ARTICLES], allowUnregisteredUser: true })
+  @Validate({
+    request: [{ type: "param", schema: UUIDSchema, name: "resourceId" }],
+    response: transcriptResponse,
+  })
+  async getArticleVideoTranscript(
+    @Param("resourceId") resourceId: UUIDType,
+    @CurrentUser() actor: CurrentUserType,
+  ): Promise<BaseResponse<TranscriptResponse>> {
+    await this.articlesService.resolveArticleResource(resourceId, actor);
+    return new BaseResponse(await this.transcriptService.read(resourceId));
   }
 
   @Public()
