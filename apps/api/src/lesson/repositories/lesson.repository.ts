@@ -1,6 +1,17 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { COURSE_ENROLLMENT, LESSON_TYPES, PERMISSIONS } from "@repo/shared";
-import { and, eq, getTableColumns, isNotNull, isNull, ne, type SQL, sql } from "drizzle-orm";
+import {
+  and,
+  eq,
+  exists,
+  getTableColumns,
+  isNotNull,
+  isNull,
+  ne,
+  or,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 
 import {
   buildAiJudgeBlockingErrorEvaluationsSql,
@@ -17,7 +28,10 @@ import {
   COURSE_VERSION_VIEWERS,
   learnerCourseVersionViewer,
 } from "src/course-versions/course-version.sql";
-import { hasPublicCoursePreviewAccess } from "src/lesson/repositories/public-course-preview-access";
+import {
+  hasPublicCoursePreviewAccess,
+  publicCoursePreviewOfLesson,
+} from "src/lesson/repositories/public-course-preview-access";
 import { LocalizationService } from "src/localization/localization.service";
 import { ENTITY_TYPE } from "src/localization/localization.types";
 import { quizAwaitingReview } from "src/quiz/quiz-awaiting-review.sql";
@@ -584,18 +598,54 @@ export class LessonRepository {
     return resource;
   }
 
-  async findLessonIdsLinkedToResource(resourceId: UUIDType) {
-    const linkedLessons = await this.db
-      .selectDistinct({ lessonId: resourceEntity.entityId })
+  async isResourceUsedByLesson(resourceId: UUIDType) {
+    const [lesson] = await this.db
+      .select({ id: lessons.id })
       .from(resourceEntity)
+      .innerJoin(lessons, eq(lessons.id, resourceEntity.entityId))
       .where(
         and(
           eq(resourceEntity.resourceId, resourceId),
           eq(resourceEntity.entityType, ENTITY_TYPE.LESSON),
         ),
-      );
+      )
+      .limit(1);
 
-    return linkedLessons.map(({ lessonId }) => lessonId);
+    return Boolean(lesson);
+  }
+
+  /**
+   * Course versions and separate lessons can share a resource, so access to any lesson that uses
+   * it, in the course version the learner sees, is enough.
+   */
+  async canLearnerReadLessonResource(resourceId: UUIDType, studentId: UUIDType) {
+    const [readableLesson] = await this.db
+      .select({ id: lessons.id })
+      .from(resourceEntity)
+      .innerJoin(lessons, eq(lessons.id, resourceEntity.entityId))
+      .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
+      .leftJoin(
+        studentCourses,
+        and(
+          eq(studentCourses.courseId, chapters.courseId),
+          eq(studentCourses.studentId, studentId),
+        ),
+      )
+      .where(
+        and(
+          eq(resourceEntity.resourceId, resourceId),
+          eq(resourceEntity.entityType, ENTITY_TYPE.LESSON),
+          chaptersOfCourseVersion(chapters.courseId, learnerCourseVersionViewer(studentId)),
+          or(
+            isNotNull(studentCourses.status),
+            eq(chapters.isFreemium, true),
+            exists(publicCoursePreviewOfLesson(this.db, resourceEntity.entityId, studentId)),
+          ),
+        ),
+      )
+      .limit(1);
+
+    return Boolean(readableLesson);
   }
 
   /**

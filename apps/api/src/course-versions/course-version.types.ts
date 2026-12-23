@@ -171,13 +171,20 @@ export type LessonMediaProgress = {
   learningStateId: UUIDType | null;
 };
 
-export type LessonMediaProgressOfResource<Progress extends LessonMediaProgress> = {
-  progress: Progress;
-  resourceId: UUIDType;
-};
+export type LessonMediaFile = { reference: string; contentType: string };
+
+export type LessonMediaProgressOfResource<Progress extends LessonMediaProgress> =
+  LessonMediaFile & {
+    progress: Progress;
+    resourceId: UUIDType;
+  };
 
 export type MediaProgressDestination = {
   newRunId: UUIDType;
   newLessonIdBySourceLessonId: Map<UUIDType, UUIDType>;
-  newLessonLinks: { lessonId: UUIDType; resourceId: UUIDType; resourceEntityId: UUIDType }[];
+  newLessonLinks: (LessonMediaFile & {
+    lessonId: UUIDType;
+    resourceId: UUIDType;
+    resourceEntityId: UUIDType;
+  })[];
 };

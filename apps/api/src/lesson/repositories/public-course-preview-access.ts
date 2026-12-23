@@ -14,11 +14,19 @@ import {
   studentCourses,
 } from "src/storage/schema";
 
+import type { SQLWrapper } from "drizzle-orm";
 import type { DatabasePg, UUIDType } from "src/common";
 
-/** Tenant-scoped eligibility for signed-in, unenrolled public course previews. */
-export async function hasPublicCoursePreviewAccess(db: DatabasePg, id: UUIDType, userId: UUIDType) {
-  const [preview] = await db
+/**
+ * Tenant-scoped eligibility for signed-in, unenrolled public course previews: the lesson when the
+ * user may preview it, otherwise no row.
+ */
+export const publicCoursePreviewOfLesson = (
+  db: DatabasePg,
+  id: UUIDType | SQLWrapper,
+  userId: UUIDType,
+) =>
+  db
     .select({ id: lessons.id })
     .from(lessons)
     .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
@@ -49,5 +57,9 @@ export async function hasPublicCoursePreviewAccess(db: DatabasePg, id: UUIDType,
       ),
     )
     .limit(1);
+
+export async function hasPublicCoursePreviewAccess(db: DatabasePg, id: UUIDType, userId: UUIDType) {
+  const [preview] = await publicCoursePreviewOfLesson(db, id, userId);
+
   return Boolean(preview);
 }

@@ -3,6 +3,7 @@ import { match } from "ts-pattern";
 
 import type { LessonVersionChangeStatus } from "./comparison/course-version-comparison.types";
 import type {
+  LessonMediaFile,
   LessonMediaProgress,
   LessonMediaProgressOfResource,
   MediaProgressDestination,
@@ -32,20 +33,48 @@ export const isRedoRequiredOnSwitch = (
     )
     .exhaustive();
 
+const isSameFile = (first: LessonMediaFile, second: LessonMediaFile) =>
+  first.reference === second.reference && first.contentType === second.contentType;
+
 /**
  * Media progress as it is stored on the learner's new run. Versions share resources, so a video or
  * recording is found in the new lesson by its resource; one the lesson no longer has is left out.
+ * Versions made before resources were shared hold their own copy, which is found by its file when
+ * only one attachment on each side can be meant.
  */
 export const moveMediaProgressToRun = <Progress extends LessonMediaProgress>(
   progressRows: LessonMediaProgressOfResource<Progress>[],
   { newRunId, newLessonIdBySourceLessonId, newLessonLinks }: MediaProgressDestination,
-) =>
-  progressRows.flatMap(({ progress, resourceId }) => {
-    const { id: _id, createdAt: _createdAt, updatedAt: _updatedAt, ...progressValues } = progress;
-    const newLessonId = newLessonIdBySourceLessonId.get(progress.lessonId);
-    const newLessonLink = newLessonLinks.find(
-      (link) => link.lessonId === newLessonId && link.resourceId === resourceId,
+) => {
+  const findSharedLink = ({ progress, resourceId }: LessonMediaProgressOfResource<Progress>) =>
+    newLessonLinks.find(
+      (link) =>
+        link.lessonId === newLessonIdBySourceLessonId.get(progress.lessonId) &&
+        link.resourceId === resourceId,
     );
+
+  const findCopiedLink = (media: LessonMediaProgressOfResource<Progress>) => {
+    const newLessonId = newLessonIdBySourceLessonId.get(media.progress.lessonId);
+    const sameFileLinks = newLessonLinks.filter(
+      (link) => link.lessonId === newLessonId && isSameFile(link, media),
+    );
+    const sameFileProgress = progressRows.filter(
+      (other) => other.progress.lessonId === media.progress.lessonId && isSameFile(other, media),
+    );
+
+    return sameFileLinks.length === 1 && sameFileProgress.length === 1
+      ? sameFileLinks[0]
+      : undefined;
+  };
+
+  return progressRows.flatMap((media) => {
+    const {
+      id: _id,
+      createdAt: _createdAt,
+      updatedAt: _updatedAt,
+      ...progressValues
+    } = media.progress;
+    const newLessonLink = findSharedLink(media) ?? findCopiedLink(media);
     if (!newLessonLink) return [];
 
     return [
@@ -57,3 +86,4 @@ export const moveMediaProgressToRun = <Progress extends LessonMediaProgress>(
       },
     ];
   });
+};

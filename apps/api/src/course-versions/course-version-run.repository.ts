@@ -23,6 +23,7 @@ import {
   lessonAudioProgress,
   lessonVideoProgress,
   resourceEntity,
+  resources,
   studentCourses,
   studentLessonProgress,
   users,
@@ -169,9 +170,12 @@ export class CourseVersionRunRepository {
       .select({
         progress: getTableColumns(lessonVideoProgress),
         resourceId: resourceEntity.resourceId,
+        reference: resources.reference,
+        contentType: resources.contentType,
       })
       .from(lessonVideoProgress)
       .innerJoin(resourceEntity, eq(resourceEntity.id, lessonVideoProgress.resourceEntityId))
+      .innerJoin(resources, eq(resources.id, resourceEntity.resourceId))
       .where(
         and(
           eq(lessonVideoProgress.learningStateId, runId),
@@ -201,9 +205,12 @@ export class CourseVersionRunRepository {
       .select({
         progress: getTableColumns(lessonAudioProgress),
         resourceId: resourceEntity.resourceId,
+        reference: resources.reference,
+        contentType: resources.contentType,
       })
       .from(lessonAudioProgress)
       .innerJoin(resourceEntity, eq(resourceEntity.id, lessonAudioProgress.resourceEntityId))
+      .innerJoin(resources, eq(resources.id, resourceEntity.resourceId))
       .where(
         and(
           eq(lessonAudioProgress.learningStateId, runId),
@@ -229,8 +236,11 @@ export class CourseVersionRunRepository {
         resourceEntityId: resourceEntity.id,
         resourceId: resourceEntity.resourceId,
         lessonId: resourceEntity.entityId,
+        reference: resources.reference,
+        contentType: resources.contentType,
       })
       .from(resourceEntity)
+      .innerJoin(resources, eq(resources.id, resourceEntity.resourceId))
       .where(
         and(
           eq(resourceEntity.entityType, ENTITY_TYPES.LESSON),

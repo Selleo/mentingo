@@ -34,7 +34,7 @@ describe("public course lesson preview", () => {
       isLessonInLearnerVersion: jest.fn(async () => true),
       getLessonDetails: jest.fn(async () => lesson),
       checkLessonAssignment: jest.fn(async () => [{ isAssigned: false, isFreemium: false }]),
-      findLessonIdsLinkedToResource: jest.fn(async () => [id]),
+      canLearnerReadLessonResource: jest.fn(async () => preview),
       getResource: jest.fn(async () => ({ entityId: id, entityType: "lesson", reference: "file" })),
     };
     const started = jest.fn();
@@ -154,7 +154,7 @@ describe("public course lesson preview", () => {
   it("streams attached content for authorized preview users", async () => {
     const { service, repository } = fixture();
     await service.getLessonResource({ headers: {} } as never, {} as never, user, id);
-    expect(repository.getHasPublicCoursePreviewAccess).toHaveBeenCalledWith(id, id);
+    expect(repository.canLearnerReadLessonResource).toHaveBeenCalledWith(id, id);
   });
 
   it("does not send anonymous users through signed-in preview access", async () => {
