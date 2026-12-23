@@ -7272,7 +7272,7 @@
       "requestChanges": "Poproś o zmiany",
       "closeRevisionForm": "Zamknij prośbę",
       "revisionHeading": "Co AI ma zmienić?",
-      "revisionHint": "Opisz zmiany w całym szkicu. Wyślij jedną prośbę, gdy skończysz przegląd.",
+      "revisionHint": "Uwagi dotyczą tylko oczekujących propozycji. Aby rozbudować kurs lub zmienić jego strukturę, napisz na głównym czacie.",
       "revisionPlaceholder": "Na przykład: zachowaj przykład, skróć wstęp i zmień ostatnie pytanie quizu.",
       "submitRevision": "Popraw szkic",
       "summaryLine_one": "Zmiany: {{count}} · nic nie zostanie zapisane, dopóki nie zastosujesz",
@@ -7371,17 +7371,6 @@
       "reviewDescription": "Zatwierdź plan i zmiany przed ich zastosowaniem.",
       "autonomous": "Autopilot",
       "autonomousDescription": "Dopytuje o Twoje potrzeby, a potem automatycznie zatwierdza i wprowadza zmiany."
-    },
-    "reasoning": {
-      "title": "Poziom rozumowania",
-      "low": "Szybko",
-      "medium": "Zrównoważenie",
-      "high": "Dokładnie",
-      "control": "Poziom rozumowania: {{level}}",
-      "position": "{{level}}, {{position}} z {{total}}",
-      "lowDescription": "Szybkie odpowiedzi przy drobnych zmianach i prostych pytaniach.",
-      "mediumDescription": "Łączy szybkość i dokładność przy większości zmian w kursie.",
-      "highDescription": "Poświęca więcej czasu na złożone zmiany struktury i rozbudowane lekcje."
     },
     "title": "Tworzenie kursu z AI",
     "conversation": {

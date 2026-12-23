@@ -6928,7 +6928,7 @@
       "requestChanges": "Demander des modifications",
       "closeRevisionForm": "Fermer la demande",
       "revisionHeading": "Que doit modifier l’IA ?",
-      "revisionHint": "Décrivez les changements souhaités dans l’ensemble du brouillon. Envoyez une seule demande après votre révision.",
+      "revisionHint": "Seules les propositions en attente seront révisées. Pour enrichir ou restructurer le cours, utilisez le chat principal.",
       "revisionPlaceholder": "Par exemple : garder l’exemple, raccourcir l’introduction et remplacer la dernière question.",
       "submitRevision": "Réviser le brouillon",
       "summaryLine_one": "Modifications : {{count}} · rien n’est enregistré avant d’appliquer",
@@ -7027,17 +7027,6 @@
       "reviewDescription": "Vérifiez le plan et les modifications avant leur application.",
       "autonomous": "Pilote automatique",
       "autonomousDescription": "Précise vos besoins, puis approuve et applique automatiquement les modifications."
-    },
-    "reasoning": {
-      "title": "Niveau de réflexion",
-      "low": "Rapide",
-      "medium": "Équilibré",
-      "high": "Approfondi",
-      "control": "Niveau de réflexion : {{level}}",
-      "position": "{{level}}, {{position}} sur {{total}}",
-      "lowDescription": "Réponses rapides pour les petites modifications et les questions simples.",
-      "mediumDescription": "Équilibre vitesse et profondeur pour la plupart des modifications du cours.",
-      "highDescription": "Prend plus de temps pour planifier des restructurations complexes et des leçons riches."
     },
     "title": "Création de cours avec l’IA",
     "conversation": {

@@ -39,6 +39,7 @@ import {
 import {
   activeAssistantRequestIds,
   activeChatRequestId,
+  outlineCompletionSequence,
   projectAuthoringTimeline,
 } from "./authoringConversation";
 import { mediaApplyBlockers, reviewMediaAssets } from "./authoringMediaReadiness";
@@ -1727,8 +1728,9 @@ const CourseGenerationWorkspace = ({
         proposalTask?.kind !== AUTHORING_TASK_KIND.DETAILED_PLAN
       );
     });
-    const outlineSequence = Math.max(
-      ...outlineProposals.map((item) => item.part.data.firstSequence),
+    const outlineSequence = outlineCompletionSequence(
+      outlineProposals.map((item) => item.part.data),
+      requestWorkParts.map((item) => item.part.data),
     );
     return stages.flatMap(({ phase, tasks }) => {
       if (tasks.length === 0 && (phase !== "lessons" || assetTasks.length === 0)) return [];

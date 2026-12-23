@@ -7214,7 +7214,7 @@
       "requestChanges": "Request changes",
       "closeRevisionForm": "Close request",
       "revisionHeading": "What should the AI change?",
-      "revisionHint": "Describe the changes you want across this draft. Send one request when you are ready to revise it.",
+      "revisionHint": "Feedback only revises pending drafts. To expand the course or change its structure, use the main chat.",
       "revisionPlaceholder": "For example: keep the practical example, shorten the introduction, and replace the final quiz question.",
       "submitRevision": "Revise draft",
       "previously": "Previously: {{value}}",
@@ -7312,17 +7312,6 @@
       "reviewDescription": "Review the outline and changes before they are applied.",
       "autonomous": "Autopilot",
       "autonomousDescription": "Clarifies your needs, then approves and applies changes automatically."
-    },
-    "reasoning": {
-      "title": "Thinking effort",
-      "low": "Fast",
-      "medium": "Balanced",
-      "high": "Thorough",
-      "control": "Thinking effort: {{level}}",
-      "position": "{{level}}, {{position}} of {{total}}",
-      "lowDescription": "Quick answers for small edits and simple questions.",
-      "mediumDescription": "Balances speed and depth for most course changes.",
-      "highDescription": "Takes longer to plan complex restructures and rich lessons."
     },
     "title": "AI course generation",
     "conversation": {

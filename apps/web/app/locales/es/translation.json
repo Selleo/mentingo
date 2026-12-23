@@ -7134,7 +7134,7 @@
       "requestChanges": "Solicitar cambios",
       "closeRevisionForm": "Cerrar solicitud",
       "revisionHeading": "¿Qué debe cambiar la IA?",
-      "revisionHint": "Describe los cambios que quieres en todo el borrador. Envía una sola solicitud cuando termines de revisarlo.",
+      "revisionHint": "Solo se revisarán las propuestas pendientes. Para ampliar o reestructurar el curso, usa el chat principal.",
       "revisionPlaceholder": "Por ejemplo: conserva el ejemplo, acorta la introducción y sustituye la última pregunta.",
       "submitRevision": "Revisar borrador",
       "summaryLine_one": "Cambios: {{count}} · no se guarda nada hasta que apliques",
@@ -7233,17 +7233,6 @@
       "reviewDescription": "Revisa el esquema y los cambios antes de aplicarlos.",
       "autonomous": "Piloto automático",
       "autonomousDescription": "Aclara tus necesidades y después aprueba y aplica los cambios automáticamente."
-    },
-    "reasoning": {
-      "title": "Nivel de razonamiento",
-      "low": "Rápido",
-      "medium": "Equilibrado",
-      "high": "Exhaustivo",
-      "control": "Nivel de razonamiento: {{level}}",
-      "position": "{{level}}, {{position}} de {{total}}",
-      "lowDescription": "Respuestas rápidas para ediciones pequeñas y preguntas sencillas.",
-      "mediumDescription": "Equilibra velocidad y profundidad para la mayoría de los cambios del curso.",
-      "highDescription": "Tarda más en planificar reestructuraciones complejas y lecciones completas."
     },
     "title": "Creación de cursos con IA",
     "conversation": {

@@ -82,7 +82,6 @@ type Props = {
   onSubmit: () => void;
   onPasteFile?: (file: File) => void;
   tools?: ReactNode;
-  reasoningControl?: ReactNode;
   attachments?: ReactNode;
 };
 
@@ -101,7 +100,6 @@ export const AuthoringComposer = ({
   onSubmit,
   onPasteFile,
   tools,
-  reasoningControl,
   attachments,
 }: Props) => {
   const { t } = useTranslation();
@@ -151,7 +149,6 @@ export const AuthoringComposer = ({
     return () => window.clearInterval(interval);
   }, [instruction, isFocused, placeholders.length]);
 
-  const showReasoningControl = Boolean(reasoningControl) && !isVoiceMode;
   const [bindingPerson, setBindingPerson] = useState(false);
   const canSend =
     !bindingPerson &&
@@ -221,14 +218,7 @@ export const AuthoringComposer = ({
           {copy?.label ?? t("courseAuthoring.composer.label")}
         </label>
         {attachments}
-        <div
-          className={cn(
-            "grid items-end gap-2",
-            courseLayout
-              ? "grid-cols-[2rem_minmax(0,1fr)_2rem_2rem]"
-              : "grid-cols-[2rem_minmax(0,1fr)_auto_2rem_2rem]",
-          )}
-        >
+        <div className="grid grid-cols-[2rem_minmax(0,1fr)_2rem_2rem] items-end gap-2">
           {!courseLayout && toolAction}
           <div
             className={cn(
@@ -320,20 +310,7 @@ export const AuthoringComposer = ({
               )}
             </AnimatePresence>
           </div>
-          {courseLayout && toolAction}
-          <motion.div
-            className={cn("overflow-hidden", courseLayout && "max-w-full justify-self-start")}
-            initial={false}
-            animate={
-              showReasoningControl
-                ? { width: "auto", opacity: 1, visibility: "visible" }
-                : { width: 0, opacity: 0, transitionEnd: { visibility: "hidden" } }
-            }
-            transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: "easeOut" }}
-            aria-hidden={!showReasoningControl || undefined}
-          >
-            {reasoningControl}
-          </motion.div>
+          {courseLayout && <div className="col-span-2">{toolAction}</div>}
           <div className="size-8">
             {!isVoiceMode && (
               <Button

@@ -7212,7 +7212,7 @@
       "requestChanges": "Požádat o změny",
       "closeRevisionForm": "Zavřít požadavek",
       "revisionHeading": "Co má AI změnit?",
-      "revisionHint": "Popište změny v celém návrhu. Až budete připraveni, odešlete jeden požadavek.",
+      "revisionHint": "Připomínky upraví pouze čekající návrhy. Pokud chcete kurz rozšířit nebo změnit jeho strukturu, použijte hlavní chat.",
       "revisionPlaceholder": "Například: ponechat příklad, zkrátit úvod a nahradit poslední otázku kvízu.",
       "submitRevision": "Přepracovat návrh",
       "summaryLine_one": "Změny: {{count}} · nic se neuloží, dokud změny nepoužijete",
@@ -7311,17 +7311,6 @@
       "reviewDescription": "Před použitím zkontrolujte plán a změny.",
       "autonomous": "Autopilot",
       "autonomousDescription": "Upřesní vaše potřeby a poté automaticky schválí a použije změny."
-    },
-    "reasoning": {
-      "title": "Úroveň uvažování",
-      "low": "Rychle",
-      "medium": "Vyváženě",
-      "high": "Důkladně",
-      "control": "Úroveň uvažování: {{level}}",
-      "position": "{{level}}, {{position}} z {{total}}",
-      "lowDescription": "Rychlé odpovědi pro drobné úpravy a jednoduché otázky.",
-      "mediumDescription": "Vyvažuje rychlost a hloubku pro většinu změn kurzu.",
-      "highDescription": "Věnuje více času složitým změnám struktury a obsáhlým lekcím."
     },
     "title": "Tvorba kurzu s AI",
     "conversation": {

@@ -7208,7 +7208,7 @@
       "requestChanges": "Prašyti pakeitimų",
       "closeRevisionForm": "Uždaryti prašymą",
       "revisionHeading": "Ką DI turėtų pakeisti?",
-      "revisionHint": "Aprašykite pageidaujamus viso juodraščio pakeitimus. Baigę peržiūrą išsiųskite vieną prašymą.",
+      "revisionHint": "Bus keičiami tik laukiantys pasiūlymai. Jei norite išplėsti kursą arba pakeisti jo struktūrą, naudokite pagrindinį pokalbį.",
       "revisionPlaceholder": "Pavyzdžiui: palikti pavyzdį, sutrumpinti įvadą ir pakeisti paskutinį klausimą.",
       "submitRevision": "Taisyti juodraštį",
       "summaryLine_one": "Pakeitimai: {{count}} · niekas neišsaugoma, kol nepritaikysite",
@@ -7307,17 +7307,6 @@
       "reviewDescription": "Prieš taikydami peržiūrėkite planą ir pakeitimus.",
       "autonomous": "Autopilotas",
       "autonomousDescription": "Patikslina jūsų poreikius, tada automatiškai patvirtina ir pritaiko pakeitimus."
-    },
-    "reasoning": {
-      "title": "Mąstymo lygis",
-      "low": "Greitai",
-      "medium": "Subalansuotai",
-      "high": "Išsamiai",
-      "control": "Mąstymo lygis: {{level}}",
-      "position": "{{level}}, {{position}} iš {{total}}",
-      "lowDescription": "Greiti atsakymai smulkiems pakeitimams ir paprastiems klausimams.",
-      "mediumDescription": "Suderina greitį ir gilumą daugumai kurso pakeitimų.",
-      "highDescription": "Skiria daugiau laiko sudėtingiems struktūros pakeitimams ir išsamioms pamokoms."
     },
     "title": "Kurso kūrimas su DI",
     "conversation": {

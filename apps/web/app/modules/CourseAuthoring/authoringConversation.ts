@@ -1,4 +1,8 @@
-import { AUTHORING_PART_KIND, AUTHORING_TURN_STATUS } from "./courseAuthoring.constants";
+import {
+  AUTHORING_PART_KIND,
+  AUTHORING_PART_STATUS,
+  AUTHORING_TURN_STATUS,
+} from "./courseAuthoring.constants";
 
 import type { AuthoringChatDataTypes, AuthoringChatMessage } from "./authoringChatTransport";
 import type {
@@ -162,6 +166,28 @@ const timelinePriority = (kind: AuthoringTimelineItem<unknown>["kind"]): number 
   if (kind === "proposalGroup") return 4;
   if (kind === "activity") return 5;
   return 6;
+};
+
+// A proposal can arrive one event before the planner's completion message.
+// Anchor lesson work after both, even when the activity has no tool events yet.
+export const outlineCompletionSequence = (
+  proposals: ReadonlyArray<Pick<AuthoringChatDataTypes["authoringPart"], "taskId" | "firstSequence">>,
+  parts: ReadonlyArray<
+    Pick<AuthoringChatDataTypes["authoringPart"], "taskId" | "partKind" | "status" | "updatedSequence">
+  >,
+): number => {
+  const taskIds = new Set(proposals.map((proposal) => proposal.taskId));
+  const completed = parts.filter(
+    (part) =>
+      part.taskId &&
+      taskIds.has(part.taskId) &&
+      part.partKind === AUTHORING_PART_KIND.TEXT &&
+      part.status === AUTHORING_PART_STATUS.COMPLETED,
+  );
+  return Math.max(
+    ...proposals.map((proposal) => proposal.firstSequence),
+    ...completed.map((part) => part.updatedSequence),
+  );
 };
 
 /** Returns the stable display position of one durable authoring part. */
