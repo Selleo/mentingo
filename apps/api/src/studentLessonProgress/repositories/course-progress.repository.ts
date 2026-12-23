@@ -6,7 +6,12 @@ import { DatabasePg } from "src/common";
 import { setJsonbField } from "src/common/helpers/sqlHelpers";
 import { activeLearningState } from "src/course-repetition/course-learning-state.sql";
 import { activeCourseLearningStateId } from "src/course-repetition/course-repetition.service";
-import { countedChapterCountSql } from "src/courses/utils/course-progress-sql";
+import {
+  chaptersOfAllCourseVersions,
+  chaptersOfCourseVersion,
+  learnerCourseVersionViewer,
+} from "src/course-versions/course-version.sql";
+import { enrolledLearnerChapterCountSql } from "src/courses/utils/course-progress-sql";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB } from "src/storage/db/db.providers";
 import {
@@ -117,7 +122,7 @@ export class CourseProgressRepository {
     const [chapter] = await dbInstance
       .select({ lessonCount: chapters.lessonCount })
       .from(chapters)
-      .where(and(eq(chapters.id, chapterId), eq(chapters.courseId, courseId)))
+      .where(and(eq(chapters.id, chapterId), chaptersOfAllCourseVersions(courseId)))
       .limit(1);
 
     return chapter?.lessonCount;
@@ -165,7 +170,10 @@ export class CourseProgressRepository {
     return students.map(({ studentId }) => studentId);
   }
 
-  /** Finished chapters that still count toward the course: emptied chapters are left out. */
+  /**
+   * Finished chapters that still count toward the course: chapters of the learner's version only,
+   * with emptied chapters left out.
+   */
   async countFinishedActiveChapters(
     { studentId, courseId }: StudentCourseKey,
     dbInstance: DatabasePg = this.db,
@@ -181,6 +189,7 @@ export class CourseProgressRepository {
           eq(studentChapterProgress.studentId, studentId),
           activeLearningState(studentChapterProgress.learningStateId),
           eq(studentChapterProgress.courseId, courseId),
+          chaptersOfCourseVersion(courseId, learnerCourseVersionViewer(studentId)),
           isNotNull(studentChapterProgress.completedAt),
           gt(chapters.lessonCount, 0),
         ),
@@ -203,7 +212,7 @@ export class CourseProgressRepository {
       .where(
         and(
           eq(studentLessonProgress.studentId, studentId),
-          eq(chapters.courseId, courseId),
+          chaptersOfAllCourseVersions(courseId),
           activeLearningState(studentLessonProgress.learningStateId),
           isNotNull(studentLessonProgress.languageAnswered),
         ),
@@ -219,7 +228,10 @@ export class CourseProgressRepository {
     dbInstance: DatabasePg = this.db,
   ) {
     const [studentCourseCompletionState] = await dbInstance
-      .select({ chapterCount: countedChapterCountSql(), completedAt: studentCourses.completedAt })
+      .select({
+        chapterCount: enrolledLearnerChapterCountSql(),
+        completedAt: studentCourses.completedAt,
+      })
       .from(studentCourses)
       .leftJoin(courses, eq(courses.id, studentCourses.courseId))
       .where(and(eq(studentCourses.courseId, courseId), eq(studentCourses.studentId, studentId)));

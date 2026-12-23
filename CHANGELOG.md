@@ -1,3 +1,33 @@
+<a name="v4.41.0"></a>
+
+## [v4.41.0] - 18.12.2026
+
+### Features:
+
+- show Voice Mentor limits and let admins request more time ([#2426](https://github.com/Selleo/mentingo/issues/2426))
+
+- email learners when a new public course is published ([#2378](https://github.com/Selleo/mentingo/issues/2378))
+
+### Bug Fixes:
+
+- preserve MCP OAuth grants across Redis resets ([#2438](https://github.com/Selleo/mentingo/issues/2438))
+
+- resolve several small issues for a more reliable platform experience ([#2416](https://github.com/Selleo/mentingo/issues/2416))
+
+- create automation email deliveries in batches for large audiences ([#2434](https://github.com/Selleo/mentingo/issues/2434))
+
+- allow exporting courses with up to 5 GB of media and explain size failures ([#2432](https://github.com/Selleo/mentingo/issues/2432))
+
+- count course participants from active enrollments instead of drifting summary stats ([#2431](https://github.com/Selleo/mentingo/issues/2431))
+
+### Chores:
+
+- speed up internal quality checks ([#2437](https://github.com/Selleo/mentingo/issues/2437))
+
+### Code Refactoring:
+
+- split learning path repository and service by responsibility ([#2435](https://github.com/Selleo/mentingo/issues/2435))
+
 <a name="v4.40.0"></a>
 
 ## [v4.40.0] - 15.12.2026
@@ -21,6 +51,8 @@
 - skip empty Mentor retrieval and overlap prompt reads ([#2421](https://github.com/Selleo/mentingo/issues/2421))
 
 ### Documentation:
+
+- update changelog for version v4.40.0
 
 - consolidate Mentingo AI feature coverage and scenarios ([#2399](https://github.com/Selleo/mentingo/issues/2399))
 
@@ -4244,7 +4276,8 @@ Extend NotifyAdminsHandler to support both UserRegisteredEvent and UserPasswordC
 
 - add afterAll hook for cleaning up test context
 
-[Unreleased]: https://github.com/Selleo/mentingo/compare/v4.40.0...HEAD
+[Unreleased]: https://github.com/Selleo/mentingo/compare/v4.41.0...HEAD
+[v4.41.0]: https://github.com/Selleo/mentingo/compare/v4.40.0...v4.41.0
 [v4.40.0]: https://github.com/Selleo/mentingo/compare/v4.39.0...v4.40.0
 [v4.39.0]: https://github.com/Selleo/mentingo/compare/v4.38.1...v4.39.0
 [v4.38.1]: https://github.com/Selleo/mentingo/compare/v4.38.0...v4.38.1

@@ -101,8 +101,10 @@ export function IntegrationApiKeysCard() {
     <Card id="integration-api-key" data-testid={SETTINGS_PAGE_HANDLES.INTEGRATION_API_KEY_CARD}>
       <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
         <div className="space-y-1.5">
-          <CardTitle className="h5">{t("integrationApiKey.title")}</CardTitle>
-          <CardDescription className="body-lg-md">
+          <CardTitle className="font-mds-display text-base font-semibold leading-normal tracking-normal text-mds-text">
+            {t("integrationApiKey.title")}
+          </CardTitle>
+          <CardDescription className="text-xs leading-5 text-mds-text-muted">
             {t("integrationApiKey.description")}
           </CardDescription>
         </div>

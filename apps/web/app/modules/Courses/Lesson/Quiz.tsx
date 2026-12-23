@@ -14,7 +14,7 @@ import {
   useStartQuizAttempt,
 } from "~/api/mutations";
 import { courseQueryOptions, lessonQueryOptions } from "~/api/queries";
-import { certificatesQueryOptions } from "~/api/queries/useCertificates";
+import { getCertificatesQueryKey } from "~/api/queries/useCertificates";
 import { queryClient } from "~/api/queryClient";
 import { invalidateLearningPathProgressionData } from "~/api/utils/invalidateLearningPathProgressionData";
 import { isClosedQuizAttemptError } from "~/api/utils/refetchLessonOnClosedQuizAttempt";
@@ -113,7 +113,7 @@ export const Quiz = ({ lesson, userId }: QuizProps) => {
       await Promise.all([
         queryClient.invalidateQueries(lessonQueryOptions(lesson.id, language, userId)),
         queryClient.invalidateQueries({ queryKey: ["lessonProgress", lesson.id] }),
-        queryClient.invalidateQueries(certificatesQueryOptions({ userId })),
+        queryClient.invalidateQueries({ queryKey: getCertificatesQueryKey(userId) }),
         queryClient.invalidateQueries({ queryKey: ["certificate", userId] }),
         queryClient.invalidateQueries(courseQueryOptions(courseSlug)),
         invalidateLearningPathProgressionData(),

@@ -94,6 +94,15 @@ export const EMAIL_TEMPLATE_NAMES: Record<
     es: "Finalización del curso",
     fr: "Achèvement du cours",
   },
+  COURSE_VERSION_SWITCHED: {
+    en: "Moved to a new course version",
+    pl: "Przeniesienie do nowej wersji kursu",
+    de: "Auf neue Kursversion umgestellt",
+    lt: "Perkelta į naują kurso versiją",
+    cs: "Převod na novou verzi kurzu",
+    es: "Cambio a una nueva versión del curso",
+    fr: "Passage à une nouvelle version du cours",
+  },
   CERTIFICATE_EXPIRATION_WARNING: {
     en: "Certificate expiration warning",
     pl: "Ostrzeżenie o wygaśnięciu certyfikatu",

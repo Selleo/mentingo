@@ -12,6 +12,8 @@ import ArticleFormPage from "./ArticleForm.page";
 const getArticle = vi.fn();
 
 vi.mock("@remix-run/react", () => ({
+  useBeforeUnload: vi.fn(),
+  useBlocker: () => ({ state: "unblocked" }),
   useNavigate: () => vi.fn(),
   useParams: () => ({ articleId: "article-1" }),
 }));

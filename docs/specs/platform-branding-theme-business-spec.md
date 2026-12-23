@@ -31,7 +31,7 @@ Branding improves platform recognition and learner confidence. HR and L&D teams 
 
 ## How It Works
 
-An administrator opens Settings and switches to the platform customization area. From there, Mentingo offers upload controls for platform logos, login background, and certificate background. When a file is uploaded, the tenant's public settings update so the relevant part of the product can render the new asset.
+An administrator opens Settings and switches to the Platform appearance tab. From there, Mentingo offers upload controls for platform logos, login background, and certificate background. When a file is uploaded, the tenant's public settings update so the relevant part of the product can render the new asset.
 
 Theme color controls let the administrator adjust the primary and contrast colors. Mentingo applies color changes live while editing, then saves them only when the administrator confirms. Canceling restores the last saved colors so draft changes do not accidentally alter the platform.
 

@@ -32,6 +32,7 @@ type Props = {
   course: ComposerCourse;
   disabled?: boolean;
   isSubmitting?: boolean;
+  onAnswerWithFiles?: (answer: string, policy: SourcePolicy) => Promise<void>;
   onSubmit: (request: AuthoringRequest) => Promise<void>;
   onSelectSources: (policy: SourcePolicy) => void;
   onUploadSource?: (file: File) => void | Promise<string | void>;
@@ -158,6 +159,7 @@ export const AuthoringBriefPanel = ({
   disabled,
   isSubmitting,
   onSubmit,
+  onAnswerWithFiles,
   onSelectSources,
   onUploadSource,
   isUploadingSource,
@@ -412,12 +414,17 @@ export const AuthoringBriefPanel = ({
       },
     );
 
+  const answeringWithFiles = Boolean(onAnswerWithFiles && composerAttachments.length);
+  const [sendingAnswer, setSendingAnswer] = useState(false);
+
   /** Opens the source picker instead of submitting a request without source authority. */
   const submitRequest = async () => {
-    if (disabled || isSubmitting || !instruction.trim() || attachmentsProcessing) return;
+    if (disabled || isSubmitting || sendingAnswer || attachmentsProcessing) return;
+    if (!instruction.trim() && !answeringWithFiles) return;
     const currentPolicy = policyRef.current;
     const currentAttachments = composerAttachmentsRef.current;
     if (
+      !answeringWithFiles &&
       !strictSourceMode &&
       currentPolicy.sourceVersionIds.length === 0 &&
       !currentPolicy.webEnabled &&
@@ -435,6 +442,14 @@ export const AuthoringBriefPanel = ({
     setInstruction("");
     updateComposerAttachments(() => []);
     try {
+      if (onAnswerWithFiles && attachedSourceVersionIds.length) {
+        setSendingAnswer(true);
+        await onAnswerWithFiles(
+          submittedInstruction || t("courseAuthoring.conversation.useAttachedFiles"),
+          { ...emptyPolicy, sourceVersionIds: attachedSourceVersionIds },
+        );
+        return;
+      }
       await onSubmit({
         instruction: submittedInstruction,
         reasoningEffort: reasoningControlAvailable ? reasoningEffort : "medium",
@@ -447,6 +462,8 @@ export const AuthoringBriefPanel = ({
     } catch {
       setInstruction(submittedInstruction);
       updateComposerAttachments(() => submittedAttachments);
+    } finally {
+      setSendingAnswer(false);
     }
   };
 
@@ -510,7 +527,8 @@ export const AuthoringBriefPanel = ({
       <AuthoringComposer
         instruction={instruction}
         disabled={disabled}
-        isSubmitting={isSubmitting}
+        isSubmitting={isSubmitting || sendingAnswer}
+        attachmentAnswer={answeringWithFiles}
         sendBlocked={attachmentsProcessing}
         hasActiveGeneration={hasActiveGeneration}
         onStopGeneration={onStopGeneration}

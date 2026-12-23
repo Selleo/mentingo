@@ -18,6 +18,7 @@ import {
   personTokens,
 } from "src/ai/person-references/ai-person-references.service";
 import { AssistantService } from "src/assistant/assistant.service";
+import { CourseVersionLifecycleService } from "src/course-versions/course-version-lifecycle.service";
 import { FileGuard } from "src/file/guards/file.guard";
 
 import { CourseAuthoringContextBridgeService } from "./course-authoring-context-bridge.service";
@@ -61,6 +62,7 @@ export class CourseAuthoringSessionService {
     private readonly drafts: CourseAuthoringDraftRepository,
     private readonly people: AiPersonReferencesService,
     private readonly assistant: AssistantService,
+    private readonly courseVersionLifecycleService: CourseVersionLifecycleService,
   ) {}
 
   private async courseHandoff(input: CreateAuthoringSessionBody, actor: CurrentUserType) {
@@ -330,6 +332,7 @@ export class CourseAuthoringSessionService {
     if (access.draft && "request" in input && input.request) {
       request = { ...input.request, targets: [] };
     } else if ("request" in input && input.request) {
+      await this.startCourseDraftBeforeRequest(courseId, input.request.targets.length > 0, actor);
       const selectedLessonIds = input.request.targets
         .filter((target) => ["lesson", "block", "question"].includes(target.kind))
         .map((target) => target.targetId);
@@ -426,6 +429,26 @@ export class CourseAuthoringSessionService {
         }),
       ),
     );
+  }
+
+  /**
+   * A request may change content, so once learners have started the current version it moves the
+   * course to its draft first. Targets picked before that point at the published version and have
+   * to be picked again in the draft.
+   */
+  private async startCourseDraftBeforeRequest(
+    courseId: UUIDType,
+    hasTargets: boolean,
+    actor: CurrentUserType,
+  ) {
+    const draftStarted = await this.courseVersionLifecycleService.startDraftIfRequired(
+      courseId,
+      actor,
+    );
+
+    if (draftStarted && hasTargets) {
+      throw new ConflictException("courseVersion.errors.draftStartedSelectAgain");
+    }
   }
 
   /** Uploads one source file after confirming the session belongs to the course. */

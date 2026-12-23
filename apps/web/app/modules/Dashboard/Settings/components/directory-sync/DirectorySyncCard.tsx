@@ -7,10 +7,8 @@ import { useRequestDirectorySync } from "~/api/mutations/admin/useRequestDirecto
 import { useVerifyDirectorySyncConnection } from "~/api/mutations/admin/useVerifyDirectorySyncConnection";
 import { useDirectorySyncConnection } from "~/api/queries/admin/useDirectorySyncConnection";
 import { useDirectorySyncSetupDetails } from "~/api/queries/admin/useDirectorySyncSetupDetails";
-import GoogleLogo from "~/assets/svgs/google.svg?react";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -32,6 +30,7 @@ import Loader from "~/modules/common/Loader/Loader";
 import { formatLocalizedDate } from "~/utils/formatLocalizedDate";
 
 import { SETTINGS_PAGE_HANDLES } from "../../../../../../e2e/data/settings/handles";
+import { SettingsSection } from "../SettingsSection";
 
 import { DIRECTORY_SYNC_SETTINGS_PROVIDER } from "./directorySync.constants";
 import {
@@ -68,108 +67,95 @@ export function DirectorySyncCard() {
   useRefreshDirectoryDataAfterSync(connection?.latestRun ?? null);
 
   return (
-    <Card
+    <SettingsSection
       id="directory-sync"
-      className="border-[#1a73e8]/25"
       data-testid={SETTINGS_PAGE_HANDLES.DIRECTORY_SYNC_CARD}
-    >
-      <div className="h-1 rounded-t-[inherit] bg-[#1a73e8]" />
-      <CardHeader className="pb-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 items-start gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#e8f0fe]">
-              <GoogleLogo className="size-5" aria-hidden="true" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <CardTitle className="h5">{t("directorySync.title")}</CardTitle>
-                {connection && (
-                  <Badge
-                    variant={getConnectionStatusBadgeVariant(connection.status)}
-                    data-testid={SETTINGS_PAGE_HANDLES.DIRECTORY_SYNC_STATUS}
-                  >
-                    {t(`directorySync.statuses.${connection.status}`)}
-                  </Badge>
-                )}
-              </div>
-              <CardDescription className="body-lg-md mt-1">
-                {t("directorySync.description")}
-              </CardDescription>
-            </div>
-          </div>
+      title={
+        <span className="flex flex-wrap items-center gap-mds-8">
+          {t("directorySync.title")}
           {connection && (
-            <DirectorySyncHeaderActions
-              connection={connection}
-              isVerified={Boolean(verifiedConnection)}
-            />
+            <Badge
+              variant={getConnectionStatusBadgeVariant(connection.status)}
+              data-testid={SETTINGS_PAGE_HANDLES.DIRECTORY_SYNC_STATUS}
+            >
+              {t(`directorySync.statuses.${connection.status}`)}
+            </Badge>
           )}
-        </div>
-      </CardHeader>
-
-      <CardContent className="space-y-6">
-        {isLoading && (
-          <div className="flex justify-center py-6">
-            <Loader />
-          </div>
-        )}
-
-        {!isLoading && !verifiedConnection && (
-          <DirectorySyncConnectSteps
-            key={connection?.id ?? "new"}
-            provider={provider}
+        </span>
+      }
+      description={t("directorySync.description")}
+      contentClassName="flex flex-col gap-mds-24"
+      footer={
+        connection && (
+          <DirectorySyncHeaderActions
             connection={connection}
-            setupDetails={setupDetails}
-            isServiceAccountKeyMissing={isServiceAccountKeyMissing}
+            isVerified={Boolean(verifiedConnection)}
           />
-        )}
+        )
+      }
+    >
+      {isLoading && (
+        <div className="flex justify-center py-6">
+          <Loader />
+        </div>
+      )}
 
-        {!isLoading && verifiedConnection && (
-          <>
-            <DirectorySyncStatus connection={verifiedConnection} />
+      {!isLoading && !verifiedConnection && (
+        <DirectorySyncConnectSteps
+          key={connection?.id ?? "new"}
+          provider={provider}
+          connection={connection}
+          setupDetails={setupDetails}
+          isServiceAccountKeyMissing={isServiceAccountKeyMissing}
+        />
+      )}
 
-            <Tabs defaultValue={DIRECTORY_SYNC_TABS.SETTINGS}>
-              <TabsList>
-                <TabsTrigger value={DIRECTORY_SYNC_TABS.SETTINGS}>
-                  {t("directorySync.tabs.settings")}
-                </TabsTrigger>
-                <TabsTrigger value={DIRECTORY_SYNC_TABS.GROUPS}>
-                  {t("directorySync.tabs.groups")}
-                </TabsTrigger>
-                <TabsTrigger value={DIRECTORY_SYNC_TABS.HISTORY}>
-                  {t("directorySync.tabs.history")}
-                </TabsTrigger>
-              </TabsList>
+      {!isLoading && verifiedConnection && (
+        <>
+          <DirectorySyncStatus connection={verifiedConnection} />
 
-              <TabsContent value={DIRECTORY_SYNC_TABS.SETTINGS} className="space-y-6 pt-4">
-                <DirectorySyncConnectionForm
-                  key={verifiedConnection.id}
-                  provider={provider}
-                  connection={verifiedConnection}
-                />
-                <DirectorySyncConnectionDetails
-                  key={verifiedConnection.administratorEmail}
-                  provider={provider}
-                  connection={verifiedConnection}
-                  setupDetails={setupDetails}
-                />
-              </TabsContent>
+          <Tabs defaultValue={DIRECTORY_SYNC_TABS.SETTINGS}>
+            <TabsList>
+              <TabsTrigger value={DIRECTORY_SYNC_TABS.SETTINGS}>
+                {t("directorySync.tabs.settings")}
+              </TabsTrigger>
+              <TabsTrigger value={DIRECTORY_SYNC_TABS.GROUPS}>
+                {t("directorySync.tabs.groups")}
+              </TabsTrigger>
+              <TabsTrigger value={DIRECTORY_SYNC_TABS.HISTORY}>
+                {t("directorySync.tabs.history")}
+              </TabsTrigger>
+            </TabsList>
 
-              <TabsContent value={DIRECTORY_SYNC_TABS.GROUPS} className="pt-4">
-                <DirectorySyncGroupsEditor
-                  key={getGroupsEditorKey(verifiedConnection)}
-                  provider={provider}
-                  connection={verifiedConnection}
-                />
-              </TabsContent>
+            <TabsContent value={DIRECTORY_SYNC_TABS.SETTINGS} className="space-y-6 pt-4">
+              <DirectorySyncConnectionForm
+                key={verifiedConnection.id}
+                provider={provider}
+                connection={verifiedConnection}
+              />
+              <DirectorySyncConnectionDetails
+                key={verifiedConnection.administratorEmail}
+                provider={provider}
+                connection={verifiedConnection}
+                setupDetails={setupDetails}
+              />
+            </TabsContent>
 
-              <TabsContent value={DIRECTORY_SYNC_TABS.HISTORY} className="pt-4">
-                <DirectorySyncRunHistory provider={provider} />
-              </TabsContent>
-            </Tabs>
-          </>
-        )}
-      </CardContent>
-    </Card>
+            <TabsContent value={DIRECTORY_SYNC_TABS.GROUPS} className="pt-4">
+              <DirectorySyncGroupsEditor
+                key={getGroupsEditorKey(verifiedConnection)}
+                provider={provider}
+                connection={verifiedConnection}
+              />
+            </TabsContent>
+
+            <TabsContent value={DIRECTORY_SYNC_TABS.HISTORY} className="pt-4">
+              <DirectorySyncRunHistory provider={provider} />
+            </TabsContent>
+          </Tabs>
+        </>
+      )}
+    </SettingsSection>
   );
 }
 
@@ -215,8 +201,8 @@ function DirectorySyncStatus({ connection }: { connection: DirectorySyncConnecti
       )}
 
       {connection.lastSuccessfulSyncAt ? (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-neutral-50 px-4 py-3 text-sm">
-          <span className="text-neutral-600">
+        <div className="flex flex-wrap items-center gap-x-mds-12 gap-y-mds-4 rounded-mds-field border border-mds-border px-mds-16 py-mds-12 text-xs">
+          <span className="text-mds-text-muted">
             {t("directorySync.status.lastSync", {
               date: formatLocalizedDate(i18n.language, connection.lastSuccessfulSyncAt),
             })}
@@ -226,7 +212,7 @@ function DirectorySyncStatus({ connection }: { connection: DirectorySyncConnecti
               {t(`directorySync.runs.statuses.${latestRun.status}`)}
             </Badge>
           )}
-          {latestRunChanges && <span className="text-neutral-600">{latestRunChanges}</span>}
+          {latestRunChanges && <span className="text-mds-text-muted">{latestRunChanges}</span>}
         </div>
       ) : (
         <DirectorySyncNotice
@@ -234,7 +220,7 @@ function DirectorySyncStatus({ connection }: { connection: DirectorySyncConnecti
           title={t("directorySync.firstSyncTitle")}
           testId={SETTINGS_PAGE_HANDLES.DIRECTORY_SYNC_FIRST_SYNC_HINT}
         >
-          <p className="text-neutral-700">{t("directorySync.firstSyncHint")}</p>
+          <p className="text-mds-text-secondary">{t("directorySync.firstSyncHint")}</p>
         </DirectorySyncNotice>
       )}
     </div>

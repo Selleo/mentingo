@@ -6,7 +6,7 @@ Environment and integration configuration lets administrators manage the operati
 
 For HR and L&D teams, this keeps platform connectivity manageable without code changes. Administrators can enable or adjust services such as SSO, payments, AI, video, or live-session infrastructure, while external HRIS, reporting, or provisioning systems can use a governed API for tenant lifecycle, users, groups, enrollments, and results.
 
-The main workflows are split between an admin environment screen for secrets and an account settings card for integration API keys.
+The main workflows are split between an admin environment screen for secrets and a card in the Integrations settings tab for integration API keys.
 
 ## Who Uses It
 
@@ -39,7 +39,7 @@ On the environment screen, administrators reveal only the secret they want to in
 
 Microsoft Calendar connections use the calendar client ID and client secret saved for the tenant on this screen. Deployment-level environment values do not substitute for missing tenant credentials, so one tenant cannot inherit another installation-wide calendar application configuration. Google Calendar connections work the same way with the Google Calendar client ID and client secret, which are separate from the Google sign-in credentials.
 
-In account settings, administrators can see integration key status, prefix, creation date, and last-used date. Generating or rotating a key shows the raw key immediately; after that, only metadata remains visible, so the caller must store the key securely.
+In the Integrations settings tab, administrators can see integration key status, prefix, creation date, and last-used date. Generating or rotating a key shows the raw key immediately; after that, only metadata remains visible, so the caller must store the key securely.
 
 External callers authenticate with the integration API key. Most integration endpoints also require a tenant header so the request is scoped to the correct tenant. Managing-tenant administrators can operate across allowed tenants, while ordinary tenant administrators are restricted to their own tenant.
 

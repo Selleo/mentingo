@@ -23,7 +23,7 @@ const ACTOR = {
 } as CurrentUserType;
 
 describe("NativeArchiveImportService", () => {
-  it("creates destination IDs and links the imported path to its destination course", async () => {
+  function arrangeLearningPathImport() {
     const snapshot = {
       course: {
         id: COURSE_ID,
@@ -83,9 +83,22 @@ describe("NativeArchiveImportService", () => {
     const courseTransferGraphRepository = {
       findCategoryByBaseTitle: jest.fn().mockResolvedValue({ id: "category-id" }),
       ensureCourseSummaryStats: jest.fn(),
+      findCourseByIdInTenant: jest.fn(),
+    };
+    const targetCourseId = uuidv5(`native-archive:${COURSE_ID}`, ACTOR.tenantId);
+    const preparedCopy = {
+      preparedCourse: {
+        snapshot,
+        destination: { tenantId: ACTOR.tenantId, courseId: targetCourseId },
+      },
     };
     const courseTransferService = {
-      copyCourseIntoExistingCourse: jest.fn().mockResolvedValue({ chapterMap: new Map() }),
+      prepareArchiveCourseCopy: jest.fn().mockResolvedValue(preparedCopy),
+      copyPreparedArchiveCourse: jest.fn().mockResolvedValue({ chapterMap: new Map() }),
+    };
+    const s3Service = {
+      listFileKeysByPrefix: jest.fn(async (prefix: string) => [`${prefix}handout.pdf`]),
+      deleteFile: jest.fn(),
     };
     const assetsService = {
       stageArchiveAssets: jest.fn().mockResolvedValue({
@@ -108,17 +121,41 @@ describe("NativeArchiveImportService", () => {
       tenantRunner as never,
       courseTransferGraphRepository as never,
       courseTransferService as never,
+      { createInitialVersion: jest.fn().mockResolvedValue({ id: "course-version-id" }) } as never,
       assetsService as never,
       validationService as never,
       liveTrainingService as never,
       {} as never,
       {} as never,
-      {} as never,
+      s3Service as never,
       {} as never,
     );
 
+    return {
+      service,
+      snapshot,
+      targetCourseId,
+      preparedCopy,
+      archiveRepository,
+      courseTransferGraphRepository,
+      courseTransferService,
+      s3Service,
+      cleanup,
+    };
+  }
+
+  it("creates destination IDs and links the imported path to its destination course", async () => {
+    const {
+      service,
+      snapshot,
+      targetCourseId,
+      preparedCopy,
+      archiveRepository,
+      courseTransferService,
+      cleanup,
+    } = arrangeLearningPathImport();
+
     const result = await service.importArchive("archive.zip", ACTOR);
-    const targetCourseId = uuidv5(`native-archive:${COURSE_ID}`, ACTOR.tenantId);
     const targetPathId = uuidv5(`native-archive:${PATH_ID}`, ACTOR.tenantId);
 
     expect(result).toEqual({
@@ -131,11 +168,15 @@ describe("NativeArchiveImportService", () => {
     expect(archiveRepository.createCourse).toHaveBeenCalledWith(
       expect.objectContaining({ id: targetCourseId, originalId: COURSE_ID }),
     );
-    expect(courseTransferService.copyCourseIntoExistingCourse).toHaveBeenCalledWith(
+    expect(courseTransferService.prepareArchiveCourseCopy).toHaveBeenCalledWith(
       expect.objectContaining({
         source: { tenantId: ACTOR.tenantId, snapshot },
         destination: { tenantId: ACTOR.tenantId, courseId: targetCourseId },
       }),
+    );
+    expect(courseTransferService.copyPreparedArchiveCourse).toHaveBeenCalledWith(
+      preparedCopy,
+      "category-id",
     );
     expect(archiveRepository.createLearningPath).toHaveBeenCalledWith(
       expect.objectContaining({ id: targetPathId, originalId: PATH_ID }),
@@ -145,6 +186,31 @@ describe("NativeArchiveImportService", () => {
     ]);
     expect(cleanup).toHaveBeenCalledTimes(1);
   });
+
+  it.each([
+    { courseState: "was not saved", savedCourse: undefined, deletedFileCount: 1 },
+    { courseState: "is already saved", savedCourse: { id: COURSE_ID }, deletedFileCount: 0 },
+  ])(
+    "deletes $deletedFileCount copied files after a failed import when the course $courseState",
+    async ({ savedCourse, deletedFileCount }) => {
+      const {
+        service,
+        targetCourseId,
+        courseTransferGraphRepository,
+        courseTransferService,
+        s3Service,
+      } = arrangeLearningPathImport();
+      courseTransferGraphRepository.findCourseByIdInTenant.mockResolvedValue(savedCourse);
+      courseTransferService.copyPreparedArchiveCourse.mockRejectedValue(new Error("write failed"));
+
+      await expect(service.importArchive("archive.zip", ACTOR)).rejects.toThrow("write failed");
+
+      expect(courseTransferGraphRepository.findCourseByIdInTenant).toHaveBeenCalledWith(
+        targetCourseId,
+      );
+      expect(s3Service.deleteFile).toHaveBeenCalledTimes(deletedFileCount);
+    },
+  );
 
   it("skips an existing course before staging assets", async () => {
     const cleanup = jest.fn().mockResolvedValue(undefined);
@@ -177,6 +243,7 @@ describe("NativeArchiveImportService", () => {
     const unusedDependency = {} as never;
     const service = new NativeArchiveImportService(
       archiveRepository as never,
+      unusedDependency,
       unusedDependency,
       unusedDependency,
       unusedDependency,
@@ -243,6 +310,7 @@ describe("NativeArchiveImportService", () => {
       unusedDependency,
       unusedDependency,
       unusedDependency,
+      unusedDependency,
     );
 
     await expect(service.importArchive("archive.zip", ACTOR)).rejects.toBeInstanceOf(
@@ -285,6 +353,7 @@ describe("NativeArchiveImportService", () => {
       unusedDependency,
       courseRepository as never,
       unusedDependency,
+      unusedDependency,
       assetsService as never,
       new NativeArchiveValidationService(),
       unusedDependency,
@@ -321,6 +390,7 @@ describe("NativeArchiveImportService category identity", () => {
       {} as never,
       {} as never,
       courseTransferGraphRepository as never,
+      {} as never,
       {} as never,
       {} as never,
       {} as never,

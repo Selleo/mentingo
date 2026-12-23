@@ -51,6 +51,8 @@ vi.mock("~/modules/Courses/Lesson/AiMentorLesson/components/VoiceMentorModeOverl
 }));
 
 const voice = {
+  voiceNotice: null,
+  dismissVoiceNotice: vi.fn(),
   isRecording: false,
   isStarting: false,
   isMuted: false,

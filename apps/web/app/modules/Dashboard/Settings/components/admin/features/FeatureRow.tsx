@@ -87,13 +87,15 @@ function LeaderboardVisibilityOption({ feature }: FeatureOptionProps) {
   return (
     <div
       className={cn(
-        "flex flex-row items-center justify-between gap-4 rounded-lg border p-3 shadow-sm",
+        "flex flex-row items-center justify-between gap-mds-24 py-mds-16",
         isDisabled && "opacity-60",
       )}
     >
       <div className="space-y-0.5">
-        <p className="body-base-md">{t("gamification.leaderboard.settings.visibility.label")}</p>
-        <p className="body-sm-md text-muted-foreground">
+        <p className="text-sm font-semibold text-mds-text">
+          {t("gamification.leaderboard.settings.visibility.label")}
+        </p>
+        <p className="text-xs text-mds-text-muted">
           {selectedOption &&
             `${t(`gamification.leaderboard.settings.visibility.${selectedOption.key}.description`)} `}
           {t("gamification.leaderboard.settings.visibility.description")}
@@ -146,14 +148,14 @@ export function FeatureRow({ feature, onToggle }: FeatureRowProps) {
       .exhaustive();
 
   return (
-    <div className="space-y-4" data-testid={`platform-feature-row-${definition.id}`}>
+    <div className="flex flex-col" data-testid={`platform-feature-row-${definition.id}`}>
       <SettingItem
         id={definition.id}
         label={t(definition.labelKey)}
         description={t(definition.descriptionKey)}
         checked={isEnabled}
         onCheckedChange={() => onToggle(feature)}
-        icon={<Icon name={definition.iconName} className="size-5 text-neutral-700" />}
+        icon={<Icon name={definition.iconName} className="size-5" />}
         disabled={isPending || Boolean(lockedReason) || needsSetup}
         tooltip={
           lockedReason ??
@@ -166,14 +168,16 @@ export function FeatureRow({ feature, onToggle }: FeatureRowProps) {
       {needsSetup && definition.requiredIntegration && (
         <Link
           to={`${INTEGRATIONS_PAGE_PATH}#${definition.requiredIntegration.envGroupId}`}
-          className="body-sm-md -mt-2 inline-flex items-center gap-1 px-3 text-primary-700 underline-offset-2 hover:underline"
+          className="-mt-mds-8 mb-mds-16 inline-flex items-center gap-mds-4 pl-mds-48 text-sm font-semibold text-primary-700 underline-offset-2 hover:underline"
         >
           {t("platformFeatures.needsSetup.configure")}
           <ArrowRight className="size-4" aria-hidden />
         </Link>
       )}
 
-      {option}
+      {option && (
+        <div className="mb-mds-16 rounded-mds-field bg-mds-bg-page px-mds-16">{option}</div>
+      )}
     </div>
   );
 }

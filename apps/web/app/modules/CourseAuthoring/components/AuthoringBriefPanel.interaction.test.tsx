@@ -806,6 +806,42 @@ describe("AuthoringBriefPanel", () => {
     expect(screen.queryByText("guide-three.pdf")).not.toBeInTheDocument();
   });
 
+  it("answers a draft question with a ready PDF without creating a second request", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    const onAnswerWithFiles = vi.fn().mockResolvedValue(undefined);
+    const props = {
+      course,
+      onSubmit,
+      onAnswerWithFiles,
+      onSelectSources: vi.fn(),
+      onUploadSource: vi.fn().mockResolvedValue("catalog"),
+    };
+    const view = renderWith().render(<AuthoringBriefPanel {...props} />);
+    const send = screen.getByRole("button", { name: "Send" });
+    expect(send).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Open course tools" }));
+    const input = document.querySelector('input[type="file"]');
+    if (!(input instanceof HTMLInputElement)) throw new Error("Missing file input");
+    await user.upload(input, new File(["coffee"], "catalog.pdf", { type: "application/pdf" }));
+    expect(send).toBeDisabled();
+    view.rerender(
+      <AuthoringBriefPanel {...props} sources={[readySource("catalog", "catalog.pdf")]} />,
+    );
+    await vi.waitFor(() => expect(send).toBeEnabled());
+    expect(screen.getByTestId("course-authoring-brief-panel")).not.toHaveTextContent(
+      "Use the attached files to answer this question.",
+    );
+    await user.click(send);
+    await vi.waitFor(() =>
+      expect(onAnswerWithFiles).toHaveBeenCalledWith(
+        "Use the attached files to answer this question.",
+        expect.objectContaining({ sourceVersionIds: ["catalog"], webEnabled: false }),
+      ),
+    );
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("attaches a ready upload only to the submitted request without changing session policy", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn().mockResolvedValue(undefined);

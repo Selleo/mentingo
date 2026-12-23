@@ -935,7 +935,11 @@ describe("AuthoringActivityRail live work", () => {
       />,
     );
 
-    expect(screen.getByText("Web search failed")).toBeVisible();
+    const summary = screen.getByRole("button", { name: /Live work/ });
+    expect(summary).toHaveAttribute("aria-expanded", "false");
+    expect(summary).toHaveTextContent("Web search failed");
+    expect(screen.queryByText("First exact query")).toBeNull();
+    await userEvent.setup().click(summary);
     expect(screen.getByText(unreadable)).not.toBeVisible();
     await userEvent.setup().click(screen.getByText("Details"));
     expect(screen.getByText(unreadable)).toBeVisible();

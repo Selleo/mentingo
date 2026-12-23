@@ -9,10 +9,10 @@ import { useTranslation } from "react-i18next";
 import { useUpdateRegistrationForm } from "~/api/mutations/admin/useUpdateRegistrationForm";
 import { useAdminRegistrationForm } from "~/api/queries/admin/useAdminRegistrationForm";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { useToast } from "~/components/ui/use-toast";
 
 import { SETTINGS_PAGE_HANDLES } from "../../../../../../e2e/data/settings/handles";
+import { SettingsSection } from "../SettingsSection";
 
 import {
   buildUpdateRegistrationFormBody,
@@ -29,7 +29,7 @@ export function RegistrationFormBuilder() {
   const { t } = useTranslation();
   const { toast } = useToast();
   const hydratedVersionRef = useRef<string | null>(null);
-  const preserveUnsavedOnHydrateRef = useRef(false);
+  const keepLocalFieldsOnHydrateRef = useRef(false);
   const { data: registrationForm, isLoading } = useAdminRegistrationForm();
 
   const {
@@ -85,8 +85,18 @@ export function RegistrationFormBuilder() {
     );
   };
 
-  const getPersistedFields = (formFields: RegistrationFormValues["fields"]) =>
-    formFields.filter((field) => Boolean(field.id));
+  const savedFields = registrationForm?.fields ?? [];
+
+  const savedFieldsBody = JSON.stringify(buildUpdateRegistrationFormBody(savedFields));
+  const currentFieldsBody = JSON.stringify(buildUpdateRegistrationFormBody(watchedFields ?? []));
+  const isDirty = Boolean(registrationForm) && savedFieldsBody !== currentFieldsBody;
+
+  const resetToSavedFields = () => {
+    if (!registrationForm?.fields) return;
+
+    keepLocalFieldsOnHydrateRef.current = false;
+    reset({ fields: registrationForm.fields });
+  };
 
   useEffect(() => {
     if (!registrationForm?.fields) return;
@@ -97,30 +107,13 @@ export function RegistrationFormBuilder() {
 
     hydratedVersionRef.current = serializedFields;
 
-    const mapPersistedApiFields = () =>
-      registrationForm.fields.map((field) => ({
-        ...field,
-        type: "checkbox" as const,
-      }));
+    if (keepLocalFieldsOnHydrateRef.current) {
+      keepLocalFieldsOnHydrateRef.current = false;
+      return;
+    }
 
-    const mapHydratedFields = (persistUnsavedFields: boolean) => {
-      const persistedFields = mapPersistedApiFields();
-      const localUnsavedFields = persistUnsavedFields
-        ? getValues("fields").filter((field) => !field.id)
-        : [];
-
-      return [...persistedFields, ...localUnsavedFields].map((field, index) => ({
-        ...field,
-        displayOrder: index,
-      }));
-    };
-
-    reset({
-      fields: mapHydratedFields(preserveUnsavedOnHydrateRef.current),
-    });
-
-    preserveUnsavedOnHydrateRef.current = false;
-  }, [getValues, registrationForm?.fields, reset]);
+    reset({ fields: registrationForm.fields });
+  }, [registrationForm?.fields, reset]);
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -145,35 +138,39 @@ export function RegistrationFormBuilder() {
     });
   };
 
-  const updateArchivedStatus = async (index: number, archived: boolean) => {
-    const previousFields = getValues("fields");
-    preserveUnsavedOnHydrateRef.current = true;
+  const setLocalArchivedStatus = (fieldId: string, archived: boolean) =>
+    reset({
+      fields: getValues("fields").map((field) =>
+        field.id === fieldId ? { ...field, archived } : field,
+      ),
+    });
 
-    const nextFields = previousFields.map((field, currentIndex) =>
-      currentIndex === index ? { ...field, archived } : field,
-    );
+  const saveArchivedStatus = async (index: number, archived: boolean) => {
+    const fieldId = getValues("fields")[index]?.id;
 
-    reset({ fields: nextFields });
+    if (!fieldId) return;
+
+    keepLocalFieldsOnHydrateRef.current = true;
+    setLocalArchivedStatus(fieldId, archived);
 
     try {
       await updateRegistrationFormAsync(
-        buildUpdateRegistrationFormBody(getPersistedFields(nextFields)),
+        buildUpdateRegistrationFormBody(
+          savedFields.map((field) => (field.id === fieldId ? { ...field, archived } : field)),
+        ),
       );
     } catch {
-      reset({ fields: previousFields });
+      keepLocalFieldsOnHydrateRef.current = false;
+      setLocalArchivedStatus(fieldId, !archived);
     }
   };
 
-  const handleArchive = async (index: number) => {
-    await updateArchivedStatus(index, true);
-  };
+  const archiveField = (index: number) => saveArchivedStatus(index, true);
 
-  const handleRestore = async (index: number) => {
-    await updateArchivedStatus(index, false);
-  };
+  const restoreField = (index: number) => saveArchivedStatus(index, false);
 
   const onSubmit = (values: RegistrationFormValues) => {
-    preserveUnsavedOnHydrateRef.current = false;
+    keepLocalFieldsOnHydrateRef.current = false;
     updateRegistrationForm(buildUpdateRegistrationFormBody(values.fields));
   };
 
@@ -189,84 +186,88 @@ export function RegistrationFormBuilder() {
   };
 
   return (
-    <Card data-testid={SETTINGS_PAGE_HANDLES.REGISTRATION_FORM_BUILDER_CARD}>
-      <CardHeader>
-        <CardTitle className="h5">{t("registrationFormBuilder.title")}</CardTitle>
-        <CardDescription className="body-lg-md">
-          {t("registrationFormBuilder.description")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-5">
-        <form className="space-y-4" onSubmit={handleSubmit(onSubmit, onInvalidSubmit)}>
-          <Button
-            type="button"
-            onClick={() => append(createEmptyField(fields.length))}
-            data-testid={SETTINGS_PAGE_HANDLES.REGISTRATION_FORM_ADD_FIELD}
-          >
-            <Plus className="mr-2 size-4" />
-            {t("registrationFormBuilder.addField")}
-          </Button>
-
-          {isLoading && (
-            <div className="body-sm rounded-lg bg-muted/40 px-4 py-6 text-muted-foreground">
-              {t("registrationFormBuilder.loading")}
-            </div>
-          )}
-
-          {!isLoading && checkboxRows.length === 0 && (
-            <div className="body-sm rounded-lg bg-muted/40 px-4 py-6 text-muted-foreground">
-              {t("registrationFormBuilder.empty")}
-            </div>
-          )}
-
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
-            <SortableContext
-              items={checkboxRows.map(({ field }) => field.fieldKey)}
-              strategy={verticalListSortingStrategy}
-            >
-              <div className="space-y-4">
-                {checkboxRows.map(({ field, index, isArchived, isRequired }, visibleIndex) => {
-                  return (
-                    <SortableFieldCard key={field.fieldKey} id={field.fieldKey}>
-                      {({ attributes, listeners }) => (
-                        <RegistrationFormBuilderField
-                          control={control}
-                          errors={errors}
-                          isArchived={isArchived}
-                          index={index}
-                          isArchiving={isPending}
-                          isPersisted={Boolean(field.id)}
-                          isRequired={isRequired}
-                          onArchive={handleArchive}
-                          onDelete={remove}
-                          onRestore={handleRestore}
-                          sortAttributes={attributes}
-                          sortListeners={listeners}
-                          visibleIndex={visibleIndex}
-                        />
-                      )}
-                    </SortableFieldCard>
-                  );
-                })}
-              </div>
-            </SortableContext>
-          </DndContext>
-
-          <div className="flex justify-end">
+    <form
+      onSubmit={handleSubmit(onSubmit, onInvalidSubmit)}
+      onReset={(event) => {
+        event.preventDefault();
+        resetToSavedFields();
+      }}
+      data-testid={SETTINGS_PAGE_HANDLES.REGISTRATION_FORM_BUILDER_CARD}
+    >
+      <SettingsSection
+        title={t("registrationFormBuilder.title")}
+        description={t("registrationFormBuilder.description")}
+        contentClassName="flex flex-col gap-mds-12"
+        footer={
+          <>
+            <Button type="reset" variant="outline" disabled={!isDirty || isPending}>
+              {t("common.button.cancel")}
+            </Button>
             <Button
               type="submit"
-              disabled={isPending}
+              disabled={!isDirty || isPending}
               data-testid={SETTINGS_PAGE_HANDLES.REGISTRATION_FORM_SAVE}
             >
-              {t("registrationFormBuilder.save")}
+              {t("settings.account.saveChanges")}
             </Button>
+          </>
+        }
+      >
+        {isLoading && (
+          <div className="rounded-mds-field bg-mds-bg-page px-mds-16 py-mds-24 text-xs text-mds-text-muted">
+            {t("registrationFormBuilder.loading")}
           </div>
-        </form>
-      </CardContent>
-    </Card>
+        )}
+
+        {!isLoading && checkboxRows.length === 0 && (
+          <div className="rounded-mds-field bg-mds-bg-page px-mds-16 py-mds-24 text-xs text-mds-text-muted">
+            {t("registrationFormBuilder.empty")}
+          </div>
+        )}
+
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+          <SortableContext
+            items={checkboxRows.map(({ field }) => field.fieldKey)}
+            strategy={verticalListSortingStrategy}
+          >
+            <div className="flex flex-col gap-mds-8">
+              {checkboxRows.map(({ field, index, isArchived, isRequired }, visibleIndex) => (
+                <SortableFieldCard key={field.fieldKey} id={field.fieldKey}>
+                  {({ attributes, listeners }) => (
+                    <RegistrationFormBuilderField
+                      control={control}
+                      errors={errors}
+                      isArchived={isArchived}
+                      index={index}
+                      isArchiving={isPending}
+                      isPersisted={Boolean(field.id)}
+                      isRequired={isRequired}
+                      onArchive={archiveField}
+                      onDelete={remove}
+                      onRestore={restoreField}
+                      sortAttributes={attributes}
+                      sortListeners={listeners}
+                      visibleIndex={visibleIndex}
+                    />
+                  )}
+                </SortableFieldCard>
+              ))}
+            </div>
+          </SortableContext>
+        </DndContext>
+
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          disabled={isLoading}
+          onClick={() => append(createEmptyField(fields.length))}
+          data-testid={SETTINGS_PAGE_HANDLES.REGISTRATION_FORM_ADD_FIELD}
+        >
+          <Plus className="mr-2 size-4" aria-hidden="true" />
+          {t("registrationFormBuilder.addField")}
+        </Button>
+      </SettingsSection>
+    </form>
   );
 }

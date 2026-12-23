@@ -155,6 +155,7 @@ describe("CourseAuthoringSessionService source refresh", () => {
       { open: openDraft } as never,
       people as never,
       {} as never,
+      { startDraftIfRequired: jest.fn().mockResolvedValue(false) } as never,
     );
     const input: AuthoringCommandBody = {
       schemaVersion: 1,
@@ -667,6 +668,7 @@ describe("CourseAuthoringSessionService list", () => {
         inherit: jest.fn(),
       } as never,
       {} as never,
+      { startDraftIfRequired: jest.fn().mockResolvedValue(false) } as never,
     );
     return { service, authorize, listSessions };
   }

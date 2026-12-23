@@ -41,6 +41,12 @@ import { CourseService } from "src/courses/course.service";
 import { enrolledCourseGroupsPayload } from "src/courses/schemas/course.schema";
 import { createCoursesEnrollmentSchema } from "src/courses/schemas/createCoursesEnrollment";
 import {
+  thresholdSchema,
+  thresholdResponseSchema,
+  type ThresholdResponse,
+  type Threshold,
+} from "src/events/tenant/voice.event";
+import {
   allGroupsSchema,
   groupLanguageSchema,
   groupSortFieldsOptions,
@@ -51,6 +57,7 @@ import { GroupSortFieldsOptions, GroupsFilterSchema } from "src/group/group.type
 import { IntegrationKeyTenant } from "src/integration/decorators/integration-key-tenant.decorator";
 import { IntegrationTenantOptional } from "src/integration/decorators/tenant-optional.decorator";
 import { IntegrationApiKeyGuard } from "src/integration/guards/integration-api-key.guard";
+import { InstallationSigningService } from "src/integration/installation-signing.service";
 import { IntegrationService } from "src/integration/integration.service";
 import { IntegrationKeyTenantContext } from "src/integration/integration.types";
 import {
@@ -123,6 +130,12 @@ import {
   type IntegrationPluginConfigured,
   type IntegrationPluginStatus,
 } from "./schemas/integration-plugin-connection.schema";
+import { assertCanManageTenants } from "./utils/integration-tenant-access.utils";
+import {
+  voiceRegistrationSchema,
+  voiceRegistrationResponseSchema,
+  type VoiceRegistrationResponse,
+} from "./voice-registration.schema";
 
 import type { GroupKeywordFilterBody } from "src/group/group.schema";
 import type { AllGroupsResponse } from "src/group/group.types";
@@ -149,6 +162,7 @@ export class IntegrationController {
     private readonly userService: UserService,
     private readonly groupService: GroupService,
     private readonly courseService: CourseService,
+    private readonly installationSigningService: InstallationSigningService,
     private readonly learningFactsRepository: LearningFactsRepository,
   ) {}
 
@@ -416,6 +430,44 @@ export class IntegrationController {
         currentUser,
         keyTenant,
       ),
+    );
+  }
+
+  @Put("entitlements/installation")
+  @RequirePermission(PERMISSIONS.INTEGRATION_API_USE)
+  @IntegrationTenantOptional()
+  @Validate({
+    request: [{ type: "body", schema: voiceRegistrationSchema }],
+    response: baseResponse(voiceRegistrationResponseSchema),
+  })
+  async registerVoiceInstallation(
+    @Body() body: Static<typeof voiceRegistrationSchema>,
+    @CurrentUser() actor: CurrentUserType,
+    @IntegrationKeyTenant() keyTenant: IntegrationKeyTenantContext,
+  ): Promise<BaseResponse<VoiceRegistrationResponse>> {
+    assertCanManageTenants(actor, keyTenant);
+    return new BaseResponse(await this.installationSigningService.register(body.origin));
+  }
+
+  @Post("tenants/:tenantId/entitlements/events")
+  @RequirePermission(PERMISSIONS.INTEGRATION_API_USE)
+  @IntegrationTenantOptional()
+  @HttpCode(HttpStatus.OK)
+  @Validate({
+    request: [
+      { type: "param", name: "tenantId", schema: UUIDSchema },
+      { type: "body", schema: thresholdSchema },
+    ],
+    response: baseResponse(thresholdResponseSchema),
+  })
+  async receiveEntitlement(
+    @Param("tenantId") tenantId: UUIDType,
+    @Body() alert: Threshold,
+    @CurrentUser() actor: CurrentUserType,
+    @IntegrationKeyTenant() keyTenant: IntegrationKeyTenantContext,
+  ): Promise<BaseResponse<ThresholdResponse>> {
+    return new BaseResponse(
+      await this.integrationService.receiveEntitlement(tenantId, actor, keyTenant, alert),
     );
   }
 

@@ -289,6 +289,30 @@ export const activityLogActionConfig: Record<ActivityLogActionType, ActivityLogA
     iconClassName: "text-teal-700",
     ringClassName: "border-teal-600",
   },
+  start_course_draft: {
+    icon: Pencil,
+    badgeClassName: "border-sky-200 bg-sky-50 text-sky-700",
+    iconClassName: "text-sky-700",
+    ringClassName: "border-sky-600",
+  },
+  publish_course_version: {
+    icon: Send,
+    badgeClassName: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    iconClassName: "text-emerald-700",
+    ringClassName: "border-emerald-600",
+  },
+  discard_course_draft: {
+    icon: Trash2,
+    badgeClassName: "border-orange-200 bg-orange-50 text-orange-700",
+    iconClassName: "text-orange-700",
+    ringClassName: "border-orange-600",
+  },
+  force_course_version_switch: {
+    icon: ArrowRightLeft,
+    badgeClassName: "border-violet-200 bg-violet-50 text-violet-700",
+    iconClassName: "text-violet-700",
+    ringClassName: "border-violet-600",
+  },
 };
 
 export const getActivityLogActionConfig = (actionType: ActivityLogActionType) =>
@@ -326,16 +350,12 @@ const activityLogDetailKeys = ["before", "after", "context"] as const;
 
 export const getActivityLogDetailSections = (
   metadata: ActivityLogMetadataPayload | null | undefined,
-  actionType?: ActivityLogActionType | string | null,
 ): ActivityLogDetailSection[] => {
   if (metadata == null || typeof metadata !== "object" || Array.isArray(metadata)) {
     return [];
   }
 
-  const keys: ActivityLogDetailSection["key"][] =
-    actionType === "update" ? ["before", "after"] : [...activityLogDetailKeys];
-
-  return keys.flatMap((key) => {
+  return activityLogDetailKeys.flatMap((key) => {
     const value = metadata[key as keyof ActivityLogMetadataPayload];
 
     if (value === null || value === undefined) {

@@ -177,6 +177,7 @@ describe("AiJudgeConfigurationService", () => {
       db,
       repository,
       graphService,
+      { assertContentWritable: jest.fn().mockResolvedValue(undefined) } as never,
       translationService,
       adminLessonService,
       masterCourseService,

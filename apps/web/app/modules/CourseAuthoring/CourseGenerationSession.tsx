@@ -844,12 +844,17 @@ const CourseGenerationWorkspace = ({
   );
 
   /** Resume the waiting task, then keep the grant for future requests. */
-  const answerQuestion = async (question: QuestionView, answer: string) => {
+  const answerQuestion = async (
+    question: QuestionView,
+    answer: string,
+    sourcePolicy?: SourcePolicy,
+  ) => {
     try {
       await commandMutation.mutateAsync({
         action: "question.answer",
         targetId: question.taskId,
         expectedRevision: question.revision,
+        ...(sourcePolicy && { sourcePolicy }),
         answer,
       });
     } catch (error) {
@@ -1837,6 +1842,19 @@ const CourseGenerationWorkspace = ({
       );
     }
   }
+
+  const pendingDraftQuestions = projection.questions.filter((question) => {
+    const task = taskById.get(question.taskId);
+    return (
+      isDraft &&
+      !question.answered &&
+      !question.imageLookup &&
+      question.capability === null &&
+      task?.kind === AUTHORING_TASK_KIND.ROUTE &&
+      task.status === AUTHORING_TASK_STATUS.WAITING_AUTHOR
+    );
+  });
+  const draftQuestion = pendingDraftQuestions.length === 1 ? pendingDraftQuestions[0] : undefined;
   const questionsByRequest = projection.questions.reduce<Record<string, QuestionView[]>>(
     (groups, question) => {
       if (!question.requestId) return groups;
@@ -2143,6 +2161,11 @@ const CourseGenerationWorkspace = ({
                   return;
                 await authoringChat.sendRequest(request);
               }}
+              onAnswerWithFiles={
+                draftQuestion
+                  ? (answer, policy) => answerQuestion(draftQuestion, answer, policy)
+                  : undefined
+              }
               onSelectSources={selectSources}
               onUploadSource={async (file) =>
                 (await uploadMutation.mutateAsync(file)).sourceVersionId

@@ -1,4 +1,36 @@
 {
+  "voiceLimits": {
+    "request": {
+      "title": "Prašyti daugiau laiko",
+      "intro": "Kiek papildomų „Voice Mentor“ valandų jūsų organizacijai reikia šį laikotarpį?",
+      "pool": "Papildomos valandos",
+      "notes": "Pastabos (neprivaloma)",
+      "confirm": "Kainą patvirtinsime el. paštu. Pateikti prašymą nieko nekainuoja.",
+      "send": "Siųsti prašymą",
+      "pending": "Prašymas gautas",
+      "error": "Prašymo patvirtinti nepavyko. Atnaujinkite puslapį ir patikrinkite būseną."
+    },
+    "name": "Voice Mentor",
+    "warning": "Liko nedaug laiko pokalbiui balsu.",
+    "grace": "Užbaikite mintį, kol pokalbis balsu dar nesibaigė.",
+    "contactAdmin": "Paprašykite administratoriaus patikrinti pokalbių balsu limitą.",
+    "viewUsage": "Peržiūrėti pokalbių balsu naudojimą",
+    "blocked": "Balso režimas šiuo metu nepasiekiamas.",
+    "wrappingUp": "Pasiektas pokalbių balsu laiko limitas",
+    "afterGrace": "Galite tęsti šį pokalbį raštu.",
+    "ended": "Pokalbis balsu baigėsi, nes pasiektas laiko limitas.",
+    "continueHere": "Norėdami tęsti pokalbį, toliau įveskite kitą žinutę.",
+    "base": "Pradinis limitas",
+    "adjustment": "Pakeitimai",
+    "total": "Bendras limitas",
+    "used": "Panaudota",
+    "remaining": "Liko",
+    "individual": "Vienam asmeniui",
+    "renewal": "Atnaujinimas",
+    "trial": "Bandomojo laikotarpio pabaiga",
+    "updated": "Atnaujinta",
+    "unavailable": "Balso naudojimo duomenys laikinai nepasiekiami."
+  },
   "aiPerson": {
     "referenceUnavailable": "Šis asmuo šiame pokalbyje nepasiekiamas. Įveskite @ ir pasirinkite pasiekiamą asmenį.",
     "choose": "Pasirinkite asmenį arba prieš siųsdami pašalinkite @",
@@ -159,7 +191,16 @@
       "untrustedDirectory": "Ši paskyra nepriklauso jūsų organizacijos Entra ID katalogui.",
       "save": "Nepavyko išsaugoti prisijungimo būdų.",
       "load": "Nepavyko įkelti prisijungimo būdų."
-    }
+    },
+    "methodDescriptions": {
+      "password": "El. paštas ir slaptažodis",
+      "magicLink": "Vienkartinė prisijungimo nuoroda el. paštu, be slaptažodžio",
+      "google": "Google Workspace paskyra",
+      "microsoft": "Microsoft 365 paskyra",
+      "slack": "Slack darbo erdvės paskyra",
+      "entraId": "Vieningas prisijungimas visai organizacijai"
+    },
+    "requiresConfiguration": "Reikia konfigūracijos aplinkoje"
   },
   "mcpConnection": {
     "platformLogo": "Platformos logotipas",
@@ -844,6 +885,11 @@
     "send": "Siųsti"
   },
   "common": {
+    "unsavedChanges": {
+      "title": "Neišsaugoti pakeitimai",
+      "message": "Turite neišsaugotų pakeitimų. Jei išeisite dabar, jie bus prarasti.",
+      "leave": "Išeiti neišsaugojus"
+    },
     "deletedUser": "Ištrintas naudotojas",
     "button": {
       "previous": "Ankstesnis",
@@ -1023,7 +1069,8 @@
     "error": {
       "fileRequired": "Failas yra būtinas",
       "assetNotFound": "Išteklius nerastas",
-      "entityNotFound": "Subjektas nerastas"
+      "entityNotFound": "Subjektas nerastas",
+      "assetUsedByPublishedCourseVersion": "Šis failas naudojamas kurso versijoje, kurią besimokantieji pradėjo, todėl jo ištrinti negalima."
     }
   },
   "adminCourseDuplication": {
@@ -2019,7 +2066,11 @@
         "slack_authorization": "Slack OAuth",
         "openAI": "OpenAI",
         "luma": "Luma",
-        "livekit": "LiveKit"
+        "livekit": "LiveKit",
+        "competencies": "Kompetencijos",
+        "google_calendar": "Google kalendorius",
+        "entra_id_authorization": "Microsoft Entra ID",
+        "google_workspace_directory_sync": "Google Workspace katalogo sinchronizavimas"
       },
       "serviceDescriptions": {
         "phishing": "Vykdykite kontroliuojamas pratybas ir skirkite mokymus po rizikingų veiksmų.",
@@ -2032,7 +2083,11 @@
         "slack_authorization": "Leisti vartotojams prisijungti naudojant savo „Slack“ paskyrą",
         "openAI": "Įgalinti AI Mentor funkcijas",
         "luma": "Įgalinti AI kursų generavimo funkcijas",
-        "livekit": "Sukonfigūruokite LiveKit, kad įjungtumėte online Tiesioginiai mokymai vaizdo sesijas. Be jo pasiekiami tik offline mokymai."
+        "livekit": "Sukonfigūruokite LiveKit, kad įjungtumėte online Tiesioginiai mokymai vaizdo sesijas. Be jo pasiekiami tik offline mokymai.",
+        "competencies": "Stebėkite organizacijos žmonių kompetencijų profilius ir vertinimus.",
+        "google_calendar": "Sinchronizuokite gyvus mokymus su Google kalendoriais.",
+        "entra_id_authorization": "Leiskite prisijungti per jūsų organizacijos Entra ID katalogą",
+        "google_workspace_directory_sync": "Sinchronizuokite naudotojus ir grupes iš Google Workspace."
       }
     }
   },
@@ -4396,6 +4451,7 @@
       "title": "Sukurti naują kalbą",
       "description": "Ar tikrai norite sukurti naują šio kurso kalbą?",
       "success": "Kalba sėkmingai sukurta",
+      "addedToDraft": "Kalba pridėta prie kitos versijos juodraščio. Ji bus matoma paskelbus juodraštį.",
       "alreadyExists": "Ši kalba jau egzistuoja.",
       "editConstraints": "Kitomis kalbomis nei {{baseLanguage}} negalite kurti naujų pamokų, skyrių ar pridėti naujų klausimų prie viktorinų."
     },
@@ -5133,10 +5189,13 @@
     },
     "tabs": {
       "account": "sąskaita",
-      "integrations": "Integracijos",
+      "notifications": "Pranešimai",
+      "security": "Saugumas",
       "organization": "Organizacija",
+      "loginMethods": "Prisijungimo būdai",
       "platformCustomization": "Platformos pritaikymas",
-      "features": "Funkcijos"
+      "features": "Funkcijos",
+      "integrations": "Integracijos"
     },
     "breadcrumbs": {
       "settings": "Nustatymai"
@@ -5151,6 +5210,44 @@
       "newsSettingUpdatedSuccessfully": "Naujienų nustatymai sėkmingai atnaujinti",
       "articlesSettingUpdatedSuccessfully": "Žinių bazės nustatymai sėkmingai atnaujinti",
       "learningPathsUpdatedSuccessfully": "Tobulėjimo kelių nustatymai sėkmingai atnaujinti"
+    },
+    "account": {
+      "personalDetails": {
+        "title": "Asmeniniai duomenys",
+        "description": "Vardą, nuotrauką ir aprašymą diskusijose mato kiti dalyviai."
+      },
+      "photo": {
+        "label": "Nuotrauka",
+        "hint": "JPG, PNG arba WEBP, iki {{maxSize}}",
+        "currentPhoto": "Dabartinė nuotrauka",
+        "newPhoto": "Nauja nuotrauka – išsaugokite, kad pritaikytumėte",
+        "noPhoto": "Nuotraukos dar nėra",
+        "change": "Keisti",
+        "remove": "Pašalinti nuotrauką",
+        "cropTitle": "Apkirpti nuotrauką",
+        "apply": "Pritaikyti",
+        "tooLarge": "Failas per didelis. Didžiausias dydis – {{maxSize}}."
+      },
+      "field": {
+        "firstName": "Vardas",
+        "lastName": "Pavardė",
+        "about": "Apie mane",
+        "contactEmailHint": "Kontaktinis adresas, rodomas jūsų profilyje"
+      },
+      "validation": {
+        "nameRequired": "Šis laukas privalomas"
+      },
+      "saveChanges": "Išsaugoti pakeitimus",
+      "languageRegion": {
+        "title": "Kalba",
+        "description": "Sąsajos kalba, taip pat naudojama kursams, prieinamiems keliomis kalbomis.",
+        "interfaceLanguage": "Sąsajos kalba"
+      },
+      "introduction": {
+        "title": "Įvadas",
+        "description": "Trumpas platformos gidas, kurį matote po pirmojo prisijungimo.",
+        "button": "Rodyti įvadą iš naujo"
+      }
     }
   },
   "certificateBackgroundUpload": {
@@ -5266,8 +5363,13 @@
       "linkOnlyHint": "Tik paprastas tekstas su nuorodomis.",
       "addLink": "Pridėti nuorodą",
       "archive": "Archyvas",
-      "restore": "Atkurti"
-    }
+      "restore": "Atkurti",
+      "missingLanguages": "Pridėkite etiketę šiomis kalbomis: {{languages}}"
+    },
+    "sectionTitle": "Registracija",
+    "sectionDescription": "Kas ir kaip gali prisijungti prie platformos.",
+    "inviteOnlyTitle": "Registracija tik su kvietimu",
+    "inviteOnlyDescription": "Paskyrą gali susikurti tik administratoriaus pakviesti žmonės"
   },
   "mfa": {
     "setup": {
@@ -5295,9 +5397,9 @@
     }
   },
   "MFAEnforcementView": {
-    "header": "Vaidmenimis pagrįstas kelių veiksnių autentifikavimo vykdymas",
+    "header": "MFA privalomumas",
     "subHeader": "Įgyvendinti MFA konkretiems naudotojų vaidmenims",
-    "description": "Šis parametras leidžia taikyti kelių veiksnių autentifikavimą (MFA) tam tikriems naudotojų vaidmenims jūsų organizacijoje.",
+    "description": "Vaidmenys, kurie turi prisijungti naudodami kodą iš autentifikavimo programėlės.",
     "roles": {
       "admin": "Administratorius",
       "student": "Studentas",
@@ -5480,7 +5582,11 @@
   },
   "brandingImages": {
     "title": "Prekės ženklo vaizdai",
-    "description": "Logotipai ir fono vaizdai, naudojami platformoje, prisijungimo puslapyje ir sertifikatuose."
+    "description": "Logotipai ir fono vaizdai, naudojami platformoje, prisijungimo puslapyje ir sertifikatuose.",
+    "change": "Keisti",
+    "upload": "Įkelti",
+    "currentImage": "Dabartinis vaizdas",
+    "noImage": "Vaizdas neįkeltas"
   },
   "organizationTheme": {
     "title": "Organizacijos tema",
@@ -5640,7 +5746,11 @@
       "resourceNotFound": "Išteklius nerastas",
       "successfullyDeletedFile": "Failas sėkmingai ištrintas"
     },
-    "addButton": "Pridėti naują failą"
+    "addButton": "Pridėti naują failą",
+    "dropzone": {
+      "title": "Pridėti dar vieną failą",
+      "hint": "PDF · {{current}} iš {{max}} failų"
+    }
   },
   "richTextEditor": {
     "placeholder": {
@@ -6050,6 +6160,17 @@
       "nameUnavailable": "Pavadinimas nepasiekiamas",
       "notAvailable": "nėra"
     },
+    "resourceSummaries": {
+      "platformSettings": "Platformos nustatymai",
+      "courses_one": "{{count}} kursas",
+      "courses_few": "{{count}} kursai",
+      "courses_many": "{{count}} kurso",
+      "courses_other": "{{count}} kursų",
+      "users_one": "{{count}} naudotojas",
+      "users_few": "{{count}} naudotojai",
+      "users_many": "{{count}} naudotojo",
+      "users_other": "{{count}} naudotojų"
+    },
     "labels": {
       "action": "Veiksmas:",
       "entity": "Išteklius:",
@@ -6095,7 +6216,11 @@
       "play_scorm": "SCORM paleistas",
       "complete_scorm": "SCORM užbaigtas",
       "export": "Eksportuota",
-      "import": "Importuota"
+      "import": "Importuota",
+      "start_course_draft": "Pradėtas kurso juodraštis",
+      "publish_course_version": "Paskelbta kurso versija",
+      "discard_course_draft": "Atmestas kurso juodraštis",
+      "force_course_version_switch": "Besimokantieji perkelti į naujausią kurso versiją"
     },
     "entity": {
       "automation": "Automatizavimas",
@@ -7336,6 +7461,13 @@
         "stopped": "Sustabdytas",
         "discarded": "Atmestas"
       },
+      "activity": {
+        "done": "Patikra baigta",
+        "partialSearch": "Kai kurie šaltiniai buvo nepasiekiami",
+        "searchDone": "Paieška internete baigta",
+        "reviewing": "Peržiūriu šaltinius",
+        "stopped": "Patikra sustabdyta"
+      },
       "webSearchTool": {
         "started": "Ieškoma internete",
         "completed": "Paieška internete baigta",
@@ -7427,6 +7559,7 @@
       "deepResearchAllowed": "Išsamus tyrimas įjungtas",
       "deepResearchDenied": "Išsamus tyrimas atmestas",
       "answer": "Atsakyti",
+      "useAttachedFiles": "Atsakymui į šį klausimą naudok pridėtus failus.",
       "questionAnswered": "Atsakyta",
       "questionOther": "Kitas atsakymas…",
       "questionSuggestions": "Pasiūlymai",
@@ -8485,8 +8618,9 @@
       "discussionReply": "Nauji atsakymai diskusijoje",
       "tenantUserCapacity": "Įspėjimas apie naudotojų talpą",
       "contentMarketplaceCourseUpdate": "Kurso atnaujinimas marketplace",
-      "newPublicCourse": "Naujas viešas kursas",
-      "courseDueDatesAtRisk": "Kursų terminams kyla grėsmė"
+      "courseDueDatesAtRisk": "Kursų terminams kyla grėsmė",
+      "courseVersionSwitched": "Perkelta į naują kurso versiją",
+      "newPublicCourse": "Naujas viešas kursas"
     },
     "canvas": {
       "emptyTitle": "Jūsų automatizavimo drobė tuščia",
@@ -8670,7 +8804,8 @@
       "reportUrl": "Ataskaitos nuoroda",
       "atRiskCoursesSummary": "Kursai, kurių terminas artėja",
       "atRiskLearnersCount": "Kursų nebaigusių studentų skaičius",
-      "atRiskCoursesCount": "Kursų, kurių terminas artėja, skaičius"
+      "atRiskCoursesCount": "Kursų, kurių terminas artėja, skaičius",
+      "courseVersion": "Kurso versija"
     },
     "simulation": {
       "title": "Simuliacijos rezultatas",
@@ -10898,6 +11033,174 @@
     "eventTitle": {
       "private": "Privatus įvykis",
       "untitled": "Įvykis be pavadinimo"
+    }
+  },
+  "courseVersion": {
+    "toast": {
+      "draftStarted": "Sukurtas kitos versijos juodraštis. Jūsų pakeitimai išsaugomi jame.",
+      "draftDiscarded": "Juodraštis atmestas",
+      "versionPublished": "Paskelbta nauja kurso versija",
+      "wordingPublished": "Paskelbti teksto pataisymai",
+      "forcedSwitchQueued": "Besimokantieji perkeliami į naujausią versiją",
+      "switchedToNewest": "Dabar naudojate naujausią šio kurso versiją"
+    },
+    "bar": {
+      "forceSwitch": "Perkelti besimokančiuosius į naujausią versiją",
+      "discardDraft": "Atmesti juodraštį",
+      "publish": "Paskelbti",
+      "preparingDraft": "Ruošiamas juodraštis…"
+    },
+    "forceSwitchDialog": {
+      "title": "Perkelti besimokančiuosius į naujausią versiją?",
+      "description": "Visi besimokantieji, vis dar dirbantys su senesne versija, bus perkelti į versiją {{version}}. Nepakeistos pamokos išsaugo pažangą. Besimokantieji gaus el. laišką ir negalės grįžti atgal.",
+      "confirm": "Perkelti besimokančiuosius"
+    },
+    "discardDialog": {
+      "title": "Atmesti šį juodraštį?",
+      "description": "Visi juodraščio pakeitimai bus ištrinti. Paskelbtos versijos liks nepakitusios.",
+      "confirm": "Atmesti juodraštį"
+    },
+    "publishDialog": {
+      "title": "Paskelbti pakeitimus",
+      "loadingChanges": "Juodraštis lyginamas su paskelbta versija…",
+      "changesFailed": "Nepavyko palyginti pakeitimų. Bandykite dar kartą, o jei klaida kartojasi, susisiekite su pagalba.",
+      "structuralSummary": "Pasikeitė kurso struktūra, todėl juodraštis taps versija {{version}}. Besimokantieji lieka savo versijoje ir gali pereiti.",
+      "noChangesSummary": "Juodraštis toks pat kaip paskelbta versija. Nėra ką skelbti.",
+      "localesSummary": "Pasikeitė kurso kalbos, todėl juodraštis tampa {{version}} versija. Besimokantieji išlaiko pažangą nepakeistose pamokose.",
+      "chaptersChanged": "Skyriai buvo pridėti, pašalinti arba pertvarkyti.",
+      "untitledLesson": "Pamoka be pavadinimo",
+      "publishWording": "Paskelbti kaip pataisymą ({{version}})",
+      "publishNewVersion": "Paskelbti versiją {{version}}",
+      "wordingSummary_one": "Pakeistas tik tekstas ({{count}} pakeitimas). Galite jį paskelbti kaip dabartinės versijos ({{version}}) pataisymą.",
+      "wordingSummary_few": "Pakeistas tik tekstas ({{count}} pakeitimai). Galite juos paskelbti kaip dabartinės versijos ({{version}}) pataisymą.",
+      "wordingSummary_many": "Pakeistas tik tekstas ({{count}} pakeitimų). Galite juos paskelbti kaip dabartinės versijos ({{version}}) pataisymą.",
+      "wordingSummary_other": "Pakeistas tik tekstas ({{count}} pakeitimų). Galite juos paskelbti kaip dabartinės versijos ({{version}}) pataisymą.",
+      "lessonsToRedo_one": "Perėję besimokantieji turės pakartoti {{count}} pamoką.",
+      "lessonsToRedo_few": "Perėję besimokantieji turės pakartoti {{count}} pamokas.",
+      "lessonsToRedo_many": "Perėję besimokantieji turės pakartoti {{count}} pamokų.",
+      "lessonsToRedo_other": "Perėję besimokantieji turės pakartoti {{count}} pamokų.",
+      "lessonStatus": {
+        "added": "Pridėta",
+        "removed": "Pašalinta",
+        "identical": "Nepakeista",
+        "wording": "Tekstas",
+        "structural": "Pakeista"
+      }
+    },
+    "learnerBanner": {
+      "title": "Yra nauja šio kurso versija",
+      "switch": "Pereiti prie {{version}}",
+      "confirmTitle": "Pereiti prie versijos {{version}}?",
+      "confirm": "Pereiti",
+      "lessonsToRedo_few": "{{count}} pamokos pasikeitė ir jas reikės pakartoti.",
+      "lessonsToRedo_many": "{{count}} pamokų pasikeitė ir jas reikės pakartoti.",
+      "confirmKeepsProgress": "Jūsų pažanga išsaugoma.",
+      "confirmLessonsToRedo_one": "{{count}} pakeistą pamoką reikės pakartoti.",
+      "confirmLessonsToRedo_other": "Pakeistų pamokų, kurias reikės pakartoti: {{count}}.",
+      "confirmStartsOver": "Naują versiją pradėsite nuo pradžių.",
+      "confirmNoWayBack": "Grįžti atgal nebegalėsite."
+    },
+    "history": {
+      "completedBeforeVersioning": "Baigta prieš įvedant versijas",
+      "completedOn": "Baigta {{date}}",
+      "switchedAway": "Perėjo prie naujesnės versijos",
+      "replacedByRepetition": "Pakeista kartojimu",
+      "inProgress": "Vykdoma",
+      "title": "Versijų istorija: {{name}}",
+      "description": "Kiekvienas kurso perėjimas su naudota versija ir joje atliktomis pamokomis.",
+      "empty": "Šis besimokantysis dar nepradėjo kurso.",
+      "version": "Versija {{version}}",
+      "repetition": "Kartojimas",
+      "startedOn": "Pradėta {{date}}",
+      "quizScore": "{{score}} %",
+      "notCompleted": "Nebaigta"
+    },
+    "report": {
+      "versionColumn": "Versija",
+      "completedVersion": "Baigta {{version}}",
+      "filterByVersion": "Filtruoti pagal versiją",
+      "allVersions": "Visos versijos"
+    },
+    "errors": {
+      "alreadyOnNewestVersion": "Jau naudojate naujausią šio kurso versiją.",
+      "alreadyOnNewerVersion": "Jau naudojate šią arba naujesnę šio kurso versiją.",
+      "learnerCompletedVersion": "Baigėte šią kurso versiją, todėl ji išlieka.",
+      "courseNotFound": "Kursas nerastas.",
+      "draftNotFound": "Šis kursas neturi juodraščio.",
+      "draftRequired": "Besimokantieji pradėjo šią versiją. Pakeitimai patenka į kitos versijos juodraštį.",
+      "editDraftInstead": "Šis kursas turi juodraštį. Pakeitimus atlikite juodraštyje.",
+      "learnerNotFound": "Besimokantysis nerastas.",
+      "manageAccessRequired": "Neturite teisės valdyti šio kurso versijų.",
+      "noChanges": "Juodraštyje nėra pakeitimų, kuriuos būtų galima paskelbti.",
+      "notEnrolled": "Nesate užsiregistravę į šį kursą.",
+      "notFound": "Kurso versija nerasta.",
+      "notStarted": "Dar nepradėjote šio kurso.",
+      "scormCourseNotVersioned": "SCORM kursai neturi versijų.",
+      "languagesNeedNewVersion": "Juodraštis keičia kurso kalbas. Paskelbkite jį kaip naują versiją.",
+      "structuralChanges": "Juodraštis keičia kurso struktūrą. Paskelbkite jį kaip naują versiją.",
+      "versionFrozen": "Šios versijos nebegalima redaguoti, nes yra naujesnė.",
+      "draftStartedSelectAgain": "Sukurtas kitos versijos juodraštis. Dar kartą pasirinkite pamoką ir išsiųskite užklausą."
+    },
+    "versionHistory": {
+      "version": "Versija {{version}}",
+      "current": "Dabartinė"
+    },
+    "versionViewer": {
+      "readOnly": "Tik skaitymui",
+      "backToEditing": "Grįžti prie redagavimo"
+    },
+    "versionSelect": {
+      "editing": "Redaguojama versija",
+      "editingDraft": "Kitos versijos juodraštis"
+    }
+  },
+  "profileView": {
+    "editProfile": "Redaguoti profilį",
+    "certificatesDescription": "Atidarykite sertifikatą, kad atsisiųstumėte PDF arba pasidalintumėte juo „LinkedIn“",
+    "certificateIssued": "Išduotas {{date}}",
+    "certificateValidUntil": "galioja iki {{date}}",
+    "certificateNoExpiry": "galioja neterminuotai",
+    "stats": {
+      "title": "Mokymosi suvestinė",
+      "completedCourses": "Baigti kursai",
+      "startedCourses_one": "pradėtas {{count}} kursas",
+      "startedCourses_few": "pradėti {{count}} kursai",
+      "startedCourses_many": "pradėta {{count}} kursų",
+      "startedCourses_other": "pradėta {{count}} kursų",
+      "completedLessons": "Baigtos pamokos",
+      "completionRate": "{{rate}} % pradėtų pamokų",
+      "certificates": "Sertifikatai",
+      "certificatesMeta": "Gauti už baigtus kursus",
+      "longestStreak": "Ilgiausia serija",
+      "daysUnit_one": "diena",
+      "daysUnit_few": "dienos",
+      "daysUnit_many": "dienų",
+      "daysUnit_other": "dienų",
+      "currentStreak_one": "dabartinė serija: {{count}} diena",
+      "currentStreak_few": "dabartinė serija: {{count}} dienos",
+      "currentStreak_many": "dabartinė serija: {{count}} dienų",
+      "currentStreak_other": "dabartinė serija: {{count}} dienų"
+    },
+    "learningHistory": {
+      "title": "Mokymosi istorija",
+      "completed": "Baigta",
+      "inProgress": "Vykdoma · {{progress}} %",
+      "empty": "Dar nepradėjote jokio kurso.",
+      "loadError": "Nepavyko įkelti mokymosi istorijos."
+    },
+    "settingsLinks": {
+      "title": "Paskyros nustatymai",
+      "account": "Vardas, nuotrauka, el. paštas ir kalba",
+      "notifications": "Priminimai ir el. laiškai",
+      "security": "Slaptažodis ir prisijungimas"
+    },
+    "badges": {
+      "showAll": "Rodyti visus",
+      "next": "Kitas: {{title}}",
+      "earnedCount": "Gauta {{earned}} iš {{total}} pasiekimų",
+      "dialogTitle": "Jūsų ženkleliai",
+      "dialogDescription": "Gauta: {{earned}} iš {{total}}. Ženkleliai suteikiami automatiškai, kai įvykdote sąlygą.",
+      "toEarn": "dar negautas"
     }
   }
 }

@@ -12,6 +12,7 @@ export const LESSON_TYPE_OPTION_HANDLES = {
 
 export const CURRICULUM_HANDLES = {
   ROOT: "curriculum-root",
+  READ_ONLY_CONTENT: "curriculum-read-only-content",
   CHAPTER_LIST: "curriculum-chapter-list",
   ADD_CHAPTER_BUTTON: "curriculum-add-chapter-button",
   COURSE_GENERATION_BUTTON: "curriculum-course-generation-button",

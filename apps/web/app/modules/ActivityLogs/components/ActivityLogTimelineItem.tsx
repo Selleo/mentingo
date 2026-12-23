@@ -7,6 +7,7 @@ import { AccordionContent, AccordionItem, AccordionTrigger } from "~/components/
 import { cn } from "~/lib/utils";
 
 import { getActivityLogActionConfig } from "../activityLogs.utils";
+import { getActivityLogResourceName } from "../utils/getActivityLogResourceName";
 
 import { ActivityLogMetadata } from "./ActivityLogMetadata";
 import { ActivityLogSummaryBadges } from "./ActivityLogSummaryBadges";
@@ -66,7 +67,8 @@ export const ActivityLogTimelineItem = ({ item }: ActivityLogTimelineItemProps) 
                   {t("activityLogsView.details.resourceName")}:
                 </span>{" "}
                 <span className="text-neutral-900">
-                  {item.resourceName ?? t("activityLogsView.fallbacks.nameUnavailable")}
+                  {getActivityLogResourceName(t, item) ??
+                    t("activityLogsView.fallbacks.nameUnavailable")}
                 </span>
                 <span className="ml-4 font-medium text-neutral-700">
                   {t("activityLogsView.details.resourceId")}:

@@ -17,9 +17,16 @@ import { AdminChapterRepository } from "src/chapter/repositories/adminChapter.re
 import { canUpdateCourseByAuthor } from "src/common/permissions/course-permission.utils";
 import { hasPermission } from "src/common/permissions/permission.utils";
 import { CourseRepetitionService } from "src/course-repetition/course-repetition.service";
+import { CourseVersionService } from "src/course-versions/course-version.service";
+import {
+  COURSE_VERSION_VIEWERS,
+  exactCourseVersionViewer,
+  learnerCourseVersionViewer,
+} from "src/course-versions/course-version.sql";
 import { IMAGE_QUALITY } from "src/file/image-variants/image-variant.constants";
 import { LESSON_TYPES } from "src/lesson/lesson.type";
 import { AdminLessonService } from "src/lesson/services/adminLesson.service";
+import { LocalizationService } from "src/localization/localization.service";
 import { SettingsService } from "src/settings/settings.service";
 import { UserService } from "src/user/user.service";
 
@@ -54,12 +61,15 @@ export class CourseDetailService {
     private readonly settingsService: SettingsService,
     private readonly adminChapterRepository: AdminChapterRepository,
     private readonly adminLessonService: AdminLessonService,
+    private readonly courseVersionService: CourseVersionService,
+    private readonly localizationService: LocalizationService,
     @Inject(forwardRef(() => UserService)) private readonly userService: UserService,
   ) {}
 
   /**
-   * Course page for learners, editors and group managers. Editors read the exact language unless
-   * they are previewing as a student; `learnerOnly` reads apply learner access rules only.
+   * Course page for learners, editors and group managers. Editors read the version they edit (the
+   * draft, or the current version) in the exact language unless they are previewing as a student,
+   * who reads their own version; `learnerOnly` reads apply learner access rules only.
    */
   async getCourse(
     idOrSlug: UUIDType | string,
@@ -102,12 +112,17 @@ export class CourseDetailService {
       ? await this.courseStudentModeService.isCourseStudentModeEnabled(id, userId)
       : false;
     const shouldUseExactLanguage = canEditCourse && !isCourseStudentModeActive;
+    const versionViewer = match(shouldUseExactLanguage)
+      .with(true, () => COURSE_VERSION_VIEWERS.AUTHORING)
+      .with(false, () => learnerCourseVersionViewer(userId))
+      .exhaustive();
 
     const course = await this.courseDetailRepository.findCourseDetail(
       id,
       userId,
       language,
       shouldUseExactLanguage,
+      versionViewer,
     );
 
     if (!course) throw new NotFoundException("adminCourseView.errors.notFound.course");
@@ -145,11 +160,14 @@ export class CourseDetailService {
       userId,
       language,
       isEnrolled || canPreviewPublicCourse,
+      versionViewer,
+      shouldUseExactLanguage,
     );
 
     const durationHierarchy = await this.courseDurationService.getCourseDurationHierarchy(
       id,
       language,
+      versionViewer,
     );
 
     const chaptersWithDuration = courseChapterList.map((chapter) => ({
@@ -194,6 +212,10 @@ export class CourseDetailService {
       chapters: chaptersWithDuration,
       slug: currentSlug,
       isManagerPreview,
+      ...(shouldUseExactLanguage && {
+        authoringAvailableLocales: (await this.localizationService.getAuthoringBaseLanguage(id))
+          .availableLocales,
+      }),
     };
   }
 
@@ -244,11 +266,15 @@ export class CourseDetailService {
       .exhaustive();
   }
 
-  /** Authoring view of the course with every chapter's lessons and signed media. */
+  /**
+   * The course as the editor works on it: the draft, or the current version. With a version ID
+   * it reads that published version instead, for looking back at it read-only.
+   */
   async getBetaCourseById(
     id: UUIDType,
     language: SupportedLanguages,
     currentUser: CurrentUserType,
+    courseVersionId?: UUIDType,
   ): Promise<CommonShowBetaCourse> {
     const course = await this.courseDetailRepository.findAuthoringCourse(id, language);
 
@@ -258,7 +284,17 @@ export class CourseDetailService {
       throw new ForbiddenException("adminCourseView.errors.forbidden.updateCourse");
     }
 
-    const courseChapterList = await this.courseDetailRepository.findAuthoringChapters(id, language);
+    if (courseVersionId) {
+      await this.courseVersionService.assertPublishedVersionOfCourse(id, courseVersionId);
+    }
+
+    const courseChapterList = await this.courseDetailRepository.findAuthoringChapters(
+      id,
+      language,
+      courseVersionId
+        ? exactCourseVersionViewer(courseVersionId)
+        : COURSE_VERSION_VIEWERS.AUTHORING,
+    );
 
     const thumbnailS3SingedUrl = course.thumbnailS3Key
       ? await this.courseMediaUrlService.getSignedCourseThumbnailUrl(

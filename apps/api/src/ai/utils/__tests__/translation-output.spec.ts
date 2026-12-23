@@ -1,9 +1,10 @@
+import { prepareTranslationImages } from "src/ai/utils/translation-images";
 import {
   alignTranslationItems,
   commonTranslationContext,
   formatTranslationItem,
   getTranslationContext,
-  validateTranslationStructure,
+  restoreTranslationStructure,
 } from "src/ai/utils/translation-output";
 
 describe("translation output", () => {
@@ -98,17 +99,50 @@ describe("translation output", () => {
 
   it("rejects HTML contamination in titles and changed HTML structure in rich text", () => {
     expect(() =>
-      validateTranslationStructure(
+      restoreTranslationStructure(
         'Webinar "Co to jest AML?"',
         "Webinář „Co to je AML?“ — <p>Úvodní díl</p>",
       ),
     ).toThrow("unexpectedly contains HTML");
 
     expect(() =>
-      validateTranslationStructure(
+      restoreTranslationStructure(
         '<p>Odcinek</p><div data-provider="self"></div>',
         '<p>Díl</p><div data-provider="self"></div',
       ),
     ).toThrow("preserve the source HTML structure");
+  });
+
+  it.each([
+    '<p data-authoring-block-id="two">Text</p>',
+    '<p data-authoring-block-id="one" data-block-index="30">Text</p>',
+    '<p data-authoring-block-id="one" onclick="run()">Text</p>',
+    '<p data-authoring-block-id="one">Text',
+  ])("rejects protected markup changes in %s", (translated) => {
+    expect(() =>
+      restoreTranslationStructure(
+        '<p data-authoring-block-id="one" data-block-index="29">Tekst</p>',
+        translated,
+      ),
+    ).toThrow("preserve the source HTML structure");
+  });
+
+  it("keeps image descriptions paired and escapes attribute content without touching decorative images", () => {
+    const source = '<img alt="first" src="/1"><img alt="" src="/2"><img alt="third" src="/3">';
+    const plan = prepareTranslationImages(source);
+    expect(plan.labels).toHaveLength(2);
+    const translations = plan.labels.map((label) =>
+      label === "first" ? 'one" onload="bad' : "three",
+    );
+    expect(plan.restore(plan.masked, translations)).toBe(
+      '<img alt="one&quot; onload=&quot;bad" src="/1"><img alt="" src="/2"><img alt="three" src="/3">',
+    );
+    expect(() => plan.restore(plan.masked, ["", ""])).toThrow("Missing image description");
+    expect(() =>
+      restoreTranslationStructure(
+        plan.masked,
+        plan.masked.replace('data-translation-image="0"', 'src="/other"'),
+      ),
+    ).toThrow();
   });
 });

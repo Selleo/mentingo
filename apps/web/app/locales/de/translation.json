@@ -1,4 +1,36 @@
 {
+  "voiceLimits": {
+    "request": {
+      "title": "Mehr Zeit anfragen",
+      "intro": "Wie viele zusätzliche Voice Mentor-Stunden benötigt Ihre Organisation in diesem Zeitraum?",
+      "pool": "Zusätzliche Stunden",
+      "notes": "Anmerkungen (optional)",
+      "confirm": "Wir bestätigen den Preis per E-Mail. Die Anfrage ist kostenlos.",
+      "send": "Anfrage senden",
+      "pending": "Anfrage erhalten",
+      "error": "Anfrage nicht bestätigt. Bitte prüfen Sie den Status nach dem Neuladen."
+    },
+    "name": "Voice Mentor",
+    "warning": "Die Zeit für Sprachgespräche wird knapp.",
+    "grace": "Beende deinen Gedanken, bevor der Sprachmodus endet.",
+    "contactAdmin": "Bitten Sie Ihre Administration, Ihr Sprachkontingent zu prüfen.",
+    "viewUsage": "Sprachnutzung ansehen",
+    "blocked": "Der Sprachmodus ist derzeit nicht verfügbar.",
+    "wrappingUp": "Zeitlimit für Sprachgespräche erreicht",
+    "afterGrace": "Du kannst hier im Chat weiterschreiben.",
+    "ended": "Das Sprachgespräch wurde beendet, weil das Zeitlimit erreicht ist.",
+    "continueHere": "Schreibe unten deine nächste Nachricht, um das Gespräch fortzusetzen.",
+    "base": "Grundkontingent",
+    "adjustment": "Anpassungen",
+    "total": "Gesamt",
+    "used": "Verbraucht",
+    "remaining": "Übrig",
+    "individual": "Pro Person",
+    "renewal": "Erneuerung",
+    "trial": "Ende der Testphase",
+    "updated": "Letzte Aktualisierung",
+    "unavailable": "Sprachnutzung ist vorübergehend nicht verfügbar."
+  },
   "aiPerson": {
     "referenceUnavailable": "Diese Person ist in dieser Unterhaltung nicht verfügbar. Wähle mit @ eine verfügbare Person aus.",
     "choose": "Person auswählen oder @ zum Senden entfernen",
@@ -159,7 +191,16 @@
       "untrustedDirectory": "Dieses Konto gehört nicht zum Entra-ID-Verzeichnis Ihrer Organisation.",
       "save": "Anmeldemethoden konnten nicht gespeichert werden.",
       "load": "Anmeldemethoden konnten nicht geladen werden."
-    }
+    },
+    "methodDescriptions": {
+      "password": "E-Mail und Passwort",
+      "magicLink": "Einmaliger Anmeldelink per E-Mail, ohne Passwort",
+      "google": "Google-Workspace-Konto",
+      "microsoft": "Microsoft-365-Konto",
+      "slack": "Slack-Workspace-Konto",
+      "entraId": "Single Sign-on für die gesamte Organisation"
+    },
+    "requiresConfiguration": "Erfordert Konfiguration in der Umgebung"
   },
   "mcpConnection": {
     "platformLogo": "Plattformlogo",
@@ -844,6 +885,11 @@
     "send": "Senden"
   },
   "common": {
+    "unsavedChanges": {
+      "title": "Ungespeicherte Änderungen",
+      "message": "Sie haben ungespeicherte Änderungen. Wenn Sie jetzt gehen, gehen sie verloren.",
+      "leave": "Ohne Speichern verlassen"
+    },
     "deletedUser": "Gelöschter Benutzer",
     "button": {
       "previous": "Zurück",
@@ -1023,7 +1069,8 @@
     "error": {
       "fileRequired": "Datei ist erforderlich",
       "assetNotFound": "Ressource nicht gefunden",
-      "entityNotFound": "Entität nicht gefunden"
+      "entityNotFound": "Entität nicht gefunden",
+      "assetUsedByPublishedCourseVersion": "Diese Datei wird in einer Kursversion verwendet, die Lernende begonnen haben, und kann daher nicht gelöscht werden."
     }
   },
   "adminCourseDuplication": {
@@ -2019,7 +2066,11 @@
         "slack_authorization": "Slack OAuth",
         "openAI": "OpenAI",
         "luma": "Luma",
-        "livekit": "LiveKit"
+        "livekit": "LiveKit",
+        "competencies": "Kompetenzen",
+        "google_calendar": "Google Kalender",
+        "entra_id_authorization": "Microsoft Entra ID",
+        "google_workspace_directory_sync": "Google-Workspace-Verzeichnissynchronisierung"
       },
       "serviceDescriptions": {
         "phishing": "Führen Sie kontrollierte Übungen durch und weisen Sie nach riskanten Aktionen Schulungen zu.",
@@ -2032,7 +2083,11 @@
         "slack_authorization": "Erlauben Sie Benutzern, sich mit ihrem Slack-Konto anzumelden",
         "openAI": "Aktivieren Sie AI Mentor-Funktionen",
         "luma": "Aktivieren Sie die Funktionen zur KI-Kursgenerierung",
-        "livekit": "Konfigurieren Sie LiveKit, um Online-Video-Sitzungen für Live-Schulung zu aktivieren. Ohne LiveKit sind nur Offline-Trainings verfügbar."
+        "livekit": "Konfigurieren Sie LiveKit, um Online-Video-Sitzungen für Live-Schulung zu aktivieren. Ohne LiveKit sind nur Offline-Trainings verfügbar.",
+        "competencies": "Kompetenzprofile und Bewertungen der Personen in deiner Organisation verfolgen.",
+        "google_calendar": "Live-Trainings mit Google-Kalendern synchronisieren.",
+        "entra_id_authorization": "Anmeldung über das Entra-ID-Verzeichnis deiner Organisation erlauben",
+        "google_workspace_directory_sync": "Benutzer und Gruppen aus Google Workspace synchronisieren."
       }
     }
   },
@@ -4394,6 +4449,7 @@
       "title": "Erstellen Sie eine neue Sprache",
       "description": "Sind Sie sicher, dass Sie für diesen Kurs eine neue Sprache erstellen möchten?",
       "success": "Sprache erfolgreich erstellt",
+      "addedToDraft": "Sprache wurde einem Entwurf der nächsten Version hinzugefügt. Sie wird mit der Veröffentlichung des Entwurfs sichtbar.",
       "alreadyExists": "Diese Sprache existiert bereits.",
       "editConstraints": "In anderen Sprachen als {{baseLanguage}} können Sie keine neuen Lektionen oder Kapitel erstellen oder neue Fragen zu Tests hinzufügen."
     },
@@ -5127,10 +5183,13 @@
     },
     "tabs": {
       "account": "Konto",
-      "integrations": "Integrationen",
+      "notifications": "Benachrichtigungen",
+      "security": "Sicherheit",
       "organization": "Organisation",
+      "loginMethods": "Anmeldemethoden",
       "platformCustomization": "Plattformanpassung",
-      "features": "Funktionen"
+      "features": "Funktionen",
+      "integrations": "Integrationen"
     },
     "breadcrumbs": {
       "settings": "Einstellungen"
@@ -5145,6 +5204,44 @@
       "newsSettingUpdatedSuccessfully": "Nachrichteneinstellungen erfolgreich aktualisiert",
       "articlesSettingUpdatedSuccessfully": "Die Einstellungen der Wissensdatenbank wurden erfolgreich aktualisiert",
       "learningPathsUpdatedSuccessfully": "Die Entwicklungspfad-Einstellungen wurden erfolgreich aktualisiert"
+    },
+    "account": {
+      "personalDetails": {
+        "title": "Persönliche Daten",
+        "description": "Name, Foto und Beschreibung sind für andere Teilnehmende in Diskussionen sichtbar."
+      },
+      "photo": {
+        "label": "Foto",
+        "hint": "JPG, PNG oder WEBP, bis {{maxSize}}",
+        "currentPhoto": "Aktuelles Foto",
+        "newPhoto": "Neues Foto – zum Übernehmen speichern",
+        "noPhoto": "Noch kein Foto",
+        "change": "Ändern",
+        "remove": "Foto entfernen",
+        "cropTitle": "Foto zuschneiden",
+        "apply": "Übernehmen",
+        "tooLarge": "Die Datei ist zu groß. Maximale Größe: {{maxSize}}."
+      },
+      "field": {
+        "firstName": "Vorname",
+        "lastName": "Nachname",
+        "about": "Über mich",
+        "contactEmailHint": "Kontaktadresse, die in deinem Profil angezeigt wird"
+      },
+      "validation": {
+        "nameRequired": "Dieses Feld ist erforderlich"
+      },
+      "saveChanges": "Änderungen speichern",
+      "languageRegion": {
+        "title": "Sprache",
+        "description": "Sprache der Oberfläche und von Kursen, die in mehreren Sprachen verfügbar sind.",
+        "interfaceLanguage": "Sprache der Oberfläche"
+      },
+      "introduction": {
+        "title": "Einführung",
+        "description": "Eine kurze Tour durch die Plattform, die du nach der ersten Anmeldung siehst.",
+        "button": "Einführung erneut anzeigen"
+      }
     }
   },
   "certificateBackgroundUpload": {
@@ -5260,8 +5357,13 @@
       "linkOnlyHint": "Nur reiner Text mit Links.",
       "addLink": "Link hinzufügen",
       "archive": "Archiv",
-      "restore": "Wiederherstellen"
-    }
+      "restore": "Wiederherstellen",
+      "missingLanguages": "Füge eine Beschriftung hinzu in: {{languages}}"
+    },
+    "sectionTitle": "Registrierung",
+    "sectionDescription": "Wer der Plattform beitreten kann und wie.",
+    "inviteOnlyTitle": "Registrierung nur auf Einladung",
+    "inviteOnlyDescription": "Nur von einem Administrator eingeladene Personen können ein Konto erstellen"
   },
   "mfa": {
     "setup": {
@@ -5289,9 +5391,9 @@
     }
   },
   "MFAEnforcementView": {
-    "header": "Rollenbasierte Durchsetzung der Multi-Faktor-Authentifizierung",
+    "header": "MFA-Pflicht",
     "subHeader": "Erzwingen Sie MFA für bestimmte Benutzerrollen",
-    "description": "Mit dieser Einstellung können Sie die Multi-Faktor-Authentifizierung (MFA) für bestimmte Benutzerrollen innerhalb Ihrer Organisation erzwingen.",
+    "description": "Rollen, die sich mit einem Code aus einer Authenticator-App anmelden müssen.",
     "roles": {
       "admin": "Administrator",
       "student": "Student",
@@ -5474,7 +5576,11 @@
   },
   "brandingImages": {
     "title": "Markenbilder",
-    "description": "Logos und Hintergrundbilder für die Plattform, die Anmeldeseite und Zertifikate."
+    "description": "Logos und Hintergrundbilder für die Plattform, die Anmeldeseite und Zertifikate.",
+    "change": "Ändern",
+    "upload": "Hochladen",
+    "currentImage": "Aktuelles Bild",
+    "noImage": "Kein Bild hochgeladen"
   },
   "organizationTheme": {
     "title": "Organisationsthema",
@@ -5634,7 +5740,11 @@
       "resourceNotFound": "Ressource nicht gefunden",
       "successfullyDeletedFile": "Datei erfolgreich gelöscht"
     },
-    "addButton": "Neue Datei hinzufügen"
+    "addButton": "Neue Datei hinzufügen",
+    "dropzone": {
+      "title": "Weitere Datei hinzufügen",
+      "hint": "PDF · {{current}} von {{max}} Dateien"
+    }
   },
   "richTextEditor": {
     "placeholder": {
@@ -6043,6 +6153,13 @@
       "nameUnavailable": "Name nicht verfügbar",
       "notAvailable": "k. A."
     },
+    "resourceSummaries": {
+      "platformSettings": "Plattformeinstellungen",
+      "courses_one": "{{count}} Kurs",
+      "courses_other": "{{count}} Kurse",
+      "users_one": "{{count}} Benutzer",
+      "users_other": "{{count}} Benutzer"
+    },
     "labels": {
       "action": "Aktion:",
       "entity": "Ressource:",
@@ -6088,7 +6205,11 @@
       "play_scorm": "SCORM gestartet",
       "complete_scorm": "SCORM abgeschlossen",
       "export": "Exportiert",
-      "import": "Importiert"
+      "import": "Importiert",
+      "start_course_draft": "Kursentwurf gestartet",
+      "publish_course_version": "Kursversion veröffentlicht",
+      "discard_course_draft": "Kursentwurf verworfen",
+      "force_course_version_switch": "Lernende auf die neueste Kursversion umgestellt"
     },
     "entity": {
       "automation": "Automatisierung",
@@ -7320,6 +7441,13 @@
         "stopped": "Gestoppt",
         "discarded": "Verworfen"
       },
+      "activity": {
+        "done": "Prüfung abgeschlossen",
+        "partialSearch": "Einige Quellen waren nicht verfügbar",
+        "searchDone": "Websuche abgeschlossen",
+        "reviewing": "Quellen werden geprüft",
+        "stopped": "Prüfung gestoppt"
+      },
       "webSearchTool": {
         "started": "Web wird durchsucht",
         "completed": "Web durchsucht",
@@ -7411,6 +7539,7 @@
       "deepResearchAllowed": "Vertiefte Recherche aktiviert",
       "deepResearchDenied": "Vertiefte Recherche abgelehnt",
       "answer": "Antworten",
+      "useAttachedFiles": "Verwende die angehängten Dateien zur Beantwortung dieser Frage.",
       "questionAnswered": "Beantwortet",
       "questionOther": "Andere Antwort…",
       "questionSuggestions": "Vorschläge",
@@ -8465,8 +8594,9 @@
       "discussionReply": "Neue Antworten in einer Diskussion",
       "tenantUserCapacity": "Warnung zur Benutzerkapazität",
       "contentMarketplaceCourseUpdate": "Kursaktualisierung im Marketplace",
-      "newPublicCourse": "Neuer öffentlicher Kurs",
-      "courseDueDatesAtRisk": "Gefährdete Kursfristen"
+      "courseDueDatesAtRisk": "Gefährdete Kursfristen",
+      "courseVersionSwitched": "Auf neue Kursversion umgestellt",
+      "newPublicCourse": "Neuer öffentlicher Kurs"
     },
     "canvas": {
       "emptyTitle": "Ihre Automatisierungsleinwand ist leer",
@@ -8650,7 +8780,8 @@
       "reportUrl": "Link zum Bericht",
       "atRiskCoursesSummary": "Kurse mit bald ablaufender Frist",
       "atRiskLearnersCount": "Anzahl der Teilnehmenden, die die Kurse nicht abgeschlossen haben",
-      "atRiskCoursesCount": "Anzahl der Kurse mit bald ablaufender Frist"
+      "atRiskCoursesCount": "Anzahl der Kurse mit bald ablaufender Frist",
+      "courseVersion": "Kursversion"
     },
     "simulation": {
       "title": "Simulationsergebnis",
@@ -10820,6 +10951,162 @@
     "eventTitle": {
       "private": "Privater Termin",
       "untitled": "Termin ohne Titel"
+    }
+  },
+  "courseVersion": {
+    "toast": {
+      "draftStarted": "Entwurf der nächsten Version erstellt. Ihre Änderungen werden darin gespeichert.",
+      "draftDiscarded": "Entwurf verworfen",
+      "versionPublished": "Neue Kursversion veröffentlicht",
+      "wordingPublished": "Textkorrekturen veröffentlicht",
+      "forcedSwitchQueued": "Lernende werden auf die neueste Version umgestellt",
+      "switchedToNewest": "Du nutzt jetzt die neueste Version dieses Kurses"
+    },
+    "bar": {
+      "forceSwitch": "Lernende auf neueste Version umstellen",
+      "discardDraft": "Entwurf verwerfen",
+      "publish": "Veröffentlichen",
+      "preparingDraft": "Entwurf wird vorbereitet…"
+    },
+    "forceSwitchDialog": {
+      "title": "Lernende auf die neueste Version umstellen?",
+      "description": "Alle Lernenden, die noch an einer älteren Version arbeiten, wechseln zu Version {{version}}. Unveränderte Lektionen behalten ihren Fortschritt. Lernende erhalten eine E-Mail und können nicht zurückwechseln.",
+      "confirm": "Lernende umstellen"
+    },
+    "discardDialog": {
+      "title": "Diesen Entwurf verwerfen?",
+      "description": "Alle Änderungen im Entwurf werden gelöscht. Veröffentlichte Versionen bleiben unverändert.",
+      "confirm": "Entwurf verwerfen"
+    },
+    "publishDialog": {
+      "title": "Änderungen veröffentlichen",
+      "loadingChanges": "Entwurf wird mit der veröffentlichten Version verglichen…",
+      "changesFailed": "Die Änderungen konnten nicht verglichen werden. Versuche es erneut und wende dich an den Support, falls es weiterhin fehlschlägt.",
+      "structuralSummary": "Die Kursstruktur hat sich geändert, daher wird der Entwurf zu Version {{version}}. Lernende im Kurs bleiben auf ihrer Version und können wechseln.",
+      "noChangesSummary": "Der Entwurf entspricht der veröffentlichten Version. Es gibt nichts zu veröffentlichen.",
+      "localesSummary": "Die Kurssprachen wurden geändert, daher wird der Entwurf zu Version {{version}}. Lernende behalten ihren Fortschritt in unveränderten Lektionen.",
+      "chaptersChanged": "Kapitel wurden hinzugefügt, entfernt oder neu angeordnet.",
+      "untitledLesson": "Lektion ohne Titel",
+      "publishWording": "Als Korrektur veröffentlichen ({{version}})",
+      "publishNewVersion": "Version {{version}} veröffentlichen",
+      "wordingSummary_one": "Nur der Text wurde geändert ({{count}} Änderung). Du kannst sie als Korrektur der aktuellen Version ({{version}}) veröffentlichen.",
+      "wordingSummary_other": "Nur der Text wurde geändert ({{count}} Änderungen). Du kannst sie als Korrektur der aktuellen Version ({{version}}) veröffentlichen.",
+      "lessonsToRedo_one": "Lernende, die wechseln, müssen {{count}} Lektion wiederholen.",
+      "lessonsToRedo_other": "Lernende, die wechseln, müssen {{count}} Lektionen wiederholen.",
+      "lessonStatus": {
+        "added": "Hinzugefügt",
+        "removed": "Entfernt",
+        "identical": "Unverändert",
+        "wording": "Text",
+        "structural": "Geändert"
+      }
+    },
+    "learnerBanner": {
+      "title": "Eine neue Version dieses Kurses ist verfügbar",
+      "switch": "Zu {{version}} wechseln",
+      "confirmTitle": "Zu Version {{version}} wechseln?",
+      "confirm": "Wechseln",
+      "confirmKeepsProgress": "Dein Fortschritt wird übernommen.",
+      "confirmLessonsToRedo_one": "{{count}} geänderte Lektion muss wiederholt werden.",
+      "confirmLessonsToRedo_other": "{{count}} geänderte Lektionen müssen wiederholt werden.",
+      "confirmStartsOver": "Du beginnst die neue Version von vorn.",
+      "confirmNoWayBack": "Du kannst nicht zurückwechseln."
+    },
+    "history": {
+      "completedBeforeVersioning": "Vor Einführung der Versionen abgeschlossen",
+      "completedOn": "Abgeschlossen am {{date}}",
+      "switchedAway": "Zu neuerer Version gewechselt",
+      "replacedByRepetition": "Durch Wiederholung ersetzt",
+      "inProgress": "In Bearbeitung",
+      "title": "Versionsverlauf: {{name}}",
+      "description": "Jeder Durchlauf des Kurses mit der verwendeten Version und den darin erledigten Lektionen.",
+      "empty": "Diese Person hat den Kurs noch nicht begonnen.",
+      "version": "Version {{version}}",
+      "repetition": "Wiederholung",
+      "startedOn": "Begonnen am {{date}}",
+      "quizScore": "{{score}} %",
+      "notCompleted": "Nicht abgeschlossen"
+    },
+    "report": {
+      "versionColumn": "Version",
+      "completedVersion": "{{version}} abgeschlossen",
+      "filterByVersion": "Nach Version filtern",
+      "allVersions": "Alle Versionen"
+    },
+    "errors": {
+      "alreadyOnNewestVersion": "Du nutzt bereits die neueste Version dieses Kurses.",
+      "alreadyOnNewerVersion": "Du nutzt bereits diese oder eine neuere Version dieses Kurses.",
+      "learnerCompletedVersion": "Du hast diese Version des Kurses abgeschlossen und behältst sie.",
+      "courseNotFound": "Kurs nicht gefunden.",
+      "draftNotFound": "Dieser Kurs hat keinen Entwurf.",
+      "draftRequired": "Lernende haben diese Version begonnen. Änderungen gehen in einen Entwurf der nächsten Version.",
+      "editDraftInstead": "Dieser Kurs hat einen Entwurf. Nimm Änderungen im Entwurf vor.",
+      "learnerNotFound": "Lernende Person nicht gefunden.",
+      "manageAccessRequired": "Du darfst die Versionen dieses Kurses nicht verwalten.",
+      "noChanges": "Der Entwurf enthält keine Änderungen zum Veröffentlichen.",
+      "notEnrolled": "Du bist in diesem Kurs nicht eingeschrieben.",
+      "notFound": "Kursversion nicht gefunden.",
+      "notStarted": "Du hast diesen Kurs noch nicht begonnen.",
+      "scormCourseNotVersioned": "SCORM-Kurse haben keine Versionen.",
+      "languagesNeedNewVersion": "Der Entwurf ändert die Kurssprachen. Veröffentliche ihn als neue Version.",
+      "structuralChanges": "Der Entwurf ändert die Kursstruktur. Veröffentliche ihn als neue Version.",
+      "versionFrozen": "Diese Version kann nicht mehr bearbeitet werden, da es eine neuere gibt.",
+      "draftStartedSelectAgain": "Ein Entwurf der nächsten Version wurde erstellt. Wählen Sie die Lektion erneut aus und senden Sie Ihre Anfrage."
+    },
+    "versionHistory": {
+      "version": "Version {{version}}",
+      "current": "Aktuell"
+    },
+    "versionViewer": {
+      "readOnly": "Schreibgeschützt",
+      "backToEditing": "Zurück zur Bearbeitung"
+    },
+    "versionSelect": {
+      "editing": "Bearbeitbare Version",
+      "editingDraft": "Entwurf der nächsten Version"
+    }
+  },
+  "profileView": {
+    "editProfile": "Profil bearbeiten",
+    "certificatesDescription": "Öffne ein Zertifikat, um das PDF herunterzuladen oder es auf LinkedIn zu teilen",
+    "certificateIssued": "Ausgestellt am {{date}}",
+    "certificateValidUntil": "gültig bis {{date}}",
+    "certificateNoExpiry": "unbefristet gültig",
+    "stats": {
+      "title": "Lernübersicht",
+      "completedCourses": "Abgeschlossene Kurse",
+      "startedCourses_one": "{{count}} Kurs begonnen",
+      "startedCourses_other": "{{count}} Kurse begonnen",
+      "completedLessons": "Abgeschlossene Lektionen",
+      "completionRate": "{{rate}} % der begonnenen Lektionen",
+      "certificates": "Zertifikate",
+      "certificatesMeta": "Für abgeschlossene Kurse erhalten",
+      "longestStreak": "Längste Serie",
+      "daysUnit_one": "Tag",
+      "daysUnit_other": "Tage",
+      "currentStreak_one": "aktuelle Serie: {{count}} Tag",
+      "currentStreak_other": "aktuelle Serie: {{count}} Tage"
+    },
+    "learningHistory": {
+      "title": "Lernverlauf",
+      "completed": "Abgeschlossen",
+      "inProgress": "In Bearbeitung · {{progress}} %",
+      "empty": "Du hast noch keinen Kurs begonnen.",
+      "loadError": "Dein Lernverlauf konnte nicht geladen werden."
+    },
+    "settingsLinks": {
+      "title": "Kontoeinstellungen",
+      "account": "Name, Foto, E-Mail und Sprache",
+      "notifications": "Erinnerungen und E-Mails",
+      "security": "Passwort und Anmeldung"
+    },
+    "badges": {
+      "showAll": "Alle anzeigen",
+      "next": "Nächste: {{title}}",
+      "earnedCount": "{{earned}} von {{total}} Erfolgen erreicht",
+      "dialogTitle": "Deine Abzeichen",
+      "dialogDescription": "Erreicht: {{earned}} von {{total}}. Abzeichen werden automatisch vergeben, sobald du die Bedingung erfüllst.",
+      "toEarn": "noch offen"
     }
   }
 }

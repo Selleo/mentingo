@@ -28,7 +28,7 @@ interface CertificateControlsProps {
   setSelectedLanguage: (language: SupportedLanguages) => void;
   downloadCertificatePdf: () => Promise<void>;
   isPreparingDownload: boolean;
-  onShareToLinkedIn?: () => Promise<void>;
+  onShareToLinkedIn?: () => void;
   isPreparingShare?: boolean;
   colorTheme: CertificateColorTheme;
   setColorTheme: React.Dispatch<React.SetStateAction<CertificateColorTheme>>;
@@ -151,7 +151,7 @@ const CertificateControls = ({
       {showShareButton && (
         <button
           className={buttonClasses}
-          onClick={() => void onShareToLinkedIn?.()}
+          onClick={onShareToLinkedIn}
           disabled={isPreparingShare}
           aria-label={t("studentCertificateView.button.shareLinkedIn")}
         >
