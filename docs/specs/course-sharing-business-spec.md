@@ -37,6 +37,8 @@ Submitting a share confirms acceptance rather than completion. The sharing area 
 
 When the source course or its curriculum changes, Mentingo queues synchronization for every active sharing link. The recipient copy receives the latest centrally managed content and learner-facing metadata but keeps its existing draft or published status. The course graph and its sharing mappings change together; if application fails, the previous database revision remains in place. Overlapping transfers cannot commit through an expired worker claim. A later sync therefore updates what learners see without changing a locally published course to draft. In the recipient’s course overview, centrally owned metadata such as the title, category, description, cover, trailer, and learning outcomes is presented as read-only; local administrators retain controls for rollout, enrollment, and certificate settings.
 
+A sync keeps recipient learners' video and audio progress for media that stays in a lesson. When a new source version becomes a new version of the recipient course, both versions use the same resource copies; one removed at the source is deleted only when no recipient version uses it.
+
 ## Key Technical Context
 
 - The source workflow is exposed in the admin course editor's Sharing tab and is limited in the UI to managing-tenant administrators outside support mode.

@@ -91,23 +91,27 @@ const currentRunCourseVersionId = (courseId: CourseIdReference, studentId: UUIDT
     .limit(1)})`;
 
 /**
- * Limits `chapters` to the version of the learner's current run, where their course progress and
- * completion are recorded, otherwise to the current published version. A repetition run does
- * not change it, so a completed course keeps reporting the version the learner completed.
+ * The version of the learner's current run, where their course progress and completion are
+ * recorded, otherwise the current published version. A repetition run does not change it, so a
+ * completed course keeps reporting the version the learner completed.
  */
+export const learnerCurrentRunVersionId = (
+  courseId: CourseIdReference,
+  studentId: UUIDType | SQLWrapper,
+): SQL<UUIDType> =>
+  sql<UUIDType>`COALESCE(${currentRunCourseVersionId(
+    courseId,
+    studentId,
+  )}, ${currentPublishedCourseVersionId(courseId)})`;
+
+/** Limits `chapters` to the version of the learner's current run, see `learnerCurrentRunVersionId`. */
 export const chaptersOfLearnerCurrentRunVersion = (
   courseId: CourseIdReference,
   studentId: UUIDType | SQLWrapper,
 ): SQL =>
   sql`${and(
     eq(chapters.courseId, courseId),
-    eq(
-      chapters.courseVersionId,
-      sql<UUIDType>`COALESCE(${currentRunCourseVersionId(
-        courseId,
-        studentId,
-      )}, ${currentPublishedCourseVersionId(courseId)})`,
-    ),
+    eq(chapters.courseVersionId, learnerCurrentRunVersionId(courseId, studentId)),
   )}`;
 
 /**

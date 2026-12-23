@@ -16,6 +16,7 @@ export type S3ServiceDouble = {
   deleteFile: jest.Mock;
   getSignedUrl: jest.Mock;
   getFileExists: jest.Mock;
+  getFileContent: jest.Mock;
   getFileStream: jest.Mock;
   createMultipartUpload: jest.Mock;
   uploadMultipartPart: jest.Mock;
@@ -29,6 +30,7 @@ export const createS3ServiceDouble = (): S3ServiceDouble => ({
   deleteFile: jest.fn(),
   getSignedUrl: jest.fn(),
   getFileExists: jest.fn(),
+  getFileContent: jest.fn(),
   getFileStream: jest.fn(),
   createMultipartUpload: jest.fn(),
   uploadMultipartPart: jest.fn(),
@@ -55,6 +57,7 @@ export function resetS3ServiceDouble(
     async (storageKey: string) => `https://storage.example.test/${storageKey}`,
   );
   s3ServiceDouble.getFileExists.mockResolvedValue(true);
+  s3ServiceDouble.getFileContent.mockResolvedValue(storedObject.body.toString());
   s3ServiceDouble.getFileStream.mockImplementation(async () => ({
     stream: Readable.from(storedObject.body),
     contentType: storedObject.contentType,

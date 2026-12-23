@@ -20,6 +20,7 @@ import {
   isHttpsUrl,
 } from "@repo/shared";
 import { CacheManagerStore } from "cache-manager";
+import { partition } from "lodash";
 
 import { AiRepository } from "src/ai/repositories/ai.repository";
 import { DatabasePg } from "src/common";
@@ -40,7 +41,10 @@ import { CONTEXT_TTL, getContextKey } from "src/file/utils/resourceCacheKeys";
 import { SEARCH_ENTITY_TYPES } from "src/global-search/global-search.constants";
 import { SearchIndexService } from "src/global-search/search-index.service";
 import { DocumentService } from "src/ingestion/services/document.service";
-import { MAX_LESSON_TITLE_LENGTH } from "src/lesson/repositories/lesson.constants";
+import {
+  EMBED_RESOURCE_CONTENT_TYPE,
+  MAX_LESSON_TITLE_LENGTH,
+} from "src/lesson/repositories/lesson.constants";
 import { LessonService } from "src/lesson/services/lesson.service";
 import { LiveTrainingService } from "src/live-training/live-training.service";
 import { LocalizationService } from "src/localization/localization.service";
@@ -1143,69 +1147,8 @@ export class AdminLessonService {
       const updatedLesson = await this.db.transaction(async (trx) => {
         const lessonUpdate = await this.adminLessonRepository.updateLesson(lessonId, data, trx);
 
-        if (data.resources && data.resources.length === 0) {
-          await this.adminLessonRepository.deleteLessonResources(lessonId, trx);
-        } else if (data.resources) {
-          const existingResourcesIds = (
-            await this.adminLessonRepository.getLessonResourcesForLesson(
-              lessonId,
-              data.language,
-              trx,
-            )
-          ).map((r) => r.id);
-
-          const resourceIdsToDelete = existingResourcesIds.filter(
-            (existingId) =>
-              !data.resources
-                .map((res) => res.id)
-                .filter((id): id is UUIDType => id !== undefined)
-                .includes(existingId),
-          );
-
-          if (resourceIdsToDelete.length > 0)
-            await this.adminLessonRepository.deleteLessonResourcesByIds(resourceIdsToDelete, trx);
-
-          const resourcesToUpdate = data.resources.reduce((acc, resource) => {
-            if (resource.id && existingResourcesIds.includes(resource.id)) {
-              acc.push({
-                id: resource.id,
-                reference: resource.fileUrl,
-                contentType: "text/html",
-                metadata: {
-                  allowFullscreen: resource.allowFullscreen ?? false,
-                },
-              });
-            }
-
-            return acc;
-          }, [] as EmbedLessonResourceType[]);
-
-          if (resourcesToUpdate.length > 0)
-            await this.adminLessonRepository.updateLessonResources(resourcesToUpdate, trx);
-
-          const resourcesToCreate = data.resources.reduce(
-            (acc, resource) => {
-              if (!resource.id) {
-                acc.push({
-                  reference: resource.fileUrl,
-                  contentType: "text/html",
-                  metadata: {
-                    allowFullscreen: resource.allowFullscreen ?? false,
-                  },
-                });
-              }
-
-              return acc;
-            },
-            [] as Omit<EmbedLessonResourceType, "id">[],
-          );
-
-          if (resourcesToCreate.length > 0)
-            await this.adminLessonRepository.createLessonResources(
-              lessonId,
-              resourcesToCreate,
-              trx,
-            );
+        if (data.resources) {
+          await this.replaceEmbedLessonResources(lessonId, data.resources, trx);
         }
 
         await this.searchIndexService.refreshLesson(lessonId, trx);
@@ -1226,6 +1169,79 @@ export class AdminLessonService {
 
       return updatedLesson.id;
     });
+  }
+
+  /**
+   * Makes the lesson's embedded pages the given ones. Versions of a course share resources, so a
+   * page another version still shows is replaced for this lesson instead of changed or archived.
+   */
+  private async replaceEmbedLessonResources(
+    lessonId: UUIDType,
+    embeddedPages: NonNullable<UpdateEmbedLessonBody["resources"]>,
+    trx: DatabasePg,
+  ) {
+    const existingResources = await this.adminLessonRepository.getLessonResourcesForLesson(
+      lessonId,
+      undefined,
+      trx,
+    );
+    const existingResourceById = new Map(
+      existingResources.map((resource) => [resource.id, resource]),
+    );
+    const sharedResourceIds = new Set(
+      await this.adminLessonRepository.findResourceIdsLinkedOutsideLesson(
+        lessonId,
+        [...existingResourceById.keys()],
+        trx,
+      ),
+    );
+
+    const keptResourceIds = new Set<UUIDType>();
+    const resourcesToUpdate: EmbedLessonResourceType[] = [];
+    const resourcesToCreate: Omit<EmbedLessonResourceType, "id">[] = [];
+
+    for (const embeddedPage of embeddedPages) {
+      const values = {
+        reference: embeddedPage.fileUrl,
+        contentType: EMBED_RESOURCE_CONTENT_TYPE,
+        metadata: { allowFullscreen: embeddedPage.allowFullscreen ?? false },
+      };
+      const existingResource = embeddedPage.id && existingResourceById.get(embeddedPage.id);
+
+      if (!existingResource) {
+        resourcesToCreate.push(values);
+        continue;
+      }
+
+      const existingMetadata = existingResource.metadata as LessonResourceMetadata | null;
+      const isUnchanged =
+        existingResource.reference === values.reference &&
+        Boolean(existingMetadata?.allowFullscreen) === values.metadata.allowFullscreen;
+
+      if (!isUnchanged && sharedResourceIds.has(existingResource.id)) {
+        resourcesToCreate.push(values);
+        continue;
+      }
+
+      keptResourceIds.add(existingResource.id);
+      if (!isUnchanged) resourcesToUpdate.push({ id: existingResource.id, ...values });
+    }
+
+    const removedResourceIds = [...existingResourceById.keys()].filter(
+      (resourceId) => !keptResourceIds.has(resourceId),
+    );
+    const [sharedRemovedIds, ownRemovedIds] = partition(removedResourceIds, (resourceId) =>
+      sharedResourceIds.has(resourceId),
+    );
+    await this.adminLessonRepository.unlinkResourcesFromLesson(lessonId, sharedRemovedIds, trx);
+    await this.adminLessonRepository.archiveResources(ownRemovedIds, trx);
+
+    if (resourcesToUpdate.length) {
+      await this.adminLessonRepository.updateLessonResources(resourcesToUpdate, trx);
+    }
+    if (resourcesToCreate.length) {
+      await this.adminLessonRepository.createLessonResources(lessonId, resourcesToCreate, trx);
+    }
   }
 
   async uploadFileToLesson(

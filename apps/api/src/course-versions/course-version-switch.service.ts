@@ -20,7 +20,7 @@ import { COURSE_PROGRESS_RECOUNT_REASONS } from "src/studentLessonProgress/stude
 
 import { compareCourseVersions } from "./comparison/course-version-comparison";
 import { CourseVersionRunRepository } from "./course-version-run.repository";
-import { isRedoRequiredOnSwitch } from "./course-version-switch.utils";
+import { isRedoRequiredOnSwitch, moveMediaProgressToRun } from "./course-version-switch.utils";
 import {
   INITIAL_COURSE_VERSION_NUMBER,
   LESSONS_TO_REDO_CACHE_TTL_MS,
@@ -37,6 +37,8 @@ import type {
   CourseVersionSwitchPlan,
   ForcedVersionSwitchRequest,
   LearnerVersionSwitch,
+  LessonMediaProgress,
+  LessonMediaProgressOfResource,
   NewestVersionComparison,
   NewestVersionComparisons,
   SwitchTargetVersion,
@@ -262,7 +264,11 @@ export class CourseVersionSwitchService {
       });
   }
 
-  /** Copies completion of lessons that are identical in both versions into the new run. */
+  /**
+   * Copies progress in lessons that are identical in both versions into the new run. The time of
+   * the last change is kept, since quiz cooldowns count from it. A quiz still waiting for review
+   * stops the switch: its grade could no longer reach the learner's progress.
+   */
   private async carryOverIdenticalLessons(
     courseId: UUIDType,
     { switchPlan, newestVersionId, newRunId }: CourseVersionCarryOver,
@@ -286,24 +292,68 @@ export class CourseVersionSwitchService {
           : [],
       ),
     );
+    const sourceLessonIds = [...newLessonIdBySourceLessonId.keys()];
+    if (
+      await this.courseVersionRunRepository.hasQuizAwaitingReview(
+        switchPlan.sourceRunId,
+        sourceLessonIds,
+      )
+    ) {
+      throw new ConflictException("courseVersion.errors.quizAwaitingReview");
+    }
+
     const sourceProgress = await this.courseVersionRunRepository.findRunLessonProgress(
       switchPlan.sourceRunId,
-      [...newLessonIdBySourceLessonId.keys()],
+      sourceLessonIds,
     );
 
     await this.courseVersionRunRepository.insertLessonProgress(
-      sourceProgress.flatMap(
-        ({ id: _id, createdAt: _createdAt, updatedAt: _updatedAt, ...row }) => {
-          const newLessonId = newLessonIdBySourceLessonId.get(row.lessonId);
-          const newChapterId = newLessonId ? newChapterIdByLessonId.get(newLessonId) : undefined;
-          if (!newLessonId || !newChapterId) return [];
+      sourceProgress.flatMap(({ id: _id, createdAt: _createdAt, ...row }) => {
+        const newLessonId = newLessonIdBySourceLessonId.get(row.lessonId);
+        const newChapterId = newLessonId ? newChapterIdByLessonId.get(newLessonId) : undefined;
+        if (!newLessonId || !newChapterId) return [];
 
-          return [
-            { ...row, lessonId: newLessonId, chapterId: newChapterId, learningStateId: newRunId },
-          ];
-        },
-      ),
+        return [
+          { ...row, lessonId: newLessonId, chapterId: newChapterId, learningStateId: newRunId },
+        ];
+      }),
     );
+    await this.carryOverMediaProgress(
+      switchPlan.sourceRunId,
+      newRunId,
+      newLessonIdBySourceLessonId,
+    );
+  }
+
+  /** Copies how much of each video and recording the learner has played, matched by its resource. */
+  private async carryOverMediaProgress(
+    sourceRunId: UUIDType,
+    newRunId: UUIDType,
+    newLessonIdBySourceLessonId: Map<UUIDType, UUIDType>,
+  ) {
+    const sourceLessonIds = [...newLessonIdBySourceLessonId.keys()];
+    const videoProgress = await this.courseVersionRunRepository.findRunVideoProgress(
+      sourceRunId,
+      sourceLessonIds,
+    );
+    const audioProgress = await this.courseVersionRunRepository.findRunAudioProgress(
+      sourceRunId,
+      sourceLessonIds,
+    );
+    const newLessonLinks = await this.courseVersionRunRepository.findLessonAttachmentLinks([
+      ...newLessonIdBySourceLessonId.values(),
+    ]);
+    const moveToNewRun = <Progress extends LessonMediaProgress>(
+      progressRows: LessonMediaProgressOfResource<Progress>[],
+    ) =>
+      moveMediaProgressToRun(progressRows, {
+        newRunId,
+        newLessonIdBySourceLessonId,
+        newLessonLinks,
+      });
+
+    await this.courseVersionRunRepository.insertVideoProgress(moveToNewRun(videoProgress));
+    await this.courseVersionRunRepository.insertAudioProgress(moveToNewRun(audioProgress));
   }
 
   private async recountProgressOnVersion(

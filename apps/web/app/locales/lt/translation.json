@@ -2319,8 +2319,7 @@
       "completed": "Baigta",
       "enrolled": "Užsiregistravo",
       "noData": "Nėra duomenų",
-      "downloadReport": "Atsisiųskite ataskaitą",
-      "downloadingReport": "Atsisiunčiama ataskaita..."
+      "downloadReport": "Atsisiųskite ataskaitą"
     },
     "toast": {
       "reportDownloadSuccess": "Ataskaita sėkmingai atsisiųsta",
@@ -11126,6 +11125,7 @@
       "alreadyOnNewestVersion": "Jau naudojate naujausią šio kurso versiją.",
       "alreadyOnNewerVersion": "Jau naudojate šią arba naujesnę šio kurso versiją.",
       "learnerCompletedVersion": "Baigėte šią kurso versiją, todėl ji išlieka.",
+      "quizAwaitingReview": "Jūsų pateiktas testas laukia įvertinimo. Versiją galėsite pakeisti, kai jis bus įvertintas.",
       "courseNotFound": "Kursas nerastas.",
       "draftNotFound": "Šis kursas neturi juodraščio.",
       "draftRequired": "Besimokantieji pradėjo šią versiją. Pakeitimai patenka į kitos versijos juodraštį.",

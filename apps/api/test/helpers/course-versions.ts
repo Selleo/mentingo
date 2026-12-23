@@ -167,6 +167,13 @@ export const createCourseVersionHelpers = ({
       .set("Cookie", learner.cookies)
       .expect(expectedStatus);
 
+  const repeatCourse = (learner: SignedInUser, courseId: UUIDType, currentStateId: UUIDType) =>
+    request(server())
+      .post(`/api/course/${courseId}/repeat`)
+      .set("Cookie", learner.cookies)
+      .send({ currentStateId })
+      .expect(201);
+
   const forceSwitch = (
     actor: SignedInUser,
     courseId: UUIDType,
@@ -207,6 +214,21 @@ export const createCourseVersionHelpers = ({
       .query({ language: SUPPORTED_LANGUAGES.EN })
       .set("Cookie", actor.cookies)
       .expect(200);
+
+  /** Publishes the next version with the given lesson changed, so learners who switch redo it. */
+  const arrangeVersionWithChangedLessonPublished = async (
+    author: SignedInUser,
+    courseId: UUIDType,
+    lessonLineageId: UUIDType,
+  ) => {
+    const draft = await startDraftAndFindIt(author, courseId);
+    const changedLesson = await findLessonOfVersion(draft.versionId, lessonLineageId);
+    await arrangeDraftLessonReworded(changedLesson.id, "Changed lesson title");
+    await arrangeLessonAddedToDraft(draft.chapters[0].id);
+    await publishDraft(author, courseId);
+
+    return { draftVersionId: draft.versionId };
+  };
 
   const arrangeStructuralVersionPublished = async (author: SignedInUser, courseId: UUIDType) => {
     const draft = await startDraftAndFindIt(author, courseId);
@@ -442,6 +464,15 @@ export const createCourseVersionHelpers = ({
         .orderBy(asc(chapters.displayOrder), asc(lessons.displayOrder)),
     );
 
+  /** The copy of a lesson that the given version holds. */
+  const findLessonOfVersion = async (versionId: UUIDType, lessonLineageId: UUIDType) => {
+    const versionLessons = await findVersionLessons(versionId);
+    const lesson = versionLessons.find(({ lineageId }) => lineageId === lessonLineageId);
+    if (!lesson) throw new Error(`Version ${versionId} has no lesson of ${lessonLineageId}`);
+
+    return lesson;
+  };
+
   const findCourseVersions = (courseId: UUIDType) =>
     runInTenant(() =>
       db
@@ -501,6 +532,7 @@ export const createCourseVersionHelpers = ({
     arrangeLearnerWhoHasNotStarted,
     arrangeLearnerWithCompletedLessons,
     arrangeStructuralVersionPublished,
+    arrangeVersionWithChangedLessonPublished,
     arrangeDraftLessonReworded,
     arrangeLessonAddedToDraft,
     arrangeLegacyBlanksQuiz,
@@ -524,10 +556,12 @@ export const createCourseVersionHelpers = ({
     fetchDraftChanges,
     fetchMyVersion,
     switchToNewestVersion,
+    repeatCourse,
     forceSwitch,
     removeChapter,
     findVersionChapters,
     findVersionLessons,
+    findLessonOfVersion,
     findCourseVersions,
     findVersionRevisions,
     findLearnerRuns,

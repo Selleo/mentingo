@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { SCORM_PACKAGE_ENTITY_TYPE } from "@repo/shared";
-import { and, eq, getTableColumns, gte, inArray, lte, sql } from "drizzle-orm";
+import { and, eq, getTableColumns, gte, inArray, lte, ne, sql } from "drizzle-orm";
 
 import { DatabasePg, type UUIDType } from "src/common";
 import { buildJsonbField, setJsonbField } from "src/common/helpers/sqlHelpers";
@@ -451,42 +451,49 @@ export class AdminLessonRepository {
     );
   }
 
-  async deleteLessonResourcesByIds(resourceIds: UUIDType[], trx?: DatabasePg) {
+  /** Which of the resources something other than the lesson links to, such as another version. */
+  async findResourceIdsLinkedOutsideLesson(
+    lessonId: UUIDType,
+    resourceIds: UUIDType[],
+    dbInstance: DatabasePg = this.db,
+  ) {
     if (!resourceIds.length) return [];
-    const dbInstance = trx ?? this.db;
 
-    return dbInstance
-      .update(resources)
-      .set({ archived: true })
-      .where(inArray(resources.id, resourceIds))
-      .returning();
+    const linkedResources = await dbInstance
+      .selectDistinct({ id: resourceEntity.resourceId })
+      .from(resourceEntity)
+      .where(
+        and(inArray(resourceEntity.resourceId, resourceIds), ne(resourceEntity.entityId, lessonId)),
+      );
+
+    return linkedResources.map(({ id }) => id);
   }
 
-  async deleteLessonResources(lessonId: UUIDType, trx?: DatabasePg) {
-    const dbInstance = trx ?? this.db;
-    const resourceIds = await dbInstance
-      .select({ id: resources.id })
-      .from(resourceEntity)
-      .innerJoin(resources, eq(resources.id, resourceEntity.resourceId))
+  async unlinkResourcesFromLesson(
+    lessonId: UUIDType,
+    resourceIds: UUIDType[],
+    dbInstance: DatabasePg = this.db,
+  ) {
+    if (!resourceIds.length) return;
+
+    await dbInstance
+      .delete(resourceEntity)
       .where(
         and(
           eq(resourceEntity.entityId, lessonId),
           eq(resourceEntity.entityType, ENTITY_TYPE.LESSON),
+          inArray(resourceEntity.resourceId, resourceIds),
         ),
       );
+  }
 
-    if (!resourceIds.length) return [];
+  async archiveResources(resourceIds: UUIDType[], dbInstance: DatabasePg = this.db) {
+    if (!resourceIds.length) return;
 
-    return dbInstance
+    await dbInstance
       .update(resources)
       .set({ archived: true })
-      .where(
-        inArray(
-          resources.id,
-          resourceIds.map((item) => item.id),
-        ),
-      )
-      .returning();
+      .where(inArray(resources.id, resourceIds));
   }
 
   async getCourseByLesson(lessonId: UUIDType) {

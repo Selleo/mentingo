@@ -2313,8 +2313,7 @@
       "completed": "Completado",
       "enrolled": "Inscrito",
       "noData": "Sin datos",
-      "downloadReport": "Descargar informe",
-      "downloadingReport": "Descargando informe..."
+      "downloadReport": "Descargar informe"
     },
     "toast": {
       "reportDownloadSuccess": "Informe descargado exitosamente",
@@ -10979,6 +10978,7 @@
       "alreadyOnNewestVersion": "Ya estás en la versión más reciente de este curso.",
       "alreadyOnNewerVersion": "Ya estás en esta versión del curso o en una más reciente.",
       "learnerCompletedVersion": "Completaste esta versión del curso, así que la conservas.",
+      "quizAwaitingReview": "Un cuestionario que enviaste está pendiente de revisión. Podrás cambiar de versión cuando esté calificado.",
       "courseNotFound": "Curso no encontrado.",
       "draftNotFound": "Este curso no tiene borrador.",
       "draftRequired": "Los estudiantes han empezado esta versión. Los cambios van a un borrador de la próxima versión.",

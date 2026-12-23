@@ -14,10 +14,12 @@ import { CourseTransferGraphRepository } from "src/course-transfer/repositories/
 import { getCopiedInternalReference } from "src/course-transfer/utils/course-transfer-graph.utils";
 import {
   assignUnknownLocalizedBlankMarkers,
+  copiedLineage,
   getCopiedBlankIdsInQuizOrder,
   getQuestionBlankMarkerMap,
   isFillInTheBlanksQuestion,
   mapTargetAssessmentValues,
+  mirroredLineage,
   omitCopiedRowFields,
   rewriteLocalizedBlankAnswerIds,
   toTargetDetailId,
@@ -84,6 +86,7 @@ export class CourseTransferAssessmentMaterializerService {
           "photoS3Key",
           sourceQuestion.photoS3Key,
         ),
+        ...mirroredLineage(sourceQuestion.lineageId),
       };
 
       const mappedId = await this.courseTransferEntityMappingService.resolveOrCreateMappedTargetId(
@@ -121,6 +124,7 @@ export class CourseTransferAssessmentMaterializerService {
 
       const duplicatedQuestionValues = omitCopiedRowFields(sourceQuestion, [
         "id",
+        "lineageId",
         "createdAt",
         "updatedAt",
         "lessonId",
@@ -137,6 +141,7 @@ export class CourseTransferAssessmentMaterializerService {
           assessmentValues: mapTargetAssessmentValues(sourceAssessment, mappedLessonId),
           values: {
             ...duplicatedQuestionValues,
+            ...copiedLineage(params.mode, sourceQuestion.lineageId),
             lessonId: mappedLessonId,
             prompt: toJsonbBuildObject(sourceQuestion.prompt),
             description: toNullableJsonbBuildObject(sourceQuestion.description),

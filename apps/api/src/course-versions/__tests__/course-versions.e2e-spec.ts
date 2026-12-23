@@ -311,21 +311,19 @@ describe("Course versions (e2e)", () => {
       },
     );
 
-    it("archives the resources the draft copied and keeps library assets it only linked", async () => {
+    it("keeps the resources a discarded draft shared with the course or linked from the library", async () => {
       const { author, course, lessons } = await arrangeCourseWithStartedLearner();
       const attachedResource = await helpers.arrangeResourceAttachedToLesson(lessons[1].id);
       const libraryAsset = await helpers.arrangeLibraryAsset();
       const draft = await helpers.startDraftAndFindIt(author, course.id);
       const draftLessonId = draft.lessons[1].id;
-      const [draftCopy] = await helpers.findLessonResources(draftLessonId);
       await helpers.arrangeLibraryAssetLinkedToLesson(libraryAsset.id, draftLessonId);
 
       await helpers.discardDraft(author, course.id);
 
-      expect(draftCopy).toMatchObject({ reference: attachedResource.reference });
-      expect(draftCopy.id).not.toBe(attachedResource.id);
-      expect(await helpers.findResource(draftCopy.id)).toMatchObject({ archived: true });
-      expect(await helpers.findResource(attachedResource.id)).toMatchObject({ archived: false });
+      expect(await helpers.findLessonResources(lessons[1].id)).toEqual([
+        { id: attachedResource.id, reference: attachedResource.reference, archived: false },
+      ]);
       expect(await helpers.findResource(libraryAsset.id)).toMatchObject({ archived: false });
       expect(await helpers.findLessonResources(draftLessonId)).toEqual([]);
     });

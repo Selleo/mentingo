@@ -2315,8 +2315,7 @@
       "completed": "Terminé",
       "enrolled": "Inscrit",
       "noData": "Aucune donnée",
-      "downloadReport": "Télécharger le rapport",
-      "downloadingReport": "Téléchargement du rapport..."
+      "downloadReport": "Télécharger le rapport"
     },
     "toast": {
       "reportDownloadSuccess": "Rapport téléchargé avec succès",
@@ -10563,6 +10562,7 @@
       "alreadyOnNewestVersion": "Vous êtes déjà sur la version la plus récente de ce cours.",
       "alreadyOnNewerVersion": "Vous êtes déjà sur cette version du cours ou sur une version plus récente.",
       "learnerCompletedVersion": "Vous avez terminé cette version du cours, vous la conservez donc.",
+      "quizAwaitingReview": "Un quiz que vous avez envoyé est en attente d'évaluation. Vous pourrez changer de version une fois qu'il sera noté.",
       "courseNotFound": "Cours introuvable.",
       "draftNotFound": "Ce cours n'a pas de brouillon.",
       "draftRequired": "Des apprenants ont commencé cette version. Les modifications vont dans un brouillon de la prochaine version.",

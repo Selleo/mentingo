@@ -161,3 +161,30 @@ export type CourseLocalesUpdate = {
   availableLocales: SupportedLanguages[];
   removedLanguages: SupportedLanguages[];
 };
+
+export type LessonMediaProgress = {
+  id: UUIDType;
+  createdAt: string;
+  updatedAt: string;
+  lessonId: UUIDType;
+  resourceEntityId: UUIDType;
+  learningStateId: UUIDType | null;
+};
+
+export type LessonMediaFile = { reference: string; contentType: string };
+
+export type LessonMediaProgressOfResource<Progress extends LessonMediaProgress> =
+  LessonMediaFile & {
+    progress: Progress;
+    resourceId: UUIDType;
+  };
+
+export type MediaProgressDestination = {
+  newRunId: UUIDType;
+  newLessonIdBySourceLessonId: Map<UUIDType, UUIDType>;
+  newLessonLinks: (LessonMediaFile & {
+    lessonId: UUIDType;
+    resourceId: UUIDType;
+    resourceEntityId: UUIDType;
+  })[];
+};

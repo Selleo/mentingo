@@ -21,7 +21,9 @@ When speech transcription is configured, new uploads start caption generation au
 
 Captions are also available for videos uploaded before this feature, in lessons, news and articles. Authors do not need to upload or insert them again, but need to request generation or import captions.
 
-Each resource has its own captions. When course versioning creates a new resource for the same video file, authors need to generate or import captions for that copy. Editing the copy leaves the original captions unchanged.
+Captions belong to the resource, and all versions of a course use the same resource. A new course version therefore starts with the captions its video already has. Captions are not part of a draft: a correction made while editing a draft reaches learners on the published version immediately, and discarding the draft does not undo it.
+
+Course versions created before resources were shared may hold their own copy of a video. Each copy keeps separate captions, so editing one leaves the other unchanged.
 
 With a key configured, new captions and saved corrections or imports automatically produce Polish and English tracks. A recording in one of these languages keeps its original and adds the other language. For mixed conversations, Original preserves language changes while Polish and English each cover the entire recording. The same timestamps apply across tracks. Learners can choose their caption language and independently read, search or copy a transcript in either language.
 

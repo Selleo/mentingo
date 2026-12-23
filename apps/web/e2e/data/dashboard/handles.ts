@@ -74,7 +74,3 @@ export const DASHBOARD_STUDENT_HANDLES = {
   CERTIFICATE_LIST: "dashboard-certificates-list",
   certificate: (id: string) => `dashboard-certificate-${id}`,
 } as const;
-
-export const DASHBOARD_REPORT_HANDLES = {
-  DOWNLOAD: "dashboard-report-download",
-} as const;

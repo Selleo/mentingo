@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { AI_MENTOR_TYPE, ENTITY_TYPES } from "@repo/shared";
 import { groupBy } from "lodash";
+import { match } from "ts-pattern";
 
 import { COURSE_TRANSFER_RESOURCE_GROUPS } from "src/course-transfer/course-transfer.constants";
 import { CourseTransferGraphRepository } from "src/course-transfer/repositories/course-transfer-graph.repository";
@@ -12,6 +13,7 @@ import { normalizeJsonb, toJsonbBuildObject, toNullableJsonbBuildObject } from "
 import type { UUIDType } from "src/common";
 import type {
   SourceSnapshot,
+  SyncAiMentorContextsParams,
   SyncAiMentorsParams,
   SyncLessonAiMentorsParams,
 } from "src/course-transfer/types/course-transfer-graph.types";
@@ -29,7 +31,7 @@ export class CourseTransferAiMentorMaterializerService {
 
     await this.syncAiJudgeConfigurations(params.sourceSnapshot, aiMentorMap);
     await this.syncAiMentorConfigurations(params.sourceSnapshot, aiMentorMap);
-    await this.syncAiMentorContexts(params.sourceSnapshot, aiMentorMap, params.targetTenantId);
+    await this.syncAiMentorContexts({ ...params, aiMentorMap });
   }
 
   private async syncAiMentors(params: SyncAiMentorsParams) {
@@ -266,18 +268,36 @@ export class CourseTransferAiMentorMaterializerService {
     }
   }
 
-  private async syncAiMentorContexts(
-    sourceSnapshot: SourceSnapshot,
-    aiMentorMap: Map<UUIDType, UUIDType>,
-    targetTenantId: UUIDType,
-  ) {
+  private async syncAiMentorContexts({
+    sourceSnapshot,
+    aiMentorMap,
+    targetTenantId,
+    sharesSourceDocuments,
+  }: SyncAiMentorContextsParams) {
     const targetAiMentorIds = Array.from(aiMentorMap.values());
     await this.courseTransferGraphRepository.removeAiMentorDocumentLinks(targetAiMentorIds);
 
+    const documentMap = await match(sharesSourceDocuments)
+      .with(true, () => new Map(sourceSnapshot.aiMentorDocuments.map(({ id }) => [id, id])))
+      .with(false, () => this.copyDocuments(sourceSnapshot, targetTenantId))
+      .exhaustive();
+
+    for (const sourceLink of sourceSnapshot.aiMentorDocumentLinks) {
+      const targetDocumentId = documentMap.get(sourceLink.documentId);
+      const targetAiMentorLessonId = aiMentorMap.get(sourceLink.aiMentorLessonId);
+
+      if (!targetDocumentId || !targetAiMentorLessonId) continue;
+
+      await this.courseTransferGraphRepository.createAiMentorDocumentLink({
+        documentId: targetDocumentId,
+        aiMentorLessonId: targetAiMentorLessonId,
+      });
+    }
+  }
+
+  /** Copies the mentors' documents with their embedded chunks; returns copy IDs by source ID. */
+  private async copyDocuments(sourceSnapshot: SourceSnapshot, targetTenantId: UUIDType) {
     const documentMap = new Map<UUIDType, UUIDType>();
-    const sourceDocumentsById = new Map(
-      sourceSnapshot.aiMentorDocuments.map((document) => [document.id, document]),
-    );
 
     for (const sourceDocument of sourceSnapshot.aiMentorDocuments) {
       const checksum = buildTargetDocumentChecksum(
@@ -326,17 +346,6 @@ export class CourseTransferAiMentorMaterializerService {
       });
     }
 
-    for (const sourceLink of sourceSnapshot.aiMentorDocumentLinks) {
-      const targetDocumentId = documentMap.get(sourceLink.documentId);
-      const targetAiMentorLessonId = aiMentorMap.get(sourceLink.aiMentorLessonId);
-
-      if (!targetDocumentId || !targetAiMentorLessonId) continue;
-      if (!sourceDocumentsById.has(sourceLink.documentId)) continue;
-
-      await this.courseTransferGraphRepository.createAiMentorDocumentLink({
-        documentId: targetDocumentId,
-        aiMentorLessonId: targetAiMentorLessonId,
-      });
-    }
+    return documentMap;
   }
 }
