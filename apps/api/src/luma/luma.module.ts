@@ -22,6 +22,7 @@ import { CourseAuthoringApplyService } from "./course-authoring-apply.service";
 import { CourseAuthoringAutonomousFailureService } from "./course-authoring-autonomous-failure.service";
 import { CourseAuthoringAutonomousWorker } from "./course-authoring-autonomous.worker";
 import { CourseAuthoringContextBridgeRepository } from "./course-authoring-context-bridge.repository";
+import { CourseAuthoringBackgroundService } from "./course-authoring-background.service";
 import { CourseAuthoringContextBridgeService } from "./course-authoring-context-bridge.service";
 import { CourseAuthoringContextBridgeWorker } from "./course-authoring-context-bridge.worker";
 import { CourseAuthoringContextService } from "./course-authoring-context.service";
@@ -73,6 +74,7 @@ import { LumaService } from "./luma.service";
     CourseAuthoringGateway,
     CourseAuthoringContextService,
     CourseAuthoringContextBridgeRepository,
+    CourseAuthoringBackgroundService,
     CourseAuthoringContextBridgeService,
     CourseAuthoringContextBridgeWorker,
     CourseAuthoringApplicationRepository,
