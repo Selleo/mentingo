@@ -2320,8 +2320,7 @@
       "completed": "Completed",
       "enrolled": "Enrolled",
       "noData": "No data",
-      "downloadReport": "Download Report",
-      "downloadingReport": "Downloading report..."
+      "downloadReport": "Download Report"
     },
     "toast": {
       "reportDownloadSuccess": "Report downloaded successfully",
@@ -11080,6 +11079,7 @@
       "alreadyOnNewestVersion": "You are already on the newest version of this course.",
       "alreadyOnNewerVersion": "You are already on this version of the course or a newer one.",
       "learnerCompletedVersion": "You completed this version of the course, so you keep it.",
+      "quizAwaitingReview": "A quiz you submitted is waiting for review. You can switch once it is graded.",
       "courseNotFound": "Course not found.",
       "draftNotFound": "This course has no draft.",
       "draftRequired": "Learners have started this version. Changes go into a draft of the next version.",

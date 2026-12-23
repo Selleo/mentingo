@@ -5,6 +5,7 @@ import {
   MASTER_COURSE_ENTITY_TYPES,
   PERMISSIONS,
   SCORM_PACKAGE_ENTITY_TYPE,
+  type EntityType,
   type LearningPathEntityType,
   type MasterCourseEntityType,
   type SupportedLanguages,
@@ -16,8 +17,8 @@ import {
   eq,
   getTableColumns,
   inArray,
+  isNotNull,
   isNull,
-  ne,
   notInArray,
   or,
   sql,
@@ -193,14 +194,20 @@ export class CourseTransferGraphRepository {
     return existing?.targetEntityId;
   }
 
-  /** Forgets which target rows mirror the source's content, so the next sync creates new ones. */
+  /**
+   * Forgets which target rows mirror the source's content, so the next sync creates new ones.
+   * Resources stay mapped, because every version of the receiving course shares them.
+   */
   async clearExportContentMappings(exportId: UUIDType, transaction: DatabasePg) {
     await transaction
       .delete(masterCourseEntityMap)
       .where(
         and(
           eq(masterCourseEntityMap.exportId, exportId),
-          ne(masterCourseEntityMap.entityType, MASTER_COURSE_ENTITY_TYPES.COURSE),
+          notInArray(masterCourseEntityMap.entityType, [
+            MASTER_COURSE_ENTITY_TYPES.COURSE,
+            MASTER_COURSE_ENTITY_TYPES.RESOURCE,
+          ]),
         ),
       );
   }
@@ -642,6 +649,7 @@ export class CourseTransferGraphRepository {
         incorrectFeedback: values.incorrectFeedback,
         gradingMode: values.gradingMode,
         scoringMode: values.scoringMode,
+        lineageId: values.lineageId,
       })
       .returning({ id: assessmentQuestions.id });
 
@@ -665,6 +673,7 @@ export class CourseTransferGraphRepository {
           incorrectFeedback: values.incorrectFeedback,
           gradingMode: values.gradingMode,
           scoringMode: values.scoringMode,
+          lineageId: values.lineageId,
         })),
       );
     }
@@ -683,6 +692,7 @@ export class CourseTransferGraphRepository {
         incorrectFeedback: values.incorrectFeedback,
         gradingMode: values.gradingMode,
         scoringMode: values.scoringMode,
+        lineageId: values.lineageId,
       })
       .where(eq(assessmentQuestions.id, questionId));
   }
@@ -1157,41 +1167,59 @@ export class CourseTransferGraphRepository {
     await this.db.insert(documentToAiMentorLesson).values(values).onConflictDoNothing();
   }
 
-  async removeLessonResourceRelations(lessonIds: UUIDType[]) {
-    if (!lessonIds.length) return;
+  async findResourceRelationsOfEntities(entityType: EntityType, entityIds: UUIDType[]) {
+    if (!entityIds.length) return [];
 
-    await this.db
-      .delete(resourceEntity)
+    return this.db
+      .select(getTableColumns(resourceEntity))
+      .from(resourceEntity)
       .where(
+        and(eq(resourceEntity.entityType, entityType), inArray(resourceEntity.entityId, entityIds)),
+      );
+  }
+
+  async deleteResourceRelationsByIds(relationIds: UUIDType[]) {
+    if (!relationIds.length) return;
+
+    await this.db.delete(resourceEntity).where(inArray(resourceEntity.id, relationIds));
+  }
+
+  /** Resources linked to anything that still exists; links left by deleted content do not count. */
+  async findResourceIdsInUse(resourceIds: UUIDType[]) {
+    if (!resourceIds.length) return [];
+
+    const resourcesInUse = await this.db
+      .selectDistinct({ resourceId: resourceEntity.resourceId })
+      .from(resourceEntity)
+      .leftJoin(
+        lessons,
         and(
           eq(resourceEntity.entityType, ENTITY_TYPES.LESSON),
-          inArray(resourceEntity.entityId, lessonIds),
+          eq(lessons.id, resourceEntity.entityId),
         ),
-      );
-  }
-
-  async removeQuestionResourceRelations(questionIds: UUIDType[]) {
-    if (!questionIds.length) return;
-
-    await this.db
-      .delete(resourceEntity)
-      .where(
+      )
+      .leftJoin(
+        assessmentQuestions,
         and(
           eq(resourceEntity.entityType, ENTITY_TYPES.ASSESSMENT_QUESTION),
-          inArray(resourceEntity.entityId, questionIds),
+          eq(assessmentQuestions.id, resourceEntity.entityId),
         ),
-      );
-  }
-
-  async removeCourseResourceRelations(courseId: UUIDType) {
-    await this.db
-      .delete(resourceEntity)
+      )
       .where(
         and(
-          eq(resourceEntity.entityType, ENTITY_TYPES.COURSE),
-          eq(resourceEntity.entityId, courseId),
+          inArray(resourceEntity.resourceId, resourceIds),
+          or(
+            notInArray(resourceEntity.entityType, [
+              ENTITY_TYPES.LESSON,
+              ENTITY_TYPES.ASSESSMENT_QUESTION,
+            ]),
+            isNotNull(lessons.id),
+            isNotNull(assessmentQuestions.id),
+          ),
         ),
       );
+
+    return resourcesInUse.map(({ resourceId }) => resourceId);
   }
 
   async createResource(values: ResourceJsonbInsert): Promise<UUIDType> {

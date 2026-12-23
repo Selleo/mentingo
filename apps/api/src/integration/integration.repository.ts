@@ -7,10 +7,7 @@ import { validate as uuidValidate } from "uuid";
 import { DatabasePg } from "src/common";
 import { DEFAULT_PAGE_SIZE } from "src/common/pagination";
 import { currentLearningState } from "src/course-repetition/course-learning-state.sql";
-import {
-  chaptersOfCourseVersion,
-  learnerCourseVersionViewer,
-} from "src/course-versions/course-version.sql";
+import { chaptersOfLearnerCurrentRunVersion } from "src/course-versions/course-version.sql";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
 import {
@@ -422,9 +419,9 @@ export class IntegrationRepository {
            AND ${studentLessonProgress.tenantId} = ${pagedEnrollmentsCte.tenantId}
            AND ${currentLearningState(studentLessonProgress.learningStateId)}
           WHERE ${lessons.tenantId} = ${tenantId}
-            AND ${chaptersOfCourseVersion(
+            AND ${chaptersOfLearnerCurrentRunVersion(
               pagedEnrollmentsCte.courseId,
-              learnerCourseVersionViewer(pagedEnrollmentsCte.studentId),
+              pagedEnrollmentsCte.studentId,
             )}
         ),
         '[]'::jsonb
@@ -456,9 +453,9 @@ export class IntegrationRepository {
            AND ${studentLessonProgress.tenantId} = ${pagedEnrollmentsCte.tenantId}
            AND ${currentLearningState(studentLessonProgress.learningStateId)}
           WHERE ${lessons.tenantId} = ${tenantId}
-            AND ${chaptersOfCourseVersion(
+            AND ${chaptersOfLearnerCurrentRunVersion(
               pagedEnrollmentsCte.courseId,
-              learnerCourseVersionViewer(pagedEnrollmentsCte.studentId),
+              pagedEnrollmentsCte.studentId,
             )}
             AND ${lessons.type} = 'quiz'
         ),

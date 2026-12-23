@@ -584,6 +584,20 @@ export class LessonRepository {
     return resource;
   }
 
+  async findLessonIdsLinkedToResource(resourceId: UUIDType) {
+    const linkedLessons = await this.db
+      .selectDistinct({ lessonId: resourceEntity.entityId })
+      .from(resourceEntity)
+      .where(
+        and(
+          eq(resourceEntity.resourceId, resourceId),
+          eq(resourceEntity.entityType, ENTITY_TYPE.LESSON),
+        ),
+      );
+
+    return linkedLessons.map(({ lessonId }) => lessonId);
+  }
+
   /**
    * This method returns lessons available for each role
    * - Student - Only lessons that the student is enrolled to

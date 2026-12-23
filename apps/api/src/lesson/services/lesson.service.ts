@@ -678,8 +678,27 @@ export class LessonService {
       return closed;
     }
 
+    if (await this.isQuizAttemptSuperseded(openAttempt, accessCourseLessonWithDetails.courseId)) {
+      await this.quizRuntimeService.cancelOpenAttempt(attemptId);
+      return closed;
+    }
+
     await this.finalizeTimedQuizAttempt(openAttempt, actor, accessCourseLessonWithDetails);
     return closed;
+  }
+
+  /** Whether the learner left the attempt's run, by switching course version or repeating the course. */
+  private async isQuizAttemptSuperseded(
+    { learnerId, learningStateId }: QuizOpenAttempt,
+    courseId: UUIDType,
+  ) {
+    try {
+      await this.courseRepetitionService.resolveWritableState(courseId, learnerId, learningStateId);
+      return false;
+    } catch (error) {
+      if (error instanceof ConflictException) return true;
+      throw error;
+    }
   }
 
   private async finalizeTimedQuizAttempt(
@@ -1109,42 +1128,45 @@ export class LessonService {
       throw new NotFoundException("common.toast.notFound");
     }
 
-    const [lesson] = await this.lessonRepository.checkLessonAssignment(
-      lessonResource.entityId,
-      currentUser.userId,
-    );
-
-    if (!lesson) {
-      if (isStudent) {
-        throw new ForbiddenException("common.toast.lessonAccessDenied");
-      }
+    if (!(await this.canReadLessonUsingResource(resourceId, currentUser.userId, isStudent))) {
+      if (isStudent) throw new ForbiddenException("common.toast.lessonAccessDenied");
 
       throw new NotFoundException("common.toast.notFound");
     }
 
-    if (
-      isStudent &&
-      !(await this.lessonRepository.isLessonInLearnerVersion(
-        lessonResource.entityId,
-        currentUser.userId,
-      ))
-    ) {
-      throw new ForbiddenException("common.toast.lessonAccessDenied");
-    }
-
-    if (
-      !lesson.isAssigned &&
-      isStudent &&
-      !lesson.isFreemium &&
-      !(await this.lessonRepository.getHasPublicCoursePreviewAccess(
-        lessonResource.entityId,
-        currentUser.userId,
-      ))
-    ) {
-      throw new ForbiddenException("common.toast.lessonAccessDenied");
-    }
-
     return lessonResource;
+  }
+
+  /**
+   * Course versions and separate lessons can share a resource, so access to any lesson that uses
+   * it is enough.
+   */
+  private async canReadLessonUsingResource(
+    resourceId: UUIDType,
+    userId: UUIDType,
+    isStudent: boolean,
+  ) {
+    const lessonIds = await this.lessonRepository.findLessonIdsLinkedToResource(resourceId);
+
+    for (const lessonId of lessonIds) {
+      if (await this.canReadResourceLesson(lessonId, userId, isStudent)) return true;
+    }
+
+    return false;
+  }
+
+  private async canReadResourceLesson(lessonId: UUIDType, userId: UUIDType, isStudent: boolean) {
+    const [lesson] = await this.lessonRepository.checkLessonAssignment(lessonId, userId);
+
+    if (!lesson) return false;
+    if (!isStudent) return true;
+    if (!(await this.lessonRepository.isLessonInLearnerVersion(lessonId, userId))) return false;
+
+    return (
+      lesson.isAssigned ||
+      lesson.isFreemium ||
+      (await this.lessonRepository.getHasPublicCoursePreviewAccess(lessonId, userId))
+    );
   }
 
   /**

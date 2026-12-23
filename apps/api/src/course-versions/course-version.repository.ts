@@ -28,6 +28,7 @@ import {
   learningStateStarted,
   openLearningState,
 } from "src/course-repetition/course-learning-state.sql";
+import { EMBED_RESOURCE_CONTENT_TYPE } from "src/lesson/repositories/lesson.constants";
 import { DB } from "src/storage/db/db.providers";
 import {
   assessmentFeedbackRanges,
@@ -356,16 +357,11 @@ export class CourseVersionRepository {
   }
 
   /**
-   * Removes the draft's links to resources and archives the resource rows the draft copy made:
-   * rows created in the transaction that started the draft that nothing outside the draft links
-   * to. Library assets, including ones uploaded while the draft was open, stay as they are; the
-   * stored files are shared and stay too.
+   * Removes the draft's links to resources, which it shares with the version it copied. Embedded
+   * pages only the draft links to are archived with it; library assets, including ones uploaded
+   * while the draft was open, stay as they are.
    */
   async releaseResourcesOfDraft(draft: { id: UUIDType }, dbInstance: DatabasePg = this.db) {
-    const draftStartedAt = dbInstance
-      .select({ createdAt: courseVersions.createdAt })
-      .from(courseVersions)
-      .where(eq(courseVersions.id, draft.id));
     const draftLessonIds = this.versionLessonIds(draft.id, dbInstance);
     const draftQuestionIds = dbInstance
       .select({ id: assessmentQuestions.id })
@@ -398,7 +394,7 @@ export class CourseVersionRepository {
       .where(
         and(
           inArray(resources.id, draftResourceIds),
-          eq(resources.createdAt, sql`(${draftStartedAt})`),
+          eq(resources.contentType, EMBED_RESOURCE_CONTENT_TYPE),
           notExists(linkedOutsideDraft),
         ),
       );

@@ -9,6 +9,7 @@ import {
 import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, not, or, sql } from "drizzle-orm";
 
 import { DatabasePg, type UUIDType } from "src/common";
+import { activeLearningState } from "src/course-repetition/course-learning-state.sql";
 import {
   chaptersOfEachCourseVersion,
   learnerCourseVersionViewer,
@@ -217,6 +218,7 @@ export class CourseLearnerDashboardRepository {
           eq(studentLessonProgress.lessonId, lessons.id),
           eq(studentLessonProgress.chapterId, chapters.id),
           eq(studentLessonProgress.studentId, studentId),
+          activeLearningState(studentLessonProgress.learningStateId),
         ),
       )
       .where(

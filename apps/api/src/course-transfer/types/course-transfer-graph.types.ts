@@ -207,6 +207,7 @@ export type LessonJsonbUpdate = Partial<Omit<LessonInsert, "title" | "descriptio
 
 export type QuestionSelect = {
   id: UUIDType;
+  lineageId: UUIDType;
   lessonId: UUIDType;
   type: AssessmentQuestionType;
   title: LocalizedText | null;
@@ -225,7 +226,10 @@ export type QuestionSelect = {
   tenantId: UUIDType;
 };
 
-export type QuestionInsert = Omit<QuestionSelect, "id" | "createdAt" | "updatedAt" | "tenantId">;
+export type QuestionInsert = Omit<
+  QuestionSelect,
+  "id" | "lineageId" | "createdAt" | "updatedAt" | "tenantId"
+> & { lineageId?: UUIDType };
 
 type QuestionLocalizedField =
   | "prompt"
@@ -407,6 +411,7 @@ export type DuplicateLessonsParams = {
 };
 
 export type DuplicateQuestionsParams = {
+  mode: CourseTransferContentCopyMode;
   sourceSnapshot: SourceSnapshot;
   lessonMap: Map<UUIDType, UUIDType>;
   targetAuthorId: UUIDType;
@@ -840,6 +845,11 @@ export type DuplicateResourcesParams = {
   uploadedResourceIdsByFileKey?: ReadonlyMap<string, UUIDType>;
 };
 
+export type LinkSourceResourcesParams = Pick<
+  DuplicateResourcesParams,
+  "lessonMap" | "questionMap" | "targetCourseId" | "resourceCollection"
+>;
+
 export type CourseTransferPreparedScormPackage = {
   sourcePackage: SourceSnapshot["scormPackages"][number];
   targetPackageId: UUIDType;
@@ -887,6 +897,14 @@ export type CourseTransferMirroredEntityTable =
 
 export type SyncLessonAiMentorsParams = SyncAiMentorsParams & {
   targetTenantId: UUIDType;
+  sharesSourceDocuments: boolean;
+};
+
+export type SyncAiMentorContextsParams = Pick<
+  SyncLessonAiMentorsParams,
+  "sourceSnapshot" | "targetTenantId" | "sharesSourceDocuments"
+> & {
+  aiMentorMap: Map<UUIDType, UUIDType>;
 };
 
 export type LinkTargetResourcesToEntitiesParams = {
@@ -895,4 +913,6 @@ export type LinkTargetResourcesToEntitiesParams = {
   targetCourseId: UUIDType;
   externalReferences: CourseTransferExternalResourceReference[];
   targetResourceIds: Map<UUIDType, UUIDType>;
+  /** Whether the course's own resources, such as its trailer, are linked too. */
+  linksCourseResources: boolean;
 };

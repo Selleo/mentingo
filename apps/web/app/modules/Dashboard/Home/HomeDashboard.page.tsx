@@ -1,5 +1,5 @@
-import { DASHBOARD_WIDGET_SIZES, PERMISSIONS, hasAnyPermission } from "@repo/shared";
-import { Download, LayoutGrid, Loader2, Settings2 } from "lucide-react";
+import { DASHBOARD_WIDGET_SIZES } from "@repo/shared";
+import { LayoutGrid, Settings2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { P, match } from "ts-pattern";
@@ -23,13 +23,9 @@ import {
 } from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
 import Loader from "~/modules/common/Loader/Loader";
-import { useDownloadSummaryReport } from "~/modules/Statistics/Admin/hooks/useDownloadSummaryReport";
 import { setPageTitle } from "~/utils/setPageTitle";
 
-import {
-  DASHBOARD_EDIT_HANDLES,
-  DASHBOARD_REPORT_HANDLES,
-} from "../../../../e2e/data/dashboard/handles";
+import { DASHBOARD_EDIT_HANDLES } from "../../../../e2e/data/dashboard/handles";
 
 import { DashboardError } from "./components/DashboardError";
 import { DashboardGrid } from "./components/DashboardGrid";
@@ -116,12 +112,6 @@ export default function HomeDashboardPage() {
   const { mutate: updateDashboardSettings } = useUpdateDashboardSettings();
   const { mutate: resetDashboardSettings, isPending: isRestoringDefault } =
     useResetDashboardSettings();
-  const { downloadReport, isDownloading } = useDownloadSummaryReport();
-
-  const canDownloadReport = hasAnyPermission(currentUser?.permissions ?? [], [
-    PERMISSIONS.REPORT_READ,
-    PERMISSIONS.MANAGED_GROUP_RESULTS_READ,
-  ]);
 
   const visibleLayout = (isEditing ? draftWidgets : savedWidgets).filter(
     (widget) => widget.visible !== false,
@@ -182,26 +172,6 @@ export default function HomeDashboardPage() {
 
           {!isError && (
             <div className="flex flex-wrap items-center gap-2">
-              {canDownloadReport && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  data-testid={DASHBOARD_REPORT_HANDLES.DOWNLOAD}
-                  onClick={() => void downloadReport()}
-                  disabled={isDownloading}
-                >
-                  {isDownloading ? (
-                    <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Download className="mr-2 size-4" aria-hidden="true" />
-                  )}
-                  {t(
-                    isDownloading
-                      ? "adminStatisticsView.other.downloadingReport"
-                      : "adminStatisticsView.other.downloadReport",
-                  )}
-                </Button>
-              )}
               {isEditing ? (
                 <div className="flex flex-wrap items-center gap-2">
                   <Button

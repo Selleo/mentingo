@@ -19,6 +19,7 @@ import {
   CourseDraftStartedEvent,
   CourseVersionPublishedEvent,
 } from "src/events";
+import { SEARCH_ENTITY_TYPES } from "src/global-search/global-search.constants";
 import { SearchIndexService } from "src/global-search/search-index.service";
 import { LocalizationService } from "src/localization/localization.service";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
@@ -205,7 +206,7 @@ export class CourseVersionLifecycleService {
     await this.tenantDbRunnerService.transactionWithHandle(async (transaction) => {
       const { draft } = await this.lockDraftAndCourse(courseId, actor);
 
-      await this.removeDraft(draft);
+      await this.removeDraft(draft, transaction);
       await this.outboxPublisher.publish(
         new CourseDraftDiscardedEvent({ courseId, courseVersionId: draft.id, actor }),
         transaction,
@@ -288,7 +289,7 @@ export class CourseVersionLifecycleService {
         changes: comparison.wordingChanges,
       });
       await this.courseVersionRepository.updateVersionMinor(currentVersion.id, minor);
-      await this.removeDraft(draft);
+      await this.removeDraft(draft, transaction);
 
       await this.courseDurationService.refreshCourseDurationEstimates(courseId);
       const rewordedLessonIds = comparison.lessons.flatMap(({ status, publishedLessonId }) =>
@@ -434,8 +435,16 @@ export class CourseVersionLifecycleService {
     await this.courseVersionRepository.lockFeedbackRangesOfVersion(draftVersionId);
   }
 
-  /** Deletes a draft; its own resource and SCORM rows go, the files they point at stay. */
-  private async removeDraft(draft: CourseDraft) {
+  /**
+   * Deletes a draft with its resource links, SCORM rows and search documents; shared resources
+   * and files stay.
+   */
+  private async removeDraft(draft: CourseDraft, transaction: DatabasePg) {
+    await this.searchIndexService.deleteEntityDocumentsByIds(
+      SEARCH_ENTITY_TYPES.LESSON,
+      await this.courseVersionRepository.findLessonIdsOfVersion(draft.id),
+      transaction,
+    );
     await this.courseVersionRepository.releaseResourcesOfDraft(draft);
     await this.courseVersionRepository.deleteScormPackagesOfVersion(draft.id);
     await this.courseVersionRepository.deleteVersion(draft.id);

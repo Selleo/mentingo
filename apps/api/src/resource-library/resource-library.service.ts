@@ -107,6 +107,7 @@ export class ResourceLibraryService {
     };
   }
 
+  /** Where the asset is used. A lesson kept across course versions is listed once, as its newest. */
   async getAssetUsages(
     resourceId: UUIDType,
     language: SupportedLanguages | undefined,
@@ -122,13 +123,13 @@ export class ResourceLibraryService {
       resourceId,
       language,
     );
-    const usageByEntity = new Map<string, (typeof relationUsages)[number]>();
+    const usageByLineage = new Map<string, Omit<(typeof relationUsages)[number], "lineageId">>();
 
-    [...contentUsages, ...relationUsages].forEach((usage) => {
-      usageByEntity.set(`${usage.entityType}:${usage.entityId}`, usage);
+    [...contentUsages, ...relationUsages].forEach(({ lineageId, ...usage }) => {
+      usageByLineage.set(`${usage.entityType}:${lineageId}`, usage);
     });
 
-    return Array.from(usageByEntity.values());
+    return Array.from(usageByLineage.values());
   }
 
   async linkAsset(resourceId: UUIDType, body: LinkAssetBody, currentUser: CurrentUserType) {

@@ -17,6 +17,7 @@ import {
   assessmentAttemptScaleSelections,
   assessmentAttemptStatementAnswers,
   assessments,
+  studentLessonProgress,
   users,
 } from "src/storage/schema";
 
@@ -283,6 +284,24 @@ export class QuizRuntimeRepository {
       .limit(1);
 
     return attempt ?? null;
+  }
+
+  /** The attempts counted on the learner's progress, including ones carried from another run. */
+  async findCountedAttempts(assessmentId: UUIDType, learnerId: UUIDType, db: DatabasePg = this.db) {
+    const [progress] = await db
+      .select({ attempts: studentLessonProgress.attempts })
+      .from(studentLessonProgress)
+      .innerJoin(assessments, eq(assessments.lessonId, studentLessonProgress.lessonId))
+      .where(
+        and(
+          eq(assessments.id, assessmentId),
+          eq(studentLessonProgress.studentId, learnerId),
+          activeLearningState(studentLessonProgress.learningStateId),
+        ),
+      )
+      .limit(1);
+
+    return progress?.attempts ?? null;
   }
 
   async findLearnerFirstName(learnerId: UUIDType, db: DatabasePg = this.db) {

@@ -34,6 +34,7 @@ describe("public course lesson preview", () => {
       isLessonInLearnerVersion: jest.fn(async () => true),
       getLessonDetails: jest.fn(async () => lesson),
       checkLessonAssignment: jest.fn(async () => [{ isAssigned: false, isFreemium: false }]),
+      findLessonIdsLinkedToResource: jest.fn(async () => [id]),
       getResource: jest.fn(async () => ({ entityId: id, entityType: "lesson", reference: "file" })),
     };
     const started = jest.fn();

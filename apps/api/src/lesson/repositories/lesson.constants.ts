@@ -1,5 +1,7 @@
 export const MAX_LESSON_TITLE_LENGTH = 250;
 
+export const EMBED_RESOURCE_CONTENT_TYPE = "text/html";
+
 export const QUIZ_ATTEMPT_EXPIRATION_JOB_NAME = "finalize-expired-quiz-attempt";
 
 export const QUIZ_ATTEMPT_FINALIZATION_STATUSES = {

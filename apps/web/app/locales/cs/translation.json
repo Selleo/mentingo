@@ -2325,8 +2325,7 @@
       "completed": "Dokončeno",
       "enrolled": "Zapsáno",
       "noData": "Žádná data",
-      "downloadReport": "Stáhnout zprávu",
-      "downloadingReport": "Stahování přehledu..."
+      "downloadReport": "Stáhnout zprávu"
     },
     "toast": {
       "reportDownloadSuccess": "Přehled byl úspěšně stažen",
@@ -11128,6 +11127,7 @@
       "alreadyOnNewestVersion": "Již používáte nejnovější verzi tohoto kurzu.",
       "alreadyOnNewerVersion": "Již používáte tuto nebo novější verzi kurzu.",
       "learnerCompletedVersion": "Tuto verzi kurzu jste dokončili, proto vám zůstává.",
+      "quizAwaitingReview": "Vámi odeslaný kvíz čeká na hodnocení. Verzi můžete změnit, až bude ohodnocen.",
       "courseNotFound": "Kurz nebyl nalezen.",
       "draftNotFound": "Tento kurz nemá koncept.",
       "draftRequired": "Studenti tuto verzi začali. Změny se ukládají do konceptu další verze.",

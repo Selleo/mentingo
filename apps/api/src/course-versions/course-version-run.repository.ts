@@ -1,20 +1,28 @@
 import { Inject, Injectable } from "@nestjs/common";
 import {
+  ASSESSMENT_ATTEMPT_GRADING_STATUSES,
   COURSE_ENROLLMENT,
   COURSE_LEARNING_STATE_KINDS,
+  ENTITY_TYPES,
   type CourseLearningStateCloseReason,
 } from "@repo/shared";
-import { and, eq, inArray, isNull, ne, notExists, or, sql } from "drizzle-orm";
+import { and, eq, getTableColumns, inArray, isNull, ne, notExists, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import { DatabasePg, type UUIDType } from "src/common";
+import { RESOURCE_RELATIONSHIP_TYPES } from "src/file/file.constants";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB } from "src/storage/db/db.providers";
 import {
+  assessmentAttempts,
+  assessments,
   chapters,
   courseLearningStates,
   courses,
   courseVersions,
+  lessonAudioProgress,
+  lessonVideoProgress,
+  resourceEntity,
   studentCourses,
   studentLessonProgress,
   users,
@@ -124,6 +132,112 @@ export class CourseVersionRunRepository {
     if (!progressRows.length) return;
 
     await dbInstance.insert(studentLessonProgress).values(progressRows);
+  }
+
+  async hasQuizAwaitingReview(
+    runId: UUIDType,
+    lessonIds: UUIDType[],
+    dbInstance: DatabasePg = this.db,
+  ) {
+    if (!lessonIds.length) return false;
+
+    const [pendingAttempt] = await dbInstance
+      .select({ id: assessmentAttempts.id })
+      .from(assessmentAttempts)
+      .innerJoin(assessments, eq(assessments.id, assessmentAttempts.assessmentId))
+      .where(
+        and(
+          eq(assessmentAttempts.learningStateId, runId),
+          eq(assessmentAttempts.gradingStatus, ASSESSMENT_ATTEMPT_GRADING_STATUSES.PENDING),
+          inArray(assessments.lessonId, lessonIds),
+        ),
+      )
+      .limit(1);
+
+    return Boolean(pendingAttempt);
+  }
+
+  /** The run's video progress, with the resource each progress row belongs to. */
+  async findRunVideoProgress(
+    runId: UUIDType,
+    lessonIds: UUIDType[],
+    dbInstance: DatabasePg = this.db,
+  ) {
+    if (!lessonIds.length) return [];
+
+    return dbInstance
+      .select({
+        progress: getTableColumns(lessonVideoProgress),
+        resourceId: resourceEntity.resourceId,
+      })
+      .from(lessonVideoProgress)
+      .innerJoin(resourceEntity, eq(resourceEntity.id, lessonVideoProgress.resourceEntityId))
+      .where(
+        and(
+          eq(lessonVideoProgress.learningStateId, runId),
+          inArray(lessonVideoProgress.lessonId, lessonIds),
+        ),
+      );
+  }
+
+  async insertVideoProgress(
+    progressRows: (typeof lessonVideoProgress.$inferInsert)[],
+    dbInstance: DatabasePg = this.db,
+  ) {
+    if (!progressRows.length) return;
+
+    await dbInstance.insert(lessonVideoProgress).values(progressRows);
+  }
+
+  /** The run's audio progress, with the resource each progress row belongs to. */
+  async findRunAudioProgress(
+    runId: UUIDType,
+    lessonIds: UUIDType[],
+    dbInstance: DatabasePg = this.db,
+  ) {
+    if (!lessonIds.length) return [];
+
+    return dbInstance
+      .select({
+        progress: getTableColumns(lessonAudioProgress),
+        resourceId: resourceEntity.resourceId,
+      })
+      .from(lessonAudioProgress)
+      .innerJoin(resourceEntity, eq(resourceEntity.id, lessonAudioProgress.resourceEntityId))
+      .where(
+        and(
+          eq(lessonAudioProgress.learningStateId, runId),
+          inArray(lessonAudioProgress.lessonId, lessonIds),
+        ),
+      );
+  }
+
+  async insertAudioProgress(
+    progressRows: (typeof lessonAudioProgress.$inferInsert)[],
+    dbInstance: DatabasePg = this.db,
+  ) {
+    if (!progressRows.length) return;
+
+    await dbInstance.insert(lessonAudioProgress).values(progressRows);
+  }
+
+  async findLessonAttachmentLinks(lessonIds: UUIDType[], dbInstance: DatabasePg = this.db) {
+    if (!lessonIds.length) return [];
+
+    return dbInstance
+      .select({
+        resourceEntityId: resourceEntity.id,
+        resourceId: resourceEntity.resourceId,
+        lessonId: resourceEntity.entityId,
+      })
+      .from(resourceEntity)
+      .where(
+        and(
+          eq(resourceEntity.entityType, ENTITY_TYPES.LESSON),
+          eq(resourceEntity.relationshipType, RESOURCE_RELATIONSHIP_TYPES.ATTACHMENT),
+          inArray(resourceEntity.entityId, lessonIds),
+        ),
+      );
   }
 
   async findChaptersOfVersion(courseVersionId: UUIDType, dbInstance: DatabasePg = this.db) {

@@ -235,9 +235,10 @@ const collectLessonRows = (snapshot: SourceSnapshot, lessonId: string) => {
     const document = (snapshot.aiMentorDocuments as unknown as SnapshotRow[]).find(
       ({ id }) => id === link.documentId,
     );
-    if (!document || sourceByRow.has(document)) continue;
+    const linkParent = parentByRow.get(link);
+    if (!document || !linkParent || sourceByRow.has(document)) continue;
     sourceByRow.set(document, "aiMentorDocuments");
-    parentByRow.set(document, { field: "aiMentorDocumentLinkId", id: String(link.id) });
+    parentByRow.set(document, linkParent);
   }
 
   return { sourceByRow, parentByRow };
