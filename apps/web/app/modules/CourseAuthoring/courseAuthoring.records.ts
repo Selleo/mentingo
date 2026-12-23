@@ -801,6 +801,13 @@ function parseImageLookup(value: unknown): Pick<QuestionView, "imageLookup"> {
         gallery: parseGallery(value.gallery),
         confirmSearch: value.confirmSearch === true,
         fallbackCommons: value.fallbackCommons === true,
+        secondSubject:
+          value.literalQuery === "true" &&
+          value.fallbackCommons === true &&
+          typeof value.secondSubject === "string" &&
+          value.secondSubject.length <= 240
+            ? value.secondSubject.trim()
+            : undefined,
       },
     };
   }

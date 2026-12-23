@@ -7372,7 +7372,7 @@
       "requestChanges": "Request changes",
       "closeRevisionForm": "Close request",
       "revisionHeading": "What should the AI change?",
-      "revisionHint": "Describe the changes you want across this draft. Send one request when you are ready to revise it.",
+      "revisionHint": "Feedback only revises pending drafts. To expand the course or change its structure, use the main chat.",
       "revisionPlaceholder": "For example: keep the practical example, shorten the introduction, and replace the final quiz question.",
       "submitRevision": "Revise draft",
       "previously": "Previously: {{value}}",
@@ -7470,17 +7470,6 @@
       "reviewDescription": "Review the outline and changes before they are applied.",
       "autonomous": "Autopilot",
       "autonomousDescription": "Clarifies your needs, then approves and applies changes automatically."
-    },
-    "reasoning": {
-      "title": "Thinking effort",
-      "low": "Fast",
-      "medium": "Balanced",
-      "high": "Thorough",
-      "control": "Thinking effort: {{level}}",
-      "position": "{{level}}, {{position}} of {{total}}",
-      "lowDescription": "Quick answers for small edits and simple questions.",
-      "mediumDescription": "Balances speed and depth for most course changes.",
-      "highDescription": "Takes longer to plan complex restructures and rich lessons."
     },
     "title": "AI course generation",
     "conversation": {
@@ -7904,6 +7893,7 @@
       "invalidCommand": "That didn't work. The latest version of your chat has been restored.",
       "invalidExportValue": "Some changes contain values the course can't use. Ask the AI to update them.",
       "invalidFieldBaseline": "A field was edited after you reviewed it. Review the latest version.",
+      "mentorEmbeddingQuotaExceeded": "The AI provider’s quota has been reached. Ask an administrator to check the limit before retrying AI Mentor material preparation.",
       "invalidMentorMaterial": "Some material for the AI Mentor lesson is missing, or you no longer have access to it.",
       "invalidOperations": "Some suggested changes can't be applied. Ask the AI to update them.",
       "invalidReorder": "The suggested order doesn't match the current course. Ask the AI to update it.",

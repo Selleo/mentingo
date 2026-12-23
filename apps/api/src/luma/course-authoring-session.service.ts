@@ -21,6 +21,7 @@ import { AssistantService } from "src/assistant/assistant.service";
 import { CourseVersionLifecycleService } from "src/course-versions/course-version-lifecycle.service";
 import { FileGuard } from "src/file/guards/file.guard";
 
+import { CourseAuthoringBackgroundService } from "./course-authoring-background.service";
 import { CourseAuthoringContextBridgeService } from "./course-authoring-context-bridge.service";
 import { CourseAuthoringContextService } from "./course-authoring-context.service";
 import { CourseAuthoringDraftContextService } from "./course-authoring-draft-context.service";
@@ -63,6 +64,7 @@ export class CourseAuthoringSessionService {
     private readonly people: AiPersonReferencesService,
     private readonly assistant: AssistantService,
     private readonly courseVersionLifecycleService: CourseVersionLifecycleService,
+    private readonly background: CourseAuthoringBackgroundService,
   ) {}
 
   private async courseHandoff(input: CreateAuthoringSessionBody, actor: CurrentUserType) {
@@ -420,7 +422,7 @@ export class CourseAuthoringSessionService {
         "operations" in input ? input.operations?.map(toWireAuthoringOperation) : undefined,
       actorId: actor.userId,
     };
-    return this.validate(
+    const receipt = this.validate(
       authoringCommandReceiptSchema.properties.data,
       await this.call(() =>
         client.authoring.sendCommand({
@@ -429,6 +431,28 @@ export class CourseAuthoringSessionService {
         }),
       ),
     );
+    if (
+      receipt.requestId &&
+      [
+        "request.create",
+        "question.answer",
+        "session.resume",
+        "task.retry",
+        "proposal.regenerate",
+        "proposal.regenerate.batch",
+        "asset.retry_submission",
+      ].includes(input.action)
+    ) {
+      this.background.follow({
+        tenantId: actor.tenantId,
+        courseId,
+        sessionId,
+        ownerId: actor.userId,
+        requestId: receipt.requestId,
+        afterSequence: snapshot.snapshotSequence,
+      });
+    }
+    return receipt;
   }
 
   /**

@@ -62,6 +62,21 @@ export type PreparedCourseAuthoringApplication = {
   acknowledgeAssessmentChanges?: boolean;
 };
 
+/** Only Core can construct a watch, from an authorized command and its receipt. */
+export type CourseAuthoringWatch = {
+  tenantId: UUIDType;
+  courseId: UUIDType;
+  sessionId: UUIDType;
+  ownerId: UUIDType;
+  requestId: UUIDType;
+  afterSequence: number;
+};
+
+export type CourseAuthoringPendingWatch = CourseAuthoringWatch & {
+  expiry: NodeJS.Timeout;
+  stream?: AbortController;
+};
+
 export interface CourseAuthoringSubscription {
   courseId: string;
   sessionId: string;

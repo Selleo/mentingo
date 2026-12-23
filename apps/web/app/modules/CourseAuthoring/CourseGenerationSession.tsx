@@ -39,6 +39,7 @@ import {
 import {
   activeAssistantRequestIds,
   activeChatRequestId,
+  outlineCompletionSequence,
   projectAuthoringTimeline,
 } from "./authoringConversation";
 import { mediaApplyBlockers, reviewMediaAssets } from "./authoringMediaReadiness";
@@ -1546,19 +1547,35 @@ const CourseGenerationWorkspace = ({
       )
     );
   };
-  // A restored tool start can outlive its owner when the terminal tool event was missed.
+  const confirmedProposalIds = new Set(appliedProposalIds);
+  for (const proposal of projection.proposals) {
+    if (proposal.decision === PROPOSAL_DECISION.APPLIED) confirmedProposalIds.add(proposal.id);
+  }
   const chatMessages = authoringChat.messages.map((message) => {
     if (message.role !== "assistant") return message;
     const parts = message.parts.filter((part) => {
+      if (part.type !== "data-authoringPart") return true;
+      const task = part.data.taskId ? taskById.get(part.data.taskId) : undefined;
+      // The proposal's readiness notice expires on confirmed apply, even if the
+      // final chat receipt arrives later. Other tasks in this turn may still need review.
       if (
-        part.type !== "data-authoringPart" ||
+        part.data.partKind === AUTHORING_PART_KIND.TEXT &&
+        part.data.status === AUTHORING_PART_STATUS.COMPLETED &&
+        task?.outputId &&
+        task.requestId === part.data.requestId &&
+        part.data.partId === `assistant:${task.taskId}:completion` &&
+        confirmedProposalIds.has(task.outputId)
+      ) {
+        return false;
+      }
+
+      // A restored tool start can outlive its owner when the terminal tool event was missed.
+      if (
         part.data.partKind !== AUTHORING_PART_KIND.TOOL ||
         part.data.tool?.status !== AUTHORING_TOOL_STATUS.STARTED
       ) {
         return true;
       }
-
-      const task = part.data.taskId ? taskById.get(part.data.taskId) : undefined;
       if (task) {
         return ![
           AUTHORING_TASK_STATUS.SUCCEEDED,
@@ -1732,8 +1749,9 @@ const CourseGenerationWorkspace = ({
         proposalTask?.kind !== AUTHORING_TASK_KIND.DETAILED_PLAN
       );
     });
-    const outlineSequence = Math.max(
-      ...outlineProposals.map((item) => item.part.data.firstSequence),
+    const outlineSequence = outlineCompletionSequence(
+      outlineProposals.map((item) => item.part.data),
+      requestWorkParts.map((item) => item.part.data),
     );
     return stages.flatMap(({ phase, tasks }) => {
       if (tasks.length === 0 && (phase !== "lessons" || assetTasks.length === 0)) return [];

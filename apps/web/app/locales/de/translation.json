@@ -7350,7 +7350,7 @@
       "requestChanges": "Änderungen anfordern",
       "closeRevisionForm": "Anfrage schließen",
       "revisionHeading": "Was soll die KI ändern?",
-      "revisionHint": "Beschreibe die gewünschten Änderungen am gesamten Entwurf. Sende eine Anfrage, wenn du bereit bist.",
+      "revisionHint": "Nur offene Vorschläge werden überarbeitet. Nutze den Hauptchat, um den Kurs zu erweitern oder neu zu strukturieren.",
       "revisionPlaceholder": "Zum Beispiel: Beispiel behalten, Einleitung kürzen und die letzte Quizfrage ersetzen.",
       "submitRevision": "Entwurf überarbeiten",
       "summaryLine_one": "Änderungen: {{count}} · nichts wird gespeichert, bis Sie übernehmen",
@@ -7449,17 +7449,6 @@
       "reviewDescription": "Prüfe den Plan und die Änderungen vor der Anwendung.",
       "autonomous": "Autopilot",
       "autonomousDescription": "Klären Sie Ihre Anforderungen, danach werden Änderungen automatisch genehmigt und übernommen."
-    },
-    "reasoning": {
-      "title": "Denkaufwand",
-      "low": "Schnell",
-      "medium": "Ausgewogen",
-      "high": "Gründlich",
-      "control": "Denkaufwand: {{level}}",
-      "position": "{{level}}, {{position}} von {{total}}",
-      "lowDescription": "Schnelle Antworten für kleine Änderungen und einfache Fragen.",
-      "mediumDescription": "Verbindet Tempo und Tiefe für die meisten Kursänderungen.",
-      "highDescription": "Nimmt sich mehr Zeit für komplexe Umstrukturierungen und umfangreiche Lektionen."
     },
     "title": "KI-Kurserstellung",
     "conversation": {
@@ -7883,6 +7872,7 @@
       "invalidCommand": "Das hat nicht funktioniert. Die neueste Version Ihres Chats wurde wiederhergestellt.",
       "invalidExportValue": "Einige Änderungen enthalten Werte, die der Kurs nicht verwenden kann. Bitten Sie die KI, sie zu aktualisieren.",
       "invalidFieldBaseline": "Ein Feld wurde nach Ihrer Prüfung geändert. Prüfen Sie die aktuelle Version.",
+      "mentorEmbeddingQuotaExceeded": "Das Kontingent beim KI-Anbieter ist ausgeschöpft. Bitte die Administration, das Limit zu prüfen, bevor du die Materialien für den AI Mentor erneut vorbereitest.",
       "invalidMentorMaterial": "Einige Materialien des AI Mentors fehlen oder Sie haben keinen Zugriff mehr darauf.",
       "invalidOperations": "Einige vorgeschlagene Änderungen können nicht übernommen werden. Bitten Sie die KI, sie zu aktualisieren.",
       "invalidReorder": "Die vorgeschlagene Reihenfolge passt nicht zum aktuellen Kurs. Bitten Sie die KI, sie zu aktualisieren.",

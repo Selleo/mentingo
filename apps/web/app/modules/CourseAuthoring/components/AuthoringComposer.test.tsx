@@ -1,7 +1,7 @@
 import { requireDefined } from "@repo/shared";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { renderWith } from "~/utils/testUtils";
@@ -24,20 +24,13 @@ vi.mock("~/modules/Voice/hooks/useTranscription", () => ({
   },
 }));
 
-const ComposerHarness = ({
-  onSubmit = vi.fn(),
-  reasoningControl,
-}: {
-  onSubmit?: () => void;
-  reasoningControl?: ReactNode;
-}) => {
+const ComposerHarness = ({ onSubmit = vi.fn() }: { onSubmit?: () => void }) => {
   const [instruction, setInstruction] = useState("Typed draft");
   return (
     <AuthoringComposer
       instruction={instruction}
       onInstructionChange={setInstruction}
       onSubmit={onSubmit}
-      reasoningControl={reasoningControl}
     />
   );
 };
@@ -200,23 +193,6 @@ describe("AuthoringComposer", () => {
     );
     expect(screen.getByRole("button", { name: "Send" })).toHaveAttribute("type", "button");
     expect(onSubmit).not.toHaveBeenCalled();
-  });
-
-  it("hides the reasoning control while recording", async () => {
-    const user = userEvent.setup();
-    renderWith().render(
-      <ComposerHarness reasoningControl={<button type="button">Effort</button>} />,
-    );
-
-    await user.click(screen.getByRole("button", { name: "Toggle voice input" }));
-
-    expect(await screen.findByTestId("course-authoring-voice-panel")).toHaveAttribute(
-      "data-state",
-      "listening",
-    );
-    await waitFor(() =>
-      expect(screen.queryByRole("button", { name: "Effort" })).not.toBeInTheDocument(),
-    );
   });
 
   it("shows a transcribing state and blocks sending until the transcript arrives", async () => {

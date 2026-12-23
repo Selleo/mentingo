@@ -7374,7 +7374,7 @@
       "requestChanges": "Požádat o změny",
       "closeRevisionForm": "Zavřít požadavek",
       "revisionHeading": "Co má AI změnit?",
-      "revisionHint": "Popište změny v celém návrhu. Až budete připraveni, odešlete jeden požadavek.",
+      "revisionHint": "Připomínky upraví pouze čekající návrhy. Pokud chcete kurz rozšířit nebo změnit jeho strukturu, použijte hlavní chat.",
       "revisionPlaceholder": "Například: ponechat příklad, zkrátit úvod a nahradit poslední otázku kvízu.",
       "submitRevision": "Přepracovat návrh",
       "summaryLine_one": "Změny: {{count}} · nic se neuloží, dokud změny nepoužijete",
@@ -7473,17 +7473,6 @@
       "reviewDescription": "Před použitím zkontrolujte plán a změny.",
       "autonomous": "Autopilot",
       "autonomousDescription": "Upřesní vaše potřeby a poté automaticky schválí a použije změny."
-    },
-    "reasoning": {
-      "title": "Úroveň uvažování",
-      "low": "Rychle",
-      "medium": "Vyváženě",
-      "high": "Důkladně",
-      "control": "Úroveň uvažování: {{level}}",
-      "position": "{{level}}, {{position}} z {{total}}",
-      "lowDescription": "Rychlé odpovědi pro drobné úpravy a jednoduché otázky.",
-      "mediumDescription": "Vyvažuje rychlost a hloubku pro většinu změn kurzu.",
-      "highDescription": "Věnuje více času složitým změnám struktury a obsáhlým lekcím."
     },
     "title": "Tvorba kurzu s AI",
     "conversation": {
@@ -7908,6 +7897,7 @@
       "invalidCommand": "To se nepovedlo. Byla obnovena nejnovější verze chatu.",
       "invalidExportValue": "Některé změny obsahují hodnoty, které kurz nemůže použít. Požádejte AI o jejich aktualizaci.",
       "invalidFieldBaseline": "Pole bylo po vaší kontrole upraveno. Zkontrolujte nejnovější verzi.",
+      "mentorEmbeddingQuotaExceeded": "Limit u poskytovatele AI byl vyčerpán. Než znovu zkusíte připravit materiály pro AI mentora, požádejte správce o kontrolu limitu.",
       "invalidMentorMaterial": "Některé materiály AI mentora chybí nebo k nim už nemáte přístup.",
       "invalidOperations": "Některé navržené změny nelze použít. Požádejte AI o jejich aktualizaci.",
       "invalidReorder": "Navržené pořadí neodpovídá aktuálnímu kurzu. Požádejte AI o aktualizaci.",
