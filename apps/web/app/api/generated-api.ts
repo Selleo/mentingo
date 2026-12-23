@@ -37994,6 +37994,40 @@ export interface GetEndedPageResponse {
   };
 }
 
+export interface ListDeadOutboxEventsResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    eventType: string;
+    lastError: string | null;
+    /** @format uuid */
+    tenantId: string;
+    tenantName: string;
+    createdAt: string;
+    diedAt: string;
+  }[];
+  pagination: {
+    totalItems: number;
+    page: number;
+    perPage: number;
+  };
+  appliedFilters?: object;
+}
+
+export interface ReplayDeadOutboxEventsBody {
+  /**
+   * @maxItems 100
+   * @minItems 1
+   */
+  eventIds: string[];
+}
+
+export interface ReplayDeadOutboxEventsResponse {
+  data: {
+    replayedEventIds: string[];
+  };
+}
+
 export interface GetUserGamificationProfileResponse {
   data: {
     /** @format uuid */
@@ -54281,6 +54315,51 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       this.request<GetEndedPageResponse, any>({
         path: `/api/tenant-access/ended-page`,
         method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name DeadOutboxEventsControllerListDeadOutboxEvents
+     * @request GET:/api/super-admin/dead-outbox-events
+     */
+    deadOutboxEventsControllerListDeadOutboxEvents: (
+      query?: {
+        /** @min 1 */
+        page?: number;
+        /**
+         * @min 1
+         * @max 100
+         */
+        perPage?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<ListDeadOutboxEventsResponse, any>({
+        path: `/api/super-admin/dead-outbox-events`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name DeadOutboxEventsControllerReplayDeadOutboxEvents
+     * @request POST:/api/super-admin/dead-outbox-events/replay
+     */
+    deadOutboxEventsControllerReplayDeadOutboxEvents: (
+      data: ReplayDeadOutboxEventsBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<ReplayDeadOutboxEventsResponse, any>({
+        path: `/api/super-admin/dead-outbox-events/replay`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
         format: "json",
         ...params,
       }),

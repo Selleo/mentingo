@@ -19,6 +19,6 @@ import { OutboxRepository } from "./outbox.repository";
     OutboxEventHandlerRegistry,
     ...(isOutboxProcessingEnabled() ? [OutboxDispatcherCron, OutboxListenerService] : []),
   ],
-  exports: [OutboxPublisher],
+  exports: [OutboxPublisher, OutboxRepository],
 })
 export class OutboxModule {}
