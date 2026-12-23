@@ -759,8 +759,45 @@ describe("ProposalReview", () => {
     );
 
     expect(screen.getByText("Couldn't apply")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Review and apply" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Try again" }));
     expect(onRetryApply).toHaveBeenCalled();
+  });
+
+  it("reopens review after a failed Apply on reload without repeating or discarding the selection", async () => {
+    const onReview = vi.fn();
+    const onDiscard = vi.fn();
+    const user = userEvent.setup();
+    renderWith().render(
+      <ProposalGroup
+        requestId="request-1"
+        proposals={[{ ...groupProposals[0], decision: "accepted" }]}
+        applicationStatusByProposalId={{ "proposal-a": "failed" }}
+        onReview={onReview}
+        onDiscard={onDiscard}
+      />,
+    );
+
+    expect(screen.getByText("Couldn't apply")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Discard" })).not.toBeInTheDocument();
+    expect(onReview).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Review and apply" }));
+    expect(onReview).toHaveBeenCalledTimes(1);
+    expect(onDiscard).not.toHaveBeenCalled();
+  });
+
+  it("keeps a superseded change read-only when its failed receipt is restored", () => {
+    renderWith().render(
+      <ProposalGroup
+        requestId="request-1"
+        proposals={[{ ...groupProposals[0], decision: "superseded" }, groupProposals[1]]}
+        applicationStatusByProposalId={{ "proposal-a": "failed" }}
+        onReview={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: "Review and apply" })).not.toBeInTheDocument();
   });
 
   it("reopens review and blocks another Apply while the failed selection has pending media", async () => {

@@ -282,6 +282,18 @@ export const ProposalGroup = ({
     );
   const showDetails = state !== CHANGE_SET_STATE.REVISING && state !== CHANGE_SET_STATE.GENERATING;
 
+  // A reload restores the failed receipt, but not the author's in-memory Apply request.
+  // Reopen review so media choices and assessment acknowledgements are checked again.
+  const recoverThroughReview =
+    state === CHANGE_SET_STATE.FAILED &&
+    !onRetryApply &&
+    liveProposals.some(
+      (proposal) =>
+        statusOf(proposal) === PROPOSAL_APPLICATION_STATUS.FAILED &&
+        proposal.operations.length > 0 &&
+        (proposal.decision === PROPOSAL_DECISION.ACCEPTED ||
+          proposal.decision === PROPOSAL_DECISION.PENDING),
+    );
   const canReview =
     Boolean(onReview) &&
     !generationPending &&
@@ -290,7 +302,10 @@ export const ProposalGroup = ({
       CHANGE_SET_STATE.OUTLINE_READY,
       CHANGE_SET_STATE.APPROVED_NOT_APPLIED,
     ].some((value) => value === state) ||
+      recoverThroughReview ||
       (state === CHANGE_SET_STATE.FAILED && Boolean(mediaBlockerKey)));
+  const canDiscard =
+    canReview && !recoverThroughReview && state !== CHANGE_SET_STATE.APPROVED_NOT_APPLIED;
   const canRetry =
     Boolean(onRetryApply) &&
     (state === CHANGE_SET_STATE.FAILED || state === CHANGE_SET_STATE.CONFLICT);
@@ -486,7 +501,7 @@ export const ProposalGroup = ({
               {t("courseAuthoring.changeSet.retry")}
             </Button>
           )}
-          {canReview && onDiscard && state !== CHANGE_SET_STATE.APPROVED_NOT_APPLIED && (
+          {canDiscard && onDiscard && (
             <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={onDiscard}>
               {t("courseAuthoring.changeSet.discard")}
             </Button>
