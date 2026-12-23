@@ -1,10 +1,17 @@
-import { getUiMessageText, LEARNER_TRANSCRIPT_STATUSES, MESSAGE_ROLE } from "@repo/shared";
+import {
+  getUiMessageText,
+  LEARNER_TRANSCRIPT_STATUSES,
+  MESSAGE_ROLE,
+  PERMISSIONS,
+} from "@repo/shared";
+import { Clock3, ExternalLink, MicOff, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useLumaConfigured } from "~/api/queries/useLumaConfigured";
 import { AiChatGuidance } from "~/components/AiChatGuidance";
 import { Button } from "~/components/ui/button";
+import { usePermissions } from "~/hooks/usePermissions";
 import { cn } from "~/lib/utils";
 import { LessonComposerCenterContent } from "~/modules/Courses/Lesson/AiMentorLesson/components/LessonComposerCenterContent";
 import { LessonComposerLeftControl } from "~/modules/Courses/Lesson/AiMentorLesson/components/LessonComposerLeftControl";
@@ -25,6 +32,25 @@ import type { ChangeEvent, Dispatch, SetStateAction } from "react";
 import type { LearnerTranscriptRevision } from "~/modules/Voice/voice-mentor-presentation.types";
 
 const MENTOR_PLAYBACK_ACTIVITY_THRESHOLD = 0.01;
+
+function VoiceAccessHelp() {
+  const { t } = useTranslation();
+  const { hasAccess } = usePermissions({ required: PERMISSIONS.SETTINGS_MANAGE });
+
+  if (!hasAccess) return <p className="text-mds-text-secondary">{t("voiceLimits.contactAdmin")}</p>;
+
+  return (
+    <a
+      href="/settings?tab=organization#voice-usage"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="mt-1 inline-flex items-center gap-1 font-medium text-primary underline underline-offset-4"
+    >
+      {t("voiceLimits.viewUsage")}
+      <ExternalLink aria-hidden className="size-3.5" />
+    </a>
+  );
+}
 
 interface LessonFormProps {
   voiceTarget: VoiceMentorTarget;
@@ -109,6 +135,8 @@ export const LessonForm = ({
     onLevelChange: setVoiceLevel,
   });
   const {
+    voiceNotice,
+    dismissVoiceNotice,
     isRecording: isVoiceMentorMode,
     isStarting: isVoiceMentorStarting,
     isMuted: isVoiceMentorMuted,
@@ -120,6 +148,15 @@ export const LessonForm = ({
     setVoiceMentorMuted,
     mentorSpeechPresentation,
   } = useVoiceMentor({
+    onVoiceBlocked: () => {
+      setShowVoiceEntry(false);
+      setIsVoiceMentorAudioStarted(false);
+      setIsVoiceTurnPending(false);
+      setVoiceLevel(0);
+      setMentorVoiceLevel(0);
+      voiceModeUI.onMicCaptureStopped();
+      onAudioOutputCompleted?.();
+    },
     voiceTarget,
     setInput,
     onLevelChange: setVoiceLevel,
@@ -358,8 +395,45 @@ export const LessonForm = ({
     if (!textReadOnly) handleSubmit();
   };
 
+  const closingNotice =
+    isVoiceMentorMode && voiceNotice === "grace" ? (
+      <div className="flex items-start gap-3">
+        <Clock3 aria-hidden className="mt-0.5 size-5 shrink-0" />
+        <div>
+          <strong>{t("voiceLimits.wrappingUp")}</strong>
+          <p>
+            {t("voiceLimits.grace")} {!textReadOnly && t("voiceLimits.afterGrace")}
+          </p>
+        </div>
+      </div>
+    ) : undefined;
+
   return (
     <div className={cn("relative mt-3 w-full", compact && "mt-1")}>
+      {!isVoiceMentorMode && (voiceNotice === "ended" || voiceNotice === "unavailable") && (
+        <div className="mb-3 flex items-start gap-3 rounded-mds-card border border-mds-border bg-mds-bg-subtle p-3 text-sm text-mds-text">
+          <MicOff aria-hidden className="mt-0.5 size-5 shrink-0 text-mds-text-secondary" />
+          <div role="status" className="min-w-0 flex-1">
+            <p className="font-semibold">
+              {voiceNotice === "ended" ? t("voiceLimits.ended") : t("voiceLimits.blocked")}
+            </p>
+            {!textReadOnly && (
+              <p className="text-mds-text-secondary">{t("voiceLimits.continueHere")}</p>
+            )}
+            <VoiceAccessHelp />
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="-m-2 shrink-0"
+            aria-label={t("common.button.close")}
+            onClick={dismissVoiceNotice}
+          >
+            <X aria-hidden className="size-4" />
+          </Button>
+        </div>
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -479,7 +553,9 @@ export const LessonForm = ({
                 {t("studentCourseView.lesson.aiMentorLesson.startVoiceMentor")}
               </Button>
             </div>
-          ) : undefined
+          ) : (
+            closingNotice
+          )
         }
         isRestarting={isVoiceMentorStarting}
         onMicMutedChange={(muted) => void setVoiceMentorMuted(muted)}

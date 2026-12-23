@@ -75,6 +75,7 @@ type Props = {
   disabled?: boolean;
   isSubmitting?: boolean;
   sendBlocked?: boolean;
+  attachmentAnswer?: boolean;
   hasActiveGeneration?: boolean;
   onStopGeneration?: () => void;
   showExamples?: boolean;
@@ -94,6 +95,7 @@ export const AuthoringComposer = ({
   disabled,
   isSubmitting,
   sendBlocked = false,
+  attachmentAnswer = false,
   hasActiveGeneration = false,
   onStopGeneration,
   onInstructionChange,
@@ -108,6 +110,7 @@ export const AuthoringComposer = ({
   const canStopGeneration = Boolean(hasActiveGeneration && onStopGeneration);
   const people = usePersonSelection();
   const courseLayout = !copy && !compact;
+  const showPlaceholder = !attachmentAnswer && (compact || courseLayout);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [isFocused, setIsFocused] = useState(false);
   const {
@@ -142,12 +145,13 @@ export const AuthoringComposer = ({
   const currentPlaceholder = placeholders[placeholderIndex] ?? placeholders[0] ?? "";
 
   useEffect(() => {
-    if (instruction.trim().length > 0 || isFocused || placeholders.length < 2) return;
+    if (attachmentAnswer || instruction.trim().length > 0 || isFocused || placeholders.length < 2)
+      return;
     const interval = window.setInterval(() => {
       setPlaceholderIndex((current) => (current + 1) % placeholders.length);
     }, 3200);
     return () => window.clearInterval(interval);
-  }, [instruction, isFocused, placeholders.length]);
+  }, [attachmentAnswer, instruction, isFocused, placeholders.length]);
 
   const [bindingPerson, setBindingPerson] = useState(false);
   const canSend =
@@ -158,7 +162,7 @@ export const AuthoringComposer = ({
     !isVoiceMode &&
     !voiceBusy &&
     !hasActiveGeneration &&
-    instruction.trim().length > 0;
+    (attachmentAnswer || instruction.trim().length > 0);
   const submit = () => {
     if (canSend && isIdle()) onSubmit();
   };
@@ -243,7 +247,7 @@ export const AuthoringComposer = ({
                 tabIndex={isVoiceMode ? -1 : undefined}
                 maxLength={20_000}
                 rows={1}
-                placeholder={compact || courseLayout ? currentPlaceholder : ""}
+                placeholder={showPlaceholder ? currentPlaceholder : ""}
                 className="relative z-10 min-h-8 resize-none border-0 bg-transparent px-0 py-1 text-sm leading-6 shadow-none focus-visible:ring-0"
                 onPendingChange={setBindingPerson}
                 onValueChange={onInstructionChange}
@@ -267,33 +271,37 @@ export const AuthoringComposer = ({
                   }
                 }}
               />
-              {!compact && copy && !instruction.trim() && !(isFocused && people?.available) && (
-                <div className="pointer-events-none absolute inset-0 overflow-hidden py-1">
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.span
-                      key={currentPlaceholder}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
-                      className="block w-full overflow-hidden whitespace-pre-wrap break-words text-sm leading-6 text-neutral-800"
-                    >
-                      {shouldReduceMotion
-                        ? currentPlaceholder
-                        : currentPlaceholder.split("").map((char, index) => (
-                            <motion.span
-                              key={`${char}-${index}`}
-                              initial={{ opacity: 0, x: -2 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              transition={{ duration: 0.16, delay: index * 0.018 }}
-                            >
-                              {char}
-                            </motion.span>
-                          ))}
-                    </motion.span>
-                  </AnimatePresence>
-                </div>
-              )}
+              {!compact &&
+                copy &&
+                !attachmentAnswer &&
+                !instruction.trim() &&
+                !(isFocused && people?.available) && (
+                  <div className="pointer-events-none absolute inset-0 overflow-hidden py-1">
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        key={currentPlaceholder}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
+                        className="block w-full overflow-hidden whitespace-pre-wrap break-words text-sm leading-6 text-neutral-800"
+                      >
+                        {shouldReduceMotion
+                          ? currentPlaceholder
+                          : currentPlaceholder.split("").map((char, index) => (
+                              <motion.span
+                                key={`${char}-${index}`}
+                                initial={{ opacity: 0, x: -2 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ duration: 0.16, delay: index * 0.018 }}
+                              >
+                                {char}
+                              </motion.span>
+                            ))}
+                      </motion.span>
+                    </AnimatePresence>
+                  </div>
+                )}
             </motion.div>
             <AnimatePresence initial={false}>
               {isVoiceMode && (
@@ -336,7 +344,10 @@ export const AuthoringComposer = ({
               (!canStopGeneration && isSubmitting) ||
               (!canStopGeneration && sendBlocked) ||
               voiceBusy ||
-              (!isVoiceMode && !hasActiveGeneration && instruction.trim().length === 0)
+              (!isVoiceMode &&
+                !hasActiveGeneration &&
+                !attachmentAnswer &&
+                instruction.trim().length === 0)
             }
             onClick={primaryAction.onClick}
             aria-label={primaryAction.label}

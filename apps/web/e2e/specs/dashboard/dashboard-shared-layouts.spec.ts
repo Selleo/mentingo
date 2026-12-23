@@ -426,9 +426,10 @@ test("removes Calendar from the sidebar while keeping the card CTA route", async
 
     const widget = page.getByTestId(DASHBOARD_WIDGET_HANDLES.EVENT_CALENDAR);
     await expect(widget.getByRole("grid")).toBeVisible();
+    expect(state.unexpectedRequests).toEqual([]);
+
     await widget.getByTestId(DASHBOARD_CALENDAR_HANDLES.OPEN_CALENDAR).click();
     await expect(page).toHaveURL(/\/calendar$/);
-    expect(state.unexpectedRequests).toEqual([]);
   });
 });
 

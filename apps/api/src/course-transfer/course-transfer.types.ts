@@ -7,6 +7,7 @@ import type {
   COURSE_TRANSFER_KINDS,
   COURSE_TRANSFER_MODES,
   COURSE_TRANSFER_STATUSES,
+  TARGET_VERSION_SYNC_MODES,
 } from "./course-transfer.constants";
 import type { MasterCourseExportSyncStatus } from "@repo/shared";
 import type { DatabasePg, UUIDType } from "src/common";
@@ -134,10 +135,6 @@ export interface CourseTransferJobStatus {
   failedReason: string | null;
 }
 
-export type CourseTransferCourseSource =
-  | { tenantId: UUIDType; courseId: UUIDType }
-  | { tenantId: UUIDType; snapshot: SourceSnapshot };
-
 export interface CourseTransferCourseDestination {
   tenantId: UUIDType;
   courseId: UUIDType;
@@ -162,17 +159,41 @@ export interface CourseTransferDuplicatePolicy {
   uploadedResourceIdsByFileKey?: ReadonlyMap<string, UUIDType>;
 }
 
+/** Copies a course's published version into its draft version, reusing its files. */
+export interface CourseTransferVersionDraftPolicy {
+  mode: typeof COURSE_TRANSFER_MODES.VERSION_DRAFT;
+  actorId: UUIDType;
+  draftVersionId: UUIDType;
+}
+
 export type CourseTransferPolicy =
   | CourseTransferSyncPolicy
   | CourseTransferArchiveSyncPolicy
-  | CourseTransferDuplicatePolicy;
+  | CourseTransferDuplicatePolicy
+  | CourseTransferVersionDraftPolicy;
+
+export type CourseTransferContentCopyMode =
+  | typeof COURSE_TRANSFER_MODES.DUPLICATE
+  | typeof COURSE_TRANSFER_MODES.VERSION_DRAFT;
+
+export interface CourseTransferContentCopy {
+  mode: CourseTransferContentCopyMode;
+  actorId: UUIDType;
+  uploadedResourceIdsByFileKey?: ReadonlyMap<string, UUIDType>;
+}
+
+export interface CourseTransferCopyPublishedVersionIntoDraftInput {
+  tenantId: UUIDType;
+  courseId: UUIDType;
+  policy: CourseTransferVersionDraftPolicy;
+}
 
 export type CourseTransferEntityMapScope =
   | { kind: typeof COURSE_TRANSFER_ENTITY_MAP_SCOPES.EXPORT; exportId: UUIDType }
   | { kind: typeof COURSE_TRANSFER_ENTITY_MAP_SCOPES.ARCHIVE_COURSE; courseId: UUIDType };
 
 export interface CourseTransferCopyCourseInput {
-  source: CourseTransferCourseSource;
+  source: { tenantId: UUIDType; courseId: UUIDType };
   destination: CourseTransferCourseDestination;
   policy: CourseTransferDuplicatePolicy;
 }
@@ -188,9 +209,25 @@ export interface CourseTransferPreparedArchiveCourseSync {
   policy: CourseTransferArchiveSyncPolicy;
 }
 
+export interface CourseTransferCopyArchiveCourseInput {
+  source: { tenantId: UUIDType; snapshot: SourceSnapshot };
+  destination: CourseTransferCourseDestination;
+  policy: Omit<CourseTransferDuplicatePolicy, "targetCategoryId">;
+}
+
+export interface CourseTransferPreparedArchiveCourseCopy {
+  preparedCourse: CourseTransferPreparedCourse;
+  policy: CourseTransferCopyArchiveCourseInput["policy"];
+}
+
 export interface CourseTransferCopyCourseResult {
   chapterMap: Map<UUIDType, UUIDType>;
   lessonMap: Map<UUIDType, UUIDType>;
+}
+
+export interface CourseTransferCopyContentResult extends CourseTransferCopyCourseResult {
+  /** Every copied row's source ID mapped to the ID of its copy. */
+  copiedIds: Map<UUIDType, UUIDType>;
 }
 
 export interface CourseTransferExportCandidatesQuery {
@@ -223,3 +260,15 @@ export interface CourseTransferExportCandidatesSearch {
   page?: number;
   perPage?: number;
 }
+
+export type TargetVersionSyncPlan =
+  | {
+      mode: typeof TARGET_VERSION_SYNC_MODES.IN_PLACE;
+      sourceCourseVersionId: UUIDType | null;
+    }
+  | {
+      mode: typeof TARGET_VERSION_SYNC_MODES.NEW_VERSION;
+      sourceCourseVersionId: UUIDType;
+      draftVersionId: UUIDType;
+      previousMajor: number;
+    };

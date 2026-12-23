@@ -1,4 +1,36 @@
 {
+  "voiceLimits": {
+    "request": {
+      "title": "Request more time",
+      "intro": "How many extra Voice Mentor hours does your organization need this period?",
+      "pool": "Extra hours",
+      "notes": "Notes (optional)",
+      "confirm": "We’ll email you to confirm the price. Sending a request is free.",
+      "send": "Send request",
+      "pending": "Request received",
+      "error": "We couldn’t confirm your request. Refresh to check its status before trying again."
+    },
+    "name": "Voice Mentor",
+    "warning": "Voice time is running low.",
+    "grace": "Finish your thought before voice ends.",
+    "contactAdmin": "Ask your administrator to check your voice allowance.",
+    "viewUsage": "View voice usage",
+    "blocked": "Voice is currently unavailable.",
+    "wrappingUp": "Voice time limit reached",
+    "afterGrace": "You can continue in this chat by typing.",
+    "ended": "Voice ended because the time limit was reached.",
+    "continueHere": "Type your next message below to continue this conversation.",
+    "base": "Base allowance",
+    "adjustment": "Adjustments",
+    "total": "Total allowance",
+    "used": "Used",
+    "remaining": "Remaining",
+    "individual": "Per person",
+    "renewal": "Renews",
+    "trial": "End of trial",
+    "updated": "Last updated",
+    "unavailable": "Voice usage is temporarily unavailable."
+  },
   "aiPerson": {
     "referenceUnavailable": "This person is unavailable in this conversation. Select an available person using @.",
     "choose": "Select a person or remove @ to send",
@@ -159,7 +191,16 @@
       "untrustedDirectory": "This account doesn't belong to your organization's Entra ID directory.",
       "save": "Unable to save login methods.",
       "load": "Unable to load login methods."
-    }
+    },
+    "methodDescriptions": {
+      "password": "Email and password",
+      "magicLink": "One-time sign-in link sent by email, no password",
+      "google": "Google Workspace account",
+      "microsoft": "Microsoft 365 account",
+      "slack": "Slack workspace account",
+      "entraId": "Single sign-on for the whole organization"
+    },
+    "requiresConfiguration": "Requires configuration in the environment"
   },
   "mcpConnection": {
     "platformLogo": "Platform logo",
@@ -844,6 +885,11 @@
     "send": "Send"
   },
   "common": {
+    "unsavedChanges": {
+      "title": "Unsaved changes",
+      "message": "You have unsaved changes. If you leave now, they will be lost.",
+      "leave": "Leave without saving"
+    },
     "deletedUser": "Deleted user",
     "button": {
       "save": "Save",
@@ -1023,7 +1069,8 @@
     "error": {
       "fileRequired": "File is required",
       "assetNotFound": "Asset not found",
-      "entityNotFound": "Entity not found"
+      "entityNotFound": "Entity not found",
+      "assetUsedByPublishedCourseVersion": "This file is used in a course version learners have started, so it can't be deleted."
     }
   },
   "adminCourseDuplication": {
@@ -2020,7 +2067,11 @@
         "slack_authorization": "Slack OAuth",
         "openAI": "OpenAI",
         "luma": "Luma",
-        "livekit": "LiveKit"
+        "livekit": "LiveKit",
+        "competencies": "Competencies",
+        "google_calendar": "Google Calendar",
+        "entra_id_authorization": "Microsoft Entra ID",
+        "google_workspace_directory_sync": "Google Workspace directory sync"
       },
       "serviceDescriptions": {
         "phishing": "Run controlled exercises and assign learning after risky actions.",
@@ -2033,7 +2084,11 @@
         "slack_authorization": "Allow users to sign in with their Slack account",
         "openAI": "Enable AI Mentor features",
         "luma": "Enable AI Course Generation features",
-        "livekit": "Configure LiveKit to enable online Live Training video sessions. Without it, only offline Live Trainings are available."
+        "livekit": "Configure LiveKit to enable online Live Training video sessions. Without it, only offline Live Trainings are available.",
+        "competencies": "Track competency profiles and assessments for people in your organization.",
+        "google_calendar": "Sync live training sessions to Google calendars.",
+        "entra_id_authorization": "Allow users to sign in with your organization's Entra ID directory",
+        "google_workspace_directory_sync": "Sync users and groups from Google Workspace."
       }
     }
   },
@@ -4395,6 +4450,7 @@
       "title": "Create new language",
       "description": "Are you sure you want to create a new language for this course?",
       "success": "Language created successfully",
+      "addedToDraft": "Language added to a draft of the next version. It goes live when the draft is published.",
       "alreadyExists": "This language already exists.",
       "editConstraints": "In languages other than {{baseLanguage}}, you cannot create new lessons, chapters, or add new questions to quizzes."
     },
@@ -5128,10 +5184,13 @@
     },
     "tabs": {
       "account": "Account",
-      "integrations": "Integrations",
+      "notifications": "Notifications",
+      "security": "Security",
       "organization": "Organization",
-      "platformCustomization": "Platform Customization",
-      "features": "Features"
+      "loginMethods": "Login methods",
+      "platformCustomization": "Platform appearance",
+      "features": "Features",
+      "integrations": "Integrations"
     },
     "breadcrumbs": {
       "settings": "Settings"
@@ -5146,6 +5205,44 @@
       "newsSettingUpdatedSuccessfully": "News settings updated successfully",
       "articlesSettingUpdatedSuccessfully": "Knowledge base settings updated successfully",
       "learningPathsUpdatedSuccessfully": "Development Paths settings updated successfully"
+    },
+    "account": {
+      "personalDetails": {
+        "title": "Personal details",
+        "description": "Your name, photo and bio are visible to other participants in discussions."
+      },
+      "photo": {
+        "label": "Photo",
+        "hint": "JPG, PNG or WEBP, up to {{maxSize}}",
+        "currentPhoto": "Current photo",
+        "newPhoto": "New photo — save to apply",
+        "noPhoto": "No photo yet",
+        "change": "Change",
+        "remove": "Remove photo",
+        "cropTitle": "Crop your photo",
+        "apply": "Apply",
+        "tooLarge": "The file is too large. Maximum size is {{maxSize}}."
+      },
+      "field": {
+        "firstName": "First name",
+        "lastName": "Last name",
+        "about": "About me",
+        "contactEmailHint": "Contact address shown on your profile"
+      },
+      "validation": {
+        "nameRequired": "This field is required"
+      },
+      "saveChanges": "Save changes",
+      "languageRegion": {
+        "title": "Language",
+        "description": "Interface language, also used for courses available in several languages.",
+        "interfaceLanguage": "Interface language"
+      },
+      "introduction": {
+        "title": "Introduction",
+        "description": "A short guide to the platform that you see after your first sign-in.",
+        "button": "Show the introduction again"
+      }
     }
   },
   "certificateBackgroundUpload": {
@@ -5261,8 +5358,13 @@
       "linkOnlyHint": "Plain text with links only.",
       "addLink": "Add link",
       "archive": "Archive",
-      "restore": "Restore"
-    }
+      "restore": "Restore",
+      "missingLanguages": "Add a label in: {{languages}}"
+    },
+    "sectionTitle": "Registration",
+    "sectionDescription": "Who can join the platform and how.",
+    "inviteOnlyTitle": "Invite-only registration",
+    "inviteOnlyDescription": "Only people invited by an administrator can create an account"
   },
   "mfa": {
     "setup": {
@@ -5290,9 +5392,9 @@
     }
   },
   "MFAEnforcementView": {
-    "header": "Role based Multi-Factor Authentication Enforcement",
+    "header": "MFA enforcement",
     "subHeader": "Enforce MFA for specific user roles",
-    "description": "This setting allows you to enforce Multi-Factor Authentication (MFA) for specific user roles within your organization.",
+    "description": "Roles that must sign in with a code from an authenticator app.",
     "roles": {
       "admin": "Administrator",
       "student": "Student",
@@ -5494,7 +5596,11 @@
   },
   "brandingImages": {
     "title": "Branding Images",
-    "description": "Logos and background images used across the platform, the login page and certificates."
+    "description": "Logos and background images used across the platform, the login page and certificates.",
+    "change": "Change",
+    "upload": "Upload",
+    "currentImage": "Current image",
+    "noImage": "No image uploaded"
   },
   "organizationTheme": {
     "title": "Organization Theme",
@@ -5654,7 +5760,11 @@
       "resourceNotFound": "Resource not found",
       "successfullyDeletedFile": "File deleted successfully"
     },
-    "addButton": "Add new file"
+    "addButton": "Add new file",
+    "dropzone": {
+      "title": "Add another file",
+      "hint": "PDF · {{current}} of {{max}} files"
+    }
   },
   "richTextEditor": {
     "placeholder": {
@@ -6805,6 +6915,13 @@
       "nameUnavailable": "Name unavailable",
       "notAvailable": "n/a"
     },
+    "resourceSummaries": {
+      "platformSettings": "Platform settings",
+      "courses_one": "{{count}} course",
+      "courses_other": "{{count}} courses",
+      "users_one": "{{count}} user",
+      "users_other": "{{count}} users"
+    },
     "labels": {
       "action": "Action:",
       "entity": "Resource:",
@@ -6850,7 +6967,11 @@
       "play_scorm": "SCORM played",
       "complete_scorm": "SCORM completed",
       "export": "Exported",
-      "import": "Imported"
+      "import": "Imported",
+      "start_course_draft": "Course draft started",
+      "publish_course_version": "Course version published",
+      "discard_course_draft": "Course draft discarded",
+      "force_course_version_switch": "Learners moved to the newest course version"
     },
     "entity": {
       "automation": "Automation",
@@ -7330,6 +7451,13 @@
         "stopped": "Stopped",
         "discarded": "Discarded"
       },
+      "activity": {
+        "done": "Finished checking",
+        "partialSearch": "Some sources were unavailable",
+        "searchDone": "Web search finished",
+        "reviewing": "Reviewing sources",
+        "stopped": "Checks stopped"
+      },
       "webSearchTool": {
         "started": "Searching the web",
         "completed": "Searched the web",
@@ -7421,6 +7549,7 @@
       "deepResearchAllowed": "Deep research enabled",
       "deepResearchDenied": "Deep research declined",
       "answer": "Answer",
+      "useAttachedFiles": "Use the attached files to answer this question.",
       "questionAnswered": "Answered",
       "questionOther": "Other…",
       "questionSuggestions": "Suggestions",
@@ -8791,8 +8920,9 @@
       "discussionReply": "New replies in a discussion",
       "tenantUserCapacity": "User capacity alert",
       "contentMarketplaceCourseUpdate": "Marketplace course update",
-      "newPublicCourse": "New public course",
-      "courseDueDatesAtRisk": "Course due dates at risk"
+      "courseDueDatesAtRisk": "Course due dates at risk",
+      "courseVersionSwitched": "Moved to a new course version",
+      "newPublicCourse": "New public course"
     },
     "canvas": {
       "emptyTitle": "Your automation canvas is empty",
@@ -8979,7 +9109,8 @@
       "reportUrl": "Report link",
       "atRiskCoursesSummary": "Courses with an approaching due date",
       "atRiskLearnersCount": "Number of learners who have not completed the courses",
-      "atRiskCoursesCount": "Number of courses with an approaching due date"
+      "atRiskCoursesCount": "Number of courses with an approaching due date",
+      "courseVersion": "Course version"
     },
     "simulation": {
       "title": "Simulation Result",
@@ -10852,6 +10983,162 @@
     "eventTitle": {
       "private": "Private event",
       "untitled": "Untitled event"
+    }
+  },
+  "courseVersion": {
+    "toast": {
+      "draftStarted": "Draft of the next version created. Your changes are saved to it.",
+      "draftDiscarded": "Draft discarded",
+      "versionPublished": "New course version published",
+      "wordingPublished": "Wording fixes published",
+      "forcedSwitchQueued": "Learners are being moved to the newest version",
+      "switchedToNewest": "You are now on the newest version of this course"
+    },
+    "bar": {
+      "forceSwitch": "Move learners to newest version",
+      "discardDraft": "Discard draft",
+      "publish": "Publish",
+      "preparingDraft": "Preparing draft…"
+    },
+    "forceSwitchDialog": {
+      "title": "Move learners to the newest version?",
+      "description": "Every learner still working through an older version moves to version {{version}}. Lessons that did not change keep their progress. Learners get an email and cannot switch back.",
+      "confirm": "Move learners"
+    },
+    "discardDialog": {
+      "title": "Discard this draft?",
+      "description": "All changes in the draft are deleted. Published versions stay as they are.",
+      "confirm": "Discard draft"
+    },
+    "publishDialog": {
+      "title": "Publish changes",
+      "loadingChanges": "Comparing the draft with the published version…",
+      "changesFailed": "The changes could not be compared. Try again, and if it keeps failing, contact support.",
+      "structuralSummary": "The course structure changed, so the draft becomes version {{version}}. Learners in progress stay on their version and can switch.",
+      "noChangesSummary": "The draft is the same as the published version. There is nothing to publish.",
+      "localesSummary": "The course languages changed, so the draft becomes version {{version}}. Learners keep their progress where lessons are unchanged.",
+      "chaptersChanged": "Chapters were added, removed or reordered.",
+      "untitledLesson": "Untitled lesson",
+      "publishWording": "Publish as fix ({{version}})",
+      "publishNewVersion": "Publish version {{version}}",
+      "wordingSummary_one": "Only wording changed ({{count}} change). You can publish it as a fix to the current version ({{version}}).",
+      "wordingSummary_other": "Only wording changed ({{count}} changes). You can publish it as a fix to the current version ({{version}}).",
+      "lessonsToRedo_one": "Learners who switch will need to redo {{count}} lesson.",
+      "lessonsToRedo_other": "Learners who switch will need to redo {{count}} lessons.",
+      "lessonStatus": {
+        "added": "Added",
+        "removed": "Removed",
+        "identical": "Unchanged",
+        "wording": "Wording",
+        "structural": "Changed"
+      }
+    },
+    "learnerBanner": {
+      "title": "A new version of this course is available",
+      "switch": "Switch to {{version}}",
+      "confirmTitle": "Switch to version {{version}}?",
+      "confirm": "Switch",
+      "confirmKeepsProgress": "Your progress carries over.",
+      "confirmLessonsToRedo_one": "{{count}} changed lesson will need to be redone.",
+      "confirmLessonsToRedo_other": "{{count}} changed lessons will need to be redone.",
+      "confirmStartsOver": "You'll start the new version from the beginning.",
+      "confirmNoWayBack": "You can't switch back."
+    },
+    "history": {
+      "completedBeforeVersioning": "Completed before versioning",
+      "completedOn": "Completed {{date}}",
+      "switchedAway": "Switched to a newer version",
+      "replacedByRepetition": "Replaced by a repetition",
+      "inProgress": "In progress",
+      "title": "Version history: {{name}}",
+      "description": "Each run through the course, with the version it used and the lessons done in it.",
+      "empty": "This learner has not started the course yet.",
+      "version": "Version {{version}}",
+      "repetition": "Repetition",
+      "startedOn": "Started {{date}}",
+      "quizScore": "{{score}}%",
+      "notCompleted": "Not completed"
+    },
+    "report": {
+      "versionColumn": "Version",
+      "completedVersion": "Completed {{version}}",
+      "filterByVersion": "Filter by version",
+      "allVersions": "All versions"
+    },
+    "errors": {
+      "alreadyOnNewestVersion": "You are already on the newest version of this course.",
+      "alreadyOnNewerVersion": "You are already on this version of the course or a newer one.",
+      "learnerCompletedVersion": "You completed this version of the course, so you keep it.",
+      "courseNotFound": "Course not found.",
+      "draftNotFound": "This course has no draft.",
+      "draftRequired": "Learners have started this version. Changes go into a draft of the next version.",
+      "editDraftInstead": "This course has a draft. Make changes in the draft.",
+      "learnerNotFound": "Learner not found.",
+      "manageAccessRequired": "You do not have permission to manage this course's versions.",
+      "noChanges": "The draft has no changes to publish.",
+      "notEnrolled": "You are not enrolled in this course.",
+      "notFound": "Course version not found.",
+      "notStarted": "You have not started this course yet.",
+      "scormCourseNotVersioned": "SCORM courses do not have versions.",
+      "languagesNeedNewVersion": "The draft changes the course languages. Publish it as a new version.",
+      "structuralChanges": "The draft changes the course structure. Publish it as a new version.",
+      "versionFrozen": "This version is no longer editable because a newer version exists.",
+      "draftStartedSelectAgain": "A draft of the next version was created. Select the lesson again and send your request."
+    },
+    "versionHistory": {
+      "version": "Version {{version}}",
+      "current": "Current"
+    },
+    "versionViewer": {
+      "readOnly": "Read-only",
+      "backToEditing": "Back to editing"
+    },
+    "versionSelect": {
+      "editing": "Editable version",
+      "editingDraft": "Draft of next version"
+    }
+  },
+  "profileView": {
+    "editProfile": "Edit profile",
+    "certificatesDescription": "Open a certificate to download the PDF or share it on LinkedIn",
+    "certificateIssued": "Issued {{date}}",
+    "certificateValidUntil": "valid until {{date}}",
+    "certificateNoExpiry": "no expiry",
+    "stats": {
+      "title": "Learning summary",
+      "completedCourses": "Completed courses",
+      "startedCourses_one": "{{count}} course started",
+      "startedCourses_other": "{{count}} courses started",
+      "completedLessons": "Completed lessons",
+      "completionRate": "{{rate}}% of started lessons",
+      "certificates": "Certificates",
+      "certificatesMeta": "Earned for completed courses",
+      "longestStreak": "Longest streak",
+      "daysUnit_one": "day",
+      "daysUnit_other": "days",
+      "currentStreak_one": "current streak: {{count}} day",
+      "currentStreak_other": "current streak: {{count}} days"
+    },
+    "learningHistory": {
+      "title": "Learning history",
+      "completed": "Completed",
+      "inProgress": "In progress · {{progress}}%",
+      "empty": "You haven't started any courses yet.",
+      "loadError": "Your learning history could not be loaded."
+    },
+    "settingsLinks": {
+      "title": "Account settings",
+      "account": "Name, photo, email and language",
+      "notifications": "Reminders and emails",
+      "security": "Password and sign-in"
+    },
+    "badges": {
+      "showAll": "Show all",
+      "next": "Next: {{title}}",
+      "earnedCount": "{{earned}} of {{total}} achievements earned",
+      "dialogTitle": "Your badges",
+      "dialogDescription": "Earned: {{earned}} of {{total}}. Badges are awarded automatically once you meet the condition.",
+      "toEarn": "to earn"
     }
   }
 }

@@ -15,7 +15,8 @@ import { CourseTransferService } from "src/course-transfer/services/course-trans
 
 import { LEARNING_PATH_ERRORS } from "../constants/learning-path.errors";
 import { LearningPathQueueService } from "../learning-path.queue.service";
-import { LearningPathRepository } from "../learning-path.repository";
+import { LearningPathExportRepository } from "../repositories/learning-path-export.repository";
+import { LearningPathRepository } from "../repositories/learning-path.repository";
 
 import type { ExportQueueItem } from "./learning-path-export.types";
 import type { LearningPathExportCandidatesPage } from "../learning-path.schema";
@@ -27,6 +28,7 @@ import type { LearningPathExportJobData, LearningPathSyncJobData } from "src/que
 export class LearningPathExportService {
   constructor(
     private readonly learningPathRepository: LearningPathRepository,
+    private readonly learningPathExportRepository: LearningPathExportRepository,
     private readonly learningPathQueueService: LearningPathQueueService,
     private readonly courseTransferService: CourseTransferService,
     private readonly courseTransferSnapshotService: CourseTransferSnapshotService,
@@ -75,7 +77,7 @@ export class LearningPathExportService {
   async getLearningPathExports(sourceLearningPathId: UUIDType, actor: CurrentUserType) {
     this.assertCanExportLearningPaths(actor);
 
-    return this.learningPathRepository.getLearningPathExportsForManagingTenant(
+    return this.learningPathExportRepository.getLearningPathExportsForManagingTenant(
       actor.tenantId,
       sourceLearningPathId,
     );
@@ -126,7 +128,7 @@ export class LearningPathExportService {
     if (!sourcePath) return;
 
     const exportLinks =
-      await this.learningPathRepository.getSyncableLearningPathExportsBySourcePath(
+      await this.learningPathExportRepository.getSyncableLearningPathExportsBySourcePath(
         sourceLearningPathId,
       );
 

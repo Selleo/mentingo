@@ -10,7 +10,7 @@ describe.each([
   [CertificatesService, "certificateRepository", "findCertificateIdByShareToken"],
   [
     LearningPathCertificateService,
-    "learningPathRepository",
+    "learningPathCertificateRepository",
     "findLearningPathCertificateIdByShareToken",
   ],
 ])("%p public share access", (Service, repositoryName, lookupName) => {

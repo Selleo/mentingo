@@ -58,7 +58,7 @@ function createService(availableLocales: string[] = ["en", "pl"]) {
     aiJudgeConfigurationGraphService,
     outboxPublisher,
     masterCourseService: {
-      assertCourseContentEditableByChapterId: jest.fn().mockResolvedValue(undefined),
+      runChapterContentWrite: jest.fn((_target: unknown, write: () => Promise<unknown>) => write()),
     },
     courseFeaturePolicyService: {
       assertCourseFeatureEnabledByChapterId: jest.fn().mockResolvedValue(undefined),

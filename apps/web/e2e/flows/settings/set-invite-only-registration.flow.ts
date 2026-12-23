@@ -16,14 +16,12 @@ export const setInviteOnlyRegistrationFlow = async (
 
   if (current === enabled) return;
 
-  await inviteOnlySwitch.click();
-  await expect(inviteOnlySwitch).toBeChecked({ checked: enabled });
-
   const saved = page.waitForResponse(
     (response) =>
       response.url().endsWith("/api/settings/admin/invite-only-registration") &&
       response.request().method() !== "GET",
   );
-  await page.getByTestId(SETTINGS_PAGE_HANDLES.INVITE_ONLY_REGISTRATION_SAVE).click();
+  await inviteOnlySwitch.click();
   expect((await saved).ok()).toBe(true);
+  await expect(inviteOnlySwitch).toBeChecked({ checked: enabled });
 };

@@ -11,6 +11,7 @@ import { useLiveTrainings } from "~/api/queries/live-training/useLiveTrainings";
 import { useLiveKitConfigured } from "~/api/queries/useLiveKitConfigured";
 import { useLeaveModal } from "~/context/LeaveModalContext";
 import { usePermissions } from "~/hooks/usePermissions";
+import { useDraftHandoffReset } from "~/modules/Admin/EditCourse/hooks/useDraftHandoffReset";
 import { getCalendarCreateLiveTrainingSchema } from "~/modules/Calendar/components/calendarCreateLiveTraining.schema";
 import {
   buildCalendarCreateAllDayEndDateTime,
@@ -85,7 +86,7 @@ export function useLiveTrainingLessonForm({
 
   const timezone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC", []);
   const { isDirty } = form.formState;
-  const { reset } = form;
+  const reset = useDraftHandoffReset(form, lessonToEdit?.id);
   const currentLanguageHasLiveTraining =
     !lessonToEdit || Boolean(lessonToEdit.liveTrainingLanguages?.includes(language));
   const shouldShowAssignmentFields = !lessonToEdit || !currentLanguageHasLiveTraining;

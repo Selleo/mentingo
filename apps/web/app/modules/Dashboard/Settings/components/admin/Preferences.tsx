@@ -1,8 +1,7 @@
 import { useTranslation } from "react-i18next";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
-
 import { SETTINGS_PAGE_HANDLES } from "../../../../../../e2e/data/settings/handles";
+import { SettingsSection } from "../SettingsSection";
 
 import { GlobalPreferences } from "./GlobalPreferences";
 
@@ -16,14 +15,13 @@ export default function AdminPreferences({ globalSettings }: AdminPreferencesPro
   const { t } = useTranslation();
 
   return (
-    <Card id="admin-preferences" data-testid={SETTINGS_PAGE_HANDLES.ADMIN_PREFERENCES_CARD}>
-      <CardHeader>
-        <CardTitle className="h5">{t("adminPreferences.courseSettings")}</CardTitle>
-        <CardDescription className="body-lg-md">{t("adminPreferences.subHeader")}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        <GlobalPreferences globalSettings={globalSettings} />
-      </CardContent>
-    </Card>
+    <SettingsSection
+      id="admin-preferences"
+      data-testid={SETTINGS_PAGE_HANDLES.ADMIN_PREFERENCES_CARD}
+      title={t("adminPreferences.courseSettings")}
+      description={t("adminPreferences.subHeader")}
+    >
+      <GlobalPreferences globalSettings={globalSettings} />
+    </SettingsSection>
   );
 }

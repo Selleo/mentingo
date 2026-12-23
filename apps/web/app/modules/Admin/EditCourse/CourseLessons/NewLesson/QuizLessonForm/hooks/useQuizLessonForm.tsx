@@ -14,6 +14,7 @@ import { COURSE_QUERY_KEY } from "~/api/queries/admin/useBetaCourse";
 import { queryClient } from "~/api/queryClient";
 import { useLeaveModal } from "~/context/LeaveModalContext";
 import { ContentTypes, LessonType } from "~/modules/Admin/EditCourse/EditCourse.types";
+import { useDraftHandoffReset } from "~/modules/Admin/EditCourse/hooks/useDraftHandoffReset";
 import {
   BLANK_ANSWER_MARKER_REGEX,
   createBlankAnswerMarker,
@@ -85,7 +86,7 @@ export const useQuizLessonForm = ({
     },
   });
 
-  const { reset } = form;
+  const reset = useDraftHandoffReset(form, lessonToEdit?.id);
 
   useEffect(() => {
     if (lessonToEdit) {

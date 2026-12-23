@@ -13,6 +13,8 @@ import {
   categories,
 } from "../../src/storage/schema";
 
+import { ensurePublishedCourseVersionId } from "./course-version.factory";
+
 import type { InferSelectModel } from "drizzle-orm";
 import type { DatabasePg, UUIDType } from "src/common";
 
@@ -92,6 +94,7 @@ const ensureChapter = async (db: DatabasePg, courseId: UUIDType): Promise<UUIDTy
       id: faker.string.uuid(),
       title: buildJsonbField(SUPPORTED_LANGUAGES.EN, faker.lorem.sentence()),
       courseId,
+      courseVersionId: await ensurePublishedCourseVersionId(db, courseId),
       authorId,
       isFreemium: false,
       displayOrder: 1,

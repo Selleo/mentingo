@@ -39,7 +39,7 @@ import {
 } from "../courseAuthoring.constants";
 import { compactSourceReadActivity } from "../sourceReadActivity";
 
-import { AuthoringToolActivity } from "./AuthoringActivityRail";
+import { AuthoringToolHistory } from "./AuthoringActivityRail";
 import { AuthoringCollapsibleSection } from "./AuthoringCollapsibleSection";
 import { AuthoringImageHistory, AuthoringImageLookup } from "./AuthoringImageLookup";
 import { AuthoringPendingIndicator } from "./AuthoringPendingIndicator";
@@ -526,12 +526,27 @@ const AssistantChatMessage = ({
 
   const baseTestId = `course-authoring-assistant-${requestId}${testIdSuffix ?? ""}`;
   const baseContentTestId = `course-authoring-assistant-content-${requestId}${testIdSuffix ?? ""}`;
+  // Keep the transcript order. A reply, question or proposal ends the current run.
+  const groups: PartMarker[][] = [];
+  for (const part of compactSourceReadActivity(message.parts, (entry) =>
+    isPartMarker(entry) ? entry.data : undefined,
+  )) {
+    if (!isPartMarker(part)) continue;
+    const previous = groups.at(-1);
+    if (
+      part.data.partKind === AUTHORING_PART_KIND.TOOL &&
+      previous?.[0]?.data.partKind === AUTHORING_PART_KIND.TOOL
+    ) {
+      previous.push(part);
+    } else {
+      groups.push([part]);
+    }
+  }
   const contentNode = (
     <div className="space-y-2">
-      {compactSourceReadActivity(message.parts, (part) =>
-        isPartMarker(part) ? part.data : undefined,
-      ).map((part, index) => {
-        if (!isPartMarker(part)) return null;
+      {groups.map((group) => {
+        const part = group[0];
+        if (!part) return null;
         let partNode: ReactNode = null;
         if (part.data.partKind === AUTHORING_PART_KIND.TEXT && part.data.text) {
           const preview = previewByPartId?.get(part.data.partId);
@@ -567,11 +582,19 @@ const AssistantChatMessage = ({
             </div>
           );
         }
-        if (part.data.partKind === AUTHORING_PART_KIND.TOOL && part.data.tool) {
+        if (part.data.partKind === AUTHORING_PART_KIND.TOOL) {
           partNode = (
-            <AuthoringToolActivity
-              tool={part.data.tool}
-              taskLabel={part.data.taskId ? taskLabels[part.data.taskId] : undefined}
+            <AuthoringToolHistory
+              entries={group.flatMap(({ data }) =>
+                data.tool
+                  ? [
+                      {
+                        tool: data.tool,
+                        taskLabel: data.taskId ? taskLabels[data.taskId] : undefined,
+                      },
+                    ]
+                  : [],
+              )}
             />
           );
         }
@@ -599,7 +622,7 @@ const AssistantChatMessage = ({
             );
           }
         }
-        return partNode && <Fragment key={`assistant-part-${index}`}>{partNode}</Fragment>;
+        return partNode && <Fragment key={part.data.partId}>{partNode}</Fragment>;
       })}
     </div>
   );

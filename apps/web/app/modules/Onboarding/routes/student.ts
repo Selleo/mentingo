@@ -1,3 +1,5 @@
+import { SETTINGS_PAGE_HANDLES } from "../../../../e2e/data/settings/handles";
+
 import type i18next from "i18next";
 
 export const studentSettingsSteps = (t: typeof i18next.t) => [
@@ -10,7 +12,7 @@ export const studentSettingsSteps = (t: typeof i18next.t) => [
     content: t("studentOnboarding.settings.language"),
   },
   {
-    selector: "#change-password",
+    selector: `[data-testid="${SETTINGS_PAGE_HANDLES.SECURITY_TAB}"]`,
     content: t("studentOnboarding.settings.password"),
   },
 ];

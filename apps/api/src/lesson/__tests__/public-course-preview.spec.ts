@@ -31,6 +31,7 @@ describe("public course lesson preview", () => {
       getHasPublicCoursePreviewAccess: jest.fn(async () => preview),
       getHasLessonAccess: jest.fn(async () => false),
       getLessonProgress: jest.fn(async () => undefined),
+      isLessonInLearnerVersion: jest.fn(async () => true),
       getLessonDetails: jest.fn(async () => lesson),
       checkLessonAssignment: jest.fn(async () => [{ isAssigned: false, isFreemium: false }]),
       getResource: jest.fn(async () => ({ entityId: id, entityType: "lesson", reference: "file" })),

@@ -16,12 +16,13 @@ import { FileService } from "src/file/file.service";
 import { FileGuard } from "src/file/guards/file.guard";
 import { LESSON_TYPES } from "src/lesson/lesson.type";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
-import { lessons, resourceEntity, resources } from "src/storage/schema";
+import { chapters, lessons, resourceEntity, resources } from "src/storage/schema";
 import { settingsToJSONBuildObject } from "src/utils/settings-to-json-build-object";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
 import { createArticleFactory } from "../../../test/factory/article.factory";
 import { createChapterFactory } from "../../../test/factory/chapter.factory";
+import { createCourseVersionFactory } from "../../../test/factory/course-version.factory";
 import { createCourseFactory } from "../../../test/factory/course.factory";
 import { createUserFactory } from "../../../test/factory/user.factory";
 import { cookieFor, truncateAllTables } from "../../../test/helpers/test-helpers";
@@ -87,6 +88,15 @@ describe("ResourceLibraryController (e2e)", () => {
       .returning();
 
     return lesson;
+  };
+
+  const arrangeNewerVersionOfLessonCourse = async (lesson: typeof lessons.$inferSelect) => {
+    const [chapter] = await db
+      .select({ courseId: chapters.courseId })
+      .from(chapters)
+      .where(eq(chapters.id, lesson.chapterId));
+
+    return createCourseVersionFactory(db).create({ courseId: chapter.courseId, major: 2 });
   };
 
   const createResource = async ({
@@ -553,6 +563,27 @@ describe("ResourceLibraryController (e2e)", () => {
       expect(JSON.stringify(updatedLesson.description)).not.toContain(asset.id);
       expect(JSON.stringify(updatedLesson.description)).toContain("Before");
       expect(JSON.stringify(updatedLesson.description)).toContain("After");
+    });
+
+    it("refuses to delete an asset used by a course version that can no longer change", async () => {
+      const admin = await createAdmin();
+      const asset = await createResource({ contentType: "image/png" });
+      const lesson = await createLesson(admin.id, {
+        description: `<img src="/api/lesson/lesson-resource/${asset.id}" />`,
+      });
+      await arrangeNewerVersionOfLessonCourse(lesson);
+
+      const response = await request(app.getHttpServer())
+        .delete(`/api/resource-library/assets/${asset.id}`)
+        .set("Cookie", await cookieFor(admin, app))
+        .expect(409);
+
+      const [keptAsset] = await db
+        .select({ archived: resources.archived })
+        .from(resources)
+        .where(eq(resources.id, asset.id));
+      expect(response.body.message).toBe("resourceLibrary.error.assetUsedByPublishedCourseVersion");
+      expect(keptAsset.archived).toBe(false);
     });
 
     it("does not let an own-only user delete an asset attached to another author's article", async () => {

@@ -40,13 +40,14 @@ import {
   type OpenAIModels,
   THREAD_STATUS,
 } from "src/ai/utils/ai.type";
+import { translateWithImages } from "src/ai/utils/translation-images";
 import {
   alignTranslationItems,
   commonTranslationContext,
   getTranslationContext,
   TranslationAlignmentError,
   TranslationStructureError,
-  validateTranslationStructure,
+  restoreTranslationStructure,
 } from "src/ai/utils/translation-output";
 import { streamVoiceSentenceMarkup } from "src/ai/utils/voice-delivery";
 import { stripVoiceControlTags } from "src/ai/utils/voiceControlTags";
@@ -729,10 +730,7 @@ export class AiService {
         propagateAttributes(
           { sessionId: `generate-missing-translations-${courseId}` },
           async () => {
-            const chunked = _.chunk(
-              data.map((item, index) => ({ ...item, itemId: `translation-item-${index + 1}` })),
-              chunkSize,
-            );
+            const chunked = _.chunk(data, chunkSize);
             let compactPrompt: Promise<string> | undefined;
             let behaviorPrompt: Promise<string> | undefined;
             const formatContext = (context: Record<string, string | undefined>) =>
@@ -756,7 +754,14 @@ export class AiService {
                 .filter(Boolean)
                 .join("\n");
 
-            const translateChunk = async (chunk: (typeof chunked)[number]) => {
+            const translateChunk = async (
+              items: ContextualCourseTranslationType[],
+              offset: number,
+            ) => {
+              const chunk = items.map((item, index) => ({
+                ...item,
+                itemId: `translation-item-${offset + index + 1}`,
+              }));
               const preserveAiBehavior = chunk.some((item) => item.preserveAiBehavior);
               const prompt = preserveAiBehavior
                 ? await (behaviorPrompt ??= this.promptService.loadPrompt("translationPrompt", {
@@ -842,10 +847,9 @@ export class AiService {
                 const { translations } = await run();
                 try {
                   const alignedTranslations = alignTranslationItems(translations, expectedIds);
-                  alignedTranslations.forEach((translatedText, index) => {
-                    validateTranslationStructure(chunk[index].data.base, translatedText);
-                  });
-                  return alignedTranslations;
+                  return alignedTranslations.map((translatedText, index) =>
+                    restoreTranslationStructure(chunk[index].data.base, translatedText),
+                  );
                 } catch (error) {
                   if (
                     !(error instanceof TranslationStructureError) &&
@@ -863,7 +867,13 @@ export class AiService {
               }
             };
 
-            return Promise.all(chunked.map(translateChunk));
+            return Promise.all(
+              chunked.map((chunk, index) =>
+                translateWithImages(chunk, chunkSize, (items) =>
+                  translateChunk(items, index * chunkSize),
+                ),
+              ),
+            );
           },
         ),
       { name: "translation-generator", asType: "generation" },

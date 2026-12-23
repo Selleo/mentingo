@@ -4,6 +4,7 @@ export interface CertificateType {
   courseId?: string;
   learningPathId?: string;
   courseTitle?: string | null;
+  courseVersionNumber?: string | null;
   completionDate?: string | null;
   fullName?: string | null;
   certificateSignatureUrl?: string | null;

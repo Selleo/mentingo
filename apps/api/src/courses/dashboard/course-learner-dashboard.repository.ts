@@ -6,9 +6,13 @@ import {
   STUDENT_DASHBOARD_LIMITS,
   type SupportedLanguages,
 } from "@repo/shared";
-import { and, asc, desc, eq, inArray, isNotNull, isNull, not, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, not, or, sql } from "drizzle-orm";
 
 import { DatabasePg, type UUIDType } from "src/common";
+import {
+  chaptersOfEachCourseVersion,
+  learnerCourseVersionViewer,
+} from "src/course-versions/course-version.sql";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB } from "src/storage/db/db.providers";
 import {
@@ -24,10 +28,12 @@ import {
 import { PROGRESS_STATUSES } from "src/utils/types/progress.type";
 
 import {
-  countedChapterCountSql,
+  enrolledLearnerChapterCountSql,
   activeAttemptProgressPercentageSql,
   studentCourseCompletedSql,
+  studentCourseLastActivitySql,
   studentCourseProgressOrderSql,
+  studentCourseProgressPercentageSql,
 } from "../utils/course-progress-sql";
 
 @Injectable()
@@ -66,7 +72,7 @@ export class CourseLearnerDashboardRepository {
         title: continueCourseTitle,
         thumbnailS3Key: courses.thumbnailS3Key,
         completedChapterCount: sql<number>`COALESCE(${courseLearningStates.finishedChapterCount}, ${studentCourses.finishedChapterCount})`,
-        courseChapterCount: countedChapterCountSql(),
+        courseChapterCount: enrolledLearnerChapterCountSql(),
         progressPercentage: activeAttemptProgressPercentageSql(),
       })
       .from(studentCourses)
@@ -100,6 +106,33 @@ export class CourseLearnerDashboardRepository {
         desc(studentCourses.updatedAt),
       )
       .limit(STUDENT_DASHBOARD_LIMITS.CONTINUE_COURSES);
+  }
+
+  /** Started or completed courses, most recently active first. */
+  async findRecentlyActiveCourses(studentId: UUIDType, language: SupportedLanguages) {
+    return this.db
+      .select({
+        courseId: courses.id,
+        title: this.localizationService.getLocalizedSqlField(courses.title, language),
+        thumbnailS3Key: courses.thumbnailS3Key,
+        isCompleted: studentCourseCompletedSql(),
+        progressPercentage: studentCourseProgressPercentageSql(),
+      })
+      .from(studentCourses)
+      .innerJoin(courses, eq(courses.id, studentCourses.courseId))
+      .where(
+        and(
+          eq(studentCourses.studentId, studentId),
+          eq(studentCourses.status, COURSE_ENROLLMENT.ENROLLED),
+          or(
+            ne(studentCourses.progress, PROGRESS_STATUSES.NOT_STARTED),
+            isNotNull(studentCourses.completedAt),
+          ),
+          inArray(courses.status, [COURSE_STATUSES.PUBLISHED, COURSE_STATUSES.PRIVATE]),
+        ),
+      )
+      .orderBy(sql`${studentCourseLastActivitySql()} DESC NULLS LAST`, asc(courses.id))
+      .limit(STUDENT_DASHBOARD_LIMITS.LEARNING_HISTORY_COURSES);
   }
 
   /** Unfinished mandatory group courses, earliest due date first. */
@@ -186,7 +219,12 @@ export class CourseLearnerDashboardRepository {
           eq(studentLessonProgress.studentId, studentId),
         ),
       )
-      .where(and(inArray(chapters.courseId, courseIds), lessonCompleted && not(lessonCompleted)))
+      .where(
+        and(
+          chaptersOfEachCourseVersion(courseIds, learnerCourseVersionViewer(studentId)),
+          lessonCompleted && not(lessonCompleted),
+        ),
+      )
       .orderBy(chapters.courseId, chapters.displayOrder, lessons.displayOrder);
   }
 }

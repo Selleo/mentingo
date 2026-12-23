@@ -8,6 +8,8 @@ import {
 } from "~/api/queries/admin/useCourseTranslationJob";
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
 
+import { editableCourseLocales } from "./courseLanguages.utils";
+
 import type { SupportedLanguages } from "@repo/shared";
 import type { GenerateTranslationsOptions } from "~/api/mutations/admin/useGenerateMissingTranslations";
 
@@ -22,7 +24,7 @@ export function useCourseTranslationState(language: SupportedLanguages) {
     isAdminExperience &&
     course.originType !== COURSE_ORIGIN_TYPES.EXPORTED &&
     language !== course.baseLanguage &&
-    Boolean(course.availableLocales?.includes(language));
+    editableCourseLocales(course).includes(language);
 
   const translationJob = useCourseTranslationJob(course.id, language, canTranslateCourse);
   const pendingTranslationRequests = useMutationState({

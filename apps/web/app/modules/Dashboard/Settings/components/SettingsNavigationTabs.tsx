@@ -1,91 +1,62 @@
 import { useSearchParams } from "@remix-run/react";
-import { Building2, Palette, Plug, ToggleRight, UserRound } from "lucide-react";
+import { Suspense } from "react";
 import { useTranslation } from "react-i18next";
-import { match } from "ts-pattern";
 
-import { Card, CardContent } from "~/components/ui/card";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "~/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import Loader from "~/modules/common/Loader/Loader";
 
 import { SETTINGS_PAGE_HANDLES } from "../../../../../e2e/data/settings/handles";
-import { SETTINGS_TAB_QUERY_PARAM, SETTINGS_TABS } from "../constants";
+import { SETTINGS_TAB_QUERY_PARAM } from "../constants";
 
-import type React from "react";
+import type { SettingsTabValue } from "../constants";
+import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
+
+export type SettingsTab = {
+  value: SettingsTabValue;
+  label: string;
+  icon: LucideIcon;
+  content: ReactNode;
+  tabTestId: string;
+  contentTestId: string;
+  warningTestId?: string;
+};
 
 interface SettingsNavigationTabsProps {
-  canManageSettings: boolean;
-  isSupportMode?: boolean;
-  hideAccountTab?: boolean;
-  children?: React.ReactNode;
-  accountContent?: React.ReactNode;
-  integrationsContent?: React.ReactNode;
-  organizationContent?: React.ReactNode;
-  customizePlatformContent?: React.ReactNode;
-  featuresContent?: React.ReactNode;
-  hasConfigurationIssues?: boolean;
-  hasIntegrationsAvailable?: boolean;
+  tabs: SettingsTab[];
 }
 
-export function SettingsNavigationTabs({
-  canManageSettings,
-  isSupportMode = false,
-  hideAccountTab = false,
-  accountContent,
-  integrationsContent,
-  organizationContent,
-  customizePlatformContent,
-  featuresContent,
-  hasConfigurationIssues,
-  hasIntegrationsAvailable = true,
-}: SettingsNavigationTabsProps) {
+export function SettingsNavigationTabs({ tabs }: SettingsNavigationTabsProps) {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const adminTabs = [
-    { value: SETTINGS_TABS.ORGANIZATION, label: t("settings.tabs.organization"), icon: Building2 },
-    { value: SETTINGS_TABS.FEATURES, label: t("settings.tabs.features"), icon: ToggleRight },
-    {
-      value: SETTINGS_TABS.PLATFORM_CUSTOMIZATION,
-      label: t("settings.tabs.platformCustomization"),
-      icon: Palette,
-    },
-  ];
+  const header = (
+    <h1 className="font-mds-display text-mds-h4 text-mds-text">{t("settings.title")}</h1>
+  );
 
-  const allTabs = [
-    ...(!hideAccountTab
-      ? [{ value: SETTINGS_TABS.ACCOUNT, label: t("settings.tabs.account"), icon: UserRound }]
-      : []),
-    ...(!hideAccountTab && hasIntegrationsAvailable
-      ? [{ value: SETTINGS_TABS.INTEGRATIONS, label: t("settings.tabs.integrations"), icon: Plug }]
-      : []),
-    ...(canManageSettings ? adminTabs : []),
-  ];
-
-  const header = <h4 className="h4 text-neutral-950">{t("settings.title")}</h4>;
-
-  if (isSupportMode && allTabs.length === 0) {
+  if (tabs.length === 0) {
     return (
-      <div className="flex w-full flex-col gap-y-6">
+      <div className="flex w-full flex-col gap-mds-24">
         {header}
-        <Card id="settings-tabs" className="w-full">
-          <CardContent className="p-6">
-            <p
-              className="text-sm text-muted-foreground"
-              data-testid={SETTINGS_PAGE_HANDLES.NO_AVAILABLE_SETTINGS}
-            >
-              {t("settings.supportModeNoAvailable")}
-            </p>
-          </CardContent>
-        </Card>
+        <section
+          id="settings-tabs"
+          className="rounded-mds-card border border-mds-border bg-mds-bg-surface p-mds-24"
+        >
+          <p
+            className="text-sm text-mds-text-muted"
+            data-testid={SETTINGS_PAGE_HANDLES.NO_AVAILABLE_SETTINGS}
+          >
+            {t("settings.supportModeNoAvailable")}
+          </p>
+        </section>
       </div>
     );
   }
 
-  const defaultTab =
-    hideAccountTab && canManageSettings ? SETTINGS_TABS.ORGANIZATION : SETTINGS_TABS.ACCOUNT;
   const requestedTab = searchParams.get(SETTINGS_TAB_QUERY_PARAM);
-  const activeTab = allTabs.find((tab) => tab.value === requestedTab)?.value ?? defaultTab;
+  const activeTab = tabs.find((tab) => tab.value === requestedTab)?.value ?? tabs[0].value;
 
-  const handleTabChange = (value: string) => {
+  const changeActiveTab = (value: string) => {
     const nextParams = new URLSearchParams(searchParams);
     nextParams.set(SETTINGS_TAB_QUERY_PARAM, value);
     setSearchParams(nextParams, { replace: true });
@@ -94,85 +65,61 @@ export function SettingsNavigationTabs({
   return (
     <Tabs
       value={activeTab}
-      onValueChange={handleTabChange}
-      className="flex w-full flex-col gap-y-6 bg-transparent"
+      onValueChange={changeActiveTab}
+      orientation="vertical"
+      className="flex w-full flex-col gap-mds-24 bg-transparent"
     >
       {header}
 
-      <div
-        id="settings-tabs"
-        data-testid={SETTINGS_PAGE_HANDLES.TABS}
-        className="overflow-x-auto border-b"
-      >
-        <TabsList className="h-auto min-w-max justify-start gap-2 rounded-none bg-transparent p-0">
-          {allTabs.map(({ value, label, icon: Icon }) => (
-            <TabsTrigger
+      <div className="grid grid-cols-1 items-start gap-mds-24 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-mds-32">
+        <nav
+          id="settings-tabs"
+          data-testid={SETTINGS_PAGE_HANDLES.TABS}
+          aria-label={t("settings.title")}
+          className="overflow-x-auto lg:sticky lg:top-mds-16 lg:overflow-visible"
+        >
+          <TabsList className="flex h-auto w-max min-w-full items-stretch justify-start gap-mds-4 rounded-none bg-transparent p-0 lg:w-full lg:flex-col">
+            {tabs.map(({ value, label, icon: Icon, tabTestId, warningTestId }) => (
+              <TabsTrigger
+                key={value}
+                value={value}
+                data-testid={tabTestId}
+                className="relative h-mds-40 shrink-0 justify-start gap-mds-12 rounded-mds-highlight px-mds-12 py-0 text-sm font-medium text-mds-text-secondary transition-colors duration-mds-control ease-mds-out hover:bg-primary-50 hover:text-mds-text data-[state=active]:bg-primary-100 data-[state=active]:text-primary-800 data-[state=active]:shadow-none lg:w-full"
+              >
+                <Icon className="size-mds-icon-md shrink-0" aria-hidden="true" />
+                {label}
+                {warningTestId && (
+                  <span
+                    className="ml-auto size-2 shrink-0 rounded-full bg-error-500"
+                    data-testid={warningTestId}
+                  />
+                )}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </nav>
+
+        <div className="min-w-0">
+          {tabs.map(({ value, content, contentTestId }) => (
+            <TabsContent
               key={value}
               value={value}
-              data-testid={match(value)
-                .with(SETTINGS_TABS.ACCOUNT, () => SETTINGS_PAGE_HANDLES.ACCOUNT_TAB)
-                .with(SETTINGS_TABS.INTEGRATIONS, () => SETTINGS_PAGE_HANDLES.INTEGRATIONS_TAB)
-                .with(SETTINGS_TABS.ORGANIZATION, () => SETTINGS_PAGE_HANDLES.ORGANIZATION_TAB)
-                .with(SETTINGS_TABS.FEATURES, () => SETTINGS_PAGE_HANDLES.FEATURES_TAB)
-                .otherwise(() => SETTINGS_PAGE_HANDLES.PLATFORM_CUSTOMIZATION_TAB)}
-              className="relative gap-2 rounded-none border-b-2 border-transparent px-4 py-3 data-[state=active]:border-primary-600 data-[state=active]:bg-transparent data-[state=active]:text-primary-700 data-[state=active]:shadow-none"
+              className="m-0 flex flex-col gap-mds-24"
+              data-testid={contentTestId}
             >
-              <Icon className="size-4" aria-hidden="true" />
-              {label}
-              {hasConfigurationIssues && value === SETTINGS_TABS.ORGANIZATION && (
-                <span
-                  className="absolute top-2 right-1 size-2 rounded-full bg-error-500"
-                  data-testid={SETTINGS_PAGE_HANDLES.ORGANIZATION_WARNING_INDICATOR}
-                />
-              )}
-            </TabsTrigger>
+              <Suspense
+                fallback={
+                  <div className="flex h-full items-center justify-center">
+                    <Loader />
+                  </div>
+                }
+              >
+                {content}
+              </Suspense>
+            </TabsContent>
           ))}
-        </TabsList>
+        </div>
       </div>
-
-      {!hideAccountTab && (
-        <TabsContent
-          value={SETTINGS_TABS.ACCOUNT}
-          className="m-0 space-y-6"
-          data-testid={SETTINGS_PAGE_HANDLES.ACCOUNT_CONTENT}
-        >
-          {accountContent}
-        </TabsContent>
-      )}
-
-      {hasIntegrationsAvailable && (
-        <TabsContent
-          value={SETTINGS_TABS.INTEGRATIONS}
-          className="m-0 space-y-6"
-          data-testid={SETTINGS_PAGE_HANDLES.INTEGRATIONS_CONTENT}
-        >
-          {integrationsContent}
-        </TabsContent>
-      )}
-
-      <TabsContent
-        value={SETTINGS_TABS.ORGANIZATION}
-        className="m-0 space-y-6"
-        data-testid={SETTINGS_PAGE_HANDLES.ORGANIZATION_CONTENT}
-      >
-        {organizationContent}
-      </TabsContent>
-
-      <TabsContent
-        value={SETTINGS_TABS.FEATURES}
-        className="m-0"
-        data-testid={SETTINGS_PAGE_HANDLES.FEATURES_CONTENT}
-      >
-        {featuresContent}
-      </TabsContent>
-
-      <TabsContent
-        value={SETTINGS_TABS.PLATFORM_CUSTOMIZATION}
-        className="m-0 space-y-6"
-        data-testid={SETTINGS_PAGE_HANDLES.PLATFORM_CUSTOMIZATION_CONTENT}
-      >
-        {customizePlatformContent}
-      </TabsContent>
     </Tabs>
   );
 }

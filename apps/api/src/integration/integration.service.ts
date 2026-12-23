@@ -10,16 +10,26 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from "@nestjs/common";
-import { PERMISSIONS, SYSTEM_ROLE_PERMISSIONS, TENANT_STATUSES } from "@repo/shared";
+import {
+  isSupportedLanguage,
+  PERMISSIONS,
+  SUPPORTED_LANGUAGES,
+  SYSTEM_ROLE_PERMISSIONS,
+  TENANT_STATUSES,
+} from "@repo/shared";
+import { v5 as eventUuid } from "uuid";
 
 import { DatabasePg } from "src/common";
 import { hasPermission } from "src/common/permissions/permission.utils";
 import { EnvService } from "src/env/services/env.service";
+import { VoiceThresholdEvent, type Threshold } from "src/events/tenant/voice.event";
 import { PermissionsService } from "src/permissions/permissions.service";
 import { DB_ADMIN } from "src/storage/db/db.providers";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
+import { outboxEvents } from "src/storage/schema";
 import { TenantsService } from "src/super-admin/tenants.service";
 import { TenantUsageService } from "src/tenant-usage/tenant-usage.service";
+import { UserLimitRepository } from "src/user/repositories/user-limit.repository";
 
 import {
   COMPETENCIES_PLUGIN_ENV_NAMES,
@@ -73,6 +83,7 @@ export class IntegrationService {
     private readonly envService: EnvService,
     private readonly tenantDbRunner: TenantDbRunnerService,
     private readonly tenantUsageService: TenantUsageService,
+    private readonly userLimitRepository: UserLimitRepository,
   ) {
     if (!process.env.MASTER_KEY) throw new Error("MASTER_KEY is required for integration API keys");
 
@@ -255,6 +266,39 @@ export class IntegrationService {
     const updatedTenant = await this.tenantsService.updateTenantById(tenantId, input);
 
     return withIsoAccessEndsAt(updatedTenant);
+  }
+
+  async receiveEntitlement(
+    tenantId: string,
+    actor: CurrentUserType,
+    keyTenant: IntegrationKeyTenantContext,
+    alert: Threshold,
+  ) {
+    await this.assertCanManageExistingTenant(tenantId, actor, keyTenant);
+    return this.tenantDbRunner.runWithTenant(tenantId, () =>
+      this.tenantDbRunner.transactionWithHandle(async (transaction) => {
+        const event = new VoiceThresholdEvent({ tenantId, alert });
+        await transaction
+          .insert(outboxEvents)
+          .values({
+            id: eventUuid("voice:" + alert.eventId, tenantId),
+            tenantId,
+            eventType: VoiceThresholdEvent.name,
+            payload: { ...event },
+          })
+          .onConflictDoNothing();
+        const admins = await this.userLimitRepository.findUserCapacityAlertRecipients(
+          tenantId,
+          transaction,
+        );
+        return {
+          recipients: admins.map(({ email, language }) => ({
+            email,
+            language: language && isSupportedLanguage(language) ? language : SUPPORTED_LANGUAGES.EN,
+          })),
+        };
+      }),
+    );
   }
 
   async getTenantUsageSummaryForIntegration(

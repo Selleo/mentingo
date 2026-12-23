@@ -16,9 +16,13 @@ import {
 import { CourseRepetitionService } from "src/course-repetition/course-repetition.service";
 import { CourseService } from "src/courses/course.service";
 import { supportedLanguagesSchema } from "src/courses/schemas/course.schema";
-import { studentCourseDashboardSummarySchema } from "src/courses/schemas/studentDashboard.schema";
+import {
+  learningHistorySchema,
+  studentCourseDashboardSummarySchema,
+} from "src/courses/schemas/studentDashboard.schema";
 
 import type { CourseRepetitionResponse } from "src/course-repetition/course-repetition.schema";
+import type { LearningHistory } from "src/courses/schemas/studentDashboard.schema";
 
 @UsePipes(SanitizeRichTextPipe)
 @Controller("course")
@@ -42,6 +46,20 @@ export class CourseLearnerDashboardController {
     return new BaseResponse(
       await this.courseService.getStudentDashboardSummary(currentUserId, language),
     );
+  }
+
+  @Get("learning-history")
+  @RequirePermission(PERMISSIONS.COURSE_READ_ASSIGNED)
+  @Validate({
+    request: [{ type: "query", name: "language", schema: supportedLanguagesSchema }],
+    response: baseResponse(learningHistorySchema),
+  })
+  @ApiOperation({ operationId: "CourseController_getLearningHistory" })
+  async getLearningHistory(
+    @Query("language") language: SupportedLanguages,
+    @CurrentUser("userId") currentUserId: UUIDType,
+  ): Promise<BaseResponse<LearningHistory>> {
+    return new BaseResponse(await this.courseService.getLearningHistory(currentUserId, language));
   }
 
   @Post(":courseId/open")

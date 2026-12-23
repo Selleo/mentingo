@@ -8,6 +8,7 @@ import { certificateExpiredAutomation } from "./certificate-expired.automation";
 import { contentMarketplaceCourseUpdateAutomation } from "./content-marketplace-course-update.automation";
 import { courseChatMentionAutomation } from "./course-chat-mention.automation";
 import { courseDueDateReminderAutomation } from "./course-due-date-reminder.automation";
+import { courseVersionSwitchedAutomation } from "./course-version-switched.automation";
 import { discussionReplyAutomation } from "./discussion-reply.automation";
 import { forumMentionAutomation } from "./forum-mention.automation";
 import { liveTrainingEndedAutomation } from "./live-training-ended.automation";
@@ -41,6 +42,7 @@ export const BUILT_IN_AUTOMATIONS = [
   userFinishedChapterAutomation,
   userFinishedCourseAutomation,
   certificateExpirationWarningAutomation,
+  courseVersionSwitchedAutomation,
   certificateExpiredAutomation,
   adminNewUserAutomation,
   adminFinishedCourseAutomation,

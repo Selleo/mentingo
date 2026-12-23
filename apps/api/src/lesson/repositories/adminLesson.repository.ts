@@ -39,6 +39,7 @@ export class AdminLessonRepository {
       .select({
         ...getTableColumns(lessons),
         courseId: chapters.courseId,
+        courseVersionId: chapters.courseVersionId,
         title: this.localizationService.getLocalizedSqlField(lessons.title, language),
         description: this.localizationService.getLocalizedSqlField(lessons.description, language),
         aiMentorName: this.localizationService.getLocalizedSqlField(aiMentorLessons.name, language),

@@ -28,6 +28,11 @@ import {
   normalizeCourseAuthoringHtml,
   replaceCourseAuthoringBlock,
 } from "src/common/utils/courseAuthoringBlocks";
+import { CourseVersionService } from "src/course-versions/course-version.service";
+import {
+  COURSE_VERSION_VIEWERS,
+  chaptersOfCourseVersion,
+} from "src/course-versions/course-version.sql";
 import { CourseService } from "src/courses/course.service";
 import { DocumentService } from "src/ingestion/services/document.service";
 import { AiJudgeConfigurationService } from "src/lesson/ai-judge-configuration/ai-judge-configuration.service";
@@ -95,392 +100,398 @@ export class CourseAuthoringApplyService {
     private readonly judgeConfigurationService: AiJudgeConfigurationService,
     private readonly documents: DocumentService,
     private readonly lessonRepository: AdminLessonRepository,
+    private readonly courseVersionService: CourseVersionService,
   ) {}
 
   /** Validates baselines, applies operations, and returns the transaction receipt. */
   async applyPreparedExport(input: PreparedCourseAuthoringApplication, actor: CurrentUserType) {
     await this.contextService.authorize(input.courseId, actor);
-    if (!isOutboxProcessingEnabled())
-      throw new ServiceUnavailableException("courseAuthoring.errors.outboxUnavailable");
-    if (
-      !input.operations.length ||
-      input.operations.some(
-        (operation) =>
-          !Value.Check(authoringOperationSchema, operation) || operation.type === "course.create",
-      )
-    ) {
-      throw new BadRequestException("courseAuthoring.errors.invalidOperations");
-    }
-    const operationIds = new Set(input.operations.map((operation) => operation.operationId));
-    if (operationIds.size !== input.operations.length)
-      throw new BadRequestException("courseAuthoring.errors.duplicateOperation");
-    for (const operation of input.operations) {
-      if (operation.type !== "lesson.image.insert") continue;
-      const { assetId, altText } = operation.payload;
+    return this.courseVersionService.runContentWrite({ courseId: input.courseId }, async () => {
+      if (!isOutboxProcessingEnabled())
+        throw new ServiceUnavailableException("courseAuthoring.errors.outboxUnavailable");
       if (
-        !altText.trim() ||
-        (operation.payload.caption !== null && !operation.payload.caption.trim()) ||
-        !ALLOWED_LESSON_IMAGE_FILE_TYPES.includes(input.assetMimeTypes[assetId]) ||
-        !input.assetMappings[assetId] ||
+        !input.operations.length ||
         input.operations.some(
-          (other) =>
-            other.operationId !== operation.operationId &&
-            (referencedAuthoringAssets(other).has(assetId.toLowerCase()) ||
-              (other.targetId === operation.targetId &&
-                (other.type === "lesson.update" ||
-                  other.type === "lesson.delete" ||
-                  other.type === "lesson.block.replace" ||
-                  (other.type === "lesson.metadata.update" &&
-                    other.payload.description !== undefined) ||
-                  (other.type === "lesson.image.insert" &&
-                    other.payload.anchorBlockId === operation.payload.anchorBlockId &&
-                    other.payload.position === operation.payload.position)))),
+          (operation) =>
+            !Value.Check(authoringOperationSchema, operation) || operation.type === "course.create",
         )
-      )
+      ) {
         throw new BadRequestException("courseAuthoring.errors.invalidOperations");
-    }
-    if (
-      input.operations.some((operation) =>
-        operation.dependencies.some((id) => !operationIds.has(id)),
-      )
-    ) {
-      throw new BadRequestException("courseAuthoring.errors.missingDependency");
-    }
-    return this.applications.applyOnce(
-      {
-        tenantId: actor.tenantId,
-        actorId: actor.userId,
-        courseId: input.courseId,
-        sessionId: input.sessionId,
-        exportId: input.exportId,
-        exportHash: input.exportHash,
-      },
-      async (transaction) => {
-        // Serializes competing applies; manual writes are protected by row locks and baseline checks below.
-        await transaction.execute(
-          sql`select pg_advisory_xact_lock(hashtextextended(${`${actor.tenantId}:course:${input.courseId}`}, 0))`,
-        );
-        const lockedCourses = await transaction
-          .select({ id: courses.id, description: courses.description })
-          .from(courses)
-          .where(and(eq(courses.id, input.courseId), eq(courses.tenantId, actor.tenantId)))
-          .for("update");
-        await transaction
-          .select({ id: chapters.id })
-          .from(chapters)
-          .where(eq(chapters.courseId, input.courseId))
-          .for("update");
-        const lockedLessons = await transaction
-          .select({ id: lessons.id, description: lessons.description })
-          .from(lessons)
-          .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-          .where(eq(chapters.courseId, input.courseId))
-          .for("update");
-        await transaction
-          .select({ id: aiMentorConfigurations.id })
-          .from(aiMentorConfigurations)
-          .innerJoin(
-            aiMentorLessons,
-            eq(aiMentorLessons.id, aiMentorConfigurations.aiMentorLessonId),
+      }
+      const operationIds = new Set(input.operations.map((operation) => operation.operationId));
+      if (operationIds.size !== input.operations.length)
+        throw new BadRequestException("courseAuthoring.errors.duplicateOperation");
+      for (const operation of input.operations) {
+        if (operation.type !== "lesson.image.insert") continue;
+        const { assetId, altText } = operation.payload;
+        if (
+          !altText.trim() ||
+          (operation.payload.caption !== null && !operation.payload.caption.trim()) ||
+          !ALLOWED_LESSON_IMAGE_FILE_TYPES.includes(input.assetMimeTypes[assetId]) ||
+          !input.assetMappings[assetId] ||
+          input.operations.some(
+            (other) =>
+              other.operationId !== operation.operationId &&
+              (referencedAuthoringAssets(other).has(assetId.toLowerCase()) ||
+                (other.targetId === operation.targetId &&
+                  (other.type === "lesson.update" ||
+                    other.type === "lesson.delete" ||
+                    other.type === "lesson.block.replace" ||
+                    (other.type === "lesson.metadata.update" &&
+                      other.payload.description !== undefined) ||
+                    (other.type === "lesson.image.insert" &&
+                      other.payload.anchorBlockId === operation.payload.anchorBlockId &&
+                      other.payload.position === operation.payload.position)))),
           )
-          .innerJoin(lessons, eq(lessons.id, aiMentorLessons.lessonId))
-          .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-          .where(eq(chapters.courseId, input.courseId))
-          .for("update", { of: aiMentorConfigurations });
-        await transaction
-          .select({ id: aiJudgeConfigurations.id })
-          .from(aiJudgeConfigurations)
-          .innerJoin(
-            aiMentorLessons,
-            eq(aiMentorLessons.id, aiJudgeConfigurations.aiMentorLessonId),
-          )
-          .innerJoin(lessons, eq(lessons.id, aiMentorLessons.lessonId))
-          .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-          .where(eq(chapters.courseId, input.courseId))
-          .for("update", { of: aiJudgeConfigurations });
-        await transaction
-          .select({ id: assessments.id })
-          .from(assessments)
-          .innerJoin(lessons, eq(lessons.id, assessments.lessonId))
-          .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-          .where(eq(chapters.courseId, input.courseId))
-          .for("update", { of: assessments });
-        await this.contextService.authorize(input.courseId, actor);
-        const lockedQuestions = await transaction
-          .select({
-            prompt: assessmentQuestions.prompt,
-            description: assessmentQuestions.description,
-          })
-          .from(assessmentQuestions)
-          .innerJoin(assessments, eq(assessments.id, assessmentQuestions.assessmentId))
-          .innerJoin(lessons, eq(lessons.id, assessments.lessonId))
-          .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-          .where(eq(chapters.courseId, input.courseId))
-          .for("update", { of: assessmentQuestions });
-        const allowedMedia = collectAuthoringMediaUrls([
-          ...lockedCourses.flatMap((course) => Object.values(course.description ?? {})),
-          ...lockedLessons.flatMap((lesson) => Object.values(lesson.description ?? {})),
-          ...lockedQuestions.flatMap((question) => [
-            ...Object.values(question.prompt ?? {}),
-            ...Object.values(question.description ?? {}),
-          ]),
-        ]);
-        const mappings: Record<string, string> = {};
-        const createdIds = new Set(
-          input.operations
-            .filter(
-              (operation) =>
-                operation.type === "chapter.create" || operation.type === "lesson.create",
-            )
-            .map((operation) => operation.targetId),
-        );
-        const createOperations = input.operations.filter(
-          (operation) => operation.type === "chapter.create" || operation.type === "lesson.create",
-        );
-        if (createdIds.size !== createOperations.length)
-          throw new BadRequestException("courseAuthoring.errors.duplicateTarget");
-        // Every baseline is checked against the same locked pre-apply state.
-        const contexts = new Map<
-          AuthoringOperation["language"],
-          Awaited<ReturnType<typeof this.contextService.getContext>>
-        >();
-        for (const language of new Set(input.operations.map((operation) => operation.language))) {
-          contexts.set(
-            language,
-            await this.contextService.getContext(input.courseId, { language }, actor),
+        )
+          throw new BadRequestException("courseAuthoring.errors.invalidOperations");
+      }
+      if (
+        input.operations.some((operation) =>
+          operation.dependencies.some((id) => !operationIds.has(id)),
+        )
+      ) {
+        throw new BadRequestException("courseAuthoring.errors.missingDependency");
+      }
+      return this.applications.applyOnce(
+        {
+          tenantId: actor.tenantId,
+          actorId: actor.userId,
+          courseId: input.courseId,
+          sessionId: input.sessionId,
+          exportId: input.exportId,
+          exportHash: input.exportHash,
+        },
+        async (transaction) => {
+          // Serializes competing applies; manual writes are protected by row locks and baseline checks below.
+          await transaction.execute(
+            sql`select pg_advisory_xact_lock(hashtextextended(${`${actor.tenantId}:course:${input.courseId}`}, 0))`,
           );
-        }
-        for (const operation of input.operations) {
-          const context = contexts.get(operation.language);
-          if (!context) throw new BadRequestException("courseAuthoring.errors.invalidOperations");
-          const chapter = context.chapters.find((item) => item.id === operation.targetId);
-          const lesson = context.chapters
-            .flatMap((item) => item.lessons)
-            .find((item) => item.id === operation.targetId);
-          if (
-            !input.acknowledgeAssessmentChanges &&
-            ((lesson &&
-              lesson.assessmentAttemptCount > 0 &&
-              (operation.type === "lesson.update" || operation.type === "lesson.delete")) ||
-              (operation.type === "chapter.delete" &&
-                chapter?.lessons.some((item) => item.assessmentAttemptCount > 0)))
-          )
-            throw new ConflictException(
-              "courseAuthoring.errors.assessmentAttemptsAcknowledgementRequired",
-            );
-          let actualHash =
-            operation.targetId === input.courseId
-              ? context.baselineHash
-              : (chapter?.baselineHash ?? lesson?.baselineHash);
-          if (operation.type === "chapter.delete") actualHash = chapter?.deletionBaselineHash;
-          if (operation.type === "lesson.metadata.update" && !lesson)
-            throw new BadRequestException("courseAuthoring.errors.targetOutsideCourse");
-          if (operation.type === "lesson.image.insert") {
-            if (!lesson || lesson.lessonType !== "content" || createdIds.has(operation.targetId))
-              throw new BadRequestException("courseAuthoring.errors.invalidBlockTarget");
-            const [content] = await transaction
-              .select({ description: lessons.description })
-              .from(lessons)
-              .where(eq(lessons.id, operation.targetId));
-            // Validate the anchor against the locked baseline before any resource writes.
-            try {
-              insertCourseAuthoringBlock({
-                content: content?.description?.[operation.language] ?? "",
-                anchorBlockId: operation.payload.anchorBlockId,
-                blockId: operation.payload.assetId,
-                position: operation.payload.position,
-                html: authoringImageFigure(operation.payload),
-              });
-            } catch (error) {
-              if (error instanceof CourseAuthoringBlockError)
-                throw new BadRequestException("courseAuthoring.errors.invalidBlockTarget");
-              throw error;
-            }
-          }
-          if (operation.type === "lesson.block.replace" && lesson) {
-            if (lesson.lessonType !== "content")
-              throw new BadRequestException("courseAuthoring.errors.invalidBlockTarget");
-            const [content] = await transaction
-              .select({ description: lessons.description })
-              .from(lessons)
-              .where(eq(lessons.id, operation.targetId));
-            actualHash = getCourseAuthoringBlocks(
-              content?.description?.[operation.language] ?? "",
-            ).find((block) => block.id === operation.payload.blockId)?.baselineHash;
-          }
-          if (
-            (operation.type === "chapter.create" || operation.type === "lesson.create") &&
-            actualHash
-          ) {
-            throw new ConflictException("courseAuthoring.errors.targetAlreadyExists");
-          }
-          if (operation.type.startsWith("course.") && operation.targetId !== input.courseId) {
-            throw new BadRequestException("courseAuthoring.errors.targetOutsideCourse");
-          }
-          if (
-            operation.type === "course.metadata.update" ||
-            operation.type === "course.settings.update"
-          ) {
-            const fields = Object.keys(operation.payload);
-            if (
-              !fields.length ||
-              fields.some(
-                (field) =>
-                  !operation.fieldBaselines?.[field] ||
-                  operation.fieldBaselines[field] !== context.fieldHashes[field],
+          const lockedCourses = await transaction
+            .select({ id: courses.id, description: courses.description })
+            .from(courses)
+            .where(and(eq(courses.id, input.courseId), eq(courses.tenantId, actor.tenantId)))
+            .for("update");
+          await transaction
+            .select({ id: chapters.id })
+            .from(chapters)
+            .where(chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING))
+            .for("update");
+          const lockedLessons = await transaction
+            .select({ id: lessons.id, description: lessons.description })
+            .from(lessons)
+            .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
+            .where(chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING))
+            .for("update");
+          await transaction
+            .select({ id: aiMentorConfigurations.id })
+            .from(aiMentorConfigurations)
+            .innerJoin(
+              aiMentorLessons,
+              eq(aiMentorLessons.id, aiMentorConfigurations.aiMentorLessonId),
+            )
+            .innerJoin(lessons, eq(lessons.id, aiMentorLessons.lessonId))
+            .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
+            .where(chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING))
+            .for("update", { of: aiMentorConfigurations });
+          await transaction
+            .select({ id: aiJudgeConfigurations.id })
+            .from(aiJudgeConfigurations)
+            .innerJoin(
+              aiMentorLessons,
+              eq(aiMentorLessons.id, aiJudgeConfigurations.aiMentorLessonId),
+            )
+            .innerJoin(lessons, eq(lessons.id, aiMentorLessons.lessonId))
+            .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
+            .where(chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING))
+            .for("update", { of: aiJudgeConfigurations });
+          await transaction
+            .select({ id: assessments.id })
+            .from(assessments)
+            .innerJoin(lessons, eq(lessons.id, assessments.lessonId))
+            .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
+            .where(chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING))
+            .for("update", { of: assessments });
+          await this.contextService.authorize(input.courseId, actor);
+          const lockedQuestions = await transaction
+            .select({
+              prompt: assessmentQuestions.prompt,
+              description: assessmentQuestions.description,
+            })
+            .from(assessmentQuestions)
+            .innerJoin(assessments, eq(assessments.id, assessmentQuestions.assessmentId))
+            .innerJoin(lessons, eq(lessons.id, assessments.lessonId))
+            .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
+            .where(chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING))
+            .for("update", { of: assessmentQuestions });
+          const allowedMedia = collectAuthoringMediaUrls([
+            ...lockedCourses.flatMap((course) => Object.values(course.description ?? {})),
+            ...lockedLessons.flatMap((lesson) => Object.values(lesson.description ?? {})),
+            ...lockedQuestions.flatMap((question) => [
+              ...Object.values(question.prompt ?? {}),
+              ...Object.values(question.description ?? {}),
+            ]),
+          ]);
+          const mappings: Record<string, string> = {};
+          const createdIds = new Set(
+            input.operations
+              .filter(
+                (operation) =>
+                  operation.type === "chapter.create" || operation.type === "lesson.create",
               )
+              .map((operation) => operation.targetId),
+          );
+          const createOperations = input.operations.filter(
+            (operation) =>
+              operation.type === "chapter.create" || operation.type === "lesson.create",
+          );
+          if (createdIds.size !== createOperations.length)
+            throw new BadRequestException("courseAuthoring.errors.duplicateTarget");
+          // Every baseline is checked against the same locked pre-apply state.
+          const contexts = new Map<
+            AuthoringOperation["language"],
+            Awaited<ReturnType<typeof this.contextService.getContext>>
+          >();
+          for (const language of new Set(input.operations.map((operation) => operation.language))) {
+            contexts.set(
+              language,
+              await this.contextService.getContext(input.courseId, { language }, actor),
+            );
+          }
+          for (const operation of input.operations) {
+            const context = contexts.get(operation.language);
+            if (!context) throw new BadRequestException("courseAuthoring.errors.invalidOperations");
+            const chapter = context.chapters.find((item) => item.id === operation.targetId);
+            const lesson = context.chapters
+              .flatMap((item) => item.lessons)
+              .find((item) => item.id === operation.targetId);
+            if (
+              !input.acknowledgeAssessmentChanges &&
+              ((lesson &&
+                lesson.assessmentAttemptCount > 0 &&
+                (operation.type === "lesson.update" || operation.type === "lesson.delete")) ||
+                (operation.type === "chapter.delete" &&
+                  chapter?.lessons.some((item) => item.assessmentAttemptCount > 0)))
+            )
+              throw new ConflictException(
+                "courseAuthoring.errors.assessmentAttemptsAcknowledgementRequired",
+              );
+            let actualHash =
+              operation.targetId === input.courseId
+                ? context.baselineHash
+                : (chapter?.baselineHash ?? lesson?.baselineHash);
+            if (operation.type === "chapter.delete") actualHash = chapter?.deletionBaselineHash;
+            if (operation.type === "lesson.metadata.update" && !lesson)
+              throw new BadRequestException("courseAuthoring.errors.targetOutsideCourse");
+            if (operation.type === "lesson.image.insert") {
+              if (!lesson || lesson.lessonType !== "content" || createdIds.has(operation.targetId))
+                throw new BadRequestException("courseAuthoring.errors.invalidBlockTarget");
+              const [content] = await transaction
+                .select({ description: lessons.description })
+                .from(lessons)
+                .where(eq(lessons.id, operation.targetId));
+              // Validate the anchor against the locked baseline before any resource writes.
+              try {
+                insertCourseAuthoringBlock({
+                  content: content?.description?.[operation.language] ?? "",
+                  anchorBlockId: operation.payload.anchorBlockId,
+                  blockId: operation.payload.assetId,
+                  position: operation.payload.position,
+                  html: authoringImageFigure(operation.payload),
+                });
+              } catch (error) {
+                if (error instanceof CourseAuthoringBlockError)
+                  throw new BadRequestException("courseAuthoring.errors.invalidBlockTarget");
+                throw error;
+              }
+            }
+            if (operation.type === "lesson.block.replace" && lesson) {
+              if (lesson.lessonType !== "content")
+                throw new BadRequestException("courseAuthoring.errors.invalidBlockTarget");
+              const [content] = await transaction
+                .select({ description: lessons.description })
+                .from(lessons)
+                .where(eq(lessons.id, operation.targetId));
+              actualHash = getCourseAuthoringBlocks(
+                content?.description?.[operation.language] ?? "",
+              ).find((block) => block.id === operation.payload.blockId)?.baselineHash;
+            }
+            if (
+              (operation.type === "chapter.create" || operation.type === "lesson.create") &&
+              actualHash
+            ) {
+              throw new ConflictException("courseAuthoring.errors.targetAlreadyExists");
+            }
+            if (operation.type.startsWith("course.") && operation.targetId !== input.courseId) {
+              throw new BadRequestException("courseAuthoring.errors.targetOutsideCourse");
+            }
+            if (
+              operation.type === "course.metadata.update" ||
+              operation.type === "course.settings.update"
+            ) {
+              const fields = Object.keys(operation.payload);
+              if (
+                !fields.length ||
+                fields.some(
+                  (field) =>
+                    !operation.fieldBaselines?.[field] ||
+                    operation.fieldBaselines[field] !== context.fieldHashes[field],
+                )
+              ) {
+                throw new ConflictException("courseAuthoring.errors.baselineChanged");
+              }
+              if (
+                Object.keys(operation.fieldBaselines ?? {}).some((field) => !fields.includes(field))
+              ) {
+                throw new BadRequestException("courseAuthoring.errors.invalidFieldBaseline");
+              }
+              actualHash = operation.baselineHash ?? undefined;
+            }
+            if (operation.type === "chapter.reorder") {
+              const ids = context.chapters.map((item) => item.id);
+              if (
+                operation.targetId !== input.courseId ||
+                operation.payload.orderedIds.length !== ids.length ||
+                operation.payload.orderedIds.some((id) => !ids.includes(id))
+              ) {
+                throw new BadRequestException("courseAuthoring.errors.invalidReorder");
+              }
+            }
+            if (operation.type === "lesson.reorder") {
+              const ids = chapter?.lessons.map((item) => item.id) ?? [];
+              if (
+                !chapter ||
+                operation.payload.orderedIds.length !== ids.length ||
+                operation.payload.orderedIds.some((id) => !ids.includes(id))
+              ) {
+                throw new BadRequestException("courseAuthoring.errors.invalidReorder");
+              }
+            }
+            if (
+              operation.type === "lesson.update" &&
+              lesson &&
+              !chapter &&
+              !context.chapters.some(
+                (item) =>
+                  item.id === operation.chapterId &&
+                  item.lessons.some((entry) => entry.id === lesson.id),
+              )
+            ) {
+              throw new BadRequestException("courseAuthoring.errors.targetOutsideCourse");
+            }
+            if (
+              operation.type !== "course.metadata.update" &&
+              operation.type !== "course.settings.update" &&
+              !createdIds.has(operation.targetId) &&
+              (!actualHash || actualHash !== operation.baselineHash)
             ) {
               throw new ConflictException("courseAuthoring.errors.baselineChanged");
             }
-            if (
-              Object.keys(operation.fieldBaselines ?? {}).some((field) => !fields.includes(field))
-            ) {
-              throw new BadRequestException("courseAuthoring.errors.invalidFieldBaseline");
-            }
-            actualHash = operation.baselineHash ?? undefined;
           }
-          if (operation.type === "chapter.reorder") {
-            const ids = context.chapters.map((item) => item.id);
-            if (
-              operation.targetId !== input.courseId ||
-              operation.payload.orderedIds.length !== ids.length ||
-              operation.payload.orderedIds.some((id) => !ids.includes(id))
-            ) {
-              throw new BadRequestException("courseAuthoring.errors.invalidReorder");
-            }
+          try {
+            const checksums = Object.values(input.sourceImages ?? {}).map(
+              ({ checksum }) => checksum,
+            );
+            const originals = checksums.length
+              ? await transaction
+                  .select({ id: resources.id, reference: resources.reference })
+                  .from(resources)
+                  .innerJoin(resourceEntity, eq(resourceEntity.resourceId, resources.id))
+                  .innerJoin(lessons, eq(lessons.id, resourceEntity.entityId))
+                  .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
+                  .where(
+                    and(
+                      chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING),
+                      eq(resources.tenantId, actor.tenantId),
+                      eq(resourceEntity.entityType, "lesson"),
+                      inArray(sql<string>`split_part(${resources.reference}, '/', 6)`, checksums),
+                    ),
+                  )
+              : [];
+            const appliedOperations = orderCourseAuthoringOperations(input.operations);
+            // Snapshot labels before either side of a transfer can remove the source figure.
+            const originalImageLabels = originalCourseImageLabels(
+              input.operations,
+              input.sourceImages ?? {},
+              originals,
+              lockedLessons,
+              actor.tenantId,
+            );
+            const prepared = { ...input, originalImageLabels };
+            for (const operation of appliedOperations)
+              await this.execute(operation, prepared, actor, mappings, allowedMedia);
+            const finalChapters = await transaction
+              .select({ id: chapters.id })
+              .from(chapters)
+              .where(chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING))
+              .orderBy(asc(chapters.displayOrder), asc(chapters.id));
+            const finalLessons = await transaction
+              .select({ id: lessons.id, chapterId: lessons.chapterId })
+              .from(lessons)
+              .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
+              .where(chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING))
+              .orderBy(asc(lessons.displayOrder), asc(lessons.id));
+            const groups: CourseAuthoringOrderGroup[] = [
+              { kind: "chapter", orderedIds: finalChapters.map((chapter) => chapter.id) },
+              ...finalChapters.map((chapter) => ({
+                kind: "lesson" as const,
+                chapterId: chapter.id,
+                orderedIds: finalLessons
+                  .filter((lesson) => lesson.chapterId === chapter.id)
+                  .map((lesson) => lesson.id),
+              })),
+            ];
+            const resolvedOperations = appliedOperations.map((operation) => ({
+              ...operation,
+              targetId: mappings[operation.targetId] ?? operation.targetId,
+              ...("chapterId" in operation
+                ? { chapterId: mappings[operation.chapterId] ?? operation.chapterId }
+                : {}),
+              ...(operation.type === "chapter.reorder" || operation.type === "lesson.reorder"
+                ? {
+                    payload: {
+                      orderedIds: operation.payload.orderedIds.map((id) => mappings[id] ?? id),
+                    },
+                  }
+                : {}),
+            }));
+            for (const group of planCourseAuthoringOrder(groups, resolvedOperations))
+              for (const [index, id] of group.orderedIds.entries()) {
+                if (group.kind === "chapter")
+                  await this.chapterService.updateChapterDisplayOrder({
+                    chapterId: id,
+                    displayOrder: index + 1,
+                    currentUser: actor,
+                  });
+                else
+                  await this.lessonService.updateLessonDisplayOrder({
+                    lessonId: id,
+                    displayOrder: index + 1,
+                    currentUser: actor,
+                  });
+              }
+            return {
+              applicationId: randomUUID(),
+              exportHash: input.exportHash,
+              status: "applied" as const,
+              exportId: input.exportId,
+              courseId: input.courseId,
+              sessionId: input.sessionId,
+              appliedOperationIds: appliedOperations.map((operation) => operation.operationId),
+              entityMappings: mappings,
+              assetMappings: input.assetMappings,
+            };
+          } catch (error) {
+            if (error instanceof CourseAuthoringBlockError)
+              throw new BadRequestException("courseAuthoring.errors.invalidBlockTarget");
+            if (error instanceof CourseAuthoringOrderError)
+              throw new BadRequestException(error.message);
+            throw error;
           }
-          if (operation.type === "lesson.reorder") {
-            const ids = chapter?.lessons.map((item) => item.id) ?? [];
-            if (
-              !chapter ||
-              operation.payload.orderedIds.length !== ids.length ||
-              operation.payload.orderedIds.some((id) => !ids.includes(id))
-            ) {
-              throw new BadRequestException("courseAuthoring.errors.invalidReorder");
-            }
-          }
-          if (
-            operation.type === "lesson.update" &&
-            lesson &&
-            !chapter &&
-            !context.chapters.some(
-              (item) =>
-                item.id === operation.chapterId &&
-                item.lessons.some((entry) => entry.id === lesson.id),
-            )
-          ) {
-            throw new BadRequestException("courseAuthoring.errors.targetOutsideCourse");
-          }
-          if (
-            operation.type !== "course.metadata.update" &&
-            operation.type !== "course.settings.update" &&
-            !createdIds.has(operation.targetId) &&
-            (!actualHash || actualHash !== operation.baselineHash)
-          ) {
-            throw new ConflictException("courseAuthoring.errors.baselineChanged");
-          }
-        }
-        try {
-          const checksums = Object.values(input.sourceImages ?? {}).map(({ checksum }) => checksum);
-          const originals = checksums.length
-            ? await transaction
-                .select({ id: resources.id, reference: resources.reference })
-                .from(resources)
-                .innerJoin(resourceEntity, eq(resourceEntity.resourceId, resources.id))
-                .innerJoin(lessons, eq(lessons.id, resourceEntity.entityId))
-                .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-                .where(
-                  and(
-                    eq(chapters.courseId, input.courseId),
-                    eq(resources.tenantId, actor.tenantId),
-                    eq(resourceEntity.entityType, "lesson"),
-                    inArray(sql<string>`split_part(${resources.reference}, '/', 6)`, checksums),
-                  ),
-                )
-            : [];
-          const appliedOperations = orderCourseAuthoringOperations(input.operations);
-          // Snapshot labels before either side of a transfer can remove the source figure.
-          const originalImageLabels = originalCourseImageLabels(
-            input.operations,
-            input.sourceImages ?? {},
-            originals,
-            lockedLessons,
-            actor.tenantId,
-          );
-          const prepared = { ...input, originalImageLabels };
-          for (const operation of appliedOperations)
-            await this.execute(operation, prepared, actor, mappings, allowedMedia);
-          const finalChapters = await transaction
-            .select({ id: chapters.id })
-            .from(chapters)
-            .where(eq(chapters.courseId, input.courseId))
-            .orderBy(asc(chapters.displayOrder), asc(chapters.id));
-          const finalLessons = await transaction
-            .select({ id: lessons.id, chapterId: lessons.chapterId })
-            .from(lessons)
-            .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-            .where(eq(chapters.courseId, input.courseId))
-            .orderBy(asc(lessons.displayOrder), asc(lessons.id));
-          const groups: CourseAuthoringOrderGroup[] = [
-            { kind: "chapter", orderedIds: finalChapters.map((chapter) => chapter.id) },
-            ...finalChapters.map((chapter) => ({
-              kind: "lesson" as const,
-              chapterId: chapter.id,
-              orderedIds: finalLessons
-                .filter((lesson) => lesson.chapterId === chapter.id)
-                .map((lesson) => lesson.id),
-            })),
-          ];
-          const resolvedOperations = appliedOperations.map((operation) => ({
-            ...operation,
-            targetId: mappings[operation.targetId] ?? operation.targetId,
-            ...("chapterId" in operation
-              ? { chapterId: mappings[operation.chapterId] ?? operation.chapterId }
-              : {}),
-            ...(operation.type === "chapter.reorder" || operation.type === "lesson.reorder"
-              ? {
-                  payload: {
-                    orderedIds: operation.payload.orderedIds.map((id) => mappings[id] ?? id),
-                  },
-                }
-              : {}),
-          }));
-          for (const group of planCourseAuthoringOrder(groups, resolvedOperations))
-            for (const [index, id] of group.orderedIds.entries()) {
-              if (group.kind === "chapter")
-                await this.chapterService.updateChapterDisplayOrder({
-                  chapterId: id,
-                  displayOrder: index + 1,
-                  currentUser: actor,
-                });
-              else
-                await this.lessonService.updateLessonDisplayOrder({
-                  lessonId: id,
-                  displayOrder: index + 1,
-                  currentUser: actor,
-                });
-            }
-          return {
-            applicationId: randomUUID(),
-            exportHash: input.exportHash,
-            status: "applied" as const,
-            exportId: input.exportId,
-            courseId: input.courseId,
-            sessionId: input.sessionId,
-            appliedOperationIds: appliedOperations.map((operation) => operation.operationId),
-            entityMappings: mappings,
-            assetMappings: input.assetMappings,
-          };
-        } catch (error) {
-          if (error instanceof CourseAuthoringBlockError)
-            throw new BadRequestException("courseAuthoring.errors.invalidBlockTarget");
-          if (error instanceof CourseAuthoringOrderError)
-            throw new BadRequestException(error.message);
-          throw error;
-        }
-      },
-      Object.values(input.assetMappings),
-    );
+        },
+        Object.values(input.assetMappings),
+      );
+    });
   }
 
   /** Applies one operation in dependency order using native domain services. */
@@ -666,7 +677,12 @@ export class CourseAuthoringApplyService {
         const [chapter] = await this.db
           .select({ id: chapters.id })
           .from(chapters)
-          .where(and(eq(chapters.id, chapterId), eq(chapters.courseId, input.courseId)));
+          .where(
+            and(
+              eq(chapters.id, chapterId),
+              chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING),
+            ),
+          );
         if (!chapter) throw new BadRequestException("courseAuthoring.errors.targetOutsideCourse");
         const payload = operation.payload;
         if (operation.type === "lesson.update") {
@@ -709,7 +725,7 @@ export class CourseAuthoringApplyService {
               .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
               .where(
                 and(
-                  eq(chapters.courseId, input.courseId),
+                  chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING),
                   eq(resourceEntity.entityType, ENTITY_TYPES.ASSESSMENT_QUESTION),
                   inArray(resources.reference, existingImageKeys),
                 ),
@@ -1099,7 +1115,7 @@ export class CourseAuthoringApplyService {
         .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
         .where(
           and(
-            eq(chapters.courseId, input.courseId),
+            chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING),
             eq(resourceEntity.entityType, "lesson"),
             inArray(resourceEntity.resourceId, existingIds),
           ),
@@ -1149,10 +1165,7 @@ export class CourseAuthoringApplyService {
         if (original.caption !== null) {
           proposedCaption.remove();
           figure.append($("<figcaption></figcaption>").text(original.caption));
-        } else if (
-          following.is("p") &&
-          proposedCaption.text().trim() === following.text().trim()
-        ) {
+        } else if (following.is("p") && proposedCaption.text().trim() === following.text().trim()) {
           proposedCaption.remove();
         }
       }

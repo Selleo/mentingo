@@ -13,6 +13,7 @@ import {
   type Lesson,
   LessonType,
 } from "~/modules/Admin/EditCourse/EditCourse.types";
+import { useDraftHandoffReset } from "~/modules/Admin/EditCourse/hooks/useDraftHandoffReset";
 
 import { contentLessonFormSchema } from "../validators/useContentLessonFormSchema";
 
@@ -51,7 +52,7 @@ export const useContentLessonForm = ({
     },
   });
 
-  const { reset } = form;
+  const reset = useDraftHandoffReset(form, lessonToEdit?.id);
 
   useEffect(() => {
     if (lessonToEdit) {

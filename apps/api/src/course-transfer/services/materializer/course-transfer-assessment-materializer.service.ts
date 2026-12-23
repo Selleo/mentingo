@@ -1,16 +1,26 @@
+import { randomUUID } from "node:crypto";
+
 import { Injectable } from "@nestjs/common";
-import { ENTITY_TYPES, type LocalizedText, MASTER_COURSE_ENTITY_TYPES } from "@repo/shared";
-import { v5 as uuidv5 } from "uuid";
+import {
+  ENTITY_TYPES,
+  isSupportedLanguage,
+  type LocalizedText,
+  MASTER_COURSE_ENTITY_TYPES,
+} from "@repo/shared";
+import { uniq, uniqBy } from "lodash";
 
 import { COURSE_TRANSFER_RESOURCE_GROUPS } from "src/course-transfer/course-transfer.constants";
 import { CourseTransferGraphRepository } from "src/course-transfer/repositories/course-transfer-graph.repository";
 import { getCopiedInternalReference } from "src/course-transfer/utils/course-transfer-graph.utils";
 import {
+  assignUnknownLocalizedBlankMarkers,
+  getCopiedBlankIdsInQuizOrder,
   getQuestionBlankMarkerMap,
   isFillInTheBlanksQuestion,
   mapTargetAssessmentValues,
   omitCopiedRowFields,
   rewriteLocalizedBlankAnswerIds,
+  toTargetDetailId,
 } from "src/course-transfer/utils/course-transfer-materializer.utils";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 import { assessmentQuestionChoiceOptions } from "src/storage/schema";
@@ -101,13 +111,13 @@ export class CourseTransferAssessmentMaterializerService {
 
     await this.syncAssessmentSettings(params.sourceSnapshot, params.lessonMap);
 
-    for (const sourceQuestion of params.sourceSnapshot.questions) {
+    const copiedQuestions = params.sourceSnapshot.questions.flatMap((sourceQuestion) => {
       const mappedLessonId = params.lessonMap.get(sourceQuestion.lessonId);
-      if (!mappedLessonId) continue;
+      if (!mappedLessonId) return [];
       const sourceAssessment = params.sourceSnapshot.assessments.find(
         (assessment) => assessment.lessonId === sourceQuestion.lessonId,
       );
-      if (!sourceAssessment) continue;
+      if (!sourceAssessment) return [];
 
       const duplicatedQuestionValues = omitCopiedRowFields(sourceQuestion, [
         "id",
@@ -118,31 +128,37 @@ export class CourseTransferAssessmentMaterializerService {
         "tenantId",
       ] as const);
 
-      const targetQuestionId = await this.createTargetQuestion(
-        {
-          ...duplicatedQuestionValues,
-          lessonId: mappedLessonId,
-          prompt: toJsonbBuildObject(sourceQuestion.prompt),
-          description: toNullableJsonbBuildObject(sourceQuestion.description),
-          title: toJsonbBuildObject(sourceQuestion.title),
-          solutionExplanation: toNullableJsonbBuildObject(sourceQuestion.solutionExplanation),
-          correctFeedback: toNullableJsonbBuildObject(sourceQuestion.correctFeedback),
-          incorrectFeedback: toNullableJsonbBuildObject(sourceQuestion.incorrectFeedback),
-          photoS3Key: getCopiedInternalReference(
-            params.resourceCollection,
-            COURSE_TRANSFER_RESOURCE_GROUPS.QUESTIONS,
-            ENTITY_TYPES.QUESTION,
-            sourceQuestion.id,
-            "photoS3Key",
-            sourceQuestion.photoS3Key,
-          ),
-          authorId: params.targetAuthorId,
-        },
-        mapTargetAssessmentValues(sourceAssessment, mappedLessonId),
-      );
-
+      const targetQuestionId = randomUUID();
       questionMap.set(sourceQuestion.id, targetQuestionId);
-    }
+
+      return [
+        {
+          id: targetQuestionId,
+          assessmentValues: mapTargetAssessmentValues(sourceAssessment, mappedLessonId),
+          values: {
+            ...duplicatedQuestionValues,
+            lessonId: mappedLessonId,
+            prompt: toJsonbBuildObject(sourceQuestion.prompt),
+            description: toNullableJsonbBuildObject(sourceQuestion.description),
+            title: toJsonbBuildObject(sourceQuestion.title),
+            solutionExplanation: toNullableJsonbBuildObject(sourceQuestion.solutionExplanation),
+            correctFeedback: toNullableJsonbBuildObject(sourceQuestion.correctFeedback),
+            incorrectFeedback: toNullableJsonbBuildObject(sourceQuestion.incorrectFeedback),
+            photoS3Key: getCopiedInternalReference(
+              params.resourceCollection,
+              COURSE_TRANSFER_RESOURCE_GROUPS.QUESTIONS,
+              ENTITY_TYPES.QUESTION,
+              sourceQuestion.id,
+              "photoS3Key",
+              sourceQuestion.photoS3Key,
+            ),
+            authorId: params.targetAuthorId,
+          },
+        },
+      ];
+    });
+
+    await this.createTargetQuestions(copiedQuestions);
 
     return questionMap;
   }
@@ -202,27 +218,33 @@ export class CourseTransferAssessmentMaterializerService {
   async duplicateOptions(params: DuplicateOptionsParams) {
     const optionMap = new Map<UUIDType, UUIDType>();
 
-    for (const sourceOption of params.sourceSnapshot.options) {
+    const targetOptions = params.sourceSnapshot.options.flatMap((sourceOption) => {
       const mappedQuestionId = params.questionMap.get(sourceOption.questionId);
-      if (!mappedQuestionId) continue;
+      if (!mappedQuestionId) return [];
 
-      const duplicatedOptionValues = omitCopiedRowFields(sourceOption, [
-        "id",
-        "createdAt",
-        "updatedAt",
-        "questionId",
-        "tenantId",
-      ] as const);
+      const [optionTextEntry] = Object.entries(sourceOption.optionText ?? {});
+      if (!optionTextEntry) return [];
 
-      const targetOptionId = await this.courseTransferGraphRepository.createTargetOption({
-        ...duplicatedOptionValues,
-        questionId: mappedQuestionId,
-        optionText: toJsonbBuildObject(sourceOption.optionText),
-        matchedWord: toNullableJsonbBuildObject(sourceOption.matchedWord),
-      });
+      const [language, label] = optionTextEntry;
+      if (!isSupportedLanguage(language) || label === undefined) return [];
 
+      const targetOptionId = randomUUID();
       optionMap.set(sourceOption.id, targetOptionId);
-    }
+
+      return [
+        {
+          id: targetOptionId,
+          questionId: mappedQuestionId,
+          language,
+          label,
+          isCorrect: sourceOption.isCorrect,
+          displayOrder: sourceOption.displayOrder,
+          feedback: sourceOption.feedback,
+        },
+      ];
+    });
+
+    await this.courseTransferGraphRepository.createTargetOptions(targetOptions);
 
     return optionMap;
   }
@@ -233,26 +255,26 @@ export class CourseTransferAssessmentMaterializerService {
    */
   async syncAssessmentQuestionDetails(params: SyncAssessmentQuestionDetailsParams) {
     const blankMap = new Map<UUIDType, UUIDType>();
-    const toTargetDetailId = (sourceDetailId: UUIDType) =>
-      uuidv5(sourceDetailId, params.targetCourseId) as UUIDType;
+    const targetDetailIdOf = (sourceDetailId: UUIDType) =>
+      toTargetDetailId(sourceDetailId, params.targetCourseId);
     const targetQuestionIds = [...params.questionMap.values()];
 
     await this.courseTransferGraphRepository.deleteStaleTargetQuestionDetails({
       questionIds: targetQuestionIds,
       scaleOptionIds: params.sourceSnapshot.assessmentQuestionScaleOptions.map(({ id }) =>
-        toTargetDetailId(id),
+        targetDetailIdOf(id),
       ),
       trueFalseStatementIds: params.sourceSnapshot.assessmentQuestionTrueFalseStatements.map(
-        ({ id }) => toTargetDetailId(id),
+        ({ id }) => targetDetailIdOf(id),
       ),
       blankIds: params.sourceSnapshot.assessmentQuestionBlanks.map(({ id }) =>
-        toTargetDetailId(id),
+        targetDetailIdOf(id),
       ),
       dragAndDropOptionIds: params.sourceSnapshot.assessmentQuestionDragAndDropOptions.map(
-        ({ id }) => toTargetDetailId(id),
+        ({ id }) => targetDetailIdOf(id),
       ),
       matchingPairIds: params.sourceSnapshot.assessmentQuestionMatchingPairs.map(({ id }) =>
-        toTargetDetailId(id),
+        targetDetailIdOf(id),
       ),
     });
     await this.courseTransferGraphRepository.parkTargetMatchingPairs(targetQuestionIds);
@@ -263,7 +285,7 @@ export class CourseTransferAssessmentMaterializerService {
       if (!targetQuestionId) continue;
 
       await this.courseTransferGraphRepository.upsertTargetMatchingPair({
-        id: toTargetDetailId(sourcePair.id),
+        id: targetDetailIdOf(sourcePair.id),
         questionId: targetQuestionId,
         language: sourcePair.language,
         displayOrder: sourcePair.displayOrder,
@@ -278,7 +300,7 @@ export class CourseTransferAssessmentMaterializerService {
       if (!targetQuestionId) continue;
 
       await this.courseTransferGraphRepository.upsertTargetScaleOption({
-        id: toTargetDetailId(sourceOption.id),
+        id: targetDetailIdOf(sourceOption.id),
         questionId: targetQuestionId,
         scaleValue: sourceOption.scaleValue,
         displayOrder: sourceOption.displayOrder,
@@ -305,7 +327,7 @@ export class CourseTransferAssessmentMaterializerService {
       if (!targetQuestionId) continue;
 
       await this.courseTransferGraphRepository.upsertTargetTrueFalseStatement({
-        id: toTargetDetailId(sourceStatement.id),
+        id: targetDetailIdOf(sourceStatement.id),
         questionId: targetQuestionId,
         language: sourceStatement.language,
         displayOrder: sourceStatement.displayOrder,
@@ -319,7 +341,7 @@ export class CourseTransferAssessmentMaterializerService {
 
       if (!targetQuestionId) continue;
 
-      const targetBlankId = toTargetDetailId(sourceBlank.id);
+      const targetBlankId = targetDetailIdOf(sourceBlank.id);
 
       await this.courseTransferGraphRepository.upsertTargetBlank({
         id: targetBlankId,
@@ -355,7 +377,7 @@ export class CourseTransferAssessmentMaterializerService {
       if (targetBlankId) blankMap.set(sourceOption.id, targetBlankId);
 
       await this.courseTransferGraphRepository.upsertTargetDragAndDropOption({
-        id: toTargetDetailId(sourceOption.id),
+        id: targetDetailIdOf(sourceOption.id),
         questionId: targetQuestionId,
         language: sourceOption.language,
         label: sourceOption.label,
@@ -406,7 +428,7 @@ export class CourseTransferAssessmentMaterializerService {
       for (const source of rangesBySourceAssessmentId.get(sourceAssessment.id) ?? []) {
         plannedRanges.push({
           targetAssessmentId,
-          targetRangeId: uuidv5(source.id, params.targetCourseId) as UUIDType,
+          targetRangeId: toTargetDetailId(source.id, params.targetCourseId),
           source,
         });
       }
@@ -445,10 +467,16 @@ export class CourseTransferAssessmentMaterializerService {
         ...params,
         blankMap,
       });
-      const prompt = rewriteLocalizedBlankAnswerIds(sourceQuestion.prompt, {
+      const rewrittenPrompt = rewriteLocalizedBlankAnswerIds(sourceQuestion.prompt, {
         ...params,
         blankMap,
       });
+      const prompt = params.repairsUnknownMarkers
+        ? assignUnknownLocalizedBlankMarkers(
+            rewrittenPrompt,
+            getCopiedBlankIdsInQuizOrder(sourceQuestion, params),
+          )
+        : rewrittenPrompt;
 
       await this.courseTransferGraphRepository.updateTargetQuestion(mappedQuestionId, {
         prompt: toJsonbBuildObject(prompt),
@@ -483,6 +511,39 @@ export class CourseTransferAssessmentMaterializerService {
     if (!assessmentId) throw new Error("Target assessment was not created");
 
     return this.courseTransferGraphRepository.createTargetQuestion(assessmentId, values);
+  }
+
+  /** Makes sure each question's lesson has its assessment, then inserts the questions under it. */
+  private async createTargetQuestions(
+    copiedQuestions: {
+      id: UUIDType;
+      assessmentValues: AssessmentUpsertValues;
+      values: QuestionJsonbInsert;
+    }[],
+  ) {
+    if (!copiedQuestions.length) return;
+
+    await this.courseTransferGraphRepository.insertTargetAssessmentsIfMissing(
+      uniqBy(
+        copiedQuestions.map(({ assessmentValues }) => assessmentValues),
+        "lessonId",
+      ),
+    );
+    const assessmentRows = await this.courseTransferGraphRepository.findAssessmentIdsByLessonIds(
+      uniq(copiedQuestions.map(({ values }) => values.lessonId)),
+    );
+    const assessmentIdByLessonId = new Map(
+      assessmentRows.map(({ lessonId, id }) => [lessonId, id]),
+    );
+
+    await this.courseTransferGraphRepository.createTargetQuestions(
+      copiedQuestions.map(({ id, values }) => {
+        const assessmentId = assessmentIdByLessonId.get(values.lessonId);
+        if (!assessmentId) throw new Error("Target assessment was not created");
+
+        return { id, assessmentId, values };
+      }),
+    );
   }
 
   /** Moves existing options to unused negative orders so reordered options cannot collide. */

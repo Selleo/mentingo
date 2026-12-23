@@ -9,6 +9,7 @@ import { jwtModuleOptions } from "src/common/configuration/jwt-module-options";
 import { ContentMarketplaceLineageRepository } from "src/content-marketplace/repositories/content-marketplace-lineage.repository";
 import { ContentMarketplaceClientService } from "src/content-marketplace/services/content-marketplace-client.service";
 import { ContentMarketplaceService } from "src/content-marketplace/services/content-marketplace.service";
+import { CourseVersionModule } from "src/course-versions/course-version.module";
 import { EnvModule } from "src/env/env.module";
 import { OutboxModule } from "src/outbox/outbox.module";
 import { QueueModule } from "src/queue/queue.module";
@@ -33,6 +34,7 @@ import { NativeArchiveModule } from "./native-archive.module";
     EnvModule,
     QueueModule,
     OutboxModule,
+    CourseVersionModule,
     NativeArchiveModule,
   ],
   providers: [
