@@ -418,10 +418,10 @@ vi.mock("./components/AuthoringAssistantMessages", () => ({
         Allow web question
       </button>
       {chatMessages.flatMap((message) =>
-        message.parts.map((part) =>
-          part.type === "data-authoringPart" && part.data.partKind === "text" ? (
-            <p key={part.data.partId}>{part.data.text}</p>
-          ) : null,
+        message.parts.map(
+          (part) =>
+            part.type === "data-authoringPart" &&
+            part.data.partKind === "text" && <p key={part.data.partId}>{part.data.text}</p>,
         ),
       )}
       {proposalGroups?.map((group) => group.content)}
