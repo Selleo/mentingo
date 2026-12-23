@@ -81,9 +81,9 @@
     "unavailable": "Osoba"
   },
   "aiChatGuidance": {
-    "productAnalytics": "Treść rozmów może być analizowana przez dostawcę platformy, aby lepiej poznać potrzeby użytkowników i rozwijać platformę.",
+    "productAnalytics": "Treść zapytań może być analizowana przez dostawcę platformy Mentingo w celu identyfikowania potrzeb użytkowników oraz doskonalenia i rozwijania funkcjonalności platformy. Szczegółowe informacje dotyczące zasad przetwarzania danych osobowych dostępne są w Polityce prywatności.",
     "label": "Wskazówki dotyczące czatu AI",
-    "message": "Zalecamy sprawdzanie poprawności odpowiedzi i unikanie podawania informacji wrażliwych."
+    "message": "Korzystasz z asystenta opartego na sztucznej inteligencji, niezależnie od powyższego generowane odpowiedzi mogą zawierać błędy, dlatego zalecamy ich weryfikację. Zalecamy nie wprowadzać do asystenta danych osobowych, informacji poufnych ani informacji stanowiących tajemnicę przedsiębiorstwa."
   },
   "creator": {
     "previewChanged": "Szkic się zmienił. Sprawdź bieżący podgląd przed zapisem.",
