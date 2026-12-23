@@ -12,6 +12,7 @@ import {
 } from "@repo/shared";
 import { match } from "ts-pattern";
 
+import { videoAsset } from "~/components/VideoPlayer/transcripts/captions";
 import { parseFiniteNumberOrNull } from "~/lib/number";
 
 import { safeEmbedUrl } from "./embedUrl";
@@ -85,6 +86,15 @@ export const canonicalizeExternalUrl = (src: string, provider?: VideoProvider): 
     .otherwise(() => url.toString());
 };
 
+// Older content has no source type, or was saved as external because of that.
+const resolveVideoSourceType = (
+  src: string,
+  sourceType: string | null | undefined,
+): VideoSourceType => {
+  if (videoAsset(src)) return "internal";
+  return isVideoSourceType(sourceType) ? sourceType : "external";
+};
+
 type VideoEmbedAttrsInput = {
   src?: string | null;
   sourceType?: string | null;
@@ -113,9 +123,7 @@ export const normalizeVideoEmbedAttributes = (attrs: VideoEmbedAttrsInput): Vide
   const src = safeEmbedUrl(attrs.src) ?? "";
   const hasError = attrs.hasError === true || attrs.hasError === "true";
 
-  const sourceType: VideoSourceType = match(attrs.sourceType)
-    .when(isVideoSourceType, (value) => value)
-    .otherwise(() => "external");
+  const sourceType = resolveVideoSourceType(src, attrs.sourceType);
 
   const detectedProvider =
     sourceType === "internal" ? VIDEO_EMBED_PROVIDERS.SELF : detectVideoProviderFromUrl(src || "");
@@ -179,9 +187,7 @@ export const getVideoEmbedAttrsFromElement = (element: HTMLElement): VideoEmbedA
   const videoBucketSizeSeconds = element.getAttribute("data-video-bucket-size-seconds") ?? null;
   const processingStatus = element.getAttribute("data-processing-status") ?? null;
 
-  const sourceType: VideoSourceType = match(sourceTypeAttr)
-    .when(isVideoSourceType, (value) => value)
-    .otherwise(() => "external");
+  const sourceType = resolveVideoSourceType(src, sourceTypeAttr);
 
   const provider = match(providerAttr)
     .when(isVideoProvider, (value) => value)

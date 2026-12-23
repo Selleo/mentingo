@@ -129,6 +129,13 @@ export const injectResourcesIntoContent = <T extends ContentResource>(
         $(element).removeAttr("data-processing-status");
       }
 
+      if (resource?.contentType?.startsWith("video/")) {
+        $(element).attr("data-source-type", "internal");
+        if (resource.provider) {
+          $(element).attr("data-provider", resource.provider);
+        }
+      }
+
       if (resource?.resourceEntityId && resource.contentType?.startsWith("video/")) {
         if (
           !resource.fileUrlError &&
@@ -137,10 +144,6 @@ export const injectResourcesIntoContent = <T extends ContentResource>(
           internalVideoResourceEntityIds.push(resource.resourceEntityId);
         }
 
-        $(element).attr("data-source-type", "internal");
-        if (resource.provider) {
-          $(element).attr("data-provider", resource.provider);
-        }
         $(element).attr("data-resource-entity-id", resource.resourceEntityId);
         $(element).attr(
           "data-video-coverage-percent",

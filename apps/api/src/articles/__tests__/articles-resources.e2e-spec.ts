@@ -337,4 +337,26 @@ describe("Article resources (e2e)", () => {
       expect(s3ServiceDouble.uploadFile).not.toHaveBeenCalled();
     });
   });
+
+  it("marks an uploaded video saved without a source type as internal", async () => {
+    const admin = await helpers.arrangeAdmin();
+    const videoId = faker.string.uuid();
+    const articleItem = await helpers.arrangeArticle({
+      authorId: admin.id,
+      content: `<div data-node-type="video" data-src="/api/articles/articles-resource/${videoId}"></div>`,
+    });
+    await helpers.arrangeAttachment(articleItem.id, {
+      id: videoId,
+      reference: `bunny-${faker.string.uuid()}`,
+      contentType: "video/mp4",
+    });
+
+    const response = await request(app.getHttpServer())
+      .get(`/api/articles/${articleItem.id}?language=en`)
+      .set("Cookie", await cookieFor(admin, app))
+      .expect(200);
+
+    expect(response.body.data.content).toContain('data-source-type="internal"');
+    expect(response.body.data.content).toContain('data-provider="bunny"');
+  });
 });
