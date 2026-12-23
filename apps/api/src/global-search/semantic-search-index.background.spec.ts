@@ -2,7 +2,10 @@ jest.mock("bullmq", () => ({ Worker: jest.fn() }));
 
 import { Worker } from "bullmq";
 
-import { isSemanticSearchBackgroundIndexingEnabled } from "./semantic-search-index.config";
+import {
+  isSemanticSearchBackgroundIndexingEnabled,
+  isVideoOnlyIndexing,
+} from "./semantic-search-index.config";
 import { SemanticSearchIndexCron } from "./semantic-search-index.cron";
 import { SemanticSearchIndexWorker } from "./semantic-search-index.worker";
 
@@ -19,7 +22,14 @@ describe("semantic search background indexing switch", () => {
     else process.env.SEMANTIC_SEARCH_BACKGROUND_INDEXING_ENABLED = original;
   });
 
+  it("can limit automatic indexing to videos", () => {
+    process.env.SEMANTIC_SEARCH_BACKGROUND_INDEXING_ENABLED = "videos";
+    expect(isSemanticSearchBackgroundIndexingEnabled()).toBe(true);
+    expect(isVideoOnlyIndexing()).toBe(true);
+  });
+
   it("defaults to enabled", () => {
+    expect(isVideoOnlyIndexing()).toBe(false);
     expect(isSemanticSearchBackgroundIndexingEnabled()).toBe(true);
   });
 

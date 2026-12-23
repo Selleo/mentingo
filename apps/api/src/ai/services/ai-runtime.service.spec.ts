@@ -318,6 +318,49 @@ describe("AiRuntimeService", () => {
     expect(generateCore).toHaveBeenCalledTimes(1);
   });
 
+  describe("video caption routing", () => {
+    function fixture(translations: string[]) {
+      const service = new AiRuntimeService({
+        getAIConfigured: async () => ({ enabled: false }),
+      } as EnvService);
+      const generateTranslations = jest.fn().mockResolvedValue({ translations });
+      jest.spyOn(service, "resolveSource").mockResolvedValue(AI_RUNTIME_SOURCES.LUMA);
+      jest.spyOn(service, "getAISdkOpenAI").mockRejectedValue(new Error("Core fallback"));
+      Object.defineProperty(service, "getLumaClient", {
+        value: jest.fn().mockResolvedValue({ ai: { generateTranslations } }),
+      });
+      return { service, generateTranslations };
+    }
+
+    it("uses Luma without a Core key and preserves unchanged languages", async () => {
+      const { service, generateTranslations } = fixture([
+        "0:pl",
+        "0:en\nHello",
+        "1:pl\nTak",
+        "1:en",
+      ]);
+      await expect(service.isConfiguredFor(AiCapability.TranslationGeneration)).resolves.toBe(true);
+      await expect(service.translateVideoCaptions("Translate", ["Cześć", "Yes"])).resolves.toEqual([
+        { id: 0, pl: null, en: "Hello" },
+        { id: 1, pl: "Tak", en: null },
+      ]);
+      expect(service.resolveSource).toHaveBeenLastCalledWith(AiCapability.TranslationGeneration);
+      expect(generateTranslations).toHaveBeenCalledTimes(1);
+      expect(service.getAISdkOpenAI).not.toHaveBeenCalled();
+    });
+
+    it.each([["0:pl"], ["0:en", "0:pl"], ["1:pl", "1:en"]])(
+      "falls back for mismatched cue tags %s",
+      async (...tags) => {
+        const { service } = fixture(tags);
+        await expect(service.translateVideoCaptions("Translate", ["Yes"])).rejects.toThrow(
+          "Core fallback",
+        );
+        expect(service.getAISdkOpenAI).toHaveBeenCalledTimes(1);
+      },
+    );
+  });
+
   it("falls back to Core when Luma translation generation returns an invalid result", async () => {
     const service = new AiRuntimeService({} as EnvService);
 

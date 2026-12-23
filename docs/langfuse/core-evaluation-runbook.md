@@ -360,6 +360,19 @@ pnpm -C apps/api test:e2e --runInBand \
 
 The test takes the verified frozen export from that recovery run. Core downloads it from Luma through the application worker entry point, replays the apply, and reads all eight saved lessons through the course endpoint. Keep both report files together.
 
+### Video caption checks
+
+Run `pnpm test:ai:regression` for offline checks. The following opt-in commands use production OpenAI adapters with fixed synthetic inputs. Export `OPENAI_API_KEY` in the shell and choose new local output files. Speech cases also require macOS with Zosia and Samantha voices and ffmpeg on PATH.
+
+```sh
+pnpm eval:ai --mode captions --case speech-pl --case speech-en --allow-model-requests --out /tmp/mentingo-speech.json
+pnpm eval:ai --mode captions --case captions-pl --case captions-en --case captions-mixed --case captions-instructions --allow-model-requests --out /tmp/mentingo-captions.json
+```
+
+The application loads `videoCaptionTranslationPrompt` through `PromptService` once per translation attempt. Langfuse receives only the template lookup. Caption text goes separately to the configured translation provider. The application uses Luma when enabled for translation, with OpenAI as fallback. When the managed prompt is unavailable, the application uses the bundled YAML template.
+
+The local translation cases always use the bundled template and record its ID and version. They do not verify a deployed Langfuse version. Each case makes a billable OpenAI request. The runner uses the shell key directly for synthetic inputs and writes local results without Langfuse recording. Review every original and track against the video caption matrix, including natural phrasing, omissions and language consistency. Report this review separately from the automated exit code.
+
 ## Course Creator image scenarios
 
 Use a disposable English course with two content lessons. In **Source diagram**, insert a PNG showing completed checks for KAPPA (32), ZEPHYR (74) and DELTA (48). Use a neutral filename and alt text. In **Field notes**, write “Keep this original paragraph.” Save a baseline before testing. Start a fresh session for each request.

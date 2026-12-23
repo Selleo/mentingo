@@ -29,6 +29,7 @@ export const QUEUE_NAMES = {
   DIRECTORY_SYNC: "directory-sync",
   AI_MENTOR_PRACTICE: "ai-mentor-practice",
   VIDEO_METADATA: "video-metadata",
+  VIDEO_TRANSCRIPT: "video-transcript",
   REPORT_EXPORT: "report-export",
   CONTENT_MARKETPLACE_EVENTS: "content-marketplace-events",
   CONTENT_MARKETPLACE_UPDATE_CHECKS: "content-marketplace-update-checks",

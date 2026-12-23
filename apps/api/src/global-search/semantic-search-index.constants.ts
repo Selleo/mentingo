@@ -11,3 +11,6 @@ export const SEMANTIC_SEARCH_MAX_CANDIDATE_BATCHES = 4;
 export const SEMANTIC_SEARCH_HNSW_EF_SEARCH = 200;
 // Provisional precision-first floor (cosine similarity >= 0.55); calibrate against judged queries.
 export const SEMANTIC_SEARCH_MAX_DISTANCE = 0.45;
+// Spoken passages contain more incidental words than written documents.
+export const VIDEO_SEARCH_MAX_DISTANCE = 0.55;
+export const VIDEO_PASSAGE_VERSION = 2;

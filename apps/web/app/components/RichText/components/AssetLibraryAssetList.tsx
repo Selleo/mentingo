@@ -101,7 +101,7 @@ export const AssetLibraryAssetList = ({
   return (
     <TooltipProvider>
       <div className="overflow-hidden rounded-md border border-neutral-200 [&>div]:max-h-[430px]">
-        <Table className="table-fixed">
+        <Table className="min-w-[28rem] table-fixed">
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id} className="hover:bg-transparent">
@@ -110,7 +110,8 @@ export const AssetLibraryAssetList = ({
                     key={header.id}
                     className={cn({
                       "w-11": header.id === ASSET_LIBRARY_COLUMN_IDS.SELECT,
-                      "w-40 text-right": header.id === ASSET_LIBRARY_COLUMN_IDS.ACTIONS,
+                      "w-56 whitespace-nowrap px-3 text-right":
+                        header.id === ASSET_LIBRARY_COLUMN_IDS.ACTIONS,
                     })}
                   >
                     {header.isPlaceholder
@@ -133,7 +134,7 @@ export const AssetLibraryAssetList = ({
                     key={cell.id}
                     className={cn("min-w-0 px-3 py-3", {
                       "w-11": cell.column.id === ASSET_LIBRARY_COLUMN_IDS.SELECT,
-                      "w-40": cell.column.id === ASSET_LIBRARY_COLUMN_IDS.ACTIONS,
+                      "w-56": cell.column.id === ASSET_LIBRARY_COLUMN_IDS.ACTIONS,
                     })}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

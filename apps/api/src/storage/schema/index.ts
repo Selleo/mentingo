@@ -2569,6 +2569,13 @@ export const resources = pgTable(
     reference: varchar("reference", { length: 500 }).notNull(),
     contentType: varchar("content_type", { length: 100 }).notNull(),
     metadata: jsonb("metadata").$type<ResourceMetadata>().default({}),
+    videoTranscript: jsonb("video_transcript").$type<{
+      translation?: { status: "processing" | "ready" | "failed"; jobId: string; startedAt: number };
+      revision: string;
+      status: "processing" | "ready" | "failed";
+      reference: string;
+      startedAt: number;
+    }>(),
     uploadedBy: uuid("uploaded_by_id").references(() => users.id, { onDelete: "set null" }),
     visibility: varchar("visibility", { length: 20 })
       .$type<ResourceVisibility>()
