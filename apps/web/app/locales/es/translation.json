@@ -1,4 +1,40 @@
 {
+  "videoText": {
+    "original": "Original",
+    "captionLanguage": "Idioma de los subtítulos",
+    "translate": "Traducir subtítulos",
+    "translating": "Traduciendo subtítulos…",
+    "retryTranslation": "Reintentar traducción",
+    "translationHint": "Guardar el original regenera los subtítulos en polaco e inglés.",
+    "captions": "Subtítulos",
+    "off": "Desactivados",
+    "appearance": "Apariencia",
+    "reset": "Restablecer",
+    "speed": "Velocidad de reproducción",
+    "title": "Transcripción",
+    "copy": "Copiar transcripción",
+    "search": "Buscar en la transcripción",
+    "empty": "Sin resultados",
+    "follow": "Seguir la reproducción",
+    "waiting": "Esperando a que se procese el vídeo…",
+    "processing": "Generando subtítulos…",
+    "error": "No se pudo guardar. Actualiza la página e inténtalo de nuevo.",
+    "edit": "Editar subtítulos",
+    "retry": "Reintentar",
+    "generate": "Generar subtítulos",
+    "savedCaptions": "Subtítulos actuales",
+    "importedCaptions": "Archivo importado",
+    "replaceHint": "Los subtítulos actuales se conservarán hasta que elijas «Reemplazar subtítulos».",
+    "replaceCaptions": "Reemplazar subtítulos",
+    "import": "Importar VTT o SRT",
+    "invalid": "Comprueba el formato y los tiempos (máx. 2 MB).",
+    "editor": "Subtítulos y transcripción",
+    "shared": "Los cambios se aplican donde se utilice este vídeo.",
+    "language": "Idioma del audio",
+    "download": "Descargar VTT",
+    "cancel": "Cancelar",
+    "save": "Guardar cambios"
+  },
   "voiceLimits": {
     "request": {
       "title": "Solicitar más tiempo",
@@ -5880,6 +5916,7 @@
       "insert": "Insertar",
       "delete": "Eliminar",
       "columns": {
+        "actions": "Acciones",
         "asset": "Recurso"
       },
       "visibility": {

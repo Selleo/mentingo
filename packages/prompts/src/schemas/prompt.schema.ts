@@ -141,6 +141,7 @@ export const PROMPT_MAP = {
   welcomePrompt: welcomePromptSchema,
   securityAndRagBlock: securityAndRagBlockSchema,
   translationPrompt: translationPromptSchema,
+  videoCaptionTranslationPrompt: Type.Object({}, { additionalProperties: false }),
   courseTranslationCompactPrompt: translationPromptSchema,
   voiceMentorAddon: voiceMentorAddonSchema,
   voiceMentorElevenLabsAddon: voiceMentorAddonSchema,

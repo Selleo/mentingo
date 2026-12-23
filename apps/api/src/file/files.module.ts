@@ -50,9 +50,11 @@ import { VideoUploadNotificationGateway } from "./video-upload-notification.gate
     ...(isQueueSandboxProcess() ? [] : [VideoMetadataWorker]),
   ],
   exports: [
+    VideoUploadAuthorizationService,
     FileService,
     ImageVariantService,
     VideoMetadataQueueService,
+    VideoMetadataService,
     HostedVideoCopyService,
     HostedVideoStatusService,
   ],

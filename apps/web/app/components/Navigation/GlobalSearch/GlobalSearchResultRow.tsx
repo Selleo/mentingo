@@ -1,6 +1,8 @@
 import { Link } from "@remix-run/react";
 import { Paperclip } from "lucide-react";
 
+import { timeLabel } from "~/components/VideoPlayer/transcripts/captions";
+
 import type { ComponentProps, ReactNode } from "react";
 
 /** Props every result entry receives; the list owns the type label and keyboard selection. */
@@ -22,6 +24,7 @@ type GlobalSearchResultRowProps = {
   meta?: ReactNode;
   isActive: boolean;
   matchedAttachmentFileName?: string | null;
+  matchedVideo?: { resourceId: string; startMs: number };
   matchedPassage?: string;
   showPassage: boolean;
 };
@@ -40,14 +43,24 @@ export const GlobalSearchResultRow = ({
   meta,
   isActive,
   matchedAttachmentFileName,
+  matchedVideo,
   matchedPassage,
   showPassage,
 }: GlobalSearchResultRowProps) => {
-  const showEvidence = !!matchedAttachmentFileName || (showPassage && !!matchedPassage);
+  const showEvidence =
+    !!matchedVideo || !!matchedAttachmentFileName || (showPassage && !!matchedPassage);
 
   return (
     <Link
-      to={to}
+      to={
+        matchedVideo
+          ? to +
+            "?video=" +
+            encodeURIComponent(matchedVideo.resourceId) +
+            "&startMs=" +
+            matchedVideo.startMs
+          : to
+      }
       onClick={onSelect}
       aria-current={isActive || undefined}
       className="flex items-start gap-2.5 rounded-md px-2.5 py-1.5 outline-none hover:bg-neutral-50 focus-visible:bg-primary-50"
@@ -75,14 +88,21 @@ export const GlobalSearchResultRow = ({
           </span>
         </span>
         {showEvidence && (
-          <span className="flex min-w-0 items-center gap-1.5 text-xs leading-5 text-neutral-800">
-            {matchedAttachmentFileName && (
+          <span className="mt-1 flex min-w-0 items-center gap-2 text-xs leading-5 text-mds-text-muted">
+            {matchedVideo && (
+              <span className="shrink-0 rounded-mds-field-sm bg-primary-50 px-2 font-semibold tabular-nums text-primary-700">
+                CC · {timeLabel(matchedVideo.startMs)}
+              </span>
+            )}
+            {!matchedVideo && matchedAttachmentFileName && (
               <span className="flex min-w-0 max-w-[50%] items-center gap-1 font-medium text-neutral-800">
                 <Paperclip className="size-3 shrink-0" aria-hidden />
                 <span className="truncate">{matchedAttachmentFileName}</span>
               </span>
             )}
-            {showPassage && matchedPassage && <span className="truncate">{matchedPassage}</span>}
+            {(showPassage || matchedVideo) && matchedPassage && (
+              <span className="truncate">{matchedPassage}</span>
+            )}
           </span>
         )}
       </span>

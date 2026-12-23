@@ -1,4 +1,40 @@
 {
+  "videoText": {
+    "original": "Originalas",
+    "captionLanguage": "Subtitrų kalba",
+    "translate": "Versti subtitrus",
+    "translating": "Verčiami subtitrai…",
+    "retryTranslation": "Kartoti vertimą",
+    "translationHint": "Išsaugojus originalą, lenkiški ir angliški subtitrai bus sugeneruoti iš naujo.",
+    "captions": "Subtitrai",
+    "off": "Išjungta",
+    "appearance": "Išvaizda",
+    "reset": "Atkurti",
+    "speed": "Atkūrimo greitis",
+    "title": "Transkripcija",
+    "copy": "Kopijuoti transkripciją",
+    "search": "Ieškoti transkripcijoje",
+    "empty": "Rezultatų nėra",
+    "follow": "Sekti atkūrimą",
+    "waiting": "Laukiama, kol bus apdorotas vaizdo įrašas…",
+    "processing": "Kuriami subtitrai…",
+    "error": "Išsaugoti nepavyko. Atnaujinkite ir bandykite dar kartą.",
+    "edit": "Redaguoti subtitrus",
+    "retry": "Bandyti dar kartą",
+    "generate": "Sukurti subtitrus",
+    "savedCaptions": "Dabartiniai subtitrai",
+    "importedCaptions": "Importuotas failas",
+    "replaceHint": "Dabartiniai subtitrai liks nepakeisti, kol pasirinksite „Pakeisti subtitrus“.",
+    "replaceCaptions": "Pakeisti subtitrus",
+    "import": "Importuoti VTT arba SRT",
+    "invalid": "Patikrinkite formatą ir laiką (iki 2 MB).",
+    "editor": "Subtitrai ir transkripcija",
+    "shared": "Pakeitimai galios visur, kur naudojamas šis vaizdo įrašas.",
+    "language": "Įrašo kalba",
+    "download": "Atsisiųsti VTT",
+    "cancel": "Atšaukti",
+    "save": "Išsaugoti pakeitimus"
+  },
   "voiceLimits": {
     "request": {
       "title": "Prašyti daugiau laiko",
@@ -5946,6 +5982,7 @@
       "insert": "Įterpti",
       "delete": "Ištrinti",
       "columns": {
+        "actions": "Veiksmai",
         "asset": "Failas"
       },
       "visibility": {

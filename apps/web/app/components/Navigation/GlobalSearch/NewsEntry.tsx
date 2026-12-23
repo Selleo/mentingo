@@ -21,6 +21,7 @@ export const NewsEntry = ({
     isActive={isActive}
     showPassage={showPassage}
     matchedAttachmentFileName={item.matchedAttachmentFileName}
+    matchedVideo={item.matchedVideo}
     matchedPassage={item.matchedPassage}
   />
 );
