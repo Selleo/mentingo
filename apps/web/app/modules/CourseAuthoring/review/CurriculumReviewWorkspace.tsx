@@ -30,6 +30,7 @@ import {
   COURSE_AUTHORING_FEEDBACK_MAX_LENGTH,
   CURRICULUM_PREVIEW_STATUS,
   PROPOSAL_DECISION,
+  REVIEW_DECISION,
   REVIEW_NODE_TYPE,
   REVIEW_SHORTCUT,
 } from "./curriculumReview.constants";
@@ -40,6 +41,7 @@ import {
   acceptProposals,
   decisionSummary,
   initialDecisions,
+  nodeDecision,
   rejectProposals,
 } from "./reviewDecisions";
 
@@ -176,7 +178,7 @@ export const CurriculumReviewWorkspace = ({
     proposals.length === 0 ||
     Boolean(preview.missingDependencies?.length);
   const [decisions, setDecisions] = useState<StagedDecisions>(() => initialDecisions(proposals));
-  const [changesOnly, setChangesOnly] = useState(false);
+  const [changesOnly, setChangesOnly] = useState(!outlineOnly);
   const [assessmentConfirmationOpen, setAssessmentConfirmationOpen] = useState(false);
   const [applying, setApplying] = useState(false);
   const [retryingPodcastIds, setRetryingPodcastIds] = useState<string[]>([]);
@@ -258,11 +260,14 @@ export const CurriculumReviewWorkspace = ({
 
   const select = useCallback((key: string) => {
     setSelectedKey(key);
+    if (detailRef.current) detailRef.current.scrollTop = 0;
     requestAnimationFrame(() => {
       document
         .querySelector(`[data-testid="${CSS.escape(reviewCardTestId(key))}"]`)
         ?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
-      if (detailRef.current) detailRef.current.scrollTop = 0;
+      if (detailRef.current && detailRef.current.getBoundingClientRect().top < 0) {
+        detailRef.current.scrollIntoView?.({ block: "start" });
+      }
     });
   }, []);
 
@@ -277,24 +282,32 @@ export const CurriculumReviewWorkspace = ({
     [changeIndex, model.changes, select],
   );
 
-  const accept = useCallback(
-    (ids: string[]) => {
-      const next = acceptProposals(ids, decisions, proposals);
-      setDecisions(next);
-      step(1);
-    },
-    [decisions, proposals, step],
-  );
-  const reject = useCallback(
-    (ids: string[]) => {
-      const next = rejectProposals(ids, decisions, proposals);
-      setDecisions(next);
-      step(1);
-    },
-    [decisions, proposals, step],
-  );
-
   const summary = decisionSummary(proposals, decisions);
+  const canRefine =
+    Boolean(actions?.refineBatch) &&
+    proposals.some((proposal) => proposal.decision === PROPOSAL_DECISION.PENDING);
+  const selectableIds = selectedNode?.proposalIds ?? [];
+  const canStage =
+    !readOnly &&
+    !applying &&
+    !outlineOnly &&
+    selectableIds.length > 0 &&
+    proposals.every(
+      (proposal) =>
+        proposal.operationIds.length === 0 || proposal.decision === PROPOSAL_DECISION.PENDING,
+    );
+  const included = nodeDecision(selectableIds, decisions) === REVIEW_DECISION.ACCEPTED;
+  const stageSelection = useCallback(
+    (include: boolean) => {
+      if (!canStage || !selectedNode) return;
+      const stage = include ? acceptProposals : rejectProposals;
+      setDecisions((current) => stage(selectedNode.proposalIds, current, proposals));
+    },
+    [canStage, proposals, selectedNode],
+  );
+  const applyDisabled =
+    summary.accepted.length === 0 ||
+    (!outlineOnly && !summary.accepted.some((proposal) => proposal.operationIds.length > 0));
   const assessedLessonIds = new Set(preview.assessedLessonIds ?? []);
   const acceptedOperationIds = new Set(
     summary.accepted.flatMap((proposal) => proposal.operationIds),
@@ -325,7 +338,8 @@ export const CurriculumReviewWorkspace = ({
   );
 
   const apply = async (acknowledgeAssessmentChanges: boolean) => {
-    if (readOnly || !actions?.applyReview || applying || mediaBlocksApply) return false;
+    if (readOnly || !actions?.applyReview || applying || applyDisabled || mediaBlocksApply)
+      return false;
     setApplying(true);
     try {
       await actions.applyReview({
@@ -357,7 +371,7 @@ export const CurriculumReviewWorkspace = ({
     try {
       await actions.applyReview({
         acceptedProposalIds: [],
-        rejectedProposalIds: [...summary.accepted, ...summary.pending].map(
+        rejectedProposalIds: [...summary.accepted, ...summary.pending, ...summary.rejected].map(
           (proposal) => proposal.id,
         ),
         acknowledgeAssessmentChanges: false,
@@ -400,6 +414,7 @@ export const CurriculumReviewWorkspace = ({
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (
+        applying ||
         feedbackDialogOpen ||
         assessmentConfirmationOpen ||
         event.metaKey ||
@@ -412,9 +427,9 @@ export const CurriculumReviewWorkspace = ({
       if (key === REVIEW_SHORTCUT.NEXT) step(1);
       else if (key === REVIEW_SHORTCUT.PREVIOUS) step(-1);
       else if (key === REVIEW_SHORTCUT.EXIT) onExit();
-      else if (!readOnly && selectedNode && selectedNode.proposalIds.length > 0) {
-        if (key === REVIEW_SHORTCUT.ACCEPT) accept(selectedNode.proposalIds);
-        else if (key === REVIEW_SHORTCUT.REJECT) reject(selectedNode.proposalIds);
+      else if (canStage) {
+        if (key === REVIEW_SHORTCUT.ACCEPT) stageSelection(true);
+        else if (key === REVIEW_SHORTCUT.REJECT) stageSelection(false);
         else return;
       } else return;
       event.preventDefault();
@@ -422,13 +437,12 @@ export const CurriculumReviewWorkspace = ({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [
-    accept,
+    applying,
     assessmentConfirmationOpen,
+    canStage,
     feedbackDialogOpen,
     onExit,
-    readOnly,
-    reject,
-    selectedNode,
+    stageSelection,
     step,
   ]);
 
@@ -471,12 +485,25 @@ export const CurriculumReviewWorkspace = ({
             readOnly={readOnly}
             streaming={streaming}
             applying={applying}
-            applyDisabled={mediaBlocksApply}
+            canRefine={canRefine}
+            excludedCount={summary.rejected.length}
+            removalCount={
+              (preview.operations ?? []).filter(
+                (operation) =>
+                  acceptedOperationIds.has(operation.operationId) &&
+                  (operation.type === AUTHORING_OPERATION_TYPE.LESSON_DELETE ||
+                    operation.type === AUTHORING_OPERATION_TYPE.CHAPTER_DELETE),
+              ).length
+            }
+            applyDisabled={applyDisabled || mediaBlocksApply}
             requiresAssessmentAcknowledgement={requiresAssessmentAcknowledgement}
             assessmentConfirmationOpen={assessmentConfirmationOpen}
             onAssessmentConfirmationOpenChange={setAssessmentConfirmationOpen}
             changesOnly={changesOnly}
-            onChangesOnlyChange={setChangesOnly}
+            onChangesOnlyChange={(enabled) => {
+              setChangesOnly(enabled);
+              if (enabled && changeIndex < 0) setSelectedKey(firstFocusKey);
+            }}
             onPrevious={() => step(-1)}
             onNext={() => step(1)}
             onApply={apply}
@@ -544,13 +571,13 @@ export const CurriculumReviewWorkspace = ({
               </AlertDescription>
             </Alert>
           )}
-          <div className="flex flex-col gap-8 md:flex-row md:items-start">
-            <div className="flex w-full flex-col md:w-[480px] md:shrink-0">
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+            <div className="w-full min-w-0 max-lg:max-h-[32dvh] max-lg:overflow-y-auto lg:w-[30rem] lg:shrink-0">
               <ReviewCurriculumList
                 model={model}
                 decisions={decisions}
                 selectedKey={selectedKey}
-                changesOnly={changesOnly}
+                changesOnly={changesOnly && model.changes.length > 0}
                 language={language}
                 baseLanguage={baseLanguage}
                 onSelect={select}
@@ -558,8 +585,27 @@ export const CurriculumReviewWorkspace = ({
             </div>
             <div
               ref={detailRef}
-              className="min-w-0 flex-1 md:sticky md:top-32 md:max-h-[calc(100dvh-10rem)] md:overflow-y-auto"
+              className="min-w-0 flex-1 scroll-mt-52 space-y-3 lg:sticky lg:top-52 lg:max-h-[calc(100dvh-14rem)] lg:overflow-y-auto"
             >
+              {canStage && (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="body-sm min-w-0 flex-1 text-mds-text-secondary">
+                    {t("courseAuthoring.reviewMode.linkedHint")}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => stageSelection(!included)}
+                  >
+                    {t(
+                      included
+                        ? "courseAuthoring.reviewMode.excludeChange"
+                        : "courseAuthoring.reviewMode.includeChange",
+                    )}
+                  </Button>
+                </div>
+              )}
               {selectedNode ? (
                 <ReviewChangeDetail
                   key={selectedKey}

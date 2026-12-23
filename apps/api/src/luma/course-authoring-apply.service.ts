@@ -64,6 +64,7 @@ import {
 } from "./course-authoring-html";
 import {
   authoringImageFigure,
+  originalCourseImageLabels,
   referencedAuthoringAssets,
 } from "./course-authoring-image-insertion";
 import {
@@ -388,9 +389,37 @@ export class CourseAuthoringApplyService {
             }
           }
           try {
+            const checksums = Object.values(input.sourceImages ?? {}).map(
+              ({ checksum }) => checksum,
+            );
+            const originals = checksums.length
+              ? await transaction
+                  .select({ id: resources.id, reference: resources.reference })
+                  .from(resources)
+                  .innerJoin(resourceEntity, eq(resourceEntity.resourceId, resources.id))
+                  .innerJoin(lessons, eq(lessons.id, resourceEntity.entityId))
+                  .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
+                  .where(
+                    and(
+                      chaptersOfCourseVersion(input.courseId, COURSE_VERSION_VIEWERS.AUTHORING),
+                      eq(resources.tenantId, actor.tenantId),
+                      eq(resourceEntity.entityType, "lesson"),
+                      inArray(sql<string>`split_part(${resources.reference}, '/', 6)`, checksums),
+                    ),
+                  )
+              : [];
             const appliedOperations = orderCourseAuthoringOperations(input.operations);
+            // Snapshot labels before either side of a transfer can remove the source figure.
+            const originalImageLabels = originalCourseImageLabels(
+              input.operations,
+              input.sourceImages ?? {},
+              originals,
+              lockedLessons,
+              actor.tenantId,
+            );
+            const prepared = { ...input, originalImageLabels };
             for (const operation of appliedOperations)
-              await this.execute(operation, input, actor, mappings, allowedMedia);
+              await this.execute(operation, prepared, actor, mappings, allowedMedia);
             const finalChapters = await transaction
               .select({ id: chapters.id })
               .from(chapters)
@@ -1048,6 +1077,28 @@ export class CourseAuthoringApplyService {
   ) {
     validateAuthoringHtml(content);
     const $ = loadHtml(content);
+    let removedDuplicate = false;
+    // A transfer can contain both the staged figure and an adjacent copy of the
+    // removed native node. Only discard that exact, hash-verified empty duplicate.
+    for (const element of $("figure > img[data-authoring-asset-id]").toArray()) {
+      const asset = $(element);
+      const original = input.originalImageLabels?.get(asset.attr("data-authoring-asset-id") ?? "");
+      if (!original?.removedResourceId) continue;
+      const figure = asset.parent();
+      for (const sibling of [figure.next(), figure.prev()]) {
+        if (
+          sibling.is('div[data-node-type="image"]') &&
+          sibling.attr("data-resource-id") === original.removedResourceId &&
+          sibling.attr("data-src") ===
+            `/api/lesson/lesson-resource/${original.removedResourceId}` &&
+          !sibling.contents().length
+        ) {
+          sibling.remove();
+          removedDuplicate = true;
+          break;
+        }
+      }
+    }
     const existingIds = [
       ...new Set(
         $("[data-resource-id]")
@@ -1073,7 +1124,7 @@ export class CourseAuthoringApplyService {
         throw new BadRequestException("courseAuthoring.errors.resourceOutsideCourse");
     }
     validateAuthoringMedia(
-      content,
+      removedDuplicate ? $.html() : content,
       allowedMedia,
       new Set(existingIds),
       new Set(Object.keys(input.assetMappings)),
@@ -1104,6 +1155,20 @@ export class CourseAuthoringApplyService {
         },
       ]);
       const resourceUrl = `/api/lesson/lesson-resource/${resource.id}`;
+      const original = input.originalImageLabels?.get(assetId);
+      if (original) {
+        const figure = node.closest("figure");
+        if (figure.length !== 1 || figure.find("[data-authoring-asset-id]").length !== 1)
+          throw new BadRequestException("courseAuthoring.errors.invalidOperations");
+        const proposedCaption = figure.children("figcaption");
+        const following = figure.next();
+        if (original.caption !== null) {
+          proposedCaption.remove();
+          figure.append($("<figcaption></figcaption>").text(original.caption));
+        } else if (following.is("p") && proposedCaption.text().trim() === following.text().trim()) {
+          proposedCaption.remove();
+        }
+      }
       const replacement = isAudio
         ? $("<audio></audio>")
             .attr("data-node-type", "audio")
@@ -1114,8 +1179,8 @@ export class CourseAuthoringApplyService {
         : $("<div></div>")
             .attr("data-node-type", "image")
             .attr("data-src", resourceUrl)
-            .attr("data-alt", node.attr("alt") ?? "");
-      const credit = input.commonsCredits?.[assetId];
+            .attr("data-alt", original?.alt ?? node.attr("alt") ?? "");
+      const credit = original?.credit ?? input.commonsCredits?.[assetId];
       if (!isAudio && credit) replacement.attr("data-commons-credit", credit);
       replacement.attr("data-resource-id", resource.id);
       const blockId = node.attr("data-authoring-block-id");

@@ -246,6 +246,7 @@ export const AudioPlayer = ({ src, name, coverage, onAudioElementChange }: Audio
       <div className="flex min-w-0 items-center gap-2">
         <Button
           type="button"
+          data-read-only-allow
           size="xs"
           variant="ghost"
           className="size-7 shrink-0 rounded-full text-neutral-700 hover:bg-neutral-200"
@@ -285,6 +286,7 @@ export const AudioPlayer = ({ src, name, coverage, onAudioElementChange }: Audio
             </div>
             <input
               type="range"
+              data-read-only-allow
               min={0}
               max={duration || 0}
               step={0.1}
@@ -304,6 +306,7 @@ export const AudioPlayer = ({ src, name, coverage, onAudioElementChange }: Audio
         ) : (
           <input
             type="range"
+            data-read-only-allow
             min={0}
             max={duration || 0}
             step={0.1}
@@ -319,6 +322,7 @@ export const AudioPlayer = ({ src, name, coverage, onAudioElementChange }: Audio
           <DropdownMenuTrigger asChild>
             <Button
               type="button"
+              data-read-only-allow
               size="xs"
               variant="ghost"
               className="h-7 shrink-0 rounded-full px-2 text-xs tabular-nums text-neutral-800 hover:bg-neutral-200"
@@ -348,6 +352,7 @@ export const AudioPlayer = ({ src, name, coverage, onAudioElementChange }: Audio
         </DropdownMenu>
         <Button
           type="button"
+          data-read-only-allow
           size="xs"
           variant="ghost"
           className="size-7 shrink-0 rounded-full text-neutral-700 hover:bg-neutral-200"
@@ -363,6 +368,7 @@ export const AudioPlayer = ({ src, name, coverage, onAudioElementChange }: Audio
         </Button>
         <input
           type="range"
+          data-read-only-allow
           min={0}
           max={1}
           step={0.05}

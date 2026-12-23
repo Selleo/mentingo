@@ -1799,7 +1799,7 @@
           "actions": [
             "Open an empty base-language curriculum and its AI generation action.",
             "Enter a realistic learning brief and optionally attach a synthetic source document.",
-            "Follow progress, then review the generated chapters and lessons.",
+            "Follow the current stage, expand the plan, then review the outline in the curriculum. For a lesson revision, inspect the changes list and check included and excluded items before applying.",
             "When the generated lesson includes a podcast, play it inline during review.",
             "After applying a lesson with a synthetic image, ask in chat to preview the lesson image and enlarge it. Skip public search during recording."
           ],

@@ -371,12 +371,12 @@ export const ReviewChangeDetail = ({
 
   return (
     <div
-      className="flex flex-col overflow-hidden rounded-lg bg-white"
+      className="flex flex-col overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface"
       data-testid="course-authoring-review-detail"
     >
       {showSummary && (
         <div
-          className="flex flex-col gap-y-3 border-b border-neutral-100 px-8 pb-4 pt-6"
+          className="flex flex-col gap-y-3 border-b border-mds-border-quiet p-4 sm:px-6"
           aria-label={node.title || t("courseAuthoring.reviewMode.courseDetails")}
         >
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -395,7 +395,7 @@ export const ReviewChangeDetail = ({
               <div
                 role="tablist"
                 aria-label={t("courseAuthoring.reviewMode.viewMode")}
-                className="inline-flex rounded-lg border border-neutral-200 p-0.5"
+                className="inline-flex max-w-full flex-wrap rounded-lg border border-mds-border p-0.5"
               >
                 {Object.values(DETAIL_VIEW).map((value) => (
                   <button
@@ -441,7 +441,7 @@ export const ReviewChangeDetail = ({
       {view === DETAIL_VIEW.FORM && nativeForm ? (
         nativeForm
       ) : (
-        <section className="flex flex-col gap-y-6 p-8">
+        <section className="flex flex-col gap-y-6 p-4 sm:p-6">
           <h2 className="h5 break-words text-neutral-950">
             {node.nodeType === REVIEW_NODE_TYPE.COURSE
               ? t("courseAuthoring.reviewMode.courseDetails")

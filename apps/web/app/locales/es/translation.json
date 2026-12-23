@@ -7285,6 +7285,12 @@
       "lessonCount_other": "{{count}} lecciones"
     },
     "reviewMode": {
+      "showLess": "Mostrar menos",
+      "linkedHint": "Los cambios vinculados se seleccionan juntos.",
+      "removalCount": "Elementos que se eliminarán al aplicar los cambios: {{count}}",
+      "excludedCount": "Propuestas que se descartarán al aplicar los cambios: {{count}}",
+      "excluded": "Excluido",
+      "partialSelection": "Incluido parcialmente",
       "requestChanges": "Solicitar cambios",
       "closeRevisionForm": "Cerrar solicitud",
       "revisionHeading": "¿Qué debe cambiar la IA?",
@@ -7439,6 +7445,9 @@
       "toolFindingCount": "{{count}} hallazgos",
       "opening": "Abriendo el curso…",
       "back": "Volver al curso",
+      "jumpToLatest": "Volver al último mensaje",
+      "createHint": "Describe el tema, a quién va dirigido el curso y qué debe practicar. Puedes arrastrar archivos aquí.",
+      "editHint": "Indica la lección y describe el cambio o elige el alcance en el menú de herramientas.",
       "emptyCreate": "¿Qué quieres crear?",
       "emptyEdit": "¿Qué quieres cambiar?",
       "intro": "Describe lo que necesitas. Revisa los cambios antes de aplicarlos.",

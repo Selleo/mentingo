@@ -56,6 +56,19 @@ type Props = {
 
 type ComposerAttachment = { id: string; name: string; uploading: boolean };
 
+const autopilotKey = (sessionId: string) => `course-authoring-autopilot:${sessionId}`;
+
+/** Keep explicit opt-in through the draft-to-course remount, scoped to this tab and session. */
+const readExecutionMode = (sessionId?: string): CourseAuthoringExecutionMode => {
+  try {
+    if (sessionId && window.sessionStorage.getItem(autopilotKey(sessionId)) === "on")
+      return COURSE_AUTHORING_EXECUTION_MODES.AUTONOMOUS;
+  } catch {
+    // When storage is unavailable, require explicit opt-in again.
+  }
+  return COURSE_AUTHORING_EXECUTION_MODES.REVIEW;
+};
+
 const composerDraftStorageKey = (sessionId: string) =>
   `course-authoring-composer-draft:${sessionId}`;
 
@@ -165,8 +178,8 @@ export const AuthoringBriefPanel = ({
   const [instruction, setInstruction] = useState(initialInstruction ?? "");
   const [reasoningEffort, setReasoningEffort] =
     useState<AuthoringRequest["reasoningEffort"]>("medium");
-  const [executionMode, setExecutionMode] = useState<CourseAuthoringExecutionMode>(
-    COURSE_AUTHORING_EXECUTION_MODES.REVIEW,
+  const [executionMode, setExecutionMode] = useState<CourseAuthoringExecutionMode>(() =>
+    readExecutionMode(sessionId),
   );
   const [policy, setPolicy] = useState<SourcePolicy>(
     initialSourcePolicy === null ? freshSessionPolicy : (initialSourcePolicy ?? emptyPolicy),
@@ -184,6 +197,17 @@ export const AuthoringBriefPanel = ({
   const policyRef = useRef(policy);
   const composerAttachmentsRef = useRef(composerAttachments);
   const sessionIdRef = useRef(sessionId);
+  useEffect(() => {
+    if (!sessionId || (sessionIdRef.current && sessionIdRef.current !== sessionId)) return;
+    try {
+      if (executionMode === COURSE_AUTHORING_EXECUTION_MODES.AUTONOMOUS)
+        window.sessionStorage.setItem(autopilotKey(sessionId), "on");
+      else window.sessionStorage.removeItem(autopilotKey(sessionId));
+    } catch {
+      // The switch remains usable in memory.
+    }
+  }, [executionMode, sessionId]);
+
   const hydratedDraftSessionRef = useRef<string | null>(null);
   const skipDraftWriteSessionRef = useRef<string | null>(null);
 
@@ -225,7 +249,7 @@ export const AuthoringBriefPanel = ({
     const sessionChanged = previousSessionId !== sessionId;
     if (sessionChanged) {
       sessionIdRef.current = sessionId;
-      if (previousSessionId) setExecutionMode(COURSE_AUTHORING_EXECUTION_MODES.REVIEW);
+      if (previousSessionId) setExecutionMode(readExecutionMode(sessionId));
       pendingPolicySelectionsRef.current = [];
       incomingPolicySequenceRef.current = null;
       setStrictSourceMode(false);

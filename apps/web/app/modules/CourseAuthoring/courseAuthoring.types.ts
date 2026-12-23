@@ -514,6 +514,7 @@ export type ImageLookup =
       confirmSearch?: boolean;
       fallbackCommons?: boolean;
     }
+  | { scope: "cover" }
   | { lessonId: string; inspectPreviewPartId?: string }
   | { lessonIds: string[] }
   | {
@@ -559,7 +560,12 @@ export type OptimisticAuthoringRequest = AuthoringRequestView & {
 
 /** Sanitized assistant response emitted by an authoring route. */
 export type AssistantMessageView = {
-  imagePreview?: { assetIds: string[]; lessonIds: string[]; sourceVersionIds?: string[] };
+  imagePreview?: {
+    cover?: boolean;
+    assetIds: string[];
+    lessonIds: string[];
+    sourceVersionIds?: string[];
+  };
   id: string;
   requestId: string | null;
   taskId: string | null;

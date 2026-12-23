@@ -54756,6 +54756,20 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
+     * @name CourseAuthoringControllerGetAuthoringCover
+     * @request GET:/api/luma/authoring/courses/{courseId}/cover
+     */
+    courseAuthoringControllerGetAuthoringCover: (courseId: string, params: RequestParams = {}) =>
+      this.request<File, any>({
+        path: `/api/luma/authoring/courses/${courseId}/cover`,
+        method: "GET",
+        format: "blob",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @name CourseAuthoringControllerOpenAuthoringSession
      * @request POST:/api/luma/authoring/courses/{courseId}/sessions
      */

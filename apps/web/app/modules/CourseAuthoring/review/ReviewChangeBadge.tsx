@@ -2,12 +2,13 @@ import { useTranslation } from "react-i18next";
 
 import { cn } from "~/lib/utils";
 
-import { REVIEW_CHANGE_KIND } from "./curriculumReview.constants";
+import { REVIEW_CHANGE_KIND, REVIEW_DECISION } from "./curriculumReview.constants";
 
 import type {
   ChangedKind,
   CurriculumReviewMarker,
   ReviewChangeKind,
+  ReviewDecision,
 } from "./curriculumReview.types";
 
 const TONE: Record<ChangedKind, { dot: string; text: string; card: string }> = {
@@ -52,7 +53,26 @@ export const ReviewKindBadge = ({ kind, className }: { kind: ChangedKind; classN
   );
 };
 
+export const ReviewSelectionLabel = ({ decision }: { decision: ReviewDecision }) => {
+  const { t } = useTranslation();
+  if (decision !== REVIEW_DECISION.REJECTED && decision !== REVIEW_DECISION.PARTIAL) return null;
+  return (
+    <span className="details block text-warning-800">
+      {t(
+        decision === REVIEW_DECISION.REJECTED
+          ? "courseAuthoring.reviewMode.excluded"
+          : "courseAuthoring.reviewMode.partialSelection",
+      )}
+    </span>
+  );
+};
+
 export const ReviewCardMarker = ({ marker }: { marker: CurriculumReviewMarker | undefined }) => {
   if (!marker || marker.kind === REVIEW_CHANGE_KIND.UNCHANGED) return null;
-  return <ReviewKindBadge kind={marker.kind} />;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1">
+      <ReviewKindBadge kind={marker.kind} />
+      <ReviewSelectionLabel decision={marker.decision} />
+    </span>
+  );
 };

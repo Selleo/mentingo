@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   Param,
   Post,
   Query,
@@ -79,6 +80,24 @@ export class CourseAuthoringController {
     private readonly sessionService: CourseAuthoringSessionService,
     private readonly applicationService: CourseAuthoringApplicationService,
   ) {}
+
+  @Get("cover")
+  @Header("Cache-Control", "private, no-store")
+  @RequirePermission(PERMISSIONS.COURSE_AI_GENERATION)
+  @ApiProduces("image/png", "image/jpeg", "image/webp")
+  @ApiOkResponse({ schema: { type: "string", format: "binary" } })
+  @Validate({ request: [{ type: "param", name: "courseId", schema: UUIDSchema }] })
+  async getAuthoringCover(
+    @Param("courseId") courseId: UUIDType,
+    @CurrentUser() actor: CurrentUserType,
+  ): Promise<StreamableFile> {
+    const cover = await this.contextService.readCover(courseId, actor);
+    return new StreamableFile(cover.bytes, {
+      type: cover.mimeType,
+      length: cover.bytes.length,
+      disposition: "inline",
+    });
+  }
 
   @Post("sessions")
   @RequirePermission(PERMISSIONS.COURSE_AI_GENERATION)

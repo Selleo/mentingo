@@ -7079,6 +7079,12 @@
       "lessonCount_other": "{{count}} leçons"
     },
     "reviewMode": {
+      "showLess": "Afficher moins",
+      "linkedHint": "Les modifications liées sont sélectionnées ensemble.",
+      "removalCount": "Éléments à supprimer lors de l’application des modifications : {{count}}",
+      "excludedCount": "Propositions à écarter lors de l’application des modifications : {{count}}",
+      "excluded": "Exclu",
+      "partialSelection": "Partiellement inclus",
       "requestChanges": "Demander des modifications",
       "closeRevisionForm": "Fermer la demande",
       "revisionHeading": "Que doit modifier l’IA ?",
@@ -7233,6 +7239,9 @@
       "toolFindingCount": "{{count}} résultats",
       "opening": "Ouverture du cours…",
       "back": "Retour au cours",
+      "jumpToLatest": "Revenir au dernier message",
+      "createHint": "Décrivez le sujet, le public et les compétences à travailler. Vous pouvez déposer des fichiers ici.",
+      "editHint": "Indiquez la leçon et la modification souhaitée ou choisissez le périmètre dans le menu des outils.",
       "emptyCreate": "Que souhaitez-vous créer ?",
       "emptyEdit": "Que souhaitez-vous modifier ?",
       "intro": "Décrivez votre besoin. Vérifiez les changements avant de les appliquer.",
