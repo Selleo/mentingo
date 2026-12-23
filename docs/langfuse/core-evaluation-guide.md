@@ -11,7 +11,7 @@ Use this guide to find which product behaviors the Core repository checks. The [
 | Prompt or model experiment | A model's response is assessed against the case's expected behavior.                                                                                |
 | Fixture                    | The case defines expected behavior and is available for execution.                                                                                  |
 
-The registry inventories the 115 Core feature cases in the [versioned manifest](../../apps/api/test/evaluations/feature-catalogue.v1.json). Some cases share identical inputs. Use representative inputs and report the run boundary when comparing coverage.
+The registry inventories the 118 Core feature cases in the [versioned manifest](../../apps/api/test/evaluations/feature-catalogue.v1.json). Some cases share identical inputs. Use representative inputs and report the run boundary when comparing coverage.
 
 ## Learning and assessment
 
