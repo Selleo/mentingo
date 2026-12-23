@@ -7447,6 +7447,7 @@
       "deepResearchAllowed": "Investigación profunda activada",
       "deepResearchDenied": "Investigación profunda rechazada",
       "answer": "Responder",
+      "useAttachedFiles": "Usa los archivos adjuntos para responder a esta pregunta.",
       "questionAnswered": "Respondida",
       "questionOther": "Otra respuesta…",
       "questionSuggestions": "Sugerencias",

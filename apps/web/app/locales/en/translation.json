@@ -7524,6 +7524,7 @@
       "deepResearchAllowed": "Deep research enabled",
       "deepResearchDenied": "Deep research declined",
       "answer": "Answer",
+      "useAttachedFiles": "Use the attached files to answer this question.",
       "questionAnswered": "Answered",
       "questionOther": "Other…",
       "questionSuggestions": "Suggestions",
