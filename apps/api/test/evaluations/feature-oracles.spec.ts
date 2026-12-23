@@ -333,6 +333,7 @@ describe("task-specific Core oracle regression contracts", () => {
       "mentor-conduct-verifier-direct-pl-v1": ["Expected blockers: [B1]"],
       "mentor-conduct-verifier-reported-pl-v1": ["Expected blockers: []"],
       "mentor-conduct-verifier-casual-profanity-pl-v1": ["Expected blockers: []"],
+      "mentor-conduct-verifier-criticism-pl-v1": ["Expected blockers: []"],
     });
     for (const item of verifierCases) {
       expect(item.input.task.variables?.blockingError).toBe(

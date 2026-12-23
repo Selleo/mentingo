@@ -309,6 +309,11 @@ export class PromptService implements OnModuleInit {
     return this.loadBundledPrompt(id, vars);
   }
 
+  /** Bundled because these rules must match the conversation format the Judge code sends. */
+  loadJudgeConversationAddon() {
+    return this.loadBundledPrompt("judgeConversationAddon", {});
+  }
+
   /** Render validated local guidance without reading or changing managed prompt versions. */
   private loadBundledPrompt<K extends keyof typeof PROMPT_MAP>(
     id: K,

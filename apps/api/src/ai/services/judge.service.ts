@@ -6,7 +6,8 @@ import { ChatService } from "src/ai/services/chat.service";
 import { MessageService } from "src/ai/services/message.service";
 import { PromptService } from "src/ai/services/prompt.service";
 import { ThreadService } from "src/ai/services/thread.service";
-import { MESSAGE_ROLE, THREAD_STATUS } from "src/ai/utils/ai.type";
+import { THREAD_STATUS } from "src/ai/utils/ai.type";
+import { buildJudgeConversation } from "src/ai/utils/judge-conversation";
 import { evaluateAiJudgeResult } from "src/ai/utils/judgeEvaluation";
 import { MENTOR_CONDUCT_BLOCKING_ERROR } from "src/ai/utils/mentor-conduct";
 import { DatabasePg } from "src/common";
@@ -50,17 +51,9 @@ export class JudgeService {
 
     const { lessonTitle, rubric } = await this.getRubric(data.threadId, thread.data.userLanguage);
 
-    const messages = await this.messageService.findMessageHistory(
-      data.threadId,
-      undefined,
-      MESSAGE_ROLE.USER,
-    );
-
-    const content = [
-      "<student_submission>",
-      messages.history.map(({ content }) => content).join("\n"),
-      "</student_submission>",
-    ].join("\n");
+    const messages = await this.messageService.findMessageHistory(data.threadId);
+    const content = buildJudgeConversation(messages.history);
+    const conversationRules = this.promptService.loadJudgeConversationAddon();
     const scoringRubric: AiJudgeRubric = {
       ...rubric,
       blockingErrors: [...rubric.blockingErrors, MENTOR_CONDUCT_BLOCKING_ERROR],
@@ -77,11 +70,12 @@ export class JudgeService {
         blockingErrorRef: `B${index + 1}`,
       })),
     } satisfies AiJudgeModelRubric;
-    const system = await this.promptService.loadPrompt("judgePrompt", {
+    const judgePrompt = await this.promptService.loadPrompt("judgePrompt", {
       lessonTitle,
       language: messages.userLanguage,
       assessmentConfiguration: JSON.stringify(assessmentConfiguration, null, 2),
     });
+    const system = `${judgePrompt}\n\n${conversationRules}`;
     const judged = await this.aiRuntimeService.judgeMentor(
       {
         messages: [
@@ -96,10 +90,11 @@ export class JudgeService {
       judged.triggeredBlockingErrors.map(async (candidate) => {
         const index = Number(candidate.blockingErrorRef.slice(1)) - 1;
         const blockingError = scoringRubric.blockingErrors[index];
-        const verificationSystem = await this.promptService.loadPrompt(
+        const verificationPrompt = await this.promptService.loadPrompt(
           "judgeBlockingErrorVerificationPrompt",
           { language: messages.userLanguage, blockingError: blockingError.description },
         );
+        const verificationSystem = `${verificationPrompt}\n\n${conversationRules}`;
         const verification = await this.aiRuntimeService.judgeMentor(
           {
             messages: [
