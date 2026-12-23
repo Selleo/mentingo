@@ -81,9 +81,9 @@
     "unavailable": "Osoba"
   },
   "aiChatGuidance": {
-    "productAnalytics": "Poskytovatel platformy může analyzovat obsah konverzací, aby lépe porozuměl potřebám uživatelů a mohl platformu dále rozvíjet.",
+    "productAnalytics": "Obsah dotazů může analyzovat poskytovatel platformy Mentingo za účelem zjišťování potřeb uživatelů a zlepšování a rozvoje funkcí platformy. Podrobné informace o zpracování osobních údajů najdete v Zásadách ochrany osobních údajů.",
     "label": "Doporučení pro chat s AI",
-    "message": "Doporučujeme ověřovat správnost odpovědí a nezadávat citlivé informace."
+    "message": "Používáte asistenta založeného na umělé inteligenci. Generované odpovědi mohou obsahovat chyby, proto doporučujeme jejich ověření. Doporučujeme do asistenta nezadávat osobní údaje, důvěrné informace ani informace, které jsou obchodním tajemstvím."
   },
   "creator": {
     "previewChanged": "Koncept se změnil. Před použitím ověřte aktuální náhled.",

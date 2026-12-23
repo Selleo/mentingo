@@ -81,9 +81,9 @@
     "unavailable": "Person"
   },
   "aiChatGuidance": {
-    "productAnalytics": "The platform provider may analyze the content of conversations to better understand users’ needs and improve the platform.",
+    "productAnalytics": "The content of queries may be analyzed by the provider of the Mentingo platform to identify users’ needs and to improve and develop the platform’s functionality. Detailed information on how personal data is processed is available in the Privacy Policy.",
     "label": "AI chat guidance",
-    "message": "We advise you to review outputs for accuracy and avoid inputting sensitive information."
+    "message": "You are using an AI-based assistant. Generated responses may contain errors, so we recommend verifying them. We advise against entering personal data, confidential information or trade secrets into the assistant."
   },
   "creator": {
     "previewChanged": "The draft changed. Preview the current version before applying.",

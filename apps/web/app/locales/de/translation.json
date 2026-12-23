@@ -81,9 +81,9 @@
     "unavailable": "Person"
   },
   "aiChatGuidance": {
-    "productAnalytics": "Der Plattformanbieter kann Gesprächsinhalte analysieren, um die Bedürfnisse der Nutzer besser zu verstehen und die Plattform weiterzuentwickeln.",
+    "productAnalytics": "Der Inhalt von Anfragen kann vom Anbieter der Mentingo-Plattform analysiert werden, um die Bedürfnisse der Nutzer zu ermitteln sowie die Funktionen der Plattform zu verbessern und weiterzuentwickeln. Ausführliche Informationen zur Verarbeitung personenbezogener Daten finden Sie in der Datenschutzerklärung.",
     "label": "Hinweise zum KI-Chat",
-    "message": "Wir empfehlen, Antworten auf ihre Richtigkeit zu prüfen und keine sensiblen Informationen einzugeben."
+    "message": "Sie nutzen einen auf künstlicher Intelligenz basierenden Assistenten. Generierte Antworten können Fehler enthalten, daher empfehlen wir, sie zu überprüfen. Wir empfehlen, keine personenbezogenen Daten, vertraulichen Informationen oder Geschäftsgeheimnisse in den Assistenten einzugeben."
   },
   "creator": {
     "previewChanged": "Der Entwurf hat sich geändert. Prüfen Sie die aktuelle Vorschau.",
