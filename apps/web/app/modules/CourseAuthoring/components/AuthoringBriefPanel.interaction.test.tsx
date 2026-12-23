@@ -2,6 +2,7 @@ import { act, fireEvent, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
+import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "~/components/ui/drawer";
 import { renderWith } from "~/utils/testUtils";
 
 import { AuthoringBriefPanel } from "./AuthoringBriefPanel";
