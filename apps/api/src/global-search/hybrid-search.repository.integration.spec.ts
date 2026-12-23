@@ -593,8 +593,19 @@ integration("HybridSearchRepository real PostgreSQL integration", () => {
     const semantic = () => repository.findSemanticMatches(entityType, queryVector, actor);
     expect((await keyword())[0]?.matchedVideo).toEqual({ resourceId, startMs: 4300 });
     expect((await semantic())[0]?.matchedVideo).toEqual({ resourceId, startMs: 0 });
+    const similarVideo = (similarity: number) => {
+      const vector = [similarity, Math.sqrt(1 - similarity ** 2), ...queryVector.slice(2)];
+      return repository.findSemanticMatches(entityType, vector, actor);
+    };
+    expect((await similarVideo(0.46))[0]?.matchedVideo?.resourceId).toBe(resourceId);
+    expect(await similarVideo(0.44)).toEqual([]);
     await fixtureDb.execute(
       sql`UPDATE resources SET updated_at=updated_at+interval '1 second' WHERE id=${resourceId}`,
+    );
+    expect((await keyword())[0]?.matchedVideo).toEqual({ resourceId, startMs: 4300 });
+    expect((await semantic())[0]?.matchedVideo).toEqual({ resourceId, startMs: 0 });
+    await fixtureDb.execute(
+      sql`UPDATE resources SET video_transcript=jsonb_set(video_transcript, '{revision}', to_jsonb(${randomUUID()}::text)) WHERE id=${resourceId}`,
     );
     expect(await keyword()).toEqual([]);
     expect(await semantic()).toEqual([]);

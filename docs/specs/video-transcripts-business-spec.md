@@ -2,7 +2,7 @@
 
 ## Business Overview
 
-Learners can follow speech as captions, read the recording at their own pace or find a specific explanation in an uploaded video. Authors can correct the wording once for everyone using the same recording.
+Learners can follow speech as captions, read the recording at their own pace or find a specific explanation in an uploaded video. Authors can correct the wording once for everyone using the same library item.
 
 ## Key Functions
 
@@ -17,7 +17,9 @@ People can follow training without sound, revisit difficult passages and find re
 
 ## How It Works
 
-All organizations with an OpenAI key get automatic transcription after a new upload is processed. Authors can request generation for an existing recording or upload subtitles themselves. They can correct the wording and download a WebVTT file. Saving edits affects every use of that video and requires authority to edit all linked content. A competing update requires the author to refresh before saving again.
+When speech transcription is configured, new uploads start caption generation automatically once the video finishes processing. The editor shows when it is waiting for the video, generating captions or translating them. Authors can leave the editor while this runs and retry a failed generation. Without speech transcription configured, authors can still import captions. Authors can request generation for an existing recording or upload subtitles themselves. They can correct the wording and download a WebVTT file. Saving edits affects every use of that resource and requires authority to edit all linked content. A competing update requires the author to refresh before saving again.
+
+Each resource has its own captions. When course versioning creates a new resource for the same video file, authors need to generate or import captions for that copy. Editing the copy leaves the original captions unchanged.
 
 With a key configured, new captions and saved corrections or imports automatically produce Polish and English tracks. A recording in one of these languages keeps its original and adds the other language. For mixed conversations, Original preserves language changes while Polish and English each cover the entire recording. The same timestamps apply across tracks. Learners can choose their caption language and independently read, search or copy a transcript in either language.
 

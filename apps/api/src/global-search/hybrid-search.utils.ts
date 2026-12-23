@@ -1,4 +1,7 @@
-import { SEMANTIC_SEARCH_MAX_DISTANCE } from "./semantic-search-index.constants";
+import {
+  SEMANTIC_SEARCH_MAX_DISTANCE,
+  VIDEO_SEARCH_MAX_DISTANCE,
+} from "./semantic-search-index.constants";
 
 import type { SearchEntityType, MatchRow } from "./global-search.types";
 
@@ -50,6 +53,13 @@ export function rankContentMatches<T extends MatchRow & { entityType: SearchEnti
     a.entityType.localeCompare(b.entityType);
   return fuseSearchMatches(
     [...keyword].sort(compare),
-    semantic.filter((match) => match.rank >= 1 - SEMANTIC_SEARCH_MAX_DISTANCE).sort(compare),
+    semantic
+      .filter((match) => {
+        const maxDistance = match.matchedVideo
+          ? VIDEO_SEARCH_MAX_DISTANCE
+          : SEMANTIC_SEARCH_MAX_DISTANCE;
+        return match.rank >= 1 - maxDistance;
+      })
+      .sort(compare),
   );
 }

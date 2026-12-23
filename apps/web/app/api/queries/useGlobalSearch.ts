@@ -5,6 +5,7 @@ import {
   GLOBAL_SEARCH_MODES,
 } from "@repo/shared";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 
 import { ApiClient } from "../api-client";
 
@@ -43,5 +44,45 @@ export const globalSearchQueryOptions = (
 });
 
 export function useGlobalSearch(searchParams: GlobalSearchParams, options?: QueryOptions) {
-  return useQuery(globalSearchQueryOptions(searchParams, options));
+  const search = useQuery({
+    ...globalSearchQueryOptions(searchParams, options),
+    staleTime: 0,
+    refetchOnWindowFocus: false,
+  });
+  const { data, dataUpdatedAt } = search;
+  const { searchQuery, language, mode } = searchParams;
+  const empty =
+    options?.enabled !== false &&
+    search.isSuccess &&
+    data !== undefined &&
+    !search.isFetching &&
+    !data.results.length &&
+    !data.users.length &&
+    !data.groups.length &&
+    !data.categories.length;
+
+  // Video transcripts enter the index on a minute schedule. Recheck only keywords
+  // while an empty search stays open, without repeating a paid hybrid search.
+  const { data: indexed, refetch } = useQuery({
+    ...globalSearchQueryOptions({ searchQuery, language, mode: GLOBAL_SEARCH_MODES.KEYWORD }),
+    queryKey: [...GLOBAL_SEARCH_QUERY_KEY, searchParams, "index-refresh", dataUpdatedAt],
+    enabled: false,
+    retry: false,
+    gcTime: 0,
+  });
+  const found = Boolean(indexed?.results.length);
+  useEffect(() => {
+    if (!empty || found) return;
+    const timers = [15000, 35000, 65000].map((delay) =>
+      window.setTimeout(() => {
+        if (!document.hidden) void refetch();
+      }, delay),
+    );
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [empty, found, searchQuery, language, mode, dataUpdatedAt, refetch]);
+
+  if (empty && indexed?.results.length) {
+    return { ...search, data: { ...data, results: indexed.results } };
+  }
+  return search;
 }

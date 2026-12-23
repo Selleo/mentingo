@@ -6,6 +6,18 @@ import { RICH_TEXT_RELATIONSHIP_TYPES } from "src/resource-library/resource-libr
 
 import { SEARCH_ENTITY_TYPES } from "./global-search.constants";
 
+// Video passages depend on the published track. A metadata write can touch updated_at
+// without changing a single cue. Other files still use the resource timestamp.
+export function semanticSearchResourceRevision(alias: "resources" | "file" | "r" = "resources") {
+  const resource = sql.identifier(alias);
+  return sql<string>`md5(coalesce(${resource}.reference, '') || ':' ||
+    CASE WHEN ${resource}.content_type LIKE 'video/%' THEN
+      CASE WHEN ${resource}.video_transcript->>'status' = 'ready'
+        AND ${resource}.video_transcript->>'reference' = ${resource}.reference
+        THEN ${resource}.video_transcript->>'revision' END
+    ELSE ${resource}.updated_at::text END || ':' || ${resource}.content_type)`;
+}
+
 /** Canonical file bindings, scoped before projecting search sources. No file/provider I/O. */
 export function semanticSearchResourceSources(tenantId: string, includeVideos = false) {
   return sql`

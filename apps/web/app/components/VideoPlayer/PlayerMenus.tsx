@@ -17,12 +17,14 @@ import { MEDIA_PLAYBACK_RATES } from "~/utils/mediaPlayback";
 
 import { getHlsQualityLabel, type HlsQualityOption, type HlsQualitySelection } from "./hlsQuality";
 import { ToolbarIcons } from "./ToolbarIcons";
+import { CaptionProgress } from "./transcripts/CaptionProgress";
 
 import type Player from "video.js/dist/types/player";
 import type TextTrackSettings from "video.js/dist/types/tracks/text-track-settings";
 
 type PlayerMenusProps = {
   player: Player;
+  translating?: boolean;
   options: HlsQualityOption[];
   selection: HlsQualitySelection;
   onSelect: (selection: HlsQualitySelection) => void;
@@ -198,7 +200,7 @@ function PlayerMenu({
         aria-label={label}
         onKeyDown={(event) => event.stopPropagation()}
         className={cn(
-          "mentingo-vjs-quality-selector z-[60] max-h-[min(80dvh,var(--radix-popover-content-available-height))] max-w-[calc(100vw-var(--mds-space-24))] overflow-y-auto rounded-mds-card border-mds-border bg-mds-bg-surface p-2 text-left text-sm text-mds-text-body shadow-xl",
+          "mentingo-vjs-quality-selector mentingo-player-menu z-[60] max-h-[min(80dvh,var(--radix-popover-content-available-height))] max-w-[calc(100vw-var(--mds-space-24))] overflow-y-auto rounded-mds-card border-mds-border bg-mds-bg-surface p-2 text-left text-sm text-mds-text-body shadow-xl",
           appearance ? "w-[28rem]" : "w-60",
         )}
       >
@@ -264,7 +266,13 @@ function Choice({
   );
 }
 
-export function PlayerMenus({ player, options, selection, onSelect }: PlayerMenusProps) {
+export function PlayerMenus({
+  player,
+  translating,
+  options,
+  selection,
+  onSelect,
+}: PlayerMenusProps) {
   const { t } = useTranslation();
   const [tracks, setTracks] = useState<TextTrack[]>([]);
   const [rate, setRate] = useState(1);
@@ -301,25 +309,32 @@ export function PlayerMenus({ player, options, selection, onSelect }: PlayerMenu
           active={Boolean(showing)}
           trigger={<Captions size={21} />}
         >
-          {(close) =>
-            [undefined, ...tracks].map((track, index) => (
-              <Choice
-                key={index}
-                selected={track === showing}
-                label={
-                  track
-                    ? track.label || track.language || t("videoText.captions")
-                    : t("videoText.off")
-                }
-                onSelect={() => {
-                  tracks.forEach((item) => {
-                    item.mode = item === track ? "showing" : "disabled";
-                  });
-                  close();
-                }}
-              />
-            ))
-          }
+          {(close) => (
+            <>
+              {[undefined, ...tracks].map((track, index) => (
+                <Choice
+                  key={index}
+                  selected={track === showing}
+                  label={
+                    track
+                      ? track.label || track.language || t("videoText.captions")
+                      : t("videoText.off")
+                  }
+                  onSelect={() => {
+                    tracks.forEach((item) => {
+                      item.mode = item === track ? "showing" : "disabled";
+                    });
+                    close();
+                  }}
+                />
+              ))}
+              {translating && (
+                <div className="px-2 py-1">
+                  <CaptionProgress stage="translating" />
+                </div>
+              )}
+            </>
+          )}
         </PlayerMenu>
       )}
       <PlayerMenu player={player} label={t("videoText.speed")} trigger={`${rate}×`}>

@@ -98,253 +98,6 @@ export interface GetThumbnailResponse {
   };
 }
 
-export interface GetVideoTranscriptEditorResponse {
-  data: {
-    status: "missing" | "processing" | "ready" | "failed";
-    /** @format uuid */
-    revision?: string;
-    track?: {
-      /**
-       * @minLength 1
-       * @maxLength 50
-       */
-      language: string;
-      /**
-       * @maxItems 20000
-       * @minItems 1
-       */
-      segments: {
-        /**
-         * @min 0
-         * @max 86400000
-         */
-        startMs: number;
-        /**
-         * @min 1
-         * @max 86400000
-         */
-        endMs: number;
-        /**
-         * @minLength 1
-         * @maxLength 1000
-         */
-        text: string;
-      }[];
-      source: "ai" | "manual";
-    };
-    /** @maxItems 2 */
-    translations?: {
-      /**
-       * @minLength 1
-       * @maxLength 50
-       */
-      language: string;
-      /**
-       * @maxItems 20000
-       * @minItems 1
-       */
-      segments: {
-        /**
-         * @min 0
-         * @max 86400000
-         */
-        startMs: number;
-        /**
-         * @min 1
-         * @max 86400000
-         */
-        endMs: number;
-        /**
-         * @minLength 1
-         * @maxLength 1000
-         */
-        text: string;
-      }[];
-      source: "ai" | "manual";
-    }[];
-    translationStatus?: "processing" | "ready" | "failed";
-    filename?: string;
-    canGenerate: boolean;
-    shared: boolean;
-  };
-}
-
-export interface GenerateVideoTranscriptResponse {
-  data: {
-    status: "missing" | "processing" | "ready" | "failed";
-    /** @format uuid */
-    revision?: string;
-    track?: {
-      /**
-       * @minLength 1
-       * @maxLength 50
-       */
-      language: string;
-      /**
-       * @maxItems 20000
-       * @minItems 1
-       */
-      segments: {
-        /**
-         * @min 0
-         * @max 86400000
-         */
-        startMs: number;
-        /**
-         * @min 1
-         * @max 86400000
-         */
-        endMs: number;
-        /**
-         * @minLength 1
-         * @maxLength 1000
-         */
-        text: string;
-      }[];
-      source: "ai" | "manual";
-    };
-    /** @maxItems 2 */
-    translations?: {
-      /**
-       * @minLength 1
-       * @maxLength 50
-       */
-      language: string;
-      /**
-       * @maxItems 20000
-       * @minItems 1
-       */
-      segments: {
-        /**
-         * @min 0
-         * @max 86400000
-         */
-        startMs: number;
-        /**
-         * @min 1
-         * @max 86400000
-         */
-        endMs: number;
-        /**
-         * @minLength 1
-         * @maxLength 1000
-         */
-        text: string;
-      }[];
-      source: "ai" | "manual";
-    }[];
-    translationStatus?: "processing" | "ready" | "failed";
-    filename?: string;
-    canGenerate: boolean;
-    shared: boolean;
-  };
-}
-
-export interface SaveVideoTranscriptBody {
-  /** @format uuid */
-  revision?: string;
-  track: {
-    /**
-     * @minLength 1
-     * @maxLength 50
-     */
-    language: string;
-    /**
-     * @maxItems 20000
-     * @minItems 1
-     */
-    segments: {
-      /**
-       * @min 0
-       * @max 86400000
-       */
-      startMs: number;
-      /**
-       * @min 1
-       * @max 86400000
-       */
-      endMs: number;
-      /**
-       * @minLength 1
-       * @maxLength 1000
-       */
-      text: string;
-    }[];
-    source: "ai" | "manual";
-  };
-}
-
-export interface SaveVideoTranscriptResponse {
-  data: {
-    status: "missing" | "processing" | "ready" | "failed";
-    /** @format uuid */
-    revision?: string;
-    track?: {
-      /**
-       * @minLength 1
-       * @maxLength 50
-       */
-      language: string;
-      /**
-       * @maxItems 20000
-       * @minItems 1
-       */
-      segments: {
-        /**
-         * @min 0
-         * @max 86400000
-         */
-        startMs: number;
-        /**
-         * @min 1
-         * @max 86400000
-         */
-        endMs: number;
-        /**
-         * @minLength 1
-         * @maxLength 1000
-         */
-        text: string;
-      }[];
-      source: "ai" | "manual";
-    };
-    /** @maxItems 2 */
-    translations?: {
-      /**
-       * @minLength 1
-       * @maxLength 50
-       */
-      language: string;
-      /**
-       * @maxItems 20000
-       * @minItems 1
-       */
-      segments: {
-        /**
-         * @min 0
-         * @max 86400000
-         */
-        startMs: number;
-        /**
-         * @min 1
-         * @max 86400000
-         */
-        endMs: number;
-        /**
-         * @minLength 1
-         * @maxLength 1000
-         */
-        text: string;
-      }[];
-      source: "ai" | "manual";
-    }[];
-    translationStatus?: "processing" | "ready" | "failed";
-    filename?: string;
-    canGenerate: boolean;
-    shared: boolean;
-  };
-}
-
 export interface RegisterBody {
   /** @format email */
   email: string;
@@ -5236,7 +4989,7 @@ export interface UpdateEmbedLessonResponse {
 
 export interface GetLessonVideoTranscriptResponse {
   data: {
-    status: "missing" | "processing" | "ready" | "failed";
+    status: "missing" | "waiting" | "processing" | "ready" | "failed";
     /** @format uuid */
     revision?: string;
     track?: {
@@ -8409,198 +8162,251 @@ export interface ValidateAiMentorConfigurationDraftResponse {
   };
 }
 
-export interface MarkLessonAsCompletedResponse {
+export interface GetVideoTranscriptEditorResponse {
   data: {
-    message: string;
-  };
-}
-
-export interface GetCourseCertificateRowsResponse {
-  data: {
-    data: {
-      certificateId: string | null;
-      learnerName: string;
-      learnerEmail: string;
-      groups: string[];
-      status: "not_earned" | "active" | "expired" | "revoked";
-      issuedAt: string | null;
-      expiresAt: string | null;
-      courseVersionNumber: string | null;
-      courseTitle: string;
-      certificateSignatureUrl: string | null;
-      certificateFontColor: string | null;
-      previewAllowed: boolean;
-    }[];
-    pagination: {
-      totalItems: number;
-      page: number;
-      perPage: number;
+    status: "missing" | "waiting" | "processing" | "ready" | "failed";
+    /** @format uuid */
+    revision?: string;
+    track?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
     };
-    appliedFilters?: object;
+    /** @maxItems 2 */
+    translations?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    }[];
+    translationStatus?: "processing" | "ready" | "failed";
+    filename?: string;
+    canGenerate: boolean;
+    shared: boolean;
   };
 }
 
-export interface GetAllCertificatesResponse {
+export interface GenerateVideoTranscriptResponse {
   data: {
+    status: "missing" | "waiting" | "processing" | "ready" | "failed";
     /** @format uuid */
-    id: string;
-    /** @format uuid */
-    userId: string;
-    /** @format uuid */
-    courseId: string;
-    courseTitle?: string | null;
-    courseVersionNumber?: string | null;
-    completionDate?: string | null;
-    fullName?: string | null;
-    certificateSignatureUrl?: string | null;
-    certificateFontColor?: string | null;
-    issuedAt: string;
-    expiresAt?: string | null;
-    createdAt: string;
-  }[];
-  pagination: {
-    totalItems: number;
-    page: number;
-    perPage: number;
+    revision?: string;
+    track?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    };
+    /** @maxItems 2 */
+    translations?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    }[];
+    translationStatus?: "processing" | "ready" | "failed";
+    filename?: string;
+    canGenerate: boolean;
+    shared: boolean;
   };
-  appliedFilters?: object;
 }
 
-export interface GetDashboardSummaryResponse {
+export interface SaveVideoTranscriptBody {
+  /** @format uuid */
+  revision?: string;
+  track: {
+    /**
+     * @minLength 1
+     * @maxLength 50
+     */
+    language: string;
+    /**
+     * @maxItems 20000
+     * @minItems 1
+     */
+    segments: {
+      /**
+       * @min 0
+       * @max 86400000
+       */
+      startMs: number;
+      /**
+       * @min 1
+       * @max 86400000
+       */
+      endMs: number;
+      /**
+       * @minLength 1
+       * @maxLength 1000
+       */
+      text: string;
+    }[];
+    source: "ai" | "manual";
+  };
+}
+
+export interface SaveVideoTranscriptResponse {
   data: {
-    activeCount: number;
-    expiringSoon: {
-      /** @format uuid */
-      certificateId: string;
-      /** @format uuid */
-      courseId: string;
-      courseSlug: string;
-      courseTitle: string;
-      expiresAt: string;
-    } | null;
+    status: "missing" | "waiting" | "processing" | "ready" | "failed";
+    /** @format uuid */
+    revision?: string;
+    track?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    };
+    /** @maxItems 2 */
+    translations?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    }[];
+    translationStatus?: "processing" | "ready" | "failed";
+    filename?: string;
+    canGenerate: boolean;
+    shared: boolean;
   };
-}
-
-export interface GetDashboardCertificatesResponse {
-  data: {
-    /** @format uuid */
-    id: string;
-    /** @format uuid */
-    userId: string;
-    /** @format uuid */
-    courseId: string;
-    courseTitle?: string | null;
-    courseVersionNumber?: string | null;
-    completionDate?: string | null;
-    fullName?: string | null;
-    certificateSignatureUrl?: string | null;
-    certificateFontColor?: string | null;
-    issuedAt: string;
-    expiresAt?: string | null;
-    createdAt: string;
-  }[];
-  pagination: {
-    totalItems: number;
-    page: number;
-    perPage: number;
-  };
-  appliedFilters?: object;
-}
-
-export type GetCertificateResponse = {
-  /** @format uuid */
-  id: string;
-  /** @format uuid */
-  userId: string;
-  /** @format uuid */
-  courseId: string;
-  courseTitle?: string | null;
-  courseVersionNumber?: string | null;
-  completionDate?: string | null;
-  fullName?: string | null;
-  certificateSignatureUrl?: string | null;
-  certificateFontColor?: string | null;
-  issuedAt: string;
-  expiresAt?: string | null;
-  createdAt: string;
-} | null;
-
-export interface DownloadCertificateBody {
-  /** @format uuid */
-  certificateId: string;
-  language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-}
-
-export interface CreateCertificateShareLinkBody {
-  /** @format uuid */
-  certificateId: string;
-  language?: string;
-}
-
-export interface CreateCertificateShareLinkResponse {
-  shareUrl: string;
-  linkedinShareUrl: string;
-}
-
-export interface GetCertificateValidityImpactBody {
-  certificateValidity:
-    | (
-        | {
-            type: "period";
-            /** @min 1 */
-            value: number;
-            unit: "days" | "months" | "years";
-          }
-        | {
-            type: "fixedDate";
-            /** @format date */
-            date: string;
-          }
-      )
-    | null;
-}
-
-export interface GetCertificateValidityImpactResponse {
-  activeCertificateCount: number;
-  immediatelyExpiringCertificateCount: number;
-}
-
-export interface GetCertificateResetOptionsResponse {
-  groups: {
-    /** @format uuid */
-    id: string;
-    name: string;
-    activeCertificateCount: number;
-  }[];
-  activeCertificateUserCount: number;
-}
-
-export interface GetCertificateResetUsersResponse {
-  data: {
-    /** @format uuid */
-    id: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-  }[];
-  pagination: {
-    totalItems: number;
-    page: number;
-    perPage: number;
-  };
-  appliedFilters?: object;
-}
-
-export interface ResetCourseCertificatesBody {
-  scope: "all" | "groups" | "users";
-  groupIds?: string[];
-  userIds?: string[];
-  sendEmail?: boolean;
-}
-
-export interface ResetCourseCertificatesResponse {
-  affectedCertificateCount: number;
-  affectedUserCount: number;
 }
 
 export interface GetTodayPracticeResponse {
@@ -8971,6 +8777,200 @@ export interface GetAdminAiThreadMessagesResponse {
     perPage: number;
   };
   appliedFilters?: object;
+}
+
+export interface MarkLessonAsCompletedResponse {
+  data: {
+    message: string;
+  };
+}
+
+export interface GetCourseCertificateRowsResponse {
+  data: {
+    data: {
+      certificateId: string | null;
+      learnerName: string;
+      learnerEmail: string;
+      groups: string[];
+      status: "not_earned" | "active" | "expired" | "revoked";
+      issuedAt: string | null;
+      expiresAt: string | null;
+      courseVersionNumber: string | null;
+      courseTitle: string;
+      certificateSignatureUrl: string | null;
+      certificateFontColor: string | null;
+      previewAllowed: boolean;
+    }[];
+    pagination: {
+      totalItems: number;
+      page: number;
+      perPage: number;
+    };
+    appliedFilters?: object;
+  };
+}
+
+export interface GetAllCertificatesResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    /** @format uuid */
+    userId: string;
+    /** @format uuid */
+    courseId: string;
+    courseTitle?: string | null;
+    courseVersionNumber?: string | null;
+    completionDate?: string | null;
+    fullName?: string | null;
+    certificateSignatureUrl?: string | null;
+    certificateFontColor?: string | null;
+    issuedAt: string;
+    expiresAt?: string | null;
+    createdAt: string;
+  }[];
+  pagination: {
+    totalItems: number;
+    page: number;
+    perPage: number;
+  };
+  appliedFilters?: object;
+}
+
+export interface GetDashboardSummaryResponse {
+  data: {
+    activeCount: number;
+    expiringSoon: {
+      /** @format uuid */
+      certificateId: string;
+      /** @format uuid */
+      courseId: string;
+      courseSlug: string;
+      courseTitle: string;
+      expiresAt: string;
+    } | null;
+  };
+}
+
+export interface GetDashboardCertificatesResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    /** @format uuid */
+    userId: string;
+    /** @format uuid */
+    courseId: string;
+    courseTitle?: string | null;
+    courseVersionNumber?: string | null;
+    completionDate?: string | null;
+    fullName?: string | null;
+    certificateSignatureUrl?: string | null;
+    certificateFontColor?: string | null;
+    issuedAt: string;
+    expiresAt?: string | null;
+    createdAt: string;
+  }[];
+  pagination: {
+    totalItems: number;
+    page: number;
+    perPage: number;
+  };
+  appliedFilters?: object;
+}
+
+export type GetCertificateResponse = {
+  /** @format uuid */
+  id: string;
+  /** @format uuid */
+  userId: string;
+  /** @format uuid */
+  courseId: string;
+  courseTitle?: string | null;
+  courseVersionNumber?: string | null;
+  completionDate?: string | null;
+  fullName?: string | null;
+  certificateSignatureUrl?: string | null;
+  certificateFontColor?: string | null;
+  issuedAt: string;
+  expiresAt?: string | null;
+  createdAt: string;
+} | null;
+
+export interface DownloadCertificateBody {
+  /** @format uuid */
+  certificateId: string;
+  language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+}
+
+export interface CreateCertificateShareLinkBody {
+  /** @format uuid */
+  certificateId: string;
+  language?: string;
+}
+
+export interface CreateCertificateShareLinkResponse {
+  shareUrl: string;
+  linkedinShareUrl: string;
+}
+
+export interface GetCertificateValidityImpactBody {
+  certificateValidity:
+    | (
+        | {
+            type: "period";
+            /** @min 1 */
+            value: number;
+            unit: "days" | "months" | "years";
+          }
+        | {
+            type: "fixedDate";
+            /** @format date */
+            date: string;
+          }
+      )
+    | null;
+}
+
+export interface GetCertificateValidityImpactResponse {
+  activeCertificateCount: number;
+  immediatelyExpiringCertificateCount: number;
+}
+
+export interface GetCertificateResetOptionsResponse {
+  groups: {
+    /** @format uuid */
+    id: string;
+    name: string;
+    activeCertificateCount: number;
+  }[];
+  activeCertificateUserCount: number;
+}
+
+export interface GetCertificateResetUsersResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+  }[];
+  pagination: {
+    totalItems: number;
+    page: number;
+    perPage: number;
+  };
+  appliedFilters?: object;
+}
+
+export interface ResetCourseCertificatesBody {
+  scope: "all" | "groups" | "users";
+  groupIds?: string[];
+  userIds?: string[];
+  sendEmail?: boolean;
+}
+
+export interface ResetCourseCertificatesResponse {
+  affectedCertificateCount: number;
+  affectedUserCount: number;
 }
 
 export interface GetAllAssignedDocumentsForLessonResponse {
@@ -36112,7 +36112,7 @@ export interface GetArticleTocResponse {
 
 export interface GetArticleVideoTranscriptResponse {
   data: {
-    status: "missing" | "processing" | "ready" | "failed";
+    status: "missing" | "waiting" | "processing" | "ready" | "failed";
     /** @format uuid */
     revision?: string;
     track?: {
@@ -36455,7 +36455,7 @@ export interface GenerateNewsPreviewResponse {
 
 export interface GetNewsVideoTranscriptResponse {
   data: {
-    status: "missing" | "processing" | "ready" | "failed";
+    status: "missing" | "waiting" | "processing" | "ready" | "failed";
     /** @format uuid */
     revision?: string;
     track?: {
@@ -42546,57 +42546,6 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
-     * @name TranscriptControllerGetVideoTranscriptEditor
-     * @request GET:/api/video-transcripts/{resourceId}
-     */
-    transcriptControllerGetVideoTranscriptEditor: (
-      resourceId: string,
-      params: RequestParams = {},
-    ) =>
-      this.request<GetVideoTranscriptEditorResponse, any>({
-        path: `/api/video-transcripts/${resourceId}`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name TranscriptControllerGenerateVideoTranscript
-     * @request POST:/api/video-transcripts/{resourceId}
-     */
-    transcriptControllerGenerateVideoTranscript: (resourceId: string, params: RequestParams = {}) =>
-      this.request<GenerateVideoTranscriptResponse, any>({
-        path: `/api/video-transcripts/${resourceId}`,
-        method: "POST",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name TranscriptControllerSaveVideoTranscript
-     * @request PUT:/api/video-transcripts/{resourceId}
-     */
-    transcriptControllerSaveVideoTranscript: (
-      resourceId: string,
-      data: SaveVideoTranscriptBody,
-      params: RequestParams = {},
-    ) =>
-      this.request<SaveVideoTranscriptResponse, any>({
-        path: `/api/video-transcripts/${resourceId}`,
-        method: "PUT",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
      * @name AuthControllerRegister
      * @request POST:/api/auth/register
      */
@@ -47096,6 +47045,304 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
+     * @name TranscriptControllerGetVideoTranscriptEditor
+     * @request GET:/api/video-transcripts/{resourceId}
+     */
+    transcriptControllerGetVideoTranscriptEditor: (
+      resourceId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<GetVideoTranscriptEditorResponse, any>({
+        path: `/api/video-transcripts/${resourceId}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name TranscriptControllerGenerateVideoTranscript
+     * @request POST:/api/video-transcripts/{resourceId}
+     */
+    transcriptControllerGenerateVideoTranscript: (resourceId: string, params: RequestParams = {}) =>
+      this.request<GenerateVideoTranscriptResponse, any>({
+        path: `/api/video-transcripts/${resourceId}`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name TranscriptControllerSaveVideoTranscript
+     * @request PUT:/api/video-transcripts/{resourceId}
+     */
+    transcriptControllerSaveVideoTranscript: (
+      resourceId: string,
+      data: SaveVideoTranscriptBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<SaveVideoTranscriptResponse, any>({
+        path: `/api/video-transcripts/${resourceId}`,
+        method: "PUT",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiControllerGetTodayPractice
+     * @request GET:/api/ai/practice/today
+     */
+    aiControllerGetTodayPractice: (params: RequestParams = {}) =>
+      this.request<GetTodayPracticeResponse, any>({
+        path: `/api/ai/practice/today`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiControllerCreatePractice
+     * @request POST:/api/ai/practice
+     */
+    aiControllerCreatePractice: (data: CreatePracticeBody, params: RequestParams = {}) =>
+      this.request<CreatePracticeResponse, any>({
+        path: `/api/ai/practice`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiControllerGetPractice
+     * @request GET:/api/ai/practice/{id}
+     */
+    aiControllerGetPractice: (id: string, params: RequestParams = {}) =>
+      this.request<GetPracticeResponse, any>({
+        path: `/api/ai/practice/${id}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiControllerRetryPractice
+     * @request POST:/api/ai/practice/{id}/retry
+     */
+    aiControllerRetryPractice: (id: string, params: RequestParams = {}) =>
+      this.request<RetryPracticeResponse, any>({
+        path: `/api/ai/practice/${id}/retry`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiControllerReplayPractice
+     * @request POST:/api/ai/practice/{id}/replay
+     */
+    aiControllerReplayPractice: (id: string, params: RequestParams = {}) =>
+      this.request<ReplayPracticeResponse, any>({
+        path: `/api/ai/practice/${id}/replay`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiControllerGetThread
+     * @request GET:/api/ai/thread
+     */
+    aiControllerGetThread: (
+      query?: {
+        /** @format uuid */
+        thread?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetThreadResponse, any>({
+        path: `/api/ai/thread`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiControllerGetThreadMessages
+     * @request GET:/api/ai/thread/messages
+     */
+    aiControllerGetThreadMessages: (
+      query?: {
+        /** @format uuid */
+        thread?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetThreadMessagesResponse, any>({
+        path: `/api/ai/thread/messages`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiControllerStreamChat
+     * @request POST:/api/ai/chat
+     */
+    aiControllerStreamChat: (data: StreamChatBody, params: RequestParams = {}) =>
+      this.request<void, any>({
+        path: `/api/ai/chat`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiControllerJudgeThread
+     * @request POST:/api/ai/judge/{threadId}
+     */
+    aiControllerJudgeThread: (threadId: string, params: RequestParams = {}) =>
+      this.request<JudgeThreadResponse, any>({
+        path: `/api/ai/judge/${threadId}`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiControllerRetakeLesson
+     * @request POST:/api/ai/retake/{lessonId}
+     */
+    aiControllerRetakeLesson: (lessonId: string, params: RequestParams = {}) =>
+      this.request<void, any>({
+        path: `/api/ai/retake/${lessonId}`,
+        method: "POST",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AdminAiThreadsControllerGetAdminAiThreadSummaries
+     * @request GET:/api/admin/ai-threads
+     */
+    adminAiThreadsControllerGetAdminAiThreadSummaries: (
+      query?: {
+        /**
+         * @min 1
+         * @default 1
+         */
+        page?: number;
+        /**
+         * @min 1
+         * @max 100
+         */
+        perPage?: number;
+        /** @format uuid */
+        userId?: string;
+        /** @maxLength 200 */
+        search?: string;
+        /** @format date-time */
+        from?: string;
+        /** @format date-time */
+        to?: string;
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+        type?: "practice" | "ai-mentor" | "assistant";
+        status?: "active" | "completed" | "archived";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetAdminAiThreadSummariesResponse, any>({
+        path: `/api/admin/ai-threads`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AdminAiThreadsControllerGetAdminAiThreadDetails
+     * @request GET:/api/admin/ai-threads/{threadId}
+     */
+    adminAiThreadsControllerGetAdminAiThreadDetails: (
+      threadId: string,
+      query?: {
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetAdminAiThreadDetailsResponse, any>({
+        path: `/api/admin/ai-threads/${threadId}`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AdminAiThreadsControllerGetAdminAiThreadMessages
+     * @request GET:/api/admin/ai-threads/{threadId}/messages
+     */
+    adminAiThreadsControllerGetAdminAiThreadMessages: (
+      threadId: string,
+      query?: {
+        /**
+         * @min 1
+         * @default 1
+         */
+        page?: number;
+        /**
+         * @min 1
+         * @max 100
+         */
+        perPage?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetAdminAiThreadMessagesResponse, any>({
+        path: `/api/admin/ai-threads/${threadId}/messages`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @name StudentLessonProgressControllerMarkLessonAsCompleted
      * @request POST:/api/studentLessonProgress
      */
@@ -47410,253 +47657,6 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         path: `/api/certificates/share-image`,
         method: "GET",
         query: query,
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AiControllerGetTodayPractice
-     * @request GET:/api/ai/practice/today
-     */
-    aiControllerGetTodayPractice: (params: RequestParams = {}) =>
-      this.request<GetTodayPracticeResponse, any>({
-        path: `/api/ai/practice/today`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AiControllerCreatePractice
-     * @request POST:/api/ai/practice
-     */
-    aiControllerCreatePractice: (data: CreatePracticeBody, params: RequestParams = {}) =>
-      this.request<CreatePracticeResponse, any>({
-        path: `/api/ai/practice`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AiControllerGetPractice
-     * @request GET:/api/ai/practice/{id}
-     */
-    aiControllerGetPractice: (id: string, params: RequestParams = {}) =>
-      this.request<GetPracticeResponse, any>({
-        path: `/api/ai/practice/${id}`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AiControllerRetryPractice
-     * @request POST:/api/ai/practice/{id}/retry
-     */
-    aiControllerRetryPractice: (id: string, params: RequestParams = {}) =>
-      this.request<RetryPracticeResponse, any>({
-        path: `/api/ai/practice/${id}/retry`,
-        method: "POST",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AiControllerReplayPractice
-     * @request POST:/api/ai/practice/{id}/replay
-     */
-    aiControllerReplayPractice: (id: string, params: RequestParams = {}) =>
-      this.request<ReplayPracticeResponse, any>({
-        path: `/api/ai/practice/${id}/replay`,
-        method: "POST",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AiControllerGetThread
-     * @request GET:/api/ai/thread
-     */
-    aiControllerGetThread: (
-      query?: {
-        /** @format uuid */
-        thread?: string;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetThreadResponse, any>({
-        path: `/api/ai/thread`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AiControllerGetThreadMessages
-     * @request GET:/api/ai/thread/messages
-     */
-    aiControllerGetThreadMessages: (
-      query?: {
-        /** @format uuid */
-        thread?: string;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetThreadMessagesResponse, any>({
-        path: `/api/ai/thread/messages`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AiControllerStreamChat
-     * @request POST:/api/ai/chat
-     */
-    aiControllerStreamChat: (data: StreamChatBody, params: RequestParams = {}) =>
-      this.request<void, any>({
-        path: `/api/ai/chat`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AiControllerJudgeThread
-     * @request POST:/api/ai/judge/{threadId}
-     */
-    aiControllerJudgeThread: (threadId: string, params: RequestParams = {}) =>
-      this.request<JudgeThreadResponse, any>({
-        path: `/api/ai/judge/${threadId}`,
-        method: "POST",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AiControllerRetakeLesson
-     * @request POST:/api/ai/retake/{lessonId}
-     */
-    aiControllerRetakeLesson: (lessonId: string, params: RequestParams = {}) =>
-      this.request<void, any>({
-        path: `/api/ai/retake/${lessonId}`,
-        method: "POST",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AdminAiThreadsControllerGetAdminAiThreadSummaries
-     * @request GET:/api/admin/ai-threads
-     */
-    adminAiThreadsControllerGetAdminAiThreadSummaries: (
-      query?: {
-        /**
-         * @min 1
-         * @default 1
-         */
-        page?: number;
-        /**
-         * @min 1
-         * @max 100
-         */
-        perPage?: number;
-        /** @format uuid */
-        userId?: string;
-        /** @maxLength 200 */
-        search?: string;
-        /** @format date-time */
-        from?: string;
-        /** @format date-time */
-        to?: string;
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-        type?: "practice" | "ai-mentor" | "assistant";
-        status?: "active" | "completed" | "archived";
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetAdminAiThreadSummariesResponse, any>({
-        path: `/api/admin/ai-threads`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AdminAiThreadsControllerGetAdminAiThreadDetails
-     * @request GET:/api/admin/ai-threads/{threadId}
-     */
-    adminAiThreadsControllerGetAdminAiThreadDetails: (
-      threadId: string,
-      query?: {
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetAdminAiThreadDetailsResponse, any>({
-        path: `/api/admin/ai-threads/${threadId}`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AdminAiThreadsControllerGetAdminAiThreadMessages
-     * @request GET:/api/admin/ai-threads/{threadId}/messages
-     */
-    adminAiThreadsControllerGetAdminAiThreadMessages: (
-      threadId: string,
-      query?: {
-        /**
-         * @min 1
-         * @default 1
-         */
-        page?: number;
-        /**
-         * @min 1
-         * @max 100
-         */
-        perPage?: number;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetAdminAiThreadMessagesResponse, any>({
-        path: `/api/admin/ai-threads/${threadId}/messages`,
-        method: "GET",
-        query: query,
-        format: "json",
         ...params,
       }),
 

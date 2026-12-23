@@ -54,6 +54,7 @@ import { VideoUploadNotificationGateway } from "./video-upload-notification.gate
     FileService,
     ImageVariantService,
     VideoMetadataQueueService,
+    VideoMetadataService,
     HostedVideoCopyService,
     HostedVideoStatusService,
   ],

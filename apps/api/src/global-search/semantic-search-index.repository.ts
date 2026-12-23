@@ -13,18 +13,18 @@ import { isVideoOnlyIndexing } from "./semantic-search-index.config";
 import {
   SEMANTIC_SEARCH_INDEX_VERSION,
   SEMANTIC_SEARCH_MODEL,
+  VIDEO_PASSAGE_VERSION,
 } from "./semantic-search-index.constants";
-import { semanticSearchResourceSources } from "./semantic-search-resource.utils";
+import {
+  semanticSearchResourceRevision,
+  semanticSearchResourceSources,
+} from "./semantic-search-resource.utils";
 
 import type {
   SemanticSearchEmbeddingIdentity,
   SemanticSearchSource,
   SemanticSearchSourceKey,
 } from "./semantic-search-index.types";
-
-export function semanticSearchResourceRevision() {
-  return sql<string>`md5(coalesce(${resources.reference}, '') || ':' || ${resources.updatedAt}::text || ':' || ${resources.contentType})`;
-}
 
 @Injectable()
 export class SemanticSearchIndexRepository {
@@ -142,7 +142,7 @@ export class SemanticSearchIndexRepository {
         } IS NULL THEN '' ELSE ${semanticSearchResourceRevision()} END
         AND (${resources.contentType} IS NULL OR ${resources.contentType} NOT LIKE 'video/%' OR ${
           searchChunks.metadata
-        } ? 'videoCues')
+        }->>'videoPassageVersion' = ${String(VIDEO_PASSAGE_VERSION)})
         AND ${searchChunks.indexVersion} = ${SEMANTIC_SEARCH_INDEX_VERSION}
     )`,
       ),
@@ -175,8 +175,10 @@ export class SemanticSearchIndexRepository {
         WHERE c.tenant_id = r.tenant_id AND c.entity_type = r.entity_type
           AND c.entity_id = r.entity_id AND c.document_type = r.document_type
           AND c.language = r.language AND c.source_hash = md5(r.content)
-          AND c.source_revision = md5(coalesce(file.reference, '') || ':' || file.updated_at::text || ':' || file.content_type)
-          AND (file.content_type NOT LIKE 'video/%' OR c.metadata ? 'videoCues')
+          AND c.source_revision = ${semanticSearchResourceRevision("file")}
+          AND (file.content_type NOT LIKE 'video/%' OR c.metadata->>'videoPassageVersion' = ${String(
+            VIDEO_PASSAGE_VERSION,
+          )})
           AND c.index_version = ${SEMANTIC_SEARCH_INDEX_VERSION})
     )
     SELECT count(*)::integer AS pending FROM (
@@ -296,6 +298,7 @@ export class SemanticSearchIndexRepository {
             source.videoCues
               ? {
                   ...source.metadata,
+                  videoPassageVersion: VIDEO_PASSAGE_VERSION,
                   videoCues: source.videoCues[chunkIndex],
                   video: {
                     resourceId: source.metadata.resourceId,

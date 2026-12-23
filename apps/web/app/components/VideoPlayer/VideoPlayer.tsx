@@ -50,10 +50,12 @@ interface VideoPlayerProps {
   coverageTracking?: VideoCoverageTrackingOptions;
   pauseRequestId?: number;
   resumeRequestId?: number;
-  /** Seek after metadata is ready; increment request ID to revisit the same timestamp. */
-  previewCaptions?: boolean;
+  previewCaptionKey?: string;
+  onPreviewCaptionChange?: (key: string) => void;
+  translating?: boolean;
   captions?: Captions;
   translations?: Captions[];
+  /** Seek after metadata is ready; increment request ID to revisit the same timestamp. */
   seekTo?: number;
   seekRequestId?: number;
   onTimeUpdate?: (seconds: number) => void;
@@ -192,7 +194,9 @@ export const VideoPlayer = ({
   coverageTracking,
   pauseRequestId,
   resumeRequestId,
-  previewCaptions = false,
+  previewCaptionKey,
+  onPreviewCaptionChange,
+  translating,
   captions,
   translations,
   seekTo,
@@ -622,8 +626,10 @@ export const VideoPlayer = ({
     const key = "mentingo.video.captions";
     const preference = "mentingo.video.captionLanguage";
     try {
-      if (previewCaptions) elements[0].track.mode = "showing";
-      else if (localStorage.getItem(key) === "true") {
+      if (previewCaptionKey) {
+        const selected = elements.find((item) => item.key === previewCaptionKey) ?? elements[0];
+        selected.track.mode = "showing";
+      } else if (localStorage.getItem(key) === "true") {
         const language = localStorage.getItem(preference) ?? i18n.language.split("-")[0];
         const selected =
           elements.find((item) => item.key === language || item.code === language) ?? elements[0];
@@ -633,8 +639,11 @@ export const VideoPlayer = ({
       /* Optional preference. */
     }
     const remember = () => {
-      if (previewCaptions) return;
       const showing = elements.find((item) => item.track.mode === "showing");
+      if (previewCaptionKey) {
+        if (showing && showing.key !== previewCaptionKey) onPreviewCaptionChange?.(showing.key);
+        return;
+      }
       try {
         localStorage.setItem(key, String(Boolean(showing)));
         if (showing)
@@ -652,7 +661,16 @@ export const VideoPlayer = ({
         URL.revokeObjectURL(element.src);
       }
     };
-  }, [player, captions, translations, url, i18n.language, previewCaptions, t]);
+  }, [
+    player,
+    captions,
+    translations,
+    url,
+    i18n.language,
+    previewCaptionKey,
+    onPreviewCaptionChange,
+    t,
+  ]);
 
   useEffect(() => {
     if (!player || seekTo === undefined || !Number.isFinite(seekTo)) return;
@@ -939,6 +957,7 @@ export const VideoPlayer = ({
         player &&
         createPortal(
           <PlayerMenus
+            translating={translating}
             player={player}
             options={hlsQualityOptions}
             selection={hlsQualitySelection}

@@ -5,13 +5,25 @@ import { and, eq, sql } from "drizzle-orm";
 import { DatabasePg } from "src/common";
 import { dbAls } from "src/storage/db/db-als.store";
 import { DB } from "src/storage/db/db.providers";
-import { resources, resourceEntity } from "src/storage/schema";
+import { resources, resourceEntity, tenants } from "src/storage/schema";
 
 import type { VideoResource } from "./transcript.types";
 
 @Injectable()
 export class TranscriptRepository {
   constructor(@Inject(DB) private readonly db: DatabasePg) {}
+  async tenantOrigin() {
+    const tenantId = dbAls.getStore()?.tenantId;
+    if (!tenantId) throw new NotFoundException();
+    const [tenant] = await this.db
+      .select({ host: tenants.host })
+      .from(tenants)
+      .where(eq(tenants.id, tenantId))
+      .limit(1);
+    if (!tenant?.host) throw new NotFoundException();
+    return new URL(tenant.host).origin;
+  }
+
   async isVideo(resourceId: string) {
     const tenantId = dbAls.getStore()?.tenantId;
     if (!tenantId) return false;

@@ -29,7 +29,9 @@ import {
   SEMANTIC_SEARCH_MAX_CANDIDATE_BATCHES,
   SEMANTIC_SEARCH_HNSW_EF_SEARCH,
   SEMANTIC_SEARCH_MAX_DISTANCE,
+  VIDEO_SEARCH_MAX_DISTANCE,
 } from "./semantic-search-index.constants";
+import { semanticSearchResourceRevision } from "./semantic-search-resource.utils";
 import { resolveVideoCue } from "./video-passages";
 
 import type { MatchRow, SearchEntityType, SemanticCandidateMatchRow } from "./global-search.types";
@@ -199,7 +201,8 @@ export class HybridSearchRepository {
         (array_agg(video ORDER BY distance, language, passage))[1] AS "matchedVideo",
         (array_agg(filename ORDER BY distance, language, passage))[1] AS "matchedAttachmentFileName",
         (SELECT count(*)::integer FROM nearest) AS "candidateCount"
-      FROM nearest WHERE distance <= ${SEMANTIC_SEARCH_MAX_DISTANCE}
+      FROM nearest WHERE distance <= CASE WHEN video IS NOT NULL
+        THEN ${VIDEO_SEARCH_MAX_DISTANCE}::double precision ELSE ${SEMANTIC_SEARCH_MAX_DISTANCE}::double precision END
       GROUP BY entity_id ORDER BY min(distance), entity_id LIMIT ${SEMANTIC_SEARCH_ENTITY_LIMIT}
       )
       SELECT * FROM grouped
@@ -305,7 +308,7 @@ export class HybridSearchRepository {
               RICH_TEXT_RELATIONSHIP_TYPES.map((type) => sql`${type}`),
               sql`, `,
             )})
-            AND c.source_revision = md5(COALESCE(r.reference, '') || ':' || r.updated_at::text || ':' || r.content_type)
+            AND c.source_revision = ${semanticSearchResourceRevision("r")}
         )
       )
     `;

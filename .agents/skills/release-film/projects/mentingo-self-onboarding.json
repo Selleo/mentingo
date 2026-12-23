@@ -2148,6 +2148,7 @@
           ],
           "actions": [
             "Open the video in the lesson editor.",
+            "Wait for video processing and automatic caption generation to finish.",
             "Preview a timestamp and correct its wording.",
             "Save and reopen the transcript.",
             "Preview the translated captions after processing finishes."

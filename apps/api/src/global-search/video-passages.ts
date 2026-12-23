@@ -5,21 +5,51 @@ import type { VideoCueOffset } from "./semantic-search-index.types";
 import type { TranscriptTrack } from "src/file/transcripts/transcript.schema";
 
 export function videoPassages(track: TranscriptTrack) {
+  // Keep the previous capacity for long recordings that would exceed the index budget.
+  const compact = groupCues(track, 15000, 800, true);
+  if (compact.length <= SEMANTIC_SEARCH_MAX_CHUNKS) return compact;
+  const extended = groupCues(track, 45000, 2200, false);
+  if (extended.length > SEMANTIC_SEARCH_MAX_CHUNKS) throw new Error("Too many video passages");
+  return extended;
+}
+
+function groupCues(
+  track: TranscriptTrack,
+  windowMs: number,
+  maxCharacters: number,
+  overlap: boolean,
+) {
   const passages: { cues: VideoCueOffset[]; content: string }[] = [];
-  for (const segment of track.segments) {
-    const previous = passages.at(-1);
-    if (
-      !previous ||
-      segment.startMs - previous.cues[0].startMs >= 45000 ||
-      previous.content.length + segment.text.length >= 2200
-    ) {
-      passages.push({ cues: [{ startMs: segment.startMs, offset: 0 }], content: segment.text });
-    } else {
-      previous.cues.push({ startMs: segment.startMs, offset: previous.content.length + 1 });
-      previous.content += " " + segment.text;
+  const { segments } = track;
+  let start = 0;
+  while (start < segments.length) {
+    const first = segments[start];
+    const cues = [{ startMs: first.startMs, offset: 0 }];
+    let content = first.text;
+    let next = start + 1;
+    while (next < segments.length) {
+      const segment = segments[next];
+      if (
+        segment.startMs - first.startMs >= windowMs ||
+        content.length + segment.text.length >= maxCharacters
+      )
+        break;
+      cues.push({ startMs: segment.startMs, offset: content.length + 1 });
+      content += " " + segment.text;
+      next++;
     }
+    passages.push({ cues, content });
+    if (next === segments.length || passages.length > SEMANTIC_SEARCH_MAX_CHUNKS) break;
+    // Overlap only when both boundary cues fit. Otherwise a long pause
+    // would cause the last cue to be indexed again on its own.
+    const previous = segments[next - 1];
+    const canOverlap =
+      overlap &&
+      cues.length > 1 &&
+      segments[next].startMs - previous.startMs < windowMs &&
+      previous.text.length + segments[next].text.length < maxCharacters;
+    start = canOverlap ? next - 1 : next;
   }
-  if (passages.length > SEMANTIC_SEARCH_MAX_CHUNKS) throw new Error("Too many video passages");
   return passages;
 }
 

@@ -2,9 +2,13 @@ import { ConflictException, ForbiddenException } from "@nestjs/common";
 import { ENTITY_TYPES } from "@repo/shared";
 
 import { EnvService } from "src/env/services/env.service";
+import { ResourceVideoDurationUpdatedEvent } from "src/events";
+import { dbAls } from "src/storage/db/db-als.store";
 
+import { TranscriptHandler } from "./transcript.handler";
 import { TranscriptService } from "./transcript.service";
 
+import type { TranscriptRepository } from "./transcript.repository";
 import type { TranscriptTrack } from "./transcript.schema";
 import type { VideoResource } from "./transcript.types";
 import type { CurrentUserType } from "src/common/types/current-user.type";
@@ -37,12 +41,13 @@ function fixture(storedKey?: string, lumaTranslation = false) {
   const assertCanUpload = jest.fn();
   const uploadFile = jest.fn();
   const enqueue = jest.fn();
+  const getJob = jest.fn();
   type Dependencies = ConstructorParameters<typeof TranscriptService>;
   const service = new TranscriptService(
     { video: async () => video, bindings, transition } as unknown as Dependencies[0],
     { assertCanUpload } as unknown as Dependencies[1],
     { uploadFile } as unknown as Dependencies[2],
-    { enqueue } as unknown as Dependencies[3],
+    { enqueue, getQueue: () => ({ getJob }) } as unknown as Dependencies[3],
     {
       getAIConfigured: EnvService.prototype.getAIConfigured,
       getEnv: jest.fn().mockResolvedValue({ value: storedKey }),
@@ -51,7 +56,7 @@ function fixture(storedKey?: string, lumaTranslation = false) {
       isConfigured: async () => lumaTranslation || !!storedKey || !!process.env.OPENAI_API_KEY,
     } as unknown as Dependencies[5],
   );
-  return { service, video, bindings, transition, assertCanUpload, uploadFile, enqueue };
+  return { service, video, bindings, transition, assertCanUpload, uploadFile, enqueue, getJob };
 }
 
 describe("shared video caption ownership", () => {
@@ -62,6 +67,57 @@ describe("shared video caption ownership", () => {
   afterEach(() => {
     process.env = originalEnv;
   });
+  it.each(["bunny-clip", "movie.mp4"])(
+    "waits for %s and lets the duration event start captions once",
+    async (reference) => {
+      const { service, video, getJob, enqueue, transition } = fixture("configured");
+      video.reference = reference;
+      video.metadata = {};
+      const job = { data: { tenantId: video.tenantId } };
+      getJob.mockResolvedValue(job);
+      expect((await service.read(video.id, actor)).status).toBe("waiting");
+      await service.generate(video.id, actor);
+      expect(enqueue).not.toHaveBeenCalled();
+      video.metadata = { durationSeconds: 88 };
+      getJob.mockResolvedValue({ ...job, processedOn: Date.now() });
+      expect((await service.read(video.id, actor)).status).toBe("waiting");
+      getJob.mockResolvedValue({ ...job, finishedOn: Date.now() });
+      expect((await service.read(video.id, actor)).status).toBe("waiting");
+      const handler = new TranscriptHandler(service, {
+        isVideo: async () => true,
+      } as unknown as TranscriptRepository);
+      const event = new ResourceVideoDurationUpdatedEvent({ resourceId: video.id });
+      await dbAls.run({ tenantId: video.tenantId }, async () => {
+        await handler.handleOutboxEvent(event, { eventId: "duration-event" });
+        video.videoTranscript = transition.mock.calls[0][1];
+        await handler.handleOutboxEvent(event, { eventId: "duration-event" });
+      });
+      expect(enqueue).toHaveBeenCalledTimes(1);
+      expect((await service.read(video.id, actor)).status).toBe("processing");
+    },
+  );
+
+  it("keeps manual imports available without AI and never claims the upload", async () => {
+    const { service, video, getJob, enqueue } = fixture();
+    video.metadata = {};
+    expect(await service.read(video.id, actor)).toMatchObject({
+      status: "missing",
+      canGenerate: false,
+    });
+    await service.generate(video.id, undefined, "duration-event");
+    expect(getJob).not.toHaveBeenCalled();
+    expect(enqueue).not.toHaveBeenCalled();
+  });
+
+  it("does not leave an older recording waiting for a completed metadata job", async () => {
+    const { service, video, getJob } = fixture("configured");
+    getJob.mockResolvedValue({
+      data: { tenantId: video.tenantId },
+      finishedOn: Date.now() - 120000,
+    });
+    expect((await service.read(video.id, actor)).status).toBe("missing");
+  });
+
   it("uses a stored key with no server key and never queues credentials", async () => {
     const { service, video, enqueue } = fixture("tenant-secret");
     await service.generate(video.id);

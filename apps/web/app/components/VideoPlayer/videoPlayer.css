@@ -245,11 +245,25 @@
   width: 100%;
 }
 .mentingo-video-js .mentingo-vjs-quality-selector-host,
-.mentingo-video-js .mentingo-vjs-quality-selector {
+.mentingo-video-js .mentingo-vjs-quality-selector-host > .mentingo-vjs-quality-selector {
   display: flex;
   align-items: center;
   gap: 0.25rem;
   flex: none;
+}
+/* Fullscreen portals live inside Video.js, whose button reset overrides utility classes. */
+.mentingo-video-js .mentingo-player-menu button {
+  display: flex;
+  line-height: 1.375;
+}
+.mentingo-video-js .mentingo-player-menu button[aria-pressed="true"] {
+  @apply bg-primary-100 text-primary-700;
+}
+.mentingo-video-js .mentingo-player-menu button[aria-pressed="false"] {
+  @apply text-mds-text-muted;
+}
+.mentingo-video-js .mentingo-player-menu button:not([aria-pressed="true"]):hover {
+  @apply bg-mds-bg-page text-neutral-950;
 }
 .mentingo-video-js .vjs-control-bar .mentingo-player-trigger {
   width: auto;

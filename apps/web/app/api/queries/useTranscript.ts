@@ -14,6 +14,7 @@ export function useTranscript(asset: VideoAsset | undefined, editing = false) {
     staleTime: 0,
     gcTime: 0,
     refetchInterval: (query) =>
+      query.state.data?.status === "waiting" ||
       query.state.data?.status === "processing" ||
       query.state.data?.translationStatus === "processing"
         ? 5000

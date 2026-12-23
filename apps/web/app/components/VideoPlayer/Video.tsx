@@ -189,6 +189,7 @@ function VideoContent({
               autoPlay={!linked}
               captions={data?.track}
               translations={data?.translations}
+              translating={data?.translationStatus === "processing"}
               seekTo={seek?.seconds}
               seekRequestId={seek?.request}
               onTimeUpdate={data?.track ? setTime : undefined}

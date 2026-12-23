@@ -18,7 +18,7 @@ export const saveTranscriptSchema = Type.Object({
 });
 const transcriptSchema = Type.Object({
   status: Type.Union(
-    ["missing", "processing", "ready", "failed"].map((value) => Type.Literal(value)),
+    ["missing", "waiting", "processing", "ready", "failed"].map((value) => Type.Literal(value)),
   ),
   revision: Type.Optional(UUIDSchema),
   track: Type.Optional(trackSchema),

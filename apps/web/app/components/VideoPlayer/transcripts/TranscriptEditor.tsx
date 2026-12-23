@@ -1,6 +1,6 @@
 import { SUPPORTED_LANGUAGES, type VideoProvider } from "@repo/shared";
 import { Captions as CaptionsIcon, Download, Pencil, Upload } from "lucide-react";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useGenerateVideoTranscript } from "~/api/mutations/useGenerateVideoTranscript";
@@ -8,6 +8,10 @@ import { useSaveVideoTranscript } from "~/api/mutations/useSaveVideoTranscript";
 import { getTranslatedApiErrorMessage } from "~/api/utils/getTranslatedApiErrorMessage";
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "~/components/ui/dialog";
+import {
+  getSegmentedControlItemClassName,
+  segmentedControlClassName,
+} from "~/components/ui/segmented-control";
 import {
   Select,
   SelectContent,
@@ -20,6 +24,7 @@ import { cn } from "~/lib/utils";
 
 import { VideoPlayer } from "../VideoPlayer";
 
+import { CaptionProgress } from "./CaptionProgress";
 import { captionChoices, captionLabel, parseSubtitles, timeLabel, toVtt } from "./captions";
 import { TranscriptSearch, timestampClassName } from "./TranscriptSearch";
 
@@ -49,12 +54,14 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
   const isPending = isGenerating || isSaving;
   const file = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState<{ track: Captions; revision?: string; imported: boolean }>();
+  const [showSaved, setShowSaved] = useState(false);
   const [languageKey, setLanguageKey] = useState("original");
   const [filter, setFilter] = useState("");
   const [seek, setSeek] = useState({ seconds: 0, request: 0 });
   const [seconds, setSeconds] = useState(0);
   const [invalid, setInvalid] = useState(false);
   const open = (track: Captions, imported: boolean) => {
+    setShowSaved(false);
     setDraft({ track, revision: data.revision, imported });
     setLanguageKey("original");
     setFilter("");
@@ -64,19 +71,25 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
     setSeconds(0);
     setSeek({ seconds: 0, request: 0 });
   };
-  if (data.status === "processing")
+  const selectLanguage = useCallback((key: string) => {
+    setLanguageKey(key);
+    setFilter("");
+  }, []);
+  if (data.status === "processing" || (isGenerating && !data.track))
     return (
-      <span role="status" className="w-full border-t border-mds-border pt-3 text-mds-text-muted">
-        {t("videoText.processing")}
-      </span>
+      <div contentEditable={false} className="w-full border-t border-mds-border pt-3">
+        <CaptionProgress />
+      </div>
     );
-  const choices = draft
-    ? captionChoices(
-        draft.track,
-        draft.imported || draft.revision !== data.revision ? undefined : data.translations,
-        i18n.language,
-        t("videoText.original"),
-      )
+  const translating = data.translationStatus === "processing" || isGenerating;
+  const replacing = Boolean(draft?.imported && data.track);
+  const reviewingSaved = replacing && showSaved;
+  const previewSource = reviewingSaved ? data.track : draft?.track;
+  const currentDraft =
+    reviewingSaved || (draft && !draft.imported && draft.revision === data.revision);
+  const translations = currentDraft ? data.translations : undefined;
+  const choices = previewSource
+    ? captionChoices(previewSource, translations, i18n.language, t("videoText.original"))
     : [];
   const preview = choices.find((choice) => choice.key === languageKey) ?? choices[0];
   const mutationError = draft ? saveError : generationError;
@@ -96,33 +109,26 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
       {data.track && (
         <>
           <span className="font-medium">
-            {
-              captionChoices(
-                data.track,
-                data.translations,
-                i18n.language,
-                t("videoText.original"),
-              )[0].label
-            }
+            {captionChoices(data.track, data.translations, i18n.language, t("videoText.original"))
+              .map((choice) => choice.label)
+              .join(" · ")}
           </span>
-          {data.translationStatus === "processing" && (
-            <span role="status" className="text-xs text-mds-text-muted">
-              {t("videoText.translating")}
-            </span>
-          )}
-          {data.canGenerate && (!data.translationStatus || data.translationStatus === "failed") && (
-            <Button
-              type="button"
-              size="xs"
-              variant="ghost"
-              disabled={isPending}
-              onClick={() => generate()}
-            >
-              {data.translationStatus === "failed"
-                ? t("videoText.retryTranslation")
-                : t("videoText.translate")}
-            </Button>
-          )}
+          {translating && <CaptionProgress stage="translating" />}
+          {!translating &&
+            data.canGenerate &&
+            (!data.translationStatus || data.translationStatus === "failed") && (
+              <Button
+                type="button"
+                size="xs"
+                variant="ghost"
+                disabled={isPending}
+                onClick={() => generate()}
+              >
+                {data.translationStatus === "failed"
+                  ? t("videoText.retryTranslation")
+                  : t("videoText.translate")}
+              </Button>
+            )}
           <Button
             type="button"
             className="ml-auto gap-2 px-3"
@@ -138,7 +144,8 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
           </Button>
         </>
       )}
-      {!data.track && data.canGenerate && (
+      {data.status === "waiting" && <CaptionProgress stage="waiting" />}
+      {!data.track && data.canGenerate && data.status !== "waiting" && (
         <Button
           type="button"
           size="xs"
@@ -155,6 +162,7 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
         className="hidden"
         accept=".vtt,.srt"
         onChange={async (event) => {
+          event.stopPropagation();
           const selected = event.target.files?.[0];
           event.target.value = "";
           if (!selected) return;
@@ -179,7 +187,10 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
         aria-label={t("videoText.import")}
         title={t("videoText.import")}
         disabled={isPending}
-        onClick={() => file.current?.click()}
+        onClick={() => {
+          setInvalid(false);
+          file.current?.click();
+        }}
       >
         <Upload className="size-4" />
         {!data.track && t("videoText.import")}
@@ -206,6 +217,27 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
                 {data.filename ?? videoId}
               </DialogDescription>
             </div>
+            {replacing && (
+              <div className="flex flex-wrap items-center gap-3 border-b border-mds-border px-5 py-3 sm:px-6">
+                <div className={segmentedControlClassName}>
+                  {[false, true].map((saved) => (
+                    <button
+                      key={String(saved)}
+                      type="button"
+                      aria-pressed={reviewingSaved === saved}
+                      className={getSegmentedControlItemClassName(reviewingSaved === saved)}
+                      onClick={() => {
+                        setShowSaved(saved);
+                        selectLanguage("original");
+                      }}
+                    >
+                      {saved ? t("videoText.savedCaptions") : t("videoText.importedCaptions")}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-sm text-mds-text-muted">{t("videoText.replaceHint")}</p>
+              </div>
+            )}
             {data.shared && (
               <p role="status" className="bg-primary-50 px-5 py-3 text-sm text-primary-700 sm:px-6">
                 {t("videoText.shared")}
@@ -218,8 +250,11 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
                     url={src}
                     provider={provider}
                     autoPlay={false}
-                    previewCaptions
-                    captions={preview.track}
+                    previewCaptionKey={preview.key}
+                    onPreviewCaptionChange={selectLanguage}
+                    captions={previewSource}
+                    translations={translations}
+                    translating={currentDraft && translating}
                     seekTo={seek.seconds}
                     seekRequestId={seek.request}
                     onTimeUpdate={setSeconds}
@@ -227,7 +262,7 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
                   />
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm font-medium">
-                  {draft.imported ? (
+                  {draft.imported && !reviewingSaved ? (
                     <Select
                       value={draft.track.language}
                       onValueChange={(language) =>
@@ -255,10 +290,7 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
                     <Select
                       value={preview.key}
                       disabled={choices.length === 1}
-                      onValueChange={(key) => {
-                        setLanguageKey(key);
-                        setFilter("");
-                      }}
+                      onValueChange={selectLanguage}
                     >
                       <SelectTrigger
                         size="sm"
@@ -336,7 +368,7 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
                           {timeLabel(segment.startMs)}
                         </button>
                         <Textarea
-                          readOnly={isPending || preview.key !== "original"}
+                          readOnly={reviewingSaved || isPending || preview.key !== "original"}
                           rows={2}
                           className="min-h-6 min-w-0 resize-y rounded-none border-0 bg-transparent p-0 text-sm leading-6 focus:ring-0 [field-sizing:content] supports-[field-sizing:content]:resize-none"
                           aria-label={timeLabel(segment.startMs)}
@@ -368,6 +400,7 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
                 type="button"
                 disabled={
                   isPending ||
+                  reviewingSaved ||
                   preview.key !== "original" ||
                   draft.track.segments.some((segment) => !segment.text.trim())
                 }
@@ -378,7 +411,7 @@ export function TranscriptEditor({ videoId, src, provider, data }: Props) {
                   )
                 }
               >
-                {t("videoText.save")}
+                {replacing ? t("videoText.replaceCaptions") : t("videoText.save")}
               </Button>
             </div>
           </DialogContent>

@@ -13,6 +13,11 @@ import { EnvService } from "src/env/services/env.service";
 import { QueueService, QUEUE_NAMES } from "src/queue";
 import { S3Service } from "src/s3/s3.service";
 
+import {
+  buildVideoMetadataJobId,
+  getBunnyVideoId,
+  isValidVideoDuration,
+} from "../video-metadata.utils";
 import { VideoUploadAuthorizationService } from "../video-upload-authorization.service";
 
 import { CaptionTranslationService } from "./caption-translation.service";
@@ -59,6 +64,26 @@ export class TranscriptService {
     }
     return bindings.length > 1;
   }
+  private async awaitingMetadata(video: VideoResource) {
+    const bunnyId = getBunnyVideoId(video.reference);
+    const queue = this.queueService.getQueue(QUEUE_NAMES.VIDEO_METADATA);
+    const jobs = await Promise.all(
+      (["ready", "watchdog"] as const).map((phase) =>
+        queue.getJob(buildVideoMetadataJobId(video.id, phase, bunnyId)),
+      ),
+    );
+    return jobs.some((job) => {
+      if (!job || job.data.tenantId !== video.tenantId) return false;
+      if (!job.finishedOn)
+        return !!job.processedOn || !isValidVideoDuration(video.metadata?.durationSeconds);
+      // Keep polling across the handoff from the duration transaction to the outbox.
+      return (
+        isValidVideoDuration(video.metadata?.durationSeconds) &&
+        Date.now() - job.finishedOn < 60_000
+      );
+    });
+  }
+
   async read(resourceId: string, editor?: CurrentUserType): Promise<TranscriptResponse> {
     const video = await this.transcriptRepository.video(resourceId);
     const shared = editor ? await this.authorize(video, editor) : false;
@@ -69,6 +94,9 @@ export class TranscriptService {
       canGenerate: !!editor && (await this.canGenerate(state?.status === "ready")),
     };
     if (editor) {
+      if (!state && result.canGenerate && (await this.awaitingMetadata(video))) {
+        result.status = "waiting";
+      }
       result.filename = video.metadata?.originalFilename;
       result.revision = state?.revision;
     }
@@ -104,6 +132,7 @@ export class TranscriptService {
     if (actor) await this.authorize(video, actor);
     const state = currentTranscript(video);
     if (!(await this.canGenerate(state?.status === "ready"))) return;
+    if (actor && !state && (await this.awaitingMetadata(video))) return;
     if (actor && state?.status === "ready") {
       if (state.translation?.status === "processing") return;
       if (
