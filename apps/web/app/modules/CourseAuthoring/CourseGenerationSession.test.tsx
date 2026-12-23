@@ -389,10 +389,12 @@ vi.mock("./components/CourseGenerationInteraction", () => ({
 }));
 vi.mock("./components/AuthoringAssistantMessages", () => ({
   AuthoringAssistantMessages: ({
+    chatMessages,
     onAnswerQuestion,
     proposalGroups,
     taskActivities,
   }: {
+    chatMessages: AuthoringChatMessage[];
     onAnswerQuestion: (question: Record<string, unknown>, answer: string) => Promise<void>;
     proposalGroups?: Array<{ content: React.ReactNode }>;
     taskActivities?: Array<{ content: React.ReactNode; sequence?: number; taskId: string }>;
@@ -415,6 +417,13 @@ vi.mock("./components/AuthoringAssistantMessages", () => ({
       >
         Allow web question
       </button>
+      {chatMessages.flatMap((message) =>
+        message.parts.map((part) =>
+          part.type === "data-authoringPart" && part.data.partKind === "text" ? (
+            <p key={part.data.partId}>{part.data.text}</p>
+          ) : null,
+        ),
+      )}
       {proposalGroups?.map((group) => group.content)}
       {state.renderWork &&
         taskActivities?.map((activity) => (
@@ -668,6 +677,57 @@ describe("CourseGenerationSession proposal decisions", () => {
       research.compareDocumentPosition(firstLesson) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(screen.getByText("Add lesson 1")).toBeInTheDocument();
+  });
+
+  it("retires only the applied task's review prompt before the final chat receipt and on replay", () => {
+    state.groupedReview = true;
+    state.accepted = true;
+    state.additionalRequestProposals = 1;
+    const notices = [
+      { taskId: "task-1", suffix: "route:0", text: "Changing only the quiz title." },
+      { taskId: "task-1", suffix: "completion", text: "Zmiany są gotowe do sprawdzenia." },
+      { taskId: "lesson-task-0", suffix: "completion", text: "Review the next lesson." },
+    ];
+    state.chatMessages = [
+      {
+        id: "edit-message",
+        role: "assistant",
+        metadata: { requestId: "request-1" },
+        parts: notices.map(({ taskId, suffix, text }, index) => ({
+          type: "data-authoringPart" as const,
+          data: {
+            requestId: "request-1",
+            messageId: "edit-message",
+            taskId,
+            partId: `assistant:${taskId}:${suffix}`,
+            partKind: "text" as const,
+            status: "completed" as const,
+            firstSequence: index + 1,
+            updatedSequence: index + 1,
+            text,
+            tool: null,
+            artifact: null,
+          },
+        })),
+      },
+    ];
+    const element = () => (
+      <CourseGenerationSession courseId="course" language="en" sessionId="session" embedded />
+    );
+    const rendered = renderWith().render(element());
+    expect(screen.getByText("Zmiany są gotowe do sprawdzenia.")).toBeInTheDocument();
+
+    state.firstApplicationApplied = true;
+    rendered.rerender(element());
+    const expectConfirmed = () => {
+      expect(screen.queryByText("Zmiany są gotowe do sprawdzenia.")).not.toBeInTheDocument();
+      expect(screen.getByText("Changing only the quiz title.")).toBeInTheDocument();
+      expect(screen.getByText("Review the next lesson.")).toBeInTheDocument();
+    };
+    expectConfirmed();
+    rendered.unmount();
+    renderWith().render(element());
+    expectConfirmed();
   });
 
   it("clears stale detail reads after applying changes while another request can still run", async () => {
