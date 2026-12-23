@@ -34,6 +34,7 @@ Voice participants see a low-availability warning without usage figures. During 
 - Offer a Teacher experience for guided learning and a Roleplay experience for realistic practice.
 - Let the AI mentor address the learner by their real first name naturally in text and voice conversations without weakening the configured role.
 - Let learners read the task, continue an existing conversation, send messages, and receive streamed mentor replies in both text and voice mode.
+- Keep spoken mentor replies short by default, usually one or two sentences with one point per turn. Learners can ask for more detail at any time; written replies keep their normal length.
 - Let learners ask Mentingo to check whether the conversation meets the lesson criteria.
 - Set a default conversational boundary for insults or abusive language directed at a person and fail an assessed attempt when the Judge confirms a conduct violation.
 - Mark the lesson complete when the check passes and show a retake path afterward.
