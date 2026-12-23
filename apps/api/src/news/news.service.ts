@@ -19,6 +19,7 @@ import { FileService } from "src/file/file.service";
 import { IMAGE_QUALITY } from "src/file/image-variants/image-variant.constants";
 import { FILE_DELIVERY_TYPE } from "src/file/types/file-delivery.type";
 import { streamFileToResponse } from "src/file/utils/streamFileToResponse";
+import { getVideoProviderFromReference } from "src/file/utils/videoProvider";
 import { SEARCH_ENTITY_TYPES } from "src/global-search/global-search.constants";
 import { SearchIndexService } from "src/global-search/search-index.service";
 import { LocalizationService } from "src/localization/localization.service";
@@ -57,6 +58,7 @@ import type { Request, Response } from "express";
 import type { NewsActivityLogSnapshot } from "src/activity-logs/types";
 import type { UUIDType } from "src/common";
 import type { CurrentUserType } from "src/common/types/current-user.type";
+import type { ContentResource } from "src/common/utils/injectResourcesIntoContent";
 import type { ImageQuality } from "src/file/image-variants/image-variant.types";
 import type { FilePreviewFormat, FilePreviewOptions } from "src/file/types/file-preview.type";
 import type { ResourceMetadata } from "src/file/types/resource-metadata.type";
@@ -324,7 +326,10 @@ export class NewsService {
     const resources = await this.getNewsResources(newsId, requestedLanguage, {
       coverFallbackLanguage: canManageNews ? existingNews.baseLanguage : undefined,
     });
-    const contentWithResources = this.injectNewsResources(existingNews.content, resources.flatList);
+    const contentWithResources = this.injectNewsResources(
+      existingNews.content,
+      resources.contentResources,
+    );
     const adjacentNews = await this.getAdjacentNews(
       existingNews.id,
       existingNews.publishedAt,
@@ -450,7 +455,7 @@ export class NewsService {
 
     const resources = await this.getNewsResources(newsId, language);
 
-    return this.injectNewsResources(content, resources.flatList) ?? content;
+    return this.injectNewsResources(content, resources.contentResources) ?? content;
   }
 
   private getNewsPagination(page = 1): NewsPagination {
@@ -601,7 +606,13 @@ export class NewsService {
 
     groupedResources.coverImage = coverImages.get(newsId);
 
-    return { grouped: groupedResources, flatList };
+    return {
+      grouped: groupedResources,
+      contentResources: attachments.map((attachment) => ({
+        ...this.mapResourceToNewsResource(attachment),
+        provider: getVideoProviderFromReference(attachment.reference),
+      })),
+    };
   }
 
   private async attachCoverImages<T extends { id: UUIDType; baseLanguage: SupportedLanguages }>(
@@ -688,7 +699,7 @@ export class NewsService {
     );
   }
 
-  private injectNewsResources(content: string | null, resources: NewsResource[]) {
+  private injectNewsResources(content: string | null, resources: ContentResource[]) {
     return injectResourcesIntoContent(content, resources, {
       resourceIdRegex: NEWS_RESOURCE_ID_REGEX,
       trackNodeTypes: ["video"],

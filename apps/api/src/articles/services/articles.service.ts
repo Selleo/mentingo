@@ -40,6 +40,7 @@ import { FileService } from "src/file/file.service";
 import { IMAGE_QUALITY } from "src/file/image-variants/image-variant.constants";
 import { FILE_DELIVERY_TYPE } from "src/file/types/file-delivery.type";
 import { streamFileToResponse } from "src/file/utils/streamFileToResponse";
+import { getVideoProviderFromReference } from "src/file/utils/videoProvider";
 import { SEARCH_ENTITY_TYPES } from "src/global-search/global-search.constants";
 import { SearchIndexService } from "src/global-search/search-index.service";
 import { LocalizationService } from "src/localization/localization.service";
@@ -75,6 +76,7 @@ import type {
 } from "src/activity-logs/types";
 import type { UUIDType } from "src/common";
 import type { CurrentUserType } from "src/common/types/current-user.type";
+import type { ContentResource } from "src/common/utils/injectResourcesIntoContent";
 import type { FilePreviewFormat, FilePreviewOptions } from "src/file/types/file-preview.type";
 import type { ResourceMetadata } from "src/file/types/resource-metadata.type";
 import type { LocalizedResourceForEntity } from "src/file/types/resource.types";
@@ -575,7 +577,7 @@ export class ArticlesService {
     );
     const { html: contentWithResources } = injectResourcesIntoContent(
       existingArticle.content,
-      resources.flatList,
+      resources.contentResources,
       {
         resourceIdRegex: /articles-resource\/([0-9a-fA-F-]{36})/,
         trackNodeTypes: ["video"],
@@ -861,12 +863,15 @@ export class ArticlesService {
       coverImage: undefined,
     };
 
-    const flatList: ArticleResource[] = [];
+    const contentResources: ContentResource[] = [];
 
     resources.forEach((resource) => {
       const baseResource = this.mapResourceToArticleResource(resource);
 
-      flatList.push(baseResource);
+      contentResources.push({
+        ...baseResource,
+        provider: getVideoProviderFromReference(resource.reference),
+      });
 
       match(resource.contentType ?? "")
         .when(
@@ -903,7 +908,7 @@ export class ArticlesService {
     if (resolvedCover)
       groupedResources.coverImage = this.mapResourceToArticleResource(resolvedCover);
 
-    return { grouped: groupedResources, flatList };
+    return { grouped: groupedResources, contentResources };
   }
 
   private async validateArticleExists(
@@ -1150,11 +1155,15 @@ export class ArticlesService {
       existingArticle.baseLanguage,
     );
 
-    const { html: parsedContent } = injectResourcesIntoContent(content, resources.flatList, {
-      resourceIdRegex: /articles-resource\/([0-9a-fA-F-]{36})/,
-      trackNodeTypes: ["video"],
-      buildImageTag: (resource) => this.buildImageTag(resource),
-    });
+    const { html: parsedContent } = injectResourcesIntoContent(
+      content,
+      resources.contentResources,
+      {
+        resourceIdRegex: /articles-resource\/([0-9a-fA-F-]{36})/,
+        trackNodeTypes: ["video"],
+        buildImageTag: (resource) => this.buildImageTag(resource),
+      },
+    );
 
     return parsedContent ?? content;
   }

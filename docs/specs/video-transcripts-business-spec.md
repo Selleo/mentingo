@@ -19,6 +19,8 @@ People can follow training without sound, revisit difficult passages and find re
 
 When speech transcription is configured, new uploads start caption generation automatically once the video finishes processing. The editor shows when it is waiting for the video, generating captions or translating them. Authors can leave the editor while this runs and retry a failed generation. Without speech transcription configured, authors can still import captions. Authors can request generation for an existing recording or upload subtitles themselves. They can correct the wording and download a WebVTT file. Saving edits affects every use of that resource and requires authority to edit all linked content. A competing update requires the author to refresh before saving again.
 
+Captions are also available for videos uploaded before this feature, in lessons, news and articles. Authors do not need to upload or insert them again, but need to request generation or import captions.
+
 Each resource has its own captions. When course versioning creates a new resource for the same video file, authors need to generate or import captions for that copy. Editing the copy leaves the original captions unchanged.
 
 With a key configured, new captions and saved corrections or imports automatically produce Polish and English tracks. A recording in one of these languages keeps its original and adds the other language. For mixed conversations, Original preserves language changes while Polish and English each cover the entire recording. The same timestamps apply across tracks. Learners can choose their caption language and independently read, search or copy a transcript in either language.
