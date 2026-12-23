@@ -8,6 +8,7 @@ import { DatabasePg } from "src/common";
 import { DB } from "src/storage/db/db.providers";
 import { users } from "src/storage/schema";
 
+import { CourseAuthoringBackgroundService } from "./course-authoring-background.service";
 import { CourseAuthoringContextBridgeService } from "./course-authoring-context-bridge.service";
 import { CourseAuthoringContextService } from "./course-authoring-context.service";
 import { CourseAuthoringDraftRepository } from "./course-authoring-draft.repository";
@@ -23,6 +24,7 @@ export class CourseAuthoringDraftTransitionService {
     private readonly drafts: CourseAuthoringDraftRepository,
     private readonly context: CourseAuthoringContextService,
     private readonly bridge: CourseAuthoringContextBridgeService,
+    private readonly background: CourseAuthoringBackgroundService,
   ) {}
 
   /** Installs native context before resuming the saved brief through an idempotent producer command. */
@@ -69,7 +71,7 @@ export class CourseAuthoringDraftTransitionService {
         throw error;
       });
     if (!context) return;
-    await client.authoring
+    const receipt = await client.authoring
       .sendCommand({
         sessionId: data.sessionId,
         command: {
@@ -94,5 +96,15 @@ export class CourseAuthoringDraftTransitionService {
           return;
         throw error;
       });
+    if (receipt?.requestId) {
+      this.background.follow({
+        tenantId: data.tenantId,
+        courseId: nativeCourseId,
+        sessionId: data.sessionId,
+        ownerId: owner.id,
+        requestId: receipt.requestId,
+        afterSequence: session.snapshotSequence,
+      });
+    }
   }
 }

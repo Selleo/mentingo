@@ -124,6 +124,7 @@ describe("CourseAuthoringSessionService source refresh", () => {
       refreshId: commandId,
       refreshStatus: "needs_mapping",
     };
+    const background = { follow: jest.fn() };
     const createSession = jest.fn().mockResolvedValue(snapshot);
     const getSession = jest.fn().mockResolvedValue(snapshot);
     const sendCommand = jest.fn().mockResolvedValue(receipt);
@@ -156,6 +157,7 @@ describe("CourseAuthoringSessionService source refresh", () => {
       people as never,
       {} as never,
       { startDraftIfRequired: jest.fn().mockResolvedValue(false) } as never,
+      background as never,
     );
     const input: AuthoringCommandBody = {
       schemaVersion: 1,
@@ -171,6 +173,7 @@ describe("CourseAuthoringSessionService source refresh", () => {
       assertCourseAccess,
       accessDraft,
       openDraft,
+      background,
       snapshot,
       receipt,
       people,
@@ -180,6 +183,31 @@ describe("CourseAuthoringSessionService source refresh", () => {
       input,
     };
   }
+
+  it("follows accepted work using the server snapshot and the authenticated actor", async () => {
+    const test = setup();
+    test.sendCommand.mockResolvedValue({ ...test.receipt, requestId });
+    await test.service.command(
+      courseId,
+      sessionId,
+      {
+        schemaVersion: 1,
+        commandId,
+        action: "question.answer",
+        answer: "Continue",
+        targetId: taskId,
+      },
+      actor,
+    );
+    expect(test.background.follow).toHaveBeenCalledWith({
+      tenantId: actor.tenantId,
+      courseId,
+      sessionId,
+      ownerId: actor.userId,
+      requestId,
+      afterSequence: test.snapshot.snapshotSequence,
+    });
+  });
 
   it("forwards only session references when the author answers a course question", async () => {
     const test = setup();
@@ -669,6 +697,7 @@ describe("CourseAuthoringSessionService list", () => {
       } as never,
       {} as never,
       { startDraftIfRequired: jest.fn().mockResolvedValue(false) } as never,
+      { follow: jest.fn() } as never,
     );
     return { service, authorize, listSessions };
   }
