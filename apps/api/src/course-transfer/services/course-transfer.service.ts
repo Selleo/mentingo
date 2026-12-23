@@ -32,11 +32,13 @@ import type {
   CourseTransferExportCandidatesSearch,
   CourseTransferExportCandidatesPage,
   CourseTransferExportCandidatesQuery,
+  CourseTransferCopyArchiveCourseInput,
   CourseTransferCopyCourseInput,
   CourseTransferCopyContentResult,
   CourseTransferCopyCourseResult,
   CourseTransferCopyPublishedVersionIntoDraftInput,
   CourseTransferSyncArchiveCourseInput,
+  CourseTransferPreparedArchiveCourseCopy,
   CourseTransferPreparedArchiveCourseSync,
   CourseTransferDependency,
   CourseTransferExportRequest,
@@ -196,8 +198,7 @@ export class CourseTransferService {
       throw new Error("A course copy must stay within one tenant");
     }
 
-    const snapshot =
-      "snapshot" in source ? source.snapshot : await this.readCourseToCopy(source.courseId);
+    const snapshot = await this.readCourseToCopy(source.courseId);
     const targetCourse = await this.courseTransferMaterializerService.findDuplicateDestination(
       destination.courseId,
     );
@@ -231,6 +232,44 @@ export class CourseTransferService {
     return this.courseTransferMaterializerService.copyPublishedVersionIntoDraft(
       preparedCourse,
       policy,
+    );
+  }
+
+  /**
+   * Copies the assets of a new archive course into its destination. Call it before opening the
+   * transaction that creates the course, so storage and video copies never hold it open.
+   */
+  async prepareArchiveCourseCopy(
+    input: CourseTransferCopyArchiveCourseInput,
+  ): Promise<CourseTransferPreparedArchiveCourseCopy> {
+    const { source, destination, policy } = input;
+    if (source.tenantId !== destination.tenantId) {
+      throw new Error("An archive copy must stay within one tenant");
+    }
+
+    const preparedCourse = await this.courseTransferAssetService.prepareCourse({
+      snapshot: source.snapshot,
+      sourceTenantId: source.tenantId,
+      destination,
+      policy,
+    });
+
+    return { preparedCourse, policy };
+  }
+
+  /** Writes a prepared archive course into its newly created course, inside the caller's transaction. */
+  async copyPreparedArchiveCourse(
+    { preparedCourse, policy }: CourseTransferPreparedArchiveCourseCopy,
+    targetCategoryId: UUIDType,
+  ): Promise<CourseTransferCopyCourseResult> {
+    const targetCourse = await this.courseTransferMaterializerService.findDuplicateDestination(
+      preparedCourse.destination.courseId,
+    );
+
+    return this.courseTransferMaterializerService.duplicateCourse(
+      preparedCourse,
+      { ...policy, targetCategoryId },
+      targetCourse,
     );
   }
 

@@ -921,6 +921,11 @@
     "send": "Send"
   },
   "common": {
+    "unsavedChanges": {
+      "title": "Unsaved changes",
+      "message": "You have unsaved changes. If you leave now, they will be lost.",
+      "leave": "Leave without saving"
+    },
     "deletedUser": "Deleted user",
     "button": {
       "save": "Save",
@@ -7556,6 +7561,7 @@
       "deepResearchAllowed": "Deep research enabled",
       "deepResearchDenied": "Deep research declined",
       "answer": "Answer",
+      "useAttachedFiles": "Use the attached files to answer this question.",
       "questionAnswered": "Answered",
       "questionOther": "Other…",
       "questionSuggestions": "Suggestions",

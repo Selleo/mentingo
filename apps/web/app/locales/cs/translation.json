@@ -927,6 +927,11 @@
     "send": "Odeslat"
   },
   "common": {
+    "unsavedChanges": {
+      "title": "Neuložené změny",
+      "message": "Máte neuložené změny. Pokud nyní odejdete, budou ztraceny.",
+      "leave": "Opustit bez uložení"
+    },
     "deletedUser": "Smazaný uživatel",
     "button": {
       "previous": "Předchozí",
@@ -7559,6 +7564,7 @@
       "deepResearchAllowed": "Hloubkový výzkum povolen",
       "deepResearchDenied": "Hloubkový výzkum odmítnut",
       "answer": "Odpovědět",
+      "useAttachedFiles": "K odpovědi na tuto otázku použij přiložené soubory.",
       "questionAnswered": "Zodpovězeno",
       "questionOther": "Jiná odpověď…",
       "questionSuggestions": "Návrhy",

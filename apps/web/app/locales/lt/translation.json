@@ -921,6 +921,11 @@
     "send": "Siųsti"
   },
   "common": {
+    "unsavedChanges": {
+      "title": "Neišsaugoti pakeitimai",
+      "message": "Turite neišsaugotų pakeitimų. Jei išeisite dabar, jie bus prarasti.",
+      "leave": "Išeiti neišsaugojus"
+    },
     "deletedUser": "Ištrintas naudotojas",
     "button": {
       "previous": "Ankstesnis",
@@ -7555,6 +7560,7 @@
       "deepResearchAllowed": "Išsamus tyrimas įjungtas",
       "deepResearchDenied": "Išsamus tyrimas atmestas",
       "answer": "Atsakyti",
+      "useAttachedFiles": "Atsakymui į šį klausimą naudok pridėtus failus.",
       "questionAnswered": "Atsakyta",
       "questionOther": "Kitas atsakymas…",
       "questionSuggestions": "Pasiūlymai",

@@ -921,6 +921,11 @@
     "send": "Senden"
   },
   "common": {
+    "unsavedChanges": {
+      "title": "Ungespeicherte Änderungen",
+      "message": "Sie haben ungespeicherte Änderungen. Wenn Sie jetzt gehen, gehen sie verloren.",
+      "leave": "Ohne Speichern verlassen"
+    },
     "deletedUser": "Gelöschter Benutzer",
     "button": {
       "previous": "Zurück",
@@ -7535,6 +7540,7 @@
       "deepResearchAllowed": "Vertiefte Recherche aktiviert",
       "deepResearchDenied": "Vertiefte Recherche abgelehnt",
       "answer": "Antworten",
+      "useAttachedFiles": "Verwende die angehängten Dateien zur Beantwortung dieser Frage.",
       "questionAnswered": "Beantwortet",
       "questionOther": "Andere Antwort…",
       "questionSuggestions": "Vorschläge",

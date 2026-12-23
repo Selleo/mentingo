@@ -478,6 +478,17 @@ These tests exercise application behavior using synthetic fixtures. The model ca
 - [Evaluator calibration cases](./core-test-case-matrix.md#evaluator-calibration-cases)
 - [Course-media fixtures](../evaluation-datasets/course-generator-media-v1.json)
 
+### New course attachments
+
+`draft-pdf-clarification-v1` covers an author who attaches a ready PDF while
+the creator waits for one clarification. The composer should send the file
+with the answer, even without typed text. The interaction test in
+`AuthoringBriefPanel.interaction.test.tsx` checks the ready-file gate and
+that no new request starts. For a live check, upload a product guide with
+a distinctive product name, confirm the category, then verify the name in
+the course proposal and first outline. Repeat with the PDF attached to the
+initial brief. A component test alone does not establish document grounding.
+
 ### Video captions v1
 
 The separate local caption suite uses `apps/api/test/evaluations/video-caption-cases.v1.json`. Its six cases are outside the feature catalogue and remote experiments.

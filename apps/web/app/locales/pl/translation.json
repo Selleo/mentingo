@@ -923,6 +923,11 @@
     "send": "Wyślij"
   },
   "common": {
+    "unsavedChanges": {
+      "title": "Niezapisane zmiany",
+      "message": "Masz niezapisane zmiany. Jeśli teraz wyjdziesz, zostaną utracone.",
+      "leave": "Wyjdź bez zapisywania"
+    },
     "deletedUser": "Usunięty użytkownik",
     "button": {
       "previous": "Poprzednia",
@@ -7619,6 +7624,7 @@
       "deepResearchAllowed": "Włączono pogłębiony research",
       "deepResearchDenied": "Odmówiono pogłębionego researchu",
       "answer": "Odpowiedz",
+      "useAttachedFiles": "Użyj załączonych plików, aby odpowiedzieć na to pytanie.",
       "questionAnswered": "Udzielono odpowiedzi",
       "questionOther": "Inna odpowiedź…",
       "questionSuggestions": "Propozycje",
