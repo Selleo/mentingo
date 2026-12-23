@@ -97,6 +97,8 @@ export async function createE2ETest(optionsOrProviders: E2ETestOptions | Provide
   await pgSql.unsafe(`ALTER DATABASE "${dbName}" SET app.tenant_id = '${defaultTenantId}'`);
 
   await pgSql`SELECT set_config('app.tenant_id', ${defaultTenantId}, false)`;
+  // ensureTenant opened the admin connection before ALTER DATABASE set the default.
+  await pgSqlAdmin`SELECT set_config('app.tenant_id', ${defaultTenantId}, false)`;
 
   await truncateAllTables(dbAdmin, db);
 

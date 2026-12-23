@@ -48,7 +48,7 @@ export class IntegrationContentMarketplaceController {
   @ApiEndpointDocs({
     summary: "Connect a tenant to the content marketplace",
     description:
-      "Atomically saves the content marketplace plugin origin and API key, encrypted for the path tenant. Retrying with the same values is safe. Requires a managing tenant key with tenant management permission.",
+      "Atomically saves the content marketplace plugin origin and API key, encrypted for the path tenant. Retrying with the same values is safe. Requires tenant management permission and a managing key or the sole tenant’s own key.",
   })
   @Put("tenants/:tenantId/plugins/content-marketplace")
   @RequirePermission(PERMISSIONS.INTEGRATION_API_USE)
@@ -79,7 +79,7 @@ export class IntegrationContentMarketplaceController {
   @ApiEndpointDocs({
     summary: "Disconnect a tenant from the content marketplace",
     description:
-      "Removes the content marketplace plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires a managing tenant key with tenant management permission.",
+      "Removes the content marketplace plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires tenant management permission and a managing key or the sole tenant’s own key.",
   })
   @Delete("tenants/:tenantId/plugins/content-marketplace")
   @RequirePermission(PERMISSIONS.INTEGRATION_API_USE)
@@ -105,7 +105,7 @@ export class IntegrationContentMarketplaceController {
   @ApiEndpointDocs({
     summary: "Verify tenant content marketplace connectivity",
     description:
-      "Checks that Mentingo can authenticate to the configured content marketplace plugin and reports whether the marketplace is enabled for the tenant. Requires a managing tenant key with tenant management permission. No credentials are returned.",
+      "Checks that Mentingo can authenticate to the configured content marketplace plugin and reports whether the marketplace is enabled for the tenant. Requires tenant management permission and a managing key or the sole tenant’s own key. No credentials are returned.",
   })
   @Get("tenants/:tenantId/plugins/content-marketplace")
   @RequirePermission(PERMISSIONS.INTEGRATION_API_USE)

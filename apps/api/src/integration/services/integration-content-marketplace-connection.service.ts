@@ -7,7 +7,7 @@ import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { IntegrationRepository } from "../integration.repository";
 import { toPluginOrigin } from "../utils/integration-plugin-origin.utils";
-import { assertCanManageTenants } from "../utils/integration-tenant-access.utils";
+import { assertCanPairTenant } from "../utils/integration-tenant-access.utils";
 
 import type { IntegrationKeyTenantContext } from "../integration.types";
 import type {
@@ -34,7 +34,7 @@ export class IntegrationContentMarketplaceConnectionService {
     actor: CurrentUserType,
     keyTenant: IntegrationKeyTenantContext,
   ): Promise<IntegrationPluginConfigured> {
-    assertCanManageTenants(actor, keyTenant);
+    await assertCanPairTenant(this.integrationRepository, actor, keyTenant, tenantId);
     await this.assertTenantExists(tenantId);
 
     const origin = await toPluginOrigin(input.baseUrl);
@@ -57,7 +57,7 @@ export class IntegrationContentMarketplaceConnectionService {
     actor: CurrentUserType,
     keyTenant: IntegrationKeyTenantContext,
   ): Promise<IntegrationPluginConfigured> {
-    assertCanManageTenants(actor, keyTenant);
+    await assertCanPairTenant(this.integrationRepository, actor, keyTenant, tenantId);
     await this.assertTenantExists(tenantId);
 
     await this.tenantDbRunner.runWithTenantTransaction(tenantId, () =>
@@ -76,7 +76,7 @@ export class IntegrationContentMarketplaceConnectionService {
     actor: CurrentUserType,
     keyTenant: IntegrationKeyTenantContext,
   ): Promise<IntegrationPluginStatus> {
-    assertCanManageTenants(actor, keyTenant);
+    await assertCanPairTenant(this.integrationRepository, actor, keyTenant, tenantId);
     await this.assertTenantExists(tenantId);
 
     return this.tenantDbRunner.runWithTenant(tenantId, async () => {

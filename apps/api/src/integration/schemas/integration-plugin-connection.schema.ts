@@ -7,6 +7,7 @@ import { integrationTenantsSchema } from "./integration.schema";
 export const integrationPluginDiscoverySchema = Type.Object({
   tenants: integrationTenantsSchema,
   canConfigurePlugins: Type.Boolean(),
+  canPairStandalone: Type.Boolean(),
 });
 export const integrationPhishingConnectionSchema = Type.Object(
   {

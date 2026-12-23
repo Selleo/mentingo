@@ -37007,6 +37007,7 @@ export interface DiscoverPluginConnectionResponse {
       maxUsersOverflowPercentage: number;
     }[];
     canConfigurePlugins: boolean;
+    canPairStandalone: boolean;
   };
 }
 
@@ -53203,7 +53204,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Lists accessible tenants and whether the key can configure plugins. Configuration requires a managing tenant key with tenant management permission.
+     * @description Lists accessible tenants and whether the key can configure plugins. canConfigurePlugins indicates managing access. canPairStandalone allows a non-managing key to pair only its own single-tenant installation.
      *
      * @tags Integration
      * @name IntegrationControllerDiscoverPluginConnection
@@ -53219,7 +53220,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Atomically saves the plugin origin, API key and webhook secret, encrypted for the path tenant. Retrying with the same values is safe. Requires a managing tenant key with tenant management permission.
+     * @description Atomically saves the plugin origin, API key and webhook secret, encrypted for the path tenant. Retrying with the same values is safe. Requires tenant management permission and a managing key or the sole tenant’s own key.
      *
      * @tags Integration
      * @name IntegrationControllerConfigurePhishingConnection
@@ -53241,7 +53242,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Removes the phishing platform plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires a managing tenant key with tenant management permission.
+     * @description Removes the phishing platform plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires tenant management permission and a managing key or the sole tenant’s own key.
      *
      * @tags Integration
      * @name IntegrationControllerClearPhishingConnection
@@ -53257,7 +53258,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Checks that Mentingo can authenticate to the configured plugin and reports its enabled state. Requires a managing tenant key with tenant management permission. No credentials are returned.
+     * @description Checks that Mentingo can authenticate to the configured plugin and reports its enabled state. Requires tenant management permission and a managing key or the sole tenant’s own key. No credentials are returned.
      *
      * @tags Integration
      * @name IntegrationControllerPhishingConnectionStatus
@@ -53294,7 +53295,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Removes the competencies platform plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires a managing tenant key with tenant management permission.
+     * @description Removes the competencies platform plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires tenant management permission and a managing key or the sole tenant’s own key.
      *
      * @tags Integration
      * @name IntegrationControllerClearCompetenciesConnection
@@ -53467,7 +53468,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Returns how many courses (not archived) and AI Mentor lessons the target tenant has. Works for tenants whose access has ended. Only integration API keys owned by a managing tenant with tenant management permission can use this endpoint.
+     * @description Returns how many courses (not archived) and AI Mentor lessons the target tenant has. Works for tenants whose access has ended. Requires tenant management permission and a managing key or the sole tenant’s own key.
      *
      * @tags Integration
      * @name IntegrationControllerGetTenantUsageSummary
@@ -53483,7 +53484,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Returns usage metrics, enabled features and a health score for every tenant over the selected window (default 30 days), compared with the window before it. Only integration API keys owned by a managing tenant with tenant management permission can use this endpoint.
+     * @description Returns usage metrics, enabled features and a health score for every tenant over the selected window (default 30 days), compared with the window before it. Requires tenant management permission and a managing key or the sole tenant’s own key.
      *
      * @tags Integration
      * @name IntegrationControllerGetTenantUsageSnapshot
@@ -54008,7 +54009,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Atomically saves the content marketplace plugin origin and API key, encrypted for the path tenant. Retrying with the same values is safe. Requires a managing tenant key with tenant management permission.
+     * @description Atomically saves the content marketplace plugin origin and API key, encrypted for the path tenant. Retrying with the same values is safe. Requires tenant management permission and a managing key or the sole tenant’s own key.
      *
      * @tags Integration
      * @name IntegrationContentMarketplaceControllerSaveContentMarketplaceConnection
@@ -54030,7 +54031,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Removes the content marketplace plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires a managing tenant key with tenant management permission.
+     * @description Removes the content marketplace plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires tenant management permission and a managing key or the sole tenant’s own key.
      *
      * @tags Integration
      * @name IntegrationContentMarketplaceControllerClearContentMarketplaceConnection
@@ -54049,7 +54050,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Checks that Mentingo can authenticate to the configured content marketplace plugin and reports whether the marketplace is enabled for the tenant. Requires a managing tenant key with tenant management permission. No credentials are returned.
+     * @description Checks that Mentingo can authenticate to the configured content marketplace plugin and reports whether the marketplace is enabled for the tenant. Requires tenant management permission and a managing key or the sole tenant’s own key. No credentials are returned.
      *
      * @tags Integration
      * @name IntegrationContentMarketplaceControllerCheckContentMarketplaceConnection
