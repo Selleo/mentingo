@@ -2,7 +2,6 @@ import { act, fireEvent, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "~/components/ui/drawer";
 import { renderWith } from "~/utils/testUtils";
 
 import { AuthoringBriefPanel } from "./AuthoringBriefPanel";
@@ -95,35 +94,7 @@ describe("AuthoringBriefPanel", () => {
     );
   });
 
-  it("keeps the effort popover open while dragging its slider inside the drawer", async () => {
-    const user = userEvent.setup();
-    renderWith().render(
-      <Drawer open modal={false}>
-        <DrawerContent forceMount renderOverlay={false}>
-          <DrawerTitle>Course authoring</DrawerTitle>
-          <DrawerDescription>Course generation composer</DrawerDescription>
-          <AuthoringBriefPanel
-            course={course}
-            initialSourcePolicy={null}
-            reasoningControlAvailable
-            onSubmit={vi.fn().mockResolvedValue(undefined)}
-            onSelectSources={vi.fn()}
-          />
-        </DrawerContent>
-      </Drawer>,
-    );
-
-    await user.click(screen.getByRole("button", { name: "Thinking effort: Balanced" }));
-    const slider = screen.getByRole("slider", { name: "Thinking effort" });
-    fireEvent.pointerDown(slider, { pointerId: 1, pointerType: "mouse" });
-    fireEvent.change(slider, { target: { value: "2" } });
-    fireEvent.pointerMove(slider, { pointerId: 1, pointerType: "mouse" });
-
-    expect(screen.getByRole("slider", { name: "Thinking effort" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Thinking effort: Thorough" })).toBeVisible();
-  });
-
-  it("sends the selected first-party reasoning effort without changing research depth", async () => {
+  it("uses high effort when supported without exposing a selector or changing research depth", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     renderWith().render(
@@ -136,10 +107,7 @@ describe("AuthoringBriefPanel", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "Thinking effort: Balanced" }));
-    fireEvent.change(screen.getByRole("slider", { name: "Thinking effort" }), {
-      target: { value: "2" },
-    });
+    expect(screen.queryByRole("button", { name: /thinking effort/i })).not.toBeInTheDocument();
     await user.type(screen.getByTestId("course-authoring-brief-input"), "Create one lesson");
     await user.click(screen.getByRole("button", { name: "Send" }));
 

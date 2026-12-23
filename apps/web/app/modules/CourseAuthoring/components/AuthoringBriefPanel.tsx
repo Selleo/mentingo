@@ -7,7 +7,6 @@ import { useTranslation } from "react-i18next";
 import { COURSE_AUTHORING_HANDLES } from "../../../../e2e/data/curriculum/handles";
 
 import { AuthoringComposer } from "./AuthoringComposer";
-import { AuthoringReasoningControl } from "./AuthoringReasoningControl";
 import { getCourseAuthoringSourceError } from "./AuthoringSourcePopover";
 import { AuthoringToolsPopover } from "./AuthoringToolsPopover";
 import { CourseGenerationFileDropContext } from "./CourseGenerationFileDropContext";
@@ -176,8 +175,6 @@ export const AuthoringBriefPanel = ({
 }: Props) => {
   const { t } = useTranslation();
   const [instruction, setInstruction] = useState(initialInstruction ?? "");
-  const [reasoningEffort, setReasoningEffort] =
-    useState<AuthoringRequest["reasoningEffort"]>("medium");
   const [executionMode, setExecutionMode] = useState<CourseAuthoringExecutionMode>(() =>
     readExecutionMode(sessionId),
   );
@@ -452,7 +449,7 @@ export const AuthoringBriefPanel = ({
       }
       await onSubmit({
         instruction: submittedInstruction,
-        reasoningEffort: reasoningControlAvailable ? reasoningEffort : "medium",
+        reasoningEffort: reasoningControlAvailable ? "high" : "medium",
         executionMode,
         targets: buildAuthoringTargets(course, selectedTargetIds, selectedBlockIds),
         sourcePolicy: currentPolicy,
@@ -536,15 +533,6 @@ export const AuthoringBriefPanel = ({
         onSubmit={() => void submitRequest()}
         onPasteFile={(file) => void handleFiles([file])}
         showExamples={showExamples}
-        reasoningControl={
-          reasoningControlAvailable && (
-            <AuthoringReasoningControl
-              value={reasoningEffort}
-              onChange={setReasoningEffort}
-              disabled={disabled}
-            />
-          )
-        }
         tools={
           <AuthoringToolsPopover
             course={course}
