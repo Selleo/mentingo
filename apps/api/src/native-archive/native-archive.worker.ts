@@ -1,10 +1,10 @@
 import path from "node:path";
 
 import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common";
-import { Worker } from "bullmq";
 import { match } from "ts-pattern";
 
 import { QUEUE_NAMES, QUEUE_SANDBOX_PROCESS_ENV, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 
 import { NativeArchiveJobFulfillmentService } from "./services/native-archive-job-fulfillment.service";
 import { createNativeArchiveProgressReporter } from "./utils/native-archive-job-progress.utils";
@@ -24,7 +24,7 @@ const canFulfillJobsInSandbox = path.extname(__filename) === ".js";
 @Injectable()
 export class NativeArchiveWorker implements OnModuleDestroy {
   private readonly logger = new Logger(NativeArchiveWorker.name);
-  private readonly worker: Worker<NativeArchiveJob, NativeArchiveJobResult>;
+  private readonly worker: FailureReportingWorker<NativeArchiveJob, NativeArchiveJobResult>;
 
   constructor(
     private readonly queueService: QueueService,
@@ -41,7 +41,7 @@ export class NativeArchiveWorker implements OnModuleDestroy {
   }
 
   private createSandboxedWorker() {
-    return new Worker<NativeArchiveJob, NativeArchiveJobResult>(
+    return new FailureReportingWorker<NativeArchiveJob, NativeArchiveJobResult>(
       QUEUE_NAMES.NATIVE_ARCHIVE,
       NATIVE_ARCHIVE_SANDBOX_PATH,
       {
@@ -59,7 +59,7 @@ export class NativeArchiveWorker implements OnModuleDestroy {
   }
 
   private createInProcessWorker() {
-    return new Worker<NativeArchiveJob, NativeArchiveJobResult>(
+    return new FailureReportingWorker<NativeArchiveJob, NativeArchiveJobResult>(
       QUEUE_NAMES.NATIVE_ARCHIVE,
       (job) =>
         this.nativeArchiveJobFulfillmentService.fulfillArchiveJob(

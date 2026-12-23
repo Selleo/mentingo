@@ -1,9 +1,9 @@
 import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common";
-import { Worker } from "bullmq";
 
 import { AI_JUDGE_GENERATION_FAILURE_MESSAGE } from "src/ai/judge-configuration-generation/ai-judge-configuration-generation.constants";
 import { AI_JUDGE_GENERATION_STATUS } from "src/ai/judge-configuration-generation/ai-judge-configuration-generation.types";
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { AiJudgeConfigurationGenerationQueueService } from "./ai-judge-configuration-generation-queue.service";
@@ -20,7 +20,7 @@ import type { AiJudgeGenerationApplicationProgressEvent } from "src/ai/judge-con
 @Injectable()
 export class AiJudgeConfigurationGenerationWorker implements OnModuleDestroy {
   private readonly logger = new Logger(AiJudgeConfigurationGenerationWorker.name);
-  private readonly worker: Worker<AiJudgeConfigurationGenerationJobData>;
+  private readonly worker: FailureReportingWorker<AiJudgeConfigurationGenerationJobData>;
 
   constructor(
     globalQueueService: QueueService,
@@ -28,7 +28,7 @@ export class AiJudgeConfigurationGenerationWorker implements OnModuleDestroy {
     private readonly aiJudgeConfigurationGenerationQueueService: AiJudgeConfigurationGenerationQueueService,
     private readonly tenantDbRunnerService: TenantDbRunnerService,
   ) {
-    this.worker = new Worker<AiJudgeConfigurationGenerationJobData>(
+    this.worker = new FailureReportingWorker<AiJudgeConfigurationGenerationJobData>(
       QUEUE_NAMES.AI_JUDGE_CONFIGURATION_GENERATION,
       (job) => this.handleJob(job),
       {

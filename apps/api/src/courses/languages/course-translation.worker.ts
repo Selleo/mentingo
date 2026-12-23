@@ -7,9 +7,10 @@ import {
   type OnApplicationBootstrap,
   type OnModuleDestroy,
 } from "@nestjs/common";
-import { UnrecoverableError, Worker, type Job } from "bullmq";
+import { UnrecoverableError, type Job } from "bullmq";
 
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { CourseTranslationJobService } from "./course-translation-job.service";
@@ -53,14 +54,14 @@ function providerRetryAfter(error: unknown): number {
 @Injectable()
 export class CourseTranslationWorker implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger(CourseTranslationWorker.name);
-  private readonly worker: Worker<CourseTranslationJob>;
+  private readonly worker: FailureReportingWorker<CourseTranslationJob>;
 
   constructor(
     private readonly queueService: QueueService,
     private readonly courseTranslationJobService: CourseTranslationJobService,
     private readonly tenantDbRunnerService: TenantDbRunnerService,
   ) {
-    this.worker = new Worker<CourseTranslationJob>(
+    this.worker = new FailureReportingWorker<CourseTranslationJob>(
       QUEUE_NAMES.COURSE_TRANSLATION,
       (job) => this.process(job),
       {

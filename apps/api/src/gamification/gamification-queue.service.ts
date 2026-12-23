@@ -1,28 +1,29 @@
 import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common";
-import { Worker, type Job } from "bullmq";
 import { match } from "ts-pattern";
 
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { GAMIFICATION_JOB_OPTIONS, GAMIFICATION_JOBS } from "./gamification.constants";
 import { GamificationService } from "./gamification.service";
 
 import type { EvaluateUserJobData, RecalculateTenantJobData } from "./gamification.types";
+import type { Job } from "bullmq";
 
 type GamificationJob = Job<EvaluateUserJobData | RecalculateTenantJobData>;
 
 @Injectable()
 export class GamificationQueueService implements OnModuleDestroy {
   private readonly logger = new Logger(GamificationQueueService.name);
-  private readonly worker: Worker<EvaluateUserJobData | RecalculateTenantJobData>;
+  private readonly worker: FailureReportingWorker<EvaluateUserJobData | RecalculateTenantJobData>;
 
   constructor(
     private readonly queueService: QueueService,
     private readonly tenantDbRunnerService: TenantDbRunnerService,
     private readonly gamificationService: GamificationService,
   ) {
-    this.worker = new Worker(
+    this.worker = new FailureReportingWorker(
       QUEUE_NAMES.GAMIFICATION,
       (job: GamificationJob) => this.process(job),
       {

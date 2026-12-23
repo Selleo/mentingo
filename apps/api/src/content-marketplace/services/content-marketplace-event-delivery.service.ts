@@ -1,8 +1,8 @@
 import { Injectable, type OnModuleDestroy } from "@nestjs/common";
 import { Value } from "@sinclair/typebox/value";
-import { Worker, type Job } from "bullmq";
 
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { CONTENT_MARKETPLACE_EVENT_DELIVERY } from "../content-marketplace.constants";
@@ -11,6 +11,7 @@ import { contentMarketplaceEventDeliverySchema } from "../schemas/content-market
 import { ContentMarketplaceClientService } from "./content-marketplace-client.service";
 
 import type { ContentMarketplaceEventDelivery } from "../schemas/content-marketplace.schema";
+import type { Job } from "bullmq";
 
 /**
  * Delivers copy and duplication analytics to the plugin with retries and exponential backoff.
@@ -19,14 +20,14 @@ import type { ContentMarketplaceEventDelivery } from "../schemas/content-marketp
  */
 @Injectable()
 export class ContentMarketplaceEventDeliveryService implements OnModuleDestroy {
-  private readonly eventWorker: Worker<ContentMarketplaceEventDelivery>;
+  private readonly eventWorker: FailureReportingWorker<ContentMarketplaceEventDelivery>;
 
   constructor(
     private readonly queueService: QueueService,
     private readonly tenantDbRunnerService: TenantDbRunnerService,
     private readonly contentMarketplaceClientService: ContentMarketplaceClientService,
   ) {
-    this.eventWorker = new Worker<ContentMarketplaceEventDelivery>(
+    this.eventWorker = new FailureReportingWorker<ContentMarketplaceEventDelivery>(
       QUEUE_NAMES.CONTENT_MARKETPLACE_EVENTS,
       (job) => this.deliverEvent(job),
       {

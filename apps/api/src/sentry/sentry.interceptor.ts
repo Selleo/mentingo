@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
 import * as Sentry from "@sentry/node";
 import { catchError, throwError } from "rxjs";
 
@@ -10,9 +10,13 @@ export class SentryInterceptor<T> implements NestInterceptor<T> {
   intercept(context: ExecutionContext, next: CallHandler<T>): Observable<T> {
     return next.handle().pipe(
       catchError((error) => {
-        Sentry.captureException(error);
+        if (!this.isClientError(error)) Sentry.captureException(error);
         return throwError(() => error);
       }),
     );
+  }
+
+  private isClientError(error: unknown): boolean {
+    return error instanceof HttpException && error.getStatus() < HttpStatus.INTERNAL_SERVER_ERROR;
   }
 }

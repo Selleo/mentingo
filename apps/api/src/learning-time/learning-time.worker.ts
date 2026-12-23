@@ -1,9 +1,9 @@
 import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common";
-import { Worker } from "bullmq";
 import { validate as uuidValidate } from "uuid";
 
 import { LearningTimeRepository } from "src/learning-time/learning-time.repository";
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import type { Job } from "bullmq";
@@ -11,7 +11,7 @@ import type { LearningTimeJobData } from "src/queue/queue.types";
 
 @Injectable()
 export class LearningTimeWorker implements OnModuleDestroy {
-  private worker: Worker;
+  private worker: FailureReportingWorker;
   private readonly logger = new Logger(LearningTimeWorker.name);
 
   constructor(
@@ -21,7 +21,7 @@ export class LearningTimeWorker implements OnModuleDestroy {
   ) {
     const connection = this.queueService.getConnection();
 
-    this.worker = new Worker(
+    this.worker = new FailureReportingWorker(
       QUEUE_NAMES.LEARNING_TIME,
       async (job: Job<LearningTimeJobData>) => {
         return this.processJob(job);

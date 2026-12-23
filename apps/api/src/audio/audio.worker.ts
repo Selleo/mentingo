@@ -1,15 +1,15 @@
 import { Inject, Injectable, Logger, type OnModuleDestroy } from "@nestjs/common";
-import { Worker } from "bullmq";
 
 import { AUDIO_PROCESSORS } from "src/audio/audio.tokens";
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 
 import type { Job } from "bullmq";
 import type { AudioProcessor } from "src/audio/types/audio.types";
 
 @Injectable()
 export class AudioWorker implements OnModuleDestroy {
-  private worker: Worker;
+  private worker: FailureReportingWorker;
   private map: Map<string, AudioProcessor>;
   private readonly logger = new Logger(AudioWorker.name);
 
@@ -21,7 +21,7 @@ export class AudioWorker implements OnModuleDestroy {
 
     const connection = this.queueService.getConnection();
 
-    this.worker = new Worker(
+    this.worker = new FailureReportingWorker(
       QUEUE_NAMES.AUDIO,
       async (job: Job) => {
         const processor = this.map.get(job.name);

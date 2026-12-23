@@ -1,8 +1,8 @@
 import { Injectable, type OnModuleDestroy } from "@nestjs/common";
 import { Value } from "@sinclair/typebox/value";
-import { Worker, type Job } from "bullmq";
 
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { CONTENT_MARKETPLACE_UPDATE_CHECK } from "../content-marketplace.constants";
@@ -11,6 +11,7 @@ import { contentMarketplaceUpdateCheckSchema } from "../schemas/content-marketpl
 import { ContentMarketplaceCourseUpdateService } from "./content-marketplace-course-update.service";
 
 import type { ContentMarketplaceUpdateCheck } from "../schemas/content-marketplace.schema";
+import type { Job } from "bullmq";
 import type { UUIDType } from "src/common";
 
 /**
@@ -19,14 +20,14 @@ import type { UUIDType } from "src/common";
  */
 @Injectable()
 export class ContentMarketplaceUpdateCheckQueueService implements OnModuleDestroy {
-  private readonly updateCheckWorker: Worker<ContentMarketplaceUpdateCheck>;
+  private readonly updateCheckWorker: FailureReportingWorker<ContentMarketplaceUpdateCheck>;
 
   constructor(
     private readonly queueService: QueueService,
     private readonly tenantDbRunnerService: TenantDbRunnerService,
     private readonly contentMarketplaceCourseUpdateService: ContentMarketplaceCourseUpdateService,
   ) {
-    this.updateCheckWorker = new Worker<ContentMarketplaceUpdateCheck>(
+    this.updateCheckWorker = new FailureReportingWorker<ContentMarketplaceUpdateCheck>(
       QUEUE_NAMES.CONTENT_MARKETPLACE_UPDATE_CHECKS,
       (job) => this.checkTenantCourseUpdates(job),
       {

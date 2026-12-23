@@ -1,8 +1,8 @@
 import { Injectable, type OnModuleDestroy } from "@nestjs/common";
 import { Value } from "@sinclair/typebox/value";
-import { Worker } from "bullmq";
 
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { calendarSubscriptionSyncJobSchema } from "../schemas/calendar-subscription-sync-job.schema";
@@ -12,14 +12,14 @@ import type { CalendarSubscriptionSyncJobData } from "../schemas/calendar-subscr
 
 @Injectable()
 export class CalendarSubscriptionSyncWorker implements OnModuleDestroy {
-  private readonly worker: Worker<CalendarSubscriptionSyncJobData>;
+  private readonly worker: FailureReportingWorker<CalendarSubscriptionSyncJobData>;
 
   constructor(
     queueService: QueueService,
     private readonly tenantDbRunnerService: TenantDbRunnerService,
     private readonly calendarSubscriptionSyncService: CalendarSubscriptionSyncService,
   ) {
-    this.worker = new Worker<CalendarSubscriptionSyncJobData>(
+    this.worker = new FailureReportingWorker<CalendarSubscriptionSyncJobData>(
       QUEUE_NAMES.CALENDAR_SUBSCRIPTION_SYNC,
       (job) => this.synchronizeCalendarSubscription(job.id, job.data),
       {
