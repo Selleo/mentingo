@@ -4752,6 +4752,131 @@
     }
   },
   "studentLessonView": {
+    "editMode": {
+      "blockActions": {
+        "label": "Akce bloku",
+        "changeType": "Změnit typ bloku",
+        "moveUp": "Posunout nahoru",
+        "moveDown": "Posunout dolů",
+        "ai": "Komentář pro AI",
+        "edit": "Upravit",
+        "delete": "Smazat blok"
+      },
+      "title": "Režim úprav",
+      "hint": "zapněte režim učení a projděte lekci jako student",
+      "addBlock": "Přidat blok",
+      "blockTypes": {
+        "quote": "Citace",
+        "image": "Obrázek",
+        "video": "Video",
+        "assetLibrary": "Knihovna souborů",
+        "bulletList": "Odrážkový seznam",
+        "orderedList": "Číslovaný seznam"
+      },
+      "newQuestion": {
+        "titlePlaceholder": "Napište otázku",
+        "answerPlaceholder": "Napište odpověď",
+        "title": "Nová otázka",
+        "option": "Odpověď {{number}}",
+        "blanks": "Doplňte {{blank}} větu.",
+        "pair": "Pár {{number}}"
+      },
+      "questionActions": {
+        "label": "Akce otázky",
+        "delete": "Smazat otázku"
+      },
+      "answerEditor": {
+        "drag": "Přetažením změníte pořadí",
+        "correct": "Správná",
+        "feedback": "Zpětná vazba",
+        "feedbackPlaceholder": "Např. proč je tato odpověď správná nebo špatná",
+        "delete": "Smazat odpověď",
+        "add": "Přidat odpověď",
+        "pairPlaceholder": "Odpovídající slovo",
+        "trueLabel": "Pravda",
+        "falseLabel": "Nepravda"
+      },
+      "imageEditor": {
+        "dropHint": "Přetáhněte obrázek sem nebo klikněte a vyberte ho",
+        "change": "Změnit obrázek",
+        "ai": "Vytvořit obrázek pomocí AI",
+        "aiPlaceholder": "Popište obrázek, např. jednoduché schéma koloběhu vody v přírodě",
+        "generating": "AI vytváří obrázek…",
+        "label": "Obrázek otázky"
+      },
+      "fillInBlanks": {
+        "removeWord": "Odebrat slovo",
+        "sentencePlaceholder": "Napište sem větu",
+        "newWordPlaceholder": "Nové slovo"
+      },
+      "questionFeedback": {
+        "add": "Přidat zpětnou vazbu",
+        "optional": "(volitelné)",
+        "placeholder": "Např. co si mají studující z této otázky odnést"
+      },
+      "addLesson": {
+        "label": "Přidat lekci:",
+        "added": "Lekce přidána: {{type}}",
+        "newLesson": "Nová lekce"
+      },
+      "quizSettings": {
+        "title": "Nastavení kvízu",
+        "open": "Nastavení",
+        "done": "Hotovo",
+        "thresholdLabel": "Hranice úspěchu",
+        "threshold": "{{value}} %",
+        "timeLabel": "Časový limit",
+        "timeLimit": "{{minutes}} min",
+        "noLimit": "Bez limitu",
+        "attemptsLabel": "Limit pokusů",
+        "attempts": "{{count}}, pak blokace {{hours}} h",
+        "orderLabel": "Pořadí otázek",
+        "orderAuthor": "Jako v kvízu",
+        "orderRandom": "Náhodné",
+        "feedbackLabel": "Zpětná vazba",
+        "feedbackFull": "Výsledek a zprávy",
+        "noMessagesWarning": "Nejsou zadány žádné zprávy",
+        "feedbackScoreOnly": "Pouze výsledek",
+        "feedbackNone": "Žádná"
+      },
+      "draftLesson": {
+        "chapter": "Kapitola {{number}}",
+        "titlePlaceholder": "Název lekce"
+      },
+      "aiNotes": {
+        "panelTitle": "AI asistent",
+        "emptyNotes": "Napište, co změnit v celé lekci, nebo označte text a přidejte komentář. AI hned navrhne změnu v textu.",
+        "comment": "Komentovat",
+        "commentLabel": "Komentář pro AI",
+        "commentPlaceholder": "Co tu změnit?",
+        "addComment": "Přidat komentář",
+        "removeNote": "Odebrat komentář",
+        "proposalReady": "Návrh v lekci · verze {{version}}",
+        "proposalsCount_one": "{{count}} návrh",
+        "proposalsCount_few": "{{count}} návrhy",
+        "proposalsCount_many": "{{count}} návrhů",
+        "proposalsCount_other": "{{count}} návrhů",
+        "acceptAll": "Přijmout vše",
+        "rejectAll": "Odmítnout vše",
+        "accept": "Přijmout",
+        "reject": "Odmítnout",
+        "refine": "Požádat o změny",
+        "refinePlaceholder": "Požádejte o další změny, např. ještě kratší",
+        "wholeLesson_one": "Celá lekce · {{count}} odstavec",
+        "wholeLesson_few": "Celá lekce · {{count}} odstavce",
+        "wholeLesson_many": "Celá lekce · {{count}} odstavců",
+        "wholeLesson_other": "Celá lekce · {{count}} odstavců",
+        "lessonPlaceholder": "Napište, co změnit v celé lekci",
+        "quizScope": "Celý kvíz",
+        "quizEmpty": "Napište, co změnit v kvízu: přidat otázky, zjednodušit je nebo změnit odpovědi.",
+        "quizPlaceholder": "Napište, co změnit v kvízu",
+        "writing": "AI píše…",
+        "thinking_one": "AI pracuje na {{count}} úryvku…",
+        "thinking_few": "AI pracuje na {{count}} úryvcích…",
+        "thinking_many": "AI pracuje na {{count}} úryvcích…",
+        "thinking_other": "AI pracuje na {{count}} úryvcích…"
+      }
+    },
     "error": {
       "loginTitle": "Přihlaste se a pokračujte k lekci",
       "loginDescription": "Přihlaste se nebo si vytvořte účet a pokračujte k lekci.",
@@ -4891,10 +5016,20 @@
       "autoplay": "Automatické přehrávání"
     },
     "sideSection": {
-      "header": "Obsah:",
       "other": {
         "courseProgress": "Průběh kurzu:"
-      }
+      },
+      "legend": {
+        "completed": "Dokončeno",
+        "inProgress": "Probíhá",
+        "todo": "K dokončení",
+        "locked": "Zamčeno"
+      },
+      "chapterLessonCount": "{{completed}}/{{total}} lekcí",
+      "quizQuestionCount_one": "{{count}} otázka",
+      "quizQuestionCount_few": "{{count}} otázky",
+      "quizQuestionCount_many": "{{count}} otázky",
+      "quizQuestionCount_other": "{{count}} otázek"
     },
     "validation": {
       "answerCannotBeEmpty": "Odpověď nemůže být prázdná.",
@@ -4968,7 +5103,21 @@
     },
     "navigation": {
       "previousLesson": "Předchozí lekce",
-      "nextLesson": "Další lekce"
+      "nextLesson": "Další lekce",
+      "label": "Navigace mezi lekcemi"
+    },
+    "topBar": {
+      "courseKicker": "Kurz",
+      "backToCourse": "Zpět na obsah kurzu"
+    },
+    "lessonKicker": {
+      "chapter": "Kapitola {{number}}",
+      "lessonOf": "Lekce {{current}} z {{total}}"
+    },
+    "completionNote": {
+      "auto": "Lekce se splní automaticky, jakmile ji otevřete.",
+      "video": "Lekce se splní automaticky, jakmile video zhlédnete do konce.",
+      "media": "Lekce se splní automaticky, jakmile povinný materiál zhlédnete nebo poslechnete do konce."
     }
   },
   "studentCourseView": {
@@ -5759,7 +5908,8 @@
   },
   "richTextEditor": {
     "placeholder": {
-      "lineHint": "Vložte odkaz na YouTube/Vimeo/Canva, přidejte Dokumenty Google nebo nahrajte soubor."
+      "lineHint": "Vložte odkaz na YouTube/Vimeo/Canva, přidejte Dokumenty Google nebo nahrajte soubor.",
+      "emptyBlock": "Napište text…"
     },
     "upload": {
       "videoProgress": "Nahrávání videa..."

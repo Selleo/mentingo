@@ -64,7 +64,7 @@ type QuizProps = {
 export const Quiz = ({ lesson, userId }: QuizProps) => {
   const { courseId: courseSlug = "" } = useParams();
   const { t } = useTranslation();
-  const { isPreviewMode } = useCourseAccessProvider();
+  const { isPreviewMode, isAdminExperience } = useCourseAccessProvider();
 
   const { language } = useLanguageStore();
 
@@ -405,13 +405,15 @@ export const Quiz = ({ lesson, userId }: QuizProps) => {
 
           {!isAwaitingQuizStart && (
             <fieldset
-              disabled={isPreviewMode || isTimeUp || isSubmittingQuiz}
+              // In edit mode the fieldset stays enabled, so the add question lines can be used.
+              disabled={(isPreviewMode && !isAdminExperience) || isTimeUp || isSubmittingQuiz}
               className="flex flex-col gap-y-4"
             >
               <Questions
                 questions={questions}
                 isQuizCompleted={isUserSubmittedAnswer}
                 lessonId={lesson.id}
+                canAddQuestions={isAdminExperience}
               />
             </fieldset>
           )}

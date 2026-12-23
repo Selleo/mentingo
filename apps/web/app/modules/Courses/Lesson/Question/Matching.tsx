@@ -14,6 +14,7 @@ import { useController } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { useQuizContext } from "~/modules/Courses/components/QuizContextProvider";
+import { InlineEditableText } from "~/modules/Courses/Lesson/QuizEditMode";
 
 import { LEARNING_HANDLES } from "../../../../../e2e/data/learning/handles";
 
@@ -208,8 +209,8 @@ export const Matching = ({ question, isCompleted = false }: MatchingProps) => {
               data-testid={`matching-pair-${id}`}
               className="body-base flex flex-col gap-2 rounded-lg border border-neutral-200 px-4 py-3 text-neutral-950 sm:flex-row sm:items-center"
             >
-              <span id={`matching-${id}`} className="w-full min-w-0 [overflow-wrap:anywhere]">
-                {optionText}
+              <span className="w-full min-w-0 [overflow-wrap:anywhere]">
+                <InlineEditableText id={`matching-${id}`} text={optionText} />
               </span>
               <div className="flex w-full min-w-0 flex-col gap-1">
                 {isCompleted ? (

@@ -10,11 +10,14 @@ import {
 
 import { DEFAULT_TIME_STEP_MINUTES, buildTimeOptions } from "./calendarTimeSelect.utils";
 
+import type { FieldSize } from "~/components/ui/input";
+
 type CalendarTimeSelectProps = {
   value: string;
   stepMinutes?: number;
   testId?: string;
   onChange: (time: string) => void;
+  size?: FieldSize;
 };
 
 export function CalendarTimeSelect({
@@ -22,12 +25,13 @@ export function CalendarTimeSelect({
   stepMinutes = DEFAULT_TIME_STEP_MINUTES,
   testId,
   onChange,
+  size = "default",
 }: CalendarTimeSelectProps) {
   const options = useMemo(() => buildTimeOptions(stepMinutes), [stepMinutes]);
 
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger data-testid={testId}>
+      <SelectTrigger data-testid={testId} size={size}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent

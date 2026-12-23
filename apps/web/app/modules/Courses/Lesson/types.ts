@@ -60,3 +60,13 @@ export const LESSON_PROGRESS_STATUSES = {
 
 export type ProgressStatus =
   (typeof LESSON_PROGRESS_STATUSES)[keyof typeof LESSON_PROGRESS_STATUSES];
+
+/** Visual state of a lesson or chapter in the lesson sidebar outline. */
+export const LESSON_OUTLINE_STATES = {
+  DONE: "done",
+  CURRENT: "current",
+  TODO: "todo",
+  LOCKED: "locked",
+} as const;
+
+export type LessonOutlineState = (typeof LESSON_OUTLINE_STATES)[keyof typeof LESSON_OUTLINE_STATES];

@@ -1,4 +1,4 @@
-import { useLocation, useNavigate, useParams } from "@remix-run/react";
+import { useLocation, useNavigate, useParams, useSearchParams } from "@remix-run/react";
 import { first, get, last, orderBy } from "lodash-es";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,9 +17,21 @@ import {
   CourseAccessProvider,
   useCourseAccessProvider,
 } from "~/modules/Courses/context/CourseAccessProvider";
+import {
+  COURSE_OVERVIEW_TAB_SEARCH_PARAM,
+  COURSE_OVERVIEW_TABS,
+} from "~/modules/Courses/CourseView/TableOfContent/CourseOverviewTabs";
+import {
+  DRAFT_LESSON_CHAPTER_PARAM,
+  DRAFT_LESSON_TYPE_PARAM,
+  isLessonType,
+} from "~/modules/Courses/Lesson/draftLessonUrl";
 import { LearningModeBanner } from "~/modules/Courses/Lesson/LearningModeBanner";
 import { LessonContent } from "~/modules/Courses/Lesson/LessonContent";
-import { LessonSidebar } from "~/modules/Courses/Lesson/LessonSidebar";
+import { DraftLesson } from "~/modules/Courses/Lesson/LessonDraft";
+import { LessonEditModeBanner } from "~/modules/Courses/Lesson/LessonEditModeBanner";
+import { LessonEditorProvider } from "~/modules/Courses/Lesson/LessonEditorContext";
+import { LessonSideColumn } from "~/modules/Courses/Lesson/LessonSideColumn";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { setPageTitle } from "~/utils/setPageTitle";
 
@@ -50,6 +62,10 @@ export default function LessonPage() {
   const location = useLocation();
   const { t } = useTranslation();
   const { courseId = "", lessonId = "" } = useParams();
+  // Edit mode mock: "Add lesson" opens an empty lesson here instead of the one in the URL.
+  const [searchParams] = useSearchParams();
+  const draftLessonType = searchParams.get(DRAFT_LESSON_TYPE_PARAM);
+  const draftChapterId = searchParams.get(DRAFT_LESSON_CHAPTER_PARAM);
 
   const { language, setLanguage } = useLanguageStore();
   const { data: user } = useCurrentUser();
@@ -160,10 +176,6 @@ export default function LessonPage() {
 
   const { isFirst, isLast } = checkOverallLessonPosition(course.chapters, lessonId);
 
-  const currentChapter = course.chapters.find((chapter) =>
-    chapter?.lessons.some((l) => l.id === lessonId),
-  );
-
   function findCurrentLessonIndex(
     lessons: GetCourseResponse["data"]["chapters"][number]["lessons"],
     currentLessonId: string,
@@ -231,53 +243,53 @@ export default function LessonPage() {
     return null;
   }
 
-  const breadcrumbs = [
-    {
-      title: t("studentCoursesView.breadcrumbs.courses"),
-      href: "/courses",
-    },
-    { title: course.title, href: `/course/${courseId}` },
-    {
-      title: currentChapter?.title ?? t("studentLessonView.other.chapter"),
-      href: `/course/${courseId}/lesson/${lessonId}`,
-    },
-  ];
+  const topBarBackHeader = {
+    href: `/course/${courseId}?${COURSE_OVERVIEW_TAB_SEARCH_PARAM}=${COURSE_OVERVIEW_TABS.TOC}`,
+    backLabel: t("studentLessonView.topBar.backToCourse"),
+    kicker: t("studentLessonView.topBar.courseKicker"),
+    title: course.title,
+  };
 
   return (
     <CourseAccessProvider course={course}>
       <LessonLearningTimeTracker lessonId={lesson.id} learningStateId={lesson.learningStateId} />
       <PageWrapper
-        className="h-auto"
-        breadcrumbs={breadcrumbs}
+        className="h-auto pt-6"
+        topBarBackHeader={topBarBackHeader}
         aboveBreadcrumbs={<LearningModeBanner />}
       >
         <div className="flex w-full max-w-full flex-col gap-6">
-          <div className="flex w-full max-w-full flex-col gap-6 lg:grid lg:grid-cols-[1fr_480px] lg:items-start">
-            <div className="flex w-full min-w-0 flex-col divide-y rounded-lg bg-white">
-              <div className="flex items-center px-6 py-4 sm:p-6 sm:px-10 3xl:px-8">
-                <p className="h6 text-neutral-950">
-                  <span className="text-neutral-800">
-                    {t("studentLessonView.other.chapter")} {currentChapter?.displayOrder}:
-                  </span>{" "}
-                  {currentChapter?.title}
-                </p>
+          <LessonEditorProvider>
+            <div className="flex w-full max-w-full flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:items-start">
+              {/* Above the lesson content only, so the side column starts at the top. */}
+              <div className="flex w-full min-w-0 flex-col gap-6">
+                <LessonEditModeBanner />
+                {isLessonType(draftLessonType) && draftChapterId ? (
+                  <DraftLesson type={draftLessonType} course={course} chapterId={draftChapterId} />
+                ) : (
+                  <LessonContent
+                    showPreviewNotice
+                    focusTitleOnMount={focusedLessonId !== lessonId}
+                    onTitleFocused={() => setFocusedLessonId(lessonId)}
+                    key={`${lesson.id}:${lesson.learningStateId ?? "current"}`}
+                    lesson={lesson}
+                    course={course}
+                    handlePrevious={() => handlePrevLesson(lessonId, course.chapters)}
+                    handleNext={() => handleNextLesson(lessonId, course.chapters)}
+                    isFirstLesson={isFirst}
+                    isLastLesson={isLast}
+                    lessonLoading={lessonLoading}
+                  />
+                )}
               </div>
-              <LessonContent
-                showPreviewNotice
-                focusTitleOnMount={focusedLessonId !== lessonId}
-                onTitleFocused={() => setFocusedLessonId(lessonId)}
-                key={`${lesson.id}:${lesson.learningStateId ?? "current"}`}
-                lesson={lesson}
+              {/* With a draft open no saved lesson is current. */}
+              <LessonSideColumn
                 course={course}
-                handlePrevious={() => handlePrevLesson(lessonId, course.chapters)}
-                handleNext={() => handleNextLesson(lessonId, course.chapters)}
-                isFirstLesson={isFirst}
-                isLastLesson={isLast}
-                lessonLoading={lessonLoading}
+                lessonId={isLessonType(draftLessonType) && draftChapterId ? "" : lessonId}
+                isDraftQuiz={draftLessonType === "quiz" && Boolean(draftChapterId)}
               />
             </div>
-            <LessonSidebar course={course} lessonId={lessonId} />
-          </div>
+          </LessonEditorProvider>
         </div>
       </PageWrapper>
     </CourseAccessProvider>

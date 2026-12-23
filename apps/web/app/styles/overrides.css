@@ -5,7 +5,8 @@
 }
 
 .ProseMirror p.is-editor-empty:first-child::before,
-.ProseMirror p.is-empty::before {
+.ProseMirror p.is-empty::before,
+.ProseMirror :is(h1, h2, h3, h4, h5, h6).is-empty::before {
   content: attr(data-placeholder);
   float: left;
   color: var(--neutral-400);
@@ -84,4 +85,188 @@
     cursor: ew-resize;
     cursor: col-resize;
   }
+}
+
+/* Lesson edit mode mock: text noted for AI, and AI's proposals in place of it. */
+.ProseMirror .lesson-ai-note {
+  background-color: var(--primary-100);
+  border-bottom: 2px solid var(--primary-400);
+  border-radius: 2px;
+}
+
+.ProseMirror .lesson-ai-note--replaced {
+  background-color: var(--warning-100);
+  border-bottom: none;
+  color: var(--warning-800);
+  text-decoration: line-through;
+  text-decoration-color: var(--warning-600);
+  text-decoration-thickness: 1.5px;
+}
+
+/* While AI works on noted text, it pulses gently. */
+.ProseMirror .lesson-ai-note--writing {
+  animation: lesson-ai-note-writing 1.2s ease-in-out infinite;
+}
+
+@keyframes lesson-ai-note-writing {
+  0%,
+  100% {
+    background-color: var(--primary-100);
+  }
+  50% {
+    background-color: var(--primary-200);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ProseMirror .lesson-ai-note--writing {
+    animation: none;
+  }
+}
+
+.ProseMirror .lesson-ai-proposal {
+  position: relative;
+  display: inline;
+  margin-left: 4px;
+}
+
+.ProseMirror .lesson-ai-proposal__text {
+  cursor: pointer;
+  background-color: var(--primary-50);
+  border-bottom: 2px solid var(--primary-500);
+  border-radius: 2px;
+}
+
+/* A card floats above the proposal, like the comment popover: a field to ask AI for more changes,
+   then accept and reject. It never pushes the lesson text apart. */
+.ProseMirror .lesson-ai-proposal__card {
+  position: absolute;
+  visibility: hidden;
+  bottom: 100%;
+  left: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: var(--mds-space-8);
+  width: 20rem;
+  margin-bottom: var(--mds-space-8);
+  padding: var(--mds-space-8);
+  border: 1px solid var(--mds-color-border);
+  border-radius: 1rem;
+  background: var(--mds-color-bg-surface);
+  box-shadow:
+    0 20px 25px -5px rgb(0 0 0 / 0.1),
+    0 8px 10px -6px rgb(0 0 0 / 0.1);
+  text-decoration: none;
+  white-space: normal;
+}
+
+.ProseMirror .lesson-ai-proposal--open .lesson-ai-proposal__card {
+  visibility: visible;
+}
+
+.ProseMirror .lesson-ai-proposal__refine {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--mds-space-8);
+}
+
+.ProseMirror .lesson-ai-proposal__refine-input {
+  flex: 1;
+  min-height: 0;
+  padding: var(--mds-space-4);
+  resize: none;
+  background: transparent;
+  color: var(--mds-color-text);
+  font-size: var(--mds-text-body-sm-size);
+  line-height: 1.4;
+  outline: none;
+}
+
+.ProseMirror .lesson-ai-proposal__refine-input::placeholder {
+  color: var(--mds-color-text-muted);
+}
+
+.ProseMirror .lesson-ai-proposal__send {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--brand);
+  color: var(--contrast);
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.ProseMirror .lesson-ai-proposal__send:hover {
+  opacity: 0.9;
+}
+
+.ProseMirror .lesson-ai-proposal__send:disabled {
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+.ProseMirror .lesson-ai-proposal__send svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ProseMirror .lesson-ai-proposal__send:focus-visible {
+  outline: 2px solid var(--mds-color-focus-outline);
+  outline-offset: 2px;
+}
+
+.ProseMirror .lesson-ai-proposal__actions {
+  display: flex;
+  gap: var(--mds-space-8);
+  white-space: nowrap;
+}
+
+.ProseMirror .lesson-ai-proposal__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 12px 0 10px;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    opacity 0.15s;
+}
+
+.ProseMirror .lesson-ai-proposal__button svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Same as the panel's accept-all and reject-all: a brand button and an outline one. */
+.ProseMirror .lesson-ai-proposal__button--accept {
+  background: var(--brand);
+  color: var(--contrast);
+}
+
+.ProseMirror .lesson-ai-proposal__button--accept:hover {
+  opacity: 0.9;
+}
+
+.ProseMirror .lesson-ai-proposal__button--reject {
+  border: 1px solid var(--brand);
+  background: var(--mds-color-bg-surface);
+  color: var(--brand);
+}
+
+.ProseMirror .lesson-ai-proposal__button--reject:hover {
+  opacity: 0.8;
+}
+
+.ProseMirror .lesson-ai-proposal__button:focus-visible {
+  outline: 2px solid var(--mds-color-focus-outline);
+  outline-offset: 2px;
 }

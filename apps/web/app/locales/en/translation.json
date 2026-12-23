@@ -4744,6 +4744,125 @@
     }
   },
   "studentLessonView": {
+    "editMode": {
+      "blockActions": {
+        "label": "Block actions",
+        "changeType": "Change block type",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "ai": "Comment for AI",
+        "edit": "Edit",
+        "delete": "Delete block"
+      },
+      "title": "Edit mode",
+      "hint": "turn on learning mode to go through the lesson as a learner",
+      "addBlock": "Add block",
+      "blockTypes": {
+        "quote": "Quote",
+        "image": "Image",
+        "video": "Video",
+        "assetLibrary": "Asset library",
+        "bulletList": "Bulleted list",
+        "orderedList": "Numbered list"
+      },
+      "newQuestion": {
+        "titlePlaceholder": "Type the question",
+        "answerPlaceholder": "Type an answer",
+        "title": "New question",
+        "option": "Answer {{number}}",
+        "blanks": "Fill in the {{blank}} sentence.",
+        "pair": "Pair {{number}}"
+      },
+      "questionActions": {
+        "label": "Question actions",
+        "delete": "Delete question"
+      },
+      "answerEditor": {
+        "drag": "Drag to reorder",
+        "correct": "Correct",
+        "feedback": "Feedback",
+        "feedbackPlaceholder": "E.g. why this answer is right or wrong",
+        "delete": "Delete answer",
+        "add": "Add answer",
+        "pairPlaceholder": "Matching word",
+        "trueLabel": "True",
+        "falseLabel": "False"
+      },
+      "imageEditor": {
+        "dropHint": "Drag an image here or click to choose one",
+        "change": "Change image",
+        "ai": "Generate image with AI",
+        "aiPlaceholder": "Describe the image, e.g. a simple diagram of the water cycle",
+        "generating": "AI is creating the image…",
+        "label": "Question image"
+      },
+      "fillInBlanks": {
+        "removeWord": "Remove word",
+        "sentencePlaceholder": "Write the sentence here",
+        "newWordPlaceholder": "New word"
+      },
+      "questionFeedback": {
+        "add": "Add feedback",
+        "optional": "(optional)",
+        "placeholder": "E.g. what learners should take away from this question"
+      },
+      "addLesson": {
+        "label": "Add lesson:",
+        "added": "Lesson added: {{type}}",
+        "newLesson": "New lesson"
+      },
+      "quizSettings": {
+        "title": "Quiz settings",
+        "open": "Settings",
+        "done": "Done",
+        "thresholdLabel": "Pass mark",
+        "threshold": "{{value}}%",
+        "timeLabel": "Time limit",
+        "timeLimit": "{{minutes}} min",
+        "noLimit": "No limit",
+        "attemptsLabel": "Attempt limit",
+        "attempts": "{{count}}, then a {{hours}} h lock",
+        "orderLabel": "Question order",
+        "orderAuthor": "As in the quiz",
+        "orderRandom": "Random",
+        "feedbackLabel": "Feedback",
+        "feedbackFull": "Score and messages",
+        "noMessagesWarning": "No messages written",
+        "feedbackScoreOnly": "Score only",
+        "feedbackNone": "None"
+      },
+      "draftLesson": {
+        "chapter": "Chapter {{number}}",
+        "titlePlaceholder": "Lesson title"
+      },
+      "aiNotes": {
+        "panelTitle": "AI assistant",
+        "emptyNotes": "Write what to change in the whole lesson, or select text and add a comment. AI suggests a change in the text right away.",
+        "comment": "Comment",
+        "commentLabel": "Comment for AI",
+        "commentPlaceholder": "What should change here?",
+        "addComment": "Add comment",
+        "removeNote": "Remove comment",
+        "proposalReady": "Proposal in the lesson · version {{version}}",
+        "proposalsCount_one": "{{count}} proposal",
+        "proposalsCount_other": "{{count}} proposals",
+        "acceptAll": "Accept all",
+        "rejectAll": "Reject all",
+        "accept": "Accept",
+        "reject": "Reject",
+        "refine": "Ask for changes",
+        "refinePlaceholder": "Ask for more changes, e.g. even shorter",
+        "wholeLesson_one": "Whole lesson · {{count}} paragraph",
+        "wholeLesson_other": "Whole lesson · {{count}} paragraphs",
+        "lessonPlaceholder": "Write what to change in the whole lesson",
+        "quizScope": "Whole quiz",
+        "quizEmpty": "Write what to change in the quiz: add questions, simplify them or change the answers.",
+        "quizPlaceholder": "Write what to change in the quiz",
+        "writing": "AI is writing…",
+        "thinking_one": "AI is working on {{count}} piece…",
+        "thinking_other": "AI is working on {{count}} pieces…"
+      }
+    },
     "error": {
       "loginTitle": "Sign in to access the lesson",
       "loginDescription": "Please sign in or create an account to continue to the lesson.",
@@ -4883,10 +5002,18 @@
       "autoplay": "Autoplay"
     },
     "sideSection": {
-      "header": "Table of content:",
       "other": {
         "courseProgress": "Course progress:"
-      }
+      },
+      "legend": {
+        "completed": "Completed",
+        "inProgress": "In progress",
+        "todo": "To do",
+        "locked": "Locked"
+      },
+      "chapterLessonCount": "{{completed}}/{{total}} lessons",
+      "quizQuestionCount_one": "{{count}} question",
+      "quizQuestionCount_other": "{{count}} questions"
     },
     "validation": {
       "answerCannotBeEmpty": "Answer cannot be empty.",
@@ -4960,7 +5087,21 @@
     },
     "navigation": {
       "previousLesson": "Previous lesson",
-      "nextLesson": "Next lesson"
+      "nextLesson": "Next lesson",
+      "label": "Lesson navigation"
+    },
+    "topBar": {
+      "courseKicker": "Course",
+      "backToCourse": "Back to course contents"
+    },
+    "lessonKicker": {
+      "chapter": "Chapter {{number}}",
+      "lessonOf": "Lesson {{current}} of {{total}}"
+    },
+    "completionNote": {
+      "auto": "This lesson is completed automatically once you open it.",
+      "video": "This lesson is completed automatically once you watch the video to the end.",
+      "media": "This lesson is completed automatically once you watch or listen to the required material to the end."
     }
   },
   "studentCourseView": {
@@ -5768,7 +5909,8 @@
   },
   "richTextEditor": {
     "placeholder": {
-      "lineHint": "Paste a YouTube/Vimeo/Canva link, add Google Docs, or upload a file."
+      "lineHint": "Paste a YouTube/Vimeo/Canva link, add Google Docs, or upload a file.",
+      "emptyBlock": "Type something…"
     },
     "upload": {
       "videoProgress": "Uploading video..."

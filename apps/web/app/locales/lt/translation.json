@@ -4747,6 +4747,131 @@
     }
   },
   "studentLessonView": {
+    "editMode": {
+      "blockActions": {
+        "label": "Bloko veiksmai",
+        "changeType": "Keisti bloko tipą",
+        "moveUp": "Perkelti aukštyn",
+        "moveDown": "Perkelti žemyn",
+        "ai": "Komentaras DI",
+        "edit": "Redaguoti",
+        "delete": "Ištrinti bloką"
+      },
+      "title": "Redagavimo režimas",
+      "hint": "įjunkite mokymosi režimą, kad pereitumėte pamoką kaip besimokantysis",
+      "addBlock": "Pridėti bloką",
+      "blockTypes": {
+        "quote": "Citata",
+        "image": "Paveikslėlis",
+        "video": "Vaizdo įrašas",
+        "assetLibrary": "Išteklių biblioteka",
+        "bulletList": "Sąrašas su ženkleliais",
+        "orderedList": "Numeruotas sąrašas"
+      },
+      "newQuestion": {
+        "titlePlaceholder": "Įveskite klausimą",
+        "answerPlaceholder": "Įveskite atsakymą",
+        "title": "Naujas klausimas",
+        "option": "Atsakymas {{number}}",
+        "blanks": "Užpildykite {{blank}} sakinį.",
+        "pair": "Pora {{number}}"
+      },
+      "questionActions": {
+        "label": "Klausimo veiksmai",
+        "delete": "Ištrinti klausimą"
+      },
+      "answerEditor": {
+        "drag": "Vilkite, kad pakeistumėte tvarką",
+        "correct": "Teisingas",
+        "feedback": "Grįžtamasis ryšys",
+        "feedbackPlaceholder": "Pvz., kodėl šis atsakymas teisingas ar klaidingas",
+        "delete": "Ištrinti atsakymą",
+        "add": "Pridėti atsakymą",
+        "pairPlaceholder": "Atitinkantis žodis",
+        "trueLabel": "Tiesa",
+        "falseLabel": "Netiesa"
+      },
+      "imageEditor": {
+        "dropHint": "Nuvilkite paveikslėlį čia arba spustelėkite, kad pasirinktumėte",
+        "change": "Keisti paveikslėlį",
+        "ai": "Sukurti paveikslėlį su DI",
+        "aiPlaceholder": "Aprašykite paveikslėlį, pvz., paprastą vandens apytakos gamtoje schemą",
+        "generating": "DI kuria paveikslėlį…",
+        "label": "Klausimo paveikslėlis"
+      },
+      "fillInBlanks": {
+        "removeWord": "Pašalinti žodį",
+        "sentencePlaceholder": "Parašykite sakinį čia",
+        "newWordPlaceholder": "Naujas žodis"
+      },
+      "questionFeedback": {
+        "add": "Pridėti grįžtamąjį ryšį",
+        "optional": "(neprivaloma)",
+        "placeholder": "Pvz., ką besimokantieji turėtų išmokti iš šio klausimo"
+      },
+      "addLesson": {
+        "label": "Pridėti pamoką:",
+        "added": "Pamoka pridėta: {{type}}",
+        "newLesson": "Nauja pamoka"
+      },
+      "quizSettings": {
+        "title": "Testo nustatymai",
+        "open": "Nustatymai",
+        "done": "Atlikta",
+        "thresholdLabel": "Išlaikymo riba",
+        "threshold": "{{value}}%",
+        "timeLabel": "Laiko limitas",
+        "timeLimit": "{{minutes}} min.",
+        "noLimit": "Be limito",
+        "attemptsLabel": "Bandymų limitas",
+        "attempts": "{{count}}, po to {{hours}} val. blokavimas",
+        "orderLabel": "Klausimų tvarka",
+        "orderAuthor": "Kaip teste",
+        "orderRandom": "Atsitiktinė",
+        "feedbackLabel": "Grįžtamasis ryšys",
+        "feedbackFull": "Rezultatas ir pranešimai",
+        "noMessagesWarning": "Pranešimai neįrašyti",
+        "feedbackScoreOnly": "Tik rezultatas",
+        "feedbackNone": "Nėra"
+      },
+      "draftLesson": {
+        "chapter": "{{number}} skyrius",
+        "titlePlaceholder": "Pamokos pavadinimas"
+      },
+      "aiNotes": {
+        "panelTitle": "DI asistentas",
+        "emptyNotes": "Parašykite, ką pakeisti visoje pamokoje, arba pažymėkite tekstą ir pridėkite komentarą. DI iš karto pasiūlys pakeitimą tekste.",
+        "comment": "Komentuoti",
+        "commentLabel": "Komentaras DI",
+        "commentPlaceholder": "Ką čia pakeisti?",
+        "addComment": "Pridėti komentarą",
+        "removeNote": "Pašalinti komentarą",
+        "proposalReady": "Pasiūlymas pamokoje · {{version}} versija",
+        "proposalsCount_one": "{{count}} pasiūlymas",
+        "proposalsCount_few": "{{count}} pasiūlymai",
+        "proposalsCount_many": "{{count}} pasiūlymo",
+        "proposalsCount_other": "{{count}} pasiūlymų",
+        "acceptAll": "Priimti visus",
+        "rejectAll": "Atmesti visus",
+        "accept": "Priimti",
+        "reject": "Atmesti",
+        "refine": "Prašyti pakeitimų",
+        "refinePlaceholder": "Paprašykite daugiau pakeitimų, pvz., dar trumpiau",
+        "wholeLesson_one": "Visa pamoka · {{count}} pastraipa",
+        "wholeLesson_few": "Visa pamoka · {{count}} pastraipos",
+        "wholeLesson_many": "Visa pamoka · {{count}} pastraipos",
+        "wholeLesson_other": "Visa pamoka · {{count}} pastraipų",
+        "lessonPlaceholder": "Parašykite, ką pakeisti visoje pamokoje",
+        "quizScope": "Visas testas",
+        "quizEmpty": "Parašykite, ką pakeisti teste: pridėti klausimų, juos supaprastinti ar pakeisti atsakymus.",
+        "quizPlaceholder": "Parašykite, ką pakeisti teste",
+        "writing": "DI rašo…",
+        "thinking_one": "DI dirba su {{count}} fragmentu…",
+        "thinking_few": "DI dirba su {{count}} fragmentais…",
+        "thinking_many": "DI dirba su {{count}} fragmento…",
+        "thinking_other": "DI dirba su {{count}} fragmentų…"
+      }
+    },
     "error": {
       "loginTitle": "Prisijunkite, kad galėtumėte pereiti į pamoką",
       "loginDescription": "Prisijunkite arba sukurkite paskyrą, kad galėtumėte tęsti pamoką.",
@@ -4886,10 +5011,20 @@
       "autoplay": "Automatinis paleidimas"
     },
     "sideSection": {
-      "header": "Turinio lentelė:",
       "other": {
         "courseProgress": "Kurso eiga:"
-      }
+      },
+      "legend": {
+        "completed": "Baigta",
+        "inProgress": "Vykdoma",
+        "todo": "Reikia atlikti",
+        "locked": "Užrakinta"
+      },
+      "chapterLessonCount": "{{completed}}/{{total}} pamokų",
+      "quizQuestionCount_one": "{{count}} klausimas",
+      "quizQuestionCount_few": "{{count}} klausimai",
+      "quizQuestionCount_many": "{{count}} klausimo",
+      "quizQuestionCount_other": "{{count}} klausimų"
     },
     "validation": {
       "answerCannotBeEmpty": "Atsakymas negali būti tuščias.",
@@ -4963,7 +5098,21 @@
     },
     "navigation": {
       "previousLesson": "Ankstesnė pamoka",
-      "nextLesson": "Kita pamoka"
+      "nextLesson": "Kita pamoka",
+      "label": "Pamokų navigacija"
+    },
+    "topBar": {
+      "courseKicker": "Kursas",
+      "backToCourse": "Grįžti į kurso turinį"
+    },
+    "lessonKicker": {
+      "chapter": "Skyrius {{number}}",
+      "lessonOf": "Pamoka {{current}} iš {{total}}"
+    },
+    "completionNote": {
+      "auto": "Pamoka bus užskaityta automatiškai, kai ją atidarysite.",
+      "video": "Pamoka bus užskaityta automatiškai, kai peržiūrėsite vaizdo įrašą iki galo.",
+      "media": "Pamoka bus užskaityta automatiškai, kai iki galo peržiūrėsite arba perklausysite privalomą medžiagą."
     }
   },
   "studentCourseView": {
@@ -5754,7 +5903,8 @@
   },
   "richTextEditor": {
     "placeholder": {
-      "lineHint": "Įklijuokite „YouTube“ / „Vimeo“ / „Canva“ nuorodą, pridėkite „Google“ dokumentus arba įkelkite failą."
+      "lineHint": "Įklijuokite „YouTube“ / „Vimeo“ / „Canva“ nuorodą, pridėkite „Google“ dokumentus arba įkelkite failą.",
+      "emptyBlock": "Įveskite tekstą…"
     },
     "upload": {
       "videoProgress": "Įkeliamas vaizdo įrašas..."

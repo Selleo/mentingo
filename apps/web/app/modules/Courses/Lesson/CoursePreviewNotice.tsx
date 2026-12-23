@@ -20,7 +20,7 @@ type CoursePreviewNoticeProps = {
 export function CoursePreviewNotice({ lessonType }: CoursePreviewNoticeProps) {
   const { t } = useTranslation();
   const location = useLocation();
-  const { course, isPreviewMode } = useCourseAccessProvider();
+  const { course, isPreviewMode, isAdminExperience } = useCourseAccessProvider();
   const { data: currentUser } = useCurrentUser();
   const isRegistrationEnabled = useIsRegistrationEnabled();
   const { mutate: enrollCourse, isPending: isEnrolling } = useEnrollCourse();
@@ -36,6 +36,9 @@ export function CoursePreviewNotice({ lessonType }: CoursePreviewNoticeProps) {
   );
 
   if (!isPreviewMode || lessonType !== "quiz") return null;
+  // A course editor already has the edit mode banner above the lesson, with the same way into
+  // learning mode.
+  if (isAdminExperience && canUseLearningMode) return null;
 
   const renderAction = () => {
     if (canUseLearningMode) {

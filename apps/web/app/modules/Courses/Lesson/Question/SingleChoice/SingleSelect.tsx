@@ -7,6 +7,7 @@ import { Label } from "~/components/ui/label";
 import { cn } from "~/lib/utils";
 import { useQuizContext } from "~/modules/Courses/components/QuizContextProvider";
 import { QUIZ_ANSWER_FOCUS_RING, SELECT_OPTION_VARIANTS } from "~/modules/Courses/Lesson/constants";
+import { InlineEditableText } from "~/modules/Courses/Lesson/QuizEditMode";
 
 import { LEARNING_HANDLES } from "../../../../../../e2e/data/learning/handles";
 
@@ -137,7 +138,7 @@ export const SingleSelect = ({
         htmlFor={answerId}
         onClick={(e) => e.stopPropagation()}
       >
-        <span>{answer}</span>
+        <InlineEditableText text={answer} />
         <span className={classes}>
           {isStudentAnswer &&
             isCompleted &&
