@@ -20,12 +20,19 @@ export const GLOBAL_SEARCH_LESSONS_PER_COURSE = 3;
 
 type Evidence = {
   relevanceScore?: number;
+  matchedVideo?: { resourceId: string; startMs: number };
   matchedPassage?: string;
   matchedAttachmentFileName?: string | null;
 };
 
-const evidenceOf = ({ relevanceScore, matchedPassage, matchedAttachmentFileName }: Evidence) => ({
+const evidenceOf = ({
+  relevanceScore,
+  matchedVideo,
+  matchedPassage,
+  matchedAttachmentFileName,
+}: Evidence) => ({
   ...(relevanceScore === undefined ? {} : { relevanceScore }),
+  ...(matchedVideo ? { matchedVideo } : {}),
   ...(matchedPassage === undefined ? {} : { matchedPassage }),
   ...(matchedAttachmentFileName === undefined ? {} : { matchedAttachmentFileName }),
 });

@@ -605,6 +605,15 @@ export class ArticlesService {
     currentUser?: CurrentUserType,
     preview?: FilePreviewFormat,
   ) {
+    const resource = await this.resolveArticleResource(resourceId, currentUser);
+
+    return this.streamArticleResource(req, res, resource.reference, {
+      contentType: resource.contentType,
+      preview,
+    });
+  }
+
+  async resolveArticleResource(resourceId: UUIDType, currentUser: CurrentUserType | undefined) {
     await this.checkContentReadAccess(currentUser, PERMISSIONS.ARTICLE_READ_PUBLIC);
 
     const resource = await this.articlesRepository.getResource(resourceId);
@@ -620,10 +629,7 @@ export class ArticlesService {
 
     if (!resource.entityId || resource.entityType !== ENTITY_TYPES.ARTICLES) {
       if (isAdminLike) {
-        return this.streamArticleResource(req, res, resource.reference, {
-          contentType: resource.contentType,
-          preview,
-        });
+        return resource;
       }
 
       throw new NotFoundException("articlesView.resourceNotFound");
@@ -635,10 +641,7 @@ export class ArticlesService {
       throw new NotFoundException("articlesView.resourceNotFound");
     }
 
-    return this.streamArticleResource(req, res, resource.reference, {
-      contentType: resource.contentType,
-      preview,
-    });
+    return resource;
   }
 
   private async streamArticleResource(

@@ -1,4 +1,5 @@
 import {
+  Header,
   Body,
   Controller,
   Delete,
@@ -43,6 +44,11 @@ import { CurrentUser } from "src/common/decorators/user.decorator";
 import { SanitizeRichTextPipe } from "src/common/pipes/sanitize-rich-text.pipe";
 import { CurrentUserType } from "src/common/types/current-user.type";
 import { supportedLanguagesSchema } from "src/courses/schemas/course.schema";
+import {
+  transcriptResponse,
+  type TranscriptResponse,
+} from "src/file/transcripts/transcript.schema";
+import { TranscriptService } from "src/file/transcripts/transcript.service";
 import { filePreviewQuerySchema, FilePreviewQuery } from "src/file/types/file-preview.type";
 import { getBaseFileTypePipe } from "src/file/utils/baseFileTypePipe";
 import { buildFileTypeRegex } from "src/file/utils/fileTypeRegex";
@@ -87,7 +93,10 @@ import { uploadNewsFileSchema, type UploadNewsFile } from "./schemas/uploadNewsF
 @UsePipes(SanitizeRichTextPipe)
 @Controller("news")
 export class NewsController {
-  constructor(private readonly newsService: NewsService) {}
+  constructor(
+    private readonly transcriptService: TranscriptService,
+    private readonly newsService: NewsService,
+  ) {}
 
   @Get("drafts")
   @RequireFeature({ features: [FEATURES.NEWS] })
@@ -129,6 +138,22 @@ export class NewsController {
     );
 
     return new BaseResponse({ parsedContent: previewContent });
+  }
+
+  @Public()
+  @Get("news-resource/:resourceId/transcript")
+  @Header("Cache-Control", "private, no-store")
+  @RequireFeature({ features: [FEATURES.NEWS], allowUnregisteredUser: true })
+  @Validate({
+    request: [{ type: "param", schema: UUIDSchema, name: "resourceId" }],
+    response: transcriptResponse,
+  })
+  async getNewsVideoTranscript(
+    @Param("resourceId") resourceId: UUIDType,
+    @CurrentUser() actor: CurrentUserType,
+  ): Promise<BaseResponse<TranscriptResponse>> {
+    await this.newsService.resolveNewsResource(resourceId, actor);
+    return new BaseResponse(await this.transcriptService.read(resourceId));
   }
 
   @Public()

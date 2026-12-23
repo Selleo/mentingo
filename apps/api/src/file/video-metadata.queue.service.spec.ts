@@ -30,7 +30,7 @@ describe("VideoMetadataQueueService", () => {
     expect(enqueue.mock.calls[1]?.[3]).toEqual(
       expect.objectContaining({
         jobId: "video-metadata-22222222-2222-2222-2222-222222222222-watchdog-video-id",
-        delay: 5 * 60 * 1000,
+        delay: 30_000,
       }),
     );
     expect(enqueue.mock.calls[0]?.[3].jobId).not.toContain(":");

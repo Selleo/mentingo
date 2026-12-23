@@ -14,7 +14,7 @@ import type {
 
 @Injectable()
 export class SemanticSearchEmbeddingService {
-  constructor(private readonly runtime: AiRuntimeService) {}
+  constructor(private readonly aiRuntimeService: AiRuntimeService) {}
 
   async embedQuery(text: string): Promise<SemanticSearchQueryEmbedding> {
     const { embeddings, identity } = await this.embedTexts([text], 3000);
@@ -24,7 +24,7 @@ export class SemanticSearchEmbeddingService {
   /** Luma first with OpenAI fallback; the identity names the model that produced the vectors. */
   async embedTexts(texts: string[], timeoutMs = 30_000): Promise<SemanticSearchEmbeddings> {
     if (!texts.length) return { embeddings: [], identity: { model: SEMANTIC_SEARCH_MODEL } };
-    const { embeddings, model } = await this.runtime.createSemanticSearchEmbeddings({
+    const { embeddings, model } = await this.aiRuntimeService.createSemanticSearchEmbeddings({
       values: texts,
       dimensions: SEMANTIC_SEARCH_EMBEDDING_DIMENSIONS,
       coreModel: SEMANTIC_SEARCH_MODEL,

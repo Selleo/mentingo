@@ -1,4 +1,40 @@
 {
+  "videoText": {
+    "original": "Originál",
+    "captionLanguage": "Jazyk titulků",
+    "translate": "Přeložit titulky",
+    "translating": "Překlad titulků…",
+    "retryTranslation": "Zkusit překlad znovu",
+    "translationHint": "Uložení originálu znovu vygeneruje polské a anglické titulky.",
+    "captions": "Titulky",
+    "off": "Vypnuto",
+    "appearance": "Vzhled",
+    "reset": "Obnovit",
+    "speed": "Rychlost přehrávání",
+    "title": "Přepis",
+    "copy": "Kopírovat přepis",
+    "search": "Hledat v přepisu",
+    "empty": "Žádné výsledky",
+    "follow": "Sledovat přehrávání",
+    "waiting": "Čeká se na dokončení zpracování videa…",
+    "processing": "Vytváření titulků…",
+    "error": "Uložení se nezdařilo. Obnovte stránku a zkuste to znovu.",
+    "edit": "Upravit titulky",
+    "retry": "Zkusit znovu",
+    "generate": "Vytvořit titulky",
+    "savedCaptions": "Aktuální titulky",
+    "importedCaptions": "Importovaný soubor",
+    "replaceHint": "Aktuální titulky se změní až po výběru možnosti „Nahradit titulky“.",
+    "replaceCaptions": "Nahradit titulky",
+    "import": "Importovat VTT nebo SRT",
+    "invalid": "Zkontrolujte formát a časy (max. 2 MB).",
+    "editor": "Titulky a přepis",
+    "shared": "Změny se projeví všude, kde se video používá.",
+    "language": "Jazyk nahrávky",
+    "download": "Stáhnout VTT",
+    "cancel": "Zrušit",
+    "save": "Uložit změny"
+  },
   "voiceLimits": {
     "request": {
       "title": "Požádat o více času",
@@ -5951,6 +5987,7 @@
       "insert": "Insert",
       "delete": "Delete",
       "columns": {
+        "actions": "Akce",
         "asset": "Asset"
       },
       "visibility": {
