@@ -84,4 +84,49 @@ describe("Course translation requests", () => {
     expect(behavior[0].content).toBe("translationPrompt");
     expect(behavior[1].content.match(/Course: Equipment safety/g)).toHaveLength(2);
   });
+
+  it("course-translation-image-text-v1 translates image labels in bounded batches and restores the original fields", async () => {
+    const source =
+      '<p data-authoring-block-id="block" data-block-index="29">Opis</p><div data-node-type="image" data-src="/a" data-alt="A &amp; B" data-resource-id="12"></div>';
+    const second = '<img src="/b" title="Widok" alt="Góra"><img alt="" src="/decorative">';
+    const generateTranslations = jest
+      .fn()
+      .mockResolvedValueOnce({
+        translations: [
+          'translation-item-2\n<img data-translation-image="0"><img alt="" src="/decorative">',
+          'translation-item-1\n<p data-authoring-block-id="block">Description</p><div data-translation-image="0"></div>',
+        ],
+      })
+      .mockResolvedValueOnce({
+        translations: ["translation-item-2\nMountain", 'translation-item-1\nA & B "example"'],
+      })
+      .mockResolvedValueOnce({ translations: ["translation-item-1\nView"] });
+    const service: AiService = Object.assign(Object.create(AiService.prototype), {
+      promptService: { loadPrompt: jest.fn().mockResolvedValue("Translate") },
+      aiRuntimeService: { generateTranslations },
+    });
+    const fields = [source, second].map((base) => ({
+      data: { id: "fixture", base, field: courses.description, idColumn: courses.id },
+      metadata: "description",
+      context: { lessonTitle: "Schemat", lessonDescription: base },
+    }));
+    const result = await service.generateMissingTranslations(
+      fields,
+      SUPPORTED_LANGUAGES.EN,
+      "fixture",
+      2,
+    );
+    expect(result).toEqual([
+      [
+        source.replace("Opis", "Description").replace("A &amp; B", "A &amp; B &quot;example&quot;"),
+        second.replace("Widok", "View").replace("Góra", "Mountain"),
+      ],
+    ]);
+    const requests = generateTranslations.mock.calls.map(([input]) => input.messages[1].content);
+    expect(requests).toHaveLength(3);
+    expect(requests[0]).not.toContain("data-resource-id");
+    expect(requests[1]).toContain("TEXT TO TRANSLATE:\nA & B");
+    expect(requests[1]).toContain("TEXT TO TRANSLATE:\nGóra");
+    expect(requests[2]).toContain("TEXT TO TRANSLATE:\nWidok");
+  });
 });

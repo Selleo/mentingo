@@ -2,6 +2,7 @@ import { faker } from "@faker-js/faker";
 import {
   COURSE_CHAT_ALLOWED_REACTIONS,
   COURSE_ENROLLMENT,
+  COURSE_VERSION_STATUSES,
   DISCUSSION_SCOPES,
   SUPPORTED_LANGUAGES,
   SYSTEM_ROLE_SLUGS,
@@ -13,12 +14,14 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { chunk, sampleSize } from "lodash";
 import postgres from "postgres";
 
+import { INITIAL_COURSE_VERSION_NUMBER } from "../course-versions/course-version.constants";
 import {
   categories,
   courseChatMessageReactions,
   courseChatMessages,
   courseChatThreads,
   courses,
+  courseVersions,
   discussionThreadFollowers,
   settings,
   studentCourses,
@@ -253,6 +256,18 @@ async function createCourses(
   });
 
   await insertInBatches(seedCourses, (batch) => db.insert(courses).values(batch));
+  await insertInBatches(seedCourses, (batch) =>
+    db.insert(courseVersions).values(
+      batch.map(({ id: courseId }) => ({
+        courseId,
+        status: COURSE_VERSION_STATUSES.PUBLISHED,
+        major: INITIAL_COURSE_VERSION_NUMBER.MAJOR,
+        minor: INITIAL_COURSE_VERSION_NUMBER.MINOR,
+        publishedAt: new Date().toISOString(),
+        tenantId,
+      })),
+    ),
+  );
 
   return seedCourses.map(({ id }) => id);
 }

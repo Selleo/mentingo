@@ -174,8 +174,10 @@ export function MicrosoftCalendarCard() {
               <Icon name="Microsoft" className="size-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <CardTitle className="h5">{t("microsoftCalendar.title")}</CardTitle>
-              <CardDescription className="body-lg-md mt-1">
+              <CardTitle className="font-mds-display text-base font-semibold leading-normal tracking-normal text-mds-text">
+                {t("microsoftCalendar.title")}
+              </CardTitle>
+              <CardDescription className="mt-1 text-xs leading-5 text-mds-text-muted">
                 {t("microsoftCalendar.description")}
               </CardDescription>
             </div>

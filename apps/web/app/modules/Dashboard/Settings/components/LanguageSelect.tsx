@@ -3,60 +3,56 @@ import { useTranslation } from "react-i18next";
 
 import { useChangeLanguage } from "~/api/mutations/useChangeLanguage";
 import { useCurrentLanguage } from "~/api/mutations/useCurrentLanguage";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { Label } from "~/components/ui/label";
 import {
   Select,
-  SelectValue,
-  SelectTrigger,
   SelectContent,
   SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "~/components/ui/select";
 
 import { SETTINGS_PAGE_HANDLES } from "../../../../../e2e/data/settings/handles";
 
+import { SettingsSection } from "./SettingsSection";
+
 import type { SupportedLanguages } from "@repo/shared";
+
+const FIELD_LABEL_CLASS_NAME = "text-sm font-semibold text-mds-text";
 
 export default function LanguageSelect() {
   const { t } = useTranslation();
   const { mutate: changeLanguage, isPending } = useChangeLanguage();
   const { language: currentLanguage } = useCurrentLanguage();
 
-  const handleLanguageChange = (newLanguage: SupportedLanguages) => {
-    changeLanguage({
-      language: newLanguage,
-    });
-  };
+  const changeInterfaceLanguage = (language: SupportedLanguages) => changeLanguage({ language });
 
   return (
-    <Card id="change-language">
-      <CardHeader>
-        <CardTitle className="h5">{t("changeUserLanguageView.header")}</CardTitle>
-        <CardDescription className="body-lg-md">
-          {t("changeUserLanguageView.subHeader")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-2">
-        <Label htmlFor="language" className="body-base-md">
-          {t("changeUserLanguageView.field.language")}
-        </Label>
-        <Select value={currentLanguage} onValueChange={handleLanguageChange} disabled={isPending}>
-          <SelectTrigger data-testid={SETTINGS_PAGE_HANDLES.LANGUAGE_SELECT}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {Object.values(SUPPORTED_LANGUAGES).map((language) => (
-              <SelectItem
-                key={language}
-                value={language}
-                data-testid={SETTINGS_PAGE_HANDLES.languageOption(language)}
-              >
-                {t(`common.languages.${language}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </CardContent>
-    </Card>
+    <SettingsSection
+      id="change-language"
+      title={t("settings.account.languageRegion.title")}
+      description={t("settings.account.languageRegion.description")}
+      contentClassName="flex flex-col gap-mds-8"
+    >
+      <Label htmlFor="language" className={FIELD_LABEL_CLASS_NAME}>
+        {t("settings.account.languageRegion.interfaceLanguage")}
+      </Label>
+      <Select value={currentLanguage} onValueChange={changeInterfaceLanguage} disabled={isPending}>
+        <SelectTrigger id="language" data-testid={SETTINGS_PAGE_HANDLES.LANGUAGE_SELECT}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {Object.values(SUPPORTED_LANGUAGES).map((language) => (
+            <SelectItem
+              key={language}
+              value={language}
+              data-testid={SETTINGS_PAGE_HANDLES.languageOption(language)}
+            >
+              {t(`common.languages.${language}`)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </SettingsSection>
   );
 }

@@ -6,7 +6,7 @@ import request from "supertest";
 import { match } from "ts-pattern";
 
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
-import { tenants } from "src/storage/schema";
+import { outboxEvents, tenants } from "src/storage/schema";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
 import { createAiMentorLessonFactory } from "../../../test/factory/ai-mentor-lesson.factory";
@@ -75,6 +75,35 @@ describe("Tenant access ended (e2e)", () => {
   afterEach(async () => {
     await truncateAllTables(dbAdmin, db);
   });
+
+  it.each([true, false])(
+    "scopes and deduplicates voice threshold events for managing keys (%s)",
+    async (managing) => {
+      const { admin, apiKey } = await issueKey(managing);
+      const body = {
+        eventId: randomUUID(),
+        type: "entitlement.threshold_reached",
+        feature: "voice_mentor",
+        threshold: 80,
+        usedSeconds: 80,
+        totalSeconds: 100,
+        occurredAt: new Date().toISOString(),
+      };
+      const post = () =>
+        request(app.getHttpServer())
+          .post(`/api/integration/tenants/${admin.tenantId}/entitlements/events`)
+          .set("X-API-Key", apiKey)
+          .send(body);
+      await post().expect(managing ? 200 : 404);
+      await post().expect(managing ? 200 : 404);
+      const events = await dbAdmin
+        .select()
+        .from(outboxEvents)
+        .where(eq(outboxEvents.eventType, "VoiceThresholdEvent"));
+      expect(events).toHaveLength(managing ? 1 : 0);
+      if (managing) expect(events[0].tenantId).toBe(admin.tenantId);
+    },
+  );
 
   describe("GET /api/integration/tenants/:tenantId/usage-summary", () => {
     it("counts courses that are not archived and AI Mentor lessons", async () => {

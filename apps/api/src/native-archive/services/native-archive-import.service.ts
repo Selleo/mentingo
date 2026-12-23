@@ -11,6 +11,7 @@ import { COURSE_TRANSFER_MODES } from "src/course-transfer/course-transfer.const
 import { CourseTransferGraphRepository } from "src/course-transfer/repositories/course-transfer-graph.repository";
 import { CourseTransferService } from "src/course-transfer/services/course-transfer.service";
 import { getTargetScormStorage } from "src/course-transfer/utils/course-transfer-graph.utils";
+import { CourseVersionService } from "src/course-versions/course-version.service";
 import { prefixTenantStorageKey } from "src/file/utils/tenantStorageKey";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
 import { S3Service } from "src/s3/s3.service";
@@ -53,6 +54,7 @@ import type {
 } from "../native-archive.types";
 import type { DatabasePg, UUIDType } from "src/common";
 import type { CurrentUserType } from "src/common/types/current-user.type";
+import type { CourseTransferPreparedArchiveCourseCopy } from "src/course-transfer/course-transfer.types";
 import type { SourceSnapshot } from "src/course-transfer/types/course-transfer-graph.types";
 
 @Injectable()
@@ -62,6 +64,7 @@ export class NativeArchiveImportService {
     private readonly tenantDbRunnerService: TenantDbRunnerService,
     private readonly courseTransferGraphRepository: CourseTransferGraphRepository,
     private readonly courseTransferService: CourseTransferService,
+    private readonly courseVersionService: CourseVersionService,
     private readonly nativeArchiveAssetsService: NativeArchiveAssetsService,
     private readonly nativeArchiveValidationService: NativeArchiveValidationService,
     private readonly nativeArchiveLiveTrainingService: NativeArchiveLiveTrainingService,
@@ -121,10 +124,12 @@ export class NativeArchiveImportService {
         progress.enterStage(NATIVE_ARCHIVE_JOB_STAGES.INDEXING);
         await this.attachEmbeddings(staged.snapshots);
         progress.enterStage(NATIVE_ARCHIVE_JOB_STAGES.SAVING);
+        const preparedCopies = await this.prepareCourseCopies(staged, plan, actor);
         const createdCourseIds = await this.createImportedRecords(
           parsed,
           actor,
           staged,
+          preparedCopies,
           plan,
           plan.learningPath,
           importFinishedReport,
@@ -226,6 +231,7 @@ export class NativeArchiveImportService {
             targetCourseId,
             actor.userId,
           );
+          await this.courseVersionService.createInitialVersion(targetCourseId, actor.userId);
         }
 
         const { chapterMap } = await this.courseTransferService.syncPreparedArchiveCourse(
@@ -454,23 +460,55 @@ export class NativeArchiveImportService {
     }
   }
 
+  /** Copies every new course's files before the import transaction opens, so it only holds writes. */
+  private async prepareCourseCopies(
+    staged: NativeArchiveStagedAssets,
+    plan: NativeArchiveImportPlan,
+    actor: CurrentUserType,
+  ): Promise<CourseTransferPreparedArchiveCourseCopy[]> {
+    const preparedCopies: CourseTransferPreparedArchiveCourseCopy[] = [];
+
+    for (const snapshot of staged.snapshots) {
+      const targetCourseId = plan.courseIdMap.get(snapshot.course.id);
+      if (!targetCourseId)
+        throw new BadRequestException("nativeArchive.error.invalidCourseSnapshot");
+
+      if (snapshot.course.authorMetadata)
+        snapshot.course.authorMetadata = {
+          ...snapshot.course.authorMetadata,
+          authorId: actor.userId,
+        };
+
+      preparedCopies.push(
+        await this.courseTransferService.prepareArchiveCourseCopy({
+          source: { tenantId: actor.tenantId, snapshot },
+          destination: { tenantId: actor.tenantId, courseId: targetCourseId },
+          policy: {
+            mode: COURSE_TRANSFER_MODES.DUPLICATE,
+            actorId: actor.userId,
+            targetCurrency: NATIVE_ARCHIVE_DEFAULT_CURRENCY,
+            uploadedResourceIdsByFileKey: staged.uploadedResourceIdsByFileKey,
+          },
+        }),
+      );
+    }
+
+    return preparedCopies;
+  }
+
   private createImportedRecords(
     parsed: ParsedNativeArchive,
     actor: CurrentUserType,
     staged: NativeArchiveStagedAssets,
+    preparedCopies: CourseTransferPreparedArchiveCourseCopy[],
     plan: NativeArchiveImportPlan,
     learningPath?: NativeArchiveLearningPathImportSnapshot,
     importFinishedReport?: NativeArchiveImportFinishedReport,
   ): Promise<UUIDType[]> {
     return this.tenantDbRunnerService.transaction(async () => {
       const createdCourseIds: UUIDType[] = [];
-      for (const snapshot of staged.snapshots) {
-        const targetCourseId = plan.courseIdMap.get(snapshot.course.id);
-        if (!targetCourseId)
-          throw new BadRequestException("nativeArchive.error.invalidCourseSnapshot");
-        createdCourseIds.push(
-          await this.createImportedCourse(snapshot, targetCourseId, actor, staged),
-        );
+      for (const preparedCopy of preparedCopies) {
+        createdCourseIds.push(await this.createImportedCourse(preparedCopy, actor));
       }
 
       if (parsed.manifest.kind === NATIVE_ARCHIVE_KIND.LEARNING_PATH) {
@@ -495,36 +533,26 @@ export class NativeArchiveImportService {
   }
 
   private async createImportedCourse(
-    snapshot: NativeArchiveValidatedCourseSnapshot,
-    targetCourseId: UUIDType,
+    preparedCopy: CourseTransferPreparedArchiveCourseCopy,
     actor: CurrentUserType,
-    staged: NativeArchiveStagedAssets,
   ): Promise<UUIDType> {
-    const source = snapshot.course;
-    if (source.authorMetadata)
-      source.authorMetadata = { ...source.authorMetadata, authorId: actor.userId };
-
+    const { snapshot, destination } = preparedCopy.preparedCourse;
+    const targetCourseId = destination.courseId;
     const categoryId = await this.resolveImportedCategoryId(snapshot);
 
     await this.nativeArchiveImportRepository.createCourse(
-      buildNativeArchiveCourseInsert(source, actor.userId, categoryId, targetCourseId),
+      buildNativeArchiveCourseInsert(snapshot.course, actor.userId, categoryId, targetCourseId),
     );
     await this.courseTransferGraphRepository.ensureCourseSummaryStats(targetCourseId, actor.userId);
+    await this.courseVersionService.createInitialVersion(targetCourseId, actor.userId);
 
-    const maps = await this.courseTransferService.copyCourseIntoExistingCourse({
-      source: { tenantId: actor.tenantId, snapshot },
-      destination: { tenantId: actor.tenantId, courseId: targetCourseId },
-      policy: {
-        mode: COURSE_TRANSFER_MODES.DUPLICATE,
-        actorId: actor.userId,
-        targetCategoryId: categoryId,
-        targetCurrency: NATIVE_ARCHIVE_DEFAULT_CURRENCY,
-        uploadedResourceIdsByFileKey: staged.uploadedResourceIdsByFileKey,
-      },
-    });
+    const { chapterMap } = await this.courseTransferService.copyPreparedArchiveCourse(
+      preparedCopy,
+      categoryId,
+    );
     await this.nativeArchiveLiveTrainingService.restoreLiveTrainingLessons(
       snapshot,
-      maps.chapterMap,
+      chapterMap,
       actor,
       targetCourseId,
     );

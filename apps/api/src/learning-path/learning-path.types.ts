@@ -90,3 +90,8 @@ export type LearningPathUpdateData = {
   sequenceEnabled?: boolean;
   availableLocales?: ExistingLearningPath["availableLocales"];
 };
+
+export type LearningPathUploadedImages = {
+  thumbnailReference?: string;
+  certificateSignature?: string;
+};

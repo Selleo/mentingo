@@ -4,6 +4,7 @@ import { SETTINGS_PAGE_HANDLES } from "../../data/settings/handles";
 import { TEST_PASSWORD } from "../../data/test-data/credentials.data";
 import { login } from "../../fixtures/auth.actions";
 import { expect, test } from "../../fixtures/test.fixture";
+import { openSecuritySettingsFlow } from "../../flows/settings/open-security-settings.flow";
 import { openSettingsPageFlow } from "../../flows/settings/open-settings-page.flow";
 import { createFixtureApiClient } from "../../utils/api-client";
 import { assertToastVariantVisible } from "../../utils/assert-toast-visible";
@@ -125,7 +126,7 @@ test("user can change password with valid current password and matching new pass
   await userApiClient.syncFromContext(context, requireOrigin(origin));
   await markAllOnboardingComplete(userApiClient);
 
-  await openSettingsPageFlow(page);
+  await openSecuritySettingsFlow(page);
   await page.getByTestId(SETTINGS_PAGE_HANDLES.PASSWORD_OLD).fill(TEST_PASSWORD);
   await page.getByTestId(SETTINGS_PAGE_HANDLES.PASSWORD_NEW).fill(newPassword);
   await page.getByTestId(SETTINGS_PAGE_HANDLES.PASSWORD_CONFIRM).fill(newPassword);

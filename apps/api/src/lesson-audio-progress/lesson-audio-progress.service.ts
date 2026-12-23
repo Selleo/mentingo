@@ -76,6 +76,7 @@ export class LessonAudioProgressService {
 
       if (
         lessonProgressAccess?.isPublicCoursePreview ||
+        !lessonProgressAccess?.isInLearnerVersion ||
         (!lessonProgressAccess?.canTrackProgress && !lessonProgressAccess?.isFreemium)
       ) {
         throw new ForbiddenException(LESSON_AUDIO_PROGRESS_ERROR_KEYS.ACCESS_DENIED);

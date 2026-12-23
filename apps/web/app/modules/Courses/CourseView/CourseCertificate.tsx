@@ -78,6 +78,7 @@ const CourseCertificate = ({ courseId }: CourseCertificateProps) => {
         open={isCertificatePreviewOpen}
         onOpenChange={setCertificatePreview}
         certificateId={certificate?.id}
+        courseVersion={certificate?.courseVersionNumber}
         studentName={studentName}
         courseName={courseName}
         completionDate={formattedDate}

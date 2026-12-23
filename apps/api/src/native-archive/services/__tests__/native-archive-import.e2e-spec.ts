@@ -15,7 +15,6 @@ import {
 import { and, eq, isNull } from "drizzle-orm";
 import { v5 as uuidv5 } from "uuid";
 
-import { CourseTransferService } from "src/course-transfer/services/course-transfer.service";
 import { DB } from "src/storage/db/db.providers";
 import {
   calendarEvents,
@@ -96,9 +95,6 @@ describe("Native archive import (e2e)", () => {
         rewriteValue: (value) => value,
         deleteStaged: async () => undefined,
       }));
-    jest
-      .spyOn(app.get(CourseTransferService), "copyCourseIntoExistingCourse")
-      .mockResolvedValue({ chapterMap: new Map(), lessonMap: new Map() });
   });
 
   afterAll(async () => {
@@ -187,8 +183,6 @@ describe("Native archive import (e2e)", () => {
   });
 
   it("reuses a staged image resource and rewrites the lesson description", async () => {
-    jest.spyOn(app.get(CourseTransferService), "copyCourseIntoExistingCourse").mockRestore();
-
     const sourceCourseId = randomUUID();
     const sourceResourceId = randomUUID();
     const sourceReference = `archive-assets/${sourceResourceId}.png`;

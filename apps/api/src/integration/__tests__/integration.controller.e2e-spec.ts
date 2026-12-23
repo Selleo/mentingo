@@ -28,6 +28,7 @@ import {
 } from "src/storage/schema";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
+import { ensurePublishedCourseVersionId } from "../../../test/factory/course-version.factory";
 import { createGroupFactory } from "../../../test/factory/group.factory";
 import { createSettingsFactory } from "../../../test/factory/settings.factory";
 import { createUserFactory } from "../../../test/factory/user.factory";
@@ -761,6 +762,7 @@ describe("IntegrationController (e2e)", () => {
         id: chapterId,
         title: {},
         courseId,
+        courseVersionId: await ensurePublishedCourseVersionId(db, courseId, admin.tenantId),
         authorId: admin.id,
         isFreemium: false,
         displayOrder: 1,
@@ -1179,6 +1181,7 @@ describe("IntegrationController (e2e)", () => {
         id: chapterId,
         title: {},
         courseId,
+        courseVersionId: await ensurePublishedCourseVersionId(db, courseId, admin.tenantId),
         authorId: admin.id,
         isFreemium: false,
         displayOrder: 1,

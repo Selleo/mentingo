@@ -101,6 +101,7 @@ export type LessonProgressAccessResult = {
   isLearningModeActive: boolean;
   canTrackProgress: boolean;
   isPublicCoursePreview: boolean;
+  isInLearnerVersion: boolean;
 };
 
 export type FinishQuizProgressParams = {

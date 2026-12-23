@@ -40,16 +40,16 @@ export function SettingItem({
   const { t } = useTranslation();
 
   return (
-    <div className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-      <div className="flex items-center gap-3">
+    <div className="flex flex-row items-center justify-between gap-mds-24 py-mds-16">
+      <div className="flex min-w-0 items-center gap-mds-12">
         {icon && (
-          <div className="bg-muted/50 flex size-8 shrink-0 items-center justify-center rounded-lg">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-mds-field bg-primary-50 text-primary-700">
             {icon}
           </div>
         )}
         <div className="space-y-0.5">
           <div className="flex items-center gap-1.5">
-            <Label htmlFor={id} className="body-base-md">
+            <Label htmlFor={id} className="text-sm font-semibold text-mds-text">
               {label}
             </Label>
             {tooltip && !disabled && (
@@ -76,7 +76,7 @@ export function SettingItem({
               </TooltipProvider>
             )}
           </div>
-          <p className="body-sm-md text-muted-foreground">{description}</p>
+          <p className="text-xs text-mds-text-muted">{description}</p>
         </div>
       </div>
       {disabled ? (

@@ -293,6 +293,8 @@ Run `pnpm -C apps/api test:e2e --runInBand --runTestsByPath src/courses/__tests_
 
 **Background job regression.** `course-translation-worker-restart-v1` starts the job through the authenticated Core API, injects a provider rate limit after valid batches, replaces the worker, and checks course readback after an author fills a target field. Completed batches must not be sent again and translated fields become visible only after the final save. Run `pnpm -C apps/api test:e2e --runInBand --runTestsByPath src/courses/__tests__/course-translation-job.e2e-spec.ts` with isolated PostgreSQL and Redis. The provider response is scripted for this recovery case. [Executable scenario](../../apps/api/src/courses/__tests__/course-translation-job.e2e-spec.ts)
 
+**Image descriptions.** `course-translation-image-text-v1` uses scripted model responses to check native image descriptions, HTML alt text and titles, escaped characters, decorative images, and a missing authoring index. Descriptions must return to the correct fields even when the provider reverses the results. Run `pnpm -C apps/api test --runInBand src/ai/services/ai-course-translation.spec.ts src/ai/utils/__tests__/translation-output.spec.ts`. This [service test](../../apps/api/src/ai/services/ai-course-translation.spec.ts) checks structure and routing. Language quality requires separate live review.
+
 #### core-luma-authoring-proposal
 
 | Case ID                                       | Scenario / input intent                                                    | Acceptance requirements                                                                                                                           |
@@ -478,3 +480,14 @@ These tests exercise application behavior using synthetic fixtures. The model ca
 - [Course-media fixtures](../evaluation-datasets/course-generator-media-v1.json)
 
 See [Public image discovery v2](./core-evaluation-runbook.md#public-image-discovery-v2) for the manual gallery scenarios. These do not increment the automated counts.
+
+### New course attachments
+
+`draft-pdf-clarification-v1` covers an author who attaches a ready PDF while
+the creator waits for one clarification. The composer should send the file
+with the answer, even without typed text. The interaction test in
+`AuthoringBriefPanel.interaction.test.tsx` checks the ready-file gate and
+that no new request starts. For a live check, upload a product guide with
+a distinctive product name, confirm the category, then verify the name in
+the course proposal and first outline. Repeat with the PDF attached to the
+initial brief. A component test alone does not establish document grounding.

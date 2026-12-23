@@ -1,10 +1,13 @@
-import { SYSTEM_ROLE_SLUGS } from "@repo/shared";
-import { eq, isNull } from "drizzle-orm";
+import { faker } from "@faker-js/faker";
+import { ENTITY_TYPES, SYSTEM_ROLE_SLUGS } from "@repo/shared";
+import { and, eq, isNull } from "drizzle-orm";
 import request from "supertest";
+import { match } from "ts-pattern";
 
+import { RESOURCE_RELATIONSHIP_TYPES } from "src/file/file.constants";
 import { DEFAULT_GLOBAL_SETTINGS } from "src/settings/constants/settings.constants";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
-import { settings, users } from "src/storage/schema";
+import { articles, resourceEntity, resources, settings, users } from "src/storage/schema";
 import { settingsToJSONBuildObject } from "src/utils/settings-to-json-build-object";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
@@ -12,12 +15,29 @@ import {
   createArticleFactory,
   createArticleSectionFactory,
 } from "../../../test/factory/article.factory";
+import { createResourceFactory } from "../../../test/factory/resource.factory";
 import { createSettingsFactory } from "../../../test/factory/settings.factory";
 import { createUserFactory } from "../../../test/factory/user.factory";
+import { PDF_FILE, PNG_FILE } from "../../../test/helpers/news";
+import {
+  createS3ServiceDouble,
+  provideS3ServiceDouble,
+  resetS3ServiceDouble,
+} from "../../../test/helpers/s3-service-double";
 import { cookieFor, truncateTables } from "../../../test/helpers/test-helpers";
 
+import {
+  FEATURE_GUARDED_ENDPOINT_CASES,
+  FEATURE_GUARDED_ENDPOINTS,
+} from "./articles.controller.scenarios";
+
+import type { FeatureGuardedEndpoint } from "./articles.controller.scenarios";
 import type { INestApplication } from "@nestjs/common";
-import type { DatabasePg } from "src/common";
+import type { DatabasePg, UUIDType } from "src/common";
+
+jest.mock("src/file/validation/detectFileType", () =>
+  jest.requireActual("../../../test/helpers/file-type-detection-double"),
+);
 
 describe("ArticlesController (e2e)", () => {
   let app: INestApplication;
@@ -27,6 +47,8 @@ describe("ArticlesController (e2e)", () => {
   let articleFactory: ReturnType<typeof createArticleFactory>;
   let sectionFactory: ReturnType<typeof createArticleSectionFactory>;
   let settingsFactory: ReturnType<typeof createSettingsFactory>;
+  let resourceFactory: ReturnType<typeof createResourceFactory>;
+  const s3ServiceDouble = createS3ServiceDouble();
 
   const password = "Password123!";
 
@@ -54,8 +76,7 @@ describe("ArticlesController (e2e)", () => {
     return userFactory.withCredentials({ password }).withUserSettings(db).create();
   };
 
-  const seedGlobalSettings = async (overrides: Partial<typeof DEFAULT_GLOBAL_SETTINGS> = {}) => {
-    await settingsFactory.create();
+  const updateGlobalSettings = async (overrides: Partial<typeof DEFAULT_GLOBAL_SETTINGS>) => {
     await db
       .update(settings)
       .set({
@@ -67,8 +88,51 @@ describe("ArticlesController (e2e)", () => {
       .where(isNull(settings.userId));
   };
 
+  const seedGlobalSettings = async (overrides: Partial<typeof DEFAULT_GLOBAL_SETTINGS> = {}) => {
+    await settingsFactory.create();
+    await updateGlobalSettings(overrides);
+  };
+
+  const arrangeAttachment = (articleId: UUIDType) =>
+    resourceFactory.linkedTo({ entityId: articleId, entityType: ENTITY_TYPES.ARTICLES }).create({
+      reference: `articles/${faker.string.uuid()}.pdf`,
+      contentType: "application/pdf",
+    });
+
+  const arrangeCover = (articleId: UUIDType) =>
+    resourceFactory
+      .linkedTo({
+        entityId: articleId,
+        entityType: ENTITY_TYPES.ARTICLES,
+        relationshipType: RESOURCE_RELATIONSHIP_TYPES.COVER,
+      })
+      .create({
+        title: { en: "cover.png" },
+        description: { en: "" },
+        reference: `articles/covers/${faker.string.uuid()}.png`,
+        contentType: "image/png",
+      });
+
+  const findActiveCoverIds = async (articleId: UUIDType) => {
+    const covers = await db
+      .select({ id: resources.id })
+      .from(resources)
+      .innerJoin(resourceEntity, eq(resourceEntity.resourceId, resources.id))
+      .where(
+        and(
+          eq(resourceEntity.entityId, articleId),
+          eq(resourceEntity.relationshipType, RESOURCE_RELATIONSHIP_TYPES.COVER),
+          eq(resources.archived, false),
+        ),
+      );
+
+    return covers.map(({ id }) => id);
+  };
+
   beforeAll(async () => {
-    const { app: testApp } = await createE2ETest();
+    const { app: testApp } = await createE2ETest({
+      customProviders: [provideS3ServiceDouble(s3ServiceDouble)],
+    });
     app = testApp;
     db = app.get(DB);
     baseDb = app.get(DB_ADMIN);
@@ -76,9 +140,15 @@ describe("ArticlesController (e2e)", () => {
     articleFactory = createArticleFactory(db);
     sectionFactory = createArticleSectionFactory(db);
     settingsFactory = createSettingsFactory(db);
+    resourceFactory = createResourceFactory(db);
   });
 
   beforeEach(async () => {
+    resetS3ServiceDouble(s3ServiceDouble, {
+      body: PDF_FILE,
+      contentType: "application/pdf",
+      etag: '"article-file"',
+    });
     await seedGlobalSettings({
       articlesEnabled: true,
       unregisteredUserArticlesAccessibility: true,
@@ -87,6 +157,8 @@ describe("ArticlesController (e2e)", () => {
 
   afterEach(async () => {
     await truncateTables(baseDb, [
+      "resource_entity",
+      "resources",
       "articles",
       "article_sections",
       "settings",
@@ -688,6 +760,145 @@ describe("ArticlesController (e2e)", () => {
 
       expect(response.body.data.sections.length).toBe(1);
       expect(response.body.data.sections[0].articles[0].title).toBe("Article A");
+    });
+  });
+  describe("DELETE /api/articles/section/:id", () => {
+    it("refuses to delete a section that still holds a private article", async () => {
+      const admin = await createAdmin();
+      const section = await sectionFactory.create();
+      const privateArticle = await articleFactory.create({
+        articleSectionId: section.id,
+        authorId: admin.id,
+        isPublic: false,
+      });
+
+      await request(app.getHttpServer())
+        .delete(`/api/articles/section/${section.id}`)
+        .set("Cookie", await cookieFor(admin, app))
+        .expect(400);
+
+      const remainingArticles = await db
+        .select({ id: articles.id })
+        .from(articles)
+        .where(eq(articles.id, privateArticle.id));
+      expect(remainingArticles).toEqual([{ id: privateArticle.id }]);
+    });
+  });
+
+  describe("editing access", () => {
+    it("answers not found when a content creator edits an article that does not exist", async () => {
+      const creator = await createContentCreator();
+
+      await request(app.getHttpServer())
+        .patch(`/api/articles/${faker.string.uuid()}`)
+        .set("Cookie", await cookieFor(creator, app))
+        .field("translations", JSON.stringify([{ language: "en", title: "Title" }]))
+        .expect(404);
+    });
+  });
+
+  describe("with the articles feature turned off", () => {
+    const requestFeatureGuardedEndpoint = (
+      endpoint: FeatureGuardedEndpoint,
+      articleId: UUIDType,
+      cookie: Awaited<ReturnType<typeof cookieFor>>,
+    ) =>
+      match(endpoint)
+        .with(FEATURE_GUARDED_ENDPOINTS.DRAFTS, () =>
+          request(app.getHttpServer())
+            .get("/api/articles/drafts?language=en")
+            .set("Cookie", cookie),
+        )
+        .with(FEATURE_GUARDED_ENDPOINTS.ADD_LANGUAGE, () =>
+          request(app.getHttpServer())
+            .post(`/api/articles/article/${articleId}`)
+            .set("Cookie", cookie)
+            .send({ language: "pl" }),
+        )
+        .with(FEATURE_GUARDED_ENDPOINTS.PREVIEW, () =>
+          request(app.getHttpServer())
+            .post("/api/articles/preview")
+            .set("Cookie", cookie)
+            .send({ articleId, language: "en", content: "<p>Preview</p>" }),
+        )
+        .with(FEATURE_GUARDED_ENDPOINTS.UPLOAD, () =>
+          request(app.getHttpServer())
+            .post(`/api/articles/${articleId}/upload`)
+            .set("Cookie", cookie)
+            .field("language", "en")
+            .field("title", "Guide")
+            .field("description", "")
+            .attach("file", PDF_FILE, { filename: "guide.pdf", contentType: "application/pdf" }),
+        )
+        .exhaustive();
+
+    it.each(FEATURE_GUARDED_ENDPOINT_CASES)(
+      "rejects $endpoint for the author",
+      async ({ endpoint }) => {
+        const creator = await createContentCreator();
+        const article = await articleFactory.create({ authorId: creator.id });
+        const cookie = await cookieFor(creator, app);
+        await updateGlobalSettings({ articlesEnabled: false });
+
+        const response = await requestFeatureGuardedEndpoint(endpoint, article.id, cookie);
+
+        expect({ status: response.status, message: response.body.message }).toEqual({
+          status: 400,
+          message: "common.toast.noAccess",
+        });
+      },
+    );
+  });
+
+  describe("GET /api/articles/articles-resource/:resourceId", () => {
+    it("streams a private article's attachment to a student who can read the article", async () => {
+      const author = await createContentCreator();
+      const privateArticle = await articleFactory.create({ authorId: author.id, isPublic: false });
+      const attachment = await arrangeAttachment(privateArticle.id);
+      const studentCookie = await cookieFor(await createStudent(), app);
+
+      await request(app.getHttpServer())
+        .get(`/api/articles/${privateArticle.id}?language=en`)
+        .set("Cookie", studentCookie)
+        .expect(200);
+      await request(app.getHttpServer())
+        .get(`/api/articles/articles-resource/${attachment.id}`)
+        .set("Cookie", studentCookie)
+        .expect(200);
+    });
+
+    it("hides another author's draft attachment from a content creator", async () => {
+      const author = await createContentCreator();
+      const draft = await articleFactory.create({ authorId: author.id, status: "draft" });
+      const attachment = await arrangeAttachment(draft.id);
+      const otherCreatorCookie = await cookieFor(await createContentCreator(), app);
+
+      await request(app.getHttpServer())
+        .get(`/api/articles/${draft.id}?language=en&isDraftMode=true`)
+        .set("Cookie", otherCreatorCookie)
+        .expect(404);
+      await request(app.getHttpServer())
+        .get(`/api/articles/articles-resource/${attachment.id}`)
+        .set("Cookie", otherCreatorCookie)
+        .expect(404);
+    });
+  });
+
+  describe("cover replacement", () => {
+    it("keeps the previous cover when storing the new one fails", async () => {
+      const admin = await createAdmin();
+      const article = await articleFactory.create({ authorId: admin.id });
+      const previousCover = await arrangeCover(article.id);
+      s3ServiceDouble.uploadFile.mockRejectedValue(new Error("Storage unavailable"));
+
+      const response = await request(app.getHttpServer())
+        .patch(`/api/articles/${article.id}`)
+        .set("Cookie", await cookieFor(admin, app))
+        .field("translations", "[]")
+        .attach("cover.en", PNG_FILE, { filename: "cover.png", contentType: "image/png" });
+
+      expect(response.status).toBeGreaterThanOrEqual(400);
+      expect(await findActiveCoverIds(article.id)).toEqual([previousCover.id]);
     });
   });
 });

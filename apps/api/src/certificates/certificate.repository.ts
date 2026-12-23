@@ -34,6 +34,7 @@ import {
 import { DatabasePg, type UUIDType } from "src/common";
 import { getUserNameSearchCondition } from "src/common/helpers/getUserNameSearchCondition";
 import { addPagination } from "src/common/pagination";
+import { chaptersOfAllCourseVersions } from "src/course-versions/course-version.sql";
 import { LESSON_TYPES } from "src/lesson/lesson.type";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
@@ -61,6 +62,7 @@ import type {
   CertificateProgressResetTarget,
   FindCertificateResetUsersParams,
 } from "./certificates.types";
+import type { CompletedCourseVersion } from "src/course-versions/course-version.types";
 
 @Injectable()
 export class CertificateRepository {
@@ -106,7 +108,7 @@ export class CertificateRepository {
           isNull(users.deletedAt),
         ),
       )
-      .orderBy(sortOrder(certificates.createdAt));
+      .orderBy(sortOrder(certificates.createdAt), certificates.id);
 
     return addPagination(queryDB.$dynamic(), page, perPage);
   }
@@ -250,6 +252,7 @@ export class CertificateRepository {
         `,
         issuedAt: certificates.issuedAt,
         expiresAt: certificates.expiresAt,
+        courseVersionNumber: certificates.courseVersionNumber,
         courseTitle: this.localizationService.getLocalizedSqlField(courses.title, language),
         certificateSignature: sql<string | null>`(${courses.settings} ->> 'certificateSignature')`,
         certificateFontColor: sql<string | null>`(${courses.settings} ->> 'certificateFontColor')`,
@@ -491,6 +494,7 @@ export class CertificateRepository {
         issuedAt: certificates.issuedAt,
         expiresAt: certificates.expiresAt,
         courseTitle: this.localizationService.getLocalizedSqlField(courses.title, language),
+        courseVersionNumber: certificates.courseVersionNumber,
         completionDate: certificates.issuedAt,
         fullName: sql<string>`CONCAT(${users.firstName}, ' ', ${users.lastName})`,
         certificateSignature: sql<string | null>`(${courses.settings} ->> 'certificateSignature')`,
@@ -528,6 +532,7 @@ export class CertificateRepository {
         tenantName: tenants.name,
         courseId: certificates.courseId,
         courseTitle: this.localizationService.getLocalizedSqlField(courses.title, language),
+        courseVersionNumber: certificates.courseVersionNumber,
         issuedAt: certificates.issuedAt,
         expiresAt: certificates.expiresAt,
         completionDate: certificates.issuedAt,
@@ -604,6 +609,7 @@ export class CertificateRepository {
     courseId: string,
     issuedAt: Date,
     expiresAt: Date | null,
+    completedVersion: CompletedCourseVersion,
     trx?: DatabasePg,
   ) {
     const dbInstance = trx || this.db;
@@ -615,6 +621,7 @@ export class CertificateRepository {
         courseId,
         issuedAt: issuedAt.toISOString(),
         expiresAt: expiresAt?.toISOString() ?? null,
+        courseVersionNumber: completedVersion.courseVersionNumber,
       })
       .returning();
 
@@ -1083,14 +1090,14 @@ export class CertificateRepository {
     const courseChapterIds = dbInstance
       .select({ id: chapters.id })
       .from(chapters)
-      .where(eq(chapters.courseId, courseId));
+      .where(chaptersOfAllCourseVersions(courseId));
 
     const courseAssessmentIds = dbInstance
       .select({ id: assessments.id })
       .from(assessments)
       .innerJoin(lessons, eq(lessons.id, assessments.lessonId))
       .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-      .where(eq(chapters.courseId, courseId));
+      .where(chaptersOfAllCourseVersions(courseId));
 
     await dbInstance
       .delete(assessmentAttempts)
