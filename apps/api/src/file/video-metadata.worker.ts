@@ -1,7 +1,7 @@
 import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common";
-import { Worker } from "bullmq";
 
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { VideoMetadataService } from "./video-metadata.service";
@@ -12,14 +12,14 @@ import type { VideoMetadataJobData } from "src/queue/queue.types";
 @Injectable()
 export class VideoMetadataWorker implements OnModuleDestroy {
   private readonly logger = new Logger(VideoMetadataWorker.name);
-  private readonly worker: Worker<VideoMetadataJobData>;
+  private readonly worker: FailureReportingWorker<VideoMetadataJobData>;
 
   constructor(
     private readonly queueService: QueueService,
     private readonly tenantRunner: TenantDbRunnerService,
     private readonly metadataService: VideoMetadataService,
   ) {
-    this.worker = new Worker<VideoMetadataJobData>(
+    this.worker = new FailureReportingWorker<VideoMetadataJobData>(
       QUEUE_NAMES.VIDEO_METADATA,
       (job) => this.process(job),
       {

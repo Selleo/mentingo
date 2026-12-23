@@ -1,8 +1,8 @@
 import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common";
 import { Value } from "@sinclair/typebox/value";
-import { Worker } from "bullmq";
 
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 import {
   courseProgressRecountJobSchema,
@@ -16,14 +16,14 @@ import { COURSE_PROGRESS_RECOUNT_JOB_NAME } from "src/studentLessonProgress/stud
 @Injectable()
 export class CourseProgressRecountWorker implements OnModuleDestroy {
   private readonly logger = new Logger(CourseProgressRecountWorker.name);
-  private readonly worker: Worker<CourseProgressRecountJobData>;
+  private readonly worker: FailureReportingWorker<CourseProgressRecountJobData>;
 
   constructor(
     queueService: QueueService,
     private readonly courseProgressRecountService: CourseProgressRecountService,
     private readonly tenantDbRunnerService: TenantDbRunnerService,
   ) {
-    this.worker = new Worker<CourseProgressRecountJobData>(
+    this.worker = new FailureReportingWorker<CourseProgressRecountJobData>(
       QUEUE_NAMES.COURSE_PROGRESS_RECOUNT,
       (job) => this.recountCourseProgress(job),
       { connection: queueService.getConnection() },

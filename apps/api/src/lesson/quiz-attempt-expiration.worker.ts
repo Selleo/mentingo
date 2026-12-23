@@ -1,8 +1,9 @@
 import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common";
-import { DelayedError, Worker } from "bullmq";
+import { DelayedError } from "bullmq";
 import { match } from "ts-pattern";
 
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import {
@@ -18,14 +19,14 @@ import type { QuizAttemptExpirationJobData } from "src/queue";
 @Injectable()
 export class QuizAttemptExpirationWorker implements OnModuleDestroy {
   private readonly logger = new Logger(QuizAttemptExpirationWorker.name);
-  private readonly worker: Worker<QuizAttemptExpirationJobData>;
+  private readonly worker: FailureReportingWorker<QuizAttemptExpirationJobData>;
 
   constructor(
     queueService: QueueService,
     private readonly lessonService: LessonService,
     private readonly tenantDbRunnerService: TenantDbRunnerService,
   ) {
-    this.worker = new Worker<QuizAttemptExpirationJobData>(
+    this.worker = new FailureReportingWorker<QuizAttemptExpirationJobData>(
       QUEUE_NAMES.QUIZ_ATTEMPT_EXPIRATION,
       (job, token) => this.handleJob(job, token),
       { connection: queueService.getConnection() },

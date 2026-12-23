@@ -8,11 +8,12 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { isAxiosError } from "axios";
-import { UnrecoverableError, Worker } from "bullmq";
+import { UnrecoverableError } from "bullmq";
 import { and, eq, isNull } from "drizzle-orm";
 
 import { DatabasePg } from "src/common";
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { DB } from "src/storage/db/db.providers";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 import { users } from "src/storage/schema";
@@ -41,7 +42,7 @@ class ContextRequestRejectedError extends Error {
 @Injectable()
 export class CourseAuthoringContextBridgeWorker implements OnModuleDestroy {
   private readonly logger = new Logger(CourseAuthoringContextBridgeWorker.name);
-  private readonly worker: Worker<CourseAuthoringContextFulfillmentJob>;
+  private readonly worker: FailureReportingWorker<CourseAuthoringContextFulfillmentJob>;
 
   constructor(
     queue: QueueService,
@@ -51,7 +52,7 @@ export class CourseAuthoringContextBridgeWorker implements OnModuleDestroy {
     private readonly luma: LumaService,
     @Inject(DB) private readonly db: DatabasePg,
   ) {
-    this.worker = new Worker<CourseAuthoringContextFulfillmentJob>(
+    this.worker = new FailureReportingWorker<CourseAuthoringContextFulfillmentJob>(
       QUEUE_NAMES.COURSE_AUTHORING_CONTEXT,
       (job) => this.handleJob(job.data, tenants),
       { connection: queue.getConnection(), concurrency: 4 },

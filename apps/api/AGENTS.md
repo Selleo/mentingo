@@ -99,7 +99,7 @@ Backend-specific instructions for `apps/api`. Preserve tenant isolation, generat
 - Dispatcher: `src/outbox/outbox-dispatcher.service.ts`, `src/outbox/outbox-dispatcher.cron.ts`, `src/outbox/outbox-listener.service.ts`.
 - Handler discovery and rehydration: `src/outbox/outbox-event-handler-registry.ts`, `src/outbox/utils/outbox-event-rehydration.utils.ts`.
 - Claiming: `src/outbox/outbox.repository.ts`.
-- Queues: `src/queue/queue.service.ts`, `src/queue/queue.types.ts`.
+- Queues: `src/queue/queue.service.ts`, `src/queue/queue.types.ts`. Create workers with `FailureReportingWorker` (`src/queue/failure-reporting.worker.ts`), not BullMQ's `Worker`, so final failures reach Sentry; list queues whose errors can carry personal data in `src/sentry/background-failure.reporter.ts`.
 - Every domain event goes through `OutboxPublisher.publish(event, transaction)`; pass the transaction that commits the change. Publishing only stores the event; the dispatcher delivers it after the commit, in the event's tenant. There is no in-process event bus.
 - `LEGACY_FLAT_OUTBOX_PAYLOAD_FIELDS` upgrades flat payloads still written by API instances older than the single-data-object format during a deploy. Remove it once no such instance can run.
 - Events take one data object: `constructor(public readonly <name>Data: <Name>Data) {}`. The stored payload is the event's own fields, so its shape is a contract: renaming the class or a field breaks rows still in the outbox and SQL that reads payloads (gamification history, account-action cleanup). Change it only with a data migration.

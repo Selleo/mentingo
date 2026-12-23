@@ -55,6 +55,14 @@ export type OutboxHandlerDeliveryOutcome =
 /** Identifies one dispatcher's claim on an event; writes made under a lost claim change nothing. */
 export type OutboxClaim = Pick<OutboxEnvelope, "id" | "claimId">;
 
+/** What is reported about an event that will not be retried; its payload can hold personal data. */
+export type DeadOutboxEvent = Pick<
+  typeof outboxEvents.$inferSelect,
+  "id" | "eventType" | "tenantId" | "lastError"
+>;
+
+export type OutboxReleasedEvent = DeadOutboxEvent & { status: OutboxStatus };
+
 export type OutboxFailedAttempt = {
   status: typeof OUTBOX_STATUSES.FAILED | typeof OUTBOX_STATUSES.DEAD;
   attemptCount: number;

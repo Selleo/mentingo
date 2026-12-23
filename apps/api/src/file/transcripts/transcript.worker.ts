@@ -1,7 +1,7 @@
 import { Injectable, type OnModuleDestroy } from "@nestjs/common";
-import { Worker, type Job } from "bullmq";
 
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { S3Service } from "src/s3/s3.service";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
@@ -13,10 +13,11 @@ import { VideoTranscriptionService } from "./video-transcription.service";
 
 import type { TranscriptTrack } from "./transcript.schema";
 import type { TranscriptJob } from "./transcript.types";
+import type { Job } from "bullmq";
 
 @Injectable()
 export class TranscriptWorker implements OnModuleDestroy {
-  private readonly worker: Worker<TranscriptJob>;
+  private readonly worker: FailureReportingWorker<TranscriptJob>;
   constructor(
     private readonly queueService: QueueService,
     private readonly tenantDbRunnerService: TenantDbRunnerService,
@@ -26,7 +27,7 @@ export class TranscriptWorker implements OnModuleDestroy {
     private readonly s3Service: S3Service,
     private readonly captionTranslationService: CaptionTranslationService,
   ) {
-    this.worker = new Worker<TranscriptJob>(
+    this.worker = new FailureReportingWorker<TranscriptJob>(
       QUEUE_NAMES.VIDEO_TRANSCRIPT,
       (job) => this.tenantDbRunnerService.runWithTenant(job.data.tenantId, () => this.process(job)),
       { connection: this.queueService.getConnection(), concurrency: 1 },

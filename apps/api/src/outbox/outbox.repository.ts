@@ -19,6 +19,7 @@ import type {
   OutboxEnvelope,
   OutboxFailedAttempt,
   OutboxPublication,
+  OutboxReleasedEvent,
 } from "./outbox.types";
 import type { UUIDType } from "src/common";
 
@@ -119,7 +120,7 @@ export class OutboxRepository {
    * Events a running handler has locked are skipped instead of waited for. The claim is cleared, so
    * a dispatcher that was only slow can no longer write over the released event.
    */
-  async releaseStalledClaims(tenantId: UUIDType): Promise<void> {
+  async releaseStalledClaims(tenantId: UUIDType): Promise<OutboxReleasedEvent[]> {
     const stalledEventIds = this.db
       .select({ id: outboxEvents.id })
       .from(outboxEvents)
@@ -132,7 +133,7 @@ export class OutboxRepository {
       )
       .for("update", { skipLocked: true });
 
-    await this.db
+    return this.db
       .update(outboxEvents)
       .set({
         status: sql`CASE WHEN ${outboxEvents.attemptCount} + 1 >= ${OUTBOX_MAX_ATTEMPTS} THEN ${OUTBOX_STATUSES.DEAD} ELSE ${OUTBOX_STATUSES.FAILED} END`,
@@ -141,7 +142,14 @@ export class OutboxRepository {
         claimId: null,
         updatedAt: sql`NOW()`,
       })
-      .where(inArray(outboxEvents.id, stalledEventIds));
+      .where(inArray(outboxEvents.id, stalledEventIds))
+      .returning({
+        id: outboxEvents.id,
+        eventType: outboxEvents.eventType,
+        tenantId: outboxEvents.tenantId,
+        lastError: outboxEvents.lastError,
+        status: outboxEvents.status,
+      });
   }
 
   /**
@@ -206,14 +214,18 @@ export class OutboxRepository {
       .where(this.isOwnClaim(claim));
   }
 
+  /** Returns whether the attempt was recorded; it is not once another dispatcher owns the event. */
   async recordFailedAttempt(
     claim: OutboxClaim,
     { status, attemptCount, lastError }: OutboxFailedAttempt,
-  ): Promise<void> {
-    await this.db
+  ): Promise<boolean> {
+    const recordedEvents = await this.db
       .update(outboxEvents)
       .set({ status, attemptCount, lastError, updatedAt: sql`NOW()` })
-      .where(this.isOwnClaim(claim));
+      .where(this.isOwnClaim(claim))
+      .returning({ id: outboxEvents.id });
+
+    return recordedEvents.length > 0;
   }
 
   private isOwnClaim({ id, claimId }: OutboxClaim) {
