@@ -5676,6 +5676,7 @@
       }
     },
     "image": {
+      "credits": "Crédits des images",
       "ariaLabel": {
         "drag": "Faites glisser l'image",
         "remove": "Supprimer l'image"
@@ -6972,6 +6973,25 @@
     }
   },
   "courseAuthoring": {
+    "images": {
+      "confirmQuery": "Recherche suggérée",
+      "searchImages": "Rechercher des images",
+      "previewLabel": "Aperçu uniquement",
+      "review": "Vérifier les droits",
+      "reviewNotice": "Confirmez que vous avez le droit d’utiliser chacune de ces images dans votre cours.",
+      "permissionNotice": "La licence n’a pas pu être vérifiée. Confirmez que vous avez le droit d’utiliser cette image dans votre cours.",
+      "permissionConfirm": "J’ai l’autorisation. Utiliser l’image",
+      "selectedImage": "Image sélectionnée",
+      "skippedImage": "Sélection ignorée",
+      "previewOnly": "Ces images sont proposées à titre indicatif. Si vous avez le droit d’utiliser une image, importez le fichier.",
+      "confirmRights": "Droits vérifiés. Joindre",
+      "recommended": "Recommandée",
+      "attach": "Joindre",
+      "empty": "Aucune image admissible.",
+      "failed": "Impossible de charger ou vérifier cette image. Essayez une autre.",
+      "preparing": "Préparation de l’image sélectionnée…",
+      "loading": "Recherche d’images…"
+    },
     "draft": {
       "starting": "Ouverture du brouillon…",
       "startFailed": "Impossible d’ouvrir le brouillon du cours.",
@@ -7190,6 +7210,13 @@
         "stopped": "Arrêtée",
         "discarded": "Abandonnée"
       },
+      "activity": {
+        "done": "Vérification terminée",
+        "partialSearch": "Certaines sources étaient indisponibles",
+        "searchDone": "Recherche web terminée",
+        "reviewing": "Examen des sources",
+        "stopped": "Vérification interrompue"
+      },
       "webSearchTool": {
         "started": "Recherche sur le web",
         "completed": "Recherche web terminée",
@@ -7261,7 +7288,7 @@
       "edited": "Votre brouillon modifié est prêt à être vérifié.",
       "unsupported": "Certains changements enregistrés ne peuvent pas être affichés. Actualisez pour charger la dernière version.",
       "earlierRequests": "Demandes précédentes ({{count}})",
-      "webSearchPrompt": "Rechercher sur le Web ?",
+      "webSearchPrompt": "Activer la recherche web ?",
       "deepResearchPrompt": "Activer la recherche approfondie ?",
       "allow": "Autoriser",
       "skip": "Ignorer",

@@ -10,6 +10,8 @@ The assistant works on the course you currently have open. It can read that cour
 | Read existing lesson content                         | Yes                              | “Read lesson 2 and tell me what is missing.” Includes theory, quiz questions and AI Mentor setup.                 |
 | Read uploaded documents                              | Yes                              | “Build a course from these four PDFs.” Accepts PDF, DOCX, TXT and Markdown. Uploads must finish processing first. |
 | Find information in uploaded documents               | Yes                              | “What does the manual say about cleaning this pump?”                                                              |
+| Inspect a diagram from an existing lesson            | When image reading is configured | Ask in chat to see the lesson images. For analysis, select the image to inspect.                                  |
+| Find reusable illustrations                          | With web search enabled          | Check catalogue licences. Require author permission for each unverified web or page image.                        |
 | Understand scanned pages and diagrams                | When image reading is configured | It should tell you when a page or image could not be read.                                                        |
 | Search the public web                                | With your permission             | “Research the latest product information.” Enable web search or answer the permission question.                   |
 | Read a public link you provide                       | With your permission             | Uses the same web access setting as search.                                                                       |

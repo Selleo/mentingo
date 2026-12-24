@@ -50,6 +50,8 @@ import { AuthoringActivityRail } from "./components/AuthoringActivityRail";
 import { AuthoringAssistantMessages } from "./components/AuthoringAssistantMessages";
 import { AuthoringBriefPanel, freshSessionPolicy } from "./components/AuthoringBriefPanel";
 import { AuthoringConnectionNotice } from "./components/AuthoringConnectionNotice";
+import { ImageLookupContext } from "./components/AuthoringImageLookup";
+import { AuthoringImagePreviews, readyPictures } from "./components/AuthoringImagePreviews";
 import {
   CourseCreationProposal,
   isCourseCreationApplied,
@@ -308,6 +310,8 @@ const CourseGenerationWorkspace = ({
   const refreshedAppliedExportsRef = useRef(new Set<string>());
   const latestSourcePolicyRef = useRef<SourcePolicy | null>(null);
   const sourcePolicySessionRef = useRef<string | null>(null);
+  const previewedImages = useRef(new Map<string, { lessonId: string; resourceId: string }>());
+  const galleryReply = useRef<((instruction: string) => boolean) | null>(null);
   const authoringSessionRef = useRef<AuthoringSession | undefined>(undefined);
   const authoringEventListenersRef = useRef(
     new Set<(event: import("./courseAuthoring.types").AuthoringEvent) => void>(),
@@ -1738,50 +1742,74 @@ const CourseGenerationWorkspace = ({
       if (phase === "lessons" && Number.isFinite(outlineSequence)) {
         sequence = outlineSequence + 0.5;
       }
+      const pictures =
+        phase === "lessons" || phase === "request"
+          ? readyPictures(assetTasks, omittedOptionalAssetIds)
+          : [];
       return {
         taskId: `request-${requestId}-${phase}`,
         requestId,
         sequence: Number.isFinite(sequence) ? sequence : undefined,
         toolsIncluded: true,
         content: (
-          <AuthoringActivityRail
-            key={`activity-${requestId}-${phase}`}
-            compact
-            tasks={tasks}
-            tools={tools}
-            taskSequences={taskSequences}
-            taskLabels={taskLabels}
-            questions={[]}
-            assetTasks={phase === "lessons" || phase === "request" ? assetTasks : []}
-            applications={[]}
-            connection={connection}
-            busy={busy}
-            onRetry={(retryTaskId) => command({ action: "task.retry", targetId: retryTaskId })}
-            onStopRequest={(requestId) => command({ action: "request.stop", targetId: requestId })}
-            onDiscardRequest={(requestId) =>
-              command({ action: "request.discard", targetId: requestId })
-            }
-            onAnswer={answerQuestion}
-            onAssetAction={actOnAsset}
-            omittedOptionalAssetIds={omittedOptionalAssetIds}
-            onRestoreAsset={(assetId) =>
-              setOmittedOptionalAssetIds((current) => current.filter((id) => id !== assetId))
-            }
-            onSkipAsset={(assetId) =>
-              setOmittedOptionalAssetIds((current) =>
-                current.includes(assetId) ? current : [...current, assetId],
-              )
-            }
-          />
+          <>
+            <AuthoringActivityRail
+              key={`activity-${requestId}-${phase}`}
+              compact
+              tasks={tasks}
+              tools={tools}
+              taskSequences={taskSequences}
+              taskLabels={taskLabels}
+              questions={[]}
+              assetTasks={phase === "lessons" || phase === "request" ? assetTasks : []}
+              applications={[]}
+              connection={connection}
+              busy={busy}
+              onRetry={(retryTaskId) => command({ action: "task.retry", targetId: retryTaskId })}
+              onStopRequest={(requestId) =>
+                command({ action: "request.stop", targetId: requestId })
+              }
+              onDiscardRequest={(requestId) =>
+                command({ action: "request.discard", targetId: requestId })
+              }
+              onAnswer={answerQuestion}
+              onAssetAction={actOnAsset}
+              omittedOptionalAssetIds={omittedOptionalAssetIds}
+              onRestoreAsset={(assetId) =>
+                setOmittedOptionalAssetIds((current) => current.filter((id) => id !== assetId))
+              }
+              onSkipAsset={(assetId) =>
+                setOmittedOptionalAssetIds((current) =>
+                  current.includes(assetId) ? current : [...current, assetId],
+                )
+              }
+            />
+            {pictures.length > 0 && <AuthoringImagePreviews pictures={pictures} />}
+          </>
         ),
       };
     });
   });
+  const previewByPartId = new Map<string, React.ReactNode>();
+  for (const message of projection.assistantMessages) {
+    if (message.imagePreview && message.partId) {
+      previewByPartId.set(
+        message.partId,
+        <AuthoringImagePreviews
+          partId={message.partId}
+          preview={message.imagePreview}
+          pictures={readyPictures(projection.assetTasks, omittedOptionalAssetIds)}
+        />,
+      );
+    }
+  }
+
   const pendingDraftQuestions = projection.questions.filter((question) => {
     const task = taskById.get(question.taskId);
     return (
       isDraft &&
       !question.answered &&
+      !question.imageLookup &&
       question.capability === null &&
       task?.kind === AUTHORING_TASK_KIND.ROUTE &&
       task.status === AUTHORING_TASK_STATUS.WAITING_AUTHOR
@@ -2026,20 +2054,34 @@ const CourseGenerationWorkspace = ({
                   </Button>
                 </div>
               )}
-              <AuthoringAssistantMessages
-                chatMessages={chatMessages}
-                pendingTasks={pendingAssistantTasks}
-                taskActivities={taskActivities}
-                taskLabels={taskLabels}
-                plans={plans}
-                proposalById={proposalById}
-                proposalGroups={proposalGroups}
-                questionsByRequest={questionsByRequest}
-                onAnswerQuestion={answerQuestion}
-                sources={projection.sources}
-                chatError={authoringChat.error}
-                onRetryChat={() => void authoringChat.retryLatestRequest()}
-              />
+              <ImageLookupContext.Provider
+                value={{
+                  sessionId,
+                  course: context ?? { language, courseId: id, chapters: [] },
+                  galleryReply,
+                  previewedImages,
+                  web: (projection.sourcePolicy ?? freshSessionPolicy).webEnabled,
+                  requests: projection.requests,
+                  sources: projection.sources,
+                  upload: async (file) => (await uploadMutation.mutateAsync(file)).sourceVersionId,
+                }}
+              >
+                <AuthoringAssistantMessages
+                  chatMessages={chatMessages}
+                  pendingTasks={pendingAssistantTasks}
+                  taskActivities={taskActivities}
+                  previewByPartId={previewByPartId}
+                  taskLabels={taskLabels}
+                  plans={plans}
+                  proposalById={proposalById}
+                  proposalGroups={proposalGroups}
+                  questionsByRequest={questionsByRequest}
+                  onAnswerQuestion={answerQuestion}
+                  sources={projection.sources}
+                  chatError={authoringChat.error}
+                  onRetryChat={() => void authoringChat.retryLatestRequest()}
+                />
+              </ImageLookupContext.Provider>
             </>
           }
           composer={
@@ -2063,7 +2105,14 @@ const CourseGenerationWorkspace = ({
                 command({ action: "session.stop" });
                 authoringChat.stop();
               }}
-              onSubmit={authoringChat.sendRequest}
+              onSubmit={async (request) => {
+                if (
+                  !request.attachedSourceVersionIds?.length &&
+                  galleryReply.current?.(request.instruction)
+                )
+                  return;
+                await authoringChat.sendRequest(request);
+              }}
               onAnswerWithFiles={
                 draftQuestion
                   ? (answer, policy) => answerQuestion(draftQuestion, answer, policy)

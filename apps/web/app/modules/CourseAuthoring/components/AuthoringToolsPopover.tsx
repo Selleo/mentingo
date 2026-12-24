@@ -42,7 +42,7 @@ import type {
 } from "../courseAuthoring.types";
 
 type Props = {
-  course: Pick<CourseContext, "chapters">;
+  course: Pick<CourseContext, "chapters"> & Partial<Pick<CourseContext, "courseId" | "language">>;
   policy: SourcePolicy;
   strictSourceMode: boolean;
   autopilot?: boolean;
@@ -470,7 +470,7 @@ export const AuthoringToolsPopover = ({
       testId={COURSE_AUTHORING_HANDLES.TOOLS_TRIGGER}
       view={view}
     >
-      {view === TOOLS_VIEW.SCOPE ? (
+      {view === TOOLS_VIEW.SCOPE && (
         <ScopeView
           course={course}
           selectedTargetIds={selectedTargetIds}
@@ -479,7 +479,8 @@ export const AuthoringToolsPopover = ({
           onSelectedBlockIdsChange={onSelectedBlockIdsChange}
           onBack={() => setView(TOOLS_VIEW.ROOT)}
         />
-      ) : (
+      )}
+      {view === TOOLS_VIEW.ROOT && (
         <div className="p-1.5">
           {sourceSelectionError && (
             <p

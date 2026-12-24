@@ -10,6 +10,7 @@ type AuthoringAssetPreviewOptions = {
   courseId: string;
   sessionId: string | null | undefined;
   html?: string;
+  cacheOnly?: boolean;
   assetIds?: readonly string[];
   readyAssetIds: readonly string[];
 };
@@ -26,6 +27,7 @@ export const useAuthoringAssetPreviewUrls = ({
   courseId,
   sessionId,
   html,
+  cacheOnly = false,
   assetIds,
   readyAssetIds,
 }: AuthoringAssetPreviewOptions) => {
@@ -53,7 +55,7 @@ export const useAuthoringAssetPreviewUrls = ({
         );
         return response.data;
       },
-      enabled: Boolean(courseId && sessionId),
+      enabled: !cacheOnly && Boolean(courseId && sessionId),
       retry: (failureCount: number, error: unknown) => {
         if (isCancel(error) || failureCount >= 2) return false;
         if (!isAxiosError(error) || !error.response) return true;
@@ -103,7 +105,9 @@ export const useAuthoringAssetPreviewUrls = ({
     [],
   );
 
-  const loadingAssetIds = requestedAssetIds.filter((_, index) => queries[index]?.isPending);
+  const loadingAssetIds = requestedAssetIds.filter(
+    (_, index) => !cacheOnly && queries[index]?.isPending,
+  );
   const failedAssetIds = requestedAssetIds.filter(
     (_, index) => queries[index]?.isError && !queries[index]?.data,
   );

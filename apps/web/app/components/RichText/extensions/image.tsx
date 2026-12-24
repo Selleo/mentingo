@@ -7,6 +7,7 @@ import { Button } from "~/components/ui/button";
 
 import {
   IMAGE_NODE_TYPE,
+  parseCredit,
   getImageEmbedAttrsFromElement,
   normalizeImageEmbedAttributes,
   type ImageEmbedAttrs,
@@ -28,6 +29,7 @@ const getImageDataAttributes = (attrs: ImageEmbedAttrs) => ({
   "data-node-type": IMAGE_NODE_TYPE,
   "data-src": attrs.src ?? "",
   "data-alt": attrs.alt ?? "",
+  ...(attrs.credit ? { "data-commons-credit": attrs.credit } : {}),
   ...(attrs.assetId ? { "data-authoring-asset-id": attrs.assetId } : {}),
   ...(attrs.resourceId ? { "data-resource-id": attrs.resourceId } : {}),
 });
@@ -116,6 +118,7 @@ const ImageViewerView = (props: NodeViewProps) => {
   const attrs = normalizeImageEmbedAttributes(node.attrs);
 
   if (!attrs.src) return <ImageEditorView {...props} />;
+  const credit = parseCredit(attrs.credit);
 
   return (
     <NodeViewWrapper className="image-node">
@@ -123,6 +126,16 @@ const ImageViewerView = (props: NodeViewProps) => {
         {...getImageDataAttributes(attrs)}
         src={attrs.src}
         alt={attrs.alt ?? ""}
+        style={
+          credit
+            ? {
+                aspectRatio: credit.width + "/" + credit.height,
+                width: credit.width,
+                objectFit: "cover",
+                objectPosition: "top",
+              }
+            : undefined
+        }
         className="m-0 h-auto max-w-full"
       />
     </NodeViewWrapper>
@@ -147,6 +160,7 @@ const baseImageNodeConfig: NodeConfig = {
       resourceId: {
         default: null,
       },
+      credit: { default: null },
       assetId: {
         default: null,
       },
@@ -163,9 +177,13 @@ const baseImageNodeConfig: NodeConfig = {
   },
 
   renderHTML({ HTMLAttributes }) {
-    const { src, alt, resourceId, assetId, ...rest } = HTMLAttributes as Record<string, unknown>;
+    const { src, alt, resourceId, assetId, credit, ...rest } = HTMLAttributes as Record<
+      string,
+      unknown
+    >;
 
     const normalizedAttributes = normalizeImageEmbedAttributes({
+      credit: typeof credit === "string" ? credit : null,
       assetId: typeof assetId === "string" ? assetId : null,
       src: typeof src === "string" ? src : null,
       alt: typeof alt === "string" ? alt : null,

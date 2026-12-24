@@ -569,3 +569,29 @@ describe("course authoring event cursor", () => {
     });
   });
 });
+
+it("keeps all selected images on a live assistant reply before snapshot refresh", () => {
+  const reply: AuthoringEvent = {
+    ...event(8),
+    type: "assistant.message",
+    payload: {
+      recordId: "reply",
+      partId: "preview-part",
+      taskId: "task",
+      requestId: "req",
+      route: "guidance",
+      message: "Image preview",
+      imagePreview: { sourceVersionIds: ["third", "first", "second"] },
+    },
+  };
+  const live = applyAuthoringEvent(session, reply);
+  const replay = applyAuthoringEvent(live, reply);
+  for (const state of [live, replay]) {
+    const projection = projectWorkspaceRecords(state.records, state.tasks);
+    expect(projection.assistantMessages).toHaveLength(1);
+    expect(projection.assistantMessages[0]).toMatchObject({
+      partId: "preview-part",
+      imagePreview: { sourceVersionIds: ["third", "first", "second"] },
+    });
+  }
+});

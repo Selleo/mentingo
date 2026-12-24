@@ -5953,6 +5953,7 @@
       }
     },
     "image": {
+      "credits": "Zdroje obrázků",
       "ariaLabel": {
         "drag": "Přetáhněte obrázek",
         "remove": "Odebrat obrázek"
@@ -7258,6 +7259,25 @@
     }
   },
   "courseAuthoring": {
+    "images": {
+      "confirmQuery": "Navržený dotaz",
+      "searchImages": "Hledat obrázky",
+      "previewLabel": "Pouze náhled",
+      "review": "Ověřte oprávnění",
+      "reviewNotice": "Potvrďte, že máte oprávnění použít každý z níže uvedených obrázků v kurzu.",
+      "permissionNotice": "Licenci nelze ověřit. Potvrďte, že máte oprávnění použít tento obrázek v kurzu.",
+      "permissionConfirm": "Mám oprávnění. Použít obrázek",
+      "selectedImage": "Obrázek vybrán",
+      "skippedImage": "Výběr přeskočen",
+      "previewOnly": "Obrázky jsou jen pro inspiraci. Pokud máte právo obrázek použít, nahrajte ho jako soubor.",
+      "confirmRights": "Práva ověřena. Přiložit",
+      "recommended": "Doporučeno",
+      "attach": "Přiložit",
+      "empty": "Žádné vhodné obrázky.",
+      "failed": "Obrázek nelze načíst nebo ověřit. Zkuste jiný.",
+      "preparing": "Připravuji vybraný obrázek…",
+      "loading": "Hledám obrázky…"
+    },
     "draft": {
       "starting": "Otevíráme koncept…",
       "startFailed": "Koncept kurzu se nepodařilo otevřít.",
@@ -7476,6 +7496,13 @@
         "stopped": "Zastaveno",
         "discarded": "Zahozeno"
       },
+      "activity": {
+        "done": "Kontrola dokončena",
+        "partialSearch": "Některé zdroje nebyly dostupné",
+        "searchDone": "Vyhledávání na webu dokončeno",
+        "reviewing": "Procházím zdroje",
+        "stopped": "Kontrola zastavena"
+      },
       "webSearchTool": {
         "started": "Prohledávání webu",
         "completed": "Web prohledán",
@@ -7547,7 +7574,7 @@
       "edited": "Váš upravený koncept je připraven ke kontrole.",
       "unsupported": "Některé uložené změny nelze zobrazit. Načtěte nejnovější verzi.",
       "earlierRequests": "Předchozí požadavky ({{count}})",
-      "webSearchPrompt": "Prohledat web?",
+      "webSearchPrompt": "Povolit vyhledávání na webu?",
       "deepResearchPrompt": "Povolit hloubkový výzkum?",
       "allow": "Povolit",
       "skip": "Přeskočit",

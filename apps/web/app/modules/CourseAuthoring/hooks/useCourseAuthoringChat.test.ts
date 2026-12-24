@@ -1,7 +1,10 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { projectAuthoringTimeline } from "../authoringConversation";
+
 import {
+  anchorRequestMessages,
   durableMessages,
   mergeDurableMessages,
   useCourseAuthoringChat,
@@ -837,4 +840,36 @@ describe("authoring chat transcript", () => {
     expect(sendPromise).toBeDefined();
     await sendPromise;
   });
+});
+
+it("anchors an optimistic prompt before its gallery when the follow-up arrives first", () => {
+  const messages: AuthoringChatMessage[] = [
+    {
+      id: "local",
+      role: "user",
+      parts: [{ type: "text", text: "Show designs" }],
+      metadata: { commandId: "cmd" },
+    },
+    {
+      id: "next",
+      role: "user",
+      parts: [{ type: "text", text: "More like that one" }],
+      metadata: { requestId: "next", firstSequence: 67 },
+    },
+  ];
+  const anchored = anchorRequestMessages(messages, new Map([["cmd", "prev"]]), [
+    {
+      requestId: "prev",
+      messageId: "assistant",
+      firstSequence: 60,
+      updatedSequence: 66,
+      taskIds: [],
+      parts: [],
+      status: "stopped",
+    },
+  ]);
+  const timeline = projectAuthoringTimeline(anchored, [
+    { kind: "question", id: "gallery", requestId: "prev", sequence: 65, value: "gallery" },
+  ]);
+  expect(timeline.map((item) => item.sequence)).toEqual([60, 65, 67]);
 });

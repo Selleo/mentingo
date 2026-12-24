@@ -5948,6 +5948,7 @@
       }
     },
     "image": {
+      "credits": "Iliustracijų šaltiniai",
       "ariaLabel": {
         "drag": "Vilkite paveikslėlį",
         "remove": "Pašalinti paveikslėlį"
@@ -7254,6 +7255,25 @@
     }
   },
   "courseAuthoring": {
+    "images": {
+      "confirmQuery": "Siūloma vaizdų paieška",
+      "searchImages": "Ieškoti vaizdų",
+      "previewLabel": "Tik peržiūra",
+      "review": "Patikrinkite naudojimo teises",
+      "reviewNotice": "Patvirtinkite, kad turite leidimą kurse naudoti kiekvieną toliau pateiktą vaizdą.",
+      "permissionNotice": "Nepavyko patvirtinti licencijos. Patvirtinkite, kad turite teisę naudoti šį vaizdą kurse.",
+      "permissionConfirm": "Turiu leidimą. Naudoti vaizdą",
+      "selectedImage": "Vaizdas pasirinktas",
+      "skippedImage": "Pasirinkimas praleistas",
+      "previewOnly": "Šie vaizdai skirti peržiūrai. Jei turite leidimą naudoti vaizdą, įkelkite failą.",
+      "confirmRights": "Teisės patikrintos. Pridėti",
+      "recommended": "Rekomenduojama",
+      "attach": "Pridėti",
+      "empty": "Tinkamų vaizdų nerasta.",
+      "failed": "Vaizdo nepavyko įkelti arba patikrinti. Bandykite kitą.",
+      "preparing": "Ruošiamas pasirinktas vaizdas…",
+      "loading": "Ieškoma vaizdų…"
+    },
     "draft": {
       "starting": "Atidaromas juodraštis…",
       "startFailed": "Nepavyko atidaryti kurso juodraščio.",
@@ -7472,6 +7492,13 @@
         "stopped": "Sustabdytas",
         "discarded": "Atmestas"
       },
+      "activity": {
+        "done": "Patikra baigta",
+        "partialSearch": "Kai kurie šaltiniai buvo nepasiekiami",
+        "searchDone": "Paieška internete baigta",
+        "reviewing": "Peržiūriu šaltinius",
+        "stopped": "Patikra sustabdyta"
+      },
       "webSearchTool": {
         "started": "Ieškoma internete",
         "completed": "Paieška internete baigta",
@@ -7543,7 +7570,7 @@
       "edited": "Jūsų redaguotas juodraštis paruoštas peržiūrai.",
       "unsupported": "Kai kurių išsaugotų pakeitimų nepavyksta parodyti. Įkelkite naujausią versiją.",
       "earlierRequests": "Ankstesnės užklausos ({{count}})",
-      "webSearchPrompt": "Ieškoti internete?",
+      "webSearchPrompt": "Įjungti paiešką internete?",
       "deepResearchPrompt": "Įjungti išsamų tyrimą?",
       "allow": "Leisti",
       "skip": "Praleisti",
