@@ -9,6 +9,7 @@ import { PageWrapper } from "~/components/PageWrapper";
 import { RequireAuthenticatedUser } from "~/Guards/RequireAuthenticatedUser";
 import { usePermissions } from "~/hooks/usePermissions";
 import AdminLearningPathsPage from "~/modules/Admin/LearningPaths/LearningPaths.page";
+import { COURSES_CATALOGUE_PATH } from "~/modules/Courses/utils/coursesView";
 import { setPageTitle } from "~/utils/setPageTitle";
 
 import { LEARNING_PATHS_PAGE_HANDLES } from "../../../e2e/data/learning-paths/handles";
@@ -49,6 +50,7 @@ function StudentLearningPathsPage({
     <PageWrapper
       className="mb-8"
       breadcrumbs={[
+        { title: t("navigationSideBar.courses"), href: COURSES_CATALOGUE_PATH },
         {
           title: t("learningPathsView.breadcrumbs.learningPaths"),
           href: "/development-paths",

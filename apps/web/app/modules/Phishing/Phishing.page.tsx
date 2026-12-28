@@ -40,7 +40,7 @@ function Campaigns() {
   if (isError) return <PhishingError onRetry={() => void refetch()} />;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-mds-24">
       <PhishingHeader
         title={t("phishing.title")}
         description={t("phishing.description")}
@@ -55,7 +55,7 @@ function Campaigns() {
           )
         }
       />
-      <Table className="border bg-neutral-50" aria-label={t("phishing.title")}>
+      <Table aria-label={t("phishing.title")}>
         <TableHeader>
           <TableRow>
             <TableHead>{t("phishing.columns.name")}</TableHead>
@@ -90,10 +90,10 @@ function Campaigns() {
               }}
               className={cn(
                 canReport &&
-                  "cursor-pointer hover:bg-neutral-50 focus-visible:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                  "cursor-pointer hover:bg-mds-bg-surface focus-visible:bg-mds-bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
               )}
             >
-              <TableCell className="text-sm">{campaign.name}</TableCell>
+              <TableCell className="text-sm font-bold text-mds-text">{campaign.name}</TableCell>
               <TableCell>
                 <PhishingStatusBadge status={campaign.status} />
               </TableCell>

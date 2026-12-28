@@ -10,6 +10,7 @@ import {
 } from "~/api/mutations/useUpdateDashboardSettings";
 import { useCurrentUser } from "~/api/queries/useCurrentUser";
 import { useDashboardSettings } from "~/api/queries/useDashboardSettings";
+import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { PageWrapper } from "~/components/PageWrapper";
 import {
   AlertDialog,
@@ -33,6 +34,7 @@ import {
 
 import { DashboardError } from "./components/DashboardError";
 import { DashboardGrid } from "./components/DashboardGrid";
+import { DashboardKpis } from "./components/DashboardKpis";
 import { WidgetPickerDialog } from "./components/WidgetPickerDialog";
 import { DashboardEditModeProvider } from "./dashboardEditContext";
 
@@ -173,67 +175,72 @@ export default function HomeDashboardPage() {
   return (
     <PageWrapper className="min-w-0">
       <div className="mx-auto w-full max-w-[1600px] space-y-6">
-        <header className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <h1 className="h4">
-            {currentUser?.firstName
+        <PageHeader
+          title={
+            currentUser?.firstName
               ? t("dashboardHome.greeting", { name: currentUser.firstName })
-              : t("dashboardHome.title")}
-          </h1>
-
-          {!isError && (
-            <div className="flex flex-wrap items-center gap-2">
-              {canDownloadReport && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  data-testid={DASHBOARD_REPORT_HANDLES.DOWNLOAD}
-                  onClick={() => void downloadReport()}
-                  disabled={isDownloading}
-                >
-                  {isDownloading ? (
-                    <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Download className="mr-2 size-4" aria-hidden="true" />
-                  )}
-                  {t(
-                    isDownloading
-                      ? "adminStatisticsView.other.downloadingReport"
-                      : "adminStatisticsView.other.downloadReport",
-                  )}
-                </Button>
-              )}
-              {isEditing ? (
-                <div className="flex flex-wrap items-center gap-2">
+              : t("dashboardHome.title")
+          }
+          description={t("dashboardHome.subtitle")}
+          actions={
+            !isError && (
+              <div className="flex flex-wrap items-center gap-2">
+                {canDownloadReport && (
                   <Button
                     type="button"
                     variant="outline"
-                    data-testid={DASHBOARD_EDIT_HANDLES.OPEN_WIDGET_PICKER}
-                    onClick={() => setIsWidgetPickerOpen(true)}
+                    data-testid={DASHBOARD_REPORT_HANDLES.DOWNLOAD}
+                    onClick={() => void downloadReport()}
+                    disabled={isDownloading}
                   >
-                    <LayoutGrid className="mr-2 size-4" aria-hidden="true" />
-                    {t("dashboardHome.edit.widgetsButton")}
+                    {isDownloading ? (
+                      <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Download className="mr-2 size-4" aria-hidden="true" />
+                    )}
+                    {t(
+                      isDownloading
+                        ? "adminStatisticsView.other.downloadingReport"
+                        : "adminStatisticsView.other.downloadReport",
+                    )}
                   </Button>
+                )}
+                {isEditing ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      data-testid={DASHBOARD_EDIT_HANDLES.OPEN_WIDGET_PICKER}
+                      onClick={() => setIsWidgetPickerOpen(true)}
+                    >
+                      <LayoutGrid className="mr-2 size-4" aria-hidden="true" />
+                      {t("dashboardHome.edit.widgetsButton")}
+                    </Button>
+                    <Button
+                      type="button"
+                      data-testid={DASHBOARD_EDIT_HANDLES.FINISH_EDITING}
+                      onClick={() => setIsEditing(false)}
+                    >
+                      {t("common.button.close")}
+                    </Button>
+                  </div>
+                ) : (
                   <Button
                     type="button"
-                    data-testid={DASHBOARD_EDIT_HANDLES.FINISH_EDITING}
-                    onClick={() => setIsEditing(false)}
+                    variant="ghost"
+                    data-testid={DASHBOARD_EDIT_HANDLES.CUSTOMIZE}
+                    onClick={handleStartEditing}
                   >
-                    {t("common.button.close")}
+                    <Settings2 className="mr-2 size-4" aria-hidden="true" />
+                    {t("dashboardHome.customize")}
                   </Button>
-                </div>
-              ) : (
-                <Button
-                  type="button"
-                  data-testid={DASHBOARD_EDIT_HANDLES.CUSTOMIZE}
-                  onClick={handleStartEditing}
-                >
-                  <Settings2 className="mr-2 size-4" aria-hidden="true" />
-                  {t("dashboardHome.customize")}
-                </Button>
-              )}
-            </div>
-          )}
-        </header>
+                )}
+              </div>
+            )
+          }
+        />
+
+        <DashboardKpis />
 
         <div>
           {match([isDashboardLoading, isError])

@@ -134,6 +134,7 @@ const PromotionCodes = () => {
       <div data-testid={PROMOTION_CODES_PAGE_HANDLES.PAGE} className="flex flex-col gap-6">
         <PageHeader
           title={t("adminPromotionCodesView.breadcrumbs.promotionCodes")}
+          description={t("pageDescriptions.promotionCodes")}
           headingTestId={PROMOTION_CODES_PAGE_HANDLES.HEADING}
           actions={
             <Link

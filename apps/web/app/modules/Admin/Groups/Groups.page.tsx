@@ -9,7 +9,6 @@ import { useBulkDeleteGroups } from "~/api/mutations/admin/useBulkDeleteGroups";
 import { useGroupsTableSuspense } from "~/api/queries/admin/useGroupsTable";
 import { BulkEditDropdown } from "~/components/BulkEditDropdown/BulkEditDropdown";
 import {
-  DataTable,
   DataTableCard,
   DataTableEmptyState,
   DataTablePagination,
@@ -33,11 +32,13 @@ import {
 } from "~/components/ui/dialog";
 import { useToast } from "~/components/ui/use-toast";
 import { useUrlTableState } from "~/hooks/useUrlTableState";
+import { PeopleViewSwitch } from "~/modules/Admin/Users/components/PeopleViewSwitch";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { setPageTitle } from "~/utils/setPageTitle";
 
 import { GROUPS_PAGE_HANDLES } from "../../../../e2e/data/groups/handles";
 
+import { GroupCards } from "./components/GroupCards";
 import { getGroupsColumns, GROUPS_TABLE_SORT_FIELDS } from "./groups.columns";
 
 import type { MetaFunction } from "@remix-run/react";
@@ -147,7 +148,8 @@ const Groups = (): ReactElement => {
     >
       <div data-testid={GROUPS_PAGE_HANDLES.PAGE} className="flex flex-col gap-6">
         <PageHeader
-          title={t("navigationSideBar.groups")}
+          title={t("navigationSideBar.usersAndGroups")}
+          description={t("pageDescriptions.groups")}
           headingTestId={GROUPS_PAGE_HANDLES.HEADING}
           actions={
             <Link to="new">
@@ -162,6 +164,8 @@ const Groups = (): ReactElement => {
             </Link>
           }
         />
+
+        <PeopleViewSwitch active="groups" />
 
         <DataTableCard>
           <DataTableToolbar
@@ -220,14 +224,10 @@ const Groups = (): ReactElement => {
             </Dialog>
           </DataTableSelectionBar>
 
-          <DataTable
+          <GroupCards
             table={table}
             isRefreshing={isRefreshingGroups}
-            onRowClick={(row) => navigate(row.original.id)}
-            rowRangeSelection={rowRangeSelection}
-            testId={GROUPS_PAGE_HANDLES.TABLE}
-            bodyTestId={GROUPS_PAGE_HANDLES.TABLE_BODY}
-            getRowTestId={(group) => GROUPS_PAGE_HANDLES.row(group.id)}
+            onOpen={(groupId) => navigate(groupId)}
             emptyState={
               <DataTableEmptyState
                 onResetFilters={

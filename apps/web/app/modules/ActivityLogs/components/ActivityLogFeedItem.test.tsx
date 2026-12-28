@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { Accordion } from "~/components/ui/accordion";
 import { renderWith } from "~/utils/testUtils";
 
-import { ActivityLogTimelineItem } from "./ActivityLogTimelineItem";
+import { ActivityLogFeedItem } from "./ActivityLogFeedItem";
 
 import type { ActivityLogItem } from "../activityLogs.utils";
 
@@ -25,17 +25,25 @@ const activityLog: ActivityLogItem = {
 const renderItem = (item: ActivityLogItem) =>
   renderWith().render(
     <Accordion type="single" value={item.id}>
-      <ActivityLogTimelineItem item={item} />
+      <ActivityLogFeedItem item={item} />
     </Accordion>,
   );
 
-describe("ActivityLogTimelineItem", () => {
+describe("ActivityLogFeedItem", () => {
   it("shows the resolved resource name and ID for metadata-free activity", () => {
     renderItem(activityLog);
 
     expect(screen.getByText("Safety onboarding")).toBeVisible();
     expect(screen.getByText(activityLog.resourceId as string)).toBeVisible();
     expect(screen.getByText("No metadata available.")).toBeVisible();
+  });
+
+  it("says who did what to which kind of resource", () => {
+    renderItem(activityLog);
+
+    expect(screen.getByRole("button")).toHaveTextContent(
+      "admin@example.com · Enrolled" + "Course: Safety onboarding",
+    );
   });
 
   it("shows the resource-name fallback when resolution fails", () => {

@@ -449,7 +449,7 @@ export const FillInTheBlanksDnd: FC<FillInTheBlanksDndProps> = ({ question, isCo
   });
 
   return (
-    <div className="rounded-lg border bg-card p-8 text-card-foreground shadow-sm select-none touch-none">
+    <div className="rounded-mds-card border border-mds-border bg-mds-bg-surface p-8 text-card-foreground shadow-sm select-none touch-none">
       <div className="details uppercase text-primary-700">
         {t("studentLessonView.other.question")} {question.displayOrder}
       </div>

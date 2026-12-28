@@ -4,15 +4,18 @@ import { useTranslation } from "react-i18next";
 import { Icon } from "~/components/Icon";
 import { TypingDots } from "~/components/TypingDots";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
+import { cn } from "~/lib/utils";
 
 const ChatLoader = ({
   aiName,
   avatarUrl,
   status,
+  isNameHidden = false,
 }: {
   aiName?: string | null;
   avatarUrl?: string;
   status?: string;
+  isNameHidden?: boolean;
 }) => {
   const { t } = useTranslation();
   const displayName = aiName ?? t("studentCourseView.lesson.aiMentorLesson.aiMentorName");
@@ -29,10 +32,18 @@ const ChatLoader = ({
       </div>
 
       <div className="min-w-0 max-w-[90%] flex flex-col gap-1 items-start">
-        <span className="text-sm font-semibold text-primary-900 dark:text-primary-100">
+        <span
+          className={cn("text-sm font-semibold text-primary-900 dark:text-primary-100", {
+            "sr-only": isNameHidden,
+          })}
+        >
           {displayName}
         </span>
-        <div className="w-fit max-w-full text-sm text-neutral-800 dark:text-neutral-300">
+        <div
+          className={cn("w-fit max-w-full text-sm text-neutral-800 dark:text-neutral-300", {
+            "rounded-xl bg-mds-bg-page px-4 py-3": isNameHidden,
+          })}
+        >
           {status ? (
             <p role="status" aria-live="polite" className="flex items-center gap-2 leading-6">
               <LoaderCircle

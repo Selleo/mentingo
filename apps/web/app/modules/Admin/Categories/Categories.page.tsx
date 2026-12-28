@@ -155,6 +155,7 @@ const Categories = () => {
       <div className="flex flex-col gap-6" data-testid={CATEGORIES_PAGE_HANDLES.PAGE}>
         <PageHeader
           title={t("navigationSideBar.categories")}
+          description={t("pageDescriptions.categories")}
           headingTestId={CATEGORIES_PAGE_HANDLES.HEADING}
           actions={
             <Link to="new">

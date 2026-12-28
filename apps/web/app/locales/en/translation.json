@@ -330,14 +330,10 @@
     "session": "Session",
     "context": "Context",
     "activity": "Activity",
-    "filters": "Filters",
     "details": "Details",
-    "selectConversation": "Select a conversation",
-    "pageSize": "Conversations per page",
     "conversation": "Conversation",
     "source": "Course",
     "view": "View conversation",
-    "title": "AI conversations",
     "description": "Review practice sessions and AI Mentor lessons.",
     "owner": "User",
     "loading": "Loading…",
@@ -768,7 +764,8 @@
         "dueSoonTitle": "Required courses due soon",
         "goToCourse": "Go to course",
         "affected_one": "{{count}} affected learner",
-        "affected_other": "{{count}} affected learners"
+        "affected_other": "{{count}} affected learners",
+        "courseCounts": "Overdue: {{overdue}} · Due soon: {{dueSoon}}"
       },
       "incomplete_courses": {
         "title": "Incomplete courses",
@@ -840,6 +837,12 @@
       "gamification": {
         "title": "Level and achievements"
       }
+    },
+    "kpis": {
+      "details": "Details",
+      "activeLearnersCaption": "of all learners",
+      "coursesAtRisk": "Courses with deadlines at risk",
+      "coursesAtRiskCaption": "overdue or due soon"
     }
   },
   "todoTasks": {
@@ -1321,7 +1324,6 @@
     }
   },
   "navigationSideBar": {
-    "ai": "AI",
     "aiAssistant": "AI Assistant",
     "settings": "Settings",
     "logout": "Logout",
@@ -1343,6 +1345,7 @@
     "categories": "Categories",
     "users": "Users",
     "groups": "Groups",
+    "usersAndGroups": "Users and groups",
     "articles": "Knowledge base",
     "news": "News",
     "providerInformation": "Information",
@@ -1366,7 +1369,12 @@
     "reports": "Reports",
     "leaderboards": "Leaderboards",
     "gamification": "Gamification",
-    "forum": "Forum"
+    "forum": "Forum",
+    "aiMentorCard": {
+      "title": "Practice with AI Mentor",
+      "description": "Rehearse a difficult conversation before you have it.",
+      "action": "Start"
+    }
   },
   "microsoftCalendar": {
     "title": "Microsoft Calendar",
@@ -2411,7 +2419,7 @@
       "status": "Status",
       "sharedCourse": "Shared",
       "createdAt": "Created At",
-      "duration": "Duration"
+      "enrolled": "Enrolled"
     },
     "lessonCard": {
       "mappedTypes": {
@@ -2914,7 +2922,6 @@
     },
     "breadcrumbs": {
       "users": "Users",
-      "userDetails": "User details",
       "back": "Back"
     }
   },
@@ -3163,7 +3170,10 @@
       "createNew": "Create new",
       "editGroup": "Edit group",
       "back": "Back"
-    }
+    },
+    "memberCount_one": "{{count}} person",
+    "memberCount_other": "{{count}} people",
+    "members": "Members"
   },
   "enrollCourseView": {
     "toast": {
@@ -4640,6 +4650,11 @@
       "providerNotConfigured": "This sign-in method is not configured yet. Please contact your administrator.",
       "providerError": "We couldn't get your account details from the sign-in provider. Please try again.",
       "unknown": "Sign-in failed. Please try again."
+    },
+    "subHeader": "Log in to return to your courses.",
+    "panel": {
+      "title": "Learning that stays with you",
+      "description": "Your courses, deadlines and progress in one place."
     }
   },
   "magicLinkView": {
@@ -5596,6 +5611,15 @@
     "deleteDialog": {
       "title": "Delete announcement",
       "description": "This announcement will be removed for everyone."
+    },
+    "days": {
+      "today": "Today",
+      "yesterday": "Yesterday"
+    },
+    "settingsCard": {
+      "title": "Notification settings",
+      "description": "Choose which notifications you get.",
+      "action": "Change settings"
     }
   },
   "platformLogo": {
@@ -6934,10 +6958,6 @@
     "breadcrumbs": {
       "activityLogs": "Activity Logs"
     },
-    "emptyState": {
-      "title": "No activity logs found.",
-      "description": "When actions happen in the platform, they will appear here."
-    },
     "details": {
       "before": "Before",
       "after": "After",
@@ -6948,8 +6968,7 @@
     },
     "fallbacks": {
       "unknown": "Unknown",
-      "nameUnavailable": "Name unavailable",
-      "notAvailable": "n/a"
+      "nameUnavailable": "Name unavailable"
     },
     "resourceSummaries": {
       "platformSettings": "Platform settings",
@@ -6959,8 +6978,6 @@
       "users_other": "{{count}} users"
     },
     "labels": {
-      "action": "Action:",
-      "entity": "Resource:",
       "resource": "Resource:"
     },
     "actions": {
@@ -7033,13 +7050,6 @@
       "global_settings": "Settings"
     },
     "table": {
-      "datetime": "Datetime",
-      "email": "Email",
-      "action": "Action",
-      "resource": "Resource",
-      "resourceName": "Resource name",
-      "details": "Details",
-      "showDetails": "Show details",
       "loading": "Loading activity logs...",
       "empty": "No activity logs found."
     }
@@ -8698,12 +8708,10 @@
       "archived": "Archived"
     },
     "table": {
-      "name": "Automation name",
       "status": "Status",
       "trigger": "Trigger",
       "actions": "Actions",
       "updatedAt": "Updated",
-      "menu": "Menu",
       "manage": "Manage",
       "empty": "No automations defined. Click Create Automation to add the first one.",
       "emptyFiltered": "No automations match the current filters. Try adjusting your search or status filter.",
@@ -8771,6 +8779,11 @@
         "success": "Generated {{created}} automations (skipped {{skipped}} existing).",
         "error": "Failed to generate default automations."
       }
+    },
+    "card": {
+      "when": "When",
+      "then": "Then",
+      "active": "{{name}}: active"
     }
   },
   "automationBuilder": {
@@ -9444,7 +9457,6 @@
     "search": "Search conversations",
     "recent": "Recent conversations",
     "history": "Conversation history",
-    "active": "Active",
     "archived": "Archived",
     "archivedThreads": "Archived conversations",
     "showArchived": "Show archived conversations",
@@ -9512,6 +9524,16 @@
       "responseInProgress": "A response is already being generated in this conversation.",
       "responseInactive": "This response is no longer active.",
       "invalidToolInput": "The assistant could not process this request. Please try again."
+    },
+    "historyTitle": "History",
+    "periods": {
+      "today": "Today",
+      "last7Days": "Last 7 days",
+      "earlier": "Earlier"
+    },
+    "views": {
+      "chat": "My chat",
+      "conversations": "All conversations"
     }
   },
   "tenant": {
@@ -10495,7 +10517,8 @@
     "label": "Courses view",
     "catalogue": "Catalogue",
     "table": "Course management",
-    "list": "Course list"
+    "list": "Course list",
+    "paths": "Development paths"
   },
   "platformFeatures": {
     "needsSetup": {
@@ -11151,5 +11174,25 @@
       "dialogDescription": "Earned: {{earned}} of {{total}}. Badges are awarded automatically once you meet the condition.",
       "toEarn": "to earn"
     }
+  },
+  "pageDescriptions": {
+    "users": "Everyone in your organization, with their roles, groups and status.",
+    "groups": "Groups organize course assignments, deadlines and reports. A person can belong to several.",
+    "categories": "Categories group courses in the catalogue.",
+    "promotionCodes": "Discount codes for paid courses.",
+    "quizGrading": "Open answers waiting for a grade.",
+    "activityLogs": "Who changed what in the platform, and when.",
+    "courses": "Create, publish and organize courses.",
+    "assistant": "Ask about your courses and materials.",
+    "settings": "Your account and the way the platform works.",
+    "notifications": "Announcements and system messages."
+  },
+  "learningOverview": {
+    "allCourses": "across all courses",
+    "overdue": "Overdue",
+    "overdueCaption": "past the deadline, not completed",
+    "completed": "Completed",
+    "completedCaption": "of assigned courses",
+    "courses": "Courses and progress"
   }
 }

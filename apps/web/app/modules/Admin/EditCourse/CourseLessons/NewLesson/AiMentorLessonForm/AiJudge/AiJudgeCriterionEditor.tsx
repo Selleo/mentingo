@@ -89,7 +89,7 @@ export const AiJudgeCriterionEditor = ({
     <AccordionItem
       value={accordionValue}
       data-testid={`curriculum-ai-mentor-judge-criterion-${criterionIndex}`}
-      className={cn("overflow-hidden rounded-lg border bg-white", {
+      className={cn("overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface", {
         "border-error-500": hasError,
         "border-neutral-200": !hasError,
       })}

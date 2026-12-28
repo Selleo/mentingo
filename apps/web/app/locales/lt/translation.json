@@ -330,14 +330,10 @@
     "session": "Sesija",
     "context": "Kontekstas",
     "activity": "Veikla",
-    "filters": "Filtrai",
     "details": "Išsami informacija",
-    "selectConversation": "Pasirinkite pokalbį",
-    "pageSize": "Pokalbiai puslapyje",
     "conversation": "Pokalbis",
     "source": "Kursas",
     "view": "Peržiūrėti pokalbį",
-    "title": "DI pokalbiai",
     "description": "Peržiūrėkite praktikos sesijas ir DI mentoriaus pamokas.",
     "owner": "Naudotojas",
     "loading": "Įkeliama…",
@@ -768,7 +764,8 @@
         "dueSoonTitle": "Artėjantys privalomų kursų terminai",
         "goToCourse": "Eiti į kursą",
         "affected_one": "{{count}} paveiktas dalyvis",
-        "affected_other": "{{count}} paveikti dalyviai"
+        "affected_other": "{{count}} paveikti dalyviai",
+        "courseCounts": "Vėluoja: {{overdue}} · Artėja: {{dueSoon}}"
       },
       "incomplete_courses": {
         "title": "Nebaigti kursai",
@@ -840,6 +837,12 @@
       "gamification": {
         "title": "Lygis ir pasiekimai"
       }
+    },
+    "kpis": {
+      "details": "Išsamiau",
+      "activeLearnersCaption": "visų besimokančiųjų",
+      "coursesAtRisk": "Kursai, kurių terminai rizikingi",
+      "coursesAtRiskCaption": "vėluojama arba terminas artėja"
     }
   },
   "todoTasks": {
@@ -1321,7 +1324,6 @@
     }
   },
   "navigationSideBar": {
-    "ai": "AI",
     "aiAssistant": "AI asistentas",
     "settings": "Nustatymai",
     "logout": "Atsijungti",
@@ -1343,6 +1345,7 @@
     "categories": "Kategorijos",
     "users": "Vartotojai",
     "groups": "Grupės",
+    "usersAndGroups": "Vartotojai ir grupės",
     "articles": "Žinių bazė",
     "news": "Naujienos",
     "providerInformation": "Informacija",
@@ -1365,7 +1368,12 @@
     "reports": "Ataskaitos",
     "leaderboards": "Lyderių lentelės",
     "gamification": "Žaidybinimas",
-    "forum": "Forumas"
+    "forum": "Forumas",
+    "aiMentorCard": {
+      "title": "Treniruokitės su DI mentoriumi",
+      "description": "Parepetuokite sudėtingą pokalbį iš anksto.",
+      "action": "Pradėti"
+    }
   },
   "microsoftCalendar": {
     "title": "Microsoft kalendorius",
@@ -2410,7 +2418,7 @@
       "status": "Būsena",
       "sharedCourse": "Bendrinama",
       "createdAt": "Sukurta",
-      "duration": "Trukmė"
+      "enrolled": "Užsiregistravę"
     },
     "lessonCard": {
       "mappedTypes": {
@@ -2913,7 +2921,6 @@
     },
     "breadcrumbs": {
       "users": "Vartotojai",
-      "userDetails": "Vartotojo informacija",
       "back": "Atgal"
     }
   },
@@ -3162,7 +3169,12 @@
       "createNew": "Sukurti naują",
       "editGroup": "Redaguoti grupę",
       "back": "Atgal"
-    }
+    },
+    "memberCount_one": "{{count}} žmogus",
+    "memberCount_few": "{{count}} žmonės",
+    "memberCount_many": "{{count}} žmogaus",
+    "memberCount_other": "{{count}} žmonių",
+    "members": "Nariai"
   },
   "enrollCourseView": {
     "toast": {
@@ -4643,6 +4655,11 @@
       "providerNotConfigured": "Šis prisijungimo būdas dar nesukonfigūruotas. Susisiekite su administratoriumi.",
       "providerError": "Nepavyko gauti jūsų paskyros duomenų iš prisijungimo paslaugos teikėjo. Bandykite dar kartą.",
       "unknown": "Prisijungti nepavyko. Bandykite dar kartą."
+    },
+    "subHeader": "Prisijunkite ir grįžkite prie savo kursų.",
+    "panel": {
+      "title": "Mokymasis, kuris išlieka",
+      "description": "Jūsų kursai, terminai ir pažanga vienoje vietoje."
     }
   },
   "magicLinkView": {
@@ -5582,6 +5599,15 @@
     "deleteDialog": {
       "title": "Ištrinti skelbimą",
       "description": "Šis skelbimas bus pašalintas visiems."
+    },
+    "days": {
+      "today": "Šiandien",
+      "yesterday": "Vakar"
+    },
+    "settingsCard": {
+      "title": "Pranešimų nustatymai",
+      "description": "Pasirinkite, kokius pranešimus gaunate.",
+      "action": "Keisti nustatymus"
     }
   },
   "platformLogo": {
@@ -6179,10 +6205,6 @@
     "breadcrumbs": {
       "activityLogs": "Veiklos žurnalas"
     },
-    "emptyState": {
-      "title": "Veiklos žurnalų nerasta.",
-      "description": "Kai platformoje įvyks veiksmai, jie bus rodomi čia."
-    },
     "details": {
       "before": "Prieš",
       "after": "Po",
@@ -6193,8 +6215,7 @@
     },
     "fallbacks": {
       "unknown": "Nežinoma",
-      "nameUnavailable": "Pavadinimas nepasiekiamas",
-      "notAvailable": "nėra"
+      "nameUnavailable": "Pavadinimas nepasiekiamas"
     },
     "resourceSummaries": {
       "platformSettings": "Platformos nustatymai",
@@ -6208,8 +6229,6 @@
       "users_other": "{{count}} naudotojų"
     },
     "labels": {
-      "action": "Veiksmas:",
-      "entity": "Išteklius:",
       "resource": "Išteklius:"
     },
     "actions": {
@@ -6282,13 +6301,6 @@
       "global_settings": "Nustatymai"
     },
     "table": {
-      "datetime": "Data ir laikas",
-      "email": "El. paštas",
-      "action": "Veiksmas",
-      "resource": "Išteklius",
-      "resourceName": "Ištekliaus pavadinimas",
-      "details": "Išsamiai",
-      "showDetails": "Rodyti detales",
       "loading": "Įkeliami veiklos žurnalai...",
       "empty": "Veiklos žurnalų nerasta."
     }
@@ -8385,19 +8397,19 @@
       "archived": "Archyvuotas"
     },
     "table": {
-      "name": "Automatizavimo pavadinimas",
       "status": "Būsena",
       "trigger": "Aktyviklis",
       "actions": "Veiksmai",
       "updatedAt": "Atnaujinta",
-      "menu": "Meniu",
       "manage": "Valdyti",
       "empty": "Nėra apibrėžtų automatizavimų. Spustelėkite Sukurti automatizavimą, kad pridėtumėte pirmąjį.",
       "emptyFiltered": "Jokios automatizacijos neatitinka pasirinktų filtrų. Pabandykite pakeisti paiešką arba būsenos filtrą.",
       "emailCount_one": "{{count}} el. laiškas",
-      "emailCount_other": "{{count}} el. laiškai",
+      "emailCount_other": "{{count}} el. laiškų",
       "runSuccess": "Sėkmingai baigta",
-      "runFailed": "Įvyko klaida"
+      "runFailed": "Įvyko klaida",
+      "emailCount_few": "{{count}} el. laiškai",
+      "emailCount_many": "{{count}} el. laiško"
     },
     "drawer": {
       "title": "Automatizavimo informacija",
@@ -8458,6 +8470,11 @@
         "success": "Sugeneruota {{created}} automatizavimų (praleista {{skipped}} esamų).",
         "error": "Nepavyko sugeneruoti numatytųjų automatizavimų."
       }
+    },
+    "card": {
+      "when": "Kai",
+      "then": "Tada",
+      "active": "{{name}}: aktyvi"
     }
   },
   "automationBuilder": {
@@ -9434,7 +9451,6 @@
     "search": "Ieškoti pokalbių",
     "recent": "Naujausi pokalbiai",
     "history": "Pokalbių istorija",
-    "active": "Aktyvūs",
     "archived": "Archyvuoti",
     "archivedThreads": "Archyvuoti pokalbiai",
     "showArchived": "Rodyti archyvą",
@@ -9502,6 +9518,16 @@
       "responseInProgress": "Šiame pokalbyje jau generuojamas atsakymas.",
       "responseInactive": "Šis atsakymas nebėra aktyvus.",
       "invalidToolInput": "Asistentui nepavyko apdoroti šios užklausos. Bandykite dar kartą."
+    },
+    "historyTitle": "Istorija",
+    "periods": {
+      "today": "Šiandien",
+      "last7Days": "Paskutinės 7 dienos",
+      "earlier": "Anksčiau"
+    },
+    "views": {
+      "chat": "Mano pokalbis",
+      "conversations": "Visi pokalbiai"
     }
   },
   "tenant": {
@@ -10531,7 +10557,8 @@
     "label": "Kursų rodinys",
     "catalogue": "Katalogas",
     "table": "Kursų valdymas",
-    "list": "Kursų sąrašas"
+    "list": "Kursų sąrašas",
+    "paths": "Tobulėjimo keliai"
   },
   "platformFeatures": {
     "needsSetup": {
@@ -11203,5 +11230,25 @@
       "dialogDescription": "Gauta: {{earned}} iš {{total}}. Ženkleliai suteikiami automatiškai, kai įvykdote sąlygą.",
       "toEarn": "dar negautas"
     }
+  },
+  "pageDescriptions": {
+    "users": "Visi organizacijos žmonės, jų vaidmenys, grupės ir būsena.",
+    "groups": "Grupės padeda tvarkyti kursų priskyrimus, terminus ir ataskaitas. Žmogus gali priklausyti kelioms.",
+    "categories": "Kategorijos grupuoja kursus kataloge.",
+    "promotionCodes": "Nuolaidų kodai mokamiems kursams.",
+    "quizGrading": "Atviri atsakymai, laukiantys įvertinimo.",
+    "activityLogs": "Kas, ką ir kada pakeitė platformoje.",
+    "courses": "Kurkite, skelbkite ir tvarkykite kursus.",
+    "assistant": "Klauskite apie savo kursus ir medžiagą.",
+    "settings": "Jūsų paskyra ir platformos veikimas.",
+    "notifications": "Skelbimai ir sistemos pranešimai."
+  },
+  "learningOverview": {
+    "allCourses": "visuose kursuose",
+    "overdue": "Vėluoja",
+    "overdueCaption": "terminas praėjo, nebaigta",
+    "completed": "Baigta",
+    "completedCaption": "iš priskirtų kursų",
+    "courses": "Kursai ir pažanga"
   }
 }

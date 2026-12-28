@@ -32,9 +32,6 @@ export const WORKSPACE_SEARCH_PARAMS = {
 export type WorkspaceSearchParam =
   (typeof WORKSPACE_SEARCH_PARAMS)[keyof typeof WORKSPACE_SEARCH_PARAMS];
 
-export const tabClassName =
-  "gap-2 rounded-none border-b-2 border-transparent px-0 py-3 font-medium text-neutral-800 data-[state=active]:border-primary-700 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-primary-800 data-[state=active]:shadow-none";
-
 export function getDefaultWorkspaceTab(capabilities: Capabilities): WorkspaceTab {
   if (capabilities.canManage || capabilities.canPlan) return WORKSPACE_TABS.OVERVIEW;
   return WORKSPACE_TABS.OWN;

@@ -330,14 +330,10 @@
     "session": "Sesja",
     "context": "Kontekst",
     "activity": "Aktywność",
-    "filters": "Filtry",
     "details": "Szczegóły",
-    "selectConversation": "Wybierz rozmowę",
-    "pageSize": "Rozmowy na stronę",
     "conversation": "Rozmowa",
     "source": "Kurs",
     "view": "Zobacz rozmowę",
-    "title": "Rozmowy AI",
     "description": "Przeglądaj sesje treningowe i lekcje z Mentorem AI.",
     "owner": "Użytkownik",
     "loading": "Ładowanie…",
@@ -770,7 +766,8 @@
         "affected_one": "{{count}} uczestnik",
         "affected_few": "{{count}} uczestników",
         "affected_many": "{{count}} uczestników",
-        "affected_other": "{{count}} uczestnika"
+        "affected_other": "{{count}} uczestnika",
+        "courseCounts": "Po terminie: {{overdue}} · Blisko terminu: {{dueSoon}}"
       },
       "incomplete_courses": {
         "title": "Nieukończone kursy",
@@ -842,6 +839,12 @@
       "gamification": {
         "title": "Poziom i osiągnięcia"
       }
+    },
+    "kpis": {
+      "details": "Szczegóły",
+      "activeLearnersCaption": "wszystkich uczących się",
+      "coursesAtRisk": "Kursy z zagrożonym terminem",
+      "coursesAtRiskCaption": "po terminie lub blisko terminu"
     }
   },
   "todoTasks": {
@@ -1324,7 +1327,6 @@
     }
   },
   "navigationSideBar": {
-    "ai": "AI",
     "aiAssistant": "Asystent AI",
     "settings": "Ustawienia",
     "logout": "Wyloguj",
@@ -1345,6 +1347,7 @@
     "categories": "Kategorie",
     "users": "Użytkownicy",
     "groups": "Grupy",
+    "usersAndGroups": "Użytkownicy i grupy",
     "news": "Aktualności",
     "providerInformation": "Informacje",
     "announcements": "Ogłoszenia",
@@ -1371,7 +1374,12 @@
     "reports": "Raporty",
     "leaderboards": "Rankingi",
     "gamification": "Grywalizacja",
-    "forum": "Forum"
+    "forum": "Forum",
+    "aiMentorCard": {
+      "title": "Ćwicz z Mentorem AI",
+      "description": "Przećwicz trudną rozmowę, zanim się odbędzie.",
+      "action": "Zacznij"
+    }
   },
   "microsoftCalendar": {
     "title": "Kalendarz Microsoft",
@@ -2658,7 +2666,7 @@
       "status": "Status",
       "sharedCourse": "Udostępniony",
       "createdAt": "Utworzono",
-      "duration": "Czas trwania"
+      "enrolled": "Zapisani"
     },
     "lessonCard": {
       "mappedTypes": {
@@ -3166,7 +3174,6 @@
     },
     "breadcrumbs": {
       "users": "Użytkownicy",
-      "userDetails": "Informacje o użytkowniku",
       "back": "Wstecz"
     }
   },
@@ -3412,7 +3419,12 @@
       "createNew": "Utwórz nową",
       "editGroup": "Edytuj grupę",
       "back": "Wstecz"
-    }
+    },
+    "memberCount_one": "{{count}} osoba",
+    "memberCount_few": "{{count}} osoby",
+    "memberCount_many": "{{count}} osób",
+    "memberCount_other": "{{count}} osoby",
+    "members": "Członkowie"
   },
   "enrollCourseView": {
     "toast": {
@@ -4908,6 +4920,11 @@
       "providerNotConfigured": "Ta metoda logowania nie została jeszcze skonfigurowana. Skontaktuj się z administratorem.",
       "providerError": "Nie udało się pobrać danych Twojego konta od dostawcy logowania. Spróbuj ponownie.",
       "unknown": "Logowanie nie powiodło się. Spróbuj ponownie."
+    },
+    "subHeader": "Zaloguj się, żeby wrócić do swoich kursów.",
+    "panel": {
+      "title": "Nauka, która zostaje w głowie",
+      "description": "Twoje kursy, terminy i postępy w jednym miejscu."
     }
   },
   "magicLinkView": {
@@ -5912,6 +5929,15 @@
     "deleteDialog": {
       "title": "Usuń ogłoszenie",
       "description": "To ogłoszenie zostanie usunięte dla wszystkich."
+    },
+    "days": {
+      "today": "Dziś",
+      "yesterday": "Wczoraj"
+    },
+    "settingsCard": {
+      "title": "Ustawienia powiadomień",
+      "description": "Wybierz, które powiadomienia dostajesz.",
+      "action": "Zmień ustawienia"
     }
   },
   "platformLogo": {
@@ -6985,10 +7011,6 @@
     "breadcrumbs": {
       "activityLogs": "Dziennik zdarzeń"
     },
-    "emptyState": {
-      "title": "Nie znaleziono dziennika zdarzeń.",
-      "description": "Gdy w platformie pojawią się akcje, zobaczysz je tutaj."
-    },
     "details": {
       "before": "Przed",
       "after": "Po",
@@ -6999,8 +7021,7 @@
     },
     "fallbacks": {
       "unknown": "Nieznane",
-      "nameUnavailable": "Nazwa niedostępna",
-      "notAvailable": "b.d."
+      "nameUnavailable": "Nazwa niedostępna"
     },
     "resourceSummaries": {
       "platformSettings": "Ustawienia platformy",
@@ -7014,8 +7035,6 @@
       "users_other": "{{count}} użytkownika"
     },
     "labels": {
-      "action": "Akcja:",
-      "entity": "Zasób:",
       "resource": "Zasób:"
     },
     "actions": {
@@ -7088,13 +7107,6 @@
       "global_settings": "Ustawienia"
     },
     "table": {
-      "datetime": "Data i godzina",
-      "email": "E-mail",
-      "action": "Akcja",
-      "resource": "Zasób",
-      "resourceName": "Nazwa zasobu",
-      "details": "Szczegóły",
-      "showDetails": "Pokaż szczegóły",
       "loading": "Ładowanie dziennika zdarzeń...",
       "empty": "Nie znaleziono dziennika zdarzeń."
     }
@@ -8452,19 +8464,19 @@
       "archived": "Zarchiwizowana"
     },
     "table": {
-      "name": "Nazwa automatyzacji",
       "status": "Status",
       "trigger": "Wyzwalacz",
       "actions": "Akcje",
       "updatedAt": "Aktualizacja",
-      "menu": "Menu",
       "manage": "Zarządzaj",
       "empty": "Brak zdefiniowanych automatyzacji. Kliknij Utwórz automatyzację, aby dodać pierwszą.",
       "emptyFiltered": "Brak automatyzacji pasujących do wybranych filtrów. Spróbuj zmienić wyszukiwanie lub filtr statusu.",
       "emailCount_one": "{{count}} e-mail",
-      "emailCount_other": "{{count}} e-maile",
+      "emailCount_other": "{{count}} e-maila",
       "runSuccess": "Zakończone sukcesem",
-      "runFailed": "Wystąpił błąd"
+      "runFailed": "Wystąpił błąd",
+      "emailCount_few": "{{count}} e-maile",
+      "emailCount_many": "{{count}} e-maili"
     },
     "drawer": {
       "title": "Szczegóły automatyzacji",
@@ -8525,6 +8537,11 @@
         "success": "Wygenerowano {{created}} automatyzacji (pominięto {{skipped}} istniejących).",
         "error": "Nie udało się wygenerować domyślnych automatyzacji."
       }
+    },
+    "card": {
+      "when": "Gdy",
+      "then": "Wtedy",
+      "active": "{{name}}: aktywna"
     }
   },
   "automationBuilder": {
@@ -9521,7 +9538,6 @@
     "search": "Szukaj rozmów",
     "recent": "Ostatnie rozmowy",
     "history": "Historia rozmów",
-    "active": "Aktywne",
     "archived": "Archiwalne",
     "archivedThreads": "Zarchiwizowane rozmowy",
     "showArchived": "Pokaż archiwum",
@@ -9589,6 +9605,16 @@
       "responseInProgress": "W tej rozmowie trwa już generowanie odpowiedzi.",
       "responseInactive": "Ta odpowiedź nie jest już aktywna.",
       "invalidToolInput": "Asystent nie mógł przetworzyć tego żądania. Spróbuj ponownie."
+    },
+    "historyTitle": "Historia",
+    "periods": {
+      "today": "Dzisiaj",
+      "last7Days": "Ostatnie 7 dni",
+      "earlier": "Wcześniej"
+    },
+    "views": {
+      "chat": "Mój czat",
+      "conversations": "Wszystkie rozmowy"
     }
   },
   "tenant": {
@@ -10618,7 +10644,8 @@
     "label": "Widok kursów",
     "catalogue": "Katalog",
     "table": "Zarządzanie kursami",
-    "list": "Lista kursów"
+    "list": "Lista kursów",
+    "paths": "Ścieżki rozwoju"
   },
   "platformFeatures": {
     "needsSetup": {
@@ -11290,5 +11317,25 @@
       "dialogDescription": "Zdobyte: {{earned}} z {{total}}. Odznaki przyznają się same, gdy spełnisz warunek.",
       "toEarn": "do zdobycia"
     }
+  },
+  "pageDescriptions": {
+    "users": "Wszystkie osoby w organizacji, ich role, grupy i status.",
+    "groups": "Grupy porządkują przypisywanie kursów, terminy i raporty. Osoba może należeć do kilku.",
+    "categories": "Kategorie grupują kursy w katalogu.",
+    "promotionCodes": "Kody rabatowe na płatne kursy.",
+    "quizGrading": "Odpowiedzi otwarte, które czekają na ocenę.",
+    "activityLogs": "Kto, co i kiedy zmienił na platformie.",
+    "courses": "Twórz, publikuj i porządkuj kursy.",
+    "assistant": "Pytaj o swoje kursy i materiały.",
+    "settings": "Twoje konto i sposób działania platformy.",
+    "notifications": "Ogłoszenia i wiadomości systemowe."
+  },
+  "learningOverview": {
+    "allCourses": "we wszystkich kursach",
+    "overdue": "Po terminie",
+    "overdueCaption": "minął termin, nieukończone",
+    "completed": "Ukończone",
+    "completedCaption": "z przypisanych kursów",
+    "courses": "Kursy i postępy"
   }
 }

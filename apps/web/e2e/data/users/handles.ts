@@ -1,5 +1,10 @@
 import type { SupportedLanguages } from "@repo/shared";
 
+export const PEOPLE_VIEW_SWITCH_HANDLES = {
+  SWITCH: "people-view-switch",
+  option: (view: "users" | "groups") => `people-view-switch-${view}`,
+} as const;
+
 export const USERS_PAGE_HANDLES = {
   PAGE: "users-page",
   HEADING: "users-page-heading",

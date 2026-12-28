@@ -35,3 +35,8 @@ export const REPORTS_HANDLES = {
   EXPORT_SPREADSHEET: "reports-export-spreadsheet",
   EXPORT_DOWNLOAD: "reports-export-download",
 } as const;
+
+export const LEARNING_OVERVIEW_HANDLES = {
+  ROOT: "learning-overview",
+  OVERDUE: "learning-overview-overdue",
+} as const;

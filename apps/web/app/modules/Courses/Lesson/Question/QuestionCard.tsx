@@ -52,7 +52,7 @@ export const QuestionCard = ({
     <fieldset
       aria-labelledby={titleId}
       aria-describedby={instructionId}
-      className="flex min-w-0 flex-col gap-2 rounded-lg border border-neutral-200 bg-white p-8"
+      className="flex min-w-0 flex-col gap-2 rounded-mds-card border border-mds-border bg-mds-bg-surface p-8"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="details uppercase text-primary-700">

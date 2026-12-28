@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 
 import { useStudentDashboardSummary } from "~/api/queries/useStudentDashboardSummary";
 import DefaultPhotoCourse from "~/assets/svgs/default-photo-course.svg";
+import { DateTile } from "~/components/DateTile/DateTile";
 import { cn } from "~/lib/utils";
 
 import {
@@ -66,37 +67,35 @@ export function WidgetStudentRequiredCourse({
     }
 
     return (
-      <div className={isCompact ? "space-y-2" : "space-y-3"}>
+      <div className="divide-y divide-mds-border">
         {courses.map((course) => (
           <Link
             key={course.courseId}
             to={`/course/${course.slug}`}
             data-testid={DASHBOARD_STUDENT_HANDLES.requiredCourse(course.courseId)}
             className={cn(
-              "group flex items-center rounded-mds-card border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2",
-              isCompact ? "min-h-0 gap-2 py-1 pl-1 pr-2" : "min-h-24 gap-3 py-2 pl-2 pr-3",
-              {
-                "border-error-100 bg-error-50 hover:border-error-300":
-                  course.urgency === STUDENT_COURSE_URGENCY.OVERDUE,
-                "border-warning-200 bg-warning-50 hover:border-warning-300":
-                  course.urgency === STUDENT_COURSE_URGENCY.DUE_SOON,
-                "border-neutral-100 hover:border-primary-200 hover:bg-primary-50":
-                  course.urgency === STUDENT_COURSE_URGENCY.SCHEDULED ||
-                  course.urgency === STUDENT_COURSE_URGENCY.NO_DEADLINE,
-              },
+              "group flex items-center gap-mds-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2",
+              isCompact ? "py-mds-8" : "py-mds-12",
             )}
           >
-            <img
-              src={course.thumbnailUrl || DefaultPhotoCourse}
-              alt=""
-              className={cn(
-                "shrink-0 rounded-mds-control object-cover",
-                isCompact ? "h-12 w-16" : "h-16 w-24",
-              )}
-              onError={(event) => {
-                event.currentTarget.src = DefaultPhotoCourse;
-              }}
-            />
+            {course.dueDate ? (
+              <DateTile
+                date={course.dueDate}
+                isUrgent={
+                  course.urgency === STUDENT_COURSE_URGENCY.OVERDUE ||
+                  course.urgency === STUDENT_COURSE_URGENCY.DUE_SOON
+                }
+              />
+            ) : (
+              <img
+                src={course.thumbnailUrl || DefaultPhotoCourse}
+                alt=""
+                className="size-12 shrink-0 rounded-mds-card object-cover"
+                onError={(event) => {
+                  event.currentTarget.src = DefaultPhotoCourse;
+                }}
+              />
+            )}
             <div className="min-w-0 flex-1">
               <span
                 data-testid={DASHBOARD_STUDENT_HANDLES.requiredCourseUrgency(course.urgency)}
@@ -147,7 +146,7 @@ export function WidgetStudentRequiredCourse({
         iconClassName={metadata.iconClassName}
         iconContainerClassName={metadata.iconContainerClassName}
       />
-      <DashboardWidgetContent className={isCompact ? "px-2 pb-2" : "px-3 pb-3"}>
+      <DashboardWidgetContent className={isCompact ? "px-4 pb-2" : "px-5 pb-3"}>
         {renderWidgetContent()}
       </DashboardWidgetContent>
       {courses.length > 0 && !isCompact && (

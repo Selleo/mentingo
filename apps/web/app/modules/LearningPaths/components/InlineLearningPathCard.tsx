@@ -253,11 +253,11 @@ export function InlineLearningPathCard({
 
   return (
     <article
-      className="relative rounded-2xl bg-white focus-within:z-30"
+      className="relative rounded-mds-card bg-mds-bg-surface focus-within:z-30"
       data-testid={LEARNING_PATH_CARD_HANDLES.card(learningPath.id)}
     >
-      <header className="relative isolate rounded-2xl bg-white">
-        <div className="relative aspect-video w-full overflow-hidden rounded-t-2xl bg-primary-100">
+      <header className="relative isolate rounded-mds-card bg-mds-bg-surface">
+        <div className="relative aspect-[3/1] min-h-40 w-full overflow-hidden rounded-t-mds-card bg-primary-100">
           <img
             src={displayThumbnailUrl || DefaultPhotoCourse}
             alt={optimisticDisplayLearningPath.title || t("learningPathsView.detailsTitle")}
@@ -334,7 +334,7 @@ export function InlineLearningPathCard({
             fallback={t("adminLearningPathsView.table.untitled")}
             canEdit={canEdit}
             className={cn(
-              "h1 w-full font-gothic text-2xl font-semibold leading-tight text-neutral-950 md:text-4xl",
+              "w-full font-mds-display text-xl font-semibold leading-tight text-mds-text",
               { "-mx-3": canEdit },
             )}
             wrap
@@ -350,7 +350,7 @@ export function InlineLearningPathCard({
             multiline
             testId={LEARNING_PATH_CARD_HANDLES.DESCRIPTION}
             displayTextClassName="line-clamp-4"
-            className={cn("w-full text-sm font-normal leading-6 text-neutral-800 md:text-base", {
+            className={cn("w-full text-sm font-normal leading-6 text-mds-text-body", {
               "-mx-3": canEdit,
             })}
             onSave={(description) => handleTextUpdate({ description })}
@@ -386,7 +386,7 @@ export function InlineLearningPathCard({
       </header>
 
       <section className="relative z-10 flex flex-col gap-4 px-5 pb-6 pt-4 md:px-6 md:pb-6">
-        <h3 className="text-lg font-bold text-neutral-950">
+        <h3 className="text-base font-bold text-mds-text">
           {t("learningPathsView.detail.courses")}
         </h3>
 

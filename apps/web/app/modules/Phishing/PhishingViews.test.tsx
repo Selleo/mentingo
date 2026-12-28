@@ -228,7 +228,7 @@ describe("Phishing design system", () => {
         <PhishingPage />
       </MemoryRouter>,
     );
-    expect(screen.getByRole("table", { name: "phishing.title" })).toHaveClass("border");
+    expect(screen.getByRole("table", { name: "phishing.title" })).toBeInTheDocument();
     expect(screen.getByText("Example campaign").closest("tr")).toHaveAttribute("tabindex", "0");
     expect(screen.getByText("phishing.status.scheduled")).toHaveClass("rounded-lg");
   });

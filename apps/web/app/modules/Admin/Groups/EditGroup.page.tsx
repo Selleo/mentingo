@@ -10,6 +10,7 @@ import { EditGroupForm } from "~/modules/Admin/Groups/components/EditGroupForm";
 import { GroupLanguageSelector } from "~/modules/Admin/Groups/components/GroupLanguageSelector";
 import Loader from "~/modules/common/Loader/Loader";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
+import { LearningOverview } from "~/modules/Reports/components/LearningOverview";
 import { setPageTitle } from "~/utils/setPageTitle";
 
 import { GROUP_PAGE_HANDLES } from "../../../../e2e/data/groups/handles";
@@ -74,6 +75,9 @@ const EditGroup = (): ReactElement => {
           language={effectiveLanguage}
           languageSelector={<GroupLanguageSelector group={data} {...selectorProps} />}
         />
+        <div className="mt-mds-32">
+          <LearningOverview scope={{ type: "group", id: data.id, label: data.name }} />
+        </div>
       </div>
     </PageWrapper>
   );

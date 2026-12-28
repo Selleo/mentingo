@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
 
 import { PageWrapper } from "~/components/PageWrapper";
+import { CoursesViewToggle } from "~/modules/Courses/components/CoursesViewToggle";
+import { COURSES_CATALOGUE_PATH, COURSES_VIEWS } from "~/modules/Courses/utils/coursesView";
 
 import { LEARNING_PATHS_PAGE_HANDLES } from "../../../../../e2e/data/learning-paths/handles";
 
@@ -15,6 +17,7 @@ export function AdminLearningPathsPageContent() {
     <PageWrapper
       className="mb-8"
       breadcrumbs={[
+        { title: t("navigationSideBar.courses"), href: COURSES_CATALOGUE_PATH },
         {
           title: t("adminLearningPathsView.breadcrumbs.learningPaths"),
           href: "/development-paths",
@@ -26,6 +29,7 @@ export function AdminLearningPathsPageContent() {
         data-testid={LEARNING_PATHS_PAGE_HANDLES.ADMIN_PAGE}
       >
         <AdminLearningPathsHeader />
+        <CoursesViewToggle active={COURSES_VIEWS.PATHS} />
         <AdminLearningPathsList />
         <AdminLearningPathsCreatePanel />
       </section>

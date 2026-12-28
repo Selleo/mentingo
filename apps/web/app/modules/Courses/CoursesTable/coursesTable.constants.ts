@@ -24,6 +24,9 @@ export const COURSES_TABLE_SORT_FIELDS = {
   createdAt: "creationDate",
 } as const;
 
+/** Sorted from the course column, which shows the category under the title. */
+export const COURSES_TABLE_HIDDEN_COLUMNS = { category: false };
+
 export const COURSES_TABLE_DEFAULT_PAGE_SIZE = 20;
 
 /** The query an unfiltered table runs; prefetching it makes the view switch instant. */

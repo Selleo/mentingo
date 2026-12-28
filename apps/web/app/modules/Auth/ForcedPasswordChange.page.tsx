@@ -52,7 +52,10 @@ export default function ForcedPasswordChangePage() {
 
   return (
     <FormProvider {...methods}>
-      <Card className="mx-auto w-full max-w-md" data-testid="forced-password-change-page">
+      <Card
+        className="mx-auto w-full max-w-md lg:border-0"
+        data-testid="forced-password-change-page"
+      >
         <form onSubmit={handleSubmit(onSubmit)}>
           <CardHeader>
             <CardTitle className="text-2xl">{t("forcedPasswordChangeView.header")}</CardTitle>

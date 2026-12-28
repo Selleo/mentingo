@@ -70,7 +70,7 @@ export function CourseActivityPanel({
   children: ReactNode;
 }) {
   return (
-    <section className="flex min-w-0 flex-col rounded-lg border border-neutral-200 bg-white p-5">
+    <section className="flex min-w-0 flex-col rounded-mds-card border border-mds-border bg-mds-bg-surface p-5">
       <h3 className="body-base-md flex items-center gap-2 text-neutral-950">
         <PanelIcon className="size-4 text-neutral-800" aria-hidden="true" />
         {title}

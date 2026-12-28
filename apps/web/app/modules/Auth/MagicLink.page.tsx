@@ -4,7 +4,6 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { useCreateMagicLink } from "~/api/mutations/useCreateMagicLink";
-import { useGlobalSettingsSuspense } from "~/api/queries/useGlobalSettings";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
@@ -26,9 +25,6 @@ export default function MagicLinkPage() {
   const { mutateAsync: createMagicLink, isPending } = useCreateMagicLink();
   const { toast } = useToast();
   const { t } = useTranslation();
-  const {
-    data: { loginBackgroundImageS3Key },
-  } = useGlobalSettingsSuspense();
 
   const {
     register,
@@ -49,18 +45,11 @@ export default function MagicLinkPage() {
 
   return (
     <>
-      {loginBackgroundImageS3Key && (
-        <div
-          className="absolute inset-0 -z-10"
-          style={{
-            backgroundImage: `url(${loginBackgroundImageS3Key}) `,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        />
-      )}
       <div className="flex min-h-screen flex-col items-center justify-center px-4 py-12">
-        <Card className="mx-auto w-full max-w-md" data-testid={MAGIC_LINK_PAGE_HANDLES.PAGE}>
+        <Card
+          className="mx-auto w-full max-w-md lg:border-0"
+          data-testid={MAGIC_LINK_PAGE_HANDLES.PAGE}
+        >
           <CardHeader>
             <CardTitle className="mt-6 text-center text-3xl font-bold tracking-tight">
               {t("magicLinkView.header")}

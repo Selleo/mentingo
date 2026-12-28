@@ -330,14 +330,10 @@
     "session": "Session",
     "context": "Contexte",
     "activity": "Activité",
-    "filters": "Filtres",
     "details": "Détails",
-    "selectConversation": "Sélectionnez une conversation",
-    "pageSize": "Conversations par page",
     "conversation": "Conversation",
     "source": "Cours",
     "view": "Voir la conversation",
-    "title": "Conversations IA",
     "description": "Consultez les sessions de pratique et les leçons avec le mentor IA.",
     "owner": "Utilisateur",
     "loading": "Chargement…",
@@ -784,7 +780,8 @@
         "dueSoonTitle": "Cours obligatoires bientôt à échéance",
         "goToCourse": "Accéder au cours",
         "affected_one": "{{count}} apprenant concerné",
-        "affected_other": "{{count}} apprenants concernés"
+        "affected_other": "{{count}} apprenants concernés",
+        "courseCounts": "En retard : {{overdue}} · Bientôt : {{dueSoon}}"
       },
       "incomplete_courses": {
         "title": "Cours incomplets",
@@ -840,6 +837,12 @@
       "gamification": {
         "title": "Niveau et succès"
       }
+    },
+    "kpis": {
+      "details": "Détails",
+      "activeLearnersCaption": "de tous les apprenants",
+      "coursesAtRisk": "Cours aux échéances menacées",
+      "coursesAtRiskCaption": "en retard ou bientôt à échéance"
     }
   },
   "todoTasks": {
@@ -1320,7 +1323,6 @@
     }
   },
   "navigationSideBar": {
-    "ai": "AI",
     "aiAssistant": "Assistant IA",
     "settings": "Paramètres",
     "logout": "Déconnexion",
@@ -1342,6 +1344,7 @@
     "categories": "Catégories",
     "users": "Utilisateurs",
     "groups": "Groupes",
+    "usersAndGroups": "Utilisateurs et groupes",
     "articles": "Base de connaissances",
     "news": "Actualités",
     "providerInformation": "Informations",
@@ -1365,7 +1368,12 @@
     "reports": "Rapports",
     "leaderboards": "Classements",
     "gamification": "Gamification",
-    "forum": "Forum"
+    "forum": "Forum",
+    "aiMentorCard": {
+      "title": "Entraînez-vous avec le Mentor IA",
+      "description": "Répétez une conversation difficile avant de l’avoir.",
+      "action": "Commencer"
+    }
   },
   "microsoftCalendar": {
     "title": "Calendrier Microsoft",
@@ -2406,7 +2414,7 @@
       "status": "Statut",
       "sharedCourse": "Partagé",
       "createdAt": "Date de création",
-      "duration": "Durée"
+      "enrolled": "Inscrits"
     },
     "lessonCard": {
       "mappedTypes": {
@@ -2908,7 +2916,6 @@
     },
     "breadcrumbs": {
       "users": "Utilisateurs",
-      "userDetails": "Détails de l'utilisateur",
       "back": "Retour"
     }
   },
@@ -3157,7 +3164,11 @@
       "createNew": "Créer",
       "editGroup": "Modifier le groupe",
       "back": "Retour"
-    }
+    },
+    "memberCount_one": "{{count}} personne",
+    "memberCount_many": "{{count}} personnes",
+    "memberCount_other": "{{count}} personnes",
+    "members": "Membres"
   },
   "enrollCourseView": {
     "toast": {
@@ -4402,6 +4413,11 @@
       "providerNotConfigured": "Cette méthode de connexion n'est pas encore configurée. Veuillez contacter votre administrateur.",
       "providerError": "Impossible de récupérer les informations de votre compte auprès du fournisseur de connexion. Veuillez réessayer.",
       "unknown": "La connexion a échoué. Veuillez réessayer."
+    },
+    "subHeader": "Connectez-vous pour retrouver vos cours.",
+    "panel": {
+      "title": "Un apprentissage qui reste",
+      "description": "Vos cours, échéances et progrès au même endroit."
     }
   },
   "magicLinkView": {
@@ -5310,6 +5326,15 @@
     "deleteDialog": {
       "title": "Supprimer l'annonce",
       "description": "Cette annonce sera supprimée pour tout le monde."
+    },
+    "days": {
+      "today": "Aujourd’hui",
+      "yesterday": "Hier"
+    },
+    "settingsCard": {
+      "title": "Paramètres de notification",
+      "description": "Choisissez les notifications que vous recevez.",
+      "action": "Modifier les paramètres"
     }
   },
   "platformLogo": {
@@ -6648,10 +6673,6 @@
     "breadcrumbs": {
       "activityLogs": "Journaux d'activité"
     },
-    "emptyState": {
-      "title": "Aucun journal d'activité trouvé.",
-      "description": "Lorsque des actions se produisent sur la plateforme, elles apparaîtront ici."
-    },
     "details": {
       "before": "Avant",
       "after": "Après",
@@ -6662,8 +6683,7 @@
     },
     "fallbacks": {
       "unknown": "Inconnu",
-      "nameUnavailable": "Nom indisponible",
-      "notAvailable": "s/o"
+      "nameUnavailable": "Nom indisponible"
     },
     "resourceSummaries": {
       "platformSettings": "Paramètres de la plateforme",
@@ -6675,8 +6695,6 @@
       "users_other": "{{count}} utilisateurs"
     },
     "labels": {
-      "action": "Action :",
-      "entity": "Ressource :",
       "resource": "Ressource :"
     },
     "actions": {
@@ -6749,13 +6767,6 @@
       "global_settings": "Paramètres"
     },
     "table": {
-      "datetime": "Dateheure",
-      "email": "Adresse e-mail",
-      "action": "Action",
-      "resource": "Ressource",
-      "resourceName": "Nom de la ressource",
-      "details": "Détails",
-      "showDetails": "Afficher les détails",
       "loading": "Chargement des journaux d'activité...",
       "empty": "Aucun journal d'activité trouvé."
     }
@@ -8420,12 +8431,13 @@
       "archived": "Archivée"
     },
     "table": {
-      "name": "Nom de l’automatisation",
       "status": "Statut",
       "updatedAt": "Mise à jour",
-      "menu": "Menu",
       "manage": "Gérer",
-      "empty": "Aucune automatisation. Cliquez sur Créer une automatisation pour en ajouter une."
+      "empty": "Aucune automatisation. Cliquez sur Créer une automatisation pour en ajouter une.",
+      "emailCount_one": "{{count}} e-mail",
+      "emailCount_many": "{{count}} e-mails",
+      "emailCount_other": "{{count}} e-mails"
     },
     "drawer": {
       "title": "Détails de l’automatisation",
@@ -8438,6 +8450,11 @@
       "activate": "Activer",
       "pause": "Désactiver",
       "archive": "Archiver"
+    },
+    "card": {
+      "when": "Quand",
+      "then": "Alors",
+      "active": "{{name}} : active"
     }
   },
   "automationBuilder": {
@@ -8925,7 +8942,6 @@
     "search": "Rechercher des conversations",
     "recent": "Conversations récentes",
     "history": "Historique des conversations",
-    "active": "Actives",
     "archived": "Archivées",
     "archivedThreads": "Conversations archivées",
     "showArchived": "Afficher les archives",
@@ -8993,6 +9009,16 @@
       "responseInProgress": "Une réponse est déjà en cours de génération dans cette conversation.",
       "responseInactive": "Cette réponse n’est plus active.",
       "invalidToolInput": "L’assistant n’a pas pu traiter cette demande. Réessayez."
+    },
+    "historyTitle": "Historique",
+    "periods": {
+      "today": "Aujourd’hui",
+      "last7Days": "7 derniers jours",
+      "earlier": "Plus tôt"
+    },
+    "views": {
+      "chat": "Mon chat",
+      "conversations": "Toutes les conversations"
     }
   },
   "tenant": {
@@ -9978,7 +10004,8 @@
     "label": "Vue des cours",
     "catalogue": "Catalogue",
     "table": "Tableau",
-    "list": "Liste des cours"
+    "list": "Liste des cours",
+    "paths": "Parcours de développement"
   },
   "platformFeatures": {
     "needsSetup": {
@@ -10634,5 +10661,25 @@
       "dialogDescription": "Obtenus : {{earned}} sur {{total}}. Les badges sont attribués automatiquement dès que la condition est remplie.",
       "toEarn": "à obtenir"
     }
+  },
+  "pageDescriptions": {
+    "users": "Toutes les personnes de votre organisation, avec leurs rôles, groupes et statut.",
+    "groups": "Les groupes organisent les cours attribués, les échéances et les rapports. Une personne peut appartenir à plusieurs groupes.",
+    "categories": "Les catégories regroupent les cours du catalogue.",
+    "promotionCodes": "Codes de réduction pour les cours payants.",
+    "quizGrading": "Réponses ouvertes en attente de notation.",
+    "activityLogs": "Qui a modifié quoi sur la plateforme, et quand.",
+    "courses": "Créez, publiez et organisez les cours.",
+    "assistant": "Posez vos questions sur vos cours et vos supports.",
+    "settings": "Votre compte et le fonctionnement de la plateforme.",
+    "notifications": "Annonces et messages du système."
+  },
+  "learningOverview": {
+    "allCourses": "sur tous les cours",
+    "overdue": "En retard",
+    "overdueCaption": "échéance dépassée, non terminés",
+    "completed": "Terminés",
+    "completedCaption": "des cours attribués",
+    "courses": "Cours et progression"
   }
 }

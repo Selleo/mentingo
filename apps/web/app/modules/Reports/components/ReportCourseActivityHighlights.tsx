@@ -56,7 +56,7 @@ export function CourseActivityHighlights({
       {highlights.map(({ key, icon: HighlightIcon, label, value, context }) => (
         <article
           key={key}
-          className="flex min-w-0 flex-col gap-1 rounded-lg border border-neutral-200 bg-white p-5"
+          className="flex min-w-0 flex-col gap-1 rounded-mds-card border border-mds-border bg-mds-bg-surface p-5"
         >
           <p className="body-sm-md flex items-center gap-2 text-neutral-800">
             <HighlightIcon className="size-4 shrink-0 text-neutral-800" aria-hidden="true" />

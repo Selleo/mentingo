@@ -8388,7 +8388,7 @@
             "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
           ],
           "actions": [
-            "Open Categories and search/sort the list.",
+            "Choose Edit categories in the course catalogue and search/sort the list.",
             "Open a category to inspect its localized title."
           ],
           "outcomes": [
@@ -8656,7 +8656,7 @@
             "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
           ],
           "actions": [
-            "Open Groups and search/sort the list.",
+            "Open Users and groups, switch to Groups and search/sort the list.",
             "Select an individual group or visible range and open its details."
           ],
           "outcomes": [
@@ -9058,7 +9058,7 @@
             "Prepared synthetic conversations and saved evaluations exist; reviewing them must not call an AI provider."
           ],
           "actions": [
-            "Open AI Conversations.",
+            "Open AI Assistant and switch to All conversations.",
             "Filter by type, status, date or title and choose a staged conversation."
           ],
           "outcomes": [

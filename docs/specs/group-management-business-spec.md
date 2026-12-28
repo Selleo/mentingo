@@ -17,7 +17,8 @@ The main workflow starts in the admin group list. An administrator browses or se
 
 ## Feature Functions
 
-- Browse, search, sort, paginate, and select individual groups or a visible range from the admin list.
+- Browse, search, sort, paginate, and select individual groups or a visible range from the admin list, shown as cards with members and member count.
+- See a group's average progress, overdue courses, completions, valid certificates, and results per course on its page, when the admin can also read reports.
 - Create groups with a base language, name, and characteristic.
 - Edit group details in the selected language.
 - Add, remove, and switch group language variants while protecting the base language.
@@ -33,7 +34,7 @@ Localized group details also help multilingual organizations keep administrative
 
 ## How It Works
 
-Admins manage groups from `/admin/groups`. The list supports search, sorting, row selection, and bulk actions. Holding Shift selects the visible range between two rows even after the list has been sorted. Creating or editing a group uses a localized form, so the admin can maintain the group label and characteristic in the appropriate language.
+Admins manage groups from `/admin/groups`. The list supports search, sorting, row selection, and bulk actions. Holding Shift selects the visible range between two rows even after the list has been sorted. Creating or editing a group uses a localized form, so the admin can maintain the group label and characteristic in the appropriate language. Below the form, admins with report access see the group's learning results, taken from the same data as Reports.
 
 Groups are reused outside the group section. User management can set a user's group membership, course enrollment can assign whole groups to courses, and enrolled-user views can show whether a learner is enrolled directly or through a group.
 

@@ -41,6 +41,17 @@ export const getTabNavItemClassName = (isActive: boolean) =>
     !isActive && "text-mds-text-muted hover:text-mds-text",
   );
 
+/** The same look for a Radix `TabsList`, for views that need tab roles and panels. */
+export const tabNavListClassName = cn(
+  tabNavClassName,
+  "h-auto w-full justify-start rounded-none bg-transparent p-0",
+);
+
+export const tabNavTriggerClassName = cn(
+  getTabNavItemClassName(false),
+  "gap-mds-8 rounded-none px-0 shadow-none data-[state=active]:bg-transparent data-[state=active]:text-mds-text data-[state=active]:shadow-none data-[state=active]:after:bg-primary-700",
+);
+
 type TabNavItemProps = Omit<ComponentPropsWithoutRef<"button">, "type"> & {
   isActive: boolean;
 };

@@ -5,11 +5,20 @@ import { Button } from "~/components/ui/button";
 import { Calendar } from "~/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
 import { cn } from "~/lib/utils";
-import { getDateLabel } from "~/modules/ActivityLogs/activityLogs.filters";
 
 import type { Locale } from "date-fns";
 
-type ActivityLogDateFilterProps = {
+export const getDateLabel = (value: string | undefined, placeholder: string, locale: Locale) => {
+  if (!value) return placeholder;
+
+  const selectedDate = parseISO(value);
+
+  if (Number.isNaN(selectedDate.getTime())) return placeholder;
+
+  return format(selectedDate, "PPP", { locale });
+};
+
+type DateFilterProps = {
   value?: string;
   placeholder: string;
   calendarLocale: Locale;
@@ -18,14 +27,15 @@ type ActivityLogDateFilterProps = {
   onChange: (value: string | undefined) => void;
 };
 
-export function ActivityLogDateFilter({
+/** One day picked from a calendar, kept as `yyyy-MM-dd`, for table toolbars. */
+export function DateFilter({
   value,
   placeholder,
   calendarLocale,
   minDate,
   maxDate,
   onChange,
-}: ActivityLogDateFilterProps) {
+}: DateFilterProps) {
   const selectedDate = value ? parseISO(value) : undefined;
   const hasValidDate = Boolean(selectedDate && !Number.isNaN(selectedDate.getTime()));
 
@@ -36,7 +46,7 @@ export function ActivityLogDateFilter({
           type="button"
           variant="field"
           size="sm"
-          className={cn("w-full max-w-[320px] sm:w-[180px]", {
+          className={cn("w-full max-w-xs sm:w-44", {
             "text-mds-text-placeholder": !hasValidDate,
           })}
         >

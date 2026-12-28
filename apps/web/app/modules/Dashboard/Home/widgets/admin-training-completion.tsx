@@ -41,11 +41,11 @@ export function WidgetAdminTrainingCompletion({
   const chartConfig = {
     completed: {
       label: t("dashboardHome.widgets.training_completion.completed"),
-      color: "var(--success-500)",
+      color: "var(--primary-700)",
     },
     inProgress: {
       label: t("dashboardHome.widgets.training_completion.inProgress"),
-      color: "var(--warning-500)",
+      color: "var(--primary-300)",
     },
     notStarted: {
       label: t("dashboardHome.widgets.training_completion.notStarted"),

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { Icon } from "~/components/Icon";
+import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { Button } from "~/components/ui/button";
 
 import type { ReactNode } from "react";
@@ -25,28 +26,29 @@ export const GroupHeader = ({
   const { t } = useTranslation();
 
   return (
-    <div className="flex flex-col justify-between gap-2 md:flex-row">
-      <h2 data-testid={headingTestId} className="h5 md:h3">
-        {title}
-      </h2>
-      <div className="flex gap-3">
-        <Button
-          data-testid={cancelButtonTestId}
-          variant="outline"
-          onClick={handleCancel}
-          className="flex w-full items-center justify-center gap-2 md:w-fit"
-        >
-          <Icon name="IconX" className="size-5" /> {t("adminGroupsView.newGroup.cancel")}
-        </Button>
-        <Button
-          data-testid={submitButtonTestId}
-          variant="primary"
-          onClick={handlePublish}
-          className="flex w-full items-center justify-center gap-2 md:w-fit"
-        >
-          <Icon name="Checkmark" className="size-5" /> {t("adminGroupsView.newGroup.submit")}
-        </Button>
-      </div>
-    </div>
+    <PageHeader
+      title={title}
+      headingTestId={headingTestId}
+      actions={
+        <>
+          <Button
+            data-testid={cancelButtonTestId}
+            variant="outline"
+            onClick={handleCancel}
+            className="flex w-full items-center justify-center gap-2 md:w-fit"
+          >
+            <Icon name="IconX" className="size-5" /> {t("adminGroupsView.newGroup.cancel")}
+          </Button>
+          <Button
+            data-testid={submitButtonTestId}
+            variant="primary"
+            onClick={handlePublish}
+            className="flex w-full items-center justify-center gap-2 md:w-fit"
+          >
+            <Icon name="Checkmark" className="size-5" /> {t("adminGroupsView.newGroup.submit")}
+          </Button>
+        </>
+      }
+    />
   );
 };

@@ -17,6 +17,8 @@ Frontend visibility is not authorization. Every data endpoint independently enfo
 
 ## Dashboard composition
 
+People who can read reports, for the organization or for the groups they manage, see key figures above the cards: active learners in the last 30 days, course completion rate, courses with deadlines at risk, and valid certificates. They respect the reader's report scope, are not part of the widget catalog, and cannot be moved or hidden. The deadlines figure opens a report limited to unfinished learning that is overdue or due within 7 days; the others open Reports.
+
 The backend exposes one canonical widget catalog:
 
 - `ai_mentor_practice`

@@ -330,14 +330,10 @@
     "session": "Relace",
     "context": "Kontext",
     "activity": "Aktivita",
-    "filters": "Filtry",
     "details": "Podrobnosti",
-    "selectConversation": "Vyberte konverzaci",
-    "pageSize": "Konverzace na stránku",
     "conversation": "Konverzace",
     "source": "Kurz",
     "view": "Zobrazit konverzaci",
-    "title": "Konverzace s AI",
     "description": "Prohlížejte cvičné relace a lekce s AI mentorem.",
     "owner": "Uživatel",
     "loading": "Načítání…",
@@ -774,7 +770,8 @@
         "goToCourse": "Přejít na kurz",
         "affected_one": "{{count}} dotčený účastník",
         "affected_few": "{{count}} dotčení účastníci",
-        "affected_other": "{{count}} dotčených účastníků"
+        "affected_other": "{{count}} dotčených účastníků",
+        "courseCounts": "Po termínu: {{overdue}} · Brzy: {{dueSoon}}"
       },
       "incomplete_courses": {
         "title": "Nedokončené kurzy",
@@ -846,6 +843,12 @@
       "gamification": {
         "title": "Úroveň a úspěchy"
       }
+    },
+    "kpis": {
+      "details": "Podrobnosti",
+      "activeLearnersCaption": "ze všech studentů",
+      "coursesAtRisk": "Kurzy s ohroženým termínem",
+      "coursesAtRiskCaption": "po termínu nebo krátce před ním"
     }
   },
   "todoTasks": {
@@ -1327,7 +1330,6 @@
     }
   },
   "navigationSideBar": {
-    "ai": "AI",
     "aiAssistant": "AI asistent",
     "settings": "Nastavení",
     "logout": "Odhlášení",
@@ -1349,6 +1351,7 @@
     "categories": "Kategorie",
     "users": "Uživatelé",
     "groups": "Skupiny",
+    "usersAndGroups": "Uživatelé a skupiny",
     "articles": "Znalostní základna",
     "news": "Zprávy",
     "providerInformation": "Informace",
@@ -1371,7 +1374,12 @@
     "reports": "Přehledy",
     "leaderboards": "Žebříčky",
     "gamification": "Gamifikace",
-    "forum": "Fórum"
+    "forum": "Fórum",
+    "aiMentorCard": {
+      "title": "Trénujte s AI mentorem",
+      "description": "Vyzkoušejte si obtížný rozhovor předem.",
+      "action": "Začít"
+    }
   },
   "microsoftCalendar": {
     "title": "Kalendář Microsoft",
@@ -2416,7 +2424,7 @@
       "status": "Postavení",
       "sharedCourse": "Sdíleno",
       "createdAt": "Vytvořeno v",
-      "duration": "Délka"
+      "enrolled": "Zapsaní"
     },
     "lessonCard": {
       "mappedTypes": {
@@ -2919,7 +2927,6 @@
     },
     "breadcrumbs": {
       "users": "Uživatelé",
-      "userDetails": "Podrobnosti o uživateli",
       "back": "Zadní"
     }
   },
@@ -3168,7 +3175,12 @@
       "createNew": "Vytvořit nový",
       "editGroup": "Upravit skupinu",
       "back": "Zadní"
-    }
+    },
+    "memberCount_one": "{{count}} osoba",
+    "memberCount_few": "{{count}} osoby",
+    "memberCount_many": "{{count}} osoby",
+    "memberCount_other": "{{count}} osob",
+    "members": "Členové"
   },
   "enrollCourseView": {
     "toast": {
@@ -4648,6 +4660,11 @@
       "providerNotConfigured": "Tento způsob přihlášení zatím není nastaven. Obraťte se prosím na správce.",
       "providerError": "Nepodařilo se získat údaje o vašem účtu od poskytovatele přihlášení. Zkuste to prosím znovu.",
       "unknown": "Přihlášení se nezdařilo. Zkuste to prosím znovu."
+    },
+    "subHeader": "Přihlaste se a vraťte se ke svým kurzům.",
+    "panel": {
+      "title": "Učení, které zůstane v hlavě",
+      "description": "Vaše kurzy, termíny a pokrok na jednom místě."
     }
   },
   "magicLinkView": {
@@ -5587,6 +5604,15 @@
     "deleteDialog": {
       "title": "Odstranit oznámení",
       "description": "Toto oznámení bude odebráno všem."
+    },
+    "days": {
+      "today": "Dnes",
+      "yesterday": "Včera"
+    },
+    "settingsCard": {
+      "title": "Nastavení oznámení",
+      "description": "Vyberte, která oznámení chcete dostávat.",
+      "action": "Změnit nastavení"
     }
   },
   "platformLogo": {
@@ -6183,10 +6209,6 @@
     "breadcrumbs": {
       "activityLogs": "Log aktivit"
     },
-    "emptyState": {
-      "title": "Žádné záznamy o aktivitě nebyly nalezeny.",
-      "description": "Jakmile se na platformě něco stane, zobrazí se to zde."
-    },
     "details": {
       "before": "Před",
       "after": "Po",
@@ -6197,8 +6219,7 @@
     },
     "fallbacks": {
       "unknown": "Neznámé",
-      "nameUnavailable": "Název není k dispozici",
-      "notAvailable": "n/a"
+      "nameUnavailable": "Název není k dispozici"
     },
     "resourceSummaries": {
       "platformSettings": "Nastavení platformy",
@@ -6212,8 +6233,6 @@
       "users_other": "{{count}} uživatelů"
     },
     "labels": {
-      "action": "Akce:",
-      "entity": "Zdroj:",
       "resource": "Zdroj:"
     },
     "actions": {
@@ -6286,13 +6305,6 @@
       "global_settings": "Nastavení"
     },
     "table": {
-      "datetime": "Datum a čas",
-      "email": "E-mail",
-      "action": "Akce",
-      "resource": "Zdroj",
-      "resourceName": "Název zdroje",
-      "details": "Detaily",
-      "showDetails": "Zobrazit detaily",
       "loading": "Načítání záznamů aktivit...",
       "empty": "Žádné záznamy o aktivitě nebyly nalezeny."
     }
@@ -8710,19 +8722,19 @@
       "archived": "Archivováno"
     },
     "table": {
-      "name": "Název automatizace",
       "status": "Stav",
       "trigger": "Spouštěč",
       "actions": "Akce",
       "updatedAt": "Aktualizováno",
-      "menu": "Menu",
       "manage": "Spravovat",
       "empty": "Nejsou definovány žádné automatizace. Klikněte na Vytvořit automatizaci a přidejte první.",
       "emptyFiltered": "Žádné automatizace neodpovídají aktuálním filtrům. Zkuste upravit vyhledávání nebo filtr stavu.",
       "emailCount_one": "{{count}} e-mail",
       "emailCount_other": "{{count}} e-mailů",
       "runSuccess": "Úspěšně dokončeno",
-      "runFailed": "Došlo k chybě"
+      "runFailed": "Došlo k chybě",
+      "emailCount_few": "{{count}} e-maily",
+      "emailCount_many": "{{count}} e-mailu"
     },
     "drawer": {
       "title": "Podrobnosti automatizace",
@@ -8783,6 +8795,11 @@
         "success": "Vygenerováno {{created}} automatizací (přeskočeno {{skipped}} existujících).",
         "error": "Nepodařilo se vygenerovat výchozí automatizace."
       }
+    },
+    "card": {
+      "when": "Když",
+      "then": "Pak",
+      "active": "{{name}}: aktivní"
     }
   },
   "automationBuilder": {
@@ -9436,7 +9453,6 @@
     "search": "Hledat konverzace",
     "recent": "Nedávné konverzace",
     "history": "Historie konverzací",
-    "active": "Aktivní",
     "archived": "Archivované",
     "archivedThreads": "Archivované konverzace",
     "showArchived": "Zobrazit archiv",
@@ -9504,6 +9520,16 @@
       "responseInProgress": "V této konverzaci se již generuje odpověď.",
       "responseInactive": "Tato odpověď již není aktivní.",
       "invalidToolInput": "Asistent nemohl tento požadavek zpracovat. Zkuste to znovu."
+    },
+    "historyTitle": "Historie",
+    "periods": {
+      "today": "Dnes",
+      "last7Days": "Posledních 7 dní",
+      "earlier": "Dříve"
+    },
+    "views": {
+      "chat": "Můj chat",
+      "conversations": "Všechny konverzace"
     }
   },
   "tenant": {
@@ -10533,7 +10559,8 @@
     "label": "Zobrazení kurzů",
     "catalogue": "Katalog",
     "table": "Správa kurzů",
-    "list": "Seznam kurzů"
+    "list": "Seznam kurzů",
+    "paths": "Rozvojové cesty"
   },
   "platformFeatures": {
     "needsSetup": {
@@ -11205,5 +11232,25 @@
       "dialogDescription": "Získáno: {{earned}} z {{total}}. Odznaky se udělují automaticky, jakmile splníte podmínku.",
       "toEarn": "k získání"
     }
+  },
+  "pageDescriptions": {
+    "users": "Všichni lidé v organizaci, jejich role, skupiny a stav.",
+    "groups": "Skupiny uspořádávají přiřazení kurzů, termíny a reporty. Člověk může patřit do více skupin.",
+    "categories": "Kategorie seskupují kurzy v katalogu.",
+    "promotionCodes": "Slevové kódy pro placené kurzy.",
+    "quizGrading": "Otevřené odpovědi čekající na hodnocení.",
+    "activityLogs": "Kdo, co a kdy na platformě změnil.",
+    "courses": "Vytvářejte, publikujte a uspořádávejte kurzy.",
+    "assistant": "Ptejte se na své kurzy a materiály.",
+    "settings": "Váš účet a fungování platformy.",
+    "notifications": "Oznámení a systémové zprávy."
+  },
+  "learningOverview": {
+    "allCourses": "ve všech kurzech",
+    "overdue": "Po termínu",
+    "overdueCaption": "po termínu, nedokončeno",
+    "completed": "Dokončeno",
+    "completedCaption": "z přiřazených kurzů",
+    "courses": "Kurzy a pokrok"
   }
 }

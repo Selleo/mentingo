@@ -318,7 +318,7 @@ function TrailCoursePreviewCard({
 
   return (
     <div
-      className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xl"
+      className="overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface shadow-xl"
       data-testid={LEARNING_PATH_TRAIL_HANDLES.COURSE_PREVIEW}
     >
       <div className="relative aspect-video bg-neutral-100">

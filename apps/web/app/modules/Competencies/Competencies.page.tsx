@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { useCompetenciesConfiguration } from "~/api/queries/useCompetenciesConfiguration";
+import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { PageWrapper } from "~/components/PageWrapper";
 import { LiveCreatorBoundary } from "~/modules/LiveCreators/LiveCreatorBoundary";
 
@@ -34,7 +35,7 @@ export default function CompetenciesPage() {
     return (
       <PageWrapper breadcrumbs={breadcrumbs}>
         <div className="flex flex-col gap-4">
-          <h1 className="h4 leading-tight text-neutral-950">{t("competencies.title")}</h1>
+          <PageHeader title={t("competencies.title")} />
           <CompetenciesEmpty message={t("competencies.unavailable")} />
         </div>
       </PageWrapper>
@@ -55,7 +56,6 @@ export {
   WORKSPACE_TABS,
   getDefaultWorkspaceTab,
   parseWorkspaceTab,
-  tabClassName,
   type Capabilities,
   type WorkspaceSearchParam,
   type WorkspaceTab,

@@ -1,3 +1,4 @@
+import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { PageWrapper } from "~/components/PageWrapper";
 import { Tabs, TabsContent } from "~/components/ui/tabs";
 import {
@@ -104,15 +105,15 @@ export function CompetenciesWorkspace({ capabilities }: CompetenciesWorkspacePro
       breadcrumbs={[...stateBreadcrumbs, { title: activeTabLabel, href: "/competencies" }]}
     >
       <div className="flex min-w-0 flex-col gap-6" data-testid={COMPETENCIES_HANDLES.PAGE}>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
-            <h1 className="h4 leading-tight text-neutral-950">{t("competencies.title")}</h1>
-            <p className="body-sm max-w-3xl text-neutral-800">{pageDescription}</p>
-          </div>
-          {capabilities.canManage && aiAvailable && !session && (
-            <LiveCreatorEntry domain="competencies" />
-          )}
-        </div>
+        <PageHeader
+          title={t("competencies.title")}
+          description={pageDescription}
+          actions={
+            capabilities.canManage &&
+            aiAvailable &&
+            !session && <LiveCreatorEntry domain="competencies" />
+          }
+        />
         {capabilities.canManage && <CreatorControls />}
         <Tabs value={tab} onValueChange={(value) => openTab(value as WorkspaceTab)}>
           <CompetenciesWorkspaceTabs tabs={tabs} />

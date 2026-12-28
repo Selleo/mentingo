@@ -38,7 +38,7 @@ export function ContentMarketplaceFilters({
   return (
     <section
       aria-label={t("common.dataTable.filters")}
-      className="rounded-lg border border-neutral-200 bg-white"
+      className="rounded-mds-card border border-mds-border bg-mds-bg-surface"
     >
       <div className="flex flex-wrap items-center gap-2 p-4">
         <SearchInput

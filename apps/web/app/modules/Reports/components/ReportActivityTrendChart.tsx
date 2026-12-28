@@ -27,7 +27,7 @@ export function ReportActivityTrendChart({ trend }: ReportActivityTrendChartProp
   const metricLabel = t("reports.insights.activityTrendSubtitle");
 
   return (
-    <section className="flex min-w-0 flex-col rounded-lg border border-neutral-200 bg-white p-5">
+    <section className="flex min-w-0 flex-col rounded-mds-card border border-mds-border bg-mds-bg-surface p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="body-base-md flex items-center gap-2 text-neutral-950">

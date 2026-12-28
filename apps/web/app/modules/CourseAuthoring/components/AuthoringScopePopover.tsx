@@ -140,7 +140,7 @@ export const AuthoringScopePopover = ({
         </div>
         <button
           type="button"
-          className="mb-2 flex w-full items-center gap-3 rounded-xl border border-neutral-200 bg-white px-3 py-3 text-left transition-colors hover:border-primary-300 hover:bg-primary-50"
+          className="mb-2 flex w-full items-center gap-3 rounded-mds-card border border-mds-border bg-mds-bg-surface px-3 py-3 text-left transition-colors hover:border-primary-300 hover:bg-primary-50"
           onClick={() => {
             onSelectedTargetIdsChange([]);
             onSelectedBlockIdsChange([]);

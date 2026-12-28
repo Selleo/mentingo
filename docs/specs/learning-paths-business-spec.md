@@ -54,7 +54,7 @@ In sequence mode, learners receive access to the next course only after prior co
 - Imported courses and paths store their original identifiers separately from destination identifiers. Course links and import results use destination identifiers; a repeated import finds the existing destination copy.
 
 - Learner UI lives in `apps/web/app/modules/LearningPaths`; admin UI lives in `apps/web/app/modules/Admin/LearningPaths`.
-- The development paths management view is served at `/development-paths`. Package import opens in a dialog on that view.
+- The development paths management view is served at `/development-paths`. People who can open courses reach it as a view of Courses; others see it as its own navigation entry. Package import opens in a dialog on that view.
 - Backend controllers live in `apps/api/src/learning-path/controllers`.
 - Learning-path endpoints are protected by `LearningPathsEnabledGuard`.
 - Key permissions include `PERMISSIONS.LEARNING_PATH_READ`, create/update/delete, course update, enrollment, export, and certificate permissions.

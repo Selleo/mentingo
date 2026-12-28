@@ -16,8 +16,8 @@ type LearningPathProgressBarProps = {
 
 const getSegmentClassName = (course: LearningPathCoursePreview) =>
   match(course.progress)
-    .with(COURSE_PROGRESS_STATUSES.COMPLETED, () => "bg-success-500")
-    .with(COURSE_PROGRESS_STATUSES.IN_PROGRESS, () => "bg-warning-400")
+    .with(COURSE_PROGRESS_STATUSES.COMPLETED, () => "bg-primary-700")
+    .with(COURSE_PROGRESS_STATUSES.IN_PROGRESS, () => "bg-primary-300")
     .otherwise(() => "bg-neutral-200");
 
 export function LearningPathProgressBar({ courses }: LearningPathProgressBarProps) {
@@ -35,9 +35,7 @@ export function LearningPathProgressBar({ courses }: LearningPathProgressBarProp
         <span className="text-xs font-medium text-neutral-800">
           {t("learningPathsView.progress.title")}
         </span>
-        <span className="text-xs font-semibold tabular-nums text-success-600">
-          {progressPercent}%
-        </span>
+        <span className="text-xs font-semibold tabular-nums text-mds-text">{progressPercent}%</span>
       </div>
 
       <div
@@ -63,7 +61,7 @@ export function LearningPathProgressBar({ courses }: LearningPathProgressBarProp
         ) : (
           <span className="h-full flex-1 overflow-hidden rounded-full bg-neutral-200">
             <span
-              className="block h-full rounded-full bg-success-500 transition-[width] duration-700 ease-out"
+              className="block h-full rounded-full bg-primary-700 transition-[width] duration-700 ease-out"
               style={{ width: `${progressPercent}%` }}
             />
           </span>

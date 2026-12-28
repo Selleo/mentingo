@@ -330,14 +330,10 @@
     "session": "Sesión",
     "context": "Contexto",
     "activity": "Actividad",
-    "filters": "Filtros",
     "details": "Detalles",
-    "selectConversation": "Selecciona una conversación",
-    "pageSize": "Conversaciones por página",
     "conversation": "Conversación",
     "source": "Curso",
     "view": "Ver conversación",
-    "title": "Conversaciones con IA",
     "description": "Revisa sesiones de práctica y lecciones con el mentor de IA.",
     "owner": "Usuario",
     "loading": "Cargando…",
@@ -789,7 +785,8 @@
         "dueSoonTitle": "Cursos obligatorios próximos a vencer",
         "goToCourse": "Ir al curso",
         "affected_one": "{{count}} alumno afectado",
-        "affected_other": "{{count}} alumnos afectados"
+        "affected_other": "{{count}} alumnos afectados",
+        "courseCounts": "Vencidos: {{overdue}} · Próximos: {{dueSoon}}"
       },
       "incomplete_courses": {
         "title": "Cursos incompletos",
@@ -840,6 +837,12 @@
       "gamification": {
         "title": "Nivel y logros"
       }
+    },
+    "kpis": {
+      "details": "Detalles",
+      "activeLearnersCaption": "de todos los alumnos",
+      "coursesAtRisk": "Cursos con plazos en riesgo",
+      "coursesAtRiskCaption": "vencidos o próximos a vencer"
     }
   },
   "todoTasks": {
@@ -1324,7 +1327,6 @@
     }
   },
   "navigationSideBar": {
-    "ai": "AI",
     "aiAssistant": "Asistente de IA",
     "settings": "Configuración",
     "logout": "Cerrar sesión",
@@ -1346,6 +1348,7 @@
     "categories": "Categorías",
     "users": "Usuarios",
     "groups": "Grupos",
+    "usersAndGroups": "Usuarios y grupos",
     "articles": "Base de conocimientos",
     "news": "Noticias",
     "providerInformation": "Información",
@@ -1369,7 +1372,12 @@
     "reports": "Informes",
     "leaderboards": "Clasificaciones",
     "gamification": "Gamificación",
-    "forum": "Foro"
+    "forum": "Foro",
+    "aiMentorCard": {
+      "title": "Practica con el Mentor de IA",
+      "description": "Ensaya una conversación difícil antes de tenerla.",
+      "action": "Empezar"
+    }
   },
   "microsoftCalendar": {
     "title": "Calendario de Microsoft",
@@ -2404,7 +2412,7 @@
       "status": "Estado",
       "sharedCourse": "Compartido",
       "createdAt": "Creado en",
-      "duration": "Duración"
+      "enrolled": "Inscritos"
     },
     "lessonCard": {
       "mappedTypes": {
@@ -2906,7 +2914,6 @@
     },
     "breadcrumbs": {
       "users": "Usuarios",
-      "userDetails": "Detalles del usuario",
       "back": "Atrás"
     }
   },
@@ -3155,7 +3162,11 @@
       "createNew": "Crear nuevo",
       "editGroup": "Editar grupo",
       "back": "Atrás"
-    }
+    },
+    "memberCount_one": "{{count}} persona",
+    "memberCount_many": "{{count}} personas",
+    "memberCount_other": "{{count}} personas",
+    "members": "Miembros"
   },
   "enrollCourseView": {
     "toast": {
@@ -4585,6 +4596,11 @@
       "providerNotConfigured": "Este método de inicio de sesión aún no está configurado. Ponte en contacto con tu administrador.",
       "providerError": "No pudimos obtener los datos de tu cuenta del proveedor de inicio de sesión. Inténtalo de nuevo.",
       "unknown": "No se pudo iniciar sesión. Inténtalo de nuevo."
+    },
+    "subHeader": "Inicia sesión para volver a tus cursos.",
+    "panel": {
+      "title": "Aprendizaje que se queda contigo",
+      "description": "Tus cursos, plazos y progreso en un solo lugar."
     }
   },
   "magicLinkView": {
@@ -5516,6 +5532,15 @@
     "deleteDialog": {
       "title": "Eliminar anuncio",
       "description": "Este anuncio será eliminado para todos."
+    },
+    "days": {
+      "today": "Hoy",
+      "yesterday": "Ayer"
+    },
+    "settingsCard": {
+      "title": "Ajustes de notificaciones",
+      "description": "Elige qué notificaciones recibes.",
+      "action": "Cambiar ajustes"
     }
   },
   "platformLogo": {
@@ -6854,10 +6879,6 @@
     "breadcrumbs": {
       "activityLogs": "Registros de actividad"
     },
-    "emptyState": {
-      "title": "No se encontraron registros de actividad.",
-      "description": "Cuando ocurran acciones en la plataforma, aparecerán aquí."
-    },
     "details": {
       "before": "Antes",
       "after": "Después",
@@ -6868,8 +6889,7 @@
     },
     "fallbacks": {
       "unknown": "Desconocido",
-      "nameUnavailable": "Nombre no disponible",
-      "notAvailable": "N/D"
+      "nameUnavailable": "Nombre no disponible"
     },
     "resourceSummaries": {
       "platformSettings": "Configuración de la plataforma",
@@ -6881,8 +6901,6 @@
       "users_other": "{{count}} usuarios"
     },
     "labels": {
-      "action": "Acción:",
-      "entity": "Recurso:",
       "resource": "Recurso:"
     },
     "actions": {
@@ -6955,13 +6973,6 @@
       "global_settings": "Configuración"
     },
     "table": {
-      "datetime": "Fecha y hora",
-      "email": "Correo electrónico",
-      "action": "Acción",
-      "resource": "Recurso",
-      "resourceName": "Nombre del recurso",
-      "details": "Detalles",
-      "showDetails": "Mostrar detalles",
       "loading": "Cargando registros de actividad...",
       "empty": "No se encontraron registros de actividad."
     }
@@ -8620,19 +8631,18 @@
       "archived": "Archivada"
     },
     "table": {
-      "name": "Nombre de la automatización",
       "status": "Estado",
       "trigger": "Disparador",
       "actions": "Acciones",
       "updatedAt": "Actualizado",
-      "menu": "Menú",
       "manage": "Gestionar",
       "empty": "No hay automatizaciones definidas. Haga clic en Crear automatización para agregar la primera.",
       "emptyFiltered": "Ninguna automatización coincide con los filtros actuales. Intente ajustar la búsqueda o el filtro de estado.",
       "emailCount_one": "{{count}} correo",
       "emailCount_other": "{{count}} correos",
       "runSuccess": "Completado con éxito",
-      "runFailed": "Ocurrió un error"
+      "runFailed": "Ocurrió un error",
+      "emailCount_many": "{{count}} correos"
     },
     "drawer": {
       "title": "Detalles de la automatización",
@@ -8685,6 +8695,11 @@
         "success": "Se generaron {{created}} automatizaciones (se omitieron {{skipped}} existentes).",
         "error": "No se pudieron generar las automatizaciones predeterminadas."
       }
+    },
+    "card": {
+      "when": "Cuando",
+      "then": "Entonces",
+      "active": "{{name}}: activa"
     }
   },
   "automationBuilder": {
@@ -9341,7 +9356,6 @@
     "search": "Buscar conversaciones",
     "recent": "Conversaciones recientes",
     "history": "Historial de conversaciones",
-    "active": "Activas",
     "archived": "Archivadas",
     "archivedThreads": "Conversaciones archivadas",
     "showArchived": "Mostrar archivo",
@@ -9409,6 +9423,16 @@
       "responseInProgress": "Ya se está generando una respuesta en esta conversación.",
       "responseInactive": "Esta respuesta ya no está activa.",
       "invalidToolInput": "El asistente no pudo procesar esta solicitud. Inténtalo de nuevo."
+    },
+    "historyTitle": "Historial",
+    "periods": {
+      "today": "Hoy",
+      "last7Days": "Últimos 7 días",
+      "earlier": "Antes"
+    },
+    "views": {
+      "chat": "Mi chat",
+      "conversations": "Todas las conversaciones"
     }
   },
   "tenant": {
@@ -10394,7 +10418,8 @@
     "label": "Vista de cursos",
     "catalogue": "Catálogo",
     "table": "Tabla",
-    "list": "Lista de cursos"
+    "list": "Lista de cursos",
+    "paths": "Rutas de desarrollo"
   },
   "platformFeatures": {
     "needsSetup": {
@@ -11050,5 +11075,25 @@
       "dialogDescription": "Conseguidas: {{earned}} de {{total}}. Las insignias se otorgan automáticamente al cumplir la condición.",
       "toEarn": "por conseguir"
     }
+  },
+  "pageDescriptions": {
+    "users": "Todas las personas de tu organización, con sus roles, grupos y estado.",
+    "groups": "Los grupos organizan las asignaciones de cursos, los plazos y los informes. Una persona puede estar en varios.",
+    "categories": "Las categorías agrupan los cursos del catálogo.",
+    "promotionCodes": "Códigos de descuento para cursos de pago.",
+    "quizGrading": "Respuestas abiertas pendientes de calificar.",
+    "activityLogs": "Quién cambió qué en la plataforma y cuándo.",
+    "courses": "Crea, publica y organiza cursos.",
+    "assistant": "Pregunta sobre tus cursos y materiales.",
+    "settings": "Tu cuenta y el funcionamiento de la plataforma.",
+    "notifications": "Anuncios y mensajes del sistema."
+  },
+  "learningOverview": {
+    "allCourses": "en todos los cursos",
+    "overdue": "Vencidos",
+    "overdueCaption": "plazo superado, sin completar",
+    "completed": "Completados",
+    "completedCaption": "de los cursos asignados",
+    "courses": "Cursos y progreso"
   }
 }
