@@ -64,10 +64,14 @@ test("two tabs can review a conflicting title and keep the latest edit", async (
     });
     const other = await context.newPage();
     await Promise.all([page.goto(path), other.goto(path)]);
-    const presence = page.getByTestId(LEARNING_HANDLES.INLINE_PRESENCE);
-    await expect(presence).toBeVisible();
     const localHeading = page.getByTestId(LEARNING_HANDLES.LESSON_TITLE);
     const remoteHeading = other.getByTestId(LEARNING_HANDLES.LESSON_TITLE);
+    await Promise.all([
+      expect(localHeading).toBeEditable({ timeout: 30_000 }),
+      expect(remoteHeading).toBeEditable({ timeout: 30_000 }),
+    ]);
+    const presence = page.getByTestId(LEARNING_HANDLES.INLINE_PRESENCE);
+    await expect(presence).toBeVisible();
     await localHeading.fill("Keep for review");
     await remoteHeading.fill("Other tab");
     await remoteHeading.press("Enter");
