@@ -4727,14 +4727,117 @@
         "changeType": "Cambiar el tipo de bloque",
         "moveUp": "Mover hacia arriba",
         "moveDown": "Mover hacia abajo",
+        "ai": "Comentario para la IA",
+        "edit": "Editar",
         "delete": "Eliminar bloque"
       },
       "title": "Modo de edición",
+      "hint": "activa el modo de aprendizaje para ver la lección como estudiante",
       "addBlock": "Añadir bloque",
       "blockTypes": {
         "quote": "Cita",
+        "image": "Imagen",
+        "video": "Vídeo",
+        "assetLibrary": "Biblioteca de recursos",
         "bulletList": "Lista con viñetas",
         "orderedList": "Lista numerada"
+      },
+      "newQuestion": {
+        "titlePlaceholder": "Escribe la pregunta",
+        "answerPlaceholder": "Escribe una respuesta",
+        "title": "Nueva pregunta",
+        "option": "Respuesta {{number}}",
+        "blanks": "Completa la frase con {{blank}}.",
+        "pair": "Par {{number}}"
+      },
+      "questionActions": {
+        "label": "Acciones de la pregunta",
+        "delete": "Eliminar pregunta"
+      },
+      "answerEditor": {
+        "drag": "Arrastra para cambiar el orden",
+        "correct": "Correcta",
+        "feedback": "Comentario",
+        "feedbackPlaceholder": "Por ejemplo, explica por qué la respuesta es correcta o incorrecta",
+        "delete": "Eliminar respuesta",
+        "add": "Añadir respuesta",
+        "pairPlaceholder": "Palabra correspondiente",
+        "trueLabel": "Verdadero",
+        "falseLabel": "Falso"
+      },
+      "imageEditor": {
+        "dropHint": "Arrastra una imagen aquí o haz clic para elegir una",
+        "change": "Cambiar imagen",
+        "ai": "Generar imagen con IA",
+        "aiPlaceholder": "Describe la imagen, por ejemplo, un esquema sencillo del ciclo del agua",
+        "generating": "La IA está creando la imagen…",
+        "label": "Imagen de la pregunta"
+      },
+      "fillInBlanks": {
+        "removeWord": "Eliminar palabra",
+        "sentencePlaceholder": "Escribe la frase aquí",
+        "newWordPlaceholder": "Nueva palabra"
+      },
+      "questionFeedback": {
+        "add": "Añadir comentario",
+        "optional": "(opcional)",
+        "placeholder": "Por ejemplo, qué deben aprender los estudiantes con esta pregunta"
+      },
+      "addLesson": {
+        "label": "Añadir lección:",
+        "added": "Lección añadida: {{type}}",
+        "newLesson": "Nueva lección"
+      },
+      "quizSettings": {
+        "title": "Configuración de la prueba",
+        "open": "Configuración",
+        "done": "Listo",
+        "thresholdLabel": "Nota mínima",
+        "threshold": "{{value}} %",
+        "timeLabel": "Tiempo límite",
+        "timeLimit": "{{minutes}} min",
+        "noLimit": "Sin límite",
+        "attemptsLabel": "Límite de intentos",
+        "attempts": "{{count}}, luego un bloqueo de {{hours}} h",
+        "orderLabel": "Orden de las preguntas",
+        "orderAuthor": "Como en la prueba",
+        "orderRandom": "Aleatorio",
+        "feedbackLabel": "Comentarios",
+        "feedbackFull": "Puntuación y mensajes",
+        "noMessagesWarning": "No se han escrito mensajes",
+        "feedbackScoreOnly": "Solo puntuación",
+        "feedbackNone": "Ninguno"
+      },
+      "draftLesson": {
+        "chapter": "Capítulo {{number}}",
+        "titlePlaceholder": "Título de la lección"
+      },
+      "aiNotes": {
+        "panelTitle": "Asistente de IA",
+        "emptyNotes": "Indica qué quieres cambiar en la lección o selecciona un texto y añade un comentario. La IA te propondrá un cambio directamente en el texto.",
+        "comment": "Comentar",
+        "commentLabel": "Comentario para la IA",
+        "commentPlaceholder": "¿Qué quieres cambiar aquí?",
+        "addComment": "Añadir comentario",
+        "removeNote": "Eliminar comentario",
+        "proposalReady": "Propuesta en la lección · versión {{version}}",
+        "proposalsCount_one": "{{count}} propuesta",
+        "proposalsCount_other": "{{count}} propuestas",
+        "acceptAll": "Aceptar todas",
+        "rejectAll": "Rechazar todas",
+        "accept": "Aceptar",
+        "reject": "Rechazar",
+        "refine": "Pedir cambios",
+        "refinePlaceholder": "Pide otros cambios, por ejemplo, que sea aún más breve",
+        "wholeLesson_one": "Lección completa · {{count}} párrafo",
+        "wholeLesson_other": "Lección completa · {{count}} párrafos",
+        "lessonPlaceholder": "Indica qué quieres modificar en toda la lección",
+        "quizScope": "Prueba completa",
+        "quizEmpty": "Indica qué quieres cambiar en la prueba. Puedes añadir preguntas, simplificarlas o cambiar las respuestas.",
+        "quizPlaceholder": "Indica qué quieres modificar en la prueba",
+        "writing": "La IA está escribiendo…",
+        "thinking_one": "La IA está revisando {{count}} fragmento…",
+        "thinking_other": "La IA está revisando {{count}} fragmentos…"
       }
     },
     "inline": {
@@ -5789,7 +5892,8 @@
   },
   "richTextEditor": {
     "placeholder": {
-      "lineHint": "Pegue un enlace YouTube/Vimeo/Canva, agregue documentos Google o cargue un archivo."
+      "lineHint": "Pegue un enlace YouTube/Vimeo/Canva, agregue documentos Google o cargue un archivo.",
+      "emptyBlock": "Escribe algo…"
     },
     "upload": {
       "videoProgress": "Subiendo vídeo..."
