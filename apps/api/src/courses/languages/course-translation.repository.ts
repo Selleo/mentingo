@@ -460,10 +460,17 @@ export class CourseTranslationRepository {
     translatedValue: string,
     db: DatabasePg,
   ) {
-    const { questionId, displayOrder, correctValue } = target;
+    const { questionId, displayOrder, correctValue, side = "statement" } = target;
     return db
       .insert(assessmentQuestionTrueFalseStatements)
-      .values({ questionId, displayOrder, correctValue, language, statement: translatedValue })
+      .values({
+        questionId,
+        displayOrder,
+        correctValue,
+        language,
+        statement: "",
+        [side]: translatedValue,
+      })
       .onConflictDoUpdate({
         target: [
           assessmentQuestionTrueFalseStatements.tenantId,
@@ -471,8 +478,8 @@ export class CourseTranslationRepository {
           assessmentQuestionTrueFalseStatements.language,
           assessmentQuestionTrueFalseStatements.displayOrder,
         ],
-        set: { statement: translatedValue },
-        setWhere: sql`${assessmentQuestionTrueFalseStatements.statement} = ''`,
+        set: { [side]: translatedValue },
+        setWhere: sql`COALESCE(${assessmentQuestionTrueFalseStatements[side]}, '') = ''`,
       });
   }
 
@@ -505,7 +512,7 @@ export class CourseTranslationRepository {
           assessmentQuestionMatchingPairs.displayOrder,
         ],
         set: { [side]: translatedValue },
-        setWhere: sql`${assessmentQuestionMatchingPairs[side]} = ''`,
+        setWhere: sql`COALESCE(${assessmentQuestionMatchingPairs[side]}, '') = ''`,
       });
   }
 

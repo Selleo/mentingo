@@ -22,8 +22,14 @@ import { liveTrainingDetailsSchema } from "src/live-training/schemas/live-traini
 import { QUESTION_TYPE } from "src/questions/schema/question.types";
 import { PROGRESS_STATUSES } from "src/utils/types/progress.type";
 
-import { aiJudgeConfigurationInputSchema } from "./ai-judge-configuration/ai-judge-configuration.schema";
-import { aiMentorConfigurationContentSchema } from "./ai-mentor-configuration/schemas/ai-mentor-configuration.schema";
+import {
+  aiJudgeConfigurationInputSchema,
+  updateAiJudgeConfigurationTranslationSchema,
+} from "./ai-judge-configuration/ai-judge-configuration.schema";
+import {
+  aiMentorConfigurationContentSchema,
+  updateAiMentorConfigurationTranslationSchema,
+} from "./ai-mentor-configuration/schemas/ai-mentor-configuration.schema";
 import { LESSON_TYPES } from "./lesson.type";
 
 import type { Static } from "@sinclair/typebox";
@@ -208,9 +214,25 @@ export const lessonInputSchema = Type.Object({
   questions: Type.Optional(Type.Array(adminQuestionSchema)),
 });
 
+const revisionSchema = Type.Integer({ minimum: 1 });
+const versionMinorSchema = Type.Union([Type.Integer({ minimum: 0 }), Type.Null()]);
+
+// Also used by asynchronous imports. Carry the original target through to the
+// transaction, since publishing a draft can preserve the chapter and lesson ids.
+export const lessonWriteGuardSchema = Type.Object(
+  {
+    courseVersionId: UUIDSchema,
+    versionMinor: versionMinorSchema,
+    expectedRevision: Type.Optional(revisionSchema),
+  },
+  { additionalProperties: false },
+);
+export type LessonWriteGuard = Static<typeof lessonWriteGuardSchema>;
+
 export const createAiMentorLessonSchema = Type.Intersect([
   Type.Omit(lessonInputSchema, ["id", "displayOrder", "type", "aiMentor"]),
   Type.Object({
+    writeGuard: Type.Optional(lessonWriteGuardSchema),
     chapterId: UUIDSchema,
     displayOrder: Type.Optional(Type.Number()),
     aiMentorConfiguration: aiMentorConfigurationContentSchema,
@@ -230,12 +252,25 @@ export const updateAiMentorLessonSchema = Type.Intersect([
   ]),
   Type.Object({
     language: supportedLanguagesSchema,
+    configuration: Type.Optional(
+      Type.Object({
+        mentor: Type.Optional(aiMentorConfigurationContentSchema),
+        judge: Type.Optional(aiJudgeConfigurationInputSchema),
+      }),
+    ),
+    translation: Type.Optional(
+      Type.Object({
+        mentor: Type.Optional(updateAiMentorConfigurationTranslationSchema),
+        judge: Type.Optional(updateAiJudgeConfigurationTranslationSchema),
+      }),
+    ),
   }),
 ]);
 
 export const createLessonSchema = Type.Intersect([
   Type.Omit(lessonInputSchema, ["id", "displayOrder"]),
   Type.Object({
+    writeGuard: Type.Optional(lessonWriteGuardSchema),
     chapterId: UUIDSchema,
     displayOrder: Type.Optional(Type.Number()),
     contextId: Type.Optional(Type.String()),
@@ -248,6 +283,7 @@ const createLiveTrainingLessonLiveTrainingSchema = Type.Omit(createLiveTrainingS
 ]);
 
 export const createLiveTrainingLessonSchema = Type.Object({
+  writeGuard: Type.Optional(lessonWriteGuardSchema),
   title: Type.String({ minLength: 1, maxLength: MAX_LESSON_TITLE_LENGTH }),
   description: Type.Optional(Type.Union([Type.String(), Type.Null()])),
   chapterId: UUIDSchema,
@@ -259,6 +295,7 @@ export const createLiveTrainingLessonSchema = Type.Object({
 });
 
 export const attachLiveTrainingLessonSchema = Type.Object({
+  writeGuard: Type.Optional(lessonWriteGuardSchema),
   title: Type.String({ minLength: 1, maxLength: MAX_LESSON_TITLE_LENGTH }),
   language: supportedLanguagesSchema,
   liveTraining: Type.Optional(createLiveTrainingLessonLiveTrainingSchema),
@@ -274,6 +311,7 @@ export const createLiveTrainingLessonResponseDataSchema = Type.Object({
 export const createQuizLessonSchema = Type.Intersect([
   Type.Omit(lessonQuizSchema, ["id", "displayOrder"]),
   Type.Object({
+    writeGuard: Type.Optional(lessonWriteGuardSchema),
     chapterId: UUIDSchema,
     displayOrder: Type.Optional(Type.Number()),
   }),
@@ -395,9 +433,6 @@ export const lessonShowSchema = Type.Object({
   liveTraining: Type.Optional(Type.Union([liveTrainingDetailsSchema, Type.Null()])),
 });
 
-const revisionSchema = Type.Integer({ minimum: 1 });
-const versionMinorSchema = Type.Union([Type.Integer({ minimum: 0 }), Type.Null()]);
-
 // A null minor means draft. A major publication retains the version UUID, so
 // the UUID on its own cannot invalidate an editor left open during publication.
 export const inlineLessonSchema = Type.Object({
@@ -514,6 +549,7 @@ const lessonResourceInputSchema = Type.Object({
 });
 
 export const createEmbedLessonSchema = Type.Object({
+  writeGuard: Type.Optional(lessonWriteGuardSchema),
   title: Type.String(),
   type: Type.Enum(LESSON_TYPES),
   chapterId: UUIDSchema,
@@ -521,6 +557,7 @@ export const createEmbedLessonSchema = Type.Object({
 });
 
 export const updateEmbedLessonSchema = Type.Object({
+  writeGuard: Type.Optional(lessonWriteGuardSchema),
   title: Type.String(),
   type: Type.Enum(LESSON_TYPES),
   resources: Type.Array(lessonResourceInputSchema),
@@ -569,6 +606,11 @@ export type CreateLiveTrainingLessonResult = {
 };
 export type UpdateLessonBody = Static<typeof updateLessonSchema>;
 export type UpdateQuizLessonBody = Static<typeof updateQuizLessonSchema>;
+export const updateQuizLessonResponseSchema = Type.Object({
+  message: Type.String(),
+  revision: Type.Integer(),
+});
+export type UpdateQuizLessonResponse = Static<typeof updateQuizLessonResponseSchema>;
 export type CreateQuizLessonBody = Static<typeof createQuizLessonSchema>;
 export type CreateAiMentorLessonBody = Static<typeof createAiMentorLessonSchema>;
 export type OptionBody = Static<typeof optionSchema>;

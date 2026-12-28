@@ -43341,13 +43341,30 @@
                     },
                     "displayOrder": {
                       "type": "number"
+                    },
+                    "courseVersionId": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "versionMinor": {
+                      "anyOf": [
+                        {
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
                     "id",
                     "title",
                     "lessonCount",
-                    "displayOrder"
+                    "displayOrder",
+                    "courseVersionId",
+                    "versionMinor"
                   ]
                 }
               },
@@ -51688,6 +51705,35 @@
           {
             "type": "object",
             "properties": {
+              "writeGuard": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {
+                  "courseVersionId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "versionMinor": {
+                    "anyOf": [
+                      {
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "expectedRevision": {
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "courseVersionId",
+                  "versionMinor"
+                ]
+              },
               "chapterId": {
                 "format": "uuid",
                 "type": "string"
@@ -51732,6 +51778,35 @@
       "BetaCreateLiveTrainingLessonBody": {
         "type": "object",
         "properties": {
+          "writeGuard": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "courseVersionId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "versionMinor": {
+                "anyOf": [
+                  {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "expectedRevision": {
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "courseVersionId",
+              "versionMinor"
+            ]
+          },
           "title": {
             "minLength": 1,
             "maxLength": 250,
@@ -51941,6 +52016,35 @@
       "AttachLiveTrainingLessonBody": {
         "type": "object",
         "properties": {
+          "writeGuard": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "courseVersionId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "versionMinor": {
+                "anyOf": [
+                  {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "expectedRevision": {
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "courseVersionId",
+              "versionMinor"
+            ]
+          },
           "title": {
             "minLength": 1,
             "maxLength": 250,
@@ -52485,6 +52589,35 @@
           {
             "type": "object",
             "properties": {
+              "writeGuard": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {
+                  "courseVersionId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "versionMinor": {
+                    "anyOf": [
+                      {
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "expectedRevision": {
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "courseVersionId",
+                  "versionMinor"
+                ]
+              },
               "chapterId": {
                 "format": "uuid",
                 "type": "string"
@@ -53178,6 +53311,35 @@
               {
                 "type": "object",
                 "properties": {
+                  "writeGuard": {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "properties": {
+                      "courseVersionId": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "versionMinor": {
+                        "anyOf": [
+                          {
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "expectedRevision": {
+                        "minimum": 1,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "courseVersionId",
+                      "versionMinor"
+                    ]
+                  },
                   "name": {
                     "type": "string"
                   },
@@ -53254,6 +53416,506 @@
                     "type": "string"
                   }
                 ]
+              },
+              "configuration": {
+                "type": "object",
+                "properties": {
+                  "mentor": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "const": "teacher",
+                            "type": "string"
+                          },
+                          "taskGoal": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "expertise": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "contentScope": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "teachingStyle": {
+                            "anyOf": [
+                              {
+                                "const": "explain_and_practice",
+                                "type": "string"
+                              },
+                              {
+                                "const": "guided_discovery",
+                                "type": "string"
+                              },
+                              {
+                                "const": "socratic",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "feedbackGuidance": {
+                            "anyOf": [
+                              {
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "openingInstruction": {
+                            "anyOf": [
+                              {
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "additionalInstructions": {
+                            "anyOf": [
+                              {
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "taskGoal",
+                          "expertise",
+                          "contentScope",
+                          "teachingStyle"
+                        ]
+                      },
+                      {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "const": "roleplay",
+                            "type": "string"
+                          },
+                          "scenario": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "aiRole": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "learnerRole": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "characterGoal": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "difficulty": {
+                            "anyOf": [
+                              {
+                                "const": "cooperative",
+                                "type": "string"
+                              },
+                              {
+                                "const": "realistic",
+                                "type": "string"
+                              },
+                              {
+                                "const": "challenging",
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          "factsAndConstraints": {
+                            "anyOf": [
+                              {
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "openingInstruction": {
+                            "anyOf": [
+                              {
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "additionalInstructions": {
+                            "anyOf": [
+                              {
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "scenario",
+                          "aiRole",
+                          "learnerRole",
+                          "characterGoal",
+                          "difficulty"
+                        ]
+                      }
+                    ]
+                  },
+                  "judge": {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "properties": {
+                      "taskGoal": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "passingThresholdPercent": {
+                        "minimum": 0,
+                        "maximum": 100,
+                        "type": "integer"
+                      },
+                      "criteria": {
+                        "type": "array",
+                        "items": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "title": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "expectedBehavior": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "maxScore": {
+                              "minimum": 1,
+                              "maximum": 5,
+                              "type": "integer"
+                            },
+                            "scoreGuidance": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "score": {
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  },
+                                  "description": {
+                                    "minLength": 1,
+                                    "type": "string"
+                                  },
+                                  "example": {
+                                    "anyOf": [
+                                      {
+                                        "minLength": 1,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "score",
+                                  "description"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "expectedBehavior",
+                            "maxScore",
+                            "scoreGuidance"
+                          ]
+                        }
+                      },
+                      "blockingErrors": {
+                        "type": "array",
+                        "items": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "description": {
+                              "minLength": 1,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "description"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "taskGoal",
+                      "passingThresholdPercent",
+                      "criteria",
+                      "blockingErrors"
+                    ]
+                  }
+                }
+              },
+              "translation": {
+                "type": "object",
+                "properties": {
+                  "mentor": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "minProperties": 2,
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "const": "teacher",
+                            "type": "string"
+                          },
+                          "taskGoal": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "expertise": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "contentScope": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "feedbackGuidance": {
+                            "anyOf": [
+                              {
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "openingInstruction": {
+                            "anyOf": [
+                              {
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "additionalInstructions": {
+                            "anyOf": [
+                              {
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ]
+                      },
+                      {
+                        "additionalProperties": false,
+                        "minProperties": 2,
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "const": "roleplay",
+                            "type": "string"
+                          },
+                          "scenario": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "aiRole": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "learnerRole": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "characterGoal": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "factsAndConstraints": {
+                            "anyOf": [
+                              {
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "openingInstruction": {
+                            "anyOf": [
+                              {
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "additionalInstructions": {
+                            "anyOf": [
+                              {
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ]
+                      }
+                    ]
+                  },
+                  "judge": {
+                    "additionalProperties": false,
+                    "minProperties": 1,
+                    "type": "object",
+                    "properties": {
+                      "taskGoal": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "criteria": {
+                        "type": "array",
+                        "items": {
+                          "additionalProperties": false,
+                          "minProperties": 2,
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "title": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "expectedBehavior": {
+                              "minLength": 1,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id"
+                          ]
+                        }
+                      },
+                      "scoreGuidance": {
+                        "type": "array",
+                        "items": {
+                          "additionalProperties": false,
+                          "minProperties": 2,
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "description": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "example": {
+                              "anyOf": [
+                                {
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id"
+                          ]
+                        }
+                      },
+                      "blockingErrors": {
+                        "type": "array",
+                        "items": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "description": {
+                              "minLength": 1,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "description"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
               }
             },
             "required": [
@@ -53697,6 +54359,35 @@
           {
             "type": "object",
             "properties": {
+              "writeGuard": {
+                "additionalProperties": false,
+                "type": "object",
+                "properties": {
+                  "courseVersionId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "versionMinor": {
+                    "anyOf": [
+                      {
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "expectedRevision": {
+                    "minimum": 1,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "courseVersionId",
+                  "versionMinor"
+                ]
+              },
               "chapterId": {
                 "format": "uuid",
                 "type": "string"
@@ -54146,6 +54837,35 @@
               {
                 "type": "object",
                 "properties": {
+                  "writeGuard": {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "properties": {
+                      "courseVersionId": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "versionMinor": {
+                        "anyOf": [
+                          {
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "expectedRevision": {
+                        "minimum": 1,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "courseVersionId",
+                      "versionMinor"
+                    ]
+                  },
                   "chapterId": {
                     "format": "uuid",
                     "type": "string"
@@ -54208,10 +54928,14 @@
             "properties": {
               "message": {
                 "type": "string"
+              },
+              "revision": {
+                "type": "integer"
               }
             },
             "required": [
-              "message"
+              "message",
+              "revision"
             ]
           }
         },
@@ -54911,6 +55635,35 @@
               {
                 "type": "object",
                 "properties": {
+                  "writeGuard": {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "properties": {
+                      "courseVersionId": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "versionMinor": {
+                        "anyOf": [
+                          {
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "expectedRevision": {
+                        "minimum": 1,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "courseVersionId",
+                      "versionMinor"
+                    ]
+                  },
                   "chapterId": {
                     "format": "uuid",
                     "type": "string"
@@ -55469,6 +56222,35 @@
       "CreateEmbedLessonBody": {
         "type": "object",
         "properties": {
+          "writeGuard": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "courseVersionId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "versionMinor": {
+                "anyOf": [
+                  {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "expectedRevision": {
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "courseVersionId",
+              "versionMinor"
+            ]
+          },
           "title": {
             "type": "string"
           },
@@ -55539,11 +56321,16 @@
           "data": {
             "type": "object",
             "properties": {
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
               "message": {
                 "type": "string"
               }
             },
             "required": [
+              "id",
               "message"
             ]
           }
@@ -55555,6 +56342,35 @@
       "UpdateEmbedLessonBody": {
         "type": "object",
         "properties": {
+          "writeGuard": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "courseVersionId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "versionMinor": {
+                "anyOf": [
+                  {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "expectedRevision": {
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "courseVersionId",
+              "versionMinor"
+            ]
+          },
           "title": {
             "type": "string"
           },
@@ -191570,6 +192386,35 @@
                     "format": "uuid",
                     "type": "string"
                   },
+                  "writeGuard": {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "properties": {
+                      "courseVersionId": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "versionMinor": {
+                        "anyOf": [
+                          {
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "expectedRevision": {
+                        "minimum": 1,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "courseVersionId",
+                      "versionMinor"
+                    ]
+                  },
                   "title": {
                     "type": "string"
                   },
@@ -191648,6 +192493,35 @@
               "metadata": {
                 "type": "object",
                 "properties": {
+                  "writeGuard": {
+                    "additionalProperties": false,
+                    "type": "object",
+                    "properties": {
+                      "courseVersionId": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "versionMinor": {
+                        "anyOf": [
+                          {
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "expectedRevision": {
+                        "minimum": 1,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "courseVersionId",
+                      "versionMinor"
+                    ]
+                  },
                   "title": {
                     "type": "string"
                   },

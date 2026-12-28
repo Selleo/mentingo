@@ -55,7 +55,7 @@ describe("lesson editing socket subscriptions", () => {
     const { watch, socket, gateway, runWithTenant, getInlineLesson } = setup();
     await expect(watch(payload)).resolves.toEqual({ success: true, revision: 3 });
     expect(runWithTenant).toHaveBeenCalledWith(tenantId, expect.any(Function));
-    expect(getInlineLesson).toHaveBeenCalledWith(lessonId, "en", actor);
+    expect(getInlineLesson).toHaveBeenCalledWith(lessonId, "en", actor, { includeQuiz: true });
     expect(socket.join).toHaveBeenCalledWith([lessonRoom, courseRoom, presenceRoom]);
     expect(socket.nsp.in).toHaveBeenCalledWith(presenceRoom);
     expect(gateway.emitToRoom).toHaveBeenCalledWith(

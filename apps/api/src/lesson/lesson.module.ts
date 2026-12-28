@@ -43,6 +43,7 @@ import { QuizAttemptExpirationWorker } from "./quiz-attempt-expiration.worker";
 import { AdminLessonRepository } from "./repositories/adminLesson.repository";
 import { LessonRepository } from "./repositories/lesson.repository";
 import { AdminLessonService } from "./services/adminLesson.service";
+import { AiMentorLessonWriteService } from "./services/ai-mentor-lesson-write.service";
 import { LessonService } from "./services/lesson.service";
 
 @Module({
@@ -89,6 +90,7 @@ import { LessonService } from "./services/lesson.service";
     AiMentorLessonTranslationService,
     LessonRepository,
     AdminLessonService,
+    AiMentorLessonWriteService,
     AdminLessonRepository,
     LessonService,
     LocalizationService,

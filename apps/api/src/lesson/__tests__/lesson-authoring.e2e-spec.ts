@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { faker } from "@faker-js/faker";
 import {
   ASSESSMENT_QUESTION_TYPES,
@@ -13,7 +15,12 @@ import { FileService } from "src/file/file.service";
 import { OUTBOX_STATUSES } from "src/outbox/outbox.types";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
 import {
+  assessmentQuestionChoiceOptions,
+  assessmentQuestionMatchingPairs,
+  assessmentQuestionTrueFalseStatements,
   assessmentQuestions,
+  chapters,
+  courseVersions,
   assessments,
   lessons,
   outboxEvents,
@@ -519,6 +526,115 @@ describe("Lesson authoring (e2e)", () => {
             .orderBy(asc(assessmentQuestions.displayOrder))
         ).map(({ title }) => title),
       );
+
+    it("checks the chapter lifecycle and serializes simultaneous quiz changes", async () => {
+      const { author, chapterId } = await helpers.arrangeAuthorChapter();
+      const [version] = await runInTenant(() =>
+        db
+          .select({ courseVersionId: chapters.courseVersionId, versionMinor: courseVersions.minor })
+          .from(chapters)
+          .innerJoin(courseVersions, eq(chapters.courseVersionId, courseVersions.id))
+          .where(eq(chapters.id, chapterId)),
+      );
+      const questions = [singleChoiceQuestion("Ready?")];
+      await createQuizLesson(author, {
+        ...QUIZ_LESSON_BODY,
+        chapterId,
+        questions,
+        writeGuard: { ...version, courseVersionId: randomUUID() },
+      }).expect(409);
+      expect(await helpers.findChapterLessonCount(chapterId)).toBe(0);
+      const created = await createQuizLesson(author, {
+        ...QUIZ_LESSON_BODY,
+        chapterId,
+        questions,
+        writeGuard: version,
+      }).expect(201);
+      const lessonId = created.body.data.id;
+      const [original] = await runInTenant(() =>
+        db
+          .select({ revision: lessons.contentRevision })
+          .from(lessons)
+          .where(eq(lessons.id, lessonId)),
+      );
+      const update = (title: string, revision: number) =>
+        sendAs(
+          author,
+          request(app.getHttpServer())
+            .patch("/api/lesson/beta-update-lesson/quiz")
+            .query({ id: lessonId }),
+        ).send({
+          language: SUPPORTED_LANGUAGES.EN,
+          questions: [singleChoiceQuestion(title)],
+          writeGuard: { ...version, expectedRevision: revision },
+        });
+      const responses = await Promise.all(
+        ["First answer?", "Second answer?"].map((title) => update(title, original.revision)),
+      );
+      expect(responses.map(({ status }) => status).sort()).toEqual([200, 409]);
+      const saved = responses.find(({ status }) => status === 200)?.body.data;
+      expect(saved.revision).toBe(original.revision + 1);
+      expect(responses.find(({ status }) => status === 409)?.body.message).toBe(
+        "studentLessonView.inline.conflict",
+      );
+      await update("Third answer?", saved.revision).expect(200);
+      expect(await findQuizQuestionTitles(lessonId)).toEqual([{ en: "Third answer?" }]);
+    });
+
+    it("reorders questions and answers while keeping feedback attached to the original rows", async () => {
+      const { author, chapterId } = await helpers.arrangeAuthorChapter();
+      const questions = [
+        ASSESSMENT_QUESTION_TYPES.SINGLE_CHOICE,
+        ASSESSMENT_QUESTION_TYPES.TRUE_OR_FALSE,
+        ASSESSMENT_QUESTION_TYPES.MATCHING,
+      ].map((type, questionIndex) => ({
+        id: randomUUID(),
+        title: `Question ${questionIndex + 1}`,
+        type,
+        displayOrder: questionIndex + 1,
+        options: ["Red", "Blue"].map((optionText, index) => ({
+          id: randomUUID(),
+          displayOrder: index + 1,
+          isCorrect: index === 0 || type === ASSESSMENT_QUESTION_TYPES.MATCHING,
+          optionText,
+          feedback: `Why ${optionText}${questionIndex}`,
+          ...(type === ASSESSMENT_QUESTION_TYPES.MATCHING && { matchedWord: `Color ${index}` }),
+        })),
+      }));
+      const created = await createQuizLesson(author, {
+        ...QUIZ_LESSON_BODY,
+        chapterId,
+        questions,
+      }).expect(201);
+      const id = created.body.data.id;
+      const reordered = questions.toReversed().map((question, index) => ({
+        ...question,
+        displayOrder: index + 1,
+        options: question.options
+          .toReversed()
+          .map((option, position) => ({ ...option, displayOrder: position + 1 })),
+      }));
+      await sendAs(
+        author,
+        request(app.getHttpServer()).patch("/api/lesson/beta-update-lesson/quiz").query({ id }),
+      )
+        .send({ ...QUIZ_LESSON_BODY, language: SUPPORTED_LANGUAGES.EN, questions: reordered })
+        .expect(200);
+      expect(await findQuizQuestionTitles(id)).toEqual(
+        reordered.map(({ title }) => ({ en: title })),
+      );
+      const rows = await runInTenant(async () => [
+        ...(await db.select().from(assessmentQuestionChoiceOptions)),
+        ...(await db.select().from(assessmentQuestionTrueFalseStatements)),
+        ...(await db.select().from(assessmentQuestionMatchingPairs)),
+      ]);
+      for (const option of reordered.flatMap(({ options }) => options)) {
+        expect(rows.find(({ id }) => id === option.id)).toMatchObject({
+          feedback: option.feedback,
+          displayOrder: option.displayOrder,
+        });
+      }
+    });
 
     it("creates a quiz lesson with its questions", async () => {
       const { author, chapterId } = await helpers.arrangeAuthorChapter();

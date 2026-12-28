@@ -35,6 +35,7 @@ import {
 
 import type { INestApplication } from "@nestjs/common";
 import type { DatabasePg, UUIDType } from "src/common";
+import type { AdminQuestionBody } from "src/lesson/lesson.schema";
 
 type QuizFeedbackSettings = {
   feedbackMode: AssessmentFeedbackMode;
@@ -125,7 +126,11 @@ describe("Quiz answer feedback (e2e)", () => {
     })),
   });
 
-  const createFeedbackQuiz = async (authorId: UUIDType, settings: QuizFeedbackSettings) => {
+  const createFeedbackQuiz = async (
+    authorId: UUIDType,
+    settings: QuizFeedbackSettings,
+    question: AdminQuestionBody = buildAnsweredQuestion(),
+  ) => {
     const course = await courseFactory.create({
       authorId,
       thumbnailS3Key: null,
@@ -147,7 +152,7 @@ describe("Quiz answer feedback (e2e)", () => {
       attemptsLimit: null,
       quizCooldownInHours: null,
       feedbackMode: settings.feedbackMode,
-      questions: [buildAnsweredQuestion()],
+      questions: [question],
     });
 
     return { courseId: course.id, lessonId: lesson.id };
@@ -175,9 +180,12 @@ describe("Quiz answer feedback (e2e)", () => {
     return quizLesson.id;
   };
 
-  const createLearnerQuiz = async (settings: QuizFeedbackSettings) => {
+  const createLearnerQuiz = async (
+    settings: QuizFeedbackSettings,
+    question?: AdminQuestionBody,
+  ) => {
     const admin = await createAdmin();
-    const { courseId, lessonId } = await createFeedbackQuiz(admin.id, settings);
+    const { courseId, lessonId } = await createFeedbackQuiz(admin.id, settings, question);
     const student = await userFactory
       .withCredentials({ password: PASSWORD })
       .withUserSettings(db)
@@ -291,6 +299,69 @@ describe("Quiz answer feedback (e2e)", () => {
   });
 
   describe("in the learner view", () => {
+    it.each([
+      { type: ASSESSMENT_QUESTION_TYPES.TRUE_OR_FALSE, enabled: true },
+      { type: ASSESSMENT_QUESTION_TYPES.TRUE_OR_FALSE, enabled: false },
+      { type: ASSESSMENT_QUESTION_TYPES.MATCHING, enabled: true },
+      { type: ASSESSMENT_QUESTION_TYPES.MATCHING, enabled: false },
+    ])(
+      "protects the notes for $type when course feedback is $enabled",
+      async ({ type, enabled }) => {
+        const matching = type === ASSESSMENT_QUESTION_TYPES.MATCHING;
+        const { lessonId, cookies } = await createLearnerQuiz(
+          { ...FULL_FEEDBACK, quizFeedbackEnabled: enabled },
+          {
+            title: "Animal sounds",
+            type,
+            options: [
+              {
+                optionText: "Dog",
+                displayOrder: 1,
+                isCorrect: true,
+                feedback: "Dogs bark.",
+                ...(matching && { matchedWord: "Woof" }),
+              },
+              {
+                optionText: "Cat",
+                displayOrder: 2,
+                isCorrect: matching,
+                feedback: "Cats meow.",
+                ...(matching && { matchedWord: "Meow" }),
+              },
+            ],
+          },
+        );
+        const before = await getDeliveredQuestion(cookies, lessonId);
+        expect(feedbackByOptionText(before.options)).toEqual({ Dog: null, Cat: null });
+        const values = new Map([
+          ["Dog", matching ? "Woof" : "true"],
+          ["Cat", matching ? "Meow" : "false"],
+        ]);
+        await request(app.getHttpServer())
+          .post("/api/lesson/evaluation-quiz")
+          .set("Cookie", cookies)
+          .send({
+            lessonId,
+            language: QUIZ_LANGUAGES.BASE,
+            questionsAnswers: [
+              {
+                questionId: before.id,
+                answers: before.options.map(({ id, optionText }) => ({
+                  answerId: id,
+                  value: values.get(optionText ?? ""),
+                })),
+              },
+            ],
+          })
+          .expect(201);
+        const after = await getDeliveredQuestion(cookies, lessonId);
+        expect(feedbackByOptionText(after.options)).toEqual({
+          Dog: enabled ? "Dogs bark." : null,
+          Cat: enabled ? "Cats meow." : null,
+        });
+      },
+    );
+
     it("shows no feedback before the learner submits", async () => {
       const { lessonId, cookies } = await createLearnerQuiz(FULL_FEEDBACK);
 

@@ -89,7 +89,9 @@ export class LessonEditingPresenceService implements OnModuleInit {
       }
       if (payload.lessonId === null) return { success: true };
       const lesson = await this.tenantDbRunnerService.runWithTenant(actor.tenantId, () =>
-        this.adminLessonService.getInlineLesson(payload.lessonId, payload.language, actor),
+        this.adminLessonService.getInlineLesson(payload.lessonId, payload.language, actor, {
+          includeQuiz: true,
+        }),
       );
       if (
         socket.disconnected ||

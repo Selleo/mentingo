@@ -74,6 +74,7 @@ import type {
   UpdateEmbedLessonBody,
   UpdateLessonBody,
   InlineLesson,
+  LessonWriteGuard,
   SaveInlineLessonBody,
   UpdateQuizLessonBody,
 } from "../lesson.schema";
@@ -112,6 +113,28 @@ export class AdminLessonService {
     @Inject("CACHE_MANAGER") private readonly cache: CacheManagerStore,
   ) {}
 
+  private async assertChapterTarget(id: UUIDType, guard?: LessonWriteGuard) {
+    if (!guard) return;
+    const target = await this.adminLessonRepository.getChapterWriteTarget(id);
+    if (
+      target?.courseVersionId !== guard.courseVersionId ||
+      target.versionMinor !== guard.versionMinor
+    )
+      throw new ConflictException("studentLessonView.inline.versionChanged");
+  }
+
+  private async assertLessonTarget(id: UUIDType, guard?: LessonWriteGuard) {
+    if (!guard) return;
+    const target = await this.adminLessonRepository.lockLessonWriteTarget(id);
+    if (
+      target?.courseVersionId !== guard.courseVersionId ||
+      target.versionMinor !== guard.versionMinor
+    )
+      throw new ConflictException("studentLessonView.inline.versionChanged");
+    if (target.revision !== guard.expectedRevision)
+      throw new ConflictException("studentLessonView.inline.conflict");
+  }
+
   async createLessonForChapter(
     data: CreateLessonBody,
     currentUser: CurrentUserType,
@@ -138,6 +161,7 @@ export class AdminLessonService {
         COURSE_FEATURE.CURRICULUM_EDITING,
       );
       await this.validateAccess(ENTITY_TYPES.CHAPTER, currentUser, data.chapterId);
+      await this.assertChapterTarget(data.chapterId, data.writeGuard);
 
       const localization = await this.localizationService.getBaseLanguage(
         ENTITY_TYPE.CHAPTER,
@@ -204,6 +228,7 @@ export class AdminLessonService {
             COURSE_FEATURE.CURRICULUM_EDITING,
           );
           await this.validateAccess(ENTITY_TYPES.CHAPTER, currentUser, data.chapterId);
+          await this.assertChapterTarget(data.chapterId, data.writeGuard);
 
           this.assertLiveTrainingLessonMode(data);
           this.assertCanCreateLiveTrainingForLessonMode(data, currentUser);
@@ -294,6 +319,7 @@ export class AdminLessonService {
         COURSE_FEATURE.CURRICULUM_EDITING,
       );
       await this.validateAccess(ENTITY_TYPES.LESSON, currentUser, lessonId);
+      await this.assertLessonTarget(lessonId, data.writeGuard);
 
       this.assertLiveTrainingLessonMode(data);
       this.assertCanCreateLiveTrainingForLessonMode(data, currentUser);
@@ -479,6 +505,7 @@ export class AdminLessonService {
       );
 
       await this.validateAccess(ENTITY_TYPES.CHAPTER, currentUser, data.chapterId);
+      await this.assertChapterTarget(data.chapterId, data.writeGuard);
 
       const localization = await this.localizationService.getBaseLanguage(
         ENTITY_TYPE.CHAPTER,
@@ -543,6 +570,7 @@ export class AdminLessonService {
       );
 
       await this.validateAccess(ENTITY_TYPES.CHAPTER, currentUser, data.chapterId);
+      await this.assertChapterTarget(data.chapterId, data.writeGuard);
 
       const maxDisplayOrder = await this.adminLessonRepository.getMaxDisplayOrder(data.chapterId);
 
@@ -655,6 +683,7 @@ export class AdminLessonService {
       );
 
       await this.validateAccess(ENTITY_TYPES.LESSON, currentUser, id);
+      await this.assertLessonTarget(id, data.writeGuard);
 
       const { availableLocales } = await this.localizationService.getBaseLanguage(
         ENTITY_TYPE.LESSON,
@@ -707,6 +736,7 @@ export class AdminLessonService {
       );
 
       await this.validateAccess(ENTITY_TYPES.LESSON, currentUser, id);
+      await this.assertLessonTarget(id, data.writeGuard);
 
       if (data.title && data.title.length > MAX_LESSON_TITLE_LENGTH) {
         throw new BadRequestException({
@@ -746,7 +776,9 @@ export class AdminLessonService {
         }),
       );
 
-      return id;
+      const updated = await this.adminLessonRepository.lockLessonWriteTarget(id);
+      if (!updated) throw new NotFoundException("adminCourseView.errors.notFound.lesson");
+      return { id, revision: updated.revision };
     });
   }
 
@@ -758,9 +790,10 @@ export class AdminLessonService {
     id: UUIDType,
     language: SupportedLanguages,
     currentUser: CurrentUserType,
+    options?: { includeQuiz: boolean },
   ): Promise<InlineLesson> {
     await this.validateAccess(ENTITY_TYPES.LESSON, currentUser, id);
-    const lesson = await this.loadInlineLesson(id, language);
+    const lesson = await this.loadInlineLesson(id, language, options);
     await this.masterCourseService.assertCourseContentEditable(lesson.courseId);
     return lesson;
   }
@@ -768,8 +801,9 @@ export class AdminLessonService {
   private async loadInlineLesson(
     id: UUIDType,
     language: SupportedLanguages,
+    options?: { includeQuiz: boolean },
   ): Promise<InlineLesson> {
-    const lesson = await this.adminLessonRepository.findInlineLesson(id, language);
+    const lesson = await this.adminLessonRepository.findInlineLesson(id, language, options);
     if (!lesson) throw new NotFoundException("adminCourseView.errors.notFound.lesson");
     const { availableLocales, ...content } = lesson;
     await this.courseFeaturePolicyService.assertCourseFeatureEnabledByLessonId(
@@ -854,6 +888,7 @@ export class AdminLessonService {
       );
 
       await this.validateAccess(ENTITY_TYPES.LESSON, currentUser, id);
+      await this.assertLessonTarget(id, data.writeGuard);
 
       const { availableLocales } = await this.localizationService.getBaseLanguage(
         ENTITY_TYPE.LESSON,
@@ -939,7 +974,7 @@ export class AdminLessonService {
     }
 
     const blockedFields = Object.keys(data).filter(
-      (field) => !["language", "title"].includes(field),
+      (field) => !["language", "title", "writeGuard"].includes(field),
     );
 
     if (blockedFields.length) {
@@ -1159,6 +1194,7 @@ export class AdminLessonService {
       );
 
       await this.validateAccess(ENTITY_TYPES.CHAPTER, currentUser, data.chapterId);
+      await this.assertChapterTarget(data.chapterId, data.writeGuard);
       this.assertEmbedResourceUrlsAreHttps(data.resources);
 
       if (data.title.length > MAX_LESSON_TITLE_LENGTH) {
@@ -1241,6 +1277,7 @@ export class AdminLessonService {
       );
 
       await this.validateAccess(ENTITY_TYPES.LESSON, currentUser, lessonId);
+      await this.assertLessonTarget(lessonId, data.writeGuard);
       this.assertEmbedResourceUrlsAreHttps(data.resources);
 
       if (data.title && data.title.length > MAX_LESSON_TITLE_LENGTH) {

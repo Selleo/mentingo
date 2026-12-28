@@ -428,6 +428,7 @@ export class ScormImportService {
       const createdLesson = await this.adminLessonService.createLessonForChapterInTransaction(
         {
           chapterId: target.metadata.chapterId,
+          writeGuard: target.metadata.writeGuard,
           title: target.metadata.title,
           description: "",
           type: LESSON_TYPES.SCORM,
@@ -464,6 +465,7 @@ export class ScormImportService {
       target.lessonId,
       {
         title: target.metadata.title,
+        writeGuard: target.metadata.writeGuard,
         description: "",
         type: LESSON_TYPES.SCORM,
         language: target.metadata.language,

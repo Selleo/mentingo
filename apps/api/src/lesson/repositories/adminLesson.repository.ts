@@ -68,7 +68,7 @@ export class AdminLessonRepository {
 
   // The lesson route may still point at the current published copy. Resolve the
   // corresponding authoring row only within that course. Never redirect a historical run.
-  async findInlineLesson(id: UUIDType, language: SupportedLanguages) {
+  async findInlineLesson(id: UUIDType, language: SupportedLanguages, { includeQuiz = false } = {}) {
     const [source] = await this.db
       .select({
         lineageId: lessons.lineageId,
@@ -79,7 +79,9 @@ export class AdminLessonRepository {
       .where(
         and(
           eq(lessons.id, id),
-          eq(lessons.type, LESSON_TYPES.CONTENT),
+          includeQuiz
+            ? inArray(lessons.type, [LESSON_TYPES.CONTENT, LESSON_TYPES.QUIZ])
+            : eq(lessons.type, LESSON_TYPES.CONTENT),
           or(
             chaptersOfCourseVersion(chapters.courseId, COURSE_VERSION_VIEWERS.PUBLISHED),
             chaptersOfCourseVersion(chapters.courseId, COURSE_VERSION_VIEWERS.AUTHORING),
@@ -107,9 +109,37 @@ export class AdminLessonRepository {
         and(
           chaptersOfCourseVersion(source.courseId, COURSE_VERSION_VIEWERS.AUTHORING),
           eq(lessons.lineageId, source.lineageId),
-          eq(lessons.type, LESSON_TYPES.CONTENT),
+          includeQuiz
+            ? inArray(lessons.type, [LESSON_TYPES.CONTENT, LESSON_TYPES.QUIZ])
+            : eq(lessons.type, LESSON_TYPES.CONTENT),
         ),
       );
+    return target;
+  }
+
+  // The caller already holds the version lock. Also lock the lesson to serialize
+  // with writers that modify only part of its content (e.g. translations).
+  async lockLessonWriteTarget(id: UUIDType) {
+    const [target] = await this.db
+      .select({
+        courseVersionId: chapters.courseVersionId,
+        versionMinor: courseVersions.minor,
+        revision: lessons.contentRevision,
+      })
+      .from(lessons)
+      .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
+      .innerJoin(courseVersions, eq(courseVersions.id, chapters.courseVersionId))
+      .where(eq(lessons.id, id))
+      .for("update", { of: lessons });
+    return target;
+  }
+
+  async getChapterWriteTarget(id: UUIDType) {
+    const [target] = await this.db
+      .select({ courseVersionId: chapters.courseVersionId, versionMinor: courseVersions.minor })
+      .from(chapters)
+      .innerJoin(courseVersions, eq(courseVersions.id, chapters.courseVersionId))
+      .where(eq(chapters.id, id));
     return target;
   }
 
@@ -150,7 +180,7 @@ export class AdminLessonRepository {
   }
 
   async updateLesson(id: UUIDType, data: UpdateLessonBody, dbInstance: DatabasePg = this.db) {
-    const { expectedRevision, ...fields } = data;
+    const { expectedRevision, writeGuard: _writeGuard, ...fields } = data;
     const [updatedLesson] = await dbInstance
       .update(lessons)
       .set({
