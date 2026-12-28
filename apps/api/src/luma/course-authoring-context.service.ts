@@ -18,6 +18,7 @@ import {
   hasPermission,
   type LessonTypes,
 } from "@repo/shared";
+import { Value } from "@sinclair/typebox/value";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
@@ -55,6 +56,7 @@ import {
 } from "src/storage/schema";
 
 import { CourseAuthoringDraftContextService } from "./course-authoring-draft-context.service";
+import { authoringQuestionSchema } from "./schema/course-authoring-operations.schema";
 
 import type {
   AuthoringChapterContext,
@@ -562,24 +564,29 @@ export class CourseAuthoringContextService {
     for (const lesson of lessonRows) {
       if (lesson.lessonType === "quiz") {
         const quiz = await this.quizAuthoring.getQuizLessonForAuthoring(lesson.id, language);
-        if (quiz)
-          detailed.set(lesson.id, {
-            quiz: {
-              lessonType: "quiz",
-              title: lesson.title ?? "",
-              description: lesson.description ?? "",
-              thresholdScore: Number(quiz.assessment.passingScorePercentage),
-              attemptsLimit: quiz.assessment.maximumAttempts,
-              quizCooldownInHours:
-                assessmentRows.find((item) => item.lessonId === lesson.id)?.cooldownHours ?? null,
-              // shortcut: Luma cannot represent matching questions, so they are hidden here and
-              // updates of quizzes containing them are rejected; add matching to Luma in #2172.
-              questions: quiz.questions.filter(
-                (question): question is AuthoringQuestion & typeof question =>
-                  question.questionType !== ASSESSMENT_QUESTION_TYPES.MATCHING,
-              ),
-            },
-          });
+        if (!quiz) continue;
+        // Matching questions cannot round-trip through Luma. Native saves still guard them (#2172).
+        const questions: AuthoringQuestion[] = quiz.questions.filter(
+          (question): question is AuthoringQuestion & typeof question =>
+            question.questionType !== ASSESSMENT_QUESTION_TYPES.MATCHING,
+        );
+        if (!questions.length) continue;
+
+        // Clean mutates nested options. Keep native scoring and feedback on the original records.
+        const authoringQuestions = structuredClone(questions);
+        for (const question of authoringQuestions) Value.Clean(authoringQuestionSchema, question);
+        detailed.set(lesson.id, {
+          quiz: {
+            lessonType: "quiz",
+            title: lesson.title ?? "",
+            description: lesson.description ?? "",
+            thresholdScore: Number(quiz.assessment.passingScorePercentage),
+            attemptsLimit: quiz.assessment.maximumAttempts,
+            quizCooldownInHours:
+              assessmentRows.find((item) => item.lessonId === lesson.id)?.cooldownHours ?? null,
+            questions: authoringQuestions,
+          },
+        });
       } else if (lesson.lessonType === "ai_mentor") {
         detailed.set(lesson.id, {
           mentorConfiguration: await this.mentorConfigurations.getConfiguration(
