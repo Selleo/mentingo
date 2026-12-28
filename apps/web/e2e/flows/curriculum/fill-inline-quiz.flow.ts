@@ -14,9 +14,15 @@ const photoFiles: Partial<Record<QuestionType, string>> = {
 
 export async function fillQuestion(page: Page, type: QuestionType, index: number) {
   await page.getByTestId(LEARNING_HANDLES.QUIZ_ADD_QUESTION).last().click();
-  await page.getByTestId(LEARNING_HANDLES.quizQuestionOption(type)).click();
+  const option = page.getByTestId(LEARNING_HANDLES.quizQuestionOption(type));
+  await option.click();
   const card = page.getByTestId(LEARNING_HANDLES.QUIZ_QUESTION).nth(index);
-  await card.getByTestId(LEARNING_HANDLES.QUIZ_QUESTION_TITLE).fill(`Question ${type}`);
+  const title = card.getByTestId(LEARNING_HANDLES.QUIZ_QUESTION_TITLE);
+  await title.click();
+  await expect(option).toBeHidden();
+  await expect(title).toBeFocused();
+  await title.fill(`Question ${type}`);
+  await expect(title).toHaveText(`Question ${type}`);
   const photo = photoFiles[type];
   if (photo) {
     const input = card.getByTestId(LEARNING_HANDLES.QUIZ_PHOTO);

@@ -124,6 +124,12 @@ export function QuizQuestionInserter({ onAdd, isAlwaysShown = false }: QuizQuest
         <DropdownMenuContent
           align="center"
           sideOffset={8}
+          onCloseAutoFocus={(event) => {
+            // The menu exit animation can finish after the author has already
+            // placed the caret in the new question. Keep typing in that field.
+            const active = document.activeElement;
+            if (active instanceof HTMLElement && active.isContentEditable) event.preventDefault();
+          }}
           className="grid max-h-[var(--radix-dropdown-menu-content-available-height)] w-[30rem] max-w-[calc(100vw-var(--mds-space-32))] grid-cols-1 overflow-y-auto sm:grid-cols-2 gap-mds-8 rounded-2xl border-mds-border bg-mds-bg-surface p-mds-8 shadow-xl"
         >
           <div className="flex flex-col gap-y-mds-4">{CHOICE_QUESTION_TYPES.map(renderChoice)}</div>
