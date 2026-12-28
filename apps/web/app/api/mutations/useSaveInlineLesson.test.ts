@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { useAuthStore } from "~/modules/Auth/authStore";
 import { createEditableDocument } from "~/modules/Editing/editableDocument";
+import { SAVE_RESULT_KIND } from "~/modules/Editing/editableDocument.types";
 import { server } from "~/utils/mocks/node";
 
 import { saveInlineLesson } from "./useSaveInlineLesson";
@@ -47,7 +48,7 @@ describe("inline lesson HTTP writes", () => {
       }),
     );
     expect(await saveInlineLesson(base, { title: "Edited" })).toEqual({
-      kind: "saved",
+      kind: SAVE_RESULT_KIND.SAVED,
       document: saved,
     });
     expect(requests).toEqual([
@@ -71,7 +72,9 @@ describe("inline lesson HTTP writes", () => {
     server.use(
       http.patch(publishedPath, () => HttpResponse.json({ data: { ...base, ...change } })),
     );
-    expect(await saveInlineLesson(base, { title: "Changed" })).toEqual({ kind: "invalidated" });
+    expect(await saveInlineLesson(base, { title: "Changed" })).toEqual({
+      kind: SAVE_RESULT_KIND.INVALIDATED,
+    });
   });
 
   it("starts a required draft once, reads the copied lesson and remaps references before retrying", async () => {
@@ -129,7 +132,9 @@ describe("inline lesson HTTP writes", () => {
         HttpResponse.json({ message: "courseVersion.errors.versionFrozen" }, { status: 409 }),
       ),
     );
-    expect(await saveInlineLesson(base, { title: "Stale" })).toEqual({ kind: "invalidated" });
+    expect(await saveInlineLesson(base, { title: "Stale" })).toEqual({
+      kind: SAVE_RESULT_KIND.INVALIDATED,
+    });
   });
 
   it("does not retarget a stale save if a different version was published during draft creation", async () => {
@@ -146,7 +151,9 @@ describe("inline lesson HTTP writes", () => {
         }),
       ),
     );
-    expect(await saveInlineLesson(base, { title: "Stale" })).toEqual({ kind: "invalidated" });
+    expect(await saveInlineLesson(base, { title: "Stale" })).toEqual({
+      kind: SAVE_RESULT_KIND.INVALIDATED,
+    });
   });
 
   it("reads a server conflict in the edited locale without writing it back", async () => {
@@ -160,7 +167,7 @@ describe("inline lesson HTTP writes", () => {
       }),
     );
     expect(await saveInlineLesson({ ...base, language: "pl" }, { title: "Moja" })).toEqual({
-      kind: "changed",
+      kind: SAVE_RESULT_KIND.CHANGED,
       document: current,
     });
     expect(reads).toEqual(["?language=pl"]);
@@ -175,7 +182,7 @@ describe("inline lesson HTTP writes", () => {
         ),
       );
       expect(await saveInlineLesson(draft, { title: "Old draft" })).toEqual({
-        kind: "invalidated",
+        kind: SAVE_RESULT_KIND.INVALIDATED,
       });
     },
   );
@@ -185,7 +192,9 @@ describe("inline lesson HTTP writes", () => {
       http.patch(draftPath, () => conflict("studentLessonView.inline.conflict")),
       http.get(draftPath, () => new HttpResponse(null, { status: 404 })),
     );
-    expect(await saveInlineLesson(draft, { title: "Stale" })).toEqual({ kind: "invalidated" });
+    expect(await saveInlineLesson(draft, { title: "Stale" })).toEqual({
+      kind: SAVE_RESULT_KIND.INVALIDATED,
+    });
   });
 
   it("stops when the language is removed while editing", async () => {
@@ -197,7 +206,9 @@ describe("inline lesson HTTP writes", () => {
         ),
       ),
     );
-    expect(await saveInlineLesson(base, { title: "Stale" })).toEqual({ kind: "invalidated" });
+    expect(await saveInlineLesson(base, { title: "Stale" })).toEqual({
+      kind: SAVE_RESULT_KIND.INVALIDATED,
+    });
   });
 
   it("prevents a conflict fetch from accepting another locale or draft", async () => {
@@ -205,6 +216,8 @@ describe("inline lesson HTTP writes", () => {
       http.patch(publishedPath, () => conflict("studentLessonView.inline.conflict")),
       http.get(publishedPath, () => HttpResponse.json({ data: draft })),
     );
-    expect(await saveInlineLesson(base, { title: "Unrelated" })).toEqual({ kind: "invalidated" });
+    expect(await saveInlineLesson(base, { title: "Unrelated" })).toEqual({
+      kind: SAVE_RESULT_KIND.INVALIDATED,
+    });
   });
 });

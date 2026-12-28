@@ -8,6 +8,7 @@ import Viewer from "~/components/RichText/Viever";
 import { RICH_TEXT_VIEWER_VARIANT } from "~/components/RichText/viewerTypes";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
+import { SAVE_STATUS } from "~/modules/Editing/editableDocument.types";
 
 import { LEARNING_HANDLES } from "../../../../e2e/data/learning/handles";
 
@@ -68,7 +69,7 @@ function EditingSession({ routeId, initial, userId, kicker }: EditingSessionProp
   useEffect(() => {
     // A conflicting edit or a version change makes the body read-only. Make the
     // reason and resolution accessible even at the bottom of a long lesson.
-    if (status === "conflict" || status === "invalidated") {
+    if (status === SAVE_STATUS.CONFLICT || status === SAVE_STATUS.INVALIDATED) {
       header.current?.scrollIntoView({ block: "nearest" });
     }
   }, [status]);
@@ -110,15 +111,15 @@ function EditingSession({ routeId, initial, userId, kicker }: EditingSessionProp
               {t("studentLessonView.inline.presence")}
             </span>
           )}
-          {status === "dirty" && t("studentLessonView.inline.dirty")}
-          {status === "saving" && t("studentLessonView.inline.saving")}
-          {status === "saved" && (
+          {status === SAVE_STATUS.DIRTY && t("studentLessonView.inline.dirty")}
+          {status === SAVE_STATUS.SAVING && t("studentLessonView.inline.saving")}
+          {status === SAVE_STATUS.SAVED && (
             <span className="inline-flex items-center gap-mds-4">
               <Check aria-hidden className="size-4" />
               {t("studentLessonView.inline.saved")}
             </span>
           )}
-          {status === "error" && (
+          {status === SAVE_STATUS.ERROR && (
             <>
               <span className="text-destructive">
                 {t(
@@ -144,7 +145,7 @@ function EditingSession({ routeId, initial, userId, kicker }: EditingSessionProp
               </Button>
             </>
           )}
-          {status === "invalidated" && (
+          {status === SAVE_STATUS.INVALIDATED && (
             <>
               {t("studentLessonView.inline.versionChanged")}
               <Button
@@ -159,7 +160,7 @@ function EditingSession({ routeId, initial, userId, kicker }: EditingSessionProp
           )}
         </div>
       </div>
-      {recovery && status !== "invalidated" && (
+      {recovery && status !== SAVE_STATUS.INVALIDATED && (
         <div role="alert" className="flex flex-wrap items-center gap-mds-8">
           {t("studentLessonView.inline.recover")}
           <Button
@@ -225,7 +226,7 @@ function EditingSession({ routeId, initial, userId, kicker }: EditingSessionProp
           readOnly={!editable}
           maxLength={LESSON_TITLE_MAX_LENGTH}
           rows={1}
-          aria-invalid={status === "error" && !value.title.trim()}
+          aria-invalid={status === SAVE_STATUS.ERROR && !value.title.trim()}
           className="col-start-1 row-start-1 min-w-0 w-full resize-none overflow-hidden rounded-mds-field-sm bg-transparent px-mds-8 pt-mds-4 outline-none [overflow-wrap:anywhere] hover:ring-1 hover:ring-primary-300 focus-visible:ring-2 focus-visible:ring-mds-focus-ring aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-mds-border-error"
           value={value.title}
           onChange={(event) =>

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createEditableDocument, type EditableDocumentOptions } from "./editableDocument";
+import { SAVE_RESULT_KIND, SAVE_STATUS } from "./editableDocument.types";
 
 const initial = { title: "Title", description: "Body", revision: 1 };
 type Document = typeof initial;
@@ -8,7 +9,7 @@ type Save = EditableDocumentOptions<Document>["save"];
 
 function setup() {
   const save = vi.fn<Save>(async (base, changes) => ({
-    kind: "saved",
+    kind: SAVE_RESULT_KIND.SAVED,
     document: { ...base, ...changes, revision: base.revision + 1 },
   }));
   const editor = createEditableDocument({ initial, fields: ["title", "description"], save });
@@ -53,7 +54,7 @@ describe("editable document", () => {
       await new Promise<void>((resolve) => {
         release = resolve;
       });
-      return { kind: "saved", document: { ...base, ...changes, revision: 2 } };
+      return { kind: SAVE_RESULT_KIND.SAVED, document: { ...base, ...changes, revision: 2 } };
     });
     editor.update({ description: "First" });
     const flushed = editor.flush();
@@ -81,7 +82,7 @@ describe("editable document", () => {
 
     expect(save).toHaveBeenCalledTimes(1);
     expect(save).toHaveBeenCalledWith(initial, { description: "Reordered" });
-    expect(editor.snapshot().status).toBe("dirty");
+    expect(editor.snapshot().status).toBe(SAVE_STATUS.DIRTY);
     expect(editor.snapshot().value.title).toBe("Work in progress");
     editor.update({ title: initial.title }, null);
     expect(await editor.flush()).toBe(true);
@@ -96,7 +97,7 @@ describe("editable document", () => {
     expect(editor.pendingSave()).toBe(writing);
     expect(await writing).toBe(false);
     await vi.advanceTimersByTimeAsync(12000);
-    expect(editor.snapshot().status).toBe("dirty");
+    expect(editor.snapshot().status).toBe(SAVE_STATUS.DIRTY);
     expect(save).toHaveBeenCalledTimes(1);
     expect(editor.snapshot().base.title).toBe(initial.title);
     editor.update({ title: initial.title }, null);
@@ -125,7 +126,7 @@ describe("editable document", () => {
     const { editor, save } = setup();
     const draft = { ...initial, revision: 4 };
     save.mockResolvedValueOnce({
-      kind: "changed",
+      kind: SAVE_RESULT_KIND.CHANGED,
       document: draft,
       remap: (value) => ({ ...value, revision: 4 }),
     });
@@ -148,7 +149,7 @@ describe("editable document", () => {
     save.mockRejectedValueOnce(new Error("offline"));
     editor.update({ title: "New title" });
     expect(await editor.flush()).toBe(false);
-    expect(editor.snapshot().status).toBe("error");
+    expect(editor.snapshot().status).toBe(SAVE_STATUS.ERROR);
     expect(editor.snapshot().value.title).toBe("New title");
     expect(await editor.flush()).toBe(true);
     expect(save).toHaveBeenLastCalledWith(initial, { title: "New title" });
@@ -157,7 +158,7 @@ describe("editable document", () => {
   it("automatically reconciles disjoint edits without replacing the other author's title", async () => {
     const { editor, save } = setup();
     const remote = { ...initial, title: "Remote", revision: 2 };
-    save.mockResolvedValueOnce({ kind: "changed", document: remote });
+    save.mockResolvedValueOnce({ kind: SAVE_RESULT_KIND.CHANGED, document: remote });
     editor.update({ description: "Local" });
     expect(await editor.flush()).toBe(true);
     expect(save).toHaveBeenLastCalledWith(remote, { description: "Local" });
@@ -169,10 +170,10 @@ describe("editable document", () => {
     async (keep) => {
       const { editor, save } = setup();
       const remote = { ...initial, title: "Remote", revision: 2 };
-      save.mockResolvedValueOnce({ kind: "changed", document: remote });
+      save.mockResolvedValueOnce({ kind: SAVE_RESULT_KIND.CHANGED, document: remote });
       editor.update({ title: "Mine", description: "Also mine" });
       expect(await editor.flush()).toBe(false);
-      expect(editor.snapshot().status).toBe("conflict");
+      expect(editor.snapshot().status).toBe(SAVE_STATUS.CONFLICT);
       expect(await editor.flush()).toBe(false);
       expect(save).toHaveBeenCalledTimes(1);
       await editor.resolve(keep);
@@ -193,7 +194,7 @@ describe("editable document", () => {
     editor.refresh(latest);
     expect(editor.snapshot().conflict).toEqual(latest);
     editor.invalidate();
-    expect(editor.snapshot().status).toBe("invalidated");
+    expect(editor.snapshot().status).toBe(SAVE_STATUS.INVALIDATED);
     expect(editor.snapshot().conflict).toBeUndefined();
     expect(editor.snapshot().value.title).toBe("Mine");
     await editor.resolve(true);
@@ -203,11 +204,11 @@ describe("editable document", () => {
 
   it("never retries after version invalidation and cancels pending timers on close", async () => {
     const { editor, save } = setup();
-    save.mockResolvedValueOnce({ kind: "invalidated" });
+    save.mockResolvedValueOnce({ kind: SAVE_RESULT_KIND.INVALIDATED });
     editor.update({ title: "Old draft" });
     await editor.flush();
     await editor.flush();
-    expect(editor.snapshot().status).toBe("invalidated");
+    expect(editor.snapshot().status).toBe(SAVE_STATUS.INVALIDATED);
     expect(save).toHaveBeenCalledTimes(1);
     editor.discard();
     editor.update({ title: "Before unmount" });
@@ -220,7 +221,7 @@ describe("editable document", () => {
     const { editor, save } = setup();
     await editor.refresh({ ...initial, revision: 2, title: "Remote" });
     await editor.restore(initial, { ...initial, title: "Recovered" });
-    expect(editor.snapshot().status).toBe("conflict");
+    expect(editor.snapshot().status).toBe(SAVE_STATUS.CONFLICT);
     expect(save).not.toHaveBeenCalled();
   });
 
@@ -259,7 +260,7 @@ describe("editable document", () => {
     const { editor, save } = setup();
     const draft = { ...initial, description: "Draft resource", revision: 4 };
     save.mockResolvedValueOnce({
-      kind: "changed",
+      kind: SAVE_RESULT_KIND.CHANGED,
       document: draft,
       remap: (value) => ({
         ...value,

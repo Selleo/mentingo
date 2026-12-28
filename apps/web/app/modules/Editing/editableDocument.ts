@@ -1,31 +1,17 @@
-export type SaveStatus =
-  | "idle"
-  | "dirty"
-  | "saving"
-  | "saved"
-  | "error"
-  | "conflict"
-  | "invalidated";
+import {
+  SAVE_RESULT_KIND,
+  SAVE_STATUS,
+  type EditableDocumentOptions,
+  type SaveStatus,
+} from "./editableDocument.types";
+
+export type { EditableDocumentOptions, SaveStatus };
 
 type State<Document> = {
   base: Document;
   value: Document;
   status: SaveStatus;
   conflict?: Document;
-};
-
-type SaveResult<Document> =
-  | { kind: "saved"; document: Document }
-  | { kind: "changed"; document: Document; remap?: (value: Document) => Document }
-  | { kind: "invalidated" };
-
-export type EditableDocumentOptions<Document> = {
-  initial: Document;
-  fields: readonly (keyof Document)[];
-  save: (base: Document, changes: Partial<Document>) => Promise<SaveResult<Document>>;
-  valid?: (value: Document) => boolean;
-  onReplace?: (value: Document) => void;
-  onChange?: (base: Document, draft: Document | null) => void;
 };
 
 const DEBOUNCE_MS = 1500;
@@ -40,7 +26,7 @@ export function createEditableDocument<Document extends object>({
   onChange,
   onReplace,
 }: EditableDocumentOptions<Document>) {
-  let state: State<Document> = { base: initial, value: initial, status: "idle" };
+  let state: State<Document> = { base: initial, value: initial, status: SAVE_STATUS.IDLE };
   const listeners = new Set<() => void>();
   let timer: ReturnType<typeof setTimeout> | undefined;
   let dirtySince: number | undefined;
@@ -61,14 +47,14 @@ export function createEditableDocument<Document extends object>({
   }
 
   function notify(next: State<Document>) {
-    const wasPending = dirty() || state.status === "saving";
+    const wasPending = dirty() || state.status === SAVE_STATUS.SAVING;
     const previous = state;
     state = next;
     // Do not touch a recovery record on an idle refetch. It may still be
     // awaiting the user's decision after a reload.
     if (dirty() && (previous.base !== next.base || previous.value !== next.value)) {
       onChange?.(state.base, state.value);
-    } else if (wasPending && !dirty() && state.status !== "saving") {
+    } else if (wasPending && !dirty() && state.status !== SAVE_STATUS.SAVING) {
       onChange?.(state.base, null);
     }
     listeners.forEach((listener) => listener());
@@ -89,7 +75,7 @@ export function createEditableDocument<Document extends object>({
   }
 
   function paused() {
-    return state.status === "conflict" || state.status === "invalidated";
+    return state.status === SAVE_STATUS.CONFLICT || state.status === SAVE_STATUS.INVALIDATED;
   }
 
   function update(patch: Partial<Document>, delay: number | null = DEBOUNCE_MS) {
@@ -106,7 +92,7 @@ export function createEditableDocument<Document extends object>({
       return;
     }
     const changed = fields.some((field) => state.base[field] !== value[field]);
-    notify({ ...state, value, status: changed ? "dirty" : "idle" });
+    notify({ ...state, value, status: changed ? SAVE_STATUS.DIRTY : SAVE_STATUS.IDLE });
     if (!changed) cancelTimer();
     else if (delay !== null) schedule(delay);
   }
@@ -122,13 +108,13 @@ export function createEditableDocument<Document extends object>({
     );
     if (overlap) {
       onReplace?.(value);
-      notify({ base, value, status: "conflict", conflict: latest });
+      notify({ base, value, status: SAVE_STATUS.CONFLICT, conflict: latest });
       return false;
     }
     const merged = { ...latest, ...changesSince(base, value) };
     onReplace?.(merged);
     const pending = fields.some((field) => latest[field] !== merged[field]);
-    notify({ base: latest, value: merged, status: pending ? "dirty" : "idle" });
+    notify({ base: latest, value: merged, status: pending ? SAVE_STATUS.DIRTY : SAVE_STATUS.IDLE });
     return true;
   }
 
@@ -139,21 +125,21 @@ export function createEditableDocument<Document extends object>({
       const value = requested;
       requested = undefined;
       if (!value || !fields.some((field) => base[field] !== value[field])) {
-        notify({ ...state, status: "dirty" });
+        notify({ ...state, status: SAVE_STATUS.DIRTY });
         return false;
       }
       if (valid && !valid(value)) {
-        notify({ ...state, status: "error" });
+        notify({ ...state, status: SAVE_STATUS.ERROR });
         return false;
       }
-      notify({ ...state, status: "saving" });
+      notify({ ...state, status: SAVE_STATUS.SAVING });
       try {
         const result = await save(base, changesSince(base, value));
-        if (result.kind === "invalidated") {
-          notify({ ...state, status: "invalidated" });
+        if (result.kind === SAVE_RESULT_KIND.INVALIDATED) {
+          notify({ ...state, status: SAVE_STATUS.INVALIDATED });
           return false;
         }
-        if (result.kind === "changed") {
+        if (result.kind === SAVE_RESULT_KIND.CHANGED) {
           const remap = result.remap ?? ((document: Document) => document);
           const previous = remap(base);
           const current = remap(state.value);
@@ -168,7 +154,7 @@ export function createEditableDocument<Document extends object>({
           }
           // Bound automatic retries in a busy document.
           if (++rebases > 2 && dirty()) {
-            notify({ ...state, status: "error" });
+            notify({ ...state, status: SAVE_STATUS.ERROR });
             return false;
           }
         } else {
@@ -177,17 +163,17 @@ export function createEditableDocument<Document extends object>({
           notify({
             base: result.document,
             value: { ...result.document, ...newerEdits },
-            status: "saving",
+            status: SAVE_STATUS.SAVING,
           });
           rebases = 0;
         }
       } catch {
-        notify({ ...state, status: "error" });
+        notify({ ...state, status: SAVE_STATUS.ERROR });
         return false;
       }
     }
     if (dirty()) return false;
-    notify({ ...state, status: "saved" });
+    notify({ ...state, status: SAVE_STATUS.SAVED });
     return true;
   }
 
@@ -215,7 +201,7 @@ export function createEditableDocument<Document extends object>({
     }
     const merged = { ...conflict, ...fieldsToKeep };
     onReplace?.(merged);
-    notify({ base: conflict, value: merged, status: "idle" });
+    notify({ base: conflict, value: merged, status: SAVE_STATUS.IDLE });
     return flush();
   }
 
@@ -237,8 +223,8 @@ export function createEditableDocument<Document extends object>({
       if (reconcile(state.base, base, value)) return flush();
     },
     refresh(latest: Document) {
-      if (closed || inFlight || state.status === "invalidated") return;
-      if (state.status === "conflict") {
+      if (closed || inFlight || state.status === SAVE_STATUS.INVALIDATED) return;
+      if (state.status === SAVE_STATUS.CONFLICT) {
         notify({ ...state, conflict: latest });
         return;
       }
@@ -249,13 +235,13 @@ export function createEditableDocument<Document extends object>({
     invalidate() {
       if (closed || inFlight) return;
       cancelTimer();
-      notify({ base: state.base, value: state.value, status: "invalidated" });
+      notify({ base: state.base, value: state.value, status: SAVE_STATUS.INVALIDATED });
     },
     discard() {
       if (inFlight) return;
       cancelTimer();
       onReplace?.(state.base);
-      notify({ base: state.base, value: state.base, status: "idle" });
+      notify({ base: state.base, value: state.base, status: SAVE_STATUS.IDLE });
     },
     open() {
       closed = false;

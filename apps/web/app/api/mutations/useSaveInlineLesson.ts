@@ -15,8 +15,10 @@ import {
 import { queryClient } from "~/api/queryClient";
 import { draftIdReplacer } from "~/api/utils/courseDraftHandoff";
 import { isDraftRequiredError } from "~/api/utils/courseDraftRequests";
-
-import type { EditableDocumentOptions } from "~/modules/Editing/editableDocument";
+import {
+  SAVE_RESULT_KIND,
+  type EditableDocumentOptions,
+} from "~/modules/Editing/editableDocument.types";
 
 type InlineSave = EditableDocumentOptions<InlineLesson>["save"];
 
@@ -30,7 +32,7 @@ export const sameEditingTarget = (base: InlineLesson, next: InlineLesson) =>
 // A draft is a new document with its own revision. Map resource references in
 // both the original snapshot and the latest local edits before reconciling.
 async function enterDraft(base: InlineLesson): ReturnType<InlineSave> {
-  if (base.versionMinor === null) return { kind: "invalidated" };
+  if (base.versionMinor === null) return { kind: SAVE_RESULT_KIND.INVALIDATED };
   const {
     data: { data: draft },
   } = await ApiClient.api.courseVersionControllerStartCourseDraft(base.courseId, {
@@ -46,7 +48,7 @@ async function enterDraft(base: InlineLesson): ReturnType<InlineSave> {
     draft.currentVersion.id !== base.courseVersionId ||
     draft.currentVersion.minor !== base.versionMinor
   )
-    return { kind: "invalidated" };
+    return { kind: SAVE_RESULT_KIND.INVALIDATED };
   const document = await readInlineLesson(draftId, base.language);
   if (
     document.courseId !== base.courseId ||
@@ -55,10 +57,10 @@ async function enterDraft(base: InlineLesson): ReturnType<InlineSave> {
     document.courseVersionId !== draft.draft.id ||
     document.versionMinor !== null
   )
-    return { kind: "invalidated" };
+    return { kind: SAVE_RESULT_KIND.INVALIDATED };
   const replace = draftIdReplacer(ids);
   return {
-    kind: "changed",
+    kind: SAVE_RESULT_KIND.CHANGED,
     document,
     remap: (value) => ({
       ...document,
@@ -80,16 +82,16 @@ const writeInlineLesson: InlineSave = async (base, changes) => {
     });
     const document = response.data.data;
     if (!sameEditingTarget(base, document) || document.revision < base.revision)
-      return { kind: "invalidated" };
-    return { kind: "saved", document };
+      return { kind: SAVE_RESULT_KIND.INVALIDATED };
+    return { kind: SAVE_RESULT_KIND.SAVED, document };
   } catch (error) {
     if (!isAxiosError(error) || error.response?.status !== 409) throw error;
     if (isDraftRequiredError(error)) return enterDraft(base);
     if (error.response.data?.message !== "studentLessonView.inline.conflict")
-      return { kind: "invalidated" };
+      return { kind: SAVE_RESULT_KIND.INVALIDATED };
     const document = await readInlineLesson(base.id, base.language);
-    if (!sameEditingTarget(base, document)) return { kind: "invalidated" };
-    return { kind: "changed", document };
+    if (!sameEditingTarget(base, document)) return { kind: SAVE_RESULT_KIND.INVALIDATED };
+    return { kind: SAVE_RESULT_KIND.CHANGED, document };
   }
 };
 
@@ -99,7 +101,7 @@ export const saveInlineLesson: InlineSave = async (base, changes) => {
   try {
     return await writeInlineLesson(base, changes);
   } catch (error) {
-    if (isInlineLessonUnavailable(error)) return { kind: "invalidated" };
+    if (isInlineLessonUnavailable(error)) return { kind: SAVE_RESULT_KIND.INVALIDATED };
     throw error;
   }
 };
@@ -112,7 +114,7 @@ export function useSaveInlineLesson(routeId: string, userId: string, courseSlug:
     retry: (count, error) =>
       count < 2 && isAxiosError(error) && (!error.response || error.response.status >= 500),
     onSuccess: (result) => {
-      if (result.kind === "invalidated") return;
+      if (result.kind === SAVE_RESULT_KIND.INVALIDATED) return;
       const { document } = result;
       queryClient.setQueryData(inlineLessonKey(routeId, document.language, userId), document);
       // Mark other views stale without remounting an active learner route mid-keystroke.

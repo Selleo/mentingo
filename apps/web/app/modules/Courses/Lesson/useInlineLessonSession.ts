@@ -7,6 +7,7 @@ import {
   type InlineLesson,
 } from "~/api/queries/useInlineLesson";
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
+import { SAVE_STATUS } from "~/modules/Editing/editableDocument.types";
 import { readRecovery, writeRecovery, type Recovery } from "~/modules/Editing/recovery";
 import { useEditableDocument } from "~/modules/Editing/useEditableDocument";
 
@@ -82,13 +83,13 @@ export function useInlineLessonSession(routeId: string, userId: string, initial:
       const before = editor.snapshot();
       if (
         (revision !== undefined && revision <= (before.conflict ?? before.base).revision) ||
-        before.status === "invalidated"
+        before.status === SAVE_STATUS.INVALIDATED
       )
         return;
       try {
         const next = await readInlineLesson(routeId, before.base.language);
         const current = editor.snapshot();
-        if (current.base !== before.base || current.status === "saving") return;
+        if (current.base !== before.base || current.status === SAVE_STATUS.SAVING) return;
         if (!sameEditingTarget(before.base, next)) editor.invalidate();
         else if (next.revision > (current.conflict ?? current.base).revision) editor.refresh(next);
       } catch (error) {
@@ -98,7 +99,7 @@ export function useInlineLessonSession(routeId: string, userId: string, initial:
     },
     [editor, routeId],
   );
-  const others = useLessonEditingPresence(base, refresh, status !== "invalidated");
+  const others = useLessonEditingPresence(base, refresh, status !== SAVE_STATUS.INVALIDATED);
 
   useEffect(() => {
     if (!tiptap || !setSharedEditor || !setActions) return;
@@ -126,7 +127,7 @@ export function useInlineLessonSession(routeId: string, userId: string, initial:
     };
   }, [base.title, editor, refresh, routeId, setActions, setSharedEditor, tiptap]);
 
-  const editable = recovery === null && !conflict && status !== "invalidated";
+  const editable = recovery === null && !conflict && status !== SAVE_STATUS.INVALIDATED;
 
   const resolveRecovery = (restore: boolean) => {
     if (!recovery) return;
