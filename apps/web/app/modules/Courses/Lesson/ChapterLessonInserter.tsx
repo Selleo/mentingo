@@ -6,6 +6,9 @@ import { useTranslation } from "react-i18next";
 import { cn } from "~/lib/utils";
 import { LessonTypeIcon } from "~/modules/Courses/CourseView/LessonTypeIcon";
 import { getLessonTypeTranslationKey } from "~/modules/Courses/CourseView/lessonTypes";
+import { lessonPrototypeEnabled } from "~/modules/Courses/Lesson/lessonPrototype";
+
+import { LESSON_PROTOTYPE_HANDLES } from "../../../../e2e/data/learning/handles";
 
 import {
   DRAFT_LESSON_CHAPTER_PARAM,
@@ -16,8 +19,6 @@ import {
 
 import type { LessonTypes } from "@repo/shared";
 import type { LucideIcon } from "lucide-react";
-
-export const CHAPTER_LESSON_INSERTER_TEST_ID = "chapter-lesson-inserter";
 
 const LESSON_TYPE_ORDER: LessonTypes[] = [
   LESSON_TYPES.CONTENT,
@@ -76,6 +77,8 @@ export function ChapterLessonInserter({
     });
   };
 
+  if (!lessonPrototypeEnabled) return null;
+
   return (
     <>
       {draftInThisChapter && (
@@ -97,7 +100,7 @@ export function ChapterLessonInserter({
         </Item>
       )}
       <Item
-        data-testid={CHAPTER_LESSON_INSERTER_TEST_ID}
+        data-testid={LESSON_PROTOTYPE_HANDLES.ADD_LESSON}
         className={cn(
           "mt-mds-4 flex flex-wrap items-center border-t border-dashed border-mds-border px-mds-8",
           isCompact ? "gap-mds-4 pt-mds-8" : "gap-mds-8 pt-mds-12",

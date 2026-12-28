@@ -1,7 +1,37 @@
 import { SCORM_PLAYER_ATTRIBUTES } from "@repo/shared";
 
+export const LESSON_PROTOTYPE_HANDLES = {
+  BLOCK_AI: "inline-lesson-block-ai",
+  MEDIA_EDIT: "inline-lesson-media-edit",
+  AI_PANEL: "lesson-ai-panel",
+  SELECTION_COMMENT: "lesson-selection-comment-button",
+  ADD_LESSON: "chapter-lesson-inserter",
+  NEW_LESSON: "draft-lesson",
+  QUIZ_AI_PANEL: "lesson-quiz-ai-panel",
+  QUIZ_SETTINGS: "quiz-settings-box",
+  QUIZ_INSERT: "quiz-question-inserter",
+  QUIZ_TOOLBAR: "quiz-question-toolbar",
+} as const;
+
 export const LEARNING_HANDLES = {
   SCORM_PACKAGE_IFRAME: SCORM_PLAYER_ATTRIBUTES.CONTENT_FRAME_TEST_ID,
+  ENTER_LEARNING_MODE: "lesson-enter-learning-mode",
+  EXIT_LEARNING_MODE: "lesson-exit-learning-mode",
+  INLINE_BLOCK_MOVE_UP: "lesson-block-move-up",
+  INLINE_ADD_BLOCK: "inline-lesson-add-block",
+  INLINE_BLOCK_MENU: "inline-lesson-block-menu",
+  inlineBlockOption: (type: string) => `inline-lesson-block-${type}`,
+  INLINE_EDITOR: "inline-lesson-editor",
+  INLINE_STATUS: "inline-lesson-status",
+  INLINE_PRESENCE: "inline-lesson-presence",
+  INLINE_CONFLICT: "inline-lesson-conflict",
+  INLINE_USE_LATEST: "inline-lesson-use-latest",
+  INLINE_KEEP_MINE: "inline-lesson-keep-mine",
+  INLINE_RESTORE: "inline-lesson-restore",
+  INLINE_RETRY: "inline-lesson-retry",
+  INLINE_DISCARD: "inline-lesson-discard",
+  INLINE_DRAFT: "inline-lesson-draft",
+  INLINE_RELOAD: "inline-lesson-reload",
   LESSON_TITLE: "learning-lesson-title",
   NEXT_LESSON_BUTTON: "learning-next-lesson-button",
   QUIZ_FORM: "learning-quiz-form",

@@ -7,6 +7,7 @@ import DeleteConfirmationModal from "~/modules/Admin/components/DeleteConfirmati
 import { DeleteContentType } from "~/modules/Admin/EditCourse/EditCourse.types";
 
 import { LessonNoteCommentPopover } from "./LessonNoteCommentPopover";
+import { lessonPrototypeEnabled } from "./lessonPrototype";
 import { QUIZ_AI_COMMENT_EVENT } from "./LessonQuizAiPanel";
 import { QuestionActionsProvider, QuizEditModeProvider } from "./QuizEditMode";
 import { QuizQuestionInserter } from "./QuizQuestionInserter";
@@ -38,7 +39,7 @@ export const Questions = ({
   lessonId,
   canAddQuestions = false,
 }: QuestionsProps) => {
-  if (canAddQuestions) {
+  if (lessonPrototypeEnabled && canAddQuestions) {
     return <EditableQuestions questions={questions} lessonId={lessonId} />;
   }
 

@@ -17,8 +17,7 @@ import { match } from "ts-pattern";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import type { Editor } from "@tiptap/react";
 
-// Block types and block actions for the lesson edit mode mock. Actions change the lesson in the
-// editor only; nothing is saved yet.
+// Block actions run through the same TipTap transactions as normal typing.
 
 export const TEXT_BLOCK_TYPES = [
   { value: "paragraph", icon: Type, labelKey: "richTextEditor.toolbar.format.paragraph" },

@@ -46,6 +46,7 @@ import {
 } from "./lesson-authoring.scenarios";
 
 import type { LessonCreationRejection } from "./lesson-authoring.scenarios";
+import type { InlineLesson } from "../lesson.schema";
 import type { INestApplication } from "@nestjs/common";
 import type { DatabasePg, UUIDType } from "src/common";
 import type { SignedInUser } from "test/helpers/course-enrollment";
@@ -227,6 +228,201 @@ describe("Lesson authoring (e2e)", () => {
 
       expect(await findUndeliveredEventTypes()).toEqual([]);
       expect(await helpers.findChapterLessons(chapterId)).toEqual([]);
+    });
+  });
+
+  describe("inline lesson authoring", () => {
+    const read = (author: SignedInUser, id: string) =>
+      sendAs(
+        author,
+        request(app.getHttpServer())
+          .get(`/api/lesson/${id}/inline-content`)
+          .query({ language: SUPPORTED_LANGUAGES.EN }),
+      );
+    const save = (author: SignedInUser, base: InlineLesson, fields: object) =>
+      sendAs(
+        author,
+        request(app.getHttpServer()).patch(`/api/lesson/${base.id}/inline-content`),
+      ).send({
+        courseVersionId: base.courseVersionId,
+        versionMinor: base.versionMinor,
+        expectedRevision: base.revision,
+        language: base.language,
+        ...fields,
+      });
+
+    const setup = async () => {
+      const { author, chapterId, courseId } = await helpers.arrangeAuthorChapter(1);
+      const [lesson] = await helpers.arrangeChapterLessons(chapterId, 1);
+      const response = await read(author, lesson.id).expect(200);
+      return { author, courseId, base: response.body.data as InlineLesson };
+    };
+
+    it("accepts only one concurrent save per revision and keeps unchanged fields", async () => {
+      const { author, base } = await setup();
+      const responses = await Promise.all(
+        ["First author", "Second author"].map((title) => save(author, base, { title })),
+      );
+      expect(responses.map((response) => response.status).sort()).toEqual([200, 409]);
+      const saved = responses.find((response) => response.status === 200)?.body.data;
+      expect(saved).toMatchObject({ revision: base.revision + 1, description: base.description });
+      expect((await read(author, base.id).expect(200)).body.data).toEqual(saved);
+      await sendAs(
+        author,
+        request(app.getHttpServer()).patch("/api/lesson/beta-update-lesson").query({ id: base.id }),
+      )
+        .send({ language: base.language, expectedRevision: base.revision, title: "Stale admin" })
+        .expect(409);
+      await dispatchOutbox(app);
+    });
+
+    it("checks ownership, locale, write fields and rich text sanitization", async () => {
+      const { author, base } = await setup();
+      const other = await helpers.arrangeSignedInUser(SYSTEM_ROLE_SLUGS.CONTENT_CREATOR);
+      await read(other, base.id).expect(403);
+      await save(other, base, { title: "Not mine" }).expect(403);
+      await save(author, base, {
+        language: SUPPORTED_LANGUAGES.PL,
+        title: "Invalid language",
+      }).expect(400);
+      await save(author, base, { title: "  " }).expect(400);
+      await save(author, base, { chapterId: faker.string.uuid() }).expect(400);
+      await save(author, base, { versionMinor: null, title: "Wrong lifecycle" }).expect(409);
+      const blockId = faker.string.uuid();
+      const result = await save(author, base, {
+        description: `<p data-authoring-block-id="${blockId}">Text</p><script>bad()</script>`,
+      }).expect(200);
+      expect(result.body.data.description).toContain("Text");
+      expect(result.body.data.description).toContain(blockId);
+      expect(result.body.data.description).not.toContain("<script");
+      expect(result.body.data.title).toEqual(base.title);
+    });
+
+    it("rejects ambiguous block targets and assigns IDs to new blocks without bumping a no-op", async () => {
+      const { author, base } = await setup();
+      const block = `<p data-authoring-block-id="${faker.string.uuid()}">One</p>`;
+      await save(author, base, { description: block + block }).expect(400);
+      await save(author, base, {
+        description: '<p data-authoring-block-id="broken">Two</p>',
+      }).expect(400);
+      const changed = (
+        await save(author, base, { description: "<p>First</p><p>Second</p>" }).expect(200)
+      ).body.data;
+      expect(changed.description.match(/data-authoring-block-id=/g)).toHaveLength(2);
+      const unchanged = await save(author, changed, { title: changed.title }).expect(200);
+      expect(unchanged.body.data).toEqual(changed);
+      const cleared = await save(author, changed, { description: "" }).expect(200);
+      expect(cleared.body.data.description).toBe("");
+      expect((await read(author, base.id).expect(200)).body.data.description).toBe("");
+    });
+
+    it("keeps translations independent and rejects a stale localized document after a legacy update", async () => {
+      const { author, base, courseId } = await setup();
+      await sendAs(
+        author,
+        request(app.getHttpServer())
+          .post(`/api/course/beta-create-language/${courseId}`)
+          .query({ language: SUPPORTED_LANGUAGES.PL }),
+      ).expect(201);
+      const localized = (
+        await sendAs(
+          author,
+          request(app.getHttpServer())
+            .get(`/api/lesson/${base.id}/inline-content`)
+            .query({ language: SUPPORTED_LANGUAGES.PL }),
+        ).expect(200)
+      ).body.data;
+      const translated = await save(author, localized, {
+        title: "Lekcja",
+        description: "<p>Treść</p>",
+      }).expect(200);
+      expect(translated.body.data.title).toBe("Lekcja");
+      const english = (await read(author, base.id).expect(200)).body.data;
+      expect(english).toMatchObject({ title: base.title, description: base.description });
+      await sendAs(
+        author,
+        request(app.getHttpServer()).patch("/api/lesson/beta-update-lesson").query({ id: base.id }),
+      )
+        .send({
+          language: base.language,
+          title: "Legacy update",
+          expectedRevision: english.revision,
+        })
+        .expect(200);
+      const stale = await save(author, translated.body.data, { title: "Stale title" }).expect(409);
+      expect(stale.body.message).toBe("studentLessonView.inline.conflict");
+      expect((await read(author, base.id).expect(200)).body.data.title).toBe("Legacy update");
+    });
+
+    it("does not start an empty draft from a different publication after a delayed edit", async () => {
+      const { author, courseId, base } = await setup();
+      const versions = `/api/course/${courseId}/versions`;
+      const start = (expectedVersionId: string, expectedVersionMinor: number) =>
+        sendAs(author, request(app.getHttpServer()).post(`${versions}/draft`)).query({
+          expectedVersionId,
+          expectedVersionMinor,
+        });
+
+      await start(faker.string.uuid(), 0).expect(409);
+      await start(base.courseVersionId, 1).expect(409);
+      const unchanged = await sendAs(author, request(app.getHttpServer()).get(versions)).expect(
+        200,
+      );
+      expect(unchanged.body.data.draft).toBeNull();
+
+      const created = await start(base.courseVersionId, 0).expect(201);
+      const joined = await start(base.courseVersionId, 0).expect(201);
+      expect(joined.body.data.draft.id).toBe(created.body.data.draft.id);
+    });
+
+    it("refuses a discarded draft even after a replacement draft has been created", async () => {
+      const { author, courseId, base } = await setup();
+      const draftUrl = `/api/course/${courseId}/versions/draft`;
+      await sendAs(author, request(app.getHttpServer()).post(draftUrl)).expect(201);
+      const discarded = (await read(author, base.id).expect(200)).body.data;
+      await sendAs(author, request(app.getHttpServer()).delete(draftUrl)).expect(200);
+      await sendAs(author, request(app.getHttpServer()).post(draftUrl)).expect(201);
+      await save(author, discarded, { title: "From discarded draft" }).expect(404);
+      const replacement = (await read(author, base.id).expect(200)).body.data;
+      expect(replacement.courseVersionId).not.toBe(discarded.courseVersionId);
+      expect(replacement.title).toBe(base.title);
+    });
+
+    it("invalidates old snapshots when a wording publication retains the lesson and version UUIDs", async () => {
+      const { author, courseId, base } = await setup();
+      const draftUrl = `/api/course/${courseId}/versions/draft`;
+      await sendAs(author, request(app.getHttpServer()).post(draftUrl)).expect(201);
+      const draft = (await read(author, base.id).expect(200)).body.data;
+      await save(author, draft, { title: "Wording change" }).expect(200);
+      await sendAs(author, request(app.getHttpServer()).post(`${draftUrl}/publish-wording`)).expect(
+        201,
+      );
+      const latest = (await read(author, base.id).expect(200)).body.data;
+      expect(latest).toMatchObject({
+        id: base.id,
+        courseVersionId: base.courseVersionId,
+        versionMinor: 1,
+        title: "Wording change",
+      });
+      await save(author, latest, { versionMinor: base.versionMinor, title: "Old wording" }).expect(
+        409,
+      );
+    });
+
+    it("resolves the draft copy and refuses a late write after it becomes published", async () => {
+      const { author, base, courseId } = await setup();
+      const draftUrl = `/api/course/${courseId}/versions/draft`;
+      await sendAs(author, request(app.getHttpServer()).post(draftUrl)).expect(201);
+      const draft: InlineLesson = (await read(author, base.id).expect(200)).body.data;
+      expect(draft.id).not.toEqual(base.id);
+      expect(draft.versionMinor).toBeNull();
+      await save(author, base, { title: "Wrong copy" }).expect(409);
+      const changed = await save(author, draft, {
+        description: "<p>New text</p><p>Another block</p>",
+      }).expect(200);
+      await sendAs(author, request(app.getHttpServer()).post(`${draftUrl}/publish`)).expect(201);
+      await save(author, changed.body.data, { title: "Late draft write" }).expect(409);
+      await read(author, base.id).expect(404);
     });
   });
 

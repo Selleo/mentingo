@@ -3636,6 +3636,7 @@
           "lessonUpdatedSuccessfully": "Pamoka sėkmingai atnaujinta",
           "lessonDeletedSuccessfully": "Pamoka sėkmingai ištrinta",
           "lessonDeleteError": "Nepavyko ištrinti pamokos",
+          "contentLessonConflict": "Kol redagavote, ši pamoka pasikeitė. Nukopijuokite savo pakeitimus ir iš naujo atidarykite pamoką, kad pamatytumėte naujausią versiją.",
           "contentLessonUpdatedSuccessfully": "Turinio pamoka sėkmingai atnaujinta",
           "fileLessonUpdatedSuccessfully": "Failo elementas sėkmingai atnaujintas",
           "questionOptionsUpdatedSuccessfully": "Klausimo parinktys sėkmingai atnaujintos",
@@ -4783,6 +4784,31 @@
     }
   },
   "studentLessonView": {
+    "inline": {
+      "authorView": "Autoriaus rodinys",
+      "autosave": "Pakeitimai išsaugomi automatiškai.",
+      "title": "Pamokos pavadinimas",
+      "body": "Pamokos turinys",
+      "loading": "Įkeliama rengyklė…",
+      "unavailable": "Redaguoti negalima. Pamoką galima tik peržiūrėti.",
+      "draft": "Kurso juodraštis",
+      "presence": "Šią pamoką redaguoja ir kitas asmuo",
+      "dirty": "Neįrašyti pakeitimai",
+      "saving": "Įrašoma…",
+      "saved": "Įrašyta",
+      "error": "Nepavyko įrašyti pakeitimų.",
+      "retry": "Bandyti dar kartą",
+      "invalidContent": "Įveskite pamokos pavadinimą.",
+      "conflict": "Kitas asmuo pakeitė tą patį lauką. Peržiūrėkite įrašytą versiją ir pasirinkite, kuriuos pakeitimus palikti.",
+      "review": "Peržiūrėti įrašytą versiją",
+      "latest": "Naudoti įrašytus pakeitimus",
+      "keep": "Palikti mano pakeitimus",
+      "versionChanged": "Pasikeitė versija arba prieiga. Prieš įkeldami iš naujo nukopijuokite neįrašytą tekstą.",
+      "reload": "Atmesti ir įkelti iš naujo",
+      "recover": "Atkurti šioje naršyklėje neįrašytus pakeitimus?",
+      "restore": "Atkurti",
+      "discard": "Atmesti pakeitimus"
+    },
     "editMode": {
       "blockActions": {
         "label": "Bloko veiksmai",

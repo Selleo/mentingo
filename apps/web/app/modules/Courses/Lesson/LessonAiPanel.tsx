@@ -7,6 +7,8 @@ import { cn } from "~/lib/utils";
 import { AssistantComposer } from "~/modules/Assistant/components/AssistantComposer";
 import ChatLoader from "~/modules/Courses/Lesson/AiMentorLesson/components/ChatLoader";
 
+import { LESSON_PROTOTYPE_HANDLES } from "../../../../e2e/data/learning/handles";
+
 import { MOCK_WRITING_TIME, mockRewriteNotes } from "./lessonAiMock";
 import {
   acceptAllLessonAiProposals,
@@ -28,7 +30,6 @@ import type { Editor } from "@tiptap/react";
 // show in the lesson text to accept, reject or refine. A message here is about the whole lesson, or
 // refines every proposal at once. AI is mocked: `mockRewriteNotes` stands in for it.
 
-export const LESSON_AI_PANEL_TEST_ID = "lesson-ai-panel";
 export const LESSON_AI_PANEL_WRITING_TEST_ID = "lesson-ai-panel-writing";
 
 const EMPTY_NOTES_STATE = { notes: [], proposals: [], isWriting: false, writingNoteIds: [] };
@@ -162,7 +163,7 @@ export function LessonAiPanel({ editor, className }: { editor: Editor; className
 
   return (
     <section
-      data-testid={LESSON_AI_PANEL_TEST_ID}
+      data-testid={LESSON_PROTOTYPE_HANDLES.AI_PANEL}
       aria-labelledby="lesson-ai-panel-title"
       className={cn(
         "flex min-h-0 flex-col rounded-mds-card border border-mds-border bg-mds-bg-surface",

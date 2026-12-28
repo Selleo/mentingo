@@ -45,3 +45,8 @@ export type AuthenticatedSocket = Socket<
   Record<string, never>,
   { user: WsUser }
 >;
+
+export type WatchLessonEditingHandler = (
+  socket: AuthenticatedSocket,
+  payload: unknown,
+) => Promise<{ success: boolean; revision?: number }>;

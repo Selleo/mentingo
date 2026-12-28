@@ -1,4 +1,5 @@
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
+import { lessonPrototypeEnabled } from "~/modules/Courses/Lesson/lessonPrototype";
 
 import { LessonAiPanel } from "./LessonAiPanel";
 import { useOptionalLessonEditor } from "./LessonEditorContext";
@@ -31,7 +32,8 @@ export function LessonSideColumn({ course, lessonId, isDraftQuiz = false }: Less
     );
   const showQuizPanel = !editor && isQuiz && isAdminExperience;
 
-  if (!editor && !showQuizPanel) return <LessonSidebar course={course} lessonId={lessonId} />;
+  if (!lessonPrototypeEnabled || (!editor && !showQuizPanel))
+    return <LessonSidebar course={course} lessonId={lessonId} />;
 
   return (
     <div className="flex flex-col gap-mds-16 lg:sticky lg:top-[calc(var(--top-bar-height)+var(--mds-space-16))] lg:h-[calc(100dvh-var(--top-bar-height)-var(--mds-space-32))]">

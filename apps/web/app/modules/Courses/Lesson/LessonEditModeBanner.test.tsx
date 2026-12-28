@@ -7,13 +7,19 @@ import { renderWith } from "~/utils/testUtils";
 
 import { LESSON_EDIT_MODE_BANNER_TEST_ID, LessonEditModeBanner } from "./LessonEditModeBanner";
 
-const { accessState, toggleLearningModeMock } = vi.hoisted(() => ({
+const { accessState, flush, toggleLearningModeMock } = vi.hoisted(() => ({
   accessState: {
     isAdminExperience: true,
+    hasInlineEditor: true,
     status: "published",
     permissions: [] as string[],
   },
+  flush: vi.fn(),
   toggleLearningModeMock: vi.fn(),
+}));
+
+vi.mock("./LessonEditorContext", () => ({
+  useOptionalLessonEditor: () => ({ actions: accessState.hasInlineEditor ? { flush } : null }),
 }));
 
 vi.mock("~/api/mutations", () => ({
@@ -34,6 +40,8 @@ vi.mock("~/modules/Courses/context/CourseAccessProvider", () => ({
 describe("LessonEditModeBanner", () => {
   beforeEach(() => {
     accessState.isAdminExperience = true;
+    accessState.hasInlineEditor = true;
+    flush.mockResolvedValue(true);
     accessState.status = COURSE_STATUSES.PUBLISHED;
     accessState.permissions = [PERMISSIONS.LEARNING_MODE_USE];
     toggleLearningModeMock.mockClear();
@@ -44,6 +52,23 @@ describe("LessonEditModeBanner", () => {
 
     expect(screen.getByTestId(LESSON_EDIT_MODE_BANNER_TEST_ID)).toBeInTheDocument();
     expect(screen.getByText("Edit mode")).toBeInTheDocument();
+    expect(screen.getByText("Changes save automatically.")).toBeInTheDocument();
+  });
+
+  it("only offers a preview when no inline editor is available", () => {
+    accessState.hasInlineEditor = false;
+    renderWith().render(<LessonEditModeBanner />);
+    expect(screen.getByText("Author view")).toBeInTheDocument();
+    expect(screen.queryByText("Edit mode")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Enter learning mode" })).toBeEnabled();
+  });
+
+  it("stays in edit mode if the current lesson cannot be saved", async () => {
+    const user = userEvent.setup();
+    flush.mockResolvedValue(false);
+    renderWith().render(<LessonEditModeBanner />);
+    await user.click(screen.getByRole("button", { name: "Enter learning mode" }));
+    expect(toggleLearningModeMock).not.toHaveBeenCalled();
   });
 
   it("turns on learning mode from the bar", async () => {

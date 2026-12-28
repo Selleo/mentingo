@@ -11,6 +11,9 @@ import {
 } from "~/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
 import { cn } from "~/lib/utils";
+import { lessonPrototypeEnabled } from "~/modules/Courses/Lesson/lessonPrototype";
+
+import { LEARNING_HANDLES, LESSON_PROTOTYPE_HANDLES } from "../../../../e2e/data/learning/handles";
 
 import { LIST_BLOCK_TYPES, SWITCHABLE_BLOCK_TYPES, TEXT_BLOCK_TYPES } from "./lessonBlocks";
 
@@ -29,6 +32,7 @@ const TOOLBAR_BUTTON_CLASS_NAME =
   "grid size-8 shrink-0 place-items-center rounded-mds-field-sm text-mds-text-secondary transition-colors hover:bg-primary-100 hover:text-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--mds-color-focus-outline)] disabled:pointer-events-none disabled:opacity-40";
 
 type ToolbarButtonProps = {
+  testId?: string;
   label: string;
   onClick?: () => void;
   disabled?: boolean;
@@ -36,11 +40,19 @@ type ToolbarButtonProps = {
   children: ReactNode;
 };
 
-const ToolbarButton = ({ label, onClick, disabled, className, children }: ToolbarButtonProps) => (
+const ToolbarButton = ({
+  testId,
+  label,
+  onClick,
+  disabled,
+  className,
+  children,
+}: ToolbarButtonProps) => (
   <Tooltip>
     <TooltipTrigger asChild>
       <button
         type="button"
+        data-testid={testId}
         aria-label={label}
         disabled={disabled}
         onClick={onClick}
@@ -106,7 +118,7 @@ export const LessonBlockToolbar = forwardRef<HTMLDivElement, LessonBlockToolbarP
                     className="flex h-8 items-center gap-mds-4 rounded-mds-field-sm px-mds-8 text-mds-text-secondary transition-colors hover:bg-primary-100 hover:text-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--mds-color-focus-outline)] data-[state=open]:bg-primary-100 data-[state=open]:text-primary-700"
                   >
                     <currentType.icon aria-hidden="true" className="size-4 shrink-0" />
-                    <span className="whitespace-nowrap text-mds-body-sm font-semibold">
+                    <span className="hidden whitespace-nowrap text-mds-body-sm font-semibold sm:inline">
                       {t(currentType.labelKey)}
                     </span>
                     <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
@@ -115,7 +127,8 @@ export const LessonBlockToolbar = forwardRef<HTMLDivElement, LessonBlockToolbarP
                 <DropdownMenuContent
                   align="start"
                   sideOffset={8}
-                  className="flex w-64 flex-col gap-y-mds-4 rounded-2xl border-mds-border bg-mds-bg-surface p-mds-8 shadow-xl"
+                  collisionPadding={8}
+                  className="flex max-h-[var(--radix-dropdown-menu-content-available-height)] w-64 max-w-[calc(100vw-var(--mds-space-32))] flex-col gap-y-mds-4 overflow-y-auto rounded-mds-card border-mds-border bg-mds-bg-surface p-mds-8 shadow-xl"
                 >
                   {TEXT_BLOCK_TYPES.map(({ value, icon: BlockIcon, labelKey }) => (
                     <DropdownMenuItem
@@ -150,6 +163,7 @@ export const LessonBlockToolbar = forwardRef<HTMLDivElement, LessonBlockToolbarP
             </>
           )}
           <ToolbarButton
+            testId={LEARNING_HANDLES.INLINE_BLOCK_MOVE_UP}
             label={t("studentLessonView.editMode.blockActions.moveUp")}
             disabled={!canMoveUp}
             onClick={() => onMove("up")}
@@ -165,19 +179,24 @@ export const LessonBlockToolbar = forwardRef<HTMLDivElement, LessonBlockToolbarP
           </ToolbarButton>
           <ToolbarDivider />
           {/* AI opens a mock dialog for text blocks; editing media (image, video, file) is still to be built. */}
-          {currentType ? (
-            <ToolbarButton
-              label={t("studentLessonView.editMode.blockActions.ai")}
-              className="text-primary-700"
-              onClick={onAiClick}
-            >
-              <Sparkles aria-hidden="true" className="size-4" />
-            </ToolbarButton>
-          ) : (
-            <ToolbarButton label={t("studentLessonView.editMode.blockActions.edit")}>
-              <Pencil aria-hidden="true" className="size-4" />
-            </ToolbarButton>
-          )}
+          {lessonPrototypeEnabled &&
+            (currentType ? (
+              <ToolbarButton
+                testId={LESSON_PROTOTYPE_HANDLES.BLOCK_AI}
+                label={t("studentLessonView.editMode.blockActions.ai")}
+                className="text-primary-700"
+                onClick={onAiClick}
+              >
+                <Sparkles aria-hidden="true" className="size-4" />
+              </ToolbarButton>
+            ) : (
+              <ToolbarButton
+                testId={LESSON_PROTOTYPE_HANDLES.MEDIA_EDIT}
+                label={t("studentLessonView.editMode.blockActions.edit")}
+              >
+                <Pencil aria-hidden="true" className="size-4" />
+              </ToolbarButton>
+            ))}
           <ToolbarButton
             label={t("studentLessonView.editMode.blockActions.delete")}
             onClick={onDelete}

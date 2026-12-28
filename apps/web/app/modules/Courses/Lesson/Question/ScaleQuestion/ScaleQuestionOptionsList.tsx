@@ -113,7 +113,7 @@ export const ScaleQuestionOptionsList = ({
             >
               <span
                 className={`
-                text-center transition-all duration-150 
+                text-center transition-all duration-150
                 ${isSelected ? "text-blue-600 font-bold scale-105" : "text-neutral-800"}
               `}
               >

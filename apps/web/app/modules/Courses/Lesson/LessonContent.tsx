@@ -1,6 +1,7 @@
+import { COURSE_FEATURE, isCourseFeatureEnabledForCourseType } from "@repo/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Info } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { match } from "ts-pattern";
 
@@ -14,7 +15,6 @@ import {
 import { Button } from "~/components/ui/button";
 import { pauseAllLessonVideos, resumeLessonVideo } from "~/components/VideoPlayer/Video";
 import { useLessonsSequence } from "~/hooks/useLessonsSequence";
-import { cn } from "~/lib/utils";
 import { LessonType } from "~/modules/Admin/EditCourse/EditCourse.types";
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
 import { formatDuration } from "~/modules/Courses/utils/formatDuration";
@@ -25,6 +25,7 @@ import { LEARNING_HANDLES } from "../../../../e2e/data/learning/handles";
 import { CoursePreviewNotice } from "./CoursePreviewNotice";
 import { LessonContentRenderer } from "./LessonContentRenderer";
 import { LESSON_KICKER_CLASS_NAME } from "./lessonKicker";
+import { lessonPrototypeEnabled } from "./lessonPrototype";
 import { LessonVideoProgressStrip } from "./LessonVideoProgressStrip";
 import { createLessonVideoProgressStore } from "./LessonVideoProgressStrip.utils";
 import { QuizSettingsBox } from "./QuizSettingsBox";
@@ -33,6 +34,8 @@ import { getLessonPosition, isNextBlocked, isPreviousBlocked } from "./utils";
 
 import type { GetCourseResponse, GetLessonByIdResponse } from "~/api/generated-api";
 import type { LessonPreviewUser } from "~/modules/Courses/Lesson/types";
+
+const InlineLessonEditor = lazy(() => import("./InlineLessonEditor"));
 
 type LessonContentProps = {
   lesson: GetLessonByIdResponse["data"];
@@ -345,47 +348,56 @@ export const LessonContent = ({
   const isUnpassedQuiz =
     lesson.type === LessonType.QUIZ && !(lesson.isQuizPassed ?? lesson.lessonCompleted);
 
+  const inline =
+    isAdminExperience &&
+    !hideControls &&
+    !previewUser &&
+    lesson.type === LessonType.CONTENT &&
+    !course.isContentReadonly &&
+    isCourseFeatureEnabledForCourseType(course.courseType, COURSE_FEATURE.CURRICULUM_EDITING) &&
+    user?.id;
+  const kicker = lessonPosition && (
+    <p data-testid="lesson-kicker" className={LESSON_KICKER_CLASS_NAME}>
+      {kickerParts.join(" · ")}
+    </p>
+  );
+  const title = (
+    <h1
+      ref={titleRef}
+      tabIndex={-1}
+      data-testid={LEARNING_HANDLES.LESSON_TITLE}
+      className="min-w-0 break-words font-mds-display text-mds-h2 font-semibold leading-tight text-mds-text"
+    >
+      {lesson.title}
+    </h1>
+  );
+  const renderer = (
+    <LessonContentRenderer
+      lesson={lesson}
+      user={user}
+      previewUser={previewUser}
+      hideControls={hideControls}
+      lessonLoading={lessonLoading}
+      onVideoEnded={handleVideoEnded}
+      videoCoverageTracking={videoCoverageTracking}
+      audioCoverageTracking={audioCoverageTracking}
+    />
+  );
+
   return (
     <article className="flex w-full min-w-0 max-w-[820px] flex-col gap-mds-16">
-      <div className="flex min-w-0 flex-col gap-mds-8">
-        {lessonPosition && (
-          <p data-testid="lesson-kicker" className={LESSON_KICKER_CLASS_NAME}>
-            {kickerParts.join(" · ")}
-          </p>
-        )}
-        {/* The title stays a heading; in edit mode it is also typed over in place (a mock). */}
-        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
-        <h1
-          ref={titleRef}
-          tabIndex={-1}
-          data-testid={LEARNING_HANDLES.LESSON_TITLE}
-          // Edit mode mock: the title is typed over in place; Enter or Esc ends it. Not saved yet.
-          key={lesson.id}
-          contentEditable={isAdminExperience}
-          suppressContentEditableWarning
-          spellCheck={isAdminExperience}
-          onKeyDown={(event) => {
-            if (!isAdminExperience) return;
-            if (event.key === "Enter" || event.key === "Escape") {
-              event.preventDefault();
-              event.currentTarget.blur();
-            }
-          }}
-          className={cn(
-            "min-w-0 break-words font-mds-display text-mds-h2 font-semibold leading-tight text-mds-text focus:outline-none",
-            isAdminExperience &&
-              "-mx-mds-8 -my-mds-4 cursor-text rounded-mds-field-sm border border-dashed border-transparent px-mds-8 py-mds-4 transition-colors hover:border-primary-300 focus:border-primary-300",
+      {!inline && (
+        <div className="flex min-w-0 flex-col gap-mds-8">
+          {kicker}
+          {title}
+          {lessonPrototypeEnabled && isAdminExperience && lesson.type === LessonType.QUIZ && (
+            <QuizSettingsBox
+              settings={lesson}
+              questionsCount={lesson.quizDetails?.questions.length ?? 0}
+            />
           )}
-        >
-          {lesson.title}
-        </h1>
-        {isAdminExperience && lesson.type === LessonType.QUIZ && (
-          <QuizSettingsBox
-            settings={lesson}
-            questionsCount={lesson.quizDetails?.questions.length ?? 0}
-          />
-        )}
-      </div>
+        </div>
+      )}
 
       {showPreviewNotice && <CoursePreviewNotice lessonType={lesson.type} />}
 
@@ -398,26 +410,38 @@ export const LessonContent = ({
         store={videoProgressStore}
       />
 
-      <RequiredVideoLeaveGuard
-        courseId={course.id}
-        userId={user?.id ?? ""}
-        lessonCompleted={Boolean(lesson.lessonCompleted)}
-        enabled={shouldUseMediaCoverageCompletion}
-        store={videoProgressStore}
-        onPause={pauseAllLessonMedia}
-        onContinueWatching={resumeLessonMedia}
-      />
+      {inline ? (
+        <Suspense fallback={<p role="status">{t("studentLessonView.inline.loading")}</p>}>
+          <InlineLessonEditor
+            key={`${lesson.id}:${language}:${inline}`}
+            routeId={lesson.id}
+            language={language}
+            userId={inline}
+            kicker={kicker}
+            fallback={
+              <>
+                {kicker}
+                {title}
+                {renderer}
+              </>
+            }
+          />
+        </Suspense>
+      ) : (
+        <>
+          <RequiredVideoLeaveGuard
+            courseId={course.id}
+            userId={user?.id ?? ""}
+            lessonCompleted={Boolean(lesson.lessonCompleted)}
+            enabled={shouldUseMediaCoverageCompletion}
+            store={videoProgressStore}
+            onPause={pauseAllLessonMedia}
+            onContinueWatching={resumeLessonMedia}
+          />
 
-      <LessonContentRenderer
-        lesson={lesson}
-        user={user}
-        previewUser={previewUser}
-        hideControls={hideControls}
-        lessonLoading={lessonLoading}
-        onVideoEnded={handleVideoEnded}
-        videoCoverageTracking={videoCoverageTracking}
-        audioCoverageTracking={audioCoverageTracking}
-      />
+          {renderer}
+        </>
+      )}
 
       {completionNote && (
         <p
@@ -437,7 +461,7 @@ export const LessonContent = ({
           {!isFirstLesson && (
             <Button
               variant="secondary"
-              className="w-full gap-mds-8 md:w-auto"
+              className="h-auto min-h-mds-40 w-full gap-mds-8 whitespace-normal py-mds-8 md:w-auto"
               disabled={isPreviousDisabled}
               onClick={handlePrevious}
             >
@@ -448,11 +472,13 @@ export const LessonContent = ({
           <Button
             data-testid={LEARNING_HANDLES.NEXT_LESSON_BUTTON}
             variant={isUnpassedQuiz ? "outline" : "default"}
-            className="w-full gap-mds-8 md:ml-auto md:w-auto"
+            className="h-auto min-h-mds-40 w-full gap-mds-8 whitespace-normal py-mds-8 md:ml-auto md:w-auto"
             disabled={isNextDisabled}
             onClick={handleNext}
           >
-            {t("studentLessonView.navigation.nextLesson")}
+            {isLastLesson
+              ? t("studentLessonView.error.goBackToCourse")
+              : t("studentLessonView.navigation.nextLesson")}
             <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
           </Button>
         </nav>

@@ -3637,6 +3637,7 @@
           "lessonUpdatedSuccessfully": "Lesson updated successfully",
           "lessonDeletedSuccessfully": "Lesson deleted successfully",
           "lessonDeleteError": "Failed to delete lesson",
+          "contentLessonConflict": "This lesson changed while you were editing. Copy your changes, then reopen the lesson to see the latest version.",
           "contentLessonUpdatedSuccessfully": "Content lesson updated successfully",
           "fileLessonUpdatedSuccessfully": "File item updated successfully",
           "questionOptionsUpdatedSuccessfully": "Question options updated successfully",
@@ -4780,6 +4781,31 @@
     }
   },
   "studentLessonView": {
+    "inline": {
+      "authorView": "Author view",
+      "autosave": "Changes save automatically.",
+      "title": "Lesson title",
+      "body": "Lesson content",
+      "loading": "Loading editor…",
+      "unavailable": "Inline editing is unavailable. Showing the lesson in read-only mode.",
+      "draft": "Course draft",
+      "presence": "Another editor is here",
+      "dirty": "Unsaved changes",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "error": "Couldn’t save your changes.",
+      "retry": "Retry",
+      "invalidContent": "Enter a lesson title.",
+      "conflict": "Someone else changed the same field. Review the saved version before choosing which changes to keep.",
+      "review": "Review saved version",
+      "latest": "Use saved changes",
+      "keep": "Keep my changes",
+      "versionChanged": "The version or your access changed. Copy any unsaved text before reloading.",
+      "reload": "Discard and reload",
+      "recover": "Recover unsaved changes from this browser?",
+      "restore": "Restore",
+      "discard": "Discard changes"
+    },
     "editMode": {
       "blockActions": {
         "label": "Block actions",

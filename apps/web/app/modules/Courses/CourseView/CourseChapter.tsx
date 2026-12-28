@@ -20,6 +20,7 @@ import { EDIT_COURSE_LESSON_SEARCH_PARAM } from "~/modules/Admin/EditCourse/Edit
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
 import { CourseChapterLesson } from "~/modules/Courses/CourseView/CourseChapterLesson";
 import { ChapterLessonInserter } from "~/modules/Courses/Lesson/ChapterLessonInserter";
+import { lessonPrototypeEnabled } from "~/modules/Courses/Lesson/lessonPrototype";
 import { LESSON_PROGRESS_STATUSES } from "~/modules/Courses/Lesson/types";
 import { isResumableLessonStatus } from "~/modules/Courses/Lesson/utils";
 import { formatNumberToTwoDigits } from "~/utils/formatNumberToTwoDigits";
@@ -188,7 +189,7 @@ export const CourseChapter = ({ chapter }: CourseChapterProps) => {
               );
             })}
             {/* Edit mode only (never in learning mode): add a lesson to this chapter. */}
-            {isAdminExperience && courseSlug && (
+            {lessonPrototypeEnabled && canEditLessons && courseSlug && (
               <ChapterLessonInserter
                 courseSlug={courseSlug}
                 chapterId={chapter.id}

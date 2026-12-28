@@ -7,6 +7,8 @@ import { RICH_TEXT_VIEWER_VARIANT } from "~/components/RichText/viewerTypes";
 import { cn } from "~/lib/utils";
 import { getLessonTypeTranslationKey } from "~/modules/Courses/CourseView/lessonTypes";
 
+import { LESSON_PROTOTYPE_HANDLES } from "../../../../e2e/data/learning/handles";
+
 import { LessonBlockInserter } from "./LessonBlockInserter";
 import { LESSON_PROSE_CLASS_NAME } from "./LessonContentRenderer";
 import {
@@ -23,8 +25,6 @@ import { QuizSettingsBox } from "./QuizSettingsBox";
 import type { LessonTypes } from "@repo/shared";
 import type { Editor } from "@tiptap/react";
 import type { GetCourseResponse } from "~/api/generated-api";
-
-export const DRAFT_LESSON_TEST_ID = "draft-lesson";
 
 type DraftLessonProps = {
   type: LessonTypes;
@@ -50,7 +50,7 @@ export function DraftLesson({ type, course, chapterId }: DraftLessonProps) {
   ].filter(Boolean);
 
   return (
-    <div data-testid={DRAFT_LESSON_TEST_ID} className="flex flex-col gap-mds-24">
+    <div data-testid={LESSON_PROTOTYPE_HANDLES.NEW_LESSON} className="flex flex-col gap-mds-24">
       <div className="flex flex-col gap-mds-8">
         <p className={LESSON_KICKER_CLASS_NAME}>{kickerParts.join(" · ")}</p>
         {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/heading-has-content -- typed in place */}

@@ -3629,6 +3629,7 @@
           "lessonUpdatedSuccessfully": "Lección actualizada con éxito",
           "lessonDeletedSuccessfully": "Lección eliminada exitosamente",
           "lessonDeleteError": "No se pudo eliminar la lección",
+          "contentLessonConflict": "Esta lección cambió mientras la editabas. Copia tus cambios y vuelve a abrir la lección para ver la última versión.",
           "contentLessonUpdatedSuccessfully": "Lección de contenido actualizada con éxito",
           "fileLessonUpdatedSuccessfully": "Elemento de archivo actualizado correctamente",
           "questionOptionsUpdatedSuccessfully": "Opciones de preguntas actualizadas exitosamente",
@@ -4707,6 +4708,60 @@
     }
   },
   "studentLessonView": {
+    "completionNote": {
+      "auto": "Esta lección se completa automáticamente al abrirla.",
+      "video": "Esta lección se completa automáticamente al ver el vídeo hasta el final.",
+      "media": "Esta lección se completa automáticamente al ver o escuchar todo el material obligatorio."
+    },
+    "lessonKicker": {
+      "chapter": "Capítulo {{number}}",
+      "lessonOf": "Lección {{current}} de {{total}}"
+    },
+    "topBar": {
+      "courseKicker": "Curso",
+      "backToCourse": "Volver al contenido del curso"
+    },
+    "editMode": {
+      "blockActions": {
+        "label": "Acciones del bloque",
+        "changeType": "Cambiar el tipo de bloque",
+        "moveUp": "Mover hacia arriba",
+        "moveDown": "Mover hacia abajo",
+        "delete": "Eliminar bloque"
+      },
+      "title": "Modo de edición",
+      "addBlock": "Añadir bloque",
+      "blockTypes": {
+        "quote": "Cita",
+        "bulletList": "Lista con viñetas",
+        "orderedList": "Lista numerada"
+      }
+    },
+    "inline": {
+      "authorView": "Vista de autor",
+      "autosave": "Los cambios se guardan automáticamente.",
+      "title": "Título de la lección",
+      "body": "Contenido de la lección",
+      "loading": "Cargando el editor…",
+      "unavailable": "La edición no está disponible. Solo puedes leer la lección.",
+      "draft": "Borrador del curso",
+      "presence": "Alguien más está editando esta lección",
+      "dirty": "Cambios sin guardar",
+      "saving": "Guardando…",
+      "saved": "Guardado",
+      "error": "No se pudieron guardar los cambios.",
+      "retry": "Reintentar",
+      "invalidContent": "Introduce un título para la lección.",
+      "conflict": "Alguien cambió el mismo campo. Revisa la versión guardada y elige qué cambios conservar.",
+      "review": "Revisar la versión guardada",
+      "latest": "Usar los cambios guardados",
+      "keep": "Conservar mis cambios",
+      "versionChanged": "La versión o tu acceso ha cambiado. Copia el texto sin guardar antes de recargar.",
+      "reload": "Descartar y recargar",
+      "recover": "¿Quieres recuperar los cambios sin guardar de este navegador?",
+      "restore": "Restaurar",
+      "discard": "Descartar cambios"
+    },
     "error": {
       "loginTitle": "Inicia sesión para acceder a la lección",
       "loginDescription": "Inicia sesión o crea una cuenta para continuar a la lección.",
@@ -4846,6 +4901,15 @@
       "autoplay": "Reproducción automática"
     },
     "sideSection": {
+      "chapterLessonCount": "{{completed}}/{{total}} lecciones",
+      "quizQuestionCount_one": "{{count}} pregunta",
+      "quizQuestionCount_other": "{{count}} preguntas",
+      "legend": {
+        "completed": "Completada",
+        "inProgress": "En curso",
+        "todo": "Pendiente",
+        "locked": "Bloqueada"
+      },
       "header": "Tabla de contenido:",
       "other": {
         "courseProgress": "Progreso del curso:"
@@ -4922,6 +4986,7 @@
       "overviewAriaLabel": "Progreso de los medios de la lección"
     },
     "navigation": {
+      "label": "Navegación por las lecciones",
       "previousLesson": "Lección anterior",
       "nextLesson": "Siguiente lección"
     }

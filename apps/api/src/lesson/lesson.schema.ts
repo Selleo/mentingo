@@ -163,6 +163,7 @@ export const lessonResourceSchema = Type.Object({
 });
 
 export const adminLessonSchema = Type.Object({
+  contentRevision: Type.Optional(Type.Integer()),
   id: UUIDSchema,
   chapterId: Type.Optional(UUIDSchema),
   type: Type.Enum(LESSON_TYPES),
@@ -394,9 +395,41 @@ export const lessonShowSchema = Type.Object({
   liveTraining: Type.Optional(Type.Union([liveTrainingDetailsSchema, Type.Null()])),
 });
 
+const revisionSchema = Type.Integer({ minimum: 1 });
+const versionMinorSchema = Type.Union([Type.Integer({ minimum: 0 }), Type.Null()]);
+
+// A null minor means draft. A major publication retains the version UUID, so
+// the UUID on its own cannot invalidate an editor left open during publication.
+export const inlineLessonSchema = Type.Object({
+  id: UUIDSchema,
+  courseId: UUIDSchema,
+  courseVersionId: UUIDSchema,
+  versionMinor: versionMinorSchema,
+  language: supportedLanguagesSchema,
+  revision: revisionSchema,
+  title: Type.String(),
+  description: Type.String(),
+});
+
+export const saveInlineLessonSchema = Type.Object(
+  {
+    courseVersionId: UUIDSchema,
+    versionMinor: versionMinorSchema,
+    language: supportedLanguagesSchema,
+    expectedRevision: revisionSchema,
+    title: Type.Optional(Type.String({ minLength: 1, maxLength: MAX_LESSON_TITLE_LENGTH })),
+    description: Type.Optional(Type.String()),
+  },
+  { additionalProperties: false },
+);
+
+export type InlineLesson = Static<typeof inlineLessonSchema>;
+export type SaveInlineLessonBody = Static<typeof saveInlineLessonSchema>;
+
 export const updateLessonSchema = Type.Intersect([
   Type.Partial(createLessonSchema),
   Type.Object({
+    expectedRevision: Type.Optional(revisionSchema),
     language: supportedLanguagesSchema,
   }),
 ]);

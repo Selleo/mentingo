@@ -3636,6 +3636,7 @@
           "lessonUpdatedSuccessfully": "Lektion erfolgreich aktualisiert",
           "lessonDeletedSuccessfully": "Lektion erfolgreich gelöscht",
           "lessonDeleteError": "Lektion konnte nicht gelöscht werden",
+          "contentLessonConflict": "Die Lektion wurde während der Bearbeitung geändert. Kopiere deine Änderungen und öffne die Lektion erneut, um die aktuelle Version zu sehen.",
           "contentLessonUpdatedSuccessfully": "Inhalt der Lektion erfolgreich aktualisiert",
           "fileLessonUpdatedSuccessfully": "Dateielement erfolgreich aktualisiert",
           "questionOptionsUpdatedSuccessfully": "Die Frageoptionen wurden erfolgreich aktualisiert",
@@ -4779,6 +4780,31 @@
     }
   },
   "studentLessonView": {
+    "inline": {
+      "authorView": "Autorenansicht",
+      "autosave": "Änderungen werden automatisch gespeichert.",
+      "title": "Lektionstitel",
+      "body": "Lektionsinhalt",
+      "loading": "Editor wird geladen…",
+      "unavailable": "Die Lektion kann hier nur gelesen werden.",
+      "draft": "Kursentwurf",
+      "presence": "Eine weitere Person bearbeitet diese Lektion",
+      "dirty": "Ungespeicherte Änderungen",
+      "saving": "Wird gespeichert…",
+      "saved": "Gespeichert",
+      "error": "Änderungen konnten nicht gespeichert werden.",
+      "retry": "Erneut versuchen",
+      "invalidContent": "Gib einen Lektionstitel ein.",
+      "conflict": "Eine andere Person hat dasselbe Feld geändert. Prüfe die gespeicherte Version und wähle die gewünschten Änderungen.",
+      "review": "Gespeicherte Version prüfen",
+      "latest": "Gespeicherte Änderungen verwenden",
+      "keep": "Meine Änderungen behalten",
+      "versionChanged": "Die Version oder der Zugriff hat sich geändert. Kopiere ungespeicherten Text vor dem Neuladen.",
+      "reload": "Verwerfen und neu laden",
+      "recover": "Ungespeicherte Änderungen aus diesem Browser wiederherstellen?",
+      "restore": "Wiederherstellen",
+      "discard": "Änderungen verwerfen"
+    },
     "editMode": {
       "blockActions": {
         "label": "Blockaktionen",

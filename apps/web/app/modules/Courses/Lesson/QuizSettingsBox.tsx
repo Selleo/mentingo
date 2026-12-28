@@ -22,9 +22,9 @@ import {
   defaultQuizLessonValues,
 } from "~/modules/Admin/EditCourse/CourseLessons/NewLesson/QuizLessonForm/defaults/defaultQuizLessonValues";
 
-import type { QuizLessonFormValues } from "~/modules/Admin/EditCourse/CourseLessons/NewLesson/QuizLessonForm/validators/quizLessonFormSchema";
+import { LESSON_PROTOTYPE_HANDLES } from "../../../../e2e/data/learning/handles";
 
-export const QUIZ_SETTINGS_BOX_TEST_ID = "quiz-settings-box";
+import type { QuizLessonFormValues } from "~/modules/Admin/EditCourse/CourseLessons/NewLesson/QuizLessonForm/validators/quizLessonFormSchema";
 
 // The design system's small field (Input fieldSize="sm", SelectTrigger size="sm") for the course
 // editor's quiz fields shown in the dialog. The time field keeps its left padding for its icon.
@@ -125,7 +125,7 @@ export function QuizSettingsBox({ settings, questionsCount }: QuizSettingsBoxPro
 
   return (
     <div
-      data-testid={QUIZ_SETTINGS_BOX_TEST_ID}
+      data-testid={LESSON_PROTOTYPE_HANDLES.QUIZ_SETTINGS}
       className="flex flex-col gap-mds-8 rounded-mds-card border border-primary-200 bg-mds-bg-surface px-mds-16 py-mds-12"
     >
       <div className="flex items-center justify-between gap-mds-8">

@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import testI18n from "~/utils/mocks/i18next.mock";
 import { renderWith } from "~/utils/testUtils";
 
 import { LessonContent } from "./LessonContent";
@@ -14,6 +15,7 @@ vi.mock("~/api/mutations", () => ({
 }));
 vi.mock("~/api/queries", () => ({ useCurrentUser: () => ({ data: { id: "admin-1" } }) }));
 const courseAccess = vi.hoisted(() => ({
+  isAdminExperience: false,
   isPreviewMode: true,
   isEffectiveStudentExperience: false,
 }));
@@ -36,6 +38,11 @@ vi.mock("~/components/VideoPlayer/Video", () => ({
 vi.mock("./CoursePreviewNotice", () => ({
   CoursePreviewNotice: () => <aside>Enroll or enable learning mode</aside>,
 }));
+
+// The application language store can initialize the shared i18next instance before these assertions.
+beforeEach(async () => {
+  await testI18n.changeLanguage("en");
+});
 
 describe("lesson content in statistics", () => {
   it.each(["ai_mentor", "quiz"] as const)(
@@ -120,6 +127,25 @@ const renderNavigation = (overrides: Partial<Parameters<typeof LessonContent>[0]
     />,
   );
 
+describe("inline authoring availability", () => {
+  beforeEach(() => {
+    courseAccess.isAdminExperience = true;
+  });
+
+  afterEach(() => {
+    courseAccess.isAdminExperience = false;
+  });
+
+  it.each([{ originType: "exported", isContentReadonly: true }, { courseType: "scorm" }] as const)(
+    "uses the viewer for a course without editable curriculum (%o)",
+    (course) => {
+      renderNavigation({ course: { ...twoLessonCourse(), ...course } });
+      expect(screen.getByText("Learner results")).toBeInTheDocument();
+      expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    },
+  );
+});
+
 describe("lesson kicker", () => {
   it("shows the chapter, the lesson position in the chapter and the duration", () => {
     renderNavigation();
@@ -136,6 +162,12 @@ describe("lesson navigation controls", () => {
 
     expect(screen.getByRole("button", { name: "Previous lesson" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Next lesson" })).toBeInTheDocument();
+  });
+
+  it("labels the return to the course on the last lesson", () => {
+    renderNavigation({ isLastLesson: true });
+    expect(screen.getByRole("button", { name: "Go back to course" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Next lesson" })).not.toBeInTheDocument();
   });
 
   it("moves to the previous and next lesson when the buttons are clicked", async () => {

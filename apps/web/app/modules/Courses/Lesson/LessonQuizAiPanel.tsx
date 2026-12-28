@@ -6,10 +6,10 @@ import { cn } from "~/lib/utils";
 import { AssistantComposer } from "~/modules/Assistant/components/AssistantComposer";
 import ChatLoader from "~/modules/Courses/Lesson/AiMentorLesson/components/ChatLoader";
 
+import { LESSON_PROTOTYPE_HANDLES } from "../../../../e2e/data/learning/handles";
+
 import { MOCK_WRITING_TIME } from "./lessonAiMock";
 import { LESSON_PANEL_HEADING_CLASS_NAME, LessonAiNoteCard } from "./LessonAiPanel";
-
-export const LESSON_QUIZ_AI_PANEL_TEST_ID = "lesson-quiz-ai-panel";
 
 type QuizRequest = { id: string; text: string; version: number; quote?: string };
 
@@ -67,7 +67,7 @@ export function LessonQuizAiPanel({ className }: { className?: string }) {
 
   return (
     <section
-      data-testid={LESSON_QUIZ_AI_PANEL_TEST_ID}
+      data-testid={LESSON_PROTOTYPE_HANDLES.QUIZ_AI_PANEL}
       aria-labelledby="lesson-quiz-ai-panel-title"
       className={cn(
         "flex min-h-0 flex-col rounded-mds-card border border-mds-border bg-mds-bg-surface",

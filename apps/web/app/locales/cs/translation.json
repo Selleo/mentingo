@@ -3642,6 +3642,7 @@
           "lessonUpdatedSuccessfully": "Lekce byla úspěšně aktualizována",
           "lessonDeletedSuccessfully": "Lekce byla úspěšně odstraněna",
           "lessonDeleteError": "Lekci se nepodařilo odstranit",
+          "contentLessonConflict": "Během úprav se tato lekce změnila. Zkopírujte své změny a znovu otevřete lekci, abyste viděli nejnovější verzi.",
           "contentLessonUpdatedSuccessfully": "Obsah lekce byl úspěšně aktualizován",
           "fileLessonUpdatedSuccessfully": "Položka souboru byla úspěšně aktualizována",
           "questionOptionsUpdatedSuccessfully": "Možnosti otázky byly úspěšně aktualizovány",
@@ -4788,6 +4789,31 @@
     }
   },
   "studentLessonView": {
+    "inline": {
+      "authorView": "Zobrazení pro autora",
+      "autosave": "Změny se ukládají automaticky.",
+      "title": "Název lekce",
+      "body": "Obsah lekce",
+      "loading": "Načítání editoru…",
+      "unavailable": "Úpravy nejsou dostupné. Lekce je jen pro čtení.",
+      "draft": "Koncept kurzu",
+      "presence": "Lekci upravuje také někdo další",
+      "dirty": "Neuložené změny",
+      "saving": "Ukládání…",
+      "saved": "Uloženo",
+      "error": "Změny se nepodařilo uložit.",
+      "retry": "Zkusit znovu",
+      "invalidContent": "Zadejte název lekce.",
+      "conflict": "Někdo další změnil stejné pole. Zkontrolujte uloženou verzi a vyberte změny, které chcete zachovat.",
+      "review": "Zobrazit uloženou verzi",
+      "latest": "Použít uložené změny",
+      "keep": "Zachovat mé změny",
+      "versionChanged": "Verze nebo přístup se změnily. Před obnovením stránky zkopírujte neuložený text.",
+      "reload": "Zahodit a znovu načíst",
+      "recover": "Obnovit neuložené změny z tohoto prohlížeče?",
+      "restore": "Obnovit",
+      "discard": "Zahodit změny"
+    },
     "editMode": {
       "blockActions": {
         "label": "Akce bloku",

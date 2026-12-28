@@ -2574,6 +2574,7 @@ export interface GetBetaCourseByIdResponse {
         } | null;
         liveTrainingId?: string | null;
         updatedAt?: string;
+        contentRevision?: number;
       }[];
       completedLessonCount?: number;
       chapterProgress?: "not_started" | "in_progress" | "completed" | "blocked";
@@ -4749,6 +4750,58 @@ export interface BetaUpdateQuizLessonResponse {
   };
 }
 
+export interface GetInlineLessonResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    /** @format uuid */
+    courseId: string;
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @default "en" */
+    language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+    /** @min 1 */
+    revision: number;
+    title: string;
+    description: string;
+  };
+}
+
+export interface SaveInlineLessonBody {
+  /** @format uuid */
+  courseVersionId: string;
+  versionMinor: number | null;
+  /** @default "en" */
+  language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+  /** @min 1 */
+  expectedRevision: number;
+  /**
+   * @minLength 1
+   * @maxLength 250
+   */
+  title?: string;
+  description?: string;
+}
+
+export interface SaveInlineLessonResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    /** @format uuid */
+    courseId: string;
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @default "en" */
+    language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+    /** @min 1 */
+    revision: number;
+    title: string;
+    description: string;
+  };
+}
+
 export type BetaUpdateLessonBody = ({
   title?: string;
   type?: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training";
@@ -4818,6 +4871,8 @@ export type BetaUpdateLessonBody = ({
   displayOrder?: number;
   contextId?: string;
 }) & {
+  /** @min 1 */
+  expectedRevision?: number;
   /** @default "en" */
   language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
 };
@@ -46455,6 +46510,48 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
+     * @name LessonControllerGetInlineLesson
+     * @request GET:/api/lesson/{lessonId}/inline-content
+     */
+    lessonControllerGetInlineLesson: (
+      lessonId: string,
+      query: {
+        /** @default "en" */
+        language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetInlineLessonResponse, any>({
+        path: `/api/lesson/${lessonId}/inline-content`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name LessonControllerSaveInlineLesson
+     * @request PATCH:/api/lesson/{lessonId}/inline-content
+     */
+    lessonControllerSaveInlineLesson: (
+      lessonId: string,
+      data: SaveInlineLessonBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<SaveInlineLessonResponse, any>({
+        path: `/api/lesson/${lessonId}/inline-content`,
+        method: "PATCH",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @name LessonControllerBetaUpdateLesson
      * @request PATCH:/api/lesson/beta-update-lesson
      */
@@ -50253,10 +50350,20 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
      * @name CourseVersionControllerStartCourseDraft
      * @request POST:/api/course/{courseId}/versions/draft
      */
-    courseVersionControllerStartCourseDraft: (courseId: string, params: RequestParams = {}) =>
+    courseVersionControllerStartCourseDraft: (
+      courseId: string,
+      query?: {
+        /** @format uuid */
+        expectedVersionId?: string;
+        /** @min 0 */
+        expectedVersionMinor?: number;
+      },
+      params: RequestParams = {},
+    ) =>
       this.request<StartCourseDraftResponse, any>({
         path: `/api/course/${courseId}/versions/draft`,
         method: "POST",
+        query: query,
         format: "json",
         ...params,
       }),

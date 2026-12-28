@@ -22,12 +22,12 @@ import {
 } from "~/components/ui/dropdown-menu";
 import { cn } from "~/lib/utils";
 
+import { LESSON_PROTOTYPE_HANDLES } from "../../../../e2e/data/learning/handles";
+
 import { BLOCK_MENU_ICON_CLASS_NAME, BLOCK_MENU_ITEM_CLASS_NAME } from "./LessonBlockToolbar";
 
 import type { QuizQuestion } from "./Question/types";
 import type { LucideIcon } from "lucide-react";
-
-export const QUIZ_QUESTION_INSERTER_TEST_ID = "quiz-question-inserter";
 
 type QuestionTypeChoice = {
   type: QuizQuestion["type"];
@@ -79,7 +79,7 @@ export function QuizQuestionInserter({ onAdd, isAlwaysShown = false }: QuizQuest
 
   return (
     <div
-      data-testid={QUIZ_QUESTION_INSERTER_TEST_ID}
+      data-testid={LESSON_PROTOTYPE_HANDLES.QUIZ_INSERT}
       className="group/gap relative -my-mds-12 flex h-mds-40 items-center justify-center"
     >
       <span

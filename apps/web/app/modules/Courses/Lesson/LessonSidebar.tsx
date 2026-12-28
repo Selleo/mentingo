@@ -30,6 +30,8 @@ import { getChaptersWithAccess } from "../utils";
 
 import { ChapterLessonInserter } from "./ChapterLessonInserter";
 import { ChapterProgressRing } from "./ChapterProgressRing";
+import { useOptionalLessonEditor } from "./LessonEditorContext";
+import { lessonPrototypeEnabled } from "./lessonPrototype";
 import { LessonStateIcon } from "./LessonStateIcon";
 import {
   LESSON_OUTLINE_STATES,
@@ -58,6 +60,7 @@ export const LessonSidebar = ({
 }: LessonSidebarProps) => {
   const { t } = useTranslation();
   const { state } = useLocation();
+  const editing = useOptionalLessonEditor()?.actions;
   const { isCourseStudentModeActive, isPreviewMode, isAdminExperience } = useCourseAccessProvider();
 
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -327,7 +330,11 @@ export const LessonSidebar = ({
                                           />
                                         )}
                                         <span className="min-w-0 flex-1 break-words py-[2px]">
-                                          {title}
+                                          {isAdminExperience &&
+                                          isCurrentLesson &&
+                                          editing?.routeId === id
+                                            ? editing.savedTitle
+                                            : title}
                                         </span>
                                         <span className="flex h-6 shrink-0 items-center gap-mds-8 whitespace-nowrap text-mds-button-sm font-normal text-mds-text-muted">
                                           {!isPreviewMode && (
@@ -372,7 +379,7 @@ export const LessonSidebar = ({
                                   );
                                 },
                               )}
-                              {isAdminExperience && (
+                              {lessonPrototypeEnabled && isAdminExperience && (
                                 <ChapterLessonInserter
                                   courseSlug={course.slug}
                                   chapterId={id}

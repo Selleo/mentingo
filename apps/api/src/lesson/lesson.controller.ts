@@ -102,6 +102,9 @@ import {
   CreateQuizLessonBody,
   createQuizLessonSchema,
   lessonShowSchema,
+  inlineLessonSchema,
+  saveInlineLessonSchema,
+  SaveInlineLessonBody,
   UpdateAiMentorLessonBody,
   updateAiMentorLessonSchema,
   UpdateLessonBody,
@@ -131,6 +134,7 @@ import type {
   LessonShow,
   SaveQuizAttemptDraftResponse,
   StartQuizAttemptResponse,
+  InlineLesson,
 } from "./lesson.schema";
 @UsePipes(SanitizeRichTextPipe)
 @Controller("lesson")
@@ -450,6 +454,44 @@ export class LessonController {
   ): Promise<BaseResponse<{ message: string }>> {
     await this.adminLessonsService.updateQuizLesson(id, data, currentUser);
     return new BaseResponse({ message: "Quiz updated successfully" });
+  }
+
+  @Get(":lessonId/inline-content")
+  @RequirePermission(PERMISSIONS.COURSE_UPDATE, PERMISSIONS.COURSE_UPDATE_OWN)
+  @Validate({
+    request: [
+      { type: "param", name: "lessonId", schema: UUIDSchema, required: true },
+      { type: "query", name: "language", schema: supportedLanguagesSchema, required: true },
+    ],
+    response: baseResponse(inlineLessonSchema),
+  })
+  async getInlineLesson(
+    @Param("lessonId") lessonId: UUIDType,
+    @Query("language") language: SupportedLanguages,
+    @CurrentUser() currentUser: CurrentUserType,
+  ): Promise<BaseResponse<InlineLesson>> {
+    return new BaseResponse(
+      await this.adminLessonsService.getInlineLesson(lessonId, language, currentUser),
+    );
+  }
+
+  @Patch(":lessonId/inline-content")
+  @RequirePermission(PERMISSIONS.COURSE_UPDATE, PERMISSIONS.COURSE_UPDATE_OWN)
+  @Validate({
+    request: [
+      { type: "param", name: "lessonId", schema: UUIDSchema, required: true },
+      { type: "body", schema: saveInlineLessonSchema, required: true },
+    ],
+    response: baseResponse(inlineLessonSchema),
+  })
+  async saveInlineLesson(
+    @Param("lessonId") lessonId: UUIDType,
+    @Body() data: SaveInlineLessonBody,
+    @CurrentUser() currentUser: CurrentUserType,
+  ): Promise<BaseResponse<InlineLesson>> {
+    return new BaseResponse(
+      await this.adminLessonsService.saveInlineLesson(lessonId, data, currentUser),
+    );
   }
 
   @Patch("beta-update-lesson")

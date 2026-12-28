@@ -774,6 +774,7 @@
         "docs/specs/course-authoring-management-business-spec.md",
         "docs/specs/course-overview-management-business-spec.md",
         "docs/specs/curriculum-lesson-builder-business-spec.md",
+        "docs/specs/lesson-delivery-learning-mode-business-spec.md",
         "docs/specs/ai-course-generation-business-spec.md",
         "docs/specs/ai-course-translation-business-spec.md",
         "docs/specs/course-duplication-business-spec.md",
@@ -2125,6 +2126,41 @@
           ]
         },
         {
+          "id": "edit-content-lesson-inline",
+          "title": "Edit a content lesson from its lesson page",
+          "description": "Rename a lesson, edit its text and check what a learner can see.",
+          "audiences": [
+            "course-author"
+          ],
+          "featureRequirements": [],
+          "pageKeys": [
+            "admin.course.curriculum"
+          ],
+          "specPaths": [
+            "docs/specs/curriculum-lesson-builder-business-spec.md",
+            "docs/specs/lesson-delivery-learning-mode-business-spec.md"
+          ],
+          "watchPaths": [
+            "apps/web/app/modules/Courses/Lesson/**",
+            "apps/web/app/modules/Editing/**",
+            "apps/web/app/api/mutations/useSaveInlineLesson.ts",
+            "apps/api/src/lesson/**",
+            "apps/api/src/course-versions/**"
+          ],
+          "goal": "Update an existing content lesson and verify the saved course draft.",
+          "preconditions": [
+            "Use a synthetic published course with a content lesson, an authorized course author and a learner who has started it."
+          ],
+          "actions": [
+            "Locate the content lesson in the curriculum and open it from the course page outside learning mode.",
+            "Rename the lesson with Enter, edit a paragraph and wait for the saved indicator.",
+            "Reload the lesson and compare the saved draft with the learner's published lesson."
+          ],
+          "outcomes": [
+            "The author sees the saved changes in the draft and the learner still sees the published text."
+          ]
+        },
+        {
           "id": "edit-video-captions",
           "title": "Edit video captions",
           "description": "Edit video captions in Mentingo.",
@@ -2288,6 +2324,14 @@
           "description": "Configure reviewer-graded open quiz questions in Mentingo.",
           "flowIds": [
             "configure-reviewer-grading"
+          ]
+        },
+        {
+          "key": "course-authoring.inline-editing",
+          "title": "Edit an existing lesson in place",
+          "description": "Save a title and body change while protecting the learner's version.",
+          "flowIds": [
+            "edit-content-lesson-inline"
           ]
         },
         {

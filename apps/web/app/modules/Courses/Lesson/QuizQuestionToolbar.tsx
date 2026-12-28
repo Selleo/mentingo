@@ -4,9 +4,9 @@ import { useTranslation } from "react-i18next";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
 import { cn } from "~/lib/utils";
 
-import type { ReactNode } from "react";
+import { LESSON_PROTOTYPE_HANDLES } from "../../../../e2e/data/learning/handles";
 
-export const QUIZ_QUESTION_TOOLBAR_TEST_ID = "quiz-question-toolbar";
+import type { ReactNode } from "react";
 
 // Same look as the lesson block toolbar.
 const TOOLBAR_BUTTON_CLASS_NAME =
@@ -64,7 +64,7 @@ export function QuizQuestionToolbar({
       <div
         role="toolbar"
         aria-label={t("studentLessonView.editMode.questionActions.label")}
-        data-testid={QUIZ_QUESTION_TOOLBAR_TEST_ID}
+        data-testid={LESSON_PROTOTYPE_HANDLES.QUIZ_TOOLBAR}
         className="flex items-center bg-mds-bg-surface"
       >
         <ToolbarButton

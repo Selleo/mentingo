@@ -19,6 +19,8 @@ Creators can also choose which content-only chapters are available before normal
 
 ## Feature Functions
 
+- Edit the title, text, formatting and block order of an existing content lesson directly on its lesson page.
+- See pending, saving and saved states, retry a failed write and resolve overlapping edits before continuing.
 - Create, edit, delete, and reorder chapters.
 - Create, edit, delete, and reorder lessons inside chapters.
 - Choose lesson types such as content, quiz, AI mentor, embed, SCORM, and live training where available.
@@ -38,6 +40,14 @@ Multilingual structure rules protect consistency. Learners in different language
 
 ## How It Works
 
+An author with permission to edit the course can open an existing content lesson outside learning mode. Enter or leaving the title saves it. Escape restores the saved title. Body edits save after a pause of 1.5 seconds, or after 10 seconds of continuous typing. Adding, moving, changing or deleting a block schedules a save after half a second. Leaving the editor or switching to learning mode waits for outstanding writes. A failed save keeps the text available for correction, retry or discard.
+
+The editor follows the selected language and the course's editable version. When learning has started, the first edit starts or joins a draft. The published lesson stays available to current learners. The author still uses the normal publication workflow. A published or discarded draft cannot receive a late save from an old tab.
+
+When someone else edits the same lesson, the editor can accept changes to untouched fields. If both people changed the title or both changed the body, the author can inspect the saved text and choose which changes to keep. The whole body counts as one field. An interrupted edit can be offered for recovery on reload in the same browser tab for up to 24 hours, subject to browser storage availability. Signing out clears recovery data.
+
+Lesson creation, resource uploads, quizzes and AI-assisted authoring remain available in the curriculum builder.
+
 Creators open the curriculum tab and work from a chapter-and-lesson tree. Selecting an item opens the relevant form on the side; adding a lesson first asks for the lesson type, then shows the type-specific fields.
 
 For listening-based training, creators upload an audio file into a content lesson through the asset library or by dragging it into the editor. A successful upload becomes an inline player and can sit alongside text, images, video, or other audio blocks. Audio alone is valid lesson content. Saving and reopening the lesson preserves each player; learners with access to the lesson can play, pause, seek, and adjust volume using their browser's controls. Playback does not start automatically. Removing a player removes that occurrence from the lesson rather than deleting a shared file.
@@ -52,6 +62,9 @@ Only chapters made entirely from content lessons can be opened as free or public
 
 ## Key Technical Context
 
+- The lesson page uses `InlineLessonEditor` and the shared save queue in `apps/web/app/modules/Editing`. The current assistant stays in the existing authoring workflow. The prototype for AI, quiz editing and lesson creation on the lesson page is available only in development with `VITE_LESSON_PROTOTYPE=true`.
+- Author-only reads and partial writes use `/api/lesson/:lessonId/inline-content`. A write checks course version, publication minor number, language and lesson revision inside the existing version lock. The editor loads stored rich text and preserves stable block identifiers.
+- The authenticated socket reports presence and changes after commit. It carries no text. A reconnect or window focus rechecks the server snapshot.
 - Frontend builder code lives under `apps/web/app/modules/Admin/EditCourse/CourseLessons`.
 - Chapter APIs live in `apps/api/src/chapter/chapter.controller.ts`.
 - Lesson APIs live in `apps/api/src/lesson/lesson.controller.ts`.
@@ -61,5 +74,7 @@ Only chapters made entirely from content lessons can be opened as free or public
 
 ## Test Evidence
 
+- The inline lesson browser scenarios cover reloads, block moves, concurrent edits in both editors, interrupted writes, navigation, publication and separation between the author's draft and a learner's published lesson.
+- Lesson authoring API tests cover stale writes from both editors, access, translations, rich text sanitization, block identities and draft publication or discard. Save queue tests check timing, serialized requests, recovery and conflicting fields.
 - Web E2E coverage verifies chapter creation, update, deletion, and reordering; non-base-language structure locking; content lessons; lesson resources; YouTube and external embeds; AI mentor lessons; SCORM lessons; quiz choice, text, fill-in-the-blanks, and photo questions; unavailable question types; and deleting a quiz lesson after submitted answers exist. Focused web unit coverage verifies the new free/public chapter switch eligibility rules.
 - API E2E coverage verifies the free/public chapter update endpoint accepts eligible content-only chapters and rejects empty chapters, mixed lesson types, and free-course public chapters when visitor course access is disabled. Lesson API coverage verifies that guests can open eligible public content lessons and are rejected when visitor access, chapter public status, or content-only eligibility is missing.

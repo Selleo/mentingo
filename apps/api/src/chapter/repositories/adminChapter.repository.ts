@@ -152,6 +152,7 @@ export class AdminChapterRepository {
     return this.db
       .select({
         updatedAt: sql<string>`${lessons.updatedAt}`,
+        contentRevision: lessons.contentRevision,
         id: lessons.id,
         title: this.localizationService.getFieldByLanguage(lessons.title, language),
         type: sql<LessonTypes>`${lessons.type}`,

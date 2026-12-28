@@ -43,6 +43,7 @@ export interface LessonResource {
   allowFullscreen?: boolean;
 }
 export interface Lesson {
+  contentRevision?: number;
   updatedAt: string;
   type: LessonType;
   displayOrder: number;

@@ -1,15 +1,21 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { SCORM_PACKAGE_ENTITY_TYPE } from "@repo/shared";
-import { and, eq, getTableColumns, gte, inArray, lte, sql } from "drizzle-orm";
+import { and, eq, getTableColumns, gte, inArray, lte, or, sql } from "drizzle-orm";
 
 import { DatabasePg, type UUIDType } from "src/common";
 import { buildJsonbField, setJsonbField } from "src/common/helpers/sqlHelpers";
+import {
+  chaptersOfCourseVersion,
+  COURSE_VERSION_VIEWERS,
+  courseVersionLocales,
+} from "src/course-versions/course-version.sql";
 import { LocalizationService } from "src/localization/localization.service";
 import { ENTITY_TYPE } from "src/localization/localization.types";
 import {
   aiMentorLessons,
   chapters,
   courses,
+  courseVersions,
   liveLessons,
   lessons,
   resourceEntity,
@@ -60,6 +66,53 @@ export class AdminLessonRepository {
       .where(eq(lessons.id, id));
   }
 
+  // The lesson route may still point at the current published copy. Resolve the
+  // corresponding authoring row only within that course. Never redirect a historical run.
+  async findInlineLesson(id: UUIDType, language: SupportedLanguages) {
+    const [source] = await this.db
+      .select({
+        lineageId: lessons.lineageId,
+        courseId: chapters.courseId,
+      })
+      .from(lessons)
+      .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
+      .where(
+        and(
+          eq(lessons.id, id),
+          eq(lessons.type, LESSON_TYPES.CONTENT),
+          or(
+            chaptersOfCourseVersion(chapters.courseId, COURSE_VERSION_VIEWERS.PUBLISHED),
+            chaptersOfCourseVersion(chapters.courseId, COURSE_VERSION_VIEWERS.AUTHORING),
+          ),
+        ),
+      );
+    if (!source) return;
+
+    const [target] = await this.db
+      .select({
+        id: lessons.id,
+        courseId: chapters.courseId,
+        courseVersionId: chapters.courseVersionId,
+        versionMinor: courseVersions.minor,
+        availableLocales: courseVersionLocales(),
+        revision: lessons.contentRevision,
+        title: this.localizationService.getFieldByLanguage(lessons.title, language),
+        description: this.localizationService.getFieldByLanguage(lessons.description, language),
+      })
+      .from(lessons)
+      .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
+      .innerJoin(courseVersions, eq(courseVersions.id, chapters.courseVersionId))
+      .innerJoin(courses, eq(courses.id, chapters.courseId))
+      .where(
+        and(
+          chaptersOfCourseVersion(source.courseId, COURSE_VERSION_VIEWERS.AUTHORING),
+          eq(lessons.lineageId, source.lineageId),
+          eq(lessons.type, LESSON_TYPES.CONTENT),
+        ),
+      );
+    return target;
+  }
+
   async getContentLessonsByIds(lessonIds: UUIDType[], language?: SupportedLanguages) {
     if (!lessonIds.length) return [];
 
@@ -97,14 +150,29 @@ export class AdminLessonRepository {
   }
 
   async updateLesson(id: UUIDType, data: UpdateLessonBody, dbInstance: DatabasePg = this.db) {
+    const { expectedRevision, ...fields } = data;
     const [updatedLesson] = await dbInstance
       .update(lessons)
       .set({
-        ...data,
+        ...fields,
+        contentRevision: sql`${lessons.contentRevision} + 1`,
         title: setJsonbField(lessons.title, data.language, data.title),
-        description: setJsonbField(lessons.description, data.language, data.description),
+        description: setJsonbField(
+          lessons.description,
+          data.language,
+          data.description,
+          true,
+          data.description === "",
+        ),
       })
-      .where(eq(lessons.id, id))
+      .where(
+        and(
+          eq(lessons.id, id),
+          expectedRevision === undefined
+            ? undefined
+            : eq(lessons.contentRevision, expectedRevision),
+        ),
+      )
       .returning({
         ...getTableColumns(lessons),
         title: sql<string>`lessons.title->>${data.language}`,

@@ -43,9 +43,15 @@ export function useUpdateContentLesson() {
       });
     },
     onError: (error: AxiosError) => {
-      const apiResponseData = error.response?.data as { message: string; count: number };
+      const data = error.response?.data as { message?: string; count?: number } | undefined;
+      // The curriculum form has no side-by-side conflict review. A failed
+      // save leaves it open so the author can copy the original edits.
+      const message =
+        data?.message === "studentLessonView.inline.conflict"
+          ? "adminCourseView.curriculum.lesson.toast.contentLessonConflict"
+          : (data?.message ?? "common.toast.somethingWentWrong");
       toast({
-        description: t(apiResponseData.message, { count: apiResponseData.count }),
+        description: t(message, { count: data?.count }),
         variant: "destructive",
       });
     },

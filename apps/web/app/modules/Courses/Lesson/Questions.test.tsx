@@ -13,6 +13,12 @@ vi.mock("app/modules/Courses/Lesson/Question", () => ({ Question: vi.fn(() => nu
 describe("learner quiz question numbering", () => {
   beforeEach(() => vi.clearAllMocks());
 
+  it("keeps the prototype question inserter off even if a caller requests it", () => {
+    const { container } = render(<Questions lessonId="lesson-1" questions={[]} canAddQuestions />);
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
   it.each([
     { name: "zero-based", positions: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] },
     { name: "one-based", positions: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },

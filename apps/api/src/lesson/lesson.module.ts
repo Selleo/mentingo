@@ -36,6 +36,8 @@ import { AiMentorConfigurationRepository } from "./ai-mentor-configuration/repos
 import { AiMentorConfigurationGraphService } from "./ai-mentor-configuration/services/ai-mentor-configuration-graph.service";
 import { AiMentorConfigurationService } from "./ai-mentor-configuration/services/ai-mentor-configuration.service";
 import { AiMentorLessonTranslationService } from "./ai-mentor-configuration/services/ai-mentor-lesson-translation.service";
+import { LessonEditingPresenceService } from "./lesson-editing-presence.service";
+import { LessonEditingHandler } from "./lesson-editing.handler";
 import { LessonController } from "./lesson.controller";
 import { QuizAttemptExpirationWorker } from "./quiz-attempt-expiration.worker";
 import { AdminLessonRepository } from "./repositories/adminLesson.repository";
@@ -69,6 +71,8 @@ import { LessonService } from "./services/lesson.service";
     AiMentorConfigurationGenerationController,
   ],
   providers: [
+    LessonEditingPresenceService,
+    LessonEditingHandler,
     AiJudgeConfigurationRepository,
     AiJudgeConfigurationGenerationQueueService,
     AiJudgeConfigurationGenerationService,

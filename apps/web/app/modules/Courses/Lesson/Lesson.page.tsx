@@ -14,6 +14,7 @@ import { usePageTitle } from "~/hooks/usePageTitle";
 import { LessonType } from "~/modules/Admin/EditCourse/EditCourse.types";
 import Loader from "~/modules/common/Loader/Loader";
 import {
+  canUpdateCourseByAuthor,
   CourseAccessProvider,
   useCourseAccessProvider,
 } from "~/modules/Courses/context/CourseAccessProvider";
@@ -31,7 +32,9 @@ import { LessonContent } from "~/modules/Courses/Lesson/LessonContent";
 import { DraftLesson } from "~/modules/Courses/Lesson/LessonDraft";
 import { LessonEditModeBanner } from "~/modules/Courses/Lesson/LessonEditModeBanner";
 import { LessonEditorProvider } from "~/modules/Courses/Lesson/LessonEditorContext";
+import { lessonPrototypeEnabled } from "~/modules/Courses/Lesson/lessonPrototype";
 import { LessonSideColumn } from "~/modules/Courses/Lesson/LessonSideColumn";
+import { LessonVersionRedirect } from "~/modules/Courses/Lesson/LessonVersionRedirect";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { setPageTitle } from "~/utils/setPageTitle";
 
@@ -66,11 +69,12 @@ export default function LessonPage() {
   const [searchParams] = useSearchParams();
   const draftLessonType = searchParams.get(DRAFT_LESSON_TYPE_PARAM);
   const draftChapterId = searchParams.get(DRAFT_LESSON_CHAPTER_PARAM);
+  const showPrototypeDraft =
+    lessonPrototypeEnabled && isLessonType(draftLessonType) && Boolean(draftChapterId);
 
   const { language, setLanguage } = useLanguageStore();
   const { data: user } = useCurrentUser();
 
-  const [error, setError] = useState(false);
   const [freshLessonRequestKey, setFreshLessonRequestKey] = useState<string | null>(null);
 
   // Focus the lesson heading only after moving to another lesson: not on the initial page load
@@ -118,12 +122,6 @@ export default function LessonPage() {
     queryClient.invalidateQueries(courseQueryOptions(courseId, language));
   }, [courseId, language, lesson?.id]);
 
-  useEffect(() => {
-    if (lessonError) {
-      setError(true);
-    }
-  }, [lessonError]);
-
   const isLessonReady = lesson?.id === lessonId && freshLessonRequestKey === lessonRequestKey;
   const isLessonInCourse = Boolean(
     course?.chapters.some((chapter) => chapter.lessons.some(({ id }) => id === lessonId)),
@@ -131,7 +129,7 @@ export default function LessonPage() {
   const isLessonOutsideCourse =
     isLessonReady && Boolean(course) && !isCourseFetching && !isLessonInCourse;
 
-  if (error || isLessonOutsideCourse) {
+  if (lessonError || isLessonOutsideCourse) {
     if (!user) {
       return (
         <ErrorPage
@@ -146,7 +144,7 @@ export default function LessonPage() {
       );
     }
 
-    return (
+    const denied = (
       <ErrorPage
         testId={CONTENT_ACCESS_HANDLES.LESSON_NOT_AUTHORIZED}
         title={t("studentLessonView.error.notAuthorizedTitle")}
@@ -156,6 +154,19 @@ export default function LessonPage() {
         to={`/course/${courseId}`}
       />
     );
+    if (
+      course &&
+      !isCourseFetching &&
+      !isLessonInCourse &&
+      canUpdateCourseByAuthor({
+        authorId: course.authorId,
+        currentUserId: user.id,
+        permissions: user.permissions ?? [],
+      })
+    ) {
+      return <LessonVersionRedirect course={course} fallback={denied} />;
+    }
+    return denied;
   }
 
   if (!isLessonReady || !course || !isLessonInCourse) {
@@ -264,7 +275,7 @@ export default function LessonPage() {
               {/* Above the lesson content only, so the side column starts at the top. */}
               <div className="flex w-full min-w-0 flex-col gap-6">
                 <LessonEditModeBanner />
-                {isLessonType(draftLessonType) && draftChapterId ? (
+                {showPrototypeDraft && draftChapterId ? (
                   <DraftLesson type={draftLessonType} course={course} chapterId={draftChapterId} />
                 ) : (
                   <LessonContent
@@ -285,8 +296,8 @@ export default function LessonPage() {
               {/* With a draft open no saved lesson is current. */}
               <LessonSideColumn
                 course={course}
-                lessonId={isLessonType(draftLessonType) && draftChapterId ? "" : lessonId}
-                isDraftQuiz={draftLessonType === "quiz" && Boolean(draftChapterId)}
+                lessonId={showPrototypeDraft ? "" : lessonId}
+                isDraftQuiz={showPrototypeDraft && draftLessonType === "quiz"}
               />
             </div>
           </LessonEditorProvider>

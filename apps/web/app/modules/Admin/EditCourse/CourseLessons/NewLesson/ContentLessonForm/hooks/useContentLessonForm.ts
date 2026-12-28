@@ -1,11 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
+import { isEqual } from "lodash-es";
+import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { useCreateBetaContentLesson } from "~/api/mutations/admin/useBetaCreateContentLesson";
 import { useDeleteLesson } from "~/api/mutations/admin/useDeleteLesson";
 import { useUpdateContentLesson } from "~/api/mutations/admin/useUpdateContentLesson";
+import { draftIdOf } from "~/api/utils/courseDraftHandoff";
 import { useLeaveModal } from "~/context/LeaveModalContext";
 import {
   type Chapter,
@@ -54,15 +56,36 @@ export const useContentLessonForm = ({
 
   const reset = useDraftHandoffReset(form, lessonToEdit?.id);
 
+  // A background refetch can return a newer inline edit while this form still
+  // has unsaved values. Keep both those values and the revision they started from.
+  const baseline = useRef({
+    id: lessonToEdit?.id,
+    language,
+    revision: lessonToEdit?.contentRevision,
+  });
   useEffect(() => {
-    if (lessonToEdit) {
-      reset({
-        title: lessonToEdit.title,
-        description: lessonToEdit?.description,
-        type: LessonType.CONTENT,
-      });
+    if (!lessonToEdit) {
+      baseline.current = { id: undefined, language, revision: undefined };
+      return;
     }
-  }, [lessonToEdit, reset]);
+    const previous = baseline.current;
+    const editing =
+      previous.language === language &&
+      previous.id !== undefined &&
+      !isEqual(form.getValues(), form.formState.defaultValues);
+    if (editing && previous.id === lessonToEdit.id) return;
+    const movingToDraft = editing && previous.id && draftIdOf(previous.id) === lessonToEdit.id;
+    baseline.current = {
+      id: lessonToEdit.id,
+      language,
+      revision: movingToDraft ? previous.revision : lessonToEdit.contentRevision,
+    };
+    reset({
+      title: lessonToEdit.title,
+      description: lessonToEdit.description,
+      type: LessonType.CONTENT,
+    });
+  }, [form, language, lessonToEdit, reset]);
 
   const onSubmit = async (values: ContentLessonFormValues) => {
     if (!chapterToEdit) return;
@@ -72,6 +95,7 @@ export const useContentLessonForm = ({
         await updateTextBlockItem({
           data: {
             ...values,
+            expectedRevision: baseline.current.revision,
             language,
           },
           lessonId: lessonToEdit.id,

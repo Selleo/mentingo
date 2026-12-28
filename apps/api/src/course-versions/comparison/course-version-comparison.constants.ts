@@ -85,6 +85,7 @@ export const VERSION_IDENTITY_FIELDS = new Set([
   "lineageId",
   "courseVersionId",
   "durationEstimates",
+  "contentRevision",
   "authorId",
   "uploadedBy",
   "checksum",

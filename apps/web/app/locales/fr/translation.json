@@ -3630,6 +3630,7 @@
           "lessonUpdatedSuccessfully": "Leçon mise à jour avec succès",
           "lessonDeletedSuccessfully": "Leçon supprimée avec succès",
           "lessonDeleteError": "Échec de la suppression de la leçon",
+          "contentLessonConflict": "Cette leçon a été modifiée pendant votre saisie. Copiez vos modifications, puis rouvrez la leçon pour voir la dernière version.",
           "contentLessonUpdatedSuccessfully": "Contenu de la leçon mis à jour avec succès",
           "fileLessonUpdatedSuccessfully": "Élément de fichier mis à jour avec succès",
           "questionOptionsUpdatedSuccessfully": "Options de questions mises à jour avec succès",
@@ -4520,6 +4521,60 @@
     }
   },
   "studentLessonView": {
+    "completionNote": {
+      "auto": "Cette leçon est automatiquement validée à son ouverture.",
+      "video": "Cette leçon est automatiquement validée lorsque vous avez regardé la vidéo en entier.",
+      "media": "Cette leçon est automatiquement validée lorsque vous avez regardé ou écouté tous les contenus obligatoires jusqu’au bout."
+    },
+    "lessonKicker": {
+      "chapter": "Chapitre {{number}}",
+      "lessonOf": "Leçon {{current}} sur {{total}}"
+    },
+    "topBar": {
+      "courseKicker": "Cours",
+      "backToCourse": "Retour au sommaire du cours"
+    },
+    "editMode": {
+      "blockActions": {
+        "label": "Actions du bloc",
+        "changeType": "Changer le type de bloc",
+        "moveUp": "Déplacer vers le haut",
+        "moveDown": "Déplacer vers le bas",
+        "delete": "Supprimer le bloc"
+      },
+      "title": "Mode édition",
+      "addBlock": "Ajouter un bloc",
+      "blockTypes": {
+        "quote": "Citation",
+        "bulletList": "Liste à puces",
+        "orderedList": "Liste numérotée"
+      }
+    },
+    "inline": {
+      "authorView": "Vue auteur",
+      "autosave": "Les modifications sont enregistrées automatiquement.",
+      "title": "Titre de la leçon",
+      "body": "Contenu de la leçon",
+      "loading": "Chargement de l’éditeur…",
+      "unavailable": "La modification est indisponible. La leçon est en lecture seule.",
+      "draft": "Brouillon du cours",
+      "presence": "Une autre personne modifie cette leçon",
+      "dirty": "Modifications non enregistrées",
+      "saving": "Enregistrement…",
+      "saved": "Enregistré",
+      "error": "Impossible d’enregistrer les modifications.",
+      "retry": "Réessayer",
+      "invalidContent": "Saisissez un titre pour la leçon.",
+      "conflict": "Une autre personne a modifié le même champ. Vérifiez la version enregistrée avant de choisir les modifications à conserver.",
+      "review": "Voir la version enregistrée",
+      "latest": "Utiliser les modifications enregistrées",
+      "keep": "Garder mes modifications",
+      "versionChanged": "La version ou vos droits ont changé. Copiez le texte non enregistré avant de recharger la page.",
+      "reload": "Ignorer et recharger",
+      "recover": "Restaurer les modifications non enregistrées dans ce navigateur ?",
+      "restore": "Restaurer",
+      "discard": "Annuler les modifications"
+    },
     "error": {
       "loginTitle": "Connectez-vous pour accéder à la leçon",
       "loginDescription": "Connectez-vous ou créez un compte pour accéder à la leçon.",
@@ -4649,6 +4704,15 @@
       "autoplay": "Lecture automatique"
     },
     "sideSection": {
+      "chapterLessonCount": "{{completed}}/{{total}} leçons",
+      "quizQuestionCount_one": "{{count}} question",
+      "quizQuestionCount_other": "{{count}} questions",
+      "legend": {
+        "completed": "Terminée",
+        "inProgress": "En cours",
+        "todo": "À faire",
+        "locked": "Verrouillée"
+      },
       "header": "Table des matières :",
       "other": {
         "courseProgress": "Progression du cours :"
@@ -4725,6 +4789,7 @@
       "overviewAriaLabel": "Progression des médias de la leçon"
     },
     "navigation": {
+      "label": "Navigation entre les leçons",
       "previousLesson": "Leçon précédente",
       "nextLesson": "Leçon suivante"
     }

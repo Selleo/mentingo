@@ -3891,6 +3891,7 @@
           "lessonUpdatedSuccessfully": "Lekcja zaktualizowana pomyślnie",
           "lessonDeletedSuccessfully": "Lekcja usunięta pomyślnie",
           "lessonDeleteError": "Nie udało się usunąć lekcji",
+          "contentLessonConflict": "Ktoś zmienił tę lekcję w trakcie edycji. Skopiuj swoje zmiany i otwórz lekcję ponownie, aby zobaczyć najnowszą wersję.",
           "contentLessonUpdatedSuccessfully": "Lekcja zaktualizowana pomyślnie",
           "fileLessonUpdatedSuccessfully": "Plik zaktualizowany pomyślnie",
           "questionOptionsUpdatedSuccessfully": "Opcje pytania zostały pomyślnie zaktualizowane",
@@ -5051,6 +5052,31 @@
     }
   },
   "studentLessonView": {
+    "inline": {
+      "authorView": "Widok autora",
+      "autosave": "Zmiany zapisują się automatycznie.",
+      "title": "Tytuł lekcji",
+      "body": "Treść lekcji",
+      "loading": "Wczytywanie edytora…",
+      "unavailable": "Edycja jest niedostępna. Lekcję można tylko wyświetlić.",
+      "draft": "Wersja robocza kursu",
+      "presence": "Ktoś jeszcze edytuje tę lekcję",
+      "dirty": "Niezapisane zmiany",
+      "saving": "Zapisywanie…",
+      "saved": "Zapisano",
+      "error": "Nie udało się zapisać zmian.",
+      "retry": "Spróbuj ponownie",
+      "invalidContent": "Wpisz tytuł lekcji.",
+      "conflict": "Ktoś zmienił to samo pole. Sprawdź zapisaną wersję i wybierz, które zmiany zachować.",
+      "review": "Sprawdź zapisaną wersję",
+      "latest": "Użyj zapisanych zmian",
+      "keep": "Zachowaj moje zmiany",
+      "versionChanged": "Zmieniła się wersja lub dostęp. Skopiuj niezapisany tekst przed odświeżeniem.",
+      "reload": "Odrzuć i odśwież",
+      "recover": "Przywrócić niezapisane zmiany z tej przeglądarki?",
+      "restore": "Przywróć",
+      "discard": "Odrzuć zmiany"
+    },
     "editMode": {
       "blockActions": {
         "label": "Akcje bloku",
