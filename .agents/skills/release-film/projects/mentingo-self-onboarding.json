@@ -775,6 +775,7 @@
         "docs/specs/course-overview-management-business-spec.md",
         "docs/specs/curriculum-lesson-builder-business-spec.md",
         "docs/specs/lesson-delivery-learning-mode-business-spec.md",
+        "docs/specs/quiz-assessment-engine-business-spec.md",
         "docs/specs/ai-course-generation-business-spec.md",
         "docs/specs/ai-course-translation-business-spec.md",
         "docs/specs/course-duplication-business-spec.md",
@@ -2161,6 +2162,78 @@
           ]
         },
         {
+          "id": "add-lesson-from-outline",
+          "title": "Add a lesson from the outline",
+          "description": "Choose a lesson type in a chapter and save its details.",
+          "audiences": [
+            "course-author"
+          ],
+          "featureRequirements": [],
+          "pageKeys": [
+            "admin.course.curriculum"
+          ],
+          "specPaths": [
+            "docs/specs/curriculum-lesson-builder-business-spec.md",
+            "docs/specs/lesson-delivery-learning-mode-business-spec.md"
+          ],
+          "watchPaths": [
+            "apps/web/app/modules/Courses/CourseView/**",
+            "apps/web/app/modules/Courses/Lesson/**",
+            "apps/web/app/api/mutations/useCommitLessonForm.ts",
+            "apps/web/app/api/utils/lessonAuthoring.ts",
+            "apps/api/src/lesson/**",
+            "apps/api/src/scorm/**"
+          ],
+          "goal": "Create a lesson and check its place in the course.",
+          "preconditions": [
+            "Use a synthetic editable course with a chapter and an account with permission to add a lesson."
+          ],
+          "actions": [
+            "Open the chapter on the course page and locate the six lesson types below the lesson list.",
+            "Choose Embed, type a title and enter an approved example resource URL.",
+            "Save and reopen the lesson from the sidebar."
+          ],
+          "outcomes": [
+            "The new lesson appears in the selected chapter and the saved resource is available when the author reopens the editor."
+          ]
+        },
+        {
+          "id": "edit-quiz-lesson-inline",
+          "title": "Edit quiz questions and settings on the lesson page",
+          "description": "Change an answer, add feedback and check the saved order.",
+          "audiences": [
+            "course-author"
+          ],
+          "featureRequirements": [],
+          "pageKeys": [
+            "admin.course.curriculum"
+          ],
+          "specPaths": [
+            "docs/specs/curriculum-lesson-builder-business-spec.md",
+            "docs/specs/lesson-delivery-learning-mode-business-spec.md",
+            "docs/specs/quiz-assessment-engine-business-spec.md"
+          ],
+          "watchPaths": [
+            "apps/web/app/modules/Courses/Lesson/**",
+            "apps/web/app/api/mutations/useSaveInlineQuiz.ts",
+            "apps/web/app/api/utils/lessonAuthoring.ts",
+            "apps/api/src/lesson/**",
+            "apps/api/src/quiz/**"
+          ],
+          "goal": "Maintain a quiz in the author view while preserving the learner version.",
+          "preconditions": [
+            "Use an editable synthetic course with a quiz and an authorized author in the base language."
+          ],
+          "actions": [
+            "Open a quiz from the course outline outside learning mode.",
+            "Insert a single-choice question, enter its answers, mark the correct one and write a feedback note.",
+            "Move the question, check the pass mark in quiz settings, then wait for the saved indicator and reload."
+          ],
+          "outcomes": [
+            "The order, answer key, note and passing threshold are preserved. Learners can only see feedback after grading when feedback is enabled."
+          ]
+        },
+        {
           "id": "edit-video-captions",
           "title": "Edit video captions",
           "description": "Edit video captions in Mentingo.",
@@ -2328,10 +2401,12 @@
         },
         {
           "key": "course-authoring.inline-editing",
-          "title": "Edit an existing lesson in place",
-          "description": "Save a title and body change while protecting the learner's version.",
+          "title": "Create and edit lessons from the outline",
+          "description": "Save lesson content and quiz changes while protecting the learner's version.",
           "flowIds": [
-            "edit-content-lesson-inline"
+            "edit-content-lesson-inline",
+            "add-lesson-from-outline",
+            "edit-quiz-lesson-inline"
           ]
         },
         {
