@@ -10,6 +10,10 @@ export async function openInlineBlockMenuFlow(page: Page) {
   await first.scrollIntoViewIfNeeded();
   const [documentBox, paragraph] = await Promise.all([content.boundingBox(), first.boundingBox()]);
   if (!documentBox || !paragraph) throw new Error("Cannot locate the start of the lesson body");
-  await page.mouse.move(documentBox.x + documentBox.width / 2, (documentBox.y + paragraph.y) / 2);
-  await page.getByTestId(LEARNING_HANDLES.INLINE_ADD_BLOCK).click();
+  const x = documentBox.x + documentBox.width / 2;
+  const y = (documentBox.y + paragraph.y) / 2;
+  await page.mouse.move(x, y);
+  await page.getByTestId(LEARNING_HANDLES.INLINE_ADD_BLOCK).waitFor({ state: "visible" });
+  // Locator clicks can scroll the hover-only button out from under the pointer.
+  await page.mouse.click(x, y);
 }
