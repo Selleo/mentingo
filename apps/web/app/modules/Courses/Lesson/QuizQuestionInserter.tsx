@@ -1,0 +1,126 @@
+import {
+  AlignLeft,
+  ArrowLeftRight,
+  CircleDot,
+  Image,
+  Link2,
+  ListChecks,
+  MessageSquare,
+  Plus,
+  Puzzle,
+  SlidersHorizontal,
+  TextCursorInput,
+} from "lucide-react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "~/components/ui/dropdown-menu";
+import { cn } from "~/lib/utils";
+
+import { BLOCK_MENU_ICON_CLASS_NAME, BLOCK_MENU_ITEM_CLASS_NAME } from "./LessonBlockToolbar";
+
+import type { QuizQuestion } from "./Question/types";
+import type { LucideIcon } from "lucide-react";
+
+export const QUIZ_QUESTION_INSERTER_TEST_ID = "quiz-question-inserter";
+
+type QuestionTypeChoice = {
+  type: QuizQuestion["type"];
+  labelKey: string;
+  icon: LucideIcon;
+};
+
+// The course editor's question types, in two columns like the "Add block" menu: questions with
+// answers to choose from on the left, questions answered by writing, filling or rating on the right.
+const CHOICE_QUESTION_TYPES: QuestionTypeChoice[] = [
+  { type: "single_choice", labelKey: "singleChoice", icon: CircleDot },
+  { type: "multiple_choice", labelKey: "multipleChoice", icon: ListChecks },
+  { type: "true_or_false", labelKey: "trueOrFalse", icon: ArrowLeftRight },
+  { type: "photo_question_single_choice", labelKey: "photoQuestion", icon: Image },
+  { type: "matching", labelKey: "matching", icon: Link2 },
+];
+
+const OPEN_QUESTION_TYPES: QuestionTypeChoice[] = [
+  { type: "brief_response", labelKey: "briefResponse", icon: MessageSquare },
+  { type: "detailed_response", labelKey: "detailedResponse", icon: AlignLeft },
+  { type: "fill_in_the_blanks_dnd", labelKey: "fillInTheBlanks", icon: Puzzle },
+  { type: "fill_in_the_blanks_text", labelKey: "fillInTheBlanksText", icon: TextCursorInput },
+  { type: "scale_1_5", labelKey: "scale_1_5", icon: SlidersHorizontal },
+];
+
+type QuizQuestionInserterProps = {
+  onAdd: (type: QuizQuestion["type"]) => void;
+  /** An empty quiz has nothing to hover between: the button shows, with its label, from the start. */
+  isAlwaysShown?: boolean;
+};
+
+// A gap between quiz questions in edit mode: hovering it shows a dashed line with a plus, like the
+// "Add block" line in a lesson's text. The plus opens the question types.
+export function QuizQuestionInserter({ onAdd, isAlwaysShown = false }: QuizQuestionInserterProps) {
+  const { t } = useTranslation();
+  const [isOpen, setIsOpen] = useState(false);
+
+  const renderChoice = ({ type, labelKey, icon: TypeIcon }: QuestionTypeChoice) => (
+    <DropdownMenuItem
+      key={type}
+      onSelect={() => onAdd(type)}
+      className={BLOCK_MENU_ITEM_CLASS_NAME}
+    >
+      {/* Lucide icons, as in the "Add block" menu, so every line has the same weight. */}
+      <TypeIcon aria-hidden="true" className={BLOCK_MENU_ICON_CLASS_NAME} />
+      {t(`adminCourseView.curriculum.lesson.other.${labelKey}`)}
+    </DropdownMenuItem>
+  );
+
+  return (
+    <div
+      data-testid={QUIZ_QUESTION_INSERTER_TEST_ID}
+      className="group/gap relative -my-mds-12 flex h-mds-40 items-center justify-center"
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-x-0 border-t border-dashed border-primary-300 opacity-0 transition-opacity group-hover/gap:opacity-100",
+          (isOpen || isAlwaysShown) && "opacity-100",
+        )}
+      />
+      <DropdownMenu modal={false} open={isOpen} onOpenChange={setIsOpen}>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            aria-label={t("adminCourseView.curriculum.lesson.button.addQuestion")}
+            className={cn(
+              "group relative flex h-7 min-w-7 items-center justify-center gap-mds-4 rounded-full border border-brand bg-background px-mds-8 text-brand opacity-0 shadow-lg transition-all hover:px-mds-12 focus-visible:px-mds-12 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--mds-color-focus-outline)] group-hover/gap:opacity-100 data-[state=open]:px-mds-12",
+              (isOpen || isAlwaysShown) && "px-mds-12 opacity-100",
+            )}
+          >
+            <Plus aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={3} />
+            <span
+              className={cn(
+                "hidden whitespace-nowrap text-[0.75rem] font-semibold group-hover:inline group-focus-visible:inline group-data-[state=open]:inline",
+                isAlwaysShown && "inline",
+              )}
+            >
+              {t("adminCourseView.curriculum.lesson.button.addQuestion")}
+            </span>
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="center"
+          sideOffset={8}
+          className="grid w-[30rem] grid-cols-2 gap-mds-8 rounded-2xl border-mds-border bg-mds-bg-surface p-mds-8 shadow-xl"
+        >
+          <div className="flex flex-col gap-y-mds-4">{CHOICE_QUESTION_TYPES.map(renderChoice)}</div>
+          <div className="flex flex-col gap-y-mds-4 border-l border-mds-border pl-mds-8">
+            {OPEN_QUESTION_TYPES.map(renderChoice)}
+          </div>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}

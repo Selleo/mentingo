@@ -23,6 +23,7 @@ import { useQuizContext } from "~/modules/Courses/components/QuizContextProvider
 import { getBlankAnswerIds, getBlankCount } from "~/utils/blankAnswerMarkers";
 
 import { LEARNING_HANDLES } from "../../../../../../../e2e/data/learning/handles";
+import { LESSON_KICKER_CLASS_NAME } from "../../../lessonKicker";
 import { QuestionAnswerFeedback } from "../../QuestionAnswerFeedback";
 import { getCorrectSentence } from "../correctSentence";
 
@@ -450,10 +451,12 @@ export const FillInTheBlanksDnd: FC<FillInTheBlanksDndProps> = ({ question, isCo
 
   return (
     <div className="rounded-lg border bg-card p-8 text-card-foreground shadow-sm select-none touch-none">
-      <div className="details uppercase text-primary-700">
+      <div className={LESSON_KICKER_CLASS_NAME}>
         {t("studentLessonView.other.question")} {question.displayOrder}
       </div>
-      <div className="h6 my-4 text-neutral-950">{t("studentLessonView.other.fillInTheBlanks")}</div>
+      <div className="h6 mb-4 mt-1 text-neutral-950">
+        {t("studentLessonView.other.fillInTheBlanks")}
+      </div>
       {!isCompleted && (
         <p className="body-sm mb-4 text-neutral-800">
           {t("studentLessonView.other.fillInTheBlanksInstruction")}

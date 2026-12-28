@@ -19,6 +19,7 @@ import { formatWithPlural } from "~/lib/utils";
 import { EDIT_COURSE_LESSON_SEARCH_PARAM } from "~/modules/Admin/EditCourse/EditCourse.types";
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
 import { CourseChapterLesson } from "~/modules/Courses/CourseView/CourseChapterLesson";
+import { ChapterLessonInserter } from "~/modules/Courses/Lesson/ChapterLessonInserter";
 import { LESSON_PROGRESS_STATUSES } from "~/modules/Courses/Lesson/types";
 import { isResumableLessonStatus } from "~/modules/Courses/Lesson/utils";
 import { formatNumberToTwoDigits } from "~/utils/formatNumberToTwoDigits";
@@ -186,6 +187,15 @@ export const CourseChapter = ({ chapter }: CourseChapterProps) => {
                 </div>
               );
             })}
+            {/* Edit mode only (never in learning mode): add a lesson to this chapter. */}
+            {isAdminExperience && courseSlug && (
+              <ChapterLessonInserter
+                courseSlug={courseSlug}
+                chapterId={chapter.id}
+                routeLessonId={lessons[0]?.id}
+                itemAs="div"
+              />
+            )}
             {hasPlayableChapterAccess && (
               <Button
                 variant="primary"

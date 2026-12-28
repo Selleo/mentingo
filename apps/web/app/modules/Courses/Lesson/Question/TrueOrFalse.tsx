@@ -5,6 +5,7 @@ import { Input } from "~/components/ui/input";
 import { cn } from "~/lib/utils";
 import { useQuizContext } from "~/modules/Courses/components/QuizContextProvider";
 import { QUIZ_ANSWER_FOCUS_RING } from "~/modules/Courses/Lesson/constants";
+import { InlineEditableText } from "~/modules/Courses/Lesson/QuizEditMode";
 
 import { LEARNING_HANDLES } from "../../../../../e2e/data/learning/handles";
 
@@ -68,8 +69,8 @@ export const TrueOrFalse = ({ question, isCompleted }: TrueOrFalseProps) => {
               },
             )}
           >
-            <div id={`true-or-false-statement-${id}`} className="w-full">
-              {optionText}
+            <div className="w-full">
+              <InlineEditableText id={`true-or-false-statement-${id}`} text={optionText} />
             </div>
             <div
               role="radiogroup"

@@ -17,6 +17,7 @@ import { normalizeMarkdownCode } from "./viewer.utils";
 import { RICH_TEXT_VIEWER_VARIANT, type RichTextViewerVariant } from "./viewerTypes";
 
 import type { SupportedLanguages } from "@repo/shared";
+import type { Editor } from "@tiptap/react";
 import type { VideoCoverageSnapshotChange } from "~/components/VideoPlayer/videoCoverage.types";
 
 type ViewerProps = {
@@ -24,6 +25,10 @@ type ViewerProps = {
   style?: "default" | "prose";
   className?: string;
   variant?: RichTextViewerVariant;
+  /** Lets the reader change the text in place (lesson edit mode). Changes are not saved. */
+  editable?: boolean;
+  /** Gets the editor once it exists, for callers that act on blocks (lesson edit mode). */
+  onEditorReady?: (editor: Editor) => void;
   onVideoEnded?: (index: number | null) => void;
   videoTitle?: string;
   videoCoverageTracking?: {
@@ -50,6 +55,8 @@ const Viewer = ({
   style,
   className,
   variant = RICH_TEXT_VIEWER_VARIANT.DEFAULT,
+  editable = false,
+  onEditorReady,
   onVideoEnded,
   videoTitle,
   videoCoverageTracking,
@@ -147,11 +154,19 @@ const Viewer = ({
     [normalizedContent],
   );
 
+  useEffect(() => {
+    editor?.setEditable(editable);
+  }, [editor, editable]);
+
+  useEffect(() => {
+    if (editor) onEditorReady?.(editor);
+  }, [editor, onEditorReady]);
+
   if (!editor) return <></>;
 
   return (
     <article className={classNames}>
-      <EditorContent editor={editor} readOnly={true} className={editorClasses} />
+      <EditorContent editor={editor} readOnly={!editable} className={editorClasses} />
     </article>
   );
 };

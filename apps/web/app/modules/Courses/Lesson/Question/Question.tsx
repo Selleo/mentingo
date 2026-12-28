@@ -1,11 +1,19 @@
+import { match } from "ts-pattern";
+
+import { useIsQuizEditMode } from "~/modules/Courses/Lesson/QuizEditMode";
+
 import { BriefResponse } from "./BriefResponse";
 import { DetailedResponse } from "./DetailedResponse";
+import { EditableAnswerList, getAnswerKind } from "./EditableAnswerList";
+import { EditableFillInTheBlanks } from "./EditableFillInTheBlanks";
+import { EditableQuestionPhoto } from "./EditableQuestionPhoto";
 import { FillInTheBlanksDnd } from "./FillInTheBlanks/dnd/FillInTheBlanksDnd";
 import { FillInTheBlanks } from "./FillInTheBlanks/FillInTheBlanks";
 import { Matching } from "./Matching";
 import { MultipleChoice } from "./MultipleChoice";
 import { PhotoQuestionMultipleChoice } from "./PhotoQuestionMultipleChoice";
 import { PhotoQuestionSingleChoice } from "./PhotoQuestionSingleChoice";
+import { QuestionCard } from "./QuestionCard";
 import { ScaleQuestion } from "./ScaleQuestion/ScaleQuestion";
 import { SingleChoice } from "./SingleChoice/SingleChoice";
 import { TrueOrFalse } from "./TrueOrFalse";
@@ -20,7 +28,49 @@ type QuestionProps = {
 };
 
 export const Question = ({ question, isCompleted, lessonId }: QuestionProps) => {
+  const isQuizEditMode = useIsQuizEditMode();
   if (!lessonId) throw new Error("Lesson ID not found");
+
+  // Quiz edit mode: questions with answers to pick show an answer editor instead.
+  const answerKind = getAnswerKind(question.type);
+  if (isQuizEditMode && answerKind) {
+    const isPhotoQuestion =
+      question.type === "photo_question_single_choice" ||
+      question.type === "photo_question_multiple_choice";
+
+    return (
+      <QuestionCard
+        title={question.title}
+        questionNumber={question.displayOrder}
+        questionType={match(answerKind)
+          .with("single", () => "singleChoice" as const)
+          .with("multiple", () => "multipleChoice" as const)
+          .with("trueOrFalse", () => "trueOrFalseQuestion" as const)
+          .with("matching", () => "matching" as const)
+          .exhaustive()}
+        questionId={question.id}
+        hasAnswerFeedback
+      >
+        {isPhotoQuestion && <EditableQuestionPhoto initialSrc={question.photoS3Key} />}
+        <EditableAnswerList question={question} kind={answerKind} />
+      </QuestionCard>
+    );
+  }
+
+  const isFillInTheBlanks =
+    question.type === "fill_in_the_blanks_text" || question.type === "fill_in_the_blanks_dnd";
+  if (isQuizEditMode && isFillInTheBlanks) {
+    return (
+      <QuestionCard
+        title={question.title}
+        questionNumber={question.displayOrder}
+        questionType="fillInTheBlanks"
+        questionId={question.id}
+      >
+        <EditableFillInTheBlanks question={question} />
+      </QuestionCard>
+    );
+  }
 
   const isTrueOrFalse = question.type === "true_or_false";
   const isSingleQuestion = question.type === "single_choice";
