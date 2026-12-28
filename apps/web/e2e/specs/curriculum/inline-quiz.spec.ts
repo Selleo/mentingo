@@ -56,6 +56,18 @@ test("all quiz question types, settings and answer feedback persist through a re
     await expect(
       cards.nth(1).getByTestId(LEARNING_HANDLES.QUIZ_ANSWER_FEEDBACK).first(),
     ).toHaveText(`Explanation for ${questionTypes[0]}`);
+
+    // A long correctness switch must not squeeze the answer to one letter per line.
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 812 });
+      const answers = cards.getByTestId(LEARNING_HANDLES.QUIZ_ANSWER_TEXT);
+      await expect(answers.first()).toBeVisible();
+      await expect
+        .poll(() =>
+          answers.evaluateAll((fields) => Math.min(...fields.map((field) => field.clientWidth))),
+        )
+        .toBeGreaterThanOrEqual(64);
+    }
   });
 });
 

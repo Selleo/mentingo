@@ -198,7 +198,7 @@ function EditableAnswerRow({ answer, kind, onChange, locked, onDelete }: Editabl
           text={answer.optionText}
           testId={LEARNING_HANDLES.QUIZ_ANSWER_TEXT}
           onChange={(optionText) => onChange({ optionText })}
-          className="mx-0 block min-w-0 flex-1"
+          className="mx-0 block min-w-[8ch] flex-1 sm:min-w-0"
         />
         {kind === "matching" && (
           <>
@@ -208,58 +208,65 @@ function EditableAnswerRow({ answer, kind, onChange, locked, onDelete }: Editabl
               testId={LEARNING_HANDLES.QUIZ_MATCH}
               onChange={(matchedWord) => onChange({ matchedWord })}
               placeholder={t("studentLessonView.editMode.answerEditor.pairPlaceholder")}
-              className="mx-0 block min-w-0 flex-1"
+              className="mx-0 block min-w-[8ch] flex-1 sm:min-w-0"
             />
           </>
         )}
-        {kind === "single" && (
-          <label className="flex shrink-0 cursor-pointer items-center gap-mds-8 text-mds-body-sm text-mds-text-secondary">
-            <RadioGroupItem
-              value={answer.sortableId}
-              data-testid={LEARNING_HANDLES.QUIZ_ANSWER_CORRECT}
-            />
-            {t("studentLessonView.editMode.answerEditor.correct")}
-          </label>
-        )}
-        {kind === "multiple" && (
-          <label className="flex shrink-0 cursor-pointer items-center gap-mds-8 text-mds-body-sm text-mds-text-secondary">
-            <Checkbox
-              data-testid={LEARNING_HANDLES.QUIZ_ANSWER_CORRECT}
+        {/* Keep the controls together if the answer and its controls cannot fit on one line. */}
+        <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-mds-8 sm:contents">
+          {kind === "single" && (
+            <label className="flex shrink-0 cursor-pointer items-center gap-mds-8 text-mds-body-sm text-mds-text-secondary">
+              <RadioGroupItem
+                value={answer.sortableId}
+                data-testid={LEARNING_HANDLES.QUIZ_ANSWER_CORRECT}
+              />
+              {t("studentLessonView.editMode.answerEditor.correct")}
+            </label>
+          )}
+          {kind === "multiple" && (
+            <label className="flex shrink-0 cursor-pointer items-center gap-mds-8 text-mds-body-sm text-mds-text-secondary">
+              <Checkbox
+                data-testid={LEARNING_HANDLES.QUIZ_ANSWER_CORRECT}
+                disabled={locked}
+                checked={answer.isCorrect}
+                onCheckedChange={(checked) => onCorrectChange(checked === true)}
+              />
+              {t("studentLessonView.editMode.answerEditor.correct")}
+            </label>
+          )}
+          {kind === "trueOrFalse" && (
+            <TrueFalseSwitch
               disabled={locked}
-              checked={answer.isCorrect}
-              onCheckedChange={(checked) => onCorrectChange(checked === true)}
+              isTrue={answer.isCorrect}
+              onChange={onCorrectChange}
             />
-            {t("studentLessonView.editMode.answerEditor.correct")}
-          </label>
-        )}
-        {kind === "trueOrFalse" && (
-          <TrueFalseSwitch disabled={locked} isTrue={answer.isCorrect} onChange={onCorrectChange} />
-        )}
-        <button
-          type="button"
-          aria-label={t("studentLessonView.editMode.answerEditor.feedback")}
-          aria-pressed={isFeedbackOpen}
-          data-testid={LEARNING_HANDLES.QUIZ_ANSWER_FEEDBACK_TOGGLE}
-          onClick={() => setFeedbackOpen(!isFeedbackOpen)}
-          className={cn(ICON_BUTTON_CLASS_NAME, isFeedbackOpen && "text-primary-700")}
-        >
-          <MessageSquareText aria-hidden="true" className="size-4" />
-        </button>
-        <button
-          type="button"
-          aria-label={t("studentLessonView.editMode.answerEditor.delete")}
-          data-testid={LEARNING_HANDLES.QUIZ_ANSWER_REMOVE}
-          disabled={locked}
-          onClick={onDelete}
-          className={cn(ICON_BUTTON_CLASS_NAME, "hover:bg-destructive/10 hover:text-destructive")}
-        >
-          <Trash2 aria-hidden="true" className="size-4" />
-        </button>
+          )}
+          <button
+            type="button"
+            aria-label={t("studentLessonView.editMode.answerEditor.feedback")}
+            aria-pressed={isFeedbackOpen}
+            data-testid={LEARNING_HANDLES.QUIZ_ANSWER_FEEDBACK_TOGGLE}
+            onClick={() => setFeedbackOpen(!isFeedbackOpen)}
+            className={cn(ICON_BUTTON_CLASS_NAME, isFeedbackOpen && "text-primary-700")}
+          >
+            <MessageSquareText aria-hidden="true" className="size-4" />
+          </button>
+          <button
+            type="button"
+            aria-label={t("studentLessonView.editMode.answerEditor.delete")}
+            data-testid={LEARNING_HANDLES.QUIZ_ANSWER_REMOVE}
+            disabled={locked}
+            onClick={onDelete}
+            className={cn(ICON_BUTTON_CLASS_NAME, "hover:bg-destructive/10 hover:text-destructive")}
+          >
+            <Trash2 aria-hidden="true" className="size-4" />
+          </button>
+        </div>
       </div>
       {isFeedbackOpen && (
         // Lined up under the answer's text: past the drag handle (32px), the gap (8px) and the
         // text field's own padding (8px).
-        <div className="pl-mds-48 pr-mds-80">
+        <div className="pl-mds-48 sm:pr-mds-80">
           <label className="flex flex-col gap-mds-4">
             <span className="text-mds-button-sm font-semibold text-mds-text-muted">
               {t("studentLessonView.editMode.answerEditor.feedback")}
