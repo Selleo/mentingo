@@ -18,7 +18,12 @@ export async function fillQuestion(page: Page, type: QuestionType, index: number
   const card = page.getByTestId(LEARNING_HANDLES.QUIZ_QUESTION).nth(index);
   await card.getByTestId(LEARNING_HANDLES.QUIZ_QUESTION_TITLE).fill(`Question ${type}`);
   const photo = photoFiles[type];
-  if (photo) await card.getByTestId(LEARNING_HANDLES.QUIZ_PHOTO).setInputFiles(photo);
+  if (photo) {
+    const input = card.getByTestId(LEARNING_HANDLES.QUIZ_PHOTO);
+    await input.setInputFiles(photo);
+    await expect(input).toBeEnabled();
+    await expect(card.getByTestId(LEARNING_HANDLES.QUIZ_PHOTO_PREVIEW)).toBeVisible();
+  }
   if (type === QuestionType.SCALE_1_5) {
     await card.getByTestId(LEARNING_HANDLES.QUIZ_SCALE_LABEL).first().fill("Unlikely");
     await card.getByTestId(LEARNING_HANDLES.QUIZ_SCALE_LABEL).last().fill("Certain");
@@ -63,8 +68,14 @@ export async function checkQuestions(cards: Locator) {
     await expect(card.getByTestId(LEARNING_HANDLES.QUIZ_QUESTION_TITLE)).toHaveText(
       `Question ${type}`,
     );
-    if (photoFiles[type])
-      await expect(card.getByTestId(LEARNING_HANDLES.QUIZ_PHOTO_PREVIEW)).toBeVisible();
+    if (photoFiles[type]) {
+      const photo = card.getByTestId(LEARNING_HANDLES.QUIZ_PHOTO_PREVIEW);
+      await expect(photo).toBeVisible();
+      await expect(photo).not.toHaveAttribute("src", /^blob:/);
+      await expect
+        .poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth))
+        .toBeGreaterThan(0);
+    }
     if (await card.getByTestId(LEARNING_HANDLES.QUIZ_ANSWER_TEXT).count()) {
       await expect(card.getByTestId(LEARNING_HANDLES.QUIZ_ANSWER_FEEDBACK).first()).toHaveText(
         `Explanation for ${type}`,

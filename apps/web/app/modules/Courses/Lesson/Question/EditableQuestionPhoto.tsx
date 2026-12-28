@@ -22,13 +22,19 @@ export function EditableQuestionPhoto({
 }) {
   const { t } = useTranslation();
   const { question, update, locked } = editing;
-  const src = question.photoS3SingedUrl;
+  const [preview, setPreview] = useState<string>();
+  const src = preview ?? question.photoS3SingedUrl;
   const [isDragOver, setIsDragOver] = useState(false);
   const [invalid, setInvalid] = useState(false);
   const { mutate: upload, isPending: uploading, isError } = useUploadFile();
   const inputRef = useRef<HTMLInputElement>(null);
   const id = question.sortableId;
   useEffect(() => () => onUploading(id, false), [id, onUploading]);
+
+  useEffect(() => {
+    if (!preview) return;
+    return () => URL.revokeObjectURL(preview);
+  }, [preview]);
 
   const showFile = (file: File | undefined) => {
     if (!file || locked || uploading) return;
@@ -37,13 +43,19 @@ export function EditableQuestionPhoto({
       return;
     }
     setInvalid(false);
+    // Keep the original instant preview so a late upload cannot move the
+    // controls below this card while the author is adding another question.
+    setPreview(URL.createObjectURL(file));
     onUploading(id, true);
     upload(
       { file, resource: "lesson" },
       {
         onSuccess: ({ fileUrl, fileKey }) =>
           update({ photoS3Key: fileKey, photoS3SingedUrl: fileUrl }),
-        onSettled: () => onUploading(id, false),
+        onSettled: () => {
+          setPreview(undefined);
+          onUploading(id, false);
+        },
       },
     );
   };
