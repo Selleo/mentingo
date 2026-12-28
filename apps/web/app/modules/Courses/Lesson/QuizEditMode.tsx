@@ -1,19 +1,22 @@
-import { createContext, useContext } from "react";
+import { sanitizeQuizQuestionTitle } from "@repo/shared";
+import { createContext, useContext, useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "~/lib/utils";
 
 import type { ReactNode } from "react";
+import type { Question } from "~/modules/Admin/EditCourse/CourseLessons/NewLesson/QuizLessonForm/QuizLessonForm.types";
 
-// Edit mode mock for quizzes: question titles and answers are typed over in place. Nothing is
-// saved; the text only changes on the page.
-const QuizEditModeContext = createContext(false);
+export type QuestionEditor = {
+  question: Question;
+  update: (patch: Partial<Question>) => void;
+  locked: boolean;
+};
 
-export const QuizEditModeProvider = ({ children }: { children: ReactNode }) => (
-  <QuizEditModeContext.Provider value>{children}</QuizEditModeContext.Provider>
-);
-
-export const useIsQuizEditMode = () => useContext(QuizEditModeContext);
+const QuizEditModeContext = createContext<QuestionEditor | null>(null);
+export const QuizEditModeProvider = QuizEditModeContext.Provider;
+export const useQuestionEditor = () => useContext(QuizEditModeContext);
+export const useIsQuizEditMode = () => Boolean(useQuestionEditor());
 
 // The actions of the question being rendered (move, AI, delete), shown in its card's top row.
 const QuestionActionsContext = createContext<ReactNode>(null);
@@ -39,6 +42,8 @@ type InlineEditableTextProps = {
   className?: string;
   /** Question titles may hold formatting; they are shown as HTML. */
   asHtml?: boolean;
+  onChange?: (text: string) => void;
+  testId?: string;
   id?: string;
 };
 
@@ -49,11 +54,25 @@ export function InlineEditableText({
   className,
   asHtml = false,
   id,
+  testId,
+  onChange,
 }: InlineEditableTextProps) {
   const { t } = useTranslation();
   const isEditMode = useIsQuizEditMode();
 
-  if (!isEditMode) {
+  const input = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const element = input.current;
+    if (!element || !isEditMode || !onChange) return;
+    if (asHtml) {
+      const safe = sanitizeQuizQuestionTitle(text ?? "");
+      if (safe !== element.innerHTML) element.innerHTML = safe;
+    } else if (element.textContent !== (text ?? "")) {
+      element.textContent = text ?? "";
+    }
+  }, [text, asHtml, isEditMode, onChange]);
+
+  if (!isEditMode || !onChange) {
     if (asHtml) {
       return (
         <span id={id} className={className} dangerouslySetInnerHTML={{ __html: text ?? "" }} />
@@ -70,8 +89,18 @@ export function InlineEditableText({
     <span
       id={id}
       role="textbox"
+      ref={input}
+      data-testid={testId}
+      aria-label={placeholder ?? t("studentLessonView.editMode.newQuestion.answerPlaceholder")}
       tabIndex={0}
-      contentEditable
+      contentEditable="plaintext-only"
+      onInput={(event) => {
+        const element = event.currentTarget;
+        if (!element.textContent) element.replaceChildren();
+        onChange(
+          asHtml ? sanitizeQuizQuestionTitle(element.innerHTML) : (element.textContent ?? ""),
+        );
+      }}
       suppressContentEditableWarning
       data-placeholder={
         placeholder ?? t("studentLessonView.editMode.newQuestion.answerPlaceholder")
@@ -87,7 +116,6 @@ export function InlineEditableText({
         event.stopPropagation();
       }}
       className={cn(INLINE_EDITABLE_CLASS_NAME, "inline-block min-w-[8rem]", className)}
-      {...(asHtml ? { dangerouslySetInnerHTML: { __html: text ?? "" } } : { children: text })}
     />
   );
 }

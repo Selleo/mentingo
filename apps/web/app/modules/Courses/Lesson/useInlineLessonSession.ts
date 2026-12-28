@@ -11,13 +11,12 @@ import { SAVE_STATUS } from "~/modules/Editing/editableDocument.types";
 import { readRecovery, writeRecovery, type Recovery } from "~/modules/Editing/recovery";
 import { useEditableDocument } from "~/modules/Editing/useEditableDocument";
 
+import { LESSON_TITLE_MAX_LENGTH } from "./InlineLessonTitle";
 import { getBlockIndexAt, getBlockNode } from "./lessonBlocks";
 import { useOptionalLessonEditor } from "./LessonEditorContext";
 import { useLessonEditingPresence } from "./useLessonEditingPresence";
 
 import type { Editor } from "@tiptap/react";
-
-export const LESSON_TITLE_MAX_LENGTH = 250;
 
 function recoveryKey(userId: string, lesson: InlineLesson) {
   // IndexedDB is isolated by origin (tenant host). Include support user, locale

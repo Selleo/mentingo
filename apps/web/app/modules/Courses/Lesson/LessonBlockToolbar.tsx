@@ -78,6 +78,7 @@ type LessonBlockToolbarProps = {
   onMove: (direction: BlockMoveDirection) => void;
   onDelete: () => void;
   onAiClick: () => void;
+  onEditMedia?: () => void;
   onTypeMenuOpenChange: (open: boolean) => void;
 };
 
@@ -92,6 +93,7 @@ export const LessonBlockToolbar = forwardRef<HTMLDivElement, LessonBlockToolbarP
       onMove,
       onDelete,
       onAiClick,
+      onEditMedia,
       onTypeMenuOpenChange,
     },
     ref,
@@ -178,25 +180,25 @@ export const LessonBlockToolbar = forwardRef<HTMLDivElement, LessonBlockToolbarP
             <ArrowDown aria-hidden="true" className="size-4" />
           </ToolbarButton>
           <ToolbarDivider />
-          {/* AI opens a mock dialog for text blocks; editing media (image, video, file) is still to be built. */}
-          {lessonPrototypeEnabled &&
-            (currentType ? (
-              <ToolbarButton
-                testId={LESSON_PROTOTYPE_HANDLES.BLOCK_AI}
-                label={t("studentLessonView.editMode.blockActions.ai")}
-                className="text-primary-700"
-                onClick={onAiClick}
-              >
-                <Sparkles aria-hidden="true" className="size-4" />
-              </ToolbarButton>
-            ) : (
-              <ToolbarButton
-                testId={LESSON_PROTOTYPE_HANDLES.MEDIA_EDIT}
-                label={t("studentLessonView.editMode.blockActions.edit")}
-              >
-                <Pencil aria-hidden="true" className="size-4" />
-              </ToolbarButton>
-            ))}
+          {lessonPrototypeEnabled && currentType && (
+            <ToolbarButton
+              testId={LESSON_PROTOTYPE_HANDLES.BLOCK_AI}
+              label={t("studentLessonView.editMode.blockActions.ai")}
+              className="text-primary-700"
+              onClick={onAiClick}
+            >
+              <Sparkles aria-hidden="true" className="size-4" />
+            </ToolbarButton>
+          )}
+          {onEditMedia && (
+            <ToolbarButton
+              onClick={onEditMedia}
+              testId={LEARNING_HANDLES.MEDIA_EDIT}
+              label={t("studentLessonView.editMode.blockActions.edit")}
+            >
+              <Pencil aria-hidden="true" className="size-4" />
+            </ToolbarButton>
+          )}
           <ToolbarButton
             label={t("studentLessonView.editMode.blockActions.delete")}
             onClick={onDelete}

@@ -30,6 +30,7 @@ export type EditableDocumentOptions<Document> = {
   fields: readonly (keyof Document)[];
   save: (base: Document, changes: Partial<Document>) => Promise<SaveResult<Document>>;
   valid?: (value: Document) => boolean;
+  equal?: (left: Document[keyof Document], right: Document[keyof Document]) => boolean;
   onReplace?: (value: Document) => void;
   onChange?: (base: Document, draft: Document | null) => void;
 };

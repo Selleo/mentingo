@@ -3,7 +3,7 @@ import { LEARNING_HANDLES } from "../../data/learning/handles";
 
 import type { Page } from "@playwright/test";
 
-/** Hover in the first insertion gap, between the formatting tools and the text. */
+/** Hover in the first insertion gap, just above the first block. */
 export async function openInlineBlockMenuFlow(page: Page) {
   const content = page.getByTestId(RICH_TEXT_HANDLES.CONTENT);
   const first = content.getByRole("paragraph").first();

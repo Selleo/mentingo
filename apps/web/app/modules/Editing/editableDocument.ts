@@ -22,6 +22,7 @@ export function createEditableDocument<Document extends object>({
   initial,
   fields,
   save,
+  equal = Object.is,
   valid,
   onChange,
   onReplace,
@@ -37,13 +38,13 @@ export function createEditableDocument<Document extends object>({
   function changesSince(base: Document, value: Document) {
     const changes: Partial<Document> = {};
     for (const field of fields) {
-      if (base[field] !== value[field]) changes[field] = value[field];
+      if (!equal(base[field], value[field])) changes[field] = value[field];
     }
     return changes;
   }
 
   function dirty() {
-    return fields.some((field) => state.base[field] !== state.value[field]);
+    return fields.some((field) => !equal(state.base[field], state.value[field]));
   }
 
   function notify(next: State<Document>) {
@@ -91,7 +92,7 @@ export function createEditableDocument<Document extends object>({
       if (delay !== null) schedule(delay);
       return;
     }
-    const changed = fields.some((field) => state.base[field] !== value[field]);
+    const changed = fields.some((field) => !equal(state.base[field], value[field]));
     notify({ ...state, value, status: changed ? SAVE_STATUS.DIRTY : SAVE_STATUS.IDLE });
     if (!changed) cancelTimer();
     else if (delay !== null) schedule(delay);
@@ -102,9 +103,9 @@ export function createEditableDocument<Document extends object>({
   function reconcile(latest: Document, base = state.base, value = state.value) {
     const overlap = fields.some(
       (field) =>
-        base[field] !== value[field] &&
-        base[field] !== latest[field] &&
-        value[field] !== latest[field],
+        !equal(base[field], value[field]) &&
+        !equal(base[field], latest[field]) &&
+        !equal(value[field], latest[field]),
     );
     if (overlap) {
       onReplace?.(value);
@@ -113,7 +114,7 @@ export function createEditableDocument<Document extends object>({
     }
     const merged = { ...latest, ...changesSince(base, value) };
     onReplace?.(merged);
-    const pending = fields.some((field) => latest[field] !== merged[field]);
+    const pending = fields.some((field) => !equal(latest[field], merged[field]));
     notify({ base: latest, value: merged, status: pending ? SAVE_STATUS.DIRTY : SAVE_STATUS.IDLE });
     return true;
   }
@@ -124,7 +125,7 @@ export function createEditableDocument<Document extends object>({
       const { base } = state;
       const value = requested;
       requested = undefined;
-      if (!value || !fields.some((field) => base[field] !== value[field])) {
+      if (!value || !fields.some((field) => !equal(base[field], value[field]))) {
         notify({ ...state, status: SAVE_STATUS.DIRTY });
         return false;
       }
@@ -149,7 +150,10 @@ export function createEditableDocument<Document extends object>({
           // remains local until its own timer or explicit flush.
           requested = { ...result.document };
           for (const field of fields) {
-            if (previous[field] !== committed[field] && current[field] === committed[field])
+            if (
+              !equal(previous[field], committed[field]) &&
+              equal(current[field], committed[field])
+            )
               requested[field] = committed[field];
           }
           // Bound automatic retries in a busy document.
@@ -196,7 +200,7 @@ export function createEditableDocument<Document extends object>({
     const fieldsToKeep = changesSince(base, value);
     if (!keepLocal) {
       for (const field of fields) {
-        if (base[field] !== conflict[field]) delete fieldsToKeep[field];
+        if (!equal(base[field], conflict[field])) delete fieldsToKeep[field];
       }
     }
     const merged = { ...conflict, ...fieldsToKeep };

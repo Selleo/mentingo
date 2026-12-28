@@ -26,10 +26,10 @@ test("admin can cancel a rename and save a lesson title and body inline", async 
 
     const heading = page.getByTestId(LEARNING_HANDLES.LESSON_TITLE);
     const status = page.getByTestId(LEARNING_HANDLES.INLINE_STATUS);
-    await expect(heading).toBeEditable();
+    await expect(heading).toHaveAttribute("contenteditable", "plaintext-only");
     await heading.fill("Cancelled");
     await heading.press("Escape");
-    await expect(heading).toHaveValue(title);
+    await expect(heading).toHaveText(title);
 
     const editedTitle = `${title} updated`;
     const editedBody = `New content for ${title}`;
@@ -44,7 +44,7 @@ test("admin can cancel a rename and save a lesson title and body inline", async 
     await expect(status).toHaveAttribute("data-state", "dirty");
     await expect(status).toHaveAttribute("data-state", "saved");
     await page.reload();
-    await expect(heading).toHaveValue(editedTitle);
+    await expect(heading).toHaveText(editedTitle);
     await expect(page.getByTestId(RICH_TEXT_HANDLES.CONTENT)).toContainText(editedBody);
   });
 });
@@ -67,8 +67,12 @@ test("two tabs can review a conflicting title and keep the latest edit", async (
     const localHeading = page.getByTestId(LEARNING_HANDLES.LESSON_TITLE);
     const remoteHeading = other.getByTestId(LEARNING_HANDLES.LESSON_TITLE);
     await Promise.all([
-      expect(localHeading).toBeEditable({ timeout: 30_000 }),
-      expect(remoteHeading).toBeEditable({ timeout: 30_000 }),
+      expect(localHeading).toHaveAttribute("contenteditable", "plaintext-only", {
+        timeout: 30_000,
+      }),
+      expect(remoteHeading).toHaveAttribute("contenteditable", "plaintext-only", {
+        timeout: 30_000,
+      }),
     ]);
     const presence = page.getByTestId(LEARNING_HANDLES.INLINE_PRESENCE);
     await expect(presence).toBeVisible();
@@ -80,15 +84,15 @@ test("two tabs can review a conflicting title and keep the latest edit", async (
       "saved",
     );
     await expect(page.getByTestId(LEARNING_HANDLES.INLINE_CONFLICT)).toBeVisible();
-    await expect(localHeading).toHaveValue("Keep for review");
+    await expect(localHeading).toHaveText("Keep for review");
     await page.getByTestId(LEARNING_HANDLES.INLINE_USE_LATEST).click();
-    await expect(localHeading).toHaveValue("Other tab");
+    await expect(localHeading).toHaveText("Other tab");
     await goToNextLessonFlow(other);
-    await expect(remoteHeading).toHaveValue(second.title);
+    await expect(remoteHeading).toHaveText(second.title);
     await expect(presence).toBeHidden();
     await other.close();
     await page.reload();
-    await expect(localHeading).toHaveValue("Other tab");
+    await expect(localHeading).toHaveText("Other tab");
   });
 });
 
@@ -110,7 +114,7 @@ test("an inline edit after learning starts goes to a draft and preserves the lea
     await expect(learner.getByTestId(LEARNING_HANDLES.LESSON_TITLE)).toHaveText(title);
     await expect(learner.getByTestId(LEARNING_HANDLES.INLINE_EDITOR)).toBeHidden();
     await expect(learner.getByTestId(LESSON_PROTOTYPE_HANDLES.AI_PANEL)).toHaveCount(0);
-    await expect(learner.getByTestId(LESSON_PROTOTYPE_HANDLES.ADD_LESSON)).toHaveCount(0);
+    await expect(learner.getByTestId(LEARNING_HANDLES.ADD_LESSON)).toHaveCount(0);
 
     await withWorkerPage(USER_ROLE.admin, async ({ page }) => {
       await page.goto(path);
@@ -123,15 +127,15 @@ test("an inline edit after learning starts goes to a draft and preserves the lea
       );
       await expect(page.getByTestId(LEARNING_HANDLES.INLINE_DRAFT)).toBeVisible();
       await page.reload();
-      await expect(heading).toHaveValue("Draft title");
+      await expect(heading).toHaveText("Draft title");
       await page.getByTestId(LEARNING_HANDLES.ENTER_LEARNING_MODE).click();
       await expect(heading).toHaveText(title);
       await expect(page.getByTestId(LEARNING_HANDLES.INLINE_EDITOR)).toBeHidden();
       await expect(page.getByTestId(LESSON_PROTOTYPE_HANDLES.AI_PANEL)).toHaveCount(0);
-      await expect(page.getByTestId(LESSON_PROTOTYPE_HANDLES.ADD_LESSON)).toHaveCount(0);
+      await expect(page.getByTestId(LEARNING_HANDLES.ADD_LESSON)).toHaveCount(0);
       await page.getByTestId(LEARNING_HANDLES.EXIT_LEARNING_MODE).click();
       await expect(page.getByTestId(LEARNING_HANDLES.INLINE_EDITOR)).toBeVisible();
-      await expect(heading).toHaveValue("Draft title");
+      await expect(heading).toHaveText("Draft title");
     });
 
     await learner.reload();
@@ -150,7 +154,7 @@ test("failed changes can be restored after a reload without affecting another ta
     const { path } = await arrangeInlineLesson({ cleanup, factories, title });
     await page.goto(path);
     const heading = page.getByTestId(LEARNING_HANDLES.LESSON_TITLE);
-    await expect(heading).toBeEditable();
+    await expect(heading).toHaveAttribute("contenteditable", "plaintext-only");
     const reconnect = await mockInlineLessonWriteFailureFlow(page);
     const unsaved = `${title} offline`;
     await heading.fill(unsaved);
@@ -159,8 +163,11 @@ test("failed changes can be restored after a reload without affecting another ta
 
     const other = await context.newPage();
     await other.goto(path);
-    await expect(other.getByTestId(LEARNING_HANDLES.LESSON_TITLE)).toBeEditable();
-    await expect(other.getByTestId(LEARNING_HANDLES.LESSON_TITLE)).toHaveValue(title);
+    await expect(other.getByTestId(LEARNING_HANDLES.LESSON_TITLE)).toHaveAttribute(
+      "contenteditable",
+      "plaintext-only",
+    );
+    await expect(other.getByTestId(LEARNING_HANDLES.LESSON_TITLE)).toHaveText(title);
     await expect(other.getByTestId(LEARNING_HANDLES.INLINE_RESTORE)).toBeHidden();
     await other.close();
 
@@ -173,8 +180,8 @@ test("failed changes can be restored after a reload without affecting another ta
       "saved",
     );
     await page.reload();
-    await expect(heading).toHaveValue(unsaved);
-    await expect(heading).toBeEditable();
+    await expect(heading).toHaveText(unsaved);
+    await expect(heading).toHaveAttribute("contenteditable", "plaintext-only");
     await expect(page.getByTestId(LEARNING_HANDLES.INLINE_RESTORE)).toBeHidden();
   });
 });
@@ -197,13 +204,13 @@ test("leaving a lesson blocks invalid changes and saves a corrected title before
     await heading.fill("  ");
     await goToNextLessonFlow(page);
     await expect(page.getByTestId(LEARNING_HANDLES.INLINE_DISCARD)).toBeVisible();
-    await expect(heading).toHaveValue("  ");
+    await expect(heading).toHaveText("  ");
     const updated = `${title} changed`;
     await heading.fill(updated);
     await goToNextLessonFlow(page);
-    await expect(heading).toHaveValue(second.title);
+    await expect(heading).toHaveText(second.title);
     await page.goto(path);
-    await expect(heading).toHaveValue(updated);
+    await expect(heading).toHaveText(updated);
   });
 });
 
@@ -236,10 +243,10 @@ test("publishing an open draft protects the release and keeps an unfinished titl
     // Another editor publishes the saved revision while this tab is still typing.
     await courseFactory.publishDraft(course.id);
     await expect(page.getByTestId(LEARNING_HANDLES.INLINE_RELOAD)).toBeVisible();
-    await expect(heading).toHaveValue(unfinished);
-    await expect(heading).not.toBeEditable();
+    await expect(heading).toHaveText(unfinished);
+    await expect(heading).toHaveAttribute("contenteditable", "false");
     await page.getByTestId(LEARNING_HANDLES.INLINE_RELOAD).click();
-    await expect(heading).toHaveValue(savedTitle);
+    await expect(heading).toHaveText(savedTitle);
     await expect(page.getByTestId(LEARNING_HANDLES.INLINE_DRAFT)).toBeHidden();
   });
 });
@@ -253,7 +260,10 @@ test("an author can reorder blocks without changing which paragraph an ID refers
     const title = `blocks-${Date.now()}`;
     const { path } = await arrangeInlineLesson({ cleanup, factories, title });
     await page.goto(path);
-    await expect(page.getByTestId(LEARNING_HANDLES.LESSON_TITLE)).toBeEditable();
+    await expect(page.getByTestId(LEARNING_HANDLES.LESSON_TITLE)).toHaveAttribute(
+      "contenteditable",
+      "plaintext-only",
+    );
     const first = `First ${title}`;
     const second = `Second ${title}`;
     const paragraphs = page.getByTestId(RICH_TEXT_HANDLES.CONTENT).getByRole("paragraph");
@@ -310,7 +320,7 @@ test("an older curriculum form cannot overwrite a title saved on the lesson page
     await expect(form.getByTestId(TOAST_HANDLES.DESCRIPTION)).toBeVisible();
     await expect(form.getByTestId(CONTENT_LESSON_FORM_HANDLES.TITLE_INPUT)).toHaveValue(pending);
     await page.reload();
-    await expect(heading).toHaveValue(saved);
+    await expect(heading).toHaveText(saved);
     await form.close();
   });
 });

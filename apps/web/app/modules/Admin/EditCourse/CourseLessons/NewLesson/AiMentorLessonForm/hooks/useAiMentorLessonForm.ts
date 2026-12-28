@@ -8,6 +8,8 @@ import { useCreateAiMentorLesson } from "~/api/mutations/admin/useCreateAiMentor
 import { useDeleteLesson } from "~/api/mutations/admin/useDeleteLesson";
 import { useUpdateAiMentorLesson } from "~/api/mutations/admin/useUpdateAiMentorLesson";
 import { useUploadAiMentorAvatar } from "~/api/mutations/admin/useUploadAiMentorAvatar";
+import { AI_JUDGE_CONFIGURATION_QUERY_KEY } from "~/api/queries/admin/useAiJudgeConfiguration";
+import { AI_MENTOR_CONFIGURATION_QUERY_KEY } from "~/api/queries/admin/useAiMentorConfiguration";
 import { COURSE_QUERY_KEY } from "~/api/queries/admin/useBetaCourse";
 import { queryClient } from "~/api/queryClient";
 import { useLeaveModal } from "~/context/LeaveModalContext";
@@ -18,8 +20,14 @@ import {
 } from "~/modules/Admin/EditCourse/EditCourse.types";
 import { useDraftHandoffReset } from "~/modules/Admin/EditCourse/hooks/useDraftHandoffReset";
 
-import { mapAiJudgeConfigurationDraftToBaseInput } from "../AiJudge/aiJudgeConfiguration.mappers";
-import { mapAiMentorConfigurationDraftToBaseInput } from "../AiMentorConfiguration/aiMentorConfiguration.mappers";
+import {
+  mapAiJudgeConfigurationDraftToBaseInput,
+  mapAiJudgeConfigurationDraftToTranslationInput,
+} from "../AiJudge/aiJudgeConfiguration.mappers";
+import {
+  mapAiMentorConfigurationDraftToBaseInput,
+  mapAiMentorConfigurationDraftToTranslationInput,
+} from "../AiMentorConfiguration/aiMentorConfiguration.mappers";
 import { aiMentorLessonFormSchema } from "../validators/useAiMentorLessonFormSchema";
 
 import {
@@ -31,8 +39,10 @@ import type { AiJudgeConfigurationDraft } from "../AiJudge/aiJudgeConfiguration.
 import type { AiMentorConfigurationDraft } from "../AiMentorConfiguration/aiMentorConfiguration.types";
 import type { AiMentorLessonFormValues } from "../validators/useAiMentorLessonFormSchema";
 import type { SupportedLanguages } from "@repo/shared";
+import type { LessonCommit } from "~/api/mutations/useCommitLessonForm";
 
 type AiMentorLessonFormProps = {
+  commit?: (write: LessonCommit) => Promise<void>;
   chapterToEdit: Chapter | null;
   lessonToEdit: Lesson | null;
   setContentTypeToDisplay: (contentTypeToDisplay: string) => void;
@@ -44,6 +54,7 @@ type AiMentorLessonFormProps = {
 };
 
 export const useAiMentorLessonForm = ({
+  commit,
   chapterToEdit,
   lessonToEdit,
   setContentTypeToDisplay,
@@ -97,6 +108,66 @@ export const useAiMentorLessonForm = ({
       ttsPreset: lessonValues.ttsPreset,
       customTtsReference: lessonValues.customTtsReference?.trim() || null,
     };
+
+    if (commit) {
+      return commit(async ({ chapterId, lessonId, writeGuard, remap }) => {
+        const common = {
+          ...lessonValues,
+          ...normalizedVoiceValues,
+          title: values.title.trim(),
+          writeGuard,
+        };
+        if (!lessonId) {
+          if (!aiMentorConfiguration || !aiJudgeConfiguration)
+            throw new Error("studentLessonView.inline.invalidContent");
+          const result = await createAiMentorLesson({
+            data: {
+              ...common,
+              chapterId,
+              aiMentorConfiguration:
+                mapAiMentorConfigurationDraftToBaseInput(aiMentorConfiguration),
+              aiJudgeConfiguration: mapAiJudgeConfigurationDraftToBaseInput(aiJudgeConfiguration),
+            },
+          });
+          return result.data.id;
+        }
+        const mentor = form.formState.dirtyFields.aiMentorConfiguration
+          ? aiMentorConfiguration
+          : undefined;
+        const judge = form.formState.dirtyFields.aiJudgeConfiguration
+          ? aiJudgeConfiguration
+          : undefined;
+        const structural = language === baseLanguage;
+        await updateAiMentorLesson({
+          lessonId,
+          data: {
+            ...common,
+            language,
+            configuration:
+              structural && (mentor || judge)
+                ? {
+                    mentor: mentor && remap(mapAiMentorConfigurationDraftToBaseInput(mentor)),
+                    judge: judge && remap(mapAiJudgeConfigurationDraftToBaseInput(judge)),
+                  }
+                : undefined,
+            translation:
+              !structural && (mentor || judge)
+                ? {
+                    mentor:
+                      mentor && remap(mapAiMentorConfigurationDraftToTranslationInput(mentor)),
+                    judge: judge && remap(mapAiJudgeConfigurationDraftToTranslationInput(judge)),
+                  }
+                : undefined,
+          },
+        });
+        if (file !== undefined) await uploadAvatar({ lessonId, file });
+        for (const key of [AI_JUDGE_CONFIGURATION_QUERY_KEY, AI_MENTOR_CONFIGURATION_QUERY_KEY]) {
+          void queryClient.invalidateQueries({ queryKey: [...key, lessonId], refetchType: "none" });
+        }
+        void queryClient.invalidateQueries({ queryKey: ["threadMessages", { lessonId }] });
+        return lessonId;
+      });
+    }
 
     try {
       if (lessonToEdit) {

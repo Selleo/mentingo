@@ -21,16 +21,16 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { cn } from "~/lib/utils";
+import { QuestionType } from "~/modules/Admin/EditCourse/CourseLessons/NewLesson/QuizLessonForm/QuizLessonForm.types";
 
-import { LESSON_PROTOTYPE_HANDLES } from "../../../../e2e/data/learning/handles";
+import { LEARNING_HANDLES } from "../../../../e2e/data/learning/handles";
 
 import { BLOCK_MENU_ICON_CLASS_NAME, BLOCK_MENU_ITEM_CLASS_NAME } from "./LessonBlockToolbar";
 
-import type { QuizQuestion } from "./Question/types";
 import type { LucideIcon } from "lucide-react";
 
 type QuestionTypeChoice = {
-  type: QuizQuestion["type"];
+  type: QuestionType;
   labelKey: string;
   icon: LucideIcon;
 };
@@ -38,23 +38,28 @@ type QuestionTypeChoice = {
 // The course editor's question types, in two columns like the "Add block" menu: questions with
 // answers to choose from on the left, questions answered by writing, filling or rating on the right.
 const CHOICE_QUESTION_TYPES: QuestionTypeChoice[] = [
-  { type: "single_choice", labelKey: "singleChoice", icon: CircleDot },
-  { type: "multiple_choice", labelKey: "multipleChoice", icon: ListChecks },
-  { type: "true_or_false", labelKey: "trueOrFalse", icon: ArrowLeftRight },
-  { type: "photo_question_single_choice", labelKey: "photoQuestion", icon: Image },
-  { type: "matching", labelKey: "matching", icon: Link2 },
+  { type: QuestionType.SINGLE_CHOICE, labelKey: "singleChoice", icon: CircleDot },
+  { type: QuestionType.MULTIPLE_CHOICE, labelKey: "multipleChoice", icon: ListChecks },
+  { type: QuestionType.TRUE_OR_FALSE, labelKey: "trueOrFalse", icon: ArrowLeftRight },
+  { type: QuestionType.PHOTO_QUESTION_SINGLE_CHOICE, labelKey: "photoQuestion", icon: Image },
+  { type: QuestionType.PHOTO_QUESTION_MULTIPLE_CHOICE, labelKey: "photoQuestion", icon: Image },
+  { type: QuestionType.MATCHING, labelKey: "matching", icon: Link2 },
 ];
 
 const OPEN_QUESTION_TYPES: QuestionTypeChoice[] = [
-  { type: "brief_response", labelKey: "briefResponse", icon: MessageSquare },
-  { type: "detailed_response", labelKey: "detailedResponse", icon: AlignLeft },
-  { type: "fill_in_the_blanks_dnd", labelKey: "fillInTheBlanks", icon: Puzzle },
-  { type: "fill_in_the_blanks_text", labelKey: "fillInTheBlanksText", icon: TextCursorInput },
-  { type: "scale_1_5", labelKey: "scale_1_5", icon: SlidersHorizontal },
+  { type: QuestionType.BRIEF_RESPONSE, labelKey: "briefResponse", icon: MessageSquare },
+  { type: QuestionType.DETAILED_RESPONSE, labelKey: "detailedResponse", icon: AlignLeft },
+  { type: QuestionType.FILL_IN_THE_BLANKS_DND, labelKey: "fillInTheBlanks", icon: Puzzle },
+  {
+    type: QuestionType.FILL_IN_THE_BLANKS_TEXT,
+    labelKey: "fillInTheBlanksText",
+    icon: TextCursorInput,
+  },
+  { type: QuestionType.SCALE_1_5, labelKey: "scale_1_5", icon: SlidersHorizontal },
 ];
 
 type QuizQuestionInserterProps = {
-  onAdd: (type: QuizQuestion["type"]) => void;
+  onAdd: (type: QuestionType) => void;
   /** An empty quiz has nothing to hover between: the button shows, with its label, from the start. */
   isAlwaysShown?: boolean;
 };
@@ -68,18 +73,23 @@ export function QuizQuestionInserter({ onAdd, isAlwaysShown = false }: QuizQuest
   const renderChoice = ({ type, labelKey, icon: TypeIcon }: QuestionTypeChoice) => (
     <DropdownMenuItem
       key={type}
+      data-testid={LEARNING_HANDLES.quizQuestionOption(type)}
       onSelect={() => onAdd(type)}
       className={BLOCK_MENU_ITEM_CLASS_NAME}
     >
       {/* Lucide icons, as in the "Add block" menu, so every line has the same weight. */}
       <TypeIcon aria-hidden="true" className={BLOCK_MENU_ICON_CLASS_NAME} />
       {t(`adminCourseView.curriculum.lesson.other.${labelKey}`)}
+      {type === QuestionType.PHOTO_QUESTION_SINGLE_CHOICE &&
+        ` · ${t("adminCourseView.curriculum.lesson.other.singleChoice")}`}
+      {type === QuestionType.PHOTO_QUESTION_MULTIPLE_CHOICE &&
+        ` · ${t("adminCourseView.curriculum.lesson.other.multipleChoice")}`}
     </DropdownMenuItem>
   );
 
   return (
     <div
-      data-testid={LESSON_PROTOTYPE_HANDLES.QUIZ_INSERT}
+      data-testid={LEARNING_HANDLES.QUIZ_INSERT}
       className="group/gap relative -my-mds-12 flex h-mds-40 items-center justify-center"
     >
       <span
@@ -93,6 +103,7 @@ export function QuizQuestionInserter({ onAdd, isAlwaysShown = false }: QuizQuest
         <DropdownMenuTrigger asChild>
           <button
             type="button"
+            data-testid={LEARNING_HANDLES.QUIZ_ADD_QUESTION}
             aria-label={t("adminCourseView.curriculum.lesson.button.addQuestion")}
             className={cn(
               "group relative flex h-7 min-w-7 items-center justify-center gap-mds-4 rounded-full border border-brand bg-background px-mds-8 text-brand opacity-0 shadow-lg transition-all hover:px-mds-12 focus-visible:px-mds-12 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--mds-color-focus-outline)] group-hover/gap:opacity-100 data-[state=open]:px-mds-12",
@@ -113,7 +124,7 @@ export function QuizQuestionInserter({ onAdd, isAlwaysShown = false }: QuizQuest
         <DropdownMenuContent
           align="center"
           sideOffset={8}
-          className="grid w-[30rem] grid-cols-2 gap-mds-8 rounded-2xl border-mds-border bg-mds-bg-surface p-mds-8 shadow-xl"
+          className="grid max-h-[var(--radix-dropdown-menu-content-available-height)] w-[30rem] max-w-[calc(100vw-var(--mds-space-32))] grid-cols-1 overflow-y-auto sm:grid-cols-2 gap-mds-8 rounded-2xl border-mds-border bg-mds-bg-surface p-mds-8 shadow-xl"
         >
           <div className="flex flex-col gap-y-mds-4">{CHOICE_QUESTION_TYPES.map(renderChoice)}</div>
           <div className="flex flex-col gap-y-mds-4 border-l border-mds-border pl-mds-8">

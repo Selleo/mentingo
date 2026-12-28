@@ -8,7 +8,7 @@ import type { InlineLesson } from "~/api/queries/useInlineLesson";
 let watchSequence = 0;
 
 export function useLessonEditingPresence(
-  lesson: InlineLesson,
+  lesson: Pick<InlineLesson, "id" | "courseId" | "language">,
   refresh: (revision?: number) => Promise<void>,
   enabled: boolean,
 ) {

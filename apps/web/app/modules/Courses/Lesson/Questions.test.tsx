@@ -13,8 +13,8 @@ vi.mock("app/modules/Courses/Lesson/Question", () => ({ Question: vi.fn(() => nu
 describe("learner quiz question numbering", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("keeps the prototype question inserter off even if a caller requests it", () => {
-    const { container } = render(<Questions lessonId="lesson-1" questions={[]} canAddQuestions />);
+  it("does not mount authoring controls in the learner question list", () => {
+    const { container } = render(<Questions lessonId="lesson-1" questions={[]} />);
 
     expect(container).toBeEmptyDOMElement();
   });

@@ -247,27 +247,24 @@ export const insertParagraphAfter = (editor: Editor, blockIndex: number, text: s
 
 export type InsertableBlockType = SwitchableBlockType | (typeof MEDIA_BLOCK_TYPES)[number]["value"];
 
-/**
- * Adds a new block at a gap: 0 is above the first block, n below the n-th one. A text block or a
- * list starts empty with the cursor in it. Media are a mock: each adds a placeholder picture.
- */
-export const insertBlockAt = (
-  editor: Editor,
-  gapIndex: number,
-  blockType: InsertableBlockType,
-  placeholderImageSrc: string,
-) => {
+/** Resolve the user's chosen gap or media block only after the picker is confirmed. */
+export function mediaInsertionRange(editor: Editor, index: number, replace: boolean) {
+  if (editor.isDestroyed || !editor.isEditable) return null;
+  const { doc } = editor.state;
+  const from = !replace && index === doc.childCount ? doc.content.size : getBlockOffset(doc, index);
+  if (from === null) return null;
+  if (!replace) return { from, to: from };
+  const block = doc.child(index);
+  if (!block.isAtom || !block.attrs.src) return null;
+  return { from, to: from + block.nodeSize };
+}
+
+/** Adds a text block at a gap and places the cursor inside it. */
+export const insertBlockAt = (editor: Editor, gapIndex: number, blockType: SwitchableBlockType) => {
   const { doc, schema, tr } = editor.state;
   const blockIndex = Math.min(Math.max(gapIndex, 0), doc.childCount);
   const position =
     blockIndex === doc.childCount ? doc.content.size : (getBlockOffset(doc, blockIndex) ?? 0);
-
-  const isMedia = MEDIA_BLOCK_TYPES.some(({ value }) => value === blockType);
-  const imageNode = schema.nodes.image;
-  if (isMedia && imageNode) {
-    editor.view.dispatch(tr.insert(position, imageNode.create({ src: placeholderImageSrc })));
-    return;
-  }
 
   editor.view.dispatch(tr.insert(position, schema.nodes.paragraph.create()));
   editor

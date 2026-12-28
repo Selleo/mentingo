@@ -18,6 +18,7 @@ import { InlineEditableText } from "~/modules/Courses/Lesson/QuizEditMode";
 
 import { LEARNING_HANDLES } from "../../../../../e2e/data/learning/handles";
 
+import { AnswerOptionFeedback } from "./AnswerOptionFeedback";
 import { DndBlank, DraggableWord } from "./FillInTheBlanks/dnd";
 import { BlankSelect, DRAG_ACTIVATION_DISTANCE } from "./FillInTheBlanks/dnd/BlankSelect";
 import { buildDndAccessibility } from "./FillInTheBlanks/dnd/dndAnnouncements";
@@ -197,53 +198,56 @@ export const Matching = ({ question, isCompleted = false }: MatchingProps) => {
             <DraggableWord word={toWord(draggedTarget, BANK_ID)} isOverlay wrapText />
           )}
         </DragOverlay>
-        {question.options?.map(({ id, optionText, isCorrect, matchedWord, studentAnswer }) => {
-          const answer = isCompleted ? studentAnswer : renderedAnswers[id];
-          // Completed answers can repeat a match across pairs, so they need per-pair ids.
-          const wordId = isCompleted ? `answer:${id}` : `${WORD_ID_PREFIX}${answer}`;
-          const words: DndWord[] = answer ? [{ ...toWord(answer, id), id: wordId }] : [];
+        {question.options?.map(
+          ({ id, optionText, isCorrect, matchedWord, studentAnswer, feedback }) => {
+            const answer = isCompleted ? studentAnswer : renderedAnswers[id];
+            // Completed answers can repeat a match across pairs, so they need per-pair ids.
+            const wordId = isCompleted ? `answer:${id}` : `${WORD_ID_PREFIX}${answer}`;
+            const words: DndWord[] = answer ? [{ ...toWord(answer, id), id: wordId }] : [];
 
-          return (
-            <div
-              key={id}
-              data-testid={`matching-pair-${id}`}
-              className="body-base flex flex-col gap-2 rounded-lg border border-neutral-200 px-4 py-3 text-neutral-950 sm:flex-row sm:items-center"
-            >
-              <span className="w-full min-w-0 [overflow-wrap:anywhere]">
-                <InlineEditableText id={`matching-${id}`} text={optionText} />
-              </span>
-              <div className="flex w-full min-w-0 flex-col gap-1">
-                {isCompleted ? (
-                  <DndBlank
-                    blankId={id}
-                    testId={LEARNING_HANDLES.matchingSlot(id)}
-                    words={words}
-                    isCorrect={isCorrect}
-                    isStudentAnswer={Boolean(answer)}
-                    className="mx-0 flex h-auto min-h-9 w-full"
-                    wrapText
-                  />
-                ) : (
-                  <BlankSelect
-                    blankId={id}
-                    testId={LEARNING_HANDLES.matchingSlot(id)}
-                    label={optionText ?? ""}
-                    selectedKey={renderedAnswers[id] ?? null}
-                    items={targetItems}
-                    onSelect={(targetKey) => handleSelectMatch(id, targetKey)}
-                    dragId={answer ? wordId : undefined}
-                    wrapText
-                  />
-                )}
-                {isCompleted && !isQuizFeedbackRedacted && !isCorrect && matchedWord && (
-                  <span className="body-sm text-neutral-800 [overflow-wrap:anywhere]">
-                    {t("studentLessonView.other.correctMatch")} {matchedWord}
-                  </span>
-                )}
+            return (
+              <div
+                key={id}
+                data-testid={`matching-pair-${id}`}
+                className="body-base flex flex-col gap-2 rounded-lg border border-neutral-200 px-4 py-3 text-neutral-950 sm:flex-row sm:items-center"
+              >
+                <div className="w-full min-w-0 [overflow-wrap:anywhere]">
+                  <InlineEditableText id={`matching-${id}`} text={optionText} />
+                  <AnswerOptionFeedback optionId={id} feedback={feedback} />
+                </div>
+                <div className="flex w-full min-w-0 flex-col gap-1">
+                  {isCompleted ? (
+                    <DndBlank
+                      blankId={id}
+                      testId={LEARNING_HANDLES.matchingSlot(id)}
+                      words={words}
+                      isCorrect={isCorrect}
+                      isStudentAnswer={Boolean(answer)}
+                      className="mx-0 flex h-auto min-h-9 w-full"
+                      wrapText
+                    />
+                  ) : (
+                    <BlankSelect
+                      blankId={id}
+                      testId={LEARNING_HANDLES.matchingSlot(id)}
+                      label={optionText ?? ""}
+                      selectedKey={renderedAnswers[id] ?? null}
+                      items={targetItems}
+                      onSelect={(targetKey) => handleSelectMatch(id, targetKey)}
+                      dragId={answer ? wordId : undefined}
+                      wrapText
+                    />
+                  )}
+                  {isCompleted && !isQuizFeedbackRedacted && !isCorrect && matchedWord && (
+                    <span className="body-sm text-neutral-800 [overflow-wrap:anywhere]">
+                      {t("studentLessonView.other.correctMatch")} {matchedWord}
+                    </span>
+                  )}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          },
+        )}
         {!isCompleted && targets.length === 0 && (
           <span className="body-sm text-neutral-800">
             {t("studentLessonView.other.noMatchesAvailable")}

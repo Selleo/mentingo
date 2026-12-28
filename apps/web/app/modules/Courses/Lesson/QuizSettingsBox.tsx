@@ -1,7 +1,7 @@
 import { ASSESSMENT_FEEDBACK_MODES, ASSESSMENT_ORDER_MODES } from "@repo/shared";
 import { Settings2, TriangleAlert } from "lucide-react";
 import { useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { match } from "ts-pattern";
 
@@ -17,18 +17,18 @@ import { Form } from "~/components/ui/form";
 import { TooltipProvider } from "~/components/ui/tooltip";
 import { cn } from "~/lib/utils";
 import QuizSettingsSection from "~/modules/Admin/EditCourse/CourseLessons/NewLesson/QuizLessonForm/components/QuizSettingsSection";
-import {
-  defaultQuizFeedbackRanges,
-  defaultQuizLessonValues,
-} from "~/modules/Admin/EditCourse/CourseLessons/NewLesson/QuizLessonForm/defaults/defaultQuizLessonValues";
+import { defaultQuizLessonValues } from "~/modules/Admin/EditCourse/CourseLessons/NewLesson/QuizLessonForm/defaults/defaultQuizLessonValues";
 
-import { LESSON_PROTOTYPE_HANDLES } from "../../../../e2e/data/learning/handles";
+import { LEARNING_HANDLES } from "../../../../e2e/data/learning/handles";
+
+import { LESSON_FORM_FIELD_STYLES } from "./LessonForm";
 
 import type { QuizLessonFormValues } from "~/modules/Admin/EditCourse/CourseLessons/NewLesson/QuizLessonForm/validators/quizLessonFormSchema";
 
 // The design system's small field (Input fieldSize="sm", SelectTrigger size="sm") for the course
 // editor's quiz fields shown in the dialog. The time field keeps its left padding for its icon.
 const SMALL_FIELDS_CLASS_NAME = cn(
+  LESSON_FORM_FIELD_STYLES,
   "[&_input:not([type=checkbox])]:!h-mds-button-height-small [&_input:not([type=checkbox])]:!rounded-mds-field-sm [&_input:not([type=checkbox])]:!py-0 [&_input:not([type=checkbox])]:!text-[length:var(--mds-text-body-sm-size)]",
   "[&_input:not([type=checkbox]):not([type=time])]:!px-mds-12",
   // The feedback range's remove button: a quiet icon button, as for questions, not a big outline.
@@ -37,46 +37,26 @@ const SMALL_FIELDS_CLASS_NAME = cn(
 );
 
 type QuizSettingsBoxProps = {
-  /** The quiz's saved settings; a new quiz starts from the course editor's defaults. */
-  settings?: {
-    thresholdScore?: number | null;
-    attemptsLimit?: number | null;
-    quizCooldownInHours?: number | null;
-    timeLimitMinutes?: number | null;
-  };
   questionsCount: number;
+  isStructureLocked: boolean;
 };
 
-// Edit mode mock, under a quiz's title: what the quiz is set to in one line, and a button that opens
-// the course editor's quiz settings in a dialog. Changes stay on this page; nothing is saved.
-export function QuizSettingsBox({ settings, questionsCount }: QuizSettingsBoxProps) {
+export function QuizSettingsBox({ questionsCount, isStructureLocked }: QuizSettingsBoxProps) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
-  const [isAttemptsLimitEnabled, setIsAttemptsLimitEnabled] = useState(
-    settings ? settings.attemptsLimit != null : false,
-  );
-  const form = useForm<QuizLessonFormValues>({
-    defaultValues: {
-      title: "",
-      questions: [],
-      thresholdScore: settings?.thresholdScore ?? defaultQuizLessonValues.thresholdScore,
-      attemptsLimit: settings ? settings.attemptsLimit : null,
-      quizCooldownInHours: settings ? settings.quizCooldownInHours : null,
-      timeLimitMinutes: settings?.timeLimitMinutes ?? null,
-      feedbackMode: ASSESSMENT_FEEDBACK_MODES.FULL,
-      questionOrderMode: ASSESSMENT_ORDER_MODES.AUTHOR_ORDER,
-      answerOptionOrderMode: ASSESSMENT_ORDER_MODES.AUTHOR_ORDER,
-      feedbackRanges: defaultQuizFeedbackRanges,
-    },
-  });
+  const form = useFormContext<QuizLessonFormValues>();
   const values = useWatch({ control: form.control });
+  const isAttemptsLimitEnabled = values.attemptsLimit != null;
 
   const handleAttemptsLimitChange = (checked: boolean) => {
-    setIsAttemptsLimitEnabled(checked);
-    if (!checked) {
-      form.setValue("attemptsLimit", null);
-      form.setValue("quizCooldownInHours", null);
-    }
+    form.setValue("attemptsLimit", checked ? defaultQuizLessonValues.attemptsLimit : null, {
+      shouldDirty: true,
+    });
+    form.setValue(
+      "quizCooldownInHours",
+      checked ? defaultQuizLessonValues.quizCooldownInHours : null,
+      { shouldDirty: true },
+    );
   };
 
   const summaryKey = "studentLessonView.editMode.quizSettings";
@@ -125,7 +105,7 @@ export function QuizSettingsBox({ settings, questionsCount }: QuizSettingsBoxPro
 
   return (
     <div
-      data-testid={LESSON_PROTOTYPE_HANDLES.QUIZ_SETTINGS}
+      data-testid={LEARNING_HANDLES.QUIZ_SETTINGS}
       className="flex flex-col gap-mds-8 rounded-mds-card border border-primary-200 bg-mds-bg-surface px-mds-16 py-mds-12"
     >
       <div className="flex items-center justify-between gap-mds-8">
@@ -133,7 +113,13 @@ export function QuizSettingsBox({ settings, questionsCount }: QuizSettingsBoxPro
           <Settings2 aria-hidden="true" className="size-4 shrink-0 text-primary-700" />
           {t(`${summaryKey}.title`)}
         </span>
-        <Button type="button" variant="outline" size="sm" onClick={() => setIsOpen(true)}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          data-testid={LEARNING_HANDLES.QUIZ_OPEN_SETTINGS}
+          onClick={() => setIsOpen(true)}
+        >
           {t(`${summaryKey}.open`)}
         </Button>
       </div>
@@ -171,7 +157,7 @@ export function QuizSettingsBox({ settings, questionsCount }: QuizSettingsBoxPro
                 lessonToEdit={null}
                 questionsCount={questionsCount}
                 isAttemptsLimitEnabled={isAttemptsLimitEnabled}
-                isStructureLocked={false}
+                isStructureLocked={isStructureLocked}
                 readOnly={false}
                 onSwitchChange={handleAttemptsLimitChange}
                 hideTitle
@@ -179,8 +165,12 @@ export function QuizSettingsBox({ settings, questionsCount }: QuizSettingsBoxPro
             </TooltipProvider>
           </Form>
           {/* Stays at the bottom of the dialog while the fields scroll. */}
-          <DialogFooter className="sticky -bottom-6 -mx-6 -mb-6 border-t border-mds-border bg-background px-6 py-4">
-            <Button type="button" onClick={() => setIsOpen(false)}>
+          <DialogFooter className="sticky -bottom-6 z-10 -mx-6 -mb-6 border-t border-mds-border bg-background px-6 py-4">
+            <Button
+              type="button"
+              data-testid={LEARNING_HANDLES.QUIZ_CLOSE_SETTINGS}
+              onClick={() => setIsOpen(false)}
+            >
               {t(`${summaryKey}.done`)}
             </Button>
           </DialogFooter>

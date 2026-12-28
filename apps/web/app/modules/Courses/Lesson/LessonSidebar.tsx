@@ -28,10 +28,10 @@ import { formatDuration } from "~/modules/Courses/utils/formatDuration";
 import { LEARNING_HANDLES } from "../../../../e2e/data/learning/handles";
 import { getChaptersWithAccess } from "../utils";
 
+import { canEditLessons } from "./canEditLessons";
 import { ChapterLessonInserter } from "./ChapterLessonInserter";
 import { ChapterProgressRing } from "./ChapterProgressRing";
 import { useOptionalLessonEditor } from "./LessonEditorContext";
-import { lessonPrototypeEnabled } from "./lessonPrototype";
 import { LessonStateIcon } from "./LessonStateIcon";
 import {
   LESSON_OUTLINE_STATES,
@@ -60,7 +60,8 @@ export const LessonSidebar = ({
 }: LessonSidebarProps) => {
   const { t } = useTranslation();
   const { state } = useLocation();
-  const editing = useOptionalLessonEditor()?.actions;
+  const shared = useOptionalLessonEditor();
+  const editing = shared?.actions ?? shared?.quizActions;
   const { isCourseStudentModeActive, isPreviewMode, isAdminExperience } = useCourseAccessProvider();
 
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -379,11 +380,10 @@ export const LessonSidebar = ({
                                   );
                                 },
                               )}
-                              {lessonPrototypeEnabled && isAdminExperience && (
+                              {canEditLessons(course, isAdminExperience) && (
                                 <ChapterLessonInserter
                                   courseSlug={course.slug}
                                   chapterId={id}
-                                  routeLessonId={lessons?.[0]?.id ?? lessonId}
                                   isCompact
                                 />
                               )}

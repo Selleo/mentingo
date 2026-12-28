@@ -1,17 +1,23 @@
+import { ALLOWED_LESSON_IMAGE_FILE_TYPES, ALLOWED_VIDEO_FILE_TYPES } from "@repo/shared";
 import { MessageSquarePlus, Plus } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import placeholderImage from "~/assets/placeholders/card-placeholder.jpg";
+import {
+  AssetLibraryDialog,
+  type AssetLibraryConfig,
+} from "~/components/RichText/components/AssetLibraryDialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
-import { cn } from "~/lib/utils";
+import { RICH_TEXT_LESSON_ACCEPTED_FILE_TYPES } from "~/hooks/buildRichTextFileUploadHandler";
 import { lessonPrototypeEnabled } from "~/modules/Courses/Lesson/lessonPrototype";
 
+import { RICH_TEXT_HANDLES } from "../../../../e2e/data/common/handles";
 import { LEARNING_HANDLES, LESSON_PROTOTYPE_HANDLES } from "../../../../e2e/data/learning/handles";
 
 import { runLessonAiOnNote } from "./lessonAiMock";
@@ -24,10 +30,12 @@ import {
   KEEP_BLOCKS_PLUGIN_KEY,
   insertBlockAt,
   MEDIA_BLOCK_TYPES,
-  SWITCHABLE_BLOCK_TYPES,
+  LIST_BLOCK_TYPES,
+  TEXT_BLOCK_TYPES,
   createKeepBlocksPlugin,
   deleteBlock,
   getBlockNode,
+  mediaInsertionRange,
   getSwitchableBlockType,
   moveBlock,
   selectBlockText,
@@ -45,7 +53,7 @@ import type { Editor } from "@tiptap/react";
 import type { MouseEvent, PropsWithChildren } from "react";
 
 // Block operations edit the same TipTap document as typing. The owner saves
-// structural changes sooner. AI notes and placeholder media are prototype-only.
+// structural changes sooner. Only the AI notes remain prototype-only.
 export const LESSON_BLOCK_INSERTER_TEST_ID = "lesson-block-inserter";
 
 // How close (px) the pointer has to be to the middle of a gap for the line to show.
@@ -57,7 +65,7 @@ const BLOCK_OUTLINE_SIDE_OFFSET = 12;
 
 // Edit mode: room around and between blocks so the line and its button sit in a gap, not on text.
 const EDIT_MODE_CONTAINER_CLASS_NAME = [
-  "relative",
+  "relative py-mds-32",
   // Close to the reading spacing; the block's toolbar may overlap the end of the block above.
   "[&_.ProseMirror>*+*]:!mt-mds-24",
   "[&_.ProseMirror]:outline-none",
@@ -88,6 +96,7 @@ type TextSelectionAnchor = {
 type LessonBlockInserterProps = PropsWithChildren<{
   enabled: boolean;
   editor: Editor | null;
+  assetLibrary?: AssetLibraryConfig;
   onStructureChange?: () => void;
 }>;
 
@@ -105,19 +114,16 @@ const getBlockElements = (container: HTMLElement): HTMLElement[] => {
 // The container is padded in edit mode, so the first and last gaps have room for the line.
 const findBlockGaps = (container: HTMLElement): BlockGap[] => {
   const containerBox = container.getBoundingClientRect();
-  // The formatting toolbar belongs to the wrapper, outside the document.
-  // Include only the document's own padding when placing the first/last buttons.
-  const documentBox = container.querySelector(".ProseMirror")?.getBoundingClientRect();
   const blocks = getBlockElements(container).map((block) => block.getBoundingClientRect());
   if (blocks.length === 0) return [];
 
   const gapEdges = [
-    { above: documentBox?.top ?? containerBox.top, below: blocks[0].top },
+    { above: containerBox.top, below: blocks[0].top },
     ...blocks.slice(1).map((nextBlock, blockIndex) => ({
       above: blocks[blockIndex].bottom,
       below: nextBlock.top,
     })),
-    { above: blocks[blocks.length - 1].bottom, below: documentBox?.bottom ?? containerBox.bottom },
+    { above: blocks[blocks.length - 1].bottom, below: containerBox.bottom },
   ];
 
   return gapEdges.map(({ above, below }, gapIndex) => ({
@@ -180,6 +186,7 @@ export function LessonBlockInserter({
   enabled,
   editor,
   children,
+  assetLibrary,
   onStructureChange,
 }: LessonBlockInserterProps) {
   const { t } = useTranslation();
@@ -190,12 +197,17 @@ export function LessonBlockInserter({
   const [hoveredGap, setHoveredGap] = useState<BlockGap | null>(null);
   const [hoveredBlock, setHoveredBlock] = useState<HoveredBlock | null>(null);
   // While a menu is open the line or toolbar stays where it is, even when the pointer moves to it.
+  const [media, setMedia] = useState<{
+    index: number;
+    types: readonly string[];
+    replace?: boolean;
+  } | null>(null);
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false);
   const [isTypeMenuOpen, setIsTypeMenuOpen] = useState(false);
   const [textSelection, setTextSelection] = useState<TextSelectionAnchor | null>(null);
   // The text being commented on, while the comment popover is open.
   const [commentTarget, setCommentTarget] = useState<TextSelectionAnchor | null>(null);
-  const isAnyMenuOpen = isAddMenuOpen || isTypeMenuOpen || commentTarget !== null;
+  const isAnyMenuOpen = media !== null || isAddMenuOpen || isTypeMenuOpen || commentTarget !== null;
 
   useEffect(() => {
     if (!enabled || !editor || editor.isDestroyed) return;
@@ -323,7 +335,17 @@ export function LessonBlockInserter({
 
   const handleAddBlock = (blockType: InsertableBlockType) => {
     if (!editor || !hoveredGap) return;
-    insertBlockAt(editor, hoveredGap.index, blockType, placeholderImage);
+    if (blockType === "image" || blockType === "video" || blockType === "assetLibrary") {
+      const types = {
+        image: ALLOWED_LESSON_IMAGE_FILE_TYPES,
+        video: ALLOWED_VIDEO_FILE_TYPES,
+        assetLibrary: RICH_TEXT_LESSON_ACCEPTED_FILE_TYPES,
+      };
+      setMedia({ index: hoveredGap.index, types: types[blockType] });
+      setHoveredGap(null);
+      return;
+    }
+    insertBlockAt(editor, hoveredGap.index, blockType);
     onStructureChange?.();
     setHoveredGap(null);
   };
@@ -363,24 +385,16 @@ export function LessonBlockInserter({
     setCommentTarget(measureTextRange(editor, container, textRange.from, textRange.to));
   };
 
-  if (!enabled) return <>{children}</>;
-
   const hoveredNode = editor && hoveredBlock ? getBlockNode(editor, hoveredBlock.index) : null;
   const hoveredBlockType = hoveredNode ? getSwitchableBlockType(hoveredNode) : null;
   const blockCount = editor?.state.doc.childCount ?? 0;
-  const insertableBlocks =
-    lessonPrototypeEnabled && !onStructureChange
-      ? [...SWITCHABLE_BLOCK_TYPES, ...MEDIA_BLOCK_TYPES]
-      : SWITCHABLE_BLOCK_TYPES;
 
   return (
     <div
       ref={containerRef}
-      className={cn(
-        EDIT_MODE_CONTAINER_CLASS_NAME,
-        !onStructureChange && "[&_.ProseMirror]:py-mds-32",
-      )}
-      onMouseMove={handleMouseMove}
+      data-testid={RICH_TEXT_HANDLES.CONTENT}
+      className={EDIT_MODE_CONTAINER_CLASS_NAME}
+      onMouseMove={enabled ? handleMouseMove : undefined}
       onMouseLeave={() => {
         if (isAnyMenuOpen) return;
         setHoveredGap(null);
@@ -389,7 +403,7 @@ export function LessonBlockInserter({
     >
       {children}
       {/* While text is selected, its AI button takes over from the block's toolbar. */}
-      {hoveredBlock && !textSelection && (
+      {enabled && hoveredBlock && !textSelection && (
         <>
           {/* Only text blocks get an outline; images and videos have their own frame. */}
           {hoveredBlockType && (
@@ -422,32 +436,48 @@ export function LessonBlockInserter({
               onTypeChange={handleTypeChange}
               onMove={handleMove}
               onDelete={handleDelete}
+              onEditMedia={
+                assetLibrary && hoveredNode?.isAtom && hoveredNode.attrs.src
+                  ? () => {
+                      setMedia({
+                        index: hoveredBlock.index,
+                        types: RICH_TEXT_LESSON_ACCEPTED_FILE_TYPES,
+                        replace: true,
+                      });
+                      setHoveredBlock(null);
+                    }
+                  : undefined
+              }
               onAiClick={() => commentOnBlock(hoveredBlock.index)}
               onTypeMenuOpenChange={setIsTypeMenuOpen}
             />
           </div>
         </>
       )}
-      {lessonPrototypeEnabled && textSelection && !commentTarget && containerRef.current && (
-        <SelectionFloat
-          top={textSelection.top}
-          left={textSelection.left}
-          containerWidth={containerRef.current.clientWidth}
-        >
-          <button
-            type="button"
-            data-testid={LESSON_PROTOTYPE_HANDLES.SELECTION_COMMENT}
-            // Keeps the editor's focus, so the selection stays highlighted.
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => setCommentTarget(textSelection)}
-            className="flex items-center gap-mds-8 whitespace-nowrap rounded-full border border-mds-border bg-mds-bg-surface px-mds-12 py-mds-4 text-mds-button-sm font-semibold text-primary-700 shadow-lg transition-colors hover:bg-primary-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--mds-color-focus-outline)]"
+      {enabled &&
+        lessonPrototypeEnabled &&
+        textSelection &&
+        !commentTarget &&
+        containerRef.current && (
+          <SelectionFloat
+            top={textSelection.top}
+            left={textSelection.left}
+            containerWidth={containerRef.current.clientWidth}
           >
-            <MessageSquarePlus aria-hidden="true" className="size-4 shrink-0" />
-            {t("studentLessonView.editMode.aiNotes.comment")}
-          </button>
-        </SelectionFloat>
-      )}
-      {lessonPrototypeEnabled && commentTarget && containerRef.current && (
+            <button
+              type="button"
+              data-testid={LESSON_PROTOTYPE_HANDLES.SELECTION_COMMENT}
+              // Keeps the editor's focus, so the selection stays highlighted.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => setCommentTarget(textSelection)}
+              className="flex items-center gap-mds-8 whitespace-nowrap rounded-full border border-mds-border bg-mds-bg-surface px-mds-12 py-mds-4 text-mds-button-sm font-semibold text-primary-700 shadow-lg transition-colors hover:bg-primary-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--mds-color-focus-outline)]"
+            >
+              <MessageSquarePlus aria-hidden="true" className="size-4 shrink-0" />
+              {t("studentLessonView.editMode.aiNotes.comment")}
+            </button>
+          </SelectionFloat>
+        )}
+      {enabled && lessonPrototypeEnabled && commentTarget && containerRef.current && (
         <LessonNoteCommentPopover
           top={commentTarget.top}
           left={commentTarget.left}
@@ -461,7 +491,19 @@ export function LessonBlockInserter({
           }}
         />
       )}
-      {hoveredGap && (
+      {enabled && media && assetLibrary && editor && (
+        <AssetLibraryDialog
+          open
+          editor={editor}
+          config={assetLibrary}
+          acceptedFileTypes={media.types}
+          onOpenChange={(open) => {
+            if (!open) setMedia(null);
+          }}
+          getInsertionRange={() => mediaInsertionRange(editor, media.index, Boolean(media.replace))}
+        />
+      )}
+      {enabled && hoveredGap && (
         <div
           data-testid={LESSON_BLOCK_INSERTER_TEST_ID}
           className="pointer-events-none absolute inset-x-0 z-10 flex h-0 items-center justify-center"
@@ -491,19 +533,48 @@ export function LessonBlockInserter({
               align="center"
               sideOffset={8}
               collisionPadding={8}
-              className="grid max-h-[var(--radix-dropdown-menu-content-available-height)] w-[30rem] max-w-[calc(100vw-var(--mds-space-32))] grid-cols-1 gap-mds-4 overflow-y-auto rounded-mds-card border-mds-border bg-mds-bg-surface p-mds-8 shadow-xl sm:grid-cols-2"
+              className="grid max-h-[var(--radix-dropdown-menu-content-available-height)] w-[30rem] max-w-[calc(100vw-var(--mds-space-32))] grid-cols-1 overflow-y-auto sm:grid-cols-2 gap-mds-8 rounded-2xl border-mds-border bg-mds-bg-surface p-mds-8 shadow-xl"
             >
-              {insertableBlocks.map(({ value, icon: BlockIcon, labelKey }) => (
-                <DropdownMenuItem
-                  key={value}
-                  data-testid={LEARNING_HANDLES.inlineBlockOption(value)}
-                  className={BLOCK_MENU_ITEM_CLASS_NAME}
-                  onSelect={() => handleAddBlock(value)}
-                >
-                  <BlockIcon aria-hidden="true" className={BLOCK_MENU_ICON_CLASS_NAME} />
-                  {t(labelKey)}
-                </DropdownMenuItem>
-              ))}
+              {/* Left column: text and headings. Right column: lists, then media. */}
+              <div className="flex flex-col gap-y-mds-4">
+                {TEXT_BLOCK_TYPES.map(({ value, icon: BlockIcon, labelKey }) => (
+                  <DropdownMenuItem
+                    key={value}
+                    data-testid={LEARNING_HANDLES.inlineBlockOption(value)}
+                    className={BLOCK_MENU_ITEM_CLASS_NAME}
+                    onSelect={() => handleAddBlock(value)}
+                  >
+                    <BlockIcon aria-hidden="true" className={BLOCK_MENU_ICON_CLASS_NAME} />
+                    {t(labelKey)}
+                  </DropdownMenuItem>
+                ))}
+              </div>
+              <div className="flex flex-col gap-y-mds-4 border-l border-mds-border pl-mds-8">
+                {LIST_BLOCK_TYPES.map(({ value, icon: BlockIcon, labelKey }) => (
+                  <DropdownMenuItem
+                    key={value}
+                    data-testid={LEARNING_HANDLES.inlineBlockOption(value)}
+                    className={BLOCK_MENU_ITEM_CLASS_NAME}
+                    onSelect={() => handleAddBlock(value)}
+                  >
+                    <BlockIcon aria-hidden="true" className={BLOCK_MENU_ICON_CLASS_NAME} />
+                    {t(labelKey)}
+                  </DropdownMenuItem>
+                ))}
+                {assetLibrary && <DropdownMenuSeparator className="my-mds-4 bg-mds-border" />}
+                {assetLibrary &&
+                  MEDIA_BLOCK_TYPES.map(({ value, icon: BlockIcon, labelKey }) => (
+                    <DropdownMenuItem
+                      key={value}
+                      data-testid={LEARNING_HANDLES.inlineBlockOption(value)}
+                      className={BLOCK_MENU_ITEM_CLASS_NAME}
+                      onSelect={() => handleAddBlock(value)}
+                    >
+                      <BlockIcon aria-hidden="true" className={BLOCK_MENU_ICON_CLASS_NAME} />
+                      {t(labelKey)}
+                    </DropdownMenuItem>
+                  ))}
+              </div>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

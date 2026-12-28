@@ -6,7 +6,7 @@ import { ProgressBadge } from "~/components/Badges/ProgressBadge";
 import { cn } from "~/lib/utils";
 import {
   InlineEditableText,
-  useIsQuizEditMode,
+  useQuestionEditor,
   useQuestionActions,
 } from "~/modules/Courses/Lesson/QuizEditMode";
 
@@ -55,7 +55,7 @@ export const QuestionCard = ({
   hasAnswerFeedback = false,
 }: QuestionCardProps) => {
   const { t } = useTranslation();
-  const isQuizEditMode = useIsQuizEditMode();
+  const editing = useQuestionEditor();
   const questionActions = useQuestionActions();
   const generatedTitleId = useId();
   const titleId = providedTitleId ?? generatedTitleId;
@@ -84,11 +84,13 @@ export const QuestionCard = ({
           {/* Taller than the number: it overhangs the row instead of pushing the title down. */}
           {questionActions && <div className="-my-mds-8">{questionActions}</div>}
         </div>
-        {isQuizEditMode ? (
+        {editing ? (
           <div className="h6 leading-snug text-neutral-950">
             <InlineEditableText
               id={titleId}
               asHtml
+              testId={LEARNING_HANDLES.QUIZ_QUESTION_TITLE}
+              onChange={(title) => editing.update({ title })}
               text={title ? sanitizeQuizQuestionTitle(title) : ""}
               placeholder={t("studentLessonView.editMode.newQuestion.titlePlaceholder")}
               className="block w-full"
@@ -110,7 +112,10 @@ export const QuestionCard = ({
         {t(`studentLessonView.other.${questionType}`)}
       </div>
       <div className="mt-4 flex flex-col gap-4">{children}</div>
-      {isQuizEditMode && !hasAnswerFeedback && <QuestionFeedbackField />}
+      {editing &&
+        (!hasAnswerFeedback ||
+          editing.question.correctFeedback ||
+          editing.question.incorrectFeedback) && <QuestionFeedbackField editing={editing} />}
       {questionId && <QuestionAnswerFeedback questionId={questionId} feedback={answerFeedback} />}
       {reviewerFeedback && (
         <div className="mt-2 flex flex-col gap-1 rounded-lg bg-neutral-50 p-4">

@@ -26,54 +26,52 @@ import {
   segmentedControlClassName,
 } from "~/components/ui/segmented-control";
 import { cn } from "~/lib/utils";
-import { InlineEditableText } from "~/modules/Courses/Lesson/QuizEditMode";
+import {
+  QuestionType,
+  type Question,
+  type QuestionOption,
+} from "~/modules/Admin/EditCourse/CourseLessons/NewLesson/QuizLessonForm/QuizLessonForm.types";
+import { InlineEditableText, type QuestionEditor } from "~/modules/Courses/Lesson/QuizEditMode";
 
-import type { QuizQuestion } from "./types";
+import { LEARNING_HANDLES } from "../../../../../e2e/data/learning/handles";
+import { makeAnswer } from "../quizAuthoring";
+
 import type { DragEndEvent } from "@dnd-kit/core";
 
 export const EDITABLE_ANSWER_LIST_TEST_ID = "quiz-editable-answer-list";
 
-type EditableAnswer = {
-  id: string;
-  text: string;
-  isCorrect: boolean;
-  feedback: string;
-  matchedWord: string;
-  isFeedbackOpen: boolean;
-};
-
 type AnswerKind = "single" | "multiple" | "trueOrFalse" | "matching";
 
-export const getAnswerKind = (type: QuizQuestion["type"]): AnswerKind | null =>
+export const getAnswerKind = (type: Question["type"]): AnswerKind | null =>
   match(type)
-    .with("single_choice", "photo_question_single_choice", () => "single" as const)
-    .with("multiple_choice", "photo_question_multiple_choice", () => "multiple" as const)
-    .with("true_or_false", () => "trueOrFalse" as const)
-    .with("matching", () => "matching" as const)
+    .with(
+      QuestionType.SINGLE_CHOICE,
+      QuestionType.PHOTO_QUESTION_SINGLE_CHOICE,
+      () => "single" as const,
+    )
+    .with(
+      QuestionType.MULTIPLE_CHOICE,
+      QuestionType.PHOTO_QUESTION_MULTIPLE_CHOICE,
+      () => "multiple" as const,
+    )
+    .with(QuestionType.TRUE_OR_FALSE, () => "trueOrFalse" as const)
+    .with(QuestionType.MATCHING, () => "matching" as const)
     .otherwise(() => null);
 
 const ICON_BUTTON_CLASS_NAME =
   "grid size-8 shrink-0 place-items-center rounded-mds-field-sm text-mds-text-muted transition-colors hover:bg-primary-100 hover:text-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--mds-color-focus-outline)]";
 
 type EditableAnswerListProps = {
-  question: QuizQuestion;
+  editing: QuestionEditor;
   kind: AnswerKind;
 };
 
-// Quiz edit mode mock: a question's answers as an editor instead of the learner's view. Each answer
-// can be dragged into place, marked correct, typed over, given feedback or deleted. Nothing is saved.
-export function EditableAnswerList({ question, kind }: EditableAnswerListProps) {
+export function EditableAnswerList({ editing, kind }: EditableAnswerListProps) {
   const { t } = useTranslation();
-  const [answers, setAnswers] = useState<EditableAnswer[]>(() =>
-    (question.options ?? []).map((option) => ({
-      id: option.id,
-      text: option.optionText ?? "",
-      isCorrect: Boolean(option.isCorrect),
-      feedback: option.feedback ?? "",
-      matchedWord: option.matchedWord ?? "",
-      isFeedbackOpen: Boolean(option.feedback),
-    })),
-  );
+  const { locked, question, update } = editing;
+  const answers = question.options ?? [];
+  const setAnswers = (next: QuestionOption[]) =>
+    update({ options: next.map((option, index) => ({ ...option, displayOrder: index + 1 })) });
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -81,65 +79,50 @@ export function EditableAnswerList({ question, kind }: EditableAnswerListProps) 
   );
 
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
-    if (!over || active.id === over.id) return;
-    setAnswers((current) => {
-      const from = current.findIndex(({ id }) => id === active.id);
-      const to = current.findIndex(({ id }) => id === over.id);
-      return arrayMove(current, from, to);
-    });
+    if (locked || !over || active.id === over.id) return;
+    const from = answers.findIndex(({ sortableId }) => sortableId === active.id);
+    const to = answers.findIndex(({ sortableId }) => sortableId === over.id);
+    if (from >= 0 && to >= 0) setAnswers(arrayMove(answers, from, to));
   };
 
-  const updateAnswer = (answerId: string, change: Partial<EditableAnswer>) =>
-    setAnswers((current) =>
-      current.map((answer) => (answer.id === answerId ? { ...answer, ...change } : answer)),
-    );
-
-  // A single choice question has one correct answer: marking one clears the others.
-  const setCorrect = (answerId: string, isCorrect: boolean) =>
-    setAnswers((current) =>
-      current.map((answer) => {
-        if (answer.id === answerId) return { ...answer, isCorrect };
-        return kind === "single" && isCorrect ? { ...answer, isCorrect: false } : answer;
+  const updateAnswer = (answerId: string, change: Partial<QuestionOption>) =>
+    setAnswers(
+      answers.map((answer) => {
+        if (answer.sortableId === answerId) return { ...answer, ...change };
+        // Only a single-choice radio group clears its other correct marks.
+        if (kind === "single" && change.isCorrect) return { ...answer, isCorrect: false };
+        return answer;
       }),
     );
 
   const addAnswer = () =>
-    setAnswers((current) => [
-      ...current,
-      {
-        id: crypto.randomUUID(),
-        text: "",
-        isCorrect: false,
-        feedback: "",
-        matchedWord: "",
-        isFeedbackOpen: false,
-      },
-    ]);
+    setAnswers([...answers, makeAnswer(answers.length + 1, "", kind === "matching")]);
 
   return (
     <div data-testid={EDITABLE_ANSWER_LIST_TEST_ID} className="flex flex-col">
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-        <SortableContext items={answers.map(({ id }) => id)} strategy={verticalListSortingStrategy}>
+        <SortableContext
+          items={answers.map(({ sortableId }) => sortableId)}
+          strategy={verticalListSortingStrategy}
+        >
           {/* Single choice has one correct answer, so its marks are radios in one group. */}
           <RadioGroup
             asChild
-            value={answers.find(({ isCorrect }) => isCorrect)?.id ?? ""}
-            onValueChange={(answerId) => setCorrect(answerId, true)}
-            disabled={kind !== "single"}
+            value={answers.find(({ isCorrect }) => isCorrect)?.sortableId ?? ""}
+            onValueChange={(answerId) => updateAnswer(answerId, { isCorrect: true })}
+            disabled={locked || kind !== "single"}
             className="flex flex-col gap-mds-4"
           >
             <ul>
               {answers.map((answer) => (
                 <EditableAnswerRow
-                  key={answer.id}
+                  key={answer.sortableId}
                   answer={answer}
                   kind={kind}
-                  onCorrectChange={(isCorrect) => setCorrect(answer.id, isCorrect)}
-                  onFeedbackToggle={() =>
-                    updateAnswer(answer.id, { isFeedbackOpen: !answer.isFeedbackOpen })
-                  }
+                  locked={locked}
+                  onChange={(change) => updateAnswer(answer.sortableId, change)}
                   onDelete={() =>
-                    setAnswers((current) => current.filter(({ id }) => id !== answer.id))
+                    setAnswers(answers.filter(({ sortableId }) => sortableId !== answer.sortableId))
                   }
                 />
               ))}
@@ -150,6 +133,9 @@ export function EditableAnswerList({ question, kind }: EditableAnswerListProps) 
       {/* The plus sits in the grip column and the label where the answers' text starts. */}
       <button
         type="button"
+        data-testid={LEARNING_HANDLES.QUIZ_ANSWER_ADD}
+        hidden={locked}
+        disabled={locked}
         onClick={addAnswer}
         className="group/add flex w-fit items-center gap-mds-4 rounded-mds-field-sm text-mds-button-sm font-semibold text-primary-700 transition-colors hover:text-primary-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--mds-color-focus-outline)]"
       >
@@ -163,20 +149,18 @@ export function EditableAnswerList({ question, kind }: EditableAnswerListProps) 
 }
 
 type EditableAnswerRowProps = {
-  answer: EditableAnswer;
+  answer: QuestionOption;
   kind: AnswerKind;
-  onCorrectChange: (isCorrect: boolean) => void;
-  onFeedbackToggle: () => void;
+  locked: boolean;
+  onChange: (change: Partial<QuestionOption>) => void;
   onDelete: () => void;
 };
 
-function EditableAnswerRow({
-  answer,
-  kind,
-  onCorrectChange,
-  onFeedbackToggle,
-  onDelete,
-}: EditableAnswerRowProps) {
+function EditableAnswerRow({ answer, kind, onChange, locked, onDelete }: EditableAnswerRowProps) {
+  const [isFeedbackOpen, setFeedbackOpen] = useState(Boolean(answer.feedback));
+  const onCorrectChange = (isCorrect: boolean) => {
+    if (!locked) onChange({ isCorrect });
+  };
   const { t } = useTranslation();
   const {
     attributes,
@@ -186,7 +170,7 @@ function EditableAnswerRow({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: answer.id });
+  } = useSortable({ id: answer.sortableId, disabled: locked });
 
   return (
     <li
@@ -197,9 +181,10 @@ function EditableAnswerRow({
         isDragging && "relative z-10 shadow-lg",
       )}
     >
-      <div className="flex items-center gap-mds-8">
+      <div className="flex flex-wrap items-center gap-mds-8 sm:flex-nowrap">
         <button
           type="button"
+          disabled={locked}
           ref={setActivatorNodeRef}
           aria-label={t("studentLessonView.editMode.answerEditor.drag")}
           className={cn(ICON_BUTTON_CLASS_NAME, "cursor-grab active:cursor-grabbing")}
@@ -209,12 +194,19 @@ function EditableAnswerRow({
           <GripVertical aria-hidden="true" className="size-4" />
         </button>
         {/* Keeps the text's own padding outside, so it lines up with the feedback label below. */}
-        <InlineEditableText text={answer.text} className="mx-0 block min-w-0 flex-1" />
+        <InlineEditableText
+          text={answer.optionText}
+          testId={LEARNING_HANDLES.QUIZ_ANSWER_TEXT}
+          onChange={(optionText) => onChange({ optionText })}
+          className="mx-0 block min-w-0 flex-1"
+        />
         {kind === "matching" && (
           <>
             <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-mds-text-muted" />
             <InlineEditableText
               text={answer.matchedWord}
+              testId={LEARNING_HANDLES.QUIZ_MATCH}
+              onChange={(matchedWord) => onChange({ matchedWord })}
               placeholder={t("studentLessonView.editMode.answerEditor.pairPlaceholder")}
               className="mx-0 block min-w-0 flex-1"
             />
@@ -222,13 +214,18 @@ function EditableAnswerRow({
         )}
         {kind === "single" && (
           <label className="flex shrink-0 cursor-pointer items-center gap-mds-8 text-mds-body-sm text-mds-text-secondary">
-            <RadioGroupItem value={answer.id} />
+            <RadioGroupItem
+              value={answer.sortableId}
+              data-testid={LEARNING_HANDLES.QUIZ_ANSWER_CORRECT}
+            />
             {t("studentLessonView.editMode.answerEditor.correct")}
           </label>
         )}
         {kind === "multiple" && (
           <label className="flex shrink-0 cursor-pointer items-center gap-mds-8 text-mds-body-sm text-mds-text-secondary">
             <Checkbox
+              data-testid={LEARNING_HANDLES.QUIZ_ANSWER_CORRECT}
+              disabled={locked}
               checked={answer.isCorrect}
               onCheckedChange={(checked) => onCorrectChange(checked === true)}
             />
@@ -236,27 +233,30 @@ function EditableAnswerRow({
           </label>
         )}
         {kind === "trueOrFalse" && (
-          <TrueFalseSwitch isTrue={answer.isCorrect} onChange={onCorrectChange} />
+          <TrueFalseSwitch disabled={locked} isTrue={answer.isCorrect} onChange={onCorrectChange} />
         )}
         <button
           type="button"
           aria-label={t("studentLessonView.editMode.answerEditor.feedback")}
-          aria-pressed={answer.isFeedbackOpen}
-          onClick={onFeedbackToggle}
-          className={cn(ICON_BUTTON_CLASS_NAME, answer.isFeedbackOpen && "text-primary-700")}
+          aria-pressed={isFeedbackOpen}
+          data-testid={LEARNING_HANDLES.QUIZ_ANSWER_FEEDBACK_TOGGLE}
+          onClick={() => setFeedbackOpen(!isFeedbackOpen)}
+          className={cn(ICON_BUTTON_CLASS_NAME, isFeedbackOpen && "text-primary-700")}
         >
           <MessageSquareText aria-hidden="true" className="size-4" />
         </button>
         <button
           type="button"
           aria-label={t("studentLessonView.editMode.answerEditor.delete")}
+          data-testid={LEARNING_HANDLES.QUIZ_ANSWER_REMOVE}
+          disabled={locked}
           onClick={onDelete}
           className={cn(ICON_BUTTON_CLASS_NAME, "hover:bg-destructive/10 hover:text-destructive")}
         >
           <Trash2 aria-hidden="true" className="size-4" />
         </button>
       </div>
-      {answer.isFeedbackOpen && (
+      {isFeedbackOpen && (
         // Lined up under the answer's text: past the drag handle (32px), the gap (8px) and the
         // text field's own padding (8px).
         <div className="pl-mds-48 pr-mds-80">
@@ -266,6 +266,8 @@ function EditableAnswerRow({
             </span>
             <InlineEditableText
               text={answer.feedback}
+              testId={LEARNING_HANDLES.QUIZ_ANSWER_FEEDBACK}
+              onChange={(feedback) => onChange({ feedback })}
               placeholder={t("studentLessonView.editMode.answerEditor.feedbackPlaceholder")}
               className="block w-full text-mds-body-sm text-mds-text-secondary"
             />
@@ -278,9 +280,11 @@ function EditableAnswerRow({
 
 // A true/false statement is marked one or the other: the design system segmented control, at row height.
 function TrueFalseSwitch({
+  disabled,
   isTrue,
   onChange,
 }: {
+  disabled: boolean;
   isTrue: boolean;
   onChange: (isTrue: boolean) => void;
 }) {
@@ -301,6 +305,8 @@ function TrueFalseSwitch({
           key={option.label}
           type="button"
           role="radio"
+          disabled={disabled}
+          data-testid={LEARNING_HANDLES.QUIZ_ANSWER_CORRECT}
           aria-checked={isTrue === option.value}
           onClick={() => onChange(option.value)}
           className={getSegmentedControlItemClassName(isTrue === option.value)}

@@ -74,6 +74,8 @@ export interface Lesson {
 
 export interface Chapter {
   id: string;
+  courseVersionId?: string;
+  versionMinor?: number | null;
   title: string;
   updatedAt: string;
   // description: string | null;

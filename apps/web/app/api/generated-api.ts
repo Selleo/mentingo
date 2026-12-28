@@ -2585,6 +2585,9 @@ export interface GetBetaCourseByIdResponse {
       updatedAt?: string;
       quizCount?: number;
       displayOrder: number;
+      /** @format uuid */
+      courseVersionId: string;
+      versionMinor: number | null;
     }[];
     completedChapterCount?: number;
     courseChapterCount: number;
@@ -4242,6 +4245,13 @@ export type BetaCreateLessonBody = {
   liveTrainingId?: string | null;
   updatedAt?: string;
 } & {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   /** @format uuid */
   chapterId: string;
   displayOrder?: number;
@@ -4257,6 +4267,13 @@ export interface BetaCreateLessonResponse {
 }
 
 export interface BetaCreateLiveTrainingLessonBody {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   /**
    * @minLength 1
    * @maxLength 250
@@ -4315,6 +4332,13 @@ export interface BetaCreateLiveTrainingLessonResponse {
 }
 
 export interface AttachLiveTrainingLessonBody {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   /**
    * @minLength 1
    * @maxLength 250
@@ -4426,6 +4450,13 @@ export type BetaCreateAiMentorLessonBody = {
   liveTrainingId?: string | null;
   updatedAt?: string;
 } & {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   /** @format uuid */
   chapterId: string;
   displayOrder?: number;
@@ -4562,6 +4593,13 @@ export type BetaUpdateAiMentorLessonBody = ({
   liveTrainingId?: string | null;
   updatedAt?: string;
 } & {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   name?: string;
   voiceMode?: "preset" | "custom";
   ttsPreset?: "male" | "female";
@@ -4569,6 +4607,129 @@ export type BetaUpdateAiMentorLessonBody = ({
 }) & {
   /** @default "en" */
   language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+  configuration?: {
+    mentor?:
+      | {
+          type: "teacher";
+          /** @minLength 1 */
+          taskGoal: string;
+          /** @minLength 1 */
+          expertise: string;
+          /** @minLength 1 */
+          contentScope: string;
+          teachingStyle: "explain_and_practice" | "guided_discovery" | "socratic";
+          feedbackGuidance?: string | null;
+          openingInstruction?: string | null;
+          additionalInstructions?: string | null;
+        }
+      | {
+          type: "roleplay";
+          /** @minLength 1 */
+          scenario: string;
+          /** @minLength 1 */
+          aiRole: string;
+          /** @minLength 1 */
+          learnerRole: string;
+          /** @minLength 1 */
+          characterGoal: string;
+          difficulty: "cooperative" | "realistic" | "challenging";
+          factsAndConstraints?: string | null;
+          openingInstruction?: string | null;
+          additionalInstructions?: string | null;
+        };
+    judge?: {
+      /** @minLength 1 */
+      taskGoal: string;
+      /**
+       * @min 0
+       * @max 100
+       */
+      passingThresholdPercent: number;
+      criteria: {
+        /** @format uuid */
+        id?: string;
+        /** @minLength 1 */
+        title: string;
+        /** @minLength 1 */
+        expectedBehavior: string;
+        /**
+         * @min 1
+         * @max 5
+         */
+        maxScore: number;
+        /** @minItems 1 */
+        scoreGuidance: {
+          /** @format uuid */
+          id?: string;
+          /** @min 0 */
+          score: number;
+          /** @minLength 1 */
+          description: string;
+          example?: string | null;
+        }[];
+      }[];
+      blockingErrors: {
+        /** @format uuid */
+        id?: string;
+        /** @minLength 1 */
+        description: string;
+      }[];
+    };
+  };
+  translation?: {
+    mentor?:
+      | {
+          type: "teacher";
+          /** @minLength 1 */
+          taskGoal?: string;
+          /** @minLength 1 */
+          expertise?: string;
+          /** @minLength 1 */
+          contentScope?: string;
+          feedbackGuidance?: string | null;
+          openingInstruction?: string | null;
+          additionalInstructions?: string | null;
+        }
+      | {
+          type: "roleplay";
+          /** @minLength 1 */
+          scenario?: string;
+          /** @minLength 1 */
+          aiRole?: string;
+          /** @minLength 1 */
+          learnerRole?: string;
+          /** @minLength 1 */
+          characterGoal?: string;
+          factsAndConstraints?: string | null;
+          openingInstruction?: string | null;
+          additionalInstructions?: string | null;
+        };
+    judge?: {
+      /** @minLength 1 */
+      taskGoal?: string;
+      criteria?: {
+        /** @format uuid */
+        id: string;
+        /** @minLength 1 */
+        title?: string;
+        /** @minLength 1 */
+        expectedBehavior?: string;
+      }[];
+      scoreGuidance?: {
+        /** @format uuid */
+        id: string;
+        /** @minLength 1 */
+        description?: string;
+        example?: string | null;
+      }[];
+      blockingErrors?: {
+        /** @format uuid */
+        id: string;
+        /** @minLength 1 */
+        description: string;
+      }[];
+    };
+  };
 };
 
 export interface BetaUpdateAiMentorLessonResponse {
@@ -4650,6 +4811,13 @@ export type BetaCreateQuizLessonBody = {
     incorrectFeedback?: string | null;
   }[];
 } & {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   /** @format uuid */
   chapterId: string;
   displayOrder?: number;
@@ -4736,6 +4904,13 @@ export type BetaUpdateQuizLessonBody = ({
     incorrectFeedback?: string | null;
   }[];
 } & {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   /** @format uuid */
   chapterId?: string;
   displayOrder?: number;
@@ -4747,6 +4922,7 @@ export type BetaUpdateQuizLessonBody = ({
 export interface BetaUpdateQuizLessonResponse {
   data: {
     message: string;
+    revision: number;
   };
 }
 
@@ -4866,6 +5042,13 @@ export type BetaUpdateLessonBody = ({
   liveTrainingId?: string | null;
   updatedAt?: string;
 } & {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   /** @format uuid */
   chapterId?: string;
   displayOrder?: number;
@@ -5003,6 +5186,13 @@ export interface DeleteStudentQuizAnswersResponse {
 }
 
 export interface CreateEmbedLessonBody {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   title: string;
   type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training";
   /** @format uuid */
@@ -5017,11 +5207,20 @@ export interface CreateEmbedLessonBody {
 
 export interface CreateEmbedLessonResponse {
   data: {
+    /** @format uuid */
+    id: string;
     message: string;
   };
 }
 
 export interface UpdateEmbedLessonBody {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   title: string;
   type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training";
   resources: {
@@ -36832,6 +37031,13 @@ export type InitScormImportBody =
       metadata: {
         /** @format uuid */
         chapterId: string;
+        writeGuard?: {
+          /** @format uuid */
+          courseVersionId: string;
+          versionMinor: number | null;
+          /** @min 1 */
+          expectedRevision?: number;
+        };
         title: string;
         /** @default "en" */
         language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
@@ -36848,6 +37054,13 @@ export type InitScormImportBody =
       /** @minLength 1 */
       mimeType: string;
       metadata: {
+        writeGuard?: {
+          /** @format uuid */
+          courseVersionId: string;
+          versionMinor: number | null;
+          /** @min 1 */
+          expectedRevision?: number;
+        };
         title: string;
         /** @default "en" */
         language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";

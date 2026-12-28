@@ -32,7 +32,6 @@ import {
 import { toast } from "~/components/ui/use-toast";
 import { cn } from "~/lib/utils";
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
-import { lessonPrototypeEnabled } from "~/modules/Courses/Lesson/lessonPrototype";
 import { formatDuration } from "~/modules/Courses/utils/formatDuration";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 
@@ -65,7 +64,7 @@ type QuizProps = {
 export const Quiz = ({ lesson, userId }: QuizProps) => {
   const { courseId: courseSlug = "" } = useParams();
   const { t } = useTranslation();
-  const { isPreviewMode, isAdminExperience } = useCourseAccessProvider();
+  const { isPreviewMode } = useCourseAccessProvider();
 
   const { language } = useLanguageStore();
 
@@ -81,7 +80,6 @@ export const Quiz = ({ lesson, userId }: QuizProps) => {
   const isAwaitingReview = Boolean(lesson.isQuizAwaitingReview);
   const isUserSubmittedAnswer =
     (Boolean(lesson.lessonCompleted) || isAwaitingReview) && !isRetakingQuiz;
-  const editingQuiz = lessonPrototypeEnabled && isAdminExperience;
   const isTimedQuiz = Boolean(lesson.timeLimitMinutes) && !isPreviewMode;
   const quizAttempt = isTimedQuiz && !isUserSubmittedAnswer ? lesson.quizAttempt : null;
   // Author's score-band message, already localized and interpolated server-side; empty when hidden.
@@ -408,14 +406,13 @@ export const Quiz = ({ lesson, userId }: QuizProps) => {
           {!isAwaitingQuizStart && (
             <fieldset
               // In edit mode the fieldset stays enabled, so the add question lines can be used.
-              disabled={(isPreviewMode && !editingQuiz) || isTimeUp || isSubmittingQuiz}
+              disabled={isPreviewMode || isTimeUp || isSubmittingQuiz}
               className="flex flex-col gap-y-4"
             >
               <Questions
                 questions={questions}
                 isQuizCompleted={isUserSubmittedAnswer}
                 lessonId={lesson.id}
-                canAddQuestions={editingQuiz}
               />
             </fieldset>
           )}

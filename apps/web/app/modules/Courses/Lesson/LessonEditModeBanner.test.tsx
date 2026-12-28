@@ -11,6 +11,7 @@ const { accessState, flush, toggleLearningModeMock } = vi.hoisted(() => ({
   accessState: {
     isAdminExperience: true,
     hasInlineEditor: true,
+    readOnly: false,
     status: "published",
     permissions: [] as string[],
   },
@@ -32,7 +33,7 @@ vi.mock("~/api/queries", () => ({
 
 vi.mock("~/modules/Courses/context/CourseAccessProvider", () => ({
   useCourseAccessProvider: () => ({
-    course: { id: "course-1", status: accessState.status },
+    course: { id: "course-1", status: accessState.status, isContentReadonly: accessState.readOnly },
     isAdminExperience: accessState.isAdminExperience,
   }),
 }));
@@ -41,6 +42,7 @@ describe("LessonEditModeBanner", () => {
   beforeEach(() => {
     accessState.isAdminExperience = true;
     accessState.hasInlineEditor = true;
+    accessState.readOnly = false;
     flush.mockResolvedValue(true);
     accessState.status = COURSE_STATUSES.PUBLISHED;
     accessState.permissions = [PERMISSIONS.LEARNING_MODE_USE];
@@ -55,7 +57,15 @@ describe("LessonEditModeBanner", () => {
     expect(screen.getByText("Changes save automatically.")).toBeInTheDocument();
   });
 
-  it("only offers a preview when no inline editor is available", () => {
+  it("uses the same edit banner for forms that save on submit", () => {
+    accessState.hasInlineEditor = false;
+    renderWith().render(<LessonEditModeBanner />);
+    expect(screen.getByText("Edit mode")).toBeInTheDocument();
+    expect(screen.queryByText("Changes save automatically.")).not.toBeInTheDocument();
+  });
+
+  it("only offers a preview when the course is read-only", () => {
+    accessState.readOnly = true;
     accessState.hasInlineEditor = false;
     renderWith().render(<LessonEditModeBanner />);
     expect(screen.getByText("Author view")).toBeInTheDocument();

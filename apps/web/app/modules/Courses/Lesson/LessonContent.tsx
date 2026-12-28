@@ -1,6 +1,5 @@
-import { COURSE_FEATURE, isCourseFeatureEnabledForCourseType } from "@repo/shared";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, Info } from "lucide-react";
+import { ArrowLeft, ArrowRight, Info, SquarePen } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { match } from "ts-pattern";
@@ -17,24 +16,25 @@ import { pauseAllLessonVideos, resumeLessonVideo } from "~/components/VideoPlaye
 import { useLessonsSequence } from "~/hooks/useLessonsSequence";
 import { LessonType } from "~/modules/Admin/EditCourse/EditCourse.types";
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
-import { formatDuration } from "~/modules/Courses/utils/formatDuration";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 
 import { LEARNING_HANDLES } from "../../../../e2e/data/learning/handles";
 
+import { canEditLessons } from "./canEditLessons";
 import { CoursePreviewNotice } from "./CoursePreviewNotice";
 import { LessonContentRenderer } from "./LessonContentRenderer";
-import { LESSON_KICKER_CLASS_NAME } from "./lessonKicker";
-import { lessonPrototypeEnabled } from "./lessonPrototype";
+import { LessonPosition } from "./LessonPosition";
 import { LessonVideoProgressStrip } from "./LessonVideoProgressStrip";
 import { createLessonVideoProgressStore } from "./LessonVideoProgressStrip.utils";
-import { QuizSettingsBox } from "./QuizSettingsBox";
 import { RequiredVideoLeaveGuard } from "./RequiredVideoLeaveGuard";
-import { getLessonPosition, isNextBlocked, isPreviousBlocked } from "./utils";
+import { isNextBlocked, isPreviousBlocked } from "./utils";
 
 import type { GetCourseResponse, GetLessonByIdResponse } from "~/api/generated-api";
 import type { LessonPreviewUser } from "~/modules/Courses/Lesson/types";
 
+const DraftLesson = lazy(() =>
+  import("./LessonDraft").then(({ DraftLesson }) => ({ default: DraftLesson })),
+);
 const InlineLessonEditor = lazy(() => import("./InlineLessonEditor"));
 
 type LessonContentProps = {
@@ -43,6 +43,7 @@ type LessonContentProps = {
   previewUser?: LessonPreviewUser;
   hideControls?: boolean;
   showPreviewNotice?: boolean;
+  editOnMount?: boolean;
   focusTitleOnMount?: boolean;
   onTitleFocused?: () => void;
   handlePrevious: () => void;
@@ -58,6 +59,7 @@ export const LessonContent = ({
   previewUser,
   hideControls = false,
   showPreviewNotice = false,
+  editOnMount = false,
   focusTitleOnMount = false,
   onTitleFocused,
   handlePrevious,
@@ -71,6 +73,7 @@ export const LessonContent = ({
     useCourseAccessProvider();
 
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const [editingDetails, setEditingDetails] = useState(editOnMount);
   const [isPreviousDisabled, setIsPreviousDisabled] = useState(false);
   const [isNextDisabled, setIsNextDisabled] = useState(false);
 
@@ -317,20 +320,6 @@ export const LessonContent = ({
     ],
   );
 
-  const lessonPosition = getLessonPosition(course.chapters, lesson.id);
-  const kickerDurationSeconds =
-    lesson.type === LessonType.QUIZ ? null : lessonPosition?.lesson.estimatedDurationSeconds;
-  const kickerParts = lessonPosition
-    ? [
-        t("studentLessonView.lessonKicker.chapter", { number: lessonPosition.chapterNumber }),
-        t("studentLessonView.lessonKicker.lessonOf", {
-          current: lessonPosition.lessonNumber,
-          total: lessonPosition.lessonTotal,
-        }),
-        ...(kickerDurationSeconds ? [formatDuration(kickerDurationSeconds, t)] : []),
-      ]
-    : [];
-
   // Says how a text lesson gets completed; nothing is shown once it already is.
   const showCompletionNote =
     lesson.type === LessonType.CONTENT &&
@@ -348,19 +337,14 @@ export const LessonContent = ({
   const isUnpassedQuiz =
     lesson.type === LessonType.QUIZ && !(lesson.isQuizPassed ?? lesson.lessonCompleted);
 
-  const inline =
-    isAdminExperience &&
-    !hideControls &&
-    !previewUser &&
-    lesson.type === LessonType.CONTENT &&
-    !course.isContentReadonly &&
-    isCourseFeatureEnabledForCourseType(course.courseType, COURSE_FEATURE.CURRICULUM_EDITING) &&
-    user?.id;
-  const kicker = lessonPosition && (
-    <p data-testid="lesson-kicker" className={LESSON_KICKER_CLASS_NAME}>
-      {kickerParts.join(" · ")}
-    </p>
-  );
+  const chapterId = course.chapters.find(({ lessons }) =>
+    lessons.some(({ id }) => lesson.id === id),
+  )?.id;
+  const author =
+    canEditLessons(course, isAdminExperience) && !hideControls && !previewUser && user?.id;
+  const inline = author && lesson.type === LessonType.CONTENT;
+  const showForm = author && !inline && (lesson.type === LessonType.QUIZ || editingDetails);
+  const kicker = <LessonPosition course={course} lessonId={lesson.id} />;
   const title = (
     <h1
       ref={titleRef}
@@ -386,15 +370,27 @@ export const LessonContent = ({
 
   return (
     <article className="flex w-full min-w-0 max-w-[820px] flex-col gap-mds-16">
-      {!inline && (
+      {!inline && !showForm && (
         <div className="flex min-w-0 flex-col gap-mds-8">
           {kicker}
-          {title}
-          {lessonPrototypeEnabled && isAdminExperience && lesson.type === LessonType.QUIZ && (
-            <QuizSettingsBox
-              settings={lesson}
-              questionsCount={lesson.quizDetails?.questions.length ?? 0}
-            />
+          {author ? (
+            <div className="group relative flex min-w-0 items-center gap-mds-8">
+              {title}
+              <button
+                type="button"
+                className="absolute -inset-x-mds-8 -inset-y-mds-4 flex items-center justify-end rounded-mds-field-sm border border-dashed border-transparent px-mds-8 text-mds-text-muted hover:border-primary-300 focus-visible:border-primary-300"
+                aria-label={t("courseChapterView.other.editLesson", { title: lesson.title })}
+                data-testid={LEARNING_HANDLES.INLINE_LESSON_EDIT}
+                onClick={() => setEditingDetails(true)}
+              >
+                <SquarePen
+                  aria-hidden
+                  className="size-4 shrink-0 text-primary-700 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+                />
+              </button>
+            </div>
+          ) : (
+            title
           )}
         </div>
       )}
@@ -410,13 +406,26 @@ export const LessonContent = ({
         store={videoProgressStore}
       />
 
-      {inline ? (
+      {showForm && chapterId && (
+        <Suspense fallback={<p role="status">{t("studentLessonView.inline.loading")}</p>}>
+          <DraftLesson
+            key={`${lesson.id}:${language}:${author}`}
+            type={lesson.type}
+            course={course}
+            lessonId={lesson.id}
+            chapterId={chapterId}
+            kicker={kicker}
+            onClose={() => setEditingDetails(false)}
+          />
+        </Suspense>
+      )}
+      {inline && author && (
         <Suspense fallback={<p role="status">{t("studentLessonView.inline.loading")}</p>}>
           <InlineLessonEditor
-            key={`${lesson.id}:${language}:${inline}`}
+            key={`${lesson.id}:${language}:${author}`}
             routeId={lesson.id}
             language={language}
-            userId={inline}
+            userId={author}
             kicker={kicker}
             fallback={
               <>
@@ -427,7 +436,8 @@ export const LessonContent = ({
             }
           />
         </Suspense>
-      ) : (
+      )}
+      {!inline && !showForm && (
         <>
           <RequiredVideoLeaveGuard
             courseId={course.id}
@@ -476,7 +486,7 @@ export const LessonContent = ({
             disabled={isNextDisabled}
             onClick={handleNext}
           >
-            {isLastLesson
+            {isLastLesson && !author
               ? t("studentLessonView.error.goBackToCourse")
               : t("studentLessonView.navigation.nextLesson")}
             <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
