@@ -3,24 +3,18 @@ import {
   PERMISSIONS,
   hasAnyPermission,
 } from "@repo/shared";
-import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useCurrentUser } from "~/api/queries/useCurrentUser";
 import { useDashboardDeadlineRiskCourses } from "~/api/queries/useDashboardDeadlineRiskCourses";
-import { useReportResult } from "~/api/queries/useReportResult";
 import { KpiStrip } from "~/components/KpiStrip/KpiStrip";
 import { Skeleton } from "~/components/ui/skeleton";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
-import {
-  DEFAULT_REPORT_CONFIGURATION,
-  DEFAULT_REPORT_PAGE_SIZE,
-} from "~/modules/Reports/constants/reports.constants";
 import { getDueWithinReportLink } from "~/modules/Reports/utils/dueDateReport.utils";
-import { toReportsQuery } from "~/modules/Reports/utils/reportQuery.utils";
 import { formatReportPercent } from "~/modules/Reports/utils/reports.utils";
 
 import { DASHBOARD_WIDGET_HANDLES } from "../../../../../e2e/data/dashboard/handles";
+import { useDashboardReport } from "../hooks/useDashboardReport";
 
 const REPORTS_LINK = "/reports";
 /** The window the API counts as "due soon". */
@@ -33,27 +27,12 @@ export function DashboardKpis() {
   const { data: currentUser } = useCurrentUser();
   const permissions = currentUser?.permissions ?? [];
 
-  const canReadReports = hasAnyPermission(permissions, [
-    PERMISSIONS.REPORT_READ,
-    PERMISSIONS.MANAGED_GROUP_RESULTS_READ,
-  ]);
   const canReadDeadlineRisks = hasAnyPermission(permissions, [
     PERMISSIONS.STATISTICS_READ,
     PERMISSIONS.MANAGED_GROUP_RESULTS_READ,
   ]);
 
-  const reportQuery = useMemo(() => {
-    const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
-    return toReportsQuery(
-      DEFAULT_REPORT_CONFIGURATION,
-      language,
-      timeZone,
-      1,
-      DEFAULT_REPORT_PAGE_SIZE,
-    );
-  }, [language]);
-
-  const { data: report, isLoading } = useReportResult(reportQuery, canReadReports);
+  const { canReadReports, report, isLoading, timezone } = useDashboardReport();
   // Same query as the deadline risks widget, so both share one request.
   const { data: deadlineRisks, isLoading: isLoadingDeadlineRisks } =
     useDashboardDeadlineRiskCourses(
@@ -103,7 +82,7 @@ export function DashboardKpis() {
                 value: coursesAtRisk,
                 caption: t("dashboardHome.kpis.coursesAtRiskCaption"),
                 isHighlighted: coursesAtRisk > 0,
-                link: { ...link, to: getDueWithinReportLink(DUE_SOON_DAYS, reportQuery.timezone) },
+                link: { ...link, to: getDueWithinReportLink(DUE_SOON_DAYS, timezone) },
               },
             ]),
         {

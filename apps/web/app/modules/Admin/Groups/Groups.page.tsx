@@ -33,6 +33,7 @@ import {
 import { useToast } from "~/components/ui/use-toast";
 import { useUrlTableState } from "~/hooks/useUrlTableState";
 import { PeopleViewSwitch } from "~/modules/Admin/Users/components/PeopleViewSwitch";
+import { getPeopleBreadcrumbs } from "~/modules/Admin/Users/utils/peopleBreadcrumbs";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { setPageTitle } from "~/utils/setPageTitle";
 
@@ -138,14 +139,7 @@ const Groups = (): ReactElement => {
   };
 
   return (
-    <PageWrapper
-      breadcrumbs={[
-        {
-          title: t("adminGroupsView.breadcrumbs.groups"),
-          href: "/admin/groups",
-        },
-      ]}
-    >
+    <PageWrapper breadcrumbs={getPeopleBreadcrumbs(t, "groups")}>
       <div data-testid={GROUPS_PAGE_HANDLES.PAGE} className="flex flex-col gap-6">
         <PageHeader
           title={t("navigationSideBar.usersAndGroups")}

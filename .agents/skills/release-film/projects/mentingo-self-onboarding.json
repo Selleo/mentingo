@@ -9380,7 +9380,7 @@
             "The intended actor has the required permissions or verifier designation; all destructive targets are disposable. Never self-assess or record real personal documents."
           ],
           "actions": [
-            "Create a competency and select its category.",
+            "Open Catalog, create a competency and select its category.",
             "Add ordered named levels with course, document and observation conditions.",
             "Assign designated verifiers to manual conditions and save."
           ],
@@ -9443,7 +9443,7 @@
             "The intended actor has the required permissions or verifier designation; all destructive targets are disposable. Never self-assess or record real personal documents."
           ],
           "actions": [
-            "Create a named competency profile.",
+            "Open Competency profiles and create a named competency profile.",
             "Add competencies with their required levels and save.",
             "Edit a required level and save the active profile."
           ],
@@ -9793,7 +9793,7 @@
             "The intended actor has the required permissions or verifier designation; all destructive targets are disposable. Never self-assess or record real personal documents."
           ],
           "actions": [
-            "Open Settings and its expiry-warning section.",
+            "Open Setup and find the expiry-warning section.",
             "Configure the available reminder settings and save."
           ],
           "outcomes": [
@@ -9828,7 +9828,7 @@
           ],
           "actions": [
             "Open the creator and request a role profile with observable competency levels.",
-            "Watch the competency rows appear, take control of the draft, and adjust a proposed requirement in the existing editor.",
+            "Watch the competency cards appear, take control of the draft, and adjust a proposed requirement in the existing editor.",
             "Reopen the draft from Chats, open Changes, review the affected people, confirm any verifiers and apply."
           ],
           "outcomes": [

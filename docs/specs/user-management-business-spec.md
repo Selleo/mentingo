@@ -21,7 +21,7 @@ The main workflow starts on the admin users page. An administrator finds users t
 - Browse, search, filter, sort, paginate, and select users.
 - Create individual users with name, email, language, and one or more roles.
 - Import many users from an Excel/CSV-style file and show imported versus skipped results.
-- See a person's average progress, overdue courses, completed courses, valid certificates, and results per course on their details page, when the admin can also read reports.
+- See a person's average progress, overdue courses, completed courses, valid certificates, and results per course on their details page, when the admin can also read reports. The page opens on these results, with permissions on a second tab, the account form beside them, and the person's newest certificates for admins who can read certificates.
 - Update a user's identity fields, status, roles, and groups.
 - Bulk-update roles for selected users.
 - Bulk-update group assignments for selected users.

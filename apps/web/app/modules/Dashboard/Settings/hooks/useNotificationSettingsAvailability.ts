@@ -23,6 +23,7 @@ export const useNotificationSettingsAvailability = () => {
   const hasAdminNotifications = Boolean(userSettings && isAdminSettings(userSettings));
 
   return {
+    settings: userSettings,
     hasDiscussions,
     hasNotificationSettings: !isSupportMode && (hasDiscussions || hasAdminNotifications),
   };

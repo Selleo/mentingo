@@ -4,7 +4,7 @@ import { tabNavListClassName, tabNavTriggerClassName } from "~/components/ui/tab
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 
 import { REPORTS_HANDLES } from "../../../../e2e/data/reports/handles";
-import { REPORT_VIEW_TABS } from "../constants/reports.constants";
+import { REPORT_VIEWS } from "../constants/reports.constants";
 
 import type { ReportView } from "../types/reports.types";
 
@@ -19,14 +19,13 @@ export function ReportViewTabs({ view, onViewChange }: ReportViewTabsProps) {
   return (
     <Tabs value={view} onValueChange={(nextView) => onViewChange(nextView as ReportView)}>
       <TabsList aria-label={t("reports.views.title")} className={tabNavListClassName}>
-        {REPORT_VIEW_TABS.map(({ view: tabView, icon: ViewIcon }) => (
+        {REPORT_VIEWS.map((tabView) => (
           <TabsTrigger
             key={tabView}
             value={tabView}
             data-testid={REPORTS_HANDLES.viewTab(tabView)}
             className={tabNavTriggerClassName}
           >
-            <ViewIcon className="size-4" aria-hidden="true" />
             {t(`reports.views.${tabView}`)}
           </TabsTrigger>
         ))}

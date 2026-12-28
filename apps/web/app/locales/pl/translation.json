@@ -151,7 +151,6 @@
     "templateShared": "Edytuj wspólny szablon",
     "draftSaving": "Zapisywanie prywatnego szkicu…",
     "draftSaveFailed": "Nie udało się zapisać ostatniej zmiany",
-    "draftTotal": "Łącznie w szkicu: {{count}}",
     "applyGuidance": "Sprawdź szkic i zobacz, jaki wpływ będą miały zmiany. Następnie zastosuj wybrane zmiany.",
     "reconnect": "Połączenie przerwane. Wyświetlamy ostatnio odebrany szkic.",
     "confirmShared": "Zastosuj zmiany w {{name}} w automatyzacjach: {{automations}}",
@@ -669,7 +668,8 @@
           "empty": "Nie masz rozpoczętych kursów.",
           "nextLesson": "Następna lekcja: {{title}}",
           "openCourse": "Otwórz kurs",
-          "viewAll": "Kursy w trakcie: {{count}}"
+          "viewAll": "Kursy w trakcie: {{count}}",
+          "resume": "Wznów"
         },
         "requiredCourse": {
           "description": "Wszystkie nieukończone kursy obowiązkowe",
@@ -845,6 +845,11 @@
       "activeLearnersCaption": "wszystkich uczących się",
       "coursesAtRisk": "Kursy z zagrożonym terminem",
       "coursesAtRiskCaption": "po terminie lub blisko terminu"
+    },
+    "courses": {
+      "title": "Twoje kursy",
+      "description": "W trakcie i przypisane do Ciebie",
+      "assigned": "Przypisany"
     }
   },
   "todoTasks": {
@@ -1929,10 +1934,11 @@
       "lockedDescription": "Ukończ poprzedni kurs, aby go odblokować."
     },
     "detail": {
-      "courses": "Kursy w tej ścieżce",
       "courseTitle": "Kurs {{number}}",
       "completedAt": "Ukończono {{date}}",
-      "emptyCourses": "Ta ścieżka rozwoju nie zawiera jeszcze kursów."
+      "emptyCourses": "Ta ścieżka rozwoju nie zawiera jeszcze kursów.",
+      "showAll": "Pokaż wszystkie ({{total}})",
+      "showFewer": "Pokaż mniej"
     },
     "enrollment": {
       "manage": "Zapisz",
@@ -2001,8 +2007,7 @@
     "importPackage": {
       "title": "Importuj ścieżkę rozwoju"
     },
-    "description": "Zarządzaj metadanymi, ustawieniami sekwencji, kursami, zapisami, eksportem i certyfikatami.",
-    "summary": "{{count}} ścieżek rozwoju jest dostępnych w tej organizacji.",
+    "description": "Kilka kursów w ustalonej kolejności. Ścieżkę przypisujesz osobom i grupom tak jak kurs.",
     "breadcrumbs": {
       "learningPaths": "Ścieżki Rozwoju",
       "create": "Utwórz",
@@ -2095,10 +2100,12 @@
       "order": "Kolejność",
       "course": "Kurs",
       "chapter_one": "{{count}} rozdział",
-      "chapter_other": "{{count}} rozdziałów",
+      "chapter_other": "{{count}} rozdziału",
       "empty": "Nie dodano jeszcze kursów do tej ścieżki.",
       "saveFirst": "Zapisz ścieżkę przed dodaniem kursów.",
-      "unknownCourse": "Szczegóły kursu niedostępne"
+      "unknownCourse": "Szczegóły kursu niedostępne",
+      "chapter_few": "{{count}} rozdziały",
+      "chapter_many": "{{count}} rozdziałów"
     },
     "sharedLearningPath": {
       "badgeExported": "Udostępniony",
@@ -3135,7 +3142,6 @@
     "managedGroupsTooltip": "Wybrane grupy określają, których uczestników kursy, postępy, wyniki, czas nauki i certyfikaty ten użytkownik może przeglądać jako menedżer grupy.",
     "editUserHeader": "Informacje o użytkowniku",
     "tabs": {
-      "information": "Informacje o użytkowniku",
       "permissions": "Uprawnienia"
     },
     "permissions": {
@@ -3175,7 +3181,8 @@
     "breadcrumbs": {
       "users": "Użytkownicy",
       "back": "Wstecz"
-    }
+    },
+    "noCertificates": "Brak certyfikatów."
   },
   "adminEnvsView": {
     "overview": {
@@ -3424,7 +3431,8 @@
     "memberCount_few": "{{count}} osoby",
     "memberCount_many": "{{count}} osób",
     "memberCount_other": "{{count}} osoby",
-    "members": "Członkowie"
+    "members": "Członkowie",
+    "membersEmpty": "W tej grupie nie ma jeszcze nikogo."
   },
   "enrollCourseView": {
     "toast": {
@@ -5936,7 +5944,6 @@
     },
     "settingsCard": {
       "title": "Ustawienia powiadomień",
-      "description": "Wybierz, które powiadomienia dostajesz.",
       "action": "Zmień ustawienia"
     }
   },
@@ -8358,7 +8365,8 @@
     "activity": {
       "clicked": "Kliknięto link",
       "submitted": "Przesłano dane"
-    }
+    },
+    "latestCampaign": "Ostatnia kampania · {{name}}"
   },
   "automations": {
     "success": {
@@ -9678,7 +9686,7 @@
       "courseHelp": "Ukończ powiązany kurs, aby potwierdzić to wymaganie.",
       "documentHelp": "Prześlij dokument do oceny wyznaczonej osoby weryfikującej.",
       "observationHelp": "Wyznaczona osoba potwierdza tę umiejętność po zaobserwowaniu jej w pracy.",
-      "noVerifier": "Administrator musi wyznaczyć osobę weryfikującą w Konfiguracja > Kompetencje, zanim będzie można potwierdzić to wymaganie.",
+      "noVerifier": "Administrator musi wyznaczyć osobę weryfikującą dla tej kompetencji w zakładce Katalog, zanim będzie można potwierdzić to wymaganie.",
       "adminAction": "Zmień potwierdzenie",
       "history": "Historia potwierdzeń ({{count}})",
       "emptyHistory": "Nie ma jeszcze potwierdzeń ani przesłanych dokumentów.",
@@ -9721,7 +9729,6 @@
     "peopleDescription": "Przeglądaj przypisane profile kompetencji i bieżące statusy kompetencji.",
     "review": "Do zatwierdzenia",
     "plans": "Plany rozwoju",
-    "catalog": "Kompetencje",
     "tracks": "Profile kompetencji",
     "person": "Pracownik",
     "track": "Profil kompetencji",
@@ -9905,11 +9912,10 @@
       "tracks": "Określ, czego pracownik potrzebuje, aby bezpiecznie i samodzielnie wykonywać rolę.",
       "settings": "Skonfiguruj ostrzeżenia o wygaśnięciu.",
       "overview": "Zobacz, kto spełnia wymagania swoich profili kompetencji i gdzie potrzebne jest działanie.",
-      "setup": "Zdefiniuj kompetencje, połącz je w profile kompetencji i skonfiguruj przypomnienia o wygasaniu.",
+      "setup": "Uporządkuj kategorie kompetencji i skonfiguruj przypomnienia o wygasaniu.",
       "ownWithoutTrack": "Śledź kompetencje wymagane na Twoim stanowisku i przesyłaj potwierdzające je dokumenty."
     },
     "setup": "Konfiguracja kompetencji",
-    "levelComparison": "Twój / wymagany",
     "statusMeaning": "Co oznacza Twój status?",
     "unplannedRenewals": "Odnowienia niezaplanowane: {{count}}",
     "oldestEvidenceDays": "Wiek najstarszego dowodu: {{count}} dni",
@@ -9938,8 +9944,6 @@
       "gap": "Luka",
       "observationProgress": "{{met}} z {{total}} praktyk",
       "validForDays": "Ważna jeszcze {{days}} dni",
-      "statusMet": "Spełniasz wymagania na obecnym stanowisku. Sprawdzaj wygasające potwierdzenia i swój plan rozwoju.",
-      "statusGaps": "Część wymagań nadal potrzebuje potwierdzenia. Sprawdź luki i swój plan rozwoju.",
       "count_one": "{{count}} kompetencja",
       "count_other": "{{count}} kompetencji",
       "count_few": "{{count}} kompetencje",
@@ -9978,7 +9982,8 @@
       "overview": "Przegląd",
       "team": "Mój zespół",
       "approvals": "Do zatwierdzenia",
-      "setup": "Konfiguracja"
+      "setup": "Konfiguracja",
+      "catalog": "Katalog"
     },
     "readiness": {
       "ready": "Spełnia wymagania",
@@ -10047,7 +10052,6 @@
       }
     },
     "setupSection": {
-      "competenciesTitle": "Kompetencje",
       "competenciesDescription": "Umiejętności z poziomami. Każdy poziom określa, co go potwierdza: ukończenie kursu, zatwierdzony dokument lub obserwacja.",
       "tracksTitle": "Profile kompetencji",
       "tracksDescription": "Połącz kompetencje i wymagane poziomy dla stanowiska, a następnie przypisz profile osobom w zakładce Przegląd. Jedna osoba może mieć kilka profili.",
@@ -10058,27 +10062,10 @@
       "emptyTracksTitle": "Brak profili kompetencji",
       "emptyTracks": "Utwórz profil kompetencji, aby określić, jakich kompetencji wymaga dana rola.",
       "emptyTracksNeedsCompetencies": "Przed utworzeniem profilu kompetencji dodaj co najmniej jedną kompetencję z poziomem.",
-      "requiredCompetenciesCount": "Wymagane kompetencje",
-      "assignedPeople": "Przypisane osoby",
-      "expiryOff": "Wył.",
       "expiryDays_one": "{{count}} dzień",
       "expiryDays_few": "{{count}} dni",
       "expiryDays_many": "{{count}} dni",
-      "expiryDays_other": "{{count}} dni",
-      "progressTitle": "Postęp konfiguracji",
-      "competenciesNav_one": "{{count}} gotowa do użycia",
-      "competenciesNav_few": "{{count}} gotowe do użycia",
-      "competenciesNav_many": "{{count}} gotowych do użycia",
-      "competenciesNav_other": "{{count}} gotowych do użycia",
-      "tracksNav_one": "{{count}} przypisana osoba",
-      "tracksNav_few": "{{count}} przypisane osoby",
-      "tracksNav_many": "{{count}} przypisanych osób",
-      "tracksNav_other": "{{count}} przypisanych osób",
-      "expiryNav_one": "Ostrzegaj {{count}} dzień przed wygaśnięciem",
-      "expiryNav_few": "Ostrzegaj {{count}} dni przed wygaśnięciem",
-      "expiryNav_many": "Ostrzegaj {{count}} dni przed wygaśnięciem",
-      "expiryNav_other": "Ostrzegaj {{count}} dni przed wygaśnięciem",
-      "expiryNavOff": "Nieskonfigurowane"
+      "expiryDays_other": "{{count}} dni"
     },
     "compareWithAssigned": "Porównaj z: przypisane profile",
     "select": {
@@ -10132,12 +10119,7 @@
       "preview_other": "Potwierdzenia wygasające w ciągu {{count}} dni zostaną oznaczone jako „Wkrótce wygasa”."
     },
     "catalogTable": {
-      "allCategories": "Wszystkie kategorie",
-      "confirmedBy": "Potwierdzane przez",
-      "levelCount_one": "{{count}} poziom",
-      "levelCount_few": "{{count}} poziomy",
-      "levelCount_many": "{{count}} poziomów",
-      "levelCount_other": "{{count}} poziomów"
+      "allCategories": "Wszystkie kategorie"
     },
     "reviewCard": {
       "confirms": "Potwierdza"
@@ -10222,10 +10204,6 @@
     },
     "categories": {
       "title": "Kategorie",
-      "nav_one": "{{count}} gotowa do użycia",
-      "nav_few": "{{count}} gotowe do użycia",
-      "nav_many": "{{count}} gotowych do użycia",
-      "nav_other": "{{count}} gotowych do użycia",
       "description": "Grupuj kompetencje, aby łatwiej je wyszukiwać i filtrować.",
       "none": "Bez kategorii",
       "emptyTitle": "Brak kategorii",
@@ -10240,7 +10218,12 @@
       "inUse_few": "Kategoria „{{name}}” jest używana przez {{count}} kompetencje. Przenieś je do innej kategorii przed usunięciem.",
       "inUse_many": "Kategoria „{{name}}” jest używana przez {{count}} kompetencji. Przenieś je do innej kategorii przed usunięciem.",
       "inUse_other": "Kategoria „{{name}}” jest używana przez {{count}} kompetencji. Przenieś je do innej kategorii przed usunięciem."
-    }
+    },
+    "kpi": {
+      "toGet": "Do zdobycia",
+      "toGetNote": "Jeszcze niepotwierdzone na wymaganym poziomie"
+    },
+    "levelStanding": "Poziom: {{current}} · wymagany: {{required}}"
   },
   "helpdesk": {
     "demo": "Demo",

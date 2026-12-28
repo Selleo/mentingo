@@ -29,9 +29,12 @@ import type { ColumnDef, PaginationState, SortingState } from "@tanstack/react-t
 import type { TFunction } from "i18next";
 import type { ItemsPerPageOption } from "~/components/Pagination/Pagination";
 
+export type ReportCourseColumn = "enrolled" | "averageQuizScore";
+
 type ReportCourseResultsTableProps = {
   courses: ReportBreakdownItem[];
   isFetching: boolean;
+  hiddenColumns?: ReportCourseColumn[];
 };
 
 const sortableHeader = (label: string) => reportSortableHeader<ReportBreakdownItem>(label);
@@ -72,7 +75,11 @@ const getCourseResultColumns = (t: TFunction): ColumnDef<ReportBreakdownItem>[] 
   },
 ];
 
-export function ReportCourseResultsTable({ courses, isFetching }: ReportCourseResultsTableProps) {
+export function ReportCourseResultsTable({
+  courses,
+  isFetching,
+  hiddenColumns = [],
+}: ReportCourseResultsTableProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const columns = useMemo(() => getCourseResultColumns(t), [t]);
@@ -93,7 +100,11 @@ export function ReportCourseResultsTable({ courses, isFetching }: ReportCourseRe
     autoResetPageIndex: true,
     onSortingChange: setSorting,
     onPaginationChange: setPagination,
-    state: { sorting, pagination },
+    state: {
+      sorting,
+      pagination,
+      columnVisibility: Object.fromEntries(hiddenColumns.map((column) => [column, false])),
+    },
   });
 
   return (

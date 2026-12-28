@@ -151,7 +151,6 @@
     "templateShared": "Modifier le modèle partagé",
     "draftSaving": "Enregistrement du brouillon privé…",
     "draftSaveFailed": "La dernière modification n’a pas pu être enregistrée",
-    "draftTotal": "Total dans le brouillon : {{count}}",
     "applyGuidance": "Vérifiez le brouillon et consultez l’incidence des modifications. Appliquez ensuite les modifications sélectionnées.",
     "reconnect": "Connexion interrompue. Le dernier brouillon reçu est affiché.",
     "confirmShared": "Appliquer les modifications de {{name}} dans ces automatisations : {{automations}}",
@@ -685,7 +684,8 @@
           "empty": "Vous n'avez aucun cours en cours.",
           "nextLesson": "Suivant : {{title}}",
           "openCourse": "Ouvrir le cours",
-          "viewAll": "{{count}} cours en cours"
+          "viewAll": "{{count}} cours en cours",
+          "resume": "Reprendre"
         },
         "requiredCourse": {
           "description": "Tous les cours obligatoires qu'il vous reste à terminer",
@@ -843,6 +843,11 @@
       "activeLearnersCaption": "de tous les apprenants",
       "coursesAtRisk": "Cours aux échéances menacées",
       "coursesAtRiskCaption": "en retard ou bientôt à échéance"
+    },
+    "courses": {
+      "title": "Vos cours",
+      "description": "En cours et assignés",
+      "assigned": "Assigné"
     }
   },
   "todoTasks": {
@@ -2877,7 +2882,6 @@
     "managedGroupsTooltip": "Les groupes sélectionnés déterminent les cours, la progression, les résultats, le temps d'apprentissage et les certificats des apprenants que cet utilisateur peut consulter en tant que gestionnaire de groupe.",
     "editUserHeader": "Informations utilisateur",
     "tabs": {
-      "information": "Informations utilisateur",
       "permissions": "Autorisations"
     },
     "permissions": {
@@ -2917,7 +2921,8 @@
     "breadcrumbs": {
       "users": "Utilisateurs",
       "back": "Retour"
-    }
+    },
+    "noCertificates": "Aucun certificat pour le moment."
   },
   "adminEnvsView": {
     "overview": {
@@ -3168,7 +3173,8 @@
     "memberCount_one": "{{count}} personne",
     "memberCount_many": "{{count}} personnes",
     "memberCount_other": "{{count}} personnes",
-    "members": "Membres"
+    "members": "Membres",
+    "membersEmpty": "Personne dans ce groupe pour le moment."
   },
   "enrollCourseView": {
     "toast": {
@@ -5333,7 +5339,6 @@
     },
     "settingsCard": {
       "title": "Paramètres de notification",
-      "description": "Choisissez les notifications que vous recevez.",
       "action": "Modifier les paramètres"
     }
   },
@@ -5885,10 +5890,11 @@
       "lockedDescription": "Terminez le cours précédent pour le débloquer."
     },
     "detail": {
-      "courses": "Cours dans ce parcours",
       "courseTitle": "Cours {{number}}",
       "completedAt": "Terminé le {{date}}",
-      "emptyCourses": "Ce parcours de développement ne comprend pas encore de cours."
+      "emptyCourses": "Ce parcours de développement ne comprend pas encore de cours.",
+      "showAll": "Tout afficher ({{total}})",
+      "showFewer": "Afficher moins"
     },
     "enrollment": {
       "manage": "S'inscrire",
@@ -5957,8 +5963,7 @@
     "importPackage": {
       "title": "Importer un parcours de développement"
     },
-    "description": "Gérez les informations du parcours, l'ordre des cours, les inscriptions, les exportations et les certificats.",
-    "summary": "{{count}} parcours de développement sont disponibles dans cet espace de travail.",
+    "description": "Plusieurs cours dans un ordre défini. Attribuez un parcours à des personnes et à des groupes comme un cours.",
     "breadcrumbs": {
       "learningPaths": "Parcours de développement",
       "create": "Créer",
@@ -8007,7 +8012,8 @@
     "activity": {
       "clicked": "A cliqué sur le lien",
       "submitted": "A soumis des données"
-    }
+    },
+    "latestCampaign": "Dernière campagne · {{name}}"
   },
   "reports": {
     "courseResults": {
@@ -9082,7 +9088,7 @@
       "courseHelp": "Terminez le cours associé pour confirmer cette exigence.",
       "documentHelp": "Soumettez un document à un vérificateur désigné pour examen.",
       "observationHelp": "Un vérificateur désigné confirme cette compétence après l'avoir observée au travail.",
-      "noVerifier": "Un administrateur doit désigner un vérificateur dans Configuration > Compétences avant de pouvoir confirmer cette exigence.",
+      "noVerifier": "Un administrateur doit désigner un vérificateur pour cette compétence dans l'onglet Catalogue avant de pouvoir confirmer cette exigence.",
       "adminAction": "Modifier la confirmation",
       "history": "Historique des confirmations ({{count}})",
       "emptyHistory": "Aucune confirmation ni aucun document soumis pour le moment.",
@@ -9125,7 +9131,6 @@
     "peopleDescription": "Consultez les profils de compétences attribués et les états actuels des compétences.",
     "review": "En attente de validation",
     "plans": "Plans de développement",
-    "catalog": "Compétences",
     "tracks": "Profils de compétences",
     "person": "Personne",
     "track": "Profil de compétences",
@@ -9309,11 +9314,10 @@
       "tracks": "Définissez ce dont une personne a besoin pour exercer son rôle en sécurité et en autonomie.",
       "settings": "Configurez les alertes d'expiration.",
       "overview": "Voyez qui répond aux exigences de ses profils de compétences et où une action est nécessaire.",
-      "setup": "Définissez les compétences, regroupez-les en profils de compétences et configurez les rappels d'expiration.",
+      "setup": "Organisez les catégories de compétences et configurez les rappels d'expiration.",
       "ownWithoutTrack": "Suivez les compétences exigées par votre poste et soumettez les documents qui les confirment."
     },
     "setup": "Configuration des compétences",
-    "levelComparison": "Votre niveau / requis",
     "statusMeaning": "Que signifie votre statut ?",
     "unplannedRenewals": "Renouvellements non planifiés : {{count}}",
     "oldestEvidenceDays": "Ancienneté de la preuve la plus ancienne : {{count}} jours",
@@ -9342,8 +9346,6 @@
       "gap": "Écart",
       "observationProgress": "{{met}} observations sur {{total}}",
       "validForDays": "Valide encore {{days}} jours",
-      "statusMet": "Vous remplissez les exigences de votre poste actuel. Suivez les confirmations arrivant à expiration et votre plan de développement.",
-      "statusGaps": "Certaines exigences doivent encore être confirmées. Consultez les écarts et votre plan de développement.",
       "count_one": "{{count}} compétence",
       "count_other": "{{count}} compétences",
       "noTrackTitle": "Aucun profil de compétences attribué pour l'instant",
@@ -9380,7 +9382,8 @@
       "overview": "Vue d'ensemble",
       "team": "Mon équipe",
       "approvals": "Validations",
-      "setup": "Configuration"
+      "setup": "Configuration",
+      "catalog": "Catalogue"
     },
     "readiness": {
       "ready": "Répond aux exigences",
@@ -9443,7 +9446,6 @@
       }
     },
     "setupSection": {
-      "competenciesTitle": "Compétences",
       "competenciesDescription": "Des compétences avec des niveaux. Chaque niveau indique ce qui le confirme : un cours terminé, un document validé ou une observation.",
       "tracksTitle": "Profils de compétences",
       "tracksDescription": "Combinez les compétences et les niveaux requis pour un poste, puis attribuez les profils aux personnes dans l'onglet Vue d'ensemble. Une personne peut en avoir plusieurs.",
@@ -9454,19 +9456,8 @@
       "emptyTracksTitle": "Aucun profil de compétences pour l'instant",
       "emptyTracks": "Créez un profil de compétences pour définir les compétences qu'exige un poste.",
       "emptyTracksNeedsCompetencies": "Ajoutez au moins une compétence avec un niveau avant de créer un profil de compétences.",
-      "requiredCompetenciesCount": "Compétences requises",
-      "assignedPeople": "Personnes affectées",
-      "expiryOff": "Désactivé",
       "expiryDays_one": "{{count}} jour",
-      "expiryDays_other": "{{count}} jours",
-      "progressTitle": "Progression de la configuration",
-      "competenciesNav_one": "{{count}} prête à l'emploi",
-      "competenciesNav_other": "{{count}} prêtes à l'emploi",
-      "tracksNav_one": "{{count}} personne affectée",
-      "tracksNav_other": "{{count}} personnes affectées",
-      "expiryNav_one": "Avertir {{count}} jour avant l'expiration",
-      "expiryNav_other": "Avertir {{count}} jours avant l'expiration",
-      "expiryNavOff": "Non configuré"
+      "expiryDays_other": "{{count}} jours"
     },
     "compareWithAssigned": "Comparer avec : profils attribués",
     "select": {
@@ -9510,10 +9501,7 @@
       "preview_other": "Les confirmations expirant dans {{count}} jours seront marquées « Expire bientôt »."
     },
     "catalogTable": {
-      "allCategories": "Toutes les catégories",
-      "confirmedBy": "Confirmée par",
-      "levelCount_one": "{{count}} niveau",
-      "levelCount_other": "{{count}} niveaux"
+      "allCategories": "Toutes les catégories"
     },
     "reviewCard": {
       "confirms": "Confirme"
@@ -9584,8 +9572,6 @@
     },
     "categories": {
       "title": "Catégories",
-      "nav_one": "{{count}} prête à l'emploi",
-      "nav_other": "{{count}} prêtes à l'emploi",
       "description": "Regroupez les compétences pour les retrouver et les filtrer plus facilement.",
       "none": "Sans catégorie",
       "emptyTitle": "Aucune catégorie",
@@ -9599,7 +9585,12 @@
       "inUse_one": "« {{name}} » est utilisée par {{count}} compétence. Déplacez-la vers une autre catégorie avant de la supprimer.",
       "inUse_many": "« {{name}} » est utilisée par {{count}} compétences. Déplacez-les vers une autre catégorie avant de la supprimer.",
       "inUse_other": "« {{name}} » est utilisée par {{count}} compétences. Déplacez-les vers une autre catégorie avant de la supprimer."
-    }
+    },
+    "kpi": {
+      "toGet": "À acquérir",
+      "toGetNote": "Pas encore confirmé au niveau requis"
+    },
+    "levelStanding": "Niveau : {{current}} · requis : {{required}}"
   },
   "helpdesk": {
     "demo": "Démo",

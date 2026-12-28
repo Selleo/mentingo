@@ -151,7 +151,6 @@
     "templateShared": "Edit the shared template",
     "draftSaving": "Saving private draft…",
     "draftSaveFailed": "Last edit could not be saved",
-    "draftTotal": "Draft total: {{count}}",
     "applyGuidance": "Review the draft and preview its impact. Apply the selected changes when you are ready.",
     "reconnect": "Connection interrupted. Showing the last received draft.",
     "confirmShared": "Apply changes to {{name}} in these automations: {{automations}}",
@@ -669,7 +668,8 @@
           "empty": "You have no courses in progress.",
           "nextLesson": "Next: {{title}}",
           "openCourse": "Open course",
-          "viewAll": "{{count}} courses in progress"
+          "viewAll": "{{count}} courses in progress",
+          "resume": "Resume"
         },
         "requiredCourse": {
           "description": "All mandatory courses you still need to complete",
@@ -843,6 +843,11 @@
       "activeLearnersCaption": "of all learners",
       "coursesAtRisk": "Courses with deadlines at risk",
       "coursesAtRiskCaption": "overdue or due soon"
+    },
+    "courses": {
+      "title": "Your courses",
+      "description": "In progress and assigned to you",
+      "assigned": "Assigned"
     }
   },
   "todoTasks": {
@@ -2883,7 +2888,6 @@
     "managedGroupsTooltip": "Selected groups determine which learners' courses, progress, results, learning time, and certificates this user can view as a Group Manager.",
     "editUserHeader": "User Information",
     "tabs": {
-      "information": "User information",
       "permissions": "Permissions"
     },
     "permissions": {
@@ -2923,7 +2927,8 @@
     "breadcrumbs": {
       "users": "Users",
       "back": "Back"
-    }
+    },
+    "noCertificates": "No certificates yet."
   },
   "adminEnvsView": {
     "overview": {
@@ -3173,7 +3178,8 @@
     },
     "memberCount_one": "{{count}} person",
     "memberCount_other": "{{count}} people",
-    "members": "Members"
+    "members": "Members",
+    "membersEmpty": "No one in this group yet."
   },
   "enrollCourseView": {
     "toast": {
@@ -5618,7 +5624,6 @@
     },
     "settingsCard": {
       "title": "Notification settings",
-      "description": "Choose which notifications you get.",
       "action": "Change settings"
     }
   },
@@ -6170,10 +6175,11 @@
       "lockedDescription": "Finish the previous course to unlock it."
     },
     "detail": {
-      "courses": "Courses in this path",
       "courseTitle": "Course {{number}}",
       "completedAt": "Completed {{date}}",
-      "emptyCourses": "This development path does not include any courses yet."
+      "emptyCourses": "This development path does not include any courses yet.",
+      "showAll": "Show all ({{total}})",
+      "showFewer": "Show fewer"
     },
     "enrollment": {
       "manage": "Enroll",
@@ -6242,8 +6248,7 @@
     "importPackage": {
       "title": "Import development path"
     },
-    "description": "Manage path metadata, sequence settings, ordered courses, enrollment, exports, and certificates.",
-    "summary": "{{count}} development paths are available in this workspace.",
+    "description": "Several courses in a set order. Assign a path to people and groups like a course.",
     "breadcrumbs": {
       "learningPaths": "Development Paths",
       "create": "Create",
@@ -8289,7 +8294,8 @@
     "activity": {
       "clicked": "Clicked the link",
       "submitted": "Submitted data"
-    }
+    },
+    "latestCampaign": "Latest campaign · {{name}}"
   },
   "reports": {
     "courseResults": {
@@ -9597,7 +9603,7 @@
       "courseHelp": "Complete the linked course to confirm this requirement.",
       "documentHelp": "Submit a document for review by a designated verifier.",
       "observationHelp": "A designated verifier confirms this skill after observing it at work.",
-      "noVerifier": "An administrator needs to assign a verifier in Setup > Competencies before this requirement can be confirmed.",
+      "noVerifier": "An administrator needs to assign a verifier to this competency in the Catalog tab before this requirement can be confirmed.",
       "adminAction": "Adjust confirmation",
       "history": "Confirmation history ({{count}})",
       "emptyHistory": "No confirmations or submitted documents yet.",
@@ -9640,7 +9646,6 @@
     "peopleDescription": "Review assigned competency profiles and current competency statuses.",
     "review": "Pending Approval",
     "plans": "Development Plans",
-    "catalog": "Competencies",
     "tracks": "Competency Profiles",
     "person": "Person",
     "track": "Competency profile",
@@ -9824,11 +9829,10 @@
       "tracks": "Define what an employee needs to perform the role safely and independently.",
       "settings": "Configure expiry warnings.",
       "overview": "See who meets the requirements of their competency profiles and where action is needed.",
-      "setup": "Define competencies, combine them into competency profiles and configure expiry reminders.",
+      "setup": "Organize competency categories and configure expiry reminders.",
       "ownWithoutTrack": "Track the competencies your role requires and submit documents that confirm them."
     },
     "setup": "Competency Setup",
-    "levelComparison": "Your / Required",
     "statusMeaning": "What Does Your Status Mean?",
     "unplannedRenewals": "Unscheduled renewals: {{count}}",
     "oldestEvidenceDays": "oldest evidence from {{count}} days ago",
@@ -9857,8 +9861,6 @@
       "gap": "Gap",
       "observationProgress": "{{met}} of {{total}} observations",
       "validForDays": "Valid for {{days}} more days",
-      "statusMet": "You meet the requirements for your current role. Keep track of expiring confirmations and your development plan.",
-      "statusGaps": "Some requirements still need confirmation. Review the gaps and your development plan.",
       "count_one": "{{count}} competency",
       "count_other": "{{count}} competencies",
       "noTrackTitle": "No competency profile assigned yet",
@@ -9895,7 +9897,8 @@
       "overview": "Overview",
       "team": "My team",
       "approvals": "Approvals",
-      "setup": "Setup"
+      "setup": "Setup",
+      "catalog": "Catalog"
     },
     "readiness": {
       "ready": "Meets requirements",
@@ -9958,7 +9961,6 @@
       }
     },
     "setupSection": {
-      "competenciesTitle": "Competencies",
       "competenciesDescription": "Skills with levels. Each level lists what confirms it: completing a course, an approved document or an observation.",
       "tracksTitle": "Competency profiles",
       "tracksDescription": "Combine competencies and required levels for a role, then assign profiles to people on the Overview tab. A person can have several profiles.",
@@ -9969,19 +9971,8 @@
       "emptyTracksTitle": "No competency profiles yet",
       "emptyTracks": "Create a competency profile to define which competencies a role requires.",
       "emptyTracksNeedsCompetencies": "Add at least one competency with a level before creating a competency profile.",
-      "requiredCompetenciesCount": "Required competencies",
-      "assignedPeople": "Assigned people",
-      "expiryOff": "Off",
       "expiryDays_one": "{{count}} day",
-      "expiryDays_other": "{{count}} days",
-      "progressTitle": "Setup progress",
-      "competenciesNav_one": "{{count}} ready to use",
-      "competenciesNav_other": "{{count}} ready to use",
-      "tracksNav_one": "{{count}} person assigned",
-      "tracksNav_other": "{{count}} people assigned",
-      "expiryNav_one": "Warn {{count}} day before expiry",
-      "expiryNav_other": "Warn {{count}} days before expiry",
-      "expiryNavOff": "Not configured"
+      "expiryDays_other": "{{count}} days"
     },
     "compareWithAssigned": "Compare with: assigned profiles",
     "select": {
@@ -10025,10 +10016,7 @@
       "preview_other": "Confirmations expiring within {{count}} days will be marked “Expiring soon”."
     },
     "catalogTable": {
-      "allCategories": "All categories",
-      "confirmedBy": "Confirmed by",
-      "levelCount_one": "{{count}} level",
-      "levelCount_other": "{{count}} levels"
+      "allCategories": "All categories"
     },
     "reviewCard": {
       "confirms": "Confirms"
@@ -10099,8 +10087,6 @@
     },
     "categories": {
       "title": "Categories",
-      "nav_one": "{{count}} ready to use",
-      "nav_other": "{{count}} ready to use",
       "description": "Group competencies so they are easier to find and filter.",
       "none": "No category",
       "emptyTitle": "No categories yet",
@@ -10113,7 +10099,12 @@
       "deleteConfirmation": "Delete the category \"{{name}}\"?",
       "inUse_one": "\"{{name}}\" is used by {{count}} competency. Move it to another category before deleting.",
       "inUse_other": "\"{{name}}\" is used by {{count}} competencies. Move them to another category before deleting."
-    }
+    },
+    "kpi": {
+      "toGet": "Still to get",
+      "toGetNote": "Not yet confirmed at the required level"
+    },
+    "levelStanding": "Level: {{current}} · required: {{required}}"
   },
   "helpdesk": {
     "demo": "Demo",

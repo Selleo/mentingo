@@ -26,7 +26,7 @@ export function PageHeader({
       data-testid={testId}
       className={cn("flex flex-wrap items-center justify-between gap-mds-16", className)}
     >
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1 basis-80">
         <h1 data-testid={headingTestId} className="h4 break-words text-mds-text">
           {title}
         </h1>

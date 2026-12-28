@@ -2,7 +2,6 @@ import { Navigate } from "@remix-run/react";
 import { PERMISSIONS } from "@repo/shared";
 import { useTranslation } from "react-i18next";
 
-import { LEARNING_PATHS_PAGE_SIZE } from "~/api/queries/useLearningPaths";
 import { usePublicGlobalSettingsSuspense } from "~/api/queries/usePublicGlobalSettingsSuspense";
 import { hasAnyPermission } from "~/common/permissions/permission.utils";
 import { PageWrapper } from "~/components/PageWrapper";
@@ -16,7 +15,7 @@ import { LEARNING_PATHS_PAGE_HANDLES } from "../../../e2e/data/learning-paths/ha
 import { LOGIN_REDIRECT_URL } from "../Auth/constants";
 
 import { LearningPathsEmptyState } from "./components/LearningPathsEmptyState";
-import { LearningPathsMasonry } from "./components/LearningPathsMasonry";
+import { LearningPathsGrid } from "./components/LearningPathsGrid";
 import { LearningPathsNextPageLoader } from "./components/LearningPathsNextPageLoader";
 import { LearningPathsPageHeader } from "./components/LearningPathsPageHeader";
 import { StudentLearningPathCard } from "./components/StudentLearningPathCard";
@@ -57,17 +56,12 @@ function StudentLearningPathsPage({
         },
       ]}
     >
-      <section
-        className="flex flex-col gap-6 md:gap-8"
-        data-testid={LEARNING_PATHS_PAGE_HANDLES.PAGE}
-      >
+      <section className="flex flex-col gap-mds-24" data-testid={LEARNING_PATHS_PAGE_HANDLES.PAGE}>
         <LearningPathsPageHeader />
 
-        <LearningPathsMasonry
-          batchSize={LEARNING_PATHS_PAGE_SIZE}
-          batches={learningPathPages.map((learningPathPage) => ({
-            key: `learning-paths-page-${learningPathPage.pagination.page}`,
-            items: learningPathPage.data.map((learningPath) => (
+        <LearningPathsGrid>
+          {learningPathPages.flatMap((learningPathPage) =>
+            learningPathPage.data.map((learningPath) => (
               <StudentLearningPathCard
                 key={learningPath.id}
                 learningPath={learningPath}
@@ -78,8 +72,8 @@ function StudentLearningPathsPage({
                 showCourseProgress={showCourseProgress}
               />
             )),
-          }))}
-        />
+          )}
+        </LearningPathsGrid>
         <LearningPathsNextPageLoader
           hasNextPage={hasNextLearningPathsPage}
           isFetchingNextPage={isFetchingNextLearningPathsPage}

@@ -12,7 +12,7 @@ export function LearningPathsPageHeader() {
   const { t } = useTranslation();
 
   return (
-    <div className="flex flex-col gap-4 lg:p-0">
+    <div className="flex flex-col gap-mds-24">
       <PageHeader
         title={t("learningPathsView.title")}
         headingTestId={LEARNING_PATHS_PAGE_HANDLES.HEADING}

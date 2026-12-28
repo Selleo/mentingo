@@ -19,6 +19,7 @@ The main workflow starts in the admin group list. An administrator browses or se
 
 - Browse, search, sort, paginate, and select individual groups or a visible range from the admin list, shown as cards with members and member count.
 - See a group's average progress, overdue courses, completions, valid certificates, and results per course on its page, when the admin can also read reports.
+- See the group's members on its page and open a member's details, when the admin can also open users.
 - Create groups with a base language, name, and characteristic.
 - Edit group details in the selected language.
 - Add, remove, and switch group language variants while protecting the base language.

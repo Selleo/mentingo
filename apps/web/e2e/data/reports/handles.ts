@@ -37,6 +37,6 @@ export const REPORTS_HANDLES = {
 } as const;
 
 export const LEARNING_OVERVIEW_HANDLES = {
-  ROOT: "learning-overview",
+  COURSES: "learning-overview-courses",
   OVERDUE: "learning-overview-overdue",
 } as const;

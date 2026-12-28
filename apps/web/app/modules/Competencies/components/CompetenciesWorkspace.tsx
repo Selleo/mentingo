@@ -6,7 +6,6 @@ import {
   projectProfileDraft,
 } from "~/modules/LiveCreators/competencyDraft";
 import { CreatorControls } from "~/modules/LiveCreators/CreatorControls";
-import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
 import { LiveCreatorEntry } from "~/modules/LiveCreators/LiveCreatorEntry";
 import { useAiCreatorAvailable } from "~/modules/LiveCreators/useAiCreatorAvailable";
 
@@ -14,17 +13,17 @@ import { COMPETENCIES_HANDLES } from "../../../../e2e/data/competencies/handles"
 import { CompetenciesError, CompetenciesLoading } from "../CompetenciesStates";
 import { useCompetenciesWorkspace } from "../hooks/useCompetenciesWorkspace";
 import {
-  WORKSPACE_SEARCH_PARAMS,
+  COMPETENCIES_PATH,
   WORKSPACE_TABS,
   getWorkspacePresentation,
 } from "../utils/competenciesWorkspace.utils";
 
-import { CompetenciesCatalogEditor } from "./CompetenciesCatalog";
+import { CompetenciesCatalog, CompetenciesCatalogEditor } from "./CompetenciesCatalog";
 import { CompetenciesOverview } from "./CompetenciesOverview";
 import { CompetenciesPerson } from "./CompetenciesPerson";
 import { CompetenciesReview } from "./CompetenciesReview";
 import { CompetenciesSetup } from "./CompetenciesSetup";
-import { CompetenciesTrackEditor } from "./CompetenciesTracks";
+import { CompetenciesTrackEditor, CompetenciesTracks } from "./CompetenciesTracks";
 import { CompetenciesWorkspaceTabs } from "./CompetenciesWorkspaceTabs";
 import { CompetencyCategoryEditor } from "./CompetencyCategoryEditor";
 
@@ -40,7 +39,6 @@ export function CompetenciesWorkspace({ capabilities }: CompetenciesWorkspacePro
     user,
     tab,
     personId,
-    setupSection,
     categoryEditorOpen,
     setCategoryEditorOpen,
     catalogEditor,
@@ -52,13 +50,12 @@ export function CompetenciesWorkspace({ capabilities }: CompetenciesWorkspacePro
     isError,
     refetch,
     canSeeTeam,
-    updateSearchParams,
+    session,
     openTab,
     openPerson,
     closePerson,
     startSetupStep,
   } = useCompetenciesWorkspace({ capabilities });
-  const session = useLiveCreator();
   const catalogDraft = session?.snapshot.items.find(
     (item) => item.kind === "competency" && item.id === catalogEditor?.value?.id,
   );
@@ -72,10 +69,7 @@ export function CompetenciesWorkspace({ capabilities }: CompetenciesWorkspacePro
   const currentTrack = profileDraft
     ? projectProfileDraft(profileDraft, trackEditor?.track)
     : trackEditor?.track;
-  const stateBreadcrumbs = [
-    { title: "Mentingo", href: "/dashboard" },
-    { title: t("competencies.title"), href: "/competencies" },
-  ];
+  const stateBreadcrumbs = [{ title: t("competencies.title"), href: COMPETENCIES_PATH }];
   if (isPending)
     return (
       <PageWrapper breadcrumbs={stateBreadcrumbs}>
@@ -99,14 +93,18 @@ export function CompetenciesWorkspace({ capabilities }: CompetenciesWorkspacePro
     tab,
     t,
   );
+  const hasSingleTab = tabs.length === 1;
 
   return (
     <PageWrapper
-      breadcrumbs={[...stateBreadcrumbs, { title: activeTabLabel, href: "/competencies" }]}
+      breadcrumbs={[
+        ...(hasSingleTab ? [] : stateBreadcrumbs),
+        { title: activeTabLabel, href: `${COMPETENCIES_PATH}?tab=${tab}` },
+      ]}
     >
       <div className="flex min-w-0 flex-col gap-6" data-testid={COMPETENCIES_HANDLES.PAGE}>
         <PageHeader
-          title={t("competencies.title")}
+          title={hasSingleTab ? activeTabLabel : t("competencies.title")}
           description={pageDescription}
           actions={
             capabilities.canManage &&
@@ -116,7 +114,7 @@ export function CompetenciesWorkspace({ capabilities }: CompetenciesWorkspacePro
         />
         {capabilities.canManage && <CreatorControls />}
         <Tabs value={tab} onValueChange={(value) => openTab(value as WorkspaceTab)}>
-          <CompetenciesWorkspaceTabs tabs={tabs} />
+          <CompetenciesWorkspaceTabs tabs={tabs} activeTab={tab} />
           {personId && (
             <CompetenciesPerson
               key={personId}
@@ -152,17 +150,25 @@ export function CompetenciesWorkspace({ capabilities }: CompetenciesWorkspacePro
                 </TabsContent>
               )}
               {capabilities.canManage && (
-                <TabsContent value={WORKSPACE_TABS.SETUP}>
-                  <CompetenciesSetup
-                    summary={summary}
-                    section={setupSection}
-                    onSectionChange={(section) =>
-                      updateSearchParams({ [WORKSPACE_SEARCH_PARAMS.SECTION]: section })
-                    }
-                    onCompetencyEdit={(value) => setCatalogEditor({ value })}
-                    onTrackEdit={(track) => setTrackEditor({ track })}
-                  />
-                </TabsContent>
+                <>
+                  <TabsContent value={WORKSPACE_TABS.CATALOG}>
+                    <CompetenciesCatalog
+                      onEdit={(value) => setCatalogEditor({ value })}
+                      onCreate={() => setCatalogEditor({})}
+                    />
+                  </TabsContent>
+                  <TabsContent value={WORKSPACE_TABS.TRACKS}>
+                    <CompetenciesTracks
+                      onEdit={(track) => setTrackEditor({ track })}
+                      onCreate={
+                        summary.setup.competencies > 0 ? () => setTrackEditor({}) : undefined
+                      }
+                    />
+                  </TabsContent>
+                  <TabsContent value={WORKSPACE_TABS.SETUP}>
+                    <CompetenciesSetup warningDays={summary.warningDays} />
+                  </TabsContent>
+                </>
               )}
             </>
           )}

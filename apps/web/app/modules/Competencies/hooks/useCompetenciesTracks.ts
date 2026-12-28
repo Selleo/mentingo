@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useCompetenciesByIds } from "~/api/queries/useCompetenciesByIds";
 import { useCompetencyCatalog } from "~/api/queries/useCompetencyCatalog";
 import { useCompetencyTracks } from "~/api/queries/useCompetencyTracks";
 import { useDebounce } from "~/hooks/useDebounce";
@@ -22,6 +23,15 @@ export function useCompetenciesTracks() {
     competencyId: competencyId || undefined,
   });
   const tracks = query.data?.data ?? [];
+  const requiredIds = [
+    ...new Set(
+      tracks.flatMap((track) => track.requirements.map(({ competencyId }) => competencyId)),
+    ),
+  ].sort();
+  const requiredCompetencies = useCompetenciesByIds(requiredIds).data ?? [];
+  const competencies = new Map(
+    requiredCompetencies.map((competency) => [competency.id, competency]),
+  );
   const totalItems = query.data?.pagination.totalItems ?? 0;
   const hasFilters = Boolean(search.trim() || competencyId);
 
@@ -36,6 +46,7 @@ export function useCompetenciesTracks() {
     perPage,
     setPerPage,
     hasCompetencies,
+    competencies,
     query,
     tracks,
     totalItems,

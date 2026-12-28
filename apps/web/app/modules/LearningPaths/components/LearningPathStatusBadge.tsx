@@ -1,40 +1,26 @@
-import {
-  COURSE_PROGRESS_STATUSES,
-  LEARNING_PATH_PROGRESS_STATUSES,
-  LEARNING_PATH_STATUSES,
-  type CourseProgressStatus,
-  type LearningPathProgressStatus,
-  type LearningPathStatus,
-} from "@repo/shared";
+import { LEARNING_PATH_STATUSES, type LearningPathStatus } from "@repo/shared";
 import { useTranslation } from "react-i18next";
 
-import { Badge } from "~/components/ui/badge";
+import { StatusBadge } from "~/components/ui/status-badge";
 
-type LearningPathStatusBadgeValue =
-  | LearningPathStatus
-  | LearningPathProgressStatus
-  | CourseProgressStatus;
+import type { ComponentProps } from "react";
 
 type LearningPathStatusBadgeProps = {
-  status: LearningPathStatusBadgeValue;
+  status: LearningPathStatus;
 };
 
-const statusVariant = {
-  [LEARNING_PATH_STATUSES.DRAFT]: "draft",
-  [LEARNING_PATH_STATUSES.PUBLISHED]: "success",
-  [LEARNING_PATH_STATUSES.PRIVATE]: "secondary",
-  [LEARNING_PATH_PROGRESS_STATUSES.NOT_STARTED]: "notStarted",
-  [LEARNING_PATH_PROGRESS_STATUSES.IN_PROGRESS]: "inProgress",
-  [LEARNING_PATH_PROGRESS_STATUSES.COMPLETED]: "success",
-  [COURSE_PROGRESS_STATUSES.BLOCKED]: "blocked",
-} as const satisfies Record<LearningPathStatusBadgeValue, string>;
+const statusVariants = {
+  [LEARNING_PATH_STATUSES.DRAFT]: "neutral",
+  [LEARNING_PATH_STATUSES.PUBLISHED]: "brand",
+  [LEARNING_PATH_STATUSES.PRIVATE]: "warning",
+} as const satisfies Record<LearningPathStatus, ComponentProps<typeof StatusBadge>["variant"]>;
 
 export function LearningPathStatusBadge({ status }: LearningPathStatusBadgeProps) {
   const { t } = useTranslation();
 
   return (
-    <Badge variant={statusVariant[status]} className="w-max">
+    <StatusBadge variant={statusVariants[status]} hasDot>
       {t(`learningPathsView.status.${status}`)}
-    </Badge>
+    </StatusBadge>
   );
 }

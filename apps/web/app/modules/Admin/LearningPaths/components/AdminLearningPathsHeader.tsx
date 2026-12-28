@@ -14,14 +14,13 @@ import {
 import { NativeArchiveImport } from "~/modules/Admin/AddCourse/components/NativeArchiveImport";
 
 import { LEARNING_PATHS_PAGE_HANDLES } from "../../../../../e2e/data/learning-paths/handles";
-import { LearningPathsSearchInput } from "../../../LearningPaths/components/LearningPathsSearchInput";
 import { useAdminLearningPathsPageContext } from "../context/AdminLearningPathsPageContext";
 
 export function AdminLearningPathsHeader() {
   const { t } = useTranslation();
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [isImportWorking, setIsImportWorking] = useState(false);
-  const { totalPaths, canCreateLearningPaths, canImportLearningPaths, openCreateCard } =
+  const { canCreateLearningPaths, canImportLearningPaths, openCreateCard } =
     useAdminLearningPathsPageContext();
 
   const closeImport = () => {
@@ -33,15 +32,9 @@ export function AdminLearningPathsHeader() {
     <PageHeader
       title={t("adminLearningPathsView.title")}
       headingTestId={LEARNING_PATHS_PAGE_HANDLES.HEADING}
-      description={
-        <>
-          {t("adminLearningPathsView.description")}{" "}
-          {t("adminLearningPathsView.summary", { count: totalPaths })}
-        </>
-      }
+      description={t("adminLearningPathsView.description")}
       actions={
         <>
-          <LearningPathsSearchInput wrapperClassName="sm:w-72 sm:flex-none" />
           {canImportLearningPaths && (
             <Dialog
               open={isImportOpen}

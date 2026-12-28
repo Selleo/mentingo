@@ -151,7 +151,6 @@
     "templateShared": "Redaguoti bendrinamą šabloną",
     "draftSaving": "Saugomas privatus juodraštis…",
     "draftSaveFailed": "Nepavyko išsaugoti paskutinio pakeitimo",
-    "draftTotal": "Iš viso juodraštyje: {{count}}",
     "applyGuidance": "Peržiūrėkite juodraštį ir pakeitimų poveikį. Kai būsite pasiruošę, pritaikykite pasirinktus pakeitimus.",
     "reconnect": "Ryšys nutrūko. Rodomas paskutinis gautas juodraštis.",
     "confirmShared": "Taikyti {{name}} pakeitimus šioms automatizacijoms: {{automations}}",
@@ -669,7 +668,8 @@
           "empty": "Neturite vykdomų kursų.",
           "nextLesson": "Toliau: {{title}}",
           "openCourse": "Atidaryti kursą",
-          "viewAll": "{{count}} vykdomi kursai"
+          "viewAll": "{{count}} vykdomi kursai",
+          "resume": "Tęsti"
         },
         "requiredCourse": {
           "description": "Visi nebaigti privalomi kursai",
@@ -843,6 +843,11 @@
       "activeLearnersCaption": "visų besimokančiųjų",
       "coursesAtRisk": "Kursai, kurių terminai rizikingi",
       "coursesAtRiskCaption": "vėluojama arba terminas artėja"
+    },
+    "courses": {
+      "title": "Tavo kursai",
+      "description": "Pradėti ir tau priskirti",
+      "assigned": "Priskirtas"
     }
   },
   "todoTasks": {
@@ -2882,7 +2887,6 @@
     "managedGroupsTooltip": "Pasirinktos grupės nustato, kurių besimokančiųjų kursus, pažangą, rezultatus, mokymosi laiką ir sertifikatus šis naudotojas gali peržiūrėti kaip grupės vadovas.",
     "editUserHeader": "Vartotojo informacija",
     "tabs": {
-      "information": "Vartotojo informacija",
       "permissions": "Leidimai"
     },
     "permissions": {
@@ -2922,7 +2926,8 @@
     "breadcrumbs": {
       "users": "Vartotojai",
       "back": "Atgal"
-    }
+    },
+    "noCertificates": "Sertifikatų dar nėra."
   },
   "adminEnvsView": {
     "overview": {
@@ -3174,7 +3179,8 @@
     "memberCount_few": "{{count}} žmonės",
     "memberCount_many": "{{count}} žmogaus",
     "memberCount_other": "{{count}} žmonių",
-    "members": "Nariai"
+    "members": "Nariai",
+    "membersEmpty": "Šioje grupėje dar nieko nėra."
   },
   "enrollCourseView": {
     "toast": {
@@ -5606,7 +5612,6 @@
     },
     "settingsCard": {
       "title": "Pranešimų nustatymai",
-      "description": "Pasirinkite, kokius pranešimus gaunate.",
       "action": "Keisti nustatymus"
     }
   },
@@ -6363,10 +6368,11 @@
       "lockedDescription": "Baikite ankstesnį kursą, kad jį atrakintumėte."
     },
     "detail": {
-      "courses": "Šio kelio kursai",
       "courseTitle": "Kursas {{number}}",
       "completedAt": "Baigta {{date}}",
-      "emptyCourses": "Šiame tobulėjimo kelyje dar nėra kursų."
+      "emptyCourses": "Šiame tobulėjimo kelyje dar nėra kursų.",
+      "showAll": "Rodyti visus ({{total}})",
+      "showFewer": "Rodyti mažiau"
     },
     "enrollment": {
       "manage": "Registruoti",
@@ -6435,8 +6441,7 @@
     "importPackage": {
       "title": "Importuoti tobulėjimo kelią"
     },
-    "description": "Tvarkykite metaduomenis, sekos nustatymus, kursus, registracijas, eksportą ir sertifikatus.",
-    "summary": "{{count}} tobulėjimo keliai yra pasiekiami šioje darbo srityje.",
+    "description": "Keli kursai nustatyta tvarka. Kelią priskirsite žmonėms ir grupėms taip pat kaip kursą.",
     "breadcrumbs": {
       "learningPaths": "Tobulėjimo keliai",
       "create": "Sukurti",
@@ -6530,7 +6535,11 @@
       "course": "Kursas",
       "empty": "Į šį tobulėjimo kelią dar nepridėta kursų.",
       "saveFirst": "Išsaugokite tobulėjimo kelią prieš pridėdami kursus.",
-      "unknownCourse": "Kurso informacija nepasiekiama"
+      "unknownCourse": "Kurso informacija nepasiekiama",
+      "chapter_one": "{{count}} skyrius",
+      "chapter_few": "{{count}} skyriai",
+      "chapter_many": "{{count}} skyriaus",
+      "chapter_other": "{{count}} skyrių"
     },
     "sharedLearningPath": {
       "badgeExported": "Dalinamas",
@@ -8292,7 +8301,8 @@
     "activity": {
       "clicked": "Paspaudė nuorodą",
       "submitted": "Pateikė duomenis"
-    }
+    },
+    "latestCampaign": "Naujausia kampanija · {{name}}"
   },
   "automations": {
     "success": {
@@ -9591,7 +9601,7 @@
       "courseHelp": "Baikite susietą kursą, kad patvirtintumėte šį reikalavimą.",
       "documentHelp": "Pateikite dokumentą paskirtam tikrintojui peržiūrėti.",
       "observationHelp": "Paskirtas tikrintojas patvirtina šį įgūdį, pastebėjęs jį darbe.",
-      "noVerifier": "Prieš patvirtinant šį reikalavimą, administratorius turi paskirti tikrintoją skiltyje Nustatymai > Kompetencijos.",
+      "noVerifier": "Prieš patvirtinant šį reikalavimą, administratorius turi paskirti šios kompetencijos tikrintoją skirtuke Katalogas.",
       "adminAction": "Keisti patvirtinimą",
       "history": "Patvirtinimų istorija ({{count}})",
       "emptyHistory": "Dar nėra patvirtinimų ar pateiktų dokumentų.",
@@ -9634,7 +9644,6 @@
     "peopleDescription": "Peržiūrėkite priskirtus kompetencijų profilius ir dabartines kompetencijų būsenas.",
     "review": "Laukia patvirtinimo",
     "plans": "Tobulėjimo planai",
-    "catalog": "Kompetencijos",
     "tracks": "Kompetencijų profiliai",
     "person": "Asmuo",
     "track": "Kompetencijų profilis",
@@ -9818,11 +9827,10 @@
       "tracks": "Nustatykite, ko darbuotojui reikia saugiai ir savarankiškai atlikti pareigas.",
       "settings": "Nustatykite galiojimo pabaigos įspėjimus.",
       "overview": "Peržiūrėkite, kas atitinka savo kompetencijų profilių reikalavimus ir kur reikia veiksmų.",
-      "setup": "Apibrėžkite kompetencijas, sujunkite jas į kompetencijų profilius ir sukonfigūruokite galiojimo pabaigos priminimus.",
+      "setup": "Tvarkykite kompetencijų kategorijas ir konfigūruokite galiojimo pabaigos priminimus.",
       "ownWithoutTrack": "Stebėkite savo pareigoms reikalingas kompetencijas ir pateikite jas patvirtinančius dokumentus."
     },
     "setup": "Kompetencijų nustatymai",
-    "levelComparison": "Jūsų / reikalaujamas",
     "statusMeaning": "Ką reiškia jūsų būsena?",
     "unplannedRenewals": "Nesuplanuoti atnaujinimai: {{count}}",
     "oldestEvidenceDays": "Seniausio įrodymo amžius: {{count}} d.",
@@ -9851,8 +9859,6 @@
       "gap": "Spraga",
       "observationProgress": "{{met}} iš {{total}} stebėjimų",
       "validForDays": "Galioja dar {{days}} dienų",
-      "statusMet": "Atitinkate dabartinių pareigų reikalavimus. Stebėkite baigiančius galioti patvirtinimus ir savo tobulėjimo planą.",
-      "statusGaps": "Kai kuriuos reikalavimus dar reikia patvirtinti. Peržiūrėkite spragas ir savo tobulėjimo planą.",
       "count_one": "{{count}} kompetencija",
       "count_other": "{{count}} kompetencijų",
       "count_few": "{{count}} kompetencijos",
@@ -9891,7 +9897,8 @@
       "overview": "Apžvalga",
       "team": "Mano komanda",
       "approvals": "Tvirtinimai",
-      "setup": "Nustatymai"
+      "setup": "Nustatymai",
+      "catalog": "Katalogas"
     },
     "readiness": {
       "ready": "Atitinka reikalavimus",
@@ -9960,7 +9967,6 @@
       }
     },
     "setupSection": {
-      "competenciesTitle": "Kompetencijos",
       "competenciesDescription": "Įgūdžiai su lygiais. Kiekvienas lygis nurodo, kas jį patvirtina: baigtas kursas, patvirtintas dokumentas ar stebėjimas.",
       "tracksTitle": "Kompetencijų profiliai",
       "tracksDescription": "Sujunkite pareigybei reikalingas kompetencijas ir lygius, tada priskirkite profilius žmonėms skirtuke Apžvalga. Asmuo gali turėti daugiau nei vieną profilį.",
@@ -9971,27 +9977,10 @@
       "emptyTracksTitle": "Kompetencijų profilių dar nėra",
       "emptyTracks": "Sukurkite kompetencijų profilį ir nurodykite, kokių kompetencijų reikalauja pareigybė.",
       "emptyTracksNeedsCompetencies": "Prieš kurdami kompetencijų profilį pridėkite bent vieną kompetenciją su lygiu.",
-      "requiredCompetenciesCount": "Reikalingos kompetencijos",
-      "assignedPeople": "Priskirti žmonės",
-      "expiryOff": "Išj.",
       "expiryDays_one": "{{count}} diena",
       "expiryDays_few": "{{count}} dienos",
       "expiryDays_many": "{{count}} dienos",
-      "expiryDays_other": "{{count}} dienų",
-      "progressTitle": "Nustatymo eiga",
-      "competenciesNav_one": "{{count}} paruošta naudoti",
-      "competenciesNav_few": "{{count}} paruoštos naudoti",
-      "competenciesNav_many": "{{count}} paruoštos naudoti",
-      "competenciesNav_other": "{{count}} paruoštų naudoti",
-      "tracksNav_one": "{{count}} priskirtas asmuo",
-      "tracksNav_few": "{{count}} priskirti asmenys",
-      "tracksNav_many": "{{count}} priskirto asmens",
-      "tracksNav_other": "{{count}} priskirtų asmenų",
-      "expiryNav_one": "Įspėti likus {{count}} dienai",
-      "expiryNav_few": "Įspėti likus {{count}} dienoms",
-      "expiryNav_many": "Įspėti likus {{count}} dienos",
-      "expiryNav_other": "Įspėti likus {{count}} dienų",
-      "expiryNavOff": "Nesukonfigūruota"
+      "expiryDays_other": "{{count}} dienų"
     },
     "compareWithAssigned": "Palyginti su: priskirtais profiliais",
     "select": {
@@ -10045,12 +10034,7 @@
       "preview_other": "Patvirtinimai, kurie baigsis per {{count}} dienų, bus pažymėti „Netrukus baigsis“."
     },
     "catalogTable": {
-      "allCategories": "Visos kategorijos",
-      "confirmedBy": "Patvirtinama",
-      "levelCount_one": "{{count}} lygis",
-      "levelCount_few": "{{count}} lygiai",
-      "levelCount_many": "{{count}} lygio",
-      "levelCount_other": "{{count}} lygių"
+      "allCategories": "Visos kategorijos"
     },
     "reviewCard": {
       "confirms": "Patvirtina"
@@ -10135,10 +10119,6 @@
     },
     "categories": {
       "title": "Kategorijos",
-      "nav_one": "{{count}} paruošta naudoti",
-      "nav_few": "{{count}} paruoštos naudoti",
-      "nav_many": "{{count}} paruoštos naudoti",
-      "nav_other": "{{count}} paruoštų naudoti",
       "description": "Grupuokite kompetencijas, kad jas būtų lengviau rasti ir filtruoti.",
       "none": "Be kategorijos",
       "emptyTitle": "Kategorijų dar nėra",
@@ -10153,7 +10133,12 @@
       "inUse_few": "„{{name}}“ naudoja {{count}} kompetencijos. Prieš ištrindami perkelkite jas į kitą kategoriją.",
       "inUse_many": "„{{name}}“ naudoja {{count}} kompetencijos. Prieš ištrindami perkelkite jas į kitą kategoriją.",
       "inUse_other": "„{{name}}“ naudoja {{count}} kompetencijų. Prieš ištrindami perkelkite jas į kitą kategoriją."
-    }
+    },
+    "kpi": {
+      "toGet": "Dar reikia įgyti",
+      "toGetNote": "Dar nepatvirtinta reikiamu lygiu"
+    },
+    "levelStanding": "Lygis: {{current}} · reikalingas: {{required}}"
   },
   "helpdesk": {
     "demo": "Demonstracija",

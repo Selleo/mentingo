@@ -17,6 +17,7 @@ import { OVERVIEW_VIEWS } from "../utils/competenciesOverview.utils";
 
 import { CompetenciesGettingStarted } from "./CompetenciesGettingStarted";
 import { CompetenciesMatrix } from "./CompetenciesMatrix";
+import { CompetenciesOverviewKpis } from "./CompetenciesOverviewKpis";
 import { CompetenciesPeopleTable } from "./CompetenciesPeopleTable";
 import { CompetenciesReadinessFilters } from "./CompetenciesReadinessFilters";
 import { CompetenciesTrackPicker } from "./CompetenciesTrackPicker";
@@ -61,6 +62,7 @@ export function CompetenciesOverview({
   return (
     <div className="flex flex-col gap-6">
       {canManage && <CompetenciesGettingStarted summary={summary} onStepStart={startSetupStep} />}
+      <CompetenciesOverviewKpis canManage={canManage} warningDays={summary.warningDays} />
       <Card ref={peopleSectionRef} className="min-w-0 scroll-mt-6 overflow-hidden">
         <div className="flex flex-col gap-4 p-6 pb-4">
           <div className="flex flex-wrap items-start justify-between gap-4">

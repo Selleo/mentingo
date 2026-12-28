@@ -45,6 +45,7 @@ import { EditModal } from "~/modules/Admin/Users/components/EditModal";
 import { PeopleViewSwitch } from "~/modules/Admin/Users/components/PeopleViewSwitch";
 import { PermissionsMatrix } from "~/modules/Admin/Users/components/PermissionsMatrix";
 import { getRoleLabel } from "~/modules/Admin/Users/utils/getRoleLabel";
+import { getPeopleBreadcrumbs } from "~/modules/Admin/Users/utils/peopleBreadcrumbs";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { setPageTitle } from "~/utils/setPageTitle";
 
@@ -248,14 +249,7 @@ const Users = () => {
   const groupOptions = groupData.map((group) => ({ id: group.id, label: group.name }));
 
   return (
-    <PageWrapper
-      breadcrumbs={[
-        {
-          title: t("adminUsersView.breadcrumbs.users"),
-          href: "/admin/users",
-        },
-      ]}
-    >
+    <PageWrapper breadcrumbs={getPeopleBreadcrumbs(t, "users")}>
       <div data-testid={USERS_PAGE_HANDLES.PAGE} className="flex flex-col gap-6">
         {showEditModal && (
           <EditModal

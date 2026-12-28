@@ -7,14 +7,12 @@ import { LiveCreatorBoundary } from "~/modules/LiveCreators/LiveCreatorBoundary"
 
 import { CompetenciesEmpty, CompetenciesError, CompetenciesLoading } from "./CompetenciesStates";
 import { CompetenciesWorkspace } from "./components/CompetenciesWorkspace";
+import { COMPETENCIES_PATH } from "./utils/competenciesWorkspace.utils";
 
 export default function CompetenciesPage() {
   const { t } = useTranslation();
   const configuration = useCompetenciesConfiguration();
-  const breadcrumbs = [
-    { title: "Mentingo", href: "/dashboard" },
-    { title: t("competencies.title"), href: "/competencies" },
-  ];
+  const breadcrumbs = [{ title: t("competencies.title"), href: COMPETENCIES_PATH }];
   if (configuration.isPending)
     return (
       <PageWrapper breadcrumbs={breadcrumbs}>

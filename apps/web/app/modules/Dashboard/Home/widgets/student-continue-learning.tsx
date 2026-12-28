@@ -11,12 +11,14 @@ import {
   DASHBOARD_STUDENT_HANDLES,
   DASHBOARD_WIDGET_HANDLES,
 } from "../../../../../e2e/data/dashboard/handles";
+import { ContinueLearningHero } from "../components/ContinueLearningHero";
 import { DashboardWidgetQueryState } from "../components/DashboardWidgetQueryState";
 import {
   DashboardWidgetCard,
   DashboardWidgetContent,
   DashboardWidgetHeader,
 } from "../components/WidgetCard";
+import { getContinueLearningPath } from "../utils/continueLearning.utils";
 import { DASHBOARD_WIDGET_REGISTRY } from "../widgetRegistry";
 
 import type { DashboardWidgetSize } from "../types";
@@ -61,9 +63,7 @@ export function WidgetStudentContinueLearning({
       <div className={isCompact ? "space-y-2" : "space-y-3"}>
         {courses.map((course, courseIndex) => {
           const progress = course.progressPercentage;
-          const destination = course.lesson
-            ? `/course/${course.slug}/lesson/${course.lesson.id}`
-            : `/course/${course.slug}`;
+          const destination = getContinueLearningPath(course);
 
           if (!isCompact && courseIndex === 0) {
             return (
@@ -173,6 +173,11 @@ export function WidgetStudentContinueLearning({
       </div>
     );
   };
+
+  const [firstCourse] = courses;
+  if (widgetSize === DASHBOARD_WIDGET_SIZES.FOUR_BY_TWO && firstCourse) {
+    return <ContinueLearningHero title={t(metadata.titleKey)} course={firstCourse} />;
+  }
 
   return (
     <DashboardWidgetCard testId={DASHBOARD_WIDGET_HANDLES.STUDENT_CONTINUE_LEARNING}>

@@ -151,7 +151,6 @@
     "templateShared": "Editar la plantilla compartida",
     "draftSaving": "Guardando el borrador privado…",
     "draftSaveFailed": "No se pudo guardar el último cambio",
-    "draftTotal": "Total en el borrador: {{count}}",
     "applyGuidance": "Revisa el borrador y consulta el impacto de los cambios. Después, aplica los cambios seleccionados.",
     "reconnect": "Conexión interrumpida. Se muestra el último borrador recibido.",
     "confirmShared": "Aplicar cambios a {{name}} en estas automatizaciones: {{automations}}",
@@ -669,7 +668,8 @@
           "empty": "No tienes cursos en progreso.",
           "nextLesson": "Siguiente: {{title}}",
           "openCourse": "Abrir curso",
-          "viewAll": "{{count}} cursos en progreso"
+          "viewAll": "{{count}} cursos en progreso",
+          "resume": "Continuar"
         },
         "requiredCourse": {
           "description": "Todos los cursos obligatorios pendientes",
@@ -843,6 +843,11 @@
       "activeLearnersCaption": "de todos los alumnos",
       "coursesAtRisk": "Cursos con plazos en riesgo",
       "coursesAtRiskCaption": "vencidos o próximos a vencer"
+    },
+    "courses": {
+      "title": "Tus cursos",
+      "description": "En curso y asignados",
+      "assigned": "Asignado"
     }
   },
   "todoTasks": {
@@ -2875,7 +2880,6 @@
     "managedGroupsTooltip": "Los grupos seleccionados determinan qué cursos, progreso, resultados, tiempo de aprendizaje y certificados de los alumnos puede ver este usuario como gestor de grupo.",
     "editUserHeader": "Información del usuario",
     "tabs": {
-      "information": "Información del usuario",
       "permissions": "Permisos"
     },
     "permissions": {
@@ -2915,7 +2919,8 @@
     "breadcrumbs": {
       "users": "Usuarios",
       "back": "Atrás"
-    }
+    },
+    "noCertificates": "Aún no hay certificados."
   },
   "adminEnvsView": {
     "overview": {
@@ -3166,7 +3171,8 @@
     "memberCount_one": "{{count}} persona",
     "memberCount_many": "{{count}} personas",
     "memberCount_other": "{{count}} personas",
-    "members": "Miembros"
+    "members": "Miembros",
+    "membersEmpty": "Todavía no hay nadie en este grupo."
   },
   "enrollCourseView": {
     "toast": {
@@ -5539,7 +5545,6 @@
     },
     "settingsCard": {
       "title": "Ajustes de notificaciones",
-      "description": "Elige qué notificaciones recibes.",
       "action": "Cambiar ajustes"
     }
   },
@@ -6091,10 +6096,11 @@
       "lockedDescription": "Termina el curso anterior para desbloquearlo."
     },
     "detail": {
-      "courses": "Cursos en este camino",
       "courseTitle": "Curso {{number}}",
       "completedAt": "Completado {{date}}",
-      "emptyCourses": "Esta ruta de desarrollo aún no incluye ningún curso."
+      "emptyCourses": "Esta ruta de desarrollo aún no incluye ningún curso.",
+      "showAll": "Mostrar todos ({{total}})",
+      "showFewer": "Mostrar menos"
     },
     "enrollment": {
       "manage": "Inscribirse",
@@ -6163,8 +6169,7 @@
     "importPackage": {
       "title": "Importar ruta de desarrollo"
     },
-    "description": "Administre metadatos de ruta, configuración de secuencia, cursos ordenados, inscripción, exportaciones y certificados.",
-    "summary": "Las rutas de desarrollo de {{count}} están disponibles en este espacio de trabajo.",
+    "description": "Varios cursos en un orden fijo. Asigne una ruta a personas y grupos igual que un curso.",
     "breadcrumbs": {
       "learningPaths": "Rutas de desarrollo",
       "create": "Crear",
@@ -6254,8 +6259,8 @@
       "delete": "Eliminar curso",
       "order": "Orden",
       "course": "Curso",
-      "chapter_one": "Capítulo {{count}}",
-      "chapter_other": "Capítulos {{count}}",
+      "chapter_one": "{{count}} capítulo",
+      "chapter_other": "{{count}} capítulos",
       "empty": "Aún no se han agregado cursos a esta ruta de desarrollo.",
       "saveFirst": "Guarde la ruta de desarrollo antes de agregar cursos.",
       "unknownCourse": "Detalles del curso no disponibles"
@@ -8213,7 +8218,8 @@
     "activity": {
       "clicked": "Hizo clic en el enlace",
       "submitted": "Envió datos"
-    }
+    },
+    "latestCampaign": "Última campaña · {{name}}"
   },
   "reports": {
     "courseResults": {
@@ -9496,7 +9502,7 @@
       "courseHelp": "Completa el curso vinculado para confirmar este requisito.",
       "documentHelp": "Envía un documento para que lo revise una persona verificadora designada.",
       "observationHelp": "Una persona verificadora designada confirma esta habilidad tras observarla en el trabajo.",
-      "noVerifier": "Un administrador debe asignar una persona verificadora en Configuración > Competencias antes de poder confirmar este requisito.",
+      "noVerifier": "Un administrador debe asignar una persona verificadora a esta competencia en la pestaña Catálogo antes de poder confirmar este requisito.",
       "adminAction": "Cambiar confirmación",
       "history": "Historial de confirmaciones ({{count}})",
       "emptyHistory": "Todavía no hay confirmaciones ni documentos enviados.",
@@ -9539,7 +9545,6 @@
     "peopleDescription": "Consulta los perfiles de competencias asignados y los estados actuales de competencia.",
     "review": "Pendiente de aprobación",
     "plans": "Planes de desarrollo",
-    "catalog": "Competencias",
     "tracks": "Perfiles de competencias",
     "person": "Persona",
     "track": "Perfil de competencias",
@@ -9723,11 +9728,10 @@
       "tracks": "Define qué necesita cada persona para desempeñar su función con seguridad y autonomía.",
       "settings": "Configura los avisos de vencimiento.",
       "overview": "Consulta quién cumple los requisitos de sus perfiles de competencias y dónde hace falta actuar.",
-      "setup": "Define competencias, agrúpalas en perfiles de competencias y configura los recordatorios de caducidad.",
+      "setup": "Organiza las categorías de competencias y configura los recordatorios de caducidad.",
       "ownWithoutTrack": "Sigue las competencias que exige tu puesto y envía los documentos que las confirman."
     },
     "setup": "Configuración de competencias",
-    "levelComparison": "Tu nivel / requerido",
     "statusMeaning": "¿Qué significa tu estado?",
     "unplannedRenewals": "Renovaciones sin planificar: {{count}}",
     "oldestEvidenceDays": "Antigüedad de la evidencia más antigua: {{count}} días",
@@ -9756,8 +9760,6 @@
       "gap": "Brecha",
       "observationProgress": "{{met}} de {{total}} observaciones",
       "validForDays": "Válida durante {{days}} días más",
-      "statusMet": "Cumples los requisitos de tu puesto actual. Revisa las confirmaciones próximas a caducar y tu plan de desarrollo.",
-      "statusGaps": "Algunos requisitos todavía necesitan confirmación. Revisa las brechas y tu plan de desarrollo.",
       "count_one": "{{count}} competencia",
       "count_other": "{{count}} competencias",
       "noTrackTitle": "Aún no tienes ningún perfil de competencias asignado",
@@ -9794,7 +9796,8 @@
       "overview": "Resumen",
       "team": "Mi equipo",
       "approvals": "Aprobaciones",
-      "setup": "Configuración"
+      "setup": "Configuración",
+      "catalog": "Catálogo"
     },
     "readiness": {
       "ready": "Cumple los requisitos",
@@ -9857,7 +9860,6 @@
       }
     },
     "setupSection": {
-      "competenciesTitle": "Competencias",
       "competenciesDescription": "Habilidades con niveles. Cada nivel indica qué lo confirma: completar un curso, un documento aprobado o una observación.",
       "tracksTitle": "Perfiles de competencias",
       "tracksDescription": "Combina competencias y niveles requeridos para un puesto y asigna los perfiles a las personas en la pestaña Resumen. Una persona puede tener varios perfiles.",
@@ -9868,19 +9870,8 @@
       "emptyTracksTitle": "Aún no hay perfiles de competencias",
       "emptyTracks": "Crea un perfil de competencias para definir qué competencias requiere un puesto.",
       "emptyTracksNeedsCompetencies": "Añade al menos una competencia con un nivel antes de crear un perfil de competencias.",
-      "requiredCompetenciesCount": "Competencias requeridas",
-      "assignedPeople": "Personas asignadas",
-      "expiryOff": "Desactivado",
       "expiryDays_one": "{{count}} día",
-      "expiryDays_other": "{{count}} días",
-      "progressTitle": "Progreso de configuración",
-      "competenciesNav_one": "{{count}} lista para usar",
-      "competenciesNav_other": "{{count}} listas para usar",
-      "tracksNav_one": "{{count}} persona asignada",
-      "tracksNav_other": "{{count}} personas asignadas",
-      "expiryNav_one": "Avisar {{count}} día antes de caducar",
-      "expiryNav_other": "Avisar {{count}} días antes de caducar",
-      "expiryNavOff": "Sin configurar"
+      "expiryDays_other": "{{count}} días"
     },
     "compareWithAssigned": "Comparar con: perfiles asignados",
     "select": {
@@ -9924,10 +9915,7 @@
       "preview_other": "Las confirmaciones que caduquen en {{count}} días se marcarán como «Caduca pronto»."
     },
     "catalogTable": {
-      "allCategories": "Todas las categorías",
-      "confirmedBy": "Se confirma con",
-      "levelCount_one": "{{count}} nivel",
-      "levelCount_other": "{{count}} niveles"
+      "allCategories": "Todas las categorías"
     },
     "reviewCard": {
       "confirms": "Confirma"
@@ -9998,8 +9986,6 @@
     },
     "categories": {
       "title": "Categorías",
-      "nav_one": "{{count}} lista para usar",
-      "nav_other": "{{count}} listas para usar",
       "description": "Agrupa las competencias para encontrarlas y filtrarlas más fácilmente.",
       "none": "Sin categoría",
       "emptyTitle": "Aún no hay categorías",
@@ -10013,7 +9999,12 @@
       "inUse_one": "«{{name}}» la usa {{count}} competencia. Muévela a otra categoría antes de eliminarla.",
       "inUse_many": "«{{name}}» la usan {{count}} competencias. Muévelas a otra categoría antes de eliminarla.",
       "inUse_other": "«{{name}}» la usan {{count}} competencias. Muévelas a otra categoría antes de eliminarla."
-    }
+    },
+    "kpi": {
+      "toGet": "Por conseguir",
+      "toGetNote": "Aún sin confirmar en el nivel requerido"
+    },
+    "levelStanding": "Nivel: {{current}} · requerido: {{required}}"
   },
   "helpdesk": {
     "demo": "Demo",

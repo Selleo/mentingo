@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LEARNING_OVERVIEW_HANDLES } from "../../../../e2e/data/reports/handles";
 
-import { LearningOverview } from "./LearningOverview";
+import { LearningCourses } from "./LearningCourses";
+import { LearningKpis } from "./LearningKpis";
 
 import type { ReportsQuery } from "../types/reports-api.types";
 
@@ -31,7 +32,7 @@ const mockReports = (overdueCount: number) =>
     },
   }));
 
-describe("LearningOverview", () => {
+describe("Learning overview", () => {
   beforeEach(() => {
     state.runReport.mockReset();
     state.permissions = [PERMISSIONS.REPORT_READ];
@@ -39,7 +40,7 @@ describe("LearningOverview", () => {
   });
 
   it("shows overdue enrollments separately from all enrollments", () => {
-    render(<LearningOverview scope={{ type: "group", id: "group-1", label: "Sales" }} />);
+    render(<LearningKpis scope={{ type: "group", id: "group-1", label: "Sales" }} />);
 
     expect(screen.getByTestId(LEARNING_OVERVIEW_HANDLES.OVERDUE)).toHaveTextContent("3");
     expect(screen.getByText("/ 5")).toBeInTheDocument();
@@ -47,14 +48,14 @@ describe("LearningOverview", () => {
 
   it("limits a group to its members and a person to their own results", () => {
     const { rerender } = render(
-      <LearningOverview scope={{ type: "group", id: "group-1", label: "Sales" }} />,
+      <LearningKpis scope={{ type: "group", id: "group-1", label: "Sales" }} />,
     );
     expect(state.runReport).toHaveBeenCalledWith(
       expect.objectContaining({ view: "organisation", groupIds: ["group-1"] }),
       true,
     );
 
-    rerender(<LearningOverview scope={{ type: "learner", id: "user-1", label: "Ola Nowak" }} />);
+    rerender(<LearningKpis scope={{ type: "learner", id: "user-1", label: "Ola Nowak" }} />);
     expect(state.runReport).toHaveBeenCalledWith(
       expect.objectContaining({ view: "learner", subjectId: "user-1", groupIds: [] }),
       true,
@@ -63,9 +64,14 @@ describe("LearningOverview", () => {
 
   it("shows nothing and requests nothing without report access", () => {
     state.permissions = [];
-    render(<LearningOverview scope={{ type: "group", id: "group-1", label: "Sales" }} />);
+    const { container } = render(
+      <>
+        <LearningKpis scope={{ type: "group", id: "group-1", label: "Sales" }} />
+        <LearningCourses scope={{ type: "group", id: "group-1", label: "Sales" }} />
+      </>,
+    );
 
-    expect(screen.queryByTestId(LEARNING_OVERVIEW_HANDLES.ROOT)).not.toBeInTheDocument();
+    expect(container).toBeEmptyDOMElement();
     expect(state.runReport).not.toHaveBeenCalledWith(expect.anything(), true);
   });
 });

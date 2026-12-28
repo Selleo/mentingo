@@ -32,6 +32,7 @@ import {
   DASHBOARD_REPORT_HANDLES,
 } from "../../../../e2e/data/dashboard/handles";
 
+import { DashboardCourses } from "./components/DashboardCourses";
 import { DashboardError } from "./components/DashboardError";
 import { DashboardGrid } from "./components/DashboardGrid";
 import { DashboardKpis } from "./components/DashboardKpis";
@@ -266,6 +267,8 @@ export default function HomeDashboardPage() {
               </DashboardEditModeProvider>
             ))}
         </div>
+
+        {!isEditing && <DashboardCourses />}
       </div>
 
       <WidgetPickerDialog

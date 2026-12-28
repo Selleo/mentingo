@@ -65,7 +65,7 @@ export const USER_PAGE_HANDLES = {
   ROLES_OVERRIDDEN_NOTICE: "user-page-roles-overridden-notice",
   RESTORE_DIRECTORY_ROLES_BUTTON: "user-page-restore-directory-roles-button",
   PAGE: "user-page",
-  INFORMATION_TAB: "user-page-information-tab",
+  COURSES_TAB: "user-page-courses-tab",
   PERMISSIONS_TAB: "user-page-permissions-tab",
   STATUS_BADGE: "user-page-status-badge",
   FIRST_NAME_INPUT: "user-page-first-name-input",

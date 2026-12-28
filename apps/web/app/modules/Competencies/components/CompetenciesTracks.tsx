@@ -3,21 +3,13 @@ import { Plus } from "lucide-react";
 import { Pagination } from "~/components/Pagination/Pagination";
 import { SearchInput } from "~/components/SearchInput/SearchInput";
 import { Button } from "~/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "~/components/ui/table";
-import { CreatorCursor } from "~/modules/LiveCreators/CreatorCursor";
 
 import { COMPETENCIES_HANDLES } from "../../../../e2e/data/competencies/handles";
 import { CompetenciesEmpty, CompetenciesError, CompetenciesLoading } from "../CompetenciesStates";
 import { useCompetenciesTracks } from "../hooks/useCompetenciesTracks";
 
 import { CompetenciesCompetencyPicker } from "./CompetenciesCompetencyPicker";
+import { CompetencyTrackCard } from "./CompetencyTrackCard";
 
 import type { CompetenciesTracksOptions } from "../hooks/competencies-hooks.types";
 
@@ -35,52 +27,44 @@ export function CompetenciesTracks({ onEdit, onCreate }: CompetenciesTracksProps
     perPage,
     setPerPage,
     hasCompetencies,
+    competencies,
     query,
     tracks,
     totalItems,
     hasFilters,
   } = useCompetenciesTracks();
-  if (query.isPending)
-    return (
-      <div className="p-6">
-        <CompetenciesLoading label={t("competencies.loading")} />
-      </div>
-    );
+  if (query.isPending) return <CompetenciesLoading label={t("competencies.loading")} />;
   if (query.isError)
     return (
-      <div className="p-6">
-        <CompetenciesError
-          title={t("competencies.serviceError")}
-          actionLabel={t("competencies.retry")}
-          onRetry={() => void query.refetch()}
-        />
-      </div>
+      <CompetenciesError
+        title={t("competencies.serviceError")}
+        actionLabel={t("competencies.retry")}
+        onRetry={() => void query.refetch()}
+      />
     );
   if (!totalItems && !hasFilters)
     return (
-      <div className="p-6">
-        <CompetenciesEmpty
-          title={t("competencies.setupSection.emptyTracksTitle")}
-          message={t(
-            onCreate
-              ? "competencies.setupSection.emptyTracks"
-              : "competencies.setupSection.emptyTracksNeedsCompetencies",
-          )}
-          action={
-            onCreate && (
-              <Button onClick={onCreate}>
-                <Plus className="mr-2 size-4" aria-hidden="true" />
-                {t("competencies.newTrack")}
-              </Button>
-            )
-          }
-        />
-      </div>
+      <CompetenciesEmpty
+        title={t("competencies.setupSection.emptyTracksTitle")}
+        message={t(
+          onCreate
+            ? "competencies.setupSection.emptyTracks"
+            : "competencies.setupSection.emptyTracksNeedsCompetencies",
+        )}
+        action={
+          onCreate && (
+            <Button onClick={onCreate}>
+              <Plus className="mr-2 size-4" aria-hidden="true" />
+              {t("competencies.newTrack")}
+            </Button>
+          )
+        }
+      />
     );
 
   return (
-    <div aria-label={t("competencies.tracks")} className="min-w-0 overflow-hidden">
-      <div className="flex flex-col gap-3 px-6 pb-6 pt-4 sm:flex-row sm:items-center">
+    <div className="flex min-w-0 flex-col gap-mds-24">
+      <div className="flex flex-col gap-mds-12 sm:flex-row sm:items-center">
         <SearchInput
           aria-label={t("competencies.searchTracks")}
           placeholder={t("competencies.searchTracks")}
@@ -117,69 +101,35 @@ export function CompetenciesTracks({ onEdit, onCreate }: CompetenciesTracksProps
         )}
       </div>
       {tracks.length === 0 ? (
-        <p className="body-sm border-t border-neutral-200 px-6 py-10 text-center text-neutral-800">
+        <p className="body-sm py-mds-32 text-center text-mds-text-muted">
           {t("competencies.noSearchResults")}
         </p>
       ) : (
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader className="bg-neutral-50">
-              <TableRow className="hover:bg-transparent">
-                <TableHead
-                  scope="col"
-                  className="details-md whitespace-nowrap pl-6 text-neutral-800"
-                >
-                  {t("competencies.track")}
-                </TableHead>
-                <TableHead scope="col" className="details-md whitespace-nowrap text-neutral-800">
-                  {t("competencies.setupSection.requiredCompetenciesCount")}
-                </TableHead>
-                <TableHead
-                  scope="col"
-                  className="details-md whitespace-nowrap pr-6 text-neutral-800"
-                >
-                  {t("competencies.setupSection.assignedPeople")}
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {tracks.map((track) => (
-                <TableRow key={track.id} className="cursor-pointer" onClick={() => onEdit(track)}>
-                  <TableCell className="min-w-64 max-w-md pl-6">
-                    <button
-                      type="button"
-                      aria-label={`${t("competencies.edit")}: ${track.name}`}
-                      className="flex flex-col rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        onEdit(track);
-                      }}
-                    >
-                      <span className="body-sm-md text-neutral-950">
-                        {track.name} <CreatorCursor itemId={track.id} />
-                      </span>
-                      {track.description && (
-                        <span className="details line-clamp-1 text-neutral-700">
-                          {track.description}
-                        </span>
-                      )}
-                    </button>
-                  </TableCell>
-                  <TableCell className="body-sm text-neutral-900">
-                    {track.requirements.length}
-                  </TableCell>
-                  <TableCell className="body-sm pr-6 text-neutral-900">
-                    {track.assignedPeopleCount}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+        <div className="grid gap-mds-16 md:grid-cols-2 xl:grid-cols-3">
+          {tracks.map((track) => (
+            <CompetencyTrackCard
+              key={track.id}
+              track={track}
+              competencies={competencies}
+              onEdit={onEdit}
+            />
+          ))}
+          {onCreate && (
+            <button
+              type="button"
+              className="flex min-h-52 flex-col items-center justify-center gap-mds-16 rounded-mds-card border border-dashed border-mds-border-strong p-mds-24 text-mds-text-muted transition-colors hover:border-primary-700 hover:text-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--mds-color-focus-outline)]"
+              onClick={onCreate}
+            >
+              <span className="flex size-12 items-center justify-center rounded-full bg-primary-100 text-primary-700">
+                <Plus className="size-5" aria-hidden="true" />
+              </span>
+              <span className="body-sm-md">{t("competencies.newTrack")}</span>
+            </button>
+          )}
         </div>
       )}
       {totalItems > 0 && (
         <Pagination
-          className="border-t border-neutral-200 px-6 py-3"
           totalItems={totalItems}
           itemsPerPage={perPage}
           currentPage={page}
