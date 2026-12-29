@@ -14,6 +14,7 @@ import { match } from "ts-pattern";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 
+import { appendedOutlineRows } from "../courseAuthoring.records";
 import {
   AUTHORING_OPERATION_TYPE,
   PROPOSAL_APPLICATION_STATUS,
@@ -24,7 +25,12 @@ import { ReviewKindBadge } from "../review/ReviewChangeBadge";
 
 import type { ProposalApplicationStatus } from "./ProposalReview";
 import type { MediaBlockerKey } from "../authoringMediaReadiness";
-import type { AuthoringOperation, OutlineChapter, ProposalView } from "../courseAuthoring.types";
+import type {
+  AuthoringOperation,
+  CourseContext,
+  OutlineChapter,
+  ProposalView,
+} from "../courseAuthoring.types";
 import type { ChangedKind } from "../review/curriculumReview.types";
 
 export const CHANGE_SET_STATE = {
@@ -46,6 +52,7 @@ type ChangeSetState = (typeof CHANGE_SET_STATE)[keyof typeof CHANGE_SET_STATE];
 type Props = {
   requestId: string;
   proposals: ProposalView[];
+  courseChapters?: CourseContext["chapters"];
   busy?: boolean;
   generationPending?: boolean;
   onReview?: (focusProposalId?: string) => void;
@@ -128,6 +135,7 @@ const STATE_TONE: Record<ChangeSetState, string> = {
 export const ProposalGroup = ({
   requestId,
   proposals,
+  courseChapters,
   busy,
   generationPending = false,
   onReview,
@@ -256,7 +264,13 @@ export const ProposalGroup = ({
   };
 
   const rows: ChangeRow[] = [];
-  const outlineChapters: Array<{ proposalId: string; chapter: OutlineChapter }> = [];
+  const additions = appendedOutlineRows(rowSource, courseChapters);
+  const outlineChapters: Array<{
+    proposalId: string;
+    chapter: OutlineChapter;
+    chapterNumber?: number;
+    firstLessonNumber?: number;
+  }> = additions ?? [];
   const seen = new Set<string>();
   const addRow = (row: ChangeRow) => {
     if (seen.has(row.key)) return;
@@ -265,6 +279,7 @@ export const ProposalGroup = ({
   };
   rowSource.forEach((proposal) => {
     if (proposal.operations.length === 0) {
+      if (additions) return;
       proposal.outline?.forEach((chapter) =>
         outlineChapters.push({ proposalId: proposal.id, chapter }),
       );
@@ -360,14 +375,15 @@ export const ProposalGroup = ({
 
       {outlineChapters.length > 0 && showDetails && (
         <ol className="space-y-1" data-testid={`course-authoring-outline-${requestId}`}>
-          {visibleChapters.map(({ proposalId, chapter }, index) => {
+          {visibleChapters.map((row, index) => {
+            const { proposalId, chapter, chapterNumber, firstLessonNumber } = row;
             const lessons = expanded
               ? chapter.lessons
               : chapter.lessons.slice(0, VISIBLE_OUTLINE_LESSONS);
             const outlineContent = (
               <>
                 <span className="flex size-5 shrink-0 items-center justify-center rounded bg-neutral-100 text-xs font-semibold tabular-nums text-neutral-600">
-                  {index + 1}
+                  {chapterNumber ?? index + 1}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline gap-3">
@@ -382,13 +398,19 @@ export const ProposalGroup = ({
                   </span>
                   {chapter.lessons.length > 0 && (
                     <ul className="mt-1 space-y-0.5 border-l border-neutral-200 pl-3">
-                      {lessons.map((lesson) => (
+                      {lessons.map((lesson, lessonIndex) => (
                         <li
                           key={lesson.id}
                           className="truncate text-xs leading-5 text-neutral-600"
                           title={lesson.title}
                         >
-                          {lesson.title}
+                          {firstLessonNumber !== undefined
+                            ? t("courseAuthoring.review.targetLesson", {
+                                chapter: chapterNumber,
+                                lesson: firstLessonNumber + lessonIndex,
+                                title: lesson.title,
+                              })
+                            : lesson.title}
                         </li>
                       ))}
                     </ul>

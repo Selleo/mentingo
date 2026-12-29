@@ -1985,6 +1985,7 @@ const CourseGenerationWorkspace = ({
               key={proposal.id}
               requestId={proposal.id}
               proposals={[proposal]}
+              courseChapters={context?.chapters}
               busy={reviewBusy}
               generationPending={Boolean(requestId && generationPending(requestId))}
               onReview={() => previewProposalInCurriculum(proposal)}
@@ -2030,11 +2031,17 @@ const CourseGenerationWorkspace = ({
           taskId: firstChangeTaskId,
           requestId,
           proposalIds: changeProposals.map((proposal) => proposal.id),
+          outlineTaskIds: changeProposals.flatMap((proposal) =>
+            proposal.outline?.length && !proposal.operations.length && proposal.taskId
+              ? [proposal.taskId]
+              : [],
+          ),
           content: (
             <ProposalGroup
               key={`proposal-group-${requestId}`}
               requestId={requestId}
               proposals={changeProposals}
+              courseChapters={context?.chapters}
               busy={reviewBusy}
               generationPending={generationPending(requestId, true)}
               onReview={(focusProposalId) =>

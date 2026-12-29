@@ -71,6 +71,7 @@ type ProposalGroup = {
   taskId: string;
   requestId: string;
   proposalIds: string[];
+  outlineTaskIds?: string[];
   content: ReactNode;
 };
 
@@ -848,9 +849,23 @@ export const AuthoringAssistantMessages = ({
       </AssistantTurn>
     );
   };
+  // The grouped outline already communicates readiness. Hide only its own generated
+  // completion notices, preserving the planner's reply and any recovery guidance.
+  const groupedOutlineCompletions = new Set(
+    proposalGroups.flatMap((group) =>
+      (group.outlineTaskIds ?? []).map(
+        (taskId) => `${group.requestId}:assistant:${taskId}:completion`,
+      ),
+    ),
+  );
   const hasVisiblePart = (part: ChatPart, requestId: string) => {
     if (!isPartMarker(part)) return false;
-    if (part.data.partKind === AUTHORING_PART_KIND.TEXT) return Boolean(part.data.text?.trim());
+    if (part.data.partKind === AUTHORING_PART_KIND.TEXT) {
+      return (
+        Boolean(part.data.text?.trim()) &&
+        !groupedOutlineCompletions.has(`${requestId}:${part.data.partId}`)
+      );
+    }
     if (part.data.partKind === AUTHORING_PART_KIND.TOOL)
       return part.data.tool !== null && !groupedToolRequestIds.has(requestId);
     if (part.data.partKind === AUTHORING_PART_KIND.QUESTION) {

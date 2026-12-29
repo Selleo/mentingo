@@ -512,6 +512,61 @@ describe("ProposalReview", () => {
     expect(screen.queryByRole("button", { name: /Lesson 1.1: Old quiz/ })).not.toBeInTheDocument();
   });
 
+  it("shows actual lesson numbers for parallel additions and opens the corresponding proposal", async () => {
+    const user = userEvent.setup();
+    const onReview = vi.fn();
+    const chapters = ["intro", "mechanism", "transfer"].map((id, index) => ({
+      id,
+      title: id,
+      displayOrder: index,
+      baselineHash: id,
+      lessons: ["concept", "quiz"].map((name, position) => ({
+        id: `${id}-${name}`,
+        lessonType: name,
+        title: name,
+        displayOrder: position,
+        baselineHash: name,
+      })),
+    }));
+    const addition = (id: string): ProposalView => ({
+      ...attemptedQuizProposal,
+      id: `add-${id}`,
+      taskId: `task-${id}`,
+      decision: "pending",
+      operations: [],
+      outline: [
+        {
+          id,
+          title: id,
+          lessons: [
+            {
+              id: `explain-${id}`,
+              title: `Explain ${id}`,
+              lessonType: "ai_mentor",
+              objectives: [],
+            },
+          ],
+        },
+      ],
+    });
+    renderWith().render(
+      <ProposalGroup
+        requestId="append"
+        proposals={[addition("transfer"), addition("mechanism")]}
+        courseChapters={chapters}
+        onReview={onReview}
+      />,
+    );
+
+    const rows = within(screen.getByTestId("course-authoring-outline-append")).getAllByRole(
+      "button",
+    );
+    expect(rows[0]).toHaveTextContent("Lesson 2.3: Explain mechanism");
+    expect(rows[1]).toHaveTextContent("Lesson 3.3: Explain transfer");
+    await user.click(rows[0]);
+    expect(onReview).toHaveBeenCalledWith("add-mechanism");
+  });
+
   it("keeps an approved outline approved while its lessons are planned under the same request", () => {
     const outline = {
       ...attemptedQuizProposal,

@@ -210,15 +210,12 @@ export const mergeCurriculumPreview = (
               !chapters.some((chapter) => chapter.id === operation.targetId)
             );
           }
+          // The outline lists only additions. Its local index is not a position in an
+          // existing chapter. New lessons were appended above in the requested order.
           const outlined = preview.outline
             .flatMap((chapter) => chapter.lessons)
             .find((lesson) => lesson.id === operation.targetId);
-          return (
-            outlined?.displayOrder !== undefined ||
-            !chapters.some((chapter) =>
-              chapter.lessons.some((lesson) => lesson.id === operation.targetId),
-            )
-          );
+          return outlined?.displayOrder !== undefined;
         });
   const orderGroups = planCourseAuthoringOrder(
     [
