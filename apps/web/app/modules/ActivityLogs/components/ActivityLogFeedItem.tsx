@@ -1,9 +1,11 @@
+import { ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { AccordionContent, AccordionItem, AccordionTrigger } from "~/components/ui/accordion";
 import { cn } from "~/lib/utils";
 import { formatLocalizedDate } from "~/utils/formatLocalizedDate";
 
+import { ACTIVITY_LOGS_PAGE_HANDLES } from "../../../../e2e/data/activity-logs/handles";
 import {
   getActivityLogActionConfig,
   getActivityLogActionLabel,
@@ -33,7 +35,10 @@ export const ActivityLogFeedItem = ({ item }: ActivityLogFeedItemProps) => {
 
   return (
     <AccordionItem value={item.id} className="border-b border-mds-border last:border-b-0">
-      <AccordionTrigger className="gap-mds-12 px-mds-8 py-mds-12 text-left font-normal hover:bg-mds-bg-surface hover:no-underline data-[state=open]:bg-mds-bg-surface [&>svg]:shrink-0 [&>svg]:text-mds-text-muted">
+      <AccordionTrigger
+        data-testid={ACTIVITY_LOGS_PAGE_HANDLES.row(item.id)}
+        className="gap-mds-12 px-mds-8 py-mds-12 text-left font-normal hover:bg-mds-bg-surface hover:no-underline data-[state=open]:bg-mds-bg-surface [&>svg]:shrink-0 [&>svg]:text-mds-text-muted [&[data-state=open]>svg]:rotate-180"
+      >
         <span
           className={cn(
             "flex size-10 shrink-0 items-center justify-center rounded-full border",
@@ -60,6 +65,7 @@ export const ActivityLogFeedItem = ({ item }: ActivityLogFeedItemProps) => {
         >
           {formatLocalizedDate(i18n.language, item.createdAt, "HH:mm:ss")}
         </time>
+        <ChevronDown className="size-4 transition-transform duration-200" aria-hidden />
       </AccordionTrigger>
       <AccordionContent className="bg-mds-bg-surface px-mds-8 pb-mds-16 pt-0 sm:pl-16">
         {item.resourceId && (

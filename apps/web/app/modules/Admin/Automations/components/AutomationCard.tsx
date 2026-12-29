@@ -2,6 +2,7 @@ import { Link } from "@remix-run/react";
 import { AUTOMATION_STATUSES, AUTOMATION_STEP_TYPES } from "@repo/shared";
 import { useTranslation } from "react-i18next";
 
+import { Badge } from "~/components/ui/badge";
 import { Switch } from "~/components/ui/switch";
 import { formatLocalizedDate } from "~/utils/formatLocalizedDate";
 
@@ -29,7 +30,10 @@ export function AutomationCard({ automation, events }: AutomationCardProps) {
 
   // The switch already shows on and off; only the other states need a badge.
   const isSwitchStatus = isEnabled || automation.status === AUTOMATION_STATUSES.DISABLED;
-  const { steps } = automation.workflow;
+  // An enabled automation keeps running its applied rule until the edits are applied.
+  const { steps } = (isEnabled ? (automation.appliedDefinition ?? automation) : automation)
+    .workflow;
+  const hasUnappliedEdits = automation.hasUnappliedChanges && automation.appliedDefinition !== null;
   const eventKind = steps.flatMap((step) =>
     step.type === AUTOMATION_STEP_TYPES.TRIGGER ? [step.config.eventKind] : [],
   )[0];
@@ -56,6 +60,11 @@ export function AutomationCard({ automation, events }: AutomationCardProps) {
             </Link>
           </h2>
           {!isSwitchStatus && <StatusBadge status={automation.status} />}
+          {hasUnappliedEdits && (
+            <Badge variant="secondary" data-testid={AUTOMATIONS_PAGE_HANDLES.UNAPPLIED_BADGE}>
+              {t("automations.unapplied")}
+            </Badge>
+          )}
         </div>
         {automation.description.trim() && (
           <p className="mt-mds-4 line-clamp-2 text-sm text-mds-text-muted">
@@ -74,7 +83,9 @@ export function AutomationCard({ automation, events }: AutomationCardProps) {
           {emailCount > 0 && (
             <div className="flex items-center gap-mds-8">
               <dt className={RULE_LABEL_CLASS_NAME}>{t("automationView.card.then")}</dt>
-              <dd>{t("automationView.table.emailCount", { count: emailCount })}</dd>
+              <dd data-testid={AUTOMATIONS_PAGE_HANDLES.EMAIL_COUNT}>
+                {t("automationView.table.emailCount", { count: emailCount })}
+              </dd>
             </div>
           )}
         </dl>

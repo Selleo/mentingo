@@ -241,7 +241,8 @@ export default function HomeDashboardPage() {
           }
         />
 
-        <DashboardKpis />
+        {/* Like the widgets, these wait for the saved language instead of loading twice. */}
+        {!isDashboardLoading && <DashboardKpis />}
 
         <div>
           {match([isDashboardLoading, isError])
@@ -268,7 +269,7 @@ export default function HomeDashboardPage() {
             ))}
         </div>
 
-        {!isEditing && <DashboardCourses />}
+        {!isDashboardLoading && !isEditing && <DashboardCourses />}
       </div>
 
       <WidgetPickerDialog

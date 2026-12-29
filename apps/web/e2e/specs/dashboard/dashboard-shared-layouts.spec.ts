@@ -340,7 +340,7 @@ test("clamps persisted wide spans on mobile and restores them at md", async ({
     }
 
     await page.setViewportSize({ width: 1024, height: 900 });
-    await expect(aiSlot).toHaveClass(/md:col-span-3/);
+    await expect(aiSlot).toHaveClass(/md:col-span-4 xl:col-span-3/);
     await expect(calendarSlot).toHaveClass(/md:col-span-4/);
     await expect
       .poll(() => state.getWidgets().map((widget) => widget.size))
