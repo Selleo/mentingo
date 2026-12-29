@@ -116,6 +116,15 @@ describe("Lesson authoring (e2e)", () => {
   const sendAs = (author: SignedInUser, pendingRequest: request.Test) =>
     pendingRequest.set("Cookie", author.cookies);
 
+  const findRevisions = (chapterId: UUIDType) =>
+    runInTenant(() =>
+      db
+        .select({ id: lessons.id, revision: lessons.contentRevision })
+        .from(lessons)
+        .where(eq(lessons.chapterId, chapterId))
+        .orderBy(asc(lessons.id)),
+    );
+
   describe("POST /api/lesson/beta-create-lesson", () => {
     it("appends a content lesson to the chapter and counts it", async () => {
       const { author, chapterId } = await helpers.arrangeAuthorChapter(1);
@@ -479,6 +488,7 @@ describe("Lesson authoring (e2e)", () => {
     it("moves the lesson and shifts the lessons in between", async () => {
       const { author, chapterId } = await helpers.arrangeAuthorChapter(3);
       const [first, second, third] = await helpers.arrangeChapterLessons(chapterId, 3);
+      const revisions = await findRevisions(chapterId);
 
       await sendAs(
         author,
@@ -487,6 +497,7 @@ describe("Lesson authoring (e2e)", () => {
         .send({ lessonId: third.id, displayOrder: 1 })
         .expect(200);
 
+      expect(await findRevisions(chapterId)).toEqual(revisions);
       expect(
         (await helpers.findChapterLessons(chapterId)).map(({ id, displayOrder }) => ({
           id,
@@ -578,6 +589,21 @@ describe("Lesson authoring (e2e)", () => {
         "studentLessonView.inline.conflict",
       );
       await update("Third answer?", saved.revision).expect(200);
+      expect(await findQuizQuestionTitles(lessonId)).toEqual([{ en: "Third answer?" }]);
+
+      const stale = await sendAs(
+        author,
+        request(app.getHttpServer())
+          .patch("/api/lesson/beta-update-lesson/quiz")
+          .query({ id: lessonId }),
+      )
+        .send({
+          language: SUPPORTED_LANGUAGES.EN,
+          questions: [singleChoiceQuestion("From the curriculum?")],
+          expectedRevision: saved.revision,
+        })
+        .expect(409);
+      expect(stale.body.message).toBe("studentLessonView.inline.conflict");
       expect(await findQuizQuestionTitles(lessonId)).toEqual([{ en: "Third answer?" }]);
     });
 
@@ -754,6 +780,32 @@ describe("Lesson authoring (e2e)", () => {
         { reference: ADDED_EMBED_URL, metadata: { allowFullscreen: true }, archived: false },
         { reference: UPDATED_EMBED_URL, metadata: { allowFullscreen: false }, archived: false },
       ]);
+    });
+
+    it("refuses an update based on an earlier revision", async () => {
+      const { author, chapterId } = await helpers.arrangeAuthorChapter();
+      await createEmbedLesson(author, chapterId, EMBED_URL).expect(201);
+      const [{ id: lessonId, revision }] = await findRevisions(chapterId);
+      const update = (fileUrl: string) =>
+        sendAs(
+          author,
+          request(app.getHttpServer()).patch(`/api/lesson/update-lesson/embed/${lessonId}`),
+        ).send({
+          title: "Embedded tool",
+          type: LESSON_TYPES.EMBED,
+          lessonId,
+          language: SUPPORTED_LANGUAGES.EN,
+          expectedRevision: revision,
+          resources: [{ fileUrl }],
+        });
+
+      await update(UPDATED_EMBED_URL).expect(200);
+      const stale = await update(ADDED_EMBED_URL).expect(409);
+
+      expect(stale.body.message).toBe("studentLessonView.inline.conflict");
+      expect((await findLessonResources(lessonId)).map(({ reference }) => reference)).not.toContain(
+        ADDED_EMBED_URL,
+      );
     });
 
     it("archives every resource when the update sends none", async () => {

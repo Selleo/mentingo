@@ -16,7 +16,7 @@ export const SAVE_RESULT_KIND = {
   INVALIDATED: "invalidated",
 } as const;
 
-type SaveResult<Document> =
+export type SaveResult<Document> =
   | { kind: typeof SAVE_RESULT_KIND.SAVED; document: Document }
   | {
       kind: typeof SAVE_RESULT_KIND.CHANGED;

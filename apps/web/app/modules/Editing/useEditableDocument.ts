@@ -19,6 +19,8 @@ export function useEditableDocument<Document extends object>(
     document.addEventListener("visibilitychange", handleVisibility);
     return () => {
       document.removeEventListener("visibilitychange", handleVisibility);
+      // Closing the editor is not a navigation, so the blocker does not save it.
+      if (editor.hasPending()) void editor.flush();
       editor.close();
     };
   }, [editor]);

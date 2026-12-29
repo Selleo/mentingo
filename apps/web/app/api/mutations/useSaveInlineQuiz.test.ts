@@ -41,6 +41,7 @@ function arrange() {
     revision: 1,
     prompt: "Where is Warsaw?",
     draftTitle: "Europe",
+    draftRequired: true,
   };
   const course = () => {
     const target = state.inDraft ? copy : published;
@@ -88,7 +89,7 @@ function arrange() {
         data: {
           courseId,
           currentVersion: state.version,
-          draftRequired: true,
+          draftRequired: state.draftRequired,
         },
       }),
     ),
@@ -108,6 +109,14 @@ function arrange() {
       });
     }),
     http.patch("*/api/lesson/beta-update-lesson/quiz", async ({ request }) => {
+      if (!state.draftRequired && !state.inDraft) {
+        // A learner started between the check and the save.
+        state.draftRequired = true;
+        return HttpResponse.json(
+          { message: "courseVersion.errors.draftRequired" },
+          { status: 409 },
+        );
+      }
       writes.push({ id: new URL(request.url).searchParams.get("id"), body: await request.json() });
       return HttpResponse.json({ data: { revision: ++state.revision } });
     }),
@@ -211,5 +220,24 @@ describe("quiz autosave across course versions", () => {
     expect(await changeQuestion("Missing")).toBe(false);
     expect(editor.snapshot().status).toBe(SAVE_STATUS.INVALIDATED);
     expect(writes).toHaveLength(0);
+  });
+
+  it("moves to a draft when a learner starts between the check and the save", async () => {
+    const { state, starts, writes } = arrange();
+    state.draftRequired = false;
+    const { editor, changeQuestion } = await start();
+    expect(await changeQuestion("Late edit")).toBe(true);
+    expect(starts).toHaveLength(1);
+    expect(writes).toEqual([expect.objectContaining({ id: copy.lesson })]);
+    expect(editor.snapshot().status).toBe(SAVE_STATUS.SAVED);
+  });
+
+  it("does not see a difference between a missing and an undefined field", () => {
+    const answer = { id: "1", optionText: "Poland" };
+    expect(
+      equalQuizFields({ options: [answer] }, { options: [{ ...answer, feedback: undefined }] }),
+    ).toBe(true);
+    expect(equalQuizFields({ photoS3SingedUrl: "a" }, {})).toBe(true);
+    expect(equalQuizFields([answer], [{ ...answer, optionText: "France" }])).toBe(false);
   });
 });

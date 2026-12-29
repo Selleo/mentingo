@@ -12,6 +12,7 @@ import {
   createBlankAnswerMarker,
   getBlankAnswerIds,
   normalizeBlankAnswerLineBreaks,
+  splitByBlankAnswerMarkers,
 } from "~/utils/blankAnswerMarkers";
 
 import type { TFunction } from "i18next";
@@ -183,4 +184,34 @@ export function toQuizContent(values: QuizLessonFormValues) {
       },
     ),
   } satisfies QuizContent;
+}
+
+const plainText = (html: string) =>
+  new DOMParser().parseFromString(html.replace(/<br\s*\/?>/gi, "\n"), "text/html").body
+    .textContent ?? "";
+
+/** The quiz as readable text, for copying edits that can no longer be saved. */
+export function toQuizText({
+  title,
+  questions,
+}: Pick<QuizLessonFormValues, "title" | "questions">) {
+  const questionTexts = questions.map((question, index) => {
+    const words = new Map(
+      question.options?.map(({ sortableId, optionText }) => [sortableId, optionText]),
+    );
+    const description = splitByBlankAnswerMarkers(question.description ?? "")
+      .map(
+        ({ text, answerId }) =>
+          plainText(text) + (answerId ? `[${words.get(answerId) ?? ""}]` : ""),
+      )
+      .join("");
+    const answers = (question.options ?? []).map(({ optionText, matchedWord, isCorrect }) => {
+      const pair = matchedWord ? ` – ${plainText(matchedWord)}` : "";
+      return `${isCorrect ? "✓" : "-"} ${plainText(optionText)}${pair}`;
+    });
+    return [`${index + 1}. ${plainText(question.title)}`, description, ...answers]
+      .filter(Boolean)
+      .join("\n");
+  });
+  return [title, ...questionTexts].join("\n\n");
 }

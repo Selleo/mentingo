@@ -143,7 +143,7 @@ export class LessonController {
   constructor(
     private readonly transcriptService: TranscriptService,
     private readonly adminLessonsService: AdminLessonService,
-    private readonly mentorWriter: AiMentorLessonWriteService,
+    private readonly aiMentorLessonWriteService: AiMentorLessonWriteService,
     private readonly lessonService: LessonService,
     private readonly aiService: AiService,
     @Inject(DB) private readonly db: DatabasePg,
@@ -406,7 +406,7 @@ export class LessonController {
     @Body() data: UpdateAiMentorLessonBody,
     @CurrentUser() currentUser: CurrentUserType,
   ): Promise<BaseResponse<{ message: string }>> {
-    await this.mentorWriter.update(id, data, currentUser);
+    await this.aiMentorLessonWriteService.update(id, data, currentUser);
 
     return new BaseResponse({ message: "AI Mentor lesson updated successfully" });
   }

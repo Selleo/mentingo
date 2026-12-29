@@ -16,22 +16,23 @@ import type { CurrentUserType } from "src/common/types/current-user.type";
 @Injectable()
 export class AiMentorLessonWriteService {
   constructor(
-    private readonly runner: TenantDbRunnerService,
-    private readonly lessons: AdminLessonService,
-    private readonly mentor: AiMentorConfigurationService,
-    private readonly judge: AiJudgeConfigurationService,
-    private readonly localization: LocalizationService,
+    private readonly tenantDbRunnerService: TenantDbRunnerService,
+    private readonly adminLessonService: AdminLessonService,
+    private readonly aiMentorConfigurationService: AiMentorConfigurationService,
+    private readonly aiJudgeConfigurationService: AiJudgeConfigurationService,
+    private readonly localizationService: LocalizationService,
   ) {}
 
   async update(id: UUIDType, input: UpdateAiMentorLessonBody, user: CurrentUserType) {
     const { configuration, translation, ...lesson } = input;
-    if (!configuration && !translation) return this.lessons.updateAiMentorLesson(id, lesson, user);
+    if (!configuration && !translation)
+      return this.adminLessonService.updateAiMentorLesson(id, lesson, user);
 
     // The title, scenario and assessment must succeed together. The nested
     // lesson write takes the version and revision locks for the transaction.
-    return this.runner.transaction(async () => {
-      await this.lessons.updateAiMentorLesson(id, lesson, user);
-      const { language } = await this.localization.getBaseLanguage(ENTITY_TYPE.LESSON, id);
+    return this.tenantDbRunnerService.transaction(async () => {
+      await this.adminLessonService.updateAiMentorLesson(id, lesson, user);
+      const { language } = await this.localizationService.getBaseLanguage(ENTITY_TYPE.LESSON, id);
       if (
         (configuration && language !== lesson.language) ||
         (translation && language === lesson.language)
@@ -39,13 +40,27 @@ export class AiMentorLessonWriteService {
         throw new BadRequestException("adminCourseView.toast.languageNotSupported");
 
       if (configuration?.mentor)
-        await this.mentor.replaceConfiguration(id, configuration.mentor, user);
+        await this.aiMentorConfigurationService.replaceConfiguration(
+          id,
+          configuration.mentor,
+          user,
+        );
       if (configuration?.judge)
-        await this.judge.replaceConfiguration(id, configuration.judge, user);
+        await this.aiJudgeConfigurationService.replaceConfiguration(id, configuration.judge, user);
       if (translation?.mentor)
-        await this.mentor.updateTranslations(id, lesson.language, translation.mentor, user);
+        await this.aiMentorConfigurationService.updateTranslations(
+          id,
+          lesson.language,
+          translation.mentor,
+          user,
+        );
       if (translation?.judge)
-        await this.judge.updateTranslations(id, lesson.language, translation.judge, user);
+        await this.aiJudgeConfigurationService.updateTranslations(
+          id,
+          lesson.language,
+          translation.judge,
+          user,
+        );
       return id;
     });
   }

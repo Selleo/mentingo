@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { courseQueryOptions, lessonQueryOptions } from "~/api/queries";
 import { COURSE_STUDENTS_PROGRESS_QUERY_KEY } from "~/api/queries/admin/useCourseStudentsProgress";
 import { queryClient } from "~/api/queryClient";
+import { getLessonSaveErrorMessage } from "~/api/utils/getLessonSaveErrorMessage";
 import { useToast } from "~/components/ui/use-toast";
 
 import { ApiClient } from "../../api-client";
@@ -40,9 +41,8 @@ export function useUpdateEmbedLesson() {
       queryClient.invalidateQueries(lessonQueryOptions(variables.lessonId));
     },
     onError: (error: AxiosError) => {
-      const apiResponseData = error.response?.data as { message: string; count: number };
       toast({
-        description: t(apiResponseData.message, { count: apiResponseData.count }),
+        description: getLessonSaveErrorMessage(error, t),
         variant: "destructive",
       });
     },

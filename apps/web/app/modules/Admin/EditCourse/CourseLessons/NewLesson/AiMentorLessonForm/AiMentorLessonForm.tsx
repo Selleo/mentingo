@@ -157,33 +157,14 @@ const AiMentorLessonForm = ({
     useReplaceAiJudgeConfiguration();
   const { mutateAsync: replaceAiMentorConfiguration, isPending: isReplacingAiMentorConfiguration } =
     useReplaceAiMentorConfiguration();
-  const saveStagedAiMentorConfiguration = async (configuration: AiMentorConfigurationDraft) => {
-    if (!lessonToEdit) return;
 
-    await replaceAiMentorConfiguration({
-      lessonId: lessonToEdit.id,
-      data: mapAiMentorConfigurationDraftToBaseInput(configuration),
-    });
-  };
-  const saveStagedAiJudgeConfiguration = async (configuration: AiJudgeConfigurationDraft) => {
-    if (!lessonToEdit) return;
-
-    await replaceAiJudgeConfiguration({
-      lessonId: lessonToEdit.id,
-      language: baseLanguage,
-      data: mapAiJudgeConfigurationDraftToBaseInput(configuration),
-    });
-  };
-
-  const { form, onSubmit, onDelete } = useAiMentorLessonForm({
+  const { form, onSubmit, onDelete, onConfigurationSaved } = useAiMentorLessonForm({
     commit: inline?.commit,
     chapterToEdit,
     lessonToEdit,
     setContentTypeToDisplay,
     language,
     baseLanguage,
-    onSaveStagedAiMentorConfiguration: saveStagedAiMentorConfiguration,
-    onSaveStagedAiJudgeConfiguration: saveStagedAiJudgeConfiguration,
   });
 
   const { t } = useTranslation();
@@ -412,10 +393,11 @@ const AiMentorLessonForm = ({
     const normalizedConfiguration = mapAiMentorConfigurationDraftToBaseInput(configuration);
 
     if (lessonToEdit && !inline) {
-      await replaceAiMentorConfiguration({
+      const saved = await replaceAiMentorConfiguration({
         lessonId: lessonToEdit.id,
         data: normalizedConfiguration,
       });
+      onConfigurationSaved(saved.contentRevision);
       hasStagedAiMentorConfigurationRef.current = false;
       form.resetField("aiMentorConfiguration", {
         defaultValue: normalizedConfiguration,
@@ -440,12 +422,13 @@ const AiMentorLessonForm = ({
       });
       return;
     }
-    await updateAiMentorConfigurationTranslation({
+    const saved = await updateAiMentorConfigurationTranslation({
       courseId: id,
       lessonId: lessonToEdit.id,
       language,
       data: mapAiMentorConfigurationDraftToTranslationInput(configuration),
     });
+    onConfigurationSaved(saved.contentRevision);
   };
 
   const getAiMentorLessonContext = () => ({
@@ -580,7 +563,12 @@ const AiMentorLessonForm = ({
     configuration: NonNullable<typeof aiJudgeConfiguration>,
   ) => {
     if (lessonToEdit && !inline) {
-      await saveStagedAiJudgeConfiguration(configuration);
+      const saved = await replaceAiJudgeConfiguration({
+        lessonId: lessonToEdit.id,
+        language: baseLanguage,
+        data: mapAiJudgeConfigurationDraftToBaseInput(configuration),
+      });
+      onConfigurationSaved(saved.contentRevision);
       hasStagedAiJudgeConfigurationRef.current = false;
       form.resetField("aiJudgeConfiguration", { defaultValue: configuration });
       return;
@@ -605,12 +593,13 @@ const AiMentorLessonForm = ({
       });
       return;
     }
-    await updateAiJudgeConfigurationTranslation({
+    const saved = await updateAiJudgeConfigurationTranslation({
       courseId: id,
       lessonId: lessonToEdit.id,
       language,
       data: mapAiJudgeConfigurationDraftToTranslationInput(configuration),
     });
+    onConfigurationSaved(saved.contentRevision);
   };
 
   const openAiJudgeGeneration = (

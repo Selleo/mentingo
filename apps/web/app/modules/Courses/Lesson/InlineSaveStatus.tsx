@@ -3,6 +3,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "~/components/ui/button";
+import { useToast } from "~/components/ui/use-toast";
 import { SAVE_STATUS, type SaveStatus } from "~/modules/Editing/editableDocument.types";
 
 import { LEARNING_HANDLES } from "../../../../e2e/data/learning/handles";
@@ -22,6 +23,7 @@ export function InlineSaveStatus({
   preview,
   recovery,
   resolveRecovery,
+  getUnsavedText,
 }: {
   editor: {
     flush: () => Promise<boolean>;
@@ -37,8 +39,11 @@ export function InlineSaveStatus({
   preview?: ReactNode;
   recovery?: boolean;
   resolveRecovery?: (restore: boolean) => void;
+  /** For editors whose locked fields cannot be selected. */
+  getUnsavedText?: () => string;
 }) {
   const { t } = useTranslation();
+  const { toast } = useToast();
   const header = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // A conflicting edit or a version change makes the body read-only. Make the
@@ -51,6 +56,25 @@ export function InlineSaveStatus({
     editor.discard();
     window.location.reload();
   };
+
+  const copyUnsavedText = async (getText: () => string) => {
+    try {
+      await navigator.clipboard.writeText(getText());
+      toast({ description: t("studentLessonView.inline.copied") });
+    } catch {
+      toast({ description: t("studentLessonView.inline.copyError"), variant: "destructive" });
+    }
+  };
+  const copyButton = getUnsavedText && (
+    <Button
+      size="sm"
+      variant="outline"
+      data-testid={LEARNING_HANDLES.INLINE_COPY}
+      onClick={() => void copyUnsavedText(getUnsavedText)}
+    >
+      {t("studentLessonView.inline.copy")}
+    </Button>
+  );
 
   return (
     <>
@@ -111,6 +135,7 @@ export function InlineSaveStatus({
           {status === SAVE_STATUS.INVALIDATED && (
             <>
               {t("studentLessonView.inline.versionChanged")}
+              {copyButton}
               <Button
                 variant="outline"
                 size="sm"
@@ -171,6 +196,7 @@ export function InlineSaveStatus({
             >
               {t("studentLessonView.inline.keep")}
             </Button>
+            {copyButton}
           </div>
         </div>
       )}

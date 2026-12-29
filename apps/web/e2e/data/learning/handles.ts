@@ -64,6 +64,7 @@ export const LEARNING_HANDLES = {
   INLINE_DISCARD: "inline-lesson-discard",
   INLINE_DRAFT: "inline-lesson-draft",
   INLINE_RELOAD: "inline-lesson-reload",
+  INLINE_COPY: "inline-lesson-copy",
   LESSON_TITLE: "learning-lesson-title",
   NEXT_LESSON_BUTTON: "learning-next-lesson-button",
   QUIZ_FORM: "learning-quiz-form",

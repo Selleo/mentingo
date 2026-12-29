@@ -11,6 +11,7 @@ import {
   useSaveInlineQuiz,
   type QuizDocument,
 } from "~/api/mutations/useSaveInlineQuiz";
+import { useCurrentUser } from "~/api/queries/useCurrentUser";
 import { Form } from "~/components/ui/form";
 import {
   quizLessonFormSchema,
@@ -19,17 +20,29 @@ import {
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
 import { SAVE_STATUS } from "~/modules/Editing/editableDocument.types";
 import { useEditableDocument } from "~/modules/Editing/useEditableDocument";
+import { useEditingRecovery } from "~/modules/Editing/useEditingRecovery";
 
 import { InlineLessonTitle } from "./InlineLessonTitle";
 import { InlineQuizQuestions } from "./InlineQuizQuestions";
 import { InlineSaveStatus } from "./InlineSaveStatus";
 import { useOptionalLessonEditor } from "./LessonEditorContext";
 import { LessonForm, type LessonFormProps, useLessonForm } from "./LessonForm";
-import { toQuizContent, toQuizForm } from "./quizAuthoring";
+import { toQuizContent, toQuizForm, toQuizText } from "./quizAuthoring";
 import { QuizSettingsBox } from "./QuizSettingsBox";
 import { useLessonEditingPresence } from "./useLessonEditingPresence";
 
 import type { TFunction } from "i18next";
+import type { FocusEvent } from "react";
+
+const recoveryKey = (userId: string, { target }: QuizDocument) =>
+  [
+    userId,
+    target.courseId,
+    target.writeGuard.courseVersionId,
+    target.writeGuard.versionMinor,
+    target.lessonId,
+    target.language,
+  ].join(":");
 
 function quizSchema(t: TFunction) {
   return quizLessonFormSchema(t).superRefine((values, context) => {
@@ -138,6 +151,14 @@ function SavedQuiz({ target, kicker, routeId }: LessonFormProps & { routeId: str
   const resetting = useRef(false);
   const setActions = useOptionalLessonEditor()?.setQuizActions;
   const [initial] = useState(() => quizDocument(target));
+  const { data: user } = useCurrentUser();
+  const { recovery, keepUnsaved, resolve } = useEditingRecovery<QuizDocument>({
+    initial,
+    keyOf: (quiz) => recoveryKey(user?.id ?? "", quiz),
+    isRecoverable: ({ value }, original) =>
+      Array.isArray(value.body?.questions) &&
+      !(value.title === original.title && equalQuizFields(value.body, original.body)),
+  });
   const { editor, state } = useEditableDocument<QuizDocument>({
     initial,
     fields: ["title", "body", "uploading"],
@@ -150,10 +171,12 @@ function SavedQuiz({ target, kicker, routeId }: LessonFormProps & { routeId: str
       reset({ ...body, title });
       resetting.current = false;
     },
+    // An interrupted photo upload cannot continue after a reload.
+    onChange: (quiz, unsaved) => keepUnsaved(quiz, unsaved && { ...unsaved, uploading: false }),
   });
   const { base, status, value, conflict } = state;
   const locked = target.language !== target.baseLanguage;
-  const disabled = Boolean(conflict) || status === SAVE_STATUS.INVALIDATED;
+  const disabled = recovery !== null || Boolean(conflict) || status === SAVE_STATUS.INVALIDATED;
   const errors = useQuizErrors(status === SAVE_STATUS.ERROR && !uploading);
 
   useEffect(() => {
@@ -206,6 +229,11 @@ function SavedQuiz({ target, kicker, routeId }: LessonFormProps & { routeId: str
     status !== SAVE_STATUS.INVALIDATED,
   );
 
+  const flushOnBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (!disabled && !uploading && !event.currentTarget.contains(event.relatedTarget))
+      void editor.flush();
+  };
+
   return (
     <>
       <div className="flex min-w-0 flex-col gap-mds-8">
@@ -216,6 +244,9 @@ function SavedQuiz({ target, kicker, routeId }: LessonFormProps & { routeId: str
           isDraft={base.target.writeGuard.versionMinor === null}
           editors={editors}
           invalid={errors.invalid}
+          recovery={Boolean(recovery)}
+          resolveRecovery={(restore) => resolve(editor, restore)}
+          getUnsavedText={() => toQuizText({ title: value.title, questions: value.body.questions })}
           conflictTitle={conflict?.title}
           preview={
             conflict && (
@@ -233,7 +264,7 @@ function SavedQuiz({ target, kicker, routeId }: LessonFormProps & { routeId: str
           onChange={(title) => form.setValue("title", title, { shouldDirty: true })}
           onBlur={() => void editor.flush()}
         />
-        <div inert={disabled ? "" : undefined}>
+        <div inert={disabled ? "" : undefined} onBlur={flushOnBlur}>
           <QuizSettingsBox
             questionsCount={value.body.questions.length}
             isStructureLocked={locked}
@@ -245,13 +276,7 @@ function SavedQuiz({ target, kicker, routeId }: LessonFormProps & { routeId: str
           </p>
         )}
       </div>
-      <div
-        inert={disabled ? "" : undefined}
-        onBlur={(event) => {
-          if (!disabled && !uploading && !event.currentTarget.contains(event.relatedTarget))
-            void editor.flush();
-        }}
-      >
+      <div inert={disabled ? "" : undefined} onBlur={flushOnBlur}>
         <InlineQuizQuestions locked={locked} onUploading={onUploading} errors={errors.questions} />
       </div>
     </>

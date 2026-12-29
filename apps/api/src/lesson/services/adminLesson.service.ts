@@ -123,16 +123,26 @@ export class AdminLessonService {
       throw new ConflictException("studentLessonView.inline.versionChanged");
   }
 
-  private async assertLessonTarget(id: UUIDType, guard?: LessonWriteGuard) {
-    if (!guard) return;
+  private async assertLessonTarget(
+    id: UUIDType,
+    guard?: LessonWriteGuard,
+    expectedRevision?: number,
+  ) {
+    if (!guard && expectedRevision === undefined) return;
     const target = await this.adminLessonRepository.lockLessonWriteTarget(id);
     if (
-      target?.courseVersionId !== guard.courseVersionId ||
-      target.versionMinor !== guard.versionMinor
+      guard &&
+      (target?.courseVersionId !== guard.courseVersionId ||
+        target.versionMinor !== guard.versionMinor)
     )
       throw new ConflictException("studentLessonView.inline.versionChanged");
-    if (target.revision !== guard.expectedRevision)
+    if (target?.revision !== (guard ? guard.expectedRevision : expectedRevision))
       throw new ConflictException("studentLessonView.inline.conflict");
+  }
+
+  /** Marks a change to AI Mentor or assessment settings, so editors opened before it conflict. */
+  async advanceContentRevision(lessonId: UUIDType) {
+    return this.adminLessonRepository.advanceContentRevision(lessonId);
   }
 
   async createLessonForChapter(
@@ -683,7 +693,7 @@ export class AdminLessonService {
       );
 
       await this.validateAccess(ENTITY_TYPES.LESSON, currentUser, id);
-      await this.assertLessonTarget(id, data.writeGuard);
+      await this.assertLessonTarget(id, data.writeGuard, data.expectedRevision);
 
       const { availableLocales } = await this.localizationService.getBaseLanguage(
         ENTITY_TYPE.LESSON,
@@ -736,7 +746,7 @@ export class AdminLessonService {
       );
 
       await this.validateAccess(ENTITY_TYPES.LESSON, currentUser, id);
-      await this.assertLessonTarget(id, data.writeGuard);
+      await this.assertLessonTarget(id, data.writeGuard, data.expectedRevision);
 
       if (data.title && data.title.length > MAX_LESSON_TITLE_LENGTH) {
         throw new BadRequestException({
@@ -1277,7 +1287,7 @@ export class AdminLessonService {
       );
 
       await this.validateAccess(ENTITY_TYPES.LESSON, currentUser, lessonId);
-      await this.assertLessonTarget(lessonId, data.writeGuard);
+      await this.assertLessonTarget(lessonId, data.writeGuard, data.expectedRevision);
       this.assertEmbedResourceUrlsAreHttps(data.resources);
 
       if (data.title && data.title.length > MAX_LESSON_TITLE_LENGTH) {

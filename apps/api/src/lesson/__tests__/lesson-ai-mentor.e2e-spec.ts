@@ -18,6 +18,7 @@ import {
   aiMentorLessons,
   chapters,
   courses,
+  lessons,
 } from "src/storage/schema";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
@@ -422,6 +423,38 @@ describe("AI mentor lessons (e2e)", () => {
       expect(await getMentorConfiguration(admin, lessonId, SUPPORTED_LANGUAGES.PL)).toMatchObject({
         additionalInstructions: POLISH_INSTRUCTIONS,
       });
+    });
+
+    it("refuses a form opened before the assessment was changed on its own", async () => {
+      const { admin, lessonId } = await arrangeAiMentorLesson();
+      const [{ revision }] = await runInTenant(() =>
+        db
+          .select({ revision: lessons.contentRevision })
+          .from(lessons)
+          .where(eq(lessons.id, lessonId)),
+      );
+      const form = {
+        title: "Negotiation practice",
+        description: "<p>Practice a sales call.</p>",
+        name: "AI Mentor",
+        language: SUPPORTED_LANGUAGES.EN,
+      };
+
+      const saved = await request(app.getHttpServer())
+        .put(`/api/lesson/${lessonId}/ai-judge-configuration`)
+        .set("Cookie", admin.cookies)
+        .send(DISCOVERY_JUDGE_CONFIGURATION)
+        .expect(200);
+      expect(saved.body.data.contentRevision).toBe(revision + 1);
+
+      const stale = await updateAiMentorLesson(
+        admin,
+        lessonId,
+        { ...form, expectedRevision: revision },
+        409,
+      );
+      expect(stale.body.message).toBe("studentLessonView.inline.conflict");
+      await updateAiMentorLesson(admin, lessonId, { ...form, expectedRevision: revision + 1 });
     });
 
     it("rejects a language the course does not offer", async () => {

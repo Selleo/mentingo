@@ -5,6 +5,7 @@ import { COURSE_QUERY_KEY } from "~/api/queries/admin/useBetaCourse";
 import { COURSE_STUDENTS_PROGRESS_QUERY_KEY } from "~/api/queries/admin/useCourseStudentsProgress";
 import { RESOURCE_LIBRARY_ASSETS_QUERY_KEY } from "~/api/queries/useResourceLibraryAssets";
 import { queryClient } from "~/api/queryClient";
+import { getLessonSaveErrorMessage } from "~/api/utils/getLessonSaveErrorMessage";
 import { useToast } from "~/components/ui/use-toast";
 
 import { ApiClient } from "../../api-client";
@@ -43,15 +44,8 @@ export function useUpdateContentLesson() {
       });
     },
     onError: (error: AxiosError) => {
-      const data = error.response?.data as { message?: string; count?: number } | undefined;
-      // The curriculum form has no side-by-side conflict review. A failed
-      // save leaves it open so the author can copy the original edits.
-      const message =
-        data?.message === "studentLessonView.inline.conflict"
-          ? "adminCourseView.curriculum.lesson.toast.contentLessonConflict"
-          : (data?.message ?? "common.toast.somethingWentWrong");
       toast({
-        description: t(message, { count: data?.count }),
+        description: getLessonSaveErrorMessage(error, t),
         variant: "destructive",
       });
     },

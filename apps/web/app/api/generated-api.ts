@@ -4605,6 +4605,8 @@ export type BetaUpdateAiMentorLessonBody = ({
   ttsPreset?: "male" | "female";
   customTtsReference?: string | null;
 }) & {
+  /** @min 1 */
+  expectedRevision?: number;
   /** @default "en" */
   language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
   configuration?: {
@@ -4915,6 +4917,8 @@ export type BetaUpdateQuizLessonBody = ({
   chapterId?: string;
   displayOrder?: number;
 }) & {
+  /** @min 1 */
+  expectedRevision?: number;
   /** @default "en" */
   language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
 };
@@ -5214,6 +5218,8 @@ export interface CreateEmbedLessonResponse {
 }
 
 export interface UpdateEmbedLessonBody {
+  /** @min 1 */
+  expectedRevision?: number;
   writeGuard?: {
     /** @format uuid */
     courseVersionId: string;
@@ -5326,6 +5332,7 @@ export interface UpdateLessonDisplayOrderResponse {
 
 export interface GetConfigurationResponse {
   data: {
+    contentRevision?: number;
     /** @format uuid */
     id: string;
     /** @format uuid */
@@ -5410,6 +5417,7 @@ export interface ReplaceConfigurationBody {
 
 export interface ReplaceConfigurationResponse {
   data: {
+    contentRevision?: number;
     /** @format uuid */
     id: string;
     /** @format uuid */
@@ -5481,6 +5489,7 @@ export interface UpdateTranslationsBody {
 
 export interface UpdateTranslationsResponse {
   data: {
+    contentRevision?: number;
     /** @format uuid */
     id: string;
     /** @format uuid */
@@ -7055,6 +7064,7 @@ export interface ValidateConfigurationResponse {
 export interface GetAiMentorConfigurationResponse {
   data:
     | {
+        contentRevision?: number;
         /** @format uuid */
         id: string;
         /** @format uuid */
@@ -7076,6 +7086,7 @@ export interface GetAiMentorConfigurationResponse {
         additionalInstructions: string | null;
       }
     | {
+        contentRevision?: number;
         /** @format uuid */
         id: string;
         /** @format uuid */
@@ -7132,6 +7143,7 @@ export type ReplaceAiMentorConfigurationBody =
 export interface ReplaceAiMentorConfigurationResponse {
   data:
     | {
+        contentRevision?: number;
         /** @format uuid */
         id: string;
         /** @format uuid */
@@ -7153,6 +7165,7 @@ export interface ReplaceAiMentorConfigurationResponse {
         additionalInstructions: string | null;
       }
     | {
+        contentRevision?: number;
         /** @format uuid */
         id: string;
         /** @format uuid */
@@ -7207,6 +7220,7 @@ export type UpdateAiMentorConfigurationTranslationsBody =
 export interface UpdateAiMentorConfigurationTranslationsResponse {
   data:
     | {
+        contentRevision?: number;
         /** @format uuid */
         id: string;
         /** @format uuid */
@@ -7228,6 +7242,7 @@ export interface UpdateAiMentorConfigurationTranslationsResponse {
         additionalInstructions: string | null;
       }
     | {
+        contentRevision?: number;
         /** @format uuid */
         id: string;
         /** @format uuid */
@@ -41108,6 +41123,7 @@ export interface GetAuthoringCourseContextResponse {
         };
         mentorConfiguration?:
           | {
+              contentRevision?: number;
               /** @format uuid */
               id: string;
               /** @format uuid */
@@ -41129,6 +41145,7 @@ export interface GetAuthoringCourseContextResponse {
               additionalInstructions: string | null;
             }
           | {
+              contentRevision?: number;
               /** @format uuid */
               id: string;
               /** @format uuid */
@@ -41151,6 +41168,7 @@ export interface GetAuthoringCourseContextResponse {
               additionalInstructions: string | null;
             };
         judgeConfiguration?: {
+          contentRevision?: number;
           /** @format uuid */
           id: string;
           /** @format uuid */

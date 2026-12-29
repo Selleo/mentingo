@@ -27,12 +27,27 @@ const WORD_CHIP_CLASS_NAME =
 const escapeHtml = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
-const sentenceText = (html: string) => {
-  const withBreaks = html.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "");
+const FORMATTING_TAGS = ["b", "strong", "i", "em", "u", "s", "code", "sub", "sup"];
+const FORMATTING_TAG_REGEX = new RegExp(`^<(/?)(${FORMATTING_TAGS.join("|")})(?:\\s[^>]*)?>$`, "i");
+
+const decodeText = (html: string) => {
   const decoder = document.createElement("textarea");
-  decoder.innerHTML = withBreaks;
-  return escapeHtml(decoder.value).replaceAll("\n", "<br>");
+  decoder.innerHTML = html;
+  return decoder.value;
 };
+
+// Works on tags one by one, since formatting may open before a blank and close after it.
+const sentenceHtml = (html: string) =>
+  html
+    .split(/(<[^>]*>)/)
+    .map((part) => {
+      if (/^<br\s*\/?>$/i.test(part)) return "<br>";
+      const formatting = FORMATTING_TAG_REGEX.exec(part);
+      if (formatting) return `<${formatting[1]}${formatting[2].toLowerCase()}>`;
+      if (/^<[^>]*>$/.test(part)) return "";
+      return escapeHtml(decodeText(part)).replaceAll("\n", "<br>");
+    })
+    .join("");
 
 const REMOVE_WORD_CLASS_NAME =
   "ml-mds-4 grid size-4 place-items-center rounded-full text-[0.75rem] leading-none text-primary-700/70 hover:bg-primary-200 hover:text-primary-700";
@@ -51,7 +66,7 @@ const wordChipHtml = (word: string, id: string, labels: ChipLabels) =>
   `<span contenteditable="plaintext-only" data-word-text class="min-w-[1ch] cursor-text outline-none">${escapeHtml(word)}</span>` +
   `<button type="button" data-remove-word aria-label="${escapeHtml(labels.remove)}" class="${REMOVE_WORD_CLASS_NAME}">×</button></span>`;
 
-// Only text and generated marker ids are stored. No editor markup, icons or
+// Only text, plain formatting tags and generated marker ids are stored. No editor markup, icons or
 // HTML from a drag payload should reach a learner's prompt.
 export function readBlankSentence(element: HTMLElement) {
   const options: QuestionOption[] = [];
@@ -72,7 +87,10 @@ export function readBlankSentence(element: HTMLElement) {
     }
     if (node.tagName === "BR") return "<br>";
     const breakBefore = node.previousSibling && (node.tagName === "DIV" || node.tagName === "P");
-    return (breakBefore ? "<br>" : "") + Array.from(node.childNodes, readNode).join("");
+    const content = Array.from(node.childNodes, readNode).join("");
+    const tag = node.tagName.toLowerCase();
+    if (FORMATTING_TAGS.includes(tag)) return content && `<${tag}>${content}</${tag}>`;
+    return (breakBefore ? "<br>" : "") + content;
   };
   return { description: Array.from(element.childNodes, readNode).join(""), options };
 }
@@ -112,7 +130,7 @@ export function EditableFillInTheBlanks({ editing }: { editing: QuestionEditor }
       .map(({ text, answerId }) => {
         const word = words.find(({ sortableId }) => sortableId === answerId);
         const chip = word ? wordChipHtml(word.optionText, word.sortableId, chipLabels) : "";
-        return sentenceText(text) + chip;
+        return sentenceHtml(text) + chip;
       })
       .join("");
     lastDescription.current = description;
@@ -146,6 +164,12 @@ export function EditableFillInTheBlanks({ editing }: { editing: QuestionEditor }
       (chip) => chip.dataset.blankWord === word.sortableId,
     );
     if (range && current?.contains(range.startContainer)) return;
+    // Dropped onto another word: place it after that word, never inside it.
+    const { startContainer } = range ?? {};
+    const target =
+      startContainer instanceof Element ? startContainer : startContainer?.parentElement;
+    const occupied = target?.closest("[data-blank-word]");
+    if (occupied) range?.setStartAfter(occupied);
     const template = document.createElement("template");
     template.innerHTML = wordChipHtml(word.optionText, word.sortableId, chipLabels);
     const chip = template.content.firstChild;

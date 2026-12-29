@@ -1,14 +1,19 @@
 import { useMutation } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
-import { isEqualWith } from "lodash-es";
+import { isEqual } from "lodash-es";
 
 import { toQuizContent, toQuizForm } from "~/modules/Courses/Lesson/quizAuthoring";
-import { SAVE_RESULT_KIND } from "~/modules/Editing/editableDocument.types";
+import { SAVE_RESULT_KIND, type SaveResult } from "~/modules/Editing/editableDocument.types";
 
 import { ApiClient } from "../api-client";
 import { isInlineLessonUnavailable } from "../queries/useInlineLesson";
 import { readLessonTarget, type LessonAuthoringTarget } from "../queries/useLessonAuthoring";
-import { invalidateLessonViews, prepareLessonWrite } from "../utils/lessonAuthoring";
+import { isDraftRequiredError } from "../utils/courseDraftRequests";
+import {
+  invalidateLessonViews,
+  prepareLessonWrite,
+  type LessonWrite,
+} from "../utils/lessonAuthoring";
 
 import type { QuizLessonFormValues } from "~/modules/Admin/EditCourse/CourseLessons/NewLesson/QuizLessonForm/validators/quizLessonFormSchema";
 
@@ -26,10 +31,16 @@ export function quizDocument(target: LessonAuthoringTarget): QuizDocument {
 
 // The read model gets new signed URLs on every request. Only the stored key
 // belongs to a question's identity. Never treat a URL refresh as an edit.
-export const equalQuizFields = (left: unknown, right: unknown) =>
-  isEqualWith(left, right, (_first, _second, key) =>
-    key === "photoS3SingedUrl" ? true : undefined,
+// A field left out equals one set to undefined, as both are sent the same way.
+const storedFields = (value: unknown) => {
+  if (value === undefined) return undefined;
+  return JSON.parse(
+    JSON.stringify(value, (key, field) => (key === "photoS3SingedUrl" ? undefined : field)),
   );
+};
+
+export const equalQuizFields = (left: unknown, right: unknown) =>
+  isEqual(storedFields(left), storedFields(right));
 
 export async function readCurrentQuiz(target: LessonAuthoringTarget) {
   const { courseId, chapterId, lessonId, type, language, writeGuard } = target;
@@ -56,21 +67,24 @@ function unavailable(error: unknown) {
 
 type SaveQuiz = { base: QuizDocument; changes: Partial<QuizDocument> };
 
-export async function saveInlineQuiz(slug: string, { base, changes }: SaveQuiz) {
+// Reconcile against the real copy, including a draft another author has
+// already changed. Remap pending edits as well as the saved base.
+const movedToDraft = ({ remap, ...write }: LessonWrite) => ({
+  kind: SAVE_RESULT_KIND.CHANGED,
+  document: quizDocument(write),
+  remap: (value: QuizDocument) => ({ ...value, target: write, body: remap(value.body) }),
+});
+
+async function writeInlineQuiz(
+  slug: string,
+  { base, changes }: SaveQuiz,
+): Promise<SaveResult<QuizDocument>> {
   const { target } = base;
-  const invalidated = { kind: SAVE_RESULT_KIND.INVALIDATED } as const;
   try {
-    const { remap, ...write } = await prepareLessonWrite(target, { rebase: true });
-    if (!write.lessonId) return invalidated;
-    if (write.lessonId !== target.lessonId) {
-      // Reconcile against the real copy, including a draft another author
-      // has already changed. Remap pending edits as well as the saved base.
-      return {
-        kind: SAVE_RESULT_KIND.CHANGED,
-        document: quizDocument(write),
-        remap: (value: QuizDocument) => ({ ...value, target: write, body: remap(value.body) }),
-      };
-    }
+    const prepared = await prepareLessonWrite(target, { rebase: true });
+    if (!prepared.lessonId) return { kind: SAVE_RESULT_KIND.INVALIDATED };
+    if (prepared.lessonId !== target.lessonId) return movedToDraft(prepared);
+    const { remap: _remap, ...write } = prepared;
     const value = { ...base, ...changes };
     const {
       data: { data: result },
@@ -80,7 +94,7 @@ export async function saveInlineQuiz(slug: string, { base, changes }: SaveQuiz) 
         language: write.language,
         writeGuard: write.writeGuard,
       },
-      { id: write.lessonId },
+      { id: prepared.lessonId },
     );
 
     invalidateLessonViews(write.courseId, slug, write.lessonId);
@@ -95,6 +109,11 @@ export async function saveInlineQuiz(slug: string, { base, changes }: SaveQuiz) 
       },
     };
   } catch (error) {
+    if (isDraftRequiredError(error)) {
+      // A learner started the course after the check above.
+      const prepared = await prepareLessonWrite(target, { rebase: true });
+      if (prepared.lessonId && prepared.lessonId !== target.lessonId) return movedToDraft(prepared);
+    }
     if (isAxiosError(error) && error.response?.status === 409) {
       const latest = await readCurrentQuiz(target);
       if (
@@ -103,10 +122,18 @@ export async function saveInlineQuiz(slug: string, { base, changes }: SaveQuiz) 
       )
         return { kind: SAVE_RESULT_KIND.CHANGED, document: latest };
     }
-    if (unavailable(error)) return invalidated;
     throw error;
   }
 }
+
+export const saveInlineQuiz: typeof writeInlineQuiz = async (slug, input) => {
+  try {
+    return await writeInlineQuiz(slug, input);
+  } catch (error) {
+    if (unavailable(error)) return { kind: SAVE_RESULT_KIND.INVALIDATED };
+    throw error;
+  }
+};
 
 export function useSaveInlineQuiz(slug: string) {
   return useMutation({

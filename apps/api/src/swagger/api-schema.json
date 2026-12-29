@@ -53384,6 +53384,10 @@
           {
             "type": "object",
             "properties": {
+              "expectedRevision": {
+                "minimum": 1,
+                "type": "integer"
+              },
               "language": {
                 "default": "en",
                 "anyOf": [
@@ -54880,6 +54884,10 @@
           {
             "type": "object",
             "properties": {
+              "expectedRevision": {
+                "minimum": 1,
+                "type": "integer"
+              },
               "language": {
                 "default": "en",
                 "anyOf": [
@@ -56342,6 +56350,10 @@
       "UpdateEmbedLessonBody": {
         "type": "object",
         "properties": {
+          "expectedRevision": {
+            "minimum": 1,
+            "type": "integer"
+          },
           "writeGuard": {
             "additionalProperties": false,
             "type": "object",
@@ -56720,6 +56732,9 @@
               {
                 "type": "object",
                 "properties": {
+                  "contentRevision": {
+                    "type": "integer"
+                  },
                   "id": {
                     "format": "uuid",
                     "type": "string"
@@ -57067,6 +57082,9 @@
           "data": {
             "type": "object",
             "properties": {
+              "contentRevision": {
+                "type": "integer"
+              },
               "id": {
                 "format": "uuid",
                 "type": "string"
@@ -57388,6 +57406,9 @@
           "data": {
             "type": "object",
             "properties": {
+              "contentRevision": {
+                "type": "integer"
+              },
               "id": {
                 "format": "uuid",
                 "type": "string"
@@ -63347,6 +63368,9 @@
                 "additionalProperties": false,
                 "type": "object",
                 "properties": {
+                  "contentRevision": {
+                    "type": "integer"
+                  },
                   "id": {
                     "format": "uuid",
                     "type": "string"
@@ -63545,6 +63569,9 @@
                 "additionalProperties": false,
                 "type": "object",
                 "properties": {
+                  "contentRevision": {
+                    "type": "integer"
+                  },
                   "id": {
                     "format": "uuid",
                     "type": "string"
@@ -63924,6 +63951,9 @@
                 "additionalProperties": false,
                 "type": "object",
                 "properties": {
+                  "contentRevision": {
+                    "type": "integer"
+                  },
                   "id": {
                     "format": "uuid",
                     "type": "string"
@@ -64122,6 +64152,9 @@
                 "additionalProperties": false,
                 "type": "object",
                 "properties": {
+                  "contentRevision": {
+                    "type": "integer"
+                  },
                   "id": {
                     "format": "uuid",
                     "type": "string"
@@ -64462,6 +64495,9 @@
                 "additionalProperties": false,
                 "type": "object",
                 "properties": {
+                  "contentRevision": {
+                    "type": "integer"
+                  },
                   "id": {
                     "format": "uuid",
                     "type": "string"
@@ -64660,6 +64696,9 @@
                 "additionalProperties": false,
                 "type": "object",
                 "properties": {
+                  "contentRevision": {
+                    "type": "integer"
+                  },
                   "id": {
                     "format": "uuid",
                     "type": "string"
@@ -211590,6 +211629,9 @@
                                 "additionalProperties": false,
                                 "type": "object",
                                 "properties": {
+                                  "contentRevision": {
+                                    "type": "integer"
+                                  },
                                   "id": {
                                     "format": "uuid",
                                     "type": "string"
@@ -211788,6 +211830,9 @@
                                 "additionalProperties": false,
                                 "type": "object",
                                 "properties": {
+                                  "contentRevision": {
+                                    "type": "integer"
+                                  },
                                   "id": {
                                     "format": "uuid",
                                     "type": "string"
@@ -211993,6 +212038,9 @@
                               {
                                 "type": "object",
                                 "properties": {
+                                  "contentRevision": {
+                                    "type": "integer"
+                                  },
                                   "id": {
                                     "format": "uuid",
                                     "type": "string"

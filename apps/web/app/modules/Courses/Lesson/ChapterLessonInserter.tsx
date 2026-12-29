@@ -124,7 +124,7 @@ export function ChapterLessonInserter({
                 draftInThisChapter === type && "border-primary-300 bg-primary-50 text-primary-700",
               )}
             >
-              <TypeIcon aria-hidden="true" className={isCompact ? "size-3" : "size-4"} />
+              <TypeIcon aria-hidden="true" className={cn("size-4", isCompact && "size-3")} />
               {t(getLessonTypeTranslationKey(type))}
             </button>
           );

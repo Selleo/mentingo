@@ -251,6 +251,7 @@ export const updateAiMentorLessonSchema = Type.Intersect([
     "aiJudgeConfiguration",
   ]),
   Type.Object({
+    expectedRevision: Type.Optional(revisionSchema),
     language: supportedLanguagesSchema,
     configuration: Type.Optional(
       Type.Object({
@@ -472,6 +473,7 @@ export const updateLessonSchema = Type.Intersect([
 export const updateQuizLessonSchema = Type.Intersect([
   Type.Partial(createQuizLessonSchema),
   Type.Object({
+    expectedRevision: Type.Optional(revisionSchema),
     language: supportedLanguagesSchema,
   }),
 ]);
@@ -557,6 +559,7 @@ export const createEmbedLessonSchema = Type.Object({
 });
 
 export const updateEmbedLessonSchema = Type.Object({
+  expectedRevision: Type.Optional(revisionSchema),
   writeGuard: Type.Optional(lessonWriteGuardSchema),
   title: Type.String(),
   type: Type.Enum(LESSON_TYPES),

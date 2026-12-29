@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { sameEditingTarget, useSaveInlineLesson } from "~/api/mutations/useSaveInlineLesson";
 import {
@@ -8,8 +8,8 @@ import {
 } from "~/api/queries/useInlineLesson";
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
 import { SAVE_STATUS } from "~/modules/Editing/editableDocument.types";
-import { readRecovery, writeRecovery, type Recovery } from "~/modules/Editing/recovery";
 import { useEditableDocument } from "~/modules/Editing/useEditableDocument";
+import { useEditingRecovery } from "~/modules/Editing/useEditingRecovery";
 
 import { LESSON_TITLE_MAX_LENGTH } from "./InlineLessonTitle";
 import { getBlockIndexAt, getBlockNode } from "./lessonBlocks";
@@ -35,44 +35,33 @@ export function useInlineLessonSession(routeId: string, userId: string, initial:
   const { course } = useCourseAccessProvider();
   const { mutateAsync: save } = useSaveInlineLesson(routeId, userId, course.slug);
   const [tiptap, setTiptap] = useState<Editor | null>(null);
-  const [recovery, setRecovery] = useState<Recovery<InlineLesson> | null>();
   const [body, setBody] = useState(initial.description);
   const shared = useOptionalLessonEditor();
   const setSharedEditor = shared?.setEditor;
   const setActions = shared?.setActions;
-  const previousKey = useRef(recoveryKey(userId, initial));
+  const {
+    recovery,
+    keepUnsaved,
+    resolve: resolveUnsaved,
+  } = useEditingRecovery<InlineLesson>({
+    initial,
+    keyOf: (lesson) => recoveryKey(userId, lesson),
+    isRecoverable: (draft, original) =>
+      sameEditingTarget(original, draft.base) &&
+      sameEditingTarget(original, draft.value) &&
+      typeof draft.value.title === "string" &&
+      typeof draft.value.description === "string" &&
+      (draft.value.title !== original.title || draft.value.description !== original.description),
+  });
   const { editor, state } = useEditableDocument<InlineLesson>({
     initial,
     fields: ["title", "description"],
     save: (base, changes) => save({ base, changes }),
     valid: (value) => Boolean(value.title.trim()) && value.title.length <= LESSON_TITLE_MAX_LENGTH,
     onReplace: (value) => setBody(value.description),
-    onChange: (base, value) => {
-      const key = recoveryKey(userId, base);
-      if (key !== previousKey.current) void writeRecovery(previousKey.current, base, null);
-      previousKey.current = key;
-      void writeRecovery(key, base, value);
-    },
+    onChange: keepUnsaved,
   });
   const { base, status, conflict } = state;
-  const [original] = useState(initial);
-  useEffect(() => {
-    let active = true;
-    void readRecovery<InlineLesson>(recoveryKey(userId, original)).then((draft) => {
-      if (!active) return;
-      const recoverable =
-        draft &&
-        sameEditingTarget(original, draft.base) &&
-        sameEditingTarget(original, draft.value) &&
-        typeof draft.value.title === "string" &&
-        typeof draft.value.description === "string" &&
-        (draft.value.title !== original.title || draft.value.description !== original.description);
-      setRecovery(recoverable ? draft : null);
-    });
-    return () => {
-      active = false;
-    };
-  }, [original, userId]);
 
   const refresh = useCallback(
     async (revision?: number) => {
@@ -128,12 +117,7 @@ export function useInlineLessonSession(routeId: string, userId: string, initial:
 
   const editable = recovery === null && !conflict && status !== SAVE_STATUS.INVALIDATED;
 
-  const resolveRecovery = (restore: boolean) => {
-    if (!recovery) return;
-    setRecovery(null);
-    if (restore) void editor.restore(recovery.base, recovery.value);
-    else void writeRecovery(recoveryKey(userId, base), base, null);
-  };
+  const resolveRecovery = (restore: boolean) => resolveUnsaved(editor, restore);
   const changeBody = (description: string, structural = false) => {
     // Keep the editor's last emitted HTML while the server normalizes video
     // metadata. Loading a new snapshot explicitly replaces the visible HTML.

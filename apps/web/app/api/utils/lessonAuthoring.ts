@@ -28,8 +28,12 @@ const invalidated = () => new Error("studentLessonView.inline.versionChanged");
 
 // Compare the parts an editor can overwrite, excluding expiring signed URLs,
 // timestamps and bookkeeping. The new copy has its own revision counter.
-const editableFields = (lesson: Lesson | null) =>
-  lesson && {
+const editableFields = (lesson: Lesson | null) => {
+  if (!lesson) return null;
+  // The copied settings row has its own id, which the draft's id map does not include.
+  const { id: _id, lessonId: _lessonId, ...aiMentor } = lesson.aiMentor ?? {};
+
+  return {
     title: lesson.title,
     description: lesson.description,
     thresholdScore: lesson.thresholdScore,
@@ -46,10 +50,11 @@ const editableFields = (lesson: Lesson | null) =>
       fileUrl,
       allowFullscreen,
     })),
-    aiMentor: lesson.aiMentor,
+    aiMentor,
     liveTrainingId: lesson.liveTrainingId,
     scormPackageLanguages: lesson.scormPackageLanguages,
   };
+};
 
 // Called only on a validated write, never when opening the editor. The API
 // rechecks the guard under the version lock even if a learner starts meanwhile.

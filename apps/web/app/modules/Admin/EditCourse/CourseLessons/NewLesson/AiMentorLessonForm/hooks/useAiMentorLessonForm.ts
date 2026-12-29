@@ -19,6 +19,7 @@ import {
   type Lesson,
 } from "~/modules/Admin/EditCourse/EditCourse.types";
 import { useDraftHandoffReset } from "~/modules/Admin/EditCourse/hooks/useDraftHandoffReset";
+import { useLessonRevision } from "~/modules/Admin/EditCourse/hooks/useLessonRevision";
 
 import {
   mapAiJudgeConfigurationDraftToBaseInput,
@@ -35,8 +36,6 @@ import {
   type LessonFormScope,
 } from "./useAiMentorLessonForm.helpers";
 
-import type { AiJudgeConfigurationDraft } from "../AiJudge/aiJudgeConfiguration.types";
-import type { AiMentorConfigurationDraft } from "../AiMentorConfiguration/aiMentorConfiguration.types";
 import type { AiMentorLessonFormValues } from "../validators/useAiMentorLessonFormSchema";
 import type { SupportedLanguages } from "@repo/shared";
 import type { LessonCommit } from "~/api/mutations/useCommitLessonForm";
@@ -49,8 +48,6 @@ type AiMentorLessonFormProps = {
   setOpenChapter?: (chapterId: string) => void;
   language: SupportedLanguages;
   baseLanguage: SupportedLanguages;
-  onSaveStagedAiMentorConfiguration?: (configuration: AiMentorConfigurationDraft) => Promise<void>;
-  onSaveStagedAiJudgeConfiguration?: (configuration: AiJudgeConfigurationDraft) => Promise<void>;
 };
 
 export const useAiMentorLessonForm = ({
@@ -61,8 +58,6 @@ export const useAiMentorLessonForm = ({
   setOpenChapter,
   language,
   baseLanguage,
-  onSaveStagedAiMentorConfiguration,
-  onSaveStagedAiJudgeConfiguration,
 }: AiMentorLessonFormProps) => {
   const { id: courseId } = useParams();
   const { t } = useTranslation();
@@ -80,6 +75,7 @@ export const useAiMentorLessonForm = ({
 
   const { register } = form;
   const reset = useDraftHandoffReset(form, lessonToEdit?.id);
+  const { follow, advance, getRevision } = useLessonRevision(form, lessonToEdit, language);
   register("aiMentorConfiguration");
   register("aiJudgeConfiguration");
 
@@ -91,12 +87,25 @@ export const useAiMentorLessonForm = ({
       lessonFormScopeRef.current?.lessonId === nextScope.lessonId &&
       lessonFormScopeRef.current.language === nextScope.language;
 
+    const isDirty = Object.keys(form.formState.dirtyFields).length > 0;
+    follow({ keepsEdits: shouldKeepDirtyValues && isDirty });
     reset(
       getAiMentorLessonFormDefaultValues(lessonToEdit),
       shouldKeepDirtyValues ? { keepDirtyValues: true } : undefined,
     );
     lessonFormScopeRef.current = nextScope;
-  }, [language, lessonToEdit, reset]);
+  }, [follow, form, language, lessonToEdit, reset]);
+
+  // The lesson is already saved by now, and the upload reports its own error. Failing the whole
+  // save would make a retry conflict with the revision that was just written.
+  const saveAvatar = (lessonId: string, file?: File | null) =>
+    file === undefined ? undefined : uploadAvatar({ lessonId, file }).catch(() => undefined);
+
+  const refreshConfigurations = (lessonId: string, refetchType: "none" | "active") => {
+    for (const key of [AI_JUDGE_CONFIGURATION_QUERY_KEY, AI_MENTOR_CONFIGURATION_QUERY_KEY]) {
+      void queryClient.invalidateQueries({ queryKey: [...key, lessonId], refetchType });
+    }
+  };
 
   const onSubmit = async (values: AiMentorLessonFormValues, file?: File | null) => {
     if (!chapterToEdit) return;
@@ -112,7 +121,7 @@ export const useAiMentorLessonForm = ({
     if (commit) {
       return commit(async ({ chapterId, lessonId, writeGuard, remap }) => {
         const common = {
-          ...lessonValues,
+          ...remap(lessonValues),
           ...normalizedVoiceValues,
           title: values.title.trim(),
           writeGuard,
@@ -160,10 +169,8 @@ export const useAiMentorLessonForm = ({
                 : undefined,
           },
         });
-        if (file !== undefined) await uploadAvatar({ lessonId, file });
-        for (const key of [AI_JUDGE_CONFIGURATION_QUERY_KEY, AI_MENTOR_CONFIGURATION_QUERY_KEY]) {
-          void queryClient.invalidateQueries({ queryKey: [...key, lessonId], refetchType: "none" });
-        }
+        await saveAvatar(lessonId, file);
+        refreshConfigurations(lessonId, "none");
         void queryClient.invalidateQueries({ queryKey: ["threadMessages", { lessonId }] });
         return lessonId;
       });
@@ -171,32 +178,31 @@ export const useAiMentorLessonForm = ({
 
     try {
       if (lessonToEdit) {
+        const { dirtyFields } = form.formState;
+        const isBaseLanguage = language === baseLanguage;
+        const mentor =
+          isBaseLanguage && dirtyFields.aiMentorConfiguration ? aiMentorConfiguration : undefined;
+        const judge =
+          isBaseLanguage && dirtyFields.aiJudgeConfiguration ? aiJudgeConfiguration : undefined;
+
         await updateAiMentorLesson({
-          data: { ...lessonValues, ...normalizedVoiceValues, language },
+          data: {
+            ...lessonValues,
+            ...normalizedVoiceValues,
+            language,
+            expectedRevision: getRevision(),
+            configuration:
+              mentor || judge
+                ? {
+                    mentor: mentor && mapAiMentorConfigurationDraftToBaseInput(mentor),
+                    judge: judge && mapAiJudgeConfigurationDraftToBaseInput(judge),
+                  }
+                : undefined,
+          },
           lessonId: lessonToEdit.id,
         });
-
-        if (
-          aiMentorConfiguration &&
-          form.formState.dirtyFields.aiMentorConfiguration &&
-          language === baseLanguage &&
-          onSaveStagedAiMentorConfiguration
-        ) {
-          await onSaveStagedAiMentorConfiguration(aiMentorConfiguration);
-        }
-
-        if (
-          aiJudgeConfiguration &&
-          form.formState.dirtyFields.aiJudgeConfiguration &&
-          language === baseLanguage &&
-          onSaveStagedAiJudgeConfiguration
-        ) {
-          await onSaveStagedAiJudgeConfiguration(aiJudgeConfiguration);
-        }
-
-        if (file !== undefined) {
-          await uploadAvatar({ lessonId: lessonToEdit?.id, file });
-        }
+        await saveAvatar(lessonToEdit.id, file);
+        refreshConfigurations(lessonToEdit.id, "active");
       } else {
         if (!aiMentorConfiguration || !aiJudgeConfiguration) return;
 
@@ -247,5 +253,6 @@ export const useAiMentorLessonForm = ({
     form,
     onSubmit,
     onDelete,
+    onConfigurationSaved: advance,
   };
 };

@@ -463,8 +463,20 @@ export class AdminLessonRepository {
                 ELSE ${lessons.displayOrder}
               END
               `,
+        // Moving a lesson does not change its content, so open editors stay valid.
+        contentRevision: sql`${lessons.contentRevision}`,
       })
       .where(eq(lessons.chapterId, chapterId));
+  }
+
+  /** For content kept in other tables, which the lesson's own update does not cover. */
+  async advanceContentRevision(lessonId: UUIDType) {
+    const [updated] = await this.db
+      .update(lessons)
+      .set({ contentRevision: sql`${lessons.contentRevision} + 1` })
+      .where(eq(lessons.id, lessonId))
+      .returning({ contentRevision: lessons.contentRevision });
+    return updated?.contentRevision;
   }
 
   async getLessonResourcesForLesson(

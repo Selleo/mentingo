@@ -6,12 +6,38 @@ let connection: Promise<IDBDatabase> | undefined;
 
 // Two editors under the same signed-in account must not delete each other's
 // unsaved draft. A tab's session storage survives a reload.
-function tabId() {
+let currentTab: Promise<string> | undefined;
+
+/** Resolves to false when another open tab already uses the id. */
+function claimTab(id: string) {
+  if (!navigator.locks) return Promise.resolve(true);
+  return new Promise<boolean>((resolve) => {
+    navigator.locks
+      .request(`${TAB_KEY}:${id}`, { ifAvailable: true }, (lock) => {
+        resolve(Boolean(lock));
+        // Held until the tab closes or reloads.
+        return lock ? new Promise<void>(() => undefined) : undefined;
+      })
+      .catch(() => resolve(true));
+  });
+}
+
+async function identifyTab() {
+  // Duplicating a tab copies its session storage, id included.
   const existing = sessionStorage.getItem(TAB_KEY);
-  if (existing) return existing;
+  if (existing && (await claimTab(existing))) return existing;
   const id = crypto.randomUUID();
   sessionStorage.setItem(TAB_KEY, id);
+  await claimTab(id);
   return id;
+}
+
+function tabId() {
+  currentTab ??= identifyTab().catch((error) => {
+    currentTab = undefined;
+    throw error;
+  });
+  return currentTab;
 }
 
 function openDatabase() {
@@ -35,8 +61,16 @@ function openDatabase() {
         store.delete(cursor.primaryKey);
         cursor.continue();
       };
+      // The browser can close the connection on its own, for example when storage is cleared.
+      database.onclose = () => {
+        connection = undefined;
+      };
       resolve(database);
     };
+  }).catch((error) => {
+    // Let the next edit try again instead of keeping the failure for the whole visit.
+    connection = undefined;
+    throw error;
   });
   return connection;
 }
@@ -46,7 +80,7 @@ export type Recovery<Document> = { base: Document; value: Document };
 // IndexedDB is best effort. A restricted browser can still save over HTTP.
 export async function writeRecovery<Document>(key: string, base: Document, value: Document | null) {
   try {
-    const id = tabId();
+    const id = await tabId();
     const database = await openDatabase();
     const store = database.transaction(DRAFTS, "readwrite").objectStore(DRAFTS);
     if (value) store.put({ base, value, updated: Date.now() }, [id, key]);
@@ -58,7 +92,7 @@ export async function writeRecovery<Document>(key: string, base: Document, value
 
 export async function readRecovery<Document>(key: string) {
   try {
-    const id = tabId();
+    const id = await tabId();
     const database = await openDatabase();
     return await new Promise<Recovery<Document> | undefined>((resolve) => {
       const store = database.transaction(DRAFTS).objectStore(DRAFTS);
