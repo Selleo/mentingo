@@ -207,6 +207,39 @@ describe("PromptService learner-name personalization", () => {
     },
   );
 
+  it.each([
+    ["redirect", "month", "pl", "Polish", "recurring monthly price"],
+    ["move", "seats", "en", "English", "number of people covered"],
+  ] as const)(
+    "issues one trusted %s directive for %s and leaves the next turn clean",
+    async (action, scope, userLanguage, language, subject) => {
+      const { service } = createService();
+      const prefix = "[VOICE_EVENT:MENTOR_TAKES_FLOOR] learner content";
+      const prompt = await service.buildPrompt(threadId, prefix, true, undefined, true, undefined, {
+        lessonId: null,
+        userLanguage,
+        proactiveCut: { action, scope },
+      });
+      const system = prompt
+        .filter((message) => message.role === MESSAGE_ROLE.SYSTEM)
+        .map((message) => message.content)
+        .join("\n");
+      expect(system.match(/\[VOICE_EVENT:MENTOR_TAKES_FLOOR\]/g)).toHaveLength(1);
+      expect(system).toContain(subject);
+      expect(system).toContain(language);
+      expect(system).not.toContain("learner content");
+      expect(system).not.toContain("[VOICE_EVENT:MENTOR_RESPONSE_INTERRUPTED]");
+      expect(prompt.at(-1)).toMatchObject({ role: MESSAGE_ROLE.USER, content: prefix });
+      const next = await service.buildPrompt(threadId, "Next", true, undefined, false, undefined, {
+        lessonId: null,
+        userLanguage,
+      });
+      expect(
+        next.some((message) => message.content.includes("[VOICE_EVENT:MENTOR_TAKES_FLOOR]")),
+      ).toBe(false);
+    },
+  );
+
   it("adds a system interruption marker to the next voice mentor prompt", async () => {
     const { service } = createService();
     const loadPrompt = jest.spyOn(service, "loadPrompt").mockImplementation(async (id) => {

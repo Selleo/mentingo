@@ -41,7 +41,14 @@ export type AudioOutputLifecycleEventPayload = {
   turnId?: string;
 };
 
+/** A server-confirmed transfer applies to this speech start only. */
+export type VoiceMentorFloorTransfer = Pick<
+  ClientSpeechBoundaryPayload,
+  "sessionRunId" | "boundarySeq"
+>;
+
 export type LearnerTranscriptionEventPayload = {
+  floorTransfer?: VoiceMentorFloorTransfer;
   text: string;
   turnId: string;
   segmentId: string;

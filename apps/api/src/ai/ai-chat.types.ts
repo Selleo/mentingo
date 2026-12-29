@@ -10,8 +10,15 @@ export type AiStreamMessageInput = {
   voiceSessionId?: string;
   voiceTurnId?: string;
   voiceTurnWasInterrupted?: boolean;
+  voiceProactiveCut?: AiVoiceProactiveCut;
   voiceDeliveryContext?: AiVoiceDeliveryContext;
   abortSignal?: AbortSignal;
+};
+
+/** Internal cause for this voice request only. Never accepted from a learner. */
+export type AiVoiceProactiveCut = {
+  action: "redirect" | "move";
+  scope: "month" | "seats";
 };
 
 export type AiVoiceDeliveryContext = {

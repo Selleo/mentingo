@@ -284,7 +284,7 @@ export function useVoiceMentor({
       restartInactivityTimer,
       clearInactivityTimer,
       finalizeTurnIfReady,
-      closeLearnerTurn: () => streamerRef.current?.closeLearnerTurn(),
+      closeLearnerTurn: (transfer) => streamerRef.current?.closeLearnerTurn(transfer),
       onLearnerTranscription: (text) => onLearnerTranscriptionRef.current?.(text),
       onAudioOutputAlignment: (incoming) => {
         const alignment = acceptMentorSpeechAlignment(mentorSpeechAlignmentRef.current, incoming);

@@ -26,6 +26,7 @@ import type {
   PcmChunkMeta,
   StreamInitPayload,
   VoiceEndpointingMode,
+  VoiceMentorFloorTransfer,
 } from "@repo/shared";
 import type { Socket } from "socket.io-client";
 
@@ -95,6 +96,7 @@ export class RealtimePCMStreamerWorklet {
   private readonly outboundOperations: Array<{ operation: () => void; seq?: number }> = [];
   private isPumpingOutbound = false;
   private speechBoundarySeq = 0;
+  private dropUntilSpeechEnd = false;
   private isSessionActive = false;
   private endpointingMode: VoiceEndpointingMode = VOICE_ENDPOINTING_MODE.CLIENT_VAD;
   private keepClientVadTurnOpen = false;
@@ -136,6 +138,7 @@ export class RealtimePCMStreamerWorklet {
     this.outboundOperations.length = 0;
     this.isPumpingOutbound = false;
     this.speechBoundarySeq = 0;
+    this.dropUntilSpeechEnd = false;
     this.isSessionActive = false;
     this.endpointingMode = VOICE_ENDPOINTING_MODE.CLIENT_VAD;
     this.keepClientVadTurnOpen = false;
@@ -184,6 +187,7 @@ export class RealtimePCMStreamerWorklet {
     this.outboundOperations.length = 0;
     this.isPumpingOutbound = false;
     this.speechBoundarySeq = 0;
+    this.dropUntilSpeechEnd = false;
     this.isSessionActive = false;
     this.endpointingMode =
       this.protocol.resolveEndpointingMode?.(context) ?? VOICE_ENDPOINTING_MODE.CLIENT_VAD;
@@ -287,6 +291,8 @@ export class RealtimePCMStreamerWorklet {
           return;
         }
 
+        // Keep VAD alive locally, but never send the rest of the interrupted sentence.
+        if (this.dropUntilSpeechEnd) return;
         const level = Number(probabilities.isSpeech) || 0;
         this.onLevelChange?.(this.isMuted ? 0 : Math.max(0, Math.min(1, level)));
 
@@ -392,6 +398,10 @@ export class RealtimePCMStreamerWorklet {
             return;
           }
 
+          if (this.dropUntilSpeechEnd) {
+            this.finishInterruptedSpeech();
+            return;
+          }
           this.isSpeaking = false;
           this.emitSpeechEndBoundary();
           return;
@@ -457,9 +467,24 @@ export class RealtimePCMStreamerWorklet {
     return ackPayload;
   }
 
-  closeLearnerTurn() {
-    if (!this.keepClientVadTurnOpen) {
+  /** Stop sending audio immediately and retain only the original VAD end notification. */
+  closeLearnerTurn(transfer?: VoiceMentorFloorTransfer) {
+    if (!this.keepClientVadTurnOpen || this.dropUntilSpeechEnd) {
       return;
+    }
+    if (transfer) {
+      if (!this.isSessionActive || transfer.sessionRunId !== this.sessionRunId) return;
+      if (this.isSpeaking && this.hasActiveSpeechSegment) {
+        if (transfer.boundarySeq !== this.speechBoundarySeq) return;
+        this.dropUntilSpeechEnd = true;
+        this.pendingSamples = [];
+        this.preSpeechSamples = [];
+        this.onLevelChange?.(0);
+        return;
+      }
+
+      // An in-flight end can cross the server's transfer. Never close a newer turn.
+      if (transfer.boundarySeq + 1 !== this.speechBoundarySeq) return;
     }
 
     this.pendingSamples = [];
@@ -469,7 +494,15 @@ export class RealtimePCMStreamerWorklet {
     this.vadEndDeferral = createVadEndDeferralState();
   }
 
+  /** Close the original boundary without a final audio chunk or old pre-roll. */
+  private finishInterruptedSpeech() {
+    this.dropUntilSpeechEnd = false;
+    this.pendingSamples = [];
+    this.completeActiveSpeechSegment();
+  }
+
   async setMuted(isMuted: boolean) {
+    if (this.dropUntilSpeechEnd && isMuted) this.finishInterruptedSpeech();
     this.isMuted = isMuted;
     this.pendingSamples = [];
     this.preSpeechSamples = [];
@@ -526,6 +559,7 @@ export class RealtimePCMStreamerWorklet {
     this.outboundOperations.length = 0;
     this.isPumpingOutbound = false;
     this.speechBoundarySeq = 0;
+    this.dropUntilSpeechEnd = false;
     this.isSessionActive = false;
     this.endpointingMode = VOICE_ENDPOINTING_MODE.CLIENT_VAD;
     this.keepClientVadTurnOpen = false;

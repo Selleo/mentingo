@@ -116,6 +116,9 @@ describe("createVoiceMentorSocketHandlers", () => {
 
     expect(closeLearnerTurn).toHaveBeenCalledOnce();
     expect(onLearnerTranscription).toHaveBeenCalledWith(revision);
+    const floorTransfer = { sessionRunId: "run-2", boundarySeq: 3 };
+    handlers[VOICE_SOCKET_EVENT.LEARNER_TRANSCRIPTION]({ ...revision, floorTransfer });
+    expect(closeLearnerTurn).toHaveBeenLastCalledWith(floorTransfer);
   });
 
   it("keeps capture open while forwarding a partial learner transcript", () => {

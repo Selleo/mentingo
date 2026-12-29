@@ -83,6 +83,11 @@ export const voiceMentorInterruptionPolicySchema = Type.Object({}, { additionalP
 
 export const voiceMentorInterruptionEventSchema = Type.Object({}, { additionalProperties: false });
 
+export const voiceMentorProactiveCutSchema = Type.Object(
+  { instruction: Type.String(), language: Type.String() },
+  { additionalProperties: false },
+);
+
 export const learnerNameAddonSchema = Type.Object({
   learnerFirstName: Type.String({ minLength: 1 }),
   language: Type.String({ minLength: 1 }),
@@ -149,6 +154,7 @@ export const PROMPT_MAP = {
   voiceMentorTimingAddon: voiceMentorTimingAddonSchema,
   voiceMentorInterruptionPolicy: voiceMentorInterruptionPolicySchema,
   voiceMentorInterruptionEvent: voiceMentorInterruptionEventSchema,
+  voiceMentorProactiveCut: voiceMentorProactiveCutSchema,
   learnerNameAddon: learnerNameAddonSchema,
   aiJudgeConfigurationGeneratorBase: aiJudgeConfigurationGeneratorBaseSchema,
   aiJudgeConfigurationGeneratorCreate: aiJudgeConfigurationGeneratorModeSchema,

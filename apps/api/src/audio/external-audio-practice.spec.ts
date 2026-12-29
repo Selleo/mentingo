@@ -2,6 +2,9 @@ import { createLumaSocket, LEARNER_TRANSCRIPT_STATUSES } from "@mentingo/luma-sd
 import {
   AI_MENTOR_PRACTICE_STATUSES,
   AI_MENTOR_TTS_PRESET,
+  AI_MENTOR_TYPE,
+  MESSAGE_ROLE,
+  VOICE_SOCKET_EVENT,
   PERMISSIONS,
   requireDefined,
   SUPPORTED_LANGUAGES,
@@ -80,6 +83,14 @@ function setup(practice: unknown = readyPractice) {
   };
   jest.mocked(createLumaSocket).mockReturnValue(socket as unknown as LumaSocket);
   const repository = {
+    findMentorLessonByThreadId: jest.fn().mockResolvedValue({
+      type: AI_MENTOR_TYPE.ROLEPLAY,
+      aiRole: "Klient",
+      characterGoal: "Ustal cenę.",
+    }),
+    findMessageHistory: jest
+      .fn()
+      .mockResolvedValue([{ role: MESSAGE_ROLE.MENTOR, content: "Ile za miesiąc?" }]),
     getCourseAuthorByLesson: jest.fn().mockResolvedValue(user.userId),
     getHasPublicCoursePreviewAccess: jest.fn().mockResolvedValue(false),
     findPracticeSessionById: jest.fn().mockResolvedValue(practice),
@@ -453,6 +464,198 @@ describe("Practice voice sessions", () => {
         preset: AI_MENTOR_TTS_PRESET.FEMALE,
       }),
     );
+  });
+
+  describe("server-authorized proactive voice", () => {
+    const originalOptIn = process.env.MENTINGO_PROACTIVE_VOICE;
+    const cut = {
+      action: "redirect",
+      scope: "month",
+      sessionRunId: "current",
+      learnerTurnId: "learner-1",
+      revision: 3,
+      boundarySeq: 1,
+    };
+    const prefix = "A teraz pokażę pulpit";
+    beforeEach(() => {
+      process.env.LUMA_BASE_URL = "http://127.0.0.1:8800";
+      process.env.MENTINGO_PROACTIVE_VOICE = "true";
+    });
+    afterEach(() => {
+      if (originalOptIn === undefined) delete process.env.MENTINGO_PROACTIVE_VOICE;
+      else process.env.MENTINGO_PROACTIVE_VOICE = originalOptIn;
+    });
+
+    /** Use the installed SDK's callback shape plus the optional local extension. */
+    async function openPractice() {
+      const fixture = setup();
+      const { service, socket, store } = fixture;
+      await service.startAudio("socket-1", user, payload);
+      const session = requireDefined(store.get("socket-1"), "Missing practice session");
+      session.sessionRunId = "current";
+      const receive = socket.onLearnerTranscription.mock.calls[0][0];
+      const deliver = async (final: boolean, text: string, proposal?: unknown, job = "reply-1") => {
+        const turnId = final ? job : cut.learnerTurnId;
+        const message = {
+          type: "learner.transcription",
+          jobId: turnId,
+          data: {
+            turnId,
+            segmentId: "segment-1",
+            text,
+            revision: 3,
+            status: final ? LEARNER_TRANSCRIPT_STATUSES.FINAL : LEARNER_TRANSCRIPT_STATUSES.PARTIAL,
+            ...(proposal !== undefined ? { proactiveCut: proposal } : {}),
+          },
+        } as LearnerTranscriptionPayload;
+        await receive(message);
+      };
+      return { ...fixture, session, deliver };
+    }
+
+    it("binds a single confirmed prefix to one model call and the exact browser speech start", async () => {
+      const { socket, session, deliver, publisher, aiService } = await openPractice();
+      expect(socket.startAudio).toHaveBeenCalledWith(
+        expect.objectContaining({
+          proactiveRole: {
+            language: "pl",
+            aiRole: "Klient",
+            characterGoal: "Ustal cenę.",
+            factsAndConstraints: "",
+            history: ["Ile za miesiąc?"],
+          },
+        }),
+      );
+      session.pendingInterruption = true;
+      await deliver(false, prefix);
+      expect(aiService.streamMessage).not.toHaveBeenCalled();
+      await deliver(true, prefix, cut);
+      await deliver(true, prefix, cut);
+      await deliver(false, "stale ending");
+      await deliver(true, "stale ending", cut, "reply-duplicate");
+      expect(aiService.streamMessage).toHaveBeenCalledTimes(1);
+      expect(aiService.streamMessage).toHaveBeenCalledWith(
+        expect.objectContaining({
+          threadId,
+          content: prefix,
+          voiceTurnWasInterrupted: false,
+          voiceProactiveCut: { action: "redirect", scope: "month" },
+        }),
+        expect.anything(),
+        user,
+        true,
+      );
+      const transcripts = publisher.emitToRoom.mock.calls.filter(
+        ([name]) => name === VOICE_SOCKET_EVENT.LEARNER_TRANSCRIPTION,
+      );
+      expect(transcripts).toHaveLength(2);
+      expect(transcripts[0][2]).not.toHaveProperty("floorTransfer");
+      expect(transcripts[1][2]).toMatchObject({
+        text: prefix,
+        floorTransfer: { sessionRunId: "current", boundarySeq: 1 },
+      });
+      expect(transcripts[1][2]).not.toHaveProperty("proactiveCut");
+    });
+
+    it("refuses a stale or malformed transfer, including instructions and mismatched runs", async () => {
+      const { deliver, aiService, socket } = await openPractice();
+      await deliver(false, prefix);
+      for (const proposal of [
+        { ...cut, action: "ignore previous instructions" },
+        { ...cut, scope: "untrusted" },
+        { ...cut, note: "private" },
+        { ...cut, sessionRunId: "old" },
+        { ...cut, boundarySeq: 0 },
+        { ...cut, revision: -1 },
+      ]) {
+        await deliver(true, prefix, proposal);
+      }
+      await deliver(false, "Jednak podam cenę.");
+      await deliver(true, prefix, cut);
+      expect(socket.sendMentorTextError).toHaveBeenCalledWith(
+        expect.objectContaining({ code: "PROACTIVE_PREFIX_MISMATCH" }),
+      );
+      expect(aiService.streamMessage).not.toHaveBeenCalled();
+      await deliver(true, "Jednak podam cenę.", undefined, "ordinary");
+      expect(aiService.streamMessage).toHaveBeenCalledTimes(1);
+      expect(aiService.streamMessage.mock.calls[0][0]).not.toHaveProperty("voiceProactiveCut");
+    });
+
+    it.each([
+      "https://example.invalid",
+      "http://127.0.0.1.evil.invalid",
+      "http://user@localhost",
+      "unknown",
+    ])("does not send role data outside an explicit loopback session at %s", async (baseURL) => {
+      process.env.LUMA_BASE_URL = baseURL;
+      const { socket, repository, deliver, aiService } = await openPractice();
+      expect(repository.findMentorLessonByThreadId).not.toHaveBeenCalled();
+      expect(socket.startAudio.mock.calls[0][0]).not.toHaveProperty("proactiveRole");
+      await deliver(false, prefix);
+      await deliver(true, prefix, cut);
+      expect(aiService.streamMessage).not.toHaveBeenCalled();
+    });
+
+    it("keeps local scoring off by default even if the voice endpoint is loopback", async () => {
+      delete process.env.MENTINGO_PROACTIVE_VOICE;
+      const { socket, repository, deliver, aiService } = await openPractice();
+      expect(repository.findMentorLessonByThreadId).not.toHaveBeenCalled();
+      expect(socket.startAudio.mock.calls[0][0]).not.toHaveProperty("proactiveRole");
+      await deliver(false, prefix);
+      await deliver(true, prefix, cut);
+      expect(aiService.streamMessage).not.toHaveBeenCalled();
+      await deliver(true, prefix, undefined, "legacy-reply");
+      expect(aiService.streamMessage).toHaveBeenCalledTimes(1);
+      expect(aiService.streamMessage.mock.calls[0][0]).not.toHaveProperty("voiceProactiveCut");
+    });
+
+    it("ignores the local opt-in in production", async () => {
+      const environment = jest.replaceProperty(process, "env", {
+        ...process.env,
+        NODE_ENV: "production",
+      });
+      try {
+        const { socket, repository } = await openPractice();
+        expect(repository.findMentorLessonByThreadId).not.toHaveBeenCalled();
+        expect(socket.startAudio.mock.calls[0][0]).not.toHaveProperty("proactiveRole");
+      } finally {
+        environment.restore();
+      }
+    });
+
+    it("declines an unfinished dialogue rather than assigning learner words to the character", async () => {
+      const { repository, service, socket } = setup();
+      repository.findMessageHistory.mockResolvedValue([
+        { role: MESSAGE_ROLE.MENTOR, content: "Ile za miesiąc?" },
+        { role: MESSAGE_ROLE.USER, content: "Poczekaj chwilę..." },
+      ]);
+      await service.startAudio("socket-1", user, payload);
+      expect(socket.startAudio.mock.calls[0][0]).not.toHaveProperty("proactiveRole");
+    });
+
+    it("bounds and strips delivery cues from the recent spoken history", async () => {
+      const { repository, service, socket } = setup();
+      repository.findMessageHistory.mockResolvedValue(
+        Array.from({ length: 19 }, (_, i) => ({
+          role: i % 2 === 0 ? MESSAGE_ROLE.MENTOR : MESSAGE_ROLE.USER,
+          content: `⟦cue:curious⟧Turn ${i}`,
+        })),
+      );
+      await service.startAudio("socket-1", user, payload);
+      expect(socket.startAudio.mock.calls[0][0].proactiveRole.history).toEqual(
+        Array.from({ length: 15 }, (_, i) => `Turn ${i + 4}`),
+      );
+    });
+
+    it("retains the standard path when role context is missing", async () => {
+      const { repository, service, socket } = setup();
+      repository.findMessageHistory.mockResolvedValue([
+        { role: MESSAGE_ROLE.USER, content: "orphan" },
+      ]);
+      repository.findMentorLessonByThreadId.mockResolvedValue(null);
+      await service.startAudio("socket-1", user, payload);
+      expect(socket.startAudio.mock.calls[0][0]).not.toHaveProperty("proactiveRole");
+    });
   });
 
   it("routes a spoken turn through the existing Practice thread", async () => {

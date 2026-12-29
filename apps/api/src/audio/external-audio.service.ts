@@ -32,6 +32,8 @@ import {
 import { Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import {
   AI_MENTOR_PRACTICE_STATUSES,
+  AI_MENTOR_TYPE,
+  MESSAGE_ROLE,
   AI_MENTOR_TTS_PRESET,
   AI_MENTOR_VOICE_MODE,
   PERMISSIONS,
@@ -49,6 +51,7 @@ import { canPreviewAiMentorLesson } from "src/ai/utils/ai-mentor-preview-access"
 import { OPENAI_MODELS, THREAD_STATUS } from "src/ai/utils/ai.type";
 import { stripVoiceControlTags, VoiceMarkupDisplayParser } from "src/ai/utils/voiceControlTags";
 import { ExternalAudioSessionStore } from "src/audio/external-audio-session.store";
+import { isProactiveVoiceLocal, parseProactiveCut } from "src/audio/utils/proactive-voice";
 import { hasAnyPermission } from "src/common/permissions/permission.utils";
 import { EnvService } from "src/env/services/env.service";
 import { InstallationSigningService } from "src/integration/installation-signing.service";
@@ -75,6 +78,7 @@ import type {
 } from "src/audio/types/external-audio-session.types";
 import type {
   ExternalAudioStartResult,
+  VoiceMentorProactiveRole,
   VoiceMentorSessionContext,
   VoiceMentorStartConfig,
 } from "src/audio/types/external-audio.types";
@@ -298,6 +302,7 @@ export class ExternalAudioService {
     return false;
   }
 
+  /** Start only an authorized voice session. Client input cannot supply role data. */
   private async startAudioForVoiceMentor(
     sessionId: string,
     currentUser: WsUser,
@@ -335,6 +340,9 @@ export class ExternalAudioService {
     }
 
     const voiceStartConfig = this.resolveVoiceStartConfig(context.voiceConfig);
+    const proactiveRole = isProactiveVoiceLocal(baseURL)
+      ? await this.resolveProactiveRole(context)
+      : undefined;
 
     const proof = await this.installationSigningService.signVoiceSession(
       currentUser.tenantId,
@@ -364,6 +372,15 @@ export class ExternalAudioService {
       practiceSessionId: payload.practiceSessionId,
       userId: currentUser.userId,
       sessionRunId: null,
+      ...(proactiveRole
+        ? {
+            proactive: {
+              currentPartial: null,
+              completedJobs: new Set<string>(),
+              consumedLearnerTurns: new Set<string>(),
+            },
+          }
+        : {}),
       recoveryState: EXTERNAL_AUDIO_RECOVERY_STATE.CONNECTED,
       recoveryAttempt: 0,
       recoveryRequestPending: false,
@@ -385,9 +402,53 @@ export class ExternalAudioService {
     this.sessionStore.set(session);
 
     socket.connect();
-    socket.startAudio(this.buildStartAudioPayload(payload, context.language, voiceStartConfig));
+    const request = {
+      ...this.buildStartAudioPayload(payload, context.language, voiceStartConfig),
+      ...(proactiveRole ? { proactiveRole } : {}),
+    };
+    socket.startAudio(request);
 
     return { ok: true };
+  }
+
+  /** Read the authorized roleplay and the actual conversation. Never invent an opening question. */
+  private async resolveProactiveRole(
+    context: VoiceMentorSessionContext,
+  ): Promise<VoiceMentorProactiveRole | undefined> {
+    const { threadId, language } = context;
+    if (language !== SUPPORTED_LANGUAGES.EN && language !== SUPPORTED_LANGUAGES.PL) return;
+    try {
+      const lesson = await this.aiRepository.findMentorLessonByThreadId(threadId, language);
+      if (lesson?.type !== AI_MENTOR_TYPE.ROLEPLAY) return;
+      const aiRole = lesson.aiRole?.trim();
+      const characterGoal = lesson.characterGoal?.trim();
+      if (!aiRole || !characterGoal) return;
+      const factsAndConstraints = [lesson.factsAndConstraints, lesson.additionalInstructions]
+        .filter(Boolean)
+        .join("\n")
+        .trim();
+      const messages = await this.aiRepository.findMessageHistory(threadId, false);
+      const recent = messages.slice(-15);
+      if (recent.length % 2 === 0 && recent[0]?.role === MESSAGE_ROLE.USER) recent.shift();
+      const history: string[] = [];
+      for (const [index, message] of recent.entries()) {
+        const expected = index % 2 === 0 ? MESSAGE_ROLE.MENTOR : MESSAGE_ROLE.USER;
+        const text = stripVoiceControlTags(message.content).trim();
+        if (message.role !== expected || !text) return;
+        history.push(text);
+      }
+      if (history.length > 0 && history.length % 2 === 0) return;
+      if (
+        [aiRole, characterGoal, factsAndConstraints, ...history].some((text) => text.length > 4096)
+      )
+        return;
+      const role = { language, aiRole, characterGoal, factsAndConstraints, history };
+      if (Buffer.byteLength(JSON.stringify(role), "utf8") > 26000) return;
+      return role;
+    } catch {
+      this.logger.warn("Optional local voice profile unavailable. Continuing with standard turns.");
+      return;
+    }
   }
 
   private async resolveVoiceMentorContext(
@@ -531,6 +592,7 @@ export class ExternalAudioService {
         this.handleReconnectError(session, payload);
       },
       learnerTranscription: async (payload) => {
+        if (this.sessionStore.get(session.sessionId) !== session) return;
         await this.handleLearnerTranscription(session.sessionId, payload);
       },
       audioOutputAlignment: (payload) => {
@@ -838,6 +900,7 @@ export class ExternalAudioService {
     }
   }
 
+  /** Commit each accepted learner prefix once and stream a character response on its job. */
   private async handleLearnerTranscription(
     sessionId: string,
     payload: LearnerTranscriptionPayload,
@@ -852,6 +915,47 @@ export class ExternalAudioService {
       return;
     }
 
+    const proactive = session.proactive;
+    const isPartial = payload.data.status === LEARNER_TRANSCRIPT_STATUSES.PARTIAL;
+    const rawCut = "proactiveCut" in payload.data ? payload.data.proactiveCut : undefined;
+    const cut = parseProactiveCut(rawCut);
+    if (proactive?.completedJobs.has(payload.jobId)) return;
+    if (proactive?.consumedLearnerTurns.has(payload.data.turnId)) return;
+    if (rawCut != null) {
+      if (
+        !cut ||
+        !proactive ||
+        isPartial ||
+        payload.data.status !== LEARNER_TRANSCRIPT_STATUSES.FINAL ||
+        payload.data.turnId !== payload.jobId ||
+        cut.sessionRunId !== session.sessionRunId ||
+        proactive.consumedLearnerTurns.has(cut.learnerTurnId)
+      )
+        return;
+      if (
+        proactive.currentPartial?.learnerTurnId !== cut.learnerTurnId ||
+        proactive.currentPartial.text !== text
+      ) {
+        session.socket.sendMentorTextError({
+          type: "mentor.text.error",
+          jobId: payload.jobId,
+          code: "PROACTIVE_PREFIX_MISMATCH",
+          message: "No matching live learner prefix",
+          retryable: false,
+        });
+        return;
+      }
+    }
+    if (proactive && isPartial) {
+      proactive.currentPartial = { learnerTurnId: payload.data.turnId, text };
+    } else if (proactive) {
+      proactive.completedJobs.add(payload.jobId);
+      if (proactive.currentPartial) {
+        proactive.consumedLearnerTurns.add(proactive.currentPartial.learnerTurnId);
+      }
+      proactive.currentPartial = null;
+    }
+
     this.emitLearnerTranscription(sessionId, {
       text,
       jobId: payload.jobId,
@@ -859,9 +963,12 @@ export class ExternalAudioService {
       segmentId: payload.data.segmentId,
       revision: payload.data.revision,
       status: payload.data.status,
+      ...(cut
+        ? { floorTransfer: { sessionRunId: cut.sessionRunId, boundarySeq: cut.boundarySeq } }
+        : {}),
     });
 
-    if (payload.data.status === LEARNER_TRANSCRIPT_STATUSES.PARTIAL) {
+    if (isPartial) {
       return;
     }
 
@@ -869,7 +976,7 @@ export class ExternalAudioService {
 
     session.activeTurnId = payload.jobId ?? null;
     session.pendingTtsTrigger = false;
-    const voiceTurnWasInterrupted = session.pendingInterruption;
+    const voiceTurnWasInterrupted = !cut && session.pendingInterruption;
     session.pendingInterruption = false;
     const abortController = new AbortController();
     session.activeMentorStream = {
@@ -890,6 +997,7 @@ export class ExternalAudioService {
             voiceSessionId: sessionId,
             voiceTurnId: payload.jobId,
             voiceTurnWasInterrupted,
+            ...(cut ? { voiceProactiveCut: { action: cut.action, scope: cut.scope } } : {}),
             voiceDeliveryContext,
             abortSignal: abortController.signal,
           },

@@ -275,6 +275,7 @@ export class AiService {
     this.promptService.prepareVoiceTemplates();
   }
 
+  /** Validate ownership and build one prompt for Core or delegated voice generation. */
   async streamMessage(
     data: AiStreamMessageInput,
     model: OpenAIModels,
@@ -328,7 +329,11 @@ export class AiService {
               data.voiceTurnWasInterrupted,
               data.voiceDeliveryContext,
               isVoiceMentor
-                ? { lessonId: authorizedLessonId, userLanguage: thread.userLanguage }
+                ? {
+                    lessonId: authorizedLessonId,
+                    userLanguage: thread.userLanguage,
+                    ...(data.voiceProactiveCut ? { proactiveCut: data.voiceProactiveCut } : {}),
+                  }
                 : undefined,
             );
 

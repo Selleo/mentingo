@@ -13,6 +13,15 @@ export type VoiceMentorSessionContext = {
   };
 };
 
+/** Server-owned data for the local proactive scorer. */
+export type VoiceMentorProactiveRole = {
+  language: "pl" | "en";
+  aiRole: string;
+  characterGoal: string;
+  factsAndConstraints: string;
+  history: string[];
+};
+
 export type VoiceMentorStartConfig = {
   preset?: AiMentorTTSPreset;
   customTtsReference?: string;

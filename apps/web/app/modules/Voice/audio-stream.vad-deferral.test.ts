@@ -239,6 +239,83 @@ describe("RealtimePCMStreamerWorklet VAD end deferral", () => {
     expect(internals.pendingSamples).toHaveLength(0);
   });
 
+  it("drops the interrupted tail, keeps one VAD end and starts cleanly on the next utterance", async () => {
+    const { callbacks, internals, socket, streamer } = await createHarness({
+      keepClientVadTurnOpen: true,
+    });
+    callbacks.onSpeechRealStart();
+    callbacks.onFrameProcessed({ isSpeech: 1 }, energeticFrame());
+    internals.pendingSamples = [12, 13];
+    const transfer = { sessionRunId: "run-1", boundarySeq: 1 };
+    streamer.closeLearnerTurn(transfer);
+    streamer.closeLearnerTurn(transfer);
+    callbacks.onFrameProcessed({ isSpeech: 1 }, energeticFrame());
+    callbacks.onSpeechRealStart();
+    callbacks.onSpeechEnd();
+    callbacks.onSpeechEnd();
+    expect(internals.hasActiveSpeechSegment).toBe(false);
+    expect(internals.pendingSamples).toHaveLength(0);
+    callbacks.onSpeechRealStart();
+    streamer.closeLearnerTurn(transfer);
+    callbacks.onFrameProcessed({ isSpeech: 1 }, energeticFrame());
+    callbacks.onSpeechEnd();
+    socket.connected = true;
+    await internals.pumpOutbound();
+    expect(socket.emitted.map((item) => item.event)).toEqual([
+      "speech.start",
+      "chunk",
+      "speech.end",
+      "speech.start",
+      "chunk",
+      "speech.end",
+    ]);
+    expect(socket.emitted[2].args[0]).toMatchObject({ boundarySeq: 2, lastAudioSeq: 1 });
+    expect(socket.emitted[4].args[0]).toMatchObject({ seq: 2, samples: 512 });
+  });
+
+  it("ignores an old run and closes the matching end once when muted", async () => {
+    const { callbacks, internals, socket, streamer } = await createHarness({
+      keepClientVadTurnOpen: true,
+    });
+    callbacks.onSpeechRealStart();
+    streamer.closeLearnerTurn({ sessionRunId: "old", boundarySeq: 1 });
+    callbacks.onFrameProcessed({ isSpeech: 1 }, energeticFrame());
+    streamer.closeLearnerTurn({ sessionRunId: "run-1", boundarySeq: 1 });
+    callbacks.onFrameProcessed({ isSpeech: 1 }, energeticFrame());
+    await streamer.setMuted(true);
+    callbacks.onSpeechEnd();
+    await streamer.setMuted(false);
+    callbacks.onSpeechRealStart();
+    callbacks.onFrameProcessed({ isSpeech: 1 }, energeticFrame());
+    socket.connected = true;
+    await internals.pumpOutbound();
+    expect(socket.emitted.map((item) => item.event)).toEqual([
+      "speech.start",
+      "chunk",
+      "speech.end",
+      "speech.start",
+      "chunk",
+    ]);
+  });
+
+  it("accepts a transfer that crossed its end without emitting a second end", async () => {
+    const { callbacks, internals, socket, streamer } = await createHarness({
+      keepClientVadTurnOpen: true,
+    });
+    callbacks.onSpeechRealStart();
+    callbacks.onFrameProcessed({ isSpeech: 1 }, energeticFrame());
+    callbacks.onSpeechEnd();
+    streamer.closeLearnerTurn({ sessionRunId: "run-1", boundarySeq: 1 });
+    expect(internals.hasActiveSpeechSegment).toBe(false);
+    socket.connected = true;
+    await internals.pumpOutbound();
+    expect(socket.emitted.map((item) => item.event)).toEqual([
+      "speech.start",
+      "chunk",
+      "speech.end",
+    ]);
+  });
+
   it("retains VAD redemption for finite dictation segments", async () => {
     const { callbacks } = await createHarness();
 

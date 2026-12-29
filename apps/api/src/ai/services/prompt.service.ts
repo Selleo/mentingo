@@ -14,13 +14,14 @@ import { MessageService } from "src/ai/services/message.service";
 import { RagService } from "src/ai/services/rag.service";
 import { TokenService } from "src/ai/services/token.service";
 import { MESSAGE_ROLE, OPENAI_MODELS } from "src/ai/utils/ai.type";
+import { proactiveVoiceInstruction } from "src/ai/utils/proactive-voice-instruction";
 import { EnvService } from "src/env/services/env.service";
 import { aiMentorThreads } from "src/storage/schema";
 
 import type { OnModuleInit } from "@nestjs/common";
 import type { promptId } from "@repo/prompts";
 import type { Static } from "@sinclair/typebox";
-import type { AiVoiceDeliveryContext } from "src/ai/ai-chat.types";
+import type { AiVoiceDeliveryContext, AiVoiceProactiveCut } from "src/ai/ai-chat.types";
 import type { ThreadOwnershipBody } from "src/ai/utils/ai.schema";
 import type { MessageRole } from "src/ai/utils/ai.type";
 import type { CompiledTemplate } from "src/ai/utils/prompt.type";
@@ -61,6 +62,7 @@ export class PromptService implements OnModuleInit {
     });
   }
 
+  /** Keep trusted live voice events separate from persisted learner content and history. */
   async buildPrompt(
     threadId: UUIDType,
     content: string,
@@ -68,9 +70,13 @@ export class PromptService implements OnModuleInit {
     tempMessageId?: string,
     voiceTurnWasInterrupted: boolean = false,
     voiceDeliveryContext?: AiVoiceDeliveryContext,
-    authorizedTurn?: { lessonId: UUIDType | null; userLanguage: SupportedLanguages },
+    authorizedTurn?: {
+      lessonId: UUIDType | null;
+      userLanguage: SupportedLanguages;
+      proactiveCut?: AiVoiceProactiveCut;
+    },
   ) {
-    const [{ history }, systemPrompt, summary, { lessonId }] = await Promise.all([
+    const [{ history: priorMessages }, systemPrompt, summary, { lessonId }] = await Promise.all([
       this.messageService.findMessageHistory(threadId, false),
       this.aiRepository.findFirstMessageByRoleAndThread(threadId, MESSAGE_ROLE.SYSTEM),
       this.aiRepository.findFirstMessageByRoleAndThread(threadId, MESSAGE_ROLE.SUMMARY),
@@ -111,11 +117,18 @@ export class PromptService implements OnModuleInit {
         content: voiceMentorAddon,
       });
 
+      const cut = authorizedTurn?.proactiveCut;
+      const interruptionGuidance = cut
+        ? this.loadBundledPrompt("voiceMentorProactiveCut", {
+            instruction: proactiveVoiceInstruction(cut),
+            language: thread.userLanguage === "pl" ? "Polish" : "English",
+          })
+        : await this.loadPrompt("voiceMentorInterruptionPolicy", {});
       metaMessages.push({
         id: "",
         role: MESSAGE_ROLE.SYSTEM,
         userName: null,
-        content: await this.loadPrompt("voiceMentorInterruptionPolicy", {}),
+        content: interruptionGuidance,
       });
 
       if (voiceDeliveryContext) {
@@ -144,7 +157,7 @@ export class PromptService implements OnModuleInit {
         });
       }
 
-      if (voiceTurnWasInterrupted) {
+      if (voiceTurnWasInterrupted && !cut) {
         const voiceMentorInterruptionEvent = await this.loadPrompt(
           "voiceMentorInterruptionEvent",
           {},
@@ -167,7 +180,8 @@ export class PromptService implements OnModuleInit {
       });
     }
 
-    history.unshift(...metaMessages);
+    // A one-turn voice event must never mutate the message service’s history.
+    const history = [...metaMessages, ...priorMessages];
 
     const lastHistoryEntry = history[history.length - 1];
     const contextInfo = content + (lastHistoryEntry?.content ?? "");

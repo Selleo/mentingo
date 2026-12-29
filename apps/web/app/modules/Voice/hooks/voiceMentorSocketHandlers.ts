@@ -29,7 +29,7 @@ type VoiceMentorSocketHandlerDependencies = {
   restartInactivityTimer: () => void;
   clearInactivityTimer: () => void;
   finalizeTurnIfReady: () => void;
-  closeLearnerTurn: () => void;
+  closeLearnerTurn: (transfer?: LearnerTranscriptionEventPayload["floorTransfer"]) => void;
   onLearnerTranscription?: (revision: LearnerTranscriptionEventPayload) => void;
   onAudioOutputAlignment?: (alignment: AudioOutputAlignmentEventPayload) => void;
   onMentorResponseDelta?: (text: string) => void;
@@ -145,7 +145,8 @@ export function createVoiceMentorSocketHandlers({
 
       onLearnerTranscription?.({ ...payload, text });
       if (payload.status === LEARNER_TRANSCRIPT_STATUSES.FINAL) {
-        closeLearnerTurn();
+        if (payload.floorTransfer) closeLearnerTurn(payload.floorTransfer);
+        else closeLearnerTurn();
       }
     },
     [VOICE_SOCKET_EVENT.MENTOR_RESPONSE_DELTA]: (payload) => {

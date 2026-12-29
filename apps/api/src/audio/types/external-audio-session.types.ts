@@ -41,6 +41,11 @@ export type ExternalAudioSession = {
   practiceSessionId?: UUIDType;
   userId: UUIDType;
   sessionRunId: string | null;
+  proactive?: {
+    currentPartial: { learnerTurnId: string; text: string } | null;
+    completedJobs: Set<string>;
+    consumedLearnerTurns: Set<string>;
+  };
   recoveryState: ExternalAudioRecoveryState;
   recoveryAttempt: number;
   recoveryRequestPending: boolean;
