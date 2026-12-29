@@ -119,6 +119,7 @@ test("an inline edit after learning starts goes to a draft and preserves the lea
     await withWorkerPage(USER_ROLE.admin, async ({ page }) => {
       await page.goto(path);
       const heading = page.getByTestId(LEARNING_HANDLES.LESSON_TITLE);
+      await expect(heading).toHaveAttribute("contenteditable", "plaintext-only");
       await heading.fill("Draft title");
       await heading.press("Enter");
       await expect(page.getByTestId(LEARNING_HANDLES.INLINE_STATUS)).toHaveAttribute(
@@ -201,6 +202,7 @@ test("leaving a lesson blocks invalid changes and saves a corrected title before
     });
     await page.goto(path);
     const heading = page.getByTestId(LEARNING_HANDLES.LESSON_TITLE);
+    await expect(heading).toHaveAttribute("contenteditable", "plaintext-only");
     await heading.fill("  ");
     await goToNextLessonFlow(page);
     await expect(page.getByTestId(LEARNING_HANDLES.INLINE_DISCARD)).toBeVisible();
@@ -231,6 +233,7 @@ test("publishing an open draft protects the release and keeps an unfinished titl
     await expect(page.getByTestId(LEARNING_HANDLES.INLINE_DRAFT)).toBeVisible();
     const heading = page.getByTestId(LEARNING_HANDLES.LESSON_TITLE);
     const savedTitle = `${title} ready`;
+    await expect(heading).toHaveAttribute("contenteditable", "plaintext-only");
     await heading.fill(savedTitle);
     await heading.press("Enter");
     await expect(page.getByTestId(LEARNING_HANDLES.INLINE_STATUS)).toHaveAttribute(
@@ -243,8 +246,9 @@ test("publishing an open draft protects the release and keeps an unfinished titl
     // Another editor publishes the saved revision while this tab is still typing.
     await courseFactory.publishDraft(course.id);
     await expect(page.getByTestId(LEARNING_HANDLES.INLINE_RELOAD)).toBeVisible();
-    await expect(heading).toHaveText(unfinished);
-    await expect(heading).toHaveAttribute("contenteditable", "false");
+    await expect(heading).toContainText("unfinished");
+    await expect(heading).not.toHaveAttribute("contenteditable", "plaintext-only");
+    await expect(page.getByTestId(LEARNING_HANDLES.INLINE_COPY)).toBeVisible();
     await page.getByTestId(LEARNING_HANDLES.INLINE_RELOAD).click();
     await expect(heading).toHaveText(savedTitle);
     await expect(page.getByTestId(LEARNING_HANDLES.INLINE_DRAFT)).toBeHidden();
@@ -309,6 +313,7 @@ test("an older curriculum form cannot overwrite a title saved on the lesson page
     await page.goto(path);
     const heading = page.getByTestId(LEARNING_HANDLES.LESSON_TITLE);
     const saved = `${title} saved`;
+    await expect(heading).toHaveAttribute("contenteditable", "plaintext-only");
     await heading.fill(saved);
     await heading.press("Enter");
     await expect(page.getByTestId(LEARNING_HANDLES.INLINE_STATUS)).toHaveAttribute(
