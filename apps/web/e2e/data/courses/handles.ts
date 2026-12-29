@@ -238,7 +238,7 @@ export const COURSE_OVERVIEW_HANDLES = {
   EDIT_MEDIA_BUTTON: "course-overview-edit-media-button",
   EDIT_MEDIA_BUTTON_LABEL: "course-overview-edit-media-button-label",
   SETTINGS_DRAWER: "course-overview-settings-drawer",
-  settingsTab: (tab: string) => `course-overview-settings-tab-${tab}`,
+  settingsSection: (section: string) => `course-overview-settings-section-${section}`,
   AUTHOR_CARD: "course-overview-author-card",
   AUTHOR_TRANSFER_BUTTON: "course-overview-author-transfer-button",
   TRANSFER_OWNERSHIP_SELECT: "course-transfer-ownership-select",

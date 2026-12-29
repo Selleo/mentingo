@@ -34,7 +34,8 @@ describe("CourseSettingsDrawer", () => {
     );
 
     expect(screen.getByRole("dialog", { name: "Course settings" })).toBeInTheDocument();
-    expect(screen.queryByTestId("course-overview-settings-tab-settings")).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+    expect(screen.getByTestId("course-overview-settings-section-archive")).toBeInTheDocument();
     // The status and course behavior switches live in the course settings card instead.
     expect(screen.queryByText("Course status picker")).not.toBeInTheDocument();
 
@@ -62,7 +63,7 @@ describe("CourseSettingsDrawer", () => {
       />,
     );
 
-    expect(screen.getByTestId("course-overview-settings-tab-status")).toBeInTheDocument();
+    expect(screen.getByTestId("course-overview-settings-section-status")).toBeInTheDocument();
     expect(screen.getByText("Course status picker")).toBeInTheDocument();
     expect(screen.getByTestId("course-settings-archive-action-button")).toBeInTheDocument();
   });
