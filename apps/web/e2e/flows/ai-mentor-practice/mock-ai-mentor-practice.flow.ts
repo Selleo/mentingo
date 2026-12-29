@@ -117,6 +117,15 @@ export const mockAiMentorPracticeSessionFlow = async (page: Page) => {
   return { releaseReplay: () => releaseReplay() };
 };
 
+/** A practice was already created today, so the API would discard another scenario. */
+export const mockExistingAiMentorPracticeFlow = async (page: Page) => {
+  await mockAiMentorPracticeSessionFlow(page);
+  await mockEndpoint(page, "GET", "/api/ai/practice/today", (route) =>
+    fulfillJson(route, READY_AI_MENTOR_PRACTICE),
+  );
+  await mockEndpoint(page, "GET", "/api/env/ai", (route) => fulfillJson(route, { enabled: true }));
+};
+
 export const mockAiMentorPracticeVoiceEntryFlow = async (page: Page) => {
   // Simulate a destination reached after the dashboard click's activation has expired.
   await page.addInitScript(() => {

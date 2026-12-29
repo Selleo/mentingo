@@ -5,6 +5,7 @@ import { AccordionContent, AccordionItem, AccordionTrigger } from "~/components/
 import { cn } from "~/lib/utils";
 import { formatLocalizedDate } from "~/utils/formatLocalizedDate";
 
+import { ACTIVITY_LOGS_PAGE_HANDLES } from "../../../../e2e/data/activity-logs/handles";
 import {
   getActivityLogActionConfig,
   getActivityLogActionLabel,
@@ -34,7 +35,10 @@ export const ActivityLogFeedItem = ({ item }: ActivityLogFeedItemProps) => {
 
   return (
     <AccordionItem value={item.id} className="border-b border-mds-border last:border-b-0">
-      <AccordionTrigger className="gap-mds-12 px-mds-8 py-mds-12 text-left font-normal hover:bg-mds-bg-surface hover:no-underline data-[state=open]:bg-mds-bg-surface [&>svg]:shrink-0 [&>svg]:text-mds-text-muted [&[data-state=open]>svg]:rotate-180">
+      <AccordionTrigger
+        data-testid={ACTIVITY_LOGS_PAGE_HANDLES.row(item.id)}
+        className="gap-mds-12 px-mds-8 py-mds-12 text-left font-normal hover:bg-mds-bg-surface hover:no-underline data-[state=open]:bg-mds-bg-surface [&>svg]:shrink-0 [&>svg]:text-mds-text-muted [&[data-state=open]>svg]:rotate-180"
+      >
         <span
           className={cn(
             "flex size-10 shrink-0 items-center justify-center rounded-full border",
