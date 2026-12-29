@@ -548,6 +548,10 @@ const toolActivityLabel = (
 const isResearch = (tool: ToolActivity["tool"]) =>
   isWebTool(tool) || tool.toolName === "web_extract" || tool.toolName === "research_synthesis";
 
+// Only plain task names need an extra status. Translated activity labels include the outcome.
+const usesPlainTaskLabel = (tool: ToolActivity["tool"]) =>
+  !isResearch(tool) && tool.toolName !== "read_proposal_quality_notes" && hasToolDisplay(tool);
+
 const isIncomplete = (tool: ToolActivity["tool"]) => {
   if (tool.toolName !== "research_synthesis" || tool.status !== AUTHORING_TOOL_STATUS.COMPLETED)
     return false;
@@ -567,9 +571,13 @@ const summarizeTools = (entries: ToolEntry[], t: (key: string) => string) => {
     ({ tool }) => !isResearch(tool) && tool.status === AUTHORING_TOOL_STATUS.FAILED,
   );
   if (taskFailure) {
-    const label = taskFailure.taskLabel
-      ? [taskFailure.taskLabel, t("courseAuthoring.activityRail.taskStatus.failed")].join(" · ")
-      : toolActivityLabel(taskFailure.tool, taskFailure.tool.status, t);
+    const { taskLabel, tool } = taskFailure;
+    const label =
+      taskLabel || usesPlainTaskLabel(tool)
+        ? [taskLabel ?? tool.display, t("courseAuthoring.activityRail.taskStatus.failed")].join(
+            " · ",
+          )
+        : toolActivityLabel(tool, tool.status, t);
     return { label, warning: true, running: false };
   }
   const active = entries.filter(({ tool }) => tool.status === AUTHORING_TOOL_STATUS.STARTED).at(-1);
@@ -718,14 +726,11 @@ export const AuthoringToolActivity = ({
           {isRunning ? label : label.replace(/(…|\.\.\.)$/, "")}
         </span>
         {taskLabel && <span className="min-w-0 truncate text-neutral-500">{taskLabel}</span>}
-        {!isResearch(tool) &&
-          tool.toolName !== "read_proposal_quality_notes" &&
-          hasToolDisplay(tool) &&
-          isProblem && (
-            <span className="ml-auto shrink-0 text-xs text-neutral-500">
-              {t(`courseAuthoring.activityRail.taskStatus.${tool.status}`)}
-            </span>
-          )}
+        {usesPlainTaskLabel(tool) && isProblem && (
+          <span className="ml-auto shrink-0 text-xs text-neutral-500">
+            {t(`courseAuthoring.activityRail.taskStatus.${tool.status}`)}
+          </span>
+        )}
         {showCounts && counts.length > 0 && (
           <span className="ml-auto shrink-0 text-xs text-neutral-500">{counts.join(" · ")}</span>
         )}
@@ -889,7 +894,8 @@ export const AuthoringActivityRail = ({
           AUTHORING_TASK_STATUS.SUPERSEDED,
           AUTHORING_TASK_STATUS.STOPPED,
         ].some((value) => value === task.status),
-    ) || tools.some(({ tool }) => tool.status === AUTHORING_TOOL_STATUS.STARTED);
+    ) ||
+    tools.some(({ tool }) => tool.status === AUTHORING_TOOL_STATUS.STARTED);
   const workItems: WorkItem[] = [
     ...tasks.map((task, index) => ({
       kind: "task" as const,
