@@ -7705,6 +7705,12 @@
         "reviewing": "Peržiūriu šaltinius",
         "stopped": "Patikra sustabdyta"
       },
+      "proposalReviewTool": {
+        "started": "Tikrinami siūlomi pakeitimai",
+        "completed": "Siūlomi pakeitimai patikrinti",
+        "failed": "Nepavyko patikrinti siūlomų pakeitimų",
+        "stopped": "Siūlomų pakeitimų tikrinimas sustabdytas"
+      },
       "webSearchTool": {
         "started": "Ieškoma internete",
         "completed": "Paieška internete baigta",

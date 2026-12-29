@@ -7411,6 +7411,12 @@
         "reviewing": "Examen des sources",
         "stopped": "Vérification interrompue"
       },
+      "proposalReviewTool": {
+        "started": "Vérification des modifications proposées",
+        "completed": "Modifications proposées vérifiées",
+        "failed": "Impossible de vérifier les modifications proposées",
+        "stopped": "Vérification des modifications proposées interrompue"
+      },
       "webSearchTool": {
         "started": "Recherche sur le web",
         "completed": "Recherche web terminée",

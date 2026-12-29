@@ -7692,6 +7692,12 @@
         "reviewing": "Reviewing sources",
         "stopped": "Checks stopped"
       },
+      "proposalReviewTool": {
+        "started": "Checking proposed changes",
+        "completed": "Checked proposed changes",
+        "failed": "Couldn’t check proposed changes",
+        "stopped": "Stopped checking proposed changes"
+      },
       "webSearchTool": {
         "started": "Searching the web",
         "completed": "Searched the web",

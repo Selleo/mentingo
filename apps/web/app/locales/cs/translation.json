@@ -7709,6 +7709,12 @@
         "reviewing": "Procházím zdroje",
         "stopped": "Kontrola zastavena"
       },
+      "proposalReviewTool": {
+        "started": "Kontroluji navrhované změny",
+        "completed": "Navrhované změny zkontrolovány",
+        "failed": "Navrhované změny se nepodařilo zkontrolovat",
+        "stopped": "Kontrola navrhovaných změn zastavena"
+      },
       "webSearchTool": {
         "started": "Prohledávání webu",
         "completed": "Web prohledán",

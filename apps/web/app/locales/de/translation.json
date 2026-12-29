@@ -7673,6 +7673,12 @@
         "reviewing": "Quellen werden geprüft",
         "stopped": "Prüfung gestoppt"
       },
+      "proposalReviewTool": {
+        "started": "Vorgeschlagene Änderungen werden geprüft",
+        "completed": "Vorgeschlagene Änderungen geprüft",
+        "failed": "Vorgeschlagene Änderungen konnten nicht geprüft werden",
+        "stopped": "Prüfung der vorgeschlagenen Änderungen gestoppt"
+      },
       "webSearchTool": {
         "started": "Web wird durchsucht",
         "completed": "Web durchsucht",

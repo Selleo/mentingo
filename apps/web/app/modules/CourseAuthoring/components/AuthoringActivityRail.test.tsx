@@ -8,7 +8,11 @@ import { renderWith } from "~/utils/testUtils";
 
 import mediaRegression from "../../../../../../docs/evaluation-datasets/course-generator-media-v1.json";
 
-import { AuthoringActivityRail, AuthoringToolActivity } from "./AuthoringActivityRail";
+import {
+  AuthoringActivityRail,
+  AuthoringToolActivity,
+  AuthoringToolHistory,
+} from "./AuthoringActivityRail";
 
 import type { AssetTaskView } from "../courseAuthoring.types";
 
@@ -675,6 +679,84 @@ describe("AuthoringActivityRail live work", () => {
       onSkipAsset={vi.fn()}
     />
   );
+
+  it.each([
+    ["started", "Checking proposed changes"],
+    ["completed", "Checked proposed changes"],
+    ["failed", "Couldn’t check proposed changes"],
+    ["stopped", "Stopped checking proposed changes"],
+  ] as const)(
+    "localizes the proposal review tool in saved and live turns (%s)",
+    (status, label) => {
+      const toolName = "read_proposal_quality_notes";
+      renderWith().render(
+        <AuthoringToolHistory
+          entries={[
+            {
+              tool: { toolCallId: "notes", toolName, display: toolName, status, result: null },
+            },
+          ]}
+        />,
+      );
+      expect(screen.getByRole("status")).toHaveTextContent(label);
+      expect(screen.queryByText(toolName)).toBeNull();
+    },
+  );
+
+  it("keeps a readable tool label and hides unknown identifiers in failed activity summaries and details", async () => {
+    const toolName = "unmapped_private_read";
+    const user = userEvent.setup();
+    renderWith().render(
+      <AuthoringToolHistory
+        entries={[
+          {
+            tool: {
+              toolCallId: "loaded",
+              toolName: "read_course_context",
+              display: "Course details loaded",
+              status: "completed",
+              result: null,
+            },
+          },
+          {
+            tool: {
+              toolCallId: "failed",
+              toolName,
+              display: toolName,
+              status: "failed",
+              result: null,
+            },
+          },
+        ]}
+      />,
+    );
+    const summary = screen.getByRole("status");
+    expect(summary).toHaveTextContent("Some work needs attention");
+    await user.click(summary);
+    expect(screen.getByText("Course details loaded")).toBeVisible();
+    expect(screen.queryByText(new RegExp(toolName))).toBeNull();
+  });
+
+  it("shows a Polish label for raw proposal checks from older conversations", async () => {
+    await i18next.changeLanguage("pl");
+    try {
+      const toolName = "read_proposal_quality_notes";
+      renderWith().render(
+        <AuthoringToolActivity
+          tool={{
+            toolCallId: "notes",
+            toolName,
+            display: toolName,
+            status: "completed",
+            result: null,
+          }}
+        />,
+      );
+      expect(screen.getByRole("status")).toHaveTextContent("Sprawdzono proponowane zmiany");
+    } finally {
+      await i18next.changeLanguage("en");
+    }
+  });
 
   it("labels direct page extraction separately from search and shows its URL", () => {
     renderWith().render(

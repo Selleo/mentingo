@@ -7617,6 +7617,12 @@
         "reviewing": "Revisando fuentes",
         "stopped": "Comprobación detenida"
       },
+      "proposalReviewTool": {
+        "started": "Revisando los cambios propuestos",
+        "completed": "Cambios propuestos revisados",
+        "failed": "No se pudieron revisar los cambios propuestos",
+        "stopped": "Se detuvo la revisión de los cambios propuestos"
+      },
       "webSearchTool": {
         "started": "Buscando en la web",
         "completed": "Búsqueda web completada",
