@@ -45,6 +45,8 @@ Every displayed permission has a dedicated description in Czech, German, English
 
 The Reviewer role exists for people who grade open quiz answers. It grants only self-service account and settings access plus two grading permissions: `quiz_grading.read` (view the queue of answers waiting for grading) and `quiz_grading.grade` (grade an answer and comment on it). Admins receive both grading permissions as well. In the first version a reviewer can grade answers from every course in the tenant. A reviewer cannot read or edit courses, users, enrollments, or groups. Until the grading queue is available, a reviewer who signs in lands on their account settings.
 
+Buying and viewing the organization's Mentingo subscription is a separate permission, `subscription.manage`. Administrators have it by default; no other system role does.
+
 When a user's roles change, Mentingo replaces the role assignments and checks whether the effective role set changed. If it did, the platform revokes the user's active sessions and emits a permissions-updated notification so stale access does not continue silently.
 
 ## Key Technical Context
@@ -55,7 +57,7 @@ When a user's roles change, Mentingo replaces the role assignments and checks wh
 - User role assignment flows are implemented in `apps/api/src/user/user.controller.ts`, `apps/api/src/user/user.service.ts`, and `apps/web/app/modules/Admin/Users`.
 - System roles and rule sets are ensured per tenant through `ensureSystemRolesForTenant` and `PermissionsBackfillService`; the trainer role is only valid when live training is enabled.
 - Missing trainer public-content read grants are added to existing system rule sets by the system-permission backfill.
-- The Reviewer role and the grading permissions reach existing tenants through the same startup backfill; new tenants get them from system-role seeding.
+- The Reviewer role, the grading permissions and `subscription.manage` reach existing tenants through the same startup backfill; new tenants get them from system-role seeding.
 
 ## Test Evidence
 

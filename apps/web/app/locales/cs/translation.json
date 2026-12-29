@@ -2684,7 +2684,8 @@
         "managed_group_results": "výsledky spravovaných skupin",
         "phishing": "phishingové simulace",
         "todo_task": "úkoly",
-        "forum": "fórum"
+        "forum": "fórum",
+        "subscription": "předplatné"
       },
       "descriptions": {
         "phishing_manage": "Může vytvářet a spravovat phishingové simulace.",
@@ -2791,7 +2792,8 @@
         "forum_post_create": "Může odpovídat v tématech fóra.",
         "forum_post_delete": "Může mazat jakékoli příspěvky ve fóru.",
         "forum_post_react": "Může reagovat na příspěvky ve fóru.",
-        "directory_sync_manage": "Konfigurace synchronizace adresáře Google Workspace."
+        "directory_sync_manage": "Konfigurace synchronizace adresáře Google Workspace.",
+        "subscription_manage": "Nákup a správa předplatného Mentingo pro organizaci."
       }
     },
     "dropdown": {
@@ -5236,7 +5238,8 @@
       "loginMethods": "Metody přihlášení",
       "platformCustomization": "Přizpůsobení platformy",
       "features": "Funkce",
-      "integrations": "Integrace"
+      "integrations": "Integrace",
+      "billing": "Fakturace"
     },
     "breadcrumbs": {
       "settings": "Nastavení"
@@ -11204,6 +11207,205 @@
       "dialogTitle": "Vaše odznaky",
       "dialogDescription": "Získáno: {{earned}} z {{total}}. Odznaky se udělují automaticky, jakmile splníte podmínku.",
       "toEarn": "k získání"
+    }
+  },
+  "tenantSubscription": {
+    "unavailable": {
+      "title": "Fakturace není dostupná"
+    },
+    "supportMode": {
+      "title": "Prohlížíte v režimu podpory"
+    },
+    "approval": {
+      "title": "Ověřujeme vaši firmu",
+      "description": "Před první platbou ověřujeme každou firmu a její daňové číslo. Cenu si můžete prohlédnout už teď níže. Zaplatit tu půjde, jakmile údaje schválíme."
+    },
+    "checkout": {
+      "activating": {
+        "title": "Platba přijata, probíhá aktivace",
+        "description": "Nastavujeme vaše místa a pluginy. Obvykle to trvá méně než minutu."
+      },
+      "active": {
+        "title": "Předplatné je aktivní",
+        "description": "Platba je potvrzená. Místa a pluginy jsou připravené."
+      },
+      "confirming": {
+        "title": "Potvrzujeme vaši platbu",
+        "description": "Obvykle to trvá méně než minutu. Pokud to potrvá déle, neplaťte znovu. Kontaktujte nás a prověříme to."
+      },
+      "cancelled": {
+        "title": "Platba nebyla dokončena",
+        "description": "Opustili jste platební stránku a nic jsme nestrhli. Níže můžete objednat znovu."
+      },
+      "accepted": {
+        "title": "Platby jsou nastavené",
+        "description": "Nic jsme nestrhli. První platba proběhne {{date}}."
+      }
+    },
+    "pastDue": {
+      "title": "Poslední platba se nezdařila",
+      "description": "Nepodařilo se strhnout platbu za obnovení. Zaplaťte do {{date}}, abyste si zachovali přístup.",
+      "descriptionWithoutDate": "Nepodařilo se strhnout platbu za obnovení. Zaplaťte, abyste si zachovali přístup.",
+      "pay": "Zaplatit nyní"
+    },
+    "statuses": {
+      "active": "Aktivní",
+      "cancelling": "Skončí po zaplaceném období",
+      "past_due": "Platba se nezdařila",
+      "ended": "Ukončené"
+    },
+    "intervals": {
+      "monthly": "Platba každý měsíc",
+      "yearly": "Platba každý rok"
+    },
+    "plugins": {
+      "competencies": "Kompetence",
+      "phishing": "Phishingové simulace",
+      "content-marketplace": "Katalog kurzů"
+    },
+    "company": {
+      "title": "Údaje o firmě",
+      "description": "Slouží pro smlouvu a faktury. Ověřujeme je před první platbou.",
+      "approvedDescription": "Tyto údaje jsou schválené. Změna názvu firmy, země nebo daňového čísla vyžaduje před dalším nákupem nové ověření.",
+      "companyName": "Název firmy",
+      "taxId": "DIČ",
+      "country": "Země",
+      "countryPlaceholder": "Vyberte zemi",
+      "countryHelp": "Je firma registrovaná mimo EU? Kontaktujte nás.",
+      "address": "Adresa firmy",
+      "billingEmail": "E-mail pro fakturaci",
+      "billingEmailHelp": "Sem posíláme zprávy o platbách a odkazy pro obnovení přístupu.",
+      "language": "Jazyk fakturace",
+      "languageHelp": "Dokumenty jsou v polštině nebo angličtině. Pro ostatní jazyky platí anglická verze.",
+      "saved": "Údaje o firmě byly uloženy.",
+      "validation": {
+        "required": "Vyplňte toto pole.",
+        "tooLong": "Text je příliš dlouhý.",
+        "email": "Zadejte platnou e-mailovou adresu."
+      }
+    },
+    "plan": {
+      "title": "Vyberte plán",
+      "description": "Cena závisí na počtu míst. Přesnou částku uvidíte před objednáním.",
+      "seats": "Počet míst",
+      "seatsHelp": "Aktivní uživatelé: {{users}}. Potřebujete alespoň tolik míst.",
+      "interval": "Platba",
+      "plugins": "Pluginy",
+      "showPrice": "Zobrazit cenu"
+    },
+    "summary": {
+      "title": "Vaše objednávka",
+      "noPrice": "Cenu se nepodařilo zobrazit",
+      "changePlan": "Změnit",
+      "platform": "Mentingo, počet míst: {{seats}}",
+      "net": "Bez DPH",
+      "vat": "DPH ({{rate}})",
+      "gross": "K zaplacení nyní",
+      "cancellation": "Zrušit můžete kdykoli v tomto nastavení. Přístup trvá do konce zaplaceného období.",
+      "noRefunds": "Platby se nevracejí, pokud to nevyžaduje zákon.",
+      "orderAndPay": "Objednat a zaplatit",
+      "renewal": {
+        "monthly": "Automaticky se obnovuje každý měsíc za {{amount}}, příště {{date}}.",
+        "yearly": "Automaticky se obnovuje každý rok za {{amount}}, příště {{date}}."
+      }
+    },
+    "confirmation": {
+      "accept": "Souhlasím s dokumentem:",
+      "soleTrader": "Podnikám jako OSVČ.",
+      "earlyStart": "Žádám Mentingo, aby začalo poskytovat službu okamžitě. Vím, že pokud mám právo odstoupit od smlouvy a využiji ho, zaplatím za dobu poskytování služby.",
+      "professionalPurchase": "Tento nákup souvisí s mou profesní činností (nepovinné).",
+      "documents": {
+        "terms": "Obchodní podmínky",
+        "data_processing": "Smlouva o zpracování osobních údajů"
+      }
+    },
+    "details": {
+      "title": "Vaše předplatné",
+      "description": "Kdykoli změňte tarif nebo kartu, případně předplatné zrušte.",
+      "status": "Stav",
+      "noPlugins": "Žádné",
+      "renewsOn": "Obnovuje se",
+      "endsOn": "Přístup končí",
+      "renewalPrice": "Částka za obnovení",
+      "resumed": "Předplatné se bude znovu obnovovat.",
+      "cancel": "Zrušit předplatné",
+      "changeCard": "Změnit kartu",
+      "changePlan": "Změnit tarif",
+      "resume": "Ponechat předplatné",
+      "firstPaymentOn": "První platba",
+      "firstPaymentAmount": "Částka první platby",
+      "free": "Zdarma",
+      "freeEnding": "Brzy skončí"
+    },
+    "errors": {
+      "unavailable": "Fakturace teď není dostupná. Zkuste to za chvíli znovu.",
+      "supportModeBlocked": "V režimu podpory můžete fakturaci jen prohlížet. Změny a nákupy musí provést správce firmy.",
+      "purchasesUnavailable": "Momentálně tu nelze nic koupit. Kontaktujte nás.",
+      "invalidDetails": "Zkontrolujte údaje a zkuste to znovu.",
+      "accountRequired": "Před objednáním uložte údaje o firmě.",
+      "accountLocked": "Zemi nelze změnit, dokud trvá předplatné nebo platba.",
+      "accountLockedByPayment": "Název firmy a daňové číslo nelze změnit, dokud probíhá platba.",
+      "alreadySubscribed": "Vaše organizace už předplatné má.",
+      "approvalRequired": "Než zaplatíte, musíme vaši firmu schválit.",
+      "checkoutBeingPrepared": "Připravuje se jiný nákup. Zkuste to za chvíli znovu.",
+      "countryNotSupported": "Firmy mimo EU zatím nemohou platit online. Kontaktujte nás.",
+      "invalidPolishTaxId": "Zadejte platné polské daňové číslo (NIP).",
+      "legalDocumentsChanged": "Dokumenty se změnily. Přečtěte si a přijměte aktuální verze.",
+      "paymentBeingConfirmed": "Platba se už potvrzuje. Neplaťte znovu.",
+      "phishingNotSetUp": "Phishingové simulace je před nákupem nutné nastavit. Kontaktujte nás.",
+      "priceChanged": "Cena se změnila. Zkontrolujte nový souhrn.",
+      "seatsBelowUsers": "Zvolte alespoň tolik míst, kolik máte aktivních uživatelů, nebo nejdříve některé archivujte.",
+      "seatsNeedQuote": "Tolik míst vyžaduje individuální nabídku. Kontaktujte nás.",
+      "usersUnknown": "Nepodařilo se zjistit počet aktivních uživatelů. Zkuste to za chvíli znovu.",
+      "changesUnavailable": "Toto předplatné zde nelze změnit. Pokud ho chcete změnit, kontaktujte nás.",
+      "noSubscription": "Vaše organizace nemá aktivní předplatné.",
+      "nothingOverdue": "Žádná platba není po splatnosti.",
+      "nothingToChange": "Toto už je váš tarif. Chcete-li ho změnit, vyberte něco jiného.",
+      "payOverdueFirst": "Před změnou tarifu zaplaťte obnovení po splatnosti.",
+      "renewalInProgress": "Předplatné se právě obnovuje. Zkuste to znovu později.",
+      "resumeFirst": "Před změnou tarifu vezměte zrušení zpět.",
+      "invitationChanged": "Tato nabídka se změnila nebo už není dostupná. Zkontrolujte aktuální."
+    },
+    "change": {
+      "title": "Změnit tarif",
+      "description": "Za další místa a pluginy zaplatíte nyní. Méně míst, odebrané pluginy a jiná frekvence plateb platí od příštího obnovení.",
+      "summaryTitle": "Vaše změna",
+      "summaryDescription": "Zkontrolujte, co zaplatíte nyní a za jakých podmínek se předplatné obnoví.",
+      "notPossible": "Tato změna není možná",
+      "now": "Nyní",
+      "nothingNow": "Nyní se nic nemění a nic neplatíte.",
+      "proration": "Platíte jen za dobu zbývající do {{date}}.",
+      "freeUntilRenewal": "Do {{date}} je to zdarma.",
+      "fromRenewal": "Od {{date}}",
+      "withVat": "{{amount}} včetně DPH",
+      "confirm": "Potvrdit změnu",
+      "saved": "Změna byla uložena.",
+      "descriptionBeforeFirstPayment": "Změny začnou platit s první platbou. Do té doby se nic nemění a nic neplatíte."
+    },
+    "cancellation": {
+      "title": "Zrušit předplatné",
+      "keep": "Ponechat předplatné",
+      "confirm": "Zrušit předplatné",
+      "accessUntil": "Předplatné se neobnoví. Všichni si zachovají přístup do {{date}}.",
+      "resumable": "Do té doby můžete zrušení vzít zpět.",
+      "overdue": "Obnovení není zaplaceno, takže předplatné i přístup všech uživatelů skončí okamžitě. Nezaplacené obnovení bude stornováno a nic za něj nestrhneme.",
+      "dataKept": "Po skončení přístupu jej obnoví nový nákup, pokud data vaší organizace ještě nebyla smazána.",
+      "saved": "Předplatné bylo zrušeno."
+    },
+    "scheduledChange": {
+      "title": "Změna od {{date}}",
+      "description": "Počet míst: {{seats}}. Pluginy: {{plugins}}. {{interval}}.",
+      "withdraw": "Vzít změnu zpět"
+    },
+    "invitation": {
+      "title": "Vaše nabídka",
+      "firstPayment": "První platba {{date}}",
+      "accept": "Přijmout a přidat kartu",
+      "description": "Nyní nic nestrhneme. První platba proběhne {{date}}, až skončí vaše současné období. Do té doby se místa ani pluginy nezmění."
+    },
+    "beforeFirstPayment": {
+      "title": "Zatím jsme nic nestrhli",
+      "description": "Současná místa a pluginy zůstávají do {{date}}. Poté začne tento tarif a jeho platby."
     }
   }
 }

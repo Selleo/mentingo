@@ -1,11 +1,12 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import { PERMISSIONS, type TenantUserCapacityAlertLevel } from "@repo/shared";
 import { and, asc, count, eq, isNull, sql } from "drizzle-orm";
 
+import { DatabasePg, type UUIDType } from "src/common";
 import { userHasPermissionCondition } from "src/common/permissions/permission-sql.utils";
+import { DB } from "src/storage/db/db.providers";
 import { settings, tenants, users } from "src/storage/schema";
 
-import type { UUIDType, DatabasePg } from "src/common";
 import type {
   TenantUserCapacityAlertRecipient,
   TenantUserLimit,
@@ -13,6 +14,8 @@ import type {
 
 @Injectable()
 export class UserLimitRepository {
+  constructor(@Inject(DB) private readonly db: DatabasePg) {}
+
   /** Locks the tenant row so concurrent user creations in the tenant check the limit one by one. */
   async lockTenantUserLimit(
     tenantId: UUIDType,
@@ -31,7 +34,7 @@ export class UserLimitRepository {
     return tenantUserLimit ?? null;
   }
 
-  async countActiveUsers(tenantId: UUIDType, dbInstance: DatabasePg): Promise<number> {
+  async countActiveUsers(tenantId: UUIDType, dbInstance: DatabasePg = this.db): Promise<number> {
     const [{ activeUsersCount }] = await dbInstance
       .select({ activeUsersCount: count() })
       .from(users)

@@ -120,3 +120,15 @@ export type IntegrationTrainingResultsData = {
     perPage: number;
   };
 };
+
+export type TenantRequestToSign = {
+  purpose: string;
+  method: string;
+  path: string;
+  body: string;
+};
+
+export type SignedTenantRequest = {
+  url: URL;
+  headers: Record<string, string>;
+};

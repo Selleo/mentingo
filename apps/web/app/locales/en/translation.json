@@ -2679,7 +2679,8 @@
         "managed_group_results": "managed group results",
         "phishing": "phishing simulations",
         "todo_task": "tasks",
-        "forum": "forum"
+        "forum": "forum",
+        "subscription": "subscription"
       },
       "descriptions": {
         "phishing_manage": "Create and manage phishing simulations.",
@@ -2786,7 +2787,8 @@
         "forum_post_create": "Reply in forum topics.",
         "forum_post_delete": "Delete any forum post.",
         "forum_post_react": "React to forum posts.",
-        "directory_sync_manage": "Configure Google Workspace directory sync."
+        "directory_sync_manage": "Configure Google Workspace directory sync.",
+        "subscription_manage": "Buy and manage the organization's Mentingo subscription."
       }
     },
     "dropdown": {
@@ -5226,7 +5228,8 @@
       "loginMethods": "Login methods",
       "platformCustomization": "Platform appearance",
       "features": "Features",
-      "integrations": "Integrations"
+      "integrations": "Integrations",
+      "billing": "Billing"
     },
     "breadcrumbs": {
       "settings": "Settings"
@@ -11150,6 +11153,205 @@
       "dialogTitle": "Your badges",
       "dialogDescription": "Earned: {{earned}} of {{total}}. Badges are awarded automatically once you meet the condition.",
       "toEarn": "to earn"
+    }
+  },
+  "tenantSubscription": {
+    "unavailable": {
+      "title": "Billing is unavailable"
+    },
+    "supportMode": {
+      "title": "You are viewing in support mode"
+    },
+    "approval": {
+      "title": "We are checking your company",
+      "description": "We verify every company and its tax ID before the first payment. You can already see the price below. Paying becomes possible here once we have approved your details."
+    },
+    "checkout": {
+      "activating": {
+        "title": "Payment received, activating",
+        "description": "We are applying your seats and plugins. This usually takes less than a minute."
+      },
+      "active": {
+        "title": "Your subscription is active",
+        "description": "The payment is confirmed. Your seats and plugins are ready."
+      },
+      "confirming": {
+        "title": "Confirming your payment",
+        "description": "This usually takes less than a minute. If it takes longer, do not pay again. Contact us and we will check it."
+      },
+      "cancelled": {
+        "title": "Payment not completed",
+        "description": "You left the payment page and nothing was charged. You can order again below."
+      },
+      "accepted": {
+        "title": "Your payments are set up",
+        "description": "Nothing has been charged. The first payment is taken on {{date}}."
+      }
+    },
+    "pastDue": {
+      "title": "The last payment failed",
+      "description": "We could not collect the renewal payment. Pay by {{date}} to keep your access.",
+      "descriptionWithoutDate": "We could not collect the renewal payment. Pay it to keep your access.",
+      "pay": "Pay now"
+    },
+    "statuses": {
+      "active": "Active",
+      "cancelling": "Ends after the paid period",
+      "past_due": "Payment failed",
+      "ended": "Ended"
+    },
+    "intervals": {
+      "monthly": "Paid every month",
+      "yearly": "Paid every year"
+    },
+    "plugins": {
+      "competencies": "Competencies",
+      "phishing": "Phishing simulations",
+      "content-marketplace": "Course catalog"
+    },
+    "company": {
+      "title": "Company details",
+      "description": "Used for the contract and invoices. We check them before the first payment.",
+      "approvedDescription": "These details are approved. Changing the company name, country or tax ID needs a new check before the next purchase.",
+      "companyName": "Company name",
+      "taxId": "Tax ID",
+      "country": "Country",
+      "countryPlaceholder": "Choose a country",
+      "countryHelp": "Is your company registered outside the EU? Contact us.",
+      "address": "Company address",
+      "billingEmail": "Billing email",
+      "billingEmailHelp": "Payment messages and links to restore access are sent here.",
+      "language": "Billing language",
+      "languageHelp": "Documents are in Polish or English. Other languages get the English version.",
+      "saved": "Company details saved.",
+      "validation": {
+        "required": "Complete this field.",
+        "tooLong": "This is too long.",
+        "email": "Enter a valid email address."
+      }
+    },
+    "plan": {
+      "title": "Choose your plan",
+      "description": "Prices depend on the number of seats. You see the exact amount before ordering.",
+      "seats": "Seats",
+      "seatsHelp": "Active users now: {{users}}. You need at least that many seats.",
+      "interval": "Payment",
+      "plugins": "Plugins",
+      "showPrice": "Show the price"
+    },
+    "summary": {
+      "title": "Your order",
+      "noPrice": "The price could not be shown",
+      "changePlan": "Change",
+      "platform": "Mentingo, seats: {{seats}}",
+      "net": "Net",
+      "vat": "VAT ({{rate}})",
+      "gross": "To pay now",
+      "cancellation": "You can cancel at any time in these settings. You keep access until the end of the period you paid for.",
+      "noRefunds": "Payments are not refunded, except where the law requires it.",
+      "orderAndPay": "Order and pay",
+      "renewal": {
+        "monthly": "Renews automatically every month for {{amount}}, next on {{date}}.",
+        "yearly": "Renews automatically every year for {{amount}}, next on {{date}}."
+      }
+    },
+    "confirmation": {
+      "accept": "I accept:",
+      "soleTrader": "I am a sole trader.",
+      "earlyStart": "I ask Mentingo to start the service immediately. I know that if I have a right to withdraw and use it, I pay for the time the service was provided.",
+      "professionalPurchase": "This purchase is part of my professional activity (optional).",
+      "documents": {
+        "terms": "Terms of service",
+        "data_processing": "Data processing agreement"
+      }
+    },
+    "details": {
+      "title": "Your subscription",
+      "description": "Change your plan or card, or cancel at any time.",
+      "status": "Status",
+      "noPlugins": "None",
+      "renewsOn": "Renews on",
+      "endsOn": "Access ends on",
+      "renewalPrice": "Renewal amount",
+      "resumed": "Your subscription will renew again.",
+      "cancel": "Cancel subscription",
+      "changeCard": "Change card",
+      "changePlan": "Change plan",
+      "resume": "Keep subscription",
+      "firstPaymentOn": "First payment on",
+      "firstPaymentAmount": "First payment amount",
+      "free": "Free",
+      "freeEnding": "Ends soon"
+    },
+    "errors": {
+      "unavailable": "Billing cannot be reached right now. Try again in a moment.",
+      "supportModeBlocked": "Support mode only lets you view billing. A company administrator has to make changes and purchases.",
+      "purchasesUnavailable": "Nothing can be bought here at the moment. Contact us to continue.",
+      "invalidDetails": "Check the details and try again.",
+      "accountRequired": "Save your company details before ordering.",
+      "accountLocked": "The country cannot change while a subscription or payment is open.",
+      "accountLockedByPayment": "The company name and tax ID cannot change while a payment is open.",
+      "alreadySubscribed": "Your organization already has a subscription.",
+      "approvalRequired": "We need to approve your company before you can pay.",
+      "checkoutBeingPrepared": "Another purchase is being prepared. Try again in a moment.",
+      "countryNotSupported": "Companies outside the EU cannot pay online yet. Contact us to continue.",
+      "invalidPolishTaxId": "Enter a valid Polish tax ID (NIP).",
+      "legalDocumentsChanged": "The documents have changed. Read and accept the current versions.",
+      "paymentBeingConfirmed": "A payment is already being confirmed. Do not pay again.",
+      "phishingNotSetUp": "Phishing simulations have to be set up before you can buy them. Contact us.",
+      "priceChanged": "The price has changed. Check the new summary.",
+      "seatsBelowUsers": "Choose at least as many seats as you have active users, or archive some users first.",
+      "seatsNeedQuote": "This many seats need an individual quote. Contact us.",
+      "usersUnknown": "We could not check how many active users you have. Try again in a moment.",
+      "changesUnavailable": "This subscription cannot be changed here. Contact us to change it.",
+      "noSubscription": "Your organization has no active subscription.",
+      "nothingOverdue": "There is nothing overdue to pay.",
+      "nothingToChange": "This is already your plan. Choose something different to change it.",
+      "payOverdueFirst": "Pay the overdue renewal before changing your plan.",
+      "renewalInProgress": "Your subscription is renewing right now. Try again in a while.",
+      "resumeFirst": "Take the cancellation back before changing your plan.",
+      "invitationChanged": "This offer has changed or is no longer available. Check the current one."
+    },
+    "change": {
+      "title": "Change your plan",
+      "description": "More seats and plugins are paid for now. Fewer seats, removed plugins and another payment interval start with the next renewal.",
+      "summaryTitle": "Your change",
+      "summaryDescription": "Check what you pay now and what your subscription renews as.",
+      "notPossible": "This change is not possible",
+      "now": "Now",
+      "nothingNow": "Nothing changes and nothing is paid now.",
+      "proration": "You pay only for the time left until {{date}}.",
+      "freeUntilRenewal": "This is free until {{date}}.",
+      "fromRenewal": "From {{date}}",
+      "withVat": "{{amount}} including VAT",
+      "confirm": "Confirm change",
+      "saved": "Your change is saved.",
+      "descriptionBeforeFirstPayment": "Changes start with your first payment. Until then nothing changes and nothing is paid."
+    },
+    "cancellation": {
+      "title": "Cancel subscription",
+      "keep": "Keep subscription",
+      "confirm": "Cancel subscription",
+      "accessUntil": "Your subscription will not renew. Everyone keeps access until {{date}}.",
+      "resumable": "You can take the cancellation back until then.",
+      "overdue": "The renewal is unpaid, so your subscription and everyone's access end immediately. The unpaid renewal is cancelled and you will not be charged for it.",
+      "dataKept": "After access ends, a new purchase restores it, unless your organization's data has already been deleted.",
+      "saved": "Your subscription is cancelled."
+    },
+    "scheduledChange": {
+      "title": "Changes on {{date}}",
+      "description": "Seats: {{seats}}. Plugins: {{plugins}}. {{interval}}.",
+      "withdraw": "Undo this change"
+    },
+    "invitation": {
+      "title": "Your offer",
+      "firstPayment": "First payment on {{date}}",
+      "accept": "Accept and add a card",
+      "description": "Nothing is charged now. The first payment is taken on {{date}}, when your current period ends. Until then your seats and plugins stay as they are."
+    },
+    "beforeFirstPayment": {
+      "title": "Nothing has been charged yet",
+      "description": "Your current seats and plugins stay until {{date}}. This plan and its payments start then."
     }
   }
 }

@@ -97,6 +97,7 @@ import { StripeModule } from "./stripe/stripe.module";
 import { StudentLessonProgressModule } from "./studentLessonProgress/studentLessonProgress.module";
 import { SuperAdminModule } from "./super-admin/super-admin.module";
 import { SupportModeModule } from "./support-mode/support-mode.module";
+import { TenantSubscriptionModule } from "./tenant-subscription/tenant-subscription.module";
 import { TestConfigModule } from "./test-config/test-config.module";
 import { TodoTasksModule } from "./todo-tasks/todo-tasks.module";
 import { UserModule } from "./user/user.module";
@@ -200,6 +201,7 @@ import type { RedisClient } from "src/redis";
     LiveTrainingModule,
     CalendarModule,
     DirectorySyncModule,
+    TenantSubscriptionModule,
     TodoTasksModule,
     GamificationModule,
     LiveCreatorsModule,

@@ -2673,7 +2673,8 @@
         "managed_group_results": "résultats des groupes gérés",
         "phishing": "simulations de phishing",
         "todo_task": "tâches",
-        "forum": "forum"
+        "forum": "forum",
+        "subscription": "abonnement"
       },
       "descriptions": {
         "phishing_manage": "Créer et gérer des simulations de phishing.",
@@ -2780,7 +2781,8 @@
         "forum_post_create": "Répondez aux sujets du forum.",
         "forum_post_delete": "Supprimez n'importe quel message du forum.",
         "forum_post_react": "Réagissez aux messages du forum.",
-        "directory_sync_manage": "Configurer la synchronisation de l'annuaire Google Workspace."
+        "directory_sync_manage": "Configurer la synchronisation de l'annuaire Google Workspace.",
+        "subscription_manage": "Acheter et gérer l'abonnement Mentingo de l'organisation."
       }
     },
     "dropdown": {
@@ -4951,7 +4953,8 @@
       "loginMethods": "Méthodes de connexion",
       "platformCustomization": "Personnalisation de la plateforme",
       "features": "Fonctionnalités",
-      "integrations": "Intégrations"
+      "integrations": "Intégrations",
+      "billing": "Facturation"
     },
     "breadcrumbs": {
       "settings": "Paramètres"
@@ -10633,6 +10636,205 @@
       "dialogTitle": "Vos badges",
       "dialogDescription": "Obtenus : {{earned}} sur {{total}}. Les badges sont attribués automatiquement dès que la condition est remplie.",
       "toEarn": "à obtenir"
+    }
+  },
+  "tenantSubscription": {
+    "unavailable": {
+      "title": "La facturation est indisponible"
+    },
+    "supportMode": {
+      "title": "Vous êtes en mode support"
+    },
+    "approval": {
+      "title": "Nous vérifions votre entreprise",
+      "description": "Nous vérifions chaque entreprise et son numéro fiscal avant le premier paiement. Vous pouvez déjà voir le prix ci-dessous. Vous pourrez payer ici dès que vos informations seront approuvées."
+    },
+    "checkout": {
+      "activating": {
+        "title": "Paiement reçu, activation en cours",
+        "description": "Nous appliquons vos places et vos plugins. Cela prend généralement moins d'une minute."
+      },
+      "active": {
+        "title": "Votre abonnement est actif",
+        "description": "Le paiement est confirmé. Vos places et vos plugins sont prêts."
+      },
+      "confirming": {
+        "title": "Confirmation de votre paiement",
+        "description": "Cela prend généralement moins d'une minute. Si cela dure plus longtemps, ne payez pas une seconde fois. Contactez-nous et nous vérifierons."
+      },
+      "cancelled": {
+        "title": "Paiement non terminé",
+        "description": "Vous avez quitté la page de paiement et rien n'a été débité. Vous pouvez commander à nouveau ci-dessous."
+      },
+      "accepted": {
+        "title": "Vos paiements sont configurés",
+        "description": "Rien n'a été débité. Le premier paiement a lieu le {{date}}."
+      }
+    },
+    "pastDue": {
+      "title": "Le dernier paiement a échoué",
+      "description": "Nous n'avons pas pu prélever le renouvellement. Payez avant le {{date}} pour conserver votre accès.",
+      "descriptionWithoutDate": "Nous n'avons pas pu prélever le renouvellement. Payez-le pour conserver votre accès.",
+      "pay": "Payer maintenant"
+    },
+    "statuses": {
+      "active": "Actif",
+      "cancelling": "Se termine après la période payée",
+      "past_due": "Échec du paiement",
+      "ended": "Terminé"
+    },
+    "intervals": {
+      "monthly": "Paiement mensuel",
+      "yearly": "Paiement annuel"
+    },
+    "plugins": {
+      "competencies": "Compétences",
+      "phishing": "Simulations de phishing",
+      "content-marketplace": "Catalogue de cours"
+    },
+    "company": {
+      "title": "Informations sur l'entreprise",
+      "description": "Utilisées pour le contrat et les factures. Nous les vérifions avant le premier paiement.",
+      "approvedDescription": "Ces informations sont approuvées. Modifier le nom, le pays ou le numéro fiscal nécessite une nouvelle vérification avant le prochain achat.",
+      "companyName": "Nom de l'entreprise",
+      "taxId": "Numéro de TVA",
+      "country": "Pays",
+      "countryPlaceholder": "Choisissez un pays",
+      "countryHelp": "Votre entreprise est enregistrée hors de l'UE ? Contactez-nous.",
+      "address": "Adresse de l'entreprise",
+      "billingEmail": "E-mail de facturation",
+      "billingEmailHelp": "Nous y envoyons les messages de paiement et les liens pour rétablir l'accès.",
+      "language": "Langue de facturation",
+      "languageHelp": "Les documents existent en polonais et en anglais. Pour les autres langues, la version anglaise s'applique.",
+      "saved": "Informations sur l'entreprise enregistrées.",
+      "validation": {
+        "required": "Remplissez ce champ.",
+        "tooLong": "Le texte est trop long.",
+        "email": "Saisissez une adresse e-mail valide."
+      }
+    },
+    "plan": {
+      "title": "Choisissez votre formule",
+      "description": "Le prix dépend du nombre de places. Vous voyez le montant exact avant de commander.",
+      "seats": "Places",
+      "seatsHelp": "Utilisateurs actifs : {{users}}. Il vous faut au moins autant de places.",
+      "interval": "Paiement",
+      "plugins": "Plugins",
+      "showPrice": "Afficher le prix"
+    },
+    "summary": {
+      "title": "Votre commande",
+      "noPrice": "Le prix n'a pas pu être affiché",
+      "changePlan": "Modifier",
+      "platform": "Mentingo, places : {{seats}}",
+      "net": "Net",
+      "vat": "TVA ({{rate}})",
+      "gross": "À payer maintenant",
+      "cancellation": "Vous pouvez résilier à tout moment dans ces paramètres. L'accès reste ouvert jusqu'à la fin de la période payée.",
+      "noRefunds": "Les paiements ne sont pas remboursés, sauf si la loi l'exige.",
+      "orderAndPay": "Commander et payer",
+      "renewal": {
+        "monthly": "Renouvelé automatiquement chaque mois pour {{amount}}, prochaine fois le {{date}}.",
+        "yearly": "Renouvelé automatiquement chaque année pour {{amount}}, prochaine fois le {{date}}."
+      }
+    },
+    "confirmation": {
+      "accept": "J'accepte :",
+      "soleTrader": "Je suis entrepreneur individuel.",
+      "earlyStart": "Je demande à Mentingo de commencer le service immédiatement. Je sais que si j'ai un droit de rétractation et que je l'exerce, je paierai pour la durée du service fourni.",
+      "professionalPurchase": "Cet achat relève de mon activité professionnelle (facultatif).",
+      "documents": {
+        "terms": "Conditions d'utilisation",
+        "data_processing": "Accord de traitement des données"
+      }
+    },
+    "details": {
+      "title": "Votre abonnement",
+      "description": "Modifiez la formule ou la carte, ou résiliez à tout moment.",
+      "status": "Statut",
+      "noPlugins": "Aucun",
+      "renewsOn": "Renouvellement le",
+      "endsOn": "Fin de l'accès le",
+      "renewalPrice": "Montant du renouvellement",
+      "resumed": "Votre abonnement sera de nouveau renouvelé.",
+      "cancel": "Résilier l'abonnement",
+      "changeCard": "Changer de carte",
+      "changePlan": "Modifier la formule",
+      "resume": "Garder l'abonnement",
+      "firstPaymentOn": "Premier paiement le",
+      "firstPaymentAmount": "Montant du premier paiement",
+      "free": "Gratuit",
+      "freeEnding": "Se termine bientôt"
+    },
+    "errors": {
+      "unavailable": "La facturation est injoignable pour le moment. Réessayez dans un instant.",
+      "supportModeBlocked": "En mode support, vous pouvez seulement consulter la facturation. Les modifications et les achats reviennent à un administrateur de l'entreprise.",
+      "purchasesUnavailable": "Aucun achat n'est possible ici pour le moment. Contactez-nous.",
+      "invalidDetails": "Vérifiez les informations et réessayez.",
+      "accountRequired": "Enregistrez les informations de votre entreprise avant de commander.",
+      "accountLocked": "Le pays ne peut pas changer tant qu'un abonnement ou un paiement est en cours.",
+      "accountLockedByPayment": "Le nom et le numéro fiscal ne peuvent pas changer tant qu'un paiement est en cours.",
+      "alreadySubscribed": "Votre organisation a déjà un abonnement.",
+      "approvalRequired": "Nous devons approuver votre entreprise avant que vous puissiez payer.",
+      "checkoutBeingPrepared": "Un autre achat est en préparation. Réessayez dans un instant.",
+      "countryNotSupported": "Les entreprises hors de l'UE ne peuvent pas encore payer en ligne. Contactez-nous.",
+      "invalidPolishTaxId": "Saisissez un numéro fiscal polonais (NIP) valide.",
+      "legalDocumentsChanged": "Les documents ont changé. Lisez et acceptez les versions actuelles.",
+      "paymentBeingConfirmed": "Un paiement est déjà en cours de confirmation. Ne payez pas à nouveau.",
+      "phishingNotSetUp": "Les simulations de phishing doivent être configurées avant l'achat. Contactez-nous.",
+      "priceChanged": "Le prix a changé. Vérifiez le nouveau récapitulatif.",
+      "seatsBelowUsers": "Choisissez au moins autant de places que d'utilisateurs actifs, ou archivez d'abord certains utilisateurs.",
+      "seatsNeedQuote": "Ce nombre de places nécessite un devis individuel. Contactez-nous.",
+      "usersUnknown": "Nous n'avons pas pu vérifier le nombre d'utilisateurs actifs. Réessayez dans un instant.",
+      "changesUnavailable": "Cet abonnement ne peut pas être modifié ici. Contactez-nous pour le modifier.",
+      "noSubscription": "Votre organisation n'a pas d'abonnement actif.",
+      "nothingOverdue": "Aucun paiement n'est en retard.",
+      "nothingToChange": "C'est déjà votre formule. Choisissez autre chose pour la modifier.",
+      "payOverdueFirst": "Payez le renouvellement en retard avant de modifier la formule.",
+      "renewalInProgress": "Votre abonnement est en cours de renouvellement. Réessayez plus tard.",
+      "resumeFirst": "Annulez la résiliation avant de modifier la formule.",
+      "invitationChanged": "Cette offre a changé ou n'est plus disponible. Vérifiez l'offre actuelle."
+    },
+    "change": {
+      "title": "Modifier la formule",
+      "description": "Les places et plugins supplémentaires se paient maintenant. Une réduction de places, le retrait de plugins et une autre fréquence de paiement s'appliquent au prochain renouvellement.",
+      "summaryTitle": "Votre modification",
+      "summaryDescription": "Vérifiez ce que vous payez maintenant et les conditions du renouvellement.",
+      "notPossible": "Cette modification n'est pas possible",
+      "now": "Maintenant",
+      "nothingNow": "Rien ne change et rien n'est à payer maintenant.",
+      "proration": "Vous payez uniquement le temps restant jusqu'au {{date}}.",
+      "freeUntilRenewal": "C'est gratuit jusqu'au {{date}}.",
+      "fromRenewal": "À partir du {{date}}",
+      "withVat": "{{amount}} TTC",
+      "confirm": "Confirmer la modification",
+      "saved": "Votre modification est enregistrée.",
+      "descriptionBeforeFirstPayment": "Les modifications commencent avec le premier paiement. D'ici là, rien ne change et rien n'est payé."
+    },
+    "cancellation": {
+      "title": "Résilier l'abonnement",
+      "keep": "Garder l'abonnement",
+      "confirm": "Résilier l'abonnement",
+      "accessUntil": "L'abonnement ne sera pas renouvelé. Tout le monde garde l'accès jusqu'au {{date}}.",
+      "resumable": "Vous pouvez annuler la résiliation jusque-là.",
+      "overdue": "Le renouvellement est impayé : l'abonnement et l'accès de tous prennent donc fin immédiatement. Le renouvellement impayé est annulé et ne vous sera pas débité.",
+      "dataKept": "Une fois l'accès terminé, un nouvel achat le rétablit, sauf si les données de votre organisation ont déjà été supprimées.",
+      "saved": "Votre abonnement est résilié."
+    },
+    "scheduledChange": {
+      "title": "Modification le {{date}}",
+      "description": "Places : {{seats}}. Plugins : {{plugins}}. {{interval}}.",
+      "withdraw": "Annuler cette modification"
+    },
+    "invitation": {
+      "title": "Votre offre",
+      "firstPayment": "Premier paiement le {{date}}",
+      "accept": "Accepter et ajouter une carte",
+      "description": "Rien n'est débité maintenant. Le premier paiement a lieu le {{date}}, à la fin de votre période actuelle. D'ici là, vos places et vos plugins ne changent pas."
+    },
+    "beforeFirstPayment": {
+      "title": "Rien n'a encore été débité",
+      "description": "Vos places et plugins actuels restent en place jusqu'au {{date}}. Cette formule et ses paiements commencent alors."
     }
   }
 }

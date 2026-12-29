@@ -1,0 +1,17 @@
+import type { BILLING_NOTICE_TONES, SUBSCRIPTION_VIEWS } from "./billing.constants";
+import type {
+  GetSubscriptionChangeQuoteResponse,
+  GetSubscriptionQuoteBody,
+  GetSubscriptionQuoteResponse,
+  GetTenantSubscriptionResponse,
+} from "~/api/generated-api";
+
+export type TenantSubscription = NonNullable<GetTenantSubscriptionResponse["data"]>;
+export type PaidSubscription = NonNullable<TenantSubscription["subscription"]>;
+export type SubscriptionInvitation = NonNullable<TenantSubscription["invitation"]>;
+export type LegalDocument = TenantSubscription["legalDocuments"][number];
+export type SubscriptionSelection = GetSubscriptionQuoteBody;
+export type SubscriptionQuote = GetSubscriptionQuoteResponse["data"];
+export type SubscriptionChangeQuote = GetSubscriptionChangeQuoteResponse["data"];
+export type BillingNoticeTone = (typeof BILLING_NOTICE_TONES)[keyof typeof BILLING_NOTICE_TONES];
+export type SubscriptionView = (typeof SUBSCRIPTION_VIEWS)[keyof typeof SUBSCRIPTION_VIEWS];
