@@ -11167,7 +11167,6 @@
     "details": {
       "title": "Tu suscripción",
       "description": "Cambia el plan o la tarjeta, o cancela cuando quieras.",
-      "status": "Estado",
       "noPlugins": "Ninguno",
       "renewsOn": "Se renueva el",
       "endsOn": "El acceso termina el",

@@ -10751,7 +10751,6 @@
     "details": {
       "title": "Votre abonnement",
       "description": "Modifiez la formule ou la carte, ou résiliez à tout moment.",
-      "status": "Statut",
       "noPlugins": "Aucun",
       "renewsOn": "Renouvellement le",
       "endsOn": "Fin de l'accès le",

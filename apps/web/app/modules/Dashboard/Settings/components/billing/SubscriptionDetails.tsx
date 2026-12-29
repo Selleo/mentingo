@@ -16,7 +16,7 @@ import {
 } from "./billing.constants";
 import { formatBillingAmount } from "./billing.utils";
 import { BillingNotice } from "./BillingNotice";
-import { BillingRows } from "./BillingRows";
+import { SubscriptionOverview } from "./SubscriptionOverview";
 
 import type { PaidSubscription } from "./billing.types";
 
@@ -66,14 +66,7 @@ export function SubscriptionDetails({
     BILLING_MOMENT_PATTERN,
   );
 
-  const rows = [
-    {
-      label: t("tenantSubscription.details.status"),
-      value:
-        isFree && isCancelling
-          ? t("tenantSubscription.details.freeEnding")
-          : t(`tenantSubscription.statuses.${status}`),
-    },
+  const facts = [
     { label: t("tenantSubscription.plan.seats"), value: seats },
     { label: t("tenantSubscription.plan.plugins"), value: listPlugins(pluginIds) },
     {
@@ -95,25 +88,25 @@ export function SubscriptionDetails({
           },
         ]
       : []),
-    ...(renewalPrice && isActive
-      ? [
-          {
-            label: t(
-              firstChargeAt
-                ? "tenantSubscription.details.firstPaymentAmount"
-                : "tenantSubscription.details.renewalPrice",
-            ),
-            value: t("tenantSubscription.change.withVat", {
-              amount: formatBillingAmount(
-                renewalPrice.grossMinor,
-                renewalPrice.currency,
-                i18n.language,
-              ),
-            }),
-          },
-        ]
-      : []),
   ];
+
+  const nextPayment =
+    renewalPrice && isActive
+      ? {
+          label: t(
+            firstChargeAt
+              ? "tenantSubscription.details.firstPaymentAmount"
+              : "tenantSubscription.details.renewalPrice",
+          ),
+          amount: t("tenantSubscription.change.withVat", {
+            amount: formatBillingAmount(
+              renewalPrice.grossMinor,
+              renewalPrice.currency,
+              i18n.language,
+            ),
+          }),
+        }
+      : undefined;
 
   const actions = (
     <>
@@ -231,7 +224,16 @@ export function SubscriptionDetails({
           )}
         </BillingNotice>
       )}
-      <BillingRows rows={rows} />
+      <SubscriptionOverview
+        status={
+          isFree && isCancelling
+            ? t("tenantSubscription.details.freeEnding")
+            : t(`tenantSubscription.statuses.${status}`)
+        }
+        isActive={isActive}
+        nextPayment={nextPayment}
+        facts={facts}
+      />
     </SettingsSection>
   );
 }

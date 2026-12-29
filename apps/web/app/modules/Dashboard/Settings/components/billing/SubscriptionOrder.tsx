@@ -1,3 +1,4 @@
+import { CalendarClock, CalendarX, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -10,7 +11,8 @@ import { SettingsSection } from "../SettingsSection";
 
 import { BILLING_DATE_PATTERN } from "./billing.constants";
 import { formatBillingAmount, formatVatRate } from "./billing.utils";
-import { BillingRows } from "./BillingRows";
+import { BillingPrice } from "./BillingPrice";
+import { BillingTerms } from "./BillingTerms";
 import { PurchaseConfirmation } from "./PurchaseConfirmation";
 
 import type {
@@ -68,21 +70,36 @@ export function SubscriptionOrder({
       label: t(`tenantSubscription.plugins.${pluginId}`),
       value: formatAmount(amountMinor),
     })),
-    { label: t("tenantSubscription.summary.net"), value: formatAmount(quote.totalMinor) },
+    ...(quote.plugins.length > 0
+      ? [{ label: t("tenantSubscription.summary.net"), value: formatAmount(quote.totalMinor) }]
+      : []),
     {
       label: t("tenantSubscription.summary.vat", {
         rate: formatVatRate(quote.vatBasisPoints, i18n.language),
       }),
       value: formatAmount(quote.vatMinor),
     },
+  ];
+
+  const terms = [
+    ...(invitation
+      ? [
+          {
+            icon: CalendarClock,
+            text: t("tenantSubscription.invitation.description", {
+              date: formatDate(invitation.firstChargeAt),
+            }),
+          },
+        ]
+      : []),
     {
-      label: invitation
-        ? t("tenantSubscription.invitation.firstPayment", {
-            date: formatDate(invitation.firstChargeAt),
-          })
-        : t("tenantSubscription.summary.gross"),
-      value: formatAmount(quote.grossMinor),
+      icon: RefreshCw,
+      text: t(`tenantSubscription.summary.renewal.${selection.interval}`, {
+        date: formatDate(quote.renewsAt),
+        amount: formatAmount(quote.grossMinor),
+      }),
     },
+    { icon: CalendarX, text: t("tenantSubscription.summary.cancellation") },
   ];
 
   const isBusy = isRefreshingPrice || isStartingCheckout || isOpeningPaymentPage;
@@ -125,24 +142,18 @@ export function SubscriptionOrder({
         </>
       }
     >
-      {invitation && (
-        <p className="text-sm leading-5 text-mds-text">
-          {t("tenantSubscription.invitation.description", {
-            date: formatDate(invitation.firstChargeAt),
-          })}
-        </p>
-      )}
-      <BillingRows rows={rows} />
-      <div className="flex flex-col gap-mds-8 text-sm leading-5 text-mds-text">
-        <p>
-          {t(`tenantSubscription.summary.renewal.${selection.interval}`, {
-            date: formatDate(quote.renewsAt),
-            amount: formatAmount(quote.grossMinor),
-          })}
-        </p>
-        <p>{t("tenantSubscription.summary.cancellation")}</p>
-        <p>{t("tenantSubscription.summary.noRefunds")}</p>
-      </div>
+      <BillingPrice
+        label={
+          invitation
+            ? t("tenantSubscription.invitation.firstPayment", {
+                date: formatDate(invitation.firstChargeAt),
+              })
+            : t("tenantSubscription.summary.gross")
+        }
+        amount={formatAmount(quote.grossMinor)}
+        rows={rows}
+      />
+      <BillingTerms terms={terms} />
       {canOrder && (
         <PurchaseConfirmation legalDocuments={legalDocuments} onChange={setConfirmation} />
       )}

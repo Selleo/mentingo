@@ -47,7 +47,7 @@ export function PurchaseConfirmation({ legalDocuments, onChange }: PurchaseConfi
   ]);
 
   return (
-    <div className="flex flex-col gap-mds-12">
+    <div className="flex flex-col gap-mds-16">
       {legalDocuments.map((document) => (
         <BillingCheckbox
           key={document.kind}
@@ -84,7 +84,7 @@ export function PurchaseConfirmation({ legalDocuments, onChange }: PurchaseConfi
       </BillingCheckbox>
 
       {isSoleTrader && (
-        <div className="flex flex-col gap-mds-12 pl-mds-32">
+        <div className="flex flex-col gap-mds-16 pl-mds-32">
           <BillingCheckbox
             id="billing-early-start"
             checked={requestsEarlyStart}

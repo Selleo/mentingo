@@ -1,3 +1,4 @@
+import { CalendarX } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { useChangeSubscription } from "~/api/mutations/admin/useChangeSubscription";
@@ -13,7 +14,8 @@ import { SettingsSection } from "../SettingsSection";
 import { BILLING_DATE_PATTERN, BILLING_NOTICE_TONES } from "./billing.constants";
 import { formatBillingAmount, formatVatRate } from "./billing.utils";
 import { BillingNotice } from "./BillingNotice";
-import { BillingRows } from "./BillingRows";
+import { BillingPrice } from "./BillingPrice";
+import { BillingTerms } from "./BillingTerms";
 
 import type { SubscriptionSelection } from "./billing.types";
 
@@ -123,7 +125,9 @@ export function SubscriptionChangeSummary({
         </h4>
         {now ? (
           <>
-            <BillingRows
+            <BillingPrice
+              label={t("tenantSubscription.summary.gross")}
+              amount={formatAmount(now.grossMinor)}
               rows={[
                 ...describePlan(now),
                 { label: t("tenantSubscription.summary.net"), value: formatAmount(now.totalMinor) },
@@ -132,10 +136,6 @@ export function SubscriptionChangeSummary({
                     rate: formatVatRate(vatBasisPoints, i18n.language),
                   }),
                   value: formatAmount(now.vatMinor),
-                },
-                {
-                  label: t("tenantSubscription.summary.gross"),
-                  value: formatAmount(now.grossMinor),
                 },
               ]}
             />
@@ -154,23 +154,18 @@ export function SubscriptionChangeSummary({
         <h4 className="text-sm font-semibold text-mds-text">
           {t("tenantSubscription.change.fromRenewal", { date: renewalDate })}
         </h4>
-        <BillingRows
-          rows={[
-            ...describePlan(renewal),
-            {
-              label: t(`tenantSubscription.intervals.${renewal.interval}`),
-              value: t("tenantSubscription.change.withVat", {
-                amount: formatAmount(renewal.grossMinor),
-              }),
-            },
-          ]}
+        <BillingPrice
+          label={t(`tenantSubscription.intervals.${renewal.interval}`)}
+          amount={t("tenantSubscription.change.withVat", {
+            amount: formatAmount(renewal.grossMinor),
+          })}
+          rows={describePlan(renewal)}
         />
       </div>
 
-      <div className="flex flex-col gap-mds-8 text-sm leading-5 text-mds-text">
-        <p>{t("tenantSubscription.summary.cancellation")}</p>
-        <p>{t("tenantSubscription.summary.noRefunds")}</p>
-      </div>
+      <BillingTerms
+        terms={[{ icon: CalendarX, text: t("tenantSubscription.summary.cancellation") }]}
+      />
     </SettingsSection>
   );
 }
