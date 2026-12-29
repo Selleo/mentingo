@@ -38,6 +38,8 @@ export const subscriptionBillingFactory = Factory.define<SubscriptionBilling>(()
   isActivating: false,
   hasOpenCheckout: false,
   availablePluginIds: Object.values(SUBSCRIPTION_PLUGINS),
+  enabledPluginIds: [SUBSCRIPTION_PLUGINS.COMPETENCIES],
+  pluginIdsKeptOnlyByPlan: [SUBSCRIPTION_PLUGINS.COMPETENCIES],
   legalDocuments: [
     {
       kind: SUBSCRIPTION_LEGAL_DOCUMENTS.TERMS,

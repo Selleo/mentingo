@@ -11111,7 +11111,7 @@
     "plugins": {
       "competencies": "Competencias",
       "phishing": "Simulaciones de phishing",
-      "content-marketplace": "Catálogo de cursos"
+      "content-marketplace": "Marketplace de contenidos"
     },
     "company": {
       "title": "Datos de la empresa",
@@ -11140,7 +11140,11 @@
       "seatsHelp": "Usuarios activos: {{users}}. Necesitas al menos esa cantidad de plazas.",
       "interval": "Pago",
       "plugins": "Complementos",
-      "showPrice": "Ver el precio"
+      "showPrice": "Ver el precio",
+      "pluginOn": "Activado",
+      "pluginNotSetUp": "Contáctanos para configurarlo.",
+      "pluginEndsOn": "Se desactivará el {{date}} si no lo añades.",
+      "pluginEndsWithPurchase": "Se desactivará al pagar si no lo añades."
     },
     "summary": {
       "title": "Tu pedido",
@@ -11253,7 +11257,9 @@
     },
     "beforeFirstPayment": {
       "title": "Todavía no se ha cobrado nada",
-      "description": "Tus plazas y complementos actuales se mantienen hasta el {{date}}. Entonces empiezan este plan y sus pagos."
+      "description": "Tus plazas y complementos actuales se mantienen hasta el {{date}}. Entonces empiezan este plan y sus pagos.",
+      "pluginsEnding": "Estos complementos están activados, pero no están en este plan: {{plugins}}. Se desactivarán el {{date}} si no los añades.",
+      "pluginsEndingTitle": "Algunos complementos se desactivarán"
     }
   }
 }

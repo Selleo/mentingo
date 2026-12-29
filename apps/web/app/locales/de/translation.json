@@ -11170,7 +11170,7 @@
     "plugins": {
       "competencies": "Kompetenzen",
       "phishing": "Phishing-Simulationen",
-      "content-marketplace": "Kurskatalog"
+      "content-marketplace": "Content-Marktplatz"
     },
     "company": {
       "title": "Unternehmensdaten",
@@ -11199,7 +11199,11 @@
       "seatsHelp": "Aktive Benutzer: {{users}}. Sie benötigen mindestens so viele Plätze.",
       "interval": "Zahlung",
       "plugins": "Plugins",
-      "showPrice": "Preis anzeigen"
+      "showPrice": "Preis anzeigen",
+      "pluginOn": "Aktiv",
+      "pluginNotSetUp": "Kontaktieren Sie uns, um dies einzurichten.",
+      "pluginEndsOn": "Wird am {{date}} abgeschaltet, wenn Sie es nicht hinzufügen.",
+      "pluginEndsWithPurchase": "Wird mit Ihrer Zahlung abgeschaltet, wenn Sie es nicht hinzufügen."
     },
     "summary": {
       "title": "Ihre Bestellung",
@@ -11312,7 +11316,9 @@
     },
     "beforeFirstPayment": {
       "title": "Es wurde noch nichts abgebucht",
-      "description": "Ihre aktuellen Plätze und Plugins bleiben bis zum {{date}}. Dann beginnen dieser Tarif und seine Zahlungen."
+      "description": "Ihre aktuellen Plätze und Plugins bleiben bis zum {{date}}. Dann beginnen dieser Tarif und seine Zahlungen.",
+      "pluginsEnding": "Diese Plugins sind jetzt aktiv, aber nicht in diesem Tarif enthalten: {{plugins}}. Sie werden am {{date}} abgeschaltet, wenn Sie sie nicht hinzufügen.",
+      "pluginsEndingTitle": "Einige Plugins werden abgeschaltet"
     }
   }
 }

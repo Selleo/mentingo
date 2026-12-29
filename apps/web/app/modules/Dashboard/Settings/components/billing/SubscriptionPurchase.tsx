@@ -38,6 +38,9 @@ export function SubscriptionPurchase({
       minimumSeats={Math.max(1, tenantSubscription.activeUsersCount)}
       activeUsersCount={tenantSubscription.activeUsersCount}
       availablePluginIds={tenantSubscription.availablePluginIds}
+      enabledPluginIds={tenantSubscription.enabledPluginIds}
+      pluginIdsKeptOnlyByPlan={tenantSubscription.pluginIdsKeptOnlyByPlan}
+      planStartsAt={null}
       previousSelection={selection}
       onSelectPlan={(nextSelection) => {
         setSelection(nextSelection);

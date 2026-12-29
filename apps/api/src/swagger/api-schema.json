@@ -215707,6 +215707,44 @@
                       ]
                     }
                   },
+                  "enabledPluginIds": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "competencies",
+                          "type": "string"
+                        },
+                        {
+                          "const": "phishing",
+                          "type": "string"
+                        },
+                        {
+                          "const": "content-marketplace",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "pluginIdsKeptOnlyByPlan": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "competencies",
+                          "type": "string"
+                        },
+                        {
+                          "const": "phishing",
+                          "type": "string"
+                        },
+                        {
+                          "const": "content-marketplace",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
                   "legalDocuments": {
                     "type": "array",
                     "items": {
@@ -215761,6 +215799,8 @@
                   "isActivating",
                   "hasOpenCheckout",
                   "availablePluginIds",
+                  "enabledPluginIds",
+                  "pluginIdsKeptOnlyByPlan",
                   "legalDocuments",
                   "activeUsersCount"
                 ]
@@ -216288,6 +216328,44 @@
                       ]
                     }
                   },
+                  "enabledPluginIds": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "competencies",
+                          "type": "string"
+                        },
+                        {
+                          "const": "phishing",
+                          "type": "string"
+                        },
+                        {
+                          "const": "content-marketplace",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "pluginIdsKeptOnlyByPlan": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "competencies",
+                          "type": "string"
+                        },
+                        {
+                          "const": "phishing",
+                          "type": "string"
+                        },
+                        {
+                          "const": "content-marketplace",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
                   "legalDocuments": {
                     "type": "array",
                     "items": {
@@ -216342,6 +216420,8 @@
                   "isActivating",
                   "hasOpenCheckout",
                   "availablePluginIds",
+                  "enabledPluginIds",
+                  "pluginIdsKeptOnlyByPlan",
                   "legalDocuments",
                   "activeUsersCount"
                 ]
@@ -217383,6 +217463,44 @@
                       ]
                     }
                   },
+                  "enabledPluginIds": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "competencies",
+                          "type": "string"
+                        },
+                        {
+                          "const": "phishing",
+                          "type": "string"
+                        },
+                        {
+                          "const": "content-marketplace",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "pluginIdsKeptOnlyByPlan": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "competencies",
+                          "type": "string"
+                        },
+                        {
+                          "const": "phishing",
+                          "type": "string"
+                        },
+                        {
+                          "const": "content-marketplace",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
                   "legalDocuments": {
                     "type": "array",
                     "items": {
@@ -217437,6 +217555,8 @@
                   "isActivating",
                   "hasOpenCheckout",
                   "availablePluginIds",
+                  "enabledPluginIds",
+                  "pluginIdsKeptOnlyByPlan",
                   "legalDocuments",
                   "activeUsersCount"
                 ]
@@ -217894,6 +218014,44 @@
                       ]
                     }
                   },
+                  "enabledPluginIds": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "competencies",
+                          "type": "string"
+                        },
+                        {
+                          "const": "phishing",
+                          "type": "string"
+                        },
+                        {
+                          "const": "content-marketplace",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "pluginIdsKeptOnlyByPlan": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "const": "competencies",
+                          "type": "string"
+                        },
+                        {
+                          "const": "phishing",
+                          "type": "string"
+                        },
+                        {
+                          "const": "content-marketplace",
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
                   "legalDocuments": {
                     "type": "array",
                     "items": {
@@ -217948,6 +218106,8 @@
                   "isActivating",
                   "hasOpenCheckout",
                   "availablePluginIds",
+                  "enabledPluginIds",
+                  "pluginIdsKeptOnlyByPlan",
                   "legalDocuments",
                   "activeUsersCount"
                 ]

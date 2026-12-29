@@ -18,10 +18,11 @@ import { formatBillingAmount } from "./billing.utils";
 import { BillingNotice } from "./BillingNotice";
 import { SubscriptionOverview } from "./SubscriptionOverview";
 
-import type { PaidSubscription } from "./billing.types";
+import type { PaidSubscription, SubscriptionPluginId } from "./billing.types";
 
 type SubscriptionDetailsProps = {
   subscription: PaidSubscription;
+  pluginIdsKeptOnlyByPlan: SubscriptionPluginId[];
   canManage: boolean;
   onChangePlan: () => void;
   onWithdrawChange: () => void;
@@ -30,6 +31,7 @@ type SubscriptionDetailsProps = {
 
 export function SubscriptionDetails({
   subscription,
+  pluginIdsKeptOnlyByPlan,
   canManage,
   onChangePlan,
   onWithdrawChange,
@@ -59,6 +61,11 @@ export function SubscriptionDetails({
   const listPlugins = (listedPluginIds: PaidSubscription["pluginIds"]) =>
     listedPluginIds.map((pluginId) => t(`tenantSubscription.plugins.${pluginId}`)).join(", ") ||
     t("tenantSubscription.details.noPlugins");
+
+  const plannedPluginIds = scheduledChange?.pluginIds ?? pluginIds;
+  const endingPluginIds = pluginIdsKeptOnlyByPlan.filter(
+    (pluginId) => !plannedPluginIds.includes(pluginId),
+  );
 
   const accessEnd = formatLocalizedDate(
     i18n.language,
@@ -193,6 +200,17 @@ export function SubscriptionDetails({
           description={t("tenantSubscription.beforeFirstPayment.description", {
             date: formatLocalizedDate(i18n.language, firstChargeAt, BILLING_DATE_PATTERN),
           })}
+        />
+      )}
+      {firstChargeAt && isActive && endingPluginIds.length > 0 && (
+        <BillingNotice
+          tone={BILLING_NOTICE_TONES.WARNING}
+          title={t("tenantSubscription.beforeFirstPayment.pluginsEndingTitle")}
+          description={t("tenantSubscription.beforeFirstPayment.pluginsEnding", {
+            plugins: listPlugins(endingPluginIds),
+            date: formatLocalizedDate(i18n.language, firstChargeAt, BILLING_DATE_PATTERN),
+          })}
+          testId={SETTINGS_PAGE_HANDLES.BILLING_PLUGINS_ENDING}
         />
       )}
       {scheduledChange && isActive && (

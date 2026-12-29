@@ -75,6 +75,8 @@ export const APPROVED_ORGANIZATION: TenantSubscription = {
   isActivating: false,
   hasOpenCheckout: false,
   availablePluginIds: [SUBSCRIPTION_PLUGINS.COMPETENCIES, SUBSCRIPTION_PLUGINS.CONTENT_MARKETPLACE],
+  enabledPluginIds: [SUBSCRIPTION_PLUGINS.CONTENT_MARKETPLACE],
+  pluginIdsKeptOnlyByPlan: [SUBSCRIPTION_PLUGINS.CONTENT_MARKETPLACE],
   legalDocuments: [
     {
       kind: SUBSCRIPTION_LEGAL_DOCUMENTS.TERMS,

@@ -11,6 +11,7 @@ export type PaidSubscription = NonNullable<TenantSubscription["subscription"]>;
 export type SubscriptionInvitation = NonNullable<TenantSubscription["invitation"]>;
 export type LegalDocument = TenantSubscription["legalDocuments"][number];
 export type SubscriptionSelection = GetSubscriptionQuoteBody;
+export type SubscriptionPluginId = SubscriptionSelection["pluginIds"][number];
 export type SubscriptionQuote = GetSubscriptionQuoteResponse["data"];
 export type SubscriptionChangeQuote = GetSubscriptionChangeQuoteResponse["data"];
 export type BillingNoticeTone = (typeof BILLING_NOTICE_TONES)[keyof typeof BILLING_NOTICE_TONES];

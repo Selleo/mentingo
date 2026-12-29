@@ -1,5 +1,5 @@
 import { createRemixStub } from "@remix-run/testing";
-import { SUBSCRIPTION_PAYMENT_PAGES } from "@repo/shared";
+import { SUBSCRIPTION_PAYMENT_PAGES, SUBSCRIPTION_PLUGINS } from "@repo/shared";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -59,6 +59,7 @@ const {
   BILLING_ORDER,
   BILLING_PAY_OVERDUE,
   BILLING_PLAN_FORM,
+  BILLING_PLUGINS_ENDING,
   BILLING_RESUME,
   BILLING_SEATS_INPUT,
   BILLING_SHOW_PRICE,
@@ -66,6 +67,7 @@ const {
   BILLING_SUMMARY,
   BILLING_WITHDRAW_CHANGE,
   billingDocument,
+  billingPlugin,
 } = SETTINGS_PAGE_HANDLES;
 
 const answerWith = (data: unknown) => ({ data: { data } });
@@ -265,6 +267,65 @@ describe("BillingTabContent", () => {
       await screen.findByTestId(BILLING_CHANGE_SUMMARY);
 
       expect(api.tenantSubscriptionControllerGetSubscriptionChangeQuote).toHaveBeenCalledWith(PLAN);
+    });
+  });
+
+  describe("plugins", () => {
+    const { CONTENT_MARKETPLACE, PHISHING } = SUBSCRIPTION_PLUGINS;
+
+    it("shows a plugin that is not set up without letting it be chosen", async () => {
+      showBilling();
+
+      const phishing = await screen.findByTestId(billingPlugin(PHISHING));
+      expect(phishing).toBeDisabled();
+      expect(phishing).toHaveAccessibleDescription("Contact us to set this up.");
+    });
+
+    it.each([
+      { description: "when paying", subscription: null, warning: "switched off when you pay" },
+      {
+        description: "on the first payment",
+        subscription: WAITING_SUBSCRIPTION,
+        warning: "switched off on 10 Feb 2027",
+      },
+    ])("warns about a plugin that ends $description until it is added", async (scenario) => {
+      showBilling({ subscription: scenario.subscription });
+      if (scenario.subscription) await click(BILLING_CHANGE_PLAN);
+
+      const marketplace = await screen.findByTestId(billingPlugin(CONTENT_MARKETPLACE));
+      expect(marketplace).toHaveAccessibleName(/On now/);
+      expect(marketplace).toHaveAccessibleDescription(expect.stringContaining(scenario.warning));
+
+      fireEvent.click(marketplace);
+      expect(marketplace).not.toHaveAccessibleDescription();
+    });
+
+    it("does not warn about a plugin that stays without being paid for", async () => {
+      showBilling({ subscription: ACTIVE_SUBSCRIPTION, pluginIdsKeptOnlyByPlan: [] });
+      await click(BILLING_CHANGE_PLAN);
+
+      const marketplace = await screen.findByTestId(billingPlugin(CONTENT_MARKETPLACE));
+      expect(marketplace).toHaveAccessibleName(/On now/);
+      expect(marketplace).not.toHaveAccessibleDescription();
+    });
+
+    it("warns on the subscription until the plugin is in the plan", async () => {
+      showBilling({ subscription: WAITING_SUBSCRIPTION });
+      expect(await screen.findByTestId(BILLING_PLUGINS_ENDING)).toHaveTextContent(
+        "Content marketplace",
+      );
+    });
+
+    it("does not warn once a planned change adds the plugin", async () => {
+      const scheduledChange = {
+        ...PLAN,
+        pluginIds: [CONTENT_MARKETPLACE],
+        effectiveAt: WAITING_SUBSCRIPTION.currentPeriodEndsAt,
+      };
+      showBilling({ subscription: { ...WAITING_SUBSCRIPTION, scheduledChange } });
+      await screen.findByTestId(BILLING_SUBSCRIPTION);
+
+      expect(screen.queryByTestId(BILLING_PLUGINS_ENDING)).toBeNull();
     });
   });
 

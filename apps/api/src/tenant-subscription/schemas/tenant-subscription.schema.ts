@@ -119,6 +119,9 @@ export const subscriptionBillingSchema = Type.Object({
   isActivating: Type.Boolean(),
   hasOpenCheckout: Type.Boolean(),
   availablePluginIds: Type.Array(subscriptionPluginSchema),
+  enabledPluginIds: Type.Array(subscriptionPluginSchema),
+  /** Enabled plugins that are switched off when the plan next starts or renews without them. */
+  pluginIdsKeptOnlyByPlan: Type.Array(subscriptionPluginSchema),
   legalDocuments: Type.Array(legalDocumentSchema),
 });
 

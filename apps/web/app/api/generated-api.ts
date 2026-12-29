@@ -41807,6 +41807,8 @@ export interface GetTenantSubscriptionResponse {
     isActivating: boolean;
     hasOpenCheckout: boolean;
     availablePluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+    enabledPluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+    pluginIdsKeptOnlyByPlan: ("competencies" | "phishing" | "content-marketplace")[];
     legalDocuments: {
       kind: "terms" | "data_processing";
       version: string;
@@ -41918,6 +41920,8 @@ export interface SaveCompanyDetailsResponse {
     isActivating: boolean;
     hasOpenCheckout: boolean;
     availablePluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+    enabledPluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+    pluginIdsKeptOnlyByPlan: ("competencies" | "phishing" | "content-marketplace")[];
     legalDocuments: {
       kind: "terms" | "data_processing";
       version: string;
@@ -42123,6 +42127,8 @@ export interface CancelSubscriptionResponse {
     isActivating: boolean;
     hasOpenCheckout: boolean;
     availablePluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+    enabledPluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+    pluginIdsKeptOnlyByPlan: ("competencies" | "phishing" | "content-marketplace")[];
     legalDocuments: {
       kind: "terms" | "data_processing";
       version: string;
@@ -42208,6 +42214,8 @@ export interface ResumeSubscriptionResponse {
     isActivating: boolean;
     hasOpenCheckout: boolean;
     availablePluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+    enabledPluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+    pluginIdsKeptOnlyByPlan: ("competencies" | "phishing" | "content-marketplace")[];
     legalDocuments: {
       kind: "terms" | "data_processing";
       version: string;

@@ -11264,7 +11264,7 @@
     "plugins": {
       "competencies": "Kompetencijos",
       "phishing": "Sukčiavimo (phishing) simuliacijos",
-      "content-marketplace": "Kursų katalogas"
+      "content-marketplace": "Turinio prekyvietė"
     },
     "company": {
       "title": "Įmonės duomenys",
@@ -11293,7 +11293,11 @@
       "seatsHelp": "Aktyvūs naudotojai: {{users}}. Reikia bent tiek vietų.",
       "interval": "Mokėjimas",
       "plugins": "Papildiniai",
-      "showPrice": "Rodyti kainą"
+      "showPrice": "Rodyti kainą",
+      "pluginOn": "Įjungta",
+      "pluginNotSetUp": "Susisiekite su mumis, kad tai nustatytume.",
+      "pluginEndsOn": "Bus išjungta {{date}}, jei nepridėsite.",
+      "pluginEndsWithPurchase": "Bus išjungta sumokėjus, jei nepridėsite."
     },
     "summary": {
       "title": "Jūsų užsakymas",
@@ -11406,7 +11410,9 @@
     },
     "beforeFirstPayment": {
       "title": "Dar nieko nenuskaičiavome",
-      "description": "Dabartinės vietos ir papildiniai lieka iki {{date}}. Tada prasidės šis planas ir jo mokėjimai."
+      "description": "Dabartinės vietos ir papildiniai lieka iki {{date}}. Tada prasidės šis planas ir jo mokėjimai.",
+      "pluginsEnding": "Šie papildiniai dabar įjungti, bet jų nėra šiame plane: {{plugins}}. Jie bus išjungti {{date}}, jei jų nepridėsite.",
+      "pluginsEndingTitle": "Kai kurie papildiniai bus išjungti"
     }
   }
 }

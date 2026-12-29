@@ -8,6 +8,8 @@ type BillingCheckboxProps = {
   onCheckedChange: (checked: boolean) => void;
   children: ReactNode;
   testId: string;
+  description?: string;
+  disabled?: boolean;
 };
 
 export function BillingCheckbox({
@@ -16,18 +18,31 @@ export function BillingCheckbox({
   onCheckedChange,
   children,
   testId,
+  description,
+  disabled,
 }: BillingCheckboxProps) {
+  const descriptionId = `${id}-description`;
+
   return (
     <div className="flex items-start gap-mds-12">
       <Checkbox
         id={id}
         checked={checked}
+        disabled={disabled}
         onCheckedChange={(nextChecked) => onCheckedChange(nextChecked === true)}
+        aria-describedby={description && descriptionId}
         data-testid={testId}
       />
-      <label htmlFor={id} className="text-sm leading-5 text-mds-text">
-        {children}
-      </label>
+      <div className="flex flex-col gap-mds-4">
+        <label htmlFor={id} className="text-sm leading-5 text-mds-text">
+          {children}
+        </label>
+        {description && (
+          <p id={descriptionId} className="text-xs leading-5 text-mds-text-muted">
+            {description}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

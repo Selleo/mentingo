@@ -33,7 +33,8 @@ export function SubscriptionManagement({
   const [view, setView] = useState<SubscriptionView>(SUBSCRIPTION_VIEWS.DETAILS);
   const [selection, setSelection] = useState<SubscriptionSelection | null>(null);
 
-  const { activeUsersCount, availablePluginIds } = tenantSubscription;
+  const { activeUsersCount, availablePluginIds, enabledPluginIds, pluginIdsKeptOnlyByPlan } =
+    tenantSubscription;
   const { interval, seats, pluginIds, scheduledChange } = subscription;
   const currentSelection = { interval, seats, pluginIds };
 
@@ -58,6 +59,7 @@ export function SubscriptionManagement({
     .with(SUBSCRIPTION_VIEWS.DETAILS, () => (
       <SubscriptionDetails
         subscription={subscription}
+        pluginIdsKeptOnlyByPlan={pluginIdsKeptOnlyByPlan}
         canManage={subscription.canBeChanged && !isReadOnly}
         onChangePlan={() => showChange(SUBSCRIPTION_VIEWS.CHANGE)}
         onWithdrawChange={() => {
@@ -79,6 +81,9 @@ export function SubscriptionManagement({
         minimumSeats={Math.min(seats, Math.max(1, activeUsersCount))}
         activeUsersCount={activeUsersCount}
         availablePluginIds={[...new Set([...availablePluginIds, ...pluginIds])]}
+        enabledPluginIds={enabledPluginIds}
+        pluginIdsKeptOnlyByPlan={pluginIdsKeptOnlyByPlan}
+        planStartsAt={subscription.currentPeriodEndsAt}
         previousSelection={selection ?? toSelection(scheduledChange) ?? currentSelection}
         onCancel={showDetails}
         onSelectPlan={(nextSelection) => {

@@ -1,5 +1,5 @@
 import { SUBSCRIPTION_INTERVALS, type SubscriptionInterval } from "@repo/shared";
-import { useState, type FormEvent } from "react";
+import { useState, type ComponentProps, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "~/components/ui/button";
@@ -10,31 +10,29 @@ import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
 import { SETTINGS_PAGE_HANDLES } from "../../../../../../e2e/data/settings/handles";
 import { SettingsSection } from "../SettingsSection";
 
-import { BillingCheckbox } from "./BillingCheckbox";
+import { SubscriptionPluginsField } from "./SubscriptionPluginsField";
 
 import type { SubscriptionSelection, TenantSubscription } from "./billing.types";
 
-type SubscriptionPlanFormProps = Pick<
-  TenantSubscription,
-  "activeUsersCount" | "availablePluginIds"
-> & {
-  title: string;
-  description: string;
-  minimumSeats: number;
-  previousSelection: SubscriptionSelection | null;
-  onCancel?: () => void;
-  onSelectPlan: (selection: SubscriptionSelection) => void;
-};
+type SubscriptionPlanFormProps = Pick<TenantSubscription, "activeUsersCount"> &
+  Omit<ComponentProps<typeof SubscriptionPluginsField>, "selectedPluginIds" | "onSelectPlugins"> & {
+    title: string;
+    description: string;
+    minimumSeats: number;
+    previousSelection: SubscriptionSelection | null;
+    onCancel?: () => void;
+    onSelectPlan: (selection: SubscriptionSelection) => void;
+  };
 
 export function SubscriptionPlanForm({
   title,
   description,
   minimumSeats,
   activeUsersCount,
-  availablePluginIds,
   previousSelection,
   onCancel,
   onSelectPlan,
+  ...pluginsFieldProps
 }: SubscriptionPlanFormProps) {
   const { t } = useTranslation();
 
@@ -122,30 +120,11 @@ export function SubscriptionPlanForm({
           </RadioGroup>
         </fieldset>
 
-        {availablePluginIds.length > 0 && (
-          <fieldset className="flex flex-col gap-mds-8">
-            <legend className="field-label mb-mds-8 text-mds-text">
-              {t("tenantSubscription.plan.plugins")}
-            </legend>
-            {availablePluginIds.map((pluginId) => (
-              <BillingCheckbox
-                key={pluginId}
-                id={`billing-plugin-${pluginId}`}
-                checked={pluginIds.includes(pluginId)}
-                onCheckedChange={(isChecked) =>
-                  setPluginIds((currentPluginIds) =>
-                    isChecked
-                      ? [...currentPluginIds, pluginId]
-                      : currentPluginIds.filter((currentId) => currentId !== pluginId),
-                  )
-                }
-                testId={SETTINGS_PAGE_HANDLES.billingPlugin(pluginId)}
-              >
-                {t(`tenantSubscription.plugins.${pluginId}`)}
-              </BillingCheckbox>
-            ))}
-          </fieldset>
-        )}
+        <SubscriptionPluginsField
+          {...pluginsFieldProps}
+          selectedPluginIds={pluginIds}
+          onSelectPlugins={setPluginIds}
+        />
       </SettingsSection>
     </form>
   );

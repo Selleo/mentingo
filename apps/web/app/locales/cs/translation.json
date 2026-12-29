@@ -11266,7 +11266,7 @@
     "plugins": {
       "competencies": "Kompetence",
       "phishing": "Phishingové simulace",
-      "content-marketplace": "Katalog kurzů"
+      "content-marketplace": "Tržiště obsahu"
     },
     "company": {
       "title": "Údaje o firmě",
@@ -11295,7 +11295,11 @@
       "seatsHelp": "Aktivní uživatelé: {{users}}. Potřebujete alespoň tolik míst.",
       "interval": "Platba",
       "plugins": "Pluginy",
-      "showPrice": "Zobrazit cenu"
+      "showPrice": "Zobrazit cenu",
+      "pluginOn": "Zapnuto",
+      "pluginNotSetUp": "Pro nastavení nás kontaktujte.",
+      "pluginEndsOn": "Pokud plugin nepřidáte, {{date}} se vypne.",
+      "pluginEndsWithPurchase": "Pokud plugin nepřidáte, po zaplacení se vypne."
     },
     "summary": {
       "title": "Vaše objednávka",
@@ -11408,7 +11412,9 @@
     },
     "beforeFirstPayment": {
       "title": "Zatím jsme nic nestrhli",
-      "description": "Současná místa a pluginy zůstávají do {{date}}. Poté začne tento tarif a jeho platby."
+      "description": "Současná místa a pluginy zůstávají do {{date}}. Poté začne tento tarif a jeho platby.",
+      "pluginsEnding": "Tyto pluginy jsou nyní zapnuté, ale nejsou v tomto tarifu: {{plugins}}. Pokud je nepřidáte, {{date}} se vypnou.",
+      "pluginsEndingTitle": "Některé pluginy se vypnou"
     }
   }
 }

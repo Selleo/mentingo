@@ -11380,7 +11380,11 @@
       "seatsHelp": "Aktywni użytkownicy: {{users}}. Potrzebujesz co najmniej tylu miejsc.",
       "interval": "Płatność",
       "plugins": "Wtyczki",
-      "showPrice": "Pokaż cenę"
+      "showPrice": "Pokaż cenę",
+      "pluginOn": "Włączona",
+      "pluginNotSetUp": "Skontaktuj się z nami, aby ją skonfigurować.",
+      "pluginEndsOn": "Zostanie wyłączona {{date}}, jeśli jej nie dodasz.",
+      "pluginEndsWithPurchase": "Zostanie wyłączona po opłaceniu planu, jeśli jej nie dodasz."
     },
     "summary": {
       "title": "Twoje zamówienie",
@@ -11493,7 +11497,9 @@
     },
     "beforeFirstPayment": {
       "title": "Nic jeszcze nie pobraliśmy",
-      "description": "Obecne miejsca i wtyczki pozostają do {{date}}. Wtedy zaczyna się ten plan i jego płatności."
+      "description": "Obecne miejsca i wtyczki pozostają do {{date}}. Wtedy zaczyna się ten plan i jego płatności.",
+      "pluginsEnding": "Te wtyczki są teraz włączone, ale nie ma ich w tym planie: {{plugins}}. Zostaną wyłączone {{date}}, jeśli ich nie dodasz.",
+      "pluginsEndingTitle": "Część wtyczek zostanie wyłączona"
     }
   }
 }

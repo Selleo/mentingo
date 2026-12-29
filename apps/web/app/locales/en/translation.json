@@ -11212,7 +11212,7 @@
     "plugins": {
       "competencies": "Competencies",
       "phishing": "Phishing simulations",
-      "content-marketplace": "Course catalog"
+      "content-marketplace": "Content marketplace"
     },
     "company": {
       "title": "Company details",
@@ -11241,7 +11241,11 @@
       "seatsHelp": "Active users now: {{users}}. You need at least that many seats.",
       "interval": "Payment",
       "plugins": "Plugins",
-      "showPrice": "Show the price"
+      "showPrice": "Show the price",
+      "pluginOn": "On now",
+      "pluginNotSetUp": "Contact us to set this up.",
+      "pluginEndsOn": "This will be switched off on {{date}} unless you add it.",
+      "pluginEndsWithPurchase": "This will be switched off when you pay unless you add it."
     },
     "summary": {
       "title": "Your order",
@@ -11354,7 +11358,9 @@
     },
     "beforeFirstPayment": {
       "title": "Nothing has been charged yet",
-      "description": "Your current seats and plugins stay until {{date}}. This plan and its payments start then."
+      "description": "Your current seats and plugins stay until {{date}}. This plan and its payments start then.",
+      "pluginsEnding": "These plugins are on now but not in this plan: {{plugins}}. They will be switched off on {{date}} unless you add them.",
+      "pluginsEndingTitle": "Some plugins will be switched off"
     }
   }
 }

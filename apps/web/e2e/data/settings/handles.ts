@@ -40,6 +40,7 @@ export const SETTINGS_PAGE_HANDLES = {
   BILLING_PROFESSIONAL_PURCHASE: "settings-billing-professional-purchase",
   BILLING_ORDER: "settings-billing-order",
   BILLING_SUBSCRIPTION: "settings-billing-subscription",
+  BILLING_PLUGINS_ENDING: "settings-billing-plugins-ending",
   BILLING_CHECKOUT_NOTICE: "settings-billing-checkout-notice",
   BILLING_CHANGE_PLAN: "settings-billing-change-plan",
   BILLING_CHANGE_SUMMARY: "settings-billing-change-summary",
