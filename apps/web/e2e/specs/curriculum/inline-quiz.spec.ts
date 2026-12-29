@@ -151,7 +151,7 @@ test("two quiz editors can resolve a conflicting title without replacing the sav
     await there.fill("Other title");
     await there.press("Enter");
     await expect(page.getByTestId(LEARNING_HANDLES.INLINE_CONFLICT)).toBeVisible();
-    await expect(here).toHaveText("My title");
+    await expect(here).toContainText("My title");
     await page.getByTestId(LEARNING_HANDLES.INLINE_KEEP_MINE).click();
     await expect(there).toHaveText("My title");
     await other.close();

@@ -13,6 +13,7 @@ import {
 } from "~/api/mutations/useSaveInlineQuiz";
 import { useCurrentUser } from "~/api/queries/useCurrentUser";
 import { Form } from "~/components/ui/form";
+import { cn } from "~/lib/utils";
 import {
   quizLessonFormSchema,
   type QuizLessonFormValues,
@@ -22,12 +23,13 @@ import { SAVE_STATUS } from "~/modules/Editing/editableDocument.types";
 import { useEditableDocument } from "~/modules/Editing/useEditableDocument";
 import { useEditingRecovery } from "~/modules/Editing/useEditingRecovery";
 
-import { InlineLessonTitle } from "./InlineLessonTitle";
+import { InlineLessonTitle, LessonTitleDiff } from "./InlineLessonTitle";
 import { InlineQuizQuestions } from "./InlineQuizQuestions";
 import { InlineSaveStatus } from "./InlineSaveStatus";
 import { useOptionalLessonEditor } from "./LessonEditorContext";
 import { LessonForm, type LessonFormProps, useLessonForm } from "./LessonForm";
 import { toQuizContent, toQuizForm, toQuizText } from "./quizAuthoring";
+import { diffQuizQuestions, QuizSettingsDiff } from "./QuizDiff";
 import { QuizSettingsBox } from "./QuizSettingsBox";
 import { useLessonEditingPresence } from "./useLessonEditingPresence";
 
@@ -177,6 +179,8 @@ function SavedQuiz({ target, kicker, routeId }: LessonFormProps & { routeId: str
   const { base, status, value, conflict } = state;
   const locked = target.language !== target.baseLanguage;
   const disabled = recovery !== null || Boolean(conflict) || status === SAVE_STATUS.INVALIDATED;
+  const hasPausedEdits = status === SAVE_STATUS.INVALIDATED && editor.hasPending();
+  const comparedTo = conflict ?? (hasPausedEdits ? base : undefined);
   const errors = useQuizErrors(status === SAVE_STATUS.ERROR && !uploading);
 
   useEffect(() => {
@@ -236,48 +240,56 @@ function SavedQuiz({ target, kicker, routeId }: LessonFormProps & { routeId: str
 
   return (
     <>
-      <div className="flex min-w-0 flex-col gap-mds-8">
+      <div className={comparedTo ? "contents" : "flex min-w-0 flex-col gap-mds-8"}>
         <InlineSaveStatus
           editor={editor}
           kicker={kicker}
           status={status}
           isDraft={base.target.writeGuard.versionMinor === null}
           editors={editors}
-          invalid={errors.invalid}
+          invalidMessage={
+            errors.invalid
+              ? (errors.message ?? t("studentLessonView.inline.invalidQuiz"))
+              : undefined
+          }
           recovery={Boolean(recovery)}
           resolveRecovery={(restore) => resolve(editor, restore)}
           getUnsavedText={() => toQuizText({ title: value.title, questions: value.body.questions })}
-          conflictTitle={conflict?.title}
-          preview={
-            conflict && (
-              <ol>
-                {conflict.body.questions.map(({ sortableId, title }) => (
-                  <li key={sortableId}>{title}</li>
-                ))}
-              </ol>
-            )
-          }
+          hasUnsavedChanges={Boolean(comparedTo)}
         />
-        <InlineLessonTitle
-          value={value.title}
-          disabled={disabled}
-          onChange={(title) => form.setValue("title", title, { shouldDirty: true })}
-          onBlur={() => void editor.flush()}
-        />
-        <div inert={disabled ? "" : undefined} onBlur={flushOnBlur}>
+        {comparedTo ? (
+          <LessonTitleDiff saved={comparedTo.title} mine={value.title} />
+        ) : (
+          <InlineLessonTitle
+            value={value.title}
+            disabled={disabled}
+            onChange={(title) => form.setValue("title", title, { shouldDirty: true })}
+            onBlur={() => void editor.flush()}
+          />
+        )}
+        <div
+          inert={disabled ? "" : undefined}
+          className={cn(disabled && "opacity-60")}
+          onBlur={flushOnBlur}
+        >
           <QuizSettingsBox
             questionsCount={value.body.questions.length}
             isStructureLocked={locked}
           />
         </div>
-        {errors.message && (
-          <p role="alert" className="text-mds-body-sm text-destructive">
-            {errors.message}
-          </p>
-        )}
+        {comparedTo && <QuizSettingsDiff saved={comparedTo.body} mine={value.body} />}
       </div>
-      <div inert={disabled ? "" : undefined} onBlur={flushOnBlur}>
-        <InlineQuizQuestions locked={locked} onUploading={onUploading} errors={errors.questions} />
+      <div
+        inert={disabled ? "" : undefined}
+        className={cn(disabled && !comparedTo && "opacity-60")}
+        onBlur={flushOnBlur}
+      >
+        <InlineQuizQuestions
+          locked={locked}
+          onUploading={onUploading}
+          errors={errors.questions}
+          changes={comparedTo && diffQuizQuestions(comparedTo.body, value.body)}
+        />
       </div>
     </>
   );

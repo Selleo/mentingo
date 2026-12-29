@@ -84,7 +84,7 @@ test("two tabs can review a conflicting title and keep the latest edit", async (
       "saved",
     );
     await expect(page.getByTestId(LEARNING_HANDLES.INLINE_CONFLICT)).toBeVisible();
-    await expect(localHeading).toHaveText("Keep for review");
+    await expect(localHeading).toContainText("Keep for review");
     await page.getByTestId(LEARNING_HANDLES.INLINE_USE_LATEST).click();
     await expect(localHeading).toHaveText("Other tab");
     await goToNextLessonFlow(other);

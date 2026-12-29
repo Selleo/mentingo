@@ -1,4 +1,5 @@
 import { ENTITY_TYPES } from "@repo/shared";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useInlineLesson, type InlineLesson } from "~/api/queries/useInlineLesson";
@@ -8,10 +9,11 @@ import { SAVE_STATUS } from "~/modules/Editing/editableDocument.types";
 
 import { LEARNING_HANDLES } from "../../../../e2e/data/learning/handles";
 
-import { InlineLessonTitle } from "./InlineLessonTitle";
+import { InlineLessonTitle, LessonTitleDiff } from "./InlineLessonTitle";
 import { InlineSaveStatus } from "./InlineSaveStatus";
 import { LessonBlockInserter } from "./LessonBlockInserter";
 import { LESSON_PROSE_CLASS_NAME } from "./LessonContentRenderer";
+import { createLessonDiffPlugin, LESSON_DIFF_PLUGIN_KEY } from "./lessonDiffMarks";
 import { useInlineLessonSession } from "./useInlineLessonSession";
 
 import type { SupportedLanguages } from "@repo/shared";
@@ -63,37 +65,57 @@ function EditingSession({ routeId, initial, userId, kicker }: EditingSessionProp
     editors,
   } = useInlineLessonSession(routeId, userId, initial);
   const { base, value, status, conflict } = state;
+  const hasPausedEdits = status === SAVE_STATUS.INVALIDATED && editor.hasPending();
+  const comparedTo = conflict ?? (hasPausedEdits ? base : undefined);
+  useEffect(() => {
+    if (!tiptap || comparedTo === undefined) return;
+    tiptap.registerPlugin(
+      createLessonDiffPlugin(
+        tiptap,
+        comparedTo.description,
+        t("studentLessonView.inline.removedMedia"),
+      ),
+    );
+    return () => {
+      if (!tiptap.isDestroyed) tiptap.unregisterPlugin(LESSON_DIFF_PLUGIN_KEY);
+    };
+  }, [comparedTo, t, tiptap]);
+
   return (
     <section
       className="flex min-w-0 flex-col gap-mds-16"
       data-testid={LEARNING_HANDLES.INLINE_EDITOR}
     >
-      <div className="flex min-w-0 flex-col gap-mds-8">
+      <div className={comparedTo ? "contents" : "flex min-w-0 flex-col gap-mds-8"}>
         <InlineSaveStatus
           editor={editor}
           kicker={kicker}
           status={status}
           isDraft={base.versionMinor === null}
           editors={editors}
-          invalid={!value.title.trim()}
+          invalidMessage={
+            value.title.trim() ? undefined : t("studentLessonView.inline.invalidContent")
+          }
           recovery={Boolean(recovery)}
           resolveRecovery={resolveRecovery}
-          conflictTitle={conflict?.title}
-          preview={
-            conflict && (
-              <Viewer variant={RICH_TEXT_VIEWER_VARIANT.CONTENT} content={conflict.description} />
-            )
+          getUnsavedText={() =>
+            [value.title, tiptap?.getText({ blockSeparator: "\n\n" })].filter(Boolean).join("\n\n")
           }
+          hasUnsavedChanges={Boolean(comparedTo)}
         />
-        <InlineLessonTitle
-          value={value.title}
-          disabled={!editable}
-          invalid={status === SAVE_STATUS.ERROR && !value.title.trim()}
-          onChange={(title) => editor.update({ title }, null)}
-          onBlur={() => {
-            if (editable) void editor.flush();
-          }}
-        />
+        {comparedTo ? (
+          <LessonTitleDiff saved={comparedTo.title} mine={value.title} />
+        ) : (
+          <InlineLessonTitle
+            value={value.title}
+            disabled={!editable}
+            invalid={status === SAVE_STATUS.ERROR && !value.title.trim()}
+            onChange={(title) => editor.update({ title }, null)}
+            onBlur={() => {
+              if (editable) void editor.flush();
+            }}
+          />
+        )}
       </div>
       <LessonBlockInserter
         assetLibrary={{

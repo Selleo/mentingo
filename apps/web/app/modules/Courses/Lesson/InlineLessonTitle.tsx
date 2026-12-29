@@ -2,10 +2,14 @@ import { useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "~/lib/utils";
+import { DiffText } from "~/modules/CourseAuthoring/review/DiffText";
 
 import { LEARNING_HANDLES } from "../../../../e2e/data/learning/handles";
 
 export const LESSON_TITLE_MAX_LENGTH = 250;
+
+const TITLE_CLASS_NAME =
+  "min-w-0 break-words font-mds-display text-mds-h2 font-semibold leading-tight text-mds-text";
 
 type InlineLessonTitleProps = {
   value: string;
@@ -73,10 +77,20 @@ export function InlineLessonTitle({
       }}
       onBlur={onBlur}
       className={cn(
-        "min-w-0 break-words font-mds-display text-mds-h2 font-semibold leading-tight text-mds-text focus:outline-none",
+        TITLE_CLASS_NAME,
+        "focus:outline-none",
         !disabled &&
           "-mx-mds-8 -my-mds-4 cursor-text rounded-mds-field-sm border border-dashed border-transparent px-mds-8 py-mds-4 transition-colors empty:before:pointer-events-none empty:before:text-neutral-400 empty:before:content-[attr(data-placeholder)] hover:border-primary-300 focus:border-primary-300 data-[invalid=true]:border-mds-border-error",
       )}
     />
+  );
+}
+
+/** The lesson title with the author's changes marked in it. */
+export function LessonTitleDiff({ saved, mine }: { saved: string; mine: string }) {
+  return (
+    <h1 data-testid={LEARNING_HANDLES.LESSON_TITLE} className={TITLE_CLASS_NAME}>
+      <DiffText before={saved} after={mine} />
+    </h1>
   );
 }

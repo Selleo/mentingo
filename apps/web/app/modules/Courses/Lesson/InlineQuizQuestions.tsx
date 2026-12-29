@@ -6,9 +6,11 @@ import { match } from "ts-pattern";
 
 import { Switch } from "~/components/ui/switch";
 import { Textarea } from "~/components/ui/textarea";
+import { cn } from "~/lib/utils";
 import DeleteConfirmationModal from "~/modules/Admin/components/DeleteConfirmationModal";
 import { QuestionType } from "~/modules/Admin/EditCourse/CourseLessons/NewLesson/QuizLessonForm/QuizLessonForm.types";
 import { DeleteContentType } from "~/modules/Admin/EditCourse/EditCourse.types";
+import { BLOCK_DIFF_STATUS } from "~/modules/CourseAuthoring/review/curriculumReview.constants";
 
 import { LEARNING_HANDLES } from "../../../../e2e/data/learning/handles";
 
@@ -18,17 +20,21 @@ import { EditableQuestionPhoto } from "./Question/EditableQuestionPhoto";
 import { QuestionCard } from "./Question/QuestionCard";
 import { ScaleQuestionOptionsList } from "./Question/ScaleQuestion/ScaleQuestionOptionsList";
 import { isFillQuestion, makeQuestion } from "./quizAuthoring";
+import { QuizQuestionDiff } from "./QuizDiff";
 import { QuestionActionsProvider, QuizEditModeProvider, type QuestionEditor } from "./QuizEditMode";
 import { QuizQuestionInserter } from "./QuizQuestionInserter";
 import { QuizQuestionToolbar } from "./QuizQuestionToolbar";
 
 import type { Question } from "~/modules/Admin/EditCourse/CourseLessons/NewLesson/QuizLessonForm/QuizLessonForm.types";
 import type { QuizLessonFormValues } from "~/modules/Admin/EditCourse/CourseLessons/NewLesson/QuizLessonForm/validators/quizLessonFormSchema";
+import type { QuestionDiffEntry } from "~/modules/CourseAuthoring/review/quizDiff";
 
 type Props = {
   locked: boolean;
   onUploading: (id: string, pending: boolean) => void;
   errors: Map<number, string>;
+  /** Set while the quiz is locked and shows how it differs from the saved version. */
+  changes?: QuestionDiffEntry[];
 };
 
 const instruction = (type: QuestionType) =>
@@ -145,11 +151,14 @@ function InlineQuestionCard({
   );
 }
 
-export function InlineQuizQuestions({ locked, onUploading, errors }: Props) {
+export function InlineQuizQuestions({ locked, onUploading, errors, changes = [] }: Props) {
   const { t } = useTranslation();
   const form = useFormContext<QuizLessonFormValues>();
   const questions = useWatch({ control: form.control, name: "questions" });
   const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const removed = changes.filter(({ status }) => status === BLOCK_DIFF_STATUS.REMOVED);
+  const kept = changes.filter(({ status }) => status !== BLOCK_DIFF_STATUS.REMOVED);
 
   function replace(next: Question[]) {
     form.setValue("questions", next, { shouldDirty: true });
@@ -193,9 +202,16 @@ export function InlineQuizQuestions({ locked, onUploading, errors }: Props) {
           },
         };
 
+        const change = kept[index];
+        if (change && change.status !== BLOCK_DIFF_STATUS.UNCHANGED)
+          return <QuizQuestionDiff key={id} entry={change} number={index + 1} />;
+
         return (
           <Fragment key={id}>
-            <div className="relative" data-testid={LEARNING_HANDLES.QUIZ_QUESTION}>
+            <div
+              className={cn("relative", change && "opacity-60")}
+              data-testid={LEARNING_HANDLES.QUIZ_QUESTION}
+            >
               <QuizEditModeProvider value={editing}>
                 <QuestionActionsProvider
                   actions={
@@ -226,6 +242,9 @@ export function InlineQuizQuestions({ locked, onUploading, errors }: Props) {
           </Fragment>
         );
       })}
+      {removed.map((entry, index) => (
+        <QuizQuestionDiff key={index} entry={entry} number={questions.length + index + 1} />
+      ))}
       <DeleteConfirmationModal
         open={deletingId !== null}
         contentType={DeleteContentType.QUESTION}

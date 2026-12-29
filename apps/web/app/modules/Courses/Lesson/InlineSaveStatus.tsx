@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check, CircleAlert, History, Loader2, Lock, Users } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -9,22 +9,11 @@ import { SAVE_STATUS, type SaveStatus } from "~/modules/Editing/editableDocument
 import { LEARNING_HANDLES } from "../../../../e2e/data/learning/handles";
 
 import { LessonEditors } from "./LessonEditors";
+import { LessonNotice } from "./LessonNotice";
 
 import type { LessonEditingPresence } from "@repo/shared";
 
-export function InlineSaveStatus({
-  editor,
-  kicker,
-  status,
-  isDraft,
-  editors,
-  invalid,
-  conflictTitle,
-  preview,
-  recovery,
-  resolveRecovery,
-  getUnsavedText,
-}: {
+type InlineSaveStatusProps = {
   editor: {
     flush: () => Promise<boolean>;
     discard: () => void;
@@ -34,14 +23,27 @@ export function InlineSaveStatus({
   status: SaveStatus;
   isDraft: boolean;
   editors: LessonEditingPresence["editors"];
-  invalid: boolean;
-  conflictTitle?: string;
-  preview?: ReactNode;
-  recovery?: boolean;
-  resolveRecovery?: (restore: boolean) => void;
-  /** For editors whose locked fields cannot be selected. */
-  getUnsavedText?: () => string;
-}) {
+  /** Why the current content cannot be saved. */
+  invalidMessage?: string;
+  /** The lesson below marks edits that are not saved. */
+  hasUnsavedChanges?: boolean;
+  recovery: boolean;
+  resolveRecovery: (restore: boolean) => void;
+  getUnsavedText: () => string;
+};
+
+export function InlineSaveStatus({
+  editor,
+  kicker,
+  status,
+  isDraft,
+  editors,
+  invalidMessage,
+  hasUnsavedChanges,
+  recovery,
+  resolveRecovery,
+  getUnsavedText,
+}: InlineSaveStatusProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
   const header = useRef<HTMLDivElement>(null);
@@ -57,24 +59,14 @@ export function InlineSaveStatus({
     window.location.reload();
   };
 
-  const copyUnsavedText = async (getText: () => string) => {
+  const copyUnsavedText = async () => {
     try {
-      await navigator.clipboard.writeText(getText());
+      await navigator.clipboard.writeText(getUnsavedText());
       toast({ description: t("studentLessonView.inline.copied") });
     } catch {
       toast({ description: t("studentLessonView.inline.copyError"), variant: "destructive" });
     }
   };
-  const copyButton = getUnsavedText && (
-    <Button
-      size="sm"
-      variant="outline"
-      data-testid={LEARNING_HANDLES.INLINE_COPY}
-      onClick={() => void copyUnsavedText(getUnsavedText)}
-    >
-      {t("studentLessonView.inline.copy")}
-    </Button>
-  );
 
   return (
     <>
@@ -98,30 +90,33 @@ export function InlineSaveStatus({
             </span>
           )}
           <LessonEditors editors={editors} />
-          {status === SAVE_STATUS.DIRTY && t("studentLessonView.inline.dirty")}
-          {status === SAVE_STATUS.SAVING && t("studentLessonView.inline.saving")}
-          {status === SAVE_STATUS.SAVED && (
-            <span className="inline-flex items-center gap-mds-4">
-              <Check aria-hidden className="size-4" />
-              {t("studentLessonView.inline.saved")}
-            </span>
+          {status === SAVE_STATUS.DIRTY && (
+            <SaveProgress icon={<span className="mx-mds-4 size-2 rounded-full bg-warning-500" />}>
+              {t("studentLessonView.inline.dirty")}
+            </SaveProgress>
           )}
-          {status === SAVE_STATUS.ERROR && (
+          {status === SAVE_STATUS.SAVING && (
+            <SaveProgress
+              icon={<Loader2 className="size-4 animate-spin motion-reduce:animate-none" />}
+            >
+              {t("studentLessonView.inline.saving")}
+            </SaveProgress>
+          )}
+          {status === SAVE_STATUS.SAVED && (
+            <SaveProgress icon={<Check className="size-4 text-success-600" />}>
+              {t("studentLessonView.inline.saved")}
+            </SaveProgress>
+          )}
+        </div>
+      </div>
+      {status === SAVE_STATUS.ERROR && (
+        <LessonNotice
+          tone="error"
+          icon={CircleAlert}
+          title={t("studentLessonView.inline.error")}
+          description={invalidMessage ?? t("studentLessonView.inline.errorHint")}
+          actions={
             <>
-              <span className="text-destructive">
-                {t(
-                  !invalid
-                    ? "studentLessonView.inline.error"
-                    : "studentLessonView.inline.invalidContent",
-                )}
-              </span>
-              <Button
-                size="sm"
-                data-testid={LEARNING_HANDLES.INLINE_RETRY}
-                onClick={() => void editor.flush()}
-              >
-                {t("studentLessonView.inline.retry")}
-              </Button>
               <Button
                 size="sm"
                 variant="outline"
@@ -130,76 +125,123 @@ export function InlineSaveStatus({
               >
                 {t("studentLessonView.inline.discard")}
               </Button>
-            </>
-          )}
-          {status === SAVE_STATUS.INVALIDATED && (
-            <>
-              {t("studentLessonView.inline.versionChanged")}
-              {copyButton}
               <Button
-                variant="outline"
+                size="sm"
+                data-testid={LEARNING_HANDLES.INLINE_RETRY}
+                onClick={() => void editor.flush()}
+              >
+                {t("studentLessonView.inline.retry")}
+              </Button>
+            </>
+          }
+        />
+      )}
+      {status === SAVE_STATUS.INVALIDATED && (
+        <LessonNotice
+          tone="warning"
+          isSticky
+          icon={Lock}
+          title={t("studentLessonView.inline.lockedTitle")}
+          description={t(
+            hasUnsavedChanges
+              ? "studentLessonView.inline.lockedUnsavedHint"
+              : "studentLessonView.inline.lockedHint",
+          )}
+          actions={
+            <>
+              {hasUnsavedChanges && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  data-testid={LEARNING_HANDLES.INLINE_COPY}
+                  onClick={() => void copyUnsavedText()}
+                >
+                  {t("studentLessonView.inline.copy")}
+                </Button>
+              )}
+              <Button
                 size="sm"
                 data-testid={LEARNING_HANDLES.INLINE_RELOAD}
                 onClick={discardAndReload}
               >
-                {t("studentLessonView.inline.reload")}
+                {t(
+                  hasUnsavedChanges
+                    ? "studentLessonView.inline.reload"
+                    : "studentLessonView.inline.loadLatest",
+                )}
               </Button>
             </>
-          )}
-        </div>
-      </div>
-      {recovery && resolveRecovery && status !== SAVE_STATUS.INVALIDATED && (
-        <div role="alert" className="flex flex-wrap items-center gap-mds-8">
-          {t("studentLessonView.inline.recover")}
-          <Button
-            size="sm"
-            data-testid={LEARNING_HANDLES.INLINE_RESTORE}
-            onClick={() => resolveRecovery(true)}
-          >
-            {t("studentLessonView.inline.restore")}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            data-testid={LEARNING_HANDLES.INLINE_DISCARD}
-            onClick={() => resolveRecovery(false)}
-          >
-            {t("studentLessonView.inline.discard")}
-          </Button>
-        </div>
+          }
+        />
       )}
-      {conflictTitle !== undefined && (
-        <div
-          role="alert"
-          data-testid={LEARNING_HANDLES.INLINE_CONFLICT}
-          className="flex min-w-0 flex-col gap-mds-12 break-words rounded-mds-card border border-mds-border bg-mds-bg-surface p-mds-16"
-        >
-          <strong>{t("studentLessonView.inline.conflict")}</strong>
-          <details>
-            <summary className="cursor-pointer">{t("studentLessonView.inline.review")}</summary>
-            <p className="font-semibold">{conflictTitle}</p>
-            {preview}
-          </details>
-          <div className="flex flex-wrap gap-mds-8">
-            <Button
-              size="sm"
-              data-testid={LEARNING_HANDLES.INLINE_USE_LATEST}
-              onClick={() => void editor.resolve(false)}
-            >
-              {t("studentLessonView.inline.latest")}
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              data-testid={LEARNING_HANDLES.INLINE_KEEP_MINE}
-              onClick={() => void editor.resolve(true)}
-            >
-              {t("studentLessonView.inline.keep")}
-            </Button>
-            {copyButton}
-          </div>
-        </div>
+      {recovery && status !== SAVE_STATUS.INVALIDATED && (
+        <LessonNotice
+          tone="info"
+          icon={History}
+          title={t("studentLessonView.inline.recoverTitle")}
+          description={t("studentLessonView.inline.recoverHint")}
+          actions={
+            <>
+              <Button
+                size="sm"
+                variant="outline"
+                data-testid={LEARNING_HANDLES.INLINE_DISCARD}
+                onClick={() => resolveRecovery(false)}
+              >
+                {t("studentLessonView.inline.discard")}
+              </Button>
+              <Button
+                size="sm"
+                data-testid={LEARNING_HANDLES.INLINE_RESTORE}
+                onClick={() => resolveRecovery(true)}
+              >
+                {t("studentLessonView.inline.restore")}
+              </Button>
+            </>
+          }
+        />
+      )}
+      {status === SAVE_STATUS.CONFLICT && (
+        <LessonNotice
+          tone="warning"
+          isSticky
+          icon={Users}
+          title={t("studentLessonView.inline.conflictTitle")}
+          description={t("studentLessonView.inline.conflictHint")}
+          testId={LEARNING_HANDLES.INLINE_CONFLICT}
+          actions={
+            <>
+              <Button
+                size="sm"
+                variant="outline"
+                data-testid={LEARNING_HANDLES.INLINE_USE_LATEST}
+                onClick={() => void editor.resolve(false)}
+              >
+                {t("studentLessonView.inline.latest")}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                data-testid={LEARNING_HANDLES.INLINE_KEEP_MINE}
+                onClick={() => void editor.resolve(true)}
+              >
+                {t("studentLessonView.inline.keep")}
+              </Button>
+            </>
+          }
+        />
       )}
     </>
+  );
+}
+
+function SaveProgress({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-mds-4">
+      <span aria-hidden className="grid place-items-center">
+        {icon}
+      </span>
+      {children}
+    </span>
   );
 }
