@@ -1,22 +1,20 @@
 import { AI_THREAD_STATUSES } from "@repo/shared";
-import { Archive, CheckCircle2, Clock3 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { Badge } from "~/components/ui/badge";
+import { StatusBadge } from "~/components/ui/status-badge";
 
-const presentation = {
-  [AI_THREAD_STATUSES.ACTIVE]: { variant: "inProgress", icon: Clock3 },
-  [AI_THREAD_STATUSES.COMPLETED]: { variant: "success", icon: CheckCircle2 },
-  [AI_THREAD_STATUSES.ARCHIVED]: { variant: "notStarted", icon: Archive },
+const variants = {
+  [AI_THREAD_STATUSES.ACTIVE]: "progress",
+  [AI_THREAD_STATUSES.COMPLETED]: "positive",
+  [AI_THREAD_STATUSES.ARCHIVED]: "neutral",
 } as const;
 
-export function ConversationStatus({ status }: { status: keyof typeof presentation }) {
+export function ConversationStatus({ status }: { status: keyof typeof variants }) {
   const { t } = useTranslation();
-  const { variant, icon: StatusIcon } = presentation[status];
+
   return (
-    <Badge variant={variant} className="w-max whitespace-nowrap">
-      <StatusIcon className="size-4" aria-hidden="true" />
+    <StatusBadge variant={variants[status]} hasDot className="whitespace-nowrap">
       {t(`aiConversations.statuses.${status}`)}
-    </Badge>
+    </StatusBadge>
   );
 }

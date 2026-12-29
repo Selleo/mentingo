@@ -1,6 +1,7 @@
-import { useNavigate } from "@remix-run/react";
+import { Link, useNavigate } from "@remix-run/react";
 import { PERMISSIONS } from "@repo/shared";
 import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
+import { Tags } from "lucide-react";
 import { useCallback, useDeferredValue, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -20,14 +21,12 @@ import {
 } from "~/components/DataTable";
 import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { PageWrapper } from "~/components/PageWrapper/PageWrapper";
+import { Button } from "~/components/ui/button";
 import { CreateCourseWithAiLink } from "~/modules/Admin/AddCourse/components/CreateCourseWithAiLink";
 import { ADD_COURSE_PATH } from "~/modules/Admin/AddCourse/utils/addCourseOrigin";
 import { CourseBulkActions } from "~/modules/Admin/Courses/components/CourseBulkActions";
 import { ContentMarketplaceLink } from "~/modules/ContentMarketplace/components/ContentMarketplaceLink";
-import {
-  COURSES_VIEW_ACTIONS_CLASS_NAME,
-  CoursesViewToggle,
-} from "~/modules/Courses/components/CoursesViewToggle";
+import { CoursesViewToggle } from "~/modules/Courses/components/CoursesViewToggle";
 import { CreateCourseButton } from "~/modules/Courses/components/CreateCourseButton";
 import { COURSES_TABLE_PATH, COURSES_VIEWS } from "~/modules/Courses/utils/coursesView";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
@@ -37,6 +36,7 @@ import { COURSES_PAGE_HANDLES } from "../../../../e2e/data/courses/handles";
 
 import { getCoursesTableColumns } from "./components/CoursesTable.columns";
 import { CoursesTableFilters } from "./components/CoursesTableFilters";
+import { COURSES_TABLE_HIDDEN_COLUMNS } from "./coursesTable.constants";
 import { useCoursesTableFilters } from "./hooks/useCoursesTableFilters";
 
 const CoursesTableView = () => {
@@ -53,6 +53,7 @@ const CoursesTableView = () => {
   ]);
   // Same permission as the course creation route (and the catalogue's button).
   const canCreateCourse = hasAnyPermission(permissions, [PERMISSIONS.COURSE_CREATE]);
+  const canManageCategories = hasAnyPermission(permissions, [PERMISSIONS.CATEGORY_MANAGE]);
   const filters = useCoursesTableFilters({ canFilterByManagementState: canManageCourses });
 
   // Keeps the current rows on screen while courses for the new filters load.
@@ -111,6 +112,7 @@ const CoursesTableView = () => {
     state: {
       sorting: filters.sorting,
       rowSelection,
+      columnVisibility: COURSES_TABLE_HIDDEN_COLUMNS,
     },
   });
 
@@ -134,24 +136,32 @@ const CoursesTableView = () => {
               ? t("adminCoursesView.courses.header")
               : t("adminCoursesView.courses.learnerHeader")
           }
+          description={canManageCourses ? t("pageDescriptions.courses") : undefined}
           headingTestId={COURSES_PAGE_HANDLES.HEADING}
           actions={
             <>
+              {canManageCategories && (
+                <Button asChild variant="ghost" className="gap-2">
+                  <Link to="/admin/categories" data-testid={COURSES_PAGE_HANDLES.CATEGORIES_LINK}>
+                    <Tags className="size-4" aria-hidden />
+                    {t("navigationSideBar.categories")}
+                  </Link>
+                </Button>
+              )}
               <ContentMarketplaceLink />
-              <div className={COURSES_VIEW_ACTIONS_CLASS_NAME}>
-                <CoursesViewToggle active={COURSES_VIEWS.TABLE} className="bg-white shadow-none" />
-                {aiAvailable && <CreateCourseWithAiLink />}
-                {canCreateCourse && (
-                  <CreateCourseButton
-                    testId={COURSES_PAGE_HANDLES.CREATE_BUTTON}
-                    to={ADD_COURSE_PATH}
-                    variant={aiAvailable ? "outline" : "primary"}
-                  />
-                )}
-              </div>
+              {aiAvailable && <CreateCourseWithAiLink />}
+              {canCreateCourse && (
+                <CreateCourseButton
+                  testId={COURSES_PAGE_HANDLES.CREATE_BUTTON}
+                  to={ADD_COURSE_PATH}
+                  variant={aiAvailable ? "outline" : "primary"}
+                />
+              )}
             </>
           }
         />
+
+        <CoursesViewToggle active={COURSES_VIEWS.TABLE} />
 
         <DataTableCard>
           <CoursesTableFilters

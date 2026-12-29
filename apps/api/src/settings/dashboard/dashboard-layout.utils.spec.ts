@@ -55,18 +55,18 @@ describe("dashboard layout", () => {
 
     expect(layout.widgets).toEqual([
       {
-        type: DASHBOARD_WIDGET_TYPES.EVENT_CALENDAR,
-        size: DASHBOARD_WIDGET_SIZES.FOUR_BY_TWO,
+        type: DASHBOARD_WIDGET_TYPES.TRAINING_COMPLETION,
+        size: DASHBOARD_WIDGET_SIZES.THREE_BY_TWO,
         visible: true,
       },
       {
         type: DASHBOARD_WIDGET_TYPES.DEADLINE_RISKS,
-        size: DASHBOARD_WIDGET_SIZES.TWO_BY_TWO,
+        size: DASHBOARD_WIDGET_SIZES.THREE_BY_TWO,
         visible: true,
       },
       {
-        type: DASHBOARD_WIDGET_TYPES.TRAINING_COMPLETION,
-        size: DASHBOARD_WIDGET_SIZES.TWO_BY_TWO,
+        type: DASHBOARD_WIDGET_TYPES.EVENT_CALENDAR,
+        size: DASHBOARD_WIDGET_SIZES.FOUR_BY_TWO,
         visible: true,
       },
     ]);

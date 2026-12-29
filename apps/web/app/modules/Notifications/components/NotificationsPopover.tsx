@@ -1,14 +1,17 @@
 import { Link } from "@remix-run/react";
 import { ANNOUNCEMENT_FEEDS, PERMISSIONS, type AnnouncementFeed } from "@repo/shared";
+import { isToday, isYesterday } from "date-fns";
 import { CheckCheck, Plus, RefreshCw } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useMarkAllAnnouncementsAsRead } from "~/api/mutations/useMarkAllAnnouncementsAsRead";
 import { useInfiniteAllAnnouncements } from "~/api/queries/admin/useInfiniteAllAnnouncements";
 import { useUnreadAnnouncementsCount } from "~/api/queries/useUnreadAnnouncementsCount";
+import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { Button, buttonVariants } from "~/components/ui/button";
 import { PopoverClose } from "~/components/ui/popover";
+import { tabNavListClassName, tabNavTriggerClassName } from "~/components/ui/tab-nav";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { TooltipProvider } from "~/components/ui/tooltip";
 import { usePermissions } from "~/hooks/usePermissions";
@@ -122,6 +125,15 @@ export function NotificationsPopover({
 
   const notificationsFeed = feeds[activeFeed];
 
+  const getDayLabel = (createdAt: string) => {
+    const date = new Date(createdAt);
+
+    if (isToday(date)) return t("notifications.days.today");
+    if (isYesterday(date)) return t("notifications.days.yesterday");
+
+    return new Intl.DateTimeFormat(language, { dateStyle: "long" }).format(date);
+  };
+
   const handleRefresh = () => {
     refetchUnreadAnnouncementsCount();
     notificationsFeed.refetch();
@@ -136,7 +148,7 @@ export function NotificationsPopover({
     if (!announcements.length) {
       return (
         <div
-          className="rounded-lg border border-dashed border-neutral-300 bg-white px-4 py-8 text-center text-sm text-neutral-600"
+          className="rounded-mds-card border border-dashed border-mds-border-strong px-4 py-8 text-center text-sm text-neutral-600"
           data-testid={NOTIFICATIONS_HANDLES.EMPTY_STATE}
         >
           {t("notifications.empty")}
@@ -151,14 +163,27 @@ export function NotificationsPopover({
           isPageVariant ? "overflow-visible" : "max-h-[430px] overflow-y-auto",
         )}
       >
-        {announcements.map((announcement) => (
-          <NotificationAnnouncementItem
-            key={announcement.id}
-            announcement={announcement}
-            canDelete={canDeleteAnnouncements}
-            highlightUnread={!isPageVariant}
-          />
-        ))}
+        {announcements.map((announcement, index) => {
+          const day = getDayLabel(announcement.createdAt);
+          const previousAnnouncement = announcements[index - 1];
+          const isFirstOfDay =
+            !previousAnnouncement || getDayLabel(previousAnnouncement.createdAt) !== day;
+
+          return (
+            <Fragment key={announcement.id}>
+              {isPageVariant && isFirstOfDay && (
+                <h2 className="mt-mds-16 font-mds-display text-xs font-semibold uppercase tracking-[var(--mds-text-label-tracking)] text-mds-text-muted first:mt-0">
+                  {day}
+                </h2>
+              )}
+              <NotificationAnnouncementItem
+                announcement={announcement}
+                canDelete={canDeleteAnnouncements}
+                highlightUnread={!isPageVariant}
+              />
+            </Fragment>
+          );
+        })}
         {hasMore && (
           <Button
             type="button"
@@ -178,95 +203,100 @@ export function NotificationsPopover({
     );
   };
 
+  const headerActions = (
+    <>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="size-9 text-neutral-600"
+        onClick={handleRefresh}
+        data-testid={NOTIFICATIONS_HANDLES.REFRESH_BUTTON}
+      >
+        <RefreshCw className="size-5" aria-hidden />
+        <span className="sr-only">{t("notifications.actions.refresh")}</span>
+      </Button>
+      {isPageVariant && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="h-9 flex items-center gap-2"
+          disabled={!unreadCount || isMarkingAllRead}
+          onClick={() => markAllAsRead()}
+          data-testid={NOTIFICATIONS_HANDLES.MARK_ALL_READ_BUTTON}
+        >
+          <CheckCheck className="size-4" aria-hidden />
+          {t("notifications.actions.markAllRead")}
+        </Button>
+      )}
+      {canCreateAnnouncements && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="size-9 text-neutral-600"
+          onClick={() => setIsCreateDialogOpen(true)}
+          data-testid={NOTIFICATIONS_HANDLES.CREATE_BUTTON}
+        >
+          <Plus className="size-5" aria-hidden />
+          <span className="sr-only">{t("notifications.actions.create")}</span>
+        </Button>
+      )}
+    </>
+  );
+
   return (
     <TooltipProvider>
       <section className={cn("space-y-4", className)} data-testid={NOTIFICATIONS_HANDLES.POPOVER}>
-        <div className="flex items-center justify-between gap-3">
-          <h2 className={cn("font-semibold text-neutral-950", isPageVariant ? "h4" : "text-xl")}>
-            {t("notifications.title")}
-          </h2>
-          <div className="flex items-center gap-1">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="size-9 text-neutral-600"
-              onClick={handleRefresh}
-              data-testid={NOTIFICATIONS_HANDLES.REFRESH_BUTTON}
-            >
-              <RefreshCw className="size-5" aria-hidden />
-              <span className="sr-only">{t("notifications.actions.refresh")}</span>
-            </Button>
-            {isPageVariant && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="h-9 flex items-center gap-2"
-                disabled={!unreadCount || isMarkingAllRead}
-                onClick={() => markAllAsRead()}
-                data-testid={NOTIFICATIONS_HANDLES.MARK_ALL_READ_BUTTON}
-              >
-                <CheckCheck className="size-4" aria-hidden />
-                {t("notifications.actions.markAllRead")}
-              </Button>
-            )}
-            {canCreateAnnouncements && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-9 text-neutral-600"
-                onClick={() => setIsCreateDialogOpen(true)}
-                data-testid={NOTIFICATIONS_HANDLES.CREATE_BUTTON}
-              >
-                <Plus className="size-5" aria-hidden />
-                <span className="sr-only">{t("notifications.actions.create")}</span>
-              </Button>
-            )}
+        {isPageVariant ? (
+          <PageHeader
+            title={t("notifications.title")}
+            description={t("pageDescriptions.notifications")}
+            actions={headerActions}
+          />
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl font-semibold text-mds-text">{t("notifications.title")}</h2>
+            <div className="flex items-center gap-1">{headerActions}</div>
           </div>
-        </div>
+        )}
 
         <Tabs
           value={activeFeed}
           onValueChange={(value) => setActiveFeed(value as AnnouncementFeed)}
           className="space-y-4"
         >
-          <TabsList className="flex h-auto w-full rounded-lg bg-neutral-100 p-1">
-            <TabsTrigger
-              className="w-fit shrink-0 gap-1 whitespace-nowrap rounded-md px-8 py-2 text-xs leading-tight"
-              value={ANNOUNCEMENT_FEEDS.ALL}
-              data-testid={NOTIFICATIONS_HANDLES.TAB_ALL}
-            >
-              <span className="min-w-0 break-words text-center">{t("notifications.tabs.all")}</span>
-              <span className="shrink-0 rounded-full bg-neutral-200 px-1.5 text-xs text-neutral-700">
-                {allFeed.count}
-              </span>
-            </TabsTrigger>
-            <TabsTrigger
-              className="min-w-0 flex-1 gap-1 overflow-hidden whitespace-normal rounded-md px-1.5 py-2 text-xs leading-tight"
-              value={ANNOUNCEMENT_FEEDS.ADMIN_ANNOUNCEMENTS}
-              data-testid={NOTIFICATIONS_HANDLES.TAB_ADMIN_ANNOUNCEMENTS}
-            >
-              <span className="min-w-0 break-words text-center">
-                {t("notifications.tabs.adminAnnouncements")}
-              </span>
-              <span className="shrink-0 rounded-full bg-neutral-200 px-1.5 text-xs text-neutral-700">
-                {adminFeed.count}
-              </span>
-            </TabsTrigger>
-            <TabsTrigger
-              className="w-fit shrink-0 gap-1 whitespace-nowrap rounded-md px-8 py-2 text-xs leading-tight"
-              value={ANNOUNCEMENT_FEEDS.SYSTEM}
-              data-testid={NOTIFICATIONS_HANDLES.TAB_SYSTEM}
-            >
-              <span className="min-w-0 break-words text-center">
-                {t("notifications.tabs.system")}
-              </span>
-              <span className="shrink-0 rounded-full bg-neutral-200 px-1.5 text-xs text-neutral-700">
-                {systemFeed.count}
-              </span>
-            </TabsTrigger>
+          <TabsList className={tabNavListClassName}>
+            {[
+              {
+                value: ANNOUNCEMENT_FEEDS.ALL,
+                label: t("notifications.tabs.all"),
+                count: allFeed.count,
+                testId: NOTIFICATIONS_HANDLES.TAB_ALL,
+              },
+              {
+                value: ANNOUNCEMENT_FEEDS.ADMIN_ANNOUNCEMENTS,
+                label: t("notifications.tabs.adminAnnouncements"),
+                count: adminFeed.count,
+                testId: NOTIFICATIONS_HANDLES.TAB_ADMIN_ANNOUNCEMENTS,
+              },
+              {
+                value: ANNOUNCEMENT_FEEDS.SYSTEM,
+                label: t("notifications.tabs.system"),
+                count: systemFeed.count,
+                testId: NOTIFICATIONS_HANDLES.TAB_SYSTEM,
+              },
+            ].map(({ value, label, count, testId }) => (
+              <TabsTrigger
+                key={value}
+                value={value}
+                data-testid={testId}
+                className={cn(tabNavTriggerClassName, { "text-xs": !isPageVariant })}
+              >
+                {label} ({count})
+              </TabsTrigger>
+            ))}
           </TabsList>
 
           {renderAnnouncements({ ...notificationsFeed })}

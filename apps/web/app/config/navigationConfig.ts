@@ -1,4 +1,4 @@
-import { PERMISSIONS, SYSTEM_ROLE_SLUGS } from "@repo/shared";
+import { PERMISSIONS } from "@repo/shared";
 
 import { NAVIGATION_HANDLES } from "../../e2e/data/navigation/handles";
 
@@ -17,6 +17,7 @@ export interface BaseMenuItem {
 export interface LeafMenuItem extends BaseMenuItem {
   link: string;
   iconName: IconName;
+  activePaths?: string[];
 }
 
 export type MenuItemType = LeafMenuItem;
@@ -25,6 +26,8 @@ export type NavigationItem = {
   label: string;
   path: string;
   iconName: IconName;
+  /** Further paths that highlight this entry, for pages reached through it. */
+  activePaths?: string[];
   accessRequirement?: PermissionRequirement;
   testId?: string;
 };
@@ -38,16 +41,20 @@ export type NavigationGroups = {
   items: NavigationItem[];
 };
 
+export const COURSES_ENTRY_ACCESS: PermissionRequirement = {
+  anyOf: [PERMISSIONS.COURSE_READ, PERMISSIONS.MANAGED_GROUP_RESULTS_READ],
+};
+
 export const getNavigationConfig = (
   t: TFunction,
   isQAEnabled = false,
   isNewsEnabled = false,
   isArticlesEnabled = false,
   isStripeConfigured = false,
-  isLearningPathsEnabled = false,
+  // Development paths are a view of Courses; the entry is for people who cannot open Courses.
   shouldShowLearningPaths = false,
   isPhishingEnabled = false,
-  roleSlugs: readonly string[] = [],
+  canManageUsers = false,
   isCompetenciesEnabled = false,
   isLeaderboardsEnabled = false,
   isGamificationEnabled = false,
@@ -56,40 +63,6 @@ export const getNavigationConfig = (
   canManageTenants = false,
 ): NavigationGroups[] => {
   const isAnyContentFeatureEnabled = isQAEnabled || isNewsEnabled || isArticlesEnabled;
-
-  const assistantItem: NavigationItem = {
-    label: t("navigationSideBar.aiAssistant"),
-    path: "assistant",
-    iconName: "Bot",
-    accessRequirement: routeAccessConfig.assistant,
-  };
-  const conversationsItem: NavigationItem = {
-    label: t("aiConversations.title"),
-    path: "admin/ai-conversations",
-    iconName: "MessagesSquare",
-    testId: NAVIGATION_HANDLES.AI_CONVERSATIONS_LINK,
-    accessRequirement: { allOf: [PERMISSIONS.AI_THREAD_READ] },
-  };
-  // Role selects presentation only; route and item permissions still authorize access.
-  const aiGroups: NavigationGroups[] = roleSlugs.includes(SYSTEM_ROLE_SLUGS.ADMIN)
-    ? [
-        {
-          title: t("navigationSideBar.ai"),
-          icon: "AiMentor",
-          isExpandable: true,
-          items: [assistantItem, conversationsItem],
-        },
-      ]
-    : [
-        { title: assistantItem.label, icon: "Bot", isExpandable: false, items: [assistantItem] },
-        {
-          title: conversationsItem.label,
-          icon: "MessagesSquare",
-          isExpandable: false,
-          restrictedAccessRequirement: conversationsItem.accessRequirement,
-          items: [conversationsItem],
-        },
-      ];
 
   return [
     {
@@ -110,12 +83,18 @@ export const getNavigationConfig = (
           label: t("navigationSideBar.courses"),
           path: "courses",
           iconName: "Course",
-          accessRequirement: {
-            anyOf: [PERMISSIONS.COURSE_READ, PERMISSIONS.MANAGED_GROUP_RESULTS_READ],
-          },
+          accessRequirement: COURSES_ENTRY_ACCESS,
           testId: NAVIGATION_HANDLES.COURSES_LINK,
+          activePaths: [
+            "/course",
+            "/development-paths",
+            "/admin/courses",
+            "/admin/beta-courses",
+            "/admin/categories",
+            "/admin/development-paths",
+          ],
         },
-        ...(isLearningPathsEnabled && shouldShowLearningPaths
+        ...(shouldShowLearningPaths
           ? ([
               {
                 label: t("navigationSideBar.learningPaths"),
@@ -135,6 +114,13 @@ export const getNavigationConfig = (
               },
             ] satisfies NavigationItem[])
           : []),
+        {
+          label: t("navigationSideBar.aiAssistant"),
+          path: "assistant",
+          iconName: "Bot",
+          accessRequirement: routeAccessConfig.assistant,
+          activePaths: ["/admin/ai-conversations"],
+        },
         ...(isLeaderboardsEnabled
           ? ([
               {
@@ -155,15 +141,8 @@ export const getNavigationConfig = (
               },
             ] satisfies NavigationItem[])
           : []),
-        {
-          label: t("navigationSideBar.reports"),
-          path: "reports",
-          iconName: "FileChartColumnIncreasing",
-          accessRequirement: routeAccessConfig.reports,
-        },
       ],
     },
-    ...aiGroups,
     ...(isAnyContentFeatureEnabled
       ? ([
           {
@@ -227,33 +206,36 @@ export const getNavigationConfig = (
       // Each item carries its route's requirement; the section shows when any item is visible.
       items: [
         {
-          label: t("navigationSideBar.users"),
-          path: "admin/users",
-          iconName: "User",
+          label: t("navigationSideBar.usersAndGroups"),
+          path: canManageUsers ? "admin/users" : "admin/groups",
+          iconName: "Users",
           testId: NAVIGATION_HANDLES.USERS_LINK,
-          accessRequirement: routeAccessConfig["admin/users/*"],
+          accessRequirement: { anyOf: [PERMISSIONS.USER_MANAGE, PERMISSIONS.GROUP_MANAGE] },
+          activePaths: ["/admin/users", "/admin/groups"],
+        },
+        {
+          label: t("navigationSideBar.reports"),
+          path: "reports",
+          iconName: "FileChartColumnIncreasing",
+          accessRequirement: routeAccessConfig.reports,
         },
         {
           label: t("automations.title"),
           path: "admin/automations",
           iconName: "Workflow",
-          testId: "navigation-automations",
+          testId: NAVIGATION_HANDLES.AUTOMATIONS_LINK,
           accessRequirement: routeAccessConfig["admin/automations"],
         },
-        {
-          label: t("navigationSideBar.groups"),
-          path: "admin/groups",
-          iconName: "Users",
-          testId: NAVIGATION_HANDLES.GROUPS_LINK,
-          accessRequirement: routeAccessConfig["admin/groups/*"],
-        },
-        {
-          label: t("navigationSideBar.categories"),
-          path: "admin/categories",
-          iconName: "Categories",
-          testId: NAVIGATION_HANDLES.CATEGORIES_LINK,
-          accessRequirement: routeAccessConfig["admin/categories/*"],
-        },
+        ...(isPhishingEnabled
+          ? ([
+              {
+                label: t("phishing.title"),
+                path: "phishing",
+                iconName: "ShieldCheck",
+                accessRequirement: routeAccessConfig.phishing,
+              },
+            ] satisfies NavigationItem[])
+          : []),
         ...(isStripeConfigured
           ? [
               {
@@ -312,23 +294,6 @@ export const getNavigationConfig = (
         },
       ],
     },
-    ...(isPhishingEnabled
-      ? ([
-          {
-            title: t("phishing.title"),
-            isExpandable: false,
-            restrictedAccessRequirement: routeAccessConfig.phishing,
-            items: [
-              {
-                label: t("phishing.title"),
-                path: "phishing",
-                iconName: "ShieldCheck",
-                accessRequirement: routeAccessConfig.phishing,
-              },
-            ],
-          },
-        ] as NavigationGroups[])
-      : []),
   ];
 };
 

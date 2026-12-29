@@ -15,10 +15,12 @@ import { match } from "ts-pattern";
 import { useBulkUpsertSecret } from "~/api/mutations/admin/useBulkUpsertSecret";
 import { useConfigurationState } from "~/api/queries/admin/useConfigurationState";
 import { useSecret } from "~/api/queries/admin/useSecret";
+import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { PageWrapper } from "~/components/PageWrapper";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
+import { tabNavListClassName, tabNavTriggerClassName } from "~/components/ui/tab-nav";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { cn } from "~/lib/utils";
 import {
@@ -218,7 +220,7 @@ const GroupEditor = ({ group, status, missingKeys, active, onClose }: GroupEdito
     <section
       id={`${group.id}-editor`}
       aria-labelledby={`${group.id}-title`}
-      className="col-span-full rounded-lg border border-neutral-200 bg-white p-5 shadow-sm md:p-6"
+      className="col-span-full rounded-mds-card border border-mds-border bg-mds-bg-surface p-5 shadow-sm md:p-6"
     >
       <form
         data-testid={active ? ENV_PAGE_HANDLES.FORM : undefined}
@@ -347,49 +349,42 @@ const Envs = () => {
       breadcrumbs={[{ title: t("adminEnvsView.breadcrumbs.envs"), href: "/admin/envs" }]}
       data-testid={ENV_PAGE_HANDLES.PAGE}
     >
-      <header className="mb-6">
-        <h1 className="h4">{t("adminEnvsView.name")}</h1>
-        <p className="body-base mt-2 max-w-2xl text-neutral-600">
-          {t("adminEnvsView.overview.description")}
-        </p>
-      </header>
+      <PageHeader
+        title={t("adminEnvsView.name")}
+        description={t("adminEnvsView.overview.description")}
+        className="mb-mds-24"
+      />
       <Tabs value={filter} onValueChange={(value) => setFilter(value as typeof filter)}>
-        <div className="mb-6 overflow-x-auto border-b">
-          <TabsList
-            className="h-auto min-w-max justify-start gap-2 rounded-none bg-transparent p-0"
-            aria-label={t("adminEnvsView.overview.filters")}
-          >
-            {[
-              ENV_STATUS.ALL,
-              ENV_STATUS.CONFIGURED,
-              ENV_STATUS.ATTENTION,
-              ENV_STATUS.NOT_CONFIGURED,
-            ].map((value) => {
-              const FilterIcon =
-                value !== ENV_STATUS.ALL ? STATUS_PRESENTATION[value].icon : undefined;
-              return (
-                <TabsTrigger
-                  key={value}
-                  value={value}
-                  className="relative gap-2 rounded-none border-b-2 border-transparent px-4 py-3 data-[state=active]:border-primary-600 data-[state=active]:bg-transparent data-[state=active]:text-primary-700 data-[state=active]:shadow-none"
+        <TabsList
+          className={cn(tabNavListClassName, "mb-mds-24")}
+          aria-label={t("adminEnvsView.overview.filters")}
+        >
+          {[
+            ENV_STATUS.ALL,
+            ENV_STATUS.CONFIGURED,
+            ENV_STATUS.ATTENTION,
+            ENV_STATUS.NOT_CONFIGURED,
+          ].map((value) => {
+            const FilterIcon =
+              value !== ENV_STATUS.ALL ? STATUS_PRESENTATION[value].icon : undefined;
+            return (
+              <TabsTrigger key={value} value={value} className={tabNavTriggerClassName}>
+                {FilterIcon && <FilterIcon className="size-4" aria-hidden="true" />}
+                {t(`adminEnvsView.overview.status.${value}`)}
+                <span
+                  className={cn(
+                    "details-md flex h-5 min-w-5 items-center justify-center rounded-md bg-neutral-100 px-1 text-neutral-600",
+                    { "bg-primary-100 text-primary-800": filter === value },
+                  )}
                 >
-                  {FilterIcon && <FilterIcon className="size-4" aria-hidden="true" />}
-                  {t(`adminEnvsView.overview.status.${value}`)}
-                  <span
-                    className={cn(
-                      "details-md flex h-5 min-w-5 items-center justify-center rounded-md bg-neutral-100 px-1 text-neutral-600",
-                      { "bg-primary-100 text-primary-800": filter === value },
-                    )}
-                  >
-                    {match(value)
-                      .with(ENV_STATUS.ALL, () => groups.length)
-                      .otherwise(() => groups.filter(({ status }) => status === value).length)}
-                  </span>
-                </TabsTrigger>
-              );
-            })}
-          </TabsList>
-        </div>
+                  {match(value)
+                    .with(ENV_STATUS.ALL, () => groups.length)
+                    .otherwise(() => groups.filter(({ status }) => status === value).length)}
+                </span>
+              </TabsTrigger>
+            );
+          })}
+        </TabsList>
         <TabsContent value={filter} className="m-0">
           {isError && (
             <div
@@ -439,7 +434,7 @@ const Envs = () => {
                     aria-controls={`${group.id}-editor`}
                     onClick={() => setActiveGroupId(active ? "" : group.id)}
                     className={cn(
-                      "flex h-full min-h-[240px] scroll-mt-6 flex-col rounded-lg border border-neutral-200 bg-white p-5 text-left shadow-sm transition-colors hover:border-primary-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2",
+                      "flex h-full min-h-[240px] scroll-mt-6 flex-col rounded-mds-card border border-mds-border bg-mds-bg-surface p-5 text-left shadow-sm transition-colors hover:border-primary-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2",
                       {
                         "border-primary-500 ring-2 ring-primary-100": active,
                         "sm:order-none xl:order-none": index < 2,

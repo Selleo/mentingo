@@ -83,7 +83,7 @@ export function ScormPlayer({ launch, language, onSavingChange }: ScormPlayerPro
           {isFullscreen ? t("common.exitFullscreen") : t("common.enterFullscreen")}
         </Button>
       </div>
-      <section className="flex min-h-[70vh] w-full flex-1 flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white">
+      <section className="flex min-h-[70vh] w-full flex-1 flex-col overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface">
         <iframe
           ref={contentFrameRef}
           data-testid={LEARNING_HANDLES.SCORM_IFRAME}

@@ -37,6 +37,10 @@ interface ChatMessageProps {
   testId?: string;
   contentTestId?: string;
   contentNodeOwnsSurface?: boolean;
+  /** Puts replies in a bubble too and keeps sender names for screen readers only. */
+  isBubbleChat?: boolean;
+  /** Actions shown under the message, outside its bubble. */
+  footer?: ReactNode;
 }
 
 const ChatMessage = ({
@@ -56,6 +60,8 @@ const ChatMessage = ({
   testId,
   contentTestId,
   contentNodeOwnsSurface = false,
+  isBubbleChat = false,
+  footer,
 }: ChatMessageProps) => {
   const { t } = useTranslation();
   const mentionMarkdown = useMentionMarkdown(mentions);
@@ -100,7 +106,11 @@ const ChatMessage = ({
         isAssistant ? "flex-row items-start" : "flex-row-reverse items-end",
       )}
     >
-      <div className="flex size-10 flex-shrink-0 items-center justify-center rounded-full">
+      <div
+        className={cn("flex size-10 flex-shrink-0 items-center justify-center rounded-full", {
+          hidden: isBubbleChat && !isAssistant,
+        })}
+      >
         {isAssistant ? (
           <Avatar className="size-full flex items-center justify-center bg-primary-100">
             <AvatarImage src={avatarUrl} />
@@ -122,7 +132,11 @@ const ChatMessage = ({
           isAssistant ? "items-start" : "items-end",
         )}
       >
-        <span className="text-sm font-semibold text-primary-900 dark:text-primary-100">
+        <span
+          className={cn("text-sm font-semibold text-primary-900 dark:text-primary-100", {
+            "sr-only": isBubbleChat,
+          })}
+        >
           {displayName}
         </span>
 
@@ -131,8 +145,9 @@ const ChatMessage = ({
           className={cn(
             "w-fit max-w-full rounded-xl text-sm leading-relaxed break-words text-foreground",
             {
-              "px-4 py-2 bg-primary-100 dark:bg-primary-950":
+              "bg-brand px-4 py-2 text-contrast [&_[data-person-mention]]:text-inherit [&_[data-person-mention]]:underline":
                 !isAssistant && !contentNodeOwnsSurface,
+              "bg-mds-bg-page px-4 py-3": isAssistant && isBubbleChat,
             },
           )}
         >
@@ -149,6 +164,7 @@ const ChatMessage = ({
               textContent
             ))}
         </div>
+        {footer}
       </div>
     </div>
   );

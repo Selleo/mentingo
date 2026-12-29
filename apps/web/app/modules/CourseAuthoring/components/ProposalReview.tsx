@@ -518,7 +518,7 @@ export const ProposalCard = ({
                   {detailOperations.map((operation) => (
                     <div
                       key={operation.operationId}
-                      className="rounded-lg border border-neutral-200 bg-white px-3.5 py-3"
+                      className="rounded-mds-card border border-mds-border bg-mds-bg-surface px-3.5 py-3"
                     >
                       <p className="text-sm font-medium text-neutral-900">
                         {translateOperationType(t, operation.type)}
@@ -643,7 +643,7 @@ export const ProposalCard = ({
   }
 
   return (
-    <article className="overflow-hidden rounded-xl border border-neutral-200 bg-white">
+    <article className="overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface">
       <div className="flex items-start gap-3 p-3">
         {showSelection &&
           (!compact || proposal.decision === "accepted" || allowPendingSelection) && (
@@ -788,7 +788,7 @@ export const ProposalCard = ({
               {proposal.operations.map((operation) => (
                 <div
                   key={operation.operationId}
-                  className="rounded-lg border border-neutral-200 bg-white p-3"
+                  className="rounded-mds-card border border-mds-border bg-mds-bg-surface p-3"
                 >
                   <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
                     {translateOperationType(t, operation.type)}
@@ -1057,7 +1057,7 @@ export const ProposalReview = ({
       {renderCards &&
         proposals.filter((proposal) => isUnassociated(proposal.taskId)).map(renderProposal)}
       {selectedAssets.length > 0 && (
-        <section className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+        <section className="rounded-mds-card border border-mds-border bg-mds-bg-surface p-4 shadow-sm">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="font-semibold">{t("courseAuthoring.review.visualAssets")}</h2>
@@ -1169,7 +1169,7 @@ export const ProposalReview = ({
             setAssessmentConfirmationOpen(open);
           }}
         >
-          <div className="sticky bottom-4 z-10 rounded-xl border border-neutral-200 bg-white/95 p-3 shadow-lg backdrop-blur">
+          <div className="sticky bottom-4 z-10 rounded-mds-card border border-mds-border bg-mds-bg-surface p-3 shadow-lg">
             <div className="flex items-center justify-between gap-3">
               <div>
                 {!autoApplyReadyContent && (

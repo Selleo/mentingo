@@ -157,18 +157,11 @@ export function getCompetencySubjectDetails(
   };
 }
 
-export function getSubjectMessageKeys(assessment: CompetencySubjectWorkspace["assessment"]) {
-  if (!assessment || assessment.coverage === null)
-    return { summaryKey: "competencies.noTrack", statusKey: "competencies.noTrack" } as const;
+export function getSubjectSummaryKey(assessment: CompetencySubjectWorkspace["assessment"]) {
+  if (!assessment || assessment.coverage === null) return "competencies.noTrack" as const;
   if (assessment.metCount === assessment.requirementCount)
-    return {
-      summaryKey: "competencies.allRequirementsMet",
-      statusKey: "competencies.employee.statusMet",
-    } as const;
-  return {
-    summaryKey: "competencies.needsAttention",
-    statusKey: "competencies.employee.statusGaps",
-  } as const;
+    return "competencies.allRequirementsMet" as const;
+  return "competencies.needsAttention" as const;
 }
 
 export function getCompetencyLevelProgress(

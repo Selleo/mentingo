@@ -15,7 +15,7 @@ import useLoginPageFiles from "~/api/queries/useLoginPageFiles";
 import { FormCheckbox } from "~/components/Form/FormCheckbox";
 import { PlatformLogo } from "~/components/PlatformLogo";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Separator } from "~/components/ui/separator";
@@ -97,7 +97,7 @@ export default function LoginPage() {
   const { mutateAsync: loginUser } = useLoginUser();
 
   const {
-    data: { inviteOnlyRegistration: inviteOnlyRegistration, loginBackgroundImageS3Key },
+    data: { inviteOnlyRegistration },
     isLoading: isGlobalSettingsLoading,
   } = useGlobalSettingsSuspense();
 
@@ -133,7 +133,6 @@ export default function LoginPage() {
 
     return (
       <MagicLinkVerificationCard
-        backgroundUrl={loginBackgroundImageS3Key}
         statusMessage={statusMessage}
         isPending={isMagicLinkPending}
         isError={isMagicLinkError}
@@ -144,25 +143,15 @@ export default function LoginPage() {
 
   return (
     <>
-      {loginBackgroundImageS3Key && (
-        <div
-          className="fixed inset-0 -z-10"
-          data-testid={LOGIN_PAGE_HANDLES.BACKGROUND}
-          style={{
-            backgroundImage: `url(${loginBackgroundImageS3Key}) `,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        />
-      )}
-      <Card className="mx-auto w-full max-w-sm" data-testid={LOGIN_PAGE_HANDLES.PAGE}>
+      <Card className="mx-auto w-full max-w-md lg:border-0" data-testid={LOGIN_PAGE_HANDLES.PAGE}>
         <CardHeader>
           <CardTitle role="heading" className="text-2xl">
-            <div className="mb-6 flex justify-center">
+            <div className="mb-mds-40 flex justify-center lg:justify-start">
               <PlatformLogo className="h-16 w-auto py-3" />
             </div>
             {t("loginView.header")}
           </CardTitle>
+          <CardDescription>{t("loginView.subHeader")}</CardDescription>
         </CardHeader>
         <CardContent>
           {isPasswordLoginVisible && (

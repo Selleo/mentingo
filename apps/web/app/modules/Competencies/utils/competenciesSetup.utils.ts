@@ -1,22 +1,29 @@
-import { match } from "ts-pattern";
+import type { CompetenciesSummary } from "../competencies.types";
+import type { LiveCreatorItem } from "~/modules/LiveCreators/liveCreator.types";
 
-export const SETUP_SECTIONS = {
-  CATEGORIES: "categories",
-  COMPETENCIES: "competencies",
-  TRACKS: "tracks",
-  EXPIRY: "expiry",
-} as const;
+const countDraftChange = (items: LiveCreatorItem[], kind: LiveCreatorItem["kind"]) =>
+  items
+    .filter((item) => item.kind === kind)
+    .reduce(
+      (count, item) => count + (item.operation === "delete" ? -1 : Number(!item.baseRevision)),
+      0,
+    );
 
-export type SetupSection = (typeof SETUP_SECTIONS)[keyof typeof SETUP_SECTIONS];
+/** Organization totals as they would be after applying the open AI creator draft. */
+export function projectDraftSummary(
+  summary: CompetenciesSummary,
+  items: LiveCreatorItem[],
+): CompetenciesSummary {
+  const draftDays = items.find((item) => item.kind === "settings")?.value.warningDays;
+  const hasDraftDays = draftDays === null || typeof draftDays === "number";
 
-export function parseSetupSection(value: string | null): SetupSection {
-  return match(value)
-    .with(
-      SETUP_SECTIONS.CATEGORIES,
-      SETUP_SECTIONS.COMPETENCIES,
-      SETUP_SECTIONS.TRACKS,
-      SETUP_SECTIONS.EXPIRY,
-      (section) => section,
-    )
-    .otherwise(() => SETUP_SECTIONS.CATEGORIES);
+  return {
+    ...summary,
+    warningDays: hasDraftDays ? draftDays : summary.warningDays,
+    setup: {
+      ...summary.setup,
+      competencies: Math.max(0, summary.setup.competencies + countDraftChange(items, "competency")),
+      tracks: Math.max(0, summary.setup.tracks + countDraftChange(items, "profile")),
+    },
+  };
 }

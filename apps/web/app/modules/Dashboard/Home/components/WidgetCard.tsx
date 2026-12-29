@@ -61,7 +61,7 @@ export function DashboardWidgetCard({ children, className, testId }: WidgetCardP
     <article
       data-testid={testId}
       className={cn(
-        "flex h-full min-h-0 flex-col overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface drop-shadow-card",
+        "flex h-full min-h-0 flex-col overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface",
         className,
       )}
     >

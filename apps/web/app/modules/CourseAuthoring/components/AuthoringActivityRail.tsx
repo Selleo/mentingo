@@ -1286,7 +1286,7 @@ export const AuthoringActivityRail = ({
           )}
         </AuthoringCollapsibleSection>
       ) : (
-        <section className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+        <section className="rounded-mds-card border border-mds-border bg-mds-bg-surface p-4 shadow-sm">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">{t("courseAuthoring.activityRail.liveWork")}</h2>
             <Badge variant={connectionVariant(connection)}>
@@ -1372,7 +1372,7 @@ export const AuthoringActivityRail = ({
             <section
               key={heading}
               aria-label={t(heading)}
-              className="rounded-xl border border-neutral-200 bg-white px-4"
+              className="rounded-mds-card border border-mds-border bg-mds-bg-surface px-4"
             >
               <h2 className="border-b border-neutral-100 py-3 text-xs font-medium text-neutral-800">
                 {t(heading)}
@@ -1405,7 +1405,7 @@ export const AuthoringActivityRail = ({
       )}
 
       {applications.length > 0 && (
-        <section className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+        <section className="rounded-mds-card border border-mds-border bg-mds-bg-surface p-4 shadow-sm">
           <h2 className="font-semibold">{t("courseAuthoring.activityRail.applicationHistory")}</h2>
           <div className="mt-3 space-y-2">
             {applications.map((application) => (

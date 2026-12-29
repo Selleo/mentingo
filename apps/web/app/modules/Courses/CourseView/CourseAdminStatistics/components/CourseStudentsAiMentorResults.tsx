@@ -203,7 +203,7 @@ export function CourseStudentsAiMentorResultsTable({
     <div
       data-testid={COURSE_STATISTICS_HANDLES.AI_MENTOR_RESULTS_TABLE}
       className={cn(
-        "relative overflow-hidden rounded-lg border border-neutral-200 bg-white",
+        "relative overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface",
         isFetching && "shimmer-45",
       )}
     >

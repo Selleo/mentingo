@@ -1,10 +1,4 @@
-import {
-  matchesRequirement,
-  PERMISSIONS,
-  SYSTEM_ROLE_SLUGS,
-  type PermissionKey,
-  requireDefined,
-} from "@repo/shared";
+import { matchesRequirement, PERMISSIONS, type PermissionKey } from "@repo/shared";
 
 import { findMatchingRoute, getNavigationConfig, mapNavigationItems } from "../navigationConfig";
 
@@ -208,9 +202,8 @@ describe("getNavigationConfig", () => {
       false,
       true,
       false,
-      false,
-      false,
-      [],
+      true,
+      true,
       false,
       false,
       true,
@@ -234,7 +227,6 @@ describe("getNavigationConfig", () => {
       false,
       false,
       false,
-      [],
       false,
       false,
       true,
@@ -261,109 +253,67 @@ describe("getNavigationConfig", () => {
     const section = getManageSection(true);
 
     expect(section?.restrictedAccessRequirement).toBeUndefined();
-    for (const item of section?.items ?? []) {
+    const singleRouteItems = section?.items.filter((item) => item.path !== "admin/users") ?? [];
+
+    expect(singleRouteItems.map((item) => item.path)).toEqual([
+      "reports",
+      "admin/automations",
+      "phishing",
+      "admin/promotion-codes",
+      "super-admin/tenants",
+    ]);
+    for (const item of singleRouteItems) {
       expect(item.accessRequirement).toBeDefined();
       expect(item.accessRequirement).toEqual(findMatchingRoute(item.path));
     }
   });
 
-  const forRoles = (roleSlugs: string[]) =>
-    getNavigationConfig(t, false, false, false, false, false, false, false, roleSlugs);
+  it("shows users and groups as one entry to anyone who manages either", () => {
+    const people = getManageSection()?.items[0];
 
-  it("groups both AI destinations under one expandable section for admins", () => {
-    const groups = forRoles([SYSTEM_ROLE_SLUGS.ADMIN]);
-    const aiGroups = groups.filter((group) =>
-      group.items.some((item) => ["assistant", "admin/ai-conversations"].includes(item.path)),
-    );
-    expect(aiGroups).toHaveLength(1);
-    expect(aiGroups[0]).toMatchObject({
-      title: "navigationSideBar.ai",
-      icon: "AiMentor",
-      isExpandable: true,
+    expect(people).toMatchObject({
+      label: "navigationSideBar.usersAndGroups",
+      path: "admin/users",
+      activePaths: ["/admin/users", "/admin/groups"],
     });
-    expect(aiGroups[0].restrictedAccessRequirement).toBeUndefined();
-    expect(aiGroups[0].items.map(({ label, path }) => ({ label, path }))).toEqual([
-      { label: "navigationSideBar.aiAssistant", path: "assistant" },
-      { label: "aiConversations.title", path: "admin/ai-conversations" },
-    ]);
+    expect(matchesRequirement([PERMISSIONS.USER_MANAGE], people?.accessRequirement)).toBe(true);
+    expect(matchesRequirement([PERMISSIONS.GROUP_MANAGE], people?.accessRequirement)).toBe(true);
+    expect(matchesRequirement([PERMISSIONS.COURSE_READ], people?.accessRequirement)).toBe(false);
   });
 
-  it.each<{ permissions: PermissionKey[]; visiblePaths: string[] }>([
-    { permissions: [], visiblePaths: ["assistant"] },
-    { permissions: [PERMISSIONS.COURSE_READ], visiblePaths: ["assistant"] },
-    { permissions: [PERMISSIONS.USER_MANAGE], visiblePaths: ["assistant"] },
-    {
-      permissions: [PERMISSIONS.AI_THREAD_READ],
-      visiblePaths: ["assistant", "admin/ai-conversations"],
-    },
+  it("opens groups for people who manage only groups", () => {
+    const manage = getNavigationConfig(t).find(
+      (group) => group.title === "navigationSideBar.manage",
+    );
+
+    expect(manage?.items[0].path).toBe("admin/groups");
+  });
+
+  it("keeps course categories out of the menu, under the Courses entry", () => {
+    const items = getNavigationConfig(t).flatMap((group) => group.items);
+
+    expect(items.some((item) => item.path === "admin/categories")).toBe(false);
+    expect(items.find((item) => item.path === "courses")?.activePaths).toContain(
+      "/admin/categories",
+    );
+  });
+
+  it.each<{ permissions: PermissionKey[] }>([
+    { permissions: [] },
+    { permissions: [PERMISSIONS.USER_MANAGE] },
+    { permissions: [PERMISSIONS.AI_THREAD_READ] },
   ])(
-    "shows Assistant to every authenticated permission set while preserving history oversight: $visiblePaths",
-    ({ permissions, visiblePaths }) => {
-      const aiGroup = requireDefined(
-        mapNavigationItems(forRoles([SYSTEM_ROLE_SLUGS.ADMIN])).find(
-          (group) => group.title === "navigationSideBar.ai",
-        ),
-        "AI navigation group not found",
-      );
-      const groupVisible = matchesRequirement(permissions, aiGroup.restrictedAccessRequirement);
-      expect(groupVisible).toBe(visiblePaths.length > 0);
-      const visibleItems = groupVisible
-        ? aiGroup.items.filter((item) => matchesRequirement(permissions, item.accessRequirement))
-        : [];
-      expect(visibleItems.map((item) => item.path)).toEqual(visiblePaths);
+    "shows one Assistant entry that also covers AI conversations: $permissions",
+    ({ permissions }) => {
+      const visibleAiItems = mapNavigationItems(getNavigationConfig(t))
+        .flatMap((group) => group.items)
+        .filter((item) => ["assistant", "admin/ai-conversations"].includes(item.path))
+        .filter((item) => matchesRequirement(permissions, item.accessRequirement));
+
+      expect(visibleAiItems.map((item) => item.path)).toEqual(["assistant"]);
+      expect(visibleAiItems[0]?.activePaths).toContain("/admin/ai-conversations");
     },
   );
-
-  it.each([
-    [SYSTEM_ROLE_SLUGS.STUDENT],
-    [SYSTEM_ROLE_SLUGS.CONTENT_CREATOR],
-    [SYSTEM_ROLE_SLUGS.TRAINER],
-    [SYSTEM_ROLE_SLUGS.GROUP_MANAGER],
-    ["custom-role"],
-    [],
-  ])("uses a standalone Assistant for non-admin roles %j", (...roleSlugs) => {
-    const groups = forRoles(roleSlugs);
-    expect(groups.some((group) => group.title === "navigationSideBar.ai")).toBe(false);
-    const assistant = groups.find((group) => group.items.some((item) => item.path === "assistant"));
-    expect(assistant).toMatchObject({
-      isExpandable: false,
-      items: [{ path: "assistant", accessRequirement: {} }],
-    });
-    expect(matchesRequirement([], assistant?.restrictedAccessRequirement)).toBe(true);
-    expect(matchesRequirement([], assistant?.items[0].accessRequirement)).toBe(true);
-  });
-
-  it("groups multi-role admins while keeping Conversations independently permission-gated", () => {
-    const group = requireDefined(
-      forRoles([SYSTEM_ROLE_SLUGS.STUDENT, SYSTEM_ROLE_SLUGS.ADMIN]).find(
-        (item) => item.title === "navigationSideBar.ai",
-      ),
-      "AI navigation group not found",
-    );
-    expect(group.isExpandable).toBe(true);
-    expect(matchesRequirement([], group.items[0].accessRequirement)).toBe(true);
-    expect(matchesRequirement([], group.items[1].accessRequirement)).toBe(false);
-    expect(matchesRequirement([PERMISSIONS.AI_THREAD_READ], group.items[1].accessRequirement)).toBe(
-      true,
-    );
-  });
-
-  it("retains a permission-authorized standalone Conversations destination for custom non-admin roles", () => {
-    const groups = forRoles(["custom-reviewer"]);
-    const conversations = requireDefined(
-      groups.find((group) => group.items.some((item) => item.path === "admin/ai-conversations")),
-      "Conversations navigation group not found",
-    );
-    expect(conversations.isExpandable).toBe(false);
-    expect(conversations.items).toHaveLength(1);
-    expect(matchesRequirement([], conversations.restrictedAccessRequirement)).toBe(false);
-    expect(
-      matchesRequirement([PERMISSIONS.AI_THREAD_READ], conversations.restrictedAccessRequirement),
-    ).toBe(true);
-    expect(
-      matchesRequirement([PERMISSIONS.AI_THREAD_READ], conversations.items[0].accessRequirement),
-    ).toBe(true);
-  });
 
   it("gates activity logs in the navigation by the activity log permission", () => {
     const groups = getNavigationConfig(t);
@@ -386,13 +336,14 @@ describe("getNavigationConfig", () => {
   });
 
   it("should show enabled phishing with its permission requirements", () => {
-    const groups = getNavigationConfig(t, false, false, false, false, false, false, true);
-    const phishing = groups.find((group) => group.items.some((item) => item.path === "phishing"));
+    const groups = getNavigationConfig(t, false, false, false, false, false, true);
+    const phishing = groups
+      .flatMap((group) => group.items)
+      .find((item) => item.path === "phishing");
 
-    expect(phishing?.restrictedAccessRequirement).toEqual({
+    expect(phishing?.accessRequirement).toEqual({
       anyOf: [PERMISSIONS.PHISHING_MANAGE, PERMISSIONS.PHISHING_REPORT_READ],
     });
-    expect(phishing?.items[0].accessRequirement).toEqual(phishing?.restrictedAccessRequirement);
   });
 
   it("shows leaderboards only when enabled and gates them by the leaderboard permission", () => {
@@ -407,7 +358,6 @@ describe("getNavigationConfig", () => {
           false,
           false,
           false,
-          [],
           false,
           isLeaderboardsEnabled,
         ),
@@ -433,7 +383,6 @@ describe("getNavigationConfig", () => {
           false,
           false,
           false,
-          [],
           false,
           false,
           false,
@@ -450,37 +399,19 @@ describe("getNavigationConfig", () => {
     });
   });
 
-  const getCourseItems = (isLearningPathsEnabled: boolean, shouldShowLearningPaths: boolean) =>
-    getNavigationConfig(
-      t,
-      false,
-      false,
-      false,
-      false,
-      isLearningPathsEnabled,
-      shouldShowLearningPaths,
-    )[0].items;
+  const getCourseItems = (shouldShowLearningPaths: boolean) =>
+    getNavigationConfig(t, false, false, false, false, shouldShowLearningPaths)[0].items;
 
-  it("should hide learning paths when the feature is disabled", () => {
-    const items = getCourseItems(false, true);
+  it("lists learning paths only when asked to", () => {
+    const hasPaths = (shouldShowLearningPaths: boolean) =>
+      getCourseItems(shouldShowLearningPaths).some((item) => item.path === "development-paths");
 
-    expect(items.some((item) => item.path === "development-paths")).toBe(false);
-  });
-
-  it("should hide learning paths when students have no available paths", () => {
-    const items = getCourseItems(true, false);
-
-    expect(items.some((item) => item.path === "development-paths")).toBe(false);
-  });
-
-  it("should show learning paths when enabled and available", () => {
-    const items = getCourseItems(true, true);
-
-    expect(items.some((item) => item.path === "development-paths")).toBe(true);
+    expect(hasPaths(false)).toBe(false);
+    expect(hasPaths(true)).toBe(true);
   });
 
   it("should link Group Managers to the regular courses route", () => {
-    const items = getCourseItems(false, false);
+    const items = getCourseItems(false);
     const coursesItem = items.find((item) => item.path === "courses");
 
     expect(coursesItem?.accessRequirement).toEqual({

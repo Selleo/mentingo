@@ -121,7 +121,7 @@ const QuestionCard = ({ entry, number }: { entry: QuestionDiffEntry; number: num
   const before = entry.status === BLOCK_DIFF_STATUS.MODIFIED ? entry.before : null;
   return (
     <div
-      className={cn("rounded-lg border border-neutral-200 bg-white p-3 border-l-4", {
+      className={cn("rounded-mds-card border border-mds-border bg-mds-bg-surface p-3 border-l-4", {
         "border-l-success-500": entry.status === BLOCK_DIFF_STATUS.ADDED,
         "border-l-error-400 bg-error-50/30": entry.status === BLOCK_DIFF_STATUS.REMOVED,
         "border-l-warning-500": entry.status === BLOCK_DIFF_STATUS.MODIFIED,

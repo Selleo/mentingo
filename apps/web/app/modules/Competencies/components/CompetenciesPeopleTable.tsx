@@ -36,20 +36,16 @@ export function CompetenciesPeopleTable({
   const { t } = useTranslation();
   return (
     <Table aria-label={t("competencies.overview.peopleTitle")}>
-      <TableHeader className="bg-neutral-50">
+      <TableHeader>
         <TableRow className="hover:bg-transparent">
-          <TableHead className={cn(tableHeadClassName, "pl-6")}>
-            {t("competencies.person")}
-          </TableHead>
+          <TableHead className={tableHeadClassName}>{t("competencies.person")}</TableHead>
           <TableHead className={cn(tableHeadClassName, "w-80 min-w-64")}>
             {t("competencies.tracks")}
           </TableHead>
           <TableHead className={cn(tableHeadClassName, "min-w-44")}>
             {t("competencies.overview.readiness")}
           </TableHead>
-          <TableHead className={cn(tableHeadClassName, "pr-6")}>
-            {t("competencies.tableStatus")}
-          </TableHead>
+          <TableHead className={tableHeadClassName}>{t("competencies.tableStatus")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -60,7 +56,7 @@ export function CompetenciesPeopleTable({
             className="cursor-pointer"
             onClick={() => onPersonOpen(item.id)}
           >
-            <TableCell className="pl-6">
+            <TableCell>
               <button
                 type="button"
                 className="flex items-center gap-3 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600"
@@ -123,7 +119,7 @@ export function CompetenciesPeopleTable({
                 <span className="details text-neutral-700">-</span>
               )}
             </TableCell>
-            <TableCell className="pr-6">
+            <TableCell>
               <CompetencyReadinessBadge readiness={item} />
             </TableCell>
           </TableRow>

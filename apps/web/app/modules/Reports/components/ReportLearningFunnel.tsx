@@ -16,7 +16,7 @@ export function ReportLearningFunnel({ funnel }: ReportLearningFunnelProps) {
   const { t } = useTranslation();
 
   return (
-    <section className="flex min-w-0 flex-col rounded-lg border border-neutral-200 bg-white p-5">
+    <section className="flex min-w-0 flex-col rounded-mds-card border border-mds-border bg-mds-bg-surface p-5">
       <h3 className="body-base-md flex items-center gap-2 text-neutral-950">
         <Filter className="size-4 text-neutral-500" aria-hidden="true" />
         {t("reports.insights.funnel")}

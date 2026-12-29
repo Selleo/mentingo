@@ -34,7 +34,7 @@ export const AiJudgeBlockingErrorsSection = ({
     <details
       ref={detailsRef}
       data-testid="curriculum-ai-mentor-judge-blocking-errors-section"
-      className={cn("group mt-5 rounded-lg border bg-white", {
+      className={cn("group mt-5 rounded-mds-card border border-mds-border bg-mds-bg-surface", {
         "border-error-500": Boolean(form.formState.errors.blockingErrors),
         "border-neutral-200": !form.formState.errors.blockingErrors,
       })}

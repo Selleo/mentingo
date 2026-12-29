@@ -140,7 +140,6 @@ export function useAdminLearningPathsPage() {
   return {
     appLanguage,
     learningPathPages,
-    totalPaths: learningPathPages[0]?.pagination.totalItems ?? 0,
     hasNextLearningPathsPage: hasNextPage,
     isFetchingNextLearningPathsPage: isFetchingNextPage,
     loadNextLearningPathsPage: () => void fetchNextPage(),

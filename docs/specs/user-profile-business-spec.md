@@ -30,7 +30,7 @@ Learners get a clear picture of their progress and an easy way back to their lat
 
 ## How It Works
 
-**Own profile.** The owner sees the header with Edit profile and Share profile, followed by the learning summary, badges, learning history and certificates. Editing takes place in Settings, on the Account tab; the profile page itself is read-only.
+**Own profile.** The owner sees the header with Edit profile and Share profile, followed by the learning summary, certificates, badges and learning history. Editing takes place in Settings, on the Account tab; the profile page itself is read-only.
 
 **Someone else's profile.** Visitors see the header and the certificates. They do not see the learning summary, badges, learning history or settings shortcuts, and they cannot share the profile or download or share the person's certificates.
 

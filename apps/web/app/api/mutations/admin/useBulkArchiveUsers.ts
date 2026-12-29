@@ -1,7 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-import { usersQueryOptions } from "~/api/queries";
 import { globalSettingsQueryOptions } from "~/api/queries/useGlobalSettings";
 import { invalidateLearningPathEnrollmentData } from "~/api/utils/invalidateLearningPathEnrollmentData";
 import { invalidateTenantUserCountQueries } from "~/api/utils/invalidateTenantUserCountQueries";
@@ -11,11 +10,9 @@ import { ApiClient } from "../../api-client";
 import { queryClient } from "../../queryClient";
 
 import type { ArchiveBulkUsersBody } from "../../generated-api";
-import type { UsersParams } from "~/api/queries/useUsers";
 
 type BulkArchiveUsersOptions = {
   data: ArchiveBulkUsersBody;
-  searchParams?: UsersParams;
 };
 
 export function useBulkArchiveUsers() {
@@ -30,14 +27,13 @@ export function useBulkArchiveUsers() {
 
       return response.data;
     },
-    onSuccess: async (_, variables) => {
+    onSuccess: async () => {
       toast({
         variant: "default",
         description: t("changeUserInformationView.toast.archivedSelectedUsersSuccessfully"),
       });
 
-      await queryClient.invalidateQueries(usersQueryOptions(variables.searchParams));
-      await queryClient.invalidateQueries({ queryKey: ["users", "admin"] });
+      await queryClient.invalidateQueries({ queryKey: ["users"] });
       await queryClient.invalidateQueries(globalSettingsQueryOptions);
       await invalidateLearningPathEnrollmentData();
       await invalidateTenantUserCountQueries();
