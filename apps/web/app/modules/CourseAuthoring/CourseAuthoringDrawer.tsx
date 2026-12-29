@@ -1,5 +1,6 @@
 import { Maximize2, Minimize2, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "~/components/ui/button";
@@ -74,6 +75,23 @@ export const CourseAuthoringDrawer = ({
   const internalDrawerRef = useRef<HTMLDivElement>(null);
   const drawerRef = contentRef ?? internalDrawerRef;
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  // A force-mounted Vaul dialog hides the curriculum from screen readers even
+  // after closing. Keep only the conversation mounted while reviewing a proposal.
+  const [sessionHost] = useState(() => {
+    if (!keepMounted || typeof document === "undefined") return null;
+    const host = document.createElement("div");
+    host.className = "h-full min-w-0";
+    return host;
+  });
+  const attachSession = useCallback(
+    (parent: HTMLDivElement | null) => {
+      if (!sessionHost) return;
+      if (parent) parent.appendChild(sessionHost);
+      else sessionHost.remove();
+    },
+    [sessionHost],
+  );
 
   useEffect(
     () => () => {
@@ -161,10 +179,11 @@ export const CourseAuthoringDrawer = ({
   return (
     <Drawer open={open} modal={open} onOpenChange={onOpenChange} shouldScaleBackground={false}>
       {background}
-      {(open || keepMounted || leaving) && (
+      {sessionHost && createPortal(children, sessionHost)}
+      {(open || leaving) && (
         <DrawerContent
           ref={drawerRef}
-          forceMount={keepMounted || leaving || undefined}
+          forceMount={leaving || undefined}
           renderOverlay={open}
           data-testid={COURSE_AUTHORING_HANDLES.DRAWER}
           overlayClassName="z-[49] bg-[rgba(0,0,0,0.3)]"
@@ -174,9 +193,7 @@ export const CourseAuthoringDrawer = ({
           className={cn(
             "scrollbar-hide overflow-visible rounded-t-2xl border-neutral-200 bg-white p-0 shadow-2xl [&>div:first-child]:hidden",
             !open &&
-              (leaving
-                ? "pointer-events-none motion-safe:animate-out motion-safe:slide-out-to-bottom-full motion-safe:duration-200"
-                : "pointer-events-none invisible"),
+              "pointer-events-none motion-safe:animate-out motion-safe:slide-out-to-bottom-full motion-safe:duration-200",
             expanded ? "h-[90dvh]" : "h-[min(32rem,82dvh)]",
           )}
           aria-hidden={!open}
@@ -185,7 +202,7 @@ export const CourseAuthoringDrawer = ({
           <DrawerDescription className="sr-only">{description}</DrawerDescription>
           <div
             data-vaul-no-drag
-            className="relative flex h-10 shrink-0 items-center justify-center border-b border-neutral-100"
+            className="relative flex h-12 shrink-0 items-center justify-center border-b border-neutral-100 pt-mds-8 sm:h-10 sm:pt-0"
           >
             <button
               type="button"
@@ -196,14 +213,14 @@ export const CourseAuthoringDrawer = ({
               })}
               onPointerDown={handleResizeStart}
               onKeyDown={handleResizeKeyDown}
-              className="group absolute inset-0 flex h-10 w-full cursor-ns-resize touch-none items-center justify-center"
+              className="group absolute inset-0 flex h-full w-full cursor-ns-resize touch-none items-start justify-center pt-mds-4 sm:items-center sm:pt-0"
             >
               <span
                 aria-hidden="true"
                 className="h-1 w-10 rounded-full bg-neutral-300 transition-colors group-hover:bg-neutral-500"
               />
             </button>
-            <div className="pointer-events-auto absolute left-2 z-10 max-w-[calc(100%-7rem)]">
+            <div className="pointer-events-auto absolute left-2 z-10 max-w-[calc(100%-7rem)] sm:max-w-[calc(50%-2rem)]">
               {headerAction ?? (
                 <span className="body-sm-md truncate px-2 text-neutral-950">{title}</span>
               )}
@@ -237,11 +254,8 @@ export const CourseAuthoringDrawer = ({
               </Button>
             </div>
           </div>
-          <div
-            data-vaul-no-drag
-            className={cn("min-h-0 flex-1 overflow-hidden", !open && !leaving && "hidden")}
-          >
-            <div className="h-full min-w-0">{children}</div>
+          <div ref={attachSession} data-vaul-no-drag className="min-h-0 flex-1 overflow-hidden">
+            {!sessionHost && <div className="h-full min-w-0">{children}</div>}
           </div>
         </DrawerContent>
       )}

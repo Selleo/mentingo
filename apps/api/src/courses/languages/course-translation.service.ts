@@ -403,32 +403,38 @@ export class CourseTranslationService {
       );
     }
 
-    const translatedStatementKeys = new Set(
+    const translatedStatements = new Map(
       snapshot.trueFalseStatements
-        .filter((statement) => statement.language === language && statement.statement.length)
-        .map((statement) => `${statement.questionId}:${statement.displayOrder}`),
+        .filter((statement) => statement.language === language)
+        .map((statement) => [`${statement.questionId}:${statement.displayOrder}`, statement]),
     );
 
     for (const statement of snapshot.trueFalseStatements.filter(
       (statement) => statement.language === baseLanguage,
     )) {
-      if (translatedStatementKeys.has(`${statement.questionId}:${statement.displayOrder}`))
-        continue;
-      addTranslation(
-        {
-          id: statement.id,
-          base: statement.statement,
-          field: assessmentQuestionTrueFalseStatements.statement,
-          idColumn: assessmentQuestionTrueFalseStatements.id,
-          quizTarget: {
-            type: QUIZ_TRANSLATION_TARGET_TYPES.TRUE_FALSE_STATEMENT,
-            questionId: statement.questionId,
-            displayOrder: statement.displayOrder,
-            correctValue: statement.correctValue,
-          },
-        },
-        statement.questionId,
+      const translated = translatedStatements.get(
+        `${statement.questionId}:${statement.displayOrder}`,
       );
+      for (const side of ["statement", "feedback"] as const) {
+        const base = statement[side];
+        if (!base || translated?.[side]?.length) continue;
+        addTranslation(
+          {
+            id: statement.id,
+            base,
+            field: assessmentQuestionTrueFalseStatements[side],
+            idColumn: assessmentQuestionTrueFalseStatements.id,
+            quizTarget: {
+              type: QUIZ_TRANSLATION_TARGET_TYPES.TRUE_FALSE_STATEMENT,
+              questionId: statement.questionId,
+              displayOrder: statement.displayOrder,
+              correctValue: statement.correctValue,
+              side,
+            },
+          },
+          statement.questionId,
+        );
+      }
     }
 
     for (const option of snapshot.scaleOptions) {
@@ -498,12 +504,13 @@ export class CourseTranslationService {
     for (const pair of snapshot.matchingPairs.filter((pair) => pair.language === baseLanguage)) {
       const translatedPair = translatedMatchingPairs.get(`${pair.questionId}:${pair.displayOrder}`);
 
-      for (const side of ["prompt", "match"] as const) {
-        if (translatedPair?.[side].length) continue;
+      for (const side of ["prompt", "match", "feedback"] as const) {
+        const base = pair[side];
+        if (!base || translatedPair?.[side]?.length) continue;
         addTranslation(
           {
             id: pair.id,
-            base: pair[side],
+            base,
             field: assessmentQuestionMatchingPairs[side],
             idColumn: assessmentQuestionMatchingPairs.id,
             quizTarget: {

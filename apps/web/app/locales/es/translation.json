@@ -3646,6 +3646,7 @@
           "lessonUpdatedSuccessfully": "Lección actualizada con éxito",
           "lessonDeletedSuccessfully": "Lección eliminada exitosamente",
           "lessonDeleteError": "No se pudo eliminar la lección",
+          "contentLessonConflict": "Esta lección cambió mientras la editabas. Copia tus cambios y vuelve a abrir la lección para ver la última versión.",
           "contentLessonUpdatedSuccessfully": "Lección de contenido actualizada con éxito",
           "fileLessonUpdatedSuccessfully": "Elemento de archivo actualizado correctamente",
           "questionOptionsUpdatedSuccessfully": "Opciones de preguntas actualizadas exitosamente",
@@ -4729,6 +4730,177 @@
     }
   },
   "studentLessonView": {
+    "completionNote": {
+      "auto": "Esta lección se completa automáticamente al abrirla.",
+      "video": "Esta lección se completa automáticamente al ver el vídeo hasta el final.",
+      "media": "Esta lección se completa automáticamente al ver o escuchar todo el material obligatorio."
+    },
+    "lessonKicker": {
+      "chapter": "Capítulo {{number}}",
+      "lessonOf": "Lección {{current}} de {{total}}"
+    },
+    "topBar": {
+      "courseKicker": "Curso",
+      "backToCourse": "Volver al contenido del curso"
+    },
+    "editMode": {
+      "blockActions": {
+        "label": "Acciones del bloque",
+        "changeType": "Cambiar el tipo de bloque",
+        "moveUp": "Mover hacia arriba",
+        "moveDown": "Mover hacia abajo",
+        "ai": "Comentario para la IA",
+        "edit": "Editar",
+        "delete": "Eliminar bloque"
+      },
+      "title": "Modo de edición",
+      "hint": "activa el modo de aprendizaje para ver la lección como estudiante",
+      "addBlock": "Añadir bloque",
+      "blockTypes": {
+        "quote": "Cita",
+        "image": "Imagen",
+        "video": "Vídeo",
+        "assetLibrary": "Biblioteca de recursos",
+        "bulletList": "Lista con viñetas",
+        "orderedList": "Lista numerada"
+      },
+      "newQuestion": {
+        "titlePlaceholder": "Escribe la pregunta",
+        "answerPlaceholder": "Escribe una respuesta",
+        "title": "Nueva pregunta",
+        "option": "Respuesta {{number}}",
+        "blanks": "Completa la frase con {{blank}}.",
+        "pair": "Par {{number}}"
+      },
+      "questionActions": {
+        "label": "Acciones de la pregunta",
+        "delete": "Eliminar pregunta"
+      },
+      "answerEditor": {
+        "drag": "Arrastra para cambiar el orden",
+        "correct": "Correcta",
+        "feedback": "Comentario",
+        "feedbackPlaceholder": "Por ejemplo, explica por qué la respuesta es correcta o incorrecta",
+        "delete": "Eliminar respuesta",
+        "add": "Añadir respuesta",
+        "pairPlaceholder": "Palabra correspondiente",
+        "trueLabel": "Verdadero",
+        "falseLabel": "Falso"
+      },
+      "imageEditor": {
+        "dropHint": "Arrastra una imagen aquí o haz clic para elegir una",
+        "change": "Cambiar imagen",
+        "ai": "Generar imagen con IA",
+        "aiPlaceholder": "Describe la imagen, por ejemplo, un esquema sencillo del ciclo del agua",
+        "generating": "La IA está creando la imagen…",
+        "label": "Imagen de la pregunta"
+      },
+      "fillInBlanks": {
+        "removeWord": "Eliminar palabra",
+        "sentencePlaceholder": "Escribe la frase aquí",
+        "newWordPlaceholder": "Nueva palabra"
+      },
+      "questionFeedback": {
+        "add": "Añadir comentario",
+        "optional": "(opcional)",
+        "placeholder": "Por ejemplo, qué deben aprender los estudiantes con esta pregunta"
+      },
+      "addLesson": {
+        "label": "Añadir lección:",
+        "added": "Lección añadida: {{type}}",
+        "newLesson": "Nueva lección"
+      },
+      "quizSettings": {
+        "title": "Configuración de la prueba",
+        "open": "Configuración",
+        "done": "Listo",
+        "thresholdLabel": "Nota mínima",
+        "threshold": "{{value}} %",
+        "timeLabel": "Tiempo límite",
+        "timeLimit": "{{minutes}} min",
+        "noLimit": "Sin límite",
+        "attemptsLabel": "Límite de intentos",
+        "attempts": "{{count}}, luego un bloqueo de {{hours}} h",
+        "orderLabel": "Orden de las preguntas",
+        "orderAuthor": "Como en la prueba",
+        "orderRandom": "Aleatorio",
+        "feedbackLabel": "Comentarios",
+        "feedbackFull": "Puntuación y mensajes",
+        "noMessagesWarning": "No se han escrito mensajes",
+        "feedbackScoreOnly": "Solo puntuación",
+        "feedbackNone": "Ninguno"
+      },
+      "draftLesson": {
+        "chapter": "Capítulo {{number}}",
+        "titlePlaceholder": "Título de la lección"
+      },
+      "aiNotes": {
+        "panelTitle": "Asistente de IA",
+        "emptyNotes": "Indica qué quieres cambiar en la lección o selecciona un texto y añade un comentario. La IA te propondrá un cambio directamente en el texto.",
+        "comment": "Comentar",
+        "commentLabel": "Comentario para la IA",
+        "commentPlaceholder": "¿Qué quieres cambiar aquí?",
+        "addComment": "Añadir comentario",
+        "removeNote": "Eliminar comentario",
+        "proposalReady": "Propuesta en la lección · versión {{version}}",
+        "proposalsCount_one": "{{count}} propuesta",
+        "proposalsCount_other": "{{count}} propuestas",
+        "acceptAll": "Aceptar todas",
+        "rejectAll": "Rechazar todas",
+        "accept": "Aceptar",
+        "reject": "Rechazar",
+        "refine": "Pedir cambios",
+        "refinePlaceholder": "Pide otros cambios, por ejemplo, que sea aún más breve",
+        "wholeLesson_one": "Lección completa · {{count}} párrafo",
+        "wholeLesson_other": "Lección completa · {{count}} párrafos",
+        "lessonPlaceholder": "Indica qué quieres modificar en toda la lección",
+        "quizScope": "Prueba completa",
+        "quizEmpty": "Indica qué quieres cambiar en la prueba. Puedes añadir preguntas, simplificarlas o cambiar las respuestas.",
+        "quizPlaceholder": "Indica qué quieres modificar en la prueba",
+        "writing": "La IA está escribiendo…",
+        "thinking_one": "La IA está revisando {{count}} fragmento…",
+        "thinking_other": "La IA está revisando {{count}} fragmentos…"
+      }
+    },
+    "inline": {
+      "authorView": "Vista de autor",
+      "autosave": "Los cambios se guardan automáticamente.",
+      "title": "Título de la lección",
+      "body": "Contenido de la lección",
+      "loading": "Cargando el editor…",
+      "unavailable": "La edición no está disponible. Solo puedes leer la lección.",
+      "draft": "Borrador del curso",
+      "presence": "También edita",
+      "presenceOwnTab": "Tienes esta lección abierta en otra pestaña",
+      "dirty": "Cambios sin guardar",
+      "saving": "Guardando…",
+      "saved": "Guardado",
+      "error": "No se pudieron guardar los cambios.",
+      "retry": "Reintentar",
+      "invalidContent": "Introduce un título para la lección.",
+      "conflict": "Alguien cambió el mismo campo. Revisa la versión guardada y elige qué cambios conservar.",
+      "latest": "Usar la guardada",
+      "keep": "Conservar la mía",
+      "versionChanged": "La versión o tu acceso ha cambiado. Copia el texto sin guardar antes de recargar.",
+      "copy": "Copiar mi texto",
+      "copied": "Se ha copiado tu texto.",
+      "copyError": "No se pudo copiar tu texto.",
+      "reload": "Descartar y recargar",
+      "restore": "Restaurar",
+      "discard": "Descartar cambios",
+      "conflictTitle": "Otra persona también lo editó",
+      "conflictHint": "Las diferencias están marcadas en la lección. Elige la versión que quieres conservar.",
+      "lockedTitle": "La edición está en pausa",
+      "lockedHint": "La versión del curso o tu acceso ha cambiado. Recarga la página para continuar.",
+      "errorHint": "Tu texto sigue aquí. Inténtalo de nuevo o vuelve a la última versión guardada.",
+      "recoverTitle": "Tienes cambios sin guardar",
+      "recoverHint": "Se guardaron en este navegador. Recupéralos para continuar donde lo dejaste.",
+      "invalidQuiz": "Revisa las preguntas marcadas abajo.",
+      "lockedUnsavedHint": "La versión del curso o tu acceso ha cambiado, por lo que los cambios de abajo no se guardaron. Cópialos si los necesitas.",
+      "loadLatest": "Recargar",
+      "otherDifferences": "También hay otras diferencias, como los comentarios de las respuestas o los ajustes.",
+      "removedMedia": "La versión guardada tiene aquí contenido multimedia"
+    },
     "error": {
       "loginTitle": "Inicia sesión para acceder a la lección",
       "loginDescription": "Inicia sesión o crea una cuenta para continuar a la lección.",
@@ -4868,6 +5040,15 @@
       "autoplay": "Reproducción automática"
     },
     "sideSection": {
+      "chapterLessonCount": "{{completed}}/{{total}} lecciones",
+      "quizQuestionCount_one": "{{count}} pregunta",
+      "quizQuestionCount_other": "{{count}} preguntas",
+      "legend": {
+        "completed": "Completada",
+        "inProgress": "En curso",
+        "todo": "Pendiente",
+        "locked": "Bloqueada"
+      },
       "header": "Tabla de contenido:",
       "other": {
         "courseProgress": "Progreso del curso:"
@@ -4944,6 +5125,7 @@
       "overviewAriaLabel": "Progreso de los medios de la lección"
     },
     "navigation": {
+      "label": "Navegación por las lecciones",
       "previousLesson": "Lección anterior",
       "nextLesson": "Siguiente lección"
     }
@@ -5754,7 +5936,8 @@
   },
   "richTextEditor": {
     "placeholder": {
-      "lineHint": "Pegue un enlace YouTube/Vimeo/Canva, agregue documentos Google o cargue un archivo."
+      "lineHint": "Pegue un enlace YouTube/Vimeo/Canva, agregue documentos Google o cargue un archivo.",
+      "emptyBlock": "Escribe algo…"
     },
     "upload": {
       "videoProgress": "Subiendo vídeo..."

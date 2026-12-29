@@ -21,6 +21,16 @@ const sortFeedbackRangesByMin = (
 ): QuizAuthoringFeedbackRange[] =>
   [...ranges].sort((first, second) => first.minPercent - second.minPercent);
 
+function movedIds(
+  previous: { id: string; displayOrder: number }[],
+  next: { id: string; displayOrder: number }[],
+) {
+  const positions = new Map(previous.map(({ id, displayOrder }) => [id, displayOrder]));
+  return next
+    .filter(({ id, displayOrder }) => positions.get(id) !== displayOrder)
+    .map(({ id }) => id);
+}
+
 @Injectable()
 export class QuizAuthoringPersistenceService {
   constructor(private readonly quizAuthoringRepository: QuizAuthoringRepository) {}
@@ -236,6 +246,11 @@ export class QuizAuthoringPersistenceService {
     const newQuestions = questions.filter((question) => !existingIds.has(question.id));
     const existingQuestionUpdates = questions.filter((question) => existingIds.has(question.id));
 
+    await this.quizAuthoringRepository.parkQuestionPositions(
+      movedIds(existingQuestions, existingQuestionUpdates),
+      trx,
+    );
+
     for (const question of existingQuestionUpdates) {
       await this.quizAuthoringRepository.updateQuestion(question, language, trx);
     }
@@ -325,6 +340,11 @@ export class QuizAuthoringPersistenceService {
       question.openTextSettings ? [{ ...question.openTextSettings, questionId: question.id }] : [],
     );
 
+    await this.quizAuthoringRepository.parkAnswerPositions(
+      movedIds(existingChoices, choiceChanges.rowsToUpdate),
+      movedIds(existingTrueFalseStatements, trueFalseChanges.rowsToUpdate),
+      trx,
+    );
     if (choiceChanges.rowsToCreate.length)
       await this.quizAuthoringRepository.insertChoiceOptions(choiceChanges.rowsToCreate, trx);
 
@@ -361,6 +381,7 @@ export class QuizAuthoringPersistenceService {
           displayOrder: statement.displayOrder,
           correctValue: statement.correctValue,
           statement: statement.statement,
+          feedback: statement.feedback,
         },
         trx,
       );
@@ -455,7 +476,12 @@ export class QuizAuthoringPersistenceService {
     for (const pair of rowsToUpdate) {
       await this.quizAuthoringRepository.updateMatchingPair(
         pair.id,
-        { displayOrder: pair.displayOrder, prompt: pair.prompt, match: pair.match },
+        {
+          displayOrder: pair.displayOrder,
+          prompt: pair.prompt,
+          match: pair.match,
+          feedback: pair.feedback,
+        },
         trx,
       );
     }

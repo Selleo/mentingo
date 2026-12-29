@@ -405,6 +405,7 @@ export const Quiz = ({ lesson, userId }: QuizProps) => {
 
           {!isAwaitingQuizStart && (
             <fieldset
+              // In edit mode the fieldset stays enabled, so the add question lines can be used.
               disabled={isPreviewMode || isTimeUp || isSubmittingQuiz}
               className="flex flex-col gap-y-4"
             >

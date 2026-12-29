@@ -66,7 +66,13 @@ export const commonShowBetaCourseSchema = Type.Object({
   authorId: Type.Optional(UUIDSchema),
   category: Type.String(),
   categoryId: Type.Optional(Type.String({ format: "uuid" })),
-  chapters: Type.Array(chapterSchema),
+  chapters: Type.Array(
+    Type.Object({
+      ...chapterSchema.properties,
+      courseVersionId: UUIDSchema,
+      versionMinor: Type.Union([Type.Integer({ minimum: 0 }), Type.Null()]),
+    }),
+  ),
   completedChapterCount: Type.Optional(Type.Number()),
   courseChapterCount: Type.Number(),
   currency: Type.String(),

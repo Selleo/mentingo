@@ -45,6 +45,7 @@ type RichTextEditorVariant =
   (typeof RICH_TEXT_EDITOR_VARIANT)[keyof typeof RICH_TEXT_EDITOR_VARIANT];
 
 type EditorProps = {
+  onEditorReady?: (editor: TiptapEditor | null) => void;
   content?: string;
   onChange: (value: string) => void;
   onTextChange?: (value: string) => void;
@@ -86,6 +87,7 @@ const getEditorExtensions = (variant: RichTextEditorVariant) => {
 };
 
 const Editor = ({
+  onEditorReady,
   content,
   placeholder,
   ariaLabel,
@@ -242,7 +244,9 @@ const Editor = ({
 
   useEffect(() => {
     editorRef.current = editor;
-  }, [editor]);
+    onEditorReady?.(editor);
+    return () => onEditorReady?.(null);
+  }, [editor, onEditorReady]);
 
   useEffect(() => {
     editor?.setEditable(editable, false);

@@ -4,14 +4,14 @@ export const AUTHORING_BLOCK_ID_ATTRIBUTE = "data-authoring-block-id";
 
 export type ContentBlock = { id: string | null; html: string; text: string };
 
-export type BlockDiffEntry =
+export type BlockDiffEntry<Block extends ContentBlock = ContentBlock> =
   | {
       status: typeof BLOCK_DIFF_STATUS.UNCHANGED | typeof BLOCK_DIFF_STATUS.MODIFIED;
-      before: ContentBlock;
-      after: ContentBlock;
+      before: Block;
+      after: Block;
     }
-  | { status: typeof BLOCK_DIFF_STATUS.ADDED; after: ContentBlock }
-  | { status: typeof BLOCK_DIFF_STATUS.REMOVED; before: ContentBlock };
+  | { status: typeof BLOCK_DIFF_STATUS.ADDED; after: Block }
+  | { status: typeof BLOCK_DIFF_STATUS.REMOVED; before: Block };
 
 export type WordDiffPart = {
   type: (typeof WORD_DIFF_TYPE)[keyof typeof WORD_DIFF_TYPE];
@@ -142,14 +142,18 @@ const similarity = (left: ContentBlock, right: ContentBlock) => {
 const blockChanged = (before: ContentBlock, after: ContentBlock) =>
   canonicalBlockHtml(before.html) !== canonicalBlockHtml(after.html);
 
-export const diffContentBlocks = (beforeHtml: string, afterHtml: string): BlockDiffEntry[] => {
-  const before = splitContentBlocks(beforeHtml);
-  const after = splitContentBlocks(afterHtml);
+export const diffContentBlocks = (beforeHtml: string, afterHtml: string) =>
+  diffBlocks(splitContentBlocks(beforeHtml), splitContentBlocks(afterHtml));
+
+export const diffBlocks = <Block extends ContentBlock>(
+  before: Block[],
+  after: Block[],
+): BlockDiffEntry<Block>[] => {
   const pairs =
     before.length * after.length > MAX_DIFF_CELLS ? [] : lcsPairs(before, after, sameBlock);
-  const entries: BlockDiffEntry[] = [];
+  const entries: BlockDiffEntry<Block>[] = [];
 
-  const pushGap = (removed: ContentBlock[], added: ContentBlock[]) => {
+  const pushGap = (removed: Block[], added: Block[]) => {
     const remainingAdded = [...added];
     removed.forEach((block) => {
       const matchIndex = remainingAdded.findIndex(

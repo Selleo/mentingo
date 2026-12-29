@@ -5,6 +5,7 @@ import type { Page } from "@playwright/test";
 
 type FillAiMentorLessonFormInput = {
   title: string;
+  titleHandle?: string;
   name: string;
   description: string;
   scenario: string;
@@ -18,7 +19,9 @@ export const fillAiMentorLessonFormFlow = async (
   page: Page,
   input: FillAiMentorLessonFormInput,
 ) => {
-  await page.getByTestId(AI_MENTOR_LESSON_FORM_HANDLES.TITLE_INPUT).fill(input.title);
+  await page
+    .getByTestId(input.titleHandle ?? AI_MENTOR_LESSON_FORM_HANDLES.TITLE_INPUT)
+    .fill(input.title);
   await page.getByTestId(AI_MENTOR_LESSON_FORM_HANDLES.NAME_INPUT).fill(input.name);
   await fillRichTextEditorFlow(
     page,

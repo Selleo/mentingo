@@ -8,7 +8,7 @@ import {
   getCompletedAnswers as getCompletedFillInTheBlanksDndAnswers,
 } from "../Question/FillInTheBlanks/dnd/FillInTheBlanksDnd";
 import { QuizFormSchema } from "../schemas";
-import { LESSON_PROGRESS_STATUSES } from "../types";
+import { LESSON_OUTLINE_STATES, LESSON_PROGRESS_STATUSES } from "../types";
 import {
   findFirstInProgressLessonId,
   findFirstLessonIdForCompletedCourse,
@@ -16,6 +16,8 @@ import {
   findFirstNotStartedLessonId,
   getDraftQuizAnswers,
   getEmptyQuizAnswers,
+  getLessonOutlineState,
+  getLessonPosition,
   getRequiredMatchingAnswerCounts,
   getUserAnswers,
   isNextBlocked,
@@ -964,5 +966,54 @@ describe("fill in the blanks drag-and-drop mapping", () => {
       { blankId: "blank:o1", value: "Stop" },
       { blankId: "blank_preset", value: "Report" },
     ]);
+  });
+});
+
+describe("getLessonOutlineState", () => {
+  it.each([
+    [LESSON_PROGRESS_STATUSES.COMPLETED, LESSON_OUTLINE_STATES.DONE],
+    [LESSON_PROGRESS_STATUSES.IN_PROGRESS, LESSON_OUTLINE_STATES.CURRENT],
+    [LESSON_PROGRESS_STATUSES.AWAITING_REVIEW, LESSON_OUTLINE_STATES.CURRENT],
+    [LESSON_PROGRESS_STATUSES.NOT_STARTED, LESSON_OUTLINE_STATES.TODO],
+    [LESSON_PROGRESS_STATUSES.FAILED, LESSON_OUTLINE_STATES.TODO],
+    [LESSON_PROGRESS_STATUSES.BLOCKED, LESSON_OUTLINE_STATES.LOCKED],
+  ])("maps %s to %s", (status, outlineState) => {
+    expect(getLessonOutlineState(status)).toBe(outlineState);
+  });
+});
+
+describe("getLessonPosition", () => {
+  const chapters = [
+    makeChapter({
+      id: "chapter-1",
+      displayOrder: 1,
+      lessons: [
+        makeLesson({ id: "intro", title: "Intro" }),
+        makeLesson({ id: "basics", title: "Basics" }),
+      ],
+    }),
+    makeChapter({
+      id: "chapter-2",
+      displayOrder: 2,
+      lessons: [makeLesson({ id: "practice", title: "Practice" })],
+    }),
+  ];
+
+  it("gives the chapter number and the place in the chapter", () => {
+    expect(getLessonPosition(chapters, "basics")).toMatchObject({
+      chapterNumber: 1,
+      lessonNumber: 2,
+      lessonTotal: 2,
+      lesson: { title: "Basics" },
+    });
+    expect(getLessonPosition(chapters, "practice")).toMatchObject({
+      chapterNumber: 2,
+      lessonNumber: 1,
+      lessonTotal: 1,
+    });
+  });
+
+  it("returns null for a lesson outside the course", () => {
+    expect(getLessonPosition(chapters, "missing")).toBeNull();
   });
 });

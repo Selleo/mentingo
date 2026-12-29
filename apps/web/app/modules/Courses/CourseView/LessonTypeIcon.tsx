@@ -1,5 +1,5 @@
 import { LESSON_TYPES } from "@repo/shared";
-import { Users } from "lucide-react";
+import { Sparkles, Users } from "lucide-react";
 
 import { Icon } from "~/components/Icon";
 
@@ -27,9 +27,10 @@ const lessonTypeIconConfig = {
     kind: "svg",
     name: "Quiz",
   },
+  // A line icon like the other lesson types (the AiMentor SVG is a filled brand mark).
   [LESSON_TYPES.AI_MENTOR]: {
-    kind: "svg",
-    name: "AiMentor",
+    kind: "lucide",
+    Icon: Sparkles,
   },
   [LESSON_TYPES.EMBED]: {
     kind: "svg",

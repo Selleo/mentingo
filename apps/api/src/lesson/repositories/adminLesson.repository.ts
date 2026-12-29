@@ -1,20 +1,27 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { SCORM_PACKAGE_ENTITY_TYPE } from "@repo/shared";
-import { and, eq, getTableColumns, gte, inArray, lte, sql } from "drizzle-orm";
+import { and, eq, getTableColumns, gte, inArray, lte, or, sql } from "drizzle-orm";
 
 import { DatabasePg, type UUIDType } from "src/common";
 import { buildJsonbField, setJsonbField } from "src/common/helpers/sqlHelpers";
+import {
+  chaptersOfCourseVersion,
+  COURSE_VERSION_VIEWERS,
+  courseVersionLocales,
+} from "src/course-versions/course-version.sql";
 import { LocalizationService } from "src/localization/localization.service";
 import { ENTITY_TYPE } from "src/localization/localization.types";
 import {
   aiMentorLessons,
   chapters,
   courses,
+  courseVersions,
   liveLessons,
   lessons,
   resourceEntity,
   resources,
   scormPackages,
+  users,
 } from "src/storage/schema";
 import { settingsToJSONBuildObject } from "src/utils/settings-to-json-build-object";
 
@@ -33,6 +40,20 @@ export class AdminLessonRepository {
     @Inject("DB") private readonly db: DatabasePg,
     private readonly localizationService: LocalizationService,
   ) {}
+
+  async getEditorProfile(userId: UUIDType) {
+    const [profile] = await this.db
+      .select({
+        id: users.id,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        avatarReference: users.avatarReference,
+      })
+      .from(users)
+      .where(eq(users.id, userId));
+
+    return profile;
+  }
 
   async getLesson(id: UUIDType, language?: SupportedLanguages) {
     return this.db
@@ -58,6 +79,83 @@ export class AdminLessonRepository {
       .innerJoin(courses, eq(courses.id, chapters.courseId))
       .leftJoin(aiMentorLessons, eq(aiMentorLessons.lessonId, lessons.id))
       .where(eq(lessons.id, id));
+  }
+
+  // The lesson route may still point at the current published copy. Resolve the
+  // corresponding authoring row only within that course. Never redirect a historical run.
+  async findInlineLesson(id: UUIDType, language: SupportedLanguages, { includeQuiz = false } = {}) {
+    const [source] = await this.db
+      .select({
+        lineageId: lessons.lineageId,
+        courseId: chapters.courseId,
+      })
+      .from(lessons)
+      .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
+      .where(
+        and(
+          eq(lessons.id, id),
+          includeQuiz
+            ? inArray(lessons.type, [LESSON_TYPES.CONTENT, LESSON_TYPES.QUIZ])
+            : eq(lessons.type, LESSON_TYPES.CONTENT),
+          or(
+            chaptersOfCourseVersion(chapters.courseId, COURSE_VERSION_VIEWERS.PUBLISHED),
+            chaptersOfCourseVersion(chapters.courseId, COURSE_VERSION_VIEWERS.AUTHORING),
+          ),
+        ),
+      );
+    if (!source) return;
+
+    const [target] = await this.db
+      .select({
+        id: lessons.id,
+        courseId: chapters.courseId,
+        courseVersionId: chapters.courseVersionId,
+        versionMinor: courseVersions.minor,
+        availableLocales: courseVersionLocales(),
+        revision: lessons.contentRevision,
+        title: this.localizationService.getFieldByLanguage(lessons.title, language),
+        description: this.localizationService.getFieldByLanguage(lessons.description, language),
+      })
+      .from(lessons)
+      .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
+      .innerJoin(courseVersions, eq(courseVersions.id, chapters.courseVersionId))
+      .innerJoin(courses, eq(courses.id, chapters.courseId))
+      .where(
+        and(
+          chaptersOfCourseVersion(source.courseId, COURSE_VERSION_VIEWERS.AUTHORING),
+          eq(lessons.lineageId, source.lineageId),
+          includeQuiz
+            ? inArray(lessons.type, [LESSON_TYPES.CONTENT, LESSON_TYPES.QUIZ])
+            : eq(lessons.type, LESSON_TYPES.CONTENT),
+        ),
+      );
+    return target;
+  }
+
+  // The caller already holds the version lock. Also lock the lesson to serialize
+  // with writers that modify only part of its content (e.g. translations).
+  async lockLessonWriteTarget(id: UUIDType) {
+    const [target] = await this.db
+      .select({
+        courseVersionId: chapters.courseVersionId,
+        versionMinor: courseVersions.minor,
+        revision: lessons.contentRevision,
+      })
+      .from(lessons)
+      .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
+      .innerJoin(courseVersions, eq(courseVersions.id, chapters.courseVersionId))
+      .where(eq(lessons.id, id))
+      .for("update", { of: lessons });
+    return target;
+  }
+
+  async getChapterWriteTarget(id: UUIDType) {
+    const [target] = await this.db
+      .select({ courseVersionId: chapters.courseVersionId, versionMinor: courseVersions.minor })
+      .from(chapters)
+      .innerJoin(courseVersions, eq(courseVersions.id, chapters.courseVersionId))
+      .where(eq(chapters.id, id));
+    return target;
   }
 
   async getContentLessonsByIds(lessonIds: UUIDType[], language?: SupportedLanguages) {
@@ -97,14 +195,29 @@ export class AdminLessonRepository {
   }
 
   async updateLesson(id: UUIDType, data: UpdateLessonBody, dbInstance: DatabasePg = this.db) {
+    const { expectedRevision, writeGuard: _writeGuard, ...fields } = data;
     const [updatedLesson] = await dbInstance
       .update(lessons)
       .set({
-        ...data,
+        ...fields,
+        contentRevision: sql`${lessons.contentRevision} + 1`,
         title: setJsonbField(lessons.title, data.language, data.title),
-        description: setJsonbField(lessons.description, data.language, data.description),
+        description: setJsonbField(
+          lessons.description,
+          data.language,
+          data.description,
+          true,
+          data.description === "",
+        ),
       })
-      .where(eq(lessons.id, id))
+      .where(
+        and(
+          eq(lessons.id, id),
+          expectedRevision === undefined
+            ? undefined
+            : eq(lessons.contentRevision, expectedRevision),
+        ),
+      )
       .returning({
         ...getTableColumns(lessons),
         title: sql<string>`lessons.title->>${data.language}`,
@@ -350,8 +463,20 @@ export class AdminLessonRepository {
                 ELSE ${lessons.displayOrder}
               END
               `,
+        // Moving a lesson does not change its content, so open editors stay valid.
+        contentRevision: sql`${lessons.contentRevision}`,
       })
       .where(eq(lessons.chapterId, chapterId));
+  }
+
+  /** For content kept in other tables, which the lesson's own update does not cover. */
+  async advanceContentRevision(lessonId: UUIDType) {
+    const [updated] = await this.db
+      .update(lessons)
+      .set({ contentRevision: sql`${lessons.contentRevision} + 1` })
+      .where(eq(lessons.id, lessonId))
+      .returning({ contentRevision: lessons.contentRevision });
+    return updated?.contentRevision;
   }
 
   async getLessonResourcesForLesson(

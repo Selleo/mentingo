@@ -12,6 +12,7 @@ import { clickHandleAndExpectUrlFlow } from "../../flows/click-handle-and-expect
 import { openManageMenuFlow } from "../../flows/navigation/open-manage-menu.flow";
 import { openProfileMenuFlow } from "../../flows/navigation/open-profile-menu.flow";
 import { prepareNavigationPageFlow } from "../../flows/navigation/prepare-navigation-page.flow";
+import { ensureLearningPathsEnabled } from "../../utils/learning-paths";
 
 const ROLE_NAVIGATION_EXPECTATIONS = [
   {
@@ -36,8 +37,9 @@ const ROLE_NAVIGATION_EXPECTATIONS = [
 ] as const;
 
 for (const { role, title, canManagePeople, canSeeManage } of ROLE_NAVIGATION_EXPECTATIONS) {
-  test(`${title} can navigate the sidebar`, async ({ withWorkerPage }) => {
+  test(`${title} can navigate the sidebar`, async ({ apiClient, withWorkerPage }) => {
     await withWorkerPage(role, async ({ page }) => {
+      if (canManagePeople) await ensureLearningPathsEnabled(apiClient);
       await prepareNavigationPageFlow(page);
       await clickHandleAndExpectUrlFlow(page, NAVIGATION_HANDLES.COURSES_LINK, "/courses");
 

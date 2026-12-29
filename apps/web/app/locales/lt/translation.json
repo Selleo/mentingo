@@ -3654,6 +3654,7 @@
           "lessonUpdatedSuccessfully": "Pamoka sėkmingai atnaujinta",
           "lessonDeletedSuccessfully": "Pamoka sėkmingai ištrinta",
           "lessonDeleteError": "Nepavyko ištrinti pamokos",
+          "contentLessonConflict": "Kol redagavote, ši pamoka pasikeitė. Nukopijuokite savo pakeitimus ir iš naujo atidarykite pamoką, kad pamatytumėte naujausią versiją.",
           "contentLessonUpdatedSuccessfully": "Turinio pamoka sėkmingai atnaujinta",
           "fileLessonUpdatedSuccessfully": "Failo elementas sėkmingai atnaujintas",
           "questionOptionsUpdatedSuccessfully": "Klausimo parinktys sėkmingai atnaujintos",
@@ -4806,6 +4807,170 @@
     }
   },
   "studentLessonView": {
+    "inline": {
+      "authorView": "Autoriaus rodinys",
+      "autosave": "Pakeitimai išsaugomi automatiškai.",
+      "title": "Pamokos pavadinimas",
+      "body": "Pamokos turinys",
+      "loading": "Įkeliama rengyklė…",
+      "unavailable": "Redaguoti negalima. Pamoką galima tik peržiūrėti.",
+      "draft": "Kurso juodraštis",
+      "presence": "Taip pat redaguoja",
+      "presenceOwnTab": "Ši pamoka atidaryta ir kitame jūsų skirtuke",
+      "dirty": "Neįrašyti pakeitimai",
+      "saving": "Įrašoma…",
+      "saved": "Įrašyta",
+      "error": "Nepavyko įrašyti pakeitimų.",
+      "retry": "Bandyti dar kartą",
+      "invalidContent": "Įveskite pamokos pavadinimą.",
+      "conflict": "Kitas asmuo pakeitė tą patį lauką. Peržiūrėkite įrašytą versiją ir pasirinkite, kuriuos pakeitimus palikti.",
+      "latest": "Naudoti įrašytą",
+      "keep": "Palikti manąją",
+      "versionChanged": "Pasikeitė versija arba prieiga. Prieš įkeldami iš naujo nukopijuokite neįrašytą tekstą.",
+      "copy": "Kopijuoti mano tekstą",
+      "copied": "Tekstas nukopijuotas.",
+      "copyError": "Nepavyko nukopijuoti teksto.",
+      "reload": "Atmesti ir įkelti iš naujo",
+      "restore": "Atkurti",
+      "discard": "Atmesti pakeitimus",
+      "conflictTitle": "Kažkas kitas taip pat tai redagavo",
+      "conflictHint": "Skirtumai pažymėti pamokoje. Pasirinkite versiją, kurią norite palikti.",
+      "lockedTitle": "Redagavimas pristabdytas",
+      "lockedHint": "Pasikeitė kurso versija arba jūsų prieiga. Įkelkite iš naujo ir tęskite.",
+      "errorHint": "Jūsų tekstas tebėra čia. Bandykite dar kartą arba grįžkite prie paskutinės įrašytos versijos.",
+      "recoverTitle": "Turite neįrašytų pakeitimų",
+      "recoverHint": "Jie išsaugoti šioje naršyklėje. Atkurkite juos ir tęskite darbą.",
+      "invalidQuiz": "Patikrinkite toliau pažymėtus klausimus.",
+      "lockedUnsavedHint": "Pasikeitė kurso versija arba jūsų prieiga, todėl toliau rodomi pakeitimai neįrašyti. Nukopijuokite juos, jei reikia.",
+      "loadLatest": "Įkelti iš naujo",
+      "otherDifferences": "Skiriasi ir kita informacija, pvz., atsakymų atsiliepimai arba nustatymai.",
+      "removedMedia": "Įrašytoje versijoje čia yra medija"
+    },
+    "editMode": {
+      "blockActions": {
+        "label": "Bloko veiksmai",
+        "changeType": "Keisti bloko tipą",
+        "moveUp": "Perkelti aukštyn",
+        "moveDown": "Perkelti žemyn",
+        "ai": "Komentaras DI",
+        "edit": "Redaguoti",
+        "delete": "Ištrinti bloką"
+      },
+      "title": "Redagavimo režimas",
+      "hint": "įjunkite mokymosi režimą, kad pereitumėte pamoką kaip besimokantysis",
+      "addBlock": "Pridėti bloką",
+      "blockTypes": {
+        "quote": "Citata",
+        "image": "Paveikslėlis",
+        "video": "Vaizdo įrašas",
+        "assetLibrary": "Išteklių biblioteka",
+        "bulletList": "Sąrašas su ženkleliais",
+        "orderedList": "Numeruotas sąrašas"
+      },
+      "newQuestion": {
+        "titlePlaceholder": "Įveskite klausimą",
+        "answerPlaceholder": "Įveskite atsakymą",
+        "title": "Naujas klausimas",
+        "option": "Atsakymas {{number}}",
+        "blanks": "Užpildykite {{blank}} sakinį.",
+        "pair": "Pora {{number}}"
+      },
+      "questionActions": {
+        "label": "Klausimo veiksmai",
+        "delete": "Ištrinti klausimą"
+      },
+      "answerEditor": {
+        "drag": "Vilkite, kad pakeistumėte tvarką",
+        "correct": "Teisingas",
+        "feedback": "Grįžtamasis ryšys",
+        "feedbackPlaceholder": "Pvz., kodėl šis atsakymas teisingas ar klaidingas",
+        "delete": "Ištrinti atsakymą",
+        "add": "Pridėti atsakymą",
+        "pairPlaceholder": "Atitinkantis žodis",
+        "trueLabel": "Tiesa",
+        "falseLabel": "Netiesa"
+      },
+      "imageEditor": {
+        "dropHint": "Nuvilkite paveikslėlį čia arba spustelėkite, kad pasirinktumėte",
+        "change": "Keisti paveikslėlį",
+        "ai": "Sukurti paveikslėlį su DI",
+        "aiPlaceholder": "Aprašykite paveikslėlį, pvz., paprastą vandens apytakos gamtoje schemą",
+        "generating": "DI kuria paveikslėlį…",
+        "label": "Klausimo paveikslėlis"
+      },
+      "fillInBlanks": {
+        "removeWord": "Pašalinti žodį",
+        "sentencePlaceholder": "Parašykite sakinį čia",
+        "newWordPlaceholder": "Naujas žodis"
+      },
+      "questionFeedback": {
+        "add": "Pridėti grįžtamąjį ryšį",
+        "optional": "(neprivaloma)",
+        "placeholder": "Pvz., ką besimokantieji turėtų išmokti iš šio klausimo"
+      },
+      "addLesson": {
+        "label": "Pridėti pamoką:",
+        "added": "Pamoka pridėta: {{type}}",
+        "newLesson": "Nauja pamoka"
+      },
+      "quizSettings": {
+        "title": "Testo nustatymai",
+        "open": "Nustatymai",
+        "done": "Atlikta",
+        "thresholdLabel": "Išlaikymo riba",
+        "threshold": "{{value}}%",
+        "timeLabel": "Laiko limitas",
+        "timeLimit": "{{minutes}} min.",
+        "noLimit": "Be limito",
+        "attemptsLabel": "Bandymų limitas",
+        "attempts": "{{count}}, po to {{hours}} val. blokavimas",
+        "orderLabel": "Klausimų tvarka",
+        "orderAuthor": "Kaip teste",
+        "orderRandom": "Atsitiktinė",
+        "feedbackLabel": "Grįžtamasis ryšys",
+        "feedbackFull": "Rezultatas ir pranešimai",
+        "noMessagesWarning": "Pranešimai neįrašyti",
+        "feedbackScoreOnly": "Tik rezultatas",
+        "feedbackNone": "Nėra"
+      },
+      "draftLesson": {
+        "chapter": "{{number}} skyrius",
+        "titlePlaceholder": "Pamokos pavadinimas"
+      },
+      "aiNotes": {
+        "panelTitle": "DI asistentas",
+        "emptyNotes": "Parašykite, ką pakeisti visoje pamokoje, arba pažymėkite tekstą ir pridėkite komentarą. DI iš karto pasiūlys pakeitimą tekste.",
+        "comment": "Komentuoti",
+        "commentLabel": "Komentaras DI",
+        "commentPlaceholder": "Ką čia pakeisti?",
+        "addComment": "Pridėti komentarą",
+        "removeNote": "Pašalinti komentarą",
+        "proposalReady": "Pasiūlymas pamokoje · {{version}} versija",
+        "proposalsCount_one": "{{count}} pasiūlymas",
+        "proposalsCount_few": "{{count}} pasiūlymai",
+        "proposalsCount_many": "{{count}} pasiūlymo",
+        "proposalsCount_other": "{{count}} pasiūlymų",
+        "acceptAll": "Priimti visus",
+        "rejectAll": "Atmesti visus",
+        "accept": "Priimti",
+        "reject": "Atmesti",
+        "refine": "Prašyti pakeitimų",
+        "refinePlaceholder": "Paprašykite daugiau pakeitimų, pvz., dar trumpiau",
+        "wholeLesson_one": "Visa pamoka · {{count}} pastraipa",
+        "wholeLesson_few": "Visa pamoka · {{count}} pastraipos",
+        "wholeLesson_many": "Visa pamoka · {{count}} pastraipos",
+        "wholeLesson_other": "Visa pamoka · {{count}} pastraipų",
+        "lessonPlaceholder": "Parašykite, ką pakeisti visoje pamokoje",
+        "quizScope": "Visas testas",
+        "quizEmpty": "Parašykite, ką pakeisti teste: pridėti klausimų, juos supaprastinti ar pakeisti atsakymus.",
+        "quizPlaceholder": "Parašykite, ką pakeisti teste",
+        "writing": "DI rašo…",
+        "thinking_one": "DI dirba su {{count}} fragmentu…",
+        "thinking_few": "DI dirba su {{count}} fragmentais…",
+        "thinking_many": "DI dirba su {{count}} fragmento…",
+        "thinking_other": "DI dirba su {{count}} fragmentų…"
+      }
+    },
     "error": {
       "loginTitle": "Prisijunkite, kad galėtumėte pereiti į pamoką",
       "loginDescription": "Prisijunkite arba sukurkite paskyrą, kad galėtumėte tęsti pamoką.",
@@ -4945,10 +5110,20 @@
       "autoplay": "Automatinis paleidimas"
     },
     "sideSection": {
-      "header": "Turinio lentelė:",
       "other": {
         "courseProgress": "Kurso eiga:"
-      }
+      },
+      "legend": {
+        "completed": "Baigta",
+        "inProgress": "Vykdoma",
+        "todo": "Reikia atlikti",
+        "locked": "Užrakinta"
+      },
+      "chapterLessonCount": "{{completed}}/{{total}} pamokų",
+      "quizQuestionCount_one": "{{count}} klausimas",
+      "quizQuestionCount_few": "{{count}} klausimai",
+      "quizQuestionCount_many": "{{count}} klausimo",
+      "quizQuestionCount_other": "{{count}} klausimų"
     },
     "validation": {
       "answerCannotBeEmpty": "Atsakymas negali būti tuščias.",
@@ -5022,7 +5197,21 @@
     },
     "navigation": {
       "previousLesson": "Ankstesnė pamoka",
-      "nextLesson": "Kita pamoka"
+      "nextLesson": "Kita pamoka",
+      "label": "Pamokų navigacija"
+    },
+    "topBar": {
+      "courseKicker": "Kursas",
+      "backToCourse": "Grįžti į kurso turinį"
+    },
+    "lessonKicker": {
+      "chapter": "Skyrius {{number}}",
+      "lessonOf": "Pamoka {{current}} iš {{total}}"
+    },
+    "completionNote": {
+      "auto": "Pamoka bus užskaityta automatiškai, kai ją atidarysite.",
+      "video": "Pamoka bus užskaityta automatiškai, kai peržiūrėsite vaizdo įrašą iki galo.",
+      "media": "Pamoka bus užskaityta automatiškai, kai iki galo peržiūrėsite arba perklausysite privalomą medžiagą."
     }
   },
   "studentCourseView": {
@@ -5821,7 +6010,8 @@
   },
   "richTextEditor": {
     "placeholder": {
-      "lineHint": "Įklijuokite „YouTube“ / „Vimeo“ / „Canva“ nuorodą, pridėkite „Google“ dokumentus arba įkelkite failą."
+      "lineHint": "Įklijuokite „YouTube“ / „Vimeo“ / „Canva“ nuorodą, pridėkite „Google“ dokumentus arba įkelkite failą.",
+      "emptyBlock": "Įveskite tekstą…"
     },
     "upload": {
       "videoProgress": "Įkeliamas vaizdo įrašas..."

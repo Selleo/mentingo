@@ -3653,6 +3653,7 @@
           "lessonUpdatedSuccessfully": "Lesson updated successfully",
           "lessonDeletedSuccessfully": "Lesson deleted successfully",
           "lessonDeleteError": "Failed to delete lesson",
+          "contentLessonConflict": "This lesson changed while you were editing. Copy your changes, then reopen the lesson to see the latest version.",
           "contentLessonUpdatedSuccessfully": "Content lesson updated successfully",
           "fileLessonUpdatedSuccessfully": "File item updated successfully",
           "questionOptionsUpdatedSuccessfully": "Question options updated successfully",
@@ -4801,6 +4802,164 @@
     }
   },
   "studentLessonView": {
+    "inline": {
+      "authorView": "Author view",
+      "autosave": "Changes save automatically.",
+      "title": "Lesson title",
+      "body": "Lesson content",
+      "loading": "Loading editor…",
+      "unavailable": "Inline editing is unavailable. Showing the lesson in read-only mode.",
+      "draft": "Course draft",
+      "presence": "Also editing",
+      "presenceOwnTab": "You have this lesson open in another tab",
+      "dirty": "Unsaved changes",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "error": "Couldn’t save your changes.",
+      "retry": "Retry",
+      "invalidContent": "Enter a lesson title.",
+      "conflict": "Someone else changed the same field. Review the saved version before choosing which changes to keep.",
+      "latest": "Use saved version",
+      "keep": "Keep mine",
+      "versionChanged": "The version or your access changed. Copy any unsaved text before reloading.",
+      "copy": "Copy my text",
+      "copied": "Your text was copied.",
+      "copyError": "Could not copy your text.",
+      "reload": "Discard and reload",
+      "restore": "Restore",
+      "discard": "Discard changes",
+      "conflictTitle": "Someone else edited this too",
+      "conflictHint": "The differences are marked in the lesson. Choose the version to keep.",
+      "lockedTitle": "Editing is paused",
+      "lockedHint": "The course version or your access changed. Reload to continue.",
+      "errorHint": "Your text is still here. Try again or go back to the last saved version.",
+      "recoverTitle": "You have unsaved changes",
+      "recoverHint": "They were kept in this browser. Restore them to pick up where you left off.",
+      "invalidQuiz": "Check the questions marked below.",
+      "lockedUnsavedHint": "The course version or your access changed, so the edits below were not saved. Copy them if you need them.",
+      "loadLatest": "Reload",
+      "otherDifferences": "Other details, such as answer feedback or settings, also differ.",
+      "removedMedia": "The saved version has media here"
+    },
+    "editMode": {
+      "blockActions": {
+        "label": "Block actions",
+        "changeType": "Change block type",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "ai": "Comment for AI",
+        "edit": "Edit",
+        "delete": "Delete block"
+      },
+      "title": "Edit mode",
+      "hint": "turn on learning mode to go through the lesson as a learner",
+      "addBlock": "Add block",
+      "blockTypes": {
+        "quote": "Quote",
+        "image": "Image",
+        "video": "Video",
+        "assetLibrary": "Asset library",
+        "bulletList": "Bulleted list",
+        "orderedList": "Numbered list"
+      },
+      "newQuestion": {
+        "titlePlaceholder": "Type the question",
+        "answerPlaceholder": "Type an answer",
+        "title": "New question",
+        "option": "Answer {{number}}",
+        "blanks": "Fill in the {{blank}} sentence.",
+        "pair": "Pair {{number}}"
+      },
+      "questionActions": {
+        "label": "Question actions",
+        "delete": "Delete question"
+      },
+      "answerEditor": {
+        "drag": "Drag to reorder",
+        "correct": "Correct",
+        "feedback": "Feedback",
+        "feedbackPlaceholder": "E.g. why this answer is right or wrong",
+        "delete": "Delete answer",
+        "add": "Add answer",
+        "pairPlaceholder": "Matching word",
+        "trueLabel": "True",
+        "falseLabel": "False"
+      },
+      "imageEditor": {
+        "dropHint": "Drag an image here or click to choose one",
+        "change": "Change image",
+        "ai": "Generate image with AI",
+        "aiPlaceholder": "Describe the image, e.g. a simple diagram of the water cycle",
+        "generating": "AI is creating the image…",
+        "label": "Question image"
+      },
+      "fillInBlanks": {
+        "removeWord": "Remove word",
+        "sentencePlaceholder": "Write the sentence here",
+        "newWordPlaceholder": "New word"
+      },
+      "questionFeedback": {
+        "add": "Add feedback",
+        "optional": "(optional)",
+        "placeholder": "E.g. what learners should take away from this question"
+      },
+      "addLesson": {
+        "label": "Add lesson:",
+        "added": "Lesson added: {{type}}",
+        "newLesson": "New lesson"
+      },
+      "quizSettings": {
+        "title": "Quiz settings",
+        "open": "Settings",
+        "done": "Done",
+        "thresholdLabel": "Pass mark",
+        "threshold": "{{value}}%",
+        "timeLabel": "Time limit",
+        "timeLimit": "{{minutes}} min",
+        "noLimit": "No limit",
+        "attemptsLabel": "Attempt limit",
+        "attempts": "{{count}}, then a {{hours}} h lock",
+        "orderLabel": "Question order",
+        "orderAuthor": "As in the quiz",
+        "orderRandom": "Random",
+        "feedbackLabel": "Feedback",
+        "feedbackFull": "Score and messages",
+        "noMessagesWarning": "No messages written",
+        "feedbackScoreOnly": "Score only",
+        "feedbackNone": "None"
+      },
+      "draftLesson": {
+        "chapter": "Chapter {{number}}",
+        "titlePlaceholder": "Lesson title"
+      },
+      "aiNotes": {
+        "panelTitle": "AI assistant",
+        "emptyNotes": "Write what to change in the whole lesson, or select text and add a comment. AI suggests a change in the text right away.",
+        "comment": "Comment",
+        "commentLabel": "Comment for AI",
+        "commentPlaceholder": "What should change here?",
+        "addComment": "Add comment",
+        "removeNote": "Remove comment",
+        "proposalReady": "Proposal in the lesson · version {{version}}",
+        "proposalsCount_one": "{{count}} proposal",
+        "proposalsCount_other": "{{count}} proposals",
+        "acceptAll": "Accept all",
+        "rejectAll": "Reject all",
+        "accept": "Accept",
+        "reject": "Reject",
+        "refine": "Ask for changes",
+        "refinePlaceholder": "Ask for more changes, e.g. even shorter",
+        "wholeLesson_one": "Whole lesson · {{count}} paragraph",
+        "wholeLesson_other": "Whole lesson · {{count}} paragraphs",
+        "lessonPlaceholder": "Write what to change in the whole lesson",
+        "quizScope": "Whole quiz",
+        "quizEmpty": "Write what to change in the quiz: add questions, simplify them or change the answers.",
+        "quizPlaceholder": "Write what to change in the quiz",
+        "writing": "AI is writing…",
+        "thinking_one": "AI is working on {{count}} piece…",
+        "thinking_other": "AI is working on {{count}} pieces…"
+      }
+    },
     "error": {
       "loginTitle": "Sign in to access the lesson",
       "loginDescription": "Please sign in or create an account to continue to the lesson.",
@@ -4940,10 +5099,18 @@
       "autoplay": "Autoplay"
     },
     "sideSection": {
-      "header": "Table of content:",
       "other": {
         "courseProgress": "Course progress:"
-      }
+      },
+      "legend": {
+        "completed": "Completed",
+        "inProgress": "In progress",
+        "todo": "To do",
+        "locked": "Locked"
+      },
+      "chapterLessonCount": "{{completed}}/{{total}} lessons",
+      "quizQuestionCount_one": "{{count}} question",
+      "quizQuestionCount_other": "{{count}} questions"
     },
     "validation": {
       "answerCannotBeEmpty": "Answer cannot be empty.",
@@ -5017,7 +5184,21 @@
     },
     "navigation": {
       "previousLesson": "Previous lesson",
-      "nextLesson": "Next lesson"
+      "nextLesson": "Next lesson",
+      "label": "Lesson navigation"
+    },
+    "topBar": {
+      "courseKicker": "Course",
+      "backToCourse": "Back to course contents"
+    },
+    "lessonKicker": {
+      "chapter": "Chapter {{number}}",
+      "lessonOf": "Lesson {{current}} of {{total}}"
+    },
+    "completionNote": {
+      "auto": "This lesson is completed automatically once you open it.",
+      "video": "This lesson is completed automatically once you watch the video to the end.",
+      "media": "This lesson is completed automatically once you watch or listen to the required material to the end."
     }
   },
   "studentCourseView": {
@@ -5833,7 +6014,8 @@
   },
   "richTextEditor": {
     "placeholder": {
-      "lineHint": "Paste a YouTube/Vimeo/Canva link, add Google Docs, or upload a file."
+      "lineHint": "Paste a YouTube/Vimeo/Canva link, add Google Docs, or upload a file.",
+      "emptyBlock": "Type something…"
     },
     "upload": {
       "videoProgress": "Uploading video..."

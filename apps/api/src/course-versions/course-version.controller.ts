@@ -1,5 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Post, Query } from "@nestjs/common";
 import { PERMISSIONS, type SupportedLanguages } from "@repo/shared";
+import { Type } from "@sinclair/typebox";
 import { Validate } from "nestjs-typebox";
 
 import { baseResponse, BaseResponse, UUIDSchema, type UUIDType } from "src/common";
@@ -124,15 +125,29 @@ export class CourseVersionController {
   @Post(":courseId/versions/draft")
   @RequirePermission(PERMISSIONS.COURSE_UPDATE, PERMISSIONS.COURSE_UPDATE_OWN)
   @Validate({
-    request: [{ type: "param", name: "courseId", schema: UUIDSchema }],
+    request: [
+      { type: "param", name: "courseId", schema: UUIDSchema },
+      { type: "query", name: "expectedVersionId", schema: UUIDSchema, required: false },
+      {
+        type: "query",
+        name: "expectedVersionMinor",
+        schema: Type.Integer({ minimum: 0 }),
+        required: false,
+      },
+    ],
     response: baseResponse(startedCourseDraftSchema),
   })
   async startCourseDraft(
     @Param("courseId") courseId: UUIDType,
+    @Query("expectedVersionId") expectedVersionId: UUIDType | undefined,
+    @Query("expectedVersionMinor") expectedVersionMinor: number | undefined,
     @CurrentUser() currentUser: CurrentUserType,
   ): Promise<BaseResponse<StartedCourseDraft>> {
     return new BaseResponse(
-      await this.courseVersionLifecycleService.startDraft(courseId, currentUser),
+      await this.courseVersionLifecycleService.startDraft(courseId, currentUser, {
+        id: expectedVersionId,
+        minor: expectedVersionMinor,
+      }),
     );
   }
 

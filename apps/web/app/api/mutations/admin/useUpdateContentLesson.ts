@@ -5,6 +5,7 @@ import { COURSE_QUERY_KEY } from "~/api/queries/admin/useBetaCourse";
 import { COURSE_STUDENTS_PROGRESS_QUERY_KEY } from "~/api/queries/admin/useCourseStudentsProgress";
 import { RESOURCE_LIBRARY_ASSETS_QUERY_KEY } from "~/api/queries/useResourceLibraryAssets";
 import { queryClient } from "~/api/queryClient";
+import { getLessonSaveErrorMessage } from "~/api/utils/getLessonSaveErrorMessage";
 import { useToast } from "~/components/ui/use-toast";
 
 import { ApiClient } from "../../api-client";
@@ -43,9 +44,8 @@ export function useUpdateContentLesson() {
       });
     },
     onError: (error: AxiosError) => {
-      const apiResponseData = error.response?.data as { message: string; count: number };
       toast({
-        description: t(apiResponseData.message, { count: apiResponseData.count }),
+        description: getLessonSaveErrorMessage(error, t),
         variant: "destructive",
       });
     },
