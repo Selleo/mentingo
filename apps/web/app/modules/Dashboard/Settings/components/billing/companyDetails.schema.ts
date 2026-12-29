@@ -1,5 +1,7 @@
-import { COMPANY_DETAILS_LIMITS, SUPPORTED_LANGUAGES } from "@repo/shared";
+import { COMPANY_DETAILS_LIMITS } from "@repo/shared";
 import { z } from "zod";
+
+import { BILLING_LANGUAGES } from "./billing.constants";
 
 const { COMPANY_NAME, ADDRESS, TAX_ID, EMAIL } = COMPANY_DETAILS_LIMITS;
 const requiredKey = "tenantSubscription.company.validation.required";
@@ -19,7 +21,7 @@ export const companyDetailsSchema = z.object({
     .trim()
     .email("tenantSubscription.company.validation.email")
     .max(EMAIL.MAX, tooLongKey),
-  language: z.nativeEnum(SUPPORTED_LANGUAGES),
+  language: z.nativeEnum(BILLING_LANGUAGES),
 });
 
 export type CompanyDetails = z.infer<typeof companyDetailsSchema>;

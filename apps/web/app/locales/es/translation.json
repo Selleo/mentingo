@@ -11121,7 +11121,6 @@
       "billingEmail": "Correo de facturación",
       "billingEmailHelp": "Aquí enviamos los mensajes de pago y los enlaces para recuperar el acceso.",
       "language": "Idioma de facturación",
-      "languageHelp": "Los documentos están en polaco o inglés. Para otros idiomas se usa la versión en inglés.",
       "saved": "Datos de la empresa guardados.",
       "validation": {
         "required": "Completa este campo.",

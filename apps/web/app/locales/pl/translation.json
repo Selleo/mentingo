@@ -11361,7 +11361,6 @@
       "billingEmail": "E-mail do płatności",
       "billingEmailHelp": "Tu wysyłamy wiadomości o płatnościach i linki do przywrócenia dostępu.",
       "language": "Język rozliczeń",
-      "languageHelp": "Dokumenty są po polsku lub po angielsku. Dla innych języków używamy wersji angielskiej.",
       "saved": "Dane firmy zapisane.",
       "validation": {
         "required": "Uzupełnij to pole.",

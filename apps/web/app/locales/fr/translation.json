@@ -10705,7 +10705,6 @@
       "billingEmail": "E-mail de facturation",
       "billingEmailHelp": "Nous y envoyons les messages de paiement et les liens pour rétablir l'accès.",
       "language": "Langue de facturation",
-      "languageHelp": "Les documents existent en polonais et en anglais. Pour les autres langues, la version anglaise s'applique.",
       "saved": "Informations sur l'entreprise enregistrées.",
       "validation": {
         "required": "Remplissez ce champ.",

@@ -1,10 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  isSupportedLanguage,
-  SUBSCRIPTION_COUNTRY_CODES,
-  SUPPORTED_LANGUAGES,
-  type SupportedLanguages,
-} from "@repo/shared";
+import { SUBSCRIPTION_COUNTRY_CODES } from "@repo/shared";
 import { useMemo } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -15,6 +10,7 @@ import { Button } from "~/components/ui/button";
 import { SETTINGS_PAGE_HANDLES } from "../../../../../../e2e/data/settings/handles";
 import { SettingsSection } from "../SettingsSection";
 
+import { BILLING_LANGUAGES } from "./billing.constants";
 import { companyDetailsSchema, type CompanyDetails } from "./companyDetails.schema";
 import { CompanyDetailsSelect } from "./CompanyDetailsSelect";
 import { CompanyDetailsTextField } from "./CompanyDetailsTextField";
@@ -43,7 +39,7 @@ export function CompanyDetailsForm({
       taxId: knownDetails?.taxId ?? "",
       address: knownDetails?.address ?? "",
       billingEmail: knownDetails?.billingEmail ?? "",
-      language: toSupportedLanguage(knownDetails?.language ?? i18n.language),
+      language: toBillingLanguage(knownDetails?.language ?? i18n.language),
     },
   });
 
@@ -56,7 +52,7 @@ export function CompanyDetailsForm({
     })).sort((left, right) => left.label.localeCompare(right.label, i18n.language));
   }, [i18n.language]);
 
-  const languageOptions = Object.values(SUPPORTED_LANGUAGES).map((language) => ({
+  const languageOptions = Object.values(BILLING_LANGUAGES).map((language) => ({
     value: language,
     label: t(`common.languages.${language}`),
   }));
@@ -120,7 +116,6 @@ export function CompanyDetailsForm({
           <CompanyDetailsSelect
             name="language"
             label={t("tenantSubscription.company.language")}
-            help={t("tenantSubscription.company.languageHelp")}
             options={languageOptions}
           />
         </SettingsSection>
@@ -129,8 +124,8 @@ export function CompanyDetailsForm({
   );
 }
 
-function toSupportedLanguage(language: string): SupportedLanguages {
-  const [baseLanguage] = language.toLowerCase().split("-");
-
-  return isSupportedLanguage(baseLanguage) ? baseLanguage : SUPPORTED_LANGUAGES.EN;
-}
+/** Customers with any other language get the English emails and documents. */
+const toBillingLanguage = (language: string) =>
+  language.toLowerCase().split("-")[0] === BILLING_LANGUAGES.PL
+    ? BILLING_LANGUAGES.PL
+    : BILLING_LANGUAGES.EN;

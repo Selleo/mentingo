@@ -16,7 +16,7 @@ import type { CompanyDetails } from "./companyDetails.schema";
 type CompanyDetailsSelectProps = {
   name: "countryCode" | "language";
   label: string;
-  help: string;
+  help?: string;
   placeholder?: string;
   options: { value: string; label: string }[];
 };
@@ -51,7 +51,7 @@ export function CompanyDetailsSelect({
               ))}
             </SelectContent>
           </Select>
-          <p className="text-xs text-mds-text-muted">{help}</p>
+          {help && <p className="text-xs text-mds-text-muted">{help}</p>}
           {error?.message && <FormValidationError message={t(error.message)} />}
         </div>
       )}

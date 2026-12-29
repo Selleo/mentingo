@@ -11274,7 +11274,6 @@
       "billingEmail": "Atsiskaitymo el. paštas",
       "billingEmailHelp": "Čia siunčiame pranešimus apie mokėjimus ir prieigos atkūrimo nuorodas.",
       "language": "Atsiskaitymo kalba",
-      "languageHelp": "Dokumentai yra lenkų arba anglų kalba. Kitoms kalboms naudojama angliška versija.",
       "saved": "Įmonės duomenys išsaugoti.",
       "validation": {
         "required": "Užpildykite šį lauką.",

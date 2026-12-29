@@ -11180,7 +11180,6 @@
       "billingEmail": "E-Mail für die Abrechnung",
       "billingEmailHelp": "Hierhin senden wir Zahlungsnachrichten und Links zum Wiederherstellen des Zugangs.",
       "language": "Sprache der Abrechnung",
-      "languageHelp": "Dokumente gibt es auf Polnisch und Englisch. Für andere Sprachen gilt die englische Fassung.",
       "saved": "Unternehmensdaten gespeichert.",
       "validation": {
         "required": "Füllen Sie dieses Feld aus.",

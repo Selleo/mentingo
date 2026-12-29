@@ -11222,7 +11222,6 @@
       "billingEmail": "Billing email",
       "billingEmailHelp": "Payment messages and links to restore access are sent here.",
       "language": "Billing language",
-      "languageHelp": "Documents are in Polish or English. Other languages get the English version.",
       "saved": "Company details saved.",
       "validation": {
         "required": "Complete this field.",

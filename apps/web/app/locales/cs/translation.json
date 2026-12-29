@@ -11276,7 +11276,6 @@
       "billingEmail": "E-mail pro fakturaci",
       "billingEmailHelp": "Sem posíláme zprávy o platbách a odkazy pro obnovení přístupu.",
       "language": "Jazyk fakturace",
-      "languageHelp": "Dokumenty jsou v polštině nebo angličtině. Pro ostatní jazyky platí anglická verze.",
       "saved": "Údaje o firmě byly uloženy.",
       "validation": {
         "required": "Vyplňte toto pole.",
