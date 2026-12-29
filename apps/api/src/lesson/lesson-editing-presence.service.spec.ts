@@ -14,6 +14,13 @@ describe("lesson editing socket subscriptions", () => {
   const lessonId = randomUUID();
   const courseId = randomUUID();
   const actor = { userId: randomUUID(), tenantId };
+  const editor = {
+    id: actor.userId,
+    firstName: "Anna",
+    lastName: "Nowak",
+    profilePictureUrl: null,
+  };
+  const colleague = { ...editor, id: randomUUID(), firstName: "Marek" };
   const lesson = { id: lessonId, courseId, revision: 3 };
   const payload = { sequence: 1, lessonId, language: "en" };
   const lessonRoom = lessonEditingRoom(tenantId, lessonId);
@@ -24,6 +31,13 @@ describe("lesson editing socket subscriptions", () => {
 
   function setup() {
     const getInlineLesson = jest.fn().mockResolvedValue(lesson);
+    const getEditorProfile = jest.fn().mockResolvedValue({
+      id: actor.userId,
+      firstName: "Anna",
+      lastName: "Nowak",
+      avatarReference: "avatar-key",
+    });
+    const getFileUrl = jest.fn().mockResolvedValue("https://files.test/avatar");
     const runWithTenant = jest.fn(async (_tenantId, operation) => operation());
     const gateway = {
       onWatchLessonEditing: jest.fn<void, [WatchLessonEditingHandler]>(),
@@ -32,13 +46,22 @@ describe("lesson editing socket subscriptions", () => {
     };
     const service = new LessonEditingPresenceService(
       { getInlineLesson } as never,
+      { getEditorProfile } as never,
+      { getFileUrl } as never,
       { runWithTenant } as never,
       gateway as never,
     );
     service.onModuleInit();
     const [watchHandler] = gateway.onWatchLessonEditing.mock.calls[0];
     const [disconnectHandler] = gateway.onDisconnect.mock.calls[0];
-    const fetchSockets = jest.fn().mockResolvedValue([{ data: { user: actor } }, { data: {} }]);
+    const fetchSockets = jest
+      .fn()
+      .mockResolvedValue([
+        { data: { user: actor, lessonEditor: editor } },
+        { data: { user: actor, lessonEditor: editor } },
+        { data: { user: { ...actor, email: "private@example.com" }, lessonEditor: colleague } },
+        { data: {} },
+      ]);
     const socket = {
       disconnected: false,
       data: { user: actor },
@@ -51,17 +74,27 @@ describe("lesson editing socket subscriptions", () => {
     return { getInlineLesson, runWithTenant, gateway, socket, watch, disconnect, fetchSockets };
   }
 
-  it("uses the authenticated tenant and authorized lesson, and broadcasts only a scoped count", async () => {
+  it("uses the authenticated tenant and authorized lesson, and broadcasts who is editing without account details", async () => {
     const { watch, socket, gateway, runWithTenant, getInlineLesson } = setup();
     await expect(watch(payload)).resolves.toEqual({ success: true, revision: 3 });
     expect(runWithTenant).toHaveBeenCalledWith(tenantId, expect.any(Function));
     expect(getInlineLesson).toHaveBeenCalledWith(lessonId, "en", actor, { includeQuiz: true });
     expect(socket.join).toHaveBeenCalledWith([lessonRoom, courseRoom, presenceRoom]);
+    expect(socket.data).toMatchObject({
+      lessonEditor: { ...editor, profilePictureUrl: "https://files.test/avatar" },
+    });
     expect(socket.nsp.in).toHaveBeenCalledWith(presenceRoom);
     expect(gateway.emitToRoom).toHaveBeenCalledWith(
       presenceRoom,
       LESSON_EDITING_SOCKET_EVENTS.PRESENCE,
-      { lessonId, language: "en", count: 2 },
+      {
+        lessonId,
+        language: "en",
+        editors: [
+          { ...editor, tabs: 2 },
+          { ...colleague, tabs: 1 },
+        ],
+      },
     );
   });
 
@@ -90,13 +123,13 @@ describe("lesson editing socket subscriptions", () => {
   it("leaves only the editor rooms when navigating on a shared connection", async () => {
     const { watch, socket, fetchSockets, gateway } = setup();
     await watch(payload);
-    fetchSockets.mockResolvedValueOnce([{}]);
+    fetchSockets.mockResolvedValueOnce([{ data: { lessonEditor: colleague } }]);
     await expect(watch({ sequence: 2, lessonId: null })).resolves.toEqual({ success: true });
     expect(socket.leave.mock.calls).toEqual([[lessonRoom], [courseRoom], [presenceRoom]]);
     expect(gateway.emitToRoom).toHaveBeenLastCalledWith(
       presenceRoom,
       LESSON_EDITING_SOCKET_EVENTS.PRESENCE,
-      { lessonId, language: "en", count: 1 },
+      { lessonId, language: "en", editors: [{ ...colleague, tabs: 1 }] },
     );
     await expect(watch(payload)).resolves.toEqual({ success: false });
     expect(socket.join).toHaveBeenCalledTimes(1);
@@ -113,12 +146,12 @@ describe("lesson editing socket subscriptions", () => {
   it("updates remaining editors on disconnect", async () => {
     const { watch, disconnect, fetchSockets, gateway } = setup();
     await watch(payload);
-    fetchSockets.mockResolvedValueOnce([{}]);
+    fetchSockets.mockResolvedValueOnce([{ data: { lessonEditor: colleague } }]);
     await disconnect();
     expect(gateway.emitToRoom).toHaveBeenLastCalledWith(
       presenceRoom,
       LESSON_EDITING_SOCKET_EVENTS.PRESENCE,
-      { lessonId, language: "en", count: 1 },
+      { lessonId, language: "en", editors: [{ ...colleague, tabs: 1 }] },
     );
   });
 });

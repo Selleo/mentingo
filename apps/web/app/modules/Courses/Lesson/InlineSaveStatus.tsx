@@ -1,4 +1,4 @@
-import { Check, Users } from "lucide-react";
+import { Check } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -7,12 +7,16 @@ import { SAVE_STATUS, type SaveStatus } from "~/modules/Editing/editableDocument
 
 import { LEARNING_HANDLES } from "../../../../e2e/data/learning/handles";
 
+import { LessonEditors } from "./LessonEditors";
+
+import type { LessonEditingPresence } from "@repo/shared";
+
 export function InlineSaveStatus({
   editor,
   kicker,
   status,
   isDraft,
-  others,
+  editors,
   invalid,
   conflictTitle,
   preview,
@@ -27,7 +31,7 @@ export function InlineSaveStatus({
   kicker: ReactNode;
   status: SaveStatus;
   isDraft: boolean;
-  others: number;
+  editors: LessonEditingPresence["editors"];
   invalid: boolean;
   conflictTitle?: string;
   preview?: ReactNode;
@@ -69,15 +73,7 @@ export function InlineSaveStatus({
               {t("studentLessonView.inline.draft")}
             </span>
           )}
-          {others > 0 && (
-            <span
-              className="inline-flex items-center gap-mds-4"
-              data-testid={LEARNING_HANDLES.INLINE_PRESENCE}
-            >
-              <Users aria-hidden className="size-4" />
-              {t("studentLessonView.inline.presence")}
-            </span>
-          )}
+          <LessonEditors editors={editors} />
           {status === SAVE_STATUS.DIRTY && t("studentLessonView.inline.dirty")}
           {status === SAVE_STATUS.SAVING && t("studentLessonView.inline.saving")}
           {status === SAVE_STATUS.SAVED && (

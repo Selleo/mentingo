@@ -196,7 +196,7 @@ function SavedQuiz({ target, kicker, routeId }: LessonFormProps & { routeId: str
     },
     [editor],
   );
-  const others = useLessonEditingPresence(
+  const editors = useLessonEditingPresence(
     {
       id: base.target.lessonId ?? routeId,
       language: target.language,
@@ -214,7 +214,7 @@ function SavedQuiz({ target, kicker, routeId }: LessonFormProps & { routeId: str
           kicker={kicker}
           status={status}
           isDraft={base.target.writeGuard.versionMinor === null}
-          others={others}
+          editors={editors}
           invalid={errors.invalid}
           conflictTitle={conflict?.title}
           preview={

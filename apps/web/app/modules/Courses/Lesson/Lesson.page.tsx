@@ -32,8 +32,12 @@ import {
 import { LearningModeBanner } from "~/modules/Courses/Lesson/LearningModeBanner";
 import { LessonContent } from "~/modules/Courses/Lesson/LessonContent";
 import { LessonEditModeBanner } from "~/modules/Courses/Lesson/LessonEditModeBanner";
-import { LessonEditorProvider } from "~/modules/Courses/Lesson/LessonEditorContext";
+import {
+  LessonEditorProvider,
+  LessonEditorSession,
+} from "~/modules/Courses/Lesson/LessonEditorContext";
 import { LessonSideColumn } from "~/modules/Courses/Lesson/LessonSideColumn";
+import { LessonVersionControls } from "~/modules/Courses/Lesson/LessonVersionControls";
 import { LessonVersionRedirect } from "~/modules/Courses/Lesson/LessonVersionRedirect";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { setPageTitle } from "~/utils/setPageTitle";
@@ -436,13 +440,16 @@ function LessonPageFrame({
       topBarBackHeader={topBarBackHeader}
       aboveBreadcrumbs={<LearningModeBanner />}
     >
-      <div className="flex w-full max-w-full flex-col gap-6">
+      <div className="mx-auto flex w-full max-w-[1680px] flex-col gap-6">
         <LessonEditorProvider>
           <div className="flex w-full max-w-full flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:items-start">
             {/* Above the lesson content only, so the side column starts at the top. */}
-            <div className="flex w-full min-w-0 flex-col gap-6">
-              <LessonEditModeBanner />
-              {children}
+            <div className="mx-auto flex w-full min-w-0 max-w-[820px] flex-col gap-6">
+              <div className="flex flex-col gap-mds-12">
+                <LessonEditModeBanner />
+                <LessonVersionControls courseId={courseId} lessonId={lessonId} />
+              </div>
+              <LessonEditorSession>{children}</LessonEditorSession>
             </div>
             {/* With a draft open no saved lesson is current. */}
             <LessonSideColumn course={course} lessonId={lessonId} isDraftQuiz={isDraftQuiz} />

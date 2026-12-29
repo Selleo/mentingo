@@ -1,4 +1,4 @@
-import type { AUTH_SOCKET_EVENTS, PermissionKey } from "@repo/shared";
+import type { AUTH_SOCKET_EVENTS, LessonEditor, PermissionKey } from "@repo/shared";
 import type { Socket } from "socket.io";
 
 export interface HeartbeatPayload {
@@ -43,7 +43,7 @@ export type AuthenticatedSocket = Socket<
   Record<string, never>,
   { [AUTH_SOCKET_EVENTS.SESSION_EXPIRED]: () => void },
   Record<string, never>,
-  { user: WsUser }
+  { user: WsUser; lessonEditor?: LessonEditor }
 >;
 
 export type WatchLessonEditingHandler = (

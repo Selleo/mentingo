@@ -25,6 +25,8 @@ Creators can also choose which content-only chapters are available before normal
 - See pending, saving and saved states, retry a failed write and resolve overlapping edits before continuing.
 - Create, edit, delete, and reorder chapters.
 - Create, edit, delete, and reorder lessons inside chapters.
+- Publish or discard the course draft, choose a version to view and open the AI course chat from the lesson page.
+- Generate, import and correct captions for uploaded videos on the lesson page.
 - Choose lesson types such as content, quiz, AI mentor, embed, SCORM, and live training where available.
 - Add lesson resources including uploaded files, inline audio/podcasts, and embedded video or external content.
 - Build quiz lessons with supported question types.
@@ -46,13 +48,13 @@ An author with permission to edit the course opens **Edit content** or chooses a
 
 In an existing content lesson, the author can edit the title and text directly. Enter or leaving the title saves it. Escape restores the saved title. Body edits save after a pause of 1.5 seconds, or after 10 seconds of continuous typing. Adding, moving, changing or deleting a block schedules a save after half a second. Leaving the editor or switching to learning mode waits for outstanding writes. A failed save keeps the text available for correction, retry or discard.
 
-The editor follows the selected language and the course's editable version. When learning has started, the first edit starts or joins a draft. The published lesson stays available to current learners. The author still uses the normal publication workflow. A published or discarded draft cannot receive a late save from an old tab.
+The editor follows the selected language and the course's editable version. When learning has started, the first edit starts or joins a draft. The published lesson stays available to current learners. The author publishes or discards the draft from the version bar on the lesson page or in the curriculum builder. Publishing from the lesson page saves pending edits first and does not continue if they cannot be saved. The author then stays on the published copy of the lesson, or returns to the course if a discarded lesson was never published. The version list opens an earlier version in the curriculum builder. A published or discarded draft cannot receive a late save from an old tab.
 
-When someone else edits the same lesson, the editor can accept changes to untouched fields. If both people changed the title or both changed the body, the author can inspect the saved text and choose which changes to keep. The whole body counts as one field. An interrupted content lesson edit can be offered for recovery on reload in the same browser tab for up to 24 hours, subject to browser storage availability. Signing out clears recovery data.
+The status line shows the names and photos of other authors who have the same lesson and language open. A second tab of the same author is shown as such, not as another person. When someone else edits the same lesson, the editor can accept changes to untouched fields. If both people changed the title or both changed the body, the author can inspect the saved text and choose which changes to keep. The whole body counts as one field. An interrupted content lesson edit can be offered for recovery on reload in the same browser tab for up to 24 hours, subject to browser storage availability. Signing out clears recovery data.
 
 An existing quiz saves after a pause or when the author leaves the question editor. The title and the quiz questions with their settings count as separate fields for conflict resolution. A broken or incomplete answer key stays in the editor for correction. The author can insert, reorder and remove questions, change feedback and upload question photos. The editor supports single choice, multiple choice, true/false, both photo choice variants, matching, typed and drag-and-drop blanks, brief and detailed responses, and a five-point scale. Only the base language allows structural changes.
 
-AI Mentor, embed, SCORM and live training forms use an explicit Save action. Authors can configure the mentor and assessment, edit embedded resources, upload a SCORM package, or create or link a live session. A linked session keeps its scheduling controls in live training management. The existing AI authoring chat and preview remain available in the curriculum builder.
+AI Mentor, embed, SCORM and live training forms use an explicit Save action. Authors can configure the mentor and assessment, edit embedded resources, upload a SCORM package, or create or link a live session. A linked session keeps its scheduling controls in live training management. The existing AI authoring chat and preview remain in the curriculum builder. **Edit with AI** on the lesson page saves pending edits and opens that chat in the base language, for authors allowed to generate courses when AI generation is configured.
 
 Creators open the curriculum tab and work from a chapter-and-lesson tree. Selecting an item opens the relevant form on the side; adding a lesson first asks for the lesson type, then shows the type-specific fields.
 
@@ -71,7 +73,7 @@ Only chapters made entirely from content lessons can be opened as free or public
 - `InlineLessonEditor` and `InlineQuizEditor` use the shared save queue in `apps/web/app/modules/Editing`. On the lesson page, only simulated AI suggestions require development mode and `VITE_LESSON_PROTOTYPE=true`.
 - `useLessonAuthoring` reads the protected course model. `prepareLessonWrite` maps published IDs into the draft on a validated save. The existing lesson and SCORM endpoints check the version and revision before writing. Quiz saves use the existing quiz endpoint, which returns the new revision. Quiz answer keys stay out of learner reads.
 - Author-only reads and partial writes use `/api/lesson/:lessonId/inline-content`. A write checks course version, publication minor number, language and lesson revision inside the existing version lock. The editor loads stored rich text and preserves stable block identifiers.
-- The authenticated socket reports presence and changes after commit. It carries no text. A reconnect or window focus rechecks the server snapshot.
+- The authenticated socket reports changes after commit and presence. Presence carries the names and photos of authorized editors of that lesson. Neither carries lesson text. A reconnect or window focus rechecks the server snapshot.
 - Frontend builder code lives under `apps/web/app/modules/Admin/EditCourse/CourseLessons`.
 - Chapter APIs live in `apps/api/src/chapter/chapter.controller.ts`.
 - Lesson APIs live in `apps/api/src/lesson/lesson.controller.ts`.

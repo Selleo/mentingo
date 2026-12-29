@@ -6,6 +6,8 @@ import type { BetaCreateLessonBody, GetBetaCourseByIdResponse } from "../generat
 import type { LessonTypes, SupportedLanguages } from "@repo/shared";
 import type { Chapter, Lesson } from "~/modules/Admin/EditCourse/EditCourse.types";
 
+export const LESSON_AUTHORING_QUERY_KEY = "lessonAuthoring";
+
 export type LessonAuthoringRequest = {
   courseId: string;
   chapterId: string;
@@ -61,7 +63,7 @@ export async function readLessonTarget(request: LessonAuthoringRequest) {
 
 export function useLessonAuthoring(request: LessonAuthoringRequest, userId: string) {
   return useQuery({
-    queryKey: ["lessonAuthoring", userId, request],
+    queryKey: [LESSON_AUTHORING_QUERY_KEY, userId, request],
     queryFn: () => readLessonTarget(request),
     gcTime: 0,
     enabled: Boolean(userId),

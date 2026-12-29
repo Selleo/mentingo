@@ -13,8 +13,10 @@ export const isInlineLessonUnavailable = (error: unknown) =>
   ([403, 404, 409].includes(error.response?.status ?? 0) ||
     error.response?.data?.message === "adminCourseView.toast.languageNotSupported");
 
+export const INLINE_LESSON_QUERY_KEY = "inlineLesson";
+
 export const inlineLessonKey = (routeId: string, language: SupportedLanguages, userId: string) =>
-  ["inlineLesson", routeId, language, userId] as const;
+  [INLINE_LESSON_QUERY_KEY, routeId, language, userId] as const;
 
 export const readInlineLesson = async (lessonId: string, language: SupportedLanguages) =>
   (await ApiClient.api.lessonControllerGetInlineLesson(lessonId, { language })).data.data;

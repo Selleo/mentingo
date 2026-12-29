@@ -3,9 +3,17 @@ import { isEqual } from "lodash-es";
 import { ApiClient } from "../api-client";
 import { COURSE_QUERY_KEY } from "../queries/admin/useBetaCourse";
 import { COURSE_STUDENTS_PROGRESS_QUERY_KEY } from "../queries/admin/useCourseStudentsProgress";
-import { COURSE_VERSIONS_QUERY_KEY } from "../queries/admin/useCourseVersionOverview";
+import {
+  COURSE_VERSIONS_QUERY_KEY,
+  refreshCourseVersionOverview,
+} from "../queries/admin/useCourseVersionOverview";
 import { getCourseQueryKey } from "../queries/useCourse";
-import { readLessonTarget, type LessonAuthoringTarget } from "../queries/useLessonAuthoring";
+import { INLINE_LESSON_QUERY_KEY } from "../queries/useInlineLesson";
+import {
+  LESSON_AUTHORING_QUERY_KEY,
+  readLessonTarget,
+  type LessonAuthoringTarget,
+} from "../queries/useLessonAuthoring";
 import { queryClient } from "../queryClient";
 
 import { draftIdReplacer } from "./courseDraftHandoff";
@@ -70,6 +78,7 @@ export async function prepareLessonWrite(
     expectedVersionId: writeGuard.courseVersionId,
     expectedVersionMinor: writeGuard.versionMinor,
   });
+  void refreshCourseVersionOverview(courseId);
   const ids = new Map(draft.copiedIds.map(({ publishedId, draftId }) => [publishedId, draftId]));
   const nextChapterId = ids.get(chapterId);
   const nextLessonId = lessonId && ids.get(lessonId);
@@ -98,6 +107,12 @@ export async function prepareLessonWrite(
     throw new Error("studentLessonView.inline.conflict");
   }
   return { ...next, remap: <Value>(value: Value) => replace(value) as Value };
+}
+
+/** A reopened editor must not start from the version it had before a publish or discard. */
+export function forgetEditedLessons() {
+  queryClient.removeQueries({ queryKey: [INLINE_LESSON_QUERY_KEY] });
+  queryClient.removeQueries({ queryKey: [LESSON_AUTHORING_QUERY_KEY] });
 }
 
 export function invalidateLessonViews(

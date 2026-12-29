@@ -98,7 +98,7 @@ export function useInlineLessonSession(routeId: string, userId: string, initial:
     },
     [editor, routeId],
   );
-  const others = useLessonEditingPresence(base, refresh, status !== SAVE_STATUS.INVALIDATED);
+  const editors = useLessonEditingPresence(base, refresh, status !== SAVE_STATUS.INVALIDATED);
 
   useEffect(() => {
     if (!tiptap || !setSharedEditor || !setActions) return;
@@ -150,6 +150,6 @@ export function useInlineLessonSession(routeId: string, userId: string, initial:
     setTiptap,
     body,
     changeBody,
-    others,
+    editors,
   };
 }

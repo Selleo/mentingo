@@ -21,6 +21,7 @@ import {
   resourceEntity,
   resources,
   scormPackages,
+  users,
 } from "src/storage/schema";
 import { settingsToJSONBuildObject } from "src/utils/settings-to-json-build-object";
 
@@ -39,6 +40,20 @@ export class AdminLessonRepository {
     @Inject("DB") private readonly db: DatabasePg,
     private readonly localizationService: LocalizationService,
   ) {}
+
+  async getEditorProfile(userId: UUIDType) {
+    const [profile] = await this.db
+      .select({
+        id: users.id,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        avatarReference: users.avatarReference,
+      })
+      .from(users)
+      .where(eq(users.id, userId));
+
+    return profile;
+  }
 
   async getLesson(id: UUIDType, language?: SupportedLanguages) {
     return this.db

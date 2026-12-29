@@ -1,8 +1,10 @@
 import { LESSON_EDITING_SOCKET_EVENTS } from "@repo/shared";
 import { useEffect, useState } from "react";
 
+import { refreshCourseVersionOverview } from "~/api/queries/admin/useCourseVersionOverview";
 import { acquireSocket, releaseSocket } from "~/api/socket";
 
+import type { LessonEditingPresence } from "@repo/shared";
 import type { InlineLesson } from "~/api/queries/useInlineLesson";
 
 let watchSequence = 0;
@@ -12,7 +14,7 @@ export function useLessonEditingPresence(
   refresh: (revision?: number) => Promise<void>,
   enabled: boolean,
 ) {
-  const [others, setOthers] = useState(0);
+  const [editors, setEditors] = useState<LessonEditingPresence["editors"]>([]);
   const { id, language, courseId } = lesson;
   useEffect(() => {
     if (!enabled) return;
@@ -32,16 +34,17 @@ export function useLessonEditingPresence(
           reload,
         );
     };
-    const presence = (event: { lessonId: string; language: string; count: number }) => {
-      if (event.lessonId === id && event.language === language)
-        setOthers(Math.max(0, event.count - 1));
+    const presence = (event: LessonEditingPresence) => {
+      if (event.lessonId === id && event.language === language) setEditors(event.editors);
     };
-    const reset = () => setOthers(0);
+    const reset = () => setEditors([]);
     const update = (event: { lessonId: string; revision?: number }) => {
       if (event.lessonId === id) void refresh(event.revision);
     };
     const versionChanged = (event: { courseId: string }) => {
-      if (event.courseId === courseId) reload();
+      if (event.courseId !== courseId) return;
+      void refreshCourseVersionOverview(courseId);
+      reload();
     };
     socket.on("connect", join);
     socket.on("disconnect", reset);
@@ -68,5 +71,5 @@ export function useLessonEditingPresence(
       reset();
     };
   }, [courseId, enabled, id, language, refresh]);
-  return others;
+  return editors;
 }

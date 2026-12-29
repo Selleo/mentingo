@@ -136,6 +136,7 @@ const Viewer = ({
             onVideoEnded: handleVideoEnded,
             videoTitle,
             videoCoverageTracking,
+            canEditTranscript: authoring,
           }),
         )
         .with("audio", () => extension.configure({ audioCoverageTracking }))

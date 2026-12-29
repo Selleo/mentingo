@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, Fragment, useCallback, useContext, useMemo, useState } from "react";
 
 import type { Editor } from "@tiptap/react";
 import type { ReactNode } from "react";
@@ -28,6 +28,9 @@ type LessonEditorContextValue = {
   setEditor: (editor: Editor | null) => void;
   actions: LessonEditorActions | null;
   setActions: (actions: LessonEditorActions | null) => void;
+  /** Changes when the open lesson must be loaded again, e.g. after its draft was published. */
+  sessionKey: number;
+  restartSession: () => void;
 };
 
 const LessonEditorContext = createContext<LessonEditorContextValue | null>(null);
@@ -37,6 +40,8 @@ export function LessonEditorProvider({ children }: { children: ReactNode }) {
   const [actions, setActions] = useState<LessonEditorActions | null>(null);
   const [quizActions, setQuizActions] = useState<QuizActions | null>(null);
   const [formBusy, setFormBusy] = useState(false);
+  const [sessionKey, setSessionKey] = useState(0);
+  const restartSession = useCallback(() => setSessionKey((key) => key + 1), []);
   const value = useMemo(
     () => ({
       editor,
@@ -47,10 +52,17 @@ export function LessonEditorProvider({ children }: { children: ReactNode }) {
       setFormBusy,
       quizActions,
       setQuizActions,
+      sessionKey,
+      restartSession,
     }),
-    [editor, actions, formBusy, quizActions],
+    [editor, actions, formBusy, quizActions, sessionKey, restartSession],
   );
   return <LessonEditorContext.Provider value={value}>{children}</LessonEditorContext.Provider>;
+}
+
+/** Mounts the open lesson again whenever its session restarts. */
+export function LessonEditorSession({ children }: { children: ReactNode }) {
+  return <Fragment key={useOptionalLessonEditor()?.sessionKey}>{children}</Fragment>;
 }
 
 export const useOptionalLessonEditor = () => useContext(LessonEditorContext);

@@ -47,6 +47,7 @@ export const LEARNING_HANDLES = {
   INLINE_LESSON_EDIT: "inline-lesson-edit",
   SCORM_PACKAGE_IFRAME: SCORM_PLAYER_ATTRIBUTES.CONTENT_FRAME_TEST_ID,
   ENTER_LEARNING_MODE: "lesson-enter-learning-mode",
+  EDIT_WITH_AI: "lesson-edit-with-ai",
   EXIT_LEARNING_MODE: "lesson-exit-learning-mode",
   INLINE_BLOCK_MOVE_UP: "lesson-block-move-up",
   INLINE_ADD_BLOCK: "inline-lesson-add-block",

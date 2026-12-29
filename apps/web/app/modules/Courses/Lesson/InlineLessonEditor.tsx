@@ -60,7 +60,7 @@ function EditingSession({ routeId, initial, userId, kicker }: EditingSessionProp
     setTiptap,
     body,
     changeBody,
-    others,
+    editors,
   } = useInlineLessonSession(routeId, userId, initial);
   const { base, value, status, conflict } = state;
   return (
@@ -74,7 +74,7 @@ function EditingSession({ routeId, initial, userId, kicker }: EditingSessionProp
           kicker={kicker}
           status={status}
           isDraft={base.versionMinor === null}
-          others={others}
+          editors={editors}
           invalid={!value.title.trim()}
           recovery={Boolean(recovery)}
           resolveRecovery={resolveRecovery}

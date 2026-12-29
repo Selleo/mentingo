@@ -4,7 +4,10 @@ import { isAxiosError } from "axios";
 import { ApiClient } from "~/api/api-client";
 import { COURSE_QUERY_KEY } from "~/api/queries/admin/useBetaCourse";
 import { courseDraftChangesQueryOptions } from "~/api/queries/admin/useCourseDraftChanges";
-import { courseVersionOverviewQueryOptions } from "~/api/queries/admin/useCourseVersionOverview";
+import {
+  courseVersionOverviewQueryOptions,
+  refreshCourseVersionOverview,
+} from "~/api/queries/admin/useCourseVersionOverview";
 import { getCourseQueryKey } from "~/api/queries/useCourse";
 import {
   inlineLessonKey,
@@ -39,6 +42,7 @@ async function enterDraft(base: InlineLesson): ReturnType<InlineSave> {
     expectedVersionId: base.courseVersionId,
     expectedVersionMinor: base.versionMinor,
   });
+  void refreshCourseVersionOverview(base.courseId);
   const ids = new Map(draft.copiedIds.map(({ publishedId, draftId }) => [publishedId, draftId]));
   const draftId = ids.get(base.id);
   if (

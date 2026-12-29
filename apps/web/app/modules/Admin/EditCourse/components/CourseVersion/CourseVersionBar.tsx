@@ -1,5 +1,5 @@
 import { PERMISSIONS } from "@repo/shared";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useDiscardCourseDraft } from "~/api/mutations/admin/useDiscardCourseDraft";
@@ -26,16 +26,33 @@ import { PublishCourseDraftDialog } from "./PublishCourseDraftDialog";
 
 type CourseVersionBarProps = {
   courseId: string;
+  /** Blocks publishing and discarding, e.g. while a form has unsaved changes. */
+  disabled?: boolean;
+  /** Runs before the publish dialog compares the draft; publishing stops when it resolves to false. */
+  onBeforePublish?: () => Promise<boolean>;
+  onBeforeDiscard?: () => Promise<unknown>;
+  onPublished?: (publication: { isNewVersion: boolean }) => void;
+  onDiscarded?: () => void;
+  /** Shown before the version actions. */
+  actions?: ReactNode;
 };
 
 /** Lets editors pick a version of the course and publish or discard its draft. */
-export const CourseVersionBar = ({ courseId }: CourseVersionBarProps) => {
+export const CourseVersionBar = ({
+  courseId,
+  disabled = false,
+  onBeforePublish,
+  onBeforeDiscard,
+  onPublished,
+  onDiscarded,
+  actions,
+}: CourseVersionBarProps) => {
   const { t } = useTranslation();
   const [isPublishDialogOpen, setIsPublishDialogOpen] = useState(false);
   const [isDiscardDialogOpen, setIsDiscardDialogOpen] = useState(false);
   const [isForceSwitchDialogOpen, setIsForceSwitchDialogOpen] = useState(false);
   const { data: overview } = useCourseVersionOverview(courseId);
-  const { mutate: discardDraft, isPending: isDiscardPending } = useDiscardCourseDraft();
+  const { mutate: discardDraft, isPending: isDiscardPending } = useDiscardCourseDraft(onDiscarded);
   const { mutate: forceSwitch, isPending: isForceSwitchPending } = useForceCourseVersionSwitch();
   const { hasAccess: canMoveLearners } = usePermissions({ all: [PERMISSIONS.COURSE_UPDATE] });
 
@@ -44,8 +61,15 @@ export const CourseVersionBar = ({ courseId }: CourseVersionBarProps) => {
   const currentVersion = formatCourseVersion(overview.currentVersion);
   const canForceSwitch = canMoveLearners && !overview.draft && overview.currentVersion.major > 1;
 
-  const handleDiscardDraft = () =>
+  const handleDiscardDraft = async () => {
+    await onBeforeDiscard?.();
     discardDraft(courseId, { onSuccess: () => setIsDiscardDialogOpen(false) });
+  };
+
+  const openPublishDialog = async () => {
+    if (onBeforePublish && !(await onBeforePublish())) return;
+    setIsPublishDialogOpen(true);
+  };
 
   const handleForceSwitch = () =>
     forceSwitch({ courseId }, { onSuccess: () => setIsForceSwitchDialogOpen(false) });
@@ -58,6 +82,7 @@ export const CourseVersionBar = ({ courseId }: CourseVersionBarProps) => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {actions}
           {canForceSwitch && (
             <Dialog open={isForceSwitchDialogOpen} onOpenChange={setIsForceSwitchDialogOpen}>
               <DialogTrigger asChild>
@@ -101,7 +126,7 @@ export const CourseVersionBar = ({ courseId }: CourseVersionBarProps) => {
                   <Button
                     data-testid={COURSE_VERSION_HANDLES.DISCARD_DRAFT_BUTTON}
                     variant="outline"
-                    disabled={isDiscardPending}
+                    disabled={isDiscardPending || disabled}
                   >
                     {t("courseVersion.bar.discardDraft")}
                   </Button>
@@ -132,7 +157,8 @@ export const CourseVersionBar = ({ courseId }: CourseVersionBarProps) => {
               </Dialog>
               <Button
                 data-testid={COURSE_VERSION_HANDLES.PUBLISH_BUTTON}
-                onClick={() => setIsPublishDialogOpen(true)}
+                disabled={disabled}
+                onClick={openPublishDialog}
               >
                 {t("courseVersion.bar.publish")}
               </Button>
@@ -146,6 +172,7 @@ export const CourseVersionBar = ({ courseId }: CourseVersionBarProps) => {
         currentVersion={overview.currentVersion}
         open={isPublishDialogOpen}
         onOpenChange={setIsPublishDialogOpen}
+        onPublished={onPublished}
       />
     </div>
   );
