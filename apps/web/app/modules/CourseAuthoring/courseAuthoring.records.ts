@@ -483,6 +483,13 @@ export const curriculumPreviewFromProposals = (
   return {
     ...preview,
     proposalIds: visibleProposals.map((proposal) => proposal.id),
+    ...(additions && {
+      outlineProposalByLessonId: Object.fromEntries(
+        additions.flatMap(({ chapter, proposalId }) =>
+          chapter.lessons.map((lesson) => [lesson.id, proposalId] as const),
+        ),
+      ),
+    }),
     ...(reviewGroupId ? { reviewGroupId } : {}),
   };
 };

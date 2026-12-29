@@ -34,7 +34,7 @@ describe("course authoring record projection", () => {
       })),
     };
     const append = (id: string, lessonId: string): ProposalView => ({
-      id: lessonId,
+      id: `plan-${lessonId}`,
       revision: 1,
       taskId: `task-${lessonId}`,
       summary: "Add a check",
@@ -68,7 +68,15 @@ describe("course authoring record projection", () => {
     expect(
       review?.outline.flatMap((chapter) => chapter.lessons.map((lesson) => lesson.id)),
     ).toEqual(["explain", "predict", "apply"]);
+    expect(review?.outlineProposalByLessonId).toEqual({
+      explain: first.id,
+      predict: third.id,
+      apply: second.id,
+    });
     const revised = append("intro", "revised");
+    expect(
+      curriculumPreviewFromProposals([first, revised], context)?.outlineProposalByLessonId,
+    ).toBeUndefined();
     expect(curriculumPreviewFromProposals([first, revised], context)?.outline).toEqual(
       revised.outline,
     );

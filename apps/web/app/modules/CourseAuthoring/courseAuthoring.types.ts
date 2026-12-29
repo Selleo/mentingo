@@ -338,6 +338,8 @@ export type CurriculumPreview = {
   operations?: AuthoringOperation[];
   /** Proposals behind the preview, so each change can be accepted or rejected in place. */
   proposals?: ReviewProposal[];
+  /** Owner of each planned addition before a lesson.create operation exists. */
+  outlineProposalByLessonId?: Record<string, string>;
   /** Opens the review on this proposal's first change. */
   focusProposalId?: string;
   courseTitle?: string;
