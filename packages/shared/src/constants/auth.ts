@@ -22,6 +22,7 @@ export const AUTH_ERROR_KEYS = {
   SESSION_EXPIRED: "auth.error.sessionExpired",
   SESSION_REVOKED: "auth.error.sessionRevoked",
   INVALID_SETTINGS_UPDATE: "auth.error.invalidSettingsUpdate",
+  USER_LIMIT_EXCEEDED: "auth.error.userLimitExceeded",
 } as const;
 
 export const SUPPORT_SESSION_ERROR_KEYS = {

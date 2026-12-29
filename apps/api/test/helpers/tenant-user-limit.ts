@@ -24,6 +24,7 @@ export type TenantUserLimitTestContext = {
 export type TenantUserLimit = {
   maxUsers: number | null;
   maxUsersOverflowPercentage: number;
+  userLimitEnforcedFrom?: string | null;
 };
 
 export type SignedInUser = { user: UserWithCredentials; cookie: string };
@@ -35,6 +36,7 @@ export async function resetTenantUserLimit({ dbAdmin, tenantId }: TenantUserLimi
     .set({
       maxUsers: null,
       maxUsersOverflowPercentage: 0,
+      userLimitEnforcedFrom: null,
       userCapacityAlertLevel: TENANT_USER_CAPACITY_ALERT_LEVELS.WITHIN_LIMIT,
       isManaging: false,
     })

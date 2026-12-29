@@ -6936,7 +6936,8 @@
       "mfaAlreadyEnabled": "Die Zwei-Faktor-Authentifizierung ist bereits aktiviert.",
       "mfaCodeAlreadyUsed": "Dieser Code wurde bereits verwendet. Warte auf einen neuen Code in deiner Authenticator-App und versuche es erneut.",
       "invalidMfaCode": "Gib einen gültigen sechsstelligen Authentifizierungscode ein.",
-      "invalidSettingsUpdate": "Diese Sicherheitseinstellungen können hier nicht geändert werden."
+      "invalidSettingsUpdate": "Diese Sicherheitseinstellungen können hier nicht geändert werden.",
+      "userLimitExceeded": "Ihre Organisation hat mehr Benutzer, als ihr Tarif erlaubt. Deshalb können sich derzeit nur Administratoren anmelden. Ihr Konto und Ihr Fortschritt bleiben erhalten. Bitte wenden Sie sich an Ihren Administrator."
     }
   },
   "sessionRevocation": {
@@ -6972,6 +6973,10 @@
   "tenantInactive": {
     "title": "Organisation deaktiviert",
     "description": "Dieser Arbeitsbereich ist derzeit inaktiv. Wenn Sie glauben, dass es sich hierbei um einen Fehler handelt, wenden Sie sich an Ihren Administrator, um den Zugriff wiederherzustellen."
+  },
+  "signInRestricted": {
+    "title": "Derzeit können sich nur Administratoren anmelden",
+    "action": "Als Administrator anmelden"
   },
   "integrationApiKey": {
     "title": "Integrations-API-Schlüssel",

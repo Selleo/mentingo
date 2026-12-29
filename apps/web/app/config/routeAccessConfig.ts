@@ -115,6 +115,7 @@ export const routeAccessConfig = createRouteConfig({
   "auth/mfa": PUBLIC,
   "auth/change-password": PUBLIC,
   "tenant-inactive": PUBLIC,
+  "sign-in-restricted": PUBLIC,
   "notifications/unsubscribe": PUBLIC,
   "oauth/connect": PUBLIC,
   // Developer-only reference page; the route exists only outside production builds.

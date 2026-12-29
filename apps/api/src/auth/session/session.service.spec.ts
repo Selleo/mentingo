@@ -9,6 +9,7 @@ import { AUTH_TOKEN_VERSION } from "./session.constants";
 import { SessionService } from "./session.service";
 
 import type { MfaRepository } from "./mfa.repository";
+import type { UserLimitEnforcementRepository } from "./user-limit-enforcement.repository";
 import type { ExecutionContext } from "@nestjs/common";
 import type { Reflector } from "@nestjs/core";
 import type { OutboxPublisher } from "src/outbox/outbox.publisher";
@@ -30,6 +31,7 @@ describe("Session authentication boundaries", () => {
   const get = jest.fn();
   const set = jest.fn();
   const assertActive = jest.fn();
+  const isUserKeptOut = jest.fn();
   let sessionService: SessionService;
 
   beforeEach(() => {
@@ -37,6 +39,7 @@ describe("Session authentication boundaries", () => {
     policy.mockResolvedValue({ required: true, enabled: true });
     get.mockResolvedValue(JSON.stringify(identity));
     assertActive.mockResolvedValue(undefined);
+    isUserKeptOut.mockResolvedValue(false);
     sessionService = new SessionService(
       jwt,
       config,
@@ -50,6 +53,7 @@ describe("Session authentication boundaries", () => {
       { get, set } as unknown as RedisClient,
       { publish: jest.fn() } as unknown as OutboxPublisher,
       { runWithTenant: jest.fn((_tenantId, fn) => fn()) } as unknown as TenantDbRunnerService,
+      { isUserKeptOut } as unknown as UserLimitEnforcementRepository,
     );
   });
 

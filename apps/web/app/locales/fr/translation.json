@@ -6460,7 +6460,8 @@
       "mfaAlreadyEnabled": "L'authentification à deux facteurs est déjà activée.",
       "mfaCodeAlreadyUsed": "Ce code a déjà été utilisé. Attendez un nouveau code dans votre application d'authentification et réessayez.",
       "invalidMfaCode": "Saisissez un code d'authentification valide à six chiffres.",
-      "invalidSettingsUpdate": "Ces paramètres de sécurité ne peuvent pas être modifiés ici."
+      "invalidSettingsUpdate": "Ces paramètres de sécurité ne peuvent pas être modifiés ici.",
+      "userLimitExceeded": "Votre organisation compte plus d'utilisateurs que son forfait ne le permet. Seuls les administrateurs peuvent donc se connecter pour le moment. Votre compte et votre progression sont conservés. Veuillez contacter votre administrateur."
     }
   },
   "sessionRevocation": {
@@ -6496,6 +6497,10 @@
   "tenantInactive": {
     "title": "Organisation désactivée",
     "description": "Cet espace de travail est actuellement inactif. Si vous pensez qu'il s'agit d'une erreur, contactez votre administrateur pour restaurer l'accès."
+  },
+  "signInRestricted": {
+    "title": "Seuls les administrateurs peuvent se connecter pour le moment",
+    "action": "Se connecter en tant qu'administrateur"
   },
   "integrationApiKey": {
     "title": "Clés API d'intégration",

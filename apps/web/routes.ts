@@ -24,6 +24,7 @@ export const routes: (
         route("change-password", "modules/Auth/ForcedPasswordChange.page.tsx");
       });
       route("tenant-inactive", "modules/Errors/TenantInactive.page.tsx");
+      route("sign-in-restricted", "modules/Errors/SignInRestricted.page.tsx");
       route("notifications/unsubscribe", "modules/Notifications/NotificationUnsubscribe.page.tsx");
       route("oauth/connect", "modules/Auth/McpConsent.page.tsx");
       route("", "modules/Navigation/NavigationWrapper.tsx", () => {

@@ -43,7 +43,7 @@ import {
   assertCanPairTenant,
   canPairStandalone,
 } from "./utils/integration-tenant-access.utils";
-import { withIsoAccessEndsAt } from "./utils/integration-tenant-response.utils";
+import { withIsoDates } from "./utils/integration-tenant-response.utils";
 
 import type {
   IntegrationKeyTenantContext,
@@ -218,12 +218,12 @@ export class IntegrationService {
     if (!currentTenant.isManaging) {
       const { isManaging: _isManaging, ...tenant } = currentTenant;
 
-      return [withIsoAccessEndsAt(tenant)];
+      return [withIsoDates(tenant)];
     }
 
     const allTenants = await this.integrationRepository.getAllTenants();
 
-    return allTenants.map(withIsoAccessEndsAt);
+    return allTenants.map(withIsoDates);
   }
 
   async createTenantForIntegration(
@@ -239,7 +239,7 @@ export class IntegrationService {
       actorLookupTenantId: keyTenant.tenantId,
     });
 
-    return withIsoAccessEndsAt(createdTenant);
+    return withIsoDates(createdTenant);
   }
 
   async deactivateTenantForIntegration(
@@ -253,7 +253,7 @@ export class IntegrationService {
       status: TENANT_STATUSES.INACTIVE,
     });
 
-    return withIsoAccessEndsAt(deactivatedTenant);
+    return withIsoDates(deactivatedTenant);
   }
 
   async deleteTenantForIntegration(
@@ -276,7 +276,7 @@ export class IntegrationService {
 
     const updatedTenant = await this.tenantsService.updateTenantById(tenantId, input);
 
-    return withIsoAccessEndsAt(updatedTenant);
+    return withIsoDates(updatedTenant);
   }
 
   async receiveEntitlement(

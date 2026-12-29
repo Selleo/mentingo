@@ -6955,7 +6955,8 @@
       "mfaAlreadyEnabled": "Dvoufaktorové ověření je již zapnuté.",
       "mfaCodeAlreadyUsed": "Tento kód již byl použit. Počkejte na nový kód v ověřovací aplikaci a zkuste to znovu.",
       "invalidMfaCode": "Zadejte platný šestimístný ověřovací kód.",
-      "invalidSettingsUpdate": "Tato bezpečnostní nastavení zde nelze změnit."
+      "invalidSettingsUpdate": "Tato bezpečnostní nastavení zde nelze změnit.",
+      "userLimitExceeded": "Vaše organizace má více uživatelů, než umožňuje její tarif, proto se nyní mohou přihlásit pouze správci. Váš účet i pokrok jsou v bezpečí. Obraťte se prosím na správce."
     }
   },
   "sessionRevocation": {
@@ -6991,6 +6992,10 @@
   "tenantInactive": {
     "title": "Organizace je deaktivována",
     "description": "Tento pracovní prostor je momentálně neaktivní. Pokud se domníváte, že se jedná o chybu, obraťte se na správce, aby obnovil přístup."
+  },
+  "signInRestricted": {
+    "title": "Nyní se mohou přihlásit pouze správci",
+    "action": "Přihlásit se jako správce"
   },
   "integrationApiKey": {
     "title": "Integrační API klíče",

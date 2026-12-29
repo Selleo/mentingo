@@ -37006,6 +37006,7 @@ export interface DiscoverPluginConnectionResponse {
        * @max 100
        */
       maxUsersOverflowPercentage: number;
+      userLimitEnforcedFrom: string | null;
     }[];
     canConfigurePlugins: boolean;
     canPairStandalone: boolean;
@@ -37129,6 +37130,7 @@ export interface GetTenantsResponse {
      * @max 100
      */
     maxUsersOverflowPercentage: number;
+    userLimitEnforcedFrom: string | null;
   }[];
 }
 
@@ -37171,6 +37173,7 @@ export interface CreateTenantResponse {
      * @max 100
      */
     maxUsersOverflowPercentage: number;
+    userLimitEnforcedFrom: string | null;
     createdAt: string;
     updatedAt: string;
   };
@@ -37190,6 +37193,7 @@ export interface UpdateTenantBody {
    * @max 100
    */
   maxUsersOverflowPercentage?: number;
+  userLimitEnforcedFrom?: string | null;
 }
 
 export interface UpdateTenantResponse {
@@ -37208,6 +37212,7 @@ export interface UpdateTenantResponse {
      * @max 100
      */
     maxUsersOverflowPercentage: number;
+    userLimitEnforcedFrom: string | null;
     createdAt: string;
     updatedAt: string;
   };
@@ -37471,6 +37476,7 @@ export interface DeactivateTenantResponse {
      * @max 100
      */
     maxUsersOverflowPercentage: number;
+    userLimitEnforcedFrom: string | null;
     createdAt: string;
     updatedAt: string;
   };
@@ -37802,6 +37808,7 @@ export interface FindAllTenantsResponse {
      * @max 100
      */
     maxUsersOverflowPercentage: number;
+    userLimitEnforcedFrom: string | null;
     createdAt: string;
     updatedAt: string;
   } & {
@@ -37896,6 +37903,7 @@ export interface FindTenantByIdResponse {
      * @max 100
      */
     maxUsersOverflowPercentage: number;
+    userLimitEnforcedFrom: string | null;
     createdAt: string;
     updatedAt: string;
   } & {
@@ -37918,6 +37926,7 @@ export interface UpdateTenantByIdBody {
    * @max 100
    */
   maxUsersOverflowPercentage?: number;
+  userLimitEnforcedFrom?: string | null;
 }
 
 export interface UpdateTenantByIdResponse {
@@ -37936,6 +37945,7 @@ export interface UpdateTenantByIdResponse {
      * @max 100
      */
     maxUsersOverflowPercentage: number;
+    userLimitEnforcedFrom: string | null;
     createdAt: string;
     updatedAt: string;
   };
@@ -53888,7 +53898,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Updates the target tenant's name, host, status, access end date, access ended page, or user capacity. Send accessEndsAt, accessEndedPageUrl or maxUsers as null to clear it. accessEndedPageUrl is an http(s) page shown instead of the inactive notice once accessEndsAt has passed. maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220. Only integration API keys owned by a managing tenant with tenant management permission can use this endpoint.
+     * @description Updates the target tenant's name, host, status, access end date, access ended page, or user capacity. Send accessEndsAt, accessEndedPageUrl, maxUsers or userLimitEnforcedFrom as null to clear it. From userLimitEnforcedFrom on, only the tenant's admins can sign in for as long as it has more users than its capacity allows; everyone else gets back in as soon as the numbers fit. accessEndedPageUrl is an http(s) page shown instead of the inactive notice once accessEndsAt has passed. maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220. Only integration API keys owned by a managing tenant with tenant management permission can use this endpoint.
      *
      * @tags Integration
      * @name IntegrationControllerUpdateTenant

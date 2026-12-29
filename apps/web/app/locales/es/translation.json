@@ -6666,7 +6666,8 @@
       "mfaAlreadyEnabled": "La autenticación en dos pasos ya está activada.",
       "mfaCodeAlreadyUsed": "Este código ya se ha utilizado. Espera un nuevo código en tu aplicación de autenticación e inténtalo de nuevo.",
       "invalidMfaCode": "Introduce un código de autenticación válido de seis dígitos.",
-      "invalidSettingsUpdate": "Esta configuración de seguridad no se puede cambiar aquí."
+      "invalidSettingsUpdate": "Esta configuración de seguridad no se puede cambiar aquí.",
+      "userLimitExceeded": "Tu organización tiene más usuarios de los que permite su plan, por lo que ahora solo los administradores pueden iniciar sesión. Tu cuenta y tu progreso están a salvo. Ponte en contacto con tu administrador."
     }
   },
   "sessionRevocation": {
@@ -6702,6 +6703,10 @@
   "tenantInactive": {
     "title": "Organización deshabilitada",
     "description": "Este espacio de trabajo está actualmente inactivo. Si cree que se trata de un error, comuníquese con su administrador para restaurar el acceso."
+  },
+  "signInRestricted": {
+    "title": "Ahora solo los administradores pueden iniciar sesión",
+    "action": "Iniciar sesión como administrador"
   },
   "integrationApiKey": {
     "title": "Claves API de integración",

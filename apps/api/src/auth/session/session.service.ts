@@ -33,6 +33,8 @@ import {
   MFA_CHALLENGE_RESULT,
   SESSION_REDIS_KEY_PREFIXES,
 } from "./session.constants";
+import { UserLimitEnforcementRepository } from "./user-limit-enforcement.repository";
+import { UserLimitExceededException } from "./user-limit-exceeded.exception";
 
 import type {
   AuthContext,
@@ -56,6 +58,7 @@ export class SessionService {
     @Inject(REDIS_CLIENT) private readonly redisClient: RedisClient,
     private readonly outboxPublisher: OutboxPublisher,
     private readonly tenantDbRunnerService: TenantDbRunnerService,
+    private readonly userLimitEnforcementRepository: UserLimitEnforcementRepository,
   ) {}
 
   getUserMfaPolicy(tenantId: string, userId: string) {
@@ -107,13 +110,25 @@ export class SessionService {
     if (policy.required && !claims.mfaVerified && !allowMfa)
       throw new ForbiddenException(AUTH_ERROR_KEYS.MFA_REQUIRED);
 
+    // The routes open to a pending MFA session include logout, which must work for everyone.
+    if (!allowMfa) await this.assertUserLimitAllowsAccess(claims);
+
     return claims;
+  }
+
+  /** Rejects everyone but admins while the tenant has more users than its enforced limit allows. */
+  async assertUserLimitAllowsAccess({
+    tenantId,
+    userId,
+  }: Pick<MfaAssuranceIdentity, "tenantId" | "userId">): Promise<void> {
+    if (await this.userLimitEnforcementRepository.isUserKeptOut(tenantId, userId))
+      throw new UserLimitExceededException();
   }
 
   /**
    * Re-checks a credential derived from a browser session (e.g. a SCORM content grant): the session
-   * must still be active, the permissions it was issued with must still be current, and its MFA
-   * assurance must satisfy the current policy.
+   * must still be active, the permissions it was issued with must still be current, its MFA
+   * assurance must satisfy the current policy, and the user limit must not keep the user out.
    */
   async assertDerivedSessionAssurance(actor: CurrentUserType): Promise<void> {
     await this.sessionRevocationService.assertAccessTokenActive(actor);
@@ -124,6 +139,7 @@ export class SessionService {
     }
 
     await this.assertMfaAssurance(actor);
+    await this.assertUserLimitAllowsAccess(actor);
   }
 
   /** Rejects a credential issued without MFA once the owner's current policy requires MFA. */

@@ -6797,7 +6797,8 @@
       "mfaAlreadyEnabled": "Uwierzytelnianie dwuskładnikowe jest już włączone.",
       "mfaCodeAlreadyUsed": "Ten kod został już użyty. Poczekaj na nowy kod w aplikacji uwierzytelniającej i spróbuj ponownie.",
       "invalidMfaCode": "Wprowadź poprawny sześciocyfrowy kod uwierzytelniający.",
-      "invalidSettingsUpdate": "Tych ustawień bezpieczeństwa nie można tutaj zmienić."
+      "invalidSettingsUpdate": "Tych ustawień bezpieczeństwa nie można tutaj zmienić.",
+      "userLimitExceeded": "Twoja organizacja ma więcej użytkowników, niż pozwala jej plan, dlatego teraz mogą się logować tylko administratorzy. Twoje konto i postępy są bezpieczne. Skontaktuj się z administratorem."
     }
   },
   "sessionRevocation": {
@@ -6833,6 +6834,10 @@
   "tenantInactive": {
     "title": "Organizacja wyłączona",
     "description": "Ta przestrzeń jest obecnie nieaktywna. Jeśli uważasz, że to błąd, skontaktuj się z administratorem, aby przywrócić dostęp."
+  },
+  "signInRestricted": {
+    "title": "Teraz mogą się logować tylko administratorzy",
+    "action": "Zaloguj się jako administrator"
   },
   "integrationApiKey": {
     "title": "Klucze API integracji",

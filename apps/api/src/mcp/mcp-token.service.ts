@@ -103,6 +103,7 @@ export class McpTokenService {
       )
         return null;
       await this.sessionService.assertMfaAssurance({ userId, tenantId, mfaVerified });
+      await this.sessionService.assertUserLimitAllowsAccess({ userId, tenantId });
     } catch (error) {
       // A storage outage must not turn into invalid_grant and unlink the client.
       if (error instanceof UnauthorizedException || error instanceof ForbiddenException)

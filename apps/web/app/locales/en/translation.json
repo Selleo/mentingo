@@ -6746,7 +6746,8 @@
       "mfaAlreadyEnabled": "Two-factor authentication is already enabled.",
       "mfaCodeAlreadyUsed": "This code has already been used. Wait for a new code in your authenticator app and try again.",
       "invalidMfaCode": "Enter a valid six-digit authentication code.",
-      "invalidSettingsUpdate": "These security settings cannot be changed here."
+      "invalidSettingsUpdate": "These security settings cannot be changed here.",
+      "userLimitExceeded": "Your organization has more users than its plan allows, so only administrators can sign in right now. Your account and progress are safe. Please contact your administrator."
     }
   },
   "sessionRevocation": {
@@ -6782,6 +6783,10 @@
   "tenantInactive": {
     "title": "Organization Disabled",
     "description": "This workspace is currently inactive. If you believe this is a mistake, contact your administrator to restore access."
+  },
+  "signInRestricted": {
+    "title": "Only administrators can sign in right now",
+    "action": "Sign in as an administrator"
   },
   "integrationApiKey": {
     "title": "Integration API keys",

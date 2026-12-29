@@ -489,7 +489,7 @@
       "patch": {
         "operationId": "IntegrationController_updateTenant",
         "summary": "Update tenant via integration API",
-        "description": "Updates the target tenant's name, host, status, access end date, access ended page, or user capacity. Send accessEndsAt, accessEndedPageUrl or maxUsers as null to clear it. accessEndedPageUrl is an http(s) page shown instead of the inactive notice once accessEndsAt has passed. maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
+        "description": "Updates the target tenant's name, host, status, access end date, access ended page, or user capacity. Send accessEndsAt, accessEndedPageUrl, maxUsers or userLimitEnforcedFrom as null to clear it. From userLimitEnforcedFrom on, only the tenant's admins can sign in for as long as it has more users than its capacity allows; everyone else gets back in as soon as the numbers fit. accessEndedPageUrl is an http(s) page shown instead of the inactive notice once accessEndsAt has passed. maxUsers caps the tenant's users (archived and deleted users don't count; null means no limit) and maxUsersOverflowPercentage allows that many percent more, e.g. 200 with 10 allows 220.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
         "parameters": [
           {
             "name": "X-API-Key",
@@ -2810,6 +2810,17 @@
                       "minimum": 0,
                       "maximum": 100,
                       "type": "integer"
+                    },
+                    "userLimitEnforcedFrom": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -2820,7 +2831,8 @@
                     "accessEndsAt",
                     "accessEndedPageUrl",
                     "maxUsers",
-                    "maxUsersOverflowPercentage"
+                    "maxUsersOverflowPercentage",
+                    "userLimitEnforcedFrom"
                   ]
                 }
               },
@@ -3207,6 +3219,17 @@
                   "minimum": 0,
                   "maximum": 100,
                   "type": "integer"
+                },
+                "userLimitEnforcedFrom": {
+                  "anyOf": [
+                    {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -3217,7 +3240,8 @@
                 "accessEndsAt",
                 "accessEndedPageUrl",
                 "maxUsers",
-                "maxUsersOverflowPercentage"
+                "maxUsersOverflowPercentage",
+                "userLimitEnforcedFrom"
               ]
             }
           }
@@ -3412,6 +3436,17 @@
                 "maximum": 100,
                 "type": "integer"
               },
+              "userLimitEnforcedFrom": {
+                "anyOf": [
+                  {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "createdAt": {
                 "type": "string"
               },
@@ -3429,6 +3464,7 @@
               "accessEndedPageUrl",
               "maxUsers",
               "maxUsersOverflowPercentage",
+              "userLimitEnforcedFrom",
               "createdAt",
               "updatedAt"
             ]
@@ -3500,6 +3536,17 @@
             "minimum": 0,
             "maximum": 100,
             "type": "integer"
+          },
+          "userLimitEnforcedFrom": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -3573,6 +3620,17 @@
                 "maximum": 100,
                 "type": "integer"
               },
+              "userLimitEnforcedFrom": {
+                "anyOf": [
+                  {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "createdAt": {
                 "type": "string"
               },
@@ -3590,6 +3648,7 @@
               "accessEndedPageUrl",
               "maxUsers",
               "maxUsersOverflowPercentage",
+              "userLimitEnforcedFrom",
               "createdAt",
               "updatedAt"
             ]
@@ -4530,6 +4589,17 @@
                 "maximum": 100,
                 "type": "integer"
               },
+              "userLimitEnforcedFrom": {
+                "anyOf": [
+                  {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "createdAt": {
                 "type": "string"
               },
@@ -4547,6 +4617,7 @@
               "accessEndedPageUrl",
               "maxUsers",
               "maxUsersOverflowPercentage",
+              "userLimitEnforcedFrom",
               "createdAt",
               "updatedAt"
             ]

@@ -39,7 +39,10 @@ function buildService() {
     {} as never,
     resources as never,
     { assertUserSessionVersion: jest.fn() } as never,
-    { assertMfaAssurance: jest.fn().mockResolvedValue(undefined) } as never,
+    {
+      assertMfaAssurance: jest.fn().mockResolvedValue(undefined),
+      assertUserLimitAllowsAccess: jest.fn().mockResolvedValue(undefined),
+    } as never,
   );
   const identity = jest.spyOn(service, "resolveIdentity").mockResolvedValue("actor@example.com");
   return { service, repository, values, resources, identity };

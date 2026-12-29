@@ -6951,7 +6951,8 @@
       "mfaAlreadyEnabled": "Dviejų veiksnių autentifikavimas jau įjungtas.",
       "mfaCodeAlreadyUsed": "Šis kodas jau panaudotas. Palaukite naujo kodo autentifikavimo programėlėje ir bandykite dar kartą.",
       "invalidMfaCode": "Įveskite galiojantį šešių skaitmenų autentifikavimo kodą.",
-      "invalidSettingsUpdate": "Šių saugumo nustatymų čia keisti negalima."
+      "invalidSettingsUpdate": "Šių saugumo nustatymų čia keisti negalima.",
+      "userLimitExceeded": "Jūsų organizacija turi daugiau naudotojų, nei leidžia jos planas, todėl šiuo metu prisijungti gali tik administratoriai. Jūsų paskyra ir pažanga yra saugios. Susisiekite su administratoriumi."
     }
   },
   "sessionRevocation": {
@@ -6987,6 +6988,10 @@
   "tenantInactive": {
     "title": "Organizacija išjungta",
     "description": "Ši darbo sritis šiuo metu neaktyvi. Jei manote, kad tai klaida, susisiekite su administratoriumi, kad atkurtumėte prieigą."
+  },
+  "signInRestricted": {
+    "title": "Šiuo metu prisijungti gali tik administratoriai",
+    "action": "Prisijungti kaip administratoriui"
   },
   "integrationApiKey": {
     "title": "Integravimo API raktai",

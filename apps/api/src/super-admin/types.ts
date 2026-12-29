@@ -71,6 +71,7 @@ export type UpdateTenantRecord = {
   accessEndedPageUrl?: string | null;
   maxUsers?: number | null;
   maxUsersOverflowPercentage?: number;
+  userLimitEnforcedFrom?: string | null;
 };
 
 export type TenantAccessEndedPageResponse = Static<typeof tenantAccessEndedPageResponseSchema>;

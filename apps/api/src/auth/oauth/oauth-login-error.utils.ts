@@ -1,6 +1,8 @@
 import { AuthorizationError, InternalOAuthError, TokenError } from "passport-oauth2";
 import { match, P } from "ts-pattern";
 
+import { UserLimitExceededException } from "../session/user-limit-exceeded.exception";
+
 import { OAUTH_LOGIN_ERROR_KEYS, OAUTH_PROVIDER_DENIED_ERROR } from "./oauth-login.constants";
 import { OAuthLoginException, OAuthProviderDisabledException } from "./oauth-login.exception";
 
@@ -17,6 +19,10 @@ export const getOAuthLoginErrorKey = (
     .with(
       P.instanceOf(OAuthProviderDisabledException),
       () => OAUTH_LOGIN_ERROR_KEYS.PROVIDER_DISABLED,
+    )
+    .with(
+      P.instanceOf(UserLimitExceededException),
+      () => OAUTH_LOGIN_ERROR_KEYS.USER_LIMIT_EXCEEDED,
     )
     .with(
       P.union(

@@ -21,6 +21,7 @@ export const tenants = pgTable(
     accessEndedPageUrl: text("access_ended_page_url"),
     maxUsers: integer("max_users"),
     maxUsersOverflowPercentage: integer("max_users_overflow_percentage").notNull().default(0),
+    userLimitEnforcedFrom: timestampWithTimezone({ name: "user_limit_enforced_from" }),
     userCapacityAlertLevel: text("user_capacity_alert_level")
       .notNull()
       .$type<TenantUserCapacityAlertLevel>()
