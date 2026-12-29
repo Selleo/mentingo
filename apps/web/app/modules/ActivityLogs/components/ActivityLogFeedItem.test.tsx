@@ -46,6 +46,12 @@ describe("ActivityLogFeedItem", () => {
     );
   });
 
+  it("shows an arrow that marks the row as expandable", () => {
+    renderItem(activityLog);
+
+    expect(screen.getByRole("button").querySelector(".lucide-chevron-down")).toBeInTheDocument();
+  });
+
   it("shows the resource-name fallback when resolution fails", () => {
     renderItem({ ...activityLog, resourceName: null });
 

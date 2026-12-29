@@ -1,14 +1,16 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useNavigate } from "@remix-run/react";
+import { Navigate, useNavigate } from "@remix-run/react";
 import { ArrowRight } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 import { useCreateAiMentorPractice } from "~/api/mutations/useCreateAiMentorPractice";
+import { useAiMentorPracticeToday } from "~/api/queries/useAiMentorPracticeToday";
 import { FormTextareaField } from "~/components/Form/FormTextareaFiled";
 import { PageWrapper } from "~/components/PageWrapper";
 import { Button } from "~/components/ui/button";
 import { Form } from "~/components/ui/form";
+import Loader from "~/modules/common/Loader/Loader";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 
 import { AI_MENTOR_PRACTICE_HANDLES } from "../../../e2e/data/ai-mentor-practice/handles";
@@ -35,6 +37,7 @@ export function AiMentorPracticeForm() {
   const navigate = useNavigate();
   const language = useLanguageStore((state) => state.language);
   const { mutateAsync: createPractice, isPending } = useCreateAiMentorPractice();
+  const { data: practiceToday, isLoading } = useAiMentorPracticeToday();
   const form = useForm<PracticeFormValues>({
     resolver: zodResolver(createPracticeFormSchema(t("common.validation.required"))),
     defaultValues: {
@@ -46,6 +49,10 @@ export function AiMentorPracticeForm() {
     const created = await createPractice({ ...values, language });
     navigate(`/ai-mentor/practice/${created.id}`, { replace: true });
   };
+
+  // Only one practice a day is allowed; a second scenario would be discarded by the API.
+  if (practiceToday) return <Navigate to={`/ai-mentor/practice/${practiceToday.id}`} replace />;
+  if (isLoading) return <Loader />;
 
   return (
     <PageWrapper
