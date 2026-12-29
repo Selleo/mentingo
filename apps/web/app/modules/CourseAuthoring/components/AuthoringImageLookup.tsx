@@ -6,6 +6,7 @@ import { useAuthoringAssetPreviewUrls } from "~/api/queries/useAuthoringAssetPre
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "~/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
+import { Skeleton } from "~/components/ui/skeleton";
 import { cn } from "~/lib/utils";
 
 import {
@@ -254,6 +255,13 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
   const available = canAttach(chosen);
   const uploaded = useRef(new Map<string, string>());
   const locked = Boolean(disabled || busy || (pending && !failed));
+  const preparing = attaching || Boolean(pending && !failed && !ready);
+  const searchByQuery = !pageIds && (pageIds === undefined || useFallback);
+  const searching = busy && allowedSearch && searchByQuery && !attaching;
+  const loading = busy || cover.loading || previews.loadingAssetIds.length > 0;
+  const hasImages = Boolean(
+    cover.image || images.length || allResults.length || figureIds.some((id) => previews.urls[id]),
+  );
 
   useEffect(() => {
     const abort = new AbortController();
@@ -269,7 +277,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
       setBusy(true);
       try {
         if (allowedSearch) {
-          if (pageIds === "" && !useFallback) return;
+          if (!pageIds && !searchByQuery) return;
           if (secondSubject) {
             const searches = await Promise.allSettled(
               [query, secondSubject].map((term) => searchCommons(term, abort.signal)),
@@ -318,7 +326,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
     scopedIds,
     pageIds,
     secondSubject,
-    useFallback,
+    searchByQuery,
   ]);
 
   useEffect(() => {
@@ -446,7 +454,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
   });
 
   return (
-    <div className="w-full space-y-2" aria-busy={busy}>
+    <div className="w-full space-y-2" aria-busy={loading || preparing}>
       {preview && (
         <Dialog
           open
@@ -538,21 +546,24 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
           </Button>
         </div>
       )}
-      {(busy ||
-        cover.loading ||
-        previews.loadingAssetIds.length > 0 ||
-        (pending && !failed && !ready)) && (
+      {(preparing || (searching && !hasImages)) && (
         <div role="status" className="flex items-center gap-2 py-2 text-sm text-neutral-600">
           <LoaderCircle aria-hidden className="size-4 text-primary-600 motion-safe:animate-spin" />
-          {attaching || pending
-            ? t("courseAuthoring.images.preparing")
-            : t("courseAuthoring.images.loading")}
+          {preparing ? t("courseAuthoring.images.preparing") : t("courseAuthoring.images.loading")}
         </div>
+      )}
+      {loading && !hasImages && !preparing && !searching && (
+        <Skeleton
+          className="h-32 w-44 max-w-full rounded-lg motion-reduce:animate-none"
+          role="status"
+          aria-label={t("common.button.loading")}
+        />
       )}
       {(error || cover.failed || failed || previews.failedAssetIds.length > 0) && (
         <p role="alert">{t("courseAuthoring.images.failed")}</p>
       )}
-      {!busy &&
+      {!loading &&
+        !preparing &&
         !("scope" in lookup) &&
         !error &&
         !gallery?.some(

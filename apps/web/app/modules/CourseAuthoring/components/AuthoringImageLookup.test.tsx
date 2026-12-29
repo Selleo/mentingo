@@ -507,3 +507,42 @@ it("keeps both authorized Commons subjects selectable when no gallery was return
   await user.click(second);
   expect(screen.getByRole("button", { name: /\(2\)/ })).toBeEnabled();
 });
+
+it("does not announce a search or an empty result while the rest of a supplied gallery loads", () => {
+  vi.spyOn(assetPreviews, "useAuthoringAssetPreviewUrls").mockReturnValue({
+    urls: { first: "blob:ready" },
+    loadingAssetIds: ["second"],
+    failedAssetIds: [],
+    isRetrying: false,
+    retryFailedPreviews: vi.fn(),
+  });
+  const gallery = ["first", "second"].map((assetId) => ({
+    assetId,
+    provider: "Web" as const,
+    landing: "https://example.org/",
+    title: assetId,
+    digest: "b".repeat(64),
+    recommended: false,
+  }));
+  renderWith({ withQuery: true }).render(
+    <ImageLookupContext.Provider
+      value={{
+        course: { courseId: "course", language: "en", chapters: [] },
+        sessionId: "session",
+        requests: [],
+        web: true,
+        sources: [],
+        upload: vi.fn(),
+      }}
+    >
+      <AuthoringImageLookup
+        lookup={{ query: "roofs", literalQuery: true, gallery }}
+        requestId="req"
+        disabled={false}
+        submit={vi.fn()}
+      />
+    </ImageLookupContext.Provider>,
+  );
+  expect(screen.getByRole("button", { name: /first/ })).toBeEnabled();
+  expect(screen.queryByText(/Looking for images|No eligible images/)).toBeNull();
+});
