@@ -7,13 +7,13 @@ import {
   buildOverviewQueries,
   selectActiveOverviewQuery,
 } from "../utils/competenciesOverview.utils";
-import { PICKER_PAGE } from "../utils/competenciesPicker.utils";
+import { SELECTED_RECORDS_PAGE } from "../utils/competenciesPicker.utils";
 
 import type { CompetenciesOverviewQueryOptions } from "./competencies-hooks.types";
 
 export function useCompetenciesOverviewData(options: CompetenciesOverviewQueryOptions) {
   const search = useDebounce(options.search.trim());
-  const tracks = useCompetencyTracks(PICKER_PAGE).data?.data ?? [];
+  const tracks = useCompetencyTracks(SELECTED_RECORDS_PAGE).data?.data ?? [];
   const queries = buildOverviewQueries({ ...options, search }, tracks);
   const peopleQuery = useCompetencyPeople(queries.people, queries.peopleEnabled);
   const matrixQuery = useCompetencyMatrix(queries.matrix, queries.matrixEnabled);

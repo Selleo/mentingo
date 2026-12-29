@@ -33,7 +33,7 @@ function ReportPathCard({
   };
 
   return (
-    <li className="flex flex-col rounded-lg border border-neutral-200 bg-white">
+    <li className="flex flex-col rounded-mds-card border border-mds-border bg-mds-bg-surface">
       <div className="flex items-start gap-3 p-5">
         <Route className="mt-0.5 size-5 shrink-0 text-primary-700" aria-hidden="true" />
         <div className="min-w-0 flex-1">

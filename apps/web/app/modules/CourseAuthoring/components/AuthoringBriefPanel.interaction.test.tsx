@@ -507,7 +507,7 @@ describe("AuthoringBriefPanel", () => {
     expect(pendingAttachment).toHaveTextContent("guide.pdf");
     expect(pendingAttachment).not.toHaveTextContent("Uploading");
     expect(pendingAttachment.textContent?.match(/guide\.pdf/g)).toHaveLength(1);
-    expect(pendingAttachment.querySelector(".rounded-lg.border")).not.toBeNull();
+    expect(pendingAttachment.querySelector(".rounded-mds-card.border")).not.toBeNull();
     expect(pendingAttachment.querySelector(".animate-spin")).not.toBeNull();
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Stop generation" })).not.toBeInTheDocument();

@@ -28,10 +28,11 @@ export const COURSES_INLINE_EDIT_HANDLES = {
 
 export const COURSES_VIEW_TOGGLE_HANDLES = {
   TOGGLE: "courses-view-toggle",
-  option: (view: "catalogue" | "table") => `courses-view-toggle-${view}`,
+  option: (view: "catalogue" | "table" | "paths") => `courses-view-toggle-${view}`,
 } as const;
 
 export const COURSES_PAGE_HANDLES = {
+  CATEGORIES_LINK: "courses-page-categories-link",
   PAGE: "courses-page",
   MODERN_VIEW: "courses-page-modern-view",
   LEGACY_VIEW: "courses-page-legacy-view",

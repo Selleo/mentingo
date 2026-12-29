@@ -71,7 +71,7 @@ describe("ChatMessage", () => {
     );
 
     const content = screen.getByTestId("default-user-message-content");
-    expect(content).toHaveClass("px-4", "py-2", "bg-primary-100");
+    expect(content).toHaveClass("px-4", "py-2", "bg-brand", "text-contrast");
   });
 
   it("allows a custom content node to own its user message surface", () => {
@@ -86,7 +86,7 @@ describe("ChatMessage", () => {
     );
 
     const content = screen.getByTestId("custom-user-message-content");
-    expect(content).not.toHaveClass("px-4", "py-2", "bg-primary-100");
+    expect(content).not.toHaveClass("px-4", "py-2", "bg-brand");
     expect(content.firstElementChild).toHaveClass("px-4", "py-2", "bg-primary-100");
   });
 

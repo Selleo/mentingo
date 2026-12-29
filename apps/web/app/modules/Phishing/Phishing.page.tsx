@@ -20,7 +20,9 @@ import { cn } from "~/lib/utils";
 import { formatLocalizedDate } from "~/utils/formatLocalizedDate";
 
 import { PhishingStatusBadge } from "./PhishingBadges";
+import { getLatestCampaign } from "./phishingCampaigns.utils";
 import { PhishingGate } from "./PhishingGate";
+import { PhishingLatestCampaign } from "./PhishingLatestCampaign";
 import { PhishingError, PhishingHeader, PhishingLoading } from "./PhishingStates";
 
 function Campaigns() {
@@ -33,6 +35,7 @@ function Campaigns() {
     PERMISSIONS.COURSE_ENROLLMENT,
   ]);
   const canReport = hasPermission(user?.permissions ?? [], PERMISSIONS.PHISHING_REPORT_READ);
+  const latestCampaign = getLatestCampaign(data ?? []);
   const openReport = (id: string) => {
     if (canReport) navigate(`/phishing/${id}`);
   };
@@ -40,7 +43,7 @@ function Campaigns() {
   if (isError) return <PhishingError onRetry={() => void refetch()} />;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-mds-24">
       <PhishingHeader
         title={t("phishing.title")}
         description={t("phishing.description")}
@@ -55,10 +58,12 @@ function Campaigns() {
           )
         }
       />
-      <Table className="border bg-neutral-50" aria-label={t("phishing.title")}>
+      {canReport && latestCampaign && <PhishingLatestCampaign campaign={latestCampaign} />}
+      <Table aria-label={t("phishing.title")}>
         <TableHeader>
           <TableRow>
             <TableHead>{t("phishing.columns.name")}</TableHead>
+            <TableHead>{t("phishing.scenario")}</TableHead>
             <TableHead className="w-40">{t("phishing.columns.status")}</TableHead>
             <TableHead>{t("phishing.columns.sendWindow")}</TableHead>
           </TableRow>
@@ -66,14 +71,14 @@ function Campaigns() {
         <TableBody>
           {isPending && (
             <TableRow>
-              <TableCell colSpan={3}>
+              <TableCell colSpan={4}>
                 <PhishingLoading />
               </TableCell>
             </TableRow>
           )}
           {!isPending && !data?.length && (
             <TableRow>
-              <TableCell colSpan={3} className="py-12 text-center text-muted-foreground">
+              <TableCell colSpan={4} className="py-12 text-center text-muted-foreground">
                 {t("phishing.empty")}
               </TableCell>
             </TableRow>
@@ -90,10 +95,15 @@ function Campaigns() {
               }}
               className={cn(
                 canReport &&
-                  "cursor-pointer hover:bg-neutral-50 focus-visible:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                  "cursor-pointer hover:bg-mds-bg-surface focus-visible:bg-mds-bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
               )}
             >
-              <TableCell className="text-sm">{campaign.name}</TableCell>
+              <TableCell className="text-sm font-bold text-mds-text">{campaign.name}</TableCell>
+              <TableCell className="text-sm text-mds-text-body">
+                {t(`phishing.scenarios.${campaign.scenarioId}.name`, {
+                  defaultValue: campaign.scenarioId,
+                })}
+              </TableCell>
               <TableCell>
                 <PhishingStatusBadge status={campaign.status} />
               </TableCell>

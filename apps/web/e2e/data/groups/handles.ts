@@ -51,5 +51,6 @@ export const CREATE_GROUP_PAGE_HANDLES = {
 export const GROUP_PAGE_HANDLES = {
   DIRECTORY_SYNCED_NOTICE: "group-directory-synced-notice",
   PAGE: "group-page",
+  MEMBERS: "group-page-members",
   HEADING: "group-page-heading",
 } as const;

@@ -76,6 +76,9 @@ vi.mock("~/modules/ContentMarketplace/components/ContentMarketplaceCoursesRow", 
 vi.mock("~/modules/Courses/components/CoursesViewToggle", () => ({
   CoursesViewToggle: () => null,
 }));
+vi.mock("~/modules/Courses/hooks/useCoursesViews", () => ({
+  useCoursesViews: () => ["catalogue"],
+}));
 vi.mock("./admin/AddCategoryRow", () => ({
   AddCategoryRow: () => <button type="button">+ Dodaj kategorię</button>,
 }));

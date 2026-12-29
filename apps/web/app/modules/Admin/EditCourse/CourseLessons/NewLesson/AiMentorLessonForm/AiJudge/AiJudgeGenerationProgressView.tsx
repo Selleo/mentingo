@@ -39,7 +39,7 @@ export const AiJudgeGenerationProgressView = ({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-lg border border-neutral-200 bg-white p-5">
+      <section className="rounded-mds-card border border-mds-border bg-mds-bg-surface p-5">
         <div className="flex items-start gap-4">
           <LoaderCircle
             className="mt-0.5 size-6 shrink-0 animate-spin text-primary-700"

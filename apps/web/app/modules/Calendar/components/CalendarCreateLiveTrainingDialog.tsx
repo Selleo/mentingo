@@ -193,7 +193,7 @@ export function CalendarCreateLiveTrainingDialog({
               <button
                 type="button"
                 data-testid={CALENDAR_HANDLES.CREATE_LIVE_TRAINING_OPTION}
-                className="flex w-full items-center gap-3 rounded-lg border border-neutral-200 bg-white p-4 text-left transition-colors hover:border-primary-300 hover:bg-primary-50"
+                className="flex w-full items-center gap-3 rounded-mds-card border border-mds-border bg-mds-bg-surface p-4 text-left transition-colors hover:border-primary-300 hover:bg-primary-50"
                 onClick={() => setMode(CALENDAR_CREATE_MODES.LIVE_TRAINING)}
               >
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-100 text-primary-700">

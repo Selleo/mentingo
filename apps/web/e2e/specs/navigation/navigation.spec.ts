@@ -1,10 +1,12 @@
 import { USER_ROLE } from "~/config/userRoles";
 
+import { COURSES_VIEW_TOGGLE_HANDLES } from "../../data/courses/handles";
 import {
   NAVIGATION_HANDLES,
   PROVIDER_INFORMATION_PAGE_HANDLES,
 } from "../../data/navigation/handles";
 import { SETTINGS_PAGE_HANDLES } from "../../data/settings/handles";
+import { PEOPLE_VIEW_SWITCH_HANDLES } from "../../data/users/handles";
 import { expect, test } from "../../fixtures/test.fixture";
 import { clickHandleAndExpectUrlFlow } from "../../flows/click-handle-and-expect-url.flow";
 import { openManageMenuFlow } from "../../flows/navigation/open-manage-menu.flow";
@@ -15,21 +17,25 @@ const ROLE_NAVIGATION_EXPECTATIONS = [
   {
     role: USER_ROLE.admin,
     title: "admin",
+    canManagePeople: true,
     canSeeManage: true,
   },
   {
     role: USER_ROLE.contentCreator,
     title: "content creator",
-    canSeeManage: false,
+    canManagePeople: false,
+    // Reports live in the Manage section and content creators can read them.
+    canSeeManage: true,
   },
   {
     role: USER_ROLE.student,
     title: "student",
+    canManagePeople: false,
     canSeeManage: false,
   },
 ] as const;
 
-for (const { role, title, canSeeManage } of ROLE_NAVIGATION_EXPECTATIONS) {
+for (const { role, title, canManagePeople, canSeeManage } of ROLE_NAVIGATION_EXPECTATIONS) {
   test(`${title} can navigate the sidebar`, async ({ withWorkerPage }) => {
     await withWorkerPage(role, async ({ page }) => {
       await prepareNavigationPageFlow(page);
@@ -40,25 +46,37 @@ for (const { role, title, canSeeManage } of ROLE_NAVIGATION_EXPECTATIONS) {
         "page",
       );
 
-      if (canSeeManage) {
+      if (canManagePeople) {
         await openManageMenuFlow(page);
 
         await clickHandleAndExpectUrlFlow(page, NAVIGATION_HANDLES.USERS_LINK, "/admin/users");
         await clickHandleAndExpectUrlFlow(page, NAVIGATION_HANDLES.COURSES_LINK, "/courses");
 
         await openManageMenuFlow(page);
-        await clickHandleAndExpectUrlFlow(page, NAVIGATION_HANDLES.GROUPS_LINK, "/admin/groups");
-        await clickHandleAndExpectUrlFlow(page, NAVIGATION_HANDLES.COURSES_LINK, "/courses");
-
-        await openManageMenuFlow(page);
+        await clickHandleAndExpectUrlFlow(page, NAVIGATION_HANDLES.USERS_LINK, "/admin/users");
         await clickHandleAndExpectUrlFlow(
           page,
-          NAVIGATION_HANDLES.CATEGORIES_LINK,
-          "/admin/categories",
+          PEOPLE_VIEW_SWITCH_HANDLES.option("groups"),
+          "/admin/groups",
+        );
+        await expect(page.getByTestId(NAVIGATION_HANDLES.USERS_LINK)).toHaveAttribute(
+          "aria-current",
+          "page",
+        );
+        await clickHandleAndExpectUrlFlow(page, NAVIGATION_HANDLES.COURSES_LINK, "/courses");
+
+        await clickHandleAndExpectUrlFlow(
+          page,
+          COURSES_VIEW_TOGGLE_HANDLES.option("paths"),
+          "/development-paths",
         );
       } else {
-        await expect(page.getByTestId(NAVIGATION_HANDLES.MANAGE_TOGGLE)).toHaveCount(0);
+        await expect(page.getByTestId(NAVIGATION_HANDLES.USERS_LINK)).toHaveCount(0);
       }
+
+      await expect(page.getByTestId(NAVIGATION_HANDLES.MANAGE_TOGGLE)).toHaveCount(
+        canSeeManage ? 1 : 0,
+      );
     });
   });
 

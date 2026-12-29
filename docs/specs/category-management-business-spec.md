@@ -28,7 +28,7 @@ Teams keep their learning catalogue understandable without maintaining a second 
 
 ## How It Works
 
-An administrator maintains categories from the administration list and can open a category to edit its name or translations. Course creators then choose the maintained category when creating or editing learning content. When a category becomes obsolete, an administrator deletes it after moving or updating any courses that still rely on it.
+An administrator opens category management from the courses table, from the category filter in the course catalogue or from a course's category field, maintains the list and can open a category to edit its name or translations. A Courses button in the page header and the breadcrumbs lead back to the courses table. Course creators then choose the maintained category when creating or editing learning content. When a category becomes obsolete, an administrator deletes it after moving or updating any courses that still rely on it.
 
 Each tenant manages its own categories. Category titles are shown in the requested supported language, falling back to the category's base language when a translation is unavailable.
 

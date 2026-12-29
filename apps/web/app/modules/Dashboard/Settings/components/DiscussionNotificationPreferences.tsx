@@ -22,16 +22,19 @@ const PREFERENCES: { preference: DiscussionNotificationPreference; translationKe
 
 type DiscussionNotificationPreferencesProps = {
   settings: UserSettings;
+  isStacked?: boolean;
 };
 
 export function DiscussionNotificationPreferences({
   settings,
+  isStacked,
 }: DiscussionNotificationPreferencesProps) {
   const { t } = useTranslation();
   const { mutate: updatePreferences, isPending } = useUpdateNotificationPreferences();
 
   return (
     <SettingsSection
+      isStacked={isStacked}
       data-testid={SETTINGS_PAGE_HANDLES.DISCUSSION_NOTIFICATIONS_CARD}
       title={t("discussionNotifications.preferences.title")}
       contentClassName="flex flex-col divide-y divide-mds-border"

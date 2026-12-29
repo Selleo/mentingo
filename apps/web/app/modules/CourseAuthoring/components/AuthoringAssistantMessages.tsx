@@ -600,7 +600,7 @@ const ChatErrorNotice = ({ error, onRetry }: { error: Error; onRetry?: () => voi
     <div
       role="alert"
       title={error.message}
-      className="ml-[52px] flex max-w-xl items-center gap-3 rounded-xl border border-neutral-200 bg-white px-3 py-2.5 shadow-sm"
+      className="ml-[52px] flex max-w-xl items-center gap-3 rounded-mds-card border border-mds-border bg-mds-bg-surface px-3 py-2.5 shadow-sm"
       data-testid="course-authoring-chat-error"
     >
       <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-error-50 text-error-600">
@@ -673,7 +673,7 @@ export const AuthoringAssistantMessages = ({
         {attachedSources.map((source) => (
           <span
             key={source.id}
-            className="inline-flex max-w-sm items-center gap-2 rounded-lg border border-neutral-200 bg-white px-2.5 py-2 text-left text-xs text-foreground shadow-sm"
+            className="inline-flex max-w-sm items-center gap-2 rounded-mds-card border border-mds-border bg-mds-bg-surface px-2.5 py-2 text-left text-xs text-foreground shadow-sm"
           >
             <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary-50 text-primary-700">
               <FileText className="size-3.5" aria-hidden="true" />

@@ -38,7 +38,7 @@ For compliance-oriented learning programs, the feature gives HR and L&D a tenant
 
 ## How It Works
 
-An administrator opens `/admin/activity-logs` from the admin navigation. Mentingo loads the latest logs in a table, displays the resource type and readable resource name, lets the admin search across actor and event details, narrow the view by resource, one or more actions, or date, and provides pagination for longer histories. Selecting the details control expands a row so the admin can inspect the resource name and ID alongside any event metadata.
+An administrator opens `/admin/activity-logs` from the admin navigation. Mentingo lists the latest events by day, each as a short sentence with the person, the action, the resource type and the readable resource name, lets the admin search across actor and event details, narrow the view by resource, one or more actions, or date, and provides pagination for longer histories. Selecting an event expands it so the admin can inspect the resource ID alongside any event metadata.
 
 For audit consistency, Mentingo prefers a name captured when the event happened. If the log does not contain one, it resolves the current tenant-scoped resource from the stored resource ID. If the resource no longer exists and no historical name was captured, the page clearly marks the name as unavailable while preserving the ID for investigation.
 

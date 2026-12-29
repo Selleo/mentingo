@@ -39,11 +39,13 @@ const renderSection = ({ collapsed = false }: { collapsed?: boolean } = {}) => {
 };
 
 beforeEach(() => {
-  useNavigationStore.setState({ expandedMenus: [] });
+  useNavigationStore.setState({ collapsedSections: [] });
 });
 
 describe("ExpandableNavigationMenu keyboard order", () => {
   it("gives the group trigger a single Tab stop", async () => {
+    useNavigationStore.setState({ collapsedSections: ["Info"] });
+
     const user = userEvent.setup();
 
     renderSection();
@@ -59,27 +61,27 @@ describe("ExpandableNavigationMenu keyboard order", () => {
 });
 
 describe("ExpandableNavigationMenu section", () => {
-  it("shows and hides every item of the section from its name", async () => {
+  it("starts open and hides and shows every item from its name", async () => {
     const user = userEvent.setup();
 
     renderSection();
 
     const toggle = await screen.findByRole("button", { name: "Manage" });
 
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("link", { name: "Courses" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Groups" })).toBeVisible();
+
+    await user.click(toggle);
+
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("link", { name: "Courses" })).not.toBeInTheDocument();
+    expect(useNavigationStore.getState().collapsedSections).toEqual(["Info"]);
 
     await user.click(toggle);
 
     expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("link", { name: "Courses" })).toBeVisible();
-    expect(screen.getByRole("link", { name: "Groups" })).toBeVisible();
-    expect(useNavigationStore.getState().expandedMenus).toEqual(["Info"]);
-
-    await user.click(toggle);
-
-    expect(toggle).toHaveAttribute("aria-expanded", "false");
-    expect(useNavigationStore.getState().expandedMenus).toEqual([]);
+    expect(useNavigationStore.getState().collapsedSections).toEqual([]);
   });
 
   it("keeps every item reachable in the collapsed sidebar without a section toggle", async () => {

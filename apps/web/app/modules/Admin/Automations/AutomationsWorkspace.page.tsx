@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useCurrentUser } from "~/api/queries/useCurrentUser";
 import { hasPermission } from "~/common/permissions/permission.utils";
 import { PageWrapper } from "~/components/PageWrapper";
+import { tabNavListClassName, tabNavTriggerClassName } from "~/components/ui/tab-nav";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 
 import { EMAIL_TEMPLATES_HANDLES } from "../../../../e2e/data/email-templates/handles";
@@ -67,21 +68,19 @@ export default function AutomationsWorkspacePage() {
         onValueChange={(tab) => setSearchParams({ tab })}
         className="space-y-6"
       >
-        <div className="overflow-x-auto border-b">
-          <TabsList className="h-auto min-w-max justify-start gap-2 rounded-none bg-transparent p-0">
-            {tabs.map(({ value, label, icon: Icon }) => (
-              <TabsTrigger
-                key={value}
-                value={value}
-                data-testid={EMAIL_TEMPLATES_HANDLES.WORKSPACE_TAB(value)}
-                className="gap-2 rounded-none border-b-2 border-transparent px-4 py-3 data-[state=active]:border-primary-600 data-[state=active]:bg-transparent data-[state=active]:text-primary-700 data-[state=active]:shadow-none"
-              >
-                <Icon className="size-4" aria-hidden="true" />
-                {label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
+        <TabsList className={tabNavListClassName}>
+          {tabs.map(({ value, label, icon: Icon }) => (
+            <TabsTrigger
+              key={value}
+              value={value}
+              data-testid={EMAIL_TEMPLATES_HANDLES.WORKSPACE_TAB(value)}
+              className={tabNavTriggerClassName}
+            >
+              <Icon className="size-4" aria-hidden="true" />
+              {label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
         {tabs.map(({ value, Content }) => (
           <TabsContent key={value} value={value} className="m-0">
             <Content />

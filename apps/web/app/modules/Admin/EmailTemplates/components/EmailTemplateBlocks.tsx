@@ -251,12 +251,15 @@ export function EmailTemplateBlocks({
       }}
     >
       <div
-        className={cn("grid overflow-hidden rounded-lg border bg-white", {
-          "lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)_320px]":
-            !isPreviewMode && !embedded,
-          "creator-email-editor": embedded && !isPreviewMode,
-          "border-0 rounded-none": previewOnly,
-        })}
+        className={cn(
+          "grid overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface",
+          {
+            "lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)_320px]":
+              !isPreviewMode && !embedded,
+            "creator-email-editor": embedded && !isPreviewMode,
+            "border-0 rounded-none": previewOnly,
+          },
+        )}
       >
         <EmailTemplateBlockSidebar
           variables={variables}

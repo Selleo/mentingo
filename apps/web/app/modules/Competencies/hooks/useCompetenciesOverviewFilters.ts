@@ -7,10 +7,10 @@ import { OVERVIEW_VIEWS } from "../utils/competenciesOverview.utils";
 import type { CompetencyReadiness } from "../competencies.types";
 import type { OverviewView } from "../utils/competenciesOverview.utils";
 
-export function useCompetenciesOverviewFilters() {
+export function useCompetenciesOverviewFilters(initialView: OverviewView) {
   const [trackFilter, setTrackFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState<CompetencyReadiness | null>(null);
-  const [view, setView] = useState<OverviewView>(OVERVIEW_VIEWS.LIST);
+  const [view, setView] = useState<OverviewView>(initialView);
   const { pagination, setSearch, setPage, setPerPage } = usePaginationReducer({ perPage: 20 });
 
   const resetPage = () => setPage(1);

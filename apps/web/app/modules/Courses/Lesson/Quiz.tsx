@@ -380,7 +380,7 @@ export const Quiz = ({ lesson, userId }: QuizProps) => {
           {quizAttempt && secondsLeft !== null && (
             <div
               className={cn(
-                "sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-neutral-200 bg-white px-4 py-2",
+                "sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-mds-card border border-mds-border bg-mds-bg-surface px-4 py-2",
                 { "border-error-500 bg-error-50 text-error-700": isWarning },
               )}
             >

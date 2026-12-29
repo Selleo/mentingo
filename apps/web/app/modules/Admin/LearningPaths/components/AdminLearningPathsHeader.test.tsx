@@ -7,7 +7,6 @@ import { AdminLearningPathsHeader } from "./AdminLearningPathsHeader";
 
 const { pageContext } = vi.hoisted(() => ({
   pageContext: {
-    totalPaths: 0,
     canCreateLearningPaths: true,
     canImportLearningPaths: true,
     openCreateCard: vi.fn(),

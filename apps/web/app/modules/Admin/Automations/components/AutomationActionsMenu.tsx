@@ -6,9 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { useArchiveAutomation } from "~/api/mutations/automations/useArchiveAutomation";
 import { useDeleteAutomation } from "~/api/mutations/automations/useDeleteAutomation";
-import { useDisableAutomation } from "~/api/mutations/automations/useDisableAutomation";
 import { useDuplicateAutomation } from "~/api/mutations/automations/useDuplicateAutomation";
-import { useEnableAutomation } from "~/api/mutations/automations/useEnableAutomation";
 import { Button } from "~/components/ui/button";
 import {
   DropdownMenu,
@@ -19,6 +17,8 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { cn } from "~/lib/utils";
+
+import { useAutomationStatusToggle } from "../hooks/useAutomationStatusToggle";
 
 import { DeleteAutomationDialog } from "./DeleteAutomationDialog";
 
@@ -32,24 +32,16 @@ export function AutomationActionsMenu({ automation }: { automation: AutomationDt
   const navigate = useNavigate();
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const { mutateAsync: deleteAutomation, isPending: isDeleting } = useDeleteAutomation();
-  const { mutateAsync: enableAutomation, isPending: isEnabling } = useEnableAutomation();
-  const { mutateAsync: disableAutomation, isPending: isDisabling } = useDisableAutomation();
+  const {
+    isEnabled,
+    canToggle,
+    isPending: isToggling,
+    toggle,
+  } = useAutomationStatusToggle(automation);
   const { mutateAsync: archiveAutomation, isPending: isArchiving } = useArchiveAutomation();
   const { mutateAsync: duplicateAutomation, isPending: isDuplicating } = useDuplicateAutomation();
-  const isBusy = isEnabling || isDisabling || isArchiving || isDuplicating || isDeleting;
+  const isBusy = isToggling || isArchiving || isDuplicating || isDeleting;
   const isArchived = automation.status === AUTOMATION_STATUSES.ARCHIVED;
-  const isEnabled = automation.status === AUTOMATION_STATUSES.ENABLED;
-  const cannotEnable = automation.hasUnappliedChanges || !automation.appliedDefinition;
-
-  async function toggleAutomationStatus() {
-    if (isEnabled) {
-      await disableAutomation(automation.id);
-
-      return;
-    }
-
-    await enableAutomation(automation.id);
-  }
 
   async function duplicateAutomationAndOpenEditor() {
     const duplicate = await duplicateAutomation(automation.id);
@@ -81,8 +73,8 @@ export function AutomationActionsMenu({ automation }: { automation: AutomationDt
           </DropdownMenuItem>
           <DropdownMenuItem
             className={menuItemClassName}
-            disabled={isBusy || isArchived || (!isEnabled && cannotEnable)}
-            onSelect={() => void toggleAutomationStatus().catch(() => undefined)}
+            disabled={isBusy || !canToggle}
+            onSelect={toggle}
           >
             {isEnabled ? <PowerOff className="size-4" /> : <Power className="size-4" />}
             {t(isEnabled ? "automations.disable" : "automations.enable")}

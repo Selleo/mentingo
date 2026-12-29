@@ -324,7 +324,7 @@ const EditCourse = () => {
         value={EDIT_COURSE_TABS.CURRICULUM}
         className="flex h-full flex-col gap-y-4"
       >
-        <div className="flex w-full flex-col gap-y-4 rounded-lg border border-gray-200 bg-white p-mds-16 shadow-md sm:px-8 sm:py-6">
+        <div className="flex w-full flex-col gap-y-4 rounded-mds-card border border-mds-border bg-mds-bg-surface p-mds-16 shadow-md sm:px-8 sm:py-6">
           <div className="flex flex-wrap items-center justify-between gap-y-mds-12">
             <h4
               data-testid={EDIT_COURSE_PAGE_HANDLES.HEADING}

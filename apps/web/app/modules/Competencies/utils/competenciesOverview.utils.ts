@@ -3,6 +3,7 @@ import { match } from "ts-pattern";
 import { COMPETENCY_READINESS } from "./competenciesReadiness.utils";
 
 import type {
+  CompetencyMatrixPage,
   CompetencyPersonTrack,
   CompetencyTrackItem,
   CompetencyReadiness,
@@ -10,11 +11,42 @@ import type {
 import type { CompetenciesOverviewQueryOptions } from "../hooks/competencies-hooks.types";
 
 export const OVERVIEW_VIEWS = {
-  LIST: "list",
   MATRIX: "matrix",
+  LIST: "list",
 } as const;
 
 export type OverviewView = (typeof OVERVIEW_VIEWS)[keyof typeof OVERVIEW_VIEWS];
+
+export const MATRIX_STATUSES = {
+  MET: "met",
+  MISSING: "missing",
+  EXPIRING: "expiring",
+} as const;
+
+export type MatrixStatus = (typeof MATRIX_STATUSES)[keyof typeof MATRIX_STATUSES];
+
+type MatrixCell = CompetencyMatrixPage["data"][number]["cells"][number];
+
+export const getMatrixStatus = (
+  cell: Pick<MatrixCell, "met" | "expiring"> | undefined,
+): MatrixStatus => {
+  if (!cell?.met) return MATRIX_STATUSES.MISSING;
+  return cell.expiring ? MATRIX_STATUSES.EXPIRING : MATRIX_STATUSES.MET;
+};
+
+/** Share of the profile's requirements a person meets, 0–100. */
+export const getMatrixReadiness = (cells: Pick<MatrixCell, "met">[]) =>
+  cells.length ? Math.round((cells.filter(({ met }) => met).length / cells.length) * 100) : 0;
+
+/** The matrix shows one profile, so it opens on the one that covers the most people. */
+export const getDefaultMatrixTrackId = (
+  tracks: Pick<CompetencyTrackItem, "id" | "assignedPeopleCount">[],
+) =>
+  tracks.reduce<(typeof tracks)[number] | undefined>(
+    (largest, track) =>
+      !largest || track.assignedPeopleCount > largest.assignedPeopleCount ? track : largest,
+    undefined,
+  )?.id ?? "";
 
 export const tableHeadClassName = "details-md text-neutral-800";
 
@@ -41,7 +73,7 @@ export function buildOverviewQueries(
   tracks: CompetencyTrackItem[],
 ) {
   const { page, perPage, search, trackFilter, statusFilter, view, canManage } = options;
-  const matrixTrackId = trackFilter || tracks[0]?.id || "";
+  const matrixTrackId = trackFilter || getDefaultMatrixTrackId(tracks);
   const teamOnly = match(canManage)
     .with(true, () => undefined)
     .with(false, () => "true" as const)

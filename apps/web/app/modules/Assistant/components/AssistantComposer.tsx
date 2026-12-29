@@ -109,13 +109,13 @@ export function AssistantComposer({
 
   return (
     <div
-      className={cn("mx-auto w-full", {
-        "max-w-[800px] px-4 pb-5 pt-4 sm:px-10 sm:pb-8": !compact && !embedded,
+      className={cn("w-full", {
+        "mx-auto max-w-3xl p-mds-16": !compact && !embedded,
         "px-4 pb-4 pt-2": compact && !embedded,
       })}
     >
       <form
-        className="rounded-2xl border border-border bg-background px-3 py-3 shadow-md"
+        className="rounded-mds-card border border-mds-border bg-mds-bg-surface p-mds-12 transition-colors duration-mds-control focus-within:border-primary-500"
         onSubmit={(event) => {
           event.preventDefault();
           submit();
@@ -156,7 +156,7 @@ export function AssistantComposer({
               maxLength={MAX_MESSAGE_LENGTH}
               rows={1}
               className={cn(
-                "min-h-8 flex-1 resize-none border-0 bg-transparent px-2 py-1 text-sm leading-6 text-foreground placeholder:text-neutral-500 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0",
+                "min-h-9 flex-1 resize-none border-0 bg-transparent px-2 py-1.5 text-sm leading-6 text-foreground placeholder:text-neutral-500 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0",
                 { hidden: showVoicePanel },
               )}
             />
@@ -164,7 +164,7 @@ export function AssistantComposer({
               <div
                 role="status"
                 aria-live="polite"
-                className="flex min-h-8 items-center justify-center gap-2 py-1 text-sm text-muted-foreground"
+                className="flex min-h-9 items-center justify-center gap-2 py-1 text-sm text-muted-foreground"
               >
                 {recording ? (
                   <VoiceLevelBars voiceLevel={voiceLevel} />
@@ -185,7 +185,7 @@ export function AssistantComposer({
               type="button"
               variant="ghost"
               size="icon"
-              className="size-8 shrink-0 rounded-lg"
+              className="size-9 shrink-0 rounded-full"
               onClick={() => void cancelVoice()}
               disabled={voicePhase === DICTATION_PHASES.CANCELLING}
               aria-label={t("studentCourseView.lesson.aiMentorLesson.closeVoiceMode")}
@@ -197,7 +197,7 @@ export function AssistantComposer({
               type="button"
               variant="ghost"
               size="icon"
-              className="size-8 shrink-0 rounded-lg"
+              className="size-9 shrink-0 rounded-full"
               onClick={() => void startVoice()}
               disabled={disabled || submitting || running || voiceBusy}
               aria-label={t("studentCourseView.lesson.aiMentorLesson.toggleVoiceInput")}
@@ -218,7 +218,7 @@ export function AssistantComposer({
               disabled={cancelling}
               aria-label={t("assistant.stop")}
               data-testid={ASSISTANT_HANDLES.CANCEL}
-              className="size-8 shrink-0 rounded-lg"
+              className="size-9 shrink-0 rounded-full"
             >
               {cancelling ? (
                 <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />
@@ -241,7 +241,7 @@ export function AssistantComposer({
                   : t("assistant.send")
               }
               data-testid={ASSISTANT_HANDLES.SEND}
-              className="size-8 shrink-0 rounded-lg"
+              className="size-9 shrink-0 rounded-full"
             >
               {recording && <Square className="size-3.5 fill-current" />}
               {!recording && submitting && (
@@ -263,7 +263,7 @@ export function AssistantComposer({
         )}
       </form>
       {!embedded && (
-        <div className="mx-auto mt-4 flex max-w-lg items-center justify-center gap-3 px-2 text-[11px] leading-4 text-neutral-500 dark:text-neutral-400">
+        <div className="mt-mds-8 flex items-center justify-center gap-mds-4 px-2 text-[11px] leading-4 text-neutral-500 dark:text-neutral-400">
           <p className="text-center">{t("assistant.disclosure")}</p>
           <AiChatGuidance productAnalytics />
         </div>

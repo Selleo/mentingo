@@ -66,7 +66,7 @@ export const QuestionCard = ({
     <fieldset
       aria-labelledby={titleId}
       aria-describedby={instructionId}
-      className="flex min-w-0 flex-col gap-2 rounded-lg border border-neutral-200 bg-white px-8 py-6"
+      className="flex min-w-0 flex-col gap-2 rounded-mds-card border border-mds-border bg-mds-bg-surface px-8 py-6"
     >
       <div className="flex flex-col gap-1">
         {/* In edit mode the question's actions share this row, centred on it, with room below. */}

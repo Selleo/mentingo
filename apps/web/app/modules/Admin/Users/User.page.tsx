@@ -1,7 +1,7 @@
 import { useParams } from "@remix-run/react";
 import { PERMISSIONS, SYSTEM_ROLE_PERMISSIONS, SYSTEM_ROLE_SLUGS } from "@repo/shared";
 import { startCase } from "lodash-es";
-import { Info, KeyRound, UserCircle2 } from "lucide-react";
+import { Info, KeyRound } from "lucide-react";
 import { useMemo } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -12,24 +12,32 @@ import { userQueryOptions, useUserById } from "~/api/queries/admin/useUserById";
 import { ENROLLED_USERS_QUERY_KEY } from "~/api/queries/admin/useUsersEnrolled";
 import { queryClient } from "~/api/queryClient";
 import { PageWrapper } from "~/components/PageWrapper";
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Label } from "~/components/ui/label";
+import { StatusBadge } from "~/components/ui/status-badge";
+import { tabNavListClassName, tabNavTriggerClassName } from "~/components/ui/tab-nav";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
+import { UserAvatar } from "~/components/UserProfile/UserAvatar";
+import { usePermissions } from "~/hooks/usePermissions";
 import { PermissionsMatrix } from "~/modules/Admin/Users/components/PermissionsMatrix";
+import { getPeopleBreadcrumbs } from "~/modules/Admin/Users/utils/peopleBreadcrumbs";
 import { buildPermissionsUnionForRoleSlugs } from "~/modules/Admin/Users/utils/permissionsMatrix";
 import Loader from "~/modules/common/Loader/Loader";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
+import { LearningCourses } from "~/modules/Reports/components/LearningCourses";
+import { LearningKpis } from "~/modules/Reports/components/LearningKpis";
 import { setPageTitle } from "~/utils/setPageTitle";
 
 import { USER_PAGE_HANDLES } from "../../../../e2e/data/users/handles";
 
+import { UserCertificates } from "./components/UserCertificates";
 import { UserInfo } from "./components/UserInfo";
 
 import type { MetaFunction } from "@remix-run/react";
 import type { PermissionKey } from "@repo/shared";
 import type { UpdateUserBody } from "~/api/generated-api";
+import type { LearningScope } from "~/modules/Reports/hooks/useLearningOverview";
 
 export const meta: MetaFunction = ({ matches }) => setPageTitle(matches, "pages.userDetails");
 
@@ -46,6 +54,12 @@ const User = () => {
   const { id } = useParams<{ id: string }>();
   const { t } = useTranslation();
   const language = useLanguageStore((state) => state.language);
+  const { hasAccess: canReadReports } = usePermissions({
+    required: [PERMISSIONS.REPORT_READ, PERMISSIONS.MANAGED_GROUP_RESULTS_READ],
+  });
+  const { hasAccess: canReadCertificates } = usePermissions({
+    required: PERMISSIONS.CERTIFICATE_READ,
+  });
 
   if (!id) throw new Error(t("adminUserView.error.userNotFound"));
 
@@ -121,69 +135,89 @@ const User = () => {
     sendPasswordEmail({ userIds: [id] });
   };
 
+  const userName = `${user.firstName} ${user.lastName}`;
   const breadcrumbs = [
-    { title: t("adminUserView.breadcrumbs.users"), href: "/admin/users" },
-    { title: t("adminUserView.breadcrumbs.userDetails"), href: `/admin/users/${id}` },
+    ...getPeopleBreadcrumbs(t, "users"),
+    { title: userName, href: `/admin/users/${id}` },
   ];
+
+  const learningScope: LearningScope = { type: "learner", id, label: userName };
 
   return (
     <PageWrapper breadcrumbs={breadcrumbs}>
       <div className="flex flex-col gap-6" data-testid={USER_PAGE_HANDLES.PAGE}>
-        <div className="rounded-xl border bg-gradient-to-r from-neutral-50 to-background p-5 shadow-sm">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 text-neutral-900">
-                <UserCircle2 className="size-7 text-primary-700" />
-                <h2 className="h4 text-neutral-950">
-                  {user.firstName} {user.lastName}
-                </h2>
-              </div>
-            </div>
-            <div>
-              <Badge
-                data-testid={USER_PAGE_HANDLES.STATUS_BADGE}
-                data-status={user.archived ? "archived" : "active"}
-                variant={user.archived ? "outline" : "secondary"}
-                className="capitalize"
-              >
-                {user.archived ? t("common.other.archived") : t("common.other.active")}
-              </Badge>
-            </div>
+        <header className="flex flex-wrap items-center gap-mds-24 rounded-mds-card border border-mds-border bg-mds-bg-surface p-mds-24">
+          <UserAvatar
+            userName={userName}
+            profilePictureUrl={user.profilePictureUrl}
+            className="size-20 text-2xl"
+          />
+          <div className="flex min-w-0 flex-col items-start gap-mds-8">
+            <h1 className="h4 text-mds-text">{userName}</h1>
+            <p className="body-sm max-w-full truncate text-mds-text-muted">{user.email}</p>
+            <StatusBadge
+              data-testid={USER_PAGE_HANDLES.STATUS_BADGE}
+              data-status={user.archived ? "archived" : "active"}
+              variant={user.archived ? "neutral" : "progress"}
+              hasDot
+            >
+              {user.archived ? t("common.other.archived") : t("common.other.active")}
+            </StatusBadge>
           </div>
-        </div>
-        <Tabs defaultValue="information" className="w-full">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <TabsList className="rounded-lg border bg-neutral-50 p-1">
-              <TabsTrigger data-testid={USER_PAGE_HANDLES.INFORMATION_TAB} value="information">
-                {t("adminUserView.tabs.information")}
-              </TabsTrigger>
-              <TabsTrigger data-testid={USER_PAGE_HANDLES.PERMISSIONS_TAB} value="permissions">
+          <Button
+            data-testid={USER_PAGE_HANDLES.PASSWORD_EMAIL_BUTTON}
+            type="button"
+            variant="outline"
+            className="gap-2 md:ml-auto"
+            onClick={handleSendPasswordEmail}
+            disabled={isSendingPasswordEmail}
+          >
+            <KeyRound className="size-4 shrink-0" />
+            {t("adminUserView.button.passwordEmail")}
+          </Button>
+        </header>
+        <LearningKpis scope={learningScope} />
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-mds-24 xl:grid-cols-[minmax(0,1fr)_24rem]">
+          <Tabs defaultValue={canReadReports ? "courses" : "permissions"} className="min-w-0">
+            <TabsList className={tabNavListClassName}>
+              {canReadReports && (
+                <TabsTrigger
+                  className={tabNavTriggerClassName}
+                  data-testid={USER_PAGE_HANDLES.COURSES_TAB}
+                  value="courses"
+                >
+                  {t("learningOverview.courses")}
+                </TabsTrigger>
+              )}
+              <TabsTrigger
+                className={tabNavTriggerClassName}
+                data-testid={USER_PAGE_HANDLES.PERMISSIONS_TAB}
+                value="permissions"
+              >
                 {t("adminUserView.tabs.permissions")}
               </TabsTrigger>
             </TabsList>
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              <Button
-                data-testid={USER_PAGE_HANDLES.PASSWORD_EMAIL_BUTTON}
-                type="button"
-                variant="outline"
-                className="h-10 gap-2"
-                onClick={handleSendPasswordEmail}
-                disabled={isSendingPasswordEmail}
+            <TabsContent value="courses" className="pt-mds-16">
+              <LearningCourses scope={learningScope} hasHeading={false} />
+            </TabsContent>
+            <TabsContent value="permissions" className="pt-mds-16">
+              <section
+                aria-label={t("adminUserView.permissions.title")}
+                className="rounded-mds-card border border-mds-border bg-mds-bg-surface p-mds-24"
               >
-                <KeyRound className="size-4 shrink-0" />
-                {t("adminUserView.button.passwordEmail")}
-              </Button>
-            </div>
-          </div>
-          <TabsContent value="information" className="pt-4">
+                <PermissionsMatrix roles={permissionsRole} permissionsOrder={permissionsOrder} />
+              </section>
+            </TabsContent>
+          </Tabs>
+          <div className="flex min-w-0 flex-col gap-mds-24">
             <form
               onSubmit={handleSubmit(onSubmit)}
-              className="rounded-xl border bg-background p-5 shadow-sm"
+              className="rounded-mds-card border border-mds-border bg-mds-bg-surface p-mds-24"
             >
               <div className="mb-4 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <h3 className="h5 text-neutral-950">{t("adminUserView.editUserHeader")}</h3>
-                </div>
+                <h2 className="text-base font-bold text-mds-text">
+                  {t("adminUserView.editUserHeader")}
+                </h2>
                 <Button
                   data-testid={USER_PAGE_HANDLES.SAVE_BUTTON}
                   type="submit"
@@ -193,12 +227,10 @@ const User = () => {
                   {t("common.button.save")}
                 </Button>
               </div>
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="flex flex-col gap-mds-16">
                 {displayedFields.map((field) => (
-                  <div key={field} className={field === "email" ? "md:col-span-2" : ""}>
-                    <Label className="mb-2 inline-block text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                      {getFieldLabel(field)}
-                    </Label>
+                  <div key={field}>
+                    <Label className="mb-2 inline-block">{getFieldLabel(field)}</Label>
                     <UserInfo name={field} control={control} isEditing user={user} />
                   </div>
                 ))}
@@ -206,9 +238,9 @@ const User = () => {
               {showManagedGroups && (
                 <section className="mt-6 border-t border-neutral-200 pt-5">
                   <div className="mb-4 flex items-center gap-2">
-                    <h4 className="h6 text-neutral-950">
+                    <h3 className="text-sm font-bold text-mds-text">
                       {t("adminUserView.field.managedGroups")}
-                    </h4>
+                    </h3>
                     <TooltipProvider delayDuration={0}>
                       <Tooltip>
                         <TooltipTrigger asChild>
@@ -230,18 +262,9 @@ const User = () => {
                 </section>
               )}
             </form>
-          </TabsContent>
-          <TabsContent value="permissions" className="pt-4">
-            <div className="rounded-xl border bg-background p-5 shadow-sm">
-              <div className="mb-4 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <h3 className="h5 text-neutral-950">{t("adminUserView.permissions.title")}</h3>
-                </div>
-              </div>
-              <PermissionsMatrix roles={permissionsRole} permissionsOrder={permissionsOrder} />
-            </div>
-          </TabsContent>
-        </Tabs>
+            {canReadCertificates && <UserCertificates userId={id} />}
+          </div>
+        </div>
       </div>
     </PageWrapper>
   );

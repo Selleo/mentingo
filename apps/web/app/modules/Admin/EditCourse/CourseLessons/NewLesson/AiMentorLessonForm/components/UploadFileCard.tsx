@@ -33,7 +33,7 @@ export function UploadFileCard({
       data-testid={testId}
       data-state={uploadState}
       className={cn(
-        "relative flex w-full min-w-0 items-center gap-3 rounded-lg border border-neutral-200 bg-white shadow-sm",
+        "relative flex w-full min-w-0 items-center gap-3 rounded-mds-card border border-mds-border bg-mds-bg-surface shadow-sm",
         {
           "px-3 py-2.5": !compact,
           "px-2.5 py-2": compact,

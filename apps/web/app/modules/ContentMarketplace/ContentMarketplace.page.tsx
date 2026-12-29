@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { useContentMarketplaceFilterOptions } from "~/api/queries/useContentMarketplaceFilterOptions";
 import { useContentMarketplaceListings } from "~/api/queries/useContentMarketplaceListings";
+import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { PageWrapper } from "~/components/PageWrapper";
 import { Pagination } from "~/components/Pagination/Pagination";
 import { Button } from "~/components/ui/button";
@@ -69,12 +70,10 @@ function ContentMarketplaceListings() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="min-w-0">
-        <h1 className="h4 break-words text-neutral-950">{t("contentMarketplace.title")}</h1>
-        <p className="body-sm mt-1 max-w-2xl text-neutral-600">
-          {t("contentMarketplace.discover")}
-        </p>
-      </header>
+      <PageHeader
+        title={t("contentMarketplace.title")}
+        description={t("contentMarketplace.discover")}
+      />
 
       <ContentMarketplaceFilters
         search={search}

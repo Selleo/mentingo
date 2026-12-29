@@ -12,7 +12,7 @@ export function AdminLearningPathsCreateButton() {
     <button
       type="button"
       data-testid={LEARNING_PATHS_PAGE_HANDLES.CREATE_TILE}
-      className="flex min-h-[200px] w-full flex-1 flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-primary-200 bg-white p-6 text-center text-sm font-semibold text-primary-700 transition hover:border-primary-400 hover:bg-primary-50"
+      className="flex min-h-[200px] w-full flex-col items-center justify-center gap-3 rounded-mds-card border border-dashed border-mds-border-strong p-mds-24 text-center font-mds-display text-sm font-semibold text-primary-700 transition-colors hover:border-primary-400 hover:bg-primary-50"
       onClick={openCreateCard}
     >
       <span className="grid size-12 place-items-center rounded-full bg-primary-50">
