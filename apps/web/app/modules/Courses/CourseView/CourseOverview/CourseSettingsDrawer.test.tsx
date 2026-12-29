@@ -6,8 +6,8 @@ import { renderWith } from "~/utils/testUtils";
 
 import CourseSettingsDrawer from "./CourseSettingsDrawer";
 
-vi.mock("~/modules/Admin/EditCourse/CourseSettings/components/CourseSettingsSwitches", () => ({
-  CourseSettingsSwitches: () => <div>Course settings switches</div>,
+vi.mock("~/modules/Admin/EditCourse/CourseStatus/CourseStatus", () => ({
+  default: () => <div>Course status picker</div>,
 }));
 
 vi.mock("~/modules/Admin/EditCourse/hooks/useEditCourseTabs", () => ({
@@ -34,10 +34,10 @@ describe("CourseSettingsDrawer", () => {
     );
 
     expect(screen.getByRole("dialog", { name: "Course settings" })).toBeInTheDocument();
-    expect(screen.getByText("Course settings switches")).toBeInTheDocument();
-    expect(screen.queryByTestId("course-settings-archive-action-button")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("course-overview-settings-tab-settings")).not.toBeInTheDocument();
+    // The status and course behavior switches live in the course settings card instead.
+    expect(screen.queryByText("Course status picker")).not.toBeInTheDocument();
 
-    await user.click(screen.getByTestId("course-overview-settings-tab-status"));
     await user.click(screen.getByTestId("course-settings-archive-action-button"));
     expect(screen.getByTestId("course-settings-archive-confirm-dialog")).toBeInTheDocument();
     await user.click(screen.getByTestId("course-settings-archive-cancel-button"));
@@ -63,7 +63,7 @@ describe("CourseSettingsDrawer", () => {
     );
 
     expect(screen.getByTestId("course-overview-settings-tab-status")).toBeInTheDocument();
-    expect(screen.queryByText("Course settings switches")).not.toBeInTheDocument();
+    expect(screen.getByText("Course status picker")).toBeInTheDocument();
     expect(screen.getByTestId("course-settings-archive-action-button")).toBeInTheDocument();
   });
 });

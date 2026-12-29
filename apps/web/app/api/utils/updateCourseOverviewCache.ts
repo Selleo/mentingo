@@ -34,6 +34,7 @@ const applyCourseUpdate = (
   ...(data.title !== undefined ? { title: data.title } : {}),
   ...(data.description !== undefined ? { description: data.description } : {}),
   ...(data.learningOutcomes !== undefined ? { learningOutcomes: data.learningOutcomes } : {}),
+  ...(data.status !== undefined ? { status: data.status } : {}),
   ...(data.categoryId !== undefined
     ? {
         categoryId: data.categoryId,

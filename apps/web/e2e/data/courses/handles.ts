@@ -186,6 +186,9 @@ export const COURSE_SETTINGS_HANDLES = {
   CERTIFICATE_CONFIGURE_BUTTON: "course-settings-card-certificate-configure-button",
   DEADLINE_CONFIGURE_BUTTON: "course-settings-card-deadline-configure-button",
   SETTINGS_CARD_MORE_TOGGLE: "course-settings-card-more-toggle",
+  SETTINGS_CARD_STATUS_SELECT: "course-settings-card-status-select",
+  SETTINGS_CARD_STATUS_INFO: "course-settings-card-status-info",
+  statusOption: (status: CourseStatus) => `course-settings-card-status-option-${status}`,
 } as const;
 
 export const COURSE_STATUS_HANDLES = {

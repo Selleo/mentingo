@@ -1374,12 +1374,7 @@
     "reports": "Reports",
     "leaderboards": "Leaderboards",
     "gamification": "Gamification",
-    "forum": "Forum",
-    "aiMentorCard": {
-      "title": "Practice with AI Mentor",
-      "description": "Rehearse a difficult conversation before you have it.",
-      "action": "Start"
-    }
+    "forum": "Forum"
   },
   "microsoftCalendar": {
     "title": "Microsoft Calendar",

@@ -1373,12 +1373,7 @@
     "reports": "Ataskaitos",
     "leaderboards": "Lyderių lentelės",
     "gamification": "Žaidybinimas",
-    "forum": "Forumas",
-    "aiMentorCard": {
-      "title": "Treniruokitės su DI mentoriumi",
-      "description": "Parepetuokite sudėtingą pokalbį iš anksto.",
-      "action": "Pradėti"
-    }
+    "forum": "Forumas"
   },
   "microsoftCalendar": {
     "title": "Microsoft kalendorius",

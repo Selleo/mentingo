@@ -1379,12 +1379,7 @@
     "reports": "Raporty",
     "leaderboards": "Rankingi",
     "gamification": "Grywalizacja",
-    "forum": "Forum",
-    "aiMentorCard": {
-      "title": "Ćwicz z Mentorem AI",
-      "description": "Przećwicz trudną rozmowę, zanim się odbędzie.",
-      "action": "Zacznij"
-    }
+    "forum": "Forum"
   },
   "microsoftCalendar": {
     "title": "Kalendarz Microsoft",

@@ -11,7 +11,6 @@ import {
 } from "~/components/ui/sheet";
 import { TabNav, TabNavItem } from "~/components/ui/tab-nav";
 import CoursePricing from "~/modules/Admin/EditCourse/CoursePricing/CoursePricing";
-import { CourseSettingsSwitches } from "~/modules/Admin/EditCourse/CourseSettings/components/CourseSettingsSwitches";
 import CourseStatus from "~/modules/Admin/EditCourse/CourseStatus/CourseStatus";
 import { EDIT_COURSE_TABS } from "~/modules/Admin/EditCourse/EditCourse.types";
 import { useEditCourseTabs } from "~/modules/Admin/EditCourse/hooks/useEditCourseTabs";
@@ -25,7 +24,6 @@ import type { SupportedLanguages } from "@repo/shared";
 import type { CourseStatus as CourseStatusValue } from "~/api/queries/useCourses";
 
 const SETTINGS_TABS = {
-  SETTINGS: "settings",
   STATUS: "status",
   PRICING: "pricing",
   SHARING: "sharing",
@@ -61,14 +59,11 @@ export default function CourseSettingsDrawer({
   unsupportedLessonCount,
 }: CourseSettingsDrawerProps) {
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState<SettingsTab>(
-    isSharedCourse ? SETTINGS_TABS.STATUS : SETTINGS_TABS.SETTINGS,
-  );
+  const [activeTab, setActiveTab] = useState<SettingsTab>(SETTINGS_TABS.STATUS);
   const courseTabs = useEditCourseTabs();
   const visibleCourseTabValues = new Set(courseTabs.map((tab) => tab.value));
 
   const tabs: Array<{ label: string; value: SettingsTab }> = [
-    ...(!isSharedCourse ? [{ label: title, value: SETTINGS_TABS.SETTINGS }] : []),
     { label: t("adminCourseView.common.status"), value: SETTINGS_TABS.STATUS },
     ...(!isSharedCourse && visibleCourseTabValues.has(EDIT_COURSE_TABS.PRICING)
       ? [{ label: t("adminCourseView.common.pricing"), value: SETTINGS_TABS.PRICING }]
@@ -120,18 +115,18 @@ export default function CourseSettingsDrawer({
             </TabNav>
 
             <div className="min-w-0 flex-1 overflow-auto p-4 md:p-6">
-              {activeTab === SETTINGS_TABS.SETTINGS && !isSharedCourse && (
-                <CourseSettingsSwitches courseId={courseId} />
-              )}
               {activeTab === SETTINGS_TABS.STATUS && (
                 <div className="flex flex-col gap-6">
-                  <CourseStatus
-                    courseId={courseId}
-                    status={status}
-                    language={language}
-                    className="max-w-none p-0"
-                    variant="settings"
-                  />
+                  {/* Editors of their own course change the status in the course settings card. */}
+                  {isSharedCourse && (
+                    <CourseStatus
+                      courseId={courseId}
+                      status={status}
+                      language={language}
+                      className="max-w-none p-0"
+                      variant="settings"
+                    />
+                  )}
                   <CourseArchiveSetting courseId={courseId} isArchived={isArchived} />
                 </div>
               )}

@@ -24,6 +24,7 @@ import { CourseLanguagePanel } from "../CourseOverview/CourseLanguagePanel";
 
 import CertificateModal from "./CertificateModal";
 import { detailsActionLinkClassName } from "./CourseDetailsRow";
+import { CourseStatusSetting } from "./CourseStatusSetting";
 import DeadlineModal from "./DeadlineModal";
 import { useCourseDeadlineSettings } from "./useCourseDeadlineSettings";
 
@@ -114,6 +115,13 @@ function CourseSettingsCardContent({
         <Settings aria-hidden className="size-mds-icon-md text-mds-text-muted" />
         {t("modernCourseView.settingsCard.title")}
       </h3>
+
+      <CourseStatusSetting
+        courseId={course.id}
+        idOrSlug={idOrSlug}
+        language={language}
+        status={course.status}
+      />
 
       <div className="flex flex-col gap-y-mds-4">
         <Label htmlFor={LANGUAGE_SELECT_ID} className="text-sm font-bold text-mds-text">

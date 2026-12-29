@@ -13,7 +13,7 @@ import type { CourseFeature, CourseType } from "@repo/shared";
 type Props = {
   courseId: string;
   courseType?: CourseType;
-  /** `cards` frames each setting (settings drawer); `rows` lists them as divided rows with the switch on the right (course page). */
+  /** `cards` frames each setting (edit course page); `rows` lists them as divided rows with the switch on the right (course page). */
   variant?: "cards" | "rows";
 };
 
