@@ -91,6 +91,20 @@ describe("AutomationCard", () => {
     expect(screen.getByText("1 e-mail")).toBeInTheDocument();
   });
 
+  it("describes the rule that is running, not unapplied edits", () => {
+    const edited = {
+      workflow: { ...definition.workflow, steps: definition.workflow.steps.slice(0, 1) },
+      hasUnappliedChanges: true,
+    };
+    const { unmount } = renderCard({ ...edited, status: AUTOMATION_STATUSES.ENABLED });
+    expect(screen.getByText("1 e-mail")).toBeInTheDocument();
+    expect(screen.getByText("Unapplied changes")).toBeInTheDocument();
+    unmount();
+
+    renderCard(edited);
+    expect(screen.queryByText("1 e-mail")).not.toBeInTheDocument();
+  });
+
   it("switches an inactive automation on and an active one off", () => {
     const { unmount } = renderCard();
     fireEvent.click(screen.getByRole("switch"));
