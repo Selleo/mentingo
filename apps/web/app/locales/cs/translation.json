@@ -11375,7 +11375,7 @@
     },
     "change": {
       "title": "Změnit tarif",
-      "description": "Za další místa a pluginy zaplatíte nyní. Méně míst, odebrané pluginy a jiná frekvence plateb platí od příštího obnovení.",
+      "description": "Za další místa zaplatíte nyní. Nové pluginy mohou začít ihned, nebo s příští platbou. Méně míst, odebrané pluginy a jiná frekvence plateb platí od příštího obnovení.",
       "summaryTitle": "Vaše změna",
       "summaryDescription": "Zkontrolujte, co zaplatíte nyní a za jakých podmínek se předplatné obnoví.",
       "notPossible": "Tato změna není možná",
@@ -11387,7 +11387,7 @@
       "withVat": "{{amount}} včetně DPH",
       "confirm": "Potvrdit změnu",
       "saved": "Změna byla uložena.",
-      "descriptionBeforeFirstPayment": "Změny začnou platit s první platbou. Do té doby se nic nemění a nic neplatíte."
+      "descriptionBeforeFirstPayment": "Změny začnou platit s první platbou. Ihned mohou začít jen nové pluginy, pokud zaplatíte za dobu do té doby."
     },
     "cancellation": {
       "title": "Zrušit předplatné",
@@ -11411,10 +11411,17 @@
       "description": "Nyní nic nestrhneme. První platba proběhne {{date}}, až skončí vaše současné období. Do té doby se místa ani pluginy nezmění."
     },
     "beforeFirstPayment": {
-      "title": "Zatím jsme nic nestrhli",
+      "title": "Váš tarif ještě nezačal",
       "description": "Současná místa a pluginy zůstávají do {{date}}. Poté začne tento tarif a jeho platby.",
       "pluginsEnding": "Tyto pluginy jsou nyní zapnuté, ale nejsou v tomto tarifu: {{plugins}}. Pokud je nepřidáte, {{date}} se vypnou.",
       "pluginsEndingTitle": "Některé pluginy se vypnou"
+    },
+    "pluginStart": {
+      "title": "Kdy se mají nové pluginy zapnout?",
+      "now": "Ihned",
+      "now_description": "Nyní zaplatíte za dobu do {{date}}.",
+      "next_payment": "S příští platbou {{date}}",
+      "next_payment_description": "Nyní za ně nic neplatíte."
     }
   }
 }

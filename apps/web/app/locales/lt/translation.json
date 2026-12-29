@@ -11373,7 +11373,7 @@
     },
     "change": {
       "title": "Keisti planą",
-      "description": "Už papildomas vietas ir papildinius mokate dabar. Mažesnis vietų skaičius, pašalinti papildiniai ir kitas mokėjimo dažnumas įsigalioja nuo kito pratęsimo.",
+      "description": "Už papildomas vietas mokate dabar. Nauji papildiniai gali pradėti veikti iš karto arba su kitu mokėjimu. Mažiau vietų, pašalinti papildiniai ir kitas mokėjimo dažnis galioja nuo kito atnaujinimo.",
       "summaryTitle": "Jūsų pakeitimas",
       "summaryDescription": "Patikrinkite, kiek mokate dabar ir kokiomis sąlygomis prenumerata bus pratęsta.",
       "notPossible": "Šis pakeitimas negalimas",
@@ -11385,7 +11385,7 @@
       "withVat": "{{amount}} su PVM",
       "confirm": "Patvirtinti pakeitimą",
       "saved": "Pakeitimas išsaugotas.",
-      "descriptionBeforeFirstPayment": "Pakeitimai įsigalios su pirmuoju mokėjimu. Iki tol niekas nesikeičia ir nieko nemokate."
+      "descriptionBeforeFirstPayment": "Pakeitimai įsigalios su pirmuoju mokėjimu. Iš karto gali pradėti veikti tik nauji papildiniai, jei sumokėsite už laiką iki tol."
     },
     "cancellation": {
       "title": "Atšaukti prenumeratą",
@@ -11409,10 +11409,17 @@
       "description": "Dabar nieko nenuskaičiuosime. Pirmasis mokėjimas bus {{date}}, kai baigsis dabartinis laikotarpis. Iki tol vietos ir papildiniai nesikeis."
     },
     "beforeFirstPayment": {
-      "title": "Dar nieko nenuskaičiavome",
+      "title": "Jūsų planas dar neprasidėjo",
       "description": "Dabartinės vietos ir papildiniai lieka iki {{date}}. Tada prasidės šis planas ir jo mokėjimai.",
       "pluginsEnding": "Šie papildiniai dabar įjungti, bet jų nėra šiame plane: {{plugins}}. Jie bus išjungti {{date}}, jei jų nepridėsite.",
       "pluginsEndingTitle": "Kai kurie papildiniai bus išjungti"
+    },
+    "pluginStart": {
+      "title": "Kada įjungti naujus papildinius?",
+      "now": "Iš karto",
+      "now_description": "Dabar mokate už laiką iki {{date}}.",
+      "next_payment": "Su kitu mokėjimu, {{date}}",
+      "next_payment_description": "Dabar už juos nieko nemokate."
     }
   }
 }

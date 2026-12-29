@@ -216740,6 +216740,18 @@
                 }
               ]
             }
+          },
+          "pluginsStart": {
+            "anyOf": [
+              {
+                "const": "now",
+                "type": "string"
+              },
+              {
+                "const": "next_payment",
+                "type": "string"
+              }
+            ]
           }
         },
         "required": [
@@ -216776,7 +216788,14 @@
                     "type": "object",
                     "properties": {
                       "seats": {
-                        "type": "integer"
+                        "anyOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "pluginIds": {
                         "type": "array",
@@ -216970,6 +216989,18 @@
                     }
                   ]
                 }
+              },
+              "pluginsStart": {
+                "anyOf": [
+                  {
+                    "const": "now",
+                    "type": "string"
+                  },
+                  {
+                    "const": "next_payment",
+                    "type": "string"
+                  }
+                ]
               }
             },
             "required": [

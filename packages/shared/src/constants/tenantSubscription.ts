@@ -33,6 +33,15 @@ export const SUBSCRIPTION_LEGAL_DOCUMENTS = {
   DATA_PROCESSING: "data_processing",
 } as const;
 
+/** When plugins added to a running subscription are switched on. */
+export const SUBSCRIPTION_PLUGIN_STARTS = {
+  NOW: "now",
+  NEXT_PAYMENT: "next_payment",
+} as const;
+
+export type SubscriptionPluginStart =
+  (typeof SUBSCRIPTION_PLUGIN_STARTS)[keyof typeof SUBSCRIPTION_PLUGIN_STARTS];
+
 /** Pages of the payment provider that a customer can be sent to while a subscription runs. */
 export const SUBSCRIPTION_PAYMENT_PAGES = {
   PAY_OVERDUE: "pay_overdue",

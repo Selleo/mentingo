@@ -17,10 +17,10 @@ import { BillingNotice } from "./BillingNotice";
 import { BillingPrice } from "./BillingPrice";
 import { BillingTerms } from "./BillingTerms";
 
-import type { SubscriptionSelection } from "./billing.types";
+import type { SubscriptionChangeQuote, SubscriptionChangeSelection } from "./billing.types";
 
 type SubscriptionChangeSummaryProps = {
-  selection: SubscriptionSelection;
+  selection: SubscriptionChangeSelection;
   onChangePlan: () => void;
   onChanged: () => void;
 };
@@ -75,8 +75,8 @@ export function SubscriptionChangeSummary({
   const describePlan = ({
     seats,
     pluginIds,
-  }: Pick<SubscriptionSelection, "seats" | "pluginIds">) => [
-    { label: t("tenantSubscription.plan.seats"), value: seats },
+  }: Pick<NonNullable<SubscriptionChangeQuote["now"]>, "seats" | "pluginIds">) => [
+    ...(seats === null ? [] : [{ label: t("tenantSubscription.plan.seats"), value: seats }]),
     {
       label: t("tenantSubscription.plan.plugins"),
       value:

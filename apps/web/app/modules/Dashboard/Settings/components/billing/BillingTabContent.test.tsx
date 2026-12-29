@@ -1,5 +1,9 @@
 import { createRemixStub } from "@remix-run/testing";
-import { SUBSCRIPTION_PAYMENT_PAGES, SUBSCRIPTION_PLUGINS } from "@repo/shared";
+import {
+  SUBSCRIPTION_PAYMENT_PAGES,
+  SUBSCRIPTION_PLUGIN_STARTS,
+  SUBSCRIPTION_PLUGINS,
+} from "@repo/shared";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -68,6 +72,7 @@ const {
   BILLING_WITHDRAW_CHANGE,
   billingDocument,
   billingPlugin,
+  billingPluginStart,
 } = SETTINGS_PAGE_HANDLES;
 
 const answerWith = (data: unknown) => ({ data: { data } });
@@ -307,6 +312,66 @@ describe("BillingTabContent", () => {
       const marketplace = await screen.findByTestId(billingPlugin(CONTENT_MARKETPLACE));
       expect(marketplace).toHaveAccessibleName(/On now/);
       expect(marketplace).not.toHaveAccessibleDescription();
+    });
+
+    describe("choosing when a new plugin starts", () => {
+      const { NOW, NEXT_PAYMENT } = SUBSCRIPTION_PLUGIN_STARTS;
+
+      beforeEach(() =>
+        api.tenantSubscriptionControllerGetSubscriptionChangeQuote.mockResolvedValue(
+          answerWith({
+            ...ADDITION_QUOTE,
+            now: { ...ADDITION_QUOTE.now, seats: null, pluginIds: [CONTENT_MARKETPLACE] },
+          }),
+        ),
+      );
+
+      it.each([
+        { description: "running plan", subscription: ACTIVE_SUBSCRIPTION, byDefault: NOW },
+        {
+          description: "plan before its first payment",
+          subscription: WAITING_SUBSCRIPTION,
+          byDefault: NEXT_PAYMENT,
+        },
+      ])("offers both starts for a $description", async ({ subscription, byDefault }) => {
+        showBilling({
+          subscription,
+          enabledPluginIds: [SUBSCRIPTION_PLUGINS.COMPETENCIES],
+          pluginIdsKeptOnlyByPlan: [],
+        });
+        await click(BILLING_CHANGE_PLAN);
+        expect(screen.queryByTestId(billingPluginStart(NOW))).toBeNull();
+
+        await click(billingPlugin(CONTENT_MARKETPLACE));
+        expect(await screen.findByTestId(billingPluginStart(byDefault))).toBeChecked();
+        await click(billingPluginStart(NOW));
+        await click(BILLING_SHOW_PRICE);
+
+        const summary = await screen.findByTestId(BILLING_CHANGE_SUMMARY);
+        expect(summary).toHaveTextContent("Content marketplace");
+        expect(api.tenantSubscriptionControllerGetSubscriptionChangeQuote).toHaveBeenLastCalledWith(
+          {
+            ...PLAN,
+            pluginIds: [...PLAN.pluginIds, CONTENT_MARKETPLACE],
+            pluginsStart: NOW,
+          },
+        );
+      });
+
+      it("does not ask during a first purchase, which starts everything at once", async () => {
+        api.tenantSubscriptionControllerGetSubscriptionQuote.mockResolvedValue(
+          answerWith(PURCHASE_QUOTE),
+        );
+        showBilling({ enabledPluginIds: [], pluginIdsKeptOnlyByPlan: [] });
+        await click(billingPlugin(CONTENT_MARKETPLACE));
+        expect(screen.queryByTestId(billingPluginStart(NOW))).toBeNull();
+        await click(BILLING_SHOW_PRICE);
+        await screen.findByTestId(BILLING_SUMMARY);
+
+        expect(api.tenantSubscriptionControllerGetSubscriptionQuote).toHaveBeenCalledWith(
+          expect.not.objectContaining({ pluginsStart: expect.anything() }),
+        );
+      });
     });
 
     it("warns on the subscription until the plugin is in the plan", async () => {

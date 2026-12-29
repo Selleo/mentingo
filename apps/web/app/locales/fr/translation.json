@@ -10804,7 +10804,7 @@
     },
     "change": {
       "title": "Modifier la formule",
-      "description": "Les places et plugins supplémentaires se paient maintenant. Une réduction de places, le retrait de plugins et une autre fréquence de paiement s'appliquent au prochain renouvellement.",
+      "description": "Les places supplémentaires se paient maintenant. Les nouveaux plugins peuvent démarrer tout de suite ou avec le prochain paiement. Moins de places, des plugins retirés et un autre rythme de paiement s'appliquent dès le prochain renouvellement.",
       "summaryTitle": "Votre modification",
       "summaryDescription": "Vérifiez ce que vous payez maintenant et les conditions du renouvellement.",
       "notPossible": "Cette modification n'est pas possible",
@@ -10816,7 +10816,7 @@
       "withVat": "{{amount}} TTC",
       "confirm": "Confirmer la modification",
       "saved": "Votre modification est enregistrée.",
-      "descriptionBeforeFirstPayment": "Les modifications commencent avec le premier paiement. D'ici là, rien ne change et rien n'est payé."
+      "descriptionBeforeFirstPayment": "Les modifications commencent avec le premier paiement. Seuls les nouveaux plugins peuvent démarrer tout de suite, si vous payez pour le temps restant d'ici là."
     },
     "cancellation": {
       "title": "Résilier l'abonnement",
@@ -10840,10 +10840,17 @@
       "description": "Rien n'est débité maintenant. Le premier paiement a lieu le {{date}}, à la fin de votre période actuelle. D'ici là, vos places et vos plugins ne changent pas."
     },
     "beforeFirstPayment": {
-      "title": "Rien n'a encore été débité",
+      "title": "Votre formule n'a pas encore commencé",
       "description": "Vos places et plugins actuels restent en place jusqu'au {{date}}. Cette formule et ses paiements commencent alors.",
       "pluginsEnding": "Ces plugins sont activés mais ne font pas partie de cette formule : {{plugins}}. Ils seront désactivés le {{date}} si vous ne les ajoutez pas.",
       "pluginsEndingTitle": "Certains plugins seront désactivés"
+    },
+    "pluginStart": {
+      "title": "Quand activer les nouveaux plugins ?",
+      "now": "Tout de suite",
+      "now_description": "Vous payez maintenant pour le temps restant jusqu'au {{date}}.",
+      "next_payment": "Avec le prochain paiement, le {{date}}",
+      "next_payment_description": "Vous ne payez rien pour eux maintenant."
     }
   }
 }

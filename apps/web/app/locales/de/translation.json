@@ -11279,7 +11279,7 @@
     },
     "change": {
       "title": "Tarif ändern",
-      "description": "Zusätzliche Plätze und Plugins bezahlen Sie jetzt. Weniger Plätze, entfernte Plugins und ein anderes Zahlungsintervall gelten ab der nächsten Verlängerung.",
+      "description": "Zusätzliche Plätze bezahlen Sie jetzt. Neue Plugins können sofort oder mit der nächsten Zahlung starten. Weniger Plätze, entfernte Plugins und ein anderes Zahlungsintervall gelten ab der nächsten Verlängerung.",
       "summaryTitle": "Ihre Änderung",
       "summaryDescription": "Prüfen Sie, was Sie jetzt zahlen und wie sich Ihr Abonnement verlängert.",
       "notPossible": "Diese Änderung ist nicht möglich",
@@ -11291,7 +11291,7 @@
       "withVat": "{{amount}} inkl. MwSt.",
       "confirm": "Änderung bestätigen",
       "saved": "Ihre Änderung wurde gespeichert.",
-      "descriptionBeforeFirstPayment": "Änderungen gelten ab der ersten Zahlung. Bis dahin ändert sich nichts und es wird nichts bezahlt."
+      "descriptionBeforeFirstPayment": "Änderungen gelten ab der ersten Zahlung. Nur neue Plugins können sofort starten, wenn Sie die Zeit bis dahin bezahlen."
     },
     "cancellation": {
       "title": "Abonnement kündigen",
@@ -11315,10 +11315,17 @@
       "description": "Jetzt wird nichts abgebucht. Die erste Zahlung erfolgt am {{date}}, wenn Ihr aktueller Zeitraum endet. Bis dahin bleiben Plätze und Plugins unverändert."
     },
     "beforeFirstPayment": {
-      "title": "Es wurde noch nichts abgebucht",
+      "title": "Ihr Tarif hat noch nicht begonnen",
       "description": "Ihre aktuellen Plätze und Plugins bleiben bis zum {{date}}. Dann beginnen dieser Tarif und seine Zahlungen.",
       "pluginsEnding": "Diese Plugins sind jetzt aktiv, aber nicht in diesem Tarif enthalten: {{plugins}}. Sie werden am {{date}} abgeschaltet, wenn Sie sie nicht hinzufügen.",
       "pluginsEndingTitle": "Einige Plugins werden abgeschaltet"
+    },
+    "pluginStart": {
+      "title": "Wann sollen neue Plugins starten?",
+      "now": "Sofort",
+      "now_description": "Sie zahlen jetzt für die Zeit bis zum {{date}}.",
+      "next_payment": "Mit der nächsten Zahlung am {{date}}",
+      "next_payment_description": "Sie zahlen dafür jetzt nichts."
     }
   }
 }

@@ -22,6 +22,7 @@ import {
   paymentPageSchema,
   startSubscriptionCheckoutSchema,
   subscriptionChangeQuoteSchema,
+  subscriptionChangeSelectionSchema,
   subscriptionCheckoutSchema,
   subscriptionQuoteSchema,
   subscriptionSelectionSchema,
@@ -33,6 +34,7 @@ import {
   type PaymentPageResponse,
   type StartSubscriptionCheckoutBody,
   type SubscriptionChangeQuoteResponse,
+  type SubscriptionChangeSelectionBody,
   type SubscriptionCheckoutResponse,
   type SubscriptionQuoteResponse,
   type SubscriptionSelectionBody,
@@ -113,11 +115,11 @@ export class TenantSubscriptionController {
   @RequirePermission(PERMISSIONS.SUBSCRIPTION_MANAGE)
   @ApiOperation({ summary: "Get what a change costs now and from the next renewal" })
   @Validate({
-    request: [{ type: "body", schema: subscriptionSelectionSchema }],
+    request: [{ type: "body", schema: subscriptionChangeSelectionSchema }],
     response: baseResponse(subscriptionChangeQuoteSchema),
   })
   async getSubscriptionChangeQuote(
-    @Body() selection: SubscriptionSelectionBody,
+    @Body() selection: SubscriptionChangeSelectionBody,
     @CurrentUser() currentUser: CurrentUserType,
   ): Promise<BaseResponse<SubscriptionChangeQuoteResponse>> {
     return new BaseResponse(

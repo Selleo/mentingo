@@ -11321,7 +11321,7 @@
     },
     "change": {
       "title": "Change your plan",
-      "description": "More seats and plugins are paid for now. Fewer seats, removed plugins and another payment interval start with the next renewal.",
+      "description": "More seats are paid for now. New plugins can start right away or with the next payment. Fewer seats, removed plugins and another payment interval start with the next renewal.",
       "summaryTitle": "Your change",
       "summaryDescription": "Check what you pay now and what your subscription renews as.",
       "notPossible": "This change is not possible",
@@ -11333,7 +11333,7 @@
       "withVat": "{{amount}} including VAT",
       "confirm": "Confirm change",
       "saved": "Your change is saved.",
-      "descriptionBeforeFirstPayment": "Changes start with your first payment. Until then nothing changes and nothing is paid."
+      "descriptionBeforeFirstPayment": "Changes start with your first payment. Only new plugins can start right away, if you pay for the time until then."
     },
     "cancellation": {
       "title": "Cancel subscription",
@@ -11357,10 +11357,17 @@
       "description": "Nothing is charged now. The first payment is taken on {{date}}, when your current period ends. Until then your seats and plugins stay as they are."
     },
     "beforeFirstPayment": {
-      "title": "Nothing has been charged yet",
+      "title": "Your plan has not started yet",
       "description": "Your current seats and plugins stay until {{date}}. This plan and its payments start then.",
       "pluginsEnding": "These plugins are on now but not in this plan: {{plugins}}. They will be switched off on {{date}} unless you add them.",
       "pluginsEndingTitle": "Some plugins will be switched off"
+    },
+    "pluginStart": {
+      "title": "When should new plugins start?",
+      "now": "Right away",
+      "now_description": "You pay now for the time left until {{date}}.",
+      "next_payment": "With the next payment, on {{date}}",
+      "next_payment_description": "You pay nothing for them now."
     }
   }
 }

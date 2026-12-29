@@ -11460,7 +11460,7 @@
     },
     "change": {
       "title": "Zmień plan",
-      "description": "Za dodatkowe miejsca i wtyczki płacisz teraz. Mniejsza liczba miejsc, usunięte wtyczki i inna częstotliwość płatności obowiązują od następnego odnowienia.",
+      "description": "Za dodatkowe miejsca płacisz teraz. Nowe wtyczki mogą działać od razu albo od najbliższej płatności. Mniej miejsc, usunięte wtyczki i inna częstotliwość płatności obowiązują od następnego odnowienia.",
       "summaryTitle": "Twoja zmiana",
       "summaryDescription": "Sprawdź, ile płacisz teraz i na jakich warunkach odnowi się subskrypcja.",
       "notPossible": "Ta zmiana nie jest możliwa",
@@ -11472,7 +11472,7 @@
       "withVat": "{{amount}} z VAT",
       "confirm": "Potwierdź zmianę",
       "saved": "Zmiana została zapisana.",
-      "descriptionBeforeFirstPayment": "Zmiany zaczną obowiązywać od pierwszej płatności. Do tego czasu nic się nie zmienia i nic nie płacisz."
+      "descriptionBeforeFirstPayment": "Zmiany zaczną obowiązywać od pierwszej płatności. Od razu mogą działać tylko nowe wtyczki, jeśli zapłacisz za czas do tego dnia."
     },
     "cancellation": {
       "title": "Anuluj subskrypcję",
@@ -11496,10 +11496,17 @@
       "description": "Teraz nic nie pobieramy. Pierwszą płatność pobierzemy {{date}}, gdy skończy się obecny okres. Do tego czasu miejsca i wtyczki się nie zmienią."
     },
     "beforeFirstPayment": {
-      "title": "Nic jeszcze nie pobraliśmy",
+      "title": "Twój plan jeszcze się nie zaczął",
       "description": "Obecne miejsca i wtyczki pozostają do {{date}}. Wtedy zaczyna się ten plan i jego płatności.",
       "pluginsEnding": "Te wtyczki są teraz włączone, ale nie ma ich w tym planie: {{plugins}}. Zostaną wyłączone {{date}}, jeśli ich nie dodasz.",
       "pluginsEndingTitle": "Część wtyczek zostanie wyłączona"
+    },
+    "pluginStart": {
+      "title": "Kiedy włączyć nowe wtyczki?",
+      "now": "Od razu",
+      "now_description": "Płacisz teraz za czas do {{date}}.",
+      "next_payment": "Od najbliższej płatności, {{date}}",
+      "next_payment_description": "Teraz nic za nie nie płacisz."
     }
   }
 }

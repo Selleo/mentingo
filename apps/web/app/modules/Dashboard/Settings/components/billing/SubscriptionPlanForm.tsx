@@ -1,4 +1,9 @@
-import { SUBSCRIPTION_INTERVALS, type SubscriptionInterval } from "@repo/shared";
+import {
+  SUBSCRIPTION_INTERVALS,
+  SUBSCRIPTION_PLUGIN_STARTS,
+  type SubscriptionInterval,
+  type SubscriptionPluginStart,
+} from "@repo/shared";
 import { useState, type ComponentProps, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -11,17 +16,25 @@ import { SETTINGS_PAGE_HANDLES } from "../../../../../../e2e/data/settings/handl
 import { SettingsSection } from "../SettingsSection";
 
 import { SubscriptionPluginsField } from "./SubscriptionPluginsField";
+import { SubscriptionPluginStartField } from "./SubscriptionPluginStartField";
 
-import type { SubscriptionSelection, TenantSubscription } from "./billing.types";
+import type {
+  SubscriptionChangeSelection,
+  SubscriptionPluginId,
+  TenantSubscription,
+} from "./billing.types";
 
 type SubscriptionPlanFormProps = Pick<TenantSubscription, "activeUsersCount"> &
   Omit<ComponentProps<typeof SubscriptionPluginsField>, "selectedPluginIds" | "onSelectPlugins"> & {
     title: string;
     description: string;
     minimumSeats: number;
-    previousSelection: SubscriptionSelection | null;
+    previousSelection: SubscriptionChangeSelection | null;
+    /** Plugins already paid for, which have no start to choose. */
+    paidPluginIds?: SubscriptionPluginId[];
+    defaultPluginsStart?: SubscriptionPluginStart;
     onCancel?: () => void;
-    onSelectPlan: (selection: SubscriptionSelection) => void;
+    onSelectPlan: (selection: SubscriptionChangeSelection) => void;
   };
 
 export function SubscriptionPlanForm({
@@ -30,6 +43,8 @@ export function SubscriptionPlanForm({
   minimumSeats,
   activeUsersCount,
   previousSelection,
+  paidPluginIds = [],
+  defaultPluginsStart = SUBSCRIPTION_PLUGIN_STARTS.NOW,
   onCancel,
   onSelectPlan,
   ...pluginsFieldProps
@@ -42,13 +57,30 @@ export function SubscriptionPlanForm({
   );
   const [pluginIds, setPluginIds] = useState(previousSelection?.pluginIds ?? []);
 
+  const [pluginsStart, setPluginsStart] = useState(
+    previousSelection?.pluginsStart ?? defaultPluginsStart,
+  );
+
+  const { planStartsAt, enabledPluginIds } = pluginsFieldProps;
+  const hasNewPlugins = pluginIds.some(
+    (pluginId) => !enabledPluginIds.includes(pluginId) && !paidPluginIds.includes(pluginId),
+  );
+  // A first purchase starts everything at once, so there is nothing to choose.
+  const canChooseStart = planStartsAt !== null && hasNewPlugins;
+
   const seatsCount = Number(seats);
   const hasEnoughSeats = Number.isInteger(seatsCount) && seatsCount >= minimumSeats;
 
   const showPrice = (event: FormEvent) => {
     event.preventDefault();
 
-    if (hasEnoughSeats) onSelectPlan({ seats: seatsCount, interval, pluginIds });
+    if (hasEnoughSeats)
+      onSelectPlan({
+        seats: seatsCount,
+        interval,
+        pluginIds,
+        ...(canChooseStart && { pluginsStart }),
+      });
   };
 
   return (
@@ -125,6 +157,14 @@ export function SubscriptionPlanForm({
           selectedPluginIds={pluginIds}
           onSelectPlugins={setPluginIds}
         />
+
+        {canChooseStart && (
+          <SubscriptionPluginStartField
+            nextPaymentAt={planStartsAt}
+            pluginsStart={pluginsStart}
+            onSelectStart={setPluginsStart}
+          />
+        )}
       </SettingsSection>
     </form>
   );

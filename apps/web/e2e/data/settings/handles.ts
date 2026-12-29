@@ -32,6 +32,7 @@ export const SETTINGS_PAGE_HANDLES = {
   BILLING_SEATS_INPUT: "settings-billing-seats-input",
   billingInterval: (interval: string) => `settings-billing-interval-${interval}`,
   billingPlugin: (plugin: string) => `settings-billing-plugin-${plugin}`,
+  billingPluginStart: (start: string) => `settings-billing-plugin-start-${start}`,
   BILLING_SHOW_PRICE: "settings-billing-show-price",
   BILLING_SUMMARY: "settings-billing-summary",
   billingDocument: (kind: string) => `settings-billing-document-${kind}`,

@@ -1,4 +1,5 @@
 import { useSearchParams } from "@remix-run/react";
+import { SUBSCRIPTION_PLUGIN_STARTS } from "@repo/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { match } from "ts-pattern";
@@ -11,6 +12,7 @@ import { SubscriptionPlanForm } from "./SubscriptionPlanForm";
 
 import type {
   PaidSubscription,
+  SubscriptionChangeSelection,
   SubscriptionSelection,
   SubscriptionView,
   TenantSubscription,
@@ -31,12 +33,17 @@ export function SubscriptionManagement({
   const { t } = useTranslation();
   const [, setSearchParams] = useSearchParams();
   const [view, setView] = useState<SubscriptionView>(SUBSCRIPTION_VIEWS.DETAILS);
-  const [selection, setSelection] = useState<SubscriptionSelection | null>(null);
+  const [selection, setSelection] = useState<SubscriptionChangeSelection | null>(null);
 
   const { activeUsersCount, availablePluginIds, enabledPluginIds, pluginIdsKeptOnlyByPlan } =
     tenantSubscription;
   const { interval, seats, pluginIds, scheduledChange } = subscription;
   const currentSelection = { interval, seats, pluginIds };
+
+  const { firstChargeAt } = subscription;
+  const hasWaitingPlugins = scheduledChange?.pluginIds.some(
+    (pluginId) => !pluginIds.includes(pluginId),
+  );
 
   const showDetails = () => {
     setSelection(null);
@@ -84,6 +91,12 @@ export function SubscriptionManagement({
         enabledPluginIds={enabledPluginIds}
         pluginIdsKeptOnlyByPlan={pluginIdsKeptOnlyByPlan}
         planStartsAt={subscription.currentPeriodEndsAt}
+        paidPluginIds={firstChargeAt ? [] : pluginIds}
+        defaultPluginsStart={
+          firstChargeAt || hasWaitingPlugins
+            ? SUBSCRIPTION_PLUGIN_STARTS.NEXT_PAYMENT
+            : SUBSCRIPTION_PLUGIN_STARTS.NOW
+        }
         previousSelection={selection ?? toSelection(scheduledChange) ?? currentSelection}
         onCancel={showDetails}
         onSelectPlan={(nextSelection) => {

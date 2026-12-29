@@ -42001,6 +42001,7 @@ export interface GetSubscriptionChangeQuoteBody {
   seats: number;
   /** @uniqueItems true */
   pluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+  pluginsStart?: "now" | "next_payment";
 }
 
 export interface GetSubscriptionChangeQuoteResponse {
@@ -42009,7 +42010,7 @@ export interface GetSubscriptionChangeQuoteResponse {
     /** @min 0 */
     vatBasisPoints: number;
     now: {
-      seats: number;
+      seats: number | null;
       pluginIds: ("competencies" | "phishing" | "content-marketplace")[];
       /** @min 0 */
       platformMinor: number;
@@ -42043,6 +42044,7 @@ export interface ChangeSubscriptionBody {
     seats: number;
     /** @uniqueItems true */
     pluginIds: ("competencies" | "phishing" | "content-marketplace")[];
+    pluginsStart?: "now" | "next_payment";
   };
   /** @min 0 */
   expectedNowGrossMinor: number;

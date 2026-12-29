@@ -1,5 +1,6 @@
 import type { BILLING_NOTICE_TONES, SUBSCRIPTION_VIEWS } from "./billing.constants";
 import type {
+  GetSubscriptionChangeQuoteBody,
   GetSubscriptionChangeQuoteResponse,
   GetSubscriptionQuoteBody,
   GetSubscriptionQuoteResponse,
@@ -11,6 +12,7 @@ export type PaidSubscription = NonNullable<TenantSubscription["subscription"]>;
 export type SubscriptionInvitation = NonNullable<TenantSubscription["invitation"]>;
 export type LegalDocument = TenantSubscription["legalDocuments"][number];
 export type SubscriptionSelection = GetSubscriptionQuoteBody;
+export type SubscriptionChangeSelection = GetSubscriptionChangeQuoteBody;
 export type SubscriptionPluginId = SubscriptionSelection["pluginIds"][number];
 export type SubscriptionQuote = GetSubscriptionQuoteResponse["data"];
 export type SubscriptionChangeQuote = GetSubscriptionChangeQuoteResponse["data"];

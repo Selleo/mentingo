@@ -4,6 +4,7 @@ import {
   SUBSCRIPTION_INTERVALS,
   SUBSCRIPTION_LEGAL_DOCUMENTS,
   SUBSCRIPTION_PAYMENT_PAGES,
+  SUBSCRIPTION_PLUGIN_STARTS,
   SUBSCRIPTION_PLUGINS,
   SUBSCRIPTION_STATUSES,
   SUPPORTED_LANGUAGES,
@@ -142,6 +143,14 @@ export const subscriptionSelectionSchema = Type.Object(
   { additionalProperties: false },
 );
 
+export const subscriptionChangeSelectionSchema = Type.Composite(
+  [
+    subscriptionSelectionSchema,
+    Type.Object({ pluginsStart: Type.Optional(Type.Enum(SUBSCRIPTION_PLUGIN_STARTS)) }),
+  ],
+  { additionalProperties: false },
+);
+
 export const startSubscriptionCheckoutSchema = Type.Object(
   {
     selection: subscriptionSelectionSchema,
@@ -177,7 +186,8 @@ export const subscriptionChangeQuoteSchema = Type.Object({
   vatBasisPoints: Type.Integer({ minimum: 0 }),
   now: Type.Union([
     Type.Object({
-      seats: Type.Integer(),
+      /** Null before the first payment, when only the listed plugins start. */
+      seats: Type.Union([Type.Integer(), Type.Null()]),
       pluginIds: Type.Array(subscriptionPluginSchema),
       platformMinor: amountMinorSchema,
       plugins: pluginAmountsSchema,
@@ -198,7 +208,7 @@ export const subscriptionChangeQuoteSchema = Type.Object({
 
 export const changeSubscriptionSchema = Type.Object(
   {
-    selection: subscriptionSelectionSchema,
+    selection: subscriptionChangeSelectionSchema,
     expectedNowGrossMinor: amountMinorSchema,
     expectedRenewalGrossMinor: amountMinorSchema,
   },
@@ -221,6 +231,7 @@ export type CompanyDetailsBody = Static<typeof companyDetailsSchema>;
 export type SubscriptionBilling = Static<typeof subscriptionBillingSchema>;
 export type TenantSubscriptionResponse = Static<typeof tenantSubscriptionSchema>;
 export type SubscriptionSelectionBody = Static<typeof subscriptionSelectionSchema>;
+export type SubscriptionChangeSelectionBody = Static<typeof subscriptionChangeSelectionSchema>;
 export type SubscriptionQuoteResponse = Static<typeof subscriptionQuoteSchema>;
 export type StartSubscriptionCheckoutBody = Static<typeof startSubscriptionCheckoutSchema>;
 export type SubscriptionCheckoutResponse = Static<typeof subscriptionCheckoutSchema>;

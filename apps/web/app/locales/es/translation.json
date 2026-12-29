@@ -11220,7 +11220,7 @@
     },
     "change": {
       "title": "Cambiar el plan",
-      "description": "Las plazas y los complementos adicionales se pagan ahora. Menos plazas, complementos eliminados y otra frecuencia de pago se aplican desde la próxima renovación.",
+      "description": "Las plazas adicionales se pagan ahora. Los nuevos complementos pueden empezar ahora mismo o con el próximo pago. Menos plazas, complementos eliminados y otra frecuencia de pago se aplican desde la próxima renovación.",
       "summaryTitle": "Tu cambio",
       "summaryDescription": "Comprueba lo que pagas ahora y en qué condiciones se renueva la suscripción.",
       "notPossible": "Este cambio no es posible",
@@ -11232,7 +11232,7 @@
       "withVat": "{{amount}} con IVA",
       "confirm": "Confirmar cambio",
       "saved": "El cambio se ha guardado.",
-      "descriptionBeforeFirstPayment": "Los cambios empiezan con el primer pago. Hasta entonces nada cambia y no se paga nada."
+      "descriptionBeforeFirstPayment": "Los cambios empiezan con el primer pago. Solo los nuevos complementos pueden empezar ahora mismo, si pagas el tiempo hasta entonces."
     },
     "cancellation": {
       "title": "Cancelar la suscripción",
@@ -11256,10 +11256,17 @@
       "description": "Ahora no se cobra nada. El primer pago se hace el {{date}}, cuando termine tu periodo actual. Hasta entonces tus plazas y complementos no cambian."
     },
     "beforeFirstPayment": {
-      "title": "Todavía no se ha cobrado nada",
+      "title": "Tu plan aún no ha empezado",
       "description": "Tus plazas y complementos actuales se mantienen hasta el {{date}}. Entonces empiezan este plan y sus pagos.",
       "pluginsEnding": "Estos complementos están activados, pero no están en este plan: {{plugins}}. Se desactivarán el {{date}} si no los añades.",
       "pluginsEndingTitle": "Algunos complementos se desactivarán"
+    },
+    "pluginStart": {
+      "title": "¿Cuándo deben empezar los nuevos complementos?",
+      "now": "Ahora mismo",
+      "now_description": "Pagas ahora por el tiempo que queda hasta el {{date}}.",
+      "next_payment": "Con el próximo pago, el {{date}}",
+      "next_payment_description": "Ahora no pagas nada por ellos."
     }
   }
 }

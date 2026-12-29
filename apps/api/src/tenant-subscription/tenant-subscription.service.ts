@@ -25,6 +25,7 @@ import type {
   StartSubscriptionCheckoutBody,
   SubscriptionBilling,
   SubscriptionChangeQuoteResponse,
+  SubscriptionChangeSelectionBody,
   SubscriptionCheckoutResponse,
   SubscriptionQuoteResponse,
   SubscriptionSelectionBody,
@@ -100,7 +101,7 @@ export class TenantSubscriptionService {
   }
 
   async getChangeQuote(
-    selection: SubscriptionSelectionBody,
+    selection: SubscriptionChangeSelectionBody,
     { tenantId }: CurrentUserType,
   ): Promise<SubscriptionChangeQuoteResponse> {
     return this.requireAnswer(
