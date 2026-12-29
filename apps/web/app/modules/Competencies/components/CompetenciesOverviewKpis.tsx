@@ -20,25 +20,35 @@ export function CompetenciesOverviewKpis({
   if (!data || data.counts.all === 0) return null;
 
   const { counts } = data;
-  const peopleCaption = t("competencies.overview.ofPeople", { count: counts.all });
+  const assignedCount = counts.all - counts.no_track;
+  // Someone whose confirmation expires soon still meets every requirement today.
+  const readyCount = counts.met + counts.expiring;
+  const readiness = assignedCount ? Math.round((readyCount / assignedCount) * 100) : null;
 
   return (
     <KpiStrip
       ariaLabel={t("competencies.overview.readiness")}
       items={[
         {
-          key: "met",
-          label: t("competencies.readiness.ready"),
-          value: counts.met,
-          rate: (counts.met / counts.all) * 100,
-          caption: peopleCaption,
+          key: "readiness",
+          label: t("competencies.workReadiness"),
+          value: readiness ?? "–",
+          unit: readiness === null ? undefined : "%",
+          rate: readiness,
+          caption:
+            readiness === null
+              ? t("competencies.overview.noTrackNote")
+              : t("competencies.overview.readyOfAssigned", {
+                  ready: readyCount,
+                  count: assignedCount,
+                }),
+          isHighlighted: true,
         },
         {
           key: "missing",
           label: t("competencies.readiness.gaps"),
           value: counts.missing,
           caption: t("competencies.overview.missingNote"),
-          isHighlighted: counts.missing > 0,
         },
         {
           key: "expiring",
@@ -48,12 +58,6 @@ export function CompetenciesOverviewKpis({
             warningDays === null
               ? t("competencies.overview.expiringOff")
               : t("competencies.overview.expiringNote", { count: warningDays }),
-        },
-        {
-          key: "noTrack",
-          label: t("competencies.readiness.noTrack"),
-          value: counts.no_track,
-          caption: t("competencies.overview.noTrackNote"),
         },
       ]}
     />

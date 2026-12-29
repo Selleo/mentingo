@@ -1,6 +1,7 @@
 import { Milestone, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { Button } from "~/components/ui/button";
 import { CreatorCursor } from "~/modules/LiveCreators/CreatorCursor";
 
 import { COMPETENCIES_HANDLES } from "../../../../e2e/data/competencies/handles";
@@ -11,10 +12,16 @@ type CompetencyTrackCardProps = {
   track: CompetencyTrackItem;
   competencies: Map<string, CompetencyCatalogItem>;
   onEdit: (track: CompetencyTrackItem) => void;
+  onAssignPeople?: (track: CompetencyTrackItem) => void;
 };
 
 /** One competency profile with the level it requires in each competency. The card opens the editor. */
-export function CompetencyTrackCard({ track, competencies, onEdit }: CompetencyTrackCardProps) {
+export function CompetencyTrackCard({
+  track,
+  competencies,
+  onEdit,
+  onAssignPeople,
+}: CompetencyTrackCardProps) {
   const { t } = useTranslation();
   const { id, name, description, requirements, assignedPeopleCount } = track;
 
@@ -67,6 +74,23 @@ export function CompetencyTrackCard({ track, competencies, onEdit }: CompetencyT
             );
           })}
         </ul>
+      )}
+      {onAssignPeople && (
+        <div className="mt-auto border-t border-mds-border pt-mds-16">
+          {/* Raised over the card's own click area, which opens the editor. */}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="relative gap-mds-8"
+            aria-label={`${t("competencies.assignPeople")}: ${name}`}
+            data-testid={COMPETENCIES_HANDLES.TRACK_ASSIGN_PEOPLE(id)}
+            onClick={() => onAssignPeople(track)}
+          >
+            <Users aria-hidden className="size-4" />
+            {t("competencies.assignPeople")}
+          </Button>
+        </div>
       )}
     </article>
   );

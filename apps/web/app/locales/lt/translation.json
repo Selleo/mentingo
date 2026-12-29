@@ -9912,10 +9912,6 @@
       "gaps": "Trūkstamos kompetencijos"
     },
     "overview": {
-      "ofPeople_one": "iš {{count}} asmens",
-      "ofPeople_few": "iš {{count}} asmenų",
-      "ofPeople_many": "iš {{count}} asmens",
-      "ofPeople_other": "iš {{count}} asmenų",
       "missingNote": "Bent vienas reikalavimas nepatvirtintas",
       "expiringOff": "Galiojimo pabaigos priminimai išjungti",
       "expiringNote_one": "Patvirtinimas baigsis per {{count}} dieną",
@@ -9924,8 +9920,6 @@
       "expiringNote_other": "Patvirtinimas baigsis per {{count}} dienų",
       "noTrackNote": "Priskirkite kompetencijų profilius, kad stebėtumėte pasirengimą",
       "peopleTitle": "Žmonės",
-      "peopleDescription": "Priskirkite kompetencijų profilius ir patikrinkite, kas turi visas reikiamas kompetencijas.",
-      "teamDescription": "Patikrinkite, kas jūsų komandoje turi visas reikiamas kompetencijas.",
       "viewMode": "Rodinys",
       "views": {
         "list": "Sąrašas",
@@ -9936,7 +9930,13 @@
       "readiness": "Pasirengimas",
       "noMatches": "Pasirinktus filtrus atitinkančių žmonių nėra.",
       "noMatrixPeople": "Šis kompetencijų profilis dar niekam nepriskirtas.",
-      "allPeople": "Visi"
+      "allPeople": "Visi",
+      "matrixTitle": "Kompetencijų matrica",
+      "legendLevels": "asmens lygis / reikalaujamas",
+      "readyOfAssigned_one": "Profilio reikalavimus atitinka {{ready}} iš {{count}} asmens",
+      "readyOfAssigned_few": "Profilio reikalavimus atitinka {{ready}} iš {{count}} asmenų",
+      "readyOfAssigned_many": "Profilio reikalavimus atitinka {{ready}} iš {{count}} asmens",
+      "readyOfAssigned_other": "Profilio reikalavimus atitinka {{ready}} iš {{count}} asmenų"
     },
     "gettingStarted": {
       "title": "Nustatykite kompetencijų stebėjimą",
@@ -9969,7 +9969,7 @@
     "setupSection": {
       "competenciesDescription": "Įgūdžiai su lygiais. Kiekvienas lygis nurodo, kas jį patvirtina: baigtas kursas, patvirtintas dokumentas ar stebėjimas.",
       "tracksTitle": "Kompetencijų profiliai",
-      "tracksDescription": "Sujunkite pareigybei reikalingas kompetencijas ir lygius, tada priskirkite profilius žmonėms skirtuke Apžvalga. Asmuo gali turėti daugiau nei vieną profilį.",
+      "tracksDescription": "Sujunkite pareigybei reikalingas kompetencijas ir lygius, tada priskirkite profilius žmonėms. Asmuo gali turėti daugiau nei vieną profilį.",
       "settingsTitle": "Galiojimo pabaigos priminimai",
       "settingsDescription": "Pasirinkite, kaip anksti žymėti baigiančius galioti patvirtinimus.",
       "emptyCompetenciesTitle": "Kompetencijų dar nėra",
@@ -10138,7 +10138,9 @@
       "toGet": "Dar reikia įgyti",
       "toGetNote": "Dar nepatvirtinta reikiamu lygiu"
     },
-    "levelStanding": "Lygis: {{current}} · reikalingas: {{required}}"
+    "levelStanding": "Lygis: {{current}} · reikalingas: {{required}}",
+    "assignPeople": "Priskirti žmones",
+    "assignPeopleDescription": "Pasirinkite, kam priskirti profilį „{{name}}“. Pakeitimai išsaugomi iš karto."
   },
   "helpdesk": {
     "demo": "Demonstracija",

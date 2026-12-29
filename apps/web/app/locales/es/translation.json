@@ -9809,16 +9809,12 @@
       "gaps": "Competencias pendientes"
     },
     "overview": {
-      "ofPeople_one": "de {{count}} persona",
-      "ofPeople_other": "de {{count}} personas",
       "missingNote": "Al menos un requisito no está confirmado",
       "expiringOff": "Los recordatorios de caducidad están desactivados",
       "expiringNote_one": "Una confirmación caduca en {{count}} día",
       "expiringNote_other": "Una confirmación caduca en {{count}} días",
       "noTrackNote": "Asigna perfiles de competencias para seguir la preparación",
       "peopleTitle": "Personas",
-      "peopleDescription": "Asigna perfiles de competencias y comprueba quién tiene todas las competencias necesarias.",
-      "teamDescription": "Comprueba quién de tu equipo tiene todas las competencias necesarias.",
       "viewMode": "Vista",
       "views": {
         "list": "Lista",
@@ -9829,7 +9825,11 @@
       "readiness": "Preparación",
       "noMatches": "Ninguna persona coincide con los filtros seleccionados.",
       "noMatrixPeople": "Todavía nadie tiene asignado este perfil de competencias.",
-      "allPeople": "Todas"
+      "allPeople": "Todas",
+      "matrixTitle": "Matriz de competencias",
+      "legendLevels": "nivel de la persona / requerido",
+      "readyOfAssigned_one": "{{ready}} de {{count}} persona con perfil cumple sus requisitos",
+      "readyOfAssigned_other": "{{ready}} de {{count}} personas con perfil cumplen sus requisitos"
     },
     "gettingStarted": {
       "title": "Configura el seguimiento de competencias",
@@ -9862,7 +9862,7 @@
     "setupSection": {
       "competenciesDescription": "Habilidades con niveles. Cada nivel indica qué lo confirma: completar un curso, un documento aprobado o una observación.",
       "tracksTitle": "Perfiles de competencias",
-      "tracksDescription": "Combina competencias y niveles requeridos para un puesto y asigna los perfiles a las personas en la pestaña Resumen. Una persona puede tener varios perfiles.",
+      "tracksDescription": "Combina competencias y niveles requeridos para un puesto y asigna los perfiles a las personas. Una persona puede tener varios perfiles.",
       "settingsTitle": "Recordatorios de caducidad",
       "settingsDescription": "Elige con cuánta antelación se marcan las confirmaciones a punto de caducar.",
       "emptyCompetenciesTitle": "Aún no hay competencias",
@@ -10004,7 +10004,9 @@
       "toGet": "Por conseguir",
       "toGetNote": "Aún sin confirmar en el nivel requerido"
     },
-    "levelStanding": "Nivel: {{current}} · requerido: {{required}}"
+    "levelStanding": "Nivel: {{current}} · requerido: {{required}}",
+    "assignPeople": "Asignar personas",
+    "assignPeopleDescription": "Elige quién debe tener el perfil «{{name}}». Los cambios se guardan al instante."
   },
   "helpdesk": {
     "demo": "Demo",

@@ -9,6 +9,7 @@ import { CompetenciesEmpty, CompetenciesError, CompetenciesLoading } from "../Co
 import { useCompetenciesTracks } from "../hooks/useCompetenciesTracks";
 
 import { CompetenciesCompetencyPicker } from "./CompetenciesCompetencyPicker";
+import { CompetenciesTrackPeopleDialog } from "./CompetenciesTrackPeopleDialog";
 import { CompetencyTrackCard } from "./CompetencyTrackCard";
 
 import type { CompetenciesTracksOptions } from "../hooks/competencies-hooks.types";
@@ -32,6 +33,9 @@ export function CompetenciesTracks({ onEdit, onCreate }: CompetenciesTracksProps
     tracks,
     totalItems,
     hasFilters,
+    canAssignPeople,
+    assignedTrack,
+    setAssignedTrack,
   } = useCompetenciesTracks();
   if (query.isPending) return <CompetenciesLoading label={t("competencies.loading")} />;
   if (query.isError)
@@ -112,6 +116,7 @@ export function CompetenciesTracks({ onEdit, onCreate }: CompetenciesTracksProps
               track={track}
               competencies={competencies}
               onEdit={onEdit}
+              onAssignPeople={canAssignPeople ? setAssignedTrack : undefined}
             />
           ))}
           {onCreate && (
@@ -138,6 +143,12 @@ export function CompetenciesTracks({ onEdit, onCreate }: CompetenciesTracksProps
             setPerPage(value);
             setPage(1);
           }}
+        />
+      )}
+      {assignedTrack && (
+        <CompetenciesTrackPeopleDialog
+          track={assignedTrack}
+          onClose={() => setAssignedTrack(null)}
         />
       )}
     </div>

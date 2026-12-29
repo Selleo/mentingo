@@ -9870,16 +9870,12 @@
       "gaps": "Fehlende Kompetenzen"
     },
     "overview": {
-      "ofPeople_one": "von {{count}} Person",
-      "ofPeople_other": "von {{count}} Personen",
       "missingNote": "Mindestens eine Anforderung ist nicht bestätigt",
       "expiringOff": "Ablauferinnerungen sind deaktiviert",
       "expiringNote_one": "Eine Bestätigung läuft innerhalb von {{count}} Tag ab",
       "expiringNote_other": "Eine Bestätigung läuft innerhalb von {{count}} Tagen ab",
       "noTrackNote": "Weisen Sie Kompetenzprofile zu, um die Bereitschaft zu verfolgen",
       "peopleTitle": "Personen",
-      "peopleDescription": "Weisen Sie Kompetenzprofile zu und prüfen Sie, wer alle benötigten Kompetenzen hat.",
-      "teamDescription": "Prüfen Sie, wer in Ihrem Team alle benötigten Kompetenzen hat.",
       "viewMode": "Ansicht",
       "views": {
         "list": "Liste",
@@ -9890,7 +9886,11 @@
       "readiness": "Bereitschaft",
       "noMatches": "Keine Personen entsprechen den gewählten Filtern.",
       "noMatrixPeople": "Diesem Kompetenzprofil ist noch niemand zugewiesen.",
-      "allPeople": "Alle"
+      "allPeople": "Alle",
+      "matrixTitle": "Kompetenzmatrix",
+      "legendLevels": "Stufe der Person / erforderlich",
+      "readyOfAssigned_one": "{{ready}} von {{count}} Person mit Profil erfüllt die Anforderungen",
+      "readyOfAssigned_other": "{{ready}} von {{count}} Personen mit Profil erfüllen die Anforderungen"
     },
     "gettingStarted": {
       "title": "Kompetenzverfolgung einrichten",
@@ -9923,7 +9923,7 @@
     "setupSection": {
       "competenciesDescription": "Fähigkeiten mit Stufen. Jede Stufe legt fest, was sie bestätigt: ein abgeschlossener Kurs, ein freigegebenes Dokument oder eine Beobachtung.",
       "tracksTitle": "Kompetenzprofile",
-      "tracksDescription": "Kombinieren Sie Kompetenzen und erforderliche Stufen für eine Rolle und weisen Sie die Profile in der Übersicht Personen zu. Eine Person kann mehrere Profile haben.",
+      "tracksDescription": "Kombinieren Sie Kompetenzen und erforderliche Stufen für eine Rolle und weisen Sie die Profile Personen zu. Eine Person kann mehrere Profile haben.",
       "settingsTitle": "Ablauferinnerungen",
       "settingsDescription": "Legen Sie fest, wie früh ablaufende Bestätigungen markiert werden.",
       "emptyCompetenciesTitle": "Noch keine Kompetenzen",
@@ -10064,7 +10064,9 @@
       "toGet": "Noch zu erreichen",
       "toGetNote": "Noch nicht auf der erforderlichen Stufe bestätigt"
     },
-    "levelStanding": "Stufe: {{current}} · erforderlich: {{required}}"
+    "levelStanding": "Stufe: {{current}} · erforderlich: {{required}}",
+    "assignPeople": "Personen zuweisen",
+    "assignPeopleDescription": "Wählen Sie, wer das Profil „{{name}}“ haben soll. Änderungen werden sofort gespeichert."
   },
   "helpdesk": {
     "demo": "Demo",

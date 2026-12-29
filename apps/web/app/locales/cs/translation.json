@@ -9914,10 +9914,6 @@
       "gaps": "Chybějící kompetence"
     },
     "overview": {
-      "ofPeople_one": "z {{count}} osoby",
-      "ofPeople_few": "ze {{count}} osob",
-      "ofPeople_many": "z {{count}} osob",
-      "ofPeople_other": "z {{count}} osob",
       "missingNote": "Alespoň jeden požadavek není potvrzen",
       "expiringOff": "Připomínky vypršení jsou vypnuté",
       "expiringNote_one": "Potvrzení vyprší do {{count}} dne",
@@ -9926,8 +9922,6 @@
       "expiringNote_other": "Potvrzení vyprší do {{count}} dnů",
       "noTrackNote": "Přiřaďte kompetenční profily a sledujte připravenost",
       "peopleTitle": "Lidé",
-      "peopleDescription": "Přiřazujte kompetenční profily a kontrolujte, kdo má všechny potřebné kompetence.",
-      "teamDescription": "Zkontrolujte, kdo ve vašem týmu má všechny potřebné kompetence.",
       "viewMode": "Zobrazení",
       "views": {
         "list": "Seznam",
@@ -9938,7 +9932,13 @@
       "readiness": "Připravenost",
       "noMatches": "Vybraným filtrům neodpovídá nikdo.",
       "noMatrixPeople": "Tento kompetenční profil zatím nikdo nemá přiřazený.",
-      "allPeople": "Všichni"
+      "allPeople": "Všichni",
+      "matrixTitle": "Kompetenční matice",
+      "legendLevels": "úroveň osoby / požadovaná",
+      "readyOfAssigned_one": "Požadavky profilu splňuje {{ready}} z {{count}} osoby",
+      "readyOfAssigned_few": "Požadavky profilu splňuje {{ready}} z {{count}} osob",
+      "readyOfAssigned_many": "Požadavky profilu splňuje {{ready}} z {{count}} osob",
+      "readyOfAssigned_other": "Požadavky profilu splňuje {{ready}} z {{count}} osob"
     },
     "gettingStarted": {
       "title": "Nastavte sledování kompetencí",
@@ -9971,7 +9971,7 @@
     "setupSection": {
       "competenciesDescription": "Dovednosti s úrovněmi. Každá úroveň určuje, co ji potvrzuje: dokončený kurz, schválený dokument nebo pozorování.",
       "tracksTitle": "Kompetenční profily",
-      "tracksDescription": "Spojte kompetence a požadované úrovně pro roli a poté profily přiřaďte lidem na kartě Přehled. Jedna osoba může mít několik profilů.",
+      "tracksDescription": "Spojte kompetence a požadované úrovně pro roli a poté profily přiřaďte lidem. Jedna osoba může mít několik profilů.",
       "settingsTitle": "Připomínky vypršení",
       "settingsDescription": "Zvolte, s jakým předstihem označovat potvrzení, která brzy vyprší.",
       "emptyCompetenciesTitle": "Zatím žádné kompetence",
@@ -10140,7 +10140,9 @@
       "toGet": "Zbývá získat",
       "toGetNote": "Zatím nepotvrzeno na požadované úrovni"
     },
-    "levelStanding": "Úroveň: {{current}} · požadovaná: {{required}}"
+    "levelStanding": "Úroveň: {{current}} · požadovaná: {{required}}",
+    "assignPeople": "Přiřadit osoby",
+    "assignPeopleDescription": "Vyberte, kdo má mít profil „{{name}}“. Změny se ukládají okamžitě."
   },
   "helpdesk": {
     "demo": "Ukázka",

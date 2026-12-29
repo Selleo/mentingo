@@ -9910,16 +9910,12 @@
       "gaps": "Missing competencies"
     },
     "overview": {
-      "ofPeople_one": "of {{count}} person",
-      "ofPeople_other": "of {{count}} people",
       "missingNote": "At least one requirement is not confirmed",
       "expiringOff": "Expiry reminders are turned off",
       "expiringNote_one": "A confirmation expires within {{count}} day",
       "expiringNote_other": "A confirmation expires within {{count}} days",
       "noTrackNote": "Assign competency profiles to monitor readiness",
       "peopleTitle": "People",
-      "peopleDescription": "Assign competency profiles and check who has every competency they need.",
-      "teamDescription": "Check who in your team has every competency they need.",
       "viewMode": "View",
       "views": {
         "list": "List",
@@ -9930,7 +9926,11 @@
       "readiness": "Readiness",
       "noMatches": "No people match the selected filters.",
       "noMatrixPeople": "Nobody is assigned to this competency profile yet.",
-      "allPeople": "All"
+      "allPeople": "All",
+      "matrixTitle": "Competency matrix",
+      "legendLevels": "person's level / required",
+      "readyOfAssigned_one": "{{ready}} of {{count}} person with a profile meets its requirements",
+      "readyOfAssigned_other": "{{ready}} of {{count}} people with a profile meet its requirements"
     },
     "gettingStarted": {
       "title": "Set up competency tracking",
@@ -9963,7 +9963,7 @@
     "setupSection": {
       "competenciesDescription": "Skills with levels. Each level lists what confirms it: completing a course, an approved document or an observation.",
       "tracksTitle": "Competency profiles",
-      "tracksDescription": "Combine competencies and required levels for a role, then assign profiles to people on the Overview tab. A person can have several profiles.",
+      "tracksDescription": "Combine competencies and required levels for a role, then assign profiles to people. A person can have several profiles.",
       "settingsTitle": "Expiry reminders",
       "settingsDescription": "Choose how early confirmations that are about to expire are flagged.",
       "emptyCompetenciesTitle": "No competencies yet",
@@ -10104,7 +10104,9 @@
       "toGet": "Still to get",
       "toGetNote": "Not yet confirmed at the required level"
     },
-    "levelStanding": "Level: {{current}} · required: {{required}}"
+    "levelStanding": "Level: {{current}} · required: {{required}}",
+    "assignPeople": "Assign people",
+    "assignPeopleDescription": "Choose who should hold the profile “{{name}}”. Changes are saved immediately."
   },
   "helpdesk": {
     "demo": "Demo",

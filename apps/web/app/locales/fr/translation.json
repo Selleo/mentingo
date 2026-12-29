@@ -9395,16 +9395,12 @@
       "gaps": "Compétences manquantes"
     },
     "overview": {
-      "ofPeople_one": "sur {{count}} personne",
-      "ofPeople_other": "sur {{count}} personnes",
       "missingNote": "Au moins une exigence n'est pas confirmée",
       "expiringOff": "Les rappels d'expiration sont désactivés",
       "expiringNote_one": "Une confirmation expire sous {{count}} jour",
       "expiringNote_other": "Une confirmation expire sous {{count}} jours",
       "noTrackNote": "Attribuez des profils de compétences pour suivre la préparation",
       "peopleTitle": "Personnes",
-      "peopleDescription": "Attribuez des profils de compétences et vérifiez qui possède toutes les compétences requises.",
-      "teamDescription": "Vérifiez qui, dans votre équipe, possède toutes les compétences requises.",
       "viewMode": "Affichage",
       "views": {
         "list": "Liste",
@@ -9415,7 +9411,11 @@
       "readiness": "Préparation",
       "noMatches": "Aucune personne ne correspond aux filtres sélectionnés.",
       "noMatrixPeople": "Personne n'est encore affecté à ce profil de compétences.",
-      "allPeople": "Tous"
+      "allPeople": "Tous",
+      "matrixTitle": "Matrice de compétences",
+      "legendLevels": "niveau de la personne / requis",
+      "readyOfAssigned_one": "{{ready}} personne sur {{count}} avec un profil répond à ses exigences",
+      "readyOfAssigned_other": "{{ready}} personnes sur {{count}} avec un profil répondent à ses exigences"
     },
     "gettingStarted": {
       "title": "Configurer le suivi des compétences",
@@ -9448,7 +9448,7 @@
     "setupSection": {
       "competenciesDescription": "Des compétences avec des niveaux. Chaque niveau indique ce qui le confirme : un cours terminé, un document validé ou une observation.",
       "tracksTitle": "Profils de compétences",
-      "tracksDescription": "Combinez les compétences et les niveaux requis pour un poste, puis attribuez les profils aux personnes dans l'onglet Vue d'ensemble. Une personne peut en avoir plusieurs.",
+      "tracksDescription": "Combinez les compétences et les niveaux requis pour un poste, puis attribuez les profils aux personnes. Une personne peut en avoir plusieurs.",
       "settingsTitle": "Rappels d'expiration",
       "settingsDescription": "Choisissez combien de temps à l'avance signaler les confirmations qui vont expirer.",
       "emptyCompetenciesTitle": "Aucune compétence pour l'instant",
@@ -9590,7 +9590,9 @@
       "toGet": "À acquérir",
       "toGetNote": "Pas encore confirmé au niveau requis"
     },
-    "levelStanding": "Niveau : {{current}} · requis : {{required}}"
+    "levelStanding": "Niveau : {{current}} · requis : {{required}}",
+    "assignPeople": "Attribuer à des personnes",
+    "assignPeopleDescription": "Choisissez qui doit avoir le profil « {{name}} ». Les modifications sont enregistrées immédiatement."
   },
   "helpdesk": {
     "demo": "Démo",

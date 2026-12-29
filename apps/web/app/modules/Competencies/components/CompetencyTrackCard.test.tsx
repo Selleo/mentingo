@@ -50,3 +50,20 @@ it("shows the required level of each competency and opens the editor", async () 
   await userEvent.click(screen.getByRole("button", { name: "Team leader" }));
   expect(onEdit).toHaveBeenCalledWith(track);
 });
+
+it("offers assigning people without opening the editor", async () => {
+  const onEdit = vi.fn();
+  const onAssignPeople = vi.fn();
+  renderWith({ withTheme: true }).render(
+    <CompetencyTrackCard
+      track={track}
+      competencies={new Map([[competency.id, competency]])}
+      onEdit={onEdit}
+      onAssignPeople={onAssignPeople}
+    />,
+  );
+
+  await userEvent.click(screen.getByRole("button", { name: "Assign people: Team leader" }));
+  expect(onAssignPeople).toHaveBeenCalledWith(track);
+  expect(onEdit).not.toHaveBeenCalled();
+});

@@ -6,12 +6,18 @@ import { useCompetencyCatalog } from "~/api/queries/useCompetencyCatalog";
 import { useCompetencyTracks } from "~/api/queries/useCompetencyTracks";
 import { useDebounce } from "~/hooks/useDebounce";
 import { usePaginationReducer } from "~/hooks/usePaginationReducer";
+import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
 
 import { PICKER_PAGE } from "../utils/competenciesPicker.utils";
+
+import type { CompetencyTrackItem } from "../competencies.types";
 
 export function useCompetenciesTracks() {
   const { t } = useTranslation();
   const [competencyId, setCompetencyId] = useState("");
+  const [assignedTrack, setAssignedTrack] = useState<CompetencyTrackItem | null>(null);
+  // Profiles in an open AI draft are not saved yet, so nobody can hold them.
+  const canAssignPeople = !useLiveCreator();
   const { pagination, setSearch, setPage, setPerPage } = usePaginationReducer({ perPage: 20 });
   const { search, page, perPage } = pagination;
   const debouncedSearch = useDebounce(search.trim());
@@ -51,5 +57,8 @@ export function useCompetenciesTracks() {
     tracks,
     totalItems,
     hasFilters,
+    canAssignPeople,
+    assignedTrack,
+    setAssignedTrack,
   };
 }

@@ -28,6 +28,7 @@ export const COMPETENCIES_HANDLES = {
   CATALOG_CARD: (id: string) => `competency-catalog-card-${id}`,
   TRACKS: "competencies-tracks-tab",
   TRACK_CARD: (id: string) => `competency-track-card-${id}`,
+  TRACK_ASSIGN_PEOPLE: (id: string) => `competency-track-assign-people-${id}`,
   SETTINGS: "competencies-settings-tab",
   ROW: (id: string) => `competency-row-${id}`,
   ACTION: (id: string) => `competency-action-${id}`,

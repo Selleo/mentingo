@@ -1,9 +1,10 @@
+import { LayoutGrid, Users } from "lucide-react";
+import { useId } from "react";
 import { match } from "ts-pattern";
 
 import { Pagination } from "~/components/Pagination/Pagination";
 import { SearchInput } from "~/components/SearchInput/SearchInput";
 import { Button } from "~/components/ui/button";
-import { Card } from "~/components/ui/card";
 import {
   getSegmentedControlItemClassName,
   segmentedControlClassName,
@@ -17,6 +18,7 @@ import { OVERVIEW_VIEWS } from "../utils/competenciesOverview.utils";
 
 import { CompetenciesGettingStarted } from "./CompetenciesGettingStarted";
 import { CompetenciesMatrix } from "./CompetenciesMatrix";
+import { CompetenciesMatrixLegend } from "./CompetenciesMatrixLegend";
 import { CompetenciesOverviewKpis } from "./CompetenciesOverviewKpis";
 import { CompetenciesPeopleTable } from "./CompetenciesPeopleTable";
 import { CompetenciesReadinessFilters } from "./CompetenciesReadinessFilters";
@@ -59,95 +61,109 @@ export function CompetenciesOverview({
     resetPage,
     startSetupStep,
   } = useCompetenciesOverview({ summary, canManage, onPersonOpen, onSetupStepStart });
+  const titleId = useId();
+  const { title, TitleIcon } = match(view)
+    .with(OVERVIEW_VIEWS.MATRIX, () => ({
+      title: t("competencies.overview.matrixTitle"),
+      TitleIcon: LayoutGrid,
+    }))
+    .with(OVERVIEW_VIEWS.LIST, () => ({
+      title: t("competencies.overview.peopleTitle"),
+      TitleIcon: Users,
+    }))
+    .exhaustive();
+
   return (
     <div className="flex flex-col gap-6">
       {canManage && <CompetenciesGettingStarted summary={summary} onStepStart={startSetupStep} />}
       <CompetenciesOverviewKpis canManage={canManage} warningDays={summary.warningDays} />
-      <Card ref={peopleSectionRef} className="min-w-0 scroll-mt-6 overflow-hidden">
-        <div className="flex flex-col gap-4 p-6 pb-4">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="space-y-1">
-              <h2 className="h6 text-neutral-950">{t("competencies.overview.peopleTitle")}</h2>
-              <p className="body-sm text-neutral-800">
-                {t(
-                  canManage
-                    ? "competencies.overview.peopleDescription"
-                    : "competencies.overview.teamDescription",
-                )}
-              </p>
-            </div>
-            <div
-              role="tablist"
-              aria-label={t("competencies.overview.viewMode")}
-              className={segmentedControlClassName}
-            >
-              {Object.values(OVERVIEW_VIEWS).map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  role="tab"
-                  aria-selected={view === item}
-                  data-testid={COMPETENCIES_HANDLES.OVERVIEW_VIEW(item)}
-                  disabled={item === OVERVIEW_VIEWS.MATRIX && !tracks.length}
-                  onClick={() => {
-                    setView(item);
-                    resetPage();
-                  }}
-                  className={cn(
-                    getSegmentedControlItemClassName(view === item),
-                    "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-mds-text-muted",
-                  )}
-                >
-                  {t(`competencies.overview.views.${item}`)}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <SearchInput
-              aria-label={t("competencies.searchPeople")}
-              placeholder={t("competencies.searchPeople")}
-              wrapperClassName="w-full sm:max-w-xs"
-              fieldSize="sm"
-              className="max-w-none"
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                resetPage();
-              }}
-            />
-            {tracks.length > 0 && (
-              <div className="w-full sm:w-64">
-                <CompetenciesTrackPicker
-                  label={t("competencies.track")}
-                  hideLabel
-                  size="sm"
-                  value={activeTrackFilter}
-                  emptyLabel={
-                    view === OVERVIEW_VIEWS.LIST ? t("competencies.overview.allTracks") : undefined
-                  }
-                  onChange={(value) => {
-                    setTrackFilter(value);
-                    resetPage();
-                  }}
-                />
-              </div>
-            )}
-            {hasFilters && view === OVERVIEW_VIEWS.LIST && (
-              <Button
-                variant="ghost"
+      <section
+        ref={peopleSectionRef}
+        aria-labelledby={titleId}
+        className="flex min-w-0 scroll-mt-6 flex-col gap-mds-16"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-mds-12">
+          <h2
+            id={titleId}
+            className="flex items-center gap-mds-8 text-base font-bold text-mds-text"
+          >
+            <TitleIcon className="size-4 text-mds-text-body" aria-hidden />
+            {title}
+          </h2>
+          {view === OVERVIEW_VIEWS.MATRIX && (
+            <CompetenciesMatrixLegend showsExpiring={summary.warningDays !== null} />
+          )}
+        </div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <SearchInput
+            aria-label={t("competencies.searchPeople")}
+            placeholder={t("competencies.searchPeople")}
+            wrapperClassName="w-full sm:max-w-xs"
+            fieldSize="sm"
+            className="max-w-none"
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              resetPage();
+            }}
+          />
+          {tracks.length > 0 && (
+            <div className="w-full sm:w-64">
+              <CompetenciesTrackPicker
+                label={t("competencies.track")}
+                hideLabel
                 size="sm"
-                className="self-start sm:self-auto"
-                onClick={() => {
-                  setSearch("");
-                  setTrackFilter("");
-                  setStatusFilter(null);
+                value={activeTrackFilter}
+                emptyLabel={
+                  view === OVERVIEW_VIEWS.LIST ? t("competencies.overview.allTracks") : undefined
+                }
+                onChange={(value) => {
+                  setTrackFilter(value);
                   resetPage();
                 }}
+              />
+            </div>
+          )}
+          {hasFilters && view === OVERVIEW_VIEWS.LIST && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="self-start sm:self-auto"
+              onClick={() => {
+                setSearch("");
+                setTrackFilter("");
+                setStatusFilter(null);
+                resetPage();
+              }}
+            >
+              {t("competencies.overview.clearFilters")}
+            </Button>
+          )}
+          <div
+            role="tablist"
+            aria-label={t("competencies.overview.viewMode")}
+            className={cn(segmentedControlClassName, "self-start sm:ml-auto")}
+          >
+            {Object.values(OVERVIEW_VIEWS).map((item) => (
+              <button
+                key={item}
+                type="button"
+                role="tab"
+                aria-selected={view === item}
+                data-testid={COMPETENCIES_HANDLES.OVERVIEW_VIEW(item)}
+                disabled={item === OVERVIEW_VIEWS.MATRIX && !tracks.length}
+                onClick={() => {
+                  setView(item);
+                  resetPage();
+                }}
+                className={cn(
+                  getSegmentedControlItemClassName(view === item),
+                  "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-mds-text-muted",
+                )}
               >
-                {t("competencies.overview.clearFilters")}
-              </Button>
-            )}
+                {t(`competencies.overview.views.${item}`)}
+              </button>
+            ))}
           </div>
         </div>
         {view === OVERVIEW_VIEWS.LIST && counts && counts.all > 0 && (
@@ -159,22 +175,16 @@ export function CompetenciesOverview({
           />
         )}
         {match(view)
-          .with(OVERVIEW_VIEWS.MATRIX, () => (
-            <div className="pb-2">
-              {matrixQuery.data && (
-                <CompetenciesMatrix
-                  matrix={matrixQuery.data}
-                  warningDays={summary.warningDays}
-                  onPersonOpen={onPersonOpen}
-                />
-              )}
-            </div>
-          ))
+          .with(
+            OVERVIEW_VIEWS.MATRIX,
+            () =>
+              matrixQuery.data && (
+                <CompetenciesMatrix matrix={matrixQuery.data} onPersonOpen={onPersonOpen} />
+              ),
+          )
           .with(OVERVIEW_VIEWS.LIST, () =>
             counts?.all === 0 && !hasFilters ? (
-              <div className="px-6 pb-6">
-                <CompetenciesEmpty message={t("competencies.noPeople")} />
-              </div>
+              <CompetenciesEmpty message={t("competencies.noPeople")} />
             ) : (
               <div className="overflow-x-auto">
                 <CompetenciesPeopleTable
@@ -190,9 +200,7 @@ export function CompetenciesOverview({
           )
           .exhaustive()}
         {activeQuery.isPending && activeQuery.fetchStatus !== "idle" && (
-          <div className="px-6 pb-6">
-            <CompetenciesLoading label={t("competencies.loading")} />
-          </div>
+          <CompetenciesLoading label={t("competencies.loading")} />
         )}
         {activeQuery.isError && (
           <CompetenciesError
@@ -203,7 +211,6 @@ export function CompetenciesOverview({
         )}
         {totalItems > 0 && (
           <Pagination
-            className="border-t border-neutral-200 px-6 py-3"
             totalItems={totalItems}
             itemsPerPage={perPage}
             currentPage={page}
@@ -214,7 +221,7 @@ export function CompetenciesOverview({
             }}
           />
         )}
-      </Card>
+      </section>
     </div>
   );
 }

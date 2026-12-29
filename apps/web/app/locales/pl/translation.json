@@ -9997,10 +9997,6 @@
       "gaps": "Brakujące kompetencje"
     },
     "overview": {
-      "ofPeople_one": "z {{count}} osoby",
-      "ofPeople_few": "z {{count}} osób",
-      "ofPeople_many": "z {{count}} osób",
-      "ofPeople_other": "z {{count}} osób",
       "missingNote": "Co najmniej jedno wymaganie nie jest potwierdzone",
       "expiringOff": "Przypomnienia o wygasaniu są wyłączone",
       "expiringNote_one": "Potwierdzenie wygasa w ciągu {{count}} dnia",
@@ -10009,8 +10005,6 @@
       "expiringNote_other": "Potwierdzenie wygasa w ciągu {{count}} dni",
       "noTrackNote": "Przypisz profile kompetencji, aby śledzić gotowość",
       "peopleTitle": "Osoby",
-      "peopleDescription": "Przypisuj profile kompetencji i sprawdzaj, kto ma wszystkie wymagane kompetencje.",
-      "teamDescription": "Sprawdź, kto w Twoim zespole ma wszystkie wymagane kompetencje.",
       "viewMode": "Widok",
       "views": {
         "list": "Lista",
@@ -10021,7 +10015,13 @@
       "readiness": "Gotowość",
       "noMatches": "Żadna osoba nie pasuje do wybranych filtrów.",
       "noMatrixPeople": "Nikt nie ma jeszcze przypisanego tego profilu kompetencji.",
-      "allPeople": "Wszyscy"
+      "allPeople": "Wszyscy",
+      "matrixTitle": "Macierz kompetencji",
+      "legendLevels": "poziom osoby / wymagany",
+      "readyOfAssigned_one": "{{ready}} z {{count}} osoby z profilem spełnia jego wymagania",
+      "readyOfAssigned_few": "{{ready}} z {{count}} osób z profilem spełnia jego wymagania",
+      "readyOfAssigned_many": "{{ready}} z {{count}} osób z profilem spełnia jego wymagania",
+      "readyOfAssigned_other": "{{ready}} z {{count}} osób z profilem spełnia jego wymagania"
     },
     "gettingStarted": {
       "title": "Skonfiguruj śledzenie kompetencji",
@@ -10054,7 +10054,7 @@
     "setupSection": {
       "competenciesDescription": "Umiejętności z poziomami. Każdy poziom określa, co go potwierdza: ukończenie kursu, zatwierdzony dokument lub obserwacja.",
       "tracksTitle": "Profile kompetencji",
-      "tracksDescription": "Połącz kompetencje i wymagane poziomy dla stanowiska, a następnie przypisz profile osobom w zakładce Przegląd. Jedna osoba może mieć kilka profili.",
+      "tracksDescription": "Połącz kompetencje i wymagane poziomy dla stanowiska, a następnie przypisz profile osobom. Jedna osoba może mieć kilka profili.",
       "settingsTitle": "Przypomnienia o wygasaniu",
       "settingsDescription": "Wybierz, z jakim wyprzedzeniem oznaczać wygasające potwierdzenia.",
       "emptyCompetenciesTitle": "Brak kompetencji",
@@ -10223,7 +10223,9 @@
       "toGet": "Do zdobycia",
       "toGetNote": "Jeszcze niepotwierdzone na wymaganym poziomie"
     },
-    "levelStanding": "Poziom: {{current}} · wymagany: {{required}}"
+    "levelStanding": "Poziom: {{current}} · wymagany: {{required}}",
+    "assignPeople": "Przypisz osoby",
+    "assignPeopleDescription": "Wybierz osoby z profilem „{{name}}”. Zmiany zapisują się od razu."
   },
   "helpdesk": {
     "demo": "Demo",
