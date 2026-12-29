@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@remix-run/react";
 import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
-import { Plus, Trash } from "lucide-react";
+import { BookOpen, Plus, Trash } from "lucide-react";
 import { useDeferredValue, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -32,6 +32,7 @@ import {
   DialogTitle,
 } from "~/components/ui/dialog";
 import { useUrlTableState } from "~/hooks/useUrlTableState";
+import { COURSES_TABLE_PATH } from "~/modules/Courses/utils/coursesView";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { setPageTitle } from "~/utils/setPageTitle";
 
@@ -149,6 +150,7 @@ const Categories = () => {
   return (
     <PageWrapper
       breadcrumbs={[
+        { title: t("adminCourseView.breadcrumbs.courses"), href: COURSES_TABLE_PATH },
         { title: t("adminCategoriesView.breadcrumbs.categories"), href: "/admin/categories" },
       ]}
     >
@@ -158,16 +160,24 @@ const Categories = () => {
           description={t("pageDescriptions.categories")}
           headingTestId={CATEGORIES_PAGE_HANDLES.HEADING}
           actions={
-            <Link to="new">
-              <Button
-                variant="primary"
-                className="gap-2"
-                data-testid={CATEGORIES_PAGE_HANDLES.CREATE_BUTTON}
-              >
-                <Plus className="size-4" aria-hidden />
-                {t("adminCategoriesView.button.createNew")}
+            <>
+              <Button asChild variant="ghost" className="gap-2">
+                <Link to={COURSES_TABLE_PATH} data-testid={CATEGORIES_PAGE_HANDLES.COURSES_LINK}>
+                  <BookOpen className="size-4" aria-hidden />
+                  {t("navigationSideBar.courses")}
+                </Link>
               </Button>
-            </Link>
+              <Link to="new">
+                <Button
+                  variant="primary"
+                  className="gap-2"
+                  data-testid={CATEGORIES_PAGE_HANDLES.CREATE_BUTTON}
+                >
+                  <Plus className="size-4" aria-hidden />
+                  {t("adminCategoriesView.button.createNew")}
+                </Button>
+              </Link>
+            </>
           }
         />
 
