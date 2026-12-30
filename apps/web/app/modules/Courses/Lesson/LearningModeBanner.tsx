@@ -8,6 +8,8 @@ import { usePermissions } from "~/hooks/usePermissions";
 import { cn } from "~/lib/utils";
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
 
+import { LEARNING_HANDLES } from "../../../../e2e/data/learning/handles";
+
 type LearningModeBannerProps = {
   className?: string;
 };
@@ -46,6 +48,7 @@ export function LearningModeBanner({ className }: LearningModeBannerProps) {
         </div>
       </div>
       <Button
+        data-testid={LEARNING_HANDLES.EXIT_LEARNING_MODE}
         variant="outline"
         className="flex items-center gap-2"
         onClick={handleExitLearningMode}

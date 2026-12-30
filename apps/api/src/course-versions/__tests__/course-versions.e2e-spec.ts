@@ -572,6 +572,31 @@ describe("Course versions (e2e)", () => {
       );
     });
 
+    it("publishes feedback on true/false statements and matching pairs as wording", async () => {
+      const { author, course, lessons } =
+        await helpers.arrangeAuthoredCourse(QUIZ_AND_CONTENT_LESSONS);
+      const [quizLesson, contentLesson] = lessons;
+      await helpers.arrangeQuizWithStatementAndPairFeedback(quizLesson.id);
+      await helpers.arrangeLearnerWithCompletedLessons(course.id, [contentLesson.id]);
+      const draft = await helpers.startDraftAndFindIt(author, course.id);
+      const draftId = draft.lessons[0].id;
+      const original = { statement: "Dogs bark.", pair: "Cats meow." };
+      expect(await helpers.findQuizFeedback(draftId)).toEqual(original);
+
+      const edited = { statement: "Barking is normal.", pair: "A cat can also purr." };
+      await helpers.setQuizFeedback(draftId, edited);
+      expect(await helpers.findQuizFeedback(quizLesson.id)).toEqual(original);
+      const changes = await helpers.fetchDraftChanges(author, course.id);
+      expect(changes.body.data).toMatchObject({
+        kind: COURSE_VERSION_CHANGE_KINDS.WORDING,
+        wordingChangeCount: 2,
+      });
+
+      const result = await helpers.publishDraftWording(author, course.id);
+      expect(result.body.data.currentVersion).toMatchObject({ major: 1, minor: 1 });
+      expect(await helpers.findQuizFeedback(quizLesson.id)).toEqual(edited);
+    });
+
     it.each(WORDING_PUBLISH_REFUSAL_CASES)(
       "refuses a wording publish of a draft with $edit",
       async ({ edit, expectedMessage }) => {

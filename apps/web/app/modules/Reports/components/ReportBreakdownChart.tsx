@@ -55,7 +55,7 @@ export function ReportBreakdownChart({
   return (
     <section
       className={cn(
-        "flex h-full flex-col rounded-lg border border-neutral-200 bg-white p-5",
+        "flex h-full flex-col rounded-mds-card border border-mds-border bg-mds-bg-surface p-5",
         className,
       )}
     >

@@ -40,7 +40,7 @@ export function SetupMFACard() {
   };
 
   return (
-    <Card className="w-full max-w-md" data-testid={MFA_PAGE_HANDLES.PAGE}>
+    <Card className="w-full max-w-md lg:border-0" data-testid={MFA_PAGE_HANDLES.PAGE}>
       <CardHeader className="my-2 text-center">
         <CardTitle>{t("mfa.setup.title")}</CardTitle>
         <CardDescription>{t("mfa.setup.description")}</CardDescription>

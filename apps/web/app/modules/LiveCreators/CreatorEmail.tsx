@@ -312,7 +312,7 @@ export function CreatorEmail({ item, onOpen, href, onBack, savedVariables, embed
         )}
       </div>
       <div className="mx-auto max-w-[86rem] space-y-4 p-3 sm:p-5">
-        <div className="grid gap-3 rounded-xl border border-neutral-200 bg-white p-4 sm:grid-cols-2">
+        <div className="grid gap-3 rounded-mds-card border border-mds-border bg-mds-bg-surface p-4 sm:grid-cols-2">
           <div>
             <CreatorCursor itemId={item.id} field="name" />
             <EmailTemplateTextField
@@ -364,7 +364,10 @@ export function CreatorEmail({ item, onOpen, href, onBack, savedVariables, embed
         </div>
         {(!parsed.success && rawContent !== undefined && !blocks.length) ||
         (generating && !blocks.length) ? (
-          <p role="status" className="rounded-xl border bg-white p-5 text-sm">
+          <p
+            role="status"
+            className="rounded-mds-card border border-mds-border bg-mds-bg-surface p-5 text-sm"
+          >
             {t(
               rawContent === undefined || parsed.success
                 ? "liveCreator.mail.empty"

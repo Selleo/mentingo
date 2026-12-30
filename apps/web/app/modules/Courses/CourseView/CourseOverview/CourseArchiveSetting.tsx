@@ -43,7 +43,7 @@ export default function CourseArchiveSetting({ courseId, isArchived }: CourseArc
         </h3>
         <div className="flex w-full flex-col gap-4 rounded-lg border border-neutral-300 bg-neutral-50/50 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-600">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-mds-card border border-mds-border bg-mds-bg-surface text-neutral-600">
               {isArchived ? <ArchiveRestore className="size-4" /> : <Archive className="size-4" />}
             </div>
             <div className="min-w-0">

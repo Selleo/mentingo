@@ -63,7 +63,7 @@ export function ConversationReader({
         )}
         <header className="flex min-h-[88px] shrink-0 items-center justify-between gap-4 border-b border-neutral-200 px-5 py-5 sm:px-7">
           <div className="flex min-w-0 items-center gap-3">
-            <Button asChild variant="ghost" size="sm" className="shrink-0 lg:hidden">
+            <Button asChild variant="ghost" size="sm" className="shrink-0">
               <Link
                 to={`${AI_CONVERSATIONS_PATH}${search}`}
                 aria-label={t("aiConversations.back")}
@@ -81,9 +81,9 @@ export function ConversationReader({
               )}
               {thread && (
                 <div className="flex items-center gap-2">
-                  <h2 className="body-lg-md line-clamp-2 min-w-0 text-neutral-950">
+                  <h1 className="line-clamp-2 min-w-0 font-mds-display text-lg font-semibold text-mds-text">
                     {thread.title || t("aiConversations.untitled")}
-                  </h2>
+                  </h1>
                   {isExternalConversationSource(thread.source) && (
                     <ExternalConversationSource source={thread.source} />
                   )}

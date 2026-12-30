@@ -8,7 +8,12 @@ import { formatPageTitle, getPlatformName } from "~/utils/setPageTitle";
 // A layout effect so the observer disconnects within the commit that unmounts the page.
 export const usePageTitle = (parts: Array<string | null | undefined>) => {
   const { data: companyInformation } = useCompanyInformation();
-  const title = formatPageTitle(parts, getPlatformName(companyInformation?.data));
+  // The browser strips and collapses whitespace in `document.title`, so compare against the same
+  // form: otherwise a title with e.g. a trailing space never matches and the observer below keeps
+  // rewriting it, freezing the page on the next `<head>` change (such as a dialog's scroll lock).
+  const title = formatPageTitle(parts, getPlatformName(companyInformation?.data))
+    .replace(/\s+/g, " ")
+    .trim();
 
   useLayoutEffect(() => {
     // The route's own title, restored on cleanup: the next route may render the same `<title>`

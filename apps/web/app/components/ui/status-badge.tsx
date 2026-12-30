@@ -22,6 +22,12 @@ export const statusBadgeVariants = cva(
         success: "bg-success-600 text-white",
         /** Brand information, e.g. a chapter anyone can preview. */
         brand: "bg-primary-700 text-white",
+        /** State of a table row or list item: tinted, readable next to other text. */
+        progress: "bg-primary-100 text-primary-700",
+        positive: "bg-success-50 text-success-800",
+        warning: "bg-warning-50 text-warning-800",
+        danger: "bg-error-50 text-error-700",
+        neutral: "bg-mds-bg-subtle text-mds-text-body",
       },
     },
     defaultVariants: {
@@ -33,16 +39,20 @@ export const statusBadgeVariants = cva(
 type StatusBadgeProps = ComponentPropsWithoutRef<"span"> &
   VariantProps<typeof statusBadgeVariants> & {
     icon?: LucideIcon;
+    /** Shows a dot in the text colour instead of an icon, as in table status columns. */
+    hasDot?: boolean;
   };
 
 export const StatusBadge = ({
   variant,
   icon: BadgeIcon,
+  hasDot = false,
   className,
   children,
   ...props
 }: StatusBadgeProps) => (
   <span className={cn(statusBadgeVariants({ variant }), className)} {...props}>
+    {hasDot && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current" />}
     {BadgeIcon && <BadgeIcon aria-hidden className="size-3 shrink-0" strokeWidth={2.5} />}
     {children}
   </span>

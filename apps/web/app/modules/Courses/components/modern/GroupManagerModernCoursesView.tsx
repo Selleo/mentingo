@@ -4,6 +4,10 @@ import { useCoursesSuspense } from "~/api/queries/useCourses";
 import { PageWrapper } from "~/components/PageWrapper";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 
+import { useCoursesViews } from "../../hooks/useCoursesViews";
+import { COURSES_VIEWS } from "../../utils/coursesView";
+import { COURSES_CATALOGUE_TOP_ROW_CLASS_NAME, CoursesViewToggle } from "../CoursesViewToggle";
+
 import HeroBanner from "./HeroBanner";
 import ModernCourseCarousel from "./ModernCourseCarousel";
 
@@ -12,12 +16,22 @@ const GroupManagerModernCoursesView = () => {
   const { language } = useLanguageStore();
   const { data: courses } = useCoursesSuspense({ language });
 
+  const canSwitchView = useCoursesViews().length > 1;
+  const viewSwitch = canSwitchView && (
+    <div className={COURSES_CATALOGUE_TOP_ROW_CLASS_NAME}>
+      <CoursesViewToggle active={COURSES_VIEWS.CATALOGUE} />
+    </div>
+  );
+
   const heroCourse = courses[0];
 
   if (!heroCourse) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-neutral-800">
-        {t("studentCoursesView.other.cannotFindCourses")}
+      <div className="flex min-h-screen flex-col">
+        {viewSwitch}
+        <div className="flex flex-1 items-center justify-center text-neutral-800">
+          {t("studentCoursesView.other.cannotFindCourses")}
+        </div>
       </div>
     );
   }
@@ -29,6 +43,7 @@ const GroupManagerModernCoursesView = () => {
       wrapperClassName="min-h-full"
     >
       <div className="min-h-screen">
+        {viewSwitch}
         <HeroBanner
           id={heroCourse.id}
           title={heroCourse.title}

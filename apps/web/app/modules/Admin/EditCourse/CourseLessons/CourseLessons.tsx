@@ -479,12 +479,18 @@ const CourseLessons = ({
                 unregisteredUserCoursesAccessibility={unregisteredUserCoursesAccessibility}
               />
             </div>
-            <div className={cn("mt-4 flex w-full gap-3", isReadOnly && "hidden")}>
+            <div
+              className={cn(
+                "mt-4 grid w-full gap-3",
+                shouldShowAuthoringButton && courseId && "sm:grid-cols-2",
+                isReadOnly && "hidden",
+              )}
+            >
               {!isBaseLanguage ? (
                 <TooltipProvider delayDuration={0}>
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <span className={cn(shouldShowAuthoringButton ? "w-1/2" : "w-full")}>
+                      <span>
                         <Button
                           data-testid={CURRICULUM_HANDLES.ADD_CHAPTER_BUTTON}
                           onClick={addChapter}
@@ -511,14 +517,14 @@ const CourseLessons = ({
                   data-testid={CURRICULUM_HANDLES.ADD_CHAPTER_BUTTON}
                   onClick={addChapter}
                   disabled={isAddChapterDisabled}
-                  className={cn("px-4 py-2", shouldShowAuthoringButton ? "w-1/2" : "w-full")}
+                  className="w-full px-4 py-2"
                 >
                   <Icon name="Plus" className="mr-2" />
                   {t("adminCourseView.curriculum.chapter.button.addChapter")}
                 </Button>
               )}
               {shouldShowAuthoringButton && courseId && (
-                <div className="w-1/2 space-y-1">
+                <div>
                   <Button
                     onClick={() => setAuthoringDrawerOpen(true)}
                     type="button"

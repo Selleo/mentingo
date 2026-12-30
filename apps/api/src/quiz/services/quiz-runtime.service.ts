@@ -360,21 +360,23 @@ export class QuizRuntimeService {
         feedback:
           showsCorrectness && choiceSelections.has(option.id) ? (option.feedback ?? null) : null,
       })),
-      ...question.trueFalseStatements.map((statement) =>
-        this.mapDeliveryOption(
-          question.id,
-          statement.id,
-          statement.statement,
-          statement.displayOrder,
-          undefined,
-          hasFeedback,
-          statementAnswers?.some(({ statementId }) => statementId === statement.id) ?? false,
-          statement.correctValue,
-          statementAnswers
-            ?.find(({ statementId }) => statementId === statement.id)
-            ?.submittedValue.toString() ?? null,
-        ),
-      ),
+      ...question.trueFalseStatements.map((statement) => {
+        const answer = statementAnswers?.find(({ statementId }) => statementId === statement.id);
+        return {
+          ...this.mapDeliveryOption(
+            question.id,
+            statement.id,
+            statement.statement,
+            statement.displayOrder,
+            undefined,
+            hasFeedback,
+            Boolean(answer),
+            statement.correctValue,
+            answer?.submittedValue.toString() ?? null,
+          ),
+          feedback: showsCorrectness && answer ? (statement.feedback ?? null) : null,
+        };
+      }),
       ...question.scaleOptions.map((option) =>
         this.mapDeliveryOption(
           question.id,
@@ -450,6 +452,7 @@ export class QuizRuntimeService {
             submittedMatch,
           ),
           matchedWord: hasFeedback ? pair.match : null,
+          feedback: showsCorrectness && submittedMatch !== null ? (pair.feedback ?? null) : null,
         };
       }),
       ...(openTextFeedbackOption ? [openTextFeedbackOption] : []),

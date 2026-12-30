@@ -128,14 +128,14 @@ export function LearningPathEditorCoursesSection({
                 <div className="flex items-center gap-3 rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
                   {canUpdateCourses && (
                     <SortableList.DragHandle
-                      className="inline-flex size-10 shrink-0 cursor-grab items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-700 hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-950 active:cursor-grabbing"
+                      className="inline-flex size-10 shrink-0 cursor-grab items-center justify-center rounded-mds-card border border-mds-border bg-mds-bg-surface text-neutral-700 hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-950 active:cursor-grabbing"
                       aria-label={t("adminLearningPathsView.courses.drag")}
                     >
                       <GripVertical className="size-4" />
                     </SortableList.DragHandle>
                   )}
 
-                  <div className="aspect-video h-12 shrink-0 overflow-hidden rounded-xl border border-neutral-200 bg-white">
+                  <div className="aspect-video h-12 shrink-0 overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface">
                     <img
                       src={courseImageUrl}
                       alt={course.title ?? t("adminLearningPathsView.courses.course")}

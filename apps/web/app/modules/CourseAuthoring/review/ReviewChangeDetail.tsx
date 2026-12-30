@@ -376,7 +376,7 @@ export const ReviewChangeDetail = ({
     >
       {showSummary && (
         <div
-          className="flex flex-col gap-y-3 border-b border-neutral-100 px-8 pb-4 pt-6"
+          className="flex flex-col gap-y-3 border-b border-neutral-100 p-mds-16 sm:px-8 sm:pt-6"
           aria-label={node.title || t("courseAuthoring.reviewMode.courseDetails")}
         >
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -395,7 +395,7 @@ export const ReviewChangeDetail = ({
               <div
                 role="tablist"
                 aria-label={t("courseAuthoring.reviewMode.viewMode")}
-                className="inline-flex rounded-lg border border-neutral-200 p-0.5"
+                className="inline-flex max-w-full rounded-lg border border-neutral-200 p-0.5"
               >
                 {Object.values(DETAIL_VIEW).map((value) => (
                   <button
@@ -404,7 +404,7 @@ export const ReviewChangeDetail = ({
                     role="tab"
                     aria-selected={view === value}
                     className={cn(
-                      "body-sm-md rounded-md px-3 py-1.5 text-neutral-700 transition-colors hover:text-neutral-950",
+                      "body-sm-md min-w-0 break-words rounded-md px-mds-8 py-1.5 text-neutral-700 transition-colors hover:text-neutral-950 sm:px-3",
                       view === value && "bg-primary-50 text-primary-800 hover:text-primary-800",
                     )}
                     onClick={() => setView(value)}
@@ -441,7 +441,7 @@ export const ReviewChangeDetail = ({
       {view === DETAIL_VIEW.FORM && nativeForm ? (
         nativeForm
       ) : (
-        <section className="flex flex-col gap-y-6 p-8">
+        <section className="flex flex-col gap-y-6 p-mds-16 sm:p-8">
           <h2 className="h5 break-words text-neutral-950">
             {node.nodeType === REVIEW_NODE_TYPE.COURSE
               ? t("courseAuthoring.reviewMode.courseDetails")

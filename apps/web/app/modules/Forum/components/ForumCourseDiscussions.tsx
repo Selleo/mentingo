@@ -35,7 +35,7 @@ export function ForumCourseDiscussions() {
   return (
     <section className="space-y-3" data-testid={FORUM_HANDLES.COURSE_DISCUSSIONS}>
       <h2 className="body-base-md text-neutral-950">{t("forum.courseDiscussions.title")}</h2>
-      <ul className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-white">
+      <ul className="divide-y divide-neutral-200 rounded-mds-card border border-mds-border bg-mds-bg-surface">
         {courseDiscussions.data.map((courseDiscussion) => (
           <li key={courseDiscussion.courseId}>
             <ForumCourseDiscussionListItem courseDiscussion={courseDiscussion} />

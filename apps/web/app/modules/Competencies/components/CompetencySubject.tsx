@@ -3,14 +3,18 @@ import { useCompetencySubject } from "../hooks/useCompetencySubject";
 
 import { CompetenciesSelect } from "./CompetenciesSelect";
 import { CompetencyEvidenceForm } from "./CompetencyEvidenceForm";
-import { CompetencyRequirementTable } from "./CompetencyRequirementTable";
+import { CompetencyRequirementList } from "./CompetencyRequirementList";
 import { CompetencyRevocationForm } from "./CompetencyRevocationForm";
 import { CompetencySubjectDetails } from "./CompetencySubjectDetails";
 import { CompetencySubjectHeader } from "./CompetencySubjectHeader";
+import { CompetencySubjectKpis } from "./CompetencySubjectKpis";
 
 import type { CompetencySubjectOptions } from "../hooks/competencies-hooks.types";
 
-export type CompetencySubjectProps = CompetencySubjectOptions;
+export type CompetencySubjectProps = CompetencySubjectOptions & {
+  /** The learner's own page already names them, so only their profiles are shown on top. */
+  isOwnPage?: boolean;
+};
 
 export function CompetencySubject({
   workspace,
@@ -18,6 +22,7 @@ export function CompetencySubject({
   userId,
   canManage = false,
   headerAction,
+  isOwnPage = false,
 }: CompetencySubjectProps) {
   const {
     t,
@@ -41,18 +46,24 @@ export function CompetencySubject({
     hasNoTrack,
     requirementRows,
     visibleRequirementRows,
-    statusMessage,
   } = useCompetencySubject({ workspace, subjectId, userId, canManage, headerAction });
   return (
-    <div className="flex flex-col gap-5">
-      <CompetencySubjectHeader
-        assessment={assessment}
-        personName={personName}
-        profilePictureUrl={profilePictureUrl}
-        trackNames={trackNames}
-        summaryMessage={summaryMessage}
-        headerAction={headerAction}
-      />
+    <div className="flex flex-col gap-mds-24">
+      {isOwnPage && trackNames && (
+        <p className="body-sm text-mds-text-body">
+          {t("competencies.assignedTrack")}:{" "}
+          <span className="body-sm-md text-mds-text">{trackNames}</span>
+        </p>
+      )}
+      {!isOwnPage && (
+        <CompetencySubjectHeader
+          personName={personName}
+          profilePictureUrl={profilePictureUrl}
+          trackNames={trackNames}
+          summaryMessage={summaryMessage}
+          headerAction={headerAction}
+        />
+      )}
       {hasNoTrack && canInspectCompetencies && activeDefinitions.length > 0 && (
         <div className="max-w-sm">
           <CompetenciesSelect
@@ -80,13 +91,17 @@ export function CompetencySubject({
       )}
       {!hasNoTrack && (
         <>
-          <CompetencyRequirementTable
+          <CompetencySubjectKpis
+            assessment={assessment}
+            requirementRows={requirementRows}
+            workspace={workspace}
+          />
+          <CompetencyRequirementList
             setSelectedId={setSelectedId}
             requirementFilter={requirementFilter}
             setRequirementFilter={setRequirementFilter}
             requirementRows={requirementRows}
             visibleRequirementRows={visibleRequirementRows}
-            statusMessage={statusMessage}
             workspace={workspace}
           />
         </>

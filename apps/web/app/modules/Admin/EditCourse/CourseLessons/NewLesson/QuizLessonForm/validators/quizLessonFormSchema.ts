@@ -66,6 +66,7 @@ export const quizLessonFormSchema = (
           type: z.nativeEnum(QuestionType),
           description: z.optional(z.string()),
           photoS3Key: z.optional(z.string()),
+          photoS3SingedUrl: z.optional(z.string()),
           requiresReview: z.optional(z.boolean()),
           displayOrder: z.number(),
           thumbnailS3: z.optional(

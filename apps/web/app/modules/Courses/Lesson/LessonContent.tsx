@@ -1,17 +1,17 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Info, SquarePen } from "lucide-react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { match } from "ts-pattern";
 
 import { useMarkLessonAsCompleted } from "~/api/mutations";
 import { useCurrentUser } from "~/api/queries";
 import { getCourseQueryKey } from "~/api/queries/useCourse";
-import { Icon } from "~/components/Icon";
 import {
   pauseAllLessonAudios,
   resumeLessonAudio,
 } from "~/components/RichText/components/AudioPlayer";
 import { Button } from "~/components/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
 import { pauseAllLessonVideos, resumeLessonVideo } from "~/components/VideoPlayer/Video";
 import { useLessonsSequence } from "~/hooks/useLessonsSequence";
 import { LessonType } from "~/modules/Admin/EditCourse/EditCourse.types";
@@ -20,8 +20,10 @@ import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/Language
 
 import { LEARNING_HANDLES } from "../../../../e2e/data/learning/handles";
 
+import { canEditLessons } from "./canEditLessons";
 import { CoursePreviewNotice } from "./CoursePreviewNotice";
 import { LessonContentRenderer } from "./LessonContentRenderer";
+import { LessonPosition } from "./LessonPosition";
 import { LessonVideoProgressStrip } from "./LessonVideoProgressStrip";
 import { createLessonVideoProgressStore } from "./LessonVideoProgressStrip.utils";
 import { RequiredVideoLeaveGuard } from "./RequiredVideoLeaveGuard";
@@ -30,12 +32,18 @@ import { isNextBlocked, isPreviousBlocked } from "./utils";
 import type { GetCourseResponse, GetLessonByIdResponse } from "~/api/generated-api";
 import type { LessonPreviewUser } from "~/modules/Courses/Lesson/types";
 
+const DraftLesson = lazy(() =>
+  import("./LessonDraft").then(({ DraftLesson }) => ({ default: DraftLesson })),
+);
+const InlineLessonEditor = lazy(() => import("./InlineLessonEditor"));
+
 type LessonContentProps = {
   lesson: GetLessonByIdResponse["data"];
   course: GetCourseResponse["data"];
   previewUser?: LessonPreviewUser;
   hideControls?: boolean;
   showPreviewNotice?: boolean;
+  editOnMount?: boolean;
   focusTitleOnMount?: boolean;
   onTitleFocused?: () => void;
   handlePrevious: () => void;
@@ -51,6 +59,7 @@ export const LessonContent = ({
   previewUser,
   hideControls = false,
   showPreviewNotice = false,
+  editOnMount = false,
   focusTitleOnMount = false,
   onTitleFocused,
   handlePrevious,
@@ -60,9 +69,11 @@ export const LessonContent = ({
   isLastLesson,
 }: LessonContentProps) => {
   const { t } = useTranslation();
-  const { isEffectiveStudentExperience, isPreviewMode } = useCourseAccessProvider();
+  const { isEffectiveStudentExperience, isPreviewMode, isAdminExperience } =
+    useCourseAccessProvider();
 
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const [editingDetails, setEditingDetails] = useState(editOnMount);
   const [isPreviousDisabled, setIsPreviousDisabled] = useState(false);
   const [isNextDisabled, setIsNextDisabled] = useState(false);
 
@@ -128,9 +139,11 @@ export const LessonContent = ({
   useEffect(() => {
     if (!focusTitleOnMount) return;
 
-    titleRef.current?.focus();
+    // In edit mode the title is typed over in place, so focusing it would put a caret in it as if
+    // editing had started; there the focus stays where it is.
+    if (!isAdminExperience) titleRef.current?.focus();
     onTitleFocused?.();
-  }, [focusTitleOnMount, onTitleFocused]);
+  }, [focusTitleOnMount, onTitleFocused, isAdminExperience]);
 
   const pauseAllLessonMedia = useCallback(() => {
     pauseAllLessonVideos();
@@ -307,97 +320,179 @@ export const LessonContent = ({
     ],
   );
 
+  // Says how a text lesson gets completed; nothing is shown once it already is.
+  const showCompletionNote =
+    lesson.type === LessonType.CONTENT &&
+    isEffectiveStudentExperience &&
+    !isPreviewMode &&
+    !lesson.lessonCompleted;
+  const completionNote = showCompletionNote
+    ? match({ mediaCoverage: shouldUseMediaCoverageCompletion, hasVideo: Boolean(lesson.hasVideo) })
+        .with({ mediaCoverage: true }, () => t("studentLessonView.completionNote.media"))
+        .with({ hasVideo: true }, () => t("studentLessonView.completionNote.video"))
+        .otherwise(() => t("studentLessonView.completionNote.auto"))
+    : null;
+
+  // In a quiz the next lesson button stays secondary (outline) until the quiz is passed.
+  const isUnpassedQuiz =
+    lesson.type === LessonType.QUIZ && !(lesson.isQuizPassed ?? lesson.lessonCompleted);
+
+  const chapterId = course.chapters.find(({ lessons }) =>
+    lessons.some(({ id }) => lesson.id === id),
+  )?.id;
+  const author =
+    canEditLessons(course, isAdminExperience) && !hideControls && !previewUser && user?.id;
+  const inline = author && lesson.type === LessonType.CONTENT;
+  const showForm = author && !inline && (lesson.type === LessonType.QUIZ || editingDetails);
+  const kicker = <LessonPosition course={course} lessonId={lesson.id} />;
+  const title = (
+    <h1
+      ref={titleRef}
+      tabIndex={-1}
+      data-testid={LEARNING_HANDLES.LESSON_TITLE}
+      className="min-w-0 break-words font-mds-display text-mds-h2 font-semibold leading-tight text-mds-text"
+    >
+      {lesson.title}
+    </h1>
+  );
+  const renderer = (
+    <LessonContentRenderer
+      lesson={lesson}
+      user={user}
+      previewUser={previewUser}
+      hideControls={hideControls}
+      lessonLoading={lessonLoading}
+      onVideoEnded={handleVideoEnded}
+      videoCoverageTracking={videoCoverageTracking}
+      audioCoverageTracking={audioCoverageTracking}
+    />
+  );
+
   return (
-    <div className="flex w-full min-w-0 flex-col items-center h-auto py-6 sm:py-10">
-      <div className="flex w-full min-w-0 flex-col px-6 sm:px-10 max-w-full 3xl:max-w-[1024px] 3xl:px-8 h-auto">
-        <div className="flex w-full flex-col pb-6">
-          <div className="flex w-full min-w-0 flex-col gap-y-4 overflow-x-hidden">
-            <h1
-              ref={titleRef}
-              tabIndex={-1}
-              data-testid={LEARNING_HANDLES.LESSON_TITLE}
-              className="h4 text-neutral-950 break-words min-w-0 focus:outline-none"
-            >
-              {lesson.title}
-            </h1>
-          </div>
-          {!hideControls && (
-            <div className="mt-4 flex flex-col gap-2 sm:ml-8 sm:mt-0 sm:items-end">
-              <TooltipProvider>
-                <div className="flex flex-row gap-x-4">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="w-full gap-x-1 sm:w-auto disabled:opacity-0"
-                        disabled={isPreviousDisabled || isFirstLesson}
-                        onClick={handlePrevious}
-                        aria-label={t("studentLessonView.navigation.previousLesson")}
-                      >
-                        <Icon
-                          name="ArrowRight"
-                          className="h-auto w-4 rotate-180"
-                          aria-hidden="true"
-                        />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      {t("studentLessonView.navigation.previousLesson")}
-                    </TooltipContent>
-                  </Tooltip>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        data-testid={LEARNING_HANDLES.NEXT_LESSON_BUTTON}
-                        variant="outline"
-                        disabled={isNextDisabled}
-                        className="w-full gap-x-1 sm:w-auto disabled:opacity-0"
-                        onClick={handleNext}
-                        aria-label={t("studentLessonView.navigation.nextLesson")}
-                      >
-                        <Icon name="ArrowRight" className="h-auto w-4" aria-hidden="true" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>{t("studentLessonView.navigation.nextLesson")}</TooltipContent>
-                  </Tooltip>
-                </div>
-              </TooltipProvider>
+    <article className="flex w-full min-w-0 max-w-[820px] flex-col gap-mds-16">
+      {!inline && !showForm && (
+        <div className="flex min-w-0 flex-col gap-mds-8">
+          {kicker}
+          {author ? (
+            <div className="group relative flex min-w-0 items-center gap-mds-8">
+              {title}
+              <button
+                type="button"
+                className="absolute -inset-x-mds-8 -inset-y-mds-4 flex items-center justify-end rounded-mds-field-sm border border-dashed border-transparent px-mds-8 text-mds-text-muted hover:border-primary-300 focus-visible:border-primary-300"
+                aria-label={t("courseChapterView.other.editLesson", { title: lesson.title })}
+                data-testid={LEARNING_HANDLES.INLINE_LESSON_EDIT}
+                onClick={() => setEditingDetails(true)}
+              >
+                <SquarePen
+                  aria-hidden
+                  className="size-4 shrink-0 text-primary-700 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+                />
+              </button>
             </div>
+          ) : (
+            title
           )}
         </div>
+      )}
 
-        {showPreviewNotice && <CoursePreviewNotice lessonType={lesson.type} />}
+      {showPreviewNotice && <CoursePreviewNotice lessonType={lesson.type} />}
 
-        <LessonVideoProgressStrip
-          lessonId={lesson.id}
-          description={lesson.description}
-          enabled={shouldUseCoverageCompletion}
-          audioEnabled={shouldUseAudioCoverageCompletion}
-          showRequirementWarning={!lesson.lessonCompleted}
-          store={videoProgressStore}
-        />
+      <LessonVideoProgressStrip
+        lessonId={lesson.id}
+        description={lesson.description}
+        enabled={shouldUseCoverageCompletion}
+        audioEnabled={shouldUseAudioCoverageCompletion}
+        showRequirementWarning={!lesson.lessonCompleted}
+        store={videoProgressStore}
+      />
 
-        <RequiredVideoLeaveGuard
-          courseId={course.id}
-          userId={user?.id ?? ""}
-          lessonCompleted={Boolean(lesson.lessonCompleted)}
-          enabled={shouldUseMediaCoverageCompletion}
-          store={videoProgressStore}
-          onPause={pauseAllLessonMedia}
-          onContinueWatching={resumeLessonMedia}
-        />
+      {showForm && chapterId && (
+        <Suspense fallback={<p role="status">{t("studentLessonView.inline.loading")}</p>}>
+          <DraftLesson
+            key={`${lesson.id}:${language}:${author}`}
+            type={lesson.type}
+            course={course}
+            lessonId={lesson.id}
+            chapterId={chapterId}
+            kicker={kicker}
+            onClose={() => setEditingDetails(false)}
+          />
+        </Suspense>
+      )}
+      {inline && author && (
+        <Suspense fallback={<p role="status">{t("studentLessonView.inline.loading")}</p>}>
+          <InlineLessonEditor
+            key={`${lesson.id}:${language}:${author}`}
+            routeId={lesson.id}
+            language={language}
+            userId={author}
+            kicker={kicker}
+            fallback={
+              <>
+                {kicker}
+                {title}
+                {renderer}
+              </>
+            }
+          />
+        </Suspense>
+      )}
+      {!inline && !showForm && (
+        <>
+          <RequiredVideoLeaveGuard
+            courseId={course.id}
+            userId={user?.id ?? ""}
+            lessonCompleted={Boolean(lesson.lessonCompleted)}
+            enabled={shouldUseMediaCoverageCompletion}
+            store={videoProgressStore}
+            onPause={pauseAllLessonMedia}
+            onContinueWatching={resumeLessonMedia}
+          />
 
-        <LessonContentRenderer
-          lesson={lesson}
-          user={user}
-          previewUser={previewUser}
-          hideControls={hideControls}
-          lessonLoading={lessonLoading}
-          onVideoEnded={handleVideoEnded}
-          videoCoverageTracking={videoCoverageTracking}
-          audioCoverageTracking={audioCoverageTracking}
-        />
-      </div>
-    </div>
+          {renderer}
+        </>
+      )}
+
+      {completionNote && (
+        <p
+          data-testid="lesson-completion-note"
+          className="flex items-start gap-mds-8 rounded-mds-field bg-mds-bg-subtle px-mds-16 py-mds-12 text-mds-body-sm text-mds-text"
+        >
+          <Info className="mt-mds-4 size-4 shrink-0 text-primary" aria-hidden="true" />
+          <span>{completionNote}</span>
+        </p>
+      )}
+
+      {!hideControls && (
+        <nav
+          aria-label={t("studentLessonView.navigation.label")}
+          className="flex flex-col gap-mds-16 border-t border-mds-border pt-mds-24 md:flex-row md:justify-between"
+        >
+          {!isFirstLesson && (
+            <Button
+              variant="secondary"
+              className="h-auto min-h-mds-40 w-full gap-mds-8 whitespace-normal py-mds-8 md:w-auto"
+              disabled={isPreviousDisabled}
+              onClick={handlePrevious}
+            >
+              <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
+              {t("studentLessonView.navigation.previousLesson")}
+            </Button>
+          )}
+          <Button
+            data-testid={LEARNING_HANDLES.NEXT_LESSON_BUTTON}
+            variant={isUnpassedQuiz ? "outline" : "default"}
+            className="h-auto min-h-mds-40 w-full gap-mds-8 whitespace-normal py-mds-8 md:ml-auto md:w-auto"
+            disabled={isNextDisabled}
+            onClick={handleNext}
+          >
+            {isLastLesson && !author
+              ? t("studentLessonView.error.goBackToCourse")
+              : t("studentLessonView.navigation.nextLesson")}
+            <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+          </Button>
+        </nav>
+      )}
+    </article>
   );
 };

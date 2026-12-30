@@ -1,7 +1,4 @@
-import { format, parseISO } from "date-fns";
-
 import type { ActivityLogActionType } from "@repo/shared";
-import type { Locale } from "date-fns";
 
 export type ActivityLogFilterOption<TValue extends string> = {
   value: TValue;
@@ -28,14 +25,4 @@ export const getSelectedActionLabel = (
   }
 
   return selectedCountLabel;
-};
-
-export const getDateLabel = (value: string | undefined, placeholder: string, locale: Locale) => {
-  if (!value) return placeholder;
-
-  const selectedDate = parseISO(value);
-
-  if (Number.isNaN(selectedDate.getTime())) return placeholder;
-
-  return format(selectedDate, "PPP", { locale });
 };

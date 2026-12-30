@@ -17,7 +17,9 @@ import {
   assessmentQuestionBlankAnswerSets,
   assessmentQuestionBlanks,
   assessmentQuestionChoiceOptions,
+  assessmentQuestionMatchingPairs,
   assessmentQuestions,
+  assessmentQuestionTrueFalseStatements,
   assessments,
   chapters,
   courseLearningStates,
@@ -317,6 +319,78 @@ export const createCourseVersionHelpers = ({
       );
     });
 
+  const arrangeQuizWithStatementAndPairFeedback = (lessonId: UUIDType) =>
+    runInTenant(async () => {
+      const { assessment } = await createQuizAssessmentFactory(db).create({ lessonId });
+      const title = buildJsonbFieldWithMultipleEntries({
+        [SUPPORTED_LANGUAGES.EN]: "Animal sounds",
+      });
+      const common = {
+        assessmentId: assessment.id,
+        gradingMode: ASSESSMENT_GRADING_MODES.AUTOMATIC,
+        prompt: title,
+        title,
+      };
+      const [statement, matching] = await db
+        .insert(assessmentQuestions)
+        .values([
+          { ...common, questionType: ASSESSMENT_QUESTION_TYPES.TRUE_OR_FALSE, displayOrder: 2 },
+          { ...common, questionType: ASSESSMENT_QUESTION_TYPES.MATCHING, displayOrder: 3 },
+        ])
+        .returning();
+      const answer = { language: SUPPORTED_LANGUAGES.EN, displayOrder: 1 };
+      await db.insert(assessmentQuestionTrueFalseStatements).values({
+        ...answer,
+        questionId: statement.id,
+        statement: "Dogs bark",
+        correctValue: true,
+        feedback: "Dogs bark.",
+      });
+      await db.insert(assessmentQuestionMatchingPairs).values([
+        {
+          ...answer,
+          questionId: matching.id,
+          prompt: "Cat",
+          match: "Meow",
+          feedback: "Cats meow.",
+        },
+        { ...answer, questionId: matching.id, displayOrder: 2, prompt: "Dog", match: "Woof" },
+      ]);
+    });
+
+  const setQuizFeedback = (lessonId: UUIDType, feedback: { statement: string; pair: string }) =>
+    runInTenant(async () => {
+      const statements = assessmentQuestionTrueFalseStatements;
+      const pairs = assessmentQuestionMatchingPairs;
+      await db
+        .update(statements)
+        .set({ feedback: feedback.statement })
+        .where(inArray(statements.questionId, questionIdsOfLesson(lessonId)));
+      await db
+        .update(pairs)
+        .set({ feedback: feedback.pair })
+        .where(
+          and(inArray(pairs.questionId, questionIdsOfLesson(lessonId)), eq(pairs.displayOrder, 1)),
+        );
+    });
+
+  const findQuizFeedback = (lessonId: UUIDType) =>
+    runInTenant(async () => {
+      const statements = assessmentQuestionTrueFalseStatements;
+      const pairs = assessmentQuestionMatchingPairs;
+      const [statement] = await db
+        .select({ feedback: statements.feedback })
+        .from(statements)
+        .where(inArray(statements.questionId, questionIdsOfLesson(lessonId)));
+      const [pair] = await db
+        .select({ feedback: pairs.feedback })
+        .from(pairs)
+        .where(
+          and(inArray(pairs.questionId, questionIdsOfLesson(lessonId)), eq(pairs.displayOrder, 1)),
+        );
+      return { statement: statement.feedback, pair: pair.feedback };
+    });
+
   const arrangeDraftChoiceOptionRelabeled = (
     lessonId: UUIDType,
     option: { language: SupportedLanguages; displayOrder: number; label: string },
@@ -505,6 +579,9 @@ export const createCourseVersionHelpers = ({
     arrangeLessonAddedToDraft,
     arrangeLegacyBlanksQuiz,
     arrangeBilingualChoiceQuiz,
+    arrangeQuizWithStatementAndPairFeedback,
+    setQuizFeedback,
+    findQuizFeedback,
     arrangeDraftChoiceOptionRelabeled,
     arrangeResourceAttachedToLesson,
     arrangeLibraryAsset,

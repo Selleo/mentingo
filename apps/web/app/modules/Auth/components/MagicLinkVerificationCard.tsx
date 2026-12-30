@@ -10,7 +10,6 @@ type MagicLinkVerificationCardProps = {
   isPending: boolean;
   isError: boolean;
   onBack?: () => void;
-  backgroundUrl?: string | null;
 };
 
 export function MagicLinkVerificationCard({
@@ -18,23 +17,12 @@ export function MagicLinkVerificationCard({
   isPending,
   isError,
   onBack,
-  backgroundUrl,
 }: MagicLinkVerificationCardProps) {
   const { t } = useTranslation();
 
   return (
     <>
-      {backgroundUrl && (
-        <div
-          className="absolute inset-0 -z-10"
-          style={{
-            backgroundImage: `url(${backgroundUrl}) `,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        />
-      )}
-      <Card className="mx-auto max-w-sm">
+      <Card className="mx-auto max-w-sm lg:border-0">
         <CardHeader>
           <CardTitle role="heading" className="text-2xl">
             <div className="mb-6 flex justify-center">

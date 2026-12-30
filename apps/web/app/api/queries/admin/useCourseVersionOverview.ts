@@ -1,6 +1,7 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 
 import { ApiClient } from "../../api-client";
+import { queryClient } from "../../queryClient";
 
 import type { GetCourseVersionOverviewResponse } from "../../generated-api";
 
@@ -18,6 +19,10 @@ export const courseVersionOverviewQueryOptions = (courseId: string, enabled = tr
     },
     select: (data: GetCourseVersionOverviewResponse) => data.data,
   });
+
+/** Call it when a draft starts, is published or is discarded outside the version bar. */
+export const refreshCourseVersionOverview = (courseId: string) =>
+  queryClient.invalidateQueries({ queryKey: courseVersionOverviewQueryOptions(courseId).queryKey });
 
 export function useCourseVersionOverview(courseId: string, enabled = true) {
   return useQuery(courseVersionOverviewQueryOptions(courseId, enabled));

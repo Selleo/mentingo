@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useEmbedLessonForm } from "./useEmbedLessonForm";
 
-import type { Lesson } from "~/modules/Admin/EditCourse/EditCourse.types";
+import type { Chapter, Lesson } from "~/modules/Admin/EditCourse/EditCourse.types";
+
+const updateLesson = vi.hoisted(() => vi.fn());
 
 vi.mock("@remix-run/react", () => ({ useParams: () => ({ id: "course" }) }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
@@ -11,7 +13,7 @@ vi.mock("~/api/mutations/admin/useCreateEmbedLesson", () => ({
   useCreateEmbedLesson: () => ({ mutateAsync: vi.fn() }),
 }));
 vi.mock("~/api/mutations/admin/useUpdateEmbedLesson", () => ({
-  useUpdateEmbedLesson: () => ({ mutateAsync: vi.fn() }),
+  useUpdateEmbedLesson: () => ({ mutateAsync: updateLesson }),
 }));
 vi.mock("~/api/mutations/admin/useDeleteLesson", () => ({
   useDeleteLesson: () => ({ mutateAsync: vi.fn() }),
@@ -98,5 +100,20 @@ describe("useEmbedLessonForm selection", () => {
     expect(result.current.form.formState.isDirty).toBe(false);
     rerender({ lessonToEdit: first });
     expect(result.current.form.getValues()).toEqual(valuesFor(first));
+  });
+
+  it("saves against the revision it loaded", async () => {
+    const lessonToEdit = { ...first, contentRevision: 3 };
+    const chapterToEdit = { id: "chapter" } as Chapter;
+    const { result } = renderHook(() =>
+      useEmbedLessonForm({
+        chapterToEdit,
+        lessonToEdit,
+        setContentTypeToDisplay: vi.fn(),
+        language: "en",
+      }),
+    );
+    await act(() => result.current.onSubmit(result.current.form.getValues()));
+    expect(updateLesson.mock.calls[0][0].data.expectedRevision).toBe(3);
   });
 });

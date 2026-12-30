@@ -1,5 +1,4 @@
 import { Link, useNavigate, useParams } from "@remix-run/react";
-import { COURSE_ORIGIN_TYPES } from "@repo/shared";
 import { find } from "lodash-es";
 import { ArrowDown, CircleDollarSign, Eye, SquarePen } from "lucide-react";
 import { Fragment, useMemo } from "react";
@@ -16,9 +15,10 @@ import {
 import { Button } from "~/components/ui/button";
 import { StatusBadge } from "~/components/ui/status-badge";
 import { formatWithPlural } from "~/lib/utils";
-import { EDIT_COURSE_LESSON_SEARCH_PARAM } from "~/modules/Admin/EditCourse/EditCourse.types";
 import { useCourseAccessProvider } from "~/modules/Courses/context/CourseAccessProvider";
 import { CourseChapterLesson } from "~/modules/Courses/CourseView/CourseChapterLesson";
+import { canEditLessons } from "~/modules/Courses/Lesson/canEditLessons";
+import { ChapterLessonInserter } from "~/modules/Courses/Lesson/ChapterLessonInserter";
 import { LESSON_PROGRESS_STATUSES } from "~/modules/Courses/Lesson/types";
 import { isResumableLessonStatus } from "~/modules/Courses/Lesson/utils";
 import { formatNumberToTwoDigits } from "~/utils/formatNumberToTwoDigits";
@@ -39,14 +39,11 @@ export const CourseChapter = ({ chapter }: CourseChapterProps) => {
   const { t } = useTranslation();
   const { id: courseSlug } = useParams();
   const { data: currentUser } = useCurrentUser();
-  const {
-    course: { id: courseId, enrolled, originType, priceInCents },
-    isAdminExperience,
-    isCourseStudentModeActive,
-    isPreviewMode,
-  } = useCourseAccessProvider();
+  const { course, isAdminExperience, isCourseStudentModeActive, isPreviewMode } =
+    useCourseAccessProvider();
   // Same rule as the "Edit content" button: course editors outside learning mode, except exports.
-  const canEditLessons = isAdminExperience && originType !== COURSE_ORIGIN_TYPES.EXPORTED;
+  const { enrolled, priceInCents } = course;
+  const editable = canEditLessons(course, isAdminExperience);
   const isPaidCourse = priceInCents !== 0;
   const isPublicVisitor = !currentUser;
   const freemiumBadgeCopyKey = isPaidCourse ? "free" : "public";
@@ -171,13 +168,14 @@ export const CourseChapter = ({ chapter }: CourseChapterProps) => {
                 </div>
               );
 
-              if (!canEditLessons) return <Fragment key={lesson.id}>{lessonRow}</Fragment>;
+              if (!editable) return <Fragment key={lesson.id}>{lessonRow}</Fragment>;
 
               return (
                 <div key={lesson.id} className="group/lesson-row flex items-center gap-x-mds-8">
                   {lessonRow}
                   <Link
-                    to={`/admin/beta-courses/${courseId}?${EDIT_COURSE_LESSON_SEARCH_PARAM}=${lesson.id}`}
+                    state={{ editLesson: true }}
+                    to={`/course/${courseSlug ?? course.slug}/lesson/${lesson.id}`}
                     aria-label={t("courseChapterView.other.editLesson", { title: lesson.title })}
                     className="grid size-8 shrink-0 place-items-center rounded-mds-field-sm text-mds-text-muted transition-colors duration-mds-control hover:bg-mds-bg-subtle hover:text-mds-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--mds-color-focus-outline)] group-hover/lesson-row:bg-mds-bg-subtle group-hover/lesson-row:text-mds-text"
                   >
@@ -186,6 +184,10 @@ export const CourseChapter = ({ chapter }: CourseChapterProps) => {
                 </div>
               );
             })}
+            {/* Edit mode only (never in learning mode): add a lesson to this chapter. */}
+            {editable && courseSlug && (
+              <ChapterLessonInserter courseSlug={courseSlug} chapterId={chapter.id} itemAs="div" />
+            )}
             {hasPlayableChapterAccess && (
               <Button
                 variant="primary"

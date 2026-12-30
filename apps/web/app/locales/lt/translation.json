@@ -151,7 +151,6 @@
     "templateShared": "Redaguoti bendrinamą šabloną",
     "draftSaving": "Saugomas privatus juodraštis…",
     "draftSaveFailed": "Nepavyko išsaugoti paskutinio pakeitimo",
-    "draftTotal": "Iš viso juodraštyje: {{count}}",
     "applyGuidance": "Peržiūrėkite juodraštį ir pakeitimų poveikį. Kai būsite pasiruošę, pritaikykite pasirinktus pakeitimus.",
     "reconnect": "Ryšys nutrūko. Rodomas paskutinis gautas juodraštis.",
     "confirmShared": "Taikyti {{name}} pakeitimus šioms automatizacijoms: {{automations}}",
@@ -330,14 +329,10 @@
     "session": "Sesija",
     "context": "Kontekstas",
     "activity": "Veikla",
-    "filters": "Filtrai",
     "details": "Išsami informacija",
-    "selectConversation": "Pasirinkite pokalbį",
-    "pageSize": "Pokalbiai puslapyje",
     "conversation": "Pokalbis",
     "source": "Kursas",
     "view": "Peržiūrėti pokalbį",
-    "title": "DI pokalbiai",
     "description": "Peržiūrėkite praktikos sesijas ir DI mentoriaus pamokas.",
     "owner": "Naudotojas",
     "loading": "Įkeliama…",
@@ -673,7 +668,8 @@
           "empty": "Neturite vykdomų kursų.",
           "nextLesson": "Toliau: {{title}}",
           "openCourse": "Atidaryti kursą",
-          "viewAll": "{{count}} vykdomi kursai"
+          "viewAll": "{{count}} vykdomi kursai",
+          "resume": "Tęsti"
         },
         "requiredCourse": {
           "description": "Visi nebaigti privalomi kursai",
@@ -768,7 +764,8 @@
         "dueSoonTitle": "Artėjantys privalomų kursų terminai",
         "goToCourse": "Eiti į kursą",
         "affected_one": "{{count}} paveiktas dalyvis",
-        "affected_other": "{{count}} paveikti dalyviai"
+        "affected_other": "{{count}} paveikti dalyviai",
+        "courseCounts": "Vėluoja: {{overdue}} · Artėja: {{dueSoon}}"
       },
       "incomplete_courses": {
         "title": "Nebaigti kursai",
@@ -840,6 +837,17 @@
       "gamification": {
         "title": "Lygis ir pasiekimai"
       }
+    },
+    "kpis": {
+      "details": "Išsamiau",
+      "activeLearnersCaption": "visų besimokančiųjų",
+      "coursesAtRisk": "Kursai, kurių terminai rizikingi",
+      "coursesAtRiskCaption": "vėluojama arba terminas artėja"
+    },
+    "courses": {
+      "title": "Tavo kursai",
+      "description": "Pradėti ir tau priskirti",
+      "assigned": "Priskirtas"
     }
   },
   "todoTasks": {
@@ -1321,7 +1329,6 @@
     }
   },
   "navigationSideBar": {
-    "ai": "AI",
     "aiAssistant": "AI asistentas",
     "settings": "Nustatymai",
     "logout": "Atsijungti",
@@ -1343,6 +1350,7 @@
     "categories": "Kategorijos",
     "users": "Vartotojai",
     "groups": "Grupės",
+    "usersAndGroups": "Vartotojai ir grupės",
     "articles": "Žinių bazė",
     "news": "Naujienos",
     "providerInformation": "Informacija",
@@ -1365,7 +1373,12 @@
     "reports": "Ataskaitos",
     "leaderboards": "Lyderių lentelės",
     "gamification": "Žaidybinimas",
-    "forum": "Forumas"
+    "forum": "Forumas",
+    "aiMentorCard": {
+      "title": "Treniruokitės su DI mentoriumi",
+      "description": "Parepetuokite sudėtingą pokalbį iš anksto.",
+      "action": "Pradėti"
+    }
   },
   "microsoftCalendar": {
     "title": "Microsoft kalendorius",
@@ -2410,7 +2423,7 @@
       "status": "Būsena",
       "sharedCourse": "Bendrinama",
       "createdAt": "Sukurta",
-      "duration": "Trukmė"
+      "enrolled": "Užsiregistravę"
     },
     "lessonCard": {
       "mappedTypes": {
@@ -2874,7 +2887,6 @@
     "managedGroupsTooltip": "Pasirinktos grupės nustato, kurių besimokančiųjų kursus, pažangą, rezultatus, mokymosi laiką ir sertifikatus šis naudotojas gali peržiūrėti kaip grupės vadovas.",
     "editUserHeader": "Vartotojo informacija",
     "tabs": {
-      "information": "Vartotojo informacija",
       "permissions": "Leidimai"
     },
     "permissions": {
@@ -2913,9 +2925,9 @@
     },
     "breadcrumbs": {
       "users": "Vartotojai",
-      "userDetails": "Vartotojo informacija",
       "back": "Atgal"
-    }
+    },
+    "noCertificates": "Sertifikatų dar nėra."
   },
   "adminEnvsView": {
     "overview": {
@@ -3162,7 +3174,13 @@
       "createNew": "Sukurti naują",
       "editGroup": "Redaguoti grupę",
       "back": "Atgal"
-    }
+    },
+    "memberCount_one": "{{count}} žmogus",
+    "memberCount_few": "{{count}} žmonės",
+    "memberCount_many": "{{count}} žmogaus",
+    "memberCount_other": "{{count}} žmonių",
+    "members": "Nariai",
+    "membersEmpty": "Šioje grupėje dar nieko nėra."
   },
   "enrollCourseView": {
     "toast": {
@@ -3636,6 +3654,7 @@
           "lessonUpdatedSuccessfully": "Pamoka sėkmingai atnaujinta",
           "lessonDeletedSuccessfully": "Pamoka sėkmingai ištrinta",
           "lessonDeleteError": "Nepavyko ištrinti pamokos",
+          "contentLessonConflict": "Kol redagavote, ši pamoka pasikeitė. Nukopijuokite savo pakeitimus ir iš naujo atidarykite pamoką, kad pamatytumėte naujausią versiją.",
           "contentLessonUpdatedSuccessfully": "Turinio pamoka sėkmingai atnaujinta",
           "fileLessonUpdatedSuccessfully": "Failo elementas sėkmingai atnaujintas",
           "questionOptionsUpdatedSuccessfully": "Klausimo parinktys sėkmingai atnaujintos",
@@ -4643,6 +4662,11 @@
       "providerNotConfigured": "Šis prisijungimo būdas dar nesukonfigūruotas. Susisiekite su administratoriumi.",
       "providerError": "Nepavyko gauti jūsų paskyros duomenų iš prisijungimo paslaugos teikėjo. Bandykite dar kartą.",
       "unknown": "Prisijungti nepavyko. Bandykite dar kartą."
+    },
+    "subHeader": "Prisijunkite ir grįžkite prie savo kursų.",
+    "panel": {
+      "title": "Mokymasis, kuris išlieka",
+      "description": "Jūsų kursai, terminai ir pažanga vienoje vietoje."
     }
   },
   "magicLinkView": {
@@ -4783,6 +4807,170 @@
     }
   },
   "studentLessonView": {
+    "inline": {
+      "authorView": "Autoriaus rodinys",
+      "autosave": "Pakeitimai išsaugomi automatiškai.",
+      "title": "Pamokos pavadinimas",
+      "body": "Pamokos turinys",
+      "loading": "Įkeliama rengyklė…",
+      "unavailable": "Redaguoti negalima. Pamoką galima tik peržiūrėti.",
+      "draft": "Kurso juodraštis",
+      "presence": "Taip pat redaguoja",
+      "presenceOwnTab": "Ši pamoka atidaryta ir kitame jūsų skirtuke",
+      "dirty": "Neįrašyti pakeitimai",
+      "saving": "Įrašoma…",
+      "saved": "Įrašyta",
+      "error": "Nepavyko įrašyti pakeitimų.",
+      "retry": "Bandyti dar kartą",
+      "invalidContent": "Įveskite pamokos pavadinimą.",
+      "conflict": "Kitas asmuo pakeitė tą patį lauką. Peržiūrėkite įrašytą versiją ir pasirinkite, kuriuos pakeitimus palikti.",
+      "latest": "Naudoti įrašytą",
+      "keep": "Palikti manąją",
+      "versionChanged": "Pasikeitė versija arba prieiga. Prieš įkeldami iš naujo nukopijuokite neįrašytą tekstą.",
+      "copy": "Kopijuoti mano tekstą",
+      "copied": "Tekstas nukopijuotas.",
+      "copyError": "Nepavyko nukopijuoti teksto.",
+      "reload": "Atmesti ir įkelti iš naujo",
+      "restore": "Atkurti",
+      "discard": "Atmesti pakeitimus",
+      "conflictTitle": "Kažkas kitas taip pat tai redagavo",
+      "conflictHint": "Skirtumai pažymėti pamokoje. Pasirinkite versiją, kurią norite palikti.",
+      "lockedTitle": "Redagavimas pristabdytas",
+      "lockedHint": "Pasikeitė kurso versija arba jūsų prieiga. Įkelkite iš naujo ir tęskite.",
+      "errorHint": "Jūsų tekstas tebėra čia. Bandykite dar kartą arba grįžkite prie paskutinės įrašytos versijos.",
+      "recoverTitle": "Turite neįrašytų pakeitimų",
+      "recoverHint": "Jie išsaugoti šioje naršyklėje. Atkurkite juos ir tęskite darbą.",
+      "invalidQuiz": "Patikrinkite toliau pažymėtus klausimus.",
+      "lockedUnsavedHint": "Pasikeitė kurso versija arba jūsų prieiga, todėl toliau rodomi pakeitimai neįrašyti. Nukopijuokite juos, jei reikia.",
+      "loadLatest": "Įkelti iš naujo",
+      "otherDifferences": "Skiriasi ir kita informacija, pvz., atsakymų atsiliepimai arba nustatymai.",
+      "removedMedia": "Įrašytoje versijoje čia yra medija"
+    },
+    "editMode": {
+      "blockActions": {
+        "label": "Bloko veiksmai",
+        "changeType": "Keisti bloko tipą",
+        "moveUp": "Perkelti aukštyn",
+        "moveDown": "Perkelti žemyn",
+        "ai": "Komentaras DI",
+        "edit": "Redaguoti",
+        "delete": "Ištrinti bloką"
+      },
+      "title": "Redagavimo režimas",
+      "hint": "įjunkite mokymosi režimą, kad pereitumėte pamoką kaip besimokantysis",
+      "addBlock": "Pridėti bloką",
+      "blockTypes": {
+        "quote": "Citata",
+        "image": "Paveikslėlis",
+        "video": "Vaizdo įrašas",
+        "assetLibrary": "Išteklių biblioteka",
+        "bulletList": "Sąrašas su ženkleliais",
+        "orderedList": "Numeruotas sąrašas"
+      },
+      "newQuestion": {
+        "titlePlaceholder": "Įveskite klausimą",
+        "answerPlaceholder": "Įveskite atsakymą",
+        "title": "Naujas klausimas",
+        "option": "Atsakymas {{number}}",
+        "blanks": "Užpildykite {{blank}} sakinį.",
+        "pair": "Pora {{number}}"
+      },
+      "questionActions": {
+        "label": "Klausimo veiksmai",
+        "delete": "Ištrinti klausimą"
+      },
+      "answerEditor": {
+        "drag": "Vilkite, kad pakeistumėte tvarką",
+        "correct": "Teisingas",
+        "feedback": "Grįžtamasis ryšys",
+        "feedbackPlaceholder": "Pvz., kodėl šis atsakymas teisingas ar klaidingas",
+        "delete": "Ištrinti atsakymą",
+        "add": "Pridėti atsakymą",
+        "pairPlaceholder": "Atitinkantis žodis",
+        "trueLabel": "Tiesa",
+        "falseLabel": "Netiesa"
+      },
+      "imageEditor": {
+        "dropHint": "Nuvilkite paveikslėlį čia arba spustelėkite, kad pasirinktumėte",
+        "change": "Keisti paveikslėlį",
+        "ai": "Sukurti paveikslėlį su DI",
+        "aiPlaceholder": "Aprašykite paveikslėlį, pvz., paprastą vandens apytakos gamtoje schemą",
+        "generating": "DI kuria paveikslėlį…",
+        "label": "Klausimo paveikslėlis"
+      },
+      "fillInBlanks": {
+        "removeWord": "Pašalinti žodį",
+        "sentencePlaceholder": "Parašykite sakinį čia",
+        "newWordPlaceholder": "Naujas žodis"
+      },
+      "questionFeedback": {
+        "add": "Pridėti grįžtamąjį ryšį",
+        "optional": "(neprivaloma)",
+        "placeholder": "Pvz., ką besimokantieji turėtų išmokti iš šio klausimo"
+      },
+      "addLesson": {
+        "label": "Pridėti pamoką:",
+        "added": "Pamoka pridėta: {{type}}",
+        "newLesson": "Nauja pamoka"
+      },
+      "quizSettings": {
+        "title": "Testo nustatymai",
+        "open": "Nustatymai",
+        "done": "Atlikta",
+        "thresholdLabel": "Išlaikymo riba",
+        "threshold": "{{value}}%",
+        "timeLabel": "Laiko limitas",
+        "timeLimit": "{{minutes}} min.",
+        "noLimit": "Be limito",
+        "attemptsLabel": "Bandymų limitas",
+        "attempts": "{{count}}, po to {{hours}} val. blokavimas",
+        "orderLabel": "Klausimų tvarka",
+        "orderAuthor": "Kaip teste",
+        "orderRandom": "Atsitiktinė",
+        "feedbackLabel": "Grįžtamasis ryšys",
+        "feedbackFull": "Rezultatas ir pranešimai",
+        "noMessagesWarning": "Pranešimai neįrašyti",
+        "feedbackScoreOnly": "Tik rezultatas",
+        "feedbackNone": "Nėra"
+      },
+      "draftLesson": {
+        "chapter": "{{number}} skyrius",
+        "titlePlaceholder": "Pamokos pavadinimas"
+      },
+      "aiNotes": {
+        "panelTitle": "DI asistentas",
+        "emptyNotes": "Parašykite, ką pakeisti visoje pamokoje, arba pažymėkite tekstą ir pridėkite komentarą. DI iš karto pasiūlys pakeitimą tekste.",
+        "comment": "Komentuoti",
+        "commentLabel": "Komentaras DI",
+        "commentPlaceholder": "Ką čia pakeisti?",
+        "addComment": "Pridėti komentarą",
+        "removeNote": "Pašalinti komentarą",
+        "proposalReady": "Pasiūlymas pamokoje · {{version}} versija",
+        "proposalsCount_one": "{{count}} pasiūlymas",
+        "proposalsCount_few": "{{count}} pasiūlymai",
+        "proposalsCount_many": "{{count}} pasiūlymo",
+        "proposalsCount_other": "{{count}} pasiūlymų",
+        "acceptAll": "Priimti visus",
+        "rejectAll": "Atmesti visus",
+        "accept": "Priimti",
+        "reject": "Atmesti",
+        "refine": "Prašyti pakeitimų",
+        "refinePlaceholder": "Paprašykite daugiau pakeitimų, pvz., dar trumpiau",
+        "wholeLesson_one": "Visa pamoka · {{count}} pastraipa",
+        "wholeLesson_few": "Visa pamoka · {{count}} pastraipos",
+        "wholeLesson_many": "Visa pamoka · {{count}} pastraipos",
+        "wholeLesson_other": "Visa pamoka · {{count}} pastraipų",
+        "lessonPlaceholder": "Parašykite, ką pakeisti visoje pamokoje",
+        "quizScope": "Visas testas",
+        "quizEmpty": "Parašykite, ką pakeisti teste: pridėti klausimų, juos supaprastinti ar pakeisti atsakymus.",
+        "quizPlaceholder": "Parašykite, ką pakeisti teste",
+        "writing": "DI rašo…",
+        "thinking_one": "DI dirba su {{count}} fragmentu…",
+        "thinking_few": "DI dirba su {{count}} fragmentais…",
+        "thinking_many": "DI dirba su {{count}} fragmento…",
+        "thinking_other": "DI dirba su {{count}} fragmentų…"
+      }
+    },
     "error": {
       "loginTitle": "Prisijunkite, kad galėtumėte pereiti į pamoką",
       "loginDescription": "Prisijunkite arba sukurkite paskyrą, kad galėtumėte tęsti pamoką.",
@@ -4922,10 +5110,20 @@
       "autoplay": "Automatinis paleidimas"
     },
     "sideSection": {
-      "header": "Turinio lentelė:",
       "other": {
         "courseProgress": "Kurso eiga:"
-      }
+      },
+      "legend": {
+        "completed": "Baigta",
+        "inProgress": "Vykdoma",
+        "todo": "Reikia atlikti",
+        "locked": "Užrakinta"
+      },
+      "chapterLessonCount": "{{completed}}/{{total}} pamokų",
+      "quizQuestionCount_one": "{{count}} klausimas",
+      "quizQuestionCount_few": "{{count}} klausimai",
+      "quizQuestionCount_many": "{{count}} klausimo",
+      "quizQuestionCount_other": "{{count}} klausimų"
     },
     "validation": {
       "answerCannotBeEmpty": "Atsakymas negali būti tuščias.",
@@ -4999,7 +5197,21 @@
     },
     "navigation": {
       "previousLesson": "Ankstesnė pamoka",
-      "nextLesson": "Kita pamoka"
+      "nextLesson": "Kita pamoka",
+      "label": "Pamokų navigacija"
+    },
+    "topBar": {
+      "courseKicker": "Kursas",
+      "backToCourse": "Grįžti į kurso turinį"
+    },
+    "lessonKicker": {
+      "chapter": "Skyrius {{number}}",
+      "lessonOf": "Pamoka {{current}} iš {{total}}"
+    },
+    "completionNote": {
+      "auto": "Pamoka bus užskaityta automatiškai, kai ją atidarysite.",
+      "video": "Pamoka bus užskaityta automatiškai, kai peržiūrėsite vaizdo įrašą iki galo.",
+      "media": "Pamoka bus užskaityta automatiškai, kai iki galo peržiūrėsite arba perklausysite privalomą medžiagą."
     }
   },
   "studentCourseView": {
@@ -5582,6 +5794,14 @@
     "deleteDialog": {
       "title": "Ištrinti skelbimą",
       "description": "Šis skelbimas bus pašalintas visiems."
+    },
+    "days": {
+      "today": "Šiandien",
+      "yesterday": "Vakar"
+    },
+    "settingsCard": {
+      "title": "Pranešimų nustatymai",
+      "action": "Keisti nustatymus"
     }
   },
   "platformLogo": {
@@ -5790,7 +6010,8 @@
   },
   "richTextEditor": {
     "placeholder": {
-      "lineHint": "Įklijuokite „YouTube“ / „Vimeo“ / „Canva“ nuorodą, pridėkite „Google“ dokumentus arba įkelkite failą."
+      "lineHint": "Įklijuokite „YouTube“ / „Vimeo“ / „Canva“ nuorodą, pridėkite „Google“ dokumentus arba įkelkite failą.",
+      "emptyBlock": "Įveskite tekstą…"
     },
     "upload": {
       "videoProgress": "Įkeliamas vaizdo įrašas..."
@@ -6179,10 +6400,6 @@
     "breadcrumbs": {
       "activityLogs": "Veiklos žurnalas"
     },
-    "emptyState": {
-      "title": "Veiklos žurnalų nerasta.",
-      "description": "Kai platformoje įvyks veiksmai, jie bus rodomi čia."
-    },
     "details": {
       "before": "Prieš",
       "after": "Po",
@@ -6193,8 +6410,7 @@
     },
     "fallbacks": {
       "unknown": "Nežinoma",
-      "nameUnavailable": "Pavadinimas nepasiekiamas",
-      "notAvailable": "nėra"
+      "nameUnavailable": "Pavadinimas nepasiekiamas"
     },
     "resourceSummaries": {
       "platformSettings": "Platformos nustatymai",
@@ -6208,8 +6424,6 @@
       "users_other": "{{count}} naudotojų"
     },
     "labels": {
-      "action": "Veiksmas:",
-      "entity": "Išteklius:",
       "resource": "Išteklius:"
     },
     "actions": {
@@ -6282,13 +6496,6 @@
       "global_settings": "Nustatymai"
     },
     "table": {
-      "datetime": "Data ir laikas",
-      "email": "El. paštas",
-      "action": "Veiksmas",
-      "resource": "Išteklius",
-      "resourceName": "Ištekliaus pavadinimas",
-      "details": "Išsamiai",
-      "showDetails": "Rodyti detales",
       "loading": "Įkeliami veiklos žurnalai...",
       "empty": "Veiklos žurnalų nerasta."
     }
@@ -6351,10 +6558,11 @@
       "lockedDescription": "Baikite ankstesnį kursą, kad jį atrakintumėte."
     },
     "detail": {
-      "courses": "Šio kelio kursai",
       "courseTitle": "Kursas {{number}}",
       "completedAt": "Baigta {{date}}",
-      "emptyCourses": "Šiame tobulėjimo kelyje dar nėra kursų."
+      "emptyCourses": "Šiame tobulėjimo kelyje dar nėra kursų.",
+      "showAll": "Rodyti visus ({{total}})",
+      "showFewer": "Rodyti mažiau"
     },
     "enrollment": {
       "manage": "Registruoti",
@@ -6423,8 +6631,7 @@
     "importPackage": {
       "title": "Importuoti tobulėjimo kelią"
     },
-    "description": "Tvarkykite metaduomenis, sekos nustatymus, kursus, registracijas, eksportą ir sertifikatus.",
-    "summary": "{{count}} tobulėjimo keliai yra pasiekiami šioje darbo srityje.",
+    "description": "Keli kursai nustatyta tvarka. Kelią priskirsite žmonėms ir grupėms taip pat kaip kursą.",
     "breadcrumbs": {
       "learningPaths": "Tobulėjimo keliai",
       "create": "Sukurti",
@@ -6518,7 +6725,11 @@
       "course": "Kursas",
       "empty": "Į šį tobulėjimo kelią dar nepridėta kursų.",
       "saveFirst": "Išsaugokite tobulėjimo kelią prieš pridėdami kursus.",
-      "unknownCourse": "Kurso informacija nepasiekiama"
+      "unknownCourse": "Kurso informacija nepasiekiama",
+      "chapter_one": "{{count}} skyrius",
+      "chapter_few": "{{count}} skyriai",
+      "chapter_many": "{{count}} skyriaus",
+      "chapter_other": "{{count}} skyrių"
     },
     "sharedLearningPath": {
       "badgeExported": "Dalinamas",
@@ -8280,7 +8491,8 @@
     "activity": {
       "clicked": "Paspaudė nuorodą",
       "submitted": "Pateikė duomenis"
-    }
+    },
+    "latestCampaign": "Naujausia kampanija · {{name}}"
   },
   "automations": {
     "success": {
@@ -8385,19 +8597,19 @@
       "archived": "Archyvuotas"
     },
     "table": {
-      "name": "Automatizavimo pavadinimas",
       "status": "Būsena",
       "trigger": "Aktyviklis",
       "actions": "Veiksmai",
       "updatedAt": "Atnaujinta",
-      "menu": "Meniu",
       "manage": "Valdyti",
       "empty": "Nėra apibrėžtų automatizavimų. Spustelėkite Sukurti automatizavimą, kad pridėtumėte pirmąjį.",
       "emptyFiltered": "Jokios automatizacijos neatitinka pasirinktų filtrų. Pabandykite pakeisti paiešką arba būsenos filtrą.",
       "emailCount_one": "{{count}} el. laiškas",
-      "emailCount_other": "{{count}} el. laiškai",
+      "emailCount_other": "{{count}} el. laiškų",
       "runSuccess": "Sėkmingai baigta",
-      "runFailed": "Įvyko klaida"
+      "runFailed": "Įvyko klaida",
+      "emailCount_few": "{{count}} el. laiškai",
+      "emailCount_many": "{{count}} el. laiško"
     },
     "drawer": {
       "title": "Automatizavimo informacija",
@@ -8458,6 +8670,11 @@
         "success": "Sugeneruota {{created}} automatizavimų (praleista {{skipped}} esamų).",
         "error": "Nepavyko sugeneruoti numatytųjų automatizavimų."
       }
+    },
+    "card": {
+      "when": "Kai",
+      "then": "Tada",
+      "active": "{{name}}: aktyvi"
     }
   },
   "automationBuilder": {
@@ -9434,7 +9651,6 @@
     "search": "Ieškoti pokalbių",
     "recent": "Naujausi pokalbiai",
     "history": "Pokalbių istorija",
-    "active": "Aktyvūs",
     "archived": "Archyvuoti",
     "archivedThreads": "Archyvuoti pokalbiai",
     "showArchived": "Rodyti archyvą",
@@ -9502,6 +9718,16 @@
       "responseInProgress": "Šiame pokalbyje jau generuojamas atsakymas.",
       "responseInactive": "Šis atsakymas nebėra aktyvus.",
       "invalidToolInput": "Asistentui nepavyko apdoroti šios užklausos. Bandykite dar kartą."
+    },
+    "historyTitle": "Istorija",
+    "periods": {
+      "today": "Šiandien",
+      "last7Days": "Paskutinės 7 dienos",
+      "earlier": "Anksčiau"
+    },
+    "views": {
+      "chat": "Mano pokalbis",
+      "conversations": "Visi pokalbiai"
     }
   },
   "tenant": {
@@ -9565,7 +9791,7 @@
       "courseHelp": "Baikite susietą kursą, kad patvirtintumėte šį reikalavimą.",
       "documentHelp": "Pateikite dokumentą paskirtam tikrintojui peržiūrėti.",
       "observationHelp": "Paskirtas tikrintojas patvirtina šį įgūdį, pastebėjęs jį darbe.",
-      "noVerifier": "Prieš patvirtinant šį reikalavimą, administratorius turi paskirti tikrintoją skiltyje Nustatymai > Kompetencijos.",
+      "noVerifier": "Prieš patvirtinant šį reikalavimą, administratorius turi paskirti šios kompetencijos tikrintoją skirtuke Katalogas.",
       "adminAction": "Keisti patvirtinimą",
       "history": "Patvirtinimų istorija ({{count}})",
       "emptyHistory": "Dar nėra patvirtinimų ar pateiktų dokumentų.",
@@ -9608,7 +9834,6 @@
     "peopleDescription": "Peržiūrėkite priskirtus kompetencijų profilius ir dabartines kompetencijų būsenas.",
     "review": "Laukia patvirtinimo",
     "plans": "Tobulėjimo planai",
-    "catalog": "Kompetencijos",
     "tracks": "Kompetencijų profiliai",
     "person": "Asmuo",
     "track": "Kompetencijų profilis",
@@ -9792,11 +10017,10 @@
       "tracks": "Nustatykite, ko darbuotojui reikia saugiai ir savarankiškai atlikti pareigas.",
       "settings": "Nustatykite galiojimo pabaigos įspėjimus.",
       "overview": "Peržiūrėkite, kas atitinka savo kompetencijų profilių reikalavimus ir kur reikia veiksmų.",
-      "setup": "Apibrėžkite kompetencijas, sujunkite jas į kompetencijų profilius ir sukonfigūruokite galiojimo pabaigos priminimus.",
+      "setup": "Tvarkykite kompetencijų kategorijas ir konfigūruokite galiojimo pabaigos priminimus.",
       "ownWithoutTrack": "Stebėkite savo pareigoms reikalingas kompetencijas ir pateikite jas patvirtinančius dokumentus."
     },
     "setup": "Kompetencijų nustatymai",
-    "levelComparison": "Jūsų / reikalaujamas",
     "statusMeaning": "Ką reiškia jūsų būsena?",
     "unplannedRenewals": "Nesuplanuoti atnaujinimai: {{count}}",
     "oldestEvidenceDays": "Seniausio įrodymo amžius: {{count}} d.",
@@ -9825,8 +10049,6 @@
       "gap": "Spraga",
       "observationProgress": "{{met}} iš {{total}} stebėjimų",
       "validForDays": "Galioja dar {{days}} dienų",
-      "statusMet": "Atitinkate dabartinių pareigų reikalavimus. Stebėkite baigiančius galioti patvirtinimus ir savo tobulėjimo planą.",
-      "statusGaps": "Kai kuriuos reikalavimus dar reikia patvirtinti. Peržiūrėkite spragas ir savo tobulėjimo planą.",
       "count_one": "{{count}} kompetencija",
       "count_other": "{{count}} kompetencijų",
       "count_few": "{{count}} kompetencijos",
@@ -9865,7 +10087,8 @@
       "overview": "Apžvalga",
       "team": "Mano komanda",
       "approvals": "Tvirtinimai",
-      "setup": "Nustatymai"
+      "setup": "Nustatymai",
+      "catalog": "Katalogas"
     },
     "readiness": {
       "ready": "Atitinka reikalavimus",
@@ -9879,10 +10102,6 @@
       "gaps": "Trūkstamos kompetencijos"
     },
     "overview": {
-      "ofPeople_one": "iš {{count}} asmens",
-      "ofPeople_few": "iš {{count}} asmenų",
-      "ofPeople_many": "iš {{count}} asmens",
-      "ofPeople_other": "iš {{count}} asmenų",
       "missingNote": "Bent vienas reikalavimas nepatvirtintas",
       "expiringOff": "Galiojimo pabaigos priminimai išjungti",
       "expiringNote_one": "Patvirtinimas baigsis per {{count}} dieną",
@@ -9891,8 +10110,6 @@
       "expiringNote_other": "Patvirtinimas baigsis per {{count}} dienų",
       "noTrackNote": "Priskirkite kompetencijų profilius, kad stebėtumėte pasirengimą",
       "peopleTitle": "Žmonės",
-      "peopleDescription": "Priskirkite kompetencijų profilius ir patikrinkite, kas turi visas reikiamas kompetencijas.",
-      "teamDescription": "Patikrinkite, kas jūsų komandoje turi visas reikiamas kompetencijas.",
       "viewMode": "Rodinys",
       "views": {
         "list": "Sąrašas",
@@ -9903,7 +10120,13 @@
       "readiness": "Pasirengimas",
       "noMatches": "Pasirinktus filtrus atitinkančių žmonių nėra.",
       "noMatrixPeople": "Šis kompetencijų profilis dar niekam nepriskirtas.",
-      "allPeople": "Visi"
+      "allPeople": "Visi",
+      "matrixTitle": "Kompetencijų matrica",
+      "legendLevels": "asmens lygis / reikalaujamas",
+      "readyOfAssigned_one": "Profilio reikalavimus atitinka {{ready}} iš {{count}} asmens",
+      "readyOfAssigned_few": "Profilio reikalavimus atitinka {{ready}} iš {{count}} asmenų",
+      "readyOfAssigned_many": "Profilio reikalavimus atitinka {{ready}} iš {{count}} asmens",
+      "readyOfAssigned_other": "Profilio reikalavimus atitinka {{ready}} iš {{count}} asmenų"
     },
     "gettingStarted": {
       "title": "Nustatykite kompetencijų stebėjimą",
@@ -9934,10 +10157,9 @@
       }
     },
     "setupSection": {
-      "competenciesTitle": "Kompetencijos",
       "competenciesDescription": "Įgūdžiai su lygiais. Kiekvienas lygis nurodo, kas jį patvirtina: baigtas kursas, patvirtintas dokumentas ar stebėjimas.",
       "tracksTitle": "Kompetencijų profiliai",
-      "tracksDescription": "Sujunkite pareigybei reikalingas kompetencijas ir lygius, tada priskirkite profilius žmonėms skirtuke Apžvalga. Asmuo gali turėti daugiau nei vieną profilį.",
+      "tracksDescription": "Sujunkite pareigybei reikalingas kompetencijas ir lygius, tada priskirkite profilius žmonėms. Asmuo gali turėti daugiau nei vieną profilį.",
       "settingsTitle": "Galiojimo pabaigos priminimai",
       "settingsDescription": "Pasirinkite, kaip anksti žymėti baigiančius galioti patvirtinimus.",
       "emptyCompetenciesTitle": "Kompetencijų dar nėra",
@@ -9945,27 +10167,10 @@
       "emptyTracksTitle": "Kompetencijų profilių dar nėra",
       "emptyTracks": "Sukurkite kompetencijų profilį ir nurodykite, kokių kompetencijų reikalauja pareigybė.",
       "emptyTracksNeedsCompetencies": "Prieš kurdami kompetencijų profilį pridėkite bent vieną kompetenciją su lygiu.",
-      "requiredCompetenciesCount": "Reikalingos kompetencijos",
-      "assignedPeople": "Priskirti žmonės",
-      "expiryOff": "Išj.",
       "expiryDays_one": "{{count}} diena",
       "expiryDays_few": "{{count}} dienos",
       "expiryDays_many": "{{count}} dienos",
-      "expiryDays_other": "{{count}} dienų",
-      "progressTitle": "Nustatymo eiga",
-      "competenciesNav_one": "{{count}} paruošta naudoti",
-      "competenciesNav_few": "{{count}} paruoštos naudoti",
-      "competenciesNav_many": "{{count}} paruoštos naudoti",
-      "competenciesNav_other": "{{count}} paruoštų naudoti",
-      "tracksNav_one": "{{count}} priskirtas asmuo",
-      "tracksNav_few": "{{count}} priskirti asmenys",
-      "tracksNav_many": "{{count}} priskirto asmens",
-      "tracksNav_other": "{{count}} priskirtų asmenų",
-      "expiryNav_one": "Įspėti likus {{count}} dienai",
-      "expiryNav_few": "Įspėti likus {{count}} dienoms",
-      "expiryNav_many": "Įspėti likus {{count}} dienos",
-      "expiryNav_other": "Įspėti likus {{count}} dienų",
-      "expiryNavOff": "Nesukonfigūruota"
+      "expiryDays_other": "{{count}} dienų"
     },
     "compareWithAssigned": "Palyginti su: priskirtais profiliais",
     "select": {
@@ -10019,12 +10224,7 @@
       "preview_other": "Patvirtinimai, kurie baigsis per {{count}} dienų, bus pažymėti „Netrukus baigsis“."
     },
     "catalogTable": {
-      "allCategories": "Visos kategorijos",
-      "confirmedBy": "Patvirtinama",
-      "levelCount_one": "{{count}} lygis",
-      "levelCount_few": "{{count}} lygiai",
-      "levelCount_many": "{{count}} lygio",
-      "levelCount_other": "{{count}} lygių"
+      "allCategories": "Visos kategorijos"
     },
     "reviewCard": {
       "confirms": "Patvirtina"
@@ -10109,10 +10309,6 @@
     },
     "categories": {
       "title": "Kategorijos",
-      "nav_one": "{{count}} paruošta naudoti",
-      "nav_few": "{{count}} paruoštos naudoti",
-      "nav_many": "{{count}} paruoštos naudoti",
-      "nav_other": "{{count}} paruoštų naudoti",
       "description": "Grupuokite kompetencijas, kad jas būtų lengviau rasti ir filtruoti.",
       "none": "Be kategorijos",
       "emptyTitle": "Kategorijų dar nėra",
@@ -10127,7 +10323,14 @@
       "inUse_few": "„{{name}}“ naudoja {{count}} kompetencijos. Prieš ištrindami perkelkite jas į kitą kategoriją.",
       "inUse_many": "„{{name}}“ naudoja {{count}} kompetencijos. Prieš ištrindami perkelkite jas į kitą kategoriją.",
       "inUse_other": "„{{name}}“ naudoja {{count}} kompetencijų. Prieš ištrindami perkelkite jas į kitą kategoriją."
-    }
+    },
+    "kpi": {
+      "toGet": "Dar reikia įgyti",
+      "toGetNote": "Dar nepatvirtinta reikiamu lygiu"
+    },
+    "levelStanding": "Lygis: {{current}} · reikalingas: {{required}}",
+    "assignPeople": "Priskirti žmones",
+    "assignPeopleDescription": "Pasirinkite, kam priskirti profilį „{{name}}“. Pakeitimai išsaugomi iš karto."
   },
   "helpdesk": {
     "demo": "Demonstracija",
@@ -10531,7 +10734,8 @@
     "label": "Kursų rodinys",
     "catalogue": "Katalogas",
     "table": "Kursų valdymas",
-    "list": "Kursų sąrašas"
+    "list": "Kursų sąrašas",
+    "paths": "Tobulėjimo keliai"
   },
   "platformFeatures": {
     "needsSetup": {
@@ -11203,5 +11407,25 @@
       "dialogDescription": "Gauta: {{earned}} iš {{total}}. Ženkleliai suteikiami automatiškai, kai įvykdote sąlygą.",
       "toEarn": "dar negautas"
     }
+  },
+  "pageDescriptions": {
+    "users": "Visi organizacijos žmonės, jų vaidmenys, grupės ir būsena.",
+    "groups": "Grupės padeda tvarkyti kursų priskyrimus, terminus ir ataskaitas. Žmogus gali priklausyti kelioms.",
+    "categories": "Kategorijos grupuoja kursus kataloge.",
+    "promotionCodes": "Nuolaidų kodai mokamiems kursams.",
+    "quizGrading": "Atviri atsakymai, laukiantys įvertinimo.",
+    "activityLogs": "Kas, ką ir kada pakeitė platformoje.",
+    "courses": "Kurkite, skelbkite ir tvarkykite kursus.",
+    "assistant": "Klauskite apie savo kursus ir medžiagą.",
+    "settings": "Jūsų paskyra ir platformos veikimas.",
+    "notifications": "Skelbimai ir sistemos pranešimai."
+  },
+  "learningOverview": {
+    "allCourses": "visuose kursuose",
+    "overdue": "Vėluoja",
+    "overdueCaption": "terminas praėjo, nebaigta",
+    "completed": "Baigta",
+    "completedCaption": "iš priskirtų kursų",
+    "courses": "Kursai ir pažanga"
   }
 }

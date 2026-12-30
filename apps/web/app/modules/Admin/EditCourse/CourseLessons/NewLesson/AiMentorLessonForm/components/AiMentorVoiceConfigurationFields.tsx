@@ -18,21 +18,24 @@ import { cn } from "~/lib/utils";
 
 import type { AiMentorLessonFormValues } from "../validators/useAiMentorLessonFormSchema";
 import type { UseFormReturn } from "react-hook-form";
+import type { FieldSize } from "~/components/ui/input";
 
 type AiMentorVoiceConfigurationFieldsProps = {
   form: UseFormReturn<AiMentorLessonFormValues>;
   tooltipKey: string;
+  fieldSize?: FieldSize;
 };
 
 export const AiMentorVoiceConfigurationFields = ({
   form,
   tooltipKey,
+  fieldSize = "default",
 }: AiMentorVoiceConfigurationFieldsProps) => {
   const { t } = useTranslation();
   const selectedVoiceMode = useWatch({ control: form.control, name: "voiceMode" });
 
   return (
-    <div className="mb-4 rounded-lg border border-input bg-background p-4">
+    <div className="mb-4 rounded-mds-card border bg-card p-4">
       <div className="mb-4 flex items-center gap-1">
         <Label>{t("adminCourseView.curriculum.lesson.field.voiceConfig")}</Label>
         <Tooltip>
@@ -61,7 +64,7 @@ export const AiMentorVoiceConfigurationFields = ({
               <Label>{t("adminCourseView.curriculum.lesson.field.voiceMode")}</Label>
               <Select onValueChange={field.onChange} value={field.value}>
                 <FormControl>
-                  <SelectTrigger>
+                  <SelectTrigger size={fieldSize}>
                     <SelectValue />
                   </SelectTrigger>
                 </FormControl>
@@ -88,7 +91,7 @@ export const AiMentorVoiceConfigurationFields = ({
                 <Label>{t("adminCourseView.curriculum.lesson.field.ttsPreset")}</Label>
                 <Select onValueChange={field.onChange} value={field.value}>
                   <FormControl>
-                    <SelectTrigger>
+                    <SelectTrigger size={fieldSize}>
                       <SelectValue />
                     </SelectTrigger>
                   </FormControl>
@@ -116,6 +119,7 @@ export const AiMentorVoiceConfigurationFields = ({
                 <Label>{t("adminCourseView.curriculum.lesson.field.customTTSReference")}</Label>
                 <FormControl>
                   <Input
+                    fieldSize={fieldSize}
                     {...field}
                     value={field.value ?? ""}
                     className=""

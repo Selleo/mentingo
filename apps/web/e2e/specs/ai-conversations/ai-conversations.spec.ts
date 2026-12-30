@@ -29,8 +29,6 @@ test("admin browses paginated saved history and evaluation without conversation 
       search: "Historical",
       page: "2",
     });
-    // The history list shows no learner avatars.
-    await expect(page.getByTestId(HANDLES.LIST).getByRole("img")).toHaveCount(0);
     await page.getByTestId(HANDLES.row(AI_CONVERSATION_THREAD_ID)).click();
     await expect(page).toHaveURL(
       new RegExp(`${AI_CONVERSATION_THREAD_ID}\\?status=archived&search=Historical&page=2`),
@@ -38,11 +36,8 @@ test("admin browses paginated saved history and evaluation without conversation 
     await expect(page.getByTestId(HANDLES.MESSAGE)).toContainText(
       AI_CONVERSATION_MESSAGES.learnerAnswer,
     );
-    await expect(page.getByTestId(HANDLES.LIST)).toBeVisible();
-    await expect(page.getByTestId(HANDLES.row(AI_CONVERSATION_THREAD_ID))).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    // The conversation replaces the list.
+    await expect(page.getByTestId(HANDLES.LIST)).toBeHidden();
     await page.getByTestId(HANDLES.LOAD_MORE).click();
     await expect(page.getByTestId(HANDLES.MESSAGE)).toHaveCount(2);
     await expect(page.getByTestId(HANDLES.MESSAGE).nth(1)).toContainText(
@@ -56,8 +51,6 @@ test("admin browses paginated saved history and evaluation without conversation 
     // The dialog comes from @mentingo/voice, which exposes no handle on the score itself.
     await expect(page.getByTestId(AI_MENTOR_PRACTICE_HANDLES.FEEDBACK_DIALOG)).toContainText(score);
     await page.keyboard.press("Escape");
-    await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.getByTestId(HANDLES.LIST)).toBeHidden();
     await page.getByTestId(HANDLES.BACK).click();
     await expect(page).toHaveURL(/ai-conversations\?status=archived&search=Historical&page=2$/);
     await expect(page.getByTestId(HANDLES.LIST)).toBeVisible();

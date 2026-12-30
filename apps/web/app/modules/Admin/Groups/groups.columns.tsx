@@ -3,8 +3,6 @@ import SortButton from "~/components/TableSortButton/TableSortButton";
 
 import { GROUPS_PAGE_HANDLES } from "../../../../e2e/data/groups/handles";
 
-import { DirectorySyncedGroupBadge } from "./components/DirectorySyncedGroupBadge";
-
 import type { ColumnDef } from "@tanstack/react-table";
 import type { TFunction } from "i18next";
 import type { GetAllGroupsResponse } from "~/api/generated-api";
@@ -22,6 +20,7 @@ type GetGroupsColumnsOptions = {
   t: TFunction;
 };
 
+/** Only selection and sorting; `GroupCards` draws the content. */
 export const getGroupsColumns = ({
   rowRangeSelection,
   t,
@@ -41,12 +40,6 @@ export const getGroupsColumns = ({
           {t("adminGroupsView.name")}
         </SortButton>
       ),
-      cell: ({ row }) => (
-        <span className="flex items-center gap-2">
-          <span className="font-medium text-neutral-950">{row.original.name}</span>
-          {row.original.isDirectoryManaged && <DirectorySyncedGroupBadge />}
-        </span>
-      ),
     },
     {
       accessorKey: "characteristic",
@@ -54,11 +47,6 @@ export const getGroupsColumns = ({
         <SortButton<GroupRow> testId={GROUPS_PAGE_HANDLES.SORT_CHARACTERISTIC} column={column}>
           {t("adminGroupsView.characteristic")}
         </SortButton>
-      ),
-      cell: ({ row }) => (
-        <span className="line-clamp-2 max-w-xl text-neutral-800">
-          {row.original.characteristic}
-        </span>
       ),
     },
   ];

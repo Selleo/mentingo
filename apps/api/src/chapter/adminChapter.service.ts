@@ -58,6 +58,7 @@ export class AdminChapterService {
           body.courseId,
         );
 
+        await this.adminChapterRepository.lockCourseForChapterCount(body.courseId, trx);
         const [maxDisplayOrder] = await trx
           .select({ displayOrder: sql<number>`COALESCE(MAX(${chapters.displayOrder}), 0)` })
           .from(chapters)
@@ -263,6 +264,7 @@ export class AdminChapterService {
       if (!chapter) throw new NotFoundException("adminCourseView.errors.notFound.chapter");
 
       await this.db.transaction(async (trx) => {
+        await this.adminChapterRepository.lockCourseForChapterCount(chapter.courseId, trx);
         await this.adminChapterRepository.removeChapter(chapterId, trx);
         await this.adminChapterRepository.updateChapterDisplayOrder(chapter.courseId, trx);
         await this.adminChapterRepository.updateChapterCountForCourse(chapter.courseId, trx);

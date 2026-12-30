@@ -9,17 +9,20 @@ import { EMBED_LESSON_FORM_HANDLES } from "../../../../../../../../e2e/data/curr
 
 import type { EmbedLessonFormValues } from "../schemas/embedLessonForm.schema";
 import type { UseFormReturn } from "react-hook-form";
+import type { FieldSize } from "~/components/ui/input";
 
 interface EmbedLessonResourceCardProps {
   form: UseFormReturn<EmbedLessonFormValues>;
   resourceIndex: number;
   hasError: boolean;
+  fieldSize?: FieldSize;
 }
 
 export const EmbedLessonResourceCard = ({
   form,
   hasError,
   resourceIndex,
+  fieldSize = "default",
 }: EmbedLessonResourceCardProps) => {
   const { t } = useTranslation();
 
@@ -43,6 +46,7 @@ export const EmbedLessonResourceCard = ({
         data-testid={EMBED_LESSON_FORM_HANDLES.resourceUrlInput(resourceIndex)}
         className="grow"
         name={`resources.${resourceIndex}.fileUrl`}
+        fieldSize={fieldSize}
         control={form.control}
         label={t("adminCourseView.curriculum.lesson.field.sourceUrl")}
         placeholder={t("adminCourseView.curriculum.lesson.placeholder.sourceUrl")}

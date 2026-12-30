@@ -161,7 +161,7 @@ const HeroBanner = ({
   ]);
 
   return (
-    <section className="group/hero relative w-full bg-primary-50 md:h-[70vh] md:min-h-[500px] md:overflow-hidden">
+    <section className="group/hero relative w-full md:mx-6 md:h-[60vh] md:min-h-96 md:w-auto md:overflow-hidden md:rounded-mds-card 3xl:mx-8">
       <div className="relative aspect-video w-full overflow-hidden bg-primary-200 md:absolute md:inset-0 md:aspect-auto">
         <img
           src={thumbnailUrl || DefaultPhotoCourse}
@@ -214,12 +214,12 @@ const HeroBanner = ({
 
       <div
         className={cn(
-          "relative z-20 px-4 py-5 md:flex md:h-full md:items-end md:px-8 md:pb-16 md:pt-0",
+          "relative z-20 px-4 py-5 md:flex md:h-full md:items-end md:px-mds-32 md:pb-mds-32 md:pt-0",
           { "pointer-events-none": onEditFeatured },
         )}
       >
         <div className="max-w-2xl space-y-3 md:space-y-4">
-          <h1 className="h1 -mt-3 font-mds-text text-3xl font-bold leading-tight tracking-[0.02em] md:mt-0 md:text-4xl md:leading-snug md:text-white md:[text-shadow:0_1px_12px_rgb(0_0_0/0.25)]">
+          <h1 className="-mt-3 font-mds-display text-2xl font-semibold leading-tight md:mt-0 md:text-3xl md:leading-snug md:text-white md:[text-shadow:0_1px_12px_rgb(0_0_0/0.25)]">
             {title}
           </h1>
 

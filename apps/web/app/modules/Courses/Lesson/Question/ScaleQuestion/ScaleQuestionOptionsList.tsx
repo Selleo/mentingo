@@ -1,10 +1,15 @@
 import { useState, useEffect, useCallback } from "react";
 import { useFormContext } from "react-hook-form";
 
+import { InlineEditableText } from "~/modules/Courses/Lesson/QuizEditMode";
+
+import { LEARNING_HANDLES } from "../../../../../../e2e/data/learning/handles";
+
 import type { QuizQuestionOption } from "../types";
 
 type ScaleQuestionOptionsListProps = {
-  options: QuizQuestionOption[];
+  options: Pick<QuizQuestionOption, "id" | "optionText" | "isStudentAnswer">[];
+  onLabelChange?: (index: number, label: string) => void;
   questionId: string;
   labelledBy: string;
   isCompleted: boolean;
@@ -15,6 +20,7 @@ export const ScaleQuestionOptionsList = ({
   options,
   questionId,
   labelledBy,
+  onLabelChange,
   isCompleted,
   isPreviewMode,
 }: ScaleQuestionOptionsListProps) => {
@@ -101,21 +107,27 @@ export const ScaleQuestionOptionsList = ({
         />
       </div>
 
-      <div className="flex justify-between w-full px-[6px] text-sm font-medium">
+      <div className="flex items-start justify-between w-full px-[6px] text-sm font-medium">
         {visibleOptions.map((option, index) => {
           const isSelected = currentIndex === index;
           return (
             <div
               key={option.id}
-              className="flex flex-col items-center w-0 justify-center overflow-visible"
+              className="flex flex-col items-center w-0 justify-start overflow-visible"
             >
               <span
                 className={`
-                text-center transition-all duration-150 select-none 
+                text-center transition-all duration-150
                 ${isSelected ? "text-blue-600 font-bold scale-105" : "text-neutral-800"}
               `}
               >
-                {option.optionText}
+                {/* Edit mode: the labels can be typed over; elsewhere plain text. */}
+                <InlineEditableText
+                  text={option.optionText ?? ""}
+                  testId={LEARNING_HANDLES.QUIZ_SCALE_LABEL}
+                  onChange={onLabelChange && ((text) => onLabelChange(index, text))}
+                  className="min-w-[2rem] text-center"
+                />
               </span>
             </div>
           );

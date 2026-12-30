@@ -42,15 +42,17 @@ import { useToast } from "~/components/ui/use-toast";
 import { cn } from "~/lib/utils";
 import { type DropdownItems, EditDropdown } from "~/modules/Admin/Users/components/EditDropdown";
 import { EditModal } from "~/modules/Admin/Users/components/EditModal";
+import { PeopleViewSwitch } from "~/modules/Admin/Users/components/PeopleViewSwitch";
 import { PermissionsMatrix } from "~/modules/Admin/Users/components/PermissionsMatrix";
 import { getRoleLabel } from "~/modules/Admin/Users/utils/getRoleLabel";
+import { getPeopleBreadcrumbs } from "~/modules/Admin/Users/utils/peopleBreadcrumbs";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { setPageTitle } from "~/utils/setPageTitle";
 
 import { USERS_PAGE_HANDLES } from "../../../../e2e/data/users/handles";
 
 import { ImportUsersModal } from "./components/ImportUsersModal/ImportUsersModal";
-import { getUsersTableColumns } from "./components/UsersTable.columns";
+import { getUsersTableColumns, USERS_TABLE_HIDDEN_COLUMNS } from "./components/UsersTable.columns";
 import { UsersTableFilters } from "./components/UsersTableFilters";
 import { useUsersTableFilters } from "./hooks/useUsersTableFilters";
 
@@ -190,6 +192,7 @@ const Users = () => {
     state: {
       sorting: filters.sorting,
       rowSelection,
+      columnVisibility: USERS_TABLE_HIDDEN_COLUMNS,
     },
   });
 
@@ -214,7 +217,6 @@ const Users = () => {
   const handleArchiveUsers = () => {
     archiveUsers({
       data: { userIds: selectedUserIds },
-      searchParams: filters.usersParams,
     }).then(closeModalAndClearSelection);
   };
 
@@ -247,14 +249,7 @@ const Users = () => {
   const groupOptions = groupData.map((group) => ({ id: group.id, label: group.name }));
 
   return (
-    <PageWrapper
-      breadcrumbs={[
-        {
-          title: t("adminUsersView.breadcrumbs.users"),
-          href: "/admin/users",
-        },
-      ]}
-    >
+    <PageWrapper breadcrumbs={getPeopleBreadcrumbs(t, "users")}>
       <div data-testid={USERS_PAGE_HANDLES.PAGE} className="flex flex-col gap-6">
         {showEditModal && (
           <EditModal
@@ -279,15 +274,12 @@ const Users = () => {
           </DialogContent>
         </Dialog>
         {isImportModalOpen && (
-          <ImportUsersModal
-            open={isImportModalOpen}
-            onClose={() => setIsImportModalOpen(false)}
-            searchParams={filters.usersParams}
-          />
+          <ImportUsersModal open={isImportModalOpen} onClose={() => setIsImportModalOpen(false)} />
         )}
 
         <PageHeader
-          title={t("navigationSideBar.users")}
+          title={t("navigationSideBar.usersAndGroups")}
+          description={t("pageDescriptions.users")}
           headingTestId={USERS_PAGE_HANDLES.HEADING}
           actions={
             <>
@@ -295,7 +287,7 @@ const Users = () => {
                 data-testid={USERS_PAGE_HANDLES.PERMISSIONS_MATRIX_BUTTON}
                 onClick={() => setIsPermissionsMatrixOpen(true)}
                 className="gap-2"
-                variant="outline"
+                variant="ghost"
               >
                 <Shield className="size-4" aria-hidden />
                 {t("adminUsersView.button.permissionsMatrix")}
@@ -304,7 +296,7 @@ const Users = () => {
                 data-testid={USERS_PAGE_HANDLES.IMPORT_BUTTON}
                 onClick={() => setIsImportModalOpen(true)}
                 className="gap-2"
-                variant="outline"
+                variant="ghost"
               >
                 <Import className="size-4" aria-hidden />
                 {t("adminUsersView.button.import")}
@@ -322,6 +314,8 @@ const Users = () => {
             </>
           }
         />
+
+        <PeopleViewSwitch active="users" />
 
         <DataTableCard>
           <UsersTableFilters

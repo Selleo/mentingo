@@ -8,6 +8,7 @@ export const NOTIFICATIONS_HANDLES = {
   REFRESH_BUTTON: "notifications-refresh-button",
   CREATE_BUTTON: "notifications-create-button",
   LOAD_MORE_BUTTON: "notifications-load-more-button",
+  SETTINGS_LINK: "notifications-settings-link",
   CENTER_LINK: "notifications-center-link",
   MARK_ALL_READ_BUTTON: "notifications-mark-all-read-button",
   EMPTY_STATE: "notifications-empty-state",

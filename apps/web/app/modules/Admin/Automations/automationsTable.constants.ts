@@ -15,6 +15,8 @@ export const AUTOMATIONS_PAGE_HANDLES = {
   statusFilterOption: (status: string) => `automation-page-status-filter-option-${status}`,
   TABLE: "automation-page-table",
   row: (automationId: string) => `automation-page-row-${automationId}`,
+  EMAIL_COUNT: "automation-page-email-count",
+  UNAPPLIED_BADGE: "automation-page-unapplied-badge",
   EMPTY_STATE: "automation-page-empty-state",
 } as const;
 

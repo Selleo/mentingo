@@ -95,7 +95,7 @@ const TopCourseCard = ({
       </div>
 
       <Link to={`/course/${id}`} className="block relative">
-        <div className="relative aspect-video overflow-hidden rounded-lg border border-gray-200 bg-white shadow-md transition-transform duration-300 group-hover:-translate-y-1">
+        <div className="relative aspect-video overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface shadow-md transition-transform duration-300 group-hover:-translate-y-1">
           {trailerUrl ? (
             <>
               <img
@@ -144,7 +144,7 @@ const TopCourseCard = ({
       <Link
         to={`/course/${id}`}
         className={cn(
-          "absolute left-1/2 top-0 z-50 w-full -translate-x-1/2 rounded-xl border border-gray-200 bg-white shadow-2xl transition-all duration-200 ease-out",
+          "absolute left-1/2 top-0 z-50 w-full -translate-x-1/2 rounded-mds-card border border-mds-border bg-mds-bg-surface shadow-2xl transition-all duration-200 ease-out",
           isHovered
             ? "-translate-y-1/4 scale-[1.05] opacity-100 pointer-events-auto"
             : "-translate-y-2 scale-100 opacity-0 pointer-events-none",
@@ -249,7 +249,7 @@ const TopCourseCard = ({
     //   </div>
 
     //   <div className="relative">
-    //     <div className="relative aspect-video overflow-hidden rounded-lg border border-gray-200 bg-white shadow-md transition-transform duration-300 group-hover:-translate-y-1">
+    //     <div className="relative aspect-video overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface shadow-md transition-transform duration-300 group-hover:-translate-y-1">
     //       {trailerUrl ? (
     //         <>
     //           <img
@@ -295,7 +295,7 @@ const TopCourseCard = ({
 
     //     <div
     //       className={cn(
-    //         "absolute left-1/2 top-0 z-[1400] w-[min(88vw,400px)] -translate-x-1/2 rounded-xl border border-gray-200 bg-white shadow-2xl transition-all duration-200 ease-out",
+    //         "absolute left-1/2 top-0 z-[1400] w-[min(88vw,400px)] -translate-x-1/2 rounded-mds-card border border-mds-border bg-mds-bg-surface shadow-2xl transition-all duration-200 ease-out",
     //         isHovered
     //           ? "-translate-y-5 scale-[1.04] opacity-100 pointer-events-auto"
     //           : "-translate-y-2 scale-100 opacity-0 pointer-events-none",

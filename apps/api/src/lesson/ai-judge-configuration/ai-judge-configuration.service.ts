@@ -60,22 +60,22 @@ export class AiJudgeConfigurationService {
     currentUser: CurrentUserType,
   ): Promise<AiJudgeConfigurationResponse> {
     const context = await this.prepareStructuralWrite(lessonId, currentUser);
-    let configurationId: UUIDType;
 
-    if (context.configurationId)
-      configurationId = await this.aiJudgeConfigurationGraphService.updateConfiguration(
-        context.configurationId,
-        data,
-        context.baseLanguage,
-      );
-    else
-      configurationId = await this.aiJudgeConfigurationGraphService.createConfiguration(
-        context.aiMentorLessonId,
-        data,
-        context.baseLanguage,
-      );
+    return this.runSettingsWrite(lessonId, async () => {
+      const configurationId = context.configurationId
+        ? await this.aiJudgeConfigurationGraphService.updateConfiguration(
+            context.configurationId,
+            data,
+            context.baseLanguage,
+          )
+        : await this.aiJudgeConfigurationGraphService.createConfiguration(
+            context.aiMentorLessonId,
+            data,
+            context.baseLanguage,
+          );
 
-    return this.buildResponse({ ...context, configurationId }, context.baseLanguage);
+      return this.buildResponse({ ...context, configurationId }, context.baseLanguage);
+    });
   }
 
   async prepareGenerationAuthoringContext(
@@ -120,10 +120,21 @@ export class AiJudgeConfigurationService {
         "aiJudgeConfiguration.errors.translationRequiresNonBaseLanguage",
       );
 
+    return this.runSettingsWrite(lessonId, async () => {
+      await this.saveTranslations(context.configurationId, language, data);
+      return this.buildResponse(context, language);
+    });
+  }
+
+  private async saveTranslations(
+    configurationId: UUIDType,
+    language: SupportedLanguages,
+    data: UpdateAiJudgeConfigurationTranslationBody,
+  ) {
     await this.db.transaction(async (trx) => {
       if (data.taskGoal !== undefined)
         await this.aiJudgeConfigurationRepository.updateTaskGoalTranslation(
-          context.configurationId,
+          configurationId,
           language,
           data.taskGoal,
           trx,
@@ -132,7 +143,7 @@ export class AiJudgeConfigurationService {
       for (const criterionData of data.criteria ?? []) {
         const { id, ...fields } = criterionData;
         const criterion = await this.aiJudgeConfigurationRepository.updateCriterionTranslation(
-          context.configurationId,
+          configurationId,
           id,
           language,
           fields,
@@ -146,7 +157,7 @@ export class AiJudgeConfigurationService {
       for (const guidanceData of data.scoreGuidance ?? []) {
         const { id, ...fields } = guidanceData;
         const guidance = await this.aiJudgeConfigurationRepository.updateScoreGuidanceTranslation(
-          context.configurationId,
+          configurationId,
           id,
           language,
           fields,
@@ -159,7 +170,7 @@ export class AiJudgeConfigurationService {
       for (const blockingErrorData of data.blockingErrors ?? []) {
         const blockingError =
           await this.aiJudgeConfigurationRepository.updateBlockingErrorTranslation(
-            context.configurationId,
+            configurationId,
             blockingErrorData.id,
             language,
             blockingErrorData.description,
@@ -170,8 +181,18 @@ export class AiJudgeConfigurationService {
           throw new NotFoundException("aiJudgeConfiguration.errors.blockingErrorNotFound");
       }
     });
+  }
 
-    return this.buildResponse(context, language);
+  /** Settings live outside the lesson row, so saving them has to advance its revision too. */
+  private async runSettingsWrite(
+    lessonId: UUIDType,
+    write: () => Promise<AiJudgeConfigurationResponse>,
+  ): Promise<AiJudgeConfigurationResponse> {
+    return this.masterCourseService.runLessonContentWrite(lessonId, async () => {
+      const response = await write();
+      const contentRevision = await this.adminLessonService.advanceContentRevision(lessonId);
+      return { ...response, contentRevision };
+    });
   }
 
   private async prepareStructuralWrite(lessonId: UUIDType, currentUser: CurrentUserType) {

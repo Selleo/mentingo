@@ -148,7 +148,7 @@ export function EmailTemplatePlaceholders({
             return (
               <div
                 key={variableIndex}
-                className="group rounded-lg border bg-white hover:border-primary-300"
+                className="group rounded-mds-card border border-mds-border bg-mds-bg-surface hover:border-primary-300"
               >
                 {isEditing ? (
                   <div className="flex h-8 min-w-0 items-center">

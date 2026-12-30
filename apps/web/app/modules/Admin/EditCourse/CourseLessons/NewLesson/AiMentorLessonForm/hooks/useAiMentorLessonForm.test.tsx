@@ -206,7 +206,6 @@ describe("useAiMentorLessonForm", () => {
   });
 
   it("does not resave an unchanged Judge configuration with the lesson form", async () => {
-    const saveStagedAiJudgeConfiguration = vi.fn().mockResolvedValue(undefined);
     const { result } = renderHook(() =>
       useAiMentorLessonForm({
         chapterToEdit,
@@ -214,7 +213,6 @@ describe("useAiMentorLessonForm", () => {
         setContentTypeToDisplay: vi.fn(),
         language: "en",
         baseLanguage: "en",
-        onSaveStagedAiJudgeConfiguration: saveStagedAiJudgeConfiguration,
       }),
     );
     const configuration = {
@@ -235,11 +233,12 @@ describe("useAiMentorLessonForm", () => {
     });
 
     expect(mocks.updateAiMentorLesson).toHaveBeenCalledOnce();
-    expect(saveStagedAiJudgeConfiguration).not.toHaveBeenCalled();
+    expect(mocks.updateAiMentorLesson).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ configuration: undefined }) }),
+    );
   });
 
   it("does not restore an earlier staged draft after the edited assessment was saved", async () => {
-    const saveStagedAiJudgeConfiguration = vi.fn().mockResolvedValue(undefined);
     const { result } = renderHook(() =>
       useAiMentorLessonForm({
         chapterToEdit,
@@ -247,7 +246,6 @@ describe("useAiMentorLessonForm", () => {
         setContentTypeToDisplay: vi.fn(),
         language: "en",
         baseLanguage: "en",
-        onSaveStagedAiJudgeConfiguration: saveStagedAiJudgeConfiguration,
       }),
     );
     const generatedConfiguration = {
@@ -275,6 +273,86 @@ describe("useAiMentorLessonForm", () => {
     });
 
     expect(result.current.form.getValues("aiJudgeConfiguration")).toEqual(editedConfiguration);
-    expect(saveStagedAiJudgeConfiguration).not.toHaveBeenCalled();
+    expect(mocks.updateAiMentorLesson).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ configuration: undefined }) }),
+    );
+  });
+
+  const judge = {
+    taskGoal: "Complete the discovery call",
+    passingThresholdPercent: 60,
+    criteria: [],
+    blockingErrors: [],
+  };
+  const savedLesson = { ...lessonToEdit, contentRevision: 4 };
+  const renderEditor = (options: Partial<Parameters<typeof useAiMentorLessonForm>[0]> = {}) => {
+    const setContentTypeToDisplay = vi.fn();
+    const { result } = renderHook(() =>
+      useAiMentorLessonForm({
+        chapterToEdit,
+        lessonToEdit: savedLesson,
+        setContentTypeToDisplay,
+        language: "en",
+        baseLanguage: "en",
+        ...options,
+      }),
+    );
+    return { result, setContentTypeToDisplay };
+  };
+
+  it("saves the lesson and its changed assessment in one request with the loaded revision", async () => {
+    const { result } = renderEditor();
+    act(() => result.current.form.setValue("aiJudgeConfiguration", judge, { shouldDirty: true }));
+    await act(() => result.current.onSubmit(result.current.form.getValues()));
+
+    expect(mocks.updateAiMentorLesson).toHaveBeenCalledOnce();
+    expect(mocks.updateAiMentorLesson.mock.calls[0][0].data).toMatchObject({
+      expectedRevision: 4,
+      configuration: { judge: { taskGoal: judge.taskGoal } },
+    });
+  });
+
+  it("follows its own settings save, but not one that skips a revision", async () => {
+    const { result } = renderEditor();
+    act(() => result.current.onConfigurationSaved(5));
+    act(() => result.current.onConfigurationSaved(7));
+    await act(() => result.current.onSubmit(result.current.form.getValues()));
+
+    expect(mocks.updateAiMentorLesson.mock.calls[0][0].data.expectedRevision).toBe(5);
+  });
+
+  it("finishes a saved lesson when only its avatar fails to upload", async () => {
+    mocks.uploadAvatar.mockRejectedValueOnce(new Error("too large"));
+    const { result, setContentTypeToDisplay } = renderEditor();
+    await act(() =>
+      result.current.onSubmit(result.current.form.getValues(), new File([""], "avatar.png")),
+    );
+
+    expect(mocks.uploadAvatar).toHaveBeenCalledOnce();
+    expect(setContentTypeToDisplay).toHaveBeenCalled();
+  });
+
+  it("points an inline save at the draft and survives a failed avatar", async () => {
+    mocks.uploadAvatar.mockRejectedValueOnce(new Error("too large"));
+    const commit = vi.fn(async (write) => {
+      const savedId = await write({
+        lessonId: "draft-lesson",
+        chapterId: "draft-chapter",
+        writeGuard: { courseVersionId: "draft", versionMinor: null, expectedRevision: 4 },
+        remap: (value: unknown) =>
+          JSON.parse(JSON.stringify(value).replaceAll("published-file", "draft-file")),
+      });
+      expect(savedId).toBe("draft-lesson");
+    });
+    const { result } = renderEditor({ commit });
+    act(() => result.current.form.setValue("description", "<img src='published-file'>"));
+    await act(() =>
+      result.current.onSubmit(result.current.form.getValues(), new File([""], "avatar.png")),
+    );
+
+    expect(commit).toHaveBeenCalledOnce();
+    expect(mocks.updateAiMentorLesson.mock.calls[0][0].data.description).toBe(
+      "<img src='draft-file'>",
+    );
   });
 });

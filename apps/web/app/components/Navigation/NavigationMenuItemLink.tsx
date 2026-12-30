@@ -33,7 +33,7 @@ export const NavigationMenuItemLink = forwardRef<HTMLAnchorElement, NavigationMe
               className={navigationItemIconClassName(isActive)}
               showBadge={showBadge}
             />
-            <span className="line-clamp-1 overflow-hidden truncate whitespace-nowrap capitalize">
+            <span className="line-clamp-1 overflow-hidden truncate whitespace-nowrap">
               {item.label}
             </span>
             {children}
