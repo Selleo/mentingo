@@ -51,5 +51,8 @@ export const PUBLISHED_PAYLOAD_CASES = [
 /** Import sources outside the content marketplace are left alone by its handler. */
 export const NON_MARKETPLACE_IMPORT_SOURCE = { kind: "outbox-test" } as const;
 
+/** Handler errors can quote personal data like this address. */
+export const PRIVATE_RECIPIENT = "private-recipient@example.com";
+
 /** An outcome the event's payload schema rejects, so the dispatcher marks it dead. */
 export const INVALID_IMPORT_OUTCOME = "not-an-outcome";

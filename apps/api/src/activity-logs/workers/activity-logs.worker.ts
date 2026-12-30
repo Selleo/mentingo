@@ -1,9 +1,9 @@
 import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { Worker } from "bullmq";
 
 import { ActivityLogsService } from "src/activity-logs/activity-logs.service";
 import { buildRedisConnection } from "src/common/configuration/redis";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import type { Job } from "bullmq";
@@ -13,7 +13,7 @@ import type { RedisConfigSchema } from "src/common/configuration/redis";
 @Injectable()
 export class ActivityLogsWorker implements OnModuleDestroy {
   private readonly logger = new Logger(ActivityLogsWorker.name);
-  private readonly worker: Worker<RecordActivityLogInput>;
+  private readonly worker: FailureReportingWorker<RecordActivityLogInput>;
 
   constructor(
     private readonly configService: ConfigService,
@@ -23,7 +23,7 @@ export class ActivityLogsWorker implements OnModuleDestroy {
     const redisCfg = this.configService.get("redis") as RedisConfigSchema;
     const connection = redisCfg && buildRedisConnection(redisCfg);
 
-    this.worker = new Worker(
+    this.worker = new FailureReportingWorker(
       "activity-logs",
       async (job: Job<RecordActivityLogInput>) => {
         if (!job.data.tenantId) {

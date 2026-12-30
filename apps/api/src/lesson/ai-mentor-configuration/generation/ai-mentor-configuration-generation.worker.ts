@@ -1,9 +1,9 @@
 import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common";
 import { AI_MENTOR_CONFIGURATION_GENERATION_STATUS } from "@repo/shared";
-import { Worker } from "bullmq";
 
 import { AI_MENTOR_CONFIGURATION_GENERATION_FAILURE_MESSAGE } from "src/ai/mentor-configuration-generation/ai-mentor-configuration-generation.constants";
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { AiMentorConfigurationGenerationQueueService } from "./ai-mentor-configuration-generation-queue.service";
@@ -20,7 +20,7 @@ import type { AiMentorConfigurationGenerationProgressEvent } from "src/ai/mentor
 @Injectable()
 export class AiMentorConfigurationGenerationWorker implements OnModuleDestroy {
   private readonly logger = new Logger(AiMentorConfigurationGenerationWorker.name);
-  private readonly worker: Worker<AiMentorConfigurationGenerationJobData>;
+  private readonly worker: FailureReportingWorker<AiMentorConfigurationGenerationJobData>;
 
   constructor(
     globalQueueService: QueueService,
@@ -28,7 +28,7 @@ export class AiMentorConfigurationGenerationWorker implements OnModuleDestroy {
     private readonly queueService: AiMentorConfigurationGenerationQueueService,
     private readonly tenantDbRunnerService: TenantDbRunnerService,
   ) {
-    this.worker = new Worker<AiMentorConfigurationGenerationJobData>(
+    this.worker = new FailureReportingWorker<AiMentorConfigurationGenerationJobData>(
       QUEUE_NAMES.AI_MENTOR_CONFIGURATION_GENERATION,
       (job) => this.handleJob(job),
       {

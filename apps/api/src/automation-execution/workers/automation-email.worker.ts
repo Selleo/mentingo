@@ -4,9 +4,9 @@ import {
   type OnApplicationBootstrap,
   type OnModuleDestroy,
 } from "@nestjs/common";
-import { Worker } from "bullmq";
 
 import { QueueService, QUEUE_NAMES } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { AutomationEmailDeliveryService } from "../services/automation-email-delivery.service";
@@ -17,7 +17,7 @@ import type { AutomationEmailDeliveryJob } from "../automation-execution.types";
 export class AutomationEmailWorker implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger(AutomationEmailWorker.name);
 
-  private worker?: Worker<AutomationEmailDeliveryJob>;
+  private worker?: FailureReportingWorker<AutomationEmailDeliveryJob>;
 
   constructor(
     private readonly queueService: QueueService,
@@ -26,7 +26,7 @@ export class AutomationEmailWorker implements OnApplicationBootstrap, OnModuleDe
   ) {}
 
   onApplicationBootstrap(): void {
-    this.worker = new Worker<AutomationEmailDeliveryJob>(
+    this.worker = new FailureReportingWorker<AutomationEmailDeliveryJob>(
       QUEUE_NAMES.AUTOMATION_EMAIL,
       (job) =>
         this.tenantDbRunnerService.runWithTenant(job.data.tenantId, () =>

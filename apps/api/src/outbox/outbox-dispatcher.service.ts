@@ -7,11 +7,16 @@ import {
   AutomationEmailDeliveryRequestedEvent,
   NotificationEvent,
 } from "src/automation-execution/events/notification-event";
+import { reportDeadOutboxEvent } from "src/sentry/background-failure.reporter";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { outboxDeliveryAls } from "./outbox-delivery-als.store";
 import { OutboxEventHandlerRegistry } from "./outbox-event-handler-registry";
-import { OUTBOX_HANDLER_DELIVERY_OUTCOMES, OUTBOX_MAX_ATTEMPTS } from "./outbox.constants";
+import {
+  OUTBOX_FAILURE_REASONS,
+  OUTBOX_HANDLER_DELIVERY_OUTCOMES,
+  OUTBOX_MAX_ATTEMPTS,
+} from "./outbox.constants";
 import { OutboxRepository } from "./outbox.repository";
 import { OUTBOX_STATUSES } from "./outbox.types";
 import { toOutboxErrorMessage } from "./utils/outbox-error.utils";
@@ -82,7 +87,11 @@ export class OutboxDispatcherService {
   }
 
   private async deliverDueEvents(tenantId: string): Promise<void> {
-    await this.outboxRepository.releaseStalledClaims(tenantId);
+    const releasedEvents = await this.outboxRepository.releaseStalledClaims(tenantId);
+    releasedEvents
+      .filter(({ status }) => status === OUTBOX_STATUSES.DEAD)
+      .forEach((event) => reportDeadOutboxEvent(event, OUTBOX_FAILURE_REASONS.CLAIM_ABANDONED));
+
     let event = await this.outboxRepository.claimNextDueEvent(tenantId);
 
     while (event) {
@@ -226,11 +235,13 @@ export class OutboxDispatcherService {
     const lastError = `Invalid ${event.eventType} payload`;
 
     this.logger.error(`${lastError}: event=${event.id}`);
-    await this.outboxRepository.recordFailedAttempt(event, {
+    const isRecorded = await this.outboxRepository.recordFailedAttempt(event, {
       status: OUTBOX_STATUSES.DEAD,
       attemptCount: event.attemptCount + 1,
       lastError,
     });
+
+    if (isRecorded) reportDeadOutboxEvent(event, OUTBOX_FAILURE_REASONS.INVALID_PAYLOAD);
   }
 
   /** The attempt that reaches the limit marks the event dead, so it is never claimed again. */
@@ -240,10 +251,13 @@ export class OutboxDispatcherService {
     const status =
       attemptCount >= OUTBOX_MAX_ATTEMPTS ? OUTBOX_STATUSES.DEAD : OUTBOX_STATUSES.FAILED;
 
-    await this.outboxRepository.recordFailedAttempt(event, {
+    const isRecorded = await this.outboxRepository.recordFailedAttempt(event, {
       status,
       attemptCount,
       lastError: toOutboxErrorMessage(error),
     });
+
+    if (isRecorded && status === OUTBOX_STATUSES.DEAD)
+      reportDeadOutboxEvent(event, OUTBOX_FAILURE_REASONS.DELIVERY_FAILED);
   }
 }

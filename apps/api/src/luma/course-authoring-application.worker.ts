@@ -6,9 +6,10 @@ import {
   Logger,
   Injectable,
 } from "@nestjs/common";
-import { UnrecoverableError, Worker } from "bullmq";
+import { UnrecoverableError } from "bullmq";
 
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { CourseAuthoringApplicationService } from "./course-authoring-application.service";
@@ -21,7 +22,9 @@ import type { OnModuleDestroy } from "@nestjs/common";
 /** Consumes application jobs and converts permanent domain errors into non-retryable failures. */
 export class CourseAuthoringApplicationWorker implements OnModuleDestroy {
   private readonly logger = new Logger(CourseAuthoringApplicationWorker.name);
-  private readonly worker: Worker<CourseAuthoringApplyJob | CourseAuthoringReceiptJob>;
+  private readonly worker: FailureReportingWorker<
+    CourseAuthoringApplyJob | CourseAuthoringReceiptJob
+  >;
   /** Builds the BullMQ consumer with tenant runners and retry-aware services. */
   constructor(
     queue: QueueService,
@@ -29,7 +32,7 @@ export class CourseAuthoringApplicationWorker implements OnModuleDestroy {
     applications: CourseAuthoringApplicationService,
     receipts: CourseAuthoringReceiptService,
   ) {
-    this.worker = new Worker<CourseAuthoringApplyJob | CourseAuthoringReceiptJob>(
+    this.worker = new FailureReportingWorker<CourseAuthoringApplyJob | CourseAuthoringReceiptJob>(
       QUEUE_NAMES.COURSE_AUTHORING_APPLY,
       async (job) => {
         try {

@@ -1,7 +1,7 @@
 import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common";
-import { Worker } from "bullmq";
 
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { EmailTemplateTestDeliveryService } from "./services/email-template-test-delivery.service";
@@ -12,14 +12,14 @@ import type { EmailTemplateTestJobData } from "./email-template.types";
 export class EmailTemplateTestWorker implements OnModuleDestroy {
   private readonly logger = new Logger(EmailTemplateTestWorker.name);
 
-  private readonly worker: Worker<EmailTemplateTestJobData>;
+  private readonly worker: FailureReportingWorker<EmailTemplateTestJobData>;
 
   constructor(
     queueService: QueueService,
     tenantRunner: TenantDbRunnerService,
     testService: EmailTemplateTestDeliveryService,
   ) {
-    this.worker = new Worker<EmailTemplateTestJobData>(
+    this.worker = new FailureReportingWorker<EmailTemplateTestJobData>(
       QUEUE_NAMES.EMAIL_TEMPLATE_TEST,
       (job) =>
         tenantRunner.runWithTenant(job.data.tenantId, () =>
