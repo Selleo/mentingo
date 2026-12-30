@@ -459,6 +459,10 @@
       "reason": "Tenant availability status is a utility screen, not an executable product tutorial."
     },
     {
+      "prefix": "/sign-in-restricted",
+      "reason": "The sign-in restriction notice is a utility screen, not an executable product tutorial."
+    },
+    {
       "prefix": "/helpdesk/tutorials",
       "reason": "Tutorial playback is the help destination; no recursive help-context recommendation is sent."
     }
