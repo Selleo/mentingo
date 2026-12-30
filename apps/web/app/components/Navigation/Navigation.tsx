@@ -25,7 +25,6 @@ import { useLearningPathsAvailability } from "~/modules/LearningPaths/hooks/useL
 
 import { NAVIGATION_HANDLES } from "../../../e2e/data/navigation/handles";
 
-import { NavigationAiMentorCard } from "./NavigationAiMentorCard";
 import { NavigationFooter } from "./NavigationFooter";
 import { NavigationHeader } from "./NavigationHeader";
 import { NavigationMenu } from "./NavigationMenu";
@@ -209,9 +208,6 @@ export function Navigation({ menuItems }: DashboardNavigationProps) {
                   isSidebarCollapsed={isSidebarCollapsed}
                 />
               ))}
-            {showNavigationLabels && (
-              <NavigationAiMentorCard onNavigate={() => setIsMobileNavOpen(false)} />
-            )}
           </div>
 
           <div className="mt-mds-4 shrink-0 2xl:mt-0">

@@ -1,18 +1,14 @@
 import { USER_ROLE } from "~/config/userRoles";
 
-import { COURSE_TAB_VALUES, COURSES_PAGE_HANDLES } from "../../data/courses/handles";
+import { COURSES_PAGE_HANDLES } from "../../data/courses/handles";
 import { expect, test } from "../../fixtures/test.fixture";
 import { confirmBulkCourseStatusFlow } from "../../flows/courses/confirm-bulk-course-status.flow";
 import { filterCoursesFlow } from "../../flows/courses/filter-courses.flow";
 import { openBulkCourseStatusDialogFlow } from "../../flows/courses/open-bulk-course-status-dialog.flow";
-import {
-  openCourseOverviewSettingsFlow,
-  selectCourseOverviewSettingsTabFlow,
-} from "../../flows/courses/open-course-overview-settings.flow";
 import { openCoursesPageFlow } from "../../flows/courses/open-courses-page.flow";
-import { saveCourseStatusFlow } from "../../flows/courses/save-course-status.flow";
 import { selectCourseStatusFlow } from "../../flows/courses/select-course-status.flow";
 import { selectCoursesFlow } from "../../flows/courses/select-courses.flow";
+import { openCourseOverviewFlow } from "../../flows/learning/open-course-overview.flow";
 
 test("admin can update course status from the course settings", async ({
   cleanup,
@@ -34,10 +30,8 @@ test("admin can update course status from the course settings", async ({
       await categoryFactory.delete(category.id);
     });
 
-    await openCourseOverviewSettingsFlow(page, course.id);
-    await selectCourseOverviewSettingsTabFlow(page, COURSE_TAB_VALUES.STATUS);
+    await openCourseOverviewFlow(page, course.id);
     await selectCourseStatusFlow(page, "private");
-    await saveCourseStatusFlow(page);
 
     await expect.poll(async () => (await courseFactory.getById(course.id)).status).toBe("private");
 

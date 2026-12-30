@@ -1379,12 +1379,7 @@
     "reports": "Přehledy",
     "leaderboards": "Žebříčky",
     "gamification": "Gamifikace",
-    "forum": "Fórum",
-    "aiMentorCard": {
-      "title": "Trénujte s AI mentorem",
-      "description": "Vyzkoušejte si obtížný rozhovor předem.",
-      "action": "Začít"
-    }
+    "forum": "Fórum"
   },
   "microsoftCalendar": {
     "title": "Kalendář Microsoft",

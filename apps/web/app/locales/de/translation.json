@@ -1373,12 +1373,7 @@
     "reports": "Berichte",
     "leaderboards": "Bestenlisten",
     "gamification": "Gamification",
-    "forum": "Forum",
-    "aiMentorCard": {
-      "title": "Mit dem KI-Mentor üben",
-      "description": "Üben Sie ein schwieriges Gespräch, bevor Sie es führen.",
-      "action": "Starten"
-    }
+    "forum": "Forum"
   },
   "microsoftCalendar": {
     "title": "Microsoft-Kalender",
