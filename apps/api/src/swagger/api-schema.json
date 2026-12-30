@@ -18958,7 +18958,7 @@
         "parameters": [
           {
             "name": "searchQuery",
-            "required": false,
+            "required": true,
             "in": "query",
             "schema": {
               "maxLength": 500,
