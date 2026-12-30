@@ -16,6 +16,7 @@ import {
   type CommonsImage,
 } from "../commonsImages";
 import { listCourseImages, listLessonImages, lessonFile } from "../courseImages";
+import { useCourseCover } from "../hooks/useCourseCover";
 import { confirmedOriginal, needsPermission } from "../publicGallery";
 
 import type {
@@ -140,6 +141,9 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
   const query = "query" in lookup ? lookup.query : "";
   const lessonId = "lessonId" in lookup ? lookup.lessonId : "";
   const courseId = context?.course.courseId;
+  const cover = useCourseCover(
+    "scope" in lookup && lookup.scope === "cover" ? courseId : undefined,
+  );
   const language = context?.course.language;
   const allowedLesson = context?.course.chapters.some((chapter) =>
     chapter.lessons.some((lesson) => lesson.id === lessonId && lesson.lessonType === "content"),
@@ -503,7 +507,10 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
           </Button>
         </div>
       )}
-      {(busy || previews.loadingAssetIds.length > 0 || (pending && !failed && !ready)) && (
+      {(busy ||
+        cover.loading ||
+        previews.loadingAssetIds.length > 0 ||
+        (pending && !failed && !ready)) && (
         <div role="status" className="flex items-center gap-2 py-2 text-sm text-neutral-600">
           <LoaderCircle aria-hidden className="size-4 text-primary-600 motion-safe:animate-spin" />
           {attaching || pending
@@ -511,10 +518,11 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
             : t("courseAuthoring.images.loading")}
         </div>
       )}
-      {(error || failed || previews.failedAssetIds.length > 0) && (
+      {(error || cover.failed || failed || previews.failedAssetIds.length > 0) && (
         <p role="alert">{t("courseAuthoring.images.failed")}</p>
       )}
       {!busy &&
+        !("scope" in lookup) &&
         !error &&
         !gallery?.some(
           (image) =>
@@ -528,6 +536,19 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
         <Button type="button" disabled={disabled} onClick={() => void submit(pending)}>
           {t("courseAuthoring.images.attach")}
         </Button>
+      )}
+      {cover.image && (
+        <div className="max-w-xs">
+          <ImageChoice
+            src={cover.image.url}
+            title={t("adminCourseView.settings.field.thumbnail")}
+            disabled={locked}
+            onSelect={() => {
+              const file = cover.image?.file;
+              if (file) void attach(async () => file);
+            }}
+          />
+        </div>
       )}
       {(Boolean(gallery?.length) ||
         images.length > 0 ||

@@ -1,4 +1,13 @@
-import { CircleAlert, CircleCheck, FilePenLine, ListTree, LoaderCircle, Undo2 } from "lucide-react";
+import {
+  ChevronRight,
+  CircleAlert,
+  CircleCheck,
+  FilePenLine,
+  ListTree,
+  LoaderCircle,
+  Undo2,
+} from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { match } from "ts-pattern";
 
@@ -130,6 +139,7 @@ export const ProposalGroup = ({
   mediaBlockerKey,
 }: Props) => {
   const { t } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
   const statusOf = (proposal: ProposalView): ProposalApplicationStatus | null =>
     applicationStatusByProposalId[proposal.id] ??
     (proposal.decision === PROPOSAL_DECISION.APPLIED ? PROPOSAL_APPLICATION_STATUS.APPLIED : null);
@@ -192,6 +202,9 @@ export const ProposalGroup = ({
       () => pending,
     )
     .with(CHANGE_SET_STATE.APPROVED_NOT_APPLIED, () => approvedNotApplied)
+    .with(CHANGE_SET_STATE.APPLIED, () =>
+      proposals.filter((proposal) => statusOf(proposal) === PROPOSAL_APPLICATION_STATUS.APPLIED),
+    )
     .with(CHANGE_SET_STATE.DISCARDED, () => proposals)
     .otherwise(() =>
       proposals.filter((proposal) => proposal.decision !== PROPOSAL_DECISION.REJECTED),
@@ -229,8 +242,17 @@ export const ProposalGroup = ({
     }
     const title = typeof operation.payload.title === "string" ? operation.payload.title : null;
     const label =
-      targetLabelById[operation.targetId] ?? title ?? t("courseAuthoring.review.unknownChange");
-    return { key: `${kind}:${label}`, proposalId: proposal.id, kind, label, detail: null };
+      targetLabelById[operation.targetId] ||
+      title ||
+      proposal.summary ||
+      t("courseAuthoring.review.unknownChange");
+    return {
+      key: `${kind}:${operation.targetId || operation.operationId}`,
+      proposalId: proposal.id,
+      kind,
+      label,
+      detail: title && title !== label ? title : null,
+    };
   };
 
   const rows: ChangeRow[] = [];
@@ -250,7 +272,14 @@ export const ProposalGroup = ({
     }
     proposal.operations.forEach((operation) => addRow(rowFor(proposal, operation)));
   });
+  const visibleChapters = expanded ? outlineChapters : outlineChapters.slice(0, VISIBLE_ROWS);
   const hiddenChapterCount = Math.max(outlineChapters.length - VISIBLE_ROWS, 0);
+  const hiddenLessonCount = outlineChapters
+    .slice(0, VISIBLE_ROWS)
+    .reduce(
+      (count, { chapter }) => count + Math.max(chapter.lessons.length - VISIBLE_OUTLINE_LESSONS, 0),
+      0,
+    );
   const showDetails = state !== CHANGE_SET_STATE.REVISING && state !== CHANGE_SET_STATE.GENERATING;
 
   const canReview =
@@ -274,12 +303,9 @@ export const ProposalGroup = ({
   const Icon = STATE_ICON[state];
   const needsAction = canReview || canRetry;
   const spinning = state === CHANGE_SET_STATE.APPLYING || state === CHANGE_SET_STATE.GENERATING;
-  const kindCounts = rows.reduce<Partial<Record<ChangedKind, number>>>((counts, row) => {
-    counts[row.kind] = (counts[row.kind] ?? 0) + 1;
-    return counts;
-  }, {});
-  const visibleRows = rows.slice(0, needsAction ? VISIBLE_CARD_ROWS : VISIBLE_ROWS);
-  const hiddenRowCount = rows.length - visibleRows.length;
+  const rowLimit = needsAction ? VISIBLE_CARD_ROWS : VISIBLE_ROWS;
+  const visibleRows = expanded ? rows : rows.slice(0, rowLimit);
+  const hiddenCount = hiddenChapterCount + hiddenLessonCount + Math.max(rows.length - rowLimit, 0);
 
   const statusNode = (
     <span
@@ -295,49 +321,34 @@ export const ProposalGroup = ({
   return (
     <section
       className={cn(
-        "max-w-xl space-y-2",
-        needsAction && "rounded-xl border border-primary-200 bg-primary-50/60 p-3 shadow-sm",
+        "w-full min-w-0 space-y-3 rounded-mds-card border border-mds-border bg-mds-bg-surface p-4",
+        needsAction && "shadow-sm sm:p-5",
       )}
       data-testid={`course-authoring-proposal-group-${requestId}`}
       data-state={state}
       aria-label={heading}
     >
-      {needsAction ? (
-        <div className="flex items-center justify-between gap-3 px-1">
-          <span className="text-sm font-semibold text-neutral-950">{heading}</span>
+      <header className="space-y-1">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="body-base-md text-mds-text">{heading}</h3>
           {statusNode}
         </div>
-      ) : (
-        <div className="flex min-h-7 items-center gap-2 px-1 text-[13px] leading-5">
-          <Icon
-            className={cn(
-              "size-3.5 shrink-0",
-              STATE_TONE[state],
-              spinning && "motion-safe:animate-spin",
-            )}
-            aria-hidden="true"
-          />
-          <span className="text-neutral-800">{heading}</span>
-          <span
-            role="status"
-            aria-live="polite"
-            className={cn("min-w-0 truncate text-xs", STATE_TONE[state])}
-          >
-            {t(`courseAuthoring.changeSet.${state}.status`)}
-            {state === CHANGE_SET_STATE.GENERATING && rows.length > 0 && (
-              <span className="text-neutral-500">
-                {" · "}
-                {t("courseAuthoring.changeSet.readySoFar", { count: rows.length })}
-              </span>
-            )}
-          </span>
-        </div>
-      )}
+        <p className="body-sm text-mds-text-secondary">
+          {t(`courseAuthoring.changeSet.${state}.description`)}
+          {state === CHANGE_SET_STATE.GENERATING && rows.length > 0 && (
+            <span className="ml-1 font-medium">
+              {t("courseAuthoring.changeSet.readySoFar", { count: rows.length })}
+            </span>
+          )}
+        </p>
+      </header>
 
       {outlineChapters.length > 0 && showDetails && (
         <ol className="space-y-1" data-testid={`course-authoring-outline-${requestId}`}>
-          {outlineChapters.slice(0, VISIBLE_ROWS).map(({ proposalId, chapter }, index) => {
-            const hiddenLessonCount = Math.max(chapter.lessons.length - VISIBLE_OUTLINE_LESSONS, 0);
+          {visibleChapters.map(({ proposalId, chapter }, index) => {
+            const lessons = expanded
+              ? chapter.lessons
+              : chapter.lessons.slice(0, VISIBLE_OUTLINE_LESSONS);
             const outlineContent = (
               <>
                 <span className="flex size-5 shrink-0 items-center justify-center rounded bg-neutral-100 text-xs font-semibold tabular-nums text-neutral-600">
@@ -356,7 +367,7 @@ export const ProposalGroup = ({
                   </span>
                   {chapter.lessons.length > 0 && (
                     <ul className="mt-1 space-y-0.5 border-l border-neutral-200 pl-3">
-                      {chapter.lessons.slice(0, VISIBLE_OUTLINE_LESSONS).map((lesson) => (
+                      {lessons.map((lesson) => (
                         <li
                           key={lesson.id}
                           className="truncate text-xs leading-5 text-neutral-600"
@@ -365,11 +376,6 @@ export const ProposalGroup = ({
                           {lesson.title}
                         </li>
                       ))}
-                      {hiddenLessonCount > 0 && (
-                        <li className="text-xs leading-5 text-neutral-500">
-                          {t("courseAuthoring.changeSet.more", { count: hiddenLessonCount })}
-                        </li>
-                      )}
                     </ul>
                   )}
                 </span>
@@ -394,34 +400,22 @@ export const ProposalGroup = ({
               </li>
             );
           })}
-          {hiddenChapterCount > 0 && (
-            <li className="px-1 py-1 text-xs text-neutral-500">
-              {t("courseAuthoring.changeSet.more", { count: hiddenChapterCount })}
-            </li>
-          )}
         </ol>
       )}
 
       {rows.length > 0 && showDetails && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1">
-          {Object.entries(kindCounts).map(([kind, count]) => (
-            <span key={kind} className="inline-flex items-center gap-1 text-xs">
-              <ReviewKindBadge kind={kind as ChangedKind} />
-              <span className="tabular-nums text-neutral-600">{count}</span>
-            </span>
-          ))}
-        </div>
-      )}
-
-      {rows.length > 0 && showDetails && (
-        <ol className="space-y-0.5">
+        <ol className="divide-y divide-mds-border-quiet border-y border-mds-border-quiet">
           {visibleRows.map((row) => {
             const rowContent = (
               <>
-                <span className="min-w-0 flex-1 truncate">
-                  <span className="font-medium text-neutral-800">{row.label}</span>
-                  {row.detail && <span className="ml-2 text-neutral-500">{row.detail}</span>}
+                <span className="min-w-0 flex-1 break-words">
+                  <span className="font-medium text-mds-text">{row.label}</span>
+                  {row.detail && (
+                    <span className="block text-mds-text-secondary">{row.detail}</span>
+                  )}
                 </span>
+                <ReviewKindBadge kind={row.kind} />
+                {canReview && <ChevronRight className="size-4 shrink-0 text-mds-text-muted" />}
               </>
             );
             return (
@@ -429,40 +423,43 @@ export const ProposalGroup = ({
                 {canReview ? (
                   <button
                     type="button"
-                    className="flex min-h-8 w-full items-center gap-2 rounded-md px-1 py-1 text-left text-sm enabled:hover:bg-neutral-100 disabled:cursor-default"
+                    className="flex min-h-11 w-full items-center gap-2 rounded-md px-1 py-2 text-left text-sm enabled:hover:bg-neutral-100 disabled:cursor-default"
                     disabled={busy}
                     onClick={() => onReview?.(row.proposalId)}
                   >
                     {rowContent}
                   </button>
                 ) : (
-                  <div className="flex min-h-8 w-full items-center gap-2 rounded-md px-1 py-1 text-left text-sm">
+                  <div className="flex min-h-11 w-full items-center gap-2 rounded-md px-1 py-2 text-left text-sm">
                     {rowContent}
                   </div>
                 )}
               </li>
             );
           })}
-          {hiddenRowCount > 0 && (
-            <li className="px-1 py-1 text-xs text-neutral-500">
-              {t("courseAuthoring.changeSet.more", { count: hiddenRowCount })}
-            </li>
-          )}
         </ol>
       )}
 
+      {showDetails && hiddenCount > 0 && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded
+            ? t("courseAuthoring.reviewMode.showLess")
+            : t("courseAuthoring.changeSet.more", { count: hiddenCount })}
+        </Button>
+      )}
+
       {mediaBlockerKey && canReview && (
-        <p className="px-1 text-xs text-neutral-700">{t(mediaBlockerKey)}</p>
+        <p className="body-sm text-warning-800">{t(mediaBlockerKey)}</p>
       )}
 
-      {state !== CHANGE_SET_STATE.GENERATING && !needsAction && (
-        <p className="px-1 text-xs text-neutral-500">
-          {t(`courseAuthoring.changeSet.${state}.description`)}
-        </p>
-      )}
-
-      {(canReview || canRetry) && (
-        <div className="flex flex-wrap items-center gap-2 border-t border-primary-100 px-1 pt-2.5">
+      {needsAction && (
+        <div className="flex flex-wrap items-center gap-2">
           {canReview && (
             <Button
               type="button"
@@ -494,9 +491,6 @@ export const ProposalGroup = ({
               {t("courseAuthoring.changeSet.discard")}
             </Button>
           )}
-          <span className="ml-auto text-xs text-neutral-500">
-            {t(`courseAuthoring.changeSet.${state}.description`)}
-          </span>
         </div>
       )}
     </section>

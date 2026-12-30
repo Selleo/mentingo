@@ -750,6 +750,7 @@ const parseAssistantMessage = (record: AuthoringRecord): AssistantMessageView | 
     ...(isObject(record.payload.imagePreview)
       ? {
           imagePreview: {
+            ...(record.payload.imagePreview.cover === true ? { cover: true } : {}),
             lessonIds: stringList(record.payload.imagePreview.lessonIds),
             sourceVersionIds: stringList(record.payload.imagePreview.sourceVersionIds).slice(0, 12),
             assetIds: stringList(record.payload.imagePreview.assetIds).slice(0, 12),
@@ -763,6 +764,7 @@ const parseAssistantMessage = (record: AuthoringRecord): AssistantMessageView | 
 
 function parseImageLookup(value: unknown): Pick<QuestionView, "imageLookup"> {
   if (!isObject(value)) return {};
+  if (value.scope === "cover") return { imageLookup: { scope: "cover" } };
   if (Array.isArray(value.figures)) {
     const figures = value.figures.slice(0, 12).flatMap((figure: unknown) => {
       if (!isObject(figure)) return [];

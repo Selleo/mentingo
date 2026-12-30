@@ -52,6 +52,7 @@ describe("CourseAuthoringGateway durable subscriptions", () => {
     });
     const authenticateCurrent = jest.fn().mockResolvedValue(true);
     const authorize = jest.fn().mockResolvedValue(undefined);
+    const acceptLiveApply = jest.fn().mockResolvedValue(undefined);
     const acceptRealtimeEvent = jest.fn().mockResolvedValue(undefined);
     const gateway = new CourseAuthoringGateway(
       { get, authorizeAccess: authorize } as unknown as CourseAuthoringSessionService,
@@ -62,7 +63,7 @@ describe("CourseAuthoringGateway durable subscriptions", () => {
         runWithTenant: (_tenant: string, fn: () => Promise<unknown>) => fn(),
       } as unknown as TenantDbRunnerService,
       { authenticateCurrent } as unknown as WsJwtGuard,
-      { acceptRealtimeEvent } as never,
+      { acceptRealtimeEvent, acceptLiveApply } as never,
     );
     return {
       gateway,
@@ -73,6 +74,7 @@ describe("CourseAuthoringGateway durable subscriptions", () => {
       authenticateCurrent,
       authorize,
       acceptRealtimeEvent,
+      acceptLiveApply,
       getOptions: (index = options.length - 1) => options[index],
       getOptionCount: () => options.length,
       disconnect: (index: number) => resolvers[index]?.(),
@@ -183,6 +185,31 @@ describe("CourseAuthoringGateway durable subscriptions", () => {
     await test.getOptions(0)?.onEvent(second);
     expect(test.socket.emit).toHaveBeenNthCalledWith(3, "authoring.event", second);
     expect(test.socket.emit).not.toHaveBeenCalledWith("authoring.snapshot", second);
+    test.gateway.onModuleDestroy();
+  });
+
+  it("only fast-tracks apply events for the connected author and still delivers on queue failure", async () => {
+    const test = setup();
+    await test.gateway.join(test.socket, { courseId, sessionId, afterSequence: 0 });
+    const event = {
+      schemaVersion: 1 as const,
+      eventId: courseId,
+      sessionId,
+      sequence: 5,
+      occurredAt: new Date().toISOString(),
+      type: "autonomous.apply_requested",
+      payload: { actorId: tenantId },
+    };
+    await test.getOptions(0)?.onEvent(event);
+    expect(test.acceptLiveApply).not.toHaveBeenCalled();
+    const ownEvent = { ...event, sequence: 6, payload: { actorId: courseId } };
+    test.acceptLiveApply.mockRejectedValueOnce(new Error("queue down"));
+    await test.getOptions(0)?.onEvent(ownEvent);
+    expect(test.acceptLiveApply).toHaveBeenCalledWith(
+      { tenantId, courseId, sessionId, ownerId: courseId },
+      ownEvent,
+    );
+    expect(test.socket.emit).toHaveBeenCalledWith("authoring.event", ownEvent);
     test.gateway.onModuleDestroy();
   });
 

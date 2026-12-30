@@ -39,7 +39,16 @@ export type CourseAuthoringAutonomousFence = {
   controlEpoch: number;
 };
 
+export type CourseImageLabels = {
+  removedResourceId?: string;
+  alt: string;
+  caption: string | null;
+  credit?: string;
+};
+
 export type PreparedCourseAuthoringApplication = {
+  sourceImages?: Record<string, { checksum: string; filename?: string }>;
+  originalImageLabels?: ReadonlyMap<string, CourseImageLabels>;
   exportId: UUIDType;
   exportHash: string;
   courseId: UUIDType;

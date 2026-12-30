@@ -1830,3 +1830,47 @@ it("retains a superseded gallery as history without fabricating an answer", () =
     imageLookup: { gallery: [image] },
   });
 });
+
+it("keeps cover previews separate from lesson previews and ignores supplied URLs", () => {
+  const projection = projectWorkspaceRecords(
+    [
+      {
+        id: "preview",
+        kind: "assistant",
+        payload: {
+          route: "guidance",
+          message: "Cover",
+          imagePreview: { cover: true, url: "https://example.org/other" },
+        },
+      },
+      {
+        id: "pick",
+        kind: "question",
+        payload: {
+          taskId: "task",
+          revision: 1,
+          requestId: "request",
+          action: "request.clarification",
+          question: "Choose",
+          imageLookup: { scope: "cover", url: "https://example.org/other" },
+        },
+      },
+    ],
+    [
+      {
+        taskId: "task",
+        requestId: "request",
+        status: "waiting_author",
+        errorCode: null,
+        outputId: null,
+      },
+    ],
+  );
+  expect(projection.assistantMessages[0]?.imagePreview).toEqual({
+    cover: true,
+    assetIds: [],
+    lessonIds: [],
+    sourceVersionIds: [],
+  });
+  expect(projection.questions[0]?.imageLookup).toEqual({ scope: "cover" });
+});

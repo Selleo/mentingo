@@ -262,9 +262,11 @@ describe("AuthoringAssistantMessages", () => {
     expect(request).toHaveTextContent("manager-guide.pdf");
     const content = screen.getByTestId("course-authoring-request-content-request-1");
     expect(content).not.toHaveClass("px-4", "py-2", "bg-primary-100");
-    expect(content.querySelector(".bg-primary-100")).toHaveClass("px-4", "py-2");
-    expect(screen.getAllByTestId("course-authoring-message-attachments")).toHaveLength(1);
-    expect(screen.getByText("Use the uploaded guide")).toHaveClass("text-foreground");
+    const bubble = screen.getByText("Use the uploaded guide");
+    const attachments = screen.getByTestId("course-authoring-message-attachments");
+    expect(content).toContainElement(attachments);
+    expect(bubble).not.toContainElement(attachments);
+    expect(bubble).toHaveClass("text-foreground", "bg-primary-50", "px-4", "py-3");
     expect(screen.getByText("manager-guide.pdf")).toHaveClass("font-medium");
   });
 
@@ -783,9 +785,8 @@ describe("AuthoringAssistantMessages", () => {
 
     const status = screen.getByRole("status");
     expect(status).toHaveTextContent("Working on your request");
-    expect(status.querySelector(".loading-text-shimmer")).toHaveTextContent(
-      "Working on your request",
-    );
+    expect(status.closest("[data-request-id]")).toHaveAttribute("data-request-id", "request-1");
+    expect(status).toHaveTextContent("0:00");
   });
 
   it("keeps concurrent live work inside its request response", () => {
@@ -1430,6 +1431,9 @@ describe("AuthoringAssistantMessages", () => {
     );
 
     const planToggle = screen.getByRole("button", { name: /^Plan/ });
+    expect(planToggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText("Confirm the title")).not.toBeInTheDocument();
+    await userEvent.click(planToggle);
     expect(planToggle).toHaveAttribute("aria-expanded", "true");
     expect(planToggle).toHaveTextContent("2 steps");
     expect(screen.getByText("Confirm the title")).toBeVisible();
@@ -1691,6 +1695,7 @@ describe("AuthoringAssistantMessages", () => {
       />,
     );
 
+    expect(screen.getByText("Assistant")).toBeVisible();
     expect(screen.getByText("Question 1 of 2")).toBeVisible();
     expect(screen.getByText(first.prompt)).toBeVisible();
     expect(screen.queryByText(second.prompt)).not.toBeInTheDocument();
@@ -1733,6 +1738,8 @@ describe("AuthoringAssistantMessages", () => {
     await user.keyboard("d");
     const answer = screen.getByRole("textbox", { name: "Your answer" });
     expect(answer).toHaveFocus();
+    expect(answer).toHaveAttribute("rows", "1");
+    expect(answer).toHaveAccessibleDescription("Enter to send · Shift+Enter for a new line");
     await user.type(answer, "Team leads{Enter}");
     expect(onAnswerQuestion).toHaveBeenCalledWith(question, "Team leads");
     expect(await screen.findByText("Team leads", { exact: true })).toBeVisible();
@@ -1986,6 +1993,7 @@ describe("AuthoringAssistantMessages", () => {
       />,
     );
 
+    await userEvent.click(screen.getByRole("button", { name: /^Plan/ }));
     const transcript = screen.getByTestId("course-authoring-assistant-messages").textContent ?? "";
     expect(transcript.indexOf("I will prepare it.")).toBeLessThan(transcript.indexOf("Plan steps"));
     expect(transcript.indexOf("Plan steps")).toBeLessThan(transcript.indexOf("Changes are ready."));
