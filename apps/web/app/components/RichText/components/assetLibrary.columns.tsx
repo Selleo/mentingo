@@ -118,7 +118,7 @@ export const getAssetLibraryColumns = ({
       );
 
       return (
-        <div className="flex items-center justify-end gap-1">
+        <div className="flex items-center justify-end gap-2">
           <Button
             data-testid={RICH_TEXT_HANDLES.assetLibraryInsertButton(asset.id)}
             type="button"
@@ -136,7 +136,7 @@ export const getAssetLibraryColumns = ({
                   type="button"
                   size="sm"
                   variant={asset.visibility === RESOURCE_VISIBILITY.PRIVATE ? "primary" : "outline"}
-                  className="size-9 p-0"
+                  className="size-9 shrink-0 p-0"
                   disabled={isMutating}
                   aria-label={visibilityAction}
                   onClick={() => onVisibilityChange(asset)}
@@ -155,6 +155,7 @@ export const getAssetLibraryColumns = ({
             data-testid={RICH_TEXT_HANDLES.assetLibraryDeleteButton(asset.id)}
             type="button"
             size="icon"
+            className="size-9 shrink-0"
             variant="ghost"
             disabled={!canDelete || isMutating}
             aria-label={t("richText.assetLibrary.delete")}

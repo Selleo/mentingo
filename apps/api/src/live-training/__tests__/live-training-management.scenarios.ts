@@ -75,7 +75,7 @@ export const DELETE_ACCESS_CASES = [
   { manager: MANAGERS.ADMIN, status: 204, cancelled: true },
   { manager: MANAGERS.ORGANIZING_TRAINER, status: 204, cancelled: true },
   { manager: MANAGERS.ASSIGNED_HOST, status: 403, cancelled: false },
-  { manager: MANAGERS.UNRELATED_TRAINER, status: 403, cancelled: false },
+  { manager: MANAGERS.UNRELATED_TRAINER, status: 404, cancelled: false },
 ] as const;
 
 export const DELETE_BLOCKERS = {

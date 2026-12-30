@@ -55,6 +55,7 @@ describe("IntegrationController.updateTenantApiKeys", () => {
       permissionsGuard: new PermissionsGuard(reflector),
       controller: new IntegrationController(
         service,
+        {} as never,
         undefined as never,
         undefined as never,
         undefined as never,

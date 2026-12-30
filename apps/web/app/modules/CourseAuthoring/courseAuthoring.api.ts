@@ -1,5 +1,8 @@
 /** Adapts generated API responses to the stable data shape consumed by the workspace. */
 import { ApiClient } from "~/api/api-client";
+import { COURSE_QUERY_KEY } from "~/api/queries/admin/useBetaCourse";
+import { COURSE_VERSIONS_QUERY_KEY } from "~/api/queries/admin/useCourseVersionOverview";
+import { queryClient } from "~/api/queryClient";
 
 import { parseFetchedResearchSources } from "./authoringSources";
 import { AUTHORING_TASK_STATUS } from "./courseAuthoring.constants";
@@ -161,22 +164,32 @@ export const getOlderAuthoringTurns = async (
   };
 };
 
+/** A request can start the course's draft, which moves the editor to the draft's content. */
+const refreshEditedCourseVersion = async () => {
+  await queryClient.invalidateQueries({ queryKey: COURSE_VERSIONS_QUERY_KEY });
+  await queryClient.invalidateQueries({ queryKey: [COURSE_QUERY_KEY] });
+};
+
 /** Sends a generated-client command to the active authoring session. */
 export const sendAuthoringCommand = async (
   courseId: string,
   sessionId: string,
   command: Omit<AuthoringCommand, "schemaVersion" | "commandId"> & { commandId?: string },
 ) => {
-  const response = await ApiClient.api.courseAuthoringControllerSendAuthoringCommand(
-    courseId,
-    sessionId,
-    {
-      ...command,
-      schemaVersion: 1,
-      commandId: command.commandId ?? crypto.randomUUID(),
-    } as SendAuthoringCommandBody,
-  );
-  return response.data.data;
+  try {
+    const response = await ApiClient.api.courseAuthoringControllerSendAuthoringCommand(
+      courseId,
+      sessionId,
+      {
+        ...command,
+        schemaVersion: 1,
+        commandId: command.commandId ?? crypto.randomUUID(),
+      } as SendAuthoringCommandBody,
+    );
+    return response.data.data;
+  } finally {
+    if ("request" in command && command.request) void refreshEditedCourseVersion();
+  }
 };
 
 /** Loads the localized native context used by target editors. */

@@ -35,7 +35,7 @@ News Hub gives learners a clear source for organizational and learning-related u
 
 ## How It Works
 
-A news manager opens the News page, creates an empty draft, and fills in the post in the News form. The form has its own active locale and preserves unsaved title, summary, rich content, and selected cover changes when locales are switched. Publication status and public visibility are shared by all locales. Publishing requires a title for every active locale. The preview is content-only and renders the active locale's unsaved rich-text HTML in the browser.
+A news manager opens the News page, creates an empty draft, and fills in the post in the News form. The form has its own active locale and preserves unsaved title, summary, rich content, and selected cover changes when locales are switched. Publication status and public visibility are shared by all locales. Publishing requires a title for every active locale. The preview is content-only and renders the active locale's unsaved rich-text HTML in the browser. Leaving the form with unsaved changes asks the news manager to confirm first.
 
 Learners, trainers, and signed-in content creators open the News page to see published items, including posts published by other authors. The list highlights the first item on the first page, paginates the rest, and opens each post into a detailed article view. On the detail page, Mentingo renders the localized content, supporting media, article metadata, table of contents, and previous/next post navigation. Public visitors see only posts explicitly available to them.
 

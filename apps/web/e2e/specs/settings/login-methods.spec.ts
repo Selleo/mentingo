@@ -21,7 +21,7 @@ test("disabling password login persists and hides the password form on the publi
     );
 
     await openSettingsPageAtOriginFlow(page, origin);
-    await page.getByTestId(SETTINGS_PAGE_HANDLES.ORGANIZATION_TAB).click();
+    await page.getByTestId(SETTINGS_PAGE_HANDLES.LOGIN_METHODS_TAB).click();
     await expect(passwordSwitch).toBeChecked();
 
     await toggleLoginMethodFlow(page, LOGIN_METHODS.PASSWORD);
@@ -32,7 +32,7 @@ test("disabling password login persists and hides the password form on the publi
       .toBe(false);
 
     await page.reload();
-    await page.getByTestId(SETTINGS_PAGE_HANDLES.ORGANIZATION_TAB).click();
+    await page.getByTestId(SETTINGS_PAGE_HANDLES.LOGIN_METHODS_TAB).click();
     await expect(passwordSwitch).not.toBeChecked();
 
     const visitor = await createWorkspacePage({ origin });

@@ -21,6 +21,7 @@ export const LessonEntry = ({
     meta={item.chapterTitle}
     isActive={isActive}
     matchedAttachmentFileName={item.matchedAttachmentFileName}
+    matchedVideo={item.matchedVideo}
     matchedPassage={item.matchedPassage}
     showPassage={showPassage}
   />

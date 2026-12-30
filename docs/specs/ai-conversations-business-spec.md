@@ -12,7 +12,7 @@ The workflow supports HR and L&D review of how learners practice and where they 
 
 ## Feature Functions
 
-- Browse paginated Practice, AI Mentor lesson, Assistant, and connected external assistant conversations in one inbox.
+- Browse paginated Practice, AI Mentor lesson, Assistant, and connected external assistant conversations in one list.
 - Recognize an external conversation’s platform by its icon and read each participant’s name alongside their messages.
 - Filter by conversation type, status, start date, and title.
 - Identify the conversation owner and its practice or course/lesson context.
@@ -28,7 +28,7 @@ Administrators can review learning conversations without navigating through indi
 
 ## How It Works
 
-An administrator opens AI Conversations, searches or filters the left-hand conversation list, and selects a conversation to read alongside it. Optional details show the learner, training context, dates, status and saved evaluation without cluttering the transcript. On mobile, selecting a conversation replaces the list and Back restores it. Selection and navigation preserve the list filters and page.
+AI Conversations shares the AI Assistant entry in the sidebar: people who may review conversations switch between My chat and All conversations at the top of the page, and everyone else sees only their own chat. An administrator opens All conversations, searches or filters the conversation table by type, status and start date, and opens a conversation, which replaces the table until they go back. Optional details show the learner, training context, dates, status and saved evaluation without cluttering the transcript. The table shows each conversation with its person, type, status and last activity. Opening a conversation and going back preserve the list filters and page.
 
 Conversation titles come from the practice or lesson title, with an opening-message fallback. External assistant threads appear with a platform icon for Slack, Discord, or WhatsApp. Each external message shows its sender’s name, with their platform participant ID as a fallback when a name cannot be resolved. External transcripts belong to the integration in its connected organization, independently of any paired Mentingo learner account. Details identify the source integration; individual messages identify participants. Slack is the sending integration implemented alongside this feature; Discord and WhatsApp source support does not include deployed bots. The owner, status, and last activity help distinguish similar sessions in the list; the Details tab provides their training context and saved evaluation. Results are read from the selected attempt rather than generated again during review.
 
@@ -54,4 +54,4 @@ Reviewing a conversation does not interrupt the learner or change their session.
 
 ## Test Evidence
 
-Focused frontend tests cover Slack, Discord, and WhatsApp markers in the inbox and reader, sender names, participant ID fallback, and an unknown-participant fallback. Existing reader tests cover loading, failures, retained messages, evaluation details, and navigation. These are component tests with mocked API responses; they do not prove live Slack OAuth grants or transcript delivery from a deployed bot. Offline cryptographic tests verify bot signatures, destination binding, payload integrity, and timestamp rejection. Live end-to-end Slack delivery remains an integration verification step.
+Focused frontend tests cover Slack, Discord, and WhatsApp markers in the list and reader, sender names, participant ID fallback, and an unknown-participant fallback. Existing reader tests cover loading, failures, retained messages, evaluation details, and navigation. These are component tests with mocked API responses; they do not prove live Slack OAuth grants or transcript delivery from a deployed bot. Offline cryptographic tests verify bot signatures, destination binding, payload integrity, and timestamp rejection. Live end-to-end Slack delivery remains an integration verification step.

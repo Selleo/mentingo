@@ -183,6 +183,7 @@ type PersistPackageParamsBase = {
 
 export type PersistCoursePackageParams = PersistPackageParamsBase & {
   courseId: UUIDType;
+  courseVersionId: UUIDType;
   metadata: CreateScormCourseBody;
 };
 

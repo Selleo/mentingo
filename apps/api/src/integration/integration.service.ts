@@ -10,16 +10,26 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from "@nestjs/common";
-import { PERMISSIONS, SYSTEM_ROLE_PERMISSIONS, TENANT_STATUSES } from "@repo/shared";
+import {
+  isSupportedLanguage,
+  PERMISSIONS,
+  SUPPORTED_LANGUAGES,
+  SYSTEM_ROLE_PERMISSIONS,
+  TENANT_STATUSES,
+} from "@repo/shared";
+import { v5 as eventUuid } from "uuid";
 
 import { DatabasePg } from "src/common";
 import { hasPermission } from "src/common/permissions/permission.utils";
 import { EnvService } from "src/env/services/env.service";
+import { VoiceThresholdEvent, type Threshold } from "src/events/tenant/voice.event";
 import { PermissionsService } from "src/permissions/permissions.service";
 import { DB_ADMIN } from "src/storage/db/db.providers";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
+import { outboxEvents } from "src/storage/schema";
 import { TenantsService } from "src/super-admin/tenants.service";
 import { TenantUsageService } from "src/tenant-usage/tenant-usage.service";
+import { UserLimitRepository } from "src/user/repositories/user-limit.repository";
 
 import {
   COMPETENCIES_PLUGIN_ENV_NAMES,
@@ -28,7 +38,11 @@ import {
 } from "./integration.constants";
 import { IntegrationRepository } from "./integration.repository";
 import { isAllowedPluginOrigin, toPluginOrigin } from "./utils/integration-plugin-origin.utils";
-import { assertCanManageTenants } from "./utils/integration-tenant-access.utils";
+import {
+  assertCanManageTenants,
+  assertCanPairTenant,
+  canPairStandalone,
+} from "./utils/integration-tenant-access.utils";
 import { withIsoAccessEndsAt } from "./utils/integration-tenant-response.utils";
 
 import type {
@@ -73,6 +87,7 @@ export class IntegrationService {
     private readonly envService: EnvService,
     private readonly tenantDbRunner: TenantDbRunnerService,
     private readonly tenantUsageService: TenantUsageService,
+    private readonly userLimitRepository: UserLimitRepository,
   ) {
     if (!process.env.MASTER_KEY) throw new Error("MASTER_KEY is required for integration API keys");
 
@@ -188,6 +203,13 @@ export class IntegrationService {
     await this.integrationRepository.markKeyAsUsed(keyId);
   }
 
+  async assertCanRegisterInstallation(
+    actor: CurrentUserType,
+    keyTenant: IntegrationKeyTenantContext,
+  ) {
+    await assertCanPairTenant(this.integrationRepository, actor, keyTenant, keyTenant.tenantId);
+  }
+
   async getTenantsForActor(actor: CurrentUserType) {
     const currentTenant = await this.integrationRepository.getTenantById(actor.tenantId);
 
@@ -257,15 +279,45 @@ export class IntegrationService {
     return withIsoAccessEndsAt(updatedTenant);
   }
 
+  async receiveEntitlement(
+    tenantId: string,
+    actor: CurrentUserType,
+    keyTenant: IntegrationKeyTenantContext,
+    alert: Threshold,
+  ) {
+    await this.assertCanPairExistingTenant(tenantId, actor, keyTenant);
+    return this.tenantDbRunner.runWithTenant(tenantId, () =>
+      this.tenantDbRunner.transactionWithHandle(async (transaction) => {
+        const event = new VoiceThresholdEvent({ tenantId, alert });
+        await transaction
+          .insert(outboxEvents)
+          .values({
+            id: eventUuid("voice:" + alert.eventId, tenantId),
+            tenantId,
+            eventType: VoiceThresholdEvent.name,
+            payload: { ...event },
+          })
+          .onConflictDoNothing();
+        const admins = await this.userLimitRepository.findUserCapacityAlertRecipients(
+          tenantId,
+          transaction,
+        );
+        return {
+          recipients: admins.map(({ email, language }) => ({
+            email,
+            language: language && isSupportedLanguage(language) ? language : SUPPORTED_LANGUAGES.EN,
+          })),
+        };
+      }),
+    );
+  }
+
   async getTenantUsageSummaryForIntegration(
     tenantId: string,
     actor: CurrentUserType,
     keyTenant: IntegrationKeyTenantContext,
   ): Promise<IntegrationTenantUsageSummary> {
-    assertCanManageTenants(actor, keyTenant);
-
-    const tenant = await this.integrationRepository.getTenantById(tenantId);
-    if (!tenant) throw new NotFoundException("superAdminTenants.error.notFound");
+    await this.assertCanPairExistingTenant(tenantId, actor, keyTenant);
 
     const [courseCount, aiMentorCount] = await Promise.all([
       this.integrationRepository.countActiveCourses(tenantId),
@@ -280,9 +332,14 @@ export class IntegrationService {
     actor: CurrentUserType,
     keyTenant: IntegrationKeyTenantContext,
   ): Promise<TenantUsageSnapshot> {
-    assertCanManageTenants(actor, keyTenant);
-
-    return this.tenantUsageService.getTenantUsageSnapshot(window);
+    await assertCanPairTenant(this.integrationRepository, actor, keyTenant, keyTenant.tenantId);
+    const snapshot = await this.tenantUsageService.getTenantUsageSnapshot(window);
+    if (keyTenant.isManaging) return snapshot;
+    // A tenant may have been added after authorization.
+    return {
+      ...snapshot,
+      tenants: snapshot.tenants.filter((tenant) => tenant.tenantId === keyTenant.tenantId),
+    };
   }
 
   async updateTenantApiKeysForIntegration(
@@ -315,6 +372,7 @@ export class IntegrationService {
   ): Promise<IntegrationPluginDiscovery> {
     return {
       tenants: await this.getTenantsForActor({ ...actor, tenantId: keyTenant.tenantId }),
+      canPairStandalone: await canPairStandalone(this.integrationRepository, actor, keyTenant),
       canConfigurePlugins:
         keyTenant.isManaging && hasPermission(actor.permissions, PERMISSIONS.TENANT_MANAGE),
     };
@@ -326,9 +384,7 @@ export class IntegrationService {
     actor: CurrentUserType,
     keyTenant: IntegrationKeyTenantContext,
   ): Promise<IntegrationPluginConfigured> {
-    assertCanManageTenants(actor, keyTenant);
-    const tenant = await this.integrationRepository.getTenantById(tenantId);
-    if (!tenant) throw new NotFoundException("superAdminTenants.error.notFound");
+    await this.assertCanPairExistingTenant(tenantId, actor, keyTenant);
     const origin = await toPluginOrigin(input.baseUrl);
     const values = await this.envService.prepareEnvValues([
       { name: "PHISHING_BASE_URL", value: origin },
@@ -346,7 +402,7 @@ export class IntegrationService {
     actor: CurrentUserType,
     keyTenant: IntegrationKeyTenantContext,
   ): Promise<IntegrationPluginConfigured> {
-    await this.assertCanManageExistingTenant(tenantId, actor, keyTenant);
+    await this.assertCanPairExistingTenant(tenantId, actor, keyTenant);
     await this.tenantDbRunner.runWithTenantTransaction(tenantId, () =>
       this.envService.removeEnvValues([...PHISHING_PLUGIN_ENV_NAMES], { ...actor, tenantId }),
     );
@@ -358,9 +414,7 @@ export class IntegrationService {
     actor: CurrentUserType,
     keyTenant: IntegrationKeyTenantContext,
   ): Promise<IntegrationPluginStatus> {
-    assertCanManageTenants(actor, keyTenant);
-    if (!(await this.integrationRepository.getTenantById(tenantId)))
-      throw new NotFoundException("superAdminTenants.error.notFound");
+    await this.assertCanPairExistingTenant(tenantId, actor, keyTenant);
     return this.tenantDbRunner.runWithTenant(tenantId, async () => {
       try {
         const [baseUrl, apiKey, webhookSecret] = await Promise.all(
@@ -398,9 +452,7 @@ export class IntegrationService {
     actor: CurrentUserType,
     keyTenant: IntegrationKeyTenantContext,
   ): Promise<IntegrationPluginConfigured> {
-    assertCanManageTenants(actor, keyTenant);
-    if (!(await this.integrationRepository.getTenantById(tenantId)))
-      throw new NotFoundException("superAdminTenants.error.notFound");
+    await this.assertCanPairExistingTenant(tenantId, actor, keyTenant);
     const values = await this.envService.prepareEnvValues([
       { name: "COMPETENCIES_BASE_URL", value: input.baseUrl },
       { name: "COMPETENCIES_API_KEY", value: input.apiKey },
@@ -416,7 +468,7 @@ export class IntegrationService {
     actor: CurrentUserType,
     keyTenant: IntegrationKeyTenantContext,
   ): Promise<IntegrationPluginConfigured> {
-    await this.assertCanManageExistingTenant(tenantId, actor, keyTenant);
+    await this.assertCanPairExistingTenant(tenantId, actor, keyTenant);
     await this.tenantDbRunner.runWithTenantTransaction(tenantId, () =>
       this.envService.removeEnvValues([...COMPETENCIES_PLUGIN_ENV_NAMES], { ...actor, tenantId }),
     );
@@ -428,9 +480,7 @@ export class IntegrationService {
     actor: CurrentUserType,
     keyTenant: IntegrationKeyTenantContext,
   ): Promise<IntegrationPluginStatus> {
-    assertCanManageTenants(actor, keyTenant);
-    if (!(await this.integrationRepository.getTenantById(tenantId)))
-      throw new NotFoundException("superAdminTenants.error.notFound");
+    await this.assertCanPairExistingTenant(tenantId, actor, keyTenant);
     return this.tenantDbRunner.runWithTenant(tenantId, async () => {
       try {
         const [baseUrl, apiKey] = await Promise.all(
@@ -454,6 +504,16 @@ export class IntegrationService {
         return { tenantId, reachable: false, enabled: false };
       }
     });
+  }
+
+  private async assertCanPairExistingTenant(
+    tenantId: string,
+    actor: CurrentUserType,
+    keyTenant: IntegrationKeyTenantContext,
+  ) {
+    await assertCanPairTenant(this.integrationRepository, actor, keyTenant, tenantId);
+    if (!(await this.integrationRepository.getTenantById(tenantId)))
+      throw new NotFoundException("superAdminTenants.error.notFound");
   }
 
   private async assertCanManageExistingTenant(

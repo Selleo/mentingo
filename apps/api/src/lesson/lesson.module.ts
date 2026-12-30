@@ -3,6 +3,7 @@ import { forwardRef, Module } from "@nestjs/common";
 import { AiModule } from "src/ai/ai.module";
 import { CourseModule } from "src/courses/course.module";
 import { FileModule } from "src/file/files.module";
+import { TranscriptModule } from "src/file/transcripts/transcript.module";
 import { SearchIndexModule } from "src/global-search/search-index.module";
 import { IngestionModule } from "src/ingestion/ingestion.module";
 import { LessonAudioProgressModule } from "src/lesson-audio-progress/lesson-audio-progress.module";
@@ -35,16 +36,20 @@ import { AiMentorConfigurationRepository } from "./ai-mentor-configuration/repos
 import { AiMentorConfigurationGraphService } from "./ai-mentor-configuration/services/ai-mentor-configuration-graph.service";
 import { AiMentorConfigurationService } from "./ai-mentor-configuration/services/ai-mentor-configuration.service";
 import { AiMentorLessonTranslationService } from "./ai-mentor-configuration/services/ai-mentor-lesson-translation.service";
+import { LessonEditingPresenceService } from "./lesson-editing-presence.service";
+import { LessonEditingHandler } from "./lesson-editing.handler";
 import { LessonController } from "./lesson.controller";
 import { QuizAttemptExpirationWorker } from "./quiz-attempt-expiration.worker";
 import { AdminLessonRepository } from "./repositories/adminLesson.repository";
 import { LessonRepository } from "./repositories/lesson.repository";
 import { AdminLessonService } from "./services/adminLesson.service";
+import { AiMentorLessonWriteService } from "./services/ai-mentor-lesson-write.service";
 import { LessonService } from "./services/lesson.service";
 
 @Module({
   imports: [
     FileModule,
+    TranscriptModule,
     SearchIndexModule,
     QuizModule,
     StudentLessonProgressModule,
@@ -67,6 +72,8 @@ import { LessonService } from "./services/lesson.service";
     AiMentorConfigurationGenerationController,
   ],
   providers: [
+    LessonEditingPresenceService,
+    LessonEditingHandler,
     AiJudgeConfigurationRepository,
     AiJudgeConfigurationGenerationQueueService,
     AiJudgeConfigurationGenerationService,
@@ -83,6 +90,7 @@ import { LessonService } from "./services/lesson.service";
     AiMentorLessonTranslationService,
     LessonRepository,
     AdminLessonService,
+    AiMentorLessonWriteService,
     AdminLessonRepository,
     LessonService,
     LocalizationService,

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { useReportOptions } from "~/api/queries/useReportOptions";
 import { useReportResult } from "~/api/queries/useReportResult";
+import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { PageWrapper } from "~/components/PageWrapper";
 import { TooltipProvider } from "~/components/ui/tooltip";
 import { usePermissions } from "~/hooks/usePermissions";
@@ -184,43 +185,43 @@ export default function ReportsPage() {
     <PageWrapper breadcrumbs={[{ title: t("navigationSideBar.reports"), href: "/reports" }]}>
       <TooltipProvider>
         <div className="flex flex-col gap-6">
-          <header className="flex flex-wrap items-start justify-between gap-4">
-            <div className="space-y-1">
-              <h1 className="h4 text-neutral-950">{t("reports.title")}</h1>
-              <p className="body-sm max-w-2xl text-neutral-600">{t("reports.description")}</p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <ReportSavedConfigurations
-                configurations={savedConfigurations.configurations}
-                isLoading={savedConfigurations.isLoadingConfigurations}
-                activeConfigurationId={savedConfigurations.activeConfigurationId}
-                canManageShared={savedConfigurations.canManageShared}
-                onOpen={savedConfigurations.openSavedConfiguration}
-                onDelete={savedConfigurations.deleteSavedConfiguration}
-                onSaveCurrent={() => savedConfigurations.setIsSaveFormOpen(true)}
-              />
-              <ReportExportMenu
-                disabled={reportExports.isExporting || !result}
-                onExport={(format) =>
-                  reportExports.startExport(
-                    format,
-                    toReportsQuery(
-                      applied,
-                      language,
-                      applied.timezone,
-                      1,
-                      REPORT_EXPORT_PAGE_SIZE,
-                      sort,
-                    ),
-                  )
-                }
-              />
-            </div>
-          </header>
+          <PageHeader
+            title={t("reports.title")}
+            description={t("reports.description")}
+            actions={
+              <>
+                <ReportSavedConfigurations
+                  configurations={savedConfigurations.configurations}
+                  isLoading={savedConfigurations.isLoadingConfigurations}
+                  activeConfigurationId={savedConfigurations.activeConfigurationId}
+                  canManageShared={savedConfigurations.canManageShared}
+                  onOpen={savedConfigurations.openSavedConfiguration}
+                  onDelete={savedConfigurations.deleteSavedConfiguration}
+                  onSaveCurrent={() => savedConfigurations.setIsSaveFormOpen(true)}
+                />
+                <ReportExportMenu
+                  disabled={reportExports.isExporting || !result}
+                  onExport={(format) =>
+                    reportExports.startExport(
+                      format,
+                      toReportsQuery(
+                        applied,
+                        language,
+                        applied.timezone,
+                        1,
+                        REPORT_EXPORT_PAGE_SIZE,
+                        sort,
+                      ),
+                    )
+                  }
+                />
+              </>
+            }
+          />
 
           <ReportViewTabs view={draft.view} onViewChange={pickView} />
 
-          <section className="rounded-lg border border-neutral-200 bg-white">
+          <section className="rounded-mds-card border border-mds-border bg-mds-bg-surface">
             <ReportScopeToolbar
               draft={draft}
               options={options}

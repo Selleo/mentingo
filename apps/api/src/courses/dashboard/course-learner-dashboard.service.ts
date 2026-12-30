@@ -12,7 +12,10 @@ import { CourseMediaUrlService } from "../media/course-media-url.service";
 
 import { CourseLearnerDashboardRepository } from "./course-learner-dashboard.repository";
 
-import type { StudentCourseDashboardSummary } from "../schemas/studentDashboard.schema";
+import type {
+  LearningHistory,
+  StudentCourseDashboardSummary,
+} from "../schemas/studentDashboard.schema";
 import type { UUIDType } from "src/common";
 
 const DUE_SOON_WINDOW_DAYS = 7;
@@ -119,6 +122,29 @@ export class CourseLearnerDashboardService {
         percentage: total ? Math.round((completed / total) * 100) : 0,
       },
     };
+  }
+
+  /** Courses the learner has started, most recently active first. */
+  async getLearningHistory(
+    userId: UUIDType,
+    language: SupportedLanguages,
+  ): Promise<LearningHistory> {
+    const recentCourses = await this.courseLearnerDashboardRepository.findRecentlyActiveCourses(
+      userId,
+      language,
+    );
+    const slugs = await this.courseSlugService.getCoursesSlugs(
+      language,
+      recentCourses.map((course) => course.courseId),
+    );
+
+    return Promise.all(
+      recentCourses.map(async ({ thumbnailS3Key, ...course }) => ({
+        ...course,
+        slug: slugs.get(course.courseId) ?? course.courseId,
+        thumbnailUrl: await this.signThumbnail(thumbnailS3Key),
+      })),
+    );
   }
 
   private async signThumbnail(thumbnailS3Key: string | null) {

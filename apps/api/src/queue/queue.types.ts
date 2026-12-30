@@ -29,12 +29,14 @@ export const QUEUE_NAMES = {
   DIRECTORY_SYNC: "directory-sync",
   AI_MENTOR_PRACTICE: "ai-mentor-practice",
   VIDEO_METADATA: "video-metadata",
+  VIDEO_TRANSCRIPT: "video-transcript",
   REPORT_EXPORT: "report-export",
   CONTENT_MARKETPLACE_EVENTS: "content-marketplace-events",
   CONTENT_MARKETPLACE_UPDATE_CHECKS: "content-marketplace-update-checks",
   GAMIFICATION: "gamification",
   QUIZ_ATTEMPT_EXPIRATION: "quiz-attempt-expiration",
   COURSE_PROGRESS_RECOUNT: "course-progress-recount",
+  COURSE_VERSION_SWITCH: "course-version-switch",
 } as const;
 
 export type QueueName = (typeof QUEUE_NAMES)[keyof typeof QUEUE_NAMES];

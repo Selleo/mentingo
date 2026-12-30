@@ -38,6 +38,7 @@ describe("authorized lesson audio delivery", () => {
     getResource: jest.Mock;
     getAudioResourceLessons: jest.Mock;
     getHasLessonAccess: jest.Mock;
+    isLessonInLearnerVersion: jest.Mock;
     getHasPublicCoursePreviewAccess: jest.Mock;
     checkLessonAssignment: jest.Mock;
     getHasPublicContentResourceAccess: jest.Mock;
@@ -49,6 +50,7 @@ describe("authorized lesson audio delivery", () => {
       getResource: jest.fn(async () => resource),
       getAudioResourceLessons: jest.fn(async () => [relation]),
       getHasLessonAccess: jest.fn(async () => true),
+      isLessonInLearnerVersion: jest.fn(async () => true),
       getHasPublicCoursePreviewAccess: jest.fn(async () => false),
       checkLessonAssignment: jest.fn(async () => [{ isAssigned: true }]),
       getHasPublicContentResourceAccess: jest.fn(async () => true),
@@ -160,6 +162,11 @@ describe("authorized lesson audio delivery", () => {
   it("checks sequential lesson availability before streaming to learners", async () => {
     repository.getHasLessonAccess.mockResolvedValue(false);
     await expect(service.getLessonResource(req, res, user, id)).rejects.toThrow();
+  });
+  it("refuses a learner the audio of a lesson outside the course version they are on", async () => {
+    repository.isLessonInLearnerVersion.mockResolvedValue(false);
+    await expect(service.getLessonResource(req, res, user, id)).rejects.toThrow();
+    expect(streamResource).not.toHaveBeenCalled();
   });
   it("allows an enrolled learner when any reused resource relationship is accessible", async () => {
     repository.getAudioResourceLessons.mockResolvedValue([

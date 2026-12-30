@@ -1,7 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { eq, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { DatabasePg } from "src/common";
+import { chaptersOfAllVersionsOfCourses } from "src/course-versions/course-version.sql";
 import { DB } from "src/storage/db/db.providers";
 import { chapters, courses } from "src/storage/schema";
 
@@ -25,8 +26,7 @@ export class FeatureSettingsRepository {
       .update(chapters)
       .set({ isFreemium: false, updatedAt: new Date().toISOString() })
       .where(
-        inArray(
-          chapters.courseId,
+        chaptersOfAllVersionsOfCourses(
           dbInstance.select({ id: courses.id }).from(courses).where(eq(courses.priceInCents, 0)),
         ),
       );

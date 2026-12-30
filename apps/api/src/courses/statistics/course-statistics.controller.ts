@@ -34,6 +34,13 @@ import {
   SortCourseStudentAiMentorResultsOptions,
 } from "src/courses/schemas/courseQuery";
 import {
+  courseStatisticsVersionsSchema,
+  learnerCourseVersionHistorySchema,
+  type CourseStatisticsVersion,
+  type LearnerCourseVersionHistory,
+} from "src/courses/schemas/courseVersionStatistics.schema";
+import { CourseStatisticsService } from "src/courses/statistics/course-statistics.service";
+import {
   LearningTimeService,
   learningTimeStatisticsFilterOptionsSchema,
   learningTimeStatisticsSchema,
@@ -53,8 +60,52 @@ import type {
 export class CourseStatisticsController {
   constructor(
     private readonly courseService: CourseService,
+    private readonly courseStatisticsService: CourseStatisticsService,
     private readonly learningTimeService: LearningTimeService,
   ) {}
+
+  @Get(":courseId/statistics/versions")
+  @RequirePermission(PERMISSIONS.COURSE_STATISTICS, PERMISSIONS.MANAGED_GROUP_RESULTS_READ)
+  @Validate({
+    request: [{ type: "param", name: "courseId", schema: UUIDSchema }],
+    response: baseResponse(courseStatisticsVersionsSchema),
+  })
+  async getCourseStatisticsVersions(
+    @Param("courseId") courseId: UUIDType,
+    @CurrentUser() currentUser: CurrentUserType,
+  ): Promise<BaseResponse<CourseStatisticsVersion[]>> {
+    await this.courseService.assertCanViewCourseStatistics(courseId, currentUser);
+
+    return new BaseResponse(await this.courseStatisticsService.getPublishedVersions(courseId));
+  }
+
+  @Get(":courseId/statistics/students/:studentId/version-history")
+  @RequirePermission(PERMISSIONS.COURSE_STATISTICS, PERMISSIONS.MANAGED_GROUP_RESULTS_READ)
+  @Validate({
+    request: [
+      { type: "param", name: "courseId", schema: UUIDSchema },
+      { type: "param", name: "studentId", schema: UUIDSchema },
+      { type: "query", name: "language", schema: supportedLanguagesSchema },
+    ],
+    response: baseResponse(learnerCourseVersionHistorySchema),
+  })
+  async getLearnerCourseVersionHistory(
+    @Param("courseId") courseId: UUIDType,
+    @Param("studentId") studentId: UUIDType,
+    @Query("language") language: SupportedLanguages,
+    @CurrentUser() currentUser: CurrentUserType,
+  ): Promise<BaseResponse<LearnerCourseVersionHistory>> {
+    await this.courseService.assertCanViewCourseStatistics(courseId, currentUser);
+
+    return new BaseResponse(
+      await this.courseStatisticsService.getLearnerVersionHistory(
+        courseId,
+        studentId,
+        language,
+        currentUser,
+      ),
+    );
+  }
 
   @Get(":courseId/statistics")
   @RequirePermission(PERMISSIONS.COURSE_STATISTICS, PERMISSIONS.MANAGED_GROUP_RESULTS_READ)
@@ -182,6 +233,7 @@ export class CourseStatisticsController {
         schema: sortCourseStudentProgressionOptions,
       },
       { type: "query", name: "language", schema: supportedLanguagesSchema },
+      { type: "query", name: "courseVersionId", schema: Type.Optional(UUIDSchema) },
     ],
     response: paginatedResponse(allStudentCourseProgressionSchema),
   })
@@ -194,6 +246,7 @@ export class CourseStatisticsController {
     @Query("groupId") groupId: UUIDType,
     @Query("sort") sort: SortCourseStudentProgressionOptions,
     @Query("language") language: SupportedLanguages,
+    @Query("courseVersionId") courseVersionId: UUIDType | undefined,
     @CurrentUser() currentUser: CurrentUserType,
   ): Promise<PaginatedResponse<AllStudentCourseProgressionResponse>> {
     await this.courseService.assertCanViewCourseStatistics(courseId, currentUser);
@@ -205,6 +258,7 @@ export class CourseStatisticsController {
       sort,
       language,
       groupId,
+      courseVersionId,
     };
 
     const studentsProgression = await this.courseService.getStudentsProgress(query, currentUser);

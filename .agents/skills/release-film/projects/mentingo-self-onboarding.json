@@ -774,6 +774,8 @@
         "docs/specs/course-authoring-management-business-spec.md",
         "docs/specs/course-overview-management-business-spec.md",
         "docs/specs/curriculum-lesson-builder-business-spec.md",
+        "docs/specs/lesson-delivery-learning-mode-business-spec.md",
+        "docs/specs/quiz-assessment-engine-business-spec.md",
         "docs/specs/ai-course-generation-business-spec.md",
         "docs/specs/ai-course-translation-business-spec.md",
         "docs/specs/course-duplication-business-spec.md",
@@ -781,7 +783,8 @@
         "docs/specs/course-authoring-business-spec.md",
         "docs/specs/resource-library-business-spec.md",
         "docs/specs/course-duration-estimates-business-spec.md",
-        "docs/specs/learning-time-tracking-business-spec.md"
+        "docs/specs/learning-time-tracking-business-spec.md",
+        "docs/specs/video-transcripts-business-spec.md"
       ],
       "watchPaths": [
         "apps/web/app/modules/Admin/AddCourse/**",
@@ -2122,6 +2125,146 @@
           "outcomes": [
             "Only opted-in open questions wait for reviewer grading; questions without the setting retain their automatic behavior."
           ]
+        },
+        {
+          "id": "edit-content-lesson-inline",
+          "title": "Edit a content lesson from its lesson page",
+          "description": "Rename a lesson, edit its text and check what a learner can see.",
+          "audiences": [
+            "course-author"
+          ],
+          "featureRequirements": [],
+          "pageKeys": [
+            "admin.course.curriculum"
+          ],
+          "specPaths": [
+            "docs/specs/curriculum-lesson-builder-business-spec.md",
+            "docs/specs/lesson-delivery-learning-mode-business-spec.md"
+          ],
+          "watchPaths": [
+            "apps/web/app/modules/Courses/Lesson/**",
+            "apps/web/app/modules/Editing/**",
+            "apps/web/app/api/mutations/useSaveInlineLesson.ts",
+            "apps/api/src/lesson/**",
+            "apps/api/src/course-versions/**"
+          ],
+          "goal": "Update an existing content lesson and verify the saved course draft.",
+          "preconditions": [
+            "Use a synthetic published course with a content lesson, an authorized course author and a learner who has started it."
+          ],
+          "actions": [
+            "Locate the content lesson in the curriculum and open it from the course page outside learning mode.",
+            "Rename the lesson with Enter, edit a paragraph and wait for the saved indicator.",
+            "Reload the lesson and compare the saved draft with the learner's published lesson."
+          ],
+          "outcomes": [
+            "The author sees the saved changes in the draft and the learner still sees the published text."
+          ]
+        },
+        {
+          "id": "add-lesson-from-outline",
+          "title": "Add a lesson from the outline",
+          "description": "Choose a lesson type in a chapter and save its details.",
+          "audiences": [
+            "course-author"
+          ],
+          "featureRequirements": [],
+          "pageKeys": [
+            "admin.course.curriculum"
+          ],
+          "specPaths": [
+            "docs/specs/curriculum-lesson-builder-business-spec.md",
+            "docs/specs/lesson-delivery-learning-mode-business-spec.md"
+          ],
+          "watchPaths": [
+            "apps/web/app/modules/Courses/CourseView/**",
+            "apps/web/app/modules/Courses/Lesson/**",
+            "apps/web/app/api/mutations/useCommitLessonForm.ts",
+            "apps/web/app/api/utils/lessonAuthoring.ts",
+            "apps/api/src/lesson/**",
+            "apps/api/src/scorm/**"
+          ],
+          "goal": "Create a lesson and check its place in the course.",
+          "preconditions": [
+            "Use a synthetic editable course with a chapter and an account with permission to add a lesson."
+          ],
+          "actions": [
+            "Open the chapter on the course page and locate the six lesson types below the lesson list.",
+            "Choose Embed, type a title and enter an approved example resource URL.",
+            "Save and reopen the lesson from the sidebar."
+          ],
+          "outcomes": [
+            "The new lesson appears in the selected chapter and the saved resource is available when the author reopens the editor."
+          ]
+        },
+        {
+          "id": "edit-quiz-lesson-inline",
+          "title": "Edit quiz questions and settings on the lesson page",
+          "description": "Change an answer, add feedback and check the saved order.",
+          "audiences": [
+            "course-author"
+          ],
+          "featureRequirements": [],
+          "pageKeys": [
+            "admin.course.curriculum"
+          ],
+          "specPaths": [
+            "docs/specs/curriculum-lesson-builder-business-spec.md",
+            "docs/specs/lesson-delivery-learning-mode-business-spec.md",
+            "docs/specs/quiz-assessment-engine-business-spec.md"
+          ],
+          "watchPaths": [
+            "apps/web/app/modules/Courses/Lesson/**",
+            "apps/web/app/api/mutations/useSaveInlineQuiz.ts",
+            "apps/web/app/api/utils/lessonAuthoring.ts",
+            "apps/api/src/lesson/**",
+            "apps/api/src/quiz/**"
+          ],
+          "goal": "Maintain a quiz in the author view while preserving the learner version.",
+          "preconditions": [
+            "Use an editable synthetic course with a quiz and an authorized author in the base language."
+          ],
+          "actions": [
+            "Open a quiz from the course outline outside learning mode.",
+            "Insert a single-choice question, enter its answers, mark the correct one and write a feedback note.",
+            "Move the question, check the pass mark in quiz settings, then wait for the saved indicator and reload."
+          ],
+          "outcomes": [
+            "The order, answer key, note and passing threshold are preserved. Learners can only see feedback after grading when feedback is enabled."
+          ]
+        },
+        {
+          "id": "edit-video-captions",
+          "title": "Edit video captions",
+          "description": "Edit video captions in Mentingo.",
+          "audiences": [
+            "course-author"
+          ],
+          "featureRequirements": [],
+          "pageKeys": [
+            "admin.course.curriculum"
+          ],
+          "specPaths": [
+            "docs/specs/video-transcripts-business-spec.md"
+          ],
+          "watchPaths": [
+            "apps/web/app/components/VideoPlayer/**",
+            "apps/api/src/file/transcripts/**"
+          ],
+          "goal": "Edit video captions.",
+          "preconditions": [
+            "An accessible synthetic lesson contains a mixed Polish and English video with automatic translations enabled."
+          ],
+          "actions": [
+            "Open the video in the lesson editor.",
+            "Wait for video processing and automatic caption generation to finish.",
+            "Preview a timestamp and correct its wording.",
+            "Save and reopen the transcript.",
+            "Preview the translated captions after processing finishes."
+          ],
+          "outcomes": [
+            "The saved correction appears in the transcript."
+          ]
         }
       ],
       "videos": [
@@ -2255,6 +2398,24 @@
           "flowIds": [
             "configure-reviewer-grading"
           ]
+        },
+        {
+          "key": "course-authoring.inline-editing",
+          "title": "Create and edit lessons from the outline",
+          "description": "Save lesson content and quiz changes while protecting the learner's version.",
+          "flowIds": [
+            "edit-content-lesson-inline",
+            "add-lesson-from-outline",
+            "edit-quiz-lesson-inline"
+          ]
+        },
+        {
+          "key": "course-authoring.video-transcripts",
+          "title": "Edit video captions",
+          "description": "Edit video captions in Mentingo.",
+          "flowIds": [
+            "edit-video-captions"
+          ]
         }
       ]
     },
@@ -2272,7 +2433,8 @@
         "docs/specs/course-discussions-business-spec.md",
         "docs/specs/certificates-business-spec.md",
         "docs/specs/learning-time-tracking-business-spec.md",
-        "docs/specs/course-duration-estimates-business-spec.md"
+        "docs/specs/course-duration-estimates-business-spec.md",
+        "docs/specs/video-transcripts-business-spec.md"
       ],
       "watchPaths": [
         "apps/web/app/modules/Courses/**",
@@ -2896,6 +3058,38 @@
           "outcomes": [
             "The learner receives the final result; passing completes the lesson and feedback visibility follows course settings."
           ]
+        },
+        {
+          "id": "read-video-transcript",
+          "title": "Find a passage in a lesson video",
+          "description": "Find a passage in a lesson video in Mentingo.",
+          "audiences": [
+            "learner"
+          ],
+          "featureRequirements": [],
+          "pageKeys": [
+            "student.course"
+          ],
+          "specPaths": [
+            "docs/specs/video-transcripts-business-spec.md"
+          ],
+          "watchPaths": [
+            "apps/web/app/components/VideoPlayer/**",
+            "apps/api/src/file/transcripts/**"
+          ],
+          "goal": "Find a passage in a lesson video.",
+          "preconditions": [
+            "An accessible synthetic lesson contains a mixed Polish and English video with automatic translations enabled."
+          ],
+          "actions": [
+            "Enable captions on the lesson video.",
+            "Choose Polish or English and select a transcript language.",
+            "Search the transcript for a spoken phrase.",
+            "Select the matching timestamp."
+          ],
+          "outcomes": [
+            "The player seeks to the selected passage."
+          ]
         }
       ],
       "videos": [
@@ -2964,6 +3158,14 @@
           "flowIds": [
             "submit-reviewer-graded-quiz",
             "read-reviewed-quiz-result"
+          ]
+        },
+        {
+          "key": "course-learning.video-transcripts",
+          "title": "Find a passage in a lesson video",
+          "description": "Find a passage in a lesson video in Mentingo.",
+          "flowIds": [
+            "read-video-transcript"
           ]
         }
       ]
@@ -4854,6 +5056,7 @@
       "title": "AI mentor practice",
       "description": "Learn to use ai mentor practice.",
       "specPaths": [
+        "docs/specs/organization-settings-business-spec.md",
         "docs/specs/ai-mentor-lessons-business-spec.md"
       ],
       "watchPaths": [
@@ -4968,6 +5171,7 @@
             "ai-mentor"
           ],
           "specPaths": [
+            "docs/specs/organization-settings-business-spec.md",
             "docs/specs/ai-mentor-lessons-business-spec.md",
             "docs/specs/personal-dashboard-business-spec.md"
           ],
@@ -4984,10 +5188,10 @@
           "actions": [
             "Select the voice action on the dashboard’s prepared practice card and open the same attempt in full-screen voice mode.",
             "Grant only the test browser's microphone fixture and speak the staged response.",
-            "Inspect the transcript and mentor reply, then return to text mode."
+            "Inspect the transcript and mentor reply. With a simulated voice limit, show the warning and continue by text in the same attempt."
           ],
           "outcomes": [
-            "Voice exchange and transcript are visible without losing the practice."
+            "Voice exchange and transcript remain available when voice access ends. The learner sees no usage figures."
           ]
         },
         {
@@ -5595,7 +5799,7 @@
             "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
           ],
           "actions": [
-            "Open account settings and choose another supported interface language.",
+            "Open the Account tab in Settings and choose another supported interface language.",
             "Save if prompted and navigate to another app page.",
             "Return to the original recording language."
           ],
@@ -5635,7 +5839,7 @@
             "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
           ],
           "actions": [
-            "Open account settings.",
+            "Open the Account tab in Settings.",
             "Reset onboarding using the visible action and confirmation.",
             "Open an eligible learner page."
           ],
@@ -5675,7 +5879,7 @@
             "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
           ],
           "actions": [
-            "Open notification preferences in account settings.",
+            "Open the Notifications tab in Settings.",
             "Change a supported preference and save.",
             "Reopen settings."
           ],
@@ -5715,7 +5919,7 @@
             "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
           ],
           "actions": [
-            "Open the password controls in account settings.",
+            "Open the Security tab in Settings.",
             "Enter the current synthetic password and a new matching password.",
             "Save and sign in again with the new demo password."
           ],
@@ -5756,9 +5960,9 @@
             "Keep a seeded administrator session available; restore the isolated tenant's initial policy off camera."
           ],
           "actions": [
-            "Open Organization settings and inspect enabled login methods.",
-            "Change invite-only or SSO enforcement for a disposable isolated tenant.",
-            "Save and inspect the matching registration/login availability."
+            "Open the Login methods tab in Settings and inspect enabled login methods.",
+            "Switch a login method, or open the Organization tab and switch invite-only registration, for a disposable isolated tenant.",
+            "Inspect the matching registration/login availability."
           ],
           "outcomes": [
             "The chosen account-access policy takes effect."
@@ -5797,12 +6001,43 @@
             "Known test MFA secrets are available for any staged account required to verify."
           ],
           "actions": [
-            "Open organization security settings.",
+            "Open the Login methods tab in Settings and find the MFA requirement.",
             "Choose the roles that require MFA and save.",
             "Inspect the setting and its effect on a disposable matching account."
           ],
           "outcomes": [
             "The policy applies to the selected role without changing unrelated roles."
+          ]
+        },
+        {
+          "id": "request-voice-time",
+          "title": "Request more Voice Mentor time",
+          "description": "Request extra hours for the shared pool.",
+          "audiences": [
+            "administrator"
+          ],
+          "featureRequirements": [],
+          "pageKeys": [
+            "settings"
+          ],
+          "specPaths": [
+            "docs/specs/organization-settings-business-spec.md"
+          ],
+          "watchPaths": [
+            "apps/web/app/modules/Dashboard/Settings/**",
+            "apps/api/src/settings/**"
+          ],
+          "goal": "Ask for more voice time and verify the pending request.",
+          "preconditions": [
+            "Use an isolated organization with Voice Mentor enforcement enabled, settings access, no pending request and all email captured locally."
+          ],
+          "actions": [
+            "Open Organization settings and review Voice Mentor usage.",
+            "Request five shared hours and add an optional note.",
+            "Submit the request and verify the current allowance."
+          ],
+          "outcomes": [
+            "The pending request shows five hours and the allowance stays unchanged until approval."
           ]
         },
         {
@@ -5838,6 +6073,7 @@
           ],
           "actions": [
             "Open Organization settings.",
+            "When enabled, review Voice Mentor usage, remaining time and the renewal date.",
             "Adjust a supported age limit, default currency or parallel live-training limit.",
             "Save and reopen the settings."
           ],
@@ -5877,7 +6113,7 @@
             "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
           ],
           "actions": [
-            "Open platform customization.",
+            "Open the Platform appearance tab in Settings.",
             "Upload a neutral local logo or login/certificate background fixture.",
             "Save, inspect its visible use and remove or restore the disposable asset."
           ],
@@ -5917,7 +6153,7 @@
             "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
           ],
           "actions": [
-            "Open theme customization and change primary/contrast colors.",
+            "Open the Platform appearance tab in Settings and change primary/contrast colors.",
             "Preview then cancel the change.",
             "Choose another valid combination and save it."
           ],
@@ -5957,7 +6193,7 @@
             "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
           ],
           "actions": [
-            "Open the registration form builder.",
+            "Open the Organization tab in Settings and find the registration form builder.",
             "Add a localized checkbox, choose required/optional and reorder it.",
             "Save and inspect the isolated registration page."
           ],
@@ -6056,6 +6292,14 @@
             "change-account-password",
             "configure-login-policy",
             "configure-mfa-policy"
+          ]
+        },
+        {
+          "key": "personal-settings.voice-time",
+          "title": "Request Voice Mentor time",
+          "description": "Review usage and request more time.",
+          "flowIds": [
+            "request-voice-time"
           ]
         },
         {
@@ -6180,6 +6424,7 @@
       "title": "User profiles",
       "description": "Learn to use user profiles.",
       "specPaths": [
+        "docs/specs/user-profile-business-spec.md",
         "docs/specs/user-management-business-spec.md",
         "docs/specs/personal-dashboard-business-spec.md",
         "docs/specs/statistics-analytics-business-spec.md"
@@ -6203,6 +6448,7 @@
             "profiles"
           ],
           "specPaths": [
+            "docs/specs/user-profile-business-spec.md",
             "docs/specs/user-management-business-spec.md",
             "docs/specs/personal-dashboard-business-spec.md",
             "docs/specs/statistics-analytics-business-spec.md"
@@ -6219,7 +6465,8 @@
           ],
           "actions": [
             "Open the current person's profile from the account menu.",
-            "Inspect permitted identity and learning summary fields."
+            "Inspect permitted identity and learning summary fields.",
+            "Review badges and the most recently active courses in the learning history."
           ],
           "outcomes": [
             "The profile shows information allowed for the current viewer."
@@ -6237,12 +6484,14 @@
             "profiles"
           ],
           "specPaths": [
+            "docs/specs/user-profile-business-spec.md",
             "docs/specs/user-management-business-spec.md",
             "docs/specs/personal-dashboard-business-spec.md",
             "docs/specs/statistics-analytics-business-spec.md"
           ],
           "watchPaths": [
             "apps/web/app/modules/Profile/**",
+            "apps/web/app/modules/Dashboard/Settings/**",
             "apps/api/src/user/**",
             "apps/api/src/statistics/**",
             "apps/api/src/certificates/**"
@@ -6252,7 +6501,7 @@
             "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
           ],
           "actions": [
-            "Open own-profile editing.",
+            "Choose Edit profile on the own profile to open the Account tab in Settings.",
             "Change a supported biography or profile field and optionally a neutral avatar.",
             "Save and reopen the profile."
           ],
@@ -6272,6 +6521,7 @@
             "profiles"
           ],
           "specPaths": [
+            "docs/specs/user-profile-business-spec.md",
             "docs/specs/user-management-business-spec.md",
             "docs/specs/personal-dashboard-business-spec.md",
             "docs/specs/statistics-analytics-business-spec.md"
@@ -6288,7 +6538,7 @@
           ],
           "actions": [
             "Open own profile certificates.",
-            "Preview a seeded earned certificate and use its available download action."
+            "Preview a seeded earned certificate and use its available download and share actions."
           ],
           "outcomes": [
             "The authorized person can inspect their own earned certificate."
@@ -8257,7 +8507,7 @@
             "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
           ],
           "actions": [
-            "Open Categories and search/sort the list.",
+            "Choose Edit categories in the course catalogue and search/sort the list.",
             "Open a category to inspect its localized title."
           ],
           "outcomes": [
@@ -8525,7 +8775,7 @@
             "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
           ],
           "actions": [
-            "Open Groups and search/sort the list.",
+            "Open Users and groups, switch to Groups and search/sort the list.",
             "Select an individual group or visible range and open its details."
           ],
           "outcomes": [
@@ -8927,7 +9177,7 @@
             "Prepared synthetic conversations and saved evaluations exist; reviewing them must not call an AI provider."
           ],
           "actions": [
-            "Open AI Conversations.",
+            "Open AI Assistant and switch to All conversations.",
             "Filter by type, status, date or title and choose a staged conversation."
           ],
           "outcomes": [
@@ -9249,7 +9499,7 @@
             "The intended actor has the required permissions or verifier designation; all destructive targets are disposable. Never self-assess or record real personal documents."
           ],
           "actions": [
-            "Create a competency and select its category.",
+            "Open Catalog, create a competency and select its category.",
             "Add ordered named levels with course, document and observation conditions.",
             "Assign designated verifiers to manual conditions and save."
           ],
@@ -9312,7 +9562,7 @@
             "The intended actor has the required permissions or verifier designation; all destructive targets are disposable. Never self-assess or record real personal documents."
           ],
           "actions": [
-            "Create a named competency profile.",
+            "Open Competency profiles and create a named competency profile.",
             "Add competencies with their required levels and save.",
             "Edit a required level and save the active profile."
           ],
@@ -9662,7 +9912,7 @@
             "The intended actor has the required permissions or verifier designation; all destructive targets are disposable. Never self-assess or record real personal documents."
           ],
           "actions": [
-            "Open Settings and its expiry-warning section.",
+            "Open Setup and find the expiry-warning section.",
             "Configure the available reminder settings and save."
           ],
           "outcomes": [
@@ -9697,7 +9947,7 @@
           ],
           "actions": [
             "Open the creator and request a role profile with observable competency levels.",
-            "Watch the competency rows appear, take control of the draft, and adjust a proposed requirement in the existing editor.",
+            "Watch the competency cards appear, take control of the draft, and adjust a proposed requirement in the existing editor.",
             "Reopen the draft from Chats, open Changes, review the affected people, confirm any verifiers and apply."
           ],
           "outcomes": [

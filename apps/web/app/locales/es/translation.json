@@ -1,4 +1,72 @@
 {
+  "videoText": {
+    "original": "Original",
+    "captionLanguage": "Idioma de los subtítulos",
+    "translate": "Traducir subtítulos",
+    "translating": "Traduciendo subtítulos…",
+    "retryTranslation": "Reintentar traducción",
+    "translationHint": "Guardar el original regenera los subtítulos en polaco e inglés.",
+    "captions": "Subtítulos",
+    "off": "Desactivados",
+    "appearance": "Apariencia",
+    "reset": "Restablecer",
+    "speed": "Velocidad de reproducción",
+    "title": "Transcripción",
+    "copy": "Copiar transcripción",
+    "search": "Buscar en la transcripción",
+    "empty": "Sin resultados",
+    "follow": "Seguir la reproducción",
+    "waiting": "Esperando a que se procese el vídeo…",
+    "processing": "Generando subtítulos…",
+    "error": "No se pudo guardar. Actualiza la página e inténtalo de nuevo.",
+    "edit": "Editar subtítulos",
+    "retry": "Reintentar",
+    "generate": "Generar subtítulos",
+    "savedCaptions": "Subtítulos actuales",
+    "importedCaptions": "Archivo importado",
+    "replaceHint": "Los subtítulos actuales se conservarán hasta que elijas «Reemplazar subtítulos».",
+    "replaceCaptions": "Reemplazar subtítulos",
+    "import": "Importar VTT o SRT",
+    "invalid": "Comprueba el formato y los tiempos (máx. 2 MB).",
+    "editor": "Subtítulos y transcripción",
+    "shared": "Los cambios se aplican donde se utilice este vídeo.",
+    "language": "Idioma del audio",
+    "download": "Descargar VTT",
+    "cancel": "Cancelar",
+    "save": "Guardar cambios"
+  },
+  "voiceLimits": {
+    "request": {
+      "title": "Solicitar más tiempo",
+      "intro": "¿Cuántas horas adicionales de Voice Mentor necesita tu organización este periodo?",
+      "pool": "Horas adicionales",
+      "notes": "Notas (opcional)",
+      "confirm": "Confirmaremos el precio por correo. Enviar la solicitud es gratis.",
+      "send": "Enviar solicitud",
+      "pending": "Solicitud recibida",
+      "error": "No pudimos confirmar la solicitud. Actualiza la página para consultar su estado."
+    },
+    "name": "Voice Mentor",
+    "warning": "Queda poco tiempo de voz.",
+    "grace": "Termina tu idea antes de que finalice el modo de voz.",
+    "contactAdmin": "Pide al administrador que revise tu límite de voz.",
+    "viewUsage": "Ver uso de voz",
+    "blocked": "El modo de voz no está disponible en este momento.",
+    "wrappingUp": "Has alcanzado el límite de tiempo de voz",
+    "afterGrace": "Puedes seguir escribiendo en este chat.",
+    "ended": "La conversación de voz terminó porque se alcanzó el límite de tiempo.",
+    "continueHere": "Escribe tu próximo mensaje abajo para continuar la conversación.",
+    "base": "Cuota base",
+    "adjustment": "Ajustes",
+    "total": "Cuota total",
+    "used": "Usado",
+    "remaining": "Restante",
+    "individual": "Por persona",
+    "renewal": "Renovación",
+    "trial": "Fin de la prueba",
+    "updated": "Actualizado",
+    "unavailable": "El uso de voz no está disponible temporalmente."
+  },
   "aiPerson": {
     "referenceUnavailable": "Esta persona no está disponible en esta conversación. Usa @ para seleccionar a alguien disponible.",
     "choose": "Selecciona a una persona o elimina @ para enviar",
@@ -83,7 +151,6 @@
     "templateShared": "Editar la plantilla compartida",
     "draftSaving": "Guardando el borrador privado…",
     "draftSaveFailed": "No se pudo guardar el último cambio",
-    "draftTotal": "Total en el borrador: {{count}}",
     "applyGuidance": "Revisa el borrador y consulta el impacto de los cambios. Después, aplica los cambios seleccionados.",
     "reconnect": "Conexión interrumpida. Se muestra el último borrador recibido.",
     "confirmShared": "Aplicar cambios a {{name}} en estas automatizaciones: {{automations}}",
@@ -159,7 +226,16 @@
       "untrustedDirectory": "Esta cuenta no pertenece al directorio de Entra ID de su organización.",
       "save": "No se pudieron guardar los métodos de acceso.",
       "load": "No se pudieron cargar los métodos de acceso."
-    }
+    },
+    "methodDescriptions": {
+      "password": "Correo electrónico y contraseña",
+      "magicLink": "Enlace de acceso de un solo uso por correo, sin contraseña",
+      "google": "Cuenta de Google Workspace",
+      "microsoft": "Cuenta de Microsoft 365",
+      "slack": "Cuenta del espacio de trabajo de Slack",
+      "entraId": "Inicio de sesión único para toda la organización"
+    },
+    "requiresConfiguration": "Requiere configuración en el entorno"
   },
   "mcpConnection": {
     "platformLogo": "Logotipo de la plataforma",
@@ -221,7 +297,9 @@
       "accessDenied": "No tienes permiso para exportar este contenido.",
       "liveTrainingIncomplete": "Una formación en vivo vinculada a este curso está incompleta y no se puede exportar.",
       "courseNotFound": "No se encontró el curso que se va a exportar.",
-      "categoryNotFound": "No se encontró la categoría del curso."
+      "categoryNotFound": "No se encontró la categoría del curso.",
+      "assetTooLarge": "Los archivos del curso son demasiado grandes para un paquete de Mentingo.",
+      "archiveTooLarge": "El paquete de Mentingo es demasiado grande."
     },
     "progress": {
       "waiting": "Esperando para empezar…",
@@ -251,14 +329,10 @@
     "session": "Sesión",
     "context": "Contexto",
     "activity": "Actividad",
-    "filters": "Filtros",
     "details": "Detalles",
-    "selectConversation": "Selecciona una conversación",
-    "pageSize": "Conversaciones por página",
     "conversation": "Conversación",
     "source": "Curso",
     "view": "Ver conversación",
-    "title": "Conversaciones con IA",
     "description": "Revisa sesiones de práctica y lecciones con el mentor de IA.",
     "owner": "Usuario",
     "loading": "Cargando…",
@@ -594,7 +668,8 @@
           "empty": "No tienes cursos en progreso.",
           "nextLesson": "Siguiente: {{title}}",
           "openCourse": "Abrir curso",
-          "viewAll": "{{count}} cursos en progreso"
+          "viewAll": "{{count}} cursos en progreso",
+          "resume": "Continuar"
         },
         "requiredCourse": {
           "description": "Todos los cursos obligatorios pendientes",
@@ -710,7 +785,8 @@
         "dueSoonTitle": "Cursos obligatorios próximos a vencer",
         "goToCourse": "Ir al curso",
         "affected_one": "{{count}} alumno afectado",
-        "affected_other": "{{count}} alumnos afectados"
+        "affected_other": "{{count}} alumnos afectados",
+        "courseCounts": "Vencidos: {{overdue}} · Próximos: {{dueSoon}}"
       },
       "incomplete_courses": {
         "title": "Cursos incompletos",
@@ -761,6 +837,17 @@
       "gamification": {
         "title": "Nivel y logros"
       }
+    },
+    "kpis": {
+      "details": "Detalles",
+      "activeLearnersCaption": "de todos los alumnos",
+      "coursesAtRisk": "Cursos con plazos en riesgo",
+      "coursesAtRiskCaption": "vencidos o próximos a vencer"
+    },
+    "courses": {
+      "title": "Tus cursos",
+      "description": "En curso y asignados",
+      "assigned": "Asignado"
     }
   },
   "todoTasks": {
@@ -846,6 +933,11 @@
     "send": "Enviar"
   },
   "common": {
+    "unsavedChanges": {
+      "title": "Cambios sin guardar",
+      "message": "Tienes cambios sin guardar. Si sales ahora, se perderán.",
+      "leave": "Salir sin guardar"
+    },
     "button": {
       "previous": "Anterior",
       "next": "Siguiente",
@@ -1024,7 +1116,8 @@
     "error": {
       "fileRequired": "El archivo es obligatorio",
       "assetNotFound": "Recurso no encontrado",
-      "entityNotFound": "Entidad no encontrada"
+      "entityNotFound": "Entidad no encontrada",
+      "assetUsedByPublishedCourseVersion": "Este archivo se usa en una versión del curso que los estudiantes han empezado, por lo que no se puede eliminar."
     }
   },
   "adminCourseDuplication": {
@@ -1239,7 +1332,6 @@
     }
   },
   "navigationSideBar": {
-    "ai": "AI",
     "aiAssistant": "Asistente de IA",
     "settings": "Configuración",
     "logout": "Cerrar sesión",
@@ -1261,6 +1353,7 @@
     "categories": "Categorías",
     "users": "Usuarios",
     "groups": "Grupos",
+    "usersAndGroups": "Usuarios y grupos",
     "articles": "Base de conocimientos",
     "news": "Noticias",
     "providerInformation": "Información",
@@ -1284,7 +1377,12 @@
     "reports": "Informes",
     "leaderboards": "Clasificaciones",
     "gamification": "Gamificación",
-    "forum": "Foro"
+    "forum": "Foro",
+    "aiMentorCard": {
+      "title": "Practica con el Mentor de IA",
+      "description": "Ensaya una conversación difícil antes de tenerla.",
+      "action": "Empezar"
+    }
   },
   "microsoftCalendar": {
     "title": "Calendario de Microsoft",
@@ -2011,7 +2109,11 @@
         "slack_authorization": "Slack OAuth",
         "openAI": "OpenAI",
         "luma": "Luma",
-        "livekit": "LiveKit"
+        "livekit": "LiveKit",
+        "competencies": "Competencias",
+        "google_calendar": "Google Calendar",
+        "entra_id_authorization": "Microsoft Entra ID",
+        "google_workspace_directory_sync": "Sincronización del directorio de Google Workspace"
       },
       "serviceDescriptions": {
         "phishing": "Realiza ejercicios controlados y asigna formación tras acciones de riesgo.",
@@ -2024,7 +2126,11 @@
         "slack_authorization": "Permitir que los usuarios inicien sesión con su cuenta Slack",
         "openAI": "Habilitar las funciones de AI Mentor",
         "luma": "Habilite las funciones de generación de cursos de IA",
-        "livekit": "Configura LiveKit para habilitar sesiones de vídeo de formación en vivo en línea. Sin él, solo estarán disponibles las formaciones presenciales."
+        "livekit": "Configura LiveKit para habilitar sesiones de vídeo de formación en vivo en línea. Sin él, solo estarán disponibles las formaciones presenciales.",
+        "competencies": "Sigue los perfiles de competencias y las evaluaciones de las personas de tu organización.",
+        "google_calendar": "Sincroniza las formaciones en directo con los calendarios de Google.",
+        "entra_id_authorization": "Permite iniciar sesión con el directorio Entra ID de tu organización",
+        "google_workspace_directory_sync": "Sincroniza usuarios y grupos desde Google Workspace."
       }
     }
   },
@@ -2311,7 +2417,7 @@
       "status": "Estado",
       "sharedCourse": "Compartido",
       "createdAt": "Creado en",
-      "duration": "Duración"
+      "enrolled": "Inscritos"
     },
     "lessonCard": {
       "mappedTypes": {
@@ -2774,7 +2880,6 @@
     "managedGroupsTooltip": "Los grupos seleccionados determinan qué cursos, progreso, resultados, tiempo de aprendizaje y certificados de los alumnos puede ver este usuario como gestor de grupo.",
     "editUserHeader": "Información del usuario",
     "tabs": {
-      "information": "Información del usuario",
       "permissions": "Permisos"
     },
     "permissions": {
@@ -2813,9 +2918,9 @@
     },
     "breadcrumbs": {
       "users": "Usuarios",
-      "userDetails": "Detalles del usuario",
       "back": "Atrás"
-    }
+    },
+    "noCertificates": "Aún no hay certificados."
   },
   "adminEnvsView": {
     "overview": {
@@ -3062,7 +3167,12 @@
       "createNew": "Crear nuevo",
       "editGroup": "Editar grupo",
       "back": "Atrás"
-    }
+    },
+    "memberCount_one": "{{count}} persona",
+    "memberCount_many": "{{count}} personas",
+    "memberCount_other": "{{count}} personas",
+    "members": "Miembros",
+    "membersEmpty": "Todavía no hay nadie en este grupo."
   },
   "enrollCourseView": {
     "toast": {
@@ -3536,6 +3646,7 @@
           "lessonUpdatedSuccessfully": "Lección actualizada con éxito",
           "lessonDeletedSuccessfully": "Lección eliminada exitosamente",
           "lessonDeleteError": "No se pudo eliminar la lección",
+          "contentLessonConflict": "Esta lección cambió mientras la editabas. Copia tus cambios y vuelve a abrir la lección para ver la última versión.",
           "contentLessonUpdatedSuccessfully": "Lección de contenido actualizada con éxito",
           "fileLessonUpdatedSuccessfully": "Elemento de archivo actualizado correctamente",
           "questionOptionsUpdatedSuccessfully": "Opciones de preguntas actualizadas exitosamente",
@@ -4337,6 +4448,7 @@
       "title": "Crear nuevo idioma",
       "description": "¿Está seguro de que desea crear un nuevo idioma para este curso?",
       "success": "Idioma creado exitosamente",
+      "addedToDraft": "Idioma añadido a un borrador de la próxima versión. Estará disponible cuando se publique el borrador.",
       "alreadyExists": "Este idioma ya existe.",
       "editConstraints": "En idiomas distintos de {{baseLanguage}}, no puede crear nuevas lecciones, capítulos ni agregar nuevas preguntas a los cuestionarios."
     },
@@ -4491,6 +4603,11 @@
       "providerNotConfigured": "Este método de inicio de sesión aún no está configurado. Ponte en contacto con tu administrador.",
       "providerError": "No pudimos obtener los datos de tu cuenta del proveedor de inicio de sesión. Inténtalo de nuevo.",
       "unknown": "No se pudo iniciar sesión. Inténtalo de nuevo."
+    },
+    "subHeader": "Inicia sesión para volver a tus cursos.",
+    "panel": {
+      "title": "Aprendizaje que se queda contigo",
+      "description": "Tus cursos, plazos y progreso en un solo lugar."
     }
   },
   "magicLinkView": {
@@ -4613,6 +4730,177 @@
     }
   },
   "studentLessonView": {
+    "completionNote": {
+      "auto": "Esta lección se completa automáticamente al abrirla.",
+      "video": "Esta lección se completa automáticamente al ver el vídeo hasta el final.",
+      "media": "Esta lección se completa automáticamente al ver o escuchar todo el material obligatorio."
+    },
+    "lessonKicker": {
+      "chapter": "Capítulo {{number}}",
+      "lessonOf": "Lección {{current}} de {{total}}"
+    },
+    "topBar": {
+      "courseKicker": "Curso",
+      "backToCourse": "Volver al contenido del curso"
+    },
+    "editMode": {
+      "blockActions": {
+        "label": "Acciones del bloque",
+        "changeType": "Cambiar el tipo de bloque",
+        "moveUp": "Mover hacia arriba",
+        "moveDown": "Mover hacia abajo",
+        "ai": "Comentario para la IA",
+        "edit": "Editar",
+        "delete": "Eliminar bloque"
+      },
+      "title": "Modo de edición",
+      "hint": "activa el modo de aprendizaje para ver la lección como estudiante",
+      "addBlock": "Añadir bloque",
+      "blockTypes": {
+        "quote": "Cita",
+        "image": "Imagen",
+        "video": "Vídeo",
+        "assetLibrary": "Biblioteca de recursos",
+        "bulletList": "Lista con viñetas",
+        "orderedList": "Lista numerada"
+      },
+      "newQuestion": {
+        "titlePlaceholder": "Escribe la pregunta",
+        "answerPlaceholder": "Escribe una respuesta",
+        "title": "Nueva pregunta",
+        "option": "Respuesta {{number}}",
+        "blanks": "Completa la frase con {{blank}}.",
+        "pair": "Par {{number}}"
+      },
+      "questionActions": {
+        "label": "Acciones de la pregunta",
+        "delete": "Eliminar pregunta"
+      },
+      "answerEditor": {
+        "drag": "Arrastra para cambiar el orden",
+        "correct": "Correcta",
+        "feedback": "Comentario",
+        "feedbackPlaceholder": "Por ejemplo, explica por qué la respuesta es correcta o incorrecta",
+        "delete": "Eliminar respuesta",
+        "add": "Añadir respuesta",
+        "pairPlaceholder": "Palabra correspondiente",
+        "trueLabel": "Verdadero",
+        "falseLabel": "Falso"
+      },
+      "imageEditor": {
+        "dropHint": "Arrastra una imagen aquí o haz clic para elegir una",
+        "change": "Cambiar imagen",
+        "ai": "Generar imagen con IA",
+        "aiPlaceholder": "Describe la imagen, por ejemplo, un esquema sencillo del ciclo del agua",
+        "generating": "La IA está creando la imagen…",
+        "label": "Imagen de la pregunta"
+      },
+      "fillInBlanks": {
+        "removeWord": "Eliminar palabra",
+        "sentencePlaceholder": "Escribe la frase aquí",
+        "newWordPlaceholder": "Nueva palabra"
+      },
+      "questionFeedback": {
+        "add": "Añadir comentario",
+        "optional": "(opcional)",
+        "placeholder": "Por ejemplo, qué deben aprender los estudiantes con esta pregunta"
+      },
+      "addLesson": {
+        "label": "Añadir lección:",
+        "added": "Lección añadida: {{type}}",
+        "newLesson": "Nueva lección"
+      },
+      "quizSettings": {
+        "title": "Configuración de la prueba",
+        "open": "Configuración",
+        "done": "Listo",
+        "thresholdLabel": "Nota mínima",
+        "threshold": "{{value}} %",
+        "timeLabel": "Tiempo límite",
+        "timeLimit": "{{minutes}} min",
+        "noLimit": "Sin límite",
+        "attemptsLabel": "Límite de intentos",
+        "attempts": "{{count}}, luego un bloqueo de {{hours}} h",
+        "orderLabel": "Orden de las preguntas",
+        "orderAuthor": "Como en la prueba",
+        "orderRandom": "Aleatorio",
+        "feedbackLabel": "Comentarios",
+        "feedbackFull": "Puntuación y mensajes",
+        "noMessagesWarning": "No se han escrito mensajes",
+        "feedbackScoreOnly": "Solo puntuación",
+        "feedbackNone": "Ninguno"
+      },
+      "draftLesson": {
+        "chapter": "Capítulo {{number}}",
+        "titlePlaceholder": "Título de la lección"
+      },
+      "aiNotes": {
+        "panelTitle": "Asistente de IA",
+        "emptyNotes": "Indica qué quieres cambiar en la lección o selecciona un texto y añade un comentario. La IA te propondrá un cambio directamente en el texto.",
+        "comment": "Comentar",
+        "commentLabel": "Comentario para la IA",
+        "commentPlaceholder": "¿Qué quieres cambiar aquí?",
+        "addComment": "Añadir comentario",
+        "removeNote": "Eliminar comentario",
+        "proposalReady": "Propuesta en la lección · versión {{version}}",
+        "proposalsCount_one": "{{count}} propuesta",
+        "proposalsCount_other": "{{count}} propuestas",
+        "acceptAll": "Aceptar todas",
+        "rejectAll": "Rechazar todas",
+        "accept": "Aceptar",
+        "reject": "Rechazar",
+        "refine": "Pedir cambios",
+        "refinePlaceholder": "Pide otros cambios, por ejemplo, que sea aún más breve",
+        "wholeLesson_one": "Lección completa · {{count}} párrafo",
+        "wholeLesson_other": "Lección completa · {{count}} párrafos",
+        "lessonPlaceholder": "Indica qué quieres modificar en toda la lección",
+        "quizScope": "Prueba completa",
+        "quizEmpty": "Indica qué quieres cambiar en la prueba. Puedes añadir preguntas, simplificarlas o cambiar las respuestas.",
+        "quizPlaceholder": "Indica qué quieres modificar en la prueba",
+        "writing": "La IA está escribiendo…",
+        "thinking_one": "La IA está revisando {{count}} fragmento…",
+        "thinking_other": "La IA está revisando {{count}} fragmentos…"
+      }
+    },
+    "inline": {
+      "authorView": "Vista de autor",
+      "autosave": "Los cambios se guardan automáticamente.",
+      "title": "Título de la lección",
+      "body": "Contenido de la lección",
+      "loading": "Cargando el editor…",
+      "unavailable": "La edición no está disponible. Solo puedes leer la lección.",
+      "draft": "Borrador del curso",
+      "presence": "También edita",
+      "presenceOwnTab": "Tienes esta lección abierta en otra pestaña",
+      "dirty": "Cambios sin guardar",
+      "saving": "Guardando…",
+      "saved": "Guardado",
+      "error": "No se pudieron guardar los cambios.",
+      "retry": "Reintentar",
+      "invalidContent": "Introduce un título para la lección.",
+      "conflict": "Alguien cambió el mismo campo. Revisa la versión guardada y elige qué cambios conservar.",
+      "latest": "Usar la guardada",
+      "keep": "Conservar la mía",
+      "versionChanged": "La versión o tu acceso ha cambiado. Copia el texto sin guardar antes de recargar.",
+      "copy": "Copiar mi texto",
+      "copied": "Se ha copiado tu texto.",
+      "copyError": "No se pudo copiar tu texto.",
+      "reload": "Descartar y recargar",
+      "restore": "Restaurar",
+      "discard": "Descartar cambios",
+      "conflictTitle": "Otra persona también lo editó",
+      "conflictHint": "Las diferencias están marcadas en la lección. Elige la versión que quieres conservar.",
+      "lockedTitle": "La edición está en pausa",
+      "lockedHint": "La versión del curso o tu acceso ha cambiado. Recarga la página para continuar.",
+      "errorHint": "Tu texto sigue aquí. Inténtalo de nuevo o vuelve a la última versión guardada.",
+      "recoverTitle": "Tienes cambios sin guardar",
+      "recoverHint": "Se guardaron en este navegador. Recupéralos para continuar donde lo dejaste.",
+      "invalidQuiz": "Revisa las preguntas marcadas abajo.",
+      "lockedUnsavedHint": "La versión del curso o tu acceso ha cambiado, por lo que los cambios de abajo no se guardaron. Cópialos si los necesitas.",
+      "loadLatest": "Recargar",
+      "otherDifferences": "También hay otras diferencias, como los comentarios de las respuestas o los ajustes.",
+      "removedMedia": "La versión guardada tiene aquí contenido multimedia"
+    },
     "error": {
       "loginTitle": "Inicia sesión para acceder a la lección",
       "loginDescription": "Inicia sesión o crea una cuenta para continuar a la lección.",
@@ -4752,6 +5040,15 @@
       "autoplay": "Reproducción automática"
     },
     "sideSection": {
+      "chapterLessonCount": "{{completed}}/{{total}} lecciones",
+      "quizQuestionCount_one": "{{count}} pregunta",
+      "quizQuestionCount_other": "{{count}} preguntas",
+      "legend": {
+        "completed": "Completada",
+        "inProgress": "En curso",
+        "todo": "Pendiente",
+        "locked": "Bloqueada"
+      },
       "header": "Tabla de contenido:",
       "other": {
         "courseProgress": "Progreso del curso:"
@@ -4828,6 +5125,7 @@
       "overviewAriaLabel": "Progreso de los medios de la lección"
     },
     "navigation": {
+      "label": "Navegación por las lecciones",
       "previousLesson": "Lección anterior",
       "nextLesson": "Siguiente lección"
     }
@@ -5047,10 +5345,13 @@
     },
     "tabs": {
       "account": "Cuenta",
-      "integrations": "Integraciones",
+      "notifications": "Notificaciones",
+      "security": "Seguridad",
       "organization": "Organización",
+      "loginMethods": "Métodos de inicio de sesión",
       "platformCustomization": "Personalización de la plataforma",
-      "features": "Funciones"
+      "features": "Funciones",
+      "integrations": "Integraciones"
     },
     "breadcrumbs": {
       "settings": "Configuración"
@@ -5065,6 +5366,44 @@
       "newsSettingUpdatedSuccessfully": "Configuración de noticias actualizada exitosamente",
       "articlesSettingUpdatedSuccessfully": "La configuración de la base de conocimientos se actualizó correctamente",
       "learningPathsUpdatedSuccessfully": "La configuración de las rutas de desarrollo se actualizó correctamente"
+    },
+    "account": {
+      "personalDetails": {
+        "title": "Datos personales",
+        "description": "Tu nombre, foto y descripción son visibles para otros participantes en los debates."
+      },
+      "photo": {
+        "label": "Foto",
+        "hint": "JPG, PNG o WEBP, hasta {{maxSize}}",
+        "currentPhoto": "Foto actual",
+        "newPhoto": "Nueva foto: guarda para aplicarla",
+        "noPhoto": "Aún no hay foto",
+        "change": "Cambiar",
+        "remove": "Eliminar foto",
+        "cropTitle": "Recorta tu foto",
+        "apply": "Aplicar",
+        "tooLarge": "El archivo es demasiado grande. El tamaño máximo es {{maxSize}}."
+      },
+      "field": {
+        "firstName": "Nombre",
+        "lastName": "Apellido",
+        "about": "Sobre mí",
+        "contactEmailHint": "Dirección de contacto visible en tu perfil"
+      },
+      "validation": {
+        "nameRequired": "Este campo es obligatorio"
+      },
+      "saveChanges": "Guardar cambios",
+      "languageRegion": {
+        "title": "Idioma",
+        "description": "Idioma de la interfaz, también usado en cursos disponibles en varios idiomas.",
+        "interfaceLanguage": "Idioma de la interfaz"
+      },
+      "introduction": {
+        "title": "Introducción",
+        "description": "Una breve guía de la plataforma que ves tras tu primer inicio de sesión.",
+        "button": "Mostrar la introducción de nuevo"
+      }
     }
   },
   "certificateBackgroundUpload": {
@@ -5180,8 +5519,13 @@
       "linkOnlyHint": "Texto sin formato solo con enlaces.",
       "addLink": "Agregar enlace",
       "archive": "Archivo",
-      "restore": "Restaurar"
-    }
+      "restore": "Restaurar",
+      "missingLanguages": "Añade una etiqueta en: {{languages}}"
+    },
+    "sectionTitle": "Registro",
+    "sectionDescription": "Quién puede unirse a la plataforma y cómo.",
+    "inviteOnlyTitle": "Registro solo por invitación",
+    "inviteOnlyDescription": "Solo las personas invitadas por un administrador pueden crear una cuenta"
   },
   "mfa": {
     "setup": {
@@ -5209,9 +5553,9 @@
     }
   },
   "MFAEnforcementView": {
-    "header": "Aplicación de autenticación multifactor basada en roles",
+    "header": "MFA obligatoria",
     "subHeader": "Aplicar MFA para roles de usuario específicos",
-    "description": "Esta configuración le permite aplicar la autenticación multifactor (MFA) para roles de usuario específicos dentro de su organización.",
+    "description": "Roles que deben iniciar sesión con un código de una aplicación de autenticación.",
     "roles": {
       "admin": "Administrador",
       "student": "Estudiante",
@@ -5376,6 +5720,14 @@
     "deleteDialog": {
       "title": "Eliminar anuncio",
       "description": "Este anuncio será eliminado para todos."
+    },
+    "days": {
+      "today": "Hoy",
+      "yesterday": "Ayer"
+    },
+    "settingsCard": {
+      "title": "Ajustes de notificaciones",
+      "action": "Cambiar ajustes"
     }
   },
   "platformLogo": {
@@ -5412,7 +5764,11 @@
   },
   "brandingImages": {
     "title": "Imágenes de marca",
-    "description": "Logotipos e imágenes de fondo usados en la plataforma, la página de inicio de sesión y los certificados."
+    "description": "Logotipos e imágenes de fondo usados en la plataforma, la página de inicio de sesión y los certificados.",
+    "change": "Cambiar",
+    "upload": "Subir",
+    "currentImage": "Imagen actual",
+    "noImage": "No se ha subido ninguna imagen"
   },
   "organizationTheme": {
     "title": "Tema de organización",
@@ -5572,11 +5928,16 @@
       "resourceNotFound": "Recurso no encontrado",
       "successfullyDeletedFile": "Archivo eliminado exitosamente"
     },
-    "addButton": "Agregar nuevo archivo"
+    "addButton": "Agregar nuevo archivo",
+    "dropzone": {
+      "title": "Añadir otro archivo",
+      "hint": "PDF · {{current}} de {{max}} archivos"
+    }
   },
   "richTextEditor": {
     "placeholder": {
-      "lineHint": "Pegue un enlace YouTube/Vimeo/Canva, agregue documentos Google o cargue un archivo."
+      "lineHint": "Pegue un enlace YouTube/Vimeo/Canva, agregue documentos Google o cargue un archivo.",
+      "emptyBlock": "Escribe algo…"
     },
     "upload": {
       "videoProgress": "Subiendo vídeo..."
@@ -5767,6 +6128,7 @@
       "insert": "Insertar",
       "delete": "Eliminar",
       "columns": {
+        "actions": "Acciones",
         "asset": "Recurso"
       },
       "visibility": {
@@ -5917,10 +6279,11 @@
       "lockedDescription": "Termina el curso anterior para desbloquearlo."
     },
     "detail": {
-      "courses": "Cursos en este camino",
       "courseTitle": "Curso {{number}}",
       "completedAt": "Completado {{date}}",
-      "emptyCourses": "Esta ruta de desarrollo aún no incluye ningún curso."
+      "emptyCourses": "Esta ruta de desarrollo aún no incluye ningún curso.",
+      "showAll": "Mostrar todos ({{total}})",
+      "showFewer": "Mostrar menos"
     },
     "enrollment": {
       "manage": "Inscribirse",
@@ -5989,8 +6352,7 @@
     "importPackage": {
       "title": "Importar ruta de desarrollo"
     },
-    "description": "Administre metadatos de ruta, configuración de secuencia, cursos ordenados, inscripción, exportaciones y certificados.",
-    "summary": "Las rutas de desarrollo de {{count}} están disponibles en este espacio de trabajo.",
+    "description": "Varios cursos en un orden fijo. Asigne una ruta a personas y grupos igual que un curso.",
     "breadcrumbs": {
       "learningPaths": "Rutas de desarrollo",
       "create": "Crear",
@@ -6080,8 +6442,8 @@
       "delete": "Eliminar curso",
       "order": "Orden",
       "course": "Curso",
-      "chapter_one": "Capítulo {{count}}",
-      "chapter_other": "Capítulos {{count}}",
+      "chapter_one": "{{count}} capítulo",
+      "chapter_other": "{{count}} capítulos",
       "empty": "Aún no se han agregado cursos a esta ruta de desarrollo.",
       "saveFirst": "Guarde la ruta de desarrollo antes de agregar cursos.",
       "unknownCourse": "Detalles del curso no disponibles"
@@ -6705,10 +7067,6 @@
     "breadcrumbs": {
       "activityLogs": "Registros de actividad"
     },
-    "emptyState": {
-      "title": "No se encontraron registros de actividad.",
-      "description": "Cuando ocurran acciones en la plataforma, aparecerán aquí."
-    },
     "details": {
       "before": "Antes",
       "after": "Después",
@@ -6719,12 +7077,18 @@
     },
     "fallbacks": {
       "unknown": "Desconocido",
-      "nameUnavailable": "Nombre no disponible",
-      "notAvailable": "N/D"
+      "nameUnavailable": "Nombre no disponible"
+    },
+    "resourceSummaries": {
+      "platformSettings": "Configuración de la plataforma",
+      "courses_one": "{{count}} curso",
+      "courses_many": "{{count}} cursos",
+      "courses_other": "{{count}} cursos",
+      "users_one": "{{count}} usuario",
+      "users_many": "{{count}} usuarios",
+      "users_other": "{{count}} usuarios"
     },
     "labels": {
-      "action": "Acción:",
-      "entity": "Recurso:",
       "resource": "Recurso:"
     },
     "actions": {
@@ -6767,7 +7131,11 @@
       "play_scorm": "SCORM reproducido",
       "complete_scorm": "SCORM completado",
       "export": "Exportado",
-      "import": "Importado"
+      "import": "Importado",
+      "start_course_draft": "Borrador del curso iniciado",
+      "publish_course_version": "Versión del curso publicada",
+      "discard_course_draft": "Borrador del curso descartado",
+      "force_course_version_switch": "Participantes pasados a la versión más reciente del curso"
     },
     "entity": {
       "automation": "Automatización",
@@ -6793,13 +7161,6 @@
       "global_settings": "Configuración"
     },
     "table": {
-      "datetime": "Fecha y hora",
-      "email": "Correo electrónico",
-      "action": "Acción",
-      "resource": "Recurso",
-      "resourceName": "Nombre del recurso",
-      "details": "Detalles",
-      "showDetails": "Mostrar detalles",
       "loading": "Cargando registros de actividad...",
       "empty": "No se encontraron registros de actividad."
     }
@@ -7322,6 +7683,7 @@
       "deepResearchAllowed": "Investigación profunda activada",
       "deepResearchDenied": "Investigación profunda rechazada",
       "answer": "Responder",
+      "useAttachedFiles": "Usa los archivos adjuntos para responder a esta pregunta.",
       "questionAnswered": "Respondida",
       "questionOther": "Otra respuesta…",
       "questionSuggestions": "Sugerencias",
@@ -8039,7 +8401,8 @@
     "activity": {
       "clicked": "Hizo clic en el enlace",
       "submitted": "Envió datos"
-    }
+    },
+    "latestCampaign": "Última campaña · {{name}}"
   },
   "reports": {
     "courseResults": {
@@ -8457,19 +8820,18 @@
       "archived": "Archivada"
     },
     "table": {
-      "name": "Nombre de la automatización",
       "status": "Estado",
       "trigger": "Disparador",
       "actions": "Acciones",
       "updatedAt": "Actualizado",
-      "menu": "Menú",
       "manage": "Gestionar",
       "empty": "No hay automatizaciones definidas. Haga clic en Crear automatización para agregar la primera.",
       "emptyFiltered": "Ninguna automatización coincide con los filtros actuales. Intente ajustar la búsqueda o el filtro de estado.",
       "emailCount_one": "{{count}} correo",
       "emailCount_other": "{{count}} correos",
       "runSuccess": "Completado con éxito",
-      "runFailed": "Ocurrió un error"
+      "runFailed": "Ocurrió un error",
+      "emailCount_many": "{{count}} correos"
     },
     "drawer": {
       "title": "Detalles de la automatización",
@@ -8522,6 +8884,11 @@
         "success": "Se generaron {{created}} automatizaciones (se omitieron {{skipped}} existentes).",
         "error": "No se pudieron generar las automatizaciones predeterminadas."
       }
+    },
+    "card": {
+      "when": "Cuando",
+      "then": "Entonces",
+      "active": "{{name}}: activa"
     }
   },
   "automationBuilder": {
@@ -8682,7 +9049,9 @@
       "discussionReply": "Nuevas respuestas en una discusión",
       "tenantUserCapacity": "Alerta de capacidad de usuarios",
       "contentMarketplaceCourseUpdate": "Actualización de curso del marketplace",
-      "courseDueDatesAtRisk": "Fechas límite de cursos en riesgo"
+      "courseDueDatesAtRisk": "Fechas límite de cursos en riesgo",
+      "courseVersionSwitched": "Cambio a una nueva versión del curso",
+      "newPublicCourse": "Nuevo curso público"
     },
     "canvas": {
       "emptyTitle": "El lienzo de automatización está vacío",
@@ -8869,7 +9238,8 @@
       "reportUrl": "Enlace al informe",
       "atRiskCoursesSummary": "Cursos con fecha límite próxima",
       "atRiskLearnersCount": "Número de estudiantes que no han completado los cursos",
-      "atRiskCoursesCount": "Número de cursos con fecha límite próxima"
+      "atRiskCoursesCount": "Número de cursos con fecha límite próxima",
+      "courseVersion": "Versión del curso"
     },
     "simulation": {
       "title": "Resultado de la simulación",
@@ -9175,7 +9545,6 @@
     "search": "Buscar conversaciones",
     "recent": "Conversaciones recientes",
     "history": "Historial de conversaciones",
-    "active": "Activas",
     "archived": "Archivadas",
     "archivedThreads": "Conversaciones archivadas",
     "showArchived": "Mostrar archivo",
@@ -9243,6 +9612,16 @@
       "responseInProgress": "Ya se está generando una respuesta en esta conversación.",
       "responseInactive": "Esta respuesta ya no está activa.",
       "invalidToolInput": "El asistente no pudo procesar esta solicitud. Inténtalo de nuevo."
+    },
+    "historyTitle": "Historial",
+    "periods": {
+      "today": "Hoy",
+      "last7Days": "Últimos 7 días",
+      "earlier": "Antes"
+    },
+    "views": {
+      "chat": "Mi chat",
+      "conversations": "Todas las conversaciones"
     }
   },
   "tenant": {
@@ -9306,7 +9685,7 @@
       "courseHelp": "Completa el curso vinculado para confirmar este requisito.",
       "documentHelp": "Envía un documento para que lo revise una persona verificadora designada.",
       "observationHelp": "Una persona verificadora designada confirma esta habilidad tras observarla en el trabajo.",
-      "noVerifier": "Un administrador debe asignar una persona verificadora en Configuración > Competencias antes de poder confirmar este requisito.",
+      "noVerifier": "Un administrador debe asignar una persona verificadora a esta competencia en la pestaña Catálogo antes de poder confirmar este requisito.",
       "adminAction": "Cambiar confirmación",
       "history": "Historial de confirmaciones ({{count}})",
       "emptyHistory": "Todavía no hay confirmaciones ni documentos enviados.",
@@ -9349,7 +9728,6 @@
     "peopleDescription": "Consulta los perfiles de competencias asignados y los estados actuales de competencia.",
     "review": "Pendiente de aprobación",
     "plans": "Planes de desarrollo",
-    "catalog": "Competencias",
     "tracks": "Perfiles de competencias",
     "person": "Persona",
     "track": "Perfil de competencias",
@@ -9533,11 +9911,10 @@
       "tracks": "Define qué necesita cada persona para desempeñar su función con seguridad y autonomía.",
       "settings": "Configura los avisos de vencimiento.",
       "overview": "Consulta quién cumple los requisitos de sus perfiles de competencias y dónde hace falta actuar.",
-      "setup": "Define competencias, agrúpalas en perfiles de competencias y configura los recordatorios de caducidad.",
+      "setup": "Organiza las categorías de competencias y configura los recordatorios de caducidad.",
       "ownWithoutTrack": "Sigue las competencias que exige tu puesto y envía los documentos que las confirman."
     },
     "setup": "Configuración de competencias",
-    "levelComparison": "Tu nivel / requerido",
     "statusMeaning": "¿Qué significa tu estado?",
     "unplannedRenewals": "Renovaciones sin planificar: {{count}}",
     "oldestEvidenceDays": "Antigüedad de la evidencia más antigua: {{count}} días",
@@ -9566,8 +9943,6 @@
       "gap": "Brecha",
       "observationProgress": "{{met}} de {{total}} observaciones",
       "validForDays": "Válida durante {{days}} días más",
-      "statusMet": "Cumples los requisitos de tu puesto actual. Revisa las confirmaciones próximas a caducar y tu plan de desarrollo.",
-      "statusGaps": "Algunos requisitos todavía necesitan confirmación. Revisa las brechas y tu plan de desarrollo.",
       "count_one": "{{count}} competencia",
       "count_other": "{{count}} competencias",
       "noTrackTitle": "Aún no tienes ningún perfil de competencias asignado",
@@ -9604,7 +9979,8 @@
       "overview": "Resumen",
       "team": "Mi equipo",
       "approvals": "Aprobaciones",
-      "setup": "Configuración"
+      "setup": "Configuración",
+      "catalog": "Catálogo"
     },
     "readiness": {
       "ready": "Cumple los requisitos",
@@ -9616,16 +9992,12 @@
       "gaps": "Competencias pendientes"
     },
     "overview": {
-      "ofPeople_one": "de {{count}} persona",
-      "ofPeople_other": "de {{count}} personas",
       "missingNote": "Al menos un requisito no está confirmado",
       "expiringOff": "Los recordatorios de caducidad están desactivados",
       "expiringNote_one": "Una confirmación caduca en {{count}} día",
       "expiringNote_other": "Una confirmación caduca en {{count}} días",
       "noTrackNote": "Asigna perfiles de competencias para seguir la preparación",
       "peopleTitle": "Personas",
-      "peopleDescription": "Asigna perfiles de competencias y comprueba quién tiene todas las competencias necesarias.",
-      "teamDescription": "Comprueba quién de tu equipo tiene todas las competencias necesarias.",
       "viewMode": "Vista",
       "views": {
         "list": "Lista",
@@ -9636,7 +10008,11 @@
       "readiness": "Preparación",
       "noMatches": "Ninguna persona coincide con los filtros seleccionados.",
       "noMatrixPeople": "Todavía nadie tiene asignado este perfil de competencias.",
-      "allPeople": "Todas"
+      "allPeople": "Todas",
+      "matrixTitle": "Matriz de competencias",
+      "legendLevels": "nivel de la persona / requerido",
+      "readyOfAssigned_one": "{{ready}} de {{count}} persona con perfil cumple sus requisitos",
+      "readyOfAssigned_other": "{{ready}} de {{count}} personas con perfil cumplen sus requisitos"
     },
     "gettingStarted": {
       "title": "Configura el seguimiento de competencias",
@@ -9667,10 +10043,9 @@
       }
     },
     "setupSection": {
-      "competenciesTitle": "Competencias",
       "competenciesDescription": "Habilidades con niveles. Cada nivel indica qué lo confirma: completar un curso, un documento aprobado o una observación.",
       "tracksTitle": "Perfiles de competencias",
-      "tracksDescription": "Combina competencias y niveles requeridos para un puesto y asigna los perfiles a las personas en la pestaña Resumen. Una persona puede tener varios perfiles.",
+      "tracksDescription": "Combina competencias y niveles requeridos para un puesto y asigna los perfiles a las personas. Una persona puede tener varios perfiles.",
       "settingsTitle": "Recordatorios de caducidad",
       "settingsDescription": "Elige con cuánta antelación se marcan las confirmaciones a punto de caducar.",
       "emptyCompetenciesTitle": "Aún no hay competencias",
@@ -9678,19 +10053,8 @@
       "emptyTracksTitle": "Aún no hay perfiles de competencias",
       "emptyTracks": "Crea un perfil de competencias para definir qué competencias requiere un puesto.",
       "emptyTracksNeedsCompetencies": "Añade al menos una competencia con un nivel antes de crear un perfil de competencias.",
-      "requiredCompetenciesCount": "Competencias requeridas",
-      "assignedPeople": "Personas asignadas",
-      "expiryOff": "Desactivado",
       "expiryDays_one": "{{count}} día",
-      "expiryDays_other": "{{count}} días",
-      "progressTitle": "Progreso de configuración",
-      "competenciesNav_one": "{{count}} lista para usar",
-      "competenciesNav_other": "{{count}} listas para usar",
-      "tracksNav_one": "{{count}} persona asignada",
-      "tracksNav_other": "{{count}} personas asignadas",
-      "expiryNav_one": "Avisar {{count}} día antes de caducar",
-      "expiryNav_other": "Avisar {{count}} días antes de caducar",
-      "expiryNavOff": "Sin configurar"
+      "expiryDays_other": "{{count}} días"
     },
     "compareWithAssigned": "Comparar con: perfiles asignados",
     "select": {
@@ -9734,10 +10098,7 @@
       "preview_other": "Las confirmaciones que caduquen en {{count}} días se marcarán como «Caduca pronto»."
     },
     "catalogTable": {
-      "allCategories": "Todas las categorías",
-      "confirmedBy": "Se confirma con",
-      "levelCount_one": "{{count}} nivel",
-      "levelCount_other": "{{count}} niveles"
+      "allCategories": "Todas las categorías"
     },
     "reviewCard": {
       "confirms": "Confirma"
@@ -9808,8 +10169,6 @@
     },
     "categories": {
       "title": "Categorías",
-      "nav_one": "{{count}} lista para usar",
-      "nav_other": "{{count}} listas para usar",
       "description": "Agrupa las competencias para encontrarlas y filtrarlas más fácilmente.",
       "none": "Sin categoría",
       "emptyTitle": "Aún no hay categorías",
@@ -9823,7 +10182,14 @@
       "inUse_one": "«{{name}}» la usa {{count}} competencia. Muévela a otra categoría antes de eliminarla.",
       "inUse_many": "«{{name}}» la usan {{count}} competencias. Muévelas a otra categoría antes de eliminarla.",
       "inUse_other": "«{{name}}» la usan {{count}} competencias. Muévelas a otra categoría antes de eliminarla."
-    }
+    },
+    "kpi": {
+      "toGet": "Por conseguir",
+      "toGetNote": "Aún sin confirmar en el nivel requerido"
+    },
+    "levelStanding": "Nivel: {{current}} · requerido: {{required}}",
+    "assignPeople": "Asignar personas",
+    "assignPeopleDescription": "Elige quién debe tener el perfil «{{name}}». Los cambios se guardan al instante."
   },
   "helpdesk": {
     "demo": "Demo",
@@ -10228,7 +10594,8 @@
     "label": "Vista de cursos",
     "catalogue": "Catálogo",
     "table": "Tabla",
-    "list": "Lista de cursos"
+    "list": "Lista de cursos",
+    "paths": "Rutas de desarrollo"
   },
   "platformFeatures": {
     "needsSetup": {
@@ -10728,5 +11095,181 @@
       "private": "Evento privado",
       "untitled": "Evento sin título"
     }
+  },
+  "courseVersion": {
+    "toast": {
+      "draftStarted": "Borrador de la próxima versión creado. Tus cambios se guardan en él.",
+      "draftDiscarded": "Borrador descartado",
+      "versionPublished": "Nueva versión del curso publicada",
+      "wordingPublished": "Correcciones de texto publicadas",
+      "forcedSwitchQueued": "Los alumnos se están pasando a la versión más reciente",
+      "switchedToNewest": "Ahora estás en la versión más reciente de este curso"
+    },
+    "bar": {
+      "forceSwitch": "Pasar alumnos a la versión más reciente",
+      "discardDraft": "Descartar borrador",
+      "publish": "Publicar",
+      "preparingDraft": "Preparando borrador…"
+    },
+    "forceSwitchDialog": {
+      "title": "¿Pasar a los alumnos a la versión más reciente?",
+      "description": "Todos los alumnos que siguen en una versión anterior pasarán a la versión {{version}}. Las lecciones sin cambios conservan su progreso. Los alumnos reciben un correo y no pueden volver atrás.",
+      "confirm": "Pasar alumnos"
+    },
+    "discardDialog": {
+      "title": "¿Descartar este borrador?",
+      "description": "Se eliminan todos los cambios del borrador. Las versiones publicadas no cambian.",
+      "confirm": "Descartar borrador"
+    },
+    "publishDialog": {
+      "title": "Publicar cambios",
+      "loadingChanges": "Comparando el borrador con la versión publicada…",
+      "changesFailed": "No se pudieron comparar los cambios. Inténtalo de nuevo y, si sigue fallando, contacta con soporte.",
+      "structuralSummary": "La estructura del curso cambió, así que el borrador pasa a ser la versión {{version}}. Los alumnos en curso se quedan en su versión y pueden cambiar.",
+      "noChangesSummary": "El borrador es igual a la versión publicada. No hay nada que publicar.",
+      "localesSummary": "Los idiomas del curso cambiaron, por lo que el borrador se convierte en la versión {{version}}. Los estudiantes conservan su progreso en las lecciones sin cambios.",
+      "chaptersChanged": "Se añadieron, eliminaron o reordenaron capítulos.",
+      "untitledLesson": "Lección sin título",
+      "publishWording": "Publicar como corrección ({{version}})",
+      "publishNewVersion": "Publicar versión {{version}}",
+      "wordingSummary_one": "Solo cambió el texto ({{count}} cambio). Puedes publicarlo como corrección de la versión actual ({{version}}).",
+      "wordingSummary_other": "Solo cambió el texto ({{count}} cambios). Puedes publicarlos como corrección de la versión actual ({{version}}).",
+      "lessonsToRedo_one": "Los alumnos que cambien tendrán que repetir {{count}} lección.",
+      "lessonsToRedo_other": "Los alumnos que cambien tendrán que repetir {{count}} lecciones.",
+      "lessonStatus": {
+        "added": "Añadida",
+        "removed": "Eliminada",
+        "identical": "Sin cambios",
+        "wording": "Texto",
+        "structural": "Modificada"
+      }
+    },
+    "learnerBanner": {
+      "title": "Hay una nueva versión de este curso disponible",
+      "switch": "Cambiar a {{version}}",
+      "confirmTitle": "¿Cambiar a la versión {{version}}?",
+      "confirm": "Cambiar",
+      "confirmKeepsProgress": "Tu progreso se conserva.",
+      "confirmLessonsToRedo_one": "{{count}} lección modificada deberá repetirse.",
+      "confirmLessonsToRedo_other": "{{count}} lecciones modificadas deberán repetirse.",
+      "confirmStartsOver": "Empezarás la nueva versión desde el principio.",
+      "confirmNoWayBack": "No podrás volver atrás."
+    },
+    "history": {
+      "completedBeforeVersioning": "Completado antes de las versiones",
+      "completedOn": "Completado el {{date}}",
+      "switchedAway": "Cambió a una versión más reciente",
+      "replacedByRepetition": "Sustituido por un repaso",
+      "inProgress": "En curso",
+      "title": "Historial de versiones: {{name}}",
+      "description": "Cada recorrido por el curso, con la versión usada y las lecciones hechas en él.",
+      "empty": "Este alumno aún no ha empezado el curso.",
+      "version": "Versión {{version}}",
+      "repetition": "Repaso",
+      "startedOn": "Iniciado el {{date}}",
+      "quizScore": "{{score}} %",
+      "notCompleted": "No completada"
+    },
+    "report": {
+      "versionColumn": "Versión",
+      "completedVersion": "Completó {{version}}",
+      "filterByVersion": "Filtrar por versión",
+      "allVersions": "Todas las versiones"
+    },
+    "errors": {
+      "alreadyOnNewestVersion": "Ya estás en la versión más reciente de este curso.",
+      "alreadyOnNewerVersion": "Ya estás en esta versión del curso o en una más reciente.",
+      "learnerCompletedVersion": "Completaste esta versión del curso, así que la conservas.",
+      "courseNotFound": "Curso no encontrado.",
+      "draftNotFound": "Este curso no tiene borrador.",
+      "draftRequired": "Los estudiantes han empezado esta versión. Los cambios van a un borrador de la próxima versión.",
+      "editDraftInstead": "Este curso tiene un borrador. Haz los cambios en el borrador.",
+      "learnerNotFound": "Alumno no encontrado.",
+      "manageAccessRequired": "No tienes permiso para gestionar las versiones de este curso.",
+      "noChanges": "El borrador no tiene cambios para publicar.",
+      "notEnrolled": "No estás inscrito en este curso.",
+      "notFound": "Versión del curso no encontrada.",
+      "notStarted": "Aún no has empezado este curso.",
+      "scormCourseNotVersioned": "Los cursos SCORM no tienen versiones.",
+      "languagesNeedNewVersion": "El borrador cambia los idiomas del curso. Publícalo como una nueva versión.",
+      "structuralChanges": "El borrador cambia la estructura del curso. Publícalo como nueva versión.",
+      "versionFrozen": "Esta versión ya no se puede editar porque existe una más reciente.",
+      "draftStartedSelectAgain": "Se creó un borrador de la próxima versión. Selecciona la lección de nuevo y envía tu solicitud."
+    },
+    "versionHistory": {
+      "version": "Versión {{version}}",
+      "current": "Actual"
+    },
+    "versionViewer": {
+      "readOnly": "Solo lectura",
+      "backToEditing": "Volver a editar"
+    },
+    "versionSelect": {
+      "editing": "Versión editable",
+      "editingDraft": "Borrador de la próxima versión"
+    }
+  },
+  "profileView": {
+    "editProfile": "Editar perfil",
+    "certificatesDescription": "Abre un certificado para descargar el PDF o compartirlo en LinkedIn",
+    "certificateIssued": "Emitido el {{date}}",
+    "certificateValidUntil": "válido hasta {{date}}",
+    "certificateNoExpiry": "sin caducidad",
+    "stats": {
+      "title": "Resumen de aprendizaje",
+      "completedCourses": "Cursos completados",
+      "startedCourses_one": "{{count}} curso iniciado",
+      "startedCourses_other": "{{count}} cursos iniciados",
+      "completedLessons": "Lecciones completadas",
+      "completionRate": "{{rate}} % de las lecciones iniciadas",
+      "certificates": "Certificados",
+      "certificatesMeta": "Obtenidos por cursos completados",
+      "longestStreak": "Racha más larga",
+      "daysUnit_one": "día",
+      "daysUnit_other": "días",
+      "currentStreak_one": "racha actual: {{count}} día",
+      "currentStreak_other": "racha actual: {{count}} días"
+    },
+    "learningHistory": {
+      "title": "Historial de aprendizaje",
+      "completed": "Completado",
+      "inProgress": "En curso · {{progress}} %",
+      "empty": "Aún no has empezado ningún curso.",
+      "loadError": "No se pudo cargar tu historial de aprendizaje."
+    },
+    "settingsLinks": {
+      "title": "Ajustes de la cuenta",
+      "account": "Nombre, foto, correo e idioma",
+      "notifications": "Recordatorios y correos",
+      "security": "Contraseña e inicio de sesión"
+    },
+    "badges": {
+      "showAll": "Ver todos",
+      "next": "Siguiente: {{title}}",
+      "earnedCount": "{{earned}} de {{total}} logros conseguidos",
+      "dialogTitle": "Tus insignias",
+      "dialogDescription": "Conseguidas: {{earned}} de {{total}}. Las insignias se otorgan automáticamente al cumplir la condición.",
+      "toEarn": "por conseguir"
+    }
+  },
+  "pageDescriptions": {
+    "users": "Todas las personas de tu organización, con sus roles, grupos y estado.",
+    "groups": "Los grupos organizan las asignaciones de cursos, los plazos y los informes. Una persona puede estar en varios.",
+    "categories": "Las categorías agrupan los cursos del catálogo.",
+    "promotionCodes": "Códigos de descuento para cursos de pago.",
+    "quizGrading": "Respuestas abiertas pendientes de calificar.",
+    "activityLogs": "Quién cambió qué en la plataforma y cuándo.",
+    "courses": "Crea, publica y organiza cursos.",
+    "assistant": "Pregunta sobre tus cursos y materiales.",
+    "settings": "Tu cuenta y el funcionamiento de la plataforma.",
+    "notifications": "Anuncios y mensajes del sistema."
+  },
+  "learningOverview": {
+    "allCourses": "en todos los cursos",
+    "overdue": "Vencidos",
+    "overdueCaption": "plazo superado, sin completar",
+    "completed": "Completados",
+    "completedCaption": "de los cursos asignados",
+    "courses": "Cursos y progreso"
   }
 }

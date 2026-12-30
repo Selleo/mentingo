@@ -8,6 +8,7 @@ import { match } from "ts-pattern";
 import { useCourseAverageScorePerQuiz } from "~/api/queries/admin/useCourseAverageScorePerQuiz";
 import { useCourseStatisticsFilter } from "~/api/queries/admin/useCourseLearningTimeStatisticsFilterOptions";
 import { useCourseStatistics } from "~/api/queries/admin/useCourseStatistics";
+import { useCourseStatisticsVersions } from "~/api/queries/admin/useCourseStatisticsVersions";
 import { useCourseStudentsAiMentorResults } from "~/api/queries/admin/useCourseStudentsAiMentorResults";
 import { useAIConfigured } from "~/api/queries/useAIConfigured";
 import { Button } from "~/components/ui/button";
@@ -36,6 +37,7 @@ import {
 import { CourseStudentsLearningTimeTable } from "~/modules/Courses/CourseView/CourseAdminStatistics/components/CourseStudentsLearningTimeTable";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { useDownloadSummaryReport } from "~/modules/Statistics/Admin/hooks/useDownloadSummaryReport";
+import { formatCourseVersion } from "~/utils/formatCourseVersion";
 
 import { COURSE_STATISTICS_HANDLES } from "../../../../../e2e/data/statistics/handles";
 
@@ -163,6 +165,11 @@ export function CourseAdminStatistics({ course, canManageCourse }: CourseAdminSt
     query: { ...courseStatisticsParams, language },
   });
   const { data: aiConfigured } = useAIConfigured();
+  const { data: courseVersions } = useCourseStatisticsVersions(
+    courseId,
+    canViewStatistics && Boolean(courseId),
+  );
+  const showVersions = (courseVersions?.length ?? 0) > 1;
 
   const isAIConfigured = aiConfigured?.enabled === true;
 
@@ -218,7 +225,10 @@ export function CourseAdminStatistics({ course, canManageCourse }: CourseAdminSt
   ) => {
     startTransition(() => {
       setter((prev) => {
-        if ((name === "quizId" || name === "lessonId") && value === "all") {
+        if (
+          (name === "quizId" || name === "lessonId" || name === "courseVersionId") &&
+          value === "all"
+        ) {
           const { [name]: _, ...rest } = prev as Record<string, unknown>;
           return rest as T;
         }
@@ -413,6 +423,47 @@ export function CourseAdminStatistics({ course, canManageCourse }: CourseAdminSt
                 </div>
 
                 {match(activeTab)
+                  .with(
+                    "progress",
+                    () =>
+                      showVersions && (
+                        <Select
+                          value={(progressSearchParams.courseVersionId as string) || "all"}
+                          onValueChange={(value) =>
+                            handleProgressFilterChange("courseVersionId", value)
+                          }
+                        >
+                          <SelectTrigger
+                            data-testid={COURSE_STATISTICS_HANDLES.VERSION_FILTER}
+                            className="max-w-52"
+                            size="sm"
+                          >
+                            <SelectValue placeholder={t("courseVersion.report.filterByVersion")} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem
+                              data-testid={COURSE_STATISTICS_HANDLES.versionFilterOption("all")}
+                              value="all"
+                            >
+                              {t("courseVersion.report.allVersions")}
+                            </SelectItem>
+                            {courseVersions?.map((version) => (
+                              <SelectItem
+                                key={version.id}
+                                data-testid={COURSE_STATISTICS_HANDLES.versionFilterOption(
+                                  version.id,
+                                )}
+                                value={version.id}
+                              >
+                                {t("courseVersion.history.version", {
+                                  version: formatCourseVersion(version),
+                                })}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      ),
+                  )
                   .with("quizResults", () => (
                     <Select
                       value={(quizSearchParams.quizId as string) || "all"}
@@ -525,6 +576,7 @@ export function CourseAdminStatistics({ course, canManageCourse }: CourseAdminSt
               lessonCount={lessonCount}
               searchParams={progressSearchParams}
               onFilterChange={handleProgressFilterChange}
+              showVersions={showVersions}
             />
           </TabsContent>
           <TabsContent value={CourseAdminStatisticsTabs.quizResults}>

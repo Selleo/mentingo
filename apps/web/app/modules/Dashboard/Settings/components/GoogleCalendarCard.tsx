@@ -170,8 +170,10 @@ export function GoogleCalendarCard() {
               <Icon name="Google" className="size-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <CardTitle className="h5">{t("googleCalendar.title")}</CardTitle>
-              <CardDescription className="body-lg-md mt-1">
+              <CardTitle className="font-mds-display text-base font-semibold leading-normal tracking-normal text-mds-text">
+                {t("googleCalendar.title")}
+              </CardTitle>
+              <CardDescription className="mt-1 text-xs leading-5 text-mds-text-muted">
                 {t("googleCalendar.description")}
               </CardDescription>
             </div>

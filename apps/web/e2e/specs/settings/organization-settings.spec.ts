@@ -15,6 +15,7 @@ import {
   selectCourseOverviewSettingsTabFlow,
 } from "../../flows/courses/open-course-overview-settings.flow";
 import { mockStripeEnabledFlow } from "../../flows/settings/mock-settings-env.flow";
+import { openLoginMethodsSettingsFlow } from "../../flows/settings/open-login-methods-settings.flow";
 import { openOrganizationSettingsFlow } from "../../flows/settings/open-organization-settings.flow";
 import { saveMfaEnforcementFlow } from "../../flows/settings/save-mfa-enforcement.flow";
 import { toggleMfaEnforcementRoleFlow } from "../../flows/settings/toggle-mfa-enforcement-role.flow";
@@ -44,12 +45,18 @@ test("admin enforces MFA for a role and a user of that role must enroll on login
       student: false,
       content_creator: false,
       trainer: false,
+      group_manager: false,
     });
 
-    await openOrganizationSettingsFlow(page);
+    await openLoginMethodsSettingsFlow(page);
     await expect(page.getByTestId(SETTINGS_PAGE_HANDLES.MFA_ENFORCEMENT_SAVE)).toBeDisabled();
 
-    for (const role of [USER_ROLE.student, USER_ROLE.contentCreator, SYSTEM_ROLE_SLUGS.TRAINER]) {
+    for (const role of [
+      USER_ROLE.student,
+      USER_ROLE.contentCreator,
+      SYSTEM_ROLE_SLUGS.TRAINER,
+      SYSTEM_ROLE_SLUGS.GROUP_MANAGER,
+    ]) {
       await toggleMfaEnforcementRoleFlow(page, role);
     }
     await expect(page.getByTestId(SETTINGS_PAGE_HANDLES.MFA_ENFORCEMENT_SAVE)).toBeEnabled();
@@ -63,6 +70,7 @@ test("admin enforces MFA for a role and a user of that role must enroll on login
         student: true,
         content_creator: true,
         trainer: true,
+        group_manager: true,
       });
   });
 

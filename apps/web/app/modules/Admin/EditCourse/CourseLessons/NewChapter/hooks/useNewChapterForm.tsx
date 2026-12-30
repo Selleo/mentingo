@@ -7,6 +7,7 @@ import { useDeleteChapter } from "~/api/mutations/admin/useDeleteChapter";
 import { useUpdateChapter } from "~/api/mutations/admin/useUpdateChapter";
 import { COURSE_QUERY_KEY } from "~/api/queries/admin/useBetaCourse";
 import { queryClient } from "~/api/queryClient";
+import { useDraftHandoffReset } from "~/modules/Admin/EditCourse/hooks/useDraftHandoffReset";
 
 import { type Chapter, ContentTypes } from "../../../EditCourse.types";
 import { newChapterFormSchema } from "../validators/newChapterFormSchema";
@@ -38,7 +39,7 @@ export const useNewChapterForm = ({
     },
   });
 
-  const { reset } = form;
+  const reset = useDraftHandoffReset(form, chapter?.id);
 
   useEffect(() => {
     reset({

@@ -40,32 +40,39 @@ test("author sets and clears a quiz time limit; the student resumes the timed at
   });
   const { correctOptionId, quizLesson } = lessons;
 
+  const getTimeLimit = async (lessonId: string) => {
+    const { data } = await apiClient.api.lessonControllerGetLessonById(lessonId, {
+      language: "en",
+    });
+
+    return data.data.timeLimitMinutes ?? null;
+  };
+
+  /** The quiz as the author edits it: its copy in the course's draft once a draft exists. */
+  const findEditedQuiz = async () => {
+    const course = await courseFactory.getById(courseId);
+
+    for (const chapter of course.chapters) {
+      const lesson = chapter.lessons?.find(({ title }) => title === quizLesson.title);
+      if (lesson) return { chapterId: chapter.id, lessonId: lesson.id };
+    }
+
+    throw new Error(`Quiz lesson "${quizLesson.title}" was not found in course ${courseId}`);
+  };
+
   const setTimeLimitAsAuthor = (timeLimit: number | null) =>
     withWorkerPage(USER_ROLE.admin, async ({ page }) => {
-      const course = await courseFactory.getById(courseId);
-      const quizChapter = course.chapters.find((chapter) =>
-        chapter.lessons?.some((lesson) => lesson.id === quizLesson.id),
-      );
-
-      if (!quizChapter) {
-        throw new Error(`Chapter for quiz lesson ${quizLesson.id} was not found`);
-      }
+      const { chapterId, lessonId } = await findEditedQuiz();
 
       await openCurriculumPageFlow(page, courseId);
-      await openExistingLessonFlow(page, quizChapter.id, quizLesson.id);
+      await openExistingLessonFlow(page, chapterId, lessonId);
       await page
         .getByTestId(QUIZ_LESSON_FORM_HANDLES.TIME_LIMIT_INPUT)
         .fill(minutesToTimeValue(timeLimit));
       await saveQuizLessonFormFlow(page);
 
       await expect
-        .poll(async () => {
-          const { data } = await apiClient.api.lessonControllerGetLessonById(quizLesson.id, {
-            language: "en",
-          });
-
-          return data.data.timeLimitMinutes ?? null;
-        })
+        .poll(async () => getTimeLimit((await findEditedQuiz()).lessonId))
         .toBe(timeLimit);
     });
 
@@ -114,4 +121,8 @@ test("author sets and clears a quiz time limit; the student resumes the timed at
 
   // Clearing the limit is part of the authoring goal, not a restore: the course is test-owned.
   await setTimeLimitAsAuthor(null);
+
+  // The learner has started the published version, so the change waits in the course's draft.
+  expect((await findEditedQuiz()).lessonId).not.toBe(quizLesson.id);
+  expect(await getTimeLimit(quizLesson.id)).toBe(TIME_LIMIT_MINUTES);
 });

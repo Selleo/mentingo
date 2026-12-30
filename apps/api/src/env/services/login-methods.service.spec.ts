@@ -155,6 +155,11 @@ describe("LoginMethodsService", () => {
         { name: "VITE_MICROSOFT_OAUTH_ENABLED", value: "true" },
       ],
       ACTOR,
+      {
+        previousValues: { enabled: "false" },
+        updatedValues: { enabled: "true" },
+        context: { loginMethod: LOGIN_METHODS.MICROSOFT },
+      },
     );
   });
 

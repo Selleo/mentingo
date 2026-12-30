@@ -25,7 +25,7 @@ export function CompetenciesReadinessFilters({
     <div
       role="radiogroup"
       aria-label={t("competencies.tableStatus")}
-      className="flex flex-wrap gap-2 border-t border-neutral-200 px-6 py-3"
+      className="flex flex-wrap gap-2"
     >
       {STATUS_FILTERS.map((status) => {
         const isActive = statusFilter === status;

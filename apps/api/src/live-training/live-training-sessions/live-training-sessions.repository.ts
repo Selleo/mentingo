@@ -429,23 +429,54 @@ export class LiveTrainingSessionsRepository {
       );
   }
 
-  async markSessionFailed(sessionId: UUIDType, reason: string) {
-    await this.db
-      .update(liveTrainingSessions)
-      .set({
-        status: LIVE_TRAINING_SESSION_STATUSES.FAILED,
-        endedAt: sql`CURRENT_TIMESTAMP`,
-        endReason: reason,
-      })
-      .where(
-        and(
-          eq(liveTrainingSessions.id, sessionId),
-          inArray(liveTrainingSessions.status, [
-            LIVE_TRAINING_SESSION_STATUSES.WAITING,
-            LIVE_TRAINING_SESSION_STATUSES.ACTIVE,
-          ]),
-        ),
-      );
+  async failSessionAndEndLiveTraining(input: {
+    liveTrainingId: UUIDType;
+    sessionId: UUIDType;
+    reason: string;
+  }) {
+    await this.db.transaction(async (tx) => {
+      const [failedSession] = await tx
+        .update(liveTrainingSessions)
+        .set({
+          status: LIVE_TRAINING_SESSION_STATUSES.FAILED,
+          endedAt: sql`CURRENT_TIMESTAMP`,
+          endReason: input.reason,
+        })
+        .where(
+          and(
+            eq(liveTrainingSessions.id, input.sessionId),
+            eq(liveTrainingSessions.liveTrainingId, input.liveTrainingId),
+            inArray(liveTrainingSessions.status, [
+              LIVE_TRAINING_SESSION_STATUSES.WAITING,
+              LIVE_TRAINING_SESSION_STATUSES.ACTIVE,
+            ]),
+          ),
+        )
+        .returning({ id: liveTrainingSessions.id });
+
+      if (!failedSession) return;
+
+      const [endedLiveTraining] = await tx
+        .update(liveTrainings)
+        .set({ status: LIVE_TRAINING_STATUSES.ENDED })
+        .where(
+          and(
+            eq(liveTrainings.id, input.liveTrainingId),
+            eq(liveTrainings.status, LIVE_TRAINING_STATUSES.ACTIVE),
+          ),
+        )
+        .returning({ calendarEventId: liveTrainings.calendarEventId });
+
+      if (!endedLiveTraining) return;
+
+      await tx
+        .update(calendarEvents)
+        .set({
+          status: CALENDAR_EVENT_STATUSES.ENDED,
+          sequence: sql`${calendarEvents.sequence} + 1`,
+        })
+        .where(eq(calendarEvents.id, endedLiveTraining.calendarEventId));
+    });
   }
 
   async upsertParticipant(input: {
@@ -497,7 +528,7 @@ export class LiveTrainingSessionsRepository {
     return row;
   }
 
-  async openAttendanceInterval(input: {
+  async insertAttendanceInterval(input: {
     liveTrainingSessionParticipantId: UUIDType;
     liveTrainingSessionId: UUIDType;
     liveTrainingId: UUIDType;
@@ -505,13 +536,6 @@ export class LiveTrainingSessionsRepository {
     joinedAt: string;
     livekitParticipantSid: string | null;
   }) {
-    const existingOpenInterval = await this.getOpenAttendanceInterval(
-      input.liveTrainingSessionId,
-      input.userId,
-    );
-
-    if (existingOpenInterval) return existingOpenInterval;
-
     const [row] = await this.db
       .insert(liveTrainingAttendance)
       .values(input)
@@ -789,7 +813,7 @@ export class LiveTrainingSessionsRepository {
       .where(eq(liveTrainingSessions.id, sessionId));
   }
 
-  private async getOpenAttendanceInterval(sessionId: UUIDType, userId: UUIDType) {
+  async findOpenAttendanceInterval(sessionId: UUIDType, userId: UUIDType) {
     const [row] = await this.db
       .select({ id: liveTrainingAttendance.id })
       .from(liveTrainingAttendance)

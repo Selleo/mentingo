@@ -1,0 +1,2 @@
+ALTER TABLE "documents" DROP CONSTRAINT "documents_check_sum_unique";--> statement-breakpoint
+CREATE UNIQUE INDEX IF NOT EXISTS "documents_tenant_id_check_sum_unique_idx" ON "documents" USING btree ("tenant_id","check_sum");

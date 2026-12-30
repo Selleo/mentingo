@@ -30,15 +30,14 @@ export class AutomationRunCreationRepository {
     return run;
   }
 
-  async insertAutomationEmailDelivery(
-    values: CreateAutomationEmailDelivery,
+  async insertAutomationEmailDeliveries(
+    deliveries: CreateAutomationEmailDelivery[],
     transaction: DatabasePg,
-  ) {
-    const [delivery] = await transaction
-      .insert(automationEmailDeliveries)
-      .values(values)
-      .returning({ id: automationEmailDeliveries.id });
+  ): Promise<void> {
+    if (!deliveries.length) {
+      return;
+    }
 
-    return delivery;
+    await transaction.insert(automationEmailDeliveries).values(deliveries);
   }
 }

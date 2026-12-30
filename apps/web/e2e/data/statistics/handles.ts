@@ -22,6 +22,12 @@ export const COURSE_STATISTICS_HANDLES = {
   aiMentorLessonFilterOption: (lessonId: string) =>
     `course-statistics-ai-mentor-lesson-filter-option-${lessonId}`,
   progressRow: (studentId: string) => `course-statistics-progress-row-${studentId}`,
+  VERSION_FILTER: "course-statistics-version-filter",
+  versionFilterOption: (versionId: string) =>
+    `course-statistics-version-filter-option-${versionId}`,
+  progressVersionCell: (studentId: string) => `course-statistics-progress-version-${studentId}`,
+  VERSION_HISTORY_DIALOG: "course-statistics-version-history-dialog",
+  versionHistoryRun: (runId: string) => `course-statistics-version-history-run-${runId}`,
   quizResultsRow: (studentId: string, lessonId: string) =>
     `course-statistics-quiz-results-row-${studentId}-${lessonId}`,
   quizResultsPreviewButton: (studentId: string, lessonId: string) =>

@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { PERMISSIONS, type TenantUserCapacityAlertLevel } from "@repo/shared";
-import { and, asc, count, eq, isNull } from "drizzle-orm";
+import { and, asc, count, eq, isNull, sql } from "drizzle-orm";
 
 import { userHasPermissionCondition } from "src/common/permissions/permission-sql.utils";
-import { tenants, users } from "src/storage/schema";
+import { settings, tenants, users } from "src/storage/schema";
 
 import type { UUIDType, DatabasePg } from "src/common";
 import type {
@@ -55,10 +55,15 @@ export class UserLimitRepository {
   async findUserCapacityAlertRecipients(
     tenantId: UUIDType,
     dbInstance: DatabasePg,
-  ): Promise<TenantUserCapacityAlertRecipient[]> {
+  ): Promise<(TenantUserCapacityAlertRecipient & { language: string | null })[]> {
     return dbInstance
-      .select({ id: users.id, email: users.email })
+      .select({
+        id: users.id,
+        email: users.email,
+        language: sql<string | null>`${settings.settings}->>'language'`,
+      })
       .from(users)
+      .leftJoin(settings, and(eq(settings.userId, users.id), eq(settings.tenantId, users.tenantId)))
       .where(
         and(
           eq(users.tenantId, tenantId),

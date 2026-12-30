@@ -19,9 +19,10 @@ import ChatLoader from "~/modules/Courses/Lesson/AiMentorLesson/components/ChatL
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 
 import { isAssistantRunActive, type AssistantMessage } from "../assistant.types";
+import { useRetryAssistant } from "../useRetryAssistant";
 
 import { AssistantComposer } from "./AssistantComposer";
-import { AssistantEmptyState } from "./AssistantEmptyState";
+import { AssistantStarters, AssistantWelcome } from "./AssistantEmptyState";
 import { AssistantMessageView } from "./AssistantMessageView";
 
 type AssistantConversationProps = {
@@ -29,6 +30,8 @@ type AssistantConversationProps = {
   compact?: boolean;
   initialDraft?: string;
   onDraftChange?: (draft: string) => void;
+  /** Tells the page whether the chat already shows a load error with a retry. */
+  onFailedLoadChange?: (hasFailed: boolean) => void;
 };
 
 export function AssistantConversation({
@@ -36,6 +39,7 @@ export function AssistantConversation({
   compact = false,
   initialDraft,
   onDraftChange,
+  onFailedLoadChange,
 }: AssistantConversationProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -77,6 +81,7 @@ export function AssistantConversation({
   const viewport = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
   const availability = useAssistantAvailability();
+  const retryAssistant = useRetryAssistant();
   const thread = useAssistantThread(threadId);
   const transcript = useAssistantMessages(threadId);
   const { mutateAsync: createThread, isPending: creating } = useCreateAssistantThread();
@@ -114,9 +119,15 @@ export function AssistantConversation({
   const starting = (creating || sending) && !running && !persistedPendingUser;
   const failedLoad =
     Boolean(threadId) && (thread.isError || (transcript.isError && !transcript.data));
+  useEffect(() => {
+    onFailedLoadChange?.(failedLoad);
+  }, [failedLoad, onFailedLoadChange]);
   const loading =
     Boolean(threadId) && !transcript.data && (thread.isPending || transcript.isPending);
   const available = availability.data?.available === true;
+  const isEmpty = !loading && !failedLoad && messages.length === 0 && !starting;
+  // A new full-page chat keeps the greeting, message box and examples together in the middle.
+  const isCentered = isEmpty && !compact;
   const lastMessage = messages[messages.length - 1];
 
   useEffect(() => {
@@ -180,7 +191,12 @@ export function AssistantConversation({
 
   return (
     <PersonScope surface="assistant" scopeId={personScopeId}>
-      <div className="relative flex min-h-0 flex-1 flex-col">
+      <div
+        className={cn("relative flex min-h-0 flex-col", {
+          "flex-1": !isCentered,
+          "mt-auto pt-mds-24": isCentered,
+        })}
+      >
         <div
           ref={viewport}
           className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain"
@@ -207,25 +223,22 @@ export function AssistantConversation({
               className="m-auto max-w-md p-8 text-center text-sm text-neutral-600 dark:text-neutral-400"
             >
               <p>{t("assistant.threadUnavailable")}</p>
-              <Button
-                variant="outline"
-                className="mt-4"
-                onClick={() => {
-                  void thread.refetch();
-                  void transcript.refetch();
-                }}
-              >
+              <Button variant="outline" className="mt-4" onClick={retryAssistant}>
                 {t("assistant.retry")}
               </Button>
             </div>
           )}
-          {!loading && !failedLoad && messages.length === 0 && !starting && (
-            <AssistantEmptyState onSelect={setDraft} />
+          {isCentered && <AssistantWelcome />}
+          {isEmpty && compact && (
+            <div className="m-auto py-mds-16">
+              <AssistantWelcome />
+              <AssistantStarters onSelect={setDraft} />
+            </div>
           )}
           {!loading && !failedLoad && (messages.length > 0 || starting) && (
             <div
               className={cn("mx-auto flex w-full flex-col", {
-                "max-w-[800px] gap-6 px-6 py-7 sm:px-10": !compact,
+                "max-w-3xl gap-mds-24 px-mds-16 py-mds-24": !compact,
                 "gap-4 p-4": compact,
               })}
             >
@@ -253,6 +266,7 @@ export function AssistantConversation({
                 <ChatLoader
                   aiName={t("navigationSideBar.aiAssistant")}
                   status={t("assistant.activity.starting")}
+                  isNameHidden
                 />
               )}
             </div>
@@ -279,7 +293,7 @@ export function AssistantConversation({
           {t("assistant.archivedNotice")}
         </p>
       )}
-      {(availability.isError || (availability.isSuccess && !available)) && (
+      {!failedLoad && (availability.isError || (availability.isSuccess && !available)) && (
         <div
           role="alert"
           className="px-5 text-center text-xs text-neutral-600 dark:text-neutral-400"
@@ -289,9 +303,7 @@ export function AssistantConversation({
             variant="ghost"
             size="sm"
             disabled={availability.isFetching}
-            onClick={() => {
-              void availability.refetch();
-            }}
+            onClick={retryAssistant}
           >
             {t("assistant.retry")}
           </Button>
@@ -319,6 +331,7 @@ export function AssistantConversation({
           !available || archived || loading || failedLoad || (Boolean(threadId) && thread.isPending)
         }
       />
+      {isCentered && <AssistantStarters onSelect={setDraft} className="mb-auto pb-mds-24" />}
     </PersonScope>
   );
 }

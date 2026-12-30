@@ -277,19 +277,13 @@ export class CourseChatService {
     const reactions = this.courseChatMessageMapper.mapReactions(
       await this.courseChatRepository.getMessageReactions(messageId, userId),
     );
-    const payload = {
-      courseId: message.courseId,
-      messageId,
-      reactions,
-    };
-
     this.realtimePublisher.emitToRoom(
       COURSE_CHAT_SOCKET_EVENTS.MESSAGE_REACTIONS_UPDATED,
       getCourseChatRoom(message.courseId),
-      payload,
+      { courseId: message.courseId, messageId },
     );
 
-    return new BaseResponse(payload);
+    return new BaseResponse({ courseId: message.courseId, messageId, reactions });
   }
 
   async deleteMessage(

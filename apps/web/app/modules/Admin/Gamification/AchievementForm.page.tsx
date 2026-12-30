@@ -50,6 +50,8 @@ import { Textarea } from "~/components/ui/textarea";
 import { useToast } from "~/components/ui/use-toast";
 import { GamificationFeatureGuard } from "~/Guards/GamificationFeatureGuard";
 import { GAMIFICATION_FEATURES } from "~/Guards/GamificationFeatureGuard.constants";
+import { useNavigateAfterSave } from "~/hooks/useNavigateAfterSave";
+import { UnsavedChangesExitGuard } from "~/modules/Admin/components/UnsavedChangesExitGuard";
 import { MissingTranslationsAlert } from "~/modules/Admin/EditCourse/components/MissingTranslationsAlert";
 import Loader from "~/modules/common/Loader/Loader";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
@@ -120,6 +122,7 @@ function ExistingAchievementForm({ id }: { id: string }) {
 function AchievementForm({ achievement }: { achievement?: GetAdminAchievementResponse["data"] }) {
   const id = achievement?.id;
   const navigate = useNavigate();
+  const { isNavigatingAfterSave, navigateAfterSave } = useNavigateAfterSave();
   const { t } = useTranslation();
   const { toast } = useToast();
   const language = useLanguageStore((state) => state.language);
@@ -164,15 +167,19 @@ function AchievementForm({ achievement }: { achievement?: GetAdminAchievementRes
       (Boolean(baseDescription.trim()) && !translatedDescription[editingLanguage]?.trim()));
 
   const createLanguage = (newLanguage: SupportedLanguages) => {
-    form.setValue("title", { ...form.getValues("title"), [newLanguage]: "" });
+    form.setValue(
+      "title",
+      { ...form.getValues("title"), [newLanguage]: "" },
+      { shouldDirty: true },
+    );
   };
 
   const deleteLanguage = (removedLanguage: SupportedLanguages) => {
     const { [removedLanguage]: _title, ...title } = form.getValues("title");
     const { [removedLanguage]: _description, ...description } = form.getValues("description");
 
-    form.setValue("title", title);
-    form.setValue("description", description);
+    form.setValue("title", title, { shouldDirty: true });
+    form.setValue("description", description, { shouldDirty: true });
   };
 
   const eventType = form.watch("eventType");
@@ -187,8 +194,8 @@ function AchievementForm({ achievement }: { achievement?: GetAdminAchievementRes
     badgeImageKey: string | null,
     badgeImageUrl: string | null,
   ) => {
-    form.setValue(`levels.${index}.badgeImageKey`, badgeImageKey);
-    form.setValue(`levels.${index}.badgeImageUrl`, badgeImageUrl);
+    form.setValue(`levels.${index}.badgeImageKey`, badgeImageKey, { shouldDirty: true });
+    form.setValue(`levels.${index}.badgeImageUrl`, badgeImageUrl, { shouldDirty: true });
   };
 
   const handleLevelBadgeUpload = (index: number, file: File) => {
@@ -216,7 +223,7 @@ function AchievementForm({ achievement }: { achievement?: GetAdminAchievementRes
   const onSubmit = (values: AchievementFormValues) => {
     saveAchievement(
       { id, data: toAchievementBody(values) },
-      { onSuccess: () => navigate("/admin/gamification") },
+      { onSuccess: () => navigateAfterSave("/admin/gamification") },
     );
   };
 
@@ -237,6 +244,10 @@ function AchievementForm({ achievement }: { achievement?: GetAdminAchievementRes
         },
       ]}
     >
+      <UnsavedChangesExitGuard
+        enabled={!isReadOnly && form.formState.isDirty}
+        isNavigatingAfterSave={isNavigatingAfterSave}
+      />
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit, showBaseLanguageErrors)}
@@ -295,7 +306,7 @@ function AchievementForm({ achievement }: { achievement?: GetAdminAchievementRes
                   canDeleteLanguage={!isReadOnly}
                   canSetBaseLanguage={!isReadOnly}
                   onSetBaseLanguage={(nextBaseLanguage) =>
-                    form.setValue("baseLanguage", nextBaseLanguage)
+                    form.setValue("baseLanguage", nextBaseLanguage, { shouldDirty: true })
                   }
                   testIds={{ select: ACHIEVEMENT_FORM_HANDLES.LANGUAGE_SELECT }}
                   labels={{

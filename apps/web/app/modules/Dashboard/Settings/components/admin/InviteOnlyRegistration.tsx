@@ -2,75 +2,55 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useUpdateInviteOnlyRegistration } from "~/api/mutations/admin/useUpdateInviteOnlyRegistration";
-import { Button } from "~/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
+import { Label } from "~/components/ui/label";
 import { Switch } from "~/components/ui/switch";
 
 import { SETTINGS_PAGE_HANDLES } from "../../../../../../e2e/data/settings/handles";
+import { SettingsSection } from "../SettingsSection";
 
-interface InviteOnlyRegistrationSwitchProps {
+type InviteOnlyRegistrationProps = {
   inviteOnlyRegistration: boolean;
-}
-export const InviteOnlyRegistration = ({
-  inviteOnlyRegistration,
-}: InviteOnlyRegistrationSwitchProps) => {
+};
+
+export function InviteOnlyRegistration({ inviteOnlyRegistration }: InviteOnlyRegistrationProps) {
   const { t } = useTranslation();
-  const [isChecked, setIsChecked] = useState(inviteOnlyRegistration || false);
+  const [isInviteOnly, setIsInviteOnly] = useState(inviteOnlyRegistration);
+  const { mutate: toggleInviteOnlyRegistration, isPending } = useUpdateInviteOnlyRegistration();
 
-  const { mutate: updateInviteOnlyRegistration, isPending } = useUpdateInviteOnlyRegistration();
-
-  const toggleSwitch = () => setIsChecked((prev) => !prev);
-
-  const saveInviteOnlyRegistration = () => {
-    if (isChecked !== inviteOnlyRegistration) {
-      updateInviteOnlyRegistration();
-    }
+  const changeInviteOnly = (isEnabled: boolean) => {
+    setIsInviteOnly(isEnabled);
+    toggleInviteOnlyRegistration(undefined, {
+      onError: () => setIsInviteOnly(!isEnabled),
+    });
   };
 
   return (
-    <Card
-      id="invite-only-registration"
+    <SettingsSection
+      id="registration"
       data-testid={SETTINGS_PAGE_HANDLES.INVITE_ONLY_REGISTRATION_CARD}
+      title={t("registrationFormBuilder.sectionTitle")}
+      description={t("registrationFormBuilder.sectionDescription")}
     >
-      <CardHeader>
-        <CardTitle className="h5">{t("inviteOnlyRegistrationView.header")}</CardTitle>
-        <CardDescription className="body-lg-md">
-          {t("inviteOnlyRegistrationView.subHeader")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="body-sm-md flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
-        <p className="md:w-3/4">{t("inviteOnlyRegistrationView.description")}</p>
-        <div className="group inline-flex items-center gap-2">
-          <span className="flex-1 text-right details">
-            {t("inviteOnlyRegistrationView.switch.disabled")}
-          </span>
-          <Switch
-            checked={isChecked}
-            onCheckedChange={toggleSwitch}
-            data-testid={SETTINGS_PAGE_HANDLES.INVITE_ONLY_REGISTRATION_SWITCH}
-          />
-          <span className="flex-1 text-left details">
-            {t("inviteOnlyRegistrationView.switch.enabled")}
-          </span>
+      <div className="flex items-center justify-between gap-mds-24">
+        <div className="flex flex-col gap-mds-4">
+          <Label
+            htmlFor="invite-only-registration-switch"
+            className="text-sm font-semibold text-mds-text"
+          >
+            {t("registrationFormBuilder.inviteOnlyTitle")}
+          </Label>
+          <p className="text-xs text-mds-text-muted">
+            {t("registrationFormBuilder.inviteOnlyDescription")}
+          </p>
         </div>
-      </CardContent>
-      <CardFooter className="border-t px-6 py-4">
-        <Button
+        <Switch
+          id="invite-only-registration-switch"
+          checked={isInviteOnly}
           disabled={isPending}
-          type="submit"
-          onClick={saveInviteOnlyRegistration}
-          data-testid={SETTINGS_PAGE_HANDLES.INVITE_ONLY_REGISTRATION_SAVE}
-        >
-          {t("common.button.save")}
-        </Button>
-      </CardFooter>
-    </Card>
+          onCheckedChange={changeInviteOnly}
+          data-testid={SETTINGS_PAGE_HANDLES.INVITE_ONLY_REGISTRATION_SWITCH}
+        />
+      </div>
+    </SettingsSection>
   );
-};
+}

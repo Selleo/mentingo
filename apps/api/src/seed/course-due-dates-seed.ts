@@ -12,6 +12,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
 import {
+  courseLearningStates,
   courses,
   groupCourses,
   groups,
@@ -37,6 +38,7 @@ import {
   getSeedTenantOrigins,
   getTenantEmailSuffix,
 } from "./seed-helpers";
+import { attachSeededLearningToCourseVersions } from "./seed-learner-runs";
 
 import type { DatabasePg, UUIDType } from "../common";
 
@@ -97,6 +99,7 @@ async function seedTenant(origin: string) {
       ...dueDateCourse,
     });
   }
+  await attachSeededLearningToCourseVersions(db, tenant.id);
 
   console.log(
     `✅ ${origin}: ${learnerIds.length} learners in "${DUE_DATES_SEED_GROUP_NAME}" with ${DUE_DATES_SEED_COURSES.length} due-dated courses, dated from today`,
@@ -204,6 +207,7 @@ async function findOrCreateGroupWithLearners(tenantId: UUIDType, learnerIds: UUI
 /** Only the demo group's course assignments and the demo learners' enrollments are removed. */
 async function clearPreviousDueDateAssignments(groupId: UUIDType, learnerIds: UUIDType[]) {
   await db.delete(groupCourses).where(eq(groupCourses.groupId, groupId));
+  await db.delete(courseLearningStates).where(inArray(courseLearningStates.studentId, learnerIds));
   await db.delete(studentCourses).where(inArray(studentCourses.studentId, learnerIds));
 }
 

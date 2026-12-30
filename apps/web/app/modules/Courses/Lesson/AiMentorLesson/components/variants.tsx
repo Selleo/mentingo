@@ -1,7 +1,8 @@
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import { oneDark } from "react-syntax-highlighter/dist/cjs/styles/prism";
+import { lazy, Suspense } from "react";
 
 import type React from "react";
+
+const HighlightedCode = lazy(() => import("./HighlightedCode"));
 
 export const variants: Record<string, React.FC<React.HTMLAttributes<HTMLElement>>> = {
   h1: ({ ...props }) => (
@@ -37,12 +38,15 @@ export const variants: Record<string, React.FC<React.HTMLAttributes<HTMLElement>
   code: ({ ...props }) => {
     const { children, className, ...rest } = props;
     const match = /language-(\w+)/.exec(className || "");
+    const code = String(children).replace(/\n$/, "");
 
     return match ? (
       <div className="!overflow-x-scroll max-w-full">
-        <SyntaxHighlighter {...rest} PreTag="div" language={match[1]} style={oneDark}>
-          {String(children).replace(/\n$/, "")}
-        </SyntaxHighlighter>
+        <Suspense
+          fallback={<pre className="rounded-sm bg-neutral-950 p-4 text-neutral-50">{code}</pre>}
+        >
+          <HighlightedCode {...rest} code={code} language={match[1]} />
+        </Suspense>
       </div>
     ) : (
       <code

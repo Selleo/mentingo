@@ -31,6 +31,10 @@ import type {
   LiveTrainingFormState,
 } from "../liveTrainingForm.types";
 import type { ReactNode } from "react";
+import type { FieldSize } from "~/components/ui/input";
+
+const TEXTAREA_SMALL_CLASS_NAME =
+  "rounded-mds-field-sm px-mds-12 py-mds-8 text-[length:var(--mds-text-body-sm-size)]";
 
 type LiveTrainingFormSectionProps = {
   title?: string;
@@ -44,6 +48,8 @@ type LiveTrainingFormFieldsProps = {
   idPrefix?: string;
   portalledDatePicker?: boolean;
   isOnlineDeliveryAvailable?: boolean;
+  /** Smaller inputs, e.g. in the lesson page edit mode. */
+  fieldSize?: FieldSize;
 };
 
 function LiveTrainingFormSection({ title, children }: LiveTrainingFormSectionProps) {
@@ -62,6 +68,7 @@ export function LiveTrainingFormFields({
   idPrefix = "live-training",
   portalledDatePicker = false,
   isOnlineDeliveryAvailable = true,
+  fieldSize = "default",
 }: LiveTrainingFormFieldsProps) {
   const { t } = useTranslation();
   const titleId = `${idPrefix}-title`;
@@ -89,6 +96,7 @@ export function LiveTrainingFormFields({
             tooltip={t("calendarView.create.tooltip.title")}
           />
           <Input
+            fieldSize={fieldSize}
             id={titleId}
             data-testid={LIVE_TRAINING_FORM_HANDLES.titleInput(idPrefix)}
             value={formState.title}
@@ -111,6 +119,7 @@ export function LiveTrainingFormFields({
             tooltip={t("calendarView.create.tooltip.description")}
           />
           <Textarea
+            className={cn(fieldSize === "sm" && TEXTAREA_SMALL_CLASS_NAME)}
             id={descriptionId}
             data-testid={LIVE_TRAINING_FORM_HANDLES.descriptionInput(idPrefix)}
             value={formState.description}
@@ -145,6 +154,7 @@ export function LiveTrainingFormFields({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <CalendarDateTimeField
+            fieldSize={fieldSize}
             label={t("calendarView.create.field.startsAt")}
             tooltip={t("calendarView.create.tooltip.startsAt")}
             date={formState.startDate}
@@ -159,6 +169,7 @@ export function LiveTrainingFormFields({
 
           <div className="grid gap-2">
             <CalendarDateTimeField
+              fieldSize={fieldSize}
               label={t("calendarView.create.field.endsAt")}
               tooltip={t("calendarView.create.tooltip.endsAt")}
               date={formState.endDate}
@@ -185,7 +196,10 @@ export function LiveTrainingFormFields({
               tooltip={t("calendarView.create.tooltip.deliveryType")}
             />
             <Select value={formState.deliveryType} onValueChange={handleDeliveryTypeChange}>
-              <SelectTrigger data-testid={LIVE_TRAINING_FORM_HANDLES.deliveryTypeSelect(idPrefix)}>
+              <SelectTrigger
+                size={fieldSize}
+                data-testid={LIVE_TRAINING_FORM_HANDLES.deliveryTypeSelect(idPrefix)}
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -244,6 +258,7 @@ export function LiveTrainingFormFields({
               tooltip={t("calendarView.create.tooltip.maxParticipants")}
             />
             <Input
+              fieldSize={fieldSize}
               id={maxParticipantsId}
               data-testid={LIVE_TRAINING_FORM_HANDLES.maxParticipantsInput(idPrefix)}
               type="number"
@@ -271,6 +286,7 @@ export function LiveTrainingFormFields({
               tooltip={t("calendarView.create.tooltip.location")}
             />
             <Input
+              fieldSize={fieldSize}
               id={locationId}
               data-testid={LIVE_TRAINING_FORM_HANDLES.locationInput(idPrefix)}
               value={formState.location}

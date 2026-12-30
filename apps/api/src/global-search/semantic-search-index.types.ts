@@ -11,12 +11,19 @@ export interface SemanticSearchIndexJob extends SemanticSearchSourceKey {
   tenantId: string;
 }
 
+export interface VideoCueOffset {
+  startMs: number;
+  offset: number;
+}
+
 export interface SemanticSearchSource extends SemanticSearchSourceKey {
   content: string;
   sourceHash: string;
   sourceRevision: string;
   metadata: Record<string, unknown>;
   resourceReference: string | null;
+  videoRevision?: string | null;
+  videoCues?: VideoCueOffset[][];
   resourceContentType: string | null;
 }
 

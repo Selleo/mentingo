@@ -3,13 +3,11 @@ import { useTranslation } from "react-i18next";
 import {
   getActivityLogDetailSections,
   type ActivityLogMetadataPayload,
-  type ActivityLogActionType,
 } from "../activityLogs.utils";
 import { normalizeActivityLogMetadataValue } from "../utils/normalizeActivityLogMetadataValue";
 
 type ActivityLogMetadataProps = {
   metadata: ActivityLogMetadataPayload | null | undefined;
-  actionType?: ActivityLogActionType | string | null;
 };
 
 const removeOutermostObjectBraces = (formattedValue: string) =>
@@ -39,9 +37,9 @@ const renderValue = (value: unknown) => {
   return <span className="text-sm text-neutral-900">{String(value)}</span>;
 };
 
-export const ActivityLogMetadata = ({ metadata, actionType }: ActivityLogMetadataProps) => {
+export const ActivityLogMetadata = ({ metadata }: ActivityLogMetadataProps) => {
   const { t } = useTranslation();
-  const sections = getActivityLogDetailSections(metadata, actionType);
+  const sections = getActivityLogDetailSections(metadata);
 
   if (!sections.length) {
     return <p className="text-sm text-neutral-500">{t("activityLogsView.details.noMetadata")}</p>;

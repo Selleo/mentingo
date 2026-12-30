@@ -14,7 +14,7 @@ import {
   useStartQuizAttempt,
 } from "~/api/mutations";
 import { courseQueryOptions, lessonQueryOptions } from "~/api/queries";
-import { certificatesQueryOptions } from "~/api/queries/useCertificates";
+import { getCertificatesQueryKey } from "~/api/queries/useCertificates";
 import { queryClient } from "~/api/queryClient";
 import { invalidateLearningPathProgressionData } from "~/api/utils/invalidateLearningPathProgressionData";
 import { isClosedQuizAttemptError } from "~/api/utils/refetchLessonOnClosedQuizAttempt";
@@ -113,7 +113,7 @@ export const Quiz = ({ lesson, userId }: QuizProps) => {
       await Promise.all([
         queryClient.invalidateQueries(lessonQueryOptions(lesson.id, language, userId)),
         queryClient.invalidateQueries({ queryKey: ["lessonProgress", lesson.id] }),
-        queryClient.invalidateQueries(certificatesQueryOptions({ userId })),
+        queryClient.invalidateQueries({ queryKey: getCertificatesQueryKey(userId) }),
         queryClient.invalidateQueries({ queryKey: ["certificate", userId] }),
         queryClient.invalidateQueries(courseQueryOptions(courseSlug)),
         invalidateLearningPathProgressionData(),
@@ -380,7 +380,7 @@ export const Quiz = ({ lesson, userId }: QuizProps) => {
           {quizAttempt && secondsLeft !== null && (
             <div
               className={cn(
-                "sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-neutral-200 bg-white px-4 py-2",
+                "sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-mds-card border border-mds-border bg-mds-bg-surface px-4 py-2",
                 { "border-error-500 bg-error-50 text-error-700": isWarning },
               )}
             >
@@ -405,6 +405,7 @@ export const Quiz = ({ lesson, userId }: QuizProps) => {
 
           {!isAwaitingQuizStart && (
             <fieldset
+              // In edit mode the fieldset stays enabled, so the add question lines can be used.
               disabled={isPreviewMode || isTimeUp || isSubmittingQuiz}
               className="flex flex-col gap-y-4"
             >

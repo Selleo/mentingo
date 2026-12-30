@@ -152,7 +152,7 @@ function CreatorHandoff({
         aria-label={title}
         aria-busy={busy}
         className={cn(
-          "flex items-stretch overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-colors",
+          "flex items-stretch overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface shadow-sm transition-colors",
           "focus-within:border-primary-400 hover:border-primary-300",
           "dark:border-neutral-800 dark:bg-neutral-950",
           errorMessage && "border-error-300 hover:border-error-300",

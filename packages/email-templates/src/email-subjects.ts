@@ -102,6 +102,15 @@ export const EMAIL_SUBJECTS_TRANSLATIONS = {
     es: "Curso completado - {{courseName}}",
     fr: "Cours terminé - {{courseName}}",
   },
+  courseVersionSwitchedEmail: {
+    en: "New course version - {{courseName}}",
+    pl: "Nowa wersja kursu - {{courseName}}",
+    de: "Neue Kursversion - {{courseName}}",
+    lt: "Nauja kurso versija - {{courseName}}",
+    cs: "Nová verze kurzu - {{courseName}}",
+    es: "Nueva versión del curso - {{courseName}}",
+    fr: "Nouvelle version du cours - {{courseName}}",
+  },
   certificateExpirationWarningEmail: {
     en: "Certificate expires soon - {{courseName}}",
     pl: "Certyfikat wkrótce wygaśnie - {{courseName}}",
@@ -236,6 +245,15 @@ export const EMAIL_SUBJECTS_TRANSLATIONS = {
     cs: "Aktualizace kurzů v marketplace",
     es: "Actualizaciones de cursos en el marketplace",
     fr: "Mises à jour de cours dans le marketplace",
+  },
+  newPublicCourseEmail: {
+    en: "New course available - {{courseName}}",
+    pl: "Nowy kurs dostępny - {{courseName}}",
+    de: "Neuer Kurs verfügbar - {{courseName}}",
+    lt: "Naujas kursas prieinamas - {{courseName}}",
+    cs: "Nový kurz k dispozici - {{courseName}}",
+    es: "Nuevo curso disponible - {{courseName}}",
+    fr: "Nouveau cours disponible - {{courseName}}",
   },
 } as const;
 

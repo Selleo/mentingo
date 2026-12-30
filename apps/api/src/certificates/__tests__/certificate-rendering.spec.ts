@@ -278,7 +278,7 @@ describe("certificate download wiring", () => {
     const service = Object.create(LearningPathCertificateService.prototype);
     const renderPdfFromHtml = stubDownloadDependencies(service);
 
-    service.learningPathRepository = {
+    service.learningPathCertificateRepository = {
       findLearningPathCertificateByIdForRender: jest.fn().mockResolvedValue({
         tenantId: "tenant-a",
         pathTitle: "Ścieżka",

@@ -229,7 +229,7 @@ describe("Live training management (e2e)", () => {
       },
     );
 
-    it("keeps the organizer among the hosts when the hosts are reassigned", async () => {
+    it("keeps the organizer first among the hosts when the hosts are reassigned", async () => {
       const training = await arrangeManagedTraining();
 
       const response = await helpers
@@ -238,9 +238,10 @@ describe("Live training management (e2e)", () => {
         })
         .expect(200);
 
-      expect([...response.body.data.hostIds].sort()).toEqual(
-        [training.organizingTrainer.user.id, training.unrelatedTrainer.user.id].sort(),
-      );
+      expect(response.body.data.hostIds).toEqual([
+        training.organizingTrainer.user.id,
+        training.unrelatedTrainer.user.id,
+      ]);
     });
 
     it("opens the training to every learner once its last course link is removed", async () => {

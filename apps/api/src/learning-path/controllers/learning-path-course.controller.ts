@@ -15,12 +15,12 @@ import {
   type LearningPathCourseIdsBody,
   type LearningPathMessageResponse,
 } from "../learning-path.schema";
-import { LearningPathService } from "../services/learning-path.service";
+import { LearningPathCourseService } from "../services/learning-path-course.service";
 
 @Controller("learning-path")
 @UseGuards(LearningPathsEnabledGuard)
 export class LearningPathCourseController {
-  constructor(private readonly learningPathService: LearningPathService) {}
+  constructor(private readonly learningPathCourseService: LearningPathCourseService) {}
 
   @Post(":learningPathId/courses")
   @RequirePermission(
@@ -39,7 +39,11 @@ export class LearningPathCourseController {
     @Body() body: LearningPathCourseIdsBody,
     @CurrentUser() currentUser: CurrentUserType,
   ): Promise<BaseResponse<LearningPathMessageResponse>> {
-    await this.learningPathService.addCoursesToLearningPath(learningPathId, body, currentUser);
+    await this.learningPathCourseService.addCoursesToLearningPath(
+      learningPathId,
+      body,
+      currentUser,
+    );
 
     return new BaseResponse({ message: LEARNING_PATH_SUCCESS_MESSAGES.COURSES_ADDED });
   }
@@ -61,7 +65,7 @@ export class LearningPathCourseController {
     @Param("courseId") courseId: UUIDType,
     @CurrentUser() currentUser: CurrentUserType,
   ): Promise<BaseResponse<LearningPathMessageResponse>> {
-    await this.learningPathService.removeCourseFromLearningPath(
+    await this.learningPathCourseService.removeCourseFromLearningPath(
       learningPathId,
       courseId,
       currentUser,
@@ -87,7 +91,11 @@ export class LearningPathCourseController {
     @Body() body: LearningPathCourseIdsBody,
     @CurrentUser() currentUser: CurrentUserType,
   ): Promise<BaseResponse<LearningPathMessageResponse>> {
-    await this.learningPathService.reorderLearningPathCourses(learningPathId, body, currentUser);
+    await this.learningPathCourseService.reorderLearningPathCourses(
+      learningPathId,
+      body,
+      currentUser,
+    );
 
     return new BaseResponse({ message: LEARNING_PATH_SUCCESS_MESSAGES.COURSES_REORDERED });
   }

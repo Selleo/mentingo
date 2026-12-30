@@ -1,10 +1,10 @@
-import { useBeforeUnload, useBlocker, useNavigate } from "@remix-run/react";
-import { useRef } from "react";
+import { useBeforeUnload, useBlocker } from "@remix-run/react";
+
+import { useNavigateAfterSave } from "~/hooks/useNavigateAfterSave";
 
 export function useAutomationExitGuard(hasUnsavedChanges: boolean) {
-  const navigate = useNavigate();
-  const bypass = useRef(false);
-  const blocker = useBlocker(() => hasUnsavedChanges && !bypass.current);
+  const { isNavigatingAfterSave, navigateAfterSave } = useNavigateAfterSave();
+  const blocker = useBlocker(() => hasUnsavedChanges && !isNavigatingAfterSave.current);
 
   useBeforeUnload((event) => {
     if (!hasUnsavedChanges) return;
@@ -12,15 +12,6 @@ export function useAutomationExitGuard(hasUnsavedChanges: boolean) {
     event.preventDefault();
     event.returnValue = "";
   });
-
-  function navigateAfterSave(path: string) {
-    bypass.current = true;
-    try {
-      navigate(path);
-    } finally {
-      bypass.current = false;
-    }
-  }
 
   return { blocker, navigateAfterSave };
 }

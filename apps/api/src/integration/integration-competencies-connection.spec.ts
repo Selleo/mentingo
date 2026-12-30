@@ -47,6 +47,7 @@ describe("Competencies connection origins", () => {
       envService,
       { runWithTenantTransaction, runWithTenant: runWithTenantTransaction } as never,
       undefined as never,
+      undefined as never,
     );
     return { service, envService, bulkUpsertEnv, runWithTenantTransaction };
   }

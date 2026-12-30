@@ -17,6 +17,7 @@ import {
 } from "~/components/ui/select";
 import { CreatePageHeader } from "~/modules/Admin/components";
 import { courseLanguages } from "~/modules/Admin/EditCourse/components/CourseLanguageSelector";
+import { COURSES_TABLE_PATH } from "~/modules/Courses/utils/coursesView";
 import { setPageTitle } from "~/utils/setPageTitle";
 
 import { CREATE_CATEGORY_PAGE_HANDLES } from "../../../../e2e/data/categories/handles";
@@ -38,6 +39,7 @@ export default function CreateNewCategoryPage() {
   const isFormValid = form.formState.isValid;
 
   const breadcrumbs = [
+    { title: t("adminCourseView.breadcrumbs.courses"), href: COURSES_TABLE_PATH },
     { title: t("adminCategoriesView.breadcrumbs.categories"), href: "/admin/categories" },
     { title: t("adminCategoriesView.breadcrumbs.createNew"), href: "/admin/categories/new" },
   ];

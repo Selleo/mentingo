@@ -40,6 +40,7 @@ import { FileService } from "src/file/file.service";
 import { IMAGE_QUALITY } from "src/file/image-variants/image-variant.constants";
 import { FILE_DELIVERY_TYPE } from "src/file/types/file-delivery.type";
 import { streamFileToResponse } from "src/file/utils/streamFileToResponse";
+import { getVideoProviderFromReference } from "src/file/utils/videoProvider";
 import { SEARCH_ENTITY_TYPES } from "src/global-search/global-search.constants";
 import { SearchIndexService } from "src/global-search/search-index.service";
 import { LocalizationService } from "src/localization/localization.service";
@@ -75,6 +76,7 @@ import type {
 } from "src/activity-logs/types";
 import type { UUIDType } from "src/common";
 import type { CurrentUserType } from "src/common/types/current-user.type";
+import type { ContentResource } from "src/common/utils/injectResourcesIntoContent";
 import type { FilePreviewFormat, FilePreviewOptions } from "src/file/types/file-preview.type";
 import type { ResourceMetadata } from "src/file/types/resource-metadata.type";
 import type { LocalizedResourceForEntity } from "src/file/types/resource.types";
@@ -575,7 +577,7 @@ export class ArticlesService {
     );
     const { html: contentWithResources } = injectResourcesIntoContent(
       existingArticle.content,
-      resources.flatList,
+      resources.contentResources,
       {
         resourceIdRegex: /articles-resource\/([0-9a-fA-F-]{36})/,
         trackNodeTypes: ["video"],
@@ -605,6 +607,15 @@ export class ArticlesService {
     currentUser?: CurrentUserType,
     preview?: FilePreviewFormat,
   ) {
+    const resource = await this.resolveArticleResource(resourceId, currentUser);
+
+    return this.streamArticleResource(req, res, resource.reference, {
+      contentType: resource.contentType,
+      preview,
+    });
+  }
+
+  async resolveArticleResource(resourceId: UUIDType, currentUser: CurrentUserType | undefined) {
     await this.checkContentReadAccess(currentUser, PERMISSIONS.ARTICLE_READ_PUBLIC);
 
     const resource = await this.articlesRepository.getResource(resourceId);
@@ -620,10 +631,7 @@ export class ArticlesService {
 
     if (!resource.entityId || resource.entityType !== ENTITY_TYPES.ARTICLES) {
       if (isAdminLike) {
-        return this.streamArticleResource(req, res, resource.reference, {
-          contentType: resource.contentType,
-          preview,
-        });
+        return resource;
       }
 
       throw new NotFoundException("articlesView.resourceNotFound");
@@ -631,23 +639,11 @@ export class ArticlesService {
 
     const [article] = await this.articlesRepository.getArticleById(resource.entityId);
 
-    if (!article) throw new NotFoundException("Article not found");
-
-    const isAuthor = Boolean(
-      currentUser?.userId &&
-        hasPermission(currentUser?.permissions, PERMISSIONS.ARTICLE_MANAGE_OWN) &&
-        article.authorId === currentUser.userId,
-    );
-    const isPublic = Boolean(article.isPublic && article.publishedAt !== null);
-
-    if (!isAdminLike && !isAuthor && !isPublic) {
+    if (!article || !this.canReadArticle(article, currentUser)) {
       throw new NotFoundException("articlesView.resourceNotFound");
     }
 
-    return this.streamArticleResource(req, res, resource.reference, {
-      contentType: resource.contentType,
-      preview,
-    });
+    return resource;
   }
 
   private async streamArticleResource(
@@ -825,14 +821,9 @@ export class ArticlesService {
       { requireLanguage: true },
     );
 
-    if (existingCover.length) {
-      const coverIds = existingCover.map((cover) => cover.id);
-      await this.fileService.archiveResources(coverIds);
-    }
-
     const filePath = this.getMonthlyFolderPath("covers");
 
-    return this.fileService.uploadResource({
+    const uploadedCover = await this.fileService.uploadResource({
       file,
       folder: filePath,
       resource: RESOURCE_CATEGORIES.ARTICLES,
@@ -844,6 +835,12 @@ export class ArticlesService {
       currentUser,
       options: { folderIncludesResource: true },
     });
+
+    if (existingCover.length) {
+      await this.fileService.archiveResources(existingCover.map((cover) => cover.id));
+    }
+
+    return uploadedCover;
   }
 
   private async getArticleResources(
@@ -866,12 +863,15 @@ export class ArticlesService {
       coverImage: undefined,
     };
 
-    const flatList: ArticleResource[] = [];
+    const contentResources: ContentResource[] = [];
 
     resources.forEach((resource) => {
       const baseResource = this.mapResourceToArticleResource(resource);
 
-      flatList.push(baseResource);
+      contentResources.push({
+        ...baseResource,
+        provider: getVideoProviderFromReference(resource.reference),
+      });
 
       match(resource.contentType ?? "")
         .when(
@@ -908,7 +908,7 @@ export class ArticlesService {
     if (resolvedCover)
       groupedResources.coverImage = this.mapResourceToArticleResource(resolvedCover);
 
-    return { grouped: groupedResources, flatList };
+    return { grouped: groupedResources, contentResources };
   }
 
   private async validateArticleExists(
@@ -1126,6 +1126,8 @@ export class ArticlesService {
   private async checkEditAccess(articleId: UUIDType, currentUser?: CurrentUserType) {
     const [article] = await this.articlesRepository.getArticleAuthorId(articleId);
 
+    if (!article) throw new NotFoundException("adminArticleView.toast.notFoundError");
+
     if (
       !currentUser ||
       !(
@@ -1153,11 +1155,15 @@ export class ArticlesService {
       existingArticle.baseLanguage,
     );
 
-    const { html: parsedContent } = injectResourcesIntoContent(content, resources.flatList, {
-      resourceIdRegex: /articles-resource\/([0-9a-fA-F-]{36})/,
-      trackNodeTypes: ["video"],
-      buildImageTag: (resource) => this.buildImageTag(resource),
-    });
+    const { html: parsedContent } = injectResourcesIntoContent(
+      content,
+      resources.contentResources,
+      {
+        resourceIdRegex: /articles-resource\/([0-9a-fA-F-]{36})/,
+        trackNodeTypes: ["video"],
+        buildImageTag: (resource) => this.buildImageTag(resource),
+      },
+    );
 
     return parsedContent ?? content;
   }
@@ -1337,6 +1343,26 @@ export class ArticlesService {
     if (!hasAccess) {
       throw new ForbiddenException({ message: "common.toast.noAccess" });
     }
+  }
+
+  private canReadArticle(
+    article: Pick<
+      InferSelectModel<typeof articles>,
+      "authorId" | "archived" | "publishedAt" | "isPublic"
+    >,
+    currentUser?: CurrentUserType,
+  ) {
+    if (hasPermission(currentUser?.permissions, PERMISSIONS.ARTICLE_MANAGE)) return true;
+
+    const isAuthor =
+      hasPermission(currentUser?.permissions, PERMISSIONS.ARTICLE_MANAGE_OWN) &&
+      article.authorId === currentUser?.userId;
+
+    if (isAuthor) return true;
+
+    const isPublished = !article.archived && article.publishedAt !== null;
+
+    return isPublished && (article.isPublic || Boolean(currentUser));
   }
 
   private getArticleScope(currentUser?: CurrentUserType, isDraftMode = false) {

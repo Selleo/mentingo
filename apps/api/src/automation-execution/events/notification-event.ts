@@ -23,3 +23,11 @@ export type AutomationEmailDeliveryRequestedData = { emailDeliveryId: UUIDType }
 export class AutomationEmailDeliveryRequestedEvent {
   constructor(public readonly emailDeliveryRequestData: AutomationEmailDeliveryRequestedData) {}
 }
+
+export type AutomationEmailDeliveriesRequestedData = { emailDeliveryIds: UUIDType[] };
+
+/** Requests many deliveries at once, so a large audience does not cost one outbox event each. */
+@OutboxEvent({ clearPayloadAfterDelivery: true })
+export class AutomationEmailDeliveriesRequestedEvent {
+  constructor(public readonly emailDeliveriesRequestData: AutomationEmailDeliveriesRequestedData) {}
+}

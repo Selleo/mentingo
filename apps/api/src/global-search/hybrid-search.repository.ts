@@ -12,6 +12,10 @@ import { sql } from "drizzle-orm";
 import { DatabasePg } from "src/common";
 import { hasAnyPermission, hasPermission } from "src/common/permissions/permission.utils";
 import { normalizeSearchTerm } from "src/common/utils/normalizeSearchTerm";
+import {
+  learnerCourseVersionViewer,
+  resolvedCourseVersionId,
+} from "src/course-versions/course-version.sql";
 import { RICH_TEXT_RELATIONSHIP_TYPES } from "src/resource-library/resource-library.constants";
 import { DB } from "src/storage/db/db.providers";
 
@@ -25,10 +29,16 @@ import {
   SEMANTIC_SEARCH_MAX_CANDIDATE_BATCHES,
   SEMANTIC_SEARCH_HNSW_EF_SEARCH,
   SEMANTIC_SEARCH_MAX_DISTANCE,
+  VIDEO_SEARCH_MAX_DISTANCE,
 } from "./semantic-search-index.constants";
+import { semanticSearchResourceRevision } from "./semantic-search-resource.utils";
+import { resolveVideoCue } from "./video-passages";
 
 import type { MatchRow, SearchEntityType, SemanticCandidateMatchRow } from "./global-search.types";
-import type { SemanticSearchEmbeddingIdentity } from "./semantic-search-index.types";
+import type {
+  SemanticSearchEmbeddingIdentity,
+  VideoCueOffset,
+} from "./semantic-search-index.types";
 import type { SQL } from "drizzle-orm";
 import type { CurrentUserType } from "src/common/types/current-user.type";
 
@@ -43,9 +53,11 @@ export class HybridSearchRepository {
     metadataOnly = false,
     learnerLessons = false,
   ): Promise<MatchRow[]> {
-    const sourceEligibility = sql`(${this.eligibility(entityType, actor, learnerLessons)}) AND ${this.sourceAccess(
+    const sourceEligibility = sql`(${this.eligibility(
+      entityType,
       actor,
-    )}`;
+      learnerLessons,
+    )}) AND ${this.sourceAccess(actor)}`;
     const eligibility = sql`${sourceEligibility} AND ${
       metadataOnly
         ? sql`s.document_type IN (${SEARCH_DOCUMENT_TYPES.TITLE}, ${SEARCH_DOCUMENT_TYPES.DESCRIPTION})`
@@ -54,16 +66,16 @@ export class HybridSearchRepository {
     const result = await this.db.execute(sql`
       WITH q AS (SELECT to_tsquery('simple', ${normalizeSearchTerm(query)}) AS value), hits AS (
         SELECT s.entity_id, s.language, ts_rank(s.search_vector, q.value) AS rank,
-          NULL::text AS passage, NULL::text AS filename
+          NULL::text AS passage, NULL::text AS filename,NULL::jsonb AS video, NULL::jsonb AS cues
         FROM search_documents s CROSS JOIN q
         WHERE s.tenant_id = ${actor.tenantId} AND s.entity_type = ${entityType}
           AND ${!(learnerLessons && entityType === SEARCH_ENTITY_TYPES.LESSON)}
           AND ${eligibility} AND s.search_vector @@ q.value
         UNION ALL
         SELECT s.entity_id, s.language, ts_rank(c.search_vector, q.value) AS rank,
-          ts_headline('simple', c.content, q.value,
-            'StartSel="",StopSel="",MaxWords=45,MinWords=15,MaxFragments=1') AS passage,
-          c.metadata->>'fileName' AS filename
+          CASE WHEN c.metadata ? 'videoCues' THEN c.content ELSE ts_headline('simple', c.content, q.value,
+            'StartSel="",StopSel="",MaxWords=45,MinWords=15,MaxFragments=1') END AS passage,
+          c.metadata->>'fileName' AS filename,c.metadata->'video' AS video,c.metadata->'videoCues' AS cues
         FROM search_chunks c JOIN search_documents s ON ${this.currentSource(actor)}
         CROSS JOIN q
         WHERE s.tenant_id = ${actor.tenantId} AND s.entity_type = ${entityType}
@@ -72,10 +84,13 @@ export class HybridSearchRepository {
       SELECT entity_id AS "entityId", array_agg(DISTINCT language) AS languages,
         max(rank) AS rank,
         (array_agg(passage ORDER BY (passage IS NOT NULL) DESC, rank DESC, language, passage))[1] AS "matchedPassage",
+        (array_agg(cues ORDER BY (passage IS NOT NULL) DESC, rank DESC, language, passage))[1] AS "videoCues",
+        (array_agg(video ORDER BY (passage IS NOT NULL) DESC, rank DESC, language, passage))[1] AS "matchedVideo",
         (array_agg(filename ORDER BY (passage IS NOT NULL) DESC, rank DESC, language, passage))[1] AS "matchedAttachmentFileName"
       FROM hits GROUP BY entity_id ORDER BY max(rank) DESC, entity_id LIMIT 50
     `);
-    return result as unknown as MatchRow[];
+    const rows = result as unknown as (MatchRow & { videoCues?: VideoCueOffset[] | null })[];
+    return rows.map((row) => resolveVideoCue(row, query));
   }
 
   async findSemanticMatches(
@@ -116,6 +131,7 @@ export class HybridSearchRepository {
             entityId: row.entityId,
             languages: row.languages,
             rank: row.rank,
+            matchedVideo: row.matchedVideo,
             matchedPassage: row.matchedPassage,
             matchedAttachmentFileName: row.matchedAttachmentFileName,
           });
@@ -158,15 +174,23 @@ export class HybridSearchRepository {
     return sql`
       WITH nearest AS MATERIALIZED (
         SELECT c.entity_id, c.language, c.embedding <=> ${vector}::vector AS distance,
-          left(c.content, 320) AS passage, c.metadata->>'fileName' AS filename
+          left(c.content, 320) AS passage, c.metadata->>'fileName' AS filename,c.metadata->'video' AS video
         FROM search_chunks c
         WHERE c.tenant_id = ${actor.tenantId} AND c.entity_type = ${entityType}
           AND ${this.currentEmbeddingSpace(identity)}
           AND ${unseen}
-          AND ${metadataOnly ? sql`c.document_type IN (${SEARCH_DOCUMENT_TYPES.TITLE}, ${SEARCH_DOCUMENT_TYPES.DESCRIPTION})` : sql`true`}
+          AND ${
+            metadataOnly
+              ? sql`c.document_type IN (${SEARCH_DOCUMENT_TYPES.TITLE}, ${SEARCH_DOCUMENT_TYPES.DESCRIPTION})`
+              : sql`true`
+          }
           -- OFFSET 0 keeps the source/access check correlated, preserving the HNSW scan.
           AND EXISTS (SELECT 1 FROM search_documents s
-            WHERE ${this.currentSource(actor)} AND ${this.eligibility(entityType, actor, learnerLessons)}
+            WHERE ${this.currentSource(actor)} AND ${this.eligibility(
+              entityType,
+              actor,
+              learnerLessons,
+            )}
             OFFSET 0)
         ORDER BY c.embedding <=> ${vector}::vector
         LIMIT ${limit}
@@ -174,14 +198,16 @@ export class HybridSearchRepository {
       SELECT entity_id AS "entityId", array_agg(DISTINCT language) AS languages,
         1 - min(distance) AS rank,
         (array_agg(passage ORDER BY distance, language, passage))[1] AS "matchedPassage",
+        (array_agg(video ORDER BY distance, language, passage))[1] AS "matchedVideo",
         (array_agg(filename ORDER BY distance, language, passage))[1] AS "matchedAttachmentFileName",
         (SELECT count(*)::integer FROM nearest) AS "candidateCount"
-      FROM nearest WHERE distance <= ${SEMANTIC_SEARCH_MAX_DISTANCE}
+      FROM nearest WHERE distance <= CASE WHEN video IS NOT NULL
+        THEN ${VIDEO_SEARCH_MAX_DISTANCE}::double precision ELSE ${SEMANTIC_SEARCH_MAX_DISTANCE}::double precision END
       GROUP BY entity_id ORDER BY min(distance), entity_id LIMIT ${SEMANTIC_SEARCH_ENTITY_LIMIT}
       )
       SELECT * FROM grouped
       UNION ALL
-      SELECT NULL::uuid, ARRAY[]::text[], 0::double precision, NULL::text, NULL::text,
+      SELECT NULL::uuid, ARRAY[]::text[], 0::double precision, NULL::text, NULL::jsonb, NULL::text,
         (SELECT count(*)::integer FROM nearest)
       WHERE NOT EXISTS (SELECT 1 FROM grouped)
     `;
@@ -282,7 +308,7 @@ export class HybridSearchRepository {
               RICH_TEXT_RELATIONSHIP_TYPES.map((type) => sql`${type}`),
               sql`, `,
             )})
-            AND c.source_revision = md5(COALESCE(r.reference, '') || ':' || r.updated_at::text || ':' || r.content_type)
+            AND c.source_revision = ${semanticSearchResourceRevision("r")}
         )
       )
     `;
@@ -308,6 +334,11 @@ export class HybridSearchRepository {
         AND (${sql.join(scope, sql` OR `)}))`;
     }
     if (type === SEARCH_ENTITY_TYPES.LESSON) {
+      // Apply the same version as hydration before other versions can consume the result limit.
+      const visibleVersion = resolvedCourseVersionId(
+        sql`ch.course_id`,
+        learnerCourseVersionViewer(actor.userId),
+      );
       if (learnerLessons) {
         const publicAccess = can(PERMISSIONS.COURSE_READ)
           ? sql`e.status = ${COURSE_STATUSES.PUBLISHED} AND e.price_in_cents = 0`
@@ -321,7 +352,7 @@ export class HybridSearchRepository {
           : sql`false`;
         return sql`EXISTS (SELECT 1 FROM lessons l JOIN chapters ch ON ch.id = l.chapter_id
             JOIN courses e ON e.id = ch.course_id
-            WHERE l.id = s.entity_id
+            WHERE l.id = s.entity_id AND ch.course_version_id = ${visibleVersion}
               AND l.tenant_id = ${actor.tenantId} AND ch.tenant_id = ${actor.tenantId}
               AND e.tenant_id = ${actor.tenantId} AND e.is_archived = false
               AND ((${publicAccess}) OR (${enrolledAccess}))
@@ -347,7 +378,7 @@ export class HybridSearchRepository {
       if (can(PERMISSIONS.COURSE_UPDATE)) scope = sql`true`;
       else if (can(PERMISSIONS.COURSE_UPDATE_OWN)) scope = sql`e.author_id = ${actor.userId}`;
       return sql`EXISTS (SELECT 1 FROM lessons l JOIN chapters ch ON ch.id = l.chapter_id
-        JOIN courses e ON e.id = ch.course_id WHERE l.id = s.entity_id AND ${scope}
+        JOIN courses e ON e.id = ch.course_id WHERE l.id = s.entity_id AND ch.course_version_id = ${visibleVersion} AND ${scope}
           AND s.language = ANY(e.available_locales))`;
     }
     if (type === SEARCH_ENTITY_TYPES.LEARNING_PATH) {

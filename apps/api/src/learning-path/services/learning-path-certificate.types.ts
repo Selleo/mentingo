@@ -1,9 +1,9 @@
-import type { LearningPathRepository } from "../learning-path.repository";
+import type { LearningPathCertificateRepository } from "../repositories/learning-path-certificate.repository";
 
 export type LearningPathCertificateShareRecord = NonNullable<
-  Awaited<ReturnType<LearningPathRepository["findPublicLearningPathCertificateById"]>>
+  Awaited<ReturnType<LearningPathCertificateRepository["findPublicLearningPathCertificateById"]>>
 >;
 
 export type LearningPathCertificateRenderRecord = NonNullable<
-  Awaited<ReturnType<LearningPathRepository["findLearningPathCertificateByIdForRender"]>>
+  Awaited<ReturnType<LearningPathCertificateRepository["findLearningPathCertificateByIdForRender"]>>
 >;

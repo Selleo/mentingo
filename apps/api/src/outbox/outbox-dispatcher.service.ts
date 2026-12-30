@@ -3,6 +3,7 @@ import { Value } from "@sinclair/typebox/value";
 import { match, P } from "ts-pattern";
 
 import {
+  AutomationEmailDeliveriesRequestedEvent,
   AutomationEmailDeliveryRequestedEvent,
   NotificationEvent,
 } from "src/automation-execution/events/notification-event";
@@ -200,11 +201,18 @@ export class OutboxDispatcherService {
   /** Notification intake failures are stored with a generic message instead of their error. */
   private describeDeliveryFailure(event: OutboxEnvelope, tenantId: string, error: unknown) {
     return match(event.eventType)
-      .with(P.union(NotificationEvent.name, AutomationEmailDeliveryRequestedEvent.name), () => {
-        const message = "Notification outbox intake failed";
-        this.logger.error(`[tenant=${tenantId}] ${message}: event=${event.id}`);
-        return message;
-      })
+      .with(
+        P.union(
+          NotificationEvent.name,
+          AutomationEmailDeliveryRequestedEvent.name,
+          AutomationEmailDeliveriesRequestedEvent.name,
+        ),
+        () => {
+          const message = "Notification outbox intake failed";
+          this.logger.error(`[tenant=${tenantId}] ${message}: event=${event.id}`);
+          return message;
+        },
+      )
       .otherwise(() => {
         this.logger.error(
           `[tenant=${tenantId}] Failed processing outbox event ${event.id} (${event.eventType}): ${error}`,

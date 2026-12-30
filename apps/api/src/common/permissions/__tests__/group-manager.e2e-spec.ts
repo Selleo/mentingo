@@ -44,6 +44,7 @@ import { settingsToJSONBuildObject } from "src/utils/settings-to-json-build-obje
 import { PROGRESS_STATUSES } from "src/utils/types/progress.type";
 
 import { createE2ETest } from "../../../../test/create-e2e-test";
+import { ensurePublishedCourseVersionId } from "../../../../test/factory/course-version.factory";
 import { createCourseFactory } from "../../../../test/factory/course.factory";
 import { createGroupFactory } from "../../../../test/factory/group.factory";
 import { createLearningPathFactory } from "../../../../test/factory/learningPath.factory";
@@ -165,6 +166,7 @@ describe("Group Manager authorization outcomes (e2e)", () => {
       .values({
         title: buildJsonbField("en", "Preview chapter"),
         courseId: visibleCourse.id,
+        courseVersionId: await ensurePublishedCourseVersionId(db, visibleCourse.id),
         authorId: admin.id,
         displayOrder: 1,
         lessonCount: 1,

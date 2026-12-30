@@ -4,6 +4,10 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 
 import { DatabasePg } from "src/common";
 import { activeLearningState } from "src/course-repetition/course-learning-state.sql";
+import {
+  learnerCourseVersionViewer,
+  resolvedCourseVersionId,
+} from "src/course-versions/course-version.sql";
 import { DB } from "src/storage/db/db.providers";
 import {
   chapters,
@@ -54,6 +58,10 @@ export class LessonProgressAccessRepository {
               AND COALESCE((${settings.settings}->>'publicCoursePreviewEnabled')::boolean, FALSE)
           )`,
         isCourseAuthor: sql<boolean>`${courses.authorId} = ${userId}`,
+        isInLearnerVersion: sql<boolean>`COALESCE(${eq(
+          chapters.courseVersionId,
+          resolvedCourseVersionId(chapters.courseId, learnerCourseVersionViewer(userId)),
+        )}, FALSE)`,
       })
       .from(lessons)
       .leftJoin(users, eq(users.id, userId))

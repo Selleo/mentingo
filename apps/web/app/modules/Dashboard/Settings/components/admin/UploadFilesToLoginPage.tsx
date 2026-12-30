@@ -1,20 +1,13 @@
 import { ALLOWED_PDF_FILE_TYPES, MAX_LOGIN_PAGE_DOCUMENTS } from "@repo/shared";
+import { FileText, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import useLoginPageFiles from "~/api/queries/useLoginPageFiles";
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
 
 import { SETTINGS_PAGE_HANDLES } from "../../../../../../e2e/data/settings/handles";
+import { SettingsSection } from "../SettingsSection";
 
 import { UploadFilesToLoginPageDeleteDialog } from "./UploadFilesToLoginPageDeleteDialog";
 import { UploadFilesToLoginPageDialog } from "./UploadFilesToLoginPageDialog";
@@ -74,41 +67,53 @@ export const UploadFilesToLoginPage = () => {
     setPreviewResource(null);
   };
 
+  const canAddMoreFiles = resources.length < MAX_LOGIN_PAGE_DOCUMENTS;
+
   return (
-    <Card id="login-page-files" data-testid={SETTINGS_PAGE_HANDLES.LOGIN_PAGE_FILES_CARD}>
-      <CardHeader>
-        <CardTitle className="h5">{t("loginFilesUpload.header")}</CardTitle>
-        <CardDescription className="body-lg-md flex items-center justify-between">
-          {t("loginFilesUpload.subHeader", { count: MAX_LOGIN_PAGE_DOCUMENTS })}
-          <Badge variant="notStartedFilled" className="text-xs">
-            {resources.length}/{MAX_LOGIN_PAGE_DOCUMENTS}
-          </Badge>
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-3">
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-3">
-            {resources.map((resource) => (
-              <UploadFilesToLoginPageItem
-                key={resource.id}
-                resource={resource}
-                onPreview={handlePreviewClick}
-                onDelete={handleDeleteClick}
-              />
-            ))}
+    <SettingsSection
+      id="login-page-files"
+      data-testid={SETTINGS_PAGE_HANDLES.LOGIN_PAGE_FILES_CARD}
+      title={t("loginFilesUpload.header")}
+      description={t("loginFilesUpload.subHeader", { count: MAX_LOGIN_PAGE_DOCUMENTS })}
+    >
+      <div className="flex flex-col gap-mds-12">
+        {resources.map((resource) => (
+          <UploadFilesToLoginPageItem
+            key={resource.id}
+            resource={resource}
+            onPreview={handlePreviewClick}
+            onDelete={handleDeleteClick}
+          />
+        ))}
+        {canAddMoreFiles && (
+          <div className="flex flex-wrap items-center gap-mds-12 rounded-mds-field border border-dashed border-mds-border px-mds-16 py-mds-12">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-mds-field bg-primary-50 text-primary-700">
+              <FileText className="size-mds-icon-md" aria-hidden="true" />
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col">
+              <p className="text-sm font-semibold text-mds-text">
+                {resources.length === 0
+                  ? t("loginFilesUpload.emptyState")
+                  : t("loginFilesUpload.dropzone.title")}
+              </p>
+              <p className="text-xs text-mds-text-muted">
+                {t("loginFilesUpload.dropzone.hint", {
+                  current: resources.length,
+                  max: MAX_LOGIN_PAGE_DOCUMENTS,
+                })}
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleAddClick}
+              data-testid={SETTINGS_PAGE_HANDLES.LOGIN_PAGE_FILES_ADD}
+            >
+              <Upload className="mr-2 size-mds-icon-sm" aria-hidden="true" />
+              {t("loginFilesUpload.addButton")}
+            </Button>
           </div>
-        </div>
-      </CardContent>
-      <CardFooter className="border-t px-6 py-4">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={resources.length >= MAX_LOGIN_PAGE_DOCUMENTS}
-          onClick={handleAddClick}
-          data-testid={SETTINGS_PAGE_HANDLES.LOGIN_PAGE_FILES_ADD}
-        >
-          {t("loginFilesUpload.addButton")}
-        </Button>
+        )}
         <input
           ref={fileInputRef}
           type="file"
@@ -117,7 +122,7 @@ export const UploadFilesToLoginPage = () => {
           onChange={handleFileChange}
           data-testid={SETTINGS_PAGE_HANDLES.LOGIN_PAGE_FILES_INPUT}
         />
-      </CardFooter>
+      </div>
       <UploadFilesToLoginPageDialog
         open={isDialogOpen}
         file={selectedFile}
@@ -135,6 +140,6 @@ export const UploadFilesToLoginPage = () => {
         resourceId={previewResource?.id ?? null}
         onClose={handleClosePreviewDialog}
       />
-    </Card>
+    </SettingsSection>
   );
 };

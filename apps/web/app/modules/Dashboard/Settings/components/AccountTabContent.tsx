@@ -1,37 +1,25 @@
-import { isAdminSettings } from "~/utils/isAdminSettings";
+import PersonalDetailsForm from "../forms/PersonalDetailsForm";
 
-import ChangePasswordForm from "../forms/ChangePasswordForm";
-import UserDetailsForm from "../forms/UserDetailsForm";
-
-import { DiscussionNotificationPreferences } from "./DiscussionNotificationPreferences";
 import LanguageSelect from "./LanguageSelect";
-import NotificationPreferences from "./NotificationPreferences";
 import { ResetOnboarding } from "./ResetOnboarding";
 
-import type { AdminSettings, UserSettings } from "../types";
-
 interface AccountTabContentProps {
-  canManageCourses: boolean;
-  canManageUsers: boolean;
+  canEditPersonalDetails: boolean;
+  canEditContactDetails: boolean;
   canResetOnboarding: boolean;
-  hasDiscussions: boolean;
-  settings: AdminSettings | UserSettings;
 }
 
 export default function AccountTabContent({
-  canManageCourses,
-  canManageUsers,
+  canEditPersonalDetails,
+  canEditContactDetails,
   canResetOnboarding,
-  hasDiscussions,
-  settings,
 }: AccountTabContentProps) {
   return (
     <>
+      {canEditPersonalDetails && (
+        <PersonalDetailsForm canEditContactDetails={canEditContactDetails} />
+      )}
       <LanguageSelect />
-      {(canManageCourses || canManageUsers) && <UserDetailsForm />}
-      <ChangePasswordForm />
-      {hasDiscussions && <DiscussionNotificationPreferences settings={settings} />}
-      {isAdminSettings(settings) && <NotificationPreferences adminSettings={settings} />}
       {canResetOnboarding && <ResetOnboarding />}
     </>
   );

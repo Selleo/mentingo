@@ -59,7 +59,7 @@ export function DataTable<TData>({
   return (
     <div
       aria-busy={isRefreshing}
-      className={cn("border-t border-neutral-200 transition-opacity", isRefreshing && "opacity-60")}
+      className={cn("transition-opacity", isRefreshing && "opacity-60")}
     >
       <Table data-testid={testId}>
         <TableHeader>
@@ -95,9 +95,9 @@ export function DataTable<TData>({
                 }
               }}
               className={cn(
-                "hover:bg-neutral-50",
+                "hover:bg-mds-bg-surface",
                 onRowClick &&
-                  "cursor-pointer focus-visible:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500",
+                  "cursor-pointer focus-visible:bg-mds-bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500",
               )}
             >
               {row.getVisibleCells().map((cell) => {
@@ -106,7 +106,7 @@ export function DataTable<TData>({
                 return (
                   <TableCell
                     key={cell.id}
-                    className={cn("py-2", { "size-12": isSelectCell })}
+                    className={cn("py-mds-12", { "size-12": isSelectCell })}
                     onClick={(event) => {
                       if (!isSelectCell || !rowRangeSelection) return;
 

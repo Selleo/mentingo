@@ -185,6 +185,20 @@ async function main() {
       "allow-app-requests": { type: "boolean", default: false },
     },
   });
+  if (values.mode === "captions") {
+    if (
+      !values["allow-model-requests"] ||
+      !values.case?.length ||
+      !values.out ||
+      values.feature ||
+      values["provider-config"] ||
+      values["app-config"]
+    )
+      throw new Error("Caption evaluation requires explicit cases, output and OpenAI opt-in");
+    const { runCaptionCases } = await import("./video-caption-cases");
+    process.exitCode = await runCaptionCases(values.case, values.out);
+    return;
+  }
   if (!["prepare", "run", "list"].includes(String(values.mode)))
     throw new Error("Unknown feature task mode");
   const raw = readFileSync(resolve(__dirname, "feature-catalogue.v1.json"), "utf8");

@@ -35,6 +35,7 @@ import { Form } from "~/components/ui/form";
 import { Label } from "~/components/ui/label";
 import { TooltipProvider } from "~/components/ui/tooltip";
 import { useLeaveModal } from "~/context/LeaveModalContext";
+import { cn } from "~/lib/utils";
 import DeleteConfirmationModal from "~/modules/Admin/components/DeleteConfirmationModal";
 import LeaveConfirmationModal from "~/modules/Admin/components/LeaveConfirmationModal";
 import { MissingTranslationsAlert } from "~/modules/Admin/EditCourse/components/MissingTranslationsAlert";
@@ -116,8 +117,20 @@ import type {
 import type { AiMentorLessonReviewPreview } from "./aiMentorLessonReview.types";
 import type { Chapter, Lesson } from "../../../EditCourse.types";
 import type { AiMentorType, SupportedLanguages } from "@repo/shared";
+import type { ReactNode } from "react";
+import type { LessonCommit } from "~/api/mutations/useCommitLessonForm";
 
 type AiMentorLessonProps = {
+  inline?: {
+    courseId: string;
+    commit: (write: LessonCommit) => Promise<void>;
+    render: (
+      fields: ReactNode,
+      submit: () => Promise<void>,
+      pending: boolean,
+      avatarDirty: boolean,
+    ) => ReactNode;
+  };
   setContentTypeToDisplay: (contentTypeToDisplay: string) => void;
   chapterToEdit: Chapter | null;
   lessonToEdit: Lesson | null;
@@ -130,6 +143,7 @@ type AiMentorLessonProps = {
 };
 
 const AiMentorLessonForm = ({
+  inline,
   setContentTypeToDisplay,
   chapterToEdit,
   lessonToEdit,
@@ -143,39 +157,22 @@ const AiMentorLessonForm = ({
     useReplaceAiJudgeConfiguration();
   const { mutateAsync: replaceAiMentorConfiguration, isPending: isReplacingAiMentorConfiguration } =
     useReplaceAiMentorConfiguration();
-  const saveStagedAiMentorConfiguration = async (configuration: AiMentorConfigurationDraft) => {
-    if (!lessonToEdit) return;
 
-    await replaceAiMentorConfiguration({
-      lessonId: lessonToEdit.id,
-      data: mapAiMentorConfigurationDraftToBaseInput(configuration),
-    });
-  };
-  const saveStagedAiJudgeConfiguration = async (configuration: AiJudgeConfigurationDraft) => {
-    if (!lessonToEdit) return;
-
-    await replaceAiJudgeConfiguration({
-      lessonId: lessonToEdit.id,
-      language: baseLanguage,
-      data: mapAiJudgeConfigurationDraftToBaseInput(configuration),
-    });
-  };
-
-  const { form, onSubmit, onDelete } = useAiMentorLessonForm({
+  const { form, onSubmit, onDelete, onConfigurationSaved } = useAiMentorLessonForm({
+    commit: inline?.commit,
     chapterToEdit,
     lessonToEdit,
     setContentTypeToDisplay,
     language,
     baseLanguage,
-    onSaveStagedAiMentorConfiguration: saveStagedAiMentorConfiguration,
-    onSaveStagedAiJudgeConfiguration: saveStagedAiJudgeConfiguration,
   });
 
   const { t } = useTranslation();
   const { isLeaveModalOpen, closeLeaveModal, setIsCurrectFormDirty, setIsLeavingContent } =
     useLeaveModal();
 
-  const { id = "" } = useParams();
+  const { id: routeId = "" } = useParams();
+  const id = inline?.courseId ?? routeId;
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAvatarDialogOpen, setIsAvatarDialogOpen] = useState(false);
@@ -395,11 +392,12 @@ const AiMentorLessonForm = ({
   const handleAiMentorBaseConfigurationSave = async (configuration: AiMentorConfigurationDraft) => {
     const normalizedConfiguration = mapAiMentorConfigurationDraftToBaseInput(configuration);
 
-    if (lessonToEdit) {
-      await replaceAiMentorConfiguration({
+    if (lessonToEdit && !inline) {
+      const saved = await replaceAiMentorConfiguration({
         lessonId: lessonToEdit.id,
         data: normalizedConfiguration,
       });
+      onConfigurationSaved(saved.contentRevision);
       hasStagedAiMentorConfigurationRef.current = false;
       form.resetField("aiMentorConfiguration", {
         defaultValue: normalizedConfiguration,
@@ -417,12 +415,20 @@ const AiMentorLessonForm = ({
   const handleAiMentorTranslationSave = async (configuration: AiMentorConfigurationDraft) => {
     if (!lessonToEdit) return;
 
-    await updateAiMentorConfigurationTranslation({
+    if (inline) {
+      form.setValue("aiMentorConfiguration", configuration, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+      return;
+    }
+    const saved = await updateAiMentorConfigurationTranslation({
       courseId: id,
       lessonId: lessonToEdit.id,
       language,
       data: mapAiMentorConfigurationDraftToTranslationInput(configuration),
     });
+    onConfigurationSaved(saved.contentRevision);
   };
 
   const getAiMentorLessonContext = () => ({
@@ -556,8 +562,13 @@ const AiMentorLessonForm = ({
   const handleAiJudgeBaseConfigurationSave = async (
     configuration: NonNullable<typeof aiJudgeConfiguration>,
   ) => {
-    if (lessonToEdit) {
-      await saveStagedAiJudgeConfiguration(configuration);
+    if (lessonToEdit && !inline) {
+      const saved = await replaceAiJudgeConfiguration({
+        lessonId: lessonToEdit.id,
+        language: baseLanguage,
+        data: mapAiJudgeConfigurationDraftToBaseInput(configuration),
+      });
+      onConfigurationSaved(saved.contentRevision);
       hasStagedAiJudgeConfigurationRef.current = false;
       form.resetField("aiJudgeConfiguration", { defaultValue: configuration });
       return;
@@ -575,12 +586,20 @@ const AiMentorLessonForm = ({
   ) => {
     if (!lessonToEdit) return;
 
-    await updateAiJudgeConfigurationTranslation({
+    if (inline) {
+      form.setValue("aiJudgeConfiguration", configuration, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+      return;
+    }
+    const saved = await updateAiJudgeConfigurationTranslation({
       courseId: id,
       lessonId: lessonToEdit.id,
       language,
       data: mapAiJudgeConfigurationDraftToTranslationInput(configuration),
     });
+    onConfigurationSaved(saved.contentRevision);
   };
 
   const openAiJudgeGeneration = (
@@ -801,6 +820,15 @@ const AiMentorLessonForm = ({
   const handleAvatarSave = async ({ file, remove }: { file: File | null; remove: boolean }) => {
     if (!lessonToEdit?.id) return;
 
+    if (inline) {
+      revokeObjectUrl();
+      const preview = file && !remove ? URL.createObjectURL(file) : null;
+      objectUrlRef.current = preview;
+      setAvatarPreview(preview);
+      setSelectedAvatarFile(file);
+      setRemoveAvatar(remove);
+      return;
+    }
     await uploadAvatar({ lessonId: lessonToEdit.id, file });
 
     await queryClient.invalidateQueries({ queryKey: [COURSE_QUERY_KEY, { id }] });
@@ -838,6 +866,115 @@ const AiMentorLessonForm = ({
     setIsAvatarDialogOpen(false);
   };
 
+  const submit = form.handleSubmit((data) =>
+    onSubmit(data, removeAvatar ? null : (selectedAvatarFile ?? undefined)),
+  );
+  const fields = (
+    <>
+      <AiMentorIdentityFields
+        hideTitle={Boolean(inline)}
+        control={form.control}
+        avatarPreview={avatarPreview}
+        canEditAvatar={!isReviewPreview && Boolean(lessonToEdit)}
+        onEditAvatar={onOpenAvatarDialog}
+        onRemoveAvatar={handleRemoveAvatar}
+        baseLanguageTitle={baseLanguageLesson?.title}
+        baseLanguageName={baseLanguageLesson?.aiMentor?.name}
+      />
+
+      <AiMentorScenarioFields
+        control={form.control}
+        baseLanguageDescription={getBaseLanguageTextPlaceholder(baseLanguageLesson?.description)}
+      />
+
+      {!isReviewPreview && language === baseLanguage && (
+        <AiMentorScenarioTemplateSelect onSelect={handleScenarioTemplateSelect} />
+      )}
+
+      {(inline || canConfigureVoiceMentor) && (
+        <AiMentorVoiceConfigurationFields
+          fieldSize={inline ? "sm" : undefined}
+          form={form}
+          tooltipKey={voiceConfigTooltipKey}
+        />
+      )}
+
+      <AiMentorConfigurationCard
+        value={aiMentorConfiguration}
+        onSaveBaseConfiguration={handleAiMentorBaseConfigurationSave}
+        onSaveTranslation={handleAiMentorTranslationSave}
+        language={language}
+        baseLanguage={baseLanguage}
+        isPersisted={Boolean(lessonToEdit)}
+        isLoading={Boolean(lessonToEdit) && isAiMentorConfigurationLoading}
+        isSaving={isReplacingAiMentorConfiguration || isUpdatingAiMentorConfigurationTranslation}
+        needsConfiguration={savedAiMentorConfiguration?.needsConfiguration}
+        onCreateWithAi={() => openAiMentorGeneration(AI_MENTOR_GENERATION_MODE.CREATE)}
+        onImproveWithAi={handleImproveAiMentorConfiguration}
+        onValidateConfiguration={validateCurrentAiMentorConfiguration}
+        isValidating={isValidatingAiMentorConfiguration}
+        editorOpen={isAiMentorEditorOpen}
+        onEditorOpenChange={handleAiMentorEditorOpenChange}
+        error={
+          form.formState.errors.aiMentorConfiguration
+            ? t(
+                "adminCourseView.curriculum.lesson.aiMentorConfiguration.validation.configurationRequired",
+              )
+            : undefined
+        }
+        readOnly={isReviewPreview}
+      />
+      <AiMentorGenerationDialog
+        open={isAiMentorGenerationDialogOpen}
+        onOpenChange={handleAiMentorGenerationDialogOpenChange}
+        mode={aiMentorGenerationMode}
+        selectedType={aiMentorGenerationType}
+        onSelectedTypeChange={setAiMentorGenerationType}
+        currentConfiguration={aiMentorConfiguration}
+        state={visibleAiMentorGenerationState}
+        onGenerate={handleGenerateAiMentorConfiguration}
+        onCancel={handleCancelAiMentorConfigurationGeneration}
+        onRevise={reviseAiMentorConfigurationGeneration}
+        onReview={handleReviewAiMentorConfiguration}
+      />
+      <AiJudgeConfigurationCard
+        value={aiJudgeConfiguration}
+        onSaveBaseConfiguration={handleAiJudgeBaseConfigurationSave}
+        onSaveTranslation={handleAiJudgeTranslationSave}
+        language={language}
+        baseLanguage={baseLanguage}
+        isPersisted={Boolean(lessonToEdit)}
+        isLoading={Boolean(lessonToEdit) && isAiJudgeConfigurationLoading}
+        isSaving={isReplacingAiJudgeConfiguration || isUpdatingAiJudgeConfigurationTranslation}
+        isAiMentorConfigured={Boolean(aiMentorConfiguration)}
+        onConfigureWithAi={handleConfigureAiJudgeWithAi}
+        editorOpen={isAiJudgeEditorOpen}
+        onEditorOpenChange={handleAiJudgeEditorOpenChange}
+        onValidateConfiguration={handleValidateAiJudgeConfiguration}
+        onImproveWithAi={handleImproveAiJudgeConfigurationAfterValidation}
+        isValidating={isValidatingAiJudgeConfiguration}
+        error={
+          form.formState.errors.aiJudgeConfiguration
+            ? t("adminCourseView.curriculum.lesson.aiJudge.validation.configurationRequired")
+            : undefined
+        }
+        readOnly={isReviewPreview}
+      />
+      <AiJudgeGenerationDialog
+        open={isAiJudgeGenerationDialogOpen}
+        onOpenChange={handleAiJudgeGenerationDialogOpenChange}
+        mode={aiJudgeGenerationMode}
+        state={visibleAiJudgeGenerationState}
+        onGenerate={handleGenerateAiJudgeConfiguration}
+        onCancel={handleCancelAiJudgeConfigurationGeneration}
+        onRevise={reviseAiJudgeConfigurationGeneration}
+        isRevising={isRevisingAiJudgeConfigurationGeneration}
+        onStopAndInspect={handleStopAndInspectAiJudgeConfiguration}
+        onReviewAssessment={handleEditGeneratedAiJudgeConfiguration}
+      />
+    </>
+  );
+
   return (
     <>
       {lessonToEdit && previewOpen && (
@@ -846,202 +983,106 @@ const AiMentorLessonForm = ({
       <TooltipProvider delayDuration={0}>
         <div
           data-testid={AI_MENTOR_LESSON_FORM_HANDLES.ROOT}
-          className="relative flex flex-col gap-y-6 rounded-lg bg-white p-8"
+          className={cn("relative flex flex-col gap-y-6", !inline && "rounded-lg bg-white p-8")}
         >
           {hasMissingTranslations && <MissingTranslationsAlert />}
-          <div className="flex flex-col gap-y-1">
-            {!lessonToEdit && (
-              <Breadcrumb
-                lessonLabel={t("common.lessonTypes.ai_mentor")}
-                setContentTypeToDisplay={setContentTypeToDisplay}
-                setSelectedLesson={setSelectedLesson}
-              />
-            )}
-            <div className="h5 text-neutral-950">
-              {isReviewPreview && lessonToEdit && (
-                <span className="font-bold">{lessonToEdit.title}</span>
+          {!inline && (
+            <div className="flex flex-col gap-y-1">
+              {!lessonToEdit && (
+                <Breadcrumb
+                  lessonLabel={t("common.lessonTypes.ai_mentor")}
+                  setContentTypeToDisplay={setContentTypeToDisplay}
+                  setSelectedLesson={setSelectedLesson}
+                />
               )}
-              {!isReviewPreview && lessonToEdit && (
-                <>
-                  <span className="text-neutral-600">
-                    {t("adminCourseView.curriculum.other.edit")}:{" "}
-                  </span>
+              <div className="h5 text-neutral-950">
+                {isReviewPreview && lessonToEdit && (
                   <span className="font-bold">{lessonToEdit.title}</span>
-                </>
-              )}
-              {!lessonToEdit && t("common.button.create")}
-            </div>
-          </div>
-          <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit((data) =>
-                onSubmit(data, removeAvatar ? null : (selectedAvatarFile ?? undefined)),
-              )}
-              className="flex grow flex-col"
-            >
-              <AiMentorIdentityFields
-                control={form.control}
-                avatarPreview={avatarPreview}
-                canEditAvatar={!isReviewPreview && Boolean(lessonToEdit)}
-                onEditAvatar={onOpenAvatarDialog}
-                onRemoveAvatar={handleRemoveAvatar}
-                baseLanguageTitle={baseLanguageLesson?.title}
-                baseLanguageName={baseLanguageLesson?.aiMentor?.name}
-              />
-
-              <AiMentorScenarioFields
-                control={form.control}
-                baseLanguageDescription={getBaseLanguageTextPlaceholder(
-                  baseLanguageLesson?.description,
                 )}
-              />
-
-              {!isReviewPreview && language === baseLanguage && (
-                <AiMentorScenarioTemplateSelect onSelect={handleScenarioTemplateSelect} />
-              )}
-
-              {canConfigureVoiceMentor && (
-                <AiMentorVoiceConfigurationFields form={form} tooltipKey={voiceConfigTooltipKey} />
-              )}
-
-              <AiMentorConfigurationCard
-                value={aiMentorConfiguration}
-                onSaveBaseConfiguration={handleAiMentorBaseConfigurationSave}
-                onSaveTranslation={handleAiMentorTranslationSave}
-                language={language}
-                baseLanguage={baseLanguage}
-                isPersisted={Boolean(lessonToEdit)}
-                isLoading={Boolean(lessonToEdit) && isAiMentorConfigurationLoading}
-                isSaving={
-                  isReplacingAiMentorConfiguration || isUpdatingAiMentorConfigurationTranslation
-                }
-                needsConfiguration={savedAiMentorConfiguration?.needsConfiguration}
-                onCreateWithAi={() => openAiMentorGeneration(AI_MENTOR_GENERATION_MODE.CREATE)}
-                onImproveWithAi={handleImproveAiMentorConfiguration}
-                onValidateConfiguration={validateCurrentAiMentorConfiguration}
-                isValidating={isValidatingAiMentorConfiguration}
-                editorOpen={isAiMentorEditorOpen}
-                onEditorOpenChange={handleAiMentorEditorOpenChange}
-                error={
-                  form.formState.errors.aiMentorConfiguration
-                    ? t(
-                        "adminCourseView.curriculum.lesson.aiMentorConfiguration.validation.configurationRequired",
-                      )
-                    : undefined
-                }
-                readOnly={isReviewPreview}
-              />
-              <AiMentorGenerationDialog
-                open={isAiMentorGenerationDialogOpen}
-                onOpenChange={handleAiMentorGenerationDialogOpenChange}
-                mode={aiMentorGenerationMode}
-                selectedType={aiMentorGenerationType}
-                onSelectedTypeChange={setAiMentorGenerationType}
-                currentConfiguration={aiMentorConfiguration}
-                state={visibleAiMentorGenerationState}
-                onGenerate={handleGenerateAiMentorConfiguration}
-                onCancel={handleCancelAiMentorConfigurationGeneration}
-                onRevise={reviseAiMentorConfigurationGeneration}
-                onReview={handleReviewAiMentorConfiguration}
-              />
-              <AiJudgeConfigurationCard
-                value={aiJudgeConfiguration}
-                onSaveBaseConfiguration={handleAiJudgeBaseConfigurationSave}
-                onSaveTranslation={handleAiJudgeTranslationSave}
-                language={language}
-                baseLanguage={baseLanguage}
-                isPersisted={Boolean(lessonToEdit)}
-                isLoading={Boolean(lessonToEdit) && isAiJudgeConfigurationLoading}
-                isSaving={
-                  isReplacingAiJudgeConfiguration || isUpdatingAiJudgeConfigurationTranslation
-                }
-                isAiMentorConfigured={Boolean(aiMentorConfiguration)}
-                onConfigureWithAi={handleConfigureAiJudgeWithAi}
-                editorOpen={isAiJudgeEditorOpen}
-                onEditorOpenChange={handleAiJudgeEditorOpenChange}
-                onValidateConfiguration={handleValidateAiJudgeConfiguration}
-                onImproveWithAi={handleImproveAiJudgeConfigurationAfterValidation}
-                isValidating={isValidatingAiJudgeConfiguration}
-                error={
-                  form.formState.errors.aiJudgeConfiguration
-                    ? t(
-                        "adminCourseView.curriculum.lesson.aiJudge.validation.configurationRequired",
-                      )
-                    : undefined
-                }
-                readOnly={isReviewPreview}
-              />
-              <AiJudgeGenerationDialog
-                open={isAiJudgeGenerationDialogOpen}
-                onOpenChange={handleAiJudgeGenerationDialogOpenChange}
-                mode={aiJudgeGenerationMode}
-                state={visibleAiJudgeGenerationState}
-                onGenerate={handleGenerateAiJudgeConfiguration}
-                onCancel={handleCancelAiJudgeConfigurationGeneration}
-                onRevise={reviseAiJudgeConfigurationGeneration}
-                isRevising={isRevisingAiJudgeConfigurationGeneration}
-                onStopAndInspect={handleStopAndInspectAiJudgeConfiguration}
-                onReviewAssessment={handleEditGeneratedAiJudgeConfiguration}
-              />
-              {!isReviewPreview && lessonToEdit && (
-                <div className="mb-6">
-                  <MultiFileUploadForm lessonId={lessonToEdit.id} />
-                </div>
-              )}
-
-              {isReviewPreview && (reviewPreview?.sourceFiles?.length ?? 0) > 0 && (
-                <div className="mb-6 flex flex-col gap-1">
-                  <Label className="body-base">
-                    {t("adminCourseView.curriculum.lesson.field.additionalContext")}
-                  </Label>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {reviewPreview?.sourceFiles?.map((file) => {
-                      const extension = file.name.split(".").at(-1)?.toUpperCase();
-                      const fileType =
-                        AI_MENTOR_FILE_TYPES_MAP[file.mediaType ?? ""] ?? extension ?? "File";
-                      return (
-                        <UploadFileCard
-                          key={file.id}
-                          name={file.name}
-                          meta={fileType}
-                          showRemove={false}
-                        />
-                      );
-                    })}
+                {!isReviewPreview && lessonToEdit && (
+                  <>
+                    <span className="text-neutral-600">
+                      {t("adminCourseView.curriculum.other.edit")}:{" "}
+                    </span>
+                    <span className="font-bold">{lessonToEdit.title}</span>
+                  </>
+                )}
+                {!lessonToEdit && t("common.button.create")}
+              </div>
+            </div>
+          )}
+          <Form {...form}>
+            {inline ? (
+              inline.render(
+                fields,
+                submit,
+                Boolean(lessonToEdit) &&
+                  (isAiJudgeConfigurationLoading || isAiMentorConfigurationLoading),
+                Boolean(selectedAvatarFile || removeAvatar),
+              )
+            ) : (
+              <form onSubmit={submit} className="flex grow flex-col">
+                {fields}
+                {!isReviewPreview && lessonToEdit && (
+                  <div className="mb-6">
+                    <MultiFileUploadForm lessonId={lessonToEdit.id} />
                   </div>
-                </div>
-              )}
+                )}
 
-              {!isReviewPreview && (
-                <div className="flex justify-between">
-                  <div className="flex gap-x-4">
-                    <Button data-testid={AI_MENTOR_LESSON_FORM_HANDLES.SAVE_BUTTON} type="submit">
-                      {t("common.button.save")}
-                    </Button>
+                {isReviewPreview && (reviewPreview?.sourceFiles?.length ?? 0) > 0 && (
+                  <div className="mb-6 flex flex-col gap-1">
+                    <Label className="body-base">
+                      {t("adminCourseView.curriculum.lesson.field.additionalContext")}
+                    </Label>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                      {reviewPreview?.sourceFiles?.map((file) => {
+                        const extension = file.name.split(".").at(-1)?.toUpperCase();
+                        const fileType =
+                          AI_MENTOR_FILE_TYPES_MAP[file.mediaType ?? ""] ?? extension ?? "File";
+                        return (
+                          <UploadFileCard
+                            key={file.id}
+                            name={file.name}
+                            meta={fileType}
+                            showRemove={false}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {!isReviewPreview && (
+                  <div className="flex justify-between">
+                    <div className="flex gap-x-4">
+                      <Button data-testid={AI_MENTOR_LESSON_FORM_HANDLES.SAVE_BUTTON} type="submit">
+                        {t("common.button.save")}
+                      </Button>
+                      {lessonToEdit && (
+                        <Button
+                          data-testid={AI_MENTOR_LESSON_FORM_HANDLES.DELETE_BUTTON}
+                          type="button"
+                          onClick={onClickDelete}
+                          className="bg-color-white border border-neutral-300 text-error-700"
+                        >
+                          {t("common.button.delete")}
+                        </Button>
+                      )}
+                    </div>
                     {lessonToEdit && (
                       <Button
-                        data-testid={AI_MENTOR_LESSON_FORM_HANDLES.DELETE_BUTTON}
+                        data-testid={AI_MENTOR_LESSON_FORM_HANDLES.PREVIEW_BUTTON}
                         type="button"
-                        onClick={onClickDelete}
-                        className="bg-color-white border border-neutral-300 text-error-700"
+                        onClick={onOpenPreview}
+                        variant="primary"
                       >
-                        {t("common.button.delete")}
+                        {t("adminCourseView.common.testAiMentor")}
                       </Button>
                     )}
                   </div>
-                  {lessonToEdit && (
-                    <Button
-                      data-testid={AI_MENTOR_LESSON_FORM_HANDLES.PREVIEW_BUTTON}
-                      type="button"
-                      onClick={onOpenPreview}
-                      variant="primary"
-                    >
-                      {t("adminCourseView.common.testAiMentor")}
-                    </Button>
-                  )}
-                </div>
-              )}
-            </form>
+                )}
+              </form>
+            )}
           </Form>
 
           <DeleteConfirmationModal

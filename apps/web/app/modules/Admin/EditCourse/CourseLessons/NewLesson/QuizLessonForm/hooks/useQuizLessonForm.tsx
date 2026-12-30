@@ -14,6 +14,8 @@ import { COURSE_QUERY_KEY } from "~/api/queries/admin/useBetaCourse";
 import { queryClient } from "~/api/queryClient";
 import { useLeaveModal } from "~/context/LeaveModalContext";
 import { ContentTypes, LessonType } from "~/modules/Admin/EditCourse/EditCourse.types";
+import { useDraftHandoffReset } from "~/modules/Admin/EditCourse/hooks/useDraftHandoffReset";
+import { useLessonRevision } from "~/modules/Admin/EditCourse/hooks/useLessonRevision";
 import {
   BLANK_ANSWER_MARKER_REGEX,
   createBlankAnswerMarker,
@@ -85,9 +87,11 @@ export const useQuizLessonForm = ({
     },
   });
 
-  const { reset } = form;
+  const reset = useDraftHandoffReset(form, lessonToEdit?.id);
+  const { follow, getRevision } = useLessonRevision(form, lessonToEdit, language);
 
   useEffect(() => {
+    follow({ keepsEdits: false });
     if (lessonToEdit) {
       const mappedData: QuizLessonFormValues = {
         title: lessonToEdit.title,
@@ -160,7 +164,7 @@ export const useQuizLessonForm = ({
 
       reset(mappedData);
     }
-  }, [lessonToEdit, reset]);
+  }, [follow, lessonToEdit, reset]);
 
   const onDelete = async () => {
     if (!chapterToEdit?.id || !lessonToEdit?.id) {
@@ -266,6 +270,7 @@ export const useQuizLessonForm = ({
             questions: updatedQuestions,
             type: LessonType.QUIZ,
             language,
+            expectedRevision: getRevision(),
           },
           lessonId: lessonToEdit.id,
         });

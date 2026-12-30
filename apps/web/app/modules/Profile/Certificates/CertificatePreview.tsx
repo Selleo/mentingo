@@ -1,9 +1,6 @@
 import { SUPPORTED_LANGUAGES, type SupportedLanguages } from "@repo/shared";
 import { useEffect, useState } from "react";
-import { match } from "ts-pattern";
 
-import { useCreateCertificateShareLink } from "~/api/mutations/useCreateCertificateShareLink";
-import { useCreateLearningPathCertificateShareLink } from "~/api/mutations/useCreateLearningPathCertificateShareLink";
 import { cn } from "~/lib/utils";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { formatCertificateDate } from "~/utils/formatCertificateDate";
@@ -13,6 +10,7 @@ import CertificateControls from "./CertificateControls";
 import { CERTIFICATE_KIND } from "./certificateKind";
 import { getCertificateColorTheme } from "./certificateTheme";
 import useCertificatePDF from "./useCertificatePDF";
+import { useShareCertificateOnLinkedIn } from "./useShareCertificateOnLinkedIn";
 
 import type { CertificateKind } from "./certificateKind";
 import type { CertificateColorTheme } from "./certificateTheme";
@@ -35,6 +33,7 @@ export interface CertificatePreviewProps {
   onColorChange?: (color: string) => void;
   onColorPickerOpenChange?: (isOpen: boolean) => void;
   certificateKind?: CertificateKind;
+  courseVersion?: string | null;
 }
 
 const CertificatePreview = ({
@@ -55,15 +54,12 @@ const CertificatePreview = ({
   onColorChange,
   onColorPickerOpenChange,
   certificateKind = CERTIFICATE_KIND.COURSE,
+  courseVersion,
 }: CertificatePreviewProps) => {
   const currentLanguage = useLanguageStore((state) => state.language);
   const { downloadCertificatePdf, isPreparingDownload } = useCertificatePDF(certificateKind);
-  const { mutateAsync: createCertificateShareLink, isPending: isPreparingShare } =
-    useCreateCertificateShareLink();
-  const {
-    mutateAsync: createLearningPathCertificateShareLink,
-    isPending: isPreparingLearningPathShare,
-  } = useCreateLearningPathCertificateShareLink();
+  const { shareCertificateOnLinkedIn, isPreparingShare } =
+    useShareCertificateOnLinkedIn(certificateKind);
   const [selectedLanguage, setSelectedLanguage] = useState<SupportedLanguages>(
     currentLanguage || SUPPORTED_LANGUAGES.EN,
   );
@@ -77,19 +73,10 @@ const CertificatePreview = ({
     setColorTheme(getCertificateColorTheme(initialColor));
   }, [initialColor]);
 
-  const handleShareToLinkedIn = async () => {
-    if (!certificateId || isPreparingShare || isPreparingLearningPathShare) return;
+  const shareCertificate = () => {
+    if (!certificateId) return;
 
-    const createShareLink = match(certificateKind)
-      .with(CERTIFICATE_KIND.LEARNING_PATH, () => createLearningPathCertificateShareLink)
-      .with(CERTIFICATE_KIND.COURSE, () => createCertificateShareLink)
-      .exhaustive();
-    const { linkedinShareUrl } = await createShareLink({
-      certificateId,
-      language: selectedLanguage,
-    });
-
-    window.open(linkedinShareUrl, "_blank", "noopener,noreferrer");
+    shareCertificateOnLinkedIn({ certificateId, language: selectedLanguage });
   };
 
   const handleDownloadCertificate = async () => {
@@ -123,8 +110,8 @@ const CertificatePreview = ({
               setSelectedLanguage={setSelectedLanguage}
               downloadCertificatePdf={handleDownloadCertificate}
               isPreparingDownload={isPreparingDownload}
-              onShareToLinkedIn={handleShareToLinkedIn}
-              isPreparingShare={isPreparingShare || isPreparingLearningPathShare}
+              onShareToLinkedIn={shareCertificate}
+              isPreparingShare={isPreparingShare}
               colorTheme={colorTheme}
               setColorTheme={setColorTheme}
               onColorChange={onColorChange}
@@ -148,6 +135,7 @@ const CertificatePreview = ({
             colorTheme={colorTheme}
             certificateKind={certificateKind}
             certificateId={certificateId}
+            courseVersion={courseVersion}
           />
         </div>
       </div>

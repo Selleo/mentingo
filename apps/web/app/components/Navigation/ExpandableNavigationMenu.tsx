@@ -40,17 +40,17 @@ export const ExpandableNavigationMenu = ({
   shouldShowTooltips,
 }: ExpandableNavigationMenuProps) => {
   const menuId = useId();
-  const expandedMenus = useNavigationStore((state) => state.expandedMenus);
-  const setExpandedMenus = useNavigationStore((state) => state.setExpandedMenus);
+  const collapsedSections = useNavigationStore((state) => state.collapsedSections);
+  const setCollapsedSections = useNavigationStore((state) => state.setCollapsedSections);
 
   // Sections are remembered by their icon, which stays stable across languages.
-  const isExpanded = expandedMenus.includes(expandableIcon);
+  const isExpanded = !collapsedSections.includes(expandableIcon);
 
   const toggleExpanded = () => {
-    setExpandedMenus(
+    setCollapsedSections(
       isExpanded
-        ? expandedMenus.filter((menu) => menu !== expandableIcon)
-        : [...expandedMenus, expandableIcon],
+        ? [...collapsedSections, expandableIcon]
+        : collapsedSections.filter((section) => section !== expandableIcon),
     );
   };
 

@@ -23,6 +23,7 @@ export type VoiceEndpointingMode =
   (typeof VOICE_ENDPOINTING_MODE)[keyof typeof VOICE_ENDPOINTING_MODE];
 
 export const VOICE_SOCKET_EVENT = {
+  ENTITLEMENT: "voiceEntitlement",
   START_AUDIO: "startAudio",
   AUDIO_STARTED: "audioStarted",
   AUDIO_CHUNK: "audioChunk",

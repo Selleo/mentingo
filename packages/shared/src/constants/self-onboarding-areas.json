@@ -23,6 +23,9 @@
         "docs/specs/course-authoring-management-business-spec.md",
         "docs/specs/course-overview-management-business-spec.md",
         "docs/specs/curriculum-lesson-builder-business-spec.md",
+        "docs/specs/lesson-delivery-learning-mode-business-spec.md",
+        "docs/specs/quiz-assessment-engine-business-spec.md",
+        "docs/specs/video-transcripts-business-spec.md",
         "docs/specs/ai-course-generation-business-spec.md",
         "docs/specs/ai-course-translation-business-spec.md",
         "docs/specs/course-duplication-business-spec.md",
@@ -47,6 +50,7 @@
       "title": "Learning in courses",
       "specPaths": [
         "docs/specs/lesson-delivery-learning-mode-business-spec.md",
+        "docs/specs/video-transcripts-business-spec.md",
         "docs/specs/course-enrollment-business-spec.md",
         "docs/specs/course-repetition-business-spec.md",
         "docs/specs/quiz-assessment-engine-business-spec.md",
@@ -144,7 +148,10 @@
     {
       "key": "ai-mentor",
       "title": "AI mentor practice",
-      "specPaths": ["docs/specs/ai-mentor-lessons-business-spec.md"],
+      "specPaths": [
+        "docs/specs/ai-mentor-lessons-business-spec.md",
+        "docs/specs/organization-settings-business-spec.md"
+      ],
       "routes": [
         {
           "prefix": "/ai-mentor/practice",
@@ -231,6 +238,7 @@
       "key": "profiles",
       "title": "User profiles",
       "specPaths": [
+        "docs/specs/user-profile-business-spec.md",
         "docs/specs/user-management-business-spec.md",
         "docs/specs/personal-dashboard-business-spec.md",
         "docs/specs/statistics-analytics-business-spec.md"

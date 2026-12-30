@@ -34,7 +34,7 @@ Q&A helps learners find answers quickly and gives HR or L&D teams a reusable sup
 
 A learner opens the Q&A page and sees available entries for the current interface language. Each entry expands to show the answer, and a focused Q&A link can open a specific answer directly.
 
-An administrator with Q&A management access can create a new entry, choose its base language, enter the title and description, and save it. When editing, the administrator can switch languages, add a missing translation, update localized text, or remove a non-base translation. The base language cannot be removed. Content creators have the same published-entry read access as other signed-in roles but cannot create, edit, translate, or delete Q&A entries.
+An administrator with Q&A management access can create a new entry, choose its base language, enter the title and description, and save it. When editing, the administrator can switch languages, add a missing translation, update localized text, or remove a non-base translation. The base language cannot be removed. Leaving the create or edit page with unsaved changes asks the administrator to confirm first. Content creators have the same published-entry read access as other signed-in roles but cannot create, edit, translate, or delete Q&A entries.
 
 Tenant settings determine whether Q&A is available at all and whether unauthenticated visitors may access it. If public access is disabled, guests are blocked even though signed-in users can still use Q&A when the feature is enabled.
 

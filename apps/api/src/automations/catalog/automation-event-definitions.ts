@@ -309,6 +309,36 @@ export const AUTOMATION_EVENT_DEFINITIONS: Omit<AutomationEventDefinition, "prov
       ],
     },
     {
+      kind: AUTOMATION_EVENT_KINDS.COURSE_VERSION_SWITCHED,
+      label: "Moved to a new course version",
+      description: "Sent when an administrator moves a learner to a course's newest version.",
+      recipientPolicy:
+        "Eligible recipients selected by the event producer. Account operations and in-app notifications remain independent.",
+      fields: [
+        {
+          key: "course_name",
+          label: "Course name",
+          type: AUTOMATION_PLACEHOLDER_TYPES.STRING,
+          sampleValue: "Leadership essentials",
+          sensitivity: AUTOMATION_FIELD_SENSITIVITIES.ORDINARY,
+        },
+        {
+          key: "course_link",
+          label: "Course link",
+          type: AUTOMATION_PLACEHOLDER_TYPES.URL,
+          sampleValue: "https://example.com/courses/leadership",
+          sensitivity: AUTOMATION_FIELD_SENSITIVITIES.ORDINARY,
+        },
+        {
+          key: "course_version",
+          label: "Course version",
+          type: AUTOMATION_PLACEHOLDER_TYPES.STRING,
+          sampleValue: "2.0",
+          sensitivity: AUTOMATION_FIELD_SENSITIVITIES.ORDINARY,
+        },
+      ],
+    },
+    {
       kind: AUTOMATION_EVENT_KINDS.CERTIFICATE_EXPIRED,
       label: "Certificate expired",
       description: "Sent when a learner's certificate expires or is reset.",
@@ -902,6 +932,30 @@ export const AUTOMATION_EVENT_DEFINITIONS: Omit<AutomationEventDefinition, "prov
           label: "Content marketplace link",
           type: AUTOMATION_PLACEHOLDER_TYPES.URL,
           sampleValue: "https://example.com/content-marketplace",
+          sensitivity: AUTOMATION_FIELD_SENSITIVITIES.ORDINARY,
+        },
+      ],
+    },
+    {
+      kind: AUTOMATION_EVENT_KINDS.NEW_PUBLIC_COURSE,
+      label: "New public course",
+      description:
+        "Sent once per course, the first time it is published to everyone. Unpublishing and publishing it again does not repeat it.",
+      recipientPolicy:
+        "Active learners who can browse public courses, except course authors and the person who published the course.",
+      fields: [
+        {
+          key: "course_name",
+          label: "Course name",
+          type: AUTOMATION_PLACEHOLDER_TYPES.STRING,
+          sampleValue: "Leadership essentials",
+          sensitivity: AUTOMATION_FIELD_SENSITIVITIES.ORDINARY,
+        },
+        {
+          key: "course_link",
+          label: "Course link",
+          type: AUTOMATION_PLACEHOLDER_TYPES.URL,
+          sampleValue: "https://example.com/course/leadership",
           sensitivity: AUTOMATION_FIELD_SENSITIVITIES.ORDINARY,
         },
       ],

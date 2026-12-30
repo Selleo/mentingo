@@ -9,6 +9,8 @@ import CertificateExpiredEmailTemplate from "./templates/CertificateExpiredEmail
 export const CertificateExpiredEmail = emailTemplateFactory(CertificateExpiredEmailTemplate);
 import CourseDueDateReminderEmailTemplate from "./templates/CourseDueDateReminderEmail";
 export const CourseDueDateReminderEmail = emailTemplateFactory(CourseDueDateReminderEmailTemplate);
+import CourseVersionSwitchedEmailTemplate from "./templates/CourseVersionSwitchedEmail";
+export const CourseVersionSwitchedEmail = emailTemplateFactory(CourseVersionSwitchedEmailTemplate);
 import CreatePasswordReminderEmailTemplate from "./templates/CreatePasswordReminderEmail";
 export const CreatePasswordReminderEmail = emailTemplateFactory(CreatePasswordReminderEmailTemplate);
 import FinishedCourseEmailTemplate from "./templates/FinishedCourseEmail";

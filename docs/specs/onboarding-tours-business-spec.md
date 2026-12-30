@@ -32,7 +32,9 @@ Onboarding Tours make Mentingo easier to adopt without adding administrator work
 
 When a learner opens a supported page, Mentingo checks whether that user's tour for the page is already complete. If it is not complete, the page supplies a short set of guided steps and opens the tour after the page finishes loading. When the learner reaches the final step, Mentingo records that the page tour is complete for that user.
 
-The account settings page includes a reset option. When a user resets onboarding, Mentingo clears the saved completion state for all supported onboarding pages, so tours can appear again the next time those pages are visited.
+On the Settings page, the tour points to the interface language on the Account tab and then to the Security tab, where the password is changed.
+
+The Account tab in Settings includes a reset option. When a user resets onboarding, Mentingo clears the saved completion state for all supported onboarding pages, so tours can appear again the next time those pages are visited.
 
 Tours are skipped in test/E2E environments so automated tests can exercise the pages without UI overlays changing the interaction flow.
 

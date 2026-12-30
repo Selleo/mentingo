@@ -35,6 +35,10 @@ export * from "./course/bulk-update-course-status.event";
 export * from "./course/create-course.event";
 export * from "./course/delete-course.event";
 export * from "./course/course-duplicated.event";
+export * from "./course/course-draft.event";
+export * from "./course/course-version-published.event";
+export * from "./course/course-version-switch-requested.event";
+export * from "./course/course-version-switched.event";
 export * from "./course/course-due-date-reminder-email.event";
 export * from "./user/user-login.event";
 export * from "./user/support-mode-enter.event";
@@ -121,3 +125,4 @@ export * from "./native-archive/native-archive-exported.event";
 export * from "./native-archive/native-archive-imported.event";
 
 export * from "./course/course-translation-requested.event";
+export * from "./course/course-language-content-changed.event";

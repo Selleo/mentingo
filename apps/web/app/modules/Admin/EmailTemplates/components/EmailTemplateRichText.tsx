@@ -227,7 +227,7 @@ export function EmailTemplateRichText({
         <BubbleMenu
           editor={editor}
           updateDelay={0}
-          className="rounded-lg border border-neutral-200 bg-white shadow-lg"
+          className="rounded-mds-card border border-mds-border bg-mds-bg-surface shadow-lg"
           shouldShow={({ editor: currentEditor }) =>
             currentEditor.isEditable &&
             (currentEditor.isFocused ||

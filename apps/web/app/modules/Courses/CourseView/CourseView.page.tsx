@@ -23,6 +23,7 @@ import CourseOverview from "~/modules/Courses/CourseView/CourseOverview/CourseOv
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { isSupportedLanguage } from "~/utils/browser-language";
 
+import { editableCourseLocales } from "./courseLanguages.utils";
 import { CourseLanguagePanel } from "./CourseOverview/CourseLanguagePanel";
 import {
   CourseSettingsCard,
@@ -30,6 +31,7 @@ import {
 } from "./CourseStatBar/CourseSettingsCard";
 import { CourseStatBar } from "./CourseStatBar/CourseStatBar";
 import CourseUnavailable from "./CourseUnavailable";
+import { CourseVersionBanner } from "./CourseVersionBanner";
 import { COURSE_UNAVAILABLE_REASONS } from "./CourseView.constants";
 import { EditModeBanner } from "./EditModeBanner";
 import { LearningModeBanner } from "./LearningModeBanner";
@@ -190,7 +192,7 @@ function CourseContent({
   }, [course, id, language, location.search, navigate]);
 
   useEffect(() => {
-    if (course && !course.availableLocales.includes(language)) {
+    if (course && !editableCourseLocales(course).includes(language)) {
       handleCourseLanguageChange(course.baseLanguage);
     }
   }, [course, handleCourseLanguageChange, language]);
@@ -225,6 +227,7 @@ function CourseContent({
                 openGenerateTranslationModal={openGenerateTranslationModal}
                 setOpenGenerateTranslationModal={setOpenGenerateTranslationModal}
               />
+              <CourseVersionBanner />
               <div className="flex min-w-0 flex-col gap-3 md:gap-4 xl:flex-row-reverse xl:items-start">
                 <div className="flex shrink-0 flex-col gap-3 md:gap-4 xl:w-80 2xl:w-[23.75rem]">
                   <SharedCourseLanguagePanel

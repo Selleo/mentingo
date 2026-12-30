@@ -1,8 +1,15 @@
 import { t } from "i18next";
 import { find, flatMap } from "lodash-es";
+import { match } from "ts-pattern";
 
 import { QuestionType } from "~/modules/Admin/EditCourse/CourseLessons/NewLesson/QuizLessonForm/QuizLessonForm.types";
-import { LESSON_PROGRESS_STATUSES, type QuizForm } from "~/modules/Courses/Lesson/types";
+import {
+  LESSON_OUTLINE_STATES,
+  LESSON_PROGRESS_STATUSES,
+  type LessonOutlineState,
+  type ProgressStatus,
+  type QuizForm,
+} from "~/modules/Courses/Lesson/types";
 import { getBlankAnswerIds, getBlankCount } from "~/utils/blankAnswerMarkers";
 
 import type {
@@ -516,4 +523,55 @@ export const findFirstNonCompletedLessonId = (course: GetCourseResponse["data"])
       lesson.status === LESSON_PROGRESS_STATUSES.NOT_STARTED ||
       isResumableLessonStatus(lesson.status),
   )?.id;
+};
+
+/**
+ * Maps a lesson or chapter progress status to the four outline states of the lesson sidebar.
+ * Awaiting review reads as in progress and a failed quiz as still to do; the exact status stays
+ * available as screen reader text next to the icon.
+ */
+export const getLessonOutlineState = (status: ProgressStatus): LessonOutlineState =>
+  match(status)
+    .with(LESSON_PROGRESS_STATUSES.COMPLETED, () => LESSON_OUTLINE_STATES.DONE)
+    .with(
+      LESSON_PROGRESS_STATUSES.IN_PROGRESS,
+      LESSON_PROGRESS_STATUSES.AWAITING_REVIEW,
+      () => LESSON_OUTLINE_STATES.CURRENT,
+    )
+    .with(LESSON_PROGRESS_STATUSES.BLOCKED, () => LESSON_OUTLINE_STATES.LOCKED)
+    .with(
+      LESSON_PROGRESS_STATUSES.NOT_STARTED,
+      LESSON_PROGRESS_STATUSES.FAILED,
+      () => LESSON_OUTLINE_STATES.TODO,
+    )
+    .exhaustive();
+
+type CourseChapters = GetCourseResponse["data"]["chapters"];
+type CourseChapterLesson = CourseChapters[number]["lessons"][number];
+
+export type LessonPosition = {
+  chapterNumber: number;
+  lessonNumber: number;
+  lessonTotal: number;
+  lesson: CourseChapterLesson;
+};
+
+// Where a lesson sits in the course: its chapter number and its place in that chapter.
+export const getLessonPosition = (
+  chapters: CourseChapters,
+  lessonId: string,
+): LessonPosition | null => {
+  const chapterIndex = chapters.findIndex((chapter) =>
+    chapter.lessons.some(({ id }) => id === lessonId),
+  );
+  if (chapterIndex === -1) return null;
+
+  const chapter = chapters[chapterIndex];
+  const lessonIndex = chapter.lessons.findIndex(({ id }) => id === lessonId);
+  return {
+    chapterNumber: chapter.displayOrder ?? chapterIndex + 1,
+    lessonNumber: lessonIndex + 1,
+    lessonTotal: chapter.lessons.length,
+    lesson: chapter.lessons[lessonIndex],
+  };
 };

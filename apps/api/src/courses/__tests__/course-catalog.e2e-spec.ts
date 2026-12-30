@@ -11,7 +11,6 @@ import { courses, studentCourses } from "src/storage/schema";
 import { createE2ETest } from "../../../test/create-e2e-test";
 import { createCategoryFactory } from "../../../test/factory/category.factory";
 import { createChapterFactory } from "../../../test/factory/chapter.factory";
-import { createCourseSummaryStatsFactory } from "../../../test/factory/course-summary-stats.factory";
 import { createCourseFactory } from "../../../test/factory/course.factory";
 import { createSettingsFactory } from "../../../test/factory/settings.factory";
 import { createStudentCourseFactory } from "../../../test/factory/student-course.factory";
@@ -231,8 +230,7 @@ describe("Course catalog (e2e)", () => {
 
     it("describes each course with its chapters, free chapters, participants and price", async () => {
       const courseId = fixture.courseIdsByKey[CATALOG_COURSES.ALPHA];
-      const { chapterCount, priceInCents, currency, freePurchasedCount, paidPurchasedCount } =
-        LISTED_COURSE_DETAILS;
+      const { chapterCount, priceInCents, currency, enrolledLearnerCount } = LISTED_COURSE_DETAILS;
       await runAsDefaultTenant(async () => {
         const [course] = await db
           .update(courses)
@@ -249,12 +247,12 @@ describe("Course catalog (e2e)", () => {
             }),
           ),
         );
-        await createCourseSummaryStatsFactory(db).create({
-          courseId,
-          authorId: course.authorId,
-          freePurchasedCount,
-          paidPurchasedCount,
-        });
+        const learners = await userFactory.createList(enrolledLearnerCount);
+        await Promise.all(
+          learners.map((learner) =>
+            studentCourseFactory.create({ studentId: learner.id, courseId }),
+          ),
+        );
       });
 
       const response = await getAsViewer("/api/course/available-courses", {
@@ -266,7 +264,7 @@ describe("Course catalog (e2e)", () => {
           id: courseId,
           courseChapterCount: chapterCount,
           hasFreeChapters: true,
-          enrolledParticipantCount: LISTED_COURSE_DETAILS.expectedParticipantCount,
+          enrolledParticipantCount: enrolledLearnerCount,
           priceInCents,
           currency,
         }),

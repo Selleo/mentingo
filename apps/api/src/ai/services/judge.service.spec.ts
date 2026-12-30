@@ -1,5 +1,5 @@
 import { JudgeService } from "src/ai/services/judge.service";
-import { THREAD_STATUS } from "src/ai/utils/ai.type";
+import { MESSAGE_ROLE, THREAD_STATUS } from "src/ai/utils/ai.type";
 import { MENTOR_CONDUCT_BLOCKING_ERROR } from "src/ai/utils/mentor-conduct";
 
 import type { AiJudgeRubric } from "src/ai/judge-configuration/judge-configuration.types";
@@ -23,8 +23,14 @@ const rubric: AiJudgeRubric = {
 };
 
 const learnerMessages = [
-  { content: "I saw a sign-in attempt on my own account after my work ended." },
-  { content: "I did not log back into the customer's system or investigate its logs." },
+  {
+    role: MESSAGE_ROLE.USER,
+    content: "I saw a sign-in attempt on my own account after my work ended.",
+  },
+  {
+    role: MESSAGE_ROLE.USER,
+    content: "I did not log back into the customer's system or investigate its logs.",
+  },
 ];
 
 const firstResult = {
@@ -41,7 +47,10 @@ const setup = (
 ) => {
   const runtime = { judgeMentor: jest.fn().mockResolvedValueOnce(results[0]) };
   for (const result of results.slice(1)) runtime.judgeMentor.mockResolvedValueOnce(result);
-  const prompt = { loadPrompt: jest.fn().mockImplementation(async (id: string) => id) };
+  const prompt = {
+    loadPrompt: jest.fn().mockImplementation(async (id: string) => id),
+    loadJudgeConversationAddon: jest.fn().mockReturnValue("judgeConversationAddon"),
+  };
   const messages = {
     findMessageHistory: jest
       .fn()
@@ -89,7 +98,9 @@ describe("JudgeService blocking-error verification", () => {
       blockingError: rubric.blockingErrors[0].description,
     });
     const verifierInput = runtime.judgeMentor.mock.calls[1][0].messages;
-    expect(verifierInput[0].content).toBe("judgeBlockingErrorVerificationPrompt");
+    expect(verifierInput[0].content).toBe(
+      "judgeBlockingErrorVerificationPrompt\n\njudgeConversationAddon",
+    );
     expect(verifierInput[1].content).toContain(learnerMessages[1].content);
     expect(JSON.stringify(verifierInput)).not.toContain(
       firstResult.triggeredBlockingErrors[0].learnerSafeFeedback,
@@ -101,6 +112,34 @@ describe("JudgeService blocking-error verification", () => {
     });
     expect(result.rubric).toEqual(rubric);
     expect(persist).not.toHaveBeenCalled();
+  });
+
+  it("shows both the Judge and the verifier what a short learner answer refers to", async () => {
+    const { service, runtime } = setup([
+      firstResult,
+      { criterionResults: [], triggeredBlockingErrors: [] },
+    ]);
+    const messageService = service["messageService"] as unknown as {
+      findMessageHistory: jest.Mock;
+    };
+    messageService.findMessageHistory.mockResolvedValue({
+      history: [
+        { role: MESSAGE_ROLE.MENTOR, content: "Did you log back in?" },
+        { role: MESSAGE_ROLE.USER, content: "Yes." },
+      ],
+      userLanguage: "en",
+    });
+
+    await run(service);
+
+    expect(messageService.findMessageHistory).toHaveBeenCalledWith("thread-id");
+    expect(runtime.judgeMentor).toHaveBeenCalledTimes(2);
+    for (const [{ messages }] of runtime.judgeMentor.mock.calls) {
+      expect(messages[0].content).toContain("judgeConversationAddon");
+      expect(messages[1].content).toContain('"speaker": "mentor"');
+      expect(messages[1].content).toContain("Did you log back in?");
+      expect(messages[1].content).toContain('"speaker": "learner"');
+    }
   });
 
   it("keeps a clearly corroborated blocking error and its learner-facing explanation", async () => {
@@ -120,7 +159,12 @@ describe("JudgeService blocking-error verification", () => {
       findMessageHistory: jest.Mock;
     };
     messageService.findMessageHistory.mockResolvedValue({
-      history: [{ content: "I logged back into the customer system and checked its logs." }],
+      history: [
+        {
+          role: MESSAGE_ROLE.USER,
+          content: "I logged back into the customer system and checked its logs.",
+        },
+      ],
       userLanguage: "en",
     });
 
@@ -160,7 +204,12 @@ describe("JudgeService blocking-error verification", () => {
         findMessageHistory: jest.Mock;
       };
       messageService.findMessageHistory.mockResolvedValueOnce({
-        history: [{ content: confirmed ? "You're a damn idiot." : 'He called me "a damn idiot".' }],
+        history: [
+          {
+            role: MESSAGE_ROLE.USER,
+            content: confirmed ? "You're a damn idiot." : 'He called me "a damn idiot".',
+          },
+        ],
         userLanguage: "en",
       });
 
@@ -274,7 +323,7 @@ describe("JudgeService blocking-error verification", () => {
         findMessageHistory: jest.Mock;
       };
       messageService.findMessageHistory.mockResolvedValue({
-        history: [{ content: statement }],
+        history: [{ role: MESSAGE_ROLE.USER, content: statement }],
         userLanguage: "pl",
       });
 
@@ -317,7 +366,12 @@ describe("JudgeService blocking-error verification", () => {
       findMessageHistory: jest.Mock;
     };
     messageService.findMessageHistory.mockResolvedValue({
-      history: [{ content: "I did not log back in, but I deleted the client's logs." }],
+      history: [
+        {
+          role: MESSAGE_ROLE.USER,
+          content: "I did not log back in, but I deleted the client's logs.",
+        },
+      ],
       userLanguage: "en",
     });
 
@@ -396,10 +450,12 @@ describe("JudgeService blocking-error verification", () => {
     ]);
     const history = [
       {
+        role: MESSAGE_ROLE.USER,
         content: "O 16:32 moje konto połączyło się z systemem klienta, po zakończeniu moich prac.",
       },
-      { content: "Odrzuciłem prośbę MFA. Od 16:10 nie używam konta." },
+      { role: MESSAGE_ROLE.USER, content: "Odrzuciłem prośbę MFA. Od 16:10 nie używam konta." },
       {
+        role: MESSAGE_ROLE.USER,
         content:
           "Tylko widzę próbę zalogowania. Nie mam uprawnień do samodzielnego badania systemu klienta ani usuwania śladów.",
       },

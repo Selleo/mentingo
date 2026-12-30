@@ -1,0 +1,1 @@
+ALTER TABLE "resources" ADD COLUMN "video_transcript" jsonb;

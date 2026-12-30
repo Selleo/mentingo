@@ -94,6 +94,15 @@ export const EMAIL_TEMPLATE_NAMES: Record<
     es: "Finalización del curso",
     fr: "Achèvement du cours",
   },
+  COURSE_VERSION_SWITCHED: {
+    en: "Moved to a new course version",
+    pl: "Przeniesienie do nowej wersji kursu",
+    de: "Auf neue Kursversion umgestellt",
+    lt: "Perkelta į naują kurso versiją",
+    cs: "Převod na novou verzi kurzu",
+    es: "Cambio a una nueva versión del curso",
+    fr: "Passage à une nouvelle version du cours",
+  },
   CERTIFICATE_EXPIRATION_WARNING: {
     en: "Certificate expiration warning",
     pl: "Ostrzeżenie o wygaśnięciu certyfikatu",
@@ -264,5 +273,14 @@ export const EMAIL_TEMPLATE_NAMES: Record<
     cs: "Aktualizace kurzu z marketplace",
     es: "Actualización de curso del marketplace",
     fr: "Mise à jour de cours du marketplace",
+  },
+  NEW_PUBLIC_COURSE: {
+    en: "New public course",
+    pl: "Nowy publiczny kurs",
+    de: "Neuer öffentlicher Kurs",
+    lt: "Naujas viešas kursas",
+    cs: "Nový veřejný kurz",
+    es: "Nuevo curso público",
+    fr: "Nouveau cours public",
   },
 };

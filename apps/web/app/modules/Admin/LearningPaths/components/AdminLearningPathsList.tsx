@@ -1,5 +1,4 @@
-import { LEARNING_PATHS_PAGE_SIZE } from "~/api/queries/useLearningPaths";
-import { LearningPathsMasonry } from "~/modules/LearningPaths/components/LearningPathsMasonry";
+import { LearningPathsGrid } from "~/modules/LearningPaths/components/LearningPathsGrid";
 import { LearningPathsNextPageLoader } from "~/modules/LearningPaths/components/LearningPathsNextPageLoader";
 
 import { useAdminLearningPathsPageContext } from "../context/AdminLearningPathsPageContext";
@@ -20,16 +19,14 @@ export function AdminLearningPathsList() {
 
   return (
     <div className="flex flex-col">
-      <LearningPathsMasonry
-        batchSize={LEARNING_PATHS_PAGE_SIZE}
-        batches={learningPathPages.map((learningPathPage) => ({
-          key: `learning-paths-page-${learningPathPage.pagination.page}`,
-          items: learningPathPage.data.map((learningPath) => (
+      <LearningPathsGrid>
+        {learningPathPages.flatMap((learningPathPage) =>
+          learningPathPage.data.map((learningPath) => (
             <AdminLearningPathCard key={learningPath.id} learningPath={learningPath} />
           )),
-        }))}
-        trailingItem={shouldShowCreateTile ? <AdminLearningPathsCreateButton /> : undefined}
-      />
+        )}
+        {shouldShowCreateTile && <AdminLearningPathsCreateButton />}
+      </LearningPathsGrid>
       <LearningPathsNextPageLoader
         hasNextPage={hasNextLearningPathsPage}
         isFetchingNextPage={isFetchingNextLearningPathsPage}

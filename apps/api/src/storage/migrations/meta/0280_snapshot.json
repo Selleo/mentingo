@@ -1,5 +1,5 @@
 {
-  "id": "defaba71-532a-4bee-b99c-c4d24267d423",
+  "id": "17d9ddfa-1729-40e5-85f3-649dd99a0945",
   "prevId": "afdb07a1-6f10-4294-847d-36b804e87fca",
   "version": "7",
   "dialect": "postgresql",
@@ -8943,12 +8943,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "delivery_binding_id": {
-          "name": "delivery_binding_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "cursor_sequence": {
           "name": "cursor_sequence",
           "type": "integer",
@@ -9325,12 +9319,6 @@
         },
         "luma_session_id": {
           "name": "luma_session_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "delivery_binding_id": {
-          "name": "delivery_binding_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
@@ -12325,6 +12313,27 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "documents_tenant_id_check_sum_unique_idx": {
+          "name": "documents_tenant_id_check_sum_unique_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "check_sum",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -12343,15 +12352,7 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "documents_check_sum_unique": {
-          "name": "documents_check_sum_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "check_sum"
-          ]
-        }
-      }
+      "uniqueConstraints": {}
     },
     "public.email_templates": {
       "name": "email_templates",

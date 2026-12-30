@@ -32,15 +32,15 @@ Registration Form Builder lets teams adapt sign-up to their onboarding and compl
 
 ## How It Works
 
-An administrator opens Settings, switches to platform customization, and uses the Registration Form Builder card. They can add a checkbox, enter localized labels, set whether it is required, reorder the list, and save the configuration.
+An administrator opens Settings, switches to the Organization tab, and uses the Registration Form Builder section. They can add a checkbox, enter localized labels by switching between languages, set whether it is required, reorder the list, and save the configuration. Save and Cancel are available only when there are unsaved changes and no save is in progress. The invite-only registration switch is a separate section and is not affected by Save or Cancel.
 
 When a new user opens registration, Mentingo requests the public registration form in the selected interface language. Active fields are rendered as checkboxes, required fields must be selected before submit, and archived fields are excluded from the public sign-up form.
 
-Administrators can still see archived fields in the builder. Archiving a persisted field immediately saves that archived state; restoring it makes the field available again after the builder state is saved.
+Administrators can still see archived fields in the builder. Archiving or restoring a persisted field saves that status immediately. Other unsaved edits are not saved with it and can still be saved or cancelled.
 
 ## Key Technical Context
 
-- The builder UI is `apps/web/app/modules/Dashboard/Settings/components/admin/RegistrationFormBuilder.tsx`, shown in platform customization when the current admin can manage users.
+- The builder UI is `apps/web/app/modules/Dashboard/Settings/components/admin/RegistrationFormBuilder.tsx`, shown in the Organization tab when the current admin can manage users.
 - Public sign-up rendering is in `apps/web/app/modules/Auth/Register.page.tsx`.
 - Public registration fields come from `GET /settings/registration-form?language=...`; admin management uses `GET /settings/admin/registration-form` and `PATCH /settings/admin/registration-form`.
 - Admin registration-form API endpoints require `PERMISSIONS.SETTINGS_MANAGE`; the Settings UI also hides the builder when user-management access is missing.

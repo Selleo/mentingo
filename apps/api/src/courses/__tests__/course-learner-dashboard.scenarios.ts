@@ -108,4 +108,83 @@ export const PROGRESS_COURSE_FIXTURES: Record<
   },
 };
 
+export const LEARNING_HISTORY_COURSES = {
+  OPENED_TODAY: "opened today",
+  COMPLETED_YESTERDAY: "completed yesterday",
+  OPENED_LAST_WEEK: "opened last week",
+  COMPLETED_LAST_MONTH: "completed last month",
+  OPENED_LAST_YEAR: "opened last year",
+  NOT_STARTED: "not started",
+} as const;
+
+export type LearningHistoryCourse =
+  (typeof LEARNING_HISTORY_COURSES)[keyof typeof LEARNING_HISTORY_COURSES];
+
+/** Titles are in reverse activity order, so sorting by title would return the wrong courses. */
+export const LEARNING_HISTORY_COURSE_FIXTURES: Record<
+  LearningHistoryCourse,
+  {
+    title: string;
+    progress: (typeof COURSE_PROGRESS_STATUSES)[keyof typeof COURSE_PROGRESS_STATUSES];
+    lastOpenedAt: string | null;
+    completedAt: string | null;
+  }
+> = {
+  [LEARNING_HISTORY_COURSES.OPENED_TODAY]: {
+    title: "F Opened Today",
+    progress: COURSE_PROGRESS_STATUSES.IN_PROGRESS,
+    lastOpenedAt: "2026-06-30T10:00:00.000Z",
+    completedAt: null,
+  },
+  [LEARNING_HISTORY_COURSES.COMPLETED_YESTERDAY]: {
+    title: "E Completed Yesterday",
+    progress: COURSE_PROGRESS_STATUSES.COMPLETED,
+    lastOpenedAt: "2026-06-01T10:00:00.000Z",
+    completedAt: "2026-06-29T10:00:00.000Z",
+  },
+  [LEARNING_HISTORY_COURSES.OPENED_LAST_WEEK]: {
+    title: "D Opened Last Week",
+    progress: COURSE_PROGRESS_STATUSES.IN_PROGRESS,
+    lastOpenedAt: "2026-06-23T10:00:00.000Z",
+    completedAt: null,
+  },
+  [LEARNING_HISTORY_COURSES.COMPLETED_LAST_MONTH]: {
+    title: "C Completed Last Month",
+    progress: COURSE_PROGRESS_STATUSES.COMPLETED,
+    lastOpenedAt: null,
+    completedAt: "2026-05-30T10:00:00.000Z",
+  },
+  [LEARNING_HISTORY_COURSES.OPENED_LAST_YEAR]: {
+    title: "B Opened Last Year",
+    progress: COURSE_PROGRESS_STATUSES.IN_PROGRESS,
+    lastOpenedAt: "2025-06-30T10:00:00.000Z",
+    completedAt: null,
+  },
+  [LEARNING_HISTORY_COURSES.NOT_STARTED]: {
+    title: "A Not Started",
+    progress: COURSE_PROGRESS_STATUSES.NOT_STARTED,
+    lastOpenedAt: "2026-06-30T12:00:00.000Z",
+    completedAt: null,
+  },
+};
+
+export const EXPECTED_LEARNING_HISTORY: Array<{
+  course: LearningHistoryCourse;
+  isCompleted: boolean;
+  progressPercentage: number;
+}> = [
+  { course: LEARNING_HISTORY_COURSES.OPENED_TODAY, isCompleted: false, progressPercentage: 0 },
+  {
+    course: LEARNING_HISTORY_COURSES.COMPLETED_YESTERDAY,
+    isCompleted: true,
+    progressPercentage: 100,
+  },
+  { course: LEARNING_HISTORY_COURSES.OPENED_LAST_WEEK, isCompleted: false, progressPercentage: 0 },
+  {
+    course: LEARNING_HISTORY_COURSES.COMPLETED_LAST_MONTH,
+    isCompleted: true,
+    progressPercentage: 100,
+  },
+];
+
 export const COURSE_TRAILER_REFERENCE = "course-trailers/trailer.mp4";

@@ -5,10 +5,9 @@ import {
   type ActivityLogActionType,
   type ActivityLogResourceType,
 } from "@repo/shared";
-import { flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import { parseISO } from "date-fns";
 import { enUS, pl } from "date-fns/locale";
-import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useActivityLogsQuerySuspense } from "~/api/queries/admin/useActivityLogs";
@@ -20,27 +19,16 @@ import {
   DataTableToolbar,
   useClampedPage,
 } from "~/components/DataTable";
+import { DateFilter, getDateLabel } from "~/components/DateFilter/DateFilter";
 import { OptionPicker } from "~/components/OptionPicker/OptionPicker";
 import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { PageWrapper } from "~/components/PageWrapper";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "~/components/ui/table";
 import { useUrlTableState } from "~/hooks/useUrlTableState";
-import { cn } from "~/lib/utils";
-import { getActivityLogsColumns } from "~/modules/ActivityLogs/activityLogs.columns";
 import {
-  getDateLabel,
   getSelectedActionLabel,
   getSelectedOptionLabel,
 } from "~/modules/ActivityLogs/activityLogs.filters";
-import { ActivityLogAccordionRow } from "~/modules/ActivityLogs/components/ActivityLogAccordionRow";
-import { ActivityLogDateFilter } from "~/modules/ActivityLogs/components/ActivityLogDateFilter";
+import { ActivityLogFeed } from "~/modules/ActivityLogs/components/ActivityLogFeed";
 import { setPageTitle } from "~/utils/setPageTitle";
 
 import type { MetaFunction } from "@remix-run/react";
@@ -93,7 +81,6 @@ export const meta: MetaFunction = ({ matches }) => setPageTitle(matches, "pages.
 
 export default function ActivityLogsPage() {
   const { t, i18n } = useTranslation();
-  const [expandedRowId, setExpandedRowId] = useState<string | null>(null);
 
   const tableState = useUrlTableState({
     filterKeys: ACTIVITY_LOGS_FILTER_KEYS,
@@ -138,25 +125,12 @@ export default function ActivityLogsPage() {
     data: { data: activityLogs, pagination },
   } = useActivityLogsQuerySuspense(deferredQueryParams);
 
-  useEffect(() => {
-    setExpandedRowId(null);
-  }, [activityLogsQueryParams]);
-
   useClampedPage({
     page,
     perPage: pagination.perPage,
     totalItems: pagination.totalItems,
     setPage: tableState.setPage,
   });
-
-  const handleRowToggle = useCallback((rowId: string) => {
-    setExpandedRowId((current) => (current === rowId ? null : rowId));
-  }, []);
-
-  const columns = useMemo(
-    () => getActivityLogsColumns(t, { expandedRowId, onToggleRow: handleRowToggle }),
-    [expandedRowId, handleRowToggle, t],
-  );
 
   const actionOptions = useMemo(
     () =>
@@ -259,14 +233,6 @@ export default function ActivityLogsPage() {
       : []),
   ];
 
-  const table = useReactTable({
-    data: activityLogs,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-    getRowId: (row) => row.id,
-  });
-  const rows = table.getRowModel().rows;
-
   const breadcrumbs = [
     { title: t("activityLogsView.breadcrumbs.activityLogs"), href: "/admin/activity-logs" },
   ];
@@ -274,7 +240,10 @@ export default function ActivityLogsPage() {
   return (
     <PageWrapper breadcrumbs={breadcrumbs}>
       <div className="flex flex-col gap-6">
-        <PageHeader title={t("navigationSideBar.activityLogs")} />
+        <PageHeader
+          title={t("navigationSideBar.activityLogs")}
+          description={t("pageDescriptions.activityLogs")}
+        />
 
         <DataTableCard>
           <DataTableToolbar
@@ -308,14 +277,14 @@ export default function ActivityLogsPage() {
                 if (isActivityLogActionType(id)) toggleActionType(id);
               }}
             />
-            <ActivityLogDateFilter
+            <DateFilter
               value={filters.from}
               placeholder={fromPlaceholder}
               calendarLocale={calendarLocale}
               maxDate={toDate}
               onChange={(from) => tableState.setFilter(ACTIVITY_LOGS_FILTER_PARAMS.FROM, from)}
             />
-            <ActivityLogDateFilter
+            <DateFilter
               value={filters.to}
               placeholder={toPlaceholder}
               calendarLocale={calendarLocale}
@@ -324,55 +293,16 @@ export default function ActivityLogsPage() {
             />
           </DataTableToolbar>
 
-          {/* Rows expand into details, so the logs keep their own accordion body. */}
-          <div
-            aria-busy={isRefreshingLogs}
-            className={cn(
-              "border-t border-neutral-200 transition-opacity",
-              isRefreshingLogs && "opacity-60",
-            )}
-          >
-            <Table>
-              <TableHeader>
-                {table.getHeaderGroups().map((headerGroup) => (
-                  <TableRow key={headerGroup.id} className="hover:bg-transparent">
-                    {headerGroup.headers.map((header, index) => (
-                      <TableHead
-                        key={header.id}
-                        className={cn(
-                          index === headerGroup.headers.length - 1 && "w-12 text-right",
-                        )}
-                      >
-                        {flexRender(header.column.columnDef.header, header.getContext())}
-                      </TableHead>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <ActivityLogAccordionRow
-                    key={row.id}
-                    row={row}
-                    columnsLength={columns.length}
-                    isExpanded={expandedRowId === row.id}
-                  />
-                ))}
-                {rows.length === 0 && (
-                  <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={columns.length}>
-                      <DataTableEmptyState
-                        title={t("activityLogsView.table.empty")}
-                        onResetFilters={
-                          tableState.activeFilterCount > 0 ? tableState.resetFilters : undefined
-                        }
-                      />
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
+          {activityLogs.length > 0 ? (
+            <ActivityLogFeed items={activityLogs} isRefreshing={isRefreshingLogs} />
+          ) : (
+            <DataTableEmptyState
+              title={t("activityLogsView.table.empty")}
+              onResetFilters={
+                tableState.activeFilterCount > 0 ? tableState.resetFilters : undefined
+              }
+            />
+          )}
 
           <DataTablePagination
             totalItems={pagination.totalItems}

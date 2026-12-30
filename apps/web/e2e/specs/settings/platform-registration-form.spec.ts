@@ -1,3 +1,5 @@
+import { SUPPORTED_LANGUAGES } from "@repo/shared";
+
 import { USER_ROLE } from "~/config/userRoles";
 
 import { REGISTER_PAGE_HANDLES } from "../../data/auth/handles";
@@ -8,6 +10,7 @@ import { fillRegisterFormFlow } from "../../flows/auth/fill-register-form.flow";
 import { openRegisterPageFlow } from "../../flows/auth/open-register-page.flow";
 import { addRegistrationFieldFlow } from "../../flows/settings/add-registration-field.flow";
 import { openRegistrationFormBuilderFlow } from "../../flows/settings/open-registration-form-builder.flow";
+import { selectRegistrationFieldLanguageFlow } from "../../flows/settings/select-registration-field-language.flow";
 import { recordApiRequests, waitForApiResponse } from "../../utils/api-requests";
 import {
   findRegistrationFieldByLabel,
@@ -39,11 +42,12 @@ test("admin adds, archives and restores a registration checkbox that visitors se
     if (!field) throw new Error(`Registration field "${fieldLabel}" was not saved.`);
 
     await page.reload();
-    await page.getByTestId(SETTINGS_PAGE_HANDLES.PLATFORM_CUSTOMIZATION_TAB).click();
+    await page.getByTestId(SETTINGS_PAGE_HANDLES.ORGANIZATION_TAB).click();
     await page.getByTestId(SETTINGS_PAGE_HANDLES.registrationFormFieldEdit(fieldIndex)).click();
     await expect(
       page.getByTestId(SETTINGS_PAGE_HANDLES.registrationFormFieldLabel(fieldIndex, "en")),
     ).toContainText(`${fieldLabel} en`);
+    await selectRegistrationFieldLanguageFlow(page, fieldIndex, SUPPORTED_LANGUAGES.PL);
     await expect(
       page.getByTestId(SETTINGS_PAGE_HANDLES.registrationFormFieldLabel(fieldIndex, "pl")),
     ).toContainText(`${fieldLabel} pl`);

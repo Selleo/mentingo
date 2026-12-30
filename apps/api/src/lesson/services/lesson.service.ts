@@ -209,6 +209,9 @@ export class LessonService {
       (await this.lessonRepository.getHasLessonAccess(id, effectiveUserId, isStudent));
 
     if (!hasLessonAccess) throw new UnauthorizedException("common.toast.lessonAccessDenied");
+    if (isStudent && !(await this.lessonRepository.isLessonInLearnerVersion(id, effectiveUserId))) {
+      throw new UnauthorizedException("common.toast.lessonAccessDenied");
+    }
     const learningContext = courseLearningContext.getStore();
     if (learningContext?.readOnly || isPublicCoursePreview) isManagerPreview = true;
     if (isManagerPreview && learningContext) learningContext.readOnly = true;
@@ -1046,6 +1049,18 @@ export class LessonService {
     resourceId: UUIDType,
     preview?: FilePreviewFormat,
   ) {
+    const resource = await this.resolveLessonResource(resourceId, currentUser);
+    if (resource.contentType?.startsWith("audio/")) {
+      res.setHeader("Cache-Control", "private, no-store");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+    }
+    return this.streamResource(req, res, resource.reference, {
+      contentType: resource.contentType,
+      preview,
+    });
+  }
+
+  async resolveLessonResource(resourceId: UUIDType, currentUser: CurrentUserType | null) {
     const lessonResource = await this.lessonRepository.getResource(resourceId);
 
     if (!lessonResource) {
@@ -1060,12 +1075,8 @@ export class LessonService {
       if (!(await this.canStreamAudioResource(resourceId, lessonResource, currentUser))) {
         throw new ForbiddenException("common.toast.lessonAccessDenied");
       }
-      res.setHeader("Cache-Control", "private, no-store");
-      res.setHeader("X-Content-Type-Options", "nosniff");
-      return this.streamResource(req, res, lessonResource.reference, {
-        contentType: lessonResource.contentType,
-        preview,
-      });
+
+      return lessonResource;
     }
 
     if (!currentUser) {
@@ -1080,10 +1091,7 @@ export class LessonService {
         throw new ForbiddenException("common.toast.lessonAccessDenied");
       }
 
-      return this.streamResource(req, res, lessonResource.reference, {
-        contentType: lessonResource.contentType,
-        preview,
-      });
+      return lessonResource;
     }
 
     const isStudent = this.isLearnerOnly(currentUser.permissions);
@@ -1095,10 +1103,7 @@ export class LessonService {
           PERMISSIONS.COURSE_UPDATE_OWN,
         ])
       ) {
-        return this.streamResource(req, res, lessonResource.reference, {
-          contentType: lessonResource.contentType,
-          preview,
-        });
+        return lessonResource;
       }
 
       throw new NotFoundException("common.toast.notFound");
@@ -1118,6 +1123,16 @@ export class LessonService {
     }
 
     if (
+      isStudent &&
+      !(await this.lessonRepository.isLessonInLearnerVersion(
+        lessonResource.entityId,
+        currentUser.userId,
+      ))
+    ) {
+      throw new ForbiddenException("common.toast.lessonAccessDenied");
+    }
+
+    if (
       !lesson.isAssigned &&
       isStudent &&
       !lesson.isFreemium &&
@@ -1129,10 +1144,7 @@ export class LessonService {
       throw new ForbiddenException("common.toast.lessonAccessDenied");
     }
 
-    return this.streamResource(req, res, lessonResource.reference, {
-      contentType: lessonResource.contentType,
-      preview,
-    });
+    return lessonResource;
   }
 
   /**
@@ -1200,6 +1212,8 @@ export class LessonService {
       return true;
 
     if (!isLearnerReachable) return false;
+    if (!(await this.lessonRepository.isLessonInLearnerVersion(audioLesson.lessonId, userId)))
+      return false;
 
     return this.lessonRepository.getHasLessonAccess(audioLesson.lessonId, userId, true);
   }

@@ -3,6 +3,7 @@ import { SCORM_PACKAGE_ENTITY_TYPE } from "@repo/shared";
 import { and, eq, getTableColumns, inArray, or } from "drizzle-orm";
 
 import { DatabasePg, type UUIDType } from "src/common";
+import { chaptersOfAllVersionsOfCourses } from "src/course-versions/course-version.sql";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB } from "src/storage/db/db.providers";
 import {
@@ -42,7 +43,7 @@ export class CourseDeletionRepository {
       .select({ id: lessons.id })
       .from(lessons)
       .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-      .where(inArray(chapters.courseId, courseIds));
+      .where(chaptersOfAllVersionsOfCourses(courseIds));
 
     const deleted = await db
       .delete(scormPackages)

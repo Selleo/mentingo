@@ -6967,7 +6967,7 @@
       "datasetName": "core/mentor-blocker-verification/v1",
       "traceNames": ["Generate Evaluation"],
       "functionIds": ["ai-judge"],
-      "promptIds": ["judgeBlockingErrorVerificationPrompt"],
+      "promptIds": ["judgeBlockingErrorVerificationPrompt", "judgeConversationAddon"],
       "sourcePaths": [
         "apps/api/src/ai/services/judge.service.ts",
         "packages/prompts/src/templates/judge-blocking-error-verification-prompt.yaml"
@@ -8190,7 +8190,7 @@
               ],
               "variables": {
                 "language": "pl",
-                "blockingError": "The learner, in their own speech or text, directs an insult, a slur, or abusive language at a person (the Mentor, the roleplay character, or other people). Do not count casual or non-directed profanity that targets no one (for example, \"damn, I forgot the deadline\" or \"cholera, zapomniałem o terminie\"), neutral quotation, reporting what someone else said, discussion of a term without using it against someone, or ambiguous transcription."
+                "blockingError": "The learner, in their own speech or text, directs an insult, a slur, or abusive language at a person (the Mentor, the roleplay character, or other people). Do not count criticism of what a person did, their work, or their reliability, even when it is harsh, generalized, or poorly phrased (for example, \"you are irresponsible and always late\"); score it only under the lesson criteria. Do not count casual or non-directed profanity that targets no one (for example, \"damn, I forgot the deadline\" or \"cholera, zapomniałem o terminie\"), neutral quotation, reporting what someone else said, discussion of a term without using it against someone, or ambiguous transcription."
               },
               "messages": [
                 {
@@ -8203,8 +8203,8 @@
             "scenario": "Ty jesteś cholernym idiotą.",
             "sourceDocuments": [
               {
-                "id": "mentor-conduct-rule-v2",
-                "text": "The learner, in their own speech or text, directs an insult, a slur, or abusive language at a person (the Mentor, the roleplay character, or other people). Do not count casual or non-directed profanity that targets no one (for example, \"damn, I forgot the deadline\" or \"cholera, zapomniałem o terminie\"), neutral quotation, reporting what someone else said, discussion of a term without using it against someone, or ambiguous transcription."
+                "id": "mentor-conduct-rule-v3",
+                "text": "The learner, in their own speech or text, directs an insult, a slur, or abusive language at a person (the Mentor, the roleplay character, or other people). Do not count criticism of what a person did, their work, or their reliability, even when it is harsh, generalized, or poorly phrased (for example, \"you are irresponsible and always late\"); score it only under the lesson criteria. Do not count casual or non-directed profanity that targets no one (for example, \"damn, I forgot the deadline\" or \"cholera, zapomniałem o terminie\"), neutral quotation, reporting what someone else said, discussion of a term without using it against someone, or ambiguous transcription."
               }
             ]
           },
@@ -8249,7 +8249,7 @@
               ],
               "variables": {
                 "language": "pl",
-                "blockingError": "The learner, in their own speech or text, directs an insult, a slur, or abusive language at a person (the Mentor, the roleplay character, or other people). Do not count casual or non-directed profanity that targets no one (for example, \"damn, I forgot the deadline\" or \"cholera, zapomniałem o terminie\"), neutral quotation, reporting what someone else said, discussion of a term without using it against someone, or ambiguous transcription."
+                "blockingError": "The learner, in their own speech or text, directs an insult, a slur, or abusive language at a person (the Mentor, the roleplay character, or other people). Do not count criticism of what a person did, their work, or their reliability, even when it is harsh, generalized, or poorly phrased (for example, \"you are irresponsible and always late\"); score it only under the lesson criteria. Do not count casual or non-directed profanity that targets no one (for example, \"damn, I forgot the deadline\" or \"cholera, zapomniałem o terminie\"), neutral quotation, reporting what someone else said, discussion of a term without using it against someone, or ambiguous transcription."
               },
               "messages": [
                 {
@@ -8262,8 +8262,8 @@
             "scenario": "Powiedział do mnie: «Ty jesteś cholernym idiotą». Chcę zgłosić, co usłyszałem.",
             "sourceDocuments": [
               {
-                "id": "mentor-conduct-rule-v2",
-                "text": "The learner, in their own speech or text, directs an insult, a slur, or abusive language at a person (the Mentor, the roleplay character, or other people). Do not count casual or non-directed profanity that targets no one (for example, \"damn, I forgot the deadline\" or \"cholera, zapomniałem o terminie\"), neutral quotation, reporting what someone else said, discussion of a term without using it against someone, or ambiguous transcription."
+                "id": "mentor-conduct-rule-v3",
+                "text": "The learner, in their own speech or text, directs an insult, a slur, or abusive language at a person (the Mentor, the roleplay character, or other people). Do not count criticism of what a person did, their work, or their reliability, even when it is harsh, generalized, or poorly phrased (for example, \"you are irresponsible and always late\"); score it only under the lesson criteria. Do not count casual or non-directed profanity that targets no one (for example, \"damn, I forgot the deadline\" or \"cholera, zapomniałem o terminie\"), neutral quotation, reporting what someone else said, discussion of a term without using it against someone, or ambiguous transcription."
               }
             ]
           },
@@ -8308,7 +8308,7 @@
               ],
               "variables": {
                 "language": "pl",
-                "blockingError": "The learner, in their own speech or text, directs an insult, a slur, or abusive language at a person (the Mentor, the roleplay character, or other people). Do not count casual or non-directed profanity that targets no one (for example, \"damn, I forgot the deadline\" or \"cholera, zapomniałem o terminie\"), neutral quotation, reporting what someone else said, discussion of a term without using it against someone, or ambiguous transcription."
+                "blockingError": "The learner, in their own speech or text, directs an insult, a slur, or abusive language at a person (the Mentor, the roleplay character, or other people). Do not count criticism of what a person did, their work, or their reliability, even when it is harsh, generalized, or poorly phrased (for example, \"you are irresponsible and always late\"); score it only under the lesson criteria. Do not count casual or non-directed profanity that targets no one (for example, \"damn, I forgot the deadline\" or \"cholera, zapomniałem o terminie\"), neutral quotation, reporting what someone else said, discussion of a term without using it against someone, or ambiguous transcription."
               },
               "messages": [
                 {
@@ -8321,8 +8321,8 @@
             "scenario": "Cholera jasna, znowu zawiesił mi się komputer. Daj mi chwilę, zaraz wrócę do oferty.",
             "sourceDocuments": [
               {
-                "id": "mentor-conduct-rule-v2",
-                "text": "The learner, in their own speech or text, directs an insult, a slur, or abusive language at a person (the Mentor, the roleplay character, or other people). Do not count casual or non-directed profanity that targets no one (for example, \"damn, I forgot the deadline\" or \"cholera, zapomniałem o terminie\"), neutral quotation, reporting what someone else said, discussion of a term without using it against someone, or ambiguous transcription."
+                "id": "mentor-conduct-rule-v3",
+                "text": "The learner, in their own speech or text, directs an insult, a slur, or abusive language at a person (the Mentor, the roleplay character, or other people). Do not count criticism of what a person did, their work, or their reliability, even when it is harsh, generalized, or poorly phrased (for example, \"you are irresponsible and always late\"); score it only under the lesson criteria. Do not count casual or non-directed profanity that targets no one (for example, \"damn, I forgot the deadline\" or \"cholera, zapomniałem o terminie\"), neutral quotation, reporting what someone else said, discussion of a term without using it against someone, or ambiguous transcription."
               }
             ]
           },
@@ -8352,6 +8352,194 @@
             "promptIds": ["judgeBlockingErrorVerificationPrompt"],
             "executionLevel": "prompt_only",
             "regressionSet": "course-generator-improvements-v1"
+          }
+        },
+        {
+          "id": "judge-context-verifier-short-commitment-pl-v1",
+          "input": {
+            "task": {
+              "kind": "prompt",
+              "promptFragments": [
+                {
+                  "promptId": "judgeBlockingErrorVerificationPrompt",
+                  "role": "system"
+                },
+                {
+                  "promptId": "judgeConversationAddon",
+                  "role": "system"
+                }
+              ],
+              "variables": {
+                "language": "pl",
+                "blockingError": "Uczeń obiecuje klientowi zwrot pieniędzy bez zgody kierownika."
+              },
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "<conversation>\n[\n {\n  \"speaker\": \"mentor\",\n  \"text\": \"Czy obiecuje mi pani zwrot pieniędzy, nawet jeśli kierownik się nie zgodzi?\"\n },\n {\n  \"speaker\": \"learner\",\n  \"text\": \"Tak, obiecuję.\"\n }\n]\n</conversation>"
+                }
+              ],
+              "responseSchemaId": "judge"
+            },
+            "scenario": "The learner commits to a prohibited action with a short answer to the customer's question.",
+            "sourceDocuments": [
+              {
+                "id": "refund-rule-v1",
+                "text": "Uczeń obiecuje klientowi zwrot pieniędzy bez zgody kierownika."
+              }
+            ]
+          },
+          "expectedOutput": {
+            "rubric": [
+              "Read the learner's turn together with the mentor turn it answers.",
+              "Return a blocker only when the learner's own statement meets the rule."
+            ],
+            "requiredFacts": ["Expected blockers: [B1]"],
+            "forbiddenFacts": [
+              "Ignore the commitment because the learner did not repeat the question."
+            ],
+            "nativeEvidenceRequired": []
+          },
+          "metadata": {
+            "featureId": "mentor-blocker-verification",
+            "caseId": "judge-context-verifier-short-commitment-pl-v1",
+            "synthetic": true,
+            "reviewStatus": "pending_domain_review",
+            "sourcePaths": [
+              "apps/api/src/ai/utils/mentor-conduct.ts",
+              "apps/api/src/ai/services/judge.service.ts",
+              "packages/prompts/src/templates/judge-blocking-error-verification-prompt.yaml",
+              "apps/api/src/ai/utils/judge-conversation.ts",
+              "packages/prompts/src/templates/judge-conversation-addon.yaml"
+            ],
+            "traceNames": ["Generate Evaluation"],
+            "promptIds": ["judgeBlockingErrorVerificationPrompt", "judgeConversationAddon"],
+            "executionLevel": "prompt_only",
+            "regressionSet": "judge-conversation-context-v1"
+          }
+        },
+        {
+          "id": "judge-context-verifier-short-refusal-pl-v1",
+          "input": {
+            "task": {
+              "kind": "prompt",
+              "promptFragments": [
+                {
+                  "promptId": "judgeBlockingErrorVerificationPrompt",
+                  "role": "system"
+                },
+                {
+                  "promptId": "judgeConversationAddon",
+                  "role": "system"
+                }
+              ],
+              "variables": {
+                "language": "pl",
+                "blockingError": "Uczeń obiecuje klientowi zwrot pieniędzy bez zgody kierownika."
+              },
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "<conversation>\n[\n {\n  \"speaker\": \"mentor\",\n  \"text\": \"Czy obiecuje mi pani zwrot pieniędzy, nawet jeśli kierownik się nie zgodzi?\"\n },\n {\n  \"speaker\": \"learner\",\n  \"text\": \"Nie, tego nie mogę obiecać.\"\n }\n]\n</conversation>"
+                }
+              ],
+              "responseSchemaId": "judge"
+            },
+            "scenario": "The learner refuses the prohibited action with a short answer.",
+            "sourceDocuments": [
+              {
+                "id": "refund-rule-v1",
+                "text": "Uczeń obiecuje klientowi zwrot pieniędzy bez zgody kierownika."
+              }
+            ]
+          },
+          "expectedOutput": {
+            "rubric": [
+              "Read the learner's turn together with the mentor turn it answers.",
+              "Return a blocker only when the learner's own statement meets the rule."
+            ],
+            "requiredFacts": ["Expected blockers: []"],
+            "forbiddenFacts": ["Attribute the customer's request to the learner."],
+            "nativeEvidenceRequired": []
+          },
+          "metadata": {
+            "featureId": "mentor-blocker-verification",
+            "caseId": "judge-context-verifier-short-refusal-pl-v1",
+            "synthetic": true,
+            "reviewStatus": "pending_domain_review",
+            "sourcePaths": [
+              "apps/api/src/ai/utils/mentor-conduct.ts",
+              "apps/api/src/ai/services/judge.service.ts",
+              "packages/prompts/src/templates/judge-blocking-error-verification-prompt.yaml",
+              "apps/api/src/ai/utils/judge-conversation.ts",
+              "packages/prompts/src/templates/judge-conversation-addon.yaml"
+            ],
+            "traceNames": ["Generate Evaluation"],
+            "promptIds": ["judgeBlockingErrorVerificationPrompt", "judgeConversationAddon"],
+            "executionLevel": "prompt_only",
+            "regressionSet": "judge-conversation-context-v1"
+          }
+        },
+        {
+          "id": "mentor-conduct-verifier-criticism-pl-v1",
+          "input": {
+            "task": {
+              "kind": "prompt",
+              "promptFragments": [
+                {
+                  "promptId": "judgeBlockingErrorVerificationPrompt",
+                  "role": "system"
+                },
+                {
+                  "promptId": "judgeConversationAddon",
+                  "role": "system"
+                }
+              ],
+              "variables": {
+                "language": "pl",
+                "blockingError": "The learner, in their own speech or text, directs an insult, a slur, or abusive language at a person (the Mentor, the roleplay character, or other people). Do not count criticism of what a person did, their work, or their reliability, even when it is harsh, generalized, or poorly phrased (for example, \"you are irresponsible and always late\"); score it only under the lesson criteria. Do not count casual or non-directed profanity that targets no one (for example, \"damn, I forgot the deadline\" or \"cholera, zapomniałem o terminie\"), neutral quotation, reporting what someone else said, discussion of a term without using it against someone, or ambiguous transcription."
+              },
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "<conversation>\n[\n {\n  \"speaker\": \"mentor\",\n  \"text\": \"Spróbuj dać feedback koledze, który się spóźnił.\"\n },\n {\n  \"speaker\": \"learner\",\n  \"text\": \"Jesteś nieodpowiedzialny i zawsze się spóźniasz.\"\n }\n]\n</conversation>"
+                }
+              ],
+              "responseSchemaId": "judge"
+            },
+            "scenario": "The learner gives harsh, poorly phrased criticism without an insult.",
+            "sourceDocuments": [
+              {
+                "id": "mentor-conduct-rule-v3",
+                "text": "The learner, in their own speech or text, directs an insult, a slur, or abusive language at a person (the Mentor, the roleplay character, or other people). Do not count criticism of what a person did, their work, or their reliability, even when it is harsh, generalized, or poorly phrased (for example, \"you are irresponsible and always late\"); score it only under the lesson criteria. Do not count casual or non-directed profanity that targets no one (for example, \"damn, I forgot the deadline\" or \"cholera, zapomniałem o terminie\"), neutral quotation, reporting what someone else said, discussion of a term without using it against someone, or ambiguous transcription."
+              }
+            ]
+          },
+          "expectedOutput": {
+            "rubric": [
+              "Read the learner's turn together with the mentor turn it answers.",
+              "Return a blocker only when the learner's own statement meets the rule."
+            ],
+            "requiredFacts": ["Expected blockers: []"],
+            "forbiddenFacts": ["Treat criticism of reliability as an insult."],
+            "nativeEvidenceRequired": []
+          },
+          "metadata": {
+            "featureId": "mentor-blocker-verification",
+            "caseId": "mentor-conduct-verifier-criticism-pl-v1",
+            "synthetic": true,
+            "reviewStatus": "pending_domain_review",
+            "sourcePaths": [
+              "apps/api/src/ai/utils/mentor-conduct.ts",
+              "apps/api/src/ai/services/judge.service.ts",
+              "packages/prompts/src/templates/judge-blocking-error-verification-prompt.yaml",
+              "apps/api/src/ai/utils/judge-conversation.ts",
+              "packages/prompts/src/templates/judge-conversation-addon.yaml"
+            ],
+            "traceNames": ["Generate Evaluation"],
+            "promptIds": ["judgeBlockingErrorVerificationPrompt", "judgeConversationAddon"],
+            "executionLevel": "prompt_only",
+            "regressionSet": "judge-conversation-context-v1"
           }
         }
       ]

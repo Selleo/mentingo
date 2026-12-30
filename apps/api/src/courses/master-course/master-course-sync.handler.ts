@@ -1,11 +1,14 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { eq } from "drizzle-orm";
+import { COURSE_VERSION_STATUSES } from "@repo/shared";
+import { and, eq } from "drizzle-orm";
 
-import { DatabasePg } from "src/common";
+import { DatabasePg, type UUIDType } from "src/common";
 import { MasterCourseService } from "src/courses/master-course/master-course.service";
 import {
   BulkUpdateCourseCategoryEvent,
   CreateChapterEvent,
+  CourseLanguageContentChangedEvent,
+  CourseVersionPublishedEvent,
   CreateLessonEvent,
   DeleteChapterEvent,
   DeleteLessonEvent,
@@ -15,13 +18,15 @@ import {
 } from "src/events";
 import { OutboxEventsHandler } from "src/outbox/outbox.decorators";
 import { DB } from "src/storage/db/db.providers";
-import { chapters, lessons } from "src/storage/schema";
+import { chapters, courseVersions, lessons } from "src/storage/schema";
 
 import type { OutboxEventsHandlerOf } from "src/outbox/outbox.types";
 
 type SyncEvents =
   | BulkUpdateCourseCategoryEvent
   | UpdateCourseEvent
+  | CourseVersionPublishedEvent
+  | CourseLanguageContentChangedEvent
   | CreateChapterEvent
   | UpdateChapterEvent
   | DeleteChapterEvent
@@ -32,6 +37,8 @@ type SyncEvents =
 const SyncEvents = [
   BulkUpdateCourseCategoryEvent,
   UpdateCourseEvent,
+  CourseVersionPublishedEvent,
+  CourseLanguageContentChangedEvent,
   CreateChapterEvent,
   UpdateChapterEvent,
   DeleteChapterEvent,
@@ -73,13 +80,21 @@ export class MasterCourseSyncHandler implements OutboxEventsHandlerOf<SyncEvents
 
   private async resolveCourseId(event: SyncEvents): Promise<string | null> {
     if (event instanceof UpdateCourseEvent) return event.courseUpdateData.courseId;
+    if (event instanceof CourseVersionPublishedEvent) {
+      return event.courseVersionPublishedData.courseId;
+    }
+    if (event instanceof CourseLanguageContentChangedEvent) {
+      return this.courseIdIfVersionSyncs(event.courseLanguageContentChangedData);
+    }
 
     if (
       event instanceof CreateChapterEvent ||
       event instanceof UpdateChapterEvent ||
       event instanceof DeleteChapterEvent
     ) {
-      if (event instanceof DeleteChapterEvent) return event.deleteChapterData.courseId;
+      if (event instanceof DeleteChapterEvent) {
+        return this.courseIdIfVersionSyncs(event.deleteChapterData);
+      }
 
       const chapterId =
         event instanceof CreateChapterEvent
@@ -89,12 +104,20 @@ export class MasterCourseSyncHandler implements OutboxEventsHandlerOf<SyncEvents
       const [chapter] = await this.db
         .select({ courseId: chapters.courseId })
         .from(chapters)
-        .where(eq(chapters.id, chapterId))
+        .innerJoin(courseVersions, eq(courseVersions.id, chapters.courseVersionId))
+        .where(
+          and(
+            eq(chapters.id, chapterId),
+            eq(courseVersions.status, COURSE_VERSION_STATUSES.PUBLISHED),
+          ),
+        )
         .limit(1);
       return chapter?.courseId ?? null;
     }
 
-    if (event instanceof DeleteLessonEvent) return event.deleteLessonData.courseId;
+    if (event instanceof DeleteLessonEvent) {
+      return this.courseIdIfVersionSyncs(event.deleteLessonData);
+    }
     let lessonId: string | null = null;
     if (event instanceof CreateLessonEvent) lessonId = event.lessonCreationData.lessonId;
     if (event instanceof UpdateLessonEvent) lessonId = event.lessonUpdateData.lessonId;
@@ -104,9 +127,22 @@ export class MasterCourseSyncHandler implements OutboxEventsHandlerOf<SyncEvents
       .select({ courseId: chapters.courseId })
       .from(lessons)
       .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-      .where(eq(lessons.id, lessonId))
+      .innerJoin(courseVersions, eq(courseVersions.id, chapters.courseVersionId))
+      .where(
+        and(eq(lessons.id, lessonId), eq(courseVersions.status, COURSE_VERSION_STATUSES.PUBLISHED)),
+      )
       .limit(1);
 
     return lesson?.courseId ?? null;
+  }
+
+  private async courseIdIfVersionSyncs(change: {
+    courseId: UUIDType;
+    courseVersionId?: UUIDType;
+  }): Promise<UUIDType | null> {
+    const changeSyncs = await this.masterCourseService.isVersionChangeSyncedToCopies(
+      change.courseVersionId,
+    );
+    return changeSyncs ? change.courseId : null;
   }
 }

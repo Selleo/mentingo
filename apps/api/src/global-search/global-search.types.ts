@@ -72,6 +72,7 @@ export type MatchRow = {
   entityId: UUIDType;
   languages: SupportedLanguages[];
   rank: number;
+  matchedVideo?: { resourceId: string; startMs: number };
   matchedPassage?: string;
   matchedAttachmentFileName?: string | null;
 };

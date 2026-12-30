@@ -2,15 +2,20 @@ import { Inject, Injectable } from "@nestjs/common";
 import {
   COURSE_ENROLLMENT,
   COURSE_LEARNING_STATE_KINDS,
+  COURSE_VERSION_STATUSES,
   PERMISSIONS,
   type SupportedLanguages,
 } from "@repo/shared";
 import {
   and,
+  asc,
   count,
   countDistinct,
+  desc,
   eq,
   exists,
+  gte,
+  inArray,
   isNotNull,
   isNull,
   or,
@@ -31,6 +36,12 @@ import {
   getRestrictedIdsSqlFragment,
 } from "src/common/utils/restrictedIds";
 import { currentLearningState } from "src/course-repetition/course-learning-state.sql";
+import {
+  chaptersOfAllCourseVersions,
+  courseVersionMinorAt,
+  learnerCourseVersionViewer,
+  resolvedCourseVersionId,
+} from "src/course-versions/course-version.sql";
 import { LESSON_TYPES } from "src/lesson/lesson.type";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB } from "src/storage/db/db.providers";
@@ -40,6 +51,7 @@ import {
   courseLearningStates,
   courses,
   coursesSummaryStats,
+  courseVersions,
   groupManagerGroups,
   groups,
   groupUsers,
@@ -220,7 +232,7 @@ export class CourseStatisticsRepository {
       .innerJoin(studentLessonProgress, eq(studentLessonProgress.lessonId, lessons.id))
       .where(
         and(
-          eq(chapters.courseId, courseId),
+          chaptersOfAllCourseVersions(courseId),
           eq(lessons.type, LESSON_TYPES.QUIZ),
           isNotNull(studentLessonProgress.completedAt),
           isNotNull(studentLessonProgress.quizScore),
@@ -334,6 +346,8 @@ export class CourseStatisticsRepository {
           .groupBy(courseLearningStates.id)}`,
         lastActivity: lastActivityExpression,
         lastCompletedLessonName: lastCompletedLessonName,
+        learnerVersionNumber: this.versionNumberOf(this.learnerVersionId(courseId)),
+        completedVersionNumber: this.completedVersionNumber(courseId),
       })
       .from(studentCourses)
       .leftJoin(users, eq(studentCourses.studentId, users.id))
@@ -530,6 +544,7 @@ export class CourseStatisticsRepository {
     searchQuery,
     language,
     learnerScope,
+    courseVersionId,
   }: CourseStatisticsListFilters) {
     return [
       eq(studentCourses.courseId, courseId),
@@ -537,7 +552,132 @@ export class CourseStatisticsRepository {
       eq(studentCourses.status, COURSE_ENROLLMENT.ENROLLED),
       isNull(users.deletedAt),
       this.buildLearnerScopeCondition(learnerScope),
+      courseVersionId ? eq(this.learnerVersionId(courseId), courseVersionId) : undefined,
     ];
+  }
+
+  /** The version the listed learner works on: their run's, or the newest before they start. */
+  private learnerVersionId(courseId: UUIDType) {
+    return resolvedCourseVersionId(courseId, learnerCourseVersionViewer(users.id));
+  }
+
+  private versionNumberOf(courseVersionId: SQL) {
+    return sql<string | null>`(${this.db
+      .select({ number: sql`${courseVersions.major} || '.' || ${courseVersions.minor}` })
+      .from(courseVersions)
+      .where(eq(courseVersions.id, courseVersionId))})`;
+  }
+
+  /** The version the listed learner completed; null before versioning or while not completed. */
+  private completedVersionNumber(courseId: UUIDType) {
+    return sql<string | null>`(${this.db
+      .select({
+        number: sql`${courseVersions.major} || '.' || ${courseVersionMinorAt(
+          courseVersions.id,
+          courseLearningStates.completedAt,
+        )}`,
+      })
+      .from(courseLearningStates)
+      .innerJoin(courseVersions, eq(courseVersions.id, courseLearningStates.courseVersionId))
+      .where(
+        and(
+          eq(courseLearningStates.courseId, courseId),
+          eq(courseLearningStates.studentId, users.id),
+          eq(courseLearningStates.kind, COURSE_LEARNING_STATE_KINDS.CURRENT),
+          isNotNull(courseLearningStates.completedAt),
+          gte(courseLearningStates.completedAt, courseVersions.publishedAt),
+        ),
+      )})`;
+  }
+
+  async findPublishedCourseVersions(courseId: UUIDType) {
+    return this.db
+      .select({
+        id: courseVersions.id,
+        major: sql<number>`${courseVersions.major}`,
+        minor: sql<number>`${courseVersions.minor}`,
+        publishedAt: sql<string>`${courseVersions.publishedAt}`,
+      })
+      .from(courseVersions)
+      .where(
+        and(
+          eq(courseVersions.courseId, courseId),
+          eq(courseVersions.status, COURSE_VERSION_STATUSES.PUBLISHED),
+        ),
+      )
+      .orderBy(desc(courseVersions.major));
+  }
+
+  /** Every run of a learner through the course, closed ones included, oldest first. */
+  async findLearnerRuns(courseId: UUIDType, studentId: UUIDType) {
+    return this.db
+      .select({
+        runId: courseLearningStates.id,
+        kind: courseLearningStates.kind,
+        closeReason: courseLearningStates.closeReason,
+        startedAt: courseLearningStates.createdAt,
+        completedAt: courseLearningStates.completedAt,
+        closedAt: courseLearningStates.closedAt,
+        courseVersionId: courseVersions.id,
+        major: sql<number>`${courseVersions.major}`,
+        minor: courseVersionMinorAt(
+          courseVersions.id,
+          sql`COALESCE(${courseLearningStates.completedAt}, ${courseLearningStates.closedAt}, now())`,
+        ),
+        versionPublishedAt: courseVersions.publishedAt,
+      })
+      .from(courseLearningStates)
+      .innerJoin(courseVersions, eq(courseVersions.id, courseLearningStates.courseVersionId))
+      .where(
+        and(
+          eq(courseLearningStates.courseId, courseId),
+          eq(courseLearningStates.studentId, studentId),
+        ),
+      )
+      .orderBy(asc(courseLearningStates.createdAt));
+  }
+
+  /**
+   * The lessons of each run's version with the learner's result in that run. Progress recorded
+   * before runs existed belongs to the learner's current run.
+   */
+  async findRunLessonResults(
+    runIds: UUIDType[],
+    studentId: UUIDType,
+    language: SupportedLanguages,
+  ) {
+    if (!runIds.length) return [];
+
+    return this.db
+      .select({
+        runId: courseLearningStates.id,
+        lessonId: lessons.id,
+        lessonTitle: this.localizationService.getLocalizedSqlField(lessons.title, language),
+        lessonType: lessons.type,
+        completedAt: studentLessonProgress.completedAt,
+        quizScore: studentLessonProgress.quizScore,
+        isQuizPassed: studentLessonProgress.isQuizPassed,
+      })
+      .from(courseLearningStates)
+      .innerJoin(courses, eq(courses.id, courseLearningStates.courseId))
+      .innerJoin(chapters, eq(chapters.courseVersionId, courseLearningStates.courseVersionId))
+      .innerJoin(lessons, eq(lessons.chapterId, chapters.id))
+      .leftJoin(
+        studentLessonProgress,
+        and(
+          eq(studentLessonProgress.lessonId, lessons.id),
+          eq(studentLessonProgress.studentId, studentId),
+          or(
+            eq(studentLessonProgress.learningStateId, courseLearningStates.id),
+            and(
+              isNull(studentLessonProgress.learningStateId),
+              eq(courseLearningStates.kind, COURSE_LEARNING_STATE_KINDS.CURRENT),
+            ),
+          ),
+        ),
+      )
+      .where(inArray(courseLearningStates.id, runIds))
+      .orderBy(asc(chapters.displayOrder), asc(lessons.displayOrder));
   }
 
   private buildStudentsQuizResultsConditions(filters: CourseStudentQuizResultsFilters) {
@@ -549,7 +689,7 @@ export class CourseStatisticsRepository {
       isNotNull(studentLessonProgress.completedAt),
       isNotNull(studentLessonProgress.attempts),
       eq(studentCourses.status, COURSE_ENROLLMENT.ENROLLED),
-      eq(chapters.courseId, courseId),
+      chaptersOfAllCourseVersions(courseId),
       isNull(users.deletedAt),
       or(
         sql`${quizNameExpression} ILIKE ${`%${searchQuery}%`}`,
@@ -572,7 +712,7 @@ export class CourseStatisticsRepository {
       eq(lessons.type, LESSON_TYPES.AI_MENTOR),
       eq(studentLessonProgress.id, aiMentorStudentLessonProgress.studentLessonProgressId),
       eq(studentCourses.status, COURSE_ENROLLMENT.ENROLLED),
-      eq(chapters.courseId, courseId),
+      chaptersOfAllCourseVersions(courseId),
       isNull(users.deletedAt),
       or(
         this.buildSearchQueryCondition(searchQuery, language),

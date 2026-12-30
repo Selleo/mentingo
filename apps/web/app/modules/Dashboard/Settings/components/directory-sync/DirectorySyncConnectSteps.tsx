@@ -76,7 +76,7 @@ export function DirectorySyncConnectSteps({
   };
 
   return (
-    <ol className="space-y-6">
+    <ol className="flex flex-col gap-mds-24">
       <ConnectStep number={1} title={t("directorySync.connect.grantAccessTitle")}>
         <DirectorySyncSetupGuide
           setupDetails={setupDetails}
@@ -85,11 +85,11 @@ export function DirectorySyncConnectSteps({
       </ConnectStep>
 
       <ConnectStep number={2} title={t("directorySync.connect.connectTitle")}>
-        <div className="max-w-xl space-y-2">
+        <div className="flex flex-col gap-mds-8">
           <Label htmlFor="directory-sync-administrator-email">
             {t("directorySync.form.administratorEmail")}
           </Label>
-          <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="flex flex-col gap-mds-8 sm:flex-row">
             <Input
               id="directory-sync-administrator-email"
               type="email"
@@ -107,7 +107,7 @@ export function DirectorySyncConnectSteps({
               {t("directorySync.connect.connectButton")}
             </Button>
           </div>
-          <p className="body-sm text-neutral-600">
+          <p className="text-xs text-mds-text-muted">
             {t("directorySync.form.administratorEmailHelp")}
           </p>
         </div>
@@ -126,12 +126,12 @@ function ConnectStep({
   children: ReactNode;
 }) {
   return (
-    <li className="flex gap-4">
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-50 text-sm font-semibold text-primary-700">
+    <li className="flex gap-mds-12">
+      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-50 text-xs font-semibold text-primary-700">
         {number}
       </span>
-      <div className="min-w-0 flex-1 space-y-3 pt-0.5">
-        <p className="body-base-md text-neutral-950">{title}</p>
+      <div className="flex min-w-0 flex-1 flex-col gap-mds-12">
+        <p className="text-sm font-semibold leading-6 text-mds-text">{title}</p>
         {children}
       </div>
     </li>

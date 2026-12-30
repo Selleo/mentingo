@@ -56,6 +56,7 @@ describe("author preview Check", () => {
       jest.spyOn(lessonProgressAccessRepository, "findLessonAccessDetails").mockResolvedValue({
         courseStatus: status,
         isCourseAuthor: true,
+        isInLearnerVersion: true,
         isAssigned: enrolled,
         isFreemium: false,
         isPublicCoursePreview: status === COURSE_STATUSES.PUBLISHED && !enrolled,

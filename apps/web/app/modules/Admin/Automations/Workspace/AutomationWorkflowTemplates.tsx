@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useCreateAutomationFromTemplate } from "~/api/mutations/automations/useCreateAutomationFromTemplate";
 import { useAutomationWorkflowTemplates } from "~/api/queries/useAutomationWorkflowTemplates";
 import ErrorPage from "~/components/ErrorPage/ErrorPage";
+import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { SearchInput } from "~/components/SearchInput/SearchInput";
 import { Button } from "~/components/ui/button";
 
@@ -43,12 +44,10 @@ export function AutomationWorkflowTemplates() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h4 className="h4">{t("automationWorkspace.templates")}</h4>
-        <p className="mt-2 text-sm text-neutral-600">
-          {t("automationWorkspace.templatesDescription")}
-        </p>
-      </div>
+      <PageHeader
+        title={t("automationWorkspace.templates")}
+        description={t("automationWorkspace.templatesDescription")}
+      />
       <SearchInput
         fieldSize="sm"
         value={search}
@@ -71,7 +70,7 @@ export function AutomationWorkflowTemplates() {
           return (
             <article
               key={template.key}
-              className="flex flex-col gap-4 rounded-lg border bg-white p-5"
+              className="flex flex-col gap-4 rounded-mds-card border border-mds-border bg-mds-bg-surface p-5"
             >
               <div className="flex items-start gap-3">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-700">

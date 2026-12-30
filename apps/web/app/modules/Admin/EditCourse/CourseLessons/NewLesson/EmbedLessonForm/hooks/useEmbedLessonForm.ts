@@ -11,6 +11,8 @@ import { courseQueryOptions } from "~/api/queries/admin/useBetaCourse";
 import { queryClient } from "~/api/queryClient";
 import { useLeaveModal } from "~/context/LeaveModalContext";
 import { ContentTypes } from "~/modules/Admin/EditCourse/EditCourse.types";
+import { useDraftHandoffReset } from "~/modules/Admin/EditCourse/hooks/useDraftHandoffReset";
+import { useLessonRevision } from "~/modules/Admin/EditCourse/hooks/useLessonRevision";
 
 import { embedLessonFormSchema } from "../schemas/embedLessonForm.schema";
 
@@ -50,15 +52,17 @@ export const useEmbedLessonForm = ({
     mode: "onChange",
   });
 
-  const { reset } = form;
+  const reset = useDraftHandoffReset(form, lessonToEdit?.id);
+  const { follow, getRevision } = useLessonRevision(form, lessonToEdit, language);
 
   useEffect(() => {
+    follow({ keepsEdits: false });
     reset({
       title: lessonToEdit?.title ?? "",
       type: "embed",
       resources: lessonToEdit?.lessonResources ?? [],
     });
-  }, [lessonToEdit, reset]);
+  }, [follow, lessonToEdit, reset]);
 
   const onSubmit = async (values: EmbedLessonFormValues) => {
     if (!chapterToEdit || !courseId) return;
@@ -67,6 +71,7 @@ export const useEmbedLessonForm = ({
       await updateLesson({
         data: {
           ...values,
+          expectedRevision: getRevision(),
           lessonId: lessonToEdit.id,
           resources: values.resources || [],
           language,

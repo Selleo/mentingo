@@ -150,11 +150,7 @@ describe("Course chat realtime delivery (e2e)", () => {
 
             return {
               messageId: thread.id,
-              expectedPayload: {
-                courseId: course.id,
-                messageId: thread.id,
-                reactions: [{ reaction: "👍", count: 1, reactedByCurrentUser: true }],
-              },
+              expectedPayload: { courseId: course.id, messageId: thread.id },
             };
           })
           .with(COURSE_CHAT_ROOM_ACTIONS.DELETE, async () => {
@@ -183,6 +179,26 @@ describe("Course chat realtime delivery (e2e)", () => {
         expect(receivedEventsNamed(bystanderSocket, event)).toEqual([]);
       },
     );
+
+    it("broadcasts a reaction without the reactor's own reaction flags", async () => {
+      const { author, course, listenerSocket } = await arrangeJoinedCourse();
+      const thread = await postCourseChatMessage(context, author, course.id, {
+        content: "Thread under test",
+      });
+
+      await request(context.app.getHttpServer())
+        .post(`/api/course-chat/messages/${thread.id}/reactions`)
+        .set("Cookie", author.cookie)
+        .send({ reaction: "👍" })
+        .expect(201);
+      const payload = await waitForSocketEvent(
+        listenerSocket,
+        COURSE_CHAT_SOCKET_EVENTS.MESSAGE_REACTIONS_UPDATED,
+        referencesId(thread.id),
+      );
+
+      expect(payload).toEqual({ courseId: course.id, messageId: thread.id });
+    });
 
     it("stops sending course events to a learner who left the course chat", async () => {
       const { author, course, listenerSocket } = await arrangeJoinedCourse();

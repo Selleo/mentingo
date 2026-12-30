@@ -2,6 +2,10 @@ import { COURSE_ENROLLMENT, COURSE_STATUSES } from "@repo/shared";
 import { and, eq, isNull, sql } from "drizzle-orm";
 
 import {
+  chaptersOfCourseVersion,
+  COURSE_VERSION_VIEWERS,
+} from "src/course-versions/course-version.sql";
+import {
   chapters,
   courses,
   courseStudentMode,
@@ -35,6 +39,7 @@ export async function hasPublicCoursePreviewAccess(db: DatabasePg, id: UUIDType,
     .where(
       and(
         eq(lessons.id, id),
+        chaptersOfCourseVersion(chapters.courseId, COURSE_VERSION_VIEWERS.PUBLISHED),
         eq(courses.status, COURSE_STATUSES.PUBLISHED),
         eq(courses.isArchived, false),
         eq(courses.priceInCents, 0),

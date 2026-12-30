@@ -1965,8 +1965,92 @@
     {
       "idx": 280,
       "version": "7",
-      "when": 1797336187915,
-      "tag": "0280_authoring_delivery_binding",
+      "when": 1797516610988,
+      "tag": "0280_scope_document_checksum_to_tenant",
+      "breakpoints": true
+    },
+    {
+      "idx": 281,
+      "version": "7",
+      "when": 1797586042854,
+      "tag": "0281_durable_mcp_oauth",
+      "breakpoints": true
+    },
+    {
+      "idx": 282,
+      "version": "7",
+      "when": 1797586045592,
+      "tag": "0282_restrict_mcp_auth_records",
+      "breakpoints": true
+    },
+    {
+      "idx": 283,
+      "version": "7",
+      "when": 1797594389664,
+      "tag": "0283_installation_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 284,
+      "version": "7",
+      "when": 1797594392501,
+      "tag": "0284_protect_installation_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 285,
+      "version": "7",
+      "when": 1797594393501,
+      "tag": "0285_add_course_versions",
+      "breakpoints": true
+    },
+    {
+      "idx": 286,
+      "version": "7",
+      "when": 1797594394501,
+      "tag": "0286_course_versions_rls_and_backfill",
+      "breakpoints": true
+    },
+    {
+      "idx": 287,
+      "version": "7",
+      "when": 1797594396501,
+      "tag": "0287_repair_fill_in_the_blanks_markers",
+      "breakpoints": true
+    },
+    {
+      "idx": 288,
+      "version": "7",
+      "when": 1797844308683,
+      "tag": "0288_video_transcript_revision",
+      "breakpoints": true
+    },
+    {
+      "idx": 289,
+      "version": "7",
+      "when": 1798015722669,
+      "tag": "0289_backfill_internal_video_source_type",
+      "breakpoints": true
+    },
+    {
+      "idx": 290,
+      "version": "7",
+      "when": 1798458613157,
+      "tag": "0290_lesson_content_revision",
+      "breakpoints": true
+    },
+    {
+      "idx": 291,
+      "version": "7",
+      "when": 1798472342153,
+      "tag": "0291_quiz_statement_and_pair_feedback",
+      "breakpoints": true
+    },
+    {
+      "idx": 292,
+      "version": "7",
+      "when": 1798630471717,
+      "tag": "0292_authoring_delivery_binding",
       "breakpoints": true
     }
   ]

@@ -28,10 +28,11 @@ export const COURSES_INLINE_EDIT_HANDLES = {
 
 export const COURSES_VIEW_TOGGLE_HANDLES = {
   TOGGLE: "courses-view-toggle",
-  option: (view: "catalogue" | "table") => `courses-view-toggle-${view}`,
+  option: (view: "catalogue" | "table" | "paths") => `courses-view-toggle-${view}`,
 } as const;
 
 export const COURSES_PAGE_HANDLES = {
+  CATEGORIES_LINK: "courses-page-categories-link",
   PAGE: "courses-page",
   MODERN_VIEW: "courses-page-modern-view",
   LEGACY_VIEW: "courses-page-legacy-view",
@@ -140,6 +141,27 @@ export const EDIT_COURSE_PAGE_HANDLES = {
   languageOption: (language: SupportedLanguages) => `edit-course-language-option-${language}`,
   DELETE_LANGUAGE_BUTTON: "edit-course-delete-language-button",
   tab: (tab: CourseTabValue) => `edit-course-tab-${tab}`,
+  DUPLICATION_PROCESSING_NOTICE: "edit-course-duplication-processing-notice",
+  DUPLICATION_FAILED_NOTICE: "edit-course-duplication-failed-notice",
+} as const;
+
+export const COURSE_VERSION_HANDLES = {
+  BAR: "course-version-bar",
+  LOCKED_CONTENT: "course-version-locked-content",
+  DISCARD_DRAFT_BUTTON: "course-version-discard-draft-button",
+  DISCARD_DRAFT_CONFIRM_BUTTON: "course-version-discard-draft-confirm-button",
+  PUBLISH_BUTTON: "course-version-publish-button",
+  PUBLISH_DIALOG: "course-version-publish-dialog",
+  PUBLISH_NEW_VERSION_BUTTON: "course-version-publish-new-version-button",
+  PUBLISH_WORDING_BUTTON: "course-version-publish-wording-button",
+  FORCE_SWITCH_BUTTON: "course-version-force-switch-button",
+  FORCE_SWITCH_CONFIRM_BUTTON: "course-version-force-switch-confirm-button",
+  LEARNER_BANNER: "course-version-learner-banner",
+  LEARNER_SWITCH_BUTTON: "course-version-learner-switch-button",
+  VIEWED_VERSION_NOTICE: "course-version-viewed-version-notice",
+  BACK_TO_EDITING_BUTTON: "course-version-back-to-editing-button",
+  VERSION_SELECT: "course-version-select",
+  versionSelectOption: (value: string) => `course-version-select-option-${value}`,
 } as const;
 
 export const COURSE_SETTINGS_HANDLES = {

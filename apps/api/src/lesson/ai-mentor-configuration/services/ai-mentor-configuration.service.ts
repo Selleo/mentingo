@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { AI_MENTOR_TYPE, COURSE_FEATURE, ENTITY_TYPES, LESSON_TYPES } from "@repo/shared";
 
+import { CourseVersionService } from "src/course-versions/course-version.service";
 import { CourseFeaturePolicyService } from "src/courses/authoring/course-feature-policy.service";
 import { MasterCourseService } from "src/courses/master-course/master-course.service";
 import { AdminLessonService } from "src/lesson/services/adminLesson.service";
@@ -34,6 +35,7 @@ export class AiMentorConfigurationService {
   constructor(
     private readonly aiMentorConfigurationRepository: AiMentorConfigurationRepository,
     private readonly aiMentorConfigurationGraphService: AiMentorConfigurationGraphService,
+    private readonly courseVersionService: CourseVersionService,
     private readonly adminLessonService: AdminLessonService,
     private readonly masterCourseService: MasterCourseService,
     private readonly courseFeaturePolicyService: CourseFeaturePolicyService,
@@ -57,13 +59,15 @@ export class AiMentorConfigurationService {
   ): Promise<AiMentorConfigurationResponse> {
     const context = await this.prepareStructuralWrite(lessonId, currentUser);
 
-    await this.aiMentorConfigurationGraphService.replaceConfiguration(
-      context.configurationId,
-      data,
-      context.baseLanguage,
-    );
+    return this.runSettingsWrite(lessonId, async () => {
+      await this.aiMentorConfigurationGraphService.replaceConfiguration(
+        context.configurationId,
+        data,
+        context.baseLanguage,
+      );
 
-    return this.buildResponse({ ...context, configurationType: data.type }, context.baseLanguage);
+      return this.buildResponse({ ...context, configurationType: data.type }, context.baseLanguage);
+    });
   }
 
   async prepareGenerationAuthoringContext(
@@ -80,6 +84,7 @@ export class AiMentorConfigurationService {
     }
 
     await this.masterCourseService.assertCourseContentEditable(courseId);
+    await this.courseVersionService.assertContentWritable({ courseId });
     await this.courseFeaturePolicyService.assertCourseFeatureEnabled(
       courseId,
       COURSE_FEATURE.CURRICULUM_EDITING,
@@ -107,13 +112,27 @@ export class AiMentorConfigurationService {
         "aiMentorConfiguration.errors.translationRequiresNonBaseLanguage",
       );
 
-    await this.aiMentorConfigurationGraphService.updateTranslations(
-      context.configurationId,
-      language,
-      data,
-    );
+    return this.runSettingsWrite(lessonId, async () => {
+      await this.aiMentorConfigurationGraphService.updateTranslations(
+        context.configurationId,
+        language,
+        data,
+      );
 
-    return this.buildResponse(context, language);
+      return this.buildResponse(context, language);
+    });
+  }
+
+  /** Settings live outside the lesson row, so saving them has to advance its revision too. */
+  private async runSettingsWrite(
+    lessonId: UUIDType,
+    write: () => Promise<AiMentorConfigurationResponse>,
+  ): Promise<AiMentorConfigurationResponse> {
+    return this.masterCourseService.runLessonContentWrite(lessonId, async () => {
+      const response = await write();
+      const contentRevision = await this.adminLessonService.advanceContentRevision(lessonId);
+      return { ...response, contentRevision };
+    });
   }
 
   private async prepareStructuralWrite(

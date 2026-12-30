@@ -48,6 +48,7 @@ import {
   seedSystemRolesForTenant,
   seedUserRoleGrantSql,
 } from "./seed-helpers";
+import { attachSeededLearningToCourseVersions } from "./seed-learner-runs";
 
 import type { DatabasePg, UUIDType } from "../common";
 
@@ -584,6 +585,9 @@ export async function seedBulkUsers(options: {
             }),
           );
           console.log(`✅ Created lesson progress and learning time for students`);
+
+          await attachSeededLearningToCourseVersions(db, tenantId);
+          console.log(`✅ Started learner runs on published course versions`);
         }
       }
 

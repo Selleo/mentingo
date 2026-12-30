@@ -1,6 +1,8 @@
 import {
+  BriefcaseBusiness,
   ClipboardCheck,
   LayoutDashboard,
+  Milestone,
   Settings2,
   UserRound,
   type LucideIcon,
@@ -14,14 +16,26 @@ import type { TFunction } from "i18next";
 
 export type Capabilities = { canManage: boolean; canPlan: boolean };
 
+export const COMPETENCIES_PATH = "/competencies";
+
 export const WORKSPACE_TABS = {
   OVERVIEW: "overview",
   OWN: "own",
+  CATALOG: "catalog",
+  TRACKS: "tracks",
   REVIEW: "review",
   SETUP: "setup",
 } as const;
 
 export type WorkspaceTab = (typeof WORKSPACE_TABS)[keyof typeof WORKSPACE_TABS];
+
+export type WorkspaceTabItem = {
+  value: WorkspaceTab;
+  label: string;
+  icon: LucideIcon;
+  testId: string;
+  count?: number;
+};
 
 export const WORKSPACE_SEARCH_PARAMS = {
   TAB: "tab",
@@ -32,24 +46,42 @@ export const WORKSPACE_SEARCH_PARAMS = {
 export type WorkspaceSearchParam =
   (typeof WORKSPACE_SEARCH_PARAMS)[keyof typeof WORKSPACE_SEARCH_PARAMS];
 
-export const tabClassName =
-  "gap-2 rounded-none border-b-2 border-transparent px-0 py-3 font-medium text-neutral-800 data-[state=active]:border-primary-700 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-primary-800 data-[state=active]:shadow-none";
+/** Tabs that edit the configuration, where an AI creator draft stays open. */
+const CONFIGURATION_TABS: readonly WorkspaceTab[] = [
+  WORKSPACE_TABS.CATALOG,
+  WORKSPACE_TABS.TRACKS,
+  WORKSPACE_TABS.SETUP,
+];
+
+export const isConfigurationTab = (tab: string) =>
+  CONFIGURATION_TABS.some((configurationTab) => configurationTab === tab);
+
+/** `?tab=setup&section=…` links from when the catalogue and profiles were sections of Setup. */
+const LEGACY_SETUP_SECTION_TABS: Record<string, WorkspaceTab> = {
+  competencies: WORKSPACE_TABS.CATALOG,
+  tracks: WORKSPACE_TABS.TRACKS,
+};
 
 export function getDefaultWorkspaceTab(capabilities: Capabilities): WorkspaceTab {
   if (capabilities.canManage || capabilities.canPlan) return WORKSPACE_TABS.OVERVIEW;
   return WORKSPACE_TABS.OWN;
 }
 
-export function parseWorkspaceTab(value: string | null, capabilities: Capabilities): WorkspaceTab {
-  const canSeeTeam = capabilities.canManage || capabilities.canPlan;
+export function parseWorkspaceTab(
+  value: string | null,
+  capabilities: Capabilities,
+  section: string | null = null,
+): WorkspaceTab {
+  const defaultTab = getDefaultWorkspaceTab(capabilities);
   return match(value)
-    .with(WORKSPACE_TABS.OVERVIEW, (tab) => (canSeeTeam ? tab : WORKSPACE_TABS.OWN))
-    .with(WORKSPACE_TABS.OWN, (tab) => (canSeeTeam ? WORKSPACE_TABS.OVERVIEW : tab))
     .with(WORKSPACE_TABS.SETUP, (tab) =>
-      capabilities.canManage ? tab : getDefaultWorkspaceTab(capabilities),
+      capabilities.canManage ? (LEGACY_SETUP_SECTION_TABS[section ?? ""] ?? tab) : defaultTab,
+    )
+    .with(WORKSPACE_TABS.CATALOG, WORKSPACE_TABS.TRACKS, (tab) =>
+      capabilities.canManage ? tab : defaultTab,
     )
     .with(WORKSPACE_TABS.REVIEW, (tab) => tab)
-    .otherwise(() => getDefaultWorkspaceTab(capabilities));
+    .otherwise(() => defaultTab);
 }
 
 export function getWorkspacePresentation(
@@ -59,13 +91,7 @@ export function getWorkspacePresentation(
   t: TFunction,
 ) {
   const canSeeTeam = capabilities.canManage || capabilities.canPlan;
-  const tabs: {
-    value: WorkspaceTab;
-    label: string;
-    icon: LucideIcon;
-    testId: string;
-    count?: number;
-  }[] = [
+  const tabs: WorkspaceTabItem[] = [
     ...(canSeeTeam
       ? [
           {
@@ -85,6 +111,24 @@ export function getWorkspacePresentation(
             testId: COMPETENCIES_HANDLES.OWN,
           },
         ]),
+    ...(capabilities.canManage
+      ? [
+          {
+            value: WORKSPACE_TABS.CATALOG,
+            label: t("competencies.tabs.catalog"),
+            icon: Milestone,
+            testId: COMPETENCIES_HANDLES.CATALOG,
+            count: summary.setup.competencies,
+          },
+          {
+            value: WORKSPACE_TABS.TRACKS,
+            label: t("competencies.setupSection.tracksTitle"),
+            icon: BriefcaseBusiness,
+            testId: COMPETENCIES_HANDLES.TRACKS,
+            count: summary.setup.tracks,
+          },
+        ]
+      : []),
     ...(summary.isVerifier
       ? [
           {
@@ -117,6 +161,8 @@ export function getWorkspacePresentation(
       ),
     )
     .with(WORKSPACE_TABS.OWN, () => t("competencies.descriptionByView.ownWithoutTrack"))
+    .with(WORKSPACE_TABS.CATALOG, () => t("competencies.setupSection.competenciesDescription"))
+    .with(WORKSPACE_TABS.TRACKS, () => t("competencies.setupSection.tracksDescription"))
     .with(WORKSPACE_TABS.REVIEW, () => t("competencies.descriptionByView.review"))
     .with(WORKSPACE_TABS.SETUP, () => t("competencies.descriptionByView.setup"))
     .exhaustive();

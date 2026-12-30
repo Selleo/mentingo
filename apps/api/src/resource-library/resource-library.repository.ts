@@ -482,6 +482,33 @@ export class ResourceLibraryRepository {
       );
   }
 
+  /** Lessons that show the asset in their content or have it attached. */
+  /** The course versions with a lesson that embeds or attaches the asset, each listed once. */
+  async getCourseVersionIdsUsingAsset(resourceId: UUIDType) {
+    const pattern = this.getResourceIdSearchPattern(resourceId);
+    const attachedLessonIds = this.db
+      .select({ lessonId: resourceEntity.entityId })
+      .from(resourceEntity)
+      .where(
+        and(
+          eq(resourceEntity.resourceId, resourceId),
+          eq(resourceEntity.entityType, ENTITY_TYPES.LESSON),
+        ),
+      );
+    const rows = await this.db
+      .selectDistinct({ courseVersionId: chapters.courseVersionId })
+      .from(lessons)
+      .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
+      .where(
+        or(
+          this.localizationService.getLocalizedFieldSearchCondition(lessons.description, pattern),
+          inArray(lessons.id, attachedLessonIds),
+        ),
+      );
+
+    return rows.map(({ courseVersionId }) => courseVersionId);
+  }
+
   async getArticleRowsReferencingAsset(resourceId: UUIDType, dbInstance: DatabasePg = this.db) {
     const pattern = this.getResourceIdSearchPattern(resourceId);
 

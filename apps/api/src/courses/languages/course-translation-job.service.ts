@@ -12,7 +12,6 @@ import { AiService } from "src/ai/services/ai.service";
 import { canUpdateCourseByAuthor } from "src/common/permissions/course-permission.utils";
 import { CourseTranslationRequestedEvent } from "src/events";
 import { LocalizationService } from "src/localization/localization.service";
-import { ENTITY_TYPE } from "src/localization/localization.types";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
 import { PermissionsService } from "src/permissions/permissions.service";
 import { QUEUE_NAMES, QueueService } from "src/queue";
@@ -54,10 +53,8 @@ export class CourseTranslationJobService {
   async start(courseId: UUIDType, language: SupportedLanguages, actor: CurrentUserType) {
     await this.assertAccess(courseId, actor);
     await this.masterCourseService.assertCourseContentEditable(courseId);
-    const { baseLanguage, availableLocales } = await this.localizationService.getBaseLanguage(
-      ENTITY_TYPE.COURSE,
-      courseId,
-    );
+    const { baseLanguage, availableLocales } =
+      await this.localizationService.getAuthoringBaseLanguage(courseId);
     if (language === baseLanguage || !availableLocales.includes(language)) {
       throw new BadRequestException("adminCourseView.toast.languageNotSupported");
     }

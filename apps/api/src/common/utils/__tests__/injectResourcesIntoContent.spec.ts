@@ -111,6 +111,25 @@ describe("injectResourcesIntoContent", () => {
     expect(result.internalVideoResourceEntityIds).toEqual([resourceEntityA]);
   });
 
+  it("marks an uploaded video as internal when it has no resource entity", () => {
+    const result = injectResourcesIntoContent(
+      `<div data-node-type="video" data-src="/api/articles/articles-resource/${resourceA}"></div>`,
+      [
+        {
+          id: resourceA,
+          fileUrl: "https://cdn.example.com/a.mp4",
+          contentType: "video/mp4",
+          provider: VIDEO_EMBED_PROVIDERS.BUNNY,
+        },
+      ],
+      { resourceIdRegex: /articles-resource\/([0-9a-fA-F-]{36})/ },
+    );
+
+    expect(result.html).toContain('data-source-type="internal"');
+    expect(result.html).toContain('data-provider="bunny"');
+    expect(result.internalVideoResourceEntityIds).toEqual([]);
+  });
+
   it("returns unique internal video resource entity ids from visible video nodes", () => {
     const content = [
       `<div data-node-type="video" data-src="/api/lesson/lesson-resource/${resourceA}"></div>`,

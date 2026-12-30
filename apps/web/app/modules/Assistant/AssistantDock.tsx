@@ -2,7 +2,7 @@ import { useLocation, useNavigate } from "@remix-run/react";
 import { isAxiosError } from "axios";
 import { Maximize2, Minus, X } from "lucide-react";
 import { motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useStore } from "zustand";
@@ -12,10 +12,10 @@ import { Icon } from "~/components/Icon";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 import { AI_COURSE_CREATION_PATH } from "~/modules/Admin/AddCourse/utils/addCourseOrigin";
+import Loader from "~/modules/common/Loader/Loader";
 import { openCreatorDrawers } from "~/modules/CourseAuthoring/authoringSessionVisibility";
 
 import { readAssistantSessionValue, writeAssistantSessionValue } from "./assistantSessionStorage";
-import { AssistantConversation } from "./components/AssistantConversation";
 import { BUBBLE_SIZE, useAssistantBubbleDrag } from "./useAssistantBubbleDrag";
 import {
   ASSISTANT_SESSION_CHANGED,
@@ -25,6 +25,12 @@ import {
 } from "./useAssistantSession";
 
 import type { CurrentUserResponse } from "~/api/generated-api";
+
+const AssistantConversation = lazy(() =>
+  import("./components/AssistantConversation").then(({ AssistantConversation }) => ({
+    default: AssistantConversation,
+  })),
+);
 
 export function AssistantDock({ actor }: { actor: CurrentUserResponse["data"] }) {
   const { pathname, search } = useLocation();
@@ -203,13 +209,21 @@ function ScopedAssistantDock({ sessionKey }: { sessionKey: string }) {
               <Minus className="size-4" />
             </Button>
           </header>
-          <AssistantConversation
-            key={selection}
-            threadId={selection}
-            compact
-            initialDraft={draft}
-            onDraftChange={setDraft}
-          />
+          <Suspense
+            fallback={
+              <div className="flex flex-1 items-center justify-center">
+                <Loader />
+              </div>
+            }
+          >
+            <AssistantConversation
+              key={selection}
+              threadId={selection}
+              compact
+              initialDraft={draft}
+              onDraftChange={setDraft}
+            />
+          </Suspense>
         </section>
       )}
       <motion.button

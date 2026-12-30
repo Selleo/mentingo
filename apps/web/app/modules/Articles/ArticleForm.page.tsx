@@ -33,9 +33,11 @@ import {
   RICH_TEXT_ACCEPTED_FILE_TYPES,
 } from "~/hooks/buildRichTextFileUploadHandler";
 import { useEntityResourceUpload } from "~/hooks/useEntityResourceUpload";
+import { useNavigateAfterSave } from "~/hooks/useNavigateAfterSave";
 import { useRichTextUploadQueue } from "~/hooks/useRichTextUploadQueue";
 import { useTusVideoUpload } from "~/hooks/useTusVideoUpload";
 import { useUploadDisplayModeDialog } from "~/hooks/useUploadDisplayModeDialog";
+import { UnsavedChangesExitGuard } from "~/modules/Admin/components/UnsavedChangesExitGuard";
 
 import { ARTICLE_FORM_PAGE_HANDLES } from "../../../e2e/data/articles/handles";
 import Loader from "../common/Loader/Loader";
@@ -53,6 +55,7 @@ import type { Editor as TiptapEditor } from "@tiptap/react";
 function ArticleFormPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { isNavigatingAfterSave, navigateAfterSave } = useNavigateAfterSave();
   const { articleId = "" } = useParams();
   const { language: initialLanguage } = useLanguageStore();
   const [activeLanguage, setActiveLanguage] = useState<SupportedLanguages>(initialLanguage);
@@ -251,6 +254,9 @@ function ArticleFormPage() {
   const hasFormChanges =
     formState.isDirty || availableLocales.some((language) => !persistedLocales.includes(language));
 
+  const hasUnsavedChanges =
+    availableLocales.some(hasDirtyTranslation) || Boolean(formState.dirtyFields.isPublic);
+
   const saveArticle = async (values: ArticleFormValues) => {
     if (!articleId || items.length || !hasFormChanges) return;
 
@@ -273,7 +279,7 @@ function ArticleFormPage() {
     };
 
     await updateArticle({ id: articleId, data });
-    navigate(`/articles/${articleId}`);
+    navigateAfterSave(`/articles/${articleId}`);
   };
 
   const invalidSubmit = (errors: typeof formState.errors) => {
@@ -512,6 +518,10 @@ function ArticleFormPage() {
         </div>
       </div>
       {uploadDisplayModeDialog}
+      <UnsavedChangesExitGuard
+        enabled={hasUnsavedChanges}
+        isNavigatingAfterSave={isNavigatingAfterSave}
+      />
     </PageWrapper>
   );
 }

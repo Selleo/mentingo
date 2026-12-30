@@ -3,8 +3,6 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useUploadCertificateBackgroundImage } from "~/api/mutations/admin/useUploadCertificateBackgroundImage";
-import { IMAGE_UPLOAD_SIZES } from "~/components/FileUploadInput/imageUpload.constants";
-import ImageUploadInput from "~/components/FileUploadInput/ImageUploadInput";
 import { Icon } from "~/components/Icon";
 import { Dialog, DialogContent } from "~/components/ui/dialog";
 import { useHandleImageUpload } from "~/hooks/useHandleImageUpload";
@@ -62,47 +60,36 @@ export function CertificateBackgroundUpload({
         id="certificate-background-upload"
         testId={SETTINGS_PAGE_HANDLES.CERTIFICATE_BACKGROUND_CARD}
         title={t("certificateBackgroundUpload.title")}
-        description={t("certificateBackgroundUpload.description")}
-      >
-        <ImageUploadInput
-          field={{ value: certificateBackgroundImage || undefined }}
-          handleImageUpload={handleImageUpload}
-          isUploading={isUploading || isPending}
-          imageUrl={certificateBackgroundImage}
-          fileInputRef={fileInputRef}
-          variant="video"
-          size={IMAGE_UPLOAD_SIZES.COMPACT}
-          detailsText={t("certificateBackgroundUpload.field.imageRequirements", {
-            maxSize: formatFileSize(MAX_SETTINGS_IMAGE_FILE_SIZE_BYTES),
-          })}
-          inputTestId={SETTINGS_PAGE_HANDLES.CERTIFICATE_BACKGROUND_INPUT}
-          actions={
-            <>
+        imageUrl={certificateBackgroundImage}
+        requirements={t("certificateBackgroundUpload.field.imageRequirements", {
+          maxSize: formatFileSize(MAX_SETTINGS_IMAGE_FILE_SIZE_BYTES),
+        })}
+        isUploading={isUploading || isPending}
+        onSelectFile={handleImageUpload}
+        inputId="certificate-background-image"
+        inputTestId={SETTINGS_PAGE_HANDLES.CERTIFICATE_BACKGROUND_INPUT}
+        fileInputRef={fileInputRef}
+        actions={
+          <>
+            <BrandingImageAction
+              label={t("certificateBackgroundUpload.button.preview")}
+              onClick={() => setIsPreviewOpen(true)}
+            >
+              <Icon name="Eye" className="size-4" />
+            </BrandingImageAction>
+            {certificateBackgroundImage && (
               <BrandingImageAction
-                label={t("certificateBackgroundUpload.button.preview")}
-                onClick={() => setIsPreviewOpen(true)}
+                label={t("certificateBackgroundUpload.button.removeCertificateBackgroundImage")}
+                onClick={removeImage}
+                testId={SETTINGS_PAGE_HANDLES.CERTIFICATE_BACKGROUND_REMOVE}
+                isDestructive
               >
-                <Icon name="Eye" className="size-4" />
+                <Icon name="TrashIcon" className="size-4" />
               </BrandingImageAction>
-              {certificateBackgroundImage && (
-                <BrandingImageAction
-                  label={t("certificateBackgroundUpload.button.removeCertificateBackgroundImage")}
-                  onClick={removeImage}
-                  testId={SETTINGS_PAGE_HANDLES.CERTIFICATE_BACKGROUND_REMOVE}
-                  isDestructive
-                >
-                  <Icon name="TrashIcon" className="size-4" />
-                </BrandingImageAction>
-              )}
-            </>
-          }
-        />
-        {isUploading && (
-          <p className="details-md text-neutral-500">
-            {t("certificateBackgroundUpload.other.uploading")}
-          </p>
-        )}
-      </BrandingImageTile>
+            )}
+          </>
+        }
+      />
 
       <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
         <DialogContent

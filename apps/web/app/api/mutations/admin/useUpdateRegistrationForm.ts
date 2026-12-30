@@ -5,11 +5,10 @@ import { ApiClient } from "~/api/api-client";
 import { getAdminRegistrationFormQueryKey } from "~/api/queries/admin/useAdminRegistrationForm";
 import { REGISTRATION_FORM_QUERY_KEY } from "~/api/queries/useRegistrationForm";
 import { queryClient } from "~/api/queryClient";
+import { getTranslatedApiErrorMessage } from "~/api/utils/getTranslatedApiErrorMessage";
 import { useToast } from "~/components/ui/use-toast";
 
-import type { AxiosError } from "axios";
 import type { UpdateRegistrationFormBody } from "~/api/generated-api";
-import type { ApiErrorResponse } from "~/api/types";
 
 export function useUpdateRegistrationForm() {
   const { t } = useTranslation();
@@ -21,17 +20,16 @@ export function useUpdateRegistrationForm() {
 
       return response.data;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: getAdminRegistrationFormQueryKey() });
-      queryClient.invalidateQueries({ queryKey: [REGISTRATION_FORM_QUERY_KEY] });
+    onSuccess: async () => {
       toast({ description: t("registrationFormBuilder.toast.saved") });
+      queryClient.invalidateQueries({ queryKey: [REGISTRATION_FORM_QUERY_KEY] });
+      // Stays pending until the saved form is reloaded, because the next save is built from it.
+      await queryClient.invalidateQueries({ queryKey: getAdminRegistrationFormQueryKey() });
     },
-    onError: (error: AxiosError) => {
-      const { message } = error.response?.data as ApiErrorResponse;
-
+    onError: (error) => {
       toast({
         variant: "destructive",
-        description: t(message),
+        description: getTranslatedApiErrorMessage(error, t, t("common.toast.somethingWentWrong")),
       });
     },
   });

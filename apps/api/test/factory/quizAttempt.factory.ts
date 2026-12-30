@@ -24,6 +24,8 @@ import {
 import { assignSystemRoleToUserInTests } from "../helpers/permission-role-helpers";
 import { ensureTenant } from "../helpers/tenant-helpers";
 
+import { ensurePublishedCourseVersionId } from "./course-version.factory";
+
 import type { InferInsertModel } from "drizzle-orm";
 import type { DatabasePg, UUIDType } from "src/common";
 
@@ -142,6 +144,7 @@ const ensureChapter = async (
       id: faker.string.uuid(),
       title: buildJsonbField(SUPPORTED_LANGUAGES.EN, faker.lorem.sentence()),
       courseId: actualCourseId,
+      courseVersionId: await ensurePublishedCourseVersionId(db, actualCourseId, tenantId),
       authorId,
       isFreemium: faker.datatype.boolean(),
       displayOrder: faker.number.int({ min: 1, max: 10 }),

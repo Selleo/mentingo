@@ -145,10 +145,35 @@ export const contentEditorPlugins = getContentEditorPlugins();
 
 export const baseViewerPlugins = [...basePlugins];
 
+// Placeholder only shows while a viewer is editable (the lesson edit mode), so readers never see it.
+const HEADING_PLACEHOLDER_KEYS: Record<number, string> = {
+  1: "richTextEditor.toolbar.format.h1",
+  2: "richTextEditor.toolbar.format.h2",
+  3: "richTextEditor.toolbar.format.h3",
+  4: "richTextEditor.toolbar.format.h4",
+};
+
+const getViewerPlaceholder = ({
+  node,
+}: {
+  node: { type: { name: string }; attrs: Record<string, unknown> };
+}) => {
+  if (node.type.name === "paragraph") return i18n.t("richTextEditor.placeholder.emptyBlock");
+  if (node.type.name !== "heading") return "";
+
+  const headingKey = HEADING_PLACEHOLDER_KEYS[Number(node.attrs.level)];
+  return headingKey ? i18n.t(headingKey) : "";
+};
+
 export const contentViewerPlugins = [
   ...basePlugins,
   ...tablePlugins,
   AuthoringBlockId.configure({ generateIds: false }),
+  Placeholder.configure({
+    includeChildren: true,
+    showOnlyCurrent: false,
+    placeholder: getViewerPlaceholder,
+  }),
   AudioEmbedViewer,
   DownloadableFileEmbedViewer,
   LoadingAiAssetViewer,

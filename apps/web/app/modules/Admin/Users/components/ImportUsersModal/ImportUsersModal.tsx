@@ -7,21 +7,19 @@ import { ImportUsersResult } from "./ImportUsersResult";
 import { ImportUsersUpload } from "./ImportUsersUpload";
 
 import type { ImportUsersResponse } from "~/api/generated-api";
-import type { UsersParams } from "~/api/queries/useUsers";
 
 interface ImportUsersModalProps {
   open: boolean;
   onClose: () => void;
-  searchParams?: UsersParams;
 }
 
-export const ImportUsersModal = ({ open, onClose, searchParams }: ImportUsersModalProps) => {
+export const ImportUsersModal = ({ open, onClose }: ImportUsersModalProps) => {
   const [file, setFile] = useState<File | null>(null);
   const [fileUrl, setFileUrl] = useState<string | undefined>(undefined);
 
   const [importUsersResult, setImportUsersResult] = useState<ImportUsersResponse | null>(null);
 
-  const { mutate: importUsers, isPending: isImportingUsers } = useImportUsers(searchParams);
+  const { mutate: importUsers, isPending: isImportingUsers } = useImportUsers();
 
   const handleUsersImport = () => {
     if (!file || isImportingUsers) return;

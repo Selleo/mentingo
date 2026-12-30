@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 import {
+  COURSE_LEARNING_STATE_CLOSE_REASONS,
+  COURSE_LEARNING_STATE_KINDS,
   LESSON_TYPES,
   CERTIFICATE_VALIDITY_TYPES,
   CERTIFICATE_VALIDITY_UNITS,
@@ -31,7 +33,7 @@ import { QuizRuntimeRepository } from "src/quiz/repositories/quiz-runtime.reposi
 import { ScormRepository } from "src/scorm/repositories/scorm.repository";
 import { StatisticsRepository } from "src/statistics/repositories/statistics.repository";
 import { dbAls } from "src/storage/db/db-als.store";
-import { DB } from "src/storage/db/db.providers";
+import { DB, DB_ADMIN } from "src/storage/db/db.providers";
 import {
   certificates,
   courseLearningStates,
@@ -82,6 +84,7 @@ import type { AuthenticatedSocket } from "src/websocket/websocket.types";
 describe("Course repetition (e2e)", () => {
   let app: INestApplication;
   let db: DatabasePg;
+  let dbAdmin: DatabasePg;
   let inTenant: <T>(fn: () => Promise<T>) => Promise<T>;
   let repetitionService: CourseRepetitionService;
 
@@ -89,6 +92,7 @@ describe("Course repetition (e2e)", () => {
     const setup = await createE2ETest({ useDbProxy: true });
     app = setup.app;
     db = app.get(DB);
+    dbAdmin = app.get(DB_ADMIN);
     inTenant = (fn) => setup.runAsTenant(setup.defaultTenantId, fn);
     repetitionService = app.get(CourseRepetitionService);
     jest
@@ -837,6 +841,10 @@ describe("Course repetition (e2e)", () => {
       resolve(__dirname, "../../storage/migrations/0225_course_repetition_backfill.sql"),
       "utf8",
     );
+    const courseVersionBackfill = await readFile(
+      resolve(__dirname, "../../storage/migrations/0286_course_versions_rls_and_backfill.sql"),
+      "utf8",
+    );
     await inTenant(async () => {
       await db
         .update(studentLessonProgress)
@@ -857,10 +865,22 @@ describe("Course repetition (e2e)", () => {
       await db
         .delete(studentCourses)
         .where(eq(studentCourses.studentId, repetitionFixture.user.id));
-      await db.transaction(async (tx) => {
+      // Replays the historical upgrade path: the repetition backfill ran before runs had a
+      // course version, which the course versions backfill then assigned.
+      await dbAdmin.transaction(async (tx) => {
+        await tx.execute(
+          sql`ALTER TABLE course_learning_states ALTER COLUMN course_version_id DROP NOT NULL`,
+        );
         for (const statement of migration.split("--> statement-breakpoint")) {
           if (/^\s*(INSERT|UPDATE)\b/.test(statement)) await tx.execute(sql.raw(statement));
         }
+        for (const statement of courseVersionBackfill.split("--> statement-breakpoint")) {
+          if (/^\s*UPDATE "course_learning_states"/.test(statement))
+            await tx.execute(sql.raw(statement));
+        }
+        await tx.execute(
+          sql`ALTER TABLE course_learning_states ALTER COLUMN course_version_id SET NOT NULL`,
+        );
       });
       const info = await repetitionService.getInfo(
         repetitionFixture.course.id,
@@ -986,8 +1006,17 @@ describe("Course repetition (e2e)", () => {
         .select()
         .from(studentLessonProgress)
         .where(eq(studentLessonProgress.studentId, repetitionFixture.user.id));
-      expect(progress).toHaveLength(1);
-      expect(progress[0].learningStateId).toBe(after.current?.id);
+      expect(progress.map(({ learningStateId }) => learningStateId).sort()).toEqual(
+        [repetitionFixture.current.id, afterCurrent.id].sort(),
+      );
+      const [replacedRun] = await db
+        .select()
+        .from(courseLearningStates)
+        .where(eq(courseLearningStates.id, repetitionFixture.current.id));
+      expect(replacedRun).toMatchObject({
+        kind: COURSE_LEARNING_STATE_KINDS.CLOSED,
+        closeReason: COURSE_LEARNING_STATE_CLOSE_REASONS.REPLACED_BY_REPETITION,
+      });
       const [stats] = await db
         .select()
         .from(coursesSummaryStats)
@@ -1115,7 +1144,7 @@ describe("Course repetition (e2e)", () => {
     });
   });
 
-  it("starts fresh quiz, video, SCORM and AI state, resumes it, and removes old runtime records on promotion", async () => {
+  it("starts fresh quiz, video, SCORM and AI state, resumes it, and keeps old runtime records with the replaced run on promotion", async () => {
     const repetitionFixture = await fixture();
     const cookie = await cookieFor(repetitionFixture.user, app);
     await inTenant(async () => {
@@ -1275,7 +1304,7 @@ describe("Course repetition (e2e)", () => {
             .select({ id: table.id })
             .from(table)
             .where(eq(table.learningStateId, repetitionFixture.current.id)),
-        ).toHaveLength(0);
+        ).toHaveLength(1);
         expect(
           await db
             .select({ id: table.id })

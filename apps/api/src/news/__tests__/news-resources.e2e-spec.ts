@@ -394,4 +394,26 @@ describe("News resources (e2e)", () => {
       expect(await helpers.findActiveCoverIds(publishedNews.id)).toEqual([]);
     });
   });
+
+  it("marks an uploaded video saved without a source type as internal", async () => {
+    const admin = await helpers.arrangeAdmin();
+    const videoId = faker.string.uuid();
+    const newsItem = await helpers.arrangeNews({
+      authorId: admin.id,
+      content: `<div data-node-type="video" data-src="/api/news/news-resource/${videoId}"></div>`,
+    });
+    await helpers.arrangeAttachment(newsItem.id, {
+      id: videoId,
+      reference: `bunny-${faker.string.uuid()}`,
+      contentType: "video/mp4",
+    });
+
+    const response = await request(app.getHttpServer())
+      .get(`/api/news/${newsItem.id}?language=en`)
+      .set("Cookie", await cookieFor(admin, app))
+      .expect(200);
+
+    expect(response.body.data.content).toContain('data-source-type="internal"');
+    expect(response.body.data.content).toContain('data-provider="bunny"');
+  });
 });

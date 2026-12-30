@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link, useNavigate, useParams } from "@remix-run/react";
+import { Link, useParams } from "@remix-run/react";
 import { isAxiosError } from "axios";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -14,6 +14,8 @@ import { Card, CardContent, CardHeader } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
+import { useNavigateAfterSave } from "~/hooks/useNavigateAfterSave";
+import { UnsavedChangesExitGuard } from "~/modules/Admin/components/UnsavedChangesExitGuard";
 import Loader from "~/modules/common/Loader/Loader";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { QALanguageSelector } from "~/modules/QA/components/QALanguageSelector";
@@ -30,7 +32,7 @@ export const meta: MetaFunction = ({ matches }) => setPageTitle(matches, "pages.
 export default function EditQAPage() {
   const { t } = useTranslation();
   const { id: qaId } = useParams();
-  const navigate = useNavigate();
+  const { isNavigatingAfterSave, navigateAfterSave } = useNavigateAfterSave();
 
   const { language } = useLanguageStore();
 
@@ -50,7 +52,7 @@ export default function EditQAPage() {
     mode: "onChange",
   });
 
-  const { errors, isValid } = formState;
+  const { errors, isDirty, isValid } = formState;
 
   useEffect(() => {
     if (!isFetching && qa && !qa.availableLocales?.includes(qaLanguage)) {
@@ -91,7 +93,7 @@ export default function EditQAPage() {
 
   const onSubmit = async (values: QAFormValues) => {
     if (!qaId) return;
-    await updateQA({ qaId, ...values, language: qaLanguage }).then(() => navigate("/qa"));
+    await updateQA({ qaId, ...values, language: qaLanguage }).then(() => navigateAfterSave("/qa"));
   };
 
   const { formKey, selectorProps } = getLocalizedResourceLanguage({
@@ -104,6 +106,7 @@ export default function EditQAPage() {
 
   return (
     <PageWrapper breadcrumbs={breadcrumbs}>
+      <UnsavedChangesExitGuard enabled={isDirty} isNavigatingAfterSave={isNavigatingAfterSave} />
       <div className="mt-8 flex justify-center">
         <form
           onSubmit={handleSubmit(onSubmit)}

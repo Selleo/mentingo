@@ -116,7 +116,7 @@ export function WidgetStudentCertificates({
             data-testid={DASHBOARD_STUDENT_HANDLES.certificate(certificate.id)}
             variant="ghost"
             className={cn(
-              "group flex h-auto w-full items-center justify-start rounded-mds-card border border-neutral-100 text-left hover:border-primary-200 hover:bg-primary-50",
+              "group flex h-auto w-full items-center justify-start rounded-mds-card text-left hover:bg-mds-bg-page",
               isCompact ? "gap-2 p-2" : "gap-3 p-3",
             )}
             onClick={() => setSelectedCertificate(certificate)}
@@ -175,6 +175,7 @@ export function WidgetStudentCertificates({
         certificateBackgroundImageUrl={globalSettings?.certificateBackgroundImage}
         certificateSignatureUrl={selectedCertificate?.certificateSignatureUrl}
         certificateId={selectedCertificate?.id}
+        courseVersion={selectedCertificate?.courseVersionNumber}
         initialColor={selectedCertificate?.certificateFontColor}
         showShareButton={Boolean(selectedCertificate?.id)}
       />

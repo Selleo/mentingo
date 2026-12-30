@@ -1,5 +1,3 @@
-"use client";
-
 import {
   detectVideoProviderFromUrl,
   type VideoProvider,
@@ -28,7 +26,8 @@ import {
   type HlsQualitySelection,
 } from "./hlsQuality";
 import { addHlsQualityControlComponent } from "./hlsQualityControlComponent";
-import { HlsQualitySelector } from "./HlsQualitySelector";
+import { PlayerMenus } from "./PlayerMenus";
+import { captionChoices, toVtt } from "./transcripts/captions";
 import "./videojs-vimeo-tech";
 import "./videoPlayer.css";
 import { useVideoCoverageTracker } from "./useVideoCoverageTracker";
@@ -37,6 +36,7 @@ import { resolveVideoJsLanguage } from "./videoJsLanguage";
 import type { VideoAspectRatio } from "./aspectRatio";
 import type { VideoCoverageTrackingOptions } from "./videoCoverage.types";
 import type { KeyboardEvent } from "react";
+import type { Captions } from "~/components/VideoPlayer/transcripts/captions.types";
 
 interface VideoPlayerProps {
   url: string;
@@ -50,6 +50,11 @@ interface VideoPlayerProps {
   coverageTracking?: VideoCoverageTrackingOptions;
   pauseRequestId?: number;
   resumeRequestId?: number;
+  previewCaptionKey?: string;
+  onPreviewCaptionChange?: (key: string) => void;
+  translating?: boolean;
+  captions?: Captions;
+  translations?: Captions[];
   /** Seek after metadata is ready; increment request ID to revisit the same timestamp. */
   seekTo?: number;
   seekRequestId?: number;
@@ -189,6 +194,11 @@ export const VideoPlayer = ({
   coverageTracking,
   pauseRequestId,
   resumeRequestId,
+  previewCaptionKey,
+  onPreviewCaptionChange,
+  translating,
+  captions,
+  translations,
   seekTo,
   seekRequestId,
   onTimeUpdate,
@@ -435,8 +445,8 @@ export const VideoPlayer = ({
   );
 
   useEffect(() => {
-    qualityControlHost?.classList.toggle("vjs-hidden", hlsQualityOptions.length === 0);
-  }, [hlsQualityOptions.length, qualityControlHost]);
+    qualityControlHost?.classList.remove("vjs-hidden");
+  }, [qualityControlHost]);
 
   useEffect(() => {
     if (!focusOnMount) return;
@@ -461,12 +471,15 @@ export const VideoPlayer = ({
       loop: false,
       playbackRates: [...MEDIA_PLAYBACK_RATES],
       bigPlayButton: false,
+      persistTextTrackSettings: true,
+      controlBar: { subsCapsButton: false, playbackRateMenuButton: false },
       responsive: true,
       fluid: false,
       fill: true,
       techOrder: ["html5", "youtube", "Vimeo"],
       html5: {
         vhs: { overrideNative: true },
+        nativeTextTracks: false,
         nativeAudioTracks: false,
         nativeVideoTracks: false,
       },
@@ -597,6 +610,69 @@ export const VideoPlayer = ({
   }, [player, poster]);
 
   useEffect(() => {
+    if (!player || !captions || player.isDisposed()) return;
+    const root = player.el();
+    root.classList.add("mentingo-video-with-captions");
+    const options = captionChoices(captions, translations, i18n.language, t("videoText.original"));
+    const elements = options.map(({ key, code, label, track }) => {
+      const src = URL.createObjectURL(new Blob([toVtt(track)], { type: "text/vtt" }));
+      const element = player.addRemoteTextTrack(
+        { kind: "captions", src, label, srclang: code },
+        true,
+      ) as ReturnType<VideoJSType["addRemoteTextTrack"]> & { track: TextTrack };
+      return { key, code, src, track: element.track };
+    });
+    const tracks = player.textTracks();
+    const key = "mentingo.video.captions";
+    const preference = "mentingo.video.captionLanguage";
+    try {
+      if (previewCaptionKey) {
+        const selected = elements.find((item) => item.key === previewCaptionKey) ?? elements[0];
+        selected.track.mode = "showing";
+      } else if (localStorage.getItem(key) === "true") {
+        const language = localStorage.getItem(preference) ?? i18n.language.split("-")[0];
+        const selected =
+          elements.find((item) => item.key === language || item.code === language) ?? elements[0];
+        selected.track.mode = "showing";
+      }
+    } catch {
+      /* Optional preference. */
+    }
+    const remember = () => {
+      const showing = elements.find((item) => item.track.mode === "showing");
+      if (previewCaptionKey) {
+        if (showing && showing.key !== previewCaptionKey) onPreviewCaptionChange?.(showing.key);
+        return;
+      }
+      try {
+        localStorage.setItem(key, String(Boolean(showing)));
+        if (showing)
+          localStorage.setItem(preference, showing.code === "mul" ? showing.key : showing.code);
+      } catch {
+        /* Optional preference. */
+      }
+    };
+    tracks.addEventListener("change", remember);
+    return () => {
+      root.classList.remove("mentingo-video-with-captions");
+      tracks.removeEventListener("change", remember);
+      for (const element of elements) {
+        if (!player.isDisposed()) player.removeRemoteTextTrack(element.track);
+        URL.revokeObjectURL(element.src);
+      }
+    };
+  }, [
+    player,
+    captions,
+    translations,
+    url,
+    i18n.language,
+    previewCaptionKey,
+    onPreviewCaptionChange,
+    t,
+  ]);
+
+  useEffect(() => {
     if (!player || seekTo === undefined || !Number.isFinite(seekTo)) return;
 
     const applySeek = () => {
@@ -631,7 +707,7 @@ export const VideoPlayer = ({
 
   useEffect(() => {
     const sourceKey = lastSourceRef.current;
-    if (!player || !coverageTracking?.enabled || !sourceKey) return;
+    if (!player || !coverageTracking?.enabled || !sourceKey || seekTo !== undefined) return;
 
     if (resumeAppliedSourceRef.current === sourceKey) return;
 
@@ -659,7 +735,7 @@ export const VideoPlayer = ({
     return () => {
       player.off("loadedmetadata", applyResumeTime);
     };
-  }, [coverage.resumeTimeSeconds, coverageTracking?.enabled, player]);
+  }, [coverage.resumeTimeSeconds, coverageTracking?.enabled, player, seekTo]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -878,8 +954,11 @@ export const VideoPlayer = ({
     >
       <div ref={videoRef} className="size-full" />
       {qualityControlHost &&
+        player &&
         createPortal(
-          <HlsQualitySelector
+          <PlayerMenus
+            translating={translating}
+            player={player}
             options={hlsQualityOptions}
             selection={hlsQualitySelection}
             onSelect={selectHlsQuality}

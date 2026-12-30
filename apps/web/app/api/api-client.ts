@@ -9,6 +9,7 @@ import {
   showMissingPermissionToast,
   translateRateLimitMessage,
 } from "./utils/apiErrorResponses";
+import { endDraftWriteOf, retryWriteInDraft, sendWritesToDraft } from "./utils/courseDraftRequests";
 import {
   canRetryWithRefreshedTokens,
   retryWithRefreshedTokens,
@@ -25,9 +26,18 @@ export const ApiClient = new API({
   withCredentials: true,
 });
 
+ApiClient.instance.interceptors.request.use(sendWritesToDraft);
+
 ApiClient.instance.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    endDraftWriteOf(response.config);
+    return response;
+  },
   async (error: ApiError) => {
+    endDraftWriteOf(error.config);
+    const draftRetry = await retryWriteInDraft(error, ApiClient.instance);
+    if (draftRetry) return draftRetry;
+
     if (hasApiErrorMessage(error, 429, API_ERROR_MESSAGE_KEYS.TOO_MANY_REQUESTS)) {
       translateRateLimitMessage(error);
     }

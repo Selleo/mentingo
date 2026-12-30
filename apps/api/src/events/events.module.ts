@@ -19,6 +19,7 @@ import { StatisticsService } from "src/statistics/statistics.service";
 import { NotifyAdminsHandler } from "src/user/handlers/notify-admins.handler";
 import { NotifyUsersHandler } from "src/user/handlers/notify-users.handler";
 import { TenantUserCapacityAlertHandler } from "src/user/handlers/tenant-user-capacity-alert.handler";
+import { CapacityChangedHandler, VoiceThresholdHandler } from "src/user/handlers/voice.handler";
 import { UserModule } from "src/user/user.module";
 
 @Global()
@@ -41,6 +42,8 @@ import { UserModule } from "src/user/user.module";
   providers: [
     NotifyAdminsHandler,
     NotifyUsersHandler,
+    CapacityChangedHandler,
+    VoiceThresholdHandler,
     TenantUserCapacityAlertHandler,
     AnnouncementEmailHandler,
     CourseChatMentionEmailHandler,

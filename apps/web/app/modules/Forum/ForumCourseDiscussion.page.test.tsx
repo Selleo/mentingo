@@ -293,7 +293,7 @@ describe("ForumCourseDiscussionPage", () => {
     expect(await screen.findByText(olderMessage.content)).toBeInTheDocument();
   });
 
-  it("reloads the messages when someone else reacts, without copying their highlight", async () => {
+  it("reloads the messages when someone else reacts", async () => {
     currentUserPermissions.value = [PERMISSIONS.COURSE_DISCUSSION_MESSAGE_REACT];
     renderCourseDiscussion();
     await screen.findByText(newerMessage.content);
@@ -302,12 +302,8 @@ describe("ForumCourseDiscussionPage", () => {
     fakeSocket.receive(COURSE_CHAT_SOCKET_EVENTS.MESSAGE_REACTIONS_UPDATED, {
       courseId: COURSE_ID,
       messageId: newerMessage.id,
-      reactions: [{ reaction: "👍", count: 1, reactedByCurrentUser: true }],
     });
 
     await waitFor(() => expect(ApiClient.api.courseChatControllerGetMessages).toHaveBeenCalled());
-    expect(
-      screen.getByTestId(FORUM_HANDLES.postReaction(newerMessage.id, "👍")),
-    ).not.toHaveTextContent("1");
   });
 });

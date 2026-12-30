@@ -383,7 +383,10 @@ describe("LiveKit webhooks (e2e)", () => {
       );
 
       const learner = await participantDetails(running.admin, running, running.learner);
-      expect(learner.intervals).toHaveLength(1);
+      expect({ intervals: learner.intervals.length, joinCount: learner.joinCount }).toEqual({
+        intervals: 1,
+        joinCount: 1,
+      });
       expect(await getSessionDetails(running.admin, running)).toMatchObject({
         activeParticipantCount: 1,
         peakParticipantCount: 1,
@@ -545,6 +548,20 @@ describe("LiveKit webhooks (e2e)", () => {
         totalSeconds: SECONDS_IN_ROOM_BEFORE_IT_FINISHED,
         disconnectReason: UNEXPECTED_ROOM_FINISHED_REASON,
       });
+    });
+
+    it("ends the training so a new session can start after the room finishes unexpectedly", async () => {
+      const running = await arrangeRunningSession();
+
+      await deliverWebhook({
+        event: LIVEKIT_WEBHOOK_EVENTS.ROOM_FINISHED,
+        roomName: running.roomName,
+      });
+
+      expect(await findLiveTrainingStatus(running.liveTrainingId)).toBe(
+        LIVE_TRAINING_STATUSES.ENDED,
+      );
+      await helpers.startSession(running.admin, running.liveTrainingId).expect(201);
     });
 
     it("leaves a session the host already ended as ended", async () => {

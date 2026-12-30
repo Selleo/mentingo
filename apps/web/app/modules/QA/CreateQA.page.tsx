@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link, useNavigate } from "@remix-run/react";
+import { Link } from "@remix-run/react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -26,6 +26,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "~/components/ui/tooltip";
+import { useNavigateAfterSave } from "~/hooks/useNavigateAfterSave";
+import { UnsavedChangesExitGuard } from "~/modules/Admin/components/UnsavedChangesExitGuard";
 import { courseLanguages } from "~/modules/Admin/EditCourse/components/CourseLanguageSelector";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { qaFormSchema, type QAFormValues } from "~/modules/QA/qa.types";
@@ -39,7 +41,7 @@ export const meta: MetaFunction = ({ matches }) => setPageTitle(matches, "pages.
 
 export default function CreateQAPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const { isNavigatingAfterSave, navigateAfterSave } = useNavigateAfterSave();
   const { language } = useLanguageStore();
   const { mutateAsync: createQA, isPending } = useCreateQA();
 
@@ -47,7 +49,7 @@ export default function CreateQAPage() {
     handleSubmit,
     register,
     control,
-    formState: { errors, isValid },
+    formState: { errors, isDirty, isValid },
   } = useForm<QAFormValues>({
     resolver: zodResolver(qaFormSchema),
     defaultValues: { title: "", description: "", language },
@@ -55,7 +57,7 @@ export default function CreateQAPage() {
   });
 
   const onSubmit = async (values: QAFormValues) => {
-    await createQA(values).then(() => navigate("/qa"));
+    await createQA(values).then(() => navigateAfterSave("/qa"));
   };
 
   return (
@@ -65,6 +67,7 @@ export default function CreateQAPage() {
         { title: t("qaView.button.createNew"), href: "/qa/new" },
       ]}
     >
+      <UnsavedChangesExitGuard enabled={isDirty} isNavigatingAfterSave={isNavigatingAfterSave} />
       <div className="mt-8 flex justify-center">
         <form
           onSubmit={handleSubmit(onSubmit)}

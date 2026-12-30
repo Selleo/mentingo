@@ -5,9 +5,7 @@ jest.mock("src/ai/services/ai-runtime.service", () => ({ AiRuntimeService: class
 
 describe("semantic search embeddings", () => {
   const createSemanticSearchEmbeddings = jest.fn();
-  const service = new SemanticSearchEmbeddingService({
-    createSemanticSearchEmbeddings,
-  } as never);
+  const service = new SemanticSearchEmbeddingService({ createSemanticSearchEmbeddings } as never);
 
   beforeEach(() => jest.clearAllMocks());
 

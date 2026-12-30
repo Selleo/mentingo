@@ -36,6 +36,7 @@ import {
   announcements,
   groupAnnouncements,
   groupUsers,
+  groups,
   liveLessons,
   liveTrainingLinks,
   settings as settingsTable,
@@ -178,43 +179,57 @@ export class AnnouncementsRepository {
         ? ANNOUNCEMENT_AUDIENCES.SELECTED_USERS
         : ANNOUNCEMENT_AUDIENCES.ALL_USERS;
 
-    const [announcement] = await this.db
-      .insert(announcements)
-      .values({
-        title: buildJsonbFieldWithMultipleEntries(input.title),
-        content: buildJsonbFieldWithMultipleEntries(input.content),
-        baseLanguage: input.baseLanguage,
-        availableLocales: input.availableLocales,
-        authorId: input.authorId,
-        audience,
-        status: input.status,
-        scheduledAt: input.scheduledAt,
-        publishedAt: input.publishedAt,
-        sendEmail: input.sendEmail,
-        emailTemplate: input.emailTemplate,
-        sourceType: input.sourceType,
-        sourceId: input.sourceId,
-        linkPath: input.linkPath ?? null,
-      })
-      .returning();
+    const announcementId = await this.db.transaction(async (transaction) => {
+      const [announcement] = await transaction
+        .insert(announcements)
+        .values({
+          title: buildJsonbFieldWithMultipleEntries(input.title),
+          content: buildJsonbFieldWithMultipleEntries(input.content),
+          baseLanguage: input.baseLanguage,
+          availableLocales: input.availableLocales,
+          authorId: input.authorId,
+          audience,
+          status: input.status,
+          scheduledAt: input.scheduledAt,
+          publishedAt: input.publishedAt,
+          sendEmail: input.sendEmail,
+          emailTemplate: input.emailTemplate,
+          sourceType: input.sourceType,
+          sourceId: input.sourceId,
+          linkPath: input.linkPath ?? null,
+        })
+        .returning();
 
-    if (input.groupId) {
-      await this.db.insert(groupAnnouncements).values({
-        groupId: input.groupId,
-        announcementId: announcement.id,
-      });
-    }
+      if (input.groupId) {
+        await transaction.insert(groupAnnouncements).values({
+          groupId: input.groupId,
+          announcementId: announcement.id,
+        });
+      }
 
-    if (input.usersToNotify) {
-      const userAnnouncementsToInsert = input.usersToNotify.map((userId) => ({
-        userId,
-        announcementId: announcement.id,
-      }));
+      if (input.usersToNotify) {
+        const userAnnouncementsToInsert = input.usersToNotify.map((userId) => ({
+          userId,
+          announcementId: announcement.id,
+        }));
 
-      await this.db.insert(userAnnouncements).values(userAnnouncementsToInsert);
-    }
+        await transaction.insert(userAnnouncements).values(userAnnouncementsToInsert);
+      }
 
-    return this.getAnnouncementSnapshot(announcement.id, input.baseLanguage);
+      return announcement.id;
+    });
+
+    return this.getAnnouncementSnapshot(announcementId, input.baseLanguage);
+  }
+
+  async groupExists(groupId: UUIDType) {
+    const [group] = await this.db
+      .select({ id: groups.id })
+      .from(groups)
+      .where(eq(groups.id, groupId))
+      .limit(1);
+
+    return Boolean(group);
   }
 
   async getAnnouncementById(announcementId: UUIDType) {
@@ -351,6 +366,7 @@ export class AnnouncementsRepository {
           announcements.title,
           `%${filters.title.toLowerCase()}%`,
           language,
+          { baseTable: announcements, fallbackToBaseLanguage: true },
         ),
       );
 
@@ -360,6 +376,7 @@ export class AnnouncementsRepository {
           announcements.content,
           `%${filters.content.toLowerCase()}%`,
           language,
+          { baseTable: announcements, fallbackToBaseLanguage: true },
         ),
       );
 
@@ -371,11 +388,13 @@ export class AnnouncementsRepository {
           announcements.title,
           `%${filters.search.toLowerCase()}%`,
           language,
+          { baseTable: announcements, fallbackToBaseLanguage: true },
         ),
         this.localizationService.getLocalizedFieldSearchCondition(
           announcements.content,
           `%${filters.search.toLowerCase()}%`,
           language,
+          { baseTable: announcements, fallbackToBaseLanguage: true },
         ),
       );
 

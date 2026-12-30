@@ -41,7 +41,10 @@ import type { CreateCourseBody } from "./schemas/createCourse.schema";
 import type { CreateCoursesEnrollment } from "./schemas/createCoursesEnrollment";
 import type { StudentCourseSelect } from "./schemas/enrolledStudent.schema";
 import type { CommonShowBetaCourse, CommonShowCourse } from "./schemas/showCourseCommon.schema";
-import type { StudentCourseDashboardSummary } from "./schemas/studentDashboard.schema";
+import type {
+  LearningHistory,
+  StudentCourseDashboardSummary,
+} from "./schemas/studentDashboard.schema";
 import type { UpdateCourseBody } from "./schemas/updateCourse.schema";
 import type { UpdateCourseMediaBody } from "./schemas/updateCourseMedia.schema";
 import type { UpdateCourseSettings } from "./schemas/updateCourseSettings.schema";
@@ -91,6 +94,13 @@ export class CourseService {
     language: SupportedLanguages,
   ): Promise<StudentCourseDashboardSummary> {
     return this.courseLearnerDashboardService.getStudentDashboardSummary(userId, language);
+  }
+
+  async getLearningHistory(
+    userId: UUIDType,
+    language: SupportedLanguages,
+  ): Promise<LearningHistory> {
+    return this.courseLearnerDashboardService.getLearningHistory(userId, language);
   }
 
   async getStudentsWithEnrollmentDate(query: EnrolledStudentsQuery) {
@@ -153,8 +163,9 @@ export class CourseService {
     id: UUIDType,
     language: SupportedLanguages,
     currentUser: CurrentUserType,
+    courseVersionId?: UUIDType,
   ): Promise<CommonShowBetaCourse> {
-    return this.courseDetailService.getBetaCourseById(id, language, currentUser);
+    return this.courseDetailService.getBetaCourseById(id, language, currentUser, courseVersionId);
   }
 
   async getContentCreatorCourses(

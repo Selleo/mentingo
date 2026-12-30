@@ -1,4 +1,5 @@
 export { courseLearningStates } from "./course-learning-state.schema";
+export { courseVersionRevisions, courseVersions } from "./course-version.schema";
 import {
   EMAIL_TEMPLATE_STATUSES,
   type EmailTemplateEvent,
@@ -133,6 +134,7 @@ import { OUTBOX_STATUSES, type OutboxStatus } from "src/outbox/outbox.types";
 import { safeJsonb } from "src/utils/safe-jsonb";
 
 import { courseLearningStates } from "./course-learning-state.schema";
+import { courseVersions } from "./course-version.schema";
 import { int4multirange, nativeJsonb, tsvector } from "./custom-types";
 export * from "./quiz.schema";
 export { tenants } from "./tenant.schema";
@@ -455,6 +457,10 @@ export const chapters = pgTable(
     courseId: uuid("course_id")
       .references(() => courses.id, { onDelete: "cascade" })
       .notNull(),
+    courseVersionId: uuid("course_version_id")
+      .references(() => courseVersions.id, { onDelete: "cascade" })
+      .notNull(),
+    lineageId: uuid("lineage_id").notNull().defaultRandom(),
     authorId: uuid("author_id")
       .references(() => users.id)
       .notNull(),
@@ -469,6 +475,11 @@ export const chapters = pgTable(
   },
   withTenantIdIndex("chapters", (table) => ({
     courseIdIdx: index("chapters_tenant_id_course_id_idx").on(table.tenantId, table.courseId),
+    courseVersionIdx: index("chapters_tenant_id_course_version_id_idx").on(
+      table.tenantId,
+      table.courseVersionId,
+    ),
+    lineageIdx: index("chapters_tenant_id_lineage_id_idx").on(table.tenantId, table.lineageId),
   })),
 );
 
@@ -480,6 +491,13 @@ export const lessons = pgTable(
     chapterId: uuid("chapter_id")
       .references(() => chapters.id, { onDelete: "cascade" })
       .notNull(),
+    lineageId: uuid("lineage_id").notNull().defaultRandom(),
+    // All Drizzle writers (including translation, wording publication and AI) advance
+    // the same counter. Content editors compare it under the course version lock.
+    contentRevision: integer("content_revision")
+      .notNull()
+      .default(1)
+      .$onUpdate(() => sql`"content_revision" + 1`),
     type: varchar("type", { length: 20 }).notNull(),
     title: jsonb("title").$type<LocalizedText>().default({}).notNull(),
     description: jsonb("description").$type<LocalizedText>(),
@@ -502,6 +520,7 @@ export const lessons = pgTable(
       table.chapterId,
       table.type,
     ),
+    lineageIdx: index("lessons_tenant_id_lineage_id_idx").on(table.tenantId, table.lineageId),
   })),
 );
 
@@ -2066,6 +2085,7 @@ export const certificates = pgTable(
     archiveReason: text("archive_reason").$type<CertificateArchiveReason>(),
     expirationWarningSentAt: timestampWithTimezone({ name: "expiration_warning_sent_at" }),
     shareToken: uuid("share_token").unique(),
+    courseVersionNumber: text("course_version_number"),
     tenantId,
   },
   withTenantIdIndex("certificates", (table) => ({
@@ -2179,13 +2199,18 @@ export const documents = pgTable(
     fileName: text("file_name").notNull(),
     contentType: text("content_type").notNull(),
     byteSize: bigint("byte_size", { mode: "number" }).notNull(),
-    checksum: text("check_sum").notNull().unique(),
+    checksum: text("check_sum").notNull(),
     status: text("status").notNull().default("processing"), // 'processing' | 'ready' | 'failed'
     errorMessage: text("error_message"),
     metadata: jsonb("metadata"),
     tenantId,
   },
-  withTenantIdIndex("documents"),
+  withTenantIdIndex("documents", (table) => ({
+    tenantChecksumUniqueIdx: uniqueIndex("documents_tenant_id_check_sum_unique_idx").on(
+      table.tenantId,
+      table.checksum,
+    ),
+  })),
 );
 
 export const docChunks = pgTable(
@@ -2550,6 +2575,13 @@ export const resources = pgTable(
     reference: varchar("reference", { length: 500 }).notNull(),
     contentType: varchar("content_type", { length: 100 }).notNull(),
     metadata: jsonb("metadata").$type<ResourceMetadata>().default({}),
+    videoTranscript: jsonb("video_transcript").$type<{
+      translation?: { status: "processing" | "ready" | "failed"; jobId: string; startedAt: number };
+      revision: string;
+      status: "processing" | "ready" | "failed";
+      reference: string;
+      startedAt: number;
+    }>(),
     uploadedBy: uuid("uploaded_by_id").references(() => users.id, { onDelete: "set null" }),
     visibility: varchar("visibility", { length: 20 })
       .$type<ResourceVisibility>()
@@ -3873,3 +3905,24 @@ export * from "./gamification.schema";
 export * from "./directory-sync.schema";
 export * from "./calendar-subscription.schema";
 export * from "./course-translation-run.schema";
+export { installationSettings } from "./installation-settings.schema";
+
+// Cross-tenant authentication records resolved before a tenant session exists.
+export const mcpGrantVersions = pgTable("mcp_grant_versions", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  version: text("version").notNull(),
+});
+
+export const mcpOAuthRecords = pgTable(
+  "mcp_oauth_records",
+  {
+    key: text("key").primaryKey(),
+    payload: jsonb("payload").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (table) => ({
+    expiryIndex: index("mcp_oauth_records_expiry_idx").on(table.expiresAt),
+  }),
+);

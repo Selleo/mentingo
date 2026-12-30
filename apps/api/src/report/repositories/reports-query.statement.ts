@@ -206,6 +206,7 @@ function buildCourseFactsCte(context: ReportStatementContext): SQL {
               AND progress.learner_id = sc.student_id AND progress.course_id = sc.course_id
             LEFT JOIN course_lesson_counts lesson_counts ON lesson_counts.tenant_id = sc.tenant_id
               AND lesson_counts.course_id = sc.course_id
+              AND lesson_counts.student_id = sc.student_id
             LEFT JOIN quiz_attempts quiz ON quiz.student_id = sc.student_id AND quiz.course_id = sc.course_id
             LEFT JOIN latest_course_certificates cert ON cert.tenant_id = sc.tenant_id
               AND cert.user_id = sc.student_id AND cert.course_id = sc.course_id

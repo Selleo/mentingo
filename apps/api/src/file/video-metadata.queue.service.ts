@@ -39,7 +39,8 @@ export class VideoMetadataQueueService {
         "watchdog",
         params.provider === VIDEO_PROVIDERS.BUNNY ? params.bunnyVideoId : undefined,
       ),
-      VIDEO_METADATA_WATCHDOG_DELAY_MS,
+      // Local and private installations may never receive a Bunny webhook.
+      params.provider === VIDEO_PROVIDERS.BUNNY ? 30_000 : VIDEO_METADATA_WATCHDOG_DELAY_MS,
     );
   }
 

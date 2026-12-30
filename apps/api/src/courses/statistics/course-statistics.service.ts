@@ -31,6 +31,10 @@ import type {
   CourseStudentProgressionQuery,
   CourseStudentQuizResultsQuery,
 } from "../schemas/courseQuery";
+import type {
+  CourseStatisticsVersion,
+  LearnerCourseVersionHistory,
+} from "../schemas/courseVersionStatistics.schema";
 import type { UUIDType } from "src/common";
 import type { CurrentUserType } from "src/common/types/current-user.type";
 
@@ -112,6 +116,7 @@ export class CourseStatisticsService {
       searchQuery = "",
       language,
       groupId,
+      courseVersionId,
     } = query;
 
     const filters = {
@@ -120,6 +125,7 @@ export class CourseStatisticsService {
       currentUser,
       searchQuery,
       learnerScope: await this.getCourseStatisticsLearnerScope(groupId, currentUser),
+      courseVersionId,
     };
 
     const studentsProgress = await this.courseStatisticsRepository.findStudentsProgress(filters, {
@@ -209,6 +215,63 @@ export class CourseStatisticsService {
    * Group managers only see learners from groups they manage; everyone else is limited to the
    * requested group, if any.
    */
+  async getPublishedVersions(courseId: UUIDType): Promise<CourseStatisticsVersion[]> {
+    return this.courseStatisticsRepository.findPublishedCourseVersions(courseId);
+  }
+
+  /**
+   * Every run of a learner through the course, closed ones included, with the version of each run
+   * and their lesson results in it. A learner outside the viewer's managed groups is not found.
+   */
+  async getLearnerVersionHistory(
+    courseId: UUIDType,
+    studentId: UUIDType,
+    language: SupportedLanguages,
+    currentUser: CurrentUserType,
+  ): Promise<LearnerCourseVersionHistory> {
+    const learnerScope = await this.getCourseStatisticsLearnerScope(undefined, currentUser);
+    if (learnerScope.restricted && !learnerScope.userIds.includes(studentId)) {
+      throw new NotFoundException("courseVersion.errors.learnerNotFound");
+    }
+
+    const runs = await this.courseStatisticsRepository.findLearnerRuns(courseId, studentId);
+    const lessonResults = await this.courseStatisticsRepository.findRunLessonResults(
+      runs.map(({ runId }) => runId),
+      studentId,
+      language,
+    );
+
+    return {
+      courseId,
+      studentId,
+      runs: runs.map((run) => ({
+        runId: run.runId,
+        kind: run.kind,
+        closeReason: run.closeReason ?? null,
+        courseVersionId: run.courseVersionId,
+        versionNumber: `${run.major}.${run.minor}`,
+        startedAt: run.startedAt,
+        completedAt: run.completedAt,
+        completedBeforeVersioning: Boolean(
+          run.completedAt &&
+            run.versionPublishedAt &&
+            new Date(run.completedAt).getTime() < new Date(run.versionPublishedAt).getTime(),
+        ),
+        closedAt: run.closedAt,
+        lessons: lessonResults
+          .filter((lessonResult) => lessonResult.runId === run.runId)
+          .map((lessonResult) => ({
+            lessonId: lessonResult.lessonId,
+            title: lessonResult.lessonTitle,
+            type: lessonResult.lessonType,
+            completedAt: lessonResult.completedAt,
+            quizScore: lessonResult.quizScore,
+            isQuizPassed: lessonResult.isQuizPassed,
+          })),
+      })),
+    };
+  }
+
   private async getCourseStatisticsLearnerScope(
     groupId: UUIDType | undefined,
     currentUser: CurrentUserType,

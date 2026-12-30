@@ -51,8 +51,12 @@ on:
 
 jobs:
   build-images:
-    name: Build app images
+    name: Build ${{ matrix.app }} image
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        app: [api, web]
 
     steps:
       - uses: actions/checkout@v4
@@ -60,35 +64,22 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build API image
+      - name: Build image
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: api.Dockerfile
-          tags: mentingo-e2e-api
-          outputs: type=docker,dest=${{ runner.temp }}/e2e-api.tar
-          cache-from: type=gha,scope=e2e-api
-          cache-to: type=gha,mode=max,scope=e2e-api
+          file: ${{ matrix.app }}.Dockerfile
+          tags: mentingo-e2e-${{ matrix.app }}
+          build-args: ${{ matrix.app == 'web' && 'VITE_TEST=true' || '' }}
+          outputs: type=docker,dest=${{ runner.temp }}/e2e-${{ matrix.app }}.tar
+          cache-from: type=gha,scope=e2e-${{ matrix.app }}
+          cache-to: ${{ github.event_name == 'push' && format('type=gha,mode=max,scope=e2e-{0}', matrix.app) || '' }}
 
-      - name: Build web image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: web.Dockerfile
-          tags: mentingo-e2e-web
-          build-args: |
-            VITE_TEST=true
-          outputs: type=docker,dest=${{ runner.temp }}/e2e-web.tar
-          cache-from: type=gha,scope=e2e-web
-          cache-to: type=gha,mode=max,scope=e2e-web
-
-      - name: Upload images
+      - name: Upload image
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-images
-          path: |
-            ${{ runner.temp }}/e2e-api.tar
-            ${{ runner.temp }}/e2e-web.tar
+          name: e2e-image-${{ matrix.app }}
+          path: ${{ runner.temp }}/e2e-${{ matrix.app }}.tar
           if-no-files-found: error
           retention-days: 1
 
@@ -146,22 +137,17 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install Caddy
+        timeout-minutes: 3
         run: |
-          sudo apt-get update
-          sudo apt-get install -y caddy
+          docker create --name caddy-binary caddy:2.6.2
+          sudo docker cp caddy-binary:/usr/bin/caddy /usr/local/bin/caddy
+          docker rm caddy-binary
+          caddy version
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
           version: 10.34.9
-
-      - name: Cache pnpm store
-        uses: actions/cache@v4
-        with:
-          path: ~/.pnpm-store
-          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -175,20 +161,13 @@ jobs:
       - name: Build packages
         run: pnpm -w packages:build
 
-      - name: Cache Playwright browsers
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright
-          restore-keys: |
-            ${{ runner.os }}-playwright
-
       - name: Install Playwright browsers
+        timeout-minutes: 5
         shell: bash
         run: |
           case "$E2E_BROWSER" in
             chromium)
-              pnpm exec playwright install --with-deps chromium
+              pnpm exec playwright install chromium
               ;;
             firefox)
               pnpm exec playwright install --with-deps firefox
@@ -243,13 +222,22 @@ jobs:
       - name: Download app images
         uses: actions/download-artifact@v4
         with:
-          name: e2e-images
+          pattern: e2e-image-*
+          merge-multiple: true
           path: ${{ runner.temp }}
 
       - name: Load app images
         run: |
           docker load -i "$RUNNER_TEMP/e2e-api.tar"
           docker load -i "$RUNNER_TEMP/e2e-web.tar"
+
+      - name: Disable Postgres durability for throwaway test database
+        run: |
+          docker exec ${{ job.services.postgres.id }} psql -U test_user -d test_db -v ON_ERROR_STOP=1 \
+            -c "ALTER SYSTEM SET fsync = off;" \
+            -c "ALTER SYSTEM SET synchronous_commit = off;" \
+            -c "ALTER SYSTEM SET full_page_writes = off;" \
+            -c "SELECT pg_reload_conf();"
 
       - name: Start app
         shell: bash

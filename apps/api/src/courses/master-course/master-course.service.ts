@@ -11,6 +11,7 @@ import { UUIDSchema } from "src/common";
 import { hasPermission } from "src/common/permissions/permission.utils";
 import { COURSE_TRANSFER_KINDS } from "src/course-transfer/course-transfer.constants";
 import { CourseTransferService } from "src/course-transfer/services/course-transfer.service";
+import { CourseVersionService } from "src/course-versions/course-version.service";
 import { MasterCourseQueueService } from "src/courses/master-course/master-course.queue.service";
 import { MasterCourseRepository } from "src/courses/master-course/master-course.repository";
 
@@ -31,6 +32,7 @@ export class MasterCourseService {
     private readonly masterCourseRepository: MasterCourseRepository,
     private readonly masterCourseQueueService: MasterCourseQueueService,
     private readonly courseTransferService: CourseTransferService,
+    private readonly courseVersionService: CourseVersionService,
   ) {}
 
   async exportCourseToTenants(
@@ -142,18 +144,49 @@ export class MasterCourseService {
     }
   }
 
+  /** Refuses early what a chapter content write would refuse; the write still needs the lock. */
   async assertCourseContentEditableByChapterId(chapterId: UUIDType): Promise<void> {
     const courseId = await this.masterCourseRepository.findCourseIdByChapterId(chapterId);
 
     if (!courseId) throw new NotFoundException("masterCourse.error.chapterNotFound");
     await this.assertCourseContentEditable(courseId);
+    await this.courseVersionService.assertContentWritable({ chapterId });
   }
 
+  /** Refuses early what a lesson content write would refuse; the write still needs the lock. */
   async assertCourseContentEditableByLessonId(lessonId: UUIDType): Promise<void> {
     const courseId = await this.masterCourseRepository.findCourseIdByLessonId(lessonId);
 
     if (!courseId) throw new NotFoundException("masterCourse.error.lessonNotFound");
     await this.assertCourseContentEditable(courseId);
+    await this.courseVersionService.assertContentWritable({ lessonId });
+  }
+
+  /** Runs a write to a chapter's content once the course and version allow it. */
+  async runChapterContentWrite<T>(chapterId: UUIDType, write: () => Promise<T>): Promise<T> {
+    const courseId = await this.masterCourseRepository.findCourseIdByChapterId(chapterId);
+
+    if (!courseId) throw new NotFoundException("masterCourse.error.chapterNotFound");
+    await this.assertCourseContentEditable(courseId);
+    return this.courseVersionService.runContentWrite({ chapterId }, write);
+  }
+
+  /** Runs a write to a lesson's content once the course and version allow it. */
+  async runLessonContentWrite<T>(lessonId: UUIDType, write: () => Promise<T>): Promise<T> {
+    const courseId = await this.masterCourseRepository.findCourseIdByLessonId(lessonId);
+
+    if (!courseId) throw new NotFoundException("masterCourse.error.lessonNotFound");
+    await this.assertCourseContentEditable(courseId);
+    return this.courseVersionService.runContentWrite({ lessonId }, write);
+  }
+
+  /**
+   * Copies follow the published version only, so content changed in or removed from a draft
+   * leaves them as they are. Removals recorded before versioning name no version and always count.
+   */
+  async isVersionChangeSyncedToCopies(changedVersionId: UUIDType | undefined) {
+    if (!changedVersionId) return true;
+    return this.courseVersionService.isPublishedVersion(changedVersionId);
   }
 
   /** Requests a sync into every tenant that receives this master course. */

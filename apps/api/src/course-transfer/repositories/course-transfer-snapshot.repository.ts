@@ -4,6 +4,7 @@ import { and, asc, eq, getTableColumns, inArray, sql } from "drizzle-orm";
 
 import { DatabasePg, type UUIDType } from "src/common";
 import { buildJsonbField } from "src/common/helpers/sqlHelpers";
+import { chaptersOfCourseVersion } from "src/course-versions/course-version.sql";
 import { RESOURCE_RELATIONSHIP_TYPES } from "src/file/file.constants";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
@@ -45,6 +46,7 @@ import {
 } from "src/storage/schema";
 
 import type { CourseSelect } from "src/course-transfer/types/course-transfer-graph.types";
+import type { CourseVersionViewer } from "src/course-versions/course-version.types";
 
 @Injectable()
 export class CourseTransferSnapshotRepository {
@@ -99,20 +101,20 @@ export class CourseTransferSnapshotRepository {
     return sourceCategoryRow;
   }
 
-  async getSourceChapters(sourceCourseId: UUIDType) {
+  async getSourceChapters(sourceCourseId: UUIDType, viewer: CourseVersionViewer) {
     return this.db
       .select(getTableColumns(chapters))
       .from(chapters)
-      .where(eq(chapters.courseId, sourceCourseId))
+      .where(chaptersOfCourseVersion(sourceCourseId, viewer))
       .orderBy(chapters.displayOrder);
   }
 
-  async getSourceLessons(sourceCourseId: UUIDType) {
+  async getSourceLessons(sourceCourseId: UUIDType, viewer: CourseVersionViewer) {
     return this.db
       .select(getTableColumns(lessons))
       .from(lessons)
       .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-      .where(eq(chapters.courseId, sourceCourseId))
+      .where(chaptersOfCourseVersion(sourceCourseId, viewer))
       .orderBy(lessons.displayOrder);
   }
 

@@ -91,7 +91,7 @@ export class ArticlesRepository {
     const [{ assignedArticlesCount }] = await this.db
       .select({ assignedArticlesCount: sql<number>`COUNT(*)::int` })
       .from(articles)
-      .where(and(eq(articles.articleSectionId, sectionId), eq(articles.isPublic, true)));
+      .where(and(eq(articles.articleSectionId, sectionId), ne(articles.archived, true)));
 
     return assignedArticlesCount ?? 0;
   }

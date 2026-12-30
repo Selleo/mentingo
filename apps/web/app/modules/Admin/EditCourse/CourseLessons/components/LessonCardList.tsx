@@ -3,9 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useChangeLessonDisplayOrder } from "~/api/mutations/admin/changeLessonDisplayOrder";
-import { COURSE_QUERY_KEY } from "~/api/queries/admin/useBetaCourse";
-import { getCourseQueryKey } from "~/api/queries/useCourse";
-import { queryClient } from "~/api/queryClient";
+import { sameItemKeyOf } from "~/api/utils/courseDraftHandoff";
 import { Icon } from "~/components/Icon";
 import { SortableList } from "~/components/SortableList/SortableList";
 import { useLeaveModal } from "~/context/LeaveModalContext";
@@ -14,7 +12,6 @@ import LessonCard from "~/modules/Admin/EditCourse/CourseLessons/components/Less
 
 import { CURRICULUM_HANDLES } from "../../../../../../e2e/data/curriculum/handles";
 
-import type { SupportedLanguages } from "@repo/shared";
 import type { Sortable } from "~/components/SortableList/SortableList";
 import type { Chapter, Lesson } from "~/modules/Admin/EditCourse/EditCourse.types";
 import type { CurriculumReviewDecorations } from "~/modules/CourseAuthoring/review/curriculumReview.types";
@@ -27,7 +24,6 @@ type LessonCardListProps = {
   baseLanguageChapter?: Chapter;
   lessons: Sortable<Lesson>[];
   selectedLesson: Lesson | null;
-  language: SupportedLanguages;
   isCourseGenerationLocked: boolean;
   isReadOnlyPreview?: boolean;
   onPreviewLessonSelect?: (chapter: Chapter, lesson: Lesson) => void;
@@ -43,7 +39,6 @@ export const LessonCardList = ({
   chapter,
   baseLanguageChapter,
   selectedLesson,
-  language,
   isCourseGenerationLocked,
   isReadOnlyPreview,
   onPreviewLessonSelect,
@@ -51,15 +46,13 @@ export const LessonCardList = ({
   review,
 }: LessonCardListProps) => {
   const { id: courseId } = useParams();
-  const { mutateAsync: mutateLessonDisplayOrder } = useChangeLessonDisplayOrder();
+  const { mutate: changeLessonDisplayOrder } = useChangeLessonDisplayOrder();
   const { openLeaveModal, isCurrentFormDirty, setIsLeavingContent } = useLeaveModal();
   const [pendingLesson, setPendingLesson] = useState<Lesson | null>(null);
-  const [lessonsList, setLessonsList] = useState<Sortable<Lesson>[]>(lessons);
-  const { t } = useTranslation();
+  const [orderedLessons, setOrderedLessons] = useState(lessons);
 
-  useEffect(() => {
-    setLessonsList(lessons);
-  }, [lessons]);
+  useEffect(() => setOrderedLessons(lessons), [lessons]);
+  const { t } = useTranslation();
 
   const onClickLessonCard = useCallback(
     (lesson: Lesson) => {
@@ -105,29 +98,19 @@ export const LessonCardList = ({
   );
 
   const handleOrderChange = useCallback(
-    async (
-      updatedItems: Sortable<Lesson>[],
-      newChapterPosition: number,
-      newDisplayOrder: number,
-    ) => {
-      if (isCourseGenerationLocked) return;
+    (updatedItems: Sortable<Lesson>[], newChapterPosition: number, newDisplayOrder: number) => {
+      if (isCourseGenerationLocked || !courseId) return;
 
-      setLessonsList(updatedItems);
-
-      await mutateLessonDisplayOrder({
+      setOrderedLessons(updatedItems);
+      changeLessonDisplayOrder({
+        courseId,
         lesson: {
           lessonId: updatedItems[newChapterPosition].sortableId,
           displayOrder: newDisplayOrder,
         },
       });
-
-      await queryClient.invalidateQueries({ queryKey: [COURSE_QUERY_KEY, { id: courseId }] });
-      if (courseId) {
-        await queryClient.invalidateQueries({ queryKey: getCourseQueryKey(courseId, language) });
-      }
-      await queryClient.invalidateQueries({ queryKey: ["course"] });
     },
-    [courseId, mutateLessonDisplayOrder, language, isCourseGenerationLocked],
+    [courseId, changeLessonDisplayOrder, isCourseGenerationLocked],
   );
 
   useEffect(() => {
@@ -144,7 +127,8 @@ export const LessonCardList = ({
 
   return (
     <SortableList
-      items={lessonsList}
+      items={orderedLessons}
+      getItemKey={sameItemKeyOf}
       onChange={handleOrderChange}
       className="mt-4 grid grid-cols-1 gap-4"
       renderItem={(item) => (

@@ -105,6 +105,19 @@ describe("global content ranking", () => {
     expect(ranked.find((row) => row.entityId === "exact")?.rank).toBeCloseTo(1 / 61);
   });
 
+  it("keeps the lower similarity floor exclusive to video evidence during fusion", () => {
+    const matchedVideo = { resourceId: "video", startMs: 38960 };
+    const ranked = rankContentMatches(
+      [],
+      [
+        { ...content("video", 0.461, "lesson"), matchedVideo },
+        { ...content("weak", 0.44, "lesson"), matchedVideo },
+        content("text", 0.461, "lesson"),
+      ],
+    );
+    expect(ranked.map((row) => row.entityId)).toEqual(["video"]);
+  });
+
   it("uses deterministic identity tie breaks independent of type request order", () => {
     const keyword = [content("z", 1, "lesson"), content("a", 1, "articles")];
     expect(rankContentMatches(keyword, [])).toEqual(rankContentMatches([...keyword].reverse(), []));

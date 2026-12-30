@@ -1,12 +1,17 @@
-import { LOGIN_METHOD_ERROR_KEYS, LOGIN_METHODS, SUPPORTED_LANGUAGES } from "@repo/shared";
-import { isNull } from "drizzle-orm";
+import {
+  ACTIVITY_LOG_RESOURCE_TYPES,
+  LOGIN_METHOD_ERROR_KEYS,
+  LOGIN_METHODS,
+  SUPPORTED_LANGUAGES,
+} from "@repo/shared";
+import { eq, isNull } from "drizzle-orm";
 import request from "supertest";
 import { match } from "ts-pattern";
 
 import { EnvService } from "src/env/services/env.service";
 import { LegacySSOEnforcementBackfillService } from "src/env/services/legacy-sso-enforcement-backfill.service";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
-import { settings } from "src/storage/schema";
+import { activityLogs, settings } from "src/storage/schema";
 import { settingsToJSONBuildObject } from "src/utils/settings-to-json-build-object";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
@@ -14,6 +19,7 @@ import { createSecretFactory } from "../../../test/factory/secret.factory";
 import { createSettingsFactory } from "../../../test/factory/settings.factory";
 import { createUserFactory } from "../../../test/factory/user.factory";
 import { cookieFor, truncateTables } from "../../../test/helpers/test-helpers";
+import { waitForOutbox } from "../../../test/helpers/wait-for-outbox";
 
 import {
   ACCEPTED_LOGIN_METHOD_UPDATES,
@@ -125,6 +131,7 @@ describe("Organization login methods (e2e)", () => {
       defaultTenantId,
     } = await createE2ETest({
       useDbProxy: true,
+      enableActivityLogs: true,
     });
     app = testApp;
     inTenant = (fn) => runAsTenant(defaultTenantId, fn);
@@ -136,13 +143,13 @@ describe("Organization login methods (e2e)", () => {
   });
 
   beforeEach(async () => {
-    await truncateTables(baseDb, ["secrets", "settings"]);
+    await truncateTables(baseDb, ["secrets", "settings", "outbox_events", "activity_logs"]);
     await inTenant(() => settingsFactory.create({ userId: null }));
     await storeSecrets(NO_OAUTH_PROVIDER_SECRETS);
   });
 
   afterEach(async () => {
-    await truncateTables(baseDb, ["secrets", "settings"]);
+    await truncateTables(baseDb, ["secrets", "settings", "outbox_events", "activity_logs"]);
   });
 
   afterAll(async () => {
@@ -258,6 +265,34 @@ describe("Organization login methods (e2e)", () => {
         expect(ssoFlags.body.data).toMatchObject(expectedPublicSSOFlags);
       },
     );
+
+    it("records the previous and new state of the switched login method in the activity log", async () => {
+      await storeSecrets({ MAGIC_LINK_LOGIN_ENABLED: "false" });
+      const cookie = await arrangeAdminCookie();
+
+      await request(app.getHttpServer())
+        .post("/api/env/login-methods")
+        .set("Cookie", cookie)
+        .send({ method: LOGIN_METHODS.MAGIC_LINK, enabled: true })
+        .expect(201);
+
+      const [activityLog] = await waitForOutbox(
+        app,
+        () =>
+          baseDb
+            .select()
+            .from(activityLogs)
+            .where(eq(activityLogs.resourceType, ACTIVITY_LOG_RESOURCE_TYPES.INTEGRATION)),
+        (logs) => logs.length > 0,
+      );
+
+      expect(activityLog.metadata).toMatchObject({
+        changedFields: ["enabled"],
+        before: { enabled: "false" },
+        after: { enabled: "true" },
+        context: { loginMethod: LOGIN_METHODS.MAGIC_LINK },
+      });
+    });
 
     it("waits for the organization settings lock so concurrent updates cannot lock everyone out", async () => {
       const cookie = await arrangeAdminCookie();

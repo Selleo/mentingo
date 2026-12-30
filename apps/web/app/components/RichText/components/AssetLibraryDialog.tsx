@@ -58,6 +58,8 @@ type AssetLibraryDialogProps = {
   editor: Editor;
   config: AssetLibraryConfig;
   acceptedFileTypes: readonly string[];
+  /** A lesson block menu supplies the selected gap only when an asset is confirmed. */
+  getInsertionRange?: () => { from: number; to: number } | null;
 };
 
 const PER_PAGE = 10;
@@ -68,6 +70,7 @@ export const AssetLibraryDialog = ({
   editor,
   config,
   acceptedFileTypes,
+  getInsertionRange,
 }: AssetLibraryDialogProps) => {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -153,9 +156,12 @@ export const AssetLibraryDialog = ({
     const displayMode = await getDisplayMode(resourceType, displayName);
 
     if (!displayMode) return;
+    const range = getInsertionRange?.();
+    if (range === null) return;
 
     insertResourceIntoEditor({
       editor,
+      range,
       resourceId: asset.id,
       entityType,
       file: { name: displayName },

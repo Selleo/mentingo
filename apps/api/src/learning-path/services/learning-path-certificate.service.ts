@@ -30,7 +30,8 @@ import { S3Service } from "src/s3/s3.service";
 import { SettingsService } from "src/settings/settings.service";
 
 import { LEARNING_PATH_ERRORS } from "../constants/learning-path.errors";
-import { LearningPathRepository } from "../learning-path.repository";
+import { LearningPathCertificateRepository } from "../repositories/learning-path-certificate.repository";
+import { LearningPathRepository } from "../repositories/learning-path.repository";
 
 import type {
   LearningPathCertificateRenderRecord,
@@ -51,6 +52,7 @@ export class LearningPathCertificateService {
 
   constructor(
     private readonly learningPathRepository: LearningPathRepository,
+    private readonly learningPathCertificateRepository: LearningPathCertificateRepository,
     private readonly settingsService: SettingsService,
     private readonly s3Service: S3Service,
     private readonly fileService: FileService,
@@ -79,7 +81,7 @@ export class LearningPathCertificateService {
     trx?: DatabasePg,
   ) {
     const existingCertificate =
-      await this.learningPathRepository.findLearningPathCertificateByUserAndPath(
+      await this.learningPathCertificateRepository.findLearningPathCertificateByUserAndPath(
         userId,
         learningPathId,
         trx,
@@ -101,7 +103,7 @@ export class LearningPathCertificateService {
       throw new BadRequestException(LEARNING_PATH_ERRORS.CERTIFICATE_DISABLED);
     }
 
-    const created = await this.learningPathRepository.createLearningPathCertificate(
+    const created = await this.learningPathCertificateRepository.createLearningPathCertificate(
       userId,
       learningPathId,
       learningPath.tenantId,
@@ -110,7 +112,7 @@ export class LearningPathCertificateService {
 
     if (!created) {
       const existingCertificate =
-        await this.learningPathRepository.findLearningPathCertificateByUserAndPath(
+        await this.learningPathCertificateRepository.findLearningPathCertificateByUserAndPath(
           userId,
           learningPathId,
           trx,
@@ -129,15 +131,16 @@ export class LearningPathCertificateService {
     learningPathId: UUIDType,
     language: SupportedLanguages,
   ) {
-    const certificate = await this.learningPathRepository.findLearningPathCertificateByUserAndPath(
-      userId,
-      learningPathId,
-    );
+    const certificate =
+      await this.learningPathCertificateRepository.findLearningPathCertificateByUserAndPath(
+        userId,
+        learningPathId,
+      );
 
     if (!certificate) return null;
 
     return this.mapCertificateWithSignatureUrl(
-      (await this.learningPathRepository.findLearningPathCertificateByIdForRender(
+      (await this.learningPathCertificateRepository.findLearningPathCertificateByIdForRender(
         userId,
         certificate.id,
         language,
@@ -150,10 +153,11 @@ export class LearningPathCertificateService {
     certificateId: UUIDType,
     language?: string,
   ) {
-    const ownedCertificate = await this.learningPathRepository.findLearningPathCertificateById(
-      userId,
-      certificateId,
-    );
+    const ownedCertificate =
+      await this.learningPathCertificateRepository.findLearningPathCertificateById(
+        userId,
+        certificateId,
+      );
 
     if (!ownedCertificate?.tenantId) {
       throw new NotFoundException("studentCertificateView.informations.certificateNotFound");
@@ -162,7 +166,9 @@ export class LearningPathCertificateService {
     const shareLanguage = this.normalizeLanguage(language);
     const publicCertificate = await this.getPublicShareCertificate(certificateId, shareLanguage);
     const token =
-      await this.learningPathRepository.issueLearningPathCertificateShareToken(certificateId);
+      await this.learningPathCertificateRepository.issueLearningPathCertificateShareToken(
+        certificateId,
+      );
     if (!token)
       throw new NotFoundException("studentCertificateView.informations.certificateNotFound");
     await this.getPublicShareImage(certificateId, shareLanguage);
@@ -201,7 +207,7 @@ export class LearningPathCertificateService {
 
   private async resolveShareToken(token: UUIDType): Promise<string> {
     const certificateId =
-      await this.learningPathRepository.findLearningPathCertificateIdByShareToken(token);
+      await this.learningPathCertificateRepository.findLearningPathCertificateIdByShareToken(token);
 
     if (!certificateId) {
       throw new NotFoundException("studentCertificateView.informations.certificateNotFound");
@@ -241,11 +247,12 @@ export class LearningPathCertificateService {
     language?: SupportedLanguages,
   ) {
     const shareLanguage = this.normalizeLanguage(language);
-    const certificate = await this.learningPathRepository.findLearningPathCertificateByIdForRender(
-      userId,
-      certificateId,
-      shareLanguage,
-    );
+    const certificate =
+      await this.learningPathCertificateRepository.findLearningPathCertificateByIdForRender(
+        userId,
+        certificateId,
+        shareLanguage,
+      );
 
     if (!certificate?.tenantId) {
       throw new NotFoundException("studentCertificateView.informations.certificateNotFound");
@@ -353,10 +360,11 @@ export class LearningPathCertificateService {
     certificateId: UUIDType,
     language?: SupportedLanguages,
   ): Promise<LearningPathCertificateShareRecord> {
-    const certificate = await this.learningPathRepository.findPublicLearningPathCertificateById(
-      certificateId,
-      language,
-    );
+    const certificate =
+      await this.learningPathCertificateRepository.findPublicLearningPathCertificateById(
+        certificateId,
+        language,
+      );
 
     if (!certificate?.tenantId) {
       throw new NotFoundException("studentCertificateView.informations.certificateNotFound");

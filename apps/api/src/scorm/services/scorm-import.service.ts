@@ -19,6 +19,7 @@ import { match } from "ts-pattern";
 
 import { DatabasePg } from "src/common";
 import { hasAnyPermission } from "src/common/permissions/permission.utils";
+import { CourseVersionService } from "src/course-versions/course-version.service";
 import { CourseService } from "src/courses/course.service";
 import { CreateScormEvent } from "src/events/scorm/create-scorm.event";
 import { FileService } from "src/file/file.service";
@@ -76,6 +77,7 @@ export class ScormImportService {
     private readonly scormImportNotifierService: ScormImportNotifierService,
     private readonly scormQueueService: ScormQueueService,
     private readonly courseService: CourseService,
+    private readonly courseVersionService: CourseVersionService,
     private readonly adminLessonService: AdminLessonService,
     private readonly fileService: FileService,
     private readonly s3Service: S3Service,
@@ -388,8 +390,17 @@ export class ScormImportService {
         target.isPlaywrightTest,
         trx,
       );
+      const courseVersionId = await this.courseVersionService.getAuthoringVersionId(
+        createdCourse.id,
+        trx,
+      );
       const persistedPackageIds = await this.scormRepository.persistCoursePackage(
-        { ...packageRecord, courseId: createdCourse.id, metadata: target.metadata },
+        {
+          ...packageRecord,
+          courseId: createdCourse.id,
+          courseVersionId,
+          metadata: target.metadata,
+        },
         trx,
       );
 
@@ -417,6 +428,7 @@ export class ScormImportService {
       const createdLesson = await this.adminLessonService.createLessonForChapterInTransaction(
         {
           chapterId: target.metadata.chapterId,
+          writeGuard: target.metadata.writeGuard,
           title: target.metadata.title,
           description: "",
           type: LESSON_TYPES.SCORM,
@@ -453,6 +465,7 @@ export class ScormImportService {
       target.lessonId,
       {
         title: target.metadata.title,
+        writeGuard: target.metadata.writeGuard,
         description: "",
         type: LESSON_TYPES.SCORM,
         language: target.metadata.language,

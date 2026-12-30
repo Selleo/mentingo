@@ -2,6 +2,11 @@ import { Inject, Injectable } from "@nestjs/common";
 import { and, count, eq, inArray, or, sql } from "drizzle-orm";
 
 import { DatabasePg, type UUIDType } from "src/common";
+import {
+  COURSE_VERSION_VIEWERS,
+  chaptersOfCourseVersion,
+  chaptersOfEachCourseVersion,
+} from "src/course-versions/course-version.sql";
 import { LocalizationService } from "src/localization/localization.service";
 import { ENTITY_TYPE } from "src/localization/localization.types";
 import { DB } from "src/storage/db/db.providers";
@@ -22,6 +27,7 @@ import type {
   DurationEstimatesByLanguage,
   DurationProjectionUpdate,
 } from "./course-duration.types";
+import type { CourseVersionViewer } from "src/course-versions/course-version.types";
 
 @Injectable()
 export class CourseDurationRepository {
@@ -36,6 +42,14 @@ export class CourseDurationRepository {
     callback: (db: DatabasePg) => Promise<T>,
   ): Promise<T> {
     return (db ?? this.db).transaction(async (trx) => {
+      // Deletion and publication lock the parent course before its descendants.
+      // Use that order here too, or a queued edit can deadlock with deletion
+      // while updating the lesson, chapter and course estimates.
+      await trx
+        .select({ id: courses.id })
+        .from(courses)
+        .where(eq(courses.id, courseId))
+        .for("no key update");
       const lockKey = `${COURSE_DURATION_ADVISORY_LOCK_NAMESPACE}:${courseId}`;
       await trx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`);
       return callback(trx);
@@ -62,21 +76,29 @@ export class CourseDurationRepository {
       .where(inArray(courses.id, courseIds));
   }
 
-  async getChapterDurationRows(courseId: UUIDType, db: DurationDb = this.db) {
+  async getChapterDurationRows(
+    courseId: UUIDType,
+    viewer: CourseVersionViewer,
+    db: DurationDb = this.db,
+  ) {
     return db
       .select({ id: chapters.id, durationEstimates: chapters.durationEstimates })
       .from(chapters)
-      .where(eq(chapters.courseId, courseId));
+      .where(chaptersOfCourseVersion(courseId, viewer));
   }
 
   async getChapterDurationRowsForCourses(courseIds: UUIDType[], db: DurationDb = this.db) {
     return db
       .select({ courseId: chapters.courseId, durationEstimates: chapters.durationEstimates })
       .from(chapters)
-      .where(inArray(chapters.courseId, courseIds));
+      .where(chaptersOfEachCourseVersion(courseIds, COURSE_VERSION_VIEWERS.PUBLISHED));
   }
 
-  async getLessonDurationRows(courseId: UUIDType, db: DurationDb = this.db) {
+  async getLessonDurationRows(
+    courseId: UUIDType,
+    viewer: CourseVersionViewer,
+    db: DurationDb = this.db,
+  ) {
     return db
       .select({
         id: lessons.id,
@@ -85,7 +107,7 @@ export class CourseDurationRepository {
       })
       .from(lessons)
       .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-      .where(eq(chapters.courseId, courseId));
+      .where(chaptersOfCourseVersion(courseId, viewer));
   }
 
   async getCourseIdByChapterId(chapterId: UUIDType, db: DurationDb = this.db) {
@@ -105,7 +127,11 @@ export class CourseDurationRepository {
       .limit(1);
   }
 
-  async getLessonProjectionRows(courseId: UUIDType, db: DurationDb = this.db) {
+  async getLessonProjectionRows(
+    courseId: UUIDType,
+    viewer: CourseVersionViewer,
+    db: DurationDb = this.db,
+  ) {
     return db
       .select({
         id: lessons.id,
@@ -118,7 +144,7 @@ export class CourseDurationRepository {
       .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
       .leftJoin(assessments, eq(assessments.lessonId, lessons.id))
       .leftJoin(assessmentQuestions, eq(assessmentQuestions.assessmentId, assessments.id))
-      .where(eq(chapters.courseId, courseId))
+      .where(chaptersOfCourseVersion(courseId, viewer))
       .groupBy(lessons.id);
   }
 
@@ -189,6 +215,7 @@ export class CourseDurationRepository {
           sql`, `,
         )}) AS source ("id", "duration_estimates")
         WHERE target."id" = source."id"
+          AND target."duration_estimates" IS DISTINCT FROM source."duration_estimates"
       `);
   }
 
@@ -204,6 +231,7 @@ export class CourseDurationRepository {
           sql`, `,
         )}) AS source ("id", "duration_estimates")
         WHERE target."id" = source."id"
+          AND target."duration_estimates" IS DISTINCT FROM source."duration_estimates"
       `);
   }
 
@@ -219,6 +247,7 @@ export class CourseDurationRepository {
         FROM (VALUES (${courseId}::uuid, ${durationEstimates}::jsonb))
           AS source ("id", "duration_estimates")
         WHERE target."id" = source."id"
+          AND target."duration_estimates" IS DISTINCT FROM source."duration_estimates"
       `);
   }
 }

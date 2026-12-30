@@ -45,4 +45,15 @@ export const studentCourseDashboardSummarySchema = Type.Object({
   completion: studentCourseCompletionSchema,
 });
 
+export const learningHistoryCourseSchema = Type.Object({
+  ...dashboardCourseBaseSchema.properties,
+  thumbnailUrl: Type.Union([Type.String(), Type.Null()]),
+  isCompleted: Type.Boolean(),
+  progressPercentage: Type.Number({ minimum: 0, maximum: 100 }),
+});
+
+export const learningHistorySchema = Type.Array(learningHistoryCourseSchema);
+
 export type StudentCourseDashboardSummary = Static<typeof studentCourseDashboardSummarySchema>;
+
+export type LearningHistory = Static<typeof learningHistorySchema>;

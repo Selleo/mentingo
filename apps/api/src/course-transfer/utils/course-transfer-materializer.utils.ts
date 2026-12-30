@@ -2,8 +2,12 @@ import { createHash } from "crypto";
 
 import { ENTITY_TYPES, SCORM_PACKAGE_ENTITY_TYPE } from "@repo/shared";
 import { match } from "ts-pattern";
+import { v5 as uuidv5 } from "uuid";
 
-import { COURSE_TRANSFER_RESOURCE_GROUPS } from "src/course-transfer/course-transfer.constants";
+import {
+  COURSE_TRANSFER_MODES,
+  COURSE_TRANSFER_RESOURCE_GROUPS,
+} from "src/course-transfer/course-transfer.constants";
 import {
   getCopiedInternalReference,
   shouldSyncLesson,
@@ -13,6 +17,7 @@ import {
   BLANK_ANSWER_MARKER_REGEX,
 } from "src/questions/fill-in-the-blanks.utils";
 import { QUESTION_TYPE } from "src/questions/schema/question.types";
+import { normalizeBlankPromptMarkers } from "src/quiz/mappers/quiz-authoring-mapper.utils";
 import {
   buildTenantResourceUrl,
   mapLocalizedTextEntries,
@@ -20,6 +25,7 @@ import {
 } from "src/resource-library/resource-library.utils";
 
 import type { UUIDType } from "src/common";
+import type { CourseTransferContentCopyMode } from "src/course-transfer/course-transfer.types";
 import type {
   AssessmentUpsertValues,
   CourseTransferExternalResourceReference,
@@ -146,9 +152,40 @@ export const rewriteLocalizedBlankAnswerIds = (
   return mapLocalizedTextEntries(value, (content) => rewriteBlankAnswerIds(content, idMap));
 };
 
-export const getQuestionBlankMarkerMap = (
+const compareCodePoints = (left: string, right: string) => {
+  if (left === right) return 0;
+  return left < right ? -1 : 1;
+};
+
+/** The copied blanks of a question in the order the quiz reads blanks: creation time, then ID. */
+export const getCopiedBlankIdsInQuizOrder = (
   sourceQuestion: SourceSnapshot["questions"][number],
   params: Pick<SyncFillInTheBlanksQuestionReferencesParams, "blankMap" | "sourceSnapshot">,
+) =>
+  params.sourceSnapshot.assessmentQuestionBlanks
+    .filter((blank) => blank.questionId === sourceQuestion.id)
+    .sort(
+      (left, right) =>
+        compareCodePoints(left.createdAt, right.createdAt) || compareCodePoints(left.id, right.id),
+    )
+    .flatMap((blank) => {
+      const copiedBlankId = params.blankMap.get(blank.id);
+      return copiedBlankId ? [copiedBlankId] : [];
+    });
+
+/**
+ * Points prompt markers that name none of the copied blanks at the blanks the quiz shows learners
+ * for them, so a copy never stores markers of another course.
+ */
+export const assignUnknownLocalizedBlankMarkers = (value: unknown, copiedBlankIds: string[]) =>
+  mapLocalizedTextEntries(value, (content) => normalizeBlankPromptMarkers(content, copiedBlankIds));
+
+export const getQuestionBlankMarkerMap = (
+  sourceQuestion: SourceSnapshot["questions"][number],
+  params: Pick<
+    SyncFillInTheBlanksQuestionReferencesParams,
+    "blankMap" | "sourceSnapshot" | "repairsUnknownMarkers"
+  >,
 ) => {
   const questionBlanks = params.sourceSnapshot.assessmentQuestionBlanks.filter(
     (blank) => blank.questionId === sourceQuestion.id,
@@ -166,7 +203,8 @@ export const getQuestionBlankMarkerMap = (
 
   markerIds.forEach((markerId, index) => {
     const sourceBlank =
-      questionBlanks.find((blank) => blank.id === markerId) ?? questionBlanks[index];
+      questionBlanks.find((blank) => blank.id === markerId) ??
+      (params.repairsUnknownMarkers ? questionBlanks[index] : undefined);
     const targetBlankId = sourceBlank ? params.blankMap.get(sourceBlank.id) : undefined;
 
     if (targetBlankId) markerMap.set(markerId, targetBlankId);
@@ -205,3 +243,47 @@ export const groupReferencesBySourceResourceId = (
 
   return resourceBySourceId;
 };
+
+/** A draft keeps the lineage of the version it copies; any other copy starts new lineages. */
+export const copiedLineage = (
+  mode: CourseTransferContentCopyMode,
+  sourceLineageId: UUIDType,
+): { lineageId?: UUIDType } =>
+  match(mode)
+    .with(COURSE_TRANSFER_MODES.DUPLICATE, () => ({}))
+    .with(COURSE_TRANSFER_MODES.VERSION_DRAFT, () => ({ lineageId: sourceLineageId }))
+    .exhaustive();
+
+/** Live training lessons belong to their course's scheduled sessions; only a draft takes them. */
+export const shouldCopyLesson = (
+  mode: CourseTransferContentCopyMode,
+  sourceLesson: SourceSnapshot["lessons"][number],
+) =>
+  match(mode)
+    .with(COURSE_TRANSFER_MODES.DUPLICATE, () => shouldSyncLesson(sourceLesson))
+    .with(COURSE_TRANSFER_MODES.VERSION_DRAFT, () => true)
+    .exhaustive();
+
+/**
+ * A mirrored chapter or lesson shares its source's lineage, so the receiving course's versions
+ * line up the same way the source's do. Archives made before versioning carry no lineage.
+ */
+export const mirroredLineage = (sourceLineageId: UUIDType | undefined): { lineageId?: UUIDType } =>
+  sourceLineageId ? { lineageId: sourceLineageId } : {};
+
+/** Question details and feedback ranges are copied under IDs derived from the target course. */
+export const toTargetDetailId = (sourceDetailId: UUIDType, targetCourseId: UUIDType) =>
+  uuidv5(sourceDetailId, targetCourseId) as UUIDType;
+
+/** Source to copy IDs of the question details and feedback ranges a copy creates. */
+export const getCopiedDetailIds = (sourceSnapshot: SourceSnapshot, targetCourseId: UUIDType) =>
+  new Map(
+    [
+      ...sourceSnapshot.assessmentQuestionMatchingPairs,
+      ...sourceSnapshot.assessmentQuestionScaleOptions,
+      ...sourceSnapshot.assessmentQuestionTrueFalseStatements,
+      ...sourceSnapshot.assessmentQuestionBlanks,
+      ...sourceSnapshot.assessmentQuestionDragAndDropOptions,
+      ...sourceSnapshot.assessmentFeedbackRanges,
+    ].map(({ id }) => [id, toTargetDetailId(id, targetCourseId)]),
+  );

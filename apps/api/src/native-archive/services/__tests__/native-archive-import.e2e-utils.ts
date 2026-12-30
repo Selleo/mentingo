@@ -352,6 +352,7 @@ export function createInMemoryNativeArchiveStorage() {
   const uploadedKeys: string[] = [];
   const deletedKeys: string[] = [];
   const copiedKeys: Array<{ sourceKey: string; targetKey: string }> = [];
+  const failingCopyDirectories: string[] = [];
   const s3ServiceMock = {
     isConfigured: jest.fn(() => true),
     uploadStreamMultipart: jest.fn(async (stream: Readable, key: string, contentType: string) => {
@@ -383,6 +384,9 @@ export function createInMemoryNativeArchiveStorage() {
     ),
     getFileExists: jest.fn(async (key: string) => storedObjects.has(key)),
     copyFile: jest.fn(async (sourceKey: string, targetKey: string, contentType?: string) => {
+      if (failingCopyDirectories.some((directory) => targetKey.includes(directory)))
+        throw new Error("simulated file copy failure");
+
       const source = storedObjects.get(sourceKey);
       if (!source) throw new Error(`Missing in-memory source object: ${sourceKey}`);
       storedObjects.set(targetKey, {
@@ -399,6 +403,7 @@ export function createInMemoryNativeArchiveStorage() {
     uploadedKeys,
     deletedKeys,
     copiedKeys,
+    failCopiesInto: (directory: string) => failingCopyDirectories.push(directory),
     has: (key: string) => storedObjects.has(key),
     getBytes: (key: string) => storedObjects.get(key)?.bytes,
     getContentType: (key: string) => storedObjects.get(key)?.contentType,

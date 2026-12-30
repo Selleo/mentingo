@@ -1,10 +1,11 @@
-import { randomUUID } from "node:crypto";
+import { createPublicKey, verify, randomUUID } from "node:crypto";
 
-import { LUMA_SOCKET_EMIT_EVENTS } from "@mentingo/luma-sdk";
+import { LUMA_SOCKET_EMIT_EVENTS, LUMA_SOCKET_LISTEN_EVENTS } from "@mentingo/luma-sdk";
 import { SUPPORTED_LANGUAGES, VOICE_ACTION, VOICE_SOCKET_EVENT } from "@repo/shared";
 import { match } from "ts-pattern";
 
 import { THREAD_STATUS } from "src/ai/utils/ai.type";
+import { InstallationSigningService } from "src/integration/installation-signing.service";
 import { DB } from "src/storage/db/db.providers";
 
 import { createE2ETest } from "../../../test/create-e2e-test";
@@ -322,6 +323,45 @@ describe("Voice mentor sessions over voice sockets (e2e)", () => {
     const confirmation = await fakeLuma.confirmAudioStarted(socket.sessionId, sessionRunId);
 
     expect(await socket.waitForMessage(VOICE_SOCKET_EVENT.AUDIO_STARTED)).toEqual(confirmation);
+  });
+
+  it("signs a voice session and forwards voice entitlement decisions until cutoff", async () => {
+    const origin = "http://127.0.0.1:57358";
+    await app.get(InstallationSigningService).register(origin);
+    const { lesson, socket, learner } = await arrangeEnrolledLearnerSocket();
+    await arrangeStartedVoiceMentor(socket, fakeLuma, lesson.lessonId, sessionRunId);
+    const auth = fakeLuma.connections[0].socket.handshake.auth;
+    expect(auth.tenantId).toBe(tenantId);
+    const { keyId, publicKey } = await app.get(InstallationSigningService).discovery();
+    const [version, issuer, nonce, signature] = String(auth.voiceProof).split(".");
+    expect([version, issuer]).toEqual(["v1", keyId]);
+    const payload = JSON.stringify([
+      "voice-start:v1",
+      origin,
+      keyId,
+      tenantId,
+      learner.id,
+      socket.sessionId,
+      auth.voiceTimestamp,
+      nonce,
+    ]);
+    expect(
+      verify(
+        null,
+        Buffer.from(payload),
+        createPublicKey({ format: "jwk", key: { kty: "OKP", crv: "Ed25519", x: publicKey } }),
+        Buffer.from(signature, "base64url"),
+      ),
+    ).toBe(true);
+    const event = LUMA_SOCKET_LISTEN_EVENTS.AUDIO_ENTITLEMENT;
+    await fakeLuma.sendToSession(socket.sessionId, event, { state: "unknown" });
+    for (const [index, state] of ["active", "warning", "grace", "blocked"].entries()) {
+      await fakeLuma.sendToSession(socket.sessionId, event, { state });
+      expect(await socket.waitForMessage(VOICE_SOCKET_EVENT.ENTITLEMENT, index + 1)).toEqual({
+        state,
+      });
+    }
+    await fakeLuma.waitForDisconnect(socket.sessionId);
   });
 
   it("keeps one Luma session and one conversation when the learner restarts the same lesson", async () => {

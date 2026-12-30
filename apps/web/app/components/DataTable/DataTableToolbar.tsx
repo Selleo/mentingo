@@ -44,7 +44,8 @@ export function DataTableToolbar({
     <div
       role="search"
       aria-label={t("common.dataTable.filters")}
-      className="flex flex-col gap-2 p-3"
+      // Fields are white here, as the toolbar sits on the page background.
+      className="flex flex-col gap-mds-8 pb-mds-16 [--mds-color-bg-field:var(--mds-color-bg-surface)]"
     >
       <div className="flex flex-wrap items-center gap-2">
         {onSearchChange && (

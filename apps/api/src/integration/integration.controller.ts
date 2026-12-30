@@ -41,6 +41,12 @@ import { CourseService } from "src/courses/course.service";
 import { enrolledCourseGroupsPayload } from "src/courses/schemas/course.schema";
 import { createCoursesEnrollmentSchema } from "src/courses/schemas/createCoursesEnrollment";
 import {
+  thresholdSchema,
+  thresholdResponseSchema,
+  type ThresholdResponse,
+  type Threshold,
+} from "src/events/tenant/voice.event";
+import {
   allGroupsSchema,
   groupLanguageSchema,
   groupSortFieldsOptions,
@@ -51,6 +57,7 @@ import { GroupSortFieldsOptions, GroupsFilterSchema } from "src/group/group.type
 import { IntegrationKeyTenant } from "src/integration/decorators/integration-key-tenant.decorator";
 import { IntegrationTenantOptional } from "src/integration/decorators/tenant-optional.decorator";
 import { IntegrationApiKeyGuard } from "src/integration/guards/integration-api-key.guard";
+import { InstallationSigningService } from "src/integration/installation-signing.service";
 import { IntegrationService } from "src/integration/integration.service";
 import { IntegrationKeyTenantContext } from "src/integration/integration.types";
 import {
@@ -123,6 +130,11 @@ import {
   type IntegrationPluginConfigured,
   type IntegrationPluginStatus,
 } from "./schemas/integration-plugin-connection.schema";
+import {
+  voiceRegistrationSchema,
+  voiceRegistrationResponseSchema,
+  type VoiceRegistrationResponse,
+} from "./voice-registration.schema";
 
 import type { GroupKeywordFilterBody } from "src/group/group.schema";
 import type { AllGroupsResponse } from "src/group/group.types";
@@ -149,13 +161,14 @@ export class IntegrationController {
     private readonly userService: UserService,
     private readonly groupService: GroupService,
     private readonly courseService: CourseService,
+    private readonly installationSigningService: InstallationSigningService,
     private readonly learningFactsRepository: LearningFactsRepository,
   ) {}
 
   @ApiEndpointDocs({
     summary: "Discover tenants for plugin setup",
     description:
-      "Lists accessible tenants and whether the key can configure plugins. Configuration requires a managing tenant key with tenant management permission.",
+      "Lists accessible tenants and whether the key can configure plugins. canConfigurePlugins indicates managing access. canPairStandalone allows a non-managing key to pair only its own single-tenant installation.",
   })
   @Get("plugins/connection")
   @RequirePermission(PERMISSIONS.INTEGRATION_API_USE)
@@ -173,7 +186,7 @@ export class IntegrationController {
   @ApiEndpointDocs({
     summary: "Connect a tenant to the phishing platform",
     description:
-      "Atomically saves the plugin origin, API key and webhook secret, encrypted for the path tenant. Retrying with the same values is safe. Requires a managing tenant key with tenant management permission.",
+      "Atomically saves the plugin origin, API key and webhook secret, encrypted for the path tenant. Retrying with the same values is safe. Requires tenant management permission and a managing key or the sole tenant’s own key.",
   })
   @Put("tenants/:tenantId/plugins/phishing")
   @RequirePermission(PERMISSIONS.INTEGRATION_API_USE)
@@ -199,7 +212,7 @@ export class IntegrationController {
   @ApiEndpointDocs({
     summary: "Disconnect a tenant from the phishing platform",
     description:
-      "Removes the phishing platform plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires a managing tenant key with tenant management permission.",
+      "Removes the phishing platform plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires tenant management permission and a managing key or the sole tenant’s own key.",
   })
   @Delete("tenants/:tenantId/plugins/phishing")
   @RequirePermission(PERMISSIONS.INTEGRATION_API_USE)
@@ -221,7 +234,7 @@ export class IntegrationController {
   @ApiEndpointDocs({
     summary: "Verify tenant phishing connectivity",
     description:
-      "Checks that Mentingo can authenticate to the configured plugin and reports its enabled state. Requires a managing tenant key with tenant management permission. No credentials are returned.",
+      "Checks that Mentingo can authenticate to the configured plugin and reports its enabled state. Requires tenant management permission and a managing key or the sole tenant’s own key. No credentials are returned.",
   })
   @Get("tenants/:tenantId/plugins/phishing")
   @RequirePermission(PERMISSIONS.INTEGRATION_API_USE)
@@ -269,7 +282,7 @@ export class IntegrationController {
   @ApiEndpointDocs({
     summary: "Disconnect a tenant from the competencies platform",
     description:
-      "Removes the competencies platform plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires a managing tenant key with tenant management permission.",
+      "Removes the competencies platform plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires tenant management permission and a managing key or the sole tenant’s own key.",
   })
   @Delete("tenants/:tenantId/plugins/competencies")
   @RequirePermission(PERMISSIONS.INTEGRATION_API_USE)
@@ -419,13 +432,51 @@ export class IntegrationController {
     );
   }
 
+  @Put("entitlements/installation")
+  @RequirePermission(PERMISSIONS.INTEGRATION_API_USE)
+  @IntegrationTenantOptional()
+  @Validate({
+    request: [{ type: "body", schema: voiceRegistrationSchema }],
+    response: baseResponse(voiceRegistrationResponseSchema),
+  })
+  async registerVoiceInstallation(
+    @Body() body: Static<typeof voiceRegistrationSchema>,
+    @CurrentUser() actor: CurrentUserType,
+    @IntegrationKeyTenant() keyTenant: IntegrationKeyTenantContext,
+  ): Promise<BaseResponse<VoiceRegistrationResponse>> {
+    await this.integrationService.assertCanRegisterInstallation(actor, keyTenant);
+    return new BaseResponse(await this.installationSigningService.register(body.origin));
+  }
+
+  @Post("tenants/:tenantId/entitlements/events")
+  @RequirePermission(PERMISSIONS.INTEGRATION_API_USE)
+  @IntegrationTenantOptional()
+  @HttpCode(HttpStatus.OK)
+  @Validate({
+    request: [
+      { type: "param", name: "tenantId", schema: UUIDSchema },
+      { type: "body", schema: thresholdSchema },
+    ],
+    response: baseResponse(thresholdResponseSchema),
+  })
+  async receiveEntitlement(
+    @Param("tenantId") tenantId: UUIDType,
+    @Body() alert: Threshold,
+    @CurrentUser() actor: CurrentUserType,
+    @IntegrationKeyTenant() keyTenant: IntegrationKeyTenantContext,
+  ): Promise<BaseResponse<ThresholdResponse>> {
+    return new BaseResponse(
+      await this.integrationService.receiveEntitlement(tenantId, actor, keyTenant, alert),
+    );
+  }
+
   @Get("tenants/:tenantId/usage-summary")
   @RequirePermission(PERMISSIONS.INTEGRATION_API_USE)
   @IntegrationTenantOptional()
   @ApiEndpointDocs({
     summary: "Get tenant usage summary",
     description:
-      "Returns how many courses (not archived) and AI Mentor lessons the target tenant has. Works for tenants whose access has ended.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
+      "Returns how many courses (not archived) and AI Mentor lessons the target tenant has. Works for tenants whose access has ended.\n\nRequires tenant management permission and a managing key or the sole tenant’s own key.",
     headers: [
       {
         ...API_HEADERS.X_TENANT_ID,
@@ -458,7 +509,7 @@ export class IntegrationController {
   @ApiEndpointDocs({
     summary: "Get usage of every tenant",
     description:
-      "Returns usage metrics, enabled features and a health score for every tenant over the selected window (default 30 days), compared with the window before it.\n\nOnly integration API keys owned by a managing tenant with tenant management permission can use this endpoint.",
+      "Returns usage metrics, enabled features and a health score for every tenant over the selected window (default 30 days), compared with the window before it.\n\nRequires tenant management permission and a managing key or the sole tenant’s own key.",
     headers: [
       {
         ...API_HEADERS.X_TENANT_ID,

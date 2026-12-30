@@ -17,12 +17,10 @@ test("student opens settings from the profile menu and sees only their own accou
     );
     await expect(page.getByTestId(SETTINGS_PAGE_HANDLES.ACCOUNT_CONTENT)).toBeVisible();
     await expect(page.getByTestId(SETTINGS_PAGE_HANDLES.LANGUAGE_SELECT)).toBeVisible();
-    await expect(page.getByTestId(SETTINGS_PAGE_HANDLES.PASSWORD_OLD)).toBeVisible();
-    await expect(page.getByTestId(SETTINGS_PAGE_HANDLES.PASSWORD_NEW)).toBeVisible();
-    await expect(page.getByTestId(SETTINGS_PAGE_HANDLES.PASSWORD_CONFIRM)).toBeVisible();
 
     await expect(page.getByTestId(SETTINGS_PAGE_HANDLES.ORGANIZATION_TAB)).toHaveCount(0);
     await expect(page.getByTestId(SETTINGS_PAGE_HANDLES.PLATFORM_CUSTOMIZATION_TAB)).toHaveCount(0);
+    await expect(page.getByTestId(SETTINGS_PAGE_HANDLES.LOGIN_METHODS_TAB)).toHaveCount(0);
     await expect(
       page.getByTestId(SETTINGS_PAGE_HANDLES.REGISTRATION_FORM_BUILDER_CARD),
     ).toHaveCount(0);
@@ -30,6 +28,11 @@ test("student opens settings from the profile menu and sees only their own accou
     await expect(page.getByTestId(SETTINGS_PAGE_HANDLES.NOTIFICATION_PREFERENCES_CARD)).toHaveCount(
       0,
     );
+
+    await page.getByTestId(SETTINGS_PAGE_HANDLES.SECURITY_TAB).click();
+    await expect(page.getByTestId(SETTINGS_PAGE_HANDLES.PASSWORD_OLD)).toBeVisible();
+    await expect(page.getByTestId(SETTINGS_PAGE_HANDLES.PASSWORD_NEW)).toBeVisible();
+    await expect(page.getByTestId(SETTINGS_PAGE_HANDLES.PASSWORD_CONFIRM)).toBeVisible();
   });
 });
 
@@ -41,6 +44,7 @@ test("admin with settings management permission sees all settings tabs", async (
 
     await expect(page.getByTestId(SETTINGS_PAGE_HANDLES.ACCOUNT_TAB)).toBeVisible();
     await expect(page.getByTestId(SETTINGS_PAGE_HANDLES.ORGANIZATION_TAB)).toBeVisible();
+    await expect(page.getByTestId(SETTINGS_PAGE_HANDLES.LOGIN_METHODS_TAB)).toBeVisible();
     await expect(page.getByTestId(SETTINGS_PAGE_HANDLES.PLATFORM_CUSTOMIZATION_TAB)).toBeVisible();
   });
 });

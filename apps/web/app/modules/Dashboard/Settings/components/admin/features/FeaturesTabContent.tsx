@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
+import { SettingsSection } from "../../SettingsSection";
 
 import { FeatureDisableDialog } from "./FeatureDisableDialog";
 import { FeatureRow } from "./FeatureRow";
@@ -33,19 +33,20 @@ export function FeaturesTabContent({ globalSettings, canManageEnvs }: FeaturesTa
   };
 
   return (
-    <div className="flex flex-col gap-6" data-testid="platform-features">
+    <div className="flex flex-col gap-mds-24" data-testid="platform-features">
       {sections.map(({ section, features: sectionFeatures }) => (
-        <Card key={section.id} id={`${section.id}-preferences`} data-testid={section.testId}>
-          <CardHeader>
-            <CardTitle className="h5">{t(section.titleKey)}</CardTitle>
-            <CardDescription className="body-lg-md">{t(section.descriptionKey)}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {sectionFeatures.map((feature) => (
-              <FeatureRow key={feature.definition.id} feature={feature} onToggle={toggleFeature} />
-            ))}
-          </CardContent>
-        </Card>
+        <SettingsSection
+          key={section.id}
+          id={`${section.id}-preferences`}
+          data-testid={section.testId}
+          title={t(section.titleKey)}
+          description={t(section.descriptionKey)}
+          contentClassName="flex flex-col divide-y divide-mds-border"
+        >
+          {sectionFeatures.map((feature) => (
+            <FeatureRow key={feature.definition.id} feature={feature} onToggle={toggleFeature} />
+          ))}
+        </SettingsSection>
       ))}
 
       <FeatureDisableDialog

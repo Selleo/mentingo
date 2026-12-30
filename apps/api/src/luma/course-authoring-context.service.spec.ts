@@ -27,6 +27,7 @@ describe("CourseAuthoringContextService authorization", () => {
     {} as AiMentorConfigurationService,
     {} as AiJudgeConfigurationService,
     { tenantPalette: jest.fn().mockResolvedValue([]) } as never,
+    { canWriteCourseContent: jest.fn().mockResolvedValue(true) } as never,
   );
   const actor: CurrentUserType = {
     userId: "00000000-0000-4000-8000-000000000001",
@@ -99,6 +100,7 @@ describe("CourseAuthoringContextService legacy block preparation", () => {
       {} as AiMentorConfigurationService,
       {} as AiJudgeConfigurationService,
       { tenantPalette: jest.fn().mockResolvedValue([]) } as never,
+      { canWriteCourseContent: jest.fn().mockResolvedValue(true) } as never,
     );
     await service.prepareBlockIdentities("00000000-0000-4000-8000-000000000005", "en", {
       userId: "00000000-0000-4000-8000-000000000001",
@@ -171,6 +173,7 @@ describe("CourseAuthoringContextService selected lesson details", () => {
       mentorConfigurations as unknown as AiMentorConfigurationService,
       judgeConfigurations as unknown as AiJudgeConfigurationService,
       { tenantPalette: jest.fn().mockResolvedValue([]) } as never,
+      { canWriteCourseContent: jest.fn().mockResolvedValue(true) } as never,
     );
     return { service, select, quizAuthoring, mentorConfigurations, judgeConfigurations };
   };
@@ -280,7 +283,7 @@ describe("CourseAuthoringContextService selected lesson details", () => {
     expect(lessonOrdinal).toContain('"authoring_sibling_lesson"."id" < "lessons"."id"');
     expect(chapterOrdinal).toContain('from "chapters" as authoring_sibling_chapter');
     expect(chapterOrdinal).toContain(
-      '"authoring_sibling_chapter"."course_id" = "chapters"."course_id"',
+      '"authoring_sibling_chapter"."course_version_id" = "chapters"."course_version_id"',
     );
     expect(chapterOrdinal).toContain('"authoring_sibling_chapter"."id" < "chapters"."id"');
   });

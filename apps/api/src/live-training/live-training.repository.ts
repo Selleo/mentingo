@@ -376,7 +376,8 @@ export class LiveTrainingRepository {
       })
       .from(liveTrainingMembers)
       .innerJoin(users, eq(users.id, liveTrainingMembers.userId))
-      .where(eq(liveTrainingMembers.liveTrainingId, id));
+      .where(eq(liveTrainingMembers.liveTrainingId, id))
+      .orderBy(asc(liveTrainingMembers.displayOrder), asc(liveTrainingMembers.id));
   }
 
   async getLiveTrainingLinkedCourseRows(

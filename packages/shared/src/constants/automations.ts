@@ -26,6 +26,7 @@ export const AUTOMATION_EVENT_KINDS = {
   USER_FINISHED_CHAPTER: "user_finished_chapter",
   USER_FINISHED_COURSE: "user_finished_course",
   CERTIFICATE_EXPIRATION_WARNING: "certificate_expiration_warning",
+  COURSE_VERSION_SWITCHED: "course_version_switched",
   CERTIFICATE_EXPIRED: "certificate_expired",
   ADMIN_NEW_USER: "admin_new_user",
   ADMIN_FINISHED_COURSE: "admin_finished_course",
@@ -44,6 +45,7 @@ export const AUTOMATION_EVENT_KINDS = {
   DISCUSSION_REPLY: "discussion_reply",
   TENANT_USER_CAPACITY: "tenant_user_capacity",
   CONTENT_MARKETPLACE_COURSE_UPDATE: "content_marketplace_course_update",
+  NEW_PUBLIC_COURSE: "new_public_course",
 } as const;
 
 /** Stable resource keys, deliberately separate from the notification catalog. */
@@ -68,6 +70,7 @@ export const BUILT_IN_EMAIL_TEMPLATE_KEYS = {
   USER_FIRST_LOGIN: "user_first_login",
   USER_FINISHED_CHAPTER: "user_finished_chapter",
   CERTIFICATE_EXPIRATION_WARNING: "certificate_expiration_warning",
+  COURSE_VERSION_SWITCHED: "course_version_switched",
   ADMIN_NEW_USER: "admin_new_user",
   ADMIN_FINISHED_COURSE: "admin_finished_course",
   ADMIN_OVERDUE_COURSES: "admin_overdue_courses",
@@ -84,6 +87,7 @@ export const BUILT_IN_EMAIL_TEMPLATE_KEYS = {
   DISCUSSION_REPLY: "discussion_reply",
   TENANT_USER_CAPACITY: "tenant_user_capacity",
   CONTENT_MARKETPLACE_COURSE_UPDATE: "content_marketplace_course_update",
+  NEW_PUBLIC_COURSE: "new_public_course",
 } as const;
 
 export const AUTOMATION_RUN_STATUSES = {

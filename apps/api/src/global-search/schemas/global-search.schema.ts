@@ -26,6 +26,7 @@ const passageProperties = {
         "Query-local rank fusion score, comparable across content types; not a probability.",
     }),
   ),
+  matchedVideo: Type.Optional(Type.Object({ resourceId: Type.String(), startMs: Type.Integer() })),
   matchedPassage: Type.Optional(Type.String()),
   matchedAttachmentFileName: Type.Optional(Type.Union([Type.String(), Type.Null()])),
 };

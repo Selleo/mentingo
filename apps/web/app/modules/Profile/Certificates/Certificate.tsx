@@ -1,14 +1,28 @@
-import { CertificateTrophy } from "~/assets/svgs";
+import { Download, Share2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
+
 import { Button } from "~/components/ui/button";
+import { cn } from "~/lib/utils";
+import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
+
+import { PROFILE_CARD_CLASS_NAME } from "../profile.styles";
+
+import CertificateContent from "./CertificateContent";
+import { getCertificateColorTheme } from "./certificateTheme";
+import useCertificatePDF from "./useCertificatePDF";
+import { useShareCertificateOnLinkedIn } from "./useShareCertificateOnLinkedIn";
 
 import type { CertificateType } from "~/types/certificate";
+
 interface CertificateProps {
   courseName: string;
   courseCompletionDate: string;
   courseExpiryDate?: string;
-  certData?: CertificateType;
+  certData: CertificateType;
   platformLogo?: string | null;
   backgroundImageUrl?: string | null;
+  canDownload: boolean;
+  canShare: boolean;
   onOpenCertificatePreview?: (data: {
     studentName: string;
     courseName: string;
@@ -18,44 +32,101 @@ interface CertificateProps {
   }) => void;
 }
 
+const ACTION_CLASS_NAME = "size-10 shrink-0 text-mds-text-secondary hover:text-mds-text";
+
 const Certificate = ({
   courseName,
   courseCompletionDate,
   courseExpiryDate,
   certData,
+  platformLogo,
+  backgroundImageUrl,
+  canDownload,
+  canShare,
   onOpenCertificatePreview,
 }: CertificateProps) => {
-  const handlePreviewClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-    if (onOpenCertificatePreview) {
-      onOpenCertificatePreview({
-        studentName: certData?.fullName || "Student Name",
-        courseName: certData?.courseTitle || courseName,
-        completionDate: courseCompletionDate,
-        expiryDate: courseExpiryDate,
-        certData: certData,
-      });
-    }
-  };
+  const { t } = useTranslation();
+  const language = useLanguageStore((state) => state.language);
+  const { downloadCertificatePdf, isPreparingDownload } = useCertificatePDF();
+  const { shareCertificateOnLinkedIn, isPreparingShare } = useShareCertificateOnLinkedIn();
+
+  const openPreview = () =>
+    onOpenCertificatePreview?.({
+      studentName: certData.fullName || "",
+      courseName: certData.courseTitle || courseName,
+      completionDate: courseCompletionDate,
+      expiryDate: courseExpiryDate,
+      certData,
+    });
 
   return (
-    <>
-      <div className="grid grid-cols-1 gap-4">
-        <div className="relative">
-          <Button
-            variant="outline"
-            className="border-black/60 flex min-h-24 text-neutral text-left max-w-56 items-center gap-2 border-2 p-3"
-            onClick={handlePreviewClick}
-          >
-            <CertificateTrophy className="min-h-10 min-w-10" />
-            <div className="flex flex-col pl-2 overflow-x-hidden">
-              <h3 className="body-sm-md font-semibold truncate">{courseName}</h3>
-              <h4 className="details">{courseCompletionDate}</h4>
-            </div>
-          </Button>
+    <article className={cn(PROFILE_CARD_CLASS_NAME, "flex flex-col gap-mds-16 p-mds-16")}>
+      <button
+        type="button"
+        onClick={openPreview}
+        aria-label={`${t("studentCertificateView.button.preview")}: ${courseName}`}
+        className="overflow-hidden rounded-mds-field border border-mds-border transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+      >
+        <span className="pointer-events-none block" aria-hidden="true">
+          <CertificateContent
+            studentName={certData.fullName || ""}
+            courseName={courseName}
+            completionDate={courseCompletionDate}
+            expiryDate={courseExpiryDate}
+            isModal
+            platformLogo={platformLogo}
+            backgroundImageUrl={backgroundImageUrl}
+            signatureImageUrl={certData.certificateSignatureUrl}
+            lang={language}
+            colorTheme={getCertificateColorTheme(certData.certificateFontColor)}
+            certificateId={certData.id}
+            courseVersion={certData.courseVersionNumber}
+          />
+        </span>
+      </button>
+      <div className="flex items-center gap-mds-12">
+        <div className="flex min-w-0 flex-1 flex-col gap-mds-4">
+          <h3 className="line-clamp-2 font-mds-display text-base font-semibold text-mds-text">
+            {courseName}
+          </h3>
+          <p className="text-xs text-mds-text-muted">
+            {t("profileView.certificateIssued", { date: courseCompletionDate })}
+            {" · "}
+            {courseExpiryDate
+              ? t("profileView.certificateValidUntil", { date: courseExpiryDate })
+              : t("profileView.certificateNoExpiry")}
+          </p>
         </div>
+        {canDownload && (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className={ACTION_CLASS_NAME}
+            disabled={isPreparingDownload}
+            aria-label={t("studentCertificateView.button.download")}
+            title={t("studentCertificateView.button.download")}
+            onClick={() => downloadCertificatePdf({ certificateId: certData.id, lang: language })}
+          >
+            <Download className="size-4" aria-hidden="true" />
+          </Button>
+        )}
+        {canShare && (
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className={ACTION_CLASS_NAME}
+            disabled={isPreparingShare}
+            aria-label={t("studentCertificateView.button.shareLinkedIn")}
+            title={t("studentCertificateView.button.shareLinkedIn")}
+            onClick={() => shareCertificateOnLinkedIn({ certificateId: certData.id, language })}
+          >
+            <Share2 className="size-4" aria-hidden="true" />
+          </Button>
+        )}
       </div>
-    </>
+    </article>
   );
 };
 

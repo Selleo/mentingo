@@ -27,6 +27,7 @@ export const defaultCertificateRenderTheme: CertificateRenderTheme = {
 export type BuildCertificateMarkupOptions = {
   studentName?: string;
   courseName?: string;
+  courseVersion?: string;
   completionDate?: string;
   expiryDate?: string;
   platformLogoUrl?: string | null;
@@ -64,6 +65,7 @@ const certificateTranslations = {
     expiryDate: "Wygasa",
     signature: "Podpis",
     certificateId: "ID certyfikatu",
+    courseVersion: "Wersja",
   },
   en: {
     documentTitle: "Certificate of completion",
@@ -80,6 +82,7 @@ const certificateTranslations = {
     expiryDate: "Expires",
     signature: "Signature",
     certificateId: "Certificate ID",
+    courseVersion: "Version",
   },
   de: {
     documentTitle: "Abschlusszertifikat",
@@ -96,6 +99,7 @@ const certificateTranslations = {
     expiryDate: "Läuft ab",
     signature: "Unterschrift",
     certificateId: "Zertifikat-ID",
+    courseVersion: "Version",
   },
   lt: {
     documentTitle: "Baigimo sertifikatas",
@@ -112,6 +116,7 @@ const certificateTranslations = {
     expiryDate: "Galioja iki",
     signature: "Parašas",
     certificateId: "Sertifikato ID",
+    courseVersion: "Versija",
   },
   cs: {
     documentTitle: "Certifikát o absolvování",
@@ -128,6 +133,7 @@ const certificateTranslations = {
     expiryDate: "Platí do",
     signature: "Podpis",
     certificateId: "ID certifikátu",
+    courseVersion: "Verze",
   },
   es: {
     documentTitle: "Certificado de finalización",
@@ -144,6 +150,7 @@ const certificateTranslations = {
     expiryDate: "Caduca",
     signature: "Firma",
     certificateId: "ID del certificado",
+    courseVersion: "Versión",
   },
   fr: {
     documentTitle: "Certificat de réussite",
@@ -160,6 +167,7 @@ const certificateTranslations = {
     expiryDate: "Expire le",
     signature: "Signature",
     certificateId: "ID du certificat",
+    courseVersion: "Version",
   },
 };
 
@@ -167,6 +175,7 @@ export function buildCertificateMarkup(options: BuildCertificateMarkupOptions): 
   const {
     studentName = "",
     courseName = "",
+    courseVersion = "",
     completionDate = "",
     expiryDate = "",
     platformLogoUrl,
@@ -229,6 +238,14 @@ export function buildCertificateMarkup(options: BuildCertificateMarkupOptions): 
         </p>
       </div>`
     : "";
+  const courseVersionMarkup = courseVersion
+    ? `<p
+        class="text-[16px] text-gray-600"
+        style="color:${escapeHtml(safeTheme.bodyTextColor)};"
+      >
+        ${escapeHtml(t.courseVersion)} ${escapeHtml(courseVersion)}
+      </p>`
+    : "";
   const certificateIdMarkup = certificateId
     ? `<p
         class="text-center whitespace-nowrap"
@@ -277,6 +294,7 @@ export function buildCertificateMarkup(options: BuildCertificateMarkupOptions): 
       >
         "${escapeHtml(courseName)}"
       </p>
+      ${courseVersionMarkup}
       <p
         class="text-[18px] text-gray-600"
         style="color:${escapeHtml(safeTheme.bodyTextColor)};"

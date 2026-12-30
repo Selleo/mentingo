@@ -19,5 +19,6 @@ export const getMfaEnforcedRoles = async (apiClient: FixtureApiClient) => {
     student: enforcedRoles.has(USER_ROLE.student),
     content_creator: enforcedRoles.has(USER_ROLE.contentCreator),
     trainer: enforcedRoles.has(SYSTEM_ROLE_SLUGS.TRAINER),
+    group_manager: enforcedRoles.has(SYSTEM_ROLE_SLUGS.GROUP_MANAGER),
   };
 };

@@ -20,6 +20,7 @@ export const ANNOUNCEMENT_SOURCE_TYPES = {
   COURSE_CHAT: "course_chat",
   QUIZ_GRADING: "quiz_grading",
   FORUM: "forum",
+  VOICE_USAGE: "voice_usage",
   TENANT_USER_CAPACITY: "tenant_user_capacity",
   CONTENT_MARKETPLACE_COURSE_UPDATE: "content_marketplace_course_update",
 } as const;

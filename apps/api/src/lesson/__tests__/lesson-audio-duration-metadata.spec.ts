@@ -66,7 +66,12 @@ describe("lesson audio duration metadata storage", () => {
     adminLessonService = Object.assign(Object.create(AdminLessonService.prototype), {
       fileService,
       adminLessonRepository,
-      masterCourseService: { assertCourseContentEditableByLessonId: jest.fn() },
+      masterCourseService: {
+        assertCourseContentEditableByLessonId: jest.fn(),
+        runLessonContentWrite: jest.fn((_lessonId: unknown, write: () => Promise<unknown>) =>
+          write(),
+        ),
+      },
       courseFeaturePolicyService: { assertCourseFeatureEnabledByLessonId: jest.fn() },
       searchIndexService: { refreshLesson: jest.fn() },
       buildMulterFileFromSignedUrl: async () => file,

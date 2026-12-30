@@ -6,8 +6,8 @@ import { useDownloadCompetenciesAttachment } from "~/api/mutations/useDownloadCo
 import { formatTrackNames } from "../utils/competenciesOverview.utils";
 import {
   REQUIREMENT_FILTER_VALUES,
-  getSubjectMessageKeys,
   getSubjectRequirements,
+  getSubjectSummaryKey,
   matchesRequirementFilter,
 } from "../utils/competencySubject.utils";
 
@@ -38,9 +38,7 @@ export function useCompetencySubject({
   const records = workspace.evidence;
   const personName = workspace.person?.name ?? t("competencies.archivedAccount");
   const trackNames = formatTrackNames(workspace.tracks);
-  const { summaryKey, statusKey } = getSubjectMessageKeys(assessment);
-  const summaryMessage = t(summaryKey);
-  const statusMessage = t(statusKey);
+  const summaryMessage = t(getSubjectSummaryKey(assessment));
   const { activeDefinitions, canInspectCompetencies, hasNoTrack, requirementRows } =
     getSubjectRequirements(workspace, userId, canManage);
   const visibleRequirementRows = requirementRows.filter((row) =>
@@ -72,7 +70,6 @@ export function useCompetencySubject({
     hasNoTrack,
     requirementRows,
     visibleRequirementRows,
-    statusMessage,
     workspace,
     subjectId,
     userId,

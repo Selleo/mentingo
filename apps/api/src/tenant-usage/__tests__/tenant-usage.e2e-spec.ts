@@ -252,7 +252,8 @@ describe("Tenant usage (e2e)", () => {
       ).not.toHaveProperty("health");
     });
 
-    it("hides usage from keys of other organizations", async () => {
+    it("hides usage from non-managing keys when another organization exists", async () => {
+      await arrangeOrganization("other", { userCount: 1 });
       const { apiKey } = await issueIntegrationKey({
         app,
         dbAdmin: context.dbAdmin,

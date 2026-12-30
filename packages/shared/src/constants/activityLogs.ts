@@ -39,6 +39,10 @@ export const ACTIVITY_LOG_ACTION_TYPES = {
   COMPLETE_SCORM: "complete_scorm",
   EXPORT: "export",
   IMPORT: "import",
+  START_COURSE_DRAFT: "start_course_draft",
+  PUBLISH_COURSE_VERSION: "publish_course_version",
+  DISCARD_COURSE_DRAFT: "discard_course_draft",
+  FORCE_COURSE_VERSION_SWITCH: "force_course_version_switch",
 } as const;
 
 export type ActivityLogActionType =

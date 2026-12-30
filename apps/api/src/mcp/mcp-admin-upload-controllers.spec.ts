@@ -115,12 +115,16 @@ const routes = [
   },
 ] as const;
 
+function settingsControllerForUpload(settingsService: SettingsService) {
+  return new SettingsController(settingsService, {} as never, {} as never);
+}
+
 describe("MCP administrative native upload controller boundaries", () => {
   afterEach(() => jest.restoreAllMocks());
 
   it.each(routes)("dispatches a bound $asset upload through native validation", async (route) => {
     const upload = jest.fn();
-    const controller = new SettingsController({
+    const controller = settingsControllerForUpload({
       [route.service]: upload,
     } as unknown as SettingsService);
     const validate = jest.spyOn(FileGuard, "validateFile").mockResolvedValue({
@@ -142,7 +146,7 @@ describe("MCP administrative native upload controller boundaries", () => {
     "rejects omitted files, changed metadata and unrelated fields for $asset",
     async (route) => {
       const upload = jest.fn();
-      const controller = new SettingsController({
+      const controller = settingsControllerForUpload({
         [route.service]: upload,
       } as unknown as SettingsService);
       const grant = platformGrant(route.asset);
@@ -168,7 +172,9 @@ describe("MCP administrative native upload controller boundaries", () => {
 
   it("rejects declared MIME that does not match the detected bytes before storing branding", async () => {
     const uploadPlatformLogo = jest.fn();
-    const controller = new SettingsController({ uploadPlatformLogo } as unknown as SettingsService);
+    const controller = settingsControllerForUpload({
+      uploadPlatformLogo,
+    } as unknown as SettingsService);
     const jpegBytes = await sharp({
       create: { width: 1, height: 1, channels: 3, background: "#ffffff" },
     })
@@ -187,7 +193,7 @@ describe("MCP administrative native upload controller boundaries", () => {
 
   it("binds public document names and retains the native document size limit", async () => {
     const uploadLoginPageFile = jest.fn();
-    const controller = new SettingsController({
+    const controller = settingsControllerForUpload({
       uploadLoginPageFile,
     } as unknown as SettingsService);
     const validate = jest.spyOn(FileGuard, "validateFile").mockResolvedValue({
@@ -278,7 +284,9 @@ describe("MCP administrative native upload controller boundaries", () => {
 
   it("keeps native logo removal and profile metadata updates available without a grant", async () => {
     const uploadPlatformLogo = jest.fn();
-    const settings = new SettingsController({ uploadPlatformLogo } as unknown as SettingsService);
+    const settings = settingsControllerForUpload({
+      uploadPlatformLogo,
+    } as unknown as SettingsService);
     await settings.updatePlatformLogo(null, actor, request());
     expect(uploadPlatformLogo).toHaveBeenCalledWith(null, actor);
     const updateUserProfile = jest.fn();

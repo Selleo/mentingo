@@ -124,15 +124,19 @@ export class CourseController {
     request: [
       { type: "query", name: "id", schema: UUIDSchema, required: true },
       { type: "query", name: "language", schema: supportedLanguagesSchema },
+      { type: "query", name: "courseVersionId", schema: UUIDSchema, required: false },
     ],
     response: baseResponse(commonShowBetaCourseSchema),
   })
   async getBetaCourseById(
     @Query("id") id: UUIDType,
     @Query("language") language: SupportedLanguages,
+    @Query("courseVersionId") courseVersionId: UUIDType | undefined,
     @CurrentUser() currentUser: CurrentUserType,
   ): Promise<BaseResponse<CommonShowBetaCourse>> {
-    return new BaseResponse(await this.courseService.getBetaCourseById(id, language, currentUser));
+    return new BaseResponse(
+      await this.courseService.getBetaCourseById(id, language, currentUser, courseVersionId),
+    );
   }
 
   @Post()

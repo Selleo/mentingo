@@ -4,6 +4,8 @@ import { PERMISSIONS } from "@repo/shared";
 import request from "supertest";
 
 import { PermissionsGuard } from "src/common/guards/permissions.guard";
+import { InstallationSigningService } from "src/integration/installation-signing.service";
+import { REDIS_CLIENT } from "src/redis/redis.tokens";
 import { DEFAULT_GLOBAL_SETTINGS } from "src/settings/constants/settings.constants";
 import { SettingsController } from "src/settings/settings.controller";
 import { SettingsService } from "src/settings/settings.service";
@@ -22,6 +24,8 @@ describe("Settings support-mode boundaries", () => {
     const module = await Test.createTestingModule({
       controllers: [SettingsController],
       providers: [
+        { provide: InstallationSigningService, useValue: {} },
+        { provide: REDIS_CLIENT, useValue: {} },
         {
           provide: SettingsService,
           useValue: { updateGlobalPublicCoursePreviewEnabled, updateUserSettings },

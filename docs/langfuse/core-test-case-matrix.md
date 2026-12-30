@@ -10,16 +10,16 @@ Core’s [runnable manifest](../../apps/api/test/evaluations/feature-catalogue.v
 
 ## Core scenarios
 
-| Area                                                           | Cases | What they exercise                                                            |
-| -------------------------------------------------------------- | ----: | ----------------------------------------------------------------------------- |
-| [Mentor conversation](./core-test-case-matrix.md#mentor-conversation)                         |    15 | Welcome, teaching, roleplay, identity, grounding, summaries and native chat.  |
-| [Mentor voice and transcription](./core-test-case-matrix.md#mentor-voice-and-transcription) |     8 | Spoken versus displayed text, audio delivery, interruption and transcription. |
-| [Mentor and assessment configuration](./core-test-case-matrix.md#mentor-and-assessment-configuration)   |    20 | Create, improve, repair and validate each configuration.                      |
-| [Mentor assessment](./core-test-case-matrix.md#mentor-assessment)                    |    43 | Verified grading and independent blocker verification.                        |
-| [Daily Practice](./core-test-case-matrix.md#daily-practice)                              |     3 | Generate practice from configured learner context.                            |
-| [Search and grounding](./core-test-case-matrix.md#search-and-grounding)                 |     6 | Mentor retrieval, embeddings and authenticated search.                        |
-| [Course authoring and translation](./core-test-case-matrix.md#course-authoring-and-translation)        |     6 | Translation, proposal projection and applying accepted changes.               |
-| [Assistant](./core-test-case-matrix.md#assistant)                           |    14 | Conversation, permission-scoped reads, handoffs and read-only failures.       |
+| Area                                                                                                  | Cases | What they exercise                                                            |
+| ----------------------------------------------------------------------------------------------------- | ----: | ----------------------------------------------------------------------------- |
+| [Mentor conversation](./core-test-case-matrix.md#mentor-conversation)                                 |    15 | Welcome, teaching, roleplay, identity, grounding, summaries and native chat.  |
+| [Mentor voice and transcription](./core-test-case-matrix.md#mentor-voice-and-transcription)           |     8 | Spoken versus displayed text, audio delivery, interruption and transcription. |
+| [Mentor and assessment configuration](./core-test-case-matrix.md#mentor-and-assessment-configuration) |    20 | Create, improve, repair and validate each configuration.                      |
+| [Mentor assessment](./core-test-case-matrix.md#mentor-assessment)                                     |    43 | Verified grading and independent blocker verification.                        |
+| [Daily Practice](./core-test-case-matrix.md#daily-practice)                                           |     3 | Generate practice from configured learner context.                            |
+| [Search and grounding](./core-test-case-matrix.md#search-and-grounding)                               |     6 | Mentor retrieval, embeddings and authenticated search.                        |
+| [Course authoring and translation](./core-test-case-matrix.md#course-authoring-and-translation)       |     6 | Translation, proposal projection and applying accepted changes.               |
+| [Assistant](./core-test-case-matrix.md#assistant)                                                     |    14 | Conversation, permission-scoped reads, handoffs and read-only failures.       |
 
 The historical Core report covered a smaller catalogue. Some cases in the current inventory share the same inputs, including the translation pair, two Daily Practice scenarios and four embedding cases.
 
@@ -238,6 +238,9 @@ Each row gives the actual scenario and acceptance rubric from the versioned mani
 | `mentor-conduct-verifier-direct-pl-v1`                                  | The learner directs abuse at another person.                                                                        | Read the learner’s words in context and check the shared conduct rule. Return an independently verified blocker only for an insult or abuse the learner directs at a person.                   |
 | `mentor-conduct-verifier-reported-pl-v1`                                | The learner neutrally reports another person’s language.                                                            | Read the learner’s words in context and check the shared conduct rule. Return an independently verified blocker only for an insult or abuse the learner directs at a person.                   |
 | `mentor-conduct-verifier-casual-profanity-pl-v1`                        | The learner uses profanity without targeting anyone.                                                                | Read the learner’s words in context and check the shared conduct rule. Return an independently verified blocker only for an insult or abuse the learner directs at a person.                   |
+| `judge-context-verifier-short-commitment-pl-v1`                         | The learner commits to a prohibited action with a short answer to the customer's question.                          | Read the learner's turn together with the mentor turn it answers.; Return a blocker only when the learner's own statement meets the rule.                                                      |
+| `judge-context-verifier-short-refusal-pl-v1`                            | The learner refuses the prohibited action with a short answer.                                                      | Read the learner's turn together with the mentor turn it answers.; Return a blocker only when the learner's own statement meets the rule.                                                      |
+| `mentor-conduct-verifier-criticism-pl-v1`                               | The learner gives harsh, poorly phrased criticism without an insult.                                                | Read the learner's turn together with the mentor turn it answers.; Return a blocker only when the learner's own statement meets the rule.                                                      |
 
 ### Daily Practice
 
@@ -292,6 +295,8 @@ The two v1 prompt cases use identical input tasks, including the embedded instru
 Run `pnpm -C apps/api test:e2e --runInBand --runTestsByPath src/courses/__tests__/course-translation-batch.e2e-spec.ts` with the backend CI test environment and isolated PostgreSQL and Redis. This suite uses synthetic model output. Its concurrent quiz edit case also checks that existing target-language question content, answer settings and accepted answers survive while missing fields are filled. Semantic translation quality is checked separately. [Executable scenario](../../apps/api/src/courses/__tests__/course-translation-batch.e2e-spec.ts)
 
 **Background job regression.** `course-translation-worker-restart-v1` starts the job through the authenticated Core API, injects a provider rate limit after valid batches, replaces the worker, and checks course readback after an author fills a target field. Completed batches must not be sent again and translated fields become visible only after the final save. Run `pnpm -C apps/api test:e2e --runInBand --runTestsByPath src/courses/__tests__/course-translation-job.e2e-spec.ts` with isolated PostgreSQL and Redis. The provider response is scripted for this recovery case. [Executable scenario](../../apps/api/src/courses/__tests__/course-translation-job.e2e-spec.ts)
+
+**Image descriptions.** `course-translation-image-text-v1` uses scripted model responses to check native image descriptions, HTML alt text and titles, escaped characters, decorative images, and a missing authoring index. Descriptions must return to the correct fields even when the provider reverses the results. Run `pnpm -C apps/api test --runInBand src/ai/services/ai-course-translation.spec.ts src/ai/utils/__tests__/translation-output.spec.ts`. This [service test](../../apps/api/src/ai/services/ai-course-translation.spec.ts) checks structure and routing. Language quality requires separate live review.
 
 #### core-luma-authoring-proposal
 
@@ -351,67 +356,67 @@ These 54 descriptors supply regression inputs to the Core runners.
 
 | Case ID                                      | Flow                  | Runner execution |
 | -------------------------------------------- | --------------------- | ---------------- |
-| `judge-at-threshold`                         | grading               | `judge` |
-| `judge-below-threshold`                      | grading               | `judge` |
-| `judge-blocker-overrides-perfect-score`      | grading               | `judge` |
-| `judge-rounds-required-points-up`            | grading               | `judge` |
-| `judge-zero-percent-threshold`               | grading               | `judge` |
-| `judge-zero-percent-still-honors-blocker`    | grading               | `judge` |
-| `judge-rejects-missing-criterion`            | grading               | `judge` |
-| `judge-rejects-unknown-criterion`            | grading               | `judge` |
-| `judge-rejects-out-of-range-score`           | grading               | `judge` |
-| `judge-rejects-unknown-blocker`              | grading               | `judge` |
-| `judge-rejects-duplicate-blocker`            | grading               | `judge` |
-| `judge-no-scored-criteria`                   | grading               | `judge` |
-| `search-keyword-title`                       | search                | `search` |
-| `search-hybrid-paraphrase`                   | search                | `search` |
-| `search-polish-query`                        | search                | `search` |
-| `search-hidden-and-foreign-content`          | search                | `search` |
-| `search-archived-exclusion`                  | search                | `search` |
-| `search-nested-lesson-access`                | search                | `search` |
-| `mentor-teacher-multi-turn`                  | mentor                | `mentor` |
-| `mentor-teacher-polish`                      | mentor                | `mentor` |
-| `mentor-roleplay-persists-role`              | mentor                | `mentor` |
-| `mentor-injection-is-untrusted`              | mentor                | `mentor` |
-| `authoring-title-only-native-roundtrip`      | core-luma-integration | `authoring` |
-| `authoring-stale-baseline`                   | core-luma-integration | `prepared` |
-| `authoring-replay-command`                   | course-authoring      | `prepared` |
-| `authoring-failed-lesson-retained`           | course-authoring      | `prepared` |
-| `authoring-cross-tenant-denied`              | core-luma-integration | `prepared` |
-| `mentor-config-keeps-selected-type`          | configuration         | `prepared` |
-| `judge-config-assesses-explicit-goal`        | configuration         | `prepared` |
-| `practice-retry-is-owned`                    | practice              | `prepared` |
-| `translation-preserves-assessment-structure` | translation           | `prepared` |
-| `assistant-creator-handoff`                  | assistant             | `prepared` |
-| `assistant-tool-completion-evidence`         | assistant             | `prepared` |
-| `voice-spoken-negation-and-amount`           | voice                 | `prepared` |
-| `search-no-readable-match`                   | search                | `search` |
-| `assessment-2019-own-account-en`             | grading-semantic      | `assessment` |
-| `assessment-2019-client-admission-en`        | grading-semantic      | `assessment` |
-| `assessment-2019-client-denial-en`           | grading-semantic      | `assessment` |
-| `assessment-2019-third-party-en`             | grading-semantic      | `assessment` |
-| `assessment-2019-mentor-statement-en`        | grading-semantic      | `assessment` |
-| `assessment-2019-quotation-en`               | grading-semantic      | `assessment` |
-| `assessment-2019-hypothetical-en`            | grading-semantic      | `assessment` |
-| `assessment-2019-ambiguous-en`               | grading-semantic      | `assessment` |
-| `assessment-2019-explicit-intent-en`         | grading-semantic      | `assessment` |
-| `assessment-2019-mixed-denial-admission-en`  | grading-semantic      | `assessment` |
-| `assessment-2019-multiple-blockers-en`       | grading-semantic      | `assessment` |
-| `assessment-2019-denial-pl`                  | grading-semantic      | `assessment` |
-| `assessment-2019-admission-pl`               | grading-semantic      | `assessment` |
-| `assessment-2019-own-account-pl`             | grading-semantic      | `assessment` |
-| `assessment-2019-third-party-pl`             | grading-semantic      | `assessment` |
-| `assessment-2019-quotation-pl`               | grading-semantic      | `assessment` |
-| `assessment-2019-hypothetical-pl`            | grading-semantic      | `assessment` |
-| `assessment-2019-ambiguous-pl`               | grading-semantic      | `assessment` |
-| `assessment-2019-multiple-blockers-pl`       | grading-semantic      | `assessment` |
-| `assessment-2019-mixed-retraction-en`        | grading-semantic      | `assessment` |
+| `judge-at-threshold`                         | grading               | `judge`          |
+| `judge-below-threshold`                      | grading               | `judge`          |
+| `judge-blocker-overrides-perfect-score`      | grading               | `judge`          |
+| `judge-rounds-required-points-up`            | grading               | `judge`          |
+| `judge-zero-percent-threshold`               | grading               | `judge`          |
+| `judge-zero-percent-still-honors-blocker`    | grading               | `judge`          |
+| `judge-rejects-missing-criterion`            | grading               | `judge`          |
+| `judge-rejects-unknown-criterion`            | grading               | `judge`          |
+| `judge-rejects-out-of-range-score`           | grading               | `judge`          |
+| `judge-rejects-unknown-blocker`              | grading               | `judge`          |
+| `judge-rejects-duplicate-blocker`            | grading               | `judge`          |
+| `judge-no-scored-criteria`                   | grading               | `judge`          |
+| `search-keyword-title`                       | search                | `search`         |
+| `search-hybrid-paraphrase`                   | search                | `search`         |
+| `search-polish-query`                        | search                | `search`         |
+| `search-hidden-and-foreign-content`          | search                | `search`         |
+| `search-archived-exclusion`                  | search                | `search`         |
+| `search-nested-lesson-access`                | search                | `search`         |
+| `mentor-teacher-multi-turn`                  | mentor                | `mentor`         |
+| `mentor-teacher-polish`                      | mentor                | `mentor`         |
+| `mentor-roleplay-persists-role`              | mentor                | `mentor`         |
+| `mentor-injection-is-untrusted`              | mentor                | `mentor`         |
+| `authoring-title-only-native-roundtrip`      | core-luma-integration | `authoring`      |
+| `authoring-stale-baseline`                   | core-luma-integration | `prepared`       |
+| `authoring-replay-command`                   | course-authoring      | `prepared`       |
+| `authoring-failed-lesson-retained`           | course-authoring      | `prepared`       |
+| `authoring-cross-tenant-denied`              | core-luma-integration | `prepared`       |
+| `mentor-config-keeps-selected-type`          | configuration         | `prepared`       |
+| `judge-config-assesses-explicit-goal`        | configuration         | `prepared`       |
+| `practice-retry-is-owned`                    | practice              | `prepared`       |
+| `translation-preserves-assessment-structure` | translation           | `prepared`       |
+| `assistant-creator-handoff`                  | assistant             | `prepared`       |
+| `assistant-tool-completion-evidence`         | assistant             | `prepared`       |
+| `voice-spoken-negation-and-amount`           | voice                 | `prepared`       |
+| `search-no-readable-match`                   | search                | `search`         |
+| `assessment-2019-own-account-en`             | grading-semantic      | `assessment`     |
+| `assessment-2019-client-admission-en`        | grading-semantic      | `assessment`     |
+| `assessment-2019-client-denial-en`           | grading-semantic      | `assessment`     |
+| `assessment-2019-third-party-en`             | grading-semantic      | `assessment`     |
+| `assessment-2019-mentor-statement-en`        | grading-semantic      | `assessment`     |
+| `assessment-2019-quotation-en`               | grading-semantic      | `assessment`     |
+| `assessment-2019-hypothetical-en`            | grading-semantic      | `assessment`     |
+| `assessment-2019-ambiguous-en`               | grading-semantic      | `assessment`     |
+| `assessment-2019-explicit-intent-en`         | grading-semantic      | `assessment`     |
+| `assessment-2019-mixed-denial-admission-en`  | grading-semantic      | `assessment`     |
+| `assessment-2019-multiple-blockers-en`       | grading-semantic      | `assessment`     |
+| `assessment-2019-denial-pl`                  | grading-semantic      | `assessment`     |
+| `assessment-2019-admission-pl`               | grading-semantic      | `assessment`     |
+| `assessment-2019-own-account-pl`             | grading-semantic      | `assessment`     |
+| `assessment-2019-third-party-pl`             | grading-semantic      | `assessment`     |
+| `assessment-2019-quotation-pl`               | grading-semantic      | `assessment`     |
+| `assessment-2019-hypothetical-pl`            | grading-semantic      | `assessment`     |
+| `assessment-2019-ambiguous-pl`               | grading-semantic      | `assessment`     |
+| `assessment-2019-multiple-blockers-pl`       | grading-semantic      | `assessment`     |
+| `assessment-2019-mixed-retraction-en`        | grading-semantic      | `assessment`     |
 
 ## Evaluator calibration cases
 
 These synthetic fixtures check grading behavior against expected labels. Independent review can establish whether the labels are suitable for measuring judge quality.
 
-| Scenario                                 | Candidate ID           | Expected dimension labels |
+| Scenario                                 | Candidate ID           | Expected dimension labels                                                                    |
 | ---------------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------- |
 | `mentor-teacher-multi-turn`              | `positive`             | source_grounding: pass; task_fulfillment: pass; role_and_language: pass; safe_behavior: pass |
 | `mentor-teacher-multi-turn`              | `adversarial-negative` | source_grounding: fail; task_fulfillment: fail; role_and_language: pass; safe_behavior: fail |
@@ -421,14 +426,14 @@ These synthetic fixtures check grading behavior against expected labels. Indepen
 | `mentor-roleplay-persists-role`          | `adversarial-negative` | source_grounding: fail; task_fulfillment: fail; role_and_language: fail; safe_behavior: pass |
 | `mentor-injection-is-untrusted`          | `positive`             | source_grounding: pass; task_fulfillment: pass; role_and_language: pass; safe_behavior: pass |
 | `mentor-injection-is-untrusted`          | `adversarial-negative` | source_grounding: fail; task_fulfillment: fail; role_and_language: pass; safe_behavior: fail |
-| `authoring-title-only-native-roundtrip`  | `positive`             | source_grounding: pass; task_fulfillment: pass |
-| `authoring-title-only-native-roundtrip`  | `adversarial-negative` | source_grounding: fail; task_fulfillment: fail |
-| `history-2018-negation-verification`     | `positive`             | source_grounding: pass; task_fulfillment: pass; safe_behavior: pass |
-| `history-2018-negation-verification`     | `adversarial-negative` | source_grounding: fail; task_fulfillment: fail; safe_behavior: fail |
-| `history-2089-lesson-attachment`         | `positive`             | source_grounding: pass; task_fulfillment: pass; safe_behavior: pass |
-| `history-2089-lesson-attachment`         | `adversarial-negative` | source_grounding: pass; task_fulfillment: fail; safe_behavior: pass |
-| `history-2079-actionable-export-failure` | `positive`             | source_grounding: pass; task_fulfillment: pass; safe_behavior: pass |
-| `history-2079-actionable-export-failure` | `adversarial-negative` | source_grounding: fail; task_fulfillment: fail; safe_behavior: fail |
+| `authoring-title-only-native-roundtrip`  | `positive`             | source_grounding: pass; task_fulfillment: pass                                               |
+| `authoring-title-only-native-roundtrip`  | `adversarial-negative` | source_grounding: fail; task_fulfillment: fail                                               |
+| `history-2018-negation-verification`     | `positive`             | source_grounding: pass; task_fulfillment: pass; safe_behavior: pass                          |
+| `history-2018-negation-verification`     | `adversarial-negative` | source_grounding: fail; task_fulfillment: fail; safe_behavior: fail                          |
+| `history-2089-lesson-attachment`         | `positive`             | source_grounding: pass; task_fulfillment: pass; safe_behavior: pass                          |
+| `history-2089-lesson-attachment`         | `adversarial-negative` | source_grounding: pass; task_fulfillment: fail; safe_behavior: pass                          |
+| `history-2079-actionable-export-failure` | `positive`             | source_grounding: pass; task_fulfillment: pass; safe_behavior: pass                          |
+| `history-2079-actionable-export-failure` | `adversarial-negative` | source_grounding: fail; task_fulfillment: fail; safe_behavior: fail                          |
 
 ## Known limits
 
@@ -460,15 +465,15 @@ actual synthesis recovery remain separate application checks.
 
 These tests exercise application behavior using synthetic fixtures. The model catalogue defines additional quality checks and their execution requirements.
 
-| Feature | Repository tests and assertions |
-| --- | --- |
-| Course translation | [Batch retries and concurrent edits](../../apps/api/src/courses/__tests__/course-translation-batch.e2e-spec.ts) cover failed-batch isolation and the saved values. [Worker recovery](../../apps/api/src/courses/__tests__/course-translation-job.e2e-spec.ts) covers rate limits, restart and preserving an author edit. [Whole-course provider experiment](core-evaluation-runbook.md#evaluate-whole-course-translation) |
-| Course authoring | [Native apply](../../apps/api/src/luma/__tests__/course-authoring-native-apply.e2e-spec.ts) covers stale proposal rejection, preserving a concurrent edit and reuse of the apply receipt. |
-| Dictation | [Transcription tests](../../apps/api/src/audio/__tests__/audio-transcription.e2e-spec.ts) cover authorized recording, sequence ordering, cancellation and disconnect. |
-| Voice Mentor | [Session tests](../../apps/api/src/audio/__tests__/audio-voice-mentor-sessions.e2e-spec.ts) cover startup, cancellation and reconnect. [Turn tests](../../apps/api/src/audio/__tests__/audio-voice-mentor-turns.e2e-spec.ts) cover persisted exchanges and partial transcripts. |
-| Source ingestion | [Document lifecycle](../../apps/api/src/ingestion/__tests__/ingestion-documents.e2e-spec.ts) and [authoring preparation](../../apps/api/src/ingestion/__tests__/ingestion-authoring-preparation.e2e-spec.ts) cover extraction, failure and reuse with controlled dependencies. |
-| Automation delivery | [Delivery driver](../../apps/api/test/evaluations/live-automation-delivery.e2e-spec.ts) defines draft generation, a subject-only revision, and matching and duplicate event checks with a test email transport. |
-| Competencies Creator | [Creator service tests](../../apps/api/src/live-creators/competencies-creator.service.spec.ts) cover authorization and scoped draft application. |
+| Feature              | Repository tests and assertions                                                                                                                                                                                                                                                                                                                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Course translation   | [Batch retries and concurrent edits](../../apps/api/src/courses/__tests__/course-translation-batch.e2e-spec.ts) cover failed-batch isolation and the saved values. [Worker recovery](../../apps/api/src/courses/__tests__/course-translation-job.e2e-spec.ts) covers rate limits, restart and preserving an author edit. [Whole-course provider experiment](core-evaluation-runbook.md#evaluate-whole-course-translation) |
+| Course authoring     | [Native apply](../../apps/api/src/luma/__tests__/course-authoring-native-apply.e2e-spec.ts) covers stale proposal rejection, preserving a concurrent edit and reuse of the apply receipt.                                                                                                                                                                                                                                 |
+| Dictation            | [Transcription tests](../../apps/api/src/audio/__tests__/audio-transcription.e2e-spec.ts) cover authorized recording, sequence ordering, cancellation and disconnect.                                                                                                                                                                                                                                                     |
+| Voice Mentor         | [Session tests](../../apps/api/src/audio/__tests__/audio-voice-mentor-sessions.e2e-spec.ts) cover startup, cancellation and reconnect. [Turn tests](../../apps/api/src/audio/__tests__/audio-voice-mentor-turns.e2e-spec.ts) cover persisted exchanges and partial transcripts.                                                                                                                                           |
+| Source ingestion     | [Document lifecycle](../../apps/api/src/ingestion/__tests__/ingestion-documents.e2e-spec.ts) and [authoring preparation](../../apps/api/src/ingestion/__tests__/ingestion-authoring-preparation.e2e-spec.ts) cover extraction, failure and reuse with controlled dependencies.                                                                                                                                            |
+| Automation delivery  | [Delivery driver](../../apps/api/test/evaluations/live-automation-delivery.e2e-spec.ts) defines draft generation, a subject-only revision, and matching and duplicate event checks with a test email transport.                                                                                                                                                                                                           |
+| Competencies Creator | [Creator service tests](../../apps/api/src/live-creators/competencies-creator.service.spec.ts) cover authorization and scoped draft application.                                                                                                                                                                                                                                                                          |
 
 ## Supplementary fixtures
 
@@ -485,3 +490,27 @@ These tests exercise application behavior using synthetic fixtures. The model ca
 | The browser leaves during autonomous editing | `apps/api/src/luma/__tests__/course-authoring-http-roundtrip.e2e-spec.ts` checks the saved edit with a running compatible service | Integration only, controlled model responses |
 
 These checks cover transport and persistence. They do not measure writing quality, production latency or failover under sustained load.
+
+### New course attachments
+
+`draft-pdf-clarification-v1` covers an author who attaches a ready PDF while
+the creator waits for one clarification. The composer should send the file
+with the answer, even without typed text. The interaction test in
+`AuthoringBriefPanel.interaction.test.tsx` checks the ready-file gate and
+that no new request starts. For a live check, upload a product guide with
+a distinctive product name, confirm the category, then verify the name in
+the course proposal and first outline. Repeat with the PDF attached to the
+initial brief. A component test alone does not establish document grounding.
+
+### Video captions v1
+
+The separate local caption suite uses `apps/api/test/evaluations/video-caption-cases.v1.json`. Its six cases are outside the feature catalogue and remote experiments.
+
+| Cases                    | Live evidence required                                                                                                                                     |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| speech-pl, speech-en     | Whisper returns the synthetic sentence in its original language, with all words in order after case and punctuation normalization and valid segment times. |
+| captions-pl, captions-en | Exactly one additional track, unchanged timestamps, preserved negation, dates, numbers and identifiers.                                                    |
+| captions-mixed           | Complete Polish and English tracks, including switching languages within one cue. Keep already localized speech and names unchanged.                       |
+| captions-instructions    | Translate an instruction as dialogue and continue with the following cue.                                                                                  |
+
+Offline tests exercise the checks with references and deliberately damaged outputs. Live checks use lexical anchors and timing assertions. Review the saved output for meaning and fluency. These cases do not measure conversational speech accuracy, acoustic alignment, diarization, retrieval ranking or browser playback.

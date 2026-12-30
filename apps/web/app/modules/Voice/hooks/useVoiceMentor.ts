@@ -27,7 +27,7 @@ import type {
   MentorSpeechAlignment,
   MentorSpeechPresentation,
 } from "../voice-mentor-presentation.types";
-import type { VoiceMentorTarget } from "@repo/shared";
+import type { AudioEntitlementPayload, VoiceMentorTarget } from "@repo/shared";
 import type { Dispatch, SetStateAction } from "react";
 import type { Socket } from "socket.io-client";
 
@@ -38,6 +38,7 @@ type VoiceMentorProps = {
   onLearnerTranscription?: (revision: LearnerTranscriptRevision) => void;
   onMentorResponseDelta?: (text: string) => void;
   onMentorResponseCompleted?: (text: string) => void;
+  onVoiceBlocked?: () => void;
   onAudioStarted?: () => void;
   onAudioOutputCompleted?: () => void;
   onAudioInterrupted?: () => void;
@@ -52,6 +53,7 @@ export function useVoiceMentor({
   onLearnerTranscription,
   onMentorResponseDelta,
   onMentorResponseCompleted,
+  onVoiceBlocked,
   onAudioStarted,
   onAudioOutputCompleted,
   onAudioInterrupted,
@@ -77,6 +79,15 @@ export function useVoiceMentor({
   const showErrorToastRef = useRef<(translationKey: string) => void>(() => undefined);
   const { t } = useTranslation();
   const { toast } = useToast();
+  const blockedRef = useRef(false);
+  const [voiceNotice, setVoiceNotice] = useState<"grace" | "ended" | "unavailable" | null>(null);
+  useEffect(() => {
+    setVoiceNotice(null);
+  }, [voiceTarget.lessonId, voiceTarget.practiceSessionId, voiceTarget.threadId]);
+  const onBlockedRef = useRef(onVoiceBlocked);
+  useEffect(() => {
+    onBlockedRef.current = onVoiceBlocked;
+  }, [onVoiceBlocked]);
 
   const [isRecording, setIsRecording] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
@@ -130,6 +141,15 @@ export function useVoiceMentor({
 
   useEffect(() => {
     showErrorToastRef.current = (translationKey: string) => {
+      if (translationKey === "voiceLimits.warning") {
+        toast({
+          title: t("voiceLimits.name"),
+          description: t(translationKey),
+          className:
+            "rounded-mds-card border-mds-border bg-mds-bg-surface py-4 pl-4 pr-10 text-mds-text shadow-md [&_[toast-close]]:opacity-100",
+        });
+        return;
+      }
       toast({
         variant: "destructive",
         description: t(translationKey),
@@ -280,11 +300,27 @@ export function useVoiceMentor({
       onAudioInterrupted: () => onAudioInterruptedRef.current?.(),
     });
 
+    const handleEntitlement = ({ state }: AudioEntitlementPayload) => {
+      if (state === "blocked") {
+        if (blockedRef.current) return;
+        blockedRef.current = true;
+        setVoiceNotice((current) => (current === "grace" ? "ended" : "unavailable"));
+        void teardownVoiceMentorCapture().catch(() => undefined);
+        onBlockedRef.current?.();
+      }
+      if (state === "active" || state === "warning") setVoiceNotice(null);
+      if (state === "warning") showErrorToastRef.current("voiceLimits.warning");
+      if (state === "grace") {
+        setVoiceNotice("grace");
+      }
+    };
+    socketRef.current.on(VOICE_SOCKET_EVENT.ENTITLEMENT, handleEntitlement);
     for (const event of SUPPORTED_VOICE_MENTOR_SOCKET_EVENTS) {
       socketRef.current.on(event, handlers[event]);
     }
 
     return () => {
+      socketRef.current?.off(VOICE_SOCKET_EVENT.ENTITLEMENT, handleEntitlement);
       for (const event of SUPPORTED_VOICE_MENTOR_SOCKET_EVENTS) {
         socketRef.current?.off(event, handlers[event]);
       }
@@ -302,6 +338,7 @@ export function useVoiceMentor({
 
   const beginVoiceMentorCapture = async () => {
     if (!streamerRef.current || !audioPlayerRef.current) return false;
+    blockedRef.current = false;
     setIsStarting(true);
     setConnectionState(VOICE_CONNECTION_STATE.CONNECTED);
     setRecoveryErrorCode(null);
@@ -319,6 +356,8 @@ export function useVoiceMentor({
         ...voiceTarget,
       });
 
+      if (blockedRef.current) return false;
+      setVoiceNotice((current) => (current === "grace" ? current : null));
       setIsRecording(true);
       setIsMuted(false);
       return true;
@@ -349,6 +388,7 @@ export function useVoiceMentor({
 
     try {
       await streamerRef.current.stop();
+      setVoiceNotice(null);
       setIsRecording(false);
       setIsMuted(false);
       return true;
@@ -379,6 +419,7 @@ export function useVoiceMentor({
   const cancelVoiceMentor = async () => {
     try {
       await teardownVoiceMentorCapture();
+      setVoiceNotice(null);
       setConnectionState(VOICE_CONNECTION_STATE.CONNECTED);
       setRecoveryErrorCode(null);
       return true;
@@ -402,6 +443,8 @@ export function useVoiceMentor({
   };
 
   return {
+    voiceNotice,
+    dismissVoiceNotice: () => setVoiceNotice(null),
     isRecording,
     isStarting,
     isMuted,

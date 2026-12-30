@@ -5,10 +5,16 @@ import {
   type SupportedLanguages,
 } from "@repo/shared";
 import { and, eq, isNotNull, sql } from "drizzle-orm";
+import { match } from "ts-pattern";
 
 import { DatabasePg, type UUIDType } from "src/common";
 import { getGroupManagerCourseScopeCondition } from "src/common/permissions/group-manager-scope.utils";
 import { activeLearningState } from "src/course-repetition/course-learning-state.sql";
+import {
+  authoringCourseLocales,
+  COURSE_VERSION_VIEWERS,
+  chaptersOfCourseVersion,
+} from "src/course-versions/course-version.sql";
 import { LESSON_TYPES } from "src/lesson/lesson.type";
 import { LocalizationService } from "src/localization/localization.service";
 import { quizAwaitingReview } from "src/quiz/quiz-awaiting-review.sql";
@@ -20,7 +26,7 @@ import {
   categories,
   chapters,
   courses,
-  coursesSummaryStats,
+  courseVersions,
   groupCourses,
   lessons,
   studentChapterProgress,
@@ -40,7 +46,9 @@ import {
   courseHasFreeChaptersSql,
 } from "../utils/course-summary-sql";
 
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import type { CurrentUserType } from "src/common/types/current-user.type";
+import type { CourseVersionViewer } from "src/course-versions/course-version.types";
 import type { LessonForChapterSchema } from "src/lesson/lesson.schema";
 import type { ProgressStatus } from "src/utils/types/progress.type";
 
@@ -100,6 +108,7 @@ export class CourseDetailRepository {
     userId: UUIDType,
     language: SupportedLanguages,
     useExactLanguage: boolean,
+    viewer: CourseVersionViewer,
   ) {
     const [course] = await this.db
       .select({
@@ -120,7 +129,7 @@ export class CourseDetailRepository {
           ? this.localizationService.getFieldByLanguage(courses.description, language)
           : this.localizationService.getLocalizedSqlField(courses.description, language),
         learningOutcomes: localizedLearningOutcomesSql(language, !useExactLanguage),
-        courseChapterCount: countedChapterCountSql(),
+        courseChapterCount: countedChapterCountSql(viewer),
         completedChapterCount: sql<number>`CASE WHEN ${studentCourses.status} = ${COURSE_ENROLLMENT.ENROLLED} THEN COALESCE(${studentCourses.finishedChapterCount}, 0) ELSE 0 END`,
         enrolled: sql<boolean>`CASE WHEN ${studentCourses.status} = ${COURSE_ENROLLMENT.ENROLLED} THEN TRUE ELSE FALSE END`,
         isCompleted: studentCourseCompletedSql(),
@@ -135,7 +144,7 @@ export class CourseDetailRepository {
         authorId: courses.authorId,
         authorMetadata: courses.authorMetadata,
         hasCertificate: courses.hasCertificate,
-        hasFreeChapter: courseHasFreeChaptersSql(),
+        hasFreeChapter: courseHasFreeChaptersSql(viewer),
         stripeProductId: courses.stripeProductId,
         stripePriceId: courses.stripePriceId,
         availableLocales: sql<SupportedLanguages[]>`${courses.availableLocales}`,
@@ -148,7 +157,6 @@ export class CourseDetailRepository {
       })
       .from(courses)
       .leftJoin(categories, eq(courses.categoryId, categories.id))
-      .leftJoin(coursesSummaryStats, eq(courses.id, coursesSummaryStats.courseId))
       .leftJoin(
         studentCourses,
         and(eq(courses.id, studentCourses.courseId), eq(studentCourses.studentId, userId)),
@@ -165,17 +173,22 @@ export class CourseDetailRepository {
     return course;
   }
 
-  /** Chapters with the student's progress; lessons of paid chapters are blocked until enrolled. */
+  /**
+   * Chapters with the student's progress; lessons of paid chapters are blocked until enrolled.
+   * Editors read titles in the exact language, which may exist only in the draft they read.
+   */
   async findCourseChaptersWithProgress(
     courseId: UUIDType,
     userId: UUIDType,
     language: SupportedLanguages,
     isEnrolled: boolean,
+    viewer: CourseVersionViewer,
+    useExactLanguage: boolean,
   ) {
     return this.db
       .select({
         id: chapters.id,
-        title: this.localizationService.getLocalizedSqlField(chapters.title, language),
+        title: this.localizedTitle(chapters.title, language, useExactLanguage),
         isSubmitted: sql<boolean>`
           EXISTS (
             SELECT 1
@@ -225,10 +238,7 @@ export class CourseDetailRepository {
               FROM (
                 SELECT
                   ${lessons.id} AS id,
-                  ${this.localizationService.getLocalizedSqlField(
-                    lessons.title,
-                    language,
-                  )} AS title,
+                  ${this.localizedTitle(lessons.title, language, useExactLanguage)} AS title,
                   ${lessons.type} AS type,
                   ${lessons.displayOrder} AS "displayOrder",
                   ${lessons.isExternal} AS "isExternal",
@@ -301,8 +311,19 @@ export class CourseDetailRepository {
         and(eq(studentCourses.courseId, courseId), eq(studentCourses.studentId, userId)),
       )
       .innerJoin(courses, eq(courses.id, chapters.courseId))
-      .where(and(eq(chapters.courseId, courseId), isNotNull(chapters.title)))
+      .where(and(chaptersOfCourseVersion(courseId, viewer), isNotNull(chapters.title)))
       .orderBy(chapters.displayOrder);
+  }
+
+  private localizedTitle(
+    titleColumn: AnyPgColumn,
+    language: SupportedLanguages,
+    useExactLanguage: boolean,
+  ) {
+    return match(useExactLanguage)
+      .with(true, () => this.localizationService.getFieldByLanguage(titleColumn, language))
+      .with(false, () => this.localizationService.getLocalizedSqlField(titleColumn, language))
+      .exhaustive();
   }
 
   async findCourseVisibility(courseId: UUIDType, userId?: UUIDType) {
@@ -343,13 +364,13 @@ export class CourseDetailRepository {
         ),
         categoryId: categories.id,
         description: this.localizationService.getFieldByLanguage(courses.description, language),
-        courseChapterCount: countedChapterCountSql(),
+        courseChapterCount: countedChapterCountSql(COURSE_VERSION_VIEWERS.AUTHORING),
         status: courses.status,
         priceInCents: courses.priceInCents,
         currency: courses.currency,
         authorId: courses.authorId,
         hasCertificate: courses.hasCertificate,
-        availableLocales: sql<SupportedLanguages[]>`${courses.availableLocales}`,
+        availableLocales: authoringCourseLocales(courses.id),
         baseLanguage: sql<SupportedLanguages>`${courses.baseLanguage}`,
         originType: courses.originType,
         isContentReadonly: sql<boolean>`${courses.originType} = 'exported'`,
@@ -364,10 +385,16 @@ export class CourseDetailRepository {
     return course;
   }
 
-  async findAuthoringChapters(courseId: UUIDType, language: SupportedLanguages) {
+  async findAuthoringChapters(
+    courseId: UUIDType,
+    language: SupportedLanguages,
+    viewer: CourseVersionViewer = COURSE_VERSION_VIEWERS.AUTHORING,
+  ) {
     return this.db
       .select({
         id: chapters.id,
+        courseVersionId: chapters.courseVersionId,
+        versionMinor: courseVersions.minor,
         title: this.localizationService.getFieldByLanguage(chapters.title, language),
         displayOrder: sql<number>`${chapters.displayOrder}`,
         lessonCount: chapters.lessonCount,
@@ -385,8 +412,9 @@ export class CourseDetailRepository {
         `,
       })
       .from(chapters)
+      .innerJoin(courseVersions, eq(courseVersions.id, chapters.courseVersionId))
       .innerJoin(courses, eq(courses.id, chapters.courseId))
-      .where(and(eq(chapters.courseId, courseId), isNotNull(chapters.title)))
+      .where(and(chaptersOfCourseVersion(courseId, viewer), isNotNull(chapters.title)))
       .orderBy(chapters.displayOrder);
   }
 

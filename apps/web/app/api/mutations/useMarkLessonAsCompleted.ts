@@ -7,7 +7,7 @@ import { invalidateLearningPathProgressionData } from "~/api/utils/invalidateLea
 import { toast } from "~/components/ui/use-toast";
 
 import { ApiClient } from "../api-client";
-import { certificatesQueryOptions } from "../queries/useCertificates";
+import { getCertificatesQueryKey } from "../queries/useCertificates";
 
 import type { SupportedLanguages } from "@repo/shared";
 import type { CourseLearningIdentity } from "~/api/utils/course-learning-state.types";
@@ -34,7 +34,7 @@ export const useMarkLessonAsCompleted = (userId: string) => {
     onSuccess: async (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["lesson", variables.lessonId] });
       queryClient.invalidateQueries({ queryKey: ["lessonProgress", variables.lessonId] });
-      queryClient.invalidateQueries(certificatesQueryOptions({ userId }));
+      queryClient.invalidateQueries({ queryKey: getCertificatesQueryKey(userId) });
       queryClient.invalidateQueries({ queryKey: ["certificate", userId] });
       await invalidateLearningPathProgressionData();
     },

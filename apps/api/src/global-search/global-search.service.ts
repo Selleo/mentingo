@@ -245,6 +245,7 @@ export class GlobalSearchService {
         ...(match.matchedPassage
           ? {
               // Indexed text keeps source layout; collapse it so excerpts read as one line.
+              ...(match.matchedVideo ? { matchedVideo: match.matchedVideo } : {}),
               matchedPassage: match.matchedPassage.replace(/\s+/g, " ").trim(),
               matchedAttachmentFileName: match.matchedAttachmentFileName ?? null,
             }

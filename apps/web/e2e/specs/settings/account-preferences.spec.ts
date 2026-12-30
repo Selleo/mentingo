@@ -5,6 +5,7 @@ import { USER_ROLE } from "~/config/userRoles";
 import { SETTINGS_PAGE_HANDLES } from "../../data/settings/handles";
 import { TEST_PASSWORD } from "../../data/test-data/credentials.data";
 import { expect, test } from "../../fixtures/test.fixture";
+import { openSecuritySettingsFlow } from "../../flows/settings/open-security-settings.flow";
 import { openSettingsPageFlow } from "../../flows/settings/open-settings-page.flow";
 import { assertToastVariantVisible } from "../../utils/assert-toast-visible";
 import { markAllOnboardingComplete } from "../../utils/onboarding";
@@ -13,7 +14,7 @@ test("password form blocks submit for missing current password weak password and
   withWorkerPage,
 }) => {
   await withWorkerPage(USER_ROLE.student, async ({ page }) => {
-    await openSettingsPageFlow(page);
+    await openSecuritySettingsFlow(page);
 
     const saveButton = page.getByTestId(SETTINGS_PAGE_HANDLES.PASSWORD_SAVE);
 

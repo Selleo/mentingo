@@ -36,17 +36,27 @@ export function commonTranslationContext(contexts: Record<string, string | undef
   );
 }
 
-export const validateTranslationStructure = (sourceText: string, translatedText: string) => {
+export const restoreTranslationStructure = (sourceText: string, translatedText: string) => {
   const sourceTags = sourceText.match(HTML_TAG_PATTERN) ?? [];
-  const translatedTags = translatedText.match(HTML_TAG_PATTERN) ?? [];
-
-  if (!sourceTags.length && translatedTags.length) {
-    throw new TranslationStructureError("Plain-text translation unexpectedly contains HTML");
-  }
-
-  if (sourceTags.length && JSON.stringify(sourceTags) !== JSON.stringify(translatedTags)) {
+  let position = 0;
+  const restored = translatedText.replace(HTML_TAG_PATTERN, (tag) => {
+    if (!sourceTags.length) {
+      throw new TranslationStructureError("Plain-text translation unexpectedly contains HTML");
+    }
+    const original = sourceTags[position++];
+    if (original === tag) return tag;
+    // Recover only an omitted positional index on the exact same authoring block.
+    if (
+      original?.includes(' data-authoring-block-id="') &&
+      original.replace(/ data-block-index="[0-9]+"/, "") === tag
+    )
+      return original;
+    throw new TranslationStructureError("Translation did not preserve the source HTML structure");
+  });
+  if (position !== sourceTags.length) {
     throw new TranslationStructureError("Translation did not preserve the source HTML structure");
   }
+  return restored;
 };
 
 export const formatTranslationItem = (itemId: string, translation: string) =>

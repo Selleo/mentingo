@@ -18,7 +18,10 @@ export class VideoUploadAuthorizationService {
     private readonly videoUploadAuthorizationRepository: VideoUploadAuthorizationRepository,
   ) {}
 
-  async assertCanUpload(data: VideoInitBody, actor?: CurrentUserType): Promise<void> {
+  async assertCanUpload(
+    data: Pick<VideoInitBody, "entityType" | "entityId">,
+    actor?: CurrentUserType,
+  ): Promise<void> {
     if (!actor) throw new ForbiddenException("files.toast.uploadForbidden");
 
     await match(data.entityType)
@@ -48,7 +51,10 @@ export class VideoUploadAuthorizationService {
       });
   }
 
-  private async assertCourseUpload(data: VideoInitBody, actor: CurrentUserType): Promise<void> {
+  private async assertCourseUpload(
+    data: Pick<VideoInitBody, "entityType" | "entityId">,
+    actor: CurrentUserType,
+  ): Promise<void> {
     this.assertEntityPermission(actor, PERMISSIONS.COURSE_UPDATE, PERMISSIONS.COURSE_UPDATE_OWN);
     if (!data.entityId) return;
 

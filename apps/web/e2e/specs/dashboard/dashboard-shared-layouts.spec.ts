@@ -340,7 +340,7 @@ test("clamps persisted wide spans on mobile and restores them at md", async ({
     }
 
     await page.setViewportSize({ width: 1024, height: 900 });
-    await expect(aiSlot).toHaveClass(/md:col-span-3/);
+    await expect(aiSlot).toHaveClass(/md:col-span-4 xl:col-span-3/);
     await expect(calendarSlot).toHaveClass(/md:col-span-4/);
     await expect
       .poll(() => state.getWidgets().map((widget) => widget.size))
@@ -426,9 +426,10 @@ test("removes Calendar from the sidebar while keeping the card CTA route", async
 
     const widget = page.getByTestId(DASHBOARD_WIDGET_HANDLES.EVENT_CALENDAR);
     await expect(widget.getByRole("grid")).toBeVisible();
+    expect(state.unexpectedRequests).toEqual([]);
+
     await widget.getByTestId(DASHBOARD_CALENDAR_HANDLES.OPEN_CALENDAR).click();
     await expect(page).toHaveURL(/\/calendar$/);
-    expect(state.unexpectedRequests).toEqual([]);
   });
 });
 

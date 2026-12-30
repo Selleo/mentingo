@@ -472,6 +472,50 @@ export interface HandleMagicLinkResponse {
   };
 }
 
+export interface GetVoiceUsageResponse {
+  data: {
+    period: string;
+    baseMinutes: number;
+    adjustment: number;
+    total: number;
+    used: number;
+    remaining: number;
+    individualMinutes: number;
+    percent: number;
+    pendingRequest?: {
+      /** @pattern ^(trial|[0-9]{4}-(0[1-9]|1[0-2]))$ */
+      period: string;
+      /**
+       * @min 0
+       * @max 10000
+       */
+      poolHours: number;
+      /**
+       * @min 0
+       * @max 600000
+       */
+      personMinutes: number;
+    };
+    asOf: number;
+  } | null;
+}
+
+export interface RequestVoiceTimeBody {
+  /** @pattern ^(trial|[0-9]{4}-(0[1-9]|1[0-2]))$ */
+  period: string;
+  /**
+   * @min 1
+   * @max 10000
+   */
+  poolHours: number;
+  /** @maxLength 500 */
+  customerNote?: string;
+}
+
+export interface RequestVoiceTimeResponse {
+  data: boolean;
+}
+
 export interface GetPublicGlobalSettingsResponse {
   data: {
     unregisteredUserCoursesAccessibility: boolean;
@@ -2435,6 +2479,7 @@ export interface GetCourseResponse {
     stripeProductId: string | null;
     stripePriceId: string | null;
     availableLocales: ("en" | "pl" | "de" | "lt" | "cs" | "es" | "fr")[];
+    authoringAvailableLocales?: ("en" | "pl" | "de" | "lt" | "cs" | "es" | "fr")[];
     baseLanguage: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
     dueDate: string | null;
     isManagerPreview?: boolean;
@@ -2529,6 +2574,7 @@ export interface GetBetaCourseByIdResponse {
         } | null;
         liveTrainingId?: string | null;
         updatedAt?: string;
+        contentRevision?: number;
       }[];
       completedLessonCount?: number;
       chapterProgress?: "not_started" | "in_progress" | "completed" | "blocked";
@@ -2539,6 +2585,9 @@ export interface GetBetaCourseByIdResponse {
       updatedAt?: string;
       quizCount?: number;
       displayOrder: number;
+      /** @format uuid */
+      courseVersionId: string;
+      versionMinor: number | null;
     }[];
     completedChapterCount?: number;
     courseChapterCount: number;
@@ -3087,6 +3136,22 @@ export interface GetStudentDashboardSummaryResponse {
   };
 }
 
+export interface GetLearningHistoryResponse {
+  data: {
+    /** @format uuid */
+    courseId: string;
+    slug: string;
+    title: string;
+    thumbnailUrl: string | null;
+    isCompleted: boolean;
+    /**
+     * @min 0
+     * @max 100
+     */
+    progressPercentage: number;
+  }[];
+}
+
 export interface MarkCourseOpenedResponse {
   data: null;
 }
@@ -3340,6 +3405,47 @@ export interface ExportCourseAsScormResponse {
   };
 }
 
+export interface GetCourseStatisticsVersionsResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    major: number;
+    minor: number;
+    publishedAt: string;
+  }[];
+}
+
+export interface GetLearnerCourseVersionHistoryResponse {
+  data: {
+    /** @format uuid */
+    courseId: string;
+    /** @format uuid */
+    studentId: string;
+    runs: {
+      /** @format uuid */
+      runId: string;
+      kind: "current" | "repetition" | "closed";
+      closeReason: "switched_version" | "replaced_by_repetition" | null;
+      /** @format uuid */
+      courseVersionId: string;
+      versionNumber: string;
+      startedAt: string;
+      completedAt: string | null;
+      completedBeforeVersioning: boolean;
+      closedAt: string | null;
+      lessons: {
+        /** @format uuid */
+        lessonId: string;
+        title: string | null;
+        type: string;
+        completedAt: string | null;
+        quizScore: number | null;
+        isQuizPassed: boolean | null;
+      }[];
+    }[];
+  };
+}
+
 export interface GetCourseStatisticsResponse {
   data: {
     enrolledCount: number;
@@ -3418,6 +3524,8 @@ export interface GetCourseStudentsProgressResponse {
     completedLessonsCount: number;
     lastActivity: string | null;
     lastCompletedLessonName: string | null;
+    learnerVersionNumber?: string | null;
+    completedVersionNumber?: string | null;
   }[];
   pagination: {
     totalItems: number;
@@ -3473,7 +3581,7 @@ export interface GetCourseStudentsAiMentorResultsResponse {
 export interface InitTusImportBody {
   /**
    * @min 1
-   * @max 838860800
+   * @max 5368709120
    */
   sizeBytes: number;
 }
@@ -4137,6 +4245,13 @@ export type BetaCreateLessonBody = {
   liveTrainingId?: string | null;
   updatedAt?: string;
 } & {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   /** @format uuid */
   chapterId: string;
   displayOrder?: number;
@@ -4152,6 +4267,13 @@ export interface BetaCreateLessonResponse {
 }
 
 export interface BetaCreateLiveTrainingLessonBody {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   /**
    * @minLength 1
    * @maxLength 250
@@ -4210,6 +4332,13 @@ export interface BetaCreateLiveTrainingLessonResponse {
 }
 
 export interface AttachLiveTrainingLessonBody {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   /**
    * @minLength 1
    * @maxLength 250
@@ -4321,6 +4450,13 @@ export type BetaCreateAiMentorLessonBody = {
   liveTrainingId?: string | null;
   updatedAt?: string;
 } & {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   /** @format uuid */
   chapterId: string;
   displayOrder?: number;
@@ -4457,13 +4593,145 @@ export type BetaUpdateAiMentorLessonBody = ({
   liveTrainingId?: string | null;
   updatedAt?: string;
 } & {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   name?: string;
   voiceMode?: "preset" | "custom";
   ttsPreset?: "male" | "female";
   customTtsReference?: string | null;
 }) & {
+  /** @min 1 */
+  expectedRevision?: number;
   /** @default "en" */
   language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+  configuration?: {
+    mentor?:
+      | {
+          type: "teacher";
+          /** @minLength 1 */
+          taskGoal: string;
+          /** @minLength 1 */
+          expertise: string;
+          /** @minLength 1 */
+          contentScope: string;
+          teachingStyle: "explain_and_practice" | "guided_discovery" | "socratic";
+          feedbackGuidance?: string | null;
+          openingInstruction?: string | null;
+          additionalInstructions?: string | null;
+        }
+      | {
+          type: "roleplay";
+          /** @minLength 1 */
+          scenario: string;
+          /** @minLength 1 */
+          aiRole: string;
+          /** @minLength 1 */
+          learnerRole: string;
+          /** @minLength 1 */
+          characterGoal: string;
+          difficulty: "cooperative" | "realistic" | "challenging";
+          factsAndConstraints?: string | null;
+          openingInstruction?: string | null;
+          additionalInstructions?: string | null;
+        };
+    judge?: {
+      /** @minLength 1 */
+      taskGoal: string;
+      /**
+       * @min 0
+       * @max 100
+       */
+      passingThresholdPercent: number;
+      criteria: {
+        /** @format uuid */
+        id?: string;
+        /** @minLength 1 */
+        title: string;
+        /** @minLength 1 */
+        expectedBehavior: string;
+        /**
+         * @min 1
+         * @max 5
+         */
+        maxScore: number;
+        /** @minItems 1 */
+        scoreGuidance: {
+          /** @format uuid */
+          id?: string;
+          /** @min 0 */
+          score: number;
+          /** @minLength 1 */
+          description: string;
+          example?: string | null;
+        }[];
+      }[];
+      blockingErrors: {
+        /** @format uuid */
+        id?: string;
+        /** @minLength 1 */
+        description: string;
+      }[];
+    };
+  };
+  translation?: {
+    mentor?:
+      | {
+          type: "teacher";
+          /** @minLength 1 */
+          taskGoal?: string;
+          /** @minLength 1 */
+          expertise?: string;
+          /** @minLength 1 */
+          contentScope?: string;
+          feedbackGuidance?: string | null;
+          openingInstruction?: string | null;
+          additionalInstructions?: string | null;
+        }
+      | {
+          type: "roleplay";
+          /** @minLength 1 */
+          scenario?: string;
+          /** @minLength 1 */
+          aiRole?: string;
+          /** @minLength 1 */
+          learnerRole?: string;
+          /** @minLength 1 */
+          characterGoal?: string;
+          factsAndConstraints?: string | null;
+          openingInstruction?: string | null;
+          additionalInstructions?: string | null;
+        };
+    judge?: {
+      /** @minLength 1 */
+      taskGoal?: string;
+      criteria?: {
+        /** @format uuid */
+        id: string;
+        /** @minLength 1 */
+        title?: string;
+        /** @minLength 1 */
+        expectedBehavior?: string;
+      }[];
+      scoreGuidance?: {
+        /** @format uuid */
+        id: string;
+        /** @minLength 1 */
+        description?: string;
+        example?: string | null;
+      }[];
+      blockingErrors?: {
+        /** @format uuid */
+        id: string;
+        /** @minLength 1 */
+        description: string;
+      }[];
+    };
+  };
 };
 
 export interface BetaUpdateAiMentorLessonResponse {
@@ -4545,6 +4813,13 @@ export type BetaCreateQuizLessonBody = {
     incorrectFeedback?: string | null;
   }[];
 } & {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   /** @format uuid */
   chapterId: string;
   displayOrder?: number;
@@ -4631,10 +4906,19 @@ export type BetaUpdateQuizLessonBody = ({
     incorrectFeedback?: string | null;
   }[];
 } & {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   /** @format uuid */
   chapterId?: string;
   displayOrder?: number;
 }) & {
+  /** @min 1 */
+  expectedRevision?: number;
   /** @default "en" */
   language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
 };
@@ -4642,6 +4926,59 @@ export type BetaUpdateQuizLessonBody = ({
 export interface BetaUpdateQuizLessonResponse {
   data: {
     message: string;
+    revision: number;
+  };
+}
+
+export interface GetInlineLessonResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    /** @format uuid */
+    courseId: string;
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @default "en" */
+    language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+    /** @min 1 */
+    revision: number;
+    title: string;
+    description: string;
+  };
+}
+
+export interface SaveInlineLessonBody {
+  /** @format uuid */
+  courseVersionId: string;
+  versionMinor: number | null;
+  /** @default "en" */
+  language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+  /** @min 1 */
+  expectedRevision: number;
+  /**
+   * @minLength 1
+   * @maxLength 250
+   */
+  title?: string;
+  description?: string;
+}
+
+export interface SaveInlineLessonResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    /** @format uuid */
+    courseId: string;
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @default "en" */
+    language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+    /** @min 1 */
+    revision: number;
+    title: string;
+    description: string;
   };
 }
 
@@ -4709,11 +5046,20 @@ export type BetaUpdateLessonBody = ({
   liveTrainingId?: string | null;
   updatedAt?: string;
 } & {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   /** @format uuid */
   chapterId?: string;
   displayOrder?: number;
   contextId?: string;
 }) & {
+  /** @min 1 */
+  expectedRevision?: number;
   /** @default "en" */
   language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
 };
@@ -4844,6 +5190,13 @@ export interface DeleteStudentQuizAnswersResponse {
 }
 
 export interface CreateEmbedLessonBody {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   title: string;
   type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training";
   /** @format uuid */
@@ -4858,11 +5211,22 @@ export interface CreateEmbedLessonBody {
 
 export interface CreateEmbedLessonResponse {
   data: {
+    /** @format uuid */
+    id: string;
     message: string;
   };
 }
 
 export interface UpdateEmbedLessonBody {
+  /** @min 1 */
+  expectedRevision?: number;
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   title: string;
   type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training";
   resources: {
@@ -4883,6 +5247,77 @@ export interface UpdateEmbedLessonResponse {
   };
 }
 
+export interface GetLessonVideoTranscriptResponse {
+  data: {
+    status: "missing" | "waiting" | "processing" | "ready" | "failed";
+    /** @format uuid */
+    revision?: string;
+    track?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    };
+    /** @maxItems 2 */
+    translations?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    }[];
+    translationStatus?: "processing" | "ready" | "failed";
+    filename?: string;
+    canGenerate: boolean;
+    shared: boolean;
+  };
+}
+
 export interface UpdateLessonDisplayOrderBody {
   /** @format uuid */
   lessonId: string;
@@ -4897,6 +5332,7 @@ export interface UpdateLessonDisplayOrderResponse {
 
 export interface GetConfigurationResponse {
   data: {
+    contentRevision?: number;
     /** @format uuid */
     id: string;
     /** @format uuid */
@@ -4981,6 +5417,7 @@ export interface ReplaceConfigurationBody {
 
 export interface ReplaceConfigurationResponse {
   data: {
+    contentRevision?: number;
     /** @format uuid */
     id: string;
     /** @format uuid */
@@ -5052,6 +5489,7 @@ export interface UpdateTranslationsBody {
 
 export interface UpdateTranslationsResponse {
   data: {
+    contentRevision?: number;
     /** @format uuid */
     id: string;
     /** @format uuid */
@@ -6626,6 +7064,7 @@ export interface ValidateConfigurationResponse {
 export interface GetAiMentorConfigurationResponse {
   data:
     | {
+        contentRevision?: number;
         /** @format uuid */
         id: string;
         /** @format uuid */
@@ -6647,6 +7086,7 @@ export interface GetAiMentorConfigurationResponse {
         additionalInstructions: string | null;
       }
     | {
+        contentRevision?: number;
         /** @format uuid */
         id: string;
         /** @format uuid */
@@ -6703,6 +7143,7 @@ export type ReplaceAiMentorConfigurationBody =
 export interface ReplaceAiMentorConfigurationResponse {
   data:
     | {
+        contentRevision?: number;
         /** @format uuid */
         id: string;
         /** @format uuid */
@@ -6724,6 +7165,7 @@ export interface ReplaceAiMentorConfigurationResponse {
         additionalInstructions: string | null;
       }
     | {
+        contentRevision?: number;
         /** @format uuid */
         id: string;
         /** @format uuid */
@@ -6778,6 +7220,7 @@ export type UpdateAiMentorConfigurationTranslationsBody =
 export interface UpdateAiMentorConfigurationTranslationsResponse {
   data:
     | {
+        contentRevision?: number;
         /** @format uuid */
         id: string;
         /** @format uuid */
@@ -6799,6 +7242,7 @@ export interface UpdateAiMentorConfigurationTranslationsResponse {
         additionalInstructions: string | null;
       }
     | {
+        contentRevision?: number;
         /** @format uuid */
         id: string;
         /** @format uuid */
@@ -7987,192 +8431,251 @@ export interface ValidateAiMentorConfigurationDraftResponse {
   };
 }
 
-export interface MarkLessonAsCompletedResponse {
+export interface GetVideoTranscriptEditorResponse {
   data: {
-    message: string;
-  };
-}
-
-export interface GetCourseCertificateRowsResponse {
-  data: {
-    data: {
-      certificateId: string | null;
-      learnerName: string;
-      learnerEmail: string;
-      groups: string[];
-      status: "not_earned" | "active" | "expired" | "revoked";
-      issuedAt: string | null;
-      expiresAt: string | null;
-      courseTitle: string;
-      certificateSignatureUrl: string | null;
-      certificateFontColor: string | null;
-      previewAllowed: boolean;
-    }[];
-    pagination: {
-      totalItems: number;
-      page: number;
-      perPage: number;
+    status: "missing" | "waiting" | "processing" | "ready" | "failed";
+    /** @format uuid */
+    revision?: string;
+    track?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
     };
-    appliedFilters?: object;
+    /** @maxItems 2 */
+    translations?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    }[];
+    translationStatus?: "processing" | "ready" | "failed";
+    filename?: string;
+    canGenerate: boolean;
+    shared: boolean;
   };
 }
 
-export interface GetAllCertificatesResponse {
+export interface GenerateVideoTranscriptResponse {
   data: {
+    status: "missing" | "waiting" | "processing" | "ready" | "failed";
     /** @format uuid */
-    id: string;
-    /** @format uuid */
-    userId: string;
-    /** @format uuid */
-    courseId: string;
-    courseTitle?: string | null;
-    completionDate?: string | null;
-    fullName?: string | null;
-    certificateSignatureUrl?: string | null;
-    certificateFontColor?: string | null;
-    issuedAt: string;
-    expiresAt?: string | null;
-    createdAt: string;
-  }[];
-  pagination: {
-    totalItems: number;
-    page: number;
-    perPage: number;
+    revision?: string;
+    track?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    };
+    /** @maxItems 2 */
+    translations?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    }[];
+    translationStatus?: "processing" | "ready" | "failed";
+    filename?: string;
+    canGenerate: boolean;
+    shared: boolean;
   };
-  appliedFilters?: object;
 }
 
-export interface GetDashboardSummaryResponse {
+export interface SaveVideoTranscriptBody {
+  /** @format uuid */
+  revision?: string;
+  track: {
+    /**
+     * @minLength 1
+     * @maxLength 50
+     */
+    language: string;
+    /**
+     * @maxItems 20000
+     * @minItems 1
+     */
+    segments: {
+      /**
+       * @min 0
+       * @max 86400000
+       */
+      startMs: number;
+      /**
+       * @min 1
+       * @max 86400000
+       */
+      endMs: number;
+      /**
+       * @minLength 1
+       * @maxLength 1000
+       */
+      text: string;
+    }[];
+    source: "ai" | "manual";
+  };
+}
+
+export interface SaveVideoTranscriptResponse {
   data: {
-    activeCount: number;
-    expiringSoon: {
-      /** @format uuid */
-      certificateId: string;
-      /** @format uuid */
-      courseId: string;
-      courseSlug: string;
-      courseTitle: string;
-      expiresAt: string;
-    } | null;
+    status: "missing" | "waiting" | "processing" | "ready" | "failed";
+    /** @format uuid */
+    revision?: string;
+    track?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    };
+    /** @maxItems 2 */
+    translations?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    }[];
+    translationStatus?: "processing" | "ready" | "failed";
+    filename?: string;
+    canGenerate: boolean;
+    shared: boolean;
   };
-}
-
-export interface GetDashboardCertificatesResponse {
-  data: {
-    /** @format uuid */
-    id: string;
-    /** @format uuid */
-    userId: string;
-    /** @format uuid */
-    courseId: string;
-    courseTitle?: string | null;
-    completionDate?: string | null;
-    fullName?: string | null;
-    certificateSignatureUrl?: string | null;
-    certificateFontColor?: string | null;
-    issuedAt: string;
-    expiresAt?: string | null;
-    createdAt: string;
-  }[];
-  pagination: {
-    totalItems: number;
-    page: number;
-    perPage: number;
-  };
-  appliedFilters?: object;
-}
-
-export type GetCertificateResponse = {
-  /** @format uuid */
-  id: string;
-  /** @format uuid */
-  userId: string;
-  /** @format uuid */
-  learningPathId: string;
-  courseTitle?: string | null;
-  completionDate?: string | null;
-  fullName?: string | null;
-  certificateSignatureUrl?: string | null;
-  certificateFontColor?: string | null;
-  createdAt: string;
-} | null;
-
-export interface DownloadCertificateBody {
-  /** @format uuid */
-  certificateId: string;
-  language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-}
-
-export interface CreateCertificateShareLinkBody {
-  /** @format uuid */
-  certificateId: string;
-  language?: string;
-}
-
-export interface CreateCertificateShareLinkResponse {
-  shareUrl: string;
-  linkedinShareUrl: string;
-}
-
-export interface GetCertificateValidityImpactBody {
-  certificateValidity:
-    | (
-        | {
-            type: "period";
-            /** @min 1 */
-            value: number;
-            unit: "days" | "months" | "years";
-          }
-        | {
-            type: "fixedDate";
-            /** @format date */
-            date: string;
-          }
-      )
-    | null;
-}
-
-export interface GetCertificateValidityImpactResponse {
-  activeCertificateCount: number;
-  immediatelyExpiringCertificateCount: number;
-}
-
-export interface GetCertificateResetOptionsResponse {
-  groups: {
-    /** @format uuid */
-    id: string;
-    name: string;
-    activeCertificateCount: number;
-  }[];
-  activeCertificateUserCount: number;
-}
-
-export interface GetCertificateResetUsersResponse {
-  data: {
-    /** @format uuid */
-    id: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-  }[];
-  pagination: {
-    totalItems: number;
-    page: number;
-    perPage: number;
-  };
-  appliedFilters?: object;
-}
-
-export interface ResetCourseCertificatesBody {
-  scope: "all" | "groups" | "users";
-  groupIds?: string[];
-  userIds?: string[];
-  sendEmail?: boolean;
-}
-
-export interface ResetCourseCertificatesResponse {
-  affectedCertificateCount: number;
-  affectedUserCount: number;
 }
 
 export interface GetTodayPracticeResponse {
@@ -8543,6 +9046,200 @@ export interface GetAdminAiThreadMessagesResponse {
     perPage: number;
   };
   appliedFilters?: object;
+}
+
+export interface MarkLessonAsCompletedResponse {
+  data: {
+    message: string;
+  };
+}
+
+export interface GetCourseCertificateRowsResponse {
+  data: {
+    data: {
+      certificateId: string | null;
+      learnerName: string;
+      learnerEmail: string;
+      groups: string[];
+      status: "not_earned" | "active" | "expired" | "revoked";
+      issuedAt: string | null;
+      expiresAt: string | null;
+      courseVersionNumber: string | null;
+      courseTitle: string;
+      certificateSignatureUrl: string | null;
+      certificateFontColor: string | null;
+      previewAllowed: boolean;
+    }[];
+    pagination: {
+      totalItems: number;
+      page: number;
+      perPage: number;
+    };
+    appliedFilters?: object;
+  };
+}
+
+export interface GetAllCertificatesResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    /** @format uuid */
+    userId: string;
+    /** @format uuid */
+    courseId: string;
+    courseTitle?: string | null;
+    courseVersionNumber?: string | null;
+    completionDate?: string | null;
+    fullName?: string | null;
+    certificateSignatureUrl?: string | null;
+    certificateFontColor?: string | null;
+    issuedAt: string;
+    expiresAt?: string | null;
+    createdAt: string;
+  }[];
+  pagination: {
+    totalItems: number;
+    page: number;
+    perPage: number;
+  };
+  appliedFilters?: object;
+}
+
+export interface GetDashboardSummaryResponse {
+  data: {
+    activeCount: number;
+    expiringSoon: {
+      /** @format uuid */
+      certificateId: string;
+      /** @format uuid */
+      courseId: string;
+      courseSlug: string;
+      courseTitle: string;
+      expiresAt: string;
+    } | null;
+  };
+}
+
+export interface GetDashboardCertificatesResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    /** @format uuid */
+    userId: string;
+    /** @format uuid */
+    courseId: string;
+    courseTitle?: string | null;
+    courseVersionNumber?: string | null;
+    completionDate?: string | null;
+    fullName?: string | null;
+    certificateSignatureUrl?: string | null;
+    certificateFontColor?: string | null;
+    issuedAt: string;
+    expiresAt?: string | null;
+    createdAt: string;
+  }[];
+  pagination: {
+    totalItems: number;
+    page: number;
+    perPage: number;
+  };
+  appliedFilters?: object;
+}
+
+export type GetCertificateResponse = {
+  /** @format uuid */
+  id: string;
+  /** @format uuid */
+  userId: string;
+  /** @format uuid */
+  courseId: string;
+  courseTitle?: string | null;
+  courseVersionNumber?: string | null;
+  completionDate?: string | null;
+  fullName?: string | null;
+  certificateSignatureUrl?: string | null;
+  certificateFontColor?: string | null;
+  issuedAt: string;
+  expiresAt?: string | null;
+  createdAt: string;
+} | null;
+
+export interface DownloadCertificateBody {
+  /** @format uuid */
+  certificateId: string;
+  language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+}
+
+export interface CreateCertificateShareLinkBody {
+  /** @format uuid */
+  certificateId: string;
+  language?: string;
+}
+
+export interface CreateCertificateShareLinkResponse {
+  shareUrl: string;
+  linkedinShareUrl: string;
+}
+
+export interface GetCertificateValidityImpactBody {
+  certificateValidity:
+    | (
+        | {
+            type: "period";
+            /** @min 1 */
+            value: number;
+            unit: "days" | "months" | "years";
+          }
+        | {
+            type: "fixedDate";
+            /** @format date */
+            date: string;
+          }
+      )
+    | null;
+}
+
+export interface GetCertificateValidityImpactResponse {
+  activeCertificateCount: number;
+  immediatelyExpiringCertificateCount: number;
+}
+
+export interface GetCertificateResetOptionsResponse {
+  groups: {
+    /** @format uuid */
+    id: string;
+    name: string;
+    activeCertificateCount: number;
+  }[];
+  activeCertificateUserCount: number;
+}
+
+export interface GetCertificateResetUsersResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+  }[];
+  pagination: {
+    totalItems: number;
+    page: number;
+    perPage: number;
+  };
+  appliedFilters?: object;
+}
+
+export interface ResetCourseCertificatesBody {
+  scope: "all" | "groups" | "users";
+  groupIds?: string[];
+  userIds?: string[];
+  sendEmail?: boolean;
+}
+
+export interface ResetCourseCertificatesResponse {
+  affectedCertificateCount: number;
+  affectedUserCount: number;
 }
 
 export interface GetAllAssignedDocumentsForLessonResponse {
@@ -10240,6 +10937,7 @@ export interface ListEmailTemplateEventsResponse {
       | "user_finished_chapter"
       | "user_finished_course"
       | "certificate_expiration_warning"
+      | "course_version_switched"
       | "certificate_expired"
       | "admin_new_user"
       | "admin_finished_course"
@@ -10257,7 +10955,8 @@ export interface ListEmailTemplateEventsResponse {
       | "forum_mention"
       | "discussion_reply"
       | "tenant_user_capacity"
-      | "content_marketplace_course_update";
+      | "content_marketplace_course_update"
+      | "new_public_course";
     label: string;
     description: string;
     recipientPolicy: string;
@@ -11295,6 +11994,7 @@ export interface DuplicateEmailTemplateResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -11313,6 +12013,7 @@ export interface DuplicateEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -11337,6 +12038,7 @@ export interface DuplicateEmailTemplateResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -11353,6 +12055,7 @@ export interface DuplicateEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -12350,6 +13053,7 @@ export interface ListEmailTemplatesResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -12368,6 +13072,7 @@ export interface ListEmailTemplatesResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -12392,6 +13097,7 @@ export interface ListEmailTemplatesResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -12408,6 +13114,7 @@ export interface ListEmailTemplatesResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -13411,6 +14118,7 @@ export interface GetBuiltInEmailTemplateResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -13429,6 +14137,7 @@ export interface GetBuiltInEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -13453,6 +14162,7 @@ export interface GetBuiltInEmailTemplateResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -13469,6 +14179,7 @@ export interface GetBuiltInEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -14466,6 +15177,7 @@ export interface CreateDraftFromBuiltInEmailTemplateResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -14484,6 +15196,7 @@ export interface CreateDraftFromBuiltInEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -14508,6 +15221,7 @@ export interface CreateDraftFromBuiltInEmailTemplateResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -14524,6 +15238,7 @@ export interface CreateDraftFromBuiltInEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -15521,6 +16236,7 @@ export interface GetEmailTemplateResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -15539,6 +16255,7 @@ export interface GetEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -15563,6 +16280,7 @@ export interface GetEmailTemplateResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -15579,6 +16297,7 @@ export interface GetEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -16561,6 +17280,7 @@ export interface CreateEmailTemplateBody {
     | "user_finished_chapter"
     | "user_finished_course"
     | "certificate_expiration_warning"
+    | "course_version_switched"
     | "certificate_expired"
     | "admin_new_user"
     | "admin_finished_course"
@@ -16578,7 +17298,8 @@ export interface CreateEmailTemplateBody {
     | "forum_mention"
     | "discussion_reply"
     | "tenant_user_capacity"
-    | "content_marketplace_course_update";
+    | "content_marketplace_course_update"
+    | "new_public_course";
   populateEventTags?: boolean;
   /** @maxItems 100 */
   placeholders?: {
@@ -17567,6 +18288,7 @@ export interface CreateEmailTemplateResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -17585,6 +18307,7 @@ export interface CreateEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -17609,6 +18332,7 @@ export interface CreateEmailTemplateResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -17625,6 +18349,7 @@ export interface CreateEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -18608,6 +19333,7 @@ export interface UpdateEmailTemplateBody {
         | "user_finished_chapter"
         | "user_finished_course"
         | "certificate_expiration_warning"
+        | "course_version_switched"
         | "certificate_expired"
         | "admin_new_user"
         | "admin_finished_course"
@@ -18626,6 +19352,7 @@ export interface UpdateEmailTemplateBody {
         | "discussion_reply"
         | "tenant_user_capacity"
         | "content_marketplace_course_update"
+        | "new_public_course"
       )
     | null;
   name?: {
@@ -19613,6 +20340,7 @@ export interface UpdateEmailTemplateResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -19631,6 +20359,7 @@ export interface UpdateEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -19655,6 +20384,7 @@ export interface UpdateEmailTemplateResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -19671,6 +20401,7 @@ export interface UpdateEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -20673,6 +21404,7 @@ export interface UpdateEmailTemplateBaseLanguageResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -20691,6 +21423,7 @@ export interface UpdateEmailTemplateBaseLanguageResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -20715,6 +21448,7 @@ export interface UpdateEmailTemplateBaseLanguageResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -20731,6 +21465,7 @@ export interface UpdateEmailTemplateBaseLanguageResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -21735,6 +22470,7 @@ export interface PublishEmailTemplateResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -21753,6 +22489,7 @@ export interface PublishEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -21777,6 +22514,7 @@ export interface PublishEmailTemplateResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -21793,6 +22531,7 @@ export interface PublishEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -22790,6 +23529,7 @@ export interface ArchiveEmailTemplateResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -22808,6 +23548,7 @@ export interface ArchiveEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -22832,6 +23573,7 @@ export interface ArchiveEmailTemplateResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -22848,6 +23590,7 @@ export interface ArchiveEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -23849,6 +24592,7 @@ export interface RemoveEmailTemplateLanguageResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -23867,6 +24611,7 @@ export interface RemoveEmailTemplateLanguageResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -23891,6 +24636,7 @@ export interface RemoveEmailTemplateLanguageResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -23907,6 +24653,7 @@ export interface RemoveEmailTemplateLanguageResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -24904,6 +25651,7 @@ export interface RestoreEmailTemplateResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -24922,6 +25670,7 @@ export interface RestoreEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     event?:
@@ -24946,6 +25695,7 @@ export interface RestoreEmailTemplateResponse {
           | "user_first_login"
           | "user_finished_chapter"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "admin_new_user"
           | "admin_finished_course"
           | "admin_overdue_courses"
@@ -24962,6 +25712,7 @@ export interface RestoreEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @maxItems 100 */
@@ -26897,6 +27648,7 @@ export interface PreviewEmailTemplateResponse {
           | "user_finished_chapter"
           | "user_finished_course"
           | "certificate_expiration_warning"
+          | "course_version_switched"
           | "certificate_expired"
           | "admin_new_user"
           | "admin_finished_course"
@@ -26915,6 +27667,7 @@ export interface PreviewEmailTemplateResponse {
           | "discussion_reply"
           | "tenant_user_capacity"
           | "content_marketplace_course_update"
+          | "new_public_course"
         )
       | null;
     /** @default "en" */
@@ -26985,6 +27738,7 @@ export interface ListAutomationsResponse {
                     | "user_finished_chapter"
                     | "user_finished_course"
                     | "certificate_expiration_warning"
+                    | "course_version_switched"
                     | "certificate_expired"
                     | "admin_new_user"
                     | "admin_finished_course"
@@ -27003,6 +27757,7 @@ export interface ListAutomationsResponse {
                     | "discussion_reply"
                     | "tenant_user_capacity"
                     | "content_marketplace_course_update"
+                    | "new_public_course"
                   )
                 | null;
             };
@@ -27042,6 +27797,7 @@ export interface ListAutomationsResponse {
                           | "user_first_login"
                           | "user_finished_chapter"
                           | "certificate_expiration_warning"
+                          | "course_version_switched"
                           | "admin_new_user"
                           | "admin_finished_course"
                           | "admin_overdue_courses"
@@ -27057,7 +27813,8 @@ export interface ListAutomationsResponse {
                           | "forum_mention"
                           | "discussion_reply"
                           | "tenant_user_capacity"
-                          | "content_marketplace_course_update";
+                          | "content_marketplace_course_update"
+                          | "new_public_course";
                       }
                     | {
                         type: "custom";
@@ -27157,6 +27914,7 @@ export interface ListAutomationsResponse {
                       | "user_finished_chapter"
                       | "user_finished_course"
                       | "certificate_expiration_warning"
+                      | "course_version_switched"
                       | "certificate_expired"
                       | "admin_new_user"
                       | "admin_finished_course"
@@ -27175,6 +27933,7 @@ export interface ListAutomationsResponse {
                       | "discussion_reply"
                       | "tenant_user_capacity"
                       | "content_marketplace_course_update"
+                      | "new_public_course"
                     )
                   | null;
               };
@@ -27214,6 +27973,7 @@ export interface ListAutomationsResponse {
                             | "user_first_login"
                             | "user_finished_chapter"
                             | "certificate_expiration_warning"
+                            | "course_version_switched"
                             | "admin_new_user"
                             | "admin_finished_course"
                             | "admin_overdue_courses"
@@ -27229,7 +27989,8 @@ export interface ListAutomationsResponse {
                             | "forum_mention"
                             | "discussion_reply"
                             | "tenant_user_capacity"
-                            | "content_marketplace_course_update";
+                            | "content_marketplace_course_update"
+                            | "new_public_course";
                         }
                       | {
                           type: "custom";
@@ -27308,6 +28069,7 @@ export interface ListAutomationEventsResponse {
       | "user_finished_chapter"
       | "user_finished_course"
       | "certificate_expiration_warning"
+      | "course_version_switched"
       | "certificate_expired"
       | "admin_new_user"
       | "admin_finished_course"
@@ -27325,7 +28087,8 @@ export interface ListAutomationEventsResponse {
       | "forum_mention"
       | "discussion_reply"
       | "tenant_user_capacity"
-      | "content_marketplace_course_update";
+      | "content_marketplace_course_update"
+      | "new_public_course";
     label: string;
     description: string;
     recipientPolicy: string;
@@ -27384,6 +28147,7 @@ export interface ListAvailableEmailTemplatesResponse {
             | "user_first_login"
             | "user_finished_chapter"
             | "certificate_expiration_warning"
+            | "course_version_switched"
             | "admin_new_user"
             | "admin_finished_course"
             | "admin_overdue_courses"
@@ -27399,7 +28163,8 @@ export interface ListAvailableEmailTemplatesResponse {
             | "forum_mention"
             | "discussion_reply"
             | "tenant_user_capacity"
-            | "content_marketplace_course_update";
+            | "content_marketplace_course_update"
+            | "new_public_course";
         }
       | {
           type: "custom";
@@ -27443,6 +28208,7 @@ export interface ListBuiltInAutomationTemplatesResponse {
       | "user_first_login"
       | "user_finished_chapter"
       | "certificate_expiration_warning"
+      | "course_version_switched"
       | "admin_new_user"
       | "admin_finished_course"
       | "admin_overdue_courses"
@@ -27458,7 +28224,8 @@ export interface ListBuiltInAutomationTemplatesResponse {
       | "forum_mention"
       | "discussion_reply"
       | "tenant_user_capacity"
-      | "content_marketplace_course_update";
+      | "content_marketplace_course_update"
+      | "new_public_course";
     definition: {
       /**
        * @minLength 1
@@ -27517,6 +28284,7 @@ export interface ListBuiltInAutomationTemplatesResponse {
                       | "user_finished_chapter"
                       | "user_finished_course"
                       | "certificate_expiration_warning"
+                      | "course_version_switched"
                       | "certificate_expired"
                       | "admin_new_user"
                       | "admin_finished_course"
@@ -27535,6 +28303,7 @@ export interface ListBuiltInAutomationTemplatesResponse {
                       | "discussion_reply"
                       | "tenant_user_capacity"
                       | "content_marketplace_course_update"
+                      | "new_public_course"
                     )
                   | null;
               };
@@ -27574,6 +28343,7 @@ export interface ListBuiltInAutomationTemplatesResponse {
                             | "user_first_login"
                             | "user_finished_chapter"
                             | "certificate_expiration_warning"
+                            | "course_version_switched"
                             | "admin_new_user"
                             | "admin_finished_course"
                             | "admin_overdue_courses"
@@ -27589,7 +28359,8 @@ export interface ListBuiltInAutomationTemplatesResponse {
                             | "forum_mention"
                             | "discussion_reply"
                             | "tenant_user_capacity"
-                            | "content_marketplace_course_update";
+                            | "content_marketplace_course_update"
+                            | "new_public_course";
                         }
                       | {
                           type: "custom";
@@ -27683,6 +28454,7 @@ export interface SimulateAutomationBody {
                   | "user_finished_chapter"
                   | "user_finished_course"
                   | "certificate_expiration_warning"
+                  | "course_version_switched"
                   | "certificate_expired"
                   | "admin_new_user"
                   | "admin_finished_course"
@@ -27701,6 +28473,7 @@ export interface SimulateAutomationBody {
                   | "discussion_reply"
                   | "tenant_user_capacity"
                   | "content_marketplace_course_update"
+                  | "new_public_course"
                 )
               | null;
           };
@@ -27740,6 +28513,7 @@ export interface SimulateAutomationBody {
                         | "user_first_login"
                         | "user_finished_chapter"
                         | "certificate_expiration_warning"
+                        | "course_version_switched"
                         | "admin_new_user"
                         | "admin_finished_course"
                         | "admin_overdue_courses"
@@ -27755,7 +28529,8 @@ export interface SimulateAutomationBody {
                         | "forum_mention"
                         | "discussion_reply"
                         | "tenant_user_capacity"
-                        | "content_marketplace_course_update";
+                        | "content_marketplace_course_update"
+                        | "new_public_course";
                     }
                   | {
                       type: "custom";
@@ -27890,6 +28665,7 @@ export interface SimulateAutomationResponse {
               | "user_first_login"
               | "user_finished_chapter"
               | "certificate_expiration_warning"
+              | "course_version_switched"
               | "admin_new_user"
               | "admin_finished_course"
               | "admin_overdue_courses"
@@ -27905,7 +28681,8 @@ export interface SimulateAutomationResponse {
               | "forum_mention"
               | "discussion_reply"
               | "tenant_user_capacity"
-              | "content_marketplace_course_update";
+              | "content_marketplace_course_update"
+              | "new_public_course";
           }
         | {
             type: "custom";
@@ -27978,6 +28755,7 @@ export interface CreateAutomationBody {
                   | "user_finished_chapter"
                   | "user_finished_course"
                   | "certificate_expiration_warning"
+                  | "course_version_switched"
                   | "certificate_expired"
                   | "admin_new_user"
                   | "admin_finished_course"
@@ -27996,6 +28774,7 @@ export interface CreateAutomationBody {
                   | "discussion_reply"
                   | "tenant_user_capacity"
                   | "content_marketplace_course_update"
+                  | "new_public_course"
                 )
               | null;
           };
@@ -28035,6 +28814,7 @@ export interface CreateAutomationBody {
                         | "user_first_login"
                         | "user_finished_chapter"
                         | "certificate_expiration_warning"
+                        | "course_version_switched"
                         | "admin_new_user"
                         | "admin_finished_course"
                         | "admin_overdue_courses"
@@ -28050,7 +28830,8 @@ export interface CreateAutomationBody {
                         | "forum_mention"
                         | "discussion_reply"
                         | "tenant_user_capacity"
-                        | "content_marketplace_course_update";
+                        | "content_marketplace_course_update"
+                        | "new_public_course";
                     }
                   | {
                       type: "custom";
@@ -28148,6 +28929,7 @@ export interface CreateAutomationResponse {
                     | "user_finished_chapter"
                     | "user_finished_course"
                     | "certificate_expiration_warning"
+                    | "course_version_switched"
                     | "certificate_expired"
                     | "admin_new_user"
                     | "admin_finished_course"
@@ -28166,6 +28948,7 @@ export interface CreateAutomationResponse {
                     | "discussion_reply"
                     | "tenant_user_capacity"
                     | "content_marketplace_course_update"
+                    | "new_public_course"
                   )
                 | null;
             };
@@ -28205,6 +28988,7 @@ export interface CreateAutomationResponse {
                           | "user_first_login"
                           | "user_finished_chapter"
                           | "certificate_expiration_warning"
+                          | "course_version_switched"
                           | "admin_new_user"
                           | "admin_finished_course"
                           | "admin_overdue_courses"
@@ -28220,7 +29004,8 @@ export interface CreateAutomationResponse {
                           | "forum_mention"
                           | "discussion_reply"
                           | "tenant_user_capacity"
-                          | "content_marketplace_course_update";
+                          | "content_marketplace_course_update"
+                          | "new_public_course";
                       }
                     | {
                         type: "custom";
@@ -28320,6 +29105,7 @@ export interface CreateAutomationResponse {
                       | "user_finished_chapter"
                       | "user_finished_course"
                       | "certificate_expiration_warning"
+                      | "course_version_switched"
                       | "certificate_expired"
                       | "admin_new_user"
                       | "admin_finished_course"
@@ -28338,6 +29124,7 @@ export interface CreateAutomationResponse {
                       | "discussion_reply"
                       | "tenant_user_capacity"
                       | "content_marketplace_course_update"
+                      | "new_public_course"
                     )
                   | null;
               };
@@ -28377,6 +29164,7 @@ export interface CreateAutomationResponse {
                             | "user_first_login"
                             | "user_finished_chapter"
                             | "certificate_expiration_warning"
+                            | "course_version_switched"
                             | "admin_new_user"
                             | "admin_finished_course"
                             | "admin_overdue_courses"
@@ -28392,7 +29180,8 @@ export interface CreateAutomationResponse {
                             | "forum_mention"
                             | "discussion_reply"
                             | "tenant_user_capacity"
-                            | "content_marketplace_course_update";
+                            | "content_marketplace_course_update"
+                            | "new_public_course";
                         }
                       | {
                           type: "custom";
@@ -28494,6 +29283,7 @@ export interface CreateAutomationFromTemplateResponse {
                     | "user_finished_chapter"
                     | "user_finished_course"
                     | "certificate_expiration_warning"
+                    | "course_version_switched"
                     | "certificate_expired"
                     | "admin_new_user"
                     | "admin_finished_course"
@@ -28512,6 +29302,7 @@ export interface CreateAutomationFromTemplateResponse {
                     | "discussion_reply"
                     | "tenant_user_capacity"
                     | "content_marketplace_course_update"
+                    | "new_public_course"
                   )
                 | null;
             };
@@ -28551,6 +29342,7 @@ export interface CreateAutomationFromTemplateResponse {
                           | "user_first_login"
                           | "user_finished_chapter"
                           | "certificate_expiration_warning"
+                          | "course_version_switched"
                           | "admin_new_user"
                           | "admin_finished_course"
                           | "admin_overdue_courses"
@@ -28566,7 +29358,8 @@ export interface CreateAutomationFromTemplateResponse {
                           | "forum_mention"
                           | "discussion_reply"
                           | "tenant_user_capacity"
-                          | "content_marketplace_course_update";
+                          | "content_marketplace_course_update"
+                          | "new_public_course";
                       }
                     | {
                         type: "custom";
@@ -28666,6 +29459,7 @@ export interface CreateAutomationFromTemplateResponse {
                       | "user_finished_chapter"
                       | "user_finished_course"
                       | "certificate_expiration_warning"
+                      | "course_version_switched"
                       | "certificate_expired"
                       | "admin_new_user"
                       | "admin_finished_course"
@@ -28684,6 +29478,7 @@ export interface CreateAutomationFromTemplateResponse {
                       | "discussion_reply"
                       | "tenant_user_capacity"
                       | "content_marketplace_course_update"
+                      | "new_public_course"
                     )
                   | null;
               };
@@ -28723,6 +29518,7 @@ export interface CreateAutomationFromTemplateResponse {
                             | "user_first_login"
                             | "user_finished_chapter"
                             | "certificate_expiration_warning"
+                            | "course_version_switched"
                             | "admin_new_user"
                             | "admin_finished_course"
                             | "admin_overdue_courses"
@@ -28738,7 +29534,8 @@ export interface CreateAutomationFromTemplateResponse {
                             | "forum_mention"
                             | "discussion_reply"
                             | "tenant_user_capacity"
-                            | "content_marketplace_course_update";
+                            | "content_marketplace_course_update"
+                            | "new_public_course";
                         }
                       | {
                           type: "custom";
@@ -28840,6 +29637,7 @@ export interface GetAutomationResponse {
                     | "user_finished_chapter"
                     | "user_finished_course"
                     | "certificate_expiration_warning"
+                    | "course_version_switched"
                     | "certificate_expired"
                     | "admin_new_user"
                     | "admin_finished_course"
@@ -28858,6 +29656,7 @@ export interface GetAutomationResponse {
                     | "discussion_reply"
                     | "tenant_user_capacity"
                     | "content_marketplace_course_update"
+                    | "new_public_course"
                   )
                 | null;
             };
@@ -28897,6 +29696,7 @@ export interface GetAutomationResponse {
                           | "user_first_login"
                           | "user_finished_chapter"
                           | "certificate_expiration_warning"
+                          | "course_version_switched"
                           | "admin_new_user"
                           | "admin_finished_course"
                           | "admin_overdue_courses"
@@ -28912,7 +29712,8 @@ export interface GetAutomationResponse {
                           | "forum_mention"
                           | "discussion_reply"
                           | "tenant_user_capacity"
-                          | "content_marketplace_course_update";
+                          | "content_marketplace_course_update"
+                          | "new_public_course";
                       }
                     | {
                         type: "custom";
@@ -29012,6 +29813,7 @@ export interface GetAutomationResponse {
                       | "user_finished_chapter"
                       | "user_finished_course"
                       | "certificate_expiration_warning"
+                      | "course_version_switched"
                       | "certificate_expired"
                       | "admin_new_user"
                       | "admin_finished_course"
@@ -29030,6 +29832,7 @@ export interface GetAutomationResponse {
                       | "discussion_reply"
                       | "tenant_user_capacity"
                       | "content_marketplace_course_update"
+                      | "new_public_course"
                     )
                   | null;
               };
@@ -29069,6 +29872,7 @@ export interface GetAutomationResponse {
                             | "user_first_login"
                             | "user_finished_chapter"
                             | "certificate_expiration_warning"
+                            | "course_version_switched"
                             | "admin_new_user"
                             | "admin_finished_course"
                             | "admin_overdue_courses"
@@ -29084,7 +29888,8 @@ export interface GetAutomationResponse {
                             | "forum_mention"
                             | "discussion_reply"
                             | "tenant_user_capacity"
-                            | "content_marketplace_course_update";
+                            | "content_marketplace_course_update"
+                            | "new_public_course";
                         }
                       | {
                           type: "custom";
@@ -29185,6 +29990,7 @@ export interface UpdateAutomationBody {
                   | "user_finished_chapter"
                   | "user_finished_course"
                   | "certificate_expiration_warning"
+                  | "course_version_switched"
                   | "certificate_expired"
                   | "admin_new_user"
                   | "admin_finished_course"
@@ -29203,6 +30009,7 @@ export interface UpdateAutomationBody {
                   | "discussion_reply"
                   | "tenant_user_capacity"
                   | "content_marketplace_course_update"
+                  | "new_public_course"
                 )
               | null;
           };
@@ -29242,6 +30049,7 @@ export interface UpdateAutomationBody {
                         | "user_first_login"
                         | "user_finished_chapter"
                         | "certificate_expiration_warning"
+                        | "course_version_switched"
                         | "admin_new_user"
                         | "admin_finished_course"
                         | "admin_overdue_courses"
@@ -29257,7 +30065,8 @@ export interface UpdateAutomationBody {
                         | "forum_mention"
                         | "discussion_reply"
                         | "tenant_user_capacity"
-                        | "content_marketplace_course_update";
+                        | "content_marketplace_course_update"
+                        | "new_public_course";
                     }
                   | {
                       type: "custom";
@@ -29355,6 +30164,7 @@ export interface UpdateAutomationResponse {
                     | "user_finished_chapter"
                     | "user_finished_course"
                     | "certificate_expiration_warning"
+                    | "course_version_switched"
                     | "certificate_expired"
                     | "admin_new_user"
                     | "admin_finished_course"
@@ -29373,6 +30183,7 @@ export interface UpdateAutomationResponse {
                     | "discussion_reply"
                     | "tenant_user_capacity"
                     | "content_marketplace_course_update"
+                    | "new_public_course"
                   )
                 | null;
             };
@@ -29412,6 +30223,7 @@ export interface UpdateAutomationResponse {
                           | "user_first_login"
                           | "user_finished_chapter"
                           | "certificate_expiration_warning"
+                          | "course_version_switched"
                           | "admin_new_user"
                           | "admin_finished_course"
                           | "admin_overdue_courses"
@@ -29427,7 +30239,8 @@ export interface UpdateAutomationResponse {
                           | "forum_mention"
                           | "discussion_reply"
                           | "tenant_user_capacity"
-                          | "content_marketplace_course_update";
+                          | "content_marketplace_course_update"
+                          | "new_public_course";
                       }
                     | {
                         type: "custom";
@@ -29527,6 +30340,7 @@ export interface UpdateAutomationResponse {
                       | "user_finished_chapter"
                       | "user_finished_course"
                       | "certificate_expiration_warning"
+                      | "course_version_switched"
                       | "certificate_expired"
                       | "admin_new_user"
                       | "admin_finished_course"
@@ -29545,6 +30359,7 @@ export interface UpdateAutomationResponse {
                       | "discussion_reply"
                       | "tenant_user_capacity"
                       | "content_marketplace_course_update"
+                      | "new_public_course"
                     )
                   | null;
               };
@@ -29584,6 +30399,7 @@ export interface UpdateAutomationResponse {
                             | "user_first_login"
                             | "user_finished_chapter"
                             | "certificate_expiration_warning"
+                            | "course_version_switched"
                             | "admin_new_user"
                             | "admin_finished_course"
                             | "admin_overdue_courses"
@@ -29599,7 +30415,8 @@ export interface UpdateAutomationResponse {
                             | "forum_mention"
                             | "discussion_reply"
                             | "tenant_user_capacity"
-                            | "content_marketplace_course_update";
+                            | "content_marketplace_course_update"
+                            | "new_public_course";
                         }
                       | {
                           type: "custom";
@@ -29708,6 +30525,7 @@ export interface DuplicateAutomationResponse {
                     | "user_finished_chapter"
                     | "user_finished_course"
                     | "certificate_expiration_warning"
+                    | "course_version_switched"
                     | "certificate_expired"
                     | "admin_new_user"
                     | "admin_finished_course"
@@ -29726,6 +30544,7 @@ export interface DuplicateAutomationResponse {
                     | "discussion_reply"
                     | "tenant_user_capacity"
                     | "content_marketplace_course_update"
+                    | "new_public_course"
                   )
                 | null;
             };
@@ -29765,6 +30584,7 @@ export interface DuplicateAutomationResponse {
                           | "user_first_login"
                           | "user_finished_chapter"
                           | "certificate_expiration_warning"
+                          | "course_version_switched"
                           | "admin_new_user"
                           | "admin_finished_course"
                           | "admin_overdue_courses"
@@ -29780,7 +30600,8 @@ export interface DuplicateAutomationResponse {
                           | "forum_mention"
                           | "discussion_reply"
                           | "tenant_user_capacity"
-                          | "content_marketplace_course_update";
+                          | "content_marketplace_course_update"
+                          | "new_public_course";
                       }
                     | {
                         type: "custom";
@@ -29880,6 +30701,7 @@ export interface DuplicateAutomationResponse {
                       | "user_finished_chapter"
                       | "user_finished_course"
                       | "certificate_expiration_warning"
+                      | "course_version_switched"
                       | "certificate_expired"
                       | "admin_new_user"
                       | "admin_finished_course"
@@ -29898,6 +30720,7 @@ export interface DuplicateAutomationResponse {
                       | "discussion_reply"
                       | "tenant_user_capacity"
                       | "content_marketplace_course_update"
+                      | "new_public_course"
                     )
                   | null;
               };
@@ -29937,6 +30760,7 @@ export interface DuplicateAutomationResponse {
                             | "user_first_login"
                             | "user_finished_chapter"
                             | "certificate_expiration_warning"
+                            | "course_version_switched"
                             | "admin_new_user"
                             | "admin_finished_course"
                             | "admin_overdue_courses"
@@ -29952,7 +30776,8 @@ export interface DuplicateAutomationResponse {
                             | "forum_mention"
                             | "discussion_reply"
                             | "tenant_user_capacity"
-                            | "content_marketplace_course_update";
+                            | "content_marketplace_course_update"
+                            | "new_public_course";
                         }
                       | {
                           type: "custom";
@@ -30054,6 +30879,7 @@ export interface ApplyAutomationBody {
                     | "user_finished_chapter"
                     | "user_finished_course"
                     | "certificate_expiration_warning"
+                    | "course_version_switched"
                     | "certificate_expired"
                     | "admin_new_user"
                     | "admin_finished_course"
@@ -30072,6 +30898,7 @@ export interface ApplyAutomationBody {
                     | "discussion_reply"
                     | "tenant_user_capacity"
                     | "content_marketplace_course_update"
+                    | "new_public_course"
                   )
                 | null;
             };
@@ -30111,6 +30938,7 @@ export interface ApplyAutomationBody {
                           | "user_first_login"
                           | "user_finished_chapter"
                           | "certificate_expiration_warning"
+                          | "course_version_switched"
                           | "admin_new_user"
                           | "admin_finished_course"
                           | "admin_overdue_courses"
@@ -30126,7 +30954,8 @@ export interface ApplyAutomationBody {
                           | "forum_mention"
                           | "discussion_reply"
                           | "tenant_user_capacity"
-                          | "content_marketplace_course_update";
+                          | "content_marketplace_course_update"
+                          | "new_public_course";
                       }
                     | {
                         type: "custom";
@@ -30225,6 +31054,7 @@ export interface ApplyAutomationResponse {
                     | "user_finished_chapter"
                     | "user_finished_course"
                     | "certificate_expiration_warning"
+                    | "course_version_switched"
                     | "certificate_expired"
                     | "admin_new_user"
                     | "admin_finished_course"
@@ -30243,6 +31073,7 @@ export interface ApplyAutomationResponse {
                     | "discussion_reply"
                     | "tenant_user_capacity"
                     | "content_marketplace_course_update"
+                    | "new_public_course"
                   )
                 | null;
             };
@@ -30282,6 +31113,7 @@ export interface ApplyAutomationResponse {
                           | "user_first_login"
                           | "user_finished_chapter"
                           | "certificate_expiration_warning"
+                          | "course_version_switched"
                           | "admin_new_user"
                           | "admin_finished_course"
                           | "admin_overdue_courses"
@@ -30297,7 +31129,8 @@ export interface ApplyAutomationResponse {
                           | "forum_mention"
                           | "discussion_reply"
                           | "tenant_user_capacity"
-                          | "content_marketplace_course_update";
+                          | "content_marketplace_course_update"
+                          | "new_public_course";
                       }
                     | {
                         type: "custom";
@@ -30397,6 +31230,7 @@ export interface ApplyAutomationResponse {
                       | "user_finished_chapter"
                       | "user_finished_course"
                       | "certificate_expiration_warning"
+                      | "course_version_switched"
                       | "certificate_expired"
                       | "admin_new_user"
                       | "admin_finished_course"
@@ -30415,6 +31249,7 @@ export interface ApplyAutomationResponse {
                       | "discussion_reply"
                       | "tenant_user_capacity"
                       | "content_marketplace_course_update"
+                      | "new_public_course"
                     )
                   | null;
               };
@@ -30454,6 +31289,7 @@ export interface ApplyAutomationResponse {
                             | "user_first_login"
                             | "user_finished_chapter"
                             | "certificate_expiration_warning"
+                            | "course_version_switched"
                             | "admin_new_user"
                             | "admin_finished_course"
                             | "admin_overdue_courses"
@@ -30469,7 +31305,8 @@ export interface ApplyAutomationResponse {
                             | "forum_mention"
                             | "discussion_reply"
                             | "tenant_user_capacity"
-                            | "content_marketplace_course_update";
+                            | "content_marketplace_course_update"
+                            | "new_public_course";
                         }
                       | {
                           type: "custom";
@@ -30571,6 +31408,7 @@ export interface EnableAutomationResponse {
                     | "user_finished_chapter"
                     | "user_finished_course"
                     | "certificate_expiration_warning"
+                    | "course_version_switched"
                     | "certificate_expired"
                     | "admin_new_user"
                     | "admin_finished_course"
@@ -30589,6 +31427,7 @@ export interface EnableAutomationResponse {
                     | "discussion_reply"
                     | "tenant_user_capacity"
                     | "content_marketplace_course_update"
+                    | "new_public_course"
                   )
                 | null;
             };
@@ -30628,6 +31467,7 @@ export interface EnableAutomationResponse {
                           | "user_first_login"
                           | "user_finished_chapter"
                           | "certificate_expiration_warning"
+                          | "course_version_switched"
                           | "admin_new_user"
                           | "admin_finished_course"
                           | "admin_overdue_courses"
@@ -30643,7 +31483,8 @@ export interface EnableAutomationResponse {
                           | "forum_mention"
                           | "discussion_reply"
                           | "tenant_user_capacity"
-                          | "content_marketplace_course_update";
+                          | "content_marketplace_course_update"
+                          | "new_public_course";
                       }
                     | {
                         type: "custom";
@@ -30743,6 +31584,7 @@ export interface EnableAutomationResponse {
                       | "user_finished_chapter"
                       | "user_finished_course"
                       | "certificate_expiration_warning"
+                      | "course_version_switched"
                       | "certificate_expired"
                       | "admin_new_user"
                       | "admin_finished_course"
@@ -30761,6 +31603,7 @@ export interface EnableAutomationResponse {
                       | "discussion_reply"
                       | "tenant_user_capacity"
                       | "content_marketplace_course_update"
+                      | "new_public_course"
                     )
                   | null;
               };
@@ -30800,6 +31643,7 @@ export interface EnableAutomationResponse {
                             | "user_first_login"
                             | "user_finished_chapter"
                             | "certificate_expiration_warning"
+                            | "course_version_switched"
                             | "admin_new_user"
                             | "admin_finished_course"
                             | "admin_overdue_courses"
@@ -30815,7 +31659,8 @@ export interface EnableAutomationResponse {
                             | "forum_mention"
                             | "discussion_reply"
                             | "tenant_user_capacity"
-                            | "content_marketplace_course_update";
+                            | "content_marketplace_course_update"
+                            | "new_public_course";
                         }
                       | {
                           type: "custom";
@@ -30917,6 +31762,7 @@ export interface DisableAutomationResponse {
                     | "user_finished_chapter"
                     | "user_finished_course"
                     | "certificate_expiration_warning"
+                    | "course_version_switched"
                     | "certificate_expired"
                     | "admin_new_user"
                     | "admin_finished_course"
@@ -30935,6 +31781,7 @@ export interface DisableAutomationResponse {
                     | "discussion_reply"
                     | "tenant_user_capacity"
                     | "content_marketplace_course_update"
+                    | "new_public_course"
                   )
                 | null;
             };
@@ -30974,6 +31821,7 @@ export interface DisableAutomationResponse {
                           | "user_first_login"
                           | "user_finished_chapter"
                           | "certificate_expiration_warning"
+                          | "course_version_switched"
                           | "admin_new_user"
                           | "admin_finished_course"
                           | "admin_overdue_courses"
@@ -30989,7 +31837,8 @@ export interface DisableAutomationResponse {
                           | "forum_mention"
                           | "discussion_reply"
                           | "tenant_user_capacity"
-                          | "content_marketplace_course_update";
+                          | "content_marketplace_course_update"
+                          | "new_public_course";
                       }
                     | {
                         type: "custom";
@@ -31089,6 +31938,7 @@ export interface DisableAutomationResponse {
                       | "user_finished_chapter"
                       | "user_finished_course"
                       | "certificate_expiration_warning"
+                      | "course_version_switched"
                       | "certificate_expired"
                       | "admin_new_user"
                       | "admin_finished_course"
@@ -31107,6 +31957,7 @@ export interface DisableAutomationResponse {
                       | "discussion_reply"
                       | "tenant_user_capacity"
                       | "content_marketplace_course_update"
+                      | "new_public_course"
                     )
                   | null;
               };
@@ -31146,6 +31997,7 @@ export interface DisableAutomationResponse {
                             | "user_first_login"
                             | "user_finished_chapter"
                             | "certificate_expiration_warning"
+                            | "course_version_switched"
                             | "admin_new_user"
                             | "admin_finished_course"
                             | "admin_overdue_courses"
@@ -31161,7 +32013,8 @@ export interface DisableAutomationResponse {
                             | "forum_mention"
                             | "discussion_reply"
                             | "tenant_user_capacity"
-                            | "content_marketplace_course_update";
+                            | "content_marketplace_course_update"
+                            | "new_public_course";
                         }
                       | {
                           type: "custom";
@@ -31263,6 +32116,7 @@ export interface ArchiveAutomationResponse {
                     | "user_finished_chapter"
                     | "user_finished_course"
                     | "certificate_expiration_warning"
+                    | "course_version_switched"
                     | "certificate_expired"
                     | "admin_new_user"
                     | "admin_finished_course"
@@ -31281,6 +32135,7 @@ export interface ArchiveAutomationResponse {
                     | "discussion_reply"
                     | "tenant_user_capacity"
                     | "content_marketplace_course_update"
+                    | "new_public_course"
                   )
                 | null;
             };
@@ -31320,6 +32175,7 @@ export interface ArchiveAutomationResponse {
                           | "user_first_login"
                           | "user_finished_chapter"
                           | "certificate_expiration_warning"
+                          | "course_version_switched"
                           | "admin_new_user"
                           | "admin_finished_course"
                           | "admin_overdue_courses"
@@ -31335,7 +32191,8 @@ export interface ArchiveAutomationResponse {
                           | "forum_mention"
                           | "discussion_reply"
                           | "tenant_user_capacity"
-                          | "content_marketplace_course_update";
+                          | "content_marketplace_course_update"
+                          | "new_public_course";
                       }
                     | {
                         type: "custom";
@@ -31435,6 +32292,7 @@ export interface ArchiveAutomationResponse {
                       | "user_finished_chapter"
                       | "user_finished_course"
                       | "certificate_expiration_warning"
+                      | "course_version_switched"
                       | "certificate_expired"
                       | "admin_new_user"
                       | "admin_finished_course"
@@ -31453,6 +32311,7 @@ export interface ArchiveAutomationResponse {
                       | "discussion_reply"
                       | "tenant_user_capacity"
                       | "content_marketplace_course_update"
+                      | "new_public_course"
                     )
                   | null;
               };
@@ -31492,6 +32351,7 @@ export interface ArchiveAutomationResponse {
                             | "user_first_login"
                             | "user_finished_chapter"
                             | "certificate_expiration_warning"
+                            | "course_version_switched"
                             | "admin_new_user"
                             | "admin_finished_course"
                             | "admin_overdue_courses"
@@ -31507,7 +32367,8 @@ export interface ArchiveAutomationResponse {
                             | "forum_mention"
                             | "discussion_reply"
                             | "tenant_user_capacity"
-                            | "content_marketplace_course_update";
+                            | "content_marketplace_course_update"
+                            | "new_public_course";
                         }
                       | {
                           type: "custom";
@@ -31588,6 +32449,7 @@ export interface ListAutomationRunsResponse {
       | "user_finished_chapter"
       | "user_finished_course"
       | "certificate_expiration_warning"
+      | "course_version_switched"
       | "certificate_expired"
       | "admin_new_user"
       | "admin_finished_course"
@@ -31605,7 +32467,8 @@ export interface ListAutomationRunsResponse {
       | "forum_mention"
       | "discussion_reply"
       | "tenant_user_capacity"
-      | "content_marketplace_course_update";
+      | "content_marketplace_course_update"
+      | "new_public_course";
     status: "pending" | "processing" | "succeeded" | "warnings" | "failed" | "cancelled";
     createdAt: string;
     completedAt: string | null;
@@ -31660,6 +32523,7 @@ export interface GetAutomationRunResponse {
         | "user_finished_chapter"
         | "user_finished_course"
         | "certificate_expiration_warning"
+        | "course_version_switched"
         | "certificate_expired"
         | "admin_new_user"
         | "admin_finished_course"
@@ -31677,7 +32541,8 @@ export interface GetAutomationRunResponse {
         | "forum_mention"
         | "discussion_reply"
         | "tenant_user_capacity"
-        | "content_marketplace_course_update";
+        | "content_marketplace_course_update"
+        | "new_public_course";
       status: "pending" | "processing" | "succeeded" | "warnings" | "failed" | "cancelled";
       createdAt: string;
       completedAt: string | null;
@@ -31719,6 +32584,7 @@ export interface GetAutomationRunResponse {
               | "user_first_login"
               | "user_finished_chapter"
               | "certificate_expiration_warning"
+              | "course_version_switched"
               | "admin_new_user"
               | "admin_finished_course"
               | "admin_overdue_courses"
@@ -31734,7 +32600,8 @@ export interface GetAutomationRunResponse {
               | "forum_mention"
               | "discussion_reply"
               | "tenant_user_capacity"
-              | "content_marketplace_course_update";
+              | "content_marketplace_course_update"
+              | "new_public_course";
           }
         | {
             type: "custom";
@@ -31837,6 +32704,215 @@ export type DeleteManyCategoriesBody = string[];
 export interface DeleteManyCategoriesResponse {
   data: {
     message: string;
+  };
+}
+
+export interface GetCourseVersionHistoryResponse {
+  data: {
+    versions: {
+      /** @format uuid */
+      id: string;
+      major: number;
+      minor: number;
+      publishedAt: string;
+      publishedByName: string | null;
+      isCurrent: boolean;
+      learnerCount: number;
+      revisions: {
+        minor: number;
+        publishedAt: string;
+        publishedByName: string | null;
+      }[];
+    }[];
+  };
+}
+
+export interface ForceCourseVersionSwitchBody {
+  /**
+   * @maxItems 1000
+   * @minItems 1
+   */
+  studentIds?: string[];
+}
+
+export interface ForceCourseVersionSwitchResponse {
+  data: {
+    /** @format uuid */
+    courseVersionId: string;
+    queuedLearnerCount: number;
+  };
+}
+
+export interface GetMyCourseVersionResponse {
+  data: {
+    /** @format uuid */
+    courseId: string;
+    newestVersion: {
+      /** @format uuid */
+      id: string;
+      major: number;
+      minor: number;
+    };
+    learnerVersion: {
+      /** @format uuid */
+      id: string;
+      major: number;
+      minor: number;
+    } | null;
+    completedLearnerVersion: boolean;
+    newerVersionAvailable: boolean;
+    lessonsToRedoCount: number;
+  };
+}
+
+export interface SwitchToNewestCourseVersionResponse {
+  data: {
+    /** @format uuid */
+    courseId: string;
+    newestVersion: {
+      /** @format uuid */
+      id: string;
+      major: number;
+      minor: number;
+    };
+    learnerVersion: {
+      /** @format uuid */
+      id: string;
+      major: number;
+      minor: number;
+    } | null;
+    completedLearnerVersion: boolean;
+    newerVersionAvailable: boolean;
+    lessonsToRedoCount: number;
+  };
+}
+
+export interface GetCourseVersionOverviewResponse {
+  data: {
+    /** @format uuid */
+    courseId: string;
+    currentVersion: {
+      /** @format uuid */
+      id: string;
+      major: number;
+      minor: number;
+      publishedAt: string;
+    };
+    draft: {
+      /** @format uuid */
+      id: string;
+      createdAt: string;
+    } | null;
+    learnersStarted: boolean;
+    draftRequired: boolean;
+  };
+}
+
+export interface StartCourseDraftResponse {
+  data: {
+    /** @format uuid */
+    courseId: string;
+    currentVersion: {
+      /** @format uuid */
+      id: string;
+      major: number;
+      minor: number;
+      publishedAt: string;
+    };
+    draft: {
+      /** @format uuid */
+      id: string;
+      createdAt: string;
+    } | null;
+    learnersStarted: boolean;
+    draftRequired: boolean;
+    copiedIds: {
+      /** @format uuid */
+      publishedId: string;
+      /** @format uuid */
+      draftId: string;
+    }[];
+  };
+}
+
+export interface PublishCourseDraftResponse {
+  data: {
+    /** @format uuid */
+    courseId: string;
+    currentVersion: {
+      /** @format uuid */
+      id: string;
+      major: number;
+      minor: number;
+      publishedAt: string;
+    };
+    draft: {
+      /** @format uuid */
+      id: string;
+      createdAt: string;
+    } | null;
+    learnersStarted: boolean;
+    draftRequired: boolean;
+  };
+}
+
+export interface GetCourseDraftChangesResponse {
+  data: {
+    kind: "none" | "wording" | "structural";
+    chaptersChanged: boolean;
+    localesChanged: boolean;
+    wordingChangeCount: number;
+    lessons: {
+      /** @format uuid */
+      lineageId: string;
+      publishedLessonId: string | null;
+      draftLessonId: string | null;
+      title: string | null;
+      status: "added" | "removed" | "identical" | "moved" | "wording" | "structural";
+      redoRequiredOnSwitch: boolean;
+    }[];
+  };
+}
+
+export interface PublishCourseDraftWordingResponse {
+  data: {
+    /** @format uuid */
+    courseId: string;
+    currentVersion: {
+      /** @format uuid */
+      id: string;
+      major: number;
+      minor: number;
+      publishedAt: string;
+    };
+    draft: {
+      /** @format uuid */
+      id: string;
+      createdAt: string;
+    } | null;
+    learnersStarted: boolean;
+    draftRequired: boolean;
+  };
+}
+
+export interface DiscardCourseDraftResponse {
+  data: {
+    /** @format uuid */
+    courseId: string;
+    currentVersion: {
+      /** @format uuid */
+      id: string;
+      major: number;
+      minor: number;
+      publishedAt: string;
+    };
+    draft: {
+      /** @format uuid */
+      id: string;
+      createdAt: string;
+    } | null;
+    learnersStarted: boolean;
+    draftRequired: boolean;
   };
 }
 
@@ -32760,6 +33836,21 @@ export interface GetLearningPathJobStatusResponse {
   };
 }
 
+export type GetLearningPathCertificateResponse = {
+  /** @format uuid */
+  id: string;
+  /** @format uuid */
+  userId: string;
+  /** @format uuid */
+  learningPathId: string;
+  courseTitle?: string | null;
+  completionDate?: string | null;
+  fullName?: string | null;
+  certificateSignatureUrl?: string | null;
+  certificateFontColor?: string | null;
+  createdAt: string;
+} | null;
+
 export interface SearchResponse {
   data: {
     searchMode?: "keyword" | "hybrid";
@@ -32769,6 +33860,10 @@ export interface SearchResponse {
       | {
           /** Query-local rank fusion score, comparable across content types; not a probability. */
           relevanceScore?: number;
+          matchedVideo?: {
+            resourceId: string;
+            startMs: number;
+          };
           matchedPassage?: string;
           matchedAttachmentFileName?: string | null;
           type: "course";
@@ -32784,6 +33879,10 @@ export interface SearchResponse {
           lessons: {
             /** Query-local rank fusion score, comparable across content types; not a probability. */
             relevanceScore?: number;
+            matchedVideo?: {
+              resourceId: string;
+              startMs: number;
+            };
             matchedPassage?: string;
             matchedAttachmentFileName?: string | null;
             type: "lesson";
@@ -32800,6 +33899,10 @@ export interface SearchResponse {
       | {
           /** Query-local rank fusion score, comparable across content types; not a probability. */
           relevanceScore?: number;
+          matchedVideo?: {
+            resourceId: string;
+            startMs: number;
+          };
           matchedPassage?: string;
           matchedAttachmentFileName?: string | null;
           type: "learningPath";
@@ -32812,6 +33915,10 @@ export interface SearchResponse {
       | {
           /** Query-local rank fusion score, comparable across content types; not a probability. */
           relevanceScore?: number;
+          matchedVideo?: {
+            resourceId: string;
+            startMs: number;
+          };
           matchedPassage?: string;
           matchedAttachmentFileName?: string | null;
           type: "news" | "article" | "qa";
@@ -32836,6 +33943,10 @@ export interface SearchResponse {
     categories: {
       /** Query-local rank fusion score, comparable across content types; not a probability. */
       relevanceScore?: number;
+      matchedVideo?: {
+        resourceId: string;
+        startMs: number;
+      };
       matchedPassage?: string;
       matchedAttachmentFileName?: string | null;
       /** @format uuid */
@@ -35268,6 +36379,77 @@ export interface GetArticleTocResponse {
   };
 }
 
+export interface GetArticleVideoTranscriptResponse {
+  data: {
+    status: "missing" | "waiting" | "processing" | "ready" | "failed";
+    /** @format uuid */
+    revision?: string;
+    track?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    };
+    /** @maxItems 2 */
+    translations?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    }[];
+    translationStatus?: "processing" | "ready" | "failed";
+    filename?: string;
+    canGenerate: boolean;
+    shared: boolean;
+  };
+}
+
 export interface GetArticleResponse {
   data: {
     id: string;
@@ -35540,6 +36722,77 @@ export interface GenerateNewsPreviewResponse {
   };
 }
 
+export interface GetNewsVideoTranscriptResponse {
+  data: {
+    status: "missing" | "waiting" | "processing" | "ready" | "failed";
+    /** @format uuid */
+    revision?: string;
+    track?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    };
+    /** @maxItems 2 */
+    translations?: {
+      /**
+       * @minLength 1
+       * @maxLength 50
+       */
+      language: string;
+      /**
+       * @maxItems 20000
+       * @minItems 1
+       */
+      segments: {
+        /**
+         * @min 0
+         * @max 86400000
+         */
+        startMs: number;
+        /**
+         * @min 1
+         * @max 86400000
+         */
+        endMs: number;
+        /**
+         * @minLength 1
+         * @maxLength 1000
+         */
+        text: string;
+      }[];
+      source: "ai" | "manual";
+    }[];
+    translationStatus?: "processing" | "ready" | "failed";
+    filename?: string;
+    canGenerate: boolean;
+    shared: boolean;
+  };
+}
+
 export interface GetNewsResponse {
   data: {
     id: string;
@@ -35793,6 +37046,13 @@ export type InitScormImportBody =
       metadata: {
         /** @format uuid */
         chapterId: string;
+        writeGuard?: {
+          /** @format uuid */
+          courseVersionId: string;
+          versionMinor: number | null;
+          /** @min 1 */
+          expectedRevision?: number;
+        };
         title: string;
         /** @default "en" */
         language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
@@ -35809,6 +37069,13 @@ export type InitScormImportBody =
       /** @minLength 1 */
       mimeType: string;
       metadata: {
+        writeGuard?: {
+          /** @format uuid */
+          courseVersionId: string;
+          versionMinor: number | null;
+          /** @min 1 */
+          expectedRevision?: number;
+        };
         title: string;
         /** @default "en" */
         language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
@@ -36023,6 +37290,7 @@ export interface DiscoverPluginConnectionResponse {
       maxUsersOverflowPercentage: number;
     }[];
     canConfigurePlugins: boolean;
+    canPairStandalone: boolean;
   };
 }
 
@@ -36224,6 +37492,47 @@ export interface UpdateTenantResponse {
     maxUsersOverflowPercentage: number;
     createdAt: string;
     updatedAt: string;
+  };
+}
+
+export interface RegisterVoiceInstallationBody {
+  /**
+   * @minLength 1
+   * @maxLength 2048
+   */
+  origin: string;
+}
+
+export interface RegisterVoiceInstallationResponse {
+  data: {
+    version: number;
+    algorithm: string;
+    keyId: string;
+    publicKey: string;
+  };
+}
+
+export interface ReceiveEntitlementBody {
+  /** @format uuid */
+  eventId: string;
+  type: "entitlement.threshold_reached";
+  feature: "voice_mentor";
+  threshold: 80 | 100;
+  /** @min 0 */
+  usedSeconds: number;
+  /** @min 0 */
+  totalSeconds: number;
+  trial?: boolean;
+  /** @format date-time */
+  occurredAt: string;
+}
+
+export interface ReceiveEntitlementResponse {
+  data: {
+    recipients: {
+      email: string;
+      language: string;
+    }[];
   };
 }
 
@@ -36831,7 +38140,11 @@ export interface FindAllTenantsResponse {
         | "play_scorm"
         | "complete_scorm"
         | "export"
-        | "import";
+        | "import"
+        | "start_course_draft"
+        | "publish_course_version"
+        | "discard_course_draft"
+        | "force_course_version_switch";
     }[];
     /** @min 0 */
     activityCountLast14Days: number;
@@ -37844,7 +39157,11 @@ export interface GetActivityLogsResponse {
       | "play_scorm"
       | "complete_scorm"
       | "export"
-      | "import";
+      | "import"
+      | "start_course_draft"
+      | "publish_course_version"
+      | "discard_course_draft"
+      | "force_course_version_switch";
     resourceType: (string | null) | null;
     resourceId: (string | null) | null;
     metadata: any;
@@ -39806,6 +41123,7 @@ export interface GetAuthoringCourseContextResponse {
         };
         mentorConfiguration?:
           | {
+              contentRevision?: number;
               /** @format uuid */
               id: string;
               /** @format uuid */
@@ -39827,6 +41145,7 @@ export interface GetAuthoringCourseContextResponse {
               additionalInstructions: string | null;
             }
           | {
+              contentRevision?: number;
               /** @format uuid */
               id: string;
               /** @format uuid */
@@ -39849,6 +41168,7 @@ export interface GetAuthoringCourseContextResponse {
               additionalInstructions: string | null;
             };
         judgeConfiguration?: {
+          contentRevision?: number;
           /** @format uuid */
           id: string;
           /** @format uuid */
@@ -41591,9 +42911,9 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
      * @request GET:/api/auth/support/callback
      */
     authControllerSupportCallback: (
-      query?: {
+      query: {
         /** @minLength 1 */
-        grant?: string;
+        grant: string;
       },
       params: RequestParams = {},
     ) =>
@@ -41858,6 +43178,36 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         path: `/api/auth/magic-link/verify`,
         method: "GET",
         query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name SettingsControllerGetVoiceUsage
+     * @request GET:/api/settings/voice-usage
+     */
+    settingsControllerGetVoiceUsage: (params: RequestParams = {}) =>
+      this.request<GetVoiceUsageResponse, any>({
+        path: `/api/settings/voice-usage`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name SettingsControllerRequestVoiceTime
+     * @request POST:/api/settings/voice-usage/requests
+     */
+    settingsControllerRequestVoiceTime: (data: RequestVoiceTimeBody, params: RequestParams = {}) =>
+      this.request<RequestVoiceTimeResponse, any>({
+        path: `/api/settings/voice-usage/requests`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
         format: "json",
         ...params,
       }),
@@ -43614,6 +44964,8 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         id: string;
         /** @default "en" */
         language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+        /** @format uuid */
+        courseVersionId?: string;
       },
       params: RequestParams = {},
     ) =>
@@ -44107,6 +45459,27 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
+     * @name CourseControllerGetLearningHistory
+     * @request GET:/api/course/learning-history
+     */
+    courseControllerGetLearningHistory: (
+      query?: {
+        /** @default "en" */
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetLearningHistoryResponse, any>({
+        path: `/api/course/learning-history`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @name CourseControllerMarkCourseOpened
      * @request POST:/api/course/{courseId}/open
      */
@@ -44585,6 +45958,46 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
+     * @name CourseStatisticsControllerGetCourseStatisticsVersions
+     * @request GET:/api/course/{courseId}/statistics/versions
+     */
+    courseStatisticsControllerGetCourseStatisticsVersions: (
+      courseId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<GetCourseStatisticsVersionsResponse, any>({
+        path: `/api/course/${courseId}/statistics/versions`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseStatisticsControllerGetLearnerCourseVersionHistory
+     * @request GET:/api/course/{courseId}/statistics/students/{studentId}/version-history
+     */
+    courseStatisticsControllerGetLearnerCourseVersionHistory: (
+      courseId: string,
+      studentId: string,
+      query?: {
+        /** @default "en" */
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetLearnerCourseVersionHistoryResponse, any>({
+        path: `/api/course/${courseId}/statistics/students/${studentId}/version-history`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @name CourseControllerGetCourseStatistics
      * @request GET:/api/course/{courseId}/statistics
      */
@@ -44705,6 +46118,8 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
           | "-lastCompletedLessonName";
         /** @default "en" */
         language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+        /** @format uuid */
+        courseVersionId?: string;
       },
       params: RequestParams = {},
     ) =>
@@ -45326,6 +46741,48 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
+     * @name LessonControllerGetInlineLesson
+     * @request GET:/api/lesson/{lessonId}/inline-content
+     */
+    lessonControllerGetInlineLesson: (
+      lessonId: string,
+      query: {
+        /** @default "en" */
+        language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetInlineLessonResponse, any>({
+        path: `/api/lesson/${lessonId}/inline-content`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name LessonControllerSaveInlineLesson
+     * @request PATCH:/api/lesson/{lessonId}/inline-content
+     */
+    lessonControllerSaveInlineLesson: (
+      lessonId: string,
+      data: SaveInlineLessonBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<SaveInlineLessonResponse, any>({
+        path: `/api/lesson/${lessonId}/inline-content`,
+        method: "PATCH",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @name LessonControllerBetaUpdateLesson
      * @request PATCH:/api/lesson/beta-update-lesson
      */
@@ -45531,6 +46988,20 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         path: `/api/lesson/lesson-image/${resourceId}`,
         method: "GET",
         query: query,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name LessonControllerGetLessonVideoTranscript
+     * @request GET:/api/lesson/lesson-resource/{resourceId}/transcript
+     */
+    lessonControllerGetLessonVideoTranscript: (resourceId: string, params: RequestParams = {}) =>
+      this.request<GetLessonVideoTranscriptResponse, any>({
+        path: `/api/lesson/lesson-resource/${resourceId}/transcript`,
+        method: "GET",
+        format: "json",
         ...params,
       }),
 
@@ -45903,6 +47374,304 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
+     * @name TranscriptControllerGetVideoTranscriptEditor
+     * @request GET:/api/video-transcripts/{resourceId}
+     */
+    transcriptControllerGetVideoTranscriptEditor: (
+      resourceId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<GetVideoTranscriptEditorResponse, any>({
+        path: `/api/video-transcripts/${resourceId}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name TranscriptControllerGenerateVideoTranscript
+     * @request POST:/api/video-transcripts/{resourceId}
+     */
+    transcriptControllerGenerateVideoTranscript: (resourceId: string, params: RequestParams = {}) =>
+      this.request<GenerateVideoTranscriptResponse, any>({
+        path: `/api/video-transcripts/${resourceId}`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name TranscriptControllerSaveVideoTranscript
+     * @request PUT:/api/video-transcripts/{resourceId}
+     */
+    transcriptControllerSaveVideoTranscript: (
+      resourceId: string,
+      data: SaveVideoTranscriptBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<SaveVideoTranscriptResponse, any>({
+        path: `/api/video-transcripts/${resourceId}`,
+        method: "PUT",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiControllerGetTodayPractice
+     * @request GET:/api/ai/practice/today
+     */
+    aiControllerGetTodayPractice: (params: RequestParams = {}) =>
+      this.request<GetTodayPracticeResponse, any>({
+        path: `/api/ai/practice/today`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiControllerCreatePractice
+     * @request POST:/api/ai/practice
+     */
+    aiControllerCreatePractice: (data: CreatePracticeBody, params: RequestParams = {}) =>
+      this.request<CreatePracticeResponse, any>({
+        path: `/api/ai/practice`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiControllerGetPractice
+     * @request GET:/api/ai/practice/{id}
+     */
+    aiControllerGetPractice: (id: string, params: RequestParams = {}) =>
+      this.request<GetPracticeResponse, any>({
+        path: `/api/ai/practice/${id}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiControllerRetryPractice
+     * @request POST:/api/ai/practice/{id}/retry
+     */
+    aiControllerRetryPractice: (id: string, params: RequestParams = {}) =>
+      this.request<RetryPracticeResponse, any>({
+        path: `/api/ai/practice/${id}/retry`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiControllerReplayPractice
+     * @request POST:/api/ai/practice/{id}/replay
+     */
+    aiControllerReplayPractice: (id: string, params: RequestParams = {}) =>
+      this.request<ReplayPracticeResponse, any>({
+        path: `/api/ai/practice/${id}/replay`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiControllerGetThread
+     * @request GET:/api/ai/thread
+     */
+    aiControllerGetThread: (
+      query?: {
+        /** @format uuid */
+        thread?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetThreadResponse, any>({
+        path: `/api/ai/thread`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiControllerGetThreadMessages
+     * @request GET:/api/ai/thread/messages
+     */
+    aiControllerGetThreadMessages: (
+      query?: {
+        /** @format uuid */
+        thread?: string;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetThreadMessagesResponse, any>({
+        path: `/api/ai/thread/messages`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiControllerStreamChat
+     * @request POST:/api/ai/chat
+     */
+    aiControllerStreamChat: (data: StreamChatBody, params: RequestParams = {}) =>
+      this.request<void, any>({
+        path: `/api/ai/chat`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiControllerJudgeThread
+     * @request POST:/api/ai/judge/{threadId}
+     */
+    aiControllerJudgeThread: (threadId: string, params: RequestParams = {}) =>
+      this.request<JudgeThreadResponse, any>({
+        path: `/api/ai/judge/${threadId}`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AiControllerRetakeLesson
+     * @request POST:/api/ai/retake/{lessonId}
+     */
+    aiControllerRetakeLesson: (lessonId: string, params: RequestParams = {}) =>
+      this.request<void, any>({
+        path: `/api/ai/retake/${lessonId}`,
+        method: "POST",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AdminAiThreadsControllerGetAdminAiThreadSummaries
+     * @request GET:/api/admin/ai-threads
+     */
+    adminAiThreadsControllerGetAdminAiThreadSummaries: (
+      query?: {
+        /**
+         * @min 1
+         * @default 1
+         */
+        page?: number;
+        /**
+         * @min 1
+         * @max 100
+         */
+        perPage?: number;
+        /** @format uuid */
+        userId?: string;
+        /** @maxLength 200 */
+        search?: string;
+        /** @format date-time */
+        from?: string;
+        /** @format date-time */
+        to?: string;
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+        type?: "practice" | "ai-mentor" | "assistant";
+        status?: "active" | "completed" | "archived";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetAdminAiThreadSummariesResponse, any>({
+        path: `/api/admin/ai-threads`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AdminAiThreadsControllerGetAdminAiThreadDetails
+     * @request GET:/api/admin/ai-threads/{threadId}
+     */
+    adminAiThreadsControllerGetAdminAiThreadDetails: (
+      threadId: string,
+      query?: {
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetAdminAiThreadDetailsResponse, any>({
+        path: `/api/admin/ai-threads/${threadId}`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name AdminAiThreadsControllerGetAdminAiThreadMessages
+     * @request GET:/api/admin/ai-threads/{threadId}/messages
+     */
+    adminAiThreadsControllerGetAdminAiThreadMessages: (
+      threadId: string,
+      query?: {
+        /**
+         * @min 1
+         * @default 1
+         */
+        page?: number;
+        /**
+         * @min 1
+         * @max 100
+         */
+        perPage?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetAdminAiThreadMessagesResponse, any>({
+        path: `/api/admin/ai-threads/${threadId}/messages`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @name StudentLessonProgressControllerMarkLessonAsCompleted
      * @request POST:/api/studentLessonProgress
      */
@@ -46217,253 +47986,6 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         path: `/api/certificates/share-image`,
         method: "GET",
         query: query,
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AiControllerGetTodayPractice
-     * @request GET:/api/ai/practice/today
-     */
-    aiControllerGetTodayPractice: (params: RequestParams = {}) =>
-      this.request<GetTodayPracticeResponse, any>({
-        path: `/api/ai/practice/today`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AiControllerCreatePractice
-     * @request POST:/api/ai/practice
-     */
-    aiControllerCreatePractice: (data: CreatePracticeBody, params: RequestParams = {}) =>
-      this.request<CreatePracticeResponse, any>({
-        path: `/api/ai/practice`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AiControllerGetPractice
-     * @request GET:/api/ai/practice/{id}
-     */
-    aiControllerGetPractice: (id: string, params: RequestParams = {}) =>
-      this.request<GetPracticeResponse, any>({
-        path: `/api/ai/practice/${id}`,
-        method: "GET",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AiControllerRetryPractice
-     * @request POST:/api/ai/practice/{id}/retry
-     */
-    aiControllerRetryPractice: (id: string, params: RequestParams = {}) =>
-      this.request<RetryPracticeResponse, any>({
-        path: `/api/ai/practice/${id}/retry`,
-        method: "POST",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AiControllerReplayPractice
-     * @request POST:/api/ai/practice/{id}/replay
-     */
-    aiControllerReplayPractice: (id: string, params: RequestParams = {}) =>
-      this.request<ReplayPracticeResponse, any>({
-        path: `/api/ai/practice/${id}/replay`,
-        method: "POST",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AiControllerGetThread
-     * @request GET:/api/ai/thread
-     */
-    aiControllerGetThread: (
-      query?: {
-        /** @format uuid */
-        thread?: string;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetThreadResponse, any>({
-        path: `/api/ai/thread`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AiControllerGetThreadMessages
-     * @request GET:/api/ai/thread/messages
-     */
-    aiControllerGetThreadMessages: (
-      query?: {
-        /** @format uuid */
-        thread?: string;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetThreadMessagesResponse, any>({
-        path: `/api/ai/thread/messages`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AiControllerStreamChat
-     * @request POST:/api/ai/chat
-     */
-    aiControllerStreamChat: (data: StreamChatBody, params: RequestParams = {}) =>
-      this.request<void, any>({
-        path: `/api/ai/chat`,
-        method: "POST",
-        body: data,
-        type: ContentType.Json,
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AiControllerJudgeThread
-     * @request POST:/api/ai/judge/{threadId}
-     */
-    aiControllerJudgeThread: (threadId: string, params: RequestParams = {}) =>
-      this.request<JudgeThreadResponse, any>({
-        path: `/api/ai/judge/${threadId}`,
-        method: "POST",
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AiControllerRetakeLesson
-     * @request POST:/api/ai/retake/{lessonId}
-     */
-    aiControllerRetakeLesson: (lessonId: string, params: RequestParams = {}) =>
-      this.request<void, any>({
-        path: `/api/ai/retake/${lessonId}`,
-        method: "POST",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AdminAiThreadsControllerGetAdminAiThreadSummaries
-     * @request GET:/api/admin/ai-threads
-     */
-    adminAiThreadsControllerGetAdminAiThreadSummaries: (
-      query?: {
-        /**
-         * @min 1
-         * @default 1
-         */
-        page?: number;
-        /**
-         * @min 1
-         * @max 100
-         */
-        perPage?: number;
-        /** @format uuid */
-        userId?: string;
-        /** @maxLength 200 */
-        search?: string;
-        /** @format date-time */
-        from?: string;
-        /** @format date-time */
-        to?: string;
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-        type?: "practice" | "ai-mentor" | "assistant";
-        status?: "active" | "completed" | "archived";
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetAdminAiThreadSummariesResponse, any>({
-        path: `/api/admin/ai-threads`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AdminAiThreadsControllerGetAdminAiThreadDetails
-     * @request GET:/api/admin/ai-threads/{threadId}
-     */
-    adminAiThreadsControllerGetAdminAiThreadDetails: (
-      threadId: string,
-      query?: {
-        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetAdminAiThreadDetailsResponse, any>({
-        path: `/api/admin/ai-threads/${threadId}`,
-        method: "GET",
-        query: query,
-        format: "json",
-        ...params,
-      }),
-
-    /**
-     * No description
-     *
-     * @name AdminAiThreadsControllerGetAdminAiThreadMessages
-     * @request GET:/api/admin/ai-threads/{threadId}/messages
-     */
-    adminAiThreadsControllerGetAdminAiThreadMessages: (
-      threadId: string,
-      query?: {
-        /**
-         * @min 1
-         * @default 1
-         */
-        page?: number;
-        /**
-         * @min 1
-         * @max 100
-         */
-        perPage?: number;
-      },
-      params: RequestParams = {},
-    ) =>
-      this.request<GetAdminAiThreadMessagesResponse, any>({
-        path: `/api/admin/ai-threads/${threadId}/messages`,
-        method: "GET",
-        query: query,
-        format: "json",
         ...params,
       }),
 
@@ -48054,6 +49576,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         | "user_first_login"
         | "user_finished_chapter"
         | "certificate_expiration_warning"
+        | "course_version_switched"
         | "admin_new_user"
         | "admin_finished_course"
         | "admin_overdue_courses"
@@ -48069,7 +49592,8 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         | "forum_mention"
         | "discussion_reply"
         | "tenant_user_capacity"
-        | "content_marketplace_course_update",
+        | "content_marketplace_course_update"
+        | "new_public_course",
       params: RequestParams = {},
     ) =>
       this.request<GetBuiltInEmailTemplateResponse, any>({
@@ -48107,6 +49631,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         | "user_first_login"
         | "user_finished_chapter"
         | "certificate_expiration_warning"
+        | "course_version_switched"
         | "admin_new_user"
         | "admin_finished_course"
         | "admin_overdue_courses"
@@ -48122,7 +49647,8 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         | "forum_mention"
         | "discussion_reply"
         | "tenant_user_capacity"
-        | "content_marketplace_course_update",
+        | "content_marketplace_course_update"
+        | "new_public_course",
       params: RequestParams = {},
     ) =>
       this.request<CreateDraftFromBuiltInEmailTemplateResponse, any>({
@@ -48492,6 +50018,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         | "user_first_login"
         | "user_finished_chapter"
         | "certificate_expiration_warning"
+        | "course_version_switched"
         | "admin_new_user"
         | "admin_finished_course"
         | "admin_overdue_courses"
@@ -48507,7 +50034,8 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         | "forum_mention"
         | "discussion_reply"
         | "tenant_user_capacity"
-        | "content_marketplace_course_update",
+        | "content_marketplace_course_update"
+        | "new_public_course",
       query?: {
         /** @default "en" */
         language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
@@ -48958,6 +50486,182 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         method: "DELETE",
         body: data,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseVersionControllerGetCourseVersionHistory
+     * @request GET:/api/course/{courseId}/versions/history
+     */
+    courseVersionControllerGetCourseVersionHistory: (
+      courseId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<GetCourseVersionHistoryResponse, any>({
+        path: `/api/course/${courseId}/versions/history`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseVersionControllerForceCourseVersionSwitch
+     * @request POST:/api/course/{courseId}/versions/force-switch
+     */
+    courseVersionControllerForceCourseVersionSwitch: (
+      courseId: string,
+      data: ForceCourseVersionSwitchBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<ForceCourseVersionSwitchResponse, any>({
+        path: `/api/course/${courseId}/versions/force-switch`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseVersionControllerGetMyCourseVersion
+     * @request GET:/api/course/{courseId}/versions/mine
+     */
+    courseVersionControllerGetMyCourseVersion: (courseId: string, params: RequestParams = {}) =>
+      this.request<GetMyCourseVersionResponse, any>({
+        path: `/api/course/${courseId}/versions/mine`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseVersionControllerSwitchToNewestCourseVersion
+     * @request POST:/api/course/{courseId}/versions/mine/switch
+     */
+    courseVersionControllerSwitchToNewestCourseVersion: (
+      courseId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<SwitchToNewestCourseVersionResponse, any>({
+        path: `/api/course/${courseId}/versions/mine/switch`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseVersionControllerGetCourseVersionOverview
+     * @request GET:/api/course/{courseId}/versions
+     */
+    courseVersionControllerGetCourseVersionOverview: (
+      courseId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<GetCourseVersionOverviewResponse, any>({
+        path: `/api/course/${courseId}/versions`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseVersionControllerStartCourseDraft
+     * @request POST:/api/course/{courseId}/versions/draft
+     */
+    courseVersionControllerStartCourseDraft: (
+      courseId: string,
+      query?: {
+        /** @format uuid */
+        expectedVersionId?: string;
+        /** @min 0 */
+        expectedVersionMinor?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<StartCourseDraftResponse, any>({
+        path: `/api/course/${courseId}/versions/draft`,
+        method: "POST",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseVersionControllerDiscardCourseDraft
+     * @request DELETE:/api/course/{courseId}/versions/draft
+     */
+    courseVersionControllerDiscardCourseDraft: (courseId: string, params: RequestParams = {}) =>
+      this.request<DiscardCourseDraftResponse, any>({
+        path: `/api/course/${courseId}/versions/draft`,
+        method: "DELETE",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseVersionControllerPublishCourseDraft
+     * @request POST:/api/course/{courseId}/versions/draft/publish
+     */
+    courseVersionControllerPublishCourseDraft: (courseId: string, params: RequestParams = {}) =>
+      this.request<PublishCourseDraftResponse, any>({
+        path: `/api/course/${courseId}/versions/draft/publish`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseVersionControllerGetCourseDraftChanges
+     * @request GET:/api/course/{courseId}/versions/draft/changes
+     */
+    courseVersionControllerGetCourseDraftChanges: (
+      courseId: string,
+      query?: {
+        /** @default "en" */
+        language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetCourseDraftChangesResponse, any>({
+        path: `/api/course/${courseId}/versions/draft/changes`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseVersionControllerPublishCourseDraftWording
+     * @request POST:/api/course/{courseId}/versions/draft/publish-wording
+     */
+    courseVersionControllerPublishCourseDraftWording: (
+      courseId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<PublishCourseDraftWordingResponse, any>({
+        path: `/api/course/${courseId}/versions/draft/publish-wording`,
+        method: "POST",
         format: "json",
         ...params,
       }),
@@ -49754,10 +51458,10 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
-     * @name LearningPathCertificateControllerGetCertificate
+     * @name LearningPathCertificateControllerGetLearningPathCertificate
      * @request GET:/api/learning-path/certificates/certificate
      */
-    learningPathCertificateControllerGetCertificate: (
+    learningPathCertificateControllerGetLearningPathCertificate: (
       query?: {
         /** @format uuid */
         userId?: string;
@@ -49768,7 +51472,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       },
       params: RequestParams = {},
     ) =>
-      this.request<GetCertificateResponse, any>({
+      this.request<GetLearningPathCertificateResponse, any>({
         path: `/api/learning-path/certificates/certificate`,
         method: "GET",
         query: query,
@@ -50896,6 +52600,20 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
+     * @name ArticlesControllerGetArticleVideoTranscript
+     * @request GET:/api/articles/articles-resource/{resourceId}/transcript
+     */
+    articlesControllerGetArticleVideoTranscript: (resourceId: string, params: RequestParams = {}) =>
+      this.request<GetArticleVideoTranscriptResponse, any>({
+        path: `/api/articles/articles-resource/${resourceId}/transcript`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @name ArticlesControllerGetArticleResource
      * @request GET:/api/articles/articles-resource/{resourceId}
      */
@@ -51128,6 +52846,20 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
         method: "POST",
         body: data,
         type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name NewsControllerGetNewsVideoTranscript
+     * @request GET:/api/news/news-resource/{resourceId}/transcript
+     */
+    newsControllerGetNewsVideoTranscript: (resourceId: string, params: RequestParams = {}) =>
+      this.request<GetNewsVideoTranscriptResponse, any>({
+        path: `/api/news/news-resource/${resourceId}/transcript`,
+        method: "GET",
         format: "json",
         ...params,
       }),
@@ -51810,7 +53542,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Lists accessible tenants and whether the key can configure plugins. Configuration requires a managing tenant key with tenant management permission.
+     * @description Lists accessible tenants and whether the key can configure plugins. canConfigurePlugins indicates managing access. canPairStandalone allows a non-managing key to pair only its own single-tenant installation.
      *
      * @tags Integration
      * @name IntegrationControllerDiscoverPluginConnection
@@ -51826,7 +53558,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Atomically saves the plugin origin, API key and webhook secret, encrypted for the path tenant. Retrying with the same values is safe. Requires a managing tenant key with tenant management permission.
+     * @description Atomically saves the plugin origin, API key and webhook secret, encrypted for the path tenant. Retrying with the same values is safe. Requires tenant management permission and a managing key or the sole tenant’s own key.
      *
      * @tags Integration
      * @name IntegrationControllerConfigurePhishingConnection
@@ -51848,7 +53580,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Removes the phishing platform plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires a managing tenant key with tenant management permission.
+     * @description Removes the phishing platform plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires tenant management permission and a managing key or the sole tenant’s own key.
      *
      * @tags Integration
      * @name IntegrationControllerClearPhishingConnection
@@ -51864,7 +53596,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Checks that Mentingo can authenticate to the configured plugin and reports its enabled state. Requires a managing tenant key with tenant management permission. No credentials are returned.
+     * @description Checks that Mentingo can authenticate to the configured plugin and reports its enabled state. Requires tenant management permission and a managing key or the sole tenant’s own key. No credentials are returned.
      *
      * @tags Integration
      * @name IntegrationControllerPhishingConnectionStatus
@@ -51901,7 +53633,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Removes the competencies platform plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires a managing tenant key with tenant management permission.
+     * @description Removes the competencies platform plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires tenant management permission and a managing key or the sole tenant’s own key.
      *
      * @tags Integration
      * @name IntegrationControllerClearCompetenciesConnection
@@ -52033,7 +53765,48 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Returns how many courses (not archived) and AI Mentor lessons the target tenant has. Works for tenants whose access has ended. Only integration API keys owned by a managing tenant with tenant management permission can use this endpoint.
+     * No description
+     *
+     * @tags Integration
+     * @name IntegrationControllerRegisterVoiceInstallation
+     * @request PUT:/api/integration/entitlements/installation
+     */
+    integrationControllerRegisterVoiceInstallation: (
+      data: RegisterVoiceInstallationBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<RegisterVoiceInstallationResponse, void>({
+        path: `/api/integration/entitlements/installation`,
+        method: "PUT",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Integration
+     * @name IntegrationControllerReceiveEntitlement
+     * @request POST:/api/integration/tenants/{tenantId}/entitlements/events
+     */
+    integrationControllerReceiveEntitlement: (
+      tenantId: string,
+      data: ReceiveEntitlementBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<ReceiveEntitlementResponse, void>({
+        path: `/api/integration/tenants/${tenantId}/entitlements/events`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Returns how many courses (not archived) and AI Mentor lessons the target tenant has. Works for tenants whose access has ended. Requires tenant management permission and a managing key or the sole tenant’s own key.
      *
      * @tags Integration
      * @name IntegrationControllerGetTenantUsageSummary
@@ -52049,7 +53822,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Returns usage metrics, enabled features and a health score for every tenant over the selected window (default 30 days), compared with the window before it. Only integration API keys owned by a managing tenant with tenant management permission can use this endpoint.
+     * @description Returns usage metrics, enabled features and a health score for every tenant over the selected window (default 30 days), compared with the window before it. Requires tenant management permission and a managing key or the sole tenant’s own key.
      *
      * @tags Integration
      * @name IntegrationControllerGetTenantUsageSnapshot
@@ -52574,7 +54347,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Atomically saves the content marketplace plugin origin and API key, encrypted for the path tenant. Retrying with the same values is safe. Requires a managing tenant key with tenant management permission.
+     * @description Atomically saves the content marketplace plugin origin and API key, encrypted for the path tenant. Retrying with the same values is safe. Requires tenant management permission and a managing key or the sole tenant’s own key.
      *
      * @tags Integration
      * @name IntegrationContentMarketplaceControllerSaveContentMarketplaceConnection
@@ -52596,7 +54369,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Removes the content marketplace plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires a managing tenant key with tenant management permission.
+     * @description Removes the content marketplace plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires tenant management permission and a managing key or the sole tenant’s own key.
      *
      * @tags Integration
      * @name IntegrationContentMarketplaceControllerClearContentMarketplaceConnection
@@ -52615,7 +54388,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Checks that Mentingo can authenticate to the configured content marketplace plugin and reports whether the marketplace is enabled for the tenant. Requires a managing tenant key with tenant management permission. No credentials are returned.
+     * @description Checks that Mentingo can authenticate to the configured content marketplace plugin and reports whether the marketplace is enabled for the tenant. Requires tenant management permission and a managing key or the sole tenant’s own key. No credentials are returned.
      *
      * @tags Integration
      * @name IntegrationContentMarketplaceControllerCheckContentMarketplaceConnection
@@ -53244,6 +55017,10 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
               | "complete_scorm"
               | "export"
               | "import"
+              | "start_course_draft"
+              | "publish_course_version"
+              | "discard_course_draft"
+              | "force_course_version_switch"
             )
           | (
               | "create"
@@ -53286,6 +55063,10 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
               | "complete_scorm"
               | "export"
               | "import"
+              | "start_course_draft"
+              | "publish_course_version"
+              | "discard_course_draft"
+              | "force_course_version_switch"
             )[];
       },
       params: RequestParams = {},

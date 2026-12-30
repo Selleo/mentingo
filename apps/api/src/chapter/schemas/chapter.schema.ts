@@ -9,7 +9,11 @@ export const chapterSchema = Type.Object({
   id: UUIDSchema,
   title: Type.String(),
   lessonCount: Type.Number(),
-  lessons: Type.Optional(Type.Array(lessonSchema)),
+  lessons: Type.Optional(
+    Type.Array(
+      Type.Object({ ...lessonSchema.properties, contentRevision: Type.Optional(Type.Integer()) }),
+    ),
+  ),
   completedLessonCount: Type.Optional(Type.Number()),
   chapterProgress: Type.Optional(Type.Union([Type.Enum(PROGRESS_STATUSES)])),
   isFreemium: Type.Optional(Type.Boolean()),

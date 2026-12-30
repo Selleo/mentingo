@@ -5,6 +5,7 @@ import { EMAIL_TEMPLATE_NAMES } from "./template-registry.constants";
 import { getAnnouncementEmailTranslations } from "./translations/announcementEmail";
 import { getCertificateExpirationWarningEmailTranslations } from "./translations/certificateExpirationWarning";
 import { getCertificateExpiredEmailTranslations } from "./translations/certificateExpired";
+import { getCourseVersionSwitchedEmailTranslations } from "./translations/courseVersionSwitched";
 import { getCourseDueDateReminderEmailTranslations } from "./translations/courseDueDateReminder";
 import { getCreatePasswordReminderEmailTranslations } from "./translations/createPasswordReminder";
 import {
@@ -34,6 +35,7 @@ import { getUserInviteEmailTranslations } from "./translations/userInvite";
 import { getUserLongInactivityEmailTranslations } from "./translations/userLongInactivity";
 import { getTenantUserCapacityEmailTranslations } from "./translations/tenantUserCapacity";
 import { getContentMarketplaceCourseUpdateEmailTranslations } from "./translations/contentMarketplaceCourseUpdate";
+import { getNewPublicCourseEmailTranslations } from "./translations/newPublicCourse";
 import { getUserShortInactivityEmailTranslations } from "./translations/userShortInactivity";
 import { getWelcomeEmailTranslations } from "./translations/welcome";
 
@@ -319,6 +321,37 @@ export const EMAIL_TEMPLATE_DEFINITIONS = [
         language,
         "{{ course_name }}",
         "{{ expires_at }}",
+      ),
+    buttonUrl: "{{ course_link }}",
+  }),
+  createEmailTemplateDefinition({
+    event: EMAIL_TEMPLATE_EVENTS.COURSE_VERSION_SWITCHED,
+    name: EMAIL_TEMPLATE_NAMES.COURSE_VERSION_SWITCHED,
+    description: "Sent when an administrator moves a learner to a course's newest version.",
+    sourceTemplate: "CourseVersionSwitchedEmail",
+    subject: buildNormalizedLocalizedSubjectTemplates("courseVersionSwitchedEmail"),
+    variables: [
+      defineEmailTemplateVariable("course_name", "Course name", "text", "Leadership essentials", {
+        required: true,
+      }),
+      defineEmailTemplateVariable(
+        "course_link",
+        "Course link",
+        "url",
+        "https://example.com/courses/leadership",
+        {
+          required: true,
+        },
+      ),
+      defineEmailTemplateVariable("course_version", "Course version", "text", "2.0", {
+        required: true,
+      }),
+    ],
+    getContent: (language) =>
+      getCourseVersionSwitchedEmailTranslations(
+        language,
+        "{{ course_name }}",
+        "{{ course_version }}",
       ),
     buttonUrl: "{{ course_link }}",
   }),
@@ -896,6 +929,27 @@ export const EMAIL_TEMPLATE_DEFINITIONS = [
         "{{ courses_with_new_version }}",
       ),
     buttonUrl: "{{ marketplace_link }}",
+  }),
+  createEmailTemplateDefinition({
+    event: EMAIL_TEMPLATE_EVENTS.NEW_PUBLIC_COURSE,
+    name: EMAIL_TEMPLATE_NAMES.NEW_PUBLIC_COURSE,
+    description: "Sent to learners once, the first time a course is published to everyone.",
+    sourceTemplate: "NewPublicCourseEmail",
+    subject: buildNormalizedLocalizedSubjectTemplates("newPublicCourseEmail"),
+    variables: [
+      defineEmailTemplateVariable("course_name", "Course name", "text", "Leadership essentials", {
+        required: true,
+      }),
+      defineEmailTemplateVariable(
+        "course_link",
+        "Course link",
+        "url",
+        "https://example.com/course/leadership",
+        { required: true },
+      ),
+    ],
+    getContent: (language) => getNewPublicCourseEmailTranslations(language, "{{ course_name }}"),
+    buttonUrl: "{{ course_link }}",
   }),
 ] as const;
 

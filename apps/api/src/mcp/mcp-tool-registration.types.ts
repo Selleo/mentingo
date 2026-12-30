@@ -12,6 +12,7 @@ import type { CurrentUserType } from "src/common/types/current-user.type";
 import type { CourseService } from "src/courses/course.service";
 import type { CourseTranslationService } from "src/courses/languages/course-translation.service";
 import type { FileService } from "src/file/file.service";
+import type { LearningPathCourseService } from "src/learning-path/services/learning-path-course.service";
 import type { LearningPathService } from "src/learning-path/services/learning-path.service";
 import type { AiJudgeConfigurationGenerationService } from "src/lesson/ai-judge-configuration/ai-judge-configuration-generation.service";
 import type { AiJudgeConfigurationService } from "src/lesson/ai-judge-configuration/ai-judge-configuration.service";
@@ -50,6 +51,7 @@ export type McpToolRegistrationContext = {
   courseTranslationService: CourseTranslationService;
   fileService: FileService;
   learningPathService: LearningPathService;
+  learningPathCourseService: LearningPathCourseService;
   lessonService: AdminLessonService;
   newsService: NewsService;
   qaService: QAService;

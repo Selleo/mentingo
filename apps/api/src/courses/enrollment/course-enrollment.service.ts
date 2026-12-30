@@ -402,7 +402,11 @@ export class CourseEnrollmentService {
       trx,
     );
 
-    const chapterIds = await this.courseEnrollmentRepository.findCourseChapterIds(courseId, trx);
+    const chapterIds = await this.courseEnrollmentRepository.findLearnerCourseChapterIds(
+      courseId,
+      studentId,
+      trx,
+    );
 
     const existingLessonProgress = await this.lessonRepository.getLessonsProgressByCourseId(
       courseId,

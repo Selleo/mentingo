@@ -61,6 +61,7 @@ import {
   seedTruncateAllTables,
   seedUserRoleGrantSql,
 } from "./seed-helpers";
+import { attachSeededLearningToCourseVersions } from "./seed-learner-runs";
 import { selfOnboardingCourses } from "./self-onboarding-data-seed";
 import { admin, contentCreators, students, trainers } from "./users-seed";
 
@@ -769,6 +770,8 @@ async function seed() {
           await createQuizAttempts(studentId, tenantId);
         }),
       );
+      await attachSeededLearningToCourseVersions(db, tenantId);
+      console.log("Started learner runs on published course versions");
       await createCourseStudentsStats(tenantId);
       console.log("Created student course students stats");
       console.log(`Seeding completed successfully for tenant ${origin}`);

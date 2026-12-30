@@ -32,3 +32,22 @@ export function getExpiringConditions(
     }),
   );
 }
+
+/** The confirmation that runs out first among the given requirements. */
+export function getNextExpiry(
+  rows: { definition: Competency; standing: CompetencyStanding }[],
+  asOf: string,
+  warningDays: number | null,
+) {
+  return rows
+    .flatMap(({ definition, standing }) =>
+      getExpiringConditions(definition, standing, asOf, warningDays).map(({ effectiveUntil }) => ({
+        competencyName: definition.name,
+        effectiveUntil,
+      })),
+    )
+    .sort(
+      (left, right) =>
+        new Date(left.effectiveUntil).getTime() - new Date(right.effectiveUntil).getTime(),
+    )[0];
+}

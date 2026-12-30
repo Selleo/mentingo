@@ -51,4 +51,6 @@ The duplicate is designed as a separate course. It does not inherit enrollments,
 
 The new unit coverage verifies that duplication is rejected before enqueueing when the source course is missing or when the actor lacks manage access to the source course.
 
-No dedicated API E2E or Playwright E2E coverage exists yet for the full async duplication workflow. The highest-risk remaining gaps are end-to-end verification of copied course content/assets, websocket completion handling, and the failed-job editor lock state.
+API E2E coverage in `apps/api/src/courses/__tests__/course-duplication.e2e-spec.ts` runs the full async workflow through the queue worker. It proves who may duplicate (admins any course, content creators only their own, students never, other tenants' courses not found), that refused requests create no copy, and that translated titles get each language's copy suffix. It also proves that enrollments, lesson progress, certificates and learning-path membership stay with the source. The initiating user receives processing then completed or failed socket updates, a failed copy keeps its placeholder and reports its reason, and the course-duplicated event is recorded only after a successful copy. The course-transfer E2E specs separately prove that chapters, lessons, quiz questions and SCORM modules are copied under new IDs and that foreign-tenant assets fail the job.
+
+No Playwright coverage exists yet for the editor: its websocket completion handling and the failed-job lock state remain untested in the browser.

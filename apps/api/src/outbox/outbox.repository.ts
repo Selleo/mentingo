@@ -39,6 +39,21 @@ export class OutboxRepository {
     });
   }
 
+  async createPendingMany(
+    publications: OutboxPublication[],
+    transaction: DatabasePg = this.db,
+  ): Promise<void> {
+    if (!publications.length) return;
+
+    await transaction.insert(outboxEvents).values(
+      publications.map((publication) => ({
+        ...publication,
+        status: OUTBOX_STATUSES.PENDING,
+        attemptCount: 0,
+      })),
+    );
+  }
+
   /** Wakes the listening dispatchers. Drizzle has no builder for NOTIFY, so this stays raw. */
   async notifyPending(transaction: DatabasePg = this.db): Promise<void> {
     await transaction.execute(sql`SELECT pg_notify(${OUTBOX_NOTIFY_CHANNEL}, '')`);

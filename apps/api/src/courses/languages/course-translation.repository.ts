@@ -4,6 +4,10 @@ import { camelCase } from "lodash";
 
 import { DatabasePg, type UUIDType } from "src/common";
 import { deleteJsonbField, setJsonbField } from "src/common/helpers/sqlHelpers";
+import {
+  COURSE_VERSION_VIEWERS,
+  chaptersOfCourseVersion,
+} from "src/course-versions/course-version.sql";
 import { LocalizationService } from "src/localization/localization.service";
 import { DB } from "src/storage/db/db.providers";
 import {
@@ -351,7 +355,7 @@ export class CourseTranslationRepository {
       .from(assessments)
       .innerJoin(lessons, eq(lessons.id, assessments.lessonId))
       .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-      .where(eq(chapters.courseId, courseId));
+      .where(chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING));
 
     await this.addAssessmentLocale(
       quizLessonIds.map(({ id }) => id),
@@ -456,10 +460,17 @@ export class CourseTranslationRepository {
     translatedValue: string,
     db: DatabasePg,
   ) {
-    const { questionId, displayOrder, correctValue } = target;
+    const { questionId, displayOrder, correctValue, side = "statement" } = target;
     return db
       .insert(assessmentQuestionTrueFalseStatements)
-      .values({ questionId, displayOrder, correctValue, language, statement: translatedValue })
+      .values({
+        questionId,
+        displayOrder,
+        correctValue,
+        language,
+        statement: "",
+        [side]: translatedValue,
+      })
       .onConflictDoUpdate({
         target: [
           assessmentQuestionTrueFalseStatements.tenantId,
@@ -467,8 +478,8 @@ export class CourseTranslationRepository {
           assessmentQuestionTrueFalseStatements.language,
           assessmentQuestionTrueFalseStatements.displayOrder,
         ],
-        set: { statement: translatedValue },
-        setWhere: sql`${assessmentQuestionTrueFalseStatements.statement} = ''`,
+        set: { [side]: translatedValue },
+        setWhere: sql`COALESCE(${assessmentQuestionTrueFalseStatements[side]}, '') = ''`,
       });
   }
 
@@ -501,7 +512,7 @@ export class CourseTranslationRepository {
           assessmentQuestionMatchingPairs.displayOrder,
         ],
         set: { [side]: translatedValue },
-        setWhere: sql`${assessmentQuestionMatchingPairs[side]} = ''`,
+        setWhere: sql`COALESCE(${assessmentQuestionMatchingPairs[side]}, '') = ''`,
       });
   }
 
@@ -584,7 +595,7 @@ export class CourseTranslationRepository {
     const rows = await db
       .select({ id: chapters.id })
       .from(chapters)
-      .where(eq(chapters.courseId, courseId));
+      .where(chaptersOfCourseVersion(courseId, COURSE_VERSION_VIEWERS.AUTHORING));
 
     return rows.map(({ id }) => id);
   }

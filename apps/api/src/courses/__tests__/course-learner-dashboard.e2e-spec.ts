@@ -16,9 +16,11 @@ import { truncateTables } from "../../../test/helpers/test-helpers";
 
 import {
   COURSE_TRAILER_REFERENCE,
+  EXPECTED_LEARNING_HISTORY,
   LEARNER_COURSE_FIXTURES,
   LEARNER_COURSE_QUERY_CASES,
   LEARNER_COURSE_VISIBILITY_CASES,
+  LEARNING_HISTORY_COURSE_FIXTURES,
   PROGRESS_CHAPTER_COUNT,
   PROGRESS_COURSE_FIXTURES,
   PROGRESS_COURSES,
@@ -238,6 +240,64 @@ describe("Course learner dashboard (e2e)", () => {
         PROGRESS_COURSE_FIXTURES[PROGRESS_COURSES.EARLY_PROGRESS].title,
         PROGRESS_COURSE_FIXTURES[PROGRESS_COURSES.LATE_PROGRESS].title,
       ]);
+    });
+  });
+
+  describe("GET /api/course/learning-history", () => {
+    const requestLearningHistory = (user: SignedInUser) =>
+      request(app.getHttpServer())
+        .get("/api/course/learning-history")
+        .query({ language: SUPPORTED_LANGUAGES.EN })
+        .set("Cookie", user.cookies);
+
+    const arrangeLearningHistory = async (learnerId: UUIDType, authorId: UUIDType) => {
+      const courseIdsByTitle = new Map<string, UUIDType>();
+
+      for (const { title, ...enrollment } of Object.values(LEARNING_HISTORY_COURSE_FIXTURES)) {
+        const course = await listingHelpers.arrangeCourse({ title, authorId });
+        await listingHelpers.arrangeEnrollment(learnerId, course.id, enrollment);
+        courseIdsByTitle.set(title, course.id);
+      }
+
+      return courseIdsByTitle;
+    };
+
+    it("lists the most recently active started courses first, up to the limit", async () => {
+      const { learner, author } = await arrangeLearnerWithAuthor();
+      const courseIdsByTitle = await arrangeLearningHistory(learner.user.id, author.id);
+
+      const response = await requestLearningHistory(learner).expect(200);
+
+      expect(response.body.data).toEqual(
+        EXPECTED_LEARNING_HISTORY.map(({ course, isCompleted, progressPercentage }) => {
+          const { title } = LEARNING_HISTORY_COURSE_FIXTURES[course];
+
+          return {
+            courseId: courseIdsByTitle.get(title),
+            slug: expect.any(String),
+            title,
+            thumbnailUrl: null,
+            isCompleted,
+            progressPercentage,
+          };
+        }),
+      );
+    });
+
+    it("leaves out other learners' courses", async () => {
+      const { learner, author } = await arrangeLearnerWithAuthor();
+      const otherLearner = await enrollmentHelpers.arrangeUser(SYSTEM_ROLE_SLUGS.STUDENT);
+      await arrangeLearningHistory(otherLearner.id, author.id);
+
+      const response = await requestLearningHistory(learner).expect(200);
+
+      expect(response.body.data).toEqual([]);
+    });
+
+    it("rejects users without access to assigned courses", async () => {
+      const trainer = await enrollmentHelpers.arrangeSignedInUser(SYSTEM_ROLE_SLUGS.TRAINER);
+
+      await requestLearningHistory(trainer).expect(403);
     });
   });
 });

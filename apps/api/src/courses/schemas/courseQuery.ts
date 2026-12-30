@@ -179,6 +179,7 @@ export type CourseStudentProgressionQuery = {
   groupId: UUIDType;
   sort?: SortCourseStudentProgressionOptions;
   language: SupportedLanguages;
+  courseVersionId?: UUIDType;
 };
 
 // Course student quiz results query options

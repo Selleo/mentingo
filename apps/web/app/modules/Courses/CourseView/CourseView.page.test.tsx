@@ -63,6 +63,7 @@ vi.mock("~/modules/Courses/CourseView/CourseOverview/CourseOverview", () => ({
 }));
 vi.mock("./CourseStatBar/CourseStatBar", () => ({ CourseStatBar: () => null }));
 vi.mock("./LearningModeBanner", () => ({ LearningModeBanner: () => null }));
+vi.mock("./CourseVersionBanner", () => ({ CourseVersionBanner: () => null }));
 vi.mock("./TableOfContent/TableOfContent", () => ({ TableOfContent: () => null }));
 
 const renderCourse = (path = "/course/example?language=pl&source=email") =>

@@ -111,7 +111,9 @@ describe("Assistant floating conversation", () => {
     renderDock();
     fireEvent.click(await screen.findByTestId("assistant-floating-bubble"));
     const panel = await screen.findByTestId("assistant-floating-panel");
-    fireEvent.change(within(panel).getByRole("textbox"), { target: { value: "Keep this draft" } });
+    fireEvent.change(await within(panel).findByRole("textbox"), {
+      target: { value: "Keep this draft" },
+    });
     const citation = within(panel).getByRole("link", { name: "the tutorial" });
     await user.click(citation);
     await screen.findByTestId("floating-help-video");
@@ -157,7 +159,9 @@ describe("Assistant floating conversation", () => {
     renderDock();
     fireEvent.click(await screen.findByTestId("assistant-floating-bubble"));
     const panel = await screen.findByRole("dialog", { name: "Assistant conversation" });
-    fireEvent.change(within(panel).getByRole("textbox"), { target: { value: "Keep this draft" } });
+    fireEvent.change(await within(panel).findByRole("textbox"), {
+      target: { value: "Keep this draft" },
+    });
     fireEvent.click(within(panel).getByRole("button", { name: "Minimize conversation" }));
     fireEvent.click(screen.getByTestId("assistant-floating-bubble"));
     expect(screen.getByRole("textbox")).toHaveValue("Keep this draft");

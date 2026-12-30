@@ -12,13 +12,16 @@ import {
   DialogTitle,
 } from "~/components/ui/dialog";
 
+import type { RefObject } from "react";
+
 type UnsavedChangesExitGuardProps = {
   testIds?: { cancel: string; leave: string };
   enabled: boolean;
-  dialogTitle: string;
-  message: string;
+  isNavigatingAfterSave?: RefObject<boolean>;
+  dialogTitle?: string;
+  message?: string;
   cancelLabel?: string;
-  leaveLabel: string;
+  leaveLabel?: string;
 };
 
 export const BLOCKER_STATES = {
@@ -28,20 +31,22 @@ export const BLOCKER_STATES = {
 export function UnsavedChangesExitGuard({
   testIds,
   enabled,
+  isNavigatingAfterSave,
   dialogTitle,
   message,
   cancelLabel,
   leaveLabel,
 }: UnsavedChangesExitGuardProps) {
   const { t } = useTranslation();
-  const blocker = useBlocker(enabled);
+  const blocker = useBlocker(() => enabled && !isNavigatingAfterSave?.current);
+  const warning = message ?? t("common.unsavedChanges.message");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   useBeforeUnload(
     (event) => {
       if (!enabled) return;
       event.preventDefault();
-      event.returnValue = message;
+      event.returnValue = warning;
     },
     { capture: true },
   );
@@ -73,8 +78,8 @@ export function UnsavedChangesExitGuard({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{dialogTitle}</DialogTitle>
-          <DialogDescription>{message}</DialogDescription>
+          <DialogTitle>{dialogTitle ?? t("common.unsavedChanges.title")}</DialogTitle>
+          <DialogDescription>{warning}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button
@@ -86,7 +91,7 @@ export function UnsavedChangesExitGuard({
             {cancelLabel ?? t("common.button.cancel")}
           </Button>
           <Button data-testid={testIds?.leave} type="button" onClick={proceedNavigation}>
-            {leaveLabel}
+            {leaveLabel ?? t("common.unsavedChanges.leave")}
           </Button>
         </DialogFooter>
       </DialogContent>

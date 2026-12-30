@@ -1,39 +1,36 @@
-import { BrandingImagesCard } from "~/modules/Dashboard/Settings/components/admin/BrandingImagesCard";
-import { CertificateBackgroundUpload } from "~/modules/Dashboard/Settings/components/admin/CertificateBackgroundUpload";
-import { OrganizationLoginBackgroundUpload } from "~/modules/Dashboard/Settings/components/admin/OrganizationLoginBackgroundUpload";
-import { OrganizationTheme } from "~/modules/Dashboard/Settings/components/admin/OrganizationTheme";
-import AdminPreferences from "~/modules/Dashboard/Settings/components/admin/Preferences";
-import { RegistrationFormBuilder } from "~/modules/Dashboard/Settings/components/admin/RegistrationFormBuilder";
-import { PlatformLogoForm } from "~/modules/Dashboard/Settings/forms/PlatformLogoForm";
-import { PlatformSimpleLogoForm } from "~/modules/Dashboard/Settings/forms/PlatformSimpleLogoForm";
+import { PlatformLogoForm } from "../../forms/PlatformLogoForm";
+import { PlatformSimpleLogoForm } from "../../forms/PlatformSimpleLogoForm";
 
-import type { GlobalSettings } from "~/modules/Dashboard/Settings/types";
+import { BrandingImagesCard } from "./BrandingImagesCard";
+import { CertificateBackgroundUpload } from "./CertificateBackgroundUpload";
+import { OrganizationLoginBackgroundUpload } from "./OrganizationLoginBackgroundUpload";
+import { OrganizationTheme } from "./OrganizationTheme";
+import AdminPreferences from "./Preferences";
 
-interface OrganizationTabContentProps {
-  canManageUsers: boolean;
+import type { GlobalSettings } from "../../types";
+
+interface CustomizePlatformTabContentProps {
   globalSettings: GlobalSettings;
 }
 
 export default function CustomizePlatformTabContent({
-  canManageUsers,
   globalSettings,
-}: OrganizationTabContentProps) {
+}: CustomizePlatformTabContentProps) {
   return (
     <>
-      <AdminPreferences globalSettings={globalSettings} />
-      {canManageUsers && <RegistrationFormBuilder />}
+      <OrganizationTheme />
       <BrandingImagesCard>
+        <PlatformLogoForm />
+        <PlatformSimpleLogoForm />
+        <OrganizationLoginBackgroundUpload
+          backgroundImage={globalSettings.loginBackgroundImageS3Key}
+        />
         <CertificateBackgroundUpload
           certificateBackgroundImage={globalSettings.certificateBackgroundImage}
           platformLogo={globalSettings.platformLogoS3Key}
         />
-        <OrganizationLoginBackgroundUpload
-          backgroundImage={globalSettings.loginBackgroundImageS3Key}
-        />
-        <PlatformLogoForm />
-        <PlatformSimpleLogoForm />
       </BrandingImagesCard>
-      <OrganizationTheme />
+      <AdminPreferences globalSettings={globalSettings} />
     </>
   );
 }
