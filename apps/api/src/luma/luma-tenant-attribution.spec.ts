@@ -2,11 +2,13 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 
 import { createLumaSocket } from "@mentingo/luma-sdk";
+import { NotFoundException } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { Server } from "socket.io";
 
 import { EnvService } from "src/env/services/env.service";
 import { dbAls } from "src/storage/db/db-als.store";
+import { DB } from "src/storage/db/db.providers";
 
 import { LumaService } from "./luma.service";
 
@@ -22,12 +24,13 @@ describe("Core tenant attribution on the Luma transport", () => {
     const module = await Test.createTestingModule({
       providers: [
         LumaService,
+        { provide: DB, useValue: {} },
         {
           provide: EnvService,
           useValue: {
             getEnv: async () => {
               if (dbAls.getStore()?.tenantId === "tenant-c") return { value: "override" };
-              throw new Error("No override");
+              throw new NotFoundException("No override");
             },
           },
         },
