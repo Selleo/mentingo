@@ -57,3 +57,41 @@ it("collects attributed images in a single closed section and leaves ordinary im
   );
   expect(screen.getByRole("link", { name: "CC BY 4.0" })).toBeVisible();
 });
+
+it("updates the credits when an image is replaced in the same lesson editor", async () => {
+  const i18n = createInstance();
+  await i18n.init({ lng: "en", resources: { en: { translation: enTranslations } } });
+  const onChange = vi.fn();
+  const onEditorReady = vi.fn();
+  const lesson = (content: string) => (
+    <I18nextProvider i18n={i18n}>
+      <ContentViewer content={content} editable onChange={onChange} onEditorReady={onEditorReady} />
+    </I18nextProvider>
+  );
+
+  const { rerender } = render(
+    lesson(
+      '<div data-node-type="image" data-src="/api/lesson/lesson-resource/abc" data-alt="Seagrass" data-commons-credit="123-800-600-744"></div>',
+    ),
+  );
+  const summary = await screen.findByText("Image credits");
+  summary.click();
+  expect(screen.getByRole("link", { name: "Seagrass" })).toBeVisible();
+
+  rerender(
+    lesson(
+      '<div data-node-type="image" data-src="/api/lesson/lesson-resource/def" data-alt="Kelp" data-commons-credit="456-800-600-744"></div>',
+    ),
+  );
+  expect(await screen.findByRole("link", { name: "Kelp" })).toHaveAttribute(
+    "href",
+    "https://commons.wikimedia.org/?curid=456",
+  );
+  expect(screen.queryByRole("link", { name: "Seagrass" })).not.toBeInTheDocument();
+
+  rerender(lesson("<p>Text only</p>"));
+  expect(await screen.findByText("Text only")).toBeVisible();
+  expect(screen.queryByText("Image credits")).not.toBeInTheDocument();
+  expect(onEditorReady).toHaveBeenCalledTimes(1);
+  expect(onChange).not.toHaveBeenCalled();
+});
