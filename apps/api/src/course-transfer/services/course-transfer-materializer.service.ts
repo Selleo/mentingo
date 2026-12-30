@@ -117,7 +117,7 @@ export class CourseTransferMaterializerService {
   /**
    * A new source version becomes a new version of the receiving course once its learners have
    * started, so they finish the version they began. The receiving course gets an empty draft and
-   * the sync builds it from scratch; otherwise, as for wording fixes, the sync updates in place.
+   * the sync builds its content from scratch over the same resources; otherwise, as for wording fixes, the sync updates in place.
    */
   private async planTargetVersionSync(
     prepared: CourseTransferPreparedCourse,
@@ -325,7 +325,8 @@ export class CourseTransferMaterializerService {
 
   /**
    * Copies the published version of a course into its new draft version: chapters and lessons
-   * keep their lineage, files are referenced rather than copied, and the course row is untouched.
+   * keep their lineage, resources and AI mentor documents are shared rather than copied, and the
+   * course row is untouched.
    */
   async copyPublishedVersionIntoDraft(
     prepared: CourseTransferPreparedCourse,
@@ -359,6 +360,7 @@ export class CourseTransferMaterializerService {
     });
 
     const questionMap = await this.courseTransferAssessmentMaterializerService.duplicateQuestions({
+      mode,
       sourceSnapshot,
       lessonMap,
       targetAuthorId: actorId,
@@ -386,6 +388,7 @@ export class CourseTransferMaterializerService {
       lessonMap,
       resourceCollection,
       targetTenantId: tenantId,
+      sharesSourceDocuments: mode === COURSE_TRANSFER_MODES.VERSION_DRAFT,
     });
     await this.courseTransferScormMaterializerService.syncScormPackages({
       scormPackages,
@@ -394,15 +397,27 @@ export class CourseTransferMaterializerService {
       targetCourseId,
     });
 
-    const resourceMap = await this.courseTransferResourceMaterializerService.duplicateResources({
-      lessonMap,
-      questionMap,
-      targetCourseId,
-      targetTenantId: tenantId,
-      targetAuthorId: actorId,
-      resourceCollection,
-      uploadedResourceIdsByFileKey: uploadedResourceIdsByFileKey,
-    });
+    const resourceMap = await match(mode)
+      .with(COURSE_TRANSFER_MODES.DUPLICATE, () =>
+        this.courseTransferResourceMaterializerService.duplicateResources({
+          lessonMap,
+          questionMap,
+          targetCourseId,
+          targetTenantId: tenantId,
+          targetAuthorId: actorId,
+          resourceCollection,
+          uploadedResourceIdsByFileKey,
+        }),
+      )
+      .with(COURSE_TRANSFER_MODES.VERSION_DRAFT, () =>
+        this.courseTransferResourceMaterializerService.linkSourceResources({
+          lessonMap,
+          questionMap,
+          targetCourseId,
+          resourceCollection,
+        }),
+      )
+      .exhaustive();
 
     await this.courseTransferResourceMaterializerService.syncLessonResourceReferences({
       sourceSnapshot,
@@ -510,6 +525,7 @@ export class CourseTransferMaterializerService {
       lessonMap,
       resourceCollection,
       targetTenantId,
+      sharesSourceDocuments: false,
     });
     await this.courseTransferScormMaterializerService.syncScormPackages({
       scormPackages,
@@ -553,6 +569,11 @@ export class CourseTransferMaterializerService {
         sourceSnapshot,
         transaction,
       );
+    await this.courseTransferResourceMaterializerService.deleteUnusedMirroredResources(
+      entityMapScope,
+      resourceCollection,
+      transaction,
+    );
 
     await this.courseTransferGraphRepository.updateTargetCourseChapterCount(
       targetCourseId,

@@ -1,13 +1,20 @@
 import { randomUUID } from "node:crypto";
 
 import { Injectable } from "@nestjs/common";
-import { LESSON_TYPES, MASTER_COURSE_ENTITY_TYPES, RESOURCE_VISIBILITY } from "@repo/shared";
+import {
+  ENTITY_TYPES,
+  LESSON_TYPES,
+  MASTER_COURSE_ENTITY_TYPES,
+  RESOURCE_VISIBILITY,
+} from "@repo/shared";
+import { differenceBy } from "lodash";
 
 import { CourseTransferVideoMetadataRequestedEvent } from "src/course-transfer/events/course-transfer-video-metadata-requested.event";
 import { CourseTransferGraphRepository } from "src/course-transfer/repositories/course-transfer-graph.repository";
 import { getExternalResourceReferences } from "src/course-transfer/utils/course-transfer-graph.utils";
 import {
   getLessonResourceIdMap,
+  getResourceRelationKey,
   getTargetResourceEntityId,
   groupReferencesBySourceResourceId,
   rewriteLocalizedRichTextResourceIds,
@@ -22,7 +29,9 @@ import type { DatabasePg, UUIDType } from "src/common";
 import type { CourseTransferEntityMapScope } from "src/course-transfer/course-transfer.types";
 import type {
   CourseTransferExternalResourceReference,
+  CourseTransferResourceCollection,
   DuplicateResourcesParams,
+  LinkSourceResourcesParams,
   LinkTargetResourcesToEntitiesParams,
   ResourceInsert,
   ResourceJsonbInsert,
@@ -40,16 +49,8 @@ export class CourseTransferResourceMaterializerService {
   ) {}
 
   async syncResources(params: SyncResourcesParams, transaction: DatabasePg) {
-    await this.removeTargetResourceRelations(params);
-
     const externalReferences = getExternalResourceReferences(params.resourceCollection);
     const resourceBySourceId = groupReferencesBySourceResourceId(externalReferences);
-
-    await this.cleanupMissingResourceMappings(
-      params.entityMapScope,
-      Array.from(resourceBySourceId.keys()),
-      transaction,
-    );
 
     const targetResourceIds = new Map<UUIDType, UUIDType>();
 
@@ -71,12 +72,54 @@ export class CourseTransferResourceMaterializerService {
       targetResourceIds.set(sourceResourceId, targetResourceId);
     }
 
-    await this.linkTargetResourcesToEntities({ ...params, externalReferences, targetResourceIds });
+    await this.linkTargetResourcesToEntities({
+      ...params,
+      externalReferences,
+      targetResourceIds,
+      linksCourseResources: true,
+    });
+  }
+
+  /**
+   * Deletes mirrored resources the source no longer uses. One that an earlier version of the
+   * receiving course still links to stays, with its mapping, until nothing uses it.
+   */
+  async deleteUnusedMirroredResources(
+    entityMapScope: CourseTransferEntityMapScope,
+    resourceCollection: CourseTransferResourceCollection,
+    transaction: DatabasePg,
+  ) {
+    const resourceBySourceId = groupReferencesBySourceResourceId(
+      getExternalResourceReferences(resourceCollection),
+    );
+    const mappings = await this.courseTransferGraphRepository.getMappings(
+      entityMapScope,
+      MASTER_COURSE_ENTITY_TYPES.RESOURCE,
+      transaction,
+    );
+    const removedMappings = mappings.filter(
+      ({ sourceEntityId }) => !resourceBySourceId.has(sourceEntityId),
+    );
+    const resourceIdsInUse = new Set(
+      await this.courseTransferGraphRepository.findResourceIdsInUse(
+        removedMappings.map(({ targetEntityId }) => targetEntityId),
+      ),
+    );
+    const unusedMappings = removedMappings.filter(
+      ({ targetEntityId }) => !resourceIdsInUse.has(targetEntityId),
+    );
+
+    await this.courseTransferGraphRepository.deleteResourcesByIds(
+      unusedMappings.map(({ targetEntityId }) => targetEntityId),
+    );
+    await this.courseTransferGraphRepository.deleteMappingsByIds(
+      entityMapScope,
+      unusedMappings.map(({ id }) => id),
+      transaction,
+    );
   }
 
   async duplicateResources(params: DuplicateResourcesParams) {
-    await this.removeTargetResourceRelations(params);
-
     const externalReferences = getExternalResourceReferences(params.resourceCollection);
     const resourceBySourceId = groupReferencesBySourceResourceId(externalReferences);
     const targetResourceIds = new Map<UUIDType, UUIDType>();
@@ -126,7 +169,35 @@ export class CourseTransferResourceMaterializerService {
       );
     }
 
-    await this.linkTargetResourcesToEntities({ ...params, externalReferences, targetResourceIds });
+    await this.linkTargetResourcesToEntities({
+      ...params,
+      externalReferences,
+      targetResourceIds,
+      linksCourseResources: true,
+    });
+
+    return targetResourceIds;
+  }
+
+  /**
+   * Links a draft's lessons and questions to the same resources as the version it copies, so a
+   * resource keeps one ID across versions. The course's own resources, such as its trailer, belong
+   * to every version and are already linked.
+   */
+  async linkSourceResources(params: LinkSourceResourcesParams) {
+    const externalReferences = getExternalResourceReferences(params.resourceCollection).filter(
+      ({ source }) => source.entityType !== ENTITY_TYPES.COURSE,
+    );
+    const targetResourceIds = new Map(
+      externalReferences.map(({ source }) => [source.resourceId, source.resourceId]),
+    );
+
+    await this.linkTargetResourcesToEntities({
+      ...params,
+      externalReferences,
+      targetResourceIds,
+      linksCourseResources: false,
+    });
 
     return targetResourceIds;
   }
@@ -152,18 +223,6 @@ export class CourseTransferResourceMaterializerService {
     });
 
     await this.courseTransferGraphRepository.updateTargetLessonDescriptions(descriptions);
-  }
-
-  private async removeTargetResourceRelations(
-    params: Pick<SyncResourcesParams, "lessonMap" | "questionMap" | "targetCourseId">,
-  ) {
-    await this.courseTransferGraphRepository.removeLessonResourceRelations(
-      Array.from(params.lessonMap.values()),
-    );
-    await this.courseTransferGraphRepository.removeQuestionResourceRelations(
-      Array.from(params.questionMap.values()),
-    );
-    await this.courseTransferGraphRepository.removeCourseResourceRelations(params.targetCourseId);
   }
 
   /** Creates, updates or adopts the destination copy of a source resource and keeps its mapping. */
@@ -268,7 +327,10 @@ export class CourseTransferResourceMaterializerService {
     return existingTargetResourceId;
   }
 
-  /** Relates each copied resource to the copied course, lesson or question that links to it. */
+  /**
+   * Makes the copied course, lessons and questions link to exactly the resources their sources
+   * do. Links that stay keep their ID, because learners' video and audio progress belongs to it.
+   */
   private async linkTargetResourcesToEntities(params: LinkTargetResourcesToEntitiesParams) {
     const relations = params.externalReferences.flatMap((resourceReference) => {
       const targetResourceId = params.targetResourceIds.get(resourceReference.source.resourceId);
@@ -290,7 +352,40 @@ export class CourseTransferResourceMaterializerService {
       ];
     });
 
-    await this.courseTransferGraphRepository.createResourceRelations(relations);
+    const existingRelations = await this.findTargetResourceRelations(params);
+
+    await this.courseTransferGraphRepository.deleteResourceRelationsByIds(
+      differenceBy(existingRelations, relations, getResourceRelationKey).map(({ id }) => id),
+    );
+    await this.courseTransferGraphRepository.createResourceRelations(
+      differenceBy(relations, existingRelations, getResourceRelationKey),
+    );
+  }
+
+  private async findTargetResourceRelations({
+    lessonMap,
+    questionMap,
+    targetCourseId,
+    linksCourseResources,
+  }: LinkTargetResourcesToEntitiesParams) {
+    const courseRelations = linksCourseResources
+      ? await this.courseTransferGraphRepository.findResourceRelationsOfEntities(
+          ENTITY_TYPES.COURSE,
+          [targetCourseId],
+        )
+      : [];
+    const lessonRelations =
+      await this.courseTransferGraphRepository.findResourceRelationsOfEntities(
+        ENTITY_TYPES.LESSON,
+        [...lessonMap.values()],
+      );
+    const questionRelations =
+      await this.courseTransferGraphRepository.findResourceRelationsOfEntities(
+        ENTITY_TYPES.ASSESSMENT_QUESTION,
+        [...questionMap.values()],
+      );
+
+    return [...courseRelations, ...lessonRelations, ...questionRelations];
   }
 
   /** Asks for video duration discovery once the transferred resource has committed. */
@@ -304,32 +399,6 @@ export class CourseTransferResourceMaterializerService {
 
     await this.outboxPublisher.publish(
       new CourseTransferVideoMetadataRequestedEvent({ tenantId, resourceId, fileKey: reference }),
-      transaction,
-    );
-  }
-
-  private async cleanupMissingResourceMappings(
-    entityMapScope: CourseTransferEntityMapScope,
-    sourceResourceIds: UUIDType[],
-    transaction: DatabasePg,
-  ) {
-    const mappings = await this.courseTransferGraphRepository.getMappings(
-      entityMapScope,
-      MASTER_COURSE_ENTITY_TYPES.RESOURCE,
-      transaction,
-    );
-
-    const toDelete = mappings.filter(
-      (mapping) => !sourceResourceIds.includes(mapping.sourceEntityId),
-    );
-    if (!toDelete.length) return;
-
-    await this.courseTransferGraphRepository.deleteResourcesByIds(
-      toDelete.map((mapping) => mapping.targetEntityId),
-    );
-    await this.courseTransferGraphRepository.deleteMappingsByIds(
-      entityMapScope,
-      toDelete.map((mapping) => mapping.id),
       transaction,
     );
   }

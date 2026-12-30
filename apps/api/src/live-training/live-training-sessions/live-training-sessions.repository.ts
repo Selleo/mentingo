@@ -15,6 +15,10 @@ import { alias } from "drizzle-orm/pg-core";
 
 import { DatabasePg } from "src/common";
 import { activeLearningState } from "src/course-repetition/course-learning-state.sql";
+import {
+  chaptersOfCourseVersion,
+  learnerCourseVersionViewer,
+} from "src/course-versions/course-version.sql";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
 import {
   liveTrainingAttendance,
@@ -23,8 +27,10 @@ import {
   liveLessons,
   liveTrainingLinks,
   calendarEvents,
+  chapters,
   groupManagerGroups,
   groupUsers,
+  lessons,
   liveTrainings,
   permissionRoles,
   permissionRoleRuleSets,
@@ -667,6 +673,7 @@ export class LiveTrainingSessionsRepository {
     });
   }
 
+  /** Attendees with the live lesson in the course version each of them learns. */
   async getOnlineLiveLessonCompletionRows(
     liveTrainingId: UUIDType,
   ): Promise<LiveTrainingLessonCompletionRow[]> {
@@ -680,6 +687,8 @@ export class LiveTrainingSessionsRepository {
         learningStateId: courseLearningStates.id,
       })
       .from(liveLessons)
+      .innerJoin(lessons, eq(lessons.id, liveLessons.lessonId))
+      .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
       .innerJoin(
         liveTrainingLinks,
         and(
@@ -711,6 +720,10 @@ export class LiveTrainingSessionsRepository {
       .where(
         and(
           eq(liveLessons.liveTrainingId, liveTrainingId),
+          chaptersOfCourseVersion(
+            studentCourses.courseId,
+            learnerCourseVersionViewer(studentCourses.studentId),
+          ),
           sql`${liveTrainingSessionParticipants.joinCount} > 0`,
           notExists(
             this.db
@@ -729,6 +742,7 @@ export class LiveTrainingSessionsRepository {
       );
   }
 
+  /** Enrolled learners with the live lesson in the course version each of them learns. */
   async getOfflineLiveLessonCompletionRows(
     liveTrainingId: UUIDType,
   ): Promise<LiveTrainingLessonCompletionRow[]> {
@@ -741,6 +755,8 @@ export class LiveTrainingSessionsRepository {
         learningStateId: courseLearningStates.id,
       })
       .from(liveLessons)
+      .innerJoin(lessons, eq(lessons.id, liveLessons.lessonId))
+      .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
       .innerJoin(
         liveTrainingLinks,
         and(
@@ -764,7 +780,15 @@ export class LiveTrainingSessionsRepository {
           activeLearningState(courseLearningStates.id),
         ),
       )
-      .where(eq(liveLessons.liveTrainingId, liveTrainingId));
+      .where(
+        and(
+          eq(liveLessons.liveTrainingId, liveTrainingId),
+          chaptersOfCourseVersion(
+            studentCourses.courseId,
+            learnerCourseVersionViewer(studentCourses.studentId),
+          ),
+        ),
+      );
   }
 
   async updateParticipantAfterJoin(participantId: UUIDType, joinedAt: string) {

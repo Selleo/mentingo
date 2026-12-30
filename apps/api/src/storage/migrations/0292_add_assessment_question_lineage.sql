@@ -1,0 +1,2 @@
+ALTER TABLE "assessment_questions" ADD COLUMN "lineage_id" uuid DEFAULT gen_random_uuid() NOT NULL;--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "assessment_questions_tenant_id_lineage_id_idx" ON "assessment_questions" USING btree ("tenant_id","lineage_id");

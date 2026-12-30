@@ -19,14 +19,33 @@ import type { DatabasePg, UUIDType } from "src/common";
 export class QuizAttemptService {
   constructor(private readonly quizRuntimeRepository: QuizRuntimeRepository) {}
 
+  /**
+   * Continues from the learner's latest attempt in this run. Progress carried over from another
+   * course version has no attempts here, but its count, already raised by starting the retake,
+   * is the number of the upcoming attempt.
+   */
+  async findNextAttemptNumber(assessmentId: UUIDType, learnerId: UUIDType, db?: DatabasePg) {
+    const latestAttempt = await this.quizRuntimeRepository.findLatestAttempt(
+      assessmentId,
+      learnerId,
+      db,
+    );
+    const countedAttempts = await this.quizRuntimeRepository.findCountedAttempts(
+      assessmentId,
+      learnerId,
+      db,
+    );
+
+    return Math.max((latestAttempt?.attemptNumber ?? 0) + 1, countedAttempts ?? 0);
+  }
+
   async createSubmittedAttempt(attemptData: PreparedQuizAttempt, db?: DatabasePg) {
     return this.quizRuntimeRepository.withTransaction(async (trx) => {
-      const latestAttempt = await this.quizRuntimeRepository.findLatestAttempt(
+      const attemptNumber = await this.findNextAttemptNumber(
         attemptData.assessmentId,
         attemptData.learnerId,
         trx,
       );
-      const attemptNumber = (latestAttempt?.attemptNumber ?? 0) + 1;
       const attempt = await this.quizRuntimeRepository.insertAttempt(
         {
           assessmentId: attemptData.assessmentId,
@@ -53,7 +72,7 @@ export class QuizAttemptService {
 
   async startTimedAttempt(start: QuizTimedAttemptStart, db?: DatabasePg) {
     return this.quizRuntimeRepository.withTransaction(async (trx) => {
-      const latestAttempt = await this.quizRuntimeRepository.findLatestAttempt(
+      const attemptNumber = await this.findNextAttemptNumber(
         start.assessmentId,
         start.learnerId,
         trx,
@@ -63,7 +82,7 @@ export class QuizAttemptService {
           assessmentId: start.assessmentId,
           language: start.language,
           learnerId: start.learnerId,
-          attemptNumber: (latestAttempt?.attemptNumber ?? 0) + 1,
+          attemptNumber,
           submissionStatus: ASSESSMENT_ATTEMPT_SUBMISSION_STATUSES.IN_PROGRESS,
           gradingStatus: ASSESSMENT_ATTEMPT_GRADING_STATUSES.NOT_STARTED,
           result: ASSESSMENT_ATTEMPT_RESULTS.PENDING,

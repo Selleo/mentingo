@@ -130,6 +130,7 @@ export class QuizRuntimeService {
       attemptNumber: selectQuizOrderAttemptNumber(
         latestAttempt,
         attemptFeedback?.attempt.attemptNumber ?? null,
+        await this.quizAttemptService.findNextAttemptNumber(assessment.id, learnerId),
       ),
     });
 
