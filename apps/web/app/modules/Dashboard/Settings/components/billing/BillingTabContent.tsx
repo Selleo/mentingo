@@ -2,13 +2,21 @@ import { useSearchParams } from "@remix-run/react";
 import { useTranslation } from "react-i18next";
 
 import { useCurrentUser } from "~/api/queries";
+import { useSubscriptionOrder } from "~/api/queries/admin/useSubscriptionOrder";
 import { useTenantSubscription } from "~/api/queries/admin/useTenantSubscription";
 import Loader from "~/modules/common/Loader/Loader";
+import { formatLocalizedDate } from "~/utils/formatLocalizedDate";
 
 import { SETTINGS_PAGE_HANDLES } from "../../../../../../e2e/data/settings/handles";
 
-import { BILLING_NOTICE_TONES, CHECKOUT_OUTCOMES, CHECKOUT_QUERY_PARAM } from "./billing.constants";
-import { findRunningSubscription } from "./billing.utils";
+import {
+  BILLING_DATE_PATTERN,
+  BILLING_NOTICE_TONES,
+  CHECKOUT_ORDER_QUERY_PARAM,
+  CHECKOUT_OUTCOMES,
+  CHECKOUT_QUERY_PARAM,
+} from "./billing.constants";
+import { findRunningSubscription, isOrderUnpaid } from "./billing.utils";
 import { BillingNotice } from "./BillingNotice";
 import { CheckoutOutcomeNotice } from "./CheckoutOutcomeNotice";
 import { CompanyDetailsForm } from "./CompanyDetailsForm";
@@ -18,15 +26,17 @@ import { SubscriptionPurchase } from "./SubscriptionPurchase";
 
 /** Shows what the organization pays for, or lets it buy a subscription once its company is approved. */
 export function BillingTabContent() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [searchParams] = useSearchParams();
   const { data: currentUser } = useCurrentUser();
 
   const checkoutOutcome = searchParams.get(CHECKOUT_QUERY_PARAM);
   const hasReturnedFromPayment = checkoutOutcome === CHECKOUT_OUTCOMES.RETURNED;
 
-  const { data: tenantSubscription, isLoading } = useTenantSubscription({
-    isPaymentExpected: hasReturnedFromPayment,
+  const { data: tenantSubscription, isLoading } = useTenantSubscription();
+  const { data: order } = useSubscriptionOrder({
+    orderId: checkoutOutcome && searchParams.get(CHECKOUT_ORDER_QUERY_PARAM),
+    isOutcomeExpected: hasReturnedFromPayment,
   });
 
   if (isLoading) return <Loader />;
@@ -41,13 +51,14 @@ export function BillingTabContent() {
     );
   }
 
-  const { account, legalDocuments, invitation } = tenantSubscription;
+  const { account, legalDocuments, invitation, invoicedUntil } = tenantSubscription;
   const isReadOnly = Boolean(currentUser?.isSupportMode);
   const runningSubscription = findRunningSubscription(tenantSubscription);
-  // Offering the purchase again before the payment is confirmed would invite paying twice.
-  const openInvitation = hasReturnedFromPayment ? null : invitation;
-  const canChoosePlan =
-    Boolean(account) && !runningSubscription && !hasReturnedFromPayment && !openInvitation;
+  // Offering the purchase again before this payment is known to have failed would invite paying twice.
+  const mayHavePaid = hasReturnedFromPayment && !isOrderUnpaid(order);
+  const openInvitation = mayHavePaid ? null : invitation;
+  const canBuy = Boolean(account) && !runningSubscription && !mayHavePaid && !openInvitation;
+  const canChoosePlan = canBuy && !invoicedUntil;
 
   return (
     <>
@@ -61,10 +72,9 @@ export function BillingTabContent() {
 
       <CheckoutOutcomeNotice
         checkoutOutcome={checkoutOutcome}
-        isActivating={tenantSubscription.isActivating}
-        // A change is paid while the subscription already runs, so its open payment counts as well.
-        isPaid={Boolean(runningSubscription) && !tenantSubscription.hasOpenCheckout}
-        firstChargeAt={runningSubscription?.firstChargeAt ?? null}
+        order={order}
+        // Before the first payment nothing was paid for that could be activated.
+        isActivating={tenantSubscription.isActivating && !runningSubscription?.firstChargeAt}
       />
 
       {runningSubscription && (
@@ -96,6 +106,16 @@ export function BillingTabContent() {
           invitation={openInvitation}
           legalDocuments={legalDocuments}
           canOrder={Boolean(account?.isApproved) && !isReadOnly}
+        />
+      )}
+
+      {canBuy && invoicedUntil && (
+        <BillingNotice
+          tone={BILLING_NOTICE_TONES.INFO}
+          title={t("tenantSubscription.invoicedPeriod.title")}
+          description={t("tenantSubscription.invoicedPeriod.description", {
+            date: formatLocalizedDate(i18n.language, invoicedUntil, BILLING_DATE_PATTERN),
+          })}
         />
       )}
 

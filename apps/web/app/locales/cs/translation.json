@@ -11245,6 +11245,22 @@
       "accepted": {
         "title": "Platby jsou nastavené",
         "description": "Nic jsme nestrhli. První platba proběhne {{date}}."
+      },
+      "changed": {
+        "title": "Vaše změna je použita",
+        "description": "Platba je potvrzena a to, co jste přidali, je připraveno."
+      },
+      "failed": {
+        "title": "Platba nebyla dokončena",
+        "description": "Platba neproběhla, takže se nic nezměnilo. Můžete to zkusit znovu."
+      },
+      "underReview": {
+        "title": "Kontrolujeme vaši platbu",
+        "description": "Vaše platba dorazila až po skončení období, za které byla, proto změna nebyla provedena. Vrátíme ji nebo započteme. Neplaťte znovu."
+      },
+      "settled": {
+        "title": "Vaše platba byla vrácena nebo započtena",
+        "description": "Změna nebyla provedena. Můžete ji objednat znovu."
       }
     },
     "pastDue": {
@@ -11371,7 +11387,10 @@
       "payOverdueFirst": "Před změnou tarifu zaplaťte obnovení po splatnosti.",
       "renewalInProgress": "Předplatné se právě obnovuje. Zkuste to znovu později.",
       "resumeFirst": "Před změnou tarifu vezměte zrušení zpět.",
-      "invitationChanged": "Tato nabídka se změnila nebo už není dostupná. Zkontrolujte aktuální."
+      "invitationChanged": "Tato nabídka se změnila nebo už není dostupná. Zkontrolujte aktuální.",
+      "cancellationChanged": "Důsledky zrušení se od otevření této stránky změnily. Zkontrolujte je a potvrďte znovu.",
+      "invoicedPeriodRunning": "Vaše organizace už za aktuální období zaplatila na fakturu. Online můžete nakoupit po jeho skončení.",
+      "orderNotFound": "Tuto objednávku se nepodařilo najít."
     },
     "change": {
       "title": "Změnit tarif",
@@ -11422,6 +11441,10 @@
       "now_description": "Nyní zaplatíte za dobu do {{date}}.",
       "next_payment": "S příští platbou {{date}}",
       "next_payment_description": "Nyní za ně nic neplatíte."
+    },
+    "invoicedPeriod": {
+      "title": "Již zaplaceno na fakturu",
+      "description": "Vaše organizace už za aktuální období zaplatila. Online můžete nakoupit od {{date}}."
     }
   }
 }

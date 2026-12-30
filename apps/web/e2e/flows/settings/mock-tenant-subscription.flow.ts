@@ -1,9 +1,15 @@
-import { SUBSCRIPTION_STATUSES } from "@repo/shared";
+import {
+  SUBSCRIPTION_ORDER_FULFILLMENTS,
+  SUBSCRIPTION_ORDER_KINDS,
+  SUBSCRIPTION_ORDER_PAYMENTS,
+  SUBSCRIPTION_STATUSES,
+} from "@repo/shared";
 import { match } from "ts-pattern";
 
 import {
   ACTIVE_SUBSCRIPTION,
   ADDITION_QUOTE,
+  PENDING_ORDER,
   PURCHASE_QUOTE,
   REDUCTION_QUOTE,
 } from "~/modules/Dashboard/Settings/components/billing/BillingTabContent.scenarios";
@@ -28,6 +34,7 @@ export const OVERDUE_PAYMENT_PAGE_URL = "https://payments.example.test/pay_overd
 export const mockTenantSubscriptionFlow = async (page: Page, initialState: TenantSubscription) => {
   let state = initialState;
   let paidSelection: SubscriptionSelection | null = null;
+  let order = PENDING_ORDER;
 
   const updateSubscription = (change: Partial<PaidSubscription>) => {
     state = {
@@ -49,11 +56,13 @@ export const mockTenantSubscriptionFlow = async (page: Page, initialState: Tenan
 
         return state;
       })
+      .with("orders", () => order)
       .with("quote", () => PURCHASE_QUOTE)
       .with("checkout", () => {
         paidSelection = request.postDataJSON().selection;
+        order = { ...PENDING_ORDER, kind: SUBSCRIPTION_ORDER_KINDS.PURCHASE };
 
-        return { checkoutUrl: PAYMENT_PAGE_URL };
+        return { orderId: PENDING_ORDER.id, checkoutUrl: PAYMENT_PAGE_URL };
       })
       .with("change-quote", () =>
         addsSeats(request.postDataJSON()) ? ADDITION_QUOTE : REDUCTION_QUOTE,
@@ -63,9 +72,10 @@ export const mockTenantSubscriptionFlow = async (page: Page, initialState: Tenan
 
         if (addsSeats(selection)) {
           paidSelection = selection;
+          order = { ...PENDING_ORDER, kind: SUBSCRIPTION_ORDER_KINDS.CHANGE };
           state = { ...state, hasOpenCheckout: true };
 
-          return { checkoutUrl: PAYMENT_PAGE_URL };
+          return { orderId: PENDING_ORDER.id, checkoutUrl: PAYMENT_PAGE_URL };
         }
 
         const isCurrentPlan = selection.seats === state.subscription?.seats;
@@ -75,18 +85,23 @@ export const mockTenantSubscriptionFlow = async (page: Page, initialState: Tenan
             : { ...selection, effectiveAt: ACTIVE_SUBSCRIPTION.currentPeriodEndsAt },
         });
 
-        return { checkoutUrl: null };
+        return { orderId: null, checkoutUrl: null };
       })
       .with("cancel", () => {
         updateSubscription({
           status: SUBSCRIPTION_STATUSES.CANCELLING,
           accessEndsAt: ACTIVE_SUBSCRIPTION.currentPeriodEndsAt,
+          cancellation: null,
         });
 
         return state;
       })
       .with("resume", () => {
-        updateSubscription({ status: SUBSCRIPTION_STATUSES.ACTIVE, accessEndsAt: null });
+        updateSubscription({
+          status: SUBSCRIPTION_STATUSES.ACTIVE,
+          accessEndsAt: null,
+          cancellation: ACTIVE_SUBSCRIPTION.cancellation,
+        });
 
         return state;
       })
@@ -112,6 +127,11 @@ export const mockTenantSubscriptionFlow = async (page: Page, initialState: Tenan
 
       updateSubscription(paidSelection);
       state = { ...state, hasOpenCheckout: false };
+      order = {
+        ...order,
+        payment: SUBSCRIPTION_ORDER_PAYMENTS.PAID,
+        fulfillment: SUBSCRIPTION_ORDER_FULFILLMENTS.FULFILLED,
+      };
     },
   };
 };

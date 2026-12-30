@@ -1,4 +1,5 @@
 import {
+  SUBSCRIPTION_CANCELLATION_EFFECTS,
   SUBSCRIPTION_CURRENCIES,
   SUBSCRIPTION_INTERVALS,
   SUBSCRIPTION_LEGAL_DOCUMENTS,
@@ -33,8 +34,14 @@ export const subscriptionBillingFactory = Factory.define<SubscriptionBilling>(()
     canBeChanged: true,
     firstChargeAt: null,
     isFree: false,
+    cancellation: {
+      subscriptionId: "0b7d1c1e-55b5-4f0c-8d6c-5f7e6f0f8a20",
+      effect: SUBSCRIPTION_CANCELLATION_EFFECTS.AT_PERIOD_END,
+      currentPeriodEndsAt: "2027-02-10T10:00:00.000Z",
+    },
   },
   invitation: null,
+  invoicedUntil: null,
   isActivating: false,
   hasOpenCheckout: false,
   availablePluginIds: Object.values(SUBSCRIPTION_PLUGINS),

@@ -11243,6 +11243,22 @@
       "accepted": {
         "title": "Mokėjimai nustatyti",
         "description": "Nieko nenuskaičiavome. Pirmasis mokėjimas bus {{date}}."
+      },
+      "changed": {
+        "title": "Pakeitimas pritaikytas",
+        "description": "Mokėjimas patvirtintas, o tai, ką pridėjote, paruošta."
+      },
+      "failed": {
+        "title": "Mokėjimas nebaigtas",
+        "description": "Mokėjimas nepavyko, todėl niekas nepasikeitė. Galite bandyti dar kartą."
+      },
+      "underReview": {
+        "title": "Tikriname jūsų mokėjimą",
+        "description": "Mokėjimas gautas jau pasibaigus laikotarpiui, už kurį mokėta, todėl pakeitimas neatliktas. Grąžinsime arba įskaitysime šią sumą. Nemokėkite dar kartą."
+      },
+      "settled": {
+        "title": "Mokėjimas grąžintas arba įskaitytas",
+        "description": "Pakeitimas neatliktas. Galite jį užsakyti dar kartą."
       }
     },
     "pastDue": {
@@ -11369,7 +11385,10 @@
       "payOverdueFirst": "Prieš keisdami planą apmokėkite pradelstą pratęsimą.",
       "renewalInProgress": "Prenumerata šiuo metu pratęsiama. Bandykite dar kartą vėliau.",
       "resumeFirst": "Prieš keisdami planą atsiimkite atšaukimą.",
-      "invitationChanged": "Šis pasiūlymas pasikeitė arba nebegalioja. Patikrinkite dabartinį."
+      "invitationChanged": "Šis pasiūlymas pasikeitė arba nebegalioja. Patikrinkite dabartinį.",
+      "cancellationChanged": "Nuo tada, kai atidarėte šį puslapį, atšaukimo pasekmės pasikeitė. Patikrinkite jas ir patvirtinkite dar kartą.",
+      "invoicedPeriodRunning": "Jūsų organizacija jau apmokėjo dabartinį laikotarpį pagal sąskaitą. Pirkti internetu galėsite jam pasibaigus.",
+      "orderNotFound": "Šio užsakymo rasti nepavyko."
     },
     "change": {
       "title": "Keisti planą",
@@ -11420,6 +11439,10 @@
       "now_description": "Dabar mokate už laiką iki {{date}}.",
       "next_payment": "Su kitu mokėjimu, {{date}}",
       "next_payment_description": "Dabar už juos nieko nemokate."
+    },
+    "invoicedPeriod": {
+      "title": "Jau apmokėta pagal sąskaitą",
+      "description": "Jūsų organizacija jau apmokėjo dabartinį laikotarpį. Pirkti internetu galėsite nuo {{date}}."
     }
   }
 }

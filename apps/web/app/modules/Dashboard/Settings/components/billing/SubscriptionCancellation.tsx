@@ -1,4 +1,4 @@
-import { SUBSCRIPTION_STATUSES } from "@repo/shared";
+import { SUBSCRIPTION_CANCELLATION_EFFECTS } from "@repo/shared";
 import { useTranslation } from "react-i18next";
 
 import { useCancelSubscription } from "~/api/mutations/admin/useCancelSubscription";
@@ -10,22 +10,22 @@ import { SettingsSection } from "../SettingsSection";
 
 import { BILLING_MOMENT_PATTERN } from "./billing.constants";
 
-import type { PaidSubscription } from "./billing.types";
+import type { SubscriptionCancellationTerms } from "./billing.types";
 
 type SubscriptionCancellationProps = {
-  subscription: PaidSubscription;
+  cancellation: SubscriptionCancellationTerms;
   onClose: () => void;
 };
 
-/** The second and last step of cancelling: it only states what happens and when. */
-export function SubscriptionCancellation({ subscription, onClose }: SubscriptionCancellationProps) {
+/** The second and last step of cancelling: it states what happens and when, and confirms exactly that. */
+export function SubscriptionCancellation({ cancellation, onClose }: SubscriptionCancellationProps) {
   const { t, i18n } = useTranslation();
   const { mutate: cancelSubscription, isPending } = useCancelSubscription();
 
-  const isOverdue = subscription.status === SUBSCRIPTION_STATUSES.PAST_DUE;
+  const endsImmediately = cancellation.effect === SUBSCRIPTION_CANCELLATION_EFFECTS.IMMEDIATE;
   const endDate = formatLocalizedDate(
     i18n.language,
-    subscription.currentPeriodEndsAt,
+    cancellation.currentPeriodEndsAt,
     BILLING_MOMENT_PATTERN,
   );
 
@@ -42,7 +42,7 @@ export function SubscriptionCancellation({ subscription, onClose }: Subscription
           <Button
             type="button"
             variant="destructive"
-            onClick={() => cancelSubscription(undefined, { onSuccess: onClose })}
+            onClick={() => cancelSubscription({ cancellation }, { onSuccess: onClose })}
             disabled={isPending}
             data-testid={SETTINGS_PAGE_HANDLES.BILLING_CONFIRM_CANCELLATION}
           >
@@ -51,7 +51,7 @@ export function SubscriptionCancellation({ subscription, onClose }: Subscription
         </>
       }
     >
-      {isOverdue ? (
+      {endsImmediately ? (
         <p>{t("tenantSubscription.cancellation.overdue")}</p>
       ) : (
         <>

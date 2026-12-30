@@ -11330,6 +11330,22 @@
       "accepted": {
         "title": "Płatności są ustawione",
         "description": "Nic nie pobraliśmy. Pierwszą płatność pobierzemy {{date}}."
+      },
+      "changed": {
+        "title": "Zmiana została wprowadzona",
+        "description": "Płatność została potwierdzona, a dodane elementy są gotowe."
+      },
+      "failed": {
+        "title": "Płatność nie została dokończona",
+        "description": "Płatność się nie powiodła, więc nic się nie zmieniło. Możesz spróbować ponownie."
+      },
+      "underReview": {
+        "title": "Sprawdzamy Twoją płatność",
+        "description": "Płatność dotarła po zakończeniu okresu, którego dotyczyła, więc zmiana nie została wprowadzona. Zwrócimy ją lub zaliczymy. Nie płać ponownie."
+      },
+      "settled": {
+        "title": "Płatność została zwrócona lub zaliczona",
+        "description": "Zmiana nie została wprowadzona. Możesz zamówić ją ponownie."
       }
     },
     "pastDue": {
@@ -11456,7 +11472,10 @@
       "payOverdueFirst": "Opłać zaległe odnowienie, zanim zmienisz plan.",
       "renewalInProgress": "Subskrypcja właśnie się odnawia. Spróbuj ponownie za jakiś czas.",
       "resumeFirst": "Cofnij anulowanie, zanim zmienisz plan.",
-      "invitationChanged": "Ta oferta się zmieniła lub nie jest już dostępna. Sprawdź aktualną."
+      "invitationChanged": "Ta oferta się zmieniła lub nie jest już dostępna. Sprawdź aktualną.",
+      "cancellationChanged": "Skutek anulowania zmienił się od otwarcia tej strony. Sprawdź go i potwierdź ponownie.",
+      "invoicedPeriodRunning": "Twoja organizacja zapłaciła już fakturą za bieżący okres. Zakup online będzie możliwy po jego zakończeniu.",
+      "orderNotFound": "Nie znaleziono tego zamówienia."
     },
     "change": {
       "title": "Zmień plan",
@@ -11507,6 +11526,10 @@
       "now_description": "Płacisz teraz za czas do {{date}}.",
       "next_payment": "Od najbliższej płatności, {{date}}",
       "next_payment_description": "Teraz nic za nie nie płacisz."
+    },
+    "invoicedPeriod": {
+      "title": "Okres opłacony fakturą",
+      "description": "Twoja organizacja zapłaciła już za bieżący okres. Zakup online będzie możliwy od {{date}}."
     }
   }
 }

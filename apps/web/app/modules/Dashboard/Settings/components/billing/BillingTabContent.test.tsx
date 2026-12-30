@@ -24,6 +24,7 @@ import {
   FREE_SUBSCRIPTION,
   INVITATION,
   OVERDUE_SUBSCRIPTION,
+  PENDING_ORDER,
   PLAN,
   PURCHASE_QUOTE,
   READ_ONLY_SUBSCRIPTIONS,
@@ -37,6 +38,7 @@ import type { TenantSubscription } from "./billing.types";
 
 const api = vi.hoisted(() => ({
   tenantSubscriptionControllerGetTenantSubscription: vi.fn(),
+  tenantSubscriptionControllerGetSubscriptionOrder: vi.fn(),
   tenantSubscriptionControllerGetSubscriptionQuote: vi.fn(),
   tenantSubscriptionControllerStartSubscriptionCheckout: vi.fn(),
   tenantSubscriptionControllerGetSubscriptionChangeQuote: vi.fn(),
@@ -149,6 +151,13 @@ describe("BillingTabContent", () => {
       expect(screen.queryByTestId(BILLING_ORDER)).toBeNull();
     });
 
+    it("offers no purchase of a period that is already paid by invoice", async () => {
+      showBilling({ invoicedUntil: INVITATION.firstChargeAt });
+
+      expect(await screen.findByText(/You can buy online from 10 Feb 2027/)).toBeInTheDocument();
+      expect(screen.queryByTestId(BILLING_PLAN_FORM)).toBeNull();
+    });
+
     it("does not accept fewer seats than active users", async () => {
       showBilling();
       await chooseSeats(APPROVED_ORGANIZATION.activeUsersCount - 1);
@@ -207,11 +216,24 @@ describe("BillingTabContent", () => {
   });
 
   describe("returning from the payment page", () => {
-    it.each(RETURNS_FROM_PAYMENT)("explains that $description", async ({ state, title }) => {
-      showBilling(state, "&checkout=returned");
+    it.each(RETURNS_FROM_PAYMENT)("explains that $description", async (scenario) => {
+      const order = { ...PENDING_ORDER, ...scenario.order };
+      api.tenantSubscriptionControllerGetSubscriptionOrder.mockResolvedValue(answerWith(order));
+      showBilling(scenario.state, `&checkout=returned&order=${order.id}`);
 
-      expect(await screen.findByTestId(BILLING_CHECKOUT_NOTICE)).toHaveTextContent(title);
-      expect(screen.queryByTestId(BILLING_PLAN_FORM)).toBeNull();
+      await waitFor(() =>
+        expect(screen.getByTestId(BILLING_CHECKOUT_NOTICE)).toHaveTextContent(scenario.title),
+      );
+      expect(screen.queryAllByTestId(BILLING_PLAN_FORM)).toHaveLength(scenario.canBuy ? 1 : 0);
+      expect(api.tenantSubscriptionControllerGetSubscriptionOrder).toHaveBeenCalledWith(order.id);
+    });
+
+    it("never shows success without knowing the order", async () => {
+      showBilling({ subscription: ACTIVE_SUBSCRIPTION }, "&checkout=returned");
+
+      expect(await screen.findByTestId(BILLING_CHECKOUT_NOTICE)).toHaveTextContent(
+        "Confirming your payment",
+      );
     });
   });
 
@@ -405,7 +427,24 @@ describe("BillingTabContent", () => {
       await click(BILLING_CONFIRM_CANCELLATION);
 
       expect(await screen.findByTestId(BILLING_SUBSCRIPTION)).toBeInTheDocument();
-      expect(api.tenantSubscriptionControllerCancelSubscription).toHaveBeenCalledTimes(1);
+      expect(api.tenantSubscriptionControllerCancelSubscription.mock.calls).toEqual([
+        [{ cancellation: ACTIVE_SUBSCRIPTION.cancellation }],
+      ]);
+    });
+
+    it("asks again on the new terms when cancelling would end access at once by now", async () => {
+      api.tenantSubscriptionControllerCancelSubscription.mockRejectedValue(new Error("conflict"));
+      showBilling({ subscription: ACTIVE_SUBSCRIPTION });
+      await click(BILLING_CANCEL);
+      await screen.findByTestId(BILLING_CANCELLATION);
+      api.tenantSubscriptionControllerGetTenantSubscription.mockResolvedValue(
+        answerWith({ ...APPROVED_ORGANIZATION, subscription: OVERDUE_SUBSCRIPTION }),
+      );
+      await click(BILLING_CONFIRM_CANCELLATION);
+
+      await waitFor(() =>
+        expect(screen.getByTestId(BILLING_CANCELLATION)).toHaveTextContent("end immediately"),
+      );
     });
 
     it("warns that an unpaid subscription ends immediately", async () => {

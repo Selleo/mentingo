@@ -8,6 +8,7 @@ import {
   subscriptionBillingSchema,
   subscriptionChangeQuoteSchema,
   subscriptionCheckoutSchema,
+  subscriptionOrderSchema,
   subscriptionQuoteSchema,
 } from "./schemas/tenant-subscription.schema";
 import { SubscriptionBillingClient } from "./subscription-billing.client";
@@ -17,6 +18,7 @@ import {
 } from "./tenant-subscription.constants";
 
 import type {
+  CancelSubscriptionBody,
   ChangedSubscriptionResponse,
   ChangeSubscriptionBody,
   CompanyDetailsBody,
@@ -27,6 +29,7 @@ import type {
   SubscriptionChangeQuoteResponse,
   SubscriptionChangeSelectionBody,
   SubscriptionCheckoutResponse,
+  SubscriptionOrderResponse,
   SubscriptionQuoteResponse,
   SubscriptionSelectionBody,
   TenantSubscriptionResponse,
@@ -131,8 +134,27 @@ export class TenantSubscriptionService {
     );
   }
 
-  async cancelSubscription(currentUser: CurrentUserType): Promise<TenantSubscriptionResponse> {
-    return this.switchRenewal(SUBSCRIPTION_BILLING_ACTIONS.CANCEL, currentUser);
+  /** Tells what became of the order that the payment page sent the administrator back with. */
+  async getOrder(
+    orderId: UUIDType,
+    { tenantId }: CurrentUserType,
+  ): Promise<SubscriptionOrderResponse> {
+    return this.requireAnswer(
+      await this.subscriptionBillingClient.requestBilling(
+        tenantId,
+        SUBSCRIPTION_BILLING_ACTIONS.ORDER,
+        subscriptionOrderSchema,
+        { orderId },
+      ),
+    );
+  }
+
+  /** Refused when cancelling would by now do something else than the administrator confirmed. */
+  async cancelSubscription(
+    { cancellation }: CancelSubscriptionBody,
+    currentUser: CurrentUserType,
+  ): Promise<TenantSubscriptionResponse> {
+    return this.switchRenewal(SUBSCRIPTION_BILLING_ACTIONS.CANCEL, currentUser, { cancellation });
   }
 
   async resumeSubscription(currentUser: CurrentUserType): Promise<TenantSubscriptionResponse> {
@@ -158,6 +180,7 @@ export class TenantSubscriptionService {
   private async switchRenewal(
     action: typeof SUBSCRIPTION_BILLING_ACTIONS.CANCEL | typeof SUBSCRIPTION_BILLING_ACTIONS.RESUME,
     currentUser: CurrentUserType,
+    confirmed: Partial<CancelSubscriptionBody> = {},
   ): Promise<TenantSubscriptionResponse> {
     this.assertNotInSupportMode(currentUser);
 
@@ -165,7 +188,7 @@ export class TenantSubscriptionService {
       currentUser.tenantId,
       action,
       subscriptionBillingSchema,
-      { customer: this.toCustomer(currentUser) },
+      { ...confirmed, customer: this.toCustomer(currentUser) },
     );
 
     return this.withActiveUsersCount(currentUser.tenantId, this.requireAnswer(billing));

@@ -11090,6 +11090,22 @@
       "accepted": {
         "title": "Tus pagos están configurados",
         "description": "No se ha cobrado nada. El primer pago se hace el {{date}}."
+      },
+      "changed": {
+        "title": "Tu cambio está aplicado",
+        "description": "El pago está confirmado y lo que has añadido está listo."
+      },
+      "failed": {
+        "title": "Pago no completado",
+        "description": "El pago no se ha realizado, así que nada ha cambiado. Puedes intentarlo de nuevo."
+      },
+      "underReview": {
+        "title": "Estamos revisando tu pago",
+        "description": "Tu pago llegó cuando el periodo correspondiente ya había terminado, así que el cambio no se hizo. Lo reembolsaremos o abonaremos. No vuelvas a pagar."
+      },
+      "settled": {
+        "title": "Tu pago ha sido reembolsado o abonado",
+        "description": "El cambio no se hizo. Puedes volver a pedirlo."
       }
     },
     "pastDue": {
@@ -11216,7 +11232,10 @@
       "payOverdueFirst": "Paga la renovación pendiente antes de cambiar el plan.",
       "renewalInProgress": "La suscripción se está renovando ahora mismo. Inténtalo de nuevo más tarde.",
       "resumeFirst": "Deshaz la cancelación antes de cambiar el plan.",
-      "invitationChanged": "Esta oferta ha cambiado o ya no está disponible. Revisa la actual."
+      "invitationChanged": "Esta oferta ha cambiado o ya no está disponible. Revisa la actual.",
+      "cancellationChanged": "El efecto de la cancelación ha cambiado desde que abriste esta página. Revísalo y confirma de nuevo.",
+      "invoicedPeriodRunning": "Tu organización ya ha pagado el periodo actual mediante factura. Podrás comprar en línea cuando termine.",
+      "orderNotFound": "No hemos encontrado este pedido."
     },
     "change": {
       "title": "Cambiar el plan",
@@ -11267,6 +11286,10 @@
       "now_description": "Pagas ahora por el tiempo que queda hasta el {{date}}.",
       "next_payment": "Con el próximo pago, el {{date}}",
       "next_payment_description": "Ahora no pagas nada por ellos."
+    },
+    "invoicedPeriod": {
+      "title": "Ya pagado mediante factura",
+      "description": "Tu organización ya ha pagado el periodo actual. Podrás comprar en línea a partir del {{date}}."
     }
   }
 }

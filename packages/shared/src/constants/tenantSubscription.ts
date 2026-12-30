@@ -42,6 +42,37 @@ export const SUBSCRIPTION_PLUGIN_STARTS = {
 export type SubscriptionPluginStart =
   (typeof SUBSCRIPTION_PLUGIN_STARTS)[keyof typeof SUBSCRIPTION_PLUGIN_STARTS];
 
+/** What cancelling does at the moment it is confirmed. */
+export const SUBSCRIPTION_CANCELLATION_EFFECTS = {
+  AT_PERIOD_END: "at_period_end",
+  /** A renewal is unpaid, so there is no paid period left to use. */
+  IMMEDIATE: "immediate",
+} as const;
+
+export const SUBSCRIPTION_ORDER_KINDS = {
+  PURCHASE: "purchase",
+  CHANGE: "change",
+} as const;
+
+export const SUBSCRIPTION_ORDER_PAYMENTS = {
+  PENDING: "pending",
+  PAID: "paid",
+  /** Accepted without a charge; the first one comes later. */
+  SCHEDULED: "scheduled",
+  FAILED: "failed",
+  EXPIRED: "expired",
+} as const;
+
+export const SUBSCRIPTION_ORDER_FULFILLMENTS = {
+  PENDING: "pending",
+  FULFILLED: "fulfilled",
+  /** Paid but not given; the Mentingo team refunds or credits it. */
+  UNDER_REVIEW: "under_review",
+  SETTLED: "settled",
+  /** Nothing was bought. */
+  NONE: "none",
+} as const;
+
 /** Pages of the payment provider that a customer can be sent to while a subscription runs. */
 export const SUBSCRIPTION_PAYMENT_PAGES = {
   PAY_OVERDUE: "pay_overdue",

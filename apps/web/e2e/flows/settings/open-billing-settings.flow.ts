@@ -1,4 +1,8 @@
-import { CHECKOUT_QUERY_PARAM } from "~/modules/Dashboard/Settings/components/billing/billing.constants";
+import {
+  CHECKOUT_ORDER_QUERY_PARAM,
+  CHECKOUT_QUERY_PARAM,
+} from "~/modules/Dashboard/Settings/components/billing/billing.constants";
+import { PENDING_ORDER } from "~/modules/Dashboard/Settings/components/billing/BillingTabContent.scenarios";
 import { SETTINGS_TAB_QUERY_PARAM, SETTINGS_TABS } from "~/modules/Dashboard/Settings/constants";
 
 import { SETTINGS_PAGE_HANDLES } from "../../data/settings/handles";
@@ -13,7 +17,10 @@ type CheckoutOutcome = (typeof CHECKOUT_OUTCOMES)[keyof typeof CHECKOUT_OUTCOMES
 export const openBillingSettingsFlow = async (page: Page, checkoutOutcome?: CheckoutOutcome) => {
   const query = new URLSearchParams({
     [SETTINGS_TAB_QUERY_PARAM]: SETTINGS_TABS.BILLING,
-    ...(checkoutOutcome && { [CHECKOUT_QUERY_PARAM]: checkoutOutcome }),
+    ...(checkoutOutcome && {
+      [CHECKOUT_QUERY_PARAM]: checkoutOutcome,
+      [CHECKOUT_ORDER_QUERY_PARAM]: PENDING_ORDER.id,
+    }),
   });
 
   await page.goto(`/settings?${query}`);

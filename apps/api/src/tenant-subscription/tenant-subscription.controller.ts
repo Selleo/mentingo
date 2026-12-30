@@ -1,4 +1,14 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Put, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Put,
+  UseGuards,
+} from "@nestjs/common";
 import {
   ApiForbiddenResponse,
   ApiOperation,
@@ -8,13 +18,14 @@ import {
 import { PERMISSIONS } from "@repo/shared";
 import { Validate } from "nestjs-typebox";
 
-import { baseResponse, BaseResponse } from "src/common";
+import { baseResponse, BaseResponse, UUIDSchema, type UUIDType } from "src/common";
 import { RequirePermission } from "src/common/decorators/require-permission.decorator";
 import { CurrentUser } from "src/common/decorators/user.decorator";
 import { PermissionsGuard } from "src/common/guards/permissions.guard";
 import { CurrentUserType } from "src/common/types/current-user.type";
 
 import {
+  cancelSubscriptionSchema,
   changedSubscriptionSchema,
   changeSubscriptionSchema,
   companyDetailsSchema,
@@ -24,9 +35,11 @@ import {
   subscriptionChangeQuoteSchema,
   subscriptionChangeSelectionSchema,
   subscriptionCheckoutSchema,
+  subscriptionOrderSchema,
   subscriptionQuoteSchema,
   subscriptionSelectionSchema,
   tenantSubscriptionSchema,
+  type CancelSubscriptionBody,
   type ChangedSubscriptionResponse,
   type ChangeSubscriptionBody,
   type CompanyDetailsBody,
@@ -36,6 +49,7 @@ import {
   type SubscriptionChangeQuoteResponse,
   type SubscriptionChangeSelectionBody,
   type SubscriptionCheckoutResponse,
+  type SubscriptionOrderResponse,
   type SubscriptionQuoteResponse,
   type SubscriptionSelectionBody,
   type TenantSubscriptionResponse,
@@ -110,6 +124,20 @@ export class TenantSubscriptionController {
     return new BaseResponse(await this.tenantSubscriptionService.startCheckout(order, currentUser));
   }
 
+  @Get("orders/:orderId")
+  @RequirePermission(PERMISSIONS.SUBSCRIPTION_MANAGE)
+  @ApiOperation({ summary: "Get whether an order was paid and applied" })
+  @Validate({
+    request: [{ type: "param", name: "orderId", schema: UUIDSchema }],
+    response: baseResponse(subscriptionOrderSchema),
+  })
+  async getSubscriptionOrder(
+    @Param("orderId") orderId: UUIDType,
+    @CurrentUser() currentUser: CurrentUserType,
+  ): Promise<BaseResponse<SubscriptionOrderResponse>> {
+    return new BaseResponse(await this.tenantSubscriptionService.getOrder(orderId, currentUser));
+  }
+
   @Post("change-quote")
   @HttpCode(HttpStatus.OK)
   @RequirePermission(PERMISSIONS.SUBSCRIPTION_MANAGE)
@@ -147,12 +175,18 @@ export class TenantSubscriptionController {
   @Post("cancel")
   @HttpCode(HttpStatus.OK)
   @RequirePermission(PERMISSIONS.SUBSCRIPTION_MANAGE)
-  @ApiOperation({ summary: "Cancel the subscription at the end of the paid period" })
-  @Validate({ response: baseResponse(tenantSubscriptionSchema) })
+  @ApiOperation({ summary: "Cancel the subscription on the terms the administrator confirmed" })
+  @Validate({
+    request: [{ type: "body", schema: cancelSubscriptionSchema }],
+    response: baseResponse(tenantSubscriptionSchema),
+  })
   async cancelSubscription(
+    @Body() confirmed: CancelSubscriptionBody,
     @CurrentUser() currentUser: CurrentUserType,
   ): Promise<BaseResponse<TenantSubscriptionResponse>> {
-    return new BaseResponse(await this.tenantSubscriptionService.cancelSubscription(currentUser));
+    return new BaseResponse(
+      await this.tenantSubscriptionService.cancelSubscription(confirmed, currentUser),
+    );
   }
 
   @Post("resume")

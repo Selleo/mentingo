@@ -7,14 +7,17 @@ import { queryClient } from "~/api/queryClient";
 import { getTranslatedApiErrorMessage } from "~/api/utils/getTranslatedApiErrorMessage";
 import { useToast } from "~/components/ui/use-toast";
 
-/** Stops the renewal. Access lasts until the end of the paid period. */
+import type { CancelSubscriptionBody } from "~/api/generated-api";
+
+/** Cancels on the terms that were shown. When they no longer hold, it is refused and the new ones are loaded. */
 export function useCancelSubscription() {
   const { toast } = useToast();
   const { t } = useTranslation();
 
   return useMutation({
-    mutationFn: async () => {
-      const response = await ApiClient.api.tenantSubscriptionControllerCancelSubscription();
+    mutationFn: async (confirmed: CancelSubscriptionBody) => {
+      const response =
+        await ApiClient.api.tenantSubscriptionControllerCancelSubscription(confirmed);
 
       return response.data.data;
     },
@@ -23,8 +26,8 @@ export function useCancelSubscription() {
       await queryClient.invalidateQueries({ queryKey: [TENANT_SUBSCRIPTION_QUERY_KEY] });
       toast({ description: t("tenantSubscription.cancellation.saved") });
     },
-    onError: (error) => {
-      queryClient.invalidateQueries({ queryKey: [TENANT_SUBSCRIPTION_QUERY_KEY] });
+    onError: async (error) => {
+      await queryClient.invalidateQueries({ queryKey: [TENANT_SUBSCRIPTION_QUERY_KEY] });
       toast({
         variant: "destructive",
         description: getTranslatedApiErrorMessage(

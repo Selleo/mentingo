@@ -1,10 +1,15 @@
 import {
+  SUBSCRIPTION_CANCELLATION_EFFECTS,
   SUBSCRIPTION_CURRENCIES,
   SUBSCRIPTION_INTERVALS,
+  SUBSCRIPTION_ORDER_FULFILLMENTS,
+  SUBSCRIPTION_ORDER_KINDS,
+  SUBSCRIPTION_ORDER_PAYMENTS,
   SUBSCRIPTION_PAYMENT_PAGES,
   SUBSCRIPTION_PLUGINS,
 } from "@repo/shared";
 
+const ORDER_ID = "0b7d1c1e-55b5-4f0c-8d6c-5f7e6f0f8a30";
 const PAYMENT_PAGE_URL = "https://pay.example.test/session";
 
 export const SELECTION = {
@@ -35,6 +40,23 @@ const CHANGE = {
   selection: SELECTION,
   expectedNowGrossMinor: 12_437,
   expectedRenewalGrossMinor: 146_801,
+};
+
+const CANCELLATION = {
+  cancellation: {
+    subscriptionId: "0b7d1c1e-55b5-4f0c-8d6c-5f7e6f0f8a20",
+    effect: SUBSCRIPTION_CANCELLATION_EFFECTS.AT_PERIOD_END,
+    currentPeriodEndsAt: "2027-02-10T10:00:00.000Z",
+  },
+};
+
+export const ORDER_OUTCOME = {
+  id: ORDER_ID,
+  kind: SUBSCRIPTION_ORDER_KINDS.CHANGE,
+  payment: SUBSCRIPTION_ORDER_PAYMENTS.EXPIRED,
+  fulfillment: SUBSCRIPTION_ORDER_FULFILLMENTS.NONE,
+  charged: { currency: SUBSCRIPTION_CURRENCIES.PLN, grossMinor: 12_437 },
+  firstChargeAt: null,
 };
 
 const QUOTE = {
@@ -77,7 +99,7 @@ export const PAYMENT_REQUESTS = [
     body: ORDER,
     sent: ORDER,
     namesCustomer: true,
-    answer: { checkoutUrl: PAYMENT_PAGE_URL },
+    answer: { orderId: ORDER_ID, checkoutUrl: PAYMENT_PAGE_URL },
   },
   {
     route: "change",
@@ -85,7 +107,7 @@ export const PAYMENT_REQUESTS = [
     body: CHANGE,
     sent: CHANGE,
     namesCustomer: true,
-    answer: { checkoutUrl: PAYMENT_PAGE_URL },
+    answer: { orderId: ORDER_ID, checkoutUrl: PAYMENT_PAGE_URL },
   },
   {
     route: "payment-page",
@@ -101,7 +123,7 @@ export const PAYMENT_REQUESTS = [
     body: { ...ORDER, invitationId: "0b7d1c1e-55b5-4f0c-8d6c-5f7e6f0f8a10" },
     sent: { ...ORDER, invitationId: "0b7d1c1e-55b5-4f0c-8d6c-5f7e6f0f8a10" },
     namesCustomer: true,
-    answer: { checkoutUrl: PAYMENT_PAGE_URL },
+    answer: { orderId: ORDER_ID, checkoutUrl: PAYMENT_PAGE_URL },
   },
 ];
 
@@ -114,12 +136,19 @@ export const SUBSCRIPTION_REQUESTS = [
     body: COMPANY_DETAILS,
     sent: { account: COMPANY_DETAILS },
   },
-  { method: "post" as const, route: "cancel", action: "cancel", body: undefined, sent: {} },
+  {
+    method: "post" as const,
+    route: "cancel",
+    action: "cancel",
+    body: CANCELLATION,
+    sent: CANCELLATION,
+  },
   { method: "post" as const, route: "resume", action: "resume", body: undefined, sent: {} },
 ];
 
 export const ALL_REQUESTS = [
   { method: "get" as const, route: "", body: undefined },
+  { method: "get" as const, route: `orders/${ORDER_ID}`, body: undefined },
   ...PRICE_REQUESTS.map(({ route, body }) => ({ method: "post" as const, route, body })),
   ...PAYMENT_REQUESTS.map(({ route, body }) => ({ method: "post" as const, route, body })),
   ...SUBSCRIPTION_REQUESTS.map(({ method, route, body }) => ({ method, route, body })),
@@ -137,6 +166,21 @@ export const REFUSALS = [
     description: "a changed price",
     answer: { status: 409, body: { code: "PRICE_CHANGED" } },
     expected: { status: 409, message: "tenantSubscription.errors.priceChanged" },
+  },
+  {
+    description: "a cancellation that would do something else by now",
+    answer: { status: 409, body: { code: "CANCELLATION_CHANGED" } },
+    expected: { status: 409, message: "tenantSubscription.errors.cancellationChanged" },
+  },
+  {
+    description: "a period that is already paid by invoice",
+    answer: { status: 409, body: { code: "INVOICED_PERIOD_RUNNING" } },
+    expected: { status: 409, message: "tenantSubscription.errors.invoicedPeriodRunning" },
+  },
+  {
+    description: "an order of nobody here",
+    answer: { status: 404, body: { code: "ORDER_NOT_FOUND" } },
+    expected: { status: 404, message: "tenantSubscription.errors.orderNotFound" },
   },
   {
     description: "invalid details",
@@ -160,7 +204,10 @@ export const REFUSALS = [
   },
   {
     description: "a payment page that is not HTTPS",
-    answer: { status: 200, body: { checkoutUrl: "http://pay.example.test/session" } },
+    answer: {
+      status: 200,
+      body: { orderId: ORDER_ID, checkoutUrl: "http://pay.example.test/session" },
+    },
     expected: { status: 503, message: UNAVAILABLE },
   },
   {

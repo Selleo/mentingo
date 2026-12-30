@@ -1,7 +1,11 @@
 import {
+  SUBSCRIPTION_CANCELLATION_EFFECTS,
   SUBSCRIPTION_CURRENCIES,
   SUBSCRIPTION_INTERVALS,
   SUBSCRIPTION_LEGAL_DOCUMENTS,
+  SUBSCRIPTION_ORDER_FULFILLMENTS,
+  SUBSCRIPTION_ORDER_KINDS,
+  SUBSCRIPTION_ORDER_PAYMENTS,
   SUBSCRIPTION_PLUGINS,
   SUBSCRIPTION_STATUSES,
 } from "@repo/shared";
@@ -10,6 +14,7 @@ import type {
   PaidSubscription,
   SubscriptionChangeQuote,
   SubscriptionInvitation,
+  SubscriptionOrder,
   SubscriptionSelection,
   TenantSubscription,
 } from "./billing.types";
@@ -33,18 +38,29 @@ export const ACTIVE_SUBSCRIPTION: PaidSubscription = {
   canBeChanged: true,
   firstChargeAt: null,
   isFree: false,
+  cancellation: {
+    subscriptionId: "0b7d1c1e-55b5-4f0c-8d6c-5f7e6f0f8a20",
+    effect: SUBSCRIPTION_CANCELLATION_EFFECTS.AT_PERIOD_END,
+    currentPeriodEndsAt: PERIOD_ENDS_AT,
+  },
 };
 
 export const CANCELLED_SUBSCRIPTION: PaidSubscription = {
   ...ACTIVE_SUBSCRIPTION,
   status: SUBSCRIPTION_STATUSES.CANCELLING,
   accessEndsAt: PERIOD_ENDS_AT,
+  cancellation: null,
 };
 
 export const OVERDUE_SUBSCRIPTION: PaidSubscription = {
   ...ACTIVE_SUBSCRIPTION,
   status: SUBSCRIPTION_STATUSES.PAST_DUE,
   accessEndsAt: "2027-02-25T00:00:00.000Z",
+  cancellation: {
+    subscriptionId: "0b7d1c1e-55b5-4f0c-8d6c-5f7e6f0f8a20",
+    effect: SUBSCRIPTION_CANCELLATION_EFFECTS.IMMEDIATE,
+    currentPeriodEndsAt: PERIOD_ENDS_AT,
+  },
 };
 
 export const REDUCED_SUBSCRIPTION: PaidSubscription = {
@@ -72,6 +88,7 @@ export const APPROVED_ORGANIZATION: TenantSubscription = {
   suggestedAccount: null,
   subscription: null,
   invitation: null,
+  invoicedUntil: null,
   isActivating: false,
   hasOpenCheckout: false,
   availablePluginIds: [SUBSCRIPTION_PLUGINS.COMPETENCIES, SUBSCRIPTION_PLUGINS.CONTENT_MARKETPLACE],
@@ -120,6 +137,7 @@ export const FREE_SUBSCRIPTION: PaidSubscription = {
   isFree: true,
   renewalPrice: null,
   canBeChanged: false,
+  cancellation: null,
 };
 
 export const ADDITION_QUOTE: SubscriptionChangeQuote = {
@@ -143,37 +161,101 @@ export const REDUCTION_QUOTE: SubscriptionChangeQuote = {
   renewal: { ...PLAN, seats: 50, startsAt: PERIOD_ENDS_AT, grossMinor: 108_240 },
 };
 
+/** A purchase whose payment is not confirmed yet. */
+export const PENDING_ORDER: SubscriptionOrder = {
+  id: "0b7d1c1e-55b5-4f0c-8d6c-5f7e6f0f8a30",
+  kind: SUBSCRIPTION_ORDER_KINDS.PURCHASE,
+  payment: SUBSCRIPTION_ORDER_PAYMENTS.PENDING,
+  fulfillment: SUBSCRIPTION_ORDER_FULFILLMENTS.PENDING,
+  charged: { currency: SUBSCRIPTION_CURRENCIES.PLN, grossMinor: PURCHASE_QUOTE.grossMinor },
+  firstChargeAt: null,
+};
+
+const FULFILLED = {
+  payment: SUBSCRIPTION_ORDER_PAYMENTS.PAID,
+  fulfillment: SUBSCRIPTION_ORDER_FULFILLMENTS.FULFILLED,
+};
+const FAILED = {
+  payment: SUBSCRIPTION_ORDER_PAYMENTS.FAILED,
+  fulfillment: SUBSCRIPTION_ORDER_FULFILLMENTS.NONE,
+};
+const { CHANGE } = SUBSCRIPTION_ORDER_KINDS;
+
 /** What the notice says after coming back from the payment page. */
 export const RETURNS_FROM_PAYMENT = [
   {
     description: "a purchase is not confirmed yet",
     state: {},
+    order: {},
     title: "Confirming your payment",
+    canBuy: false,
   },
   {
     description: "a change of a running subscription is not confirmed yet",
     state: { subscription: ACTIVE_SUBSCRIPTION, hasOpenCheckout: true },
+    order: { kind: CHANGE },
     title: "Confirming your payment",
+    canBuy: false,
   },
   {
     description: "the payment is confirmed but not applied yet",
     state: { subscription: ACTIVE_SUBSCRIPTION, isActivating: true },
+    order: { payment: SUBSCRIPTION_ORDER_PAYMENTS.PAID },
     title: "Payment received, activating",
+    canBuy: false,
   },
   {
     description: "everything is ready",
     state: { subscription: ACTIVE_SUBSCRIPTION },
+    order: FULFILLED,
     title: "Your subscription is active",
+    canBuy: false,
+  },
+  {
+    description: "an upgrade failed while the old plan goes on",
+    state: { subscription: ACTIVE_SUBSCRIPTION },
+    order: { ...FAILED, kind: CHANGE },
+    title: "Payment not completed",
+    canBuy: false,
+  },
+  {
+    description: "a first purchase failed and can be tried again",
+    state: {},
+    order: FAILED,
+    title: "Payment not completed",
+    canBuy: true,
   },
   {
     description: "an accepted offer is charged later",
     state: { subscription: WAITING_SUBSCRIPTION, isActivating: true },
+    order: { payment: SUBSCRIPTION_ORDER_PAYMENTS.SCHEDULED, firstChargeAt: PERIOD_ENDS_AT },
     title: "Nothing has been charged. The first payment is taken on 10 Feb 2027.",
+    canBuy: false,
+  },
+  {
+    description: "a plugin was paid for before the first payment of the plan",
+    state: { subscription: WAITING_SUBSCRIPTION },
+    order: { ...FULFILLED, kind: CHANGE },
+    title: "The payment is confirmed",
+    canBuy: false,
+  },
+  {
+    description: "a paid change could not be made",
+    state: { subscription: ACTIVE_SUBSCRIPTION },
+    order: {
+      kind: CHANGE,
+      payment: SUBSCRIPTION_ORDER_PAYMENTS.PAID,
+      fulfillment: SUBSCRIPTION_ORDER_FULFILLMENTS.UNDER_REVIEW,
+    },
+    title: "We will refund or credit it",
+    canBuy: false,
   },
   {
     description: "a free organization's accepted offer is not confirmed yet",
     state: { subscription: FREE_SUBSCRIPTION, invitation: INVITATION, hasOpenCheckout: true },
+    order: {},
     title: "Confirming your payment",
+    canBuy: false,
   },
 ];
 

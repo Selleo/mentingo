@@ -3,6 +3,9 @@ import { SUPPORTED_LANGUAGES } from "@repo/shared";
 /** Set by the payment page's return addresses. */
 export const CHECKOUT_QUERY_PARAM = "checkout";
 
+/** Names the order that the payment page belonged to. */
+export const CHECKOUT_ORDER_QUERY_PARAM = "order";
+
 export const CHECKOUT_OUTCOMES = {
   RETURNED: "returned",
   CANCELLED: "cancelled",

@@ -17,6 +17,7 @@ import {
   ALL_REQUESTS,
   CUSTOMER_DECISIONS,
   INVALID_CHANGES,
+  ORDER_OUTCOME,
   PAYMENT_REQUESTS,
   PRICE_REQUESTS,
   REFUSALS,
@@ -205,12 +206,21 @@ describe("TenantSubscriptionController", () => {
     },
   );
 
+  it("tells what became of an order", async () => {
+    missionControl.answer = { status: 200, body: ORDER_OUTCOME };
+    const response = await send({ method: "get", route: `orders/${ORDER_OUTCOME.id}` }).expect(200);
+
+    expect(response.body.data).toEqual(ORDER_OUTCOME);
+    expect(JSON.parse(missionControl.received[0].body)).toEqual({ orderId: ORDER_OUTCOME.id });
+    expect(await hasValidProof(missionControl.received[0], "order")).toBe(true);
+  });
+
   it("records a change without a payment page when nothing has to be paid now", async () => {
-    missionControl.answer = { status: 200, body: { checkoutUrl: null } };
+    missionControl.answer = { status: 200, body: { orderId: null, checkoutUrl: null } };
     const { body } = PAYMENT_REQUESTS[1];
     const response = await send({ route: "change", body }).expect(200);
 
-    expect(response.body.data).toEqual({ checkoutUrl: null });
+    expect(response.body.data).toEqual({ orderId: null, checkoutUrl: null });
   });
 
   it.each(ALL_REQUESTS)(

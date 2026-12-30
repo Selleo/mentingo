@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   Logger,
+  NotFoundException,
   ServiceUnavailableException,
 } from "@nestjs/common";
 import { Type, type Static, type TSchema } from "@sinclair/typebox";
@@ -92,6 +93,7 @@ export class SubscriptionBillingClient {
         SUBSCRIPTION_BILLING_ACTIONS.ACCOUNT,
         SUBSCRIPTION_BILLING_ACTIONS.QUOTE,
         SUBSCRIPTION_BILLING_ACTIONS.CHANGE_QUOTE,
+        SUBSCRIPTION_BILLING_ACTIONS.ORDER,
         () => SUBSCRIPTION_BILLING_TIMEOUT_MS,
       )
       .exhaustive();
@@ -129,6 +131,7 @@ export class SubscriptionBillingClient {
 
     return match(status)
       .with(HttpStatusCode.BadRequest, () => new BadRequestException(message))
+      .with(HttpStatusCode.NotFound, () => new NotFoundException(message))
       .with(HttpStatusCode.Conflict, () => new ConflictException(message))
       .otherwise(() => new ServiceUnavailableException(message));
   }

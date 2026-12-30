@@ -41776,6 +41776,13 @@ export interface GetTenantSubscriptionResponse {
       canBeChanged: boolean;
       firstChargeAt: string | null;
       isFree: boolean;
+      cancellation: {
+        /** @format uuid */
+        subscriptionId: string;
+        effect: "at_period_end" | "immediate";
+        /** @format date-time */
+        currentPeriodEndsAt: string;
+      } | null;
     } | null;
     invitation: {
       /** @format uuid */
@@ -41804,6 +41811,7 @@ export interface GetTenantSubscriptionResponse {
         renewsAt: string;
       };
     } | null;
+    invoicedUntil: string | null;
     isActivating: boolean;
     hasOpenCheckout: boolean;
     availablePluginIds: ("competencies" | "phishing" | "content-marketplace")[];
@@ -41889,6 +41897,13 @@ export interface SaveCompanyDetailsResponse {
       canBeChanged: boolean;
       firstChargeAt: string | null;
       isFree: boolean;
+      cancellation: {
+        /** @format uuid */
+        subscriptionId: string;
+        effect: "at_period_end" | "immediate";
+        /** @format date-time */
+        currentPeriodEndsAt: string;
+      } | null;
     } | null;
     invitation: {
       /** @format uuid */
@@ -41917,6 +41932,7 @@ export interface SaveCompanyDetailsResponse {
         renewsAt: string;
       };
     } | null;
+    invoicedUntil: string | null;
     isActivating: boolean;
     hasOpenCheckout: boolean;
     availablePluginIds: ("competencies" | "phishing" | "content-marketplace")[];
@@ -41990,8 +42006,26 @@ export interface StartSubscriptionCheckoutBody {
 
 export interface StartSubscriptionCheckoutResponse {
   data: {
+    /** @format uuid */
+    orderId: string;
     /** @pattern ^https:// */
     checkoutUrl: string;
+  };
+}
+
+export interface GetSubscriptionOrderResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    kind: "purchase" | "change";
+    payment: "pending" | "paid" | "scheduled" | "failed" | "expired";
+    fulfillment: "pending" | "fulfilled" | "under_review" | "settled" | "none";
+    charged: {
+      currency: "EUR" | "PLN";
+      /** @min 0 */
+      grossMinor: number;
+    };
+    firstChargeAt: string | null;
   };
 }
 
@@ -42054,7 +42088,18 @@ export interface ChangeSubscriptionBody {
 
 export interface ChangeSubscriptionResponse {
   data: {
+    orderId: string | null;
     checkoutUrl: string | null;
+  };
+}
+
+export interface CancelSubscriptionBody {
+  cancellation: {
+    /** @format uuid */
+    subscriptionId: string;
+    effect: "at_period_end" | "immediate";
+    /** @format date-time */
+    currentPeriodEndsAt: string;
   };
 }
 
@@ -42098,6 +42143,13 @@ export interface CancelSubscriptionResponse {
       canBeChanged: boolean;
       firstChargeAt: string | null;
       isFree: boolean;
+      cancellation: {
+        /** @format uuid */
+        subscriptionId: string;
+        effect: "at_period_end" | "immediate";
+        /** @format date-time */
+        currentPeriodEndsAt: string;
+      } | null;
     } | null;
     invitation: {
       /** @format uuid */
@@ -42126,6 +42178,7 @@ export interface CancelSubscriptionResponse {
         renewsAt: string;
       };
     } | null;
+    invoicedUntil: string | null;
     isActivating: boolean;
     hasOpenCheckout: boolean;
     availablePluginIds: ("competencies" | "phishing" | "content-marketplace")[];
@@ -42185,6 +42238,13 @@ export interface ResumeSubscriptionResponse {
       canBeChanged: boolean;
       firstChargeAt: string | null;
       isFree: boolean;
+      cancellation: {
+        /** @format uuid */
+        subscriptionId: string;
+        effect: "at_period_end" | "immediate";
+        /** @format date-time */
+        currentPeriodEndsAt: string;
+      } | null;
     } | null;
     invitation: {
       /** @format uuid */
@@ -42213,6 +42273,7 @@ export interface ResumeSubscriptionResponse {
         renewsAt: string;
       };
     } | null;
+    invoicedUntil: string | null;
     isActivating: boolean;
     hasOpenCheckout: boolean;
     availablePluginIds: ("competencies" | "phishing" | "content-marketplace")[];
@@ -56330,6 +56391,25 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
      * No description
      *
      * @tags Tenant Subscription
+     * @name TenantSubscriptionControllerGetSubscriptionOrder
+     * @summary Get whether an order was paid and applied
+     * @request GET:/api/tenant-subscription/orders/{orderId}
+     */
+    tenantSubscriptionControllerGetSubscriptionOrder: (
+      orderId: string,
+      params: RequestParams = {},
+    ) =>
+      this.request<GetSubscriptionOrderResponse, void>({
+        path: `/api/tenant-subscription/orders/${orderId}`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Tenant Subscription
      * @name TenantSubscriptionControllerGetSubscriptionChangeQuote
      * @summary Get what a change costs now and from the next renewal
      * @request POST:/api/tenant-subscription/change-quote
@@ -56373,13 +56453,18 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
      *
      * @tags Tenant Subscription
      * @name TenantSubscriptionControllerCancelSubscription
-     * @summary Cancel the subscription at the end of the paid period
+     * @summary Cancel the subscription on the terms the administrator confirmed
      * @request POST:/api/tenant-subscription/cancel
      */
-    tenantSubscriptionControllerCancelSubscription: (params: RequestParams = {}) =>
+    tenantSubscriptionControllerCancelSubscription: (
+      data: CancelSubscriptionBody,
+      params: RequestParams = {},
+    ) =>
       this.request<CancelSubscriptionResponse, void>({
         path: `/api/tenant-subscription/cancel`,
         method: "POST",
+        body: data,
+        type: ContentType.Json,
         format: "json",
         ...params,
       }),

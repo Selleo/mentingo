@@ -11149,6 +11149,22 @@
       "accepted": {
         "title": "Ihre Zahlungen sind eingerichtet",
         "description": "Es wurde nichts abgebucht. Die erste Zahlung erfolgt am {{date}}."
+      },
+      "changed": {
+        "title": "Ihre Änderung ist aktiv",
+        "description": "Die Zahlung ist bestätigt und das Hinzugefügte steht bereit."
+      },
+      "failed": {
+        "title": "Zahlung nicht abgeschlossen",
+        "description": "Die Zahlung ist fehlgeschlagen, daher hat sich nichts geändert. Sie können es erneut versuchen."
+      },
+      "underReview": {
+        "title": "Wir prüfen Ihre Zahlung",
+        "description": "Ihre Zahlung ist eingegangen, nachdem der betreffende Zeitraum beendet war. Die Änderung wurde daher nicht vorgenommen. Wir erstatten den Betrag oder schreiben ihn gut. Zahlen Sie nicht erneut."
+      },
+      "settled": {
+        "title": "Ihre Zahlung wurde erstattet oder gutgeschrieben",
+        "description": "Die Änderung wurde nicht vorgenommen. Sie können sie erneut bestellen."
       }
     },
     "pastDue": {
@@ -11275,7 +11291,10 @@
       "payOverdueFirst": "Bezahlen Sie die überfällige Verlängerung, bevor Sie den Tarif ändern.",
       "renewalInProgress": "Ihr Abonnement verlängert sich gerade. Versuchen Sie es später erneut.",
       "resumeFirst": "Nehmen Sie die Kündigung zurück, bevor Sie den Tarif ändern.",
-      "invitationChanged": "Dieses Angebot hat sich geändert oder ist nicht mehr verfügbar. Prüfen Sie das aktuelle."
+      "invitationChanged": "Dieses Angebot hat sich geändert oder ist nicht mehr verfügbar. Prüfen Sie das aktuelle.",
+      "cancellationChanged": "Die Folgen der Kündigung haben sich geändert, seit Sie diese Seite geöffnet haben. Prüfen Sie sie und bestätigen Sie erneut.",
+      "invoicedPeriodRunning": "Ihre Organisation hat den aktuellen Zeitraum bereits per Rechnung bezahlt. Sie können online kaufen, sobald er endet.",
+      "orderNotFound": "Diese Bestellung wurde nicht gefunden."
     },
     "change": {
       "title": "Tarif ändern",
@@ -11326,6 +11345,10 @@
       "now_description": "Sie zahlen jetzt für die Zeit bis zum {{date}}.",
       "next_payment": "Mit der nächsten Zahlung am {{date}}",
       "next_payment_description": "Sie zahlen dafür jetzt nichts."
+    },
+    "invoicedPeriod": {
+      "title": "Bereits per Rechnung bezahlt",
+      "description": "Ihre Organisation hat den aktuellen Zeitraum bereits bezahlt. Sie können ab dem {{date}} online kaufen."
     }
   }
 }

@@ -2,9 +2,13 @@ import { useSearchParams } from "@remix-run/react";
 import { SUBSCRIPTION_PLUGIN_STARTS } from "@repo/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 
-import { CHECKOUT_QUERY_PARAM, SUBSCRIPTION_VIEWS } from "./billing.constants";
+import {
+  CHECKOUT_ORDER_QUERY_PARAM,
+  CHECKOUT_QUERY_PARAM,
+  SUBSCRIPTION_VIEWS,
+} from "./billing.constants";
 import { SubscriptionCancellation } from "./SubscriptionCancellation";
 import { SubscriptionChangeSummary } from "./SubscriptionChangeSummary";
 import { SubscriptionDetails } from "./SubscriptionDetails";
@@ -37,7 +41,7 @@ export function SubscriptionManagement({
 
   const { activeUsersCount, availablePluginIds, enabledPluginIds, pluginIdsKeptOnlyByPlan } =
     tenantSubscription;
-  const { interval, seats, pluginIds, scheduledChange } = subscription;
+  const { interval, seats, pluginIds, scheduledChange, cancellation } = subscription;
   const currentSelection = { interval, seats, pluginIds };
 
   const { firstChargeAt } = subscription;
@@ -55,6 +59,7 @@ export function SubscriptionManagement({
     setSearchParams(
       (searchParams) => {
         searchParams.delete(CHECKOUT_QUERY_PARAM);
+        searchParams.delete(CHECKOUT_ORDER_QUERY_PARAM);
         return searchParams;
       },
       { replace: true },
@@ -62,8 +67,12 @@ export function SubscriptionManagement({
     setView(nextView);
   };
 
-  return match(view)
-    .with(SUBSCRIPTION_VIEWS.DETAILS, () => (
+  // There is nothing left to confirm once the subscription was cancelled somewhere else.
+  const shownView =
+    view === SUBSCRIPTION_VIEWS.CANCELLATION && !cancellation ? SUBSCRIPTION_VIEWS.DETAILS : view;
+
+  return match({ view: shownView, cancellation })
+    .with({ view: SUBSCRIPTION_VIEWS.DETAILS }, () => (
       <SubscriptionDetails
         subscription={subscription}
         pluginIdsKeptOnlyByPlan={pluginIdsKeptOnlyByPlan}
@@ -76,7 +85,7 @@ export function SubscriptionManagement({
         onCancelSubscription={() => showChange(SUBSCRIPTION_VIEWS.CANCELLATION)}
       />
     ))
-    .with(SUBSCRIPTION_VIEWS.CHANGE, () => (
+    .with({ view: SUBSCRIPTION_VIEWS.CHANGE }, () => (
       <SubscriptionPlanForm
         title={t("tenantSubscription.change.title")}
         description={t(
@@ -105,17 +114,17 @@ export function SubscriptionManagement({
         }}
       />
     ))
-    .with(SUBSCRIPTION_VIEWS.CHANGE_SUMMARY, () => (
+    .with({ view: SUBSCRIPTION_VIEWS.CHANGE_SUMMARY }, () => (
       <SubscriptionChangeSummary
         selection={selection ?? currentSelection}
         onChangePlan={() => setView(SUBSCRIPTION_VIEWS.CHANGE)}
         onChanged={showDetails}
       />
     ))
-    .with(SUBSCRIPTION_VIEWS.CANCELLATION, () => (
-      <SubscriptionCancellation subscription={subscription} onClose={showDetails} />
+    .with({ view: SUBSCRIPTION_VIEWS.CANCELLATION, cancellation: P.nonNullable }, (confirming) => (
+      <SubscriptionCancellation cancellation={confirming.cancellation} onClose={showDetails} />
     ))
-    .exhaustive();
+    .otherwise(() => null);
 }
 
 const toSelection = (

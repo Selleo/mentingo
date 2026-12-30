@@ -11191,6 +11191,22 @@
       "accepted": {
         "title": "Your payments are set up",
         "description": "Nothing has been charged. The first payment is taken on {{date}}."
+      },
+      "changed": {
+        "title": "Your change is applied",
+        "description": "The payment is confirmed and what you added is ready."
+      },
+      "failed": {
+        "title": "Payment not completed",
+        "description": "The payment did not go through, so nothing has changed. You can try again."
+      },
+      "underReview": {
+        "title": "We are checking your payment",
+        "description": "Your payment arrived after the period it was for had ended, so the change was not made. We will refund or credit it. Do not pay again."
+      },
+      "settled": {
+        "title": "Your payment was refunded or credited",
+        "description": "The change was not made. You can order it again."
       }
     },
     "pastDue": {
@@ -11317,7 +11333,10 @@
       "payOverdueFirst": "Pay the overdue renewal before changing your plan.",
       "renewalInProgress": "Your subscription is renewing right now. Try again in a while.",
       "resumeFirst": "Take the cancellation back before changing your plan.",
-      "invitationChanged": "This offer has changed or is no longer available. Check the current one."
+      "invitationChanged": "This offer has changed or is no longer available. Check the current one.",
+      "cancellationChanged": "What cancelling does has changed since you opened this page. Check it and confirm again.",
+      "invoicedPeriodRunning": "Your organization has already paid for the current period by invoice. You can buy online once it ends.",
+      "orderNotFound": "We could not find this order."
     },
     "change": {
       "title": "Change your plan",
@@ -11368,6 +11387,10 @@
       "now_description": "You pay now for the time left until {{date}}.",
       "next_payment": "With the next payment, on {{date}}",
       "next_payment_description": "You pay nothing for them now."
+    },
+    "invoicedPeriod": {
+      "title": "Already paid by invoice",
+      "description": "Your organization has paid for the current period. You can buy online from {{date}}."
     }
   }
 }

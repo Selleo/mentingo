@@ -10674,6 +10674,22 @@
       "accepted": {
         "title": "Vos paiements sont configurés",
         "description": "Rien n'a été débité. Le premier paiement a lieu le {{date}}."
+      },
+      "changed": {
+        "title": "Votre modification est appliquée",
+        "description": "Le paiement est confirmé et vos ajouts sont prêts."
+      },
+      "failed": {
+        "title": "Paiement non finalisé",
+        "description": "Le paiement n'a pas abouti, rien n'a donc changé. Vous pouvez réessayer."
+      },
+      "underReview": {
+        "title": "Nous vérifions votre paiement",
+        "description": "Votre paiement est arrivé après la fin de la période concernée. La modification n'a donc pas été effectuée. Nous le rembourserons ou le créditerons. Ne payez pas à nouveau."
+      },
+      "settled": {
+        "title": "Votre paiement a été remboursé ou crédité",
+        "description": "La modification n'a pas été effectuée. Vous pouvez la commander à nouveau."
       }
     },
     "pastDue": {
@@ -10800,7 +10816,10 @@
       "payOverdueFirst": "Payez le renouvellement en retard avant de modifier la formule.",
       "renewalInProgress": "Votre abonnement est en cours de renouvellement. Réessayez plus tard.",
       "resumeFirst": "Annulez la résiliation avant de modifier la formule.",
-      "invitationChanged": "Cette offre a changé ou n'est plus disponible. Vérifiez l'offre actuelle."
+      "invitationChanged": "Cette offre a changé ou n'est plus disponible. Vérifiez l'offre actuelle.",
+      "cancellationChanged": "Les effets de l'annulation ont changé depuis l'ouverture de cette page. Vérifiez-les et confirmez à nouveau.",
+      "invoicedPeriodRunning": "Votre organisation a déjà payé la période en cours sur facture. Vous pourrez acheter en ligne une fois celle-ci terminée.",
+      "orderNotFound": "Cette commande est introuvable."
     },
     "change": {
       "title": "Modifier la formule",
@@ -10851,6 +10870,10 @@
       "now_description": "Vous payez maintenant pour le temps restant jusqu'au {{date}}.",
       "next_payment": "Avec le prochain paiement, le {{date}}",
       "next_payment_description": "Vous ne payez rien pour eux maintenant."
+    },
+    "invoicedPeriod": {
+      "title": "Déjà payé sur facture",
+      "description": "Votre organisation a déjà payé la période en cours. Vous pourrez acheter en ligne à partir du {{date}}."
     }
   }
 }

@@ -1,8 +1,12 @@
 import {
   COMPANY_DETAILS_LIMITS,
+  SUBSCRIPTION_CANCELLATION_EFFECTS,
   SUBSCRIPTION_CURRENCIES,
   SUBSCRIPTION_INTERVALS,
   SUBSCRIPTION_LEGAL_DOCUMENTS,
+  SUBSCRIPTION_ORDER_FULFILLMENTS,
+  SUBSCRIPTION_ORDER_KINDS,
+  SUBSCRIPTION_ORDER_PAYMENTS,
   SUBSCRIPTION_PAYMENT_PAGES,
   SUBSCRIPTION_PLUGIN_STARTS,
   SUBSCRIPTION_PLUGINS,
@@ -62,6 +66,16 @@ const legalDocumentSchema = Type.Object({
   sha256: Type.String({ pattern: SHA_256_PATTERN }),
 });
 
+/** What cancelling does right now. The administrator confirms exactly this, so it is sent back unchanged. */
+const subscriptionCancellationSchema = Type.Object(
+  {
+    subscriptionId: Type.String({ format: "uuid" }),
+    effect: Type.Enum(SUBSCRIPTION_CANCELLATION_EFFECTS),
+    currentPeriodEndsAt: Type.String({ format: "date-time" }),
+  },
+  { additionalProperties: false },
+);
+
 const subscriptionSchema = Type.Object({
   status: Type.Enum(SUBSCRIPTION_STATUSES),
   interval: subscriptionIntervalSchema,
@@ -86,6 +100,8 @@ const subscriptionSchema = Type.Object({
   /** Set until the first payment, while the organization still uses the period it had before. */
   firstChargeAt: Type.Union([Type.String(), Type.Null()]),
   isFree: Type.Boolean(),
+  /** Null when the subscription cannot be cancelled, for example because it already is. */
+  cancellation: Type.Union([subscriptionCancellationSchema, Type.Null()]),
 });
 
 export const subscriptionQuoteSchema = Type.Object({
@@ -117,6 +133,8 @@ export const subscriptionBillingSchema = Type.Object({
   suggestedAccount: Type.Union([Type.Partial(storedCompanyDetailsSchema), Type.Null()]),
   subscription: Type.Union([subscriptionSchema, Type.Null()]),
   invitation: Type.Union([subscriptionInvitationSchema, Type.Null()]),
+  /** The end of a period already paid for by invoice. Nothing can be bought before it. */
+  invoicedUntil: Type.Union([Type.String(), Type.Null()]),
   isActivating: Type.Boolean(),
   hasOpenCheckout: Type.Boolean(),
   availablePluginIds: Type.Array(subscriptionPluginSchema),
@@ -178,6 +196,7 @@ export const startSubscriptionCheckoutSchema = Type.Object(
 );
 
 export const subscriptionCheckoutSchema = Type.Object({
+  orderId: Type.String({ format: "uuid" }),
   checkoutUrl: Type.String({ pattern: HTTPS_URL_PATTERN }),
 });
 
@@ -217,7 +236,23 @@ export const changeSubscriptionSchema = Type.Object(
 
 /** Without a payment page the change is already recorded. */
 export const changedSubscriptionSchema = Type.Object({
+  orderId: Type.Union([Type.String({ format: "uuid" }), Type.Null()]),
   checkoutUrl: Type.Union([Type.String({ pattern: HTTPS_URL_PATTERN }), Type.Null()]),
+});
+
+export const cancelSubscriptionSchema = Type.Object(
+  { cancellation: subscriptionCancellationSchema },
+  { additionalProperties: false },
+);
+
+/** What became of one order after its payment page. */
+export const subscriptionOrderSchema = Type.Object({
+  id: Type.String({ format: "uuid" }),
+  kind: Type.Enum(SUBSCRIPTION_ORDER_KINDS),
+  payment: Type.Enum(SUBSCRIPTION_ORDER_PAYMENTS),
+  fulfillment: Type.Enum(SUBSCRIPTION_ORDER_FULFILLMENTS),
+  charged: Type.Object({ currency: subscriptionCurrencySchema, grossMinor: amountMinorSchema }),
+  firstChargeAt: Type.Union([Type.String(), Type.Null()]),
 });
 
 export const openPaymentPageSchema = Type.Object(
@@ -238,5 +273,7 @@ export type SubscriptionCheckoutResponse = Static<typeof subscriptionCheckoutSch
 export type SubscriptionChangeQuoteResponse = Static<typeof subscriptionChangeQuoteSchema>;
 export type ChangeSubscriptionBody = Static<typeof changeSubscriptionSchema>;
 export type ChangedSubscriptionResponse = Static<typeof changedSubscriptionSchema>;
+export type CancelSubscriptionBody = Static<typeof cancelSubscriptionSchema>;
+export type SubscriptionOrderResponse = Static<typeof subscriptionOrderSchema>;
 export type OpenPaymentPageBody = Static<typeof openPaymentPageSchema>;
 export type PaymentPageResponse = Static<typeof paymentPageSchema>;

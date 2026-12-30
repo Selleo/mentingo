@@ -29453,6 +29453,43 @@
         ]
       }
     },
+    "/api/tenant-subscription/orders/{orderId}": {
+      "get": {
+        "operationId": "TenantSubscriptionController_getSubscriptionOrder",
+        "summary": "Get whether an order was paid and applied",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSubscriptionOrderResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required."
+          },
+          "403": {
+            "description": "Subscription management permission required."
+          }
+        },
+        "tags": [
+          "Tenant Subscription"
+        ]
+      }
+    },
     "/api/tenant-subscription/change-quote": {
       "post": {
         "operationId": "TenantSubscriptionController_getSubscriptionChangeQuote",
@@ -29530,8 +29567,18 @@
     "/api/tenant-subscription/cancel": {
       "post": {
         "operationId": "TenantSubscriptionController_cancelSubscription",
-        "summary": "Cancel the subscription at the end of the paid period",
+        "summary": "Cancel the subscription on the terms the administrator confirmed",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelSubscriptionBody"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {
@@ -215518,6 +215565,44 @@
                           },
                           "isFree": {
                             "type": "boolean"
+                          },
+                          "cancellation": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "properties": {
+                                  "subscriptionId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "effect": {
+                                    "anyOf": [
+                                      {
+                                        "const": "at_period_end",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "immediate",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  },
+                                  "currentPeriodEndsAt": {
+                                    "format": "date-time",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "subscriptionId",
+                                  "effect",
+                                  "currentPeriodEndsAt"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -215531,7 +215616,8 @@
                           "scheduledChange",
                           "canBeChanged",
                           "firstChargeAt",
-                          "isFree"
+                          "isFree",
+                          "cancellation"
                         ]
                       },
                       {
@@ -215682,6 +215768,16 @@
                       }
                     ]
                   },
+                  "invoicedUntil": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "isActivating": {
                     "type": "boolean"
                   },
@@ -215796,6 +215892,7 @@
                   "suggestedAccount",
                   "subscription",
                   "invitation",
+                  "invoicedUntil",
                   "isActivating",
                   "hasOpenCheckout",
                   "availablePluginIds",
@@ -216139,6 +216236,44 @@
                           },
                           "isFree": {
                             "type": "boolean"
+                          },
+                          "cancellation": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "properties": {
+                                  "subscriptionId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "effect": {
+                                    "anyOf": [
+                                      {
+                                        "const": "at_period_end",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "immediate",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  },
+                                  "currentPeriodEndsAt": {
+                                    "format": "date-time",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "subscriptionId",
+                                  "effect",
+                                  "currentPeriodEndsAt"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -216152,7 +216287,8 @@
                           "scheduledChange",
                           "canBeChanged",
                           "firstChargeAt",
-                          "isFree"
+                          "isFree",
+                          "cancellation"
                         ]
                       },
                       {
@@ -216303,6 +216439,16 @@
                       }
                     ]
                   },
+                  "invoicedUntil": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "isActivating": {
                     "type": "boolean"
                   },
@@ -216417,6 +216563,7 @@
                   "suggestedAccount",
                   "subscription",
                   "invitation",
+                  "invoicedUntil",
                   "isActivating",
                   "hasOpenCheckout",
                   "availablePluginIds",
@@ -216687,13 +216834,138 @@
           "data": {
             "type": "object",
             "properties": {
+              "orderId": {
+                "format": "uuid",
+                "type": "string"
+              },
               "checkoutUrl": {
                 "pattern": "^https://",
                 "type": "string"
               }
             },
             "required": [
+              "orderId",
               "checkoutUrl"
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GetSubscriptionOrderResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "kind": {
+                "anyOf": [
+                  {
+                    "const": "purchase",
+                    "type": "string"
+                  },
+                  {
+                    "const": "change",
+                    "type": "string"
+                  }
+                ]
+              },
+              "payment": {
+                "anyOf": [
+                  {
+                    "const": "pending",
+                    "type": "string"
+                  },
+                  {
+                    "const": "paid",
+                    "type": "string"
+                  },
+                  {
+                    "const": "scheduled",
+                    "type": "string"
+                  },
+                  {
+                    "const": "failed",
+                    "type": "string"
+                  },
+                  {
+                    "const": "expired",
+                    "type": "string"
+                  }
+                ]
+              },
+              "fulfillment": {
+                "anyOf": [
+                  {
+                    "const": "pending",
+                    "type": "string"
+                  },
+                  {
+                    "const": "fulfilled",
+                    "type": "string"
+                  },
+                  {
+                    "const": "under_review",
+                    "type": "string"
+                  },
+                  {
+                    "const": "settled",
+                    "type": "string"
+                  },
+                  {
+                    "const": "none",
+                    "type": "string"
+                  }
+                ]
+              },
+              "charged": {
+                "type": "object",
+                "properties": {
+                  "currency": {
+                    "anyOf": [
+                      {
+                        "const": "EUR",
+                        "type": "string"
+                      },
+                      {
+                        "const": "PLN",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "grossMinor": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "currency",
+                  "grossMinor"
+                ]
+              },
+              "firstChargeAt": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "payment",
+              "fulfillment",
+              "charged",
+              "firstChargeAt"
             ]
           }
         },
@@ -217030,6 +217302,17 @@
           "data": {
             "type": "object",
             "properties": {
+              "orderId": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "checkoutUrl": {
                 "anyOf": [
                   {
@@ -217043,12 +217326,53 @@
               }
             },
             "required": [
+              "orderId",
               "checkoutUrl"
             ]
           }
         },
         "required": [
           "data"
+        ]
+      },
+      "CancelSubscriptionBody": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "cancellation": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {
+              "subscriptionId": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "effect": {
+                "anyOf": [
+                  {
+                    "const": "at_period_end",
+                    "type": "string"
+                  },
+                  {
+                    "const": "immediate",
+                    "type": "string"
+                  }
+                ]
+              },
+              "currentPeriodEndsAt": {
+                "format": "date-time",
+                "type": "string"
+              }
+            },
+            "required": [
+              "subscriptionId",
+              "effect",
+              "currentPeriodEndsAt"
+            ]
+          }
+        },
+        "required": [
+          "cancellation"
         ]
       },
       "CancelSubscriptionResponse": {
@@ -217305,6 +217629,44 @@
                           },
                           "isFree": {
                             "type": "boolean"
+                          },
+                          "cancellation": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "properties": {
+                                  "subscriptionId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "effect": {
+                                    "anyOf": [
+                                      {
+                                        "const": "at_period_end",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "immediate",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  },
+                                  "currentPeriodEndsAt": {
+                                    "format": "date-time",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "subscriptionId",
+                                  "effect",
+                                  "currentPeriodEndsAt"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -217318,7 +217680,8 @@
                           "scheduledChange",
                           "canBeChanged",
                           "firstChargeAt",
-                          "isFree"
+                          "isFree",
+                          "cancellation"
                         ]
                       },
                       {
@@ -217469,6 +217832,16 @@
                       }
                     ]
                   },
+                  "invoicedUntil": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "isActivating": {
                     "type": "boolean"
                   },
@@ -217583,6 +217956,7 @@
                   "suggestedAccount",
                   "subscription",
                   "invitation",
+                  "invoicedUntil",
                   "isActivating",
                   "hasOpenCheckout",
                   "availablePluginIds",
@@ -217856,6 +218230,44 @@
                           },
                           "isFree": {
                             "type": "boolean"
+                          },
+                          "cancellation": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "properties": {
+                                  "subscriptionId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "effect": {
+                                    "anyOf": [
+                                      {
+                                        "const": "at_period_end",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "const": "immediate",
+                                        "type": "string"
+                                      }
+                                    ]
+                                  },
+                                  "currentPeriodEndsAt": {
+                                    "format": "date-time",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "subscriptionId",
+                                  "effect",
+                                  "currentPeriodEndsAt"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -217869,7 +218281,8 @@
                           "scheduledChange",
                           "canBeChanged",
                           "firstChargeAt",
-                          "isFree"
+                          "isFree",
+                          "cancellation"
                         ]
                       },
                       {
@@ -218020,6 +218433,16 @@
                       }
                     ]
                   },
+                  "invoicedUntil": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "isActivating": {
                     "type": "boolean"
                   },
@@ -218134,6 +218557,7 @@
                   "suggestedAccount",
                   "subscription",
                   "invitation",
+                  "invoicedUntil",
                   "isActivating",
                   "hasOpenCheckout",
                   "availablePluginIds",

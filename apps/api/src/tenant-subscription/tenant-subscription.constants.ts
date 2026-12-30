@@ -9,6 +9,7 @@ export const SUBSCRIPTION_BILLING_ACTIONS = {
   CANCEL: "cancel",
   RESUME: "resume",
   PAYMENT_PAGE: "payment-page",
+  ORDER: "order",
 } as const;
 
 export type SubscriptionBillingAction =
@@ -24,6 +25,7 @@ export const SUBSCRIPTION_BILLING_METHODS = {
   [SUBSCRIPTION_BILLING_ACTIONS.CANCEL]: "POST",
   [SUBSCRIPTION_BILLING_ACTIONS.RESUME]: "POST",
   [SUBSCRIPTION_BILLING_ACTIONS.PAYMENT_PAGE]: "POST",
+  [SUBSCRIPTION_BILLING_ACTIONS.ORDER]: "POST",
 } as const;
 
 export const SUBSCRIPTION_BILLING_TIMEOUT_MS = 10_000;
@@ -45,6 +47,7 @@ export const SUBSCRIPTION_REFUSAL_MESSAGES = new Map<string, string>([
   ["ACCOUNT_LOCKED_BY_PAYMENT", "tenantSubscription.errors.accountLockedByPayment"],
   ["ALREADY_SUBSCRIBED", "tenantSubscription.errors.alreadySubscribed"],
   ["APPROVAL_REQUIRED", "tenantSubscription.errors.approvalRequired"],
+  ["CANCELLATION_CHANGED", "tenantSubscription.errors.cancellationChanged"],
   ["CHANGES_UNAVAILABLE", "tenantSubscription.errors.changesUnavailable"],
   ["CHECKOUT_BEING_PREPARED", "tenantSubscription.errors.checkoutBeingPrepared"],
   ["COUNTRY_NOT_SUPPORTED", "tenantSubscription.errors.countryNotSupported"],
@@ -52,12 +55,14 @@ export const SUBSCRIPTION_REFUSAL_MESSAGES = new Map<string, string>([
   ["INVALID_POLISH_TAX_ID", "tenantSubscription.errors.invalidPolishTaxId"],
   ["INVALID_SEATS", INVALID_DETAILS],
   ["INVITATION_CHANGED", "tenantSubscription.errors.invitationChanged"],
+  ["INVOICED_PERIOD_RUNNING", "tenantSubscription.errors.invoicedPeriodRunning"],
   ["LEGAL_DOCUMENTS_CHANGED", "tenantSubscription.errors.legalDocumentsChanged"],
   ["NO_SUBSCRIPTION", "tenantSubscription.errors.noSubscription"],
   ["NOTHING_OVERDUE", "tenantSubscription.errors.nothingOverdue"],
   ["NOTHING_TO_CHANGE", "tenantSubscription.errors.nothingToChange"],
   ["NOTHING_TO_PAY", PURCHASES_UNAVAILABLE],
   ["NOT_SELF_SERVE", PURCHASES_UNAVAILABLE],
+  ["ORDER_NOT_FOUND", "tenantSubscription.errors.orderNotFound"],
   ["ORGANIZATION_UNREACHABLE", PURCHASES_UNAVAILABLE],
   ["PAY_OVERDUE_FIRST", "tenantSubscription.errors.payOverdueFirst"],
   ["PAYMENT_BEING_CONFIRMED", "tenantSubscription.errors.paymentBeingConfirmed"],
