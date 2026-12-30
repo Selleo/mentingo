@@ -13,6 +13,12 @@ vi.mock("app/modules/Courses/Lesson/Question", () => ({ Question: vi.fn(() => nu
 describe("learner quiz question numbering", () => {
   beforeEach(() => vi.clearAllMocks());
 
+  it("does not mount authoring controls in the learner question list", () => {
+    const { container } = render(<Questions lessonId="lesson-1" questions={[]} />);
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
   it.each([
     { name: "zero-based", positions: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] },
     { name: "one-based", positions: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },

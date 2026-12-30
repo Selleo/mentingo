@@ -20,7 +20,7 @@ export const useAuthStore = create<AuthStore>()(
   ),
 );
 
-/** Clear local identity without issuing an auth request. */
+/** Clear local identity without issuing an auth request. An expired session keeps unsaved lessons. */
 export const clearLocalSession = () => {
   useAuthStore.setState({ isLoggedIn: false });
   useCurrentUserStore.setState({ currentUser: undefined });

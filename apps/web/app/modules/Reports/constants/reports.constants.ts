@@ -1,5 +1,3 @@
-import { BookOpen, Building2, Route, UserRound } from "lucide-react";
-
 import type {
   ReportConfiguration,
   ReportFilterField,
@@ -7,7 +5,6 @@ import type {
   ReportFilterTree,
   ReportView,
 } from "../types/reports.types";
-import type { LucideIcon } from "lucide-react";
 
 export const DEFAULT_REPORT_PAGE_SIZE = 10;
 export const REPORT_EXPORT_PAGE_SIZE = 100;
@@ -27,14 +24,7 @@ export const DEFAULT_REPORT_CONFIGURATION: ReportConfiguration = {
   filters: EMPTY_FILTERS,
 };
 
-export const REPORT_VIEW_TABS: { view: ReportView; icon: LucideIcon }[] = [
-  { view: "organisation", icon: Building2 },
-  { view: "developmentPaths", icon: Route },
-  { view: "course", icon: BookOpen },
-  { view: "learner", icon: UserRound },
-];
-
-export const REPORT_VIEWS: ReportView[] = REPORT_VIEW_TABS.map(({ view }) => view);
+export const REPORT_VIEWS: ReportView[] = ["organisation", "developmentPaths", "course", "learner"];
 
 export const REPORT_FIELD_KEYS: ReportFilterField[] = [
   "groupId",

@@ -200,7 +200,7 @@ export function DirectorySyncGroupsEditor({
           {t("directorySync.groups.empty")}
         </p>
       ) : (
-        <div className="rounded-lg border border-neutral-200 bg-white">
+        <div className="rounded-mds-card border border-mds-border bg-mds-bg-surface">
           <DndContext
             sensors={sensors}
             collisionDetection={closestCenter}

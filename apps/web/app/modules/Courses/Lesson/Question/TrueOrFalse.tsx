@@ -5,9 +5,11 @@ import { Input } from "~/components/ui/input";
 import { cn } from "~/lib/utils";
 import { useQuizContext } from "~/modules/Courses/components/QuizContextProvider";
 import { QUIZ_ANSWER_FOCUS_RING } from "~/modules/Courses/Lesson/constants";
+import { InlineEditableText } from "~/modules/Courses/Lesson/QuizEditMode";
 
 import { LEARNING_HANDLES } from "../../../../../e2e/data/learning/handles";
 
+import { AnswerOptionFeedback } from "./AnswerOptionFeedback";
 import { QuestionCard } from "./QuestionCard";
 
 import type { QuizQuestion } from "./types";
@@ -31,7 +33,7 @@ export const TrueOrFalse = ({ question, isCompleted }: TrueOrFalseProps) => {
       questionId={question.id}
       answerFeedback={question.answerFeedback}
     >
-      {question.options?.map(({ optionText, id, studentAnswer, isCorrect }, index) => {
+      {question.options?.map(({ optionText, id, studentAnswer, isCorrect, feedback }, index) => {
         const isAnswered = studentAnswer === "true" || studentAnswer === "false";
         const isCorrectAnswer = isAnswered && studentAnswer === String(isCorrect);
         const showsFeedback = !isQuizFeedbackRedacted && isCompleted;
@@ -68,8 +70,9 @@ export const TrueOrFalse = ({ question, isCompleted }: TrueOrFalseProps) => {
               },
             )}
           >
-            <div id={`true-or-false-statement-${id}`} className="w-full">
-              {optionText}
+            <div className="w-full">
+              <InlineEditableText id={`true-or-false-statement-${id}`} text={optionText} />
+              <AnswerOptionFeedback optionId={id} feedback={feedback} />
             </div>
             <div
               role="radiogroup"

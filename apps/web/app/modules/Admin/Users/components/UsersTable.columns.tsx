@@ -1,14 +1,16 @@
 import { format } from "date-fns";
 
 import { createSelectColumn, type RowRangeSelection } from "~/components/DataTable";
+import { PersonCell } from "~/components/PersonCell/PersonCell";
 import SortButton from "~/components/TableSortButton/TableSortButton";
 import { Badge } from "~/components/ui/badge";
+import { StatusBadge } from "~/components/ui/status-badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
 import { getRoleLabel } from "~/modules/Admin/Users/utils/getRoleLabel";
 
 import { USERS_PAGE_HANDLES } from "../../../../../e2e/data/users/handles";
 
-import type { ColumnDef } from "@tanstack/react-table";
+import type { Column, ColumnDef } from "@tanstack/react-table";
 import type { TFunction } from "i18next";
 import type { ReactNode } from "react";
 import type { GetUsersResponse } from "~/api/generated-api";
@@ -25,16 +27,17 @@ type UsersTableColumnsOptions = {
 type BadgeListProps = {
   labels: { id: string; label: string }[];
   visibleCount: number;
+  variant: "default" | "secondary";
 };
 
-const BadgeList = ({ labels, visibleCount }: BadgeListProps) => {
+const BadgeList = ({ labels, visibleCount, variant }: BadgeListProps) => {
   const visibleLabels = labels.slice(0, visibleCount);
   const hiddenLabels = labels.slice(visibleCount);
 
   return (
     <div className="flex gap-1">
       {visibleLabels.map(({ id, label }) => (
-        <Badge key={id} variant="secondary">
+        <Badge key={id} variant={variant}>
           {label}
         </Badge>
       ))}
@@ -49,7 +52,7 @@ const BadgeList = ({ labels, visibleCount }: BadgeListProps) => {
             <TooltipContent className="rounded-lg p-2">
               <div className="flex flex-col gap-1 !px-0">
                 {hiddenLabels.map(({ id, label }) => (
-                  <Badge key={id} variant="secondary">
+                  <Badge key={id} variant={variant}>
                     {label}
                   </Badge>
                 ))}
@@ -70,6 +73,9 @@ const sortableHeader =
     </SortButton>
   );
 
+/** Sort fields shown together in the person column; their own columns stay hidden. */
+export const USERS_TABLE_HIDDEN_COLUMNS = { firstName: false, lastName: false, email: false };
+
 export const getUsersTableColumns = ({
   t,
   roles,
@@ -82,17 +88,37 @@ export const getUsersTableColumns = ({
     selectAllLabel: t("common.dataTable.selectAll"),
     selectRowLabel: t("common.dataTable.selectRow"),
   }),
+  { accessorKey: "firstName" },
+  { accessorKey: "lastName" },
+  { accessorKey: "email" },
   {
-    accessorKey: "firstName",
-    header: sortableHeader(t("adminUsersView.field.firstName"), USERS_PAGE_HANDLES.SORT_FIRST_NAME),
-  },
-  {
-    accessorKey: "lastName",
-    header: sortableHeader(t("adminUsersView.field.lastName"), USERS_PAGE_HANDLES.SORT_LAST_NAME),
-  },
-  {
-    accessorKey: "email",
-    header: sortableHeader(t("adminUsersView.field.email"), USERS_PAGE_HANDLES.SORT_EMAIL),
+    id: "person",
+    enableSorting: false,
+    header: ({ table }) => (
+      <div className="flex items-center gap-mds-16">
+        {[
+          { id: "firstName", testId: USERS_PAGE_HANDLES.SORT_FIRST_NAME },
+          { id: "lastName", testId: USERS_PAGE_HANDLES.SORT_LAST_NAME },
+          { id: "email", testId: USERS_PAGE_HANDLES.SORT_EMAIL },
+        ].map(({ id, testId }) => {
+          const column: Column<UsersTableUser> | undefined = table.getColumn(id);
+          if (!column) return null;
+
+          return (
+            <SortButton<UsersTableUser> key={id} testId={testId} column={column}>
+              {t(`adminUsersView.field.${id}`)}
+            </SortButton>
+          );
+        })}
+      </div>
+    ),
+    cell: ({ row }) => (
+      <PersonCell
+        name={`${row.original.firstName} ${row.original.lastName}`}
+        email={row.original.email}
+        profilePictureUrl={row.original.profilePictureUrl}
+      />
+    ),
   },
   {
     accessorKey: "roleSlugs",
@@ -104,6 +130,7 @@ export const getUsersTableColumns = ({
 
       return (
         <BadgeList
+          variant="secondary"
           labels={roleSlugs.map((roleSlug) => ({
             id: roleSlug,
             label: getRoleLabel(roleSlug, t, roles),
@@ -119,6 +146,7 @@ export const getUsersTableColumns = ({
     enableSorting: false,
     cell: ({ row }) => (
       <BadgeList
+        variant="default"
         labels={row.original.groups.map(({ id, name }) => ({ id, label: name }))}
         visibleCount={1}
       />
@@ -132,9 +160,9 @@ export const getUsersTableColumns = ({
       const isArchived = row.original.archived;
 
       return (
-        <Badge variant={isArchived ? "outline" : "secondary"} className="w-max">
+        <StatusBadge variant={isArchived ? "neutral" : "progress"} hasDot>
           {isArchived ? t("common.other.archived") : t("common.other.active")}
-        </Badge>
+        </StatusBadge>
       );
     },
   },
@@ -143,7 +171,7 @@ export const getUsersTableColumns = ({
     header: sortableHeader(t("adminUsersView.field.createdAt"), USERS_PAGE_HANDLES.SORT_CREATED_AT),
     cell: ({ row }) => (
       <span className="whitespace-nowrap">
-        {row.original.createdAt && format(new Date(row.original.createdAt), "PPpp")}
+        {row.original.createdAt && format(new Date(row.original.createdAt), "PP")}
       </span>
     ),
   },

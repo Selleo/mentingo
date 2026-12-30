@@ -1,7 +1,7 @@
 import { Skeleton } from "~/components/ui/skeleton";
 
 const HeroBannerSkeleton = () => (
-  <div className="relative w-full bg-primary-50 md:h-[70vh] md:min-h-[500px] md:overflow-hidden">
+  <div className="relative w-full md:mx-6 md:h-[60vh] md:min-h-96 md:w-auto md:overflow-hidden md:rounded-mds-card 3xl:mx-8">
     <div className="relative aspect-video w-full overflow-hidden bg-neutral-950 md:absolute md:inset-0 md:aspect-auto">
       <Skeleton className="absolute inset-0 h-full w-full rounded-none bg-neutral-800" />
     </div>

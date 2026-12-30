@@ -324,13 +324,13 @@ const EditCourse = () => {
         value={EDIT_COURSE_TABS.CURRICULUM}
         className="flex h-full flex-col gap-y-4"
       >
-        <div className="flex w-full flex-col gap-y-4 rounded-lg border border-gray-200 bg-white px-8 py-6 shadow-md">
-          <div className="flex items-center justify-between">
+        <div className="flex w-full flex-col gap-y-4 rounded-mds-card border border-mds-border bg-mds-bg-surface p-mds-16 shadow-md sm:px-8 sm:py-6">
+          <div className="flex flex-wrap items-center justify-between gap-y-mds-12">
             <h4
               data-testid={EDIT_COURSE_PAGE_HANDLES.HEADING}
-              className="h4 flex items-center text-neutral-950 mr-2"
+              className="h4 mr-2 flex min-w-0 flex-wrap items-center gap-y-mds-8 break-words text-neutral-950"
             >
-              {course?.title || ""}
+              <span className="min-w-0">{course?.title}</span>
 
               {course?.status === COURSE_STATUSES.PUBLISHED && (
                 <Badge
@@ -398,11 +398,13 @@ const EditCourse = () => {
               )}
             </h4>
 
-            <div className="flex gap-4 items-center">
+            <div className="flex max-w-full flex-wrap items-center gap-mds-8 sm:gap-4">
               {!isExportedCourse && (
                 <>
-                  <div className="flex gap-2 items-center">
+                  <div className="flex max-w-full flex-wrap items-center gap-2">
                     <CourseLanguageSelector
+                      compactOnMobile
+                      selectTriggerClassName="max-sm:min-w-0"
                       courseLanguage={courseLanguage}
                       course={
                         course && {
@@ -427,7 +429,7 @@ const EditCourse = () => {
                           <Button
                             data-testid={COURSE_LANGUAGE_DIALOG_HANDLES.GENERATE_BUTTON}
                             variant="outline"
-                            className="gap-2"
+                            className="h-auto min-h-mds-40 max-w-full gap-2 whitespace-normal py-mds-8"
                           >
                             <Icon name="AiMentor" className="size-4" />
                             {t("adminCourseView.common.generateMissingTranslations")}
@@ -463,7 +465,7 @@ const EditCourse = () => {
                     </Dialog>
                   </div>
 
-                  <Separator orientation="vertical" className="h-10" decorative />
+                  <Separator orientation="vertical" className="hidden h-10 sm:block" decorative />
                 </>
               )}
 

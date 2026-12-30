@@ -115,7 +115,7 @@ export default function AutomationLogsContent() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t("automationLogs.title")} />
+      <PageHeader title={t("automationLogs.title")} description={t("automationLogs.description")} />
 
       <DataTableCard>
         <DataTableToolbar

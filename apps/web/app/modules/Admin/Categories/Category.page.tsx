@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useCategoryById } from "~/api/queries/admin/useCategoryById";
 import { PageWrapper } from "~/components/PageWrapper";
 import Loader from "~/modules/common/Loader/Loader";
+import { COURSES_TABLE_PATH } from "~/modules/Courses/utils/coursesView";
 import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { setPageTitle } from "~/utils/setPageTitle";
 
@@ -48,6 +49,7 @@ export default function CategoryPage() {
   const categoryFormKey = [category.id, effectiveCategoryLanguage, category.title].join(":");
 
   const breadcrumbs = [
+    { title: t("adminCourseView.breadcrumbs.courses"), href: COURSES_TABLE_PATH },
     { title: t("adminCategoryView.breadcrumbs.categories"), href: "/admin/categories" },
     { title: t("adminCategoryView.breadcrumbs.categoryDetails"), href: `/admin/categories/${id}` },
   ];

@@ -96,6 +96,7 @@ const aiJudgeBlockingErrorResponseSchema = Type.Object({
 });
 
 export const aiJudgeConfigurationResponseSchema = Type.Object({
+  contentRevision: Type.Optional(Type.Integer()),
   id: UUIDSchema,
   aiMentorLessonId: UUIDSchema,
   hasMissingTranslations: Type.Boolean(),

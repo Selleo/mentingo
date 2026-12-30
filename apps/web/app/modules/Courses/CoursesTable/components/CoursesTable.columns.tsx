@@ -1,18 +1,14 @@
-import { COURSE_ORIGIN_TYPES, COURSE_TYPE } from "@repo/shared";
+import { COURSE_ORIGIN_TYPES, COURSE_STATUSES, COURSE_TYPE } from "@repo/shared";
 import { format } from "date-fns";
 import { BookOpen } from "lucide-react";
 
 import { createSelectColumn, type RowRangeSelection } from "~/components/DataTable";
 import SortButton from "~/components/TableSortButton/TableSortButton";
 import { Badge } from "~/components/ui/badge";
+import { StatusBadge } from "~/components/ui/status-badge";
 import { formatHtmlString } from "~/lib/formatters/formatHtmlString";
 import { CourseBulkActions } from "~/modules/Admin/Courses/components/CourseBulkActions";
-import {
-  getCourseBadgeIcon,
-  getCourseBadgeIconClasses,
-  getCourseBadgeVariant,
-  getCourseStatus,
-} from "~/modules/Admin/Courses/utils";
+import { getCourseStatus } from "~/modules/Admin/Courses/utils";
 import { formatDuration } from "~/modules/Courses/utils/formatDuration";
 
 import { COURSES_PAGE_HANDLES } from "../../../../../e2e/data/courses/handles";
@@ -35,48 +31,86 @@ type CoursesTableColumnsOptions = {
   onDuplicateCourse: (courseId: string) => void;
 };
 
+const COURSE_STATUS_VARIANTS = {
+  [COURSE_STATUSES.PUBLISHED]: "brand",
+  [COURSE_STATUSES.PRIVATE]: "progress",
+  [COURSE_STATUSES.DRAFT]: "neutral",
+} as const;
+
 const COURSES_WITH_ORIGIN_BADGE: CoursesTableCourse["originType"][] = [
   COURSE_ORIGIN_TYPES.MASTER,
   COURSE_ORIGIN_TYPES.EXPORTED,
 ];
 
+const getCourseSummary = (course: CoursesTableCourse, t: TFunction) =>
+  [
+    course.category,
+    course.estimatedDurationMinutes && formatDuration(course.estimatedDurationMinutes * 60, t),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
 const buildTitleColumn = (t: TFunction): ColumnDef<CoursesTableCourse> => ({
   accessorKey: "title",
-  header: ({ column }) => (
-    <SortButton<CoursesTableCourse> column={column}>{t("adminCoursesView.field.title")}</SortButton>
-  ),
+  header: ({ table, column }) => {
+    const categoryColumn = table.getColumn("category");
+
+    return (
+      <div className="flex items-center gap-mds-16">
+        <SortButton<CoursesTableCourse> column={column}>
+          {t("adminCoursesView.field.title")}
+        </SortButton>
+        {categoryColumn && (
+          <SortButton<CoursesTableCourse> column={categoryColumn}>
+            {t("adminCoursesView.field.category")}
+          </SortButton>
+        )}
+      </div>
+    );
+  },
   cell: ({ row }) => (
-    <div className="flex min-w-0 max-w-md items-center gap-3">
+    <div className="flex min-w-60 max-w-md items-center gap-mds-12">
       {row.original.thumbnailUrl ? (
         <img
           src={row.original.thumbnailUrl}
           alt=""
           loading="lazy"
-          className="aspect-video h-8 shrink-0 rounded object-cover"
+          className="aspect-video h-10 shrink-0 rounded-mds-button object-cover"
         />
       ) : (
-        <span className="flex aspect-video h-8 shrink-0 items-center justify-center rounded bg-primary-50 text-primary-700">
+        <span className="flex aspect-video h-10 shrink-0 items-center justify-center rounded-mds-button bg-primary-50 text-primary-700">
           <BookOpen className="size-4" aria-hidden />
         </span>
       )}
-      <span className="truncate font-medium text-neutral-950">
-        {formatHtmlString(row.original.title)}
-      </span>
+      <div className="min-w-0">
+        <p className="line-clamp-2 text-sm font-bold leading-snug text-mds-text">
+          {formatHtmlString(row.original.title)}
+        </p>
+        <p className="truncate text-xs leading-snug text-mds-text-muted">
+          {getCourseSummary(row.original, t)}
+        </p>
+      </div>
     </div>
   ),
 });
 
-const buildSortableTextColumn = (
-  t: TFunction,
-  accessorKey: "author" | "category",
-): ColumnDef<CoursesTableCourse> => ({
-  accessorKey,
+const buildAuthorColumn = (t: TFunction): ColumnDef<CoursesTableCourse> => ({
+  accessorKey: "author",
   header: ({ column }) => (
     <SortButton<CoursesTableCourse> column={column}>
-      {t(`adminCoursesView.field.${accessorKey}`)}
+      {t("adminCoursesView.field.author")}
     </SortButton>
   ),
-  cell: ({ row }) => <span className="text-neutral-800">{row.original[accessorKey]}</span>,
+  cell: ({ row }) => <span className="text-neutral-800">{row.original.author}</span>,
+});
+
+const buildEnrolledColumn = (t: TFunction): ColumnDef<CoursesTableCourse> => ({
+  accessorKey: "enrolledParticipantCount",
+  // The managed courses endpoint cannot sort by this count.
+  header: t("adminCoursesView.field.enrolled"),
+  cell: ({ row }) => (
+    <span className="text-neutral-800">{row.original.enrolledParticipantCount}</span>
+  ),
 });
 
 const buildCourseTypeColumn = (t: TFunction): ColumnDef<CoursesTableCourse> => ({
@@ -110,21 +144,6 @@ const buildCourseTypeColumn = (t: TFunction): ColumnDef<CoursesTableCourse> => (
   },
 });
 
-const buildDurationColumn = (t: TFunction): ColumnDef<CoursesTableCourse> => ({
-  accessorKey: "estimatedDurationMinutes",
-  header: t("adminCoursesView.field.duration"),
-  enableSorting: false,
-  cell: ({ row }) => {
-    const durationMinutes = row.original.estimatedDurationMinutes;
-
-    return (
-      <span className="whitespace-nowrap text-neutral-800">
-        {durationMinutes ? formatDuration(durationMinutes * 60, t) : "-"}
-      </span>
-    );
-  },
-});
-
 const buildManagementColumns = ({
   t,
   categories,
@@ -144,28 +163,18 @@ const buildManagementColumns = ({
     cell: ({ row }) => {
       if (row.original.isArchived) {
         return (
-          <Badge
-            variant="secondaryWithOutline"
-            icon="Archive"
-            iconClasses="size-4"
-            className="w-max"
-          >
+          <StatusBadge variant="neutral" hasDot>
             {t("common.other.archived")}
-          </Badge>
+          </StatusBadge>
         );
       }
 
       const status = row.original.status as CourseStatus;
 
       return (
-        <Badge
-          variant={getCourseBadgeVariant(status)}
-          icon={getCourseBadgeIcon(status)}
-          iconClasses={getCourseBadgeIconClasses(status)}
-          className="w-max"
-        >
+        <StatusBadge variant={COURSE_STATUS_VARIANTS[status]} hasDot>
           {getCourseStatus(status, t)}
-        </Badge>
+        </StatusBadge>
       );
     },
   };
@@ -215,12 +224,12 @@ const buildManagementColumns = ({
   return [
     selectColumn,
     buildTitleColumn(t),
-    buildSortableTextColumn(t, "author"),
-    buildSortableTextColumn(t, "category"),
+    { accessorKey: "category" },
+    buildAuthorColumn(t),
     buildCourseTypeColumn(t),
-    buildDurationColumn(t),
     statusColumn,
     sharedCourseColumn,
+    buildEnrolledColumn(t),
     createdAtColumn,
     actionsColumn,
   ];
@@ -236,9 +245,8 @@ export const getCoursesTableColumns = (
 
   return [
     buildTitleColumn(t),
-    buildSortableTextColumn(t, "category"),
-    buildSortableTextColumn(t, "author"),
+    { accessorKey: "category" },
+    buildAuthorColumn(t),
     buildCourseTypeColumn(t),
-    buildDurationColumn(t),
   ];
 };

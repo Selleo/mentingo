@@ -87,7 +87,7 @@ const LessonCard = ({
       aria-disabled={isInteractionLocked ? true : undefined}
       aria-label={t("a11y.lessonWithTitle", { title: displayTitle })}
       className={cn(
-        "flex gap-x-3 rounded-lg border bg-white p-3 hover:border-neutral-300 hover:bg-neutral-50",
+        "flex gap-x-3 rounded-mds-card border border-mds-border bg-mds-bg-surface p-3 hover:border-neutral-300 hover:bg-neutral-50",
         {
           "border-neutral-200": selectedLesson?.id !== item.id,
           "border-primary-500 bg-primary-50": selectedLesson?.id === item.id,

@@ -9,8 +9,8 @@ import { CompetenciesEmpty, CompetenciesError, CompetenciesLoading } from "../Co
 import { useCompetenciesCatalog } from "../hooks/useCompetenciesCatalog";
 import { UNCATEGORIZED_FILTER } from "../utils/competenciesCatalog.utils";
 
-import { CompetenciesCatalogTable } from "./CompetenciesCatalogTable";
 import { CompetenciesCategoryPicker } from "./CompetenciesCategoryPicker";
+import { CompetencyCategorySection } from "./CompetencyCategorySection";
 
 import type { CompetenciesCatalogOptions } from "../hooks/competencies-hooks.types";
 
@@ -29,45 +29,36 @@ export function CompetenciesCatalog({ onEdit, onCreate }: CompetenciesCatalogPro
     setPerPage,
     hasCategories,
     query,
-    competencies,
+    groups,
     totalItems,
     hasFilters,
   } = useCompetenciesCatalog();
-  if (query.isPending)
-    return (
-      <div className="p-6">
-        <CompetenciesLoading label={t("competencies.loading")} />
-      </div>
-    );
+  if (query.isPending) return <CompetenciesLoading label={t("competencies.loading")} />;
   if (query.isError)
     return (
-      <div className="p-6">
-        <CompetenciesError
-          title={t("competencies.serviceError")}
-          actionLabel={t("competencies.retry")}
-          onRetry={() => void query.refetch()}
-        />
-      </div>
+      <CompetenciesError
+        title={t("competencies.serviceError")}
+        actionLabel={t("competencies.retry")}
+        onRetry={() => void query.refetch()}
+      />
     );
   if (!totalItems && !hasFilters)
     return (
-      <div className="p-6">
-        <CompetenciesEmpty
-          title={t("competencies.setupSection.emptyCompetenciesTitle")}
-          message={t("competencies.setupSection.emptyCompetencies")}
-          action={
-            <Button onClick={onCreate}>
-              <Plus className="mr-2 size-4" aria-hidden="true" />
-              {t("competencies.newCompetency")}
-            </Button>
-          }
-        />
-      </div>
+      <CompetenciesEmpty
+        title={t("competencies.setupSection.emptyCompetenciesTitle")}
+        message={t("competencies.setupSection.emptyCompetencies")}
+        action={
+          <Button onClick={onCreate}>
+            <Plus className="mr-2 size-4" aria-hidden="true" />
+            {t("competencies.newCompetency")}
+          </Button>
+        }
+      />
     );
 
   return (
-    <div aria-label={t("competencies.catalog")} className="min-w-0 overflow-hidden">
-      <div className="flex flex-col gap-3 px-6 pb-6 pt-4 sm:flex-row sm:items-center">
+    <div className="flex min-w-0 flex-col gap-mds-24">
+      <div className="flex flex-col gap-mds-12 sm:flex-row sm:items-center">
         <SearchInput
           aria-label={t("competencies.searchCatalog")}
           placeholder={t("competencies.searchCatalog")}
@@ -104,18 +95,20 @@ export function CompetenciesCatalog({ onEdit, onCreate }: CompetenciesCatalogPro
           {t("competencies.newCompetency")}
         </Button>
       </div>
-      {competencies.length === 0 ? (
-        <p className="body-sm border-t border-neutral-200 px-6 py-10 text-center text-neutral-800">
+      {groups.length === 0 && (
+        <p className="body-sm py-mds-32 text-center text-mds-text-muted">
           {t("competencies.noSearchResults")}
         </p>
-      ) : (
-        <div className="overflow-x-auto">
-          <CompetenciesCatalogTable competencies={competencies} onEdit={onEdit} />
-        </div>
       )}
+      {groups.map((group) => (
+        <CompetencyCategorySection
+          key={group.categoryId ?? UNCATEGORIZED_FILTER}
+          group={group}
+          onEdit={onEdit}
+        />
+      ))}
       {totalItems > 0 && (
         <Pagination
-          className="border-t border-neutral-200 px-6 py-3"
           totalItems={totalItems}
           itemsPerPage={perPage}
           currentPage={page}
@@ -131,9 +124,3 @@ export function CompetenciesCatalog({ onEdit, onCreate }: CompetenciesCatalogPro
 }
 
 export { CompetenciesCatalogEditor } from "./CompetenciesCatalogEditor";
-
-export {
-  CONDITION_KIND_ICONS,
-  UNCATEGORIZED_FILTER,
-  tableHeadClassName,
-} from "../utils/competenciesCatalog.utils";

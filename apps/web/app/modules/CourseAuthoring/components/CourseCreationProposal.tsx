@@ -47,7 +47,7 @@ export const CourseCreationProposal = (props: Props) => {
 
   const { title } = operation.payload;
   return (
-    <section className="space-y-1 rounded-xl border border-neutral-200 bg-white p-5">
+    <section className="space-y-1 rounded-mds-card border border-mds-border bg-mds-bg-surface p-5">
       <p role="status" className="text-sm font-medium text-neutral-700">
         {t("courseAuthoring.draft.courseCreated")}
       </p>
@@ -112,7 +112,7 @@ const CourseCreationProposalPreview = ({
       proposal.decision === PROPOSAL_DECISION.ACCEPTED);
 
   return (
-    <section className="overflow-hidden rounded-xl border border-neutral-200 bg-white">
+    <section className="overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface">
       {cover && (
         <img className="aspect-video w-full object-cover" src={cover} alt={coverAlt ?? ""} />
       )}

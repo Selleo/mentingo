@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { ApiClient } from "~/api/api-client";
+import { getTranslatedApiErrorMessage } from "~/api/utils/getTranslatedApiErrorMessage";
 import { useToast } from "~/components/ui/use-toast";
 
 import type { AxiosError } from "axios";
@@ -39,9 +40,8 @@ export function useUploadAiMentorAvatar() {
       return response.data;
     },
     onError: (error: AxiosError) => {
-      const apiResponseData = error.response?.data as { message: string };
       toast({
-        description: t(apiResponseData.message),
+        description: getTranslatedApiErrorMessage(error, t, t("common.toast.somethingWentWrong")),
         variant: "destructive",
       });
     },

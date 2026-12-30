@@ -30,6 +30,8 @@ import type { LiveTrainingLessonFormValues } from "./liveTrainingLessonForm.sche
 import type { LiveTrainingLessonFormMode } from "./liveTrainingLessonForm.types";
 import type { Chapter, Lesson } from "../../../EditCourse.types";
 import type { SupportedLanguages } from "@repo/shared";
+import type { LessonCommit } from "~/api/mutations/useCommitLessonForm";
+import type { LessonWrite } from "~/api/utils/lessonAuthoring";
 import type {
   LiveTrainingFormFieldErrors,
   LiveTrainingFormFieldUpdater,
@@ -38,12 +40,14 @@ import type {
 
 type UseLiveTrainingLessonFormOptions = {
   chapterToEdit: Chapter | null;
+  commit?: (write: LessonCommit) => Promise<void>;
   language: SupportedLanguages;
   lessonToEdit: Lesson | null;
   setContentTypeToDisplay: (contentTypeToDisplay: string) => void;
 };
 
 export function useLiveTrainingLessonForm({
+  commit,
   chapterToEdit,
   language,
   lessonToEdit,
@@ -236,15 +240,20 @@ export function useLiveTrainingLessonForm({
     setLiveTrainingFormError(null);
     setLiveTrainingFormFieldErrors({});
 
-    await createLiveTrainingLesson({
-      data: {
-        title: values.title.trim(),
-        chapterId: chapterToEdit.id,
-        language,
-        ...liveTrainingPayload,
-      },
-    });
-
+    const create = async (target?: LessonWrite) => {
+      const result = await createLiveTrainingLesson({
+        data: {
+          title: values.title.trim(),
+          chapterId: target?.chapterId ?? chapterToEdit.id,
+          language,
+          ...liveTrainingPayload,
+          ...(target && { writeGuard: target.writeGuard }),
+        },
+      });
+      return result?.data.id;
+    };
+    if (commit) return commit(create);
+    await create();
     setIsCurrectFormDirty(false);
     setContentTypeToDisplay(ContentTypes.EMPTY);
   };
@@ -260,26 +269,38 @@ export function useLiveTrainingLessonForm({
       setLiveTrainingFormError(null);
       setLiveTrainingFormFieldErrors({});
 
-      await attachLiveTrainingLesson({
-        lessonId: lessonToEdit.id,
-        data: {
-          title: values.title.trim(),
-          language,
-          ...liveTrainingPayload,
-        },
-      });
-
+      const attach = async (target?: LessonWrite) => {
+        const lessonId = target?.lessonId ?? lessonToEdit.id;
+        await attachLiveTrainingLesson({
+          lessonId,
+          data: {
+            title: values.title.trim(),
+            language,
+            ...liveTrainingPayload,
+            ...(target && { writeGuard: target.writeGuard }),
+          },
+        });
+        return lessonId;
+      };
+      if (commit) return commit(attach);
+      await attach();
       setIsCurrectFormDirty(false);
       setContentTypeToDisplay(ContentTypes.EMPTY);
       return;
     }
 
-    await updateLiveTrainingLessonTitle({
-      lessonId: lessonToEdit.id,
-      title: values.title.trim(),
-      language,
-    });
-
+    const updateTitle = async (target?: LessonWrite) => {
+      const lessonId = target?.lessonId ?? lessonToEdit.id;
+      await updateLiveTrainingLessonTitle({
+        lessonId,
+        title: values.title.trim(),
+        language,
+        ...(target && { writeGuard: target.writeGuard }),
+      });
+      return lessonId;
+    };
+    if (commit) return commit(updateTitle);
+    await updateTitle();
     setIsCurrectFormDirty(false);
     setContentTypeToDisplay(ContentTypes.EMPTY);
   };

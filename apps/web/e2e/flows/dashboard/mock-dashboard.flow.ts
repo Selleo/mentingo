@@ -1,5 +1,7 @@
 import { DASHBOARD_SCHEMA_VERSION, DASHBOARD_WIDGET_CATALOG } from "@repo/shared";
 
+import { REPORTS_RESULT } from "../../data/reports/reports.data";
+
 import type { Page, Request, Route } from "@playwright/test";
 import type { DashboardLayoutWidget, DashboardWidgetType, SupportedLanguages } from "@repo/shared";
 
@@ -29,7 +31,7 @@ type MockDashboardOptions = {
 
 const EMPTY_PAGE = { data: [], pagination: { totalItems: 0, page: 1, perPage: 10 } };
 
-/** Widget endpoints answered with empty data unless a test response overrides them. */
+/** Dashboard endpoints answered with default data unless a test response overrides them. */
 const EMPTY_WIDGET_RESPONSES: DashboardMockResponse[] = [
   { path: "/api/ai/practice/today", body: { data: null } },
   { path: "/api/ai/thread/messages", body: { data: [] } },
@@ -51,6 +53,7 @@ const EMPTY_WIDGET_RESPONSES: DashboardMockResponse[] = [
   { path: "/api/statistics/dashboard/deadline-risks/courses", body: EMPTY_PAGE },
   { path: "/api/certificates/dashboard", body: EMPTY_PAGE },
   { path: "/api/todo-tasks", body: EMPTY_PAGE },
+  { path: "/api/report/query", method: "POST", body: { data: REPORTS_RESULT } },
 ];
 
 /**

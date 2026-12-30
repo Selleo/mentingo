@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import ErrorPage from "~/components/ErrorPage/ErrorPage";
+import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { Skeleton } from "~/components/ui/skeleton";
 
 import type { ReactNode } from "react";
@@ -30,7 +31,7 @@ export function PhishingError({ onRetry }: { onRetry?: () => void }) {
 
 export function PhishingEmpty({ message }: { message: string }) {
   return (
-    <div className="rounded-xl border border-dashed bg-neutral-50 px-5 py-12 text-center text-sm text-muted-foreground">
+    <div className="rounded-mds-card border border-dashed border-mds-border-strong px-5 py-12 text-center text-sm text-muted-foreground">
       {message}
     </div>
   );
@@ -45,13 +46,5 @@ export function PhishingHeader({
   description?: string;
   actions?: ReactNode;
 }) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="min-w-0">
-        <h4 className="h4 break-words">{title}</h4>
-        {description && <p className="mt-2 text-sm text-neutral-600">{description}</p>}
-      </div>
-      {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
-    </div>
-  );
+  return <PageHeader title={title} description={description} actions={actions} />;
 }

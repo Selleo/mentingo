@@ -29,7 +29,7 @@ const WIDGET_LAYOUT_TRANSITION: Transition = {
 const WIDGET_COLUMN_CLASSES: Record<number, string> = {
   1: "col-span-1",
   2: "col-span-2",
-  3: "col-span-2 md:col-span-3",
+  3: "col-span-2 md:col-span-4 xl:col-span-3",
   4: "col-span-2 md:col-span-4",
 };
 

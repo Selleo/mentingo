@@ -42,6 +42,14 @@ export class CourseDurationRepository {
     callback: (db: DatabasePg) => Promise<T>,
   ): Promise<T> {
     return (db ?? this.db).transaction(async (trx) => {
+      // Deletion and publication lock the parent course before its descendants.
+      // Use that order here too, or a queued edit can deadlock with deletion
+      // while updating the lesson, chapter and course estimates.
+      await trx
+        .select({ id: courses.id })
+        .from(courses)
+        .where(eq(courses.id, courseId))
+        .for("no key update");
       const lockKey = `${COURSE_DURATION_ADVISORY_LOCK_NAMESPACE}:${courseId}`;
       await trx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`);
       return callback(trx);
@@ -207,6 +215,7 @@ export class CourseDurationRepository {
           sql`, `,
         )}) AS source ("id", "duration_estimates")
         WHERE target."id" = source."id"
+          AND target."duration_estimates" IS DISTINCT FROM source."duration_estimates"
       `);
   }
 
@@ -222,6 +231,7 @@ export class CourseDurationRepository {
           sql`, `,
         )}) AS source ("id", "duration_estimates")
         WHERE target."id" = source."id"
+          AND target."duration_estimates" IS DISTINCT FROM source."duration_estimates"
       `);
   }
 
@@ -237,6 +247,7 @@ export class CourseDurationRepository {
         FROM (VALUES (${courseId}::uuid, ${durationEstimates}::jsonb))
           AS source ("id", "duration_estimates")
         WHERE target."id" = source."id"
+          AND target."duration_estimates" IS DISTINCT FROM source."duration_estimates"
       `);
   }
 }

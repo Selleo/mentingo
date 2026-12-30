@@ -492,6 +492,12 @@ export const lessons = pgTable(
       .references(() => chapters.id, { onDelete: "cascade" })
       .notNull(),
     lineageId: uuid("lineage_id").notNull().defaultRandom(),
+    // All Drizzle writers (including translation, wording publication and AI) advance
+    // the same counter. Content editors compare it under the course version lock.
+    contentRevision: integer("content_revision")
+      .notNull()
+      .default(1)
+      .$onUpdate(() => sql`"content_revision" + 1`),
     type: varchar("type", { length: 20 }).notNull(),
     title: jsonb("title").$type<LocalizedText>().default({}).notNull(),
     description: jsonb("description").$type<LocalizedText>(),

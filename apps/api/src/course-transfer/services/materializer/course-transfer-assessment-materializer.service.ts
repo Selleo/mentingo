@@ -291,6 +291,7 @@ export class CourseTransferAssessmentMaterializerService {
         displayOrder: sourcePair.displayOrder,
         prompt: sourcePair.prompt,
         match: sourcePair.match,
+        feedback: sourcePair.feedback,
       });
     }
 
@@ -333,6 +334,7 @@ export class CourseTransferAssessmentMaterializerService {
         displayOrder: sourceStatement.displayOrder,
         correctValue: sourceStatement.correctValue,
         statement: sourceStatement.statement,
+        feedback: sourceStatement.feedback,
       });
     }
 

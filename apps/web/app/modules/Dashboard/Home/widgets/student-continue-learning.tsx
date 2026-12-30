@@ -11,12 +11,14 @@ import {
   DASHBOARD_STUDENT_HANDLES,
   DASHBOARD_WIDGET_HANDLES,
 } from "../../../../../e2e/data/dashboard/handles";
+import { ContinueLearningHero } from "../components/ContinueLearningHero";
 import { DashboardWidgetQueryState } from "../components/DashboardWidgetQueryState";
 import {
   DashboardWidgetCard,
   DashboardWidgetContent,
   DashboardWidgetHeader,
 } from "../components/WidgetCard";
+import { getContinueLearningPath } from "../utils/continueLearning.utils";
 import { DASHBOARD_WIDGET_REGISTRY } from "../widgetRegistry";
 
 import type { DashboardWidgetSize } from "../types";
@@ -59,11 +61,53 @@ export function WidgetStudentContinueLearning({
 
     return (
       <div className={isCompact ? "space-y-2" : "space-y-3"}>
-        {courses.map((course) => {
+        {courses.map((course, courseIndex) => {
           const progress = course.progressPercentage;
-          const destination = course.lesson
-            ? `/course/${course.slug}/lesson/${course.lesson.id}`
-            : `/course/${course.slug}`;
+          const destination = getContinueLearningPath(course);
+
+          if (!isCompact && courseIndex === 0) {
+            return (
+              <Link
+                key={course.courseId}
+                to={destination}
+                data-testid={DASHBOARD_STUDENT_HANDLES.continueCourse(course.courseId)}
+                className="group relative flex min-h-40 items-end overflow-hidden rounded-mds-card bg-brand p-mds-16 text-contrast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-700 focus-visible:ring-offset-2"
+              >
+                <img
+                  src={course.thumbnailUrl || DefaultPhotoCourse}
+                  alt=""
+                  className="absolute inset-y-mds-8 right-mds-8 w-2/5 rounded-mds-field-sm object-cover"
+                  onError={(event) => {
+                    event.currentTarget.src = DefaultPhotoCourse;
+                  }}
+                />
+                <div className="flex w-3/5 min-w-0 flex-col gap-mds-8 pr-mds-16">
+                  <h3 className="line-clamp-3 font-mds-display text-lg font-semibold leading-snug">
+                    {course.title}
+                  </h3>
+                  {course.lesson?.title && (
+                    <p
+                      data-testid={DASHBOARD_STUDENT_HANDLES.CONTINUE_NEXT_LESSON}
+                      className="line-clamp-1 text-xs"
+                    >
+                      {t("dashboardHome.widgets.studentTiles.continueLearning.nextLesson", {
+                        title: course.lesson.title,
+                      })}
+                    </p>
+                  )}
+                  <div className="flex items-center gap-mds-8">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-mds-pill bg-[color-mix(in_srgb,var(--contrast)_30%,transparent)]">
+                      <div
+                        className="h-full rounded-mds-pill bg-contrast"
+                        style={{ width: `${progress}%` }}
+                      />
+                    </div>
+                    <span className="text-xs font-semibold">{progress}%</span>
+                  </div>
+                </div>
+              </Link>
+            );
+          }
 
           return (
             <Link
@@ -129,6 +173,11 @@ export function WidgetStudentContinueLearning({
       </div>
     );
   };
+
+  const [firstCourse] = courses;
+  if (widgetSize === DASHBOARD_WIDGET_SIZES.FOUR_BY_TWO && firstCourse) {
+    return <ContinueLearningHero title={t(metadata.titleKey)} course={firstCourse} />;
+  }
 
   return (
     <DashboardWidgetCard testId={DASHBOARD_WIDGET_HANDLES.STUDENT_CONTINUE_LEARNING}>

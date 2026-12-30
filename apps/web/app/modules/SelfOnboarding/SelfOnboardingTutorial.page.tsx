@@ -41,7 +41,7 @@ export default function HelpdeskTutorialPage() {
           {t("helpdesk.back")}
         </Link>
       </Button>
-      <section className="mx-auto max-w-5xl overflow-hidden rounded-xl border border-neutral-200 bg-white">
+      <section className="mx-auto max-w-5xl overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface">
         {isPending && <HelpdeskLoading />}
         {isError && (
           <HelpdeskRequestError

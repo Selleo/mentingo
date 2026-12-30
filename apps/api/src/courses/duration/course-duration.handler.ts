@@ -48,6 +48,12 @@ export class CourseDurationHandler implements OutboxEventsHandlerOf<CourseDurati
   ) {}
 
   async handleOutboxEvent(event: CourseDurationEvent): Promise<void> {
+    // Inline title changes cannot affect estimated reading or media time.
+    if (
+      event instanceof UpdateLessonEvent &&
+      event.lessonUpdateData.inline?.descriptionChanged === false
+    )
+      return;
     if (event instanceof ResourceVideoDurationUpdatedEvent) {
       await this.courseDurationService.refreshCoursesForResource(
         event.resourceVideoDurationUpdatedData.resourceId,

@@ -45,15 +45,6 @@ export function readConversationFilters(params: URLSearchParams, language: Suppo
   } satisfies AdminAiThreadsParams;
 }
 
-/** Updates one URL filter, resets pagination when needed, and preserves the other visible filters. */
-export function updateConversationFilters(params: URLSearchParams, key: string, value: string) {
-  const next = removeLegacyConversationFilters(params);
-  if (value) next.set(key, value);
-  else next.delete(key);
-  if (key !== "page") next.delete("page");
-  return `${AI_CONVERSATIONS_PATH}?${next.toString()}`;
-}
-
 /** Removes owner-filter parameters from links created before the owner filter was removed. */
 export function removeLegacyConversationFilters(params: URLSearchParams) {
   const next = new URLSearchParams(params);

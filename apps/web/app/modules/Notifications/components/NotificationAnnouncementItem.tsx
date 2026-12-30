@@ -61,7 +61,7 @@ export function NotificationAnnouncementItem({
 
   const notificationContent = (
     <>
-      <div className="grid size-10 place-items-center rounded-lg bg-primary-100 text-primary-800">
+      <div className="grid size-10 place-items-center rounded-full bg-primary-100 text-primary-800">
         <Megaphone className="size-5" aria-hidden />
       </div>
 
@@ -96,7 +96,7 @@ export function NotificationAnnouncementItem({
   return (
     <article
       className={cn(
-        "group grid grid-cols-[1fr_auto] gap-3 rounded-lg border border-neutral-200 bg-white p-4 shadow-sm transition-colors hover:border-primary-200 hover:bg-primary-50/40",
+        "group grid grid-cols-[1fr_auto] gap-3 rounded-mds-card border border-mds-border bg-mds-bg-surface p-4 transition-colors hover:border-primary-200",
         isUnread && highlightUnread && "border-primary-300 bg-primary-50/60",
       )}
       data-testid={NOTIFICATIONS_HANDLES.card(announcement.id)}

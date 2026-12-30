@@ -106,7 +106,10 @@ export default function CreateNewPasswordPage() {
 
   return (
     <FormProvider {...methods}>
-      <Card className="mx-auto max-w-sm" data-testid={CREATE_NEW_PASSWORD_PAGE_HANDLES.PAGE}>
+      <Card
+        className="mx-auto max-w-sm lg:border-0"
+        data-testid={CREATE_NEW_PASSWORD_PAGE_HANDLES.PAGE}
+      >
         <CardHeader>
           <CardTitle className="text-2xl">{t("createPasswordView.header")}</CardTitle>
           <CardDescription>{t("createPasswordView.subHeader")}</CardDescription>

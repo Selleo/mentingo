@@ -152,7 +152,10 @@ export default function QuizGradingQueuePage() {
   return (
     <PageWrapper breadcrumbs={[{ title: t("quizGrading.title"), href: "/quiz-grading" }]}>
       <div className="flex flex-col gap-6" data-testid={QUIZ_GRADING_HANDLES.QUEUE_PAGE}>
-        <PageHeader title={t("quizGrading.title")} />
+        <PageHeader
+          title={t("quizGrading.title")}
+          description={t("pageDescriptions.quizGrading")}
+        />
 
         {hasLoadError && (
           <p role="alert" className="text-sm text-error-700">

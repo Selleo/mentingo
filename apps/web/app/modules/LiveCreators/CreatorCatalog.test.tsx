@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 
-import { CompetenciesCatalogTable } from "~/modules/Competencies/components/CompetenciesCatalogTable";
+import { CompetencyCatalogCard } from "~/modules/Competencies/components/CompetencyCatalogCard";
 
 import { projectCompetencyDraft } from "./competencyDraft";
 import { CreatorSessionProvider } from "./CreatorSessionProvider";
@@ -15,7 +15,9 @@ function Catalog() {
     const row = projectCompetencyDraft(item, []);
     return row ? [row] : [];
   });
-  return <CompetenciesCatalogTable competencies={rows} onEdit={() => undefined} />;
+  return rows.map((row) => (
+    <CompetencyCatalogCard key={row.id} competency={row} onEdit={() => undefined} />
+  ));
 }
 it("keeps the selected native catalog row focused while two new draft rows appear", () => {
   const snapshot: LiveCreatorSnapshot = {

@@ -105,3 +105,23 @@ export const translateAiMentorCourseExceptJudge = async ({
     characterGoal: "Erreiche ein realistisches Ergebnis.",
   });
 };
+
+/** Content editor exercises start with a course that a learner can open. */
+export const arrangeInlineLesson = async (
+  input: ArrangeCurriculumCourseInput & { description?: string },
+) => {
+  const { course, chapter, courseFactory } = await arrangeCurriculumChapter(input);
+  const lesson = await input.factories.createCurriculumFactory().createContentLesson(course.id, {
+    chapterId: chapter.id,
+    title: input.title,
+    description: input.description,
+  });
+  await courseFactory.update(course.id, { status: "published", language: "en" });
+  return {
+    course,
+    chapter,
+    lesson,
+    courseFactory,
+    path: `/course/${course.id}/lesson/${lesson.id}`,
+  };
+};
