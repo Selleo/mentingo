@@ -65,7 +65,7 @@ describe("CourseAboutTab", () => {
 
     expect(screen.getByRole("heading", { name: "Course description" })).toBeInTheDocument();
     expect(screen.getByText(/Shorten content production/)).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Learning outcomes" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "What you’ll learn" })).toBeInTheDocument();
     expect(screen.getByText("Build engaging courses")).toBeInTheDocument();
     expect(screen.queryByLabelText("Course description editor")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /add/i })).not.toBeInTheDocument();
@@ -76,7 +76,7 @@ describe("CourseAboutTab", () => {
 
     renderTab();
 
-    expect(screen.queryByRole("heading", { name: "Learning outcomes" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "What you’ll learn" })).not.toBeInTheDocument();
     expect(
       screen.getByText("This course has no description or learning outcomes yet."),
     ).toBeInTheDocument();
@@ -130,7 +130,7 @@ describe("CourseAboutTab", () => {
     expect(updateCourse).not.toHaveBeenCalled();
     expect(screen.getByLabelText("Course description editor")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("heading", { name: "Learning outcomes" }));
+    await user.click(screen.getByRole("heading", { name: "What you’ll learn" }));
 
     await waitFor(() =>
       expect(updateCourse).toHaveBeenCalledWith(

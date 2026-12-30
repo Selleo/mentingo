@@ -7152,7 +7152,7 @@
     },
     "about": {
       "descriptionTitle": "Description du cours",
-      "learningOutcomesTitle": "Objectifs d'apprentissage",
+      "learningOutcomesTitle": "Ce que vous allez apprendre",
       "empty": "Ce cours n'a pas encore de description ni d'objectifs d'apprentissage.",
       "editDescription": "Modifier la description du cours"
     },
