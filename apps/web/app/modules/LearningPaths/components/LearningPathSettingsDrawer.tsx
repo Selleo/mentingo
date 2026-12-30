@@ -1,5 +1,6 @@
 import { useSearchParams } from "@remix-run/react";
 import {
+  ALLOWED_IMAGE_FILE_EXTENSIONS,
   ALLOWED_LESSON_IMAGE_FILE_TYPES,
   LEARNING_PATH_STATUSES,
   MAX_IMAGE_FILE_SIZE_BYTES,
@@ -68,6 +69,8 @@ type LearningPathSettingsDrawerProps = {
   certificateSignatureUrl?: string | null;
   certificateFontColor?: string | null;
   isPending: boolean;
+  coverUrl: string | null;
+  onCoverUpload: (file: File) => Promise<void>;
   onStatusChange: (status: UpdateLearningPathBody["status"]) => void;
   onSequenceEnabledChange: (sequenceEnabled: boolean) => void;
   onCertificateChange: (includesCertificate: boolean) => void;
@@ -87,6 +90,8 @@ export function LearningPathSettingsDrawer({
   certificateSignatureUrl,
   certificateFontColor,
   isPending,
+  coverUrl,
+  onCoverUpload,
   onStatusChange,
   onSequenceEnabledChange,
   onCertificateChange,
@@ -97,6 +102,7 @@ export function LearningPathSettingsDrawer({
   const { t } = useTranslation();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const coverInputRef = useRef<HTMLInputElement | null>(null);
   const colorSaveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSavedColorRef = useRef<string | null>(certificateFontColor ?? null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -190,8 +196,9 @@ export function LearningPathSettingsDrawer({
       <DrawerTrigger asChild>
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
           size="icon"
+          className="text-mds-text-muted"
           disabled={isPending}
           aria-label={t("adminLearningPathsView.detailsSettings.title")}
           data-testid={LEARNING_PATH_CARD_HANDLES.SETTINGS_BUTTON}
@@ -250,6 +257,28 @@ export function LearningPathSettingsDrawer({
               value={LEARNING_PATH_SETTINGS_TABS.GENERAL}
               className={settingsTabContentClassName}
             >
+              <div className="grid gap-4">
+                <div>
+                  <p className="body-sm-md text-neutral-950">
+                    {t("adminLearningPathsView.detailsImage.title")}
+                  </p>
+                  <p className="details-md mt-1 text-neutral-600">
+                    {t("adminLearningPathsView.detailsImage.description")}
+                  </p>
+                </div>
+                <ImageUploadInput
+                  field={{ value: coverUrl ?? undefined }}
+                  handleImageUpload={(file) => void onCoverUpload(file)}
+                  isUploading={isPending}
+                  disabled={isPending}
+                  imageUrl={coverUrl}
+                  fileInputRef={coverInputRef}
+                  variant="video"
+                  accept={ALLOWED_IMAGE_FILE_EXTENSIONS.join(",")}
+                  inputId={`learning-path-settings-cover-${learningPathId}`}
+                />
+              </div>
+              <div className="border-t border-primary-100" />
               <div className="grid gap-2">
                 <label className="body-sm-md text-neutral-950">
                   {t("adminLearningPathsView.form.status")}

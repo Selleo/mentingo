@@ -1,6 +1,7 @@
 import { USER_ROLE } from "~/config/userRoles";
 
 import { CATEGORIES_PAGE_HANDLES, CATEGORY_PAGE_HANDLES } from "../../data/categories/handles";
+import { COURSES_PAGE_HANDLES } from "../../data/courses/handles";
 import { expect, test } from "../../fixtures/test.fixture";
 import { filterCategoriesFlow } from "../../flows/categories/filter-categories.flow";
 import { openCategoriesPageFlow } from "../../flows/categories/open-categories-page.flow";
@@ -46,5 +47,14 @@ test("admin can browse, filter, sort, select, and open category details", async 
 
     await expect(page).toHaveURL(new RegExp(`/admin/categories/${categories[1].id}$`));
     await expect(page.getByTestId(CATEGORY_PAGE_HANDLES.PAGE)).toBeVisible();
+  });
+});
+
+test("admin can go back from categories to course management", async ({ withWorkerPage }) => {
+  await withWorkerPage(USER_ROLE.admin, async ({ page }) => {
+    await openCategoriesPageFlow(page);
+    await page.getByTestId(CATEGORIES_PAGE_HANDLES.COURSES_LINK).click();
+
+    await expect(page.getByTestId(COURSES_PAGE_HANDLES.PAGE)).toBeVisible();
   });
 });

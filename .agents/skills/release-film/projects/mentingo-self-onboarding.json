@@ -774,6 +774,8 @@
         "docs/specs/course-authoring-management-business-spec.md",
         "docs/specs/course-overview-management-business-spec.md",
         "docs/specs/curriculum-lesson-builder-business-spec.md",
+        "docs/specs/lesson-delivery-learning-mode-business-spec.md",
+        "docs/specs/quiz-assessment-engine-business-spec.md",
         "docs/specs/ai-course-generation-business-spec.md",
         "docs/specs/ai-course-translation-business-spec.md",
         "docs/specs/course-duplication-business-spec.md",
@@ -1799,8 +1801,9 @@
           "actions": [
             "Open an empty base-language curriculum and its AI generation action.",
             "Enter a realistic learning brief and optionally attach a synthetic source document.",
-            "Follow progress, then review the generated chapters and lessons.",
-            "When the generated lesson includes a podcast, play it inline during review."
+            "Follow the current stage, expand the plan, then review the outline in the curriculum. For a lesson revision, inspect the changes list and check included and excluded items before applying.",
+            "When the generated lesson includes a podcast, play it inline during review.",
+            "After applying a lesson with a synthetic image, ask in chat to preview the lesson image and enlarge it. Skip public search during recording."
           ],
           "outcomes": [
             "The generated curriculum is available for normal creator editing."
@@ -2125,6 +2128,113 @@
           ]
         },
         {
+          "id": "edit-content-lesson-inline",
+          "title": "Edit a content lesson from its lesson page",
+          "description": "Rename a lesson, edit its text and check what a learner can see.",
+          "audiences": [
+            "course-author"
+          ],
+          "featureRequirements": [],
+          "pageKeys": [
+            "admin.course.curriculum"
+          ],
+          "specPaths": [
+            "docs/specs/curriculum-lesson-builder-business-spec.md",
+            "docs/specs/lesson-delivery-learning-mode-business-spec.md"
+          ],
+          "watchPaths": [
+            "apps/web/app/modules/Courses/Lesson/**",
+            "apps/web/app/modules/Editing/**",
+            "apps/web/app/api/mutations/useSaveInlineLesson.ts",
+            "apps/api/src/lesson/**",
+            "apps/api/src/course-versions/**"
+          ],
+          "goal": "Update an existing content lesson and verify the saved course draft.",
+          "preconditions": [
+            "Use a synthetic published course with a content lesson, an authorized course author and a learner who has started it."
+          ],
+          "actions": [
+            "Locate the content lesson in the curriculum and open it from the course page outside learning mode.",
+            "Rename the lesson with Enter, edit a paragraph and wait for the saved indicator.",
+            "Reload the lesson and compare the saved draft with the learner's published lesson."
+          ],
+          "outcomes": [
+            "The author sees the saved changes in the draft and the learner still sees the published text."
+          ]
+        },
+        {
+          "id": "add-lesson-from-outline",
+          "title": "Add a lesson from the outline",
+          "description": "Choose a lesson type in a chapter and save its details.",
+          "audiences": [
+            "course-author"
+          ],
+          "featureRequirements": [],
+          "pageKeys": [
+            "admin.course.curriculum"
+          ],
+          "specPaths": [
+            "docs/specs/curriculum-lesson-builder-business-spec.md",
+            "docs/specs/lesson-delivery-learning-mode-business-spec.md"
+          ],
+          "watchPaths": [
+            "apps/web/app/modules/Courses/CourseView/**",
+            "apps/web/app/modules/Courses/Lesson/**",
+            "apps/web/app/api/mutations/useCommitLessonForm.ts",
+            "apps/web/app/api/utils/lessonAuthoring.ts",
+            "apps/api/src/lesson/**",
+            "apps/api/src/scorm/**"
+          ],
+          "goal": "Create a lesson and check its place in the course.",
+          "preconditions": [
+            "Use a synthetic editable course with a chapter and an account with permission to add a lesson."
+          ],
+          "actions": [
+            "Open the chapter on the course page and locate the six lesson types below the lesson list.",
+            "Choose Embed, type a title and enter an approved example resource URL.",
+            "Save and reopen the lesson from the sidebar."
+          ],
+          "outcomes": [
+            "The new lesson appears in the selected chapter and the saved resource is available when the author reopens the editor."
+          ]
+        },
+        {
+          "id": "edit-quiz-lesson-inline",
+          "title": "Edit quiz questions and settings on the lesson page",
+          "description": "Change an answer, add feedback and check the saved order.",
+          "audiences": [
+            "course-author"
+          ],
+          "featureRequirements": [],
+          "pageKeys": [
+            "admin.course.curriculum"
+          ],
+          "specPaths": [
+            "docs/specs/curriculum-lesson-builder-business-spec.md",
+            "docs/specs/lesson-delivery-learning-mode-business-spec.md",
+            "docs/specs/quiz-assessment-engine-business-spec.md"
+          ],
+          "watchPaths": [
+            "apps/web/app/modules/Courses/Lesson/**",
+            "apps/web/app/api/mutations/useSaveInlineQuiz.ts",
+            "apps/web/app/api/utils/lessonAuthoring.ts",
+            "apps/api/src/lesson/**",
+            "apps/api/src/quiz/**"
+          ],
+          "goal": "Maintain a quiz in the author view while preserving the learner version.",
+          "preconditions": [
+            "Use an editable synthetic course with a quiz and an authorized author in the base language."
+          ],
+          "actions": [
+            "Open a quiz from the course outline outside learning mode.",
+            "Insert a single-choice question, enter its answers, mark the correct one and write a feedback note.",
+            "Move the question, check the pass mark in quiz settings, then wait for the saved indicator and reload."
+          ],
+          "outcomes": [
+            "The order, answer key, note and passing threshold are preserved. Learners can only see feedback after grading when feedback is enabled."
+          ]
+        },
+        {
           "id": "edit-video-captions",
           "title": "Edit video captions",
           "description": "Edit video captions in Mentingo.",
@@ -2288,6 +2398,16 @@
           "description": "Configure reviewer-graded open quiz questions in Mentingo.",
           "flowIds": [
             "configure-reviewer-grading"
+          ]
+        },
+        {
+          "key": "course-authoring.inline-editing",
+          "title": "Create and edit lessons from the outline",
+          "description": "Save lesson content and quiz changes while protecting the learner's version.",
+          "flowIds": [
+            "edit-content-lesson-inline",
+            "add-lesson-from-outline",
+            "edit-quiz-lesson-inline"
           ]
         },
         {
@@ -8388,7 +8508,7 @@
             "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
           ],
           "actions": [
-            "Open Categories and search/sort the list.",
+            "Choose Edit categories in the course catalogue and search/sort the list.",
             "Open a category to inspect its localized title."
           ],
           "outcomes": [
@@ -8656,7 +8776,7 @@
             "Use localized synthetic data in the isolated demo tenant; required features and account permissions are enabled off camera."
           ],
           "actions": [
-            "Open Groups and search/sort the list.",
+            "Open Users and groups, switch to Groups and search/sort the list.",
             "Select an individual group or visible range and open its details."
           ],
           "outcomes": [
@@ -9058,7 +9178,7 @@
             "Prepared synthetic conversations and saved evaluations exist; reviewing them must not call an AI provider."
           ],
           "actions": [
-            "Open AI Conversations.",
+            "Open AI Assistant and switch to All conversations.",
             "Filter by type, status, date or title and choose a staged conversation."
           ],
           "outcomes": [
@@ -9380,7 +9500,7 @@
             "The intended actor has the required permissions or verifier designation; all destructive targets are disposable. Never self-assess or record real personal documents."
           ],
           "actions": [
-            "Create a competency and select its category.",
+            "Open Catalog, create a competency and select its category.",
             "Add ordered named levels with course, document and observation conditions.",
             "Assign designated verifiers to manual conditions and save."
           ],
@@ -9443,7 +9563,7 @@
             "The intended actor has the required permissions or verifier designation; all destructive targets are disposable. Never self-assess or record real personal documents."
           ],
           "actions": [
-            "Create a named competency profile.",
+            "Open Competency profiles and create a named competency profile.",
             "Add competencies with their required levels and save.",
             "Edit a required level and save the active profile."
           ],
@@ -9793,7 +9913,7 @@
             "The intended actor has the required permissions or verifier designation; all destructive targets are disposable. Never self-assess or record real personal documents."
           ],
           "actions": [
-            "Open Settings and its expiry-warning section.",
+            "Open Setup and find the expiry-warning section.",
             "Configure the available reminder settings and save."
           ],
           "outcomes": [
@@ -9828,7 +9948,7 @@
           ],
           "actions": [
             "Open the creator and request a role profile with observable competency levels.",
-            "Watch the competency rows appear, take control of the draft, and adjust a proposed requirement in the existing editor.",
+            "Watch the competency cards appear, take control of the draft, and adjust a proposed requirement in the existing editor.",
             "Reopen the draft from Chats, open Changes, review the affected people, confirm any verifiers and apply."
           ],
           "outcomes": [

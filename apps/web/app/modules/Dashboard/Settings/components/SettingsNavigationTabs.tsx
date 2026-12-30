@@ -2,6 +2,7 @@ import { useSearchParams } from "@remix-run/react";
 import { Suspense } from "react";
 import { useTranslation } from "react-i18next";
 
+import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import Loader from "~/modules/common/Loader/Loader";
 
@@ -31,7 +32,7 @@ export function SettingsNavigationTabs({ tabs }: SettingsNavigationTabsProps) {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const header = (
-    <h1 className="font-mds-display text-mds-h4 text-mds-text">{t("settings.title")}</h1>
+    <PageHeader title={t("settings.title")} description={t("pageDescriptions.settings")} />
   );
 
   if (tabs.length === 0) {

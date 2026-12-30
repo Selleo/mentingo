@@ -55,6 +55,7 @@ const mapTargetQuestionToLegacy = (question: QuizAuthoringLocalizedQuestion): Ad
       ...question.trueFalseStatements.map((statement) => ({
         id: statement.id,
         optionText: statement.statement,
+        feedback: statement.feedback,
         displayOrder: statement.displayOrder,
         isCorrect: statement.correctValue,
         matchedWord: null,
@@ -119,6 +120,7 @@ const mapTargetQuestionToLegacy = (question: QuizAuthoringLocalizedQuestion): Ad
       displayOrder: pair.displayOrder,
       isCorrect: true,
       matchedWord: pair.match,
+      feedback: pair.feedback,
       scaleAnswer: null,
     })),
   );

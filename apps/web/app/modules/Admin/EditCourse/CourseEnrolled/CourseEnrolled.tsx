@@ -593,7 +593,7 @@ export const CourseEnrolled = ({
         isLoading={false}
         className="pb-mds-16 pt-0"
       />
-      <div className="overflow-hidden rounded-lg border border-neutral-200 bg-white">
+      <div className="overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface">
         <Table data-testid={COURSE_ENROLLED_HANDLES.TABLE} className="w-max min-w-full">
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

@@ -22,6 +22,13 @@ export const OUTBOX_MAX_ATTEMPTS = OUTBOX_RETRY_DELAYS_SECONDS.length + 1;
 
 export const OUTBOX_ABANDONED_CLAIM_ERROR = "Claim abandoned before delivery finished";
 
+/** Why an event went dead. The stored error text can quote personal data; these never do. */
+export const OUTBOX_FAILURE_REASONS = {
+  DELIVERY_FAILED: "delivery-failed",
+  INVALID_PAYLOAD: "invalid-payload",
+  CLAIM_ABANDONED: "claim-abandoned",
+} as const;
+
 /** How long a claim may stay in processing before it counts as abandoned. */
 export const OUTBOX_STALLED_CLAIM_SECONDS = 5 * 60;
 

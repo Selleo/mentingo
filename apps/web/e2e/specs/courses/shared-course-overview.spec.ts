@@ -3,7 +3,6 @@ import { USER_ROLE } from "~/config/userRoles";
 import {
   COURSE_OVERVIEW_HANDLES,
   COURSE_SETTINGS_HANDLES,
-  COURSE_TAB_VALUES,
   EDIT_COURSE_PAGE_HANDLES,
 } from "../../data/courses/handles";
 import { expect, test } from "../../fixtures/test.fixture";
@@ -100,31 +99,15 @@ test("shared course metadata and learning outcomes are read-only for recipient a
 
   await openCourseOverviewSettingsFlow(recipientWorkspace.page, targetCourseId);
   await expect(
-    recipientWorkspace.page.getByTestId(
-      COURSE_OVERVIEW_HANDLES.settingsTab(COURSE_TAB_VALUES.STATUS.toLowerCase()),
-    ),
+    recipientWorkspace.page.getByTestId(COURSE_OVERVIEW_HANDLES.settingsSection("status")),
   ).toBeVisible();
-  await expect(
-    recipientWorkspace.page.getByTestId(
-      COURSE_OVERVIEW_HANDLES.settingsTab(COURSE_TAB_VALUES.ENROLLED.toLowerCase()),
-    ),
-  ).toHaveCount(0);
   await expect(
     recipientWorkspace.page.getByTestId(COURSE_OVERVIEW_HANDLES.STUDENTS_TAB),
   ).toBeVisible();
   await expect(
-    recipientWorkspace.page.getByTestId(
-      COURSE_OVERVIEW_HANDLES.settingsTab(COURSE_TAB_VALUES.SETTINGS.toLowerCase()),
-    ),
+    recipientWorkspace.page.getByTestId(COURSE_OVERVIEW_HANDLES.settingsSection("pricing")),
   ).toHaveCount(0);
   await expect(
-    recipientWorkspace.page.getByTestId(
-      COURSE_OVERVIEW_HANDLES.settingsTab(COURSE_TAB_VALUES.PRICING.toLowerCase()),
-    ),
-  ).toHaveCount(0);
-  await expect(
-    recipientWorkspace.page.getByTestId(
-      COURSE_OVERVIEW_HANDLES.settingsTab(COURSE_TAB_VALUES.EXPORTS.toLowerCase()),
-    ),
+    recipientWorkspace.page.getByTestId(COURSE_OVERVIEW_HANDLES.settingsSection("sharing")),
   ).toHaveCount(0);
 });

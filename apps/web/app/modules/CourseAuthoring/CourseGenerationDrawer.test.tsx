@@ -78,6 +78,32 @@ describe("CourseGenerationDrawer session menu", () => {
     window.sessionStorage.clear();
   });
 
+  it("returns the curriculum to the accessibility tree without unmounting the conversation", async () => {
+    const workspace = (open: boolean) => (
+      <>
+        <button>Review lesson</button>
+        <CourseGenerationDrawer
+          courseId={COURSE_ID}
+          language="en"
+          requestedSessionId={allSessions[0].sessionId}
+          open={open}
+          onOpenChange={() => {}}
+        />
+      </>
+    );
+    const { rerender } = renderWith().withQuery().withI18n().render(workspace(false));
+    const review = () => screen.getByRole("button", { name: "Review lesson" });
+    expect(review()).toBeVisible();
+    rerender(workspace(true));
+    const conversation = await screen.findByLabelText("Open conversation");
+    expect(screen.queryByRole("button", { name: "Review lesson" })).toBeNull();
+    rerender(workspace(false));
+    expect(review()).toBeVisible();
+    expect(conversation).not.toBeInTheDocument();
+    rerender(workspace(true));
+    expect(await screen.findByLabelText("Open conversation")).toBe(conversation);
+  });
+
   it("opens the linked older conversation and allows selecting a different one", async () => {
     const user = userEvent.setup();
     const onSessionChange = vi.fn();

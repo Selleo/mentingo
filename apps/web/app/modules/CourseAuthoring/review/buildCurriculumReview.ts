@@ -163,6 +163,8 @@ export const buildCurriculumReview = ({
     if (!current) kind = REVIEW_CHANGE_KIND.ADDED;
     else if (titleChanged || contentChanged) kind = REVIEW_CHANGE_KIND.EDITED;
     else if (moved) kind = REVIEW_CHANGE_KIND.MOVED;
+    const plannedBy =
+      !current && !nodeOperations.length && preview.outlineProposalByLessonId?.[lesson.id];
     return {
       nodeType: REVIEW_NODE_TYPE.LESSON,
       id: lesson.id,
@@ -175,7 +177,7 @@ export const buildCurriculumReview = ({
         moved && current ? { chapterId: current.chapterId, position: current.index } : null,
       current: current?.lesson ?? null,
       operations: nodeOperations,
-      proposalIds: proposalIdsFor(nodeOperations),
+      proposalIds: plannedBy ? [plannedBy] : proposalIdsFor(nodeOperations),
     } satisfies ReviewLessonNode;
   };
 

@@ -21,7 +21,7 @@ vi.mock("~/components/Navigation/useHasConfigurationIssues", () => ({
   useHasConfigurationIssues: () => false,
 }));
 vi.mock("~/components/Navigation/NavigationGlobalSearchWrapper", () => ({
-  NavigationGlobalSearchWrapper: () => null,
+  NavigationGlobalSearchWrapper: () => <div data-testid="global-search" />,
 }));
 vi.mock("~/components/Navigation/AccountMenu", () => ({ AccountMenu: () => null }));
 vi.mock("~/modules/Notifications/components", () => ({ NotificationsBell: () => null }));
@@ -41,7 +41,7 @@ describe("TopBar", () => {
     media.isDesktop = true;
     media.isTabletOrWider = true;
     useNavigationStore.setState({ isMobileNavOpen: false });
-    useBreadcrumbsStore.setState({ breadcrumbs: [] });
+    useBreadcrumbsStore.setState({ breadcrumbs: [], backHeader: null });
     document.title = "";
   });
 
@@ -56,6 +56,7 @@ describe("TopBar", () => {
 
     expect(screen.getByRole("link", { name: "Users" })).toHaveAttribute("href", "/admin/users");
     expect(screen.getByText("User details")).toHaveAttribute("aria-current", "page");
+    expect(screen.getByTestId("global-search")).toBeInTheDocument();
   });
 
   it("falls back to the page name from the document title", async () => {
@@ -105,5 +106,41 @@ describe("TopBar", () => {
 
     expect(screen.getByRole("button", { name: "Menu" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Help" })).toBeInTheDocument();
+  });
+
+  describe("with a back header (lesson pages)", () => {
+    const backHeader = {
+      href: "/course/course-1?tab=toc",
+      backLabel: "Back to course contents",
+      kicker: "Course",
+      title: "How to bring AI into L&D to build engagement and win back time",
+    };
+
+    it("shows the back button, kicker and course title instead of the breadcrumbs", () => {
+      useBreadcrumbsStore.setState({
+        breadcrumbs: [{ title: "Courses", href: "/courses" }],
+        backHeader,
+      });
+      renderTopBar();
+
+      expect(screen.getByRole("link", { name: "Back to course contents" })).toHaveAttribute(
+        "href",
+        "/course/course-1?tab=toc",
+      );
+      expect(screen.getByText("Course")).toBeInTheDocument();
+      expect(screen.getByText(backHeader.title)).toHaveAttribute("title", backHeader.title);
+      expect(screen.queryByRole("link", { name: "Courses" })).not.toBeInTheDocument();
+      expect(screen.queryByTestId("global-search")).not.toBeInTheDocument();
+    });
+
+    it("hides the menu button below the 2xl breakpoint", () => {
+      media.isDesktop = false;
+      media.isTabletOrWider = false;
+      useBreadcrumbsStore.setState({ backHeader });
+      renderTopBar();
+
+      expect(screen.queryByRole("button", { name: "Menu" })).not.toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Back to course contents" })).toBeInTheDocument();
+    });
   });
 });

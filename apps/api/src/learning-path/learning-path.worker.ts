@@ -1,7 +1,7 @@
 import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common";
-import { Worker } from "bullmq";
 
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 
 import { LearningPathExportService } from "./services/learning-path-export.service";
 
@@ -11,8 +11,8 @@ import type { LearningPathExportJobData, LearningPathSyncJobData } from "src/que
 @Injectable()
 export class LearningPathWorker implements OnModuleDestroy {
   private readonly logger = new Logger(LearningPathWorker.name);
-  private readonly exportWorker: Worker<LearningPathExportJobData>;
-  private readonly syncWorker: Worker<LearningPathSyncJobData>;
+  private readonly exportWorker: FailureReportingWorker<LearningPathExportJobData>;
+  private readonly syncWorker: FailureReportingWorker<LearningPathSyncJobData>;
 
   constructor(
     private readonly queueService: QueueService,
@@ -20,7 +20,7 @@ export class LearningPathWorker implements OnModuleDestroy {
   ) {
     const connection = this.queueService.getConnection();
 
-    this.exportWorker = new Worker(
+    this.exportWorker = new FailureReportingWorker(
       QUEUE_NAMES.LEARNING_PATH_EXPORT,
       async (job: Job<LearningPathExportJobData>) => {
         await this.learningPathExportService.transferFromLegacyExportJob(job.data);
@@ -31,7 +31,7 @@ export class LearningPathWorker implements OnModuleDestroy {
       },
     );
 
-    this.syncWorker = new Worker(
+    this.syncWorker = new FailureReportingWorker(
       QUEUE_NAMES.LEARNING_PATH_SYNC,
       async (job: Job<LearningPathSyncJobData>) => {
         await this.learningPathExportService.transferFromSyncJob(job.data);

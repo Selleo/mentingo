@@ -3,7 +3,6 @@ import { USER_ROLE } from "~/config/userRoles";
 import {
   COURSE_OVERVIEW_HANDLES,
   COURSE_SETTINGS_HANDLES,
-  COURSE_TAB_VALUES,
   COURSES_PAGE_HANDLES,
 } from "../../data/courses/handles";
 import { LEARNING_HANDLES } from "../../data/learning/handles";
@@ -14,10 +13,7 @@ import {
 } from "../../flows/courses/confirm-course-archive-dialog.flow";
 import { filterCoursesFlow } from "../../flows/courses/filter-courses.flow";
 import { openCourseArchiveDialogFlow } from "../../flows/courses/open-course-archive-dialog.flow";
-import {
-  openCourseOverviewSettingsFlow,
-  selectCourseOverviewSettingsTabFlow,
-} from "../../flows/courses/open-course-overview-settings.flow";
+import { openCourseOverviewSettingsFlow } from "../../flows/courses/open-course-overview-settings.flow";
 import { openCoursesPageFlow } from "../../flows/courses/open-courses-page.flow";
 import { selectCoursesFlow } from "../../flows/courses/select-courses.flow";
 import { openCourseOverviewFlow } from "../../flows/learning/open-course-overview.flow";
@@ -142,7 +138,6 @@ test("admin can archive and restore a course from its settings, and enrolled lea
 
   await withWorkerPage(USER_ROLE.admin, async ({ page }) => {
     await openCourseOverviewSettingsFlow(page, courseId);
-    await selectCourseOverviewSettingsTabFlow(page, COURSE_TAB_VALUES.STATUS);
 
     const archiveButton = page.getByTestId(COURSE_SETTINGS_HANDLES.ARCHIVE_ACTION_BUTTON);
     await archiveButton.click();
@@ -164,7 +159,6 @@ test("admin can archive and restore a course from its settings, and enrolled lea
 
   await withWorkerPage(USER_ROLE.admin, async ({ page }) => {
     await openCourseOverviewSettingsFlow(page, courseId);
-    await selectCourseOverviewSettingsTabFlow(page, COURSE_TAB_VALUES.STATUS);
     await page.getByTestId(COURSE_SETTINGS_HANDLES.ARCHIVE_ACTION_BUTTON).click();
     await expect.poll(() => courseFactory.isArchived(courseId)).toBe(false);
   });

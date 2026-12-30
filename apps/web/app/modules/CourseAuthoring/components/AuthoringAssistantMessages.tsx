@@ -10,12 +10,11 @@ import {
   Globe,
   ListChecks,
   LoaderCircle,
-  MessageCircleQuestion,
   Pencil,
   RotateCcw,
   Telescope,
 } from "lucide-react";
-import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Markdown, { type Components } from "react-markdown";
 import rehypeKatex from "rehype-katex";
@@ -40,8 +39,9 @@ import {
 } from "../courseAuthoring.constants";
 import { compactSourceReadActivity } from "../sourceReadActivity";
 
-import { AuthoringToolActivity } from "./AuthoringActivityRail";
+import { AuthoringToolHistory } from "./AuthoringActivityRail";
 import { AuthoringCollapsibleSection } from "./AuthoringCollapsibleSection";
+import { AuthoringImageHistory, AuthoringImageLookup } from "./AuthoringImageLookup";
 import { AuthoringPendingIndicator } from "./AuthoringPendingIndicator";
 import { AuthoringPlanStepList } from "./AuthoringPlanStepList";
 import { AuthoringMarkdownLink, AuthoringSourceChipRow } from "./AuthoringSourceCitation";
@@ -71,6 +71,7 @@ type ProposalGroup = {
   taskId: string;
   requestId: string;
   proposalIds: string[];
+  outlineTaskIds?: string[];
   content: ReactNode;
 };
 
@@ -80,6 +81,7 @@ type Props = {
   taskActivities?: TaskActivity[];
   taskLabels?: Record<string, string>;
   plans?: PlanView[];
+  previewByPartId?: ReadonlyMap<string, ReactNode>;
   proposalById?: Record<string, ReactNode>;
   proposalGroups?: ProposalGroup[];
   sources?: SourceView[];
@@ -119,11 +121,12 @@ const AuthoringQuestionCard = ({
   const [localAnswer, setLocalAnswer] = useState<string | null>(null);
   const [submittingAnswer, setSubmittingAnswer] = useState<string | null>(null);
   const [otherSelected, setOtherSelected] = useState(false);
+  const answerHintId = useId();
   const otherInputRef = useRef<HTMLTextAreaElement>(null);
   const shortcutRef = useRef<(key: string) => boolean>(() => false);
   const submitting = submittingAnswer !== null;
   const resolvedAnswer = question.answer ?? localAnswer;
-  const resolved = question.answered || resolvedAnswer !== null;
+  const resolved = question.archived || question.answered || resolvedAnswer !== null;
   const capability = question.capability !== null;
   const choices = question.choices.slice(0, 3);
   const shortcutsEnabled = shortcuts && !resolved && !capability && choices.length > 0;
@@ -187,6 +190,41 @@ const AuthoringQuestionCard = ({
     prompt = t("courseAuthoring.conversation.webSearchPrompt");
   }
 
+  if (question.imageLookup) {
+    const lookup = question.imageLookup;
+    if (question.archived && "query" in lookup && lookup.gallery?.length) {
+      return (
+        <div className="space-y-2 text-sm">
+          {header}
+          <AuthoringImageHistory images={lookup.gallery} />
+        </div>
+      );
+    }
+    let imageAction = t("courseAuthoring.images.selectedImage");
+    if (resolvedAnswer === "skip") imageAction = t("courseAuthoring.images.skippedImage");
+    else if ("query" in lookup && lookup.confirmSearch) imageAction = lookup.query;
+    return (
+      <div className="space-y-2 text-sm">
+        {header}
+        {resolved ? (
+          <span className="inline-flex items-center gap-1.5 text-xs text-neutral-600">
+            <Check aria-hidden className="size-3.5 shrink-0 text-success-700" />
+            {imageAction}
+          </span>
+        ) : (
+          <AuthoringImageLookup
+            key={question.id}
+            prompt={hidePrompt ? undefined : prompt}
+            lookup={question.imageLookup}
+            requestId={question.requestId}
+            disabled={submitting || !onAnswer}
+            submit={submit}
+          />
+        )}
+      </div>
+    );
+  }
+
   if (capability) {
     const CapabilityIcon = question.capability === "deep_research" ? Telescope : Globe;
     return (
@@ -194,10 +232,12 @@ const AuthoringQuestionCard = ({
         className="flex max-w-xl flex-wrap items-center gap-x-2 gap-y-1.5 text-sm"
         data-testid={`course-authoring-question-${question.id}`}
       >
-        <span className="inline-flex items-center gap-1.5 font-medium text-neutral-800">
-          <CapabilityIcon className="size-4 shrink-0 text-primary-700" aria-hidden="true" />
-          {prompt}
-        </span>
+        {!resolved && (
+          <span className="inline-flex items-center gap-1.5 font-medium text-neutral-800">
+            <CapabilityIcon className="size-4 shrink-0 text-primary-700" aria-hidden="true" />
+            {prompt}
+          </span>
+        )}
         {resolved ? (
           <span className="inline-flex items-center gap-1.5 text-xs text-neutral-600" role="status">
             <Check className="size-3.5 shrink-0 text-success-700" aria-hidden="true" />
@@ -257,7 +297,7 @@ const AuthoringQuestionCard = ({
 
   const answerForm = (
     <form
-      className="rounded-xl border border-neutral-300 bg-white p-2 transition-colors focus-within:border-primary-500"
+      className="flex items-end gap-2"
       onSubmit={(event) => {
         event.preventDefault();
         void submit(answerText.trim());
@@ -265,8 +305,9 @@ const AuthoringQuestionCard = ({
     >
       <Textarea
         ref={otherInputRef}
-        rows={2}
-        className="min-h-[44px] resize-none border-0 bg-transparent p-1.5"
+        rows={1}
+        aria-describedby={answerHintId}
+        className="min-h-10 min-w-0 flex-1 resize-y rounded-lg px-3 py-2 text-sm leading-5"
         value={answerText}
         aria-label={t("courseAuthoring.activityRail.yourAnswer")}
         placeholder={t("courseAuthoring.activityRail.yourAnswer")}
@@ -282,40 +323,35 @@ const AuthoringQuestionCard = ({
           void submit(answerText.trim());
         }}
       />
-      <div className="flex items-center justify-between gap-2 px-1.5 pt-1">
-        <span className="hidden text-[11px] text-neutral-500 sm:inline">
-          {t("courseAuthoring.conversation.questionSubmitHint")}
-        </span>
-        <Button
-          type="submit"
-          size="sm"
-          className="ml-auto h-8 shrink-0 gap-1.5"
-          disabled={submitting || !answerText.trim() || !onAnswer}
-        >
-          {submitting && (
-            <LoaderCircle className="size-3.5 motion-safe:animate-spin" aria-hidden="true" />
-          )}
-          {t("courseAuthoring.conversation.answer")}
-        </Button>
-      </div>
+      <span id={answerHintId} className="sr-only">
+        {t("courseAuthoring.conversation.questionSubmitHint")}
+      </span>
+      <Button
+        type="submit"
+        size="sm"
+        className="h-10 shrink-0 gap-1.5"
+        disabled={submitting || !answerText.trim() || !onAnswer}
+      >
+        {submitting && (
+          <LoaderCircle className="size-3.5 motion-safe:animate-spin" aria-hidden="true" />
+        )}
+        {t("courseAuthoring.conversation.answer")}
+      </Button>
     </form>
   );
 
   return (
     <div
-      className="w-full max-w-xl overflow-hidden rounded-2xl border border-primary-200 bg-white text-sm shadow-sm"
+      className="w-full space-y-2 text-sm"
       data-testid={`course-authoring-question-${question.id}`}
     >
-      <div className="flex min-h-10 items-center gap-2 border-b border-primary-100 bg-primary-50/70 px-4 py-1.5">
-        <MessageCircleQuestion className="size-4 shrink-0 text-primary-700" aria-hidden="true" />
-        <span className="text-xs font-semibold text-primary-800">
-          {t("courseAuthoring.conversation.questionNeedsInput")}
-        </span>
-        {header && <div className="ml-auto">{header}</div>}
-      </div>
-      <div className="space-y-4 p-4">
+      <span className="sr-only">{t("courseAuthoring.conversation.questionNeedsInput")}</span>
+      {header && <div className="flex justify-end">{header}</div>}
+      <div className="space-y-3">
         {!hidePrompt && (
-          <p className="text-base font-semibold leading-6 text-neutral-950">{prompt}</p>
+          <p className="max-w-prose whitespace-pre-wrap break-words font-medium leading-6 text-mds-text">
+            {prompt}
+          </p>
         )}
         {choices.length > 0 ? (
           <div className="space-y-2" role="group" aria-label={prompt}>
@@ -325,7 +361,7 @@ const AuthoringQuestionCard = ({
                 type="button"
                 variant="outline"
                 className={cn(
-                  "group h-auto min-h-12 w-full justify-start gap-3 whitespace-normal border-neutral-200 bg-white px-3 py-2.5 text-left font-normal text-neutral-800 hover:border-primary-400 hover:bg-primary-50 hover:text-neutral-950 hover:opacity-100",
+                  "group h-auto min-h-10 w-full justify-start gap-2 whitespace-normal border-neutral-200 bg-white px-3 py-1.5 text-left font-normal text-neutral-800 hover:border-primary-400 hover:bg-primary-50 hover:text-neutral-950 hover:opacity-100",
                   submittingAnswer === choice && "border-primary-500 bg-primary-50",
                 )}
                 disabled={submitting || !onAnswer}
@@ -352,7 +388,7 @@ const AuthoringQuestionCard = ({
               type="button"
               variant="outline"
               className={cn(
-                "group h-auto min-h-12 w-full justify-start gap-3 border-dashed border-neutral-300 bg-white px-3 py-2.5 text-left font-normal text-neutral-600 hover:border-primary-400 hover:bg-primary-50 hover:text-neutral-900",
+                "group h-auto min-h-10 w-full justify-start gap-2 border-dashed border-neutral-300 bg-white px-3 py-1.5 text-left font-normal text-neutral-600 hover:border-primary-400 hover:bg-primary-50 hover:text-neutral-900",
                 otherSelected && "border-solid border-primary-400 bg-primary-50 text-primary-800",
               )}
               disabled={submitting || !onAnswer}
@@ -383,22 +419,13 @@ const AuthoringQuestionCard = ({
 const authoringQuestionKey = (question: QuestionView) =>
   `assistant-question-${question.taskId}-${question.revision}`;
 
-const AuthoringPlanSteps = ({
-  planId,
-  steps,
-  defaultOpen,
-}: {
-  planId: string;
-  steps: string[];
-  defaultOpen?: boolean;
-}) => {
+const AuthoringPlanSteps = ({ planId, steps }: { planId: string; steps: string[] }) => {
   const { t } = useTranslation();
   return (
     <AuthoringCollapsibleSection
       title={t("courseAuthoring.activityRail.plan")}
       icon={<ListChecks className="size-3.5 text-primary-700" />}
       summary={t("courseAuthoring.activityRail.planStepCount", { count: steps.length })}
-      defaultOpen={defaultOpen}
       testId={`course-authoring-plan-${planId}`}
     >
       <AuthoringPlanStepList steps={steps} />
@@ -411,32 +438,50 @@ const authoringMarkdownComponents = {
   a: AuthoringMarkdownLink,
 } as Components;
 
-/** Indents follow-up assistant content under the previous avatar instead of repeating it. */
-const AssistantContinuation = ({
+/** Keep rich output and subsequent updates on the same edge, including in narrow drawers. */
+const AssistantTurn = ({
   children,
+  name,
   testId,
   contentTestId,
 }: {
   children: ReactNode;
+  name?: string;
   testId?: string;
   contentTestId?: string;
-}) => (
-  <div className="flex max-w-full gap-3" data-testid={testId}>
-    <div className="w-10 shrink-0" aria-hidden="true" />
-    <div
-      className="min-w-0 max-w-[90%] break-words text-sm leading-relaxed text-gray-800"
-      data-testid={contentTestId}
-    >
-      {children}
-    </div>
-  </div>
-);
+}) => {
+  const id = useId();
+  if (!name) {
+    return (
+      <div className="min-w-0 pl-[52px]" data-testid={testId}>
+        <div
+          className="break-words text-sm leading-relaxed text-mds-text [overflow-wrap:anywhere]"
+          data-testid={contentTestId}
+        >
+          {children}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <ChatMessage
+      id={id}
+      role={"assistant" as const}
+      aiName={name}
+      messageMaxWidthClass="flex-1 [&>div]:w-full [overflow-wrap:anywhere]"
+      testId={testId}
+      contentTestId={contentTestId}
+      contentNode={children}
+    />
+  );
+};
 
 const AssistantChatMessage = ({
   message,
   aiName,
   requestId,
   taskLabels,
+  previewByPartId,
   proposalById,
   questions,
   onAnswerQuestion,
@@ -447,6 +492,7 @@ const AssistantChatMessage = ({
   aiName: string;
   requestId: string;
   taskLabels: Record<string, string>;
+  previewByPartId?: ReadonlyMap<string, ReactNode>;
   proposalById?: Record<string, ReactNode>;
   questions: QuestionView[];
   onAnswerQuestion?: (question: QuestionView, answer: string) => Promise<void>;
@@ -481,14 +527,31 @@ const AssistantChatMessage = ({
 
   const baseTestId = `course-authoring-assistant-${requestId}${testIdSuffix ?? ""}`;
   const baseContentTestId = `course-authoring-assistant-content-${requestId}${testIdSuffix ?? ""}`;
+  // Keep the transcript order. A reply, question or proposal ends the current run.
+  const groups: PartMarker[][] = [];
+  for (const part of compactSourceReadActivity(message.parts, (entry) =>
+    isPartMarker(entry) ? entry.data : undefined,
+  )) {
+    if (!isPartMarker(part)) continue;
+    const previous = groups.at(-1);
+    if (
+      part.data.partKind === AUTHORING_PART_KIND.TOOL &&
+      previous?.[0]?.data.partKind === AUTHORING_PART_KIND.TOOL
+    ) {
+      previous.push(part);
+    } else {
+      groups.push([part]);
+    }
+  }
   const contentNode = (
     <div className="space-y-2">
-      {compactSourceReadActivity(message.parts, (part) =>
-        isPartMarker(part) ? part.data : undefined,
-      ).map((part, index) => {
-        if (!isPartMarker(part)) return null;
+      {groups.map((group) => {
+        const part = group[0];
+        if (!part) return null;
         let partNode: ReactNode = null;
         if (part.data.partKind === AUTHORING_PART_KIND.TEXT && part.data.text) {
+          const preview = previewByPartId?.get(part.data.partId);
+          if (preview) return <Fragment key={part.data.partId}>{preview}</Fragment>;
           const isActiveProgress =
             (part.data.status === AUTHORING_PART_STATUS.STREAMING ||
               part.data.status === AUTHORING_PART_STATUS.STARTED) &&
@@ -503,7 +566,7 @@ const AssistantChatMessage = ({
               className={
                 isActiveProgress || isFailedProgress
                   ? "text-sm text-muted-foreground"
-                  : "text-foreground"
+                  : "max-w-prose text-foreground"
               }
               data-testid={isActiveProgress ? "authoring-progress-part" : undefined}
             >
@@ -520,11 +583,19 @@ const AssistantChatMessage = ({
             </div>
           );
         }
-        if (part.data.partKind === AUTHORING_PART_KIND.TOOL && part.data.tool) {
+        if (part.data.partKind === AUTHORING_PART_KIND.TOOL) {
           partNode = (
-            <AuthoringToolActivity
-              tool={part.data.tool}
-              taskLabel={part.data.taskId ? taskLabels[part.data.taskId] : undefined}
+            <AuthoringToolHistory
+              entries={group.flatMap(({ data }) =>
+                data.tool
+                  ? [
+                      {
+                        tool: data.tool,
+                        taskLabel: data.taskId ? taskLabels[data.taskId] : undefined,
+                      },
+                    ]
+                  : [],
+              )}
             />
           );
         }
@@ -552,29 +623,19 @@ const AssistantChatMessage = ({
             );
           }
         }
-        return partNode && <Fragment key={`assistant-part-${index}`}>{partNode}</Fragment>;
+        return partNode && <Fragment key={part.data.partId}>{partNode}</Fragment>;
       })}
     </div>
   );
 
-  if (continuation) {
-    return (
-      <AssistantContinuation testId={baseTestId} contentTestId={baseContentTestId}>
-        {contentNode}
-      </AssistantContinuation>
-    );
-  }
-
   return (
-    <ChatMessage
-      id={`${message.id}${testIdSuffix ?? ""}`}
-      role={"assistant" as const}
-      content=""
-      contentNode={contentNode}
-      aiName={aiName}
+    <AssistantTurn
+      name={continuation ? undefined : aiName}
       testId={baseTestId}
       contentTestId={baseContentTestId}
-    />
+    >
+      {contentNode}
+    </AssistantTurn>
   );
 };
 
@@ -600,7 +661,7 @@ const ChatErrorNotice = ({ error, onRetry }: { error: Error; onRetry?: () => voi
     <div
       role="alert"
       title={error.message}
-      className="ml-[52px] flex max-w-xl items-center gap-3 rounded-xl border border-neutral-200 bg-white px-3 py-2.5 shadow-sm"
+      className="flex w-full flex-wrap items-center gap-3 rounded-mds-card border border-mds-border bg-mds-bg-surface px-3 py-2.5 shadow-sm"
       data-testid="course-authoring-chat-error"
     >
       <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-error-50 text-error-600">
@@ -636,6 +697,7 @@ export const AuthoringAssistantMessages = ({
   taskActivities = [],
   taskLabels = {},
   plans = [],
+  previewByPartId,
   proposalById = {},
   proposalGroups = [],
   sources = [],
@@ -648,7 +710,9 @@ export const AuthoringAssistantMessages = ({
   const [pendingQuestionIndex, setPendingQuestionIndex] = useState(0);
   const pendingQuestions = Object.values(questionsByRequest)
     .flat()
-    .filter((question) => !question.answered && typeof question.answer !== "string");
+    .filter(
+      (question) => !question.archived && !question.answered && typeof question.answer !== "string",
+    );
   const activePendingIndex = Math.min(
     pendingQuestionIndex,
     Math.max(0, pendingQuestions.length - 1),
@@ -673,7 +737,7 @@ export const AuthoringAssistantMessages = ({
         {attachedSources.map((source) => (
           <span
             key={source.id}
-            className="inline-flex max-w-sm items-center gap-2 rounded-lg border border-neutral-200 bg-white px-2.5 py-2 text-left text-xs text-foreground shadow-sm"
+            className="inline-flex max-w-sm items-center gap-2 rounded-mds-card border border-mds-border bg-mds-bg-surface px-2.5 py-2 text-left text-xs text-foreground shadow-sm"
           >
             <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary-50 text-primary-700">
               <FileText className="size-3.5" aria-hidden="true" />
@@ -704,7 +768,6 @@ export const AuthoringAssistantMessages = ({
     ),
   );
   const visiblePlans = plans.filter((plan) => plan.planSteps.length > 0);
-  const latestPlanId = visiblePlans.at(-1)?.id;
   const timelineDecorations: AuthoringTimelineDecoration<ReactNode>[] = [
     ...visiblePlans.map((plan) => ({
       id: `plan-${plan.id}`,
@@ -713,17 +776,14 @@ export const AuthoringAssistantMessages = ({
       taskId: plan.taskId,
       partId: plan.partId,
       sequence: plan.firstSequence,
-      value: (
-        <AuthoringPlanSteps
-          planId={plan.id}
-          steps={plan.planSteps.slice(0, 6)}
-          defaultOpen={plan.id === latestPlanId}
-        />
-      ),
+      value: <AuthoringPlanSteps planId={plan.id} steps={plan.planSteps} />,
     })),
     ...Object.entries(questionsByRequest).flatMap(([requestId, questions]) =>
       questions
-        .filter((question) => question.answered || typeof question.answer === "string")
+        .filter(
+          (question) =>
+            question.archived || question.answered || typeof question.answer === "string",
+        )
         .map((question) => ({
           id: `question-${question.id}-${question.revision}`,
           requestId,
@@ -783,20 +843,29 @@ export const AuthoringAssistantMessages = ({
   const renderAssistantBlock = (key: string, content: ReactNode) => {
     const continuation = lastRenderedRole === "assistant";
     lastRenderedRole = "assistant";
-    if (continuation) return <AssistantContinuation key={key}>{content}</AssistantContinuation>;
     return (
-      <ChatMessage
-        key={key}
-        id={key}
-        role={"assistant" as const}
-        aiName={aiName}
-        contentNode={content}
-      />
+      <AssistantTurn key={key} name={continuation ? undefined : aiName}>
+        {content}
+      </AssistantTurn>
     );
   };
+  // The grouped outline already communicates readiness. Hide only its own generated
+  // completion notices, preserving the planner's reply and any recovery guidance.
+  const groupedOutlineCompletions = new Set(
+    proposalGroups.flatMap((group) =>
+      (group.outlineTaskIds ?? []).map(
+        (taskId) => `${group.requestId}:assistant:${taskId}:completion`,
+      ),
+    ),
+  );
   const hasVisiblePart = (part: ChatPart, requestId: string) => {
     if (!isPartMarker(part)) return false;
-    if (part.data.partKind === AUTHORING_PART_KIND.TEXT) return Boolean(part.data.text?.trim());
+    if (part.data.partKind === AUTHORING_PART_KIND.TEXT) {
+      return (
+        Boolean(part.data.text?.trim()) &&
+        !groupedOutlineCompletions.has(`${requestId}:${part.data.partId}`)
+      );
+    }
     if (part.data.partKind === AUTHORING_PART_KIND.TOOL)
       return part.data.tool !== null && !groupedToolRequestIds.has(requestId);
     if (part.data.partKind === AUTHORING_PART_KIND.QUESTION) {
@@ -805,7 +874,7 @@ export const AuthoringAssistantMessages = ({
         (questionsByRequest[requestId] ?? []).some(
           (question) =>
             question.id === part.data.artifact?.artifactId &&
-            (question.answered || typeof question.answer === "string"),
+            (question.archived || question.answered || typeof question.answer === "string"),
         )
       );
     }
@@ -845,7 +914,7 @@ export const AuthoringAssistantMessages = ({
             contentNodeOwnsSurface
             contentNode={
               <div className="flex flex-col items-end gap-2">
-                <div className="w-fit max-w-full rounded-xl bg-primary-100 px-4 py-2 text-sm leading-relaxed text-foreground">
+                <div className="w-fit max-w-full rounded-2xl rounded-br-sm bg-primary-50 px-4 py-3 text-sm leading-relaxed text-foreground">
                   <PersonMessageText text={getUiMessageText(item.message)} />
                 </div>
                 {requestAttachmentChips(item.message)}
@@ -884,6 +953,7 @@ export const AuthoringAssistantMessages = ({
               taskLabels={taskLabels}
               continuation={lastRenderedRole === "assistant"}
               requestId={item.requestId}
+              previewByPartId={previewByPartId}
               proposalById={proposalById}
               questions={questionsByRequest[item.requestId] ?? []}
               onAnswerQuestion={onAnswerQuestion}
@@ -903,22 +973,19 @@ export const AuthoringAssistantMessages = ({
   };
 
   return (
-    <div className="space-y-4 pt-4" data-testid="course-authoring-assistant-messages">
+    <div className="space-y-8 py-4" data-testid="course-authoring-assistant-messages">
       {sections.map((section, index) => (
         <section
           key={`${section.requestId}-${index}`}
-          className="space-y-3"
+          className="space-y-4"
           data-request-id={section.requestId}
         >
           {renderSection(section.items)}
         </section>
       ))}
       {activePendingQuestion && (
-        <ChatMessage
-          id={`pending-question-${activePendingQuestion.taskId}-${activePendingQuestion.revision}`}
-          role={"assistant" as const}
-          aiName={aiName}
-          contentNode={
+        <div data-image-gallery={activePendingQuestion.imageLookup ? "true" : undefined}>
+          <AssistantTurn name={aiName}>
             <AuthoringQuestionCard
               key={`${activePendingQuestion.taskId}-${activePendingQuestion.revision}`}
               question={activePendingQuestion}
@@ -961,8 +1028,8 @@ export const AuthoringAssistantMessages = ({
                 )
               }
             />
-          }
-        />
+          </AssistantTurn>
+        </div>
       )}
       {chatError && <ChatErrorNotice error={chatError} onRetry={onRetryChat} />}
     </div>

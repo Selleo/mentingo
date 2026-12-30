@@ -111,7 +111,7 @@ export const AiJudgeGenerationAttemptHistory = ({
   if (!collapsed) return history;
 
   return (
-    <details className="group overflow-hidden rounded-lg border border-neutral-200 bg-white">
+    <details className="group overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface">
       <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 text-sm [&::-webkit-details-marker]:hidden">
         <span className="font-medium text-neutral-900">
           {t("adminCourseView.curriculum.lesson.aiJudge.generation.attemptHistory")}

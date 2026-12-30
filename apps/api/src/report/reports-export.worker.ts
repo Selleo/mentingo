@@ -1,7 +1,7 @@
 import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common";
-import { Worker } from "bullmq";
 
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 
 import { REPORT_EXPORT_ACTION } from "./constants/reports.constants";
 import { ReportsExportsService } from "./reports-exports.service";
@@ -12,10 +12,10 @@ import type { ReportExportJobData } from "src/queue/queue.types";
 @Injectable()
 export class ReportsExportWorker implements OnModuleDestroy {
   private readonly logger = new Logger(ReportsExportWorker.name);
-  private readonly worker: Worker<ReportExportJobData>;
+  private readonly worker: FailureReportingWorker<ReportExportJobData>;
 
   constructor(queueService: QueueService, reportsExportsService: ReportsExportsService) {
-    this.worker = new Worker(
+    this.worker = new FailureReportingWorker(
       QUEUE_NAMES.REPORT_EXPORT,
       (job: Job<ReportExportJobData>) => this.processReportExportJob(job, reportsExportsService),
       {

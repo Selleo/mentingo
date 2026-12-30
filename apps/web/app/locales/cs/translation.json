@@ -81,9 +81,9 @@
     "unavailable": "Osoba"
   },
   "aiChatGuidance": {
-    "productAnalytics": "Poskytovatel platformy může analyzovat obsah konverzací, aby lépe porozuměl potřebám uživatelů a mohl platformu dále rozvíjet.",
+    "productAnalytics": "Obsah dotazů může analyzovat poskytovatel platformy Mentingo za účelem zjišťování potřeb uživatelů a zlepšování a rozvoje funkcí platformy. Podrobné informace o zpracování osobních údajů najdete v Zásadách ochrany osobních údajů.",
     "label": "Doporučení pro chat s AI",
-    "message": "Doporučujeme ověřovat správnost odpovědí a nezadávat citlivé informace."
+    "message": "Používáte asistenta založeného na umělé inteligenci. Generované odpovědi mohou obsahovat chyby, proto doporučujeme jejich ověření. Doporučujeme do asistenta nezadávat osobní údaje, důvěrné informace ani informace, které jsou obchodním tajemstvím."
   },
   "creator": {
     "previewChanged": "Koncept se změnil. Před použitím ověřte aktuální náhled.",
@@ -151,7 +151,6 @@
     "templateShared": "Upravit sdílenou šablonu",
     "draftSaving": "Ukládání soukromého konceptu…",
     "draftSaveFailed": "Poslední změnu se nepodařilo uložit",
-    "draftTotal": "Celkem v konceptu: {{count}}",
     "applyGuidance": "Zkontrolujte koncept a prohlédněte si dopady změn. Poté použijte vybrané změny.",
     "reconnect": "Připojení bylo přerušeno. Zobrazuje se poslední přijatý koncept.",
     "confirmShared": "Použít změny šablony {{name}} v automatizacích: {{automations}}",
@@ -330,14 +329,10 @@
     "session": "Relace",
     "context": "Kontext",
     "activity": "Aktivita",
-    "filters": "Filtry",
     "details": "Podrobnosti",
-    "selectConversation": "Vyberte konverzaci",
-    "pageSize": "Konverzace na stránku",
     "conversation": "Konverzace",
     "source": "Kurz",
     "view": "Zobrazit konverzaci",
-    "title": "Konverzace s AI",
     "description": "Prohlížejte cvičné relace a lekce s AI mentorem.",
     "owner": "Uživatel",
     "loading": "Načítání…",
@@ -678,7 +673,8 @@
           "empty": "Nemáte žádné rozpracované kurzy.",
           "nextLesson": "Další: {{title}}",
           "openCourse": "Otevřít kurz",
-          "viewAll": "{{count}} rozpracovaných kurzů"
+          "viewAll": "{{count}} rozpracovaných kurzů",
+          "resume": "Pokračovat"
         },
         "requiredCourse": {
           "description": "Všechny nedokončené povinné kurzy",
@@ -774,7 +770,8 @@
         "goToCourse": "Přejít na kurz",
         "affected_one": "{{count}} dotčený účastník",
         "affected_few": "{{count}} dotčení účastníci",
-        "affected_other": "{{count}} dotčených účastníků"
+        "affected_other": "{{count}} dotčených účastníků",
+        "courseCounts": "Po termínu: {{overdue}} · Brzy: {{dueSoon}}"
       },
       "incomplete_courses": {
         "title": "Nedokončené kurzy",
@@ -846,6 +843,17 @@
       "gamification": {
         "title": "Úroveň a úspěchy"
       }
+    },
+    "kpis": {
+      "details": "Podrobnosti",
+      "activeLearnersCaption": "ze všech studentů",
+      "coursesAtRisk": "Kurzy s ohroženým termínem",
+      "coursesAtRiskCaption": "po termínu nebo krátce před ním"
+    },
+    "courses": {
+      "title": "Tvoje kurzy",
+      "description": "Rozpracované a přiřazené",
+      "assigned": "Přiřazený"
     }
   },
   "todoTasks": {
@@ -1327,7 +1335,6 @@
     }
   },
   "navigationSideBar": {
-    "ai": "AI",
     "aiAssistant": "AI asistent",
     "settings": "Nastavení",
     "logout": "Odhlášení",
@@ -1349,6 +1356,7 @@
     "categories": "Kategorie",
     "users": "Uživatelé",
     "groups": "Skupiny",
+    "usersAndGroups": "Uživatelé a skupiny",
     "articles": "Znalostní základna",
     "news": "Zprávy",
     "providerInformation": "Informace",
@@ -2325,8 +2333,7 @@
       "completed": "Dokončeno",
       "enrolled": "Zapsáno",
       "noData": "Žádná data",
-      "downloadReport": "Stáhnout zprávu",
-      "downloadingReport": "Stahování přehledu..."
+      "downloadReport": "Stáhnout zprávu"
     },
     "toast": {
       "reportDownloadSuccess": "Přehled byl úspěšně stažen",
@@ -2416,7 +2423,7 @@
       "status": "Postavení",
       "sharedCourse": "Sdíleno",
       "createdAt": "Vytvořeno v",
-      "duration": "Délka"
+      "enrolled": "Zapsaní"
     },
     "lessonCard": {
       "mappedTypes": {
@@ -2882,7 +2889,6 @@
     "managedGroupsTooltip": "Vybrané skupiny určují, které kurzy, pokrok, výsledky, dobu učení a certifikáty účastníků může tento uživatel jako správce skupiny zobrazit.",
     "editUserHeader": "Informace o uživateli",
     "tabs": {
-      "information": "Informace o uživateli",
       "permissions": "Oprávnění"
     },
     "permissions": {
@@ -2921,9 +2927,9 @@
     },
     "breadcrumbs": {
       "users": "Uživatelé",
-      "userDetails": "Podrobnosti o uživateli",
       "back": "Zadní"
-    }
+    },
+    "noCertificates": "Zatím žádné certifikáty."
   },
   "adminEnvsView": {
     "overview": {
@@ -3170,7 +3176,13 @@
       "createNew": "Vytvořit nový",
       "editGroup": "Upravit skupinu",
       "back": "Zadní"
-    }
+    },
+    "memberCount_one": "{{count}} osoba",
+    "memberCount_few": "{{count}} osoby",
+    "memberCount_many": "{{count}} osoby",
+    "memberCount_other": "{{count}} osob",
+    "members": "Členové",
+    "membersEmpty": "V této skupině zatím nikdo není."
   },
   "enrollCourseView": {
     "toast": {
@@ -3644,6 +3656,7 @@
           "lessonUpdatedSuccessfully": "Lekce byla úspěšně aktualizována",
           "lessonDeletedSuccessfully": "Lekce byla úspěšně odstraněna",
           "lessonDeleteError": "Lekci se nepodařilo odstranit",
+          "contentLessonConflict": "Během úprav se tato lekce změnila. Zkopírujte své změny a znovu otevřete lekci, abyste viděli nejnovější verzi.",
           "contentLessonUpdatedSuccessfully": "Obsah lekce byl úspěšně aktualizován",
           "fileLessonUpdatedSuccessfully": "Položka souboru byla úspěšně aktualizována",
           "questionOptionsUpdatedSuccessfully": "Možnosti otázky byly úspěšně aktualizovány",
@@ -4650,6 +4663,11 @@
       "providerNotConfigured": "Tento způsob přihlášení zatím není nastaven. Obraťte se prosím na správce.",
       "providerError": "Nepodařilo se získat údaje o vašem účtu od poskytovatele přihlášení. Zkuste to prosím znovu.",
       "unknown": "Přihlášení se nezdařilo. Zkuste to prosím znovu."
+    },
+    "subHeader": "Přihlaste se a vraťte se ke svým kurzům.",
+    "panel": {
+      "title": "Učení, které zůstane v hlavě",
+      "description": "Vaše kurzy, termíny a pokrok na jednom místě."
     }
   },
   "magicLinkView": {
@@ -4790,6 +4808,170 @@
     }
   },
   "studentLessonView": {
+    "inline": {
+      "authorView": "Zobrazení pro autora",
+      "autosave": "Změny se ukládají automaticky.",
+      "title": "Název lekce",
+      "body": "Obsah lekce",
+      "loading": "Načítání editoru…",
+      "unavailable": "Úpravy nejsou dostupné. Lekce je jen pro čtení.",
+      "draft": "Koncept kurzu",
+      "presence": "Upravuje také",
+      "presenceOwnTab": "Tuto lekci máte otevřenou i na jiné kartě",
+      "dirty": "Neuložené změny",
+      "saving": "Ukládání…",
+      "saved": "Uloženo",
+      "error": "Změny se nepodařilo uložit.",
+      "retry": "Zkusit znovu",
+      "invalidContent": "Zadejte název lekce.",
+      "conflict": "Někdo další změnil stejné pole. Zkontrolujte uloženou verzi a vyberte změny, které chcete zachovat.",
+      "latest": "Použít uloženou",
+      "keep": "Zachovat moji",
+      "versionChanged": "Verze nebo přístup se změnily. Před obnovením stránky zkopírujte neuložený text.",
+      "copy": "Kopírovat můj text",
+      "copied": "Text byl zkopírován.",
+      "copyError": "Text se nepodařilo zkopírovat.",
+      "reload": "Zahodit a znovu načíst",
+      "restore": "Obnovit",
+      "discard": "Zahodit změny",
+      "conflictTitle": "Někdo další to také upravil",
+      "conflictHint": "Rozdíly jsou vyznačené v lekci. Vyberte verzi, kterou chcete zachovat.",
+      "lockedTitle": "Úpravy jsou pozastavené",
+      "lockedHint": "Verze kurzu nebo váš přístup se změnily. Pokračujte po novém načtení stránky.",
+      "errorHint": "Váš text tu stále je. Zkuste to znovu, nebo se vraťte k poslední uložené verzi.",
+      "recoverTitle": "Máte neuložené změny",
+      "recoverHint": "Zůstaly uložené v tomto prohlížeči. Obnovte je a pokračujte v práci.",
+      "invalidQuiz": "Zkontrolujte otázky označené níže.",
+      "lockedUnsavedHint": "Verze kurzu nebo váš přístup se změnily, proto se následující úpravy neuložily. Pokud je potřebujete, zkopírujte si je.",
+      "loadLatest": "Načíst znovu",
+      "otherDifferences": "Liší se i další podrobnosti, například zpětná vazba nebo nastavení.",
+      "removedMedia": "V uložené verzi je zde médium"
+    },
+    "editMode": {
+      "blockActions": {
+        "label": "Akce bloku",
+        "changeType": "Změnit typ bloku",
+        "moveUp": "Posunout nahoru",
+        "moveDown": "Posunout dolů",
+        "ai": "Komentář pro AI",
+        "edit": "Upravit",
+        "delete": "Smazat blok"
+      },
+      "title": "Režim úprav",
+      "hint": "zapněte režim učení a projděte lekci jako student",
+      "addBlock": "Přidat blok",
+      "blockTypes": {
+        "quote": "Citace",
+        "image": "Obrázek",
+        "video": "Video",
+        "assetLibrary": "Knihovna souborů",
+        "bulletList": "Odrážkový seznam",
+        "orderedList": "Číslovaný seznam"
+      },
+      "newQuestion": {
+        "titlePlaceholder": "Napište otázku",
+        "answerPlaceholder": "Napište odpověď",
+        "title": "Nová otázka",
+        "option": "Odpověď {{number}}",
+        "blanks": "Doplňte {{blank}} větu.",
+        "pair": "Pár {{number}}"
+      },
+      "questionActions": {
+        "label": "Akce otázky",
+        "delete": "Smazat otázku"
+      },
+      "answerEditor": {
+        "drag": "Přetažením změníte pořadí",
+        "correct": "Správná",
+        "feedback": "Zpětná vazba",
+        "feedbackPlaceholder": "Např. proč je tato odpověď správná nebo špatná",
+        "delete": "Smazat odpověď",
+        "add": "Přidat odpověď",
+        "pairPlaceholder": "Odpovídající slovo",
+        "trueLabel": "Pravda",
+        "falseLabel": "Nepravda"
+      },
+      "imageEditor": {
+        "dropHint": "Přetáhněte obrázek sem nebo klikněte a vyberte ho",
+        "change": "Změnit obrázek",
+        "ai": "Vytvořit obrázek pomocí AI",
+        "aiPlaceholder": "Popište obrázek, např. jednoduché schéma koloběhu vody v přírodě",
+        "generating": "AI vytváří obrázek…",
+        "label": "Obrázek otázky"
+      },
+      "fillInBlanks": {
+        "removeWord": "Odebrat slovo",
+        "sentencePlaceholder": "Napište sem větu",
+        "newWordPlaceholder": "Nové slovo"
+      },
+      "questionFeedback": {
+        "add": "Přidat zpětnou vazbu",
+        "optional": "(volitelné)",
+        "placeholder": "Např. co si mají studující z této otázky odnést"
+      },
+      "addLesson": {
+        "label": "Přidat lekci:",
+        "added": "Lekce přidána: {{type}}",
+        "newLesson": "Nová lekce"
+      },
+      "quizSettings": {
+        "title": "Nastavení kvízu",
+        "open": "Nastavení",
+        "done": "Hotovo",
+        "thresholdLabel": "Hranice úspěchu",
+        "threshold": "{{value}} %",
+        "timeLabel": "Časový limit",
+        "timeLimit": "{{minutes}} min",
+        "noLimit": "Bez limitu",
+        "attemptsLabel": "Limit pokusů",
+        "attempts": "{{count}}, pak blokace {{hours}} h",
+        "orderLabel": "Pořadí otázek",
+        "orderAuthor": "Jako v kvízu",
+        "orderRandom": "Náhodné",
+        "feedbackLabel": "Zpětná vazba",
+        "feedbackFull": "Výsledek a zprávy",
+        "noMessagesWarning": "Nejsou zadány žádné zprávy",
+        "feedbackScoreOnly": "Pouze výsledek",
+        "feedbackNone": "Žádná"
+      },
+      "draftLesson": {
+        "chapter": "Kapitola {{number}}",
+        "titlePlaceholder": "Název lekce"
+      },
+      "aiNotes": {
+        "panelTitle": "AI asistent",
+        "emptyNotes": "Napište, co změnit v celé lekci, nebo označte text a přidejte komentář. AI hned navrhne změnu v textu.",
+        "comment": "Komentovat",
+        "commentLabel": "Komentář pro AI",
+        "commentPlaceholder": "Co tu změnit?",
+        "addComment": "Přidat komentář",
+        "removeNote": "Odebrat komentář",
+        "proposalReady": "Návrh v lekci · verze {{version}}",
+        "proposalsCount_one": "{{count}} návrh",
+        "proposalsCount_few": "{{count}} návrhy",
+        "proposalsCount_many": "{{count}} návrhů",
+        "proposalsCount_other": "{{count}} návrhů",
+        "acceptAll": "Přijmout vše",
+        "rejectAll": "Odmítnout vše",
+        "accept": "Přijmout",
+        "reject": "Odmítnout",
+        "refine": "Požádat o změny",
+        "refinePlaceholder": "Požádejte o další změny, např. ještě kratší",
+        "wholeLesson_one": "Celá lekce · {{count}} odstavec",
+        "wholeLesson_few": "Celá lekce · {{count}} odstavce",
+        "wholeLesson_many": "Celá lekce · {{count}} odstavců",
+        "wholeLesson_other": "Celá lekce · {{count}} odstavců",
+        "lessonPlaceholder": "Napište, co změnit v celé lekci",
+        "quizScope": "Celý kvíz",
+        "quizEmpty": "Napište, co změnit v kvízu: přidat otázky, zjednodušit je nebo změnit odpovědi.",
+        "quizPlaceholder": "Napište, co změnit v kvízu",
+        "writing": "AI píše…",
+        "thinking_one": "AI pracuje na {{count}} úryvku…",
+        "thinking_few": "AI pracuje na {{count}} úryvcích…",
+        "thinking_many": "AI pracuje na {{count}} úryvcích…",
+        "thinking_other": "AI pracuje na {{count}} úryvcích…"
+      }
+    },
     "error": {
       "loginTitle": "Přihlaste se a pokračujte k lekci",
       "loginDescription": "Přihlaste se nebo si vytvořte účet a pokračujte k lekci.",
@@ -4929,10 +5111,20 @@
       "autoplay": "Automatické přehrávání"
     },
     "sideSection": {
-      "header": "Obsah:",
       "other": {
         "courseProgress": "Průběh kurzu:"
-      }
+      },
+      "legend": {
+        "completed": "Dokončeno",
+        "inProgress": "Probíhá",
+        "todo": "K dokončení",
+        "locked": "Zamčeno"
+      },
+      "chapterLessonCount": "{{completed}}/{{total}} lekcí",
+      "quizQuestionCount_one": "{{count}} otázka",
+      "quizQuestionCount_few": "{{count}} otázky",
+      "quizQuestionCount_many": "{{count}} otázky",
+      "quizQuestionCount_other": "{{count}} otázek"
     },
     "validation": {
       "answerCannotBeEmpty": "Odpověď nemůže být prázdná.",
@@ -5006,7 +5198,21 @@
     },
     "navigation": {
       "previousLesson": "Předchozí lekce",
-      "nextLesson": "Další lekce"
+      "nextLesson": "Další lekce",
+      "label": "Navigace mezi lekcemi"
+    },
+    "topBar": {
+      "courseKicker": "Kurz",
+      "backToCourse": "Zpět na obsah kurzu"
+    },
+    "lessonKicker": {
+      "chapter": "Kapitola {{number}}",
+      "lessonOf": "Lekce {{current}} z {{total}}"
+    },
+    "completionNote": {
+      "auto": "Lekce se splní automaticky, jakmile ji otevřete.",
+      "video": "Lekce se splní automaticky, jakmile video zhlédnete do konce.",
+      "media": "Lekce se splní automaticky, jakmile povinný materiál zhlédnete nebo poslechnete do konce."
     }
   },
   "studentCourseView": {
@@ -5590,6 +5796,14 @@
     "deleteDialog": {
       "title": "Odstranit oznámení",
       "description": "Toto oznámení bude odebráno všem."
+    },
+    "days": {
+      "today": "Dnes",
+      "yesterday": "Včera"
+    },
+    "settingsCard": {
+      "title": "Nastavení oznámení",
+      "action": "Změnit nastavení"
     }
   },
   "platformLogo": {
@@ -5798,7 +6012,8 @@
   },
   "richTextEditor": {
     "placeholder": {
-      "lineHint": "Vložte odkaz na YouTube/Vimeo/Canva, přidejte Dokumenty Google nebo nahrajte soubor."
+      "lineHint": "Vložte odkaz na YouTube/Vimeo/Canva, přidejte Dokumenty Google nebo nahrajte soubor.",
+      "emptyBlock": "Napište text…"
     },
     "upload": {
       "videoProgress": "Nahrávání videa..."
@@ -5956,6 +6171,7 @@
       }
     },
     "image": {
+      "credits": "Zdroje obrázků",
       "ariaLabel": {
         "drag": "Přetáhněte obrázek",
         "remove": "Odebrat obrázek"
@@ -6186,10 +6402,6 @@
     "breadcrumbs": {
       "activityLogs": "Log aktivit"
     },
-    "emptyState": {
-      "title": "Žádné záznamy o aktivitě nebyly nalezeny.",
-      "description": "Jakmile se na platformě něco stane, zobrazí se to zde."
-    },
     "details": {
       "before": "Před",
       "after": "Po",
@@ -6200,8 +6412,7 @@
     },
     "fallbacks": {
       "unknown": "Neznámé",
-      "nameUnavailable": "Název není k dispozici",
-      "notAvailable": "n/a"
+      "nameUnavailable": "Název není k dispozici"
     },
     "resourceSummaries": {
       "platformSettings": "Nastavení platformy",
@@ -6215,8 +6426,6 @@
       "users_other": "{{count}} uživatelů"
     },
     "labels": {
-      "action": "Akce:",
-      "entity": "Zdroj:",
       "resource": "Zdroj:"
     },
     "actions": {
@@ -6289,13 +6498,6 @@
       "global_settings": "Nastavení"
     },
     "table": {
-      "datetime": "Datum a čas",
-      "email": "E-mail",
-      "action": "Akce",
-      "resource": "Zdroj",
-      "resourceName": "Název zdroje",
-      "details": "Detaily",
-      "showDetails": "Zobrazit detaily",
       "loading": "Načítání záznamů aktivit...",
       "empty": "Žádné záznamy o aktivitě nebyly nalezeny."
     }
@@ -6358,10 +6560,11 @@
       "lockedDescription": "Dokončete předchozí kurz, aby se odemkl."
     },
     "detail": {
-      "courses": "Kurzy v této cestě",
       "courseTitle": "Kurz {{number}}",
       "completedAt": "Dokončeno {{date}}",
-      "emptyCourses": "Tato rozvojová cesta zatím neobsahuje žádné kurzy."
+      "emptyCourses": "Tato rozvojová cesta zatím neobsahuje žádné kurzy.",
+      "showAll": "Zobrazit všechny ({{total}})",
+      "showFewer": "Zobrazit méně"
     },
     "enrollment": {
       "manage": "Zapsat",
@@ -6430,8 +6633,7 @@
     "importPackage": {
       "title": "Importovat rozvojovou cestu"
     },
-    "description": "Spravujte metadata, nastavení sekvence, kurzy, zápisy, exporty a certifikáty.",
-    "summary": "{{count}} rozvojových cest je dostupných v tomto prostoru.",
+    "description": "Několik kurzů v daném pořadí. Cestu přiřadíte lidem a skupinám stejně jako kurz.",
     "breadcrumbs": {
       "learningPaths": "Rozvojové cesty",
       "create": "Vytvořit",
@@ -6525,7 +6727,11 @@
       "course": "Kurz",
       "empty": "Do této rozvojové cesty zatím nebyly přidány žádné kurzy.",
       "saveFirst": "Před přidáním kurzů rozvojovou cestu uložte.",
-      "unknownCourse": "Podrobnosti kurzu nejsou dostupné"
+      "unknownCourse": "Podrobnosti kurzu nejsou dostupné",
+      "chapter_one": "{{count}} kapitola",
+      "chapter_few": "{{count}} kapitoly",
+      "chapter_many": "{{count}} kapitoly",
+      "chapter_other": "{{count}} kapitol"
     },
     "sharedLearningPath": {
       "badgeExported": "Sdíleno",
@@ -7247,7 +7453,7 @@
     },
     "about": {
       "descriptionTitle": "Popis kurzu",
-      "learningOutcomesTitle": "Výsledky učení",
+      "learningOutcomesTitle": "Co se naučíte",
       "empty": "Tento kurz zatím nemá popis ani výsledky učení.",
       "editDescription": "Upravit popis kurzu"
     },
@@ -7266,6 +7472,25 @@
     }
   },
   "courseAuthoring": {
+    "images": {
+      "confirmQuery": "Navržený dotaz",
+      "searchImages": "Hledat obrázky",
+      "previewLabel": "Pouze náhled",
+      "review": "Ověřte oprávnění",
+      "reviewNotice": "Potvrďte, že máte oprávnění použít každý z níže uvedených obrázků v kurzu.",
+      "permissionNotice": "Licenci nelze ověřit. Potvrďte, že máte oprávnění použít tento obrázek v kurzu.",
+      "permissionConfirm": "Mám oprávnění. Použít obrázek",
+      "selectedImage": "Obrázek vybrán",
+      "skippedImage": "Výběr přeskočen",
+      "previewOnly": "Obrázky jsou jen pro inspiraci. Pokud máte právo obrázek použít, nahrajte ho jako soubor.",
+      "confirmRights": "Práva ověřena. Přiložit",
+      "recommended": "Doporučeno",
+      "attach": "Přiložit",
+      "empty": "Žádné vhodné obrázky.",
+      "failed": "Obrázek nelze načíst nebo ověřit. Zkuste jiný.",
+      "preparing": "Připravuji vybraný obrázek…",
+      "loading": "Hledám obrázky…"
+    },
     "draft": {
       "starting": "Otevíráme koncept…",
       "startFailed": "Koncept kurzu se nepodařilo otevřít.",
@@ -7353,10 +7578,16 @@
       "lessonCount_other": "Lekce: {{count}}"
     },
     "reviewMode": {
+      "showLess": "Zobrazit méně",
+      "linkedHint": "Propojené změny se vybírají společně.",
+      "removalCount": "Položky ke smazání při použití změn: {{count}}",
+      "excludedCount": "Návrhy k zamítnutí při použití změn: {{count}}",
+      "excluded": "Vyloučeno",
+      "partialSelection": "Částečně zahrnuto",
       "requestChanges": "Požádat o změny",
       "closeRevisionForm": "Zavřít požadavek",
       "revisionHeading": "Co má AI změnit?",
-      "revisionHint": "Popište změny v celém návrhu. Až budete připraveni, odešlete jeden požadavek.",
+      "revisionHint": "Připomínky upraví pouze čekající návrhy. Pokud chcete kurz rozšířit nebo změnit jeho strukturu, použijte hlavní chat.",
       "revisionPlaceholder": "Například: ponechat příklad, zkrátit úvod a nahradit poslední otázku kvízu.",
       "submitRevision": "Přepracovat návrh",
       "summaryLine_one": "Změny: {{count}} · nic se neuloží, dokud změny nepoužijete",
@@ -7456,17 +7687,6 @@
       "autonomous": "Autopilot",
       "autonomousDescription": "Upřesní vaše potřeby a poté automaticky schválí a použije změny."
     },
-    "reasoning": {
-      "title": "Úroveň uvažování",
-      "low": "Rychle",
-      "medium": "Vyváženě",
-      "high": "Důkladně",
-      "control": "Úroveň uvažování: {{level}}",
-      "position": "{{level}}, {{position}} z {{total}}",
-      "lowDescription": "Rychlé odpovědi pro drobné úpravy a jednoduché otázky.",
-      "mediumDescription": "Vyvažuje rychlost a hloubku pro většinu změn kurzu.",
-      "highDescription": "Věnuje více času složitým změnám struktury a obsáhlým lekcím."
-    },
     "title": "Tvorba kurzu s AI",
     "conversation": {
       "resize": "Změnit velikost panelu",
@@ -7484,6 +7704,19 @@
         "stopped": "Zastaveno",
         "discarded": "Zahozeno"
       },
+      "activity": {
+        "done": "Kontrola dokončena",
+        "partialSearch": "Některé zdroje nebyly dostupné",
+        "searchDone": "Vyhledávání na webu dokončeno",
+        "reviewing": "Procházím zdroje",
+        "stopped": "Kontrola zastavena"
+      },
+      "proposalReviewTool": {
+        "started": "Kontroluji navrhované změny",
+        "completed": "Navrhované změny zkontrolovány",
+        "failed": "Navrhované změny se nepodařilo zkontrolovat",
+        "stopped": "Kontrola navrhovaných změn zastavena"
+      },
       "webSearchTool": {
         "started": "Prohledávání webu",
         "completed": "Web prohledán",
@@ -7500,6 +7733,9 @@
       "toolFindingCount": "Zjištění: {{count}}",
       "opening": "Otevírání kurzu…",
       "back": "Zpět na kurz",
+      "jumpToLatest": "Zpět na poslední zprávu",
+      "createHint": "Popište téma, cílovou skupinu a co si má procvičit. Sem můžete přetáhnout soubory.",
+      "editHint": "Uveďte název lekce a popište změnu nebo vyberte rozsah v nabídce nástrojů.",
       "emptyCreate": "Co chcete vytvořit?",
       "emptyEdit": "Co chcete změnit?",
       "intro": "Popište, co potřebujete. Před použitím změny zkontrolujte.",
@@ -7555,7 +7791,7 @@
       "edited": "Váš upravený koncept je připraven ke kontrole.",
       "unsupported": "Některé uložené změny nelze zobrazit. Načtěte nejnovější verzi.",
       "earlierRequests": "Předchozí požadavky ({{count}})",
-      "webSearchPrompt": "Prohledat web?",
+      "webSearchPrompt": "Povolit vyhledávání na webu?",
       "deepResearchPrompt": "Povolit hloubkový výzkum?",
       "allow": "Povolit",
       "skip": "Přeskočit",
@@ -7880,6 +8116,7 @@
       "invalidCommand": "To se nepovedlo. Byla obnovena nejnovější verze chatu.",
       "invalidExportValue": "Některé změny obsahují hodnoty, které kurz nemůže použít. Požádejte AI o jejich aktualizaci.",
       "invalidFieldBaseline": "Pole bylo po vaší kontrole upraveno. Zkontrolujte nejnovější verzi.",
+      "mentorEmbeddingQuotaExceeded": "Limit u poskytovatele AI byl vyčerpán. Než znovu zkusíte připravit materiály pro AI mentora, požádejte správce o kontrolu limitu.",
       "invalidMentorMaterial": "Některé materiály AI mentora chybí nebo k nim už nemáte přístup.",
       "invalidOperations": "Některé navržené změny nelze použít. Požádejte AI o jejich aktualizaci.",
       "invalidReorder": "Navržené pořadí neodpovídá aktuálnímu kurzu. Požádejte AI o aktualizaci.",
@@ -8293,7 +8530,8 @@
     "activity": {
       "clicked": "Klikl(a) na odkaz",
       "submitted": "Odeslal(a) data"
-    }
+    },
+    "latestCampaign": "Poslední kampaň · {{name}}"
   },
   "reports": {
     "courseResults": {
@@ -8718,19 +8956,19 @@
       "archived": "Archivováno"
     },
     "table": {
-      "name": "Název automatizace",
       "status": "Stav",
       "trigger": "Spouštěč",
       "actions": "Akce",
       "updatedAt": "Aktualizováno",
-      "menu": "Menu",
       "manage": "Spravovat",
       "empty": "Nejsou definovány žádné automatizace. Klikněte na Vytvořit automatizaci a přidejte první.",
       "emptyFiltered": "Žádné automatizace neodpovídají aktuálním filtrům. Zkuste upravit vyhledávání nebo filtr stavu.",
       "emailCount_one": "{{count}} e-mail",
       "emailCount_other": "{{count}} e-mailů",
       "runSuccess": "Úspěšně dokončeno",
-      "runFailed": "Došlo k chybě"
+      "runFailed": "Došlo k chybě",
+      "emailCount_few": "{{count}} e-maily",
+      "emailCount_many": "{{count}} e-mailu"
     },
     "drawer": {
       "title": "Podrobnosti automatizace",
@@ -8791,6 +9029,11 @@
         "success": "Vygenerováno {{created}} automatizací (přeskočeno {{skipped}} existujících).",
         "error": "Nepodařilo se vygenerovat výchozí automatizace."
       }
+    },
+    "card": {
+      "when": "Když",
+      "then": "Pak",
+      "active": "{{name}}: aktivní"
     }
   },
   "automationBuilder": {
@@ -9444,7 +9687,6 @@
     "search": "Hledat konverzace",
     "recent": "Nedávné konverzace",
     "history": "Historie konverzací",
-    "active": "Aktivní",
     "archived": "Archivované",
     "archivedThreads": "Archivované konverzace",
     "showArchived": "Zobrazit archiv",
@@ -9512,6 +9754,16 @@
       "responseInProgress": "V této konverzaci se již generuje odpověď.",
       "responseInactive": "Tato odpověď již není aktivní.",
       "invalidToolInput": "Asistent nemohl tento požadavek zpracovat. Zkuste to znovu."
+    },
+    "historyTitle": "Historie",
+    "periods": {
+      "today": "Dnes",
+      "last7Days": "Posledních 7 dní",
+      "earlier": "Dříve"
+    },
+    "views": {
+      "chat": "Můj chat",
+      "conversations": "Všechny konverzace"
     }
   },
   "tenant": {
@@ -9575,7 +9827,7 @@
       "courseHelp": "Pro potvrzení tohoto požadavku dokončete propojený kurz.",
       "documentHelp": "Odešlete dokument k posouzení určeným ověřovatelem.",
       "observationHelp": "Určený ověřovatel potvrdí tuto dovednost po jejím pozorování při práci.",
-      "noVerifier": "Před potvrzením tohoto požadavku musí správce určit ověřovatele v Nastavení > Kompetence.",
+      "noVerifier": "Před potvrzením tohoto požadavku musí správce u této kompetence určit ověřovatele na kartě Katalog.",
       "adminAction": "Změnit potvrzení",
       "history": "Historie potvrzení ({{count}})",
       "emptyHistory": "Zatím nejsou žádná potvrzení ani odeslané dokumenty.",
@@ -9618,7 +9870,6 @@
     "peopleDescription": "Prohlížejte přiřazené kompetenční profily a aktuální stavy kompetencí.",
     "review": "Ke schválení",
     "plans": "Plány rozvoje",
-    "catalog": "Kompetence",
     "tracks": "Kompetenční profily",
     "person": "Osoba",
     "track": "Kompetenční profil",
@@ -9802,11 +10053,10 @@
       "tracks": "Určete, co zaměstnanec potřebuje k bezpečnému a samostatnému výkonu role.",
       "settings": "Nastavte upozornění na vypršení platnosti.",
       "overview": "Podívejte se, kdo splňuje požadavky svých kompetenčních profilů a kde je potřeba jednat.",
-      "setup": "Definujte kompetence, spojte je do kompetenčních profilů a nastavte připomínky vypršení.",
+      "setup": "Uspořádejte kategorie kompetencí a nastavte připomínky vypršení.",
       "ownWithoutTrack": "Sledujte kompetence požadované pro vaši roli a odesílejte dokumenty, které je potvrzují."
     },
     "setup": "Nastavení kompetencí",
-    "levelComparison": "Vaše / požadované",
     "statusMeaning": "Co znamená váš stav?",
     "unplannedRenewals": "Neplánovaná obnovení: {{count}}",
     "oldestEvidenceDays": "Stáří nejstaršího dokladu: {{count}} dní",
@@ -9835,8 +10085,6 @@
       "gap": "Mezera",
       "observationProgress": "{{met}} z {{total}} pozorování",
       "validForDays": "Platí ještě {{days}} dní",
-      "statusMet": "Splňujete požadavky na současnou pozici. Sledujte končící platnost potvrzení a svůj plán rozvoje.",
-      "statusGaps": "Některé požadavky stále vyžadují potvrzení. Zkontrolujte mezery a svůj plán rozvoje.",
       "count_one": "{{count}} kompetence",
       "count_other": "{{count}} kompetencí",
       "count_few": "{{count}} kompetence",
@@ -9875,7 +10123,8 @@
       "overview": "Přehled",
       "team": "Můj tým",
       "approvals": "Ke schválení",
-      "setup": "Nastavení"
+      "setup": "Nastavení",
+      "catalog": "Katalog"
     },
     "readiness": {
       "ready": "Splňuje požadavky",
@@ -9889,10 +10138,6 @@
       "gaps": "Chybějící kompetence"
     },
     "overview": {
-      "ofPeople_one": "z {{count}} osoby",
-      "ofPeople_few": "ze {{count}} osob",
-      "ofPeople_many": "z {{count}} osob",
-      "ofPeople_other": "z {{count}} osob",
       "missingNote": "Alespoň jeden požadavek není potvrzen",
       "expiringOff": "Připomínky vypršení jsou vypnuté",
       "expiringNote_one": "Potvrzení vyprší do {{count}} dne",
@@ -9901,8 +10146,6 @@
       "expiringNote_other": "Potvrzení vyprší do {{count}} dnů",
       "noTrackNote": "Přiřaďte kompetenční profily a sledujte připravenost",
       "peopleTitle": "Lidé",
-      "peopleDescription": "Přiřazujte kompetenční profily a kontrolujte, kdo má všechny potřebné kompetence.",
-      "teamDescription": "Zkontrolujte, kdo ve vašem týmu má všechny potřebné kompetence.",
       "viewMode": "Zobrazení",
       "views": {
         "list": "Seznam",
@@ -9913,7 +10156,13 @@
       "readiness": "Připravenost",
       "noMatches": "Vybraným filtrům neodpovídá nikdo.",
       "noMatrixPeople": "Tento kompetenční profil zatím nikdo nemá přiřazený.",
-      "allPeople": "Všichni"
+      "allPeople": "Všichni",
+      "matrixTitle": "Kompetenční matice",
+      "legendLevels": "úroveň osoby / požadovaná",
+      "readyOfAssigned_one": "Požadavky profilu splňuje {{ready}} z {{count}} osoby",
+      "readyOfAssigned_few": "Požadavky profilu splňuje {{ready}} z {{count}} osob",
+      "readyOfAssigned_many": "Požadavky profilu splňuje {{ready}} z {{count}} osob",
+      "readyOfAssigned_other": "Požadavky profilu splňuje {{ready}} z {{count}} osob"
     },
     "gettingStarted": {
       "title": "Nastavte sledování kompetencí",
@@ -9944,10 +10193,9 @@
       }
     },
     "setupSection": {
-      "competenciesTitle": "Kompetence",
       "competenciesDescription": "Dovednosti s úrovněmi. Každá úroveň určuje, co ji potvrzuje: dokončený kurz, schválený dokument nebo pozorování.",
       "tracksTitle": "Kompetenční profily",
-      "tracksDescription": "Spojte kompetence a požadované úrovně pro roli a poté profily přiřaďte lidem na kartě Přehled. Jedna osoba může mít několik profilů.",
+      "tracksDescription": "Spojte kompetence a požadované úrovně pro roli a poté profily přiřaďte lidem. Jedna osoba může mít několik profilů.",
       "settingsTitle": "Připomínky vypršení",
       "settingsDescription": "Zvolte, s jakým předstihem označovat potvrzení, která brzy vyprší.",
       "emptyCompetenciesTitle": "Zatím žádné kompetence",
@@ -9955,27 +10203,10 @@
       "emptyTracksTitle": "Zatím žádné kompetenční profily",
       "emptyTracks": "Vytvořte kompetenční profil a určete, jaké kompetence role vyžaduje.",
       "emptyTracksNeedsCompetencies": "Před vytvořením kompetenčního profilu přidejte alespoň jednu kompetenci s úrovní.",
-      "requiredCompetenciesCount": "Požadované kompetence",
-      "assignedPeople": "Přiřazení lidé",
-      "expiryOff": "Vyp.",
       "expiryDays_one": "{{count}} den",
       "expiryDays_few": "{{count}} dny",
       "expiryDays_many": "{{count}} dní",
-      "expiryDays_other": "{{count}} dní",
-      "progressTitle": "Průběh nastavení",
-      "competenciesNav_one": "{{count}} připravena k použití",
-      "competenciesNav_few": "{{count}} připravené k použití",
-      "competenciesNav_many": "{{count}} připravených k použití",
-      "competenciesNav_other": "{{count}} připravených k použití",
-      "tracksNav_one": "{{count}} přiřazená osoba",
-      "tracksNav_few": "{{count}} přiřazené osoby",
-      "tracksNav_many": "{{count}} přiřazených osob",
-      "tracksNav_other": "{{count}} přiřazených osob",
-      "expiryNav_one": "Upozornit {{count}} den před vypršením",
-      "expiryNav_few": "Upozornit {{count}} dny před vypršením",
-      "expiryNav_many": "Upozornit {{count}} dní před vypršením",
-      "expiryNav_other": "Upozornit {{count}} dní před vypršením",
-      "expiryNavOff": "Nenastaveno"
+      "expiryDays_other": "{{count}} dní"
     },
     "compareWithAssigned": "Porovnat s: přiřazené profily",
     "select": {
@@ -10029,12 +10260,7 @@
       "preview_other": "Potvrzení vyprší do {{count}} dnů budou označena jako „Brzy vyprší“."
     },
     "catalogTable": {
-      "allCategories": "Všechny kategorie",
-      "confirmedBy": "Potvrzuje",
-      "levelCount_one": "{{count}} úroveň",
-      "levelCount_few": "{{count}} úrovně",
-      "levelCount_many": "{{count}} úrovní",
-      "levelCount_other": "{{count}} úrovní"
+      "allCategories": "Všechny kategorie"
     },
     "reviewCard": {
       "confirms": "Potvrzuje"
@@ -10119,10 +10345,6 @@
     },
     "categories": {
       "title": "Kategorie",
-      "nav_one": "{{count}} připravena k použití",
-      "nav_few": "{{count}} připravené k použití",
-      "nav_many": "{{count}} připravených k použití",
-      "nav_other": "{{count}} připravených k použití",
       "description": "Seskupte kompetence, aby se daly snadněji najít a filtrovat.",
       "none": "Bez kategorie",
       "emptyTitle": "Zatím žádné kategorie",
@@ -10137,7 +10359,14 @@
       "inUse_few": "„{{name}}“ používají {{count}} kompetence. Před smazáním je přesuňte do jiné kategorie.",
       "inUse_many": "„{{name}}“ používá {{count}} kompetencí. Před smazáním je přesuňte do jiné kategorie.",
       "inUse_other": "„{{name}}“ používá {{count}} kompetencí. Před smazáním je přesuňte do jiné kategorie."
-    }
+    },
+    "kpi": {
+      "toGet": "Zbývá získat",
+      "toGetNote": "Zatím nepotvrzeno na požadované úrovni"
+    },
+    "levelStanding": "Úroveň: {{current}} · požadovaná: {{required}}",
+    "assignPeople": "Přiřadit osoby",
+    "assignPeopleDescription": "Vyberte, kdo má mít profil „{{name}}“. Změny se ukládají okamžitě."
   },
   "helpdesk": {
     "demo": "Ukázka",
@@ -10541,7 +10770,8 @@
     "label": "Zobrazení kurzů",
     "catalogue": "Katalog",
     "table": "Správa kurzů",
-    "list": "Seznam kurzů"
+    "list": "Seznam kurzů",
+    "paths": "Rozvojové cesty"
   },
   "platformFeatures": {
     "needsSetup": {
@@ -11136,6 +11366,7 @@
       "alreadyOnNewestVersion": "Již používáte nejnovější verzi tohoto kurzu.",
       "alreadyOnNewerVersion": "Již používáte tuto nebo novější verzi kurzu.",
       "learnerCompletedVersion": "Tuto verzi kurzu jste dokončili, proto vám zůstává.",
+      "quizAwaitingReview": "Vámi odeslaný kvíz čeká na hodnocení. Verzi můžete změnit, až bude ohodnocen.",
       "courseNotFound": "Kurz nebyl nalezen.",
       "draftNotFound": "Tento kurz nemá koncept.",
       "draftRequired": "Studenti tuto verzi začali. Změny se ukládají do konceptu další verze.",
@@ -11446,5 +11677,25 @@
       "title": "Již zaplaceno na fakturu",
       "description": "Vaše organizace už za aktuální období zaplatila. Online můžete nakoupit od {{date}}."
     }
+  },
+  "pageDescriptions": {
+    "users": "Všichni lidé v organizaci, jejich role, skupiny a stav.",
+    "groups": "Skupiny uspořádávají přiřazení kurzů, termíny a reporty. Člověk může patřit do více skupin.",
+    "categories": "Kategorie seskupují kurzy v katalogu.",
+    "promotionCodes": "Slevové kódy pro placené kurzy.",
+    "quizGrading": "Otevřené odpovědi čekající na hodnocení.",
+    "activityLogs": "Kdo, co a kdy na platformě změnil.",
+    "courses": "Vytvářejte, publikujte a uspořádávejte kurzy.",
+    "assistant": "Ptejte se na své kurzy a materiály.",
+    "settings": "Váš účet a fungování platformy.",
+    "notifications": "Oznámení a systémové zprávy."
+  },
+  "learningOverview": {
+    "allCourses": "ve všech kurzech",
+    "overdue": "Po termínu",
+    "overdueCaption": "po termínu, nedokončeno",
+    "completed": "Dokončeno",
+    "completedCaption": "z přiřazených kurzů",
+    "courses": "Kurzy a pokrok"
   }
 }

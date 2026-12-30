@@ -85,7 +85,7 @@ export default function RegisterPage() {
   });
 
   const {
-    data: { inviteOnlyRegistration: inviteOnlyRegistration, loginBackgroundImageS3Key },
+    data: { inviteOnlyRegistration },
   } = useGlobalSettingsSuspense();
 
   const {
@@ -163,20 +163,10 @@ export default function RegisterPage() {
 
   return (
     <>
-      {loginBackgroundImageS3Key && (
-        <div
-          className="fixed inset-0 -z-10"
-          style={{
-            backgroundImage: `url(${loginBackgroundImageS3Key}) `,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        />
-      )}
       <FormProvider {...methods}>
         <div className="relative min-h-screen flex items-center justify-center">
           <div className="flex items-start justify-center px-4 py-6">
-            <Card className="w-full max-w-md" data-testid={REGISTER_PAGE_HANDLES.PAGE}>
+            <Card className="w-full max-w-md lg:border-0" data-testid={REGISTER_PAGE_HANDLES.PAGE}>
               <CardHeader>
                 <div className="mb-2 flex justify-center">
                   <PlatformLogo className="h-16 w-auto py-2" />

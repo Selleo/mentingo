@@ -45,6 +45,7 @@ import type {
   CourseAuthoringApplyJob,
   CourseAuthoringAutonomousFence,
   CourseAuthoringReceiptJob,
+  PreparedCourseAuthoringApplication,
 } from "./course-authoring.types";
 import type {
   AuthoringApplyStatus,
@@ -516,6 +517,8 @@ export class CourseAuthoringApplicationService {
     if (existing && existing.exportHash !== exported.exportHash)
       throw new ConflictException("courseAuthoring.errors.exportChanged");
     const assets: Record<string, string> = {};
+    const commonsCredits: Record<string, string> = {};
+    const sourceImages: NonNullable<PreparedCourseAuthoringApplication["sourceImages"]> = {};
     const assetMimeTypes: Record<string, string> = {};
     const audioDurations: Record<string, number> = {};
     const preparedDocumentIds: Record<string, string[]> = {};
@@ -536,6 +539,26 @@ export class CourseAuthoringApplicationService {
           createHash("sha256").update(buffer).digest("hex") !== asset.sha256
         )
           throw new BadGatewayException("courseAuthoring.errors.assetHashMismatch");
+        if (asset.role === "visual" && asset.sourceVersionId && asset.mimeType === "image/png") {
+          const source = session.records.find(
+            (record) =>
+              record.kind === "source" && record.payload.sourceVersionId === asset.sourceVersionId,
+          );
+          // The picker uploads the native bytes. Luma's normalized PNG can have a different hash.
+          const checksum = source?.payload.checksum;
+          if (
+            typeof checksum === "string" &&
+            /^[a-f0-9]{64}$/.test(checksum) &&
+            typeof source?.payload.mediaType === "string" &&
+            source.payload.mediaType.startsWith("image/")
+          )
+            sourceImages[asset.assetId] = {
+              checksum,
+              filename: typeof source.payload.filename === "string" ? source.payload.filename : undefined,
+            };
+          const credit = commonsCredit(source?.payload.filename, buffer);
+          if (credit) commonsCredits[asset.assetId] = credit;
+        }
         const file: Express.Multer.File = {
           fieldname: "asset",
           originalname: asset.assetId,
@@ -658,6 +681,8 @@ export class CourseAuthoringApplicationService {
     const application = {
       ...exported,
       assetMappings: assets,
+      commonsCredits,
+      sourceImages,
       preparedDocumentIds,
       assetMimeTypes,
       audioDurations,
@@ -697,4 +722,31 @@ export class CourseAuthoringApplicationService {
     await this.receipts.markDelivered(actor.tenantId, data.exportId, receipt.exportHash);
     return receipt;
   }
+}
+
+/** Treat the filename as an optional layout hint. Missing or resized originals stay fully visible. */
+export function commonsCredit(filename: unknown, bytes: Buffer) {
+  if (
+    typeof filename !== "string" ||
+    bytes.length < 24 ||
+    bytes.toString("hex", 0, 8) !== "89504e470d0a1a0a"
+  )
+    return;
+  const match = /^CommonsBY4-([1-9]\d{0,10}-\d{3,4}-\d{1,4}-\d{3,4})-[a-f0-9]{12}\.png$/.exec(
+    filename,
+  );
+  if (!match) return;
+  const [, width, height, total] = match[1].split("-").map(Number);
+  if (
+    width < 800 ||
+    width > 1800 ||
+    height < 1 ||
+    height > 1800 ||
+    total <= height ||
+    total - height > Math.ceil(width / 34) * 36 ||
+    bytes.readUInt32BE(16) !== width ||
+    bytes.readUInt32BE(20) !== total
+  )
+    return;
+  return match[1];
 }

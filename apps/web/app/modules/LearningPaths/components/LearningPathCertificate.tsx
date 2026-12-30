@@ -68,7 +68,9 @@ export function LearningPathCertificate({
         <div className="grid aspect-square size-8 place-items-center rounded-full bg-success-50">
           <Icon name="InputRoundedMarkerSuccess" className="size-4" />
         </div>
-        <p className="body-sm-md grow">{t("learningPathsView.certificate.pathCompleted")}</p>
+        <p className="body-sm-md min-w-32 flex-1">
+          {t("learningPathsView.certificate.pathCompleted")}
+        </p>
         <div>
           <Button variant="ghost" size="sm" onClick={() => setCertificatePreviewOpen(true)}>
             <Icon name="Eye" className="mr-2 size-4" />

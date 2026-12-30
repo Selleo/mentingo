@@ -1,5 +1,5 @@
 {
-  "id": "3a5dfd90-7fc4-49d8-aca2-5bb12381b968",
+  "id": "652483bc-f7fb-43eb-be79-8b9a842a5357",
   "prevId": "d249ef63-6190-425c-8514-3bc6d35bea55",
   "version": "7",
   "dialect": "postgresql",
@@ -16125,6 +16125,13 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
+        "content_revision": {
+          "name": "content_revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
         "type": {
           "name": "type",
           "type": "varchar(20)",
@@ -24013,12 +24020,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": 0
-        },
-        "user_limit_enforced_from": {
-          "name": "user_limit_enforced_from",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
         },
         "user_capacity_alert_level": {
           "name": "user_capacity_alert_level",

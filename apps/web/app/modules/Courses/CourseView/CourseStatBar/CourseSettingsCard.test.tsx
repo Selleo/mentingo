@@ -36,6 +36,7 @@ vi.mock("../../context/CourseAccessProvider", () => ({
       courseType: "default",
       hasCertificate: mocks.courseState.hasCertificate,
       originType: mocks.courseState.originType,
+      status: "draft",
       title: "Course title",
     },
     isAdminExperience: mocks.courseState.isAdminExperience,
@@ -85,6 +86,12 @@ const cardProps = {
   setOpenGenerateTranslationModal: vi.fn(),
 };
 
+vi.mock("./CourseStatusSetting", () => ({
+  CourseStatusSetting: (props: { courseId: string; status: string }) => (
+    <div>{`Status ${props.status} of ${props.courseId}`}</div>
+  ),
+}));
+
 vi.mock("./CertificateModal", () => ({
   default: () => <div>Certificate configuration</div>,
 }));
@@ -102,6 +109,7 @@ describe("CourseSettingsCard", () => {
   it("shows the category and certificate to an editor", () => {
     renderWith().render(<CourseSettingsCard {...cardProps} />);
 
+    expect(screen.getByText("Status draft of course-1")).toBeInTheDocument();
     expect(screen.getByLabelText("Language")).toHaveTextContent("English");
 
     expect(screen.getByTestId(COURSE_SETTINGS_HANDLES.SETTINGS_CARD)).toBeInTheDocument();

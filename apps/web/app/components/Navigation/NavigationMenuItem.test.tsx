@@ -40,3 +40,37 @@ describe("navigation items keyboard order", () => {
     expect(document.body).toHaveFocus();
   });
 });
+
+describe("navigation items active state", () => {
+  it.each([
+    { pathname: "/admin/users", isCurrent: true },
+    { pathname: "/admin/groups/some-group", isCurrent: true },
+    { pathname: "/admin/groups-archive", isCurrent: false },
+    { pathname: "/reports", isCurrent: false },
+  ])("marks an entry covering several pages on $pathname: $isCurrent", async (scenario) => {
+    const RemixStub = createRemixStub([
+      {
+        path: "*",
+        Component: () => (
+          <TooltipProvider>
+            <NavigationMenuItem
+              item={{
+                label: "People",
+                link: "/admin/users",
+                iconName: "Info",
+                activePaths: ["/admin/users", "/admin/groups"],
+              }}
+              setIsMobileNavOpen={vi.fn()}
+            />
+          </TooltipProvider>
+        ),
+      },
+    ]);
+
+    renderWith().render(<RemixStub initialEntries={[scenario.pathname]} />);
+
+    const link = await screen.findByRole("link", { name: "People" });
+
+    expect(link.getAttribute("aria-current")).toBe(scenario.isCurrent ? "page" : null);
+  });
+});

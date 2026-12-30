@@ -68,7 +68,7 @@ const renderDraft = (search = "") =>
             element={<CourseAuthoringDraftPage />}
           />
           <Route path="/admin/beta-courses/new/standard" element={<p>Standard course form</p>} />
-          <Route path="/admin/beta-courses/:id/authoring" element={<LocationLabel />} />
+          <Route path="/admin/beta-courses/:id" element={<LocationLabel />} />
         </Routes>
       </MemoryRouter>
     </StrictMode>,
@@ -129,7 +129,7 @@ describe("AI course draft route", () => {
     renderDraft("?draftId=draft-a&sessionId=session-a");
 
     expect(await screen.findByLabelText("Destination")).toHaveTextContent(
-      "?sessionId=session-a&language=pl",
+      "?sessionId=session-a&language=pl&tab=Curriculum&aiGeneration=true",
     );
     expect(mockOpen).not.toHaveBeenCalled();
   });

@@ -28,10 +28,11 @@ export const COURSES_INLINE_EDIT_HANDLES = {
 
 export const COURSES_VIEW_TOGGLE_HANDLES = {
   TOGGLE: "courses-view-toggle",
-  option: (view: "catalogue" | "table") => `courses-view-toggle-${view}`,
+  option: (view: "catalogue" | "table" | "paths") => `courses-view-toggle-${view}`,
 } as const;
 
 export const COURSES_PAGE_HANDLES = {
+  CATEGORIES_LINK: "courses-page-categories-link",
   PAGE: "courses-page",
   MODERN_VIEW: "courses-page-modern-view",
   LEGACY_VIEW: "courses-page-legacy-view",
@@ -185,6 +186,9 @@ export const COURSE_SETTINGS_HANDLES = {
   CERTIFICATE_CONFIGURE_BUTTON: "course-settings-card-certificate-configure-button",
   DEADLINE_CONFIGURE_BUTTON: "course-settings-card-deadline-configure-button",
   SETTINGS_CARD_MORE_TOGGLE: "course-settings-card-more-toggle",
+  SETTINGS_CARD_STATUS_SELECT: "course-settings-card-status-select",
+  SETTINGS_CARD_STATUS_INFO: "course-settings-card-status-info",
+  statusOption: (status: CourseStatus) => `course-settings-card-status-option-${status}`,
 } as const;
 
 export const COURSE_STATUS_HANDLES = {
@@ -234,7 +238,7 @@ export const COURSE_OVERVIEW_HANDLES = {
   EDIT_MEDIA_BUTTON: "course-overview-edit-media-button",
   EDIT_MEDIA_BUTTON_LABEL: "course-overview-edit-media-button-label",
   SETTINGS_DRAWER: "course-overview-settings-drawer",
-  settingsTab: (tab: string) => `course-overview-settings-tab-${tab}`,
+  settingsSection: (section: string) => `course-overview-settings-section-${section}`,
   AUTHOR_CARD: "course-overview-author-card",
   AUTHOR_TRANSFER_BUTTON: "course-overview-author-transfer-button",
   TRANSFER_OWNERSHIP_SELECT: "course-transfer-ownership-select",

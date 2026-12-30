@@ -1,8 +1,8 @@
 import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common";
-import { Worker } from "bullmq";
 
 import { MasterCourseService } from "src/courses/master-course/master-course.service";
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 
 import type { Job } from "bullmq";
 import type { MasterCourseExportJobData, MasterCourseSyncJobData } from "src/queue";
@@ -10,8 +10,8 @@ import type { MasterCourseExportJobData, MasterCourseSyncJobData } from "src/que
 @Injectable()
 export class MasterCourseWorker implements OnModuleDestroy {
   private readonly logger = new Logger(MasterCourseWorker.name);
-  private readonly exportWorker: Worker<MasterCourseExportJobData>;
-  private readonly syncWorker: Worker<MasterCourseSyncJobData>;
+  private readonly exportWorker: FailureReportingWorker<MasterCourseExportJobData>;
+  private readonly syncWorker: FailureReportingWorker<MasterCourseSyncJobData>;
 
   constructor(
     private readonly queueService: QueueService,
@@ -19,7 +19,7 @@ export class MasterCourseWorker implements OnModuleDestroy {
   ) {
     const connection = this.queueService.getConnection();
 
-    this.exportWorker = new Worker(
+    this.exportWorker = new FailureReportingWorker(
       QUEUE_NAMES.MASTER_COURSE_EXPORT,
       async (job: Job<MasterCourseExportJobData>) => {
         await this.masterCourseService.transferFromLegacyExportJob(job.data);
@@ -30,7 +30,7 @@ export class MasterCourseWorker implements OnModuleDestroy {
       },
     );
 
-    this.syncWorker = new Worker(
+    this.syncWorker = new FailureReportingWorker(
       QUEUE_NAMES.MASTER_COURSE_SYNC,
       async (job: Job<MasterCourseSyncJobData>) => {
         await this.masterCourseService.transferFromSyncJob(job.data);

@@ -9,10 +9,7 @@ import {
 } from "src/common/permissions/group-manager-scope.utils";
 import { hasPermission } from "src/common/permissions/permission.utils";
 import { currentLearningState } from "src/course-repetition/course-learning-state.sql";
-import {
-  learnerCourseVersionViewer,
-  resolvedCourseVersionId,
-} from "src/course-versions/course-version.sql";
+import { learnerCurrentRunVersionId } from "src/course-versions/course-version.sql";
 import { LocalizationService } from "src/localization/localization.service";
 import {
   chapters,
@@ -79,10 +76,7 @@ export class ReportRepository {
       SELECT COALESCE(SUM(ch.lesson_count), 0)::int
       FROM ${chapters} ch
       WHERE ch.course_id = ${courses.id}
-        AND ch.course_version_id = ${resolvedCourseVersionId(
-          courses.id,
-          learnerCourseVersionViewer(users.id),
-        )}
+        AND ch.course_version_id = ${learnerCurrentRunVersionId(courses.id, users.id)}
     )`;
 
     const completedLessonsQuery = sql<number>`(

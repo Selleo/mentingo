@@ -12,10 +12,10 @@ it("describes the guidance button on focus and dismisses it with Escape", async 
   const description = await screen.findByRole("tooltip");
   expect(button).toHaveAttribute("aria-describedby", description.id);
   expect(description).toHaveTextContent(
-    "We advise you to review outputs for accuracy and avoid inputting sensitive information.",
+    "Generated responses may contain errors, so we recommend verifying them.",
   );
   expect(description).toHaveTextContent(
-    "The platform provider may analyze the content of conversations",
+    "The content of queries may be analyzed by the provider of the Mentingo platform",
   );
   fireEvent.keyDown(document, { key: "Escape" });
   await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
@@ -28,6 +28,6 @@ it("opens from a tap without submitting the message", async () => {
   fireEvent.pointerDown(button, { pointerType: "touch" });
   fireEvent.click(button);
   expect(await screen.findByRole("tooltip")).not.toHaveTextContent(
-    "The platform provider may analyze the content of conversations",
+    "The content of queries may be analyzed by the provider of the Mentingo platform",
   );
 });

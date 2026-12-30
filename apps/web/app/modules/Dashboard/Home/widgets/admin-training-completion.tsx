@@ -11,11 +11,13 @@ import { COURSES_TABLE_PATH } from "~/modules/Courses/utils/coursesView";
 
 import { DASHBOARD_WIDGET_HANDLES } from "../../../../../e2e/data/dashboard/handles";
 import { DashboardWidgetQueryState } from "../components/DashboardWidgetQueryState";
+import { TrainingCompletionByCourse } from "../components/TrainingCompletionByCourse";
 import {
   DashboardWidgetCard,
   DashboardWidgetContent,
   DashboardWidgetHeader,
 } from "../components/WidgetCard";
+import { useDashboardReport } from "../hooks/useDashboardReport";
 import { DASHBOARD_WIDGET_REGISTRY } from "../widgetRegistry";
 
 import type { DashboardWidgetSize } from "../types";
@@ -36,16 +38,19 @@ export function WidgetAdminTrainingCompletion({
   const { data: stats, isLoading, isError, refetch } = useDashboardTrainingCompletion();
   const total = stats?.total ?? 0;
   const percentage = stats?.percentage ?? 0;
+  const { report, isLoading: isLoadingReport } = useDashboardReport();
+  const isWide = widgetSize === DASHBOARD_WIDGET_SIZES.THREE_BY_TWO;
+  const isWidgetLoading = isLoading || (isWide && isLoadingReport);
   const isCompact = widgetSize === DASHBOARD_WIDGET_SIZES.ONE_BY_ONE;
   const metadata = DASHBOARD_WIDGET_REGISTRY[DASHBOARD_WIDGET_TYPES.TRAINING_COMPLETION];
   const chartConfig = {
     completed: {
       label: t("dashboardHome.widgets.training_completion.completed"),
-      color: "var(--success-500)",
+      color: "var(--primary-700)",
     },
     inProgress: {
       label: t("dashboardHome.widgets.training_completion.inProgress"),
-      color: "var(--warning-500)",
+      color: "var(--primary-300)",
     },
     notStarted: {
       label: t("dashboardHome.widgets.training_completion.notStarted"),
@@ -59,10 +64,10 @@ export function WidgetAdminTrainingCompletion({
   }));
 
   const renderWidgetContent = () => {
-    if (isLoading || isError) {
+    if (isWidgetLoading || isError) {
       return (
         <DashboardWidgetQueryState
-          isLoading={isLoading}
+          isLoading={isWidgetLoading}
           isError={isError}
           onRetry={() => void refetch()}
         />
@@ -82,6 +87,10 @@ export function WidgetAdminTrainingCompletion({
           </Button>
         </div>
       );
+    }
+
+    if (isWide && report && report.breakdowns.courses.length > 0) {
+      return <TrainingCompletionByCourse courses={report.breakdowns.courses} />;
     }
 
     return (
@@ -168,7 +177,11 @@ export function WidgetAdminTrainingCompletion({
         iconClassName={metadata.iconClassName}
         iconContainerClassName={metadata.iconContainerClassName}
       />
-      <DashboardWidgetContent className="flex min-h-0 flex-col items-center justify-center !overflow-visible p-0">
+      <DashboardWidgetContent
+        className={cn("p-0", {
+          "flex min-h-0 flex-col items-center justify-center !overflow-visible": !isWide,
+        })}
+      >
         {renderWidgetContent()}
       </DashboardWidgetContent>
     </DashboardWidgetCard>

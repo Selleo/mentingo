@@ -183,11 +183,12 @@ export function LearningPathEnrollmentDrawer({
         <Button
           type="button"
           variant="outline"
-          size="icon"
+          size="sm"
+          className="gap-mds-8"
           disabled={isPending}
-          aria-label={t("learningPathsView.enrollment.manage")}
         >
-          <UserPlus className="size-4" />
+          <UserPlus className="size-4" aria-hidden />
+          {t("learningPathsView.enrollment.manage")}
         </Button>
       </DrawerTrigger>
       <DrawerContent className="bottom-0 left-auto right-0 top-0 mt-0 h-full w-full max-w-[960px] rounded-none border-l border-primary-100 bg-white p-0 shadow-xl [&>div:first-child]:hidden">

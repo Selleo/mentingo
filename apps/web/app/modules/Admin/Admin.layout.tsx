@@ -74,7 +74,7 @@ const AdminLayout = () => {
 
   return (
     <main
-      className={cn("max-h-dvh flex-1 overflow-y-auto bg-primary-50", {
+      className={cn("max-h-dvh flex-1 overflow-y-auto bg-mds-bg-page", {
         "bg-white p-0": isFullScreen,
       })}
     >

@@ -1,7 +1,7 @@
 import { Injectable, type OnModuleDestroy } from "@nestjs/common";
-import { Worker } from "bullmq";
 
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { MicrosoftCalendarOutboundService } from "../services/microsoft-calendar-outbound.service";
@@ -14,7 +14,9 @@ import type {
 
 @Injectable()
 export class MicrosoftCalendarSyncWorker implements OnModuleDestroy {
-  private readonly worker: Worker<MicrosoftCalendarSyncJobData | MicrosoftCalendarOutboundJobData>;
+  private readonly worker: FailureReportingWorker<
+    MicrosoftCalendarSyncJobData | MicrosoftCalendarOutboundJobData
+  >;
 
   constructor(
     queueService: QueueService,
@@ -22,14 +24,12 @@ export class MicrosoftCalendarSyncWorker implements OnModuleDestroy {
     private readonly microsoftCalendarService: MicrosoftCalendarService,
     private readonly outboundService: MicrosoftCalendarOutboundService,
   ) {
-    this.worker = new Worker<MicrosoftCalendarSyncJobData | MicrosoftCalendarOutboundJobData>(
-      QUEUE_NAMES.MICROSOFT_CALENDAR_SYNC,
-      (job) => this.processJob(job),
-      {
-        connection: queueService.getConnection(),
-        concurrency: process.env.NODE_ENV === "test" ? 1 : 5,
-      },
-    );
+    this.worker = new FailureReportingWorker<
+      MicrosoftCalendarSyncJobData | MicrosoftCalendarOutboundJobData
+    >(QUEUE_NAMES.MICROSOFT_CALENDAR_SYNC, (job) => this.processJob(job), {
+      connection: queueService.getConnection(),
+      concurrency: process.env.NODE_ENV === "test" ? 1 : 5,
+    });
   }
 
   private async processJob(job: {

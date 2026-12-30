@@ -34,6 +34,8 @@ import type { VideoCoverageSnapshotChange } from "~/components/VideoPlayer/video
 type VideoViewerOptions = {
   onVideoEnded?: (index: number | null) => void;
   videoTitle?: string;
+  /** Lets authors generate, edit and import the transcript under the player. */
+  canEditTranscript?: boolean;
   videoCoverageTracking?: {
     enabled: boolean;
     showCoverageMarkers?: boolean;
@@ -249,9 +251,22 @@ const VideoEditorView = ({ node, editor, getPos }: NodeViewProps) => {
   );
 };
 
+const VideoViewerTranscriptEditor = ({ attrs }: { attrs: VideoEmbedAttrs & { src: string } }) => {
+  const asset = videoAsset(attrs.src);
+  const { data } = useTranscript(asset, true);
+
+  if (!asset || !data) return null;
+
+  return (
+    <div className="mt-mds-12">
+      <TranscriptEditor videoId={asset.id} data={data} src={attrs.src} provider={attrs.provider} />
+    </div>
+  );
+};
+
 const VideoViewerView = ({ node, extension }: NodeViewProps) => {
   const attrs = normalizeVideoEmbedAttributes(node.attrs);
-  const { onVideoEnded, videoCoverageTracking, videoTitle } =
+  const { onVideoEnded, videoCoverageTracking, videoTitle, canEditTranscript } =
     extension.options as VideoViewerOptions;
 
   if (!attrs.src) return null;
@@ -296,6 +311,9 @@ const VideoViewerView = ({ node, extension }: NodeViewProps) => {
           onVideoActivated: videoCoverageTracking?.onVideoActivated,
         }}
       />
+      {canEditTranscript && attrs.sourceType === "internal" && (
+        <VideoViewerTranscriptEditor attrs={{ ...attrs, src: attrs.src }} />
+      )}
     </NodeViewWrapper>
   );
 };
@@ -458,6 +476,7 @@ export const VideoEmbedViewer = Node.create<VideoViewerOptions>({
     return {
       onVideoEnded: undefined,
       videoCoverageTracking: undefined,
+      canEditTranscript: false,
     };
   },
   addNodeView() {

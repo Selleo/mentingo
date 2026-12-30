@@ -45,6 +45,8 @@ When files are dragged into a rich-text editor, Mentingo asks the author to choo
 
 When an author imports a native course or learning-path package, Mentingo adds its referenced supported images to the Resource Library as private assets owned by the importing author. The author can then find and reuse them in authoring flows. If the import fails, Mentingo archives those library entries and removes their uploaded files.
 
+All versions of a course use the same assets. Starting a new version does not add copies to the library, and a lesson kept across versions is listed once in an asset's usages.
+
 Shared-course resource copies use a separate hidden state in the receiving tenant. They keep the shared course working but never appear in that tenant's Asset Library, including for administrators.
 
 When deleting an asset, Mentingo shows where it is used and asks for confirmation. Confirmed deletion archives the asset, removes explicit relations, and cleans up rich-text references so authors are not left with unmanaged links.

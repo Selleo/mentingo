@@ -4,11 +4,13 @@ import { useBreadcrumbsStore } from "~/components/TopBar/breadcrumbsStore";
 import { cn } from "~/lib/utils";
 
 import type { HTMLAttributes, ReactNode } from "react";
-import type { TopBarBreadcrumb } from "~/components/TopBar/TopBar.types";
+import type { TopBarBackHeader, TopBarBreadcrumb } from "~/components/TopBar/TopBar.types";
 
 type PageWrapperProps = HTMLAttributes<HTMLDivElement> & {
   /** Shown in the top bar of the layout; without them the bar shows the page name. */
   breadcrumbs?: TopBarBreadcrumb[];
+  /** Shown in the top bar instead of the breadcrumbs: a back button, a kicker and a title. */
+  topBarBackHeader?: TopBarBackHeader;
   isBarebones?: boolean;
   children: ReactNode;
   className?: string;
@@ -37,9 +39,27 @@ const usePageBreadcrumbs = (breadcrumbs: TopBarBreadcrumb[] | undefined) => {
   }, [breadcrumbsKey, setBreadcrumbs, clearBreadcrumbs]);
 };
 
+// Same content comparison as usePageBreadcrumbs: pages pass the back header as an inline object.
+const usePageBackHeader = (backHeader: TopBarBackHeader | undefined) => {
+  const setBackHeader = useBreadcrumbsStore((state) => state.setBackHeader);
+  const clearBackHeader = useBreadcrumbsStore((state) => state.clearBackHeader);
+  const backHeaderKey = backHeader ? JSON.stringify(backHeader) : null;
+
+  useEffect(() => {
+    if (!backHeaderKey) return;
+
+    const pageBackHeader: TopBarBackHeader = JSON.parse(backHeaderKey);
+
+    setBackHeader(pageBackHeader);
+
+    return () => clearBackHeader(pageBackHeader);
+  }, [backHeaderKey, setBackHeader, clearBackHeader]);
+};
+
 export const PageWrapper = ({
   className,
   breadcrumbs,
+  topBarBackHeader,
   isBarebones,
   children,
   rightSideContent,
@@ -50,6 +70,7 @@ export const PageWrapper = ({
   ...props
 }: PageWrapperProps) => {
   usePageBreadcrumbs(breadcrumbs);
+  usePageBackHeader(topBarBackHeader);
 
   const contentClasses = cn(
     "w-full",

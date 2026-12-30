@@ -17,7 +17,7 @@ const EXAMPLE_STUDENTS = [
 ];
 
 const TABLE_CARD_CLASS_NAME =
-  "w-full overflow-hidden rounded-lg border border-neutral-200 bg-white";
+  "w-full overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface";
 
 type ExampleTableProps = {
   selectedId?: string;
@@ -61,7 +61,7 @@ export const TableSection = () => (
       <ComponentExample
         label="Podstawowa"
         code={
-          '<div className="overflow-hidden rounded-lg border border-neutral-200 bg-white">\n  <Table>\n    <TableHeader>\n      <TableRow className="hover:bg-transparent">…</TableRow>\n    </TableHeader>\n    <TableBody>…</TableBody>\n  </Table>\n  <Pagination className="border-t" … />\n</div>'
+          '<div className="overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface">\n  <Table>\n    <TableHeader>\n      <TableRow className="hover:bg-transparent">…</TableRow>\n    </TableHeader>\n    <TableBody>…</TableBody>\n  </Table>\n  <Pagination className="border-t" … />\n</div>'
         }
         description="Karta tabeli na tle strony. Najedź na wiersz, żeby zobaczyć hover."
       >

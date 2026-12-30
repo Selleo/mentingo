@@ -56,6 +56,118 @@ const authoringPart = (
 });
 
 describe("AuthoringAssistantMessages", () => {
+  it("shows a grouped outline once without hiding other messages from the same tasks", () => {
+    const text = (taskId: string, suffix: string, body: string, sequence: number) =>
+      authoringPart(
+        "append",
+        "reply",
+        {
+          partId: `assistant:${taskId}:${suffix}`,
+          partKind: "text",
+          status: "completed",
+          taskId,
+          text: body,
+        },
+        sequence,
+      );
+    renderWith().render(
+      <AuthoringAssistantMessages
+        chatMessages={[
+          {
+            role: "assistant",
+            id: "reply",
+            metadata: { requestId: "append" },
+            parts: [
+              text("first", "route", "I will add two practice lessons.", 1),
+              text("first", "completion", "Ready for review.", 2),
+              text("second", "completion", "Ready for review.", 3),
+              text("second", "recovery", "One source is missing.", 4),
+              text("other", "completion", "Unrelated task finished.", 5),
+            ],
+          },
+        ]}
+        proposalGroups={[
+          {
+            requestId: "append",
+            taskId: "first",
+            proposalIds: ["one", "two"],
+            outlineTaskIds: ["first", "second"],
+            content: <div>Practice lessons</div>,
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByText("Practice lessons")).toBeVisible();
+    expect(screen.queryByText("Ready for review.")).not.toBeInTheDocument();
+    expect(screen.getByText("I will add two practice lessons.")).toBeVisible();
+    expect(screen.getByText("One source is missing.")).toBeVisible();
+    expect(screen.getByText("Unrelated task finished.")).toBeVisible();
+  });
+
+  it("folds searches and synthesis together without swallowing the reply or a later search", async () => {
+    const user = userEvent.setup();
+    const search = (
+      sequence: number,
+      status: "completed" | "failed" | "started",
+      name = "web_search",
+    ) =>
+      authoringPart(
+        "request-1",
+        "reply",
+        {
+          partId: `tool-${sequence}`,
+          partKind: "tool",
+          status: status === "started" ? "streaming" : status,
+          tool: {
+            toolCallId: `tool-${sequence}`,
+            toolName: name,
+            display: name === "research_synthesis" ? "2/2" : "Search",
+            status,
+            result: { query: `Internal query ${sequence}` },
+          },
+        },
+        sequence,
+      );
+    renderWith().render(
+      <AuthoringAssistantMessages
+        chatMessages={[
+          {
+            role: "assistant",
+            id: "reply",
+            metadata: { requestId: "request-1" },
+            parts: [
+              search(1, "failed"),
+              search(2, "completed"),
+              search(3, "completed", "research_synthesis"),
+              authoringPart(
+                "request-1",
+                "reply",
+                {
+                  partId: "answer",
+                  partKind: "text",
+                  status: "completed",
+                  text: "Here is the first example.",
+                },
+                4,
+              ),
+              search(5, "started"),
+            ],
+          },
+        ]}
+      />,
+    );
+    const summaries = screen.getAllByRole("status");
+    expect(summaries).toHaveLength(2);
+    expect(summaries[0]).toHaveTextContent("Some sources were unavailable");
+    expect(summaries[1]).toHaveTextContent("Searching the web");
+    expect(screen.getByText("Here is the first example.")).toBeVisible();
+    expect(screen.getByText("Internal query 2")).not.toBeVisible();
+    expect(screen.getByText("Source synthesis complete")).not.toBeVisible();
+    await user.click(summaries[0]);
+    expect(screen.getByText("Internal query 2")).toBeVisible();
+    expect(screen.getByText("Internal query 5")).not.toBeVisible();
+  });
+
   it("renders paginated selected-source reads once after replaying the conversation", () => {
     renderWith().render(
       <AuthoringAssistantMessages
@@ -198,9 +310,11 @@ describe("AuthoringAssistantMessages", () => {
     expect(request).toHaveTextContent("manager-guide.pdf");
     const content = screen.getByTestId("course-authoring-request-content-request-1");
     expect(content).not.toHaveClass("px-4", "py-2", "bg-primary-100");
-    expect(content.querySelector(".bg-primary-100")).toHaveClass("px-4", "py-2");
-    expect(screen.getAllByTestId("course-authoring-message-attachments")).toHaveLength(1);
-    expect(screen.getByText("Use the uploaded guide")).toHaveClass("text-foreground");
+    const bubble = screen.getByText("Use the uploaded guide");
+    const attachments = screen.getByTestId("course-authoring-message-attachments");
+    expect(content).toContainElement(attachments);
+    expect(bubble).not.toContainElement(attachments);
+    expect(bubble).toHaveClass("text-foreground", "bg-primary-50", "px-4", "py-3");
     expect(screen.getByText("manager-guide.pdf")).toHaveClass("font-medium");
   });
 
@@ -719,9 +833,8 @@ describe("AuthoringAssistantMessages", () => {
 
     const status = screen.getByRole("status");
     expect(status).toHaveTextContent("Working on your request");
-    expect(status.querySelector(".loading-text-shimmer")).toHaveTextContent(
-      "Working on your request",
-    );
+    expect(status.closest("[data-request-id]")).toHaveAttribute("data-request-id", "request-1");
+    expect(status).toHaveTextContent("0:00");
   });
 
   it("keeps concurrent live work inside its request response", () => {
@@ -1109,10 +1222,10 @@ describe("AuthoringAssistantMessages", () => {
     );
     expect(screen.getAllByText("Assistant")).toHaveLength(2);
     expect(transcriptText.indexOf("Checking your request and course context")).toBeLessThan(
-      transcriptText.indexOf("Search the web?"),
+      transcriptText.indexOf("Enable web search?"),
     );
     expect(transcriptText.indexOf("Here is the result.")).toBeLessThan(
-      transcriptText.indexOf("Search the web?"),
+      transcriptText.indexOf("Enable web search?"),
     );
     expect(transcriptText).not.toContain(question.prompt);
     expect(transcriptText).not.toContain(question.reason);
@@ -1137,6 +1250,7 @@ describe("AuthoringAssistantMessages", () => {
     await user.click(allowButton);
     expect(onAnswerQuestion).toHaveBeenCalledWith(question, "allow");
     expect(await screen.findByRole("status")).toHaveTextContent("Web search allowed");
+    expect(screen.queryByText("Enable web search?")).toBeNull();
     expect(screen.queryByRole("button", { name: "Allow" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Deny" })).not.toBeInTheDocument();
   });
@@ -1365,6 +1479,9 @@ describe("AuthoringAssistantMessages", () => {
     );
 
     const planToggle = screen.getByRole("button", { name: /^Plan/ });
+    expect(planToggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText("Confirm the title")).not.toBeInTheDocument();
+    await userEvent.click(planToggle);
     expect(planToggle).toHaveAttribute("aria-expanded", "true");
     expect(planToggle).toHaveTextContent("2 steps");
     expect(screen.getByText("Confirm the title")).toBeVisible();
@@ -1413,7 +1530,7 @@ describe("AuthoringAssistantMessages", () => {
         />,
       );
       expect(screen.getByText("Enable deep research?")).toBeInTheDocument();
-      expect(screen.queryByText("Search the web?")).not.toBeInTheDocument();
+      expect(screen.queryByText("Enable web search?")).not.toBeInTheDocument();
       await user.click(screen.getByRole("button", { name: answer === "allow" ? "Allow" : "Deny" }));
       expect(onAnswerQuestion).toHaveBeenCalledWith(question, answer);
       expect(
@@ -1626,6 +1743,7 @@ describe("AuthoringAssistantMessages", () => {
       />,
     );
 
+    expect(screen.getByText("Assistant")).toBeVisible();
     expect(screen.getByText("Question 1 of 2")).toBeVisible();
     expect(screen.getByText(first.prompt)).toBeVisible();
     expect(screen.queryByText(second.prompt)).not.toBeInTheDocument();
@@ -1668,6 +1786,8 @@ describe("AuthoringAssistantMessages", () => {
     await user.keyboard("d");
     const answer = screen.getByRole("textbox", { name: "Your answer" });
     expect(answer).toHaveFocus();
+    expect(answer).toHaveAttribute("rows", "1");
+    expect(answer).toHaveAccessibleDescription("Enter to send · Shift+Enter for a new line");
     await user.type(answer, "Team leads{Enter}");
     expect(onAnswerQuestion).toHaveBeenCalledWith(question, "Team leads");
     expect(await screen.findByText("Team leads", { exact: true })).toBeVisible();
@@ -1921,6 +2041,7 @@ describe("AuthoringAssistantMessages", () => {
       />,
     );
 
+    await userEvent.click(screen.getByRole("button", { name: /^Plan/ }));
     const transcript = screen.getByTestId("course-authoring-assistant-messages").textContent ?? "";
     expect(transcript.indexOf("I will prepare it.")).toBeLessThan(transcript.indexOf("Plan steps"));
     expect(transcript.indexOf("Plan steps")).toBeLessThan(transcript.indexOf("Changes are ready."));
@@ -1999,7 +2120,7 @@ describe("AuthoringAssistantMessages", () => {
     expect(screen.getByText("Drafting")).toBeInTheDocument();
   });
 
-  it("shows web tool failures and result counts without a raw status badge", () => {
+  it("keeps a failed lesson visible in the summary and search counts in details", async () => {
     renderWith().render(
       <AuthoringAssistantMessages
         chatMessages={[
@@ -2052,6 +2173,9 @@ describe("AuthoringAssistantMessages", () => {
       />,
     );
 
+    const summary = screen.getByRole("status");
+    expect(summary).toHaveTextContent(/Generating lesson.*failed/);
+    await userEvent.setup().click(summary);
     const done = screen.getByTestId("course-authoring-tool-tool-done");
     expect(done).toHaveTextContent("Searched the web");
     expect(done).toHaveTextContent("6 sources");
@@ -2133,4 +2257,29 @@ describe("AuthoringAssistantMessages", () => {
     await userEvent.setup().click(screen.getByRole("button", { name: "Try again" }));
     expect(onRetryChat).toHaveBeenCalled();
   });
+});
+
+it("renders an inline preview in place of its text part, without a separate header", () => {
+  renderWith().render(
+    <AuthoringAssistantMessages
+      chatMessages={[
+        {
+          id: "reply",
+          role: "assistant",
+          metadata: { requestId: "req", turnStatus: "completed", updatedSequence: 2 },
+          parts: [
+            authoringPart(
+              "req",
+              "reply",
+              { partId: "picture", partKind: "text", status: "completed", text: "Podgląd grafik" },
+              2,
+            ),
+          ],
+        },
+      ]}
+      previewByPartId={new Map([["picture", <span key="photo">Selected photo</span>]])}
+    />,
+  );
+  expect(screen.getByText("Selected photo")).toBeVisible();
+  expect(screen.queryByText("Podgląd grafik")).toBeNull();
 });

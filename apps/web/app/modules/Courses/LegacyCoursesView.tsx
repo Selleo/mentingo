@@ -8,7 +8,6 @@ import { useCategories, useCurrentUser } from "~/api/queries";
 import { useAvailableCourses } from "~/api/queries/useAvailableCourses";
 import { Icon } from "~/components/Icon";
 import { PageWrapper } from "~/components/PageWrapper";
-import { COURSES_TABLE_PERMISSIONS } from "~/config/routeAccessConfig";
 import { usePermissions } from "~/hooks/usePermissions";
 import { ADD_COURSE_FROM_CATALOGUE_PATH } from "~/modules/Admin/AddCourse/utils/addCourseOrigin";
 import Loader from "~/modules/common/Loader/Loader";
@@ -18,10 +17,7 @@ import {
   SearchFilter,
 } from "~/modules/common/SearchFilter/SearchFilter";
 import { CourseList } from "~/modules/Courses/components/CourseList";
-import {
-  COURSES_VIEW_ACTIONS_CLASS_NAME,
-  CoursesViewToggle,
-} from "~/modules/Courses/components/CoursesViewToggle";
+import { CoursesViewToggle } from "~/modules/Courses/components/CoursesViewToggle";
 import { CreateCourseButton } from "~/modules/Courses/components/CreateCourseButton";
 import { StudentsCurses } from "~/modules/Courses/components/StudentsCurses";
 import { COURSES_VIEWS } from "~/modules/Courses/utils/coursesView";
@@ -37,9 +33,6 @@ const DEFAULT_STATE = { searchTitle: undefined, sort: "title", category: undefin
 const LegacyCoursesView = () => {
   const { hasAccess: canUpdateLearningProgress } = usePermissions({
     required: PERMISSIONS.LEARNING_PROGRESS_UPDATE,
-  });
-  const { hasAccess: canOpenCoursesTable } = usePermissions({
-    required: COURSES_TABLE_PERMISSIONS,
   });
   const { hasAccess: canCreateCourse } = usePermissions({
     required: PERMISSIONS.COURSE_CREATE,
@@ -156,6 +149,7 @@ const LegacyCoursesView = () => {
         className="flex h-auto flex-1 flex-col gap-y-12"
         data-testid={COURSES_PAGE_HANDLES.LEGACY_VIEW}
       >
+        <CoursesViewToggle active={COURSES_VIEWS.CATALOGUE} />
         {canUpdateLearningProgress && <StudentsCurses />}
         <div className="flex flex-col">
           <div className="flex flex-col lg:p-0">
@@ -178,15 +172,12 @@ const LegacyCoursesView = () => {
                 isLoading={isCategoriesLoading}
               />
 
-              <div className={COURSES_VIEW_ACTIONS_CLASS_NAME}>
-                {canOpenCoursesTable && <CoursesViewToggle active={COURSES_VIEWS.CATALOGUE} />}
-                {canCreateCourse && (
-                  <CreateCourseButton
-                    testId={COURSES_PAGE_HANDLES.CATALOGUE_CREATE_BUTTON}
-                    to={ADD_COURSE_FROM_CATALOGUE_PATH}
-                  />
-                )}
-              </div>
+              {canCreateCourse && (
+                <CreateCourseButton
+                  testId={COURSES_PAGE_HANDLES.CATALOGUE_CREATE_BUTTON}
+                  to={ADD_COURSE_FROM_CATALOGUE_PATH}
+                />
+              )}
             </div>
           </div>
           <div

@@ -4,11 +4,11 @@ import {
   Logger,
   type OnModuleDestroy,
 } from "@nestjs/common";
-import { Worker } from "bullmq";
 
 import { COURSE_DUPLICATION_JOB_NAME } from "src/courses/duplication/course-duplication.queue.service";
 import { CourseDuplicationService } from "src/courses/duplication/course-duplication.service";
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import type { Job } from "bullmq";
@@ -17,14 +17,14 @@ import type { CourseDuplicationJobData } from "src/queue";
 @Injectable()
 export class CourseDuplicationWorker implements OnModuleDestroy {
   private readonly logger = new Logger(CourseDuplicationWorker.name);
-  private readonly worker: Worker<CourseDuplicationJobData>;
+  private readonly worker: FailureReportingWorker<CourseDuplicationJobData>;
 
   constructor(
     private readonly queueService: QueueService,
     private readonly courseDuplicationService: CourseDuplicationService,
     private readonly tenantDbRunnerService: TenantDbRunnerService,
   ) {
-    this.worker = new Worker<CourseDuplicationJobData>(
+    this.worker = new FailureReportingWorker<CourseDuplicationJobData>(
       QUEUE_NAMES.COURSE_DUPLICATION,
       (job) => this.handleCourseDuplication(job),
       {

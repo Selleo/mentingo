@@ -1,41 +1,48 @@
 import { useTranslation } from "react-i18next";
 
+import {
+  getSegmentedControlItemClassName,
+  SegmentedControlCount,
+  segmentedControlClassName,
+} from "~/components/ui/segmented-control";
 import { TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { cn } from "~/lib/utils";
 
-import { tabClassName } from "../utils/competenciesWorkspace.utils";
-
-import type { WorkspaceTab } from "../utils/competenciesWorkspace.utils";
-import type { LucideIcon } from "lucide-react";
+import type { WorkspaceTab, WorkspaceTabItem } from "../utils/competenciesWorkspace.utils";
 
 type CompetenciesWorkspaceTabsProps = {
-  tabs: { value: WorkspaceTab; label: string; icon: LucideIcon; testId: string; count?: number }[];
+  tabs: WorkspaceTabItem[];
+  activeTab: WorkspaceTab;
 };
 
-export function CompetenciesWorkspaceTabs({ tabs }: CompetenciesWorkspaceTabsProps) {
+/** Sections of the workspace. Renders nothing when the person has only one. */
+export function CompetenciesWorkspaceTabs({ tabs, activeTab }: CompetenciesWorkspaceTabsProps) {
   const { t } = useTranslation();
+  if (tabs.length < 2) return null;
+
   return (
-    <div className="mb-6 overflow-x-auto border-b border-neutral-200">
-      <TabsList
-        aria-label={t("competencies.title")}
-        className="h-auto min-w-max justify-start gap-6 rounded-none bg-transparent p-0"
-      >
-        {tabs.map((item) => (
+    <TabsList
+      aria-label={t("competencies.title")}
+      className={cn(segmentedControlClassName, "mb-mds-24 justify-start")}
+    >
+      {tabs.map(({ value, label, icon: Icon, testId, count }) => {
+        const isActive = value === activeTab;
+        return (
           <TabsTrigger
-            key={item.value}
-            className={tabClassName}
-            value={item.value}
-            data-testid={item.testId}
-          >
-            <item.icon className="size-4 shrink-0" aria-hidden="true" />
-            {item.label}
-            {Boolean(item.count) && (
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-warning-400 px-1.5 text-xs font-semibold text-neutral-950">
-                {item.count}
-              </span>
+            key={value}
+            value={value}
+            data-testid={testId}
+            className={cn(
+              getSegmentedControlItemClassName(isActive),
+              "py-0 data-[state=active]:bg-primary-100 data-[state=active]:text-primary-700 data-[state=active]:shadow-none",
             )}
+          >
+            <Icon aria-hidden />
+            <span className="sr-only md:not-sr-only">{label}</span>
+            {count !== undefined && <SegmentedControlCount>{count}</SegmentedControlCount>}
           </TabsTrigger>
-        ))}
-      </TabsList>
-    </div>
+        );
+      })}
+    </TabsList>
   );
 }

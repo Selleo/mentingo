@@ -21,6 +21,9 @@ type Props = {
   streaming: boolean;
   applying: boolean;
   applyDisabled: boolean;
+  canRefine: boolean;
+  excludedCount: number;
+  removalCount: number;
   requiresAssessmentAcknowledgement: boolean;
   assessmentConfirmationOpen: boolean;
   onAssessmentConfirmationOpenChange: (open: boolean) => void;
@@ -41,6 +44,9 @@ export const CurriculumReviewBar = ({
   streaming,
   applying,
   applyDisabled,
+  canRefine,
+  excludedCount,
+  removalCount,
   requiresAssessmentAcknowledgement,
   assessmentConfirmationOpen,
   onAssessmentConfirmationOpenChange,
@@ -66,20 +72,34 @@ export const CurriculumReviewBar = ({
 
   return (
     <div
-      className="sticky top-0 z-20 flex flex-col gap-y-3 border-b border-gray-200 bg-white/95 px-4 py-3 backdrop-blur-sm"
+      className="relative z-20 space-y-3 rounded-mds-card border border-mds-border bg-mds-bg-surface p-mds-12 shadow-sm sm:p-4 lg:sticky lg:top-0"
       data-testid="course-authoring-review-bar"
       role="region"
       aria-label={t(titleKey)}
     >
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-full max-sm:pe-mds-40 sm:basis-48">
           <h2 className="h6 flex items-center gap-2 text-neutral-950">
             {streaming && <LoaderCircle className="size-4 animate-spin text-primary-700" />}
             {streaming ? t("courseAuthoring.reviewMode.drafting") : t(titleKey)}
           </h2>
-          <p className="body-sm text-neutral-600">{description}</p>
+          <p className="body-sm text-mds-text-secondary">{description}</p>
         </div>
 
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="max-sm:absolute max-sm:end-mds-8 max-sm:top-mds-8"
+          aria-label={t("courseAuthoring.reviewMode.exit")}
+          title={t("courseAuthoring.reviewMode.exit")}
+          disabled={applying}
+          onClick={onExit}
+        >
+          <X className="size-4" />
+        </Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         {totalChanges > 1 && (
           <div className="flex items-center gap-1">
             <Button
@@ -117,10 +137,10 @@ export const CurriculumReviewBar = ({
           {t("courseAuthoring.reviewMode.changesOnly")}
         </label>
 
-        <div className="flex items-center gap-2">
+        <div className="flex max-w-full flex-wrap items-center gap-2 max-sm:w-full max-sm:[&>button]:grow max-sm:[&>button]:px-mds-12 max-sm:[&>button]:whitespace-normal sm:ml-auto">
           {!readOnly && (
             <>
-              {!outlineOnly && (
+              {!outlineOnly && canRefine && (
                 <DialogTrigger asChild>
                   <Button type="button" variant="outline" className="gap-1.5" disabled={applying}>
                     <PencilLine className="size-4" aria-hidden="true" />
@@ -128,7 +148,7 @@ export const CurriculumReviewBar = ({
                   </Button>
                 </DialogTrigger>
               )}
-              <Button type="button" variant="outline" disabled={applying} onClick={onDiscard}>
+              <Button type="button" variant="ghost" disabled={applying} onClick={onDiscard}>
                 {t("courseAuthoring.reviewMode.discard")}
               </Button>
               <Dialog
@@ -193,18 +213,25 @@ export const CurriculumReviewBar = ({
               </Dialog>
             </>
           )}
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label={t("courseAuthoring.reviewMode.exit")}
-            title={t("courseAuthoring.reviewMode.exit")}
-            onClick={onExit}
-          >
-            <X className="size-4" />
-          </Button>
         </div>
       </div>
+      {!readOnly && (excludedCount > 0 || removalCount > 0) && (
+        <div
+          aria-live="polite"
+          className="body-sm flex flex-wrap gap-x-4 border-t border-mds-border-quiet pt-2"
+        >
+          {removalCount > 0 && (
+            <span className="text-error-700">
+              {t("courseAuthoring.reviewMode.removalCount", { count: removalCount })}
+            </span>
+          )}
+          {excludedCount > 0 && (
+            <span className="text-warning-800">
+              {t("courseAuthoring.reviewMode.excludedCount", { count: excludedCount })}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 };

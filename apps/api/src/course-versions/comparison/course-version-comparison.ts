@@ -6,6 +6,8 @@ import {
 import { isEqual, isPlainObject } from "lodash";
 import { match } from "ts-pattern";
 
+import { EMBED_RESOURCE_CONTENT_TYPE } from "src/lesson/repositories/lesson.constants";
+
 import {
   DERIVED_MARKUP_ATTRIBUTES,
   LESSON_CONTENT_SNAPSHOT_KEYS,
@@ -29,6 +31,7 @@ import type { UUIDType } from "src/common";
 import type { SourceSnapshot } from "src/course-transfer/types/course-transfer-graph.types";
 
 type SnapshotRow = Record<string, unknown>;
+type LessonResourceRow = SourceSnapshot["lessonResources"][number];
 type ContentSource = (typeof LESSON_CONTENT_SNAPSHOT_KEYS)[number] | "aiMentorDocuments";
 
 type KeyedRow = { source: ContentSource | "lessons" | "chapters"; row: SnapshotRow; key: string };
@@ -235,9 +238,10 @@ const collectLessonRows = (snapshot: SourceSnapshot, lessonId: string) => {
     const document = (snapshot.aiMentorDocuments as unknown as SnapshotRow[]).find(
       ({ id }) => id === link.documentId,
     );
-    if (!document || sourceByRow.has(document)) continue;
+    const linkParent = parentByRow.get(link);
+    if (!document || !linkParent || sourceByRow.has(document)) continue;
     sourceByRow.set(document, "aiMentorDocuments");
-    parentByRow.set(document, { field: "aiMentorDocumentLinkId", id: String(link.id) });
+    parentByRow.set(document, linkParent);
   }
 
   return { sourceByRow, parentByRow };
@@ -318,6 +322,17 @@ const describeLessonContent = (
   }));
 };
 
+/** Embedded pages are the same only when they also open in fullscreen the same way. */
+const describeAttachedResource = (
+  resource: LessonResourceRow["resource"],
+  relation: LessonResourceRow["relation"],
+) => {
+  const attachment = `${relation.relationshipType}:${resource.reference}`;
+  if (resource.contentType !== EMBED_RESOURCE_CONTENT_TYPE) return attachment;
+
+  return `${attachment}:fullscreen=${Boolean(resource.metadata?.allowFullscreen)}`;
+};
+
 const describeVersion = (snapshot: SourceSnapshot): DescribedVersion => {
   const textTokenById = buildResourceTokens(snapshot);
   const chaptersByLineage = new Map<string, SnapshotRow>();
@@ -347,7 +362,7 @@ const describeVersion = (snapshot: SourceSnapshot): DescribedVersion => {
     const attachedMedia = [
       ...snapshot.lessonResources
         .filter(({ relation }) => relation.entityId === lesson.id)
-        .map(({ resource, relation }) => `${relation.relationshipType}:${resource.reference}`),
+        .map(({ resource, relation }) => describeAttachedResource(resource, relation)),
       ...snapshot.questionResources
         .filter(({ relation }) => questionIds.has(relation.entityId))
         .map(

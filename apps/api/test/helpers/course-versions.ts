@@ -17,7 +17,9 @@ import {
   assessmentQuestionBlankAnswerSets,
   assessmentQuestionBlanks,
   assessmentQuestionChoiceOptions,
+  assessmentQuestionMatchingPairs,
   assessmentQuestions,
+  assessmentQuestionTrueFalseStatements,
   assessments,
   chapters,
   courseLearningStates,
@@ -167,6 +169,13 @@ export const createCourseVersionHelpers = ({
       .set("Cookie", learner.cookies)
       .expect(expectedStatus);
 
+  const repeatCourse = (learner: SignedInUser, courseId: UUIDType, currentStateId: UUIDType) =>
+    request(server())
+      .post(`/api/course/${courseId}/repeat`)
+      .set("Cookie", learner.cookies)
+      .send({ currentStateId })
+      .expect(201);
+
   const forceSwitch = (
     actor: SignedInUser,
     courseId: UUIDType,
@@ -207,6 +216,21 @@ export const createCourseVersionHelpers = ({
       .query({ language: SUPPORTED_LANGUAGES.EN })
       .set("Cookie", actor.cookies)
       .expect(200);
+
+  /** Publishes the next version with the given lesson changed, so learners who switch redo it. */
+  const arrangeVersionWithChangedLessonPublished = async (
+    author: SignedInUser,
+    courseId: UUIDType,
+    lessonLineageId: UUIDType,
+  ) => {
+    const draft = await startDraftAndFindIt(author, courseId);
+    const changedLesson = await findLessonOfVersion(draft.versionId, lessonLineageId);
+    await arrangeDraftLessonReworded(changedLesson.id, "Changed lesson title");
+    await arrangeLessonAddedToDraft(draft.chapters[0].id);
+    await publishDraft(author, courseId);
+
+    return { draftVersionId: draft.versionId };
+  };
 
   const arrangeStructuralVersionPublished = async (author: SignedInUser, courseId: UUIDType) => {
     const draft = await startDraftAndFindIt(author, courseId);
@@ -315,6 +339,78 @@ export const createCourseVersionHelpers = ({
           label: `${label} (pl)`,
         })),
       );
+    });
+
+  const arrangeQuizWithStatementAndPairFeedback = (lessonId: UUIDType) =>
+    runInTenant(async () => {
+      const { assessment } = await createQuizAssessmentFactory(db).create({ lessonId });
+      const title = buildJsonbFieldWithMultipleEntries({
+        [SUPPORTED_LANGUAGES.EN]: "Animal sounds",
+      });
+      const common = {
+        assessmentId: assessment.id,
+        gradingMode: ASSESSMENT_GRADING_MODES.AUTOMATIC,
+        prompt: title,
+        title,
+      };
+      const [statement, matching] = await db
+        .insert(assessmentQuestions)
+        .values([
+          { ...common, questionType: ASSESSMENT_QUESTION_TYPES.TRUE_OR_FALSE, displayOrder: 2 },
+          { ...common, questionType: ASSESSMENT_QUESTION_TYPES.MATCHING, displayOrder: 3 },
+        ])
+        .returning();
+      const answer = { language: SUPPORTED_LANGUAGES.EN, displayOrder: 1 };
+      await db.insert(assessmentQuestionTrueFalseStatements).values({
+        ...answer,
+        questionId: statement.id,
+        statement: "Dogs bark",
+        correctValue: true,
+        feedback: "Dogs bark.",
+      });
+      await db.insert(assessmentQuestionMatchingPairs).values([
+        {
+          ...answer,
+          questionId: matching.id,
+          prompt: "Cat",
+          match: "Meow",
+          feedback: "Cats meow.",
+        },
+        { ...answer, questionId: matching.id, displayOrder: 2, prompt: "Dog", match: "Woof" },
+      ]);
+    });
+
+  const setQuizFeedback = (lessonId: UUIDType, feedback: { statement: string; pair: string }) =>
+    runInTenant(async () => {
+      const statements = assessmentQuestionTrueFalseStatements;
+      const pairs = assessmentQuestionMatchingPairs;
+      await db
+        .update(statements)
+        .set({ feedback: feedback.statement })
+        .where(inArray(statements.questionId, questionIdsOfLesson(lessonId)));
+      await db
+        .update(pairs)
+        .set({ feedback: feedback.pair })
+        .where(
+          and(inArray(pairs.questionId, questionIdsOfLesson(lessonId)), eq(pairs.displayOrder, 1)),
+        );
+    });
+
+  const findQuizFeedback = (lessonId: UUIDType) =>
+    runInTenant(async () => {
+      const statements = assessmentQuestionTrueFalseStatements;
+      const pairs = assessmentQuestionMatchingPairs;
+      const [statement] = await db
+        .select({ feedback: statements.feedback })
+        .from(statements)
+        .where(inArray(statements.questionId, questionIdsOfLesson(lessonId)));
+      const [pair] = await db
+        .select({ feedback: pairs.feedback })
+        .from(pairs)
+        .where(
+          and(inArray(pairs.questionId, questionIdsOfLesson(lessonId)), eq(pairs.displayOrder, 1)),
+        );
+      return { statement: statement.feedback, pair: pair.feedback };
     });
 
   const arrangeDraftChoiceOptionRelabeled = (
@@ -442,6 +538,15 @@ export const createCourseVersionHelpers = ({
         .orderBy(asc(chapters.displayOrder), asc(lessons.displayOrder)),
     );
 
+  /** The copy of a lesson that the given version holds. */
+  const findLessonOfVersion = async (versionId: UUIDType, lessonLineageId: UUIDType) => {
+    const versionLessons = await findVersionLessons(versionId);
+    const lesson = versionLessons.find(({ lineageId }) => lineageId === lessonLineageId);
+    if (!lesson) throw new Error(`Version ${versionId} has no lesson of ${lessonLineageId}`);
+
+    return lesson;
+  };
+
   const findCourseVersions = (courseId: UUIDType) =>
     runInTenant(() =>
       db
@@ -501,10 +606,14 @@ export const createCourseVersionHelpers = ({
     arrangeLearnerWhoHasNotStarted,
     arrangeLearnerWithCompletedLessons,
     arrangeStructuralVersionPublished,
+    arrangeVersionWithChangedLessonPublished,
     arrangeDraftLessonReworded,
     arrangeLessonAddedToDraft,
     arrangeLegacyBlanksQuiz,
     arrangeBilingualChoiceQuiz,
+    arrangeQuizWithStatementAndPairFeedback,
+    setQuizFeedback,
+    findQuizFeedback,
     arrangeDraftChoiceOptionRelabeled,
     arrangeResourceAttachedToLesson,
     arrangeLibraryAsset,
@@ -524,10 +633,12 @@ export const createCourseVersionHelpers = ({
     fetchDraftChanges,
     fetchMyVersion,
     switchToNewestVersion,
+    repeatCourse,
     forceSwitch,
     removeChapter,
     findVersionChapters,
     findVersionLessons,
+    findLessonOfVersion,
     findCourseVersions,
     findVersionRevisions,
     findLearnerRuns,

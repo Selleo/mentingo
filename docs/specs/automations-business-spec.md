@@ -31,7 +31,7 @@ Administrators can maintain timely, relevant communication without sending each 
 
 ## How It Works
 
-An administrator opens the Automations workspace, chooses an event, configures the email steps and recipients, then enables the workflow. Mentingo reacts to matching events, prepares recipient-specific content, and records the outcome for review.
+An administrator opens the Automations workspace, chooses an event, configures the email steps and recipients, then enables the workflow. The list shows each automation as a rule with its event, number of emails and an on/off switch; a workflow with unapplied changes cannot be switched on. Mentingo reacts to matching events, prepares recipient-specific content, and records the outcome for review.
 
 Course completion has one shared condition: “Learner completed a course” (“Uczestnik ukończył kurs”). Each email action chooses the completing learner or administrators who opted into completion notifications in that organization. The default learner and administrator workflows use this same condition while retaining their separate templates, activation settings, and audiences. Existing saved administrator workflows keep their configured templates, mappings, and explicitly selected recipients; opening and saving them uses the shared condition rather than introducing a second administrator-only condition.
 

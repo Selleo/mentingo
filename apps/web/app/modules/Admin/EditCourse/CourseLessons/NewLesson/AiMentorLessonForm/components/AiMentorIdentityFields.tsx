@@ -24,6 +24,8 @@ type AiMentorIdentityFieldsProps = {
   onRemoveAvatar: () => void;
   baseLanguageTitle?: string;
   baseLanguageName?: string;
+  /** The title is edited elsewhere, e.g. in place on the lesson page: show the mentor only. */
+  hideTitle?: boolean;
 };
 
 export const AiMentorIdentityFields = ({
@@ -34,32 +36,35 @@ export const AiMentorIdentityFields = ({
   onRemoveAvatar,
   baseLanguageTitle,
   baseLanguageName,
+  hideTitle = false,
 }: AiMentorIdentityFieldsProps) => {
   const { t } = useTranslation();
   const safeAvatarPreview = useRichTextMediaUrl(avatarPreview ?? undefined);
 
   return (
     <div className="flex flex-col-reverse gap-2 lg:flex-row lg:items-center lg:gap-4">
-      <div className="flex flex-1 flex-col">
-        <div className="flex items-center">
-          <span className="mr-1 text-red-500">*</span>
-          <Label htmlFor="title" className="mr-2">
-            {t("adminCourseView.curriculum.lesson.field.title")}
-          </Label>
+      {!hideTitle && (
+        <div className="flex flex-1 flex-col">
+          <div className="flex items-center">
+            <span className="mr-1 text-red-500">*</span>
+            <Label htmlFor="title" className="mr-2">
+              {t("adminCourseView.curriculum.lesson.field.title")}
+            </Label>
+          </div>
+          <FormTextField
+            data-testid={AI_MENTOR_LESSON_FORM_HANDLES.TITLE_INPUT}
+            control={control}
+            name="title"
+            id="title"
+            placeholder={
+              baseLanguageTitle || t("adminCourseView.curriculum.lesson.placeholder.title")
+            }
+            className="mb-4"
+          />
         </div>
-        <FormTextField
-          data-testid={AI_MENTOR_LESSON_FORM_HANDLES.TITLE_INPUT}
-          control={control}
-          name="title"
-          id="title"
-          placeholder={
-            baseLanguageTitle || t("adminCourseView.curriculum.lesson.placeholder.title")
-          }
-          className="mb-4"
-        />
-      </div>
+      )}
 
-      <Separator orientation="vertical" className="lg:h-14" />
+      {!hideTitle && <Separator orientation="vertical" className="lg:h-14" />}
 
       <div className="flex gap-2">
         <div className="relative size-12">

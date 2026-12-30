@@ -29,9 +29,9 @@ export function DataTableSelectionBar({
       )}
     >
       <div className="overflow-hidden">
-        <div className="flex items-center gap-3 border-t border-neutral-200 bg-primary-50 p-2">
+        <div className="mb-mds-8 flex items-center gap-mds-12 rounded-mds-card border border-primary-700 bg-mds-bg-surface p-mds-8">
           {children}
-          <span data-testid={countTestId} className="text-sm font-medium text-neutral-700">
+          <span data-testid={countTestId} className="text-sm font-semibold text-mds-text">
             {t("common.dataTable.selectedCount", { count: selectedCount })}
           </span>
         </div>

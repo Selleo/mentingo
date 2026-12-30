@@ -19,6 +19,7 @@ import { WsAuthenticationException } from "src/websocket/guards/ws-authenticatio
 import { WsJwtGuard } from "src/websocket/guards/ws-jwt.guard";
 import { AuthenticatedSocket } from "src/websocket/websocket.types";
 
+import { CourseAuthoringBackgroundService } from "./course-authoring-background.service";
 import { CourseAuthoringContextBridgeService } from "./course-authoring-context-bridge.service";
 import { CourseAuthoringSessionService } from "./course-authoring-session.service";
 import { LumaService } from "./luma.service";
@@ -57,6 +58,7 @@ export class CourseAuthoringGateway implements OnGatewayDisconnect, OnModuleDest
     private readonly tenants: TenantDbRunnerService,
     private readonly authentication: WsJwtGuard,
     private readonly contextBridge: CourseAuthoringContextBridgeService,
+    private readonly background: CourseAuthoringBackgroundService,
   ) {}
   /** Joins a socket to one session stream after validating its tenant and cursor. */
 
@@ -107,7 +109,10 @@ export class CourseAuthoringGateway implements OnGatewayDisconnect, OnModuleDest
         } else {
           this.emit(socket, "authoring.snapshot", snapshot);
         }
-        if (startStream) void this.consume(key, subscription);
+        if (startStream) {
+          this.background.attach(subscription);
+          void this.consume(key, subscription);
+        }
         return {
           success: true,
           sessionId: payload.sessionId,
@@ -205,6 +210,30 @@ export class CourseAuthoringGateway implements OnGatewayDisconnect, OnModuleDest
                   needsReconcile = true;
                   streamAbort.abort();
                   return;
+                }
+                if (event.type === "autonomous.apply_requested") {
+                  const member = [...subscription.members.values()].find(
+                    (socket) =>
+                      !socket.disconnected && socket.data.user.userId === event.payload?.actorId,
+                  );
+                  if (member) {
+                    try {
+                      await this.contextBridge.acceptLiveApply(
+                        {
+                          tenantId: subscription.tenantId,
+                          sessionId: subscription.sessionId,
+                          courseId: subscription.courseId,
+                          ownerId: member.data.user.userId,
+                        },
+                        event,
+                      );
+                      this.background.dispatched(subscription, event.payload?.requestId);
+                    } catch {
+                      this.logger.warn(
+                        "A live autonomous request will be replayed by the durable scanner",
+                      );
+                    }
+                  }
                 }
                 if (event.type === "context.requested") {
                   try {

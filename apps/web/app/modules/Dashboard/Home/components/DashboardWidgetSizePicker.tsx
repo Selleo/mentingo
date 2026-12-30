@@ -84,7 +84,7 @@ export function DashboardWidgetSizePicker({
                 aria-checked={selected}
                 aria-label={`${size} — ${t(`dashboardHome.edit.sizes.${size}`)}`}
                 className={cn(
-                  "relative flex min-h-20 flex-col items-center justify-center gap-2 rounded-lg border bg-white px-2 py-3 text-neutral-700 transition-colors hover:border-primary-300 hover:bg-primary-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300",
+                  "relative flex min-h-20 flex-col items-center justify-center gap-2 rounded-mds-card border border-mds-border bg-mds-bg-surface px-2 py-3 text-neutral-700 transition-colors hover:border-primary-300 hover:bg-primary-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300",
                   selected && "border-primary-500 bg-primary-50 text-primary-800",
                 )}
                 onClick={() => {

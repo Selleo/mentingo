@@ -28,7 +28,7 @@ export function ForumTopicListItem({ topic }: ForumTopicListItemProps) {
   return (
     <Link
       to={`/forum/topics/${topic.id}`}
-      className="flex gap-3 rounded-lg border border-neutral-200 bg-white p-4 transition-colors hover:border-primary-200 hover:bg-primary-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600"
+      className="flex gap-3 rounded-mds-card border border-mds-border bg-mds-bg-surface p-4 transition-colors hover:border-primary-200 hover:bg-primary-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600"
       data-testid={FORUM_HANDLES.topicItem(topic.id)}
     >
       {!topic.isDeleted && (

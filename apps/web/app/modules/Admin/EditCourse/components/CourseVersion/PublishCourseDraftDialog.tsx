@@ -25,6 +25,7 @@ type PublishCourseDraftDialogProps = {
   currentVersion: { major: number; minor: number };
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onPublished?: (publication: { isNewVersion: boolean }) => void;
 };
 
 /** Lessons whose content did not change are left out of the list, even when they moved. */
@@ -47,6 +48,7 @@ export const PublishCourseDraftDialog = ({
   currentVersion,
   open,
   onOpenChange,
+  onPublished,
 }: PublishCourseDraftDialogProps) => {
   const { t } = useTranslation();
   const {
@@ -54,9 +56,11 @@ export const PublishCourseDraftDialog = ({
     isFetching: isComparingDraft,
     isError: hasComparisonFailed,
   } = useCourseDraftChanges(courseId, open);
-  const { mutateAsync: publishDraft, isPending: isPublishPending } = usePublishCourseDraft();
+  const { mutateAsync: publishDraft, isPending: isPublishPending } = usePublishCourseDraft(() =>
+    onPublished?.({ isNewVersion: true }),
+  );
   const { mutateAsync: publishDraftWording, isPending: isWordingPending } =
-    usePublishCourseDraftWording();
+    usePublishCourseDraftWording(() => onPublished?.({ isNewVersion: false }));
 
   const isPending = isPublishPending || isWordingPending;
   const nextMajorVersion = formatCourseVersion({ major: currentVersion.major + 1, minor: 0 });
@@ -117,7 +121,7 @@ export const PublishCourseDraftDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => (isOpen ? onOpenChange(true) : closeDialog())}>
-      <DialogContent data-testid={COURSE_VERSION_HANDLES.PUBLISH_DIALOG} className="max-w-xl">
+      <DialogContent data-testid={COURSE_VERSION_HANDLES.PUBLISH_DIALOG} className="max-w-2xl">
         <DialogTitle>{t("courseVersion.publishDialog.title")}</DialogTitle>
         <DialogDescription>{description}</DialogDescription>
 
@@ -131,10 +135,10 @@ export const PublishCourseDraftDialog = ({
           <ul className="flex max-h-64 flex-col gap-2 overflow-y-auto">
             {changedLessons.map((lesson) => (
               <li key={lesson.lineageId} className="flex items-center justify-between gap-2">
-                <span className="body-sm text-neutral-900">
+                <span className="body-sm min-w-0 break-words text-neutral-900">
                   {lesson.title ?? t("courseVersion.publishDialog.untitledLesson")}
                 </span>
-                <Badge variant={LESSON_STATUS_BADGE_VARIANTS[lesson.status]}>
+                <Badge variant={LESSON_STATUS_BADGE_VARIANTS[lesson.status]} className="shrink-0">
                   {getLessonStatusLabel(lesson.status)}
                 </Badge>
               </li>
@@ -148,7 +152,7 @@ export const PublishCourseDraftDialog = ({
           </p>
         )}
 
-        <DialogFooter className="gap-2">
+        <DialogFooter className="gap-2 sm:flex-wrap sm:space-x-0">
           <Button variant="outline" onClick={closeDialog} disabled={isPending}>
             {t("common.button.cancel")}
           </Button>

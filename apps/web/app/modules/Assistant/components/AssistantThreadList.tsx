@@ -1,15 +1,15 @@
 import { Link } from "@remix-run/react";
-import { AI_THREAD_STATUSES } from "@repo/shared";
-import { MessageSquare, Search } from "lucide-react";
+import { Archive, ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { SearchInput } from "~/components/SearchInput/SearchInput";
 import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
 import { Skeleton } from "~/components/ui/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { cn } from "~/lib/utils";
+import { formatLocalizedDate } from "~/utils/formatLocalizedDate";
 
 import { ASSISTANT_HANDLES } from "../../../../e2e/data/assistant/handles";
+import { ASSISTANT_THREAD_PERIODS, groupAssistantThreads } from "../groupAssistantThreads";
 
 import type { AssistantThread } from "../assistant.types";
 
@@ -23,7 +23,8 @@ type AssistantThreadListProps = {
   onNavigate: () => void;
   loading: boolean;
   error: boolean;
-  onRetry: () => void;
+  /** Left out when another retry on the page already covers the history. */
+  onRetry?: () => void;
   hasMore: boolean;
   loadingMore: boolean;
   onLoadMore: () => void;
@@ -45,43 +46,25 @@ export function AssistantThreadList({
   onLoadMore,
 }: AssistantThreadListProps) {
   const { t, i18n } = useTranslation();
+  const ToggleIcon = archived ? ArrowLeft : Archive;
+
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid={ASSISTANT_HANDLES.HISTORY}>
-      <div className="space-y-4 px-5 pb-3 pt-5">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-3 size-4 text-neutral-500" />
-          <Input
-            value={search}
-            onChange={(event) => onSearch(event.target.value)}
-            aria-label={t("assistant.search")}
-            placeholder={t("assistant.search")}
-            className="h-10 border-border bg-transparent pl-9 text-sm"
-          />
-        </div>
-        <Tabs
-          value={archived ? AI_THREAD_STATUSES.ARCHIVED : AI_THREAD_STATUSES.ACTIVE}
-          onValueChange={(value) => onArchived(value === AI_THREAD_STATUSES.ARCHIVED)}
-        >
-          <TabsList
-            className="grid w-full grid-cols-2 dark:bg-neutral-950"
-            aria-label={t("assistant.history")}
-          >
-            <TabsTrigger
-              value={AI_THREAD_STATUSES.ACTIVE}
-              className="dark:text-neutral-300 dark:data-[state=active]:text-primary-100"
-            >
-              {t("assistant.active")}
-            </TabsTrigger>
-            <TabsTrigger
-              value={AI_THREAD_STATUSES.ARCHIVED}
-              className="dark:text-neutral-300 dark:data-[state=active]:text-primary-100"
-            >
-              {t("assistant.archived")}
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
+      <div className="px-mds-12 pb-mds-12">
+        <SearchInput
+          value={search}
+          onChange={(event) => onSearch(event.target.value)}
+          aria-label={t("assistant.search")}
+          placeholder={t("assistant.search")}
+          fieldSize="sm"
+          wrapperClassName="max-w-none"
+          className="max-w-none"
+        />
       </div>
-      <nav aria-label={t("assistant.history")} className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
+      <nav
+        aria-label={t(archived ? "assistant.archivedThreads" : "assistant.history")}
+        className="min-h-0 flex-1 overflow-y-auto px-mds-12 pb-mds-12"
+      >
         {loading && (
           <div role="status" className="space-y-3 px-2">
             <span className="sr-only">{t("assistant.loading")}</span>
@@ -93,9 +76,11 @@ export function AssistantThreadList({
         {error && (
           <div role="alert" className="p-3 text-sm">
             <p>{t("assistant.loadError")}</p>
-            <Button variant="outline" size="sm" className="mt-3" onClick={onRetry}>
-              {t("assistant.retry")}
-            </Button>
+            {onRetry && (
+              <Button variant="outline" size="sm" className="mt-3" onClick={onRetry}>
+                {t("assistant.retry")}
+              </Button>
+            )}
           </div>
         )}
         {!loading && !error && threads.length === 0 && (
@@ -103,36 +88,46 @@ export function AssistantThreadList({
             {t(search ? "assistant.noMatches" : "assistant.noThreads")}
           </p>
         )}
-        {threads.map((thread) => (
-          <Link
-            key={thread.id}
-            to={`/assistant/${thread.id}`}
-            onClick={onNavigate}
-            data-testid={ASSISTANT_HANDLES.THREAD}
-            aria-current={selectedId === thread.id ? "page" : undefined}
-            className={cn(
-              "mb-2 flex items-start gap-2.5 rounded-xl border border-transparent bg-neutral-50 dark:bg-neutral-950 px-4 py-4 transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-900",
-              {
-                "border-primary-300 dark:border-primary-700 bg-primary-50 dark:bg-primary-950 text-primary-900 dark:text-primary-100 hover:bg-primary-50 dark:hover:bg-primary-950":
-                  selectedId === thread.id,
-              },
-            )}
-          >
-            <MessageSquare className="mt-0.5 size-4 shrink-0 text-neutral-500" />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium">
-                {thread.title || t("assistant.untitled")}
-              </span>
-              <time
-                dateTime={thread.updatedAt}
-                className="mt-1 block text-[11px] text-neutral-500 dark:text-neutral-400"
-              >
-                {new Intl.DateTimeFormat(i18n.language, { month: "short", day: "numeric" }).format(
-                  new Date(thread.updatedAt),
-                )}
-              </time>
-            </span>
-          </Link>
+        {groupAssistantThreads(threads).map((group) => (
+          <section key={group.period} className="mb-mds-12">
+            <h3 className="px-mds-12 pb-mds-4 text-xs text-mds-text-muted">
+              {t(`assistant.periods.${group.period}`)}
+            </h3>
+            <ul>
+              {group.threads.map((thread) => (
+                <li key={thread.id}>
+                  <Link
+                    to={`/assistant/${thread.id}`}
+                    onClick={onNavigate}
+                    data-testid={ASSISTANT_HANDLES.THREAD}
+                    aria-current={selectedId === thread.id ? "page" : undefined}
+                    className={cn(
+                      "flex items-baseline gap-mds-8 rounded-mds-button px-mds-12 py-mds-8 text-sm text-mds-text-body transition-colors duration-mds-control hover:bg-mds-bg-subtle",
+                      "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--mds-color-focus-outline)]",
+                      {
+                        "bg-primary-100 font-semibold text-primary-800 hover:bg-primary-100":
+                          selectedId === thread.id,
+                      },
+                    )}
+                  >
+                    <span className="min-w-0 flex-1 truncate" title={thread.title || undefined}>
+                      {thread.title || t("assistant.untitled")}
+                    </span>
+                    <time
+                      dateTime={thread.updatedAt}
+                      className="shrink-0 text-xs font-normal text-mds-text-muted"
+                    >
+                      {formatLocalizedDate(
+                        i18n.language,
+                        thread.updatedAt,
+                        group.period === ASSISTANT_THREAD_PERIODS.TODAY ? "HH:mm" : "d MMM",
+                      )}
+                    </time>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
         {hasMore && (
           <Button
@@ -145,6 +140,16 @@ export function AssistantThreadList({
           </Button>
         )}
       </nav>
+      <div className="border-t border-mds-border p-mds-8">
+        <Button
+          variant="ghost"
+          className="w-full justify-start gap-mds-8 px-mds-12 font-sans text-sm font-normal normal-case tracking-normal text-mds-text-muted"
+          onClick={() => onArchived(!archived)}
+        >
+          <ToggleIcon className="size-4" aria-hidden />
+          {t(archived ? "assistant.showRecent" : "assistant.showArchived")}
+        </Button>
+      </div>
     </div>
   );
 }

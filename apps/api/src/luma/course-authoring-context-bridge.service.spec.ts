@@ -209,7 +209,26 @@ describe("CourseAuthoringContextBridgeService", () => {
         runWithTenant: (_id: string, fn: () => Promise<unknown>) => fn(),
       } as never,
     );
+    const liveBinding = { tenantId, courseId, sessionId, ownerId: binding.actorId };
+    const liveEvent = {
+      schemaVersion: 1,
+      eventId,
+      sessionId,
+      sequence: 5,
+      occurredAt: "2026-10-28",
+      type: "autonomous.apply_requested",
+      payload,
+    };
+    await expect(
+      service.acceptLiveApply({ ...liveBinding, ownerId: tenantId }, liveEvent),
+    ).rejects.toThrow();
+    expect(queue.enqueue).not.toHaveBeenCalled();
+    await service.acceptLiveApply(liveBinding, liveEvent);
+    expect(queue.enqueue).toHaveBeenCalledTimes(1);
+    const liveJob = queue.enqueue.mock.calls[0];
+    queue.enqueue.mockClear();
     await service.pollDisconnectedSessions();
+    expect(queue.enqueue.mock.calls[0]).toEqual(liveJob);
     expect(queue.enqueue).toHaveBeenCalledWith(
       "course-authoring-autonomous",
       "apply-autonomous-request",

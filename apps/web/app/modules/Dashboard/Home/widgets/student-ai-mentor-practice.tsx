@@ -456,7 +456,11 @@ export function WidgetStudentAiMentorPractice({
   };
 
   return (
-    <DashboardWidgetCard testId={AI_MENTOR_PRACTICE_HANDLES.WIDGET} className="h-full">
+    <DashboardWidgetCard
+      testId={AI_MENTOR_PRACTICE_HANDLES.WIDGET}
+      // The chat is drawn for a light surface, so only the opening prompt is dark.
+      className={cn({ "mds-surface-inverse": !data })}
+    >
       <DashboardWidgetHeader
         title={t(metadata.titleKey)}
         info={t("dashboardHome.widgets.studentTiles.aiMentorPractice.dailyRefreshInfo")}

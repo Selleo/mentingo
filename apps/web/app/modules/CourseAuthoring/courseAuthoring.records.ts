@@ -13,6 +13,7 @@ import {
   AUTHORING_SOURCE_STATUS,
   AUTHORING_TASK_STATUS,
 } from "./courseAuthoring.constants";
+import { parseGallery } from "./parseGallery";
 import {
   AUTHORING_OPERATION_TYPE,
   CURRICULUM_PREVIEW_STATUS,
@@ -398,6 +399,40 @@ export const curriculumPreviewFromProposal = (
   };
 };
 
+/** Parallel append plans each own a different existing chapter. Full outline revisions supersede one another. */
+export const appendedOutlineRows = (
+  proposals: ProposalView[],
+  courseChapters?: CourseContext["chapters"],
+) => {
+  if (!courseChapters?.length || !proposals.length) return null;
+  const existing = new Map(
+    courseChapters.map((chapter, index) => [chapter.id, { chapter, index }]),
+  );
+  const lessonIds = new Set(
+    courseChapters.flatMap((chapter) => chapter.lessons.map((lesson) => lesson.id)),
+  );
+  const seen = new Set<string>();
+  const rows = [];
+  for (const proposal of proposals) {
+    if (proposal.operations.length || proposal.outline?.length !== 1) return null;
+    const chapter = proposal.outline[0];
+    const current = existing.get(chapter.id);
+    if (!current || seen.has(chapter.id) || !chapter.lessons.length) return null;
+    seen.add(chapter.id);
+    for (const lesson of chapter.lessons) {
+      if (lessonIds.has(lesson.id)) return null;
+      lessonIds.add(lesson.id);
+    }
+    rows.push({
+      proposalId: proposal.id,
+      chapter,
+      chapterNumber: current.index + 1,
+      firstLessonNumber: current.chapter.lessons.length + 1,
+    });
+  }
+  return rows.sort((left, right) => left.chapterNumber - right.chapterNumber);
+};
+
 /** Combines one request's operations into the native curriculum preview without changing the course. */
 export const curriculumPreviewFromProposals = (
   proposals: ProposalView[],
@@ -413,6 +448,7 @@ export const curriculumPreviewFromProposals = (
   );
   if (visibleProposals.length === 0) return null;
   const firstProposal = visibleProposals[0];
+  const additions = appendedOutlineRows(visibleProposals, context?.chapters);
   const latestOutline = [...visibleProposals]
     .reverse()
     .find((proposal) => proposal.outline?.length)?.outline;
@@ -437,7 +473,7 @@ export const curriculumPreviewFromProposals = (
       ...firstProposal,
       id: reviewGroupId ?? firstProposal.id,
       operations: [...operationsById.values()],
-      outline: latestOutline ?? null,
+      outline: additions?.map(({ chapter }) => chapter) ?? latestOutline ?? null,
     },
     context,
     delta,
@@ -447,6 +483,13 @@ export const curriculumPreviewFromProposals = (
   return {
     ...preview,
     proposalIds: visibleProposals.map((proposal) => proposal.id),
+    ...(additions && {
+      outlineProposalByLessonId: Object.fromEntries(
+        additions.flatMap(({ chapter, proposalId }) =>
+          chapter.lessons.map((lesson) => [lesson.id, proposalId] as const),
+        ),
+      ),
+    }),
     ...(reviewGroupId ? { reviewGroupId } : {}),
   };
 };
@@ -746,10 +789,78 @@ const parseAssistantMessage = (record: AuthoringRecord): AssistantMessageView | 
     taskId: stringValue(record.payload.taskId),
     route,
     message,
+    ...(isObject(record.payload.imagePreview)
+      ? {
+          imagePreview: {
+            ...(record.payload.imagePreview.cover === true ? { cover: true } : {}),
+            lessonIds: stringList(record.payload.imagePreview.lessonIds),
+            sourceVersionIds: stringList(record.payload.imagePreview.sourceVersionIds).slice(0, 12),
+            assetIds: stringList(record.payload.imagePreview.assetIds).slice(0, 12),
+          },
+        }
+      : {}),
     planSteps: stringList(record.payload.planSteps),
     partId: stringValue(record.payload.partId) ?? undefined,
   };
 };
+
+function parseImageLookup(value: unknown): Pick<QuestionView, "imageLookup"> {
+  if (!isObject(value)) return {};
+  if (value.scope === "cover") return { imageLookup: { scope: "cover" } };
+  if (Array.isArray(value.figures)) {
+    const figures = value.figures.slice(0, 12).flatMap((figure: unknown) => {
+      if (!isObject(figure)) return [];
+      const sectionId = stringValue(figure.sectionId);
+      const filename = stringValue(figure.filename);
+      if (!sectionId || !filename) return [];
+      const title = [filename, numberValue(figure.pageNumber), stringValue(figure.label)]
+        .filter(Boolean)
+        .join(" · ");
+      return [{ sectionId, title, recommended: figure.recommended === true }];
+    });
+    return { imageLookup: { figures } };
+  }
+  if (Array.isArray(value.lessonIds)) {
+    return {
+      imageLookup: {
+        lessonIds: value.lessonIds.filter((item): item is string => typeof item === "string"),
+      },
+    };
+  }
+  const query = stringValue(value.query);
+  const lessonId = stringValue(value.lessonId);
+  if (query && query.length <= (value.pageOnly === true ? 1600 : 240) && !lessonId) {
+    const rankedIds = Array.isArray(value.rankedIds)
+      ? value.rankedIds
+          .filter((id): id is number => typeof id === "number" && Number.isSafeInteger(id))
+          .slice(0, 6)
+      : undefined;
+    return {
+      imageLookup: {
+        query,
+        literalQuery: value.literalQuery === "true",
+        rankedIds,
+        gallery: parseGallery(value.gallery),
+        confirmSearch: value.confirmSearch === true,
+        fallbackCommons: value.fallbackCommons === true,
+        secondSubject:
+          value.literalQuery === "true" &&
+          value.fallbackCommons === true &&
+          typeof value.secondSubject === "string" &&
+          value.secondSubject.length <= 240
+            ? value.secondSubject.trim()
+            : undefined,
+      },
+    };
+  }
+  if (lessonId && !query) {
+    const previewPartId = stringValue(value.previewPartId);
+    if (value.purpose === "inspect" && previewPartId)
+      return { imageLookup: { lessonId, inspectPreviewPartId: previewPartId } };
+    return { imageLookup: { lessonId } };
+  }
+  return {};
+}
 
 /** Projects a normal author question; asset tasks remain a separate action path. */
 const parseQuestion = (
@@ -775,6 +886,7 @@ const parseQuestion = (
       null,
     revision,
     prompt,
+    ...parseImageLookup(record.payload.imageLookup),
     choices: questionChoices(record.payload.choices),
     capability:
       (record.payload.capability === "web_search" ||
@@ -1048,7 +1160,17 @@ export const projectWorkspaceRecords = (
 
       if (!question.answered) {
         const task = tasks.find((candidate) => candidate.taskId === question.taskId);
-        if (task && task.status !== AUTHORING_TASK_STATUS.WAITING_AUTHOR) return;
+        if (task && task.status !== AUTHORING_TASK_STATUS.WAITING_AUTHOR) {
+          const lookup = question.imageLookup;
+          if (
+            task.status !== AUTHORING_TASK_STATUS.SUPERSEDED ||
+            !lookup ||
+            !("query" in lookup) ||
+            !lookup.gallery?.length
+          )
+            return;
+          question.archived = true;
+        }
       }
 
       projection.questions.push(question);

@@ -4,9 +4,9 @@ import {
   InternalServerErrorException,
   type OnModuleDestroy,
 } from "@nestjs/common";
-import { Worker } from "bullmq";
 
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { SCORM_IMPORT_JOB_NAME } from "./scorm-queue.service";
@@ -21,14 +21,14 @@ import type { Job } from "bullmq";
 
 @Injectable()
 export class ScormImportWorker implements OnModuleDestroy {
-  private readonly worker: Worker<AnyScormImportJobData, ScormImportJobResult>;
+  private readonly worker: FailureReportingWorker<AnyScormImportJobData, ScormImportJobResult>;
 
   constructor(
     private readonly queueService: QueueService,
     private readonly scormImportService: ScormImportService,
     private readonly tenantDbRunnerService: TenantDbRunnerService,
   ) {
-    this.worker = new Worker<AnyScormImportJobData, ScormImportJobResult>(
+    this.worker = new FailureReportingWorker<AnyScormImportJobData, ScormImportJobResult>(
       QUEUE_NAMES.SCORM_IMPORT,
       (job) => this.handleScormImport(job),
       {

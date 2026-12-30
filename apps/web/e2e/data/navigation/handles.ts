@@ -23,11 +23,8 @@ export const NAVIGATION_HANDLES = {
   QUIZ_GRADING_LINK: "navigation-quiz-grading-link",
   MANAGE_TOGGLE: "navigation-manage-toggle",
   OVERSIGHT_TOGGLE: "navigation-oversight-toggle",
-  ADMIN_LEARNING_PATHS_LINK: "navigation-admin-learning-paths-link",
   USERS_LINK: "navigation-users-link",
   AUTOMATIONS_LINK: "navigation-automations",
-  GROUPS_LINK: "navigation-groups-link",
-  CATEGORIES_LINK: "navigation-categories-link",
   GAMIFICATION_LINK: "navigation-gamification-link",
   TENANTS_LINK: "navigation-tenants-link",
   PROMOTION_CODES_LINK: "navigation-promotion-codes-link",
@@ -36,7 +33,6 @@ export const NAVIGATION_HANDLES = {
   PROFILE_LINK: "navigation-profile-link",
   SETTINGS_LINK: "navigation-settings-link",
   ACTIVITY_LOGS_LINK: "navigation-activity-logs-link",
-  AI_CONVERSATIONS_LINK: "navigation-ai-conversations-link",
 };
 
 export const PROVIDER_INFORMATION_PAGE_HANDLES = {

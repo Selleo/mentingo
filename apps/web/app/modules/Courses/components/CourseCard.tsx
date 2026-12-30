@@ -55,7 +55,7 @@ const CourseCard = ({
       id={isFirst ? "available-courses" : undefined}
       data-testid={title}
       className={cn(
-        "flex h-auto w-full max-w-[320px] flex-col overflow-hidden rounded-lg border bg-white transition hover:shadow-primary lg:bg-none",
+        "flex h-auto w-full max-w-[320px] flex-col overflow-hidden rounded-mds-card border border-mds-border bg-mds-bg-surface transition hover:shadow-primary lg:bg-none",
         {
           "border-secondary-200 hover:border-secondary-500": enrolled,
           "border-primary-200 hover:border-primary-500": !enrolled,

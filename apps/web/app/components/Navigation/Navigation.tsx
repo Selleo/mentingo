@@ -6,19 +6,22 @@ import { useTranslation } from "react-i18next";
 import { useCurrentUser } from "~/api/queries";
 import { useCompetenciesConfiguration } from "~/api/queries/useCompetenciesConfiguration";
 import { useGlobalSettings } from "~/api/queries/useGlobalSettings";
-import { useLearningPaths } from "~/api/queries/useLearningPaths";
 import { usePhishingConfiguration } from "~/api/queries/usePhishingConfiguration";
 import { useStripeConfigured } from "~/api/queries/useStripeConfigured";
 import { matchesRequirement } from "~/common/permissions/permission.utils";
 import { Icon } from "~/components/Icon";
 import { TooltipProvider } from "~/components/ui/tooltip";
-import { getNavigationConfig, mapNavigationItems } from "~/config/navigationConfig";
+import {
+  COURSES_ENTRY_ACCESS,
+  getNavigationConfig,
+  mapNavigationItems,
+} from "~/config/navigationConfig";
 import { routeAccessConfig } from "~/config/routeAccessConfig";
 import { usePermissions } from "~/hooks/usePermissions";
 import { cn } from "~/lib/utils";
 import { shouldHideTopbarAndSidebar } from "~/modules/Admin/Admin.layout";
-import { useLanguageStore } from "~/modules/Dashboard/Settings/Language/LanguageStore";
 import { areLeaderboardsEnabled } from "~/modules/Gamification/Leaderboard/leaderboard.utils";
+import { useLearningPathsAvailability } from "~/modules/LearningPaths/hooks/useLearningPathsAvailability";
 
 import { NAVIGATION_HANDLES } from "../../../e2e/data/navigation/handles";
 
@@ -42,21 +45,7 @@ export function Navigation({ menuItems }: DashboardNavigationProps) {
   const { permissions } = usePermissions({
     required: [PERMISSIONS.ENV_MANAGE],
   });
-  const { hasAccess: canAccessLearningPathAdmin } = usePermissions({
-    required: [
-      PERMISSIONS.LEARNING_PATH_CREATE,
-      PERMISSIONS.LEARNING_PATH_UPDATE,
-      PERMISSIONS.LEARNING_PATH_UPDATE_OWN,
-      PERMISSIONS.LEARNING_PATH_COURSE_UPDATE,
-      PERMISSIONS.LEARNING_PATH_COURSE_UPDATE_OWN,
-      PERMISSIONS.LEARNING_PATH_DELETE,
-      PERMISSIONS.LEARNING_PATH_ENROLLMENT,
-      PERMISSIONS.LEARNING_PATH_EXPORT,
-    ],
-  });
-  const { hasAccess: canReadLearningPaths } = usePermissions({
-    required: [PERMISSIONS.LEARNING_PATH_READ, PERMISSIONS.MANAGED_GROUP_RESULTS_READ],
-  });
+  const areLearningPathsAvailable = useLearningPathsAvailability();
 
   const { t } = useTranslation();
   const { pathname } = useLocation();
@@ -69,8 +58,6 @@ export function Navigation({ menuItems }: DashboardNavigationProps) {
     useCompetenciesConfiguration(matchesRequirement(permissions, routeAccessConfig.competencies));
 
   const { data: globalSettings } = useGlobalSettings();
-
-  const language = useLanguageStore((state) => state.language);
 
   const { data: user } = useCurrentUser();
 
@@ -124,18 +111,7 @@ export function Navigation({ menuItems }: DashboardNavigationProps) {
     };
   }, [isMobileNavOpen, setIsMobileNavOpen]);
 
-  const isLearningPathsEnabled = globalSettings?.learningPathsEnabled !== false;
-
-  const { data: studentLearningPaths } = useLearningPaths(
-    { page: 1, perPage: 1, language },
-    {
-      enabled:
-        isLearningPathsEnabled && canReadLearningPaths && !canAccessLearningPathAdmin && !!user?.id,
-    },
-  );
-
-  const shouldShowLearningPaths =
-    canAccessLearningPathAdmin || Boolean(studentLearningPaths?.pagination.totalItems);
+  const canOpenCourses = matchesRequirement(permissions, COURSES_ENTRY_ACCESS);
 
   useEffect(() => {
     const updateBreakpoint = () => setIs2xlBreakpoint(isDesktopViewport());
@@ -154,10 +130,9 @@ export function Navigation({ menuItems }: DashboardNavigationProps) {
         globalSettings?.newsEnabled,
         globalSettings?.articlesEnabled,
         isStripeConfigured?.enabled,
-        isLearningPathsEnabled,
-        shouldShowLearningPaths,
+        areLearningPathsAvailable && !canOpenCourses,
         phishingConfiguration?.enabled === true && !isPhishingConfigurationError,
-        user?.roleSlugs ?? [],
+        matchesRequirement(permissions, routeAccessConfig["admin/users/*"]),
         competenciesConfiguration?.enabled === true && !isCompetenciesConfigurationError,
         areLeaderboardsEnabled(globalSettings),
         globalSettings?.gamificationEnabled === true,
@@ -166,6 +141,16 @@ export function Navigation({ menuItems }: DashboardNavigationProps) {
       ),
     );
   }
+
+  // Optional entries appear once settings load and can push the open page out of view.
+  const menuItemCount = menuItems.reduce((count, group) => count + group.items.length, 0);
+
+  useEffect(() => {
+    // The menu can be taller than the screen; keep the open page's entry in view.
+    asideRef.current
+      ?.querySelector("nav [aria-current=page]")
+      ?.scrollIntoView?.({ block: "nearest" });
+  }, [pathname, menuItemCount]);
 
   if (shouldHideTopbarAndSidebar(pathname)) return null;
 

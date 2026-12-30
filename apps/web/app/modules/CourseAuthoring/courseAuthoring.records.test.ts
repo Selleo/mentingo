@@ -17,6 +17,71 @@ import type {
 } from "./courseAuthoring.types";
 
 describe("course authoring record projection", () => {
+  it("combines disjoint append outlines in course order without reviving an obsolete revision", () => {
+    const context: CourseContext = {
+      courseId: "course",
+      language: "en",
+      title: "Course",
+      description: "",
+      baselineHash: "course-hash",
+      fieldHashes: {},
+      chapters: ["intro", "mechanism", "transfer"].map((id, index) => ({
+        id,
+        title: id,
+        displayOrder: index,
+        lessons: [],
+        baselineHash: id,
+      })),
+    };
+    const append = (id: string, lessonId: string): ProposalView => ({
+      id: `plan-${lessonId}`,
+      revision: 1,
+      taskId: `task-${lessonId}`,
+      summary: "Add a check",
+      rationale: "",
+      warnings: [],
+      blockedQuality: false,
+      qualityConcernsAccepted: false,
+      evidenceCount: 0,
+      outline: [
+        {
+          id,
+          title: id,
+          lessons: [{ id: lessonId, title: lessonId, lessonType: "ai_mentor", objectives: [] }],
+        },
+      ],
+      operations: [],
+      decision: "pending",
+      parentProposalId: null,
+      manual: false,
+      protectedEdits: [],
+    });
+    const first = append("intro", "explain");
+    const second = append("transfer", "apply");
+    const third = append("mechanism", "predict");
+    const review = curriculumPreviewFromProposals([second, first, third], context);
+    expect(review?.outline.map((chapter) => chapter.id)).toEqual([
+      "intro",
+      "mechanism",
+      "transfer",
+    ]);
+    expect(
+      review?.outline.flatMap((chapter) => chapter.lessons.map((lesson) => lesson.id)),
+    ).toEqual(["explain", "predict", "apply"]);
+    expect(review?.outlineProposalByLessonId).toEqual({
+      explain: first.id,
+      predict: third.id,
+      apply: second.id,
+    });
+    const revised = append("intro", "revised");
+    expect(
+      curriculumPreviewFromProposals([first, revised], context)?.outlineProposalByLessonId,
+    ).toBeUndefined();
+    expect(curriculumPreviewFromProposals([first, revised], context)?.outline).toEqual(
+      revised.outline,
+    );
+  });
+
   it("includes image-only lesson edits in the curriculum without requiring rewritten title or prose", () => {
     const proposal: ProposalView = {
       id: "image-only",
@@ -1787,4 +1852,90 @@ it("merges identical shared chapter prerequisites across independently reviewabl
   expect(() => curriculumPreviewFromProposals(repeatedWithinProposal)).toThrow(
     "duplicateOperation",
   );
+});
+
+it("retains a superseded gallery as history without fabricating an answer", () => {
+  const image = {
+    assetId: "1ccc5f02-b569-4a1f-a0de-77788dd40010",
+    provider: "Web",
+    title: "Studio",
+    landing: "https://example.org/studio",
+    recommended: false,
+    digest: "a".repeat(64),
+  };
+  const result = projectWorkspaceRecords(
+    [
+      {
+        id: "old-question",
+        kind: "question",
+        payload: {
+          taskId: "old-task",
+          revision: 2,
+          requestId: "old-request",
+          action: "request.clarification",
+          question: "Choose",
+          imageLookup: { query: "web design", literalQuery: "true", gallery: [image] },
+        },
+      },
+    ],
+    [
+      {
+        taskId: "old-task",
+        requestId: "old-request",
+        status: "superseded",
+        errorCode: null,
+        outputId: null,
+      },
+    ],
+  );
+  expect(result.questions[0]).toMatchObject({
+    archived: true,
+    answered: false,
+    answer: null,
+    imageLookup: { gallery: [image] },
+  });
+});
+
+it("keeps cover previews separate from lesson previews and ignores supplied URLs", () => {
+  const projection = projectWorkspaceRecords(
+    [
+      {
+        id: "preview",
+        kind: "assistant",
+        payload: {
+          route: "guidance",
+          message: "Cover",
+          imagePreview: { cover: true, url: "https://example.org/other" },
+        },
+      },
+      {
+        id: "pick",
+        kind: "question",
+        payload: {
+          taskId: "task",
+          revision: 1,
+          requestId: "request",
+          action: "request.clarification",
+          question: "Choose",
+          imageLookup: { scope: "cover", url: "https://example.org/other" },
+        },
+      },
+    ],
+    [
+      {
+        taskId: "task",
+        requestId: "request",
+        status: "waiting_author",
+        errorCode: null,
+        outputId: null,
+      },
+    ],
+  );
+  expect(projection.assistantMessages[0]?.imagePreview).toEqual({
+    cover: true,
+    assetIds: [],
+    lessonIds: [],
+    sourceVersionIds: [],
+  });
+  expect(projection.questions[0]?.imageLookup).toEqual({ scope: "cover" });
 });

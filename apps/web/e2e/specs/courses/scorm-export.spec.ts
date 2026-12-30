@@ -1,12 +1,9 @@
 import { USER_ROLE } from "~/config/userRoles";
 
 import { TOAST_HANDLES } from "../../data/common/handles";
-import { COURSE_TAB_VALUES, SCORM_EXPORT_CARD_HANDLES } from "../../data/courses/handles";
+import { SCORM_EXPORT_CARD_HANDLES } from "../../data/courses/handles";
 import { expect, test } from "../../fixtures/test.fixture";
-import {
-  openCourseOverviewSettingsFlow,
-  selectCourseOverviewSettingsTabFlow,
-} from "../../flows/courses/open-course-overview-settings.flow";
+import { openCourseOverviewSettingsFlow } from "../../flows/courses/open-course-overview-settings.flow";
 import { arrangeCurriculumChapter } from "../curriculum/curriculum-test-helpers";
 
 // The export runs as a background job that packages the course before the browser downloads it.
@@ -30,7 +27,6 @@ test("admin can export a course as a SCORM package from the exports tab", async 
     });
 
     await openCourseOverviewSettingsFlow(page, course.id);
-    await selectCourseOverviewSettingsTabFlow(page, COURSE_TAB_VALUES.EXPORTS);
     await expect(page.getByTestId(SCORM_EXPORT_CARD_HANDLES.ROOT)).toBeVisible();
 
     const exportRequest = page.waitForRequest(
@@ -80,7 +76,6 @@ test("admin confirms SCORM export when unsupported lessons will be skipped", asy
     });
 
     await openCourseOverviewSettingsFlow(page, course.id);
-    await selectCourseOverviewSettingsTabFlow(page, COURSE_TAB_VALUES.EXPORTS);
     await page.getByTestId(SCORM_EXPORT_CARD_HANDLES.EXPORT_BUTTON).click();
     await expect(page.getByTestId(SCORM_EXPORT_CARD_HANDLES.WARNING_DIALOG)).toBeVisible();
     expect(exportRequestUrls).toHaveLength(0);

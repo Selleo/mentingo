@@ -77,6 +77,13 @@ export class ResourceLibraryRepository {
         .select(this.getAssetSelectFields(params.language))
         .from(resources)
         .leftJoin(resourceEntity, eq(resourceEntity.resourceId, resources.id))
+        .leftJoin(
+          lessons,
+          and(
+            eq(lessons.id, resourceEntity.entityId),
+            eq(resourceEntity.entityType, ENTITY_TYPES.LESSON),
+          ),
+        )
         .where(and(...conditions))
         .groupBy(resources.id)
         .orderBy(desc(resources.createdAt))
@@ -103,6 +110,7 @@ export class ResourceLibraryRepository {
         title: this.getLocalizedTitleSql(lessons.title, language),
         relationshipType: resourceEntity.relationshipType,
         createdAt: resourceEntity.createdAt,
+        lineageId: lessons.lineageId,
       })
       .from(resourceEntity)
       .innerJoin(lessons, eq(lessons.id, resourceEntity.entityId))
@@ -111,7 +119,8 @@ export class ResourceLibraryRepository {
           eq(resourceEntity.resourceId, resourceId),
           eq(resourceEntity.entityType, ENTITY_TYPES.LESSON),
         ),
-      );
+      )
+      .orderBy(lessons.createdAt);
 
     const articleUsages = await this.db
       .select({
@@ -121,6 +130,7 @@ export class ResourceLibraryRepository {
         title: this.getLocalizedTitleSql(articles.title, language),
         relationshipType: resourceEntity.relationshipType,
         createdAt: resourceEntity.createdAt,
+        lineageId: articles.id,
       })
       .from(resourceEntity)
       .innerJoin(articles, eq(articles.id, resourceEntity.entityId))
@@ -139,6 +149,7 @@ export class ResourceLibraryRepository {
         title: this.getLocalizedTitleSql(news.title, language),
         relationshipType: resourceEntity.relationshipType,
         createdAt: resourceEntity.createdAt,
+        lineageId: news.id,
       })
       .from(resourceEntity)
       .innerJoin(news, eq(news.id, resourceEntity.entityId))
@@ -163,6 +174,7 @@ export class ResourceLibraryRepository {
         title: this.getLocalizedTitleSql(lessons.title, language),
         relationshipType: sql<string>`${RESOURCE_RELATIONSHIP_TYPES.CONTENT}`,
         createdAt: lessons.createdAt,
+        lineageId: lessons.lineageId,
       })
       .from(lessons)
       .where(
@@ -171,7 +183,8 @@ export class ResourceLibraryRepository {
           pattern,
           language,
         ),
-      );
+      )
+      .orderBy(lessons.createdAt);
 
     const articleUsages = await this.db
       .select({
@@ -181,6 +194,7 @@ export class ResourceLibraryRepository {
         title: this.getLocalizedTitleSql(articles.title, language),
         relationshipType: sql<string>`${RESOURCE_RELATIONSHIP_TYPES.CONTENT}`,
         createdAt: articles.createdAt,
+        lineageId: articles.id,
       })
       .from(articles)
       .where(
@@ -199,6 +213,7 @@ export class ResourceLibraryRepository {
         title: this.getLocalizedTitleSql(news.title, language),
         relationshipType: sql<string>`${RESOURCE_RELATIONSHIP_TYPES.CONTENT}`,
         createdAt: news.createdAt,
+        lineageId: news.id,
       })
       .from(news)
       .where(
@@ -703,7 +718,7 @@ export class ResourceLibraryRepository {
       uploadedBy: resources.uploadedBy,
       visibility: resources.visibility,
       createdAt: sql<string>`${resources.createdAt}::text`,
-      usageCount: sql<number>`count(distinct ${resourceEntity.id})::int`,
+      usageCount: sql<number>`count(distinct COALESCE(${lessons.lineageId}, ${resourceEntity.entityId}))::int`,
     };
   }
 

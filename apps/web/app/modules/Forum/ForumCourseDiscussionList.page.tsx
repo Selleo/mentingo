@@ -10,6 +10,7 @@ import {
   type ForumCourseDiscussionsQuery,
 } from "~/api/queries/forum/useForumCourseDiscussions";
 import { useClampedPage } from "~/components/DataTable";
+import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { PageWrapper } from "~/components/PageWrapper";
 import { Pagination } from "~/components/Pagination/Pagination";
 import { SearchInput } from "~/components/SearchInput/SearchInput";
@@ -89,7 +90,7 @@ function ForumCourseDiscussionList() {
             <ArrowLeft className="size-4" aria-hidden />
             {t("forum.topic.backToForum")}
           </Link>
-          <h1 className="h4 text-neutral-950">{t("forum.courseDiscussions.title")}</h1>
+          <PageHeader title={t("forum.courseDiscussions.title")} />
         </div>
 
         <SearchInput
@@ -112,7 +113,7 @@ function ForumCourseDiscussionList() {
               : t("forum.courseDiscussions.empty")}
           </p>
         ) : (
-          <ul className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-white">
+          <ul className="divide-y divide-neutral-200 rounded-mds-card border border-mds-border bg-mds-bg-surface">
             {courseDiscussions.data.map((courseDiscussion) => (
               <li key={courseDiscussion.courseId}>
                 <ForumCourseDiscussionListItem courseDiscussion={courseDiscussion} />

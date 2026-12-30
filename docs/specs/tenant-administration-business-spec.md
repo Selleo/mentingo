@@ -26,6 +26,7 @@ The main workflow starts in the super-admin tenant list. A managing admin browse
 - Update organization identity, host, and active/inactive status.
 - Permanently delete another organization after confirming an irreversible warning.
 - Automate organization creation, partial updates, deactivation, permanent deletion, and supported integration-setting updates through the Integration API.
+- List background events that failed for good in any organization, and replay them, through the admin API.
 - Normalize organization hosts and prevent duplicate or invalid hosts.
 - Restrict administration to authorized users in the managing organization and prevent them from deleting their current organization.
 
@@ -61,6 +62,7 @@ An authorized integration operator can update supported settings for an existing
 - `accessEndedPageUrl` (http or https only, nullable) is accepted on integration tenant create/update and returned on tenant responses. `GET /api/tenant-access/ended-page` is public, allowed for blocked tenants in `TenantResolverService`, and returns the page only once `accessEndsAt` has passed; the web `/tenant-inactive` route redirects to it.
 - `userLimitEnforcedFrom` (nullable date) is accepted on integration tenant update and returned on tenant responses. `SessionService` checks it when tokens are issued and on every session, course-content grant and MCP credential check. Users with `PERMISSIONS.TENANT_MANAGE` and support sessions are exempt, and logout stays available. Web sends kept-out people to `/sign-in-restricted`.
 - `GET /api/integration/tenants/:tenantId/usage-summary` returns `courseCount` (not archived) and `aiMentorCount` (AI Mentor lessons) for managing-tenant integration keys.
+- `GET /api/super-admin/dead-outbox-events` lists outbox events that will not be retried, with a `failureReason` (`delivery-failed`, `invalid-payload` or `claim-abandoned`). Payloads and error texts are left out because they can hold personal data. `POST /api/super-admin/dead-outbox-events/replay` accepts up to 100 `eventIds` and gives them fresh attempts; steps that already succeeded are not repeated, and events that are no longer dead are skipped. There is no UI for this yet.
 - Tenant administration requires `PERMISSIONS.TENANT_MANAGE` and `ManagingTenantAdminGuard`.
 - Hard deletion uses the tenant foreign-key cascade to remove tenant-scoped relational records atomically; the API independently rejects attempts to delete the current managing tenant.
 - Activity summaries use tenant-scoped audit records and display historical actor emails without exposing role snapshots. The five-action preview is loaded in one additional batched query for the visible organization page rather than one query per row.

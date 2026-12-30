@@ -16,7 +16,7 @@ vi.mock("~/api/queries", () => ({
   useCurrentUser: () => ({ data: { id: "student", roleSlugs: [] } }),
 }));
 vi.mock("~/hooks/usePermissions", () => ({
-  usePermissions: ({ required = [] }: { required?: string[] }) => ({
+  usePermissions: ({ required = [] }: { required?: string[] } = {}) => ({
     permissions: state.permissions,
     hasAccess: required.some((permission) => state.permissions.includes(permission)),
   }),
@@ -102,6 +102,12 @@ describe("learning paths navigation", () => {
     render(<Navigation />);
     expect(pathLink()).toBeInTheDocument();
     expect(state.query).toHaveBeenCalledWith(expect.anything(), { enabled: false });
+  });
+  it("leaves paths to the courses switch for people who can open courses", () => {
+    state.permissions.push(PERMISSIONS.COURSE_READ);
+    state.totalItems = 1;
+    render(<Navigation />);
+    expect(pathLink()).not.toBeInTheDocument();
   });
   it("hides the entry when the tenant disables paths", () => {
     state.enabled = false;

@@ -4,16 +4,13 @@ import { USER_ROLE } from "~/config/userRoles";
 
 import { MFA_PAGE_HANDLES, REGISTER_PAGE_HANDLES } from "../../data/auth/handles";
 import { PRICE_INPUT_HANDLES } from "../../data/common/handles";
-import { COURSE_PRICING_HANDLES, COURSE_TAB_VALUES } from "../../data/courses/handles";
+import { COURSE_PRICING_HANDLES } from "../../data/courses/handles";
 import { SETTINGS_PAGE_HANDLES } from "../../data/settings/handles";
 import { TEST_PASSWORD } from "../../data/test-data/credentials.data";
 import { login } from "../../fixtures/auth.actions";
 import { expect, test } from "../../fixtures/test.fixture";
 import { openRegisterPageFlow } from "../../flows/auth/open-register-page.flow";
-import {
-  openCourseOverviewSettingsFlow,
-  selectCourseOverviewSettingsTabFlow,
-} from "../../flows/courses/open-course-overview-settings.flow";
+import { openCourseOverviewSettingsFlow } from "../../flows/courses/open-course-overview-settings.flow";
 import { mockStripeEnabledFlow } from "../../flows/settings/mock-settings-env.flow";
 import { openLoginMethodsSettingsFlow } from "../../flows/settings/open-login-methods-settings.flow";
 import { openOrganizationSettingsFlow } from "../../flows/settings/open-organization-settings.flow";
@@ -129,7 +126,6 @@ test("admin changes the default course currency and a new course is priced in it
     cleanup.add(() => courseFactory.delete(course.id));
 
     await openCourseOverviewSettingsFlow(page, course.id);
-    await selectCourseOverviewSettingsTabFlow(page, COURSE_TAB_VALUES.PRICING);
     await page.getByTestId(COURSE_PRICING_HANDLES.PAID_CARD).click();
 
     await expect(page.getByTestId(PRICE_INPUT_HANDLES.CURRENCY)).toHaveText(targetCurrency);

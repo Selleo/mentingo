@@ -67,6 +67,7 @@ const requestStatuses = (session: AuthoringSession) => {
     const needsAnswer =
       projection.questions.some(
         (question) =>
+          !question.archived &&
           !question.answered &&
           (question.requestId === requestId ||
             taskIds.has(question.taskId) ||

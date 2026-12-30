@@ -114,6 +114,7 @@ export const assessmentQuestions = pgTable(
   "assessment_questions",
   {
     ...id,
+    lineageId: uuid("lineage_id").notNull().defaultRandom(),
     assessmentId: uuid("assessment_id")
       .references(() => assessments.id, { onDelete: "cascade" })
       .notNull(),
@@ -134,6 +135,10 @@ export const assessmentQuestions = pgTable(
     tenantId,
   },
   withTenantIdIndex("assessment_questions", (table) => ({
+    lineageIdx: index("assessment_questions_tenant_id_lineage_id_idx").on(
+      table.tenantId,
+      table.lineageId,
+    ),
     assessmentDisplayOrderUniqueIdx: uniqueIndex(
       "assessment_questions_tenant_assessment_display_order_idx",
     ).on(table.tenantId, table.assessmentId, table.displayOrder),
@@ -179,6 +184,7 @@ export const assessmentQuestionTrueFalseStatements = pgTable(
     displayOrder: integer("display_order").notNull(),
     correctValue: boolean("correct_value").notNull(),
     statement: text("statement").notNull(),
+    feedback: text("feedback"),
     ...timestamps,
     tenantId,
   },
@@ -203,6 +209,7 @@ export const assessmentQuestionMatchingPairs = pgTable(
     displayOrder: integer("display_order").notNull(),
     prompt: text("prompt").notNull(),
     match: text("match").notNull(),
+    feedback: text("feedback"),
     ...timestamps,
     tenantId,
   },

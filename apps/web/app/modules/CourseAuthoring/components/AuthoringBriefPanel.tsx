@@ -7,7 +7,6 @@ import { useTranslation } from "react-i18next";
 import { COURSE_AUTHORING_HANDLES } from "../../../../e2e/data/curriculum/handles";
 
 import { AuthoringComposer } from "./AuthoringComposer";
-import { AuthoringReasoningControl } from "./AuthoringReasoningControl";
 import { getCourseAuthoringSourceError } from "./AuthoringSourcePopover";
 import { AuthoringToolsPopover } from "./AuthoringToolsPopover";
 import { CourseGenerationFileDropContext } from "./CourseGenerationFileDropContext";
@@ -23,7 +22,8 @@ import type {
 
 export { getCourseAuthoringSourceError };
 
-type ComposerCourse = Pick<CourseContext, "language" | "chapters">;
+type ComposerCourse = Pick<CourseContext, "language" | "chapters"> &
+  Partial<Pick<CourseContext, "courseId">>;
 
 type Props = {
   initialInstruction?: string;
@@ -54,6 +54,19 @@ type Props = {
 };
 
 type ComposerAttachment = { id: string; name: string; uploading: boolean };
+
+const autopilotKey = (sessionId: string) => `course-authoring-autopilot:${sessionId}`;
+
+/** Keep explicit opt-in through the draft-to-course remount, scoped to this tab and session. */
+const readExecutionMode = (sessionId?: string): CourseAuthoringExecutionMode => {
+  try {
+    if (sessionId && window.sessionStorage.getItem(autopilotKey(sessionId)) === "on")
+      return COURSE_AUTHORING_EXECUTION_MODES.AUTONOMOUS;
+  } catch {
+    // When storage is unavailable, require explicit opt-in again.
+  }
+  return COURSE_AUTHORING_EXECUTION_MODES.REVIEW;
+};
 
 const composerDraftStorageKey = (sessionId: string) =>
   `course-authoring-composer-draft:${sessionId}`;
@@ -162,10 +175,8 @@ export const AuthoringBriefPanel = ({
 }: Props) => {
   const { t } = useTranslation();
   const [instruction, setInstruction] = useState(initialInstruction ?? "");
-  const [reasoningEffort, setReasoningEffort] =
-    useState<AuthoringRequest["reasoningEffort"]>("medium");
-  const [executionMode, setExecutionMode] = useState<CourseAuthoringExecutionMode>(
-    COURSE_AUTHORING_EXECUTION_MODES.REVIEW,
+  const [executionMode, setExecutionMode] = useState<CourseAuthoringExecutionMode>(() =>
+    readExecutionMode(sessionId),
   );
   const [policy, setPolicy] = useState<SourcePolicy>(
     initialSourcePolicy === null ? freshSessionPolicy : (initialSourcePolicy ?? emptyPolicy),
@@ -183,6 +194,17 @@ export const AuthoringBriefPanel = ({
   const policyRef = useRef(policy);
   const composerAttachmentsRef = useRef(composerAttachments);
   const sessionIdRef = useRef(sessionId);
+  useEffect(() => {
+    if (!sessionId || (sessionIdRef.current && sessionIdRef.current !== sessionId)) return;
+    try {
+      if (executionMode === COURSE_AUTHORING_EXECUTION_MODES.AUTONOMOUS)
+        window.sessionStorage.setItem(autopilotKey(sessionId), "on");
+      else window.sessionStorage.removeItem(autopilotKey(sessionId));
+    } catch {
+      // The switch remains usable in memory.
+    }
+  }, [executionMode, sessionId]);
+
   const hydratedDraftSessionRef = useRef<string | null>(null);
   const skipDraftWriteSessionRef = useRef<string | null>(null);
 
@@ -224,7 +246,7 @@ export const AuthoringBriefPanel = ({
     const sessionChanged = previousSessionId !== sessionId;
     if (sessionChanged) {
       sessionIdRef.current = sessionId;
-      if (previousSessionId) setExecutionMode(COURSE_AUTHORING_EXECUTION_MODES.REVIEW);
+      if (previousSessionId) setExecutionMode(readExecutionMode(sessionId));
       pendingPolicySelectionsRef.current = [];
       incomingPolicySequenceRef.current = null;
       setStrictSourceMode(false);
@@ -427,7 +449,7 @@ export const AuthoringBriefPanel = ({
       }
       await onSubmit({
         instruction: submittedInstruction,
-        reasoningEffort: reasoningControlAvailable ? reasoningEffort : "medium",
+        reasoningEffort: reasoningControlAvailable ? "high" : "medium",
         executionMode,
         targets: buildAuthoringTargets(course, selectedTargetIds, selectedBlockIds),
         sourcePolicy: currentPolicy,
@@ -458,7 +480,7 @@ export const AuthoringBriefPanel = ({
       {visibleAttachments.map((attachment) => (
         <div
           key={attachment.id}
-          className="flex min-w-0 max-w-sm items-center gap-2.5 rounded-lg border border-neutral-200 bg-white px-2.5 py-2 shadow-sm"
+          className="flex min-w-0 max-w-sm items-center gap-2.5 rounded-mds-card border border-mds-border bg-mds-bg-surface px-2.5 py-2 shadow-sm"
         >
           <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary-50 text-primary-700">
             {attachment.uploading ||
@@ -511,15 +533,6 @@ export const AuthoringBriefPanel = ({
         onSubmit={() => void submitRequest()}
         onPasteFile={(file) => void handleFiles([file])}
         showExamples={showExamples}
-        reasoningControl={
-          reasoningControlAvailable && (
-            <AuthoringReasoningControl
-              value={reasoningEffort}
-              onChange={setReasoningEffort}
-              disabled={disabled}
-            />
-          )
-        }
         tools={
           <AuthoringToolsPopover
             course={course}
@@ -549,7 +562,7 @@ export const AuthoringBriefPanel = ({
             sourceRefreshes={sourceRefreshes}
             onPolicyChange={updatePolicy}
             onStrictSourceModeChange={setStrictSourceMode}
-            onUploadSource={uploadSource}
+            onUploadSource={onUploadSource ? uploadSource : undefined}
             onSourceUploadError={setSourceUploadError}
             onSelectedTargetIdsChange={setSelectedTargetIds}
             onSelectedBlockIdsChange={setSelectedBlockIds}

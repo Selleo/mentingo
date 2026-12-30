@@ -1,6 +1,7 @@
 export const CATEGORIES_PAGE_HANDLES = {
   PAGE: "categories-page",
   HEADING: "categories-page-heading",
+  COURSES_LINK: "categories-page-courses-link",
   CREATE_BUTTON: "categories-page-create-button",
   SEARCH_INPUT: "categories-page-search-input",
   SELECT_ALL_CHECKBOX: "categories-page-select-all-checkbox",

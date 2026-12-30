@@ -1,8 +1,8 @@
 import { USER_ROLE } from "~/config/userRoles";
 
-import { COURSE_OVERVIEW_HANDLES, COURSE_SETTINGS_HANDLES } from "../../data/courses/handles";
+import { COURSE_SETTINGS_HANDLES } from "../../data/courses/handles";
 import { expect, test } from "../../fixtures/test.fixture";
-import { openCourseOverviewSettingsFlow } from "../../flows/courses/open-course-overview-settings.flow";
+import { openCourseSettingsCardMoreSettingsFlow } from "../../flows/courses/open-course-settings-card-more-settings.flow";
 
 test("admin can toggle course settings switches", async ({
   cleanup,
@@ -23,13 +23,12 @@ test("admin can toggle course settings switches", async ({
       await categoryFactory.delete(category.id);
     });
 
-    await openCourseOverviewSettingsFlow(page, course.id);
-    const settingsDrawer = page.getByTestId(COURSE_OVERVIEW_HANDLES.SETTINGS_DRAWER);
+    const settingsCard = await openCourseSettingsCardMoreSettingsFlow(page, course.id);
 
-    const lessonSequenceSwitch = settingsDrawer.getByTestId(
+    const lessonSequenceSwitch = settingsCard.getByTestId(
       COURSE_SETTINGS_HANDLES.LESSON_SEQUENCE_SWITCH,
     );
-    const quizFeedbackSwitch = settingsDrawer.getByTestId(
+    const quizFeedbackSwitch = settingsCard.getByTestId(
       COURSE_SETTINGS_HANDLES.QUIZ_FEEDBACK_SWITCH,
     );
     await expect(lessonSequenceSwitch).toBeVisible();
@@ -62,7 +61,7 @@ test("admin can toggle course settings switches", async ({
         quizFeedbackEnabled: false,
       });
 
-    await openCourseOverviewSettingsFlow(page, course.id);
+    await openCourseSettingsCardMoreSettingsFlow(page, course.id);
     await expect(lessonSequenceSwitch).toBeChecked();
     await expect(quizFeedbackSwitch).not.toBeChecked();
   });

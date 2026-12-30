@@ -3,7 +3,7 @@ import { USER_ROLE } from "~/config/userRoles";
 import { COURSE_OVERVIEW_HANDLES, COURSE_SETTINGS_HANDLES } from "../../data/courses/handles";
 import { LEARNING_HANDLES } from "../../data/learning/handles";
 import { expect, test } from "../../fixtures/test.fixture";
-import { openCourseOverviewSettingsFlow } from "../../flows/courses/open-course-overview-settings.flow";
+import { openCourseSettingsCardMoreSettingsFlow } from "../../flows/courses/open-course-settings-card-more-settings.flow";
 import {
   assertCourseLessonProgressFlow,
   getLearnerCourseFlow,
@@ -30,11 +30,8 @@ test("an opted-in completed course can be repeated, resumed and replaced", async
 
   await withWorkerPage(USER_ROLE.admin, async ({ page }) => {
     expect((await courseFactory.getSettings(courseId)).repetitionEnabled ?? false).toBe(false);
-    await openCourseOverviewSettingsFlow(page, courseId);
-    await page
-      .getByTestId(COURSE_OVERVIEW_HANDLES.SETTINGS_DRAWER)
-      .getByTestId(COURSE_SETTINGS_HANDLES.REPETITION_SWITCH)
-      .click();
+    const settingsCard = await openCourseSettingsCardMoreSettingsFlow(page, courseId);
+    await settingsCard.getByTestId(COURSE_SETTINGS_HANDLES.REPETITION_SWITCH).click();
     await expect
       .poll(async () => (await courseFactory.getSettings(courseId)).repetitionEnabled)
       .toBe(true);

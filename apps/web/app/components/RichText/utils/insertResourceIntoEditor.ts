@@ -22,13 +22,18 @@ export const insertResourceIntoEditor = ({
   resourceType = RICH_TEXT_RESOURCE_TYPE.OTHER,
   displayMode = RICH_TEXT_RESOURCE_DISPLAY_MODE.PREVIEW,
   videoProvider,
-}: InsertResourceArgs) => {
+  range,
+}: InsertResourceArgs & { range?: { from: number; to: number } }) => {
+  const insert = (content: Parameters<typeof insertContentIntoEditor>[1]) => {
+    if (range) editor?.chain().focus().insertContentAt(range, content).run();
+    else insertContentIntoEditor(editor, content);
+  };
   if (resourceType === RICH_TEXT_RESOURCE_TYPE.AUDIO && entityType !== ENTITY_TYPES.LESSON) return;
   const resourceUrl = buildEntityResourceUrl(resourceId, entityType);
 
   return match(resourceType)
     .with(RICH_TEXT_RESOURCE_TYPE.IMAGE, () =>
-      insertContentIntoEditor(editor, {
+      insert({
         type: RICH_TEXT_RESOURCE_TYPE.IMAGE,
         attrs: {
           src: resourceUrl,
@@ -38,13 +43,13 @@ export const insertResourceIntoEditor = ({
       }),
     )
     .with(RICH_TEXT_RESOURCE_TYPE.AUDIO, () =>
-      insertContentIntoEditor(editor, {
+      insert({
         type: RICH_TEXT_RESOURCE_TYPE.AUDIO,
         attrs: { src: resourceUrl, name: file.name },
       }),
     )
     .with(RICH_TEXT_RESOURCE_TYPE.VIDEO, () =>
-      insertContentIntoEditor(editor, {
+      insert({
         type: RICH_TEXT_RESOURCE_TYPE.VIDEO,
         attrs: { src: resourceUrl, sourceType: "internal", provider: videoProvider },
       }),
@@ -52,7 +57,7 @@ export const insertResourceIntoEditor = ({
     .with(RICH_TEXT_RESOURCE_TYPE.PRESENTATION, () =>
       match(displayMode)
         .with(RICH_TEXT_RESOURCE_DISPLAY_MODE.DOWNLOAD, () =>
-          insertContentIntoEditor(editor, {
+          insert({
             type: RICH_TEXT_EMBED_NODE_TYPE.DOWNLOADABLE_FILE,
             attrs: {
               src: resourceUrl,
@@ -61,7 +66,7 @@ export const insertResourceIntoEditor = ({
           }),
         )
         .otherwise(() =>
-          insertContentIntoEditor(editor, {
+          insert({
             type: RICH_TEXT_RESOURCE_TYPE.PRESENTATION,
             attrs: { src: resourceUrl, sourceType: "internal" },
           }),
@@ -70,7 +75,7 @@ export const insertResourceIntoEditor = ({
     .with(RICH_TEXT_RESOURCE_TYPE.PDF, () =>
       match(displayMode)
         .with(RICH_TEXT_RESOURCE_DISPLAY_MODE.PREVIEW, () =>
-          insertContentIntoEditor(editor, {
+          insert({
             type: RICH_TEXT_EMBED_NODE_TYPE.PDF_PREVIEW,
             attrs: {
               src: resourceUrl,
@@ -79,7 +84,7 @@ export const insertResourceIntoEditor = ({
           }),
         )
         .otherwise(() =>
-          insertContentIntoEditor(editor, {
+          insert({
             type: RICH_TEXT_EMBED_NODE_TYPE.DOWNLOADABLE_FILE,
             attrs: {
               src: resourceUrl,
@@ -89,7 +94,7 @@ export const insertResourceIntoEditor = ({
         ),
     )
     .with(RICH_TEXT_RESOURCE_TYPE.DOCUMENT, () =>
-      insertContentIntoEditor(editor, {
+      insert({
         type: RICH_TEXT_EMBED_NODE_TYPE.DOWNLOADABLE_FILE,
         attrs: {
           src: resourceUrl,
@@ -98,9 +103,6 @@ export const insertResourceIntoEditor = ({
       }),
     )
     .otherwise(() =>
-      insertContentIntoEditor(
-        editor,
-        `<br /><a href="${resourceUrl}" data-resource-id="${resourceId}">${resourceUrl}</a>`,
-      ),
+      insert(`<br /><a href="${resourceUrl}" data-resource-id="${resourceId}">${resourceUrl}</a>`),
     );
 };

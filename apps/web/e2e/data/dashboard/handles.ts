@@ -14,6 +14,8 @@ export const DASHBOARD_WIDGET_HANDLES = {
   ERROR_STATE: "dashboard-widget-error-state",
   RETRY: "dashboard-widget-retry",
   CHART: "dashboard-widget-chart",
+  COURSE_BARS: "dashboard-widget-course-bars",
+  KPI_VALUE: "dashboard-kpi-value",
   CHART_PERCENTAGE: "dashboard-widget-chart-percentage",
   CHART_COMPLETED_OF_TOTAL: "dashboard-widget-chart-completed-of-total",
 } as const;
@@ -66,6 +68,8 @@ export const DASHBOARD_TODO_HANDLES = {
 
 export const DASHBOARD_STUDENT_HANDLES = {
   continueCourse: (courseId: string) => `dashboard-continue-learning-course-${courseId}`,
+  COURSES: "dashboard-your-courses",
+  course: (courseId: string) => `dashboard-your-courses-course-${courseId}`,
   CONTINUE_NEXT_LESSON: "dashboard-continue-learning-next-lesson",
   requiredCourse: (courseId: string) => `dashboard-required-course-${courseId}`,
   requiredCourseUrgency: (urgency: string) => `dashboard-required-course-urgency-${urgency}`,
@@ -73,8 +77,4 @@ export const DASHBOARD_STUDENT_HANDLES = {
   REQUIRED_COURSES_OVERDUE: "dashboard-required-courses-overdue",
   CERTIFICATE_LIST: "dashboard-certificates-list",
   certificate: (id: string) => `dashboard-certificate-${id}`,
-} as const;
-
-export const DASHBOARD_REPORT_HANDLES = {
-  DOWNLOAD: "dashboard-report-download",
 } as const;

@@ -311,21 +311,19 @@ describe("Course versions (e2e)", () => {
       },
     );
 
-    it("archives the resources the draft copied and keeps library assets it only linked", async () => {
+    it("keeps the resources a discarded draft shared with the course or linked from the library", async () => {
       const { author, course, lessons } = await arrangeCourseWithStartedLearner();
       const attachedResource = await helpers.arrangeResourceAttachedToLesson(lessons[1].id);
       const libraryAsset = await helpers.arrangeLibraryAsset();
       const draft = await helpers.startDraftAndFindIt(author, course.id);
       const draftLessonId = draft.lessons[1].id;
-      const [draftCopy] = await helpers.findLessonResources(draftLessonId);
       await helpers.arrangeLibraryAssetLinkedToLesson(libraryAsset.id, draftLessonId);
 
       await helpers.discardDraft(author, course.id);
 
-      expect(draftCopy).toMatchObject({ reference: attachedResource.reference });
-      expect(draftCopy.id).not.toBe(attachedResource.id);
-      expect(await helpers.findResource(draftCopy.id)).toMatchObject({ archived: true });
-      expect(await helpers.findResource(attachedResource.id)).toMatchObject({ archived: false });
+      expect(await helpers.findLessonResources(lessons[1].id)).toEqual([
+        { id: attachedResource.id, reference: attachedResource.reference, archived: false },
+      ]);
       expect(await helpers.findResource(libraryAsset.id)).toMatchObject({ archived: false });
       expect(await helpers.findLessonResources(draftLessonId)).toEqual([]);
     });
@@ -570,6 +568,31 @@ describe("Course versions (e2e)", () => {
             : option,
         ),
       );
+    });
+
+    it("publishes feedback on true/false statements and matching pairs as wording", async () => {
+      const { author, course, lessons } =
+        await helpers.arrangeAuthoredCourse(QUIZ_AND_CONTENT_LESSONS);
+      const [quizLesson, contentLesson] = lessons;
+      await helpers.arrangeQuizWithStatementAndPairFeedback(quizLesson.id);
+      await helpers.arrangeLearnerWithCompletedLessons(course.id, [contentLesson.id]);
+      const draft = await helpers.startDraftAndFindIt(author, course.id);
+      const draftId = draft.lessons[0].id;
+      const original = { statement: "Dogs bark.", pair: "Cats meow." };
+      expect(await helpers.findQuizFeedback(draftId)).toEqual(original);
+
+      const edited = { statement: "Barking is normal.", pair: "A cat can also purr." };
+      await helpers.setQuizFeedback(draftId, edited);
+      expect(await helpers.findQuizFeedback(quizLesson.id)).toEqual(original);
+      const changes = await helpers.fetchDraftChanges(author, course.id);
+      expect(changes.body.data).toMatchObject({
+        kind: COURSE_VERSION_CHANGE_KINDS.WORDING,
+        wordingChangeCount: 2,
+      });
+
+      const result = await helpers.publishDraftWording(author, course.id);
+      expect(result.body.data.currentVersion).toMatchObject({ major: 1, minor: 1 });
+      expect(await helpers.findQuizFeedback(quizLesson.id)).toEqual(edited);
     });
 
     it.each(WORDING_PUBLISH_REFUSAL_CASES)(

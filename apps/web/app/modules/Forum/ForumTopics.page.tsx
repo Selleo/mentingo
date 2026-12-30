@@ -16,6 +16,7 @@ import {
 import { useCurrentUser } from "~/api/queries/useCurrentUser";
 import { hasPermission } from "~/common/permissions/permission.utils";
 import { useClampedPage } from "~/components/DataTable";
+import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { PageWrapper } from "~/components/PageWrapper";
 import { Pagination } from "~/components/Pagination/Pagination";
 import { SearchInput } from "~/components/SearchInput/SearchInput";
@@ -102,21 +103,21 @@ function ForumTopics() {
   return (
     <PageWrapper breadcrumbs={[{ title: t("forum.title"), href: "/forum" }]}>
       <section className="flex flex-col gap-6" data-testid={FORUM_HANDLES.PAGE}>
-        <header className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-1">
-            <h1 className="h4 text-neutral-950">{t("forum.title")}</h1>
-            <p className="body-sm text-neutral-600">{t("forum.description")}</p>
-          </div>
-          {canCreateTopic && (
-            <Button
-              onClick={() => setIsCreateDialogOpen(true)}
-              data-testid={FORUM_HANDLES.NEW_TOPIC_BUTTON}
-            >
-              <Plus className="mr-2 size-4" aria-hidden />
-              {t("forum.newTopic")}
-            </Button>
-          )}
-        </header>
+        <PageHeader
+          title={t("forum.title")}
+          description={t("forum.description")}
+          actions={
+            canCreateTopic && (
+              <Button
+                onClick={() => setIsCreateDialogOpen(true)}
+                data-testid={FORUM_HANDLES.NEW_TOPIC_BUTTON}
+              >
+                <Plus className="mr-2 size-4" aria-hidden />
+                {t("forum.newTopic")}
+              </Button>
+            )
+          }
+        />
 
         <ForumCourseDiscussions />
 

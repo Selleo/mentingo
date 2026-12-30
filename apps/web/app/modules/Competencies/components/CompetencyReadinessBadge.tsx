@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { match } from "ts-pattern";
 
-import { Badge } from "~/components/ui/badge";
+import { StatusBadge } from "~/components/ui/status-badge";
 
 import { COMPETENCY_READINESS } from "../utils/competenciesReadiness.utils";
 
@@ -17,24 +17,24 @@ export function CompetencyReadinessBadge({
 
   return match(readiness.readiness)
     .with(COMPETENCY_READINESS.MET, () => (
-      <Badge variant="success" className="w-fit whitespace-nowrap text-xs">
+      <StatusBadge variant="positive" hasDot className="whitespace-nowrap">
         {t("competencies.readiness.ready")}
-      </Badge>
+      </StatusBadge>
     ))
     .with(COMPETENCY_READINESS.EXPIRING, () => (
-      <Badge variant="inProgress" className="w-fit whitespace-nowrap text-xs">
+      <StatusBadge variant="warning" hasDot className="whitespace-nowrap">
         {t("competencies.readiness.expiring")}
-      </Badge>
+      </StatusBadge>
     ))
     .with(COMPETENCY_READINESS.MISSING, () => (
-      <Badge className="w-fit whitespace-nowrap border border-error-200 bg-error-50 text-xs text-error-700">
+      <StatusBadge variant="danger" hasDot className="whitespace-nowrap">
         {t("competencies.readiness.missingCount", { count: missingCount })}
-      </Badge>
+      </StatusBadge>
     ))
     .with(COMPETENCY_READINESS.NO_TRACK, () => (
-      <Badge variant="notStarted" className="w-fit whitespace-nowrap text-xs">
+      <StatusBadge variant="neutral" hasDot className="whitespace-nowrap">
         {t("competencies.readiness.noTrack")}
-      </Badge>
+      </StatusBadge>
     ))
     .exhaustive();
 }

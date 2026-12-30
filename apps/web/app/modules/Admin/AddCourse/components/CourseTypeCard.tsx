@@ -45,7 +45,7 @@ export const CourseTypeCard = ({
       to={href}
       data-testid={testId}
       className={cn(
-        "group flex items-center gap-4 rounded-lg border border-neutral-200 bg-white p-5 transition-colors duration-200 hover:bg-neutral-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-800 focus-visible:ring-offset-2",
+        "group flex items-center gap-4 rounded-mds-card border border-mds-border bg-mds-bg-surface p-5 transition-colors duration-200 hover:bg-neutral-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-800 focus-visible:ring-offset-2",
         classes.row,
       )}
     >

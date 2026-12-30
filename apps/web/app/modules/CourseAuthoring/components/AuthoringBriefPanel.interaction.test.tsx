@@ -32,6 +32,34 @@ const readySource = (id: string, name: string): SourceView => ({
 });
 
 describe("AuthoringBriefPanel", () => {
+  it("keeps Autopilot only for the opted-in session through course attachment", async () => {
+    const user = userEvent.setup();
+    const mount = (sessionId: string) =>
+      renderWith().render(
+        <AuthoringBriefPanel
+          sessionId={sessionId}
+          course={course}
+          initialSourcePolicy={null}
+          onSubmit={vi.fn()}
+          onSelectSources={vi.fn()}
+        />,
+      );
+    const tools = () => user.click(screen.getByTestId("course-authoring-tools-trigger"));
+    const toggle = () => screen.getByRole("button", { name: "Autopilot" });
+    const draft = mount("autopilot-draft");
+    await tools();
+    await user.click(toggle());
+    draft.unmount();
+    const other = mount("autopilot-other");
+    await tools();
+    expect(toggle()).toHaveAttribute("aria-pressed", "false");
+    other.unmount();
+    mount("autopilot-draft");
+    await tools();
+    expect(toggle()).toHaveAttribute("aria-pressed", "true");
+    await user.click(toggle());
+  });
+
   it("sends the opt-in autopilot mode with the request", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn().mockResolvedValue(undefined);
@@ -67,35 +95,7 @@ describe("AuthoringBriefPanel", () => {
     );
   });
 
-  it("keeps the effort popover open while dragging its slider inside the drawer", async () => {
-    const user = userEvent.setup();
-    renderWith().render(
-      <Drawer open modal={false}>
-        <DrawerContent forceMount renderOverlay={false}>
-          <DrawerTitle>Course authoring</DrawerTitle>
-          <DrawerDescription>Course generation composer</DrawerDescription>
-          <AuthoringBriefPanel
-            course={course}
-            initialSourcePolicy={null}
-            reasoningControlAvailable
-            onSubmit={vi.fn().mockResolvedValue(undefined)}
-            onSelectSources={vi.fn()}
-          />
-        </DrawerContent>
-      </Drawer>,
-    );
-
-    await user.click(screen.getByRole("button", { name: "Thinking effort: Balanced" }));
-    const slider = screen.getByRole("slider", { name: "Thinking effort" });
-    fireEvent.pointerDown(slider, { pointerId: 1, pointerType: "mouse" });
-    fireEvent.change(slider, { target: { value: "2" } });
-    fireEvent.pointerMove(slider, { pointerId: 1, pointerType: "mouse" });
-
-    expect(screen.getByRole("slider", { name: "Thinking effort" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Thinking effort: Thorough" })).toBeVisible();
-  });
-
-  it("sends the selected first-party reasoning effort without changing research depth", async () => {
+  it("uses high effort when supported without exposing a selector or changing research depth", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     renderWith().render(
@@ -108,10 +108,7 @@ describe("AuthoringBriefPanel", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "Thinking effort: Balanced" }));
-    fireEvent.change(screen.getByRole("slider", { name: "Thinking effort" }), {
-      target: { value: "2" },
-    });
+    expect(screen.queryByRole("button", { name: /thinking effort/i })).not.toBeInTheDocument();
     await user.type(screen.getByTestId("course-authoring-brief-input"), "Create one lesson");
     await user.click(screen.getByRole("button", { name: "Send" }));
 
@@ -507,7 +504,7 @@ describe("AuthoringBriefPanel", () => {
     expect(pendingAttachment).toHaveTextContent("guide.pdf");
     expect(pendingAttachment).not.toHaveTextContent("Uploading");
     expect(pendingAttachment.textContent?.match(/guide\.pdf/g)).toHaveLength(1);
-    expect(pendingAttachment.querySelector(".rounded-lg.border")).not.toBeNull();
+    expect(pendingAttachment.querySelector(".rounded-mds-card.border")).not.toBeNull();
     expect(pendingAttachment.querySelector(".animate-spin")).not.toBeNull();
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Stop generation" })).not.toBeInTheDocument();

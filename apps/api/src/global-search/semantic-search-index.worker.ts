@@ -1,7 +1,7 @@
 import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common";
-import { Worker } from "bullmq";
 
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { isSemanticSearchBackgroundIndexingEnabled } from "./semantic-search-index.config";
@@ -12,7 +12,7 @@ import type { SemanticSearchIndexJob } from "./semantic-search-index.types";
 @Injectable()
 export class SemanticSearchIndexWorker implements OnModuleDestroy {
   private readonly logger = new Logger(SemanticSearchIndexWorker.name);
-  private readonly worker?: Worker<SemanticSearchIndexJob>;
+  private readonly worker?: FailureReportingWorker<SemanticSearchIndexJob>;
 
   constructor(
     queueService: QueueService,
@@ -23,7 +23,7 @@ export class SemanticSearchIndexWorker implements OnModuleDestroy {
       this.logger.log("Semantic search background indexing is disabled");
       return;
     }
-    this.worker = new Worker<SemanticSearchIndexJob>(
+    this.worker = new FailureReportingWorker<SemanticSearchIndexJob>(
       QUEUE_NAMES.SEMANTIC_SEARCH_INDEX,
       async (job) => {
         if (job.name !== "index-source" || !job.data.tenantId)
