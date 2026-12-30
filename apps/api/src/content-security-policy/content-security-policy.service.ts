@@ -171,12 +171,12 @@ export class ContentSecurityPolicyService {
 
   /** Must run inside the tenant's DB context: the CDN and meeting URLs are per-tenant secrets. */
   private async loadTenantSources(request: Request): Promise<CspTenantSources> {
-    const [tenantHost, videoCdnUrl, liveMeetingConfig] = await Promise.all([
+    const [tenantHost, videoCdnUrl, liveMeetingUrl] = await Promise.all([
       this.tenantResolverService.resolveTenantHost(request),
       this.bunnyStreamService.getCdnUrl(),
-      this.envService.getLiveKitConfig(),
+      this.envService.getLiveKitUrl(),
     ]);
-    const liveMeetingOrigin = toCspOrigin(liveMeetingConfig.url);
+    const liveMeetingOrigin = toCspOrigin(liveMeetingUrl);
 
     return {
       tenantOrigin: toCspOrigin(tenantHost),

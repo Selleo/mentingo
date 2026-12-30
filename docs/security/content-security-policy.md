@@ -36,6 +36,8 @@ CSP_API_URL=http://api:3000
 
 Browsers send violations to `POST /api/csp/report`, which logs them without query strings.
 
+Pages load with either level, so the E2E workflow checks the headers of the built web image with `apps/web/scripts/check-page-security-headers.mjs`, once with the API running and once without it.
+
 ## Adding an external service
 
 Add its origin to `apps/api/src/content-security-policy/content-security-policy.constants.ts` and use it in `buildDirectives` in `content-security-policy.service.ts`. The voice detection model's URLs are in `packages/shared/src/constants/voice-detection.ts`, which the web app uses too.

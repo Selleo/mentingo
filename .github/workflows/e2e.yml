@@ -287,6 +287,20 @@ jobs:
           curl -fsS http://localhost:3000/api/healthcheck >/dev/null || { docker logs e2e-api; exit 1; }
           curl -fsSk https://localhost:5173/ >/dev/null || { docker logs e2e-web; exit 1; }
 
+      - name: Check the page security headers of the web image
+        if: matrix.shard == 1
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          page_path=/courses/deep-link
+          docker run -d --name e2e-web-without-api -p 8081:8080 \
+            -e CSP_API_URL=http://127.0.0.1:9 mentingo-e2e-web
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://localhost:8081/ >/dev/null
+
+          node apps/web/scripts/check-page-security-headers.mjs full "http://localhost:8080$page_path" "$CORS_ORIGIN"
+          node apps/web/scripts/check-page-security-headers.mjs basic "http://localhost:8081$page_path" "$CORS_ORIGIN"
+
       - name: Run tests
         shell: bash
         run: |
@@ -320,6 +334,7 @@ jobs:
           mkdir -p app-logs
           docker logs e2e-api > app-logs/api.log 2>&1 || true
           docker logs e2e-web > app-logs/web.log 2>&1 || true
+          docker logs e2e-web-without-api > app-logs/web-without-api.log 2>&1 || true
 
       - name: Upload artifacts on failure
         if: failure()
@@ -335,4 +350,4 @@ jobs:
 
       - name: Stop containers
         if: always()
-        run: docker rm -f rustfs e2e-api e2e-web || true
+        run: docker rm -f rustfs e2e-api e2e-web e2e-web-without-api || true
