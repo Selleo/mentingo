@@ -25,6 +25,7 @@ type PublishCourseDraftDialogProps = {
   currentVersion: { major: number; minor: number };
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onPublished?: (publication: { isNewVersion: boolean }) => void;
 };
 
 /** Lessons whose content did not change are left out of the list, even when they moved. */
@@ -47,6 +48,7 @@ export const PublishCourseDraftDialog = ({
   currentVersion,
   open,
   onOpenChange,
+  onPublished,
 }: PublishCourseDraftDialogProps) => {
   const { t } = useTranslation();
   const {
@@ -54,9 +56,11 @@ export const PublishCourseDraftDialog = ({
     isFetching: isComparingDraft,
     isError: hasComparisonFailed,
   } = useCourseDraftChanges(courseId, open);
-  const { mutateAsync: publishDraft, isPending: isPublishPending } = usePublishCourseDraft();
+  const { mutateAsync: publishDraft, isPending: isPublishPending } = usePublishCourseDraft(() =>
+    onPublished?.({ isNewVersion: true }),
+  );
   const { mutateAsync: publishDraftWording, isPending: isWordingPending } =
-    usePublishCourseDraftWording();
+    usePublishCourseDraftWording(() => onPublished?.({ isNewVersion: false }));
 
   const isPending = isPublishPending || isWordingPending;
   const nextMajorVersion = formatCourseVersion({ major: currentVersion.major + 1, minor: 0 });

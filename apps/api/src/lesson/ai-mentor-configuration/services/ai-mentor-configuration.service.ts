@@ -59,13 +59,15 @@ export class AiMentorConfigurationService {
   ): Promise<AiMentorConfigurationResponse> {
     const context = await this.prepareStructuralWrite(lessonId, currentUser);
 
-    await this.aiMentorConfigurationGraphService.replaceConfiguration(
-      context.configurationId,
-      data,
-      context.baseLanguage,
-    );
+    return this.runSettingsWrite(lessonId, async () => {
+      await this.aiMentorConfigurationGraphService.replaceConfiguration(
+        context.configurationId,
+        data,
+        context.baseLanguage,
+      );
 
-    return this.buildResponse({ ...context, configurationType: data.type }, context.baseLanguage);
+      return this.buildResponse({ ...context, configurationType: data.type }, context.baseLanguage);
+    });
   }
 
   async prepareGenerationAuthoringContext(
@@ -110,13 +112,27 @@ export class AiMentorConfigurationService {
         "aiMentorConfiguration.errors.translationRequiresNonBaseLanguage",
       );
 
-    await this.aiMentorConfigurationGraphService.updateTranslations(
-      context.configurationId,
-      language,
-      data,
-    );
+    return this.runSettingsWrite(lessonId, async () => {
+      await this.aiMentorConfigurationGraphService.updateTranslations(
+        context.configurationId,
+        language,
+        data,
+      );
 
-    return this.buildResponse(context, language);
+      return this.buildResponse(context, language);
+    });
+  }
+
+  /** Settings live outside the lesson row, so saving them has to advance its revision too. */
+  private async runSettingsWrite(
+    lessonId: UUIDType,
+    write: () => Promise<AiMentorConfigurationResponse>,
+  ): Promise<AiMentorConfigurationResponse> {
+    return this.masterCourseService.runLessonContentWrite(lessonId, async () => {
+      const response = await write();
+      const contentRevision = await this.adminLessonService.advanceContentRevision(lessonId);
+      return { ...response, contentRevision };
+    });
   }
 
   private async prepareStructuralWrite(

@@ -13,9 +13,13 @@ import type { AdminSettings } from "../types";
 
 interface NotificationPreferencesProps {
   adminSettings: AdminSettings;
+  isStacked?: boolean;
 }
 
-export default function NotificationPreferences({ adminSettings }: NotificationPreferencesProps) {
+export default function NotificationPreferences({
+  adminSettings,
+  isStacked,
+}: NotificationPreferencesProps) {
   const { t } = useTranslation();
 
   const { mutate: changeNewUserEmailNotification } = useChangeNewUserEmailNotification();
@@ -28,6 +32,7 @@ export default function NotificationPreferences({ adminSettings }: NotificationP
 
   return (
     <SettingsSection
+      isStacked={isStacked}
       id="admin-notifications-preferences"
       data-testid={SETTINGS_PAGE_HANDLES.NOTIFICATION_PREFERENCES_CARD}
       title={t("adminPreferences.notificationSettings")}

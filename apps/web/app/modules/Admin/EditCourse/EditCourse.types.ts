@@ -43,6 +43,7 @@ export interface LessonResource {
   allowFullscreen?: boolean;
 }
 export interface Lesson {
+  contentRevision?: number;
   updatedAt: string;
   type: LessonType;
   displayOrder: number;
@@ -73,6 +74,8 @@ export interface Lesson {
 
 export interface Chapter {
   id: string;
+  courseVersionId?: string;
+  versionMinor?: number | null;
   title: string;
   updatedAt: string;
   // description: string | null;

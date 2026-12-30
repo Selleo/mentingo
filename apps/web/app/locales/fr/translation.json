@@ -151,7 +151,6 @@
     "templateShared": "Modifier le modèle partagé",
     "draftSaving": "Enregistrement du brouillon privé…",
     "draftSaveFailed": "La dernière modification n’a pas pu être enregistrée",
-    "draftTotal": "Total dans le brouillon : {{count}}",
     "applyGuidance": "Vérifiez le brouillon et consultez l’incidence des modifications. Appliquez ensuite les modifications sélectionnées.",
     "reconnect": "Connexion interrompue. Le dernier brouillon reçu est affiché.",
     "confirmShared": "Appliquer les modifications de {{name}} dans ces automatisations : {{automations}}",
@@ -330,14 +329,10 @@
     "session": "Session",
     "context": "Contexte",
     "activity": "Activité",
-    "filters": "Filtres",
     "details": "Détails",
-    "selectConversation": "Sélectionnez une conversation",
-    "pageSize": "Conversations par page",
     "conversation": "Conversation",
     "source": "Cours",
     "view": "Voir la conversation",
-    "title": "Conversations IA",
     "description": "Consultez les sessions de pratique et les leçons avec le mentor IA.",
     "owner": "Utilisateur",
     "loading": "Chargement…",
@@ -689,7 +684,8 @@
           "empty": "Vous n'avez aucun cours en cours.",
           "nextLesson": "Suivant : {{title}}",
           "openCourse": "Ouvrir le cours",
-          "viewAll": "{{count}} cours en cours"
+          "viewAll": "{{count}} cours en cours",
+          "resume": "Reprendre"
         },
         "requiredCourse": {
           "description": "Tous les cours obligatoires qu'il vous reste à terminer",
@@ -784,7 +780,8 @@
         "dueSoonTitle": "Cours obligatoires bientôt à échéance",
         "goToCourse": "Accéder au cours",
         "affected_one": "{{count}} apprenant concerné",
-        "affected_other": "{{count}} apprenants concernés"
+        "affected_other": "{{count}} apprenants concernés",
+        "courseCounts": "En retard : {{overdue}} · Bientôt : {{dueSoon}}"
       },
       "incomplete_courses": {
         "title": "Cours incomplets",
@@ -840,6 +837,17 @@
       "gamification": {
         "title": "Niveau et succès"
       }
+    },
+    "kpis": {
+      "details": "Détails",
+      "activeLearnersCaption": "de tous les apprenants",
+      "coursesAtRisk": "Cours aux échéances menacées",
+      "coursesAtRiskCaption": "en retard ou bientôt à échéance"
+    },
+    "courses": {
+      "title": "Vos cours",
+      "description": "En cours et assignés",
+      "assigned": "Assigné"
     }
   },
   "todoTasks": {
@@ -1320,7 +1328,6 @@
     }
   },
   "navigationSideBar": {
-    "ai": "AI",
     "aiAssistant": "Assistant IA",
     "settings": "Paramètres",
     "logout": "Déconnexion",
@@ -1342,6 +1349,7 @@
     "categories": "Catégories",
     "users": "Utilisateurs",
     "groups": "Groupes",
+    "usersAndGroups": "Utilisateurs et groupes",
     "articles": "Base de connaissances",
     "news": "Actualités",
     "providerInformation": "Informations",
@@ -1365,7 +1373,12 @@
     "reports": "Rapports",
     "leaderboards": "Classements",
     "gamification": "Gamification",
-    "forum": "Forum"
+    "forum": "Forum",
+    "aiMentorCard": {
+      "title": "Entraînez-vous avec le Mentor IA",
+      "description": "Répétez une conversation difficile avant de l’avoir.",
+      "action": "Commencer"
+    }
   },
   "microsoftCalendar": {
     "title": "Calendrier Microsoft",
@@ -2405,7 +2418,7 @@
       "status": "Statut",
       "sharedCourse": "Partagé",
       "createdAt": "Date de création",
-      "duration": "Durée"
+      "enrolled": "Inscrits"
     },
     "lessonCard": {
       "mappedTypes": {
@@ -2868,7 +2881,6 @@
     "managedGroupsTooltip": "Les groupes sélectionnés déterminent les cours, la progression, les résultats, le temps d'apprentissage et les certificats des apprenants que cet utilisateur peut consulter en tant que gestionnaire de groupe.",
     "editUserHeader": "Informations utilisateur",
     "tabs": {
-      "information": "Informations utilisateur",
       "permissions": "Autorisations"
     },
     "permissions": {
@@ -2907,9 +2919,9 @@
     },
     "breadcrumbs": {
       "users": "Utilisateurs",
-      "userDetails": "Détails de l'utilisateur",
       "back": "Retour"
-    }
+    },
+    "noCertificates": "Aucun certificat pour le moment."
   },
   "adminEnvsView": {
     "overview": {
@@ -3156,7 +3168,12 @@
       "createNew": "Créer",
       "editGroup": "Modifier le groupe",
       "back": "Retour"
-    }
+    },
+    "memberCount_one": "{{count}} personne",
+    "memberCount_many": "{{count}} personnes",
+    "memberCount_other": "{{count}} personnes",
+    "members": "Membres",
+    "membersEmpty": "Personne dans ce groupe pour le moment."
   },
   "enrollCourseView": {
     "toast": {
@@ -3629,6 +3646,7 @@
           "lessonUpdatedSuccessfully": "Leçon mise à jour avec succès",
           "lessonDeletedSuccessfully": "Leçon supprimée avec succès",
           "lessonDeleteError": "Échec de la suppression de la leçon",
+          "contentLessonConflict": "Cette leçon a été modifiée pendant votre saisie. Copiez vos modifications, puis rouvrez la leçon pour voir la dernière version.",
           "contentLessonUpdatedSuccessfully": "Contenu de la leçon mis à jour avec succès",
           "fileLessonUpdatedSuccessfully": "Élément de fichier mis à jour avec succès",
           "questionOptionsUpdatedSuccessfully": "Options de questions mises à jour avec succès",
@@ -4401,6 +4419,11 @@
       "providerNotConfigured": "Cette méthode de connexion n'est pas encore configurée. Veuillez contacter votre administrateur.",
       "providerError": "Impossible de récupérer les informations de votre compte auprès du fournisseur de connexion. Veuillez réessayer.",
       "unknown": "La connexion a échoué. Veuillez réessayer."
+    },
+    "subHeader": "Connectez-vous pour retrouver vos cours.",
+    "panel": {
+      "title": "Un apprentissage qui reste",
+      "description": "Vos cours, échéances et progrès au même endroit."
     }
   },
   "magicLinkView": {
@@ -4519,6 +4542,177 @@
     }
   },
   "studentLessonView": {
+    "completionNote": {
+      "auto": "Cette leçon est automatiquement validée à son ouverture.",
+      "video": "Cette leçon est automatiquement validée lorsque vous avez regardé la vidéo en entier.",
+      "media": "Cette leçon est automatiquement validée lorsque vous avez regardé ou écouté tous les contenus obligatoires jusqu’au bout."
+    },
+    "lessonKicker": {
+      "chapter": "Chapitre {{number}}",
+      "lessonOf": "Leçon {{current}} sur {{total}}"
+    },
+    "topBar": {
+      "courseKicker": "Cours",
+      "backToCourse": "Retour au sommaire du cours"
+    },
+    "editMode": {
+      "blockActions": {
+        "label": "Actions du bloc",
+        "changeType": "Changer le type de bloc",
+        "moveUp": "Déplacer vers le haut",
+        "moveDown": "Déplacer vers le bas",
+        "ai": "Commentaire pour l’IA",
+        "edit": "Modifier",
+        "delete": "Supprimer le bloc"
+      },
+      "title": "Mode édition",
+      "hint": "activez le mode apprentissage pour suivre la leçon comme un apprenant",
+      "addBlock": "Ajouter un bloc",
+      "blockTypes": {
+        "quote": "Citation",
+        "image": "Image",
+        "video": "Vidéo",
+        "assetLibrary": "Médiathèque",
+        "bulletList": "Liste à puces",
+        "orderedList": "Liste numérotée"
+      },
+      "newQuestion": {
+        "titlePlaceholder": "Saisissez la question",
+        "answerPlaceholder": "Saisissez une réponse",
+        "title": "Nouvelle question",
+        "option": "Réponse {{number}}",
+        "blanks": "Complétez la phrase avec {{blank}}.",
+        "pair": "Paire {{number}}"
+      },
+      "questionActions": {
+        "label": "Actions de la question",
+        "delete": "Supprimer la question"
+      },
+      "answerEditor": {
+        "drag": "Faire glisser pour réorganiser",
+        "correct": "Correcte",
+        "feedback": "Commentaire",
+        "feedbackPlaceholder": "Expliquez par exemple pourquoi cette réponse est correcte ou incorrecte",
+        "delete": "Supprimer la réponse",
+        "add": "Ajouter une réponse",
+        "pairPlaceholder": "Mot correspondant",
+        "trueLabel": "Vrai",
+        "falseLabel": "Faux"
+      },
+      "imageEditor": {
+        "dropHint": "Glissez une image ici ou cliquez pour en choisir une",
+        "change": "Changer l’image",
+        "ai": "Générer une image avec l’IA",
+        "aiPlaceholder": "Décrivez l’image, par exemple un schéma simple du cycle de l’eau",
+        "generating": "L’IA crée l’image…",
+        "label": "Image de la question"
+      },
+      "fillInBlanks": {
+        "removeWord": "Supprimer le mot",
+        "sentencePlaceholder": "Écrivez la phrase ici",
+        "newWordPlaceholder": "Nouveau mot"
+      },
+      "questionFeedback": {
+        "add": "Ajouter un commentaire",
+        "optional": "(facultatif)",
+        "placeholder": "Indiquez par exemple ce que les apprenants doivent retenir de cette question"
+      },
+      "addLesson": {
+        "label": "Ajouter une leçon :",
+        "added": "Leçon ajoutée : {{type}}",
+        "newLesson": "Nouvelle leçon"
+      },
+      "quizSettings": {
+        "title": "Paramètres du quiz",
+        "open": "Paramètres",
+        "done": "Terminé",
+        "thresholdLabel": "Seuil de réussite",
+        "threshold": "{{value}} %",
+        "timeLabel": "Temps limite",
+        "timeLimit": "{{minutes}} min",
+        "noLimit": "Sans limite",
+        "attemptsLabel": "Nombre d’essais",
+        "attempts": "{{count}}, puis blocage de {{hours}} h",
+        "orderLabel": "Ordre des questions",
+        "orderAuthor": "Comme dans le quiz",
+        "orderRandom": "Aléatoire",
+        "feedbackLabel": "Commentaires",
+        "feedbackFull": "Score et messages",
+        "noMessagesWarning": "Aucun message rédigé",
+        "feedbackScoreOnly": "Score uniquement",
+        "feedbackNone": "Aucun"
+      },
+      "draftLesson": {
+        "chapter": "Chapitre {{number}}",
+        "titlePlaceholder": "Titre de la leçon"
+      },
+      "aiNotes": {
+        "panelTitle": "Assistant IA",
+        "emptyNotes": "Indiquez ce que vous souhaitez modifier dans la leçon ou sélectionnez du texte et ajoutez un commentaire. L’IA vous propose aussitôt une modification dans le texte.",
+        "comment": "Commenter",
+        "commentLabel": "Commentaire pour l’IA",
+        "commentPlaceholder": "Que souhaitez-vous modifier ici ?",
+        "addComment": "Ajouter un commentaire",
+        "removeNote": "Supprimer le commentaire",
+        "proposalReady": "Proposition dans la leçon · version {{version}}",
+        "proposalsCount_one": "{{count}} proposition",
+        "proposalsCount_other": "{{count}} propositions",
+        "acceptAll": "Tout accepter",
+        "rejectAll": "Tout refuser",
+        "accept": "Accepter",
+        "reject": "Refuser",
+        "refine": "Demander des modifications",
+        "refinePlaceholder": "Demandez d’autres modifications, par exemple de raccourcir encore le texte",
+        "wholeLesson_one": "Toute la leçon · {{count}} paragraphe",
+        "wholeLesson_other": "Toute la leçon · {{count}} paragraphes",
+        "lessonPlaceholder": "Indiquez ce que vous souhaitez modifier dans l’ensemble de la leçon",
+        "quizScope": "Tout le quiz",
+        "quizEmpty": "Indiquez ce que vous souhaitez modifier dans le quiz. Vous pouvez ajouter des questions, les simplifier ou changer les réponses.",
+        "quizPlaceholder": "Indiquez ce que vous souhaitez modifier dans le quiz",
+        "writing": "L’IA rédige…",
+        "thinking_one": "L’IA traite {{count}} passage…",
+        "thinking_other": "L’IA traite {{count}} passages…"
+      }
+    },
+    "inline": {
+      "authorView": "Vue auteur",
+      "autosave": "Les modifications sont enregistrées automatiquement.",
+      "title": "Titre de la leçon",
+      "body": "Contenu de la leçon",
+      "loading": "Chargement de l’éditeur…",
+      "unavailable": "La modification est indisponible. La leçon est en lecture seule.",
+      "draft": "Brouillon du cours",
+      "presence": "Modifie aussi",
+      "presenceOwnTab": "Cette leçon est ouverte dans un autre de vos onglets",
+      "dirty": "Modifications non enregistrées",
+      "saving": "Enregistrement…",
+      "saved": "Enregistré",
+      "error": "Impossible d’enregistrer les modifications.",
+      "retry": "Réessayer",
+      "invalidContent": "Saisissez un titre pour la leçon.",
+      "conflict": "Une autre personne a modifié le même champ. Vérifiez la version enregistrée avant de choisir les modifications à conserver.",
+      "latest": "Utiliser l’enregistrée",
+      "keep": "Garder la mienne",
+      "versionChanged": "La version ou vos droits ont changé. Copiez le texte non enregistré avant de recharger la page.",
+      "copy": "Copier mon texte",
+      "copied": "Votre texte a été copié.",
+      "copyError": "Impossible de copier votre texte.",
+      "reload": "Ignorer et recharger",
+      "restore": "Restaurer",
+      "discard": "Annuler les modifications",
+      "conflictTitle": "Une autre personne a aussi modifié ceci",
+      "conflictHint": "Les différences sont signalées dans la leçon. Choisissez la version à conserver.",
+      "lockedTitle": "La modification est suspendue",
+      "lockedHint": "La version du cours ou vos droits ont changé. Rechargez la page pour continuer.",
+      "errorHint": "Votre texte est toujours là. Réessayez ou revenez à la dernière version enregistrée.",
+      "recoverTitle": "Vous avez des modifications non enregistrées",
+      "recoverHint": "Elles ont été conservées dans ce navigateur. Restaurez-les pour reprendre votre travail.",
+      "invalidQuiz": "Vérifiez les questions signalées ci-dessous.",
+      "lockedUnsavedHint": "La version du cours ou vos droits ont changé : les modifications ci-dessous n’ont donc pas été enregistrées. Copiez-les si nécessaire.",
+      "loadLatest": "Recharger",
+      "otherDifferences": "D’autres détails diffèrent aussi, comme les commentaires des réponses ou les réglages.",
+      "removedMedia": "La version enregistrée contient un média ici"
+    },
     "error": {
       "loginTitle": "Connectez-vous pour accéder à la leçon",
       "loginDescription": "Connectez-vous ou créez un compte pour accéder à la leçon.",
@@ -4648,6 +4842,15 @@
       "autoplay": "Lecture automatique"
     },
     "sideSection": {
+      "chapterLessonCount": "{{completed}}/{{total}} leçons",
+      "quizQuestionCount_one": "{{count}} question",
+      "quizQuestionCount_other": "{{count}} questions",
+      "legend": {
+        "completed": "Terminée",
+        "inProgress": "En cours",
+        "todo": "À faire",
+        "locked": "Verrouillée"
+      },
       "header": "Table des matières :",
       "other": {
         "courseProgress": "Progression du cours :"
@@ -4724,6 +4927,7 @@
       "overviewAriaLabel": "Progression des médias de la leçon"
     },
     "navigation": {
+      "label": "Navigation entre les leçons",
       "previousLesson": "Leçon précédente",
       "nextLesson": "Leçon suivante"
     }
@@ -5309,6 +5513,14 @@
     "deleteDialog": {
       "title": "Supprimer l'annonce",
       "description": "Cette annonce sera supprimée pour tout le monde."
+    },
+    "days": {
+      "today": "Aujourd’hui",
+      "yesterday": "Hier"
+    },
+    "settingsCard": {
+      "title": "Paramètres de notification",
+      "action": "Modifier les paramètres"
     }
   },
   "platformLogo": {
@@ -5517,7 +5729,8 @@
   },
   "richTextEditor": {
     "placeholder": {
-      "lineHint": "Collez un lien YouTube, Vimeo ou Canva, ajoutez un document Google ou importez un fichier."
+      "lineHint": "Collez un lien YouTube, Vimeo ou Canva, ajoutez un document Google ou importez un fichier.",
+      "emptyBlock": "Saisissez du texte…"
     },
     "upload": {
       "videoProgress": "Téléchargement de la vidéo..."
@@ -5859,10 +6072,11 @@
       "lockedDescription": "Terminez le cours précédent pour le débloquer."
     },
     "detail": {
-      "courses": "Cours dans ce parcours",
       "courseTitle": "Cours {{number}}",
       "completedAt": "Terminé le {{date}}",
-      "emptyCourses": "Ce parcours de développement ne comprend pas encore de cours."
+      "emptyCourses": "Ce parcours de développement ne comprend pas encore de cours.",
+      "showAll": "Tout afficher ({{total}})",
+      "showFewer": "Afficher moins"
     },
     "enrollment": {
       "manage": "S'inscrire",
@@ -5931,8 +6145,7 @@
     "importPackage": {
       "title": "Importer un parcours de développement"
     },
-    "description": "Gérez les informations du parcours, l'ordre des cours, les inscriptions, les exportations et les certificats.",
-    "summary": "{{count}} parcours de développement sont disponibles dans cet espace de travail.",
+    "description": "Plusieurs cours dans un ordre défini. Attribuez un parcours à des personnes et à des groupes comme un cours.",
     "breadcrumbs": {
       "learningPaths": "Parcours de développement",
       "create": "Créer",
@@ -6647,10 +6860,6 @@
     "breadcrumbs": {
       "activityLogs": "Journaux d'activité"
     },
-    "emptyState": {
-      "title": "Aucun journal d'activité trouvé.",
-      "description": "Lorsque des actions se produisent sur la plateforme, elles apparaîtront ici."
-    },
     "details": {
       "before": "Avant",
       "after": "Après",
@@ -6661,8 +6870,7 @@
     },
     "fallbacks": {
       "unknown": "Inconnu",
-      "nameUnavailable": "Nom indisponible",
-      "notAvailable": "s/o"
+      "nameUnavailable": "Nom indisponible"
     },
     "resourceSummaries": {
       "platformSettings": "Paramètres de la plateforme",
@@ -6674,8 +6882,6 @@
       "users_other": "{{count}} utilisateurs"
     },
     "labels": {
-      "action": "Action :",
-      "entity": "Ressource :",
       "resource": "Ressource :"
     },
     "actions": {
@@ -6748,13 +6954,6 @@
       "global_settings": "Paramètres"
     },
     "table": {
-      "datetime": "Dateheure",
-      "email": "Adresse e-mail",
-      "action": "Action",
-      "resource": "Ressource",
-      "resourceName": "Nom de la ressource",
-      "details": "Détails",
-      "showDetails": "Afficher les détails",
       "loading": "Chargement des journaux d'activité...",
       "empty": "Aucun journal d'activité trouvé."
     }
@@ -7995,7 +8194,8 @@
     "activity": {
       "clicked": "A cliqué sur le lien",
       "submitted": "A soumis des données"
-    }
+    },
+    "latestCampaign": "Dernière campagne · {{name}}"
   },
   "reports": {
     "courseResults": {
@@ -8419,12 +8619,13 @@
       "archived": "Archivée"
     },
     "table": {
-      "name": "Nom de l’automatisation",
       "status": "Statut",
       "updatedAt": "Mise à jour",
-      "menu": "Menu",
       "manage": "Gérer",
-      "empty": "Aucune automatisation. Cliquez sur Créer une automatisation pour en ajouter une."
+      "empty": "Aucune automatisation. Cliquez sur Créer une automatisation pour en ajouter une.",
+      "emailCount_one": "{{count}} e-mail",
+      "emailCount_many": "{{count}} e-mails",
+      "emailCount_other": "{{count}} e-mails"
     },
     "drawer": {
       "title": "Détails de l’automatisation",
@@ -8437,6 +8638,11 @@
       "activate": "Activer",
       "pause": "Désactiver",
       "archive": "Archiver"
+    },
+    "card": {
+      "when": "Quand",
+      "then": "Alors",
+      "active": "{{name}} : active"
     }
   },
   "automationBuilder": {
@@ -8924,7 +9130,6 @@
     "search": "Rechercher des conversations",
     "recent": "Conversations récentes",
     "history": "Historique des conversations",
-    "active": "Actives",
     "archived": "Archivées",
     "archivedThreads": "Conversations archivées",
     "showArchived": "Afficher les archives",
@@ -8992,6 +9197,16 @@
       "responseInProgress": "Une réponse est déjà en cours de génération dans cette conversation.",
       "responseInactive": "Cette réponse n’est plus active.",
       "invalidToolInput": "L’assistant n’a pas pu traiter cette demande. Réessayez."
+    },
+    "historyTitle": "Historique",
+    "periods": {
+      "today": "Aujourd’hui",
+      "last7Days": "7 derniers jours",
+      "earlier": "Plus tôt"
+    },
+    "views": {
+      "chat": "Mon chat",
+      "conversations": "Toutes les conversations"
     }
   },
   "tenant": {
@@ -9055,7 +9270,7 @@
       "courseHelp": "Terminez le cours associé pour confirmer cette exigence.",
       "documentHelp": "Soumettez un document à un vérificateur désigné pour examen.",
       "observationHelp": "Un vérificateur désigné confirme cette compétence après l'avoir observée au travail.",
-      "noVerifier": "Un administrateur doit désigner un vérificateur dans Configuration > Compétences avant de pouvoir confirmer cette exigence.",
+      "noVerifier": "Un administrateur doit désigner un vérificateur pour cette compétence dans l'onglet Catalogue avant de pouvoir confirmer cette exigence.",
       "adminAction": "Modifier la confirmation",
       "history": "Historique des confirmations ({{count}})",
       "emptyHistory": "Aucune confirmation ni aucun document soumis pour le moment.",
@@ -9098,7 +9313,6 @@
     "peopleDescription": "Consultez les profils de compétences attribués et les états actuels des compétences.",
     "review": "En attente de validation",
     "plans": "Plans de développement",
-    "catalog": "Compétences",
     "tracks": "Profils de compétences",
     "person": "Personne",
     "track": "Profil de compétences",
@@ -9282,11 +9496,10 @@
       "tracks": "Définissez ce dont une personne a besoin pour exercer son rôle en sécurité et en autonomie.",
       "settings": "Configurez les alertes d'expiration.",
       "overview": "Voyez qui répond aux exigences de ses profils de compétences et où une action est nécessaire.",
-      "setup": "Définissez les compétences, regroupez-les en profils de compétences et configurez les rappels d'expiration.",
+      "setup": "Organisez les catégories de compétences et configurez les rappels d'expiration.",
       "ownWithoutTrack": "Suivez les compétences exigées par votre poste et soumettez les documents qui les confirment."
     },
     "setup": "Configuration des compétences",
-    "levelComparison": "Votre niveau / requis",
     "statusMeaning": "Que signifie votre statut ?",
     "unplannedRenewals": "Renouvellements non planifiés : {{count}}",
     "oldestEvidenceDays": "Ancienneté de la preuve la plus ancienne : {{count}} jours",
@@ -9315,8 +9528,6 @@
       "gap": "Écart",
       "observationProgress": "{{met}} observations sur {{total}}",
       "validForDays": "Valide encore {{days}} jours",
-      "statusMet": "Vous remplissez les exigences de votre poste actuel. Suivez les confirmations arrivant à expiration et votre plan de développement.",
-      "statusGaps": "Certaines exigences doivent encore être confirmées. Consultez les écarts et votre plan de développement.",
       "count_one": "{{count}} compétence",
       "count_other": "{{count}} compétences",
       "noTrackTitle": "Aucun profil de compétences attribué pour l'instant",
@@ -9353,7 +9564,8 @@
       "overview": "Vue d'ensemble",
       "team": "Mon équipe",
       "approvals": "Validations",
-      "setup": "Configuration"
+      "setup": "Configuration",
+      "catalog": "Catalogue"
     },
     "readiness": {
       "ready": "Répond aux exigences",
@@ -9365,16 +9577,12 @@
       "gaps": "Compétences manquantes"
     },
     "overview": {
-      "ofPeople_one": "sur {{count}} personne",
-      "ofPeople_other": "sur {{count}} personnes",
       "missingNote": "Au moins une exigence n'est pas confirmée",
       "expiringOff": "Les rappels d'expiration sont désactivés",
       "expiringNote_one": "Une confirmation expire sous {{count}} jour",
       "expiringNote_other": "Une confirmation expire sous {{count}} jours",
       "noTrackNote": "Attribuez des profils de compétences pour suivre la préparation",
       "peopleTitle": "Personnes",
-      "peopleDescription": "Attribuez des profils de compétences et vérifiez qui possède toutes les compétences requises.",
-      "teamDescription": "Vérifiez qui, dans votre équipe, possède toutes les compétences requises.",
       "viewMode": "Affichage",
       "views": {
         "list": "Liste",
@@ -9385,7 +9593,11 @@
       "readiness": "Préparation",
       "noMatches": "Aucune personne ne correspond aux filtres sélectionnés.",
       "noMatrixPeople": "Personne n'est encore affecté à ce profil de compétences.",
-      "allPeople": "Tous"
+      "allPeople": "Tous",
+      "matrixTitle": "Matrice de compétences",
+      "legendLevels": "niveau de la personne / requis",
+      "readyOfAssigned_one": "{{ready}} personne sur {{count}} avec un profil répond à ses exigences",
+      "readyOfAssigned_other": "{{ready}} personnes sur {{count}} avec un profil répondent à ses exigences"
     },
     "gettingStarted": {
       "title": "Configurer le suivi des compétences",
@@ -9416,10 +9628,9 @@
       }
     },
     "setupSection": {
-      "competenciesTitle": "Compétences",
       "competenciesDescription": "Des compétences avec des niveaux. Chaque niveau indique ce qui le confirme : un cours terminé, un document validé ou une observation.",
       "tracksTitle": "Profils de compétences",
-      "tracksDescription": "Combinez les compétences et les niveaux requis pour un poste, puis attribuez les profils aux personnes dans l'onglet Vue d'ensemble. Une personne peut en avoir plusieurs.",
+      "tracksDescription": "Combinez les compétences et les niveaux requis pour un poste, puis attribuez les profils aux personnes. Une personne peut en avoir plusieurs.",
       "settingsTitle": "Rappels d'expiration",
       "settingsDescription": "Choisissez combien de temps à l'avance signaler les confirmations qui vont expirer.",
       "emptyCompetenciesTitle": "Aucune compétence pour l'instant",
@@ -9427,19 +9638,8 @@
       "emptyTracksTitle": "Aucun profil de compétences pour l'instant",
       "emptyTracks": "Créez un profil de compétences pour définir les compétences qu'exige un poste.",
       "emptyTracksNeedsCompetencies": "Ajoutez au moins une compétence avec un niveau avant de créer un profil de compétences.",
-      "requiredCompetenciesCount": "Compétences requises",
-      "assignedPeople": "Personnes affectées",
-      "expiryOff": "Désactivé",
       "expiryDays_one": "{{count}} jour",
-      "expiryDays_other": "{{count}} jours",
-      "progressTitle": "Progression de la configuration",
-      "competenciesNav_one": "{{count}} prête à l'emploi",
-      "competenciesNav_other": "{{count}} prêtes à l'emploi",
-      "tracksNav_one": "{{count}} personne affectée",
-      "tracksNav_other": "{{count}} personnes affectées",
-      "expiryNav_one": "Avertir {{count}} jour avant l'expiration",
-      "expiryNav_other": "Avertir {{count}} jours avant l'expiration",
-      "expiryNavOff": "Non configuré"
+      "expiryDays_other": "{{count}} jours"
     },
     "compareWithAssigned": "Comparer avec : profils attribués",
     "select": {
@@ -9483,10 +9683,7 @@
       "preview_other": "Les confirmations expirant dans {{count}} jours seront marquées « Expire bientôt »."
     },
     "catalogTable": {
-      "allCategories": "Toutes les catégories",
-      "confirmedBy": "Confirmée par",
-      "levelCount_one": "{{count}} niveau",
-      "levelCount_other": "{{count}} niveaux"
+      "allCategories": "Toutes les catégories"
     },
     "reviewCard": {
       "confirms": "Confirme"
@@ -9557,8 +9754,6 @@
     },
     "categories": {
       "title": "Catégories",
-      "nav_one": "{{count}} prête à l'emploi",
-      "nav_other": "{{count}} prêtes à l'emploi",
       "description": "Regroupez les compétences pour les retrouver et les filtrer plus facilement.",
       "none": "Sans catégorie",
       "emptyTitle": "Aucune catégorie",
@@ -9572,7 +9767,14 @@
       "inUse_one": "« {{name}} » est utilisée par {{count}} compétence. Déplacez-la vers une autre catégorie avant de la supprimer.",
       "inUse_many": "« {{name}} » est utilisée par {{count}} compétences. Déplacez-les vers une autre catégorie avant de la supprimer.",
       "inUse_other": "« {{name}} » est utilisée par {{count}} compétences. Déplacez-les vers une autre catégorie avant de la supprimer."
-    }
+    },
+    "kpi": {
+      "toGet": "À acquérir",
+      "toGetNote": "Pas encore confirmé au niveau requis"
+    },
+    "levelStanding": "Niveau : {{current}} · requis : {{required}}",
+    "assignPeople": "Attribuer à des personnes",
+    "assignPeopleDescription": "Choisissez qui doit avoir le profil « {{name}} ». Les modifications sont enregistrées immédiatement."
   },
   "helpdesk": {
     "demo": "Démo",
@@ -9977,7 +10179,8 @@
     "label": "Vue des cours",
     "catalogue": "Catalogue",
     "table": "Tableau",
-    "list": "Liste des cours"
+    "list": "Liste des cours",
+    "paths": "Parcours de développement"
   },
   "platformFeatures": {
     "needsSetup": {
@@ -10634,5 +10837,25 @@
       "dialogDescription": "Obtenus : {{earned}} sur {{total}}. Les badges sont attribués automatiquement dès que la condition est remplie.",
       "toEarn": "à obtenir"
     }
+  },
+  "pageDescriptions": {
+    "users": "Toutes les personnes de votre organisation, avec leurs rôles, groupes et statut.",
+    "groups": "Les groupes organisent les cours attribués, les échéances et les rapports. Une personne peut appartenir à plusieurs groupes.",
+    "categories": "Les catégories regroupent les cours du catalogue.",
+    "promotionCodes": "Codes de réduction pour les cours payants.",
+    "quizGrading": "Réponses ouvertes en attente de notation.",
+    "activityLogs": "Qui a modifié quoi sur la plateforme, et quand.",
+    "courses": "Créez, publiez et organisez les cours.",
+    "assistant": "Posez vos questions sur vos cours et vos supports.",
+    "settings": "Votre compte et le fonctionnement de la plateforme.",
+    "notifications": "Annonces et messages du système."
+  },
+  "learningOverview": {
+    "allCourses": "sur tous les cours",
+    "overdue": "En retard",
+    "overdueCaption": "échéance dépassée, non terminés",
+    "completed": "Terminés",
+    "completedCaption": "des cours attribués",
+    "courses": "Cours et progression"
   }
 }

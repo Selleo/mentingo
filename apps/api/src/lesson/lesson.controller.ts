@@ -102,12 +102,17 @@ import {
   CreateQuizLessonBody,
   createQuizLessonSchema,
   lessonShowSchema,
+  inlineLessonSchema,
+  saveInlineLessonSchema,
+  SaveInlineLessonBody,
   UpdateAiMentorLessonBody,
   updateAiMentorLessonSchema,
   UpdateLessonBody,
   updateLessonSchema,
   UpdateQuizLessonBody,
   updateQuizLessonSchema,
+  updateQuizLessonResponseSchema,
+  type UpdateQuizLessonResponse,
   createEmbedLessonSchema,
   updateEmbedLessonSchema,
   CreateEmbedLessonBody,
@@ -120,24 +125,25 @@ import {
   StartQuizAttemptBody,
   startQuizAttemptBodySchema,
   startQuizAttemptResponseSchema,
+  type CreateLiveTrainingLessonResponseData,
+  type EnrolledLesson,
+  type LessonsFilters,
+  type LessonShow,
+  type SaveQuizAttemptDraftResponse,
+  type StartQuizAttemptResponse,
+  type InlineLesson,
 } from "./lesson.schema";
 import { AdminLessonService } from "./services/adminLesson.service";
+import { AiMentorLessonWriteService } from "./services/ai-mentor-lesson-write.service";
 import { LessonService } from "./services/lesson.service";
 
-import type {
-  CreateLiveTrainingLessonResponseData,
-  EnrolledLesson,
-  LessonsFilters,
-  LessonShow,
-  SaveQuizAttemptDraftResponse,
-  StartQuizAttemptResponse,
-} from "./lesson.schema";
 @UsePipes(SanitizeRichTextPipe)
 @Controller("lesson")
 export class LessonController {
   constructor(
     private readonly transcriptService: TranscriptService,
     private readonly adminLessonsService: AdminLessonService,
+    private readonly aiMentorLessonWriteService: AiMentorLessonWriteService,
     private readonly lessonService: LessonService,
     private readonly aiService: AiService,
     @Inject(DB) private readonly db: DatabasePg,
@@ -400,7 +406,7 @@ export class LessonController {
     @Body() data: UpdateAiMentorLessonBody,
     @CurrentUser() currentUser: CurrentUserType,
   ): Promise<BaseResponse<{ message: string }>> {
-    await this.adminLessonsService.updateAiMentorLesson(id, data, currentUser);
+    await this.aiMentorLessonWriteService.update(id, data, currentUser);
 
     return new BaseResponse({ message: "AI Mentor lesson updated successfully" });
   }
@@ -441,15 +447,53 @@ export class LessonController {
         required: true,
       },
     ],
-    response: baseResponse(Type.Object({ message: Type.String() })),
+    response: baseResponse(updateQuizLessonResponseSchema),
   })
   async betaUpdateQuizLesson(
     @Query("id") id: UUIDType,
     @Body() data: UpdateQuizLessonBody,
     @CurrentUser() currentUser: CurrentUserType,
-  ): Promise<BaseResponse<{ message: string }>> {
-    await this.adminLessonsService.updateQuizLesson(id, data, currentUser);
-    return new BaseResponse({ message: "Quiz updated successfully" });
+  ): Promise<BaseResponse<UpdateQuizLessonResponse>> {
+    const { revision } = await this.adminLessonsService.updateQuizLesson(id, data, currentUser);
+    return new BaseResponse({ message: "Quiz updated successfully", revision });
+  }
+
+  @Get(":lessonId/inline-content")
+  @RequirePermission(PERMISSIONS.COURSE_UPDATE, PERMISSIONS.COURSE_UPDATE_OWN)
+  @Validate({
+    request: [
+      { type: "param", name: "lessonId", schema: UUIDSchema, required: true },
+      { type: "query", name: "language", schema: supportedLanguagesSchema, required: true },
+    ],
+    response: baseResponse(inlineLessonSchema),
+  })
+  async getInlineLesson(
+    @Param("lessonId") lessonId: UUIDType,
+    @Query("language") language: SupportedLanguages,
+    @CurrentUser() currentUser: CurrentUserType,
+  ): Promise<BaseResponse<InlineLesson>> {
+    return new BaseResponse(
+      await this.adminLessonsService.getInlineLesson(lessonId, language, currentUser),
+    );
+  }
+
+  @Patch(":lessonId/inline-content")
+  @RequirePermission(PERMISSIONS.COURSE_UPDATE, PERMISSIONS.COURSE_UPDATE_OWN)
+  @Validate({
+    request: [
+      { type: "param", name: "lessonId", schema: UUIDSchema, required: true },
+      { type: "body", schema: saveInlineLessonSchema, required: true },
+    ],
+    response: baseResponse(inlineLessonSchema),
+  })
+  async saveInlineLesson(
+    @Param("lessonId") lessonId: UUIDType,
+    @Body() data: SaveInlineLessonBody,
+    @CurrentUser() currentUser: CurrentUserType,
+  ): Promise<BaseResponse<InlineLesson>> {
+    return new BaseResponse(
+      await this.adminLessonsService.saveInlineLesson(lessonId, data, currentUser),
+    );
   }
 
   @Patch("beta-update-lesson")
@@ -698,14 +742,14 @@ export class LessonController {
   @RequirePermission(PERMISSIONS.COURSE_UPDATE, PERMISSIONS.COURSE_UPDATE_OWN)
   @Validate({
     request: [{ type: "body", schema: createEmbedLessonSchema, required: true }],
-    response: baseResponse(Type.Object({ message: Type.String() })),
+    response: baseResponse(Type.Object({ id: UUIDSchema, message: Type.String() })),
   })
   async createEmbedLesson(
     @Body() data: CreateEmbedLessonBody,
     @CurrentUser() currentUser: CurrentUserType,
-  ): Promise<BaseResponse<{ message: string }>> {
-    await this.adminLessonsService.createEmbedLesson(data, currentUser);
-    return new BaseResponse({ message: "Embed lesson created successfully" });
+  ): Promise<BaseResponse<{ id: UUIDType; message: string }>> {
+    const { id } = await this.adminLessonsService.createEmbedLesson(data, currentUser);
+    return new BaseResponse({ id, message: "Embed lesson created successfully" });
   }
 
   @Patch("update-lesson/embed/:id")

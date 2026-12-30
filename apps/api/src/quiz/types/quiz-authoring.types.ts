@@ -89,6 +89,7 @@ export type QuizAuthoringTrueFalseStatement = {
   displayOrder: number;
   correctValue: boolean;
   statement: string;
+  feedback?: string | null;
 };
 
 export type QuizAuthoringScaleOption = {
@@ -125,6 +126,7 @@ export type QuizAuthoringMatchingPair = {
   displayOrder: number;
   prompt: string;
   match: string;
+  feedback?: string | null;
 };
 
 export type QuizLessonCreateData = {

@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "@remix-run/react";
 import { MAX_USER_NAME_LENGTH, SUPPORTED_LANGUAGES, SYSTEM_ROLE_SLUGS } from "@repo/shared";
-import { Info, UserPlus } from "lucide-react";
+import { Info } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import * as z from "zod";
@@ -12,6 +12,7 @@ import { useRoles } from "~/api/queries/admin/useRoles";
 import { ALL_COURSES_QUERY_KEY } from "~/api/queries/useCourses";
 import { useUserSettings } from "~/api/queries/useUserSettings";
 import { queryClient } from "~/api/queryClient";
+import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { PageWrapper } from "~/components/PageWrapper";
 import { Button } from "~/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "~/components/ui/form";
@@ -27,6 +28,7 @@ import {
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
 import { UserMultiSelect } from "~/modules/Admin/Users/components/UserMultiSelect";
 import { getRoleLabel } from "~/modules/Admin/Users/utils/getRoleLabel";
+import { getPeopleBreadcrumbs } from "~/modules/Admin/Users/utils/peopleBreadcrumbs";
 import { setPageTitle } from "~/utils/setPageTitle";
 
 import { CREATE_USER_PAGE_HANDLES } from "../../../../e2e/data/users/handles";
@@ -94,23 +96,18 @@ export default function CreateNewUserPage() {
   const isGroupManager = selectedRoleSlugs.includes(SYSTEM_ROLE_SLUGS.GROUP_MANAGER);
 
   const breadcrumbs = [
-    { title: t("adminUsersView.breadcrumbs.users"), href: "/admin/users" },
+    ...getPeopleBreadcrumbs(t, "users"),
     { title: t("adminUsersView.breadcrumbs.createNew"), href: "/admin/users/new" },
   ];
 
   return (
     <PageWrapper breadcrumbs={breadcrumbs}>
       <div className="flex flex-col gap-y-6" data-testid={CREATE_USER_PAGE_HANDLES.PAGE}>
-        <div className="rounded-xl border bg-gradient-to-r from-neutral-50 to-background p-5 shadow-sm">
-          <div className="flex items-center gap-2 text-neutral-900">
-            <UserPlus className="size-7 text-primary-700" />
-            <h2 className="h4 text-neutral-950">{t("adminUserView.header")}</h2>
-          </div>
-        </div>
+        <PageHeader title={t("adminUserView.header")} />
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(onSubmit)}
-            className="rounded-xl border bg-background p-5 shadow-sm"
+            className="rounded-mds-card border border-mds-border bg-mds-bg-surface p-mds-24"
           >
             <div className="mb-4 flex items-center justify-between gap-3">
               <h3 className="h5 text-neutral-950">{t("adminUserView.editUserHeader")}</h3>

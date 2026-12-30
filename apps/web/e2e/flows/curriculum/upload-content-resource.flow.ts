@@ -9,14 +9,12 @@ type UploadContentResourceInput = {
   displayMode?: "preview" | "download";
 };
 
-const uploadAndInsertAsset = async (
+export const insertAssetFromOpenLibraryFlow = async (
   page: Page,
   filePath: string,
   displayMode?: UploadContentResourceInput["displayMode"],
 ) => {
   const fileName = basename(filePath);
-
-  await page.getByTestId(RICH_TEXT_HANDLES.ASSET_LIBRARY_BUTTON).click();
 
   const dialog = page.getByTestId(RICH_TEXT_HANDLES.ASSET_LIBRARY_DIALOG);
   await dialog.waitFor();
@@ -49,6 +47,7 @@ export const uploadContentResourceFlow = async (
   const paths = Array.isArray(path) ? path : [path];
 
   for (const filePath of paths) {
-    await uploadAndInsertAsset(page, filePath, displayMode);
+    await page.getByTestId(RICH_TEXT_HANDLES.ASSET_LIBRARY_BUTTON).click();
+    await insertAssetFromOpenLibraryFlow(page, filePath, displayMode);
   }
 };

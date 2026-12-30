@@ -2574,6 +2574,7 @@ export interface GetBetaCourseByIdResponse {
         } | null;
         liveTrainingId?: string | null;
         updatedAt?: string;
+        contentRevision?: number;
       }[];
       completedLessonCount?: number;
       chapterProgress?: "not_started" | "in_progress" | "completed" | "blocked";
@@ -2584,6 +2585,9 @@ export interface GetBetaCourseByIdResponse {
       updatedAt?: string;
       quizCount?: number;
       displayOrder: number;
+      /** @format uuid */
+      courseVersionId: string;
+      versionMinor: number | null;
     }[];
     completedChapterCount?: number;
     courseChapterCount: number;
@@ -4241,6 +4245,13 @@ export type BetaCreateLessonBody = {
   liveTrainingId?: string | null;
   updatedAt?: string;
 } & {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   /** @format uuid */
   chapterId: string;
   displayOrder?: number;
@@ -4256,6 +4267,13 @@ export interface BetaCreateLessonResponse {
 }
 
 export interface BetaCreateLiveTrainingLessonBody {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   /**
    * @minLength 1
    * @maxLength 250
@@ -4314,6 +4332,13 @@ export interface BetaCreateLiveTrainingLessonResponse {
 }
 
 export interface AttachLiveTrainingLessonBody {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   /**
    * @minLength 1
    * @maxLength 250
@@ -4425,6 +4450,13 @@ export type BetaCreateAiMentorLessonBody = {
   liveTrainingId?: string | null;
   updatedAt?: string;
 } & {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   /** @format uuid */
   chapterId: string;
   displayOrder?: number;
@@ -4561,13 +4593,145 @@ export type BetaUpdateAiMentorLessonBody = ({
   liveTrainingId?: string | null;
   updatedAt?: string;
 } & {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   name?: string;
   voiceMode?: "preset" | "custom";
   ttsPreset?: "male" | "female";
   customTtsReference?: string | null;
 }) & {
+  /** @min 1 */
+  expectedRevision?: number;
   /** @default "en" */
   language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+  configuration?: {
+    mentor?:
+      | {
+          type: "teacher";
+          /** @minLength 1 */
+          taskGoal: string;
+          /** @minLength 1 */
+          expertise: string;
+          /** @minLength 1 */
+          contentScope: string;
+          teachingStyle: "explain_and_practice" | "guided_discovery" | "socratic";
+          feedbackGuidance?: string | null;
+          openingInstruction?: string | null;
+          additionalInstructions?: string | null;
+        }
+      | {
+          type: "roleplay";
+          /** @minLength 1 */
+          scenario: string;
+          /** @minLength 1 */
+          aiRole: string;
+          /** @minLength 1 */
+          learnerRole: string;
+          /** @minLength 1 */
+          characterGoal: string;
+          difficulty: "cooperative" | "realistic" | "challenging";
+          factsAndConstraints?: string | null;
+          openingInstruction?: string | null;
+          additionalInstructions?: string | null;
+        };
+    judge?: {
+      /** @minLength 1 */
+      taskGoal: string;
+      /**
+       * @min 0
+       * @max 100
+       */
+      passingThresholdPercent: number;
+      criteria: {
+        /** @format uuid */
+        id?: string;
+        /** @minLength 1 */
+        title: string;
+        /** @minLength 1 */
+        expectedBehavior: string;
+        /**
+         * @min 1
+         * @max 5
+         */
+        maxScore: number;
+        /** @minItems 1 */
+        scoreGuidance: {
+          /** @format uuid */
+          id?: string;
+          /** @min 0 */
+          score: number;
+          /** @minLength 1 */
+          description: string;
+          example?: string | null;
+        }[];
+      }[];
+      blockingErrors: {
+        /** @format uuid */
+        id?: string;
+        /** @minLength 1 */
+        description: string;
+      }[];
+    };
+  };
+  translation?: {
+    mentor?:
+      | {
+          type: "teacher";
+          /** @minLength 1 */
+          taskGoal?: string;
+          /** @minLength 1 */
+          expertise?: string;
+          /** @minLength 1 */
+          contentScope?: string;
+          feedbackGuidance?: string | null;
+          openingInstruction?: string | null;
+          additionalInstructions?: string | null;
+        }
+      | {
+          type: "roleplay";
+          /** @minLength 1 */
+          scenario?: string;
+          /** @minLength 1 */
+          aiRole?: string;
+          /** @minLength 1 */
+          learnerRole?: string;
+          /** @minLength 1 */
+          characterGoal?: string;
+          factsAndConstraints?: string | null;
+          openingInstruction?: string | null;
+          additionalInstructions?: string | null;
+        };
+    judge?: {
+      /** @minLength 1 */
+      taskGoal?: string;
+      criteria?: {
+        /** @format uuid */
+        id: string;
+        /** @minLength 1 */
+        title?: string;
+        /** @minLength 1 */
+        expectedBehavior?: string;
+      }[];
+      scoreGuidance?: {
+        /** @format uuid */
+        id: string;
+        /** @minLength 1 */
+        description?: string;
+        example?: string | null;
+      }[];
+      blockingErrors?: {
+        /** @format uuid */
+        id: string;
+        /** @minLength 1 */
+        description: string;
+      }[];
+    };
+  };
 };
 
 export interface BetaUpdateAiMentorLessonResponse {
@@ -4649,6 +4813,13 @@ export type BetaCreateQuizLessonBody = {
     incorrectFeedback?: string | null;
   }[];
 } & {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   /** @format uuid */
   chapterId: string;
   displayOrder?: number;
@@ -4735,10 +4906,19 @@ export type BetaUpdateQuizLessonBody = ({
     incorrectFeedback?: string | null;
   }[];
 } & {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   /** @format uuid */
   chapterId?: string;
   displayOrder?: number;
 }) & {
+  /** @min 1 */
+  expectedRevision?: number;
   /** @default "en" */
   language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
 };
@@ -4746,6 +4926,59 @@ export type BetaUpdateQuizLessonBody = ({
 export interface BetaUpdateQuizLessonResponse {
   data: {
     message: string;
+    revision: number;
+  };
+}
+
+export interface GetInlineLessonResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    /** @format uuid */
+    courseId: string;
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @default "en" */
+    language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+    /** @min 1 */
+    revision: number;
+    title: string;
+    description: string;
+  };
+}
+
+export interface SaveInlineLessonBody {
+  /** @format uuid */
+  courseVersionId: string;
+  versionMinor: number | null;
+  /** @default "en" */
+  language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+  /** @min 1 */
+  expectedRevision: number;
+  /**
+   * @minLength 1
+   * @maxLength 250
+   */
+  title?: string;
+  description?: string;
+}
+
+export interface SaveInlineLessonResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    /** @format uuid */
+    courseId: string;
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @default "en" */
+    language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+    /** @min 1 */
+    revision: number;
+    title: string;
+    description: string;
   };
 }
 
@@ -4813,11 +5046,20 @@ export type BetaUpdateLessonBody = ({
   liveTrainingId?: string | null;
   updatedAt?: string;
 } & {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   /** @format uuid */
   chapterId?: string;
   displayOrder?: number;
   contextId?: string;
 }) & {
+  /** @min 1 */
+  expectedRevision?: number;
   /** @default "en" */
   language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
 };
@@ -4948,6 +5190,13 @@ export interface DeleteStudentQuizAnswersResponse {
 }
 
 export interface CreateEmbedLessonBody {
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   title: string;
   type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training";
   /** @format uuid */
@@ -4962,11 +5211,22 @@ export interface CreateEmbedLessonBody {
 
 export interface CreateEmbedLessonResponse {
   data: {
+    /** @format uuid */
+    id: string;
     message: string;
   };
 }
 
 export interface UpdateEmbedLessonBody {
+  /** @min 1 */
+  expectedRevision?: number;
+  writeGuard?: {
+    /** @format uuid */
+    courseVersionId: string;
+    versionMinor: number | null;
+    /** @min 1 */
+    expectedRevision?: number;
+  };
   title: string;
   type: "content" | "quiz" | "ai_mentor" | "embed" | "scorm" | "live_training";
   resources: {
@@ -5072,6 +5332,7 @@ export interface UpdateLessonDisplayOrderResponse {
 
 export interface GetConfigurationResponse {
   data: {
+    contentRevision?: number;
     /** @format uuid */
     id: string;
     /** @format uuid */
@@ -5156,6 +5417,7 @@ export interface ReplaceConfigurationBody {
 
 export interface ReplaceConfigurationResponse {
   data: {
+    contentRevision?: number;
     /** @format uuid */
     id: string;
     /** @format uuid */
@@ -5227,6 +5489,7 @@ export interface UpdateTranslationsBody {
 
 export interface UpdateTranslationsResponse {
   data: {
+    contentRevision?: number;
     /** @format uuid */
     id: string;
     /** @format uuid */
@@ -6801,6 +7064,7 @@ export interface ValidateConfigurationResponse {
 export interface GetAiMentorConfigurationResponse {
   data:
     | {
+        contentRevision?: number;
         /** @format uuid */
         id: string;
         /** @format uuid */
@@ -6822,6 +7086,7 @@ export interface GetAiMentorConfigurationResponse {
         additionalInstructions: string | null;
       }
     | {
+        contentRevision?: number;
         /** @format uuid */
         id: string;
         /** @format uuid */
@@ -6878,6 +7143,7 @@ export type ReplaceAiMentorConfigurationBody =
 export interface ReplaceAiMentorConfigurationResponse {
   data:
     | {
+        contentRevision?: number;
         /** @format uuid */
         id: string;
         /** @format uuid */
@@ -6899,6 +7165,7 @@ export interface ReplaceAiMentorConfigurationResponse {
         additionalInstructions: string | null;
       }
     | {
+        contentRevision?: number;
         /** @format uuid */
         id: string;
         /** @format uuid */
@@ -6953,6 +7220,7 @@ export type UpdateAiMentorConfigurationTranslationsBody =
 export interface UpdateAiMentorConfigurationTranslationsResponse {
   data:
     | {
+        contentRevision?: number;
         /** @format uuid */
         id: string;
         /** @format uuid */
@@ -6974,6 +7242,7 @@ export interface UpdateAiMentorConfigurationTranslationsResponse {
         additionalInstructions: string | null;
       }
     | {
+        contentRevision?: number;
         /** @format uuid */
         id: string;
         /** @format uuid */
@@ -36777,6 +37046,13 @@ export type InitScormImportBody =
       metadata: {
         /** @format uuid */
         chapterId: string;
+        writeGuard?: {
+          /** @format uuid */
+          courseVersionId: string;
+          versionMinor: number | null;
+          /** @min 1 */
+          expectedRevision?: number;
+        };
         title: string;
         /** @default "en" */
         language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
@@ -36793,6 +37069,13 @@ export type InitScormImportBody =
       /** @minLength 1 */
       mimeType: string;
       metadata: {
+        writeGuard?: {
+          /** @format uuid */
+          courseVersionId: string;
+          versionMinor: number | null;
+          /** @min 1 */
+          expectedRevision?: number;
+        };
         title: string;
         /** @default "en" */
         language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
@@ -37007,6 +37290,7 @@ export interface DiscoverPluginConnectionResponse {
       maxUsersOverflowPercentage: number;
     }[];
     canConfigurePlugins: boolean;
+    canPairStandalone: boolean;
   };
 }
 
@@ -40839,6 +41123,7 @@ export interface GetAuthoringCourseContextResponse {
         };
         mentorConfiguration?:
           | {
+              contentRevision?: number;
               /** @format uuid */
               id: string;
               /** @format uuid */
@@ -40860,6 +41145,7 @@ export interface GetAuthoringCourseContextResponse {
               additionalInstructions: string | null;
             }
           | {
+              contentRevision?: number;
               /** @format uuid */
               id: string;
               /** @format uuid */
@@ -40882,6 +41168,7 @@ export interface GetAuthoringCourseContextResponse {
               additionalInstructions: string | null;
             };
         judgeConfiguration?: {
+          contentRevision?: number;
           /** @format uuid */
           id: string;
           /** @format uuid */
@@ -46454,6 +46741,48 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
+     * @name LessonControllerGetInlineLesson
+     * @request GET:/api/lesson/{lessonId}/inline-content
+     */
+    lessonControllerGetInlineLesson: (
+      lessonId: string,
+      query: {
+        /** @default "en" */
+        language: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<GetInlineLessonResponse, any>({
+        path: `/api/lesson/${lessonId}/inline-content`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name LessonControllerSaveInlineLesson
+     * @request PATCH:/api/lesson/{lessonId}/inline-content
+     */
+    lessonControllerSaveInlineLesson: (
+      lessonId: string,
+      data: SaveInlineLessonBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<SaveInlineLessonResponse, any>({
+        path: `/api/lesson/${lessonId}/inline-content`,
+        method: "PATCH",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @name LessonControllerBetaUpdateLesson
      * @request PATCH:/api/lesson/beta-update-lesson
      */
@@ -50252,10 +50581,20 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
      * @name CourseVersionControllerStartCourseDraft
      * @request POST:/api/course/{courseId}/versions/draft
      */
-    courseVersionControllerStartCourseDraft: (courseId: string, params: RequestParams = {}) =>
+    courseVersionControllerStartCourseDraft: (
+      courseId: string,
+      query?: {
+        /** @format uuid */
+        expectedVersionId?: string;
+        /** @min 0 */
+        expectedVersionMinor?: number;
+      },
+      params: RequestParams = {},
+    ) =>
       this.request<StartCourseDraftResponse, any>({
         path: `/api/course/${courseId}/versions/draft`,
         method: "POST",
+        query: query,
         format: "json",
         ...params,
       }),
@@ -53203,7 +53542,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Lists accessible tenants and whether the key can configure plugins. Configuration requires a managing tenant key with tenant management permission.
+     * @description Lists accessible tenants and whether the key can configure plugins. canConfigurePlugins indicates managing access. canPairStandalone allows a non-managing key to pair only its own single-tenant installation.
      *
      * @tags Integration
      * @name IntegrationControllerDiscoverPluginConnection
@@ -53219,7 +53558,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Atomically saves the plugin origin, API key and webhook secret, encrypted for the path tenant. Retrying with the same values is safe. Requires a managing tenant key with tenant management permission.
+     * @description Atomically saves the plugin origin, API key and webhook secret, encrypted for the path tenant. Retrying with the same values is safe. Requires tenant management permission and a managing key or the sole tenant’s own key.
      *
      * @tags Integration
      * @name IntegrationControllerConfigurePhishingConnection
@@ -53241,7 +53580,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Removes the phishing platform plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires a managing tenant key with tenant management permission.
+     * @description Removes the phishing platform plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires tenant management permission and a managing key or the sole tenant’s own key.
      *
      * @tags Integration
      * @name IntegrationControllerClearPhishingConnection
@@ -53257,7 +53596,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Checks that Mentingo can authenticate to the configured plugin and reports its enabled state. Requires a managing tenant key with tenant management permission. No credentials are returned.
+     * @description Checks that Mentingo can authenticate to the configured plugin and reports its enabled state. Requires tenant management permission and a managing key or the sole tenant’s own key. No credentials are returned.
      *
      * @tags Integration
      * @name IntegrationControllerPhishingConnectionStatus
@@ -53294,7 +53633,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Removes the competencies platform plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires a managing tenant key with tenant management permission.
+     * @description Removes the competencies platform plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires tenant management permission and a managing key or the sole tenant’s own key.
      *
      * @tags Integration
      * @name IntegrationControllerClearCompetenciesConnection
@@ -53467,7 +53806,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Returns how many courses (not archived) and AI Mentor lessons the target tenant has. Works for tenants whose access has ended. Only integration API keys owned by a managing tenant with tenant management permission can use this endpoint.
+     * @description Returns how many courses (not archived) and AI Mentor lessons the target tenant has. Works for tenants whose access has ended. Requires tenant management permission and a managing key or the sole tenant’s own key.
      *
      * @tags Integration
      * @name IntegrationControllerGetTenantUsageSummary
@@ -53483,7 +53822,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Returns usage metrics, enabled features and a health score for every tenant over the selected window (default 30 days), compared with the window before it. Only integration API keys owned by a managing tenant with tenant management permission can use this endpoint.
+     * @description Returns usage metrics, enabled features and a health score for every tenant over the selected window (default 30 days), compared with the window before it. Requires tenant management permission and a managing key or the sole tenant’s own key.
      *
      * @tags Integration
      * @name IntegrationControllerGetTenantUsageSnapshot
@@ -54008,7 +54347,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Atomically saves the content marketplace plugin origin and API key, encrypted for the path tenant. Retrying with the same values is safe. Requires a managing tenant key with tenant management permission.
+     * @description Atomically saves the content marketplace plugin origin and API key, encrypted for the path tenant. Retrying with the same values is safe. Requires tenant management permission and a managing key or the sole tenant’s own key.
      *
      * @tags Integration
      * @name IntegrationContentMarketplaceControllerSaveContentMarketplaceConnection
@@ -54030,7 +54369,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Removes the content marketplace plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires a managing tenant key with tenant management permission.
+     * @description Removes the content marketplace plugin values saved for the path tenant. Values that are not set are ignored, so retrying is safe. Requires tenant management permission and a managing key or the sole tenant’s own key.
      *
      * @tags Integration
      * @name IntegrationContentMarketplaceControllerClearContentMarketplaceConnection
@@ -54049,7 +54388,7 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       }),
 
     /**
-     * @description Checks that Mentingo can authenticate to the configured content marketplace plugin and reports whether the marketplace is enabled for the tenant. Requires a managing tenant key with tenant management permission. No credentials are returned.
+     * @description Checks that Mentingo can authenticate to the configured content marketplace plugin and reports whether the marketplace is enabled for the tenant. Requires tenant management permission and a managing key or the sole tenant’s own key. No credentials are returned.
      *
      * @tags Integration
      * @name IntegrationContentMarketplaceControllerCheckContentMarketplaceConnection

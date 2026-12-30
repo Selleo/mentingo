@@ -34,6 +34,7 @@ export const VERSION_WORDING_FIELDS = {
   },
   assessmentQuestionTrueFalseStatements: {
     statement: { column: "statement", kind: WORDING_VALUE_KINDS.TEXT },
+    feedback: { column: "feedback", kind: WORDING_VALUE_KINDS.TEXT },
   },
   assessmentQuestionScaleOptions: {
     label: { column: "label", kind: WORDING_VALUE_KINDS.LOCALIZED },
@@ -44,6 +45,7 @@ export const VERSION_WORDING_FIELDS = {
   assessmentQuestionMatchingPairs: {
     prompt: { column: "prompt", kind: WORDING_VALUE_KINDS.TEXT },
     match: { column: "match", kind: WORDING_VALUE_KINDS.TEXT },
+    feedback: { column: "feedback", kind: WORDING_VALUE_KINDS.TEXT },
   },
   assessmentFeedbackRanges: {
     message: { column: "message", kind: WORDING_VALUE_KINDS.LOCALIZED },
@@ -85,6 +87,7 @@ export const VERSION_IDENTITY_FIELDS = new Set([
   "lineageId",
   "courseVersionId",
   "durationEstimates",
+  "contentRevision",
   "authorId",
   "uploadedBy",
   "checksum",

@@ -275,7 +275,7 @@ export const AuthoringSourcePopover = ({
               {visibleSources.map((source) => (
                 <div
                   key={source.id}
-                  className="flex items-center gap-2 rounded-lg border border-neutral-200 bg-white p-2"
+                  className="flex items-center gap-2 rounded-mds-card border border-mds-border bg-mds-bg-surface p-2"
                 >
                   <div className="min-w-0 flex-1 px-1">
                     <span className="block truncate text-sm font-medium">{source.name}</span>

@@ -179,7 +179,7 @@ describe("PromptService learner-name personalization", () => {
   it.each(["cartesia", "elevenlabs", "openaiCompatible"])(
     "selects voice guidelines for the configured %s provider",
     async (voiceTtsProvider) => {
-      const { service, envService } = createService();
+      const { service, envService, messageService } = createService();
       service.onModuleInit();
       envService.getLumaConfigured.mockResolvedValue({ voiceTtsProvider });
       const prompt = await service.buildPrompt(threadId, "Hello", true);
@@ -192,8 +192,17 @@ describe("PromptService learner-name personalization", () => {
         expect(content).toContain("⟦emotion:neutral⟧");
         expect(content).not.toContain("The active speech provider is ElevenLabs");
       }
+      expect(content).toContain("<spoken_brevity>");
+      expect(content).toContain("Default to one or two short sentences");
+      expect(content).toContain("Go longer only when the learner asks for more detail");
+      expect(content).toContain("Cut padding, never substance");
+      expect(content).toContain("Even a one-sentence reply needs its pronunciation spans");
       envService.getLumaConfigured.mockClear();
-      await service.buildPrompt(threadId, "Hello", false);
+      messageService.findMessageHistory.mockResolvedValueOnce({ history: [] });
+      const textPrompt = await service.buildPrompt(threadId, "Hello", false);
+      expect(textPrompt.some((message) => message.content.includes("<spoken_brevity>"))).toBe(
+        false,
+      );
       expect(envService.getLumaConfigured).not.toHaveBeenCalled();
     },
   );

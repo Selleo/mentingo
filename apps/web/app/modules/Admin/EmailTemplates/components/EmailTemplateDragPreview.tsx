@@ -53,7 +53,7 @@ export function EmailTemplateDragPreview({
         </div>
       )}
       {!draggedBlock && draggedBlockType && (
-        <div className="rounded-lg border bg-white px-4 py-2 text-sm shadow-lg">
+        <div className="rounded-mds-card border border-mds-border bg-mds-bg-surface px-4 py-2 text-sm shadow-lg">
           {t(`emailTemplates.ui.blocks.${draggedBlockType}`)}
         </div>
       )}

@@ -59,9 +59,9 @@ export function PhishingOverview({
     : [{ outcome: OUTCOMES.NO_ACTION, value: 1, fill: `var(--color-${OUTCOMES.NO_ACTION})` }];
 
   return (
-    <Card className="rounded-xl shadow-sm lg:col-span-2">
+    <Card className="rounded-mds-card lg:col-span-2">
       <CardContent className="flex h-full flex-col gap-4 p-6">
-        <h5 className="h6 text-neutral-950">{t("phishing.outcomes.title")}</h5>
+        <h2 className="text-base font-bold text-mds-text">{t("phishing.outcomes.title")}</h2>
         <div className="flex flex-1 flex-col items-center gap-6 sm:flex-row sm:gap-10">
           <ChartContainer
             config={chartConfig}
@@ -145,9 +145,9 @@ export function PhishingActivityFeed({ activity }: { activity: PhishingActivity[
   const { t, i18n } = useTranslation();
 
   return (
-    <Card className="rounded-xl shadow-sm">
+    <Card className="rounded-mds-card">
       <CardContent className="flex h-full flex-col gap-4 p-6">
-        <h5 className="h6 text-neutral-950">{t("phishing.recentActivity")}</h5>
+        <h2 className="text-base font-bold text-mds-text">{t("phishing.recentActivity")}</h2>
         {activity.length ? (
           <ol className="-mr-2 flex max-h-64 flex-col divide-y divide-neutral-100 overflow-y-auto pr-2">
             {activity.map(({ userId, firstName, lastName, action, at }) => {

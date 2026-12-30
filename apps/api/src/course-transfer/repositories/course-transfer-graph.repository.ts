@@ -819,6 +819,7 @@ export class CourseTransferGraphRepository {
           displayOrder: values.displayOrder,
           prompt: values.prompt,
           match: values.match,
+          feedback: values.feedback,
         },
       });
   }
@@ -897,6 +898,7 @@ export class CourseTransferGraphRepository {
           displayOrder: values.displayOrder,
           correctValue: values.correctValue,
           statement: values.statement,
+          feedback: values.feedback,
         },
       });
   }

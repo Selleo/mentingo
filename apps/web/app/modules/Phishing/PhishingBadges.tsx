@@ -1,31 +1,31 @@
 import { useTranslation } from "react-i18next";
 
-import { Badge } from "~/components/ui/badge";
+import { StatusBadge } from "~/components/ui/status-badge";
 
 import type { ComponentProps } from "react";
 
-type BadgeVariant = ComponentProps<typeof Badge>["variant"];
+type BadgeVariant = ComponentProps<typeof StatusBadge>["variant"];
 
 const CAMPAIGN_STATUS_VARIANTS: Record<string, BadgeVariant> = {
-  scheduled: "inProgress",
-  completed: "success",
-  cancelled: "blocked",
+  scheduled: "warning",
+  completed: "positive",
+  cancelled: "neutral",
 };
 
 const COURSE_STATUS_VARIANTS: Record<string, BadgeVariant> = {
-  not_enrolled: "blocked",
-  not_started: "notStarted",
-  in_progress: "inProgress",
-  completed: "success",
+  not_enrolled: "neutral",
+  not_started: "neutral",
+  in_progress: "progress",
+  completed: "positive",
 };
 
 export function PhishingStatusBadge({ status }: { status: string }) {
   const { t } = useTranslation();
 
   return (
-    <Badge className="w-fit" variant={CAMPAIGN_STATUS_VARIANTS[status] ?? "default"}>
+    <StatusBadge hasDot variant={CAMPAIGN_STATUS_VARIANTS[status] ?? "neutral"}>
       {t(`phishing.status.${status}`)}
-    </Badge>
+    </StatusBadge>
   );
 }
 
@@ -33,8 +33,8 @@ export function PhishingCourseStatusBadge({ status }: { status: string }) {
   const { t } = useTranslation();
 
   return (
-    <Badge className="w-fit" variant={COURSE_STATUS_VARIANTS[status] ?? "default"}>
+    <StatusBadge hasDot variant={COURSE_STATUS_VARIANTS[status] ?? "neutral"}>
       {t(`phishing.courseStatuses.${status}`, { defaultValue: status })}
-    </Badge>
+    </StatusBadge>
   );
 }

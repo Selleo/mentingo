@@ -368,6 +368,7 @@ export type UpsertTargetMatchingPairValues = {
   displayOrder: number;
   prompt: string;
   match: string;
+  feedback: string | null;
 };
 
 export type UpsertTargetScaleOptionValues = {
@@ -385,6 +386,7 @@ export type UpsertTargetTrueFalseStatementValues = {
   displayOrder: number;
   correctValue: boolean;
   statement: string;
+  feedback: string | null;
 };
 
 export type DeleteStaleTargetQuestionDetailsValues = {

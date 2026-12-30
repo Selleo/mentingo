@@ -3,6 +3,7 @@ import { Readable } from "stream";
 
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Inject,
   Injectable,
@@ -26,6 +27,10 @@ import { AiRepository } from "src/ai/repositories/ai.repository";
 import { DatabasePg } from "src/common";
 import { hasPermission } from "src/common/permissions/permission.utils";
 import { annotateVideoAutoplayAndBlockIndexesInContent } from "src/common/utils/annotateVideoAutoplayAndBlockIndexesInContent";
+import {
+  CourseAuthoringBlockError,
+  normalizeCourseAuthoringBlocks,
+} from "src/common/utils/courseAuthoringBlocks";
 import { CourseFeaturePolicyService } from "src/courses/authoring/course-feature-policy.service";
 import { MasterCourseService } from "src/courses/master-course/master-course.service";
 import {
@@ -52,6 +57,7 @@ import { ENTITY_TYPE } from "src/localization/localization.types";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
 import { QuizAuthoringService } from "src/quiz/services/quiz-authoring.service";
 import { ResourceLibraryService } from "src/resource-library/resource-library.service";
+import { extractResourceIdsFromRichText } from "src/resource-library/resource-library.utils";
 
 import { AiJudgeConfigurationGraphService } from "../ai-judge-configuration/ai-judge-configuration-graph.service";
 import { AiMentorConfigurationGraphService } from "../ai-mentor-configuration/services/ai-mentor-configuration-graph.service";
@@ -71,6 +77,9 @@ import type {
   UpdateAiMentorLessonBody,
   UpdateEmbedLessonBody,
   UpdateLessonBody,
+  InlineLesson,
+  LessonWriteGuard,
+  SaveInlineLessonBody,
   UpdateQuizLessonBody,
 } from "../lesson.schema";
 import type { EmbedLessonResourceType, LessonTypes } from "../lesson.type";
@@ -108,6 +117,38 @@ export class AdminLessonService {
     @Inject("CACHE_MANAGER") private readonly cache: CacheManagerStore,
   ) {}
 
+  private async assertChapterTarget(id: UUIDType, guard?: LessonWriteGuard) {
+    if (!guard) return;
+    const target = await this.adminLessonRepository.getChapterWriteTarget(id);
+    if (
+      target?.courseVersionId !== guard.courseVersionId ||
+      target.versionMinor !== guard.versionMinor
+    )
+      throw new ConflictException("studentLessonView.inline.versionChanged");
+  }
+
+  private async assertLessonTarget(
+    id: UUIDType,
+    guard?: LessonWriteGuard,
+    expectedRevision?: number,
+  ) {
+    if (!guard && expectedRevision === undefined) return;
+    const target = await this.adminLessonRepository.lockLessonWriteTarget(id);
+    if (
+      guard &&
+      (target?.courseVersionId !== guard.courseVersionId ||
+        target.versionMinor !== guard.versionMinor)
+    )
+      throw new ConflictException("studentLessonView.inline.versionChanged");
+    if (target?.revision !== (guard ? guard.expectedRevision : expectedRevision))
+      throw new ConflictException("studentLessonView.inline.conflict");
+  }
+
+  /** Marks a change to AI Mentor or assessment settings, so editors opened before it conflict. */
+  async advanceContentRevision(lessonId: UUIDType) {
+    return this.adminLessonRepository.advanceContentRevision(lessonId);
+  }
+
   async createLessonForChapter(
     data: CreateLessonBody,
     currentUser: CurrentUserType,
@@ -134,6 +175,7 @@ export class AdminLessonService {
         COURSE_FEATURE.CURRICULUM_EDITING,
       );
       await this.validateAccess(ENTITY_TYPES.CHAPTER, currentUser, data.chapterId);
+      await this.assertChapterTarget(data.chapterId, data.writeGuard);
 
       const localization = await this.localizationService.getBaseLanguage(
         ENTITY_TYPE.CHAPTER,
@@ -200,6 +242,7 @@ export class AdminLessonService {
             COURSE_FEATURE.CURRICULUM_EDITING,
           );
           await this.validateAccess(ENTITY_TYPES.CHAPTER, currentUser, data.chapterId);
+          await this.assertChapterTarget(data.chapterId, data.writeGuard);
 
           this.assertLiveTrainingLessonMode(data);
           this.assertCanCreateLiveTrainingForLessonMode(data, currentUser);
@@ -290,6 +333,7 @@ export class AdminLessonService {
         COURSE_FEATURE.CURRICULUM_EDITING,
       );
       await this.validateAccess(ENTITY_TYPES.LESSON, currentUser, lessonId);
+      await this.assertLessonTarget(lessonId, data.writeGuard);
 
       this.assertLiveTrainingLessonMode(data);
       this.assertCanCreateLiveTrainingForLessonMode(data, currentUser);
@@ -475,6 +519,7 @@ export class AdminLessonService {
       );
 
       await this.validateAccess(ENTITY_TYPES.CHAPTER, currentUser, data.chapterId);
+      await this.assertChapterTarget(data.chapterId, data.writeGuard);
 
       const localization = await this.localizationService.getBaseLanguage(
         ENTITY_TYPE.CHAPTER,
@@ -539,6 +584,7 @@ export class AdminLessonService {
       );
 
       await this.validateAccess(ENTITY_TYPES.CHAPTER, currentUser, data.chapterId);
+      await this.assertChapterTarget(data.chapterId, data.writeGuard);
 
       const maxDisplayOrder = await this.adminLessonRepository.getMaxDisplayOrder(data.chapterId);
 
@@ -651,6 +697,7 @@ export class AdminLessonService {
       );
 
       await this.validateAccess(ENTITY_TYPES.LESSON, currentUser, id);
+      await this.assertLessonTarget(id, data.writeGuard, data.expectedRevision);
 
       const { availableLocales } = await this.localizationService.getBaseLanguage(
         ENTITY_TYPE.LESSON,
@@ -703,6 +750,7 @@ export class AdminLessonService {
       );
 
       await this.validateAccess(ENTITY_TYPES.LESSON, currentUser, id);
+      await this.assertLessonTarget(id, data.writeGuard, data.expectedRevision);
 
       if (data.title && data.title.length > MAX_LESSON_TITLE_LENGTH) {
         throw new BadRequestException({
@@ -742,12 +790,108 @@ export class AdminLessonService {
         }),
       );
 
-      return id;
+      const updated = await this.adminLessonRepository.lockLessonWriteTarget(id);
+      if (!updated) throw new NotFoundException("adminCourseView.errors.notFound.lesson");
+      return { id, revision: updated.revision };
     });
   }
 
   async getQuizLessonForAuthoring(lessonId: UUIDType, language: SupportedLanguages) {
     return this.quizAuthoringService.getLegacyQuizLessonForAuthoring(lessonId, language);
+  }
+
+  async getInlineLesson(
+    id: UUIDType,
+    language: SupportedLanguages,
+    currentUser: CurrentUserType,
+    options?: { includeQuiz: boolean },
+  ): Promise<InlineLesson> {
+    await this.validateAccess(ENTITY_TYPES.LESSON, currentUser, id);
+    const lesson = await this.loadInlineLesson(id, language, options);
+    await this.masterCourseService.assertCourseContentEditable(lesson.courseId);
+    return lesson;
+  }
+
+  private async loadInlineLesson(
+    id: UUIDType,
+    language: SupportedLanguages,
+    options?: { includeQuiz: boolean },
+  ): Promise<InlineLesson> {
+    const lesson = await this.adminLessonRepository.findInlineLesson(id, language, options);
+    if (!lesson) throw new NotFoundException("adminCourseView.errors.notFound.lesson");
+    const { availableLocales, ...content } = lesson;
+    await this.courseFeaturePolicyService.assertCourseFeatureEnabledByLessonId(
+      content.id,
+      COURSE_FEATURE.CURRICULUM_EDITING,
+    );
+    if (!availableLocales.includes(language)) {
+      throw new BadRequestException("adminCourseView.toast.languageNotSupported");
+    }
+    return { ...content, language };
+  }
+
+  async saveInlineLesson(
+    id: UUIDType,
+    input: SaveInlineLessonBody,
+    currentUser: CurrentUserType,
+  ): Promise<InlineLesson> {
+    const { language, expectedRevision, description } = input;
+    const title = input.title?.trim();
+    if (title === "" || (title === undefined && description === undefined)) {
+      throw new BadRequestException("studentLessonView.inline.invalidContent");
+    }
+
+    // Check ownership before returning any information about a draft or a
+    // learner run. Load the snapshot under the same lock as publication.
+    await this.validateAccess(ENTITY_TYPES.LESSON, currentUser, id);
+    return this.masterCourseService.runLessonContentWrite(id, async () => {
+      const current = await this.loadInlineLesson(id, language);
+      if (
+        current.id !== id ||
+        current.courseVersionId !== input.courseVersionId ||
+        current.versionMinor !== input.versionMinor
+      ) {
+        throw new ConflictException("studentLessonView.inline.versionChanged");
+      }
+      if (current.revision !== expectedRevision) {
+        throw new ConflictException("studentLessonView.inline.conflict");
+      }
+      if (
+        (title === undefined || title === current.title) &&
+        (description === undefined || description === current.description)
+      )
+        return current;
+
+      const updated = await this.persistLesson(
+        id,
+        {
+          language,
+          expectedRevision,
+          title,
+          description: this.normalizeInlineContent(description),
+        },
+        currentUser,
+        current,
+      );
+      return {
+        ...current,
+        title: updated.title ?? "",
+        description: updated.description ?? "",
+        revision: updated.contentRevision,
+      };
+    });
+  }
+
+  private normalizeInlineContent(content?: string) {
+    if (!content) return content;
+    try {
+      return normalizeCourseAuthoringBlocks(content);
+    } catch (error) {
+      if (error instanceof CourseAuthoringBlockError) {
+        throw new BadRequestException("studentLessonView.inline.error");
+      }
+      throw error;
+    }
   }
 
   async updateLesson(id: UUIDType, data: UpdateLessonBody, currentUser: CurrentUserType) {
@@ -758,6 +902,7 @@ export class AdminLessonService {
       );
 
       await this.validateAccess(ENTITY_TYPES.LESSON, currentUser, id);
+      await this.assertLessonTarget(id, data.writeGuard);
 
       const { availableLocales } = await this.localizationService.getBaseLanguage(
         ENTITY_TYPE.LESSON,
@@ -779,34 +924,62 @@ export class AdminLessonService {
       if (!lesson) throw new NotFoundException("adminCourseView.errors.notFound.lesson");
 
       this.assertLiveTrainingLessonTitleOnlyUpdate(lesson.type, data);
-
-      const previousLessonSnapshot = await this.buildLessonActivitySnapshot(id, data.language);
-
-      if (data.description !== undefined) {
-        data.description = annotateVideoAutoplayAndBlockIndexesInContent(data.description);
-      }
-
-      const updatedLesson = await this.adminLessonRepository.updateLesson(id, data);
-
-      if (data.description !== undefined) {
-        await this.resourceLibraryService.syncLessonAssetRelations(id);
-      }
-
-      await this.searchIndexService.refreshLesson(id);
-
-      const updatedLessonSnapshot = await this.buildLessonActivitySnapshot(id, data.language);
-
-      await this.outboxPublisher.publish(
-        new UpdateLessonEvent({
-          lessonId: id,
-          actor: currentUser,
-          previousLessonData: previousLessonSnapshot,
-          updatedLessonData: updatedLessonSnapshot,
-        }),
-      );
-
+      const updatedLesson = await this.persistLesson(id, data, currentUser);
       return updatedLesson.id;
     });
+  }
+
+  private async persistLesson(
+    id: UUIDType,
+    data: UpdateLessonBody,
+    currentUser: CurrentUserType,
+    inline?: InlineLesson,
+  ) {
+    const previousLessonSnapshot = await this.buildLessonActivitySnapshot(id, data.language);
+    const update = { ...data };
+    if (data.description !== undefined) {
+      update.description = annotateVideoAutoplayAndBlockIndexesInContent(data.description);
+    }
+
+    const updatedLesson = await this.adminLessonRepository.updateLesson(id, update);
+    if (!updatedLesson) throw new ConflictException("studentLessonView.inline.conflict");
+
+    // Relations are the union of resource references in every locale. An
+    // ordinary keystroke must not replace the entire set in the database.
+    if (
+      update.description !== undefined &&
+      (!inline || this.resourceReferencesChanged(inline.description, update.description ?? ""))
+    ) {
+      await this.resourceLibraryService.syncLessonAssetRelations(id);
+    }
+
+    // Inline saves are indexed after commit. Other callers retain synchronous indexing.
+    if (!inline) await this.searchIndexService.refreshLesson(id);
+
+    const updatedLessonSnapshot = await this.buildLessonActivitySnapshot(id, data.language);
+    await this.outboxPublisher.publish(
+      new UpdateLessonEvent({
+        lessonId: id,
+        actor: currentUser,
+        previousLessonData: previousLessonSnapshot,
+        updatedLessonData: updatedLessonSnapshot,
+        ...(inline && {
+          inline: {
+            descriptionChanged:
+              update.description !== undefined && update.description !== inline.description,
+            language: inline.language,
+            revision: updatedLesson.contentRevision,
+          },
+        }),
+      }),
+    );
+    return updatedLesson;
+  }
+
+  private resourceReferencesChanged(previous: string, next: string) {
+    const before = new Set(extractResourceIdsFromRichText(previous));
+    const after = extractResourceIdsFromRichText(next);
+    return before.size !== after.length || after.some((id) => !before.has(id));
   }
 
   private assertLiveTrainingLessonTitleOnlyUpdate(lessonType: string, data: UpdateLessonBody) {
@@ -815,7 +988,7 @@ export class AdminLessonService {
     }
 
     const blockedFields = Object.keys(data).filter(
-      (field) => !["language", "title"].includes(field),
+      (field) => !["language", "title", "writeGuard"].includes(field),
     );
 
     if (blockedFields.length) {
@@ -1035,6 +1208,7 @@ export class AdminLessonService {
       );
 
       await this.validateAccess(ENTITY_TYPES.CHAPTER, currentUser, data.chapterId);
+      await this.assertChapterTarget(data.chapterId, data.writeGuard);
       this.assertEmbedResourceUrlsAreHttps(data.resources);
 
       if (data.title.length > MAX_LESSON_TITLE_LENGTH) {
@@ -1117,6 +1291,7 @@ export class AdminLessonService {
       );
 
       await this.validateAccess(ENTITY_TYPES.LESSON, currentUser, lessonId);
+      await this.assertLessonTarget(lessonId, data.writeGuard, data.expectedRevision);
       this.assertEmbedResourceUrlsAreHttps(data.resources);
 
       if (data.title && data.title.length > MAX_LESSON_TITLE_LENGTH) {

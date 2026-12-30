@@ -47,10 +47,35 @@ export function AssistantMessageView({
   if (!isUser && running && !message.text) {
     return (
       <div data-testid={ASSISTANT_HANDLES.MESSAGE}>
-        <ChatLoader aiName={t("navigationSideBar.aiAssistant")} status={progressLabel} />
+        <ChatLoader
+          aiName={t("navigationSideBar.aiAssistant")}
+          status={progressLabel}
+          isNameHidden
+        />
       </div>
     );
   }
+
+  const copyButton = (
+    <Button
+      variant="ghost"
+      size="xs"
+      className="gap-1.5 text-neutral-500 dark:text-neutral-400"
+      aria-label={t("assistant.copy")}
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(readableText);
+          setCopied(true);
+          timer.current = setTimeout(() => setCopied(false), 2000);
+        } catch {
+          setCopied(false);
+        }
+      }}
+    >
+      {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+      <span className="text-xs">{t(copied ? "assistant.copied" : "assistant.copy")}</span>
+    </Button>
+  );
 
   return (
     <ChatMessage
@@ -58,6 +83,8 @@ export function AssistantMessageView({
       role={message.role}
       aiName={t("navigationSideBar.aiAssistant")}
       testId={ASSISTANT_HANDLES.MESSAGE}
+      isBubbleChat
+      footer={!isUser && !running && message.text ? copyButton : undefined}
       messageMaxWidthClass="max-w-[calc(100%-3.25rem)] sm:max-w-[82%]"
       contentNode={
         isUser ? (
@@ -95,26 +122,6 @@ export function AssistantMessageView({
               >
                 {t(`assistant.${message.status}`)}
               </p>
-            )}
-            {message.text && !running && (
-              <Button
-                variant="ghost"
-                size="xs"
-                className="mt-3 gap-1.5 text-neutral-500 dark:text-neutral-400"
-                aria-label={t("assistant.copy")}
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(readableText);
-                    setCopied(true);
-                    timer.current = setTimeout(() => setCopied(false), 2000);
-                  } catch {
-                    setCopied(false);
-                  }
-                }}
-              >
-                {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-                <span className="text-xs">{t(copied ? "assistant.copied" : "assistant.copy")}</span>
-              </Button>
             )}
           </div>
         )

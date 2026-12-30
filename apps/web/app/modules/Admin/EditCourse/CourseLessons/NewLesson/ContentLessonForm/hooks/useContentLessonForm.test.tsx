@@ -77,4 +77,45 @@ describe("content lesson audio persistence", () => {
       },
     });
   });
+
+  it("does not adopt a newer revision or overwrite a dirty form when an inline edit is refetched", async () => {
+    const { result, rerender } = renderHook(
+      (selected: Lesson) =>
+        useContentLessonForm({
+          chapterToEdit: chapter,
+          lessonToEdit: selected,
+          language: "en",
+          setContentTypeToDisplay: vi.fn(),
+        }),
+      { initialProps: { ...lesson, contentRevision: 3 } },
+    );
+    act(() => result.current.form.setValue("title", "Unsaved title", { shouldDirty: true }));
+    rerender({ ...lesson, contentRevision: 4, title: "An inline edit" });
+    expect(result.current.form.getValues("title")).toBe("Unsaved title");
+    await act(async () => result.current.onSubmit(result.current.form.getValues()));
+    expect(mocks.update).toHaveBeenCalledWith({
+      lessonId: lesson.id,
+      data: expect.objectContaining({ title: "Unsaved title", expectedRevision: 3 }),
+    });
+  });
+
+  it("picks up a fresh revision when the admin form is clean", async () => {
+    const { result, rerender } = renderHook(
+      (selected: Lesson) =>
+        useContentLessonForm({
+          chapterToEdit: chapter,
+          lessonToEdit: selected,
+          language: "en",
+          setContentTypeToDisplay: vi.fn(),
+        }),
+      { initialProps: { ...lesson, contentRevision: 3 } },
+    );
+    rerender({ ...lesson, contentRevision: 4, title: "An inline edit" });
+    expect(result.current.form.getValues("title")).toBe("An inline edit");
+    await act(async () => result.current.onSubmit(result.current.form.getValues()));
+    expect(mocks.update).toHaveBeenCalledWith({
+      lessonId: lesson.id,
+      data: expect.objectContaining({ expectedRevision: 4 }),
+    });
+  });
 });

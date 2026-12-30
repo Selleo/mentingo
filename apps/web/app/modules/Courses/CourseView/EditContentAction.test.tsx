@@ -17,7 +17,11 @@ const {
   const missingTranslationsState = { hasMissingTranslations: false };
 
   return {
-    accessState: { isAdminExperience: true, originType: null as string | null },
+    accessState: {
+      isAdminExperience: true,
+      originType: null as string | null,
+      chapters: [] as { id: string; lessons: { id: string }[] }[],
+    },
     missingTranslationsState,
     translationState: { isTranslationInProgress: false },
     navigateMock: vi.fn(),
@@ -42,7 +46,12 @@ vi.mock("./useCourseTranslationState", () => ({
 
 vi.mock("../context/CourseAccessProvider", () => ({
   useCourseAccessProvider: () => ({
-    course: { id: "course-1", originType: accessState.originType },
+    course: {
+      id: "course-1",
+      slug: "course-slug",
+      chapters: accessState.chapters,
+      originType: accessState.originType,
+    },
     isAdminExperience: accessState.isAdminExperience,
   }),
 }));
@@ -51,13 +60,38 @@ describe("EditContentAction", () => {
   beforeEach(() => {
     accessState.isAdminExperience = true;
     accessState.originType = null;
+    accessState.chapters = [];
     missingTranslationsState.hasMissingTranslations = false;
     translationState.isTranslationInProgress = false;
     navigateMock.mockClear();
     useMissingTranslationsMock.mockClear();
   });
 
-  it("opens the course editor", async () => {
+  it("opens the first saved lesson inline even when the previous chapter is empty", async () => {
+    accessState.chapters = [
+      { id: "one", lessons: [] },
+      { id: "two", lessons: [{ id: "lesson-2" }] },
+    ];
+    const user = userEvent.setup();
+    renderWith().render(<EditContentAction language="en" />);
+    await user.click(screen.getByRole("button", { name: "Edit content" }));
+    expect(navigateMock).toHaveBeenCalledWith("/course/course-slug/lesson/lesson-2", {
+      state: { editLesson: true },
+    });
+  });
+
+  it("opens an unsaved content lesson when the author has a chapter but no lessons", async () => {
+    accessState.chapters = [{ id: "one", lessons: [] }];
+    const user = userEvent.setup();
+    renderWith().render(<EditContentAction language="en" />);
+    await user.click(screen.getByRole("button", { name: "Edit content" }));
+    expect(navigateMock).toHaveBeenCalledWith(
+      "/course/course-slug/lesson/new?draftLesson=content&draftChapter=one",
+      { state: { chapterId: "one" } },
+    );
+  });
+
+  it("opens the admin editor to create the very first chapter", async () => {
     const user = userEvent.setup();
 
     renderWith().render(<EditContentAction language="en" />);
@@ -109,6 +143,7 @@ describe("EditContentAction", () => {
     unmount();
 
     accessState.originType = null;
+    accessState.chapters = [];
     accessState.isAdminExperience = false;
 
     renderWith().render(<EditContentAction language="en" />);

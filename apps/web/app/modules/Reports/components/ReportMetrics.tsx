@@ -1,12 +1,12 @@
-import { Activity, Award, CircleCheckBig, Trophy, Users } from "lucide-react";
+import { Award } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { KpiStrip } from "~/components/KpiStrip/KpiStrip";
 import { Progress } from "~/components/ui/progress";
 
 import { REPORTS_HANDLES } from "../../../../e2e/data/reports/handles";
 import { formatReportPercent } from "../utils/reports.utils";
 
-import type { LucideIcon } from "lucide-react";
 import type { RunReportResponse } from "~/api/generated-api";
 
 type ReportMetricsProps = {
@@ -15,7 +15,6 @@ type ReportMetricsProps = {
 
 type HeadlineMetric = {
   key: string;
-  icon: LucideIcon;
   label: string;
   value: string | number;
   context: string;
@@ -27,14 +26,12 @@ export function ReportHeadlineMetrics({ metrics }: ReportMetricsProps) {
   const headline: HeadlineMetric[] = [
     {
       key: "learners",
-      icon: Users,
       label: t("reports.metrics.learners"),
       value: metrics.learners,
       context: t("reports.metrics.people"),
     },
     {
       key: "courseCompletionRate",
-      icon: CircleCheckBig,
       label: t("reports.metrics.completionRate"),
       value: formatReportPercent(metrics.courseCompletionRate),
       context: t("reports.metrics.ofMatchingEnrollments"),
@@ -42,7 +39,6 @@ export function ReportHeadlineMetrics({ metrics }: ReportMetricsProps) {
     },
     {
       key: "activeLearners30d",
-      icon: Activity,
       label: t("reports.metrics.activeLearners"),
       value: `${metrics.activeLearners30d} / ${metrics.learners}`,
       context: t("reports.metrics.activeShare", {
@@ -53,7 +49,6 @@ export function ReportHeadlineMetrics({ metrics }: ReportMetricsProps) {
     },
     {
       key: "averageScore",
-      icon: Trophy,
       label: t("reports.metrics.averageScore"),
       value: formatReportPercent(metrics.averageScore),
       context: t("reports.metrics.quizScores"),
@@ -62,35 +57,18 @@ export function ReportHeadlineMetrics({ metrics }: ReportMetricsProps) {
   ];
 
   return (
-    <section
-      className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
-      aria-label={t("reports.metrics.title")}
-    >
-      {headline.map(({ key, icon: MetricIcon, label, value, context, rate }) => (
-        <article
-          key={key}
-          data-testid={REPORTS_HANDLES.metric(key)}
-          className="flex flex-col gap-1 rounded-lg border border-neutral-200 bg-white p-5"
-        >
-          <p className="body-sm-md flex items-center gap-2 text-neutral-600">
-            <MetricIcon className="size-4 shrink-0 text-neutral-500" aria-hidden="true" />
-            {label}
-          </p>
-          <p className="h4 text-neutral-950" data-testid={REPORTS_HANDLES.METRIC_VALUE}>
-            {value}
-          </p>
-          <p className="details text-neutral-500">{context}</p>
-          {rate !== undefined && (
-            <Progress
-              value={rate ?? 0}
-              aria-hidden
-              className="mt-2 h-1.5 bg-neutral-100"
-              indicatorClassName="bg-primary-600"
-            />
-          )}
-        </article>
-      ))}
-    </section>
+    <KpiStrip
+      ariaLabel={t("reports.metrics.title")}
+      valueTestId={REPORTS_HANDLES.METRIC_VALUE}
+      items={headline.map(({ key, label, value, context, rate }) => ({
+        key,
+        label,
+        value,
+        rate,
+        caption: context,
+        testId: REPORTS_HANDLES.metric(key),
+      }))}
+    />
   );
 }
 
@@ -135,7 +113,7 @@ export function ReportOutcomeMetrics({
   ];
 
   return (
-    <section className="flex flex-col rounded-lg border border-neutral-200 bg-white p-5">
+    <section className="flex flex-col rounded-mds-card border border-mds-border bg-mds-bg-surface p-5">
       <h3 className="body-base-md flex items-center gap-2 text-neutral-950">
         <Award className="size-4 text-neutral-500" aria-hidden="true" />
         {t("reports.metrics.outcomesTitle")}

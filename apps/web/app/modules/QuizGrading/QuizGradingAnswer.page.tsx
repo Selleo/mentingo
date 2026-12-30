@@ -24,7 +24,7 @@ const QUEUE_PATH = "/quiz-grading";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-neutral-200 bg-white p-6">
+    <section className="flex flex-col gap-3 rounded-mds-card border border-mds-border bg-mds-bg-surface p-6">
       <h2 className="h6 text-neutral-950">{title}</h2>
       {children}
     </section>
@@ -85,7 +85,7 @@ export default function QuizGradingAnswerPage() {
             {t("quizGrading.nextAnswer")}
           </Button>
         </div>
-        <dl className="grid grid-cols-1 gap-4 rounded-lg border border-neutral-200 bg-white p-6 sm:grid-cols-3">
+        <dl className="grid grid-cols-1 gap-4 rounded-mds-card border border-mds-border bg-mds-bg-surface p-6 sm:grid-cols-3">
           <InfoItem label={t("quizGrading.columns.course")} value={answer.course.name} />
           <InfoItem label={t("quizGrading.columns.lesson")} value={answer.lesson.name} />
           <InfoItem label={t("quizGrading.columns.student")} value={answer.student.name} />
@@ -99,7 +99,7 @@ export default function QuizGradingAnswerPage() {
             value={`${answer.awardedPoints ?? "—"} / ${answer.maximumPoints}`}
           />
         </dl>
-        <section className="flex flex-col gap-5 rounded-lg border border-neutral-200 bg-white p-6">
+        <section className="flex flex-col gap-5 rounded-mds-card border border-mds-border bg-mds-bg-surface p-6">
           <div className="flex flex-col gap-2">
             <h2 className="details-md text-neutral-600">{t("quizGrading.question")}</h2>
             <div

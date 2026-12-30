@@ -135,6 +135,7 @@ export const PROMPT_MAP = {
   coreAssistantTutorialReadTool: Type.Object({}, { additionalProperties: false }),
   judgePrompt: judgePromptSchema,
   judgeBlockingErrorVerificationPrompt: judgeBlockingErrorVerificationPromptSchema,
+  judgeConversationAddon: Type.Object({}, { additionalProperties: false }),
   roleplayPrompt: roleplayPromptSchema,
   teacherPrompt: teacherPromptSchema,
   summaryPrompt: summaryPromptSchema,

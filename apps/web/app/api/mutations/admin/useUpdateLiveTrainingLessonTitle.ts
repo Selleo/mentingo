@@ -8,11 +8,13 @@ import { useToast } from "~/components/ui/use-toast";
 
 import type { SupportedLanguages } from "@repo/shared";
 import type { AxiosError } from "axios";
+import type { BetaUpdateLessonBody } from "~/api/generated-api";
 
 type UpdateLiveTrainingLessonTitleOptions = {
   lessonId: string;
   title: string;
   language: SupportedLanguages;
+  writeGuard?: BetaUpdateLessonBody["writeGuard"];
 };
 
 export function useUpdateLiveTrainingLessonTitle() {
@@ -20,9 +22,14 @@ export function useUpdateLiveTrainingLessonTitle() {
   const { t } = useTranslation();
 
   return useMutation({
-    mutationFn: async ({ lessonId, title, language }: UpdateLiveTrainingLessonTitleOptions) => {
+    mutationFn: async ({
+      lessonId,
+      title,
+      language,
+      writeGuard,
+    }: UpdateLiveTrainingLessonTitleOptions) => {
       const response = await ApiClient.api.lessonControllerBetaUpdateLesson(
-        { title, language },
+        { title, language, ...(writeGuard && { writeGuard }) },
         { id: lessonId },
       );
 

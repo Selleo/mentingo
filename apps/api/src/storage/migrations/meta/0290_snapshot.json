@@ -1,5 +1,5 @@
 {
-  "id": "e7ee1c0c-56ba-4658-8647-0be6c0af5be9",
+  "id": "652483bc-f7fb-43eb-be79-8b9a842a5357",
   "prevId": "d249ef63-6190-425c-8514-3bc6d35bea55",
   "version": "7",
   "dialect": "postgresql",
@@ -16125,6 +16125,13 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
+        "content_revision": {
+          "name": "content_revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
         "type": {
           "name": "type",
           "type": "varchar(20)",
@@ -27597,13 +27604,6 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "lineage_id": {
-          "name": "lineage_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
         "assessment_id": {
           "name": "assessment_id",
           "type": "uuid",
@@ -27701,27 +27701,6 @@
           "columns": [
             {
               "expression": "tenant_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "assessment_questions_tenant_id_lineage_id_idx": {
-          "name": "assessment_questions_tenant_id_lineage_id_idx",
-          "columns": [
-            {
-              "expression": "tenant_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "lineage_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"

@@ -8,4 +8,5 @@ export const ASSISTANT_HANDLES = {
   MESSAGE: "assistant-message",
   SOURCE: "assistant-source",
   HISTORY: "assistant-history",
+  viewOption: (view: string) => `assistant-view-${view}`,
 } as const;

@@ -157,6 +157,7 @@ export default function TenantsPage() {
       <div data-testid={TENANTS_PAGE_HANDLES.PAGE} className="flex flex-col gap-6">
         <PageHeader
           title={t("superAdminTenantsView.title")}
+          description={t("superAdminTenantsView.description")}
           headingTestId={TENANTS_PAGE_HANDLES.HEADING}
           actions={
             <Button asChild className="gap-2">

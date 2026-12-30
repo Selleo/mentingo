@@ -70,7 +70,7 @@ export const AiMentorGenerationDraftSummary = ({ draft }: { draft: AiMentorGener
       : draft.aiRole || draft.scenario;
 
   return (
-    <div className="rounded-lg border border-neutral-200 bg-white p-4">
+    <div className="rounded-mds-card border border-mds-border bg-mds-bg-surface p-4">
       <p className="font-semibold text-neutral-950">
         {t(`adminCourseView.curriculum.lesson.aiMentorConfiguration.mode.${draft.type}.label`)}
       </p>
@@ -89,7 +89,7 @@ export const AiMentorGenerationFindingList = ({
   if (findings.length === 0) return null;
 
   return (
-    <ul className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-white">
+    <ul className="divide-y divide-neutral-200 rounded-mds-card border border-mds-border bg-mds-bg-surface">
       {findings.map((finding, index) => (
         <li
           key={`${finding.code}-${finding.field ?? "configuration"}-${index}`}
@@ -127,7 +127,7 @@ export const AiMentorGenerationChangeDisclosure = ({
   if (visibleChanges.length === 0) return null;
 
   return (
-    <details className="group rounded-lg border border-neutral-200 bg-white">
+    <details className="group rounded-mds-card border border-mds-border bg-mds-bg-surface">
       <summary className="flex cursor-pointer list-none items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-neutral-900 group-open:rounded-b-none [&::-webkit-details-marker]:hidden">
         <span className="flex-1">
           {t("adminCourseView.curriculum.lesson.aiMentorGeneration.reviewExactChanges", {

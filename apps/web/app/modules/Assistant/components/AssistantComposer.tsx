@@ -23,6 +23,12 @@ type AssistantComposerProps = {
   cancelling: boolean;
   disabled?: boolean;
   compact?: boolean;
+  /** Placeholder text; the assistant's own by default. */
+  placeholder?: string;
+  /** Used inside another surface (e.g. a dialog): no outer spacing and no AI disclosure below. */
+  embedded?: boolean;
+  /** Lets an empty message be sent, e.g. when attached notes already say what to do. */
+  canSendEmpty?: boolean;
 };
 
 export function AssistantComposer({
@@ -35,6 +41,9 @@ export function AssistantComposer({
   cancelling,
   disabled,
   compact = false,
+  placeholder,
+  embedded = false,
+  canSendEmpty = false,
 }: AssistantComposerProps) {
   const { t } = useTranslation();
   const composing = useRef(false);
@@ -59,7 +68,7 @@ export function AssistantComposer({
   const [bindingPerson, setBindingPerson] = useState(false);
   const canSend =
     !bindingPerson &&
-    Boolean(value.trim()) &&
+    (canSendEmpty || Boolean(value.trim())) &&
     !tooLong &&
     !disabled &&
     !submitting &&
@@ -100,13 +109,13 @@ export function AssistantComposer({
 
   return (
     <div
-      className={cn("mx-auto w-full", {
-        "max-w-[800px] px-4 pb-5 pt-4 sm:px-10 sm:pb-8": !compact,
-        "px-4 pb-4 pt-2": compact,
+      className={cn("w-full", {
+        "mx-auto max-w-3xl p-mds-16": !compact && !embedded,
+        "px-4 pb-4 pt-2": compact && !embedded,
       })}
     >
       <form
-        className="rounded-2xl border border-border bg-background px-3 py-3 shadow-md"
+        className="rounded-mds-card border border-mds-border bg-mds-bg-surface p-mds-12 transition-colors duration-mds-control focus-within:border-primary-500"
         onSubmit={(event) => {
           event.preventDefault();
           submit();
@@ -119,7 +128,7 @@ export function AssistantComposer({
               data-testid={ASSISTANT_HANDLES.COMPOSER}
               aria-label={t("assistant.composerLabel")}
               aria-invalid={tooLong || undefined}
-              placeholder={t("assistant.placeholder")}
+              placeholder={placeholder ?? t("assistant.placeholder")}
               value={value}
               onPendingChange={setBindingPerson}
               onValueChange={(next) => {
@@ -147,7 +156,7 @@ export function AssistantComposer({
               maxLength={MAX_MESSAGE_LENGTH}
               rows={1}
               className={cn(
-                "min-h-8 flex-1 resize-none border-0 bg-transparent px-2 py-1 text-sm leading-6 text-foreground placeholder:text-neutral-500 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0",
+                "min-h-9 flex-1 resize-none border-0 bg-transparent px-2 py-1.5 text-sm leading-6 text-foreground placeholder:text-neutral-500 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0",
                 { hidden: showVoicePanel },
               )}
             />
@@ -155,7 +164,7 @@ export function AssistantComposer({
               <div
                 role="status"
                 aria-live="polite"
-                className="flex min-h-8 items-center justify-center gap-2 py-1 text-sm text-muted-foreground"
+                className="flex min-h-9 items-center justify-center gap-2 py-1 text-sm text-muted-foreground"
               >
                 {recording ? (
                   <VoiceLevelBars voiceLevel={voiceLevel} />
@@ -176,7 +185,7 @@ export function AssistantComposer({
               type="button"
               variant="ghost"
               size="icon"
-              className="size-8 shrink-0 rounded-lg"
+              className="size-9 shrink-0 rounded-full"
               onClick={() => void cancelVoice()}
               disabled={voicePhase === DICTATION_PHASES.CANCELLING}
               aria-label={t("studentCourseView.lesson.aiMentorLesson.closeVoiceMode")}
@@ -188,7 +197,7 @@ export function AssistantComposer({
               type="button"
               variant="ghost"
               size="icon"
-              className="size-8 shrink-0 rounded-lg"
+              className="size-9 shrink-0 rounded-full"
               onClick={() => void startVoice()}
               disabled={disabled || submitting || running || voiceBusy}
               aria-label={t("studentCourseView.lesson.aiMentorLesson.toggleVoiceInput")}
@@ -209,7 +218,7 @@ export function AssistantComposer({
               disabled={cancelling}
               aria-label={t("assistant.stop")}
               data-testid={ASSISTANT_HANDLES.CANCEL}
-              className="size-8 shrink-0 rounded-lg"
+              className="size-9 shrink-0 rounded-full"
             >
               {cancelling ? (
                 <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />
@@ -232,7 +241,7 @@ export function AssistantComposer({
                   : t("assistant.send")
               }
               data-testid={ASSISTANT_HANDLES.SEND}
-              className="size-8 shrink-0 rounded-lg"
+              className="size-9 shrink-0 rounded-full"
             >
               {recording && <Square className="size-3.5 fill-current" />}
               {!recording && submitting && (
@@ -253,10 +262,12 @@ export function AssistantComposer({
           </p>
         )}
       </form>
-      <div className="mx-auto mt-4 flex max-w-lg items-center justify-center gap-3 px-2 text-[11px] leading-4 text-neutral-500 dark:text-neutral-400">
-        <p className="text-center">{t("assistant.disclosure")}</p>
-        <AiChatGuidance productAnalytics />
-      </div>
+      {!embedded && (
+        <div className="mt-mds-8 flex items-center justify-center gap-mds-4 px-2 text-[11px] leading-4 text-neutral-500 dark:text-neutral-400">
+          <p className="text-center">{t("assistant.disclosure")}</p>
+          <AiChatGuidance productAnalytics />
+        </div>
+      )}
     </div>
   );
 }

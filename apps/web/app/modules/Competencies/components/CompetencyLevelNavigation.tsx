@@ -37,7 +37,7 @@ export function CompetencyLevelNavigation({
           <SortableList.Item
             id={level.sortableId}
             className={cn(
-              "flex min-w-48 list-none items-center gap-1 rounded-lg border bg-white pl-1 pr-1 transition-colors",
+              "flex min-w-48 list-none items-center gap-1 rounded-mds-card border border-mds-border bg-mds-bg-surface pl-1 pr-1 transition-colors",
               activeLevelId === level.id && "border-primary-300 bg-primary-50",
               activeLevelId !== level.id && "border-transparent hover:bg-neutral-50",
             )}

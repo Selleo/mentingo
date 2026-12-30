@@ -1,9 +1,13 @@
 import { ApiClient } from "~/api/api-client";
+import { clearEditingRecovery } from "~/modules/Editing/recovery";
 
 import { clearLocalSession } from "./authStore";
 
 export const authService = {
-  logout: clearLocalSession,
+  logout() {
+    void clearEditingRecovery();
+    clearLocalSession();
+  },
 
   /**
    * Clears the auth cookies on the server and the local session state. The local state is

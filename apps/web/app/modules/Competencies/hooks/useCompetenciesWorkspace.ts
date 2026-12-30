@@ -5,12 +5,14 @@ import { match } from "ts-pattern";
 
 import { useCompetenciesSummary } from "~/api/queries/useCompetenciesSummary";
 import { useCurrentUser } from "~/api/queries/useCurrentUser";
+import { useLiveCreator } from "~/modules/LiveCreators/liveCreatorContext";
 
 import { COMPETENCIES_SETUP_STEPS } from "../utils/competenciesReadiness.utils";
-import { SETUP_SECTIONS, parseSetupSection } from "../utils/competenciesSetup.utils";
+import { projectDraftSummary } from "../utils/competenciesSetup.utils";
 import {
   WORKSPACE_SEARCH_PARAMS,
   WORKSPACE_TABS,
+  isConfigurationTab,
   parseWorkspaceTab,
 } from "../utils/competenciesWorkspace.utils";
 
@@ -23,15 +25,20 @@ export function useCompetenciesWorkspace({ capabilities }: CompetenciesWorkspace
   const { t } = useTranslation();
   const { data: user } = useCurrentUser();
   const [searchParams, setSearchParams] = useSearchParams();
-  const tab = parseWorkspaceTab(searchParams.get(WORKSPACE_SEARCH_PARAMS.TAB), capabilities);
+  const tab = parseWorkspaceTab(
+    searchParams.get(WORKSPACE_SEARCH_PARAMS.TAB),
+    capabilities,
+    searchParams.get(WORKSPACE_SEARCH_PARAMS.SECTION),
+  );
   const personId = searchParams.get(WORKSPACE_SEARCH_PARAMS.PERSON);
-  const setupSection = parseSetupSection(searchParams.get(WORKSPACE_SEARCH_PARAMS.SECTION));
   const [categoryEditorOpen, setCategoryEditorOpen] = useState(false);
   const [catalogEditor, setCatalogEditor] = useState<{ value?: CompetencyCatalogItem } | null>(
     null,
   );
   const [trackEditor, setTrackEditor] = useState<{ track?: CompetencyTrackItem } | null>(null);
-  const { data: summary, isPending, isError, refetch } = useCompetenciesSummary();
+  const session = useLiveCreator();
+  const { data: savedSummary, isPending, isError, refetch } = useCompetenciesSummary();
+  const summary = savedSummary && projectDraftSummary(savedSummary, session?.snapshot.items ?? []);
   const userId = user?.id ?? "";
   const canSeeTeam = capabilities.canManage || capabilities.canPlan;
 
@@ -39,7 +46,7 @@ export function useCompetenciesWorkspace({ capabilities }: CompetenciesWorkspace
     setSearchParams(
       (current) => {
         const next = new URLSearchParams(current);
-        if (changes.tab && changes.tab !== WORKSPACE_TABS.SETUP) next.delete("creatorSessionId");
+        if (changes.tab && !isConfigurationTab(changes.tab)) next.delete("creatorSessionId");
         for (const [key, value] of Object.entries(changes)) {
           if (value) next.set(key, value);
           else next.delete(key);
@@ -48,11 +55,11 @@ export function useCompetenciesWorkspace({ capabilities }: CompetenciesWorkspace
       },
       { preventScrollReset: true },
     );
-  const openTab = (value: WorkspaceTab, section: string | null = null) =>
+  const openTab = (value: WorkspaceTab) =>
     updateSearchParams({
       [WORKSPACE_SEARCH_PARAMS.TAB]: value,
       [WORKSPACE_SEARCH_PARAMS.PERSON]: null,
-      [WORKSPACE_SEARCH_PARAMS.SECTION]: section,
+      [WORKSPACE_SEARCH_PARAMS.SECTION]: null,
     });
   const openPerson = (id: string) => {
     if (id === userId && !canSeeTeam) return openTab(WORKSPACE_TABS.OWN);
@@ -62,15 +69,15 @@ export function useCompetenciesWorkspace({ capabilities }: CompetenciesWorkspace
   const startSetupStep = (step: CompetenciesSetupStep) =>
     match(step)
       .with(COMPETENCIES_SETUP_STEPS.CATEGORIES, () => {
-        openTab(WORKSPACE_TABS.SETUP, SETUP_SECTIONS.CATEGORIES);
+        openTab(WORKSPACE_TABS.SETUP);
         setCategoryEditorOpen(true);
       })
       .with(COMPETENCIES_SETUP_STEPS.COMPETENCIES, () => {
-        openTab(WORKSPACE_TABS.SETUP, SETUP_SECTIONS.COMPETENCIES);
+        openTab(WORKSPACE_TABS.CATALOG);
         setCatalogEditor({});
       })
       .with(COMPETENCIES_SETUP_STEPS.TRACKS, () => {
-        openTab(WORKSPACE_TABS.SETUP, SETUP_SECTIONS.TRACKS);
+        openTab(WORKSPACE_TABS.TRACKS);
         setTrackEditor({});
       })
       .with(COMPETENCIES_SETUP_STEPS.ASSIGNMENTS, () => openTab(WORKSPACE_TABS.OVERVIEW))
@@ -81,7 +88,6 @@ export function useCompetenciesWorkspace({ capabilities }: CompetenciesWorkspace
     user,
     tab,
     personId,
-    setupSection,
     categoryEditorOpen,
     setCategoryEditorOpen,
     catalogEditor,
@@ -94,7 +100,7 @@ export function useCompetenciesWorkspace({ capabilities }: CompetenciesWorkspace
     refetch,
     userId,
     canSeeTeam,
-    updateSearchParams,
+    session,
     openTab,
     openPerson,
     closePerson,

@@ -26,6 +26,7 @@ import {
   categories,
   chapters,
   courses,
+  courseVersions,
   groupCourses,
   lessons,
   studentChapterProgress,
@@ -392,6 +393,8 @@ export class CourseDetailRepository {
     return this.db
       .select({
         id: chapters.id,
+        courseVersionId: chapters.courseVersionId,
+        versionMinor: courseVersions.minor,
         title: this.localizationService.getFieldByLanguage(chapters.title, language),
         displayOrder: sql<number>`${chapters.displayOrder}`,
         lessonCount: chapters.lessonCount,
@@ -409,6 +412,7 @@ export class CourseDetailRepository {
         `,
       })
       .from(chapters)
+      .innerJoin(courseVersions, eq(courseVersions.id, chapters.courseVersionId))
       .innerJoin(courses, eq(courses.id, chapters.courseId))
       .where(and(chaptersOfCourseVersion(courseId, viewer), isNotNull(chapters.title)))
       .orderBy(chapters.displayOrder);

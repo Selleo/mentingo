@@ -45,6 +45,7 @@ export type QuizTranslationTarget =
       questionId: UUIDType;
       displayOrder: number;
       correctValue: boolean;
+      side?: "statement" | "feedback";
     }
   | {
       type: typeof QUIZ_TRANSLATION_TARGET_TYPES.DRAG_AND_DROP_OPTION;
@@ -60,7 +61,7 @@ export type QuizTranslationTarget =
       type: typeof QUIZ_TRANSLATION_TARGET_TYPES.MATCHING_PAIR;
       questionId: UUIDType;
       displayOrder: number;
-      side: "prompt" | "match";
+      side: "prompt" | "match" | "feedback";
     };
 
 export type CourseTranslationContext = {

@@ -302,3 +302,25 @@
     --mds-grid-margin: var(--mds-space-120);
   }
 }
+
+/* Dark card on a light page: everything inside that uses tokens turns light on dark. */
+.mds-surface-inverse {
+  --mds-color-bg-surface: var(--mtg-black);
+  --mds-color-bg-page: var(--mtg-bg-1000);
+  --mds-color-bg-field: var(--mtg-bg-1000);
+  --mds-color-bg-subtle: var(--mtg-bg-900);
+  --mds-color-border: var(--mtg-bg-900);
+  --mds-color-text: var(--mtg-white);
+  --mds-color-text-secondary: var(--mtg-white);
+  --mds-color-text-body: var(--mtg-bg-200);
+  --mds-color-text-muted: var(--mtg-bg-300);
+  --neutral-50: var(--mtg-bg-1000);
+  --neutral-100: var(--mtg-bg-900);
+  --neutral-200: var(--mtg-bg-900);
+  --neutral-500: var(--mtg-bg-300);
+  --neutral-600: var(--mtg-bg-300);
+  --neutral-700: var(--mtg-bg-200);
+  --neutral-800: var(--mtg-bg-200);
+  --neutral-900: var(--mtg-white);
+  --neutral-950: var(--mtg-white);
+}

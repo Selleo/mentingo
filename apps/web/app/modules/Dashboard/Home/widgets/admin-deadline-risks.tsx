@@ -25,7 +25,7 @@ import {
   useDashboardDeadlineRiskGroups,
   type DashboardDeadlineRiskGroup,
 } from "~/api/queries/useDashboardDeadlineRiskGroups";
-import DefaultPhotoCourse from "~/assets/svgs/default-photo-course.svg";
+import { DateTile } from "~/components/DateTile/DateTile";
 import { Button } from "~/components/ui/button";
 import {
   Dialog,
@@ -327,9 +327,9 @@ export function WidgetAdminDeadlineRisks() {
         ref={coursesScrollFade.ref}
         data-testid={DASHBOARD_DEADLINE_RISK_HANDLES.COURSE_LIST}
         onScroll={handleCoursesScroll}
-        className={cn("h-full min-h-0 overflow-y-auto px-3 pb-3", coursesScrollFade.className)}
+        className={cn("h-full min-h-0 overflow-y-auto px-5 pb-3", coursesScrollFade.className)}
       >
-        <div className="space-y-2">
+        <div className="divide-y divide-mds-border">
           {courses.map((course) => (
             <button
               key={course.id}
@@ -341,19 +341,23 @@ export function WidgetAdminDeadlineRisks() {
                   courseId: course.id,
                 })
               }
-              className="flex w-full items-center gap-3 rounded-mds-card border border-neutral-200 bg-white py-2 pl-2 pr-3 text-left transition-colors hover:border-primary-200 hover:bg-primary-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-300 focus-visible:ring-offset-2"
+              className="flex w-full items-center gap-mds-16 py-mds-12 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-300"
               aria-label={`${course.title}, ${t(`dashboardHome.widgets.deadline_risks.${course.urgency}`)}`}
             >
-              <img
-                src={course.thumbnailUrl || DefaultPhotoCourse}
-                alt=""
-                className="h-12 w-20 shrink-0 rounded-mds-control object-cover"
-                onError={(event) => {
-                  event.currentTarget.src = DefaultPhotoCourse;
-                }}
+              <DateTile
+                date={course.nearestDueDate}
+                isUrgent={course.urgency === DASHBOARD_DEADLINE_RISK_TYPES.OVERDUE}
               />
-              <span className="body-sm-md min-w-0 flex-1 truncate text-neutral-950">
-                {course.title}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold text-mds-text">
+                  {course.title}
+                </span>
+                <span className="mt-mds-4 block truncate text-xs text-mds-text-muted">
+                  {t("dashboardHome.widgets.deadline_risks.courseCounts", {
+                    overdue: course.overdueCount,
+                    dueSoon: course.dueSoonCount,
+                  })}
+                </span>
               </span>
               <ChevronRight className="size-4 shrink-0 text-neutral-500" aria-hidden="true" />
             </button>

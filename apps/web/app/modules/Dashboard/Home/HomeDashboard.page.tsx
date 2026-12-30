@@ -10,6 +10,7 @@ import {
 } from "~/api/mutations/useUpdateDashboardSettings";
 import { useCurrentUser } from "~/api/queries/useCurrentUser";
 import { useDashboardSettings } from "~/api/queries/useDashboardSettings";
+import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { PageWrapper } from "~/components/PageWrapper";
 import {
   AlertDialog,
@@ -27,8 +28,10 @@ import { setPageTitle } from "~/utils/setPageTitle";
 
 import { DASHBOARD_EDIT_HANDLES } from "../../../../e2e/data/dashboard/handles";
 
+import { DashboardCourses } from "./components/DashboardCourses";
 import { DashboardError } from "./components/DashboardError";
 import { DashboardGrid } from "./components/DashboardGrid";
+import { DashboardKpis } from "./components/DashboardKpis";
 import { WidgetPickerDialog } from "./components/WidgetPickerDialog";
 import { DashboardEditModeProvider } from "./dashboardEditContext";
 
@@ -163,47 +166,53 @@ export default function HomeDashboardPage() {
   return (
     <PageWrapper className="min-w-0">
       <div className="mx-auto w-full max-w-[1600px] space-y-6">
-        <header className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <h1 className="h4">
-            {currentUser?.firstName
+        <PageHeader
+          title={
+            currentUser?.firstName
               ? t("dashboardHome.greeting", { name: currentUser.firstName })
-              : t("dashboardHome.title")}
-          </h1>
+              : t("dashboardHome.title")
+          }
+          description={t("dashboardHome.subtitle")}
+          actions={
+            !isError && (
+              <div className="flex flex-wrap items-center gap-2">
+                {isEditing ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      data-testid={DASHBOARD_EDIT_HANDLES.OPEN_WIDGET_PICKER}
+                      onClick={() => setIsWidgetPickerOpen(true)}
+                    >
+                      <LayoutGrid className="mr-2 size-4" aria-hidden="true" />
+                      {t("dashboardHome.edit.widgetsButton")}
+                    </Button>
+                    <Button
+                      type="button"
+                      data-testid={DASHBOARD_EDIT_HANDLES.FINISH_EDITING}
+                      onClick={() => setIsEditing(false)}
+                    >
+                      {t("common.button.close")}
+                    </Button>
+                  </div>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    data-testid={DASHBOARD_EDIT_HANDLES.CUSTOMIZE}
+                    onClick={handleStartEditing}
+                  >
+                    <Settings2 className="mr-2 size-4" aria-hidden="true" />
+                    {t("dashboardHome.customize")}
+                  </Button>
+                )}
+              </div>
+            )
+          }
+        />
 
-          {!isError && (
-            <div className="flex flex-wrap items-center gap-2">
-              {isEditing ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    data-testid={DASHBOARD_EDIT_HANDLES.OPEN_WIDGET_PICKER}
-                    onClick={() => setIsWidgetPickerOpen(true)}
-                  >
-                    <LayoutGrid className="mr-2 size-4" aria-hidden="true" />
-                    {t("dashboardHome.edit.widgetsButton")}
-                  </Button>
-                  <Button
-                    type="button"
-                    data-testid={DASHBOARD_EDIT_HANDLES.FINISH_EDITING}
-                    onClick={() => setIsEditing(false)}
-                  >
-                    {t("common.button.close")}
-                  </Button>
-                </div>
-              ) : (
-                <Button
-                  type="button"
-                  data-testid={DASHBOARD_EDIT_HANDLES.CUSTOMIZE}
-                  onClick={handleStartEditing}
-                >
-                  <Settings2 className="mr-2 size-4" aria-hidden="true" />
-                  {t("dashboardHome.customize")}
-                </Button>
-              )}
-            </div>
-          )}
-        </header>
+        {/* Like the widgets, these wait for the saved language instead of loading twice. */}
+        {!isDashboardLoading && <DashboardKpis />}
 
         <div>
           {match([isDashboardLoading, isError])
@@ -229,6 +238,8 @@ export default function HomeDashboardPage() {
               </DashboardEditModeProvider>
             ))}
         </div>
+
+        {!isDashboardLoading && !isEditing && <DashboardCourses />}
       </div>
 
       <WidgetPickerDialog

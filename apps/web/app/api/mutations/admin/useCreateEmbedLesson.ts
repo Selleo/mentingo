@@ -8,14 +8,7 @@ import { useToast } from "~/components/ui/use-toast";
 import { ApiClient } from "../../api-client";
 
 import type { AxiosError } from "axios";
-import type { EmbedLessonResource } from "~/api/types";
-
-type CreateEmbedLessonBody = {
-  title: string;
-  type: "embed";
-  chapterId: string;
-  resources: EmbedLessonResource[];
-};
+import type { CreateEmbedLessonBody } from "~/api/generated-api";
 
 type CreateLessonOptions = {
   data: CreateEmbedLessonBody;

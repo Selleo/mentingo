@@ -70,6 +70,7 @@ export function CompetenciesPerson({
             subjectId={subjectId}
             userId={userId}
             canManage={canManage}
+            isOwnPage={!onBack}
             headerAction={
               canCompare &&
               hasTracks && (

@@ -144,7 +144,7 @@ export const sameItemKeyOf = ({ sortableId }: { sortableId: string }) =>
 const isPlainRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
 
-const draftIdReplacer = (draftIdByPublishedId: Map<string, string>) => {
+export const draftIdReplacer = (draftIdByPublishedId: Map<string, string>) => {
   const inText = (text: string) =>
     text.replace(UUID_REGEX, (id) => draftIdByPublishedId.get(id.toLowerCase()) ?? id);
 

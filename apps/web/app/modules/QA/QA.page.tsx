@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import useAllQA from "~/api/queries/useAllQA";
+import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { PageWrapper } from "~/components/PageWrapper";
 import { Accordion } from "~/components/ui/accordion";
 import { Button } from "~/components/ui/button";
@@ -62,23 +63,22 @@ export default function QAPage() {
         className="!w-full !max-w-none"
         breadcrumbs={[{ title: t("navigationSideBar.qa"), href: "/qa" }]}
       >
-        <div className="flex w-full max-w-4xl mx-auto flex-col gap-16">
+        <div className="flex w-full flex-col gap-mds-24">
           <div className="flex h-auto w-full flex-col gap-6">
-            <div className="flex justify-between items-center">
-              <div className="flex flex-col gap-2">
-                <h4 className="h4 font-semibold" data-testid={QA_PAGE_HANDLES.HEADING}>
-                  {t("QA.header")}
-                </h4>
-                <h5 className="text-xl">{t("QA.subHeader")}</h5>
-              </div>
-              {canManageQA && (
-                <Link to="/qa/new" className="ml-2">
-                  <Button data-testid={QA_PAGE_HANDLES.CREATE_BUTTON}>
-                    {t("qaView.button.createNew")}
-                  </Button>
-                </Link>
-              )}
-            </div>
+            <PageHeader
+              title={t("QA.header")}
+              description={t("QA.subHeader")}
+              headingTestId={QA_PAGE_HANDLES.HEADING}
+              actions={
+                canManageQA && (
+                  <Link to="/qa/new" className="ml-2">
+                    <Button data-testid={QA_PAGE_HANDLES.CREATE_BUTTON}>
+                      {t("qaView.button.createNew")}
+                    </Button>
+                  </Link>
+                )
+              }
+            />
             {filteredQA && filteredQA.length > 0 && (
               <div
                 className="rounded-2xl bg-white border-border border overflow-hidden"

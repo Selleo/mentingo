@@ -21,6 +21,7 @@ The main workflow starts on the admin users page. An administrator finds users t
 - Browse, search, filter, sort, paginate, and select users.
 - Create individual users with name, email, language, and one or more roles.
 - Import many users from an Excel/CSV-style file and show imported versus skipped results.
+- See a person's average progress, overdue courses, completed courses, valid certificates, and results per course on their details page, when the admin can also read reports. The page opens on these results, with permissions on a second tab, the account form beside them, and the person's newest certificates for admins who can read certificates.
 - Update a user's identity fields, status, roles, and groups.
 - Bulk-update roles for selected users.
 - Bulk-update group assignments for selected users.
@@ -34,7 +35,7 @@ User Management reduces manual administration and supports structured learning d
 
 ## How It Works
 
-An admin opens the users page and filters by keyword, role, archived status, or group. The table supports sorting, pagination, row selection, role/group badges, and navigation to a user's details page. The details page lets the admin edit core fields, roles, groups, and archived status, and review effective permissions.
+An admin opens "Users and groups" in the navigation, where users and groups are two views of one entry, and filters by keyword, role, archived status, or group. The table supports sorting, pagination, row selection, role/group badges, and navigation to a user's details page. The details page lets the admin edit core fields, roles, groups, and archived status, and review effective permissions. Above the form, admins with report access see that person's learning results from the same data as Reports; admins without it see only the account form.
 
 For high-volume work, admins select users and apply bulk role, group, password email, archive, or delete actions. The password email action checks each selected account and sends a reset email to users who already have a password, or a password-creation email to users who have not set one yet. Archived or unavailable users are skipped and included in the result count.
 

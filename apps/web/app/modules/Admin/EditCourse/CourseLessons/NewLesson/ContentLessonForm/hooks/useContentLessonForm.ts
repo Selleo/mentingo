@@ -14,6 +14,7 @@ import {
   LessonType,
 } from "~/modules/Admin/EditCourse/EditCourse.types";
 import { useDraftHandoffReset } from "~/modules/Admin/EditCourse/hooks/useDraftHandoffReset";
+import { useLessonRevision } from "~/modules/Admin/EditCourse/hooks/useLessonRevision";
 
 import { contentLessonFormSchema } from "../validators/useContentLessonFormSchema";
 
@@ -54,15 +55,19 @@ export const useContentLessonForm = ({
 
   const reset = useDraftHandoffReset(form, lessonToEdit?.id);
 
+  const { follow, getRevision } = useLessonRevision(form, lessonToEdit, language);
+
   useEffect(() => {
-    if (lessonToEdit) {
-      reset({
-        title: lessonToEdit.title,
-        description: lessonToEdit?.description,
-        type: LessonType.CONTENT,
-      });
-    }
-  }, [lessonToEdit, reset]);
+    // A background refetch can return a newer inline edit while this form still
+    // has unsaved values. Keep both those values and the revision they started from.
+    const hasUnsavedEdits = follow({ keepsEdits: true });
+    if (!lessonToEdit || hasUnsavedEdits) return;
+    reset({
+      title: lessonToEdit.title,
+      description: lessonToEdit.description,
+      type: LessonType.CONTENT,
+    });
+  }, [follow, lessonToEdit, reset]);
 
   const onSubmit = async (values: ContentLessonFormValues) => {
     if (!chapterToEdit) return;
@@ -72,6 +77,7 @@ export const useContentLessonForm = ({
         await updateTextBlockItem({
           data: {
             ...values,
+            expectedRevision: getRevision(),
             language,
           },
           lessonId: lessonToEdit.id,

@@ -158,6 +158,7 @@ export function EmailTemplatesContent() {
       <div className="flex flex-col gap-6">
         <PageHeader
           title={t("emailTemplates.ui.title")}
+          description={t("emailTemplates.ui.description")}
           actions={
             <Button
               variant="primary"

@@ -31,7 +31,7 @@ import {
   toWordingUpdate,
 } from "./comparison/course-version-comparison";
 import { isRedoRequiredOnSwitch } from "./course-version-switch.utils";
-import { QUESTION_PART_TABLES } from "./course-version.constants";
+import { COURSE_CONTENT_WRITE_BLOCKERS, QUESTION_PART_TABLES } from "./course-version.constants";
 import { CourseVersionRepository } from "./course-version.repository";
 import { COURSE_VERSION_VIEWERS } from "./course-version.sql";
 
@@ -46,6 +46,7 @@ import type { CurrentUserType } from "src/common/types/current-user.type";
 
 type VersionedCourse = Awaited<ReturnType<CourseVersionRepository["findCourseVersioningSubject"]>>;
 type CourseDraft = NonNullable<Awaited<ReturnType<CourseVersionRepository["findDraftVersion"]>>>;
+type ExpectedPublication = Partial<Pick<CourseVersionNumber, "id" | "minor">>;
 
 /** Starts, publishes and discards a course's draft version. */
 @Injectable()
@@ -88,9 +89,13 @@ export class CourseVersionLifecycleService {
    * learners keep seeing published versions. Starting a draft that already exists returns it,
    * with its rows matched to the current version's.
    */
-  async startDraft(courseId: UUIDType, actor: CurrentUserType): Promise<StartedCourseDraft> {
+  async startDraft(
+    courseId: UUIDType,
+    actor: CurrentUserType,
+    expected?: ExpectedPublication,
+  ): Promise<StartedCourseDraft> {
     const draftIdByPublishedId =
-      (await this.createDraftUnlessExists(courseId, actor)) ??
+      (await this.createDraftUnlessExists(courseId, actor, expected)) ??
       (await this.matchExistingDraftRowIds(courseId));
 
     return {
@@ -123,11 +128,24 @@ export class CourseVersionLifecycleService {
    * Copies the current version into a new draft and returns the draft ID of every copied row by
    * its published ID; returns null when a draft already existed.
    */
-  private async createDraftUnlessExists(courseId: UUIDType, actor: CurrentUserType) {
+  private async createDraftUnlessExists(
+    courseId: UUIDType,
+    actor: CurrentUserType,
+    expected?: ExpectedPublication,
+  ) {
     return this.tenantDbRunnerService.transactionWithHandle(async (transaction) => {
       const course = await this.courseVersionRepository.lockCourse(courseId);
       this.assertCanManageCourseVersions(course, actor);
       this.assertCourseCanHaveDrafts(course);
+
+      // Publication can race a delayed response asking an editor to start a draft.
+      // Check the original release under the course lock, before copying any rows.
+      if (expected?.id !== undefined || expected?.minor !== undefined) {
+        const current = await this.findCurrentVersion(courseId);
+        if (current.id !== expected.id || current.minor !== expected.minor) {
+          throw new ConflictException(COURSE_CONTENT_WRITE_BLOCKERS.VERSION_FROZEN);
+        }
+      }
 
       if (await this.courseVersionRepository.findDraftVersion(courseId)) return null;
 

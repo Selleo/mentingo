@@ -10,7 +10,8 @@ import { forgetDraftIds } from "~/api/utils/courseDraftHandoff";
 import { getTranslatedApiErrorMessage } from "~/api/utils/getTranslatedApiErrorMessage";
 import { useToast } from "~/components/ui/use-toast";
 
-export function usePublishCourseDraft() {
+/** `onDraftClosed` runs before the queries refresh, while the draft's rows are still on screen. */
+export function usePublishCourseDraft(onDraftClosed?: () => void) {
   const { toast } = useToast();
   const { t } = useTranslation();
 
@@ -21,6 +22,7 @@ export function usePublishCourseDraft() {
     },
     onSuccess: async (_data, courseId) => {
       forgetDraftIds(courseId);
+      onDraftClosed?.();
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: COURSE_VERSIONS_QUERY_KEY }),
         queryClient.invalidateQueries({ queryKey: [COURSE_QUERY_KEY] }),
