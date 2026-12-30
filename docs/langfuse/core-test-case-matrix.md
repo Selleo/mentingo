@@ -481,16 +481,6 @@ These tests exercise application behavior using synthetic fixtures. The model ca
 - [Evaluator calibration cases](./core-test-case-matrix.md#evaluator-calibration-cases)
 - [Course-media fixtures](../evaluation-datasets/course-generator-media-v1.json)
 
-### Course authoring delivery v1
-
-| Scenario | Verification | Boundary |
-| --- | --- | --- |
-| Tenants share a credential, a handler fails, or a replica loses ownership | `course-authoring-delivery.service.spec.ts` checks membership routing, acknowledgements, stream shutdown and splitting at 100 memberships | Controlled streams and storage |
-| A notification arrives after 205 events or is delivered twice | The same suite checks three contiguous pages and skips a persisted duplicate | Controlled event pages |
-| The browser leaves during autonomous editing | `apps/api/src/luma/__tests__/course-authoring-http-roundtrip.e2e-spec.ts` checks the saved edit with a running compatible service | Integration only, controlled model responses |
-
-These checks cover transport and persistence. They do not measure writing quality, production latency or failover under sustained load.
-
 ### New course attachments
 
 `draft-pdf-clarification-v1` covers an author who attaches a ready PDF while
@@ -501,6 +491,16 @@ that no new request starts. For a live check, upload a product guide with
 a distinctive product name, confirm the category, then verify the name in
 the course proposal and first outline. Repeat with the PDF attached to the
 initial brief. A component test alone does not establish document grounding.
+
+### Course authoring delivery v1
+
+| Scenario | Verification | Boundary |
+| --- | --- | --- |
+| Tenants share a credential, a handler fails, or a replica loses ownership | `course-authoring-delivery.service.spec.ts` checks membership routing, acknowledgements, stream shutdown and splitting at 100 memberships | Controlled streams and storage |
+| A notification arrives after 205 events or is delivered twice | The same suite checks three contiguous pages and skips a persisted duplicate | Controlled event pages |
+| The browser leaves during autonomous editing | `apps/api/src/luma/__tests__/course-authoring-http-roundtrip.e2e-spec.ts` checks the saved edit with a running compatible service | Integration only, controlled model responses |
+
+These checks cover transport and persistence. They do not measure writing quality, production latency or failover under sustained load.
 
 ### Video captions v1
 
