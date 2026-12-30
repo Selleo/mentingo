@@ -21,6 +21,7 @@ import {
   CSP_PAYMENT_CONNECT_ORIGINS,
   CSP_PAYMENT_SCRIPT_ORIGINS,
   CSP_TENANT_SOURCES_CACHE_TTL_MS,
+  CSP_TUTORIAL_VIDEO_ORIGINS,
   CSP_VIDEO_EMBED_LOOKUP_SOURCES,
   CSP_VIDEO_EMBED_SCRIPT_SOURCES,
   CSP_VIDEO_UPLOAD_ORIGINS,
@@ -112,12 +113,15 @@ export class ContentSecurityPolicyService {
       [CSP_DIRECTIVES.IMG_SRC]: [SELF, DATA, BLOB, HTTPS, ...fileOrigins],
       [CSP_DIRECTIVES.MEDIA_SRC]: [SELF, DATA, BLOB, HTTPS, ...fileOrigins],
       [CSP_DIRECTIVES.FONT_SRC]: [SELF, DATA, ...CSP_FONT_FILE_ORIGINS],
+      // The video player requests captions from blob URLs instead of using <track> elements.
       [CSP_DIRECTIVES.CONNECT_SRC]: [
         SELF,
+        BLOB,
         ...pageOrigins,
         ...pageOrigins.map(toWebSocketOrigin),
         ...fileOrigins,
         ...CSP_VIDEO_UPLOAD_ORIGINS,
+        ...CSP_TUTORIAL_VIDEO_ORIGINS,
         ...CSP_VIDEO_EMBED_LOOKUP_SOURCES,
         ...CSP_PAYMENT_CONNECT_ORIGINS,
         ...voiceDetectionSources,

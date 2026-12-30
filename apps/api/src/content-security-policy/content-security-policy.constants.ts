@@ -50,6 +50,12 @@ export const CSP_KEYWORDS = {
 /** Resumable video uploads go straight from the browser to the video provider's upload host. */
 export const CSP_VIDEO_UPLOAD_ORIGINS = ["https://video.bunnycdn.com"];
 
+/**
+ * Product tutorials play from the help center's own CDN zone, not the tenant's. The zone is known
+ * only from each tutorial's address, and the self-onboarding API accepts any zone of this CDN.
+ */
+export const CSP_TUTORIAL_VIDEO_ORIGINS = ["https://*.b-cdn.net"];
+
 /** The Vimeo player looks up a video's embed details before it creates the frame. */
 export const CSP_VIDEO_EMBED_LOOKUP_SOURCES = ["https://vimeo.com/api/oembed.json"];
 
