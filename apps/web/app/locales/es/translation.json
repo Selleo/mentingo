@@ -81,9 +81,9 @@
     "unavailable": "Persona"
   },
   "aiChatGuidance": {
-    "productAnalytics": "El proveedor de la plataforma puede analizar el contenido de las conversaciones para comprender mejor las necesidades de los usuarios y mejorar la plataforma.",
+    "productAnalytics": "El contenido de las consultas puede ser analizado por el proveedor de la plataforma Mentingo para identificar las necesidades de los usuarios y mejorar y desarrollar las funcionalidades de la plataforma. Encontrarás información detallada sobre el tratamiento de los datos personales en la Política de privacidad.",
     "label": "Consejos para el chat con IA",
-    "message": "Recomendamos revisar la exactitud de las respuestas y evitar introducir información sensible."
+    "message": "Estás utilizando un asistente basado en inteligencia artificial. Las respuestas generadas pueden contener errores, por lo que recomendamos verificarlas. Recomendamos no introducir en el asistente datos personales, información confidencial ni información que constituya un secreto empresarial."
   },
   "creator": {
     "previewChanged": "El borrador cambió. Revisa la versión actual antes de aplicar.",

@@ -81,9 +81,9 @@
     "unavailable": "Personne"
   },
   "aiChatGuidance": {
-    "productAnalytics": "Le fournisseur de la plateforme peut analyser le contenu des conversations pour mieux comprendre les besoins des utilisateurs et améliorer la plateforme.",
+    "productAnalytics": "Le contenu des requêtes peut être analysé par le fournisseur de la plateforme Mentingo afin d’identifier les besoins des utilisateurs ainsi que d’améliorer et de développer les fonctionnalités de la plateforme. Des informations détaillées sur le traitement des données personnelles sont disponibles dans la Politique de confidentialité.",
     "label": "Conseils pour le chat IA",
-    "message": "Nous vous conseillons de vérifier l’exactitude des réponses et d’éviter de saisir des informations sensibles."
+    "message": "Vous utilisez un assistant basé sur l’intelligence artificielle. Les réponses générées peuvent contenir des erreurs, c’est pourquoi nous vous recommandons de les vérifier. Nous vous recommandons de ne pas saisir dans l’assistant de données personnelles, d’informations confidentielles ni d’informations relevant du secret des affaires."
   },
   "creator": {
     "previewChanged": "Le brouillon a changé. Vérifiez la version actuelle avant de valider.",
