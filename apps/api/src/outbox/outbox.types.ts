@@ -1,4 +1,4 @@
-import type { OUTBOX_FAILURE_REASONS, OUTBOX_HANDLER_DELIVERY_OUTCOMES } from "./outbox.constants";
+import type { OUTBOX_HANDLER_DELIVERY_OUTCOMES } from "./outbox.constants";
 import type { TSchema } from "@sinclair/typebox";
 import type { outboxEvents } from "src/storage/schema";
 
@@ -60,6 +60,3 @@ export type OutboxFailedAttempt = {
   attemptCount: number;
   lastError: string;
 };
-
-export type OutboxFailureReason =
-  (typeof OUTBOX_FAILURE_REASONS)[keyof typeof OUTBOX_FAILURE_REASONS];
