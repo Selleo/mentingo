@@ -24,6 +24,8 @@ import {
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { cn } from "~/lib/utils";
+
 import { DASHBOARD_WIDGET_REGISTRY } from "../widgetRegistry";
 
 import { DashboardEmpty } from "./DashboardEmpty";
@@ -317,7 +319,10 @@ export function DashboardGrid({ widgets, isEditing, onWidgetsChange }: Dashboard
               ref={(element) => {
                 dashboardRefs.current.grid = element;
               }}
-              className="grid min-w-0 auto-rows-[calc((100cqw-1rem)/2)] grid-cols-2 gap-4 md:auto-rows-[calc((100cqw-3rem)/4)] md:grid-cols-4 xl:auto-rows-[calc((100cqw-7rem)/8)] xl:grid-cols-8 2xl:auto-rows-[calc((100cqw-10.5rem)/8)] 2xl:gap-6"
+              className={cn(
+                "grid min-w-0 auto-rows-[calc((100cqw-1rem)/2)] grid-cols-2 gap-4 md:auto-rows-[calc((100cqw-3rem)/4)] md:grid-cols-4 xl:auto-rows-[min(calc((100cqw-5rem)/6),12.5rem)] xl:grid-cols-6 xl:[grid-auto-flow:row]",
+                { "md:[grid-auto-flow:row_dense]": !isEditing },
+              )}
             >
               {displayedWidgets.map((widget) => (
                 <SortableWidget

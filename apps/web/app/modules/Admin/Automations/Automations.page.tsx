@@ -1,14 +1,12 @@
 import { useNavigate } from "@remix-run/react";
 import { AUTOMATION_STATUSES, type AutomationStatus } from "@repo/shared";
-import { getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import { Plus } from "lucide-react";
-import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useAutomationEvents } from "~/api/queries/useAutomationEvents";
 import { useAutomations } from "~/api/queries/useAutomations";
 import {
   type ActiveTableFilter,
-  DataTable,
   DataTableCard,
   DataTableEmptyState,
   DataTablePagination,
@@ -20,6 +18,7 @@ import { OptionPicker } from "~/components/OptionPicker/OptionPicker";
 import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { Button } from "~/components/ui/button";
 import { useUrlTableState } from "~/hooks/useUrlTableState";
+import { cn } from "~/lib/utils";
 import { LiveCreatorEntry } from "~/modules/LiveCreators/LiveCreatorEntry";
 import { useAiCreatorAvailable } from "~/modules/LiveCreators/useAiCreatorAvailable";
 
@@ -30,13 +29,13 @@ import {
   AUTOMATIONS_TABLE_FILTER_KEYS,
   AUTOMATIONS_TABLE_FILTER_PARAMS,
 } from "./automationsTable.constants";
-import { getAutomationsTableColumns } from "./components/AutomationsTable.columns";
+import { AutomationCard } from "./components/AutomationCard";
 
 const isAutomationStatus = (value: string | undefined): value is AutomationStatus =>
   Object.values(AUTOMATION_STATUSES).some((status) => status === value);
 
 export default function AutomationsContent() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const aiAvailable = useAiCreatorAvailable("automations");
 
@@ -54,6 +53,9 @@ export default function AutomationsContent() {
     search: tableState.search,
     status,
   });
+
+  const { data: events = [] } = useAutomationEvents();
+  const automations = data?.data ?? [];
 
   useClampedPage({
     page: tableState.page,
@@ -84,18 +86,6 @@ export default function AutomationsContent() {
       ]
     : [];
 
-  const columns = useMemo(
-    () => getAutomationsTableColumns({ t, language: i18n.language }),
-    [t, i18n.language],
-  );
-
-  const table = useReactTable({
-    getRowId: (automation) => automation.id,
-    data: data?.data ?? [],
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-  });
-
   if (isError)
     return (
       <ErrorPage
@@ -110,6 +100,7 @@ export default function AutomationsContent() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={t("automationView.title")}
+        description={t("automations.description")}
         actions={
           <>
             {aiAvailable && <LiveCreatorEntry domain="automations" />}
@@ -148,32 +139,35 @@ export default function AutomationsContent() {
           />
         </DataTableToolbar>
 
-        <DataTable
-          table={table}
-          isRefreshing={isFetching && !isPending}
-          onRowClick={(row) => navigate(`/admin/automations/${row.original.id}`)}
-          testId={AUTOMATIONS_PAGE_HANDLES.TABLE}
-          getRowTestId={(automation) => AUTOMATIONS_PAGE_HANDLES.row(automation.id)}
-          emptyState={
-            isPending ? (
-              <p role="status" className="py-12 text-center text-sm text-muted-foreground">
-                {t("automations.loading")}
-              </p>
-            ) : (
-              <DataTableEmptyState
-                testId={AUTOMATIONS_PAGE_HANDLES.EMPTY_STATE}
-                description={
-                  tableState.activeFilterCount > 0
-                    ? t("automationView.table.emptyFiltered")
-                    : t("automationView.table.empty")
-                }
-                onResetFilters={
-                  tableState.activeFilterCount > 0 ? tableState.resetFilters : undefined
-                }
-              />
-            )
-          }
-        />
+        {isPending && (
+          <p role="status" className="py-mds-48 text-center text-sm text-mds-text-muted">
+            {t("automations.loading")}
+          </p>
+        )}
+        {!isPending && automations.length === 0 && (
+          <DataTableEmptyState
+            testId={AUTOMATIONS_PAGE_HANDLES.EMPTY_STATE}
+            description={
+              tableState.activeFilterCount > 0
+                ? t("automationView.table.emptyFiltered")
+                : t("automationView.table.empty")
+            }
+            onResetFilters={tableState.activeFilterCount > 0 ? tableState.resetFilters : undefined}
+          />
+        )}
+        {automations.length > 0 && (
+          <ul
+            aria-busy={isFetching}
+            data-testid={AUTOMATIONS_PAGE_HANDLES.TABLE}
+            className={cn("flex flex-col gap-mds-12 transition-opacity", {
+              "opacity-60": isFetching,
+            })}
+          >
+            {automations.map((automation) => (
+              <AutomationCard key={automation.id} automation={automation} events={events} />
+            ))}
+          </ul>
+        )}
 
         <DataTablePagination
           totalItems={data?.pagination.totalItems}

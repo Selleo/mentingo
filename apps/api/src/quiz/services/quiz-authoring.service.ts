@@ -18,7 +18,10 @@ import { LocalizationService } from "src/localization/localization.service";
 import { ENTITY_TYPE } from "src/localization/localization.types";
 
 import { mapLegacyQuizAuthoringInput } from "../mappers/legacy-to-quiz-authoring.mapper";
-import { preserveExistingQuizAuthoringIds } from "../mappers/quiz-authoring-identity.mapper";
+import {
+  mergeLessonQuizQuestions,
+  preserveExistingQuizAuthoringIds,
+} from "../mappers/quiz-authoring-identity.mapper";
 import { filterItemsByQuestionId, getBlankMarkerIds } from "../mappers/quiz-authoring-mapper.utils";
 import { mapLocalizedQuizAuthoringReadModelToLegacy } from "../mappers/quiz-authoring-to-legacy.mapper";
 import { QuizAuthoringRepository } from "../repositories/quiz-authoring.repository";
@@ -213,7 +216,7 @@ export class QuizAuthoringService {
       input.questions !== undefined
         ? {
             ...mappedQuizAuthoringInput,
-            questions: preserveExistingQuizAuthoringIds(
+            questions: mergeLessonQuizQuestions(
               mappedQuizAuthoringInput.questions ?? [],
               existingQuestions,
             ),
@@ -431,6 +434,7 @@ export class QuizAuthoringService {
               displayOrder: statement.displayOrder,
               correctValue: statement.correctValue,
               statement: statement.statement,
+              feedback: statement.feedback || null,
             }),
           ),
           scaleOptions: filterItemsByQuestionId(rows.scaleOptions, question.id).map((option) => ({
@@ -464,6 +468,7 @@ export class QuizAuthoringService {
             displayOrder: pair.displayOrder,
             prompt: pair.prompt,
             match: pair.match,
+            feedback: pair.feedback || null,
           })),
         };
       }),

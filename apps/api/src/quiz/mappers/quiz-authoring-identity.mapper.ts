@@ -58,9 +58,10 @@ const getPreservedBlankIdMap = (
   incomingBlankIds.forEach((incomingBlankId, index) => {
     if (preservedBlankIdByIncomingId.has(incomingBlankId)) return;
 
+    const atPosition = existingBlankIdsInPrompt[index];
     const matchingBlankId = existingBlankIds.has(incomingBlankId)
       ? incomingBlankId
-      : existingBlankIdsInPrompt[index];
+      : atPosition && !incomingBlankIds.includes(atPosition) && atPosition;
 
     if (!matchingBlankId || !existingBlankIds.has(matchingBlankId)) return;
     if (preservedBlankIds.has(matchingBlankId)) return;
@@ -189,3 +190,34 @@ export const preserveExistingQuizAuthoringIds = (
       : incomingQuestion;
   });
 };
+
+// The lesson form cannot express custom point weights, reviewer instructions
+// or multiple accepted answers. Keep those rules when editing another field.
+// Canonical clients have their own complete contract and may replace them.
+export function mergeLessonQuizQuestions(
+  incoming: QuizAuthoringQuestion[],
+  existing: QuizAuthoringLocalizedQuestion[],
+): QuizAuthoringQuestion[] {
+  const previous = new Map(existing.map((question) => [question.id, question]));
+  return preserveExistingQuizAuthoringIds(incoming, existing).map((question) => {
+    const saved = previous.get(question.id);
+    if (!saved || saved.questionType !== question.questionType) return question;
+    const savedBlanks = new Map(saved.blanks.map((blank) => [blank.id, blank]));
+    return {
+      ...question,
+      maximumPoints: saved.maximumPoints,
+      openTextSettings: saved.openTextSettings,
+      scoringMode:
+        question.questionType === ASSESSMENT_QUESTION_TYPES.MATCHING
+          ? question.scoringMode
+          : saved.scoringMode,
+      blanks: question.blanks.map((blank) => {
+        const original = savedBlanks.get(blank.id);
+        if (!original) return blank;
+        if (original.answerSets[0]?.preferredAnswer === blank.answerSets[0]?.preferredAnswer)
+          return original;
+        return { ...blank, textComparisonMode: original.textComparisonMode };
+      }),
+    };
+  });
+}

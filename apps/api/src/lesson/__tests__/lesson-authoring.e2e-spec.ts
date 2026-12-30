@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { faker } from "@faker-js/faker";
 import {
   ASSESSMENT_QUESTION_TYPES,
@@ -13,7 +15,12 @@ import { FileService } from "src/file/file.service";
 import { OUTBOX_STATUSES } from "src/outbox/outbox.types";
 import { DB, DB_ADMIN } from "src/storage/db/db.providers";
 import {
+  assessmentQuestionChoiceOptions,
+  assessmentQuestionMatchingPairs,
+  assessmentQuestionTrueFalseStatements,
   assessmentQuestions,
+  chapters,
+  courseVersions,
   assessments,
   lessons,
   outboxEvents,
@@ -46,6 +53,7 @@ import {
 } from "./lesson-authoring.scenarios";
 
 import type { LessonCreationRejection } from "./lesson-authoring.scenarios";
+import type { InlineLesson } from "../lesson.schema";
 import type { INestApplication } from "@nestjs/common";
 import type { DatabasePg, UUIDType } from "src/common";
 import type { SignedInUser } from "test/helpers/course-enrollment";
@@ -107,6 +115,15 @@ describe("Lesson authoring (e2e)", () => {
 
   const sendAs = (author: SignedInUser, pendingRequest: request.Test) =>
     pendingRequest.set("Cookie", author.cookies);
+
+  const findRevisions = (chapterId: UUIDType) =>
+    runInTenant(() =>
+      db
+        .select({ id: lessons.id, revision: lessons.contentRevision })
+        .from(lessons)
+        .where(eq(lessons.chapterId, chapterId))
+        .orderBy(asc(lessons.id)),
+    );
 
   describe("POST /api/lesson/beta-create-lesson", () => {
     it("appends a content lesson to the chapter and counts it", async () => {
@@ -230,6 +247,201 @@ describe("Lesson authoring (e2e)", () => {
     });
   });
 
+  describe("inline lesson authoring", () => {
+    const read = (author: SignedInUser, id: string) =>
+      sendAs(
+        author,
+        request(app.getHttpServer())
+          .get(`/api/lesson/${id}/inline-content`)
+          .query({ language: SUPPORTED_LANGUAGES.EN }),
+      );
+    const save = (author: SignedInUser, base: InlineLesson, fields: object) =>
+      sendAs(
+        author,
+        request(app.getHttpServer()).patch(`/api/lesson/${base.id}/inline-content`),
+      ).send({
+        courseVersionId: base.courseVersionId,
+        versionMinor: base.versionMinor,
+        expectedRevision: base.revision,
+        language: base.language,
+        ...fields,
+      });
+
+    const setup = async () => {
+      const { author, chapterId, courseId } = await helpers.arrangeAuthorChapter(1);
+      const [lesson] = await helpers.arrangeChapterLessons(chapterId, 1);
+      const response = await read(author, lesson.id).expect(200);
+      return { author, courseId, base: response.body.data as InlineLesson };
+    };
+
+    it("accepts only one concurrent save per revision and keeps unchanged fields", async () => {
+      const { author, base } = await setup();
+      const responses = await Promise.all(
+        ["First author", "Second author"].map((title) => save(author, base, { title })),
+      );
+      expect(responses.map((response) => response.status).sort()).toEqual([200, 409]);
+      const saved = responses.find((response) => response.status === 200)?.body.data;
+      expect(saved).toMatchObject({ revision: base.revision + 1, description: base.description });
+      expect((await read(author, base.id).expect(200)).body.data).toEqual(saved);
+      await sendAs(
+        author,
+        request(app.getHttpServer()).patch("/api/lesson/beta-update-lesson").query({ id: base.id }),
+      )
+        .send({ language: base.language, expectedRevision: base.revision, title: "Stale admin" })
+        .expect(409);
+      await dispatchOutbox(app);
+    });
+
+    it("checks ownership, locale, write fields and rich text sanitization", async () => {
+      const { author, base } = await setup();
+      const other = await helpers.arrangeSignedInUser(SYSTEM_ROLE_SLUGS.CONTENT_CREATOR);
+      await read(other, base.id).expect(403);
+      await save(other, base, { title: "Not mine" }).expect(403);
+      await save(author, base, {
+        language: SUPPORTED_LANGUAGES.PL,
+        title: "Invalid language",
+      }).expect(400);
+      await save(author, base, { title: "  " }).expect(400);
+      await save(author, base, { chapterId: faker.string.uuid() }).expect(400);
+      await save(author, base, { versionMinor: null, title: "Wrong lifecycle" }).expect(409);
+      const blockId = faker.string.uuid();
+      const result = await save(author, base, {
+        description: `<p data-authoring-block-id="${blockId}">Text</p><script>bad()</script>`,
+      }).expect(200);
+      expect(result.body.data.description).toContain("Text");
+      expect(result.body.data.description).toContain(blockId);
+      expect(result.body.data.description).not.toContain("<script");
+      expect(result.body.data.title).toEqual(base.title);
+    });
+
+    it("rejects ambiguous block targets and assigns IDs to new blocks without bumping a no-op", async () => {
+      const { author, base } = await setup();
+      const block = `<p data-authoring-block-id="${faker.string.uuid()}">One</p>`;
+      await save(author, base, { description: block + block }).expect(400);
+      await save(author, base, {
+        description: '<p data-authoring-block-id="broken">Two</p>',
+      }).expect(400);
+      const changed = (
+        await save(author, base, { description: "<p>First</p><p>Second</p>" }).expect(200)
+      ).body.data;
+      expect(changed.description.match(/data-authoring-block-id=/g)).toHaveLength(2);
+      const unchanged = await save(author, changed, { title: changed.title }).expect(200);
+      expect(unchanged.body.data).toEqual(changed);
+      const cleared = await save(author, changed, { description: "" }).expect(200);
+      expect(cleared.body.data.description).toBe("");
+      expect((await read(author, base.id).expect(200)).body.data.description).toBe("");
+    });
+
+    it("keeps translations independent and rejects a stale localized document after a legacy update", async () => {
+      const { author, base, courseId } = await setup();
+      await sendAs(
+        author,
+        request(app.getHttpServer())
+          .post(`/api/course/beta-create-language/${courseId}`)
+          .query({ language: SUPPORTED_LANGUAGES.PL }),
+      ).expect(201);
+      const localized = (
+        await sendAs(
+          author,
+          request(app.getHttpServer())
+            .get(`/api/lesson/${base.id}/inline-content`)
+            .query({ language: SUPPORTED_LANGUAGES.PL }),
+        ).expect(200)
+      ).body.data;
+      const translated = await save(author, localized, {
+        title: "Lekcja",
+        description: "<p>Treść</p>",
+      }).expect(200);
+      expect(translated.body.data.title).toBe("Lekcja");
+      const english = (await read(author, base.id).expect(200)).body.data;
+      expect(english).toMatchObject({ title: base.title, description: base.description });
+      await sendAs(
+        author,
+        request(app.getHttpServer()).patch("/api/lesson/beta-update-lesson").query({ id: base.id }),
+      )
+        .send({
+          language: base.language,
+          title: "Legacy update",
+          expectedRevision: english.revision,
+        })
+        .expect(200);
+      const stale = await save(author, translated.body.data, { title: "Stale title" }).expect(409);
+      expect(stale.body.message).toBe("studentLessonView.inline.conflict");
+      expect((await read(author, base.id).expect(200)).body.data.title).toBe("Legacy update");
+    });
+
+    it("does not start an empty draft from a different publication after a delayed edit", async () => {
+      const { author, courseId, base } = await setup();
+      const versions = `/api/course/${courseId}/versions`;
+      const start = (expectedVersionId: string, expectedVersionMinor: number) =>
+        sendAs(author, request(app.getHttpServer()).post(`${versions}/draft`)).query({
+          expectedVersionId,
+          expectedVersionMinor,
+        });
+
+      await start(faker.string.uuid(), 0).expect(409);
+      await start(base.courseVersionId, 1).expect(409);
+      const unchanged = await sendAs(author, request(app.getHttpServer()).get(versions)).expect(
+        200,
+      );
+      expect(unchanged.body.data.draft).toBeNull();
+
+      const created = await start(base.courseVersionId, 0).expect(201);
+      const joined = await start(base.courseVersionId, 0).expect(201);
+      expect(joined.body.data.draft.id).toBe(created.body.data.draft.id);
+    });
+
+    it("refuses a discarded draft even after a replacement draft has been created", async () => {
+      const { author, courseId, base } = await setup();
+      const draftUrl = `/api/course/${courseId}/versions/draft`;
+      await sendAs(author, request(app.getHttpServer()).post(draftUrl)).expect(201);
+      const discarded = (await read(author, base.id).expect(200)).body.data;
+      await sendAs(author, request(app.getHttpServer()).delete(draftUrl)).expect(200);
+      await sendAs(author, request(app.getHttpServer()).post(draftUrl)).expect(201);
+      await save(author, discarded, { title: "From discarded draft" }).expect(404);
+      const replacement = (await read(author, base.id).expect(200)).body.data;
+      expect(replacement.courseVersionId).not.toBe(discarded.courseVersionId);
+      expect(replacement.title).toBe(base.title);
+    });
+
+    it("invalidates old snapshots when a wording publication retains the lesson and version UUIDs", async () => {
+      const { author, courseId, base } = await setup();
+      const draftUrl = `/api/course/${courseId}/versions/draft`;
+      await sendAs(author, request(app.getHttpServer()).post(draftUrl)).expect(201);
+      const draft = (await read(author, base.id).expect(200)).body.data;
+      await save(author, draft, { title: "Wording change" }).expect(200);
+      await sendAs(author, request(app.getHttpServer()).post(`${draftUrl}/publish-wording`)).expect(
+        201,
+      );
+      const latest = (await read(author, base.id).expect(200)).body.data;
+      expect(latest).toMatchObject({
+        id: base.id,
+        courseVersionId: base.courseVersionId,
+        versionMinor: 1,
+        title: "Wording change",
+      });
+      await save(author, latest, { versionMinor: base.versionMinor, title: "Old wording" }).expect(
+        409,
+      );
+    });
+
+    it("resolves the draft copy and refuses a late write after it becomes published", async () => {
+      const { author, base, courseId } = await setup();
+      const draftUrl = `/api/course/${courseId}/versions/draft`;
+      await sendAs(author, request(app.getHttpServer()).post(draftUrl)).expect(201);
+      const draft: InlineLesson = (await read(author, base.id).expect(200)).body.data;
+      expect(draft.id).not.toEqual(base.id);
+      expect(draft.versionMinor).toBeNull();
+      await save(author, base, { title: "Wrong copy" }).expect(409);
+      const changed = await save(author, draft, {
+        description: "<p>New text</p><p>Another block</p>",
+      }).expect(200);
+      await sendAs(author, request(app.getHttpServer()).post(`${draftUrl}/publish`)).expect(201);
+      await save(author, changed.body.data, { title: "Late draft write" }).expect(409);
+      await read(author, base.id).expect(404);
+    });
+  });
+
   describe("PATCH /api/lesson/beta-update-lesson", () => {
     const updateLesson = (author: SignedInUser, lessonId: UUIDType, body: object) =>
       sendAs(
@@ -276,6 +488,7 @@ describe("Lesson authoring (e2e)", () => {
     it("moves the lesson and shifts the lessons in between", async () => {
       const { author, chapterId } = await helpers.arrangeAuthorChapter(3);
       const [first, second, third] = await helpers.arrangeChapterLessons(chapterId, 3);
+      const revisions = await findRevisions(chapterId);
 
       await sendAs(
         author,
@@ -284,6 +497,7 @@ describe("Lesson authoring (e2e)", () => {
         .send({ lessonId: third.id, displayOrder: 1 })
         .expect(200);
 
+      expect(await findRevisions(chapterId)).toEqual(revisions);
       expect(
         (await helpers.findChapterLessons(chapterId)).map(({ id, displayOrder }) => ({
           id,
@@ -323,6 +537,130 @@ describe("Lesson authoring (e2e)", () => {
             .orderBy(asc(assessmentQuestions.displayOrder))
         ).map(({ title }) => title),
       );
+
+    it("checks the chapter lifecycle and serializes simultaneous quiz changes", async () => {
+      const { author, chapterId } = await helpers.arrangeAuthorChapter();
+      const [version] = await runInTenant(() =>
+        db
+          .select({ courseVersionId: chapters.courseVersionId, versionMinor: courseVersions.minor })
+          .from(chapters)
+          .innerJoin(courseVersions, eq(chapters.courseVersionId, courseVersions.id))
+          .where(eq(chapters.id, chapterId)),
+      );
+      const questions = [singleChoiceQuestion("Ready?")];
+      await createQuizLesson(author, {
+        ...QUIZ_LESSON_BODY,
+        chapterId,
+        questions,
+        writeGuard: { ...version, courseVersionId: randomUUID() },
+      }).expect(409);
+      expect(await helpers.findChapterLessonCount(chapterId)).toBe(0);
+      const created = await createQuizLesson(author, {
+        ...QUIZ_LESSON_BODY,
+        chapterId,
+        questions,
+        writeGuard: version,
+      }).expect(201);
+      const lessonId = created.body.data.id;
+      const [original] = await runInTenant(() =>
+        db
+          .select({ revision: lessons.contentRevision })
+          .from(lessons)
+          .where(eq(lessons.id, lessonId)),
+      );
+      const update = (title: string, revision: number) =>
+        sendAs(
+          author,
+          request(app.getHttpServer())
+            .patch("/api/lesson/beta-update-lesson/quiz")
+            .query({ id: lessonId }),
+        ).send({
+          language: SUPPORTED_LANGUAGES.EN,
+          questions: [singleChoiceQuestion(title)],
+          writeGuard: { ...version, expectedRevision: revision },
+        });
+      const responses = await Promise.all(
+        ["First answer?", "Second answer?"].map((title) => update(title, original.revision)),
+      );
+      expect(responses.map(({ status }) => status).sort()).toEqual([200, 409]);
+      const saved = responses.find(({ status }) => status === 200)?.body.data;
+      expect(saved.revision).toBe(original.revision + 1);
+      expect(responses.find(({ status }) => status === 409)?.body.message).toBe(
+        "studentLessonView.inline.conflict",
+      );
+      await update("Third answer?", saved.revision).expect(200);
+      expect(await findQuizQuestionTitles(lessonId)).toEqual([{ en: "Third answer?" }]);
+
+      const stale = await sendAs(
+        author,
+        request(app.getHttpServer())
+          .patch("/api/lesson/beta-update-lesson/quiz")
+          .query({ id: lessonId }),
+      )
+        .send({
+          language: SUPPORTED_LANGUAGES.EN,
+          questions: [singleChoiceQuestion("From the curriculum?")],
+          expectedRevision: saved.revision,
+        })
+        .expect(409);
+      expect(stale.body.message).toBe("studentLessonView.inline.conflict");
+      expect(await findQuizQuestionTitles(lessonId)).toEqual([{ en: "Third answer?" }]);
+    });
+
+    it("reorders questions and answers while keeping feedback attached to the original rows", async () => {
+      const { author, chapterId } = await helpers.arrangeAuthorChapter();
+      const questions = [
+        ASSESSMENT_QUESTION_TYPES.SINGLE_CHOICE,
+        ASSESSMENT_QUESTION_TYPES.TRUE_OR_FALSE,
+        ASSESSMENT_QUESTION_TYPES.MATCHING,
+      ].map((type, questionIndex) => ({
+        id: randomUUID(),
+        title: `Question ${questionIndex + 1}`,
+        type,
+        displayOrder: questionIndex + 1,
+        options: ["Red", "Blue"].map((optionText, index) => ({
+          id: randomUUID(),
+          displayOrder: index + 1,
+          isCorrect: index === 0 || type === ASSESSMENT_QUESTION_TYPES.MATCHING,
+          optionText,
+          feedback: `Why ${optionText}${questionIndex}`,
+          ...(type === ASSESSMENT_QUESTION_TYPES.MATCHING && { matchedWord: `Color ${index}` }),
+        })),
+      }));
+      const created = await createQuizLesson(author, {
+        ...QUIZ_LESSON_BODY,
+        chapterId,
+        questions,
+      }).expect(201);
+      const id = created.body.data.id;
+      const reordered = questions.toReversed().map((question, index) => ({
+        ...question,
+        displayOrder: index + 1,
+        options: question.options
+          .toReversed()
+          .map((option, position) => ({ ...option, displayOrder: position + 1 })),
+      }));
+      await sendAs(
+        author,
+        request(app.getHttpServer()).patch("/api/lesson/beta-update-lesson/quiz").query({ id }),
+      )
+        .send({ ...QUIZ_LESSON_BODY, language: SUPPORTED_LANGUAGES.EN, questions: reordered })
+        .expect(200);
+      expect(await findQuizQuestionTitles(id)).toEqual(
+        reordered.map(({ title }) => ({ en: title })),
+      );
+      const rows = await runInTenant(async () => [
+        ...(await db.select().from(assessmentQuestionChoiceOptions)),
+        ...(await db.select().from(assessmentQuestionTrueFalseStatements)),
+        ...(await db.select().from(assessmentQuestionMatchingPairs)),
+      ]);
+      for (const option of reordered.flatMap(({ options }) => options)) {
+        expect(rows.find(({ id }) => id === option.id)).toMatchObject({
+          feedback: option.feedback,
+          displayOrder: option.displayOrder,
+        });
+      }
+    });
 
     it("creates a quiz lesson with its questions", async () => {
       const { author, chapterId } = await helpers.arrangeAuthorChapter();
@@ -442,6 +780,32 @@ describe("Lesson authoring (e2e)", () => {
         { reference: ADDED_EMBED_URL, metadata: { allowFullscreen: true }, archived: false },
         { reference: UPDATED_EMBED_URL, metadata: { allowFullscreen: false }, archived: false },
       ]);
+    });
+
+    it("refuses an update based on an earlier revision", async () => {
+      const { author, chapterId } = await helpers.arrangeAuthorChapter();
+      await createEmbedLesson(author, chapterId, EMBED_URL).expect(201);
+      const [{ id: lessonId, revision }] = await findRevisions(chapterId);
+      const update = (fileUrl: string) =>
+        sendAs(
+          author,
+          request(app.getHttpServer()).patch(`/api/lesson/update-lesson/embed/${lessonId}`),
+        ).send({
+          title: "Embedded tool",
+          type: LESSON_TYPES.EMBED,
+          lessonId,
+          language: SUPPORTED_LANGUAGES.EN,
+          expectedRevision: revision,
+          resources: [{ fileUrl }],
+        });
+
+      await update(UPDATED_EMBED_URL).expect(200);
+      const stale = await update(ADDED_EMBED_URL).expect(409);
+
+      expect(stale.body.message).toBe("studentLessonView.inline.conflict");
+      expect((await findLessonResources(lessonId)).map(({ reference }) => reference)).not.toContain(
+        ADDED_EMBED_URL,
+      );
     });
 
     it("archives every resource when the update sends none", async () => {

@@ -94,6 +94,14 @@ export class CourseFactory {
     return this.getById(id, data.language ?? "en");
   }
 
+  async startDraft(id: string) {
+    await this.apiClient.api.courseVersionControllerStartCourseDraft(id);
+  }
+
+  async publishDraft(id: string) {
+    await this.apiClient.api.courseVersionControllerPublishCourseDraft(id);
+  }
+
   async updateSettings(id: string, data: UpdateCourseSettingsBody) {
     await this.apiClient.api.courseControllerUpdateCourseSettings(id, data);
   }

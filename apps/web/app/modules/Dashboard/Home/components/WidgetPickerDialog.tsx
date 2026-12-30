@@ -93,7 +93,7 @@ export function WidgetPickerDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent variant="mobileDrawer" className="flex flex-col sm:!max-w-2xl">
-        <DialogHeader className="border-b border-neutral-100 px-6 py-4 text-left">
+        <DialogHeader className="shrink-0 border-b border-neutral-100 px-6 py-4 text-left">
           <DialogTitle className="text-lg font-semibold text-neutral-950">
             {t("dashboardHome.edit.widgetLibrary")}
           </DialogTitle>
@@ -193,7 +193,7 @@ export function WidgetPickerDialog({
             })}
         </div>
 
-        <DialogFooter className="min-h-0 px-6 py-5 gap-2">
+        <DialogFooter className="shrink-0 gap-2 border-t border-neutral-100 px-6 py-4 sm:gap-0">
           <Button
             type="button"
             variant="outline"

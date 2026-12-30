@@ -16,6 +16,25 @@ import type { CurrentUserResponse, GetLessonByIdResponse } from "~/api/generated
 import type { VideoCoverageSnapshotChange } from "~/components/VideoPlayer/videoCoverage.types";
 import type { LessonPreviewUser } from "~/modules/Courses/Lesson/types";
 
+// Lesson redesign typography for text lessons: design system fonts and colours (body text in
+// text-body, bold and headings in text), text blocks capped at 760px. Headings step down the design
+// system scale, below the lesson title (mds-h2): H1 mds-h3, H2 mds-h4, H3 mds-h5, H4 body.
+export const LESSON_PROSE_CLASS_NAME = [
+  "[&_.prose]:font-mds-text",
+  "[&_.prose]:[--tw-prose-body:var(--mds-color-text-body)]",
+  "[&_.prose]:[--tw-prose-bullets:var(--mds-color-text-body)]",
+  "[&_.prose]:[--tw-prose-counters:var(--mds-color-text-body)]",
+  "[&_.prose]:[--tw-prose-bold:var(--mds-color-text)]",
+  "[&_.prose]:[--tw-prose-headings:var(--mds-color-text)]",
+  "[&_.prose_:is(h1,h2,h3,h4,h5,h6)]:font-mds-text",
+  "[&_.prose_:is(h1,h2,h3,h4,h5,h6)]:font-semibold",
+  "[&_.prose_h1]:text-mds-h3",
+  "[&_.prose_h2]:text-mds-h4",
+  "[&_.prose_h3]:text-mds-h5",
+  "[&_.prose_:is(h4,h5,h6)]:text-mds-body",
+  "[&_.prose>:is(p,ul,ol,h1,h2,h3,h4,h5,h6,blockquote)]:max-w-[760px]",
+].join(" ");
+
 type LessonContentRendererProps = {
   lesson: GetLessonByIdResponse["data"];
   user: CurrentUserResponse["data"] | undefined;
@@ -69,6 +88,7 @@ export const LessonContentRenderer = memo(
       .with("content", () => (
         <Viewer
           variant={RICH_TEXT_VIEWER_VARIANT.CONTENT}
+          className={LESSON_PROSE_CLASS_NAME}
           content={lesson?.description ?? ""}
           onVideoEnded={onVideoEnded}
           videoTitle={lesson.title}

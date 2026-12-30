@@ -5,7 +5,10 @@ import {
   ASSESSMENT_TEXT_COMPARISON_MODES,
 } from "@repo/shared";
 
-import { preserveExistingQuizAuthoringIds } from "./quiz-authoring-identity.mapper";
+import {
+  mergeLessonQuizQuestions,
+  preserveExistingQuizAuthoringIds,
+} from "./quiz-authoring-identity.mapper";
 
 import type {
   QuizAuthoringLocalizedQuestion,
@@ -235,6 +238,36 @@ describe("preserveExistingQuizAuthoringIds", () => {
       newPair.id,
       firstPair.id,
       secondPair.id,
+    ]);
+  });
+});
+
+describe("mergeLessonQuizQuestions", () => {
+  it("keeps authored point weights and alternative answers when changing a title", () => {
+    const blankId = "00000000-0000-4000-8000-000000000033";
+    const blank = {
+      id: blankId,
+      textComparisonMode: ASSESSMENT_TEXT_COMPARISON_MODES.EXACT,
+      answerSets: [{ preferredAnswer: "UK", acceptedAnswers: ["UK", "United Kingdom"] }],
+    };
+    const previous = {
+      ...createQuestion({
+        questionType: ASSESSMENT_QUESTION_TYPES.FILL_IN_THE_BLANKS_TEXT,
+        maximumPoints: "4",
+        prompt: `London is in <blank-answer-${blankId}>`,
+        blanks: [blank],
+      }),
+      correctFeedback: null,
+      incorrectFeedback: null,
+    };
+    const incoming = {
+      ...previous,
+      maximumPoints: "1",
+      title: "Revised title",
+      blanks: [{ ...blank, answerSets: [{ preferredAnswer: "UK", acceptedAnswers: ["UK"] }] }],
+    };
+    expect(mergeLessonQuizQuestions([incoming], [previous])).toEqual([
+      expect.objectContaining({ maximumPoints: "4", title: "Revised title", blanks: [blank] }),
     ]);
   });
 });

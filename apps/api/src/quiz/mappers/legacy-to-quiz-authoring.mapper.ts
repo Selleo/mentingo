@@ -141,6 +141,7 @@ const mapTrueFalseStatements = (options: AdminQuestionBody["options"]) =>
     displayOrder: option.displayOrder ?? index + 1,
     correctValue: option.isCorrect,
     statement: option.optionText,
+    feedback: toAuthoredFeedback(option.feedback),
   }));
 
 const mapScaleOptions = (options: AdminQuestionBody["options"]) =>
@@ -158,6 +159,7 @@ const mapMatchingPairs = (options: AdminQuestionBody["options"]) =>
     displayOrder: index + 1,
     prompt: option.optionText.trim(),
     match: option.matchedWord?.trim() ?? "",
+    feedback: toAuthoredFeedback(option.feedback),
   }));
 
 const mapOpenTextSettings = (type: AdminQuestionBody["type"]) =>

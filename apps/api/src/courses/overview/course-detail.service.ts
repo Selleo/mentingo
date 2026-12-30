@@ -342,7 +342,7 @@ export class CourseDetailService {
 
         if (!quizLesson) throw new NotFoundException("adminCourseView.errors.notFound.lesson");
 
-        return quizLesson;
+        return { ...quizLesson, contentRevision: lesson.contentRevision };
       }),
     );
 

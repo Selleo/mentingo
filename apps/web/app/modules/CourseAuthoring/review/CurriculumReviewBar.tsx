@@ -66,13 +66,13 @@ export const CurriculumReviewBar = ({
 
   return (
     <div
-      className="sticky top-0 z-20 flex flex-col gap-y-3 border-b border-gray-200 bg-white/95 px-4 py-3 backdrop-blur-sm"
+      className="relative top-0 z-20 flex flex-col gap-y-3 border-b border-gray-200 bg-white/95 p-mds-12 backdrop-blur-sm sm:sticky sm:px-4"
       data-testid="course-authoring-review-bar"
       role="region"
       aria-label={t(titleKey)}
     >
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-full max-sm:pe-mds-40 sm:basis-48">
           <h2 className="h6 flex items-center gap-2 text-neutral-950">
             {streaming && <LoaderCircle className="size-4 animate-spin text-primary-700" />}
             {streaming ? t("courseAuthoring.reviewMode.drafting") : t(titleKey)}
@@ -117,7 +117,7 @@ export const CurriculumReviewBar = ({
           {t("courseAuthoring.reviewMode.changesOnly")}
         </label>
 
-        <div className="flex items-center gap-2">
+        <div className="flex max-w-full flex-wrap items-center gap-2 max-sm:w-full max-sm:[&>button]:grow max-sm:[&>button]:px-mds-12 max-sm:[&>button]:whitespace-normal">
           {!readOnly && (
             <>
               {!outlineOnly && (
@@ -197,6 +197,7 @@ export const CurriculumReviewBar = ({
             type="button"
             variant="ghost"
             size="icon"
+            className="max-sm:absolute max-sm:end-mds-8 max-sm:top-mds-8"
             aria-label={t("courseAuthoring.reviewMode.exit")}
             title={t("courseAuthoring.reviewMode.exit")}
             onClick={onExit}

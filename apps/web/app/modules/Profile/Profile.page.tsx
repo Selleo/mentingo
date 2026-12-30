@@ -184,16 +184,8 @@ function ProfilePageContent({ currentUser }: ProfilePageContentProps) {
           onShare={copyLinkToClipboard}
         />
         {isProfileOwner && <ProfileSettingsLinks />}
-        {isProfileOwner && (
-          <>
-            {canReadOwnStatistics && (
-              <ProfileStats userId={id} canReadCertificates={canReadCertificates} />
-            )}
-            <div className="grid gap-mds-24 empty:hidden lg:grid-cols-2">
-              <ProfileAchievements userId={id} />
-              {canReadAssignedCourses && <ProfileLearningHistory />}
-            </div>
-          </>
+        {isProfileOwner && canReadOwnStatistics && (
+          <ProfileStats userId={id} canReadCertificates={canReadCertificates} />
         )}
         {canReadCertificates && (
           <Certificates
@@ -201,6 +193,12 @@ function ProfilePageContent({ currentUser }: ProfilePageContentProps) {
             canShare={canShareCertificates}
             onOpenCertificatePreview={handleOpenCertificatePreview}
           />
+        )}
+        {isProfileOwner && (
+          <div className="grid gap-mds-24 empty:hidden lg:grid-cols-2">
+            <ProfileAchievements userId={id} />
+            {canReadAssignedCourses && <ProfileLearningHistory />}
+          </div>
         )}
       </div>
     </PageWrapper>

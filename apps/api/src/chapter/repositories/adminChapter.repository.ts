@@ -51,6 +51,15 @@ export class AdminChapterRepository {
       .where(eq(chapters.id, chapterId));
   }
 
+  /** Take the course lock before changing chapters, in the same order as duration refreshes. */
+  async lockCourseForChapterCount(courseId: UUIDType, trx: DatabasePg) {
+    await trx
+      .select({ id: courses.id })
+      .from(courses)
+      .where(eq(courses.id, courseId))
+      .for("no key update");
+  }
+
   async createChapterForCourse(data: CreateChapterForCourseData, dbInstance: DatabasePg = this.db) {
     const [chapter] = await dbInstance
       .insert(chapters)
@@ -152,6 +161,7 @@ export class AdminChapterRepository {
     return this.db
       .select({
         updatedAt: sql<string>`${lessons.updatedAt}`,
+        contentRevision: lessons.contentRevision,
         id: lessons.id,
         title: this.localizationService.getFieldByLanguage(lessons.title, language),
         type: sql<LessonTypes>`${lessons.type}`,

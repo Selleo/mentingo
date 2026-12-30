@@ -8,16 +8,22 @@ import type { AdminSettings, UserSettings } from "../types";
 interface NotificationsTabContentProps {
   hasDiscussions: boolean;
   settings: AdminSettings | UserSettings;
+  isStacked?: boolean;
 }
 
 export function NotificationsTabContent({
   hasDiscussions,
   settings,
+  isStacked,
 }: NotificationsTabContentProps) {
   return (
     <>
-      {hasDiscussions && <DiscussionNotificationPreferences settings={settings} />}
-      {isAdminSettings(settings) && <NotificationPreferences adminSettings={settings} />}
+      {hasDiscussions && (
+        <DiscussionNotificationPreferences settings={settings} isStacked={isStacked} />
+      )}
+      {isAdminSettings(settings) && (
+        <NotificationPreferences adminSettings={settings} isStacked={isStacked} />
+      )}
     </>
   );
 }

@@ -56,6 +56,7 @@ export const aiMentorConfigurationContentSchema = Type.Union([
 ]);
 
 const responseMetadataProperties = {
+  contentRevision: Type.Optional(Type.Integer()),
   id: UUIDSchema,
   aiMentorLessonId: UUIDSchema,
   needsConfiguration: Type.Boolean(),

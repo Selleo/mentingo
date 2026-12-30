@@ -427,9 +427,12 @@ export class QuizAuthoringRepository {
       attemptsLimit: lesson.attemptsLimit,
       quizCooldownInHours: lesson.quizCooldownInHours,
     };
-    if (Object.values(lessonUpdate).some((value) => value !== undefined)) {
-      await trx.update(lessons).set(lessonUpdate).where(eq(lessons.id, lessonId));
-    }
+    // Question-only changes also invalidate an open editor. Drizzle increments
+    // lessons.contentRevision on update, even when the title has not changed.
+    await trx
+      .update(lessons)
+      .set({ ...lessonUpdate, updatedAt: sql`now()` })
+      .where(eq(lessons.id, lessonId));
   }
 
   async updateAssessment(
@@ -529,9 +532,34 @@ export class QuizAuthoringRepository {
 
   async findQuestionIds(assessmentId: UUIDType, trx: DatabasePg) {
     return trx
-      .select({ id: assessmentQuestions.id })
+      .select({ id: assessmentQuestions.id, displayOrder: assessmentQuestions.displayOrder })
       .from(assessmentQuestions)
       .where(eq(assessmentQuestions.assessmentId, assessmentId));
+  }
+
+  // Positions are unique inside each list. Free the positions that are
+  // changing before inserting or swapping rows, keeping their persistent ids.
+  async parkQuestionPositions(ids: UUIDType[], trx: DatabasePg) {
+    if (!ids.length) return;
+    await trx
+      .update(assessmentQuestions)
+      .set({ displayOrder: sql`-ABS(${assessmentQuestions.displayOrder}) - 1` })
+      .where(inArray(assessmentQuestions.id, ids));
+  }
+
+  async parkAnswerPositions(choiceIds: UUIDType[], statementIds: UUIDType[], trx: DatabasePg) {
+    if (choiceIds.length) {
+      await trx
+        .update(assessmentQuestionChoiceOptions)
+        .set({ displayOrder: sql`-ABS(${assessmentQuestionChoiceOptions.displayOrder}) - 1` })
+        .where(inArray(assessmentQuestionChoiceOptions.id, choiceIds));
+    }
+    if (statementIds.length) {
+      await trx
+        .update(assessmentQuestionTrueFalseStatements)
+        .set({ displayOrder: sql`-ABS(${assessmentQuestionTrueFalseStatements.displayOrder}) - 1` })
+        .where(inArray(assessmentQuestionTrueFalseStatements.id, statementIds));
+    }
   }
 
   async deleteQuestionResources(questionIds: UUIDType[], trx: DatabasePg) {

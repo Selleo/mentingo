@@ -6,6 +6,7 @@ import {
   WebSocketGateway,
   WebSocketServer,
 } from "@nestjs/websockets";
+import { LESSON_EDITING_SOCKET_EVENTS } from "@repo/shared";
 import { Server } from "socket.io";
 
 import { WsJwtGuard } from "src/websocket/guards/ws-jwt.guard";
@@ -21,6 +22,7 @@ import {
 
 import type { OnGatewayConnection, OnGatewayDisconnect, OnGatewayInit } from "@nestjs/websockets";
 import type { Socket } from "socket.io";
+import type { WatchLessonEditingHandler } from "src/websocket/websocket.types";
 
 @WebSocketGateway({
   namespace: "/ws",
@@ -113,6 +115,23 @@ export class WsGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayD
     this.logger.debug(`User ${userId} left live training room: ${roomName}`);
 
     return { success: true };
+  }
+
+  // Editorial membership requires course ownership/permission checks. A learner
+  // joining the ordinary lesson room must never receive editing notifications.
+  private watchLessonEditingHandler?: WatchLessonEditingHandler;
+
+  onWatchLessonEditing(handler: WatchLessonEditingHandler) {
+    this.watchLessonEditingHandler = handler;
+  }
+
+  @UseGuards(WsJwtGuard)
+  @SubscribeMessage(LESSON_EDITING_SOCKET_EVENTS.WATCH)
+  async handleWatchLessonEditing(
+    @ConnectedSocket() client: AuthenticatedSocket,
+    @MessageBody() payload: unknown,
+  ) {
+    return this.watchLessonEditingHandler?.(client, payload) ?? { success: false };
   }
 
   @UseGuards(WsJwtGuard)

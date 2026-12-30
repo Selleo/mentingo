@@ -228,9 +228,9 @@ describe("Phishing design system", () => {
         <PhishingPage />
       </MemoryRouter>,
     );
-    expect(screen.getByRole("table", { name: "phishing.title" })).toHaveClass("border");
+    expect(screen.getByRole("table", { name: "phishing.title" })).toBeInTheDocument();
     expect(screen.getByText("Example campaign").closest("tr")).toHaveAttribute("tabindex", "0");
-    expect(screen.getByText("phishing.status.scheduled")).toHaveClass("rounded-lg");
+    expect(screen.getByText("phishing.status.scheduled")).toHaveClass("rounded-mds-pill");
   });
   it("removes selected recipients without submitting the form and names the removal", async () => {
     const submit = vi.fn((event) => event.preventDefault());

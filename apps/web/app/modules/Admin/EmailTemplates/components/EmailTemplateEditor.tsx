@@ -409,7 +409,7 @@ export function EmailTemplateEditor({ template }: EmailTemplateEditorProps) {
         )}
         <div className="space-y-4">
           <div className="min-w-0 space-y-5">
-            <div className="grid gap-5 rounded-xl border border-neutral-200 bg-white p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <div className="grid gap-5 rounded-mds-card border border-mds-border bg-mds-bg-surface p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
               <div className="min-w-0 lg:col-start-1 lg:row-start-1">
                 <EmailTemplateTextField
                   testId={EMAIL_TEMPLATES_HANDLES.NAME}

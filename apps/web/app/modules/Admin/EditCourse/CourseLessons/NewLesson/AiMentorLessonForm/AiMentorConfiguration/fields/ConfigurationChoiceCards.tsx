@@ -62,7 +62,7 @@ export const ConfigurationChoiceCards = <TValue extends string>({
                     key={choice.value}
                     htmlFor={choiceId}
                     className={cn(
-                      "flex min-h-20 cursor-pointer items-start gap-3 rounded-lg border bg-white p-3 transition-colors",
+                      "flex min-h-20 cursor-pointer items-start gap-3 rounded-mds-card border border-mds-border bg-mds-bg-surface p-3 transition-colors",
                       {
                         "border-primary-600 bg-primary-50": selected,
                         "border-neutral-200 hover:border-neutral-300": !selected,

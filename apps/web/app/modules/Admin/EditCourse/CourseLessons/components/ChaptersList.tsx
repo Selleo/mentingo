@@ -327,12 +327,12 @@ const ChapterCard = ({
         onClick={onClickChapterCard}
       >
         <div className="flex w-full">
-          <div className="ml-2 flex flex-1 flex-col justify-between">
+          <div className="ml-2 flex min-w-0 flex-1 flex-col justify-between">
             <div className="flex items-center gap-x-3">
               {dragTrigger}
               <hgroup className="flex w-full flex-col-reverse">
                 <h3
-                  className={cn("body-base-md break-all", {
+                  className={cn("body-base-md [overflow-wrap:anywhere]", {
                     "text-neutral-500": isUsingBaseLanguageTitle || isRemovedInReview,
                     "text-neutral-950": !isUsingBaseLanguageTitle && !isRemovedInReview,
                     "line-through": isRemovedInReview,
@@ -375,7 +375,7 @@ const ChapterCard = ({
                 review={review}
               />
             </AccordionContent>
-            <div className="mt-3 flex items-center justify-between">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-y-3">
               <div
                 className={cn("flex items-center space-x-2", {
                   "ml-9": !isOpen || chapter.lessons.length === 0,

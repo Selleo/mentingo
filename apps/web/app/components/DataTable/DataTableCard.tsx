@@ -7,13 +7,7 @@ type DataTableCardProps = {
   className?: string;
 };
 
-/** One card holding a table's toolbar, selection bar, rows and pagination. */
+/** Groups a table's toolbar, selection bar, rows and pagination directly on the page background. */
 export function DataTableCard({ children, className }: DataTableCardProps) {
-  return (
-    <section
-      className={cn("overflow-hidden rounded-lg border border-neutral-200 bg-white", className)}
-    >
-      {children}
-    </section>
-  );
+  return <section className={cn("flex min-w-0 flex-col", className)}>{children}</section>;
 }

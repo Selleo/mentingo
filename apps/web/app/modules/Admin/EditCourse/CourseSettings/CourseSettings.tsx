@@ -214,7 +214,7 @@ const CourseSettings = ({
     <div className="flex h-full w-full gap-x-6">
       <div className="w-full basis-full">
         <div className="flex h-full w-full flex-col gap-y-6 overflow-y-auto">
-          <div className="rounded-lg border border-gray-200 bg-white p-8 shadow-md">
+          <div className="rounded-mds-card border border-mds-border bg-mds-bg-surface p-8 shadow-md">
             {isMissingContent && <MissingTranslationsAlert />}
 
             <div className="flex flex-col gap-y-1">

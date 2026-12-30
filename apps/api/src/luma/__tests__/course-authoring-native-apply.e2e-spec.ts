@@ -545,7 +545,10 @@ const enabled = Boolean(process.env.AUTHORING_TEST_DATABASE_URL);
             updatedAt: _afterUpdated,
             ...afterSettings
           } = saved;
-          expect(afterSettings).toEqual(beforeSettings);
+          expect(afterSettings).toEqual({
+            ...beforeSettings,
+            contentRevision: beforeLesson.contentRevision + 1,
+          });
           if (shape !== "html") expect(saved.description?.pl).toBe("Inny język");
           expect(
             await db.select().from(resourceEntity).where(eq(resourceEntity.entityId, lessonId)),
@@ -564,16 +567,16 @@ const enabled = Boolean(process.env.AUTHORING_TEST_DATABASE_URL);
           expect(
             await db.select().from(resourceEntity).where(eq(resourceEntity.entityId, lessonId)),
           ).toHaveLength(1);
-          expect(
-            (await db.select().from(lessons).where(eq(lessons.id, lessonId)))[0]?.description,
-          ).toEqual(saved.description);
+          const [retried] = await db.select().from(lessons).where(eq(lessons.id, lessonId));
+          expect(retried?.description).toEqual(saved.description);
+          expect(retried?.contentRevision).toBe(saved.contentRevision);
         } finally {
           spies.forEach((spy) => spy.mockRestore());
         }
       });
     },
   );
-  it("rejects a stale lesson export and accepts a fresh one without overwriting the manual edit", async () => {
+  it.each(["curriculum", "inline"])("guards concurrent %s and AI edits", async (editor) => {
     await runner.runWithTenant(actor.tenantId, async () => {
       const language = SUPPORTED_LANGUAGES.EN;
       const lessonService = app.get(AdminLessonService);
@@ -619,7 +622,22 @@ const enabled = Boolean(process.env.AUTHORING_TEST_DATABASE_URL);
 
       const stale = prepare(await readBaseline());
       const manualTitle = "Title saved while AI was working";
-      await lessonService.updateLesson(lessonId, { language, title: manualTitle }, actor);
+      if (editor === "inline") {
+        const base = await lessonService.getInlineLesson(lessonId, language, actor);
+        await lessonService.saveInlineLesson(
+          lessonId,
+          {
+            language,
+            title: manualTitle,
+            expectedRevision: base.revision,
+            courseVersionId: base.courseVersionId,
+            versionMinor: base.versionMinor,
+          },
+          actor,
+        );
+      } else {
+        await lessonService.updateLesson(lessonId, { language, title: manualTitle }, actor);
+      }
       const [before] = await db.select().from(lessons).where(eq(lessons.id, lessonId));
 
       await expect(apply.applyPreparedExport(stale, actor)).rejects.toThrow(
@@ -630,10 +648,26 @@ const enabled = Boolean(process.env.AUTHORING_TEST_DATABASE_URL);
       expect(await repository.findReceipt(courseId, stale.exportId, actor.tenantId)).toBeNull();
 
       const refreshed = prepare(await readBaseline());
+      const openLesson = await lessonService.getInlineLesson(lessonId, language, actor);
       await apply.applyPreparedExport(refreshed, actor);
       const [saved] = await db.select().from(lessons).where(eq(lessons.id, lessonId));
       expect(saved?.title?.en).toBe(manualTitle);
       expect(load(saved?.description?.en ?? "")("body").text()).toBe("Generated lesson body");
+      expect(saved?.contentRevision).toBe(openLesson.revision + 1);
+      await expect(
+        lessonService.saveInlineLesson(
+          lessonId,
+          {
+            language,
+            description: "<p>Change from a stale tab</p>",
+            expectedRevision: openLesson.revision,
+            courseVersionId: openLesson.courseVersionId,
+            versionMinor: openLesson.versionMinor,
+          },
+          actor,
+        ),
+      ).rejects.toThrow("studentLessonView.inline.conflict");
+      expect(await db.select().from(lessons).where(eq(lessons.id, lessonId))).toEqual([saved]);
     });
   });
 });

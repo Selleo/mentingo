@@ -18,7 +18,6 @@ import { Form, FormControl, FormField, FormItem } from "~/components/ui/form";
 import { cn } from "~/lib/utils";
 import { courseLanguages } from "~/modules/Admin/EditCourse/components/CourseLanguageSelector";
 import { LearningPathLanguageSelector } from "~/modules/Admin/LearningPaths/LearningPathLanguageSelector";
-import { LearningPathHeroOutline } from "~/modules/LearningPaths/components/LearningPathHeroOutline";
 import { LearningPathStatusBadge } from "~/modules/LearningPaths/components/LearningPathStatusBadge";
 
 import { LEARNING_PATH_CREATE_DIALOG_HANDLES } from "../../../../../e2e/data/learning-paths/handles";
@@ -102,10 +101,10 @@ export function CreateLearningPathCard({
   return (
     <Form {...form}>
       <form
-        className="relative isolate rounded-2xl bg-white focus-within:z-30"
+        className="relative isolate rounded-2xl bg-white"
         onSubmit={form.handleSubmit(handleCreate)}
       >
-        <label className="group relative block aspect-video w-full cursor-pointer overflow-hidden rounded-t-2xl bg-primary-100">
+        <label className="group relative block aspect-[3/1] min-h-40 w-full cursor-pointer overflow-hidden rounded-t-2xl bg-primary-100">
           <img
             src={thumbnailPreviewUrl || DefaultPhotoCourse}
             alt={title || t("adminLearningPathsView.editor.createTitle")}
@@ -174,7 +173,7 @@ export function CreateLearningPathCard({
                     data-testid={LEARNING_PATH_CREATE_DIALOG_HANDLES.TITLE_INPUT}
                     className={cn(
                       editableFieldClassName,
-                      "h1 font-gothic text-2xl font-semibold leading-tight text-neutral-950 md:text-4xl",
+                      "font-mds-display text-xl font-semibold leading-tight text-mds-text",
                     )}
                     onKeyDown={(event) => {
                       if (event.key === "Enter") event.preventDefault();
@@ -226,8 +225,6 @@ export function CreateLearningPathCard({
             </Button>
           </div>
         </div>
-
-        <LearningPathHeroOutline />
       </form>
     </Form>
   );

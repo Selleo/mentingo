@@ -2031,6 +2031,20 @@
       "when": 1798015722669,
       "tag": "0289_backfill_internal_video_source_type",
       "breakpoints": true
+    },
+    {
+      "idx": 290,
+      "version": "7",
+      "when": 1798458613157,
+      "tag": "0290_lesson_content_revision",
+      "breakpoints": true
+    },
+    {
+      "idx": 291,
+      "version": "7",
+      "when": 1798472342153,
+      "tag": "0291_quiz_statement_and_pair_feedback",
+      "breakpoints": true
     }
   ]
 }

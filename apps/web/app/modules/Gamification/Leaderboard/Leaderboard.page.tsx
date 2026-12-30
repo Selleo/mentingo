@@ -12,6 +12,7 @@ import { useLeaderboard } from "~/api/queries/useLeaderboard";
 import { useLeaderboardScopes } from "~/api/queries/useLeaderboardScopes";
 import { getTranslatedApiErrorMessage } from "~/api/utils/getTranslatedApiErrorMessage";
 import { DatePicker } from "~/components/DatePicker";
+import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { PageWrapper } from "~/components/PageWrapper";
 import {
   Select,
@@ -77,10 +78,7 @@ function Leaderboard() {
 
   const loadError = settingsError ?? scopesError ?? leaderboardError;
 
-  const breadcrumbs = [
-    { title: "Mentingo", href: "/dashboard" },
-    { title: t("gamification.leaderboard.title"), href: "/leaderboards" },
-  ];
+  const breadcrumbs = [{ title: t("gamification.leaderboard.title"), href: "/leaderboards" }];
 
   const renderContent = () => {
     if (loadError) {
@@ -126,14 +124,11 @@ function Leaderboard() {
 
   return (
     <PageWrapper breadcrumbs={breadcrumbs}>
-      <section
-        data-testid={LEADERBOARD_HANDLES.PAGE}
-        className="flex w-full max-w-[960px] flex-col gap-y-6 rounded-b-lg rounded-t-2xl bg-white p-6 drop-shadow"
-      >
-        <div className="flex flex-col gap-y-1">
-          <h1 className="h4 text-neutral-950">{t("gamification.leaderboard.title")}</h1>
-          <p className="body-sm text-neutral-600">{t("gamification.leaderboard.description")}</p>
-        </div>
+      <section data-testid={LEADERBOARD_HANDLES.PAGE} className="flex w-full flex-col gap-mds-24">
+        <PageHeader
+          title={t("gamification.leaderboard.title")}
+          description={t("gamification.leaderboard.description")}
+        />
 
         {isEnabled && scope && scopes && (
           <div className="grid gap-3 md:grid-cols-3">

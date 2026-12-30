@@ -17,6 +17,7 @@ import { normalizeMarkdownCode } from "./viewer.utils";
 import { RICH_TEXT_VIEWER_VARIANT, type RichTextViewerVariant } from "./viewerTypes";
 
 import type { SupportedLanguages } from "@repo/shared";
+import type { Editor } from "@tiptap/react";
 import type { VideoCoverageSnapshotChange } from "~/components/VideoPlayer/videoCoverage.types";
 
 type ViewerProps = {
@@ -24,6 +25,14 @@ type ViewerProps = {
   style?: "default" | "prose";
   className?: string;
   variant?: RichTextViewerVariant;
+  editable?: boolean;
+  /** In-place course editing keeps the reader's typography and media rendering. */
+  onChange?: (html: string) => void;
+  onBlur?: () => void;
+  onSave?: () => void;
+  ariaLabel?: string;
+  /** Gets the editor once it exists, for callers that act on blocks (lesson edit mode). */
+  onEditorReady?: (editor: Editor) => void;
   onVideoEnded?: (index: number | null) => void;
   videoTitle?: string;
   videoCoverageTracking?: {
@@ -50,6 +59,12 @@ const Viewer = ({
   style,
   className,
   variant = RICH_TEXT_VIEWER_VARIANT.DEFAULT,
+  editable = false,
+  onChange,
+  onBlur,
+  onSave,
+  ariaLabel,
+  onEditorReady,
   onVideoEnded,
   videoTitle,
   videoCoverageTracking,
@@ -106,6 +121,7 @@ const Viewer = ({
     selectedVariant.editor,
   );
 
+  const authoring = Boolean(onChange);
   const extensions = useMemo(() => {
     const plugins =
       variant === RICH_TEXT_VIEWER_VARIANT.DEFAULT ? baseViewerPlugins : contentViewerPlugins;
@@ -114,17 +130,26 @@ const Viewer = ({
 
     return plugins.map((extension) =>
       match(extension.name)
+        .with("authoringBlockId", () => extension.configure({ generateIds: authoring }))
         .with("video", () =>
           extension.configure({
             onVideoEnded: handleVideoEnded,
             videoTitle,
             videoCoverageTracking,
+            canEditTranscript: authoring,
           }),
         )
         .with("audio", () => extension.configure({ audioCoverageTracking }))
         .otherwise(() => extension),
     );
-  }, [audioCoverageTracking, handleVideoEnded, variant, videoCoverageTracking, videoTitle]);
+  }, [
+    audioCoverageTracking,
+    authoring,
+    handleVideoEnded,
+    variant,
+    videoCoverageTracking,
+    videoTitle,
+  ]);
 
   const mediaPolicy = useRichTextContentPolicy();
   const normalizedContent = useMemo(() => {
@@ -133,25 +158,61 @@ const Viewer = ({
     return mediaPolicy ? mediaPolicy(sanitizedContent) : sanitizedContent;
   }, [content, mediaPolicy]);
 
+  // Echoes from the form must not recreate ProseMirror or move the caret.
+  const lastContent = useRef(content);
   const editor = useEditor(
     {
       extensions,
       content: normalizedContent,
       editable: false,
+      onUpdate: ({ editor }) => {
+        if (!onChange || !editor.isEditable) return;
+        lastContent.current = editor.getHTML();
+        onChange(lastContent.current);
+      },
+      onBlur: () => onBlur?.(),
       editorProps: {
+        transformPastedHTML: sanitizeRichText,
+        handleKeyDown: (_view, event) => {
+          if (
+            !onSave ||
+            !editable ||
+            !(event.metaKey || event.ctrlKey) ||
+            event.key.toLowerCase() !== "s"
+          )
+            return false;
+          event.preventDefault();
+          onSave();
+          return true;
+        },
         attributes: {
+          ...(ariaLabel && { role: "textbox", "aria-label": ariaLabel, "aria-multiline": "true" }),
           class: cn(selectedVariant.content),
         },
       },
     },
-    [normalizedContent],
+    [authoring, authoring ? undefined : normalizedContent],
   );
+
+  useEffect(() => {
+    if (!editor || !authoring || lastContent.current === content) return;
+    if (editor.getHTML() !== content) editor.commands.setContent(normalizedContent, false);
+    lastContent.current = content;
+  }, [authoring, content, editor, normalizedContent]);
+
+  useEffect(() => {
+    editor?.setEditable(editable, false);
+  }, [editor, editable]);
+
+  useEffect(() => {
+    if (editor) onEditorReady?.(editor);
+  }, [editor, onEditorReady]);
 
   if (!editor) return <></>;
 
   return (
     <article className={classNames}>
-      <EditorContent editor={editor} readOnly={true} className={editorClasses} />
+      <EditorContent editor={editor} readOnly={!editable} className={editorClasses} />
     </article>
   );
 };

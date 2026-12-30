@@ -33,6 +33,8 @@ type Props = {
   isStructureLocked: boolean;
   readOnly: boolean;
   onSwitchChange: (checked: boolean) => void;
+  /** Leaves out the "Settings" label, e.g. in a dialog that has its own title. */
+  hideTitle?: boolean;
 };
 
 const getLimitPlaceholder = (
@@ -53,17 +55,20 @@ const QuizSettingsSection = ({
   isStructureLocked,
   readOnly,
   onSwitchChange,
+  hideTitle = false,
 }: Props) => {
   const { t } = useTranslation();
 
   return (
     <>
-      <div className="mt-5">
-        <Label className="body-base-md">
-          <span className="body-base-md mr-1 text-red-500">*</span>{" "}
-          {t("adminCourseView.curriculum.lesson.settings.title")}
-        </Label>
-      </div>
+      {!hideTitle && (
+        <div className="mt-5">
+          <Label className="body-base-md">
+            <span className="body-base-md mr-1 text-red-500">*</span>{" "}
+            {t("adminCourseView.curriculum.lesson.settings.title")}
+          </Label>
+        </div>
+      )}
 
       <div className="mx-l grid max-w-md grid-cols-1 gap-4 px-4 pt-2">
         <FormField

@@ -544,8 +544,8 @@ export const CurriculumReviewWorkspace = ({
               </AlertDescription>
             </Alert>
           )}
-          <div className="flex flex-col gap-8 md:flex-row md:items-start">
-            <div className="flex w-full flex-col md:w-[480px] md:shrink-0">
+          <div className="flex flex-col gap-8 xl:flex-row xl:items-start">
+            <div className="flex w-full flex-col xl:w-[480px] xl:shrink-0">
               <ReviewCurriculumList
                 model={model}
                 decisions={decisions}
@@ -558,7 +558,7 @@ export const CurriculumReviewWorkspace = ({
             </div>
             <div
               ref={detailRef}
-              className="min-w-0 flex-1 md:sticky md:top-32 md:max-h-[calc(100dvh-10rem)] md:overflow-y-auto"
+              className="min-w-0 flex-1 xl:sticky xl:top-32 xl:max-h-[calc(100dvh-10rem)] xl:overflow-y-auto"
             >
               {selectedNode ? (
                 <ReviewChangeDetail

@@ -1,19 +1,18 @@
 import { useTranslation } from "react-i18next";
 
 import { useCompetenciesConfiguration } from "~/api/queries/useCompetenciesConfiguration";
+import { PageHeader } from "~/components/PageHeader/PageHeader";
 import { PageWrapper } from "~/components/PageWrapper";
 import { LiveCreatorBoundary } from "~/modules/LiveCreators/LiveCreatorBoundary";
 
 import { CompetenciesEmpty, CompetenciesError, CompetenciesLoading } from "./CompetenciesStates";
 import { CompetenciesWorkspace } from "./components/CompetenciesWorkspace";
+import { COMPETENCIES_PATH } from "./utils/competenciesWorkspace.utils";
 
 export default function CompetenciesPage() {
   const { t } = useTranslation();
   const configuration = useCompetenciesConfiguration();
-  const breadcrumbs = [
-    { title: "Mentingo", href: "/dashboard" },
-    { title: t("competencies.title"), href: "/competencies" },
-  ];
+  const breadcrumbs = [{ title: t("competencies.title"), href: COMPETENCIES_PATH }];
   if (configuration.isPending)
     return (
       <PageWrapper breadcrumbs={breadcrumbs}>
@@ -34,7 +33,7 @@ export default function CompetenciesPage() {
     return (
       <PageWrapper breadcrumbs={breadcrumbs}>
         <div className="flex flex-col gap-4">
-          <h1 className="h4 leading-tight text-neutral-950">{t("competencies.title")}</h1>
+          <PageHeader title={t("competencies.title")} />
           <CompetenciesEmpty message={t("competencies.unavailable")} />
         </div>
       </PageWrapper>
@@ -55,7 +54,6 @@ export {
   WORKSPACE_TABS,
   getDefaultWorkspaceTab,
   parseWorkspaceTab,
-  tabClassName,
   type Capabilities,
   type WorkspaceSearchParam,
   type WorkspaceTab,

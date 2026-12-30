@@ -16,18 +16,24 @@ interface CreateGroupProps {
   form: UseFormReturn<GroupFormValues>;
   handleSubmit: (group: GroupFormValues) => Promise<void>;
   languageSelector?: ReactNode;
+  /** Form buttons shown under the fields when the page header has none. */
+  actions?: ReactNode;
 }
 
-const CreateGroupCard = ({ form, handleSubmit, languageSelector }: CreateGroupProps) => {
+const CreateGroupCard = ({ form, handleSubmit, languageSelector, actions }: CreateGroupProps) => {
   const { t } = useTranslation();
   return (
-    <section className="mt-4 flex w-full grow flex-col gap-y-6 rounded-lg bg-white p-6 drop-shadow">
+    <section className="flex w-full flex-col gap-mds-24 rounded-mds-card border border-mds-border bg-mds-bg-surface p-mds-24">
       <div className="flex flex-col gap-1">
-        <h4 className="h4 text-neutral-950">{t("adminGroupsView.newGroup.card.header")}</h4>
-        <p className="body-base text-neutral-900">{t("adminGroupsView.newGroup.card.subheader")}</p>
+        <h2 className="text-base font-bold text-mds-text">
+          {t("adminGroupsView.newGroup.card.header")}
+        </h2>
+        <p className="body-sm text-mds-text-muted">
+          {t("adminGroupsView.newGroup.card.subheader")}
+        </p>
       </div>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(handleSubmit)} className="flex grow flex-col space-y-4">
+        <form onSubmit={form.handleSubmit(handleSubmit)} className="flex flex-col gap-mds-16">
           {languageSelector}
           <FormField
             control={form.control}
@@ -49,7 +55,7 @@ const CreateGroupCard = ({ form, handleSubmit, languageSelector }: CreateGroupPr
             control={form.control}
             name="characteristic"
             render={({ field }) => (
-              <FormItem className="grow">
+              <FormItem>
                 <Label htmlFor="characteristic" className="text">
                   {t("adminGroupsView.newGroup.fields.characteristic")}
                 </Label>
@@ -57,7 +63,7 @@ const CreateGroupCard = ({ form, handleSubmit, languageSelector }: CreateGroupPr
                   <Textarea
                     id="characteristic"
                     {...field}
-                    className="h-full resize-none"
+                    className="min-h-32 resize-none"
                     data-testid={GROUP_FORM_HANDLES.CHARACTERISTIC_INPUT}
                   />
                 </FormControl>
@@ -67,9 +73,8 @@ const CreateGroupCard = ({ form, handleSubmit, languageSelector }: CreateGroupPr
           />
         </form>
       </Form>
-      <span className="body-base text-neutral-800">
-        {t("adminGroupsView.newGroup.card.footer")}
-      </span>
+      <p className="body-sm text-mds-text-muted">{t("adminGroupsView.newGroup.card.footer")}</p>
+      {actions && <div className="flex flex-wrap justify-end gap-mds-8">{actions}</div>}
     </section>
   );
 };

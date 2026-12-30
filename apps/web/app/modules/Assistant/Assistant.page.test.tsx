@@ -28,6 +28,10 @@ const actor = vi.hoisted(() => ({
     supportContext: undefined as { targetTenantId: string } | undefined,
   },
 }));
+const viewport = vi.hoisted(() => ({ isDesktop: false }));
+
+vi.mock("~/hooks/useMediaQuery", () => ({ useMediaQuery: () => viewport.isDesktop }));
+
 vi.mock("~/api/queries", async () => {
   const { useSyncExternalStore } = await import("react");
   return {
@@ -131,6 +135,7 @@ const renderPage = (path = `/assistant/${thread.id}`) => {
 };
 
 beforeEach(() => {
+  viewport.isDesktop = false;
   window.sessionStorage.clear();
   actor.user.id = "33333333-3333-4333-8333-333333333333";
   actor.user.supportContext = undefined;
@@ -616,6 +621,34 @@ describe("AssistantPage", () => {
     );
   });
 
+  it("keeps history beside the conversation on wide screens and lets people hide it", async () => {
+    viewport.isDesktop = true;
+    renderPage("/assistant");
+    const history = await screen.findByTestId(ASSISTANT_HANDLES.HISTORY);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(await within(history).findByRole("link", { name: /First conversation/ })).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "Hide conversation history" }));
+    expect(screen.queryByTestId(ASSISTANT_HANDLES.HISTORY)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Open conversation history" }));
+    expect(screen.getByTestId(ASSISTANT_HANDLES.HISTORY)).toBeInTheDocument();
+  });
+
+  it("leaves the history closed for people without conversations", async () => {
+    viewport.isDesktop = true;
+    vi.mocked(ApiClient.api.assistantControllerListThreads).mockResolvedValue(
+      response({ items: [], page: 1, perPage: 30, totalItems: 0 }),
+    );
+    renderPage("/assistant");
+
+    await waitFor(() =>
+      expect(screen.queryByTestId(ASSISTANT_HANDLES.HISTORY)).not.toBeInTheDocument(),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Open conversation history" }));
+    expect(screen.getByTestId(ASSISTANT_HANDLES.HISTORY)).toBeInTheDocument();
+  });
+
   it("switches active and archived history without a duplicate new-conversation action", async () => {
     renderPage("/assistant");
     fireEvent.click(await screen.findByRole("button", { name: "Open conversation history" }));
@@ -623,24 +656,19 @@ describe("AssistantPage", () => {
     expect(
       within(history).queryByRole("link", { name: "New conversation" }),
     ).not.toBeInTheDocument();
-    const archivedTab = within(history).getByRole("tab", { name: "Archived" });
-    fireEvent.mouseDown(archivedTab, { button: 0, ctrlKey: false });
+    fireEvent.click(within(history).getByRole("button", { name: "Show archived conversations" }));
     await waitFor(() =>
       expect(ApiClient.api.assistantControllerListThreads).toHaveBeenLastCalledWith(
         expect.objectContaining({ archived: true }),
       ),
     );
-    expect(archivedTab).toHaveAttribute("aria-selected", "true");
-    fireEvent.mouseDown(within(history).getByRole("tab", { name: "Active" }), {
-      button: 0,
-      ctrlKey: false,
-    });
-    await waitFor(() =>
-      expect(within(history).getByRole("tab", { name: "Active" })).toHaveAttribute(
-        "aria-selected",
-        "true",
-      ),
-    );
+    expect(
+      within(history).getByRole("navigation", { name: "Archived conversations" }),
+    ).toBeInTheDocument();
+    fireEvent.click(within(history).getByRole("button", { name: "Show recent conversations" }));
+    expect(
+      within(history).getByRole("navigation", { name: "Conversation history" }),
+    ).toBeInTheDocument();
   });
 
   it("offers retry after an availability request fails without claiming missing configuration", async () => {
@@ -656,6 +684,41 @@ describe("AssistantPage", () => {
     fireEvent.click(within(alert).getByRole("button", { name: translations.assistant.retry }));
     await waitFor(() => expect(screen.getByTestId(ASSISTANT_HANDLES.COMPOSER)).toBeEnabled());
     expect(ApiClient.api.assistantControllerGetAvailability).toHaveBeenCalledTimes(2);
+  });
+
+  it("offers one retry that reloads the chat and the history when everything fails", async () => {
+    viewport.isDesktop = true;
+    const failure = { isAxiosError: true, response: { status: 502 } };
+    vi.mocked(ApiClient.api.assistantControllerGetAvailability).mockRejectedValueOnce(failure);
+    vi.mocked(ApiClient.api.assistantControllerListThreads).mockRejectedValueOnce(failure);
+    vi.mocked(ApiClient.api.assistantControllerGetThread).mockRejectedValueOnce(failure);
+    vi.mocked(ApiClient.api.assistantControllerListMessages).mockRejectedValueOnce(failure);
+    renderPage();
+    await screen.findByText(translations.assistant.threadUnavailable);
+    fireEvent.click(await screen.findByRole("button", { name: "Open conversation history" }));
+    await screen.findByText(translations.assistant.loadError);
+
+    const retry = screen.getByRole("button", { name: translations.assistant.retry });
+    fireEvent.click(retry);
+
+    expect(await screen.findByRole("link", { name: /First conversation/ })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId(ASSISTANT_HANDLES.COMPOSER)).toBeEnabled());
+    expect(
+      screen.queryByRole("button", { name: translations.assistant.retry }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps one retry when only the messages and the history fail", async () => {
+    viewport.isDesktop = true;
+    const failure = { isAxiosError: true, response: { status: 502 } };
+    vi.mocked(ApiClient.api.assistantControllerListThreads).mockRejectedValueOnce(failure);
+    vi.mocked(ApiClient.api.assistantControllerListMessages).mockRejectedValueOnce(failure);
+    renderPage();
+    await screen.findByText(translations.assistant.threadUnavailable);
+    fireEvent.click(screen.getByRole("button", { name: "Open conversation history" }));
+    await screen.findByText(translations.assistant.loadError);
+
+    expect(screen.getAllByRole("button", { name: translations.assistant.retry })).toHaveLength(1);
   });
 
   it("disables sending when the runtime is unavailable", async () => {

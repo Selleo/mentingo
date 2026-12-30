@@ -157,10 +157,14 @@ describe("AiJudgeConfigurationService", () => {
 
     adminLessonService = {
       validateAccess: jest.fn().mockResolvedValue(true),
+      advanceContentRevision: jest.fn().mockResolvedValue(5),
     } as unknown as jest.Mocked<AdminLessonService>;
     masterCourseService = {
       assertCourseContentEditable: jest.fn().mockResolvedValue(undefined),
       assertCourseContentEditableByLessonId: jest.fn().mockResolvedValue(undefined),
+      runLessonContentWrite: jest.fn((_lessonId: UUIDType, write: () => Promise<unknown>) =>
+        write(),
+      ),
     } as unknown as jest.Mocked<MasterCourseService>;
     courseFeaturePolicyService = {
       assertCourseFeatureEnabled: jest.fn().mockResolvedValue(undefined),
@@ -322,8 +326,10 @@ describe("AiJudgeConfigurationService", () => {
       blockingErrors: [],
     });
 
-    await service.replaceConfiguration(lessonId, input, currentUser);
+    const saved = await service.replaceConfiguration(lessonId, input, currentUser);
 
+    expect(adminLessonService.advanceContentRevision).toHaveBeenCalledWith(lessonId);
+    expect(saved.contentRevision).toBe(5);
     expect(graphService.updateConfiguration).toHaveBeenCalledWith(
       configurationId,
       input,

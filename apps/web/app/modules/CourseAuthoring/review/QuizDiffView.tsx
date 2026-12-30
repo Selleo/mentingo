@@ -5,8 +5,8 @@ import { match } from "ts-pattern";
 
 import { cn } from "~/lib/utils";
 
-import { diffWords } from "./contentDiff";
 import { BLOCK_DIFF_STATUS, WORD_DIFF_TYPE } from "./curriculumReview.constants";
+import { DiffText } from "./DiffText";
 import { diffQuestions } from "./quizDiff";
 
 import type { QuestionDiffEntry, ReviewAnswer, ReviewQuestion } from "./quizDiff";
@@ -17,33 +17,13 @@ type Props = {
   settings?: Array<{ label: string; before: string | null; after: string }>;
 };
 
-const DiffText = ({ before, after }: { before: string; after: string }) => (
-  <>
-    {diffWords(before, after).map((part, index) =>
-      part.type === WORD_DIFF_TYPE.SAME ? (
-        <span key={index}>{part.text}</span>
-      ) : (
-        <span
-          key={index}
-          className={cn("rounded-sm px-0.5", {
-            "bg-success-100 text-success-900": part.type === WORD_DIFF_TYPE.ADDED,
-            "bg-error-50 text-error-700 line-through": part.type === WORD_DIFF_TYPE.REMOVED,
-          })}
-        >
-          {part.text}
-        </span>
-      ),
-    )}
-  </>
-);
-
 type AnswerRow = {
   answer: ReviewAnswer;
   status: (typeof WORD_DIFF_TYPE)[keyof typeof WORD_DIFF_TYPE];
   before?: ReviewAnswer;
 };
 
-const answerRows = (before: ReviewAnswer[], after: ReviewAnswer[]): AnswerRow[] => {
+export const answerRows = (before: ReviewAnswer[], after: ReviewAnswer[]): AnswerRow[] => {
   const beforeByKey = new Map(before.map((answer) => [answer.key, answer]));
   const beforeByText = new Map(before.map((answer) => [answer.text, answer]));
   const used = new Set<string>();
@@ -121,7 +101,7 @@ const QuestionCard = ({ entry, number }: { entry: QuestionDiffEntry; number: num
   const before = entry.status === BLOCK_DIFF_STATUS.MODIFIED ? entry.before : null;
   return (
     <div
-      className={cn("rounded-lg border border-neutral-200 bg-white p-3 border-l-4", {
+      className={cn("rounded-mds-card border border-mds-border bg-mds-bg-surface p-3 border-l-4", {
         "border-l-success-500": entry.status === BLOCK_DIFF_STATUS.ADDED,
         "border-l-error-400 bg-error-50/30": entry.status === BLOCK_DIFF_STATUS.REMOVED,
         "border-l-warning-500": entry.status === BLOCK_DIFF_STATUS.MODIFIED,

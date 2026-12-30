@@ -28,7 +28,7 @@ export const AiMentorFineTuneConfigurationFields = ({
 
   return (
     <div
-      className={cn("rounded-lg border bg-white", {
+      className={cn("rounded-mds-card border border-mds-border bg-mds-bg-surface", {
         "border-error-500": hasOptionalError,
         "border-neutral-200": !hasOptionalError,
       })}

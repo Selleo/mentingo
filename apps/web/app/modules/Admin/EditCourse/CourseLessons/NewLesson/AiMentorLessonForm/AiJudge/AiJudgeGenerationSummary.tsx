@@ -189,7 +189,7 @@ export const AiJudgeGenerationChangeDisclosure = ({
   if (visibleChanges.length === 0) return null;
 
   return (
-    <details className="group rounded-lg border border-neutral-200 bg-white">
+    <details className="group rounded-mds-card border border-mds-border bg-mds-bg-surface">
       <summary className="flex cursor-pointer list-none items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-neutral-900 group-open:rounded-b-none [&::-webkit-details-marker]:hidden">
         <span className="flex-1">
           {t("adminCourseView.curriculum.lesson.aiJudge.generation.reviewExactChanges", {
@@ -216,7 +216,7 @@ export const AiJudgeGenerationFindingList = ({ checks }: { checks: AiJudgeGenera
   const groups = groupChecksByTarget(checks);
 
   return (
-    <div className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 bg-white">
+    <div className="divide-y divide-neutral-200 rounded-mds-card border border-mds-border bg-mds-bg-surface">
       {groups.map((group) => {
         const target = group[0];
         const groupKey = target.targetRef ?? target.targetTypeLabel ?? target.id;
@@ -257,7 +257,7 @@ const AiJudgeGenerationCheckRow = ({ check }: { check: AiJudgeGenerationCheck })
   })();
 
   return (
-    <li className="flex items-start gap-3 rounded-lg border border-neutral-200 bg-white px-3 py-3">
+    <li className="flex items-start gap-3 rounded-mds-card border border-mds-border bg-mds-bg-surface px-3 py-3">
       <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center">{icon}</span>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-neutral-900">{check.label}</p>
@@ -304,7 +304,7 @@ export const AiJudgeGenerationDraftSummary = ({ draft }: { draft: AiJudgeConfigu
   const totalScore = draft.criteria.reduce((sum, criterion) => sum + criterion.maxScore, 0);
 
   return (
-    <div className="rounded-lg border border-neutral-200 bg-white p-4">
+    <div className="rounded-mds-card border border-mds-border bg-mds-bg-surface p-4">
       <div className="min-w-0">
         <p className="font-semibold text-neutral-950">{formatTaskGoalSummary(draft.taskGoal)}</p>
         <p className="mt-1 text-sm text-neutral-600">
