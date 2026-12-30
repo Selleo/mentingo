@@ -1,3 +1,4 @@
+import { BadRequestException } from "@nestjs/common";
 import { SYSTEM_ROLE_SLUGS } from "@repo/shared";
 import { eq } from "drizzle-orm";
 import { match } from "ts-pattern";
@@ -206,6 +207,38 @@ describe("Course authoring document preparation (e2e)", () => {
       ).rejects.toThrow("ingestion.error.documentAlreadyAssigned");
 
       expect(await helpers.findStoredDocuments()).toEqual(documentsBeforePreparation);
+    });
+
+    it.each([
+      { code: "insufficient_quota", wrapped: true, kind: PREPARATION_KINDS.MENTOR_CONTEXT },
+      { code: "billing_hard_limit_reached", wrapped: false, kind: PREPARATION_KINDS.COURSE_MATERIAL },
+    ])("stops authoring on $code without saving $kind", async ({ code, wrapped, kind }) => {
+      const failure = Object.assign(new Error("private provider details"), {
+        name: "AI_APICallError",
+        data: { error: { code } },
+      });
+      const retryError = Object.assign(new Error(), { name: "AI_RetryError", lastError: failure });
+      embeddingProvider.mockRejectedValueOnce(wrapped ? retryError : failure);
+
+      const preparation = prepareDocument(kind, createMulterFile(AUTHORING_MATERIAL_FIXTURE));
+      await expect(preparation).rejects.toBeInstanceOf(BadRequestException);
+      await expect(preparation).rejects.toThrow(
+        "courseAuthoring.errors.mentorEmbeddingQuotaExceeded",
+      );
+      expect(await helpers.findStoredDocuments()).toEqual([]);
+    });
+
+    it("keeps a transient 429 retryable even if its message mentions quota", async () => {
+      const failure = Object.assign(new Error("insufficient_quota"), {
+        name: "AI_APICallError",
+        statusCode: 429,
+        data: { error: { code: "rate_limit_exceeded" } },
+      });
+      embeddingProvider.mockRejectedValueOnce(failure);
+
+      const file = createMulterFile(AUTHORING_MATERIAL_FIXTURE);
+      await expect(prepareDocument(PREPARATION_KINDS.MENTOR_CONTEXT, file)).rejects.toBe(failure);
+      expect(await helpers.findStoredDocuments()).toEqual([]);
     });
 
     it.each(PREPARATION_FAILURE_CASES)(

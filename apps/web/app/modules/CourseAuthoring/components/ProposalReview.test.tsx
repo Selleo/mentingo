@@ -512,6 +512,61 @@ describe("ProposalReview", () => {
     expect(screen.queryByRole("button", { name: /Lesson 1.1: Old quiz/ })).not.toBeInTheDocument();
   });
 
+  it("shows actual lesson numbers for parallel additions and opens the corresponding proposal", async () => {
+    const user = userEvent.setup();
+    const onReview = vi.fn();
+    const chapters = ["intro", "mechanism", "transfer"].map((id, index) => ({
+      id,
+      title: id,
+      displayOrder: index,
+      baselineHash: id,
+      lessons: ["concept", "quiz"].map((name, position) => ({
+        id: `${id}-${name}`,
+        lessonType: name,
+        title: name,
+        displayOrder: position,
+        baselineHash: name,
+      })),
+    }));
+    const addition = (id: string): ProposalView => ({
+      ...attemptedQuizProposal,
+      id: `add-${id}`,
+      taskId: `task-${id}`,
+      decision: "pending",
+      operations: [],
+      outline: [
+        {
+          id,
+          title: id,
+          lessons: [
+            {
+              id: `explain-${id}`,
+              title: `Explain ${id}`,
+              lessonType: "ai_mentor",
+              objectives: [],
+            },
+          ],
+        },
+      ],
+    });
+    renderWith().render(
+      <ProposalGroup
+        requestId="append"
+        proposals={[addition("transfer"), addition("mechanism")]}
+        courseChapters={chapters}
+        onReview={onReview}
+      />,
+    );
+
+    const rows = within(screen.getByTestId("course-authoring-outline-append")).getAllByRole(
+      "button",
+    );
+    expect(rows[0]).toHaveTextContent("Lesson 2.3: Explain mechanism");
+    expect(rows[1]).toHaveTextContent("Lesson 3.3: Explain transfer");
+    await user.click(rows[0]);
+    expect(onReview).toHaveBeenCalledWith("add-mechanism");
+  });
+
   it("keeps an approved outline approved while its lessons are planned under the same request", () => {
     const outline = {
       ...attemptedQuizProposal,
@@ -759,8 +814,45 @@ describe("ProposalReview", () => {
     );
 
     expect(screen.getByText("Couldn't apply")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Review and apply" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Try again" }));
     expect(onRetryApply).toHaveBeenCalled();
+  });
+
+  it("reopens review after a failed Apply on reload without repeating or discarding the selection", async () => {
+    const onReview = vi.fn();
+    const onDiscard = vi.fn();
+    const user = userEvent.setup();
+    renderWith().render(
+      <ProposalGroup
+        requestId="request-1"
+        proposals={[{ ...groupProposals[0], decision: "accepted" }]}
+        applicationStatusByProposalId={{ "proposal-a": "failed" }}
+        onReview={onReview}
+        onDiscard={onDiscard}
+      />,
+    );
+
+    expect(screen.getByText("Couldn't apply")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Discard" })).not.toBeInTheDocument();
+    expect(onReview).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Review and apply" }));
+    expect(onReview).toHaveBeenCalledTimes(1);
+    expect(onDiscard).not.toHaveBeenCalled();
+  });
+
+  it("keeps a superseded change read-only when its failed receipt is restored", () => {
+    renderWith().render(
+      <ProposalGroup
+        requestId="request-1"
+        proposals={[{ ...groupProposals[0], decision: "superseded" }, groupProposals[1]]}
+        applicationStatusByProposalId={{ "proposal-a": "failed" }}
+        onReview={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: "Review and apply" })).not.toBeInTheDocument();
   });
 
   it("reopens review and blocks another Apply while the failed selection has pending media", async () => {

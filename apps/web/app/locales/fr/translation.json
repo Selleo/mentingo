@@ -7287,7 +7287,7 @@
       "requestChanges": "Demander des modifications",
       "closeRevisionForm": "Fermer la demande",
       "revisionHeading": "Que doit modifier l’IA ?",
-      "revisionHint": "Décrivez les changements souhaités dans l’ensemble du brouillon. Envoyez une seule demande après votre révision.",
+      "revisionHint": "Seules les propositions en attente seront révisées. Pour enrichir ou restructurer le cours, utilisez le chat principal.",
       "revisionPlaceholder": "Par exemple : garder l’exemple, raccourcir l’introduction et remplacer la dernière question.",
       "submitRevision": "Réviser le brouillon",
       "summaryLine_one": "Modifications : {{count}} · rien n’est enregistré avant d’appliquer",
@@ -7387,17 +7387,6 @@
       "autonomous": "Pilote automatique",
       "autonomousDescription": "Précise vos besoins, puis approuve et applique automatiquement les modifications."
     },
-    "reasoning": {
-      "title": "Niveau de réflexion",
-      "low": "Rapide",
-      "medium": "Équilibré",
-      "high": "Approfondi",
-      "control": "Niveau de réflexion : {{level}}",
-      "position": "{{level}}, {{position}} sur {{total}}",
-      "lowDescription": "Réponses rapides pour les petites modifications et les questions simples.",
-      "mediumDescription": "Équilibre vitesse et profondeur pour la plupart des modifications du cours.",
-      "highDescription": "Prend plus de temps pour planifier des restructurations complexes et des leçons riches."
-    },
     "title": "Création de cours avec l’IA",
     "conversation": {
       "resize": "Redimensionner le panneau",
@@ -7421,6 +7410,12 @@
         "searchDone": "Recherche web terminée",
         "reviewing": "Examen des sources",
         "stopped": "Vérification interrompue"
+      },
+      "proposalReviewTool": {
+        "started": "Vérification des modifications proposées",
+        "completed": "Modifications proposées vérifiées",
+        "failed": "Impossible de vérifier les modifications proposées",
+        "stopped": "Vérification des modifications proposées interrompue"
       },
       "webSearchTool": {
         "started": "Recherche sur le web",
@@ -7822,6 +7817,7 @@
       "invalidCommand": "Cela n’a pas fonctionné. La dernière version de votre discussion a été restaurée.",
       "invalidExportValue": "Certaines modifications contiennent des valeurs que le cours ne peut pas utiliser. Demandez à l’IA de les mettre à jour.",
       "invalidFieldBaseline": "Un champ a été modifié après votre vérification. Consultez la dernière version.",
+      "mentorEmbeddingQuotaExceeded": "Le quota du fournisseur d’IA est épuisé. Demandez à un administrateur de vérifier la limite avant de relancer la préparation des contenus AI Mentor.",
       "invalidMentorMaterial": "Certains contenus AI Mentor sont manquants ou vous n’y avez plus accès.",
       "invalidOperations": "Certaines modifications proposées ne peuvent pas être appliquées. Demandez à l’IA de les mettre à jour.",
       "invalidReorder": "L’ordre proposé ne correspond pas au cours actuel. Demandez à l’IA de le mettre à jour.",

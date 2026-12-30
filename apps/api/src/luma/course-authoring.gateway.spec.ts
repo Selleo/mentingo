@@ -64,6 +64,7 @@ describe("CourseAuthoringGateway durable subscriptions", () => {
       } as unknown as TenantDbRunnerService,
       { authenticateCurrent } as unknown as WsJwtGuard,
       { acceptRealtimeEvent, acceptLiveApply } as never,
+      { attach: jest.fn(), dispatched: jest.fn() } as never,
     );
     return {
       gateway,

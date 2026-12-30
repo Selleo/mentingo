@@ -399,6 +399,40 @@ export const curriculumPreviewFromProposal = (
   };
 };
 
+/** Parallel append plans each own a different existing chapter. Full outline revisions supersede one another. */
+export const appendedOutlineRows = (
+  proposals: ProposalView[],
+  courseChapters?: CourseContext["chapters"],
+) => {
+  if (!courseChapters?.length || !proposals.length) return null;
+  const existing = new Map(
+    courseChapters.map((chapter, index) => [chapter.id, { chapter, index }]),
+  );
+  const lessonIds = new Set(
+    courseChapters.flatMap((chapter) => chapter.lessons.map((lesson) => lesson.id)),
+  );
+  const seen = new Set<string>();
+  const rows = [];
+  for (const proposal of proposals) {
+    if (proposal.operations.length || proposal.outline?.length !== 1) return null;
+    const chapter = proposal.outline[0];
+    const current = existing.get(chapter.id);
+    if (!current || seen.has(chapter.id) || !chapter.lessons.length) return null;
+    seen.add(chapter.id);
+    for (const lesson of chapter.lessons) {
+      if (lessonIds.has(lesson.id)) return null;
+      lessonIds.add(lesson.id);
+    }
+    rows.push({
+      proposalId: proposal.id,
+      chapter,
+      chapterNumber: current.index + 1,
+      firstLessonNumber: current.chapter.lessons.length + 1,
+    });
+  }
+  return rows.sort((left, right) => left.chapterNumber - right.chapterNumber);
+};
+
 /** Combines one request's operations into the native curriculum preview without changing the course. */
 export const curriculumPreviewFromProposals = (
   proposals: ProposalView[],
@@ -414,6 +448,7 @@ export const curriculumPreviewFromProposals = (
   );
   if (visibleProposals.length === 0) return null;
   const firstProposal = visibleProposals[0];
+  const additions = appendedOutlineRows(visibleProposals, context?.chapters);
   const latestOutline = [...visibleProposals]
     .reverse()
     .find((proposal) => proposal.outline?.length)?.outline;
@@ -438,7 +473,7 @@ export const curriculumPreviewFromProposals = (
       ...firstProposal,
       id: reviewGroupId ?? firstProposal.id,
       operations: [...operationsById.values()],
-      outline: latestOutline ?? null,
+      outline: additions?.map(({ chapter }) => chapter) ?? latestOutline ?? null,
     },
     context,
     delta,
@@ -448,6 +483,13 @@ export const curriculumPreviewFromProposals = (
   return {
     ...preview,
     proposalIds: visibleProposals.map((proposal) => proposal.id),
+    ...(additions && {
+      outlineProposalByLessonId: Object.fromEntries(
+        additions.flatMap(({ chapter, proposalId }) =>
+          chapter.lessons.map((lesson) => [lesson.id, proposalId] as const),
+        ),
+      ),
+    }),
     ...(reviewGroupId ? { reviewGroupId } : {}),
   };
 };
@@ -801,6 +843,13 @@ function parseImageLookup(value: unknown): Pick<QuestionView, "imageLookup"> {
         gallery: parseGallery(value.gallery),
         confirmSearch: value.confirmSearch === true,
         fallbackCommons: value.fallbackCommons === true,
+        secondSubject:
+          value.literalQuery === "true" &&
+          value.fallbackCommons === true &&
+          typeof value.secondSubject === "string" &&
+          value.secondSubject.length <= 240
+            ? value.secondSubject.trim()
+            : undefined,
       },
     };
   }

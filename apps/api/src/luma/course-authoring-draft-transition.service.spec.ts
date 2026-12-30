@@ -37,6 +37,7 @@ function setup(options: { owners?: { id: string; email: string }[] } = {}) {
     }),
     sendCommand: jest.fn(async () => {
       calls.push("command");
+      return { requestId: "accepted" };
     }),
   };
   const context = {
@@ -47,14 +48,16 @@ function setup(options: { owners?: { id: string; email: string }[] } = {}) {
       calls.push("bind");
     }),
   };
+  const background = { follow: jest.fn() };
   const service = new CourseAuthoringDraftTransitionService(
     db as never,
     { getLumaClient: jest.fn().mockResolvedValue({ authoring }) } as never,
     drafts as never,
     context as never,
     bridge as never,
+    background as never,
   );
-  return { service, calls, authoring, context, bridge };
+  return { service, calls, authoring, context, bridge, background };
 }
 
 const expectedBinding = {
@@ -68,12 +71,20 @@ const expectedBinding = {
 
 describe(CourseAuthoringDraftTransitionService.name, () => {
   it("binds the native course before resuming the saved brief", async () => {
-    const { service, calls, authoring, bridge } = setup();
+    const { service, calls, authoring, bridge, background } = setup();
 
     await service.resume(job, nativeCourseId);
 
     expect(bridge.bind).toHaveBeenCalledWith(expectedBinding);
     expect(calls).toEqual(["bind", "command"]);
+    expect(background.follow).toHaveBeenCalledWith({
+      tenantId,
+      ownerId,
+      courseId: nativeCourseId,
+      sessionId,
+      requestId: "accepted",
+      afterSequence: 7,
+    });
     expect(authoring.sendCommand).toHaveBeenCalledWith(
       expect.objectContaining({
         sessionId,

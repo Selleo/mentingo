@@ -56,6 +56,54 @@ const authoringPart = (
 });
 
 describe("AuthoringAssistantMessages", () => {
+  it("shows a grouped outline once without hiding other messages from the same tasks", () => {
+    const text = (taskId: string, suffix: string, body: string, sequence: number) =>
+      authoringPart(
+        "append",
+        "reply",
+        {
+          partId: `assistant:${taskId}:${suffix}`,
+          partKind: "text",
+          status: "completed",
+          taskId,
+          text: body,
+        },
+        sequence,
+      );
+    renderWith().render(
+      <AuthoringAssistantMessages
+        chatMessages={[
+          {
+            role: "assistant",
+            id: "reply",
+            metadata: { requestId: "append" },
+            parts: [
+              text("first", "route", "I will add two practice lessons.", 1),
+              text("first", "completion", "Ready for review.", 2),
+              text("second", "completion", "Ready for review.", 3),
+              text("second", "recovery", "One source is missing.", 4),
+              text("other", "completion", "Unrelated task finished.", 5),
+            ],
+          },
+        ]}
+        proposalGroups={[
+          {
+            requestId: "append",
+            taskId: "first",
+            proposalIds: ["one", "two"],
+            outlineTaskIds: ["first", "second"],
+            content: <div>Practice lessons</div>,
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByText("Practice lessons")).toBeVisible();
+    expect(screen.queryByText("Ready for review.")).not.toBeInTheDocument();
+    expect(screen.getByText("I will add two practice lessons.")).toBeVisible();
+    expect(screen.getByText("One source is missing.")).toBeVisible();
+    expect(screen.getByText("Unrelated task finished.")).toBeVisible();
+  });
+
   it("folds searches and synthesis together without swallowing the reply or a later search", async () => {
     const user = userEvent.setup();
     const search = (

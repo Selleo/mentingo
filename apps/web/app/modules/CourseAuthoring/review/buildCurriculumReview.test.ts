@@ -55,6 +55,37 @@ describe("movedIds", () => {
 });
 
 describe("buildCurriculumReview", () => {
+  it("can focus the clicked chapter's appended lesson before lesson operations exist", () => {
+    const model = buildCurriculumReview({
+      chapters: course(),
+      preview: {
+        ...preview(
+          [],
+          [
+            {
+              id: "c1",
+              title: "Basics",
+              lessons: [{ id: "first", title: "Explain the basics", lessonType: "ai_mentor" }],
+            },
+            {
+              id: "c2",
+              title: "Advanced",
+              lessons: [{ id: "second", title: "Defend your reasoning", lessonType: "ai_mentor" }],
+            },
+          ],
+        ),
+        outlineProposalByLessonId: { second: "p2", first: "p1" },
+      },
+    });
+
+    expect(model.changes.map(({ node }) => [node.id, node.proposalIds])).toEqual([
+      ["first", ["p1"]],
+      ["second", ["p2"]],
+    ]);
+    expect(model.chapters[1].lessons.map(({ id }) => id)).toEqual(["l3", "second"]);
+    expect(model.chapters[1].lessons[0].proposalIds).toEqual([]);
+  });
+
   it("marks only the target lesson edited for an image insertion without moving siblings", () => {
     const model = buildCurriculumReview({
       chapters: course(),

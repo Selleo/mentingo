@@ -17,6 +17,71 @@ import type {
 } from "./courseAuthoring.types";
 
 describe("course authoring record projection", () => {
+  it("combines disjoint append outlines in course order without reviving an obsolete revision", () => {
+    const context: CourseContext = {
+      courseId: "course",
+      language: "en",
+      title: "Course",
+      description: "",
+      baselineHash: "course-hash",
+      fieldHashes: {},
+      chapters: ["intro", "mechanism", "transfer"].map((id, index) => ({
+        id,
+        title: id,
+        displayOrder: index,
+        lessons: [],
+        baselineHash: id,
+      })),
+    };
+    const append = (id: string, lessonId: string): ProposalView => ({
+      id: `plan-${lessonId}`,
+      revision: 1,
+      taskId: `task-${lessonId}`,
+      summary: "Add a check",
+      rationale: "",
+      warnings: [],
+      blockedQuality: false,
+      qualityConcernsAccepted: false,
+      evidenceCount: 0,
+      outline: [
+        {
+          id,
+          title: id,
+          lessons: [{ id: lessonId, title: lessonId, lessonType: "ai_mentor", objectives: [] }],
+        },
+      ],
+      operations: [],
+      decision: "pending",
+      parentProposalId: null,
+      manual: false,
+      protectedEdits: [],
+    });
+    const first = append("intro", "explain");
+    const second = append("transfer", "apply");
+    const third = append("mechanism", "predict");
+    const review = curriculumPreviewFromProposals([second, first, third], context);
+    expect(review?.outline.map((chapter) => chapter.id)).toEqual([
+      "intro",
+      "mechanism",
+      "transfer",
+    ]);
+    expect(
+      review?.outline.flatMap((chapter) => chapter.lessons.map((lesson) => lesson.id)),
+    ).toEqual(["explain", "predict", "apply"]);
+    expect(review?.outlineProposalByLessonId).toEqual({
+      explain: first.id,
+      predict: third.id,
+      apply: second.id,
+    });
+    const revised = append("intro", "revised");
+    expect(
+      curriculumPreviewFromProposals([first, revised], context)?.outlineProposalByLessonId,
+    ).toBeUndefined();
+    expect(curriculumPreviewFromProposals([first, revised], context)?.outline).toEqual(
+      revised.outline,
+    );
+  });
+
   it("includes image-only lesson edits in the curriculum without requiring rewritten title or prose", () => {
     const proposal: ProposalView = {
       id: "image-only",

@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import * as assetPreviews from "~/api/queries/useAuthoringAssetPreviewUrls";
 import { renderWith } from "~/utils/testUtils";
 
-import { AUTHORING_TASK_STATUS } from "../courseAuthoring.constants";
+import { AUTHORING_ASSET_SOURCE_TYPE, AUTHORING_TASK_STATUS } from "../courseAuthoring.constants";
 
 import { ImageLookupContext } from "./AuthoringImageLookup";
 import {
@@ -14,7 +14,7 @@ import {
   readyPictures,
 } from "./AuthoringImagePreviews";
 
-import type { AssetTaskView } from "../courseAuthoring.types";
+import type { AssetRequestView, AssetTaskView } from "../courseAuthoring.types";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -115,4 +115,40 @@ it("shows a previously selected upload without a generated asset task", () => {
   );
   expect(hook).toHaveBeenCalledWith(expect.objectContaining({ assetIds: ["picked"] }));
   expect(screen.getByRole("img", { name: "Roof" })).toHaveAttribute("src", "blob:picked");
+});
+
+it("reserves space once and never labels ready chat thumbnails as an image search", () => {
+  const pictures: AssetRequestView[] = ["first", "second"].map((assetId) => ({
+    assetId,
+    operationId: "operation",
+    purpose: "lesson",
+    altText: assetId,
+    required: false,
+    source: { type: AUTHORING_ASSET_SOURCE_TYPE.GENERATED, content: "scene", visualQuery: "scene" },
+  }));
+  const common = { failedAssetIds: [], isRetrying: false, retryFailedPreviews: vi.fn() };
+  const hook = vi.spyOn(assetPreviews, "useAuthoringAssetPreviewUrls").mockReturnValue({
+    ...common,
+    urls: {},
+    loadingAssetIds: ["first", "second"],
+  });
+  const view = renderWith({ withQuery: true }).render(
+    <AuthoringImagePreviews pictures={pictures} />,
+  );
+  expect(screen.getByRole("status")).toHaveAccessibleName(/Loading/);
+  expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  hook.mockReturnValue({ ...common, urls: { first: "blob:ready" }, loadingAssetIds: ["second"] });
+  view.rerender(<AuthoringImagePreviews pictures={pictures} />);
+  expect(screen.getByRole("button", { name: "first" })).toBeEnabled();
+  expect(screen.queryByRole("status")).toBeNull();
+  expect(screen.queryByText(/Looking for images/)).toBeNull();
+  hook.mockReturnValue({
+    ...common,
+    urls: { first: "blob:ready" },
+    loadingAssetIds: [],
+    failedAssetIds: ["second"],
+  });
+  view.rerender(<AuthoringImagePreviews pictures={pictures} />);
+  expect(screen.getByRole("button", { name: "first" })).toBeEnabled();
+  expect(screen.getByRole("status")).toHaveTextContent(/Could not load/);
 });

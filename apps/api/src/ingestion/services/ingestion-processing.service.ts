@@ -1,5 +1,6 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 
+import { isRecord } from "src/common/utils/object.utils";
 import { DOCUMENT_STATUS } from "src/ingestion/ingestion.constants";
 import { DocumentRepository } from "src/ingestion/repositories/document.repository";
 import { IngestionRepository } from "src/ingestion/repositories/ingestion.repository";
@@ -8,6 +9,16 @@ import { DocumentService } from "src/ingestion/services/document.service";
 import { EmbeddingService } from "src/ingestion/services/embedding.service";
 
 import type { DocumentIngestionJobData } from "src/queue/queue.types";
+
+/** The SDK may wrap the final OpenAI response after retrying a 429. Rate limits alone are transient. */
+function isEmbeddingQuotaExhausted(error: unknown) {
+  const failure = isRecord(error) && error.name === "AI_RetryError" ? error.lastError : error;
+  if (!isRecord(failure) || failure.name !== "AI_APICallError") return false;
+  const { data } = failure;
+  if (!isRecord(data) || !isRecord(data.error)) return false;
+  const { code } = data.error;
+  return code === "insufficient_quota" || code === "billing_hard_limit_reached";
+}
 
 @Injectable()
 export class IngestionProcessingService {
@@ -144,7 +155,12 @@ export class IngestionProcessingService {
     const pages = await this.chunkService.extractText(file);
     if (!pages.length) throw new Error("ingestion.error.noExtractableText");
     const chunks = await this.chunkService.chunkPages(pages);
-    const embeddings = await this.embeddingService.embedPages(chunks);
+    const embeddings = await this.embeddingService.embedPages(chunks).catch((error: unknown) => {
+      // The apply worker records permanent failures without replaying the entire export.
+      if (isEmbeddingQuotaExhausted(error))
+        throw new BadRequestException("courseAuthoring.errors.mentorEmbeddingQuotaExceeded");
+      throw error;
+    });
     if (!chunks.length || embeddings.length !== chunks.length)
       throw new Error("ingestion.error.incompleteEmbeddings");
     return this.documentRepository.savePreparedDocument({

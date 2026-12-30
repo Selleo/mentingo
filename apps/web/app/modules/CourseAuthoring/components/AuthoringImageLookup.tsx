@@ -6,6 +6,7 @@ import { useAuthoringAssetPreviewUrls } from "~/api/queries/useAuthoringAssetPre
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "~/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
+import { Skeleton } from "~/components/ui/skeleton";
 import { cn } from "~/lib/utils";
 
 import {
@@ -159,9 +160,24 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
         .join(",")
     : "";
   const figures = "figures" in lookup ? lookup.figures : [];
-  const gallery =
+  const suppliedGallery =
     "query" in lookup && context?.web && lookup.literalQuery ? lookup.gallery : undefined;
-  const pageIds = gallery
+  const secondSubject =
+    "query" in lookup && lookup.literalQuery && lookup.fallbackCommons && !suppliedGallery?.length
+      ? lookup.secondSubject
+      : undefined;
+  const gallery = secondSubject
+    ? allResults.map<PublicImage>((image) => ({
+        assetId: "commons-" + image.pageid,
+        pageId: image.pageid,
+        title: image.title,
+        landing: image.source,
+        provider: "Commons",
+        digest: image.sha1,
+        recommended: false,
+      }))
+    : suppliedGallery;
+  const pageIds = suppliedGallery
     ?.flatMap((image) => (image.provider === "Commons" && image.pageId ? [image.pageId] : []))
     .join("|");
   const useFallback = "query" in lookup && lookup.fallbackCommons;
@@ -194,7 +210,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
     );
   const rankedIds = "query" in lookup ? (lookup.rankedIds ?? []) : [];
   const bestId = rankedIds.find((id) => allResults.some((image) => image.pageid === id));
-  const results = gallery && !useFallback ? [] : allResults.slice(0, 6);
+  const results = gallery && (!useFallback || secondSubject) ? [] : allResults.slice(0, 6);
   const best = allResults.find((image) => image.pageid === bestId);
   if (!gallery && best && !results.includes(best)) results.splice(5, 1, best);
   let recommended = -1;
@@ -226,6 +242,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
   const chosen = selectedImages(numbers);
   const canAttach = (selection: typeof chosen) =>
     selection.length > 0 &&
+    (!secondSubject || selection.length <= 2) &&
     selection.every((image) =>
       image.provider === "Commons"
         ? allResults.some((file) => file.pageid === image.pageId)
@@ -238,6 +255,13 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
   const available = canAttach(chosen);
   const uploaded = useRef(new Map<string, string>());
   const locked = Boolean(disabled || busy || (pending && !failed));
+  const preparing = attaching || Boolean(pending && !failed && !ready);
+  const searchByQuery = !pageIds && (pageIds === undefined || useFallback);
+  const searching = busy && allowedSearch && searchByQuery && !attaching;
+  const loading = busy || cover.loading || previews.loadingAssetIds.length > 0;
+  const hasImages = Boolean(
+    cover.image || images.length || allResults.length || figureIds.some((id) => previews.urls[id]),
+  );
 
   useEffect(() => {
     const abort = new AbortController();
@@ -253,7 +277,21 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
       setBusy(true);
       try {
         if (allowedSearch) {
-          if (pageIds === "" && !useFallback) return;
+          if (!pageIds && !searchByQuery) return;
+          if (secondSubject) {
+            const searches = await Promise.allSettled(
+              [query, secondSubject].map((term) => searchCommons(term, abort.signal)),
+            );
+            if (abort.signal.aborted) return;
+            const combined = new Map<number, CommonsImage>();
+            for (const search of searches) {
+              if (search.status === "rejected") continue;
+              for (const file of search.value.slice(0, 3)) combined.set(file.pageid, file);
+            }
+            setResults([...combined.values()]);
+            setError(searches.every((search) => search.status === "rejected"));
+            return;
+          }
           const found = pageIds
             ? await verifyCommonsPages(pageIds, abort.signal)
             : await searchCommons(query, abort.signal);
@@ -287,7 +325,8 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
     query,
     scopedIds,
     pageIds,
-    useFallback,
+    secondSubject,
+    searchByQuery,
   ]);
 
   useEffect(() => {
@@ -415,7 +454,7 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
   });
 
   return (
-    <div className="w-full space-y-2" aria-busy={busy}>
+    <div className="w-full space-y-2" aria-busy={loading || preparing}>
       {preview && (
         <Dialog
           open
@@ -507,21 +546,24 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
           </Button>
         </div>
       )}
-      {(busy ||
-        cover.loading ||
-        previews.loadingAssetIds.length > 0 ||
-        (pending && !failed && !ready)) && (
+      {(preparing || (searching && !hasImages)) && (
         <div role="status" className="flex items-center gap-2 py-2 text-sm text-neutral-600">
           <LoaderCircle aria-hidden className="size-4 text-primary-600 motion-safe:animate-spin" />
-          {attaching || pending
-            ? t("courseAuthoring.images.preparing")
-            : t("courseAuthoring.images.loading")}
+          {preparing ? t("courseAuthoring.images.preparing") : t("courseAuthoring.images.loading")}
         </div>
+      )}
+      {loading && !hasImages && !preparing && !searching && (
+        <Skeleton
+          className="h-32 w-44 max-w-full rounded-lg motion-reduce:animate-none"
+          role="status"
+          aria-label={t("common.button.loading")}
+        />
       )}
       {(error || cover.failed || failed || previews.failedAssetIds.length > 0) && (
         <p role="alert">{t("courseAuthoring.images.failed")}</p>
       )}
-      {!busy &&
+      {!loading &&
+        !preparing &&
         !("scope" in lookup) &&
         !error &&
         !gallery?.some(
@@ -604,7 +646,10 @@ export function AuthoringImageLookup({ lookup, requestId, disabled, submit, prom
                     image.recommended
                   }
                   previewOnly={Boolean(canAttachPublic) && !commons && !importable && !manual}
-                  disabled={locked}
+                  disabled={
+                    locked ||
+                    Boolean(secondSubject && numbers.length >= 2 && !numbers.includes(index + 1))
+                  }
                   onSelect={() => {
                     if (multiple && (commons || importable || manual)) {
                       const number = index + 1;

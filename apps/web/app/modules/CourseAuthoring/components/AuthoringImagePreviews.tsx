@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { useAuthoringAssetPreviewUrls } from "~/api/queries/useAuthoringAssetPreviewUrls";
 import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
+import { Skeleton } from "~/components/ui/skeleton";
 
 import { AUTHORING_TASK_STATUS } from "../courseAuthoring.constants";
 import { listCourseImages } from "../courseImages";
@@ -108,10 +109,10 @@ export function AuthoringImagePreviews({ pictures, preview, partId }: Props) {
     ...(lessons.data ?? []).slice(0, limit),
   ].filter((item) => item.url);
   const current = items.find((item) => item.id === active);
-  const loading = cover.loading || lessons.isFetching || assets.loadingAssetIds.length > 0;
+  const loading = cover.loading || lessons.isLoading || assets.loadingAssetIds.length > 0;
   const failed = cover.failed || lessons.isError || assets.failedAssetIds.length > 0;
   return (
-    <div className="flex flex-wrap gap-2 py-2">
+    <div className="flex flex-wrap gap-2 py-2" aria-busy={loading}>
       {items.map(({ id, url, title }, index) => (
         <button
           type="button"
@@ -167,7 +168,13 @@ export function AuthoringImagePreviews({ pictures, preview, partId }: Props) {
           +{selected.length + (lessons.data?.length ?? 0) - limit}
         </button>
       )}
-      {loading && <span role="status">{t("courseAuthoring.images.loading")}</span>}
+      {loading && !items.length && !failed && (
+        <Skeleton
+          className="h-32 w-44 max-w-full rounded-lg motion-reduce:animate-none"
+          role="status"
+          aria-label={t("common.button.loading")}
+        />
+      )}
       {failed && <span role="status">{t("courseAuthoring.images.failed")}</span>}
       {preview && !items.length && !failed && !loading && (
         <span role="status">{t("courseAuthoring.images.empty")}</span>

@@ -2,9 +2,13 @@ import { createHash } from "node:crypto";
 
 import { BadRequestException, ForbiddenException } from "@nestjs/common";
 import { COURSE_STATUSES, PERMISSIONS, planCourseAuthoringOrder } from "@repo/shared";
+import { FormatRegistry } from "@sinclair/typebox";
+import { Value } from "@sinclair/typebox/value";
 import { PgDialect } from "drizzle-orm/pg-core";
+import { validate as isUuid } from "uuid";
 
 import { CourseAuthoringContextService } from "./course-authoring-context.service";
+import { quizPayload } from "./schema/course-authoring-operations.schema";
 
 import type { DatabasePg } from "src/common";
 import type { CurrentUserType } from "src/common/types/current-user.type";
@@ -132,6 +136,8 @@ describe("CourseAuthoringContextService legacy block preparation", () => {
 });
 
 describe("CourseAuthoringContextService selected lesson details", () => {
+  beforeAll(() => FormatRegistry.Set("uuid", isUuid));
+
   const courseId = "00000000-0000-4000-8000-000000000005";
   const chapterId = "00000000-0000-4000-8000-000000000006";
   const otherChapterId = "00000000-0000-4000-8000-000000000009";
@@ -304,6 +310,87 @@ describe("CourseAuthoringContextService selected lesson details", () => {
       service.getSelectedLessonDetails(courseId, "en", [selectedLessonId], actor),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(select).toHaveBeenCalledTimes(2);
+  });
+
+  it("returns only supported quiz fields without stripping feedback from native questions", async () => {
+    const quizLesson = { ...selectedLesson, lessonType: "quiz" };
+    const { service, quizAuthoring } = createService([
+      [{ id: courseId, availableLocales: ["en"] }],
+      [quizLesson],
+      [parentChapter],
+      [],
+      [],
+    ]);
+    const option = { id: actor.userId, displayOrder: 1, isCorrect: true, label: "Proposed" };
+    const question = {
+      id: otherChapterId,
+      questionType: "single_choice",
+      displayOrder: 1,
+      maximumPoints: "1",
+      gradingMode: "automatic",
+      prompt: "",
+      title: "What status does the date have?",
+      description: null,
+      photoS3Key: null,
+      options: [
+        option,
+        { ...option, id: courseId, label: "Agreed", displayOrder: 2, isCorrect: false },
+      ],
+      trueFalseStatements: [],
+      scaleOptions: [],
+      openTextSettings: null,
+      blanks: [],
+      dragAndDropOptions: [],
+    };
+    const nativeQuestion = {
+      ...question,
+      scoringMode: "all_or_nothing",
+      correctFeedback: "Check the notes.",
+      incorrectFeedback: null,
+      matchingPairs: [],
+      options: question.options.map((answer) => ({ ...answer, feedback: "Compare the dates." })),
+    };
+    const original = structuredClone(nativeQuestion);
+    quizAuthoring.getQuizLessonForAuthoring = jest.fn().mockResolvedValue({
+      assessment: { passingScorePercentage: "70", maximumAttempts: null },
+      questions: [nativeQuestion, { questionType: "matching" }],
+    });
+
+    const result = await service.getSelectedLessonDetails(
+      courseId,
+      "en",
+      [selectedLessonId],
+      actor,
+    );
+    const quiz = result.chapters[0]?.lessons[0]?.quiz;
+
+    expect(quiz?.questions).toEqual([question]);
+    expect(Value.Check(quizPayload, quiz)).toBe(true);
+    expect(nativeQuestion).toEqual(original);
+  });
+
+  it("omits unrepresentable quiz detail when all questions are matching", async () => {
+    const { service, quizAuthoring } = createService([
+      [{ id: courseId, availableLocales: ["en"] }],
+      [{ ...selectedLesson, lessonType: "quiz" }],
+      [parentChapter],
+      [],
+      [],
+    ]);
+    quizAuthoring.getQuizLessonForAuthoring = jest.fn().mockResolvedValue({
+      assessment: { passingScorePercentage: "70", maximumAttempts: null },
+      questions: [{ questionType: "matching" }],
+    });
+
+    const result = await service.getSelectedLessonDetails(
+      courseId,
+      "en",
+      [selectedLessonId],
+      actor,
+    );
+
+    expect(result.chapters[0]?.lessons[0]).toMatchObject({ id: selectedLessonId });
+    expect(result.chapters[0]?.lessons[0]?.quiz).toBeUndefined();
   });
 
   it("hydrates quiz and Mentor/Judge detail only for selected lessons", async () => {

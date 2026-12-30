@@ -336,6 +336,10 @@ const MAX_VISIBLE_SOURCES = 4;
 
 const isWebTool = (tool: ToolActivity["tool"]) => WEB_TOOL_NAMES.has(tool.toolName);
 
+// Older sessions and unfamiliar tools may have an internal ID in place of display copy.
+const hasToolDisplay = (tool: ToolActivity["tool"]) =>
+  tool.display.trim().length > 0 && tool.display.trim() !== tool.toolName;
+
 const searchQueriesForTools = (tools: ToolActivity[]) => {
   const queries: string[] = [];
   const seen = new Set<string>();
@@ -459,7 +463,7 @@ const AuthoringResearchDiagnostics = ({ tools }: { tools: ToolActivity[] }) => {
         [AUTHORING_TOOL_STATUS.FAILED, AUTHORING_TOOL_STATUS.STOPPED].some(
           (value) => value === tool.status,
         ) &&
-        tool.display.trim() &&
+        hasToolDisplay(tool) &&
         tool.display !== tool.result?.query
           ? [tool.display]
           : [],
@@ -524,10 +528,29 @@ const toolActivityLabel = (
       (name) => WEB_TOOL_NAMES.has(name),
       () => t(`courseAuthoring.conversation.webSearchTool.${status}`),
     )
-    .otherwise(() => tool.display);
+    .with("read_proposal_quality_notes", () =>
+      t(`courseAuthoring.conversation.proposalReviewTool.${status}`),
+    )
+    .otherwise(() => {
+      if (hasToolDisplay(tool)) return tool.display;
+      return match(status)
+        .with(AUTHORING_TOOL_STATUS.STARTED, () => t("courseAuthoring.conversation.working"))
+        .with(AUTHORING_TOOL_STATUS.COMPLETED, () =>
+          t("courseAuthoring.conversation.activity.done"),
+        )
+        .with(AUTHORING_TOOL_STATUS.FAILED, () => t("courseAuthoring.conversation.failed"))
+        .with(AUTHORING_TOOL_STATUS.STOPPED, () =>
+          t("courseAuthoring.conversation.activity.stopped"),
+        )
+        .exhaustive();
+    });
 
 const isResearch = (tool: ToolActivity["tool"]) =>
   isWebTool(tool) || tool.toolName === "web_extract" || tool.toolName === "research_synthesis";
+
+// Only plain task names need an extra status. Translated activity labels include the outcome.
+const usesPlainTaskLabel = (tool: ToolActivity["tool"]) =>
+  !isResearch(tool) && tool.toolName !== "read_proposal_quality_notes" && hasToolDisplay(tool);
 
 const isIncomplete = (tool: ToolActivity["tool"]) => {
   if (tool.toolName !== "research_synthesis" || tool.status !== AUTHORING_TOOL_STATUS.COMPLETED)
@@ -548,10 +571,13 @@ const summarizeTools = (entries: ToolEntry[], t: (key: string) => string) => {
     ({ tool }) => !isResearch(tool) && tool.status === AUTHORING_TOOL_STATUS.FAILED,
   );
   if (taskFailure) {
-    const label = [
-      taskFailure.taskLabel ?? taskFailure.tool.display,
-      t("courseAuthoring.activityRail.taskStatus.failed"),
-    ].join(" · ");
+    const { taskLabel, tool } = taskFailure;
+    const label =
+      taskLabel || usesPlainTaskLabel(tool)
+        ? [taskLabel ?? tool.display, t("courseAuthoring.activityRail.taskStatus.failed")].join(
+            " · ",
+          )
+        : toolActivityLabel(tool, tool.status, t);
     return { label, warning: true, running: false };
   }
   const active = entries.filter(({ tool }) => tool.status === AUTHORING_TOOL_STATUS.STARTED).at(-1);
@@ -682,7 +708,11 @@ export const AuthoringToolActivity = ({
       <div
         data-testid={`course-authoring-tool-${tool.toolCallId}`}
         role={announce ? "status" : undefined}
-        title={isWebToolActivity && !isProblem && tool.display !== label ? tool.display : undefined}
+        title={
+          isWebToolActivity && !isProblem && hasToolDisplay(tool) && tool.display !== label
+            ? tool.display
+            : undefined
+        }
         className={cn(ROW_CLASS, "text-neutral-600")}
       >
         {icon}
@@ -696,7 +726,7 @@ export const AuthoringToolActivity = ({
           {isRunning ? label : label.replace(/(…|\.\.\.)$/, "")}
         </span>
         {taskLabel && <span className="min-w-0 truncate text-neutral-500">{taskLabel}</span>}
-        {!isWebToolActivity && !isExtraction && !isSynthesis && isProblem && (
+        {usesPlainTaskLabel(tool) && isProblem && (
           <span className="ml-auto shrink-0 text-xs text-neutral-500">
             {t(`courseAuthoring.activityRail.taskStatus.${tool.status}`)}
           </span>
@@ -705,7 +735,7 @@ export const AuthoringToolActivity = ({
           <span className="ml-auto shrink-0 text-xs text-neutral-500">{counts.join(" · ")}</span>
         )}
       </div>
-      {isSynthesis && tool.display && (
+      {isSynthesis && hasToolDisplay(tool) && (
         <div className={cn(ROW_DETAIL_CLASS, "flex items-center gap-2")}>
           {synthesisProgress !== null && (
             <div
@@ -1083,7 +1113,10 @@ export const AuthoringActivityRail = ({
               </Button>
             )}
           </div>
-          {task.workProgress?.repairAttempt !== undefined &&
+          {task.status === AUTHORING_TASK_STATUS.RUNNING &&
+            task.workProgress?.stage === AUTHORING_WORK_PROGRESS_STAGE.REPAIRING &&
+            task.workProgress.repairAttempt !== undefined &&
+            task.workProgress.repairAttempt > 0 &&
             task.workProgress.repairLimit !== undefined && (
               <p className={cn(ROW_DETAIL_CLASS, "text-xs text-neutral-500")}>
                 {t("courseAuthoring.activityRail.repairProgress", {
