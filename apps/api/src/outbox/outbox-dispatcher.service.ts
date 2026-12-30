@@ -14,7 +14,7 @@ import { OutboxEventHandlerRegistry } from "./outbox-event-handler-registry";
 import { OUTBOX_HANDLER_DELIVERY_OUTCOMES, OUTBOX_MAX_ATTEMPTS } from "./outbox.constants";
 import { OutboxRepository } from "./outbox.repository";
 import { OUTBOX_STATUSES } from "./outbox.types";
-import { toOutboxErrorMessage } from "./utils/outbox-error.utils";
+import { describeInvalidPayload, toOutboxErrorMessage } from "./utils/outbox-error.utils";
 import { rehydrateOutboxEvent } from "./utils/outbox-event-rehydration.utils";
 import { wrapLegacyFlatPayload } from "./utils/outbox-legacy-payload.utils";
 
@@ -223,7 +223,7 @@ export class OutboxDispatcherService {
 
   /** Retrying cannot repair a malformed payload, so it goes dead without reaching any handler. */
   private async markInvalidPayloadDead(event: OutboxEnvelope): Promise<void> {
-    const lastError = `Invalid ${event.eventType} payload`;
+    const lastError = describeInvalidPayload(event.eventType);
 
     this.logger.error(`${lastError}: event=${event.id}`);
     await this.outboxRepository.recordFailedAttempt(event, {

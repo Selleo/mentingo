@@ -197536,13 +197536,19 @@
                 "eventType": {
                   "type": "string"
                 },
-                "lastError": {
+                "failureReason": {
                   "anyOf": [
                     {
+                      "const": "delivery-failed",
                       "type": "string"
                     },
                     {
-                      "type": "null"
+                      "const": "invalid-payload",
+                      "type": "string"
+                    },
+                    {
+                      "const": "claim-abandoned",
+                      "type": "string"
                     }
                   ]
                 },
@@ -197563,7 +197569,7 @@
               "required": [
                 "id",
                 "eventType",
-                "lastError",
+                "failureReason",
                 "tenantId",
                 "tenantName",
                 "createdAt",

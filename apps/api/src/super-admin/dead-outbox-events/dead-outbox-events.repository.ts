@@ -6,7 +6,7 @@ import { OUTBOX_STATUSES } from "src/outbox/outbox.types";
 import { DB_ADMIN } from "src/storage/db/db.providers";
 import { outboxEvents, tenants } from "src/storage/schema";
 
-import type { DeadOutboxEventsResponse } from "./dead-outbox-events.schema";
+import type { StoredDeadOutboxEvent } from "./dead-outbox-events.types";
 import type { UUIDType } from "src/common";
 
 /** Reads across tenants, so it uses the admin connection. */
@@ -14,7 +14,7 @@ import type { UUIDType } from "src/common";
 export class DeadOutboxEventsRepository {
   constructor(@Inject(DB_ADMIN) private readonly dbAdmin: DatabasePg) {}
 
-  async findDeadEvents(page: number, perPage: number): Promise<DeadOutboxEventsResponse> {
+  async findDeadEvents(page: number, perPage: number): Promise<StoredDeadOutboxEvent[]> {
     return this.dbAdmin
       .select({
         id: outboxEvents.id,

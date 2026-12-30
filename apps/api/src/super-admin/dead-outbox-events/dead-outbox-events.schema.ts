@@ -1,6 +1,7 @@
 import { type Static, Type } from "@sinclair/typebox";
 
 import { UUIDSchema } from "src/common";
+import { OUTBOX_FAILURE_REASONS } from "src/outbox/outbox.constants";
 
 const MAX_REPLAYED_EVENTS = 100;
 
@@ -8,7 +9,7 @@ export const deadOutboxEventsSchema = Type.Array(
   Type.Object({
     id: UUIDSchema,
     eventType: Type.String(),
-    lastError: Type.Union([Type.String(), Type.Null()]),
+    failureReason: Type.Enum(OUTBOX_FAILURE_REASONS),
     tenantId: UUIDSchema,
     tenantName: Type.String(),
     createdAt: Type.String(),

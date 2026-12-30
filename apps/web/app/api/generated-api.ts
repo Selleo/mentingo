@@ -38282,7 +38282,7 @@ export interface ListDeadOutboxEventsResponse {
     /** @format uuid */
     id: string;
     eventType: string;
-    lastError: string | null;
+    failureReason: "delivery-failed" | "invalid-payload" | "claim-abandoned";
     /** @format uuid */
     tenantId: string;
     tenantName: string;
