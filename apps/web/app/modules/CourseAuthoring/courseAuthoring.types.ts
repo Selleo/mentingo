@@ -492,7 +492,37 @@ export type SourceRefreshCoverageImpact = {
   updateEligible: boolean;
 };
 
+export type PublicImage = {
+  assetId: string;
+  title: string;
+  provider: "Commons" | "Openverse" | "Page" | "Web";
+  landing: string;
+  pageId?: number | null;
+  recommended: boolean;
+  importId?: string;
+  creator?: string;
+  license?: "CC BY 4.0" | "CC0";
+  digest: string;
+};
+
+export type ImageLookup =
+  | {
+      query: string;
+      literalQuery?: boolean;
+      rankedIds?: number[];
+      gallery?: PublicImage[];
+      confirmSearch?: boolean;
+      fallbackCommons?: boolean;
+    }
+  | { lessonId: string; inspectPreviewPartId?: string }
+  | { lessonIds: string[] }
+  | {
+      figures: Array<{ sectionId: string; title: string; recommended: boolean }>;
+    };
+
 export type QuestionView = {
+  archived?: boolean;
+  imageLookup?: ImageLookup;
   id: string;
   taskId: string;
   requestId: string | null;
@@ -529,6 +559,7 @@ export type OptimisticAuthoringRequest = AuthoringRequestView & {
 
 /** Sanitized assistant response emitted by an authoring route. */
 export type AssistantMessageView = {
+  imagePreview?: { assetIds: string[]; lessonIds: string[]; sourceVersionIds?: string[] };
   id: string;
   requestId: string | null;
   taskId: string | null;

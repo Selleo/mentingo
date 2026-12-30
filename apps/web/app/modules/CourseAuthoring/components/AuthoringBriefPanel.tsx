@@ -23,7 +23,8 @@ import type {
 
 export { getCourseAuthoringSourceError };
 
-type ComposerCourse = Pick<CourseContext, "language" | "chapters">;
+type ComposerCourse = Pick<CourseContext, "language" | "chapters"> &
+  Partial<Pick<CourseContext, "courseId">>;
 
 type Props = {
   initialInstruction?: string;
@@ -549,7 +550,7 @@ export const AuthoringBriefPanel = ({
             sourceRefreshes={sourceRefreshes}
             onPolicyChange={updatePolicy}
             onStrictSourceModeChange={setStrictSourceMode}
-            onUploadSource={uploadSource}
+            onUploadSource={onUploadSource ? uploadSource : undefined}
             onSourceUploadError={setSourceUploadError}
             onSelectedTargetIdsChange={setSelectedTargetIds}
             onSelectedBlockIdsChange={setSelectedBlockIds}

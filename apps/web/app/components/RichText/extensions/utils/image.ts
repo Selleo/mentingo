@@ -8,6 +8,7 @@ export type ImageEmbedAttrs = {
   alt: string | null;
   resourceId: string | null;
   assetId?: string | null;
+  credit?: string | null;
 };
 
 type ImageEmbedAttrsInput = {
@@ -15,6 +16,7 @@ type ImageEmbedAttrsInput = {
   alt?: string | null;
   resourceId?: string | null;
   assetId?: string | null;
+  credit?: string | null;
 };
 
 export const normalizeImageEmbedAttributes = (attrs: ImageEmbedAttrsInput): ImageEmbedAttrs => {
@@ -29,6 +31,9 @@ export const normalizeImageEmbedAttributes = (attrs: ImageEmbedAttrsInput): Imag
     src: src || null,
     alt,
     resourceId,
+    ...(typeof attrs.credit === "string" && parseCredit(attrs.credit)
+      ? { credit: attrs.credit }
+      : {}),
     ...(attrs.assetId ? { assetId: attrs.assetId } : {}),
   };
 };
@@ -45,8 +50,25 @@ export const getImageEmbedAttrsFromElement = (element: HTMLElement): ImageEmbedA
 
   return normalizeImageEmbedAttributes({
     src,
+    credit: element.getAttribute("data-commons-credit"),
     assetId,
     alt: element.getAttribute("data-alt") ?? null,
     resourceId: element.getAttribute("data-resource-id") ?? null,
   });
 };
+
+/** Only numeric layout information and an exact Commons page ID may reach the viewer. */
+export function parseCredit(value: unknown) {
+  if (typeof value !== "string" || !/^([1-9]\d{0,10})-\d{3,4}-\d{1,4}-\d{3,4}$/.test(value)) return;
+  const [page, width, height, total] = value.split("-").map(Number);
+  if (
+    width < 800 ||
+    width > 1800 ||
+    height < 1 ||
+    height > 1800 ||
+    total <= height ||
+    total - height > Math.ceil(width / 34) * 36
+  )
+    return;
+  return { page, width, height, total };
+}

@@ -46,6 +46,7 @@ export type PreparedCourseAuthoringApplication = {
   sessionId: UUIDType;
   operations: AuthoringOperation[];
   assetMappings: Record<string, string>;
+  commonsCredits?: Record<string, string>;
   preparedDocumentIds: Record<string, string[]>;
   assetMimeTypes: Record<string, string>;
   audioDurations?: Record<string, number>;

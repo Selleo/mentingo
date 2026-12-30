@@ -2,6 +2,7 @@
 import {
   AlertCircle,
   CheckCircle2,
+  ChevronRight,
   CircleAlert,
   Clock3,
   Globe,
@@ -451,6 +452,7 @@ const AuthoringResearchSources = ({ tools }: { tools: ToolActivity[] }) => {
 
 /** Keeps failed search attempts visible without presenting them as verified citations. */
 const AuthoringResearchDiagnostics = ({ tools }: { tools: ToolActivity[] }) => {
+  const { t } = useTranslation();
   const messages = Array.from(
     new Set(
       tools.flatMap(({ tool }) =>
@@ -466,13 +468,14 @@ const AuthoringResearchDiagnostics = ({ tools }: { tools: ToolActivity[] }) => {
   );
   if (messages.length === 0) return null;
   return (
-    <div className={cn(ROW_DETAIL_CLASS, "space-y-1 text-xs text-neutral-600")}>
+    <details className={cn(ROW_DETAIL_CLASS, "space-y-1 text-xs text-neutral-600")}>
+      <summary className="cursor-pointer">{t("courseAuthoring.activityRail.assetDetails")}</summary>
       {messages.map((message) => (
         <p key={message} className="whitespace-pre-line break-words">
           {message}
         </p>
       ))}
-    </div>
+    </details>
   );
 };
 
@@ -523,14 +526,109 @@ const toolActivityLabel = (
     )
     .otherwise(() => tool.display);
 
+const isResearch = (tool: ToolActivity["tool"]) =>
+  isWebTool(tool) || tool.toolName === "web_extract" || tool.toolName === "research_synthesis";
+
+const isIncomplete = (tool: ToolActivity["tool"]) => {
+  if (tool.toolName !== "research_synthesis" || tool.status !== AUTHORING_TOOL_STATUS.COMPLETED)
+    return false;
+  const progress = SYNTHESIS_PROGRESS_PATTERN.exec(tool.display);
+  return progress !== null && Number(progress[1]) < Number(progress[2]);
+};
+
+type ToolEntry = Pick<ToolActivity, "tool" | "taskLabel">;
+
+const runningLabel = (tool: ToolActivity["tool"], t: (key: string) => string) =>
+  tool.toolName === "research_synthesis"
+    ? t("courseAuthoring.conversation.activity.reviewing")
+    : toolActivityLabel(tool, tool.status, t);
+
+const summarizeTools = (entries: ToolEntry[], t: (key: string) => string) => {
+  const taskFailure = entries.find(
+    ({ tool }) => !isResearch(tool) && tool.status === AUTHORING_TOOL_STATUS.FAILED,
+  );
+  if (taskFailure) {
+    const label = [
+      taskFailure.taskLabel ?? taskFailure.tool.display,
+      t("courseAuthoring.activityRail.taskStatus.failed"),
+    ].join(" · ");
+    return { label, warning: true, running: false };
+  }
+  const active = entries.filter(({ tool }) => tool.status === AUTHORING_TOOL_STATUS.STARTED).at(-1);
+  if (active) return { label: runningLabel(active.tool, t), warning: false, running: true };
+
+  const failed = entries.filter(({ tool }) => tool.status === AUTHORING_TOOL_STATUS.FAILED);
+  if (failed.length) {
+    const label =
+      failed.length === entries.length
+        ? t("courseAuthoring.conversation.webSearchTool.failed")
+        : t("courseAuthoring.conversation.activity.partialSearch");
+    return { label, warning: true, running: false };
+  }
+  if (
+    entries.some(({ tool }) => tool.status === AUTHORING_TOOL_STATUS.STOPPED || isIncomplete(tool))
+  ) {
+    return {
+      label: t("courseAuthoring.conversation.activity.stopped"),
+      warning: true,
+      running: false,
+    };
+  }
+  const label = entries.every(({ tool }) => isResearch(tool))
+    ? t("courseAuthoring.conversation.activity.searchDone")
+    : t("courseAuthoring.conversation.activity.done");
+  return { label, warning: false, running: false };
+};
+
+export const AuthoringToolHistory = ({ entries }: { entries: ToolEntry[] }) => {
+  const { t } = useTranslation();
+  const first = entries[0];
+  if (!first) return null;
+  if (entries.length === 1 && !isResearch(first.tool)) return <AuthoringToolActivity {...first} />;
+
+  const { label, running, warning } = summarizeTools(entries, t);
+  let Icon = isResearch(first.tool) ? Globe : CheckCircle2;
+  if (warning) Icon = CircleAlert;
+  if (running) Icon = LoaderCircle;
+
+  return (
+    <details className="group/activity min-w-0">
+      <summary className="flex min-h-8 w-fit max-w-full cursor-pointer list-none items-center gap-2 rounded-md px-1 text-[13px] text-neutral-600 hover:bg-neutral-100 [&::-webkit-details-marker]:hidden">
+        <Icon
+          aria-hidden="true"
+          className={cn(
+            "size-3.5 shrink-0",
+            running && "text-primary-600 motion-safe:animate-spin",
+            warning && "text-warning-600",
+          )}
+        />
+        <span role="status" className="min-w-0 truncate">
+          {label}
+        </span>
+        <ChevronRight
+          aria-hidden="true"
+          className="size-3.5 shrink-0 transition-transform group-open/activity:rotate-90 motion-reduce:transition-none"
+        />
+      </summary>
+      <div className="ml-[11px] space-y-1 border-l border-neutral-200 pl-3">
+        {entries.map((entry) => (
+          <AuthoringToolActivity key={entry.tool.toolCallId} {...entry} announce={false} />
+        ))}
+      </div>
+    </details>
+  );
+};
+
 export const AuthoringToolActivity = ({
   tool,
   taskLabel,
+  announce = true,
   showCounts = true,
   showQueries = true,
   showSources = true,
   showDiagnostics = true,
 }: Pick<ToolActivity, "tool" | "taskLabel"> & {
+  announce?: boolean;
   showCounts?: boolean;
   showQueries?: boolean;
   showSources?: boolean;
@@ -545,11 +643,7 @@ export const AuthoringToolActivity = ({
   const topicCount = Number(synthesisMatch?.[2]);
   const currentTopic = synthesisMatch?.[3]?.trim();
   const synthesisCount = synthesisMatch ? `${assessedCount}/${topicCount}` : tool.display;
-  const incompletePersistedSynthesis =
-    tool.status === AUTHORING_TOOL_STATUS.COMPLETED &&
-    synthesisMatch !== null &&
-    assessedCount < topicCount;
-  const displayStatus = incompletePersistedSynthesis ? AUTHORING_TOOL_STATUS.STOPPED : tool.status;
+  const displayStatus = isIncomplete(tool) ? AUTHORING_TOOL_STATUS.STOPPED : tool.status;
   const synthesisProgress =
     synthesisMatch && topicCount > 0
       ? Math.min(100, Math.round((assessedCount / topicCount) * 100))
@@ -587,8 +681,8 @@ export const AuthoringToolActivity = ({
     <div className="space-y-0.5">
       <div
         data-testid={`course-authoring-tool-${tool.toolCallId}`}
-        role="status"
-        title={isWebToolActivity && tool.display !== label ? tool.display : undefined}
+        role={announce ? "status" : undefined}
+        title={isWebToolActivity && !isProblem && tool.display !== label ? tool.display : undefined}
         className={cn(ROW_CLASS, "text-neutral-600")}
       >
         {icon}
@@ -871,13 +965,31 @@ export const AuthoringActivityRail = ({
       .filter(({ tool }) => tool.status === AUTHORING_TOOL_STATUS.STARTED)
       .map(({ tool, sequence }) => ({
         sequence,
-        label: toolActivityLabel(tool, tool.status, t),
+        label: runningLabel(tool, t),
       })),
   ]
     .sort((left, right) => left.sequence - right.sequence)
     .at(-1)?.label;
+  if (!tasks.length && tools.length && tools.every(({ tool }) => isResearch(tool))) {
+    const summary = summarizeTools(tools, t);
+    workSummary = summary.label;
+    if (summary.warning) {
+      liveWorkTone = "neutral";
+      liveWorkIcon = <CircleAlert className="size-3.5 text-warning-600" />;
+    } else if (summary.running) {
+      liveWorkTone = "neutral";
+      liveWorkIcon = (
+        <LoaderCircle className="size-3.5 text-primary-700 motion-safe:animate-spin" />
+      );
+    }
+  }
   const needsAttention =
-    hasFailedWork || tasks.some((task) => task.status === AUTHORING_TASK_STATUS.WAITING_AUTHOR);
+    tasks.some(
+      (task) =>
+        task.status === AUTHORING_TASK_STATUS.FAILED ||
+        task.status === AUTHORING_TASK_STATUS.WAITING_AUTHOR,
+    ) ||
+    tools.some(({ tool }) => !isResearch(tool) && tool.status === AUTHORING_TOOL_STATUS.FAILED);
 
   const renderTask = (
     task: AuthoringTask,

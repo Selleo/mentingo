@@ -13,6 +13,7 @@ import {
   AUTHORING_SOURCE_STATUS,
   AUTHORING_TASK_STATUS,
 } from "./courseAuthoring.constants";
+import { parseGallery } from "./parseGallery";
 import {
   AUTHORING_OPERATION_TYPE,
   CURRICULUM_PREVIEW_STATUS,
@@ -746,10 +747,69 @@ const parseAssistantMessage = (record: AuthoringRecord): AssistantMessageView | 
     taskId: stringValue(record.payload.taskId),
     route,
     message,
+    ...(isObject(record.payload.imagePreview)
+      ? {
+          imagePreview: {
+            lessonIds: stringList(record.payload.imagePreview.lessonIds),
+            sourceVersionIds: stringList(record.payload.imagePreview.sourceVersionIds).slice(0, 12),
+            assetIds: stringList(record.payload.imagePreview.assetIds).slice(0, 12),
+          },
+        }
+      : {}),
     planSteps: stringList(record.payload.planSteps),
     partId: stringValue(record.payload.partId) ?? undefined,
   };
 };
+
+function parseImageLookup(value: unknown): Pick<QuestionView, "imageLookup"> {
+  if (!isObject(value)) return {};
+  if (Array.isArray(value.figures)) {
+    const figures = value.figures.slice(0, 12).flatMap((figure: unknown) => {
+      if (!isObject(figure)) return [];
+      const sectionId = stringValue(figure.sectionId);
+      const filename = stringValue(figure.filename);
+      if (!sectionId || !filename) return [];
+      const title = [filename, numberValue(figure.pageNumber), stringValue(figure.label)]
+        .filter(Boolean)
+        .join(" · ");
+      return [{ sectionId, title, recommended: figure.recommended === true }];
+    });
+    return { imageLookup: { figures } };
+  }
+  if (Array.isArray(value.lessonIds)) {
+    return {
+      imageLookup: {
+        lessonIds: value.lessonIds.filter((item): item is string => typeof item === "string"),
+      },
+    };
+  }
+  const query = stringValue(value.query);
+  const lessonId = stringValue(value.lessonId);
+  if (query && query.length <= (value.pageOnly === true ? 1600 : 240) && !lessonId) {
+    const rankedIds = Array.isArray(value.rankedIds)
+      ? value.rankedIds
+          .filter((id): id is number => typeof id === "number" && Number.isSafeInteger(id))
+          .slice(0, 6)
+      : undefined;
+    return {
+      imageLookup: {
+        query,
+        literalQuery: value.literalQuery === "true",
+        rankedIds,
+        gallery: parseGallery(value.gallery),
+        confirmSearch: value.confirmSearch === true,
+        fallbackCommons: value.fallbackCommons === true,
+      },
+    };
+  }
+  if (lessonId && !query) {
+    const previewPartId = stringValue(value.previewPartId);
+    if (value.purpose === "inspect" && previewPartId)
+      return { imageLookup: { lessonId, inspectPreviewPartId: previewPartId } };
+    return { imageLookup: { lessonId } };
+  }
+  return {};
+}
 
 /** Projects a normal author question; asset tasks remain a separate action path. */
 const parseQuestion = (
@@ -775,6 +835,7 @@ const parseQuestion = (
       null,
     revision,
     prompt,
+    ...parseImageLookup(record.payload.imageLookup),
     choices: questionChoices(record.payload.choices),
     capability:
       (record.payload.capability === "web_search" ||
@@ -1048,7 +1109,17 @@ export const projectWorkspaceRecords = (
 
       if (!question.answered) {
         const task = tasks.find((candidate) => candidate.taskId === question.taskId);
-        if (task && task.status !== AUTHORING_TASK_STATUS.WAITING_AUTHOR) return;
+        if (task && task.status !== AUTHORING_TASK_STATUS.WAITING_AUTHOR) {
+          const lookup = question.imageLookup;
+          if (
+            task.status !== AUTHORING_TASK_STATUS.SUPERSEDED ||
+            !lookup ||
+            !("query" in lookup) ||
+            !lookup.gallery?.length
+          )
+            return;
+          question.archived = true;
+        }
       }
 
       projection.questions.push(question);

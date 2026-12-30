@@ -1115,6 +1115,8 @@ export class CourseAuthoringApplyService {
             .attr("data-node-type", "image")
             .attr("data-src", resourceUrl)
             .attr("data-alt", node.attr("alt") ?? "");
+      const credit = input.commonsCredits?.[assetId];
+      if (!isAudio && credit) replacement.attr("data-commons-credit", credit);
       replacement.attr("data-resource-id", resource.id);
       const blockId = node.attr("data-authoring-block-id");
       if (blockId) replacement.attr("data-authoring-block-id", blockId);

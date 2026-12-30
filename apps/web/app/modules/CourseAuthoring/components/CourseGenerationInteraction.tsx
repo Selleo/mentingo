@@ -23,6 +23,16 @@ type Props = {
   composer: ReactNode;
 };
 
+function revealLatest(viewport: HTMLDivElement) {
+  const gallery = viewport.querySelector<HTMLElement>('[data-image-gallery="true"]');
+  if (!gallery) {
+    viewport.scrollTop = viewport.scrollHeight;
+    return;
+  }
+  const top = gallery.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
+  viewport.scrollTop += top;
+}
+
 /** Places the request, actionable results and composer in one reading order without dashboard rails. */
 export const CourseGenerationInteraction = ({
   hasExistingContent,
@@ -69,14 +79,14 @@ export const CourseGenerationInteraction = ({
   );
   useEffect(() => {
     const viewport = scrollRef.current;
-    if (viewport && followLatest.current) viewport.scrollTop = viewport.scrollHeight;
+    if (viewport && followLatest.current) revealLatest(viewport);
   }, [review, activityAndQuestions, history, activity]);
   useEffect(() => {
     const viewport = scrollRef.current;
     if (!viewport) return;
 
     const keepLatestVisible = () => {
-      if (followLatest.current) viewport.scrollTop = viewport.scrollHeight;
+      if (followLatest.current) revealLatest(viewport);
     };
     const resizeObserver =
       typeof ResizeObserver === "undefined" ? null : new ResizeObserver(keepLatestVisible);
@@ -130,7 +140,7 @@ export const CourseGenerationInteraction = ({
         <div className="relative flex min-h-0 flex-1">
           <div
             ref={scrollRef}
-            className="scrollbar-hide min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain pb-4"
+            className="scrollbar-hide min-h-0 flex-1 space-y-4 [container-type:inline-size] overflow-y-auto overscroll-contain pb-4"
             onScroll={(event) => {
               const viewport = event.currentTarget;
               followLatest.current =
