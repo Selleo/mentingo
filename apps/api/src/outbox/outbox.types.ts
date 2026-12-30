@@ -1,4 +1,4 @@
-import type { OUTBOX_HANDLER_DELIVERY_OUTCOMES } from "./outbox.constants";
+import type { OUTBOX_FAILURE_REASONS, OUTBOX_HANDLER_DELIVERY_OUTCOMES } from "./outbox.constants";
 import type { TSchema } from "@sinclair/typebox";
 import type { outboxEvents } from "src/storage/schema";
 
@@ -55,10 +55,13 @@ export type OutboxHandlerDeliveryOutcome =
 /** Identifies one dispatcher's claim on an event; writes made under a lost claim change nothing. */
 export type OutboxClaim = Pick<OutboxEnvelope, "id" | "claimId">;
 
-/** What is reported about an event that will not be retried; its payload can hold personal data. */
+export type OutboxFailureReason =
+  (typeof OUTBOX_FAILURE_REASONS)[keyof typeof OUTBOX_FAILURE_REASONS];
+
+/** What is reported about an event that will not be retried; its payload and error can hold personal data. */
 export type DeadOutboxEvent = Pick<
   typeof outboxEvents.$inferSelect,
-  "id" | "eventType" | "tenantId" | "lastError"
+  "id" | "eventType" | "tenantId"
 >;
 
 export type OutboxReleasedEvent = DeadOutboxEvent & { status: OutboxStatus };

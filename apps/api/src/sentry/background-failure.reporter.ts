@@ -3,7 +3,7 @@ import * as Sentry from "@sentry/node";
 import { QUEUE_NAMES } from "src/queue/queue.types";
 
 import type { Job } from "bullmq";
-import type { DeadOutboxEvent } from "src/outbox/outbox.types";
+import type { DeadOutboxEvent, OutboxFailureReason } from "src/outbox/outbox.types";
 
 /** Their errors can quote recipients or learner content, so only the error type is reported. */
 const QUEUES_WITH_PRIVATE_ERRORS: ReadonlySet<string> = new Set([
@@ -29,11 +29,15 @@ export function reportFailedJob(queueName: string, job: Job, error: Error) {
   });
 }
 
-export function reportDeadOutboxEvent({ id, eventType, tenantId, lastError }: DeadOutboxEvent) {
-  Sentry.captureException(new Error(`Outbox event ${eventType} is dead: ${lastError}`), {
-    tags: { outboxEvent: eventType, tenantId },
+/** Leaves the stored error out because it quotes handler errors, which can hold personal data. */
+export function reportDeadOutboxEvent(
+  { id, eventType, tenantId }: DeadOutboxEvent,
+  failureReason: OutboxFailureReason,
+) {
+  Sentry.captureException(new Error(`Outbox event ${eventType} is dead: ${failureReason}`), {
+    tags: { outboxEvent: eventType, failureReason, tenantId },
     extra: { eventId: id },
-    fingerprint: ["dead-outbox-event", eventType],
+    fingerprint: ["dead-outbox-event", eventType, failureReason],
   });
 }
 

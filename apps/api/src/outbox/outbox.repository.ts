@@ -147,7 +147,6 @@ export class OutboxRepository {
         id: outboxEvents.id,
         eventType: outboxEvents.eventType,
         tenantId: outboxEvents.tenantId,
-        lastError: outboxEvents.lastError,
         status: outboxEvents.status,
       });
   }

@@ -12,7 +12,11 @@ import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { outboxDeliveryAls } from "./outbox-delivery-als.store";
 import { OutboxEventHandlerRegistry } from "./outbox-event-handler-registry";
-import { OUTBOX_HANDLER_DELIVERY_OUTCOMES, OUTBOX_MAX_ATTEMPTS } from "./outbox.constants";
+import {
+  OUTBOX_FAILURE_REASONS,
+  OUTBOX_HANDLER_DELIVERY_OUTCOMES,
+  OUTBOX_MAX_ATTEMPTS,
+} from "./outbox.constants";
 import { OutboxRepository } from "./outbox.repository";
 import { OUTBOX_STATUSES } from "./outbox.types";
 import { toOutboxErrorMessage } from "./utils/outbox-error.utils";
@@ -86,7 +90,7 @@ export class OutboxDispatcherService {
     const releasedEvents = await this.outboxRepository.releaseStalledClaims(tenantId);
     releasedEvents
       .filter(({ status }) => status === OUTBOX_STATUSES.DEAD)
-      .forEach(reportDeadOutboxEvent);
+      .forEach((event) => reportDeadOutboxEvent(event, OUTBOX_FAILURE_REASONS.CLAIM_ABANDONED));
 
     let event = await this.outboxRepository.claimNextDueEvent(tenantId);
 
@@ -237,13 +241,12 @@ export class OutboxDispatcherService {
       lastError,
     });
 
-    if (isRecorded) reportDeadOutboxEvent({ ...event, lastError });
+    if (isRecorded) reportDeadOutboxEvent(event, OUTBOX_FAILURE_REASONS.INVALID_PAYLOAD);
   }
 
   /** The attempt that reaches the limit marks the event dead, so it is never claimed again. */
   private async recordFailedAttempt(event: OutboxEnvelope, error: unknown): Promise<void> {
     const attemptCount = event.attemptCount + 1;
-    const lastError = toOutboxErrorMessage(error);
 
     const status =
       attemptCount >= OUTBOX_MAX_ATTEMPTS ? OUTBOX_STATUSES.DEAD : OUTBOX_STATUSES.FAILED;
@@ -251,10 +254,10 @@ export class OutboxDispatcherService {
     const isRecorded = await this.outboxRepository.recordFailedAttempt(event, {
       status,
       attemptCount,
-      lastError,
+      lastError: toOutboxErrorMessage(error),
     });
 
     if (isRecorded && status === OUTBOX_STATUSES.DEAD)
-      reportDeadOutboxEvent({ ...event, lastError });
+      reportDeadOutboxEvent(event, OUTBOX_FAILURE_REASONS.DELIVERY_FAILED);
   }
 }
