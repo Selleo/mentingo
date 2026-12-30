@@ -32,6 +32,7 @@ export class GlobalSearchController {
         type: "query",
         name: "searchQuery",
         schema: globalSearchQuerySchema.properties.searchQuery,
+        required: true,
       },
       { type: "query", name: "language", schema: supportedLanguagesSchema },
       { type: "query", name: "mode", schema: globalSearchQuerySchema.properties.mode },

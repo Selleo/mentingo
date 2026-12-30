@@ -144,6 +144,16 @@ describe("GlobalSearchController (e2e)", () => {
     await settingsFactory.create({ userId: null });
   });
 
+  it("rejects a request without a search query", async () => {
+    const cookie = await createAdminCookie();
+
+    await request(app.getHttpServer())
+      .get("/api/global-search")
+      .query({ language: SUPPORTED_LANGUAGES.EN })
+      .set("Cookie", cookie)
+      .expect(400);
+  });
+
   it("returns categories that match the search query", async () => {
     const cookie = await createAdminCookie();
     const category = await categoryFactory.create({ title: "Searchable category" });

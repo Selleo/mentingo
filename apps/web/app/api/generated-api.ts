@@ -51602,9 +51602,9 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
      * @request GET:/api/global-search
      */
     globalSearchControllerSearch: (
-      query?: {
+      query: {
         /** @maxLength 500 */
-        searchQuery?: string;
+        searchQuery: string;
         /** @default "en" */
         language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
         mode?: "keyword" | "hybrid";
