@@ -17,7 +17,7 @@ describe("OutboxDispatcherService", () => {
       claimId: "claim",
     };
     const outboxRepository = {
-      releaseStalledClaims: jest.fn(),
+      releaseStalledClaims: jest.fn().mockResolvedValue([]),
       claimNextDueEvent: jest
         .fn()
         .mockResolvedValueOnce(event)
@@ -84,7 +84,7 @@ describe("OutboxDispatcherService", () => {
       releaseStalledClaims: jest
         .fn()
         .mockRejectedValueOnce(new Error("connection reset"))
-        .mockResolvedValue(undefined),
+        .mockResolvedValue([]),
       claimNextDueEvent: jest.fn().mockResolvedValueOnce(event).mockResolvedValue(null),
       markPublished: jest.fn(),
     };

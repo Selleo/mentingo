@@ -81,9 +81,9 @@
     "unavailable": "Osoba"
   },
   "aiChatGuidance": {
-    "productAnalytics": "Treść rozmów może być analizowana przez dostawcę platformy, aby lepiej poznać potrzeby użytkowników i rozwijać platformę.",
+    "productAnalytics": "Treść zapytań może być analizowana przez dostawcę platformy Mentingo w celu identyfikowania potrzeb użytkowników oraz doskonalenia i rozwijania funkcjonalności platformy. Szczegółowe informacje dotyczące zasad przetwarzania danych osobowych dostępne są w Polityce prywatności.",
     "label": "Wskazówki dotyczące czatu AI",
-    "message": "Zalecamy sprawdzanie poprawności odpowiedzi i unikanie podawania informacji wrażliwych."
+    "message": "Korzystasz z asystenta opartego na sztucznej inteligencji, niezależnie od powyższego generowane odpowiedzi mogą zawierać błędy, dlatego zalecamy ich weryfikację. Zalecamy nie wprowadzać do asystenta danych osobowych, informacji poufnych ani informacji stanowiących tajemnicę przedsiębiorstwa."
   },
   "creator": {
     "previewChanged": "Szkic się zmienił. Sprawdź bieżący podgląd przed zapisem.",
@@ -1379,12 +1379,7 @@
     "reports": "Raporty",
     "leaderboards": "Rankingi",
     "gamification": "Grywalizacja",
-    "forum": "Forum",
-    "aiMentorCard": {
-      "title": "Ćwicz z Mentorem AI",
-      "description": "Przećwicz trudną rozmowę, zanim się odbędzie.",
-      "action": "Zacznij"
-    }
+    "forum": "Forum"
   },
   "microsoftCalendar": {
     "title": "Kalendarz Microsoft",
@@ -2577,8 +2572,7 @@
       "completed": "Ukończone",
       "enrolled": "Zapisane",
       "noData": "Brak danych",
-      "downloadReport": "Pobierz raport",
-      "downloadingReport": "Pobieranie raportu..."
+      "downloadReport": "Pobierz raport"
     },
     "toast": {
       "reportDownloadSuccess": "Raport został pobrany pomyślnie",
@@ -6485,6 +6479,7 @@
       }
     },
     "image": {
+      "credits": "Źródła ilustracji",
       "ariaLabel": {
         "drag": "Przeciągnij obraz",
         "remove": "Usuń obraz"
@@ -7508,7 +7503,7 @@
     },
     "about": {
       "descriptionTitle": "Opis kursu",
-      "learningOutcomesTitle": "Efekty nauki",
+      "learningOutcomesTitle": "Czego się nauczysz",
       "empty": "Ten kurs nie ma jeszcze opisu ani efektów nauki.",
       "editDescription": "Edytuj opis kursu"
     },
@@ -7527,6 +7522,25 @@
     }
   },
   "courseAuthoring": {
+    "images": {
+      "confirmQuery": "Proponowana fraza",
+      "searchImages": "Szukaj grafik",
+      "previewLabel": "Tylko podgląd",
+      "review": "Sprawdź prawa do grafik",
+      "reviewNotice": "Potwierdź, że możesz użyć każdej z poniższych grafik w kursie.",
+      "permissionNotice": "Nie udało się potwierdzić licencji. Potwierdź, że masz prawo użyć tej grafiki w kursie.",
+      "permissionConfirm": "Mam prawo użyć tej grafiki. Dodaj ją",
+      "selectedImage": "Wybrano grafikę",
+      "skippedImage": "Pominięto wybór grafiki",
+      "previewOnly": "Te grafiki możesz obejrzeć. Jeśli masz prawo użyć którejś z nich, prześlij ją jako plik.",
+      "confirmRights": "Potwierdzam prawa do użycia. Załącz",
+      "recommended": "Polecana",
+      "attach": "Dołącz",
+      "empty": "Brak obrazów spełniających kryteria.",
+      "failed": "Nie udało się pobrać lub zweryfikować obrazu. Wybierz inny.",
+      "preparing": "Przygotowuję wybraną grafikę…",
+      "loading": "Szukam grafik…"
+    },
     "draft": {
       "starting": "Otwieramy szkic…",
       "startFailed": "Nie udało się otworzyć szkicu kursu.",
@@ -7614,10 +7628,16 @@
       "lessonCount_other": "Lekcje: {{count}}"
     },
     "reviewMode": {
+      "showLess": "Pokaż mniej",
+      "linkedHint": "Powiązane zmiany wybierasz razem.",
+      "removalCount": "Elementy do usunięcia po zastosowaniu zmian: {{count}}",
+      "excludedCount": "Propozycje do odrzucenia po zastosowaniu zmian: {{count}}",
+      "excluded": "Wykluczono",
+      "partialSelection": "Uwzględniono częściowo",
       "requestChanges": "Poproś o zmiany",
       "closeRevisionForm": "Zamknij prośbę",
       "revisionHeading": "Co AI ma zmienić?",
-      "revisionHint": "Opisz zmiany w całym szkicu. Wyślij jedną prośbę, gdy skończysz przegląd.",
+      "revisionHint": "Uwagi dotyczą tylko oczekujących propozycji. Aby rozbudować kurs lub zmienić jego strukturę, napisz na głównym czacie.",
       "revisionPlaceholder": "Na przykład: zachowaj przykład, skróć wstęp i zmień ostatnie pytanie quizu.",
       "submitRevision": "Popraw szkic",
       "summaryLine_one": "Zmiany: {{count}} · nic nie zostanie zapisane, dopóki nie zastosujesz",
@@ -7717,17 +7737,6 @@
       "autonomous": "Autopilot",
       "autonomousDescription": "Dopytuje o Twoje potrzeby, a potem automatycznie zatwierdza i wprowadza zmiany."
     },
-    "reasoning": {
-      "title": "Poziom rozumowania",
-      "low": "Szybko",
-      "medium": "Zrównoważenie",
-      "high": "Dokładnie",
-      "control": "Poziom rozumowania: {{level}}",
-      "position": "{{level}}, {{position}} z {{total}}",
-      "lowDescription": "Szybkie odpowiedzi przy drobnych zmianach i prostych pytaniach.",
-      "mediumDescription": "Łączy szybkość i dokładność przy większości zmian w kursie.",
-      "highDescription": "Poświęca więcej czasu na złożone zmiany struktury i rozbudowane lekcje."
-    },
     "title": "Tworzenie kursu z AI",
     "conversation": {
       "resize": "Zmień rozmiar panelu",
@@ -7745,6 +7754,19 @@
         "stopped": "Zatrzymany",
         "discarded": "Odrzucony"
       },
+      "activity": {
+        "done": "Sprawdzanie zakończone",
+        "partialSearch": "Część źródeł była niedostępna",
+        "searchDone": "Wyszukiwanie w sieci zakończone",
+        "reviewing": "Przeglądam źródła",
+        "stopped": "Sprawdzanie przerwane"
+      },
+      "proposalReviewTool": {
+        "started": "Sprawdzam proponowane zmiany",
+        "completed": "Sprawdzono proponowane zmiany",
+        "failed": "Nie udało się sprawdzić proponowanych zmian",
+        "stopped": "Przerwano sprawdzanie proponowanych zmian"
+      },
       "webSearchTool": {
         "started": "Przeszukiwanie internetu",
         "completed": "Przeszukano internet",
@@ -7761,6 +7783,9 @@
       "toolFindingCount": "Ustalenia: {{count}}",
       "opening": "Otwieranie kursu…",
       "back": "Wróć do kursu",
+      "jumpToLatest": "Wróć do najnowszej wiadomości",
+      "createHint": "Opisz temat, odbiorców i to, co mają przećwiczyć. Możesz tu też przeciągnąć pliki.",
+      "editHint": "Podaj nazwę lekcji i opisz zmianę lub wybierz zakres w menu narzędzi.",
       "emptyCreate": "Co chcesz utworzyć?",
       "emptyEdit": "Co chcesz zmienić?",
       "intro": "Opisz, czego potrzebujesz. Przejrzyj zmiany przed zastosowaniem.",
@@ -7816,7 +7841,7 @@
       "edited": "Twój edytowany szkic jest gotowy do przeglądu.",
       "unsupported": "Niektórych zapisanych zmian nie można wyświetlić. Odśwież, aby pobrać najnowszą wersję.",
       "earlierRequests": "Wcześniejsze prośby ({{count}})",
-      "webSearchPrompt": "Szukać w internecie?",
+      "webSearchPrompt": "Włączyć wyszukiwanie w internecie?",
       "deepResearchPrompt": "Włączyć pogłębiony research?",
       "allow": "Zezwól",
       "skip": "Pomiń",
@@ -8142,6 +8167,7 @@
       "invalidCommand": "To się nie udało. Przywrócono najnowszą wersję czatu.",
       "invalidExportValue": "Niektóre zmiany zawierają wartości, których kurs nie obsługuje. Poproś AI o ich aktualizację.",
       "invalidFieldBaseline": "Pole zostało zmienione po Twoim przeglądzie. Sprawdź najnowszą wersję.",
+      "mentorEmbeddingQuotaExceeded": "Wyczerpano limit u dostawcy AI. Poproś administratora o sprawdzenie limitu, zanim ponowisz przygotowanie materiałów AI Mentora.",
       "invalidMentorMaterial": "Brakuje części materiałów AI Mentora albo nie masz już do nich dostępu.",
       "invalidOperations": "Niektórych proponowanych zmian nie można zastosować. Poproś AI o ich aktualizację.",
       "invalidReorder": "Proponowana kolejność nie pasuje do obecnego kursu. Poproś AI o jej aktualizację.",
@@ -11415,6 +11441,7 @@
       "alreadyOnNewestVersion": "Korzystasz już z najnowszej wersji tego kursu.",
       "alreadyOnNewerVersion": "Korzystasz już z tej wersji kursu lub nowszej.",
       "learnerCompletedVersion": "Ukończyłeś tę wersję kursu, więc zostaje ona zachowana.",
+      "quizAwaitingReview": "Twój quiz czeka na ocenę. Wersję kursu zmienisz po jego ocenieniu.",
       "courseNotFound": "Nie znaleziono kursu.",
       "draftNotFound": "Ten kurs nie ma szkicu.",
       "draftRequired": "Uczestnicy rozpoczęli tę wersję. Zmiany trafiają do szkicu kolejnej wersji.",

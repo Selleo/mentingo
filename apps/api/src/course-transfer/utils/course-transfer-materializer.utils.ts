@@ -32,6 +32,7 @@ import type {
   CourseTransferResourceCollection,
   GetTargetResourceEntityIdParams,
   GetTargetScormPackageEntityIdParams,
+  ResourceEntityInsert,
   SourceSnapshot,
   SyncFillInTheBlanksQuestionReferencesParams,
 } from "src/course-transfer/types/course-transfer-graph.types";
@@ -244,6 +245,14 @@ export const groupReferencesBySourceResourceId = (
   return resourceBySourceId;
 };
 
+/** What a resource link joins; two links with the same key are the same link. */
+export const getResourceRelationKey = ({
+  resourceId,
+  entityType,
+  entityId,
+  relationshipType,
+}: ResourceEntityInsert) => [resourceId, entityType, entityId, relationshipType].join(":");
+
 /** A draft keeps the lineage of the version it copies; any other copy starts new lineages. */
 export const copiedLineage = (
   mode: CourseTransferContentCopyMode,
@@ -265,7 +274,7 @@ export const shouldCopyLesson = (
     .exhaustive();
 
 /**
- * A mirrored chapter or lesson shares its source's lineage, so the receiving course's versions
+ * A mirrored chapter, lesson or question shares its source's lineage, so the receiving course's versions
  * line up the same way the source's do. Archives made before versioning carry no lineage.
  */
 export const mirroredLineage = (sourceLineageId: UUIDType | undefined): { lineageId?: UUIDType } =>

@@ -176,6 +176,7 @@ export const CourseGenerationDrawer = ({
 
   return (
     <CourseAuthoringDrawer
+      courseLayout
       open={open}
       onOpenChange={onOpenChange}
       title={t("courseAuthoring.title")}

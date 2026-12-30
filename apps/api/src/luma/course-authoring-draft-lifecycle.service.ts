@@ -75,7 +75,7 @@ export class CourseAuthoringDraftLifecycleService {
     }
   }
 
-  /** Verifies contiguous producer events and commits the cursor after durable queue handoff. */
+  /** Acknowledge only after rereading the durable cursor for this binding. */
   async replayDelivery(tenantId: string, sessionId: string, bindingId: string, through: number) {
     for (let page = 0; page <= 10; page++) {
       const draft = await this.courseAuthoringDraftRepository.forDelivery(

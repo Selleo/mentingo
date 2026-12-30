@@ -38277,6 +38277,40 @@ export interface GetEndedPageResponse {
   };
 }
 
+export interface ListDeadOutboxEventsResponse {
+  data: {
+    /** @format uuid */
+    id: string;
+    eventType: string;
+    failureReason: "delivery-failed" | "invalid-payload" | "claim-abandoned";
+    /** @format uuid */
+    tenantId: string;
+    tenantName: string;
+    createdAt: string;
+    diedAt: string;
+  }[];
+  pagination: {
+    totalItems: number;
+    page: number;
+    perPage: number;
+  };
+  appliedFilters?: object;
+}
+
+export interface ReplayDeadOutboxEventsBody {
+  /**
+   * @maxItems 100
+   * @minItems 1
+   */
+  eventIds: string[];
+}
+
+export interface ReplayDeadOutboxEventsResponse {
+  data: {
+    replayedEventIds: string[];
+  };
+}
+
 export interface GetUserGamificationProfileResponse {
   data: {
     /** @format uuid */
@@ -51568,9 +51602,9 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
      * @request GET:/api/global-search
      */
     globalSearchControllerSearch: (
-      query?: {
+      query: {
         /** @maxLength 500 */
-        searchQuery?: string;
+        searchQuery: string;
         /** @default "en" */
         language?: "en" | "pl" | "de" | "lt" | "cs" | "es" | "fr";
         mode?: "keyword" | "hybrid";
@@ -54626,6 +54660,51 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
     /**
      * No description
      *
+     * @name DeadOutboxEventsControllerListDeadOutboxEvents
+     * @request GET:/api/super-admin/dead-outbox-events
+     */
+    deadOutboxEventsControllerListDeadOutboxEvents: (
+      query?: {
+        /** @min 1 */
+        page?: number;
+        /**
+         * @min 1
+         * @max 100
+         */
+        perPage?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<ListDeadOutboxEventsResponse, any>({
+        path: `/api/super-admin/dead-outbox-events`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name DeadOutboxEventsControllerReplayDeadOutboxEvents
+     * @request POST:/api/super-admin/dead-outbox-events/replay
+     */
+    deadOutboxEventsControllerReplayDeadOutboxEvents: (
+      data: ReplayDeadOutboxEventsBody,
+      params: RequestParams = {},
+    ) =>
+      this.request<ReplayDeadOutboxEventsResponse, any>({
+        path: `/api/super-admin/dead-outbox-events/replay`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
      * @name GamificationControllerGetUserGamificationProfile
      * @request GET:/api/gamification/users/{userId}
      */
@@ -55089,6 +55168,20 @@ export class API<SecurityDataType extends unknown> extends HttpClient<SecurityDa
       this.request<void, any>({
         path: `/api/analytics/active-users`,
         method: "GET",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name CourseAuthoringControllerGetAuthoringCover
+     * @request GET:/api/luma/authoring/courses/{courseId}/cover
+     */
+    courseAuthoringControllerGetAuthoringCover: (courseId: string, params: RequestParams = {}) =>
+      this.request<File, any>({
+        path: `/api/luma/authoring/courses/${courseId}/cover`,
+        method: "GET",
+        format: "blob",
         ...params,
       }),
 

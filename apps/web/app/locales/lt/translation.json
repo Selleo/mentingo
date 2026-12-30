@@ -81,9 +81,9 @@
     "unavailable": "Asmuo"
   },
   "aiChatGuidance": {
-    "productAnalytics": "Platformos teikėjas gali analizuoti pokalbių turinį, kad geriau suprastų naudotojų poreikius ir tobulintų platformą.",
+    "productAnalytics": "Užklausų turinį gali analizuoti Mentingo platformos teikėjas, siekdamas nustatyti naudotojų poreikius bei tobulinti ir plėtoti platformos funkcijas. Išsamią informaciją apie asmens duomenų tvarkymą rasite Privatumo politikoje.",
     "label": "DI pokalbio patarimai",
-    "message": "Rekomenduojame tikrinti atsakymų tikslumą ir neįvesti neskelbtinos informacijos."
+    "message": "Naudojatės dirbtiniu intelektu grindžiamu asistentu. Sugeneruotuose atsakymuose gali būti klaidų, todėl rekomenduojame juos patikrinti. Rekomenduojame į asistentą neįvesti asmens duomenų, konfidencialios informacijos ar informacijos, sudarančios komercinę paslaptį."
   },
   "creator": {
     "previewChanged": "Juodraštis pasikeitė. Prieš taikydami patikrinkite naujausią peržiūrą.",
@@ -1373,12 +1373,7 @@
     "reports": "Ataskaitos",
     "leaderboards": "Lyderių lentelės",
     "gamification": "Žaidybinimas",
-    "forum": "Forumas",
-    "aiMentorCard": {
-      "title": "Treniruokitės su DI mentoriumi",
-      "description": "Parepetuokite sudėtingą pokalbį iš anksto.",
-      "action": "Pradėti"
-    }
+    "forum": "Forumas"
   },
   "microsoftCalendar": {
     "title": "Microsoft kalendorius",
@@ -2332,8 +2327,7 @@
       "completed": "Baigta",
       "enrolled": "Užsiregistravo",
       "noData": "Nėra duomenų",
-      "downloadReport": "Atsisiųskite ataskaitą",
-      "downloadingReport": "Atsisiunčiama ataskaita..."
+      "downloadReport": "Atsisiųskite ataskaitą"
     },
     "toast": {
       "reportDownloadSuccess": "Ataskaita sėkmingai atsisiųsta",
@@ -6169,6 +6163,7 @@
       }
     },
     "image": {
+      "credits": "Iliustracijų šaltiniai",
       "ariaLabel": {
         "drag": "Vilkite paveikslėlį",
         "remove": "Pašalinti paveikslėlį"
@@ -7446,7 +7441,7 @@
     },
     "about": {
       "descriptionTitle": "Kurso aprašymas",
-      "learningOutcomesTitle": "Mokymosi rezultatai",
+      "learningOutcomesTitle": "Ko išmoksite",
       "empty": "Šis kursas dar neturi aprašymo ar mokymosi rezultatų.",
       "editDescription": "Redaguoti kurso aprašymą"
     },
@@ -7465,6 +7460,25 @@
     }
   },
   "courseAuthoring": {
+    "images": {
+      "confirmQuery": "Siūloma vaizdų paieška",
+      "searchImages": "Ieškoti vaizdų",
+      "previewLabel": "Tik peržiūra",
+      "review": "Patikrinkite naudojimo teises",
+      "reviewNotice": "Patvirtinkite, kad turite leidimą kurse naudoti kiekvieną toliau pateiktą vaizdą.",
+      "permissionNotice": "Nepavyko patvirtinti licencijos. Patvirtinkite, kad turite teisę naudoti šį vaizdą kurse.",
+      "permissionConfirm": "Turiu leidimą. Naudoti vaizdą",
+      "selectedImage": "Vaizdas pasirinktas",
+      "skippedImage": "Pasirinkimas praleistas",
+      "previewOnly": "Šie vaizdai skirti peržiūrai. Jei turite leidimą naudoti vaizdą, įkelkite failą.",
+      "confirmRights": "Teisės patikrintos. Pridėti",
+      "recommended": "Rekomenduojama",
+      "attach": "Pridėti",
+      "empty": "Tinkamų vaizdų nerasta.",
+      "failed": "Vaizdo nepavyko įkelti arba patikrinti. Bandykite kitą.",
+      "preparing": "Ruošiamas pasirinktas vaizdas…",
+      "loading": "Ieškoma vaizdų…"
+    },
     "draft": {
       "starting": "Atidaromas juodraštis…",
       "startFailed": "Nepavyko atidaryti kurso juodraščio.",
@@ -7552,10 +7566,16 @@
       "lessonCount_other": "Pamokos: {{count}}"
     },
     "reviewMode": {
+      "showLess": "Rodyti mažiau",
+      "linkedHint": "Susiję pakeitimai pasirenkami kartu.",
+      "removalCount": "Taikant pakeitimus bus ištrinta elementų: {{count}}",
+      "excludedCount": "Taikant pakeitimus bus atmesta pasiūlymų: {{count}}",
+      "excluded": "Neįtraukta",
+      "partialSelection": "Iš dalies įtraukta",
       "requestChanges": "Prašyti pakeitimų",
       "closeRevisionForm": "Uždaryti prašymą",
       "revisionHeading": "Ką DI turėtų pakeisti?",
-      "revisionHint": "Aprašykite pageidaujamus viso juodraščio pakeitimus. Baigę peržiūrą išsiųskite vieną prašymą.",
+      "revisionHint": "Bus keičiami tik laukiantys pasiūlymai. Jei norite išplėsti kursą arba pakeisti jo struktūrą, naudokite pagrindinį pokalbį.",
       "revisionPlaceholder": "Pavyzdžiui: palikti pavyzdį, sutrumpinti įvadą ir pakeisti paskutinį klausimą.",
       "submitRevision": "Taisyti juodraštį",
       "summaryLine_one": "Pakeitimai: {{count}} · niekas neišsaugoma, kol nepritaikysite",
@@ -7655,17 +7675,6 @@
       "autonomous": "Autopilotas",
       "autonomousDescription": "Patikslina jūsų poreikius, tada automatiškai patvirtina ir pritaiko pakeitimus."
     },
-    "reasoning": {
-      "title": "Mąstymo lygis",
-      "low": "Greitai",
-      "medium": "Subalansuotai",
-      "high": "Išsamiai",
-      "control": "Mąstymo lygis: {{level}}",
-      "position": "{{level}}, {{position}} iš {{total}}",
-      "lowDescription": "Greiti atsakymai smulkiems pakeitimams ir paprastiems klausimams.",
-      "mediumDescription": "Suderina greitį ir gilumą daugumai kurso pakeitimų.",
-      "highDescription": "Skiria daugiau laiko sudėtingiems struktūros pakeitimams ir išsamioms pamokoms."
-    },
     "title": "Kurso kūrimas su DI",
     "conversation": {
       "resize": "Keisti skydelio dydį",
@@ -7683,6 +7692,19 @@
         "stopped": "Sustabdytas",
         "discarded": "Atmestas"
       },
+      "activity": {
+        "done": "Patikra baigta",
+        "partialSearch": "Kai kurie šaltiniai buvo nepasiekiami",
+        "searchDone": "Paieška internete baigta",
+        "reviewing": "Peržiūriu šaltinius",
+        "stopped": "Patikra sustabdyta"
+      },
+      "proposalReviewTool": {
+        "started": "Tikrinami siūlomi pakeitimai",
+        "completed": "Siūlomi pakeitimai patikrinti",
+        "failed": "Nepavyko patikrinti siūlomų pakeitimų",
+        "stopped": "Siūlomų pakeitimų tikrinimas sustabdytas"
+      },
       "webSearchTool": {
         "started": "Ieškoma internete",
         "completed": "Paieška internete baigta",
@@ -7699,6 +7721,9 @@
       "toolFindingCount": "Įžvalgos: {{count}}",
       "opening": "Atidaromas kursas…",
       "back": "Grįžti į kursą",
+      "jumpToLatest": "Grįžti prie naujausio pranešimo",
+      "createHint": "Aprašykite temą, kam skirtas kursas ir ką dalyviai turėtų praktikuoti. Čia galite nuvilkti failus.",
+      "editHint": "Nurodykite pamoką ir aprašykite pakeitimą arba pasirinkite apimtį įrankių meniu.",
       "emptyCreate": "Ką norite sukurti?",
       "emptyEdit": "Ką norite pakeisti?",
       "intro": "Aprašykite poreikį. Prieš pritaikydami pakeitimus juos peržiūrėkite.",
@@ -7754,7 +7779,7 @@
       "edited": "Jūsų redaguotas juodraštis paruoštas peržiūrai.",
       "unsupported": "Kai kurių išsaugotų pakeitimų nepavyksta parodyti. Įkelkite naujausią versiją.",
       "earlierRequests": "Ankstesnės užklausos ({{count}})",
-      "webSearchPrompt": "Ieškoti internete?",
+      "webSearchPrompt": "Įjungti paiešką internete?",
       "deepResearchPrompt": "Įjungti išsamų tyrimą?",
       "allow": "Leisti",
       "skip": "Praleisti",
@@ -8078,6 +8103,7 @@
       "invalidCommand": "Nepavyko. Atkurta naujausia pokalbio versija.",
       "invalidExportValue": "Kai kuriuose pakeitimuose yra reikšmių, kurių kursas negali naudoti. Paprašykite DI juos atnaujinti.",
       "invalidFieldBaseline": "Laukas buvo pakeistas po jūsų peržiūros. Peržiūrėkite naujausią versiją.",
+      "mentorEmbeddingQuotaExceeded": "Pasiektas DI paslaugų teikėjo limitas. Prieš bandydami dar kartą paruošti DI mentoriaus medžiagą, paprašykite administratoriaus patikrinti limitą.",
       "invalidMentorMaterial": "Trūksta dalies DI mentoriaus medžiagos arba nebeturite prieigos prie jos.",
       "invalidOperations": "Kai kurių siūlomų pakeitimų pritaikyti negalima. Paprašykite DI juos atnaujinti.",
       "invalidReorder": "Siūloma tvarka neatitinka dabartinio kurso. Paprašykite DI ją atnaujinti.",
@@ -11330,6 +11356,7 @@
       "alreadyOnNewestVersion": "Jau naudojate naujausią šio kurso versiją.",
       "alreadyOnNewerVersion": "Jau naudojate šią arba naujesnę šio kurso versiją.",
       "learnerCompletedVersion": "Baigėte šią kurso versiją, todėl ji išlieka.",
+      "quizAwaitingReview": "Jūsų pateiktas testas laukia įvertinimo. Versiją galėsite pakeisti, kai jis bus įvertintas.",
       "courseNotFound": "Kursas nerastas.",
       "draftNotFound": "Šis kursas neturi juodraščio.",
       "draftRequired": "Besimokantieji pradėjo šią versiją. Pakeitimai patenka į kitos versijos juodraštį.",

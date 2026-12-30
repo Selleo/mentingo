@@ -1,10 +1,10 @@
 /** Handles durable producer requests for fenced, unattended export application. */
 import { ForbiddenException, Inject, Injectable, Logger } from "@nestjs/common";
-import { Worker } from "bullmq";
 import { and, eq, isNull } from "drizzle-orm";
 
 import { DatabasePg } from "src/common";
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { DB } from "src/storage/db/db.providers";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 import { users } from "src/storage/schema";
@@ -18,7 +18,7 @@ import type { CourseAuthoringAutonomousApplyJob } from "src/queue/queue.types";
 @Injectable()
 export class CourseAuthoringAutonomousWorker implements OnModuleDestroy {
   private readonly logger = new Logger(CourseAuthoringAutonomousWorker.name);
-  private readonly worker: Worker<CourseAuthoringAutonomousApplyJob>;
+  private readonly worker: FailureReportingWorker<CourseAuthoringAutonomousApplyJob>;
 
   constructor(
     queue: QueueService,
@@ -27,7 +27,7 @@ export class CourseAuthoringAutonomousWorker implements OnModuleDestroy {
     private readonly courseAuthoringSessionService: CourseAuthoringSessionService,
     @Inject(DB) private readonly db: DatabasePg,
   ) {
-    this.worker = new Worker<CourseAuthoringAutonomousApplyJob>(
+    this.worker = new FailureReportingWorker<CourseAuthoringAutonomousApplyJob>(
       QUEUE_NAMES.COURSE_AUTHORING_AUTONOMOUS,
       (job) => this.handleJob(job.data, tenants),
       { connection: queue.getConnection(), concurrency: 2 },

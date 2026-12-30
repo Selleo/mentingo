@@ -1,5 +1,5 @@
 {
-  "id": "7d7c1861-cc8c-46f4-a3f4-9fe2f79e47de",
+  "id": "740fee4d-a8b7-4b30-8750-9836ab656298",
   "prevId": "b8f01258-f8f5-4379-895e-fbf3ee5212a8",
   "version": "7",
   "dialect": "postgresql",
@@ -9421,12 +9421,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "delivery_binding_id": {
-          "name": "delivery_binding_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "cursor_sequence": {
           "name": "cursor_sequence",
           "type": "integer",
@@ -9803,12 +9797,6 @@
         },
         "luma_session_id": {
           "name": "luma_session_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "delivery_binding_id": {
-          "name": "delivery_binding_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
@@ -27628,6 +27616,13 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
+        "lineage_id": {
+          "name": "lineage_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
         "assessment_id": {
           "name": "assessment_id",
           "type": "uuid",
@@ -27725,6 +27720,27 @@
           "columns": [
             {
               "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "assessment_questions_tenant_id_lineage_id_idx": {
+          "name": "assessment_questions_tenant_id_lineage_id_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lineage_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"

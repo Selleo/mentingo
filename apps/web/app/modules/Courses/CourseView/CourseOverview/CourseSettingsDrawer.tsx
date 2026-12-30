@@ -1,5 +1,4 @@
 import { Settings } from "lucide-react";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -9,9 +8,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "~/components/ui/sheet";
-import { TabNav, TabNavItem } from "~/components/ui/tab-nav";
 import CoursePricing from "~/modules/Admin/EditCourse/CoursePricing/CoursePricing";
-import { CourseSettingsSwitches } from "~/modules/Admin/EditCourse/CourseSettings/components/CourseSettingsSwitches";
 import CourseStatus from "~/modules/Admin/EditCourse/CourseStatus/CourseStatus";
 import { EDIT_COURSE_TABS } from "~/modules/Admin/EditCourse/EditCourse.types";
 import { useEditCourseTabs } from "~/modules/Admin/EditCourse/hooks/useEditCourseTabs";
@@ -24,14 +21,12 @@ import CourseSettingsSharingTab from "./CourseSettingsSharingTab";
 import type { SupportedLanguages } from "@repo/shared";
 import type { CourseStatus as CourseStatusValue } from "~/api/queries/useCourses";
 
-const SETTINGS_TABS = {
-  SETTINGS: "settings",
+const SETTINGS_SECTIONS = {
   STATUS: "status",
+  ARCHIVE: "archive",
   PRICING: "pricing",
   SHARING: "sharing",
 } as const;
-
-type SettingsTab = (typeof SETTINGS_TABS)[keyof typeof SETTINGS_TABS];
 
 type CourseSettingsDrawerProps = {
   courseId: string;
@@ -61,27 +56,10 @@ export default function CourseSettingsDrawer({
   unsupportedLessonCount,
 }: CourseSettingsDrawerProps) {
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState<SettingsTab>(
-    isSharedCourse ? SETTINGS_TABS.STATUS : SETTINGS_TABS.SETTINGS,
-  );
   const courseTabs = useEditCourseTabs();
   const visibleCourseTabValues = new Set(courseTabs.map((tab) => tab.value));
-
-  const tabs: Array<{ label: string; value: SettingsTab }> = [
-    ...(!isSharedCourse ? [{ label: title, value: SETTINGS_TABS.SETTINGS }] : []),
-    { label: t("adminCourseView.common.status"), value: SETTINGS_TABS.STATUS },
-    ...(!isSharedCourse && visibleCourseTabValues.has(EDIT_COURSE_TABS.PRICING)
-      ? [{ label: t("adminCourseView.common.pricing"), value: SETTINGS_TABS.PRICING }]
-      : []),
-    ...(!isSharedCourse && visibleCourseTabValues.has(EDIT_COURSE_TABS.EXPORTS)
-      ? [
-          {
-            label: t("adminCourseView.sharedCourse.exportsTitle"),
-            value: SETTINGS_TABS.SHARING,
-          },
-        ]
-      : []),
-  ];
+  const showPricing = !isSharedCourse && visibleCourseTabValues.has(EDIT_COURSE_TABS.PRICING);
+  const showSharing = !isSharedCourse && visibleCourseTabValues.has(EDIT_COURSE_TABS.EXPORTS);
 
   return (
     <>
@@ -106,25 +84,12 @@ export default function CourseSettingsDrawer({
               </SheetHeader>
             </div>
 
-            <TabNav className="px-4 pt-4 md:px-6">
-              {tabs.map((tab) => (
-                <TabNavItem
-                  key={tab.value}
-                  isActive={activeTab === tab.value}
-                  onClick={() => setActiveTab(tab.value)}
-                  data-testid={COURSE_OVERVIEW_HANDLES.settingsTab(tab.value)}
+            <div className="flex min-w-0 flex-1 flex-col divide-y divide-neutral-200 overflow-auto px-4 md:px-6 [&>section]:py-6">
+              {/* Editors of their own course change the status in the course settings card. */}
+              {isSharedCourse && (
+                <section
+                  data-testid={COURSE_OVERVIEW_HANDLES.settingsSection(SETTINGS_SECTIONS.STATUS)}
                 >
-                  {tab.label}
-                </TabNavItem>
-              ))}
-            </TabNav>
-
-            <div className="min-w-0 flex-1 overflow-auto p-4 md:p-6">
-              {activeTab === SETTINGS_TABS.SETTINGS && !isSharedCourse && (
-                <CourseSettingsSwitches courseId={courseId} />
-              )}
-              {activeTab === SETTINGS_TABS.STATUS && (
-                <div className="flex flex-col gap-6">
                   <CourseStatus
                     courseId={courseId}
                     status={status}
@@ -132,25 +97,41 @@ export default function CourseSettingsDrawer({
                     className="max-w-none p-0"
                     variant="settings"
                   />
-                  <CourseArchiveSetting courseId={courseId} isArchived={isArchived} />
-                </div>
+                </section>
               )}
-              {activeTab === SETTINGS_TABS.PRICING && (
-                <CoursePricing
-                  courseId={courseId}
-                  currency={currency}
-                  priceInCents={priceInCents}
-                  language={language}
-                  className="max-w-none p-0"
-                  variant="settings"
-                />
+              <section
+                data-testid={COURSE_OVERVIEW_HANDLES.settingsSection(SETTINGS_SECTIONS.ARCHIVE)}
+              >
+                <CourseArchiveSetting courseId={courseId} isArchived={isArchived} />
+              </section>
+              {showPricing && (
+                <section
+                  data-testid={COURSE_OVERVIEW_HANDLES.settingsSection(SETTINGS_SECTIONS.PRICING)}
+                >
+                  <CoursePricing
+                    courseId={courseId}
+                    currency={currency}
+                    priceInCents={priceInCents}
+                    language={language}
+                    className="max-w-none p-0"
+                    variant="settings"
+                  />
+                </section>
               )}
-              {activeTab === SETTINGS_TABS.SHARING && (
-                <CourseSettingsSharingTab
-                  courseId={courseId}
-                  language={language}
-                  unsupportedLessonCount={unsupportedLessonCount}
-                />
+              {showSharing && (
+                <section
+                  data-testid={COURSE_OVERVIEW_HANDLES.settingsSection(SETTINGS_SECTIONS.SHARING)}
+                  className="flex flex-col gap-3"
+                >
+                  <h3 className="text-base font-semibold text-neutral-950">
+                    {t("adminCourseView.sharedCourse.exportsTitle")}
+                  </h3>
+                  <CourseSettingsSharingTab
+                    courseId={courseId}
+                    language={language}
+                    unsupportedLessonCount={unsupportedLessonCount}
+                  />
+                </section>
               )}
             </div>
           </div>

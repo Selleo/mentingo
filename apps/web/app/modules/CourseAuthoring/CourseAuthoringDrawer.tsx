@@ -26,6 +26,7 @@ type CourseAuthoringDrawerProps = {
   children: ReactNode;
   background?: ReactNode;
   headerAction?: ReactNode;
+  courseLayout?: boolean;
   keepMounted?: boolean;
   animateClose?: boolean;
   contentRef?: RefObject<HTMLDivElement>;
@@ -53,6 +54,7 @@ export const CourseAuthoringDrawer = ({
   children,
   background,
   headerAction,
+  courseLayout = false,
   keepMounted = false,
   animateClose = false,
   contentRef,
@@ -194,7 +196,11 @@ export const CourseAuthoringDrawer = ({
             "scrollbar-hide overflow-visible rounded-t-2xl border-neutral-200 bg-white p-0 shadow-2xl [&>div:first-child]:hidden",
             !open &&
               "pointer-events-none motion-safe:animate-out motion-safe:slide-out-to-bottom-full motion-safe:duration-200",
-            expanded ? "h-[90dvh]" : "h-[min(32rem,82dvh)]",
+            {
+              "h-[90dvh]": expanded,
+              "h-[min(48rem,82dvh)]": !expanded && courseLayout,
+              "h-[min(32rem,82dvh)]": !expanded && !courseLayout,
+            },
           )}
           aria-hidden={!open}
         >
@@ -202,7 +208,10 @@ export const CourseAuthoringDrawer = ({
           <DrawerDescription className="sr-only">{description}</DrawerDescription>
           <div
             data-vaul-no-drag
-            className="relative flex h-12 shrink-0 items-center justify-center border-b border-neutral-100 pt-mds-8 sm:h-10 sm:pt-0"
+            className={cn(
+              "relative flex h-12 shrink-0 items-center justify-center border-b border-neutral-100 pt-mds-8 sm:h-10 sm:pt-0",
+              courseLayout && "border-mds-border sm:h-12",
+            )}
           >
             <button
               type="button"
@@ -217,7 +226,10 @@ export const CourseAuthoringDrawer = ({
             >
               <span
                 aria-hidden="true"
-                className="h-1 w-10 rounded-full bg-neutral-300 transition-colors group-hover:bg-neutral-500"
+                className={cn(
+                  "h-1 w-10 rounded-full bg-neutral-300 transition-colors group-hover:bg-neutral-500",
+                  courseLayout && "hidden md:block",
+                )}
               />
             </button>
             <div className="pointer-events-auto absolute left-2 z-10 max-w-[calc(100%-7rem)] sm:max-w-[calc(50%-2rem)]">

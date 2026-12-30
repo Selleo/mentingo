@@ -82,6 +82,29 @@ describe("Course authoring background delivery", () => {
     service.onModuleDestroy();
     expect(streams[0].signal.aborted).toBe(true);
   });
+  it("returns sessions to recovery after a missed heartbeat and resumes on a fresh one", async () => {
+    const { service, leases, members, streams } = setup(1);
+    jest.useFakeTimers();
+    try {
+      await service.reconcile();
+      expect(leases.renew).toHaveBeenLastCalledWith(members[0], expect.any(String), false);
+      streams[0].onHeartbeat();
+      await service.reconcile();
+      expect(leases.renew).toHaveBeenLastCalledWith(members[0], expect.any(String), true);
+
+      jest.advanceTimersByTime(10_001);
+      await service.reconcile();
+      expect(leases.renew).toHaveBeenLastCalledWith(members[0], expect.any(String), false);
+
+      streams[0].onHeartbeat();
+      await service.reconcile();
+      expect(leases.renew).toHaveBeenLastCalledWith(members[0], expect.any(String), true);
+      expect(streams).toHaveLength(1);
+    } finally {
+      service.onModuleDestroy();
+      jest.useRealTimers();
+    }
+  });
   it("shards at 100 and closes streams after losing replica leases", async () => {
     const { service, leases, streams } = setup(101);
     await service.reconcile();

@@ -43,6 +43,22 @@ const preview: CurriculumPreview = {
 };
 
 describe("mergeCurriculumPreview", () => {
+  it("appends a lesson-only outline after existing teaching and quizzes unless positioned", () => {
+    const current = chapter("topic", "Topic", "teaching");
+    current.lessons.push({ ...current.lessons[0], id: "quiz", displayOrder: 2, type: "quiz" });
+    const addition = { id: "oral-check", title: "Teach it back", lessonType: "ai_mentor" };
+    const merged = (lesson: typeof addition & { displayOrder?: number }) =>
+      mergeCurriculumPreview([current], {
+        proposalId: "addition",
+        status: "pending",
+        outline: [{ id: current.id, title: current.title, lessons: [lesson] }],
+      })[0].lessons.map(({ id }) => id);
+
+    expect(merged(addition)).toEqual(["teaching", "quiz", "oral-check"]);
+    expect(merged({ ...addition, displayOrder: 0 })).toEqual(["oral-check", "teaching", "quiz"]);
+    expect(current.lessons.map(({ id }) => id)).toEqual(["teaching", "quiz"]);
+  });
+
   it("adds draft rows, updates matching rows, and preserves unrelated canonical rows", () => {
     const unrelated = chapter("chapter-unrelated", "Unrelated chapter", "lesson-unrelated");
     const existing = {

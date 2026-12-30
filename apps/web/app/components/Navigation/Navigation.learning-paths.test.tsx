@@ -46,7 +46,6 @@ vi.mock("~/modules/Dashboard/Settings/Language/LanguageStore", () => ({
   useLanguageStore: () => "pl",
 }));
 vi.mock("./NavigationHeader", () => ({ NavigationHeader: () => null }));
-vi.mock("./NavigationAiMentorCard", () => ({ NavigationAiMentorCard: () => null }));
 vi.mock("./NavigationFooter", () => ({ NavigationFooter: () => null }));
 vi.mock("./NavigationGlobalSearchWrapper", () => ({ NavigationGlobalSearchWrapper: () => null }));
 vi.mock("./NavigationMenu", () => ({

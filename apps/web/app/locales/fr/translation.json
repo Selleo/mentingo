@@ -81,9 +81,9 @@
     "unavailable": "Personne"
   },
   "aiChatGuidance": {
-    "productAnalytics": "Le fournisseur de la plateforme peut analyser le contenu des conversations pour mieux comprendre les besoins des utilisateurs et améliorer la plateforme.",
+    "productAnalytics": "Le contenu des requêtes peut être analysé par le fournisseur de la plateforme Mentingo afin d’identifier les besoins des utilisateurs ainsi que d’améliorer et de développer les fonctionnalités de la plateforme. Des informations détaillées sur le traitement des données personnelles sont disponibles dans la Politique de confidentialité.",
     "label": "Conseils pour le chat IA",
-    "message": "Nous vous conseillons de vérifier l’exactitude des réponses et d’éviter de saisir des informations sensibles."
+    "message": "Vous utilisez un assistant basé sur l’intelligence artificielle. Les réponses générées peuvent contenir des erreurs, c’est pourquoi nous vous recommandons de les vérifier. Nous vous recommandons de ne pas saisir dans l’assistant de données personnelles, d’informations confidentielles ni d’informations relevant du secret des affaires."
   },
   "creator": {
     "previewChanged": "Le brouillon a changé. Vérifiez la version actuelle avant de valider.",
@@ -2328,8 +2328,7 @@
       "completed": "Terminé",
       "enrolled": "Inscrit",
       "noData": "Aucune donnée",
-      "downloadReport": "Télécharger le rapport",
-      "downloadingReport": "Téléchargement du rapport..."
+      "downloadReport": "Télécharger le rapport"
     },
     "toast": {
       "reportDownloadSuccess": "Rapport téléchargé avec succès",
@@ -5889,6 +5888,7 @@
       }
     },
     "image": {
+      "credits": "Crédits des images",
       "ariaLabel": {
         "drag": "Faites glisser l'image",
         "remove": "Supprimer l'image"
@@ -7152,7 +7152,7 @@
     },
     "about": {
       "descriptionTitle": "Description du cours",
-      "learningOutcomesTitle": "Objectifs d'apprentissage",
+      "learningOutcomesTitle": "Ce que vous allez apprendre",
       "empty": "Ce cours n'a pas encore de description ni d'objectifs d'apprentissage.",
       "editDescription": "Modifier la description du cours"
     },
@@ -7171,6 +7171,25 @@
     }
   },
   "courseAuthoring": {
+    "images": {
+      "confirmQuery": "Recherche suggérée",
+      "searchImages": "Rechercher des images",
+      "previewLabel": "Aperçu uniquement",
+      "review": "Vérifier les droits",
+      "reviewNotice": "Confirmez que vous avez le droit d’utiliser chacune de ces images dans votre cours.",
+      "permissionNotice": "La licence n’a pas pu être vérifiée. Confirmez que vous avez le droit d’utiliser cette image dans votre cours.",
+      "permissionConfirm": "J’ai l’autorisation. Utiliser l’image",
+      "selectedImage": "Image sélectionnée",
+      "skippedImage": "Sélection ignorée",
+      "previewOnly": "Ces images sont proposées à titre indicatif. Si vous avez le droit d’utiliser une image, importez le fichier.",
+      "confirmRights": "Droits vérifiés. Joindre",
+      "recommended": "Recommandée",
+      "attach": "Joindre",
+      "empty": "Aucune image admissible.",
+      "failed": "Impossible de charger ou vérifier cette image. Essayez une autre.",
+      "preparing": "Préparation de l’image sélectionnée…",
+      "loading": "Recherche d’images…"
+    },
     "draft": {
       "starting": "Ouverture du brouillon…",
       "startFailed": "Impossible d’ouvrir le brouillon du cours.",
@@ -7258,10 +7277,16 @@
       "lessonCount_other": "{{count}} leçons"
     },
     "reviewMode": {
+      "showLess": "Afficher moins",
+      "linkedHint": "Les modifications liées sont sélectionnées ensemble.",
+      "removalCount": "Éléments à supprimer lors de l’application des modifications : {{count}}",
+      "excludedCount": "Propositions à écarter lors de l’application des modifications : {{count}}",
+      "excluded": "Exclu",
+      "partialSelection": "Partiellement inclus",
       "requestChanges": "Demander des modifications",
       "closeRevisionForm": "Fermer la demande",
       "revisionHeading": "Que doit modifier l’IA ?",
-      "revisionHint": "Décrivez les changements souhaités dans l’ensemble du brouillon. Envoyez une seule demande après votre révision.",
+      "revisionHint": "Seules les propositions en attente seront révisées. Pour enrichir ou restructurer le cours, utilisez le chat principal.",
       "revisionPlaceholder": "Par exemple : garder l’exemple, raccourcir l’introduction et remplacer la dernière question.",
       "submitRevision": "Réviser le brouillon",
       "summaryLine_one": "Modifications : {{count}} · rien n’est enregistré avant d’appliquer",
@@ -7361,17 +7386,6 @@
       "autonomous": "Pilote automatique",
       "autonomousDescription": "Précise vos besoins, puis approuve et applique automatiquement les modifications."
     },
-    "reasoning": {
-      "title": "Niveau de réflexion",
-      "low": "Rapide",
-      "medium": "Équilibré",
-      "high": "Approfondi",
-      "control": "Niveau de réflexion : {{level}}",
-      "position": "{{level}}, {{position}} sur {{total}}",
-      "lowDescription": "Réponses rapides pour les petites modifications et les questions simples.",
-      "mediumDescription": "Équilibre vitesse et profondeur pour la plupart des modifications du cours.",
-      "highDescription": "Prend plus de temps pour planifier des restructurations complexes et des leçons riches."
-    },
     "title": "Création de cours avec l’IA",
     "conversation": {
       "resize": "Redimensionner le panneau",
@@ -7389,6 +7403,19 @@
         "stopped": "Arrêtée",
         "discarded": "Abandonnée"
       },
+      "activity": {
+        "done": "Vérification terminée",
+        "partialSearch": "Certaines sources étaient indisponibles",
+        "searchDone": "Recherche web terminée",
+        "reviewing": "Examen des sources",
+        "stopped": "Vérification interrompue"
+      },
+      "proposalReviewTool": {
+        "started": "Vérification des modifications proposées",
+        "completed": "Modifications proposées vérifiées",
+        "failed": "Impossible de vérifier les modifications proposées",
+        "stopped": "Vérification des modifications proposées interrompue"
+      },
       "webSearchTool": {
         "started": "Recherche sur le web",
         "completed": "Recherche web terminée",
@@ -7405,6 +7432,9 @@
       "toolFindingCount": "{{count}} résultats",
       "opening": "Ouverture du cours…",
       "back": "Retour au cours",
+      "jumpToLatest": "Revenir au dernier message",
+      "createHint": "Décrivez le sujet, le public et les compétences à travailler. Vous pouvez déposer des fichiers ici.",
+      "editHint": "Indiquez la leçon et la modification souhaitée ou choisissez le périmètre dans le menu des outils.",
       "emptyCreate": "Que souhaitez-vous créer ?",
       "emptyEdit": "Que souhaitez-vous modifier ?",
       "intro": "Décrivez votre besoin. Vérifiez les changements avant de les appliquer.",
@@ -7460,7 +7490,7 @@
       "edited": "Votre brouillon modifié est prêt à être vérifié.",
       "unsupported": "Certains changements enregistrés ne peuvent pas être affichés. Actualisez pour charger la dernière version.",
       "earlierRequests": "Demandes précédentes ({{count}})",
-      "webSearchPrompt": "Rechercher sur le Web ?",
+      "webSearchPrompt": "Activer la recherche web ?",
       "deepResearchPrompt": "Activer la recherche approfondie ?",
       "allow": "Autoriser",
       "skip": "Ignorer",
@@ -7786,6 +7816,7 @@
       "invalidCommand": "Cela n’a pas fonctionné. La dernière version de votre discussion a été restaurée.",
       "invalidExportValue": "Certaines modifications contiennent des valeurs que le cours ne peut pas utiliser. Demandez à l’IA de les mettre à jour.",
       "invalidFieldBaseline": "Un champ a été modifié après votre vérification. Consultez la dernière version.",
+      "mentorEmbeddingQuotaExceeded": "Le quota du fournisseur d’IA est épuisé. Demandez à un administrateur de vérifier la limite avant de relancer la préparation des contenus AI Mentor.",
       "invalidMentorMaterial": "Certains contenus AI Mentor sont manquants ou vous n’y avez plus accès.",
       "invalidOperations": "Certaines modifications proposées ne peuvent pas être appliquées. Demandez à l’IA de les mettre à jour.",
       "invalidReorder": "L’ordre proposé ne correspond pas au cours actuel. Demandez à l’IA de le mettre à jour.",
@@ -10766,6 +10797,7 @@
       "alreadyOnNewestVersion": "Vous êtes déjà sur la version la plus récente de ce cours.",
       "alreadyOnNewerVersion": "Vous êtes déjà sur cette version du cours ou sur une version plus récente.",
       "learnerCompletedVersion": "Vous avez terminé cette version du cours, vous la conservez donc.",
+      "quizAwaitingReview": "Un quiz que vous avez envoyé est en attente d'évaluation. Vous pourrez changer de version une fois qu'il sera noté.",
       "courseNotFound": "Cours introuvable.",
       "draftNotFound": "Ce cours n'a pas de brouillon.",
       "draftRequired": "Des apprenants ont commencé cette version. Les modifications vont dans un brouillon de la prochaine version.",

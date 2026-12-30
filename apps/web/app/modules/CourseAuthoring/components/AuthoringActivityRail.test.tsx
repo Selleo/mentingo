@@ -8,7 +8,11 @@ import { renderWith } from "~/utils/testUtils";
 
 import mediaRegression from "../../../../../../docs/evaluation-datasets/course-generator-media-v1.json";
 
-import { AuthoringActivityRail, AuthoringToolActivity } from "./AuthoringActivityRail";
+import {
+  AuthoringActivityRail,
+  AuthoringToolActivity,
+  AuthoringToolHistory,
+} from "./AuthoringActivityRail";
 
 import type { AssetTaskView } from "../courseAuthoring.types";
 
@@ -633,7 +637,7 @@ describe("AuthoringActivityRail asset decisions", () => {
 });
 
 describe("AuthoringActivityRail live work", () => {
-  const compactRail = (status: "running" | "succeeded") => (
+  const compactRail = (status: "running" | "succeeded", withFailedSearch = false) => (
     <AuthoringActivityRail
       compact
       tasks={[
@@ -647,6 +651,23 @@ describe("AuthoringActivityRail live work", () => {
           outputId: null,
         },
       ]}
+      tools={
+        withFailedSearch
+          ? [
+              {
+                taskId: "task-1",
+                sequence: 1,
+                tool: {
+                  toolCallId: "failed-search",
+                  toolName: "web_search",
+                  display: "Search temporarily unavailable",
+                  status: "failed",
+                  result: null,
+                },
+              },
+            ]
+          : []
+      }
       questions={[]}
       assetTasks={[]}
       applications={[]}
@@ -658,6 +679,84 @@ describe("AuthoringActivityRail live work", () => {
       onSkipAsset={vi.fn()}
     />
   );
+
+  it.each([
+    ["started", "Checking proposed changes"],
+    ["completed", "Checked proposed changes"],
+    ["failed", "Couldn’t check proposed changes"],
+    ["stopped", "Stopped checking proposed changes"],
+  ] as const)(
+    "localizes the proposal review tool in saved and live turns (%s)",
+    (status, label) => {
+      const toolName = "read_proposal_quality_notes";
+      renderWith().render(
+        <AuthoringToolHistory
+          entries={[
+            {
+              tool: { toolCallId: "notes", toolName, display: toolName, status, result: null },
+            },
+          ]}
+        />,
+      );
+      expect(screen.getByRole("status")).toHaveTextContent(label);
+      expect(screen.queryByText(toolName)).toBeNull();
+    },
+  );
+
+  it("keeps a readable tool label and hides unknown identifiers in failed activity summaries and details", async () => {
+    const toolName = "unmapped_private_read";
+    const user = userEvent.setup();
+    renderWith().render(
+      <AuthoringToolHistory
+        entries={[
+          {
+            tool: {
+              toolCallId: "loaded",
+              toolName: "read_course_context",
+              display: "Course details loaded",
+              status: "completed",
+              result: null,
+            },
+          },
+          {
+            tool: {
+              toolCallId: "failed",
+              toolName,
+              display: toolName,
+              status: "failed",
+              result: null,
+            },
+          },
+        ]}
+      />,
+    );
+    const summary = screen.getByRole("status");
+    expect(summary).toHaveTextContent("Some work needs attention");
+    await user.click(summary);
+    expect(screen.getByText("Course details loaded")).toBeVisible();
+    expect(screen.queryByText(new RegExp(toolName))).toBeNull();
+  });
+
+  it("shows a Polish label for raw proposal checks from older conversations", async () => {
+    await i18next.changeLanguage("pl");
+    try {
+      const toolName = "read_proposal_quality_notes";
+      renderWith().render(
+        <AuthoringToolActivity
+          tool={{
+            toolCallId: "notes",
+            toolName,
+            display: toolName,
+            status: "completed",
+            result: null,
+          }}
+        />,
+      );
+      expect(screen.getByRole("status")).toHaveTextContent("Sprawdzono proponowane zmiany");
+    } finally {
+      await i18next.changeLanguage("en");
+    }
+  });
 
   it("labels direct page extraction separately from search and shows its URL", () => {
     renderWith().render(
@@ -871,7 +970,7 @@ describe("AuthoringActivityRail live work", () => {
     ]);
   });
 
-  it("keeps each failed search diagnostic visible beside queries and verified source links", () => {
+  it("keeps failed search diagnostics under details beside queries and verified sources", async () => {
     const unreadable = "Could not read https://example.com/blocked: HTTP 403.";
     const unavailable = "Search provider unavailable; no pages were searched.";
     renderWith().render(
@@ -918,7 +1017,13 @@ describe("AuthoringActivityRail live work", () => {
       />,
     );
 
-    expect(screen.getByText("Web search failed")).toBeVisible();
+    const summary = screen.getByRole("button", { name: /Live work/ });
+    expect(summary).toHaveAttribute("aria-expanded", "false");
+    expect(summary).toHaveTextContent("Web search failed");
+    expect(screen.queryByText("First exact query")).toBeNull();
+    await userEvent.setup().click(summary);
+    expect(screen.getByText(unreadable)).not.toBeVisible();
+    await userEvent.setup().click(screen.getByText("Details"));
     expect(screen.getByText(unreadable)).toBeVisible();
     expect(screen.getByText(unavailable)).toBeVisible();
     expect(screen.getByText("First exact query")).toBeVisible();
@@ -927,7 +1032,7 @@ describe("AuthoringActivityRail live work", () => {
     expect(screen.getByTestId("authoring-source-chip")).toHaveTextContent("example.org");
   });
 
-  it("shows a failed search diagnostic in the assistant transcript tool row", () => {
+  it("shows a failed search diagnostic on demand in the assistant transcript", async () => {
     renderWith().render(
       <AuthoringToolActivity
         tool={{
@@ -939,6 +1044,8 @@ describe("AuthoringActivityRail live work", () => {
         }}
       />,
     );
+    expect(screen.getByText(/No search was executed/)).not.toBeVisible();
+    await userEvent.setup().click(screen.getByText("Details"));
     expect(screen.getByText(/No search was executed/)).toBeVisible();
     expect(screen.queryByTestId("authoring-source-chip")).not.toBeInTheDocument();
   });
@@ -982,6 +1089,23 @@ describe("AuthoringActivityRail live work", () => {
     expect(screen.getByText("search query 13")).toBeVisible();
   });
 
+  it("keeps a failed search in details while its planner continues and succeeds", async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderWith().render(compactRail("running", true));
+    const toggle = screen.getByRole("button", { name: /Live work/ });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).not.toHaveClass("bg-error-50");
+    expect(toggle).toHaveTextContent("Planning the course outline…");
+    await user.click(toggle);
+    expect(screen.getByText("Web search failed")).toBeVisible();
+    await user.click(screen.getByText("Details"));
+    expect(screen.getByText("Search temporarily unavailable")).toBeVisible();
+    await user.click(toggle);
+    rerender(compactRail("succeeded", true));
+    expect(toggle).not.toHaveClass("bg-error-50");
+    expect(toggle).toHaveTextContent("1 of 1 complete");
+  });
+
   it("shows the current step while work runs and a summary once it is done", async () => {
     const user = userEvent.setup();
     const { rerender } = renderWith().render(compactRail("running"));
@@ -1014,6 +1138,8 @@ describe("AuthoringActivityRail live work", () => {
             outputId: null,
             workProgress: {
               stage: "validation",
+              repairAttempt: 0,
+              repairLimit: 2,
               chapters: [
                 { chapterId: "chapter-1", title: "Foundations", lessonCount: 3, status: "running" },
                 { chapterId: "chapter-2", title: "Practice", lessonCount: 2, status: "pending" },
@@ -1037,6 +1163,7 @@ describe("AuthoringActivityRail live work", () => {
 
     await user.click(screen.getByRole("button", { name: /Live work/ }));
     expect(screen.getByText(/2 of 2 chapters planned/)).toBeVisible();
+    expect(screen.queryByText(/Improving the result/)).toBeNull();
     expect(screen.getByText("Foundations")).toBeVisible();
     expect(screen.getByText("Practice")).toBeVisible();
     expect(screen.getByText("3 lessons")).toBeVisible();

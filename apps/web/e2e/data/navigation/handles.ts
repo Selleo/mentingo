@@ -7,7 +7,6 @@ export const NAVIGATION_HANDLES = {
   TAB_BAR_ALERTS_BADGE: "navigation-tab-bar-alerts-badge",
   TAB_BAR_PROFILE_LINK: "navigation-tab-bar-profile-link",
   PROFILE_FOOTER: "navigation-profile-footer",
-  AI_MENTOR_CARD_LINK: "navigation-ai-mentor-card-link",
   SIDEBAR_COLLAPSE_TOGGLE: "navigation-sidebar-collapse-toggle",
   LOGOUT: "navigation-logout-button",
   DASHBOARD_LINK: "navigation-dashboard-link",

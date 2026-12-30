@@ -1,24 +1,60 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, not, sql } from "drizzle-orm";
+import { unionAll } from "drizzle-orm/pg-core";
 
 import { DatabasePg } from "src/common";
 import { DB } from "src/storage/db/db.providers";
-import { secrets } from "src/storage/schema";
+import { courseAuthoringContextBindings, courseAuthoringDrafts, secrets } from "src/storage/schema";
 
 import type { Subscriber } from "./course-authoring-delivery.types";
 import type { PgColumn } from "drizzle-orm/pg-core";
 
 // Expire health on the database clock so a dead replica cannot suppress recovery.
-export function needsRecovery(binding: PgColumn, tenantId: string) {
-  return sql`NOT EXISTS (SELECT 1 FROM ${secrets} WHERE ${secrets.tenantId}=${tenantId}
+function healthyDelivery(binding: PgColumn, tenantId: string) {
+  return sql`EXISTS (SELECT 1 FROM ${secrets} WHERE ${secrets.tenantId}=${tenantId}
     AND ${secrets.secretName} LIKE 'authoring-proof-%'
     AND ${secrets.metadata}->>'bindingId'=${binding}::text
     AND (${secrets.metadata}->>'healthyUntil')::timestamptz > now())`;
 }
 
+export function needsRecovery(binding: PgColumn, tenantId: string) {
+  return not(healthyDelivery(binding, tenantId));
+}
+
 @Injectable()
 export class CourseAuthoringDeliveryRepository {
   constructor(@Inject(DB) private readonly db: DatabasePg) {}
+
+  /** Match this session, even if a different replica owns its tenant's stream. */
+  async coversSession(tenantId: string, sessionId: string): Promise<boolean> {
+    const binding = courseAuthoringContextBindings;
+    const draft = courseAuthoringDrafts;
+    const rows = await unionAll(
+      this.db
+        .select({ id: binding.id })
+        .from(binding)
+        .where(
+          and(
+            eq(binding.tenantId, tenantId),
+            eq(binding.sessionId, sessionId),
+            healthyDelivery(binding.deliveryBindingId, tenantId),
+          ),
+        ),
+      this.db
+        .select({ id: draft.id })
+        .from(draft)
+        .where(
+          and(
+            eq(draft.tenantId, tenantId),
+            eq(draft.lumaSessionId, sessionId),
+            isNull(draft.courseId),
+            isNull(draft.expiredAt),
+            healthyDelivery(draft.deliveryBindingId, tenantId),
+          ),
+        ),
+    ).limit(1);
+    return rows.length > 0;
+  }
 
   async renew(sub: Subscriber, owner: string, healthy: boolean) {
     const metadata = secrets.metadata;

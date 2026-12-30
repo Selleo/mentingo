@@ -81,9 +81,9 @@
     "unavailable": "Person"
   },
   "aiChatGuidance": {
-    "productAnalytics": "Der Plattformanbieter kann Gesprächsinhalte analysieren, um die Bedürfnisse der Nutzer besser zu verstehen und die Plattform weiterzuentwickeln.",
+    "productAnalytics": "Der Inhalt von Anfragen kann vom Anbieter der Mentingo-Plattform analysiert werden, um die Bedürfnisse der Nutzer zu ermitteln sowie die Funktionen der Plattform zu verbessern und weiterzuentwickeln. Ausführliche Informationen zur Verarbeitung personenbezogener Daten finden Sie in der Datenschutzerklärung.",
     "label": "Hinweise zum KI-Chat",
-    "message": "Wir empfehlen, Antworten auf ihre Richtigkeit zu prüfen und keine sensiblen Informationen einzugeben."
+    "message": "Sie nutzen einen auf künstlicher Intelligenz basierenden Assistenten. Generierte Antworten können Fehler enthalten, daher empfehlen wir, sie zu überprüfen. Wir empfehlen, keine personenbezogenen Daten, vertraulichen Informationen oder Geschäftsgeheimnisse in den Assistenten einzugeben."
   },
   "creator": {
     "previewChanged": "Der Entwurf hat sich geändert. Prüfen Sie die aktuelle Vorschau.",
@@ -1373,12 +1373,7 @@
     "reports": "Berichte",
     "leaderboards": "Bestenlisten",
     "gamification": "Gamification",
-    "forum": "Forum",
-    "aiMentorCard": {
-      "title": "Mit dem KI-Mentor üben",
-      "description": "Üben Sie ein schwieriges Gespräch, bevor Sie es führen.",
-      "action": "Starten"
-    }
+    "forum": "Forum"
   },
   "microsoftCalendar": {
     "title": "Microsoft-Kalender",
@@ -2332,8 +2327,7 @@
       "completed": "Vollendet",
       "enrolled": "Eingeschrieben",
       "noData": "Keine Daten",
-      "downloadReport": "Bericht herunterladen",
-      "downloadingReport": "Bericht wird heruntergeladen..."
+      "downloadReport": "Bericht herunterladen"
     },
     "toast": {
       "reportDownloadSuccess": "Bericht erfolgreich heruntergeladen",
@@ -6153,6 +6147,7 @@
       }
     },
     "image": {
+      "credits": "Bildnachweise",
       "ariaLabel": {
         "drag": "Bild ziehen",
         "remove": "Bild entfernen"
@@ -7414,7 +7409,7 @@
     },
     "about": {
       "descriptionTitle": "Kursbeschreibung",
-      "learningOutcomesTitle": "Lernziele",
+      "learningOutcomesTitle": "Was Sie lernen werden",
       "empty": "Dieser Kurs hat noch keine Beschreibung und keine Lernziele.",
       "editDescription": "Kursbeschreibung bearbeiten"
     },
@@ -7433,6 +7428,25 @@
     }
   },
   "courseAuthoring": {
+    "images": {
+      "confirmQuery": "Vorgeschlagene Bildersuche",
+      "searchImages": "Bilder suchen",
+      "previewLabel": "Nur Vorschau",
+      "review": "Bildrechte prüfen",
+      "reviewNotice": "Bestätige, dass du alle unten aufgeführten Bilder im Kurs verwenden darfst.",
+      "permissionNotice": "Die Lizenz konnte nicht geprüft werden. Bestätigen Sie, dass Sie dieses Bild im Kurs verwenden dürfen.",
+      "permissionConfirm": "Ich darf das Bild verwenden. Hinzufügen",
+      "selectedImage": "Bild ausgewählt",
+      "skippedImage": "Bildauswahl übersprungen",
+      "previewOnly": "Diese Bilder dienen zur Ansicht. Wenn Sie ein Bild verwenden dürfen, laden Sie es als Datei hoch.",
+      "confirmRights": "Rechte geprüft. Anhängen",
+      "recommended": "Empfohlen",
+      "attach": "Anhängen",
+      "empty": "Keine passenden Bilder gefunden.",
+      "failed": "Bild konnte nicht geladen oder geprüft werden. Wähle ein anderes.",
+      "preparing": "Ausgewähltes Bild wird vorbereitet…",
+      "loading": "Bilder werden gesucht…"
+    },
     "draft": {
       "starting": "Ihr Entwurf wird geöffnet…",
       "startFailed": "Der Kursentwurf konnte nicht geöffnet werden.",
@@ -7520,10 +7534,16 @@
       "lessonCount_other": "{{count}} Lektionen"
     },
     "reviewMode": {
+      "showLess": "Weniger anzeigen",
+      "linkedHint": "Verknüpfte Änderungen werden zusammen ausgewählt.",
+      "removalCount": "Beim Anwenden zu löschende Elemente: {{count}}",
+      "excludedCount": "Beim Anwenden zu verwerfende Vorschläge: {{count}}",
+      "excluded": "Ausgeschlossen",
+      "partialSelection": "Teilweise enthalten",
       "requestChanges": "Änderungen anfordern",
       "closeRevisionForm": "Anfrage schließen",
       "revisionHeading": "Was soll die KI ändern?",
-      "revisionHint": "Beschreibe die gewünschten Änderungen am gesamten Entwurf. Sende eine Anfrage, wenn du bereit bist.",
+      "revisionHint": "Nur offene Vorschläge werden überarbeitet. Nutze den Hauptchat, um den Kurs zu erweitern oder neu zu strukturieren.",
       "revisionPlaceholder": "Zum Beispiel: Beispiel behalten, Einleitung kürzen und die letzte Quizfrage ersetzen.",
       "submitRevision": "Entwurf überarbeiten",
       "summaryLine_one": "Änderungen: {{count}} · nichts wird gespeichert, bis Sie übernehmen",
@@ -7623,17 +7643,6 @@
       "autonomous": "Autopilot",
       "autonomousDescription": "Klären Sie Ihre Anforderungen, danach werden Änderungen automatisch genehmigt und übernommen."
     },
-    "reasoning": {
-      "title": "Denkaufwand",
-      "low": "Schnell",
-      "medium": "Ausgewogen",
-      "high": "Gründlich",
-      "control": "Denkaufwand: {{level}}",
-      "position": "{{level}}, {{position}} von {{total}}",
-      "lowDescription": "Schnelle Antworten für kleine Änderungen und einfache Fragen.",
-      "mediumDescription": "Verbindet Tempo und Tiefe für die meisten Kursänderungen.",
-      "highDescription": "Nimmt sich mehr Zeit für komplexe Umstrukturierungen und umfangreiche Lektionen."
-    },
     "title": "KI-Kurserstellung",
     "conversation": {
       "resize": "Bereichsgröße ändern",
@@ -7651,6 +7660,19 @@
         "stopped": "Gestoppt",
         "discarded": "Verworfen"
       },
+      "activity": {
+        "done": "Prüfung abgeschlossen",
+        "partialSearch": "Einige Quellen waren nicht verfügbar",
+        "searchDone": "Websuche abgeschlossen",
+        "reviewing": "Quellen werden geprüft",
+        "stopped": "Prüfung gestoppt"
+      },
+      "proposalReviewTool": {
+        "started": "Vorgeschlagene Änderungen werden geprüft",
+        "completed": "Vorgeschlagene Änderungen geprüft",
+        "failed": "Vorgeschlagene Änderungen konnten nicht geprüft werden",
+        "stopped": "Prüfung der vorgeschlagenen Änderungen gestoppt"
+      },
       "webSearchTool": {
         "started": "Web wird durchsucht",
         "completed": "Web durchsucht",
@@ -7667,6 +7689,9 @@
       "toolFindingCount": "{{count}} Ergebnisse",
       "opening": "Kurs wird geöffnet …",
       "back": "Zurück zum Kurs",
+      "jumpToLatest": "Zur neuesten Nachricht",
+      "createHint": "Beschreibe Thema, Zielgruppe und Lernaufgaben. Du kannst Dateien hierher ziehen.",
+      "editHint": "Nenne die Lektion und die gewünschte Änderung oder wähle den Bereich im Werkzeugmenü.",
       "emptyCreate": "Was möchtest du erstellen?",
       "emptyEdit": "Was möchtest du ändern?",
       "intro": "Beschreibe deinen Bedarf. Prüfe die Änderungen vor dem Anwenden.",
@@ -7722,7 +7747,7 @@
       "edited": "Dein bearbeiteter Entwurf ist zur Prüfung bereit.",
       "unsupported": "Einige gespeicherte Änderungen können nicht angezeigt werden. Lade die neuesten Daten.",
       "earlierRequests": "Frühere Anfragen ({{count}})",
-      "webSearchPrompt": "Im Web suchen?",
+      "webSearchPrompt": "Websuche aktivieren?",
       "deepResearchPrompt": "Vertiefte Recherche aktivieren?",
       "allow": "Erlauben",
       "skip": "Überspringen",
@@ -8046,6 +8071,7 @@
       "invalidCommand": "Das hat nicht funktioniert. Die neueste Version Ihres Chats wurde wiederhergestellt.",
       "invalidExportValue": "Einige Änderungen enthalten Werte, die der Kurs nicht verwenden kann. Bitten Sie die KI, sie zu aktualisieren.",
       "invalidFieldBaseline": "Ein Feld wurde nach Ihrer Prüfung geändert. Prüfen Sie die aktuelle Version.",
+      "mentorEmbeddingQuotaExceeded": "Das Kontingent beim KI-Anbieter ist ausgeschöpft. Bitte die Administration, das Limit zu prüfen, bevor du die Materialien für den AI Mentor erneut vorbereitest.",
       "invalidMentorMaterial": "Einige Materialien des AI Mentors fehlen oder Sie haben keinen Zugriff mehr darauf.",
       "invalidOperations": "Einige vorgeschlagene Änderungen können nicht übernommen werden. Bitten Sie die KI, sie zu aktualisieren.",
       "invalidReorder": "Die vorgeschlagene Reihenfolge passt nicht zum aktuellen Kurs. Bitten Sie die KI, sie zu aktualisieren.",
@@ -11238,6 +11264,7 @@
       "alreadyOnNewestVersion": "Du nutzt bereits die neueste Version dieses Kurses.",
       "alreadyOnNewerVersion": "Du nutzt bereits diese oder eine neuere Version dieses Kurses.",
       "learnerCompletedVersion": "Du hast diese Version des Kurses abgeschlossen und behältst sie.",
+      "quizAwaitingReview": "Ein von dir abgegebenes Quiz wartet auf eine Bewertung. Danach kannst du die Version wechseln.",
       "courseNotFound": "Kurs nicht gefunden.",
       "draftNotFound": "Dieser Kurs hat keinen Entwurf.",
       "draftRequired": "Lernende haben diese Version begonnen. Änderungen gehen in einen Entwurf der nächsten Version.",

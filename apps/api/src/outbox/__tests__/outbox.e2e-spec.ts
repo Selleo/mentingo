@@ -1,5 +1,8 @@
+import { inspect } from "node:util";
+
 import { faker } from "@faker-js/faker";
 import { Injectable } from "@nestjs/common";
+import * as Sentry from "@sentry/node";
 import { eq, sql } from "drizzle-orm";
 import { match } from "ts-pattern";
 
@@ -11,7 +14,11 @@ import {
   NATIVE_ARCHIVE_KIND,
 } from "src/native-archive/native-archive.constants";
 import { OutboxDispatcherService } from "src/outbox/outbox-dispatcher.service";
-import { OUTBOX_ABANDONED_CLAIM_ERROR, OUTBOX_MAX_ATTEMPTS } from "src/outbox/outbox.constants";
+import {
+  OUTBOX_ABANDONED_CLAIM_ERROR,
+  OUTBOX_FAILURE_REASONS,
+  OUTBOX_MAX_ATTEMPTS,
+} from "src/outbox/outbox.constants";
 import { OutboxEventsHandler } from "src/outbox/outbox.decorators";
 import { OutboxPublisher } from "src/outbox/outbox.publisher";
 import { OutboxRepository } from "src/outbox/outbox.repository";
@@ -32,6 +39,7 @@ import {
   NON_MARKETPLACE_IMPORT_SOURCE,
   OUTBOX_PAYLOAD_RETENTIONS,
   OUTBOX_TABLES,
+  PRIVATE_RECIPIENT,
   PUBLICATION_CASES,
   PUBLISHED_PAYLOAD_CASES,
   SECOND_RETRY_DELAY_ELAPSED_SECONDS,
@@ -43,6 +51,13 @@ import type { OutboxPayloadRetention } from "./outbox.scenarios";
 import type { INestApplication } from "@nestjs/common";
 import type { DatabasePg, UUIDType } from "src/common";
 import type { OutboxEventsHandlerOf, OutboxStatus } from "src/outbox/outbox.types";
+
+jest.mock("@sentry/node", () => ({
+  ...jest.requireActual("@sentry/node"),
+  captureException: jest.fn(),
+}));
+
+const captureException = jest.mocked(Sentry.captureException);
 
 type ExportedEventDelivery = { rootId: UUIDType; tenantId: string | null };
 
@@ -144,6 +159,7 @@ describe("Outbox (e2e)", () => {
     await truncateTables(db, [...OUTBOX_TABLES]);
     exportedEventProbe.reset();
     exportedEventCounter.deliveryCount = 0;
+    captureException.mockReset();
   });
 
   afterEach(async () => {
@@ -557,6 +573,32 @@ describe("Outbox (e2e)", () => {
       });
     });
 
+    it("reports an event once it goes dead, without the handler's error text", async () => {
+      exportedEventProbe.failWith(new Error(`Could not email ${PRIVATE_RECIPIENT}`));
+      await publishExportedEvent(defaultTenantId);
+      const { id, eventType } = await findOnlyOutboxEvent();
+
+      for (let attempt = 1; attempt < OUTBOX_MAX_ATTEMPTS; attempt++)
+        await dispatchAndWaitOutRetryDelay(id);
+      expect(captureException).not.toHaveBeenCalled();
+      await dispatchOutbox();
+
+      expect((await findOnlyOutboxEvent()).lastError).toContain(PRIVATE_RECIPIENT);
+      expect(captureException).toHaveBeenCalledTimes(1);
+      const [error, context] = captureException.mock.calls[0];
+      expect(context).toMatchObject({
+        tags: {
+          outboxEvent: eventType,
+          failureReason: OUTBOX_FAILURE_REASONS.DELIVERY_FAILED,
+          tenantId: defaultTenantId,
+        },
+        extra: { eventId: id },
+      });
+      expect(inspect([error, context], { depth: null, showHidden: true })).not.toContain(
+        PRIVATE_RECIPIENT,
+      );
+    });
+
     it("counts a stalled claim as a failed attempt and delivers it after the retry delay", async () => {
       const rootId = faker.string.uuid();
       await publishExportedEvent(defaultTenantId, rootId);
@@ -596,6 +638,12 @@ describe("Outbox (e2e)", () => {
         status: OUTBOX_STATUSES.DEAD,
         attemptCount: OUTBOX_MAX_ATTEMPTS,
       });
+      expect(captureException).toHaveBeenCalledWith(
+        expect.any(Error),
+        expect.objectContaining({
+          tags: expect.objectContaining({ failureReason: OUTBOX_FAILURE_REASONS.CLAIM_ABANDONED }),
+        }),
+      );
     });
 
     it.each(PUBLISHED_PAYLOAD_CASES)(
@@ -625,6 +673,12 @@ describe("Outbox (e2e)", () => {
         attemptCount: 1,
         lastError: `Invalid ${NativeArchiveImportFinishedEvent.name} payload`,
       });
+      expect(captureException).toHaveBeenCalledWith(
+        expect.any(Error),
+        expect.objectContaining({
+          tags: expect.objectContaining({ failureReason: OUTBOX_FAILURE_REASONS.INVALID_PAYLOAD }),
+        }),
+      );
     });
 
     it("delivers a flat payload stored by an older API instance instead of marking it dead", async () => {

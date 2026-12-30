@@ -1,8 +1,8 @@
 import { Injectable, Logger, type OnModuleDestroy } from "@nestjs/common";
-import { Worker } from "bullmq";
 
 import { IngestionProcessingService } from "src/ingestion/services/ingestion-processing.service";
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import type { Job } from "bullmq";
@@ -11,7 +11,7 @@ import type { DocumentIngestionJobData } from "src/queue/queue.types";
 @Injectable()
 export class IngestionWorker implements OnModuleDestroy {
   private readonly logger = new Logger(IngestionWorker.name);
-  private readonly worker: Worker;
+  private readonly worker: FailureReportingWorker;
 
   constructor(
     private readonly queueService: QueueService,
@@ -21,7 +21,7 @@ export class IngestionWorker implements OnModuleDestroy {
     const connection = this.queueService.getConnection();
     this.logger.log(`Initializing worker for queue: ${QUEUE_NAMES.DOCUMENT_INGESTION}`);
 
-    this.worker = new Worker(
+    this.worker = new FailureReportingWorker(
       QUEUE_NAMES.DOCUMENT_INGESTION,
       async (job: Job<DocumentIngestionJobData>) => {
         if (job.name === "document-ingestion") {

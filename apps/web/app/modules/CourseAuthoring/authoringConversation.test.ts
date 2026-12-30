@@ -6,6 +6,7 @@ import {
   authoringMessagesFromTurns,
   canonicalAuthoringTurns,
   messageSequence,
+  outlineCompletionSequence,
   projectAuthoringTimeline,
 } from "./authoringConversation";
 import { projectWorkspaceRecords } from "./courseAuthoring.records";
@@ -524,5 +525,34 @@ describe("authoring conversation projection", () => {
 
   it("does not recreate a transcript from legacy records when turns are absent", () => {
     expect(canonicalAuthoringTurns(undefined, [request("request-a", "Search")])).toEqual([]);
+  });
+});
+
+describe("outlineCompletionSequence", () => {
+  const proposal = { taskId: "outline", firstSequence: 26 };
+  const completion = {
+    taskId: "outline",
+    partKind: "text",
+    status: "completed",
+    updatedSequence: 27,
+  } as const;
+
+  it("keeps a failed lesson stage after the earlier outline confirmation", () => {
+    expect(
+      outlineCompletionSequence(
+        [proposal],
+        [completion, { ...completion, taskId: "lessons", updatedSequence: 72 }],
+      ),
+    ).toBe(27);
+  });
+
+  it("ignores tool updates and keeps the original proposal position on replay", () => {
+    expect(
+      outlineCompletionSequence([proposal], [
+        { ...completion, partKind: "tool", updatedSequence: 40 },
+        { ...completion, taskId: null },
+        { ...completion, updatedSequence: 20 },
+      ]),
+    ).toBe(26);
   });
 });

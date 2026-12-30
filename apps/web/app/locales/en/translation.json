@@ -81,9 +81,9 @@
     "unavailable": "Person"
   },
   "aiChatGuidance": {
-    "productAnalytics": "The platform provider may analyze the content of conversations to better understand users’ needs and improve the platform.",
+    "productAnalytics": "The content of queries may be analyzed by the provider of the Mentingo platform to identify users’ needs and to improve and develop the platform’s functionality. Detailed information on how personal data is processed is available in the Privacy Policy.",
     "label": "AI chat guidance",
-    "message": "We advise you to review outputs for accuracy and avoid inputting sensitive information."
+    "message": "You are using an AI-based assistant. Generated responses may contain errors, so we recommend verifying them. We advise against entering personal data, confidential information or trade secrets into the assistant."
   },
   "creator": {
     "previewChanged": "The draft changed. Preview the current version before applying.",
@@ -1374,12 +1374,7 @@
     "reports": "Reports",
     "leaderboards": "Leaderboards",
     "gamification": "Gamification",
-    "forum": "Forum",
-    "aiMentorCard": {
-      "title": "Practice with AI Mentor",
-      "description": "Rehearse a difficult conversation before you have it.",
-      "action": "Start"
-    }
+    "forum": "Forum"
   },
   "microsoftCalendar": {
     "title": "Microsoft Calendar",
@@ -2333,8 +2328,7 @@
       "completed": "Completed",
       "enrolled": "Enrolled",
       "noData": "No data",
-      "downloadReport": "Download Report",
-      "downloadingReport": "Downloading report..."
+      "downloadReport": "Download Report"
     },
     "toast": {
       "reportDownloadSuccess": "Report downloaded successfully",
@@ -6173,6 +6167,7 @@
       }
     },
     "image": {
+      "credits": "Image credits",
       "ariaLabel": {
         "drag": "Drag image",
         "remove": "Remove image"
@@ -7434,7 +7429,7 @@
     },
     "about": {
       "descriptionTitle": "Course description",
-      "learningOutcomesTitle": "Learning outcomes",
+      "learningOutcomesTitle": "What you’ll learn",
       "empty": "This course has no description or learning outcomes yet.",
       "editDescription": "Edit course description"
     },
@@ -7453,6 +7448,25 @@
     }
   },
   "courseAuthoring": {
+    "images": {
+      "confirmQuery": "Suggested image search",
+      "searchImages": "Search images",
+      "previewLabel": "Preview only",
+      "review": "Review image permissions",
+      "reviewNotice": "Confirm you have permission to use each image below in your course.",
+      "permissionNotice": "We couldn’t verify the license. Confirm that you have permission to use this image in your course.",
+      "permissionConfirm": "I have permission. Use image",
+      "selectedImage": "Image selected",
+      "skippedImage": "Image selection skipped",
+      "previewOnly": "These images are for reference. To use one, upload a copy you have permission to use.",
+      "confirmRights": "I verified the rights. Attach",
+      "recommended": "Recommended",
+      "attach": "Attach",
+      "empty": "No eligible images found.",
+      "failed": "Could not load or verify this image. Try another.",
+      "preparing": "Preparing the selected image…",
+      "loading": "Looking for images…"
+    },
     "draft": {
       "starting": "Opening your draft…",
       "startFailed": "We couldn’t open the course draft.",
@@ -7540,10 +7554,16 @@
       "lessonCount_other": "{{count}} lessons"
     },
     "reviewMode": {
+      "showLess": "Show less",
+      "linkedHint": "Linked changes are selected together.",
+      "removalCount": "Items to delete on apply: {{count}}",
+      "excludedCount": "Proposals to discard on apply: {{count}}",
+      "excluded": "Excluded",
+      "partialSelection": "Partly included",
       "requestChanges": "Request changes",
       "closeRevisionForm": "Close request",
       "revisionHeading": "What should the AI change?",
-      "revisionHint": "Describe the changes you want across this draft. Send one request when you are ready to revise it.",
+      "revisionHint": "Feedback only revises pending drafts. To expand the course or change its structure, use the main chat.",
       "revisionPlaceholder": "For example: keep the practical example, shorten the introduction, and replace the final quiz question.",
       "submitRevision": "Revise draft",
       "previously": "Previously: {{value}}",
@@ -7642,17 +7662,6 @@
       "autonomous": "Autopilot",
       "autonomousDescription": "Clarifies your needs, then approves and applies changes automatically."
     },
-    "reasoning": {
-      "title": "Thinking effort",
-      "low": "Fast",
-      "medium": "Balanced",
-      "high": "Thorough",
-      "control": "Thinking effort: {{level}}",
-      "position": "{{level}}, {{position}} of {{total}}",
-      "lowDescription": "Quick answers for small edits and simple questions.",
-      "mediumDescription": "Balances speed and depth for most course changes.",
-      "highDescription": "Takes longer to plan complex restructures and rich lessons."
-    },
     "title": "AI course generation",
     "conversation": {
       "resize": "Resize panel",
@@ -7670,6 +7679,19 @@
         "stopped": "Stopped",
         "discarded": "Discarded"
       },
+      "activity": {
+        "done": "Finished checking",
+        "partialSearch": "Some sources were unavailable",
+        "searchDone": "Web search finished",
+        "reviewing": "Reviewing sources",
+        "stopped": "Checks stopped"
+      },
+      "proposalReviewTool": {
+        "started": "Checking proposed changes",
+        "completed": "Checked proposed changes",
+        "failed": "Couldn’t check proposed changes",
+        "stopped": "Stopped checking proposed changes"
+      },
       "webSearchTool": {
         "started": "Searching the web",
         "completed": "Searched the web",
@@ -7686,6 +7708,9 @@
       "toolFindingCount": "{{count}} findings",
       "opening": "Opening course…",
       "back": "Back to course",
+      "jumpToLatest": "Back to latest",
+      "createHint": "Describe the topic, who the course is for and what they should practise. You can drop files here.",
+      "editHint": "Name a lesson and describe the change, or choose the scope in the tools menu.",
       "emptyCreate": "What would you like to create?",
       "emptyEdit": "What would you like to change?",
       "intro": "Describe what you need. Review changes before applying them.",
@@ -7741,7 +7766,7 @@
       "edited": "Your edited draft is ready for review.",
       "unsupported": "Some saved updates cannot be displayed. Refresh to load the latest version.",
       "earlierRequests": "Earlier requests ({{count}})",
-      "webSearchPrompt": "Search the web?",
+      "webSearchPrompt": "Enable web search?",
       "deepResearchPrompt": "Enable deep research?",
       "allow": "Allow",
       "skip": "Skip",
@@ -8065,6 +8090,7 @@
       "invalidCommand": "That didn't work. The latest version of your chat has been restored.",
       "invalidExportValue": "Some changes contain values the course can't use. Ask the AI to update them.",
       "invalidFieldBaseline": "A field was edited after you reviewed it. Review the latest version.",
+      "mentorEmbeddingQuotaExceeded": "The AI provider’s quota has been reached. Ask an administrator to check the limit before retrying AI Mentor material preparation.",
       "invalidMentorMaterial": "Some material for the AI Mentor lesson is missing, or you no longer have access to it.",
       "invalidOperations": "Some suggested changes can't be applied. Ask the AI to update them.",
       "invalidReorder": "The suggested order doesn't match the current course. Ask the AI to update it.",
@@ -11278,6 +11304,7 @@
       "alreadyOnNewestVersion": "You are already on the newest version of this course.",
       "alreadyOnNewerVersion": "You are already on this version of the course or a newer one.",
       "learnerCompletedVersion": "You completed this version of the course, so you keep it.",
+      "quizAwaitingReview": "A quiz you submitted is waiting for review. You can switch once it is graded.",
       "courseNotFound": "Course not found.",
       "draftNotFound": "This course has no draft.",
       "draftRequired": "Learners have started this version. Changes go into a draft of the next version.",

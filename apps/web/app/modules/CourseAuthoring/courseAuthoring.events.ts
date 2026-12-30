@@ -364,6 +364,28 @@ export const applyAuthoringEvent = (
   }
   const canonicalTurn = parseCanonicalTurn(event);
   const withTurn = canonicalTurn ? { ...next, turns: mergeTurn(next, canonicalTurn) } : next;
+  // Live replies carry image references beside the turn. The turn itself only contains text.
+  const previewRecord = (() => {
+    if (event.type !== "assistant.message" || !isObject(payload.imagePreview)) return null;
+    const id = stringValue(payload.recordId);
+    const partId = stringValue(payload.partId);
+    const requestId = stringValue(payload.requestId);
+    const message = stringValue(payload.message);
+    const route = stringValue(payload.route);
+    if (!id || !partId || !requestId || !message || !route) return null;
+    return {
+      id,
+      kind: "assistant",
+      payload: {
+        partId,
+        requestId,
+        message,
+        route,
+        taskId: stringValue(payload.taskId),
+        imagePreview: payload.imagePreview,
+      },
+    };
+  })();
   const assetRecord = (() => {
     const assetId = stringValue(payload.assetId);
     const taskId = stringValue(payload.taskId);
@@ -427,6 +449,7 @@ export const applyAuthoringEvent = (
     records: mergeEventRecord(
       withTurn.records,
       parseEventRecord(payload) ??
+        previewRecord ??
         assetRecord ??
         questionAnswerRecord ??
         proposalStatusRecord ??

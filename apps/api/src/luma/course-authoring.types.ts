@@ -39,17 +39,42 @@ export type CourseAuthoringAutonomousFence = {
   controlEpoch: number;
 };
 
+export type CourseImageLabels = {
+  removedResourceId?: string;
+  alt: string;
+  caption: string | null;
+  credit?: string;
+};
+
 export type PreparedCourseAuthoringApplication = {
+  sourceImages?: Record<string, { checksum: string; filename?: string }>;
+  originalImageLabels?: ReadonlyMap<string, CourseImageLabels>;
   exportId: UUIDType;
   exportHash: string;
   courseId: UUIDType;
   sessionId: UUIDType;
   operations: AuthoringOperation[];
   assetMappings: Record<string, string>;
+  commonsCredits?: Record<string, string>;
   preparedDocumentIds: Record<string, string[]>;
   assetMimeTypes: Record<string, string>;
   audioDurations?: Record<string, number>;
   acknowledgeAssessmentChanges?: boolean;
+};
+
+/** Only Core can construct a watch, from an authorized command and its receipt. */
+export type CourseAuthoringWatch = {
+  tenantId: UUIDType;
+  courseId: UUIDType;
+  sessionId: UUIDType;
+  ownerId: UUIDType;
+  requestId: UUIDType;
+  afterSequence: number;
+};
+
+export type CourseAuthoringPendingWatch = CourseAuthoringWatch & {
+  expiry: NodeJS.Timeout;
+  stream?: AbortController;
 };
 
 export interface CourseAuthoringSubscription {

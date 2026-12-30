@@ -9,6 +9,8 @@ import { CourseGenerationSession } from "./CourseGenerationSession";
 import type { AuthoringChatMessage } from "./authoringChatTransport";
 import type {
   AuthoringConnectionState,
+  AuthoringEvent,
+  AuthoringSession,
   AuthoringTurn,
   AssetRequestView,
   CurriculumPreviewActions,
@@ -17,6 +19,7 @@ import type {
 const state = vi.hoisted(() => ({
   connection: "live" as AuthoringConnectionState,
   snapshotMissing: false,
+  deliver: null as null | ((event: AuthoringEvent) => void),
   reconnectAttempt: 0,
   missingDependency: false,
   assetRequests: [] as AssetRequestView[],
@@ -322,7 +325,14 @@ vi.mock("~/api/queries/useCourseAuthoringTurnHistoryQuery", () => ({
   }),
 }));
 vi.mock("./hooks/useCourseAuthoringSocket", () => ({
-  useCourseAuthoringSocket: (options: { reconnectAttempt: number }) => {
+  useCourseAuthoringSocket: (options: {
+    reconnectAttempt: number;
+    session?: AuthoringSession;
+    onEvent: (session: AuthoringSession, event: AuthoringEvent) => void;
+  }) => {
+    state.deliver = (event) => {
+      if (options.session) options.onEvent(options.session, event);
+    };
     state.reconnectAttempt = options.reconnectAttempt;
     return state.connection;
   },
@@ -379,10 +389,12 @@ vi.mock("./components/CourseGenerationInteraction", () => ({
 }));
 vi.mock("./components/AuthoringAssistantMessages", () => ({
   AuthoringAssistantMessages: ({
+    chatMessages,
     onAnswerQuestion,
     proposalGroups,
     taskActivities,
   }: {
+    chatMessages: AuthoringChatMessage[];
     onAnswerQuestion: (question: Record<string, unknown>, answer: string) => Promise<void>;
     proposalGroups?: Array<{ content: React.ReactNode }>;
     taskActivities?: Array<{ content: React.ReactNode; sequence?: number; taskId: string }>;
@@ -405,6 +417,13 @@ vi.mock("./components/AuthoringAssistantMessages", () => ({
       >
         Allow web question
       </button>
+      {chatMessages.flatMap((message) =>
+        message.parts.map(
+          (part) =>
+            part.type === "data-authoringPart" &&
+            part.data.partKind === "text" && <p key={part.data.partId}>{part.data.text}</p>,
+        ),
+      )}
       {proposalGroups?.map((group) => group.content)}
       {state.renderWork &&
         taskActivities?.map((activity) => (
@@ -524,6 +543,50 @@ describe("CourseGenerationSession proposal decisions", () => {
     expect(work.getByText("failed")).toBeInTheDocument();
   });
 
+  it("removes draft actions during automatic creation and restores them on failure", () => {
+    state.courseCreationDecision = "pending";
+    state.groupedReview = true;
+    state.outlineOnly = true;
+    state.siblingTasks = [
+      {
+        taskId: "create-task",
+        requestId: "request-1",
+        kind: "edit",
+        status: "succeeded",
+        errorCode: null,
+        outputId: null,
+      },
+    ];
+    renderWith({ withQuery: true }).render(
+      <CourseGenerationSession
+        courseId="draft"
+        language="en"
+        sessionId="session"
+        embedded
+        isDraft
+      />,
+    );
+    const createButton = () => screen.queryByRole("button", { name: "Create course" });
+    expect(createButton()).toBeInTheDocument();
+    const deliver = (type: string, sequence: number) =>
+      act(() => {
+        state.deliver?.({
+          type,
+          sequence,
+          schemaVersion: 1,
+          sessionId: "session",
+          eventId: String(sequence),
+          occurredAt: new Date().toISOString(),
+          payload: { courseId: "draft" },
+        });
+      });
+    deliver("autonomous.apply_requested", 2);
+    expect(createButton()).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Creating your course");
+    deliver("autonomous.apply_failed", 3);
+    expect(createButton()).toBeInTheDocument();
+  });
+
   it("keeps the created course in chat after the editor opens and the outline is approved", () => {
     state.courseCreationDecision = "pending";
     state.groupedReview = true;
@@ -614,6 +677,57 @@ describe("CourseGenerationSession proposal decisions", () => {
       research.compareDocumentPosition(firstLesson) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(screen.getByText("Add lesson 1")).toBeInTheDocument();
+  });
+
+  it("retires only the applied task's review prompt before the final chat receipt and on replay", () => {
+    state.groupedReview = true;
+    state.accepted = true;
+    state.additionalRequestProposals = 1;
+    const notices = [
+      { taskId: "task-1", suffix: "route:0", text: "Changing only the quiz title." },
+      { taskId: "task-1", suffix: "completion", text: "Zmiany są gotowe do sprawdzenia." },
+      { taskId: "lesson-task-0", suffix: "completion", text: "Review the next lesson." },
+    ];
+    state.chatMessages = [
+      {
+        id: "edit-message",
+        role: "assistant",
+        metadata: { requestId: "request-1" },
+        parts: notices.map(({ taskId, suffix, text }, index) => ({
+          type: "data-authoringPart" as const,
+          data: {
+            requestId: "request-1",
+            messageId: "edit-message",
+            taskId,
+            partId: `assistant:${taskId}:${suffix}`,
+            partKind: "text" as const,
+            status: "completed" as const,
+            firstSequence: index + 1,
+            updatedSequence: index + 1,
+            text,
+            tool: null,
+            artifact: null,
+          },
+        })),
+      },
+    ];
+    const element = () => (
+      <CourseGenerationSession courseId="course" language="en" sessionId="session" embedded />
+    );
+    const rendered = renderWith().render(element());
+    expect(screen.getByText("Zmiany są gotowe do sprawdzenia.")).toBeInTheDocument();
+
+    state.firstApplicationApplied = true;
+    rendered.rerender(element());
+    const expectConfirmed = () => {
+      expect(screen.queryByText("Zmiany są gotowe do sprawdzenia.")).not.toBeInTheDocument();
+      expect(screen.getByText("Changing only the quiz title.")).toBeInTheDocument();
+      expect(screen.getByText("Review the next lesson.")).toBeInTheDocument();
+    };
+    expectConfirmed();
+    rendered.unmount();
+    renderWith().render(element());
+    expectConfirmed();
   });
 
   it("clears stale detail reads after applying changes while another request can still run", async () => {

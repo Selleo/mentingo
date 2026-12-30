@@ -5,8 +5,11 @@ import { AxiosError } from "axios";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiClient } from "~/api/api-client";
+import * as assetPreviews from "~/api/queries/useAuthoringAssetPreviewUrls";
 import i18next from "~/utils/mocks/i18next.mock";
 import { renderWith } from "~/utils/testUtils";
+
+import { RICH_TEXT_HANDLES } from "../../../../e2e/data/common/handles";
 
 import { CurriculumReviewWorkspace } from "./CurriculumReviewWorkspace";
 
@@ -142,6 +145,7 @@ describe("CurriculumReviewWorkspace", () => {
     renderWorkspace();
 
     const tree = screen.getByTestId("course-authoring-review-tree");
+    expect(within(tree).getByTestId("curriculum-chapter-card-c1")).toHaveTextContent("Basics");
     expect(
       within(screen.getByTestId("curriculum-lesson-card-l1")).getByText("Edited"),
     ).toBeVisible();
@@ -163,6 +167,38 @@ describe("CurriculumReviewWorkspace", () => {
     expect(title).toHaveAttribute("readonly");
     await userEvent.setup().type(title, " changed");
     expect(title).toHaveValue("Intro");
+  });
+
+  it("allows podcast playback inside the read-only native lesson form", async () => {
+    const assetId = "22222222-2222-4222-8222-222222222222";
+    const html = `<audio data-node-type="audio" data-authoring-asset-id="${assetId}" data-name="Interview"></audio>`;
+    const previews = vi.spyOn(assetPreviews, "useAuthoringAssetPreviewUrls").mockReturnValue({
+      urls: { [assetId]: "blob:interview" },
+      loadingAssetIds: [],
+      failedAssetIds: [],
+      retryFailedPreviews: vi.fn(),
+      isRetrying: false,
+    });
+    try {
+      renderWorkspace(vi.fn(), {
+        ...preview,
+        readyAssetIds: [assetId],
+        operations: [
+          { ...previewOperations[0], payload: { blockId: "b1", html } },
+          previewOperations[1],
+        ],
+      });
+      const form = screen.getByTestId("course-authoring-review-native-form");
+      const button = await within(form).findByTestId(RICH_TEXT_HANDLES.AUDIO_PLAY_BUTTON);
+      const audio = requireDefined(form.querySelector("audio"), "Podcast player missing");
+      expect(audio).toHaveAttribute("src", "blob:interview");
+      const play = vi.spyOn(audio, "play").mockResolvedValue(undefined);
+      await userEvent.setup().click(button);
+      expect(play).toHaveBeenCalledOnce();
+      expect(within(form).getByDisplayValue("Intro")).toHaveAttribute("readonly");
+    } finally {
+      previews.mockRestore();
+    }
   });
 
   it("resolves ready generated images after the native form first renders", async () => {
@@ -292,6 +328,64 @@ describe("CurriculumReviewWorkspace", () => {
     const detail = screen.getByTestId("course-authoring-review-detail");
     expect(within(detail).getByText("Mentingo")).toHaveClass("bg-success-100");
     expect(within(detail).getByText("the course")).toHaveClass("line-through");
+  });
+
+  it("shows which deletion is excluded before committing a partial review", async () => {
+    const user = userEvent.setup();
+    const { applyReview } = renderWorkspace();
+    const deletion = screen.getByTestId("curriculum-lesson-card-l2");
+
+    expect(screen.getByText("Items to delete on apply: 1")).toBeVisible();
+    await user.click(deletion);
+    expect(deletion).toHaveAttribute("aria-current", "true");
+    await user.click(screen.getByRole("button", { name: "Exclude change" }));
+
+    expect(within(deletion).getByText("Excluded")).toBeVisible();
+    expect(screen.getByText("Proposals to discard on apply: 1")).toBeVisible();
+    expect(screen.queryByText("Items to delete on apply: 1")).not.toBeInTheDocument();
+    expect(applyReview).not.toHaveBeenCalled();
+
+    await user.click(screen.getByTestId("course-authoring-review-apply"));
+    expect(applyReview).toHaveBeenCalledWith({
+      acceptedProposalIds: ["p-edit"],
+      rejectedProposalIds: ["p-delete"],
+      acknowledgeAssessmentChanges: false,
+    });
+  });
+
+  it("blocks an empty apply and restores linked selections together", async () => {
+    const user = userEvent.setup();
+    const { applyReview } = renderWorkspace(vi.fn().mockResolvedValue(undefined), {
+      ...preview,
+      proposals: [
+        previewProposals[0],
+        { ...previewProposals[1], dependsOnProposalIds: ["p-edit"] },
+      ],
+    });
+    const apply = screen.getByTestId("course-authoring-review-apply");
+
+    await user.keyboard("r");
+    expect(screen.getAllByText("Excluded")).toHaveLength(2);
+    expect(apply).toBeDisabled();
+    await user.click(apply);
+    expect(applyReview).not.toHaveBeenCalled();
+
+    await user.click(screen.getByTestId("curriculum-lesson-card-l2"));
+    await user.click(screen.getByRole("button", { name: "Include change" }));
+    expect(screen.queryByText("Excluded")).not.toBeInTheDocument();
+    expect(apply).toBeEnabled();
+  });
+
+  it("discards the entire request even after excluding a single item", async () => {
+    const user = userEvent.setup();
+    const { applyReview } = renderWorkspace();
+    await user.click(screen.getByRole("button", { name: "Exclude change" }));
+    await user.click(screen.getByRole("button", { name: "Discard" }));
+    expect(applyReview).toHaveBeenCalledWith({
+      acceptedProposalIds: [],
+      rejectedProposalIds: expect.arrayContaining(["p-edit", "p-delete"]),
+      acknowledgeAssessmentChanges: false,
+    });
   });
 
   it("applies every proposed change in one batch", async () => {

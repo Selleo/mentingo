@@ -9,6 +9,7 @@ import { SessionService } from "src/auth/session/session.service";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 import { WsJwtGuard } from "src/websocket/guards/ws-jwt.guard";
 
+import { CourseAuthoringBackgroundService } from "./course-authoring-background.service";
 import { CourseAuthoringContextBridgeService } from "./course-authoring-context-bridge.service";
 import { CourseAuthoringSessionService } from "./course-authoring-session.service";
 import { CourseAuthoringGateway } from "./course-authoring.gateway";
@@ -71,6 +72,7 @@ it("recovers the same authoring session across browser reconnects, stream closur
   const module = await Test.createTestingModule({
     providers: [
       CourseAuthoringGateway,
+      CourseAuthoringBackgroundService,
       WsJwtGuard,
       { provide: SessionService, useValue: { verifySessionToken } },
       { provide: CourseAuthoringSessionService, useValue: { get, authorizeAccess: jest.fn() } },

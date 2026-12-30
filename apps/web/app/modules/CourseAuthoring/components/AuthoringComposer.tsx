@@ -2,15 +2,7 @@
 import { VoiceLevelBars } from "@mentingo/voice";
 import { ArrowUp, LoaderCircle, Mic, Square, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
-import {
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { match } from "ts-pattern";
 
@@ -91,7 +83,6 @@ type Props = {
   onSubmit: () => void;
   onPasteFile?: (file: File) => void;
   tools?: ReactNode;
-  reasoningControl?: ReactNode;
   attachments?: ReactNode;
 };
 
@@ -111,7 +102,6 @@ export const AuthoringComposer = ({
   onSubmit,
   onPasteFile,
   tools,
-  reasoningControl,
   attachments,
 }: Props) => {
   const { t } = useTranslation();
@@ -119,6 +109,8 @@ export const AuthoringComposer = ({
   const shouldReduceMotion = useReducedMotionConfig();
   const canStopGeneration = Boolean(hasActiveGeneration && onStopGeneration);
   const people = usePersonSelection();
+  const courseLayout = !copy && !compact;
+  const showPlaceholder = !attachmentAnswer && (compact || courseLayout);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [isFocused, setIsFocused] = useState(false);
   const {
@@ -149,15 +141,7 @@ export const AuthoringComposer = ({
     textarea.style.height = `${Math.min(textarea.scrollHeight, maxHeight)}px`;
     textarea.style.overflowY = textarea.scrollHeight > maxHeight ? "auto" : "hidden";
   }, [instruction, isVoiceMode]);
-  const coursePlaceholders = useMemo(
-    () => [
-      t("courseAuthoring.composer.exampleOne"),
-      t("courseAuthoring.composer.exampleTwo"),
-      t("courseAuthoring.composer.exampleThree"),
-    ],
-    [t],
-  );
-  const placeholders = copy?.placeholders ?? coursePlaceholders;
+  const placeholders = copy?.placeholders ?? [t("courseAuthoring.composer.placeholder")];
   const currentPlaceholder = placeholders[placeholderIndex] ?? placeholders[0] ?? "";
 
   useEffect(() => {
@@ -169,7 +153,6 @@ export const AuthoringComposer = ({
     return () => window.clearInterval(interval);
   }, [attachmentAnswer, instruction, isFocused, placeholders.length]);
 
-  const showReasoningControl = Boolean(reasoningControl) && !isVoiceMode;
   const [bindingPerson, setBindingPerson] = useState(false);
   const canSend =
     !bindingPerson &&
@@ -204,11 +187,30 @@ export const AuthoringComposer = ({
     transition: { duration: shouldReduceMotion ? 0 : 0.18, ease: "easeOut" },
   } as const;
 
+  const toolAction = isVoiceMode ? (
+    <div className="size-8">
+      <Button
+        type="button"
+        variant="ghost"
+        className="size-8 rounded-lg p-0 text-neutral-700"
+        disabled={phase === DICTATION_PHASES.CANCELLING}
+        onClick={() => void cancelVoiceMode()}
+        aria-label={t("studentCourseView.lesson.aiMentorLesson.closeVoiceMode")}
+      >
+        <X className="size-4" />
+      </Button>
+    </div>
+  ) : (
+    <div className="size-8">{tools}</div>
+  );
+
   return (
     <>
       <form
         className={cn(
           "rounded-2xl border border-neutral-200 bg-white px-3 py-3 shadow-md",
+          courseLayout &&
+            "border-mds-border p-mds-12 shadow-sm transition-colors focus-within:border-primary-500 focus-within:ring-2 focus-within:ring-primary-100",
           compact && "mt-1 rounded-xl border-0 bg-neutral-50 px-1.5 py-1 shadow-none",
         )}
         onSubmit={(event) => {
@@ -220,24 +222,15 @@ export const AuthoringComposer = ({
           {copy?.label ?? t("courseAuthoring.composer.label")}
         </label>
         {attachments}
-        <div className="grid grid-cols-[2rem_minmax(0,1fr)_auto_2rem_2rem] items-end gap-2">
-          {isVoiceMode ? (
-            <div className="size-8">
-              <Button
-                type="button"
-                variant="ghost"
-                className="size-8 rounded-lg p-0 text-neutral-700"
-                disabled={phase === DICTATION_PHASES.CANCELLING}
-                onClick={() => void cancelVoiceMode()}
-                aria-label={t("studentCourseView.lesson.aiMentorLesson.closeVoiceMode")}
-              >
-                <X className="size-4" />
-              </Button>
-            </div>
-          ) : (
-            <div className="size-8">{tools}</div>
-          )}
-          <div className={cn("relative min-h-0 min-w-0", !isVoiceMode && "pl-2")}>
+        <div className="grid grid-cols-[2rem_minmax(0,1fr)_2rem_2rem] items-end gap-2">
+          {!courseLayout && toolAction}
+          <div
+            className={cn(
+              "relative min-h-0 min-w-0",
+              courseLayout && "col-span-full row-start-1 px-1",
+              !courseLayout && !isVoiceMode && "pl-2",
+            )}
+          >
             <motion.div
               className={cn("relative min-h-8", isVoiceMode && "pointer-events-none")}
               aria-hidden={isVoiceMode || undefined}
@@ -254,7 +247,7 @@ export const AuthoringComposer = ({
                 tabIndex={isVoiceMode ? -1 : undefined}
                 maxLength={20_000}
                 rows={1}
-                placeholder={compact && !attachmentAnswer ? currentPlaceholder : ""}
+                placeholder={showPlaceholder ? currentPlaceholder : ""}
                 className="relative z-10 min-h-8 resize-none border-0 bg-transparent px-0 py-1 text-sm leading-6 shadow-none focus-visible:ring-0"
                 onPendingChange={setBindingPerson}
                 onValueChange={onInstructionChange}
@@ -279,6 +272,7 @@ export const AuthoringComposer = ({
                 }}
               />
               {!compact &&
+                copy &&
                 !attachmentAnswer &&
                 !instruction.trim() &&
                 !(isFocused && people?.available) && (
@@ -324,19 +318,7 @@ export const AuthoringComposer = ({
               )}
             </AnimatePresence>
           </div>
-          <motion.div
-            className="overflow-hidden"
-            initial={false}
-            animate={
-              showReasoningControl
-                ? { width: "auto", opacity: 1, visibility: "visible" }
-                : { width: 0, opacity: 0, transitionEnd: { visibility: "hidden" } }
-            }
-            transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: "easeOut" }}
-            aria-hidden={!showReasoningControl || undefined}
-          >
-            {reasoningControl}
-          </motion.div>
+          {courseLayout && <div className="col-span-2">{toolAction}</div>}
           <div className="size-8">
             {!isVoiceMode && (
               <Button

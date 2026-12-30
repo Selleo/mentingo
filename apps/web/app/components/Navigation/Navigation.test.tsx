@@ -41,7 +41,6 @@ vi.mock("~/modules/Dashboard/Settings/Language/LanguageStore", () => ({
 }));
 vi.mock("~/components/Icon", () => ({ Icon: () => null }));
 vi.mock("./NavigationHeader", () => ({ NavigationHeader: () => null }));
-vi.mock("./NavigationAiMentorCard", () => ({ NavigationAiMentorCard: () => null }));
 vi.mock("./NavigationFooter", () => ({ NavigationFooter: () => null }));
 vi.mock("./NavigationGlobalSearchWrapper", () => ({
   NavigationGlobalSearchWrapper: () => <div data-testid="global-search" />,

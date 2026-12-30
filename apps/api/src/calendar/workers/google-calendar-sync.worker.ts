@@ -1,8 +1,8 @@
 import { Injectable, type OnModuleDestroy } from "@nestjs/common";
-import { Worker } from "bullmq";
 import { match } from "ts-pattern";
 
 import { QUEUE_NAMES, QueueService } from "src/queue";
+import { FailureReportingWorker } from "src/queue/failure-reporting.worker";
 import { TenantDbRunnerService } from "src/storage/db/tenant-db-runner.service";
 
 import { GoogleCalendarOutboundService } from "../services/google-calendar-outbound.service";
@@ -14,7 +14,7 @@ import {
 
 @Injectable()
 export class GoogleCalendarSyncWorker implements OnModuleDestroy {
-  private readonly worker: Worker<GoogleCalendarJobData>;
+  private readonly worker: FailureReportingWorker<GoogleCalendarJobData>;
 
   constructor(
     queueService: QueueService,
@@ -22,7 +22,7 @@ export class GoogleCalendarSyncWorker implements OnModuleDestroy {
     private readonly googleCalendarService: GoogleCalendarService,
     private readonly googleCalendarOutboundService: GoogleCalendarOutboundService,
   ) {
-    this.worker = new Worker<GoogleCalendarJobData>(
+    this.worker = new FailureReportingWorker<GoogleCalendarJobData>(
       QUEUE_NAMES.GOOGLE_CALENDAR_SYNC,
       (job) => this.synchronizeGoogleCalendar(job.data),
       {

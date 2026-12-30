@@ -71,6 +71,8 @@ Time limits are not enforced in SCORM exports: the exported package contains the
 
 When a learner retakes a quiz, Mentingo first checks the attempt limit and cooldown. If retake is allowed, previous answers are cleared and a new attempt begins. If not, the retake button remains disabled and the interface explains the remaining limit or cooldown.
 
+When a learner switches to a newer course version, a quiz that did not change keeps its attempt count and cooldown; a changed quiz starts over. While an unchanged quiz is waiting for review, the learner cannot switch until it is graded, and a switch forced by an administrator skips them. A timed attempt left open when the learner switches or repeats the course is cancelled once its time runs out.
+
 ## Key Technical Context
 
 - Learner quiz delivery lives in `apps/web/app/modules/Courses/Lesson/Quiz.tsx` and the question components under `apps/web/app/modules/Courses/Lesson/Question`.

@@ -4,9 +4,12 @@ import { ReasoningEffort } from "@mentingo/luma-sdk";
 import { SUPPORTED_LANGUAGES, SYSTEM_ROLE_PERMISSIONS, SYSTEM_ROLE_SLUGS } from "@repo/shared";
 import { Value } from "@sinclair/typebox/value";
 import { eq } from "drizzle-orm";
+import sharp from "sharp";
 import httpRequest from "supertest";
 
 import { CourseAuthoringApplicationService } from "src/luma/course-authoring-application.service";
+import { CourseAuthoringContextBridgeRepository } from "src/luma/course-authoring-context-bridge.repository";
+import { CourseAuthoringDeliveryRepository } from "src/luma/course-authoring-delivery.repository";
 import { CourseAuthoringDeliveryService } from "src/luma/course-authoring-delivery.service";
 import { LumaService } from "src/luma/luma.service";
 import { authoringSessionSchema } from "src/luma/schema/course-authoring-session.schema";
@@ -107,10 +110,12 @@ integration("course authoring Core to AI HTTP roundtrip", () => {
       ).id;
     });
 
-    const login = await httpRequest(app.getHttpServer()).post("/api/auth/login").send({
-      email: actorUser.email,
-      password: actorUser.credentials?.password,
-    });
+    const login = await httpRequest(app.getHttpServer())
+      .post("/api/auth/login")
+      .send({
+        email: actorUser.email,
+        password: actorUser.credentials?.password,
+      });
     expect(login.status).toBe(201);
     const rawCookies: unknown = login.headers["set-cookie"];
     if (Array.isArray(rawCookies)) {
@@ -131,6 +136,110 @@ integration("course authoring Core to AI HTTP roundtrip", () => {
     if (originalLumaApiKey === undefined) delete process.env.LUMA_API_KEY;
     else process.env.LUMA_API_KEY = originalLumaApiKey;
   }, 120000);
+
+  const vision = process.env.AUTHORING_LIVE_VISION === "1" ? it : it.skip;
+
+  vision.each([
+    { kappa: 32, zephyr: 74, expected: "ZEPHYR", count: 74 },
+    { kappa: 83, zephyr: 29, expected: "KAPPA", count: 83 },
+  ])(
+    "image-read-v1 answers from pixels ($expected) without proposing edits",
+    async ({ kappa, zephyr, expected, count }) => {
+      await runner.runWithTenant(actor.tenantId, async () => {
+        const route = `/api/luma/authoring/courses/${courseId}/sessions`;
+        const server = app.getHttpServer();
+        const session = await httpRequest(server)
+          .post(route)
+          .set("Cookie", actorCookies)
+          .send({ commandId: randomUUID(), language: SUPPORTED_LANGUAGES.EN })
+          .expect(201);
+        const path = route + "/" + session.body.data.sessionId;
+        const image = await sharp(
+          Buffer.from(`<svg width="840" height="360" xmlns="http://www.w3.org/2000/svg">
+        <rect width="840" height="360" fill="white"/>
+        <g font-family="sans-serif" font-size="40" fill="black">
+        <text x="40" y="65">Station audit — completed checks</text>
+        <text x="40" y="150">KAPPA</text><text x="720" y="150">${kappa}</text>
+        <text x="40" y="235">ZEPHYR</text><text x="720" y="235">${zephyr}</text>
+        <text x="40" y="320">DELTA</text><text x="720" y="320">48</text>
+        </g><g fill="#295ed1">
+        <rect x="250" y="111" width="${kappa * 5}" height="40"/>
+        <rect x="250" y="196" width="${zephyr * 5}" height="40"/>
+        <rect x="250" y="281" width="240" height="40"/>
+        </g></svg>`),
+        )
+          .png()
+          .toBuffer();
+        const upload = await httpRequest(server)
+          .post(path + "/sources")
+          .set("Cookie", actorCookies)
+          .field("commandId", randomUUID())
+          .attach("file", image, "diagram.png")
+          .expect(201);
+        const snapshot = async () => {
+          const result = await httpRequest(server)
+            .get(path)
+            .set("Cookie", actorCookies)
+            .expect(200);
+          return result.body.data as Awaited<ReturnType<CourseAuthoringSessionService["get"]>>;
+        };
+        for (let attempt = 0; attempt < 120; attempt++) {
+          const state = await snapshot();
+          const source = state.records.find((record) => record.kind === "source");
+          if (source?.payload.status === "ready") {
+            expect(source.payload.vision).toMatchObject({ succeeded: 1, failed: 0 });
+            break;
+          }
+          if (source?.payload.status === "failed" || attempt === 119)
+            throw new Error("Image source was not ready");
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+        }
+        const request: AuthoringCommandBody = {
+          schemaVersion: 1,
+          commandId: randomUUID(),
+          action: "request.create",
+          request: {
+            instruction:
+              "Look at the attached chart. Which station has the MOST completed checks? Reply with only the station name and exact count. Do not edit the course.",
+            reasoningEffort: ReasoningEffort.Low,
+            targets: [],
+            sourcePolicy: {
+              ...sourcePolicy,
+              generalKnowledgeEnabled: false,
+              sourceVersionIds: [upload.body.data.sourceVersionId],
+            },
+          },
+        };
+        await httpRequest(server)
+          .post(path + "/commands")
+          .set("Cookie", actorCookies)
+          .send(request)
+          .expect(201);
+        for (let attempt = 0; attempt < 120; attempt++) {
+          const state = await snapshot();
+          expect(
+            state.records.some((record) =>
+              ["proposal", "application", "asset_task"].includes(record.kind),
+            ),
+          ).toBe(false);
+          expect(state.tasks.some((task) => task.status === "failed")).toBe(false);
+          const answer = state.records.find((record) => record.kind === "assistant")?.payload
+            .message;
+          if (
+            typeof answer === "string" &&
+            state.tasks.every((task) => task.status === "succeeded")
+          ) {
+            expect(answer.toUpperCase().match(/\b(KAPPA|ZEPHYR|DELTA)\b/g)).toEqual([expected]);
+            expect(answer.match(/\d+/g)).toEqual([String(count)]);
+            return;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+        }
+        throw new Error("No completed image answer");
+      });
+    },
+    270000,
+  );
 
   it("runs create, request, proposal, accept, export, native apply, and receipt over HTTP", async () => {
     await runner.runWithTenant(actor.tenantId, async () => {
@@ -275,6 +384,20 @@ integration("course authoring Core to AI HTTP roundtrip", () => {
         .send({ commandId: randomUUID(), language: SUPPORTED_LANGUAGES.EN })
         .expect(201);
       const { sessionId } = openResponse.body.data as { sessionId: string };
+      // Start the shared stream before the command. The short-lived per-request watcher
+      // could otherwise save the course by itself, masking a broken delivery path.
+      const delivery = app.get(CourseAuthoringDeliveryService);
+      const subscriptions = app.get(CourseAuthoringDeliveryRepository);
+      for (let attempt = 0; attempt < 30; attempt++) {
+        await delivery.reconcile();
+        if (await subscriptions.coversSession(actor.tenantId, sessionId)) break;
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      }
+      expect(await subscriptions.coversSession(actor.tenantId, sessionId)).toBe(true);
+      const bridge = app.get(CourseAuthoringContextBridgeRepository);
+      expect(await bridge.pollableBindings(actor.tenantId, 50)).not.toContainEqual(
+        expect.objectContaining({ sessionId }),
+      );
       const contextResponse = await httpRequest(app.getHttpServer())
         .get(`${basePath}/context`)
         .query({ language: SUPPORTED_LANGUAGES.EN })
@@ -317,7 +440,7 @@ integration("course authoring Core to AI HTTP roundtrip", () => {
       let updatedTitle: string | undefined;
       for (let attempt = 0; attempt < 120; attempt += 1) {
         // The schedule is disabled in Jest. Never invoke the recovery scanner in this proof.
-        if (attempt % 10 === 0) await app.get(CourseAuthoringDeliveryService).reconcile();
+        if (attempt % 10 === 0) await delivery.reconcile();
         const [course] = await db
           .select({ title: courses.title })
           .from(courses)
@@ -332,12 +455,19 @@ integration("course authoring Core to AI HTTP roundtrip", () => {
       expect(updatedTitle).toContain("shortened");
       const client = await app.get(LumaService).getLumaClient();
       const page = await client.authoring.getEvents({ sessionId, afterSequence: 0, limit: 100 });
-      expect(
-        page.events.some(
-          (item) =>
-            item.type === "autonomous.apply_requested" && item.payload.requestId === requestId,
-        ),
-      ).toBe(true);
+      const applyEvent = page.events.find(
+        (item) =>
+          item.type === "autonomous.apply_requested" && item.payload.requestId === requestId,
+      );
+      if (!applyEvent) throw new Error("Missing autonomous apply event");
+      const subscriber = await app.get(LumaService).subscriber();
+      if (!subscriber) throw new Error("Missing tenant delivery binding");
+      const binding = await bridge.forDelivery(
+        actor.tenantId,
+        sessionId,
+        subscriber.member.bindingId,
+      );
+      expect(binding?.cursorSequence).toBeGreaterThanOrEqual(applyEvent.sequence);
       expect(page.events.some((item) => item.type === "question.created")).toBe(false);
     });
   }, 180000);

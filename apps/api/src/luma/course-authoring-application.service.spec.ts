@@ -3,7 +3,10 @@ import { createHash } from "node:crypto";
 import { FormatRegistry } from "@sinclair/typebox";
 import { v5 as uuidv5, validate } from "uuid";
 
-import { CourseAuthoringApplicationService } from "./course-authoring-application.service";
+import {
+  commonsCredit,
+  CourseAuthoringApplicationService,
+} from "./course-authoring-application.service";
 import { courseAuthoringExportHash } from "./course-authoring-export-hash";
 import producerQuizExport from "./fixtures/authoring-quiz-export.json";
 
@@ -707,6 +710,41 @@ describe("CourseAuthoringApplicationService immutable preparation", () => {
       }),
     );
   });
+  it("binds a normalized image to the original upload checksum through its source version", async () => {
+    const test = setup();
+    const bytes = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",
+      "base64",
+    );
+    const checksum = "a".repeat(64);
+    test.getSession.mockResolvedValue({
+      courseId,
+      sessionId,
+      records: [
+        { kind: "source", payload: { sourceVersionId: exportId, mediaType: "image/png", checksum } },
+      ],
+    });
+    test.exported.assets = [
+      {
+        assetId,
+        sha256: createHash("sha256").update(bytes).digest("hex"),
+        mimeType: "image/png",
+        byteSize: bytes.length,
+        revision: 1,
+        required: true,
+        role: "visual",
+        sourceVersionId: exportId,
+      },
+    ];
+    test.exported.exportHash = courseAuthoringExportHash(test.exported);
+    test.client.authoring.downloadAsset.mockResolvedValue({ assetId, revision: 1, bytes });
+    await test.service.process({ courseId, sessionId, exportId, actor });
+    expect(test.applyPreparedExport).toHaveBeenCalledWith(
+      expect.objectContaining({ sourceImages: { [assetId]: { checksum, filename: undefined } } }),
+      actor,
+    );
+  });
+
   it("stores visual SVG assets as rasterized WebP instead of the producer's raw SVG", async () => {
     const test = setup();
     const bytes = Buffer.from(
@@ -959,4 +997,17 @@ describe("CourseAuthoringApplicationService immutable preparation", () => {
     expect(test.applyPreparedExport).not.toHaveBeenCalled();
     expect(test.client.authoring.recordReceipt).not.toHaveBeenCalled();
   });
+});
+
+it("only separates the credit strip on intact Commons BY4 imports", () => {
+  const file = Buffer.alloc(24);
+  file.write("89504e470d0a1a0a", 0, "hex");
+  file.writeUInt32BE(800, 16);
+  file.writeUInt32BE(744, 20);
+  const original = "CommonsBY4-123-800-600-744-abcdef123456.png";
+  expect(commonsCredit(original, file)).toBe("123-800-600-744");
+  expect(commonsCredit("Commons-123-abcdef123456.png", file)).toBeUndefined();
+  expect(commonsCredit(undefined, file)).toBeUndefined();
+  file.writeUInt32BE(600, 20);
+  expect(commonsCredit(original, file)).toBeUndefined();
 });

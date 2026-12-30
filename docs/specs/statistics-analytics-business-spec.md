@@ -12,14 +12,14 @@ The feature has three main surfaces: the learner Progress page, the administrato
 
 - Learners review their own progress, streaks, course completion, lesson completion, and quiz performance.
 - Course managers review course-specific learner progress, quiz outcomes, AI mentor outcomes, and learning time.
-- Administrators monitor platform-level learning analytics and download summary reports.
+- Administrators monitor platform-level learning analytics and download course summary reports.
 - L&D leaders use statistics to identify engagement patterns, stuck learners, and courses that need improvement.
 
 ## Feature Functions
 
 - Show learner progress dashboards with activity streaks, quiz score summaries, course rates, and lesson rates.
 - Show administrator analytics charts for popular courses, enrollment, course completion, freemium conversion, and average quiz score.
-- Download an analytics summary report.
+- Download a summary report of a course.
 - Show course-level statistics for enrolled learners, completion, average completion, total learning time, and status distribution.
 - Show quiz lesson names in the manager's selected interface language, with the course base language as fallback.
 - Filter course statistics by group, learner name, quiz, or AI mentor lesson, including searches that combine a learner's given and family names.
@@ -35,7 +35,7 @@ Statistics and Analytics help learning teams move from anecdotal feedback to mea
 
 A learner opens Progress to see personal learning activity. Mentingo aggregates the learner's course, lesson, quiz, and streak data in the selected interface language and displays charts that help the learner continue from the right context.
 
-An administrator opens the dashboard to review organization-level training completion and, when reporting access is granted, download the XLSX summary report. The report includes learner/course progress and quiz results within the administrator's permitted scope.
+An administrator opens the dashboard to review organization-level training completion. With reporting access, they download the XLSX summary report of one course from its Statistics tab; results across courses are exported from the Reports page. The summary report includes learner/course progress and quiz results within the administrator's permitted scope, measured against the course version each learner is on or completed.
 
 From the course overview, permitted users can open the Statistics tab beside the table of contents. Mentingo reuses the full course-admin statistics experience there, showing overview metrics and detailed tables for learner progress, quiz results, AI mentor results, and learning time, with filters for groups, learners, quizzes, and mentor lessons.
 From a course management view, permitted users can open the Statistics tab. Mentingo shows course overview metrics and detailed tables for learner progress, quiz results, AI mentor results, and learning time, with filters for groups, learners, quizzes, and mentor lessons. Learner search accepts a given name, family name, or a combined full name so course managers can find a specific person using the name format they see in the table.
@@ -54,4 +54,4 @@ Quiz names in the average-score chart and quiz-results table follow the manager'
 
 ## Test Evidence
 
-Frontend E2E coverage verifies analytics charts, analytics report download, role-based course-statistics tab visibility, course statistics overview, localized average-quiz and quiz-result requests, full-name learner search, progress and quiz-result filters, learning-time visibility, and AI mentor statistics preview/filter behavior. API E2E coverage in the Course controller verifies full-name search across progress, quiz-result, and learning-time statistics and verifies that deleted students are excluded from progress, quiz, average quiz, and learning-time statistics. No dedicated Statistics controller backend E2E spec was found in the discovered API tests.
+Frontend E2E coverage verifies analytics charts, role-based course-statistics tab visibility, course statistics overview, localized average-quiz and quiz-result requests, full-name learner search, progress and quiz-result filters, learning-time visibility, and AI mentor statistics preview/filter behavior. API E2E coverage in the Course controller verifies full-name search across progress, quiz-result, and learning-time statistics and verifies that deleted students are excluded from progress, quiz, average quiz, and learning-time statistics. No dedicated Statistics controller backend E2E spec was found in the discovered API tests.

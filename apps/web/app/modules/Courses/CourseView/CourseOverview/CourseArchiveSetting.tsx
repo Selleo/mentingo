@@ -37,7 +37,7 @@ export default function CourseArchiveSetting({ courseId, isArchived }: CourseArc
 
   return (
     <>
-      <section className="flex w-full flex-col gap-3 border-t border-neutral-200 pt-5">
+      <section className="flex w-full flex-col gap-3">
         <h3 className="text-base font-semibold text-neutral-950">
           {t("adminCourseView.settings.other.courseAvailabilityTitle")}
         </h3>

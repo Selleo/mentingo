@@ -33,11 +33,12 @@ type LatestQuizAttempt = {
 export const selectQuizOrderAttemptNumber = (
   latestAttempt: LatestQuizAttempt,
   reviewedAttemptNumber: number | null,
+  nextAttemptNumber = (latestAttempt?.attemptNumber ?? 0) + 1,
 ) => {
   if (latestAttempt?.submissionStatus === ASSESSMENT_ATTEMPT_SUBMISSION_STATUSES.IN_PROGRESS)
     return latestAttempt.attemptNumber;
   if (reviewedAttemptNumber !== null) return reviewedAttemptNumber;
-  return (latestAttempt?.attemptNumber ?? 0) + 1;
+  return nextAttemptNumber;
 };
 
 export const buildQuizAttemptOrderKey = (identity: QuizAttemptOrderIdentity) =>

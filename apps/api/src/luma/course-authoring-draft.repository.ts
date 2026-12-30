@@ -141,7 +141,7 @@ export class CourseAuthoringDraftRepository {
     if (!attached) throw new ConflictException("courseAuthoring.errors.selectionAlreadyApplied");
   }
 
-  /** Lists a fair, bounded batch for durable autonomous event replay. */
+  /** Protect replay against a wrong binding or a draft that has already become a course. */
   async forDelivery(tenantId: string, sessionId: string, bindingId: string) {
     const [row] = await this.db
       .select()
@@ -159,6 +159,7 @@ export class CourseAuthoringDraftRepository {
     return row;
   }
 
+  /** Keep legacy and unhealthy sessions in the bounded recovery scan. */
   async pollable(tenantId: string, limit: number) {
     return this.db
       .select()

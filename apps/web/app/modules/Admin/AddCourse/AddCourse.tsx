@@ -178,6 +178,7 @@ const AddCourse = () => {
 
   return (
     <CourseAuthoringDrawer
+      courseLayout
       open={Boolean(draftOutlet)}
       onOpenChange={(open) => {
         if (!open) {
